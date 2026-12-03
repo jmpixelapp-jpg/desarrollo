@@ -1,3 +1,5 @@
+import { foldUnicodeCase } from "./unicode-case-fold.js";
+import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
 /**
  * LNG-003D: rights, privacy, provenance and gold-label corpus manifest.
  * This module records metadata only; it never stores corpus text or fetches sources.
@@ -265,7 +267,7 @@ function digestFailure(
 }
 
 function normalizeGenre(value: string): string {
-  return value.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
+  return foldUnicodeCase(value.trim().replace(/\s+/gu, " "));
 }
 
 function cmp(left: string, right: string): number {
@@ -576,7 +578,7 @@ export function validateLanguageCorpusManifest(input: unknown): LanguageCorpusMa
         reviewerReferences: Object.freeze([...(rawGoldReview.reviewerReferences as string[])].sort(cmp)),
         reviewedAt: rawGoldReview.reviewedAt,
         ...(typeof rawGoldReview.adjudicationNote === "string"
-          ? { adjudicationNote: rawGoldReview.adjudicationNote.normalize("NFC").trim() }
+          ? { adjudicationNote: normalizeUnicodeCanonical(rawGoldReview.adjudicationNote, "NFC").trim() }
           : {})
       })
     });

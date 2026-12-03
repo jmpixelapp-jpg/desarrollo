@@ -4,9 +4,11 @@
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 import { auditGraphemeBoundaries } from "./unicode-grapheme-audit.js";
+import { analyzeLanguagePunctuation, MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS } from "./language-punctuation-policy.js";
+import { resolveLanguageTag as resolveCataloguedLanguageTag } from "./language-catalog.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.1.0" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.2.0" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -43,7 +45,7 @@ export interface LanguageSegmentationComplete {
   };
   readonly granularity: LanguageSegmentationGranularity; readonly languageTag: string;
   readonly languageScope: "language-neutral" | "single-locale" | "multiple-locales";
-  readonly segmenter: "ECMAScript Intl.Segmenter";
+  readonly segmenter: "project-owned" | "ECMAScript Intl.Segmenter" | "project-owned+ECMAScript Intl.Segmenter";
   readonly locales: readonly LanguageSegmentationLocale[]; readonly segments: readonly LanguageSegmentationPiece[];
   readonly omissions: readonly LanguageSegmentationOmission[]; readonly nextStartUtf16: number | null;
   readonly warnings: readonly string[]; readonly limitations: readonly string[];
@@ -71,8 +73,9 @@ const isInt = (v: unknown): v is number => typeof v === "number" && Number.isSaf
 const validId = (v: unknown, max = 512): v is string => typeof v === "string" && v.trim().length > 0 && v.length <= max;
 const onlyKeys = (v: Obj, allowed: readonly string[]): boolean => Object.keys(v).every((key) => allowed.includes(key));
 const LIMITATIONS = Object.freeze([
-  "La segmentación depende de ICU/CLDR y de la versión del runtime anfitrión; puede variar entre dispositivos.",
-  "Intl.Segmenter no realiza análisis morfológico, sintáctico, de cláusulas ni de diálogo.",
+  "Grafemas y palabras de chino, japonés y tailandés usan Intl.Segmenter/ICU-CLDR del runtime anfitrión.",
+  "El tokenizador propio delimita unidades ortográficas mediante espacios y signos Unicode; no realiza morfología, lematización ni separación de clíticos/compuestos.",
+  "Las oraciones usan candidatos internos de puntuación; las políticas son candidatas y requieren revisión competente por idioma y variante.",
   "El locale lo declara el llamador; este módulo no detecta idiomas ni variantes.",
   "Segmentar no demuestra calidad lingüística validada ni cobertura operativa."
 ]);
@@ -235,6 +238,173 @@ function kindOf(text: string, wordLike: boolean | undefined, granularity: Langua
   return "other";
 }
 
+
+interface LocalSegmentCandidate {
+  readonly start: number;
+  readonly end: number;
+  readonly kind: LanguageSegmentKind;
+  readonly isWordLike: boolean;
+}
+
+type GraphemeClass = "letter" | "number" | "whitespace" | "punctuation" | "symbol" | "other";
+const LETTER_OR_MARK = /[\\p{Letter}\\p{Mark}]/u;
+const NUMBER_ONLY = /^\\p{Number}+$/u;
+const WHITESPACE_ONLY = /^\\p{White_Space}+$/u;
+const PUNCTUATION_ONLY = /^\\p{Punctuation}+$/u;
+const SYMBOL_ONLY = /^\\p{Symbol}+$/u;
+const WORD_CONNECTORS = new Set(["'", "’", "ʼ", "-", "‐", "‑", "‒", "–", "_", "\\u200c"]);
+const NUMERIC_CONNECTORS = new Set([".", ",", "٫", "٬", "．", "，"]);
+const HOST_WORD_SEGMENTATION_BASES = new Set(["zh", "ja", "th"]);
+
+function graphemeClass(value: string): GraphemeClass {
+  if (WHITESPACE_ONLY.test(value)) return "whitespace";
+  if (NUMBER_ONLY.test(value)) return "number";
+  if (LETTER_OR_MARK.test(value)) return "letter";
+  if (PUNCTUATION_ONLY.test(value)) return "punctuation";
+  if (SYMBOL_ONLY.test(value)) return "symbol";
+  return "other";
+}
+
+function isWordConnectorBetween(clusters: readonly string[], index: number): boolean {
+  return WORD_CONNECTORS.has(clusters[index] ?? "") &&
+    graphemeClass(clusters[index - 1] ?? "") === "letter" &&
+    graphemeClass(clusters[index + 1] ?? "") === "letter";
+}
+
+function isNumericConnectorBetween(clusters: readonly string[], index: number): boolean {
+  return NUMERIC_CONNECTORS.has(clusters[index] ?? "") &&
+    graphemeClass(clusters[index - 1] ?? "") === "number" &&
+    graphemeClass(clusters[index + 1] ?? "") === "number";
+}
+
+/**
+ * Conservative first-party orthographic tokenization for languages whose
+ * writing convention separates lexical units with whitespace. It deliberately
+ * does not claim morpheme, clitic or compound analysis.
+ */
+function projectWhitespaceWordCandidates(
+  text: string,
+  graphemeBoundaries: readonly number[]
+): readonly LocalSegmentCandidate[] {
+  const clusters: string[] = [];
+  for (let index = 0; index + 1 < graphemeBoundaries.length; index++) {
+    clusters.push(text.slice(graphemeBoundaries[index]!, graphemeBoundaries[index + 1]!));
+  }
+
+  const output: LocalSegmentCandidate[] = [];
+  const push = (first: number, after: number, kind: LanguageSegmentKind, isWordLike: boolean): void => {
+    const start = graphemeBoundaries[first]!;
+    const end = graphemeBoundaries[after]!;
+    if (end > start) output.push(Object.freeze({ start, end, kind, isWordLike }));
+  };
+
+  let cursor = 0;
+  while (cursor < clusters.length) {
+    const current = graphemeClass(clusters[cursor] ?? "");
+    const first = cursor;
+    if (current === "letter") {
+      cursor++;
+      while (cursor < clusters.length) {
+        if (graphemeClass(clusters[cursor] ?? "") === "letter") {
+          cursor++;
+          continue;
+        }
+        if (isWordConnectorBetween(clusters, cursor)) {
+          cursor += 2;
+          continue;
+        }
+        break;
+      }
+      push(first, cursor, "word", true);
+      continue;
+    }
+    if (current === "number") {
+      cursor++;
+      while (cursor < clusters.length) {
+        if (graphemeClass(clusters[cursor] ?? "") === "number") {
+          cursor++;
+          continue;
+        }
+        if (isNumericConnectorBetween(clusters, cursor)) {
+          cursor += 2;
+          while (cursor < clusters.length && graphemeClass(clusters[cursor] ?? "") === "number") cursor++;
+          continue;
+        }
+        break;
+      }
+      push(first, cursor, "number", true);
+      continue;
+    }
+    if (current === "whitespace" || current === "punctuation" || current === "symbol" || current === "other") {
+      cursor++;
+      while (cursor < clusters.length && graphemeClass(clusters[cursor] ?? "") === current) cursor++;
+      const kind: LanguageSegmentKind = current === "whitespace" ? "whitespace" :
+        current === "punctuation" ? "punctuation" :
+        current === "symbol" ? "symbol" : "other";
+      push(first, cursor, kind, false);
+      continue;
+    }
+  }
+  return Object.freeze(output);
+}
+
+function codePointAtOffset(text: string, offset: number): string {
+  const point = text.codePointAt(offset);
+  return point === undefined ? "" : String.fromCodePoint(point);
+}
+
+/** Uses this project's per-language punctuation candidates to split sentences. */
+function projectSentenceCandidates(input: {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly blockId: string;
+  readonly startUtf16: number;
+  readonly text: string;
+  readonly languageTag: string;
+}): readonly LocalSegmentCandidate[] | LanguageSegmentationFailure {
+  if (input.text.length > MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS) {
+    return fail("unavailable", "project-sentence-text-budget-exceeded",
+      "El motor propio de oraciones admite hasta 256 Ki unidades UTF-16 por bloque.", "sentence", input.languageTag,
+      input.startUtf16 + MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS);
+  }
+  const analysis = analyzeLanguagePunctuation({
+    projectId: input.projectId,
+    documentId: input.documentId,
+    revision: input.revision,
+    blockId: input.blockId.slice(0, 512),
+    startUtf16: input.startUtf16,
+    text: input.text,
+    languageTag: input.languageTag
+  });
+  if (analysis.status !== "complete") {
+    return fail("unavailable", "project-punctuation-analysis-unavailable",
+      analysis.error.message, "sentence", input.languageTag, analysis.error.offsetUtf16);
+  }
+
+  const output: LocalSegmentCandidate[] = [];
+  let cursor = 0;
+  for (const signal of analysis.signals) {
+    if (!signal.sentenceBoundaryCandidate) continue;
+    let end = signal.endUtf16 - input.startUtf16;
+    while (end < input.text.length) {
+      const next = codePointAtOffset(input.text, end);
+      if (/[\\p{White_Space}\\p{Pe}\\p{Pf}]/u.test(next)) {
+        end += next.length;
+        continue;
+      }
+      break;
+    }
+    if (end <= cursor) continue;
+    output.push(Object.freeze({ start: cursor, end, kind: "sentence", isWordLike: true }));
+    cursor = end;
+  }
+  if (cursor < input.text.length) {
+    output.push(Object.freeze({ start: cursor, end: input.text.length, kind: "sentence", isWordLike: true }));
+  }
+  return Object.freeze(output);
+}
+
 /** Segmenta un bloque canónico sin modificar su contenido ni sus offsets. */
 export function segmentLanguageText(input: unknown): LanguageSegmentationResult {
   const parsed = parseInput(input);
@@ -250,21 +420,88 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
         parsed.granularity, parsed.languageTag, !boundaries.has(scope.localStart) ? scope.startUtf16 : scope.endUtf16);
     }
   }
-  if (typeof Intl.Segmenter !== "function") return fail("unavailable", "intl-segmenter-unavailable", "El runtime no proporciona Intl.Segmenter.", parsed.granularity, parsed.languageTag);
-
   const pieces: LanguageSegmentationPiece[] = [];
   const localeMap = new Map<string, LanguageSegmentationLocale>();
-  const warnings = [
-    "El locale fue declarado por el llamador; este módulo no detecta idioma.",
-    "Intl.Segmenter depende de ICU/CLDR y de la versión del runtime anfitrión."
-  ];
+  const warnings: string[] = [];
   const omissions: LanguageSegmentationOmission[] = [];
+  const engines = new Set<"project-owned" | "ECMAScript Intl.Segmenter">();
   let partial = false;
   let nextStartUtf16: number | null = null;
   let stop = false;
 
   for (const scope of parsed.scopes) {
     const slice = parsed.text.slice(scope.localStart, scope.localEnd);
+    const resolution = resolveCataloguedLanguageTag(scope.languageTag);
+    if (resolution.status !== "catalogued") {
+      return fail("rejected", "unsupported-language-tag", "El locale dejó de resolver dentro del catálogo.", parsed.granularity, scope.languageTag);
+    }
+    const usesProjectWordEngine = parsed.granularity === "word" &&
+      !HOST_WORD_SEGMENTATION_BASES.has(resolution.baseLanguage);
+    const usesProjectSentenceEngine = parsed.granularity === "sentence";
+    const usesProjectEngine = usesProjectWordEngine || usesProjectSentenceEngine;
+
+    if (usesProjectEngine) {
+      engines.add("project-owned");
+      localeMap.set(scope.languageTag, Object.freeze({
+        requestedTag: scope.languageTag,
+        resolvedTag: scope.languageTag,
+        resolution: "exact"
+      }));
+      if (usesProjectWordEngine) {
+        warnings.push("word:" + scope.languageTag + ": límites ortográficos propios por espacios y signos; sin análisis morfológico, de clíticos ni compuestos.");
+      } else {
+        warnings.push("sentence:" + scope.languageTag + ": límites propios mediante candidatos de puntuación; reglas candidatas pendientes de revisión competente.");
+      }
+      let candidates: readonly LocalSegmentCandidate[] | LanguageSegmentationFailure;
+      if (usesProjectWordEngine) {
+        candidates = projectWhitespaceWordCandidates(slice, audit.boundariesUtf16);
+      } else {
+        candidates = projectSentenceCandidates({
+          projectId: parsed.projectId,
+          documentId: parsed.documentId,
+          revision: parsed.revision,
+          blockId: parsed.blockId,
+          startUtf16: scope.startUtf16,
+          text: slice,
+          languageTag: scope.languageTag
+        });
+      }
+      if (!Array.isArray(candidates)) {
+        const error = candidates as LanguageSegmentationFailure;
+        return error;
+      }
+      for (const candidate of candidates) {
+        const absoluteStart = scope.startUtf16 + candidate.start;
+        const absoluteEnd = scope.startUtf16 + candidate.end;
+        if (pieces.length >= parsed.maxSegments) {
+          omissions.push(Object.freeze({
+            startUtf16: absoluteStart,
+            endUtf16: parsed.endUtf16,
+            reason: "segment-budget-exceeded"
+          }));
+          nextStartUtf16 = absoluteStart;
+          partial = true;
+          stop = true;
+          break;
+        }
+        pieces.push(Object.freeze({
+          index: pieces.length,
+          startUtf16: absoluteStart,
+          endUtf16: absoluteEnd,
+          text: slice.slice(candidate.start, candidate.end),
+          kind: candidate.kind,
+          languageTag: scope.languageTag,
+          isWordLike: candidate.isWordLike
+        }));
+      }
+      if (stop) break;
+      continue;
+    }
+
+    engines.add("ECMAScript Intl.Segmenter");
+    if (typeof Intl.Segmenter !== "function") {
+      return fail("unavailable", "intl-segmenter-unavailable", "El runtime no proporciona Intl.Segmenter para esta granularidad.", parsed.granularity, parsed.languageTag);
+    }
     if (parsed.granularity !== "grapheme" &&
         Intl.Segmenter.supportedLocalesOf([scope.languageTag], { localeMatcher: "lookup" }).length === 0) {
       return fail("unavailable", "locale-not-supported-by-runtime", "El runtime no soporta el locale; no se aplicará sustitución silenciosa.", parsed.granularity, scope.languageTag);
@@ -276,18 +513,21 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
       return fail("unavailable", "segmenter-construction-failed", "No se pudo crear Intl.Segmenter para el locale y granularidad.", parsed.granularity, scope.languageTag);
     }
     const resolvedTag = parsed.granularity === "grapheme" ? "und" : segmenter.resolvedOptions().locale;
-    const resolution = parsed.granularity === "grapheme" || resolvedTag.toLowerCase() === scope.languageTag.toLowerCase() ? "exact" : "runtime-fallback";
+    const localeResolution = parsed.granularity === "grapheme" || resolvedTag.toLowerCase() === scope.languageTag.toLowerCase() ? "exact" : "runtime-fallback";
     if (parsed.granularity !== "grapheme") {
-      localeMap.set(scope.languageTag, Object.freeze({ requestedTag: scope.languageTag, resolvedTag, resolution }));
-      if (resolution === "runtime-fallback") {
+      localeMap.set(scope.languageTag, Object.freeze({ requestedTag: scope.languageTag, resolvedTag, resolution: localeResolution }));
+      if (localeResolution === "runtime-fallback") {
         partial = true;
         warnings.push("El runtime resolvió " + scope.languageTag + " como " + resolvedTag + "; no garantiza la variante solicitada.");
       }
     }
+    warnings.push("Intl.Segmenter depende de ICU/CLDR y de la versión del runtime anfitrión.");
     let expected = 0;
     try {
       for (const part of segmenter.segment(slice)) {
-        if (part.index !== expected || part.segment.length === 0) return fail("unavailable", "non-contiguous-segmentation", "El runtime devolvió rangos vacíos o no contiguos.", parsed.granularity, scope.languageTag);
+        if (part.index !== expected || part.segment.length === 0) {
+          return fail("unavailable", "non-contiguous-segmentation", "El runtime devolvió rangos vacíos o no contiguos.", parsed.granularity, scope.languageTag);
+        }
         const absoluteStart = scope.startUtf16 + part.index;
         const absoluteEnd = absoluteStart + part.segment.length;
         if (pieces.length >= parsed.maxSegments) {
@@ -299,8 +539,12 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
         }
         const wordLike = parsed.granularity === "word" ? part.isWordLike : undefined;
         pieces.push(Object.freeze({
-          index: pieces.length, startUtf16: absoluteStart, endUtf16: absoluteEnd, text: part.segment,
-          kind: kindOf(part.segment, wordLike, parsed.granularity), languageTag: scope.languageTag,
+          index: pieces.length,
+          startUtf16: absoluteStart,
+          endUtf16: absoluteEnd,
+          text: part.segment,
+          kind: kindOf(part.segment, wordLike, parsed.granularity),
+          languageTag: scope.languageTag,
           ...(wordLike === undefined ? {} : { isWordLike: wordLike })
         }));
         expected = part.index + part.segment.length;
@@ -309,7 +553,9 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
       return fail("unavailable", "segmentation-runtime-failed", "El runtime falló al recorrer el texto.", parsed.granularity, scope.languageTag);
     }
     if (stop) break;
-    if (expected !== slice.length) return fail("unavailable", "incomplete-segmentation", "El runtime no cubrió toda la franja.", parsed.granularity, scope.languageTag);
+    if (expected !== slice.length) {
+      return fail("unavailable", "incomplete-segmentation", "El runtime no cubrió toda la franja.", parsed.granularity, scope.languageTag);
+    }
   }
   const uniqueTags = new Set(parsed.scopes.map((s) => s.languageTag));
   const languageScope = uniqueTags.size > 1 ? "multiple-locales" :
@@ -324,7 +570,8 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
       ...(parsed.documentTextLengthUtf16 === undefined ? {} : { documentTextLengthUtf16: parsed.documentTextLengthUtf16 })
     }),
     granularity: parsed.granularity, languageTag: parsed.languageTag, languageScope,
-    segmenter: "ECMAScript Intl.Segmenter",
+    segmenter: engines.size > 1 ? "project-owned+ECMAScript Intl.Segmenter" :
+      engines.has("project-owned") ? "project-owned" : "ECMAScript Intl.Segmenter",
     locales: Object.freeze([...localeMap.values()]), segments: Object.freeze(pieces),
     omissions: Object.freeze(omissions), nextStartUtf16,
     warnings: Object.freeze(warnings), limitations: LIMITATIONS

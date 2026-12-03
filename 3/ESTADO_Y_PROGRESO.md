@@ -1705,3 +1705,5 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - CI #4634 aprobó el código y las pruebas de esta ampliación: Área 3 2.572/2.572; integración transversal 24/24. Los commits posteriores de precisión textual/etiquetado están bajo CI #4636 y #4637, todavía en ejecución al redactar esta nota.
 - Los snapshots de evidencia de línea temporal y participantes del puente predicativo siguen protegidos por copias congeladas y pruebas de mutación.
 - No se declara validación lingüística humana ni cobertura de interpretación proposicional en los 30 idiomas: las reglas activas siguen siendo iniciales y de inventario cerrado.
+
+- Seguimiento posterior: CI #4635, #4636, #4637, #4638 y #4639 completadas con éxito. Cada una verificó 2.572/2.572 pruebas de Área 3 y 24/24 transversales, con type-check y jobs previos aprobados. El fixture existencial se refinó a `Não havia solução.`; CI #4640 está verificando ese último cambio.

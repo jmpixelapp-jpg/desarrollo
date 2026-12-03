@@ -281,3 +281,8 @@ El perfil estadístico acumula primero las frecuencias por forma distinta en mem
 ## DATA-151 — volumen de corpus por idioma
 
 El resultado del pipeline informa mínimo, mediana, máximo, promedio y número de idiomas que alcanzan 100/1.000/2.000/4.000 filas. Las bandas describen el equilibrio del corpus sin convertir una fila en suficiencia ni imponer una aceptación automática. CI inicial: Carpeta 1 1.779/1.779 PASS e integración cruzada success. [Ficha DATA-151](docs/DATA_151_PER_LANGUAGE_VOLUME_DISTRIBUTION.md).
+
+
+## DATA-152 — auditoría de fuentes externas adicionales
+
+Se revisaron Leipzig, OPUS y Wikimedia. Leipzig y OPUS quedan bloqueados hasta verificar la licencia exacta por paquete/corpus; Wikimedia queda como candidato que requiere atribución por página y exclusión de fair use. No se descargó ni importó ningún dato de estas fuentes; la cobertura 30/30 no cambia. [Ficha DATA-152](docs/DATA_152_ADDITIONAL_CORPUS_SOURCE_LICENSE_AUDIT.md).

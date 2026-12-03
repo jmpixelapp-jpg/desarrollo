@@ -113,6 +113,11 @@ La ingesta valida tanto la ruta declarada como su ruta física resuelta (`realpa
 
 La prueba de seguridad en `tests/common-voice-batch-import.test.mjs` cubre un TSV enlazado a `1/package.json` y una carpeta de salida enlazada a la raíz versionable. Si el sistema de archivos de un host no permite crear symlinks, esa prueba se marca como omitida con la causa; las demás pruebas de bloqueo de rutas siguen ejecutándose.
 
+El lector de manifiestos del entrenamiento también coteja `sourceDatasetId` y `sourceDatasetUrl` contra la lista oficial `common-voice-v27-availability.json` antes de verificar archivos y permitir el streaming. Además, cada registro debe repetir exactamente el ID/URL de la entrada correspondiente. Las pruebas `external-training-reader.test.mjs` fuerzan un ID de otro idioma en el manifiesto y otro en el registro (recalculando el SHA-256 del JSONL); ambos casos deben bloquearse.
+
+Validación aislada de esta cadena — workflow [#47041929338](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47041929338): **success**. Incluye las suites de importación, generación de manifiesto, privacidad, entrenamiento y lector streaming, además de la comprobación de los CLIs. No descarga paquetes Common Voice reales.
+
+
 ## Verificación añadida
 
 `tests/common-voice-batch-import.test.mjs` cubre importación multilingüe con fixtures, validación del catálogo/IDs/locales exactos, rechazo de paquetes regionales no autorizados, duplicados y argumentos. Las pruebas usan TSV sintéticos: no incrementan los contadores de paquetes o registros reales descargados.

@@ -37,8 +37,12 @@ El minero pasa a algoritmo v3. Cada candidato conserva la partición documental 
 
 La clasificación sigue siendo evidencia de repetición superficial, no reconocimiento léxico o comprensión. La política permanece: `automaticLexiconInsertion=false`, revisión manual obligatoria y documentos incompletos excluidos.
 
-## Frente C — siguiente lote propio
+## Frente C — DATA-106 adquirido
 
-Sigue abierto el siguiente lote de escritos originales DATA-106 para 30 idiomas / 97 tags. No se contará como adquirido hasta que cada registro pase por `acquireSourceText`, deduplicación frente a DATA-30 y DATA-92–105, y CI. No modificar DATA-30 ni cambiar gates.
+DATA-106 incorpora 97 escritos de paisaje sonoro (30 base + 67 regionales). El preparador pasó **97/97**, 0 parciales, 0 mismatches, deduplicación contra 2.959 documentos anteriores. Métricas: 46.337 puntos de código, 44.254 grafemas, 14.854 unidades, 2.011 grafemas sin resolver (zh 1.214, ja 244, th 553).
 
-**Límite de esta entrega:** Common Voice tiene una auditoría del catálogo, pero todavía no hay paquetes descargados. Ningún registro del catálogo se ha contado como frase aceptada. Los datos externos se mantienen separados de los escritos originales asistidos por IA.
+El minero CJK aprobó con 425 documentos (zh 291, ja 67, th 67), holdout documental y sin inserción automática.
+
+Suites CI: Área 2 1.117/1.117; Área 3 2.303/2.303; integración 2→3 16/16; integración transversal 1→2→3 success. Reporte: `reports/data106-original-soundscape-acquisition-summary.json`.
+
+**Límite de Common Voice:** el catálogo v27 y la herramienta de importación están probados, pero todavía no se han descargado paquetes ni importado frases; 0 archivos y 0 filas aceptadas. Los datos externos siguen separados de los escritos propios.

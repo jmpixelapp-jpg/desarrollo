@@ -2266,3 +2266,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - El análisis automático de 90 borradores sintéticos de 30 idiomas produjo 28 candidatos de predicado, 92 candidatos de conectores y 25 candidatos de proposición; no equivale a evaluación lingüística humana.
 - El informe declara soporte de interpretación proposicional solo para inglés, español, portugués y francés; 26 códigos se abstuvieron.
 - Artefacto CI `own-language-sample-analysis`, ID `15748850256`, con retención de siete días.
+
+### 2026-12-03 — auditoría desglosada de 30 idiomas
+- Se descargó y examinó el artefacto del run #4616, no solo el resumen de consola. Se calculó la cobertura por código, conteos de candidatos y los hallazgos individuales.
+- Se registró el límite real: 30 idiomas analizados superficialmente; interpretación proposicional disponible solo para en/es/fr/pt; 26 abstenciones.
+- Se identificaron tres hallazgos para revisión, incluido `nunca tinha` en portugués, cuyo alcance/aspecto requiere evaluación más fina.
+- Documento: `docs/AUDITORIA_DE_COBERTURA_MUESTRAS_30_IDIOMAS_2026-12-03.md`.

@@ -29,7 +29,7 @@ function row(language, index) {
   const text = language === "en" ? "Mara did not leave." :
     language === "es" ? "Mara no llegó." :
     language === "pt" ? "Mara não chegou." :
-    language === "fr" ? "Mara ne vient pas." : language === "de" ? "Mara arbeitet nicht." : language === "it" ? "Luca non lavora." : "texto de prueba";
+    language === "fr" ? "Mara ne vient pas." : language === "de" ? "Mara arbeitet nicht." : language === "it" ? "Luca non lavora." : language === "nl" ? "Mara werkt niet." : "texto de prueba";
   return {
     schemaVersion: "1.0.0",
     datasetId: manifest.datasetId,
@@ -53,13 +53,14 @@ test("runs the interpreter over all 30 base-language documents and explicitly ab
   const records = languages.map(row);
   const report = analyzeArea2WrittenCorpus(records, manifest, variantRegistry);
   assert.equal(report.summary.documents, 30);
-  assert.equal(report.summary.candidateAnalysisDocuments, 6);
-  assert.equal(report.summary.abstainedDocuments, 24);
-  assert.deepEqual(report.summary.supportedLanguages, ["en","es","pt","fr","de","it"]);
+  assert.equal(report.summary.candidateAnalysisDocuments, 7);
+  assert.equal(report.summary.abstainedDocuments, 23);
+  assert.deepEqual(report.summary.supportedLanguages, ["en","es","pt","fr","de","it","nl"]);
   assert.equal(report.summary.byLanguage.length, 30);
   assert.equal(report.documents.find(item => item.language === "fr").interpretation.status, "candidate-analysis-available");
   assert.equal(report.documents.find(item => item.language === "de").interpretation.status, "candidate-analysis-available");
   assert.equal(report.documents.find(item => item.language === "it").interpretation.status, "candidate-analysis-available");
+  assert.equal(report.documents.find(item => item.language === "nl").interpretation.status, "candidate-analysis-available");
   assert.equal(report.documents.find(item => item.language === "zh").interpretation.status, "abstained-unsupported-language");
   assert.equal(report.classification.humanReviewed, false);
   assert.equal(report.classification.gold, false);

@@ -38,20 +38,27 @@ export interface NarrativeComprehensionCandidatesReport {
 
 /**
  * Ejecuta la cadena local de candidatos narrativos sobre un snapshot completo.
- * Las menciones de entidad son opcionales y deben venir de una fuente anotada;
- * el pipeline no inventa personajes, hablantes, roles ni causalidad confirmada.
+ * Menciones y referencias pronominales son opcionales y deben venir de fuentes anotadas;
+ * los turnos conversacionales también requieren participantes upstream.
  */
 export function analyzeNarrativeComprehensionCandidates(input:{
   readonly requestId:string;
   readonly snapshot:DocumentSnapshot;
   readonly entityMentions?:readonly NarrativeEventEntityMention[];
+  readonly pronounReferences?:readonly NarrativePronounReference[];
+  readonly dialogueEvents?:readonly CharacterDialogueEventInput[];
 }):NarrativeComprehensionCandidatesReport {
   if(!input||typeof input.requestId!=="string"||!input.requestId.trim()||input.requestId.length>256||
     !input.snapshot||typeof input.snapshot.text!=="string")
     throw new TypeError("requestId y snapshot documental válidos son obligatorios.");
   const snapshot=input.snapshot;
   const entityMentions=input.entityMentions??[];
+  const pronounReferences=input.pronounReferences??[];
+  const dialogueEvents=input.dialogueEvents;
   if(!Array.isArray(entityMentions))throw new TypeError("entityMentions debe ser una lista de anotaciones.");
+  if(!Array.isArray(pronounReferences))throw new TypeError("pronounReferences debe ser una lista de referencias anotadas.");
+  if(dialogueEvents!==undefined&&!Array.isArray(dialogueEvents))throw new TypeError("dialogueEvents debe ser una lista de turnos anotados.");
+  if(dialogueEvents!==undefined&&pronounReferences.length===0)throw new RangeError("dialogueEvents requiere referencias pronominales para enlazar.");
   const narrative=analyzeNarrativeSignals({requestId:input.requestId,snapshot});
   const dialogueAttribution=identifyNarrativeDialogueAttributionCandidates({snapshot,report:narrative});
   const connectiveCandidates=scanMultilingualConnectiveCandidates(snapshot);
@@ -59,13 +66,21 @@ export function analyzeNarrativeComprehensionCandidates(input:{
   const temporalRelations=identifyNarrativeTemporalRelationCandidates(narrative);
   const eventEntityLinks=linkNarrativeEventEntities({report:narrative,entityMentions});
   const eventGraph=buildNarrativeEventContextGraph({projectId:snapshot.projectId,temporal:temporalRelations,entityLinks:eventEntityLinks});
+  const pronounEventContext=pronounReferences.length
+    ? connectNarrativePronounsToEvents({snapshot,references:pronounReferences,signalReport:narrative,entityLinkReport:eventEntityLinks})
+    : undefined;
+  const pronounDialogueBridge=pronounReferences.length&&dialogueEvents!==undefined
+    ? bridgeNarrativePronounsToDialogue({snapshot,references:pronounReferences,dialogueEvents})
+    : undefined;
   const counts=Object.freeze({
     sentences:narrative.sentenceCount,signals:narrative.signals.length,eventCandidates:narrative.eventCandidates.length,
     quotedDialogueSpans:dialogueAttribution.counts.dialogueSpans,
     dialogueAttributionCandidates:dialogueAttribution.counts.candidateLinks,
     causalCues:causalCueLinks.counts.causalCues,causalEventPairCandidates:causalCueLinks.counts.candidateEventPairs,
     temporalRelationCandidates:temporalRelations.relations.length,entityEventLinks:eventEntityLinks.links.length,
-    graphEvents:eventGraph.eventCount
+    graphEvents:eventGraph.eventCount,pronounReferences:pronounReferences.length,
+    pronounEventContextItems:pronounEventContext?.items.length??0,
+    pronounDialogueMatches:pronounDialogueBridge?.matches.length??0
   });
   return Object.freeze({
     version:NARRATIVE_COMPREHENSION_CANDIDATES_VERSION,

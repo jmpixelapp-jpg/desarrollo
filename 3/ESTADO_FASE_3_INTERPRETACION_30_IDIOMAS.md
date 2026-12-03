@@ -53,3 +53,13 @@ El artefacto `own-language-sample-analysis` fue inspeccionado. Su informe identi
 4. Añadir evaluación gold adjudicada por revisores competentes por idioma antes de calcular métricas de comprensión.
 
 El estado de cierre continúa **parcial**: CI técnica aprobada para el commit citado; comprensión empírica multilingüe no validada.
+
+
+## Corrección del alcance de la auditoría — 2026-12-03
+
+La inspección del informe y del código detectó que el script de análisis de muestras solo invocaba el intérprete para `en`, `es` y `pt`, aunque el motor y sus pruebas ya incluían candidatos de predicado/proposición y negación discontinua francesa `ne...pas`. Se corrigió `3/scripts/analyze-own-language-sample-drafts.mjs` para incluir también `fr` y actualizar las listas de idiomas con análisis y de abstención.
+
+- Commit de corrección: `9383da040e3a28b31bc1caeb129bb50f43096983`.
+- El resultado previo (9/90 muestras, 3 idiomas) sigue siendo la evidencia del run anterior, no se presenta como resultado de esta corrección.
+- La nueva cifra de análisis francés queda pendiente de la ejecución CI disparada por este commit y de la inspección de su artefacto.
+- Esta ampliación solo aprovecha las reglas francesas explícitas existentes; no amplía el soporte a los otros 26 idiomas ni convierte las muestras sintéticas en corpus empírico.

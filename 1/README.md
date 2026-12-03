@@ -342,3 +342,12 @@ La adquisición Tatoeba emite ahora un evento seguro antes de consultar cada idi
 
 
 DATA-154: evento de inicio por idioma añadido; CI #47033887530 1.779/1.779 PASS, Windows #47033887423 success e integración cruzada #47033481117 success. El ensayo real #47032338129 continúa sin total final verificable.
+
+
+## Resultado confirmado DATA-138 — 2026-12-03
+
+El workflow [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129) terminó `success`: **115.414 registros reales Tatoeba**, 30/30 idiomas, cero errores, auditoría 0 incidencias, manifiesto/lector/DATA-147 con SHA-256 coincidente y perfil entrenado de 30 idiomas con hash independiente verificado. 28 idiomas alcanzaron 4.000; Urdu 2.840; Tamil 574. Los datos permanecen temporales en GitHub Actions, no en el PC. [DATA-138](docs/DATA_138_TATOEBA_4000_PER_LANGUAGE_E2E.md).
+
+## DATA-157 — Common Voice para reforzar Tamil y Urdu
+
+El lanzador admite `-CommonVoiceTamilTrainTsv` y `-CommonVoiceUrduTrainTsv` para los paquetes oficiales Scripted Speech 27.0 CC0 descargados manualmente y extraídos a `train.tsv`. Importa solo transcripciones train, descarta IDs/audio/demografía y vuelve a auditar/entrenar junto con Tatoeba. Aún no se han importado paquetes Common Voice reales; no sumar esos registros hasta pasar auditoría. [Guía de importación](docs/COMMON_VOICE_TRANSCRIPT_IMPORT.md).

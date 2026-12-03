@@ -98,6 +98,11 @@ test("importa solo transcripciones de train.tsv y descarta speaker, audio y demo
     const result = await importCommonVoice(options);
     assert.equal(result.status, "acquired");
     assert.equal(result.acceptedRecords, 1);
+    if (process.platform !== "win32") {
+      assert.equal((await stat(options.outputDirectory)).mode & 0o777, 0o700);
+      assert.equal((await stat(result.outputPath)).mode & 0o777, 0o600);
+      assert.equal((await stat(result.manifestPath)).mode & 0o777, 0o600);
+    }
     assert.equal(result.inputRows, 3);
     assert.equal(result.duplicateTextCount, 1);
     assert.equal(result.skipped["locale-mismatch"], 1);

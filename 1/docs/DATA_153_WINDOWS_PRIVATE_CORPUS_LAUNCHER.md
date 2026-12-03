@@ -1,0 +1,47 @@
+# DATA-153 — lanzador PowerShell para persistir corpus privado en Windows
+
+**Área:** Carpeta 1  
+**Rama:** `main`  
+**Estado:** lanzador añadido; requiere ejecutarse en el PC del propietario.
+
+## Ejecución rápida
+
+Desde PowerShell en la carpeta raíz de `desarrollo`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-data.ps1
+```
+
+El script:
+1. Comprueba Node.js 22.13.0 o superior y npm.
+2. Instala las dependencias de desarrollo del Área 1.
+3. Ejecuta el pipeline completo de adquisición Tatoeba para los 30 idiomas, auditoría, manifiesto, lector streaming, DATA-147, perfil Unicode y bandas DATA-151.
+4. Mantiene corpus, manifiesto, informe y perfil en `1/data/external-corpus/acquired/`, excluido de Git.
+5. Devuelve el código de salida real del pipeline; no oculta fallos.
+
+## Opciones
+
+```powershell
+# Reducir el objetivo por idioma para una primera comprobación
+powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-data.ps1 -MaxPerLanguage 100
+
+# Entrenar únicamente con filas CC0
+powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-data.ps1 -Cc0Only
+
+# Reanudar una descarga interrumpida, conservando los mismos parámetros
+powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-data.ps1 -Resume
+
+# Elegir una ruta privada fuera del repositorio
+powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-data.ps1 -OutputRoot "D:\MotorLiterario-Corpus"
+
+# Mostrar consultas sin descargar ni entrenar
+powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-data.ps1 -DryRun
+```
+
+`-Resume` requiere un checkpoint privado existente y los mismos idiomas, licencias, objetivo por idioma y tamaño de página. No combinar `-Resume` y `-Overwrite`. `-Overwrite` elimina/reemplaza el corpus local correspondiente a la fecha seleccionada y debe utilizarse solo cuando se desea empezar desde cero.
+
+## Evidencia y privacidad
+
+El lanzador no obtiene credenciales ni utiliza servicios de terceros. Consulta la API oficial de Tatoeba según los límites configurados; no imprime transcripciones. DATA-147 exige que recuento y hash del manifiesto coincidan antes de entrenar. El perfil producido es estadístico de n-gramas Unicode, no un LLM ni un modelo semántico.
+
+Los datos de GitHub Actions permanecen temporales. **La copia persistente del propietario solo existe después de ejecutar este lanzador en su propio equipo** y comprobar que el resultado termine en `prepared-and-trained`.

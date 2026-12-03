@@ -1272,7 +1272,7 @@ test("RUNTIME-30 aplica full case folding por locale en documentos con bloques m
       { blockIndex: 1, languageTag: "tr-TR" }
     ],
     approvedLexiconEntries: [
-      approvedLexiconEntry({ languageTag: "de", variantTag: "de", lemma: "Straße", id: "de-fold-straße" }),
+      approvedLexiconEntry({ languageTag: "de", variantTag: "de", lemma: "Straße", id: "de-fold-strasse" }),
       approvedLexiconEntry({ languageTag: "tr", variantTag: "tr-TR", lemma: "ışık", id: "tr-fold-isik" })
     ]
   });

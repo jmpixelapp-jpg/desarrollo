@@ -54,6 +54,19 @@ import { auditConversationFlow, type ConversationFlowTurnInput } from "./convers
 import { adaptConversationFlowReportToEditorialFindings } from "./conversation-flow-finding-adapter.js";
 import { auditDialogueQuality, type DialogueQualityUtteranceInput } from "./dialogue-quality-audit.js";
 import { adaptDialogueQualityReportToEditorialFindings } from "./dialogue-quality-finding-adapter.js";
+
+import { auditNarrativeExposition, type ExpositionBlockInput } from "./narrative-exposition-audit.js";
+import { adaptNarrativeExpositionReportToEditorialFindings } from "./narrative-exposition-finding-adapter.js";
+import { auditNarrativePreparation, type NarrativePreparationBeatInput } from "./narrative-preparation-audit.js";
+import { adaptNarrativePreparationReportToEditorialFindings } from "./narrative-preparation-finding-adapter.js";
+import { auditNarrativeSubplots, type NarrativeThreadEventInput } from "./narrative-subplot-audit.js";
+import { adaptNarrativeSubplotReportToEditorialFindings } from "./narrative-subplot-finding-adapter.js";
+import { auditNarrativeRhythm, type NarrativeRhythmSceneInput } from "./narrative-rhythm-audit.js";
+import { adaptNarrativeRhythmReportToEditorialFindings } from "./narrative-rhythm-finding-adapter.js";
+import { auditNarrativeConflicts, type NarrativeConflictEventInput } from "./narrative-conflict-audit.js";
+import { adaptNarrativeConflictReportToEditorialFindings } from "./narrative-conflict-finding-adapter.js";
+import { auditNarrativeThreadImpacts, type NarrativeThreadImpactEventInput, type NarrativeThreadImpactLinkInput } from "./narrative-thread-impact-audit.js";
+import { adaptNarrativeThreadImpactReportToEditorialFindings } from "./narrative-thread-impact-finding-adapter.js";
 import { auditNarrativeContextGaps, type NarrativeContextDependencyInput } from "./narrative-context-gap-audit.js";
 import { adaptNarrativeContextGapReportToEditorialFindings } from "./narrative-context-gap-finding-adapter.js";
 import { aggregateEditorialFindingBatches, type EditorialFindingBatchSourceInput } from "./editorial-finding-batch.js";
@@ -101,6 +114,12 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "character-narrative-agency-audit",
   "character-goal-decision-audit",
   "narrative-context-gap-audit",
+  "narrative-exposition-audit",
+  "narrative-preparation-audit",
+  "narrative-subplot-audit",
+  "narrative-rhythm-audit",
+  "narrative-conflict-audit",
+  "narrative-thread-impact-audit",
   "character-development-audit",
   "narrative-open-thread-findings",
   "editorial-prioritized-report",
@@ -2012,6 +2031,91 @@ const narrativeContextGapAuditHandler: LiteraryOperationHandler = (request, cont
   } : data;
 };
 
+
+const narrativeExpositionAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const blocks = request.options?.blocks;
+  if (!Array.isArray(blocks)) throw new TypeError("narrative-exposition-audit requiere options.blocks explícitos.");
+  const report = auditNarrativeExposition({
+    requestId: request.requestId, snapshot: document, blocks: blocks as ExpositionBlockInput[],
+    ...(request.options?.minSceneWords === undefined ? {} : { minSceneWords: request.options.minSceneWords as number }),
+    ...(request.options?.narrativeDominanceRatio === undefined ? {} : { narrativeDominanceRatio: request.options.narrativeDominanceRatio as number }),
+    ...(request.options?.dialogueDominanceRatio === undefined ? {} : { dialogueDominanceRatio: request.options.dialogueDominanceRatio as number })
+  });
+  const adapted = adaptNarrativeExpositionReportToEditorialFindings({ auditId: ("exposition:" + request.requestId).slice(0,160), snapshot: document, report });
+  const partial = report.excludedAmbiguousBlocks > 0 || adapted.status === "partial";
+  const data = Object.freeze({ status: partial ? "partial" as const : "complete" as const, report, findings: adapted.findings, skippedSignalCount: adapted.skippedSignalCount, limitations: adapted.limitations });
+  return partial ? { executionStatus: "partial" as const, data, warnings: adapted.warnings, omissions: adapted.omissions } : data;
+};
+
+const narrativePreparationAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const beats = request.options?.beats;
+  if (!Array.isArray(beats)) throw new TypeError("narrative-preparation-audit requiere options.beats explícitos.");
+  const report = auditNarrativePreparation({ requestId: request.requestId, snapshot: document, beats: beats as NarrativePreparationBeatInput[] });
+  const adapted = adaptNarrativePreparationReportToEditorialFindings({ auditId: ("preparation:" + request.requestId).slice(0,160), snapshot: document, report });
+  const partial = report.excludedAmbiguousBeats > 0 || adapted.status === "partial";
+  const data = Object.freeze({ status: partial ? "partial" as const : "complete" as const, report, findings: adapted.findings, skippedSignalCount: adapted.skippedSignalCount, limitations: adapted.limitations });
+  return partial ? { executionStatus: "partial" as const, data, warnings: adapted.warnings, omissions: adapted.omissions } : data;
+};
+
+const narrativeSubplotAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const events = request.options?.events, coverage = request.options?.coverage;
+  if (!Array.isArray(events) || (coverage !== "complete-document" && coverage !== "partial")) throw new TypeError("narrative-subplot-audit requiere options.events y coverage explícitos.");
+  const report = auditNarrativeSubplots({ requestId: request.requestId, snapshot: document, coverage, events: events as NarrativeThreadEventInput[] });
+  const adapted = adaptNarrativeSubplotReportToEditorialFindings({ auditId: ("subplot:" + request.requestId).slice(0,160), snapshot: document, report });
+  const partial = coverage === "partial" || report.excludedAmbiguousEvents > 0 || adapted.status === "partial";
+  const data = Object.freeze({ status: partial ? "partial" as const : "complete" as const, report, findings: adapted.findings, skippedSignalCount: adapted.skippedSignalCount, limitations: adapted.limitations });
+  return partial ? { executionStatus: "partial" as const, data, warnings: adapted.warnings, omissions: adapted.omissions } : data;
+};
+
+const narrativeRhythmAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const scenes = request.options?.scenes;
+  if (!Array.isArray(scenes)) throw new TypeError("narrative-rhythm-audit requiere options.scenes explícitas.");
+  const report = auditNarrativeRhythm({
+    requestId: request.requestId, snapshot: document, scenes: scenes as NarrativeRhythmSceneInput[],
+    ...(request.options?.tensionShiftThreshold === undefined ? {} : { tensionShiftThreshold: request.options.tensionShiftThreshold as number }),
+    ...(request.options?.longSceneWordThreshold === undefined ? {} : { longSceneWordThreshold: request.options.longSceneWordThreshold as number })
+  });
+  const adapted = adaptNarrativeRhythmReportToEditorialFindings({ auditId: ("rhythm:" + request.requestId).slice(0,160), snapshot: document, report });
+  const partial = report.excludedAmbiguousScenes > 0 || report.excludedAmbiguousBeats > 0 || adapted.status === "partial";
+  const data = Object.freeze({ status: partial ? "partial" as const : "complete" as const, report, findings: adapted.findings, skippedSignalCount: adapted.skippedSignalCount, limitations: adapted.limitations });
+  return partial ? { executionStatus: "partial" as const, data, warnings: adapted.warnings, omissions: adapted.omissions } : data;
+};
+
+const narrativeConflictAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const events = request.options?.events, coverage = request.options?.coverage;
+  if (!Array.isArray(events) || (coverage !== "complete-document" && coverage !== "partial")) throw new TypeError("narrative-conflict-audit requiere options.events y coverage explícitos.");
+  const report = auditNarrativeConflicts({
+    requestId: request.requestId, snapshot: document, coverage, events: events as NarrativeConflictEventInput[],
+    ...(request.options?.stallThreshold === undefined ? {} : { stallThreshold: request.options.stallThreshold as number })
+  });
+  const adapted = adaptNarrativeConflictReportToEditorialFindings({ auditId: ("conflict:" + request.requestId).slice(0,160), snapshot: document, report });
+  const partial = coverage === "partial" || report.excludedAmbiguousEvents > 0 || adapted.skippedSignalCount > 0;
+  const data = Object.freeze({ status: partial ? "partial" as const : "complete" as const, report, findings: adapted.findings, skippedSignalCount: adapted.skippedSignalCount, limitations: adapted.limitations });
+  return partial ? { executionStatus: "partial" as const, data, warnings: [], omissions: [...(coverage === "partial" ? ["La auditoría de conflicto recibió cobertura parcial."] : []), ...(report.excludedAmbiguousEvents ? ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos ambiguos."] : [])] } : data;
+};
+
+const narrativeThreadImpactAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const events = request.options?.events, links = request.options?.links;
+  if (!Array.isArray(events) || !Array.isArray(links)) throw new TypeError("narrative-thread-impact-audit requiere options.events y links explícitos.");
+  const report = auditNarrativeThreadImpacts({ requestId: request.requestId, snapshot: document, events: events as NarrativeThreadImpactEventInput[], links: links as NarrativeThreadImpactLinkInput[] });
+  const adapted = adaptNarrativeThreadImpactReportToEditorialFindings({ auditId: ("thread-impact:" + request.requestId).slice(0,160), snapshot: document, report });
+  const partial = report.excludedAmbiguousItems > 0 || adapted.skippedSignalCount > 0;
+  const data = Object.freeze({ status: partial ? "partial" as const : "complete" as const, report, findings: adapted.findings, skippedSignalCount: adapted.skippedSignalCount, limitations: adapted.limitations });
+  return partial ? { executionStatus: "partial" as const, data, warnings: [], omissions: [...(report.excludedAmbiguousItems ? ["Se excluyeron " + report.excludedAmbiguousItems + " elementos ambiguos."] : [])] } : data;
+};
+
 /**
  * Registro parcial explícito: solo conecta auditorías que ya tienen un
  * contrato de entrada comprobado. Las demás operaciones no conectadas permanecen
@@ -2038,6 +2142,12 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "character-narrative-agency-audit": characterNarrativeAgencyAuditHandler,
     "character-goal-decision-audit": characterGoalDecisionAuditHandler,
     "narrative-context-gap-audit": narrativeContextGapAuditHandler,
+    "narrative-exposition-audit": narrativeExpositionAuditHandler,
+    "narrative-preparation-audit": narrativePreparationAuditHandler,
+    "narrative-subplot-audit": narrativeSubplotAuditHandler,
+    "narrative-rhythm-audit": narrativeRhythmAuditHandler,
+    "narrative-conflict-audit": narrativeConflictAuditHandler,
+    "narrative-thread-impact-audit": narrativeThreadImpactAuditHandler,
     "narrative-open-thread-findings": narrativeOpenThreadFindingsHandler,
     "editorial-prioritized-report": editorialPrioritizedReportHandler,
     "editorial-analysis-workflow": editorialAnalysisWorkflowHandler,

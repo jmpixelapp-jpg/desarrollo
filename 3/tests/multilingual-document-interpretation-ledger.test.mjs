@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {buildMultilingualDocumentInterpretationLedger} from "../dist/multilingual-document-interpretation-ledger.js";
+import {buildMultilingualDocumentInterpretationLedger,buildMultilingualAnnotationCompletionQueue} from "../dist/multilingual-document-interpretation-ledger.js";
 const base={projectId:"p",documentId:"d",revision:1};
 const snapshot={...base,language:"es",text:"Ana abre la puerta.",sourceFormat:"txt"};
 const ev=(start,end)=>({...base,start,end,excerpt:snapshot.text.slice(start,end)});
@@ -89,4 +89,35 @@ test("counts a proposition as fully annotated only when every channel is present
  const r=buildMultilingualDocumentInterpretationLedger(x);
  assert.equal(r.coverage.fullyAnnotatedPropositions,1);
  assert.equal(r.coverage.propositionsWithMissingChannels,0);
+});
+
+test("creates deterministic annotation tasks from proposition coverage gaps",()=>{
+ const ledger=buildMultilingualDocumentInterpretationLedger(input());
+ const queue=buildMultilingualAnnotationCompletionQueue(ledger);
+ assert.equal(queue.counts.total,5);
+ assert.equal(queue.tasks.length,5);
+ assert.equal(queue.tasks[0].propositionId,"prop1");
+ assert.equal(queue.tasks[0].status,"annotation-needed");
+ assert.equal(queue.tasks[0].reason,"channel-not-present-in-source-reports");
+ assert.deepEqual(queue.counts.byChannel,{"entity-mentions":0,"event-participants":1,"clause-relations":1,"participant-concordances":1,"operator-pairs":1,"operator-cues":1});
+ assert.deepEqual(queue.tasks.map(t=>t.channel),["clause-relations","event-participants","operator-cues","operator-pairs","participant-concordances"]);
+ assert.equal(queue.tasks[0].evidence.excerpt,snapshot.text);
+});
+test("does not create annotation tasks for a fully covered proposition",()=>{
+ const x=input();
+ x.eventParticipants.links=[{eventId:"ev1",propositionId:"prop1",eventEvidence:ev(4,8),mentionEvidence:ev(0,3),annotationOrigins:["human-authored"]}];
+ x.eventParticipants.counts.links=1;x.eventParticipants.counts.humanAuthoredLinks=1;
+ x.clauseGraph.relations=[{relationId:"r1",headPropositionId:"prop1",dependentPropositionId:"prop1",relationEvidence:ev(8,11)}];
+ x.concordance.concordances=[{propositionId:"prop1",mentionEvidence:ev(0,3),roleLabelComparison:"same-label"}];
+ x.concordance.counts.concordances=1;x.concordance.counts.sameRoleLabels=1;
+ x.propositionFrames.propositions[0].operatorPairs=[{id:"op1"}];
+ x.propositionFrames.propositions[0].operatorCues=[{id:"cue1"}];
+ x.propositionFrames.counts.operatorPairs=1;x.propositionFrames.counts.propositionsWithOperatorPairs=1;
+ const queue=buildMultilingualAnnotationCompletionQueue(buildMultilingualDocumentInterpretationLedger(x));
+ assert.equal(queue.counts.total,0);
+ assert.deepEqual(queue.tasks,[]);
+});
+test("rejects duplicate proposition IDs in a manually altered ledger",()=>{
+ const ledger=buildMultilingualDocumentInterpretationLedger(input());
+ assert.throws(()=>buildMultilingualAnnotationCompletionQueue({...ledger,propositions:[...ledger.propositions,...ledger.propositions]}),/IDs de proposición/);
 });

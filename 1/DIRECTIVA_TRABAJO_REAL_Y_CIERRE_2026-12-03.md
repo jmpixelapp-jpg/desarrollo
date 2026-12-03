@@ -426,3 +426,10 @@ Los pasos de adquisición Tatoeba y descarga/importación Common Voice se omitie
 ### Límites que no se deben convertir en cierres falsos
 
 Los pasos live de Tatoeba/Common Voice quedaron omitidos en esas ejecuciones; esta tanda no descargó/importó corpus ni entrenó perfiles nuevos. Los resultados de n-gramas anteriores proceden de ejecuciones temporales y no acreditan persistencia local. Siguen pendientes la evaluación gold independiente, revisión nativa por idioma/variante y la paridad real de los hosts objetivo. RUNTIME-30 no debe marcarse lingüísticamente aceptado por superar esta CI.
+
+
+## Adaptador multiplataforma de JSON privado para perfiles — 2026-12-03
+
+Se añadió `scoreCharacterNgramProfileJsonEvidence` y se exportó desde `src/index.ts`. El consumidor entrega el texto JSON exacto del artefacto privado y su `modelSha256`; la función limita el artefacto a 64 MiB, verifica la huella de contenido antes de parsear y rechaza JSON alterado o no canónico. Después delega al mismo validador de esquema y privacidad. La ruta no usa `node:fs`, `node:crypto`, paquetes ni servicios externos. Se añadieron tres regresiones para lectura correcta, bytes modificados y JSON no canónico.
+
+Validación posterior al cambio: Área 1 **2.092/2.092**, Área 2 **1.160/1.160**, Área 3 **2.436/2.436**, integración real **23/23**; total **5.711/5.711 PASS**, cero fallos ([Área 1 #47200058154](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47200058154), [integración cruzada #47200058169](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47200058169)). Los pasos live de adquisición Tatoeba/Common Voice y entrenamiento se omitieron; no hay nuevos corpus ni perfiles entrenados en esta ejecución.

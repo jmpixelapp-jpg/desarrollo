@@ -10,6 +10,10 @@ La comparación del trie se basa en las tablas UCD `CaseFolding.txt` fijadas en 
 
 Como el plegado completo puede expandir un grafema (`ß`→`ss`, `ﬃ`→`ffi`), el trie primero pliega el lema completo y segmenta después sus claves. La entrada se pliega por grafema fuente, agrupando todas las claves generadas; una coincidencia solo se confirma al final del grafema original. Los fragmentos emitidos y todos los offsets UTF-16 siguen siendo slices literales de la fuente.
 
+## CI RUNTIME-30 — Unicode full folding, 2026-12-03
+
+Área 1 [workflow #47204086348](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204086348), revisión `990fc8f722459631a569df8959a294bb2896f930`: type-check/build y suite completa **2.108/2.108 PASS**, incluidos los 1.606 mapeos C/F, dos overrides T, expansiones ß/ss y ﬃ/ffi, los casos de locale mixto y el test de regeneración exacta. Benchmarks y pasos de auditoría/preparación del Área 1 también terminaron correctamente. Esto no certifica precisión gold ni cierra RUNTIME-30.
+
 ## Objetivo
 Separar texto canónico en grafemas, palabras u oraciones, conservando el texto literal y offsets UTF-16 absolutos. No modifica el manuscrito, normaliza ni translitera.
 

@@ -8,7 +8,13 @@ param(
     [switch]$Overwrite,
     [switch]$DryRun,
 
-    [string]$OutputRoot = ""
+    [string]$OutputRoot = "",
+
+    [string]$CommonVoiceTamilTrainTsv = "",
+    [string]$CommonVoiceUrduTrainTsv = "",
+
+    [ValidateRange(1, 250000)]
+    [int]$CommonVoiceMaxRecords = 50000
 )
 
 $ErrorActionPreference = "Stop"
@@ -47,6 +53,71 @@ try {
     & npm install --prefix 1 --no-audit --no-fund
     if ($LASTEXITCODE -ne 0) {
         throw "La instalación de dependencias terminó con código $LASTEXITCODE."
+    }
+
+    $hasCommonVoiceInput =
+        -not [string]::IsNullOrWhiteSpace($CommonVoiceTamilTrainTsv) -or
+        -not [string]::IsNullOrWhiteSpace($CommonVoiceUrduTrainTsv)
+
+    if ($DryRun -and $hasCommonVoiceInput) {
+        throw "-DryRun no admite TSV Common Voice porque no debe escribir archivos."
+    }
+    if ($Resume -and $hasCommonVoiceInput) {
+        throw "No combines -Resume con nuevas importaciones Common Voice. Importa una vez y después reanuda sin repetir las rutas TSV."
+    }
+
+    if ([string]::IsNullOrWhiteSpace($OutputRoot)) {
+        $commonVoiceDirectory = Join-Path $areaDirectory "data\external-corpus\acquired\common-voice"
+    }
+    else {
+        $resolvedOutputRoot = [System.IO.Path]::GetFullPath($OutputRoot)
+        $defaultPrivateRoot = [System.IO.Path]::GetFullPath((Join-Path $areaDirectory "data\external-corpus\acquired"))
+        $repositoryPrefix = $repositoryRoot.TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
+        $privatePrefix = $defaultPrivateRoot.TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
+        if ($resolvedOutputRoot.StartsWith($repositoryPrefix, [System.StringComparison]::OrdinalIgnoreCase) -and
+            -not $resolvedOutputRoot.StartsWith($privatePrefix, [System.StringComparison]::OrdinalIgnoreCase) -and
+            $resolvedOutputRoot -ne $defaultPrivateRoot) {
+            throw "OutputRoot dentro del repositorio debe permanecer bajo 1/data/external-corpus/acquired/ o fuera del repositorio."
+        }
+        $commonVoiceDirectory = Join-Path $resolvedOutputRoot "common-voice"
+    }
+
+    function Import-CommonVoiceTrainPartition {
+        param(
+            [Parameter(Mandatory = $true)][string]$InputPath,
+            [Parameter(Mandatory = $true)][string]$Language
+        )
+
+        $resolvedInput = (Resolve-Path -LiteralPath $InputPath -ErrorAction Stop).Path
+        $fileName = [System.IO.Path]::GetFileName($resolvedInput)
+        if ($fileName -ne "train.tsv" -and $fileName -ne "train.tsv.gz") {
+            throw "Common Voice solo admite train.tsv o train.tsv.gz; dev/test y otras particiones quedan excluidas."
+        }
+
+        $importArguments = @(
+            "run", "import:common-voice", "--prefix", "1", "--",
+            "--input=$resolvedInput",
+            "--language=$Language",
+            "--locale=$Language",
+            "--release=27.0",
+            "--license=CC0-1.0",
+            "--max-records=$CommonVoiceMaxRecords",
+            "--output-dir=$commonVoiceDirectory"
+        )
+        if ($Overwrite) { $importArguments += "--overwrite" }
+
+        Write-Host "Importando Common Voice 27.0 $Language, partición train y solo texto..."
+        & npm @importArguments
+        if ($LASTEXITCODE -ne 0) {
+            throw "La importación Common Voice $Language terminó con código $LASTEXITCODE."
+        }
+    }
+
+    if (-not [string]::IsNullOrWhiteSpace($CommonVoiceTamilTrainTsv)) {
+        Import-CommonVoiceTrainPartition -InputPath $CommonVoiceTamilTrainTsv -Language "ta"
+    }
+    if (-not [string]::IsNullOrWhiteSpace($CommonVoiceUrduTrainTsv)) {
+        Import-CommonVoiceTrainPartition -InputPath $CommonVoiceUrduTrainTsv -Language "ur"
     }
 
     $pipelineArguments = @(

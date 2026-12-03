@@ -94,3 +94,33 @@ test("keeps negation and modal construction as separate findings without claimin
  assert.equal(r.modalFindings[0].force,"unresolved");
  assert.ok(r.modalFindings[0].limitations.some(x=>x.includes("alcance de negación")));
 });
+
+test("reports finite Spanish verb candidates in affirmative and negative complete sentences",()=>{
+ const text="Ana viene. Pedro no trabaja.";
+ const r=interpretMultilingualText(snap(text));
+ assert.equal(r.predicateCandidates.length,2);
+ assert.deepEqual(r.predicateCandidates.map(x=>x.predicateEvidence.excerpt),["viene","trabaja"]);
+ assert.deepEqual(r.predicateCandidates.map(x=>x.classification),["finite-verb-candidate","finite-verb-candidate"]);
+ assert.equal(r.counts.predicateCandidates,2);
+ assert.equal(r.counts.finiteVerbCandidates,2);
+ assert.equal(r.predicateCandidates[1].sentenceEvidence.excerpt,"Pedro no trabaja");
+});
+test("separates modal auxiliaries from lexical finite predicate candidates",()=>{
+ const r=interpretMultilingualText(snap("Ana puede venir y debe trabajar."));
+ assert.equal(r.modalFindings.length,2);
+ assert.equal(r.predicateCandidates.length,2);
+ assert.deepEqual(r.predicateCandidates.map(x=>x.classification),["modal-auxiliary-candidate","modal-auxiliary-candidate"]);
+ assert.equal(r.counts.modalAuxiliaryCandidates,2);
+});
+test("reports Portuguese finite verb candidates with exact UTF-16 source evidence",()=>{
+ const text="😀 João chegou. Maria não trabalha.";
+ const r=interpretMultilingualText(snap(text,"pt"));
+ assert.deepEqual(r.predicateCandidates.map(x=>x.predicateEvidence.excerpt),["chegou","trabalha"]);
+ for(const candidate of r.predicateCandidates){
+  assert.equal(text.slice(candidate.predicateEvidence.start,candidate.predicateEvidence.end),candidate.predicateEvidence.excerpt);
+ }
+});
+test("does not invent predicate candidates for unlisted forms or unsupported languages",()=>{
+ assert.equal(interpretMultilingualText(snap("Ana talvez caminhe.")).predicateCandidates.length,0);
+ assert.throws(()=>interpretMultilingualText(snap("Ana walks.","en")),/solo admite español/u);
+});

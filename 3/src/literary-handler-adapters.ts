@@ -89,6 +89,7 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "narrative-entity-recurrence",
   "narrative-assertion-recurrence",
   "narrative-perspective-audit",
+  "character-relationship-audit",
   "narrative-open-thread-findings",
   "editorial-prioritized-report",
   "editorial-analysis-workflow",
@@ -330,6 +331,36 @@ const narrativePerspectiveAuditHandler: LiteraryOperationHandler = (request, con
   return partial ? { executionStatus: "partial" as const, data, warnings, omissions } : data;
 };
 
+
+const characterRelationshipAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const events = request.options?.events;
+  if (!Array.isArray(events)) {
+    throw new TypeError("character-relationship-audit requiere options.events como lista explícita de eventos anotados.");
+  }
+  const report: CharacterRelationshipAuditReport = auditCharacterRelationshipProgression({
+    requestId: request.requestId,
+    snapshot: document,
+    events: events as CharacterRelationshipEventInput[]
+  });
+  const partial = report.excludedAmbiguousEvents > 0 ||
+    report.excludedUnorderedEventPairs > 0;
+  const data = Object.freeze({ status: partial ? "partial" as const : "complete" as const, report });
+  return partial ? {
+    executionStatus: "partial" as const,
+    data,
+    warnings: [],
+    omissions: [
+      ...(report.excludedAmbiguousEvents > 0
+        ? ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos relacionales ambiguos."]
+        : []),
+      ...(report.excludedUnorderedEventPairs > 0
+        ? ["Se excluyeron " + report.excludedUnorderedEventPairs + " pares de eventos sin orden temporal inequívoco."]
+        : [])
+    ]
+  } : data;
+};
 
 const characterRelationshipFindingsHandler: LiteraryOperationHandler = (request, context) => {
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
@@ -1549,6 +1580,7 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "narrative-entity-recurrence": narrativeEntityRecurrenceHandler,
     "narrative-assertion-recurrence": narrativeAssertionRecurrenceHandler,
     "narrative-perspective-audit": narrativePerspectiveAuditHandler,
+    "character-relationship-audit": characterRelationshipAuditHandler,
     "narrative-open-thread-findings": narrativeOpenThreadFindingsHandler,
     "editorial-prioritized-report": editorialPrioritizedReportHandler,
     "editorial-analysis-workflow": editorialAnalysisWorkflowHandler,

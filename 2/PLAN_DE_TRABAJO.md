@@ -17,6 +17,7 @@
 1. Reducir los 46.124 grafemas CJK no resueltos sin perder superficies/offsets; revisar zh 26.168, ja 6.746 y th 13.210 por separado.
 2. Ampliar Common Voice solo cuando estén disponibles los paquetes CC0 por locale; el parser ya existe, los datos descargados/importados siguen en 0.
 3. Obtener/revisar material humano auténtico y gold por variante, separado por idioma y familia.
+4. Revisar manualmente la cola CJK `reports/cjk-residual-candidate-review-queue-2026-12-03.json`; clasificar cada superficie (palabra, nombre propio, fragmento, variante regional o ruido) antes de cualquier cambio en lexicones.
 
 ## Límites de aceptación
 Los 2.989 escritos son originales propios asistidos por IA, no escritura humana certificada ni gold. El resultado 2.989/2.989 indica procesamiento del extractor, no validez lingüística. `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`; no comenzar la interpretación de producto ni promover candidatos CJK automáticamente.

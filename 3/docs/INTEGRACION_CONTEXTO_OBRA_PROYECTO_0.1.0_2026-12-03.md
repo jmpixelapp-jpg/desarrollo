@@ -24,6 +24,7 @@ Cada informe representa un documento con acontecimientos y relaciones previament
 La salida añade:
 
 - `workContext`: inventario documental y consolidación de acontecimientos, relaciones temporales, vínculos causales/correlacionales e impactos de personajes.
+- `eventChainAudit`: topología derivada de cadenas de acontecimientos, con orientación explícita `after`/`before`, ramificaciones y convergencias; causalidad y correlación se devuelven por separado.
 - Contadores agregados: `narrativeEvents`, `narrativeTemporalEdges`, `narrativeCausalEdges`, `narrativeCorrelationEdges`, `characterImpacts` y `storylineReports`.
 
 ## Controles
@@ -42,10 +43,13 @@ La salida añade:
 - Mantiene identidades de personajes separadas aunque compartan el mismo ID textual upstream.
 - Rechaza evidencia de otra revisión.
 - Rechaza vínculos causales que intenten cruzar documentos.
+- Deriva bifurcaciones y convergencias desde aristas explícitas, sin convertir correlaciones en causas.
 - Mantiene el inventario completo cuando no se suministran informes de storyline.
 
 Los fixtures de estas pruebas son sintéticos y prueban contratos estructurales, no calidad lingüística ni validación humana.
 
 ## Límites
 
-El agregador no vuelve a interpretar el texto ni descubre eventos, relaciones o personajes: integra informes upstream existentes. La ausencia de un informe no es evidencia de ausencia narrativa. Los resultados siguen sujetos a revisión humana; la compilación no demuestra comprensión semántica validada en los 30 idiomas.
+El agregador no vuelve a interpretar el texto ni descubre eventos, relaciones o personajes: integra informes upstream existentes. La ausencia de un informe no es evidencia de ausencia narrativa. El `eventChainAudit` solo orienta las relaciones temporales `after` y `before`; los otros tipos permanecen fuera del grafo dirigido. Las aristas describen la topología de anotaciones y no demuestran una trama correcta ni una cronología validada.
+
+Los resultados siguen sujetos a revisión humana; la compilación no demuestra comprensión semántica validada en los 30 idiomas.

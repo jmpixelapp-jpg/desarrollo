@@ -152,7 +152,8 @@
     "train:character-ngram-profiles": "node scripts/train-character-ngram-profiles.mjs",
     "prepare:and-train:external-profiles": "node scripts/prepare-and-train-external-corpus-profiles.mjs",
     "verify:event-overlap-interruption": "node scripts/verify-own-event-overlap-interruption-60.mjs",
-    "verify:regional-polite-service-requests": "node scripts/verify-own-regional-polite-service-requests-67.mjs"
+    "verify:regional-polite-service-requests": "node scripts/verify-own-regional-polite-service-requests-67.mjs",
+    "verify:runtime-30-document": "node --test tests/language-document-runtime.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

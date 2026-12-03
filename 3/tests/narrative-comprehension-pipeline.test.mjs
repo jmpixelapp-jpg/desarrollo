@@ -131,3 +131,29 @@ test("orchestrator rejects cross-document continuity sequences that omit the cur
     continuityDocuments:[{snapshot:other,entityMentions:[]}]
   }),/incluir el snapshot actual/);
 });
+
+
+test("full orchestrator preserves negated, hypothetical and interrogative event status",()=>{
+  const cases=[
+    ["es","Mara no abrió la puerta.","ambiguous"],
+    ["es","Si Mara abre la puerta.","hypothetical"],
+    ["en","Did Mara open the door?","question"]
+  ];
+  for(const [language,text,status] of cases){
+    const snapshot={requestId:"epistemic-"+language,projectId:"epistemic-pipeline",documentId:"doc-"+language,revision:1,language,sourceFormat:"txt",text};
+    const report=analyzeNarrativeComprehensionCandidates({requestId:snapshot.requestId,snapshot});
+    assert.equal(report.counts.eventCandidates,1,text);
+    assert.equal(report.narrative.eventCandidates[0].status,status,text);
+    assert.ok(report.narrative.eventCandidates[0].predicateSignals.length>0,text);
+    assert.equal(report.counts.entityEventLinks,0,text);
+  }
+});
+
+test("continuity sequence must match current project and language as well as document revision",()=>{
+  const current={requestId:"continuity-current-language",projectId:"continuity-project",documentId:"current",revision:2,language:"es",sourceFormat:"txt",text:"Mara volvió."};
+  const mismatched={...current,language:"pt"};
+  assert.throws(()=>analyzeNarrativeComprehensionCandidates({
+    requestId:current.requestId,snapshot:current,
+    continuityDocuments:[{snapshot:mismatched,entityMentions:[]}]
+  }),/incluir el snapshot actual/);
+});

@@ -247,12 +247,12 @@ interface LocalSegmentCandidate {
 }
 
 type GraphemeClass = "letter" | "number" | "whitespace" | "punctuation" | "symbol" | "other";
-const LETTER_OR_MARK = /[\\p{Letter}\\p{Mark}]/u;
-const NUMBER_ONLY = /^\\p{Number}+$/u;
-const WHITESPACE_ONLY = /^\\p{White_Space}+$/u;
-const PUNCTUATION_ONLY = /^\\p{Punctuation}+$/u;
-const SYMBOL_ONLY = /^\\p{Symbol}+$/u;
-const WORD_CONNECTORS = new Set(["'", "’", "ʼ", "-", "‐", "‑", "‒", "–", "_", "\\u200c"]);
+const LETTER_OR_MARK = /[\p{Letter}\p{Mark}]/u;
+const NUMBER_ONLY = /^\p{Number}+$/u;
+const WHITESPACE_ONLY = /^\p{White_Space}+$/u;
+const PUNCTUATION_ONLY = /^\p{Punctuation}+$/u;
+const SYMBOL_ONLY = /^\p{Symbol}+$/u;
+const WORD_CONNECTORS = new Set(["'", "’", "ʼ", "-", "‐", "‑", "‒", "–", "_", "\u200c"]);
 const NUMERIC_CONNECTORS = new Set([".", ",", "٫", "٬", "．", "，"]);
 const HOST_WORD_SEGMENTATION_BASES = new Set(["zh", "ja", "th"]);
 
@@ -389,7 +389,7 @@ function projectSentenceCandidates(input: {
     let end = signal.endUtf16 - input.startUtf16;
     while (end < input.text.length) {
       const next = codePointAtOffset(input.text, end);
-      if (/[\\p{White_Space}\\p{Pe}\\p{Pf}]/u.test(next)) {
+      if (/[\p{White_Space}\p{Pe}\p{Pf}]/u.test(next)) {
         end += next.length;
         continue;
       }

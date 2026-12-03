@@ -40,6 +40,7 @@
 - [DATA-103 — 30 escritos originales base](docs/DATA_103_ORIGINAL_FIELD_INVESTIGATION_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-104 — 67 escritos originales regionales](docs/DATA_104_ORIGINAL_REGIONAL_FIELD_WRITINGS_67.md)
 - [DATA-105 — 97 relatos originales de historia oral](docs/DATA_105_ORIGINAL_ORAL_HISTORY_SUPPLEMENT_30_LANGUAGES.md)
+- [DATA-106 — 97 notas originales de estudio de campo en 30 idiomas y 97 tags](docs/DATA_106_ORIGINAL_FIELD_STUDY_CASE_NOTES_30_LANGUAGES.md)
 
 ## Estado operativo — adquisición DATA-105 y frentes pendientes (3 de diciembre de 2026)
 
@@ -145,3 +146,6 @@ Diez textos regionales nuevos: ocho tags chinos, `ja-JP` y `th-TH`. Cada uno se 
 
 
 **DATA-101 y DATA-102 validados por CI:** 19/19 escritos CJK completos, 0 parciales. Área 2 1.100/1.100; Área 3 2.303/2.303; integración 16/16. Minería en 386 escritos CJK con train/holdout; 3/9/78 candidatos zh/ja/th aún sujetos a revisión manual, sin inserción automática. Informe: [métricas DATA-101/102](reports/data101-data102-cjk-acquisition-ci.json).
+
+
+DATA-106: ejecutar `npm --prefix 2 run prepare:original-field-study-case-notes-30`. Diagnóstico contextual CJK actualizado: `npm --prefix 2 run report:cjk-residual-contexts`.

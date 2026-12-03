@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "AREA2-DATA106-ORIGINAL-FIELD-STUDY-CASE-NOTES",
+  "createdAt": "2026-12-02",
+  "languageCount": 30,
+  "documentCount": 97,
+  "baseDocumentCount": 30,
+  "regionalVariantDocumentCount": 67,
+  "variantCount": 97,
+  "documentsPerTag": 1,
+  "genreFamily": "literary-corpus",
+  "baseGenre": "original-field-study-case-note-1",
+  "regionalGenre": "original-variant-field-study-case-note-1",
+  "composition": "97 independently composed field-study case notes, one for each of 30 base languages and 67 regional variant tags. Each text records a concrete question, a repeatable observation method, and a bounded result with limitations. Texts were composed individually per tag without a shared translated seed.",
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "creatorReference": "assistant:openai-gpt-6",
+    "origin": "project-created",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold",
+    "productIntakeEligible": false
+  },
+  "validation": {
+    "uniqueDocumentIds": true,
+    "uniqueSourceIds": true,
+    "uniqueTexts": true,
+    "exactTagCoverage": true,
+    "threeParagraphsPerDocument": true,
+    "minimumLengthCodePoints": 150,
+    "duplicateCheckAgainstData30AndData92ToData105": true,
+    "fullAcquireSourceTextPassRequired": true,
+    "sourceTextAndSurfacesExcludedFromReport": true
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started",
+  "corpusFiles": [
+    "data/original-written-field-case-supplement-30/written-field-case-supplement-30-data106.jsonl"
+  ],
+  "corpusShardCount": 1
+}

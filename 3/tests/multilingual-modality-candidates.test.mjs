@@ -62,3 +62,8 @@ test("rejects inherited object property names as unsupported language codes",()=
   assert.throws(()=>scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language,text:"May come.",sourceFormat:"txt"}),RangeError);
  }
 });
+
+test("rejects documents beyond the shared two-million UTF-16 analysis bound",()=>{
+ const s={projectId:"p",documentId:"d",revision:1,language:"es",text:"x".repeat(2_000_001),sourceFormat:"txt"};
+ assert.throws(()=>scanMultilingualModalityCandidates(s),/2\.000\.000/u);
+});

@@ -90,3 +90,22 @@ Tras una primera adquisición completa 30/30 de Tatoeba en el root privado, se p
 
 
 Para importar los TSV nuevos sobre el Tatoeba ya persistido y evitar una segunda descarga, usar `-ReuseExistingTatoeba`. El modo reaudita 30/30 archivos/conteos/hashes y no llama a la API. Detalles y límites: [DATA-160](DATA_160_TATOEBA_REUSE_FOR_LOCAL_TOPUPS.md).
+
+## Lanzador local con selección dirigida — DATA-168 (2026-12-03)
+
+El lanzador PowerShell ahora acepta `-Languages "ta,ur"` y valida la lista contra el catálogo Tatoeba registrado antes de ejecutar npm. `all` sigue siendo el valor predeterminado. Se rechazan códigos vacíos, duplicados, mal formados o desconocidos; el workflow Windows comprueba estas condiciones y que las rutas con espacios se transmiten intactas.
+
+Para descargar/importar Common Voice en una raíz privada y limitar el trabajo Tatoeba a Tamil/Urdu:
+
+```powershell
+.\1\scripts\prepare-private-training-data.ps1 `
+  -Languages "ta,ur" `
+  -MaxPerLanguage 4000 `
+  -OutputRoot "D:\MotorLiterario-Corpus-ta-ur" `
+  -CommonVoiceTamilTrainTsv "D:\CV27\ta\train.tsv" `
+  -CommonVoiceUrduTrainTsv "D:\CV27\ur\train.tsv"
+```
+
+El workflow de Windows [#47051644426](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47051644426) pasó: dry-run sin adquisición real, forwarding de los argumentos Common Voice Tamil/Urdu, forwarding de manifiesto batch, rechazo de raíces dentro del repositorio y rechazo de selecciones de idioma inválidas. La ejecución real de Tatoeba [#47051331615](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47051331615) obtuvo 574 Tamil y 2.840 Urdu (3.414 en total), auditó el lote sin incidencias y entrenó perfiles estadísticos sobre las mismas filas verificadas. Esos archivos y perfiles estuvieron únicamente en el runner temporal; no cuentan como persistencia local.
+
+Antes de ejecutar la orden de arriba, el propietario debe obtener los paquetes oficiales manualmente desde las fichas Mozilla, comprobar el release 27.0, locale exacto y licencia CC0-1.0 y extraer solo `train.tsv`. No subir paquetes, TSV, corpus, manifiestos ni perfiles privados al repositorio.

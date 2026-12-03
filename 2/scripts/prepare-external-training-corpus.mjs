@@ -179,6 +179,65 @@ export function parseCommonVoiceTsv(tsv, { language, datasetVersion, sourceNames
   return rows;
 }
 
+/**
+ * Imports the dedicated Common Voice validated text corpus. Unlike validated.tsv,
+ * this file has one row per validated sentence and may carry an explicit locale
+ * variant. Only exact tags in the project catalog are accepted as regional proof.
+ */
+export function parseCommonVoiceValidatedSentencesTsv(tsv, {
+  language, datasetVersion, catalog, sourceNamespace = ""
+}) {
+  if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Common Voice validated_sentences.tsv vacío.");
+  if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
+  if (typeof language !== "string" || !language.trim()) throw new Error("Common Voice requiere un locale explícito.");
+  if (!catalog || !Array.isArray(catalog.targets) || !(catalog.packages instanceof Map)) {
+    throw new TypeError("Catálogo de idiomas obligatorio.");
+  }
+  const base = mapExternalLanguage(language, catalog);
+  if (!base) throw new Error("Locale Common Voice fuera del catálogo de 30 idiomas.");
+  const lines = tsv.replace(/^\uFEFF/u, "").split(/\r?\n/u);
+  const header = parseTsvRow(lines.shift() ?? "");
+  const idIndex = header.indexOf("sentence_id");
+  const sentenceIndex = header.indexOf("sentence");
+  const variantIndex = header.indexOf("variant");
+  if (idIndex < 0 || sentenceIndex < 0) {
+    throw new Error("validated_sentences.tsv requiere sentence_id y sentence.");
+  }
+  const seen = new Set();
+  const rows = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    if (!lines[index]) continue;
+    const cells = parseTsvRow(lines[index]);
+    const rawId = (cells[idIndex] ?? "").trim();
+    const sentence = (cells[sentenceIndex] ?? "").trim();
+    if (!rawId && !sentence) continue;
+    if (!rawId) throw new Error("Common Voice validated_sentences.tsv contiene sentence_id vacío en línea " + (index + 2) + ".");
+    if (seen.has(rawId)) throw new Error("Common Voice validated_sentences.tsv contiene sentence_id duplicado en línea " + (index + 2) + ".");
+    seen.add(rawId);
+    if (!sentence) continue;
+
+    const rawVariant = variantIndex >= 0 ? (cells[variantIndex] ?? "").trim() : "";
+    const mappedVariant = rawVariant ? mapExternalLanguage(rawVariant, catalog) : null;
+    const exactVariantTag = mappedVariant?.exactTag && mappedVariant.baseLanguage === base.baseLanguage
+      ? mappedVariant.languageTag : null;
+    const safeSourceId = safeId(rawId) ? rawId : "id-" + sha256(rawId).slice(0, 32);
+    rows.push({
+      sourceRecordId: "cv-" + datasetVersion + "-" + base.languageTag.replaceAll("_", "-") +
+        (sourceNamespace ? "-" + sha256(sourceNamespace).slice(0, 10) : "") + "-sentence-" + safeSourceId,
+      sourceUrl: DATASET_URLS["mozilla-common-voice"],
+      language: base.languageTag,
+      sourceLanguageCode: language,
+      sourceVariantTag: exactVariantTag,
+      license: "CC0-1.0",
+      creator: "Mozilla Common Voice contributors",
+      title: "Common Voice validated sentence " + safeSourceId,
+      text: sentence,
+      collection: "validated-sentences"
+    });
+  }
+  return rows;
+}
+
 export async function findCommonVoiceValidatedTsvFiles(inputDirectory, catalog, { maxDepth = 6 } = {}) {
   if (!catalog || !Array.isArray(catalog.targets)) throw new TypeError("El catálogo de idiomas es obligatorio.");
   const rootCandidate = resolve(inputDirectory);
@@ -192,18 +251,83 @@ export async function findCommonVoiceValidatedTsvFiles(inputDirectory, catalog, 
       if (entry.isSymbolicLink()) continue;
       const candidate = resolve(directory, entry.name);
       if (entry.isDirectory()) { await visit(candidate, depth + 1); continue; }
-      if (!entry.isFile() || entry.name !== "validated.tsv") continue;
+      if (!entry.isFile() || !["validated.tsv", "validated_sentences.tsv"].includes(entry.name)) continue;
       const language = mapExternalLanguage(basename(directory), catalog);
       if (!language) continue;
       const canonical = await realpath(candidate);
       if (!within(root, canonical)) throw new Error("validated.tsv resuelve fuera del directorio indicado.");
       found.push({ path: canonical, languageTag: language.languageTag, baseLanguage: language.baseLanguage,
+        fileType: entry.name === "validated_sentences.tsv" ? "validated-sentences" : "validated-clips",
         relativePath: relative(root, canonical).split(sep).join("/") });
     }
   }
   await visit(root, 0);
-  found.sort((a,b) => a.languageTag.localeCompare(b.languageTag) || a.relativePath.localeCompare(b.relativePath));
-  return found;
+  const localesWithDedicatedText = new Set(found.filter(item => item.fileType === "validated-sentences").map(item => item.languageTag));
+  const selected = found.filter(item => item.fileType === "validated-sentences" || !localesWithDedicatedText.has(item.languageTag));
+  selected.sort((a,b) => a.languageTag.localeCompare(b.languageTag) ||
+    (a.fileType === b.fileType ? 0 : a.fileType === "validated-sentences" ? -1 : 1) ||
+    a.relativePath.localeCompare(b.relativePath));
+  return selected;
+}
+
+const TATOEBA_EXPORT_INDEX_URL = "https://downloads.tatoeba.org/exports/";
+const TATOEBA_CC0_FILENAME = "sentences_CC0.csv";
+const MONTH_NUMBER = Object.freeze({
+  Jan:"01", Feb:"02", Mar:"03", Apr:"04", May:"05", Jun:"06",
+  Jul:"07", Aug:"08", Sep:"09", Oct:"10", Nov:"11", Dec:"12"
+});
+
+/**
+ * Reads the official Apache directory-index row for the CC0 export.
+ * The date and byte count are source metadata, not caller-supplied labels.
+ */
+export function parseTatoebaExportIndex(html) {
+  if (typeof html !== "string" || !html.trim()) {
+    throw new TypeError("El índice oficial de Tatoeba debe ser HTML no vacío.");
+  }
+  const pattern = /<a\b[^>]*href=["']sentences_CC0\.csv["'][^>]*>sentences_CC0\.csv<\/a>\s*(\d{2})-([A-Za-z]{3})-(\d{4})\s+(\d{2}):(\d{2})\s+(\d+)/giu;
+  const entries = [...html.matchAll(pattern)];
+  if (entries.length !== 1) {
+    throw new Error("El índice oficial debe contener exactamente una entrada válida para sentences_CC0.csv.");
+  }
+  const [, day, monthName, year, hour, minute, byteText] = entries[0];
+  const month = MONTH_NUMBER[monthName.slice(0, 1).toUpperCase() + monthName.slice(1, 3).toLowerCase()];
+  const bytes = Number(byteText);
+  const dayNumber = Number(day);
+  const hourNumber = Number(hour);
+  const minuteNumber = Number(minute);
+  const calendarDate = month ? new Date(Date.UTC(Number(year), Number(month) - 1, dayNumber)) : null;
+  if (!month || !Number.isSafeInteger(bytes) || bytes < 1 || bytes > MAX_INPUT_BYTES ||
+      !calendarDate || calendarDate.getUTCFullYear() !== Number(year) ||
+      calendarDate.getUTCMonth() !== Number(month) - 1 || calendarDate.getUTCDate() !== dayNumber ||
+      hourNumber > 23 || minuteNumber > 59) {
+    throw new Error("La fecha o el tamaño de sentences_CC0.csv en el índice no son válidos.");
+  }
+  return Object.freeze({
+    filename: TATOEBA_CC0_FILENAME,
+    datasetVersion: year + "-" + month + "-" + day,
+    publishedAtText: day + "-" + monthName + "-" + year + " " + hour + ":" + minute,
+    expectedBytes: bytes,
+    indexUrl: TATOEBA_EXPORT_INDEX_URL
+  });
+}
+
+export function resolveTatoebaDatasetVersion(requestedVersion, release) {
+  if (!release || typeof release.datasetVersion !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/u.test(release.datasetVersion) ||
+      !Number.isSafeInteger(release.expectedBytes) || release.expectedBytes < 1) {
+    throw new TypeError("Se requiere metadato verificado del índice Tatoeba.");
+  }
+  if (requestedVersion === "latest") return release.datasetVersion;
+  if (typeof requestedVersion !== "string" || !safeId(requestedVersion)) {
+    throw new Error("datasetVersion solicitada no válida.");
+  }
+  if (requestedVersion !== release.datasetVersion) {
+    throw new Error("La versión solicitada (" + requestedVersion +
+      ") no coincide con el export oficial disponible (" + release.datasetVersion +
+      "). Usa --dataset-version latest para fijar automáticamente la versión observada.");
+  }
+  return release.datasetVersion;
 }
 
 export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {
@@ -249,8 +373,12 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
     if (Array.from(text).length < 4) { rejected.push({ index, reason: "text-empty-or-too-short" }); continue; }
     if (Buffer.byteLength(text, "utf8") > 1000000) { rejected.push({ index, reason: "document-over-1mb" }); continue; }
     if (hasLikelyDirectPersonalData(text)) { rejected.push({ index, reason: "possible-email-or-phone-in-text" }); continue; }
-    const lang = mapExternalLanguage(row.language, catalog);
-    if (!lang) { rejected.push({ index, reason: "language-outside-30-language-catalog" }); continue; }
+    const baseLang = mapExternalLanguage(row.language, catalog);
+    if (!baseLang) { rejected.push({ index, reason: "language-outside-30-language-catalog" }); continue; }
+    const variantLang = typeof row.sourceVariantTag === "string"
+      ? mapExternalLanguage(row.sourceVariantTag, catalog) : null;
+    const lang = variantLang?.exactTag && variantLang.baseLanguage === baseLang.baseLanguage
+      ? variantLang : baseLang;
     const license = classifyExternalLicense(row.license, { allowAttribution });
     if (["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) && license.licenseId !== "cc0-1.0") {
       rejected.push({ index, reason: "common-voice-text-must-be-cc0" }); continue;
@@ -273,7 +401,8 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
     accepted.push({
       schemaVersion: "1.0.0", documentId, datasetId, datasetVersion,
       baseLanguage: lang.baseLanguage, languageTag: lang.languageTag, languageTagWasExplicit: lang.exactTag,
-      sourceLanguageCode: row.language,
+      sourceLanguageCode: typeof row.sourceLanguageCode === "string" ? row.sourceLanguageCode : row.language,
+      sourceVariantTag: typeof row.sourceVariantTag === "string" ? row.sourceVariantTag : null,
       sourceDateModified: typeof row.sourceDateModified === "string" ? row.sourceDateModified : null,
       textType: ["mozilla-common-voice", "tatoeba-cc0"].includes(datasetId) ? "sentence" : "document",
       collection: typeof row.collection === "string" ? row.collection : "",
@@ -298,6 +427,79 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
       audioIncluded: false, speakerIdentifiersIncluded: false, demographicMetadataIncluded: false,
       sourceTextIncludedInReport: false, trainingOnly: true
     }
+  };
+}
+
+/**
+ * Reports source-backed coverage against the configured 30-language / 97-tag
+ * catalog. A base-language alias can establish the base language, but regional
+ * tags require exact tag evidence from the source record.
+ */
+export function buildExternalTargetCoverage(records, catalog) {
+  if (!Array.isArray(records)) throw new TypeError("La cobertura requiere una lista de registros.");
+  if (!catalog || !Array.isArray(catalog.targets) || !(catalog.packages instanceof Map)) {
+    throw new TypeError("Catálogo de targets obligatorio para calcular cobertura.");
+  }
+  const expectedLanguages = [...catalog.packages.keys()].sort();
+  const targetByTag = new Map();
+  for (const target of catalog.targets) {
+    if (!target || typeof target.languageTag !== "string" ||
+        typeof target.baseLanguage !== "string" || !catalog.packages.has(target.baseLanguage) ||
+        targetByTag.has(target.languageTag)) {
+      throw new Error("El catálogo contiene un tag ausente, duplicado o sin idioma base válido.");
+    }
+    targetByTag.set(target.languageTag, target);
+  }
+
+  const presentLanguages = new Set();
+  const exactRegionalTags = new Set();
+  for (const record of records) {
+    if (!record || typeof record.baseLanguage !== "string" ||
+        !catalog.packages.has(record.baseLanguage)) continue;
+    presentLanguages.add(record.baseLanguage);
+    const target = typeof record.languageTag === "string"
+      ? targetByTag.get(record.languageTag) : undefined;
+    if (target && target.baseLanguage === record.baseLanguage &&
+        target.languageTag !== target.baseLanguage &&
+        record.languageTagWasExplicit === true) {
+      exactRegionalTags.add(target.languageTag);
+    }
+  }
+
+  const presentTargetTags = catalog.targets
+    .filter(target => target.languageTag === target.baseLanguage
+      ? presentLanguages.has(target.baseLanguage)
+      : exactRegionalTags.has(target.languageTag))
+    .map(target => target.languageTag).sort();
+  const expectedTags = catalog.targets.map(target => target.languageTag).sort();
+  const expectedRegionalTags = catalog.targets
+    .filter(target => target.languageTag !== target.baseLanguage)
+    .map(target => target.languageTag).sort();
+  const presentRegionalTags = expectedRegionalTags.filter(tag => exactRegionalTags.has(tag));
+  const missingLanguages = expectedLanguages.filter(language => !presentLanguages.has(language));
+  const missingTags = expectedTags.filter(tag => !presentTargetTags.includes(tag));
+  const missingRegionalTags = expectedRegionalTags.filter(tag => !exactRegionalTags.has(tag));
+  const percent = (count, total) => total ? Number((count * 100 / total).toFixed(2)) : 0;
+
+  return {
+    status: missingLanguages.length || missingTags.length ? "partial" : "complete",
+    requiredLanguageCount: expectedLanguages.length,
+    presentLanguageCount: presentLanguages.size,
+    presentLanguages: [...presentLanguages].sort(),
+    missingLanguages,
+    requiredTargetTagCount: expectedTags.length,
+    presentTargetTagCount: presentTargetTags.length,
+    presentTargetTags,
+    missingTargetTags: missingTags,
+    requiredRegionalVariantCount: expectedRegionalTags.length,
+    presentRegionalVariantCount: presentRegionalTags.length,
+    presentRegionalTargetTags: presentRegionalTags,
+    missingRegionalTargetTags: missingRegionalTags,
+    baseLanguageCoveragePercent: percent(presentLanguages.size, expectedLanguages.length),
+    targetTagCoveragePercent: percent(presentTargetTags.length, expectedTags.length),
+    regionalVariantCoveragePercent: percent(presentRegionalTags.length, expectedRegionalTags.length),
+    regionalTagsInferred: false,
+    evidencePolicy: "Base-language aliases establish only the base language; a regional target tag requires an exact registered tag in the source record."
   };
 }
 
@@ -566,7 +768,10 @@ function parseArguments(argv) {
   if (args.help) return args;
   if (!["prepare", "train", "download-tatoeba-cc0", "prepare-common-voice-directory"].includes(args.mode) || !safeId(args.runId)) throw new Error("Modo o run-id inválido.");
   if (args.mode === "download-tatoeba-cc0") {
-    if (args.inputs.length || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("La descarga Tatoeba exige --dataset-version y no acepta --input.");
+    if (args.inputs.length || !args.datasetVersion ||
+        (args.datasetVersion !== "latest" && !safeId(args.datasetVersion))) {
+      throw new Error("La descarga Tatoeba exige --dataset-version latest o una fecha segura y no acepta --input.");
+    }
     return args;
   }
   if (args.mode === "prepare-common-voice-directory") {
@@ -590,13 +795,14 @@ export async function main(argv = process.argv.slice(2)) {
       "External training-only corpus — Área 2",
       "Common Corpus: --format common-corpus-jsonl --dataset-version SNAPSHOT --input ./subset.jsonl",
       "Common Voice: --format common-voice-tsv --dataset-version v27.0 --language en --input ./validated.tsv",
-      "Tatoeba CC0: npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28",
+      "Tatoeba CC0: npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version latest",
+      "Tatoeba compara la fecha y el tamaño del CSV con el índice oficial antes de aceptar la descarga.",
       "Common Voice multiidioma: npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root",
       "CC-BY/ODC-By: añade --allow-attribution.",
       "Entrenar perfiles: --mode train --input 2/.private-training-corpus/DATASET/VERSION/prepared-training.jsonl",
       "Common Voice importa solo sentence; nunca audio, IDs de hablante ni demografía.",
       "Tatoeba descarga solo el export oficial CC0 y valida HTTPS, host, tamaño, UTF-8 y SHA-256.",
-      "Common Voice escanea validated.tsv bajo carpetas de locale; conserva solo sentence y mide tags faltantes."
+      "Common Voice prefiere validated_sentences.tsv (sentence_id, sentence, variant exacta); usa validated.tsv solo como fallback por locale."
     ].join("\n") + "\n");
     return 0;
   }
@@ -608,9 +814,16 @@ export async function main(argv = process.argv.slice(2)) {
     const rows = [], sourceFiles = [];
     for (const file of files) {
       const content = await readSafeFile(file.path);
-      const parsed = parseCommonVoiceTsv(content, { language: file.languageTag, datasetVersion: args.datasetVersion, sourceNamespace: file.relativePath });
+      const parsed = file.fileType === "validated-sentences"
+        ? parseCommonVoiceValidatedSentencesTsv(content, {
+          language: file.languageTag, datasetVersion: args.datasetVersion, catalog, sourceNamespace: file.relativePath
+        })
+        : parseCommonVoiceTsv(content, {
+          language: file.languageTag, datasetVersion: args.datasetVersion, sourceNamespace: file.relativePath
+        });
       rows.push(...parsed);
-      sourceFiles.push({ relativePath: file.relativePath, languageTag: file.languageTag, baseLanguage: file.baseLanguage,
+      sourceFiles.push({ relativePath: file.relativePath, fileType: file.fileType,
+        languageTag: file.languageTag, baseLanguage: file.baseLanguage,
         bytes: Buffer.byteLength(content, "utf8"), sha256: sha256(content), sentenceRows: parsed.length });
       if (rows.length > MAX_RECORDS) throw new RangeError("Common Voice supera el límite de " + MAX_RECORDS + " frases; divide el lote.");
     }
@@ -632,6 +845,7 @@ export async function main(argv = process.argv.slice(2)) {
     const expectedLanguages = [...catalog.packages.keys()].sort();
     const expectedTags = catalog.targets.map(item => item.languageTag).sort();
     const report = { ...result.report, inputFiles: sourceFiles, inputFileCount: sourceFiles.length, inputRecords: rows.length,
+      targetCoverage: buildExternalTargetCoverage(result.accepted, catalog),
       presentLanguages, missingLanguages: expectedLanguages.filter(x => !presentLanguages.includes(x)),
       presentTargetTags: presentTags, missingTargetTags: expectedTags.filter(x => !presentTags.includes(x)),
       requiredLanguageCount: expectedLanguages.length, requiredVariantCount: expectedTags.length, modelType: model.modelType,
@@ -646,29 +860,67 @@ export async function main(argv = process.argv.slice(2)) {
     return 0;
   }
   if (args.mode === "download-tatoeba-cc0") {
-    const sourceUrl = DATASET_URLS["tatoeba-cc0"];
-    const response = await fetch(sourceUrl, { redirect: "follow", headers: { "User-Agent": "MotorLiterario-Area2-CC0-intake/1.0" } });
+    const indexResponse = await fetch(TATOEBA_EXPORT_INDEX_URL, {
+      redirect: "follow",
+      headers: { "User-Agent": "MotorLiterario-Area2-CC0-intake/1.0" }
+    });
+    if (!indexResponse.ok) throw new Error("El índice Tatoeba devolvió HTTP " + indexResponse.status + ".");
+    const indexUrl = new URL(indexResponse.url || TATOEBA_EXPORT_INDEX_URL);
+    if (indexUrl.protocol !== "https:" || indexUrl.hostname !== "downloads.tatoeba.org") {
+      throw new Error("El índice de versiones terminó fuera del host oficial de Tatoeba.");
+    }
+    const release = parseTatoebaExportIndex(await indexResponse.text());
+    const effectiveDatasetVersion = resolveTatoebaDatasetVersion(args.datasetVersion, release);
+    const sourceUrl = new URL(TATOEBA_CC0_FILENAME, TATOEBA_EXPORT_INDEX_URL).toString();
+    const response = await fetch(sourceUrl, {
+      redirect: "follow",
+      headers: { "User-Agent": "MotorLiterario-Area2-CC0-intake/1.0" }
+    });
     if (!response.ok) throw new Error("Tatoeba export devolvió HTTP " + response.status + ".");
     const finalUrl = new URL(response.url || sourceUrl);
     if (finalUrl.protocol !== "https:" || finalUrl.hostname !== "downloads.tatoeba.org") {
       throw new Error("La descarga terminó fuera del host oficial de Tatoeba.");
     }
+    const advertisedLength = response.headers.get("content-length");
+    const contentEncoding = response.headers.get("content-encoding");
+    if (advertisedLength && (!contentEncoding || contentEncoding.toLowerCase() === "identity") &&
+        Number(advertisedLength) !== release.expectedBytes) {
+      throw new Error("Content-Length no coincide con el tamaño del índice oficial; el export pudo actualizarse durante la descarga.");
+    }
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (!bytes.byteLength || bytes.byteLength > MAX_INPUT_BYTES) throw new RangeError("Tatoeba CC0 vacío o superior a 512 MiB.");
+    if (bytes.byteLength !== release.expectedBytes) {
+      throw new Error("El tamaño descargado no coincide con el índice oficial (" +
+        bytes.byteLength + " frente a " + release.expectedBytes + " bytes). Reintenta con el índice actualizado.");
+    }
+    const verificationResponse = await fetch(TATOEBA_EXPORT_INDEX_URL, {
+      redirect: "follow",
+      headers: { "User-Agent": "MotorLiterario-Area2-CC0-intake/1.0" }
+    });
+    if (!verificationResponse.ok) throw new Error("No se pudo verificar el índice Tatoeba tras la descarga.");
+    const verificationUrl = new URL(verificationResponse.url || TATOEBA_EXPORT_INDEX_URL);
+    if (verificationUrl.protocol !== "https:" || verificationUrl.hostname !== "downloads.tatoeba.org") {
+      throw new Error("La verificación del índice terminó fuera del host oficial de Tatoeba.");
+    }
+    const verifiedRelease = parseTatoebaExportIndex(await verificationResponse.text());
+    if (verifiedRelease.datasetVersion !== release.datasetVersion ||
+        verifiedRelease.expectedBytes !== release.expectedBytes) {
+      throw new Error("El export Tatoeba cambió mientras se descargaba; descarta este lote y reintenta.");
+    }
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    const rows = parseTatoebaCc0Tsv(text, { datasetVersion: args.datasetVersion });
+    const rows = parseTatoebaCc0Tsv(text, { datasetVersion: effectiveDatasetVersion });
     if (rows.length > MAX_RECORDS) throw new RangeError("Tatoeba CC0 supera el límite de " + MAX_RECORDS + " filas.");
     const result = prepareExternalTrainingRecords(rows, {
-      datasetId: "tatoeba-cc0", datasetVersion: args.datasetVersion, allowAttribution: false, catalog
+      datasetId: "tatoeba-cc0", datasetVersion: effectiveDatasetVersion, allowAttribution: false, catalog
     });
-    const target = resolve(PRIVATE_ROOT, "tatoeba-cc0", args.datasetVersion);
+    const target = resolve(PRIVATE_ROOT, "tatoeba-cc0", effectiveDatasetVersion);
     if (!within(PRIVATE_ROOT, target)) throw new Error("Ruta privada Tatoeba inválida.");
     await mkdir(target, { recursive: true, mode: 0o700 });
     const rawPath = resolve(target, "sentences_CC0.tsv");
     const preparedPath = resolve(target, "prepared-training.jsonl");
     const reportPath = resolve(target, "preparation-report.json");
     const model = trainCharacterNgramProfiles(result.accepted);
-    model.datasets = ["tatoeba-cc0@" + args.datasetVersion];
+    model.datasets = ["tatoeba-cc0@" + effectiveDatasetVersion];
     model.licenses = ["cc0-1.0"];
     model.trainingOnly = true;
     const modelPath = resolve(target, "character-ngram-profiles.json");
@@ -677,7 +929,15 @@ export async function main(argv = process.argv.slice(2)) {
     await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
     const report = {
       ...result.report,
+      targetCoverage: buildExternalTargetCoverage(result.accepted, catalog),
       downloadUrl: sourceUrl,
+      releaseIndexUrl: release.indexUrl,
+      requestedDatasetVersion: args.datasetVersion,
+      datasetVersion: effectiveDatasetVersion,
+      sourcePublishedAt: release.publishedAtText,
+      sourceExpectedBytes: release.expectedBytes,
+      sourceLastModifiedHeader: response.headers.get("last-modified"),
+      sourceETag: response.headers.get("etag"),
       finalDownloadHost: finalUrl.hostname,
       sourceBytes: bytes.byteLength,
       sourceSha256: sha256(text),

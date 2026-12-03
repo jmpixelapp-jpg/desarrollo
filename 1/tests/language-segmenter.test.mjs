@@ -196,6 +196,20 @@ test("el motor propio de oración separa CJK sin requerir espacios", () => {
   }
 });
 
+test("Thai ASCII sentence fallback preserves decimal numbers", () => {
+  const text = "อุณหภูมิ 1.5 องศา.ประโยคถัดไป!";
+  const result = segmentLanguageText(base({
+    text,
+    granularity: "sentence",
+    languageTag: "th-TH"
+  }));
+  assert.equal(result.status, "complete");
+  assert.deepEqual(result.segments.map(piece => piece.text), [
+    "อุณหภูมิ 1.5 องศา.",
+    "ประโยคถัดไป!"
+  ]);
+});
+
 test("texto mixto informa uso híbrido cuando solo CJK necesita ICU/CLDR para palabras", () => {
   const left = "Hello world. ";
   const right = "你好世界。";

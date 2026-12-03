@@ -48,7 +48,7 @@ DATA-105 ya se encuentra integrado en main: 97/97 escritos completos por `acquir
 La prueba inicial #47051966096 terminó `failure` en la suite general de Área 2 por una expectativa CJK antigua (399 documentos). El rerun #47052287520, la integración transversal #47052287547 y la confirmación #47052547768/#47052547685 terminaron `success`. La última integración de main comprobada en esta serie fue #47057301468 sobre el commit `7366e12e0cae8458fc7c47c9c2398c330aae7094`; no extrapolarla a commits posteriores.
 
 **Frentes que siguen abiertos:**
-- Minería CJK: 412 documentos (zh 282, ja 65, th 65), holdout documental, sin inserción automática; revisar candidatos y residuos manualmente.
+- Minería CJK: 415 documentos actuales esperados tras DATA-107 (zh 283, ja 66, th 66); minero v5 con n-gramas y palabras ICU completas en canales separados, holdout documental y sin inserción automática. Los resultados nuevos dependen del CI de DATA-109.
 - Common Voice v27: el catálogo confirma 27/30 idiomas base y 29 tags objetivo; faltan por confirmar `ko`, `no` y `th`. Aún hay 0 paquetes, 0 archivos locales, 0 frases y 0 modelos. Descarga oficial exclusivamente desde Mozilla Data Collective; verificar CC0-1.0 por locale. Ingestar solo `sentence` desde `validated_sentences.tsv` con `is_used=true` y `clips_count>=1`; excluir audio y metadatos. No intentar identificar hablantes ni re-alojar datos.
 - Tatoeba CC0: 86.952 registros aceptados en 20/30 idiomas y cinco perfiles auxiliares; datos externos privados, separados de DATA-30 y del producto.
 - PR #97 (DATA-106) y PR #94 (intake externo) siguen siendo propuestas separadas; no contar sus datos como integrados en main hasta que se fusionen.

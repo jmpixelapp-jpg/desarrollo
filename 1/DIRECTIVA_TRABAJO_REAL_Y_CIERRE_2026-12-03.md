@@ -105,3 +105,43 @@ El commit `c050e8c` (documentación DATA-168) terminó con Área 1 **success** e
 El commit posterior de esta bitácora `ed280a1` solo actualiza documentación operativa. No se presenta como validado por una ejecución específica todavía no terminada.
 
 **Estado de la entrega:** selector dirigido, controles de entrada, pruebas, lanzador Windows, adquisición focalizada temporal, catálogo Common Voice y documentación están implementados. La persistencia privada de corpus/TSV y la revisión humana continúan pendientes; no se declara el proyecto completo ni 30 idiomas lingüísticamente validados.
+## Bitácora adicional — DATA-170/171 y seguridad del almacenamiento privado
+
+### Nuevas mejoras reales sobre main
+
+- scripts/acquire-tatoeba-corpus.mjs:
+  - Rechaza destinos de salida dentro de carpetas versionadas y resuelve symlinks de ancestros antes de crear corpus/checkpoints.
+  - Revalida la ruta física antes de cada escritura atómica.
+  - Usa temporales de creación exclusiva (wx) para no seguir enlaces simbólicos preexistentes ni truncar destinos ajenos.
+  - Crea carpetas nuevas con modo POSIX 0700 y ficheros JSONL, checkpoints y resúmenes con 0600; Windows continúa dependiendo de las ACL aplicadas a la carpeta.
+  - Rechaza opciones CLI repetidas y valida que los códigos base, ISO 639-3 y códigos Tatoeba sean únicos. Los mapeos especiales necesitan una nota explícita (por ejemplo, Persian fas → pes).
+- tests/tatoeba-corpus-acquisition.test.mjs:
+  - Cubre rechazo de raíz/carpeta versionada y aceptación de destino privado.
+  - Cubre symlink físico hacia el repositorio antes de cualquier HTTP.
+  - Cubre registro/códigos fuente duplicados y mapeos sin explicación.
+  - Cubre symlink temporal preexistente, sin modificación del fichero de destino.
+  - Comprueba modos POSIX 0700/0600, además de los casos de selección dirigida ta,ur.
+- data/external-corpus/language-source-signals-2026-12-03.json:
+  - Matriz nueva de evidencia por fuente, con el top-up Tatoeba dirigido de 574 Tamil y 2.840 Urdu (3.414 en total), auditoría, lector, perfil estadístico y estado de retención temporal.
+  - Revalida el catálogo Common Voice 27.0: 410 entradas, 27 locales exactos, cuatro candidatos regionales, cero paquetes descargados.
+  - Mantiene explícitamente localPersistenceAchieved=false; no cuenta los snapshots repetidos como registros independientes.
+- Documentación:
+  - docs/DATA_170_TATOEBA_PRIVATE_PATH_AND_ATOMIC_WRITE_GUARD.md
+  - Sección DATA-170/171 en docs/TATOEBA_CORPUS_TRAINING_AND_AUDIT.md.
+
+### Evidencia CI observada
+
+- Área 1 [#47053024771](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053024771): success, type-check/build, 1.896/1.896 pruebas, 0 fallos, benchmark aprobado. Incluye controles de symlink, escritura exclusiva y permisos POSIX.
+- Integración cruzada [#47053024753](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053024753): success para builds y contratos en las tres carpetas en el commit 83c3597.
+- Área 1 [#47053147636](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053147636): success para la nueva matriz de disponibilidad.
+- Área 1 [#47053174173](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053174173): success para las pruebas de la matriz del 3 de diciembre, incluido el top-up y sus contadores.
+- La ejecución posterior del commit de documentación DATA-170/171 y la integración cruzada [#47053263202](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053263202) / [#47053263167](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053263167) estaban en curso al escribir esta actualización. No se presupone su éxito hasta observar el resultado terminal.
+
+### Bloqueos que siguen siendo externos
+
+- El top-up de 3.414 filas fue real pero temporal en GitHub Actions; el proyecto todavía no tiene esa copia persistida en el ordenador del propietario.
+- El importador Common Voice está listo y probado con fixtures; los paquetes oficiales Tamil/Urdu deben descargarse manualmente desde el portal oficial y después importarse en la carpeta privada local. El contador real Common Voice permanece en cero.
+- La disponibilidad de metadatos Common Voice para no, sv y zh sigue sin locale base exacto; las variantes regionales no se aceptan sin revisión explícita.
+- Los perfiles implementados siguen siendo estadísticos de n-gramas, no un LLM ni una aprobación lingüística humana.
+
+**Estado de esta ronda:** se cerró una brecha concreta de privacidad del escritor Tatoeba y se amplió la matriz de evidencia. La adquisición dirigida quedó probada, pero la persistencia local y las validaciones humanas aún impiden declarar terminado el proyecto completo.

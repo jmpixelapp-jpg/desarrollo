@@ -13,7 +13,7 @@ No está integrada como paso obligatorio de `processLanguageDocument`: el consum
 
 ## Contrato de entrada
 
-El consumidor debe cargar el JSON exacto desde el almacenamiento privado excluido de Git, conservar el orden de las propiedades de `JSON.parse` y pasar el SHA-256 `modelSha256` devuelto por la ejecución de entrenamiento:
+El consumidor debe leer el contenido JSON exacto desde el almacenamiento privado excluido de Git, sin parsearlo ni volver a serializarlo antes de verificarlo. Debe pasar el SHA-256 `modelSha256` devuelto por la ejecución de entrenamiento:
 
 ```ts
 const evidence = scoreCharacterNgramProfileJsonEvidence({
@@ -28,7 +28,7 @@ const evidence = scoreCharacterNgramProfileJsonEvidence({
 });
 ```
 
-El perfil debe cumplir el esquema `unicode-character-ngram-profile/1.0.0`, el contrato de privacidad y sus tres órdenes (1, 2 y 3). `scoreCharacterNgramProfileJsonEvidence` recibe `profileJson` directamente, limita el tamaño a 64 MiB, calcula SHA-256 sobre el contenido exacto antes de parsearlo y rechaza JSON alterado o que no conserve el formato canónico de dos espacios y salto de línea final. `scoreCharacterNgramProfileEvidence` sigue disponible cuando el consumidor ya ha cargado el objeto. La API vuelve a serializar el objeto con indentación de dos espacios y salto de línea final, calcula SHA-256 en código JavaScript propio y rechaza cualquier diferencia respecto del digest declarado. No usa `node:crypto`, paquetes externos ni servicios de red.
+`scoreCharacterNgramProfileJsonEvidence` limita el JSON a 64 MiB, calcula SHA-256 sobre el contenido exacto antes de parsearlo y rechaza tanto bytes alterados como JSON no canónico. Después comprueba que el JSON use indentación de dos espacios y salto de línea final y delega al mismo validador de esquema y privacidad. `scoreCharacterNgramProfileEvidence` ofrece la variante que recibe un objeto ya cargado y verifica su serialización canónica. Ambas usan SHA-256 JavaScript propio, sin `node:crypto`, paquetes externos ni servicios de red. El perfil debe cumplir el esquema `unicode-character-ngram-profile/1.0.0`, el contrato de privacidad y sus tres órdenes (1, 2 y 3).
 
 ## Resultado
 
@@ -49,4 +49,4 @@ El perfil debe cumplir el esquema `unicode-character-ngram-profile/1.0.0`, el co
 
 ## Pruebas
 
-`tests/character-ngram-profile-evidence.test.mjs` cubre los vectores SHA-256, ranking controlado de dos perfiles sintéticos, digest alterado, flags de privacidad, idiomas fuera del catálogo, offsets UTF-16 tras emoji, texto UTF-16 malformado y presupuestos de muestreo. Los fixtures prueban el contrato de software; no son datos lingüísticos gold ni perfiles entrenados con nuevos corpus reales.
+`tests/character-ngram-profile-evidence.test.mjs` cubre vectores SHA-256, ranking controlado de perfiles sintéticos, digest alterado, lectura JSON exacta y no canónica, flags de privacidad, idiomas fuera del catálogo, offsets UTF-16 tras emoji, texto UTF-16 malformado y presupuestos de muestreo. Los fixtures prueban el contrato de software; no son datos lingüísticos gold ni perfiles entrenados con nuevos corpus reales.

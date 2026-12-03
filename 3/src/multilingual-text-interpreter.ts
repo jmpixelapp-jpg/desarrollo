@@ -115,7 +115,13 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
  const sentenceSegments=segmentMultilingualSentenceUnits(snapshot).units.map(unit=>({start:unit.evidence.start,end:unit.evidence.end}));
  const language=snapshot.language,findings:TextInterpretationFinding[]=[],modalFindings:ModalConstructionFinding[]=[],predicateCandidates:PredicateCandidateFinding[]=[];
  for(const sentence of sentenceSegments){
-  const tokens=words(snapshot.text.slice(sentence.start,sentence.end),sentence.start);
+  const rawTokens=words(snapshot.text.slice(sentence.start,sentence.end),sentence.start);
+  const tokens=rawTokens.flatMap((token,index)=>{
+   const elision=language==="fr"?token.value.match(/^n['’](.+)$/u):null;
+   return elision&&VERBS.fr.has(elision[1]!)&&rawTokens[index+1]?.value==="pas"
+    ?[{value:"n",start:token.start,end:token.start+1},{value:elision[1]!,start:token.start+2,end:token.end}]
+    :[token];
+  });
   for(let i=0;i<tokens.length;i++){
    const current=tokens[i];if(!current)continue;
    const modalReadings=Object.hasOwn(MODAL[language],current.value)?MODAL[language][current.value]:undefined;

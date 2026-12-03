@@ -141,5 +141,22 @@
   "corpusFiles": [
     "data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl"
   ],
-  "corpusShardCount": 1
+  "corpusShardCount": 1,
+  "contentPreflight": {
+    "documents": 97,
+    "baseDocuments": 30,
+    "regionalDocuments": 67,
+    "uniqueTags": 97,
+    "uniqueDocumentIds": 97,
+    "uniqueSourceIds": 97,
+    "uniqueTexts": 97,
+    "allThreeParagraphs": true,
+    "minimumDocumentCodePoints": 183,
+    "maximumDocumentCodePoints": 869,
+    "minimumParagraphCodePoints": 49,
+    "totalCodePoints": 55740,
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold"
+  }
 }

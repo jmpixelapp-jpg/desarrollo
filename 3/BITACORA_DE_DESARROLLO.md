@@ -1923,3 +1923,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Las pruebas son fixtures sintéticos; no equivalen a revisión humana. CI/compilación de esta tanda aún pendiente de resultado remoto.
 
 - Revisión de compilación estricta: se reescribió el módulo para mantener accesos indexados seguros bajo `noUncheckedIndexedAccess`, tipar explícitamente los hallazgos modales y evitar inferencias de tipos débiles. La compilación sigue pendiente de CI; no se declara aprobada sin ejecución.
+
+
+## 2026-12-03 — instrucción prioritaria del propietario: trabajar y cerrar hoy
+
+- El propietario ordena que la prioridad sea trabajar directamente en el desarrollo de COMPRENSIÓN-30 y que el objetivo de cierre sea hoy, 3 de diciembre de 2026.
+- La orden quedó incorporada al inicio de `PLAN_DE_TRABAJO.md` como directiva operativa para cada tanda: implementación funcional, pruebas de integración con textos completos, revisión de fallos, documentación y verificación del HEAD/CI.
+- La prioridad es terminar capacidades centrales de interpretación, no acumular tareas cosméticas, planes ni diagnósticos. Cada continuación debe reanudar el trabajo en código y pruebas dentro de Carpeta `3/`.
+- La fecha es un objetivo exigido por el propietario, no una razón para falsear aceptación. El cierre integral requiere implementación, integración, pruebas y evidencia válida para el alcance requerido. Si faltan corpus, revisión humana, entregas de otras áreas o CI, se documentarán como bloqueos reales junto con los entregables comprobados.
+- Se mantienen las fronteras de responsabilidad de Área 3 y la política de desarrollo propio. No se inventarán porcentajes, resultados de pruebas ni cobertura lingüística.

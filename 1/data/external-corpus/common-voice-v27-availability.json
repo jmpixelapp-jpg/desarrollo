@@ -3,7 +3,7 @@
   "source": "mozilla-common-voice",
   "datasetType": "Scripted Speech",
   "release": "27.0",
-  "reviewedAt": "2026-12-02",
+  "reviewedAt": "2026-12-03",
   "license": "CC0-1.0",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
   "officialDatasetIndex": "https://mozilladatacollective.com/organization/cmfh0j9o10006ns07jq45h7xk",
@@ -275,7 +275,7 @@
     "zh"
   ],
   "lastLiveDiscovery": {
-    "reviewedAt": "2026-12-02",
+    "reviewedAt": "2026-12-03",
     "apiEndpoint": "https://mozilladatacollective.com/api/datasets",
     "searchMode": "unfiltered-public-catalog",
     "taskFilter": "ASR",

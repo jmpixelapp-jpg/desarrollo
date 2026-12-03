@@ -1,3 +1,13 @@
+## LNG-004B 0.4.5 / RUNTIME-30 0.6.3 — Unicode Full Case Folding — 2026-12-03
+
+- **Implementación:** `src/unicode-case-fold.ts` aplica el plegado completo Unicode 18.0.0, con los mapeos C/F y los overrides Turkic T. Las tablas `src/unicode-case-fold-data.ts` se generan desde el UCD `CaseFolding.txt` ya versionado dentro del proyecto.
+- **Integración:** el trie de léxicos aprobados pliega el lema completo antes de segmentar claves; el texto fuente se procesa por grafema y cada expansión se mantiene agrupada. Solo se acepta un final de coincidencia al cierre de un grafema original, preservando escritura y offsets UTF-16.
+- **Cobertura:** conformidad automatizada con 1.606 mapeos completos C/F y los dos overrides T; regresiones para Straße/STRASSE, ẞ, ligaduras, equivalencia NFC, sigma griega e I/ı e İ/i turcas; duplicados equivalentes se rechazan.
+- **Reproducibilidad:** `npm run verify:unicode-case-fold` comprueba la generación exacta de tablas, build y tests focalizados. No agrega dependencias de ejecución ni código de terceros.
+- **Alcance:** mejora la normalización de claves léxicas; no aumenta por sí sola la cantidad de entradas aprobadas ni convierte borradores pendientes de revisión nativa en léxico de producción. RUNTIME-30 continúa abierto hasta completar los criterios lingüísticos/gold y multiplataforma.
+
+---
+
 ## LNG-004B 0.4.4 / RUNTIME-30 0.6.2 — normalización léxica por locale — 2026-12-03
 
 - **Código:** src/language-segmenter.ts compara los lemas del trie aprobado con minúsculas locales; contempla turco y unifica sigma griega final. La clave de duplicados usa la misma comparación. El texto fuente, la grafía de salida y los offsets no cambian.

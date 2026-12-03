@@ -1639,3 +1639,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadieron regresiones para marcas temporales anteriores e iguales. Los evaluadores siguen siendo puertas de decisión declarativa; no escriben un ledger, no autentican personas y nunca marcan por sí mismos un documento como admitido.
 - Se documentó el flujo y sus límites en docs/VALIDACION_REVISION_Y_ADMISION_MULTILINGUE.md.
 - Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — progreso explícito del escáner verbal con lookahead
+
+- Auditoría del núcleo COMPRENSIÓN-30 detectó que RegExp.exec con una expresión global de lookahead de longitud cero deja lastIndex en la misma posición. El bucle de scanOccurrences podía no terminar al encontrar la primera forma verbal.
+- Se corrigió el avance explícito en un punto de código Unicode por iteración, preservando los inicios solapados y evitando avanzar al interior de un par sustituto UTF-16.
+- Se reforzó la regresión de chino para comprobar dos formas contiguas y el mismo caso precedido por un carácter suplementario.
+- La corrección elimina un bloqueo de ejecución del detector; no amplía su léxico ni convierte coincidencias superficiales en predicados.
+- Pruebas no ejecutadas en el proyecto; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

@@ -27,6 +27,51 @@ test('NFC compone marcas combinantes y conserva el mapa UTF-16 exacto', () => {
   assert.equal(mapSourceOffsetToNormalized(result, 5).offsetUtf16, 4);
 });
 
+test('NFC, NFD y restauración funcionan sin Intl.Segmenter del anfitrión', () => {
+  const segmenterDescriptor = Object.getOwnPropertyDescriptor(Intl, 'Segmenter');
+  assert.ok(segmenterDescriptor, 'Intl.Segmenter debe estar disponible para aislarlo en esta prueba');
+
+  try {
+    Object.defineProperty(Intl, 'Segmenter', {
+      ...segmenterDescriptor,
+      value: undefined
+    });
+
+    const source = 'Cafe\\u0301 😀';
+    const result = run(source);
+    assert.equal(result.status, 'complete');
+    assert.equal(result.engineVersion, '0.2.0');
+    assert.equal(result.segmenter, 'project-owned UAX #29 (Unicode 18.0.0)');
+    assert.equal(result.normalizedText, 'Café 😀');
+    assert.deepEqual(result.sourceBoundariesUtf16, [0, 1, 2, 3, 5, 6, 8]);
+    assert.deepEqual(result.normalizedBoundariesUtf16, [0, 1, 2, 3, 4, 5, 7]);
+
+    const serialized = JSON.parse(JSON.stringify(result));
+    const snapshot = {
+      projectId: 'project-a',
+      documentId: 'book-a',
+      revision: 8,
+      text: source
+    };
+    const restored = restoreReversibleNormalizationProjection(serialized, snapshot);
+    assert.equal(restored.status, 'complete');
+    assert.equal(restored.projection.engineVersion, '0.2.0');
+    assert.equal(restored.projection.segmenter, 'project-owned UAX #29 (Unicode 18.0.0)');
+
+    const legacySerialized = {
+      ...serialized,
+      engineVersion: '0.1.0',
+      segmenter: 'ECMAScript Intl.Segmenter (grapheme)'
+    };
+    const restoredLegacy = restoreReversibleNormalizationProjection(legacySerialized, snapshot);
+    assert.equal(restoredLegacy.status, 'complete');
+    assert.equal(restoredLegacy.projection.engineVersion, '0.2.0');
+    assert.equal(restoredLegacy.projection.segmenter, 'project-owned UAX #29 (Unicode 18.0.0)');
+  } finally {
+    Object.defineProperty(Intl, 'Segmenter', segmenterDescriptor);
+  }
+});
+
 test('NFD descompone una letra y rechaza el offset interior de su grafema', () => {
   const result = run('éx', { form: 'NFD' });
   assert.equal(result.status, 'complete');

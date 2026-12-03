@@ -26,6 +26,7 @@ async function createOptions(directory, filename, extra = []) {
     options: parseOptions([
       "--input=" + input,
       "--language=es",
+      "--dataset-id=cmu5kitx700pemi073feoiqqu",
       "--locale=es",
       "--release=27.0",
       "--license=CC0-1.0",
@@ -109,6 +110,7 @@ test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas",
     assert.throws(() => parseOptions([
       "--input=" + path.join(directory, "dev.tsv"),
       "--language=es",
+      "--dataset-id=cmu5kitx700pemi073feoiqqu",
       "--locale=es",
       "--release=27.0",
       "--license=CC0-1.0"
@@ -116,6 +118,7 @@ test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas",
     assert.throws(() => parseOptions([
       "--input=" + path.join(directory, "train.tsv"),
       "--language=es",
+      "--dataset-id=cmu5kitx700pemi073feoiqqu",
       "--locale=es",
       "--release=27.0",
       "--license=CC-BY"
@@ -123,6 +126,7 @@ test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas",
     assert.throws(() => parseOptions([
       "--input=" + path.join(directory, "train.tsv"),
       "--language=es",
+      "--dataset-id=cmu5kitx700pemi073feoiqqu",
       "--locale=fr",
       "--release=27.0",
       "--license=CC0-1.0"
@@ -130,11 +134,31 @@ test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas",
     assert.throws(() => parseOptions([
       "--input=" + path.join(directory, "train.tsv"),
       "--language=es",
+      "--dataset-id=cmu5kitx700pemi073feoiqqu",
       "--locale=es"
     ]), /Debe confirmar explícitamente/u);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+
+test("exige ID oficial del paquete para cualquier importación Common Voice individual", () => {
+  assert.throws(() => parseOptions([
+    "--input=/private/train.tsv",
+    "--language=es",
+    "--locale=es",
+    "--release=27.0",
+    "--license=CC0-1.0"
+  ]), /Se requiere --dataset-id/u);
+  assert.throws(() => parseOptions([
+    "--input=/private/train.tsv",
+    "--language=es",
+    "--locale=es",
+    "--release=27.0",
+    "--license=CC0-1.0",
+    "--dataset-id=invalid"
+  ]), /Se requiere --dataset-id/u);
 });
 
 test("rechaza correos, URLs, controles y texto vacío antes de crear filas de entrenamiento", async () => {
@@ -265,11 +289,13 @@ test("importa y audita los locales base exactos Tamil y Urdu sin conservar datos
     {
       language: "ta",
       languageCode: "tam",
+      datasetId: "cmu5x7cbc00dqo1071wdidlpf",
       sentence: "இன்று காலை மழை மெதுவாக பெய்தது."
     },
     {
       language: "ur",
       languageCode: "urd",
+      datasetId: "cmu5x1w3400cyo107st8cgsoq",
       sentence: "آج صبح ہلکی بارش ہوئی۔"
     }
   ];
@@ -291,6 +317,7 @@ test("importa y audita los locales base exactos Tamil y Urdu sin conservar datos
       const options = parseOptions([
         "--input=" + input,
         "--language=" + item.language,
+        "--dataset-id=" + item.datasetId,
         "--locale=" + item.language,
         "--release=27.0",
         "--license=CC0-1.0",

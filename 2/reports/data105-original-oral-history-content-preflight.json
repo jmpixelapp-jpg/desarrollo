@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "reportId": "AREA2-DATA105-CONTENT-PREFLIGHT",
   "datasetId": "AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97",
-  "status": "data105-acquisition-area2-and-cross-area-suites-passed-latest-doc-update-checks-pending",
+  "status": "data105-acquisition-and-cross-area-ci-passed",
   "contentChecks": {
     "documents": 97,
     "baseDocuments": 30,
@@ -1011,8 +1011,8 @@
     }
   ],
   "acquisition": {
-    "status": "acquireSourceText-validated-in-CI-unit-tests",
-    "workflowRunId": 47051966096,
+    "status": "acquireSourceText-validated-in-CI-unit-suite",
+    "workflowRunId": 47052287520,
     "completeDocuments": 97,
     "partialDocuments": 0,
     "priorDocumentsDeduplicated": 2862,
@@ -1033,7 +1033,43 @@
       "tests": 1110,
       "passed": 1110,
       "failed": 0
-    }
+    },
+    "initialAttempt": {
+      "workflowRunId": 47051966096,
+      "conclusion": "failure",
+      "failingStep": "Run Folder 2 unit suite",
+      "reason": "Aserción histórica de 399 documentos CJK anterior a la actualización a 412."
+    },
+    "confirmationRuns": [
+      {
+        "workflowRunId": 47052287520,
+        "conclusion": "success",
+        "suite": "Area 2-3 narrative integration",
+        "area2Tests": 1110,
+        "area2Passed": 1110,
+        "area3Tests": 2303,
+        "area3Passed": 2303,
+        "integrationTests": 16,
+        "integrationPassed": 16
+      },
+      {
+        "workflowRunId": 47052287547,
+        "conclusion": "success",
+        "suite": "Cross-area contract integration"
+      },
+      {
+        "workflowRunId": 47052547768,
+        "conclusion": "success",
+        "suite": "Area 2-3 narrative integration",
+        "verifiedCommit": "c6eaa6de494d3376c3c1d6f423cbf3b2900cdfc7"
+      },
+      {
+        "workflowRunId": 47052547685,
+        "conclusion": "success",
+        "suite": "Cross-area contract integration",
+        "verifiedCommit": "c6eaa6de494d3376c3c1d6f423cbf3b2900cdfc7"
+      }
+    ]
   },
   "privacy": {
     "sourceTextIncluded": false,
@@ -1069,8 +1105,16 @@
     "crossAreaIntegrationPassed": 16
   },
   "latestCommitVerification": {
-    "status": "in-progress",
+    "status": "success",
     "area23RunId": 47052547768,
-    "crossAreaRunId": 47052547685
+    "crossAreaRunId": 47052547685,
+    "verifiedCommit": "c6eaa6de494d3376c3c1d6f423cbf3b2900cdfc7"
+  },
+  "lastSuccessfulMainVerification": {
+    "workflowRunId": 47057301468,
+    "conclusion": "success",
+    "verifiedCommit": "7366e12e0cae8458fc7c47c9c2398c330aae7094",
+    "scope": "Área 2 build/typecheck, QA y suite de área; integración transversal",
+    "limitation": "No representa commits posteriores de main."
   }
 }

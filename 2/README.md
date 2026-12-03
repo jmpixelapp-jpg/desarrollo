@@ -37,12 +37,35 @@
 - [DATA-98 — 97 entrevistas originales en 30 idiomas](docs/DATA_98_ORIGINAL_INTERVIEW_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-99 — 97 memorias observacionales originales en 30 idiomas](docs/DATA_99_ORIGINAL_OBSERVATIONAL_MEMOIR_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-100 — 30 relatos originales, uno por idioma base](docs/DATA_100_ORIGINAL_WRITTEN_BASE_SUPPLEMENT_30_LANGUAGES.md)
+- [DATA-103 — 30 escritos originales base](docs/DATA_103_ORIGINAL_FIELD_INVESTIGATION_SUPPLEMENT_30_LANGUAGES.md)
+- [DATA-104 — 67 escritos originales regionales](docs/DATA_104_ORIGINAL_REGIONAL_FIELD_WRITINGS_67.md)
+- [DATA-105 — 97 relatos originales de historia oral](docs/DATA_105_ORIGINAL_ORAL_HISTORY_SUPPLEMENT_30_LANGUAGES.md)
 
-## Orden vigente: terminar hoy, 3 de diciembre de 2026
+## Estado operativo — adquisición DATA-105 y frentes pendientes (3 de diciembre de 2026)
 
-La prioridad es trabajar en código y datos reales de adquisición/preparación, no producir informes sin entregables. Fecha límite operativa: 23:59 America/Sao_Paulo. Consultar `INSTRUCCIONES_IA.md` para los criterios de cierre y la regla de no declarar completado lo que no haya superado pruebas.
+DATA-105 ya se encuentra integrado en main: 97/97 escritos completos por `acquireSourceText` (30 idiomas base + 67 variantes), 0 parciales, 0 discrepancias de escritura/dirección y deduplicación frente a 2.862 documentos previos. La adquisición registró 55.740 puntos de código, 53.271 grafemas, 18.228 unidades y 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). No demuestra revisión nativa, calidad semántica ni condición gold.
 
-**Nuevo lote DATA-100:** 30 relatos originales de tres párrafos, uno en cada idioma base. Ejecutar `npm --prefix 2 run prepare:original-base-supplement-30`; ficha `docs/DATA_100_ORIGINAL_WRITTEN_BASE_SUPPLEMENT_30_LANGUAGES.md`.
+La prueba inicial #47051966096 terminó `failure` en la suite general de Área 2 por una expectativa CJK antigua (399 documentos). El rerun #47052287520, la integración transversal #47052287547 y la confirmación #47052547768/#47052547685 terminaron `success`. La última integración de main comprobada en esta serie fue #47057301468 sobre el commit `7366e12e0cae8458fc7c47c9c2398c330aae7094`; no extrapolarla a commits posteriores.
+
+**Frentes que siguen abiertos:**
+- Minería CJK: 412 documentos (zh 282, ja 65, th 65), holdout documental, sin inserción automática; revisar candidatos y residuos manualmente.
+- Common Voice v27: el catálogo confirma 27/30 idiomas base y 29 tags objetivo; faltan por confirmar `ko`, `no` y `th`. Aún hay 0 paquetes, 0 archivos locales, 0 frases y 0 modelos. Descarga oficial exclusivamente desde Mozilla Data Collective; verificar CC0-1.0 por locale. Ingestar solo `sentence` desde `validated_sentences.tsv` con `is_used=true` y `clips_count>=1`; excluir audio y metadatos. No intentar identificar hablantes ni re-alojar datos.
+- Tatoeba CC0: 86.952 registros aceptados en 20/30 idiomas y cinco perfiles auxiliares; datos externos privados, separados de DATA-30 y del producto.
+- PR #97 (DATA-106) y PR #94 (intake externo) siguen siendo propuestas separadas; no contar sus datos como integrados en main hasta que se fusionen.
+
+## DATA-106 — lote real en PR #97, todavía no integrado (3 de diciembre de 2026)
+
+En la rama `area2/data106-cjk-and-commonvoice-intake` hay 97 registros originales de paisaje sonoro comunitario: 30 tags base + 67 regionales, tres párrafos cada uno. Inspección directa del JSONL: 97 filas, 97 tags/IDs de documento/IDs fuente/textos únicos y 46.337 puntos de código.
+
+- **Adquisición:** #47055885876 success sobre `daac5b54ccce7ed3b0751f3cfcab4cd4f21eef95`: 97/97 completos, 0 parciales, 0 discrepancias de escritura/dirección, deduplicación frente a 2.959 documentos; Área 2 1.117/1.117, Área 3 2.303/2.303 e integración 2→3 16/16. Integración transversal #47055885927 success en el mismo SHA.
+- **Revisión posterior de PR #97:** Área 2→3 #47056386936 success; transversal #47056386920 failure únicamente en el paso de suite independiente de Área 1. En el mismo job, build de Áreas 1/2/3, suite Área 2, auditoría QA, suite Área 3 e integración 2→3 pasaron. PR #97 sigue abierta y no fusionada.
+- **Señales DATA-106:** 46.337 puntos de código, 44.254 grafemas, 14.854 unidades y 2.011 grafemas no resueltos (zh 1.214, ja 244, th 553). Son métricas de adquisición/segmentación, no comprensión semántica ni naturalidad dialectal.
+- **Common Voice v27:** el catálogo confirma 27/30 idiomas base y 29 tags objetivo; faltan por confirmar `ko`, `no` y `th`. Estado: 0 paquetes descargados, 0 archivos locales, 0 frases importadas y 0 modelos. Los conjuntos oficiales se descargan exclusivamente desde Mozilla Data Collective; verificar CC0-1.0 para cada locale. Importar solo `validated_sentences.tsv`, columna `sentence`, de filas `is_used=true` con `clips_count>=1`; excluir audio y metadatos de participantes. Mozilla prohíbe intentar identificar hablantes o re-alojar los datos. Fuentes: https://commonvoice.mozilla.org/en/datasets y https://common-voice.github.io/common-voice-docs/en/datasets/.
+- **CJK v3:** la PR propone ampliar la minería con partición documental y sin auto-inserción léxica. No reemplazar el estado de DATA-105 integrado en `main` hasta fusionar la PR #97 y validar su HEAD completo.
+
+DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro del inventario integrado de `main` hasta la fusión. No modificar la rama de PR #97 ni duplicar sus textos desde esta línea de trabajo.
+
+---
 
 ## Estado DATA-30
 
@@ -52,9 +75,9 @@ Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
 El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. Por autorización expresa del propietario (2026-12-02), se admite además corpus externo exclusivamente para entrenamiento auxiliar en un workspace separado, con licencias por documento verificadas; no se mezcla con DATA-30 ni se versiona en Git.
 
-## Siguiente prioridad
+## Historial de entregas y métricas anteriores
 
-**DATA-92 validado por CI:** 97 diarios nuevos, uno por cada tag (30 idiomas; 30 base + 67 regionales), separados del inventario principal. 97/97 completos, 0 parciales; 25.832 puntos de código, 24.649 grafemas, 8.809 unidades, 1.012 desconocidos (41,06/1.000), 193 tramos; 0 discrepancias de escritura/dirección. Área 2 1.075/1.075, Área 3 2.243/2.243 e integración 16/16; runs [47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) y [47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873). El DATA-30 principal se mantiene en 1.940. Además, DAG real [47005849456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005849456) y workflow conjunto [47005849381](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005849381), success: Área 2 1.078/1.078, Área 3 2.243/2.243, integración 16/16. Los 97 textos pasan en siete lotes, 30 idiomas/97 tags, con perfil, grafemas, estructura, unidades, citas, números, puntuación y spans exactos, reconstrucción completa y cero mismatch. RUNTIME-30/G-EXTRACT-30 siguen separados. [Ficha DATA-92](docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md).
+Los siguientes apartados son registros históricos de entregas DATA-92 y anteriores, no una descripción del siguiente bloqueo vigente. **DATA-92 validado por CI:** 97 diarios nuevos, uno por cada tag (30 idiomas; 30 base + 67 regionales), separados del inventario principal. 97/97 completos, 0 parciales; 25.832 puntos de código, 24.649 grafemas, 8.809 unidades, 1.012 desconocidos (41,06/1.000), 193 tramos; 0 discrepancias de escritura/dirección. Área 2 1.075/1.075, Área 3 2.243/2.243 e integración 16/16; runs [47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) y [47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873). El DATA-30 principal se mantiene en 1.940. Además, DAG real [47005849456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005849456) y workflow conjunto [47005849381](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005849381), success: Área 2 1.078/1.078, Área 3 2.243/2.243, integración 16/16. Los 97 textos pasan en siete lotes, 30 idiomas/97 tags, con perfil, grafemas, estructura, unidades, citas, números, puntuación y spans exactos, reconstrucción completa y cero mismatch. RUNTIME-30/G-EXTRACT-30 siguen separados. [Ficha DATA-92](docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md).
 
 **DATA-91 validado:** ocho candidatos japoneses añadidos. `ja` bajó de 3.193 a 2.943 grafemas desconocidos (−250; 646,88→596,23/1.000); tramos 1.056→1.045. CI [47003171217](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47003171217) y [47003171281](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47003171281): Área 2 1.073/1.073, Área 3 2.243/2.243, integración 16/16.
 

@@ -3580,9 +3580,34 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 
 ### DATA-105 — primer resultado CI y corrección de regresión histórica
 
-Run Área 2→3 #47051966096: los tests DATA-105 97/97, deduplicación 2.862, y CJK 412 (282/65/65) terminaron correctamente. Señales medidas: 55.740 codepoints, 53.271 grafemas, 18.228 unidades y 2.274 grafemas sin resolver (zh 1.366, ja 340, th 568). La suite general encontró una prueba antigua que esperaba 399 documentos CJK; se actualizó esa expectativa y se añadió la verificación explícita de DATA-105. No declarar la suite completa verde hasta el rerun.
+Run Área 2→3 #47051966096 terminó con conclusión global **failure** en el paso `Run Folder 2 unit suite`. Las pruebas específicas de DATA-105 registraron 97/97 completas, deduplicación frente a 2.862 documentos y minería CJK de 412 documentos (282/65/65), con 55.740 puntos de código, 53.271 grafemas, 18.228 unidades y 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). Sin embargo, el workflow completo no fue verde: una aserción histórica todavía esperaba 399 documentos CJK. Se corrigió la expectativa y se repitió la suite; no contar #47051966096 como ejecución exitosa.
 
 
 ### DATA-105 — cierre de suites de integración
 
 La corrección del total CJK quedó validada: Area 2-3 narrative integration #47052287520 terminó success (Área 2 1.110/1.110, Área 3 2.303/2.303, integración 16/16). Cross-area contract integration #47052287547 también terminó success; sus pasos de build, auditorías, suites e integración 1→2→3 concluyeron success. Se elevó el inventario a 2.959 escritos propios (DATA-30 separado en 1.940; suplementos 1.019). Los últimos cambios documentales de inventario y evidencia activaron una verificación final de CI.
+
+
+### DATA-105 — reconciliación de evidencia y estado de main (3 de diciembre de 2026)
+
+La consulta directa de los runs aclara la secuencia: #47051966096 fue fallo global, aunque los checks específicos del lote informaran 97/97; #47052287520 fue el rerun success (Área 2 1.110/1.110, Área 3 2.303/2.303, integración 16/16) y #47052287547 fue success transversal. La confirmación siguiente también fue verde: #47052547768 y #47052547685, ambos success sobre el commit DATA-105 actualizado. La documentación y el registro ya no deben presentar el primer run como verde ni dejar las verificaciones posteriores como «in progress».
+
+La integración posterior en main, #47057301468, terminó success sobre `7366e12e0cae8458fc7c47c9c2398c330aae7094`; sus pasos de build/typecheck de Área 2, auditoría 30 idiomas, verificación de muestras base, ingesta local, suite Área 2, QA, suite Área 3 e integración pasaron. Este run se cita con su SHA exacto: no representa automáticamente los commits posteriores de main.
+
+Common Voice v27 permanece en estado de catálogo/preflight, no de ingesta local: 27/30 idiomas base y 29 tags objetivo confirmados; faltan `ko`, `no` y `th`. No hay paquetes, archivos, frases ni modelos importados. Se descarga solo desde Mozilla Data Collective, con CC0-1.0 verificado por locale; importar únicamente `sentence` de `validated_sentences.tsv` cuando `is_used=true` y `clips_count>=1`, sin audio ni metadatos de participantes. No intentar identificar hablantes ni re-alojar. Tatoeba CC0 sí tiene una adquisición auxiliar independiente medida (86.952 registros aceptados, 20/30 idiomas con filas y cinco perfiles n-grama), siempre separada de DATA-30/producto.
+
+
+## 2026-12-03 — Revisión del lote paralelo DATA-106 y bloqueo de integración
+
+En la rama `area2/data106-cjk-and-commonvoice-intake` hay 97 registros originales de paisaje sonoro comunitario: 30 tags base + 67 regionales, tres párrafos cada uno. Inspección directa del JSONL: 97 filas, 97 tags/IDs de documento/IDs fuente/textos únicos y 46.337 puntos de código.
+
+- **Adquisición:** #47055885876 success sobre `daac5b54ccce7ed3b0751f3cfcab4cd4f21eef95`: 97/97 completos, 0 parciales, 0 discrepancias de escritura/dirección, deduplicación frente a 2.959 documentos; Área 2 1.117/1.117, Área 3 2.303/2.303 e integración 2→3 16/16. Integración transversal #47055885927 success en el mismo SHA.
+- **Revisión posterior de PR #97:** Área 2→3 #47056386936 success; transversal #47056386920 failure únicamente en el paso de suite independiente de Área 1. En el mismo job, build de Áreas 1/2/3, suite Área 2, auditoría QA, suite Área 3 e integración 2→3 pasaron. PR #97 sigue abierta y no fusionada.
+- **Señales DATA-106:** 46.337 puntos de código, 44.254 grafemas, 14.854 unidades y 2.011 grafemas no resueltos (zh 1.214, ja 244, th 553). Son métricas de adquisición/segmentación, no comprensión semántica ni naturalidad dialectal.
+- **Common Voice v27:** el catálogo confirma 27/30 idiomas base y 29 tags objetivo; faltan por confirmar `ko`, `no` y `th`. Estado: 0 paquetes descargados, 0 archivos locales, 0 frases importadas y 0 modelos. Los conjuntos oficiales se descargan exclusivamente desde Mozilla Data Collective; verificar CC0-1.0 para cada locale. Importar solo `validated_sentences.tsv`, columna `sentence`, de filas `is_used=true` con `clips_count>=1`; excluir audio y metadatos de participantes. Mozilla prohíbe intentar identificar hablantes o re-alojar los datos. Fuentes: https://commonvoice.mozilla.org/en/datasets y https://common-voice.github.io/common-voice-docs/en/datasets/.
+- **CJK v3:** la PR propone ampliar la minería con partición documental y sin auto-inserción léxica. No reemplazar el estado de DATA-105 integrado en `main` hasta fusionar la PR #97 y validar su HEAD completo.
+
+DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro del inventario integrado de `main` hasta la fusión. No modificar la rama de PR #97 ni duplicar sus textos desde esta línea de trabajo.
+
+---
+

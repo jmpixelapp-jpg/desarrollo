@@ -1,30 +1,38 @@
-## Entrega activa DATA-105 — 3 de diciembre de 2026
-### DATA-105 — adquisición medida, suite general en rerun
+## Entrega verificada DATA-105 — 3 de diciembre de 2026
 
-- 97/97 adquisición completa; 0 parcial/mismatch; deduplicación frente a 2.862 documentos previos. Inventario actualizado: 2.959 escritos acumulados (1.940 DATA-30 + 1.019 suplementos DATA-92–105).
-- 55.740 puntos de código; 53.271 grafemas; 18.228 unidades; 2.274 grafemas CJK no resueltos (zh 1.366, ja 340, th 568).
-- Minería CJK: 412 documentos (282 zh, 65 ja, 65 th), sin auto-inserción.
-- Aserción histórica 399→412 corregida; Área 2 1.110/1.110, Área 3 2.303/2.303, integración 2→3 16/16 y workflow transversal 1→2→3 aprobados; el último commit de documentación/inventario está en verificación.
+- 97/97 escritos procesados por `acquireSourceText`; 0 parciales y 0 discrepancias de script/dirección.
+- 30 idiomas base + 67 variantes regionales; 97 IDs/fuentes/textos únicos y deduplicación frente a 2.862 documentos anteriores.
+- 55.740 puntos de código, 53.271 grafemas, 18.228 unidades; 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568).
+- Minería CJK: 412 documentos (zh 282, ja 65, th 65), holdout documental, sin auto-inserción léxica.
+- Run inicial #47051966096 terminó **failure** en la suite general de Área 2. El rerun #47052287520, la integración transversal #47052287547 y la confirmación #47052547768/#47052547685 terminaron **success**.
+- Integración de main comprobada: #47057301468 success sobre `7366e12e0cae8458fc7c47c9c2398c330aae7094`. Consultar el run del HEAD actual antes de afirmar que commits posteriores siguen verdes.
+- Datos y ejecución: `data/original-written-oral-history-supplement-30/`, `scripts/prepare-original-oral-history-supplement-97.mjs`, `tests/original-oral-history-supplement-97.test.mjs`.
+- **Common Voice no está importado:** el catálogo de la PR #97 indica 27/30 idiomas y 29 locales, pero aún declara 0 paquetes, 0 archivos, 0 frases y 0 modelos. Tatoeba CC0 queda como fuente auxiliar privada, no como corpus propio.
+- Procedencia: asistida por IA; no humana certificada, no gold, no revisión dialectal nativa; DATA-105 sigue fuera de DATA-30 y no cambia gates.
 
+---
 
+## DATA-106 — lote real en PR #97, todavía no integrado (3 de diciembre de 2026)
 
-- 97 relatos originales de historia oral: 30 idiomas base + 67 variantes regionales, un documento por tag.
-- JSONL/registry: `data/original-written-oral-history-supplement-30/`.
-- Preparador ejecutable: `scripts/prepare-original-oral-history-supplement-97.mjs`.
-- Pruebas: `tests/original-oral-history-supplement-97.test.mjs`.
-- Comando: `npm --prefix 2 run prepare:original-oral-history-supplement-97`.
-- Minero CJK actualizado para incluir DATA-105; test esperado 412 documentos (282 zh, 65 ja, 65 th).
-- Estado: implementación agregada en rama, CI pendiente. No sumar a DATA-30 ni gold; textos asistidos por IA, no certificados como humanos.
-- Próximos bloqueos paralelos: validar cobertura de adquisición de DATA-105 y obtener archivos reales Common Voice v27.0 para el intake CC0 de Área 2.
+En la rama `area2/data106-cjk-and-commonvoice-intake` hay 97 registros originales de paisaje sonoro comunitario: 30 tags base + 67 regionales, tres párrafos cada uno. Inspección directa del JSONL: 97 filas, 97 tags/IDs de documento/IDs fuente/textos únicos y 46.337 puntos de código.
+
+- **Adquisición:** #47055885876 success sobre `daac5b54ccce7ed3b0751f3cfcab4cd4f21eef95`: 97/97 completos, 0 parciales, 0 discrepancias de escritura/dirección, deduplicación frente a 2.959 documentos; Área 2 1.117/1.117, Área 3 2.303/2.303 e integración 2→3 16/16. Integración transversal #47055885927 success en el mismo SHA.
+- **Revisión posterior de PR #97:** Área 2→3 #47056386936 success; transversal #47056386920 failure únicamente en el paso de suite independiente de Área 1. En el mismo job, build de Áreas 1/2/3, suite Área 2, auditoría QA, suite Área 3 e integración 2→3 pasaron. PR #97 sigue abierta y no fusionada.
+- **Señales DATA-106:** 46.337 puntos de código, 44.254 grafemas, 14.854 unidades y 2.011 grafemas no resueltos (zh 1.214, ja 244, th 553). Son métricas de adquisición/segmentación, no comprensión semántica ni naturalidad dialectal.
+- **Common Voice v27:** el catálogo confirma 27/30 idiomas base y 29 tags objetivo; faltan por confirmar `ko`, `no` y `th`. Estado: 0 paquetes descargados, 0 archivos locales, 0 frases importadas y 0 modelos. Los conjuntos oficiales se descargan exclusivamente desde Mozilla Data Collective; verificar CC0-1.0 para cada locale. Importar solo `validated_sentences.tsv`, columna `sentence`, de filas `is_used=true` con `clips_count>=1`; excluir audio y metadatos de participantes. Mozilla prohíbe intentar identificar hablantes o re-alojar los datos. Fuentes: https://commonvoice.mozilla.org/en/datasets y https://common-voice.github.io/common-voice-docs/en/datasets/.
+- **CJK v3:** la PR propone ampliar la minería con partición documental y sin auto-inserción léxica. No reemplazar el estado de DATA-105 integrado en `main` hasta fusionar la PR #97 y validar su HEAD completo.
+
+DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro del inventario integrado de `main` hasta la fusión. No modificar la rama de PR #97 ni duplicar sus textos desde esta línea de trabajo.
 
 ---
 
 ## Inventario acumulado de escritos — 3 de diciembre de 2026
 
-- Total de escritos originales únicos del proyecto entre DATA-30 y DATA-92–DATA-104: **2.862**.
-- DATA-30 principal permanece separado en 1.940; suplementos: 922, sin fusionarse ni elevar gates.
-- Cobertura calculada: los 97 tags tienen entre 29 y 33 escritos propios asistidos por IA.
-- Informe: docs/INVENTARIO_ESCRITOS_ORIGINALES_30_IDIOMAS_97_TAGS_2026-12-03.md y reports/owned-written-corpus-inventory-2026-12-03.json.
+- Total: **2.959 escritos propios únicos**, sumando DATA-30 y los suplementos DATA-92–DATA-105.
+- DATA-30 principal: 1.940 documentos y permanece separado. Suplementos: 1.019 documentos, sin fusionarse ni elevar gates.
+- Cobertura declarada: 97 tags, entre 30 y 34 documentos por tag. Todos son borradores originales asistidos por IA; no son humanos certificados, gold ni dialectos revisados por hablantes nativos.
+- Tatoeba CC0 (86.952 registros aceptados) queda fuera del inventario por ser fuente externa privada de entrenamiento auxiliar.
+- Informe detallado: `docs/INVENTARIO_ESCRITOS_ORIGINALES_30_IDIOMAS_97_TAGS_2026-12-03.md` y `reports/owned-written-corpus-inventory-2026-12-03.json`.
 
 ---
 ## Entregas nuevas — 3 de diciembre de 2026

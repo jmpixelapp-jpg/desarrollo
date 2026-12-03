@@ -326,8 +326,7 @@ export async function auditOwnedWrittenCorpus({
       completeDocuments, partialDocuments, scriptMismatches, directionMismatches,
       codePoints, graphemes, textUnits, unresolvedGraphemes,
       languages: [...languageMetrics.values()].filter(item => item.documents > 0)
-        .sort((a, b) => a.language.localeCompare(b.language))
-      ,
+        .sort((a, b) => a.language.localeCompare(b.language)),
       byTag: [...tagMetrics.values()].sort((a, b) => a.tag.localeCompare(b.tag))
     } : null,
     files: fileSummaries.sort((a, b) => a.path.localeCompare(b.path)),

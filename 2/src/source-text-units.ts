@@ -38,7 +38,7 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.6.5";
+  readonly version: "0.6.6";
   readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
@@ -83,7 +83,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.6.5" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.6.6" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -92,6 +92,12 @@ export const MAX_SOURCE_TEXT_UTF16_UNITS = 2_000_000;
 
 const PROVISIONAL_WORDS: Readonly<Partial<Record<"zh" | "ja" | "th", readonly string[]>>> = Object.freeze({
   zh: Object.freeze([
+    // DATA-89: candidatos chinos completos con recurrencia documental y holdout interno.
+    // El vocabulario es provisional; las variantes simplificadas/tradicionales no son gold.
+    "日期", "位置", "管理", "保留", "整理", "照片", "工作", "時間", "不同",
+    "回答", "使用", "记录", "記錄", "发现", "發現", "檢查", "資料", "完成",
+    "通知", "入口", "是否", "登记", "核对", "核對", "人员", "确认", "编号",
+    "編號", "公告", "上次", "市場", "找到", "说明", "需要", "沒有",
     // DATA-87: términos recurrentes en escritos propios y presentes en holdout interno;
     // coincidencias de léxico provisional, no entradas humanas/gold.
     "下午", "维修", "上午", "確認",

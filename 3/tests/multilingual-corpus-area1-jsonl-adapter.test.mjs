@@ -138,3 +138,33 @@ test("aísla y congela las listas anidadas para que el productor no pueda mutar 
   assert.throws(() => record.goldBaseLanguages.push("pt"), TypeError);
   assert.throws(() => record.goldReviewerReferences.push("reviewer-b"), TypeError);
 });
+
+
+test("copia y congela el alcance de variantes de los manifiestos y las colecciones de salida", () => {
+  const originalScope = createTargetCorpusVariantScope();
+  const mutableScope = Object.fromEntries(
+    Object.entries(originalScope).map(([language, tags]) => [language, [...tags]])
+  );
+  const expectedSpanishTags = [...mutableScope.es];
+  const batch = {
+    schemaVersion: "1.0.0",
+    status: "valid",
+    baseLanguage: "es",
+    targetVariantTags: ["es-ES"],
+    documents: [documentEvidence()]
+  };
+
+  const adapted = adaptArea1CorpusJsonlBatch(batch, mutableScope);
+  mutableScope.es.push("es-XX");
+  mutableScope.pt.push("pt-XX");
+
+  assert.deepEqual(adapted.targetVariantTagsByLanguage.es, expectedSpanishTags);
+  assert.deepEqual(adapted.targetVariantTagsByLanguage.pt, originalScope.pt);
+  assert.equal(Object.isFrozen(adapted.targetVariantTagsByLanguage), true);
+  assert.equal(Object.isFrozen(adapted.targetVariantTagsByLanguage.es), true);
+  assert.equal(Object.isFrozen(adapted.targetVariantTagsByLanguage.pt), true);
+  assert.equal(Object.isFrozen(adapted.records), true);
+  assert.equal(Object.isFrozen(adapted.records[0]), true);
+  assert.throws(() => adapted.targetVariantTagsByLanguage.es.push("es-XX"), TypeError);
+  assert.throws(() => adapted.records.push(documentEvidence()), TypeError);
+});

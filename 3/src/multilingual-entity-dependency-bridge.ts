@@ -93,7 +93,7 @@ export function bridgeMultilingualEntityDependencies(input:{
     annotationOrigins:Object.freeze([mention.annotationOrigin,relation.annotationOrigin])}));
   }
  }
- links.sort((a,b)=>a.mentionId.localeCompare(b.mentionId)||a.dependencyRelationId.localeCompare(b.dependencyRelationId));
+ links.sort((a,b)=>(a.mentionId<b.mentionId?-1:a.mentionId>b.mentionId?1:0)||(a.dependencyRelationId<b.dependencyRelationId?-1:a.dependencyRelationId>b.dependencyRelationId?1:0));
  const unmatchedMentionIds=entities.propositionEntityLinks.filter(m=>!matchedMentions.has(m.mentionId)&&!ambiguous.has(m.mentionId)).map(m=>m.mentionId).sort();
  const unmatchedDependencyRelationIds=deps.relations.filter(r=>!matchedRelations.has(r.relationId)).map(r=>r.relationId).sort();
  const syntheticLinks=links.filter(l=>l.annotationOrigins.includes("synthetic-test")).length;

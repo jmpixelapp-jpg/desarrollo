@@ -55,6 +55,18 @@ test("emits a conservative French proposition candidate without inventing partic
  assert.deepEqual(r.propositionCandidates[0].unresolvedRoles,["subject","agent","patient","object"]);
 });
 
+test("recognizes elided French n'...pas negation and includes the apostrophe in evidence",()=>{
+ const text="Ana n'arrive pas.";
+ const r=interpretMultilingualText(snap(text,"fr"));
+ assert.equal(r.findings.length,1);
+ const f=r.findings[0];
+ assert.equal(f.status,"supported");
+ assert.equal(f.ruleId,"FRENCH_DISCONTINUOUS_NE_PAS_NEGATION_V1");
+ assert.equal(f.negationEvidence.excerpt,"n'");
+ assert.equal(f.predicateEvidence.excerpt,"arrive");
+ assert.equal(text.slice(f.negationEvidence.start,f.negationEvidence.end),"n'");
+});
+
 test("does not treat French ne without a postverbal pas as ordinary negation",()=>{
  const r=interpretMultilingualText(snap("Ana ne vient.","fr"));
  assert.equal(r.findings[0].status,"insufficient-evidence");

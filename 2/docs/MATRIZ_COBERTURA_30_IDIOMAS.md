@@ -2,7 +2,7 @@
 
 - Se compusieron 97 diarios suplementarios: uno para cada tag del catálogo, 30 tags base y 67 variantes.
 - Están en un dataset separado, no se mezclan con DATA-30; preparador y prueba `acquireSourceText` incluidos.
-- CI success [47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) / [47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873): 97/97 completos, 0 parciales; 0 discrepancias de escritura/dirección. El inventario DATA-30 se mantiene separado y en 1.940. Handler DAG real validado en [47005373543](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005373543): 97 documentos en siete lotes, 30 idiomas/97 tags, spans reconstruidos exactos, cero mismatch; Área 2 1.076/1.076 e integración 16/16. Muestra operativa, sin cambiar RUNTIME-30/G-EXTRACT-30.
+- CI success [47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) / [47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873): 97/97 completos, 0 parciales; 0 discrepancias de escritura/dirección. El inventario DATA-30 se mantiene separado y en 1.940. Handler DAG real validado en [47005849456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005849456) y [47005849381](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005849381): 97 documentos en siete lotes, 30 idiomas/97 tags, perfil y capas de grafemas/estructura/unidades/citas/números/puntuación completas, spans reconstruidos exactos, cero mismatch; Área 2 1.078/1.078, Área 3 2.243/2.243 e integración 16/16. Muestra operativa, sin cambiar RUNTIME-30/G-EXTRACT-30.
 - Ficha: `docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md`.
 
 ---

@@ -280,4 +280,4 @@ El perfil estadístico acumula primero las frecuencias por forma distinta en mem
 
 ## DATA-151 — volumen de corpus por idioma
 
-El resultado del pipeline informa mínimo, mediana, máximo, promedio y número de idiomas que alcanzan 100/1.000/2.000/4.000 filas. Las bandas describen el equilibrio del corpus sin convertir una fila en suficiencia ni imponer una aceptación automática. [Ficha DATA-151](docs/DATA_151_PER_LANGUAGE_VOLUME_DISTRIBUTION.md).
+El resultado del pipeline informa mínimo, mediana, máximo, promedio y número de idiomas que alcanzan 100/1.000/2.000/4.000 filas. Las bandas describen el equilibrio del corpus sin convertir una fila en suficiencia ni imponer una aceptación automática. CI inicial: Carpeta 1 1.779/1.779 PASS e integración cruzada success. [Ficha DATA-151](docs/DATA_151_PER_LANGUAGE_VOLUME_DISTRIBUTION.md).

@@ -290,7 +290,7 @@ export function understandMultilingualDocument(
       "Las citas delimitadas son candidatos de diálogo; no se determina hablante, destinatario, ironía, voz narrativa ni discurso indirecto.",
       "Una unidad con forma verbal no se convierte automáticamente en acontecimiento; no se infieren agente, paciente, intención ni consecuencia.",
       "No se resuelven correferencia, identidad de personajes, entidades implícitas, cronología, causalidad real, conocimiento ni coherencia de trama.",
-      "Las señales pronominales son candidatos léxicos; no se determina antecedente ni identidad referencial."
+      "Las señales pronominales son candidatos léxicos; no se determina antecedente ni identidad referencial.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",
       "La cobertura de 30 códigos y las pruebas sintéticas no acreditan precisión lingüística o comprensión humana en los 30 idiomas."
     ])

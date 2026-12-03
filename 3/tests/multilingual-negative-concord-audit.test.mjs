@@ -77,3 +77,26 @@ test("rejects malformed snapshot metadata and oversized text",()=>{
  ]) assert.throws(()=>auditMultilingualNegativeConcord(snapshot),TypeError);
  assert.throws(()=>auditMultilingualNegativeConcord(snap("x".repeat(2_000_001))),/2\.000\.000/u);
 });
+
+test("covers common cognition predicates in Spanish and Portuguese",()=>{
+ const es=auditMultilingualNegativeConcord(snap("Yo no sé nada."));
+ const pt=auditMultilingualNegativeConcord(snap("Eu não sei nada.","pt"));
+ assert.equal(es.findings.length,1);
+ assert.equal(es.findings[0].predicateEvidence.excerpt,"sé");
+ assert.equal(pt.findings.length,1);
+ assert.equal(pt.findings[0].predicateEvidence.excerpt,"sei");
+});
+
+test("does not collapse a complement clause into a confirmed single-predicate reading",()=>{
+ const text="Ana no dijo que nadie vino.";
+ const report=auditMultilingualNegativeConcord(snap(text));
+ assert.equal(report.findings.length,1);
+ assert.equal(report.findings[0].status,"ambiguous");
+ assert.equal(report.findings[0].predicateEvidence.excerpt,"dijo");
+});
+
+test("reports repeated negative material as ambiguous",()=>{
+ const report=auditMultilingualNegativeConcord(snap("Ana no vio nada nunca."));
+ assert.equal(report.findings.length,1);
+ assert.equal(report.findings[0].status,"ambiguous");
+});

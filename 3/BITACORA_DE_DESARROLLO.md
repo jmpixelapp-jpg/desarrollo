@@ -1590,3 +1590,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió una prueba transversal que verifica esos invariantes en conjunto: unicidad global de IDs, recuento 90/67, tres textos por idioma base, exactamente un fixture por tag regional, correspondencia con el catálogo oficial, y que ningún registro se promocione a corpus real ni se atribuya a terceros o a traducción de otra semilla.
 - La prueba complementa, no reemplaza, las pruebas individuales de cada conjunto. Los textos siguen siendo material redactado y no revisado; este control no demuestra autenticidad dialectal, adquisición real ni comprensión lingüística.
 - Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — aislamiento inmutable de listas en el adaptador de evidencia
+
+- La revisión del adaptador JSONL de Área 1 detectó que `Object.freeze` sobre cada registro no protegía las listas anidadas `scripts`, `goldBaseLanguages` y `goldReviewerReferences`: el adaptador conservaba las referencias del objeto productor.
+- Se corrigió el mapeo para copiar y congelar esas listas cuando son arrays. Los valores malformados no se normalizan ni se convierten en evidencia válida; continúan disponibles para el rechazo del readiness.
+- Se añadió una regresión que modifica las listas originales tras adaptar el lote y comprueba que el DTO consumido permanece estable y que sus listas no admiten mutación.
+- No se alteran estados de derechos, privacidad, gold, origen ni adquisición. Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

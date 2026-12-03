@@ -134,7 +134,7 @@ test("coverage distinguishes base-language evidence from exact regional-tag evid
   assert.equal(coverage.requiredTargetTagCount, 9);
   assert.equal(coverage.presentTargetTagCount, 4);
   assert.deepEqual(coverage.presentTargetTags, ["en", "no", "pt", "pt-BR"]);
-  assert.deepEqual(coverage.missingTargetTags, ["bn", "en-US", "nn", "nb", "zh"]);
+  assert.deepEqual(coverage.missingTargetTags, ["bn", "en-US", "nb", "nn", "zh"]);
   assert.equal(coverage.requiredRegionalVariantCount, 4);
   assert.equal(coverage.presentRegionalVariantCount, 1);
   assert.deepEqual(coverage.presentRegionalTargetTags, ["pt-BR"]);

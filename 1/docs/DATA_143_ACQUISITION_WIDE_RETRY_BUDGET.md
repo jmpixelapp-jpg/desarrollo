@@ -38,3 +38,7 @@ Las regresiones verifican:
 ## Límites
 
 Un circuito abierto deja la adquisición parcial y bloquea auditoría final/lector/entrenamiento. No se rebajan los requisitos de licencia, atribución, privacidad o QA. Los registros parciales no se cuentan como corpus disponible ni como entrenamiento terminado.
+
+## Evidencia CI
+
+Workflow Área 1 [#47026616652](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47026616652): `success`, type-check/build y suite **1.761/1.761 PASS**, 0 fallos y 0 cancelaciones. La integración cruzada [#47026616684](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47026616684) seguía en ejecución al documentar este estado; no se declara aprobada todavía.

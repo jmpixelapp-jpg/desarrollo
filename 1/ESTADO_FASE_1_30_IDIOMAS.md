@@ -446,3 +446,11 @@ La revisión de la primera regresión detectó que una comilla simple precedida 
 - Sin nueva adquisición live de corpus externo (pasos omitidos).
 
 Resultado: runtime público 0.4.3 y segmentador 0.3.5 integrados y validados técnicamente. No equivale a evaluación humana gold de oraciones o diálogo.
+
+
+## Matriz multilingüe de comillas rectas — 3 de diciembre de 2026
+
+- Las 30 políticas base prueban ambas comillas rectas (simple/doble) justo después de su terminador configurado: 60 casos directos del segmentador y 60 casos por processLanguageDocument.
+- Se comprueban exactamente dos oraciones, reconstrucción literal y rangos UTF-16 absolutos.
+- La comilla de apertura tras un espacio permanece en el segmento siguiente; no se confunde con un cierre.
+- La matriz se suma a las pruebas inglesas/francesas/chinas específicas, no reemplaza revisión tipográfica humana.

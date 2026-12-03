@@ -413,3 +413,38 @@ test("la segmentación de oración incluye comillas ASCII simples y dobles despu
     assert.equal(expectedStart, startUtf16 + sample.text.length, sample.languageTag + ": complete coverage");
   }
 });
+
+
+test("las comillas rectas adyacentes a terminadores se conservan en las 30 políticas base", () => {
+  assert.equal(LANGUAGE_PUNCTUATION_POLICIES.length, 30);
+  for (const policy of LANGUAGE_PUNCTUATION_POLICIES) {
+    const terminal = policy.sentenceTerminators[0];
+    assert.ok(terminal, policy.baseLanguage + ": sentence terminal");
+    for (const quote of ['"', "'"]) {
+      const text = ["Alpha", terminal, quote, " Beta", terminal].join("");
+      const startUtf16 = 71;
+      const result = segmentLanguageText(base({
+        text,
+        startUtf16,
+        granularity: "sentence",
+        languageTag: policy.baseLanguage
+      }));
+      assert.equal(result.status, "complete", policy.baseLanguage + "/" + quote);
+      assert.deepEqual(
+        result.segments.map(piece => piece.text),
+        ["Alpha" + terminal + quote + " ", "Beta" + terminal],
+        policy.baseLanguage + "/" + quote + ": exact sentence partition"
+      );
+      assert.equal(result.segments.map(piece => piece.text).join(""), text, policy.baseLanguage + ": reconstruction");
+      let expectedStart = startUtf16;
+      for (const piece of result.segments) {
+        assert.equal(piece.startUtf16, expectedStart, policy.baseLanguage + ": contiguous absolute offset");
+        assert.equal(piece.endUtf16, expectedStart + piece.text.length, policy.baseLanguage + ": UTF-16 width");
+        assert.equal(piece.text, text.slice(piece.startUtf16 - startUtf16, piece.endUtf16 - startUtf16),
+          policy.baseLanguage + ": exact source slice");
+        expectedStart = piece.endUtf16;
+      }
+      assert.equal(expectedStart, startUtf16 + text.length, policy.baseLanguage + ": full coverage");
+    }
+  }
+});

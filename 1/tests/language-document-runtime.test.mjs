@@ -681,3 +681,34 @@ test("RUNTIME-30 API keeps straight closing quotes with the sentence terminal", 
     assert.equal(segment.text, text.slice(segment.startUtf16, segment.endUtf16));
   }
 });
+
+
+test("RUNTIME-30: las comillas rectas de cierre funcionan en todas las políticas base", () => {
+  assert.equal(LANGUAGE_PUNCTUATION_POLICIES.length, 30);
+  for (const policy of LANGUAGE_PUNCTUATION_POLICIES) {
+    const terminal = policy.sentenceTerminators[0];
+    for (const [quoteIndex, quote] of ['"', "'"].entries()) {
+      const text = ["Alpha", terminal, quote, " Beta", terminal].join("");
+      const result = processLanguageDocument({
+        projectId: "runtime-30-quote-matrix",
+        documentId: "quote-" + policy.baseLanguage + "-" + quoteIndex,
+        revision: 1,
+        fileName: "quoted.txt",
+        bytes: new TextEncoder().encode(text),
+        languageTag: policy.baseLanguage
+      });
+      assert.equal(result.status, "complete", policy.baseLanguage + ": " + (result.error?.message ?? ""));
+      assert.equal(result.source.reconstructionExact, true, policy.baseLanguage + ": reconstruction");
+      assert.equal(result.document.text, text, policy.baseLanguage + ": source text");
+      assert.deepEqual(
+        result.segmentation.sentence.segments.map(piece => piece.text),
+        ["Alpha" + terminal + quote + " ", "Beta" + terminal],
+        policy.baseLanguage + "/" + quote + ": public API segmentation"
+      );
+      for (const piece of result.segmentation.sentence.segments) {
+        assert.equal(piece.text, text.slice(piece.startUtf16, piece.endUtf16),
+          policy.baseLanguage + ": public API absolute UTF-16 span");
+      }
+    }
+  }
+});

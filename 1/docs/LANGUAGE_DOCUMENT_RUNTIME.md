@@ -310,3 +310,8 @@ Código aceptado: commit b851d04 (https://github.com/jmpixelapp-jpg/desarrollo/c
 - Los pasos de adquisición externa en vivo quedaron omitidos; este CI no descargó ni importó nuevos registros de corpus.
 
 La corrección aceptada distingue comillas rectas de cierre pegadas al terminal de las comillas de apertura tras espacio. Mantiene reconstrucción literal y offsets UTF-16; no implementa análisis de diálogo.
+
+
+### Matriz de cierre para las 30 políticas base
+
+Las regresiones se extendieron a las 30 políticas: comilla recta doble y simple inmediatamente detrás del primer terminador declarado por cada idioma. Son 60 combinaciones del segmentador local y 60 recorridos adicionales por la API pública. Cada caso comprueba el particionado exacto, reconstrucción del texto y spans UTF-16 absolutos. No se infiere comportamiento de citas que empiezan tras un espacio; esas permanecen al inicio de la siguiente oración.

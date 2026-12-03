@@ -87,7 +87,7 @@ test("bloquea revisiones unánimes cuyo idioma o variante no coincide con la evi
     reviews: [
       review("reviewer-1", "reviewer:pseudo-001"),
       review("reviewer-2", "reviewer:pseudo-002")
-    ].map(item => ({ ...item, language: "pt" }))
+    ].map(item => ({ ...item, language: "pt", variantTag: "pt-BR" }))
   });
   const wrongVariant = evidence({
     reviews: [

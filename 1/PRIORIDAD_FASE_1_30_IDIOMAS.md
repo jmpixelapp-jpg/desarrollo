@@ -1,3 +1,5 @@
+> **DIRECTIVA DEL PROPIETARIO — 2026-12-03:** el trabajo de esta carpeta debe producir cambios reales de código/datos/pruebas directamente en `main`; no basta con planificar ni documentar. Consultar [Directiva de trabajo real y cierre](DIRECTIVA_TRABAJO_REAL_Y_CIERRE_2026-12-03.md). Respetar el reparto de áreas y no declarar terminado lo que no esté validado.
+
 # Carpeta 1 — Inclusión efectiva de los 30 idiomas
 
 Esta carpeta es responsable de la **Fase 1** del proyecto. Su único objetivo prioritario es que los 30 idiomas oficiales estén configurados, soportados técnicamente y cubiertos por pruebas ejecutables.

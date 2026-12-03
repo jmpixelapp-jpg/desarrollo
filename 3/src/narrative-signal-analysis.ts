@@ -278,6 +278,8 @@ function escapeRegExpLiteral(value: string): string {
   }
   return escaped;
 }
+const WORD_CHARACTER = new RegExp("[\\p{L}\\p{M}\\p{N}]", "u");
+const COMPLEX_SCRIPT_CHARACTER = new RegExp("[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\p{Script=Thai}\\p{Script=Arabic}\\p{Script=Devanagari}\\p{Script=Bengali}\\p{Script=Tamil}]", "u");
 function findTerms(text: string, terms: readonly string[]): Array<{term:string;start:number;end:number}> {
   const found: Array<{term:string;start:number;end:number}> = [];
   for (const term of terms) {
@@ -286,9 +288,9 @@ function findTerms(text: string, terms: readonly string[]): Array<{term:string;s
       const at = match.index ?? 0;
       const before = at === 0 ? "" : text[at - 1] ?? "";
       const after = text[at + match[0].length] ?? "";
-      const boundary = !/[\\p{L}\\p{M}\\p{N}]/u.test(term[0] ?? "") ||
-        (!/[\\p{L}\\p{M}\\p{N}]/u.test(before) && !/[\\p{L}\\p{M}\\p{N}]/u.test(after)) ||
-        /[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\p{Script=Thai}\\p{Script=Arabic}\\p{Script=Devanagari}\\p{Script=Bengali}\\p{Script=Tamil}]/u.test(term);
+      const boundary = !WORD_CHARACTER.test(term[0] ?? "") ||
+        (!WORD_CHARACTER.test(before) && !WORD_CHARACTER.test(after)) ||
+        COMPLEX_SCRIPT_CHARACTER.test(term);
       if (boundary) found.push({term,start:at,end:at+match[0].length});
     }
   }

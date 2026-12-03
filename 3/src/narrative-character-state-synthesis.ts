@@ -81,7 +81,8 @@ export function synthesizeNarrativeCharacterState(input:{readonly evolution:Narr
   for(const facet of bucket.facets){const k=JSON.stringify([facet.documentId,facet.revision,facet.documentOrder]);const a=byDoc.get(k)??[];a.push(facet);byDoc.set(k,a);}
   const checkpoints=[...byDoc.values()].map(fs=>{
    const first=fs[0]!,facetsByKind={} as Record<CrossDocumentCharacterFacet["kind"],readonly CrossDocumentCharacterFacet[]>;
-   for(const kind of KINDS)facetsByKind[kind]=Object.freeze(fs.filter(f=>f.kind===kind));
+   for(const kind of KINDS)facetsByKind[kind]=Object.freeze(fs.filter(f=>f.kind===kind).map(f=>Object.freeze({...f,
+    itemIds:Object.freeze([...f.itemIds]),sourceCharacterIds:Object.freeze([...f.sourceCharacterIds]),evidence:Object.freeze({...f.evidence})})));
    const byEvidence=new Map<string,CrossDocumentCharacterFacet[]>();
    for(const f of fs){const k=evidenceKey(f.evidence),a=byEvidence.get(k)??[];a.push(f);byEvidence.set(k,a);}
    const evidenceLinks:CharacterStateEvidenceLink[]=[];

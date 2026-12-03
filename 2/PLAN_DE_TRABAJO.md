@@ -1,12 +1,13 @@
 # DATA-112 — métricas por tag para auditoría de adquisición (3 de diciembre de 2026)
 
-## Entrega propuesta en rama aislada
-- Rama: `area2/data112-per-tag-acquisition-audit`.
-- El auditor `audit-owned-written-corpus.mjs` conserva el resumen por idioma base y añade `acquisition.byTag` para los 97 tags.
-- Cada tag expone documentos completos/parciales, puntos de código, grafemas, unidades, grafemas no resueltos y discrepancias de escritura/dirección.
-- Se añadió una regresión que separa `en`, `en-US` y `es`, comprueba la agregación y confirma que los textos fuente no se incluyen en el informe.
-- Comprobación local: no ejecutada en este entorno, porque no se pudo clonar el repositorio desde GitHub. El workflow del PR será la validación ejecutable.
-- Estado: pendiente de CI/revisión; no contar como integrado en `main` hasta completar ambos.
+## Implementación integrada en main
+- PR #110 fusionada: commit `747cbfa47ba903029b964e9d43fd6a4beb23ffbf`.
+- `audit-owned-written-corpus.mjs` añade `acquisition.byTag` para los 97 tags y mantiene el agregado por idioma base.
+- Cada fila incluye documentos completos/parciales, puntos de código, grafemas, unidades, grafemas no resueltos y discrepancias de escritura/dirección; también aparecen tags vacíos con cero.
+- Regresión `owned-written-corpus-by-tag.test.mjs`: separa `en`, `en-US` y `es`, comprueba métricas, parcialidad y privacidad.
+- CI Área 2→3 #47152544617: `success`; Área 2 1.142/1.142, Área 3 2.303/2.303, integración 16/16.
+- CI transversal #47152544658: `success`; Área 2 1.142/1.142, Área 3 2.303/2.303, integración 23/23.
+- Pendiente de operación: ejecutar `npm --prefix 2 run audit:owned-written-corpus:acquire` en el inventario integrado para producir el informe de métricas reales por tag. Los tests usaron una fixture controlada, no el conjunto completo de 2.989 escritos.
 
 ## Límites
 No se añadieron escritos ni se modificó DATA-30, los lexicones, los gates, los datos externos o las áreas 1/3. Las métricas no certifican naturalidad, comprensión ni revisión nativa.

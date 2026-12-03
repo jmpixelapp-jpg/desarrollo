@@ -105,3 +105,18 @@ npm --prefix 2 run audit:owned-written-corpus:acquire
 El primer comando reproduce la suite que emite el resumen DATA-30. El segundo recorre el inventario transversal de escritos originales (incluye suplementos y exige revisar los contadores); no confundir sus totales con los 1.940 documentos del conjunto DATA-30 principal.
 
 JSON agregado y sin texto fuente: `reports/data30-acquisition-ci-2026-12-03.json`.
+
+## DATA-129 — desglose completo por los 97 tags
+
+El test de regresión `written-corpus-30.test.mjs` añade `variantBreakdown` al registro `DATA-30_ACQUISITION_SUMMARY`. A diferencia de `topVariantUnresolvedRates` (que sigue siendo deliberadamente un ranking de 10), `variantBreakdown` conserva los **97 tags** en orden del catálogo, con:
+
+- idioma base, tag exacto y número de documentos;
+- documentos completos/parciales;
+- puntos de código, grafemas y unidades de texto;
+- corridas y grafemas sin resolver, conteos por 1.000 grafemas y puntos de código no resueltos;
+- candidatos de oración y discrepancias de escritura/dirección.
+
+Las aserciones comprueban 97 tags únicos, 20 documentos completos por tag, cero parciales, orden idéntico al catálogo y reconciliación de documentos, puntos de código, grafemas y residuos con el total global. La salida sigue siendo agregada: no incluye texto fuente, superficies, IDs de documentos o fuentes.
+
+Prueba reproducible: `node --test 2/tests/written-corpus-30.test.mjs`. La ejecución CI que contiene el nuevo resumen debe reemplazar el snapshot JSON DATA-128 únicamente después de que la prueba termine correctamente.
+

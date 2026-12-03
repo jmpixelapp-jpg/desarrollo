@@ -62,7 +62,7 @@ export function auditMultilingualPredicateFrames(input:{
   if(a.language!==s.language)throw new RangeError("El idioma anotado no coincide con el snapshot.");
   validateEvidence(a.propositionEvidence,s,"propositionEvidence");validateEvidence(a.predicateEvidence,s,"predicateEvidence");
   if(!contained(a.predicateEvidence,a.propositionEvidence))throw new RangeError("El predicado debe estar contenido en la evidencia de la proposición.");
-  const mapped=a.participants.map((p:PredicateParticipantAnnotation)=>{
+  const mapped=[...a.participants].sort((left,right)=>left.participantId<right.participantId?-1:left.participantId>right.participantId?1:0).map((p:PredicateParticipantAnnotation)=>{
    const scopedParticipantId=JSON.stringify([a.annotationId,p?.participantId]);
    if(!p||!validId(p.participantId)||participantIds.has(scopedParticipantId)||!["agent","patient","experiencer","recipient","beneficiary","instrument","location","source","goal","other"].includes(p.role)||
     !["expressed","not-expressed","unknown"].includes(p.expressionStatus)||
@@ -88,6 +88,7 @@ export function auditMultilingualPredicateFrames(input:{
    unexpressedParticipantCount:mapped.filter((p:PredicateParticipantAnnotation)=>p.expressionStatus==="not-expressed").length,
    unknownParticipantCount:mapped.filter((p:PredicateParticipantAnnotation)=>p.expressionStatus==="unknown").length,annotationOrigin:a.annotationOrigin}));
  }
+ findings.sort((left,right)=>left.annotationId<right.annotationId?-1:left.annotationId>right.annotationId?1:0);
  return Object.freeze({version:MULTILINGUAL_PREDICATE_FRAME_AUDIT_VERSION,projectId,findings:Object.freeze(findings),
   counts:Object.freeze({annotations:findings.length,propositions:propositionIds.size,participants,expressed,notExpressed,unknown,syntheticAnnotations,humanAuthoredAnnotations,languages:Object.freeze([...languages].sort())}),
   limitations:Object.freeze(["Los roles y participantes son anotaciones explícitas; este módulo no los detecta automáticamente.",

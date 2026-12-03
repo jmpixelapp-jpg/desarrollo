@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {proposeMultilingualClauseFragments} from "../dist/multilingual-clause-fragment-candidates.js";
+import {segmentMultilingualSentenceUnits} from "../dist/multilingual-sentence-units.js";
+import {scanMultilingualConnectiveCandidates} from "../dist/multilingual-connective-candidates.js";
 const snap=(language,text)=>({projectId:"p",documentId:"d",revision:2,language,text,sourceFormat:"txt"});
 test("creates a split hypothesis around an explicit Spanish connective",()=>{const s=snap("es","No vino porque llovía.");const r=proposeMultilingualClauseFragments(s);const c=r.candidates.find(x=>x.triggerKind==="connective"&&x.triggerEvidence.excerpt==="porque");assert.ok(c);assert.equal(c.leftFragment.excerpt,"No vino");assert.equal(c.rightFragment.excerpt,"llovía");});
 test("keeps punctuation triggers distinct from connective triggers",()=>{const r=proposeMultilingualClauseFragments(snap("es","Llegó, saludó; después salió: volvió."));assert.equal(r.counts.punctuationTriggers,3);});
@@ -153,4 +155,15 @@ test("recognizes full-width CJK and Arabic punctuation as fragment-boundary hypo
   assert.equal(candidate.rightFragment?.excerpt,right);
   assert.equal(candidate.status,"fragment-boundary-hypothesis-not-clause");
  }
+});
+
+
+test("reuses matching precomputed sentence and connective reports",()=>{
+ const s=snap("es","No vino porque llovía.");
+ const units=segmentMultilingualSentenceUnits(s);
+ const cues=scanMultilingualConnectiveCandidates(s);
+ const normal=proposeMultilingualClauseFragments(s);
+ const prepared=proposeMultilingualClauseFragments(s,{sentenceUnits:units,connectives:cues});
+ assert.deepEqual(prepared.candidates,normal.candidates);
+ assert.throws(()=>proposeMultilingualClauseFragments(s,{sentenceUnits:{...units,revision:99}}),/snapshot exacto/u);
 });

@@ -8,7 +8,7 @@ import { prepareOriginalSoundscapeSupplement97 } from "../scripts/prepare-origin
 import { runCjkResidualMiner } from "../scripts/mine-cjk-residual-candidates.mjs";
 
 const DIR=dirname(fileURLToPath(import.meta.url));
-const DATA=resolve(DIR,"../data/original-written-soundscape-supplement-30/written-soundscape-supplement-data106.jsonl");
+const DATA=resolve(DIR,"../data/original-written-soundscape-supplement-30/soundscape-supplement-data106.jsonl");
 
 test("DATA-106 contiene 97 relatos originales y cubre exactamente 30 tags base + 67 regionales",async()=>{
  const records=(await readFile(DATA,"utf8")).trimEnd().split("\n").map(JSON.parse);

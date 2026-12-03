@@ -24,4 +24,6 @@ Son escritos originales asistidos por IA: no son textos humanos certificados, go
 
 El JSONL contiene 97/97 tags únicos, 30 escritos base y 67 regionales, 97 IDs de documento y fuente únicos, y 97 textos únicos. Los 97 documentos tienen tres párrafos. Total: 55,740 puntos de código; rango de longitud documental: 183–869 puntos de código; mínimo por párrafo: 49. Desglose completo: `reports/data105-original-oral-history-content-preflight.json`.
 
-Este preflight comprueba estructura y unicidad, no la adquisición del extractor. **Adquisición por `acquireSourceText`, deduplicación contra corpus previo y minería CJK: pendientes de CI.**
+**Adquisición medida en CI (run 47051966096):** 97/97 escritos completos, 0 parciales, 0 discrepancias de escritura/dirección. Deduplicación comprobada frente a 2.862 documentos anteriores. Métricas: 55.740 puntos de código, 53.271 grafemas, 18.228 unidades, 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). La prueba específica de adquisición DATA-105 pasó.
+
+**Minería CJK medida:** 412 documentos en total (zh 282, ja 65, th 65); el test DATA-105 pasó y mantiene desactivada la inserción automática del léxico. Una prueba histórica del minero todavía esperaba el total anterior de 399; ya se actualizó a 412. La repetición de la suite completa de Área 2 sigue pendiente.

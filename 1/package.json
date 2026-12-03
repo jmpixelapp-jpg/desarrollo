@@ -137,6 +137,7 @@
     "verify:evaporation-condensation": "node scripts/verify-own-evaporation-condensation-60.mjs",
     "acquire:tatoeba": "node scripts/acquire-tatoeba-corpus.mjs",
     "audit:tatoeba": "node scripts/audit-tatoeba-corpus.mjs",
+    "audit:external-corpus-quality": "node scripts/audit-external-corpus-quality.mjs",
     "verify:tatoeba-intake": "node --test tests/tatoeba-corpus-acquisition.test.mjs",
     "verify:tatoeba-regression": "node --test tests/tatoeba-corpus-regression.test.mjs",
     "import:common-voice": "node scripts/import-common-voice-transcripts.mjs",

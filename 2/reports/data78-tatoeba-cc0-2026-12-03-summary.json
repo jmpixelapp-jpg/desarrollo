@@ -48,8 +48,31 @@
       "ta",
       "th",
       "tr",
+      "ur",
       "vi"
-    ]
+    ],
+    "documentsByLanguage": {
+      "en": 41514,
+      "fr": 14202,
+      "ru": 23126,
+      "bn": 7151,
+      "uk": 393,
+      "sv": 208,
+      "pl": 57,
+      "hi": 57,
+      "nl": 50,
+      "de": 46,
+      "es": 37,
+      "he": 27,
+      "it": 19,
+      "pt": 17,
+      "da": 34,
+      "no": 5,
+      "cs": 4,
+      "ja": 2,
+      "ar": 2,
+      "zh": 1
+    }
   },
   "holdout": {
     "partition": "deterministic-10-percent-holdout",
@@ -63,6 +86,33 @@
       "sourceTextIncluded": false,
       "documentIdsIncluded": false,
       "sourceHashesIncluded": false
+    },
+    "byLanguage": {
+      "bn": {
+        "scoredDocuments": 740,
+        "correctTop1": 740,
+        "top1Accuracy": 1
+      },
+      "en": {
+        "scoredDocuments": 4080,
+        "correctTop1": 4076,
+        "top1Accuracy": 0.99902
+      },
+      "fr": {
+        "scoredDocuments": 1463,
+        "correctTop1": 1463,
+        "top1Accuracy": 1
+      },
+      "ru": {
+        "scoredDocuments": 2331,
+        "correctTop1": 2169,
+        "top1Accuracy": 0.930502
+      },
+      "uk": {
+        "scoredDocuments": 44,
+        "correctTop1": 44,
+        "top1Accuracy": 1
+      }
     }
   },
   "rejectedReasons": {

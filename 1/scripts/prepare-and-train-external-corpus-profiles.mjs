@@ -23,6 +23,7 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
     capturedAt: dependencies.capturedAt,
     registryPath: dependencies.registryPath,
     requestTimeoutMs: dependencies.requestTimeoutMs,
+    retryBudgetMs: dependencies.retryBudgetMs,
     onPageComplete: dependencies.onPageComplete,
     onLanguageComplete: dependencies.onLanguageComplete
   });

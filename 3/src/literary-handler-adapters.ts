@@ -55,6 +55,7 @@ import { adaptConversationFlowReportToEditorialFindings } from "./conversation-f
 import { auditDialogueQuality, type DialogueQualityUtteranceInput } from "./dialogue-quality-audit.js";
 import { adaptDialogueQualityReportToEditorialFindings } from "./dialogue-quality-finding-adapter.js";
 
+import { auditNarrativeRelationshipLinks, type NarrativeRelationshipAuditReport, type NarrativeRelationshipAuditInput } from "./narrative-relationship-audit.js";
 import { auditNarrativeExposition, type ExpositionBlockInput } from "./narrative-exposition-audit.js";
 import { adaptNarrativeExpositionReportToEditorialFindings } from "./narrative-exposition-finding-adapter.js";
 import { auditNarrativePreparation, type NarrativePreparationBeatInput } from "./narrative-preparation-audit.js";
@@ -102,10 +103,13 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "narrative-entity-recurrence",
   "narrative-assertion-recurrence",
   "narrative-perspective-audit",
+  "narrative-relationship-audit",
+  "narrative-timeline-audit",
   "character-motivation-audit",
   "character-action-audit",
   "character-knowledge-audit",
   "character-memory-audit",
+  "character-relationship-audit",
   "character-dialogue-audit",
   "conversation-flow-audit",
   "dialogue-quality-audit",
@@ -117,6 +121,7 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "narrative-exposition-audit",
   "narrative-preparation-audit",
   "narrative-subplot-audit",
+  "narrative-causality-audit",
   "narrative-rhythm-audit",
   "narrative-conflict-audit",
   "narrative-thread-impact-audit",
@@ -2116,6 +2121,32 @@ const narrativeThreadImpactAuditHandler: LiteraryOperationHandler = (request, co
   return partial ? { executionStatus: "partial" as const, data, warnings: [], omissions: [...(report.excludedAmbiguousItems ? ["Se excluyeron " + report.excludedAmbiguousItems + " elementos ambiguos."] : [])] } : data;
 };
 
+
+const narrativeRelationshipAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const references = request.options?.references;
+  if (!Array.isArray(references)) throw new TypeError("narrative-relationship-audit requiere options.references explícitas.");
+  const report: NarrativeRelationshipAuditReport = auditNarrativeRelationshipLinks({
+    requestId: request.requestId, snapshot: document,
+    references: references as NarrativeRelationshipAuditInput["references"]
+  });
+  const partial = report.excludedAmbiguousReferences > 0 || report.targetsOutsideInput.length > 0;
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    report,
+    findings: Object.freeze([]),
+    limitations: report.limitations
+  });
+  return partial ? {
+    executionStatus: "partial" as const, data, warnings: [],
+    omissions: [
+      ...(report.excludedAmbiguousReferences > 0 ? ["Se excluyeron " + report.excludedAmbiguousReferences + " referencias ambiguas."] : []),
+      ...(report.targetsOutsideInput.length > 0 ? ["Hay " + report.targetsOutsideInput.length + " relaciones cuyo destino queda fuera de la entrada analizada."] : [])
+    ]
+  } : data;
+};
+
 /**
  * Registro parcial explícito: solo conecta auditorías que ya tienen un
  * contrato de entrada comprobado. Las demás operaciones no conectadas permanecen
@@ -2129,11 +2160,14 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "narrative-assertion-recurrence": narrativeAssertionRecurrenceHandler,
 
     "narrative-perspective-audit": narrativePerspectiveAuditHandler,
+    "narrative-relationship-audit": narrativeRelationshipAuditHandler,
+    "narrative-timeline-audit": narrativeTimelineAuditHandler,
     "character-motivation-audit": characterMotivationAuditHandler,
     "character-development-audit": characterDevelopmentAuditHandler,
     "character-action-audit": characterActionAuditHandler,
     "character-knowledge-audit": characterKnowledgeAuditHandler,
     "character-memory-audit": characterMemoryAuditHandler,
+    "character-relationship-audit": characterRelationshipFindingsHandler,
     "character-dialogue-audit": characterDialogueAuditHandler,
     "conversation-flow-audit": conversationFlowAuditHandler,
     "dialogue-quality-audit": dialogueQualityAuditHandler,
@@ -2145,6 +2179,7 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "narrative-exposition-audit": narrativeExpositionAuditHandler,
     "narrative-preparation-audit": narrativePreparationAuditHandler,
     "narrative-subplot-audit": narrativeSubplotAuditHandler,
+    "narrative-causality-audit": narrativeCausalityFindingsHandler,
     "narrative-rhythm-audit": narrativeRhythmAuditHandler,
     "narrative-conflict-audit": narrativeConflictAuditHandler,
     "narrative-thread-impact-audit": narrativeThreadImpactAuditHandler,

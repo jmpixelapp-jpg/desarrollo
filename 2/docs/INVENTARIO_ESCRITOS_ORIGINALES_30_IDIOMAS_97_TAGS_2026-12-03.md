@@ -31,7 +31,7 @@ El inventario de esta rama contiene **2.989 escritos originales únicos del proy
 
 ## Aporte DATA-107
 
-DATA-107 añade 30 notas originales de infraestructura hídrica, una por cada idioma base. El preflight de contenido confirma 30 textos únicos, 30 IDs de documento y fuente, tres párrafos en cada texto, mínimo de 223 puntos de código por documento y 19.834 puntos de código acumulados. La ejecución de adquisición y deduplicación sigue pendiente de CI.
+DATA-107 añade 30 notas originales de infraestructura hídrica, una por cada idioma base. El preflight de contenido confirma 30 textos únicos, 30 IDs de documento y fuente, tres párrafos en cada texto, mínimo de 223 puntos de código por documento y 19.834 puntos de código acumulados. CI confirma 30/30 adquisiciones completas, 0 parciales, deduplicación frente a 2.959 documentos anteriores y 0 discrepancias de escritura/dirección. Métricas posteriores: 18.906 grafemas, 6.661 unidades y 656 grafemas no resueltos (zh 163, ja 172, th 321).
 
 Los tres nuevos documentos CJK (zh, ja, th) se añaden al minero de secuencias residuales con partición documental. El minero mantiene la política de no insertar candidatos automáticamente y exige revisión manual.
 
@@ -45,4 +45,4 @@ Los tres nuevos documentos CJK (zh, ja, th) se añaden al minero de secuencias r
 - Tatoeba y cualquier otra fuente externa de entrenamiento se mantienen fuera del inventario de escritos propios.
 - DATA-30 principal sigue en 1.940. Ningún gate cambia ni se inicia interpretación narrativa por este resumen.
 
-Informe JSON: `reports/owned-written-corpus-inventory-2026-12-03.json`. Este inventario de DATA-107 está en una rama de trabajo y no representa una integración en `main`.
+Informe JSON: `reports/owned-written-corpus-inventory-2026-12-03.json`. CI Área 2→3 #47081647060 e integración transversal #47081647017: ambos `success` en HEAD `bb12bc43d602ba702c54e189e2726a7ee265fad0`. Este inventario de DATA-107 está en una rama de trabajo; PR #100 permanece abierta y el total de 2.989 aún no está integrado en `main`.

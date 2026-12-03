@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA107-WATER-INFRASTRUCTURE-FIELDNOTES-30-ACQUISITION",
+  "datasetId": "AREA2-DATA107-ORIGINAL-WATER-INFRASTRUCTURE-FIELDNOTES-30",
+  "asOf": "2026-12-03",
+  "status": "acquisition-complete-in-ci",
+  "scope": {
+    "baseLanguages": 30,
+    "baseLanguageTags": 30,
+    "regionalVariantTags": 0,
+    "documents": 30
+  },
+  "acquisition": {
+    "completeDocuments": 30,
+    "partialDocuments": 0,
+    "priorDocumentCount": 2959,
+    "uniqueDocumentIds": 30,
+    "uniqueSourceIds": 30,
+    "uniqueTexts": 30,
+    "scriptMismatches": 0,
+    "directionMismatches": 0,
+    "codePoints": 19834,
+    "graphemeClusters": 18906,
+    "textUnits": 6661,
+    "unresolvedGraphemes": 656,
+    "unresolvedByLanguage": [
+      {
+        "language": "zh",
+        "documents": 1,
+        "unresolvedGraphemes": 163
+      },
+      {
+        "language": "ja",
+        "documents": 1,
+        "unresolvedGraphemes": 172
+      },
+      {
+        "language": "th",
+        "documents": 1,
+        "unresolvedGraphemes": 321
+      }
+    ]
+  },
+  "cjkMining": {
+    "sourceDocumentCount": 415,
+    "byLanguage": {
+      "zh": 283,
+      "ja": 66,
+      "th": 66
+    },
+    "automaticLexiconInsertion": false,
+    "manualReviewRequired": true,
+    "documentHoldout": true
+  },
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold",
+    "nativeSpeakerReviewed": false,
+    "productIntakeEligible": false
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sourceSurfacesIncluded": false,
+    "documentIdsIncluded": false,
+    "individualTextHashesIncluded": false
+  },
+  "ci": {
+    "headCommit": "bb12bc43d602ba702c54e189e2726a7ee265fad0",
+    "pullRequest": 100,
+    "area2To3": {
+      "runId": 47081647060,
+      "conclusion": "success",
+      "workflow": "Area 2-3 narrative integration",
+      "verifiedSteps": [
+        "Type-check and build Folder 2 independently",
+        "Type-check and build Folder 3 independently",
+        "Prepare DATA-101 and mine CJK unresolved sequences with document holdout",
+        "Run Folder 2 unit suite",
+        "Audit original AI-assisted QA corpus (30 languages / 97 variants)",
+        "Run Folder 3 unit suite",
+        "Run real Folder 2 to Folder 3 integration tests"
+      ]
+    },
+    "crossArea": {
+      "runId": 47081647017,
+      "conclusion": "success",
+      "workflow": "Cross-area contract integration",
+      "verifiedSteps": [
+        "Type-check and build Folder 1 independently",
+        "Type-check and build Folder 2 independently",
+        "Audit the 30 project-authored language packages",
+        "Verify original base-language samples (30 languages)",
+        "Ingest locally stored original language resources into Area 2",
+        "Type-check and build Folder 3 independently",
+        "Interpret original synthetic drafts across all 30 languages",
+        "Run Folder 1 unit suite",
+        "Run Folder 2 unit suite",
+        "Audit original AI-assisted QA corpus (30 languages / 97 variants)",
+        "Run Folder 3 unit suite",
+        "Run real cross-area integration tests"
+      ]
+    }
+  },
+  "git": {
+    "branch": "area2/data107-water-infrastructure-fieldnotes-30",
+    "merged": false,
+    "mainModified": false,
+    "mainOwnedWritingCount": 2959
+  }
+}

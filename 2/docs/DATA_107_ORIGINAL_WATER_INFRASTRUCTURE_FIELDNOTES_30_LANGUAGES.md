@@ -4,7 +4,7 @@
 
 ## Entrega
 
-Se preparó un lote de 30 escritos originales, uno en cada idioma base del catálogo: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no y ta. Cada texto tiene tres párrafos y aborda un caso de observación, mantenimiento y verificación de infraestructura hídrica comunitaria.
+Se preparó y validó técnicamente en CI un lote de 30 escritos originales, uno en cada idioma base del catálogo: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no y ta. Cada texto tiene tres párrafos y aborda un caso de observación, mantenimiento y verificación de infraestructura hídrica comunitaria.
 
 El lote cubre 30 tags base; no contiene ni simula 67 variantes regionales. Los textos se redactaron directamente en cada idioma y no derivan de una semilla común.
 
@@ -28,10 +28,22 @@ El preflight revisa cobertura, unicidad, tres párrafos, longitud y procedencia.
 - Mínimo de puntos de código por párrafo: 66.
 - Total de puntos de código: 19.834.
 
-Estas cifras describen integridad y estructura, no naturalidad lingüística. El paso por `acquireSourceText`, la deduplicación y las métricas por idioma quedan sujetos a la CI del commit; no se anticipan como resultados validados.
+Estas cifras describen integridad y estructura, no naturalidad lingüística.
+
+## Adquisición y validación CI
+
+- `acquireSourceText`: 30/30 completos, 0 parciales.
+- Deduplicación exacta frente a 2.959 documentos anteriores: 30 textos nuevos aceptados; 30 IDs de documento y fuente únicos.
+- Discrepancias de escritura/script: 0; discrepancias de dirección: 0.
+- Señales: 19.834 puntos de código, 18.906 grafemas y 6.661 unidades de texto.
+- Grafemas no resueltos: 656; zh 163, ja 172 y th 321. Son señales de segmentación, no errores lingüísticos demostrados.
+- Minería CJK: 415 documentos (zh 283, ja 66, th 66); partición documental y revisión manual, sin inserción léxica automática.
+- Área 2 → Área 3: run #47081647060, `success`; integración transversal: run #47081647017, `success`; HEAD `bb12bc43d602ba702c54e189e2726a7ee265fad0`.
+
+La cobertura de adquisición demuestra que el lote recorrió el pipeline técnico. No demuestra naturalidad, calidad dialectal, comprensión semántica ni autoría humana.
 
 ## Procedencia y límites
 
 Son textos originales asistidos por IA: no son escritos humanos certificados, testimonios auténticos ni corpus gold. No tienen revisión por hablantes nativos. El lote no modifica el DATA-30 principal, no incorpora contenido de terceros, no habilita interpretación narrativa ni cambia gates.
 
-**Estado:** preparado en una rama dedicada; pendiente de CI y revisión antes de integrar en main.
+**Estado:** adquisición técnica validada en CI en la rama dedicada; PR #100 abierta y aún no integrada en main. La revisión lingüística humana/nativa sigue pendiente.

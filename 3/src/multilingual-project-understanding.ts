@@ -54,6 +54,10 @@ export interface MultilingualProjectUnderstandingReport {
     eventChainCorrelationEdges: number;
     eventChainBranchingNodes: number;
     eventChainConvergingNodes: number;
+    eventChainTemporalCycleComponents: number;
+    eventChainEventsInTemporalCycles: number;
+    eventChainCausalCycleComponents: number;
+    eventChainEventsInCausalCycles: number;
     crossDocumentEventTransitions: number;
     crossDocumentRelationTraces: number;
     crossDocumentRelationTracesWithEventContext: number;
@@ -220,6 +224,10 @@ export function understandMultilingualProject(input: {
       eventChainCorrelationEdges: eventChainAudit.correlationEdges.length,
       eventChainBranchingNodes: branchingNodes,
       eventChainConvergingNodes: convergingNodes,
+      eventChainTemporalCycleComponents: eventChainAudit.counts.temporalCycleComponents,
+      eventChainEventsInTemporalCycles: eventChainAudit.counts.eventsInTemporalCycles,
+      eventChainCausalCycleComponents: eventChainAudit.counts.causalCycleComponents,
+      eventChainEventsInCausalCycles: eventChainAudit.counts.eventsInCausalCycles,
       crossDocumentEventTransitions: eventChainAudit.counts.crossDocumentEventTransitions,
       crossDocumentRelationTraces: crossDocumentEventTrace?.counts.relationTraces ?? 0,
       crossDocumentRelationTracesWithEventContext: crossDocumentEventTrace?.counts.relationTracesWithEventContext ?? 0,

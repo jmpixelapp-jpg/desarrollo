@@ -51,3 +51,17 @@ El job de CI ejecutará la adquisición real desde Tatoeba, auditoría, manifies
 - Carpeta 1 en el commit de la revisión actual: [workflow #47031187426](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47031187426), `success`; type-check/build, suite completa **1.778/1.778 PASS**, auditoría de los 30 paquetes propios, muestras originales y preflight aprobados.
 - Integración cruzada: [workflow #47031187500](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47031187500), `success`; builds y suites de las tres áreas, auditoría QA 30/97 e integración real completadas.
 - El ensayo real 30 × hasta 4.000 sigue siendo una ejecución separada y no se contabiliza hasta que su propio paso de adquisición/auditoría/perfil finalice correctamente. Los datos de CI permanecen en el runner temporal.
+
+
+## Endurecimiento de directorio físico y publicación concurrente — 2026-12-03
+
+El informe ya no confía únicamente en el nombre/ruta lógica indicado por CLI. Resuelve con realpath la carpeta de salida antes de abrir el manifiesto, después de crear el directorio y antes de publicar el archivo. Se rechaza un symlink que redirija hacia una carpeta versionada; la prueba confirma que el consumidor del manifiesto recibe cero llamadas en ese escenario.
+
+La publicación sin --overwrite usa un enlace duro atómico en el mismo directorio y falla ante un destino ya existente, incluso con procesos concurrentes. Los temporales se crean en modo POSIX 0600. Las pruebas incluyen ocho procesos concurrentes y verifican un único ganador, siete rechazos y ausencia de restos temporales, además de preservación del informe existente sin --overwrite.
+
+### Evidencia CI
+
+- Área 1 [#47081845840](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47081845840): success, type-check/build, 1.936/1.936 PASS, 0 fallos y benchmarks aprobados. Incluye bloqueo físico por symlink, rechazo antes de leer corpus y verificación de modo 0600.
+- Integración cruzada [#47081845882](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47081845882): success; Área 1 1.936/1.936, Área 2 1.110/1.110, Área 3 2.303/2.303 e integración real 23/23.
+
+Los pasos de adquisición externa real se omitieron; esta CI no descarga Tatoeba/Common Voice ni persiste nuevos datos en el equipo del propietario.

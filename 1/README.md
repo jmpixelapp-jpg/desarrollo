@@ -1,10 +1,21 @@
+# Actualización de seguridad de informes y CLI de corpus — 3 de diciembre de 2026
+
+DATA-147 ahora resuelve físicamente la carpeta de salida antes de leer el manifiesto y antes de publicar el informe. Bloquea symlinks que apunten desde una ruta aparentemente externa hacia carpetas versionadas, publica sin sobrescribir informes creados por otra ejecución y conserva permisos POSIX 0600. La adquisición Tatoeba y su auditor también rechazan flags/opciones repetidos.
+
+- Área 1: [1.936/1.936 pruebas PASS](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47081845840), type-check/build, benchmarks, auditoría de 30 paquetes propios y muestras.
+- Integración cruzada: [success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47081845882), Área 1 1.936/1.936, Área 2 1.110/1.110, Área 3 2.303/2.303, integración real 23/23.
+- Código: commits [2dbae70](https://github.com/jmpixelapp-jpg/desarrollo/commit/2dbae70e863a9ff07740fe044a373fd717194073) y [90fdf1e](https://github.com/jmpixelapp-jpg/desarrollo/commit/90fdf1e466359d3662443987494244ea5d7e9caa).
+
+Las ejecuciones reales de adquisición Tatoeba y Common Voice se omitieron en estos workflows. Esta validación no descargó ni persistió nuevos corpus en el equipo del propietario; los fixtures y borradores sintéticos no se contabilizan como datos reales.
+
+---
 # Actualización de seguridad del top-up — 3 de diciembre de 2026
 
 El modo -ReuseExistingTatoeba ahora valida el Tatoeba local antes de importar Common Voice. La preauditoría exige 30/30, resumen y SHA-256 coherentes; es de solo lectura y no crea carpetas de salida. Si falla, el lanzador se detiene sin importar TSV Common Voice.
 
 - Windows: [workflow de forwarding y bloqueo ante preflight fallido](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078528684) terminó success.
-- Área 1: [1.931/1.931 pruebas PASS](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078622040), con el CLI Node real y el preflight sin escrituras.
-- Integración cruzada: [success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078622035), Área 1 **1.931**, Área 2 **1.110**, Área 3 **2.303**, contratos **23/23**.
+- Área 1: [1.936/1.936 pruebas PASS](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47081845840), incluye publicación concurrente del informe, preflight físico contra symlinks, auditorías 30/30 y benchmarks.
+- Integración cruzada: [success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47081845882), Área 1 **1.936/1.936**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303**, integración real **23/23**.
 - Guía: [DATA-160 — reutilización Tatoeba](docs/DATA_160_TATOEBA_REUSE_FOR_LOCAL_TOPUPS.md).
 
 Esta prueba no descarga ni aumenta los corpus. Sigue siendo necesaria la ejecución local por el propietario con los mismos archivos privados y la misma raíz de salida.

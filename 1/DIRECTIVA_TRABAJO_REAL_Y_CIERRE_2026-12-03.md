@@ -378,3 +378,25 @@ Se incorporaron regresiones para:
 ### Límite de datos
 
 La ejecución Windows usó un npm stub para demostrar la secuencia de comandos; no verificó el corpus privado real del propietario ni descargó datos. La validación real se ejecuta localmente sobre la carpeta Tatoeba que el propietario indique mediante el mismo -OutputRoot.
+
+
+## Cierre adicional — informes privados de calidad y validación física — 2026-12-03
+
+### Implementación publicada
+
+Se cerró una segunda brecha de privacidad en DATA-147: la ruta de salida del informe se valida físicamente con realpath antes de consumir el manifiesto, tras crear el directorio y nuevamente antes de publicar. Un symlink externo que termine en carpetas versionadas se bloquea sin abrir ni consumir el corpus.
+
+La escritura del informe ahora crea un temporal único con modo POSIX 0600; sin --overwrite, publica mediante link() atómico para que varios procesos concurrentes no puedan reemplazarse entre sí. Con --overwrite, conserva el flujo de reemplazo atómico y respaldo para compatibilidad Windows. La prueba comprueba ocho escritores concurrentes, un único ganador, siete rechazos y ausencia de temporales sobrantes.
+
+También se endurecieron los argumentos: adquisición Tatoeba rechaza flags duplicadas además de valores duplicados; auditor Tatoeba rechaza --input-dir, --summary y --help repetidos, además de valores vacíos.
+
+Commits de código en main: 003148c86150ce605cb66f78c8335bf7c83a626a, 69e3f785b19afb91cc0784ffb3a77e54f3224f30, 89a99a1d6f3bf83b38046237a6b09bb6317e7e46, 2dbae70e863a9ff07740fe044a373fd717194073 y 90fdf1e466359d3662443987494244ea5d7e9caa.
+
+### Validación final observada
+
+- Área 1 [#47081845840](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47081845840): success; type-check/build, 1.936/1.936 pruebas PASS, 0 fallos; benchmarks, auditoría de paquetes propios 30/30, muestras de 30 idiomas y preflight completados.
+- Integración cruzada [#47081845882](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47081845882): success; builds de las tres áreas, Área 1 1.936/1.936, Área 2 1.110/1.110, Área 3 2.303/2.303 e integración real 23/23.
+
+### Límite de datos y cierre
+
+Los pasos de adquisición Tatoeba y descarga/importación Common Voice se omitieron en estos workflows. No se incorporaron registros nuevos al corpus real y no se persistió material en el PC del propietario. La auditoría de 30/30 valida los paquetes propios del proyecto, no una revisión gold humana de cada idioma. Continúan pendientes la revisión lingüística humana y la validación de paridad en hosts Windows, Android, macOS y Electron. El perfil de entrenamiento documentado continúa siendo estadístico de n-gramas; estos cambios no lo convierten en LLM ni modelo neuronal.

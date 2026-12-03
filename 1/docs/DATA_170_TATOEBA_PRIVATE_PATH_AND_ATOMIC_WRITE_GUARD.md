@@ -3,7 +3,7 @@
 **Área:** Carpeta 1  
 **Rama:** `main`  
 **Fecha:** 2026-12-03  
-**Estado:** implementación y pruebas de Carpeta 1 aprobadas; integración de las tres áreas en curso.
+**Estado:** implementación, pruebas de Carpeta 1 e integración de las tres áreas aprobadas el 2026-12-03.
 
 ## Riesgo corregido
 
@@ -56,3 +56,10 @@ Esta corrección protege la ruta de salida y la creación de archivos temporales
 Workflow de Área 1 [#47053024771](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053024771): **success**. Type-check y build correctos; **1.896/1.896 pruebas aprobadas, 0 fallos**; benchmark aprobado. La ejecución cubre el bloqueo de rutas versionadas y symlinks físicos, el rechazo de opciones duplicadas, la validación del mapeo de códigos de fuente, la creación exclusiva de temporales, la verificación de que el symlink temporal no modifica el destino y los permisos POSIX `0700/0600`.
 
 Las pruebas con symlinks se ejecutan en Linux; se omiten en Windows cuando no hay permisos para crearlos. El workflow Windows anterior conserva su propia prueba del lanzador privado y de rutas de salida.
+
+
+## Validación actualizada — 2026-12-03
+
+Área 1 [#47081845840](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47081845840): success, type-check/build y 1.936/1.936 pruebas PASS. Las pruebas de parser Tatoeba cubren argumentos de adquisición repetidos y opciones repetidas del auditor. La integración cruzada [#47081845882](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47081845882) terminó success: Área 1 1.936/1.936, Área 2 1.110/1.110, Área 3 2.303/2.303, integración real 23/23.
+
+La adquisición live Tatoeba y la descarga/importación real Common Voice se omitieron en estos workflows; la suite no representa un aumento del corpus persistido del propietario.

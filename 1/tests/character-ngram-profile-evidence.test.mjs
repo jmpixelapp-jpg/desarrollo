@@ -8,6 +8,7 @@ import {
 } from "../scripts/train-character-ngram-profiles.mjs";
 import {
   scoreCharacterNgramProfileEvidence,
+  scoreCharacterNgramProfileJsonEvidence,
   sha256Utf8
 } from "../dist/character-ngram-profile-evidence.js";
 
@@ -231,4 +232,61 @@ test("puntúa escrituras CJK, tailandesa, tamil y urdu sin asignar idioma ni dev
     assert.equal(JSON.stringify(result).includes(text), false, language + ": source text is not returned");
     assert.equal(result.privacy.literalNgramsReturned, false, language + ": literal grams are not returned");
   }
+});
+
+test("consume the exact private profile JSON artifact with a verified SHA-256", () => {
+  const { profile } = makeProfile();
+  const profileJson = JSON.stringify(profile, null, 2) + "\n";
+  const profileSha256 = sha256Utf8(profileJson);
+  const text = "the quiet garden glows beside an old stone wall";
+  const result = scoreCharacterNgramProfileJsonEvidence({
+    projectId: "ngram-json-project",
+    documentId: "ngram-json-document",
+    revision: 1,
+    blockId: "json-block",
+    startUtf16: 64,
+    text,
+    profileJson,
+    profileSha256
+  });
+  assert.equal(result.status, "partial", "the fixture profile covers only 7/30 catalogued languages");
+  assert.equal(result.profile.modelSha256, profileSha256);
+  assert.equal(result.language.tag, "und");
+  assert.equal(result.privacy.sourceTextStored, false);
+  assert.equal(JSON.stringify(result).includes(text), false);
+});
+
+test("rejects modified profile JSON before parsing when its original digest is supplied", () => {
+  const { profile } = makeProfile();
+  const profileJson = JSON.stringify(profile, null, 2) + "\n";
+  const result = scoreCharacterNgramProfileJsonEvidence({
+    projectId: "ngram-json-project",
+    documentId: "ngram-json-document",
+    revision: 1,
+    blockId: "json-block",
+    startUtf16: 0,
+    text: "the quiet garden",
+    profileJson: profileJson + " ",
+    profileSha256: sha256Utf8(profileJson)
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "profile-digest-mismatch");
+});
+
+test("rejects non-canonical but self-hashed profile JSON", () => {
+  const { profile } = makeProfile();
+  const profileJson = JSON.stringify(profile, null, 2) + "\n";
+  const nonCanonicalJson = " " + profileJson;
+  const result = scoreCharacterNgramProfileJsonEvidence({
+    projectId: "ngram-json-project",
+    documentId: "ngram-json-document",
+    revision: 1,
+    blockId: "json-block",
+    startUtf16: 0,
+    text: "the quiet garden",
+    profileJson: nonCanonicalJson,
+    profileSha256: sha256Utf8(nonCanonicalJson)
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "profile-json-not-canonical");
 });

@@ -2054,3 +2054,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Si el adverbio no precede inmediatamente a un verbo enumerado, el intérprete mantiene `insufficient-evidence`; no se usa proximidad laxa ni se inventa predicado.
 - Se añadió cobertura de regresión para español `nunca/jamás`, portugués `nunca/jamais`, acentos y offsets, además de abstención ante un verbo no inmediato.
 - Contrato versionado a 0.5.0. Pruebas añadidas; no se declaran ejecutadas en este entorno. La lista verbal sigue siendo parcial y los resultados requieren evaluación con corpus revisado por hablantes.
+
+### 2026-12-03 — identidad no ambigua de enlaces de pistas proposicionales
+
+- El identificador de cada enlace del cue linker concatenaba el ID del candidato y el ID de proposición con dos puntos. Se cambió a serialización de tupla JSON para que los delimitadores que formen parte de un identificador no hagan ambigua la identidad compuesta.
+- Se versionó el contrato del enlazador a 0.2.0 y se añadió una regresión con identificadores de proposición que contienen varios separadores.
+- El cambio protege identidad técnica del enlace; no altera el emparejamiento geométrico ni interpreta el alcance semántico. Prueba añadida, pendiente de ejecución.

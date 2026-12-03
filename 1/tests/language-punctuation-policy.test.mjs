@@ -110,9 +110,14 @@ test("does not mutate text and tags candidates as non-normative", () => {
   assert.equal(result.status,"complete");
   assert.equal(text,original);
   assert.equal(result.policyStatus,"candidate-project-rules");
-  assert.equal(result.language.isVariant,false);
-  assert.equal(result.localePolicyScope,"base-language-native");
+  assert.equal(result.language.isVariant,true);
+  assert.equal(result.localePolicyScope,"base-language-inherited");
   assert.equal(result.regionalVariantRulesApplied,false);
+  const base = analyze("en", text);
+  assert.equal(base.status, "complete");
+  assert.equal(base.language.isVariant, false);
+  assert.equal(base.localePolicyScope, "base-language-native");
+  assert.equal(base.regionalVariantRulesApplied, false);
   assert.ok(result.limitations.some(x=>x.includes("requieren revisión")));
 });
 

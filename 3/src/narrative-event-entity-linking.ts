@@ -8,7 +8,7 @@ export interface NarrativeEventEntityMention {
   readonly entityId: string;
   readonly entityKind: string;
   readonly status: "supported" | "ambiguous";
-  readonly annotationOrigin: "human-authored" | "synthetic-test";
+  readonly annotationOrigin: "human-authored" | "synthetic-test" | "upstream-extractor";
   readonly evidence: TextEvidence;
 }
 export interface NarrativeEventEntityLink {
@@ -134,7 +134,7 @@ export function linkNarrativeEventEntities(input: {
     if (!mention || typeof mention.entityId !== "string" || !mention.entityId.trim() ||
         typeof mention.entityKind !== "string" || !mention.entityKind.trim() ||
         (mention.status !== "supported" && mention.status !== "ambiguous") ||
-        (mention.annotationOrigin !== "human-authored" && mention.annotationOrigin !== "synthetic-test") ||
+        (mention.annotationOrigin !== "human-authored" && mention.annotationOrigin !== "synthetic-test" && mention.annotationOrigin !== "upstream-extractor") ||
         !mention.evidence || !validEvidence(mention.evidence)) {
       throw new TypeError("Una mención de entidad está mal formada o contiene límites Unicode inválidos.");
     }

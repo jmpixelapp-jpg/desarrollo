@@ -52,7 +52,12 @@ async function assertPrivateOutputDirectoryPhysical(candidatePath) {
   }
   let cursor = resolved;
   const missingSegments = [];
-  const resolvedPrivateRoot = await realpath(PRIVATE_ACQUIRED_DIRECTORY).catch(() => PRIVATE_ACQUIRED_DIRECTORY);
+  const privateRootPath = path.resolve(PRIVATE_ACQUIRED_DIRECTORY);
+  const resolvedPrivateRoot = await realpath(privateRootPath).catch(() => privateRootPath);
+  if (isPathWithin(REPOSITORY_ROOT, resolvedPrivateRoot) &&
+      !isPathWithin(privateRootPath, resolvedPrivateRoot)) {
+    throw new TypeError("La raíz privada Common Voice apunta físicamente a una carpeta versionable del repositorio.");
+  }
   while (true) {
     try {
       const physicalAncestor = await realpath(cursor);

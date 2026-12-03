@@ -1,10 +1,10 @@
 # Inventario acumulado de escritos originales — 30 idiomas / 97 tags
 
-**Corte:** 3 de diciembre de 2026. **Responsable:** Área 2. **Rama de trabajo:** DATA-133 en revisión.
+**Corte:** 3 de diciembre de 2026. **Responsable:** Área 2. **Rama de trabajo:** DATA-134 en revisión.
 
 ## Resultado acumulado
 
-El inventario de esta rama contiene **3.086 escritos originales únicos del proyecto** entre DATA-30 y sus suplementos DATA-92 a DATA-107 y DATA-133. DATA-106 permanece en una PR no integrada y no se suma aquí. El inventario principal DATA-30 permanece separado en 1.940 documentos; los 1.146 documentos suplementarios tampoco se fusionan ni alteran gates.
+El inventario de esta rama contiene **3.086 escritos originales únicos del proyecto** entre DATA-30 y sus suplementos DATA-92 a DATA-107 y DATA-134. DATA-106 permanece en una PR no integrada y no se suma aquí. El inventario principal DATA-30 permanece separado en 1.940 documentos; los 1.146 documentos suplementarios tampoco se fusionan ni alteran gates.
 
 | Fuente | Escritos | Cobertura |
 |---|---:|---|
@@ -17,7 +17,7 @@ El inventario de esta rama contiene **3.086 escritos originales únicos del proy
 | DATA-104 | 67 | uno por tag regional no base |
 | DATA-105 | 97 | uno por tag objetivo: 30 base + 67 regionales |
 | DATA-107 | 30 | uno por idioma/tag base; sin variante regional |
-| DATA-133 | 97 | uno por tag: 30 base + 67 regionales |
+| DATA-134 | 97 | uno por tag: 30 base + 67 regionales |
 | **Total** | **3.086** | **30 idiomas / 97 tags catalogados** |
 
 ## Recuento por tipo de tag
@@ -39,11 +39,11 @@ Los tres nuevos documentos CJK (zh, ja, th) se añaden al minero de secuencias r
 ## Alcance y límites
 
 - Los textos enumerados son escritos originales del proyecto asistidos por IA; no son escritura humana certificada, corpus gold ni revisión nativa.
-- DATA-107 cubre solo tags base; DATA-133 añade un texto por cada tag sin modificar los 1.940 documentos del DATA-30 principal.
+- DATA-107 cubre solo tags base; DATA-134 añade un texto por cada tag sin modificar los 1.940 documentos del DATA-30 principal.
 - Los tags regionales siguen siendo objetivos de adquisición; el volumen de muestras no certifica naturalidad dialectal.
 - Cada suplemento mantiene archivos, registro y preparador independientes; la deduplicación se ejecuta frente a los lotes previos cuando el preparador pasa.
 - La adquisición técnica completa prueba el recorrido por `acquireSourceText`; no demuestra comprensión semántica ni naturalidad regional.
 - Tatoeba y cualquier otra fuente externa de entrenamiento se mantienen fuera del inventario de escritos propios.
 - DATA-30 principal sigue en 1.940. Ningún gate cambia ni se inicia interpretación narrativa por este resumen.
 
-Informe JSON: `reports/owned-written-corpus-inventory-2026-12-03.json`. CI Área 2→3 #47081647060 e integración transversal #47081647017: ambos `success` en HEAD `bb12bc43d602ba702c54e189e2726a7ee265fad0`. DATA-133 está en una rama de trabajo; no sumar sus 97 documentos al inventario de `main` hasta integrar su PR y validar el HEAD exacto.
+Informe JSON: `reports/owned-written-corpus-inventory-2026-12-03.json`. CI Área 2→3 #47081647060 e integración transversal #47081647017: ambos `success` en HEAD `bb12bc43d602ba702c54e189e2726a7ee265fad0`. DATA-134 está en una rama de trabajo; no sumar sus 97 documentos al inventario de `main` hasta integrar su PR y validar el HEAD exacto.

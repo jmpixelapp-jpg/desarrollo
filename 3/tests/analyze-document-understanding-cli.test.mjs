@@ -59,7 +59,7 @@ test("invalid payload returns a nonzero result and a readable error", async () =
 
 
 test("runs chapter snapshots as an isolated batch and aggregates by language", () => {
-  const second = {...snapshot, documentId:"chapter-2", language:"en", text:"She returned."};
+  const second = {...snapshot, documentId:"chapter-2", language:"en", text:"Mara opened the door. Later, Mara left."};
   const result = analyzeDocumentBatchJSON(JSON.stringify({snapshots:[snapshot,second]}));
   assert.equal(result.mode,"document-batch");
   assert.equal(result.documentCount,2);
@@ -71,6 +71,7 @@ test("runs chapter snapshots as an isolated batch and aggregates by language", (
   assert.ok(result.byLanguage.es.pronounReferenceCandidates>0);
   assert.ok(result.byLanguage.es.narrativeEventCandidates>0);
   assert.ok(result.byLanguage.en.narrativeSentences>0);
+  assert.ok(result.byLanguage.en.temporalRelationCandidates>0);
   assert.ok(result.reports.every(report=>report.interpretationStatus==="surface-evidence-collected-semantic-resolution-pending"));
 });
 
@@ -84,7 +85,7 @@ test("accepts JSON arrays and rejects duplicate snapshot revisions", () => {
 test("CLI stdin emits a batch result when given multiple document snapshots", async () => {
   const output = {value:"",write(chunk){this.value+=chunk;}};
   const errors = {value:"",write(chunk){this.value+=chunk;}};
-  const second = {...snapshot,documentId:"chapter-2",language:"en",text:"She returned."};
+  const second = {...snapshot,documentId:"chapter-2",language:"en",text:"Mara opened the door. Later, Mara left."};
   const code=await runDocumentUnderstandingCli([],{
     stdinText:JSON.stringify([snapshot,second]),stdout:output,stderr:errors
   });

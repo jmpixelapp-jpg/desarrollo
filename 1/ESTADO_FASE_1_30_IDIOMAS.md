@@ -239,3 +239,14 @@ La evidencia confirma que los contratos entre carpetas se mantienen compatibles;
 - Integración cruzada #47059268648: success; build/type-check 1/2/3, Área 1 1.912/1.912, Área 2 1.110/1.110, Área 3 2.303/2.303, contratos 23/23.
 
 **Limitaciones que no se promueven:** el tokenizador no analiza morfología, clíticos ni compuestos y los espacios vietnamitas no siempre equivalen a palabras léxicas; los límites de oración son candidatos no certificados. Las 67 variantes heredan el perfil base. No se ha validado detección automática, sintaxis, semántica, bidi visual, gold humano ni paridad multiplataforma. **RUNTIME-30 sigue abierto**.
+
+
+## Validación adicional runtime 0.3.0 — tokenización numérica Unicode (2026-12-03)
+
+- Motor `segmentLanguageText`: versión **0.3.0** en commit `b53a17aa966f3d2ff89314f855e61cbe358c3716`.
+- Clasificación ortográfica de números: dígitos Unicode nativos, separadores decimales/agrupadores por locale, signo inicial, símbolo monetario prefijo/sufijo y sufijos porcentaje/por mil.
+- Nuevos casos ejecutables: Tamil, Urdu, árabe, inglés, francés e hindi; reconstrucción literal y offsets UTF-16 absolutos.
+- Área 1 CI [#47061471272](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47061471272): **success**, type-check/build, **1.913/1.913 PASS**, 0 fallos; benchmarks, auditoría de paquetes propios, verificación de muestras y preflight Tatoeba también en success.
+- Integración cruzada [#47061471261](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47061471261): **success**; build/type-check de las tres áreas, Área 1 1.913/1.913, Área 2 1.110/1.110, Área 3 2.303/2.303, contratos 23/23.
+- Alcance: pruebas sintéticas técnicas, no revisión lingüística gold. El runtime de grafemas continúa host-backed (Intl.Segmenter/ICU-CLDR); no se cierran morfología, sintaxis, detección automática, paridad multiplataforma ni aceptación de variantes regionales.
+- Este workflow no ejecutó adquisición Tatoeba ni descarga de paquetes Common Voice; no se incrementan contadores de corpus real ni de importaciones locales.

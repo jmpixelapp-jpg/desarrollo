@@ -206,7 +206,7 @@ Está implementado y probado el almacenamiento privado de Tatoeba, Common Voice,
 - Suite completa de Área 1: **1.913/1.913 PASS**, 0 fallos.
 - Benchmarks: PASS.
 - Auditoría de los 30 paquetes de idioma propios, verificación de muestras y preflight Tatoeba: PASS.
-- La integración cruzada [#47061471261](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47061471261) estaba aún en ejecución al registrar esta nota. No se declara éxito global hasta observar su resultado terminal.
+- Integración cruzada [#47061471261](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47061471261): **success**. Type-check/build de Áreas 1, 2 y 3: PASS; Área 1 **1.913/1.913**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303**, contratos compartidos **23/23**. También pasaron la auditoría de paquetes propios, verificación de muestras base, ingestión local de recursos en Área 2 y auditoría del corpus QA de 30 idiomas/97 tags.
 
 ### Límites del ensayo
 - Los pasos de adquisición Tatoeba en vivo y Common Voice fueron omitidos en este workflow; no se descargó un nuevo lote real.

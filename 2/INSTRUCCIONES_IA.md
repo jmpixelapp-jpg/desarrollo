@@ -1,3 +1,32 @@
+## DATA-125 / DATA-126 — mejoras integradas y verificadas (3 de diciembre de 2026)
+
+Estas dos mejoras se integraron en `main` mediante squash y CI completa exitosa. Son diagnósticos de adquisición/calidad y de procedencia de fuentes; no cierran gates DATA-30 ni alteran el corpus principal.
+
+### DATA-125 — taxonomía agregada por idioma y tag
+
+- PR #187; commit integrado `6f4275cf40d208c7993b96ded3310680d4f95003`.
+- `scripts/audit-original-written-quality.mjs` emite `contentTaxonomy.byBaseLanguage` y `contentTaxonomy.byTag`: cuenta las etiquetas exactas `family`/`genre` declaradas por el preparador, conserva tags vacíos y ordena de forma determinista.
+- `tests/original-written-genre-coverage.test.mjs` verifica agregación, tags vacíos, orden y privacidad. La salida no contiene textos, IDs de documentos/fuentes ni hashes individuales.
+- Ficha: `docs/DATA_125_PER_TAG_GENRE_COVERAGE.md`; índice en `README.md`.
+- CI del HEAD final: integración transversal #47199556241 y Área 2→3 #47199556251, ambas `success`.
+- Validación limitada: las etiquetas son metadatos declarados, no prueban que el texto corresponda al género ni su naturalidad. Las pruebas de fixtures no sustituyen la ejecución del auditor sobre el inventario local completo. Comando para ejecutar esa auditoría: `npm --prefix 2 run audit:original-writing-quality`.
+
+### DATA-126 — evidencia de publicación Common Voice v27 separada de importación
+
+- PR #185; commit integrado `a20ad8dc1bcd42dc904a44c6de64ca6a3771bab9`.
+- `scripts/audit-external-training-coverage.mjs` valida y resume el snapshot del catálogo por tag exacto, distinguiendo página individual del dataset y mera entrada de listado.
+- Evidencia registrada: `th` dispone de página individual; `nb-NO` y `nn-NO` figuran como listados oficiales asociados a la base `no`. No se transfieren a tags base/regionales distintos.
+- Un listado o una página publicada no cuenta como archivo descargado ni como frase importada. Estado Common Voice local permanece en 0 documentos importados; 30 idiomas/97 tags siguen pendientes de archivos y recibos de licencia/importación.
+- Ficha: `docs/DATA_126_COMMON_VOICE_27_RELEASE_AVAILABILITY.md`; prueba: `tests/external-training-release-discovery.test.mjs`; registro: `data/external-training-sources/registry.json`; enlace en `README.md`.
+- CI del HEAD final corregido: integración transversal #47199707407 y Área 2→3 #47199707410, ambas `success`.
+
+### Continuidad obligatoria
+
+- No marcar 30/30 ni 97/97 de Common Voice. La disponibilidad pública parcial no sustituye descarga e ingesta local.
+- No convertir corpus asistido por IA en corpus humano certificado o gold, ni adelantar COMPRENSIÓN-30.
+- DATA-125/126 no modifican G-DATA-30, G-EXTRACT-30, el corpus DATA-30 ni el intake de producto.
+
+---
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
 ## DATA-114 — cola CJK con evidencia independiente por tag integrada (3 de diciembre de 2026)

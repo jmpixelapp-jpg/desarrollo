@@ -72,8 +72,15 @@ test("stream extractor stores only validated_sentences.tsv and discards audio me
     assert.equal(result.datasetRehosted, false);
     assert.equal(await readFile(result.extractedFile, "utf8"), tsv);
 
+    const extractionReport = JSON.parse(await readFile(result.extractionReportPath, "utf8"));
+    assert.equal(extractionReport.sourceArchiveSha256, hash(archive));
+    assert.equal(extractionReport.extractedSha256, hash(tsv));
+    assert.equal(extractionReport.extractionMethod, "streaming-tar-gzip-single-member");
+    assert.equal(extractionReport.audioExtracted, false);
+    assert.equal(extractionReport.speakerMetadataExtracted, false);
+
     const files = await readdir(join(privateVersionRoot, "ur"));
-    assert.deepEqual(files, ["validated_sentences.tsv"]);
+    assert.deepEqual(files.sort(), ["extraction-report.json", "validated_sentences.tsv"]);
     assert.equal(files.some(file => file.endsWith(".mp3")), false);
   } finally {
     await rm(privateVersionRoot, { recursive: true, force: true });

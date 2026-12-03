@@ -15,6 +15,7 @@ const DEFAULT_OUTPUT_DIRECTORY = path.join(PROJECT_DIRECTORY, "data", "external-
 const API_HOST = "api.tatoeba.org";
 const API_PATH = "/v1/sentences";
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
+const MAX_RETRY_AFTER_MS = 120_000;
 export const sourceLanguageCode = (language) => language.tatoebaCode ?? language.iso639_3;
 const ALLOWED_LICENSES = Object.freeze(["CC0 1.0", "CC BY 2.0 FR"]);
 export const LICENSE_URLS = Object.freeze({
@@ -196,10 +197,20 @@ async function fetchJson(url, fetchImpl, delayMs, requestTimeoutMs = DEFAULT_REQ
         : Number.isFinite(retryAfterDate)
           ? Math.max(0, retryAfterDate - Date.now())
           : fallbackDelay;
+      if (retryAfterMs > MAX_RETRY_AFTER_MS) {
+        const boundedError = new Error(
+          "Tatoeba indicó Retry-After de " + retryAfterMs +
+          " ms, superior al máximo admitido de " + MAX_RETRY_AFTER_MS +
+          " ms; se detiene esta adquisición para respetar el límite del proveedor."
+        );
+        boundedError.code = "retry-after-too-long";
+        throw boundedError;
+      }
       await wait(retryAfterMs);
       lastError = error;
     } catch (error) {
       lastError = error;
+      if (error?.code === "retry-after-too-long") throw error;
       if (error?.name === "TimeoutError" || error?.name === "AbortError") {
         if (attempt >= 1) {
           throw new Error("Tatoeba API superó el límite de espera de " + requestTimeoutMs + " ms.");

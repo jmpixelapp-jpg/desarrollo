@@ -1,3 +1,17 @@
+## PRIORIDAD ACTIVA — DATA-103 / FRASES VALIDADAS COMMON VOICE Y VARIANTES REALES (2026-12-03)
+
+Se añadió soporte específico para `validated_sentences.tsv`, el fichero textual de Common Voice v27.0 que contiene una fila por frase validada y el campo `variant`. El importador prefiere ese fichero por locale y usa `validated.tsv` solo como fallback cuando no existe el fichero textual dedicado.
+
+- Código: `scripts/prepare-external-training-corpus.mjs`; pruebas: `tests/external-training-corpus.test.mjs`.
+- La columna `variant` solo acredita una variante si coincide exactamente con uno de los 97 tags BCP 47 del catálogo para el mismo idioma base. Una etiqueta libre no se convierte por suposición.
+- Se conservan solo IDs de frase, texto, licencia CC0, locale y procedencia de dataset. No se importan client_id, paths, audio, edad, género ni acentos.
+- Fichas de Mozilla Data Collective v27.0 publican estos counts validados: ur 21.834, ta 118.292, fa 58.854, th 64.491, el 8.950. Son métricas del catálogo, no adquisiciones locales.
+- Comando: `npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`.
+- Solo se contará como adquirido lo que aparezca como registro aceptado en `preparation-report.json`. No re-alojar ni redistribuir el dataset de Mozilla; extraer únicamente el TSV textual para el entrenamiento privado.
+- Ficha: `docs/DATA_103_COMMON_VOICE_VALIDATED_SENTENCE_CORPUS.md`.
+
+---
+
 ## PRIORIDAD ACTIVA — DATA-102 / VERIFICACIÓN DE SNAPSHOT TATOEBA CC0 (2026-12-03)
 
 El importador externo ahora debe comprobar la versión y el tamaño del export oficial antes de aceptar datos. No se permite confiar solo en la fecha que escribe el operador.

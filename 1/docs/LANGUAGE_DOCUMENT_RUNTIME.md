@@ -353,3 +353,16 @@ Límite: los marcadores de test salen del catálogo que usa el propio selector; 
 ### Abstención en texto mixto y escrituras compartidas
 
 Se añaden dos regresiones negativas para el selector: (1) un único bloque con marcadores equilibrados de inglés y español debe abstenerse por separación insuficiente; (2) texto árabe con escritura compatible entre árabe/persa/urdu y señales léxicas débiles debe abstenerse por evidencia insuficiente. Ambos casos mantienen language = und y no producen candidato provisional. Son controles sintéticos de ambigüedad, no una medición de detección de idioma mixto en documentos naturales.
+
+
+## CI terminal — abstención de selector en mezcla/escritura compartida (3 de diciembre de 2026)
+
+Código probado: commit fffbdda0c30ad5e07c68673455b332cd583394bb.
+
+- Área 1 [workflow #47135354453](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47135354453): success, build/type-check y **1.950/1.950 pruebas**, cero fallos; auditoría de paquetes, muestras originales y preflight completados.
+- Integración transversal [workflow #47135354449](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47135354449): success; builds de Áreas 1/2/3, Área 1 **1.950/1.950**, Área 2 **1.141/1.141**, Área 3 **2.303/2.303**, contratos **23/23**, cero fallos.
+- Los 30 fixtures controlados de selección continúan pasando; se suman dos negativos: señales equilibradas de inglés/español (abstención por separación insuficiente) y escritura árabe compartida entre árabe/persa/urdu con marcadores débiles (abstención por evidencia insuficiente).
+- Ambos negativos requieren salida oficial und y ningún candidato provisional. El selector sigue requiriendo revisión independiente en los casos positivos.
+- Live Tatoeba/Common Voice y preparación externa quedaron omitidos; no se añadió corpus en esta ejecución.
+
+Límite: los casos negativos son sintéticos. No acreditan una tasa de error para mezcla natural ni una detección automática calibrada; la etiqueta oficial sigue sin asignarse.

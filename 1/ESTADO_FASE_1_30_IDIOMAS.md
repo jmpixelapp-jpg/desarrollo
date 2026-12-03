@@ -491,3 +491,15 @@ La evidencia CI valida compatibilidad técnica en el HEAD de main indicado. No e
 - Añadida regresión de bloque mixto inglés/español con marcadores equilibrados: el selector debe abstenerse por insufficient-separation.
 - Añadida regresión árabe/persa/urdu con escritura compartida y dos marcadores débiles: debe abstenerse por insufficient-marker-evidence.
 - Ambos casos exigen candidato nulo y language.tag = und. Casos sintéticos de seguridad conservadora; no validan mezcla de idiomas en corpus naturales.
+
+
+## CI terminal — controles de abstención del selector (3 de diciembre de 2026)
+
+- Código probado: fffbdda0c30ad5e07c68673455b332cd583394bb.
+- Área 1 [#47135354453](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47135354453): **1.950/1.950 PASS**, cero fallos.
+- Integración transversal [#47135354449](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47135354449): Área 1 **1.950/1.950**, Área 2 **1.141/1.141**, Área 3 **2.303/2.303**, contratos **23/23**, workflow success.
+- Positivo: candidato esperado en fixtures controlados de los 30 idiomas base, con revisión y sin asignación oficial.
+- Negativo: mezcla equilibrada inglés/español se abstiene por insufficient-separation; escritura árabe compartida ar/fa/ur se abstiene por insufficient-marker-evidence. Ambos mantienen idioma und.
+- Sin adquisición live ni importación de corpus externo en esta ejecución (pasos omitidos).
+
+Este CI verifica el contrato conservador del selector, no su precisión en corpus real. La detección definitiva, la calibración y la validación gold siguen pendientes.

@@ -14,3 +14,14 @@ test("does not report stable annotations as variation",()=>{const r=audit([claim
 test("deduplicates identical claim IDs across contexts",()=>{const c=claim("a","x","y"),base=chains([c]);base.items.push({...base.items[0],findingId:"f2",linkedIndirectClaims:[c]});const r=compareNarrativeReferenceRelations({chains:base});assert.equal(r.counts.uniqueClaims,1);});
 test("rejects repeated claim IDs with incompatible endpoints",()=>{const c=claim("a","x","y"),base=chains([c]);base.items.push({...base.items[0],findingId:"f2",linkedIndirectClaims:[claim("a","x","z")]});assert.throws(()=>compareNarrativeReferenceRelations({chains:base}),/incompatibles/u);});
 test("rejects claims lacking verified endpoint evidence",()=>{assert.throws(()=>audit([claim("a","x","y",{evidencePairVerified:false})]),/inválida/u);});
+
+test("rejects endpoint evidence that disagrees with the linked document pair",()=>{
+ assert.throws(()=>audit([claim("bad-project","x","y",{sourceEvidence:{...claim().sourceEvidence,projectId:"other"}})]),/evidencia/u);
+ assert.throws(()=>audit([claim("bad-document","x","y",{targetEvidence:{...claim().targetEvidence,documentId:"doc-z"}})]),/evidencia/u);
+ assert.throws(()=>audit([claim("bad-span","x","y",{sourceEvidence:{...claim().sourceEvidence,end:5}})]),/evidencia/u);
+});
+test("rejects duplicate claim IDs when evidence changes across contexts",()=>{
+ const c=claim("same","x","y"),base=chains([c]);
+ base.items.push({...base.items[0],findingId:"f2",linkedIndirectClaims:[claim("same","x","y",{targetEvidence:{...c.targetEvidence,excerpt:"Luis!"}})]});
+ assert.throws(()=>compareNarrativeReferenceRelations({chains:base}),/incompatibles/u);
+});

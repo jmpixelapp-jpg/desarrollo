@@ -2,6 +2,11 @@
  * Crea una vista NFC/NFD separada del texto fuente y conserva un mapa
  * exacto entre límites de grafema de ambos textos. La fuente nunca se muta.
  */
+import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
+
+const NORMALIZATION_ENGINE_VERSION = "0.2.0" as const;
+const NORMALIZATION_SEGMENTER = "project-owned UAX #29 (Unicode 18.0.0)" as const;
+const LEGACY_NORMALIZATION_SEGMENTER = "ECMAScript Intl.Segmenter (grapheme)" as const;
 export const MAX_NORMALIZATION_SOURCE_UNITS = 1024 * 1024;
 export const MAX_NORMALIZATION_OUTPUT_UNITS = 4 * 1024 * 1024;
 export const MAX_NORMALIZATION_GRAPHEMES = 1_000_000;
@@ -30,7 +35,7 @@ export interface NormalizationSourceSnapshot {
 
 export interface ReversibleNormalizationProjection {
   readonly contractVersion: "1.0.0";
-  readonly engineVersion: "0.1.0";
+  readonly engineVersion: typeof NORMALIZATION_ENGINE_VERSION;
   readonly operation: "normalize-text-with-offset-map";
   readonly status: "complete";
   readonly source: NormalizationSourceIdentity;
@@ -44,13 +49,13 @@ export interface ReversibleNormalizationProjection {
   readonly sourceBoundariesUtf16: readonly number[];
   readonly normalizedBoundariesUtf16: readonly number[];
   readonly graphemeCount: number;
-  readonly segmenter: "ECMAScript Intl.Segmenter (grapheme)";
+  readonly segmenter: typeof NORMALIZATION_SEGMENTER;
   readonly locale: "und";
 }
 
 export interface ReversibleNormalizationFailure {
   readonly contractVersion: "1.0.0";
-  readonly engineVersion: "0.1.0";
+  readonly engineVersion: typeof NORMALIZATION_ENGINE_VERSION;
   readonly operation: "normalize-text-with-offset-map";
   readonly status: "rejected" | "unavailable";
   readonly source: null;
@@ -97,7 +102,7 @@ function failure(
 ): ReversibleNormalizationFailure {
   return {
     contractVersion: "1.0.0",
-    engineVersion: "0.1.0",
+    engineVersion: NORMALIZATION_ENGINE_VERSION,
     operation: "normalize-text-with-offset-map",
     status,
     source: null,
@@ -202,41 +207,27 @@ export function normalizeTextWithOffsetMap(input: unknown): ReversibleNormalizat
     return failure("rejected", "ill-formed-utf16", "El texto fuente contiene una unidad sustituta aislada.", malformedOffset);
   }
 
-  if (typeof Intl.Segmenter !== "function") {
-    return failure("unavailable", "grapheme-segmenter-unavailable", "El runtime no proporciona Intl.Segmenter con granularidad de grafemas.");
-  }
-
   try {
-    const segmenter = new Intl.Segmenter("und", { granularity: "grapheme" });
-    const sourceBoundaries: number[] = [0];
+    const sourceSegmentation = segmentExtendedGraphemes(text, maxGraphemes);
+    if (!sourceSegmentation) {
+      return failure("rejected", "grapheme-budget-exceeded", "El texto supera el presupuesto de grafemas; no se devuelve un mapa parcial.");
+    }
+
+    const sourceBoundaries = [...sourceSegmentation.boundariesUtf16];
     const normalizedBoundaries: number[] = [0];
     const pieces: string[] = [];
-    let expectedSourceStart = 0;
     let normalizedLength = 0;
-    let graphemeCount = 0;
 
-    for (const part of segmenter.segment(text)) {
-      if (part.index !== expectedSourceStart || part.segment.length === 0) {
-        return failure("unavailable", "non-contiguous-grapheme-segmentation", "El runtime devolvió segmentos de grafema no contiguos.");
-      }
-      if (graphemeCount >= maxGraphemes) {
-        return failure("rejected", "grapheme-budget-exceeded", "El texto supera el presupuesto de grafemas; no se devuelve un mapa parcial.");
-      }
-      const normalizedPiece = part.segment.normalize(form);
+    for (let index = 0; index < sourceSegmentation.graphemeCount; index++) {
+      const start = sourceBoundaries[index]!;
+      const end = sourceBoundaries[index + 1]!;
+      const normalizedPiece = text.slice(start, end).normalize(form);
       if (normalizedLength + normalizedPiece.length > maxOutputUnits) {
         return failure("rejected", "normalized-text-budget-exceeded", "El texto normalizado supera el presupuesto UTF-16.");
       }
-
       pieces.push(normalizedPiece);
       normalizedLength += normalizedPiece.length;
-      expectedSourceStart = part.index + part.segment.length;
-      sourceBoundaries.push(expectedSourceStart);
       normalizedBoundaries.push(normalizedLength);
-      graphemeCount++;
-    }
-
-    if (expectedSourceStart !== text.length) {
-      return failure("unavailable", "incomplete-grapheme-segmentation", "El segmentador no cubrió toda la fuente.");
     }
 
     const normalizedText = pieces.join("");
@@ -248,18 +239,10 @@ export function normalizeTextWithOffsetMap(input: unknown): ReversibleNormalizat
       );
     }
 
-    const normalizedGraphemeBoundaries: number[] = [0];
-    let normalizedGraphemeOffset = 0;
-    for (const part of segmenter.segment(normalizedText)) {
-      if (part.index !== normalizedGraphemeOffset || part.segment.length === 0) {
-        return failure("unavailable", "non-contiguous-normalized-segmentation", "El texto normalizado no se pudo segmentar de forma contigua.");
-      }
-      normalizedGraphemeOffset = part.index + part.segment.length;
-      normalizedGraphemeBoundaries.push(normalizedGraphemeOffset);
-    }
-    if (normalizedGraphemeOffset !== normalizedText.length ||
-        normalizedGraphemeBoundaries.length !== normalizedBoundaries.length ||
-        normalizedGraphemeBoundaries.some((offset, index) => offset !== normalizedBoundaries[index])) {
+    const normalizedSegmentation = segmentExtendedGraphemes(normalizedText, maxGraphemes);
+    if (!normalizedSegmentation ||
+        normalizedSegmentation.boundariesUtf16.length !== normalizedBoundaries.length ||
+        normalizedSegmentation.boundariesUtf16.some((offset, index) => offset !== normalizedBoundaries[index])) {
       return failure(
         "unavailable",
         "normalized-grapheme-boundary-mismatch",
@@ -267,9 +250,10 @@ export function normalizeTextWithOffsetMap(input: unknown): ReversibleNormalizat
       );
     }
 
+    const graphemeCount = sourceSegmentation.graphemeCount;
     const projection: ReversibleNormalizationProjection = Object.freeze({
       contractVersion: "1.0.0",
-      engineVersion: "0.1.0",
+      engineVersion: NORMALIZATION_ENGINE_VERSION,
       operation: "normalize-text-with-offset-map",
       status: "complete",
       source: Object.freeze({
@@ -284,7 +268,7 @@ export function normalizeTextWithOffsetMap(input: unknown): ReversibleNormalizat
       sourceBoundariesUtf16: Object.freeze(sourceBoundaries),
       normalizedBoundariesUtf16: Object.freeze(normalizedBoundaries),
       graphemeCount,
-      segmenter: "ECMAScript Intl.Segmenter (grapheme)",
+      segmenter: NORMALIZATION_SEGMENTER,
       locale: "und"
     });
     trustedProjections.add(projection);
@@ -301,7 +285,14 @@ export function normalizeTextWithOffsetMap(input: unknown): ReversibleNormalizat
  * subsequent offset lookups remain O(log graphemeCount).
  */
 export function restoreReversibleNormalizationProjection(input: unknown, sourceSnapshot: unknown): NormalizationProjectionRestoreResult {
-  if (!isRecord(input) || input.contractVersion !== "1.0.0" || input.engineVersion !== "0.1.0" ||
+  const supportedLegacyProjection = isRecord(input) &&
+    input.engineVersion === "0.1.0" &&
+    input.segmenter === LEGACY_NORMALIZATION_SEGMENTER;
+  const supportedCurrentProjection = isRecord(input) &&
+    input.engineVersion === NORMALIZATION_ENGINE_VERSION &&
+    input.segmenter === NORMALIZATION_SEGMENTER;
+  if (!isRecord(input) || input.contractVersion !== "1.0.0" ||
+      (!supportedLegacyProjection && !supportedCurrentProjection) ||
       input.operation !== "normalize-text-with-offset-map" || input.status !== "complete" ||
       !isRecord(input.source) || !validId(input.source.projectId) || !validId(input.source.documentId) ||
       !safeInteger(input.source.revision) || input.source.revision < 0 ||
@@ -318,7 +309,7 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
       input.sourceBoundariesUtf16.length > MAX_NORMALIZATION_GRAPHEMES + 1 ||
       !safeInteger(input.graphemeCount) ||
       input.graphemeCount !== input.sourceBoundariesUtf16.length - 1 ||
-      input.segmenter !== "ECMAScript Intl.Segmenter (grapheme)" || input.locale !== "und") {
+      input.locale !== "und") {
     return { status: "rejected", error: { code: "invalid-normalization-projection", message: "La proyección serializada no cumple el esquema esperado." } };
   }
 
@@ -337,10 +328,6 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
   if (firstIllFormedUtf16(sourceSnapshot.text) !== null) {
     return { status: "rejected", error: { code: "ill-formed-source-snapshot", message: "La instantánea fuente contiene UTF-16 malformado." } };
   }
-  if (typeof Intl.Segmenter !== "function") {
-    return { status: "rejected", error: { code: "grapheme-segmenter-unavailable", message: "No se puede verificar el mapa sin Intl.Segmenter." } };
-  }
-
   try {
     const sourceTextLength = input.source.textLengthUtf16 as number;
     const normalizedText = input.normalizedText as string;
@@ -372,37 +359,27 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
       return { status: "rejected", error: { code: "invalid-normalized-text", message: "El texto serializado no está bien formado o no corresponde a la forma declarada." } };
     }
 
-    const segmenter = new Intl.Segmenter("und", { granularity: "grapheme" });
-    const expectedSourceBoundaries: number[] = [0];
+    const sourceSegmentation = segmentExtendedGraphemes(sourceSnapshot.text, MAX_NORMALIZATION_GRAPHEMES);
+    if (!sourceSegmentation) {
+      return { status: "rejected", error: { code: "source-grapheme-budget-exceeded", message: "La instantánea fuente supera el presupuesto de grafemas." } };
+    }
+    const expectedSourceBoundaries = [...sourceSegmentation.boundariesUtf16];
     const expectedNormalizedBoundaries: number[] = [0];
-    let expectedSourceOffset = 0;
     let expectedNormalizedOffset = 0;
-    for (const part of segmenter.segment(sourceSnapshot.text)) {
-      if (part.index !== expectedSourceOffset || part.segment.length === 0) {
-        return { status: "rejected", error: { code: "invalid-source-grapheme-segmentation", message: "La instantánea fuente no se pudo segmentar de forma contigua." } };
-      }
-      const normalizedPiece = part.segment.normalize(input.form);
-      expectedSourceOffset = part.index + part.segment.length;
-      expectedNormalizedOffset += normalizedPiece.length;
-      expectedSourceBoundaries.push(expectedSourceOffset);
+    for (let index = 0; index < sourceSegmentation.graphemeCount; index++) {
+      const start = expectedSourceBoundaries[index]!;
+      const end = expectedSourceBoundaries[index + 1]!;
+      expectedNormalizedOffset += sourceSnapshot.text.slice(start, end).normalize(input.form).length;
       expectedNormalizedBoundaries.push(expectedNormalizedOffset);
     }
-    if (expectedSourceOffset !== sourceSnapshot.text.length ||
-        expectedNormalizedOffset !== normalizedTextLength ||
+    if (expectedNormalizedOffset !== normalizedTextLength ||
         sourceSnapshot.text.normalize(input.form) !== normalizedText) {
       return { status: "rejected", error: { code: "source-normalization-mismatch", message: "El texto normalizado no coincide con la instantánea fuente y la forma declarada." } };
     }
 
-    const normalizedGraphemeBoundaries: number[] = [0];
-    let expectedNormalizedGraphemeOffset = 0;
-    for (const part of segmenter.segment(normalizedText)) {
-      if (part.index !== expectedNormalizedGraphemeOffset || part.segment.length === 0) {
-        return { status: "rejected", error: { code: "invalid-normalized-grapheme-segmentation", message: "El texto normalizado no se pudo segmentar de forma contigua." } };
-      }
-      expectedNormalizedGraphemeOffset = part.index + part.segment.length;
-      normalizedGraphemeBoundaries.push(expectedNormalizedGraphemeOffset);
-    }
-    if (expectedNormalizedGraphemeOffset !== normalizedText.length ||
+    const normalizedSegmentation = segmentExtendedGraphemes(normalizedText, MAX_NORMALIZATION_GRAPHEMES);
+    const normalizedGraphemeBoundaries = normalizedSegmentation?.boundariesUtf16 ?? [];
+    if (!normalizedSegmentation ||
         expectedSourceBoundaries.length !== serializedSourceBoundaries.length ||
         expectedNormalizedBoundaries.length !== serializedNormalizedBoundaries.length ||
         normalizedGraphemeBoundaries.length !== serializedNormalizedBoundaries.length ||
@@ -420,7 +397,7 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
 
     const projection: ReversibleNormalizationProjection = Object.freeze({
       contractVersion: "1.0.0",
-      engineVersion: "0.1.0",
+      engineVersion: NORMALIZATION_ENGINE_VERSION,
       operation: "normalize-text-with-offset-map",
       status: "complete",
       source: Object.freeze({
@@ -435,7 +412,7 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
       sourceBoundariesUtf16: Object.freeze(sourceBoundaries),
       normalizedBoundariesUtf16: Object.freeze(normalizedBoundaries),
       graphemeCount: input.graphemeCount,
-      segmenter: "ECMAScript Intl.Segmenter (grapheme)",
+      segmenter: NORMALIZATION_SEGMENTER,
       locale: "und"
     });
     trustedProjections.add(projection);

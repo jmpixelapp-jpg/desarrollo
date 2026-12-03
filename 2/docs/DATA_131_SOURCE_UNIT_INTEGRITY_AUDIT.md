@@ -2,7 +2,7 @@
 
 **Área:** 2 — adquisición y preparación  
 **Fecha:** 3 de diciembre de 2026  
-**Estado de implementación:** código y pruebas añadidos en una rama aislada; CI pendiente.  
+**Estado de implementación:** PR #202 abierta; workflow Área 2→3 aprobado, workflow transversal pendiente.  
 **Alcance:** todos los archivos `original-written-*.jsonl` del inventario 30/97.
 
 ## Problema que cubre
@@ -36,6 +36,10 @@ Para ejecutar la suite completa:
 ```bash
 npm --prefix 2 test
 ```
+
+## Resultado de validación
+
+El workflow [Área 2→3 #47204441539](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204441539) terminó en `success`: Área 2 1.172/1.172, inventario real 30/30 idiomas y 97/97 tags con cero documentos inválidos, Área 3 2.487/2.487 e integración 2→3 16/16. El workflow transversal #47204441493 sigue pendiente en pruebas de Área 1.
 
 ## Criterio de aprobación
 

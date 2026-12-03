@@ -21,6 +21,10 @@
 
 [`language-source-signals-2026-12-02.json`](data/external-corpus/language-source-signals-2026-12-02.json): evidencia Tatoeba/Common Voice, licencia, locale exacto/variante y estado de persistencia para los 30 objetivos. Test: `tests/external-corpus-language-source-signals.test.mjs`.
 
+## DATA-138 — adquisición ampliada en validación
+
+Ficha operativa: [DATA-138, Tatoeba hasta 4.000 registros por idioma](docs/DATA_138_TATOEBA_4000_PER_LANGUAGE_E2E.md). Resultado todavía pendiente; no contar volúmenes proyectados ni confundir la ejecución temporal del runner con persistencia local.
+
 ## Cobertura integrada de corpus externos
 
 Corte 2026-12-02: [matriz Tatoeba + Common Voice para los 30 idiomas](docs/EXTERNAL_CORPUS_COVERAGE_SNAPSHOT_2026-12-02.md). Mantener diferenciados resultados de muestra, paquetes listados, descargas, importación y entrenamiento.

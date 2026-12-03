@@ -2155,3 +2155,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La concordancia buscaba los participantes del marco recorriendo el inventario completo de una proposición por cada participante de evento. En el peor caso, esto podía escalar cuadráticamente.
 - Se sustituyó la búsqueda anidada por un índice hash de evidencia exacta y propositionId, construido durante la validación de los marcos. La búsqueda pasa a coste esperado O(F+E), manteniendo colisiones de spans como ambigüedad explícita y sin elegir arbitrariamente.
 - Se añadió una regresión para spans duplicados que deben permanecer sin resolver.
+
+### 2026-12-03 — reconciliación de contratos del ledger documental
+
+- El ledger admitía versiones 0.1.0/0.3.0 de informes que ya habían evolucionado a entidades 0.1.1, participantes de eventos 0.3.1 y concordancia 0.3.1. Se sincronizaron las versiones exigidas con los contratos productores actuales.
+- Se actualizaron fixtures de integración y se agregaron pruebas para rechazar contratos obsoletos.
+- La ordenación de proposiciones y relaciones del ledger dejó de depender de localeCompare y usa comparación ordinal estable; se añadió una regresión con IDs de mayúsculas/minúsculas en offsets idénticos.

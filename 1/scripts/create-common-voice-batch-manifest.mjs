@@ -82,7 +82,7 @@ function isInsideRepository(candidatePath) {
 }
 
 async function atomicWrite(targetPath, content, overwrite) {
-  await mkdir(path.dirname(targetPath), { recursive: true });
+  await mkdir(path.dirname(targetPath), { recursive: true, mode: 0o700 });
   try {
     await access(targetPath);
     if (!overwrite) throw new Error("El manifiesto ya existe; use --overwrite solo para reemplazarlo expresamente.");
@@ -91,7 +91,7 @@ async function atomicWrite(targetPath, content, overwrite) {
   }
   const temporary = targetPath + ".tmp-" + process.pid;
   try {
-    await writeFile(temporary, content, { encoding: "utf8", flag: "wx" });
+    await writeFile(temporary, content, { encoding: "utf8", flag: "wx", mode: 0o600 });
     await rename(temporary, targetPath);
   } catch (error) {
     await rm(temporary, { force: true });

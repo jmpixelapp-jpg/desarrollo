@@ -170,3 +170,8 @@ La regresión de symlink de la raíz `acquired/` se ejecuta ahora contra una est
 El importador individual, el importador por lotes y el generador de manifiesto rechazan una repetición de `--overwrite`; cada CLI tiene una prueba independiente. La prueba de la raíz privada `acquired/` usa un repositorio temporal en lugar de modificar una ruta global del checkout, para no competir con importaciones paralelas.
 
 CI Common Voice [#47067350239](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47067350239): **32/32 pruebas PASS**, 0 fallos; lector **7/7 PASS**. Integración [#47067350314](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47067350314): **success**, suites de las tres áreas y contratos 23/23.
+
+
+## Permisos del manifiesto de entrada — 2026-12-03
+
+El generador crea cada directorio nuevo del manifiesto con modo POSIX `0700` y escribe el manifiesto/temporal con modo `0600`. No cambia los permisos de directorios preexistentes. En Windows, los bits POSIX no representan las ACL completas: el archivo hereda las ACL de su carpeta, que el propietario debe mantener limitada a su usuario. La prueba verifica estos modos en POSIX y se omite explícitamente en Windows.

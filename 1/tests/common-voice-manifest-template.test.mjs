@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -136,6 +136,26 @@ test("bloquea las rutas de salida dentro del repositorio y los idiomas sin paque
         /No existe un paquete exacto/u
       );
     }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("crea el directorio del manifiesto con modo 0700 y el archivo con modo 0600 en POSIX", async (t) => {
+  if (process.platform === "win32") {
+    t.skip("En Windows los permisos efectivos se heredan de las ACL de la carpeta privada.");
+    return;
+  }
+  const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-template-private-mode-"));
+  const privateDirectory = path.join(root, "private", "intake");
+  const outputPath = path.join(privateDirectory, "manifest.json");
+  try {
+    await createCommonVoiceBatchManifest(
+      parseTemplateOptions(["--output=" + outputPath, "--languages=ta,ur"]),
+      { catalogPath: CATALOG_PATH }
+    );
+    assert.equal((await stat(privateDirectory)).mode & 0o777, 0o700);
+    assert.equal((await stat(outputPath)).mode & 0o777, 0o600);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

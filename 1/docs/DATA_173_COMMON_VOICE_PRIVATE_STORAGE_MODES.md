@@ -42,3 +42,8 @@ Estas pruebas usan TSV sintéticos. No descargan paquetes Common Voice ni aument
 ## Integración transversal final — 3 de diciembre de 2026
 
 La integración [#47054522367](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47054522367) terminó **success** sobre el commit de código `cb2b948`: builds de las tres carpetas, auditoría de 30 idiomas, suites de las tres áreas, auditoría de 30 idiomas/97 variantes e integración real de contratos. Se verificó también el bloqueo de la raíz `acquired/` cuando se intenta redirigir mediante symlink a una carpeta versionada. La prueba omite la manipulación si la carpeta privada ya existe, para no tocar datos del propietario.
+
+
+## Extensión al generador del manifiesto local — 2026-12-03
+
+El manifiesto local Common Voice (que contiene rutas de TSV privados) ahora se crea con directorio nuevo `0700` y archivo temporal/final `0600` en POSIX. La escritura mantiene creación exclusiva y rename atómico. No se ejecuta chmod sobre directorios existentes. En Windows se depende de ACL heredadas de la carpeta privada; esto queda documentado y no se afirma que los bits POSIX equivalgan a ACL.

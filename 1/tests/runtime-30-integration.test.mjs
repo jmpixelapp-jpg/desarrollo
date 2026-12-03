@@ -472,7 +472,7 @@ test("RUNTIME-30 integrado: ejecuta los 97 tags catalogados sin fallback silenci
 
 
 test("RUNTIME-30 integrado: informa overrides direccionales sin confundirlos con desbalance estructural", () => {
-  const source = "The displayed file is report.txt. \u202Egpj\u202C";
+  const source = "The displayed file is report.txt. " + String.fromCodePoint(0x202e) + "gpj" + String.fromCodePoint(0x202c);
   const document = buildCanonicalDocument({
     tag: "en",
     name: "nombre con override bidi",
@@ -493,8 +493,8 @@ test("RUNTIME-30 integrado: informa overrides direccionales sin confundirlos con
   assert.equal(audit.overrideControlCount, 1);
   assert.deepEqual(audit.overrideControls, [{
     kind: "right-to-left-override",
-    startUtf16: 90 + source.indexOf("\u202E"),
-    endUtf16: 91 + source.indexOf("\u202E")
+    startUtf16: 90 + source.indexOf(String.fromCodePoint(0x202e)),
+    endUtf16: 91 + source.indexOf(String.fromCodePoint(0x202e))
   }]);
   assert.equal(profile.source.endUtf16, 90 + source.length);
   assert.equal(profile.direction.limitation, "not-full-unicode-bidi-resolution");

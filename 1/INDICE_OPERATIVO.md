@@ -291,3 +291,6 @@ Se revisaron Leipzig, OPUS y Wikimedia. Leipzig y OPUS quedan bloqueados hasta v
 ## DATA-153 — ejecución privada desde Windows
 
 Se añadió `scripts/prepare-private-training-data.ps1` para instalar dependencias y lanzar el pipeline privado de los 30 idiomas, con opciones de límite, CC0, reanudación, sobrescritura explícita, dry-run y ruta privada externa. El script no imprime transcripciones ni versiona corpus/perfiles. Debe ejecutarse en el PC del propietario para crear la copia persistente local. [Ficha DATA-153](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md).
+
+
+La prueba Windows del lanzador PowerShell también pasó en [workflow #47033010559](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47033010559); fue un dry-run seguro, sin adquisición.

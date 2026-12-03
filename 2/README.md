@@ -156,9 +156,9 @@ Para validar conjuntamente los escritos y suplementos almacenados en `data/origi
 
 La salida excluye textos, IDs y hashes de contenido. Los escritos asistidos por IA siguen separados de los textos humanos certificados y de los datos gold. Véase [la ficha técnica](docs/AUDITOR_GLOBAL_CORPUS_ORIGINAL_30_97.md).
 
-## Minería CJK v4 — límites de palabra y offsets exactos
+## Minería CJK v5 — dos canales separados
 
-El minero residual exige que cada candidato n-grama coincida con una palabra segmentada del texto fuente y con los offsets UTF-16 exactos de una secuencia no resuelta. Mantiene el holdout por documento. La última ejecución confirmada usó 412 escritos CJK y produjo 3 candidatos zh, 9 ja y 30 th, sin inserción automática en el léxico. Los resultados requieren revisión nativa: [ficha técnica CJK v4](docs/CJK_RESIDUAL_WORD_BOUNDARY_FILTER_2026-12-03.md).
+Sobre 412 escritos, el minero conserva n-gramas con offsets exactos (3/9/30 zh/ja/th) y añade segmentos completos word-like de ICU (146/9/23). Ambos canales requieren recurrencia en documentos train y holdout, permanecen separados y no modifican automáticamente el léxico. Véase la [ficha técnica CJK v5](docs/CJK_RESIDUAL_WORD_BOUNDARY_FILTER_2026-12-03.md).
 
 ## Auditoría de residuos CJK por patrón Unicode
 

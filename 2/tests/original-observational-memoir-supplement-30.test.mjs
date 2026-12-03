@@ -29,7 +29,7 @@ test("DATA-99 contiene 97 memorias originales de tres párrafos en 30 idiomas y 
   assert.ok(typeof record.scriptTag==="string"&&record.scriptTag.length>0);
   assert.ok(record.direction==="ltr"||record.direction==="rtl");
   assert.equal(record.datasetId,"AREA2-DATA99-ORIGINAL-OBSERVATIONAL-MEMOIR-SUPPLEMENT");
-  assert.equal(record.interviewFormat,"three-paragraph-first-person-observational-memoir");
+  assert.equal(record.memoirFormat,"three-paragraph-first-person-observational-memoir");
   assert.equal(record.genre,record.variantTag===record.baseLanguage
    ?"original-observational-memoir-1":"original-variant-observational-memoir-1");
   const paragraphs=record.text.split(/\r?\n\s*\r?\n/);

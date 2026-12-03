@@ -117,6 +117,20 @@ test("adquiere los 2.989 escritos del inventario integrado en los 30 idiomas y 9
   assert.equal(report.tags.length, 97);
   assert.ok(report.tags.every(item => Number.isSafeInteger(item.documents) && item.documents > 0));
   assert.ok(report.acquisition.languages.every(item => item.documents > 0));
+  assert.equal(report.acquisition.byTag.length, 97);
+  assert.equal(report.acquisition.byTag.reduce((sum, item) => sum + item.documents, 0), report.totalDocuments);
+  assert.ok(report.acquisition.byTag.every(item =>
+    item.completeDocuments + item.partialDocuments === item.documents
+  ));
+  assert.ok(report.acquisition.byTag.every(item =>
+    item.variantRuleCoverage.projectAuthoredScriptSpecificRules +
+    item.variantRuleCoverage.baseLanguageRulesOnly +
+    item.variantRuleCoverage.unavailable === item.documents
+  ));
+  assert.ok(report.acquisition.byTag.every(item =>
+    Object.values(item.variantAssessmentStatuses).reduce((sum, value) => sum + value, 0) === item.documents
+  ));
+  assert.ok(report.acquisition.byTag.every(item => item.variantAssessmentStatuses.unavailable === 0));
   assert.ok(report.acquisition.codePoints > 0);
   assert.ok(report.acquisition.graphemes > 0);
   assert.ok(report.acquisition.textUnits > 0);
@@ -134,6 +148,14 @@ test("adquiere los 2.989 escritos del inventario integrado en los 30 idiomas y 9
     report.acquisition.languages.map(item =>
       item.language + ":" + item.unresolvedGraphemes + "/" + item.graphemes
     ).join(", "));
+  t.diagnostic("Evaluación ortográfica por tag (sin textos ni IDs): " +
+    JSON.stringify(report.acquisition.byTag.map(item => ({
+      tag: item.tag,
+      documents: item.documents,
+      variantRuleCoverage: item.variantRuleCoverage,
+      variantAssessmentStatuses: item.variantAssessmentStatuses,
+      variantMarkers: item.variantMarkers
+    }))));
 });
 
 test("ejecuta acquireSourceText en modo global y agrega métricas sin texto ni IDs", async () => {

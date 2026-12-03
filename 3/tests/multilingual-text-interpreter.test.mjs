@@ -590,7 +590,7 @@ test("segments coordinated Portuguese and French clauses with source-exact spans
 });
 
 test("does not split on a coordinator unless listed predicates occur on both sides",()=>{
- const r=interpretMultilingualText(snap("Ana viene y canta."));
+ const r=interpretMultilingualText(snap("Ana viene y quizá mañana."));
  assert.equal(r.propositionCandidates.length,1);
  assert.equal(r.propositionCandidates[0].status,"candidate");
  assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana viene y canta.");

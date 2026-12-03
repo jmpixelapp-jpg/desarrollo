@@ -1,4 +1,5 @@
-import type { DocumentSnapshot, EngineLanguage } from "./contracts.js";
+import { DOCUMENT_LANGUAGE_CODES } from "./contracts.js";
+import type { DocumentLanguageCode, DocumentSnapshot, EngineLanguage, SourceDocumentSnapshot } from "./contracts.js";
 import { MAX_DOCUMENT_TEXT_UNITS, validateDocumentSnapshot } from "./evidence.js";
 
 export const CANONICAL_INPUT_SCHEMA_VERSION = "1.0.0" as const;
@@ -139,6 +140,24 @@ export interface CanonicalDocumentAdapterResult {
   readonly warnings: readonly string[];
   readonly omissions: readonly string[];
 }
+
+
+export interface CanonicalSourceDocumentAdapterInput {
+  readonly model: unknown;
+  /** Código de idioma de origen del catálogo de 30; no afirma soporte de interpretación. */
+  readonly language: DocumentLanguageCode;
+  readonly title?: string;
+  readonly maxNodes?: number;
+}
+
+export interface CanonicalSourceDocumentAdapterResult extends Omit<CanonicalDocumentAdapterResult, "snapshot"> {
+  readonly snapshot: SourceDocumentSnapshot;
+  readonly languageSource: "caller";
+}
+
+export type CanonicalSourceDocumentAdapterOutcome =
+  | CanonicalSourceDocumentAdapterResult
+  | CanonicalDocumentAdapterRejection;
 
 export interface CanonicalDocumentAdapterRejection {
   readonly status: "rejected";
@@ -716,4 +735,45 @@ export function adaptCanonicalTextDocument(
       error: Object.freeze({ code: "invalid-canonical-model", message: "No se pudo validar el modelo canónico recibido." })
     });
   }
+}
+
+/**
+ * Adapts a canonical source document while preserving any of the 30 catalogued
+ * language codes. This is a source snapshot adapter, not a claim that legacy
+ * semantic extractors support or interpret every language.
+ */
+export function adaptCanonicalSourceDocument(
+  input: CanonicalSourceDocumentAdapterInput
+): CanonicalSourceDocumentAdapterOutcome {
+  if (!isRecord(input)) {
+    return Object.freeze({
+      status: "rejected",
+      error: Object.freeze({ code: "invalid-adapter-input", message: "La entrada del adaptador de fuente debe ser un objeto plano." })
+    });
+  }
+  const sourceInput = input as unknown as CanonicalSourceDocumentAdapterInput;
+  if (typeof sourceInput.language !== "string" ||
+      !DOCUMENT_LANGUAGE_CODES.includes(sourceInput.language as DocumentLanguageCode)) {
+    return Object.freeze({
+      status: "rejected",
+      error: Object.freeze({ code: "invalid-source-language", message: "El idioma de origen debe pertenecer al catálogo de 30 códigos base." })
+    });
+  }
+  const engineInput: CanonicalDocumentAdapterInput = {
+    model: sourceInput.model,
+    language: "und",
+    ...(sourceInput.title === undefined ? {} : { title: sourceInput.title }),
+    ...(sourceInput.maxNodes === undefined ? {} : { maxNodes: sourceInput.maxNodes })
+  };
+  const adapted = adaptCanonicalTextDocument(engineInput);
+  if (adapted.status === "rejected") return adapted;
+  const warnings = adapted.warnings.filter(warning =>
+    warning !== "El idioma recibido es und; las operaciones lingüísticas pueden abstenerse.");
+  warnings.push("El idioma de origen se conserva como metadato; no implica soporte de interpretación lingüística.");
+  return Object.freeze({
+    ...adapted,
+    snapshot: Object.freeze({ ...adapted.snapshot, language: sourceInput.language }),
+    languageSource: "caller",
+    warnings: Object.freeze(warnings)
+  });
 }

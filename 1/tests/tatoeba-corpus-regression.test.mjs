@@ -383,7 +383,14 @@ test("abre el circuito tras dos timeouts y evita consultar los 29 idiomas restan
             reject(signal.reason);
             return;
           }
-          signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+          const eventLoopGuard = setTimeout(
+            () => reject(new Error("La señal de timeout no activó el aborto simulado.")),
+            100
+          );
+          signal.addEventListener("abort", () => {
+            clearTimeout(eventLoopGuard);
+            reject(signal.reason);
+          }, { once: true });
         });
       }
     });

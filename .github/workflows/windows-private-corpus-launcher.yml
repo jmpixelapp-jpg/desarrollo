@@ -1,0 +1,40 @@
+name: Windows private corpus launcher
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "1/scripts/prepare-private-training-data.ps1"
+      - "1/scripts/prepare-and-train-external-corpus-profiles.mjs"
+      - "1/scripts/prepare-private-external-training-data.mjs"
+      - ".github/workflows/windows-private-corpus-launcher.yml"
+  pull_request:
+    paths:
+      - "1/scripts/prepare-private-training-data.ps1"
+      - ".github/workflows/windows-private-corpus-launcher.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  launcher-dry-run:
+    name: Windows PowerShell launcher dry-run
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Execute launcher without network acquisition
+        shell: pwsh
+        run: |
+          & .\1\scripts\prepare-private-training-data.ps1 -DryRun -MaxPerLanguage 1
+          if ($LASTEXITCODE -ne 0) {
+            throw "PowerShell launcher dry-run failed with exit code $LASTEXITCODE."
+          }

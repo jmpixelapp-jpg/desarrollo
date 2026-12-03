@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.3
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.4
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
@@ -20,7 +20,7 @@ Además de los indicios léxicos y de escritura que devuelve el procesamiento do
 
 ## LNG-004B — normalización de mayúsculas para léxicos aprobados y cobertura sin ICU — 2026-12-03
 
-**Versiones:** segmentador 0.4.5 · segmentación canónica 0.2.6 · runtime público 0.6.3.
+**Versiones:** segmentador 0.4.5 · segmentación canónica 0.2.6 · runtime público 0.6.4.
 
 El trie de lemas aprobados usa Unicode Full Case Folding 18.0.0, con mapeos C/F completos y overrides T para turco. Se rechazan lemas duplicados equivalentes tras el plegado, incluidos Straße/STRASSE. La expansión de un grafema (como ß→ss o ﬃ→ffi) se recorre internamente como varias claves, pero los terminales solo se aceptan al final del grafema fuente. La comparación ya no depende de toLocaleLowerCase ni de la versión ICU/CLDR del host. El texto fuente, la grafía emitida y los offsets UTF-16 permanecen intactos.
 
@@ -493,7 +493,7 @@ Esta evidencia comprueba el enrutamiento de locale, el recorrido del runtime pro
 ## Seguridad de offsets y controles direccionales — 2026-12-03
 
 - `analyzeLanguagePunctuation` rechaza `startUtf16 + text.length` cuando supera `Number.MAX_SAFE_INTEGER`, con `source-offset-overflow`; el bloque vacío en el extremo seguro sigue siendo válido.
-- `profileUnicodeScriptAndDirection` avanza a motor **0.2.0** y distingue LRO/RLO de los errores de balance. Se retienen hasta 256 spans y se informa cuántos controles adicionales se omitieron.
+- `profileUnicodeScriptAndDirection` avanza a motor **0.2.1** y distingue LRO/RLO de los errores de balance. Se retienen hasta 256 spans de sobreescritura; además, la lista de incidencias estructurales conserva como máximo 1.024 ubicaciones. `issueCount` y `omittedIssueCount` mantienen la trazabilidad total, y `balanced` usa el recuento completo.
 - Las pruebas unitarias verifican overflow, RTL/LTR override, offsets absolutos y límite de memoria; una prueba del runtime público y otra de integración comprueban propagación en documentos.
 - Esta auditoría es una señal de seguridad estructural, no una implementación UBA ni un veredicto de contenido malicioso.
 
@@ -502,6 +502,13 @@ Esta evidencia comprueba el enrutamiento de locale, el recorrido del runtime pro
 
 El runtime y sus adaptadores ahora reportan `source-offset-overflow` si la suma de un offset UTF-16 absoluto y el tamaño del bloque supera `Number.MAX_SAFE_INTEGER`. No se producen spans aproximados. El cambio abarca puntuación (policy 0.2.5), perfil Unicode, candidatos lingüísticos y evidencia segmentada por oración.
 
+El motor público avanza a **0.6.4** por la nueva advertencia de documento `bidi-directional-overrides:<nodeId>`. El perfil Unicode es **0.2.1** y la política de puntuación es **0.2.5**. Los controles se reportan sin reordenar ni modificar el texto; no se afirma implementar UAX #9 visual.
+
 Para RTL/LTR mixto, `controlAudit` informa LRO/RLO y el motor público añade `bidi-directional-overrides:<nodeId>`. Se retienen como máximo 256 ubicaciones y se declara el resto. `balanced` conserva su significado estructural; esto no implementa UBA/UAX #9 visual.
 
 [CI cruzada #47207828220](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47207828220), `af1e0f65dabc5beee87cec9e3923051a6ef97331`: Área 1 2.119/2.119; Área 2 1.167/1.167; Área 3 2.498/2.498; integración real 23/23; type-check/build y benchmarks en success.
+
+
+## Validación terminal runtime 0.6.4 / bidi 0.2.1 — 2026-12-03
+
+[Área 1 #47208706712](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47208706712) y [integración cruzada #47208706693](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47208706693), commit `68e359c0f7c31654a8812d828943b81b0a71f05e`: ambas en **success**. Type-check/build y benchmarks aprobados; Área 1 **2.120/2.120**, Área 2 **1.172/1.172**, Área 3 **2.499/2.499**, contratos reales **23/23**, cero fallos.

@@ -43,6 +43,13 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
  for(const r of reports)if(r.projectId!==s.projectId||r.documentId!==s.documentId||r.revision!==s.revision)throw new RangeError("Todos los informes deben pertenecer al mismo snapshot.");
  if(g.version!=="0.1.0"||entities.version!=="0.1.0"||frames.version!=="0.1.0"||!["0.1.0","0.3.0"].includes(events.version as string)||!["0.1.0","0.3.0"].includes(concordance.version as string))throw new TypeError("Versión de informe no compatible.");
  if(g.language!==s.language||frames.language!==s.language||concordance.language!==s.language)throw new RangeError("El idioma declarado no coincide con el snapshot.");
+ const actualEntityMentions=entities.propositionEntityLinks.length;
+ const actualEntityIds=new Set(entities.propositionEntityLinks.map(item=>item.entityId)).size;
+ const actualSyntheticEntities=entities.propositionEntityLinks.filter(item=>item.annotationOrigin==="synthetic-test").length;
+ const actualHumanEntities=entities.propositionEntityLinks.filter(item=>item.annotationOrigin==="human-authored").length;
+ if(entities.counts.mentions!==actualEntityMentions||entities.counts.entities!==actualEntityIds||
+    entities.counts.syntheticMentions!==actualSyntheticEntities||entities.counts.humanAuthoredMentions!==actualHumanEntities)
+  throw new RangeError("Contador inconsistente en menciones de entidad.");
  const frameMap=new Map(frames.propositions.map(p=>[p.propositionId,p]));
  const graphIds=new Set(g.propositionIds);
  if(frameMap.size!==frames.propositions.length||graphIds.size!==g.propositionIds.length||frameMap.size!==graphIds.size||[...frameMap.keys()].some(id=>!graphIds.has(id)))

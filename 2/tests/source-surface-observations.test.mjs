@@ -135,13 +135,13 @@ test("la evidencia ortográfica respeta el prefijo realmente procesado y no exam
 });
 
 test("el observador integrado reconoce formas canónicas sin modificar el texto descompuesto", () => {
-  const text = "nin\\u0303o";
+  const text = "nin\u0303o";
   const result = observeNarrativeSourceSurface(snapshot("es", text));
   const evidence = result.orthographicEvidence.assessment;
   assert.equal(result.orthographicEvidence.processingStatus, "complete");
   assert.equal(evidence.status, "markers-observed");
   assert.deepEqual(evidence.matchedMarkerCodePoints, [0x00f1]);
-  assert.equal(text, "nin\\u0303o");
+  assert.equal(text, "nin\u0303o");
   assert.equal(result.observations.map(item => item.surface).join(""), text);
 });
 

@@ -65,7 +65,16 @@ Este es un avance real de entrenamiento estadístico 30/30. **No es un modelo ne
 
 El informe de ejecución está referenciado también en `1/data/external-corpus/language-source-signals-2026-12-03.json` como `evidence.tatoeba.expandedScaleEndToEnd`.
 
-## 5. Contadores y reglas de interpretación
+## 5. Validación de código e integración
+
+En el snapshot de código `5465c7f35edca362ddadbb8e075eba2a51113b81`:
+- Área 1: [workflow 47151027372](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47151027372) aprobado; type-check, build, suite completa y auditorías aprobadas. La suite registró 1.956 pruebas, 0 fallos.
+- Integración cruzada de Áreas 1–3: [workflow 47151027603](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47151027603) aprobado; builds independientes y suites de Área 1, Área 2, Área 3 e integración con 5.423 pruebas, 0 fallos.
+- La ejecución de adquisición/entrenamiento [47147924209](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47147924209) terminó con éxito y pasó sus verificaciones de cobertura, manifiesto, lector, auditoría de calidad, hash reproducido y privacidad.
+
+Los commits posteriores de esta tanda solo ajustaron documentación de la matriz principal; no cambiaron el código ni los datos que se validaron en ese snapshot.
+
+## 6. Contadores y reglas de interpretación
 
 | Indicador | Estado acreditado |
 |---|---|

@@ -21,7 +21,7 @@ test("counts identical proposition IDs separately across different documents",()
  const first=snap("Ana come pan.");
  const second={...snap("Ana eats bread.","en"),documentId:"d2"};
  const firstAnnotation=ann(first);
- const secondAnnotation={...ann(second),annotationId:"a2",predicateEvidence:ev(second,4,8)};
+ const secondAnnotation={...ann(second),annotationId:"a2",predicateEvidence:ev(second,4,8),participants:ann(second).participants.map((p,i)=>({...p,participantId:"y"+(i+1)}))};
  const report=auditMultilingualPredicateFrames({
   snapshots:[first,second],annotations:[firstAnnotation,secondAnnotation]
  });

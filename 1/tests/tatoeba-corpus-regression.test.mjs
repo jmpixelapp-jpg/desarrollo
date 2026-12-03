@@ -288,6 +288,38 @@ test("5xx se reintenta, mientras que un 4xx definitivo no se reintenta", async (
   }
 });
 
+test("detiene de forma segura un Retry-After excesivo sin quedar esperando indefinidamente", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-retry-after-bound-"));
+  let calls = 0;
+  try {
+    const options = parseOptions([
+      "--languages=en",
+      "--max-per-language=1",
+      "--page-size=10",
+      "--delay-ms=0",
+      "--cc0-only",
+      "--output-dir=" + directory
+    ]);
+    const result = await runAcquisition(options, {
+      capturedAt,
+      fetchImpl: async () => {
+        calls++;
+        return {
+          ok: false,
+          status: 429,
+          headers: { get: (name) => name.toLowerCase() === "retry-after" ? "3600" : null }
+        };
+      }
+    });
+    assert.equal(calls, 1);
+    assert.equal(result.status, "partial-with-errors");
+    assert.equal(result.totalRecords, 0);
+    assert.match(result.errors[0].message, /Retry-After.*120000/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("el comando dry-run termina con código cero y lista las 30 consultas sin descargar", async () => {
   const { spawnSync } = await import("node:child_process");
   const { fileURLToPath } = await import("node:url");

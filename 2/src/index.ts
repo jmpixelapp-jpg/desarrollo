@@ -41,6 +41,7 @@ export * from "./source-language-orthographic-evidence.js";
 export * from "./grapheme-segmentation.js";
 export * from "./source-structure-observations.js";
 export * from "./source-text-units.js";
+export * from "./source-text-unit-context-diagnostics.js";
 export * from "./source-quote-observations.js";
 export * from "./source-numeric-observations.js";
 export * from "./source-acquisition-gold-evaluation.js";

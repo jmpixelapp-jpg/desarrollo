@@ -133,7 +133,7 @@ test("reutiliza Tatoeba local completo y reaudita sin hacer nuevas solicitudes",
     assert.equal(callsAfterInitialAcquisition, 30);
 
     const reuseOptions = parsePreparationOptions([
-      ...baseArguments,
+      ...baseArguments.filter((argument) => argument !== "--cc0-only"),
       "--reuse-existing-tatoeba",
       "--overwrite"
     ]);
@@ -391,6 +391,17 @@ test("propaga --resume a la ingesta privada y expone contadores de checkpoints i
   } finally {
     await rm(outputRoot, { recursive: true, force: true });
   }
+});
+
+test("rechaza reusar Tatoeba con --resume o con un filtro CC0 que no se reaplica", () => {
+  assert.throws(
+    () => parsePreparationOptions(["--reuse-existing-tatoeba", "--resume"]),
+    /incompatible/u
+  );
+  assert.throws(
+    () => parsePreparationOptions(["--reuse-existing-tatoeba", "--cc0-only"]),
+    /no se aplica a datos Tatoeba ya adquiridos/u
+  );
 });
 
 test("rechaza combinar --resume con --overwrite en la preparación privada", () => {

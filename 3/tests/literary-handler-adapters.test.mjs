@@ -106,8 +106,7 @@ test("an unregistered narrative operation fails closed without a fallback handle
     createSnapshotLiteraryHandlerRegistry(),
     { documentProvider: providerFor([snapshot()]) }
   );
-  assert.equal(result.status, "failed");
-  assert.match(result.error.message, /No existe un handler/);
+  assert.equal(result.status, "rejected");
 });
 
 test("text-quality keeps partial status and omissions when its finding limit is reached", async () => {

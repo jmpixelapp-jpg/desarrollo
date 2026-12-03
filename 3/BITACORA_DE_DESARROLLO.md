@@ -2282,3 +2282,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se incorporaron tres regresiones sintéticas y se incrementó el contrato del intérprete a 0.20.0.
 - En paralelo, la comparación de checkpoints narrativos clona y congela evidencia; el puente de marcos verifica mediante test que la evidencia de participantes no comparte referencias mutables con la entrada.
 - Cambios publicados en la rama `area3/verb-frame-bridge-30-language-regression`. La CI del nuevo HEAD sigue pendiente; la ejecución aprobada #4616 valida únicamente el commit anterior.
+
+
+### 2026-12-03 — corrección de contrato de integración y formas auxiliares portuguesas
+
+- CI #4631 detectó una única regresión: el test de análisis de las 90 muestras esperaba la cadena `coverage` previa. El type-check y el resto de las pruebas del Área 3 habían pasado (2.570 de 2.571); falló el contrato de integración, no la lógica nueva.
+- Se sincronizó la expectativa de `coverage` con la versión 0.20.0. CI #4632: 2.571 pruebas Área 3 aprobadas, 24 pruebas transversales aprobadas, type-check y jobs previos correctos.
+- Se extendió el inventario finito portugués para formas de `haver` y su reconocimiento como auxiliar cuando preceden a un participio reconocido, además de las formas de `ter`.
+- Se añadieron pruebas de abstención en `nunca havia chegado` y de conservación del uso léxico en `não havia solução`, `não tinha medo` y `nunca tinha medo`.
+- CI #4634: 2.572/2.572 pruebas Área 3 y 24/24 transversales aprobadas para el commit `6cab473`. Las precisiones de redacción del diagnóstico y nombre de test se sometieron a CI #4636/#4637; el resultado final de esos commits se mantiene pendiente hasta completar sus ejecuciones.
+- Se conserva abstención explícita: la regla no decide aspecto ni alcance, no es un analizador morfosintáctico completo y no convierte las muestras sintéticas en validación por hablantes.

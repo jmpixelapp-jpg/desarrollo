@@ -32,7 +32,7 @@ test("does not infer negation from a positive sentence",()=>{
  assert.equal(r.findings.length,0);assert.equal(r.counts.negative,0);
 });
 test("rejects unsupported languages rather than claiming multilingual coverage",()=>{
- assert.throws(()=>interpretMultilingualText(snap("Ana no viene.","en")),/solo admite español/u);
+ assert.throws(()=>interpretMultilingualText(snap("Ana no viene.","fr")),/solo admite inglés.*español.*portugués/u);
 });
 test("rejects malformed document snapshots",()=>{
  assert.throws(()=>interpretMultilingualText({...snap("Ana no viene."),revision:-1}),/inválido/u);
@@ -316,4 +316,29 @@ test("does not treat inherited object keys as modal context for post-modal negat
   assert.equal(r.modalFindings.length,0,token);
   assert.equal(r.findings[0].status,"insufficient-evidence",token);
  }
+});
+
+test("interprets English never before a listed finite verb",()=>{
+ const r=interpretMultilingualText(snap("Ana never comes.","en"));
+ assert.equal(r.findings.length,1);
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].polarity,"negative");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"comes");
+ assert.equal(r.findings[0].ruleId,"NEGATION_PREVERBAL_ADVERB_V1");
+});
+test("links English modal negation to an enumerated infinitive without resolving modal force",()=>{
+ const r=interpretMultilingualText(snap("Ana may not go.","en"));
+ assert.equal(r.modalFindings.length,1);
+ assert.equal(r.findings.length,1);
+ assert.equal(r.findings[0].polarity,"negative");
+ assert.equal(r.modalFindings[0].negationEvidence.excerpt,"not");
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].predicateKind,"modal-infinitive-candidate");
+ assert.deepEqual(r.modalFindings[0].candidateReadings,["possibility","permission"]);
+});
+test("preserves English modal ambiguity for a non-negated clause",()=>{
+ const r=interpretMultilingualText(snap("Ana should go.","en"));
+ assert.equal(r.modalFindings.length,1);
+ assert.deepEqual(r.modalFindings[0].candidateReadings,["obligation"]);
+ assert.equal(r.propositionCandidates.length,1);
 });

@@ -1,3 +1,15 @@
+## DATA-129 — adquisición desglosada y reconciliada en los 97 tags (3 de diciembre de 2026)
+
+- PR #191 integrada en `main`; commit `9bcd77eba2e78d8146799ddce639e5029ef5a186`.
+- El test `2/tests/written-corpus-30.test.mjs` emite `variantBreakdown` para los 97 tags exactos usando el informe real de `prepareWrittenCorpus30()` y sus resultados de `acquireSourceText()`.
+- Por tag: documentos, completos/parciales, puntos de código, grafemas, unidades, corridas/grafemas/puntos de código no resueltos, tasa por 1.000, candidatos de oración y discrepancias de escritura/dirección.
+- Aserciones: 97 tags únicos en orden del catálogo; 20 documentos completos por tag; cero parciales; sumas por tag iguales a 1.940 documentos y a los totales globales de puntos de código, grafemas y residuos. La salida no incluye texto ni IDs.
+- JSON actualizado: `reports/data30-acquisition-ci-2026-12-03.json`; tabla completa: `docs/DATA_128_DATA30_ACQUISITION_CI_SNAPSHOT_2026-12-03.md`; índice en `README.md`.
+- CI HEAD probado: Área 2→3 #47202122986 y transversal #47202122995, ambas `success`. Área 2: 1.167/1.167; Área 3: 2.455/2.455; integración 2→3: 16/16; integración transversal: 23/23.
+- Resultado actual: 1.940/1.940 completos, 0 parciales, 21.834 grafemas no resueltos en 13 tags (9 zh, 2 ja, 2 th). Los otros 84 tags presentan cero residuos detectados por este algoritmo. Revisar esos residuos de CJK/Thai; cero residuo no certifica gramática/naturalidad ni calidad nativa.
+- DATA-129 no cierra G-DATA-30/G-EXTRACT-30, no certifica corpus gold y no inicia COMPRENSIÓN-30. La obtención/importación externa real sigue pendiente de archivos y recibos por tag.
+
+---
 ## DATA-127 / DATA-128 — tercer cambio y snapshot DATA-30 verificado (3 de diciembre de 2026)
 
 ### DATA-127 — candidatos externos no equivalentes explícitamente excluidos

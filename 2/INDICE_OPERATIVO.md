@@ -1,3 +1,16 @@
+## Entrega activa DATA-105 — 3 de diciembre de 2026
+
+- 97 relatos originales de historia oral: 30 idiomas base + 67 variantes regionales, un documento por tag.
+- JSONL/registry: `data/original-written-oral-history-supplement-30/`.
+- Preparador ejecutable: `scripts/prepare-original-oral-history-supplement-97.mjs`.
+- Pruebas: `tests/original-oral-history-supplement-97.test.mjs`.
+- Comando: `npm --prefix 2 run prepare:original-oral-history-supplement-97`.
+- Minero CJK actualizado para incluir DATA-105; test esperado 412 documentos (282 zh, 65 ja, 65 th).
+- Estado: implementación agregada en rama, CI pendiente. No sumar a DATA-30 ni gold; textos asistidos por IA, no certificados como humanos.
+- Próximos bloqueos paralelos: validar cobertura de adquisición de DATA-105 y obtener archivos reales Common Voice v27.0 para el intake CC0 de Área 2.
+
+---
+
 ## Inventario acumulado de escritos — 3 de diciembre de 2026
 
 - Total de escritos originales únicos del proyecto entre DATA-30 y DATA-92–DATA-104: **2.862**.

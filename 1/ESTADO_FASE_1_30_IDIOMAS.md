@@ -986,3 +986,22 @@ La validación que había quedado pendiente al registrar la optimización de ple
 - [Integración transversal #47223631831](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47223631831): `success`, Área 1 **2.168/2.168**, Área 2 **1.181/1.181**, Área 3 **2.499/2.499**, contratos **23/23**. Total **5.871/5.871 PASS**, cero fallos.
 
 Esto valida el código y las integraciones estructurales en CI. No sustituye la aprobación gold/humana de hablantes nativos ni la paridad de ejecución en todos los hosts; los contadores de aceptación lingüística permanecen sin promover.
+
+
+## Fábrica de sesión desde JSON privado exacto — validación final — 3 de diciembre de 2026
+
+Se añadió `createCharacterNgramProfileJsonScorer({ profileJson, profileSha256, limits? })` para consumidores multiplataforma. El consumidor pasa la cadena JSON privada exacta y la huella entregada por el entrenamiento; la fábrica comprueba longitud de bytes, SHA-256 del UTF-8 exacto, JSON parseable y serialización canónica, antes de construir el snapshot privado de una sesión reutilizable. El consumidor ya no necesita hacer `JSON.parse` ni reserializar el artefacto por su cuenta.
+
+La API queda disponible desde `src/index.ts` junto a `createCharacterNgramProfileScorer`. Ambas fábricas devuelven el mismo contrato de sesión `ready/rejected` y el mismo `scoreBlock`; la fábrica JSON crea la sesión una vez y los bloques posteriores no vuelven a leer ni parsear el modelo. Se cubrieron JSON exacto, dos fragmentos, SHA alterado y proxies hostiles.
+
+- Implementación: `d15dca2b211f2b773fd2d84d59ef59368cda49b2`.
+- Exportación pública corregida: `799d1834c38dc18076437c9747bb77a8f6109797`.
+- Regresión JSON: `e72c93b5b2d649bc729cb8b847be2ae119d6215c`.
+- Guía de uso: `ad6950f16d905ff78de558c07a408a412c9fd254`.
+
+### CI observada
+
+- [Área 1 #47224346482](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47224346482): **2.169/2.169 PASS**, cero fallos.
+- [Integración transversal #47224346554](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47224346554): Área 1 **2.169/2.169**, Área 2 **1.181/1.181**, Área 3 **2.499/2.499**, contratos **23/23**; total **5.872/5.872 PASS**, workflow `success`.
+
+La sesión sigue siendo un scorer estadístico ortográfico, privado y no calibrado. No asigna idioma ni convierte el perfil en un modelo neuronal; los 30 idiomas no se declaran gold ni aceptados integralmente por esta validación técnica.

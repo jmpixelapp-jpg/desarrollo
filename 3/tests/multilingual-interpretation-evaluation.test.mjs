@@ -466,3 +466,29 @@ test("rejects unknown runtime prediction statuses instead of silently omitting t
   }), /Predicción inválida/u);
 });
 
+test("rejects null gold annotation entries with a validation error", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-null-gold")],
+    goldAnnotations: [null],
+    systemFindings: [],
+    units: [{
+      recordId: "es-null-gold", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "adjudicated", goldAdjudicated: true
+    }]
+  }), /Gold inválido/u);
+});
+
+test("rejects null prediction entries with a validation error", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-null-prediction")],
+    goldAnnotations: [],
+    systemFindings: [null],
+    units: [{
+      recordId: "es-null-prediction", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "adjudicated", goldAdjudicated: true
+    }]
+  }), /Predicción inválida/u);
+});
+

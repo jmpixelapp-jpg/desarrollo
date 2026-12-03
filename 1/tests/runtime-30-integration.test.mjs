@@ -13,6 +13,13 @@ import {
 
 const TEST_DIRECTORY = dirname(fileURLToPath(import.meta.url));
 
+const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th"]);
+function expectedSegmentationStatus(tag, granularity) {
+  return granularity === "word" && DICTIONARY_REQUIRED_WORD_BASES.has(String(tag).split("-")[0])
+    ? "partial"
+    : "complete";
+}
+
 const samples = [
   { tag: "en", name: "inglés", text: "The brass compass rests beside a folded map.", scripts: ["Latn"], direction: "ltr" },
   { tag: "zh", name: "chino mandarín", text: "窗边的陶杯盛着半杯温茶。", scripts: ["Hani"], direction: "ltr" },
@@ -148,7 +155,7 @@ for (const sample of samples) {
         granularity,
         ...(granularity === "grapheme" ? {} : { languageTag: sample.tag })
       });
-      assert.equal(result.status, "complete", sample.tag + ": " + granularity);
+      assert.equal(result.status, expectedSegmentationStatus(sample.tag, granularity), sample.tag + ": " + granularity);
       assert.equal(result.coverage.terminalTextBlocks, 1, sample.tag + ": bloque terminal");
       assert.equal(result.coverage.processedBlocks, 1, sample.tag + ": bloque procesado");
       assert.equal(result.coverage.omittedBlocks, 0, sample.tag + ": sin bloques omitidos");
@@ -390,7 +397,7 @@ test("RUNTIME-97 integrado: ejecuta muestras propias de palabra y oración para 
           granularity,
           languageTag: tag
         });
-        assert.equal(result.status, "complete", tag + ": " + draft.granularity + " → " + granularity);
+        assert.equal(result.status, expectedSegmentationStatus(tag, granularity), tag + ": " + draft.granularity + " → " + granularity);
         assert.equal(result.coverage.terminalTextBlocks, 1, tag + ": bloque terminal");
         assert.equal(result.coverage.processedBlocks, 1, tag + ": bloque procesado");
         assert.equal(result.coverage.omittedBlocks, 0, tag + ": sin bloques omitidos");
@@ -445,7 +452,7 @@ test("RUNTIME-30 integrado: ejecuta los 97 tags catalogados sin fallback silenci
           granularity,
           languageTag: tag
         });
-        assert.equal(result.status, "complete", tag + ": " + granularity);
+        assert.equal(result.status, expectedSegmentationStatus(tag, granularity), tag + ": " + granularity);
         assert.equal(result.language.tag, tag, tag + ": tag declarado");
         assert.equal(result.coverage.uncoveredTextUnitsUtf16, 0, tag + ": sin huecos");
         assert.equal(result.coverage.omittedBlocks, 0, tag + ": sin bloques omitidos");

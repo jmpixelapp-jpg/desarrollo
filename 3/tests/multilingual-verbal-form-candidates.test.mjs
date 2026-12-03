@@ -43,3 +43,17 @@ test("deduplicates repeated lexicon entries instead of emitting duplicate eviden
  const romanian=scanMultilingualVerbalFormCandidates(snap("ro","Ei sunt aici."));
  assert.equal(romanian.candidates.filter(c=>c.lexeme==="sunt"&&c.formClass==="copula").length,1);
 });
+
+test("scans uppercase surface forms while retaining exact source evidence",()=>{
+ const snapshot=snap("en","SHE IS READY; THEY WENT HOME.");
+ const report=scanMultilingualVerbalFormCandidates(snapshot);
+ const copula=report.candidates.find(candidate=>candidate.lexeme==="IS");
+ assert.ok(copula);
+ assert.equal(snapshot.text.slice(copula.evidence.start,copula.evidence.end),"IS");
+ assert.equal(copula.contextEvidence.excerpt,"SHE IS READY; THEY WENT HOME");
+});
+
+test("handles long no-match text without emitting candidates",()=>{
+ const report=scanMultilingualVerbalFormCandidates(snap("es","x".repeat(250_000)));
+ assert.equal(report.counts.total,0);
+});

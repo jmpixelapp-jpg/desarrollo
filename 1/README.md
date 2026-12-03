@@ -1,11 +1,12 @@
 ## Autorización vigente para corpus externos de entrenamiento — 2026-12-02
 
-## DATA-155/156/157/158 — corpus externo de los 30 idiomas (2026-12-03)
+## DATA-155/156/157/158/159 — corpus externo de los 30 idiomas (2026-12-03)
 
 - **Tatoeba DATA-155:** [workflow #47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129) finalizó `success`: 115.414 filas adquiridas, auditadas, leídas y entrenadas en 30/30 idiomas; 28 idiomas alcanzaron 4.000 registros, Urdu 2.840 y Tamil 574. El perfil estadístico fue verificado mediante SHA-256 independiente. Los datos y el perfil quedaron solo en `RUNNER_TEMP`, no en el PC del propietario. [Informe](docs/DATA_155_TATOEBA_30X4000_LIVE_RUN.md).
 - **Common Voice DATA-156:** catálogo 410/410; 27 coincidencias exactas CC0 de locale base, 4 candidatos regionales y 3 bases sin coincidencia exacta (`no`, `sv`, `zh`). No hubo descargas. [Informe y fichas](docs/DATA_156_COMMON_VOICE_LIVE_CATALOG_DISCOVERY.md).
 - **Top-up DATA-157:** se preparó importación local CC0 para Tamil y Urdu, que quedaron por debajo de 4.000 filas Tatoeba. Los paquetes oficiales deben descargarse por el propietario; hasta entonces, Common Voice sigue en 0 registros adquiridos/importados. [Instrucciones](docs/DATA_157_COMMON_VOICE_TAMIL_URDU_TOPUP.md).
 - **Pruebas DATA-158:** workflow Área 1 [#47035344069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035344069), `success`, 1.781/1.781 pruebas; valida TSV sintético Tamil/Urdu, mapeos `tam`/`urd`, CC0, privacidad y auditoría conjunta. No cuenta como descarga real.
+- **Integración DATA-159:** workflow Área 1 [#47035668966](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035668966), `success`, 1.782/1.782 pruebas; unió 30 filas Tatoeba + 2 Common Voice en manifiesto, lector, auditoría y perfil con 30+2 registros por fuente. Fixtures sintéticos; no suman descargas ni corpus real.
 
 Se permite corpus lingüístico externo exclusivamente para entrenamiento del proyecto, con verificación de fuente/licencia/procedencia y almacenamiento privado. No se permite incorporar código, bibliotecas, pesos preentrenados ni servicios de terceros. Los datasets Common Voice no se descargan/republican desde Git; sus identificadores de hablante, audio, rutas y demografía se descartan. Catálogo de disponibilidad no equivale a descarga ni entrenamiento. Política: [EXTERNAL_CORPUS_TRAINING_POLICY.md](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md). Catálogo y evidencia: [auditoría Common Voice 27.0](docs/COMMON_VOICE_V27_PACKAGE_CATALOG_AUDIT.md).
 

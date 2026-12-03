@@ -75,3 +75,8 @@ Se reforzaron las pruebas coreanas y turcas: ya no basta con comprobar que ning�
 ### Conservación de homógrafos ingleses y ambigüedad entre categorías
 
 Se retiró una heurística local que asignaba la forma inglesa `that` a relativa o complementante según una lista pequeña de verbos cercanos. Esa ventana no basta para analizar estructura sintáctica y podía ocultar una lectura válida. Ahora se conservan ambas categorías candidatas en cada aparición, con estado léxico no resuelto. Se añadieron regresiones para `that`, español `que`, portugués `se` y francés `donc`, cuyas funciones pueden solaparse según construcción y contexto. El escáner no escoge una lectura ni afirma relación entre cláusulas.
+
+
+### Formas con funciones discursivas dependientes del contexto
+
+Se ampliaron las etiquetas paralelas de cuatro formas con usos temporales y contrastivos/concesivos posibles: inglés `since` y `while`, francés `alors que`, y portugués `enquanto`. Se añadió también `mientras` como candidato concesivo en español. Las entradas duplicadas entre categorías son intencionales: el mismo tramo puede tener funciones distintas según construcción, prosodia y contexto. Las pruebas verifican que el inventario conserva ambas hipótesis en vez de resolverlas mediante una etiqueta fija. La detección sigue siendo superficial y puede producir candidatos que luego deban descartarse.

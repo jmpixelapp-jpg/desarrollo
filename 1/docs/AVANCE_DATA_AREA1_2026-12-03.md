@@ -61,3 +61,18 @@ La ejecución se aloja únicamente en almacenamiento temporal privado de GitHub 
 ## Límites de cierre
 
 Este avance valida el importador, el reanudado de adquisiciones y las pruebas técnicas ejecutadas en CI. No declara terminada la cobertura empírica de 30 idiomas, no convierte la falta de corpus de Tamil/Urdu en cobertura completa, no acredita Common Voice descargado, no produce validación humana y no declara entrenado un modelo neuronal.
+
+
+## Validación posterior de candidatos HPLT v3 — 3 de diciembre
+
+El registro de candidatos se amplió para incluir HPLT v3 Tamil (`ta`) y Urdu (`ur`), sin habilitar su ingesta: la CC0 declarada cubre el empaquetado, no garantiza los derechos de los textos fuente. Se añadieron `DATA_162_HPLT_V3_TAMIL_URDU_RIGHTS_AUDIT.md` y dos entradas en `data/external-corpus/source-candidate-review.json`, ambas bloqueadas por derechos, PII, robots y retirada.
+
+El primer CI de ese cambio detectó una expectativa obsoleta en `tests/external-corpus-source-candidates.test.mjs`: el inventario esperaba 8 candidatos y el registro pasó a contener 10. No fue un fallo de importación. El commit `98417e9` actualizó la expectativa y añadió un test dedicado a las dos entradas HPLT v3 y su estado bloqueado.
+
+Validación del commit `98417e92a6fc693dc2282a6b1457d5c2ca41221b`:
+- [Area 1 runtime and corpus preparation #47045818534](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47045818534): **success**, type-check/build, **1.881/1.881 pruebas PASS**, cero fallos, auditoría de datos propios, muestras originales y preflight.
+- La prueba HPLT v3 Tamil/Urdu es el test 372 y terminó `ok`.
+- [Cross-area contract integration #47045818518](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47045818518): **success**, builds de las tres áreas, suites de Área 1/2/3, auditoría QA 30 idiomas/97 variantes e integración real entre áreas.
+- [Área 1 Common Voice batch intake #47045125236](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47045125236): **success**, como validación adicional de importación, privacidad y procedencia.
+
+La ejecución live ampliada activada por el commit anterior `cb59341` [#47045336734](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47045336734) continúa en el paso de adquisición privada Tatoeba y entrenamiento del perfil. **No se incorporan nuevas cifras hasta observar su conclusión y su informe.** El resultado conocido previo de DATA-155 permanece el único lote live confirmado en este corte: 115.414 filas, 30/30 en RUNNER_TEMP, no persistidas localmente.

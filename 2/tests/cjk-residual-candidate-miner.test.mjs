@@ -107,22 +107,23 @@ test("extrae palabras ICU completas dentro de residuos sin cortar spans fuente e
  }
 });
 
-test("el minero integra DATA-103/104/105/107 y conserva los 415 documentos CJK sin duplicarlos",async()=>{
+test("el minero integra DATA-103/104/105/107/110 y conserva los 418 documentos CJK sin duplicarlos",async()=>{
  const report=await runCjkResidualMiner({writeReport:false});
- assert.equal(report.sourceDocumentCount,415);
+ assert.equal(report.sourceDocumentCount,418);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl"),true);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-regional-field-supplement-30/written-regional-field-supplement-data104.jsonl"),true);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl"),true);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-water-infrastructure-fieldnotes-30/water-infrastructure-fieldnotes-data107.jsonl"),true);
- assert.equal(report.languages.find(item=>item.language==="zh").documents,283);
- assert.equal(report.languages.find(item=>item.language==="ja").documents,66);
- assert.equal(report.languages.find(item=>item.language==="th").documents,66);
+ assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-community-service-stories-30/community-service-stories-data110.jsonl"),true);
+ assert.equal(report.languages.find(item=>item.language==="zh").documents,284);
+ assert.equal(report.languages.find(item=>item.language==="ja").documents,67);
+ assert.equal(report.languages.find(item=>item.language==="th").documents,67);
  assert.equal(report.policy.automaticLexiconInsertion,false);
  assert.equal(report.policy.candidateMustAlignWithSourceWordBoundaries,true);
  const queue=buildCjkResidualCandidateReviewQueue(report);
- assert.equal(queue.sourceDocumentCount,415);
- assert.equal(queue.summary.eligibleNgramCandidatesByChannel,43);
- assert.equal(queue.summary.eligibleIcuWholeWordCandidatesByChannel,179);
+ assert.equal(queue.sourceDocumentCount,418);
+ assert.equal(queue.summary.eligibleNgramCandidatesByChannel,47);
+ assert.equal(queue.summary.eligibleIcuWholeWordCandidatesByChannel,185);
  assert.ok(queue.summary.crossChannelOverlaps>0);
  assert.equal(queue.policy.automaticLexiconInsertion,false);
  assert.equal(queue.policy.approvedLexiconInsertions,0);

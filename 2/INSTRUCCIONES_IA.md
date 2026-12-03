@@ -1,6 +1,18 @@
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
-## DATA-107 — último lote validado en CI; PR #100 abierta
+## DATA-110 — escritos originales de servicios comunitarios en 30 idiomas (3 de diciembre de 2026)
+
+DATA-110 añade 30 escritos originales, uno por idioma base y tres párrafos por escrito. Los escenarios son distintos y cada texto se redactó directamente en su idioma; no se tradujo una semilla común.
+
+- Procedencia: escritura original asistida por IA; no es escritura humana certificada, corpus gold ni revisión lingüística nativa.
+- Preflight estructural: 30/30 documentos; 30 IDs de documento, 30 IDs de fuente y 30 textos únicos; tres párrafos por documento; 24.854 puntos de código.
+- Datos: `data/original-written-community-service-stories-30/community-service-stories-data110.jsonl`; registro y preflight versionados.
+- Preparador: `scripts/prepare-original-community-service-stories-30.mjs`; comando `npm --prefix 2 run prepare:original-community-service-stories-30`.
+- Estado de adquisición sobre el main actual: pendiente de la nueva CI; no reutilizar resultados de la rama divergente anterior.
+- El minero y la cola de revisión CJK deben incluir el lote con partición train/holdout, sin inserción léxica automática ni cambio de gates.
+- DATA-110 no sustituye los 67 tags regionales, no modifica DATA-30 principal y no adelanta interpretación narrativa.
+
+## DATA-107 — notas originales de infraestructura hídrica en 30 idiomas (PR #100 integrada)
 
 DATA-107 añade 30 notas originales de infraestructura hídrica, una por idioma/tag base, en tres párrafos por documento. Es escritura original asistida por IA, no traducción de una semilla común, no escritura humana certificada, no gold y no revisión nativa. Este lote cubre 30 tags base; **no** cubre ni simula las 67 variantes regionales.
 
@@ -11,7 +23,7 @@ DATA-107 añade 30 notas originales de infraestructura hídrica, una por idioma/
 - **Minería CJK:** 415 documentos (zh 283, ja 66, th 66), partición por documento: entrenamiento 337 / reserva 78. Se detectaron 118 candidatos elegibles (zh 3, ja 11, th 104); revisión manual obligatoria, con cautela especial para fragmentos tailandeses solapados. Inserción automática desactivada.
 - **CI:** Área 2 → Área 3 #47081647060, `success`; integración transversal Áreas 1/2/3 #47081647017, `success`; ambos sobre HEAD `bb12bc43d602ba702c54e189e2726a7ee265fad0`.
 - **Archivos:** `data/original-written-water-infrastructure-fieldnotes-30/water-infrastructure-fieldnotes-data107.jsonl`; preparador `scripts/prepare-original-water-infrastructure-fieldnotes-30.mjs`; comando `npm --prefix 2 run prepare:original-water-infrastructure-fieldnotes-30`.
-- **Estado Git:** PR #100 está abierta; los cambios están solo en `2/`. El total de 2.989 escritos corresponde a la rama de PR; `main` conserva 2.959 hasta que se revise y fusione la propuesta. DATA-30 principal sigue intacto en 1.940 documentos. No modificar la PR #97 (DATA-106).
+- **Estado Git:** PR #100 se fusionó en `main`; el inventario integrado antes de DATA-110 es de 2.989 escritos. DATA-30 principal sigue intacto en 1.940 documentos. No modificar la PR #97 (DATA-106).
 
 ## Estado confirmado de DATA-105
 

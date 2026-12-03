@@ -20,11 +20,15 @@ Invoca `prepareAndTrainExternalCorpusProfiles`, que llama al orquestador privado
 - 30 idiomas objetivo.
 - Máximo de 4.000 registros aceptados por idioma.
 - 1.000 registros por página.
+- Timeout por petición: 15.000 ms.
+- Presupuesto de espera/reintento acumulado: 60.000 ms para toda la adquisición, compartido entre los 30 idiomas.
+- Circuit breaker: tras agotar el presupuesto o confirmar timeouts consecutivos, deja de enviar consultas adicionales.
 - Licencias permitidas por el registro de fuentes y el importador.
 - Almacenamiento bajo `RUNNER_TEMP`, nunca en una ruta versionada.
 - Auditoría Tatoeba, manifiesto de metadatos y lector streaming completo.
 - Entrenamiento del perfil estadístico de n-gramas Unicode de órdenes 1–3, privado y separado por idioma.
 - SHA-256 del archivo del perfil recalculado independientemente antes de aceptar la ejecución.
+- Eventos de progreso seguros tras cada página y cada idioma, sin transcripciones.
 
 ## Puertas de aceptación
 
@@ -54,3 +58,8 @@ El perfil creado sí es un artefacto estadístico entrenado, pero **no** es un L
 
 El cambio del workflow que conecta la adquisición ampliada con DATA-140 se publicó en el commit `b0122b4024929b7a3f27244cf07a0aecd3e732cd`. La validación ordinaria de Área 1 [#47025392939](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47025392939) terminó `success`; ese push no contenía el marcador de adquisición, por lo que valida sintaxis/configuración del workflow pero **no ejecuta** la descarga real ni el entrenamiento. La ejecución especial ampliada sigue pendiente de resultado.
 
+
+
+## DATA-143 — límite operativo de red para la reejecución
+
+El paso de adquisición utiliza el presupuesto compartido de DATA-143: hasta 60 segundos de espera acumulada en reintentos, timeout de 15 segundos por petición y corte global al agotar presupuesto. Esto reemplaza la antigua interpretación de dos minutos por respuesta. La prueba CI debe confirmar que una respuesta sostenida de error no multiplica peticiones a los 30 idiomas.

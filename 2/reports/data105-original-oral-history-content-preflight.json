@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "reportId": "AREA2-DATA105-CONTENT-PREFLIGHT",
   "datasetId": "AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97",
-  "status": "content-preflight-passed-acquisition-pending",
+  "status": "content-preflight-and-data105-acquisition-test-passed-full-suite-rerun-pending",
   "contentChecks": {
     "documents": 97,
     "baseDocuments": 30,
@@ -1011,12 +1011,23 @@
     }
   ],
   "acquisition": {
-    "status": "pending-ci",
-    "completeDocuments": null,
-    "partialDocuments": null,
-    "scriptMismatches": null,
-    "directionMismatches": null,
-    "priorDocumentsDeduplicated": null
+    "status": "acquireSourceText-validated-in-CI-unit-tests",
+    "workflowRunId": 47051966096,
+    "completeDocuments": 97,
+    "partialDocuments": 0,
+    "priorDocumentsDeduplicated": 2862,
+    "scriptMismatches": 0,
+    "directionMismatches": 0,
+    "codePoints": 55740,
+    "graphemes": 53271,
+    "textUnits": 18228,
+    "unresolvedGraphemes": 2274,
+    "unresolvedByLanguage": {
+      "zh": 1366,
+      "ja": 340,
+      "th": 568
+    },
+    "fullArea2Suite": "rerun-pending-after-fixing-stale-CJK-count-assertion"
   },
   "privacy": {
     "sourceTextIncluded": false,
@@ -1025,5 +1036,16 @@
     "textHashesIncluded": false
   },
   "gateEffect": "none",
-  "interpretation": "not-started"
+  "interpretation": "not-started",
+  "cjkMiner": {
+    "status": "DATA-105-regression-test-passed",
+    "sourceDocuments": 412,
+    "documentsByLanguage": {
+      "zh": 282,
+      "ja": 65,
+      "th": 65
+    },
+    "automaticLexiconInsertion": false,
+    "manualReviewRequired": true
+  }
 }

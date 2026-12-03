@@ -11,6 +11,7 @@ import { analyzeNarrativeSignals, type NarrativeSignalReport } from "./narrative
 import { identifyNarrativeTemporalRelationCandidates, type NarrativeTemporalRelationCandidateReport } from "./narrative-temporal-relation-candidates.js";
 import { linkNarrativeEventEntities, type NarrativeEventEntityMention, type NarrativeEventEntityLinkReport } from "./narrative-event-entity-linking.js";
 import { buildNarrativeEventContextGraph, type NarrativeEventContextGraphReport } from "./narrative-event-context-graph.js";
+import { bridgeMultilingualCausalFragments, type MultilingualCausalFragmentBridgeReport } from "./multilingual-causal-fragment-bridge.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -62,6 +63,7 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly temporalRelations: NarrativeTemporalRelationCandidateReport;
   readonly eventEntityLinks: NarrativeEventEntityLinkReport;
   readonly eventContextGraph: NarrativeEventContextGraphReport;
+  readonly causalFragments: MultilingualCausalFragmentBridgeReport;
   readonly eventLikeSentences: readonly EventLikeSentenceCandidate[];
   readonly narrativeCueCounts: Readonly<{
     causal: number;
@@ -290,6 +292,7 @@ export function understandMultilingualDocument(
       "Las citas delimitadas son candidatos de diálogo; no se determina hablante, destinatario, ironía, voz narrativa ni discurso indirecto.",
       "Una unidad con forma verbal no se convierte automáticamente en acontecimiento; no se infieren agente, paciente, intención ni consecuencia.",
       "La cronología local solo conserva relaciones temporales candidatas del módulo de señales; no establece fechas absolutas ni causalidad.",
+      "Los fragmentos causales solo enlazan conectores con fragmentos y candidatos de forma verbal; no confirman cláusulas, predicados ni causa-efecto.");
       "Las menciones de entidad se reciben del productor upstream y solo se enlazan por coaparición en la misma oración; el rol semántico permanece sin evaluar.",
       "El grafo de acontecimientos integra relaciones temporales y coapariciones, pero no resuelve correferencia, identidad de personajes, entidades implícitas, causalidad real, conocimiento ni coherencia de trama.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",

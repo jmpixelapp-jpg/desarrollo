@@ -492,7 +492,7 @@ export async function runAcquisition(options, dependencies = {}) {
       if (!found) throw new Error("Idioma no registrado para Tatoeba: " + code);
       return found;
     });
-  const capturedAt = dependencies.capturedAt ?? new Date().toISOString();
+  let capturedAt = dependencies.capturedAt ?? new Date().toISOString();
   const requestTimeoutMs = dependencies.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
   if (!Number.isInteger(requestTimeoutMs) || requestTimeoutMs < 1 || requestTimeoutMs > 120000) {
     throw new TypeError("requestTimeoutMs debe estar entre 1 y 120000 milisegundos.");
@@ -524,34 +524,169 @@ export async function runAcquisition(options, dependencies = {}) {
   }
 
   await mkdir(options.outputDirectory, { recursive: true });
+  const resumeStatePath = path.join(options.outputDirectory, "tatoeba-resume-state.json");
+  const acquisitionContract = {
+    schemaVersion: "tatoeba-resume-contract/1.0.0",
+    sourceRegistry: registry.registryId,
+    languages: selectedLanguages.map((language) => ({
+      languageBase: language.base,
+      sourceLanguageCode: sourceLanguageCode(language)
+    })),
+    maxPerLanguage: options.maxPerLanguage,
+    pageSize: options.pageSize,
+    licenses: [...options.licenses]
+  };
+  let resumeState;
+
+  if (options.resume) {
+    let stateRaw;
+    try {
+      stateRaw = await readFile(resumeStatePath, "utf8");
+    } catch (error) {
+      if (error?.code === "ENOENT") {
+        throw new Error("--resume requiere un checkpoint de adquisición incompleta.");
+      }
+      throw error;
+    }
+    try {
+      resumeState = JSON.parse(stateRaw);
+    } catch {
+      throw new Error("El estado privado de reanudación no contiene JSON válido.");
+    }
+    if (resumeState?.schemaVersion !== "tatoeba-acquisition-resume/1.0.0" ||
+        resumeState?.status !== "in-progress" ||
+        JSON.stringify(resumeState.contract) !== JSON.stringify(acquisitionContract) ||
+        typeof resumeState.capturedAt !== "string" ||
+        !Number.isFinite(Date.parse(resumeState.capturedAt)) ||
+        !Array.isArray(resumeState.completedLanguages)) {
+      throw new Error("El checkpoint no coincide con los idiomas, licencias, límites o versión del registro solicitados.");
+    }
+    if (dependencies.capturedAt && dependencies.capturedAt !== resumeState.capturedAt) {
+      throw new Error("La fecha de captura indicada no coincide con la fecha guardada en el checkpoint.");
+    }
+    capturedAt = resumeState.capturedAt;
+  } else {
+    const dateStampForPreflight = capturedAt.slice(0, 10);
+    const existingState = await readFile(resumeStatePath, "utf8").then(() => true).catch((error) => {
+      if (error?.code === "ENOENT") return false;
+      throw error;
+    });
+    const existingSummaryPath = path.join(
+      options.outputDirectory,
+      "tatoeba-" + dateStampForPreflight + ".summary.json"
+    );
+    const existingSummary = await readFile(existingSummaryPath, "utf8").then(() => true).catch((error) => {
+      if (error?.code === "ENOENT") return false;
+      throw error;
+    });
+    const existingLanguageFiles = [];
+    for (const language of selectedLanguages) {
+      const base = "tatoeba-" + language.base + "-" + dateStampForPreflight;
+      for (const filename of [base + ".training.jsonl", base + ".partial.jsonl"]) {
+        const exists = await readFile(path.join(options.outputDirectory, filename), "utf8")
+          .then(() => true)
+          .catch((error) => {
+            if (error?.code === "ENOENT") return false;
+            throw error;
+          });
+        if (exists) existingLanguageFiles.push(filename);
+      }
+    }
+    if (options.overwrite) {
+      await rm(resumeStatePath, { force: true });
+      await rm(existingSummaryPath, { force: true });
+      for (const filename of existingLanguageFiles) {
+        await rm(path.join(options.outputDirectory, filename), { force: true });
+      }
+    } else if (existingState || existingSummary || existingLanguageFiles.length > 0) {
+      throw new Error("Ya existen datos de esta fecha o un checkpoint incompleto. Usa --resume o --overwrite.");
+    }
+    resumeState = {
+      schemaVersion: "tatoeba-acquisition-resume/1.0.0",
+      status: "in-progress",
+      capturedAt,
+      contract: acquisitionContract,
+      completedLanguages: []
+    };
+    await atomicWrite(resumeStatePath, JSON.stringify(resumeState, null, 2) + "\n", true);
+  }
+
   const dateStamp = capturedAt.slice(0, 10);
   const fileSummaries = [];
+  const partialFileSummaries = [];
   const languageSummaries = [];
   const errors = [];
 
   for (const language of selectedLanguages) {
-    const result = await collectLanguage(language, options, { ...dependencies, capturedAt, retryBudget });
-    errors.push(...result.errors);
     const filename = "tatoeba-" + language.base + "-" + dateStamp + ".training.jsonl";
+    const partialFilename = "tatoeba-" + language.base + "-" + dateStamp + ".partial.jsonl";
     const filePath = path.join(options.outputDirectory, filename);
-    const jsonl = result.records.map((record) => JSON.stringify(record)).join("\n");
-    if (result.records.length > 0) {
-      await atomicWrite(filePath, jsonl + "\n", options.overwrite);
+    const partialPath = path.join(options.outputDirectory, partialFilename);
+    const existingFinal = options.resume
+      ? await readValidatedJsonl(filePath, language, options, "final")
+      : null;
+    const existingPartial = options.resume
+      ? await readValidatedJsonl(partialPath, language, options, "checkpoint")
+      : null;
+    if (existingFinal && existingPartial) {
+      throw new Error("Hay un archivo final y un checkpoint simultáneamente para " + language.base + "; no se reanudará un estado ambiguo.");
+    }
+
+    const result = existingFinal
+      ? { records: existingFinal, skipped: {}, errors: [], pageCount: 0 }
+      : await collectLanguage(language, options, {
+        ...dependencies,
+        capturedAt,
+        retryBudget,
+        initialRecords: existingPartial ?? [],
+        persistCheckpoint: async (records) => {
+          if (records.length === 0) return;
+          const checkpointJsonl = records.map((record) => JSON.stringify(record)).join("\n") + "\n";
+          await atomicWrite(partialPath, checkpointJsonl, true);
+        }
+      });
+    errors.push(...result.errors);
+
+    const isCompleteForLanguage = result.errors.length === 0;
+    if (isCompleteForLanguage && result.records.length > 0) {
+      if (!existingFinal) {
+        const jsonl = result.records.map((record) => JSON.stringify(record)).join("\n") + "\n";
+        await atomicWrite(filePath, jsonl, false);
+      }
+      await rm(partialPath, { force: true });
+      const finalContent = await readFile(filePath);
       fileSummaries.push({
         languageBase: language.base,
         sourceLanguageCode: sourceLanguageCode(language),
         recordCount: result.records.length,
         file: filename,
-        fileSha256: createHash("sha256").update(jsonl + "\n", "utf8").digest("hex")
+        fileSha256: createHash("sha256").update(finalContent).digest("hex")
+      });
+      if (!resumeState.completedLanguages.includes(language.base)) {
+        resumeState.completedLanguages.push(language.base);
+        await atomicWrite(resumeStatePath, JSON.stringify(resumeState, null, 2) + "\n", true);
+      }
+    } else if (!isCompleteForLanguage && result.records.length > 0) {
+      const checkpointContent = await readFile(partialPath);
+      partialFileSummaries.push({
+        languageBase: language.base,
+        sourceLanguageCode: sourceLanguageCode(language),
+        recordCount: result.records.length,
+        file: partialFilename,
+        fileSha256: createHash("sha256").update(checkpointContent).digest("hex")
       });
     }
+
     const languageSummary = {
       languageBase: language.base,
       sourceLanguageCode: sourceLanguageCode(language),
-      accepted: result.records.length,
+      accepted: isCompleteForLanguage ? result.records.length : 0,
+      checkpointRecords: isCompleteForLanguage ? 0 : result.records.length,
       skipped: result.skipped,
       pages: result.pageCount,
-      errors: result.errors.length
+      errors: result.errors.length,
+      reusedFinalFile: Boolean(existingFinal),
+      resumedCheckpointRecords: existingPartial?.length ?? 0
     };
     languageSummaries.push(languageSummary);
     if (typeof dependencies.onLanguageComplete === "function") {
@@ -561,7 +696,8 @@ export async function runAcquisition(options, dependencies = {}) {
         sourceLanguageCode: sourceLanguageCode(language),
         languagesCompleted: languageSummaries.length,
         targetLanguages: selectedLanguages.length,
-        acceptedRecords: result.records.length,
+        acceptedRecords: languageSummary.accepted,
+        checkpointRecords: languageSummary.checkpointRecords,
         totalRecords: fileSummaries.reduce((total, item) => total + item.recordCount, 0),
         pages: result.pageCount,
         skippedCount: Object.values(result.skipped).reduce((sum, count) => sum + count, 0),
@@ -603,6 +739,7 @@ export async function runAcquisition(options, dependencies = {}) {
       ? 0
       : Number(((languagesWithData.length / selectedLanguages.length) * 100).toFixed(2)),
     totalRecords: fileSummaries.reduce((total, item) => total + item.recordCount, 0),
+    partialRecords: partialFileSummaries.reduce((total, item) => total + item.recordCount, 0),
     retryBudget: {
       maximumDelayMs: retryBudgetMs,
       usedDelayMs: retryBudget.usedMs,
@@ -610,11 +747,19 @@ export async function runAcquisition(options, dependencies = {}) {
       blocked: retryBudget.blocked
     },
     files: fileSummaries,
+    partialFiles: partialFileSummaries,
     languages: languageSummaries,
     errors
   };
   const summaryPath = path.join(options.outputDirectory, "tatoeba-" + dateStamp + ".summary.json");
-  await atomicWrite(summaryPath, JSON.stringify(summary, null, 2) + "\n", options.overwrite);
+  await atomicWrite(summaryPath, JSON.stringify(summary, null, 2) + "\n", true);
+  if (errors.length === 0) {
+    resumeState.status = "completed";
+    await rm(resumeStatePath, { force: true });
+    for (const partial of partialFileSummaries) {
+      await rm(path.join(options.outputDirectory, partial.file), { force: true });
+    }
+  }
   return summary;
 }
 

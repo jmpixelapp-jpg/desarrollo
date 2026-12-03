@@ -5,7 +5,7 @@ import type {MultilingualPropositionFrameIntegrationReport} from "./multilingual
 import type {MultilingualEventParticipantBridgeReport} from "./multilingual-event-participant-bridge.js";
 import type {MultilingualEventFrameConcordanceReport} from "./multilingual-event-frame-concordance.js";
 
-export const MULTILINGUAL_DOCUMENT_INTERPRETATION_LEDGER_VERSION="0.1.0" as const;
+export const MULTILINGUAL_DOCUMENT_INTERPRETATION_LEDGER_VERSION="0.2.0" as const;
 export interface DocumentInterpretationProposition {
  readonly propositionId:string;readonly evidence:TextEvidence;
  readonly frame:MultilingualPropositionFrameIntegrationReport["propositions"][number];
@@ -24,7 +24,12 @@ export interface MultilingualDocumentInterpretationLedger {
  readonly limitations:readonly string[];
 }
 function same(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
-function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&s.text.slice(e.start,e.end)===e.excerpt;}
+function splitsSurrogatePair(text:string,offset:number):boolean{
+ if(offset<=0||offset>=text.length)return false;
+ const before=text.charCodeAt(offset-1),after=text.charCodeAt(offset);
+ return before>=0xd800&&before<=0xdbff&&after>=0xdc00&&after<=0xdfff;
+}
+function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&!splitsSurrogatePair(s.text,e.start)&&!splitsSurrogatePair(s.text,e.end)&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**
  * Builds a document-local ledger from independently audited annotations.
  * It composes results but does not generate semantic interpretations or fill gaps.
@@ -39,6 +44,11 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
 }):MultilingualDocumentInterpretationLedger{
  const s=input?.snapshot,g=input?.clauseGraph,entities=input?.entities,frames=input?.propositionFrames,events=input?.eventParticipants,concordance=input?.concordance;
  if(!s||!g||!entities||!frames||!events||!concordance)throw new TypeError("Se requieren snapshot e informes completos.");
+ if(typeof s.text!=="string"||s.text.length>2_000_000)
+  throw new RangeError("El ledger admite snapshots de hasta 2.000.000 unidades UTF-16.");
+ if(g.propositionIds?.length>20_000||g.relations?.length>100_000||entities.propositionEntityLinks?.length>100_000||
+  frames.propositions?.length>20_000||events.links?.length>100_000||concordance.concordances?.length>100_000)
+  throw new RangeError("El ledger supera los límites de 20.000 proposiciones/marcos o 100.000 relaciones/anotaciones.");
  const reports=[g,entities,frames,events,concordance];
  for(const r of reports)if(r.projectId!==s.projectId||r.documentId!==s.documentId||r.revision!==s.revision)throw new RangeError("Todos los informes deben pertenecer al mismo snapshot.");
  if(g.version!=="0.1.0"||entities.version!=="0.1.0"||frames.version!=="0.1.0"||!["0.1.0","0.3.0"].includes(events.version as string)||!["0.1.0","0.3.0"].includes(concordance.version as string))throw new TypeError("Versión de informe no compatible.");

@@ -341,6 +341,8 @@ async function fetchJson(url, fetchImpl, delayMs, requestTimeoutMs = DEFAULT_REQ
 }
 
 async function atomicWrite(filePath, content, overwrite) {
+  // Re-check the physical parent before every corpus, checkpoint or summary write.
+  await assertPrivateOutputDirectoryPhysical(path.dirname(filePath));
   if (!overwrite) {
     try {
       await access(filePath);

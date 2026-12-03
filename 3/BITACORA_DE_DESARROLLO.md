@@ -2010,3 +2010,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se incorporaron pruebas para agregados inconsistentes, estado frame-only, evidencia predicativa corrupta y evidencia de participante corrupta.
 - Estas verificaciones protegen la composición frente a informes manipulados o inconsistentes; no convierten anotaciones en interpretación semántica ni sustituyen la auditoría de cada productor upstream.
 - Estado de pruebas: código de regresión añadido, pero sin ejecución CI confirmada para esta tanda.
+
+### 2026-12-03 — Integridad de menciones en el puente evento-participante
+
+- El puente ahora rechaza la repetición exacta de un enlace evento-entidad cuando coinciden evento, entidad, evidencia del evento y evidencia de la mención. Así evita duplicar asociaciones y sobrecontar participantes por duplicación upstream.
+- Se conserva el soporte para múltiples entidades distintas dentro del mismo evento y para reutilizar una relación de dependencia en eventos coocurrentes diferentes.
+- Se añadieron pruebas para la duplicación exacta y para menciones distintas en un mismo evento.
+- No se eleva la coocurrencia a participación semántica confirmada; se mantienen los estados candidate/ambiguous y la procedencia.
+- No hay ejecución CI confirmada para esta tanda; pruebas pendientes de ejecución.

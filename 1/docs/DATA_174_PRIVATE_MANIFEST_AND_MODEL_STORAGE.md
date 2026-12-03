@@ -45,3 +45,11 @@ Esta corrección no descarga corpus, no cambia los datos de entrenamiento ni cre
 ## Rechazo de destinos y opciones duplicadas
 
 El CLI de preparación privada rechaza una segunda aparición de `--output-root` o `--overwrite` antes de preparar o escribir archivos. No aplica una política silenciosa de «gana la última opción» para la ruta de corpus ni para la opción que reemplaza salidas existentes. La suite `private-external-training-preparation.test.mjs` comprueba ambos casos, incluida una segunda ruta vacía.
+
+## Identidad de paquete Common Voice en manifiesto y lector — 2026-12-03
+
+El manifiesto maestro y el lector streaming ahora aplican una comprobación cerrada de procedencia para Common Voice: locale debe ser exactamente igual a languageBase; el ID y la URL oficiales son obligatorios; el paquete debe seguir existiendo en el catálogo v27 local; el catálogo también se rechaza si una fila declara una variante regional. La auditoría upstream comprueba la misma identidad en resumen y registros antes de permitir la preparación.
+
+**Validación:** [Área 1 #47073617274](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617274) terminó success con **1.930/1.930 pruebas** y benchmarks; [Common Voice #47073617357](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617357) terminó success con **38/38 pruebas de importación/auditoría y 9/9 del lector**; [integración cruzada #47073617305](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617305) terminó success con Área 1 **1.930**, Área 2 **1.110**, Área 3 **2.303** y contratos **23/23**.
+
+Las pruebas no descargan ni persisten nuevos corpus. Los manifiestos, corpus y perfiles permanecen en almacenamiento privado del propietario.

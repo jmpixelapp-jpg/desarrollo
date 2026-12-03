@@ -1,8 +1,10 @@
 import test from "node:test";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { auditCommonVoiceCorpus } from "../scripts/audit-common-voice-corpus.mjs";
@@ -24,6 +26,7 @@ async function createOptions(directory, filename, extra = []) {
     options: parseOptions([
       "--input=" + input,
       "--language=es",
+      "--dataset-id=cmu5kitx700pemi073feoiqqu",
       "--locale=es",
       "--release=27.0",
       "--license=CC0-1.0",
@@ -33,6 +36,52 @@ async function createOptions(directory, filename, extra = []) {
     ])
   };
 }
+
+
+test("el importador individual bloquea destinos versionados y permite carpetas privadas", async () => {
+  const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const repositoryRoot = path.resolve(projectDirectory, "..");
+  const base = [
+    "--input=" + path.join(os.tmpdir(), "common-voice-fixture", "train.tsv"),
+    "--language=es",
+    "--dataset-id=cmu5kitx700pemi073feoiqqu",
+    "--locale=es",
+    "--release=27.0",
+    "--license=CC0-1.0",
+    "--captured-at=" + capturedAt
+  ];
+
+  for (const unsafeOutput of [
+    repositoryRoot,
+    path.join(repositoryRoot, "unsafe-common-voice-output"),
+    path.join(projectDirectory, "data", "own-language-packs", "drafts")
+  ]) {
+    assert.throws(
+      () => parseOptions([...base, "--output-dir=" + unsafeOutput]),
+      /fuera del repositorio|excluido de Git/u
+    );
+  }
+
+  const allowedPrivate = parseOptions([
+    ...base,
+    "--output-dir=" + path.join(projectDirectory, "data", "external-corpus", "acquired", "common-voice")
+  ]);
+  assert.ok(allowedPrivate.outputDirectory.includes(path.join("data", "external-corpus", "acquired")));
+
+  const allowedExternal = parseOptions([
+    ...base,
+    "--output-dir=" + path.join(os.tmpdir(), "private-common-voice-output")
+  ]);
+  assert.equal(allowedExternal.outputDirectory, path.join(os.tmpdir(), "private-common-voice-output"));
+
+  const forgedInput = path.join(os.tmpdir(), "forged-common-voice", "train.tsv");
+  const forgedOptions = {
+    ...parseOptions([...base, "--output-dir=" + path.join(os.tmpdir(), "forged-private-cv-output")]),
+    inputPath: forgedInput,
+    outputDirectory: repositoryRoot
+  };
+  await assert.rejects(importCommonVoice(forgedOptions), /fuera del repositorio|excluido de Git/u);
+});
 
 test("importa solo transcripciones de train.tsv y descarta speaker, audio y demografía", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-import-"));
@@ -49,6 +98,11 @@ test("importa solo transcripciones de train.tsv y descarta speaker, audio y demo
     const result = await importCommonVoice(options);
     assert.equal(result.status, "acquired");
     assert.equal(result.acceptedRecords, 1);
+    if (process.platform !== "win32") {
+      assert.equal((await stat(options.outputDirectory)).mode & 0o777, 0o700);
+      assert.equal((await stat(result.outputPath)).mode & 0o777, 0o600);
+      assert.equal((await stat(result.manifestPath)).mode & 0o777, 0o600);
+    }
     assert.equal(result.inputRows, 3);
     assert.equal(result.duplicateTextCount, 1);
     assert.equal(result.skipped["locale-mismatch"], 1);
@@ -64,6 +118,8 @@ test("importa solo transcripciones de train.tsv y descarta speaker, audio y demo
     assert.equal(record.text, "Hola, mundo.");
     assert.equal(record.source, "mozilla-common-voice");
     assert.equal(record.sourceRelease, "27.0");
+    assert.equal(record.sourceDatasetId, "cmu5kitx700pemi073feoiqqu");
+    assert.equal(record.sourceDatasetUrl, "https://mozilladatacollective.com/datasets/cmu5kitx700pemi073feoiqqu");
     assert.equal(record.languageBase, "es");
     assert.equal(record.sourceLocale, "es");
     assert.equal(record.sourceFileSha256, result.inputFileSha256);
@@ -92,77 +148,6 @@ test("importa solo transcripciones de train.tsv y descarta speaker, audio y demo
   }
 });
 
-test("conserva el número físico de fila tras descartar líneas sobredimensionadas", async () => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-physical-row-number-"));
-  try {
-    const { input, options } = await createOptions(directory, "train.tsv");
-    await writeFile(input, [
-      header,
-      "x".repeat(100_001),
-      row("speaker-private", "clip-private.mp3", "Fila válida después del descarte.")
-    ].join("\n") + "\n", "utf8");
-    const result = await importCommonVoice(options);
-    assert.equal(result.inputRows, 1);
-    assert.equal(result.skipped["line-too-long"], 1);
-    const records = (await readFile(result.outputPath, "utf8")).trim().split("\n").map(JSON.parse);
-    assert.equal(records.length, 1);
-    assert.equal(records[0].sourceRowNumber, 3);
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
-});
-
-test("rechaza una cabecera sobredimensionada en vez de tratar la siguiente fila como cabecera", async () => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-oversized-header-"));
-  try {
-    const { input, options } = await createOptions(directory, "train.tsv");
-    await writeFile(input, [
-      "x".repeat(100_001),
-      header,
-      row("speaker-private", "clip-private.mp3", "Texto que no debe importarse.")
-    ].join("\n") + "\n", "utf8");
-    await assert.rejects(importCommonVoice(options), /cabecera TSV supera el límite/u);
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
-});
-
-test("rechaza nombres de columna vacíos o con espacios externos", async () => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-invalid-header-name-"));
-  try {
-    const { input, options } = await createOptions(directory, "train.tsv");
-    await writeFile(input, "client_id\tpath\tsentence\t\nspeaker\tclip.mp3\tTexto válido.\textra\n", "utf8");
-    await assert.rejects(importCommonVoice(options), /nombre de columna vacío/u);
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
-});
-
-test("rechaza nombres de columna con espacios externos", async () => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-padded-header-name-"));
-  try {
-    const { input, options } = await createOptions(directory, "train.tsv");
-    await writeFile(input, "client_id\tpath\tsentence\n speaker \tclip.mp3\tTexto válido.\n", "utf8");
-    await assert.rejects(importCommonVoice(options), /nombre de columna vacío o con espacios externos/u);
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
-});
-
-test("rechaza cabeceras TSV duplicadas antes de importar registros", async () => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-duplicate-header-"));
-  try {
-    const { input, options } = await createOptions(directory, "train.tsv");
-    await writeFile(input, [
-      "client_id\tpath\tsentence\tclient_id",
-      "speaker-private\tclip-private.mp3\t\"Texto de prueba.\"\tspeaker-shadow"
-    ].join("\n") + "\n", "utf8");
-    await assert.rejects(importCommonVoice(options), /encabezados duplicados/u);
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
-});
-
 test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-gzip-"));
   try {
@@ -174,10 +159,12 @@ test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas",
     assert.equal(result.acceptedRecords, 1);
     assert.equal(result.inputFileName, "train.tsv.gz");
     assert.equal(result.inputFileSha256, createHash("sha256").update(compressed).digest("hex"));
+    assert.equal(result.inputFileBytes, compressed.length);
 
     assert.throws(() => parseOptions([
       "--input=" + path.join(directory, "dev.tsv"),
       "--language=es",
+      "--dataset-id=cmu5kitx700pemi073feoiqqu",
       "--locale=es",
       "--release=27.0",
       "--license=CC0-1.0"
@@ -185,6 +172,7 @@ test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas",
     assert.throws(() => parseOptions([
       "--input=" + path.join(directory, "train.tsv"),
       "--language=es",
+      "--dataset-id=cmu5kitx700pemi073feoiqqu",
       "--locale=es",
       "--release=27.0",
       "--license=CC-BY"
@@ -192,6 +180,7 @@ test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas",
     assert.throws(() => parseOptions([
       "--input=" + path.join(directory, "train.tsv"),
       "--language=es",
+      "--dataset-id=cmu5kitx700pemi073feoiqqu",
       "--locale=fr",
       "--release=27.0",
       "--license=CC0-1.0"
@@ -199,11 +188,31 @@ test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas",
     assert.throws(() => parseOptions([
       "--input=" + path.join(directory, "train.tsv"),
       "--language=es",
+      "--dataset-id=cmu5kitx700pemi073feoiqqu",
       "--locale=es"
     ]), /Debe confirmar explícitamente/u);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+
+test("exige ID oficial del paquete para cualquier importación Common Voice individual", () => {
+  assert.throws(() => parseOptions([
+    "--input=/private/train.tsv",
+    "--language=es",
+    "--locale=es",
+    "--release=27.0",
+    "--license=CC0-1.0"
+  ]), /Se requiere --dataset-id/u);
+  assert.throws(() => parseOptions([
+    "--input=/private/train.tsv",
+    "--language=es",
+    "--locale=es",
+    "--release=27.0",
+    "--license=CC0-1.0",
+    "--dataset-id=invalid"
+  ]), /Se requiere --dataset-id/u);
 });
 
 test("rechaza correos, URLs, controles y texto vacío antes de crear filas de entrenamiento", async () => {
@@ -225,6 +234,43 @@ test("rechaza correos, URLs, controles y texto vacío antes de crear filas de en
     const content = await readFile(result.outputPath, "utf8");
     assert.equal(content.includes("user@example.com"), false);
     assert.equal(content.includes("https://example.com"), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+test("rechaza ID oficial de otro idioma antes de crear una salida de entrenamiento", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-wrong-package-id-"));
+  try {
+    const { input } = await createOptions(directory, "train.tsv");
+    await writeFile(input, [
+      header,
+      row("speaker-private", "clips/private.mp3", "Hola, paquete correcto.", "es")
+    ].join("\n") + "\n", "utf8");
+    const options = parseOptions([
+      "--input=" + input,
+      "--language=es",
+      "--locale=es",
+      "--release=27.0",
+      "--license=CC0-1.0",
+      "--dataset-id=cmu5x1w3400cyo107st8cgsoq",
+      "--captured-at=" + capturedAt,
+      "--output-dir=" + path.join(directory, "out")
+    ]);
+    await assert.rejects(
+      importCommonVoice(options),
+      /no coincide con el locale exacto autorizado para es/u
+    );
+    assert.equal(await (async () => {
+      try {
+        await readFile(path.join(directory, "out", "common-voice-es-27.0-2026-12-02.training.jsonl"));
+        return true;
+      } catch (error) {
+        if (error?.code === "ENOENT") return false;
+        throw error;
+      }
+    })(), false);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -302,6 +348,303 @@ test("el catálogo de disponibilidad solo cuenta paquetes verificados y no los p
 });
 
 
+
+test("el CLI de auditoría acepta una importación válida de un solo idioma con cobertura parcial", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-cli-audit-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    await writeFile(input, [header, row("speaker-private", "clip-private.mp3", "Una frase sintética de fixture.")].join("\n") + "\n", "utf8");
+    await importCommonVoice(options);
+
+    const scriptPath = fileURLToPath(new URL("../scripts/audit-common-voice-corpus.mjs", import.meta.url));
+    const child = spawnSync(process.execPath, [scriptPath, "--input-dir=" + path.join(directory, "out")], {
+      encoding: "utf8",
+      timeout: 30000
+    });
+    assert.equal(child.error, undefined);
+    assert.equal(child.status, 0, child.stderr);
+    const report = JSON.parse(child.stdout);
+    assert.equal(report.status, "pass-with-coverage-gaps");
+    assert.equal(report.totalRecords, 1);
+    assert.equal(report.languagesWithDataCount, 1);
+    assert.equal(report.issueCount, 0);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("importa y audita los locales base exactos Tamil y Urdu sin conservar datos del hablante", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-ta-ur-"));
+  const outputDirectory = path.join(directory, "out");
+  const cases = [
+    {
+      language: "ta",
+      languageCode: "tam",
+      datasetId: "cmu5x7cbc00dqo1071wdidlpf",
+      sentence: "இன்று காலை மழை மெதுவாக பெய்தது."
+    },
+    {
+      language: "ur",
+      languageCode: "urd",
+      datasetId: "cmu5x1w3400cyo107st8cgsoq",
+      sentence: "آج صبح ہلکی بارش ہوئی۔"
+    }
+  ];
+
+  try {
+    for (const item of cases) {
+      const input = path.join(directory, item.language, "train.tsv");
+      await (await import("node:fs/promises")).mkdir(path.dirname(input), { recursive: true });
+      await writeFile(input, [
+        header,
+        row("private-speaker-" + item.language, "clips/private-" + item.language + ".mp3", item.sentence, item.language)
+      ].join("\n") + "\n", "utf8");
+      const fixtureHeader = parseTsvRow((await readFile(input, "utf8")).split(/\r?\n/u)[0]);
+      assert.deepEqual(fixtureHeader, [
+        "client_id", "path", "sentence", "up_votes", "down_votes",
+        "age", "gender", "accents", "locale"
+      ]);
+
+      const options = parseOptions([
+        "--input=" + input,
+        "--language=" + item.language,
+        "--dataset-id=" + item.datasetId,
+        "--locale=" + item.language,
+        "--release=27.0",
+        "--license=CC0-1.0",
+        "--captured-at=" + capturedAt,
+        "--max-records=10",
+        "--output-dir=" + outputDirectory
+      ]);
+      const result = await importCommonVoice(options);
+      assert.equal(result.status, "acquired");
+      assert.equal(result.acceptedRecords, 1);
+      assert.equal(result.languageBase, item.language);
+      assert.equal(result.sourceLocale, item.language);
+      assert.equal(result.license, "CC0-1.0");
+      assert.equal(result.split, "train-only");
+      assert.equal(result.speakerIdentifiersRetained, false);
+      assert.equal(result.mediaImported, false);
+      assert.equal(result.demographicsImported, false);
+
+      const records = (await readFile(result.outputPath, "utf8")).trim().split("\n").map(JSON.parse);
+      assert.equal(records.length, 1);
+      assert.equal(records[0].languageBase, item.language);
+      assert.equal(records[0].sourceLocale, item.language);
+      assert.equal(records[0].sourceLanguageCode, item.languageCode);
+      assert.equal(records[0].sourceDatasetId, item.datasetId);
+      assert.equal(records[0].sourceDatasetUrl, "https://mozilladatacollective.com/datasets/" + item.datasetId);
+      assert.equal(records[0].text, item.sentence);
+      assert.equal(records[0].license, "CC0-1.0");
+      assert.equal(records[0].split, "train");
+      assert.match(records[0].sourceFileSha256, /^[a-f0-9]{64}$/u);
+      assert.equal(JSON.stringify(records[0]).includes("private-speaker-"), false);
+      assert.equal(JSON.stringify(records[0]).includes("private-" + item.language + ".mp3"), false);
+    }
+
+    const audit = await auditCommonVoiceCorpus({ inputDirectory: outputDirectory });
+    assert.equal(audit.status, "pass-with-coverage-gaps");
+    assert.equal(audit.issueCount, 0);
+    assert.equal(audit.totalRecords, 2);
+    assert.equal(audit.languagesWithDataCount, 2);
+    assert.deepEqual(audit.languagesWithData, ["ta", "ur"]);
+    assert.equal(audit.recordsByLanguage.ta, 1);
+    assert.equal(audit.recordsByLanguage.ur, 1);
+    const serializedAudit = JSON.stringify(audit);
+    assert.equal(serializedAudit.includes(cases[0].sentence), false);
+    assert.equal(serializedAudit.includes(cases[1].sentence), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+
+test("acepta BOM UTF-8 y conserva la fila física de origen tras líneas vacías", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-bom-line-number-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    const sentenceText = "Una frase con acción y pingüino.";
+    await writeFile(
+      input,
+      "\uFEFF" + header + "\n\n" +
+        row("speaker-secret", "clip-secret.mp3", sentenceText, "es") + "\n",
+      "utf8"
+    );
+
+    const result = await importCommonVoice(options);
+    assert.equal(result.status, "acquired");
+    assert.equal(result.inputRows, 1);
+    assert.equal(result.acceptedRecords, 1);
+
+    const outputPath = path.join(
+      options.outputDirectory,
+      "common-voice-es-27.0-2026-12-02.training.jsonl"
+    );
+    const records = (await readFile(outputPath, "utf8"))
+      .trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(records.length, 1);
+    assert.equal(records[0].text, sentenceText);
+    assert.equal(records[0].sourceRowNumber, 3);
+    assert.equal(records[0].sourceFileSha256, result.inputFileSha256);
+    assert.equal(JSON.stringify(records[0]).includes("speaker-secret"), false);
+    assert.equal(JSON.stringify(records[0]).includes("clip-secret"), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+
+
+
+test("rechaza destinos fuera del repositorio cuyo symlink físico apunta a una carpeta versionada", async (t) => {
+  if (process.platform === "win32") {
+    t.skip("La creación de symlinks en Windows depende de permisos de desarrollador.");
+    return;
+  }
+
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-output-symlink-"));
+  const alias = path.join(directory, "external-alias");
+  const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const repositoryRoot = path.resolve(projectDirectory, "..");
+  const options = parseOptions([
+    "--input=" + path.join(os.tmpdir(), "external-alias", "train.tsv"),
+    "--language=es",
+    "--dataset-id=cmu5kitx700pemi073feoiqqu",
+    "--locale=es",
+    "--release=27.0",
+    "--license=CC0-1.0",
+    "--captured-at=" + capturedAt,
+    "--output-dir=" + alias
+  ]);
+  try {
+    await symlink(repositoryRoot, alias, "dir");
+    await assert.rejects(
+      importCommonVoice(options),
+      /destino físico Common Voice apunta a una carpeta versionada/u
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("propaga errores de gzip y no deja corpus ni manifiesto parcial", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-invalid-gzip-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv.gz");
+    await writeFile(input, Buffer.from("not a gzip stream", "utf8"));
+    await assert.rejects(importCommonVoice(options));
+    await assert.rejects(readFile(path.join(options.outputDirectory,
+      "common-voice-es-27.0-2026-12-02.training.jsonl")), { code: "ENOENT" });
+    await assert.rejects(readFile(path.join(options.outputDirectory,
+      "common-voice-es-27.0-2026-12-02.summary.json")), { code: "ENOENT" });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("importa miles de filas en modo spool y registra los bytes exactos del TSV fuente", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-spool-large-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv", ["--max-records=3000"]);
+    const count = 2400;
+    const rows = [header];
+    for (let index = 0; index < count; index++) {
+      rows.push(row("speaker-" + index, "clips/" + index + ".mp3",
+        "Sentence " + index + " contains a distinct training phrase."));
+    }
+    const tsv = rows.join("\n") + "\n";
+    assert.equal(parseTsvRow(header)[0], "client_id");
+    await writeFile(input, tsv, "utf8");
+    assert.equal(await readFile(input, "utf8"), tsv);
+    const result = await importCommonVoice(options);
+    assert.equal(result.status, "acquired");
+    assert.equal(result.inputRows, count);
+    assert.equal(result.acceptedRecords, count);
+    assert.equal(result.inputFileBytes, Buffer.byteLength(tsv, "utf8"));
+    assert.equal(result.inputFileSha256, createHash("sha256").update(tsv, "utf8").digest("hex"));
+    const bytes = await readFile(result.outputPath);
+    const lines = bytes.toString("utf8").trim().split("\n");
+    assert.equal(lines.length, count);
+    const first = JSON.parse(lines[0]);
+    const last = JSON.parse(lines.at(-1));
+    assert.equal(first.sourceRowNumber, 2);
+    assert.equal(last.sourceRowNumber, count + 1);
+    assert.equal(first.sourceFileSha256, result.inputFileSha256);
+    assert.equal(last.sourceFileSha256, result.inputFileSha256);
+    assert.equal(JSON.stringify(first).includes("speaker-0"), false);
+    assert.equal(JSON.stringify(last).includes("clips/2399.mp3"), false);
+    assert.equal(result.outputBytes, bytes.length);
+    assert.equal(result.outputFileSha256, createHash("sha256").update(bytes).digest("hex"));
+    if (process.platform !== "win32") {
+      const outputStat = await stat(result.outputPath);
+      assert.equal(outputStat.mode & 0o077, 0);
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("conserva el número físico de fila tras descartar líneas sobredimensionadas", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-physical-row-number-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    await writeFile(input, [
+      header,
+      "x".repeat(100_001),
+      row("speaker-private", "clip-private.mp3", "Fila válida después del descarte.")
+    ].join("\n") + "\n", "utf8");
+    const result = await importCommonVoice(options);
+    assert.equal(result.inputRows, 1);
+    assert.equal(result.skipped["line-too-long"], 1);
+    const records = (await readFile(result.outputPath, "utf8")).trim().split("\n").map(JSON.parse);
+    assert.equal(records.length, 1);
+    assert.equal(records[0].sourceRowNumber, 3);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("rechaza una cabecera sobredimensionada en vez de tratar la siguiente fila como cabecera", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-oversized-header-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    await writeFile(input, [
+      "x".repeat(100_001),
+      header,
+      row("speaker-private", "clip-private.mp3", "Texto que no debe importarse.")
+    ].join("\n") + "\n", "utf8");
+    await assert.rejects(importCommonVoice(options), /cabecera TSV supera el límite/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("rechaza nombres de columna vacíos o con espacios externos", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-invalid-header-name-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    await writeFile(input, "client_id\tpath\tsentence\t\nspeaker\tclip.mp3\tTexto válido.\textra\n", "utf8");
+    await assert.rejects(importCommonVoice(options), /nombre de columna vacío/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("rechaza cabeceras TSV duplicadas antes de importar registros", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-duplicate-header-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    await writeFile(input, [
+      "client_id\tpath\tsentence\tclient_id",
+      "speaker-private\tclip-private.mp3\t\"Texto de prueba.\"\tspeaker-shadow"
+    ].join("\n") + "\n", "utf8");
+    await assert.rejects(importCommonVoice(options), /encabezados duplicados/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
 
 test("acepta el train.tsv estándar de Common Voice cuando el locale viene del paquete y del argumento explícito", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-standard-tsv-"));

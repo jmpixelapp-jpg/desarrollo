@@ -57,7 +57,8 @@ export function buildMultilingualAnnotationCompletionQueue(ledger:MultilingualDo
   if(!Array.isArray(proposition.missingAnnotationChannels)||!proposition.evidence||
    proposition.evidence.projectId!==ledger.projectId||proposition.evidence.documentId!==ledger.documentId||proposition.evidence.revision!==ledger.revision||
    !Number.isSafeInteger(proposition.evidence.start)||!Number.isSafeInteger(proposition.evidence.end)||proposition.evidence.start<0||
-   proposition.evidence.end<=proposition.evidence.start||typeof proposition.evidence.excerpt!=="string"||!proposition.annotationCoverage||
+   proposition.evidence.end<=proposition.evidence.start||typeof proposition.evidence.excerpt!=="string"||
+   proposition.evidence.end-proposition.evidence.start!==proposition.evidence.excerpt.length||!proposition.annotationCoverage||
    proposition.annotationCoverage.predicateFrame!==true)
    throw new TypeError("La evidencia o los canales pendientes no pertenecen al ledger.");
   const coverageKey:Record<MultilingualAnnotationChannel,keyof DocumentInterpretationProposition["annotationCoverage"]>={
@@ -133,7 +134,8 @@ export function reconcileMultilingualAnnotationSubmissions(
   const evidence=receipt.evidence,context=task.evidence;
   const relativeStart=evidence.start-context.start,relativeEnd=evidence.end-context.start;
   if(evidence.projectId!==queue.projectId||evidence.documentId!==queue.documentId||evidence.revision!==queue.revision||
-   !Number.isSafeInteger(evidence.start)||!Number.isSafeInteger(evidence.end)||relativeStart<0||
+   !Number.isSafeInteger(evidence.start)||!Number.isSafeInteger(evidence.end)||evidence.start<0||evidence.end<=evidence.start||
+   relativeStart<0||
    relativeEnd<=relativeStart||relativeEnd>context.excerpt.length||
    typeof evidence.excerpt!=="string"||context.excerpt.slice(relativeStart,relativeEnd)!==evidence.excerpt||
    evidence.end-evidence.start!==evidence.excerpt.length)

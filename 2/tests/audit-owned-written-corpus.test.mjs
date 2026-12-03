@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -71,6 +72,33 @@ const fakeAcquire = async ({ language, variantTag, text }) => ({
     scriptStatus: language === "en" && variantTag === "en" ? "consistent" : "mismatch",
     directionStatus: "consistent"
   }
+});
+
+
+test("publica SHA-256 por shard calculado sobre los bytes exactos", async () => {
+  await withWorkspace(async dataRoot => {
+    const row = record();
+    const directory = "original-written-fixture";
+    const filename = "sample.jsonl";
+    await writeJsonl(dataRoot, directory, filename, [row]);
+
+    const exactBytes = Buffer.from(JSON.stringify(row) + "\n", "utf8");
+    const expectedSha256 = createHash("sha256").update(exactBytes).digest("hex");
+    const report = await auditOwnedWrittenCorpus({
+      dataRoot,
+      catalog: fixtureCatalog,
+      requireCompleteCatalog: false,
+      writeReport: false
+    });
+
+    assert.equal(report.fileDigestAlgorithm, "SHA-256");
+    assert.equal(report.files.length, 1);
+    assert.equal(report.files[0].path, `${directory}/${filename}`);
+    assert.equal(report.files[0].bytes, exactBytes.byteLength);
+    assert.equal(report.files[0].sha256, expectedSha256);
+    assert.equal(report.privacy.sourceTextIncluded, false);
+    assert.equal(report.privacy.textHashesIncluded, false);
+  });
 });
 
 test("audita el corpus real almacenado: cobertura 30/97, IDs y textos únicos", {

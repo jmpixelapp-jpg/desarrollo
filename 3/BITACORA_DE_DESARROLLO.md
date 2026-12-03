@@ -2204,3 +2204,8 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se reconciliaron los contadores de fixtures del ledger antes de verificar evidencias inválidas y se evita que snapshots compartidos contaminen pruebas posteriores.
 - Los fixtures de abstención ahora reflejan el contrato real: una abstención primaria bloquea la admisión y exige revisión de reemplazo; no se presenta como aceptación ni como revisión pendiente normal.
 - Se amplió la regresión de combinaciones de operadores con dos pistas de modalidad de categoría única, manteniendo alcance semántico sin resolver.
+
+### 2026-12-03 — preparación de integración continua entre áreas
+
+- El workflow del Área 3 ahora compila las áreas 1 y 2 antes de ejecutar test:cross-area; esto satisface las dependencias de los tres tests de integración que importan artefactos upstream en 1/dist e 2/dist.
+- El paquete del Área 2 declara TypeScript como dependencia de desarrollo local para que su build sea reproducible en CI sin depender de herramientas globales.

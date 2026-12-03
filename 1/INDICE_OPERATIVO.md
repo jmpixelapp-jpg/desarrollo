@@ -262,3 +262,12 @@ Se añadieron 60 preguntas directas originales, una de razón/causa (*por qué*)
 
 [DATA-148](docs/DATA_148_SAFE_TRAINING_PROGRESS.md). Área 1 CI: 1.778/1.778 PASS; prueba de privacidad del evento cada 1.000 registros aprobada. La integración cruzada de esa revisión está pendiente.
 
+
+
+## DATA-147 — control de calidad de corpus externo antes de entrenar
+
+[DATA-147](docs/DATA_147_EXTERNAL_CORPUS_QUALITY_AUDIT.md). Analiza mediante el lector streaming verificado el volumen, duplicados, fuentes/licencias, longitudes, diversidad Unicode y escrituras por idioma. El informe es agregado y privado; el pipeline bloquea entrenamiento si el número de filas o SHA-256 no coincide con el manifiesto.
+
+## DATA-149 — candidato de habla espontánea para variante regional
+
+[DATA-149](docs/DATA_149_COMMON_VOICE_SPONTANEOUS_SHARED_TASK_CANDIDATE.md). Se documenta un bundle oficial CC0 con train/dev para 21 locales; `el-CY` queda como candidato regional separado. No descargado, importado ni incorporado al entrenamiento; no aumenta cobertura base 30/30.

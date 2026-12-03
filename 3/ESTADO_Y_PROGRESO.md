@@ -1565,3 +1565,13 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Área 3 aislada, commit `ab571583ec856d80e70ad73505e6ce0dc6bfbd14`: **SUCCESS**, workflow [46874342635](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874342635), **2243/2243**, 0 fallos.
 - Type-check, build y prueba de estrés de 1.200 uniones evento-participante aprobados.
 - La integración Área 2→3 para este commit continúa ejecutándose. La integración 1→2→3 también sigue pendiente; la compilación de las tres áreas se ha completado, pero hay una incidencia de tests en Área 1 fuera del alcance de esta carpeta.
+
+
+## 2026-12-03 — composición de interpretación a escala de proyecto
+
+- Nuevo `multilingual-project-understanding.ts`: ejecuta la comprensión por snapshot y compone un informe de proyecto para lotes ordenados de hasta 1.000 documentos.
+- Conserva el análisis completo por documento, idioma, revisión y offsets UTF-16; no concatena capítulos ni fabrica offsets globales.
+- Reutiliza `analyzeNarrativeDocumentContinuity` con IDs de entidad ya suministrados para detectar recurrencia de personajes entre documentos, excluyendo menciones ambiguas.
+- Separa el orden de presentación del lote de la cronología de la historia; no deduce causas ni identidad por coincidencia de texto.
+- Añade pruebas para continuidad entre capítulos, ambigüedad, proyectos multilingües, IDs duplicados y evidencia de otra revisión.
+- Estado: código y pruebas añadidos; validación CI de la revisión actual pendiente. Los IDs de entidad se consideran upstream y no se certifica correferencia humana.

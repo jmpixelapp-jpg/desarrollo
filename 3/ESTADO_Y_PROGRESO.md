@@ -1574,3 +1574,13 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Se añadió composición por proyecto de hasta 1.000 snapshots con continuidad interdocumental basada en IDs upstream y exclusión de menciones ambiguas.
 - Se preservan documentId, revisión y offsets UTF-16 por capítulo; el orden del lote no se confunde con cronología y no se inventan causas intercapítulo.
 - Estado: implementación y pruebas añadidas; pendiente CI final de Área 3 y de integración Área 2→3. No se declara comprensión humana validada en 30 idiomas.
+
+
+## 2026-12-03 — integración completa de contexto documental y de proyecto fusionada
+
+- PR #147 fusionado en `main`, commit `79348ccfcc2c466546c7f9aeeb966da687c20c5d`.
+- Área 3: **SUCCESS**, workflow [47186298005](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47186298005), type-check/build y suite **2378/2378**, 0 fallos.
+- Integración Área 2→3: **SUCCESS**, workflow [47186298041](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47186298041), compilación de ambas áreas, suites, auditoría QA 30 idiomas/97 variantes e integración real aprobadas.
+- Integración transversal 1→2→3: **FAILURE** únicamente en la suite de Área 1, prueba `segmentación canónica aplica léxicos distintos a bloques mixed por variante`; las compilaciones independientes de Áreas 1, 2 y 3 y el paso de borradores sintéticos 30 idiomas sí finalizaron correctamente. Esta incidencia queda fuera de COMPRENSIÓN-30/Área 3 y no se declara verde.
+- Alcance integrado: acontecimientos y temporalidad locales, coaparición de entidades, grafo contextual, hipótesis causales, candidatos de hablante, corroboración pronominal y continuidad de personajes entre documentos con IDs upstream.
+- Límite explícito: los resultados siguen siendo candidatos trazables; no acreditan comprensión humana general, resolución automática de identidad ni validación gold nativa en los 30 idiomas.

@@ -1,5 +1,10 @@
 # DATA-111 — generación reproducible de la cola de revisión CJK
 
+## DATA-114 — evidencia de revisión por variante regional
+
+El minero v6 de Área 2 conserva los agregados `languages` y añade `byTag` para los 13 tags zh/ja/th. La cola de revisión también conserva `byTag`, con train/holdout y candidatos separados para cada variante; valida las sumas por tag, idioma y total de documentos. La misma superficie presente en `zh-Hans` y `zh-Hant` mantiene evidencias separadas. No se exponen pasajes ni IDs y no existe inserción automática al léxico. Ficha: `DATA_114_CJK_REVIEW_EVIDENCE_BY_VARIANT_TAG.md`.
+
+
 ## Objetivo
 
 Convertir el reporte completo de mine:cjk-residual-candidates en una cola legible y revisable, unificando las propuestas del canal de n-gramas de límites exactos y el canal de palabras completas ICU por superficie. No se copian rutas del corpus, IDs, hashes ni pasajes originales.

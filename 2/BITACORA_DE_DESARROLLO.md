@@ -3527,3 +3527,13 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - Comando: `npm run prepare:cjk-regional-supplement`. El preparador incluye DATA-101 en deduplicación previa, no incluye DATA-102 consigo mismo, valida cobertura exacta de diez tags y ejecuta `acquireSourceText` en todos los registros.
 - Integración CI modificada para ejecutar DATA-101 + DATA-102 y luego la minería CJK. Resultado final de esa ejecución pendiente de documentar cuando GitHub cierre el workflow.
 - Procedencia: escritura original asistida por IA, no humana/no gold; no cambia gates.
+
+
+## 2026-12-03 — DATA-101 / DATA-102: adquisición CJK y minería CI confirmadas
+
+- **DATA-101:** 9/9 escritos originales CJK completos, 0 parciales; 6.299 puntos de código, 5.548 grafemas, 1.742 unidades, 4.073 grafemas no resueltos; 0 mismatch de escritura/dirección; deduplicación contra 2.746 documentos anteriores.
+- **DATA-102:** 10/10 escritos regionales completos, 0 parciales; diez tags exactos (ocho zh, ja-JP y th-TH); 4.892 puntos de código, 4.632 grafemas, 1.411 unidades, 3.448 grafemas no resueltos; 0 mismatch; deduplicación contra 2.755 documentos anteriores.
+- **CI:** [Área 2→3 #47042589219](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47042589219), success. Área 2 1.100/1.100, auditoría QA success, Área 3 2.303/2.303 e integración 16/16.
+- **Minero:** 386 documentos; zh 264 (219 train /45 holdout), ja 61 (53/8), th 61 (42/19). Candidatos elegibles 3/9/78. Los filtros redujeron residuos gramaticales chinos y finales flexivos japoneses. Tailandés aún contiene fragmentos; revisión obligatoria y ninguna inserción automática al léxico.
+- **Informe persistido:** `reports/data101-data102-cjk-acquisition-ci.json`.
+- Procedencia IA asistida, no humana/no gold; ningún gate cambia; interpretación continúa bloqueada.

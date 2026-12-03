@@ -159,3 +159,12 @@ Límites: solo se cubren subordinadas pospuestas con conectores de una palabra d
 ### Validación y métricas de 0.16.0
 
 La ejecución CI `47078690483` terminó con `success` sobre el commit `dd2fe0e82a1d49c1e4cb713441028812879ef00a`. Pasaron el typecheck, las pruebas unitarias y de muestras de Área 3, el análisis de las 90 muestras y la integración transversal con Áreas 1 y 2. El analizador ahora agrega los candidatos por relación (`independent`, `coordinated`, `subordinate`) en el resumen global del informe. Las cifras se calculan solo sobre las muestras con interpretación disponible; los 26 idiomas restantes continúan en abstención explícita. Las muestras siguen siendo borradores sintéticos no revisados por humanos, no un corpus empírico ni una validación de comprensión.
+
+
+## Sexta tanda de implementación — subordinantes pluriverbales franceses (0.17.0)
+
+Se amplía el inventario francés de subordinación pospuesta con los conectores pluriverbales `parce que` y `bien que`. La detección conserva la frase conectiva completa como evidencia con offsets exactos, en lugar de dividirla en palabras independientes. Se añaden regresiones para ambas construcciones y para negación francesa `ne...pas` dentro de una subordinada causal, verificando que la polaridad no se propague a la cláusula principal.
+
+Esta tanda sigue siendo segmentación léxica conservadora: no demuestra que la subordinada sea causal o concesiva en todos los contextos, no analiza subordinación antepuesta ni resuelve ambigüedades, citas, elipsis o sintaxis francesa general. La evidencia registra el conector literal y la relación subordinada candidata, no una interpretación semántica adjudicada.
+
+La validación de la revisión 0.17.0 queda pendiente de CI sobre el HEAD actualizado. Las cifras históricas de los borradores sintéticos no se reutilizan como evidencia de esta ampliación.

@@ -4,7 +4,8 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
-  auditTatoebaCorpus
+  auditTatoebaCorpus,
+  parseAuditOptions
 } from "../scripts/audit-tatoeba-corpus.mjs";
 import {
   loadSourceRegistry,
@@ -21,6 +22,25 @@ const sample = {
   owner: "sample_contributor",
   is_unapproved: false
 };
+
+test("el CLI auditor Tatoeba rechaza opciones duplicadas y valores vacíos", () => {
+  assert.throws(
+    () => parseAuditOptions(["--input-dir=/private/a", "--input-dir=/private/b"]),
+    /Opción repetida: --input-dir/u
+  );
+  assert.throws(
+    () => parseAuditOptions(["--summary=/private/a.summary.json", "--summary=/private/b.summary.json"]),
+    /Opción repetida: --summary/u
+  );
+  assert.throws(
+    () => parseAuditOptions(["--help", "--help"]),
+    /Opción repetida: --help/u
+  );
+  assert.throws(
+    () => parseAuditOptions(["--input-dir="]),
+    /vacío/u
+  );
+});
 
 test("429 se reintenta, la paginación conserva la URL real y la cobertura se mide por los 30 idiomas", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-regression-"));

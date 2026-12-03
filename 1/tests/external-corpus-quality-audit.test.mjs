@@ -150,6 +150,81 @@ test("la lectura de manifiesto verificado se completa antes de escribir el infor
   }
 });
 
+test("la publicación concurrente sin --overwrite conserva un único informe y no deja temporales", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "external-corpus-quality-race-"));
+  const outputPath = path.join(directory, "quality-report.json");
+  const manifestPath = path.join(directory, "manifest.json");
+  const options = parseExternalCorpusQualityOptions([
+    "--manifest=" + manifestPath,
+    "--output=" + outputPath
+  ]);
+  const consumeExternalTrainingRecords = async (_input, onRecord) => {
+    await Promise.resolve();
+    await onRecord(record("en", "eng", "One report wins atomically."));
+    return {
+      status: "consumed",
+      recordCount: 1,
+      fileCount: 1,
+      totalVerifiedBytes: 32,
+      manifestSha256
+    };
+  };
+
+  try {
+    const attempts = await Promise.allSettled(
+      Array.from({ length: 8 }, () => auditExternalCorpusQuality(options, {
+        consumeExternalTrainingRecords,
+        generatedAt: "2026-12-03T00:00:00.000Z"
+      }))
+    );
+    assert.equal(attempts.filter((item) => item.status === "fulfilled").length, 1);
+    assert.equal(attempts.filter((item) => item.status === "rejected").length, 7);
+    assert.ok(attempts.filter((item) => item.status === "rejected")
+      .every((item) => /informe ya existe/u.test(item.reason.message)));
+    const report = JSON.parse(await readFile(outputPath, "utf8"));
+    assert.equal(report.totals.recordsAnalyzed, 1);
+    assert.deepEqual(await readdir(directory), ["quality-report.json", "manifest.json"].sort());
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("solo --overwrite permite reemplazar un informe de calidad existente", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "external-corpus-quality-overwrite-"));
+  const outputPath = path.join(directory, "quality-report.json");
+  const options = parseExternalCorpusQualityOptions([
+    "--manifest=" + path.join(directory, "manifest.json"),
+    "--output=" + outputPath
+  ]);
+  try {
+    await writeFile(outputPath, "preserve-existing-output", "utf8");
+    const dependencies = {
+      consumeExternalTrainingRecords: async (_input, onRecord) => {
+        await onRecord(record("es", "spa", "Informe nuevo."));
+        return {
+          status: "consumed",
+          recordCount: 1,
+          fileCount: 1,
+          totalVerifiedBytes: 20,
+          manifestSha256
+        };
+      }
+    };
+    await assert.rejects(
+      auditExternalCorpusQuality(options, dependencies),
+      /informe ya existe/u
+    );
+    assert.equal(await readFile(outputPath, "utf8"), "preserve-existing-output");
+
+    const result = await auditExternalCorpusQuality({ ...options, overwrite: true }, dependencies);
+    assert.equal(result.status, "analyzed");
+    const report = JSON.parse(await readFile(outputPath, "utf8"));
+    assert.equal(report.languages[0].languageBase, "es");
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("bloquea resultados incompletos del lector y no crea un informe parcial", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "external-corpus-quality-block-"));
   const outputPath = path.join(directory, "quality-report.json");

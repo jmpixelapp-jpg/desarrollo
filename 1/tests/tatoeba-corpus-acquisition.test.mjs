@@ -86,6 +86,15 @@ test("rechaza opciones CLI repetidas para impedir que se sobrescriba silenciosam
   );
 });
 
+test("rechaza también flags CLI repetidos antes de iniciar la adquisición", () => {
+  for (const flag of ["--dry-run", "--overwrite", "--cc0-only", "--resume", "--help"]) {
+    assert.throws(
+      () => parseOptions([flag, flag]),
+      new RegExp("Opción duplicada: " + flag.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u")
+    );
+  }
+});
+
 test("bloquea destinos Tatoeba versionados y permite raíces privadas explícitas", () => {
   const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const repositoryRoot = path.resolve(projectDirectory, "..");

@@ -4,8 +4,8 @@
  * Reads text only in memory through the verified streaming reader and writes
  * aggregate language/source/license/script/length statistics only.
  */
-import { createHash } from "node:crypto";
-import { access, mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import { link, mkdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { consumeExternalTrainingRecords } from "./read-external-training-manifest.mjs";
@@ -294,20 +294,35 @@ export function finalizeExternalCorpusQualityReport(accumulator, options = {}) {
 
 async function writeReportAtomically(targetPath, serialized, overwrite) {
   await mkdir(path.dirname(targetPath), { recursive: true });
-  try {
-    await access(targetPath);
-    if (!overwrite) throw new Error("El informe ya existe; usa --overwrite para reemplazarlo.");
-  } catch (error) {
-    if (error?.code !== "ENOENT") throw error;
+  const nonce = process.pid + "-" + randomUUID();
+  const temporaryPath = targetPath + ".tmp-" + nonce;
+  const backupPath = targetPath + ".backup-" + nonce;
+  await writeFile(temporaryPath, serialized, {
+    encoding: "utf8",
+    flag: "wx",
+    mode: 0o600
+  });
+
+  if (!overwrite) {
+    // A same-directory hard link publishes the complete file atomically and
+    // fails with EEXIST instead of replacing a report created by another run.
+    try {
+      await link(temporaryPath, targetPath);
+    } catch (error) {
+      if (error?.code === "EEXIST") {
+        throw new Error("El informe ya existe; usa --overwrite para reemplazarlo.", { cause: error });
+      }
+      throw error;
+    } finally {
+      await rm(temporaryPath, { force: true });
+    }
+    return;
   }
 
-  const temporaryPath = targetPath + ".tmp-" + process.pid;
-  const backupPath = targetPath + ".backup-" + process.pid;
-  await writeFile(temporaryPath, serialized, { encoding: "utf8", flag: "wx" });
   try {
     await rename(temporaryPath, targetPath);
   } catch (error) {
-    if (!overwrite || !["EEXIST", "EPERM", "ENOTEMPTY"].includes(error?.code)) {
+    if (!["EEXIST", "EPERM", "ENOTEMPTY"].includes(error?.code)) {
       await rm(temporaryPath, { force: true });
       throw error;
     }

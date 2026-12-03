@@ -230,6 +230,7 @@ export function parseOptions(args) {
   const flags = new Set();
   for (const arg of args) {
     if (arg === "--dry-run" || arg === "--overwrite" || arg === "--cc0-only" || arg === "--resume" || arg === "--help") {
+      if (flags.has(arg)) throw new TypeError("Opción duplicada: " + arg);
       flags.add(arg);
       continue;
     }

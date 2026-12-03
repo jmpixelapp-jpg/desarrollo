@@ -98,13 +98,18 @@ function validateRecord(record, languageByBase, seenIds, seenHashes, duplicateTe
 
 export function parseAuditOptions(args) {
   const options = { inputDirectory: DEFAULT_INPUT_DIRECTORY, summaryPath: null, help: false };
+  const seen = new Set();
   for (const arg of args) {
     if (arg === "--help") {
+      if (seen.has("help")) throw new TypeError("Opción repetida: --help");
+      seen.add("help");
       options.help = true;
       continue;
     }
     const match = /^--(input-dir|summary)=(.*)$/u.exec(arg);
-    if (!match) throw new TypeError("Argumento no reconocido: " + arg);
+    if (!match || !match[2].trim()) throw new TypeError("Argumento no reconocido o vacío: " + arg);
+    if (seen.has(match[1])) throw new TypeError("Opción repetida: --" + match[1]);
+    seen.add(match[1]);
     if (match[1] === "input-dir") options.inputDirectory = path.resolve(match[2]);
     else options.summaryPath = path.resolve(match[2]);
   }

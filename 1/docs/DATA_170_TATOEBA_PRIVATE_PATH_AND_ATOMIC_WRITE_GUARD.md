@@ -14,7 +14,8 @@ El importador Tatoeba aceptaba `--output-dir` como ruta libre y el escritor temp
 - `scripts/acquire-tatoeba-corpus.mjs` comprueba que el destino esté fuera de la raíz del repositorio o dentro de `1/data/external-corpus/acquired/`, que está excluida de Git.
 - La comprobación se repite físicamente resolviendo el ancestro existente (`realpath`) antes y después de crear el directorio, para detectar enlaces simbólicos que redirijan desde una ruta aparentemente externa hacia carpetas versionadas.
 - `parseOptions` rechaza destinos versionados antes de iniciar la adquisición.
-- El parser rechaza una opción CLI repetida. Así, `--languages=ta --languages=ur` ya no sustituye silenciosamente la primera selección.
+- El parser de adquisición rechaza tanto opciones con valor repetidas como flags duplicadas (`--dry-run`, `--overwrite`, `--cc0-only`, `--resume`, `--help`). Así, ninguna selección o modo de escritura se sustituye silenciosamente.
+- El parser del auditor Tatoeba también rechaza `--input-dir`, `--summary` y `--help` duplicados, además de valores vacíos, para evitar auditorías ambiguas.
 - `loadSourceRegistry` verifica códigos base, ISO 639-3 y códigos propios de Tatoeba únicos y válidos. Un mapeo especial diferente del ISO, como Persian `fas -> pes`, debe explicar la correspondencia mediante `mappingNote`.
 - `atomicWrite` crea temporales con `flag: "wx"` y modo POSIX `0600`; no sigue un temporal preexistente, evita sobrescribirlo y limita la lectura de los ficheros nuevos al propietario en sistemas POSIX.
 
@@ -23,7 +24,7 @@ El importador Tatoeba aceptaba `--output-dir` como ruta libre y el escritor temp
 `tests/tatoeba-corpus-acquisition.test.mjs` añade pruebas para:
 - rechazo de rutas versionadas y aceptación de la raíz privada excluida de Git o de una ruta privada externa;
 - rechazo de un enlace simbólico externo cuya ruta física termina en el repositorio, antes de hacer llamadas HTTP;
-- rechazo de opciones CLI repetidas;
+- rechazo de opciones CLI repetidas, incluidos flags duplicados y opciones del auditor repetidas;
 - códigos de fuente Tatoeba duplicados y mapeos especiales sin explicación;
 - fallo seguro cuando existe un enlace simbólico con el nombre del archivo temporal, comprobando que el archivo destino no cambia;
 - permisos `0600` en los ficheros nuevos de corpus y resumen en sistemas POSIX.

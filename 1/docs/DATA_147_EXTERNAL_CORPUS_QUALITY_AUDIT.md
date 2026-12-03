@@ -24,7 +24,7 @@ La salida predeterminada se guarda en `quality-reports/` junto al directorio `tr
 - El analizador consume exclusivamente `consumeExternalTrainingRecords`, que verifica los hashes de todos los archivos del manifiesto antes de emitir registros.
 - El proceso exige que el lector termine con estado `consumed`, que coincida el número exacto de registros y que el SHA-256 del manifiesto sea válido.
 - Si la lectura se interrumpe o el total no coincide, no se escribe informe.
-- El fichero de salida se publica mediante escritura temporal y renombrado; no se sobrescribe salvo que se indique `--overwrite`.
+- El temporal se crea con `flag: "wx"`, nombre aleatorio y modo POSIX `0600`. Sin `--overwrite`, el archivo completo se publica mediante `link()` atómico en el mismo directorio: si dos procesos compiten, solo uno crea el destino y los demás fallan con `EEXIST` sin reemplazarlo. Con `--overwrite`, se utiliza `rename()` atómico y una ruta de respaldo para la compatibilidad Windows.
 
 ## Privacidad
 
@@ -38,7 +38,7 @@ DATA-147 no crea particiones validation/test, no aprueba datos como gold, no mez
 
 ## Pruebas añadidas
 
-`tests/external-corpus-quality-audit.test.mjs` cubre escrituras latinas, cirílicas, griegas, árabes, hebreas, devanagari, bengalí, tamil, tailandés, han, hiragana, katakana y hangul; agrega métricas; verifica la privacidad de la serialización; simula una lectura verificada completa; bloquea el lector incompleto y destinos versionados.
+`tests/external-corpus-quality-audit.test.mjs` cubre escrituras latinas, cirílicas, griegas, árabes, hebreas, devanagari, bengalí, tamil, tailandés, han, hiragana, katakana y hangul; agrega métricas; verifica la privacidad de la serialización; simula una lectura verificada completa; bloquea el lector incompleto y destinos versionados; además, compite con varias publicaciones concurrentes sin `--overwrite` y verifica que no se reemplaza un informe existente.
 
 
 ## Próximo ensayo 30 × hasta 4.000 — activación controlada

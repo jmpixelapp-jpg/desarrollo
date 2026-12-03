@@ -137,7 +137,10 @@ export function reconcileMultilingualAnnotationSubmissions(
    !Number.isSafeInteger(evidence.start)||!Number.isSafeInteger(evidence.end)||evidence.start<0||evidence.end<=evidence.start||
    relativeStart<0||
    relativeEnd<=relativeStart||relativeEnd>context.excerpt.length||
-   typeof evidence.excerpt!=="string"||context.excerpt.slice(relativeStart,relativeEnd)!==evidence.excerpt||
+   !isWellFormedUtf16(context.excerpt)||!isCodePointBoundary(context.excerpt,relativeStart)||
+   !isCodePointBoundary(context.excerpt,relativeEnd)||
+   typeof evidence.excerpt!=="string"||!isWellFormedUtf16(evidence.excerpt)||
+   context.excerpt.slice(relativeStart,relativeEnd)!==evidence.excerpt||
    evidence.end-evidence.start!==evidence.excerpt.length)
    throw new RangeError("La evidencia del recibo no coincide exactamente con el span contextual de la tarea.");
   const annotators=annotatorByTask.get(receipt.taskId)??new Set<string>();
@@ -166,8 +169,10 @@ export function reconcileMultilingualAnnotationSubmissions(
    "Este informe es una reconciliación en memoria; no persiste recibos ni modifica el ledger de origen."])});
 }
 function nArrayLength(value:unknown):number{return Array.isArray(value)?value.length:0;}
+function isWellFormedUtf16(value:string):boolean{for(let i=0;i<value.length;i++){const unit=value.charCodeAt(i);if(unit>=0xd800&&unit<=0xdbff){if(i+1>=value.length)return false;const next=value.charCodeAt(i+1);if(next<0xdc00||next>0xdfff)return false;i++;}else if(unit>=0xdc00&&unit<=0xdfff)return false;}return true;}
+function isCodePointBoundary(value:string,offset:number):boolean{if(!Number.isSafeInteger(offset)||offset<0||offset>value.length)return false;if(offset===0||offset===value.length)return true;const before=value.charCodeAt(offset-1),after=value.charCodeAt(offset);return !(before>=0xd800&&before<=0xdbff&&after>=0xdc00&&after<=0xdfff);}
 function same(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
-function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&s.text.slice(e.start,e.end)===e.excerpt;}
+function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&typeof s.text==="string"&&isWellFormedUtf16(s.text)&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&isCodePointBoundary(s.text,e.start)&&isCodePointBoundary(s.text,e.end)&&typeof e.excerpt==="string"&&isWellFormedUtf16(e.excerpt)&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**
  * Builds a document-local ledger from independently audited annotations.
  * It composes results but does not generate semantic interpretations or fill gaps.

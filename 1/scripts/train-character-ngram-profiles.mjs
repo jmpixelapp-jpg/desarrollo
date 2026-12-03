@@ -180,8 +180,8 @@ export function addCharacterNgramRecord(accumulator, record) {
     const counts = bucket.counts.get(order);
     for (let index = 0; index + order <= characters.length; index++) {
       const gram = characters.slice(index, index + order).join("");
-      const key = hashCharacterNgram(order, gram);
-      counts.set(key, (counts.get(key) ?? 0) + 1);
+      // Count literal grams only in memory; hash each distinct gram once at finalization.
+      counts.set(gram, (counts.get(gram) ?? 0) + 1);
     }
   }
 
@@ -191,7 +191,12 @@ export function addCharacterNgramRecord(accumulator, record) {
 }
 
 function finalizeOrder(order, counts) {
-  const sorted = [...counts.entries()].sort(([left], [right]) => left.localeCompare(right));
+  const hashedCounts = new Map();
+  for (const [gram, count] of counts.entries()) {
+    const key = hashCharacterNgram(order, gram);
+    hashedCounts.set(key, (hashedCounts.get(key) ?? 0) + count);
+  }
+  const sorted = [...hashedCounts.entries()].sort(([left], [right]) => left.localeCompare(right));
   return {
     order,
     totalNgrams: sorted.reduce((sum, [, count]) => sum + count, 0),

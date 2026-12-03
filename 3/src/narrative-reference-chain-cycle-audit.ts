@@ -62,10 +62,10 @@ export function auditNarrativeReferenceChainCycles(input:{readonly chains:Narrat
  for(let i=finish.length-1;i>=0;i--){const root=finish[i]!;if(assigned.has(root))continue;const component:string[]=[],stack=[root];assigned.add(root);while(stack.length){const node=stack.pop()!;component.push(node);for(const next of reverse.get(node)??[]){if(!assigned.has(next)){assigned.add(next);stack.push(next);}}}component.sort();components.push(component);}
  const componentByEntity=new Map<string,number>();
  components.forEach((component,index)=>component.forEach(entityId=>componentByEntity.set(entityId,index)));
- const internalClaims=components.map(()=>[] as string[]);
- for(const edge of edges){const component=componentByEntity.get(edge.source);if(component!==undefined&&component===componentByEntity.get(edge.target))internalClaims[component]!.push(edge.claim.claimId);}
+ const internalClaims=components.map(()=>[] as string[]),selfLoopComponents=new Set<number>();
+ for(const edge of edges){const component=componentByEntity.get(edge.source);if(component!==undefined&&component===componentByEntity.get(edge.target)){internalClaims[component]!.push(edge.claim.claimId);if(edge.source===edge.target)selfLoopComponents.add(component);}}
  const cycles:NarrativeReferenceChainCycle[]=[];
- for(let i=0;i<components.length;i++){const component=components[i]!,claimIds=internalClaims[i]!;if(component.length>1||edges.some(e=>e.source===component[0]&&e.target===component[0])){cycles.push(Object.freeze({entityIds:Object.freeze(component),claimIds:Object.freeze(claimIds.sort()),cycleKind:"directed-cycle",reviewStatus:"structural-cycle-not-semantic-contradiction"}));}}
+ for(let i=0;i<components.length;i++){const component=components[i]!,claimIds=internalClaims[i]!;if(component.length>1||selfLoopComponents.has(i)){cycles.push(Object.freeze({entityIds:Object.freeze(component),claimIds:Object.freeze(claimIds.sort()),cycleKind:"directed-cycle",reviewStatus:"structural-cycle-not-semantic-contradiction"}));}}
  cycles.sort((a,b)=>a.entityIds[0]!.localeCompare(b.entityIds[0]!));
  const pairMap=new Map<string,{low:string;high:string;forward:string[];reverse:string[];kinds:Set<string>}>();
  for(const e of edges){const low=e.source<e.target?e.source:e.target,high=e.source<e.target?e.target:e.source,key=JSON.stringify([low,high]);let p=pairMap.get(key);if(!p){p={low,high,forward:[],reverse:[],kinds:new Set()};pairMap.set(key,p);}if(e.source===low)p.forward.push(e.claim.claimId);else p.reverse.push(e.claim.claimId);p.kinds.add(e.claim.relationKind);}

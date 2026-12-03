@@ -690,6 +690,7 @@ export type {
 
 
 export {
+  createCharacterNgramProfileScorer,
   scoreCharacterNgramProfileEvidence,
   scoreCharacterNgramProfileJsonEvidence,
   sha256Utf8,
@@ -702,6 +703,8 @@ export {
   MAX_CHARACTER_NGRAM_PROFILE_JSON_BYTES
 } from "./character-ngram-profile-evidence.js";
 export type {
+  CharacterNgramProfileScorerSession,
+  CharacterNgramProfileScorerCreation,
   CharacterNgramEvidenceLimits,
   CharacterNgramEvidenceCandidate,
   CharacterNgramProfileEvidenceSuccess,

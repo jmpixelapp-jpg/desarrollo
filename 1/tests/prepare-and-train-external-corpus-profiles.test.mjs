@@ -1,0 +1,114 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import {
+  parsePreparationOptions
+} from "../scripts/prepare-private-external-training-data.mjs";
+import {
+  prepareAndTrainExternalCorpusProfiles
+} from "../scripts/prepare-and-train-external-corpus-profiles.mjs";
+
+test("adquiere, audita, verifica y entrena perfiles de los 30 idiomas sin guardar frases en el modelo", async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "external-profile-pipeline-"));
+  let sentenceId = 990000;
+  const options = parsePreparationOptions([
+    "--output-root=" + outputRoot,
+    "--languages=all",
+    "--max-per-language=1",
+    "--page-size=10",
+    "--delay-ms=0",
+    "--cc0-only"
+  ]);
+  try {
+    const result = await prepareAndTrainExternalCorpusProfiles(options, {
+      capturedAt: "2026-12-02T13:00:00.000Z",
+      fetchImpl: async (input) => {
+        const language = new URL(input).searchParams.get("lang");
+        return {
+          ok: true,
+          json: async () => ({
+            data: [{
+              id: sentenceId++,
+              text: "A private training fixture for " + language + ".",
+              lang: language,
+              license: "CC0 1.0",
+              owner: "pipeline-fixture",
+              is_unapproved: false
+            }],
+            paging: { has_next: false }
+          })
+        };
+      }
+    });
+
+    assert.equal(result.status, "prepared-and-trained");
+    assert.equal(result.trainingExecuted, true);
+    assert.equal(result.neuralModelTrained, false);
+    assert.equal(result.modelKind, "statistical-character-ngram-profile");
+    assert.equal(result.coverage.languagesTrained, 30);
+    assert.equal(result.preparation.reader.recordsRead, 30);
+    assert.equal(result.training.readerRecordsVerified, 30);
+    assert.equal(result.training.recordsUsedForTraining, 30);
+    assert.equal(result.training.manifestSha256, result.preparation.manifest.sha256);
+    assert.match(result.training.modelSha256, /^[a-f0-9]{64}$/u);
+    assert.equal(result.training.rawSentencesStored, false);
+    assert.equal(result.training.ngramStringsStored, false);
+    assert.equal(Object.keys(result.training.recordsByLanguage).length, 30);
+    assert.equal(JSON.stringify(result).includes("A private training fixture"), false);
+
+    const serialized = await readFile(result.training.outputPath, "utf8");
+    assert.equal(serialized.includes("A private training fixture"), false);
+    const model = JSON.parse(serialized);
+    assert.equal(model.languageCount, 30);
+    assert.equal(model.totalRecords, 30);
+    assert.equal(model.manifestSha256, result.preparation.manifest.sha256);
+    assert.equal(model.languages.find((item) => item.languageBase === "fa").recordCount, 1);
+  } finally {
+    await rm(outputRoot, { recursive: true, force: true });
+  }
+});
+
+test("no entrena cuando la preparación o auditoría no supera sus puertas", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "external-profile-blocked-"));
+  let trainingCalls = 0;
+  const options = parsePreparationOptions(["--output-root=" + root, "--languages=en"]);
+  try {
+    const result = await prepareAndTrainExternalCorpusProfiles(options, {
+      preparePrivateExternalTrainingData: async () => ({
+        status: "blocked-audit",
+        manifest: null,
+        reader: null
+      }),
+      trainCharacterNgramProfiles: async () => {
+        trainingCalls++;
+        throw new Error("no debe entrenar");
+      }
+    });
+    assert.equal(result.status, "blocked-before-training");
+    assert.equal(result.trainingExecuted, false);
+    assert.equal(trainingCalls, 0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("el modo dry-run no crea ni entrena perfiles", async () => {
+  const root = path.join(os.tmpdir(), "external-profile-dry-run-" + process.pid);
+  let trainingCalls = 0;
+  const options = parsePreparationOptions([
+    "--output-root=" + root,
+    "--languages=all",
+    "--dry-run"
+  ]);
+  const result = await prepareAndTrainExternalCorpusProfiles(options, {
+    trainCharacterNgramProfiles: async () => {
+      trainingCalls++;
+      throw new Error("dry-run no debe entrenar");
+    }
+  });
+  assert.equal(result.status, "dry-run");
+  assert.equal(result.trainingExecuted, false);
+  assert.equal(trainingCalls, 0);
+});

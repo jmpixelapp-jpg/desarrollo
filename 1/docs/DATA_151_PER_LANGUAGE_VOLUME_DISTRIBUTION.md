@@ -31,3 +31,8 @@ La suite de pipeline comprueba los cuatro extremos y bandas con una muestra de u
 
 - Carpeta 1 [#47032177726](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032177726): `success`; type-check/build, suite **1.779/1.779 PASS**, auditorías y preflight aprobados.
 - Integración cruzada [#47032177782](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032177782): `success`; builds/suites de las tres áreas, auditoría QA y pruebas reales de integración completadas.
+
+
+## Validación adicional — CI #47033284770
+
+Carpeta 1 volvió a cerrar `success` con type-check/build, **1.779/1.779 pruebas PASS**, auditoría de los 30 paquetes propios, verificación de muestras y preflight. El resultado del ensayo real Tatoeba permanece en un paso independiente y no se infiere de este CI.

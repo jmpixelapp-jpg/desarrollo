@@ -36,8 +36,8 @@ export function bridgeMultilingualVerbalCandidatesToFrames(input:{readonly snaps
  links.sort((a,b)=>a.candidateEvidence.start-b.candidateEvidence.start||(a.annotationId<b.annotationId?-1:a.annotationId>b.annotationId?1:0)||(a.candidateId<b.candidateId?-1:a.candidateId>b.candidateId?1:0));
  const exact=links.filter(x=>x.match==="exact-span").length;
  return Object.freeze({version:MULTILINGUAL_VERB_FRAME_BRIDGE_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language:snapshot.language,
-  links:Object.freeze(links),unmatchedCandidateIds:Object.freeze(candidates.filter(c=>!matchedCandidates.has(c.candidateId)).map(c=>c.candidateId)),
-  unmatchedAnnotationIds:Object.freeze(annotations.filter(a=>!matchedAnnotations.has(a.annotationId)).map(a=>a.annotationId)),
+  links:Object.freeze(links),unmatchedCandidateIds:Object.freeze(candidates.filter(c=>!matchedCandidates.has(c.candidateId)).map(c=>c.candidateId).sort((a,b)=>a<b?-1:a>b?1:0)),
+  unmatchedAnnotationIds:Object.freeze(annotations.filter(a=>!matchedAnnotations.has(a.annotationId)).map(a=>a.annotationId).sort((a,b)=>a<b?-1:a>b?1:0)),
   counts:Object.freeze({verbalCandidates:candidates.length,annotations:audited.counts.annotations,links:links.length,exactSpanMatches:exact,overlapMatches:links.length-exact,
    annotationsWithParticipants:new Set(links.filter(x=>x.participants.length>0).map(x=>x.annotationId)).size,syntheticLinks:links.filter(x=>x.annotationOrigin==="synthetic-test").length,
    humanAuthoredLinks:links.filter(x=>x.annotationOrigin==="human-authored").length}),

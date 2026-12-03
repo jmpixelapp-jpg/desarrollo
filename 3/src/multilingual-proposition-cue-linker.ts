@@ -70,7 +70,11 @@ function findIntersectingScopes(node:ScopeIntervalNode|undefined,start:number,en
   for(const item of node.byEnd){if(item.end<=start)break;if(item.start<end)out.push(item);}
   findIntersectingScopes(node.right,start,end,out);
  }else{
+  // The query itself crosses the partition center. Intersections may therefore
+  // exist in both subtrees as well as in the node's crossing intervals.
   for(const item of node.byStart){if(item.start>=end)break;out.push(item);}
+  findIntersectingScopes(node.left,start,end,out);
+  findIntersectingScopes(node.right,start,end,out);
  }
  return out;
 }

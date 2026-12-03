@@ -37,7 +37,7 @@ export interface NarrativeComprehensionCandidatesReport {
     dialogueAttributionCandidates:number; causalCues:number; causalEventPairCandidates:number;
     temporalRelationCandidates:number; entityEventLinks:number; graphEvents:number;
     pronounReferences:number; pronounEventContextItems:number; pronounDialogueMatches:number;
-    recurringCharacters:number; continuityDocuments:number; continuityEventLinks:number;
+    recurringCharacters:number; continuityDocuments:number; continuityEventLinks:number; characterEventTrajectories:number; trajectoryEventLinks:number;
   }>;
   readonly limitations: readonly string[];
 }
@@ -121,7 +121,9 @@ export function analyzeNarrativeComprehensionCandidates(input:{
     pronounDialogueMatches:pronounDialogueBridge?.matches.length??0,
     recurringCharacters:documentContinuity?.recurringCharacters.length??0,
     continuityDocuments:documentContinuity?.documentCount??0,
-    continuityEventLinks:continuityEventLinks?.reduce((total,item)=>total+item.report.links.length,0)??0
+    continuityEventLinks:continuityEventLinks?.reduce((total,item)=>total+item.report.links.length,0)??0,
+    characterEventTrajectories:characterEventTrajectories?.length??0,
+    trajectoryEventLinks:characterEventTrajectories?.reduce((total,item)=>total+item.eventLinkCount,0)??0
   });
   return Object.freeze({
     version:NARRATIVE_COMPREHENSION_CANDIDATES_VERSION,

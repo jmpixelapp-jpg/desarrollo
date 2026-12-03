@@ -89,7 +89,7 @@ Los registros pertenecen a un corpus externo train-only. No se mezclan con los p
 
 Este paquete es transcripción de habla leída. Aporta vocabulario y formas de lenguaje oral/leído en voz alta, pero no equivale a una colección representativa de novelas, narrativa espontánea, dialectos completos ni corpus equilibrado de géneros. No prueba calidad lingüística humana del motor ni certifica que los 30 idiomas tengan cobertura.
 
-No se afirma que el modelo haya sido entrenado: se entrega una vía de preparación local de datos. El circuito de entrenamiento, tokenizer, arquitectura, checkpoints y evaluación sigue siendo un entregable separado.
+Este importador prepara únicamente el corpus Common Voice; por sí solo no entrena un perfil. Sus JSONL y manifiestos locales se incorporan al pipeline combinado `prepare:and-train:external-profiles`, que vuelve a auditar Tatoeba y Common Voice, verifica el manifiesto y entrena un perfil estadístico de n-gramas. El pipeline ya pasó una E2E real con 115.414 filas Tatoeba en 30 idiomas (DATA-138); Common Voice todavía no se ha descargado/importado y sus filas siguen en cero. Para el top-up de Tamil/Urdu y los parámetros del lanzador, consulte [DATA-157](DATA_157_COMMON_VOICE_TAMIL_URDU_TOPUP.md).
 
 
 ## DATA-157 — ampliación de tamil y urdu con paquetes oficiales 27.0

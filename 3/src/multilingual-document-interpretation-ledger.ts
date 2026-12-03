@@ -63,6 +63,8 @@ export function buildMultilingualAnnotationCompletionQueue(ledger:MultilingualDo
   const coverageKey:Record<MultilingualAnnotationChannel,keyof DocumentInterpretationProposition["annotationCoverage"]>={
    "entity-mentions":"entityMentions","event-participants":"eventParticipants","clause-relations":"clauseRelations",
    "participant-concordances":"participantConcordances","operator-pairs":"operatorPairs","operator-cues":"operatorCues"};
+  if(!channels.every(channel=>typeof proposition.annotationCoverage[coverageKey[channel]]==="boolean"))
+   throw new TypeError("La cobertura declarada debe incluir valores booleanos para todos los canales.");
   const expectedMissing=channels.filter(channel=>proposition.annotationCoverage[coverageKey[channel]]===false);
   if(expectedMissing.length!==proposition.missingAnnotationChannels.length||
    expectedMissing.some((channel,index)=>proposition.missingAnnotationChannels[index]!==channel))

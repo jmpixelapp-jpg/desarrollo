@@ -141,3 +141,24 @@ test("canonicalizes candidate order independently of upstream array ordering", (
   assert.deepEqual(second.items[0].candidateEntityIds, first.items[0].candidateEntityIds);
   assert.deepEqual(second.items[0].candidates, first.items[0].candidates);
 });
+
+test("canonicalizes finding order independently of upstream reference ordering", () => {
+  const secondReference = { ...reference, findingId: "f-2" };
+  const secondContinuity = { ...continuity.contexts[0], findingId: "f-2" };
+  const secondEvent = { ...events.items[0], findingId: "f-2" };
+  const secondDialogue = { ...dialogue.matches[0], findingId: "f-2" };
+  const first = fuseNarrativePronounContexts({
+    references: [reference, secondReference],
+    continuity: { ...continuity, contexts: [continuity.contexts[0], secondContinuity] },
+    events: { ...events, items: [events.items[0], secondEvent] },
+    dialogue: { ...dialogue, matches: [dialogue.matches[0], secondDialogue] }
+  });
+  const second = fuseNarrativePronounContexts({
+    references: [secondReference, reference],
+    continuity: { ...continuity, contexts: [secondContinuity, continuity.contexts[0]] },
+    events: { ...events, items: [secondEvent, events.items[0]] },
+    dialogue: { ...dialogue, matches: [secondDialogue, dialogue.matches[0]] }
+  });
+  assert.deepEqual(first, second);
+  assert.deepEqual(first.items.map(item => item.findingId), ["f-1", "f-2"]);
+});

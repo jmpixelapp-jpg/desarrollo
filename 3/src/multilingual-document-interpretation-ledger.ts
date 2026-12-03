@@ -23,8 +23,10 @@ export interface MultilingualDocumentInterpretationLedger {
  readonly propositions:readonly DocumentInterpretationProposition[];
  readonly graph:Readonly<{roots:readonly string[];unreachable:readonly string[];isolated:readonly string[];cycles:MultilingualClauseGraphReport["cycles"]}>;
  readonly counts:Readonly<{propositions:number;entityMentions:number;entities:number;eventParticipants:number;participantConcordances:number;sameRoleLabels:number;differentRoleLabels:number;operatorPairs:number;propositionsWithOperators:number;syntheticEntityMentions:number;humanAuthoredEntityMentions:number;syntheticEventParticipants:number;humanAuthoredEventParticipants:number}>;
+ readonly coverage:Readonly<{propositions:number;fullyAnnotatedPropositions:number;propositionsWithMissingChannels:number;channels:Readonly<{predicateFrame:number;entityMentions:number;eventParticipants:number;clauseRelations:number;participantConcordances:number;operatorPairs:number;operatorCues:number}>}>;
  readonly limitations:readonly string[];
 }
+function nArrayLength(value:unknown):number{return Array.isArray(value)?value.length:0;}
 function same(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
 function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**
@@ -108,7 +110,13 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
   return Object.freeze({propositionId:id,evidence:Object.freeze({...frame.propositionEvidence}),frame,
    entityMentions,eventParticipants:eventLinks,clauseRelations,participantConcordances:links,annotationState,annotationCoverage,missingAnnotationChannels});
  }).sort((a,b)=>a.evidence.start-b.evidence.start||a.propositionId.localeCompare(b.propositionId));
- const operatorPairs=frames.propositions.reduce((n,p)=>n+p.operatorPairs.length,0);
+ const operatorPairs=frames.propositions.reduce((n,p)=>n+nArrayLength(p.operatorPairs),0);
+ const coverage=Object.freeze({propositions:propositions.length,fullyAnnotatedPropositions:propositions.filter(p=>p.missingAnnotationChannels.length===0).length,
+  propositionsWithMissingChannels:propositions.filter(p=>p.missingAnnotationChannels.length>0).length,
+  channels:Object.freeze({predicateFrame:propositions.filter(p=>p.annotationCoverage.predicateFrame).length,
+   entityMentions:propositions.filter(p=>p.annotationCoverage.entityMentions).length,eventParticipants:propositions.filter(p=>p.annotationCoverage.eventParticipants).length,
+   clauseRelations:propositions.filter(p=>p.annotationCoverage.clauseRelations).length,participantConcordances:propositions.filter(p=>p.annotationCoverage.participantConcordances).length,
+   operatorPairs:propositions.filter(p=>p.annotationCoverage.operatorPairs).length,operatorCues:propositions.filter(p=>p.annotationCoverage.operatorCues).length})});
  const sameRoleLabels=concordance.concordances.filter(c=>c.roleLabelComparison==="same-label").length;
  const differentRoleLabels=concordance.concordances.filter(c=>c.roleLabelComparison==="different-label").length;
  return Object.freeze({version:MULTILINGUAL_DOCUMENT_INTERPRETATION_LEDGER_VERSION,projectId:s.projectId,documentId:s.documentId,revision:s.revision,language:s.language,
@@ -117,7 +125,7 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
    participantConcordances:concordance.counts.concordances,sameRoleLabels,differentRoleLabels,operatorPairs,propositionsWithOperators:frames.counts.propositionsWithOperatorPairs,
    syntheticEntityMentions:entities.counts.syntheticMentions,humanAuthoredEntityMentions:entities.counts.humanAuthoredMentions,
    syntheticEventParticipants:events.counts.syntheticLinks,humanAuthoredEventParticipants:events.counts.humanAuthoredLinks}),
-  limitations:Object.freeze(["El ledger es una composición de anotaciones e informes previos, no un intérprete automático del texto.",
+  coverage,limitations:Object.freeze(["El ledger es una composición de anotaciones e informes previos, no un intérprete automático del texto.",
    "Cada relación conserva su nivel de procedencia: marcos, menciones, dependencias, coocurrencias y concordancias no son equivalentes.",
    "Las relaciones de cláusulas se adjuntan a ambos extremos como contexto estructural; esto no establece dirección causal ni jerarquía semántica.",
    "Las asociaciones de entidad con eventos continúan siendo coocurrencias candidatas o ambiguas, no participación semántica confirmada.",

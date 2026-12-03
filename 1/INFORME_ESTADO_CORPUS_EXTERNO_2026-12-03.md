@@ -46,9 +46,24 @@ Este resultado acredita el entrenamiento focalizado de dos idiomas dentro de las
 - La búsqueda de catálogo quedó sin correspondencia base para noruego (`no`), sueco (`sv`) y chino (`zh`).
 - La disponibilidad de catálogo no equivale a datos incorporados ni a corpus lingüístico general: el filtro de búsqueda era ASR, licencia CC0-1.0, release Scripted Speech 27.0 y organización Mozilla Common Voice.
 
-## 4. Ejecución ampliada de 4.000 registros
+## 4. Ejecución ampliada de 4.000 registros — completada
 
-El protocolo `LIVE_CORPUS_4000_EXECUTION_PROTOCOL.md` activa el flujo de adquisición, auditoría, manifiesto, lector, calidad y perfil estadístico para hasta 4.000 registros por idioma. La ejecución que debe revisarse es el workflow enlazado en el historial de GitHub; hasta que termine y se comprueben sus resultados **no se le atribuyen conteos, cobertura ni hash de modelo**.
+- Workflow: [47147924209](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47147924209), concluido con éxito.
+- Resultado: `prepared-and-trained`, 30/30 idiomas con registros y perfil estadístico entrenado.
+- Registros adquiridos, auditados, leídos y usados en entrenamiento: **115.414**.
+- Distribución: 28 idiomas con 4.000 cada uno; urdu 2.840; tamil 574. Mínimo 574, mediana 4.000 y media 3.847,13.
+- Auditoría: `pass`, cero incidencias; cero errores de adquisición.
+- Manifiesto: 30 archivos; 115.414 registros; estado `ready`.
+- Lector streaming: 115.414 registros, 128.278.779 bytes verificados; SHA-256 del manifiesto y del lector coincidentes: `848d5b25f7e8a112a2e887646fa03a94f12a6c73d25f728899f0d78ec8afbe9f`.
+- Auditoría de calidad: `analyzed`, evaluó los 115.414 registros contra el mismo hash del manifiesto. El informe declara `rawTextStored: false` y `rawTextPrinted: false`.
+- Perfil entrenado: `hashed-unicode-character-ngram-frequency-profile`; 30 idiomas; 115.414 registros.
+- SHA-256 del perfil: `37355f981d22afbbee517f7f97bd95ef5bf03398d4d0854f1e4567cc8cdb9c17`; se recalculó independientemente y coincidió exactamente.
+- `rawSentencesStored: false`, `ngramStringsStored: false`, `neuralModelTrained: false`.
+- Privacidad/retención: la adquisición y el archivo del perfil existieron solo en `RUNNER_TEMP`. No se guardaron los datos ni el perfil en Git, no se subió artefacto y no se conservó persistencia local. El repositorio conserva solo métricas, procedencia y hashes.
+
+Este es un avance real de entrenamiento estadístico 30/30. **No es un modelo neuronal**, ni un modelo semántico o de traducción. Tampoco convierte automáticamente los 30 idiomas en lingüísticamente validados: los tamaños son desiguales (especialmente ta/ur), la fuente es Tatoeba y sigue pendiente evaluación gold por género, variante y familia lingüística.
+
+El informe de ejecución está referenciado también en `1/data/external-corpus/language-source-signals-2026-12-03.json` como `evidence.tatoeba.expandedScaleEndToEnd`.
 
 ## 5. Contadores y reglas de interpretación
 
@@ -56,8 +71,9 @@ El protocolo `LIVE_CORPUS_4000_EXECUTION_PROTOCOL.md` activa el flujo de adquisi
 |---|---|
 | Muestra Tatoeba temporal | 30/30 idiomas, 30 registros |
 | Lote Tatoeba temporal auditado/lector verificado | 30/30 idiomas, 58.574 registros |
-| Perfil n-gramas entrenado en lote amplio 30/30 | No: entrenamiento no ejecutado en ese lote |
-| Perfil n-gramas entrenado focalizado | 2/30 idiomas (ta, ur), 3.414 registros |
+| Perfil n-gramas entrenado en lote ampliado | 30/30 idiomas, 115.414 registros; temporal y no neuronal |
+| Persistencia del perfil entrenado | 0: perfil y datos solo existieron en runner temporal |
+| Perfil n-gramas entrenado focalizado anterior | 2/30 idiomas (ta, ur), 3.414 registros |
 | Common Voice: catálogo base exacto | 27 candidatos; archivos no descargados |
 | Common Voice: candidatos regionales | 4; no equivalen a paquete validado |
 | G-DATA-30: paquetes propios completos aceptados | 0/30 en el corte de la matriz |

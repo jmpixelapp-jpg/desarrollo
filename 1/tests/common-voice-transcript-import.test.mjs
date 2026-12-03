@@ -67,6 +67,8 @@ test("importa solo transcripciones de train.tsv y descarta speaker, audio y demo
     assert.equal(record.text, "Hola, mundo.");
     assert.equal(record.source, "mozilla-common-voice");
     assert.equal(record.sourceRelease, "27.0");
+    assert.equal(record.sourceDatasetId, "cmu5kitx700pemi073feoiqqu");
+    assert.equal(record.sourceDatasetUrl, "https://mozilladatacollective.com/datasets/cmu5kitx700pemi073feoiqqu");
     assert.equal(record.languageBase, "es");
     assert.equal(record.sourceLocale, "es");
     assert.equal(record.sourceFileSha256, result.inputFileSha256);
@@ -180,6 +182,43 @@ test("rechaza correos, URLs, controles y texto vacío antes de crear filas de en
     const content = await readFile(result.outputPath, "utf8");
     assert.equal(content.includes("user@example.com"), false);
     assert.equal(content.includes("https://example.com"), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+test("rechaza ID oficial de otro idioma antes de crear una salida de entrenamiento", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-wrong-package-id-"));
+  try {
+    const { input } = await createOptions(directory, "train.tsv");
+    await writeFile(input, [
+      header,
+      row("speaker-private", "clips/private.mp3", "Hola, paquete correcto.", "es")
+    ].join("\n") + "\n", "utf8");
+    const options = parseOptions([
+      "--input=" + input,
+      "--language=es",
+      "--locale=es",
+      "--release=27.0",
+      "--license=CC0-1.0",
+      "--dataset-id=cmu5x1w3400cyo107st8cgsoq",
+      "--captured-at=" + capturedAt,
+      "--output-dir=" + path.join(directory, "out")
+    ]);
+    await assert.rejects(
+      importCommonVoice(options),
+      /no coincide con el locale exacto autorizado para es/u
+    );
+    assert.equal(await (async () => {
+      try {
+        await readFile(path.join(directory, "out", "common-voice-es-27.0-2026-12-02.training.jsonl"));
+        return true;
+      } catch (error) {
+        if (error?.code === "ENOENT") return false;
+        throw error;
+      }
+    })(), false);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -341,6 +380,8 @@ test("importa y audita los locales base exactos Tamil y Urdu sin conservar datos
       assert.equal(records[0].languageBase, item.language);
       assert.equal(records[0].sourceLocale, item.language);
       assert.equal(records[0].sourceLanguageCode, item.languageCode);
+      assert.equal(records[0].sourceDatasetId, item.datasetId);
+      assert.equal(records[0].sourceDatasetUrl, "https://mozilladatacollective.com/datasets/" + item.datasetId);
       assert.equal(records[0].text, item.sentence);
       assert.equal(records[0].license, "CC0-1.0");
       assert.equal(records[0].split, "train");

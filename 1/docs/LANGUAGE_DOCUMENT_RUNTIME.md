@@ -219,3 +219,13 @@ Estos resultados prueban ejecución técnica con fixtures y muestras sintéticas
 ## Aviso de posible cambio de idioma por bloque — motor 0.4.1
 
 Cuando la selección provisional supera sus umbrales y el candidato difiere del tag declarado para el documento, el runtime añade una advertencia estructurada con el ID de bloque y el candidato. La advertencia es una pista para revisar texto multilingüe; no modifica el idioma declarado, no traduce ni altera el manuscrito y no se genera cuando el selector se abstiene.
+
+
+## Validación terminal del aviso de idioma mixto — motor 0.4.1
+
+El runtime emite una advertencia por bloque cuando la selección provisional supera los umbrales y difiere del locale explícito del documento. El aviso incluye ID del bloque y código candidato; no reasigna idioma ni modifica el manuscrito.
+
+- Área 1 [#47126900704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47126900704): **success**, type-check/build, suite completa **1.940/1.940 PASS**, cero fallos; auditoría de los 30 paquetes propios, verificación de muestras originales y preflight aprobados.
+- Integración cruzada [#47126900221](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47126900221): **success**; Área 1 **1.940/1.940**, Área 2 **1.117/1.117**, Área 3 **2.303/2.303**, auditoría QA y contratos **23/23**, todo sin fallos.
+
+La regresión usa un documento con párrafos españoles e ingleses y comprueba una sola advertencia para el bloque inglés, con etiqueta oficial `und` en ambas selecciones. Es una sugerencia heurística revisable, no un detector lingüístico gold.

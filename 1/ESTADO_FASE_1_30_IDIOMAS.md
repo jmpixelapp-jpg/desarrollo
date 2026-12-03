@@ -359,3 +359,14 @@ El test público también procesa los separadores decimal/agrupación y terminad
 ## Advertencia de discrepancia provisional por bloque — motor 0.4.1
 
 Se añadió `provisional-language-candidate-differs-from-declared-locale:{blockId}:{candidate}` a `warnings` cuando un bloque supera el selector provisional y su candidato difiere del locale declarado. La nueva regresión usa un documento de dos párrafos español/inglés: exige candidato español e inglés por separado, una única advertencia para el párrafo inglés y conserva `language.tag = und` en ambas selecciones. La advertencia no reasigna idioma ni modifica texto.
+
+
+## Cierre de validación del runtime multilingüe 0.4.1 — 3 de diciembre de 2026
+
+El runtime procesa cada bloque con perfiles de escritura/puntuación, evidencia léxica multilingüe, selección provisional conservadora y aviso cuando el candidato fuerte difiere del locale declarado. La alerta identifica el bloque y el candidato; no asigna ni modifica idioma.
+
+**CI terminal del commit funcional `efa7894603780b2ae228d091a2ecbe0a0f34ee37`:**
+- Área 1 [#47126900704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47126900704): success; type-check/build, **1.940/1.940 pruebas**, auditoría de paquetes y muestras originales aprobadas.
+- Integración cruzada [#47126900221](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47126900221): success; Área 1 **1.940/1.940**, Área 2 **1.117/1.117**, Área 3 **2.303/2.303**, contratos **23/23**.
+
+**Límites:** cobertura funcional técnica de muestras/fixtures 30/30, no certificación lingüística gold. La detección automática final, morfología/sintaxis completas, validación por variantes, revisión humana y paridad multiplataforma permanecen pendientes.

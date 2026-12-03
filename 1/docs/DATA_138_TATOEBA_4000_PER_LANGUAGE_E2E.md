@@ -60,6 +60,6 @@ El cambio del workflow que conecta la adquisición ampliada con DATA-140 se publ
 
 
 
-## DATA-143 — límite operativo de red para la reejecución
+## DATA-143 — límite operativo de red y concurrencia para la reejecución
 
-El paso de adquisición utiliza el presupuesto compartido de DATA-143: hasta 60 segundos de espera acumulada en reintentos, timeout de 15 segundos por petición y corte global al agotar presupuesto. Esto reemplaza la antigua interpretación de dos minutos por respuesta. La prueba CI debe confirmar que una respuesta sostenida de error no multiplica peticiones a los 30 idiomas.
+El paso de adquisición utiliza el presupuesto compartido de DATA-143: hasta 60 segundos de espera acumulada en reintentos, timeout de 15 segundos por petición y corte global al agotar presupuesto. Las ejecuciones live también comparten un grupo de concurrencia para impedir descargas masivas simultáneas. Esto reemplaza la antigua interpretación de dos minutos por respuesta. La prueba CI debe confirmar que una respuesta sostenida de error no multiplica peticiones a los 30 idiomas.

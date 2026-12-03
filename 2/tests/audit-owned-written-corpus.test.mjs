@@ -66,7 +66,17 @@ const fakeAcquire = async ({ language, variantTag, text }) => ({
   signals: {
     source: { codePoints: Array.from(text).length },
     graphemes: { clusterCount: Array.from(text).length },
-    textUnits: { units: Math.max(1, text.split(/\s+/u).length), unresolvedGraphemeCount: 0 }
+    textUnits: { units: Math.max(1, text.split(/\s+/u).length), unresolvedGraphemeCount: 0 },
+    orthographicEvidence: {
+      processingStatus: "complete",
+      processedTextUnits: text.length,
+      assessment: {
+        evidenceMode: "script-profile-only",
+        status: "script-profile-only",
+        observedMarkerCount: 0,
+        distinctObservedMarkerCount: 0
+      }
+    }
   },
   languageFit: {
     scriptStatus: language === "en" && variantTag === "en" ? "consistent" : "mismatch",
@@ -159,6 +169,32 @@ test("adquiere los 2.989 escritos del inventario integrado en los 30 idiomas y 9
     Object.values(item.variantAssessmentStatuses).reduce((sum, value) => sum + value, 0) === item.documents
   ));
   assert.ok(report.acquisition.byTag.every(item => item.variantAssessmentStatuses.unavailable === 0));
+  assert.ok(report.acquisition.languages.every(item =>
+    item.orthographicEvidence.byProcessingStatus.complete +
+    item.orthographicEvidence.byProcessingStatus.partial +
+    item.orthographicEvidence.byProcessingStatus.unavailable === item.documents
+  ));
+  assert.ok(report.acquisition.byTag.every(item =>
+    item.orthographicEvidence.byProcessingStatus.complete +
+    item.orthographicEvidence.byProcessingStatus.partial +
+    item.orthographicEvidence.byProcessingStatus.unavailable === item.documents
+  ));
+  assert.ok(report.acquisition.byTag.every(item =>
+    item.orthographicEvidence.byEvidenceMode.projectAuthoredCandidateSet +
+    item.orthographicEvidence.byEvidenceMode.scriptProfileOnly +
+    item.orthographicEvidence.byEvidenceMode.unavailable === item.documents
+  ));
+  assert.ok(report.acquisition.byTag.every(item =>
+    item.orthographicEvidence.byAssessmentStatus.markersObserved +
+    item.orthographicEvidence.byAssessmentStatus.noMarkerObserved +
+    item.orthographicEvidence.byAssessmentStatus.scriptProfileOnly +
+    item.orthographicEvidence.byAssessmentStatus.unavailable === item.documents
+  ));
+  assert.ok(report.acquisition.byTag.every(item =>
+    item.orthographicEvidence.byProcessingStatus.unavailable === 0 &&
+    item.orthographicEvidence.byEvidenceMode.unavailable === 0 &&
+    item.orthographicEvidence.byAssessmentStatus.unavailable === 0
+  ));
   assert.ok(report.acquisition.codePoints > 0);
   assert.ok(report.acquisition.graphemes > 0);
   assert.ok(report.acquisition.textUnits > 0);
@@ -206,6 +242,10 @@ test("ejecuta acquireSourceText en modo global y agrega métricas sin texto ni I
     assert.equal(report.acquisitionStatus, "passed");
     assert.equal(report.acquisition.completeDocuments, 2);
     assert.equal(report.acquisition.partialDocuments, 0);
+    assert.equal(report.acquisition.byTag[0].orthographicEvidence.byProcessingStatus.complete, 2);
+    assert.equal(report.acquisition.byTag[0].orthographicEvidence.byEvidenceMode.scriptProfileOnly, 2);
+    assert.equal(report.acquisition.byTag[0].orthographicEvidence.byAssessmentStatus.scriptProfileOnly, 2);
+    assert.equal(report.acquisition.byTag[0].orthographicEvidence.observedMarkerCount, 0);
     assert.equal(report.acquisition.codePoints,
       Array.from(first.text).length + Array.from(secondText).length);
     const serialized = JSON.stringify(report);

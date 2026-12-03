@@ -1,3 +1,13 @@
+## DATA-135 — exposición de evidencia ortográfica en adquisición directa (3 de diciembre de 2026)
+
+- Ficha: `docs/DATA_135_ORTHOGRAPHIC_EVIDENCE_ACQUISITION_30_97.md`.
+- `scripts/observe-source-text.mjs` expone en `signals.orthographicEvidence` la señal DATA-133 ya integrada, incluido el estado parcial y el prefijo UTF-16 evaluado.
+- `scripts/audit-owned-written-corpus.mjs --acquire` agrega modos/estados y contadores sin texto por idioma base y tag exacto.
+- Pruebas: `tests/observe-source-text-cli.test.mjs` y `tests/audit-owned-written-corpus.test.mjs`.
+- No es detección de idioma ni validación nativa; no modifica DATA-30, los gates ni el orden Fase 1→Fase 2.
+
+---
+
 ## DATA-131 — integridad literal de unidades y spans (3 de diciembre de 2026)
 
 - Rama basada directamente en main para evitar conflictos de README con la matriz externa DATA-130/#199: area2/data131-source-unit-integrity-audit-20261203-mainline.

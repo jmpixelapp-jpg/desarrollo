@@ -52,6 +52,8 @@ const LANGUAGE_SAMPLES = [
 test("el recorrido directo integrado produce señales específicas para los 30 idiomas base", async () => {
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   assert.equal(LANGUAGE_SAMPLES.length, 30);
+  let candidateProfileCount = 0;
+  let scriptOnlyProfileCount = 0;
   for (const [language, text, expectedScript] of LANGUAGE_SAMPLES) {
     const variantTag = catalog.packages.get(language).targetVariantTags[0];
     const report = await acquireSourceText({
@@ -67,9 +69,49 @@ test("el recorrido directo integrado produce señales específicas para los 30 i
     assert.ok(report.signals.structure.lines > 0, language);
     assert.ok(report.signals.textUnits.units > 0, language);
     assert.ok(report.signals.punctuation.markCount > 0, language);
+    const orthographic = report.signals.orthographicEvidence;
+    assert.equal(orthographic.processingStatus, "complete", language);
+    assert.equal(orthographic.processedTextUnits, text.length, language);
+    assert.equal(orthographic.assessment.language, language, language);
+    assert.ok(orthographic.assessment.profileId.startsWith(language + "-"), language);
+    assert.ok(Array.isArray(orthographic.assessment.matchedMarkerCodePoints), language);
+    assert.ok(orthographic.assessment.matchedMarkerCodePoints.every(Number.isSafeInteger), language);
+    assert.equal(JSON.stringify(orthographic).includes(text), false, language);
+    if (orthographic.assessment.evidenceMode === "script-profile-only") {
+      scriptOnlyProfileCount += 1;
+      assert.equal(orthographic.assessment.status, "script-profile-only", language);
+    } else {
+      candidateProfileCount += 1;
+      assert.ok(["markers-observed", "no-marker-observed"].includes(orthographic.assessment.status), language);
+    }
     assert.equal(report.sourceTextIncluded, false, language);
     assert.equal(Object.hasOwn(report, "observation"), false, language);
   }
+  assert.equal(candidateProfileCount, 16);
+  assert.equal(scriptOnlyProfileCount, 14);
+});
+
+test("la adquisición directa limita la evidencia ortográfica al prefijo realmente procesado", async () => {
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  const text = "El niño llegó al puerto y dejó una nota.";
+  const report = await acquireSourceText({
+    language: "es",
+    variantTag: "es-MX",
+    projectId: "qa-partial-orthographic-evidence",
+    documentId: "qa-es-partial",
+    text,
+    options: { maxCodePoints: 1 },
+    catalog
+  });
+  assert.equal(report.status, "partial");
+  assert.equal(report.signals.orthographicEvidence.processingStatus, "partial");
+  assert.equal(
+    report.signals.orthographicEvidence.processedTextUnits,
+    report.processedTextUnits
+  );
+  assert.equal(report.signals.orthographicEvidence.assessment.language, "es");
+  assert.equal(report.sourceTextIncluded, false);
+  assert.equal(JSON.stringify(report.signals.orthographicEvidence).includes(text), false);
 });
 
 test("cuenta grafemas y puntos de código no reconocidos sin exponer sus superficies", async () => {
@@ -205,6 +247,8 @@ test("el CLI procesa un archivo UTF-8 local y escribe solo el informe", async t 
   assert.equal(report.variantAssessment.profile.languageTag, "es-MX");
   assert.equal(report.variantAssessment.baseLanguageOrthographicEvidence.status, "markers-observed");
   assert.ok(report.variantAssessment.baseLanguageOrthographicEvidence.matchedMarkerCodePoints.includes(0x00f1));
+  assert.equal(report.signals.orthographicEvidence.assessment.status, "markers-observed");
+  assert.ok(report.signals.orthographicEvidence.assessment.matchedMarkerCodePoints.includes(0x00f1));
   assert.equal(stdout.includes("El niño llegó al puerto."), false);
 });
 

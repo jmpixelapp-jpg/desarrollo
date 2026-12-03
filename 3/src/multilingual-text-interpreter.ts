@@ -1,7 +1,7 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.22.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.23.0" as const;
 type InterpreterLanguage="en"|"es"|"pt"|"fr"|"de"|"it";
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
@@ -249,7 +249,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   const ordered=[...sentenceCandidates].sort((a,b)=>a.predicateEvidence.start-b.predicateEvidence.start);
   const connectors=[...conjunctions[language].map(value=>({value,relation:"coordinated" as const})),...subordinates[language].map(value=>({value,relation:"subordinate" as const}))];
   const connectorAlternatives=connectors.map(x=>x.value).sort((a,b)=>b.length-a.length).join("|");
-  const pattern=new RegExp("\\b(?:"+connectorAlternatives+")\\b","giu");
+  const pattern=new RegExp("(?<![\\p{L}\\p{M}])(?:"+connectorAlternatives+")(?![\\p{L}\\p{M}])","giu");
   const boundaries:{start:number;end:number;relation:"coordinated"|"subordinate"}[]=[];
   for(const match of snapshot.text.slice(sentence.start,sentence.end).matchAll(pattern)){
    const absoluteStart=sentence.start+(match.index??0);
@@ -261,7 +261,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   }
   const clauses:{start:number;end:number;relation:"independent"|"coordinated"|"subordinate";connective?:{start:number;end:number}}[]=[];
   const leadingAlternatives=[...subordinates[language]].sort((a,b)=>b.length-a.length).join("|");
-  const leadingPattern=new RegExp("^\\s*("+leadingAlternatives+")\\b","iu");
+  const leadingPattern=new RegExp("^\\s*("+leadingAlternatives+")(?![\\p{L}\\p{M}])","iu");
   const leadingMatch=snapshot.text.slice(sentence.start,sentence.end).match(leadingPattern);
   let clauseStart=sentence.start;
   let nextRelation:"independent"|"coordinated"|"subordinate"="independent";

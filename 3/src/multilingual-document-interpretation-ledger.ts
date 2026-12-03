@@ -43,6 +43,28 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
  for(const r of reports)if(r.projectId!==s.projectId||r.documentId!==s.documentId||r.revision!==s.revision)throw new RangeError("Todos los informes deben pertenecer al mismo snapshot.");
  if(g.version!=="0.1.0"||entities.version!=="0.1.0"||frames.version!=="0.1.0"||!["0.1.0","0.3.0"].includes(events.version as string)||!["0.1.0","0.3.0"].includes(concordance.version as string))throw new TypeError("Versión de informe no compatible.");
  if(g.language!==s.language||frames.language!==s.language||concordance.language!==s.language)throw new RangeError("El idioma declarado no coincide con el snapshot.");
+ const assertCount=(actual:number,expected:number,label:string)=>{if(!Number.isSafeInteger(actual)||actual!==expected)throw new RangeError("Contador inconsistente en "+label+".");};
+ assertCount(g.counts.propositions,g.propositionIds.length,"grafo.proposicional");
+ assertCount(g.counts.relations,g.relations.length,"relaciones del grafo");
+ assertCount(g.counts.roots,g.roots.length,"raíces del grafo");
+ assertCount(g.counts.unreachable,g.unreachablePropositionIds.length,"nodos inaccesibles");
+ assertCount(g.counts.isolated,g.isolatedPropositionIds.length,"nodos aislados");
+ assertCount(g.counts.cyclicComponents,g.cycles.length,"componentes cíclicos");
+ assertCount(entities.counts.mentions,entities.propositionEntityLinks.length,"menciones de entidad");
+ assertCount(entities.counts.entities,new Set(entities.propositionEntityLinks.map(m=>m.entityId)).size,"entidades únicas");
+ assertCount(entities.counts.syntheticMentions,entities.propositionEntityLinks.filter(m=>m.annotationOrigin==="synthetic-test").length,"menciones sintéticas");
+ assertCount(entities.counts.humanAuthoredMentions,entities.propositionEntityLinks.filter(m=>m.annotationOrigin==="human-authored").length,"menciones humanas");
+ assertCount(frames.counts.propositions,frames.propositions.length,"marcos proposicionales");
+ assertCount(frames.counts.operatorPairs,frames.propositions.reduce((n,p)=>n+p.operatorPairs.length,0),"pares de operadores");
+ assertCount(frames.counts.propositionsWithOperatorPairs,frames.propositions.filter(p=>p.operatorPairs.length>0).length,"proposiciones con operadores");
+ assertCount(events.counts.links,events.links.length,"participantes de eventos");
+ assertCount(events.counts.syntheticLinks,events.links.filter(e=>e.annotationOrigins.includes("synthetic-test")).length,"participantes sintéticos");
+ assertCount(events.counts.humanAuthoredLinks,events.links.filter(e=>e.annotationOrigins.length>0&&e.annotationOrigins.every(o=>o==="human-authored")).length,"participantes humanos");
+ assertCount(concordance.counts.concordances,concordance.concordances.length,"concordancias");
+ assertCount(concordance.counts.sameRoleLabels,concordance.concordances.filter(c=>c.roleLabelComparison==="same-label").length,"etiquetas de rol coincidentes");
+ assertCount(concordance.counts.differentRoleLabels,concordance.concordances.filter(c=>c.roleLabelComparison==="different-label").length,"etiquetas de rol distintas");
+ assertCount(concordance.counts.syntheticConcordances,concordance.concordances.filter(c=>c.annotationOrigins.includes("synthetic-test")).length,"concordancias sintéticas");
+ assertCount(concordance.counts.humanAuthoredConcordances,concordance.concordances.filter(c=>c.annotationOrigins.length>0&&c.annotationOrigins.every(o=>o==="human-authored")).length,"concordancias humanas");
  const frameMap=new Map(frames.propositions.map(p=>[p.propositionId,p]));
  const graphIds=new Set(g.propositionIds);
  if(frameMap.size!==frames.propositions.length||graphIds.size!==g.propositionIds.length||frameMap.size!==graphIds.size||[...frameMap.keys()].some(id=>!graphIds.has(id)))

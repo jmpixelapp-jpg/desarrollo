@@ -227,7 +227,7 @@ test("reutiliza Tatoeba local completo y reaudita sin hacer nuevas solicitudes",
     assert.equal(acquisitionCalls, 30);
 
     const reuseOptions = parsePreparationOptions([
-      ...baseArguments,
+      ...baseArguments.filter((argument) => argument !== "--cc0-only"),
       "--reuse-existing-tatoeba",
       "--overwrite"
     ]);

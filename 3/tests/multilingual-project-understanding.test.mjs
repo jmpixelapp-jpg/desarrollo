@@ -58,3 +58,17 @@ test("rejects a project whose document evidence is from another revision",()=>{
  const bad={entityId:"ana",entityKind:"character",status:"supported",annotationOrigin:"human-authored",evidence:{...ev(a,0,3),revision:9}};
  assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a,entityMentions:[bad]}]}),/snapshot|evidencia/u);
 });
+
+
+test("accepts upstream-extractor provenance for cross-chapter character continuity",()=>{
+ const a=snap("chapter-1","Mara llegó.");
+ const b=snap("chapter-2","Mara volvió.","es",2);
+ const report=understandMultilingualProject({projectId:"project-a",documents:[
+  {snapshot:a,entityMentions:[{entityId:"mara",entityKind:"character",status:"supported",
+   annotationOrigin:"upstream-extractor",evidence:ev(a,0,4)}]},
+  {snapshot:b,entityMentions:[{entityId:"mara",entityKind:"character",status:"supported",
+   annotationOrigin:"upstream-extractor",evidence:ev(b,0,4)}]}
+ ]});
+ assert.equal(report.counts.recurringCharacters,1);
+ assert.equal(report.continuity.recurringCharacters[0].entityId,"mara");
+});

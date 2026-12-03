@@ -1698,3 +1698,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se ordenan ambas listas de identificadores con comparación ordinal explícita, sin alterar detección, alineación ni criterios lingüísticos.
 - Se añade regresión que invierte el orden de anotaciones y exige listas de no enlazados idénticas y canónicas.
 - La corrección mejora reproducibilidad del informe; no valida predicados ni aporta evidencia lingüística humana. Prueba añadida, pero no ejecutada; CI pendiente.
+
+
+## 2026-12-03 — orden canónico de candidatos en fusión pronominal
+
+- La fusión contextual preservaba el orden recibido por la lista upstream de candidatos. Como ese orden no tiene contrato de ranking, podía alterar la representación del informe entre entradas equivalentes.
+- Se normaliza el orden de IDs de candidatos con comparación ordinal antes de construir las señales fusionadas. Las pertenencias a continuidad, eventos y diálogo siguen validándose contra el conjunto original, sin añadir ni eliminar candidatos.
+- Se añade regresión que invierte simultáneamente el orden de candidatos de referencia y continuidad y exige resultados fusionados idénticos.
+- Esto aporta reproducibilidad, no resuelve correferencia ni confirma identidades. Prueba añadida pero no ejecutada; CI pendiente.

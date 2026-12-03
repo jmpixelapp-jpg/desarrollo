@@ -3621,3 +3621,8 @@ La búsqueda live sin filtros del catálogo público de Mozilla Data Collective 
 ### Auditor Common Voice v27 — procedencia de catálogo endurecida (3 de diciembre de 2026)
 
 El auditor ya no confía solo en el estado de una fila live: exige ID MCD de 25 caracteres, URL oficial exacta derivada de ese ID, nombre de dataset de Scripted Speech 27.0 y referencia numérica al workflow de descubrimiento. Se añadieron pruebas negativas para ID ausente, URL alterada y falta de procedencia. Este control verifica metadatos; no convierte los paquetes en descargas ni frases adquiridas.
+
+
+### DATA-106 — distinción entre locale base y variante regional Common Voice (3 de diciembre de 2026)
+
+Corrección de precisión: los 31 locales confirmados corresponden a 27 paquetes de locale base exactos y cuatro locales regionales adicionales para sueco/chino (más la cobertura exacta de locales registrados que se describe en la ficha). `sv-SE` no se cuenta como locale base `sv`; `zh-CN`, `zh-HK` ni `zh-TW` se cuentan como locale base `zh`. Por ello `no`, `sv` y `zh` figuran como base sin match exacto; `sv` y `zh` conservan sus variantes regionales por separado. `ko` y `th` sí confirman locale base exacto. Sigue habiendo 0 archivos descargados y 0 frases importadas.

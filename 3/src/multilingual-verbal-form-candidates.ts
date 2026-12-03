@@ -88,7 +88,9 @@ export function scanMultilingualVerbalFormCandidates(snapshot:DocumentSnapshot):
     left=Math.max(left,start-Math.floor((MAX_VERBAL_CONTEXT_UNITS-(end-start))/2));
     right=Math.min(right,left+MAX_VERBAL_CONTEXT_UNITS);
     if(right<end){right=end;left=Math.max(sentenceLeft,right-MAX_VERBAL_CONTEXT_UNITS);}
-    if(left>sentenceLeft&&/^[\uDC00-\uDFFF]$/u.test(snapshot.text[left]!))left--;
+    // Exclude a partial code point if a context cap lands inside a surrogate pair.
+    // Moving inward preserves the strict 512 UTF-16-unit bound.
+    if(left>sentenceLeft&&/^[\uDC00-\uDFFF]$/u.test(snapshot.text[left]!))left++;
     if(right<sentenceRight&&right>0&&/^[\uD800-\uDBFF]$/u.test(snapshot.text[right-1]!))right--;
     if(right-left>MAX_VERBAL_CONTEXT_UNITS)right=left+MAX_VERBAL_CONTEXT_UNITS;
     if(right<sentenceRight&&right>0&&/^[\uD800-\uDBFF]$/u.test(snapshot.text[right-1]!))right--;

@@ -140,3 +140,13 @@ Este constructor:
 5. conserva el snapshot validado para las llamadas posteriores a `scoreBlock`.
 
 La fábrica acepta una cadena JSON canónica y su digest, por lo que el consumidor no tiene que modificar ni volver a serializar el artefacto antes de la comprobación. Las llamadas posteriores solo procesan el fragmento; no vuelven a parsear ni validar el modelo. Las dos fábricas (`createCharacterNgramProfileScorer` para objeto validado y `createCharacterNgramProfileJsonScorer` para JSON exacto) devuelven el mismo tipo de sesión.
+
+
+## Validación transversal final — fábrica JSON — 2026-12-03
+
+La fábrica `createCharacterNgramProfileJsonScorer` recibe el artefacto privado JSON exacto y su SHA-256, valida bytes, digest y canonicalidad, y produce la misma sesión incremental que la fábrica de objetos. La API y su exportación pública quedaron verificadas en CI:
+
+- [Área 1 #47224346482](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47224346482): **2.169/2.169 PASS**, cero fallos.
+- [Integración transversal #47224346554](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47224346554): **5.872/5.872 PASS**, cero fallos.
+
+La prueba cubre artefacto exacto, hash alterado, JSON privado y varios fragmentos en una misma sesión.

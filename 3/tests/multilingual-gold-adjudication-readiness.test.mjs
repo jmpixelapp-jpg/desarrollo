@@ -20,3 +20,19 @@ test("rejects agreement states inconsistent with independent judgments",()=>{
  const r=report([row("a","r1","agent")]);
  assert.throws(()=>buildMultilingualGoldAdjudicationReadinessQueue({report:{...r,reviewUnits:[{...r.reviewUnits[0],agreementState:"reviewer-agreement"}]}}));
 });
+
+test("preserves same-annotator label conflicts separately from reviewer disagreement",()=>{
+ const q=buildMultilingualGoldAdjudicationReadinessQueue({report:report([
+  row("a","r1","agent"),row("b","r1","patient"),row("c","r2","patient")
+ ])});
+ assert.equal(q.items[0].agreementState,"reviewer-disagreement");
+ assert.deepEqual(q.items[0].conflictingAnnotatorReferences,["r1"]);
+ assert.equal(q.items[0].hasWithinAnnotatorLabelConflict,true);
+ assert.deepEqual(q.items[0].observedLabels,["agent","patient"]);
+});
+test("rejects readiness conflict references that are absent from the annotator panel",()=>{
+ const r=report([row("a","r1","agent"),row("b","r2","patient")]);
+ assert.throws(()=>buildMultilingualGoldAdjudicationReadinessQueue({report:{...r,
+  reviewUnits:[{...r.reviewUnits[0],conflictingAnnotatorReferences:["r3"],hasWithinAnnotatorLabelConflict:true}]
+ }}),/./u);
+});

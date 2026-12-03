@@ -253,14 +253,51 @@ test("DATA-92 procesa los 97 escritos originales de los 30 idiomas por el DAG re
       assert.notEqual(document.observation.languageFit.status, "mismatch", document.languageTag);
       assert.notEqual(document.observation.languageFit.scriptStatus, "mismatch", document.languageTag);
       assert.notEqual(document.observation.languageFit.directionStatus, "mismatch", document.languageTag);
-      assert.equal(document.observation.textUnits.status, "complete", document.languageTag);
-      const units = document.observation.textUnits.units;
+      const observation = document.observation;
+      assert.ok(observation.languageFit.profileId.length > 0, document.languageTag);
+      assert.ok(observation.languageProfileVersion.length > 0, document.languageTag);
+      assert.equal(observation.textUnits.languageProfileId, observation.languageFit.profileId, document.languageTag);
+      assert.equal(observation.textUnits.languageProfileVersion, observation.languageProfileVersion, document.languageTag);
+
+      const spanMatches = span => {
+        assert.equal(sourceDocument.text.slice(span.start, span.end), span.surface,
+          document.languageTag + " span " + span.start + ":" + span.end);
+      };
+      const units = observation.textUnits.units;
       assert.ok(units.length > 0, document.languageTag);
       assert.equal(units.map(unit => unit.surface).join(""), sourceDocument.text, document.languageTag);
-      for (const unit of units) {
-        assert.equal(sourceDocument.text.slice(unit.start, unit.end), unit.surface,
-          document.languageTag + " span " + unit.start + ":" + unit.end);
+      for (const unit of units) spanMatches(unit);
+
+      assert.equal(observation.graphemeSegmentation.status, "complete", document.languageTag);
+      assert.equal(observation.graphemeSegmentation.clusters.map(item => item.surface).join(""), sourceDocument.text, document.languageTag);
+      for (const cluster of observation.graphemeSegmentation.clusters) spanMatches(cluster);
+
+      assert.equal(observation.sourceStructure.status, "complete", document.languageTag);
+      for (const span of [
+        ...observation.sourceStructure.lines,
+        ...observation.sourceStructure.paragraphs,
+        ...observation.sourceStructure.sentenceCandidates,
+        ...observation.sourceStructure.sectionBoundaries,
+        ...observation.sourceStructure.lineBreaks,
+        ...observation.sourceStructure.blankLines,
+        ...observation.sourceStructure.whitespaceGaps
+      ]) spanMatches(span);
+
+      assert.equal(observation.quoteBoundaries.status, "complete", document.languageTag);
+      for (const span of observation.quoteBoundaries.quotedSpans) spanMatches(span);
+      for (const delimiter of observation.quoteBoundaries.delimiters) spanMatches(delimiter);
+      for (const candidate of observation.quoteBoundaries.openCandidates) {
+        assert.equal(sourceDocument.text.slice(candidate.start, candidate.observedEnd), candidate.observedSurface,
+          document.languageTag + " open quote span");
+        assert.equal(sourceDocument.text.slice(candidate.contentStart, candidate.observedEnd), candidate.observedContent,
+          document.languageTag + " open quote content");
       }
+
+      assert.equal(observation.numericSequences.status, "complete", document.languageTag);
+      for (const candidate of observation.numericSequences.candidates) spanMatches(candidate);
+
+      assert.equal(observation.punctuation.status, "complete", document.languageTag);
+      for (const mark of observation.punctuation.marks) spanMatches(mark);
     }
     batchCount += 1;
   }

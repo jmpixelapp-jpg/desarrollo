@@ -1,5 +1,9 @@
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
+## DATA-115 — prioridad diagnóstica CJK por tag en desarrollo (3 de diciembre de 2026)
+
+En la rama `area2/data115-cjk-diagnostic-priority` se añadió un generador que cruza residuos DATA-113 y elegibilidad regional DATA-114. Valida la conciliación de 13 tags/415 documentos/337 train/78 holdout y ordena por densidad residual descendente; a igualdad, menor evidencia de candidatos elegibles primero. No crea puntuación de calidad ni determina errores lingüísticos. Incluye prueba de sumas, desempate, rechazo de discrepancias y privacidad. CI pendiente.
+
 ## DATA-114 — cola CJK con evidencia independiente por tag integrada (3 de diciembre de 2026)
 
 DATA-114 está integrado en `main` mediante PR #113; commit `be26e85ad022cd92d4b40ded335a1d35cf654001`. La PR #112 se cerró como propuesta sustituida al actualizar la rama sobre el `main` más reciente.

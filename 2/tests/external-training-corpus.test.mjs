@@ -82,7 +82,7 @@ test("Tatoeba CC0 TSV maps ISO-639-3 IDs and retains only CC0 sentence provenanc
 test("Tatoeba TSV treats quotes inside unquoted sentences as literal punctuation", () => {
   const tsv = [
     '1004\teng\tHe said "hello" and left.\t2026-11-28',
-    '1005\teng\t"Text with\ta tab and ""escaped quotes"".\t2026-11-28'
+    '1005\teng\t"Text with\ta tab and ""escaped quotes""."\t2026-11-28'
   ].join("\n");
   const rows = parseTatoebaCc0Tsv(tsv, { datasetVersion: "2026-11-28" });
   assert.equal(rows.length, 2);

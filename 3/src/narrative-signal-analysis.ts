@@ -6,7 +6,7 @@ import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
  * Cada hallazgo conserva evidencia exacta y puede abstenerse.
  */
 export const NARRATIVE_SIGNAL_ANALYSIS_VERSION = "0.1.0";
-export const MAX_NARRATIVE_SIGNAL_TEXT_UNITS = 1_000_000;
+export const MAX_NARRATIVE_SIGNAL_TEXT_UNITS = 2_000_000;
 
 type Language = Exclude<DocumentSnapshot["language"], "und">;
 interface Lexicon {

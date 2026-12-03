@@ -113,6 +113,29 @@ test("reconoce cuatro candidatos chinos recurrentes de los escritos propios", ()
     unit.basis === "internal-provisional-lexicon"));
 });
 
+test("DATA-89 reconoce 35 candidatos chinos recurrentes con offsets y superficie exactos", () => {
+  const terms = ["日期","位置","管理","保留","整理","照片","工作","時間","不同","回答","使用","记录","記錄","发现","發現","檢查","資料","完成","通知","入口","是否","登记","核对","核對","人员","确认","编号","編號","公告","上次","市場","找到","说明","需要","沒有"];
+  const text = terms.join(" ");
+  const result = observeNarrativeTextUnits(snapshot("zh", text));
+  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), terms);
+  assert.equal(result.unresolvedRuns.length, 0);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+  assert.ok(result.wordCandidates.every(unit => unit.basis === "internal-provisional-lexicon"));
+  for (const unit of result.wordCandidates) {
+    assert.equal(text.slice(unit.start, unit.end), unit.surface);
+  }
+});
+
+test("DATA-89 conserva un tramo chino desconocido entre dos coincidencias", () => {
+  const text = "日期彗星陌生词位置";
+  const result = observeNarrativeTextUnits(snapshot("zh", text));
+  assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
+    ["lexicon-word-candidate", "日期"],
+    ["unresolved-script-run", "彗星陌生词"],
+    ["lexicon-word-candidate", "位置"]
+  ]);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+});
 test("reconoce candidatos japoneses provisionales sin confundirlos con interpretación", () => {
   const text = "私は猫です。";
   const result = observeNarrativeTextUnits(snapshot("ja", text));

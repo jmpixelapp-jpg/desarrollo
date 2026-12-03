@@ -1786,3 +1786,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió una regresión que inyecta un estado desconocido y exige rechazo, en vez de permitir una omisión silenciosa.
 - Prueba añadida pero no ejecutada localmente. La corrección valida el contrato de entrada; no prueba calidad semántica ni desempeño del sistema.
 
+## 2026-12-03 — validación defensiva de entradas de anotación
+
+- La auditoría detectó que los bucles de anotaciones gold y predicciones accedían a propiedades antes de comprobar que cada elemento fuera un objeto. Un `null` o valor primitivo podía provocar un error de acceso accidental en lugar del rechazo controlado del contrato.
+- Ahora ambos recorridos verifican explícitamente la forma del elemento antes de leer sus campos y emiten errores de validación propios para gold y predicciones malformados.
+- Se añadieron dos regresiones: entrada gold nula y predicción nula.
+- Pruebas añadidas pero no ejecutadas localmente. Es una mejora de robustez de entrada, no una validación de interpretación lingüística.
+

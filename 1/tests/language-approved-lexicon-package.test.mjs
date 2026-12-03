@@ -125,7 +125,7 @@ test("solo carga el léxico de la variante exacta tras verificar bytes y doble r
     languageTag: "de-DE",
     approvedLexiconEntries: result.entries
   });
-  assert.equal(document.status, "complete");
+  assert.equal(document.status, "complete", JSON.stringify(document.error));
   assert.deepEqual(document.segmentation.word.segments
     .filter(piece => piece.kind === "word")
     .map(piece => piece.text), ["STRASSE"]);

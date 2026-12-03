@@ -79,7 +79,7 @@ export function auditMultilingualPredicateFrames(input:{
    participants++;
    return Object.freeze({...p,...(p.evidence?{evidence:Object.freeze({...p.evidence})}:{})});
   });
-  propositionIds.add(s.documentId+"\\u0000"+a.propositionId);languages.add(a.language);
+  propositionIds.add(JSON.stringify([s.documentId,a.propositionId]));languages.add(a.language);
   if(a.annotationOrigin==="synthetic-test")syntheticAnnotations++;else humanAuthoredAnnotations++;
   findings.push(Object.freeze({annotationId:a.annotationId,propositionId:a.propositionId,language:a.language,documentId:s.documentId,revision:s.revision,
    predicateEvidence:Object.freeze({...a.predicateEvidence}),participants:Object.freeze(mapped),

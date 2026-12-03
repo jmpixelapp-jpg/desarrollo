@@ -1,3 +1,14 @@
+## DATA-135 — 97 notas originales de rutas de enfriamiento urbano (3 de diciembre de 2026)
+
+- 97 escritos únicos, tres párrafos, 30 idiomas base y 67 variantes regionales; 48.379 puntos de código.
+- Preparador real: `npm --prefix 2 run prepare:original-urban-cooling-route-fieldnotes-97`; prueba: `tests/original-urban-cooling-route-fieldnotes-97.test.mjs`.
+- Deduplicación contra DATA-30 y DATA-92–107; ejecución de `acquireSourceText` para 97 escritos.
+- La minería CJK pasa al inventario esperado de 428 (zh 292, ja 68, th 68), con train/holdout, sin auto-inserción léxica.
+- Comparación literal frente al lote rechazado DATA-133: 0 colisiones tras reemplazar tres duplicados.
+- Ficha: `docs/DATA_135_URBAN_COOLING_ROUTE_FIELDNOTES_97.md`. CI pendiente de este HEAD.
+
+---
+
 ## Entrega verificada DATA-105 — 3 de diciembre de 2026
 
 - 97/97 escritos procesados por `acquireSourceText`; 0 parciales y 0 discrepancias de script/dirección.

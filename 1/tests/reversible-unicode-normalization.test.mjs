@@ -142,6 +142,37 @@ test('el mapa rechaza límites inválidos, desordenados o de longitud incoherent
   assert.equal(mapSourceOffsetToNormalized(badLength, 0).status, 'rejected');
 });
 
+test('rechaza mapas congelados falsificados que no fueron creados o restaurados por el motor', () => {
+  const genuine = run('éx');
+  assert.equal(genuine.status, 'complete');
+
+  // El objeto y los arreglos están congelados y cumplen las comprobaciones
+  // superficiales de forma, pero la tabla fuente contiene un límite duplicado.
+  const forged = Object.freeze({
+    ...genuine,
+    source: Object.freeze({ ...genuine.source }),
+    sourceBoundariesUtf16: Object.freeze([0, 2, 2]),
+    normalizedBoundariesUtf16: Object.freeze([0, 1, 2])
+  });
+
+  assert.equal(Object.isFrozen(forged), true);
+  assert.equal(Object.isFrozen(forged.sourceBoundariesUtf16), true);
+  assert.deepEqual(mapSourceOffsetToNormalized(forged, 2), {
+    status: 'rejected',
+    error: {
+      code: 'invalid-normalization-map',
+      message: 'La proyección o su mapa de offsets no son válidos.'
+    }
+  });
+  assert.deepEqual(mapNormalizedOffsetToSource(forged, 2), {
+    status: 'rejected',
+    error: {
+      code: 'invalid-normalization-map',
+      message: 'La proyección o su mapa de offsets no son válidos.'
+    }
+  });
+});
+
 test('conserva identidad de revisión, es determinista e inmutable', () => {
   const source = 'Cafe\u0301';
   const first = run(source);

@@ -37,12 +37,21 @@
 - [DATA-98 — 97 entrevistas originales en 30 idiomas](docs/DATA_98_ORIGINAL_INTERVIEW_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-99 — 97 memorias observacionales originales en 30 idiomas](docs/DATA_99_ORIGINAL_OBSERVATIONAL_MEMOIR_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-100 — 30 relatos originales, uno por idioma base](docs/DATA_100_ORIGINAL_WRITTEN_BASE_SUPPLEMENT_30_LANGUAGES.md)
+- [DATA-103 — 30 escritos originales base](docs/DATA_103_ORIGINAL_FIELD_INVESTIGATION_SUPPLEMENT_30_LANGUAGES.md)
+- [DATA-104 — 67 escritos originales regionales](docs/DATA_104_ORIGINAL_REGIONAL_FIELD_SUPPLEMENT_30_LANGUAGES.md)
+- [DATA-105 — 97 relatos originales de historia oral](docs/DATA_105_ORIGINAL_ORAL_HISTORY_SUPPLEMENT_30_LANGUAGES.md)
 
-## Orden vigente: terminar hoy, 3 de diciembre de 2026
+## Estado operativo — adquisición DATA-105 y frentes pendientes (3 de diciembre de 2026)
 
-La prioridad es trabajar en código y datos reales de adquisición/preparación, no producir informes sin entregables. Fecha límite operativa: 23:59 America/Sao_Paulo. Consultar `INSTRUCCIONES_IA.md` para los criterios de cierre y la regla de no declarar completado lo que no haya superado pruebas.
+DATA-105 ya se encuentra integrado en main: 97/97 escritos completos por `acquireSourceText` (30 idiomas base + 67 variantes), 0 parciales, 0 discrepancias de escritura/dirección y deduplicación frente a 2.862 documentos previos. La adquisición registró 55.740 puntos de código, 53.271 grafemas, 18.228 unidades y 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). No demuestra revisión nativa, calidad semántica ni condición gold.
 
-**Nuevo lote DATA-100:** 30 relatos originales de tres párrafos, uno en cada idioma base. Ejecutar `npm --prefix 2 run prepare:original-base-supplement-30`; ficha `docs/DATA_100_ORIGINAL_WRITTEN_BASE_SUPPLEMENT_30_LANGUAGES.md`.
+La prueba inicial #47051966096 terminó `failure` en la suite general de Área 2 por una expectativa CJK antigua (399 documentos). El rerun #47052287520, la integración transversal #47052287547 y la confirmación #47052547768/#47052547685 terminaron `success`. La última integración de main comprobada en esta serie fue #47057301468 sobre el commit `7366e12e0cae8458fc7c47c9c2398c330aae7094`; no extrapolarla a commits posteriores.
+
+**Frentes que siguen abiertos:**
+- Minería CJK: 412 documentos (zh 282, ja 65, th 65), holdout documental, sin inserción automática; revisar candidatos y residuos manualmente.
+- Common Voice v27: la PR #97 solo acredita un catálogo de 27/30 idiomas base y 29 locales. Declara 0 paquetes descargados, 0 archivos locales, 0 frases importadas y 0 modelos; la adquisición local sigue pendiente.
+- Tatoeba CC0: 86.952 registros aceptados en 20/30 idiomas y cinco perfiles auxiliares; datos externos privados, separados de DATA-30 y del producto.
+- PR #97 (DATA-106) y PR #94 (intake externo) siguen siendo propuestas separadas; no contar sus datos como integrados en main hasta que se fusionen.
 
 ## Estado DATA-30
 

@@ -649,6 +649,46 @@ function parseArguments(argv) {
     if (args.inputs.length || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("La descarga Tatoeba exige --dataset-version y no acepta --input.");
     return args;
   }
+  if (args.mode === "prepare-common-voice-directory") {
+    if (args.inputs.length || !args.inputDirectory || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("Common Voice multiidioma exige --input-dir y --dataset-version; no acepta --input.");
+    return args;
+  }
+  if (args.mode === "prepare-common-voice-validated-sentences") {
+    if (args.inputs.length || !args.inputDirectory || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("Common Voice validated_sentences multiidioma exige --input-dir y --dataset-version; no acepta --input.");
+    return args;
+  }
+  if (args.inputDirectory) throw new Error("--input-dir solo se permite con prepare-common-voice-directory.");
+  if (!args.inputs.length) throw new Error("Indica al menos un --input.");
+  if (args.mode === "prepare") {
+    if (!args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("--dataset-version obligatorio y seguro.");
+    if (!["common-corpus-jsonl", "common-voice-tsv"].includes(args.format)) throw new Error("--format no reconocido.");
+    if (args.format === "common-voice-tsv" && !args.language) throw new Error("Common Voice requiere --language explícito.");
+  }
+  return args;
+}
+
+export async function main(argv = process.argv.slice(2)) {
+  const args = parseArguments(argv);
+  if (args.help) {
+    process.stdout.write([
+      "External training-only corpus — Área 2",
+      "Common Corpus: --format common-corpus-jsonl --dataset-version SNAPSHOT --input ./subset.jsonl",
+      "Common Voice: --format common-voice-tsv --dataset-version v27.0 --language en --input ./validated.tsv",
+      "Tatoeba CC0: npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28",
+      "Common Voice multiidioma (recomendado, texto único validado): npm --prefix 2 run prepare:common-voice-validated-sentences-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root",
+      "Common Voice multiidioma (por clip, puede repetir texto): npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root",
+      "CC-BY/ODC-By: añade --allow-attribution.",
+      "Entrenar perfiles: --mode train --input 2/.private-training-corpus/DATASET/VERSION/prepared-training.jsonl",
+      "Common Voice validated_sentences.tsv importa solo sentence donde is_used=true y clips_count>=1; descarta variantes, dominios y metadatos.",
+      "No importa audio, IDs de hablante ni demografía.",
+      "Tatoeba descarga solo el export oficial CC0 y valida HTTPS, host, tamaño, UTF-8 y SHA-256.",
+      "Common Voice escanea validated_sentences.tsv bajo carpetas de locale; conserva solo sentence validada y mide tags faltantes.",
+      "Las sentencias validadas se recomiendan para evitar multiplicar textos repetidos por clips."
+    ].join("\n") + "\n");
+    return 0;
+  }
+  await ensurePrivateRoot();
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
   if (args.mode === "prepare-common-voice-validated-sentences") {
     const files = await findCommonVoiceValidatedSentenceTsvFiles(args.inputDirectory, catalog, { datasetVersion: args.datasetVersion });
     if (!files.length) throw new Error("No se encontraron validated_sentences.tsv en paquetes oficiales con locales compatibles.");
@@ -699,46 +739,6 @@ function parseArguments(argv) {
     process.stdout.write(JSON.stringify(report, null, 2) + "\n");
     return 0;
   }
-  if (args.mode === "prepare-common-voice-directory") {
-    if (args.inputs.length || !args.inputDirectory || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("Common Voice multiidioma exige --input-dir y --dataset-version; no acepta --input.");
-    return args;
-  }
-  if (args.mode === "prepare-common-voice-validated-sentences") {
-    if (args.inputs.length || !args.inputDirectory || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("Common Voice validated_sentences multiidioma exige --input-dir y --dataset-version; no acepta --input.");
-    return args;
-  }
-  if (args.inputDirectory) throw new Error("--input-dir solo se permite con prepare-common-voice-directory.");
-  if (!args.inputs.length) throw new Error("Indica al menos un --input.");
-  if (args.mode === "prepare") {
-    if (!args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("--dataset-version obligatorio y seguro.");
-    if (!["common-corpus-jsonl", "common-voice-tsv"].includes(args.format)) throw new Error("--format no reconocido.");
-    if (args.format === "common-voice-tsv" && !args.language) throw new Error("Common Voice requiere --language explícito.");
-  }
-  return args;
-}
-
-export async function main(argv = process.argv.slice(2)) {
-  const args = parseArguments(argv);
-  if (args.help) {
-    process.stdout.write([
-      "External training-only corpus — Área 2",
-      "Common Corpus: --format common-corpus-jsonl --dataset-version SNAPSHOT --input ./subset.jsonl",
-      "Common Voice: --format common-voice-tsv --dataset-version v27.0 --language en --input ./validated.tsv",
-      "Tatoeba CC0: npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28",
-      "Common Voice multiidioma (recomendado, texto único validado): npm --prefix 2 run prepare:common-voice-validated-sentences-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root",
-      "Common Voice multiidioma (por clip, puede repetir texto): npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root",
-      "CC-BY/ODC-By: añade --allow-attribution.",
-      "Entrenar perfiles: --mode train --input 2/.private-training-corpus/DATASET/VERSION/prepared-training.jsonl",
-      "Common Voice validated_sentences.tsv importa solo sentence donde is_used=true y clips_count>=1; descarta variantes, dominios y metadatos.",
-      "No importa audio, IDs de hablante ni demografía.",
-      "Tatoeba descarga solo el export oficial CC0 y valida HTTPS, host, tamaño, UTF-8 y SHA-256.",
-      "Common Voice escanea validated_sentences.tsv bajo carpetas de locale; conserva solo sentence validada y mide tags faltantes.",
-      "Las sentencias validadas se recomiendan para evitar multiplicar textos repetidos por clips."
-    ].join("\n") + "\n");
-    return 0;
-  }
-  await ensurePrivateRoot();
-  const catalog = await loadArea2SourceCorpusTargetCatalog();
   if (args.mode === "prepare-common-voice-directory") {
     const files = await findCommonVoiceValidatedTsvFiles(args.inputDirectory, catalog);
     if (!files.length) throw new Error("No se encontraron validated.tsv en carpetas con tags del catálogo de 30 idiomas.");

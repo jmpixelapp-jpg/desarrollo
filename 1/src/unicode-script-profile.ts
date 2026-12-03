@@ -44,6 +44,7 @@ export interface UnicodeBidiOverrideControl {
 }
 
 export const MAX_UNICODE_BIDI_OVERRIDE_OCCURRENCES = 256;
+export const MAX_UNICODE_BIDI_CONTROL_ISSUES = 1_024;
 
 export interface UnicodeBidiControlAudit {
   /** True means explicit embeddings/isolates are structurally balanced; it does not mean visually safe. */
@@ -59,6 +60,9 @@ export interface UnicodeBidiControlAudit {
   readonly overrideControlCount: number;
   readonly overrideControls: readonly UnicodeBidiOverrideControl[];
   readonly omittedOverrideControls: number;
+  /** Total structural issues, including locations omitted by the output budget. */
+  readonly issueCount: number;
+  readonly omittedIssueCount: number;
   readonly issues: readonly UnicodeBidiControlIssue[];
 }
 
@@ -79,7 +83,7 @@ export interface ScriptProfileInput {
 
 export interface ScriptProfileComplete {
   readonly contractVersion: "1.0.0";
-  readonly engineVersion: "0.2.0";
+  readonly engineVersion: "0.2.1";
   readonly operation: "profile-unicode-script-and-direction";
   readonly status: "complete";
   readonly source: {
@@ -118,7 +122,7 @@ export interface ScriptProfileComplete {
 
 export interface ScriptProfileFailure {
   readonly contractVersion: "1.0.0";
-  readonly engineVersion: "0.2.0";
+  readonly engineVersion: "0.2.1";
   readonly operation: "profile-unicode-script-and-direction";
   readonly status: "rejected" | "unavailable";
   readonly source: null;
@@ -170,7 +174,7 @@ function failure(
 ): ScriptProfileFailure {
   return {
     contractVersion: "1.0.0",
-    engineVersion: "0.2.0",
+    engineVersion: "0.2.1",
     operation: "profile-unicode-script-and-direction",
     status,
     source: null,
@@ -216,12 +220,16 @@ function auditBidiControls(text: string, absoluteStartUtf16: number): UnicodeBid
   let unmatchedPdiCount = 0;
   let unclosedEmbeddingCount = 0;
   let unclosedIsolateCount = 0;
+  let issueCount = 0;
   let overrideControlCount = 0;
   const overrideControls: UnicodeBidiOverrideControl[] = [];
   let offsetUtf16 = 0;
 
   const addIssue = (code: UnicodeBidiControlIssueCode, startUtf16: number, endUtf16: number): void => {
-    issues.push(Object.freeze({ code, startUtf16, endUtf16 }));
+    issueCount++;
+    if (issues.length < MAX_UNICODE_BIDI_CONTROL_ISSUES) {
+      issues.push(Object.freeze({ code, startUtf16, endUtf16 }));
+    }
   };
 
   for (const character of text) {
@@ -293,7 +301,7 @@ function auditBidiControls(text: string, absoluteStartUtf16: number): UnicodeBid
   }
 
   return Object.freeze({
-    balanced: issues.length === 0,
+    balanced: issueCount === 0,
     controlCount,
     directionalMarkCount,
     matchedPairCount,
@@ -304,6 +312,8 @@ function auditBidiControls(text: string, absoluteStartUtf16: number): UnicodeBid
     overrideControlCount,
     overrideControls: Object.freeze(overrideControls),
     omittedOverrideControls: overrideControlCount - overrideControls.length,
+    issueCount,
+    omittedIssueCount: issueCount - issues.length,
     issues: Object.freeze(issues)
   });
 }
@@ -420,7 +430,7 @@ export function profileUnicodeScriptAndDirection(input: unknown): UnicodeScriptP
 
   return Object.freeze({
     contractVersion: "1.0.0",
-    engineVersion: "0.2.0",
+    engineVersion: "0.2.1",
     operation: "profile-unicode-script-and-direction",
     status: "complete",
     source: Object.freeze({

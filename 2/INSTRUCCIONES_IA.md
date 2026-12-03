@@ -1,3 +1,16 @@
+## DATA-135 — 97 notas originales de rutas de enfriamiento urbano (3 de diciembre de 2026)
+
+- Lote: `data/original-written-urban-cooling-route-fieldnotes-97/urban-cooling-route-fieldnotes-data135.jsonl`: 97 textos distintos, 30 idiomas base + 67 tags regionales, tres párrafos por escrito.
+- Registro: `data/original-written-urban-cooling-route-fieldnotes-97/registry.json`; 97 IDs de documento, 97 IDs de fuente y 97 textos únicos. La comparación literal con el lote rechazado DATA-133 quedó en 0 colisiones tras sustituir tres duplicados antes de preparar.
+- Procedencia declarada: escrito original del proyecto asistido por IA, no humano/no gold/no terceros, sin traducción ni semilla común, sin revisión nativa autenticada.
+- Preparador: `scripts/prepare-original-urban-cooling-route-fieldnotes-97.mjs`; pruebas: `tests/original-urban-cooling-route-fieldnotes-97.test.mjs`; comando: `npm run prepare:original-urban-cooling-route-fieldnotes-97`.
+- Deduplicación frente a DATA-30 y DATA-92–107; el preparador ejecuta `acquireSourceText` en 97/97 y reporta métricas por idioma/tag sin texto, superficies, IDs o hashes individuales.
+- Integración CJK: 13 registros (9 zh, 2 ja, 2 th) en minero train/holdout y auditor; total esperado 428 (zh 292, ja 68, th 68). Sin auto-inserción léxica.
+- Preflight de JSONL: 48.379 puntos de código, longitud mínima 175, 97/97 tags y textos únicos. **La adquisición real aún debe pasar CI antes de marcarse aceptada.**
+- Ficha: `docs/DATA_135_URBAN_COOLING_ROUTE_FIELDNOTES_97.md`. El lote no modifica los 1.940 escritos del DATA-30 principal, ni corpus externo, QA/gold, gates o COMPRENSIÓN-30.
+
+---
+
 ## DATA-131 — integridad literal de unidades y spans (3 de diciembre de 2026)
 
 - Rama basada directamente en main para evitar conflictos de README con la matriz externa DATA-130/#199: area2/data131-source-unit-integrity-audit-20261203-mainline.

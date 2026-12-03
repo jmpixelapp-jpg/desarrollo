@@ -253,10 +253,10 @@ function requireUtcDate(value: unknown, label: string): string {
     throw new TypeError(label + " debe ser una fecha ISO 8601 UTC terminada en Z.");
   }
   const fraction = /\\.(\\d{1,3})Z$/u.exec(text)?.[1];
-  const canonical = new Date(timestamp).toISOString().replace(
-    /\\.(\\d{3})Z$/u,
-    fraction === undefined ? (match) => match.replace(".000Z", "Z") : "." + fraction.padEnd(3, "0") + "Z"
-  );
+  const isoTimestamp = new Date(timestamp).toISOString();
+  const canonical = fraction === undefined
+    ? isoTimestamp.replace(/\\.000Z$/u, "Z")
+    : isoTimestamp.slice(0, -4) + isoTimestamp.slice(-4, -4 + fraction.length) + "Z";
   if (canonical !== text) {
     throw new TypeError(label + " contiene una fecha de calendario inexistente o no canónica.");
   }

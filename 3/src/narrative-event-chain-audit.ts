@@ -27,6 +27,7 @@ export interface NarrativeEventChainAuditReport {
  readonly counts:Readonly<{events:number;temporalEdges:number;ambiguousTemporalEdges:number;crossDocumentTemporalEdges:number;temporalCycleComponents:number;eventsInTemporalCycles:number;causalEdges:number;ambiguousCausalEdges:number;crossDocumentCausalEdges:number;causalCycleComponents:number;eventsInCausalCycles:number;correlationEdges:number;crossDocumentEventTransitions:number}>;
  readonly limitations:readonly string[];
 }
+function canonicalId(value:unknown):value is string{return typeof value==="string"&&value.length>0&&value.length<=256&&value.trim()===value;}
 function validEvidence(e:TextEvidence,p:string):boolean{return !!e&&e.projectId===p&&typeof e.documentId==="string"&&!!e.documentId.trim()&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start;}
 function sameEvidence(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
 function validEdgeEvidence(e:TextEvidence,p:string,source:StorylineEventNode,target:StorylineEventNode):boolean{return validEvidence(e,p)&&((e.documentId===source.evidence.documentId&&e.revision===source.evidence.revision)||(e.documentId===target.evidence.documentId&&e.revision===target.evidence.revision));}
@@ -65,11 +66,11 @@ export function auditNarrativeEventChains(input:{readonly storyline:NarrativeSto
  const s=input?.storyline;if(!s||s.version!=="0.1.0"||!Array.isArray(s.events)||!Array.isArray(s.temporalEdges)||!Array.isArray(s.causalEdges))throw new TypeError("Se requiere un informe storyline compatible.");
  if(!s.projectId||!s.projectId.trim())throw new TypeError("projectId inválido.");
  const events=new Map<string,StorylineEventNode>();
- for(const e of s.events){if(!e||typeof e.eventId!=="string"||!e.eventId.trim()||events.has(e.eventId)||!validEvidence(e.evidence,s.projectId))throw new TypeError("Nodo de acontecimiento inválido o duplicado.");events.set(e.eventId,e);}
+ for(const e of s.events){if(!e||!canonicalId(e.eventId)||events.has(e.eventId)||!validEvidence(e.evidence,s.projectId))throw new TypeError("Nodo de acontecimiento inválido o duplicado.");events.set(e.eventId,e);}
  const temporal:NarrativeEventChainEdge[]=[],causal:NarrativeEventChainEdge[]=[],correlation:NarrativeEventChainEdge[]=[];
  const temporalIds=new Set<string>(),causalIds=new Set<string>();
  for(const e of s.temporalEdges){
-  if(!e||!e.relationId||temporalIds.has(e.relationId)||!events.has(e.fromEventId)||!events.has(e.toEventId)||!validEdgeEvidence(e.evidence,s.projectId,events.get(e.fromEventId)!,events.get(e.toEventId)!)||!["after","before","sequence-unspecified","simultaneous","unresolved"].includes(e.relation)||!["candidate","ambiguous"].includes(e.status))throw new TypeError("Arista temporal inválida.");
+  if(!e||!canonicalId(e.relationId)||temporalIds.has(e.relationId)||!events.has(e.fromEventId)||!events.has(e.toEventId)||!validEdgeEvidence(e.evidence,s.projectId,events.get(e.fromEventId)!,events.get(e.toEventId)!)||!["after","before","sequence-unspecified","simultaneous","unresolved"].includes(e.relation)||!["candidate","ambiguous"].includes(e.status))throw new TypeError("Arista temporal inválida.");
   temporalIds.add(e.relationId);
   // Temporal edge direction follows only the explicit relation label; nondirectional labels are excluded.
   if(e.relation==="after"||e.relation==="before"){
@@ -79,7 +80,7 @@ export function auditNarrativeEventChains(input:{readonly storyline:NarrativeSto
   }
  }
  for(const e of s.causalEdges){
-  if(!e||!e.linkId||causalIds.has(e.linkId)||!events.has(e.causeEventId)||!events.has(e.effectEventId)||!validEdgeEvidence(e.evidence,s.projectId,events.get(e.causeEventId)!,events.get(e.effectEventId)!)||!["causes","contributes-to","enables","prevents","correlates-with"].includes(e.relation)||!["supported","ambiguous"].includes(e.status))throw new TypeError("Arista causal inválida.");
+  if(!e||!canonicalId(e.linkId)||causalIds.has(e.linkId)||!events.has(e.causeEventId)||!events.has(e.effectEventId)||!validEdgeEvidence(e.evidence,s.projectId,events.get(e.causeEventId)!,events.get(e.effectEventId)!)||!["causes","contributes-to","enables","prevents","correlates-with"].includes(e.relation)||!["supported","ambiguous"].includes(e.status))throw new TypeError("Arista causal inválida.");
   causalIds.add(e.linkId);const a=events.get(e.causeEventId)!,b=events.get(e.effectEventId)!;
   const edge=Object.freeze({edgeId:e.linkId,fromEventId:e.causeEventId,toEventId:e.effectEventId,relation:e.relation,status:e.status,evidence:Object.freeze({...e.evidence}),sourceDocumentId:a.evidence.documentId,targetDocumentId:b.evidence.documentId,crossDocument:a.evidence.documentId!==b.evidence.documentId});
   if(e.relation==="correlates-with")correlation.push(edge);else causal.push(edge);

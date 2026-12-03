@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   LICENSE_URLS,
   buildTatoebaSearchUrl,
@@ -39,11 +40,110 @@ test("el registro de adquisición enumera los 30 idiomas sin códigos duplicados
   assert.equal(tatoeba.audioIncluded, false);
 });
 
+test("rechaza códigos de fuente Tatoeba duplicados y mapeos especiales sin justificación", async () => {
+  const { registry } = await loadSourceRegistry();
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-invalid-registry-"));
+  const registryPath = path.join(directory, "sources.json");
+  try {
+    const duplicate = structuredClone(registry);
+    const tatoeba = duplicate.sources.find((item) => item.id === "tatoeba");
+    tatoeba.languageCodes.find((item) => item.base === "fa").tatoebaCode = "eng";
+    await writeFile(registryPath, JSON.stringify(duplicate), "utf8");
+    await assert.rejects(
+      loadSourceRegistry(registryPath),
+      /códigos base, ISO 639-3 o códigos de fuente duplicados/u
+    );
+
+    const unexplained = structuredClone(registry);
+    const persian = unexplained.sources.find((item) => item.id === "tatoeba")
+      .languageCodes.find((item) => item.base === "fa");
+    persian.mappingNote = " ";
+    await writeFile(registryPath, JSON.stringify(unexplained), "utf8");
+    await assert.rejects(
+      loadSourceRegistry(registryPath),
+      /código de fuente o una nota de mapeo inválidos/u
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("rechaza códigos de idioma repetidos antes de iniciar la adquisición", () => {
   assert.throws(
     () => parseOptions(["--languages=ta,ur,ta"]),
     /códigos de idioma duplicados/u
   );
+});
+
+test("rechaza opciones CLI repetidas para impedir que se sobrescriba silenciosamente el contrato", () => {
+  assert.throws(
+    () => parseOptions(["--languages=ta", "--languages=ur"]),
+    /Opción duplicada: --languages/u
+  );
+  assert.throws(
+    () => parseOptions(["--max-per-language=10", "--max-per-language=50000"]),
+    /Opción duplicada: --max-per-language/u
+  );
+});
+
+test("bloquea destinos Tatoeba versionados y permite raíces privadas explícitas", () => {
+  const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const repositoryRoot = path.resolve(projectDirectory, "..");
+  const commonArgs = ["--max-per-language=1"];
+  for (const unsafePath of [
+    repositoryRoot,
+    path.join(projectDirectory, "data", "own-language-packs", "drafts"),
+    path.join(projectDirectory, "docs")
+  ]) {
+    assert.throws(
+      () => parseOptions([...commonArgs, "--output-dir=" + unsafePath]),
+      /fuera del repositorio|excluido de Git/u
+    );
+  }
+
+  const privateOutput = path.join(projectDirectory, "data", "external-corpus", "acquired", "tatoeba-test");
+  assert.equal(
+    parseOptions([...commonArgs, "--output-dir=" + privateOutput]).outputDirectory,
+    privateOutput
+  );
+  const externalOutput = path.join(os.tmpdir(), "private-tatoeba-output");
+  assert.equal(
+    parseOptions([...commonArgs, "--output-dir=" + externalOutput]).outputDirectory,
+    externalOutput
+  );
+});
+
+test("rechaza un destino Tatoeba externo cuyo symlink físico apunta a carpetas versionadas", async (t) => {
+  if (process.platform === "win32") {
+    t.skip("La creación de symlinks en Windows depende de permisos de desarrollador.");
+    return;
+  }
+
+  const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const repositoryRoot = path.resolve(projectDirectory, "..");
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-output-symlink-"));
+  const alias = path.join(directory, "external-alias");
+  let fetchCalls = 0;
+  try {
+    await symlink(repositoryRoot, alias, "dir");
+    const options = parseOptions([
+      "--languages=ta",
+      "--max-per-language=1",
+      "--output-dir=" + alias
+    ]);
+    await assert.rejects(
+      runAcquisition(options, {
+        fetchImpl: async () => {
+          fetchCalls++;
+          throw new Error("No debe iniciarse ninguna consulta antes de rechazar el destino físico.");
+        }
+      }),
+      /destino físico Tatoeba apunta a una carpeta versionada/u
+    );
+    assert.equal(fetchCalls, 0);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test("rechaza elementos vacíos en una selección explícita de idiomas", () => {

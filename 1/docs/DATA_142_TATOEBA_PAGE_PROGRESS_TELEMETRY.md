@@ -34,6 +34,12 @@ La prueba `tatoeba-corpus-regression.test.mjs` simula una página con un registr
 - idioma, licencia, paginación y recuentos correctos;
 - ausencia total del texto de la oración en el evento.
 
+## Evidencia CI
+
+La prueba de la telemetría quedó integrada en la suite de Área 1. Workflows:
+- [#47025931751](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47025931751): `success`, **1.759/1.759 pruebas PASS**, cero fallos.
+- [#47025950655](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47025950655): `success`, **1.759/1.759 pruebas PASS**, cero fallos.
+
 ## Seguridad y límites
 
 Los eventos son contadores, no una auditoría. No sustituyen manifiestos, hashes, atribución, revisión de privacidad ni validación lingüística. Una página procesada no se cuenta como corpus aceptado hasta que el lote completo pasa auditoría y lector verificado.

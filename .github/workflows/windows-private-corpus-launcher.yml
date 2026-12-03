@@ -215,3 +215,4 @@ jobs:
           }
 
           Write-Host "Repository root and non-private subdirectory were rejected before npm installation or Common Voice import."
+          $global:LASTEXITCODE = 0

@@ -37,6 +37,52 @@ async function createOptions(directory, filename, extra = []) {
   };
 }
 
+
+test("el importador individual bloquea destinos versionados y permite carpetas privadas", async () => {
+  const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const repositoryRoot = path.resolve(projectDirectory, "..");
+  const base = [
+    "--input=" + path.join(os.tmpdir(), "fixture-train.tsv"),
+    "--language=es",
+    "--dataset-id=cmu5kitx700pemi073feoiqqu",
+    "--locale=es",
+    "--release=27.0",
+    "--license=CC0-1.0",
+    "--captured-at=" + capturedAt
+  ];
+
+  for (const unsafeOutput of [
+    repositoryRoot,
+    path.join(repositoryRoot, "unsafe-common-voice-output"),
+    path.join(projectDirectory, "data", "own-language-packs", "drafts")
+  ]) {
+    assert.throws(
+      () => parseOptions([...base, "--output-dir=" + unsafeOutput]),
+      /fuera del repositorio|excluido de Git/u
+    );
+  }
+
+  const allowedPrivate = parseOptions([
+    ...base,
+    "--output-dir=" + path.join(projectDirectory, "data", "external-corpus", "acquired", "common-voice")
+  ]);
+  assert.ok(allowedPrivate.outputDirectory.includes(path.join("data", "external-corpus", "acquired")));
+
+  const allowedExternal = parseOptions([
+    ...base,
+    "--output-dir=" + path.join(os.tmpdir(), "private-common-voice-output")
+  ]);
+  assert.equal(allowedExternal.outputDirectory, path.join(os.tmpdir(), "private-common-voice-output"));
+
+  const { input } = await createOptions(await mkdtemp(path.join(os.tmpdir(), "common-voice-forged-options-")), "train.tsv");
+  const forgedOptions = {
+    ...parseOptions([...base, "--output-dir=" + path.join(os.tmpdir(), "forged-private-cv-output")]),
+    inputPath: input,
+    outputDirectory: repositoryRoot
+  };
+  await assert.rejects(importCommonVoice(forgedOptions), /fuera del repositorio|excluido de Git/u);
+});
+
 test("importa solo transcripciones de train.tsv y descarta speaker, audio y demografía", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-import-"));
   try {

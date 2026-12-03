@@ -19,6 +19,8 @@ import { loadSourceRegistry } from "./acquire-tatoeba-corpus.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
+const REPOSITORY_ROOT = path.resolve(PROJECT_DIRECTORY, "..");
+const PRIVATE_ACQUIRED_DIRECTORY = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "acquired");
 const DEFAULT_OUTPUT_DIRECTORY = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "acquired", "common-voice");
 const DEFAULT_CATALOG_PATH = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "common-voice-v27-availability.json");
 const SOURCE_ID = "mozilla-common-voice";
@@ -34,6 +36,25 @@ const MAX_TEXT_LENGTH = 10_000;
 const MAX_RECORDS = 250_000;
 
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
+
+function isPathWithin(parentPath, candidatePath) {
+  const relative = path.relative(path.resolve(parentPath), path.resolve(candidatePath));
+  return relative === "" ||
+    (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(".." + path.sep));
+}
+
+function assertPrivateOutputDirectory(candidatePath) {
+  const resolved = path.resolve(candidatePath);
+  if (isPathWithin(REPOSITORY_ROOT, resolved) &&
+      !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, resolved)) {
+    throw new TypeError(
+      "El directorio de salida debe estar fuera del repositorio o bajo data/external-corpus/acquired/ (excluido de Git)."
+    );
+  }
+  return resolved;
+}
+
+
 
 export function parseTsvRow(line) {
   const fields = [];
@@ -149,7 +170,7 @@ export function parseOptions(args) {
     maxRecords,
     capturedAt,
     overwrite: flags.has("--overwrite"),
-    outputDirectory: path.resolve(values.get("output-dir") ?? DEFAULT_OUTPUT_DIRECTORY)
+    outputDirectory: assertPrivateOutputDirectory(values.get("output-dir") ?? DEFAULT_OUTPUT_DIRECTORY)
   });
 }
 
@@ -267,6 +288,7 @@ async function atomicWrite(targetPath, content, overwrite) {
 }
 
 export async function importCommonVoice(options, dependencies = {}) {
+  assertPrivateOutputDirectory(options.outputDirectory);
   const { tatoeba } = await loadSourceRegistry(dependencies.registryPath);
   const language = tatoeba.languageCodes.find((item) => item.base === options.languageBase);
   if (!language) throw new Error("Idioma base no incluido en el catálogo de 30 idiomas.");

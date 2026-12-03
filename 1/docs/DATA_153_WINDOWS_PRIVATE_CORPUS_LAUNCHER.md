@@ -101,3 +101,10 @@ Guía específica del modo de reuso con puertas de auditoría y sin red: [DATA-1
 Se corrigió el lanzador PowerShell para validar la ruta de salida antes de ejecutar `npm install` o importar TSV Common Voice. La comprobación ahora considera también la raíz exacta del repositorio, no solo sus subcarpetas; la única ruta interna admitida sigue siendo `1/data/external-corpus/acquired/`. Las rutas personalizadas externas al repositorio siguen permitidas. El forwarding de `--output-root` usa la ruta absoluta ya validada.
 
 El workflow Windows añade una regresión con `-OutputRoot` igual a la raíz del repositorio y otra en una subcarpeta versionada. Ambas deben fallar antes de que el stub de npm reciba cualquier llamada. La suite JavaScript de preparación privada también verifica la raíz del repositorio y una subcarpeta no privada.
+
+
+### DATA-168 — guard de salida también en el CLI Common Voice individual
+
+El CLI individual `import-common-voice-transcripts.mjs` valida ahora `--output-dir` contra el mismo límite de privacidad que el importador por lotes y el lanzador PowerShell. Se rechaza la raíz del repositorio, cualquier subcarpeta versionada y ubicaciones de borradores; se permiten la carpeta `1/data/external-corpus/acquired/` y destinos fuera del repositorio. La validación se aplica tanto en `parseOptions()` como al entrar a `importCommonVoice()`, para bloquear objetos de opciones construidos manualmente.
+
+El workflow Windows conserva la prueba de rechazos antes de npm/import. El proceso PowerShell hijo devuelve intencionadamente código 1 al rechazar la ruta; el test ahora limpia `LASTEXITCODE` después de verificar ambos rechazos, para que el paso de GitHub Actions no herede falsamente el código esperado del hijo.

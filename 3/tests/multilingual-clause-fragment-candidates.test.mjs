@@ -118,3 +118,9 @@ test("indexes connective cues across many sentence units without cross-unit leak
   assert.equal(text.slice(candidate.triggerEvidence.start,candidate.triggerEvidence.end),"because");
  }
 });
+
+
+test("caps punctuation-derived fragment hypotheses on repetitive input",()=>{
+ const repeated=",x".repeat(100_001);
+ assert.throws(()=>proposeMultilingualClauseFragments(snap("en",repeated)),/100\.000 hipótesis/u);
+});

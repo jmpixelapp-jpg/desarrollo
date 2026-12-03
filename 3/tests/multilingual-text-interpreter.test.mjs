@@ -190,3 +190,21 @@ test("segments complete propositions across line breaks and preserves UTF-16 sou
  assert.equal(r.propositionCandidates[1].polarity,"negative");
  assert.equal(text.slice(r.propositionCandidates[1].predicateEvidence.start,r.propositionCandidates[1].predicateEvidence.end),"llega");
 });
+
+test("keeps decimal points inside a sentence while building later proposition candidates",()=>{
+ const text="Ana tiene 3.14 puntos. Ana viene.";
+ const r=interpretMultilingualText(snap(text));
+ assert.equal(r.counts.sentences,2);
+ assert.equal(r.propositionCandidates.length,2);
+ assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana tiene 3.14 puntos");
+ assert.equal(r.propositionCandidates[1].predicateEvidence.excerpt,"viene");
+});
+
+test("shares closing-quote boundaries with the multilingual segmenter",()=>{
+ const text="«Ana viene.» Pedro llega.";
+ const r=interpretMultilingualText(snap(text));
+ assert.equal(r.counts.sentences,2);
+ assert.equal(r.propositionCandidates.length,2);
+ assert.equal(r.propositionCandidates[0].predicateEvidence.excerpt,"viene");
+ assert.equal(r.propositionCandidates[1].predicateEvidence.excerpt,"llega");
+});

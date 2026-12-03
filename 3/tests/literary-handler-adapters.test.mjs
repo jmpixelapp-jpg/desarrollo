@@ -41,8 +41,8 @@ test("text-quality adapts the exact resolved snapshot and preserves evidence ide
   });
   assert.equal(result.status, "completed");
   assert.equal(result.data.operation, "text-quality");
-  assert.equal(result.data.data.findings.length, 1);
-  const evidence = result.data.data.findings[0].evidence[0];
+  assert.equal(result.data.findings.length, 1);
+  const evidence = result.data.findings[0].evidence[0];
   assert.equal(evidence.projectId, "project-a");
   assert.equal(evidence.documentId, "document-a");
   assert.equal(evidence.revision, 17);
@@ -65,8 +65,8 @@ test("style-metrics receives snapshot text and retains its language, revision an
   );
   assert.equal(result.status, "completed");
   assert.equal(result.data.operation, "style-metrics");
-  assert.equal(result.data.data.wordCount, 5);
-  assert.equal(result.data.data.sentenceCount, 2);
+  assert.equal(result.data.wordCount, 5);
+  assert.equal(result.data.sentenceCount, 2);
   // O adaptador não reescreve nem normaliza o snapshot de origem.
   assert.equal(document.text, "Uma frase curta. Outra frase.");
   assert.equal(document.language, "pt");
@@ -119,8 +119,8 @@ test("text-quality keeps partial status and omissions when its finding limit is 
   );
   assert.equal(result.status, "partial");
   assert.equal(result.data.status, "partial");
-  assert.equal(result.data.data.truncated, true);
-  assert.equal(result.data.data.findings.length, 5_000);
+  assert.equal(result.data.truncated, true);
+  assert.equal(result.data.findings.length, 5_000);
   assert.ok(result.omissions.some(item => item.includes("candidatos omitidos")));
   assert.ok(result.data.omissions.some(item => item.includes("candidatos omitidos")));
 });
@@ -289,13 +289,13 @@ test("full document understanding joins explicit Folder 2 entity mentions withou
     }
   );
   assert.equal(result.status, "completed");
-  assert.equal(result.data.data.documentId, document.documentId);
-  assert.equal(result.data.data.upstreamEntityMentions.status, "complete");
-  assert.equal(result.data.data.upstreamEntityMentions.source.extractor, "narrative-intelligence/entity-mentions");
-  assert.equal(result.data.data.upstreamEntityMentions.recurrence.recurringEntities.length, 1);
-  assert.equal(result.data.data.upstreamEntityMentions.recurrence.recurringEntities[0].entityId, "mara");
-  assert.equal(result.data.data.upstreamEntityMentions.recurrence.recurringEntities[0].occurrenceCount, 2);
-  assert.ok(result.data.data.upstreamEntityMentions.recurrence.recurringEntities[0].evidence.every(item =>
+  assert.equal(result.data.documentId, document.documentId);
+  assert.equal(result.data.upstreamEntityMentions.status, "complete");
+  assert.equal(result.data.upstreamEntityMentions.source.extractor, "narrative-intelligence/entity-mentions");
+  assert.equal(result.data.upstreamEntityMentions.recurrence.recurringEntities.length, 1);
+  assert.equal(result.data.upstreamEntityMentions.recurrence.recurringEntities[0].entityId, "mara");
+  assert.equal(result.data.upstreamEntityMentions.recurrence.recurringEntities[0].occurrenceCount, 2);
+  assert.ok(result.data.upstreamEntityMentions.recurrence.recurringEntities[0].evidence.every(item =>
     document.text.slice(item.start,item.end) === item.excerpt
   ));
 });
@@ -344,7 +344,7 @@ test("full document understanding consumes explicit upstream pronoun antecedents
     {documentProvider:providerFor([document])}
   );
   assert.equal(result.status,"completed");
-  const upstream = result.data.data.upstreamPronounAntecedents;
+  const upstream = result.data.upstreamPronounAntecedents;
   assert.equal(upstream.status,"complete");
   assert.equal(upstream.references.length,1);
   assert.equal(upstream.references[0].candidateStatus,"single-candidate");
@@ -1337,10 +1337,10 @@ test("multilingual-document-understanding runs as an executable snapshot-first o
   );
   assert.equal(result.status, "completed");
   assert.equal(result.data.operation, "multilingual-document-understanding");
-  assert.equal(result.data.data.language, "es");
-  assert.ok(result.data.data.counts.sentences > 0);
-  assert.ok(result.data.data.dialogueAttribution.candidates.some(item => item.speechCue === "dijo"));
-  assert.equal(result.data.data.interpretationStatus, "surface-evidence-collected-semantic-resolution-pending");
+  assert.equal(result.data.language, "es");
+  assert.ok(result.data.counts.sentences > 0);
+  assert.ok(result.data.dialogueAttribution.candidates.some(item => item.speechCue === "dijo"));
+  assert.equal(result.data.interpretationStatus, "surface-evidence-collected-semantic-resolution-pending");
   assert.equal(document.text, 'Ana dijo: “No puede volver porque llueve”.');
 });
 
@@ -1360,7 +1360,7 @@ test("full document understanding consumes explicit object event batches and sur
     {documentProvider:providerFor([document])}
   );
   assert.equal(result.status,"completed");
-  const audit=result.data.data.upstreamObjectEvents;
+  const audit=result.data.upstreamObjectEvents;
   assert.equal(audit.indexedEvents,2);
   assert.equal(audit.indexedObjects,1);
   assert.equal(audit.reviewItems.length,1);
@@ -1527,17 +1527,17 @@ test("multilingual-document-understanding-batch executes explicitly requested ch
   );
   assert.equal(result.status,"completed");
   assert.equal(result.data.operation,"multilingual-document-understanding-batch");
-  assert.equal(result.data.data.mode,"document-batch");
-  assert.equal(result.data.data.documentCount,2);
-  assert.equal(result.data.data.languageCount,2);
-  assert.deepEqual(result.data.data.languages,["en","es"]);
-  assert.equal(result.data.data.reports[0].documentId,"chapter-es");
-  assert.equal(result.data.data.reports[1].documentId,"chapter-en");
-  assert.ok(result.data.data.byLanguage.es.pronounReferenceCandidates>0);
-  assert.ok(result.data.data.byLanguage.es.narrativeEventCandidates>0);
-  assert.ok(result.data.data.byLanguage.en.narrativeSentences>0);
-  assert.ok(result.data.data.byLanguage.en.temporalRelationCandidates>0);
-  assert.ok(result.data.data.byLanguage.en.connectiveCandidates>0);
+  assert.equal(result.data.mode,"document-batch");
+  assert.equal(result.data.documentCount,2);
+  assert.equal(result.data.languageCount,2);
+  assert.deepEqual(result.data.languages,["en","es"]);
+  assert.equal(result.data.reports[0].documentId,"chapter-es");
+  assert.equal(result.data.reports[1].documentId,"chapter-en");
+  assert.ok(result.data.byLanguage.es.pronounReferenceCandidates>0);
+  assert.ok(result.data.byLanguage.es.narrativeEventCandidates>0);
+  assert.ok(result.data.byLanguage.en.narrativeSentences>0);
+  assert.ok(result.data.byLanguage.en.temporalRelationCandidates>0);
+  assert.ok(result.data.byLanguage.en.connectiveCandidates>0);
   assert.equal(documents[0].text,'Ana dijo: “Ella no puede volver porque llueve”.');
 });
 
@@ -1571,11 +1571,11 @@ test("batch engine analyzes one explicitly identified document for each target l
     {documentProvider:providerFor(documents)}
   );
   assert.equal(result.status,"completed");
-  assert.equal(result.data.data.documentCount,30);
-  assert.equal(result.data.data.languageCount,30);
+  assert.equal(result.data.documentCount,30);
+  assert.equal(result.data.languageCount,30);
   for (const language of languages) {
-    assert.equal(result.data.data.byLanguage[language].documents,1,language);
-    assert.ok(result.data.data.byLanguage[language].narrativeSentences>=0,language);
+    assert.equal(result.data.byLanguage[language].documents,1,language);
+    assert.ok(result.data.byLanguage[language].narrativeSentences>=0,language);
   }
 });
 
@@ -1617,11 +1617,11 @@ test("single-document adapter passes explicitly supplied semantic annotations in
     {documentProvider:providerFor([document])}
   );
   assert.equal(result.status,"completed");
-  assert.equal(result.data.data.interpretationLedger.counts.propositions,1);
-  assert.equal(result.data.data.counts.annotatedEntityMentions,1);
-  assert.equal(result.data.data.counts.annotationCompletionTasks,5);
-  assert.equal(result.data.data.annotationCompletionQueue.tasks.length,5);
-  assert.equal(result.data.data.interpretationLedger.propositions[0].entityMentions[0].entityId,"ana");
+  assert.equal(result.data.interpretationLedger.counts.propositions,1);
+  assert.equal(result.data.counts.annotatedEntityMentions,1);
+  assert.equal(result.data.counts.annotationCompletionTasks,5);
+  assert.equal(result.data.annotationCompletionQueue.tasks.length,5);
+  assert.equal(result.data.interpretationLedger.propositions[0].entityMentions[0].entityId,"ana");
 });
 
 test("batch adapter validates semantic annotation bundles by exact documentId and exposes per-language coverage", async () => {
@@ -1636,12 +1636,12 @@ test("batch adapter validates semantic annotation bundles by exact documentId an
     {documentProvider:providerFor([document])}
   );
   assert.equal(result.status,"completed");
-  assert.equal(result.data.data.reports[0].interpretationLedger.counts.propositions,1);
-  assert.equal(result.data.data.byLanguage.es.annotatedDocuments,1);
-  assert.equal(result.data.data.byLanguage.es.annotatedPropositions,1);
-  assert.equal(result.data.data.byLanguage.es.annotationCompletionTasks,5);
-  assert.equal(result.data.data.byLanguage.es.annotationTasksByChannel["event-participants"],1);
-  assert.equal(result.data.data.reports[0].annotationCompletionQueue.tasks.length,5);
+  assert.equal(result.data.reports[0].interpretationLedger.counts.propositions,1);
+  assert.equal(result.data.byLanguage.es.annotatedDocuments,1);
+  assert.equal(result.data.byLanguage.es.annotatedPropositions,1);
+  assert.equal(result.data.byLanguage.es.annotationCompletionTasks,5);
+  assert.equal(result.data.byLanguage.es.annotationTasksByChannel["event-participants"],1);
+  assert.equal(result.data.reports[0].annotationCompletionQueue.tasks.length,5);
   const rejected=await createLiteraryOperationExecutor().execute(
     request({
       operation:"multilingual-document-understanding-batch",
@@ -1757,10 +1757,10 @@ test("character-action-audit is dispatched from the exact snapshot and keeps fin
     { documentProvider: providerFor([document]) }
   );
   assert.equal(result.status, "completed");
-  assert.equal(result.data.data.status, "complete");
-  assert.equal(result.data.data.report.reviewItems.length, 1);
-  assert.equal(result.data.data.findings[0].status, "candidate");
-  assert.equal(result.data.data.findings[0].reviewState, "unreviewed");
+  assert.equal(result.data.status, "complete");
+  assert.equal(result.data.report.reviewItems.length, 1);
+  assert.equal(result.data.findings[0].status, "candidate");
+  assert.equal(result.data.findings[0].reviewState, "unreviewed");
 });
 
 test("character-knowledge-audit preserves partial status for ambiguous events", async () => {
@@ -1780,7 +1780,7 @@ test("character-knowledge-audit preserves partial status for ambiguous events", 
     { documentProvider: providerFor([document]) }
   );
   assert.equal(result.status, "partial");
-  assert.equal(result.data.data.status, "partial");
-  assert.equal(result.data.data.report.excludedAmbiguousEvents, 1);
+  assert.equal(result.data.status, "partial");
+  assert.equal(result.data.report.excludedAmbiguousEvents, 1);
   assert.ok(result.omissions.some(item => item.includes("eventos ambiguos")));
 });

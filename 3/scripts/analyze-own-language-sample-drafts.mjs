@@ -116,6 +116,8 @@ async function main() {
       independentClauseCandidateCount: results.reduce((sum, row) => sum + (row.interpretation.propositionCandidates ?? []).filter(item => item.clauseRelation === "independent").length, 0),
       coordinatedClauseCandidateCount: results.reduce((sum, row) => sum + (row.interpretation.propositionCandidates ?? []).filter(item => item.clauseRelation === "coordinated").length, 0),
       subordinateClauseCandidateCount: results.reduce((sum, row) => sum + (row.interpretation.propositionCandidates ?? []).filter(item => item.clauseRelation === "subordinate").length, 0),
+      preposedSubordinateClauseCandidateCount: results.reduce((sum, row) => sum + (row.interpretation.propositionCandidates ?? []).filter(item => item.clauseRelation === "subordinate" && item.connectiveEvidence && row.text.slice(item.sentenceEvidence.start, item.connectiveEvidence.start).trim().length === 0).length, 0),
+      multiwordSubordinateConnectiveCandidateCount: results.reduce((sum, row) => sum + (row.interpretation.propositionCandidates ?? []).filter(item => item.clauseRelation === "subordinate" && item.connectiveEvidence?.excerpt.includes(" ")).length, 0),
       interpretationSupportedLanguages: ["en", "es", "pt", "fr"],
       interpretationAbstainedLanguages: LANGUAGES.filter(language => !["en", "es", "pt", "fr"].includes(language)),
       languages: LANGUAGES.map(language => ({ language, sampleCount: counts.get(language) }))
@@ -141,6 +143,8 @@ async function main() {
     independentClauseCandidateCount: report.summary.independentClauseCandidateCount,
     coordinatedClauseCandidateCount: report.summary.coordinatedClauseCandidateCount,
     subordinateClauseCandidateCount: report.summary.subordinateClauseCandidateCount,
+    preposedSubordinateClauseCandidateCount: report.summary.preposedSubordinateClauseCandidateCount,
+    multiwordSubordinateConnectiveCandidateCount: report.summary.multiwordSubordinateConnectiveCandidateCount,
     interpretationSupportedLanguages: report.summary.interpretationSupportedLanguages,
     interpretationAbstainedLanguageCount: report.summary.interpretationAbstainedLanguages.length,
     sourceSha256: report.source.sha256,

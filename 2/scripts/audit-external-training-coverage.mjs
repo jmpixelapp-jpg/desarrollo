@@ -59,7 +59,9 @@ async function readPrivateCommonCorpusPreparationReport(path,privateTrainingRoot
   fail("el recibo Common Corpus no identifica un dataset/version admitido.");
  return report;
 }
-function verifyCommonCorpusReport(report,source,expectedLanguages,targetTags){
+function verifyCommonCorpusReport(report,source,targetCatalog){
+ const expectedLanguages=[...targetCatalog.packages.keys()].sort();
+ const targetTags=targetCatalog.targets.map(item=>item.languageTag).sort();
  const allowedLicenses=new Set(["public-domain","cc0-1.0","cc-by-4.0","odc-by-1.0"]);
  if(source.status!=="approved-with-row-level-license-filter"||
     source.rightsStrategy!=="per-document-license-filter"||
@@ -112,7 +114,7 @@ function verifyCommonCorpusReport(report,source,expectedLanguages,targetTags){
     licenseTotal!==report.acceptedDocuments||languageKeys.length!==report.languageCount||
     tagKeys.length!==report.representedTargetLanguageTagCount)
   fail("los subtotales por idioma, tag y licencia no suman los documentos aceptados.");
- const baseForTag=new Map(targetTags.map(tag=>[tag,tag.split("-")[0].toLowerCase()]));
+ const baseForTag=new Map(targetCatalog.targets.map(item=>[item.languageTag,item.baseLanguage]));
  const languageTotalsFromTags={};
  for(const [tag,count] of Object.entries(report.languageTags)){
   const base=baseForTag.get(tag);
@@ -148,7 +150,9 @@ function verifyCommonCorpusReport(report,source,expectedLanguages,targetTags){
   data30InventoryEffect:"none",productCorpusEffect:"none",trainingStatus:"auxiliary-only"
  };
 }
-function verifyCommonCorpus(source,expectedLanguages,targetTags,report=null){
+function verifyCommonCorpus(source,targetCatalog,report=null){
+ const expectedLanguages=[...targetCatalog.packages.keys()].sort();
+ const targetTags=targetCatalog.targets.map(item=>item.languageTag).sort();
  if(source.datasetUrl!=="https://huggingface.co/datasets/PleIAs/common_corpus"||
     source.use!=="long-form model training only"||
     source.rightsStrategy!=="per-document-license-filter"||
@@ -168,7 +172,7 @@ function verifyCommonCorpus(source,expectedLanguages,targetTags,report=null){
    data30InventoryEffect:"none",productCorpusEffect:"none"
   };
  }
- return verifyCommonCorpusReport(report,source,expectedLanguages,targetTags);
+ return verifyCommonCorpusReport(report,source,targetCatalog);
 }
 
 function partitionLanguageCoverage(receipt,expectedLanguages,label){
@@ -403,7 +407,7 @@ export async function auditExternalTrainingCoverage({
  const commonVoiceCoverage=verifyCommonVoice(commonVoice,expectedLanguages,targetTags);
  const commonCorpusReport=commonCorpusPreparationReportPath
   ?await readPrivateCommonCorpusPreparationReport(commonCorpusPreparationReportPath,privateTrainingRoot):null;
- const commonCorpusCoverage=verifyCommonCorpus(pleias,expectedLanguages,targetTags,commonCorpusReport);
+ const commonCorpusCoverage=verifyCommonCorpus(pleias,targetCatalog,commonCorpusReport);
  const externalReceiptDocuments=tatoebaCoverage.acceptedDocuments+commonVoiceCoverage.acceptedDocuments+commonCorpusCoverage.acceptedDocuments;
  const representedBaseLanguages=new Set([
   ...Object.entries(tatoebaCoverage.sentencesByBaseLanguage??{}).filter(([,count])=>count>0).map(([language])=>language),

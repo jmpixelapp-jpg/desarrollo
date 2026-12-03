@@ -24,3 +24,7 @@ El informe devuelve `temporalCycleComponents` y `causalCycleComponents`. Cada co
 ## Complejidad y pruebas
 
 El recorrido de componentes y la indexación de aristas entrantes/salientes son iterativos y lineales en nodos y aristas, más la ordenación determinista de resultados. Se evita la recursión y los escaneos repetidos por nodo. Las regresiones cubren ciclos temporales, ciclos causales, correlación, auto-bucles, evidencia huérfana, IDs no canónicos y una cadena acíclica de 2.500 acontecimientos.
+
+## Contexto de entidades entre documentos
+
+El trazado de variaciones de relaciones y ciclos de referencia ahora construye índices de acontecimientos e impactos por `entityId` una sola vez. Los contextos reutilizan esos índices, y las menciones repetidas del mismo ID dentro de un evento no duplican su evidencia. Esto evita volver a recorrer todos los acontecimientos e impactos por cada pareja o ciclo de referencias.

@@ -3,7 +3,7 @@
 **Área propietaria:** 1 — ingesta y comprensión estructural  
 **Módulo:** `src/language-runtime-profile.ts`  
 **API pública:** `listLanguageRuntimeProfiles()`, `resolveLanguageRuntimeProfile(input)`  
-**Versión del esquema:** `1.0.0`  
+**Versión del perfil:** `1.2.0` · **Cantidad:** 30 perfiles  
 **Estado:** manifiesto declarativo; no equivale a soporte lingüístico operativo.
 
 ## Propósito
@@ -22,12 +22,14 @@ Los estados especiales `und` y `mul`, idiomas no catalogados, variantes no admit
 |---|---|---|
 | `normalization` | Fuente inmutable; proyecciones NFC/NFD reversibles y módulos de mapa UTF-16/auditoría de grafemas | Reglas locale o normalización del manuscrito |
 | `segmentation.structuralBlocks` | Segmentación documental genérica TXT/Markdown | Palabras, oraciones, cláusulas o diálogo |
+| `segmentation.words` | Candidatos ortográficos propios en 27 idiomas; zh/ja/th conservan texto como `other` y declaran `partial` sin léxico propio aprobado | Límites léxicos CJK/Thai validados sin diccionario, morfología ni lematización |
+| `segmentation.sentences` | Candidatos de puntuación propios en los 30 idiomas | Reglas de oración gold o revisión nativa independiente |
 | `segmentation.requiredValidation` | Requisitos pendientes de cada familia de escritura, incluidos CJK/Thai, mezcla de scripts y bidi | Un segmentador ya disponible |
 | `punctuation` | Preservación literal sin sustitución | Corrección o adaptación tipográfica por idioma |
 | `transliteration` | Estado no implementado y ausencia de esquemas registrados | Conversión reversible de nombres o texto |
 | `typography` | Scripts/dirección referenciales; métricas de fuentes delegadas al host | Line breaking validado ni reconstrucción visual bidi |
 | `resources` | Ausencia actual de recursos y política de checksum/licencia futura | Diccionarios, modelos o dependencias instaladas |
-| `readiness` | `metadata-only` | Detección, comprensión o soporte lingüístico validado |
+| `readiness` | `technical-candidate-runtime-unvalidated` | Detección automática, comprensión, morfología/sintaxis o soporte lingüístico gold validado |
 
 ## Inmutabilidad y serialización
 
@@ -39,10 +41,11 @@ La validación de serialización inspecciona los valores reales y no busca subca
 
 - La lista de scripts y la dirección son metadatos de catálogo, no clasificación demostrada de cada segmento.
 - La segmentación estructural de bloques no es segmentación lingüística.
-- La detección de idioma/variante y la mezcla a nivel de bloque/segmento siguen pendientes de calibración.
+- El backend lingüístico de la API es `project-owned`; no delega palabra/grafema/oración en `Intl.Segmenter`, ICU o CLDR. Sin léxico propio revisado, zh/ja/th devuelven `partial` y conservan corridas desconocidas como `other`.
+- La detección automática de idioma/variante y las reglas específicas de variantes siguen pendientes; la API exige que el consumidor declare el locale o las franjas.
 - La cobertura debe medirse por idioma, variante, escritura, operación y formato; no inferirse del número de perfiles.
 - Ningún recurso podrá registrarse sin fuente, versión, checksum, licencia, cobertura y pruebas.
-- Las mejoras de contrato común requieren coordinación; este documento no cambia el contrato v1.0.0.
+- Las mejoras de contrato común requieren coordinación; este documento describe el perfil 1.2.0; el esquema de respuesta serializable permanece en el contrato 1.0.0.
 
 ## Pruebas y estado de validación
 
@@ -58,4 +61,4 @@ LNG-002 queda validado como manifiesto declarativo versionado, serializable e in
 
 ## Prioridad P0 de adquisición de datos — 2026-12-01
 
-Los 30 perfiles que expone este módulo son únicamente fichas declarativas y siguen con `readiness: metadata-only`. No se deben contar como paquetes de datos adquiridos, diccionarios, reglas morfológicas, corpus ni segmentadores propios. La adquisición real se gobierna mediante LNG-011 y la puerta G-DATA-30 en `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`. Hasta que los 30 paquetes estén completos y auditados, no se promueve la interpretación lingüística.
+Los 30 perfiles que expone este módulo son fichas declarativas para un runtime técnico candidato y siguen con `readiness: technical-candidate-runtime-unvalidated`. No se deben contar como paquetes de datos adquiridos, diccionarios, reglas morfológicas, corpus ni segmentadores propios. La adquisición real se gobierna mediante LNG-011 y la puerta G-DATA-30 en `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`. Hasta que los 30 paquetes estén completos y auditados, no se promueve la interpretación lingüística.

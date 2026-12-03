@@ -55,3 +55,10 @@ El workflow [#47033010559](https://github.com/jmpixelapp-jpg/desarrollo/actions/
 ## Importación Common Voice opcional
 
 El lanzador acepta `-CommonVoiceTamilTrainTsv` y `-CommonVoiceUrduTrainTsv`. Los archivos deben ser `train.tsv` o `train.tsv.gz` extraídos de los paquetes exactos CC0-1.0 Scripted Speech 27.0; los parámetros no descargan archivos ni validan una cuenta del portal. Las instrucciones, IDs de paquete y contabilidad inicial están en [DATA-157](DATA_157_COMMON_VOICE_TAMIL_URDU_TOPUP.md). No usar estos parámetros con `-Resume`: importa el TSV una sola vez y luego reanuda sin repetirlo. `-Overwrite` reemplaza de forma explícita las importaciones previas.
+
+
+## Validación de parámetros Common Voice — DATA-160
+
+Workflow Windows [#47035991716](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035991716): **success**. Además del dry-run anterior, se ejecutó el lanzador con fixtures llamados `ta/train.tsv` y `ur/train.tsv`, reemplazando `npm` por un stub que solo registró argumentos. Se verificaron las dos invocaciones `import:common-voice`, locales `ta`/`ur`, release 27.0, CC0-1.0 y la llamada posterior a `prepare:and-train:external-profiles`.
+
+La prueba valida el paso de parámetros de PowerShell; no descarga paquetes, no ejecuta el importador real y no incrementa el contador Common Voice.

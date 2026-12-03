@@ -2060,3 +2060,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - El identificador de cada enlace del cue linker concatenaba el ID del candidato y el ID de proposición con dos puntos. Se cambió a serialización de tupla JSON para que los delimitadores que formen parte de un identificador no hagan ambigua la identidad compuesta.
 - Se versionó el contrato del enlazador a 0.2.0 y se añadió una regresión con identificadores de proposición que contienen varios separadores.
 - El cambio protege identidad técnica del enlace; no altera el emparejamiento geométrico ni interpreta el alcance semántico. Prueba añadida, pendiente de ejecución.
+
+### 2026-12-03 — corrección de fixture de ambigüedad modal
+
+- La regresión titulada «does not promote cross-category ambiguous puede» usaba por error `debe`, por lo que no ejercitaba el homógrafo modal/no modal que anunciaba el nombre de la prueba.
+- Se corrigió el texto a `Ana no puede venir.`; las aserciones ahora verifican que la pista de negación permanece sola y que el candidato modal ambiguo no se promueve a combinación.
+- Es una corrección de la calidad de la prueba, no un cambio de interpretación. Ejecución pendiente.

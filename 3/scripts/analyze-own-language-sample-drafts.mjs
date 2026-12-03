@@ -13,7 +13,7 @@ import { analyzeMultilingualSurface, analyzeStyleMetrics, analyzeTextQuality, in
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const SOURCE_PATH = resolve(SCRIPT_DIR, "../../1/data/own-language-packs/drafts/own-original-language-samples-30-v0.1.0.jsonl");
 const LANGUAGES = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
-const INTERPRETATION_SUPPORTED_LANGUAGES = ["en", "es", "pt", "fr", "de", "it"];
+const INTERPRETATION_SUPPORTED_LANGUAGES = ["en", "es", "pt", "fr", "de", "it", "nl"];
 
 function parseArgs(argv) {
   const args = { output: null };

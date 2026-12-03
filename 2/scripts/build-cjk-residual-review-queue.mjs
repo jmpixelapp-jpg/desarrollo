@@ -62,6 +62,64 @@ function validateThresholds(report) {
   return result;
 }
 
+function parseCandidateState(report, label, language, thresholds) {
+  if (!isPlainRecord(report)) fail(label + ": el bloque de evidencia debe ser un objeto.");
+  const documents = count(report.documents, label + ".documents");
+  const trainDocuments = count(report.trainDocuments, label + ".trainDocuments");
+  const holdoutDocuments = count(report.holdoutDocuments, label + ".holdoutDocuments");
+  const partialDocuments = count(report.partialDocuments, label + ".partialDocuments");
+  if (trainDocuments + holdoutDocuments + partialDocuments !== documents) {
+    fail(label + ": los documentos no cuadran con train/holdout/parciales.");
+  }
+
+  const channels = {};
+  const eligibleCounts = {};
+  for (const [channelName, candidateKey, countKey] of CHANNELS) {
+    const list = report[candidateKey];
+    if (!Array.isArray(list)) fail(label + ": falta " + candidateKey + ".");
+    const declared = count(report[countKey], label + "." + countKey);
+    if (declared !== list.length) fail(label + ": " + countKey + " no coincide con su lista completa.");
+    const candidates = new Map();
+    for (const rawCandidate of list) {
+      const parsed = validateEvidence(rawCandidate, language, channelName, thresholds);
+      if (parsed.evidence.trainDocuments > trainDocuments ||
+          parsed.evidence.holdoutDocuments > holdoutDocuments) {
+        fail(label + "/" + channelName + ": la evidencia excede los documentos disponibles.");
+      }
+      if (candidates.has(parsed.surface)) fail(label + ": candidato duplicado en " + channelName + ".");
+      candidates.set(parsed.surface, parsed.evidence);
+    }
+    channels[channelName] = candidates;
+    eligibleCounts[channelName] = declared;
+  }
+  const surfaces = new Set([
+    ...channels.exactBoundaryNgram.keys(),
+    ...channels.icuWholeWord.keys()
+  ]);
+  const candidates = [...surfaces].sort((a,b)=>a<b?-1:a>b?1:0).map(surface=>{
+    const ngram=channels.exactBoundaryNgram.get(surface)??null;
+    const wholeWord=channels.icuWholeWord.get(surface)??null;
+    const usedChannels=[];
+    if(ngram)usedChannels.push("exactBoundaryNgram");
+    if(wholeWord)usedChannels.push("icuWholeWord");
+    return {
+      surface,
+      channels:usedChannels,
+      channelOverlap:usedChannels.length===2,
+      exactBoundaryNgram:ngram,
+      icuWholeWord:wholeWord,
+      reviewStatus:"pending-native-linguistic-review"
+    };
+  });
+  return {
+    documents,trainDocuments,holdoutDocuments,partialDocuments,
+    eligibleCandidateCounts:eligibleCounts,
+    uniqueCandidateCount:candidates.length,
+    overlapCandidateCount:candidates.filter(item=>item.channelOverlap).length,
+    candidates
+  };
+}
+
 /**
  * Construye una salida determinista para una entrada fija del minero v5.
  * No copia sourceFiles, documentId, sourceId, texto ni hashes.
@@ -104,80 +162,57 @@ export function buildCjkResidualCandidateReviewQueue(minerReport) {
         byLanguage.has(languageReport.language)) {
       fail("idioma ausente, duplicado o no admitido.");
     }
-    const documents = count(languageReport.documents, languageReport.language + ".documents");
-    const trainDocuments = count(languageReport.trainDocuments, languageReport.language + ".trainDocuments");
-    const holdoutDocuments = count(languageReport.holdoutDocuments, languageReport.language + ".holdoutDocuments");
-    const partialDocuments = count(languageReport.partialDocuments, languageReport.language + ".partialDocuments");
-    if (trainDocuments + holdoutDocuments + partialDocuments !== documents) {
-      fail(languageReport.language + ": los documentos no cuadran con train/holdout/parciales.");
-    }
-
-    const channels = {};
-    const eligibleCounts = {};
-    for (const [channelName, candidateKey, countKey] of CHANNELS) {
-      const list = languageReport[candidateKey];
-      if (!Array.isArray(list)) fail(languageReport.language + ": falta " + candidateKey + ".");
-      const declared = count(languageReport[countKey], languageReport.language + "." + countKey);
-      if (declared !== list.length) fail(languageReport.language + ": " + countKey + " no coincide con su lista completa.");
-      const candidates = new Map();
-      for (const rawCandidate of list) {
-        const parsed = validateEvidence(rawCandidate, languageReport.language, channelName, thresholds);
-        if (parsed.evidence.trainDocuments > trainDocuments ||
-            parsed.evidence.holdoutDocuments > holdoutDocuments) {
-          fail(languageReport.language + "/" + channelName + ": la evidencia excede los documentos disponibles.");
-        }
-        if (candidates.has(parsed.surface)) fail(languageReport.language + ": candidato duplicado en " + channelName + ".");
-        candidates.set(parsed.surface, parsed.evidence);
-      }
-      channels[channelName] = candidates;
-      eligibleCounts[channelName] = declared;
-    }
-    byLanguage.set(languageReport.language, {
-      documents, trainDocuments, holdoutDocuments, partialDocuments, channels, eligibleCounts
-    });
+    byLanguage.set(languageReport.language,
+      parseCandidateState(languageReport, languageReport.language, languageReport.language, thresholds)
+    );
   }
   if (LANGUAGES.some(language => !byLanguage.has(language))) fail("falta uno de los idiomas CJK.");
   const summedDocuments = [...byLanguage.values()].reduce((sum, item) => sum + item.documents, 0);
   if (summedDocuments !== sourceDocumentCount) fail("sourceDocumentCount no coincide con zh+ja+th.");
 
-  const languages = LANGUAGES.map(language => {
-    const state = byLanguage.get(language);
-    const surfaces = new Set([
-      ...state.channels.exactBoundaryNgram.keys(),
-      ...state.channels.icuWholeWord.keys()
-    ]);
-    const candidates = [...surfaces].sort((a, b) => a < b ? -1 : a > b ? 1 : 0).map(surface => {
-      const ngram = state.channels.exactBoundaryNgram.get(surface) ?? null;
-      const wholeWord = state.channels.icuWholeWord.get(surface) ?? null;
-      const channels = [];
-      if (ngram) channels.push("exactBoundaryNgram");
-      if (wholeWord) channels.push("icuWholeWord");
+  const languages = LANGUAGES.map(language => ({
+    language,
+    ...byLanguage.get(language)
+  }));
+
+  let byTag = [];
+  if (minerReport.byTag !== undefined) {
+    if (!Array.isArray(minerReport.byTag) || minerReport.byTag.length === 0) {
+      fail("byTag debe ser una lista no vacía cuando el minero la incluye.");
+    }
+    const seenTags = new Set();
+    byTag = minerReport.byTag.map(tagReport => {
+      if (!isPlainRecord(tagReport) || typeof tagReport.tag !== "string" ||
+          typeof tagReport.baseLanguage !== "string" || !LANGUAGES.includes(tagReport.baseLanguage) ||
+          (tagReport.tag !== tagReport.baseLanguage && !tagReport.tag.startsWith(tagReport.baseLanguage + "-")) ||
+          seenTags.has(tagReport.tag)) {
+        fail("tag CJK ausente, duplicado o inconsistente con su idioma base.");
+      }
+      seenTags.add(tagReport.tag);
       return {
-        surface,
-        channels,
-        channelOverlap: channels.length === 2,
-        exactBoundaryNgram: ngram,
-        icuWholeWord: wholeWord,
-        reviewStatus: "pending-native-linguistic-review"
+        tag: tagReport.tag,
+        baseLanguage: tagReport.baseLanguage,
+        ...parseCandidateState(tagReport, tagReport.tag, tagReport.baseLanguage, thresholds)
       };
-    });
-    return {
-      language,
-      documents: state.documents,
-      trainDocuments: state.trainDocuments,
-      holdoutDocuments: state.holdoutDocuments,
-      partialDocuments: state.partialDocuments,
-      eligibleCandidateCounts: state.eligibleCounts,
-      uniqueCandidateCount: candidates.length,
-      overlapCandidateCount: candidates.filter(item => item.channelOverlap).length,
-      candidates
-    };
-  });
+    }).sort((a,b)=>a.tag.localeCompare(b.tag));
+    const tagDocumentCount = byTag.reduce((sum,item)=>sum+item.documents,0);
+    if(tagDocumentCount!==sourceDocumentCount)fail("byTag no concilia con sourceDocumentCount.");
+    const languageDocuments=new Map(LANGUAGES.map(language=>[language,0]));
+    for(const item of byTag)languageDocuments.set(item.baseLanguage,languageDocuments.get(item.baseLanguage)+item.documents);
+    for(const language of LANGUAGES){
+      if(languageDocuments.get(language)!==byLanguage.get(language).documents){
+        fail("byTag no concilia documentos para "+language+".");
+      }
+    }
+  }
 
   const totalNgrams = languages.reduce((sum, item) => sum + item.eligibleCandidateCounts.exactBoundaryNgram, 0);
   const totalWholeWords = languages.reduce((sum, item) => sum + item.eligibleCandidateCounts.icuWholeWord, 0);
   const uniqueCandidates = languages.reduce((sum, item) => sum + item.uniqueCandidateCount, 0);
   const overlaps = languages.reduce((sum, item) => sum + item.overlapCandidateCount, 0);
+  const tagCandidateMentions = byTag.reduce((sum,item)=>sum+item.uniqueCandidateCount,0);
+  const tagNgrams = byTag.reduce((sum,item)=>sum+item.eligibleCandidateCounts.exactBoundaryNgram,0);
+  const tagWholeWords = byTag.reduce((sum,item)=>sum+item.eligibleCandidateCounts.icuWholeWord,0);
 
   return {
     schemaVersion: "1.0.0",
@@ -198,9 +233,14 @@ export function buildCjkResidualCandidateReviewQueue(minerReport) {
       eligibleNgramCandidatesByChannel: totalNgrams,
       eligibleIcuWholeWordCandidatesByChannel: totalWholeWords,
       crossChannelOverlaps: overlaps,
+      tagCount:byTag.length,
+      candidateMentionsByTag:tagCandidateMentions,
+      eligibleNgramCandidatesByTag:tagNgrams,
+      eligibleIcuWholeWordCandidatesByTag:tagWholeWords,
       automaticLexiconInsertions: 0
     },
     languages,
+    byTag,
     privacy: {
       sourcePassagesIncluded: false,
       sourceTextIncluded: false,

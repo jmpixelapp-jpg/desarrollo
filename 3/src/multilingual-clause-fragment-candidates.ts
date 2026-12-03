@@ -1,6 +1,6 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
-import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
-import {scanMultilingualConnectiveCandidates,type ConnectiveCandidate} from "./multilingual-connective-candidates.js";
+import {segmentMultilingualSentenceUnits, type MultilingualSentenceSegmentationReport} from "./multilingual-sentence-units.js";
+import {scanMultilingualConnectiveCandidates,type ConnectiveCandidate,type MultilingualConnectiveCandidateReport} from "./multilingual-connective-candidates.js";
 
 export const MULTILINGUAL_CLAUSE_FRAGMENT_CANDIDATES_VERSION="0.1.0" as const;
 export const MAX_CLAUSE_FRAGMENT_CANDIDATES=100_000;
@@ -46,8 +46,16 @@ function fromConnective(s:DocumentSnapshot,unitEvidence:TextEvidence,unitId:stri
  * Produces inspectable fragment-boundary hypotheses around explicit cues.
  * These spans are not clause parses and must not be consumed as propositions.
  */
-export function proposeMultilingualClauseFragments(snapshot:DocumentSnapshot):MultilingualClauseFragmentCandidateReport{
- const units=segmentMultilingualSentenceUnits(snapshot),connectives=scanMultilingualConnectiveCandidates(snapshot);
+export function proposeMultilingualClauseFragments(snapshot:DocumentSnapshot,prepared?:{
+ readonly sentenceUnits?:MultilingualSentenceSegmentationReport;
+ readonly connectives?:MultilingualConnectiveCandidateReport;
+}):MultilingualClauseFragmentCandidateReport{
+ const unitsReport=prepared?.sentenceUnits??segmentMultilingualSentenceUnits(snapshot);
+ const connectives=prepared?.connectives??scanMultilingualConnectiveCandidates(snapshot);
+ if(unitsReport.projectId!==snapshot.projectId||unitsReport.documentId!==snapshot.documentId||unitsReport.revision!==snapshot.revision||unitsReport.language!==snapshot.language||
+  connectives.projectId!==snapshot.projectId||connectives.documentId!==snapshot.documentId||connectives.revision!==snapshot.revision||connectives.language!==snapshot.language)
+  throw new RangeError("Los informes preparados deben pertenecer al snapshot exacto.");
+ const units=unitsReport;
  const candidates:ClauseFragmentCandidate[]=[];
  // Both collections are ordered by source offset: advance one cursor instead of
  // rescanning every connective for every sentence unit.

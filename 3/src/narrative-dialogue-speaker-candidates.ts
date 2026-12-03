@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
-import type { NarrativeSignalReport, NarrativeSignal } from "./narrative-signal-analysis.js";
+import type { NarrativeSignalReport } from "./narrative-signal-analysis.js";
 
 export const NARRATIVE_DIALOGUE_SPEAKER_CANDIDATES_VERSION = "0.1.0" as const;
 export const MAX_DIALOGUE_SPEAKER_MENTIONS = 20_000;
@@ -102,12 +102,10 @@ export function proposeNarrativeDialogueSpeakers(input: {
   }
   const sentenceByIndex = new Map(report.sentences.map(sentence => [sentence.index, sentence]));
   const candidates: DialogueSpeakerCandidate[] = [];
-  const speechEventIds = new Set<string>();
   let unmatchedSpeechEventCount = 0;
   for (const event of report.eventCandidates) {
     const speechSignals = event.predicateSignals.filter(signal => signal.kind === "speech");
     if (speechSignals.length === 0) continue;
-    speechEventIds.add(event.id);
     const sentence = sentenceByIndex.get(event.sentenceIndex);
     if (!sentence || !validEvidence(event.evidence, s) ||
         event.evidence.start !== sentence.evidence.start || event.evidence.end !== sentence.evidence.end) {

@@ -213,7 +213,8 @@
         "graphemes": 36424,
         "unresolvedPer1000Graphemes": 718.43
       }
-    ]
+    ],
+    "note": "complete means each inventoried document was processed completely by the current acquisition implementation; it does not certify naturalness, native-speaker quality, semantic correctness, regional adequacy or gold status."
   },
   "interpretation": "not-started",
   "provenance": {
@@ -230,5 +231,19 @@
     "sourceIdsIncluded": false,
     "contentHashesIncluded": false,
     "personalDataIncluded": false
+  },
+  "technicalChecks": {
+    "syntheticConsumerSmoke": {
+      "status": "passed",
+      "workflowRunId": 47128926472,
+      "note": "Technical integration check against synthetic drafts only; not the release interpretation phase or human language evaluation."
+    }
+  },
+  "gates": {
+    "gData30": "0/30",
+    "gExtract30": "0/30",
+    "humanReviewedDocuments": 0,
+    "goldDocuments": 0,
+    "phase2Interpretation": "blocked"
   }
 }

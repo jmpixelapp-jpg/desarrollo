@@ -126,6 +126,34 @@ test("text-quality keeps partial status and omissions when its finding limit is 
 });
 
 
+function objectEventBatchFor(document) {
+  const evidence = (excerpt) => {
+    const start = document.text.indexOf(excerpt);
+    return {
+      projectId:document.projectId,documentId:document.documentId,revision:document.revision,
+      start,end:start+excerpt.length,excerpt
+    };
+  };
+  return {
+    contractVersion:"0.1.0",
+    projectId:document.projectId,
+    documentId:document.documentId,
+    revision:document.revision,
+    events:[
+      {
+        eventId:"lost-"+document.documentId,objectId:"key-1",timelineId:"main",
+        chronologyOrder:1,status:"supported",eventKind:"lost",
+        evidence:evidence("pierde la llave")
+      },
+      {
+        eventId:"used-"+document.documentId,objectId:"key-1",timelineId:"main",
+        chronologyOrder:3,status:"supported",eventKind:"used",
+        evidence:evidence("la usa")
+      }
+    ]
+  };
+}
+
 function entityDiscovery(document, status = "complete") {
   const makeFinding = (id, start) => ({
     id,
@@ -1317,6 +1345,74 @@ test("multilingual-document-understanding runs as an executable snapshot-first o
 });
 
 
+test("full document understanding consumes explicit object event batches and surfaces object continuity findings", async () => {
+  const document=snapshot({
+    documentId:"object-chapter",revision:301,language:"es",
+    text:"Ana pierde la llave. Luis la encuentra y la usa."
+  });
+  const result=await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding",
+      options:{narrativeObjectEventBatch:objectEventBatchFor(document)}
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor([document])}
+  );
+  assert.equal(result.status,"completed");
+  const audit=result.data.data.upstreamObjectEvents;
+  assert.equal(audit.indexedEvents,2);
+  assert.equal(audit.indexedObjects,1);
+  assert.equal(audit.reviewItems.length,1);
+  assert.equal(audit.reviewItems[0].reason,"object-used-while-lost");
+  assert.equal(audit.reviewItems[0].evidence.excerpt,"la usa");
+});
+
+test("batch understanding aggregates explicit object event audits by chapter language", async () => {
+  const first=snapshot({
+    documentId:"object-es",revision:302,language:"es",
+    text:"Ana pierde la llave. Luis la encuentra y la usa."
+  });
+  const second=snapshot({
+    documentId:"plain-en",revision:303,language:"en",
+    text:"The rain stopped. Mara returned."
+  });
+  const result=await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding-batch",
+      documentIds:["object-es","plain-en"],
+      options:{objectEventBatchesByDocument:{"object-es":objectEventBatchFor(first)}}
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor([first,second])}
+  );
+  assert.equal(result.status,"completed");
+  const data=result.data.data;
+  assert.equal(data.reports[0].upstreamObjectEvents.reviewItems.length,1);
+  assert.equal(data.reports[1].upstreamObjectEvents,undefined);
+  assert.equal(data.byLanguage.es.indexedObjectEvents,2);
+  assert.equal(data.byLanguage.es.indexedObjects,1);
+  assert.equal(data.byLanguage.es.objectReviewItems,1);
+  assert.equal(data.byLanguage.en.indexedObjectEvents,0);
+});
+
+test("batch object event map rejects snapshots outside the requested chapters", async () => {
+  const document=snapshot({
+    documentId:"object-only",revision:304,language:"es",
+    text:"Ana pierde la llave. Luis la encuentra y la usa."
+  });
+  const result=await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding-batch",
+      documentIds:["object-only"],
+      options:{objectEventBatchesByDocument:{"not-requested":objectEventBatchFor(document)}}
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor([document])}
+  );
+  assert.equal(result.status,"failed");
+  assert.match(result.error.message,/documentId no solicitado/u);
+});
+
 test("batch understanding preserves character IDs and dialogue-reference evidence across explicitly mapped chapters", async () => {
   const first = snapshot({
     documentId:"chapter-one",revision:201,language:"en",
@@ -1361,6 +1457,41 @@ test("batch understanding preserves character IDs and dialogue-reference evidenc
     recurrence.groups[0].mentions.map(item=>item.documentId).sort(),
     ["chapter-one","chapter-one","chapter-two","chapter-two"]
   );
+});
+
+test("batch understanding propagates partial entity and pronoun DTO coverage for the affected chapters", async () => {
+  const first=snapshot({
+    documentId:"chapter-partial",revision:221,language:"en",
+    text:'Mara said: “I will return.” Later, Mara smiled.'
+  });
+  const second=snapshot({
+    documentId:"chapter-complete",revision:222,language:"en",
+    text:"Mara entered the hall. Mara stayed."
+  });
+  const result=await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding-batch",
+      documentIds:["chapter-partial","chapter-complete"],
+      options:{
+        entityMentionDiscoveriesByDocument:{
+          "chapter-partial":entityDiscovery(first,"partial"),
+          "chapter-complete":entityDiscovery(second)
+        },
+        pronounAntecedentDiscoveriesByDocument:{
+          "chapter-partial":pronounAntecedentDiscovery(first,"partial","I","Mara","mara")
+        }
+      }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor([first,second])}
+  );
+  assert.equal(result.status,"partial");
+  assert.equal(result.data.documentCount,2);
+  assert.equal(result.data.reports[0].upstreamEntityMentions.status,"partial");
+  assert.equal(result.data.reports[0].upstreamPronounAntecedents.status,"partial");
+  assert.equal(result.data.reports[1].upstreamEntityMentions.status,"complete");
+  assert.ok(result.omissions.some(item=>item.includes("Menciones posteriores no procesadas")));
+  assert.ok(result.omissions.some(item=>item.includes("Referencias posteriores no procesadas")));
 });
 
 test("batch understanding rejects entity DTOs for chapters outside the explicit request", async () => {

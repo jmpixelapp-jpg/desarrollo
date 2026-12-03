@@ -1,3 +1,12 @@
+## DATA-121 / DATA-122 — mejoras de adquisición integradas (2026-12-03)
+
+- **DATA-122 — Hanja numérico coreano:** PR #151, integrada en `main` mediante `3cb3a568a59008467d8062cf119501de3e2face5`. El observador numérico incluye `ko` en la señal literal de numerales ideográficos ya existente para `zh`/`ja`. Regresión con mezcla Hangul/Hanja y control negativo para `en`. No convierte a valores ni interpreta fechas/cantidades. Validación previa a la fusión: Área 2→3 #47187619756 y transversal #47187619710, ambos success.
+- **DATA-121 — coincidencia canónica NFC:** PR #148, integrada en `main` mediante `aa4a7d470dae2cd51e9a45444bc573b909408a64`. El léxico provisional japonés compara claves NFC sin reescribir la fuente; conserva superficies literales y offsets UTF-16. Regresiones para dakuten descompuesto con emoji anterior y para separador de espacio cero U+200B entre unidades tailandesas. Validación PR: Área 2→3 #47187902202 y transversal #47187902180, ambos success.
+- **CI posterior a la fusión DATA-121:** Área 2→3 #47188351036 terminó success; transversal #47188351253 seguía en ejecución al registrar esta actualización. No se atribuye un resultado antes de completarse.
+- Las dos entregas mejoran observación técnica de superficie; sus fixtures no son corpus humano, anotación nativa ni gold. No alteran el recuento DATA-30, los suplementos, PROFILE-30, G-DATA-30 ni G-EXTRACT-30.
+
+---
+
 
 ## DATA-107 / DATA-109 — actualización de cobertura medida (2026-12-03)
 

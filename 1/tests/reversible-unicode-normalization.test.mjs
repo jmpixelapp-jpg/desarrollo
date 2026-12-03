@@ -27,6 +27,103 @@ test('NFC compone marcas combinantes y conserva el mapa UTF-16 exacto', () => {
   assert.equal(mapSourceOffsetToNormalized(result, 5).offsetUtf16, 4);
 });
 
+test('NFC, NFD y restauración funcionan sin Intl.Segmenter del anfitrión', () => {
+  const segmenterDescriptor = Object.getOwnPropertyDescriptor(Intl, 'Segmenter');
+  assert.ok(segmenterDescriptor, 'Intl.Segmenter debe estar disponible para aislarlo en esta prueba');
+
+  try {
+    Object.defineProperty(Intl, 'Segmenter', {
+      ...segmenterDescriptor,
+      value: undefined
+    });
+
+    const source = 'Cafe\u0301 😀';
+    const result = run(source);
+    assert.equal(result.status, 'complete');
+    assert.equal(result.engineVersion, '0.2.0');
+    assert.equal(result.segmenter, 'project-owned UAX #29 (Unicode 18.0.0)');
+    assert.equal(result.normalizedText, 'Café 😀');
+    assert.deepEqual(result.sourceBoundariesUtf16, [0, 1, 2, 3, 5, 6, 8]);
+    assert.deepEqual(result.normalizedBoundariesUtf16, [0, 1, 2, 3, 4, 5, 7]);
+
+    const nfd = run('é', { form: 'NFD' });
+    assert.equal(nfd.status, 'complete');
+    assert.equal(nfd.normalizedText, 'é'.normalize('NFD'));
+    assert.deepEqual(nfd.sourceBoundariesUtf16, [0, 1]);
+    assert.deepEqual(nfd.normalizedBoundariesUtf16, [0, 2]);
+
+    const languageSamples = [
+      ["en", "The old brass compass rests beside a folded map."],
+      ["zh", "窗边的陶杯盛着半杯温茶。"],
+      ["es", "Una luciérnaga cruzó el patio después de la lluvia."],
+      ["fr", "Le carnet bleu garde les esquisses d’un vieux phare."],
+      ["de", "Zwischen den Tannen blieb ein schmaler Pfad sichtbar."],
+      ["ru", "В маленькой мастерской пахло деревом и свежей краской."],
+      ["ja", "古い時計は真夜中に三度だけ鳴った。"],
+      ["pt", "A janela aberta deixava entrar o cheiro das laranjeiras."],
+      ["it", "Sul tavolo riposava una conchiglia raccolta in estate."],
+      ["ar", "وضعت مريم المفتاح النحاسي قرب النافذة."],
+      ["ko", "작은 배는 안개 속에서 천천히 항구를 떠났다."],
+      ["nl", "De tuinman zette de lege potten onder het afdak."],
+      ["hi", "पुरानी डायरी के पन्नों पर नीले फूल बने थे।"],
+      ["bn", "বৃষ্টির পরে উঠোনে ছোট ছোট পায়ের ছাপ দেখা গেল।"],
+      ["ur", "کتاب کے درمیان ایک خشک پتا محفوظ تھا।"],
+      ["tr", "Kıyıdaki fener her akşam aynı saatte yanardı."],
+      ["pl", "Na półce czekała drewniana szkatułka bez zamka."],
+      ["sv", "Den sista färjan lämnade ön före solnedgången."],
+      ["fa", "در حیاط کوچک، گلدانی کنار در باقی مانده بود."],
+      ["id", "Penjaga museum mencatat nomor pada setiap kotak."],
+      ["vi", "Chiếc đèn giấy treo trước hiên khẽ lay động."],
+      ["el", "Στο λιμάνι περίμενε ένα καράβι με λευκά πανιά."],
+      ["he", "המכתב האחרון נשאר סגור בתוך המגירה."],
+      ["uk", "На полиці стояла чашка з тріснутою ручкою."],
+      ["ro", "În sertar se afla o cheie învelită într-o pânză."],
+      ["cs", "Za mostem začínala cesta vedoucí k mlýnu."],
+      ["th", "บนชั้นไม้มีตะเกียงเก่าวางอยู่ข้างหนังสือ"],
+      ["da", "Fyrtårnet blinkede gennem regnen hele natten."],
+      ["no", "En liten fugl bygde rede under takskjegget."],
+      ["ta", "மழைக்குப் பிறகு தோட்டத்தில் புதிய இலைகள் முளைத்தன."]
+    ];
+    assert.equal(languageSamples.length, 30);
+    for (const [tag, text] of languageSamples) {
+      const projection = run(text, { form: 'NFC' });
+      assert.equal(projection.status, 'complete', tag + ': normalization');
+      assert.equal(projection.normalizedText, text.normalize('NFC'), tag + ': NFC output');
+      assert.equal(projection.sourceBoundariesUtf16[0], 0, tag + ': source begins at zero');
+      assert.equal(projection.sourceBoundariesUtf16.at(-1), text.length, tag + ': source ends exactly');
+      assert.equal(projection.normalizedBoundariesUtf16.at(-1), projection.normalizedText.length,
+        tag + ': normalized end offset');
+      assert.deepEqual(mapSourceRangeToNormalized(projection, 0, text.length), {
+        status: 'complete', startUtf16: 0, endUtf16: projection.normalizedText.length
+      }, tag + ': exact full-text range mapping');
+    }
+
+    const serialized = JSON.parse(JSON.stringify(result));
+    const snapshot = {
+      projectId: 'project-a',
+      documentId: 'book-a',
+      revision: 8,
+      text: source
+    };
+    const restored = restoreReversibleNormalizationProjection(serialized, snapshot);
+    assert.equal(restored.status, 'complete');
+    assert.equal(restored.projection.engineVersion, '0.2.0');
+    assert.equal(restored.projection.segmenter, 'project-owned UAX #29 (Unicode 18.0.0)');
+
+    const legacySerialized = {
+      ...serialized,
+      engineVersion: '0.1.0',
+      segmenter: 'ECMAScript Intl.Segmenter (grapheme)'
+    };
+    const restoredLegacy = restoreReversibleNormalizationProjection(legacySerialized, snapshot);
+    assert.equal(restoredLegacy.status, 'complete');
+    assert.equal(restoredLegacy.projection.engineVersion, '0.2.0');
+    assert.equal(restoredLegacy.projection.segmenter, 'project-owned UAX #29 (Unicode 18.0.0)');
+  } finally {
+    Object.defineProperty(Intl, 'Segmenter', segmenterDescriptor);
+  }
+});
+
 test('NFD descompone una letra y rechaza el offset interior de su grafema', () => {
   const result = run('éx', { form: 'NFD' });
   assert.equal(result.status, 'complete');
@@ -140,6 +237,37 @@ test('el mapa rechaza límites inválidos, desordenados o de longitud incoherent
   assert.equal(mapNormalizedOffsetToSource(bad, 0).status, 'rejected');
   const badLength = { ...result, normalizedTextLengthUtf16: 999 };
   assert.equal(mapSourceOffsetToNormalized(badLength, 0).status, 'rejected');
+});
+
+test('rechaza mapas congelados falsificados que no fueron creados o restaurados por el motor', () => {
+  const genuine = run('éx');
+  assert.equal(genuine.status, 'complete');
+
+  // El objeto y los arreglos están congelados y cumplen las comprobaciones
+  // superficiales de forma, pero la tabla fuente contiene un límite duplicado.
+  const forged = Object.freeze({
+    ...genuine,
+    source: Object.freeze({ ...genuine.source }),
+    sourceBoundariesUtf16: Object.freeze([0, 2, 2]),
+    normalizedBoundariesUtf16: Object.freeze([0, 1, 2])
+  });
+
+  assert.equal(Object.isFrozen(forged), true);
+  assert.equal(Object.isFrozen(forged.sourceBoundariesUtf16), true);
+  assert.deepEqual(mapSourceOffsetToNormalized(forged, 2), {
+    status: 'rejected',
+    error: {
+      code: 'invalid-normalization-map',
+      message: 'La proyección o su mapa de offsets no son válidos.'
+    }
+  });
+  assert.deepEqual(mapNormalizedOffsetToSource(forged, 2), {
+    status: 'rejected',
+    error: {
+      code: 'invalid-normalization-map',
+      message: 'La proyección o su mapa de offsets no son válidos.'
+    }
+  });
 });
 
 test('conserva identidad de revisión, es determinista e inmutable', () => {

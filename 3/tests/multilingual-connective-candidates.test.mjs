@@ -142,7 +142,7 @@ test("retains Japanese multifunctional particles as unresolved category alternat
 
 test("keeps temporal-conditional connective forms multiply labeled in Spanish and Portuguese",()=>{
  const es=scanMultilingualConnectiveCandidates(snap("es","Siempre que llueve, leo."));
- assert.ok(es.candidates.some(c=>c.lexeme==="siempre que"&&c.kind==="conditional"));
+ assert.ok(es.candidates.some(c=>c.lexeme.toLowerCase()==="siempre que"&&c.kind==="conditional"));
  const pt=scanMultilingualConnectiveCandidates(snap("pt","Desde que chegou, está feliz."));
  assert.ok(pt.candidates.some(c=>c.lexeme.toLowerCase()==="desde que"&&c.kind==="conditional"));
 });

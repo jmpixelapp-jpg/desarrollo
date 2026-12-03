@@ -136,3 +136,21 @@ test("preserves separate fragment hypotheses for an ambiguous Spanish connective
  assert.ok(candidates.every(candidate=>candidate.leftFragment?.excerpt==="Llegó"));
  assert.ok(candidates.every(candidate=>candidate.rightFragment?.excerpt==="yo leía"));
 });
+
+
+test("recognizes full-width CJK and Arabic punctuation as fragment-boundary hypotheses",()=>{
+ const cases=[
+  ["zh","他来了，他走了。","，","他来了","他走了"],
+  ["zh","彼は来た、そして帰った。","、","彼は来た","そして帰った"],
+  ["ar","جاء، ثم غادر.","،","جاء","ثم غادر"],
+  ["ar","جاء؛ غادر.","؛","جاء","غادر"]
+ ];
+ for(const [language,text,separator,left,right] of cases){
+  const report=proposeMultilingualClauseFragments(snap(language,text));
+  const candidate=report.candidates.find(item=>item.triggerKind==="punctuation"&&item.triggerEvidence.excerpt===separator);
+  assert.ok(candidate,language+" should expose "+separator+" as a punctuation trigger");
+  assert.equal(candidate.leftFragment?.excerpt,left);
+  assert.equal(candidate.rightFragment?.excerpt,right);
+  assert.equal(candidate.status,"fragment-boundary-hypothesis-not-clause");
+ }
+});

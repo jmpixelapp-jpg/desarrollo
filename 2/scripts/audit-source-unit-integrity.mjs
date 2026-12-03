@@ -15,10 +15,10 @@ import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catal
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_SOURCE_UNIT_INTEGRITY_REPORT = resolve(
   HERE,
-  "../reports/data130-source-unit-integrity.json"
+  "../reports/data131-source-unit-integrity.json"
 );
 const MAX_JSONL_BYTES = 32 * 1024 * 1024;
-const PROJECT_ID = "AREA2-DATA130-SOURCE-UNIT-INTEGRITY";
+const PROJECT_ID = "AREA2-DATA131-SOURCE-UNIT-INTEGRITY";
 
 function fail(message) {
   throw new Error("DATA-130 source-unit integrity: " + message);
@@ -420,7 +420,7 @@ export async function auditSourceTextUnitIntegrity({
 
   const report = {
     schemaVersion: "1.0.0",
-    reportId: "AREA2-DATA130-SOURCE-UNIT-INTEGRITY",
+    reportId: "AREA2-DATA131-SOURCE-UNIT-INTEGRITY",
     generatedAt: new Date().toISOString(),
     status: invalidDocuments === 0 ? "passed" : "needs-review",
     sourceFileCount: discovered.files.length,

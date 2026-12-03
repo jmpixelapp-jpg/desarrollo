@@ -81,17 +81,17 @@ export function scanMultilingualVerbalFormCandidates(snapshot:DocumentSnapshot):
  for(const formClass of ["copula","auxiliary","lexical-verb"] as const){
   const forms=[...new Set(inventory[formClass])];lexiconForms+=forms.length;
   for(const {start,form} of scanOccurrences(snapshot.text,forms,language,MAX_VERBAL_FORM_CANDIDATES-candidates.length)){const end=start+form.length;
-   let left=start,right=end;while(left>0&&!/[.!?。！？؟\\n\\r]/u.test(snapshot.text[left-1]!))left--;while(right<snapshot.text.length&&!/[.!?。！？؟\\n\\r]/u.test(snapshot.text[right]!))right++;
-   while(left<right&&/\\s/u.test(snapshot.text[left]!))left++;while(right>left&&/\\s/u.test(snapshot.text[right-1]!))right--;
+   let left=start,right=end;while(left>0&&!/[.!?。！？؟\n\r]/u.test(snapshot.text[left-1]!))left--;while(right<snapshot.text.length&&!/[.!?。！？؟\n\r]/u.test(snapshot.text[right]!))right++;
+   while(left<right&&/\s/u.test(snapshot.text[left]!))left++;while(right>left&&/\s/u.test(snapshot.text[right-1]!))right--;
    const sentenceLeft=left,sentenceRight=right;
    if(right-left>MAX_VERBAL_CONTEXT_UNITS){
     left=Math.max(left,start-Math.floor((MAX_VERBAL_CONTEXT_UNITS-(end-start))/2));
     right=Math.min(right,left+MAX_VERBAL_CONTEXT_UNITS);
     if(right<end){right=end;left=Math.max(sentenceLeft,right-MAX_VERBAL_CONTEXT_UNITS);}
-    if(left>sentenceLeft&&/^[\\uDC00-\\uDFFF]$/u.test(snapshot.text[left]!))left--;
-    if(right<sentenceRight&&right>0&&/^[\\uD800-\\uDBFF]$/u.test(snapshot.text[right-1]!))right--;
+    if(left>sentenceLeft&&/^[\uDC00-\uDFFF]$/u.test(snapshot.text[left]!))left--;
+    if(right<sentenceRight&&right>0&&/^[\uD800-\uDBFF]$/u.test(snapshot.text[right-1]!))right--;
     if(right-left>MAX_VERBAL_CONTEXT_UNITS)right=left+MAX_VERBAL_CONTEXT_UNITS;
-    if(right<sentenceRight&&right>0&&/^[\\uD800-\\uDBFF]$/u.test(snapshot.text[right-1]!))right--;
+    if(right<sentenceRight&&right>0&&/^[\uD800-\uDBFF]$/u.test(snapshot.text[right-1]!))right--;
    }
    candidates.push(Object.freeze({candidateId:language+":"+formClass+":"+start+":"+end,language,formClass,lexeme:snapshot.text.slice(start,end),evidence:ev(snapshot,start,end),contextEvidence:ev(snapshot,left,right),contextEvidenceTruncated:left>sentenceLeft||right<sentenceRight,status:"surface-form-candidate-not-predicate"}));
   }

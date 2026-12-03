@@ -68,4 +68,5 @@ test("el generador reproduce exactamente las tablas versionadas", () => {
   const generated = buildUnicodeCaseFoldDataModule(source);
   const current = await readFile(new URL("../src/unicode-case-fold-data.ts", import.meta.url), "utf8");
   assert.equal(current, generated);
+  assert.ok(generated.includes("Object.freeze<readonly (readonly [number, string])[]>(["));
 });

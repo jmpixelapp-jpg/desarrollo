@@ -72,11 +72,22 @@ export function fuseNarrativePronounContexts(input: {
   const continuityById = indexByFinding(input.continuity.contexts, "continuity.contexts");
   const eventsById = indexByFinding(input.events.items, "events.items");
   const dialogueById = indexByFinding(input.dialogue.matches, "dialogue.matches");
+  const orderedReferences = [...input.references];
+  for (const reference of orderedReferences) {
+    if (!reference || !Array.isArray(reference.candidates) ||
+        reference.resolutionStatus !== "not-confirmed") {
+      throw new TypeError("Referencia inválida: la fusión exige candidatos adaptados y no confirmados.");
+    }
+    canonicalId(reference.findingId, "reference.findingId");
+  }
+  // References have no ranking contract; keep report item order stable across input permutations.
+  orderedReferences.sort((a, b) => a.findingId < b.findingId ? -1 : a.findingId > b.findingId ? 1 : 0);
+
   const seen = new Set<string>();
   let convergentContextCount = 0, partialContextCount = 0;
   let noAgreementCount = 0, ambiguousSourceCount = 0;
 
-  const items = input.references.map(reference => {
+  const items = orderedReferences.map(reference => {
     if (!reference || !Array.isArray(reference.candidates) ||
         reference.resolutionStatus !== "not-confirmed") {
       throw new TypeError("Referencia inválida: la fusión exige candidatos adaptados y no confirmados.");

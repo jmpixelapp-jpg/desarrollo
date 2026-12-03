@@ -104,3 +104,13 @@ test("still recognizes a genuine comma after excluding adjacent numeric separato
  assert.equal(commas.length,1);
  assert.equal(commas[0].triggerEvidence.start,"Mide 3,14 metros".length);
 });
+
+test("sweeps connective candidates across a long document without cross-unit leakage",()=>{
+ const text=Array.from({length:1000},()=>"A because B.").join(" ");
+ const r=proposeMultilingualClauseFragments(snap("en",text));
+ const connective=r.candidates.filter(x=>x.triggerKind==="connective");
+ assert.equal(r.counts.units,1000);
+ assert.equal(connective.length,1000);
+ assert.ok(connective.every(x=>x.leftFragment?.excerpt==="A"&&x.rightFragment?.excerpt==="B"));
+ assert.equal(new Set(connective.map(x=>x.unitId)).size,1000);
+});

@@ -72,3 +72,5 @@ test("rejects duplicate dependency relation identifiers before joining event lin
  x.entityDependencies.links.push({...x.entityDependencies.links[0]});
  assert.throws(()=>bridgeMultilingualEventsToParticipants(x),/identificador único/u);
 });
+test("rejects duplicate event-entity annotations with identical source evidence",()=>{const duplicate=eventLink();assert.throws(()=>bridgeMultilingualEventsToParticipants(input([eventLink(),duplicate])),/repite el mismo enlace/u);});
+test("allows one event to contain distinct entity mentions without conflating them",()=>{const second=eventLink({entityId:"e2",mentionEvidence:ev(10,15,"puert")});const r=bridgeMultilingualEventsToParticipants(input([eventLink(),second],[depLink(),depLink({entityId:"e2",mentionId:"m2",dependencyRelationId:"rel2",participantId:"part2",mentionEvidence:ev(10,15,"puert")})]));assert.equal(r.counts.links,2);});

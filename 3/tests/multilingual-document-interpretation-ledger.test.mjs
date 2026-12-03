@@ -121,3 +121,17 @@ test("rejects duplicate proposition IDs in a manually altered ledger",()=>{
  const ledger=buildMultilingualDocumentInterpretationLedger(input());
  assert.throws(()=>buildMultilingualAnnotationCompletionQueue({...ledger,propositions:[...ledger.propositions,...ledger.propositions]}),/IDs de proposición/);
 });
+
+test("rejects completion queues when missing channels contradict the coverage map",()=>{
+ const ledger=buildMultilingualDocumentInterpretationLedger(input());
+ const p=ledger.propositions[0];
+ const altered={...ledger,propositions:[{...p,missingAnnotationChannels:[]}]};
+ assert.throws(()=>buildMultilingualAnnotationCompletionQueue(altered),/no coinciden con la cobertura/);
+});
+test("rejects completion queues with incomplete channel coverage maps",()=>{
+ const ledger=buildMultilingualDocumentInterpretationLedger(input());
+ const p=ledger.propositions[0];
+ const coverage={...p.annotationCoverage};delete coverage.operatorCues;
+ const altered={...ledger,propositions:[{...p,annotationCoverage:coverage}]};
+ assert.throws(()=>buildMultilingualAnnotationCompletionQueue(altered),/valores booleanos/);
+});

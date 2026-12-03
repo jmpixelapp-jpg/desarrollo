@@ -172,7 +172,7 @@ function requiredString(value: unknown, label: string, max = 512): string {
 }
 function validateReviewTimestamp(value: unknown): string {
   const timestamp = requiredString(value, "resource.review.reviewedAt", 40);
-  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/u.test(timestamp) ||
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(timestamp) ||
       !Number.isFinite(Date.parse(timestamp)) || new Date(timestamp).toISOString() !== timestamp) {
     throw new TypeError("resource.review.reviewedAt debe ser una fecha UTC ISO-8601 válida.");
   }

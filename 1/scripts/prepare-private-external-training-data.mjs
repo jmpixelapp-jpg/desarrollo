@@ -304,6 +304,7 @@ async function main() {
     return;
   }
   const result = await preparePrivateExternalTrainingData(options, {
+    onLanguageStart: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
     onPageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
     onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
   });

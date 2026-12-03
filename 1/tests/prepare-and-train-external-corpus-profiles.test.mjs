@@ -13,6 +13,7 @@ import {
 test("adquiere, audita, verifica y entrena perfiles de los 30 idiomas sin guardar frases en el modelo", async () => {
   const outputRoot = await mkdtemp(path.join(os.tmpdir(), "external-profile-pipeline-"));
   let sentenceId = 990000;
+  const languageStarts = [];
   const options = parsePreparationOptions([
     "--output-root=" + outputRoot,
     "--languages=all",
@@ -24,6 +25,7 @@ test("adquiere, audita, verifica y entrena perfiles de los 30 idiomas sin guarda
   try {
     const result = await prepareAndTrainExternalCorpusProfiles(options, {
       capturedAt: "2026-12-02T13:00:00.000Z",
+      onLanguageStart: (progress) => languageStarts.push(progress),
       fetchImpl: async (input) => {
         const language = new URL(input).searchParams.get("lang");
         return {
@@ -44,6 +46,12 @@ test("adquiere, audita, verifica y entrena perfiles de los 30 idiomas sin guarda
     });
 
     assert.equal(result.status, "prepared-and-trained");
+    assert.equal(languageStarts.length, 30);
+    assert.deepEqual(languageStarts.map(item => item.languagesStarted), Array.from({ length: 30 }, (_, index) => index + 1));
+    assert.ok(languageStarts.every(item => item.event === "tatoeba-language-started"));
+    assert.ok(languageStarts.every(item => item.targetLanguages === 30));
+    assert.ok(languageStarts.every(item => item.targetRecordsPerLanguage === 1));
+    assert.equal(languageStarts.some(item => JSON.stringify(item).includes("A private training fixture")), false);
     assert.equal(result.trainingExecuted, true);
     assert.equal(result.neuralModelTrained, false);
     assert.equal(result.modelKind, "statistical-character-ngram-profile");

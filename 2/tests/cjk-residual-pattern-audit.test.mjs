@@ -54,7 +54,7 @@ test("audita offsets UTF-16 después de un prefijo astral y no publica superfici
 
 test("audita el corpus CJK real y separa métricas por zh/ja/th", {
   skip: !existsSync(REAL_CJK_ROOT)
-}, async () => {
+}, async t => {
   const report = await auditCjkResidualPatterns({ writeReport: false });
   assert.equal(report.cjkDocumentCount, 412);
   assert.equal(report.languages.find(item => item.language === "zh").documents, 282);
@@ -63,5 +63,20 @@ test("audita el corpus CJK real y separa métricas por zh/ja/th", {
   assert.ok(report.languages.every(item => item.partialDocuments === 0));
   assert.ok(report.languages.every(item => item.sourceOffsets.mismatches === 0));
   assert.ok(report.languages.every(item => item.unresolvedRuns > 0));
-  assert.ok(report.languages.every(item => item.uniqueResidualShapes > 0));
+  assert.ok(report.languages.every(item => item.sourceOffsets.exactMatches === item.sourceOffsets.checkedRuns));
+  assert.ok(report.languages.every(item =>
+    Object.values(item.graphemeCategories).reduce((sum, value) => sum + value, 0) === item.unresolvedGraphemes
+  ));
+  t.diagnostic(JSON.stringify(report.languages.map(item => ({
+    language: item.language,
+    documents: item.documents,
+    unresolvedRuns: item.unresolvedRuns,
+    unresolvedGraphemes: item.unresolvedGraphemes,
+    unresolvedPer1000Graphemes: item.unresolvedPer1000Graphemes,
+    maxRunGraphemes: item.maxRunGraphemes,
+    lengthBins: item.runsByGraphemeLength,
+    scripts: item.scripts,
+    wordBoundaryAlignment: item.wordBoundaryAlignment,
+    repeatedResidualShapes: item.repeatedResidualShapes
+  }))));
 });

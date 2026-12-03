@@ -24,3 +24,19 @@ El preparador exige exactamente 30 idiomas base, IDs y textos únicos, tres pár
 Los textos son originales del proyecto asistidos por IA; no son escritura humana certificada, revisión nativa ni gold. La adquisición completa acredita el recorrido técnico, no comprensión semántica ni naturalidad nativa. DATA-103 permanece como suplemento separado, no eleva gates y no inicia interpretación narrativa.
 
 **Estado inicial:** los archivos y pruebas se incorporan en esta rama; la adquisición y CI aún deben ejecutarse.
+## Resultado medido en CI — 3 de diciembre de 2026
+
+Workflow Área 2→3 [47047072306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47047072306): success. Las pruebas DATA-103 fueron los tests 626 y 627; Área 2 terminó con 1.104/1.104 pass, Área 3 con 2.303/2.303 pass e integración real 2→3 con 16/16 pass.
+
+- 30/30 documentos completos, 0 parciales.
+- 30 IDs de documento, 30 IDs de fuente y 30 textos únicos.
+- Deduplicación comprobada contra 2.765 escritos previos (DATA-30 y DATA-92 a DATA-102).
+- 0 discrepancias de escritura y 0 de dirección.
+- 21.026 puntos de código, 20.077 grafemas y 7.058 unidades.
+- 741 grafemas no resueltos, concentrados en zh (178/257), ja (184/280) y th (379/476). Son señales del segmentador provisional, no palabras comprendidas.
+
+Informe agregado sin textos ni IDs: reports/data103-original-field-investigation-acquisition-summary.json.
+
+## Integración al minero CJK
+
+Se amplió el catálogo de fuentes del minero para incluir DATA-103. La prueba nueva exige 389 documentos CJK en total (265 zh, 62 ja y 62 th), partición documental y ausencia de inserción automática al léxico. La CI de esta ampliación sigue pendiente tras el cambio del minero.

@@ -14,6 +14,10 @@ La API acepta opcionalmente `approvedLexiconEntries` para cualquiera de los 30 i
 
 Ofrecer una sola operación pública que procese un archivo TXT/Markdown para cualquiera de los 30 idiomas base o un tag BCP 47 expresamente admitido. Hasta este cambio existían lector, segmentador estructural, modelo canónico, perfil de escritura y segmentador lingüístico como APIs separadas; la aplicación debía ensamblarlas manualmente.
 
+## Evidencia estadística opcional por bloque
+
+Además de los indicios léxicos y de escritura que devuelve el procesamiento documental, el consumidor puede llamar por separado a `scoreCharacterNgramProfileEvidence` con el texto de un bloque y un perfil n-grama privado previamente cargado. Esta operación valida el artefacto y su SHA-256, devuelve log-verosimilitudes por idioma y mantiene `language.tag = "und"`. No forma parte del recorrido obligatorio de `processLanguageDocument`, no produce probabilidades ni cambia el locale. Los perfiles parciales y el muestreo se declaran en el resultado. Detalle: [CHARACTER_NGRAM_PROFILE_EVIDENCE.md](CHARACTER_NGRAM_PROFILE_EVIDENCE.md).
+
 ## Flujo ejecutado
 
 1. Valida identidad del proyecto/documento/revisión, bytes, archivo, locale predeterminado explícito, overrides por bloque y límites.

@@ -12,9 +12,9 @@ const REPORT_PATH=resolve(HERE,"../reports/common-voice-v27-locale-catalog-cover
 export function auditCommonVoiceV27LocaleCatalog(catalog,targetCatalog){
  if(!catalog||catalog.release!=="v27.0"||!Array.isArray(catalog.availableLocales)||!Array.isArray(catalog.unverifiedProjectLanguages))
   throw new TypeError("Catálogo Common Voice v27 inválido.");
- if(!targetCatalog||!Array.isArray(targetCatalog.targets)||!Array.isArray(targetCatalog.languages))
+ if(!targetCatalog||!Array.isArray(targetCatalog.targets)||!(targetCatalog.packages instanceof Map))
   throw new TypeError("Catálogo de targets 30/97 inválido.");
- const requiredLanguages=[...new Set(targetCatalog.targets.map(item=>item.baseLanguage))].sort();
+ const requiredLanguages=[...targetCatalog.packages.keys()].sort();
  if(requiredLanguages.length!==30||targetCatalog.targets.length!==97)throw new Error("El catálogo objetivo debe contener 30 idiomas y 97 tags.");
  const localesSeen=new Set(),verifiedBases=new Set(),verifiedTargetTags=new Set();
  const localeRows=catalog.availableLocales.map(item=>{
@@ -65,8 +65,7 @@ export function auditCommonVoiceV27LocaleCatalog(catalog,targetCatalog){
 }
 
 async function main(){
- const [catalogText,targetText]=await Promise.all([readFile(CATALOG_PATH,"utf8"),readFile(TARGET_PATH,"utf8")]);
- const catalog=JSON.parse(catalogText),targetRaw=JSON.parse(targetText);
+ const catalog=JSON.parse(await readFile(CATALOG_PATH,"utf8"));
  const targetCatalog=await loadArea2SourceCorpusTargetCatalog();
  const report=auditCommonVoiceV27LocaleCatalog(catalog,targetCatalog);
  await mkdir(dirname(REPORT_PATH),{recursive:true});

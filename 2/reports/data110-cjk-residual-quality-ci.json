@@ -2,8 +2,8 @@
   "schemaVersion": "1.0.0",
   "reportId": "AREA2-DATA110-CJK-RESIDUAL-QUALITY-CI",
   "createdOn": "2026-12-03",
-  "validatedHead": "26010e346bc98c426c88bc6589f686440dc69043",
-  "workflowRunId": 47144044595,
+  "validatedHead": "400be9ab6705f8ec91c3585e29fdd2076ca20f35",
+  "workflowRunId": 47148550607,
   "status": "passed",
   "inventory": {
     "sourceDocuments": 418,
@@ -81,19 +81,11 @@
   ],
   "reviewQueueGeneration": {
     "status": "passed",
-    "generatedBy": "npm run mine:cjk-residual-candidates --prefix 2",
-    "outputPath": "reports/cjk-residual-candidate-review-queue.json",
-    "sourceDocuments": 418,
     "uniqueCandidates": 194,
     "crossChannelOverlaps": 38,
-    "eligibleCandidatesByChannel": {
-      "exactBoundaryNgram": 47,
-      "icuWholeWord": 185
-    },
-    "approvedLexiconInsertions": 0,
     "automaticLexiconInsertion": false,
-    "candidateStatus": "pending-native-linguistic-review",
-    "workflowRunId": 47145556109
+    "approvedLexiconInsertions": 0,
+    "reviewStatus": "pending-native-linguistic-review"
   },
   "ciEvidence": {
     "area2To3": {

@@ -318,12 +318,12 @@
     "textHashesIncluded": false
   },
   "ciEvidence": {
-    "validatedHead": "26010e346bc98c426c88bc6589f686440dc69043",
+    "validatedHead": "400be9ab6705f8ec91c3585e29fdd2076ca20f35",
     "area2To3": {
-      "runId": 47144044595,
+      "runId": 47148550607,
       "result": "success",
       "area2Tests": {
-        "passed": 1143,
+        "passed": 1144,
         "failed": 0
       },
       "area3Tests": {
@@ -336,14 +336,14 @@
       }
     },
     "crossArea": {
-      "runId": 47144044569,
+      "runId": 47148550547,
       "result": "success",
       "area1Tests": {
-        "passed": 1950,
+        "passed": 1953,
         "failed": 0
       },
       "area2Tests": {
-        "passed": 1143,
+        "passed": 1144,
         "failed": 0
       },
       "area3Tests": {

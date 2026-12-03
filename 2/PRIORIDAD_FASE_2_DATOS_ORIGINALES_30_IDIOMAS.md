@@ -1,9 +1,9 @@
 # Carpeta 2 — Obtención y almacenamiento de datos originales en 30 idiomas
 
-## Estado de ejecución vigente — 3 de diciembre de 2026
+## Estado de ejecución vigente — 3 de diciembre de 2026 (revalidado)
 
 ### DATA-110 — adquirido técnicamente, no gold
-La PR #109 añade 30 escritos originales asistidos por IA, uno por idioma base, tres párrafos por escrito y escenarios distintos redactados directamente en cada idioma. CI confirmó `acquireSourceText` **30/30 completos**, 0 parciales, 0 discrepancias de escritura/dirección, unicidad global y deduplicación 2.989 → 3.019. SHA-256 del JSONL: `f4d37ad196301d2e1fda42ab256e55ae0b879608a863176c8a3e772742ba1c81`.
+La PR #109 añade 30 escritos originales asistidos por IA, uno por idioma base, tres párrafos por escrito y escenarios distintos redactados directamente en cada idioma. CI #47148550607 confirmó `acquireSourceText` **30/30 completos**, 0 parciales, 0 discrepancias de escritura/dirección, unicidad global y deduplicación 2.989 → 3.019. SHA-256 del JSONL: `f4d37ad196301d2e1fda42ab256e55ae0b879608a863176c8a3e772742ba1c81`.
 
 No es escritura humana certificada, corpus gold ni revisión nativa. No cuenta las 67 variantes regionales como cubiertas por sí solo.
 
@@ -35,3 +35,4 @@ Los textos que redacta el asistente son datos originales sintéticos de prueba. 
 
 ## Criterio de cierre
 Los 30 idiomas tienen archivos con registros originales no vacíos, integridad verificada y cantidades visibles por idioma. Solo entonces la Carpeta 3 debe ejecutar la interpretación sobre estos datos almacenados.
+Revalidación final del HEAD `400be9ab6705f8ec91c3585e29fdd2076ca20f35`: Área 2 1.144/1.144, Área 3 2.303/2.303, integración 2→3 16/16; transversal Área 1 1.953/1.953, Área 2 1.144/1.144, Área 3 2.303/2.303, integración 23/23. Ambos workflows success. La cola CJK incluye prueba exacta de 194/38/0 y estado pending-native-linguistic-review.

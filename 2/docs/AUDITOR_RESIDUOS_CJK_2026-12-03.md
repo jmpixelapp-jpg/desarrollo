@@ -80,3 +80,8 @@ CI Área 2→3 #47144044595 sobre HEAD `26010e346bc98c426c88bc6589f686440dc69043
 Los offsets de origen coinciden exactamente en los tramos comprobados (0 mismatches). ICU cubre todos los tramos con 0 uncovered; esto no certifica límites morfológicos ni calidad lingüística. El diagnóstico de residuo sigue siendo una señal del segmentador.
 
 La minería por canal detectó 47 n-gramas elegibles (zh 3, ja 12, th 32) y 185 segmentos completos ICU (zh 148, ja 12, th 25), todos sujetos a train/holdout. Ninguno se incorpora automáticamente al léxico. Véase `reports/data110-cjk-residual-quality-ci.json`.
+
+
+## Revalidación con DATA-110 y la cola de revisión — HEAD `400be9ab6705f8ec91c3585e29fdd2076ca20f35`
+
+CI Área 2→3 #47148550607: **success**. La minería procesa 418 documentos CJK (zh 284, ja 67, th 67), genera la cola de revisión con 194 superficies únicas y 38 solapamientos entre canales; inserciones automáticas al léxico: 0. Prueba y suites del Área 2: 1.144/1.144; Área 3: 2.303/2.303; integración 2→3: 16/16. El auditor mantiene 9.043 tramos / 47.024 grafemas residuales, 0 offsets de origen incorrectos y 0 tramos sin cobertura ICU. Estos valores describen el comportamiento del segmentador, no una validación morfológica o nativa.

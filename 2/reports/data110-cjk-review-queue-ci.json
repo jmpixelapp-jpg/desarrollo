@@ -2,8 +2,8 @@
   "schemaVersion": "1.0.0",
   "reportId": "AREA2-DATA110-CJK-REVIEW-QUEUE-CI",
   "generatedOn": "2026-12-03",
-  "validatedHead": "bc6655a1a759122a658bda81dd6ee0be770b4824",
-  "workflowRunId": 47145556109,
+  "validatedHead": "400be9ab6705f8ec91c3585e29fdd2076ca20f35",
+  "workflowRunId": 47148550607,
   "status": "passed",
   "inventory": {
     "sourceDocuments": 418,
@@ -46,5 +46,11 @@
     "privacySafeQueue": true
   },
   "interpretation": "not-started",
-  "gateEffect": "none"
+  "gateEffect": "none",
+  "regressionAssertions": {
+    "uniqueCandidatesAcrossLanguages": 194,
+    "crossChannelOverlaps": 38,
+    "approvedLexiconInsertions": 0,
+    "candidateReviewStatus": "pending-native-linguistic-review"
+  }
 }

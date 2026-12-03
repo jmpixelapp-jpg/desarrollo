@@ -21,7 +21,7 @@ PR #109, rama `area2/data110-clean-main-integration`. Lote de 30 escritos origin
 ## CI confirmada sobre el código de PR #109
 
 - Área 2→3 run #47145556109: **success** — Área 2 1.144/1.144, Área 3 2.303/2.303, integración 2→3 16/16.
-- Transversal run #47145556070: **success** — Área 1 1.950/1.950, Área 2 1.144/1.144, Área 3 2.303/2.303, integración 23/23.
+- Transversal run #47145556070: **success** — Área 1 1.953/1.953, Área 2 1.144/1.144, Área 3 2.303/2.303, integración 23/23.
 - La CI ejecutó la minería y la generación de la cola; la prueba de adquisición verificó hash, integridad y deduplicación global.
 
 ## Fuentes externas: no confundir catálogo con importación
@@ -36,6 +36,9 @@ PR #109, rama `area2/data110-clean-main-integration`. Lote de 30 escritos origin
 
 ---
 
+
+
+La comprobación final de CI incluye la regresión exacta de la cola: 194 candidatos únicos, 38 coincidencias entre canales, 0 inserciones y revisión nativa pendiente. Ambos workflows sobre el HEAD `400be9ab6705f8ec91c3585e29fdd2076ca20f35` terminaron success.
 
 ## DATA-107 — 30 notas originales base adquiridas en main (3 de diciembre de 2026)
 

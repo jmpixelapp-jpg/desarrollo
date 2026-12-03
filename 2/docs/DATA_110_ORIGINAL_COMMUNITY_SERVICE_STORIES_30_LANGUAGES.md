@@ -32,7 +32,7 @@ Estos controles prueban estructura e integridad; no demuestran naturalidad nativ
 
 ## Adquisición, calidad y trazabilidad — CI aprobada
 
-**Estado:** adquisición técnica aprobada sobre `main` actual, PR #109, HEAD `26010e346bc98c426c88bc6589f686440dc69043`.
+**Estado:** adquisición técnica aprobada sobre `main` actual, PR #109, HEAD `400be9ab6705f8ec91c3585e29fdd2076ca20f35`.
 
 - `acquireSourceText`: **30/30 completos**, 0 parciales, 0 discrepancias de escritura/script y 0 de dirección.
 - 30/30 idiomas base; 30 IDs de documento, 30 IDs de fuente y 30 textos únicos.
@@ -43,8 +43,8 @@ Estos controles prueban estructura e integridad; no demuestran naturalidad nativ
 - Auditoría CJK: 9.043 tramos y 47.024 grafemas no resueltos; 0 offsets incorrectos y 0 tramos sin cobertura ICU. Son señales del segmentador, no errores lingüísticos confirmados.
 - Cola CJK generada por el comando estándar: 194 superficies únicas, 38 coincidencias entre canales y 0 inserciones léxicas aprobadas. La evidencia de train/holdout se conserva, sin rutas/IDs/textos fuente en el reporte derivado.
 - Inserción léxica automática: desactivada. Los candidatos continúan pendientes de revisión lingüística; interpretación de producto bloqueada.
-- CI Área 2→3 #47144044595: `success`; Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración **16/16**.
-- CI transversal #47144044569: `success`; Área 1 **1.950/1.950**, Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración **23/23**.
+- CI Área 2→3 #47148550607: `success`; Área 2 **1.144/1.144**, Área 3 **2.303/2.303**, integración **16/16**.
+- CI transversal #47148550547: `success`; Área 1 **1.953/1.953**, Área 2 **1.144/1.144**, Área 3 **2.303/2.303**, integración **23/23**.
 - Recibos agregados: `reports/data110-community-service-stories-acquisition-summary.json` y `reports/data110-cjk-residual-quality-ci.json`.
 
 ## Procedencia y límites

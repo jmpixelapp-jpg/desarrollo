@@ -49,4 +49,9 @@ El corpus de origen está redactado por el proyecto con asistencia de IA. La col
 
 La cohorte de revisión incluye ahora 418 documentos CJK (zh 284, ja 67, th 67). El minero produce 47 candidatos n-grama y 185 candidatos ICU whole-word por canal; son conteos independientes y pueden solaparse. Train/holdout por idioma: zh 234/50, ja 58/9, th 47/20.
 
-En la ejecución CI #47145556109 la cola persistente informó **194 superficies únicas** y **38 coincidencias entre los dos canales**, manteniendo `approvedLexiconInsertions=0`. Los candidatos permanecen `pending-native-linguistic-review`; no se promocionan palabras por mera recurrencia. La adquisición no convierte los escritos asistidos por IA en gold ni acredita revisión dialectal nativa.
+En la ejecución CI #47148550607 la cola persistente informó **194 superficies únicas** y **38 coincidencias entre los dos canales**, manteniendo `approvedLexiconInsertions=0`. Los candidatos permanecen `pending-native-linguistic-review`; no se promocionan palabras por mera recurrencia. La adquisición no convierte los escritos asistidos por IA en gold ni acredita revisión dialectal nativa.
+
+
+### Regresión exacta de la cola — HEAD `400be9ab6705f8ec91c3585e29fdd2076ca20f35`
+
+La suite de Área 2 ahora exige que la cola generada tenga `uniqueCandidatesAcrossLanguages=194`, `crossChannelOverlaps=38`, `approvedLexiconInsertions=0` y que cada candidato permanezca `pending-native-linguistic-review`. CI #47148550607 terminó success; Área 2 1.144/1.144, Área 3 2.303/2.303 e integración 16/16.

@@ -730,6 +730,7 @@ export async function main(argv = process.argv.slice(2)) {
     const expectedLanguages = [...catalog.packages.keys()].sort();
     const expectedTags = catalog.targets.map(item => item.languageTag).sort();
     const report = { ...result.report, inputFiles: sourceFiles, inputFileCount: sourceFiles.length, inputRecords: rows.length,
+      targetCoverage: buildExternalTargetCoverage(result.accepted, catalog),
       presentLanguages, missingLanguages: expectedLanguages.filter(x => !presentLanguages.includes(x)),
       presentTargetTags: presentTags, missingTargetTags: expectedTags.filter(x => !presentTags.includes(x)),
       requiredLanguageCount: expectedLanguages.length, requiredVariantCount: expectedTags.length, modelType: model.modelType,

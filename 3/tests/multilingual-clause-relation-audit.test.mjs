@@ -27,7 +27,7 @@ test("requires relation evidence to span both predicate anchors",()=>{
 
 
 test("matches annotated connector to exact lexical candidates without inferring relation type",()=>{
- const s=snap("Ana se quedó porque llovía.");
+ const s=snap("Ana dice porque Luis canta.");
  const start=s.text.indexOf("porque");
  const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
   relation(s,{connectiveEvidence:ev(s,start,start+6),relationType:"other"})
@@ -40,7 +40,7 @@ test("matches annotated connector to exact lexical candidates without inferring 
 });
 
 test("retains multiple lexical categories for an ambiguous connector annotation",()=>{
- const s=snap("Ana se quedó mientras llovía.");
+ const s=snap("Ana dice mientras Luis canta.");
  const start=s.text.indexOf("mientras");
  const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
   relation(s,{connectiveEvidence:ev(s,start,start+8),relationType:"other"})
@@ -72,4 +72,15 @@ test("does not require lexical scanning for undetermined language snapshots",()=
  const s={...snap("Ana dice que Luis canta."),language:"und"};
  const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[relation(s)]});
  assert.equal(result.relations[0].connectiveCandidateStatus,"not-supplied");
+});
+
+
+test("distinguishes a partial overlap from an exact lexical candidate",()=>{
+ const s=snap("Ana dice porque Luis canta.");
+ const start=s.text.indexOf("porque");
+ const result=auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations:[
+  relation(s,{connectiveEvidence:ev(s,start,start+3)})
+ ]});
+ assert.equal(result.relations[0].connectiveCandidateStatus,"overlapping-lexical-candidate");
+ assert.deepEqual(result.relations[0].connectiveCandidateKinds,["causal"]);
 });

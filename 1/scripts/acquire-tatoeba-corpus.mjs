@@ -561,7 +561,8 @@ export async function runAcquisition(options, dependencies = {}) {
         JSON.stringify(resumeState.contract) !== JSON.stringify(acquisitionContract) ||
         typeof resumeState.capturedAt !== "string" ||
         !Number.isFinite(Date.parse(resumeState.capturedAt)) ||
-        !Array.isArray(resumeState.completedLanguages)) {
+        !Array.isArray(resumeState.completedLanguages) ||
+        !Array.isArray(resumeState.completedEmptyLanguages)) {
       throw new Error("El checkpoint no coincide con los idiomas, licencias, límites o versión del registro solicitados.");
     }
     if (dependencies.capturedAt && dependencies.capturedAt !== resumeState.capturedAt) {
@@ -609,7 +610,8 @@ export async function runAcquisition(options, dependencies = {}) {
       status: "in-progress",
       capturedAt,
       contract: acquisitionContract,
-      completedLanguages: []
+      completedLanguages: [],
+      completedEmptyLanguages: []
     };
     await atomicWrite(resumeStatePath, JSON.stringify(resumeState, null, 2) + "\n", true);
   }
@@ -645,7 +647,7 @@ export async function runAcquisition(options, dependencies = {}) {
       existingPartial = null;
     }
     const alreadyCompletedEmpty = options.resume &&
-      resumeState.completedLanguages.includes(language.base) &&
+      resumeState.completedEmptyLanguages.includes(language.base) &&
       !existingFinal && !existingPartial;
 
     const result = existingFinal
@@ -692,6 +694,11 @@ export async function runAcquisition(options, dependencies = {}) {
     }
     if (isCompleteForLanguage && !resumeState.completedLanguages.includes(language.base)) {
       resumeState.completedLanguages.push(language.base);
+      if (result.records.length === 0) resumeState.completedEmptyLanguages.push(language.base);
+      await atomicWrite(resumeStatePath, JSON.stringify(resumeState, null, 2) + "\n", true);
+    } else if (isCompleteForLanguage && result.records.length === 0 &&
+        !resumeState.completedEmptyLanguages.includes(language.base)) {
+      resumeState.completedEmptyLanguages.push(language.base);
       await atomicWrite(resumeStatePath, JSON.stringify(resumeState, null, 2) + "\n", true);
     }
 

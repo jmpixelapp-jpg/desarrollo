@@ -145,3 +145,13 @@ test("reports exact per-tag coverage and maps each tag to its registered base la
     assert.equal(item.language, item.variantTag, item.variantTag);
   }
 });
+
+test("rejects missing family, genre, or partition metadata instead of emitting incomplete provenance", () => {
+  const records = languages.map(row);
+  for (const field of ["family", "genre", "partition"]) {
+    const candidate = records.map((item, index) =>
+      index === 0 ? { ...item, [field]: "  " } : item
+    );
+    assert.throws(() => analyzeArea2WrittenCorpus(candidate, manifest, variantRegistry), /inválido|procedencia/u, field);
+  }
+});

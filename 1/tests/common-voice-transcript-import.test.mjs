@@ -241,7 +241,7 @@ test("acepta el train.tsv estándar de Common Voice cuando el locale viene del p
       "speaker-private", "clips/clip-private.mp3", JSON.stringify("Una frase estándar."),
       "2", "0", "twenties", "female", "regional", "standard", ""
     ].join("\t");
-    await writeFile(input, standardHeader + "\n" + standardRow + "\n", "utf8");
+    await writeFile(input, "\uFEFF" + standardHeader + "\n" + standardRow + "\n", "utf8");
     const result = await importCommonVoice(options);
     assert.equal(result.status, "acquired");
     assert.equal(result.acceptedRecords, 1);

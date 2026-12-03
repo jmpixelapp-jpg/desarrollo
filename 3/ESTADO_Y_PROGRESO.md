@@ -1680,3 +1680,15 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - La aprobación aplica al commit indicado; cualquier cambio posterior requiere nueva validación.
 
 - Auditoría posterior del artefacto CI #4616: `docs/AUDITORIA_DE_COBERTURA_MUESTRAS_30_IDIOMAS_2026-12-03.md`. Desglosa por idioma los 90 borradores, identifica cuatro idiomas con candidatos proposicionales y registra la abstención de los otros 26; también aísla los tres hallazgos interpretativos para revisión.
+
+
+## 2026-12-03 — abstención ante perfecto compuesto portugués y snapshots de evidencia
+
+- `multilingual-text-interpreter.ts` pasa a versión 0.20.0.
+- Se incorporó un inventario inicial explícito de formas de `ter` y participios portugueses frecuentes para reconocer patrones como `nunca tinha chegado` sin presentar automáticamente `tinha` como predicado léxico.
+- Cuando la pista negativa precede a `ter` + participio enumerado, el intérprete devuelve estado `ambiguous`, polaridad `unresolved` y regla `PORTUGUESE_COMPOUND_PERFECT_REQUIRES_ASPECT_ANALYSIS`. No atribuye un predicado ni crea un candidato de proposición en ese patrón. La cobertura es cerrada al inventario y no resuelve aspecto ni alcance.
+- Se añadieron regresiones para `nunca tinha chegado`, `nunca tinha trabalhado` y `nunca terá visto`.
+- La comparación temporal narrativa ahora clona y congela cada objeto de evidencia de checkpoint; se añadió una prueba de mutación posterior.
+- El puente de marcos verbales incorpora una prueba que comprueba el desacoplamiento de la evidencia de participantes.
+- Commits recientes: `50e465a` (intérprete), `935f373` (regresiones), `2a0241c` y `af9017c` (snapshots temporales), `828c333` (puente) y `1a57ca7` (contrato de cobertura).
+- Validación pendiente: no aparece todavía una ejecución nueva de GitHub Actions para el HEAD `1a57ca75b43510fce5a65f9b7bd630312231d574`. La última CI aprobada corresponde al commit anterior `c6ccfad`; no se extrapola esa aprobación a estos cambios.

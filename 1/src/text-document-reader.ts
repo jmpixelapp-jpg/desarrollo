@@ -75,7 +75,7 @@ function detectBom(bytes:Uint8Array):BomDetection {
   return {kind:"none",byteLength:0};
 }
 /** UTF-8 estricto por defecto; no adivina codificaciones heredadas ni repara bytes inválidos. */
-export function readTextDocument(input:unknown):TextDocumentReadResult {
+function readTextDocumentUnchecked(input:unknown):TextDocumentReadResult {
   if(typeof input!=="object"||input===null||Array.isArray(input))return reject("invalid-input","La solicitud debe ser un objeto.");
   const v=input as Record<string,unknown>,name=v.fileName,rawBytes=v.bytes;
   if(typeof name!=="string"||!name.trim()||name.length>512)return reject("invalid-file-name","Nombre de archivo inválido.");
@@ -109,4 +109,20 @@ export function readTextDocument(input:unknown):TextDocumentReadResult {
   if(bom.kind==="none"&&requested===undefined)warnings.push("Sin BOM: se aplicó UTF-8 estricto; no se adivinó otra codificación.");
   if(requested==="windows-1252")warnings.push("Windows-1252 fue declarado explícitamente; confirme su procedencia.");
   return {status:"complete",document:{fileName:name,sourceFormat:format,encoding,bom:bom.kind,byteLength:bytes.byteLength,textLengthUtf16:text.length,text,offsetMap:mapped.map},warnings};
+}
+
+
+/**
+ * Public reader boundary: untrusted object accessors/proxies must not escape
+ * the documented result union as thrown exceptions.
+ */
+export function readTextDocument(input:unknown):TextDocumentReadResult {
+  try {
+    return readTextDocumentUnchecked(input);
+  } catch {
+    return reject(
+      "invalid-input",
+      "La solicitud del lector no pudo inspeccionarse de forma segura."
+    );
+  }
 }

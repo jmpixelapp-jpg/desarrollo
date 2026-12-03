@@ -8,7 +8,7 @@
 
 ## Salida
 
-Conserva IDs originales, referencias de anotadores y todas las etiquetas observadas. Ordena grupos y valores de forma determinista. Rechaza IDs duplicados, referencias vacías y spans inválidos.
+Conserva IDs originales, referencias de anotadores y todas las etiquetas observadas. Además separa conflictos de etiquetas emitidas por una misma referencia de anotador del desacuerdo entre anotadores distintos; así no presenta una inconsistencia interna como si fuera evidencia de desacuerdo independiente. Ordena grupos y valores de forma determinista. Rechaza IDs duplicados, referencias vacías y spans inválidos.
 
 ## Salvaguardas
 
@@ -16,4 +16,4 @@ No elige etiquetas ganadoras, no modifica anotaciones originales, no autentica i
 
 ## Pruebas
 
-Siete pruebas cubren desacuerdo, acuerdo, duplicación por un mismo anotador, separación por span/variante, IDs duplicados, entradas inválidas y entrada vacía. Ejecutar en `3/`: `npm run typecheck` y `npm test`. No declarar PASS sin CI o ejecución local verificable.
+Nueve pruebas cubren desacuerdo, acuerdo, duplicación por un mismo anotador, separación por span/variante, IDs duplicados, entradas inválidas y entrada vacía, conflicto interno de un anotador y consistencia individual sin conflicto. Ejecutar en `3/`: `npm run typecheck` y `npm test`. No declarar PASS sin CI o ejecución local verificable.

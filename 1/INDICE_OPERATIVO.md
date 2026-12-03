@@ -33,6 +33,10 @@ Corte 2026-12-02: [matriz Tatoeba + Common Voice para los 30 idiomas](docs/EXTER
 
 [Contrato del presupuesto compartido y circuito abierto](docs/DATA_143_ACQUISITION_WIDE_RETRY_BUDGET.md). Limita los reintentos de toda la adquisición y evita repetir llamadas tras timeouts/429 sostenidos.
 
+## DATA-143 — presupuesto de reintentos y circuito abierto
+
+[DATA-143](docs/DATA_143_ACQUISITION_WIDE_RETRY_BUDGET.md). Área 1 CI: 1.761/1.761 PASS; integración cruzada pendiente de cierre.
+
 ## DATA-142 — telemetría de adquisición por página
 
 [Descripción y contrato de telemetría segura](docs/DATA_142_TATOEBA_PAGE_PROGRESS_TELEMETRY.md). Emite contadores tras cada página y no incluye datos de transcripción, URLs ni identificadores de origen.

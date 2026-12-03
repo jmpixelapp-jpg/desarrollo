@@ -100,6 +100,35 @@ test("audita el corpus real almacenado: cobertura 30/97, IDs y textos únicos", 
     "; JSONL: " + report.jsonlFileCount + "; datasets: " + report.datasets.length);
 });
 
+test("adquiere los 2.959 escritos del inventario integrado en los 30 idiomas y 97 tags", async t => {
+  const report = await auditOwnedWrittenCorpus({
+    writeReport: false,
+    acquireDocuments: true
+  });
+  assert.equal(report.status, "passed");
+  assert.equal(report.acquisitionStatus, "passed");
+  assert.equal(report.representedLanguageCount, 30);
+  assert.equal(report.representedTagCount, 97);
+  assert.equal(report.acquisition.completeDocuments, report.totalDocuments);
+  assert.equal(report.acquisition.partialDocuments, 0);
+  assert.equal(report.acquisition.scriptMismatches, 0);
+  assert.equal(report.acquisition.directionMismatches, 0);
+  assert.equal(report.acquisition.languages.length, 30);
+  assert.ok(report.acquisition.codePoints > 0);
+  assert.ok(report.acquisition.graphemes > 0);
+  assert.ok(report.acquisition.textUnits > 0);
+  assert.equal(report.privacy.sourceTextIncluded, false);
+  assert.equal(report.privacy.documentIdsIncluded, false);
+  assert.equal(report.privacy.sourceIdsIncluded, false);
+  assert.equal(report.privacy.textHashesIncluded, false);
+  t.diagnostic("Adquisición integral: " + report.acquisition.completeDocuments +
+    "/" + report.totalDocuments + " completos; " +
+    report.acquisition.codePoints + " puntos de código; " +
+    report.acquisition.graphemes + " grafemas; " +
+    report.acquisition.textUnits + " unidades; " +
+    report.acquisition.unresolvedGraphemes + " grafemas no resueltos.");
+});
+
 test("ejecuta acquireSourceText en modo global y agrega métricas sin texto ni IDs", async () => {
   await withWorkspace(async dataRoot => {
     const first = record();

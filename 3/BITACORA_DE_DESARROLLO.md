@@ -1837,3 +1837,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se incorporó comparación ordinal explícita para ordenar los enlaces por `eventId` y `dependencyRelationId`; la procedencia combinada se deduplica y ordena de forma canónica.
 - Se añadió una regresión que permuta eventos y dependencias y compara las salidas, además de verificar el orden de procedencias.
 - La prueba se añadió al repositorio, pero no se afirma que se haya ejecutado localmente. La canonicalización mejora reproducibilidad; no valida los roles ni acredita comprensión lingüística humana.
+
+
+## 2026-12-03 — canonicalización de puentes de evento y concordancia de marcos
+
+- Se extendió la auditoría de determinismo a dos salidas conectadas: `multilingual-event-participant-bridge` y `multilingual-event-frame-concordance`.
+- Ambos módulos usan comparación ordinal explícita para sus claves de orden, en vez de depender de la configuración regional del entorno. Las procedencias combinadas se deduplican y ordenan canónicamente.
+- Se agregaron regresiones de permutación de entradas para comprobar que las concordancias y los enlaces resultantes conservan el mismo orden y la misma procedencia.
+- Pruebas incorporadas, no ejecutadas localmente. Estas garantías mejoran reproducibilidad de informes; no demuestran que las anotaciones sintácticas o semánticas sean correctas.

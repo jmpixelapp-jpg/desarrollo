@@ -16,3 +16,16 @@ test("rejects evidence on an unexpressed participant",()=>{const s=snap("Ana com
 test("supports another language without translating",()=>{const s=snap("Ana eats bread.","en");const a={annotationId:"a1",propositionId:"p1",language:"en",propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,4,8),participants:[{participantId:"x1",role:"agent",expressionStatus:"expressed",evidence:ev(s,0,3)}],annotationOrigin:"synthetic-test"};assert.equal(auditMultilingualPredicateFrames({snapshots:[s],annotations:[a]}).counts.languages[0],"en");});
 test("rejects duplicate participant identifiers",()=>{const s=snap("Ana come pan.");const a=ann(s);a.participants.push({...a.participants[0]});assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[a]}));});
 test("rejects a language mismatch",()=>{const s=snap("Ana come pan.");const a=ann(s);a.language="en";assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[a]}));});
+
+test("counts identical proposition IDs separately across different documents",()=>{
+ const first=snap("Ana come pan.");
+ const second={...snap("Ana eats bread.","en"),documentId:"d2"};
+ const firstAnnotation=ann(first);
+ const secondAnnotation={...ann(second),annotationId:"a2"};
+ const report=auditMultilingualPredicateFrames({
+  snapshots:[first,second],annotations:[firstAnnotation,secondAnnotation]
+ });
+ assert.equal(report.counts.annotations,2);
+ assert.equal(report.counts.propositions,2);
+ assert.deepEqual(report.counts.languages,["en","es"]);
+});

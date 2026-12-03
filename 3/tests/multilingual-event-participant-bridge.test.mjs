@@ -66,3 +66,9 @@ test("canonicalizes link and provenance ordering independently of input permutat
  assert.deepEqual(forward.links.map(x=>x.eventId),["evt-a","evt-z"]);
  assert.deepEqual(forward.links[0].annotationOrigins,["human-authored","synthetic-test"]);
 });
+
+test("rejects duplicate dependency relation identifiers before joining event links", () => {
+ const x=input();
+ x.entityDependencies.links.push({...x.entityDependencies.links[0]});
+ assert.throws(()=>bridgeMultilingualEventsToParticipants(x),/identificador único/u);
+});

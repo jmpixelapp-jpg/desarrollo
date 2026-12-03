@@ -50,6 +50,10 @@ test("aplica filtros específicos para conectores chinos, kana gramaticales y fr
  assert.equal(isCjkNgramCandidateAllowed("ja","保管"),true);
  assert.equal(isCjkNgramCandidateAllowed("th","อง"),false);
  assert.equal(isCjkNgramCandidateAllowed("th","ภาษา"),true);
+ assert.equal(isCjkWholeWordCandidateAllowed("zh","整理"),true);
+ assert.equal(isCjkWholeWordCandidateAllowed("zh","一位"),false);
+ assert.equal(isCjkWholeWordCandidateAllowed("th","ตรวจ"),true);
+ assert.equal(isCjkWholeWordCandidateAllowed("th","ดูแล"),false);
 });
 
 
@@ -85,7 +89,7 @@ test("extrae palabras ICU completas dentro de residuos sin cortar spans fuente e
  const samples=[
   ["zh","志愿者在图书馆整理资料，下一位工作人员负责保管。",["整理","资料","保管"]],
   ["ja","図書館の保管担当者は資料を整理して日付を記入する。",["図書館","保管","担当","資料","整理","日付","記入"]],
-  ["th","เจ้าหน้าที่เปลี่ยนป้ายประกาศใหม่ ผู้ดูแลระบบตรวจสอบเอกสารทุกวัน ถ่ายภาพสถานที่",["เปลี่ยน","หน้าที่","ดูแล","ตรวจ","เอกสาร","ถ่าย"]]
+  ["th","เจ้าหน้าที่เปลี่ยนป้ายประกาศใหม่ ผู้ดูแลระบบตรวจสอบเอกสารทุกวัน ถ่ายภาพสถานที่",["เปลี่ยน","หน้าที่","ตรวจ","เอกสาร"]]
  ];
  for(const [language,text,expected] of samples){
   const spans=buildCjkResidualWholeWordCandidates(language,text,[{start:0,end:text.length,surface:text}]);

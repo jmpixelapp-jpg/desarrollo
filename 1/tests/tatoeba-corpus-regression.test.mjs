@@ -128,6 +128,51 @@ test("la misma cadena breve en idiomas distintos no se trata como duplicado", as
   }
 });
 
+test("deduplica texto idéntico dentro del mismo idioma antes de persistir el JSONL", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-same-language-dedup-"));
+  try {
+    const options = parseOptions([
+      "--languages=en",
+      "--max-per-language=10",
+      "--page-size=10",
+      "--delay-ms=0",
+      "--cc0-only",
+      "--output-dir=" + directory
+    ]);
+    const summary = await runAcquisition(options, {
+      capturedAt,
+      fetchImpl: async () => ({
+        ok: true,
+        json: async () => ({
+          data: [
+            { ...sample, id: 920101, text: "The same short sentence." },
+            { ...sample, id: 920102, text: "The same short sentence." },
+            { ...sample, id: 920103, text: "A different sentence." }
+          ],
+          paging: { has_next: false }
+        })
+      })
+    });
+
+    assert.equal(summary.status, "acquired");
+    assert.equal(summary.totalRecords, 2);
+    assert.equal(summary.languages[0].accepted, 2);
+    assert.equal(summary.languages[0].skipped.duplicateText, 1);
+    const jsonlPath = path.join(directory, "tatoeba-en-2026-12-02.training.jsonl");
+    const stored = (await readFile(jsonlPath, "utf8")).trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(stored.length, 2);
+    assert.equal(new Set(stored.map((record) => record.textSha256)).size, 2);
+
+    const audit = await auditTatoebaCorpus({ inputDirectory: directory });
+    assert.equal(audit.status, "pass-with-coverage-gaps");
+    assert.equal(audit.totalRecords, 2);
+    assert.equal(audit.issueCount, 0);
+    assert.equal(audit.duplicateTextHashCount, 0);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("una adquisición sin registros queda como empty y nunca como corpus adquirido", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-empty-"));
   try {

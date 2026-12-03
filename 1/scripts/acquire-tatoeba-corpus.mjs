@@ -246,6 +246,7 @@ async function collectLanguage(language, options, dependencies) {
   const capturedAt = dependencies.capturedAt;
   const accepted = [];
   const seenIds = new Set();
+  const seenTextHashes = new Set();
   const skipped = {};
   const errors = [];
   let pageCount = 0;
@@ -278,6 +279,13 @@ async function collectLanguage(language, options, dependencies) {
             continue;
           }
           seenIds.add(normalized.record.sourceSentenceId);
+          // Exact text duplicates within the same language add volume but no
+          // new linguistic evidence. Keep the first licensed, attributable row.
+          if (seenTextHashes.has(normalized.record.textSha256)) {
+            skipped.duplicateText = (skipped.duplicateText ?? 0) + 1;
+            continue;
+          }
+          seenTextHashes.add(normalized.record.textSha256);
           accepted.push(normalized.record);
           if (accepted.length >= options.maxPerLanguage) break;
         }

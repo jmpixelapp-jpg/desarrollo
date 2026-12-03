@@ -53,6 +53,8 @@ function createAudits() {
         locale: "pt",
         release: "27.0",
         license: "CC0-1.0",
+        sourceDatasetId: "cmu5wui2w00e8nq07idithpm6",
+        sourceDatasetUrl: "https://mozilladatacollective.com/datasets/cmu5wui2w00e8nq07idithpm6",
         recordCount: 1,
         inputFileSha256: sha("b"),
         outputFileSha256: sha("c")
@@ -102,6 +104,35 @@ test("prepara un manifiesto solo de metadatos con ambos corpus auditados y refer
     assert.equal(raw.includes("A small lantern"), false);
   } finally {
     await rm(dirs.root, { recursive: true, force: true });
+  }
+});
+
+test("no incluye Common Voice regional ni paquetes sin identidad oficial en el manifiesto maestro", async () => {
+  for (const mutate of [
+    file => { file.locale = "pt-BR"; },
+    file => { delete file.sourceDatasetId; delete file.sourceDatasetUrl; }
+  ]) {
+    const dirs = await setup();
+    try {
+      const audits = createAudits();
+      audits.auditCommonVoice = async () => {
+        const result = await createAudits().auditCommonVoice();
+        mutate(result.files[0]);
+        return result;
+      };
+      await assert.rejects(
+        prepareExternalTrainingManifest({
+          tatoebaDirectory: dirs.tatoebaDirectory,
+          commonVoiceDirectory: dirs.commonVoiceDirectory,
+          outputDirectory: dirs.outputDirectory,
+          createdAt: capturedAt,
+          write: false
+        }, audits),
+        /identidad de paquete inválida/u
+      );
+    } finally {
+      await rm(dirs.root, { recursive: true, force: true });
+    }
   }
 });
 

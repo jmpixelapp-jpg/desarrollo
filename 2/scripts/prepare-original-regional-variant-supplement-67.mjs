@@ -133,7 +133,7 @@ export async function prepareOriginalRegionalVariantSupplement67({writeReport=tr
   if(record.direction!==result.languageFit.expectedDirection)
    fail("dirección esperada no coincide en "+record.baseLanguage);
   observations.push({
-   language:record.baseLanguage,status:result.status,
+   language:record.baseLanguage,variantTag:record.variantTag,status:result.status,
    scriptFit:result.languageFit.scriptStatus,directionFit:result.languageFit.directionStatus,
    signals:result.signals
   });

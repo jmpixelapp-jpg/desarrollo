@@ -105,19 +105,16 @@ export function analyzeNarrativeCausalConnectives(input: {
     const sentenceText = se.excerpt;
     const hits: Array<{ marker: string; start: number; end: number }> = [];
     for (const marker of NARRATIVE_CAUSAL_CONNECTIVES[s.language]) {
-      const haystack = sentenceText.toLocaleLowerCase("und").normalize("NFC");
-      const needle = marker.toLocaleLowerCase("und").normalize("NFC");
-      let from = 0;
-      while (from <= haystack.length - needle.length) {
-        const at = haystack.indexOf(needle, from);
-        if (at < 0) break;
-        const before = at > 0 ? Array.from(haystack.slice(0, at)).at(-1) ?? "" : "";
-        const after = haystack[at + needle.length] ?? "";
-        const boundary = !isWordCharacter(needle[0] ?? "") ||
+      const matcher = new RegExp(escapeRegExp(marker), "giu");
+      for (const match of sentenceText.matchAll(matcher)) {
+        const at = match.index ?? 0;
+        const before = at > 0 ? Array.from(sentenceText.slice(0, at)).at(-1) ?? "" : "";
+        const after = Array.from(sentenceText.slice(at + match[0].length))[0] ?? "";
+        const boundary = !isWordCharacter(match[0][0] ?? "") ||
           ((!isWordCharacter(before) && !isWordCharacter(after)) ||
-           /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u.test(needle));
-        if (boundary) hits.push({ marker, start: at, end: at + needle.length });
-        from = at + Math.max(needle.length, 1);
+           /[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\p{Script=Thai}]/u.test(match[0]));
+        if (boundary) hits.push({ marker, start: at, end: at + match[0].length });
+      }
       }
     }
     hits.sort((a,b) => a.start - b.start || b.end - a.end);
@@ -125,17 +122,6 @@ export function analyzeNarrativeCausalConnectives(input: {
       j !== index && other.start <= hit.start && other.end >= hit.end &&
       (other.start < hit.start || other.end > hit.end)));
     for (const hit of unique) {
-      // The initial connector inventory contains no normalization-changing forms;
-      // abstain if a future marker would make normalized offsets unsafe.
-      if (!normalizedToOriginal) {
-        candidates.push(Object.freeze({ id: "ncc-" + (candidates.length + 1), language: s.language,
-          markerEvidence: evidence(s, se.start + hit.start, se.start + hit.end),
-          status: "insufficient-evidence", direction: "unresolved",
-          readings: Object.freeze(["cause-before-effect", "effect-before-cause"]), sentenceIndex: sentence.index,
-          explanation: "Se detectó un conector causal, pero la normalización Unicode impide garantizar offsets originales para esta coincidencia.",
-          limitations: Object.freeze(["No se altera ni reconstruye el texto original; se abstiene ante offsets normalizados no verificables."]) }));
-        continue;
-      }
       const left = trimRange(sentenceText, 0, hit.start);
       const right = trimRange(sentenceText, hit.end, sentenceText.length);
       const base = { id: "ncc-" + (candidates.length + 1), language: s.language,
@@ -162,7 +148,7 @@ export function analyzeNarrativeCausalConnectives(input: {
     candidateCount: candidates.filter(x => x.status === "candidate").length,
     insufficientEvidenceCount: candidates.filter(x => x.status === "insufficient-evidence").length,
     limitations: Object.freeze([
-      "Análisis léxico de conectores causales explícitos para 30 códigos de idioma; no es análisis sintáctico ni comprensión causal completa.",
+      "Análisis léxico de conectores causales explícitos para 30 códigos de idioma; no es análisis sintáctico ni comprensión causal completa.",\n      "Las coincidencias se buscan sobre el texto original para conservar offsets UTF-16 exactos; no se normaliza ni modifica el snapshot.",
       "Las relaciones se mantienen como candidatas y bidireccionales hasta disponer de evidencia semántica y validación humana."
     ]) });
 }

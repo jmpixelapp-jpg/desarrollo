@@ -64,7 +64,10 @@ test("acumula frecuencias por forma en memoria y hashea una sola clave por n-gra
 test("normaliza mayúsculas con reglas de locale para preservar la ortografía turca y azerí", () => {
   assert.equal(normalizeCharacterModelText("I İ", "tr"), "ı i");
   assert.equal(normalizeCharacterModelText("I İ", "az"), "ı i");
-  assert.equal(normalizeCharacterModelText("ΟΣ", "el"), "ος");
+  assert.equal(normalizeCharacterModelText("ΟΣ", "el"), "οσ");
+  assert.equal(normalizeCharacterModelText("Straße", "de"), "strasse");
+  assert.equal(normalizeCharacterModelText("ﬁ", "en"), "fi");
+  assert.equal(normalizeCharacterModelText("Cafe\\u0301", "fr"), "café");
   assert.throws(() => normalizeCharacterModelText("Texto", "not-a-language"), /languageBase/u);
 });
 
@@ -127,7 +130,7 @@ test("entrena perfiles por idioma con n-gramas hasheados y sin guardar frases", 
     assert.equal(serialized.includes("The small room is quiet."), false);
     assert.equal(serialized.includes("La habitación pequeña está tranquila."), false);
     const model = JSON.parse(serialized);
-    assert.equal(model.schemaVersion, "unicode-character-ngram-profile/1.0.0");
+    assert.equal(model.schemaVersion, "unicode-character-ngram-profile/1.1.0");
     assert.equal(model.modelType, "hashed-unicode-character-ngram-frequency-profile");
     assert.equal(model.manifestSha256, manifestSha256);
     assert.equal(model.languageCount, 2);

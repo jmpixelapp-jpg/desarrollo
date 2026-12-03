@@ -90,3 +90,29 @@ test("caps annotated clause relations without returning a partial audit",()=>{
  const relations=Array.from({length:100_001},(_,i)=>relation(s,{relationId:"r"+i}));
  assert.throws(()=>auditMultilingualClauseRelations({snapshot:s,frames:frames(s),relations}),/100\.000 relaciones/u);
 });
+
+test("preserves context-sensitive connective alternatives across five languages",()=>{
+ const cases=[
+  ["en","She left since it rained.","since",["causal","temporal"]],
+  ["es","Llegó mientras yo leía.","mientras",["concessive","temporal"]],
+  ["pt","Ficou enquanto eu lia.","enquanto",["concessive","temporal"]],
+  ["fr","Il part alors que je lis.","alors que",["concessive","temporal"]],
+  ["ja","東京から始まった。","から",["causal","temporal"]]
+ ];
+ for(const [language,text,cue,kinds] of cases){
+  const s={...snap(text),language};
+  const firstEnd=s.text.indexOf(" ");
+  const lastStart=s.text.lastIndexOf(" ")+1;
+  const fs=[
+   {annotationId:"a",propositionId:"p1",language,propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,0,firstEnd),participants:[],annotationOrigin:"synthetic-test"},
+   {annotationId:"b",propositionId:"p2",language,propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,lastStart,s.text.length),participants:[],annotationOrigin:"synthetic-test"}
+  ];
+  const start=s.text.indexOf(cue);
+  const finding=auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[
+   relation(s,{connectiveEvidence:ev(s,start,start+cue.length),relationType:"other"})
+  ]}).relations[0];
+  assert.equal(finding.connectiveCandidateStatus,"exact-lexical-candidate",language);
+  assert.deepEqual(finding.connectiveCandidateKinds,kinds,language);
+  assert.equal(finding.relationType,"other",language);
+ }
+});

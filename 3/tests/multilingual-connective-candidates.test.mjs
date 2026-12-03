@@ -129,3 +129,20 @@ test("caps candidate expansion on repetitive input instead of allocating an unbo
  const repeated="and ".repeat(100_001);
  assert.throws(()=>scanMultilingualConnectiveCandidates(snap("en",repeated)),/100\.000 candidatos/u);
 });
+
+
+test("retains Japanese multifunctional particles as unresolved category alternatives",()=>{
+ const report=scanMultilingualConnectiveCandidates(snap("ja","雨から始まり、彼が来ると帰る。"));
+ assert.ok(report.candidates.some(c=>c.lexeme==="から"&&c.kind==="causal"));
+ assert.ok(report.candidates.some(c=>c.lexeme==="から"&&c.kind==="temporal"));
+ assert.ok(report.candidates.some(c=>c.lexeme==="と"&&c.kind==="coordination"));
+ assert.ok(report.candidates.some(c=>c.lexeme==="と"&&c.kind==="conditional"));
+ assert.ok(report.candidates.every(c=>c.status==="lexical-candidate-not-clause-relation"));
+});
+
+test("keeps temporal-conditional connective forms multiply labeled in Spanish and Portuguese",()=>{
+ const es=scanMultilingualConnectiveCandidates(snap("es","Siempre que llueve, leo."));
+ assert.ok(es.candidates.some(c=>c.lexeme==="siempre que"&&c.kind==="conditional"));
+ const pt=scanMultilingualConnectiveCandidates(snap("pt","Desde que chegou, está feliz."));
+ assert.ok(pt.candidates.some(c=>c.lexeme.toLowerCase()==="desde que"&&c.kind==="conditional"));
+});

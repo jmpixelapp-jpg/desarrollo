@@ -178,7 +178,6 @@ const CORPUS_FILES=[
  "data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl",
  "data/original-written-regional-field-supplement-30/written-regional-field-supplement-data104.jsonl",
  "data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl",
- "data/original-written-soundscape-supplement-30/soundscape-supplement-data106.jsonl",
  "data/original-written-soundscape-supplement-30/soundscape-supplement-data106.jsonl"
 ];
 

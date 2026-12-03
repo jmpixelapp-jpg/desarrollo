@@ -14,6 +14,17 @@ export interface TextInterpretationFinding {
  readonly explanation:string;
  readonly limitations:readonly string[];
 }
+export interface PredicateCandidateFinding {
+ readonly id:string;
+ readonly language:"es"|"pt";
+ readonly sentenceEvidence:TextEvidence;
+ readonly predicateEvidence:TextEvidence;
+ readonly classification:"finite-verb-candidate"|"modal-auxiliary-candidate";
+ readonly status:"candidate";
+ readonly ruleId:string;
+ readonly explanation:string;
+ readonly limitations:readonly string[];
+}
 export interface ModalConstructionFinding {
  readonly id:string;
  readonly language:"es"|"pt";
@@ -33,7 +44,8 @@ export interface MultilingualTextInterpretationReport {
  readonly language:DocumentSnapshot["language"];
  readonly findings:readonly TextInterpretationFinding[];
  readonly modalFindings:readonly ModalConstructionFinding[];
- readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number}>;
+ readonly predicateCandidates:readonly PredicateCandidateFinding[];
+ readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number;predicateCandidates:number;finiteVerbCandidates:number;modalAuxiliaryCandidates:number}>;
  readonly coverage:"initial-spanish-portuguese-negation-and-modal-construction-rules";
  readonly limitations:readonly string[];
 }
@@ -73,13 +85,22 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)
   throw new TypeError("Snapshot documental inválido.");
  if(snapshot.language!=="es"&&snapshot.language!=="pt")throw new RangeError("La primera regla interpretativa solo admite español (es) y portugués (pt).");
- const language=snapshot.language,findings:TextInterpretationFinding[]=[],modalFindings:ModalConstructionFinding[]=[];
+ const language=snapshot.language,findings:TextInterpretationFinding[]=[],modalFindings:ModalConstructionFinding[]=[],predicateCandidates:PredicateCandidateFinding[]=[];
  for(const sentence of segments(snapshot.text)){
   const tokens=words(snapshot.text.slice(sentence.start,sentence.end),sentence.start);
   for(let i=0;i<tokens.length;i++){
    const current=tokens[i];if(!current)continue;
    const modalReadings=MODAL[language][current.value],modalPredicate=tokens[i+1];
-   if(modalReadings&&modalPredicate&&INFINITIVES[language].has(modalPredicate.value)){
+   const modalConstruction=!!(modalReadings&&modalPredicate&&INFINITIVES[language].has(modalPredicate.value));
+   if(VERBS[language].has(current.value)){
+    predicateCandidates.push(Object.freeze({id:language+":predicate:"+current.start+":"+current.end,language,
+     sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),predicateEvidence:evidence(snapshot,current.start,current.end),
+     classification:modalConstruction?"modal-auxiliary-candidate":"finite-verb-candidate",status:"candidate",
+     ruleId:modalConstruction?"FINITE_MODAL_AUXILIARY_CANDIDATE_V1":"FINITE_VERB_LEXICON_CANDIDATE_V1",
+     explanation:modalConstruction?"La forma finita coincide con un auxiliar modal reconocido y seguido por un infinitivo enumerado; se conserva como auxiliar candidato, no como predicado léxico de la acción.":"La forma coincide con una entrada del inventario verbal finito inicial; se informa como candidato predicativo, sin atribuir estructura argumental ni significado contextual.",
+     limitations:Object.freeze(["La coincidencia de inventario no demuestra que la forma funcione como verbo en este contexto (homografía, cita o uso metalingüístico).","No se infieren sujeto, agente, paciente, objeto, tiempo, aspecto, voz, sentido léxico ni relaciones sintácticas.","El inventario es parcial y solo cubre español y portugués; no detectar una forma no demuestra que no exista predicado."])}));
+   }
+   if(modalConstruction){
     modalFindings.push(Object.freeze({id:language+":modal:"+current.start+":"+current.end,language,
      sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
      modalityEvidence:evidence(snapshot,current.start,current.end),
@@ -111,11 +132,13 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   }
  }
  return Object.freeze({version:MULTILINGUAL_TEXT_INTERPRETER_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,
-  findings:Object.freeze(findings),modalFindings:Object.freeze(modalFindings),
+  findings:Object.freeze(findings),modalFindings:Object.freeze(modalFindings),predicateCandidates:Object.freeze(predicateCandidates),
   counts:Object.freeze({sentences:segments(snapshot.text).length,negative:findings.filter(x=>x.status==="supported").length,
-   ambiguous:findings.filter(x=>x.status==="ambiguous").length,insufficientEvidence:findings.filter(x=>x.status==="insufficient-evidence").length,modalConstructions:modalFindings.length}),
-  coverage:"initial-spanish-portuguese-negation-and-modal-construction-rules",
-  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa reglas iniciales conservadoras para negación simple y construcciones modales en español y portugués.",
+   ambiguous:findings.filter(x=>x.status==="ambiguous").length,insufficientEvidence:findings.filter(x=>x.status==="insufficient-evidence").length,modalConstructions:modalFindings.length,
+   predicateCandidates:predicateCandidates.length,finiteVerbCandidates:predicateCandidates.filter(x=>x.classification==="finite-verb-candidate").length,
+   modalAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="modal-auxiliary-candidate").length}),
+  coverage:"initial-spanish-portuguese-finite-verb-candidates-negation-and-modal-construction-rules",
+  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de formas verbales finitas, negación simple y construcciones modales en español y portugués.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",
    "Los demás idiomas se rechazan explícitamente en lugar de fingir cobertura."])});

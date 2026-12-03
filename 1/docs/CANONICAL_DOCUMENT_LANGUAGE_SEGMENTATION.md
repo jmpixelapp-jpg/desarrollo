@@ -2,13 +2,13 @@
 
 **Módulo:** `src/canonical-document-language-segmentation.ts`  
 **API pública:** `segmentCanonicalDocumentLanguage(input)`  
-**Esquema propio:** `1.0.0` · **Contrato común:** `1.0.0`  
+**Esquema propio:** `1.0.0` · **Motor:** `0.2.0` · **Contrato común:** `1.0.0`  
 **Dependencia:** `segmentLanguageText` (LNG-004A).  
 **Estado:** VALIDADA en CI integrada #46474538852; Área 1 560/560, Área 2 495/495, Área 3 908/908 e integración 20/20.
 
 ## Propósito
 
-Adapta el segmentador lingüístico existente al documento canónico completo. Valida el árbol, sus rangos y las métricas de integridad; recorre `structure.readingOrder`; segmenta cada nodo terminal en su posición editorial; y compone una salida plana con procedencia por bloque. Reutiliza `Intl.Segmenter`: no vuelve a leer el archivo, no modifica el manuscrito y no crea otro motor de segmentación.
+Adapta LNG-004A al documento canónico completo. Valida el árbol, sus rangos y las métricas de integridad; recorre structure.readingOrder; segmenta cada nodo terminal en su posición editorial; y compone una salida plana con procedencia por bloque. El backend puede ser propio, ICU/CLDR o híbrido; la salida declara cuál se usó. No vuelve a leer el archivo ni modifica el manuscrito.
 
 Los offsets son UTF-16 absolutos sobre `document.text`. Se conserva el contenido literal.
 
@@ -46,7 +46,7 @@ Los presupuestos globales de texto y segmentos son compartidos. Un bloque que su
 Se valida identidad, UTF-16, raíz, IDs, orden preorden, referencias padre/hijo, rangos, extractos literales, continuidad de listas, `readingOrder` y métricas recalculadas. Una entrada estructural inválida rechaza la operación completa.
 
 - `complete`: modelo completo y todos los bloques procesados sin omisiones ni fallback de locale.
-- `partial`: modelo parcial, omisión, presupuesto agotado o fallback ICU/CLDR.
+- `partial`: modelo parcial, omisión, presupuesto agotado o fallback de locale no exacto. Usar ICU/CLDR como backend previsto para zh/ja/th no convierte el resultado en partial.
 - `rejected`: identidad, estructura, franjas, locale o entrada incompatibles.
 - La indisponibilidad del motor se registra como omisión por bloque.
 
@@ -54,11 +54,11 @@ La salida es inmutable. Persistencia, caché e invalidación corresponden al anf
 
 ## Límites
 
-No implementa detección de idioma/variante, morfología, sintaxis, cláusulas, diálogo ni evaluación humana. `Intl.Segmenter` depende de ICU/CLDR y puede variar entre Node, navegador, WebView y Electron. No certifica los 30 idiomas ni los 870 pares direccionales.
+No implementa detección de idioma/variante, morfología, sintaxis, cláusulas, diálogo ni evaluación humana. Los grafemas y el fallback de palabra para zh/ja/th dependen de ICU/CLDR y pueden variar entre Node, navegador, WebView y Electron. El tokenizador propio es ortográfico y el segmentador de oración usa candidatos de puntuación no gold. No certifica los 30 idiomas ni los 870 pares direccionales.
 
 ## Pruebas
 
-`tests/canonical-document-language-segmentation.test.mjs`: 17 escenarios de orden canónico, listas, documento vacío, separadores, palabras/oraciones, mixed por bloque, emoji/combinantes, locales inválidos, presupuestos, documentos parciales, modelos corruptos, determinismo e inmutabilidad.
+`tests/canonical-document-language-segmentation.test.mjs`: 18 escenarios, incluidos orden canónico, listas, separadores, palabras/oraciones, franjas mixed por bloque, emoji/combinantes, locales inválidos, presupuestos, documentos parciales, modelos corruptos, determinismo, inmutabilidad e identidad del backend propio/host/híbrido.
 
 **Validación:** pendiente de typecheck, build, suite completa y CI cruzada del mismo snapshot.
 
@@ -72,3 +72,10 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - Benchmarks del runner (mediciones puntuales, no garantías generales): ASCII 16 MiB **19,01 MiB/s**; ASCII 64 MiB **20,55 MiB/s**; UTF-8 mixto 16 MiB **79,29 MiB/s**; consumidor lento 1 MiB **11,68 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque de entrada pendiente y cero pendientes al finalizar.
 
 La regresión de solapamiento de la fixture se corrigió sin relajar validaciones productivas. La suite final de Área 1 incluye los 17 escenarios específicos de esta operación. La aceptación técnica de LNG-004B queda cerrada para el runtime de CI; las limitaciones de detección/calibración por idioma siguen vigentes.
+
+
+## Identidad del backend y validación — 2026-12-03
+
+El resultado canónico expone segmenter como project-owned, ECMAScript Intl.Segmenter o project-owned+ECMAScript Intl.Segmenter. El agregado descompone la etiqueta híbrida al combinar bloques, para que no se pierda cuando un documento contiene franjas propias y bloques CJK con fallback. La prueba canónica incluye word inglés propio, word chino host-backed, sentence chino propio y documento mixed híbrido.
+
+CI Área 1 #47059268628: success, 1.912/1.912. Integración cruzada #47059268648: success, Área 1 1.912/1.912, Área 2 1.110/1.110, Área 3 2.303/2.303 e integración 23/23.

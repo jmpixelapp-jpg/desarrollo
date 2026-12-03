@@ -254,11 +254,13 @@ export async function findCommonVoiceValidatedTsvFiles(inputDirectory, catalog, 
   return found;
 }
 
-export async function findCommonVoiceValidatedSentenceTsvFiles(inputDirectory, catalog, { maxDepth = 6 } = {}) {
+export async function findCommonVoiceValidatedSentenceTsvFiles(inputDirectory, catalog, { maxDepth = 6, datasetVersion = "v27.0" } = {}) {
   if (!catalog || !Array.isArray(catalog.targets)) throw new TypeError("El catálogo de idiomas es obligatorio.");
   const rootCandidate = resolve(inputDirectory);
   const rootInfo = await lstat(rootCandidate);
   if (rootInfo.isSymbolicLink() || !rootInfo.isDirectory()) throw new Error("El directorio Common Voice debe ser una carpeta real.");
+  if (typeof datasetVersion !== "string" || !/^v?\d+\.\d+$/u.test(datasetVersion)) throw new Error("datasetVersion Common Voice inválida.");
+  const release = datasetVersion.replace(/^v/u, "");
   const root = await realpath(rootCandidate), found = [];
   async function visit(directory, depth) {
     if (depth > maxDepth) return;
@@ -267,6 +269,10 @@ export async function findCommonVoiceValidatedSentenceTsvFiles(inputDirectory, c
       const candidate = resolve(directory, entry.name);
       if (entry.isDirectory()) { await visit(candidate, depth + 1); continue; }
       if (!entry.isFile() || entry.name !== "validated_sentences.tsv") continue;
+      const archiveFolder = basename(dirname(directory));
+      if (!archiveFolder.startsWith("cv-corpus-" + release + "-")) continue;
+      const archiveDate = archiveFolder.slice(("cv-corpus-" + release + "-").length);
+      if (!/^\d{4}-\d{2}-\d{2}$/u.test(archiveDate)) continue;
       const language = mapExternalLanguage(basename(directory), catalog);
       if (!language) continue;
       const canonical = await realpath(candidate);
@@ -644,7 +650,7 @@ function parseArguments(argv) {
     return args;
   }
   if (args.mode === "prepare-common-voice-validated-sentences") {
-    const files = await findCommonVoiceValidatedSentenceTsvFiles(args.inputDirectory, catalog);
+    const files = await findCommonVoiceValidatedSentenceTsvFiles(args.inputDirectory, catalog, { datasetVersion: args.datasetVersion });
     if (!files.length) throw new Error("No se encontraron validated_sentences.tsv en paquetes oficiales con locales compatibles.");
     const rows = [], sourceFiles = [];
     for (const file of files) {

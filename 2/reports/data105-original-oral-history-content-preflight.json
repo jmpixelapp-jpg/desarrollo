@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "reportId": "AREA2-DATA105-CONTENT-PREFLIGHT",
   "datasetId": "AREA2-DATA105-ORIGINAL-ORAL-HISTORY-SUPPLEMENT-30-97",
-  "status": "content-preflight-and-data105-acquisition-test-passed-full-suite-rerun-pending",
+  "status": "data105-acquisition-area2-and-cross-area-suites-passed-latest-doc-update-checks-pending",
   "contentChecks": {
     "documents": 97,
     "baseDocuments": 30,
@@ -1027,7 +1027,13 @@
       "ja": 340,
       "th": 568
     },
-    "fullArea2Suite": "rerun-pending-after-fixing-stale-CJK-count-assertion"
+    "fullArea2Suite": {
+      "status": "success",
+      "workflowRunId": 47052287520,
+      "tests": 1110,
+      "passed": 1110,
+      "failed": 0
+    }
   },
   "privacy": {
     "sourceTextIncluded": false,
@@ -1047,5 +1053,24 @@
     },
     "automaticLexiconInsertion": false,
     "manualReviewRequired": true
+  },
+  "crossAreaSuite": {
+    "status": "success",
+    "workflowRunId": 47052287547,
+    "areas": [
+      "1",
+      "2",
+      "3"
+    ],
+    "area3Tests": 2303,
+    "area3Passed": 2303,
+    "area3Failed": 0,
+    "crossAreaIntegrationTests": 16,
+    "crossAreaIntegrationPassed": 16
+  },
+  "latestCommitVerification": {
+    "status": "in-progress",
+    "area23RunId": 47052547768,
+    "crossAreaRunId": 47052547685
   }
 }

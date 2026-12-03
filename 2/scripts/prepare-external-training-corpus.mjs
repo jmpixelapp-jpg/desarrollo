@@ -189,7 +189,6 @@ export function parseCommonVoiceValidatedSentencesTsv(tsv, {
       language: base.languageTag,
       sourceLanguageCode: language,
       sourceVariantTag: exactVariantTag,
-      sourceVariantValue: exactVariantTag,
       license: "CC0-1.0",
       creator: "Mozilla Common Voice contributors",
       title: "Common Voice validated sentence " + safeSourceId,

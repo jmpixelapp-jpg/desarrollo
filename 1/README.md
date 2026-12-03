@@ -1,5 +1,18 @@
 # Actualización de implementación — 3 de diciembre de 2026
 
+La comprobación de locales Common Voice ahora cubre importadores, auditoría, manifiesto maestro y lector streaming. Un paquete regional como pt-BR o ta-IN, o un registro sin ID oficial, se rechaza antes de formar parte del flujo de entrenamiento.
+
+- Common Voice: [38/38 pruebas de importación/auditoría y 9/9 del lector](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617357), todo en success.
+- Área 1: [1.930/1.930 pruebas PASS](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617274), type-check/build y benchmarks aprobados.
+- Integración cruzada: [success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617305), Área 1 **1.930/1.930**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303**, contratos **23/23**.
+- Evidencia y límites: [bitácora del cierre](DIRECTIVA_TRABAJO_REAL_Y_CIERRE_2026-12-03.md) y [estado RUNTIME-30](ESTADO_FASE_1_30_IDIOMAS.md).
+
+Los datos usados en estas regresiones son fixtures sintéticos. No se afirma una nueva descarga Common Voice/Tatoeba ni persistencia en el equipo del propietario. La aceptación gold humana y la paridad Windows/Android/WebView/Electron siguen pendientes.
+
+---
+
+# Actualización de implementación — 3 de diciembre de 2026
+
 Los últimos cambios funcionales en `main` endurecen el selector de idiomas del manifiesto Common Voice (rechazo de elementos vacíos), conservan importes con divisa inicial separada por espacio Unicode en LNG-004A 0.3.3 y amplían las pruebas unitarias y de la API pública. Evidencia y límites: [bitácora de trabajo real y cierre](DIRECTIVA_TRABAJO_REAL_Y_CIERRE_2026-12-03.md).
 
 - Common Voice: [37/37 pruebas de importación, privacidad y procedencia + 7/7 del lector](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47072448699). Los importadores batch e individual verifican independientemente que el catálogo no sustituya un locale base exacto por una variante regional.

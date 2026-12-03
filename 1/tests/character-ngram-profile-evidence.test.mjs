@@ -122,7 +122,7 @@ test("muestrea ventanas de forma determinista y marca la puntuación como partia
   const { profile, profileSha256 } = makeProfile();
   const text = "the quiet garden glows beside an old stone wall and the lantern rests nearby";
   const input = makeInput(profile, profileSha256, text, {
-    limits: { maxWindowsPerOrder: 1 }
+    limits: { maxWindowsPerOrder: 4 }
   });
   const first = scoreCharacterNgramProfileEvidence(input);
   const second = scoreCharacterNgramProfileEvidence(input);
@@ -130,6 +130,11 @@ test("muestrea ventanas de forma determinista y marca la puntuación como partia
   assert.equal(first.status, "partial");
   assert.equal(first.scoring.sampled, true);
   assert.ok(first.scoring.totalWindows > first.scoring.sampledWindows);
+  for (const candidate of first.candidates) {
+    for (const order of ["1", "2", "3"]) {
+      assert.equal(candidate.perOrder[order].sampledWindows, 4, order + ": uses the complete sampling budget");
+    }
+  }
   assert.deepEqual(first.candidates, second.candidates);
   assert.ok(first.warnings.some(item => item.includes("muestreo uniforme")));
   assert.equal(first.language.tag, "und");

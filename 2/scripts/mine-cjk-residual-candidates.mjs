@@ -68,6 +68,38 @@ export function buildCjkWordBoundaryCandidates(language,text,options={}){
  return new Set(buildCjkWordBoundaryCandidateSpans(language,text,options).map(item=>item.surface));
 }
 
+/**
+ * Extrae segmentos word-like completos de ICU contenidos literalmente en tramos
+ * no resueltos. No combina segmentos adyacentes ni parte una palabra de ICU.
+ */
+export function buildCjkResidualWholeWordCandidates(language,text,unresolvedRuns,{
+ maxGraphemes=24
+}={}){
+ if(!TARGET_LANGUAGES.includes(language)||typeof text!=="string"||!Array.isArray(unresolvedRuns))
+  throw new TypeError("language/text/unresolvedRuns no válido para candidatos ICU.");
+ if(!Number.isSafeInteger(maxGraphemes)||maxGraphemes<4||maxGraphemes>64)
+  throw new RangeError("maxGraphemes fuera de rango para candidatos ICU.");
+ for(const run of unresolvedRuns){
+  if(!run||!Number.isSafeInteger(run.start)||!Number.isSafeInteger(run.end)||
+     run.start<0||run.end<run.start||run.end>text.length||
+     typeof run.surface!=="string"||text.slice(run.start,run.end)!==run.surface)
+   throw new TypeError("unresolvedRun no coincide con los offsets del texto fuente.");
+ }
+ const minGraphemes=language==="th"?4:language==="zh"?3:2;
+ const segments=[...new Intl.Segmenter(language,{granularity:"word"}).segment(text)];
+ const result=[];
+ for(const segment of segments){
+  if(!segment.isWordLike)continue;
+  const start=segment.index,end=start+segment.segment.length;
+  if(!unresolvedRuns.some(run=>start>=run.start&&end<=run.end))continue;
+  const length=graphemeClusters(segment.segment).length;
+  if(length<minGraphemes||length>maxGraphemes||
+     !isCjkNgramCandidateAllowed(language,segment.segment))continue;
+  result.push(Object.freeze({start,end,surface:segment.segment,graphemes:length,source:"icu-wordlike-whole-segment"}));
+ }
+ return Object.freeze(result);
+}
+
 const ZH_CONNECTOR_START=new Set(["的","了","在","是","和","与","把","被","为","于","从","向","对","将","而","但","或","如","若","一"]);
 const ZH_CONNECTOR_END=new Set(["的","了","着","过","吗","呢","吧","啊","在","也","就","而","与","和","把","被","一"]);
 export function isCjkNgramCandidateAllowed(language,candidate){
@@ -95,7 +127,7 @@ export function isCjkNgramCandidateAllowed(language,candidate){
 export function mineCjkResidualNgramCandidates(documents,{
  minNgramGraphemes=2,maxNgramGraphemes=6,partitionCount=5,holdoutBucket=0,
  minTrainDocuments=3,minTrainOccurrences=6,minHoldoutDocuments=2,minHoldoutOccurrences=2,
- maxCandidatesPerLanguage=150
+ maxCandidatesPerLanguage=150,maxIcuWordCandidateGraphemes=24
 }={}){
  if(!Array.isArray(documents))throw new TypeError("documents debe ser una lista.");
  for(const [name,value,min,max] of [
@@ -106,13 +138,15 @@ export function mineCjkResidualNgramCandidates(documents,{
   ["minTrainOccurrences",minTrainOccurrences,1,1000000],
   ["minHoldoutDocuments",minHoldoutDocuments,1,1000000],
   ["minHoldoutOccurrences",minHoldoutOccurrences,1,1000000],
-  ["maxCandidatesPerLanguage",maxCandidatesPerLanguage,1,10000]
+  ["maxCandidatesPerLanguage",maxCandidatesPerLanguage,1,10000],
+  ["maxIcuWordCandidateGraphemes",maxIcuWordCandidateGraphemes,4,64]
  ])if(!Number.isSafeInteger(value)||value<min||value>max)throw new RangeError(name+" fuera de rango.");
  if(minNgramGraphemes>maxNgramGraphemes)throw new RangeError("rango n-grama invertido.");
  if(!Number.isSafeInteger(holdoutBucket)||holdoutBucket<0||holdoutBucket>=partitionCount)throw new RangeError("holdoutBucket inválido.");
  const seenIds=new Set();
  const states=new Map(TARGET_LANGUAGES.map(language=>[language,{
-  documents:0,trainDocuments:0,holdoutDocuments:0,candidates:new Map(),partialDocuments:0
+  documents:0,trainDocuments:0,holdoutDocuments:0,candidates:new Map(),
+  wholeWordCandidates:new Map(),partialDocuments:0
  }]));
  for(const document of documents){
   if(!document||typeof document!=="object"||!TARGET_LANGUAGES.includes(document.language)||
@@ -133,8 +167,15 @@ export function mineCjkResidualNgramCandidates(documents,{
   const isHoldout=stableDocumentBucket(document.documentId,partitionCount)===holdoutBucket;
   if(isHoldout)state.holdoutDocuments+=1;else state.trainDocuments+=1;
   const perDocument=new Map();
+  const perDocumentWholeWords=new Map();
   const languageMinimum=document.language==="th"?Math.max(4,minNgramGraphemes):
    document.language==="zh"?Math.max(3,minNgramGraphemes):minNgramGraphemes;
+  const wholeWordSpans=buildCjkResidualWholeWordCandidates(document.language,document.text,observation.unresolvedRuns,{
+   maxGraphemes:maxIcuWordCandidateGraphemes
+  });
+  for(const span of wholeWordSpans){
+   perDocumentWholeWords.set(span.surface,(perDocumentWholeWords.get(span.surface)||0)+1);
+  }
   const wordBoundaryRanges=buildCjkWordBoundaryRanges(document.language,document.text,{
    minGraphemes:languageMinimum,maxGraphemes:maxNgramGraphemes
   });
@@ -158,31 +199,41 @@ export function mineCjkResidualNgramCandidates(documents,{
    else{item.trainDocuments+=1;item.trainOccurrences+=occurrences;}
    state.candidates.set(candidate,item);
   }
+  for(const [candidate,occurrences] of perDocumentWholeWords){
+   const item=state.wholeWordCandidates.get(candidate)||{trainDocuments:0,trainOccurrences:0,holdoutDocuments:0,holdoutOccurrences:0};
+   if(isHoldout){item.holdoutDocuments+=1;item.holdoutOccurrences+=occurrences;}
+   else{item.trainDocuments+=1;item.trainOccurrences+=occurrences;}
+   state.wholeWordCandidates.set(candidate,item);
+  }
  }
  const languages=TARGET_LANGUAGES.map(language=>{
   const state=states.get(language);
-  const candidates=[...state.candidates.entries()].filter(([,item])=>
+  const eligible=(source)=>[...source.entries()].filter(([,item])=>
    item.trainDocuments>=minTrainDocuments&&item.trainOccurrences>=minTrainOccurrences&&
    item.holdoutDocuments>=minHoldoutDocuments&&item.holdoutOccurrences>=minHoldoutOccurrences
   ).map(([surface,item])=>({surface,...item}))
    .sort((a,b)=>b.holdoutDocuments-a.holdoutDocuments||b.trainDocuments-a.trainDocuments||
     b.trainOccurrences-a.trainOccurrences||a.surface.localeCompare(b.surface))
    .slice(0,maxCandidatesPerLanguage);
+  const candidates=eligible(state.candidates);
+  const wholeWordCandidates=eligible(state.wholeWordCandidates);
   return {
    language,documents:state.documents,trainDocuments:state.trainDocuments,
    holdoutDocuments:state.holdoutDocuments,partialDocuments:state.partialDocuments,
-   eligibleCandidateCount:candidates.length,candidates
+   eligibleCandidateCount:candidates.length,candidates,
+   eligibleWholeWordCandidateCount:wholeWordCandidates.length,wholeWordCandidates
   };
  });
  return {
-  schemaVersion:"1.0.0",algorithm:"document-partitioned-unresolved-run-ngram-mining-v4-exact-source-span-word-boundary",
+  schemaVersion:"1.0.0",algorithm:"document-partitioned-unresolved-run-ngram-mining-v5-icu-wordlike-whole-segments-plus-v4-exact-source-span-ngram",
   partition:{method:"sha256(documentId) first-32-bits modulo partitionCount",partitionCount,holdoutBucket},
   thresholds:{minNgramGraphemes,maxNgramGraphemes,languageMinimums:{zh:Math.max(3,minNgramGraphemes),ja:minNgramGraphemes,th:Math.max(4,minNgramGraphemes)},minTrainDocuments,minTrainOccurrences,
-   minHoldoutDocuments,minHoldoutOccurrences,maxCandidatesPerLanguage},
+   minHoldoutDocuments,minHoldoutOccurrences,maxCandidatesPerLanguage,maxIcuWordCandidateGraphemes},
   languages,
   policy:{automaticLexiconInsertion:false,manualReviewRequired:true,partialDocumentsExcluded:true,
    fullSourceDocumentsIncluded:false,candidateSurfacesAreSourceDerived:true,
-   candidateMustAlignWithSourceWordBoundaries:true,
+   candidateMustAlignWithSourceWordBoundaries:true,wholeWordCandidatesRequireExactIcuWordlikeSegments:true,
+   wholeWordCandidateSource:"Intl.Segmenter language word-like segments fully contained in unresolved runs",
    wordBoundaryMethod:"Intl.Segmenter language word boundaries; adjacent contiguous word-like segments may combine"}
  };
 }
@@ -251,7 +302,9 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   sourceDocuments:report.sourceDocumentCount,
   languages:report.languages.map(item=>({language:item.language,documents:item.documents,
    train:item.trainDocuments,holdout:item.holdoutDocuments,eligibleCandidates:item.eligibleCandidateCount,
-   suggestions:item.candidates.slice(0,20)})),
+   suggestions:item.candidates.slice(0,20),
+   eligibleWholeWordCandidates:item.eligibleWholeWordCandidateCount,
+   wholeWordSuggestions:item.wholeWordCandidates.slice(0,20)})),
   report:REPORT,automaticLexiconInsertion:false
  })+"\n")).catch(error=>{
   process.stderr.write((error instanceof Error?error.message:String(error))+"\n");

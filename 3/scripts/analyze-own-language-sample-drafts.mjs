@@ -129,6 +129,7 @@ async function main() {
     totalInterpretationFindings: report.summary.totalInterpretationFindings,
     totalModalConstructions: report.summary.totalModalConstructions,
     totalPredicateCandidates: report.summary.totalPredicateCandidates,
+    totalDoSupportAuxiliaryCandidates: report.summary.totalDoSupportAuxiliaryCandidates,
     surfaceAnalyzedSamples: report.summary.surfaceAnalyzedSamples,
     candidateAnalysisSamples: report.summary.candidateAnalysisSamples,
     samplesWithPropositionCandidates: report.summary.samplesWithPropositionCandidates,

@@ -1629,3 +1629,11 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Conserva `resolutionStatus: not-confirmed` y `semanticRole: not-assessed`; la coincidencia de participante no se convierte en identidad ni correferencia confirmada.
 - Prueba de integración añadida con un pronombre de primera persona, mención de personaje y turno con hablante/destinatario upstream.
 - Commit de implementación: `87fe6806ec313112dc693afef058a34963331739`; prueba: `7c85d572a78435f4f9c30bcc4499ed2eb7cf98af`. Pendiente CI del HEAD ampliado.
+
+
+### Verificación del orquestador público — CI #4550 (2026-12-03)
+
+- CI #4550 SUCCESS sobre commit `b5954488e219683258f0c21d357f987de8091b47`.
+- Área 1: 1.915 pruebas aprobadas; Área 2: 1.115; Área 3: 2.552; integración transversal: 24. Todos los conteos de fallos fueron 0.
+- Type-check, análisis de las 90 muestras y carga del informe de análisis aprobados.
+- Esta ejecución incluye el orquestador público, la prueba de relato completo y el caso de abstención sin menciones de entidad. No incluye la ampliación posterior de referencias pronominales/turnos anotados; esa última ampliación requiere una CI nueva.

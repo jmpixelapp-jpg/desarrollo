@@ -39,7 +39,7 @@ npm --prefix 2 test
 
 ## Resultado de validación
 
-El workflow [Área 2→3 #47204441539](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204441539) terminó en `success`: Área 2 1.172/1.172, inventario real 30/30 idiomas y 97/97 tags con cero documentos inválidos, Área 3 2.487/2.487 e integración 2→3 16/16. El workflow transversal #47204441493 sigue pendiente en pruebas de Área 1.
+La revisión anterior del mismo código/pruebas terminó con los workflows [Área 2→3 #47204441539](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204441539) y [transversal #47204441493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204441493) en `success`: Área 2 1.172/1.172, inventario real 30/30 idiomas y 97/97 tags con cero documentos inválidos, Área 3 2.487/2.487 e integraciones 2→3 y transversal aprobadas. Se rebasó el cambio sobre el main actual porque la rama anterior quedó 27 commits atrás; esta revisión debe ejecutar CI de nuevo antes de integrarse.
 
 ## Criterio de aprobación
 

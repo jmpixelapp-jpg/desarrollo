@@ -778,3 +778,15 @@ test("rejects non-string digest values without throwing regex coercion errors", 
   }
 });
 
+test("reports symbol-valued partition metadata instead of crashing during grouping", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { sourceDocumentId: "shared-doc", partition: Symbol("invalid-partition") }),
+      record("es", 1, { sourceDocumentId: "shared-doc", partition: "development" })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  const malformed = spanish.rejectedRecords.find(item => item.recordId === "es-record-0");
+  assert.ok(malformed.reasons.includes("partition-invalid"));
+});
+

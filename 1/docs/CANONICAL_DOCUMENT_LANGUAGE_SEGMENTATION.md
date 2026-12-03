@@ -54,7 +54,7 @@ La salida es inmutable. Persistencia, caché e invalidación corresponden al anf
 
 ## Límites
 
-No implementa detección de idioma/variante, morfología, sintaxis, cláusulas, diálogo ni evaluación humana. Los grafemas y el fallback de palabra para zh/ja/th dependen de ICU/CLDR y pueden variar entre Node, navegador, WebView y Electron. El tokenizador propio es ortográfico y el segmentador de oración usa candidatos de puntuación no gold. No certifica los 30 idiomas ni los 870 pares direccionales.
+No implementa detección de idioma/variante, morfología, sintaxis, cláusulas, diálogo ni evaluación humana. La auditoría de fronteras de grafema usada por todas las granularidades depende de Intl.Segmenter/ICU-CLDR; las palabras de zh/ja/th también usan ese runtime para sus límites léxicos. Puede variar entre Node, navegador, WebView y Electron. El tokenizador propio es ortográfico y el segmentador de oración usa candidatos de puntuación no gold. No certifica los 30 idiomas ni los 870 pares direccionales.
 
 ## Pruebas
 

@@ -88,7 +88,8 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "editorial-prioritized-report",
   "editorial-analysis-workflow",
   "narrative-global-coherence-audit",
-  "multilingual-document-understanding"
+  "multilingual-document-understanding",
+  "multilingual-document-understanding-batch"
 ] as const);
 
 function requireSingleDocumentContext(
@@ -1147,6 +1148,110 @@ const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (requ
   });
 };
 
+
+
+const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = (request, context) => {
+  if (!context || typeof context !== "object" ||
+      !Array.isArray((context as LiteraryHandlerContext).documents)) {
+    throw new TypeError("La operación batch requiere un LiteraryHandlerContext con snapshots resueltos.");
+  }
+  const handlerContext = context as LiteraryHandlerContext;
+  if (handlerContext.requestId !== request.requestId) {
+    throw new RangeError("El requestId del contexto no coincide con la solicitud.");
+  }
+  if (!Array.isArray(request.documentIds) || request.documentIds.length < 1 ||
+      request.documentIds.length > 10_000 ||
+      request.documentIds.some(id => typeof id !== "string" || !id.trim()) ||
+      new Set(request.documentIds).size !== request.documentIds.length) {
+    throw new TypeError("El batch requiere entre 1 y 10.000 documentIds únicos y explícitos.");
+  }
+  if (handlerContext.documents.length !== request.documentIds.length) {
+    throw new RangeError("La cantidad de snapshots resueltos no coincide con los documentIds solicitados.");
+  }
+
+  const byLanguage: Record<string, {
+    documents: number;
+    utf16Units: number;
+    sentences: number;
+    clauseBoundaryHypotheses: number;
+    connectiveCandidates: number;
+    negationCandidates: number;
+    modalityCandidates: number;
+    verbalFormCandidates: number;
+    quotedDialogueCandidates: number;
+    dialogueAttributionCandidates: number;
+    pronounReferenceCandidates: number;
+    eventLikeSentences: number;
+    integrityFindings: number;
+  }> = {};
+  const reports = [];
+
+  for (let index = 0; index < request.documentIds.length; index += 1) {
+    handlerContext.throwIfCancelled();
+    if (handlerContext.remainingMs() <= 0) {
+      handlerContext.throwIfCancelled();
+      throw new Error("Se agotó el presupuesto de tiempo durante la comprensión por capítulos.");
+    }
+    const document = handlerContext.documents[index];
+    const requestedId = request.documentIds[index];
+    if (!document || document.projectId !== request.projectId ||
+        document.documentId !== requestedId || typeof document.text !== "string") {
+      throw new RangeError("Cada snapshot debe corresponder exactamente al documentId solicitado y al mismo proyecto.");
+    }
+    const report = understandMultilingualDocument(document);
+    reports.push(report);
+    const row = byLanguage[report.language] ??= {
+      documents: 0, utf16Units: 0, sentences: 0, clauseBoundaryHypotheses: 0,
+      connectiveCandidates: 0, negationCandidates: 0, modalityCandidates: 0,
+      verbalFormCandidates: 0, quotedDialogueCandidates: 0,
+      dialogueAttributionCandidates: 0, pronounReferenceCandidates: 0,
+      eventLikeSentences: 0, integrityFindings: 0
+    };
+    row.documents += 1;
+    row.utf16Units += report.counts.utf16Units;
+    row.sentences += report.counts.sentences;
+    row.clauseBoundaryHypotheses += report.counts.clauseBoundaryHypotheses;
+    row.connectiveCandidates += report.counts.connectiveCandidates;
+    row.negationCandidates += report.counts.negationCandidates;
+    row.modalityCandidates += report.counts.modalityCandidates;
+    row.verbalFormCandidates += report.counts.verbalFormCandidates;
+    row.quotedDialogueCandidates += report.counts.quotedDialogueCandidates;
+    row.dialogueAttributionCandidates += report.dialogueAttribution.counts.cueCandidates;
+    row.pronounReferenceCandidates += report.counts.pronounReferenceCandidates;
+    row.eventLikeSentences += report.counts.eventLikeSentences;
+    row.integrityFindings += report.counts.integrityFindings;
+  }
+
+  handlerContext.throwIfCancelled();
+  const languages = Object.keys(byLanguage).sort();
+  const data = Object.freeze({
+    mode: "document-batch" as const,
+    documentCount: reports.length,
+    languageCount: languages.length,
+    languages: Object.freeze(languages),
+    byLanguage: Object.freeze(byLanguage),
+    reports: Object.freeze(reports),
+    limitations: Object.freeze([
+      "Cada documento se analiza de forma independiente y conserva su propio projectId, documentId, revision e idioma.",
+      "Los totales por idioma son agregados técnicos de candidatos; no acreditan precisión semántica o revisión nativa.",
+      "No se fusionan entidades, personajes, pronombres ni antecedentes entre capítulos.",
+      "La continuidad narrativa interdocumental requiere evidencia explícita y validación adicional.",
+      "La operación detecta señales superficiales y no equivale a comprensión semántica completa."
+    ])
+  });
+  return Object.freeze({
+    requestId: request.requestId,
+    projectId: request.projectId,
+    operation: request.operation,
+    status: "complete" as const,
+    data,
+    warnings: Object.freeze([] as string[]),
+    omissions: Object.freeze([] as string[]),
+    engineVersion: "0.1.0",
+    contractVersion: "1.0.0" as const
+  });
+};
+
 const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {
   const { document } = requireSingleDocumentContext(request, context);
   const input: StyleMetricsInput = {
@@ -1172,6 +1277,7 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "editorial-prioritized-report": editorialPrioritizedReportHandler,
     "editorial-analysis-workflow": editorialAnalysisWorkflowHandler,
     "narrative-global-coherence-audit": narrativeGlobalCoherenceAuditHandler,
-    "multilingual-document-understanding": multilingualDocumentUnderstandingHandler
+    "multilingual-document-understanding": multilingualDocumentUnderstandingHandler,
+    "multilingual-document-understanding-batch": multilingualDocumentUnderstandingBatchHandler
   });
 }

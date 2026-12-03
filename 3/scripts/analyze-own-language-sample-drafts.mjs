@@ -80,6 +80,15 @@ async function main() {
       ruleCounts: quality.data.ruleCounts,
       surface: surface.data,
       connectiveCandidateCount: connectiveCandidates.length,
+      connectiveCandidates: connectiveCandidates.map(candidate => ({
+        candidateId: candidate.candidateId,
+        kind: candidate.kind,
+        lexeme: candidate.lexeme,
+        evidence: candidate.evidence,
+        leftContext: candidate.leftContext,
+        rightContext: candidate.rightContext,
+        status: candidate.status
+      })),
       interpretation,
       metricsLimitations: metrics.data.limitations
     });
@@ -87,6 +96,12 @@ async function main() {
   for (const language of LANGUAGES) {
     if (counts.get(language) !== 3) throw new Error(language + " debe tener 3 muestras; recibidas " + counts.get(language));
   }
+  const connectiveCandidateCountsByKind = results
+    .flatMap(row => row.connectiveCandidates)
+    .reduce((counts, candidate) => {
+      counts[candidate.kind] = (counts[candidate.kind] ?? 0) + 1;
+      return counts;
+    }, {});
   const report = {
     schemaVersion: "assistant-generated-synthetic-sample-analysis-0.1.0",
     projectId: "motor-literario-48h-delivery",
@@ -113,6 +128,7 @@ async function main() {
       totalDoSupportAuxiliaryCandidates: results.reduce((sum, row) => sum + (row.interpretation.counts?.doSupportAuxiliaryCandidates ?? 0), 0),
       surfaceAnalyzedSamples: results.filter(row => row.surface.letterCount > 0).length,
       totalConnectiveCandidateCount: results.reduce((sum, row) => sum + row.connectiveCandidateCount, 0),
+      connectiveCandidateCountsByKind,
       candidateAnalysisSamples: results.filter(row => row.interpretation.status === "candidate-analysis-available").length,
       samplesWithPropositionCandidates: results.filter(row => (row.interpretation.counts?.propositionCandidates ?? 0) > 0).length,
       propositionCandidateCount: results.reduce((sum, row) => sum + (row.interpretation.counts?.propositionCandidates ?? 0), 0),

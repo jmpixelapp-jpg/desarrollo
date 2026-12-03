@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { adaptArea1CorpusJsonlBatch } from "../dist/multilingual-corpus-area1-jsonl-adapter.js";
+import { adaptArea1CorpusJsonlBatch, MAX_AREA1_CORPUS_JSONL_BATCH_DOCUMENTS } from "../dist/multilingual-corpus-area1-jsonl-adapter.js";
 import { createTargetCorpusVariantScope } from "../dist/multilingual-corpus-target-variants.js";
 import { assessMultilingualCorpusReadiness } from "../dist/multilingual-corpus-readiness.js";
 
@@ -201,3 +201,16 @@ test("conserva evidencia anidada malformada para que readiness la rechace sin no
   assert.ok(spanish.rejectedRecords[0].reasons.includes("gold-base-language-does-not-match-record-language"));
   assert.ok(spanish.rejectedRecords[0].reasons.includes("two-independent-gold-reviewers-required"));
 });
+
+test("rechaza lotes JSONL que exceden el límite antes de mapear sus documentos", () => {
+  const scope = createTargetCorpusVariantScope();
+  const batch = {
+    schemaVersion: "1.0.0",
+    status: "valid",
+    baseLanguage: "es",
+    targetVariantTags: ["es-ES"],
+    documents: new Array(MAX_AREA1_CORPUS_JSONL_BATCH_DOCUMENTS + 1)
+  };
+  assert.throws(() => adaptArea1CorpusJsonlBatch(batch, scope), /hasta 30.000 evidencias/u);
+});
+

@@ -6,7 +6,7 @@ Se crearon **97 diarios originales** en un suplemento independiente: 30 tags bas
 - Preparador: `scripts/prepare-original-diary-supplement-30.mjs`; prueba automática `tests/original-diary-supplement-30.test.mjs`.
 - Comando: `npm run prepare:original-diary-supplement-30`.
 - El preparador comprueba 97 tags exactos, duplicados frente a los 1.940 textos DATA-30, procedencia, dos párrafos, adquisición completa y ausencia de filtración de texto/IDs en informe.
-- **CI integral DATA-92 pendiente** al abrir esta prioridad. No sumar todavía los 97 al inventario base de 1.940 ni publicar cobertura confirmada antes de que pase la prueba.
+- CI confirmada: [Área 2→3 47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) y [integración 47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873), ambos success. Área 2 1.075/1.075, Área 3 2.243/2.243, integración 16/16. DATA-92: 97/97 completos, 0 parciales; 30 idiomas, 97 tags; 25.832 puntos de código, 24.649 grafemas, 8.809 unidades, 1.012 grafemas desconocidos (41,06/1.000), 193 tramos; cero discrepancias de escritura/dirección. El suplemento sigue separado del inventario base de 1.940.
 - DATA-91 sigue validado: 1.940/1.940 completos; `ja` 2.943 grafemas desconocidos, `zh` 13.138, `th` 5.753. Gates y fase de interpretación sin cambios.
 
 ---

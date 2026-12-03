@@ -13,6 +13,7 @@ const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPOSITORY_ROOT = resolve(SCRIPT_DIR, "../..");
 const CORPUS_DIRECTORY = resolve(REPOSITORY_ROOT, "2/data/original-written-corpus-30");
 const MANIFEST_PATH = resolve(CORPUS_DIRECTORY, "registry.json");
+const VARIANT_REGISTRY_PATH = resolve(REPOSITORY_ROOT, "2/data/source-corpus-intake/target-registry.json");
 const SUPPORTED = new Set(["en", "es", "pt", "fr"]);
 const LANGUAGE_CODES = Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
@@ -30,7 +31,7 @@ function parseArgs(argv) {
   return resolve(argv[0].slice(9));
 }
 
-export function analyzeArea2WrittenCorpus(records, manifest) {
+export function analyzeArea2WrittenCorpus(records, manifest, variantRegistry) {
   if (!Array.isArray(records) || !manifest || manifest.datasetId !== "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS" ||
       manifest.languageCount !== 30 || !Number.isSafeInteger(manifest.documentCount) ||
       manifest.documentCount < 1 || records.length !== manifest.documentCount ||
@@ -39,6 +40,10 @@ export function analyzeArea2WrittenCorpus(records, manifest) {
       manifest.variantCoverage?.targetVariantCount !== manifest.variantCount ||
       manifest.variantCount * manifest.documentsPerTag !== manifest.documentCount ||
       !Array.isArray(manifest.languages) || manifest.languages.length !== 30 ||
+      !variantRegistry || variantRegistry.requiredLanguageCount !== 30 ||
+      variantRegistry.requiredVariantCount !== manifest.variantCount ||
+      variantRegistry.thirdPartyContentUsed !== false || !Array.isArray(variantRegistry.languages) ||
+      variantRegistry.languages.length !== 30 ||
       !Array.isArray(manifest.corpusFiles) || manifest.corpusFiles.length < 1 ||
       manifest.provenance?.authorshipClass !== "assistant-generated-original-project-writing" ||
       manifest.provenance?.humanAuthored !== false || manifest.provenance?.thirdPartyContentUsed !== false ||
@@ -49,6 +54,25 @@ export function analyzeArea2WrittenCorpus(records, manifest) {
   if (languages.size !== 30 || LANGUAGE_CODES.some(code => !languages.has(code)) ||
       [...languages].some(code => !LANGUAGE_CODES.includes(code))) {
     throw new TypeError("El catálogo del corpus debe contener exactamente los 30 códigos base esperados.");
+  }
+
+  const variantToBase = new Map();
+  const registeredBases = new Set();
+  for (const item of variantRegistry.languages) {
+    if (!item || !languages.has(item.baseLanguage) || registeredBases.has(item.baseLanguage) ||
+        !Array.isArray(item.targetVariantTags) || item.targetVariantTags.length === 0) {
+      throw new TypeError("El registro de variantes contiene una base o una lista de tags inválida.");
+    }
+    registeredBases.add(item.baseLanguage);
+    for (const tag of item.targetVariantTags) {
+      if (typeof tag !== "string" || !tag.trim() || variantToBase.has(tag)) {
+        throw new TypeError("El registro de variantes contiene tags vacíos o duplicados.");
+      }
+      variantToBase.set(tag, item.baseLanguage);
+    }
+  }
+  if (registeredBases.size !== 30 || variantToBase.size !== manifest.variantCount) {
+    throw new TypeError("El registro debe definir los 30 idiomas y todos los tags regionales del corpus.");
   }
 
   const documentIds = new Set();
@@ -69,8 +93,7 @@ export function analyzeArea2WrittenCorpus(records, manifest) {
         documentIds.has(record.documentId) || sourceIds.has(record.sourceId) ||
         !languages.has(record.baseLanguage) ||
         typeof record.variantTag !== "string" ||
-        !(record.variantTag.toLowerCase() === record.baseLanguage ||
-          record.variantTag.toLowerCase().startsWith(record.baseLanguage + "-")) ||
+        variantToBase.get(record.variantTag) !== record.baseLanguage ||
         typeof record.text !== "string" || !record.text.trim() ||
         !Number.isSafeInteger(record.revision) || record.revision < 0 ||
         record.authorshipClass !== "assistant-generated-original-project-writing" ||
@@ -194,6 +217,7 @@ export function analyzeArea2WrittenCorpus(records, manifest) {
 async function main() {
   const outputPath = parseArgs(process.argv.slice(2));
   const manifest = JSON.parse(await readFile(MANIFEST_PATH, "utf8"));
+  const variantRegistry = JSON.parse(await readFile(VARIANT_REGISTRY_PATH, "utf8"));
   const records = [];
   const shardHashes = [];
   for (const relativePath of manifest.corpusFiles ?? []) {
@@ -215,7 +239,7 @@ async function main() {
       catch { throw new Error("JSONL inválido en " + relativePath + " línea " + (index + 1)); }
     }
   }
-  const report = analyzeArea2WrittenCorpus(records, manifest);
+  const report = analyzeArea2WrittenCorpus(records, manifest, variantRegistry);
   report.source.shardHashes = shardHashes;
   await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n", { encoding: "utf8", mode: 0o600 });
   process.stdout.write(JSON.stringify({

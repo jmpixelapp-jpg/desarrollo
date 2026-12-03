@@ -5,7 +5,7 @@
  * as Arab/Hebr/Hani is not enough to distinguish languages that share it.
  * All source offsets are absolute UTF-16 offsets in the canonical document.
  */
-export const MAX_SCRIPT_PROFILE_TEXT_UNITS = 256 * 1024;
+export const MAX_SCRIPT_PROFILE_TEXT_UNITS = 1024 * 1024;
 export const MAX_SCRIPT_PROFILE_BLOCK_ID_UNITS = 2_048;
 
 export type UnicodeScriptCode =

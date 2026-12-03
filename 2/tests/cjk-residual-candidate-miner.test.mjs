@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mineCjkResidualNgramCandidates,stableDocumentBucket} from "../scripts/mine-cjk-residual-candidates.mjs";
+import {mineCjkResidualNgramCandidates,stableDocumentBucket,isCjkNgramCandidateAllowed} from "../scripts/mine-cjk-residual-candidates.mjs";
 
 test("la partición documental SHA-256 es determinista",()=>{
  assert.equal(stableDocumentBucket("doc-cjk-17"),stableDocumentBucket("doc-cjk-17"));
@@ -39,4 +39,13 @@ test("rechaza IDs duplicados y no convierte train sin holdout en candidato",()=>
  const one=[{language:"th",documentId:"only-train",text:"龘靐齉爩龘靐齉爩"}];
  const result=mineCjkResidualNgramCandidates(one,{minTrainDocuments:1,minTrainOccurrences:1,minHoldoutDocuments:1,minHoldoutOccurrences:1});
  assert.equal(result.languages.find(item=>item.language==="th").candidates.length,0);
+});
+
+test("aplica filtros específicos para conectores chinos, kana gramaticales y fragmentos tailandeses",()=>{
+ assert.equal(isCjkNgramCandidateAllowed("zh","上的"),false);
+ assert.equal(isCjkNgramCandidateAllowed("zh","值班"),true);
+ assert.equal(isCjkNgramCandidateAllowed("ja","てい"),false);
+ assert.equal(isCjkNgramCandidateAllowed("ja","保管"),true);
+ assert.equal(isCjkNgramCandidateAllowed("th","อง"),false);
+ assert.equal(isCjkNgramCandidateAllowed("th","ภาษา"),true);
 });

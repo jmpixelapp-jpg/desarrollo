@@ -47,6 +47,27 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
  const graphIds=new Set(g.propositionIds);
  if(frameMap.size!==frames.propositions.length||graphIds.size!==g.propositionIds.length||frameMap.size!==graphIds.size||[...frameMap.keys()].some(id=>!graphIds.has(id)))
   throw new RangeError("Los marcos y nodos del grafo deben cubrir las mismas proposiciones sin duplicados.");
+ const entityMentionIds=new Set<string>();
+ for(const mention of entities.propositionEntityLinks){
+  if(!mention||typeof mention.mentionId!=="string"||!mention.mentionId.trim()||entityMentionIds.has(mention.mentionId))
+   throw new RangeError("Las menciones de entidad deben tener mentionId único y no vacío.");
+  entityMentionIds.add(mention.mentionId);
+ }
+ const eventLinkKeys=new Set<string>();
+ for(const event of events.links){
+  if(!event||typeof event.eventId!=="string"||!event.eventId.trim()||
+   typeof event.dependencyRelationId!=="string"||!event.dependencyRelationId.trim())
+   throw new TypeError("Cada enlace de participante debe identificar evento y relación de dependencia.");
+  const key=JSON.stringify([event.eventId,event.dependencyRelationId]);
+  if(eventLinkKeys.has(key))throw new RangeError("El ledger no admite enlaces evento-dependencia duplicados.");
+  eventLinkKeys.add(key);
+ }
+ const clauseRelationIds=new Set<string>();
+ for(const relation of g.relations){
+  if(!relation||typeof relation.relationId!=="string"||!relation.relationId.trim()||clauseRelationIds.has(relation.relationId))
+   throw new RangeError("Las relaciones de cláusula deben tener relationId único y no vacío.");
+  clauseRelationIds.add(relation.relationId);
+ }
  const entityBy=new Map<string,typeof entities.propositionEntityLinks[number][]>();
  for(const m of entities.propositionEntityLinks){if(!frameMap.has(m.propositionId)||!validEvidence(m.evidence,s)||m.evidence.start<frameMap.get(m.propositionId)!.propositionEvidence.start||m.evidence.end>frameMap.get(m.propositionId)!.propositionEvidence.end)throw new RangeError("Mención de entidad fuera de la proposición o snapshot.");const a=entityBy.get(m.propositionId)??[];a.push(m);entityBy.set(m.propositionId,a);}
  const eventBy=new Map<string,typeof events.links[number][]>();

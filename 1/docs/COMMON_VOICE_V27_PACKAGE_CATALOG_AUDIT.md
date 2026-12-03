@@ -1,6 +1,6 @@
 # Auditoría del catálogo Mozilla Common Voice Scripted Speech 27.0
 
-**Corte en vivo:** 2 de diciembre de 2026
+**Corte en vivo:** 3 de diciembre de 2026
 **Endpoint:** `https://mozilladatacollective.com/api/datasets`
 **Consulta:** catálogo público sin filtro de texto, paginado completamente; `task=ASR`, `license=CC0-1.0`, orden más reciente.
 **Resultado:** 410 elementos reportados y leídos; 27 locales base exactos; 4 variantes regionales separadas; 0 paquetes descargados.
@@ -62,3 +62,7 @@ Los tres objetivos base sin coincidencia exacta en este corte son `no`, `sv` y `
 **Contadores reconciliados:** `verifiedPackageMatchCount=27`, `regionalVariantCandidateCount=4`, `downloadedPackageCount=0`. Índice: `data/external-corpus/common-voice-v27-availability.json`.
 
 **Documentación de API:** https://mozilladatacollective.com/api-reference/docs
+
+## Revalidación en vivo — 3 de diciembre de 2026
+
+El workflow de Área 1 [#47051714428](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47051714428) volvió a consultar el catálogo completo: 410 de 410 entradas. El resultado se mantuvo en **27 locales base exactos**, **4 candidatos regionales** y **3 idiomas sin coincidencia exacta** (`no`, `sv`, `zh`). El snapshot JSON se actualizó el 3 de diciembre. No se descargó ningún paquete ni se importó ninguna transcripción. Esta segunda consulta confirma los metadatos del catálogo, no el acceso o la disponibilidad de archivos TSV en la cuenta del propietario.

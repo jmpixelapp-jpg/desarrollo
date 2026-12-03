@@ -134,7 +134,7 @@ export function connectPronounsToDescriptiveContext(input: {
     let low = 0, high = descriptive.length;
     while (low < high) {
       const middle = low + Math.floor((high - low) / 2);
-      if (descriptive[middle].evidence.end <= offset) low = middle + 1;
+      if (descriptive[middle]!.evidence.end <= offset) low = middle + 1;
       else high = middle;
     }
     return low;

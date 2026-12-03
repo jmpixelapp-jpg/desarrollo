@@ -2137,3 +2137,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La auditoría base de marcos predicativos no tenía presupuesto explícito para cantidad de snapshots, tamaño de documento, número de marcos ni total de participantes, aunque módulos posteriores sí imponían límites.
 - Se fijaron límites coherentes con el resto de la tubería: 5.000 snapshots, 2.000.000 unidades UTF-16 por documento, 20.000 marcos y 100.000 participantes agregados.
 - Se añadieron pruebas para los cuatro límites. La validación de offsets Unicode ya existente se conserva. Pruebas añadidas, pendientes de ejecución.
+
+### 2026-12-03 — límites y determinismo en concordancia de marcos y ciclos narrativos
+
+- La concordancia evento-marco volvía a validar fragmentos literales, pero no impedía offsets que dividieran pares sustitutos. Ahora rechaza esos extremos y limita snapshots, eventos, proposiciones y participantes; además exige la versión endurecida 0.3.1 del puente evento-participante.
+- La auditoría de ciclos de referencia podía recorrer colecciones sin presupuesto explícito y usaba ordenación dependiente de localeCompare. Se fijaron máximos de 5.000 contextos y 100.000 afirmaciones, con orden ordinal estable para ciclos y patrones recíprocos.
+- Se añadieron pruebas de límites, integridad Unicode y orden reproducible. Pendiente ejecutar la suite y el chequeo TypeScript.

@@ -15,6 +15,7 @@ import {
   scoreTextWithCharacterNgramProfile,
   trainCharacterNgramProfiles
 } from "../scripts/train-character-ngram-profiles.mjs";
+import { loadSourceRegistry } from "../scripts/acquire-tatoeba-corpus.mjs";
 
 const manifestSha256 = "a".repeat(64);
 
@@ -37,6 +38,14 @@ test("normaliza mayúsculas con reglas de locale para preservar la ortografía t
   assert.equal(normalizeCharacterModelText("I İ", "az"), "ı i");
   assert.equal(normalizeCharacterModelText("ΟΣ", "el"), "ος");
   assert.throws(() => normalizeCharacterModelText("Texto", "not-a-language"), /languageBase/u);
+});
+
+test("los 30 locales del registro Tatoeba admiten normalización Unicode en Node", async () => {
+  const { tatoeba } = await loadSourceRegistry();
+  assert.equal(tatoeba.languageCodes.length, 30);
+  for (const language of tatoeba.languageCodes) {
+    assert.doesNotThrow(() => normalizeCharacterModelText("I İ Σ", language.base), language.base);
+  }
 });
 
 test("entrena perfiles por idioma con n-gramas hasheados y sin guardar frases", async () => {

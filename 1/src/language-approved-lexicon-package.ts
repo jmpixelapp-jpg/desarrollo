@@ -41,6 +41,9 @@ function snapshotUint8Array(bytes: Uint8Array, expectedByteLength: number): Uint
     throw new TypeError("No están disponibles los lectores intrínsecos de Uint8Array.");
   }
   const buffer = Reflect.apply(GET_TYPED_ARRAY_BUFFER, bytes, []) as ArrayBufferLike;
+  if (typeof SharedArrayBuffer !== "undefined" && buffer instanceof SharedArrayBuffer) {
+    throw new TypeError("Los búferes compartidos no ofrecen una instantánea estable.");
+  }
   const byteOffset = Reflect.apply(GET_TYPED_ARRAY_BYTE_OFFSET, bytes, []) as number;
   const byteLength = Reflect.apply(GET_TYPED_ARRAY_BYTE_LENGTH, bytes, []) as number;
   if (byteLength !== expectedByteLength) {

@@ -187,6 +187,26 @@ test("DATA-52 ejecuta desde el DAG los siete observadores para los 30 idiomas ba
   }
 });
 
+test("DATA-89 procesa el lote chino provisional por el handler DAG y conserva spans", async () => {
+  const terms = ["日期","位置","管理","保留","整理","照片","工作","時間","不同","回答","使用","记录","記錄","发现","發現","檢查","資料","完成","通知","入口","是否","登记","核对","核對","人员","确认","编号","編號","公告","上次","市場","找到","说明","需要","沒有"];
+  const text = terms.join(" ");
+  const documents = documentsFromSamples([["zh", text]]);
+  const run = await runAcquisition(documents);
+  assert.equal(run.status, "complete");
+  const artifact = run.artifacts.find(item =>
+    item.artifactId === SOURCE_SURFACE_ACQUISITION_OUTPUT_ARTIFACT
+  );
+  assert.ok(artifact);
+  const result = artifact.payload.documents[0];
+  assert.equal(result.status, "complete");
+  assert.equal(result.observation.textUnits.status, "complete");
+  assert.deepEqual(result.observation.textUnits.wordCandidates.map(unit => unit.surface), terms);
+  assert.equal(result.observation.textUnits.units.map(unit => unit.surface).join(""), text);
+  for (const unit of result.observation.textUnits.wordCandidates) {
+    assert.equal(text.slice(unit.start, unit.end), unit.surface);
+  }
+  assert.equal(result.observation.languageFit.status, "consistent");
+});
 test("DATA-88 procesa candidatos tailandeses por el handler DAG y conserva spans fuente", async () => {
   const text = "ตรวจเวลา บันทึกเอกสารข้อมูล";
   const documents = documentsFromSamples([["th", text]]);

@@ -48,6 +48,9 @@ export function auditMultilingualPropositionOperators(input:{
   if(negations.length&&modalities.length)propositionsWithBoth++;
   else if(negations.length)negationOnly++;
   else if(modalities.length)modalityOnly++;
+  const combinations=negations.length*modalities.length;
+  if(!Number.isSafeInteger(combinations)||pairs.length+combinations>100_000)
+   throw new RangeError("Las combinaciones negación-modalidad superan el límite de 100.000; reduzca o divida los alcances anotados.");
   for(const negation of negations)for(const modality of modalities){
    const textOrder:OperatorTextOrder=negation.evidence.start<modality.evidence.start?"negation-before-modality":
     negation.evidence.start>modality.evidence.start?"modality-before-negation":"same-start";

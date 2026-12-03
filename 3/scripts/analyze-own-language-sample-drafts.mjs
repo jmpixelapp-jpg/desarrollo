@@ -13,6 +13,7 @@ import { analyzeMultilingualSurface, analyzeStyleMetrics, analyzeTextQuality, in
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const SOURCE_PATH = resolve(SCRIPT_DIR, "../../1/data/own-language-packs/drafts/own-original-language-samples-30-v0.1.0.jsonl");
 const LANGUAGES = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
+const INTERPRETATION_SUPPORTED_LANGUAGES = ["en", "es", "pt", "fr", "de", "it"];
 
 function parseArgs(argv) {
   const args = { output: null };
@@ -57,7 +58,7 @@ async function main() {
     const quality = analyzeTextQuality(snapshot);
     const surface = analyzeMultilingualSurface(snapshot);
     const connectiveCandidates = scanMultilingualConnectiveCandidates(snapshot).candidates;
-    const interpretation = row.languageCode === "en" || row.languageCode === "es" || row.languageCode === "pt" || row.languageCode === "fr"
+    const interpretation = INTERPRETATION_SUPPORTED_LANGUAGES.includes(row.languageCode)
       ? (() => { const report = interpretMultilingualText(snapshot); return {
           status: "candidate-analysis-available", engineVersion: report.version, coverage: report.coverage,
           counts: report.counts, findings: report.findings, modalFindings: report.modalFindings,
@@ -65,7 +66,7 @@ async function main() {
           limitations: report.limitations
         }; })()
       : {
-          status: "abstained-unsupported-language", supportedLanguages: ["en", "es", "pt", "fr"],
+          status: "abstained-unsupported-language", supportedLanguages: INTERPRETATION_SUPPORTED_LANGUAGES,
           reason: "El intérprete proposicional actual no cubre este idioma; no se inventa una interpretación."
         };
     results.push({
@@ -138,8 +139,8 @@ async function main() {
       preposedSubordinateClauseCandidateCount: results.reduce((sum, row) => sum + (row.interpretation.propositionCandidates ?? []).filter(item => item.clauseRelation === "subordinate" && item.connectiveEvidence && item.connectiveEvidence.start === item.sentenceEvidence.start).length, 0),
       preposedMultiwordSubordinateConnectiveCandidateCount: results.reduce((sum, row) => sum + (row.interpretation.propositionCandidates ?? []).filter(item => item.clauseRelation === "subordinate" && item.connectiveEvidence && item.connectiveEvidence.start === item.sentenceEvidence.start && item.connectiveEvidence.excerpt.includes(" ")).length, 0),
       multiwordSubordinateConnectiveCandidateCount: results.reduce((sum, row) => sum + (row.interpretation.propositionCandidates ?? []).filter(item => item.clauseRelation === "subordinate" && item.connectiveEvidence?.excerpt.includes(" ")).length, 0),
-      interpretationSupportedLanguages: ["en", "es", "pt", "fr"],
-      interpretationAbstainedLanguages: LANGUAGES.filter(language => !["en", "es", "pt", "fr"].includes(language)),
+      interpretationSupportedLanguages: INTERPRETATION_SUPPORTED_LANGUAGES,
+      interpretationAbstainedLanguages: LANGUAGES.filter(language => !INTERPRETATION_SUPPORTED_LANGUAGES.includes(language)),
       languages: LANGUAGES.map(language => ({ language, sampleCount: counts.get(language), connectiveCandidateCount: results.filter(row => row.language === language).reduce((sum, row) => sum + row.connectiveCandidateCount, 0) }))
     },
     samples: results

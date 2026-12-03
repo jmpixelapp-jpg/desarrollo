@@ -32,6 +32,13 @@
     "prepare:original-argumentative-essay-supplement-30": "npm run build && node scripts/prepare-original-argumentative-essay-supplement-30.mjs",
     "prepare:original-interview-supplement-30": "npm run build && node scripts/prepare-original-interview-supplement-30.mjs",
     "prepare:original-observational-memoir-supplement-30": "npm run build && node scripts/prepare-original-observational-memoir-supplement-30.mjs",
+    "prepare:original-base-supplement-30": "npm run build && node scripts/prepare-original-base-supplement-30.mjs",
+    "mine:cjk-residual-candidates": "npm run build && node scripts/mine-cjk-residual-candidates.mjs",
+    "prepare:cjk-residual-supplement": "npm run build && node scripts/prepare-cjk-residual-supplement.mjs",
+    "prepare:cjk-regional-supplement": "npm run build && node scripts/prepare-cjk-regional-supplement.mjs",
+    "prepare:original-field-investigation-supplement-30": "npm run build && node scripts/prepare-original-field-investigation-supplement-30.mjs",
+    "prepare:original-regional-variant-supplement-67": "npm run build && node scripts/prepare-original-regional-variant-supplement-67.mjs",
+    "prepare:original-oral-history-supplement-97": "npm run build && node scripts/prepare-original-oral-history-supplement-97.mjs",
     "prepare:original-field-study-case-notes-30": "npm run build && node scripts/prepare-original-field-study-case-notes-30.mjs",
     "report:cjk-residual-contexts": "npm run build && node scripts/report-cjk-residual-contexts.mjs"
   },

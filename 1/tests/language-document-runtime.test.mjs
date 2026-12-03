@@ -752,7 +752,7 @@ test("RUNTIME-30 procesa grafemas en el pipeline público sin Intl.Segmenter", (
 });
 
 
-test("RUNTIME-30 preserva documentos zh/ja/th como partial cuando falta ICU y no hay léxico aprobado", () => {
+test("RUNTIME-30 preserva documentos zh/ja/th como partial sin depender del ICU del host", () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
   assert.ok(descriptor);
   const samplesWithoutWhitespace = samples.filter(sample => ["zh", "ja", "th"].includes(sample.tag));
@@ -761,7 +761,7 @@ test("RUNTIME-30 preserva documentos zh/ja/th como partial cuando falta ICU y no
     Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
     for (const sample of samplesWithoutWhitespace) {
       const result = run(sample);
-      assert.equal(result.engineVersion, "0.6.5", sample.tag + ": runtime engine version");
+      assert.equal(result.engineVersion, "0.6.6", sample.tag + ": runtime engine version");
       assert.equal(result.status, "partial", sample.tag + ": explicit partial, not invented words");
       assert.equal(result.source.reconstructionExact, true, sample.tag + ": exact source");
       assert.equal(result.document.text, sample.text, sample.tag + ": source retained");
@@ -777,7 +777,7 @@ test("RUNTIME-30 preserva documentos zh/ja/th como partial cuando falta ICU y no
         sample.tag + ": no guessed lexical boundaries");
       assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), sample.text,
         sample.tag + ": no text loss");
-      assert.ok(result.warnings.some(warning => warning.includes("no hay ICU/CLDR")),
+      assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")),
         sample.tag + ": missing review/host dependency reported");
     }
   } finally {

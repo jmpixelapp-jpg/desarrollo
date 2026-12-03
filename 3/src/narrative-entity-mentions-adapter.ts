@@ -28,6 +28,8 @@ export interface NarrativeEntityMentionsAdapterResult {
     readonly omissions: readonly string[];
   };
   readonly recurrence: NarrativeContextReport;
+  /** Menciones explícitas validadas y supported, incluso si aparecen una sola vez. */
+  readonly supportedMentions: readonly NarrativeEntityReferenceInput[];
   readonly warnings: readonly string[];
   readonly omissions: readonly string[];
 }
@@ -220,6 +222,7 @@ export function adaptNarrativeEntityMentions(
       omissions: Object.freeze(omissions)
     }),
     recurrence,
+    supportedMentions: Object.freeze(mentions.filter(mention => mention.status === "supported")),
     warnings: Object.freeze([...warnings, ...recurrence.limitations]),
     omissions: Object.freeze([...omissions])
   });

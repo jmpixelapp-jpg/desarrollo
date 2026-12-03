@@ -126,7 +126,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
  if(!snapshot||typeof snapshot.text!=="string"||typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||
   typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)
   throw new TypeError("Snapshot documental inválido.");
- if(snapshot.language!=="en"&&snapshot.language!=="es"&&snapshot.language!=="pt"&&snapshot.language!=="fr"&&snapshot.language!=="de"&&snapshot.language!=="it")throw new RangeError("La primera regla interpretativa admite candidatos limitados en inglés, español, portugués, francés, alemán e italiano.");
+ if(snapshot.language!=="en"&&snapshot.language!=="es"&&snapshot.language!=="pt"&&snapshot.language!=="fr"&&snapshot.language!=="de"&&snapshot.language!=="it")throw new RangeError("La primera regla interpretativa admite candidatos limitados en inglés, español, portugués, francés, alemán e italiano, con cobertura francesa parcial.");
  const sentenceSegments=segmentMultilingualSentenceUnits(snapshot).units.map(unit=>({start:unit.evidence.start,end:unit.evidence.end}));
  const language=snapshot.language,findings:TextInterpretationFinding[]=[],modalFindings:ModalConstructionFinding[]=[],predicateCandidates:PredicateCandidateFinding[]=[];
  for(const sentence of sentenceSegments){
@@ -198,7 +198,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
     explanation=language==="fr"?"La partícula ne precede una forma verbal finita enumerada y va seguida por pas; se reconoce el patrón discontinuo ne...pas sin decidir alcance sobre otros constituyentes.":simpleNo?"La forma negativa aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial del idioma; se interpreta la polaridad de ese predicado como negativa.":"Un adverbio negativo enumerado aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial; se informa polaridad negativa candidata para ese predicado, sin inferir alcance sobre otros constituyentes.";
     }else{
     const previous=tokens[i-1];
-    if(language==="de"&&previous&&VERBS.de.has(previous.value)){
+    if(language==="de"&&previous&&VERBS.de.has(previous.value)&&!Object.hasOwn(MODAL.de,previous.value)){
       predicateEvidence=evidence(snapshot,previous.start,previous.end);status="supported";polarity="negative";
       ruleId="GERMAN_POSTVERBAL_NICHT_NEGATION_CANDIDATE_V1";
       explanation="La partícula nicht aparece inmediatamente después de una forma verbal finita del inventario alemán; se enlaza como candidato de negación local sin resolver alcance ni foco.";

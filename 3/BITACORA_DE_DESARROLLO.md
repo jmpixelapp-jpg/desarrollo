@@ -1771,3 +1771,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Ahora cada anotación gold debe declarar exactamente el mismo conjunto de revisores que su unidad adjudicada; el orden de las referencias no afecta la comparación.
 - Se actualizaron los fixtures para usar referencias coherentes y se añadieron regresiones para rechazar revisores ajenos y aceptar el mismo conjunto en orden invertido.
 - Esta validación asegura consistencia entre declaraciones; no autentica identidades ni sustituye un ledger de revisión verificable. Pruebas añadidas pero no ejecutadas localmente; CI pendiente.
+
+## 2026-12-03 — rechazo de referencias de revisor duplicadas
+
+- La validación anterior comprobaba que cada unidad y anotación gold incluyera al menos dos revisores distintos, pero permitía repetir una misma referencia dentro del array (por ejemplo, `[A, A, B]`). Aunque el conjunto tenía dos miembros, la lista declarada no era una representación íntegra y limpia de las adjudicaciones.
+- Ahora ambas listas exigen simultáneamente un mínimo de dos referencias distintas y unicidad de todos sus elementos. La comprobación de coincidencia entre gold y unidad se mantiene sin depender del orden.
+- Se añadieron regresiones independientes para duplicados en la unidad y en la anotación gold.
+- Las pruebas se añadieron al repositorio, pero no se ejecutaron en este entorno. Esta corrección refuerza la integridad de metadatos; no autentica revisores ni valida la calidad lingüística del gold.
+

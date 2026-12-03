@@ -35,11 +35,13 @@ function assertPublicRuntimeResult(row, granularity, result) {
   const tag = row.variantTag;
   const baseLanguage = row.baseLanguage ?? row.languageCode;
   const label = tag + "/" + granularity;
-  const requiresApprovedDictionary = granularity === "word" &&
-    ["zh", "ja", "th"].includes(baseLanguage);
-  const expectedStatus = requiresApprovedDictionary ? "partial" : "complete";
+  const requiresApprovedDictionary = ["zh", "ja", "th"].includes(baseLanguage);
+  const expectedDocumentStatus = requiresApprovedDictionary ? "partial" : "complete";
+  const expectedSegmentationStatus = requiresApprovedDictionary && granularity === "word"
+    ? "partial"
+    : "complete";
 
-  assert.equal(result.status, expectedStatus, label + ": runtime conservador y explícito");
+  assert.equal(result.status, expectedDocumentStatus, label + ": runtime conservador y explícito");
   assert.equal(result.operation, "process-language-document", label + ": API pública");
   assert.equal(result.language.requestedTag, tag, label + ": locale solicitado");
   assert.equal(result.language.canonicalTag, tag, label + ": locale canónico exacto");
@@ -59,8 +61,8 @@ function assertPublicRuntimeResult(row, granularity, result) {
   assert.equal(result.language.detection, "not-performed", label + ": no fingir detección");
   assert.equal(result.source.reconstructionExact, true, label + ": reconstrucción fuente");
   assert.equal(result.document.text, row.text, label + ": fuente literal");
-  assert.equal(result.segmentation[granularity].status, expectedStatus, label + ": estado de segmentación");
-  if (requiresApprovedDictionary) {
+  assert.equal(result.segmentation[granularity].status, expectedSegmentationStatus, label + ": estado de segmentación");
+  if (requiresApprovedDictionary && granularity === "word") {
     assert.ok(result.segmentation[granularity].warnings.some(warning =>
       warning.includes("no hay léxico propio aprobado")
     ), label + ": dictionary limitation is explicit");

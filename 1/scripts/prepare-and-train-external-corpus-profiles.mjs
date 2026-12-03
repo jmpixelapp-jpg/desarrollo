@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+/**
+ * Complete private workflow: acquire, audit, manifest, verify, then train
+ * a hashed Unicode character n-gram profile. This is not a neural LM.
+ */
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import {
+  parsePreparationOptions,
+  preparePrivateExternalTrainingData
+} from "./prepare-private-external-training-data.mjs";
+import {
+  parseCharacterNgramTrainingOptions,
+  trainCharacterNgramProfiles
+} from "./train-character-ngram-profiles.mjs";
+
+export async function prepareAndTrainExternalCorpusProfiles(options, dependencies = {}) {
+  const prepare = dependencies.preparePrivateExternalTrainingData ?? preparePrivateExternalTrainingData;
+  const train = dependencies.trainCharacterNgramProfiles ?? trainCharacterNgramProfiles;
+
+  const preparation = await prepare(options, {
+    fetchImpl: dependencies.fetchImpl,
+    capturedAt: dependencies.capturedAt,
+    registryPath: dependencies.registryPath,
+    requestTimeoutMs: dependencies.requestTimeoutMs,
+    onLanguageComplete: dependencies.onLanguageComplete
+  });
+
+  if (preparation.status === "help") {
+    return Object.freeze({
+      status: "help",
+      usage: usageText(),
+      preparation,
+      training: null,
+      trainingExecuted: false
+    });
+  }
+
+  if (preparation.status === "dry-run") {
+    return Object.freeze({
+      status: "dry-run",
+      preparation,
+      training: null,
+      trainingExecuted: false
+    });
+  }
+
+  if (preparation.status !== "prepared-and-reader-verified" ||
+      !preparation.manifest?.path ||
+      !preparation.reader ||
+      preparation.reader.recordsRead !== preparation.manifest.totalRecords ||
+      preparation.reader.sha256 !== preparation.manifest.sha256) {
+    return Object.freeze({
+      status: "blocked-before-training",
+      preparation,
+      training: null,
+      trainingExecuted: false
+    });
+  }
+
+  const trainingOptions = parseCharacterNgramTrainingOptions([
+    "--manifest=" + preparation.manifest.path,
+    ...(options.overwrite ? ["--overwrite"] : [])
+  ]);
+  const training = await train(trainingOptions, {
+    consumeExternalTrainingRecords: dependencies.consumeExternalTrainingRecords,
+    registryPath: dependencies.registryPath
+  });
+
+  if (training.status !== "trained" ||
+      training.manifestSha256 !== preparation.manifest.sha256 ||
+      training.readerRecordsVerified !== preparation.reader.recordsRead ||
+      training.recordsUsedForTraining !== preparation.reader.recordsRead ||
+      training.modelSha256 === undefined ||
+      !/^[a-f0-9]{64}$/u.test(training.modelSha256) ||
+      training.neuralModelTrained !== false) {
+    throw new Error("El entrenador no confirmó una lectura íntegra y completa del manifiesto preparado.");
+  }
+
+  const languagesTrained = Object.keys(training.recordsByLanguage ?? {}).length;
+  const targetLanguageCount = preparation.acquisition?.targetLanguages ?? 30;
+  const fullCoverage = languagesTrained === targetLanguageCount &&
+    languagesTrained === 30 &&
+    Object.values(training.recordsByLanguage).every((count) => count > 0);
+
+  return Object.freeze({
+    status: fullCoverage ? "prepared-and-trained" : "prepared-and-trained-with-coverage-gaps",
+    preparation,
+    training,
+    coverage: {
+      targetLanguages: targetLanguageCount,
+      languagesTrained,
+      full30LanguageCoverage: fullCoverage,
+      recordsByLanguage: training.recordsByLanguage
+    },
+    trainingExecuted: true,
+    neuralModelTrained: false,
+    modelKind: "statistical-character-ngram-profile"
+  });
+}
+
+export function usageText() {
+  return [
+    "Adquisición privada + auditoría + entrenamiento de perfiles Unicode (no es un LLM):",
+    "  npm run prepare:and-train:external-profiles --prefix 1 -- --languages=all --max-per-language=4000",
+    "Opciones de adquisición: --languages=all|códigos, --max-per-language=N, --page-size=N,",
+    "  --delay-ms=N, --cc0-only, --overwrite, --output-root=RUTA, --dry-run, --help",
+    "Corpus, manifiesto y perfil quedan en almacenamiento privado excluido de Git o fuera del repositorio.",
+    "No imprime transcripciones; entrena solo perfiles estadísticos de n-gramas de caracteres."
+  ].join("\n");
+}
+
+async function main() {
+  const options = parsePreparationOptions(process.argv.slice(2));
+  if (options.help) {
+    process.stdout.write(usageText() + "\n");
+    return;
+  }
+  const result = await prepareAndTrainExternalCorpusProfiles(options, {
+    onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
+  });
+  process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+  if (!["dry-run", "prepared-and-trained", "prepared-and-trained-with-coverage-gaps"].includes(result.status)) {
+    process.exitCode = 1;
+  }
+}
+
+const isMain = process.argv[1] &&
+  pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+if (isMain) {
+  main().catch((error) => {
+    process.stderr.write(JSON.stringify({
+      code: error?.code ?? "external-corpus-profile-training-error",
+      message: String(error?.message ?? error)
+    }) + "\n");
+    process.exitCode = 1;
+  });
+}

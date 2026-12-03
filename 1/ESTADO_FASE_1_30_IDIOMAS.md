@@ -281,3 +281,29 @@ La evidencia confirma que los contratos entre carpetas se mantienen compatibles;
 - Windows launcher [#47069944508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47069944508): **success**.
 - Integración global [#47069944676](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47069944676): Área 1 1.922, Área 2 1.110, Área 3 2.303, contratos 23/23; **success**.
 - Sin descarga/importación persistente de corpus en esta ejecución; no aumentar los contadores de datos adquiridos localmente.
+
+## Cierre técnico adicional — LNG-004A 0.3.3 e importadores Common Voice — 2026-12-03
+
+### Segmentación de importes Unicode
+
+- Motor `segmentLanguageText`: **0.3.3**.
+- Añadida la conservación de una divisa inicial separada de la cantidad por un único espacio ordinario, NBSP o NNBSP.
+- Cobertura añadida en Urdu, Tamil, francés e integración pública de documento, con validación de reconstrucción literal y offsets UTF-16 absolutos.
+- Espacios repetidos no se absorben como parte de un solo importe.
+
+### Integridad de paquetes Common Voice
+
+- El generador de manifiestos rechaza selectores `--languages` con elementos vacíos, sin corregirlos silenciosamente.
+- Los importadores batch e individual verifican independientemente que cada paquete del catálogo mantenga un locale base exacto (`locale === languageBase`).
+- Pruebas sintéticas demuestran el rechazo de `ta-IN` introducido por manipulación del catálogo local; la importación individual falla antes de crear el JSONL.
+
+### Validación automatizada observada
+
+- Área 1 [#47072448845](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47072448845): **success**, type-check/build, **1.926/1.926 PASS**, 0 fallos; benchmarks y auditorías también aprobados.
+- Common Voice [#47072448699](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47072448699): **37/37 PASS**, lector **7/7 PASS**, 0 fallos.
+- Integración cruzada del commit probado [#47072448809](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47072448809): estaba en ejecución al registrar este corte; no atribuirle éxito hasta que termine.
+- La integración cruzada de la API pública LNG-004A en el commit anterior [#47071557533](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071557533) terminó en **success**, con Área 1 1.924/1.924, Área 2 1.110/1.110, Área 3 2.303/2.303 y contratos compartidos 23/23.
+
+### Contadores y límites
+
+No se descargaron ni persistieron nuevos paquetes Common Voice/Tatoeba en el equipo del propietario; no se incrementa el volumen real de corpus adquirido/importado. La prueba de importes es técnica y sintética, no una evaluación de interpretación monetaria. RUNTIME-30 sigue abierto por revisión humana/gold, reglas morfosintácticas, locales regionales, detección automática y paridad multiplataforma. El 30/30 de fixtures sigue siendo cobertura de ejecución, no aceptación lingüística gold.

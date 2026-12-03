@@ -236,5 +236,60 @@
     "purpose": "provisional-language-surface-scoring",
     "externalModelUsed": false,
     "runtimeDependencyAdded": false
-  }
+  },
+  "candidateSources": [
+    {
+      "candidateId": "mc4-multilingual-c4",
+      "displayName": "Multilingual C4 (mC4)",
+      "sourceApprovalStatus": "candidate-hold",
+      "catalogueEvidence": {
+        "provider": "TensorFlow Datasets",
+        "datasetUrl": "https://github.com/tensorflow/datasets/blob/master/docs/catalog/c4.md",
+        "variantName": "multilingual",
+        "snapshotDate": "2026-12-03",
+        "configuredLanguageCount": 101,
+        "commonCrawlDumpCount": 86,
+        "catalogueSize": "38.49 TiB"
+      },
+      "hostedComparisonReference": {
+        "provider": "Hugging Face",
+        "datasetUrl": "https://huggingface.co/datasets/allenai/c4",
+        "licenseLabel": "ODC-BY",
+        "variantRelationship": "separate-hosted-representation-not-asserted-identical-to-tfds-mc4"
+      },
+      "commonCrawlTermsUrl": "https://commoncrawl.org/terms-of-use",
+      "datasetLevelLicenseScope": "huggingface-card-only-not-per-document-rights",
+      "candidateBaseLanguages": [
+        "el",
+        "fa",
+        "id",
+        "ko",
+        "ro",
+        "ta",
+        "th",
+        "tr",
+        "ur",
+        "vi"
+      ],
+      "targetVariantTags": [],
+      "exactTargetTagEvidenceAvailable": false,
+      "rightsReviewStatus": "hold-per-document-rights-review",
+      "privacyReviewStatus": "hold-project-wide-pii-and-sensitive-content-audit",
+      "attributionReviewStatus": "hold-source-level-attribution-review",
+      "commonCrawlTermsReviewStatus": "pending-review",
+      "perDocumentRightsVerified": false,
+      "documentLevelProvenanceVerified": false,
+      "projectPrivacyAuditPassed": false,
+      "attributionAuditPassed": false,
+      "commonCrawlTermsReviewed": false,
+      "ingestEligible": false,
+      "trainingEligible": false,
+      "productEligible": false,
+      "importedDocuments": 0,
+      "acceptedDocuments": 0,
+      "exactTagDocumentCount": 0,
+      "targetTagDocumentCountsAvailable": false,
+      "holdReason": "El rótulo ODC-BY de una ficha alojada no prueba los derechos de cada página rastreada ni equivale a una licencia individual para las 86 capturas de Common Crawl. Faltan procedencia por documento, revisión de términos Common Crawl, atribución, auditoría de PII/contenido sensible y curación que demuestre que el material sirve para el corpus previsto."
+    }
+  ]
 }

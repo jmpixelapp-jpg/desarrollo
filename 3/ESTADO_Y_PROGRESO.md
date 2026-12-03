@@ -1584,3 +1584,13 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Integración transversal 1→2→3: **FAILURE** únicamente en la suite de Área 1, prueba `segmentación canónica aplica léxicos distintos a bloques mixed por variante`; las compilaciones independientes de Áreas 1, 2 y 3 y el paso de borradores sintéticos 30 idiomas sí finalizaron correctamente. Esta incidencia queda fuera de COMPRENSIÓN-30/Área 3 y no se declara verde.
 - Alcance integrado: acontecimientos y temporalidad locales, coaparición de entidades, grafo contextual, hipótesis causales, candidatos de hablante, corroboración pronominal y continuidad de personajes entre documentos con IDs upstream.
 - Límite explícito: los resultados siguen siendo candidatos trazables; no acreditan comprensión humana general, resolución automática de identidad ni validación gold nativa en los 30 idiomas.
+
+
+## 2026-12-03 — integración directa de productores de Carpeta 2
+
+- El handler de documento y el handler batch pasan los DTOs de menciones de entidad y antecedentes pronominales al mismo análisis snapshot-first.
+- La procedencia `upstream-extractor` queda diferenciada de anotaciones humanas y fixtures sintéticos en enlaces evento-entidad y grafo contextual.
+- La atribución de hablantes y la corroboración pronominal se calculan dentro del informe principal, sin duplicar el análisis en el handler.
+- El orquestador de proyecto acepta esas menciones upstream para continuidad intercapítulo; las ambiguas siguen excluidas de la recurrencia.
+- Pruebas añadidas para propagación single/batch, procedencia upstream y continuidad por proyecto.
+- Estado: en revisión y pendiente de CI.

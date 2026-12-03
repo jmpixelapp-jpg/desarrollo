@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * DATA-130 — comprueba que la segmentación conserva íntegramente el texto fuente.
+ * DATA-131 — comprueba que la segmentación conserva íntegramente el texto fuente.
  * Verifica spans UTF-16 contiguos, superficies literales, ordinales, cobertura y
  * listas derivadas para todos los escritos originales de Área 2.
  *
@@ -21,7 +21,7 @@ const MAX_JSONL_BYTES = 32 * 1024 * 1024;
 const PROJECT_ID = "AREA2-DATA131-SOURCE-UNIT-INTEGRITY";
 
 function fail(message) {
-  throw new Error("DATA-130 source-unit integrity: " + message);
+  throw new Error("DATA-131 source-unit integrity: " + message);
 }
 
 function isWithin(root, candidate) {
@@ -503,7 +503,7 @@ export async function runSourceTextUnitIntegrityCli(argv = process.argv.slice(2)
   const options = parseArguments(argv);
   if (options.help) {
     io.stdout.write(
-      "DATA-130 — integridad literal de segmentación de texto fuente (Área 2)\n" +
+      "DATA-131 — integridad literal de segmentación de texto fuente (Área 2)\n" +
       "Uso: node scripts/audit-source-unit-integrity.mjs [--data-root RUTA] [--output RUTA] [--no-report]\n\n" +
       "Recorre original-written-*, verifica spans UTF-16 contiguos, superficies literales,\n" +
       "reconstrucción exacta, ordinales, códigos de unidad y listas candidatas derivadas.\n" +
@@ -521,7 +521,7 @@ if (invokedPath === fileURLToPath(import.meta.url)) {
   runSourceTextUnitIntegrityCli().then(code => {
     process.exitCode = code;
   }).catch(error => {
-    const message = error instanceof Error ? error.message : "Error desconocido de DATA-130.";
+    const message = error instanceof Error ? error.message : "Error desconocido de DATA-131.";
     process.stderr.write(JSON.stringify({ error: message }) + "\n");
     process.exitCode = 2;
   });

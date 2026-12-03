@@ -52,6 +52,16 @@ El modelo creado es un **perfil estadístico ortográfico de n-gramas de caracte
 
 El perfil conserva frecuencias por idioma, fuente, códigos de idioma y licencias; no conserva frases ni n-gramas literales. La atribución requerida para registros CC BY permanece en los datos/manifiesto privados de entrada. Mantenerlos juntos.
 
+## Reanudación después de una interrupción
+
+La ingesta conserva checkpoints privados por página. Para continuar una adquisición interrumpida, repetir el comando con `--resume` y los mismos idiomas, licencias, `--max-per-language` y `--page-size`:
+
+```bash
+npm run prepare:and-train:external-profiles --prefix 1 -- --languages=all --max-per-language=4000 --resume
+```
+
+La etapa de entrenamiento se ejecuta solo después de que la reanudación cierre la adquisición, auditoría, manifiesto y lector. Detalles del contrato: [DATA-144](DATA_144_RESUMABLE_TATOEBA_ACQUISITION.md).
+
 ## Reejecución
 
 Los nombres de archivo incluyen fecha. Si ya existen archivos de ese día, el proceso se detiene salvo que se indique `--overwrite`. Esta opción reemplaza los archivos existentes de esa fecha y el perfil asociado; no es un modo incremental ni una sincronización de registros añadidos.

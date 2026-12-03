@@ -255,3 +255,14 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ## DATA-99 — memorias observacionales originales
 
 - [DATA-99](docs/DATA_99_ORIGINAL_OBSERVATIONAL_MEMOIR_SUPPLEMENT_30_LANGUAGES.md): 97 memorias independientes de tres párrafos, una por tag; el preparador deduplica contra 2.619 escritos anteriores y exige adquisición íntegra.
+
+## Entrega técnica — Common Voice v27 y CJK v3 (3 de diciembre de 2026)
+
+- Catálogo oficial Common Voice v27: 27 idiomas base / 29 locales confirmados; `ko/no/th` aún no confirmados; 0 archivos y 0 frases descargados.
+- Informe: `reports/common-voice-v27-locale-catalog-coverage.json`.
+- Importador recomendado: `validated_sentences.tsv` → solo `sentence`, filas activas con al menos un clip validado.
+- Comando: `npm --prefix 2 run prepare:common-voice-validated-sentences-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`.
+- Auditor: `npm --prefix 2 run audit:common-voice-v27-catalog`.
+- Minero CJK v3: score de soporte train/holdout + diversidad de contexto; sigue sin auto-inserción léxica.
+- DATA-106: siguiente lote propio 30/97, pendiente de completar y validar.
+

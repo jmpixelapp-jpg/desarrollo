@@ -166,4 +166,6 @@ test("does not flag Spanish no obstante embedded inside a clause",()=>{
  const hit=report.candidates.find(x=>x.lexeme==="no");
  assert.ok(hit);
  assert.equal(hit.contextSignal,"propositional-context-unresolved");
+ assert.equal(hit.contextEvidence.excerpt,text);
+ assert.equal(text.slice(hit.contextEvidence.start,hit.contextEvidence.end),text);
 });

@@ -173,7 +173,8 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  runCjkResidualMiner().then(report=>process.stdout.write(JSON.stringify({
   sourceDocuments:report.sourceDocumentCount,
   languages:report.languages.map(item=>({language:item.language,documents:item.documents,
-   train:item.trainDocuments,holdout:item.holdoutDocuments,eligibleCandidates:item.eligibleCandidateCount})),
+   train:item.trainDocuments,holdout:item.holdoutDocuments,eligibleCandidates:item.eligibleCandidateCount,
+   suggestions:item.candidates.slice(0,20)})),
   report:REPORT,automaticLexiconInsertion:false
  })+"\n")).catch(error=>{
   process.stderr.write((error instanceof Error?error.message:String(error))+"\n");

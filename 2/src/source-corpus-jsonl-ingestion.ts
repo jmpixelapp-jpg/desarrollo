@@ -260,10 +260,15 @@ function readResource(value: unknown): SourceCorpusResourceManifest {
     privacyStatus: value.privacyStatus,
     review: Object.freeze({
       status: value.review.status,
-      reviewerReferences: Object.freeze([...value.review.reviewerReferences] as string[]),
+      reviewerReferences: Object.freeze(value.review.reviewerReferences.map((item, index) =>
+        requiredString(item, "resource.review.reviewerReferences[" + index + "]", 128))),
       evidenceReference: requiredString(value.review.evidenceReference,"resource.review.evidenceReference",256),
-      ...(typeof value.review.reviewedAt === "string" ? { reviewedAt: value.review.reviewedAt } : {}),
-      ...(typeof value.review.adjudicationReference === "string" ? { adjudicationReference: value.review.adjudicationReference } : {})
+      ...(value.review.reviewedAt === undefined ? {} : {
+        reviewedAt: requiredString(value.review.reviewedAt, "resource.review.reviewedAt", 40)
+      }),
+      ...(value.review.adjudicationReference === undefined ? {} : {
+        adjudicationReference: requiredString(value.review.adjudicationReference, "resource.review.adjudicationReference", 256)
+      })
     })
   });
 }

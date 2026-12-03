@@ -100,17 +100,46 @@ export function normalizeCommonCorpusRows(rows, datasetVersion) {
 }
 
 function parseTsvRow(line) {
+  if (typeof line !== "string") throw new TypeError("TSV row must be a string.");
   const cells = [];
   let cell = "";
   let quoted = false;
+  let closedQuote = false;
   for (let i = 0; i < line.length; i += 1) {
     const ch = line[i];
-    if (ch === '"' && quoted && line[i + 1] === '"') { cell += '"'; i += 1; }
-    else if (ch === '"') quoted = !quoted;
-    else if (ch === "\t" && !quoted) { cells.push(cell); cell = ""; }
-    else cell += ch;
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else if (ch === '"') {
+        quoted = false;
+        closedQuote = true;
+      } else {
+        cell += ch;
+      }
+      continue;
+    }
+    if (closedQuote) {
+      if (ch !== "\t") throw new Error("TSV contiene caracteres después de una celda entrecomillada.");
+      cells.push(cell);
+      cell = "";
+      closedQuote = false;
+      continue;
+    }
+    if (ch === "\t") {
+      cells.push(cell);
+      cell = "";
+      continue;
+    }
+    // A quote starts a quoted field only at the start of a field.
+    // A quote inside an unquoted field is literal punctuation, not CSV syntax.
+    if (ch === '"' && cell.length === 0) {
+      quoted = true;
+      continue;
+    }
+    cell += ch;
   }
-  if (quoted) throw new Error("Common Voice TSV contiene una celda sin cerrar.");
+  if (quoted) throw new Error("TSV contiene una celda entrecomillada sin cerrar.");
   cells.push(cell);
   return cells;
 }

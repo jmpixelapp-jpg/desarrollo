@@ -26,8 +26,6 @@ import {
 } from "./narrative-entity-mentions-adapter.js";
 import type { LiteraryHandlerContext } from "./literary-handler-context.js";
 import { understandMultilingualDocument } from "./multilingual-document-understanding.js";
-import { proposeNarrativeDialogueSpeakers } from "./narrative-dialogue-speaker-candidates.js";
-import { compareDialogueSpeakerWithPronounCandidates } from "./narrative-dialogue-reference-context.js";
 import { auditNarrativeObjectEventBatch, type NarrativeObjectEventBatchEnvelope } from "./narrative-object-event-batch-adapter.js";
 import { auditCharacterConflictInteractions, type CharacterConflictRecordInput, type CharacterConflictInteractionInput } from "./character-conflict-interaction-audit.js";
 import { adaptCharacterConflictInteractionReportToEditorialFindings } from "./character-conflict-interaction-finding-adapter.js";

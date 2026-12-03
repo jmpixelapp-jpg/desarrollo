@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA78-4-TATOEBA-CC0-REAL-INTAKE",
+  "datasetId": "tatoeba-cc0",
+  "datasetVersion": "2026-12-03",
+  "source": {
+    "url": "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+    "license": "CC0-1.0",
+    "bytes": 41873338,
+    "sha256": "57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460"
+  },
+  "intake": {
+    "acceptedDocuments": 86952,
+    "rejectedDocuments": 475361,
+    "duplicateTexts": 0,
+    "acceptedLanguageCount": 20,
+    "baseLanguageCount": 30,
+    "trainedLanguages": [
+      "bn",
+      "en",
+      "fr",
+      "ru",
+      "uk"
+    ],
+    "lowVolumeLanguages": [
+      "ar",
+      "cs",
+      "da",
+      "de",
+      "es",
+      "he",
+      "hi",
+      "it",
+      "ja",
+      "nl",
+      "no",
+      "pl",
+      "pt",
+      "sv",
+      "zh"
+    ],
+    "absentLanguages": [
+      "el",
+      "fa",
+      "id",
+      "ko",
+      "ro",
+      "ta",
+      "th",
+      "tr",
+      "vi"
+    ]
+  },
+  "holdout": {
+    "partition": "deterministic-10-percent-holdout",
+    "comparisonLanguageCount": 5,
+    "eligibleHoldoutDocuments": 8717,
+    "evaluatedDocuments": 8658,
+    "correctTop1": 8492,
+    "top1Accuracy": 0.980827,
+    "macroAverageTop1Accuracy": 0.985904,
+    "privacy": {
+      "sourceTextIncluded": false,
+      "documentIdsIncluded": false,
+      "sourceHashesIncluded": false
+    }
+  },
+  "rejectedReasons": {
+    "language-outside-30-language-catalog": 475350,
+    "possible-email-or-phone-in-text": 7,
+    "text-empty-or-too-short": 4
+  },
+  "restrictions": {
+    "trainingOnly": true,
+    "data30InventoryEffect": "none",
+    "productCorpusEffect": "none",
+    "gateEffect": "none",
+    "noThirdPartyCodeUsed": true,
+    "noExternalTextStoredInRepository": true
+  },
+  "workflow": {
+    "runId": 47043436964,
+    "result": "success",
+    "artifactId": 15690270165
+  }
+}

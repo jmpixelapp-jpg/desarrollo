@@ -107,6 +107,8 @@ export function fuseNarrativePronounContexts(input: {
     if (new Set(candidateIds).size !== candidateIds.length) {
       throw new RangeError("La referencia contiene candidatos duplicados.");
     }
+    // Candidate lists carry no ranking contract; canonicalize them for reproducible reports.
+    candidateIds.sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
 
     const assertCandidateSubset = (ids: readonly string[], label: string): Set<string> => {
       if (!Array.isArray(ids)) throw new TypeError(label + " debe ser una lista.");

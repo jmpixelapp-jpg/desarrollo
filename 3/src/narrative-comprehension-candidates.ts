@@ -66,7 +66,7 @@ export function analyzeNarrativeComprehensionCandidates(input:{
   if(dialogueEvents!==undefined&&!Array.isArray(dialogueEvents))throw new TypeError("dialogueEvents debe ser una lista de turnos anotados.");
   if(dialogueEvents!==undefined&&pronounReferences.length===0)throw new RangeError("dialogueEvents requiere referencias pronominales para enlazar.");
   if(continuityDocuments!==undefined&&!Array.isArray(continuityDocuments))throw new TypeError("continuityDocuments debe ser una secuencia documental.");
-  if(continuityDocuments!==undefined&&!continuityDocuments.some(item=>item?.snapshot?.documentId===snapshot.documentId&&item.snapshot.revision===snapshot.revision&&item.snapshot.text===snapshot.text))
+  if(continuityDocuments!==undefined&&!continuityDocuments.some(item=>item?.snapshot?.projectId===snapshot.projectId&&item.snapshot.documentId===snapshot.documentId&&item.snapshot.revision===snapshot.revision&&item.snapshot.language===snapshot.language&&item.snapshot.text===snapshot.text))
     throw new RangeError("continuityDocuments debe incluir el snapshot actual con el mismo documento, revisión y texto.");
   const narrative=analyzeNarrativeSignals({requestId:input.requestId,snapshot});
   const dialogueAttribution=identifyNarrativeDialogueAttributionCandidates({snapshot,report:narrative});

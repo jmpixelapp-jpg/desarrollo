@@ -269,7 +269,14 @@ function splitSentences(text: string): Array<{start:number; end:number}> {
   return result;
 }
 function escapeRegExpLiteral(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\function findTerms(text: string, terms: readonly string[]): Array<{term:string;start:number;end:number}> {
+  let escaped = "";
+  for (const character of value) {
+    if ("\\\\^$.*+?()[]{}|".includes(character)) escaped += "\\\\";
+    escaped += character;
+  }
+  return escaped;
+}
+function findTerms(text: string, terms: readonly string[]): Array<{term:string;start:number;end:number}> {
   const found: Array<{term:string;start:number;end:number}> = [];
   for (const term of terms) {
     const matcher = new RegExp(term, "giu");");

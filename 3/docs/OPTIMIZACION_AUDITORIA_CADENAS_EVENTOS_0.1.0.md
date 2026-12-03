@@ -20,3 +20,7 @@ La prueba sintética añade una cadena de 1.800 acontecimientos con 1.799 relaci
 ## Límites semánticos
 
 La optimización no cambia la interpretación: las relaciones temporales siguen siendo candidatas o ambiguas; correlación no se convierte en causalidad; el orden documental no establece cronología; la topología no demuestra caminos narrativos ni continuidad de identidad. Se necesita validación humana para confirmar las anotaciones.
+
+## Anclaje de procedencia
+
+La evidencia de cada arista temporal o causal debe pertenecer al mismo proyecto (validación previa) y coincidir con el documento y la revisión de al menos uno de sus acontecimientos extremos. Se rechaza evidencia de un tercer documento o de una revisión obsoleta. Esto verifica procedencia estructural, no la corrección semántica de la relación.

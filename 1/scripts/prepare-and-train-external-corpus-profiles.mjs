@@ -113,6 +113,33 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
   const requestedCoverageComplete = languagesTrained === targetLanguageCount &&
     Object.values(training.recordsByLanguage).every((count) => count > 0);
   const full30LanguageCoverage = requestedCoverageComplete && targetLanguageCount === 30;
+  const recordsPerLanguage = Object.values(training.recordsByLanguage ?? {})
+    .filter((count) => Number.isSafeInteger(count) && count > 0)
+    .sort((left, right) => left - right);
+  const totalRecordsUsed = recordsPerLanguage.reduce((sum, count) => sum + count, 0);
+  const medianRecordsPerLanguage = recordsPerLanguage.length === 0
+    ? null
+    : recordsPerLanguage.length % 2 === 0
+      ? (recordsPerLanguage[recordsPerLanguage.length / 2 - 1] +
+          recordsPerLanguage[recordsPerLanguage.length / 2]) / 2
+      : recordsPerLanguage[Math.floor(recordsPerLanguage.length / 2)];
+  const languagesAtLeast = (minimum) =>
+    recordsPerLanguage.filter((count) => count >= minimum).length;
+  const recordVolume = {
+    minimumPerLanguage: recordsPerLanguage.length > 0 ? recordsPerLanguage[0] : null,
+    medianPerLanguage: medianRecordsPerLanguage,
+    maximumPerLanguage: recordsPerLanguage.length > 0
+      ? recordsPerLanguage[recordsPerLanguage.length - 1]
+      : null,
+    averagePerLanguage: recordsPerLanguage.length > 0
+      ? Math.round((totalRecordsUsed / recordsPerLanguage.length) * 100) / 100
+      : null,
+    languagesAtLeast100: languagesAtLeast(100),
+    languagesAtLeast1000: languagesAtLeast(1000),
+    languagesAtLeast2000: languagesAtLeast(2000),
+    languagesAtLeast4000: languagesAtLeast(4000),
+    note: "descriptive volume bands only; not linguistic acceptance thresholds"
+  };
   const status = full30LanguageCoverage
     ? "prepared-and-trained"
     : requestedCoverageComplete
@@ -129,6 +156,7 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
       languagesTrained,
       requestedCoverageComplete,
       full30LanguageCoverage,
+      recordVolume,
       recordsByLanguage: training.recordsByLanguage
     },
     trainingExecuted: true,

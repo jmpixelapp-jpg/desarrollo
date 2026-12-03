@@ -73,3 +73,6 @@ powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-da
 ```
 
 El modo reutiliza el último resumen Tatoeba local, exige que el auditor lo confirme completo y sin incidencias (30 idiomas, sin checkpoints parciales), compara conteos y hashes por idioma/archivo y después reconstruye manifiesto, lector, DATA-147 y perfil combinado. No realiza solicitudes HTTP a Tatoeba. El `-Overwrite` opcional reemplaza TSV Common Voice y artefactos de salida cuando ya existen; en modo `-ReuseExistingTatoeba` nunca borra los archivos Tatoeba que se reutilizan. `-Resume` es incompatible con este modo. Si se eligió un `-OutputRoot` personalizado al principio, debe repetirse la misma ruta.
+
+
+Guía específica del modo de reuso con puertas de auditoría y sin red: [DATA-160](DATA_160_TATOEBA_REUSE_FOR_LOCAL_TOPUPS.md).

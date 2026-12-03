@@ -15,3 +15,16 @@ test("keeps missing event context explicit",()=>{const empty={...storyline,event
 test("rejects project mismatch",()=>{assert.throws(()=>run({cycleAudit:{...cycles,projectId:"other"}}),/mismo proyecto/u);});
 test("rejects impact pointing to absent event",()=>{const bad={...storyline,characterImpacts:[impact("bad","missing","a","b")]};assert.throws(()=>run({storyline:bad}),/Impacto storyline inválido/u);});
 test("returns immutable trace collections",()=>{const r=run();assert.ok(Object.isFrozen(r));assert.ok(Object.isFrozen(r.relationTraces));assert.ok(Object.isFrozen(r.cycleTraces));});
+
+test("indexes repeated entity contexts without duplicating one event's evidence",()=>{
+ const repeated={...storyline,events:[ev("repeat",["a","a"],"d-repeat")],characterImpacts:[]};
+ const report=run({storyline:repeated});
+ assert.deepEqual(report.relationTraces[0].leftContext.eventIds,["repeat"]);
+ assert.equal(report.relationTraces[0].leftContext.eventEvidence.length,1);
+});
+test("preserves large cross-document event contexts through the entity index",()=>{
+ const extra=Array.from({length:1200},(_,i)=>ev("extra-"+i,["a"],"extra-doc-"+i));
+ const report=run({storyline:{...storyline,events:[...storyline.events,...extra]}});
+ assert.equal(report.relationTraces[0].leftContext.eventIds.length,1202);
+ assert.equal(report.relationTraces[0].leftContext.eventEvidence.length,1202);
+});

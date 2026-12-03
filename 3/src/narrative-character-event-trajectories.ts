@@ -39,6 +39,18 @@ export function buildNarrativeCharacterEventTrajectories(input:{
       item.report.projectId!==continuity.projectId||item.report.documentId!==item.documentId||
       item.report.revision!==item.revision||!Array.isArray(item.report.links)||byDocument.has(item.documentId))
       throw new RangeError("Cada informe de enlaces debe ser único y coincidir con proyecto, documento y revisión.");
+    for(const link of item.report.links){
+      if(!link||typeof link.eventId!=="string"||!link.eventId.trim()||
+        (link.status!=="candidate"&&link.status!=="ambiguous")||
+        link.semanticRole!=="not-assessed"||
+        !["human-authored","synthetic-test","unspecified"].includes(link.annotationOrigin)||
+        !link.eventEvidence||!link.mentionEvidence||
+        link.eventEvidence.projectId!==continuity.projectId||
+        link.eventEvidence.documentId!==item.documentId||link.eventEvidence.revision!==item.revision||
+        link.mentionEvidence.projectId!==continuity.projectId||
+        link.mentionEvidence.documentId!==item.documentId||link.mentionEvidence.revision!==item.revision)
+        throw new RangeError("Un enlace contiene evidencia fuera del proyecto, documento o revisión declarados.");
+    }
     byDocument.set(item.documentId,item.report);
   }
   const entityIds=new Set<string>();

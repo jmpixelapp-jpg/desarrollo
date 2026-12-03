@@ -15,3 +15,5 @@ El objeto debe incluir \`projectId\`, \`documentId\`, \`revision\`, \`language\`
 El CLI acepta un snapshot individual, un array de snapshots o un objeto con \`snapshots\` / \`documents\`. Cada documento se interpreta por separado y conserva su proyecto, ID, revisión, idioma y evidencias. El informe de lote agrega métricas por idioma sin fusionar identidades ni inferir continuidad entre documentos.
 
 En lotes, `byLanguage` agrega también `narrativeSentences`, `narrativeSignals` y `narrativeEventCandidates` del motor narrativo de 30 idiomas, sin consolidar personajes ni eventos entre documentos.
+
+Los totales por idioma también incluyen `temporalRelationCandidates`, `unresolvedTemporalCues` y `ambiguousTemporalRelations`, para que el resumen no oculte marcadores sin referente o enlaces temporales ambiguos.

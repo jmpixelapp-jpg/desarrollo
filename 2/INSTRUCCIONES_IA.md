@@ -1,8 +1,18 @@
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
-## DATA-114 — cola CJK con evidencia independiente por tag (3 de diciembre de 2026)
+## DATA-114 — cola CJK con evidencia independiente por tag integrada (3 de diciembre de 2026)
 
-Trabajo en `area2/data114-cjk-review-by-tag`. El minero conserva el agregado por idioma y añade `byTag` para cada tag CJK registrado. La cola de revisión conserva candidatos y evidencia train/holdout por variante; comprueba sumas tag→idioma→total. Se mantiene el mismo split documental SHA-256, la separación de canales n-grama/ICU y la prohibición de inserción automática. Pruebas específicas para la misma superficie en `zh-Hans` y `zh-Hant` con evidencias distintas. CI pendiente; no contar como integrado hasta que finalicen Área 2→3 y transversal.
+DATA-114 está integrado en `main` mediante PR #113; commit `be26e85ad022cd92d4b40ded335a1d35cf654001`. La PR #112 se cerró como propuesta sustituida al actualizar la rama sobre el `main` más reciente.
+
+- Minería real: 13 tags/415 documentos; zh 283 (233 train/50 holdout), ja 66 (58/8), th 66 (46/20); total 337 train/78 holdout.
+- El agregado por idioma base produce 43 candidatos n-grama y 179 ICU whole-word. Al aplicar mínimos independientemente por tag, las sumas bajan a 16 y 21, respectivamente. Son canales y recuentos separados, no candidatos únicos combinados.
+- `mine-cjk-residual-candidates.mjs` conserva `languages` y añade `byTag`; la cola preserva la evidencia y los estados `pending-native-linguistic-review` por variante.
+- Área 2→3 #47160757751: `success`; Área 2 1.143/1.143, Área 3 2.303/2.303, integración 16/16.
+- Transversal #47160757639: `success`; Área 1 1.965/1.965, Área 2 1.143/1.143, Área 3 2.303/2.303, integración 23/23.
+- Informe agregado sin superficies ni IDs: `reports/data114-cjk-candidate-review-by-tag-ci.json`; ficha: `docs/DATA_114_CJK_REVIEW_EVIDENCE_BY_VARIANT_TAG.md`.
+
+No hay promoción automática al léxico; aprobaciones = 0. La recurrencia regional no demuestra validez lingüística. Se mantienen 0/30 G-DATA-30 y 0/30 G-EXTRACT-30; los escritos de origen siguen siendo asistidos por IA, no humanos certificados ni gold.
+
 
 ## DATA-113 — diagnóstico regional y CJK integrado en main (3 de diciembre de 2026)
 

@@ -26,3 +26,8 @@ test("rejects reference-chain reports and claim graphs beyond budgets",()=>{
  const claims=Array.from({length:100_001},(_,i)=>claim("c"+i,"s"+i,"t"+i));
  assert.throws(()=>audit(claims),/100\.000 afirmaciones/u);
 });
+
+test("handles a long acyclic chain without rescanning every edge for each component",()=>{
+ const links=Array.from({length:12_000},(_,i)=>claim("chain-"+i,"node-"+i,"node-"+(i+1)));
+ const r=audit(links);assert.equal(r.cycles.length,0);assert.equal(r.counts.uniqueClaims,12_000);
+});

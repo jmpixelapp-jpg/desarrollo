@@ -22,3 +22,36 @@ test("keeps correlation separate from causal edges",()=>{const r=run();assert.eq
 test("records cross-document transitions from endpoint documents",()=>{const r=run();assert.equal(r.counts.crossDocumentTemporalEdges,2);assert.equal(r.counts.crossDocumentCausalEdges,2);});
 test("reports branching without inventing paths",()=>{const r=run();assert.equal(r.nodes.find(x=>x.eventId==="b").temporalBranching,"converging");assert.equal(r.nodes.find(x=>x.eventId==="b").causalBranching,"single-path");});
 test("rejects missing edge endpoints",()=>{const bad={...storyline,causalEdges:[{...storyline.causalEdges[0],effectEventId:"missing"}]};assert.throws(()=>run(bad),/Arista causal inválida/u);});
+
+test("reports temporal directed cycles without treating them as confirmed chronology",()=>{
+ const cyclic={...storyline,temporalEdges:[
+  {relationId:"t-a-b",fromEventId:"a",toEventId:"b",relation:"after",status:"candidate",referenceEventCandidateIds:["a"],evidence:evidence("doc-2","después")},
+  {relationId:"t-b-a",fromEventId:"b",toEventId:"a",relation:"after",status:"ambiguous",referenceEventCandidateIds:["b"],evidence:evidence("doc-1","antes")}
+ ]};
+ const report=run(cyclic);
+ assert.equal(report.counts.temporalCycleComponents,1);
+ assert.equal(report.counts.eventsInTemporalCycles,2);
+ assert.deepEqual(report.temporalCycleComponents[0].eventIds,["a","b"]);
+ assert.equal(report.temporalCycleComponents[0].status,"structural-cycle-review-only");
+});
+test("reports causal feedback cycles separately from temporal cycles",()=>{
+ const cyclic={...storyline,causalEdges:[
+  {linkId:"c-a-b",causeEventId:"a",effectEventId:"b",relation:"causes",status:"supported",evidence:evidence("doc-1","causa")},
+  {linkId:"c-b-a",causeEventId:"b",effectEventId:"a",relation:"contributes-to",status:"ambiguous",evidence:evidence("doc-2","efecto")},
+  {linkId:"c-a-c",causeEventId:"a",effectEventId:"c",relation:"correlates-with",status:"supported",evidence:evidence("doc-1","correlación")}
+ ]};
+ const report=run(cyclic);
+ assert.equal(report.counts.causalCycleComponents,1);
+ assert.equal(report.counts.eventsInCausalCycles,2);
+ assert.equal(report.causalCycleComponents[0].edgeIds.length,2);
+ assert.equal(report.temporalCycleComponents.length,0);
+ assert.equal(report.causalCycleComponents[0].edgeIds.includes("c-a-c"),false);
+});
+test("reports self-loop annotations as review-only cycle components",()=>{
+ const cyclic={...storyline,temporalEdges:[
+  {relationId:"t-self",fromEventId:"a",toEventId:"a",relation:"after",status:"candidate",referenceEventCandidateIds:["a"],evidence:evidence("doc-1","después")}
+ ]};
+ const report=run(cyclic);
+ assert.deepEqual(report.temporalCycleComponents[0].eventIds,["a"]);
+ assert.deepEqual(report.temporalCycleComponents[0].edgeIds,["t-self"]);
+});

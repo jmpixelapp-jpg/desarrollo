@@ -40,6 +40,8 @@ CI Area 2-3 [47074912358](https://github.com/jmpixelapp-jpg/desarrollo/actions/r
 | ja | 2.340 | 6.574 | 610,97 | 2.054 (87,8 %) | 894 | 286 |
 | th | 1.402 | 12.889 | 772,54 | 1.177 (84,0 %) | 859 | 225 |
 
+Las métricas de referencia de esta tabla corresponden al lote previo de 412 documentos CJK, anterior a DATA-107. La base integrada actual contiene 415 documentos CJK (zh 283, ja 66, th 66); se debe regenerar el informe con el CI de `area2/data109-cjk-whole-word-audit-after-data107` antes de tratar las tablas como actuales.
+
 El auditor no encontró tramos sin ninguna palabra ICU solapada (0 uncovered en los tres idiomas). Esto **no** significa que cada palabra ICU sea una unidad morfológica correcta: el resultado solo demuestra que el segmento puede cubrirse con tokens de palabra del segmentador ICU sin perder offsets. La cobertura completa de varios tokens es especialmente frecuente, por lo que el siguiente experimento conserva por separado los segmentos completos y no los interpreta como una sola palabra ni como gold.
 
 Distribución de longitudes:

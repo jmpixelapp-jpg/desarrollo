@@ -46,3 +46,25 @@ test("rejects duplicate clause relation identifiers before ledger composition",(
  const x=input();x.clauseGraph.relations=[{relationId:"r1"},{relationId:"r1"}];
  assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/identificadores de relaciones/);
 });
+
+test("reports missing annotation channels per proposition without filling them",()=>{
+ const r=buildMultilingualDocumentInterpretationLedger(input());
+ const p=r.propositions[0];
+ assert.deepEqual(p.annotationCoverage,{predicateFrame:true,entityMentions:true,eventParticipants:false,clauseRelations:false,participantConcordances:false,operatorPairs:false,operatorCues:false});
+ assert.deepEqual(p.missingAnnotationChannels,["event-participants","clause-relations","participant-concordances","operator-pairs","operator-cues"]);
+});
+test("reports explicitly present operator and clause channels",()=>{
+ const x=input();
+ x.propositionFrames.propositions[0].operatorPairs=[{id:"op1"}];
+ x.propositionFrames.propositions[0].operatorCues=[{id:"cue1"}];
+ x.propositionFrames.counts.operatorPairs=1;
+ x.propositionFrames.counts.propositionsWithOperatorPairs=1;
+ x.clauseGraph.relations=[{relationId:"r1",headPropositionId:"prop1",dependentPropositionId:"prop1",relationEvidence:ev(0,3)}];
+ const r=buildMultilingualDocumentInterpretationLedger(x);
+ const p=r.propositions[0];
+ assert.equal(p.annotationCoverage.operatorPairs,true);
+ assert.equal(p.annotationCoverage.operatorCues,true);
+ assert.equal(p.annotationCoverage.clauseRelations,true);
+ assert.ok(!p.missingAnnotationChannels.includes("operator-pairs"));
+ assert.ok(!p.missingAnnotationChannels.includes("clause-relations"));
+});

@@ -1135,12 +1135,40 @@ const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (requ
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
   const report = understandMultilingualDocument(document);
+  const narrative = handlerContext.narrative;
+  let data: typeof report | (typeof report & {
+    readonly upstreamEntityMentions: NarrativeEntityMentionsAdapterResult;
+  }) = report;
+
+  // Only consume entity mentions when Folder 2 explicitly supplies its DTO.
+  // No duplicate extraction or guessed identities are introduced in Area 3.
+  if (narrative?.documentIds.includes(document.documentId) &&
+      Object.prototype.hasOwnProperty.call(narrative.payload, "entityMentionDiscovery")) {
+    const minOccurrences = request.options?.minOccurrences;
+    const entityMentions = adaptNarrativeEntityMentions({
+      requestId: request.requestId,
+      snapshot: document,
+      discovery: narrative.payload.entityMentionDiscovery,
+      ...(minOccurrences === undefined ? {} : { minOccurrences: minOccurrences as number })
+    });
+    data = Object.freeze({ ...report, upstreamEntityMentions: entityMentions });
+    if (entityMentions.status === "partial") {
+      return {
+        executionStatus: "partial" as const,
+        data,
+        warnings: [...entityMentions.warnings],
+        omissions: [...entityMentions.omissions]
+      };
+    }
+  }
+
+  handlerContext.throwIfCancelled();
   return Object.freeze({
     requestId: request.requestId,
     projectId: request.projectId,
     operation: request.operation,
     status: "complete" as const,
-    data: report,
+    data,
     warnings: Object.freeze([] as string[]),
     omissions: Object.freeze([] as string[]),
     engineVersion: report.version,

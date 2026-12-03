@@ -1,3 +1,9 @@
+# Actualización RUNTIME-30 — léxico aprobado para segmentación sin espacios — 3 de diciembre de 2026
+
+El segmentador 0.4.0 admite que el llamador proporcione entradas léxicas propias únicamente cuando cada fila acredita dos revisores distintos, evidencia y fecha UTC de aprobación nativa, variante exacta y procedencia sin corpus de terceros. Para chino, japonés y tailandés aplica coincidencia máxima sobre grafemas Unicode propios; las secuencias fuera del inventario quedan como `other` y se advierten, nunca se inventan como palabras. Los paquetes de borrador pendientes no se activan automáticamente y el fallback ICU/CLDR se conserva cuando no se aporta un léxico aprobado. Se añadieron pruebas de variantes, offsets UTF-16, precedencia de coincidencia, entradas desconocidas y rechazo de aprobaciones incompletas. Esta opción se expone en `segmentLanguageText`; aún no se conecta al procesador público de documentos ni sustituye la revisión lingüística completa.
+
+---
+
 # Actualización RUNTIME-30 — secuencias de puntuación terminal — 3 de diciembre de 2026
 
 El motor propio de oraciones agrupa signos terminales adyacentes (`？！`, `……`) como una sola frontera en escrituras sin espacios, evitando separar incorrectamente los signos y desplazar el inicio de la oración siguiente. Se añadieron regresiones para chino, japonés y tailandés con comprobación de offsets UTF-16 tras un emoji. Versiones: segmentador 0.3.4; adaptador canónico/runtime público 0.2.1. CI aprobada: Área 1 [1.937/1.937 PASS](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47083320510); integración cruzada [success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47083385744), con Área 2 1.110/1.110, Área 3 2.303/2.303 e integración real 23/23. Las tareas live de descarga Tatoeba/Common Voice fueron omitidas; no se sumaron registros reales al corpus. Detalle: [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md).

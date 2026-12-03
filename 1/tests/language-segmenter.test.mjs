@@ -567,3 +567,148 @@ test("el tokenizador no absorbe geresh/gershayim finales fuera del inventario he
   }
   assert.equal(expectedStart, startUtf16 + text.length);
 });
+
+
+function approvedLexiconEntry({ languageTag, variantTag, lemma, id }) {
+  return {
+    schemaVersion: "1.0.0",
+    entryId: id,
+    conceptId: "C_" + id.toUpperCase().replace(/[^A-Z0-9_]/gu, "_"),
+    languageTag,
+    variantTag,
+    lemma,
+    partOfSpeech: "lexeme",
+    glossEs: "entrada de prueba",
+    definitionEs: "Entrada controlada para una prueba de segmentación.",
+    authorship: "project-original-human-authored",
+    sourcePolicy: "no-third-party-dataset-used",
+    reviewStatus: "approved-native-speaker-review",
+    reviewerReferences: ["native-reviewer-a", "native-reviewer-b"],
+    reviewEvidenceReference: "review-evidence:" + id,
+    reviewedAt: "2026-12-03T00:00:00.000Z"
+  };
+}
+
+test("léxico aprobado sustituye ICU para chino con coincidencia máxima y offsets originales", () => {
+  const text = "🙂我喜欢人工智能。";
+  const startUtf16 = 200;
+  const entries = [
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "我", id: "zh-wo" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "喜欢", id: "zh-xihuan" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "人工", id: "zh-rengong" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "人工智能", id: "zh-ai" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "智能", id: "zh-zhineng" })
+  ];
+  const result = segmentLanguageText(base({
+    text, startUtf16, languageTag: "zh-Hans", approvedLexiconEntries: entries
+  }));
+  assert.equal(result.status, "complete");
+  assert.equal(result.segmenter, "project-owned");
+  assert.deepEqual(
+    result.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+    ["我", "喜欢", "人工智能"]
+  );
+  assert.ok(result.segments.some(piece => piece.kind === "symbol" && piece.text === "🙂"));
+  assert.equal(result.segments.map(piece => piece.text).join(""), text);
+  let expectedStart = startUtf16;
+  for (const piece of result.segments) {
+    assert.equal(piece.startUtf16, expectedStart);
+    assert.equal(piece.endUtf16, expectedStart + piece.text.length);
+    assert.equal(piece.text, text.slice(piece.startUtf16 - startUtf16, piece.endUtf16 - startUtf16));
+    expectedStart = piece.endUtf16;
+  }
+  assert.equal(expectedStart, startUtf16 + text.length);
+  assert.ok(result.warnings.some(warning => warning.includes("coincidencia máxima")));
+  assert.ok(result.limitations.some(limitation => limitation.includes("secuencias no cubiertas")));
+});
+
+test("léxico aprobado admite japonés y tailandés con variantes explícitas", () => {
+  const cases = [
+    {
+      languageTag: "ja-JP",
+      entries: [
+        approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "私", id: "ja-watashi" }),
+        approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "は", id: "ja-wa" }),
+        approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "本", id: "ja-hon" }),
+        approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "を", id: "ja-wo" }),
+        approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "読む", id: "ja-yomu" })
+      ],
+      text: "私は本を読む。",
+      expected: ["私", "は", "本", "を", "読む"]
+    },
+    {
+      languageTag: "th-TH",
+      entries: [
+        approvedLexiconEntry({ languageTag: "th", variantTag: "th-TH", lemma: "ภาษาไทย", id: "th-phasa" }),
+        approvedLexiconEntry({ languageTag: "th", variantTag: "th-TH", lemma: "ไม่มี", id: "th-mai" }),
+        approvedLexiconEntry({ languageTag: "th", variantTag: "th-TH", lemma: "ช่องว่าง", id: "th-chong" })
+      ],
+      text: "ภาษาไทยไม่มีช่องว่าง",
+      expected: ["ภาษาไทย", "ไม่มี", "ช่องว่าง"]
+    }
+  ];
+  for (const sample of cases) {
+    const result = segmentLanguageText(base({
+      text: sample.text, languageTag: sample.languageTag, approvedLexiconEntries: sample.entries
+    }));
+    assert.equal(result.status, "complete", sample.languageTag);
+    assert.equal(result.segmenter, "project-owned", sample.languageTag);
+    assert.deepEqual(
+      result.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+      sample.expected,
+      sample.languageTag
+    );
+    assert.equal(result.segments.map(piece => piece.text).join(""), sample.text);
+  }
+});
+
+test("léxico aprobado no adivina fronteras de unidades desconocidas", () => {
+  const entries = [
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "我", id: "zh-known" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "你", id: "zh-you" })
+  ];
+  const text = "我不认识你";
+  const result = segmentLanguageText(base({
+    text, languageTag: "zh-Hans", approvedLexiconEntries: entries
+  }));
+  assert.equal(result.status, "complete");
+  assert.deepEqual(
+    result.segments.map(piece => [piece.text, piece.kind, piece.isWordLike]),
+    [["我", "word", true], ["不认识", "other", false], ["你", "word", true]]
+  );
+  assert.ok(result.warnings.some(warning => warning.includes("no cubiertas")));
+  assert.equal(result.segments.map(piece => piece.text).join(""), text);
+});
+
+test("rechaza léxicos pendientes, sin evidencia, duplicados o de otra variante", () => {
+  const valid = approvedLexiconEntry({
+    languageTag: "zh", variantTag: "zh-Hans", lemma: "我", id: "zh-approval"
+  });
+  const pending = { ...valid, reviewStatus: "pending-native-speaker-review",
+    reviewerReferences: undefined, reviewEvidenceReference: undefined, reviewedAt: undefined };
+  const missingEvidence = { ...valid, reviewerReferences: ["only-one-reviewer"] };
+  const wrongVariant = { ...valid, variantTag: "zh-Hant" };
+  const duplicateLemma = [
+    valid,
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "我", id: "zh-duplicate" })
+  ];
+  for (const entries of [[pending], [missingEvidence], [wrongVariant], duplicateLemma]) {
+    const result = segmentLanguageText(base({
+      text: "我", languageTag: "zh-Hans", approvedLexiconEntries: entries
+    }));
+    assert.equal(result.status, "rejected");
+    assert.ok(result.error.code.startsWith("invalid-approved-lexicon") ||
+      result.error.code.startsWith("approved-lexicon"));
+  }
+});
+
+test("el léxico aprobado solo se admite en la granularidad word", () => {
+  const entry = approvedLexiconEntry({
+    languageTag: "zh", variantTag: "zh-Hans", lemma: "我", id: "zh-grapheme"
+  });
+  const result = segmentLanguageText(base({
+    text: "我。", languageTag: "zh-Hans", granularity: "sentence", approvedLexiconEntries: [entry]
+  }));
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "approved-lexicon-requires-word-granularity");
+});

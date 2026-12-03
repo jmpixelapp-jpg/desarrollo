@@ -52,6 +52,12 @@ try {
     if ($Resume -and $ReuseExistingTatoeba) {
         throw "-Resume y -ReuseExistingTatoeba son incompatibles: el modo de reutilización requiere una adquisición Tatoeba completa."
     }
+    if ($ReuseExistingTatoeba -and $Cc0Only) {
+        throw "-Cc0Only no se puede aplicar retroactivamente a Tatoeba ya adquirido; reutilice sus licencias auditadas o ejecute una adquisición nueva."
+    }
+    if ($ReuseExistingTatoeba -and $DryRun) {
+        throw "-ReuseExistingTatoeba no se combina con -DryRun; el modo de reutilización vuelve a auditar archivos privados."
+    }
 
     Write-Host "Instalando dependencias de desarrollo de Carpeta 1..."
     & npm install --prefix 1 --no-audit --no-fund

@@ -93,3 +93,14 @@ Las regresiones usan catálogos/manifiestos/TSV sintéticos. Demuestran el recha
 El importador individual Common Voice aplica ahora la misma frontera de privacidad que el importador batch: resuelve el TSV con `realpath` antes de leerlo y rechaza cualquier destino físico dentro de rutas versionadas del repositorio, salvo el espacio privado excluido de Git `1/data/external-corpus/acquired/`. La lectura streaming utiliza la ruta física ya resuelta, no vuelve a abrir el alias simbólico.
 
 La regresión crea un alias `train.tsv` fuera del repositorio que apunta a `README.md` dentro del repositorio. La importación debe fallar antes de crear el directorio de salida. La prueba se omite en Windows cuando el runner no dispone de permisos para crear symlinks; la validación de rutas de entrada en el código sigue activa en todos los hosts.
+
+
+## Validación terminal del guardián físico del TSV individual — 3 de diciembre de 2026
+
+Cambio de código probado: commit [7882ee1](https://github.com/jmpixelapp-jpg/desarrollo/commit/7882ee1ce52dec4f2f8d48e077b481f50bbafe5c).
+
+- Common Voice [#47123472988](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47123472988): **success**; 39/39 pruebas de importación, privacidad y procedencia; 9/9 pruebas del lector streaming; comprobación de ayuda de ambos importadores correcta. Incluye la regresión que bloquea un TSV enlazado físicamente a `README.md` versionado.
+- Área 1 [#47123472727](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47123472727): **success**; type-check/build, suite completa **1.938/1.938**, cero fallos y benchmarks aprobados; auditoría de recursos propios y verificación de muestras originales aprobadas.
+- Integración cruzada [#47123472703](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47123472703): **success**; builds independientes de las tres áreas; Área 1 **1.938/1.938**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303** e integración real de contratos **23/23**, todo sin fallos.
+
+**Límite de datos:** estos workflows validaron código y fixtures; las etapas de descarga/adquisición en vivo quedaron omitidas. No aumentan los paquetes Common Voice realmente importados ni convierten la adquisición temporal Tatoeba en persistencia local.

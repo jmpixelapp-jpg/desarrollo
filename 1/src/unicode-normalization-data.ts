@@ -3091,7 +3091,7 @@ export const COMBINING_CLASS_ENTRIES: readonly (readonly [number, number])[] = O
   Object.freeze([0x1E947, 230] as [number, number]),
   Object.freeze([0x1E948, 230] as [number, number]),
   Object.freeze([0x1E949, 230] as [number, number]),
-  Object.freeze([0x1E94A, 7] as [number, number]),
+  Object.freeze([0x1E94A, 7] as [number, number])
 ]);
 
 export const CANONICAL_COMPOSITION_ENTRIES: readonly (readonly [number, number, number])[] = Object.freeze([
@@ -4055,5 +4055,5 @@ export const CANONICAL_COMPOSITION_ENTRIES: readonly (readonly [number, number, 
   Object.freeze([0x16129, 0x1611F, 0x16124] as [number, number, number]),
   Object.freeze([0x16D63, 0x16D67, 0x16D69] as [number, number, number]),
   Object.freeze([0x16D67, 0x16D67, 0x16D68] as [number, number, number]),
-  Object.freeze([0x16D69, 0x16D67, 0x16D6A] as [number, number, number]),
+  Object.freeze([0x16D69, 0x16D67, 0x16D6A] as [number, number, number])
 ]);

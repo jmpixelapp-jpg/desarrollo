@@ -73,6 +73,14 @@ El runtime ejecuta el flujo completo para los 30 idiomas base. Los grafemas sigu
 
 El estado global ahora se degrada a `partial` cuando cualquier bloque no completa la recopilación de indicios lingüísticos o cuando falla la selección provisional. Antes, un bloque podía agotar el presupuesto de tokens, abstenerse por `partial-evidence` y aun así dejar el documento en `complete` si las otras granularidades terminaban correctamente. La regresión `tests/runtime-evidence-budget.test.mjs` fuerza el límite de 16.384 tokens y comprueba que las segmentaciones y puntuación sigan completas mientras el documento se declara `partial`, mantiene `und` y conserva el texto original.
 
+## Conectores ortográficos internos en la API pública — 2026-12-03
+
+Se añadió `tests/runtime-word-connectors.test.mjs` para comprobar desde `processLanguageDocument` tres familias de conectores que el tokenizador ortográfico propio ya admite: apóstrofo y guion interno en inglés, apóstrofo tipográfico y guion en francés, y ZWNJ en persa. Las pruebas verifican candidatos de palabra exactos, reconstrucción literal, locale declarado y spans UTF-16 contiguos sobre el texto fuente.
+
+El resultado acredita el comportamiento implementado de estos conectores en los ejemplos de regresión; no constituye una regla morfológica universal, una validación gold ni una adjudicación humana de todas las convenciones ortográficas. El tokenizador continúa siendo una segmentación ortográfica candidata y no analiza morfemas, clíticos ni composición léxica.
+
+CI Área 1 [#47160721685](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47160721685): type-check/build y **1.965/1.965 pruebas**, 0 fallos. Integración cruzada [#47160721620](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47160721620): Área 1 **1.965/1.965**, Área 2 **1.142/1.142**, Área 3 **2.303/2.303** e integración real **23/23**; total **5.433/5.433**, 0 fallos.
+
 ## Trazabilidad de perfiles regionales — actualización RUNTIME-97
 
 La API pública incluye en `language.runtimeProfile` el identificador estable del perfil y su versión. Para un tag base informa `policyInheritance: "base-language-exact"`; para una variante catalogada informa `"inherited-from-base-language"`. Esto hace visible que una variante como `pt-BR` conserva el tag solicitado/resuelto, pero todavía ejecuta el perfil base `pt`: no se inventan reglas regionales que aún no existen.

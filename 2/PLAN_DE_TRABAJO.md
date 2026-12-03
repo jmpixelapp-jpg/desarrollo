@@ -1679,3 +1679,14 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 **Preparación:** `npm run prepare:cjk-regional-supplement` valida cada tag contra el catálogo 30/97, deduplicación frente a DATA-30 y DATA-92–DATA-101 y ejecución real de `acquireSourceText` por documento. La ejecución integrada de CI está en curso; hasta que termine, no declarar 10/10 adquiridos.
 
 **Continuidad:** ampliar escritos propios de los 30 idiomas y cerrar los restantes tags regionales. Mantener revisión independiente de los residuos CJK; no autoañadir fragmentos al léxico. No elevar los gates ni comenzar interpretación.
+
+
+## DATA-101 / DATA-102 — CI y métricas CJK (2026-12-03)
+
+- [Área 2→3 run 47042589219](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47042589219): success; Área 2 **1.100/1.100**, Área 3 **2.303/2.303**, integración **16/16**, auditoría QA success.
+- DATA-101: 9/9 escritos CJK completos, 0 parciales; 6.299 puntos de código, 5.548 grafemas, 1.742 unidades.
+- DATA-102: 10/10 variantes completas, 0 parciales; 4.892 puntos de código, 4.632 grafemas, 1.411 unidades; deduplicación contra 2.755 documentos anteriores.
+- Minería documental sobre 386 escritos: zh 264 (219/45 train/holdout), ja 61 (53/8), th 61 (42/19). Candidatos elegibles: zh 3, ja 9, th 78. No autoañadir vocabulario; revisar los tailandeses por fragmentos.
+- Informe consolidado: `reports/data101-data102-cjk-acquisition-ci.json`. No cambian gates ni se inicia interpretación.
+
+**Siguiente:** revisión manual de las 3 propuestas zh y 9 ja; inspección de residuos y segmentación th; producir nuevos escritos donde exista evidencia de cobertura insuficiente; continuar las variantes regionales que faltan.

@@ -25,6 +25,7 @@ test("original seed corpus contains one separately authored text for each of 30 
     assert.equal(record.variantTag, record.language);
     assert.ok([...record.text].length >= 40, record.language);
     assert.equal(record.origin, "originally_composed_for_this_project");
+    assert.equal(record.authorship, "assistant-authored; human ownership and linguistic review pending");
     assert.equal(record.thirdPartySource, false);
     assert.equal(record.translatedFromAnotherSeed, false);
     assert.equal(record.acquisitionStatus, "ORIGINAL_AUTHORED_UNREVIEWED");
@@ -101,8 +102,11 @@ test("regional expansion adds all 47 remaining variant tags as original unreview
   assert.deepEqual(records.map((record) => record.variantTag).sort(), [...expectedTags].sort());
   assert.deepEqual([...manifest.variantTags].sort(), [...expectedTags].sort());
   assert.equal(new Set(records.map((record) => record.documentId)).size, 47);
+  const baseLanguageByTag = new Map(Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)
+    .flatMap(([baseLanguage, tags]) => tags.map((tag) => [tag, baseLanguage])));
   for (const record of records) {
-    assert.equal(record.language, record.variantTag.split("-")[0]);
+    assert.equal(baseLanguageByTag.get(record.variantTag), record.language,
+      "variant tag must map to the catalogued base language: " + record.variantTag);
     assert.ok([...record.text].length >= 40, record.variantTag);
     assert.equal(record.origin, "originally_composed_for_this_project");
     assert.equal(record.authorship, "assistant-authored; human ownership and linguistic review pending");

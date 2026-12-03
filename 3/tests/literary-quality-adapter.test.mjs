@@ -17,6 +17,7 @@ test("advertises only operations connected to the built-in snapshot handler regi
     "narrative-entity-recurrence",
     "narrative-assertion-recurrence",
     "narrative-perspective-audit",
+    "narrative-timeline-audit",
     "narrative-open-thread-findings",
     "editorial-prioritized-report",
     "editorial-analysis-workflow",

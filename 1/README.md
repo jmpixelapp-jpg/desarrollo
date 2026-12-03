@@ -1,3 +1,15 @@
+# Actualización de implementación — 3 de diciembre de 2026
+
+Los últimos cambios funcionales en `main` endurecen el selector de idiomas del manifiesto Common Voice (rechazo de elementos vacíos), conservan importes con divisa inicial separada por espacio Unicode en LNG-004A 0.3.3 y amplían las pruebas unitarias y de la API pública. Evidencia y límites: [bitácora de trabajo real y cierre](DIRECTIVA_TRABAJO_REAL_Y_CIERRE_2026-12-03.md).
+
+- Common Voice: [35/35 pruebas de importación, privacidad y procedencia + 7/7 del lector](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071249335).
+- Selector Common Voice y contratos de las tres áreas: [integración aprobada](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071249274).
+- Segmentador LNG-004A: Área 1 [1.924/1.924 pruebas aprobadas](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071557472), incluida la prueba de `processLanguageDocument` con Urdu, Hindi y francés.
+- La integración cruzada del cambio base del segmentador [terminó aprobada](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47071416765). Las integraciones posteriores a las ampliaciones de pruebas siguen registradas separadamente en la bitácora hasta que su ejecución finalice.
+- No se afirma nueva descarga/persistencia de corpus ni cierre lingüístico gold. Los perfiles siguen siendo estadísticos y la paridad de plataformas necesita validación específica.
+
+---
+
 ## Autorización vigente para corpus externos de entrenamiento — 2026-12-02
 
 ## DATA-155/156/157/158/159 — corpus externo de los 30 idiomas (2026-12-03)

@@ -106,7 +106,19 @@
         ],
         "exportSha256": "57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460",
         "workflowRunId": 47043436964,
-        "data30InventoryEffect": "none"
+        "data30InventoryEffect": "none",
+        "absentBaseLanguages": [
+          "el",
+          "fa",
+          "id",
+          "ko",
+          "ro",
+          "ta",
+          "th",
+          "tr",
+          "ur",
+          "vi"
+        ]
       }
     }
   ],

@@ -1740,10 +1740,10 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 
 ## DATA-106 y Common Voice v27 — estado del trabajo paralelo (3 de diciembre de 2026)
 
-- DATA-106: 97 textos en JSONL, 30 base + 67 regionales, 46.337 codepoints; preflight estructural aprobado. Falta comprobar adquisición completa y deduplicación por el preparador.
+- DATA-106: 97 textos adquiridos 97/97, 30 base + 67 regionales; deduplicación confirmada contra 2.959 documentos previos; 46.337 codepoints, 44.254 grafemas, 14.854 unidades, 2.011 sin resolver.
 - Comando reproducible: `npm --prefix 2 run prepare:original-soundscape-supplement-97`.
 - CJK: minero incluye DATA-106; esperado 425 documentos (291 zh, 67 ja, 67 th); ranking v3 agrega soporte train/holdout y diversidad contextual, siempre sin auto-inserción.
 - Common Voice v27: 27/30 idiomas base y 29 locales confirmados en snapshot oficial, 0 descargas, 0 sentencias aceptadas. No confundir catálogo con datos incorporados.
 - Nuevo importador consume `validated_sentences.tsv` y solo frases activas validadas. Auditoría de catálogo disponible; paquetes oficiales aún deben descargarse y extraerse antes del intake real.
-- Próximo gate: PR, CI suites Área 2, Área 3, QA y 1→2→3; resolver cualquier fallo y actualizar inventario solo tras adquisición completa.
+- CI aprobado en PR: Área 2 1.117/1.117, Área 3 2.303/2.303, integración 2→3 16/16 y transversal 1→2→3 success. Inventario actualizado a 3.056 escritos propios.
 

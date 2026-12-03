@@ -1,6 +1,7 @@
 import type { DocumentSnapshot, EngineFinding, OperationRequest } from "./contracts.js";
 import {
-  adaptNarrativePronounAntecedents
+  adaptNarrativePronounAntecedents,
+  type NarrativePronounAntecedentAdapterResult
 } from "./narrative-pronoun-antecedent-adapter.js";
 import {
   adaptPronounAntecedentReportToEditorialFindings

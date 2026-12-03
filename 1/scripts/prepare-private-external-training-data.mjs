@@ -141,6 +141,7 @@ export async function preparePrivateExternalTrainingData(options, dependencies =
     capturedAt,
     registryPath,
     requestTimeoutMs: dependencies.requestTimeoutMs,
+    retryBudgetMs: dependencies.retryBudgetMs,
     onPageComplete: dependencies.onPageComplete,
     onLanguageComplete: dependencies.onLanguageComplete
   });

@@ -9,7 +9,7 @@
 4. [Matriz de cobertura de idiomas](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 5. [Prueba integrada de 30 idiomas, muestras y límites](docs/RUNTIME30_INTEGRATION_TESTS.md)
 6. [Estado actual por idioma y resultados CI](ESTADO_FASE_1_30_IDIOMAS.md)
-7. [Nuevo punto de entrada RUNTIME-30](docs/LANGUAGE_DOCUMENT_RUNTIME.md), [perfiles y segmentación](docs/LANGUAGE_RUNTIME_PROFILE.md), [segmentador](docs/LANGUAGE_SEGMENTER.md), [integridad Unicode](docs/UNICODE_GRAPHEME_AUDIT.md), [offsets UTF-16](docs/BYTE_UTF16_OFFSET_MAP.md)
+7. [Nuevo punto de entrada RUNTIME-30](docs/LANGUAGE_DOCUMENT_RUNTIME.md), [política candidata de puntuación](src/language-punctuation-policy.ts), [perfiles y segmentación](docs/LANGUAGE_RUNTIME_PROFILE.md), [segmentador](docs/LANGUAGE_SEGMENTER.md), [integridad Unicode](docs/UNICODE_GRAPHEME_AUDIT.md), [offsets UTF-16](docs/BYTE_UTF16_OFFSET_MAP.md)
 8. [Puente de evidencia hacia Área 3](docs/AREA1_AREA3_JSONL_EVIDENCE_BRIDGE.md)
 9. Revisar tests y exports de src/ antes de modificar.
 

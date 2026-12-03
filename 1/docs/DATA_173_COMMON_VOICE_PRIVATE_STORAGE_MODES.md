@@ -66,3 +66,23 @@ La prueba del helper se ejecuta en Common Voice [#47069944607](https://github.co
 
 ### Delegación al helper compartido — 2026-12-03
 El generador de manifiestos Common Voice dejó de mantener su propia copia del creador de directorios y delega ahora en `ensurePrivateOutputDirectory` del intake Tatoeba. Así los manifiestos, datasets y modelos comparten exactamente la misma validación física y creación nivel a nivel.
+
+## Allowlist de locale exacto de extremo a extremo — 2026-12-03
+
+La protección ya no termina en los dos importadores. El flujo completo de auditoría y consumo Common Voice exige paquete base exacto y bloquea variantes regionales o paquetes sin identidad de dataset oficial:
+
+- **Auditor de corpus:** valida el catálogo local (release 27.0/CC0, bases únicas, locale igual a languageBase, ID y URL del dataset); cada resumen debe declarar sourceLocale igual a languageBase y coincidir con el ID/URL oficial. Cada JSONL debe conservar esa misma identidad.
+- **Generador del manifiesto maestro:** rechaza resultados del auditor con locale regional, campos de identidad ausentes o ID/URL mal formados. No produce un manifiesto degradado con esos datos.
+- **Lector streaming:** exige locale exacto en cada entrada Common Voice, identidad de paquete obligatoria y coherencia con el catálogo oficial antes de verificar hashes o exponer registros. Los registros individuales deben coincidir con el sourceLocale, ID y URL del manifiesto.
+
+### Regresiones y evidencia CI
+
+- Se añadieron pruebas para: resumen de auditoría ta-IN con un ID oficial; metadatos del generador con pt-BR o sin ID; manifiesto de consumo con locale regional/sin identidad; y catálogo local manipulado para cambiar pt a pt-BR.
+- Common Voice batch e integridad [#47073617357](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617357): **38/38 PASS**, 0 fallos.
+- Lector streaming dentro del mismo workflow: **9/9 PASS**, 0 fallos.
+- Área 1 [#47073617274](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617274): **1.930/1.930 PASS**, type-check/build y benchmarks aprobados.
+- Integración cruzada [#47073617305](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617305): **success**, builds de las tres áreas; Área 1 **1.930/1.930**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303** e integración de contratos **23/23**.
+
+### Límite de alcance
+
+Las regresiones usan catálogos/manifiestos/TSV sintéticos. Demuestran el rechazo de variantes en la cadena de confianza, no una descarga Common Voice ni un aumento de transcripciones importadas. El número de paquetes Common Voice realmente importados por el propietario no se incrementa con esta CI.

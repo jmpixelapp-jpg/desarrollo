@@ -942,3 +942,39 @@ test("does not match Italian accented connectives inside larger words or across 
  assert.equal(report.propositionCandidates.length,1);
  assert.equal(report.propositionCandidates[0].clauseRelation,"independent");
 });
+
+
+test("adds conservative Dutch finite, postverbal niet, modal and clause candidates",()=>{
+ const negativeText="Mara werkt niet.";
+ const negative=interpretMultilingualText(snap(negativeText,"nl"));
+ assert.equal(negative.findings.length,1);
+ assert.equal(negative.findings[0].status,"supported");
+ assert.equal(negative.findings[0].ruleId,"DUTCH_POSTVERBAL_NIET_NEGATION_CANDIDATE_V1");
+ assert.equal(negative.findings[0].predicateEvidence.excerpt,"werkt");
+ assert.equal(negative.propositionCandidates.length,1);
+ assert.equal(negative.propositionCandidates[0].polarity,"negative");
+
+ const modalText="Mara kan niet komen.";
+ const modal=interpretMultilingualText(snap(modalText,"nl"));
+ assert.equal(modal.modalFindings.length,1);
+ assert.equal(modal.modalFindings[0].modalityEvidence.excerpt,"kan");
+ assert.equal(modal.modalFindings[0].predicateEvidence.excerpt,"komen");
+ assert.equal(modal.propositionCandidates.length,1);
+ assert.equal(modal.propositionCandidates[0].predicateEvidence.excerpt,"komen");
+ assert.equal(modal.propositionCandidates[0].polarity,"negative");
+
+ const coordinated=interpretMultilingualText(snap("Mara werkt en Lena leest.","nl"));
+ assert.equal(coordinated.propositionCandidates.length,2);
+ assert.deepEqual(coordinated.propositionCandidates.map(x=>x.clauseRelation),["independent","coordinated"]);
+ const subordinate=interpretMultilingualText(snap("Mara werkt omdat Lena leest.","nl"));
+ assert.deepEqual(subordinate.propositionCandidates.map(x=>x.clauseRelation),["independent","subordinate"]);
+ assert.equal(subordinate.propositionCandidates[1].connectiveEvidence.excerpt,"omdat");
+});
+
+test("does not infer Dutch postverbal negation across an intervening adverb",()=>{
+ const report=interpretMultilingualText(snap("Mara werkt vandaag niet.","nl"));
+ assert.equal(report.findings.length,1);
+ assert.equal(report.findings[0].status,"insufficient-evidence");
+ assert.equal(report.findings[0].polarity,"unresolved");
+ assert.equal(report.findings[0].predicateEvidence,undefined);
+});

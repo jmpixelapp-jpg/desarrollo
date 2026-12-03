@@ -108,3 +108,18 @@ test("preserves French donc as an ambiguous lexical candidate instead of selecti
  assert.ok(donc.some(c=>c.kind==="causal"));
  assert.ok(donc.every(c=>c.status==="lexical-candidate-not-clause-relation"));
 });
+
+
+test("preserves context-dependent temporal and concessive readings as parallel candidates",()=>{
+ const en=scanMultilingualConnectiveCandidates(snap("en","Since dawn, I waited. I waited while she worked."));
+ assert.ok(en.candidates.some(c=>c.lexeme.toLowerCase()==="since"&&c.kind==="causal"));
+ assert.ok(en.candidates.some(c=>c.lexeme.toLowerCase()==="since"&&c.kind==="temporal"));
+ assert.ok(en.candidates.some(c=>c.lexeme.toLowerCase()==="while"&&c.kind==="temporal"));
+ assert.ok(en.candidates.some(c=>c.lexeme.toLowerCase()==="while"&&c.kind==="concessive"));
+ const fr=scanMultilingualConnectiveCandidates(snap("fr","Alors que je lis, il écrit."));
+ assert.ok(fr.candidates.some(c=>c.lexeme.toLowerCase()==="alors que"&&c.kind==="temporal"));
+ assert.ok(fr.candidates.some(c=>c.lexeme.toLowerCase()==="alors que"&&c.kind==="concessive"));
+ const pt=scanMultilingualConnectiveCandidates(snap("pt","Enquanto ela lê, ele escreve."));
+ assert.ok(pt.candidates.some(c=>c.lexeme.toLowerCase()==="enquanto"&&c.kind==="temporal"));
+ assert.ok(pt.candidates.some(c=>c.lexeme.toLowerCase()==="enquanto"&&c.kind==="concessive"));
+});

@@ -2149,3 +2149,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La concordancia evento-marco ahora limita el total agregado de participantes entre todas las proposiciones, no solo el tamaño individual de cada marco. Se añadió una regresión de dos proposiciones que exceden juntas el presupuesto.
 - La auditoría de ciclos dejó de filtrar todas las aristas por cada componente fuertemente conexo: ahora asigna cada nodo a su componente y distribuye las aristas internas en una sola pasada, reduciendo esa fase de O(V·E) a O(V+E), más ordenaciones.
 - Se añadió una regresión con una cadena acíclica larga para proteger el comportamiento escalable. Pruebas aún pendientes de ejecución.
+
+### 2026-12-03 — indexación de concordancia evento-marco
+
+- La concordancia buscaba los participantes del marco recorriendo el inventario completo de una proposición por cada participante de evento. En el peor caso, esto podía escalar cuadráticamente.
+- Se sustituyó la búsqueda anidada por un índice hash de evidencia exacta y propositionId, construido durante la validación de los marcos. La búsqueda pasa a coste esperado O(F+E), manteniendo colisiones de spans como ambigüedad explícita y sin elegir arbitrariamente.
+- Se añadió una regresión para spans duplicados que deben permanecer sin resolver.

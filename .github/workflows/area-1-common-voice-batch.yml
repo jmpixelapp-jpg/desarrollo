@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "1/package.json"
       - "1/scripts/import-common-voice-transcripts.mjs"
       - "1/scripts/import-common-voice-batch.mjs"
       - "1/scripts/create-common-voice-batch-manifest.mjs"
@@ -14,6 +15,7 @@ on:
       - ".github/workflows/area-1-common-voice-batch.yml"
   pull_request:
     paths:
+      - "1/package.json"
       - "1/scripts/import-common-voice-transcripts.mjs"
       - "1/scripts/import-common-voice-batch.mjs"
       - "1/scripts/create-common-voice-batch-manifest.mjs"
@@ -47,7 +49,7 @@ jobs:
 
       - name: Run Common Voice import regression suites
         working-directory: 1
-        run: node --test tests/common-voice-transcript-import.test.mjs tests/common-voice-batch-import.test.mjs tests/common-voice-manifest-template.test.mjs
+        run: npm run verify:common-voice-import --prefix 1
 
       - name: Check both importer CLIs
         working-directory: 1

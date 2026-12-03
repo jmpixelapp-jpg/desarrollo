@@ -3,7 +3,12 @@
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
 Versión de esquema: 1.0.0  
-Motor LNG-004A 0.4.3: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; ICU/CLDR solo para palabras zh, ja y th cuando no se aporta léxico propio aprobado y el host dispone de Intl.Segmenter. Si el host no lo dispone, el motor conserva las secuencias sin clasificar como other y devuelve partial. Sin dependencias de ejecución externas.
+Motor LNG-004A 0.4.5: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; ICU/CLDR solo para palabras zh, ja y th cuando no se aporta léxico propio aprobado y el host dispone de Intl.Segmenter. Si el host no lo dispone, el motor conserva las secuencias sin clasificar como other y devuelve partial. Sin dependencias de ejecución externas. Las claves de léxico aprobado usan Unicode Full Case Folding 18.0.0 (C/F y overrides Turkic T), sin normalizar el texto fuente ni desplazar offsets.
+
+## Unicode Full Case Folding 18.0.0 — LNG-004B 0.4.5
+La comparación del trie se basa en las tablas UCD `CaseFolding.txt` fijadas en `data/reference/ucd/18.0.0`. El generador `scripts/generate-unicode-case-fold-data.mjs` reproduce `src/unicode-case-fold-data.ts` y ofrece `--check`. Usa mapeos completos C/F y los dos overrides T de turco; no delega la equivalencia de claves a `toLocaleLowerCase` ni a ICU/CLDR.
+
+Como el plegado completo puede expandir un grafema (`ß`→`ss`, `ﬃ`→`ffi`), el trie primero pliega el lema completo y segmenta después sus claves. La entrada se pliega por grafema fuente, agrupando todas las claves generadas; una coincidencia solo se confirma al final del grafema original. Los fragmentos emitidos y todos los offsets UTF-16 siguen siendo slices literales de la fuente.
 
 ## Objetivo
 Separar texto canónico en grafemas, palabras u oraciones, conservando el texto literal y offsets UTF-16 absolutos. No modifica el manuscrito, normaliza ni translitera.

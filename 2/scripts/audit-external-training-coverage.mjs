@@ -622,6 +622,126 @@ function buildExternalSourceCoverageMatrix(targetCatalog,tatoeba,commonVoice,com
  };
 }
 
+function verifyHeldCandidateSources(untrusted,expectedLanguages){
+ if(!Array.isArray(untrusted))fail("candidateSources debe ser una lista; no puede ocultar candidatos con esquema inválido.");
+ const expectedLanguageSet=new Set(expectedLanguages);
+ const seen=new Set();
+ return untrusted.map((item,index)=>{
+  if(!isPlainRecord(item)||typeof item.candidateId!=="string"||
+     !/^[a-z0-9][a-z0-9-]{2,80}$/u.test(item.candidateId)||
+     seen.has(item.candidateId))fail("candidateSources contiene un candidato inválido o duplicado (entrada "+index+").");
+  seen.add(item.candidateId);
+  if(item.candidateId!=="mc4-multilingual-c4"||
+     item.displayName!=="Multilingual C4 (mC4)"||
+     item.sourceApprovalStatus!=="candidate-hold") {
+   fail("mC4 debe seguir identificado como candidato no aprobado.");
+  }
+  const baseLanguages=uniqueKnown(item.candidateBaseLanguages,expectedLanguageSet,"los idiomas base del candidato mC4");
+  const expectedCandidateLanguages=["el","fa","id","ko","ro","ta","th","tr","ur","vi"];
+  if(baseLanguages.join("|")!==expectedCandidateLanguages.join("|")) {
+   fail("mC4 debe conservar solo los 10 idiomas candidatos verificados contra el catálogo 30/30.");
+  }
+  if(!Array.isArray(item.targetVariantTags)||item.targetVariantTags.length!==0||
+     item.exactTargetTagEvidenceAvailable!==false) {
+   fail("mC4 no aporta evidencia de variante regional exacta y no puede reclamar tags objetivo.");
+  }
+  const catalogue=item.catalogueEvidence;
+  if(!isPlainRecord(catalogue)||
+     catalogue.provider!=="TensorFlow Datasets"||
+     catalogue.variantName!=="multilingual"||
+     catalogue.configuredLanguageCount!==101||
+     catalogue.commonCrawlDumpCount!==86||
+     catalogue.catalogueSize!=="38.49 TiB"||
+     catalogue.snapshotDate!=="2026-12-03") {
+   fail("el snapshot mC4 debe identificar exactamente la configuración multilingual observada y su fecha.");
+  }
+  let catalogueUrl;
+  try{catalogueUrl=new URL(catalogue.datasetUrl);}catch{fail("la URL de catálogo TFDS de mC4 no es válida.");}
+  if(catalogueUrl.protocol!=="https:"||catalogueUrl.hostname!=="github.com"||
+     catalogueUrl.pathname!=="/tensorflow/datasets/blob/master/docs/catalog/c4.md"||
+     catalogueUrl.search||catalogueUrl.hash) {
+   fail("mC4 requiere la URL HTTPS exacta del catálogo TensorFlow Datasets.");
+  }
+  const hosted=item.hostedComparisonReference;
+  if(!isPlainRecord(hosted)||
+     hosted.provider!=="Hugging Face"||
+     hosted.licenseLabel!=="ODC-BY"||
+     hosted.variantRelationship!=="separate-hosted-representation-not-asserted-identical-to-tfds-mc4") {
+   fail("la ficha Hugging Face debe quedar separada de la configuración TFDS y limitar la afirmación de licencia.");
+  }
+  let hostedUrl,termsUrl;
+  try{hostedUrl=new URL(hosted.datasetUrl);}catch{fail("la referencia Hugging Face de mC4 no es válida.");}
+  try{termsUrl=new URL(item.commonCrawlTermsUrl);}catch{fail("la URL de términos Common Crawl no es válida.");}
+  if(hostedUrl.protocol!=="https:"||hostedUrl.hostname!=="huggingface.co"||
+     hostedUrl.pathname!=="/datasets/allenai/c4"||hostedUrl.search||hostedUrl.hash||
+     termsUrl.protocol!=="https:"||termsUrl.hostname!=="commoncrawl.org"||
+     termsUrl.pathname!=="/terms-of-use"||termsUrl.search||termsUrl.hash) {
+   fail("mC4 requiere enlaces HTTPS oficiales al catálogo alojado y a los términos Common Crawl.");
+  }
+  if(item.datasetLevelLicenseScope!=="huggingface-card-only-not-per-document-rights"||
+     item.rightsReviewStatus!=="hold-per-document-rights-review"||
+     item.privacyReviewStatus!=="hold-project-wide-pii-and-sensitive-content-audit"||
+     item.attributionReviewStatus!=="hold-source-level-attribution-review"||
+     item.commonCrawlTermsReviewStatus!=="pending-review"||
+     item.perDocumentRightsVerified!==false||
+     item.documentLevelProvenanceVerified!==false||
+     item.projectPrivacyAuditPassed!==false||
+     item.attributionAuditPassed!==false||
+     item.commonCrawlTermsReviewed!==false) {
+   fail("mC4 debe permanecer en hold hasta demostrar derechos y procedencia por documento y completar las revisiones.");
+  }
+  if(item.ingestEligible!==false||item.trainingEligible!==false||item.productEligible!==false||
+     item.importedDocuments!==0||item.acceptedDocuments!==0||
+     item.exactTagDocumentCount!==0||item.targetTagDocumentCountsAvailable!==false) {
+   fail("mC4 no puede estar ingerido, aprobado para entrenamiento/producto ni reclamar conteos de tag mientras siga en hold.");
+  }
+  if(typeof item.holdReason!=="string"||item.holdReason.trim().length<40) {
+   fail("mC4 debe explicar por qué los derechos y la privacidad siguen pendientes.");
+  }
+  return {
+   candidateId:item.candidateId,
+   displayName:item.displayName,
+   sourceApprovalStatus:"candidate-hold",
+   catalogueEvidence:{
+    provider:catalogue.provider,
+    variantName:catalogue.variantName,
+    datasetUrl:catalogueUrl.href,
+    snapshotDate:catalogue.snapshotDate,
+    configuredLanguageCount:catalogue.configuredLanguageCount,
+    commonCrawlDumpCount:catalogue.commonCrawlDumpCount,
+    catalogueSize:catalogue.catalogueSize
+   },
+   hostedComparisonReference:{
+    provider:hosted.provider,
+    datasetUrl:hostedUrl.href,
+    licenseLabel:hosted.licenseLabel,
+    variantRelationship:hosted.variantRelationship
+   },
+   commonCrawlTermsUrl:termsUrl.href,
+   candidateBaseLanguages:baseLanguages,
+   targetVariantTags:[],
+   exactTargetTagEvidenceAvailable:false,
+   rightsReviewStatus:item.rightsReviewStatus,
+   privacyReviewStatus:item.privacyReviewStatus,
+   attributionReviewStatus:item.attributionReviewStatus,
+   commonCrawlTermsReviewStatus:item.commonCrawlTermsReviewStatus,
+   perDocumentRightsVerified:false,
+   documentLevelProvenanceVerified:false,
+   projectPrivacyAuditPassed:false,
+   attributionAuditPassed:false,
+   commonCrawlTermsReviewed:false,
+   ingestEligible:false,
+   trainingEligible:false,
+   productEligible:false,
+   importedDocuments:0,
+   acceptedDocuments:0,
+   exactTagDocumentCount:0,
+   targetTagDocumentCountsAvailable:false,
+   holdReason:item.holdReason
+  };
+ });
+}
+
 export async function auditExternalTrainingCoverage({
  registryPath=DEFAULT_EXTERNAL_REGISTRY,
  tatoebaDistributionReportPath=DEFAULT_TATOEBA_LANGUAGE_DISTRIBUTION_REPORT,
@@ -636,6 +756,7 @@ export async function auditExternalTrainingCoverage({
  const targetTags=targetCatalog.targets.map(item=>item.languageTag).sort();
  if(expectedLanguages.length!==30||targetTags.length!==97)fail("el catálogo debe ser 30/97.");
  const registry=await readRegistry(resolve(registryPath));
+ const heldCandidateSources=verifyHeldCandidateSources(registry.candidateSources??[],expectedLanguages);
  const tatoebaDistributionReport=await readTatoebaLanguageDistribution(resolve(tatoebaDistributionReportPath));
  const byId=new Map(registry.sources.map(source=>[source.datasetId,source]));
  if(byId.size!==registry.sources.length)fail("el registro contiene datasetId duplicados.");
@@ -676,6 +797,7 @@ export async function auditExternalTrainingCoverage({
   generatedAt:new Date().toISOString(),
   target:{baseLanguageCount:expectedLanguages.length,targetVariantCount:targetTags.length},
   sources:[tatoebaCoverage,commonVoiceCoverage,commonCorpusCoverage],
+  heldCandidateSources,
   sourceCoverageMatrix,
   combinedCoverage:{
    representedBaseLanguages:[...representedBaseLanguages].sort(),missingBaseLanguages:missingCombinedLanguages,

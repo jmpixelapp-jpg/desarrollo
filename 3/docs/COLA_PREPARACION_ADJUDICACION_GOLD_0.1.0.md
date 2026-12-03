@@ -21,3 +21,9 @@ Cinco pruebas sintéticas cubren juicio insuficiente, desacuerdo, acuerdo no adj
 ### Validación defensiva de entradas
 
 La cola rechaza referencias, etiquetas o IDs vacíos o duplicados, tareas y spans inválidos, y estados de acuerdo incompatibles con el número de anotadores o etiquetas reportados. Esta consistencia estructural no autentica a los revisores ni convierte las etiquetas en gold.
+
+### Conflictos dentro de una misma referencia
+
+La cola conserva `conflictingAnnotatorReferences` y `hasWithinAnnotatorLabelConflict` que aporta la auditoría de desacuerdos. Así el adjudicador puede distinguir un caso en el que una misma referencia produjo etiquetas incompatibles de un desacuerdo exclusivamente entre referencias diferentes. Las referencias en conflicto deben pertenecer al panel de anotadores de la unidad y la bandera debe coincidir con la lista.
+
+Esta señal no permite concluir si hubo corrección, cambio de criterio o error de anotación; solo preserva una condición que requiere inspección humana. Se añaden pruebas sintéticas para la propagación del conflicto y el rechazo de referencias ajenas al panel.

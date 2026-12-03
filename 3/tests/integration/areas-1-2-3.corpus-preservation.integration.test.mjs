@@ -7,7 +7,7 @@ import {
   segmentTextDocument,
   buildCanonicalTextDocumentModel
 } from "../../../1/dist/index.js";
-import {adaptCanonicalTextDocument} from "../../../2/dist/index.js";
+import {adaptCanonicalSourceDocument} from "../../../2/dist/index.js";
 import {resolveLiteraryDocumentSnapshots} from "../../dist/literary-document-resolver.js";
 
 const area2Root = new URL("../../../2/", import.meta.url);
@@ -160,7 +160,7 @@ test("preserves one actual DATA-30 source document per base language through Are
     assert.equal(canonical.model.integrity.uncoveredUnitsUtf16, 0, language);
     assert.equal(canonical.model.text, record.text, language);
 
-    const adapted = adaptCanonicalTextDocument({model: canonical.model, language});
+    const adapted = adaptCanonicalSourceDocument({model: canonical.model, language});
     assert.notEqual(adapted.status, "rejected", language);
     const [snapshot] = await resolveLiteraryDocumentSnapshots({
       requestId: "data30-preservation-" + language,

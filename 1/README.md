@@ -1,3 +1,9 @@
+# Actualización RUNTIME-30 0.6.1 — presupuesto de análisis end-to-end hasta 1 MiB — 3 de diciembre de 2026
+
+El máximo configurable por bloque del runtime se alinea a 1 MiB en el perfil Unicode, los indicios lingüísticos y la puntuación; el valor predeterminado permanece en 256 KiB. Los adaptadores de importación canónica de texto/PDF conservan su límite independiente de 256 KiB por bloque o página. Regresión pública con un bloque de 256 KiB + 1 UTF-16: las tres granularidades y todos los perfiles completan, preservan los offsets y reconstruyen literalmente. Área 1: [workflow #47197237256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47197237256), **2.080/2.080 pruebas PASS**, type-check/build y auditoría de paquetes/muestras: success. La integración transversal está en curso; no se declara verde antes de finalizar.
+
+---
+
 # Actualización RUNTIME-30 — documentos mixtos de 30 idiomas y léxico por variante — 3 de diciembre de 2026
 
 La API pública `processLanguageDocument` ahora acepta `blockLanguageOverrides` para declarar el locale de cada bloque terminal, heredando el `languageTag` principal en los bloques no modificados. Los perfiles de escritura/dirección y puntuación se ejecutan con el locale del bloque; grafemas, palabras y oraciones conservan rangos UTF-16 absolutos y la fuente exacta. Los tipos de entrada/salida están exportados desde `src/index.ts`.

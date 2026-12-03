@@ -43,7 +43,12 @@
 - [DATA-112 — métricas de adquisición por cada tag](docs/DATA_112_PER_TAG_ACQUISITION_METRICS.md)
 - [DATA-113 — diagnóstico ortográfico regional y residuos CJK por tag](docs/DATA_113_VARIANT_AND_CJK_TAG_DIAGNOSTICS.md)
 - [DATA-114 — cola de revisión CJK por tag](docs/DATA_114_CJK_REVIEW_EVIDENCE_BY_VARIANT_TAG.md)
+- [DATA-124 — unidades de texto separadas por categoría Unicode](docs/DATA_124_UNICODE_CATEGORY_TEXT_UNITS.md)
 - [DATA-114 — cola de revisión CJK por tag regional](docs/DATA_114_CJK_REVIEW_EVIDENCE_BY_VARIANT_TAG.md)
+
+## DATA-124 — unidades de texto por categoría Unicode
+
+`source-text-units.ts` 0.7.0 separa runs numéricos, símbolos/emoji, controles Cf/Cc y grafemas no clasificados de los candidatos ortográficos. Conserva números alfanuméricos mixtos en idiomas con espacios, separa cifras en texto CJK y mantiene los spans UTF-16 y la reconstrucción exacta. Las pruebas abarcan 30 perfiles y el observador integrado. No convierte valores ni modifica las puertas empíricas. Ficha: [DATA-124](docs/DATA_124_UNICODE_CATEGORY_TEXT_UNITS.md).
 
 ## DATA-114 — cola de revisión CJK por tag integrada
 

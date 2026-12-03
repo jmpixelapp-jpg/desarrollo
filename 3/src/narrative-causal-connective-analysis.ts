@@ -68,8 +68,9 @@ function evidence(snapshot: DocumentSnapshot, start: number, end: number): TextE
 }
 function isWordCharacter(value: string): boolean { return /[\p{L}\p{M}\p{N}]/u.test(value); }
 function escapeRegExp(value: string): string {
-  const special = "\\\\^$.*+?()[]{}|";
-  return Array.from(value, character => special.includes(character) ? "\\\\" + character : character).join("");
+  const slash = String.fromCharCode(92);
+  const special = slash + "^$.*+?()[]{}|";
+  return Array.from(value, character => special.includes(character) ? slash + character : character).join("");
 }
 function isNoSpaceScript(value: string): boolean {
   return Array.from(value).some(character => {

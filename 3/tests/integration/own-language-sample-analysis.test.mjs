@@ -35,7 +35,7 @@ test("audits all 30 synthetic language samples and abstains outside implemented 
     if(row.languageCode==="en"||row.languageCode==="es"||row.languageCode==="pt"||row.languageCode==="fr"){
       const interpretation=interpretMultilingualText(snapshot);
       assert.equal(interpretation.language,row.languageCode,row.sampleId);
-      assert.equal(interpretation.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation-and-modal-candidates-and-coordinated-clause-candidates");
+      assert.equal(interpretation.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates");
     }else assert.throws(()=>interpretMultilingualText(snapshot),/negación francesa ne/u,row.sampleId);
     assert.ok(result.data.wordCount > 0, row.sampleId);
     byLanguage.set(row.languageCode, (byLanguage.get(row.languageCode) ?? 0) + 1);

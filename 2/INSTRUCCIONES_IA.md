@@ -1,3 +1,16 @@
+## PRIORIDAD ACTIVA — DATA-92 / 97 ESCRITOS ADICIONALES EN 30 IDIOMAS (2026-12-02)
+
+Se crearon **97 diarios originales** en un suplemento independiente: 30 tags base + 67 variantes regionales, un documento de dos párrafos por tag. Los textos se compusieron directamente para cada tag; el lote no usa una fuente común ni una cadena de traducción. Procedencia: asistido por IA, no humano/no gold, sin terceros.
+
+- Datos: `data/original-written-supplement-30/written-diary-supplement-30-data92.jsonl`; registro `registry.json`.
+- Preparador: `scripts/prepare-original-diary-supplement-30.mjs`; prueba automática `tests/original-diary-supplement-30.test.mjs`.
+- Comando: `npm run prepare:original-diary-supplement-30`.
+- El preparador comprueba 97 tags exactos, duplicados frente a los 1.940 textos DATA-30, procedencia, dos párrafos, adquisición completa y ausencia de filtración de texto/IDs en informe.
+- **CI integral DATA-92 pendiente** al abrir esta prioridad. No sumar todavía los 97 al inventario base de 1.940 ni publicar cobertura confirmada antes de que pase la prueba.
+- DATA-91 sigue validado: 1.940/1.940 completos; `ja` 2.943 grafemas desconocidos, `zh` 13.138, `th` 5.753. Gates y fase de interpretación sin cambios.
+
+---
+
 ## CONTINUIDAD VALIDADA — DATA-91 / REFINAMIENTO JAPONÉS (2026-12-02)
 
 DATA-91 está implementado y validado en CI. Se analizaron 40 escritos japoneses (`ja`, `ja-JP`); split FNV-1a por `documentId`: 29 train / 11 holdout. Se añadieron ocho candidatos completos: `確認`, `古い`, `小さな`, `いる`, `する`, `地図`, `場所`, `午前`. `src/source-text-units.ts` pasa a 0.6.8.

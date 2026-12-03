@@ -436,3 +436,31 @@ test("does not recognize declared abbreviations when embedded in a longer word",
   }
   assert.ok(checkedContexts >= 300, "both left- and right-embedded contexts are exercised for every abbreviation");
 });
+
+
+test("rechaza overflow de offsets absolutos antes de emitir spans de puntuación", () => {
+  const overflow = analyzeLanguagePunctuation({
+    projectId: "p",
+    documentId: "overflow",
+    revision: 1,
+    blockId: "body",
+    startUtf16: Number.MAX_SAFE_INTEGER,
+    text: ".",
+    languageTag: "en"
+  });
+  assert.equal(overflow.status, "rejected");
+  assert.equal(overflow.error.code, "source-offset-overflow");
+
+  const emptyAtSafeEdge = analyzeLanguagePunctuation({
+    projectId: "p",
+    documentId: "empty-safe-edge",
+    revision: 1,
+    blockId: "body",
+    startUtf16: Number.MAX_SAFE_INTEGER,
+    text: "",
+    languageTag: "en"
+  });
+  assert.equal(emptyAtSafeEdge.status, "complete");
+  assert.equal(emptyAtSafeEdge.source.endUtf16, Number.MAX_SAFE_INTEGER);
+  assert.equal(emptyAtSafeEdge.signals.length, 0);
+});

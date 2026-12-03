@@ -44,3 +44,26 @@ Los escritos incluidos siguen siendo material original asistido por IA para desa
 ## Pruebas
 
 `tests/audit-owned-written-corpus.test.mjs` recorre el inventario real integrado en dos modos: validación estructural y adquisición completa mediante `acquireSourceText` para cada escrito; además cubre agregación simulada aislada, duplicados de texto e ID entre carpetas, procedencia falsa, UTF-8 inválido y estado de revisión ante discordancias. Las pruebas de inventario estructural y adquisición integral corren en CI dentro del paquete de Área 2.
+
+## Resultado de CI sobre main — 3 de diciembre de 2026
+
+Commit medido: `434175ff5f34f6bd43c40068c9cb45251dacbd9e`. El modo estructural confirmó **2.989 documentos únicos**, 30 archivos JSONL, 16 familias de dataset, 30 idiomas base y 97 tags. El modo que ejecuta `acquireSourceText` procesó **2.989/2.989 completos, 0 parciales**, con 0 discrepancias de escritura y 0 de dirección.
+
+| Métrica | Resultado |
+|---|---:|
+| Puntos de código | 973.074 |
+| Grafemas | 930.195 |
+| Unidades de texto | 329.996 |
+| Grafemas no resueltos | 46.124 |
+| Documentos parciales | 0 |
+| Discrepancias de escritura/dirección | 0 / 0 |
+
+Los residuos agregados se distribuyeron así: `ja` 6.746/11.028 grafemas; `th` 13.210/17.101; `zh` 26.168/36.424. Los otros 27 códigos base presentaron cero residuos conforme al clasificador/lexicón vigente. **Cero residuos en este nivel no certifica conocimiento nativo, morfología ni semántica**; indica solo que la implementación actual no marcó grafemas como no resueltos.
+
+CI: [Área 2→3, run 47128926440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440) y [transversal, run 47128926472](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926472), ambos success. La suite de Área 2 reportó 1.135/1.135 pass; la suite transversal de Área 2 reportó 2.303/2.303 pass; las pruebas reales 2→3 reportaron 16/16 pass.
+
+Informe completo sin texto fuente, IDs ni hashes: `reports/data109-owned-written-corpus-acquisition-ci.json`.
+
+**Límite de aceptación:** todos los documentos del inventario son originales asistidos por IA/no humanos/no gold. El procesamiento 2.989/2.989 no incrementa `G-DATA-30` ni `G-EXTRACT-30` (ambos 0/30), y no desbloquea interpretación.
+
+---

@@ -469,3 +469,33 @@ test("RUNTIME-30 integrado: ejecuta los 97 tags catalogados sin fallback silenci
     }
   }
 });
+
+
+test("RUNTIME-30 integrado: informa overrides direccionales sin confundirlos con desbalance estructural", () => {
+  const source = "The displayed file is report.txt. \\u202Egpj\\u202C";
+  const document = buildCanonicalDocument({
+    tag: "en",
+    name: "nombre con override bidi",
+    text: source
+  });
+  const profile = profileUnicodeScriptAndDirection({
+    projectId: document.identity.projectId,
+    documentId: document.identity.documentId,
+    revision: document.identity.revision,
+    blockId: "language-body",
+    startUtf16: 90,
+    documentTextLengthUtf16: 90 + source.length,
+    text: source
+  });
+  assert.equal(profile.status, "complete");
+  const audit = profile.direction.controlAudit;
+  assert.equal(audit.balanced, true);
+  assert.equal(audit.overrideControlCount, 1);
+  assert.deepEqual(audit.overrideControls, [{
+    kind: "right-to-left-override",
+    startUtf16: 90 + source.indexOf("\\u202E"),
+    endUtf16: 91 + source.indexOf("\\u202E")
+  }]);
+  assert.equal(profile.source.endUtf16, 90 + source.length);
+  assert.equal(profile.direction.limitation, "not-full-unicode-bidi-resolution");
+});

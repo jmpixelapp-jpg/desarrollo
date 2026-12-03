@@ -31,6 +31,19 @@ async function firstSamplePerTag(relativePath) {
   return byTag;
 }
 
+function withoutHostSegmenter(callback) {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  if (!descriptor || descriptor.configurable !== true) {
+    throw new Error("Intl.Segmenter must be replaceable in the deterministic runtime test");
+  }
+  try {
+    Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
+    return callback();
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
+  }
+}
+
 function assertPublicRuntimeResult(row, granularity, result) {
   const tag = row.variantTag;
   const baseLanguage = row.baseLanguage ?? row.languageCode;
@@ -62,6 +75,8 @@ function assertPublicRuntimeResult(row, granularity, result) {
   assert.equal(result.source.reconstructionExact, true, label + ": reconstrucción fuente");
   assert.equal(result.document.text, row.text, label + ": fuente literal");
   assert.equal(result.segmentation[granularity].status, expectedSegmentationStatus, label + ": estado de segmentación");
+  assert.equal(result.segmentation[granularity].segmenter, "project-owned",
+    label + ": backend project-owned sin ICU/CLDR del host");
   if (requiresApprovedDictionary && granularity === "word") {
     assert.ok(result.segmentation[granularity].warnings.some(warning =>
       warning.includes("no hay léxico propio aprobado")
@@ -104,28 +119,30 @@ test("RUNTIME-97: la API pública procesa muestras de palabra y oración en los 
     "../data/own-language-packs/drafts/sentence-segmentation-97-v0.1.0/samples.jsonl"
   );
 
-  let processedDocuments = 0;
-  for (const [tag, wordRow] of wordRows) {
-    const sentenceRow = sentenceRows.get(tag);
-    assert.ok(sentenceRow, tag + ": muestra de oración presente");
-    assert.equal(wordRow.variantTag, sentenceRow.variantTag, tag + ": tag común");
-    assert.equal(wordRow.baseLanguage ?? wordRow.languageCode,
-      sentenceRow.baseLanguage ?? sentenceRow.languageCode, tag + ": base común");
-
-    for (const [granularity, row] of [["word", wordRow], ["sentence", sentenceRow]]) {
-      const outcome = processLanguageDocument({
-        projectId: "runtime-97-public-api",
-        documentId: row.sampleId,
-        revision: 1,
-        fileName: row.sampleId + ".txt",
-        bytes: new TextEncoder().encode(row.text),
-        languageTag: tag
-      });
-
-      assertPublicRuntimeResult(row, granularity, outcome);
-      processedDocuments++;
+  withoutHostSegmenter(() => {
+    let processedDocuments = 0;
+    for (const [tag, wordRow] of wordRows) {
+      const sentenceRow = sentenceRows.get(tag);
+      assert.ok(sentenceRow, tag + ": muestra de oración presente");
+      assert.equal(wordRow.variantTag, sentenceRow.variantTag, tag + ": tag común");
+      assert.equal(wordRow.baseLanguage ?? wordRow.languageCode,
+        sentenceRow.baseLanguage ?? sentenceRow.languageCode, tag + ": base común");
+  
+      for (const [granularity, row] of [["word", wordRow], ["sentence", sentenceRow]]) {
+        const outcome = processLanguageDocument({
+          projectId: "runtime-97-public-api",
+          documentId: row.sampleId,
+          revision: 1,
+          fileName: row.sampleId + ".txt",
+          bytes: new TextEncoder().encode(row.text),
+          languageTag: tag
+        });
+  
+        assertPublicRuntimeResult(row, granularity, outcome);
+        processedDocuments++;
+      }
     }
-  }
+  });
 
   assert.equal(processedDocuments, 194, "97 tags × una muestra de palabra y una de oración");
   assert.equal(EXPECTED_TAGS.size, 97, "el catálogo conserva exactamente 97 tags");

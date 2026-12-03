@@ -3586,3 +3586,15 @@ Run Área 2→3 #47051966096: los tests DATA-105 97/97, deduplicación 2.862, y 
 ### DATA-105 — cierre de suites de integración
 
 La corrección del total CJK quedó validada: Area 2-3 narrative integration #47052287520 terminó success (Área 2 1.110/1.110, Área 3 2.303/2.303, integración 16/16). Cross-area contract integration #47052287547 también terminó success; sus pasos de build, auditorías, suites e integración 1→2→3 concluyeron success. Se elevó el inventario a 2.959 escritos propios (DATA-30 separado en 1.940; suplementos 1.019). Los últimos cambios documentales de inventario y evidencia activaron una verificación final de CI.
+
+
+
+## 2026-12-03 — Common Voice v27, importación de frases únicas y ranking CJK v3
+
+- **Common Voice oficial:** se verificó en el catálogo público la entrada CC0-1.0 de 27/30 idiomas base y 29 locales concretos. `ko`, `no`, `th` figuran como no confirmados, no como ausentes. Evidencia detallada en `data/external-training-sources/common-voice-v27-locale-catalog.json` y `reports/common-voice-v27-locale-catalog-coverage.json`.
+- **Sin descarga falsa:** paquetes descargados 0; frases aceptadas 0; modelos entrenados 0. La disponibilidad en el catálogo no se reporta como datos incorporados.
+- **Importador:** `parseCommonVoiceValidatedSentencesTsv` y scanner `findCommonVoiceValidatedSentenceTsvFiles`; consume solo frases activas y validadas (`is_used=true`, `clips_count>=1`), ignora campos auxiliares y restringe carpetas al release v27.0. Nuevo comando `prepare:common-voice-validated-sentences-30`.
+- **CJK v3:** los candidatos ahora incluyen soporte documental train/holdout, diversidad de contexto lateral en recuentos y puntuación de ordenación. No revela contextos y no inserta vocabulario automáticamente.
+- **Pruebas añadidas:** selección de frases validadas, exclusión de retiradas, IDs repetidos/flags inválidos, escaneo de locales y cobertura oficial 27/30 sin reclamar descargas.
+- **Siguiente:** ejecutar tests/CI; luego continuar DATA-106 con 97 textos propios y adquisición por `acquireSourceText`.
+

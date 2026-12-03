@@ -26,7 +26,7 @@ export function auditCommonVoiceV27LocaleCatalog(catalog,targetCatalog){
        item.datasetUrl!=="https://mozilladatacollective.com/datasets/"+item.datasetId||
        item.catalogEntryUrl!==item.datasetUrl||
        !Number.isSafeInteger(item.catalogDiscoveryWorkflowRunId)||
-       !/^Common Voice Scripted Speech 27\\.0 - /u.test(item.datasetName??"")){
+       !/^Common Voice Scripted Speech 27\.0 - /u.test(item.datasetName??"")){
       throw new Error("La entrada live requiere ID de dataset, URL oficial exacta, release v27.0 y workflow de descubrimiento.");
     }
   }

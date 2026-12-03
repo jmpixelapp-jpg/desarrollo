@@ -732,7 +732,12 @@ export function segmentCanonicalDocumentLanguage(input: unknown): CanonicalDocum
       omit("segmenter-unavailable", "canonical-language-block-segmenter-unavailable", result.error.code);
       continue;
     }
-    segmenterKinds.add(result.segmenter);
+    if (result.segmenter === "project-owned+ECMAScript Intl.Segmenter") {
+      segmenterKinds.add("project-owned");
+      segmenterKinds.add("ECMAScript Intl.Segmenter");
+    } else {
+      segmenterKinds.add(result.segmenter);
+    }
     const blockWarnings = [...result.warnings];
     for (const warning of blockWarnings) warnings.add(warning);
     for (const piece of result.segments) {

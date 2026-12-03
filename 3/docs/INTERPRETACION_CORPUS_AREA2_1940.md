@@ -46,15 +46,15 @@ El artefacto `area2-written-corpus-interpretation` confirma:
 | Idiomas base cubiertos por el inventario | 30 |
 | Tags base/regionales | 97 |
 | Escritos por tag | 20 |
-| Documentos con análisis candidato (en/es/pt/fr) | 340 |
-| Documentos en abstención explícita (26 idiomas) | 1.600 |
-| Candidatos predicativos | 745 |
-| Candidatos proposicionales | 676 |
-| Hallazgos negativos candidatos | 24 |
+| Documentos con análisis candidato (en/es/pt/fr/de/it) | 480 |
+| Documentos en abstención explícita (24 idiomas) | 1.460 |
+| Candidatos predicativos | 1.006 |
+| Candidatos proposicionales | 922 |
+| Hallazgos negativos candidatos | 36 |
 | Construcciones modales candidatas | 12 |
-| Proposiciones ambiguas | 62 |
+| Proposiciones ambiguas | 77 |
 
-**Lectura correcta:** 1.940/1.940 mide procesamiento y trazabilidad del corpus, no comprensión semántica validada. Solo 340 documentos reciben análisis candidato con las reglas actuales; los otros 1.600 se abstienen porque no hay intérprete proposicional implementado para esos idiomas. El corpus es escritura original generada por el asistente, no corpus humano, no revisado por hablantes y no gold. Las cifras son salidas de reglas experimentales, no aciertos ni métricas de precisión.
+**Lectura correcta:** 1.940/1.940 mide procesamiento y trazabilidad del corpus, no comprensión semántica validada. Solo 340 documentos reciben análisis candidato con las reglas actuales; los otros 1.460 se abstienen porque no hay intérprete proposicional implementado para esos idiomas. El corpus es escritura original generada por el asistente, no corpus humano, no revisado por hablantes y no gold. Las cifras son salidas de reglas experimentales, no aciertos ni métricas de precisión.
 
 La ejecución y sus dos artefactos están disponibles en [GitHub Actions 47156582561](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47156582561).
 
@@ -80,9 +80,50 @@ El informe también agrega, para cada valor de `genre`, `family` y `partition`, 
 | Validación | 194 | 34 | 160 |
 | **Total** | **1.940** | **340** | **1.600** |
 
-Las dos dimensiones reconcilian exactamente con el total de documentos. Los porcentajes de análisis candidato reflejan exclusivamente qué idiomas admite el intérprete (en/es/pt/fr), no una diferencia de dificultad entre géneros o particiones. Por tanto, no deben interpretarse como puntuaciones de calidad ni como evaluación de los conjuntos de prueba.
+Las dos dimensiones reconcilian exactamente con el total de documentos. Los porcentajes de análisis candidato reflejan exclusivamente qué idiomas admite el intérprete (en/es/pt/fr/de/it), no una diferencia de dificultad entre géneros o particiones. Por tanto, no deben interpretarse como puntuaciones de calidad ni como evaluación de los conjuntos de prueba.
 
 
 ## Revisión de cobertura tras ampliar el intérprete a seis idiomas
 
 La implementación 0.23.1 incorpora candidatos interpretativos para alemán e italiano además de inglés, español, portugués y francés. Por tanto, los informes generados antes de esta revisión conservan su valor histórico, pero no describen la cobertura actual del motor. La próxima ejecución integral debe recalcular el corpus completo y las 90 muestras: el objetivo técnico es que seis idiomas pasen a análisis candidato y 24 continúen en abstención explícita. No se deben reutilizar los totales anteriores (340/1.600) como si fueran resultados de la versión ampliada.
+
+
+## Reejecución validada con cobertura de seis idiomas — CI 47162736597
+
+La ejecución integral del commit `180a9c170aefd62832e1ad01a84256c3420e0207` terminó con `success`. La ampliación a alemán e italiano se propagó a los dos analizadores de corpus y muestras; ambos artefactos fueron generados desde el mismo HEAD.
+
+| Indicador | Resultado actualizado |
+|---|---:|
+| Documentos procesados | 1.940 |
+| Idiomas base / tags | 30 / 97 |
+| Análisis candidato | 480 |
+| Abstención explícita | 1.460 |
+| Candidatos predicativos | 1.006 |
+| Candidatos proposicionales | 922 |
+| Hallazgos negativos candidatos | 36 |
+| Construcciones modales candidatas | 12 |
+| Proposiciones ambiguas | 77 |
+
+Los seis idiomas con análisis candidato son inglés (100 documentos), español (100), francés (80), alemán (80), portugués (60) e italiano (60). Los otros 24 idiomas mantienen abstención explícita. Las cantidades se reconcilian: 480 + 1.460 = 1.940.
+
+### Reconciliación por familia y partición
+
+| Familia | Documentos | Análisis candidato | Abstención |
+|---|---:|---:|---:|
+| Diálogo | 291 | 72 | 219 |
+| Literario | 1.358 | 336 | 1.022 |
+| Actas | 97 | 24 | 73 |
+| Avisos públicos | 97 | 24 | 73 |
+| Informes estructurados | 97 | 24 | 73 |
+| **Total** | **1.940** | **480** | **1.460** |
+
+| Partición | Documentos | Análisis candidato | Abstención |
+|---|---:|---:|---:|
+| Desarrollo | 450 | 90 | 360 |
+| Prueba | 1.296 | 342 | 954 |
+| Validación | 194 | 48 | 146 |
+| **Total** | **1.940** | **480** | **1.460** |
+
+### Alcance y límites
+
+La salida mide documentos procesados por reglas candidatas, no aciertos. El corpus sigue siendo original generado por el asistente, sin revisión humana y no gold. La expansión no acredita comprensión general de alemán o italiano: solo habilita inventarios cerrados y reglas experimentales con abstenciones donde no hay cobertura. La ejecución y artefactos están publicados en [GitHub Actions 47162736597](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47162736597).

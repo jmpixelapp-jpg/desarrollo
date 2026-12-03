@@ -211,3 +211,12 @@ La ampliación no convierte la regla en un analizador sintáctico italiano gener
 ### Corrección complementaria 0.23.1 — infinitivos modales alemanes
 
 La regresión de CI identificó que ciertos infinitivos alemanes incluidos tanto en el inventario verbal como en el inventario de infinitivos (por ejemplo, «kommen») podían duplicarse como candidatos finitos dentro de una construcción modal. Se ajustó la clasificación para no volver a emitir el infinitivo como verbo finito cuando sigue a un modal reconocido, directamente o tras la partícula negativa admitida. La prueba exige un único candidato auxiliar modal y conserva el infinitivo como predicado de la construcción. La corrección queda pendiente de la siguiente CI integral.
+
+
+## Validación integral de la revisión 0.23.1 — 2026-12-03
+
+La ejecución `47162736597` del commit `180a9c170aefd62832e1ad01a84256c3420e0207` finalizó con `success`. Pasaron build y pruebas de las Áreas 1, 2 y 3, typecheck de Área 3, análisis de las 90 muestras, análisis de los 1.940 escritos y pruebas de integración transversal.
+
+La cobertura experimental del intérprete proposicional queda en seis de treinta idiomas: inglés, español, portugués, francés, alemán e italiano. En el corpus de Área 2, 480 documentos recibieron análisis candidato y 1.460 quedaron en abstención explícita; los 24 idiomas restantes no se interpretan. En las 90 muestras, 18 recibieron análisis candidato y 72 se abstuvieron. Los resultados se recalcularon en la misma ejecución integral y están documentados en los artefactos publicados.
+
+La versión 0.23.1 corrige además los límites Unicode de conectores italianos acentuados y evita duplicar infinitivos alemanes como verbos finitos dentro de construcciones modales. La CI valida el código y las regresiones, pero no sustituye la revisión humana ni la evaluación gold. No debe declararse comprensión de los 30 idiomas.

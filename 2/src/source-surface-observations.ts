@@ -9,6 +9,7 @@ import { observeNarrativeNumericSequences, DEFAULT_MAX_SOURCE_NUMERIC_CANDIDATES
 import { observeNarrativePunctuation, DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS,
   MAX_SOURCE_PUNCTUATION_MARKS } from "./source-punctuation-observations.js";
 import { assessDeclaredSourceLanguageFit, SOURCE_LANGUAGE_ACQUISITION_PROFILES_VERSION, type SourceLanguageFitResult } from "./source-language-acquisition-profiles.js";
+import { assessDeclaredSourceLanguageOrthographicEvidence } from "./source-language-orthographic-evidence.js";
 
 /** Language labels supplied by the source; this module does not detect language. */
 export type NarrativeLanguageCode = typeof DOCUMENT_LANGUAGE_CODES[number];
@@ -74,6 +75,14 @@ export interface SourceSurfaceCounts {
   readonly strongDirections: Readonly<Record<SourceStrongDirection, number>>;
 }
 
+export interface SourceSurfaceOrthographicEvidence {
+  /** La evaluación usa solamente el prefijo que completaron todas las capas del observador. */
+  readonly processingStatus: "complete" | "partial";
+  readonly processedTextUnits: number;
+  /** Señal ortográfica candidata; no detecta idioma ni certifica dialecto. */
+  readonly assessment: ReturnType<typeof assessDeclaredSourceLanguageOrthographicEvidence>;
+}
+
 export interface SourceSurfaceObservationResult {
   readonly extractor: "narrative-intelligence/source-surface-observations";
   readonly version: "0.7.2";
@@ -85,6 +94,7 @@ export interface SourceSurfaceObservationResult {
   readonly declaredDirection: "ltr" | "rtl";
   readonly languageProfileVersion: typeof SOURCE_LANGUAGE_ACQUISITION_PROFILES_VERSION;
   readonly languageFit: SourceLanguageFitResult;
+  readonly orthographicEvidence: SourceSurfaceOrthographicEvidence;
   readonly status: "complete" | "partial";
   readonly processedTextUnits: number;
   readonly observations: readonly SourceScalarObservation[];
@@ -578,6 +588,14 @@ export function observeNarrativeSourceSurface(
     ? Object.freeze({ start: unprocessedStart, end: snapshot.text.length })
     : null;
   const fullyProcessedUnits = unprocessedStart ?? snapshot.text.length;
+  const orthographicEvidence: SourceSurfaceOrthographicEvidence = Object.freeze({
+    processingStatus: partial ? "partial" : "complete",
+    processedTextUnits: fullyProcessedUnits,
+    assessment: assessDeclaredSourceLanguageOrthographicEvidence(
+      snapshot.language,
+      snapshot.text.slice(0, fullyProcessedUnits)
+    )
+  });
   const languageFit = assessDeclaredSourceLanguageFit(snapshot.language, observations, offset >= snapshot.text.length);
   const warnings: string[] = [
     "La escritura se clasifica mediante rangos internos versionados; no equivale a detección de idioma ni de variante.",
@@ -589,7 +607,14 @@ export function observeNarrativeSourceSurface(
     warnings.push("Se detectaron " + mixedScriptUnits.length +
       " unidades ortográficas con letras de varias escrituras; la señal no decide si son préstamos, transliteraciones, citas o cambios de idioma.");
   }
-  if (languageFit.status === "mismatch") warnings.push("La escritura o dirección observada no coincide con el perfil del idioma declarado; revisar etiqueta, mezcla de idiomas o transliteración.");
+  if (orthographicEvidence.processingStatus === "partial") {
+    warnings.push("La evidencia ortográfica solo cubre el prefijo procesado; la ausencia de marcadores en ese prefijo no debe interpretarse como evidencia negativa para el documento completo.");
+  }
+  if (orthographicEvidence.assessment.evidenceMode === "project-authored-grapheme-candidate-set" &&
+      orthographicEvidence.assessment.status === "no-marker-observed") {
+    warnings.push("No se observaron marcadores ortográficos candidatos en el texto procesado; esto no demuestra incompatibilidad ni descarta el idioma declarado.");
+  }
+    if (languageFit.status === "mismatch") warnings.push("La escritura o dirección observada no coincide con el perfil del idioma declarado; revisar etiqueta, mezcla de idiomas o transliteración.");
   else if (languageFit.status === "mixed") warnings.push("Se observan escrituras o direcciones mixtas; se conserva el texto y no se decide si corresponde a préstamo, cita o cambio de idioma.");
   else if (languageFit.status === "unverifiable") warnings.push("El texto no contiene letras suficientes para contrastar el perfil de escritura declarado.");
   else if (languageFit.status === "partial") warnings.push("El perfil de escritura no pudo contrastarse con toda la entrada porque la lectura alcanzó un límite.");
@@ -613,6 +638,7 @@ export function observeNarrativeSourceSurface(
     declaredDirection: RTL_LANGUAGES.has(snapshot.language) ? "rtl" : "ltr",
     languageProfileVersion: SOURCE_LANGUAGE_ACQUISITION_PROFILES_VERSION,
     languageFit,
+    orthographicEvidence,
     status: partial ? "partial" : "complete",
     processedTextUnits: fullyProcessedUnits,
     observations: Object.freeze(observations),

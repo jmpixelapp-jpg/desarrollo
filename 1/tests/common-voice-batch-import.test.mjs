@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -99,6 +99,14 @@ test("importa varios idiomas con IDs oficiales y conserva solo transcripciones t
     assert.equal(receipt.status, "acquired");
     assert.equal(receipt.acceptedRecords, 2);
     assert.equal(receipt.packages.length, 2);
+    if (process.platform !== "win32") {
+      assert.equal((await stat(outputDirectory)).mode & 0o777, 0o700);
+      assert.equal((await stat(result.receiptPath)).mode & 0o777, 0o600);
+      for (const item of result.packages) {
+        assert.equal((await stat(path.join(outputDirectory, item.outputFile))).mode & 0o777, 0o600);
+        assert.equal((await stat(path.join(outputDirectory, item.summaryFile))).mode & 0o777, 0o600);
+      }
+    }
     assert.equal(JSON.stringify(receipt).includes(tamilSentence), false);
     assert.equal(JSON.stringify(receipt).includes(urduSentence), false);
     assert.equal(JSON.stringify(receipt).includes(root), false);

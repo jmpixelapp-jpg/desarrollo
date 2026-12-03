@@ -47,6 +47,7 @@ export function compareMultilingualEventFrameParticipants(input:{
   snapshot.language!==frames.language)
   throw new RangeError("Los informes deben pertenecer al mismo proyecto, documento y revisión.");
  const propositionMap=new Map<string,typeof frames.propositions[number]>();
+ const frameParticipantsByEvidence=new Map<string,typeof frames.propositions[number]["frame"]["participants"][number][]>();
  let recomputedExpressed=0,totalFrameParticipants=0;
  for(const p of frames.propositions){
   if(!p||typeof p.propositionId!=="string"||!p.propositionId||p.propositionId.trim()!==p.propositionId||
@@ -71,6 +72,8 @@ export function compareMultilingualEventFrameParticipants(input:{
      throw new RangeError("Participante expresado sin evidencia válida dentro de su proposición.");
     recomputedExpressed++;
     if(recomputedExpressed>100_000)throw new RangeError("Los participantes expresados superan el límite de 100.000.");
+    const evidenceKey=JSON.stringify([p.propositionId,participant.evidence.projectId,participant.evidence.documentId,participant.evidence.revision,participant.evidence.start,participant.evidence.end,participant.evidence.excerpt]);
+    const sameSpan=frameParticipantsByEvidence.get(evidenceKey)??[];sameSpan.push(participant);frameParticipantsByEvidence.set(evidenceKey,sameSpan);
    }else if(participant.evidence!==undefined)throw new TypeError("Participante no expresado con evidencia textual inesperada.");
   }
   propositionMap.set(p.propositionId,p);
@@ -112,7 +115,8 @@ export function compareMultilingualEventFrameParticipants(input:{
   if(!valid(p.propositionEvidence,snapshot)||
    e.mentionEvidence.start<p.propositionEvidence.start||e.mentionEvidence.end>p.propositionEvidence.end)
    throw new RangeError("La mención no está contenida en la proposición anotada.");
-  const candidates=p.frame.participants.filter((x: { readonly expressionStatus: string; readonly evidence?: TextEvidence })=>x.expressionStatus==="expressed"&&x.evidence&&valid(x.evidence,snapshot)&&exact(x.evidence,e.mentionEvidence));
+  const evidenceKey=JSON.stringify([e.propositionId,e.mentionEvidence.projectId,e.mentionEvidence.documentId,e.mentionEvidence.revision,e.mentionEvidence.start,e.mentionEvidence.end,e.mentionEvidence.excerpt]);
+  const candidates=frameParticipantsByEvidence.get(evidenceKey)??[];
   if(candidates.length!==1){unmatchedEvents.push(i);if(candidates.length>1||e.eventAssociationStatus==="ambiguous")ambiguous.add(e.eventId);continue;}
   const f=candidates[0]!;
   const id=f.participantId;

@@ -1,8 +1,24 @@
+
+## DATA-107 — 30 notas originales base adquiridas en main (3 de diciembre de 2026)
+
+DATA-107 está integrado en main. Añade 30 notas originales asistidas por IA sobre infraestructura hídrica, una por cada idioma base, tres párrafos por escrito. CI de la PR #100 confirmó 30/30 completos por `acquireSourceText`, 0 parciales, 0 discrepancias de escritura/dirección, 30 documentos/IDs fuente/textos únicos y deduplicación exacta frente a 2.959 documentos anteriores. Métricas del lote: 19.834 puntos de código, 18.906 grafemas, 6.661 unidades y 656 grafemas no resueltos (zh 163, ja 172, th 321). Son escritos sintéticos originales asistidos por IA; no son humanos certificados ni gold y no cubren las 67 variantes regionales. DATA-30 principal y gates permanecen intactos.
+
+## DATA-109 — minería CJK por palabras completas y auditoría global (rama en validación)
+
+Se está integrando la auditoría transversal de inventario, procedencia, unicidad y adquisición junto con una segunda vía para proponer segmentos completos word-like de ICU en chino, japonés y tailandés. Se mantiene independiente de los n-gramas de límites exactos; ambos requieren frecuencia en train y holdout documental, y ninguno inserta vocabulario automáticamente.
+
+La base actual incorpora 415 documentos CJK: zh 283, ja 66 y th 66 (DATA-101/102/103/104/105/107). Las expectativas de pruebas se actualizaron desde 412/282/65/65 para incluir DATA-107. CI de la nueva rama todavía pendiente; las métricas históricas de 412 no se presentan como resultados de la base actual.
+
+## OBS-MIX-01 — validación e integración
+
+La observación de superficie 0.7.2 incluye `mixedScriptUnits` con spans UTF-16 y fragmento literal. PR #103 integrada en main mediante commit `b2689a815629680001abfd3a9dd178a548d801da`; ambos workflows terminaron success, incluyendo suite Área 2, build transversal e integración real 2→3 16/16. No añade corpus ni cambia G-DATA-30/G-EXTRACT-30.
+
+---
 ## OBS-MIX-01 — mezcla de escrituras localizada por unidad (3 de diciembre de 2026)
 
 La observación de superficie 0.7.2 incorpora `mixedScriptUnits`: identifica unidades ortográficas que contienen letras de dos o más escrituras reconocidas, con ordinal, tipo de unidad, span UTF-16 literal, escrituras en orden, recuentos y transiciones. Se calcula a partir de las observaciones y unidades ya adquiridas, sin normalizar ni alterar el texto.
 
-Regresiones nuevas: mezcla Latin+Han con marca combinante y prefijo suplementario para comprobar offsets; no mezcla unidades independientes separadas por espacio aunque el documento completo sea mixto. Esta es una mejora técnica del extractor, no un lote de corpus. No añade escritos al inventario ni modifica las puertas: G-DATA-30 y G-EXTRACT-30 siguen en 0/30 integralmente acreditados; la interpretación permanece bloqueada. Rama: `area2/data108-mixed-script-unit-observations`; CI todavía pendiente al documentar.
+Regresiones nuevas: mezcla Latin+Han con marca combinante y prefijo suplementario para comprobar offsets; no mezcla unidades independientes separadas por espacio aunque el documento completo sea mixto. Esta es una mejora técnica del extractor, no un lote de corpus. No añade escritos al inventario ni modifica las puertas: G-DATA-30 y G-EXTRACT-30 siguen en 0/30 integralmente acreditados; la interpretación permanece bloqueada. Integrada en `main` mediante PR #103 (`b2689a8`); CI success en ambos workflows.
 
 Ficha: `docs/OBS_MIXED_SCRIPT_UNIT_OBSERVATIONS_0.1.0.md`.
 

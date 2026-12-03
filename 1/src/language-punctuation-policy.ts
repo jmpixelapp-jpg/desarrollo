@@ -369,7 +369,7 @@ function isGroupingSeparator(text: string, offset: number, selected: LanguagePun
   return selected.groupingSeparators.includes(char) && isBetweenNumbers(text, offset);
 }
 const MAX_ABBREVIATION_CANONICAL_SCAN_UTF16 = 64;
-const CANONICAL_COMBINING_MARK = /\\p{Mark}/u;
+const CANONICAL_COMBINING_MARK = /\p{Mark}/u;
 
 function canonicalAbbreviationForm(value: string): string {
   return value.normalize("NFC").toLowerCase().normalize("NFC");

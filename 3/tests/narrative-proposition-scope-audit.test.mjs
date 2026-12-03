@@ -54,3 +54,11 @@ test("no exige identidad externa para narrador o atribución no especificada",()
  a.readings[0].attribution="unspecified";
  assert.doesNotThrow(()=>auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]}));
 });
+
+
+test("rejects a scope disjoint from its proposition even when a cue overlaps that scope",()=>{
+ const a=annotation();
+ a.scopeEvidence=ev(0,5);
+ a.cues=[{cueId:"c-scope",kind:"possibility",evidence:ev(0,5)}];
+ assert.throws(()=>auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]}),/solaparse con la evidencia de la proposición/);
+});

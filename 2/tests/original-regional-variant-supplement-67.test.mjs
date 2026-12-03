@@ -25,6 +25,7 @@ test("DATA-104 contiene 67 escritos regionales originales, uno por tag no base",
   assert.equal(paragraphs.length,3,item.variantTag);
   assert.ok(Array.from(item.text).length>=150,item.variantTag);
   assert.ok(paragraphs.every(p=>Array.from(p).length>=35),item.variantTag);
+  assert.equal(item.variantWritingStatus,"original-variant-specific-draft");
   assert.equal(item.humanAuthored,false);
   assert.equal(item.thirdPartyContentUsed,false);
   assert.equal(item.translationSource,null);

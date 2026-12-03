@@ -1654,3 +1654,100 @@ test("batch adapter validates semantic annotation bundles by exact documentId an
   assert.equal(rejected.status,"failed");
   assert.match(rejected.error.message,/documentId no solicitado/u);
 });
+
+test("narrative-causality-audit executes the explicit causal graph and adapts signals to reviewable findings", async () => {
+  const document = snapshot({
+    text: "La tormenta destruyó el puente. El pueblo quedó aislado."
+  });
+  const evidence = excerpt => {
+    const start = document.text.indexOf(excerpt);
+    assert.notEqual(start, -1);
+    return {
+      projectId: document.projectId,
+      documentId: document.documentId,
+      revision: document.revision,
+      start,
+      end: start + excerpt.length,
+      excerpt
+    };
+  };
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "narrative-causality-audit",
+      options: {
+        coverage: "complete-document",
+        events: [
+          { eventId: "storm", timelineId: "main", status: "supported",
+            chronologyOrder: 1, causeAssessment: "unknown",
+            evidence: evidence("La tormenta destruyó el puente.") },
+          { eventId: "isolation", timelineId: "main", status: "supported",
+            chronologyOrder: 2, causeAssessment: "causal-link-identified",
+            evidence: evidence("El pueblo quedó aislado.") }
+        ],
+        links: [
+          { linkId: "storm-isolates", causeEventId: "storm", effectEventId: "isolation",
+            relation: "causes", status: "supported",
+            evidence: evidence("El pueblo quedó aislado.") },
+          { linkId: "isolation-reverses", causeEventId: "isolation", effectEventId: "storm",
+            relation: "enables", status: "supported",
+            evidence: evidence("La tormenta destruyó el puente.") }
+        ]
+      }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.equal(result.data.report.indexedEvents, 2);
+  assert.equal(result.data.report.causalLinkCount, 2);
+  assert.ok(result.data.report.signals.some(item => item.reason === "causal-cycle-detected"));
+  assert.ok(result.data.findings.length > 0);
+  assert.ok(result.data.findings.every(item => item.status === "candidate"));
+  assert.ok(result.data.findings.every(item => item.value.reviewState === "unreviewed"));
+  for (const finding of result.data.findings) {
+    for (const item of finding.evidence) {
+      assert.equal(document.text.slice(item.start, item.end), item.excerpt);
+      assert.equal(item.revision, document.revision);
+    }
+  }
+});
+
+test("narrative-causality-audit preserves partial status for ambiguous upstream events and links", async () => {
+  const document = snapshot({ text: "La tormenta destruyó el puente. El pueblo quedó aislado." });
+  const evidence = excerpt => {
+    const start = document.text.indexOf(excerpt);
+    return {
+      projectId: document.projectId, documentId: document.documentId,
+      revision: document.revision, start, end: start + excerpt.length, excerpt
+    };
+  };
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "narrative-causality-audit",
+      options: {
+        coverage: "partial",
+        events: [
+          { eventId: "storm", timelineId: "main", status: "supported",
+            chronologyOrder: 1, causeAssessment: "unknown",
+            evidence: evidence("La tormenta destruyó el puente.") },
+          { eventId: "isolation", timelineId: "main", status: "ambiguous",
+            chronologyOrder: 2, causeAssessment: "unknown",
+            evidence: evidence("El pueblo quedó aislado.") }
+        ],
+        links: [{
+          linkId: "uncertain", causeEventId: "storm", effectEventId: "isolation",
+          relation: "causes", status: "ambiguous",
+          evidence: evidence("El pueblo quedó aislado.")
+        }]
+      }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.status, "partial");
+  assert.equal(result.data.report.excludedAmbiguousEvents, 1);
+  assert.equal(result.data.report.excludedAmbiguousLinks, 1);
+  assert.ok(result.omissions.length > 0);
+});

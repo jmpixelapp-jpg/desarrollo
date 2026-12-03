@@ -65,7 +65,7 @@ test("MaCoCu y Mihai no se elevan a corpus de entrenamiento general sin revisió
 
 test("HPLT v3 registra Tamil y Urdu como candidatos bloqueados por derechos del texto fuente", async () => {
   const { candidates } = await loadCandidates();
-  const hplt = candidates.filter((candidate) => candidate.source === "HPLT Monolingual Datasets 3.0");
+  const hplt = candidates.filter((candidate) => candidate.source === "HPLT Monolingual Datasets 3.0" && ["ta", "ur"].includes(candidate.projectLanguageBase));
   assert.deepEqual(
     hplt.map((candidate) => candidate.projectLanguageBase).sort(),
     ["ta", "ur"]

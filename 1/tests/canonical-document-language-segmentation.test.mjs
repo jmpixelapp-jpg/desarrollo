@@ -448,7 +448,7 @@ test("adaptador canónico rechaza un léxico aprobado en granularidad no verbal"
 
 
 test("segmentación canónica aplica léxicos distintos a bloques mixed por variante", () => {
-  const text = "Hello moon.\\n\\n我喜欢人工智能。";
+  const text = "Hello moon.\n\n我喜欢人工智能。";
   const document = buildDocument(text);
   const textBlocks = terminalTextNodes(document);
   assert.equal(textBlocks.length, 2);

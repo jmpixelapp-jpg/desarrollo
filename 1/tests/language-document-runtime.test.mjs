@@ -73,6 +73,13 @@ for (const sample of samples) {
     assert.equal(result.scriptProfiles[0].compatibility,"compatible",sample.tag + ": script compatibility");
     assert.equal(result.scriptProfiles[0].profile.status,"complete");
     assert.equal(result.scriptProfiles[0].profile.direction.flow,sample.direction);
+    assert.equal(result.punctuationProfiles.length,1,sample.tag + ": punctuation profiles");
+    assert.equal(result.punctuationProfiles[0].analysis.status,"complete",sample.tag + ": punctuation analysis");
+    assert.equal(result.punctuationProfiles[0].analysis.language.baseLanguage,sample.tag);
+    for (const signal of result.punctuationProfiles[0].analysis.signals) {
+      assert.equal(sample.text.slice(signal.startUtf16,signal.endUtf16),signal.text,
+        sample.tag + ": punctuation UTF-16 span");
+    }
 
     for (const granularity of ["grapheme","word","sentence"]) {
       const segmentation = result.segmentation[granularity];

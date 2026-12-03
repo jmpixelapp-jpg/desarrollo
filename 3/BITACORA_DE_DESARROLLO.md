@@ -2253,3 +2253,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La prueba cubre un marco con tres estados de expresión y verifica el desglose exacto. El caso es sintético, no gold.
 - Commits: implementación `b417d05e8b3a307006aceb9c396d50359146f404`; prueba inicial `e998a57e7b5d991d1f562e685932f9dc4681c1ac`; corrección de fixture `8db30b37cdb6f4c0c4e1041b169f26356ba612c1`.
 - Documento técnico: `docs/PUENTE_MARCOS_PREDICATIVOS_PARTICIPANTES.md`. Pendiente comprobar typecheck, build, suite y CI del HEAD final.
+
+
+### 2026-12-03 — CI: tipado y aislamiento de snapshots
+
+- Se revisó el log de CI #4609: el typecheck falló por TS7006 en callbacks de `every` de síntesis de estado narrativo y comparación temporal; las 1.115 pruebas ejecutadas antes del typecheck habían pasado.
+- Se añadieron anotaciones `unknown` a los IDs y un test que demuestra que las facetas del informe son copias congeladas y no cambian si se muta la entrada después.
+- Commits: `37f55b5`, `bb03cf9`, `075c8b7`, `a41ddcb`. Validación del nuevo HEAD pendiente.

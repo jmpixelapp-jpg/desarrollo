@@ -245,17 +245,17 @@ function requireInteger(value: unknown, label: string, minimum = 0, maximum = Nu
 
 function requireUtcDate(value: unknown, label: string): string {
   const text = requireString(value, label, 40);
-  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/u.test(text)) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u.test(text)) {
     throw new TypeError(label + " debe ser una fecha ISO 8601 UTC terminada en Z.");
   }
   const timestamp = Date.parse(text);
   if (!Number.isFinite(timestamp)) {
     throw new TypeError(label + " debe ser una fecha ISO 8601 UTC terminada en Z.");
   }
-  const fraction = /\\.(\\d{1,3})Z$/u.exec(text)?.[1];
+  const fraction = /\.(\d{1,3})Z$/u.exec(text)?.[1];
   const isoTimestamp = new Date(timestamp).toISOString();
   const canonical = fraction === undefined
-    ? isoTimestamp.replace(/\\.000Z$/u, "Z")
+    ? isoTimestamp.replace(/\.000Z$/u, "Z")
     : isoTimestamp.slice(0, -4) + isoTimestamp.slice(-4, -4 + fraction.length) + "Z";
   if (canonical !== text) {
     throw new TypeError(label + " contiene una fecha de calendario inexistente o no canónica.");

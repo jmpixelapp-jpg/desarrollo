@@ -8,7 +8,7 @@
 
 El detector registra patrones superficiales con un negador preverbal (`no` en español; `não/nao` en portugués), una forma verbal finita incluida en un inventario explícito y un constituyente negativo posterior (por ejemplo, `nadie`, `nada`, `ninguém`, `nenhum`, `nunca`).
 
-Las formas verbales incluyen un conjunto inicial de presentes, pasados y auxiliares frecuentes. La lista se amplió con formas como `dijeron`, `hicieron`, `estuvieron`, `disseram`, `fizeram`, `estiveram`, `sé`, `sei` y varias formas de cognición y comunicación. No es un analizador morfológico productivo.
+Las formas verbales incluyen un conjunto inicial de presentes, pasados y auxiliares frecuentes. La lista se amplió con formas como `dijeron`, `hicieron`, `estuvieron`, `disseram`, `fizeram`, `estiveram`, `sé`, `sei` y varias formas de cognición, creencia y comunicación, incluyendo `creo`, `acho`, `acredito` y `supongo`. No es un analizador morfológico productivo.
 
 ## Salida y cautelas
 

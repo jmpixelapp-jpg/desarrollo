@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   evaluateMultilingualInterpretation,
+  MAX_MULTILINGUAL_EVALUATION_UNITS,
   MULTILINGUAL_INTERPRETATION_EVALUATION_VERSION
 } from "../dist/multilingual-interpretation-evaluation.js";
 
@@ -490,5 +491,14 @@ test("rejects null prediction entries with a validation error", () => {
       goldReviewStatus: "adjudicated", goldAdjudicated: true
     }]
   }), /Predicción inválida/u);
+});
+
+test("rejects evaluation inputs exceeding the unit limit before iterating", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-unit-limit")],
+    goldAnnotations: [],
+    systemFindings: [],
+    units: new Array(MAX_MULTILINGUAL_EVALUATION_UNITS + 1)
+  }), /listas dentro del límite/u);
 });
 

@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   parseOptions,
   prepareExternalTrainingManifest
@@ -149,6 +150,37 @@ test("no inventa un corpus ni crea manifiesto cuando ambas fuentes aún no exist
     await assert.rejects(readdir(dirs.outputDirectory), { code: "ENOENT" });
   } finally {
     await rm(dirs.root, { recursive: true, force: true });
+  }
+});
+
+test("rechaza una carpeta de manifiestos cuyo symlink físico apunta a datos versionables antes de auditar", async (t) => {
+  if (process.platform === "win32") {
+    t.skip("La creación de symlinks en Windows depende de permisos de desarrollador.");
+    return;
+  }
+  const root = await mkdtemp(path.join(os.tmpdir(), "external-manifest-output-symlink-"));
+  const alias = path.join(root, "output-alias");
+  const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+  let auditCalls = 0;
+  try {
+    await symlink(path.join(repositoryRoot, "1", "docs"), alias, "dir");
+    await assert.rejects(
+      prepareExternalTrainingManifest({
+        outputDirectory: alias,
+        createdAt: capturedAt
+      }, {
+        auditTatoeba: async () => { auditCalls++; return createAudits().auditTatoeba(); },
+        auditCommonVoice: async () => { auditCalls++; return createAudits().auditCommonVoice(); }
+      }),
+      /destino físico Tatoeba apunta a una carpeta versionada/u
+    );
+    assert.equal(auditCalls, 0);
+    await assert.rejects(
+      readdir(path.join(repositoryRoot, "1", "docs", "output-alias")),
+      { code: "ENOENT" }
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });
 

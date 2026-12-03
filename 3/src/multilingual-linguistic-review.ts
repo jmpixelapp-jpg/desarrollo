@@ -144,11 +144,16 @@ export function assessMultilingualLinguisticReviews(
   if (!first || !second) return Object.freeze({ ...base, status: "blocked", decision: null });
   const adjudicator = adjudicators[0];
   if (first.decision === "abstain" || second.decision === "abstain") {
-    if (adjudicator) return Object.freeze({
-      ...base, status: "blocked", decision: null,
-      reasons: Object.freeze(["adjudication-not-allowed-after-reviewer-abstention"])
+    return Object.freeze({
+      ...base,
+      status: "blocked",
+      decision: null,
+      reasons: Object.freeze([
+        adjudicator
+          ? "adjudication-not-allowed-after-reviewer-abstention"
+          : "primary-review-abstention-requires-replacement-review"
+      ])
     });
-    return Object.freeze({ ...base, status: "awaiting-second-review", decision: null });
   }
   if (first.decision === second.decision) {
     if (adjudicator) return Object.freeze({

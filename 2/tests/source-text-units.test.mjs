@@ -62,6 +62,33 @@ test("acepta los 30 códigos y reconstruye exactamente cada texto", () => {
   }
 });
 
+test("DATA-121 reconoce kana japonés descompuesto mediante comparación NFC sin reescribir la fuente", () => {
+  const decomposedKana = "か" + String.fromCodePoint(0x3099);
+  const text = decomposedKana;
+  const result = observeNarrativeTextUnits(snapshot("ja", text));
+  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), [text]);
+  assert.equal(result.unresolvedRuns.length, 0);
+  assert.deepEqual(
+    [result.wordCandidates[0].start, result.wordCandidates[0].end],
+    [0, text.length]
+  );
+  assert.equal(text.slice(result.wordCandidates[0].start, result.wordCandidates[0].end), text);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+  assert.equal(result.version, "0.6.9");
+});
+
+test("DATA-121 conserva offsets UTF-16 tras un carácter suplementario y kana descompuesto", () => {
+  const decomposedKana = "か" + String.fromCodePoint(0x3099);
+  const text = "😀" + decomposedKana;
+  const result = observeNarrativeSourceSurface(snapshot("ja", text));
+  const candidate = result.textUnits.wordCandidates[0];
+  assert.equal(candidate.surface, decomposedKana);
+  assert.deepEqual([candidate.start, candidate.end], [2, 2 + decomposedKana.length]);
+  assert.equal(text.slice(candidate.start, candidate.end), candidate.surface);
+  assert.equal(result.textUnits.units.map(unit => unit.surface).join(""), text);
+  assert.equal(result.textUnits.status, "complete");
+});
+
 test("crea candidatos ortográficos delimitados por espacios y puntuación", () => {
   const text = "The quick fox, runs!";
   const result = observeNarrativeTextUnits(snapshot("en", text));
@@ -227,6 +254,22 @@ test("el observador integrado preserva el sufijo de repetición japonés", () =>
   const result = observeNarrativeSourceSurface(snapshot("ja", text));
   assert.deepEqual(result.textUnits.wordCandidates.map(unit => unit.surface), [text]);
   assert.equal(result.textUnits.units.map(unit => unit.surface).join(""), text);
+});
+
+test("DATA-121 conserva separadores de espacio cero tailandeses entre candidatos léxicos", () => {
+  const separator = String.fromCodePoint(0x200b);
+  const text = "ตรวจ" + separator + "เวลา";
+  const result = observeNarrativeSourceSurface(snapshot("th", text));
+  assert.deepEqual(result.textUnits.units.map(unit => [unit.kind, unit.surface]), [
+    ["lexicon-word-candidate", "ตรวจ"],
+    ["whitespace", separator],
+    ["lexicon-word-candidate", "เวลา"]
+  ]);
+  for (const unit of result.textUnits.units) {
+    assert.equal(text.slice(unit.start, unit.end), unit.surface);
+  }
+  assert.equal(result.textUnits.units.map(unit => unit.surface).join(""), text);
+  assert.equal(result.textUnits.status, "complete");
 });
 
 test("procesa coincidencias tailandesas a través de grafemas con marcas combinantes", () => {

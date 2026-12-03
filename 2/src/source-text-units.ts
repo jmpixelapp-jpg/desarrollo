@@ -38,8 +38,8 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.6.8";
-  readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-2026-12";
+  readonly version: "0.6.9";
+  readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-nfc-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
     | "provisional-internal-lexicon"
@@ -83,7 +83,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.6.8" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.6.9" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -302,7 +302,7 @@ function isBoundaryPunctuation(
 function createTrie(words: readonly string[]): TrieNode {
   const root: TrieNode = { next: new Map(), terminal: false };
   for (const word of words) {
-    const clusters = Array.from(word);
+    const clusters = Array.from(word.normalize("NFC"));
     let node = root;
     for (const cluster of clusters) {
       let child = node.next.get(cluster);
@@ -332,9 +332,10 @@ function longestMatch(
   let node: TrieNode | undefined = trie;
   let best = 0;
   for (let index = start; index < clusters.length && node; index += 1) {
-    // El trie usa puntos de código; se recorren los puntos dentro de cada
-    // grafema para admitir marcas combinantes sin cortar el cluster.
-    for (const codePoint of clusters[index]!.surface) {
+    // El trie y cada grafema se comparan en NFC para admitir equivalencia canónica
+    // (por ejemplo, kana con dakuten precompuesto/descompuesto). La normalización
+    // solo afecta la clave de búsqueda: los spans y superficies salen del texto original.
+    for (const codePoint of clusters[index]!.surface.normalize("NFC")) {
       node = node.next.get(codePoint);
       if (!node) break;
     }
@@ -581,7 +582,7 @@ export function observeNarrativeTextUnits(
   return Object.freeze({
     extractor: "narrative-intelligence/source-text-units",
     version: SOURCE_TEXT_UNITS_VERSION,
-    algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-2026-12",
+    algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-nfc-2026-12",
     algorithmCoverage,
     projectId: snapshot.projectId,
     documentId: snapshot.documentId,

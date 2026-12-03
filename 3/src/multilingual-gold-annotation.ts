@@ -208,6 +208,10 @@ export function validateMultilingualGoldAdjudication(
 
   let selected: MultilingualGoldAnnotation[] = [];
   if (Array.isArray(annotations) && Array.isArray(value.sourceAnnotationIds)) {
+    // Reject ambiguous source rows before indexing: Map would silently keep the last duplicate.
+    if (new Set(annotations.map(annotation => annotation.annotationId)).size !== annotations.length) {
+      errors.push("source-annotation-ids-not-unique");
+    }
     const byId = new Map(annotations.map(annotation => [annotation.annotationId, annotation]));
     selected = value.sourceAnnotationIds.map(id => byId.get(id)).filter((item): item is MultilingualGoldAnnotation => item !== undefined);
     if (selected.length !== value.sourceAnnotationIds.length) errors.push("adjudication-source-annotation-not-found");
@@ -220,6 +224,8 @@ export function validateMultilingualGoldAdjudication(
           annotation.language !== value.language ||
           annotation.variantTag !== value.variantTag ||
           annotation.task !== value.task) errors.push("adjudication-source-scope-mismatch");
+      if (annotation.spanStartUtf16 !== value.spanStartUtf16 ||
+          annotation.spanEndUtf16 !== value.spanEndUtf16) errors.push("adjudication-source-span-mismatch");
       reviewerIds.add(annotation.annotatorReference);
     }
     if (reviewerIds.size < 2) errors.push("adjudication-requires-two-independent-annotators");

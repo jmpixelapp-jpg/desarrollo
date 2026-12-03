@@ -1184,6 +1184,9 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
     narrativeSentences: number;
     narrativeSignals: number;
     narrativeEventCandidates: number;
+    temporalRelationCandidates: number;
+    unresolvedTemporalCues: number;
+    ambiguousTemporalRelations: number;
     eventLikeSentences: number;
     integrityFindings: number;
   }> = {};
@@ -1209,6 +1212,7 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
       verbalFormCandidates: 0, quotedDialogueCandidates: 0,
       dialogueAttributionCandidates: 0, pronounReferenceCandidates: 0,
       narrativeSentences: 0, narrativeSignals: 0, narrativeEventCandidates: 0,
+      temporalRelationCandidates: 0, unresolvedTemporalCues: 0, ambiguousTemporalRelations: 0,
       eventLikeSentences: 0, integrityFindings: 0
     };
     row.documents += 1;
@@ -1225,6 +1229,9 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
     row.narrativeSentences += report.counts.narrativeSentences;
     row.narrativeSignals += report.counts.narrativeSignals;
     row.narrativeEventCandidates += report.counts.narrativeEventCandidates;
+    row.temporalRelationCandidates += report.counts.temporalRelationCandidates;
+    row.unresolvedTemporalCues += report.counts.unresolvedTemporalCues;
+    row.ambiguousTemporalRelations += report.counts.ambiguousTemporalRelations;
     row.eventLikeSentences += report.counts.eventLikeSentences;
     row.integrityFindings += report.counts.integrityFindings;
   }
@@ -1243,7 +1250,7 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
       "Los totales por idioma son agregados técnicos de candidatos; no acreditan precisión semántica o revisión nativa.",
       "No se fusionan entidades, personajes, pronombres ni antecedentes entre capítulos.",
       "La continuidad narrativa interdocumental requiere evidencia explícita y validación adicional.",
-      "La operación incluye candidatos de eventos del analizador narrativo de 30 idiomas; no confirma eventos ni agentes y no equivale a comprensión semántica completa."
+      "La operación incluye candidatos de eventos y relaciones temporales locales del analizador narrativo de 30 idiomas; no confirma eventos, agentes ni cronología absoluta y no equivale a comprensión semántica completa."
     ])
   });
   return Object.freeze({

@@ -65,3 +65,8 @@ Se sustituyó en el inventario chino la plantilla literal `在…之后` por for
 ### Revisión de categorías y límites morfológicos del inventario
 
 Se reclasificó el conector inglés `so that` como candidato de propósito, en lugar de asignarlo por defecto a causalidad. En determinados contextos puede expresar resultado; la etiqueta sigue siendo una hipótesis léxica y no una decisión semántica. También se retiraron del escáner superficial los sufijos coreanos y turcos escritos con guion (`-면`, `-지만`, `-se`, `-sa`, entre otros): al estar normalmente ligados a la palabra, el patrón de límites léxicos no los detecta correctamente como formas independientes. Su análisis requiere segmentación morfológica y permanece fuera del alcance de este escáner. Se añadieron pruebas para fijar estos límites.
+
+
+### Pruebas no vacuas para límites morfológicos
+
+Se reforzaron las pruebas coreanas y turcas: ya no basta con comprobar que ningún lexema comienza por guion (condición que siempre sería cierta para las formas actualmente almacenadas). Ahora se verifica que ejemplos con sufijos ligados no produzcan candidatos independientes. Se añadió además una aserción de unicidad para una aparición causal inglesa sin ambigüedad de categoría. Esto comprueba el comportamiento del escáner actual, no la cobertura de morfología aglutinante.

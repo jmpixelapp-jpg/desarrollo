@@ -395,7 +395,8 @@ function parseInput(value: unknown): Parsed | LanguageSegmentationFailure {
     projectId, documentId, revision, blockId, startUtf16, endUtf16,
     ...(docLength === undefined ? {} : { documentTextLengthUtf16: docLength }),
     text, granularity, languageTag, scopes: Object.freeze(scopes), maxSegments,
-    ...(approvedLexiconEntries === undefined ? {} : { approvedLexiconEntries, approvedLexiconVariants })
+    ...(approvedLexiconEntries === undefined || approvedLexiconVariants === undefined
+      ? {} : { approvedLexiconEntries, approvedLexiconVariants })
   };
 }
 function kindOf(text: string, wordLike: boolean | undefined, granularity: LanguageSegmentationGranularity): LanguageSegmentKind {

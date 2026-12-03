@@ -1,3 +1,12 @@
+## Entregas nuevas — 3 de diciembre de 2026
+
+- DATA-103: treinta escritos propios, uno por idioma base; adquisición 30/30 confirmada en CI. Ficha: docs/DATA_103_ORIGINAL_FIELD_INVESTIGATION_SUPPLEMENT_30_LANGUAGES.md.
+- DATA-104: 67 escritos originales regionales, uno por tag no base; preflight 67/67; adquisición por variante pendiente de CI. Ficha: docs/DATA_104_ORIGINAL_REGIONAL_FIELD_WRITINGS_67.md.
+- DATA-78.4: Tatoeba CC0 real, 86.952 registros, 20 idiomas con filas, cinco perfiles entrenados. Ficha: docs/DATA_78_4_TATOEBA_CC0_REAL_INTAKE_2026-12-03.md.
+- Minero CJK: incorpora DATA-103 y DATA-104; prueba exige 399 documentos (273 zh, 63 ja, 63 th), sin inserción automática.
+- PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95.
+
+---
 ## Entregas nuevas de adquisición — 3 de diciembre de 2026
 
 - DATA-103: 30 escritos originales propios, uno por idioma base; 30/30 completos y deduplicados contra DATA-30 y DATA-92 a DATA-102. Ficha: docs/DATA_103_ORIGINAL_FIELD_INVESTIGATION_SUPPLEMENT_30_LANGUAGES.md.

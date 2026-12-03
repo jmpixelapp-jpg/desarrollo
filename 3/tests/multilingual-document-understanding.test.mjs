@@ -1,0 +1,85 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { understandMultilingualDocument } from "../dist/multilingual-document-understanding.js";
+
+const snap = (language, text, overrides = {}) => ({
+  projectId: "p", documentId: "d", revision: 7, language, text, sourceFormat: "txt", ...overrides
+});
+
+test("runs one integrated pass directly from a complete Spanish text", () => {
+  const text = 'Ana dijo: “No puedo volver porque llueve”. Después salió.';
+  const report = understandMultilingualDocument(snap("es", text));
+  assert.equal(report.interpretationStatus, "surface-evidence-collected-semantic-resolution-pending");
+  assert.equal(report.language, "es");
+  assert.ok(report.counts.sentences >= 1);
+  assert.ok(report.counts.negationCandidates > 0);
+  assert.ok(report.counts.modalityCandidates > 0);
+  assert.ok(report.counts.connectiveCandidates > 0);
+  assert.equal(report.dialogues.candidates.length, 1);
+  assert.equal(report.dialogues.candidates[0].contentEvidence.excerpt, "No puedo volver porque llueve");
+  assert.equal(text.slice(report.dialogues.candidates[0].quoteEvidence.start, report.dialogues.candidates[0].quoteEvidence.end), "“No puedo volver porque llueve”");
+});
+
+test("preserves evidence offsets against the exact source revision", () => {
+  const text = "🙂 Ana no vino porque estaba enferma. «Volveré», dijo.";
+  const report = understandMultilingualDocument(snap("es", text));
+  const evidences = [
+    ...report.sentenceUnits.units.map(item => item.evidence),
+    ...report.connectives.candidates.map(item => item.evidence),
+    ...report.negation.candidates.map(item => item.evidence),
+    ...report.modality.candidates.map(item => item.evidence),
+    ...report.verbalForms.candidates.map(item => item.evidence),
+    ...report.dialogues.candidates.flatMap(item => [item.quoteEvidence, item.contentEvidence])
+  ];
+  assert.ok(evidences.length > 0);
+  for (const item of evidences) {
+    assert.equal(item.projectId, "p");
+    assert.equal(item.documentId, "d");
+    assert.equal(item.revision, 7);
+    assert.equal(text.slice(item.start, item.end), item.excerpt);
+  }
+});
+
+test("supports all 30 configured language IDs through the unified entry point", () => {
+  const languages = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
+  for (const language of languages) {
+    const report = understandMultilingualDocument(snap(language, "Text."));
+    assert.equal(report.language, language);
+    assert.equal(report.counts.utf16Units, 5);
+  }
+});
+
+test("detects Japanese and Chinese native quote delimiters without assigning a speaker", () => {
+  for (const [language, text, inner] of [
+    ["ja", "彼は「行く」と言った。", "行く"],
+    ["zh", "她说：“明天见。”", "明天见。"]
+  ]) {
+    const report = understandMultilingualDocument(snap(language, text));
+    assert.equal(report.dialogues.candidates.length, 1);
+    assert.equal(report.dialogues.candidates[0].contentEvidence.excerpt, inner);
+    assert.equal(report.dialogues.candidates[0].status, "quoted-speech-candidate-speaker-unresolved");
+  }
+});
+
+test("retains unmatched quotation delimiters as coverage warnings", () => {
+  const report = understandMultilingualDocument(snap("en", 'She said, “hello.'));
+  assert.equal(report.dialogues.candidates.length, 0);
+  assert.equal(report.dialogues.unmatchedOpeners, 1);
+});
+
+test("does not promote lexical evidence into a confirmed event or semantic relation", () => {
+  const report = understandMultilingualDocument(snap("en", "She may go because he asked."));
+  assert.ok(report.eventLikeSentences.every(item => item.status === "verb-bearing-unit-not-confirmed-event"));
+  assert.equal(report.interpretationStatus, "surface-evidence-collected-semantic-resolution-pending");
+  assert.ok(report.limitations.some(item => item.includes("No se resuelven correferencia")));
+});
+
+test("rejects undetermined languages and over-budget documents", () => {
+  assert.throws(() => understandMultilingualDocument(snap("und", "Text.")), /30 idiomas/u);
+  assert.throws(() => understandMultilingualDocument(snap("es", "x".repeat(2_000_001))), /2.000.000/u);
+});
+
+test("keeps quote scanning deterministic and does not emit empty dialogue content", () => {
+  const report = understandMultilingualDocument(snap("fr", 'Il a dit «» puis il est parti.'));
+  assert.equal(report.dialogues.candidates.length, 0);
+});

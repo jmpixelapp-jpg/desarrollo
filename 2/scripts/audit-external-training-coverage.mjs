@@ -43,6 +43,14 @@ async function readPrivateCommonCorpusPreparationReport(path,privateTrainingRoot
  if(rootInfo.isSymbolicLink()||!rootInfo.isDirectory())fail("la raíz privada de Common Corpus debe ser un directorio regular, no un enlace.");
  const root=await realpath(rootPath);
  const candidate=resolve(path);
+ if(!within(rootPath,candidate))fail("el recibo Common Corpus debe permanecer bajo .private-training-corpus/.");
+ const relativePath=relative(rootPath,candidate);
+ let cursor=rootPath;
+ for(const segment of relativePath.split(sep).filter(Boolean)){
+  cursor=resolve(cursor,segment);
+  const component=await lstat(cursor);
+  if(component.isSymbolicLink())fail("la ruta privada de Common Corpus no admite enlaces simbólicos.");
+ }
  const info=await lstat(candidate);
  if(info.isSymbolicLink()||!info.isFile()||info.size<=0||info.size>256*1024)
   fail("el recibo Common Corpus debe ser un archivo regular privado de hasta 256 KiB.");
@@ -124,6 +132,11 @@ function verifyCommonCorpusReport(report,source,targetCatalog){
   if((report.languages[language]??0)!==(languageTotalsFromTags[language]??0))
    fail("los conteos Common Corpus por idioma y tag no concilian en "+language+".");
  }
+ const expectedRegionalCount=targetCatalog.targets
+  .filter(item=>item.languageTag!==item.baseLanguage)
+  .reduce((sum,item)=>sum+(report.languageTags[item.languageTag]??0),0);
+ if(expectedRegionalCount!==report.explicitRegionalVariantDocuments)
+  fail("las variantes regionales Common Corpus deben tener tag exacto explícito.");
  const missingTags=targetTags.filter(tag=>!Object.hasOwn(report.languageTags,tag));
  const declaredMissing=uniqueKnown(report.missingTargetLanguageTags??[],allowedTags,"Common Corpus missingTargetLanguageTags");
  if(declaredMissing.join("|")!==missingTags.join("|"))

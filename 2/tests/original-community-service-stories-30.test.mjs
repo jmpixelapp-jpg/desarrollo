@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,7 +12,8 @@ const DIR=dirname(fileURLToPath(import.meta.url));
 const DATA=resolve(DIR,"../data/original-written-community-service-stories-30/community-service-stories-data110.jsonl");
 
 test("DATA-110 aporta 30 escritos originales con escenarios distintos y sin semilla traducida",async()=>{
- const records=(await readFile(DATA,"utf8")).trimEnd().split("\n").map(JSON.parse);
+ const bytes=await readFile(DATA);
+ const records=bytes.toString("utf8").trimEnd().split("\n").map(JSON.parse);
  const catalog=await loadArea2SourceCorpusTargetCatalog();
  const languages=[...catalog.packages.keys()];
  assert.equal(records.length,30);
@@ -38,6 +40,7 @@ test("DATA-110 aporta 30 escritos originales con escenarios distintos y sin semi
 });
 
 test("DATA-110 atraviesa el extractor real en 30/30 y la auditoría global no detecta colisiones",async t=>{
+ const bytes=await readFile(DATA);
  const report=await prepareOriginalCommunityServiceStories30({writeReport:false});
  assert.equal(report.languageCount,30);
  assert.equal(report.targetTagCount,30);
@@ -48,10 +51,16 @@ test("DATA-110 atraviesa el extractor real en 30/30 y la auditoría global no de
  assert.equal(report.uniqueSourceIds,30);
  assert.equal(report.uniqueTexts,30);
  assert.equal(report.languages.length,30);
+ assert.equal(report.languages.every(item=>item.documents===1&&item.completeDocuments===1&&item.partialDocuments===0),true);
  assert.equal(report.acquisitionSignals.scriptMismatches,0);
  assert.equal(report.acquisitionSignals.directionMismatches,0);
+ assert.equal(report.datasetSha256,createHash("sha256").update(bytes).digest("hex"));
+ assert.equal(report.globalDocumentsAfterBatch,report.priorGlobalDocuments+30);
  assert.equal(report.privacy.sourceTextIncluded,false);
  assert.equal(report.privacy.sourceSurfacesIncluded,false);
+ assert.equal(report.privacy.documentIdsIncluded,false);
+ assert.equal(report.privacy.sourceIdsIncluded,false);
+ assert.equal(report.privacy.textHashesIncluded,false);
  assert.equal(report.gateEffect,"none");
  assert.equal(report.interpretation,"not-started");
  const audit=await auditOwnedWrittenCorpus({writeReport:false,acquireDocuments:false});
@@ -65,6 +74,8 @@ test("DATA-110 atraviesa el extractor real en 30/30 y la auditoría global no de
   graphemes:report.acquisitionSignals.graphemeClusters,
   textUnits:report.acquisitionSignals.textUnits,
   unresolved:report.acquisitionSignals.unresolvedGraphemes,
-  perLanguage:report.languages.map(item=>({language:item.language,documents:item.documents,unresolved:item.unresolvedGraphemes}))
+  scriptMismatches:report.acquisitionSignals.scriptMismatches,
+  directionMismatches:report.acquisitionSignals.directionMismatches,
+  perLanguage:report.languages.map(item=>({language:item.language,documents:item.documents,complete:item.completeDocuments,unresolved:item.unresolvedGraphemes}))
  }));
 });

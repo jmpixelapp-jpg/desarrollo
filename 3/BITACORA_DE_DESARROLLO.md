@@ -2244,3 +2244,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Los textos originales mostraron construcciones como `did not appear` y tiempos compuestos `had stopped`. Se añadió una regla acotada para do/does/did + not + infinitivo, enlazando la evidencia negativa al infinitivo y no al auxiliar.
 - Se añadieron formas participiales/verbales de muestra para stopped, wound y used; al coexistir con had, el candidato proposicional queda ambiguo en vez de seleccionar arbitrariamente el auxiliar.
 - El informe distingue también los candidatos de auxiliar do-support; el intérprete pasa a 0.9.0.
+
+
+### 2026-12-03 — métricas de expresión de participantes en puente de marcos
+
+- Se incrementó `MULTILINGUAL_VERB_FRAME_BRIDGE_VERSION` a 0.2.0 y se añadieron contadores de participantes totales, expresados, no expresados y desconocidos.
+- Los valores reutilizan el resultado auditado de `auditMultilingualPredicateFrames`; no vuelven a contar participantes por cada solapamiento con candidatos verbales.
+- La prueba cubre un marco con tres estados de expresión y verifica el desglose exacto. El caso es sintético, no gold.
+- Commits: implementación `b417d05e8b3a307006aceb9c396d50359146f404`; prueba inicial `e998a57e7b5d991d1f562e685932f9dc4681c1ac`; corrección de fixture `8db30b37cdb6f4c0c4e1041b169f26356ba612c1`.
+- Documento técnico: `docs/PUENTE_MARCOS_PREDICATIVOS_PARTICIPANTES.md`. Pendiente comprobar typecheck, build, suite y CI del HEAD final.

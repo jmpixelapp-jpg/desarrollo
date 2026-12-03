@@ -1,7 +1,7 @@
 # DATA-118 — auditoría de recibos privados de PleIAs Common Corpus
 
 **Área:** 2 — adquisición y preparación.  
-**Estado:** implementación en rama de trabajo; pendiente de CI.  
+**Estado:** implementación y suites de CI aprobadas en PR #125; el recibo Common Corpus real sigue pendiente de adquisición local.  
 **Uso:** exclusivamente entrenamiento auxiliar privado. No es DATA-30 ni entrada de producto.
 
 ## Problema
@@ -49,6 +49,18 @@ El path se resuelve desde `2/` y debe permanecer bajo `.private-training-corpus/
 - Recibo válido: reconcilia base `en` + `en-US` + `pt-BR`, separa un fallback de dos tags regionales y valida Public Domain/CC0/CC-BY con una unidad atribuible.
 - Recibo incoherente: rechaza discrepancias entre licencias CC-BY/ODC y atribución requerida.
 - Privacidad: rechaza recibos que resuelven fuera de la raíz privada.
+
+
+
+## CI final aprobada
+
+HEAD de código y pruebas: `17588a3058dc9587169d36e504a4680d0370d963`.
+
+- Área 2→3 [workflow #47175161115](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175161115): **success**; Área 2 **1.149/1.149**, Área 3 **2.303/2.303**, integración **16/16**.
+- Transversal 1→2→3 [workflow #47175161159](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175161159): **success**; Área 1 **2.044/2.044**, Área 2 **1.149/1.149**, Área 3 **2.303/2.303**, integración transversal **23/23**.
+- Los cuatro casos nuevos de cobertura/privacidad de Common Corpus aparecen aprobados en ambos workflows.
+
+La suite valida el comportamiento con recibos sintéticos de prueba; no significa que Common Corpus haya sido descargado o importado. Solo un recibo real generado a partir de un JSONL privado y filtrado por licencia aumentará los contadores de cobertura.
 
 ## Límites y estado real
 

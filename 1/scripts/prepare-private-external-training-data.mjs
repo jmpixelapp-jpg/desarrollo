@@ -141,6 +141,7 @@ export async function preparePrivateExternalTrainingData(options, dependencies =
     capturedAt,
     registryPath,
     requestTimeoutMs: dependencies.requestTimeoutMs,
+    onPageComplete: dependencies.onPageComplete,
     onLanguageComplete: dependencies.onLanguageComplete
   });
   const acquisitionSummary = summarizeAcquisition(acquisition);
@@ -296,6 +297,7 @@ async function main() {
     return;
   }
   const result = await preparePrivateExternalTrainingData(options, {
+    onPageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
     onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
   });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");

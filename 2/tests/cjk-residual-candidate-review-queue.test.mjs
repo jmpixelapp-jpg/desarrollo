@@ -57,9 +57,14 @@ function fixtureReport() {
     ],
     byTag: [
       {
-        tag: "zh-Hans", baseLanguage: "zh", documents: 20, trainDocuments: 10, holdoutDocuments: 10, partialDocuments: 0,
-        eligibleCandidateCount: 1, candidates: [evidence("圖書館")],
-        eligibleWholeWordCandidateCount: 2, wholeWordCandidates: [evidence("圖書館", 5, 10, 3, 4), evidence("保存", 6, 12, 2, 2)]
+        tag: "zh-Hans", baseLanguage: "zh", documents: 10, trainDocuments: 5, holdoutDocuments: 5, partialDocuments: 0,
+        eligibleCandidateCount: 1, candidates: [evidence("圖書館", 4, 8, 2, 3)],
+        eligibleWholeWordCandidateCount: 1, wholeWordCandidates: [evidence("圖書館", 5, 10, 3, 4)]
+      },
+      {
+        tag: "zh-Hant", baseLanguage: "zh", documents: 10, trainDocuments: 5, holdoutDocuments: 5, partialDocuments: 0,
+        eligibleCandidateCount: 1, candidates: [evidence("圖書館", 3, 6, 3, 4)],
+        eligibleWholeWordCandidateCount: 1, wholeWordCandidates: [evidence("圖書館", 4, 8, 2, 3)]
       },
       {
         tag: "ja-JP", baseLanguage: "ja", documents: 20, trainDocuments: 10, holdoutDocuments: 10, partialDocuments: 0,
@@ -104,15 +109,20 @@ test("une dos canales por superficie y marca los candidatos que coinciden", () =
 
 test("mantiene la cola de revisión separada por tag regional y no mezcla evidencia entre variantes", () => {
   const queue = buildCjkResidualCandidateReviewQueue(fixtureReport());
-  assert.equal(queue.byTag.length, 3);
+  assert.equal(queue.byTag.length, 4);
   assert.equal(queue.summary.tagCount, 3);
   assert.equal(queue.byTag.reduce((sum, item) => sum + item.documents, 0), 60);
 
   const simplified = queue.byTag.find(item => item.tag === "zh-Hans");
   assert.ok(simplified);
   assert.equal(simplified.baseLanguage, "zh");
-  assert.equal(simplified.documents, 20);
+  assert.equal(simplified.documents, 10);
   assert.equal(simplified.candidates.find(item => item.surface === "圖書館").exactBoundaryNgram.holdoutDocuments, 2);
+
+  const traditional = queue.byTag.find(item => item.tag === "zh-Hant");
+  assert.ok(traditional);
+  assert.equal(traditional.documents, 10);
+  assert.equal(traditional.candidates.find(item => item.surface === "圖書館").exactBoundaryNgram.holdoutDocuments, 3);
 
   const japanese = queue.byTag.find(item => item.tag === "ja-JP");
   assert.equal(japanese.candidates[0].surface, "保管");

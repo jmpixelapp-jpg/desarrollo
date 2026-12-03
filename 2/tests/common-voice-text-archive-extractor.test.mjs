@@ -65,6 +65,8 @@ test("stream extractor stores only validated_sentences.tsv and discards audio me
     assert.equal(result.extractedBytes, Buffer.byteLength(tsv));
     assert.equal(result.tarEntryPath, "cv-corpus-27.0-2026-09-11/ur/validated_sentences.tsv");
     assert.equal(result.extractedSha256, hash(tsv));
+    assert.equal(result.sourceArchiveFilename, "ur.tar.gz");
+    assert.equal(result.sourceArchiveSha256, hash(archive));
     assert.equal(result.audioExtracted, false);
     assert.equal(result.speakerMetadataExtracted, false);
     assert.equal(result.datasetRehosted, false);

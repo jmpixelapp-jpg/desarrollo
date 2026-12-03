@@ -45,13 +45,13 @@ function contained(inner:TextEvidence,outer:TextEvidence):boolean{return inner.s
 export function auditMultilingualPredicateFrames(input:{
  readonly snapshots:readonly DocumentSnapshot[];readonly annotations:readonly PredicateFrameAnnotation[];
 }):MultilingualPredicateFrameAuditReport{
- if(!input||!Array.isArray(input.snapshots)||input.snapshots.length===0||!Array.isArray(input.annotations))throw new TypeError("Se requieren snapshots y anotaciones.");
+ if(!input||!Array.isArray(input.snapshots)||input.snapshots.length===0||input.snapshots.length>5_000||!Array.isArray(input.annotations)||input.annotations.length>20_000)throw new TypeError("Se requieren snapshots y anotaciones dentro de los límites de 5.000 documentos y 20.000 marcos.");
  const projectId=input.snapshots[0]?.projectId;
  if(!validId(projectId))throw new TypeError("projectId inválido.");
  const snapshots=new Map<string,DocumentSnapshot>();
  for(const s of input.snapshots){
   if(!s||s.projectId!==projectId||!validId(s.documentId)||!Number.isSafeInteger(s.revision)||s.revision<0||
-   typeof s.text!=="string"||snapshots.has(s.documentId))throw new RangeError("Snapshot inválido, duplicado o de otro proyecto.");
+   typeof s.text!=="string"||s.text.length>2_000_000||snapshots.has(s.documentId))throw new RangeError("Snapshot inválido, duplicado o de otro proyecto.");
   snapshots.set(s.documentId,s);
  }
  const annotationIds=new Set<string>(),participantIds=new Set<string>(),propositionIds=new Set<string>();
@@ -59,7 +59,8 @@ export function auditMultilingualPredicateFrames(input:{
  let participants=0,expressed=0,notExpressed=0,unknown=0,syntheticAnnotations=0,humanAuthoredAnnotations=0;
  const languages=new Set<EngineLanguage>();
  for(const a of input.annotations){
-  if(!a||!validId(a.annotationId)||annotationIds.has(a.annotationId)||!validId(a.propositionId)||
+  if(!a||!Array.isArray(a.participants)||participants+a.participants.length>100_000)throw new RangeError("El inventario de participantes supera el límite de 100.000 registros.");
+  if(!validId(a.annotationId)||annotationIds.has(a.annotationId)||!validId(a.propositionId)||
    !Array.isArray(a.participants)||!["human-authored","synthetic-test"].includes(a.annotationOrigin))throw new TypeError("Anotación de estructura predicativa inválida.");
   annotationIds.add(a.annotationId);
   const s=snapshots.get(a.propositionEvidence?.documentId);

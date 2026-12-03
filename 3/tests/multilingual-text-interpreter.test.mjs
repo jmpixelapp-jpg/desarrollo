@@ -336,7 +336,7 @@ test("recognizes Portuguese nunca and jamais without conflating the source spans
   assert.equal(text.slice(r.findings[0].negationEvidence.start,r.findings[0].negationEvidence.end),cue);
  }
 });
-test("abstains on Portuguese nunca + ter + listed participle instead of treating ter as the lexical predicate",()=>{
+test("abstains on Portuguese nunca + ter/haver + listed participle instead of treating the auxiliary as lexical predicate",()=>{
  for(const [text,auxiliary,participle] of [
   ["João nunca tinha chegado.","tinha","chegado"],
   ["Maria nunca tinha trabalhado.","tinha","trabalhado"],

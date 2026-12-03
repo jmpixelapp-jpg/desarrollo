@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.4.3  
+**Versión de contrato:** 1.0.0 · **Motor:** 0.4.4  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
@@ -402,3 +402,18 @@ Se cerró una tanda de regresiones ejecutadas mediante `processLanguageDocument`
 **CI final sobre `main`**: Área 1 [#47163141895](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47163141895) — build/type-check y **2.031/2.031 pruebas**, 0 fallos. Integración transversal [#47163141152](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47163141152) — Área 1 **2.031/2.031**, Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, contratos reales **23/23**; total **5.500/5.500**, `success`.
 
 Los casos nuevos validan recorridos técnicos y contratos de candidatos. No equivalen a revisión lingüística nativa, evaluación gold, normas tipográficas aprobadas ni reglas propias para cada variante. La detección automática calibrada, morfología, sintaxis y paridad Android/Electron/macOS/Windows siguen pendientes.
+
+
+## Abreviaturas hebreas con geresh/gershayim — 2026-12-03
+
+La ruta pública `processLanguageDocument(input)` reconoce ahora las marcas internas de las abreviaturas hebreas declaradas (`ד״ר`, `גב׳`, `עמ׳`). El perfil de puntuación registra U+05F3/U+05F4 como `pause-or-abbreviation` y conserva la clasificación de comas y terminadores reales. El segmentador ortográfico mantiene la marca dentro de la palabra cuando corresponde, sin normalizar ni editar el manuscrito.
+
+Versiones: runtime **0.4.4**, segmentación **0.3.6**, puntuación **0.2.4**. La optimización usa un inventario precomputado de marcadores por idioma y evita comprobar todas las abreviaturas contra cada signo de puntuación.
+
+Regresión pública: `tests/runtime-abbreviation-regressions.test.mjs` procesa un documento hebreo con prefijo emoji, comprueba geresh/gershayim, offsets UTF-16, coma y dos oraciones reconstruidas literalmente. `tests/runtime-word-connectors.test.mjs` verifica además las palabras candidatas y la suite de documento actualiza la expectativa para contar las marcas internas más el punto opcional.
+
+Validación final en el commit `940d90196f31508beb96e5d1c5a58fbb703ae24a`:
+- Área 1 [#47167599221](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47167599221): type-check/build, **2.037/2.037 pruebas**, benchmarks, auditoría de paquetes y verificación de muestras: **success**.
+- Integración cruzada [#47167599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47167599466): builds y suites Área 1 **2.037/2.037**, Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración real **23/23**; workflow **success**.
+
+El alcance sigue siendo una regla ortográfica/puntuación candidata para abreviaturas conocidas. No se certifica toda la ortografía hebrea, no se añade análisis morfológico y RUNTIME-30 continúa abierto a revisión competente y cobertura de los otros casos/variantes.

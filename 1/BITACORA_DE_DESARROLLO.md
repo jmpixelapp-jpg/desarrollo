@@ -1,3 +1,13 @@
+## 2026-12-03 — RUNTIME: abreviaturas hebreas con geresh/gershayim
+
+- Se extendió el tokenizador ortográfico para conservar U+05F3 GERESH (`׳`) y U+05F4 GERSHAYIM (`״`) dentro de abreviaturas hebreas declaradas (`גב׳`, `עמ׳`, `ד״ר`).
+- La política de puntuación 0.2.4 clasifica las marcas internas como `pause-or-abbreviation`; mantiene el punto final opcional, no crea una frontera de oración y no convierte la coma posterior en abreviatura.
+- Se precomputó el conjunto de signos candidatos por idioma para no recorrer el inventario de abreviaturas en cada signo de puntuación.
+- Se añadieron pruebas unitarias para palabra/puntuación y regresiones sobre la API pública, offsets con emoji, reconstrucción y límites reales de oración. Se actualizó la prueba general de runtime para contar signos internos además del punto final opcional.
+- Versiones: segmentación 0.3.6, puntuación 0.2.4, runtime 0.4.4.
+- Validación: [Área 1 #47167599221](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47167599221) **2.037/2.037 PASS**; [integración cruzada #47167599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47167599466) **2.037 + 1.143 + 2.303 + 23 pruebas PASS**, workflow success.
+- Alcance: avance técnico para las formas hebreas incluidas en el inventario; no certifica toda la ortografía regional ni añade morfología. RUNTIME-30 continúa abierto.
+
 ## 2026-12-03 — RUNTIME: equivalencia Unicode canónica en abreviaturas
 
 - Se corrigió la clasificación del punto final de abreviaturas como `núm.` cuando el texto fuente usa una secuencia descompuesta equivalente (`nu\u0301m.`).

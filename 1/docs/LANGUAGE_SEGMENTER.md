@@ -3,7 +3,7 @@
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
 Versión de esquema: 1.0.0  
-Motor LNG-004A 0.3.3: tokenizador ortográfico y límites de oración propios; Intl.Segmenter solo para grafemas y fallback de palabras en zh, ja y th. Sin dependencias externas.
+Motor LNG-004A 0.3.6: tokenizador ortográfico y límites de oración propios; Intl.Segmenter solo para grafemas y fallback de palabras en zh, ja y th. Sin dependencias externas.
 
 ## Objetivo
 Separar texto canónico en grafemas, palabras u oraciones, conservando el texto literal y offsets UTF-16 absolutos. No modifica el manuscrito, normaliza ni translitera.
@@ -99,3 +99,14 @@ El tokenizador mantiene el símbolo monetario o porcentaje final dentro de la un
 ## LNG-004A 0.3.3 — espacio entre divisa inicial y cantidad
 
 El tokenizador numérico conserva como una sola unidad una divisa inicial seguida por un único espacio ordinario (U+0020), NBSP (U+00A0) o NNBSP (U+202F), antes de la cantidad. Se preservan el signo, los dígitos nativos, los separadores de agrupación/decimal, los sufijos porcentuales y los offsets UTF-16. La regla es ortográfica y no interpreta el valor monetario. Las pruebas unitarias y de la API pública ejercitan Urdu, Tamil e idioma francés; los espacios repetidos no se absorben.
+
+
+## Hebreo: geresh y gershayim en abreviaturas — LNG-004A 0.3.6
+
+El tokenizador ortográfico ahora conserva los signos hebreos geresh (U+05F3, `׳`) y gershayim (U+05F4, `״`) dentro de abreviaturas como `גב׳`, `עמ׳` y `ד״ר`. Gershayim se une cuando aparece entre letras; geresh/gershayim al final de la forma abreviada permanece unido al token. El texto y los offsets UTF-16 siguen siendo literales.
+
+La política de puntuación **0.2.4** inspecciona los marcadores que realmente figuran en el inventario de abreviaturas de cada idioma. En hebreo, las marcas internas declaradas se exponen como `pause-or-abbreviation` con motivo `known-abbreviation`; no generan límites de oración. El punto ASCII opcional al final de una abreviatura continúa reconocido. Una coma posterior conserva su clase `clause-separator`, y los límites de palabra evitan coincidencias dentro de palabras mayores.
+
+La optimización precomputa los marcadores por idioma para que el analizador no recorra inventarios de abreviaturas en comas u otros signos que no se utilizan en sus formas declaradas.
+
+Pruebas: `language-segmenter.test.mjs`, `language-punctuation-policy.test.mjs`, `runtime-word-connectors.test.mjs`, `runtime-abbreviation-regressions.test.mjs` y la regresión completa de `language-document-runtime.test.mjs`. Esto verifica formas candidatas y spans en CI; no implementa morfología ni equivale a revisión lingüística gold.

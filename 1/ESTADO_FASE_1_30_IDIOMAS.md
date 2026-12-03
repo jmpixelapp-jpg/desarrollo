@@ -1,5 +1,20 @@
 # Estado de Fase 1 — runtime de los 30 idiomas
 
+## Abreviaturas hebreas: geresh/gershayim en tokenización y puntuación — 2026-12-03
+
+Se cerró una subcapacidad en tres capas del runtime:
+- **Palabras:** el tokenizador conserva U+05F4 (`״`) entre letras y U+05F3/U+05F4 como marca final de formas abreviadas conocidas, sin separar `ד״ר` y `גב׳`.
+- **Puntuación:** la política reconoce las marcas internas de las abreviaturas hebreas declaradas y las clasifica como `pause-or-abbreviation`; no las eleva a fronteras de oración. Las comas posteriores siguen siendo `clause-separator`.
+- **API pública:** `processLanguageDocument` verifica la operación completa con prefijo emoji, dos abreviaturas, reconstrucción literal, spans UTF-16 y dos oraciones reales.
+
+Versiones: segmentación **0.3.6**, puntuación **0.2.4**, runtime **0.4.4**. El análisis prefiltra los signos con un inventario precomputado por idioma para evitar búsquedas de abreviaturas en puntuación no declarada.
+
+**Validación sobre el commit `940d90196f31508beb96e5d1c5a58fbb703ae24a`:**
+- Área 1 [workflow #47167599221](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47167599221): type-check/build, **2.037/2.037 pruebas PASS**, benchmarks y auditorías: success.
+- Integración cruzada [workflow #47167599466](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47167599466): Área 1 **2.037/2.037**, Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración real **23/23**: success.
+
+El contador de aceptación integral RUNTIME-30 no aumenta por esta subcapacidad. Las formas siguen siendo candidatos del proyecto pendientes de adjudicación lingüística competente; no constituyen cobertura morfológica completa ni reglas certificadas de todas las variantes.
+
 ## Abreviaturas con equivalencia Unicode canónica — 2026-12-03
 
 Se corrigió un falso límite de oración cuando una abreviatura declarada aparece en forma Unicode descompuesta. Por ejemplo, la entrada española `núm` ahora también se reconoce en el manuscrito como `nu\u0301m`, sin cambiar ni normalizar el texto original.

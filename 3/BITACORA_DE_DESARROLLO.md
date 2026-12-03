@@ -2191,3 +2191,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se habilitó el workflow de calidad del Área 3 en la rama activa y GitHub Actions ejecutó instalación y typecheck. La primera ejecución falló y expuso errores TS7006/TS2532/TS2322/TS2379, además de una versión obsoleta en el contrato de cadena narrativa.
 - Se corrigieron anotaciones que se habían ensanchado a any tras guardas Array.isArray, accesos indexados bajo noUncheckedIndexedAccess, literales de tuplas en el inventario modal y la sincronización de NarrativeIndirectReferenceContinuityReport 0.2.0 con su consumidor y fixture.
 - La suite completa aún debe ejecutarse después de que typecheck quede verde; no se atribuye éxito anticipado.
+
+### 2026-12-03 — incorporación de integraciones a la suite principal
+
+- La inspección de package.json confirmó que npm test ejecutaba solo tests/*.test.mjs y omitía todas las pruebas en tests/integration, incluida la auditoría de las 90 muestras originales y las integraciones entre áreas.
+- Se amplió npm test para ejecutar las pruebas unitarias y las cinco pruebas de integración; se conserva test:unit como comando separado para diagnóstico rápido.
+- La CI ahora validará el recorrido de integración y no solo los módulos aislados.

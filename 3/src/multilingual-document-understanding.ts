@@ -304,8 +304,7 @@ export function understandMultilingualDocument(
         propositionFrames: options.semanticAnnotations.propositionFrames,
         eventParticipants: options.semanticAnnotations.eventParticipants,
         concordance: options.semanticAnnotations.concordance
-      })
-    : undefined;
+      });
 
   // Both sentence units and verbal candidates are ordered by source offset.
   // Advance one cursor instead of rescanning every verb for every sentence.

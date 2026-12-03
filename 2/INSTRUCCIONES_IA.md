@@ -1,21 +1,71 @@
-## PRIORIDAD ACTIVA — DATA-100 / 97 NOTAS ORIGINALES DE ESTUDIO DE CAMPO (2026-12-02)
+# PRIORIDAD ACTIVA — DATA-105 / continuidad 30 idiomas y 97 tags (3 de diciembre de 2026)
+## Resultado parcial medido de DATA-105 — 3 de diciembre de 2026
 
-Se añadió un conjunto de 97 notas de estudio de campo, una por cada uno de los 97 tags de 30 idiomas: 30 base y 67 variantes. Cada nota presenta una pregunta concreta, un método de observación repetible y un resultado limitado por sus condiciones; los textos se compusieron individualmente por tag, sin semilla traducida común.
+El test dedicado del lote pasó en CI #47051966096: 97/97 adquisiciones completas, 0 parciales, 0 mismatch de escritura/dirección, deduplicación frente a 2.862 documentos. Métricas: 55.740 codepoints, 53.271 grafemas, 18.228 unidades, 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). El test de minería ampliada también pasó con 412 documentos CJK (282 zh, 65 ja, 65 th). La suite general de Área 2 tuvo una única aserción obsoleta que esperaba 399; se corrigió. Después pasaron 1.110/1.110 pruebas de Área 2, 2.303/2.303 de Área 3 y 16/16 de integración 2→3; el workflow transversal 1→2→3 también concluyó success. Las actualizaciones finales de informe/inventario están en rerun.
 
-- Datos: `data/original-written-field-case-supplement-30/written-field-case-supplement-30-data100.jsonl`; registro: `registry.json`.
-- Preparador: `scripts/prepare-original-field-study-case-notes-30.mjs`; pruebas: `tests/original-field-study-case-notes-30.test.mjs`.
-- Comando: `npm run prepare:original-field-study-case-notes-30`.
-- Precontrol manual: 97/97 textos únicos, 30 idiomas base y 67 variantes. Cuatro duplicados detectados contra DATA-99 fueron reemplazados; comparación exacta posterior contra DATA-30 y DATA-92 a DATA-99: cero duplicados en los 2.716 registros anteriores.
-- El preparador exige 97/97 adquisiciones completas mediante `acquireSourceText`, tres párrafos, mínimo de 25 puntos de código por párrafo y 150 por nota, IDs/textos únicos, procedencia sintética explícita, script/dirección coincidentes y deduplicación acumulativa contra 2.716 documentos anteriores.
-- Procedencia: originales del proyecto asistidos por IA; `humanAuthored:false`, `thirdPartyContentUsed:false`, `goldStatus:not-gold`. No son escritura humana certificada ni gold.
-- La suite inicial detectó una importación de prueba desactualizada; ya fue corregida. La nueva ejecución CI se debe comprobar antes de dar DATA-100 por adquirido.
-- Ficha: `docs/DATA_100_ORIGINAL_FIELD_STUDY_CASE_NOTES_30_LANGUAGES.md`.
 
-## FRENTE PARALELO — diagnóstico de contexto zh/ja/th
+La rama de trabajo añade DATA-105: 97 relatos originales asistidos por IA de historia oral comunitaria, uno por cada tag base/regional. El JSONL, registry, preparador y pruebas están creados. El comando es `npm --prefix 2 run prepare:original-oral-history-supplement-97`.
 
-Se incorpora `diagnoseCjkResidualContexts` y el comando `npm run report:cjk-residual-contexts`. Recorre los escritos del corpus base y DATA-92 a DATA-100, mide recurrencia documental, longitud y clases de unidades vecinas para los residuos sin coincidencia. El informe guarda solo huellas SHA-256 y métricas agregadas; no publica superficies de texto ni IDs. La recurrencia sirve para priorizar revisión, no demuestra por sí sola que un tramo sea una palabra.
+**Estado honesto:** la cobertura declarativa del lote es 97 tags (30 base + 67 regionales), pero la adquisición completa, deduplicación frente a DATA-30/DATA-92–104 y ejecución del minero CJK están pendientes de validar en CI. No publicar métricas, 97/97 completo ni afirmaciones de finalización hasta leer el log de pruebas. DATA-105 no se incorpora a DATA-30 ni a gold; autoría asistida por IA, no escritura humana certificada.
 
-**Regla bloqueante:** continuar adquiriendo datos completos en los 30 idiomas/97 tags. No iniciar interpretación ni elevar gates hasta cumplir los criterios de adquisición. No dividir secuencias CJK desconocidas solo para reducir contadores.
+El minero CJK se amplió para leer DATA-105. Baseline anterior DATA-103/104: 399 documentos (273 zh, 63 ja, 63 th). Con DATA-105 se esperan 412 documentos (282 zh, 65 ja, 65 th); es una expectativa de test, no resultado hasta CI.
+
+Mantener como frentes paralelos: (1) adquisición propia por tag, (2) minería/segmentación CJK sin inserción automática, (3) intake Common Voice CC0 solamente tras recibir paquetes oficiales locales y medir realmente los tags. Common Voice importado en Área 2 sigue sin evidencia; no declarar filas ni perfiles entrenados.
+
+# CONTINUIDAD ACTIVA — DATA-103 / DATA-104 / DATA-78.4 (3 de diciembre de 2026)
+
+PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95
+Prioridad propietaria: adquisición ejecutable de escritos en 30 idiomas y 97 tags dentro de 2/. No adelantar interpretación narrativa ni modificar otras áreas.
+
+- DATA-103: 30 escritos originales base, 30/30 completos, 0 parciales, 0 mismatch; Área 2 1.104/1.104 y Área 2→3 16/16 en CI #47047072306. Métricas: 21.026 codepoints, 20.077 grafemas, 7.058 unidades, 741 grafemas no resueltos (zh 178, ja 184, th 379).
+- DATA-104: 67 escritos regionales, uno por cada tag no base de los 97; preflight de contenido 67/67 únicos, tres párrafos, 246 codepoints mínimos por escrito. Preparador ejecuta acquireSourceText y deduplica DATA-30 / DATA-92–103. CI de adquisición y su test regional específico pendiente.
+- Minero CJK consume DATA-103 y DATA-104. CI #47048865830 procesó 399 documentos (273 zh, 63 ja, 63 th) con partición documental; 3/9/80 candidatos elegibles. Sin inserción automática al léxico; revisión manual requerida, especialmente para fragmentos tailandeses.
+- DATA-78.4: intake real Tatoeba CC0 con 86.952 registros aceptados, 20/30 idiomas con filas y cinco perfiles n-grama auxiliares entrenados. Precisión top-1 98,0827 % únicamente en 8.658 ejemplos holdout de esos cinco perfiles; no es exactitud del motor completo.
+
+Procedencia obligatoria: DATA-103 y DATA-104 son escritos originales asistidos por IA, no textos humanos certificados ni gold. Tatoeba es entrenamiento externo auxiliar, aislado del corpus propio, QA y producto. No elevar gates ni declarar cobertura humana o comprensión semántica.
+
+---
+# CONTINUIDAD ACTIVA — DATA-103 y DATA-78.4 (3 de diciembre de 2026)
+
+PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95
+Área exclusiva: 2/. La prioridad bloqueante sigue siendo la adquisición y preparación de escritos en los 30 idiomas y 97 tags; no sustituirla por interpretación narrativa.
+
+- DATA-103 incorporó 30 escritos originales, uno por cada idioma base. CI Área 2→3 #47047072306: 30/30 adquisiciones completas, 0 parciales, 0 mismatch de escritura/dirección, 30 IDs/textos únicos y deduplicación contra 2.765 documentos previos. Área 2 1.104/1.104, Área 3 2.303/2.303, integración 16/16.
+- Métricas DATA-103: 21.026 puntos de código, 20.077 grafemas, 7.058 unidades y 741 grafemas no resueltos (zh 178, ja 184, th 379). Mantener esos residuos explícitos.
+- El minero CJK ahora incluye DATA-103. Su nueva prueba exige 389 documentos CJK (265 zh, 62 ja, 62 th), partición SHA-256 documental y ninguna inserción automática. CI posterior a este cambio sigue pendiente.
+- DATA-78.4 registra Tatoeba CC0 real: 86.952 registros aceptados, 20/30 idiomas con datos, cinco perfiles auxiliares entrenados y 98,0827 % top-1 en 8.658 documentos holdout. No mezclar con DATA-30 ni corpus de producto.
+- Common Voice v27.0 es el siguiente intake auxiliar CC0, condicionado a la descarga de los archivos desde Mozilla Data Collective y al conteo efectivo de locales.
+
+Regla de honestidad: los escritos propios son asistidos por IA, no texto humano certificado ni gold. Adquisición completa no demuestra comprensión semántica ni naturalidad nativa. No elevar gates ni iniciar interpretación.
+
+---
+## DATA-100 — evidencia CI confirmada (3 de diciembre de 2026)
+
+[Área 2→3 #47039131259](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039131259) y [transversal 1→2→3 #47039131296](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039131296): ambos success. Área 2 1.092/1.092; Área 3 2.303/2.303; integración 2→3 16/16. Verificación de muestras base, ingesta y suites de áreas transversales también success. DATA-100 pasa 30/30 adquisición, 0 parciales. Suplemento asistido por IA, no gold ni texto humano certificado; no cambia DATA-30 ni gates.
+
+---
+
+# ORDEN PRIORITARIA DE EJECUCIÓN — CIERRE DE HOY (3 DE DICIEMBRE DE 2026)
+
+**Vence hoy:** 3 de diciembre de 2026, 23:59, zona horaria America/Sao_Paulo.
+
+La tarea principal de esta carpeta es el desarrollo real de DATA-30: obtener, crear cuando sea necesario, incorporar y preparar escritos originales en los 30 idiomas y sus 97 tags. No sustituir trabajo de datos/código por informes repetitivos, resúmenes de progreso o auditorías que no añadan contenido ni capacidad ejecutable.
+
+## Mandato obligatorio de trabajo
+
+1. Trabajar continuamente en `2/` sobre código ejecutable y datos reales almacenados en archivos JSONL/manifiestos.
+2. Producir escritos originales directamente en cada idioma; no traducir una semilla común para fingir cobertura.
+3. Ejecutar cada lote por el preparador real y `acquireSourceText`; registrar métricas por idioma, documentos completos/parciales, unidades y residuos.
+4. Corregir fallos en código, contenido, escritura, dirección, segmentación y preparación. Añadir pruebas de regresión específicas.
+5. Mantener separados DATA-30, suplementos asistidos por IA, fuentes externas de entrenamiento y cualquier corpus gold/revisado. Nunca declarar contenido asistido por IA como humano certificado.
+6. Actualizar esta instrucción, el plan y la bitácora cada vez que haya un cambio significativo, con rutas, comandos, resultados y commit/CI comprobables.
+7. Evitar ampliar interpretación narrativa o áreas ajenas mientras DATA-30 no haya superado sus criterios de adquisición y preparación en los 30 idiomas.
+
+## Condición de cierre de hoy
+
+Antes de finalizar el 3 de diciembre, dejar integrado en `main` todo cambio seguro y verificable que pueda completarse hoy. El cierre debe enumerar por idioma qué escritos se incorporaron, qué validaciones se ejecutaron, qué pruebas/CI pasaron y cuáles son los bloqueos concretos restantes. Si un criterio no está cumplido, declararlo pendiente: está prohibido marcar 30/30, 97/97, 100 % o fase terminada sin evidencia.
+
+**La prioridad no es parecer ocupado ni producir otra planificación: es entregar corpus, preparación funcional, pruebas y evidencia reproducible.**
 
 ---
 
@@ -940,3 +990,50 @@ DATA-70 añadió 97 notas de campo (30 base + 67 regionales), no terceras cartas
 El corpus local contiene nueve shards y 1.358 escritos: 420 base + 938 regionales, catorce por tag. DATA-71 añadió 97 segundas narraciones extensas originales, una por cada tag, con tres párrafos cada una. El preparador reconoce `original-long-form-2` y `original-variant-long-form-2`, valida dos narraciones largas y catorce documentos por tag. CI DATA-71 confirmado: run [46849705222](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46849705222), HEAD probado `eef8847560d7e80a9da408b152c2b06443de9255`; Carpeta 2 build/typecheck success, suite 1.031/1.031 pass, auditoría QA 30/97 success. 1.358/1.358 documentos completos, 0 parciales, 334.550 unidades y 0 mismatches; 194 narraciones extensas, dos por tag. La suite independiente de Carpeta 3 falló 40/2.210 pruebas (2170 pass), mientras que la integración real 2→3 pasó 16/16. No modificar 3/.
 
 Todos los nuevos escritos son asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducción reutilizada. No elevar G-DATA-30/G-EXTRACT-30, no iniciar interpretación y no modificar carpetas 1 ni 3.
+
+
+## PRIORIDAD DE DESARROLLO — DATA-101 y minería de residuos CJK (2026-12-03)
+
+Se incorporaron nueve escritos nuevos y originales: tres en chino, tres en japonés y tres en tailandés. Cada escrito tiene tres párrafos y un mínimo de 300 puntos de código. La procedencia se mantiene como proyecto asistido por IA, no humano/no gold. La preparación ejecutable está en `scripts/prepare-cjk-residual-supplement.mjs` y las pruebas en `tests/cjk-residual-supplement.test.mjs`; comando `npm run prepare:cjk-residual-supplement`.
+
+Se añadió además `scripts/mine-cjk-residual-candidates.mjs` y su suite `tests/cjk-residual-candidate-miner.test.mjs`. El minero busca n-gramas de 2–5 grafemas dentro de `unresolved-script-run`, aplica partición determinista por documento, exige recurrencia en train y presencia independiente en holdout y publica candidatos con frecuencias. **No agrega términos automáticamente a `source-text-units.ts`**: cada sugerencia debe revisarse antes de convertirse en cambio del extractor. El comando es `npm run mine:cjk-residual-candidates`.
+
+CI de Área 2→3 ahora ejecuta primero la preparación real DATA-101 y luego la minería sobre DATA-30 y los suplementos DATA-92–DATA-101, antes de la suite completa. Cualquier parcial, duplicado, desajuste o fallo del minero debe corregirse, no ocultarse ni neutralizarse. Los informes quedan agregados y sin documentos completos ni IDs.
+
+
+## DATA-102 — diez escritos regionales CJK incorporados (2026-12-03)
+
+Se añadieron diez escritos originales, de tres párrafos cada uno, para ocho tags chinos (`zh-Hans`, `zh-Hant`, `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW`, `zh-HK`), japonés `ja-JP` y tailandés `th-TH`. Cada pieza se compuso para su tag; no se duplicó el escrito base ni se tradujo una semilla común.
+
+- Datos: `data/original-written-cjk-regional-supplement-30/written-cjk-regional-supplement-data102.jsonl`; registro `registry.json`.
+- Preparador: `scripts/prepare-cjk-regional-supplement.mjs`; pruebas `tests/cjk-regional-supplement.test.mjs`.
+- Comando: `npm run prepare:cjk-regional-supplement`.
+- El control compara con DATA-30 y DATA-92 a DATA-101, valida los diez tags del catálogo, script/dirección, procedencia, estructura y adquisición `acquireSourceText`.
+- El workflow Área 2→3 ejecuta la preparación de DATA-101, la de DATA-102 y después la minería CJK sobre ambos lotes y el corpus previo. Registrar el resultado de CI antes de marcar DATA-102 como adquisición completa.
+
+Los textos son originales asistidos por IA, no humanos certificados ni gold; los tags regionales no certifican por sí solos naturalidad nativa. No elevar gates ni iniciar interpretación.
+
+
+## DATA-101 / DATA-102 — resultados confirmados y frente de revisión (2026-12-03)
+
+CI [Área 2→3 #47042589219](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47042589219): success. DATA-101 9/9 completos, DATA-102 10/10 completos, cero parciales y cero discrepancias de script/dirección. En ambos lotes la deduplicación con corpus anterior pasó. Área 2 1.100/1.100, auditoría QA success, Área 3 2.303/2.303 e integración 16/16.
+
+La minería procesó 386 documentos: zh 264 (219 train / 45 holdout), ja 61 (53 / 8), th 61 (42 / 19). Candidatos que superan umbrales: zh 3, ja 9, th 78. El grupo tailandés aún contiene fragmentos ortográficos; todos los candidatos se mantienen en revisión, **sin inserción automática**. Informe: `reports/data101-data102-cjk-acquisition-ci.json`.
+
+Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejorar la segmentación tailandesa y seguir adquiriendo escritos originales en los 30 idiomas/97 tags. No convertir frecuencias en aceptación léxica automática, no elevar gates y no iniciar interpretación.
+
+
+## DATA-106 — 97 notas originales de estudio de campo (2026-12-03)
+
+Se incorpora un conjunto de 97 notas de estudio de campo, una por cada tag de 30 idiomas: 30 base y 67 variantes. Los textos son originales del proyecto asistidos por IA, no escritos humanos certificados ni gold.
+
+- Datos: `data/original-written-field-case-supplement-30/written-field-case-supplement-30-data106.jsonl`; registro: `registry.json`.
+- Preparador: `scripts/prepare-original-field-study-case-notes-30.mjs`; pruebas: `tests/original-field-study-case-notes-30.test.mjs`.
+- Comando: `npm run prepare:original-field-study-case-notes-30`.
+- Valida 97 tags, 30 idiomas base, 67 variantes, IDs únicos, revisión positiva, tres párrafos, procedencia, script/dirección y 97 adquisiciones completas.
+- Deduplicación acumulativa contra DATA-30 y DATA-92 a DATA-105: 2.959 documentos previos; cualquier coincidencia exacta bloquea la adquisición.
+- Procedencia explícita: `humanAuthored:false`, `thirdPartyContentUsed:false`, `goldStatus:not-gold`; no eleva gates y no acredita interpretación semántica.
+
+## Diagnóstico contextual CJK ampliado hasta DATA-106
+
+`npm run report:cjk-residual-contexts` procesa el corpus base y los suplementos DATA-92 a DATA-106. El informe contiene huellas y métricas agregadas, no textos fuente ni identificadores; la recurrencia prioriza revisión, no demuestra que un residuo sea una palabra.

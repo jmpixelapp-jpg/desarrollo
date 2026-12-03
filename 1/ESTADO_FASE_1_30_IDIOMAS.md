@@ -637,3 +637,25 @@ El lector y el mapa byte↔UTF-16 ya admitían UTF-32, pero el modelo canónico 
 - Head validado: `7fc3a71f9c1f36448997b82dce6e38d2aabedca1` (main).
 
 Estos resultados acreditan ejecución técnica de los contratos y fixtures citados, no la aceptación lingüística integral de RUNTIME-30. Las muestras siguen siendo de regresión; quedan pendientes revisión nativa/gold, calibración de detección, reglas morfológicas/sintácticas, normas regionales independientes y paridad de los hosts objetivo.
+
+## Actualización RUNTIME-30 — motor Unicode, léxico y cobertura regional técnica (3 de diciembre de 2026)
+
+### Cambios ejecutables y pruebas
+
+- `src/unicode-grapheme-segmentation.ts` mantiene el conteo de indicadores regionales de forma incremental al recorrer el texto. GB12/GB13 evita el recuento retrospectivo repetido que hacía cuadrático el procesamiento de tiras largas de banderas.
+- `tests/unicode-grapheme-uax29-conformance.test.mjs` conserva la comprobación oficial de UAX #29 Unicode 18.0.0 (853 casos) y añade una regresión de estrés con 32.768 indicadores regionales que deben producir 16.384 grafemas, con offsets UTF-16 exactos.
+- `processLanguageDocument` ya tiene una prueba contractual del camino de léxico propio para las 30 bases. Verifica la selección del motor, la coincidencia del lema fixture y la reconstrucción literal con offsets UTF-16; las entradas de esa prueba son sintéticas y no se consideran léxico nativo aprobado ni datos gold.
+- La cobertura de las 97 etiquetas catalogadas comprueba resolución de locale y aceptación técnica del contrato de léxico con variante exacta. No prueba diferencias dialectales, naturalidad, frecuencia ni calidad lingüística regional; el contador de aceptación regional sigue en **0/97**.
+- El runtime declara grafemas propios UAX #29/Unicode 18.0.0; palabras con segmentación ortográfica propia y léxico revisado opcional para las 30 bases; y límites de oración propios como candidatos de puntuación. El fallback de palabras basado en ICU/CLDR permanece para chino, japonés y tailandés cuando no se suministra léxico revisado. Las políticas de oración siguen pendientes de evaluación competente.
+
+### Validación CI reproducida
+
+- Área 1 [workflow #47186321238](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47186321238), commit `537a39e2ca4b855806595235bd663c9b53bdc1d0`: TypeScript/build, suite y benchmark, auditoría de paquetes propios, verificación de muestras y preflight completados en `success`.
+- La suite registró **2.068/2.068 PASS**, cero fallos. Incluye la prueba del camino léxico para 30 bases, la comprobación de las 97 etiquetas y el estrés Unicode de 32.768 indicadores.
+- Los pasos live de descarga/expansión de Tatoeba y Common Voice se omitieron en esta ejecución. Esto no borra la adquisición temporal previa documentada en `INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md`; tampoco representa una nueva importación ni una nueva ejecución de entrenamiento.
+- La integración transversal del mismo commit se verificaba por separado al registrar esta actualización; no se declara verde antes de que finalice.
+
+### Límite de cierre
+
+Estos resultados prueban contratos y ejecución técnica en CI, no la aceptación lingüística integral. Se mantienen **0/30 idiomas aceptados integralmente y 0/97 variantes aceptadas integralmente** hasta disponer de revisión nativa, corpus independiente/gold y evidencia por idioma/variante. Siguen pendientes la evaluación de precisión/recall, reglas regionales independientes, detección automática calibrada, morfología/sintaxis profundas, UBA visual completa y paridad comprobada en Node, navegador, Android WebView, Electron, Windows y macOS.
+

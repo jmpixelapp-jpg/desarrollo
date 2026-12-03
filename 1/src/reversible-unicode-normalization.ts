@@ -85,6 +85,10 @@ const safeInteger = (value: unknown): value is number =>
 const validId = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0 && value.length <= 512;
 
+// A frozen shape is not proof of provenance: callers can freeze forged maps too.
+// Only projections created here or fully revalidated during restoration are trusted.
+const trustedProjections = new WeakSet<object>();
+
 function failure(
   status: "rejected" | "unavailable",
   code: string,
@@ -128,7 +132,7 @@ function firstIllFormedUtf16(text: string): number | null {
 }
 
 function validateProjection(value: unknown): value is ReversibleNormalizationProjection {
-  if (!isRecord(value) || value.status !== "complete" ||
+  if (!isRecord(value) || !trustedProjections.has(value) || value.status !== "complete" ||
       value.operation !== "normalize-text-with-offset-map" ||
       !isRecord(value.source) ||
       !validId(value.source.projectId) || !validId(value.source.documentId) ||
@@ -263,7 +267,7 @@ export function normalizeTextWithOffsetMap(input: unknown): ReversibleNormalizat
       );
     }
 
-    return Object.freeze({
+    const projection: ReversibleNormalizationProjection = Object.freeze({
       contractVersion: "1.0.0",
       engineVersion: "0.1.0",
       operation: "normalize-text-with-offset-map",
@@ -283,6 +287,8 @@ export function normalizeTextWithOffsetMap(input: unknown): ReversibleNormalizat
       segmenter: "ECMAScript Intl.Segmenter (grapheme)",
       locale: "und"
     });
+    trustedProjections.add(projection);
+    return projection;
   } catch {
     return failure("unavailable", "normalization-failed", "El runtime no pudo completar la proyección Unicode.");
   }
@@ -432,6 +438,7 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
       segmenter: "ECMAScript Intl.Segmenter (grapheme)",
       locale: "und"
     });
+    trustedProjections.add(projection);
     return { status: "complete", projection };
   } catch {
     return { status: "rejected", error: { code: "normalization-projection-restore-failed", message: "No se pudo restaurar la proyección serializada." } };

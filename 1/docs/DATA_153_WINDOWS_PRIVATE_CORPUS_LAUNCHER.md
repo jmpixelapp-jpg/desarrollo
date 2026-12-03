@@ -45,3 +45,8 @@ powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-da
 El lanzador no obtiene credenciales ni utiliza servicios de terceros. Consulta la API oficial de Tatoeba según los límites configurados; no imprime transcripciones. DATA-147 exige que recuento y hash del manifiesto coincidan antes de entrenar. El perfil producido es estadístico de n-gramas Unicode, no un LLM ni un modelo semántico.
 
 Los datos de GitHub Actions permanecen temporales. **La copia persistente del propietario solo existe después de ejecutar este lanzador en su propio equipo** y comprobar que el resultado termine en `prepared-and-trained`.
+
+
+## Validación Windows
+
+El workflow [#47033010559](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47033010559) finalizó `success` en `windows-latest`: Node.js 22, instalación y ejecución real del script PowerShell con `-DryRun -MaxPerLanguage 1`. No se descargó corpus ni se ejecutó entrenamiento durante esa prueba. La ejecución persistente del corpus completo debe hacerse en el PC del propietario.

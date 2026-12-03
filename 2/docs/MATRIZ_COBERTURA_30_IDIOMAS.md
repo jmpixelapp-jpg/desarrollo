@@ -1,3 +1,13 @@
+## DATA-88 — estado actualizado de adquisición tailandesa (2026-12-02)
+
+- Corpus: 40 escritos tailandeses originales asistidos por IA, 20 en `th` y 20 en `th-TH`; 32 selección / 8 holdout interno determinista.
+- Unidades léxicas provisionales incorporadas: `ตรวจ`, `เวลา`, `บันทึก`, `เอกสาร`, `ข้อมูล` (cinco candidatos completos recurrentes).
+- Código: `source-text-units.ts` 0.6.5; pruebas unitarias y recorrido DAG añadidos.
+- CI y nueva medición integral pendientes. Baseline previo: 6.177/7.533 grafemas sin coincidencia y 622 tramos; no declarar mejora antes de medir.
+- La especialización regional `th-TH`, la revisión humana y G-EXTRACT-30 siguen pendientes; no cambia ningún gate.
+- Evidencia: `docs/DATA_88_THAI_PROVISIONAL_LEXICON_CANDIDATES.md`.
+
+---
 ## DATA-74 — tercera carta en los 97 tags
 
 DATA-74 incorpora 97 terceras cartas originales de dos párrafos: 30 códigos base y 67 variantes regionales, una tercera por tag. Los géneros son `original-letter-3` (30) y `original-variant-letter-3` (67).
@@ -1027,7 +1037,7 @@ No se promueve ningún idioma ni contador: **RUNTIME-30 0/30, G-DATA-30 0/30, G-
 | uk | Ucraniano | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
 | ro | Rumano | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
 | cs | Checo | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| th | Tailandés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| th | Tailandés | Perfil propio y cinco candidatos léxicos provisionales (DATA-88); cobertura gold no acreditada | Tags presentes en corpus: `th`, `th-TH`; reglas regionales especializadas pendientes |
 | da | Danés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
 | no | Noruego | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
 | ta | Tamil | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |

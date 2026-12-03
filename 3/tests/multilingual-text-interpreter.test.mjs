@@ -291,3 +291,15 @@ test("does not infer post-modal negation when the following infinitive is not en
  assert.equal(r.findings[0].status,"insufficient-evidence");
  assert.equal(r.propositionCandidates[0].predicateKind,"lexical-finite-candidate");
 });
+
+test("does not choose one negation cue when a modal clause contains multiple supported negative cues",()=>{
+ const r=interpretMultilingualText(snap("Ana no puede no venir."));
+ assert.equal(r.findings.filter(x=>x.status==="supported").length,2);
+ assert.equal(r.propositionCandidates.length,1);
+ const p=r.propositionCandidates[0];
+ assert.equal(p.status,"ambiguous");
+ assert.equal(p.predicateKind,"modal-infinitive-candidate");
+ assert.equal(p.polarity,"unresolved");
+ assert.equal("negationEvidence" in p,false);
+ assert.equal(p.ruleId,"PROPOSITION_MULTIPLE_NEGATION_CUES_UNRESOLVED_V1");
+});

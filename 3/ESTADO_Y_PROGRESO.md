@@ -1565,3 +1565,15 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Área 3 aislada, commit `ab571583ec856d80e70ad73505e6ce0dc6bfbd14`: **SUCCESS**, workflow [46874342635](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874342635), **2243/2243**, 0 fallos.
 - Type-check, build y prueba de estrés de 1.200 uniones evento-participante aprobados.
 - La integración Área 2→3 para este commit continúa ejecutándose. La integración 1→2→3 también sigue pendiente; la compilación de las tres áreas se ha completado, pero hay una incidencia de tests en Área 1 fuera del alcance de esta carpeta.
+
+
+## 2026-12-03 — integración de comprensión contextual por documento completo
+
+- Se amplió `understandMultilingualDocument` para ejecutar en una sola pasada los analizadores de integridad, unidades ortográficas, fragmentos de cláusula, conectores, negación, modalidad, formas verbales, diálogos y atribución tentativa.
+- Se conectaron además las señales narrativas, candidatos de acontecimiento, relaciones temporales locales, menciones de entidad upstream, coapariciones evento-entidad y grafo contextual de acontecimientos.
+- Se añadió la integración conservadora de conectores causales con fragmentos a izquierda/derecha y candidatos verbales. La orientación causal permanece sin resolver.
+- Se mantiene compatibilidad con la llamada anterior `understandMultilingualDocument(snapshot)`; las menciones upstream son opcionales y no se descubren ni fusionan en esta capa.
+- Se corrigió el cierre de comillas tipográficas de apertura baja (por ejemplo, alemán `„...“`) antes de evaluar nuevos abridores, tanto en extracción de diálogos como en segmentación ortográfica.
+- El handler snapshot-first devuelve el sobre `OperationResult` versionado; no se modifica el manuscrito.
+- Pruebas añadidas para 30 códigos de idioma, evidencia ajena a snapshot, contexto temporal, coaparición de entidades y puente causal.
+- Estado: implementación y pruebas añadidas; CI de la revisión integrada pendiente de resultado. Los ejemplos siguen siendo sintéticos y no acreditan precisión lingüística humana ni cobertura gold 30/30.

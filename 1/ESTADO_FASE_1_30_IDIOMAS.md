@@ -466,3 +466,11 @@ Resultado: runtime público 0.4.3 y segmentador 0.3.5 integrados y validados té
 - Los nuevos pasos live Tatoeba/Common Voice quedaron omitidos; esta ejecución no incorporó corpus externo adicional.
 
 La evidencia CI valida compatibilidad técnica en el HEAD de main indicado. No eleva los corpus sintéticos a gold, no certifica cobertura de variantes, ni completa análisis morfológico/sintáctico o detección final de idioma. Runtime **0.4.3** sigue siendo una base integrada, no cierre total de RUNTIME-30.
+
+
+## Fixtures de selección provisional — 30 idiomas base (3 de diciembre de 2026)
+
+- Añadido un caso léxico controlado para cada uno de los 30 idiomas, con cuatro marcadores del catálogo, repetición suficiente para el umbral mínimo y exigencia de ventaja de dos marcadores frente al siguiente candidato.
+- Cada caso exige candidato esperado, language.tag = und, revisión independiente, variantes no evaluadas y spans UTF-16 exactos.
+- Son fixtures sintéticos derivados del inventario del propio selector; no demuestran precisión/recall, competencia nativa ni calibración automática.
+- Pendiente: corpus de evaluación independiente y humano/gold por idioma/variante, con holdout documental y métricas de abstención/falsos positivos.

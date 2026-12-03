@@ -329,3 +329,10 @@ Código de cobertura: commit 15d7babdb7d9d2a8bcc131ade1ed681d1cae53d0. El HEAD a
 - No hubo adquisición live de corpus en el workflow propio de Área 1; Tatoeba y Common Voice no se importaron por estos pasos.
 
 Versión validada en esta línea: runtime público **0.4.3**, segmentador **0.3.5**. La matriz comprueba un caso de comilla recta adjunta por idioma base; no certifica reglas dialogales ni variantes regionales.
+
+
+## Selección provisional en fixtures controlados — cobertura sintética 30/30
+
+La suite de selección añade un fixture léxico controlado para cada uno de los 30 idiomas base. Cada fixture presenta cuatro marcadores curados, repite el patrón hasta superar el mínimo de longitud, y exige que el candidato esperado alcance el umbral de marcadores y una ventaja de separación de al menos dos señales. Se comprueba que la etiqueta oficial siga en und, que el resultado requiera revisión independiente, que las variantes sigan como no evaluadas y que los spans UTF-16 correspondan al texto literal.
+
+Límite: estos casos verifican el contrato del selector frente a señales sintéticas construidas con su propio catálogo. No son textos naturales independientes, no miden precisión/recall y no calibran un detector real. La aceptación de producto sigue necesitando corpora externos representativos, holdout por documento, revisión humana nativa y métricas por género/variante.

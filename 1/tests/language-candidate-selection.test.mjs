@@ -118,3 +118,64 @@ test("validates threshold limits and preserves immutable result", () => {
     assert.ok(Object.isFrozen(result.warnings));
   }
 });
+
+
+test("selects reviewable provisional candidates in controlled lexical fixtures for all 30 base languages", () => {
+  const fixtures = [
+    ["en", ["although", "because", "however", "therefore"]],
+    ["zh", ["因为", "但是", "我们", "他们"], ""],
+    ["es", ["aunque", "mientras", "siempre", "nunca"]],
+    ["fr", ["toujours", "jamais", "cependant", "pourtant"]],
+    ["de", ["während", "obwohl", "deshalb", "trotzdem"]],
+    ["ru", ["потому", "чтобы", "никогда", "возможно"]],
+    ["ja", ["です", "ます", "しかし", "それ"], ""],
+    ["pt", ["sempre", "nunca", "embora", "portanto"]],
+    ["it", ["perché", "sebbene", "tuttavia", "qualcuno"]],
+    ["ar", ["لأن", "الكتاب", "جديد", "المنزل"]],
+    ["ko", ["왜냐하면", "그래서", "그러나", "그동안"]],
+    ["nl", ["terwijl", "hoewel", "daarom", "misschien"]],
+    ["hi", ["क्योंकि", "लेकिन", "हालाँकि", "इसलिए"]],
+    ["bn", ["কারণ", "কিন্তু", "যখন", "তখন"]],
+    ["ur", ["کیونکہ", "نہیں", "کہانی", "وقت"]],
+    ["tr", ["çünkü", "ancak", "rağmen", "birlikte"]],
+    ["pl", ["ponieważ", "chociaż", "jednak", "zawsze"]],
+    ["sv", ["eftersom", "medan", "därför", "fortfarande"]],
+    ["fa", ["زیرا", "خوب", "داستان", "دوباره"]],
+    ["id", ["karena", "tetapi", "namun", "selalu"]],
+    ["vi", ["vì", "nhưng", "luôn", "chưa"]],
+    ["el", ["επειδή", "αλλά", "πάντα", "ποτέ"]],
+    ["he", ["מפני", "שלום", "אבל", "כאשר"]],
+    ["uk", ["але", "завжди", "ніколи", "між"]],
+    ["ro", ["deoarece", "întotdeauna", "niciodată", "poate"]],
+    ["cs", ["protože", "ačkoli", "vždy", "nikdy"]],
+    ["th", ["และ", "เป็น", "ใน", "ของ"], ""],
+    ["da", ["selvom", "aldrig", "måske", "historie"]],
+    ["no", ["alltid", "fortsatt", "sammen", "mennesker"]],
+    ["ta", ["மற்றும்", "இது", "அது", "ஒரு"], ""]
+  ];
+
+  assert.equal(fixtures.length, 30);
+  for (const [language, markers, separator = " "] of fixtures) {
+    const phrase = markers.join(separator);
+    const text = Array.from({ length: 7 }, () => phrase).join(separator + " ");
+    const evidenceResult = collectLanguageEvidenceCandidates(makeInput(text, { startUtf16: 120 }));
+    assert.equal(evidenceResult.status, "complete", language + ": complete evidence");
+    const selection = selectProvisionalLanguageCandidate({ evidenceResult });
+
+    assert.equal(selection.status, "candidate", language + ": candidate status; " + (selection.status === "abstained" ? selection.abstentionReason : ""));
+    assert.equal(selection.provisionalCandidate?.baseLanguage, language, language + ": leading candidate");
+    assert.ok((selection.provisionalCandidate?.distinctMarkerCount ?? 0) >= DEFAULT_MIN_DISTINCT_LANGUAGE_MARKERS,
+      language + ": distinct marker threshold");
+    assert.ok((selection.provisionalCandidate?.markerLead ?? 0) >= DEFAULT_MIN_LANGUAGE_MARKER_LEAD,
+      language + ": separation threshold");
+    assert.equal(selection.language.tag, "und", language + ": official language remains unassigned");
+    assert.equal(selection.language.status, "undetermined", language + ": official language remains undetermined");
+    assert.equal(selection.provisionalCandidate?.requiresIndependentReview, true, language + ": review remains mandatory");
+    assert.equal(selection.variantAnalysis.status, "not-evaluated", language + ": variants remain uncalibrated");
+
+    for (const span of selection.provisionalCandidate?.evidenceSpans ?? []) {
+      assert.equal(text.slice(span.startUtf16 - 120, span.endUtf16 - 120), span.text,
+        language + ": literal UTF-16 evidence span");
+    }
+  }
+});

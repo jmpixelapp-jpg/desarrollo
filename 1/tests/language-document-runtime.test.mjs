@@ -139,6 +139,80 @@ test("RUNTIME-30: conserva separadores numéricos regionales en la API pública"
 });
 
 
+test("RUNTIME-30 public pipeline classifies signed native-script amounts end to end", () => {
+  const cases = [
+    {
+      tag: "ta",
+      text: "மொத்தம் −௧,௨௩௪.௫௬% நிறைவு.",
+      numeric: "−௧,௨௩௪.௫௬%",
+      decimal: ".",
+      grouping: ","
+    },
+    {
+      tag: "ur",
+      text: "رقم ₨−۱۲٬۳۴۵٫۶۷٪ مکمل۔",
+      numeric: "₨−۱۲٬۳۴۵٫۶۷٪",
+      decimal: "٫",
+      grouping: "٬"
+    },
+    {
+      tag: "ar",
+      text: "الإجمالي −١٬٢٣٤٫٥٦؉ تم.",
+      numeric: "−١٬٢٣٤٫٥٦؉",
+      decimal: "٫",
+      grouping: "٬"
+    },
+    {
+      tag: "en",
+      text: "Total -$1,234.56 now.",
+      numeric: "-$1,234.56",
+      decimal: ".",
+      grouping: ","
+    },
+    {
+      tag: "fr",
+      text: "Montant 1 234,56€ total.",
+      numeric: "1 234,56€",
+      decimal: ",",
+      grouping: " "
+    },
+    {
+      tag: "hi",
+      text: "कुल ₹−१२,३४५.६७% पूरा।",
+      numeric: "₹−१२,३४५.६७%",
+      decimal: ".",
+      grouping: ","
+    }
+  ];
+
+  for (const sample of cases) {
+    const result = run(sample);
+    assert.equal(result.status, "complete", sample.tag + ": " + (result.error?.message ?? result.warnings?.join("; ")));
+    assert.equal(result.source.reconstructionExact, true, sample.tag);
+    assert.equal(result.document.text, sample.text, sample.tag);
+
+    const numericTokens = result.segmentation.word.segments.filter(piece => piece.kind === "number");
+    assert.deepEqual(numericTokens.map(piece => piece.text), [sample.numeric], sample.tag + ": one whole amount token");
+    assert.equal(numericTokens[0].startUtf16, sample.text.indexOf(sample.numeric), sample.tag + ": absolute numeric start");
+    assert.equal(numericTokens[0].endUtf16, sample.text.indexOf(sample.numeric) + sample.numeric.length,
+      sample.tag + ": absolute numeric end");
+    assert.equal(sample.text.slice(numericTokens[0].startUtf16, numericTokens[0].endUtf16), sample.numeric,
+      sample.tag + ": numeric source slice");
+
+    const signals = result.punctuationProfiles[0].analysis.signals;
+    assert.ok(signals.some(signal => signal.kind === "decimal-separator" && signal.text === sample.decimal),
+      sample.tag + ": decimal signal");
+    assert.ok(signals.some(signal => signal.kind === "numeric-group-separator" && signal.text === sample.grouping),
+      sample.tag + ": grouping signal");
+    assert.ok(signals.filter(signal => signal.kind === "sentence-terminal").length >= 1,
+      sample.tag + ": sentence terminator remains visible");
+    for (const signal of signals) {
+      assert.equal(sample.text.slice(signal.startUtf16, signal.endUtf16), signal.text,
+        sample.tag + ": absolute punctuation source slice");
+    }
+  }
+});
+
 test("RUNTIME-30 variant tags report inherited base-only punctuation rules", () => {
   for (const sample of [
     { tag: "de-CH", base: "de", text: "Betrag 1.234,56." },

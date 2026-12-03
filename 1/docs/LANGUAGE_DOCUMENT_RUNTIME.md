@@ -142,3 +142,8 @@ Esto valida únicamente la auditoría estructural de controles explícitos. No i
 CI Área 1 #47059268628: success, type-check/build y 1.912/1.912. Integración cruzada #47059268648: success; Área 1 1.912/1.912, Área 2 1.110/1.110, Área 3 2.303/2.303 e integración real 23/23.
 
 El resultado valida comportamiento técnico en CI con fixtures; no valida dialectos regionales, morfología, sintaxis, semántica, calidad gold ni hosts Android/Electron/macOS/Windows. RUNTIME-30 permanece en progreso.
+
+
+## Validación end-to-end de importes Unicode — 2026-12-03
+
+Se añadió una prueba que atraviesa `processLanguageDocument` para seis escrituras/locales: Tamil, Urdu, árabe, inglés, francés e hindi. Cada documento sintético contiene un importe con signo, dígitos nativos según corresponda, agrupador/decimal y sufijo monetario, porcentual o por mil. El pipeline debe reconstruir el manuscrito, exponer el importe como una única unidad `number`, conservar offsets UTF-16 absolutos y publicar las señales de agrupación/decimal en el perfil de puntuación. Esto valida la integración del tokenizador 0.3.0 con el runtime público; no implica comprensión del valor ni certificación lingüística humana.

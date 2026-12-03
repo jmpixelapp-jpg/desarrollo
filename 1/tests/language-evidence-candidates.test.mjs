@@ -304,3 +304,13 @@ test("no busca marcadores internos CJK/Tamil cuando el bloque solo contiene scri
     assert.ok(!candidate.evidence.some(span => span.matchKind === "substring"));
   }
 });
+
+
+test("propaga source-offset-overflow antes de recolectar evidencia léxica", () => {
+  const result = collectLanguageEvidenceCandidates(makeInput("abc", {
+    startUtf16: Number.MAX_SAFE_INTEGER
+  }));
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "source-offset-overflow");
+  assert.deepEqual(result.candidates, []);
+});

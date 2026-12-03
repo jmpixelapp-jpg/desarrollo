@@ -301,3 +301,8 @@ El entrenador del perfil estadístico emite contadores cada 1.000 filas (`record
 ## DATA-147 — diagnóstico agregado de corpus externo
 
 Se añadió `npm run audit:external-corpus-quality --prefix 1 -- --manifest=RUTA`: recorre el manifiesto con el lector streaming verificado y produce, por idioma, métricas de volumen, duplicados, fuentes, licencias, longitud, diversidad Unicode y escrituras. El informe contiene agregados únicamente; no persiste frases, IDs ni hashes por oración. No descarga corpus ni entrena parámetros. [Ficha DATA-147](docs/DATA_147_EXTERNAL_CORPUS_QUALITY_AUDIT.md).
+
+
+## DATA-149 — candidato Common Voice Spontaneous Shared Task
+
+Se auditó un bundle CC0 separado con particiones train/dev para 21 idiomas. La única coincidencia útil con el proyecto encontrada hasta ahora es el candidato regional `el-CY` (griego chipriota), que no se mezcla con `el`. El bundle no se descargó ni importó; no aumenta cobertura base 30/30 ni recuentos de entrenamiento. [Ficha DATA-149](docs/DATA_149_COMMON_VOICE_SPONTANEOUS_SHARED_TASK_CANDIDATE.md).

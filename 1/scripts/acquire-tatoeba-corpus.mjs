@@ -608,7 +608,7 @@ export async function runAcquisition(options, dependencies = {}) {
   }
 
   await assertPrivateOutputDirectoryPhysical(options.outputDirectory);
-  await mkdir(options.outputDirectory, { recursive: true });
+  await mkdir(options.outputDirectory, { recursive: true, mode: 0o700 });
   await assertPrivateOutputDirectoryPhysical(options.outputDirectory);
   const resumeStatePath = path.join(options.outputDirectory, "tatoeba-resume-state.json");
   const acquisitionContract = {

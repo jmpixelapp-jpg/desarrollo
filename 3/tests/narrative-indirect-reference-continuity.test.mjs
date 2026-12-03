@@ -25,3 +25,15 @@ test("requires an exact snapshot for every scoped character in the work context"
 test("rejects non-canonical continuity group identifiers",()=>{const x=input();x.continuity={...continuity,groups:[{...continuity.groups[0],groupId:" ga "},continuity.groups[1]]};assert.throws(()=>buildNarrativeIndirectReferenceContinuity(x),/Estado de continuidad/u);});
 test("rejects reused continuity group identifiers across distinct character groups",()=>{const x=input();x.continuity={...continuity,groups:[{groupId:"same",memberScopedCharacterIds:["a@1::ana"],status:"unlinked"},{groupId:"same",memberScopedCharacterIds:["b@1::luis"],status:"unlinked"}]};assert.throws(()=>buildNarrativeIndirectReferenceContinuity(x),/groupId.*duplicado/u);});
 test("rejects duplicate annotation identifiers even when claim identifiers differ",()=>{const x=input();x.evidence={...x.evidence,claims:[claim,{...claim,claimId:"claim-2"}]};assert.throws(()=>buildNarrativeIndirectReferenceContinuity(x),/annotationId duplicado/u);});
+
+test("rejects indirect endpoint evidence that splits a supplementary Unicode character",()=>{
+ const aWithEmoji={...a,text:"😀"+a.text};
+ const broken={...claim,sourceEvidence:{projectId:"p",documentId:"a",revision:1,start:1,end:3,excerpt:aWithEmoji.text.slice(1,3)}};
+ const x={...input(broken),snapshots:[aWithEmoji,b]};
+ assert.throws(()=>buildNarrativeIndirectReferenceContinuity(x),/no corresponde al personaje/u);
+});
+test("rejects narrative snapshots beyond the shared UTF-16 analysis budget",()=>{
+ const oversized={...a,text:"x".repeat(2_000_001)};
+ const x={...input(),snapshots:[oversized,b]};
+ assert.throws(()=>buildNarrativeIndirectReferenceContinuity(x),/snapshot inválido/u);
+});

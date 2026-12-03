@@ -80,3 +80,8 @@ Se retiró una heurística local que asignaba la forma inglesa `that` a relativa
 ### Formas con funciones discursivas dependientes del contexto
 
 Se ampliaron las etiquetas paralelas de cuatro formas con usos temporales y contrastivos/concesivos posibles: inglés `since` y `while`, francés `alors que`, y portugués `enquanto`. Se añadió también `mientras` como candidato concesivo en español. Las entradas duplicadas entre categorías son intencionales: el mismo tramo puede tener funciones distintas según construcción, prosodia y contexto. Las pruebas verifican que el inventario conserva ambas hipótesis en vez de resolverlas mediante una etiqueta fija. La detección sigue siendo superficial y puede producir candidatos que luego deban descartarse.
+
+
+### Límite de expansión de candidatos
+
+Además del límite de 2.000.000 unidades UTF-16 de entrada, el escáner corta el procesamiento al alcanzar 100.000 candidatos. Esta protección evita que textos repetitivos con conectores de una sola palabra generen informes desproporcionados en memoria. El límite es explícito y produce un error, no un informe parcial que pudiera confundirse con un análisis completo. La prueba usa una entrada repetitiva para verificar el corte.

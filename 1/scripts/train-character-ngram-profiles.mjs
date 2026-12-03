@@ -6,6 +6,7 @@
  * to the model file or printed to the console.
  */
 import { createHash } from "node:crypto";
+import { foldUnicodeCase } from "../dist/unicode-case-fold.js";
 import { access, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -16,7 +17,7 @@ const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
 const REPOSITORY_ROOT = path.resolve(PROJECT_DIRECTORY, "..");
 const ACQUIRED_ROOT = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "acquired");
-const MODEL_SCHEMA = "unicode-character-ngram-profile/1.0.0";
+const MODEL_SCHEMA = "unicode-character-ngram-profile/1.1.0";
 const MODEL_TYPE = "hashed-unicode-character-ngram-frequency-profile";
 const NGRAM_ORDERS = Object.freeze([1, 2, 3]);
 const DEFAULT_ALPHA = 0.1;
@@ -121,10 +122,9 @@ export function normalizeCharacterModelText(value, languageBase = null) {
   if (languageBase !== null && !/^[a-z]{2,3}$/u.test(languageBase)) {
     throw new TypeError("languageBase debe ser un código base de idioma registrado.");
   }
-  const nfc = value.normalize("NFC");
-  // Locale-aware casing matters for orthographies such as Turkish/Azeri dotted I.
-  // The language base is already validated against the corpus source registry.
-  return languageBase === null ? nfc.toLowerCase() : nfc.toLocaleLowerCase(languageBase);
+  // Unicode 18.0.0 full folding is deterministic across Node/ICU versions.
+  // Turkic I overrides are applied for Turkish and Azerbaijani orthographies.
+  return foldUnicodeCase(value, languageBase === "tr" || languageBase === "az" ? "turkic" : "default");
 }
 
 export function hashCharacterNgram(order, gram) {
@@ -248,7 +248,7 @@ export function finalizeCharacterNgramModel(accumulator, options = {}) {
     schemaVersion: MODEL_SCHEMA,
     modelType: MODEL_TYPE,
     modelScope: "per-language orthographic character distribution baseline",
-    normalization: "Unicode NFC followed by locale-aware lowercase using the language base tag",
+    normalization: "Unicode 18.0.0 NFC followed by Unicode Full Case Folding 18.0.0; Turkic overrides for tr/az",
     normalizationRuntime: {
       node: process.versions.node,
       icu: process.versions.icu ?? null,

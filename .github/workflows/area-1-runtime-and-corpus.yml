@@ -530,9 +530,13 @@ jobs:
           NODE
 
   runtime-node-26:
-    name: RUNTIME-30 Node.js 26 compatibility
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    name: RUNTIME-30 Node.js 26 on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -550,12 +554,17 @@ jobs:
           npm run typecheck --prefix 1
           npm run build --prefix 1
 
-      - name: Run RUNTIME-30 and Unicode conformance tests
+      - name: Run multilingual runtime, encoding and Unicode conformance tests
         working-directory: 1
+        shell: bash
         run: |
           node --test \
             tests/language-document-runtime.test.mjs \
             tests/language-segmenter.test.mjs \
+            tests/runtime-30-integration.test.mjs \
+            tests/runtime-30-punctuation-integration.test.mjs \
+            tests/runtime-97-public-api-integration.test.mjs \
+            tests/runtime-document-encoding-integration.test.mjs \
             tests/unicode-grapheme-uax29-conformance.test.mjs \
             tests/unicode-canonical-normalization.test.mjs \
             tests/unicode-case-fold.test.mjs \

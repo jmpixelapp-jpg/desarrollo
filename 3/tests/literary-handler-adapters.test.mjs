@@ -1855,3 +1855,55 @@ test("dialogue-quality-audit preserves ambiguous utterances as partial", async (
   assert.equal(result.data.report.excludedAmbiguousUtterances, 1);
   assert.deepEqual(result.data.findings, []);
 });
+
+
+test("character-conflict-interaction-audit dispatches explicit annotation collections", async () => {
+  const document = snapshot({ text: "Ana discute con Luis." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "character-conflict-interaction-audit",
+      options: { conflictEvents: [], interactions: [] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.deepEqual(result.data.findings, []);
+});
+
+test("character-consequence-propagation-audit dispatches explicit impact collection", async () => {
+  const document = snapshot({ text: "La decisión cambia la ciudad." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "character-consequence-propagation-audit", options: { impacts: [] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.deepEqual(result.data.findings, []);
+});
+
+test("character-narrative-agency-audit preserves partial coverage", async () => {
+  const document = snapshot({ text: "Ana decide marcharse." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "character-narrative-agency-audit",
+      options: { coverage: "partial", events: [] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.status, "partial");
+  assert.ok(result.omissions.some(item => item.includes("cobertura parcial")));
+});
+
+test("character-goal-decision-audit requires and dispatches explicit complete annotation sets", async () => {
+  const document = snapshot({ text: "Ana decide marcharse." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "character-goal-decision-audit",
+      options: { coverage: "complete-document", goals: [], decisions: [], consequences: [] } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.deepEqual(result.data.findings, []);
+});

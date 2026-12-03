@@ -93,6 +93,8 @@ function summarizeAcquisition(acquisition) {
     languagesWithData: acquisition.languagesWithDataCount,
     languagesWithoutData: acquisition.languagesWithoutData.map((item) => item.languageBase),
     totalRecords: acquisition.totalRecords,
+    partialRecords: acquisition.partialRecords ?? 0,
+    partialFiles: acquisition.partialFiles ?? [],
     acquisitionErrors: acquisition.errors.length,
     retryBudget: acquisition.retryBudget ?? null,
     maxPerLanguage: acquisition.maxPerLanguage,

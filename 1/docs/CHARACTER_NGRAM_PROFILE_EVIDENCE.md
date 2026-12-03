@@ -35,6 +35,7 @@ El perfil debe cumplir el esquema \`unicode-character-ngram-profile/1.0.0\`, el 
 ## Resultado
 
 - Los candidatos están ordenados por media ponderada de log-verosimilitud de caracteres. La puntuación no está normalizada entre perfiles y **no es una probabilidad, porcentaje de confianza ni precisión**.
+- El resultado es `partial` cuando el artefacto no contiene los 30 idiomas del catálogo, aunque se hayan recorrido todas las ventanas disponibles. Expone `profileCoversAllCataloguedLanguages`; un perfil 2/30 nunca se presenta como cobertura completa.
 - El resultado oficial permanece \`language.tag = "und"\`; no selecciona idioma, no cambia el locale declarado y no habilita traducción ni análisis sintáctico.
 - Devuelve identidad de bloque, rangos UTF-16 absolutos, hash del artefacto, hash del manifiesto de entrenamiento y las versiones Node/ICU/Unicode con que se generó el perfil.
 - Los perfiles se validan antes de usarse: idioma base conocido y único, conteos/órdenes coherentes, SHA-256 de cada n-grama, licencias contadas y flags de privacidad sin frases originales ni n-gramas literales.

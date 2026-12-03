@@ -1762,3 +1762,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - En la misma auditoría se eliminó `localeCompare` del orden final de métricas por idioma y fenómeno. El informe usa comparación ordinal explícita, por lo que el orden no depende del locale del servidor.
 - Se añadieron regresiones para rechazar predicciones con gold pendiente y para exigir informes idénticos al permutar registros y unidades, además del orden ordinal esperado.
 - Estas protecciones no autentican la revisión ni amplían la cobertura lingüística. Pruebas añadidas pero no ejecutadas localmente; CI pendiente.
+
+
+
+## 2026-12-03 — vinculación de anotaciones gold con sus revisores adjudicadores
+
+- La auditoría del evaluador detectó que una anotación gold podía declarar dos revisores distintos de los revisores adjudicadores declarados por su unidad. El evaluador aceptaba ambos conjuntos por separado y podía puntuar gold cuya atribución de revisión no correspondía a la unidad evaluada.
+- Ahora cada anotación gold debe declarar exactamente el mismo conjunto de revisores que su unidad adjudicada; el orden de las referencias no afecta la comparación.
+- Se actualizaron los fixtures para usar referencias coherentes y se añadieron regresiones para rechazar revisores ajenos y aceptar el mismo conjunto en orden invertido.
+- Esta validación asegura consistencia entre declaraciones; no autentica identidades ni sustituye un ledger de revisión verificable. Pruebas añadidas pero no ejecutadas localmente; CI pendiente.

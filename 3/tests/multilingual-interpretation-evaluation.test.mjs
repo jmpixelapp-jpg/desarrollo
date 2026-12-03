@@ -434,7 +434,7 @@ test("rejects duplicate reviewer references inside an evaluation unit", () => {
       status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-a", "reviewer-b"],
       goldReviewStatus: "pending", goldAdjudicated: false
     }]
-  }), /unidad de evaluación inválida/u);
+  }), /Unidad de evaluación inválida/u);
 });
 
 test("rejects duplicate reviewer references inside a gold annotation", () => {

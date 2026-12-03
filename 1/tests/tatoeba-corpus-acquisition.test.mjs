@@ -46,6 +46,35 @@ test("rechaza códigos de idioma repetidos antes de iniciar la adquisición", ()
   );
 });
 
+test("rechaza elementos vacíos en una selección explícita de idiomas", () => {
+  assert.throws(
+    () => parseOptions(["--languages=ta,,ur"]),
+    /--languages debe ser all o una lista de códigos base/u
+  );
+  assert.throws(
+    () => parseOptions(["--languages="]),
+    /--languages debe ser all o una lista de códigos base/u
+  );
+});
+
+test("rechaza un código no registrado antes de crear archivos de adquisición", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-unknown-language-"));
+  try {
+    const options = parseOptions([
+      "--languages=xx",
+      "--max-per-language=1",
+      "--output-dir=" + directory
+    ]);
+    await assert.rejects(
+      runAcquisition(options),
+      /Idioma no registrado para Tatoeba: xx/u
+    );
+    assert.deepEqual(await readdir(directory), []);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("adquiere solo los idiomas seleccionados Tamil y Urdu y no crea archivos para los otros 28", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-targeted-ta-ur-"));
   const texts = new Map([

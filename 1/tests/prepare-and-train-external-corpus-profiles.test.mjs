@@ -48,6 +48,9 @@ test("adquiere, audita, verifica y entrena perfiles de los 30 idiomas sin guarda
     assert.equal(result.neuralModelTrained, false);
     assert.equal(result.modelKind, "statistical-character-ngram-profile");
     assert.equal(result.coverage.languagesTrained, 30);
+    assert.equal(result.quality.status, "analyzed");
+    assert.equal(result.quality.recordsAnalyzed, 30);
+    assert.equal(result.quality.manifestSha256, result.preparation.manifest.sha256);
     assert.equal(result.preparation.reader.recordsRead, 30);
     assert.equal(result.training.readerRecordsVerified, 30);
     assert.equal(result.training.recordsUsedForTraining, 30);
@@ -107,6 +110,8 @@ test("informa la cobertura de una selección parcial sin llamarla cobertura 30/3
     assert.equal(result.coverage.languagesTrained, 2);
     assert.equal(result.coverage.requestedCoverageComplete, true);
     assert.equal(result.coverage.full30LanguageCoverage, false);
+    assert.equal(result.quality.status, "analyzed");
+    assert.equal(result.quality.recordsAnalyzed, 2);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -129,6 +134,46 @@ test("no entrena cuando la preparación o auditoría no supera sus puertas", asy
       }
     });
     assert.equal(result.status, "blocked-before-training");
+    assert.equal(result.trainingExecuted, false);
+    assert.equal(trainingCalls, 0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+
+test("bloquea el entrenamiento si la auditoría de calidad no confirma el manifiesto completo", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "external-profile-quality-blocked-"));
+  let trainingCalls = 0;
+  const options = parsePreparationOptions([
+    "--output-root=" + root,
+    "--languages=en",
+    "--max-per-language=1",
+    "--page-size=10",
+    "--delay-ms=0",
+    "--cc0-only"
+  ]);
+  try {
+    const result = await prepareAndTrainExternalCorpusProfiles(options, {
+      preparePrivateExternalTrainingData: async () => ({
+        status: "prepared-and-reader-verified",
+        manifest: { path: path.join(root, "manifest.json"), totalRecords: 1, sha256: "a".repeat(64) },
+        reader: { recordsRead: 1, sha256: "a".repeat(64) },
+        acquisition: { targetLanguages: 1 }
+      }),
+      auditExternalCorpusQuality: async () => ({
+        status: "analyzed",
+        recordsAnalyzed: 0,
+        manifestSha256: "a".repeat(64)
+      }),
+      trainCharacterNgramProfiles: async () => {
+        trainingCalls++;
+        throw new Error("no debe entrenar con auditoría incompleta");
+      }
+    });
+    assert.equal(result.status, "blocked-before-training");
+    assert.equal(result.quality.recordsAnalyzed, 0);
+    assert.equal(result.training, null);
     assert.equal(result.trainingExecuted, false);
     assert.equal(trainingCalls, 0);
   } finally {

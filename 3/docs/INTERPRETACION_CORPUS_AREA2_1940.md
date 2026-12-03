@@ -81,3 +81,8 @@ El informe también agrega, para cada valor de `genre`, `family` y `partition`, 
 | **Total** | **1.940** | **340** | **1.600** |
 
 Las dos dimensiones reconcilian exactamente con el total de documentos. Los porcentajes de análisis candidato reflejan exclusivamente qué idiomas admite el intérprete (en/es/pt/fr), no una diferencia de dificultad entre géneros o particiones. Por tanto, no deben interpretarse como puntuaciones de calidad ni como evaluación de los conjuntos de prueba.
+
+
+## Revisión de cobertura tras ampliar el intérprete a seis idiomas
+
+La implementación 0.23.1 incorpora candidatos interpretativos para alemán e italiano además de inglés, español, portugués y francés. Por tanto, los informes generados antes de esta revisión conservan su valor histórico, pero no describen la cobertura actual del motor. La próxima ejecución integral debe recalcular el corpus completo y las 90 muestras: el objetivo técnico es que seis idiomas pasen a análisis candidato y 24 continúen en abstención explícita. No se deben reutilizar los totales anteriores (340/1.600) como si fueran resultados de la versión ampliada.

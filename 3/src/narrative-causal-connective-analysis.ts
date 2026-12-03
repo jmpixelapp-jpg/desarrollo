@@ -115,7 +115,6 @@ export function analyzeNarrativeCausalConnectives(input: {
            /[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\p{Script=Thai}]/u.test(match[0]));
         if (boundary) hits.push({ marker, start: at, end: at + match[0].length });
       }
-      }
     }
     hits.sort((a,b) => a.start - b.start || b.end - a.end);
     const unique = hits.filter((hit,index) => !hits.some((other,j) =>

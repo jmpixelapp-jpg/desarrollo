@@ -58,3 +58,6 @@ Las pruebas del motor cubren dos capítulos de idiomas diferentes, orden y dupli
 
 
 El informe integrado publica `narrativeSignals` con señales, oraciones y candidatos de evento. Los estados `candidate`, `ambiguous`, `hypothetical`, `modal` y `question` se conservan; una señal léxica no confirma un hecho, actor, causa ni cronología. El límite de texto del motor narrativo se alineó a 2.000.000 unidades UTF-16 con el presupuesto del documento completo.
+
+
+El resultado integrado también incluye `temporalRelations`, construido a partir de eventos candidatos y marcadores temporales explícitos. Propone relaciones locales (`before`, `after`, secuencia no especificada o simultaneidad) y conserva selección de referente `unique`/`ambiguous`; las relaciones siguen siendo candidatas, no cronología absoluta ni causalidad.

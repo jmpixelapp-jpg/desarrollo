@@ -61,6 +61,8 @@ export interface LanguagePunctuationAnalysisComplete {
     readonly baseLanguage: string;
   };
   readonly policyStatus: "candidate-project-rules";
+  readonly localePolicyScope: "base-language-only";
+  readonly regionalVariantRulesApplied: false;
   readonly signals: readonly LanguagePunctuationSignal[];
   readonly counts: Readonly<Record<LanguagePunctuationSignalKind, number>>;
   readonly limitations: readonly string[];
@@ -463,6 +465,8 @@ export function analyzeLanguagePunctuation(input: unknown): LanguagePunctuationA
       baseLanguage: resolution.baseLanguage
     }),
     policyStatus: "candidate-project-rules",
+    localePolicyScope: "base-language-only",
+    regionalVariantRulesApplied: false,
     signals: Object.freeze(signals),
     counts: Object.freeze(counts),
     limitations: LIMITATIONS

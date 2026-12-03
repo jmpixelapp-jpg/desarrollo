@@ -74,7 +74,7 @@ export type LanguagePunctuationAnalysisResult =
   | LanguagePunctuationAnalysisComplete
   | LanguagePunctuationAnalysisFailure;
 
-interface Policy {
+export interface LanguagePunctuationPolicy {
   readonly baseLanguage: string;
   readonly sentenceTerminators: readonly string[];
   readonly questionMarks: readonly string[];
@@ -93,8 +93,8 @@ const COMMON_QUESTION = ["?"];
 
 function policy(
   baseLanguage: string,
-  extra: Partial<Omit<Policy, "baseLanguage">> = {}
-): Policy {
+  extra: Partial<Omit<LanguagePunctuationPolicy, "baseLanguage">> = {}
+): LanguagePunctuationPolicy {
   return Object.freeze({
     baseLanguage,
     sentenceTerminators: Object.freeze([...(extra.sentenceTerminators ?? COMMON_END)]),
@@ -108,7 +108,7 @@ function policy(
 }
 
 /** Exactly one explicit rule record exists for each project base language. */
-export const LANGUAGE_PUNCTUATION_POLICIES: readonly Policy[] = Object.freeze([
+export const LANGUAGE_PUNCTUATION_POLICIES: readonly LanguagePunctuationPolicy[] = Object.freeze([
   policy("en"),
   policy("zh", {
     sentenceTerminators: ["。", "！", "？", "．", "…"],
@@ -258,7 +258,7 @@ function firstIllFormedUtf16(text: string): number | null {
   }
   return null;
 }
-function classify(char: string, selected: Policy): LanguagePunctuationSignalKind | null {
+function classify(char: string, selected: LanguagePunctuationPolicy): LanguagePunctuationSignalKind | null {
   if (selected.questionMarks.includes(char)) return "question-mark";
   if (selected.exclamationMarks.includes(char)) return "exclamation-mark";
   if (selected.sentenceTerminators.includes(char)) return "sentence-terminal";
@@ -277,7 +277,7 @@ export function analyzeLanguagePunctuation(input: unknown): LanguagePunctuationA
   const { projectId, documentId, revision, blockId, startUtf16, text, languageTag } = input;
   if (!validId(projectId) || !validId(documentId) || !validId(blockId) ||
       !isInteger(revision) || revision < 0 || !isInteger(startUtf16) || startUtf16 < 0 ||
-      typeof text !== "string" || !validId(languageTag,)) {
+      typeof text !== "string" || !validId(languageTag, 128)) {
     return fail("invalid-source", "Identidad, offset, texto o locale inválidos.");
   }
   if (input.limits !== undefined && !isRecord(input.limits)) return fail("invalid-limits", "limits debe ser un objeto.");

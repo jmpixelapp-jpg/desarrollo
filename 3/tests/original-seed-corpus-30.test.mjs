@@ -122,7 +122,7 @@ test("regional expansion adds all 47 remaining variant tags as original unreview
 
 test("the combined authored seed datasets cover all 30 base languages and 97 target variant tags without identity or mapping collisions", () => {
   const readJsonl = (path) => readFileSync(new URL(path, import.meta.url), "utf8")
-    .trimEnd().split("\\n").map((line) => JSON.parse(line));
+    .trimEnd().split(/\r?\n/u).map((line) => JSON.parse(line));
   const baseRecords = [
     ...readJsonl("../data/corpus-original-seed-30/corpus.jsonl"),
     ...readJsonl("../data/corpus-original-seed-30/expansion-60.jsonl")

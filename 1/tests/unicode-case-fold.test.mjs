@@ -64,7 +64,7 @@ test("full folding cubre expansión alemana, sigma, ligaduras y equivalencia can
   assert.equal(foldUnicodeCase("IŞIK", "turkic"), "ışık");
 });
 
-test("el generador reproduce exactamente las tablas versionadas", () => {
+test("el generador reproduce exactamente las tablas versionadas", async () => {
   const generated = buildUnicodeCaseFoldDataModule(source);
   const current = await readFile(new URL("../src/unicode-case-fold-data.ts", import.meta.url), "utf8");
   assert.equal(current, generated);

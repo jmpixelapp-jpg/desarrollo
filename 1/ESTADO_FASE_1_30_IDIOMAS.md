@@ -2,6 +2,16 @@
 
 **Corte:** 2026-12-03. **Rama:** `main`. **Estado global:** en progreso; RUNTIME-30 no se declara cerrado.
 
+## Integridad del estado ante indicios lingüísticos incompletos — 2026-12-03
+
+Se corrigió un falso `complete` en la API pública: si cualquier bloque agota el presupuesto de tokens de indicios lingüísticos, omite evidencia o no puede completar esa fase, el estado del documento ahora es `partial`. También se emite una advertencia explícita si la selección provisional falla. Las segmentaciones y la lectura pueden seguir completas; el estado global ya no oculta que una fase auxiliar quedó incompleta. La lengua oficial sigue en `und` dentro del subsistema de indicios y la selección se abstiene con `partial-evidence`.
+
+**Regresión reproducible:** `tests/runtime-evidence-budget.test.mjs` procesa 16.400 tokens, supera el límite predeterminado de 16.384 indicios y comprueba simultáneamente: reconstrucción exacta, grafemas/palabras/oraciones completas, puntuación completa, evidencia parcial, abstención y estado global `partial`.
+
+**Validación CI:** Área 1 [workflow #47159712288](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47159712288): type-check/build y **1.962/1.962 pruebas**, 0 fallos. Integración cruzada [workflow #47159712281](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47159712281): Área 1 **1.962/1.962**, Área 2 **1.142/1.142**, Área 3 **2.303/2.303**, contratos **23/23**, total **5.430/5.430**, resultado `success`.
+
+Commits de la corrección: runtime [`927bb48`](https://github.com/jmpixelapp-jpg/desarrollo/commit/927bb481e26560edc43ea9b933775a53a2143f6d), regresión [`f64ad9f`](https://github.com/jmpixelapp-jpg/desarrollo/commit/f64ad9f91ba53b25b441fc0be633ba3041d31f4c), contrato técnico [`49e6824`](https://github.com/jmpixelapp-jpg/desarrollo/commit/49e6824225320d85cbc3d71c53bba66b420883c2).
+
 ## RUNTIME-97 por API pública y procedencia del perfil — 2026-12-03
 
 Se amplió la prueba regional para ejecutar la API pública `processLanguageDocument(input)`, no solo el segmentador aislado. `tests/runtime-97-public-api-integration.test.mjs` procesa **194 documentos**: una muestra de palabra y una de oración para cada uno de los **97 tags BCP 47 catalogados**. Comprueba locale solicitado/canónico exacto, ausencia de fallback, reconstrucción íntegra, cobertura estructural y spans UTF-16 contiguos ligados al texto fuente. También verifica el rechazo temprano de cuatro tags no admitidos, sin sustituirlos por el idioma base.

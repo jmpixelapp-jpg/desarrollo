@@ -83,6 +83,51 @@ test("429 se reintenta, la paginación conserva la URL real y la cobertura se mi
   }
 });
 
+test("la misma cadena breve en idiomas distintos no se trata como duplicado", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-cross-language-identical-"));
+  try {
+    const options = parseOptions([
+      "--languages=en,es",
+      "--max-per-language=1",
+      "--page-size=10",
+      "--delay-ms=0",
+      "--cc0-only",
+      "--output-dir=" + directory
+    ]);
+    const ids = { eng: 920001, spa: 920002 };
+    const summary = await runAcquisition(options, {
+      capturedAt,
+      fetchImpl: async (input) => {
+        const url = new URL(input);
+        const code = url.searchParams.get("lang");
+        return {
+          ok: true,
+          json: async () => ({
+            data: [{
+              id: ids[code],
+              text: "OK.",
+              lang: code,
+              license: "CC0 1.0",
+              owner: "cross_language_fixture",
+              is_unapproved: false
+            }],
+            paging: { has_next: false }
+          })
+        };
+      }
+    });
+    assert.equal(summary.status, "acquired");
+    assert.equal(summary.totalRecords, 2);
+    const audit = await auditTatoebaCorpus({ inputDirectory: directory });
+    assert.equal(audit.status, "pass-with-coverage-gaps");
+    assert.equal(audit.totalRecords, 2);
+    assert.equal(audit.issueCount, 0);
+    assert.equal(audit.duplicateTextHashCount, 0);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("una adquisición sin registros queda como empty y nunca como corpus adquirido", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-empty-"));
   try {

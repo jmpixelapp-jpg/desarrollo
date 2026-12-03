@@ -45,11 +45,14 @@ function validateRecord(record, languageByBase, seenIds, seenHashes, duplicateTe
   } else {
     const actualHash = sha256(record.text);
     if (record.textSha256 !== actualHash) add("text-hash-mismatch", "SHA-256 del texto no coincide.");
-    if (seenHashes.has(actualHash)) {
-      duplicateTextHashes.add(actualHash);
-      add("duplicate-text-hash", "Texto idéntico repetido en el lote.");
+    // Text equality is meaningful for deduplication only within one language.
+    // Short strings, names and loanwords can legitimately occur across languages.
+    const languageScopedHash = String(record.languageBase ?? "unknown") + ":" + actualHash;
+    if (seenHashes.has(languageScopedHash)) {
+      duplicateTextHashes.add(languageScopedHash);
+      add("duplicate-text-hash", "Texto idéntico repetido dentro del mismo idioma.");
     }
-    seenHashes.add(actualHash);
+    seenHashes.add(languageScopedHash);
   }
 
   if (!Object.hasOwn(LICENSE_URLS, record.license)) {

@@ -3586,3 +3586,32 @@ Run Área 2→3 #47051966096: los tests DATA-105 97/97, deduplicación 2.862, y 
 ### DATA-105 — cierre de suites de integración
 
 La corrección del total CJK quedó validada: Area 2-3 narrative integration #47052287520 terminó success (Área 2 1.110/1.110, Área 3 2.303/2.303, integración 16/16). Cross-area contract integration #47052287547 también terminó success; sus pasos de build, auditorías, suites e integración 1→2→3 concluyeron success. Se elevó el inventario a 2.959 escritos propios (DATA-30 separado en 1.940; suplementos 1.019). Los últimos cambios documentales de inventario y evidencia activaron una verificación final de CI.
+
+
+
+## 2026-12-03 — Common Voice v27, importación de frases únicas y ranking CJK v3
+
+- **Common Voice oficial:** se verificó en el catálogo público la entrada CC0-1.0 de 27/30 idiomas base y 29 locales concretos. `ko`, `no`, `th` figuran como no confirmados, no como ausentes. Evidencia detallada en `data/external-training-sources/common-voice-v27-locale-catalog.json` y `reports/common-voice-v27-locale-catalog-coverage.json`.
+- **Sin descarga falsa:** paquetes descargados 0; frases aceptadas 0; modelos entrenados 0. La disponibilidad en el catálogo no se reporta como datos incorporados.
+- **Importador:** `parseCommonVoiceValidatedSentencesTsv` y scanner `findCommonVoiceValidatedSentenceTsvFiles`; consume solo frases activas y validadas (`is_used=true`, `clips_count>=1`), ignora campos auxiliares y restringe carpetas al release v27.0. Nuevo comando `prepare:common-voice-validated-sentences-30`.
+- **CJK v3:** los candidatos ahora incluyen soporte documental train/holdout, diversidad de contexto lateral en recuentos y puntuación de ordenación. No revela contextos y no inserta vocabulario automáticamente.
+- **Pruebas añadidas:** selección de frases validadas, exclusión de retiradas, IDs repetidos/flags inválidos, escaneo de locales y cobertura oficial 27/30 sin reclamar descargas.
+- **Siguiente:** ejecutar tests/CI; luego continuar DATA-106 con 97 textos propios y adquisición por `acquireSourceText`.
+
+
+
+
+## 2026-12-03 — DATA-106: nuevo lote de paisaje sonoro + Common Voice v27 + CJK v3
+
+- **DATA-106:** 97 escritos originales asistidos por IA en 30 idiomas / 97 tags (30 base + 67 regionales). Preflight estructural: 97 tags/IDs/fuentes/textos únicos, tres párrafos por documento, 46.337 codepoints, mínimo 188 por documento y 57 por párrafo.
+- **Archivos:** `data/original-written-soundscape-supplement-30/soundscape-supplement-data106.jsonl`, registry, README; preparador `scripts/prepare-original-soundscape-supplement-97.mjs`; test `tests/original-soundscape-supplement-97.test.mjs`; comando `prepare:original-soundscape-supplement-97`.
+- **Gate DATA-106 pendiente:** 97/97 `acquireSourceText`, deduplicación frente a 2.862 previos, 0 mismatch, CI. No sumar al inventario total hasta verificarlo.
+- **CJK v3:** ranking por soporte documental train/holdout y diversidad contextual; sin exportar contextos, sin inserción automática. DATA-106 suma 13 registros CJK, prueba espera 425 (291/67/67).
+- **Common Voice v27:** catálogo CC0 oficial auditado: 27/30 base, 29 locales; ko/no/th no confirmados. 0 descargas y 0 filas aceptadas. Nuevo parser de `validated_sentences.tsv` importa solo `sentence` activa y con al menos un clip validado; faltan paquetes descargados.
+- **Separación:** DATA-30 intacto, suplementos asistidos por IA aparte y fuentes Common Voice/Tatoeba privadas de entrenamiento.
+
+
+
+### DATA-106 — adquisición y validación completadas
+
+El CI Área 2→3 #47055885876 aprobó DATA-106: 97/97 completos, 0 parciales/mismatches, deduplicados frente a 2.959 documentos previos. Señales: 46.337 codepoints, 44.254 grafemas, 14.854 unidades, 2.011 grafemas sin resolver (zh 1.214, ja 244, th 553). CJK v3: 425 documentos (zh 291, ja 67, th 67), test pasado, sin inserción automática. Suites: Área 2 1.117/1.117, Área 3 2.303/2.303, integración 16/16. El workflow transversal #47055885927 terminó success. Inventario elevado a 3.056 escritos (DATA-30 1.940 + suplementos 1.116). Common Voice: parser/auditor probados; todavía sin paquetes descargados, 0 filas.

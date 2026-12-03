@@ -37,3 +37,18 @@ test("rejects evidence boundaries that split a supplementary Unicode character",
  a.propositionEvidence=ev(s,1,s.text.length);
  assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[a]}),/no coincide exactamente/u);
 });
+
+test("rejects predicate snapshots beyond the shared UTF-16 budget",()=>{
+ const s=snapshot("x".repeat(2_000_001));
+ assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[]}),/Snapshot inválido/u);
+});
+test("rejects excessive predicate frame and document inventories",()=>{
+ const s=snapshot("Ana canta.");
+ assert.throws(()=>auditMultilingualPredicateFrames({snapshots:Array.from({length:5_001},(_,i)=>({...s,documentId:"d"+i})),annotations:[]}),/5\.000 documentos/u);
+ assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:new Array(20_001)}),/20\.000 marcos/u);
+});
+test("caps aggregate participant annotations before mapping",()=>{
+ const s=snapshot("Ana canta.");
+ const annotation=(id,count)=>({annotationId:id,propositionId:id,language:s.language,propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,4,9),participants:Array.from({length:count},(_,i)=>({participantId:"p"+i,role:"agent",expressionStatus:"unknown"})),annotationOrigin:"synthetic-test"});
+ assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[annotation("a",50_000),annotation("b",50_001)]}),/100\.000 registros/u);
+});

@@ -1,4 +1,5 @@
 import { createByteUtf16OffsetMap, type ByteUtf16OffsetMap } from "./byte-utf16-offset-map.js";
+import { snapshotUint8Array } from "./uint8-array-snapshot.js";
 /** Lector binario local y estricto para TXT y Markdown. No transforma el contenido. */
 export const MAX_TEXT_SOURCE_BYTES = 64 * 1024 * 1024;
 export const MAX_TEXT_SOURCE_UNITS = 64 * 1024 * 1024;
@@ -76,23 +77,24 @@ function detectBom(bytes:Uint8Array):BomDetection {
 /** UTF-8 estricto por defecto; no adivina codificaciones heredadas ni repara bytes inválidos. */
 export function readTextDocument(input:unknown):TextDocumentReadResult {
   if(typeof input!=="object"||input===null||Array.isArray(input))return reject("invalid-input","La solicitud debe ser un objeto.");
-  const v=input as Record<string,unknown>,name=v.fileName,bytes=v.bytes;
+  const v=input as Record<string,unknown>,name=v.fileName,rawBytes=v.bytes;
   if(typeof name!=="string"||!name.trim()||name.length>512)return reject("invalid-file-name","Nombre de archivo inválido.");
   const format=detectFormat(name);
   if(!format)return reject("unsupported-text-format","Solo se admiten .txt, .md y .markdown.");
-  if(!(bytes instanceof Uint8Array))return reject("invalid-byte-buffer","El contenido debe entregarse como Uint8Array.");
   if(v.encoding!==undefined&&(typeof v.encoding!=="string"||!ALLOWED.has(v.encoding as TextDocumentEncoding)))
     return reject("unsupported-encoding","Codificación no permitida.");
   const maxBytes=v.maxBytes??MAX_TEXT_SOURCE_BYTES,maxUnits=v.maxTextUnits??MAX_TEXT_SOURCE_UNITS;
   if(!Number.isSafeInteger(maxBytes)||Number(maxBytes)<1||Number(maxBytes)>MAX_TEXT_SOURCE_BYTES||
      !Number.isSafeInteger(maxUnits)||Number(maxUnits)<1||Number(maxUnits)>MAX_TEXT_SOURCE_UNITS)
     return reject("invalid-read-limits","Límites inválidos o superiores al máximo del paquete.");
-  if(bytes.byteLength>Number(maxBytes))return reject("source-byte-budget-exceeded","El archivo supera el límite de bytes.");
+  const captured=snapshotUint8Array(rawBytes,Number(maxBytes));
+  if(captured.status!=="complete")return reject(captured.error.code,captured.error.message);
+  const bytes=captured.bytes;
   const bom=detectBom(bytes),requested=v.encoding as TextDocumentEncoding|undefined;
   const detected:TextDocumentEncoding=bom.kind==="none"?"utf-8":bom.kind;
   if(requested!==undefined&&bom.kind!=="none"&&requested!==detected)
     return reject("encoding-bom-conflict","La codificación solicitada contradice el BOM del archivo.");
-  const encoding=requested??detected,payload=bytes.subarray(bom.byteLength);
+  const encoding=requested??detected,payload=new Uint8Array(bytes.buffer,bom.byteLength,bytes.byteLength-bom.byteLength);
   let text:string;
   try {
     text=encoding==="windows-1252"?decode1252(payload):encoding==="utf-32le"?decode32(payload,true):encoding==="utf-32be"?decode32(payload,false):new TextDecoder(encoding,{fatal:true,ignoreBOM:true}).decode(payload);

@@ -958,7 +958,7 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
       } else if (usesProjectLexiconWordEngine) {
         warnings.push("word:" + scope.languageTag + ": coincidencia máxima con léxico propio aprobado; las secuencias fuera del inventario se marcan other y no se adivinan como palabras.");
       } else if (usesProjectUnclassifiedCjkWordEngine) {
-        warnings.push("word:" + scope.languageTag + ": no hay ICU/CLDR ni léxico nativo aprobado; se conservan las secuencias sin clasificar como other y no se infieren fronteras de palabra.");
+        // Emit the warning only if a lexical run is actually left unclassified below.
       } else if (usesProjectWordEngine) {
         warnings.push("word:" + scope.languageTag + ": límites ortográficos propios por espacios y signos; sin análisis morfológico, de clíticos ni compuestos.");
       } else {

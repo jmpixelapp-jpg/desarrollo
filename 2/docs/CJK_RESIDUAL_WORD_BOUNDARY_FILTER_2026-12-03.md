@@ -84,6 +84,8 @@ Ejemplos de palabras ICU sugeridas:
 
 Los conteos de los dos canales son independientes y pueden solaparse; no se presenta una suma combinada de candidatos únicos. El holdout se reserva por documento. Ningún candidato se inserta automáticamente. Informe agregado: `reports/data109-cjk-whole-word-mining-ci.json`.
 
+La cola de revisión `reports/cjk-residual-candidate-review-queue-2026-12-03.json` conserva las superficies devueltas por el resumen de CI y su evidencia agregada por documentos train/holdout: 33 muestras de n-gramas y 50 muestras ICU whole-word. Los totales elegibles (43 y 179) son mayores que algunas listas de muestras porque el resumen limita la cantidad de sugerencias mostradas. La cola no contiene pasajes, IDs ni hashes; todas las superficies siguen en estado pending-native-linguistic-review.
+
 Los ejemplos anteriores sirven solo como superficies candidatas; recurrencia en train y holdout no demuestra corrección semántica, morfológica ni dialectal. Requieren revisión lingüística/nativa.
 
 Estos son candidatos de origen ICU, no palabras certificadas: los límites de ICU pueden ser subóptimos, y la recurrencia en holdout solo acredita repetición en documentos distintos, no corrección semántica o dialectal. Los dos canales se mantienen separados para que una revisión humana/nativa pueda comparar las evidencias sin modificar automáticamente la segmentación de producción.

@@ -21,3 +21,14 @@ Las pruebas incluyen evidencia exacta, separación por proposición, límites de
 
 ## Procedencia
 No incorpora corpus ni textos de terceros. Los segmentos se aportan explícitamente en la entrada.
+
+## Ambigüedad construccional en el detector de negación
+
+El detector conserva como candidatos léxicos, sin elevarlos a negación proposicional confirmada, al menos estos patrones que requieren análisis de construcción y contexto:
+
+- Español: `No solo estudia, también trabaja.` — `no` forma parte de una construcción correlativa y no debe convertirse automáticamente en una lectura de negación simple.
+- Árabe: `ما هذا؟` — `ما` puede tener funciones interrogativas u otras; la coincidencia superficial no fija polaridad ni alcance.
+- Francés: `Je crains qu'il ne vienne.` — `ne` puede ser expletivo.
+- Francés: `Il ne fait que parler.` — `ne...que` expresa una construcción restrictiva y no se reduce sin más a negación proposicional ordinaria.
+
+Estas pruebas verifican la conservación del estado `lexical-candidate` y de la advertencia de contexto no resuelto. No constituyen un analizador de construcciones ni una validación de corpus real.

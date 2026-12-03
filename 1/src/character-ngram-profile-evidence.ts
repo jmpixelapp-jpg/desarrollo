@@ -402,9 +402,10 @@ function prepareText(value: string, maximumWindows: number): PreparedText {
   const orders = {} as Record<"1" | "2" | "3", PreparedOrder>;
   for (const order of MODEL_NGRAM_ORDERS) {
     const totalWindows = Math.max(0, characters.length - order + 1);
-    const stride = Math.max(1, Math.ceil(totalWindows / maximumWindows));
+    const sampleCount = Math.min(totalWindows, maximumWindows);
     const hashes: string[] = [];
-    for (let index = 0; index < totalWindows && hashes.length < maximumWindows; index += stride) {
+    for (let sampleIndex = 0; sampleIndex < sampleCount; sampleIndex++) {
+      const index = Math.floor(sampleIndex * totalWindows / sampleCount);
       const gram = characters.slice(index, index + order).join("");
       const cacheKey = String(order) + "\u0000" + gram;
       let digest = hashCache.get(cacheKey);

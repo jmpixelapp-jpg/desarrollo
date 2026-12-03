@@ -3563,3 +3563,16 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - Procedencia: asistencia de IA, no autoría humana certificada ni gold; dialecto/variante no validado por hablantes nativos. DATA-104 permanece separado del inventario DATA-30 y no cambia gates.
 
 ---
+
+
+---
+## 2026-12-03 — DATA-105: relatos originales de historia oral en 30 idiomas / 97 tags
+
+- **Datos creados:** 97 textos de tres párrafos, uno por cada tag del catálogo (30 base + 67 regionales), con escenarios propios para cada idioma/locale. Archivo JSONL y registry independientes en `data/original-written-oral-history-supplement-30/`.
+- **Procedencia:** escritos originales asistidos por IA, sin texto de terceros ni semilla de traducción común; no son humanos certificados, no gold y no son elegibles para el producto.
+- **Preparación ejecutable:** nuevo `prepare-original-oral-history-supplement-97.mjs`; valida cobertura exacta 30/97, reparto 30+67, estructura, unicidad, procedencia, deduplicación contra DATA-30 y DATA-92–104, y llama `acquireSourceText` en los 97 escritos.
+- **Pruebas:** nuevo test de contenido, adquisición completa, privacidad y minería CJK. El test requiere 97/97 completos, 0 parciales, 0 mismatch y cobertura exacta; esos son criterios, no resultados declarados todavía.
+- **Frente de minería:** se añadió DATA-105 al listado del minero CJK. La regresión espera 412 documentos CJK (zh 282, ja 65, th 65), partición documental y no auto-inserción. Pendiente de CI.
+- **Paquete:** versión 0.43.0 y comando `prepare:original-oral-history-supplement-97`.
+- **Rama:** `area2/data105-original-oral-history-97`. Cambios limitados a Área 2.
+- **Siguiente:** abrir PR, leer los resultados de CI, corregir cualquier fallo y solo después completar el informe agregado con los valores medidos.

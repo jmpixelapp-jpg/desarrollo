@@ -186,7 +186,7 @@ export function linkNarrativeEventEntities(input: {
     a.mention.evidence.start - b.mention.evidence.start ||
     (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
   );
-  const MentionRecord = (typeof mentionRecords)[number];
+  type MentionRecord = (typeof mentionRecords)[number];
   const activeByEntity = new Map<string, Set<MentionRecord>>();
   // Only not-yet-conflicted active records are stored here. Each is marked at
   // most once, keeping the sweep bounded even when many intervals overlap.

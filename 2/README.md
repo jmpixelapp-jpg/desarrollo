@@ -29,6 +29,7 @@
 - [DATA-76: actas de reunión originales para los 97 tags](docs/DATA_76_ORIGINAL_MEETING_MINUTES_97_TAGS.md)
 - [Matriz de cobertura](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [Corpus y ejecución](data/original-written-corpus-30/README.md)
+- [DATA-88 — candidatos léxicos tailandeses derivados del corpus propio](docs/DATA_88_THAI_PROVISIONAL_LEXICON_CANDIDATES.md)
 
 ## Estado DATA-30
 

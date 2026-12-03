@@ -49,7 +49,139 @@
       ],
       "restriction": "Never attempt to identify speakers.",
       "status": "approved-text-only-bulk-directory-import",
-      "discovery": "recursive validated.tsv under parent folder matching exact 30-language catalog tag"
+      "discovery": "recursive validated.tsv under parent folder matching exact 30-language catalog tag",
+      "releaseAnnouncementUrl": "https://discourse.mozilla.org/t/common-voice-scripted-speech-v27-0-and-spontaneous-speech-v5-0-released/149490",
+      "dataCollectiveCatalogUrl": "https://commonvoice.mozilla.org/en/datasets",
+      "knownTatoebaGapLocales": [
+        {
+          "baseLanguage": "ko",
+          "locale": "ko",
+          "license": "CC0-1.0",
+          "packageSize": "208.48 MB"
+        },
+        {
+          "baseLanguage": "ur",
+          "locale": "ur",
+          "license": "CC0-1.0",
+          "packageSize": "5.79 GB"
+        },
+        {
+          "baseLanguage": "tr",
+          "locale": "tr",
+          "license": "CC0-1.0",
+          "packageSize": "2.79 GB"
+        },
+        {
+          "baseLanguage": "fa",
+          "locale": "fa",
+          "license": "CC0-1.0",
+          "packageSize": "10.46 GB"
+        },
+        {
+          "baseLanguage": "id",
+          "locale": "id",
+          "license": "CC0-1.0",
+          "packageSize": "1.43 GB"
+        },
+        {
+          "baseLanguage": "vi",
+          "locale": "vi",
+          "license": "CC0-1.0",
+          "packageSize": "462.06 MB"
+        },
+        {
+          "baseLanguage": "el",
+          "locale": "el",
+          "license": "CC0-1.0",
+          "packageSize": "772.78 MB"
+        },
+        {
+          "baseLanguage": "ro",
+          "locale": "ro",
+          "license": "CC0-1.0",
+          "packageSize": "1.08 GB"
+        },
+        {
+          "baseLanguage": "th",
+          "locale": "th",
+          "license": "CC0-1.0",
+          "packageSize": "8.38 GB"
+        },
+        {
+          "baseLanguage": "ta",
+          "locale": "ta",
+          "license": "CC0-1.0",
+          "packageSize": "8.58 GB"
+        }
+      ],
+      "evidenceScope": "Official catalog listing only; each actual validated.tsv must be downloaded, parsed and counted before local corpus coverage is credited.",
+      "regionalCoveragePolicy": "Only exact target locale directory names are counted. Base locale presence never implies a regional target tag.",
+      "textCorpusFile": "validated_sentences.tsv",
+      "textCorpusFields": [
+        "sentence_id",
+        "sentence",
+        "variant",
+        "sentence_domain",
+        "source",
+        "is_used",
+        "clips_count"
+      ],
+      "textCorpusSelection": "Prefer validated_sentences.tsv by locale. Fall back to validated.tsv only when no dedicated validated_sentences.tsv exists for that locale.",
+      "variantPolicy": "The variant field counts as a regional target only when its value exactly matches a registered BCP 47 tag for the same base language. Free-form variant labels do not establish a regional tag.",
+      "privacy": "Do not import client_id, audio paths, age, gender, accents, or any speaker identifiers; do not re-host or redistribute the source dataset.",
+      "knownTextCorpusDatasheets": [
+        {
+          "locale": "ur",
+          "datasetId": "cmu5x1w3400cyo107st8cgsoq",
+          "datasetPage": "https://mozilladatacollective.com/datasets/cmu5x1w3400cyo107st8cgsoq",
+          "release": "cv-corpus-27.0-2026-09-11",
+          "license": "CC0-1.0",
+          "validatedSentences": 21834,
+          "totalSentences": 73617,
+          "archiveSize": "5.79 GB"
+        },
+        {
+          "locale": "ta",
+          "datasetId": "cmu5x7cbc00dqo1071wdidlpf",
+          "datasetPage": "https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf",
+          "release": "cv-corpus-27.0-2026-09-11",
+          "license": "CC0-1.0",
+          "validatedSentences": 118292,
+          "totalSentences": 118842,
+          "archiveSize": "8.58 GB"
+        },
+        {
+          "locale": "fa",
+          "datasetId": "cmu5xazgy00finq074vaqo1b3",
+          "datasetPage": "https://mozilladatacollective.com/datasets/cmu5xazgy00finq074vaqo1b3",
+          "release": "cv-corpus-27.0-2026-09-11",
+          "license": "CC0-1.0",
+          "validatedSentences": 58854,
+          "totalSentences": 354991,
+          "archiveSize": "10.46 GB"
+        },
+        {
+          "locale": "th",
+          "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
+          "datasetPage": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
+          "release": "cv-corpus-27.0-2026-09-11",
+          "license": "CC0-1.0",
+          "validatedSentences": 64491,
+          "totalSentences": 186193,
+          "archiveSize": "8.38 GB"
+        },
+        {
+          "locale": "el",
+          "datasetId": "cmu62fru800nko107kvyi4hrc",
+          "datasetPage": "https://mozilladatacollective.com/datasets/cmu62fru800nko107kvyi4hrc",
+          "release": "cv-corpus-27.0-2026-09-11",
+          "license": "CC0-1.0",
+          "validatedSentences": 8950,
+          "totalSentences": 11746,
+          "archiveSize": "772.78 MB"
+        }
+      ],
+      "statsEvidence": "Mozilla Data Collective release datasheets; published validated sentence counts. These are catalogue counts, not local acquisition counts."
     },
     {
       "datasetId": "huggingface-fineweb-2",
@@ -75,9 +207,9 @@
         "no audio, usernames, or demographic metadata",
         "language coverage measured from imported rows; no tag/region inference"
       ],
-      "status": "imported-and-trained-provisional-2026-12-03",
+      "status": "imported-and-trained-provisional-2026-11-28",
       "lastImport": {
-        "datasetVersion": "2026-12-03",
+        "datasetVersion": "2026-11-28",
         "acceptedDocuments": 86952,
         "acceptedLanguageCount": 20,
         "trainedBaseLanguages": [
@@ -105,7 +237,7 @@
           "zh"
         ],
         "exportSha256": "57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460",
-        "workflowRunId": 47043436964,
+        "workflowRunId": 47058612410,
         "data30InventoryEffect": "none",
         "absentBaseLanguages": [
           "el",
@@ -118,7 +250,57 @@
           "tr",
           "ur",
           "vi"
-        ]
+        ],
+        "rejectedDocuments": 475361,
+        "duplicateTexts": 0,
+        "sourceBytes": 41873338,
+        "holdoutEvaluation": {
+          "status": "evaluated-provisional",
+          "partition": "deterministic-10-percent-holdout",
+          "comparisonLanguageCount": 5,
+          "eligibleHoldoutDocuments": 8976,
+          "evaluatedDocuments": 8921,
+          "correctTop1": 8743,
+          "top1Accuracy": 0.980047,
+          "macroAverageTop1Accuracy": 0.981121,
+          "excluded": {
+            "invalidRecords": 0,
+            "nonHoldoutRecords": 0,
+            "duplicateRecords": 0
+          }
+        }
+      },
+      "indexUrl": "https://downloads.tatoeba.org/exports/",
+      "filename": "sentences_CC0.csv",
+      "releaseVersioning": "YYYY-MM-DD derived from the official directory-index row",
+      "releaseMetadataChecks": [
+        "exactly one CC0 export index row",
+        "expected byte length before decoding",
+        "re-fetch official index after transfer to detect concurrent weekly release changes"
+      ],
+      "observedIndexSnapshot": {
+        "date": "2026-11-28",
+        "publishedAtText": "28-Nov-2026 06:13",
+        "bytes": 41873338,
+        "verifiedInWorkflowRunId": 47058612410
+      },
+      "regionalCoveragePolicy": "Only an explicit registered regional tag may count as a regional variant; ISO-639-3 base-language aliases never imply a region.",
+      "knownCoverageGap": {
+        "sourceListingComparison": "approximately-20-of-30-base-languages-by-published-language-names",
+        "notListedTargetLanguages": [
+          "ko",
+          "ur",
+          "tr",
+          "fa",
+          "id",
+          "vi",
+          "el",
+          "ro",
+          "th",
+          "ta"
+        ],
+        "regionalVariants": "not-demonstrated-by-ISO-639-3-language-field",
+        "finalCoverageAuthority": "accepted-record-counts-in-private-preparation-report"
       }
     }
   ],

@@ -255,3 +255,20 @@ test("rechaza un recurso sobredimensionado antes de crear su copia defensiva", a
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "lexicon-package-byte-budget-exceeded");
 });
+
+
+test("no permite que un slice sobrescrito suplante los bytes verificados", async () => {
+  const signedBytes = jsonl(lexiconRows());
+  const suppliedBytes = new Uint8Array(signedBytes.byteLength);
+  suppliedBytes.fill(0x20);
+  Object.defineProperty(suppliedBytes, "slice", {
+    value: () => signedBytes
+  });
+  const item = resource("de-DE", signedBytes);
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([item]),
+    [{ resourceId: item.resourceId, bytes: suppliedBytes }]
+  ));
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "lexicon-resource-integrity-failed");
+});

@@ -146,7 +146,7 @@ export async function auditTatoebaCorpus(options = {}, dependencies = {}) {
   if (summary?.purpose !== "model-training-only" || summary?.split !== "train-only") {
     issues.push(issue("summary-purpose", summaryName, 0, "El resumen no es train-only."));
   }
-  const dateMatch = /^tatoeba-(\\d{4}-\\d{2}-\\d{2})\\.summary\\.json$/u.exec(summaryName);
+  const dateMatch = /^tatoeba-(\d{4}-\d{2}-\d{2})\.summary\.json$/u.exec(summaryName);
   const targetDateStamp = dateMatch?.[1] ?? "";
   const orphanedCheckpoints = names.filter((name) =>
     name === "tatoeba-resume-state.json" ||

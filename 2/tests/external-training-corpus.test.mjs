@@ -189,15 +189,15 @@ test("Common Voice validated_sentences.tsv preserves only exact catalog variants
     packages: new Map([["ur", { targetVariantTags: ["ur", "ur-PK", "ur-IN"] }]])
   };
   const tsv = [
-    "sentence_id\\tsentence\\tvariant\\tsentence_domain\\tsource\\tis_used\\tclips_count",
-    "101\\tیہ جملہ پاکستان کے لیے واضح مثال ہے۔\\tur-PK\\tgeneral\\tcommunity\\ttrue\\t4",
-    "102\\tاین جمله تنها به زبان پایه نسبت داده می‌شود۔\\tPakistan Urdu\\tgeneral\\tcommunity\\ttrue\\t2"
-  ].join("\\n");
+    "sentence_id\tsentence\tvariant\tsentence_domain\tsource\tis_used\tclips_count",
+    "101\tیہ جملہ پاکستان کے لیے واضح مثال ہے۔\tur-PK\tgeneral\tcommunity\ttrue\t4",
+    "102\tاین جمله تنها به زبان پایه نسبت داده می‌شود۔\tPakistan Urdu\tgeneral\tcommunity\ttrue\t2"
+  ].join("\n");
   const rows = parseCommonVoiceValidatedSentencesTsv(tsv, {
     language: "ur", datasetVersion: "v27.0", catalog: variantCatalog, sourceNamespace: "cv-corpus-27.0-2026-09-11/ur"
   });
   assert.equal(rows.length, 2);
-  assert.equal(rows[0].sourceRecordId, "cv-v27.0-ur-9cc9fd4e62-sentence-101");
+  assert.equal(rows[0].sourceRecordId, "cv-v27.0-ur-e2d76f95b7-sentence-101");
   assert.equal(rows[0].language, "ur");
   assert.equal(rows[0].sourceLanguageCode, "ur");
   assert.equal(rows[0].sourceVariantTag, "ur-PK");
@@ -224,10 +224,10 @@ test("Common Voice validated sentence parser rejects duplicate sentence IDs", ()
     targets: [{ baseLanguage: "ur", languageTag: "ur" }],
     packages: new Map([["ur", { targetVariantTags: ["ur"] }]])
   };
-  const header = "sentence_id\\tsentence\\tvariant";
-  const row = "7\\tایک مختصر جملہ\\tur";
+  const header = "sentence_id\tsentence\tvariant";
+  const row = "7\tایک مختصر جملہ\tur";
   assert.throws(() => parseCommonVoiceValidatedSentencesTsv(
-    [header, row, row].join("\\n"),
+    [header, row, row].join("\n"),
     { language: "ur", datasetVersion: "v27.0", catalog: variantCatalog }
   ), /sentence_id duplicado/u);
 });

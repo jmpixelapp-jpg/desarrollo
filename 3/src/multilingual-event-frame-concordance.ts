@@ -3,7 +3,7 @@ import type {MultilingualEventParticipantBridgeReport} from "./multilingual-even
 import type {MultilingualPropositionFrameIntegrationReport} from "./multilingual-proposition-frame-integration.js";
 import type {TextEvidence} from "./contracts.js";
 
-export const MULTILINGUAL_EVENT_FRAME_CONCORDANCE_VERSION="0.3.0" as const;
+export const MULTILINGUAL_EVENT_FRAME_CONCORDANCE_VERSION="0.3.1" as const;
 export interface EventFrameParticipantConcordance {
  readonly eventId:string;readonly entityId:string;readonly propositionId:string;
  readonly mentionEvidence:TextEvidence;readonly eventEvidence:TextEvidence;
@@ -27,7 +27,8 @@ export interface MultilingualEventFrameConcordanceReport {
 }
 function compareOrdinal(a:string,b:string):number{return a<b?-1:a>b?1:0;}
 function exact(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
-function valid(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
+function splitsSurrogatePair(text:string,offset:number):boolean{if(offset<=0||offset>=text.length)return false;const a=text.charCodeAt(offset-1),b=text.charCodeAt(offset);return a>=0xd800&&a<=0xdbff&&b>=0xdc00&&b<=0xdfff;}
+function valid(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&!splitsSurrogatePair(s.text,e.start)&&!splitsSurrogatePair(s.text,e.end)&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**
  * Compares independently annotated dependency participants and predicate-frame
  * participants only when proposition IDs and their expressed text spans match exactly.
@@ -39,7 +40,7 @@ export function compareMultilingualEventFrameParticipants(input:{
  readonly propositionFrames:MultilingualPropositionFrameIntegrationReport;
 }):MultilingualEventFrameConcordanceReport{
  const snapshot=input?.snapshot,events=input?.eventParticipants,frames=input?.propositionFrames;
- if(!snapshot||typeof snapshot.text!=="string"||!events||!frames||events.version!=="0.3.0"||frames.version!=="0.1.0"||!Array.isArray(events.links)||!Array.isArray(frames.propositions))
+ if(!snapshot||typeof snapshot.text!=="string"||snapshot.text.length>2_000_000||!events||!frames||events.version!=="0.3.1"||frames.version!=="0.1.0"||!Array.isArray(events.links)||!Array.isArray(frames.propositions)||events.links.length>100_000||frames.propositions.length>20_000)
   throw new TypeError("Se requieren informes compatibles de participantes de eventos y marcos proposicionales.");
  if(snapshot.projectId!==events.projectId||snapshot.documentId!==events.documentId||snapshot.revision!==events.revision||
   snapshot.projectId!==frames.projectId||snapshot.documentId!==frames.documentId||snapshot.revision!==frames.revision||
@@ -56,6 +57,7 @@ export function compareMultilingualEventFrameParticipants(input:{
    p.frame.predicateEvidence.start<p.propositionEvidence.start||p.frame.predicateEvidence.end>p.propositionEvidence.end||
    propositionMap.has(p.propositionId)||!Array.isArray(p.frame.participants))
    throw new TypeError("Marco proposicional ausente, inconsistente o propositionId duplicado.");
+  if(p.frame.participants.length>100_000)throw new RangeError("El inventario de participantes supera el límite de 100.000.");
   for(const participant of p.frame.participants){
    if(!participant||typeof participant.participantId!=="string"||!participant.participantId||
     participant.participantId.trim()!==participant.participantId||

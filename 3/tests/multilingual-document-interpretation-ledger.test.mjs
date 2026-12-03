@@ -5,7 +5,7 @@ const base={projectId:"p",documentId:"d",revision:1};
 const snapshot={...base,language:"es",text:"Ana abre la puerta.",sourceFormat:"txt"};
 const ev=(start,end)=>({...base,start,end,excerpt:snapshot.text.slice(start,end)});
 const proposition={propositionId:"prop1",propositionEvidence:ev(0,19),frame:{propositionId:"prop1",documentId:"d",revision:1,annotationOrigin:"synthetic-test",predicateEvidence:ev(4,8),participants:[]},operatorPairs:[]};
-const input=()=>({snapshot,clauseGraph:{version:"0.1.0",...base,language:"es",propositionIds:["prop1"],relations:[],roots:["prop1"],unreachablePropositionIds:[],isolatedPropositionIds:["prop1"],cycles:[]},
+const input=()=>({snapshot:structuredClone(snapshot),clauseGraph:{version:"0.1.0",...base,language:"es",propositionIds:["prop1"],relations:[],roots:["prop1"],unreachablePropositionIds:[],isolatedPropositionIds:["prop1"],cycles:[]},
  entities:{version:"0.1.1",...base,propositionEntityLinks:[{mentionId:"m1",propositionId:"prop1",entityId:"e1",evidence:ev(0,3),annotationOrigin:"synthetic-test"}],counts:{mentions:1,entities:1,syntheticMentions:1,humanAuthoredMentions:0}},
  propositionFrames:{version:"0.1.0",...base,language:"es",propositions:[structuredClone(proposition)],counts:{propositions:1,expressedParticipants:0,operatorPairs:0,propositionsWithOperatorPairs:0}},
  eventParticipants:{version:"0.3.1",...base,links:[],counts:{links:0,syntheticLinks:0,humanAuthoredLinks:0,ambiguousLinks:0}},

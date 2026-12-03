@@ -550,3 +550,25 @@ La evidencia CI valida compatibilidad técnica en el HEAD de main indicado. No e
 - Sin adquisición live ni importación de corpus externo en esta ejecución (pasos omitidos).
 
 Este CI verifica el contrato conservador del selector, no su precisión en corpus real. La detección definitiva, la calibración y la validación gold siguen pendientes.
+
+
+## Cierre integrado — puntuación, variantes regionales y codificaciones documentales (3 de diciembre de 2026)
+
+### Trabajo ejecutado en Área 1
+- Añadida prueba pública `runtime-30-punctuation-integration`: 30/30 idiomas base, con señal final, recorrido de oración, reconstrucción y offsets UTF-16. Tailandés es una excepción de fixture sin puntuación final; no se introduce un terminador artificial.
+- Añadida regresión de abreviaturas para 27 políticas base que declaran formas abreviadas; el punto final se mantiene como señal de pausa/abreviatura, no como límite de oración.
+- Añadida comprobación de las 67 variantes regionales registradas: cada una declara herencia de política base y conserva los spans absolutos; no se afirma que tenga reglas regionales independientes.
+- Añadida prueba end-to-end de seis codificaciones (UTF-8, UTF-16LE/BE, UTF-32LE/BE y Windows-1252) a través del runtime público. Reconstrucción y offsets comprobados también con emojis/caracteres suplementarios.
+- Extendida la prueba de conectores franceses a U+2011 (guion de no separación) en `arc‑en‑ciel`.
+
+### Defecto de UTF-32 corregido
+
+El lector y el mapa byte↔UTF-16 ya admitían UTF-32, pero el modelo canónico lo rechazaba por una lista de codificaciones/BOM incompleta y por esperar dos bytes en lugar de cuatro. Se corrigieron `isEncoding`, `isBom` y `expectedBom` en `1/src/canonical-document-model.ts`. La regresión ahora pasa para UTF-32LE y UTF-32BE con caracteres suplementarios, sin debilitar las comprobaciones de mapa ni de límites.
+
+### Validación reproducida
+
+- Área 1 [workflow #47163141895](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47163141895): build/type-check; **2.031/2.031 PASS**, cero fallos.
+- Integración transversal [workflow #47163141152](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47163141152): Área 1 **2.031/2.031**, Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración real **23/23**; **5.500/5.500 PASS**, workflow `success`.
+- Head validado: `7fc3a71f9c1f36448997b82dce6e38d2aabedca1` (main).
+
+Estos resultados acreditan ejecución técnica de los contratos y fixtures citados, no la aceptación lingüística integral de RUNTIME-30. Las muestras siguen siendo de regresión; quedan pendientes revisión nativa/gold, calibración de detección, reglas morfológicas/sintácticas, normas regionales independientes y paridad de los hosts objetivo.

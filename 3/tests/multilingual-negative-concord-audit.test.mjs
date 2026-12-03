@@ -100,3 +100,20 @@ test("reports repeated negative material as ambiguous",()=>{
  assert.equal(report.findings.length,1);
  assert.equal(report.findings[0].status,"ambiguous");
 });
+
+
+test("keeps Spanish epistemic complement clauses ambiguous",()=>{
+ const text="Yo no creo que nadie vino.";
+ const report=auditMultilingualNegativeConcord(snap(text));
+ assert.equal(report.findings.length,1);
+ assert.equal(report.findings[0].status,"ambiguous");
+ assert.equal(report.findings[0].predicateEvidence.excerpt,"creo");
+});
+
+test("keeps Portuguese epistemic complement clauses ambiguous",()=>{
+ const text="Eu não acho que ninguém veio.";
+ const report=auditMultilingualNegativeConcord(snap(text,"pt"));
+ assert.equal(report.findings.length,1);
+ assert.equal(report.findings[0].status,"ambiguous");
+ assert.equal(report.findings[0].predicateEvidence.excerpt,"acho");
+});

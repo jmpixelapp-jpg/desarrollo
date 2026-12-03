@@ -9,6 +9,12 @@ const ev=(s,start,end)=>({
  projectId:s.projectId,documentId:s.documentId,revision:s.revision,
  start,end,excerpt:s.text.slice(start,end)
 });
+const storyline=(s,eventId,characterId)=>{
+ const evidence=ev(s,0,s.text.length);
+ const event={eventId,evidence,cooccurringEntityIds:[characterId],incomingTemporalRelationIds:[],outgoingTemporalRelationIds:[],incomingCausalLinkIds:[],outgoingCausalLinkIds:[],impactIds:[],reviewStatus:"requires-human-review"};
+ const character={characterId,cooccurringEventIds:[eventId],sourceImpactIds:[],targetImpactIds:[],identityStatus:"upstream-id-unverified"};
+ return {version:"0.1.0",projectId:s.projectId,events:[event],temporalEdges:[],causalEdges:[],characterImpacts:[],characters:[character],counts:{events:1,temporalEdges:0,ambiguousTemporalEdges:0,causalEdges:0,correlationEdges:0,ambiguousCausalEdges:0,characterImpacts:0,ambiguousCharacterImpacts:0,characters:1},limitations:[]};
+};
 
 test("runs complete document analysis and cross-document character recurrence without merging offsets",()=>{
  const a=snap("chapter-1","Ana llegó.","es",1);
@@ -57,4 +63,46 @@ test("rejects a project whose document evidence is from another revision",()=>{
  const a=snap("chapter-1","Ana llegó.");
  const bad={entityId:"ana",entityKind:"character",status:"supported",annotationOrigin:"human-authored",evidence:{...ev(a,0,3),revision:9}};
  assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a,entityMentions:[bad]}]}),/snapshot|evidencia/u);
+});
+
+
+test("consolidates chapter storyline events and edges into the project work context without merging identities",()=>{
+ const a=snap("chapter-1","Ana llegó.");
+ const b=snap("chapter-2","Ana volvió.","en",2);
+ const appendix=snap("appendix","Notas sin acontecimientos.");
+ const report=understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a},{snapshot:b},{snapshot:appendix}],storylineReports:[storyline(a,"event-a","ana"),storyline(b,"event-b","ana")]});
+ assert.equal(report.workContext.counts.documents,3);
+ assert.equal(report.workContext.counts.events,2);
+ assert.deepEqual(report.workContext.documents.find(x=>x.documentId==="appendix").eventIds,[]);
+ assert.deepEqual(report.workContext.events.map(x=>x.evidence.documentId),["chapter-1","chapter-2"]);
+ assert.equal(report.workContext.characters.length,2);
+ assert.ok(report.workContext.characters.every(x=>x.identityStatus==="not-cross-document-verified"));
+ assert.equal(report.counts.storylineReports,2);
+ assert.equal(report.counts.narrativeEvents,2);
+ assert.ok(report.limitations.some(x=>x.includes("no se inventan enlaces entre capítulos")));
+});
+
+test("rejects storyline evidence from a different document revision",()=>{
+ const a=snap("chapter-1","Ana llegó.");
+ const stale=storyline(a,"event-a","ana");
+ stale.events[0]={...stale.events[0],evidence:{...stale.events[0].evidence,revision:99}};
+ assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a}],storylineReports:[stale]}),/no coincide exactamente/u);
+});
+
+test("rejects causal edges that attempt to connect different project chapters",()=>{
+ const a=snap("chapter-1","Ana llegó.");
+ const b=snap("chapter-2","Ana volvió.","es",2);
+ const first=storyline(a,"event-a","ana");
+ first.causalEdges=[{linkId:"cross-chapter",causeEventId:"event-a",effectEventId:"event-b",relation:"causes",status:"supported",evidence:ev(a,0,a.text.length)}];
+ const second=storyline(b,"event-b","ana");
+ assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a},{snapshot:b}],storylineReports:[first,second]}),/fuera del documento|no inventariados/u);
+});
+
+test("keeps all project documents when no precomputed storyline report is supplied",()=>{
+ const a=snap("chapter-1","Ana llegó.");
+ const b=snap("chapter-2","Ana volvió.","es",2);
+ const report=understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a},{snapshot:b}]});
+ assert.equal(report.workContext.documents.length,2);
+ assert.equal(report.workContext.counts.events,0);
+ assert.equal(report.counts.storylineReports,0);
 });

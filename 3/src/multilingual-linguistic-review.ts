@@ -122,6 +122,11 @@ export function assessMultilingualLinguisticReviews(
   if (scopes.size > 1) reasons.push("reviews-must-reference-same-language-and-variant");
   if (guidelineVersions.size > 1) reasons.push("reviews-must-use-same-guideline-version");
   if (adjudicators.length > 1) reasons.push("only-one-adjudicator-allowed");
+  if (adjudicators.length === 1 && firstPair.length === 2 &&
+      Date.parse(adjudicators[0].reviewedAt) <=
+        Math.max(...firstPair.map(row => Date.parse(row.reviewedAt)))) {
+    reasons.push("adjudication-must-follow-primary-reviews");
+  }
 
   const responseId = validRows[0]?.responseId ?? null;
   const base = {

@@ -66,7 +66,7 @@ export function compareNarrativeCharacterTimelineLabels(input:{readonly evolutio
       !Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||
       typeof e.excerpt!=="string"||e.end-e.start!==e.excerpt.length)
      throw new RangeError("La faceta no conserva evidencia coherente con su checkpoint.");
-    if(!facet.timelineId){facetsWithoutTimelineId++;continue;}
+    if(facet.timelineId===undefined){facetsWithoutTimelineId++;continue;}
     if(typeof facet.timelineId!=="string"||!facet.timelineId.trim())
      throw new RangeError("timelineId debe ser una cadena no vacía.");
     const key=JSON.stringify([group.continuityGroupId,facet.timelineId,facet.kind]);

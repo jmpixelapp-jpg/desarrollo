@@ -1,0 +1,362 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA110-COMMUNITY-SERVICE-STORIES-ACQUISITION",
+  "generatedOn": "2026-12-03",
+  "datasetId": "AREA2-DATA110-ORIGINAL-COMMUNITY-SERVICE-STORIES-30",
+  "datasetPath": "data/original-written-community-service-stories-30/community-service-stories-data110.jsonl",
+  "datasetSha256": "f4d37ad196301d2e1fda42ab256e55ae0b879608a863176c8a3e772742ba1c81",
+  "datasetBytes": 59670,
+  "baseLanguageCount": 30,
+  "targetBaseTags": 30,
+  "documentCount": 30,
+  "completeDocuments": 30,
+  "partialDocuments": 0,
+  "uniqueDocumentIds": 30,
+  "uniqueSourceIds": 30,
+  "uniqueTexts": 30,
+  "priorGlobalDocuments": 2989,
+  "globalDocumentsAfterBatch": 3019,
+  "acquisitionStatus": "passed",
+  "acquisitionSignals": {
+    "documents": 30,
+    "completeDocuments": 30,
+    "partialDocuments": 0,
+    "codePoints": 24854,
+    "graphemeClusters": 23706,
+    "textUnits": 8074,
+    "unresolvedGraphemes": 900,
+    "scriptMismatches": 0,
+    "directionMismatches": 0
+  },
+  "languages": [
+    {
+      "language": "en",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "zh",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 230,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "es",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "fr",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "de",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "ru",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "ja",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 232,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "pt",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "it",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "ar",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "ko",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "nl",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "hi",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "bn",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "ur",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "tr",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "pl",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "sv",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "fa",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "id",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "vi",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "el",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "he",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "uk",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "ro",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "cs",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "th",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 438,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "da",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "no",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    },
+    {
+      "language": "ta",
+      "documents": 1,
+      "completeDocuments": 1,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0
+    }
+  ],
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "creatorReference": "assistant:openai-gpt-6",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "translationSource": null,
+    "sharedSeedReference": null,
+    "goldStatus": "not-gold",
+    "nativeSpeakerReview": "not-performed"
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sourceSurfacesIncluded": false,
+    "documentIdsIncluded": false,
+    "sourceIdsIncluded": false,
+    "textHashesIncluded": false
+  },
+  "ciEvidence": {
+    "validatedHead": "26010e346bc98c426c88bc6589f686440dc69043",
+    "area2To3": {
+      "runId": 47144044595,
+      "result": "success",
+      "area2Tests": {
+        "passed": 1143,
+        "failed": 0
+      },
+      "area3Tests": {
+        "passed": 2303,
+        "failed": 0
+      },
+      "integrationTests": {
+        "passed": 16,
+        "failed": 0
+      }
+    },
+    "crossArea": {
+      "runId": 47144044569,
+      "result": "success",
+      "area1Tests": {
+        "passed": 1950,
+        "failed": 0
+      },
+      "area2Tests": {
+        "passed": 1143,
+        "failed": 0
+      },
+      "area3Tests": {
+        "passed": 2303,
+        "failed": 0
+      },
+      "integrationTests": {
+        "passed": 23,
+        "failed": 0
+      }
+    }
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started",
+  "productIntakeEligible": false
+}

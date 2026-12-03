@@ -30,11 +30,21 @@ El preparador verifica el catálogo, cobertura exacta, IDs, unicidad, estructura
 
 Estos controles prueban estructura e integridad; no demuestran naturalidad nativa, exactitud cultural ni revisión humana.
 
-## Adquisición, calidad y trazabilidad — validación pendiente
+## Adquisición, calidad y trazabilidad — CI aprobada
 
-El lote se reincorpora sobre el `main` actualizado para conservar los cambios paralelos posteriores a DATA-109. La adquisición y la minería CJK se deben volver a comprobar en esta rama limpia; los resultados de una rama divergente no se atribuyen a esta ejecución.
+**Estado:** adquisición técnica aprobada sobre `main` actual, PR #109, HEAD `26010e346bc98c426c88bc6589f686440dc69043`.
 
-**Estado inicial:** preflight estructural 30/30. Adquisición mediante `acquireSourceText`, deduplicación global, minería CJK, generación de la cola de revisión y suites CI pendientes.
+- `acquireSourceText`: **30/30 completos**, 0 parciales, 0 discrepancias de escritura/script y 0 de dirección.
+- 30/30 idiomas base; 30 IDs de documento, 30 IDs de fuente y 30 textos únicos.
+- Inventario global con auditoría estructural y de procedencia: **2.989 → 3.019** documentos únicos.
+- Señales del lote: 24.854 puntos de código, 23.706 grafemas, 8.074 unidades de texto y 900 grafemas no resueltos (zh 230, ja 232, th 438).
+- SHA-256 del JSONL: `f4d37ad196301d2e1fda42ab256e55ae0b879608a863176c8a3e772742ba1c81`; 59.670 bytes.
+- Minería CJK: 418 documentos (zh 284, ja 67, th 67); partición por idioma zh 234/50, ja 58/9, th 47/20 train/holdout. Candidatos elegibles: n-gramas zh 3, ja 12, th 32; palabras completas ICU zh 148, ja 12, th 25.
+- Auditoría CJK: 9.043 tramos y 47.024 grafemas no resueltos; 0 offsets incorrectos y 0 tramos sin cobertura ICU. Son señales del segmentador, no errores lingüísticos confirmados.
+- Inserción léxica automática: desactivada. Los candidatos continúan pendientes de revisión lingüística; interpretación de producto bloqueada.
+- CI Área 2→3 #47144044595: `success`; Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración **16/16**.
+- CI transversal #47144044569: `success`; Área 1 **1.950/1.950**, Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración **23/23**.
+- Recibos agregados: `reports/data110-community-service-stories-acquisition-summary.json` y `reports/data110-cjk-residual-quality-ci.json`.
 
 ## Procedencia y límites
 

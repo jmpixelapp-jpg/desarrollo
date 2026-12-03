@@ -64,3 +64,19 @@ Distribución de longitudes:
 - th: 49 de 1; 132 de 2; 224 de 3–4; 384 de 5–8; 434 de 9–16; 179 de 17 o más.
 
 Los informes y diagnósticos excluyen superficies fuente, IDs y hashes. Las cantidades anteriores son reproducibles en la suite del repositorio.
+
+
+## Resultado actualizado después de DATA-110 — 418 documentos
+
+CI Área 2→3 #47144044595 sobre HEAD `26010e346bc98c426c88bc6589f686440dc69043`, `success`. El inventario incluye 30 escritos nuevos de servicios comunitarios, uno por idioma base.
+
+| Idioma | Documentos | Train | Holdout | Tramos no resueltos | Grafemas no resueltos | Por 1.000 grafemas |
+|---|---:|---:|---:|---:|---:|---:|
+| zh | 284 | 234 | 50 | 5.082 | 26.398 | 719,04 |
+| ja | 67 | 58 | 9 | 2.482 | 6.978 | 613,72 |
+| th | 67 | 47 | 20 | 1.479 | 13.648 | 773,13 |
+| **Total** | **418** | **339** | **79** | **9.043** | **47.024** | — |
+
+Los offsets de origen coinciden exactamente en los tramos comprobados (0 mismatches). ICU cubre todos los tramos con 0 uncovered; esto no certifica límites morfológicos ni calidad lingüística. El diagnóstico de residuo sigue siendo una señal del segmentador.
+
+La minería por canal detectó 47 n-gramas elegibles (zh 3, ja 12, th 32) y 185 segmentos completos ICU (zh 148, ja 12, th 25), todos sujetos a train/holdout. Ninguno se incorpora automáticamente al léxico. Véase `reports/data110-cjk-residual-quality-ci.json`.

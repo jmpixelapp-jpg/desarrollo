@@ -43,3 +43,10 @@ Opciones del CLI:
 La recurrencia en train y holdout solo demuestra que una superficie aparece en documentos separados bajo el segmentador/filtros actuales. No prueba que sea una palabra correcta, una unidad morfológica, una variante adecuada, ni que sea semánticamente pertinente. La revisión debe clasificar cada candidato como palabra, nombre propio, unidad compuesta, fragmento, artefacto o falso positivo antes de cualquier promoción.
 
 El corpus de origen está redactado por el proyecto con asistencia de IA. La cola no es gold ni evidencia de revisión humana. G-DATA-30 y G-EXTRACT-30 permanecen 0/30 y la interpretación de producto sigue bloqueada.
+
+
+## Incorporación DATA-110
+
+La cohorte de revisión incluye ahora 418 documentos CJK (zh 284, ja 67, th 67). El minero produce 47 candidatos n-grama y 185 candidatos ICU whole-word por canal; son conteos independientes y pueden solaparse. Train/holdout por idioma: zh 234/50, ja 58/9, th 47/20.
+
+Los candidatos permanecen `pending-native-linguistic-review`; la inserción aprobada al léxico continúa en 0. No se promocionan palabras por mera recurrencia. La adquisición no convierte los escritos asistidos por IA en gold ni acredita revisión dialectal nativa.

@@ -138,3 +138,10 @@ Pruebas añadidas:
 - No se divide si no hay candidato reconocido a ambos lados.
 
 Límites explícitos: esta regla no resuelve subordinadas, elipsis de sujeto, coordinación de predicados con sujeto compartido, conjunciones dentro de citas ni estructuras coordinadas complejas. Por tanto, no constituye un analizador sintáctico general. La primera ejecución de CI para esta tanda confirmó el typecheck, pero falló en seis expectativas de regresión: tres conservaban el comportamiento anterior de una única proposición ambigua y tres incluían puntuación final fuera del segmento. Se actualizaron esas expectativas para validar la separación coordinada y los offsets efectivos; la nueva ejecución CI queda pendiente.
+
+
+### Validación CI de la segmentación coordinada
+
+La ejecución `47077115125` sobre el commit `cae797ecf0798f763cffb65b2476bde725cf5bca` terminó con `success`. Pasaron la compilación y pruebas de las Áreas 1, 2 y 3, el análisis de las 90 muestras originales y las pruebas de integración transversal. La documentación de este resultado no convierte las 90 muestras sintéticas en corpus empírico ni amplía por sí sola los idiomas con análisis sintáctico.
+
+Se amplió después la batería de regresión para conjunciones adversativas en inglés, español, portugués y francés, y para una secuencia española de tres cláusulas con negación local. Esta extensión de pruebas requiere su propia ejecución CI; no se atribuye todavía a la validación anterior.

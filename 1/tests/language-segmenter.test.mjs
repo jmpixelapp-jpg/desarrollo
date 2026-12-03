@@ -470,3 +470,27 @@ test("el tokenizador hebreo conserva geresh y gershayim dentro de abreviaturas",
   }
   assert.equal(expectedStart, startUtf16 + text.length);
 });
+
+
+
+test("el tokenizador no absorbe geresh/gershayim finales fuera del inventario hebreo", () => {
+  const text = "שלום׳ עולם";
+  const startUtf16 = 67;
+  const result = segmentLanguageText(base({ text, languageTag: "he", startUtf16 }));
+
+  assert.equal(result.status, "complete");
+  assert.equal(result.segmenter, "project-owned");
+  assert.equal(result.segments.map(piece => piece.text).join(""), text);
+  const words = result.segments.filter(piece => piece.kind === "word").map(piece => piece.text);
+  assert.deepEqual(words, ["שלום", "עולם"]);
+  assert.ok(result.segments.some(piece => piece.kind === "punctuation" && piece.text === "׳"));
+
+  let expectedStart = startUtf16;
+  for (const piece of result.segments) {
+    assert.equal(piece.startUtf16, expectedStart);
+    assert.equal(piece.endUtf16, piece.startUtf16 + piece.text.length);
+    assert.equal(piece.text, text.slice(piece.startUtf16 - startUtf16, piece.endUtf16 - startUtf16));
+    expectedStart = piece.endUtf16;
+  }
+  assert.equal(expectedStart, startUtf16 + text.length);
+});

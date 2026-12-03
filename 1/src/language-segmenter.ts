@@ -12,7 +12,7 @@ import {
 } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.6" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.7" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -256,8 +256,12 @@ const NUMBER_ONLY = /^\p{Number}+$/u;
 const WHITESPACE_ONLY = /^\p{White_Space}+$/u;
 const PUNCTUATION_ONLY = /^\p{Punctuation}+$/u;
 const SYMBOL_ONLY = /^\p{Symbol}+$/u;
-const WORD_CONNECTORS = new Set(["'", "’", "ʼ", "-", "‐", "‑", "‒", "–", "_", "\u200c", "׳", "״"]);
-const HEBREW_ABBREVIATION_SUFFIX_MARKS = new Set(["׳", "״"]);
+const WORD_CONNECTORS = new Set(["'", "’", "ʼ", "-", "‐", "‑", "‒", "–", "_", "\u200c"]);
+const HEBREW_ABBREVIATION_MARKS = new Set(["׳", "״"]);
+const HEBREW_ABBREVIATION_FORMS = new Set(
+  LANGUAGE_PUNCTUATION_POLICIES.find((policy) => policy.baseLanguage === "he")?.abbreviations
+    .map((value) => value.normalize("NFC").toLowerCase()) ?? []
+);
 const HOST_WORD_SEGMENTATION_BASES = new Set(["zh", "ja", "th"]);
 
 function graphemeClass(value: string): GraphemeClass {
@@ -275,12 +279,28 @@ function isWordConnectorBetween(clusters: readonly string[], index: number): boo
     graphemeClass(clusters[index + 1] ?? "") === "letter";
 }
 
-/** Hebrew geresh/gershayim may close an abbreviated word without a following letter. */
-function isHebrewAbbreviationSuffix(clusters: readonly string[], index: number): boolean {
-  if (!HEBREW_ABBREVIATION_SUFFIX_MARKS.has(clusters[index] ?? "") ||
+/**
+ * Joins geresh/gershayim only when the source prefix matches a declared Hebrew
+ * abbreviation. This preserves internal and trailing marks without absorbing
+ * punctuation after arbitrary Hebrew words.
+ */
+function isDeclaredHebrewAbbreviationConnector(
+  clusters: readonly string[],
+  index: number,
+  wordStart: number
+): boolean {
+  if (!HEBREW_ABBREVIATION_MARKS.has(clusters[index] ?? "") ||
       graphemeClass(clusters[index - 1] ?? "") !== "letter") return false;
+
+  const candidate = clusters.slice(wordStart, index + 1).join("").normalize("NFC").toLowerCase();
   const next = clusters[index + 1];
-  return next === undefined || graphemeClass(next) !== "letter";
+  const nextIsLetter = next !== undefined && graphemeClass(next) === "letter";
+
+  for (const abbreviation of HEBREW_ABBREVIATION_FORMS) {
+    if (!abbreviation.startsWith(candidate)) continue;
+    if (nextIsLetter ? abbreviation.length > candidate.length : abbreviation === candidate) return true;
+  }
+  return false;
 }
 
 function isNumericConnectorBetween(
@@ -385,7 +405,7 @@ function projectWhitespaceWordCandidates(
           cursor += 2;
           continue;
         }
-        if (isHebrewAbbreviationSuffix(clusters, cursor)) {
+        if (isDeclaredHebrewAbbreviationConnector(clusters, cursor, first)) {
           cursor++;
           continue;
         }

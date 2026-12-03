@@ -70,3 +70,34 @@ for (const sample of cases) {
       sample.tag + ": exact source reconstruction");
   });
 }
+
+
+
+test("RUNTIME public API does not absorb undeclared Hebrew trailing punctuation into a word", () => {
+  const prefix = "🧭 ";
+  const body = "שלום׳ עולם";
+  const text = prefix + body;
+  const result = processLanguageDocument({
+    projectId: "runtime-hebrew-abbreviation-boundaries",
+    documentId: "hebrew-unlisted-geresh",
+    revision: 1,
+    fileName: "hebrew-geresh.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "he"
+  });
+
+  assert.equal(result.status, "complete", result.error?.message ?? result.warnings?.join("; "));
+  assert.equal(result.source.reconstructionExact, true);
+  assert.equal(result.document.text, text);
+  const wordResult = result.segmentation.word;
+  assert.equal(wordResult.status, "complete");
+  assert.deepEqual(
+    wordResult.segments.filter(part => part.kind === "word").map(part => part.text),
+    ["שלום", "עולם"]
+  );
+  assert.ok(wordResult.segments.some(part => part.kind === "punctuation" && part.text === "׳"));
+  assert.equal(wordResult.segments.map(part => part.text).join(""), text);
+  for (const part of wordResult.segments) {
+    assert.equal(part.text, text.slice(part.startUtf16, part.endUtf16));
+  }
+});

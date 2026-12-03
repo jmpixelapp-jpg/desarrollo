@@ -147,3 +147,9 @@ La suite batch ahora prueba el caso de dos idiomas en el que Tamil importa corre
 Después de corregir el TSV Urdu, la misma ejecución se repite de forma explícita con `--overwrite`. La prueba verifica que el recibo final pasa a `acquired`, incluye ambos idiomas y que los dos JSONL contienen una fila íntegra. Así queda cubierto el ciclo de recuperación sin presentar el resultado parcial como éxito completo.
 
 Esta prueba usa fixtures sintéticos y no cambia la contabilidad de Common Voice: los paquetes oficiales y sus transcripciones reales siguen requiriendo descarga e importación privadas por parte del propietario.
+
+### CI de recuperación parcial y reintento — DATA-172
+
+Workflow dedicado Common Voice [#47053611697](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053611697): **success**. Pasaron las 28 pruebas de importación, batch, manifiesto, privacidad y procedencia, así como las 7 pruebas de lector externo. La nueva prueba fuerza un TSV Urdu con cabecera incompleta después de una importación Tamil válida, confirma recibo parcial sin archivos Urdu incompletos y reejecuta con `--overwrite` después de reparar el TSV; el recibo final queda `acquired` con ambos idiomas.
+
+La suite general de Área 1 en [#47053611689](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053611689) también terminó **success**: build/type-check y **1.898/1.898 pruebas, 0 fallos**, benchmark aprobado. Son fixtures de integración y recuperación; no incrementan las descargas ni los registros reales de Common Voice.

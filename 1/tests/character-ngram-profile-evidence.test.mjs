@@ -107,7 +107,7 @@ test("puntúa un bloque contra un perfil privado y devuelve candidatos sin asign
   const text = "the quiet garden glows beside an old stone wall";
   const result = scoreCharacterNgramProfileEvidence(makeInput(profile, profileSha256, text));
 
-  assert.equal(result.status, "partial", "a two-language profile must not claim complete 30-language coverage");
+  assert.equal(result.status, "partial", result.error?.code + ": " + result.error?.message + " (a partial two-language profile must not claim complete 30-language coverage)");
   assert.equal(result.scoring.sampled, false);
   assert.equal(result.scoring.profileCoversAllCataloguedLanguages, false);
   assert.ok(result.warnings.some(item => item.includes("sólo cubre 7/30")));

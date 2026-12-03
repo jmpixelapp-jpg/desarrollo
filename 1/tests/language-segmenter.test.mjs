@@ -53,7 +53,7 @@ test("sin ICU ni léxico aprobado, zh/ja/th conservan secuencias como other y de
         granularity: "word"
       }));
       assert.equal(result.engineVersion, LANGUAGE_SEGMENTATION_ENGINE_VERSION);
-      assert.equal(result.engineVersion, "0.4.4");
+      assert.equal(result.engineVersion, "0.4.5");
       assert.equal(result.status, "partial", sample.languageTag + ": no lexical boundaries guessed");
       assert.equal(result.segmenter, "project-owned", sample.languageTag + ": host segmenter not used");
       assert.ok(result.warnings.some(warning => warning.includes("no hay ICU/CLDR")),

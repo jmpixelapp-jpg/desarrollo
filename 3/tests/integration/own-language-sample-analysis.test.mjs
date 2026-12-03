@@ -57,7 +57,7 @@ test("audits all 30 synthetic language samples and abstains outside implemented 
   assert.deepEqual([...byLanguage.keys()].sort(), [...expectedLanguages].sort());
   for (const language of expectedLanguages) assert.equal(byLanguage.get(language), 3, language);
   assert.equal(results.length, 90);
-  assert.equal(results.filter(row => ["en","es","pt","fr","de","it","nl"].includes(row.language)).length, 24);
-  assert.equal(results.filter(row => !["en","es","pt","fr","de","it","nl"].includes(row.language)).length, 66);
+  assert.equal(results.filter(row => ["en","es","pt","fr","de","it","nl","sv"].includes(row.language)).length, 24);
+  assert.equal(results.filter(row => !["en","es","pt","fr","de","it","nl","sv"].includes(row.language)).length, 66);
   assert.ok(totalConnectiveCandidates>0);
 });

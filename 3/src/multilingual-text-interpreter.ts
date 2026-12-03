@@ -1,7 +1,7 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.12.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.13.0" as const;
 type InterpreterLanguage="en"|"es"|"pt"|"fr";
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
@@ -66,7 +66,7 @@ export interface MultilingualTextInterpretationReport {
  readonly predicateCandidates:readonly PredicateCandidateFinding[];
  readonly propositionCandidates:readonly PropositionCandidateFinding[];
  readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number;predicateCandidates:number;finiteVerbCandidates:number;modalAuxiliaryCandidates:number;doSupportAuxiliaryCandidates:number;propositionCandidates:number;ambiguousPropositions:number}>;
- readonly coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-expanded-portuguese-modal-inflections-and-french-ne-pas-negation";
+ readonly coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation";
  readonly limitations:readonly string[];
 }
 const VERBS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
@@ -191,7 +191,8 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
     limitations:Object.freeze(["Regla inicial limitada a not/never, do-support not + infinitivo, no/não y nunca/jamás/jamais ante formas finitas enumeradas, y al patrón francés discontinuo ne + forma finita enumerada + pas.",
      "No determina sujeto, agente, paciente, objeto, tiempo, aspecto, modalidad, verdad ni alcance sobre complementos.",
      "No resuelve negación discontinua, concordancia negativa, doble negación, clíticos, coordinación, subordinación ni usos metalingüísticos.",
-     "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado."])}));
+     "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado.",
+     "La desambiguación have/has/had + participio es una lista cerrada de formas inglesas; no valida tiempo, aspecto ni todas las perífrasis perfectas."])}));
   }
  }
  const sentenceKey=(start:number,end:number)=>start+":"+end;

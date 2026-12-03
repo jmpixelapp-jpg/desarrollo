@@ -135,6 +135,26 @@ test("mide la brecha Tatoeba, Common Voice y Common Corpus para catálogo 30/97"
   assert.equal(koreanTag.excludedNonEquivalentCandidates.length, 1);
   assert.equal(koreanTag.excludedNonEquivalentCandidates[0].datasetVersion, "25.0");
   assert.deepEqual(koreanTag.exactTagDocumentCountSources, []);
+  assert.equal(report.heldCandidateSources.length, 1);
+  const mc4 = report.heldCandidateSources[0];
+  assert.equal(mc4.candidateId, "mc4-multilingual-c4");
+  assert.deepEqual(mc4.candidateBaseLanguages, ["el","fa","id","ko","ro","ta","th","tr","ur","vi"]);
+  assert.deepEqual(mc4.targetVariantTags, []);
+  assert.equal(mc4.sourceApprovalStatus, "candidate-hold");
+  assert.equal(mc4.catalogueEvidence.configuredLanguageCount, 101);
+  assert.equal(mc4.catalogueEvidence.commonCrawlDumpCount, 86);
+  assert.equal(mc4.hostedComparisonReference.licenseLabel, "ODC-BY");
+  assert.equal(mc4.rightsReviewStatus, "hold-per-document-rights-review");
+  assert.equal(mc4.ingestEligible, false);
+  assert.equal(mc4.trainingEligible, false);
+  assert.equal(mc4.productEligible, false);
+  assert.equal(mc4.importedDocuments, 0);
+  assert.equal(report.summary.approvedExternalSources, 3);
+  assert.equal(report.summary.reportedExternalDocumentCount, 86952);
+  assert.equal(report.summary.importedSources.includes("mc4-multilingual-c4"), false);
+  assert.equal(report.sources.some(item => item.datasetId === "mc4-multilingual-c4"), false);
+  assert.equal(report.combinedCoverage.missingBaseLanguages.includes("el"), true);
+  assert.equal(report.combinedCoverage.missingTargetTags.length, 97);
   assert.equal(report.summary.approvedExternalSources, 3);
   assert.equal(report.summary.all97TargetTagExternalCoverage, false);
   assert.equal(report.summary.all30LanguageExternalCoverage, false);
@@ -273,5 +293,41 @@ test("rechaza Common Corpus preparation receipts outside the private training ro
     );
   }finally{
     await rm(folder,{recursive:true,force:true});
+  }
+});
+
+test("rechaza elevar mC4 desde candidate-hold sin derechos por documento", async () => {
+  const registry = JSON.parse(await readFile(
+    resolve("data/external-training-sources/registry.json"), "utf8"
+  ));
+  registry.candidateSources[0].trainingEligible = true;
+  const folder = await mkdtemp(resolve(tmpdir(), "area2-mc4-hold-"));
+  const tamperedPath = resolve(folder, "registry.json");
+  try {
+    await writeFile(tamperedPath, JSON.stringify(registry), "utf8");
+    await assert.rejects(
+      auditExternalTrainingCoverage({ registryPath: tamperedPath, writeReport: false }),
+      /no puede estar ingerido, aprobado para entrenamiento/producto/u
+    );
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+});
+
+test("rechaza asignar a mC4 códigos base fuera del catálogo de 30 idiomas", async () => {
+  const registry = JSON.parse(await readFile(
+    resolve("data/external-training-sources/registry.json"), "utf8"
+  ));
+  registry.candidateSources[0].candidateBaseLanguages.push("xx");
+  const folder = await mkdtemp(resolve(tmpdir(), "area2-mc4-language-"));
+  const tamperedPath = resolve(folder, "registry.json");
+  try {
+    await writeFile(tamperedPath, JSON.stringify(registry), "utf8");
+    await assert.rejects(
+      auditExternalTrainingCoverage({ registryPath: tamperedPath, writeReport: false }),
+      /idiomas base del candidato mC4 contiene códigos desconocidos/u
+    );
+  } finally {
+    await rm(folder, { recursive: true, force: true });
   }
 });

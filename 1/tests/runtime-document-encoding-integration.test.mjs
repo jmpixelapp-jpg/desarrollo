@@ -74,7 +74,7 @@ const cases = [
   {
     id: "utf32le-bom",
     languageTag: "zh",
-    text: "窗边的杯子。明亮的窗户。",
+    text: "窗边的杯子😀。明亮的窗户。",
     bytes: text => withPrefix([0xff, 0xfe, 0x00, 0x00], encodeUtf32(text, true)),
     encoding: "utf-32le",
     bom: "utf-32le"
@@ -82,7 +82,7 @@ const cases = [
   {
     id: "utf32be-bom",
     languageTag: "hi",
-    text: "पुरानी किताब सुरक्षित है।",
+    text: "पुरानी किताब सुरक्षित है😀।",
     bytes: text => withPrefix([0x00, 0x00, 0xfe, 0xff], encodeUtf32(text, false)),
     encoding: "utf-32be",
     bom: "utf-32be"

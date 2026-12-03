@@ -75,7 +75,7 @@ function renderCombiningClasses(entries) {
   const rows = [...entries.entries()].sort((a, b) => a[0] - b[0]);
   return "export const COMBINING_CLASS_ENTRIES: readonly (readonly [number, number])[] = Object.freeze([\n" +
     rows.map(([codePoint, combiningClass]) =>
-      "  [0x" + codePoint.toString(16).toUpperCase() + ", " + combiningClass + "] as [number, number]"
+      "  Object.freeze([0x" + codePoint.toString(16).toUpperCase() + ", " + combiningClass + "] as [number, number])"
     ).join(",\n") + "\n]);\n";
 }
 
@@ -83,9 +83,9 @@ function renderCompositions(entries) {
   const rows = [...entries].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   return "export const CANONICAL_COMPOSITION_ENTRIES: readonly (readonly [number, number, number])[] = Object.freeze([\n" +
     rows.map(([starter, combining, composite]) =>
-      "  [0x" + starter.toString(16).toUpperCase() + ", 0x" +
+      "  Object.freeze([0x" + starter.toString(16).toUpperCase() + ", 0x" +
       combining.toString(16).toUpperCase() + ", 0x" +
-      composite.toString(16).toUpperCase() + "] as [number, number, number]"
+      composite.toString(16).toUpperCase() + "] as [number, number, number])"
     ).join(",\n") + "\n]);\n";
 }
 

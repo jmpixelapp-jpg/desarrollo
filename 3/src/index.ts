@@ -241,4 +241,4 @@ export * from "./multilingual-fragment-cue-audit.js";
 export * from "./multilingual-verb-frame-bridge.js";
 
 export * from "./multilingual-gold-disagreement-audit.js";
-\nexport * from "./multilingual-gold-adjudication-readiness.js";\n
+export * from "./multilingual-gold-adjudication-readiness.js";

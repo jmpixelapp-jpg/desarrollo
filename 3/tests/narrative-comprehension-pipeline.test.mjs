@@ -59,3 +59,14 @@ test("public orchestrator returns one coherent evidence-bound report for the who
   assert.ok(report.counts.graphEvents>=2);
   assert.equal(report.causalCueLinks.candidates[0].causalDirection,"not-inferred");
 });
+
+
+test("orchestrator abstains from inventing character mentions when no upstream entities are supplied",()=>{
+  const text="Mara corrió.";
+  const snapshot={requestId:"no-entities",projectId:"whole-story-tests",documentId:"story-no-entities",revision:1,language:"es",sourceFormat:"txt",text};
+  const report=analyzeNarrativeComprehensionCandidates({requestId:snapshot.requestId,snapshot});
+  assert.equal(report.counts.eventCandidates,1);
+  assert.equal(report.counts.entityEventLinks,0);
+  assert.equal(report.counts.graphEvents,0);
+  assert.equal(report.eventEntityLinks.links.length,0);
+});

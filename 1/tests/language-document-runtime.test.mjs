@@ -178,10 +178,17 @@ test("RUNTIME-30 public pipeline classifies signed native-script amounts end to 
     },
     {
       tag: "hi",
-      text: "कुल ₹−१२,३४५.६७% पूरा।",
-      numeric: "₹−१२,३४५.६७%",
+      text: "कुल ₹ −१२,३४५.६७% पूरा।",
+      numeric: "₹ −१२,३४५.६७%",
       decimal: ".",
       grouping: ","
+    },
+    {
+      tag: "fr",
+      text: "Montant € 1 234,56 total.",
+      numeric: "€ 1 234,56",
+      decimal: ",",
+      grouping: " "
     }
   ];
 

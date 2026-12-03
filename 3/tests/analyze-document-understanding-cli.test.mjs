@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analyzeDocumentSnapshotJSON, runDocumentUnderstandingCli } from "../scripts/analyze-document-understanding.mjs";
+import { analyzeDocumentSnapshotJSON, analyzeDocumentBatchJSON, runDocumentUnderstandingCli } from "../scripts/analyze-document-understanding.mjs";
 
 const snapshot = {
   projectId: "cli-project",
@@ -55,4 +55,40 @@ test("invalid payload returns a nonzero result and a readable error", async () =
   const code = await runDocumentUnderstandingCli([], {stdinText:"not-json",stdout:output,stderr:errors});
   assert.equal(code, 1);
   assert.match(errors.value, /JSON válido/u);
+});
+
+
+test("runs chapter snapshots as an isolated batch and aggregates by language", () => {
+  const second = {...snapshot, documentId:"chapter-2", language:"en", text:"She returned."};
+  const result = analyzeDocumentBatchJSON(JSON.stringify({snapshots:[snapshot,second]}));
+  assert.equal(result.mode,"document-batch");
+  assert.equal(result.documentCount,2);
+  assert.equal(result.languageCount,2);
+  assert.equal(result.reports[0].documentId,"chapter-1");
+  assert.equal(result.reports[1].documentId,"chapter-2");
+  assert.equal(result.byLanguage.es.documents,1);
+  assert.equal(result.byLanguage.en.documents,1);
+  assert.ok(result.byLanguage.es.pronounReferenceCandidates>0);
+  assert.ok(result.reports.every(report=>report.interpretationStatus==="surface-evidence-collected-semantic-resolution-pending"));
+});
+
+test("accepts JSON arrays and rejects duplicate snapshot revisions", () => {
+  const second = {...snapshot, documentId:"chapter-2"};
+  assert.equal(analyzeDocumentBatchJSON(JSON.stringify([snapshot,second])).documentCount,2);
+  assert.throws(()=>analyzeDocumentBatchJSON(JSON.stringify([snapshot,snapshot])),/duplicado/u);
+  assert.throws(()=>analyzeDocumentBatchJSON(JSON.stringify({documents:[]})),/entre 1 y 10.000/u);
+});
+
+test("CLI stdin emits a batch result when given multiple document snapshots", async () => {
+  const output = {value:"",write(chunk){this.value+=chunk;}};
+  const errors = {value:"",write(chunk){this.value+=chunk;}};
+  const second = {...snapshot,documentId:"chapter-2",language:"en",text:"She returned."};
+  const code=await runDocumentUnderstandingCli([],{
+    stdinText:JSON.stringify([snapshot,second]),stdout:output,stderr:errors
+  });
+  assert.equal(code,0);
+  assert.equal(errors.value,"");
+  const report=JSON.parse(output.value);
+  assert.equal(report.mode,"document-batch");
+  assert.equal(report.documentCount,2);
 });

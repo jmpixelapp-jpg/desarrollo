@@ -268,10 +268,16 @@ function splitSentences(text: string): Array<{start:number; end:number}> {
   }
   return result;
 }
+function escapeRegExpLiteral(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\function findTerms(text: string, terms: readonly string[]): Array<{term:string;start:number;end:number}> {
+  const found: Array<{term:string;start:number;end:number}> = [];
+  for (const term of terms) {
+    const matcher = new RegExp(term, "giu");");
+}
 function findTerms(text: string, terms: readonly string[]): Array<{term:string;start:number;end:number}> {
   const found: Array<{term:string;start:number;end:number}> = [];
   for (const term of terms) {
-    const matcher = new RegExp(term, "giu");
+    const matcher = new RegExp(escapeRegExpLiteral(term), "giu");
     for (const match of text.matchAll(matcher)) {
       const at = match.index ?? 0;
       const before = at === 0 ? "" : text[at - 1] ?? "";
@@ -344,12 +350,23 @@ export function analyzeNarrativeSignals(input: {readonly requestId:string; reado
     collect("action",l.action); collect("speech",l.speech);
     const temporalTerms=[...new Set([...l.temporal,...NARRATIVE_SIMULTANEOUS_MARKERS[language],...NARRATIVE_RELATION_TEMPORAL_MARKERS[language]])];
     const allTemporalHits=findTerms(text,temporalTerms);
-    const temporalHits=allTemporalHits.filter(hit =>
-      !allTemporalHits.some(other =>
-        other.start<=hit.start && other.end>=hit.end &&
-        (other.end-other.start)>(hit.end-hit.start)
-      )
-    );
+    // findTerms orders spans by start ascending and, at equal starts, end descending.
+    // A running maximum detects a strictly containing earlier span in linear time.
+    const temporalHits: typeof allTemporalHits = [];
+    let maximumEnd = -1;
+    let earliestStartAtMaximumEnd = Number.POSITIVE_INFINITY;
+    for (const hit of allTemporalHits) {
+      const containedByEarlier =
+        maximumEnd > hit.end ||
+        (maximumEnd === hit.end && earliestStartAtMaximumEnd < hit.start);
+      if (!containedByEarlier) temporalHits.push(hit);
+      if (hit.end > maximumEnd) {
+        maximumEnd = hit.end;
+        earliestStartAtMaximumEnd = hit.start;
+      } else if (hit.end === maximumEnd) {
+        earliestStartAtMaximumEnd = Math.min(earliestStartAtMaximumEnd, hit.start);
+      }
+    }
     for(const hit of temporalHits) add("temporal",text.slice(hit.start,hit.end),range.start+hit.start,range.start+hit.end,i);
     collect("negation",l.negation); collect("conditional",NARRATIVE_CONDITIONAL_MARKERS[language]); collect("modality",NARRATIVE_MODALITY_MARKERS[language]); collect("pronoun",l.pronouns);
     const questionEnd = text.search(/[?؟？]\s*$/u);

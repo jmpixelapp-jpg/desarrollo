@@ -1,7 +1,7 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.23.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.23.1" as const;
 type InterpreterLanguage="en"|"es"|"pt"|"fr"|"de"|"it";
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
@@ -159,7 +159,10 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    const spanishPerfectAuxiliary=language==="es"&&SPANISH_PERFECT_AUXILIARIES.has(current.value)&&!!tokens[i+1]&&SPANISH_PERFECT_PARTICIPLES.has(tokens[i+1]!.value);
    const portuguesePerfectAuxiliary=language==="pt"&&PORTUGUESE_PERFECT_AUXILIARIES.has(current.value)&&!!tokens[i+1]&&PORTUGUESE_PERFECT_PARTICIPLES.has(tokens[i+1]!.value);
    const perfectAuxiliary=englishPerfectAuxiliary||spanishPerfectAuxiliary||portuguesePerfectAuxiliary;
-   if(VERBS[language].has(current.value)&&!perfectAuxiliary){
+   const followsModalInfinitive=INFINITIVES[language].has(current.value)&&(
+    !!tokens[i-1]&&Object.hasOwn(MODAL[language],tokens[i-1]!.value)||
+    !!tokens[i-1]&&NEGATORS[language].has(tokens[i-1]!.value)&&!!tokens[i-2]&&Object.hasOwn(MODAL[language],tokens[i-2]!.value));
+   if(VERBS[language].has(current.value)&&!perfectAuxiliary&&!followsModalInfinitive){
     predicateCandidates.push(Object.freeze({id:language+":predicate:"+current.start+":"+current.end,language,
      sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),predicateEvidence:evidence(snapshot,current.start,current.end),
      classification:modalConstruction?"modal-auxiliary-candidate":"finite-verb-candidate",status:"candidate",

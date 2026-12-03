@@ -18,7 +18,7 @@ export function auditCommonVoiceV27LocaleCatalog(catalog,targetCatalog){
  if(requiredLanguages.length!==30||targetCatalog.targets.length!==97)throw new Error("El catálogo objetivo debe contener 30 idiomas y 97 tags.");
  const localesSeen=new Set(),verifiedBases=new Set(),verifiedTargetTags=new Set();
  const localeRows=catalog.availableLocales.map(item=>{
-  if(item.license!=="CC0-1.0"||item.catalogEntryStatus!=="confirmed-in-official-index"||
+  if(item.license!=="CC0-1.0"||!["confirmed-in-official-index","confirmed-in-live-unfiltered-official-catalog"].includes(item.catalogEntryStatus)||
      typeof item.locale!=="string"||!item.locale.trim()||typeof item.baseLanguage!=="string"||
      !requiredLanguages.includes(item.baseLanguage))throw new Error("Entrada de catálogo oficial no válida.");
   if(localesSeen.has(item.locale))throw new Error("Locale Common Voice duplicado: "+item.locale);
@@ -29,7 +29,10 @@ export function auditCommonVoiceV27LocaleCatalog(catalog,targetCatalog){
   return {baseLanguage:item.baseLanguage,locale:item.locale,languageName:item.languageName,
    license:item.license,archiveDownloaded:item.archiveDownloaded===true,
    acceptedSentenceRows:Number.isSafeInteger(item.acceptedSentenceRows)?item.acceptedSentenceRows:null,
-   exactTargetTag:exactTarget?.languageTag??null};
+   exactTargetTag:exactTarget?.languageTag??null,
+   ...(typeof item.datasetId==="string"?{datasetId:item.datasetId}:{}),
+   ...(typeof item.datasetUrl==="string"?{datasetUrl:item.datasetUrl}:{}),
+   ...(Number.isSafeInteger(item.catalogDiscoveryWorkflowRunId)?{catalogDiscoveryWorkflowRunId:item.catalogDiscoveryWorkflowRunId}:{})};
  });
  const unverified=catalog.unverifiedProjectLanguages.map(item=>{
   if(!requiredLanguages.includes(item.baseLanguage)||verifiedBases.has(item.baseLanguage))

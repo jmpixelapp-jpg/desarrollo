@@ -88,3 +88,24 @@ Esta sección sustituye la lectura de cuatro idiomas de los apartados histórico
 El resumen integral registra 90/90 análisis de superficie, 18 muestras con análisis interpretativo candidato, 15 con al menos un candidato proposicional, 32 candidatos predicativos, 30 candidatos proposicionales (26 independientes, 3 coordinados y 1 subordinado), 3 hallazgos de interpretación, 0 construcciones modales y 92 candidatos léxicos de conectores. Los conectores siguen siendo coincidencias superficiales, no relaciones semánticas adjudicadas.
 
 Los borradores son sintéticos, no revisados por hablantes y no gold. Los conteos no miden precisión ni comprensión validada. Ejecución: [GitHub Actions 47162736597](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47162736597).
+
+
+## Reejecución de siete idiomas — CI 47165344237
+
+Esta sección sustituye la lectura de seis idiomas anterior. El artefacto se generó desde el commit `1b7eaf763850f61be7ba742f72f6faed3e20869b`; la fuente de muestras conserva SHA-256 `2d8873d067cfc80d1df3ad8a04246da4915e5fa209b52891f42483b291b1cc6e`.
+
+| Idioma | Muestras | Intérprete candidato | Predicados | Proposiciones |
+|---|---:|---|---:|---:|
+| Inglés | 3 | sí | 8 | 7 |
+| Español | 3 | sí | 8 | 7 |
+| Portugués | 3 | sí | 8 | 8 |
+| Francés | 3 | sí | 3 | 3 |
+| Alemán | 3 | sí | 2 | 2 |
+| Italiano | 3 | sí | 3 | 3 |
+| Neerlandés | 3 | sí | 1 | 1 |
+| Otros 23 idiomas | 69 | abstención | 0 | 0 |
+| **Total** | **90** | **21 análisis / 69 abstenciones** | **33** | **31** |
+
+El resumen integral registra 90/90 muestras con análisis superficial, 21 muestras con análisis interpretativo candidato, 16 con al menos un candidato proposicional, 33 candidatos predicativos, 31 candidatos proposicionales (27 independientes, 3 coordinados y 1 subordinado), 3 hallazgos de interpretación, 0 construcciones modales y 92 candidatos léxicos de conectores. Las 92 coincidencias siguen siendo candidatos de superficie, no relaciones semánticas adjudicadas.
+
+Las muestras son borradores sintéticos, no revisados por hablantes y no gold. Los conteos no miden precisión ni comprensión validada. Ejecución: [GitHub Actions 47165344237](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47165344237).

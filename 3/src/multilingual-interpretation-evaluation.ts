@@ -212,6 +212,11 @@ export function evaluateMultilingualInterpretation(
       throw new TypeError("Gold inválido: exige test, offsets UTF-16 válidos, doble revisión adjudicada y unidad declarada.");
     }
     goldIds.add(gold.annotationId);
+    const unitReviewers = unitMap.get(unitKey(gold.recordId, gold.language, gold.phenomenon))!.goldReviewerReferences;
+    if (gold.reviewerReferences.length !== unitReviewers.length ||
+        gold.reviewerReferences.some(reference => !unitReviewers.includes(reference))) {
+      throw new TypeError("Los revisores de cada anotación gold deben coincidir exactamente con los revisores adjudicadores de su unidad.");
+    }
     const key = findingKey(gold.recordId, gold.language, gold.phenomenon, gold.label, gold.start, gold.end);
     if (goldKeys.has(key)) throw new TypeError("Anotación gold duplicada.");
     goldKeys.add(key);

@@ -79,8 +79,7 @@ const INFINITIVES:Readonly<Record<"es"|"pt",ReadonlySet<string>>>=Object.freeze(
  pt:new Set(["chegar","trabalhar","ler","sair","escrever","comer","dormir","fazer","ir","ver","falar"])
 });
 const WORD=/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu;
-const STOP=new Set([".","!","?","。","！","？","
-","\r"]);
+const STOP=new Set([".","!","?","。","！","？","\n","\r"]);
 function evidence(s:DocumentSnapshot,start:number,end:number):TextEvidence{
  return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});
 }

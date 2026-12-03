@@ -75,3 +75,10 @@ Workflow Área 1 [#47035668966](https://github.com/jmpixelapp-jpg/desarrollo/act
 La prueba end-to-end creó TSV sintéticos con la estructura oficial `ta/train.tsv` y `ur/train.tsv`, importó dos filas CC0 y ejecutó el pipeline completo con una fila Tatoeba sintética para cada uno de los 30 idiomas. Resultado: manifiesto train-only de **32 filas**, lector de 32 filas verificadas, auditoría de calidad de 32 filas y entrenador que usó las mismas 32. Desglose del entrenamiento: 30 Tatoeba + 2 Common Voice; Tamil y Urdu conservan ambos identificadores de fuente dentro de sus perfiles. El manifiesto y el modelo no contienen las transcripciones de prueba.
 
 Esta prueba confirma la integración técnica de las dos fuentes hasta el perfil, pero usa fixtures sintéticos: no descarga paquetes reales ni cambia la contabilidad de Common Voice, que permanece en 0 hasta la importación local del propietario.
+
+
+## CI de integración de la revisión Common Voice — 2026-12-03
+
+Área 1 [#47035668966](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035668966) terminó `success`: type-check/build, **1.782/1.782 PASS**, auditorías y preflight. Incluye una prueba end-to-end con TSV sintéticos Tamil/Urdu CC0, 30 filas Tatoeba sintéticas, manifiesto de 32 filas, lector de 32, DATA-147 de 32 y perfil de 32; preserva las fuentes por idioma y no serializa las oraciones de fixture. La integración cruzada [#47035852157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035852157) también terminó `success` con builds, auditorías, suites de las tres áreas e integración real.
+
+Esta validación no cambia la contabilidad: los paquetes oficiales siguen sin descargarse y el corpus Common Voice real incorporado permanece en cero hasta la importación local del propietario.

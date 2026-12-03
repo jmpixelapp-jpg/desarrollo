@@ -1694,3 +1694,14 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Validación pendiente: no aparece todavía una ejecución nueva de GitHub Actions para el HEAD `1a57ca75b43510fce5a65f9b7bd630312231d574`. La última CI aprobada corresponde al commit anterior `c6ccfad`; no se extrapola esa aprobación a estos cambios.
 
 - Control adicional: `João não tinha medo` conserva `tinha` como candidato léxico cuando no sigue un participio enumerado; la abstención portuguesa queda acotada al patrón compuesto reconocido y no suprime indiscriminadamente todas las formas de `ter`.
+
+
+## 2026-12-03 — CI recuperada y ampliación de auxiliares portugueses
+
+- Se aisló el fallo de CI #4631: una prueba de integración conservaba la etiqueta de cobertura anterior del intérprete 0.20.0. Se actualizó el contrato en `tests/integration/own-language-sample-analysis.test.mjs`.
+- CI #4632 aprobó el arreglo: Área 3 2.571/2.571; integración transversal 24/24; type-check correcto. Áreas 1 y 2 también pasaron en el mismo workflow.
+- Se amplió la desambiguación portuguesa para auxiliares de `ter` y `haver` (incluidas formas como `havia` y `haviam`) ante participios reconocidos. En el patrón negativo + auxiliar + participio, el intérprete se abstiene de atribuir un predicado y deja polaridad sin resolver.
+- Se añadieron controles para usos léxicos: `não havia solução`, `não tinha medo` y `nunca tinha medo` mantienen el predicado; `havia chegado` no presenta `havia` como predicado léxico.
+- CI #4634 aprobó el código y las pruebas de esta ampliación: Área 3 2.572/2.572; integración transversal 24/24. Los commits posteriores de precisión textual/etiquetado están bajo CI #4636 y #4637, todavía en ejecución al redactar esta nota.
+- Los snapshots de evidencia de línea temporal y participantes del puente predicativo siguen protegidos por copias congeladas y pruebas de mutación.
+- No se declara validación lingüística humana ni cobertura de interpretación proposicional en los 30 idiomas: las reglas activas siguen siendo iniciales y de inventario cerrado.

@@ -10,6 +10,13 @@ import { scanMultilingualDialogueAttributionCandidates, type MultilingualDialogu
 import { scanMultilingualPronounReferenceCandidates, type MultilingualPronounReferenceReport } from "./multilingual-pronoun-reference-candidates.js";
 import { analyzeNarrativeSignals, type NarrativeSignalReport } from "./narrative-signal-analysis.js";
 import { identifyNarrativeTemporalRelationCandidates, type NarrativeTemporalRelationCandidateReport } from "./narrative-temporal-relation-candidates.js";
+import { linkNarrativeEventEntities, type NarrativeEventEntityMention, type NarrativeEventEntityLinkReport } from "./narrative-event-entity-linking.js";
+import { buildNarrativeEventContextGraph, type NarrativeEventContextGraphReport } from "./narrative-event-context-graph.js";
+import { bridgeMultilingualCausalFragments, type MultilingualCausalFragmentBridgeReport } from "./multilingual-causal-fragment-bridge.js";
+import { proposeNarrativeDialogueSpeakers, type NarrativeDialogueSpeakerCandidateReport } from "./narrative-dialogue-speaker-candidates.js";
+import { compareDialogueSpeakerWithPronounCandidates, type NarrativeDialogueReferenceContextReport } from "./narrative-dialogue-reference-context.js";
+import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
+import { identifyNarrativeTemporalRelationCandidates, type NarrativeTemporalRelationCandidateReport } from "./narrative-temporal-relation-candidates.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -30,6 +37,11 @@ export interface EventLikeSentenceCandidate {
   readonly sentenceEvidence: TextEvidence;
   readonly verbalCues: readonly TextEvidence[];
   readonly status: "verb-bearing-unit-not-confirmed-event";
+}
+
+export interface MultilingualDocumentUnderstandingOptions {
+  readonly entityMentions?: readonly NarrativeEventEntityMention[];
+  readonly pronounAntecedents?: readonly NarrativePronounReference[];
 }
 
 export interface MultilingualDocumentUnderstandingReport {
@@ -55,6 +67,12 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly pronounReferences: MultilingualPronounReferenceReport;
   readonly narrativeSignals: NarrativeSignalReport;
   readonly temporalRelations: NarrativeTemporalRelationCandidateReport;
+  readonly eventEntityLinks: NarrativeEventEntityLinkReport;
+  readonly eventContextGraph: NarrativeEventContextGraphReport;
+  readonly causalFragments: MultilingualCausalFragmentBridgeReport;
+  readonly dialogueSpeakers: NarrativeDialogueSpeakerCandidateReport;
+  readonly dialogueReferenceContext: NarrativeDialogueReferenceContextReport;
+  readonly temporalRelations: NarrativeTemporalRelationCandidateReport;
   readonly eventLikeSentences: readonly EventLikeSentenceCandidate[];
   readonly narrativeCueCounts: Readonly<{
     causal: number;
@@ -77,6 +95,11 @@ export interface MultilingualDocumentUnderstandingReport {
     narrativeSentences: number;
     narrativeSignals: number;
     narrativeEventCandidates: number;
+    temporalRelationCandidates: number;
+    causalFragmentCandidates: number;
+    eventEntityLinks: number;
+    dialogueSpeakerCandidates: number;
+    dialoguePronounContextMatches: number;
     temporalRelationCandidates: number;
     unresolvedTemporalCues: number;
     ambiguousTemporalRelations: number;
@@ -201,9 +224,19 @@ function validateSnapshot(snapshot: DocumentSnapshot): asserts snapshot is Docum
  * to resolve syntax, coreference, character identity, event roles, or meaning.
  */
 export function understandMultilingualDocument(
-  snapshot: DocumentSnapshot
+  snapshot: DocumentSnapshot,
+  options: MultilingualDocumentUnderstandingOptions = {}
 ): MultilingualDocumentUnderstandingReport {
   validateSnapshot(snapshot);
+  if (!options || typeof options !== "object") throw new TypeError("Las opciones de comprensión deben ser un objeto.");
+  const entityMentions = options.entityMentions ?? [];
+  const pronounAntecedents = options.pronounAntecedents ?? [];
+  if (!Array.isArray(entityMentions) || entityMentions.length > 10_000) {
+    throw new RangeError("entityMentions debe contener hasta 10.000 menciones upstream.");
+  }
+  if (!Array.isArray(pronounAntecedents) || pronounAntecedents.length > 5_000) {
+    throw new RangeError("pronounAntecedents debe contener hasta 5.000 referencias upstream.");
+  }
 
   const integrityResult = analyzeMultilingualTextIntegrity({
     ...snapshot,
@@ -223,6 +256,22 @@ export function understandMultilingualDocument(
   });
   const pronounReferences = scanMultilingualPronounReferenceCandidates(snapshot, sentenceUnits);
   const narrativeSignals = analyzeNarrativeSignals({ requestId: snapshot.documentId, snapshot });
+  const temporalRelations = identifyNarrativeTemporalRelationCandidates(narrativeSignals);
+  const eventEntityLinks = linkNarrativeEventEntities({ report: narrativeSignals, entityMentions });
+  const eventContextGraph = buildNarrativeEventContextGraph({
+    projectId: snapshot.projectId, temporal: temporalRelations, entityLinks: eventEntityLinks
+  });
+  const causalFragments = bridgeMultilingualCausalFragments(snapshot);
+  const dialogueSpeakers = proposeNarrativeDialogueSpeakers({
+    snapshot, signalReport: narrativeSignals,
+    entityMentions: entityMentions.map(mention => ({
+      entityId: mention.entityId, entityKind: mention.entityKind,
+      status: mention.status, evidence: mention.evidence
+    }))
+  });
+  const dialogueReferenceContext = compareDialogueSpeakerWithPronounCandidates({
+    snapshot, references: pronounAntecedents, speakerReport: dialogueSpeakers
+  });
   const temporalRelations = identifyNarrativeTemporalRelationCandidates(narrativeSignals);
 
   // Both sentence units and verbal candidates are ordered by source offset.
@@ -297,6 +346,11 @@ export function understandMultilingualDocument(
       narrativeSignals: narrativeSignals.signals.length,
       narrativeEventCandidates: narrativeSignals.eventCandidates.length,
       temporalRelationCandidates: temporalRelations.relations.length,
+      causalFragmentCandidates: causalFragments.candidates.length,
+      eventEntityLinks: eventEntityLinks.links.length,
+      dialogueSpeakerCandidates: dialogueSpeakers.candidateCount,
+      dialoguePronounContextMatches: dialogueReferenceContext.matchedReferenceCount,
+      temporalRelationCandidates: temporalRelations.relations.length,
       unresolvedTemporalCues: temporalRelations.unresolvedCueCount,
       ambiguousTemporalRelations: temporalRelations.ambiguousRelationCount,
       eventLikeSentences: eventLikeSentences.length,
@@ -311,6 +365,12 @@ export function understandMultilingualDocument(
       "Una unidad con forma verbal no se convierte automáticamente en acontecimiento; no se infieren agente, paciente, intención ni consecuencia.",
       "No se resuelven correferencia, identidad de personajes, entidades implícitas, cronología, causalidad real, conocimiento ni coherencia de trama.",
       "Las señales pronominales son candidatos léxicos; no se determina antecedente ni identidad referencial.",
+      "La cronología local conserva solo relaciones temporales candidatas; no establece fechas absolutas ni causalidad.",
+      "Las menciones de entidad se reciben del productor upstream y se enlazan solo por coaparición en la misma oración; los roles semánticos no se evalúan.",
+      "Los fragmentos causales vinculan conectores con fragmentos y candidatos verbales, pero no confirman cláusulas, predicados ni relaciones causa-efecto.",
+      "El grafo contextual integra temporalidad y coapariciones sin resolver correferencia, identidad, causalidad real ni coherencia de trama.",
+      "La atribución de hablantes usa coaparición, orden lineal y señales de habla; cada hablante permanece como candidato no confirmado.",
+      "La concordancia entre hablante y antecedentes pronominales solo aporta contexto; no resuelve correferencia, destinatario ni identidad de personaje.",
       "Los marcos narrativos y candidatos de evento de narrativeSignals son indicios léxicos; no confirman hechos, agentes, cronología ni causalidad.",
       "Las relaciones temporales se proponen a partir de marcadores explícitos y eventos candidatos previos; no constituyen una cronología absoluta y conservan referentes ambiguos.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",

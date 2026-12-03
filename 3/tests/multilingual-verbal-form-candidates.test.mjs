@@ -57,3 +57,10 @@ test("handles long no-match text without emitting candidates",()=>{
  const report=scanMultilingualVerbalFormCandidates(snap("es","x".repeat(250_000)));
  assert.equal(report.counts.total,0);
 });
+
+test("uses full Unicode code points when checking word boundaries",()=>{
+ const report=scanMultilingualVerbalFormCandidates(snap("en","𐐀is ready; is𐐀; is ready."));
+ const matches=report.candidates.filter(candidate=>candidate.lexeme.toLowerCase()==="is");
+ assert.equal(matches.length,1);
+ assert.equal(matches[0].evidence.start,21);
+});

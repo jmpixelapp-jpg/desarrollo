@@ -1,0 +1,188 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-TATOEBA-CC0-AUXILIARY-CORPUS-ACQUISITION",
+  "generatedAt": "2026-12-03",
+  "dataset": {
+    "datasetId": "tatoeba-cc0",
+    "datasetVersion": "2026-12-03",
+    "sourceUrl": "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+    "finalHost": "downloads.tatoeba.org",
+    "sourceBytes": 41873338,
+    "sourceSha256": "57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460",
+    "license": "CC0-1.0",
+    "licenseVerifiedPerRecord": true
+  },
+  "ci": {
+    "workflowRunId": 47043436964,
+    "url": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47043436964",
+    "conclusion": "success",
+    "artifactId": 15690270165,
+    "artifactName": "tatoeba-cc0-acquisition-report-2026-12-03",
+    "artifactSizeBytes": 1753,
+    "artifactDigest": "sha256:bb8dcdb40dcf94588796843d628176a555460bfdd115ad1d2f3416d64ce1b6f9",
+    "artifactExpiresAt": "2027-01-02T05:36:42Z"
+  },
+  "preparation": {
+    "acceptedDocuments": 86952,
+    "rejectedDocuments": 475361,
+    "duplicateTexts": 0,
+    "languagesWithAcceptedText": 20,
+    "acceptedByLanguage": {
+      "en": 41514,
+      "fr": 14202,
+      "uk": 393,
+      "es": 37,
+      "ru": 23126,
+      "pl": 57,
+      "cs": 4,
+      "nl": 50,
+      "de": 46,
+      "pt": 17,
+      "da": 34,
+      "it": 19,
+      "ar": 2,
+      "no": 5,
+      "he": 27,
+      "sv": 208,
+      "ja": 2,
+      "zh": 1,
+      "bn": 7151,
+      "hi": 57
+    },
+    "trainedLanguages": [
+      "bn",
+      "en",
+      "fr",
+      "ru",
+      "uk"
+    ],
+    "trainedLanguageCount": 5,
+    "lowVolumeLanguages": [
+      "ar",
+      "cs",
+      "da",
+      "de",
+      "es",
+      "he",
+      "hi",
+      "it",
+      "ja",
+      "nl",
+      "no",
+      "pl",
+      "pt",
+      "sv",
+      "zh"
+    ],
+    "lowVolumeLanguageCount": 15,
+    "missingFromThisExport": [
+      "ko",
+      "ur",
+      "tr",
+      "fa",
+      "id",
+      "vi",
+      "el",
+      "ro",
+      "th",
+      "ta"
+    ],
+    "missingLanguageCount": 10,
+    "licenses": {
+      "cc0-1.0": 86952
+    },
+    "attributionRequiredDocuments": 0,
+    "rejectedReasons": {
+      "language-outside-30-language-catalog": 475350,
+      "possible-email-or-phone-in-text": 7,
+      "text-empty-or-too-short": 4
+    }
+  },
+  "auxiliaryModel": {
+    "modelId": "AREA2-EXTERNAL-CHARACTER-NGRAM-PROFILES",
+    "modelType": "character-ngram-frequency-profile",
+    "ngramLengths": [
+      2,
+      3,
+      4
+    ],
+    "comparisonLanguageCount": 5,
+    "trainProfileLanguages": [
+      "bn",
+      "en",
+      "fr",
+      "ru",
+      "uk"
+    ],
+    "holdout": {
+      "partition": "deterministic-10-percent-holdout",
+      "eligibleHoldoutDocuments": 8717,
+      "evaluatedDocuments": 8658,
+      "correctTop1": 8492,
+      "top1Accuracy": 0.980827,
+      "macroAverageTop1Accuracy": 0.985904,
+      "meanScoreMargin": 2.045796,
+      "meanMatchedNgramRatio": 0.94782,
+      "excluded": {
+        "invalidRecords": 0,
+        "nonHoldoutRecords": 0,
+        "duplicateRecords": 0
+      },
+      "byLanguage": {
+        "bn": {
+          "holdoutDocuments": 740,
+          "scoredDocuments": 740,
+          "correctTop1": 740,
+          "top1Accuracy": 1
+        },
+        "en": {
+          "holdoutDocuments": 4080,
+          "scoredDocuments": 4080,
+          "correctTop1": 4076,
+          "top1Accuracy": 0.99902
+        },
+        "fr": {
+          "holdoutDocuments": 1463,
+          "scoredDocuments": 1463,
+          "correctTop1": 1463,
+          "top1Accuracy": 1
+        },
+        "ru": {
+          "holdoutDocuments": 2331,
+          "scoredDocuments": 2331,
+          "correctTop1": 2169,
+          "top1Accuracy": 0.930502
+        },
+        "uk": {
+          "holdoutDocuments": 44,
+          "scoredDocuments": 44,
+          "correctTop1": 44,
+          "top1Accuracy": 1
+        }
+      }
+    }
+  },
+  "limitations": {
+    "purpose": "auxiliary-language-surface-training-only",
+    "notSemanticUnderstanding": true,
+    "notHumanReviewed": true,
+    "notGold": true,
+    "notProductRuntimeIntake": true,
+    "notData30Inventory": true,
+    "noAutomaticLanguageGateChanges": true,
+    "noInferenceForMissingLanguages": true,
+    "note": "The 98.08% top-1 figure measures a provisional character n-gram profile on a deterministic holdout of this source. It is not a measure of semantic comprehension, literary quality, or native fluency. Fifteen languages have too few accepted CC0 records for the current minimum training volume, and ten target languages are absent from this export."
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sentenceIdsIncluded": false,
+    "speakerIdentifiersIncluded": false,
+    "demographicMetadataIncluded": false,
+    "audioIncluded": false,
+    "preparedJsonlCommittedToGit": false,
+    "rawExportCommittedToGit": false
+  },
+  "gateEffect": "none",
+  "data30InventoryEffect": "none",
+  "productCorpusEffect": "none"
+}

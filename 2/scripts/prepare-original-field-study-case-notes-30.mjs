@@ -7,7 +7,7 @@ import {acquireSourceText} from "./observe-source-text.mjs";
 import {loadArea2SourceCorpusTargetCatalog} from "./source-corpus-target-catalog.mjs";
 
 const HERE=dirname(fileURLToPath(import.meta.url));
-const DATA=resolve(HERE,"../data/original-written-field-case-supplement-30/written-field-case-supplement-30-data100.jsonl");
+const DATA=resolve(HERE,"../data/original-written-field-case-supplement-30/written-field-case-supplement-30-data106.jsonl");
 const PRIOR=[
  resolve(HERE,"../data/original-written-supplement-30/written-diary-supplement-30-data92.jsonl"),
  resolve(HERE,"../data/original-written-dialogue-supplement-30/written-dialogue-supplement-30-data93.jsonl"),
@@ -16,14 +16,20 @@ const PRIOR=[
  resolve(HERE,"../data/original-written-letter-supplement-30/written-letter-supplement-30-data96.jsonl"),
  resolve(HERE,"../data/original-written-argumentative-essay-supplement-30/written-argumentative-essay-supplement-30-data97.jsonl"),
  resolve(HERE,"../data/original-written-interview-supplement-30/written-interview-supplement-30-data98.jsonl"),
- resolve(HERE,"../data/original-written-memoir-supplement-30/written-memoir-supplement-30-data99.jsonl")
+ resolve(HERE,"../data/original-written-memoir-supplement-30/written-memoir-supplement-30-data99.jsonl"),
+ resolve(HERE,"../data/original-written-base-supplement-30/written-base-supplement-30-data100.jsonl"),
+ resolve(HERE,"../data/original-written-cjk-residual-supplement-30/written-cjk-residual-supplement-data101.jsonl"),
+ resolve(HERE,"../data/original-written-cjk-regional-supplement-30/written-cjk-regional-supplement-data102.jsonl"),
+ resolve(HERE,"../data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl"),
+ resolve(HERE,"../data/original-written-regional-field-supplement-30/written-regional-field-supplement-data104.jsonl"),
+ resolve(HERE,"../data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl")
 ];
 const CORPUS=resolve(HERE,"../data/original-written-corpus-30");
 const SHARDS=["written-corpus-30.jsonl",...Array.from({length:14},(_,i)=>"written-corpus-30-data"+(64+i)+".jsonl")];
-const REPORT=resolve(HERE,"../reports/data100-original-field-study-case-note-acquisition.json");
-const ID="AREA2-DATA100-ORIGINAL-FIELD-STUDY-CASE-NOTES";
+const REPORT=resolve(HERE,"../reports/data106-original-field-study-case-note-acquisition.json");
+const ID="AREA2-DATA106-ORIGINAL-FIELD-STUDY-CASE-NOTES";
 const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
-const fail=message=>{throw new Error("DATA-100: "+message);};
+const fail=message=>{throw new Error("DATA-106: "+message);};
 const within=(root,path)=>{const p=relative(root,path);return p===""||(p!==".."&&!p.startsWith(".."+sep)&&!isAbsolute(p));};
 
 async function readJsonl(file,maxBytes=4*1024*1024){
@@ -117,7 +123,7 @@ export async function prepareOriginalFieldStudyCaseNotes30({writeReport=true,rep
    fail("tag base con marca regional.");
   const hash=sha(Buffer.from(record.text,"utf8"));
   if(priorHashes.has(hash)||newHashes.has(hash))
-   fail("texto duplicado contra DATA-30/DATA-92/DATA-93/DATA-94/DATA-95/DATA-96/DATA-97/DATA-98/DATA-99 o dentro de DATA-100: "+record.variantTag);
+   fail("texto duplicado contra DATA-30/DATA-92/DATA-93/DATA-94/DATA-95/DATA-96/DATA-97/DATA-98/DATA-99/DATA-100/DATA-101/DATA-102/DATA-103/DATA-104/DATA-105 o dentro de DATA-106: "+record.variantTag);
   newHashes.add(hash);
  }
  if(documentIds.size!==97||sourceIds.size!==97||new Set(records.map(record=>record.variantTag)).size!==97||
@@ -150,7 +156,7 @@ export async function prepareOriginalFieldStudyCaseNotes30({writeReport=true,rep
   ...aggregate(observations.filter(item=>item.variant===target.languageTag))
  }));
  const report={
-  schemaVersion:"1.0.0",reportId:"AREA2-DATA100-ORIGINAL-FIELD-STUDY-CASE-NOTES-ACQUISITION",
+  schemaVersion:"1.0.0",reportId:"AREA2-DATA106-ORIGINAL-FIELD-STUDY-CASE-NOTES-ACQUISITION",
   datasetId:ID,datasetSha256:sha(bytes),datasetBytes:bytes.byteLength,
   languageCount:30,variantCount:97,documentCount:97,baseDocumentCount:30,
   regionalVariantDocumentCount:67,uniqueTextCount:newHashes.size,priorDocumentCount,

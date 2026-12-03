@@ -249,6 +249,49 @@ test("rechaza IDs Common Voice ajenos al idioma/locale en el manifiesto", async 
   }
 });
 
+test("rechaza locales regionales y manifiestos Common Voice sin paquete oficial", async () => {
+  for (const mutate of [
+    file => { file.locale = "pt-BR"; },
+    file => { delete file.sourceDatasetId; delete file.sourceDatasetUrl; }
+  ]) {
+    const fixture = await makeFixture();
+    try {
+      mutate(fixture.manifest.files[1]);
+      await writeFile(fixture.manifestPath, JSON.stringify(fixture.manifest, null, 2) + "\n", "utf8");
+      await assert.rejects(
+        inspectExternalTrainingManifest({ manifestPath: fixture.manifestPath }),
+        error => error.code === "common-voice-entry-contract"
+      );
+    } finally {
+      await rm(fixture.root, { recursive: true, force: true });
+    }
+  }
+});
+
+test("rechaza un catálogo oficial local alterado que introduce un locale regional", async () => {
+  const fixture = await makeFixture();
+  try {
+    const catalog = JSON.parse(await readFile(
+      new URL("../data/external-corpus/common-voice-v27-availability.json", import.meta.url),
+      "utf8"
+    ));
+    const portuguese = catalog.packages.find(item => item.languageBase === "pt");
+    assert.ok(portuguese, "el catálogo debe incluir el paquete base portugués");
+    portuguese.locale = "pt-BR";
+    const alteredCatalogPath = path.join(fixture.root, "altered-common-voice-catalog.json");
+    await writeFile(alteredCatalogPath, JSON.stringify(catalog), "utf8");
+    await assert.rejects(
+      inspectExternalTrainingManifest(
+        { manifestPath: fixture.manifestPath },
+        { commonVoiceCatalogPath: alteredCatalogPath }
+      ),
+      error => error.code === "common-voice-catalog-invalid"
+    );
+  } finally {
+    await rm(fixture.root, { recursive: true, force: true });
+  }
+});
+
 test("rechaza IDs Common Voice del registro que difieren del manifiesto aunque el SHA del JSONL se regenere", async () => {
   const fixture = await makeFixture();
   try {

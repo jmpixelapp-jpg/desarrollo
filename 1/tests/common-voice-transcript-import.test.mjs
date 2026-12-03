@@ -104,7 +104,7 @@ test("conserva el número físico de fila tras descartar líneas sobredimensiona
     const result = await importCommonVoice(options);
     assert.equal(result.inputRows, 1);
     assert.equal(result.skipped["line-too-long"], 1);
-    const records = (await readFile(result.outputPath, "utf8")).trim().split("\\n").map(JSON.parse);
+    const records = (await readFile(result.outputPath, "utf8")).trim().split("\n").map(JSON.parse);
     assert.equal(records.length, 1);
     assert.equal(records[0].sourceRowNumber, 3);
   } finally {

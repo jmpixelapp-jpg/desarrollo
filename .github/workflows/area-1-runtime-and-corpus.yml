@@ -213,6 +213,57 @@ jobs:
           }
           NODE
 
+      - name: One-time live private external-data preparation (up to 2,000 records per language; runner temporary only)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-private-external-training-data]')
+        run: |
+          node --input-type=module <<'NODE'
+          import path from "node:path";
+          import { parsePreparationOptions, preparePrivateExternalTrainingData } from "./1/scripts/prepare-private-external-training-data.mjs";
+
+          const root = path.join(process.env.RUNNER_TEMP, "private-external-training-data-e2e");
+          const options = parsePreparationOptions([
+            "--output-root=" + root,
+            "--languages=all",
+            "--max-per-language=2000",
+            "--page-size=500"
+          ]);
+          const result = await preparePrivateExternalTrainingData(options);
+          const perLanguage = Object.values(result.reader?.recordsByLanguage ?? {});
+          const report = {
+            source: "tatoeba",
+            status: result.status,
+            acquisition: result.acquisition,
+            audit: result.audit,
+            manifest: result.manifest,
+            verifiedStreamingReader: result.reader,
+            retention: {
+              runnerTemporaryStorageOnly: true,
+              localRootIsRunnerTemp: result.storage?.root === root,
+              storedInRepository: false,
+              uploadedAsArtifact: false
+            },
+            trainingExecuted: result.trainingExecuted
+          };
+          console.log(JSON.stringify(report, null, 2));
+
+          if (result.status !== "prepared-and-reader-verified" ||
+              result.acquisition?.languagesWithData !== 30 ||
+              result.acquisition?.acquisitionErrors !== 0 ||
+              result.acquisition?.totalRecords < 1 ||
+              !["pass", "pass-with-coverage-gaps"].includes(result.audit?.status) ||
+              result.audit?.issueCount !== 0 ||
+              !["ready", "ready-with-coverage-gaps"].includes(result.manifest?.status) ||
+              result.manifest?.totalRecords !== result.reader?.recordsRead ||
+              result.reader?.recordsRead !== result.acquisition?.totalRecords ||
+              result.reader?.sha256 !== result.manifest?.sha256 ||
+              perLanguage.length !== 30 ||
+              perLanguage.some((count) => count < 1 || count > 2000) ||
+              result.storage?.root !== root ||
+              result.trainingExecuted !== false) {
+            process.exitCode = 1;
+          }
+          NODE
+
       - name: One-time live Common Voice catalog metadata discovery (no archive download)
         if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[live-cv-catalog]') || contains(github.event.head_commit.message, '[live-corpus-smoke]'))
         run: |

@@ -1,7 +1,7 @@
 # DATA-119 — auditoría diagnóstica de calidad del corpus escrito propio
 
 **Área:** 2 — corpus, adquisición y preparación.
-**Estado:** implementación y pruebas incorporadas en una rama de trabajo; diagnóstico, no gate.
+**Estado:** integrado en `main` mediante PR #129; commit `35072cd0a796d453c3bc6ddb8297997e482065e4`. Diagnóstico, no gate.
 **Entrada:** únicamente `2/data/original-written-*/*.jsonl`.
 **Separación:** no lee ni mezcla `2/.private-training-corpus/`, Common Voice, Tatoeba ni otros corpus externos.
 
@@ -32,6 +32,14 @@ npm --prefix 2 run audit:original-writing-quality -- --write-report
 ```
 
 El informe queda en `2/reports/original-written-content-quality-audit.json`. Se puede ajustar la detección con `--similarity-threshold`, `--strong-similarity-threshold`, `--minimum-tokens` y `--shingle-size`.
+
+## Ejecución medida sobre el inventario integrado
+
+En CI se recorrieron los 2.989 documentos de `data/original-written-*`, con 30/30 idiomas base y 97/97 tags representados. Se compararon 180.300 pares documentales dentro de cada idioma base; un par superó el umbral de candidatos Jaccard ≥ 0,85. El auditor no publicó sus IDs ni los textos. El candidato no fue clasificado automáticamente como plagio ni excluido del corpus.
+
+Validación PR #129: workflow transversal #47178012346 y workflow Área 2→3 #47178012429, ambos `success`; el test integral de Área 2 pasó 2.047/2.047 y la integración transversal pasó 23/23. Verificación después de la fusión: #47178580211 y #47178580390, ambos `success`.
+
+Comando: `npm --prefix 2 run audit:original-writing-quality`. La opción opt-in DATA-120 añade referencias documentales privadas de candidatos, sin texto ni hashes, en `.private-source-intake/`.
 
 ## Interpretación y límites
 

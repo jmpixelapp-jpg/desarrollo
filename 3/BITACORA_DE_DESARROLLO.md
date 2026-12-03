@@ -1932,3 +1932,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La prioridad es terminar capacidades centrales de interpretación, no acumular tareas cosméticas, planes ni diagnósticos. Cada continuación debe reanudar el trabajo en código y pruebas dentro de Carpeta `3/`.
 - La fecha es un objetivo exigido por el propietario, no una razón para falsear aceptación. El cierre integral requiere implementación, integración, pruebas y evidencia válida para el alcance requerido. Si faltan corpus, revisión humana, entregas de otras áreas o CI, se documentarán como bloqueos reales junto con los entregables comprobados.
 - Se mantienen las fronteras de responsabilidad de Área 3 y la política de desarrollo propio. No se inventarán porcentajes, resultados de pruebas ni cobertura lingüística.
+
+
+## 2026-12-03 — candidatos predicativos finitos integrados al intérprete textual
+
+- Se amplió la vertical ejecutable español/portugués para informar formas verbales finitas reconocidas también en oraciones afirmativas, no solo cuando aparecen bajo negación.
+- Cada candidato conserva evidencia de oración y span exacto, offsets UTF-16, idioma y regla aplicada; se etiqueta como `candidate`, no como predicado semántico confirmado.
+- Cuando una forma modal (`puede/pueden`, `debe/deben`, `pode/podem`, `deve/devem`) precede a un infinitivo reconocido, se clasifica por separado como auxiliar modal candidato para evitar presentarlo como el verbo léxico de la acción. El infinitivo sigue vinculado en el hallazgo modal existente.
+- Se exponen contadores separados de candidatos finitos y auxiliares modales. No se infieren sujetos, agentes, pacientes, objetos, tiempo, aspecto, voz, sentido contextual ni relaciones sintácticas.
+- Se añadieron cuatro regresiones: candidatos afirmativos y negativos en español, separación de auxiliares modales, evidencia portuguesa con carácter suplementario previo y abstención ante formas fuera del inventario.
+- Estas pruebas son sintéticas y añadidas al repositorio; no se declaran ejecutadas. Compilación y CI del HEAD siguen pendientes de resultado verificable.

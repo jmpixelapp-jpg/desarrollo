@@ -351,3 +351,8 @@ El workflow [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/
 ## DATA-157 — Common Voice para reforzar Tamil y Urdu
 
 El lanzador admite `-CommonVoiceTamilTrainTsv` y `-CommonVoiceUrduTrainTsv` para los paquetes oficiales Scripted Speech 27.0 CC0 descargados manualmente y extraídos a `train.tsv`. Importa solo transcripciones train, descarta IDs/audio/demografía y vuelve a auditar/entrenar junto con Tatoeba. Aún no se han importado paquetes Common Voice reales; no sumar esos registros hasta pasar auditoría. [Guía de importación](docs/COMMON_VOICE_TRANSCRIPT_IMPORT.md).
+
+
+## DATA-157 — importación local Common Voice Tamil/Urdu
+
+El lanzador Windows admite TSV train locales para Tamil (`ta`) y Urdu (`ur`) de Common Voice Scripted Speech 27.0 CC0, los combina con Tatoeba y vuelve a auditar el manifiesto/perfil. No se han descargado aún esos paquetes; contador Common Voice importado = 0. [Ficha DATA-157](docs/DATA_157_COMMON_VOICE_TAMIL_URDU_TOPUP.md).

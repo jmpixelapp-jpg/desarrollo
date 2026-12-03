@@ -429,3 +429,22 @@ test("propaga el presupuesto de marcas al estado parcial de la métrica gold", (
   assert.equal(metric.falseNegative, 2);
   assert.equal(metric.predictedCount, 1);
 });
+
+test("rechaza fechas UTC imposibles en la revisión gold aunque Date.parse las normalice", () => {
+  const snapshot = makeSnapshot("es", "chapter-invalid-review-date", "Hola");
+  const corpus = makeCorpus([snapshot], ["grapheme"], [
+    annotation("chapter-invalid-review-date", "es", "es", "grapheme", "grapheme", 0, 1, "H")
+  ]);
+  const invalid = {
+    ...corpus,
+    review: corpus.review.map(item => ({
+      ...item,
+      reviewedAt: "2026-02-31T11:00:00Z"
+    }))
+  };
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [snapshot],
+    goldCorpus: invalid
+  }), /fecha de calendario inexistente/u);
+});

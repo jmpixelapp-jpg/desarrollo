@@ -1,0 +1,27 @@
+# DATA-146 — filtro de espacios periféricos en transcripciones Tatoeba
+
+**Área:** Carpeta 1  
+**Rama:** `main`  
+**Estado:** filtro y regresión publicados; CI de Área 1 en ejecución  
+**Fecha:** 2026-12-02
+
+## Incidente de adquisición real
+
+El ensayo temporal DATA-138 alcanzó 30/30 idiomas y aceptó **115.414 registros** antes de entrar en auditoría/lectura. La distribución fue 4.000 registros en 29 idiomas y 574 en tamil. La lectura streaming bloqueó el archivo en la línea 3.319 del idioma árabe (`invalidFields: [text]`). El contrato del lector exige que el texto no tenga espacios periféricos (`text.trim() === text`), mientras que la adquisición anterior solo comprobaba que `trim()` no dejase una cadena vacía y no modificaba el texto.
+
+Este conjunto existió únicamente en `RUNNER_TEMP`; la ejecución terminó `failure`, no subió artifact y no dejó corpus en Git ni en el equipo local. El volumen no se declara persistido ni entrenado.
+
+## Corrección
+
+- El normalizador Tatoeba descarta ahora texto con espacios periféricos mediante el motivo `surrounding-whitespace`.
+- No se aplica `trim()` al texto aceptado; se conserva el contenido fuente byte por byte y su SHA-256.
+- El auditor Tatoeba aplica la misma condición, de modo que no se acepte un registro importado manualmente que incumpla el contrato del lector.
+- El contador de descartes se refleja en `skipped` por idioma; se mantienen procedencia, licencia, atribución y demás validaciones.
+
+## Pruebas
+
+La suite de adquisición incluye casos de espacio inicial, espacio final, tabulación y salto de línea, además de comprobar que un registro sin espacios periféricos conserva exactamente su texto.
+
+## Siguiente ensayo
+
+Después de CI, repetir el flujo DATA-138 con el filtro nuevo: adquisición → auditoría → manifiesto → lector streaming → perfil estadístico Unicode. El ensayo solo se acepta si no quedan registros inválidos en ninguna fase y si el total leído coincide con el auditado y adquirido. El resultado seguirá siendo temporal del runner salvo que se ejecute la adquisición en almacenamiento privado local.

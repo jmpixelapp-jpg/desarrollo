@@ -57,7 +57,13 @@ function isControl(value: number): boolean {
   return value === GCB.CR || value === GCB.LF || value === GCB.Control;
 }
 
-function shouldBreak(index: number, gcb: Uint8Array, incb: Uint8Array, pictographic: Uint8Array): boolean {
+function shouldBreak(
+  index: number,
+  gcb: Uint8Array,
+  incb: Uint8Array,
+  pictographic: Uint8Array,
+  regionalIndicatorsBefore: number
+): boolean {
   const previous = gcb[index - 1]!;
   const current = gcb[index]!;
 
@@ -90,10 +96,11 @@ function shouldBreak(index: number, gcb: Uint8Array, incb: Uint8Array, pictograp
   }
 
   // GB12/GB13: pair regional indicators from the start of each RI run.
-  if (previous === GCB.RegionalIndicator && current === GCB.RegionalIndicator) {
-    let count = 0;
-    for (let cursor = index - 1; cursor >= 0 && gcb[cursor] === GCB.RegionalIndicator; cursor--) count++;
-    if (count % 2 === 1) return false;
+  // The caller maintains this count incrementally, avoiding a backwards scan
+  // for every RI in long flag sequences.
+  if (previous === GCB.RegionalIndicator && current === GCB.RegionalIndicator &&
+      regionalIndicatorsBefore % 2 === 1) {
+    return false;
   }
 
   // GB999.
@@ -131,10 +138,21 @@ export function segmentExtendedGraphemes(text: string, maxClusters: number): Uni
   }
 
   const boundaries = [0];
+  // Number of contiguous Regional_Indicator code points immediately before
+  // the current position. Maintaining it once makes GB12/GB13 linear-time.
+  let regionalIndicatorsBefore = gcb[0] === GCB.RegionalIndicator ? 1 : 0;
   for (let current = 1; current < codePointCount; current++) {
-    if (shouldBreak(current, gcb, incb, pictographic)) {
+    if (shouldBreak(current, gcb, incb, pictographic, regionalIndicatorsBefore)) {
       boundaries.push(offsets[current]!);
       if (boundaries.length > maxClusters) return null;
+    }
+
+    if (gcb[current] === GCB.RegionalIndicator) {
+      regionalIndicatorsBefore = gcb[current - 1] === GCB.RegionalIndicator
+        ? regionalIndicatorsBefore + 1
+        : 1;
+    } else {
+      regionalIndicatorsBefore = 0;
     }
   }
   boundaries.push(text.length);

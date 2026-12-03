@@ -1630,3 +1630,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Los evaluadores de revisión lingüística y autorización ahora comparan la serialización UTC parseada con sus componentes originales normalizados solo en precisión fraccionaria. Fechas imposibles, horas fuera de rango y días inexistentes quedan rechazados.
 - Se añadieron regresiones para fechas de autorización y revisión no válidas. Se mantienen las formas UTC existentes y no se aceptan offsets locales.
 - Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — orden temporal e independencia de autorización
+
+- La auditoría conjunta de revisión lingüística y admisión detectó que una autorización podía preceder o coincidir con las revisiones, y que una adjudicación podía aparecer antes de las revisiones primarias. Se añadió orden temporal estricto: la adjudicación debe ser posterior a ambas revisiones y la autorización posterior a todas las revisiones incluidas.
+- Se simplificó la comprobación de independencia de la autoridad: debe ser distinta del autor, de los dos revisores y del adjudicador cuando exista. Se elimina una condición redundante basada en el contador de revisores.
+- Se añadieron regresiones para marcas temporales anteriores e iguales. Los evaluadores siguen siendo puertas de decisión declarativa; no escriben un ledger, no autentican personas y nunca marcan por sí mismos un documento como admitido.
+- Se documentó el flujo y sus límites en docs/VALIDACION_REVISION_Y_ADMISION_MULTILINGUE.md.
+- Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

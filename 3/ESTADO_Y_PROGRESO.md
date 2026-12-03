@@ -1663,3 +1663,18 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Se añadió regresión que comprueba desacoplamiento e inmutabilidad frente a mutación posterior de la entrada.
 - Commits: `37f55b5`, `bb03cf9`, `075c8b7`, `a41ddcb`. La nueva CI del HEAD no está confirmada todavía.
 - Detalle: `docs/SNAPSHOT_NARRATIVO_INMUTABLE_Y_CI.md`.
+
+## 2026-12-03 — CI integral #4616 aprobada y análisis de 90 muestras
+
+- Run GitHub Actions #4616 (`47147444266`), commit validado: `c6ccfadf74eaee35566b5039bc9b9ca384726743`.
+- Resultado: job de calidad de Área 3 completado con `success`.
+- Typecheck y build de Área 3: correctos.
+- Suite completa de Área 3: **2.567 pruebas, 2.567 aprobadas, 0 fallidas**.
+- Integración transversal: **24 pruebas, 24 aprobadas, 0 fallidas**.
+- Análisis de muestras: 90 borradores sintéticos, 3 por cada uno de 30 códigos base; análisis superficial de los 90.
+- Resultado del analizador: 0 hallazgos de calidad, 3 hallazgos de interpretación, 28 candidatos de predicado, 92 candidatos de conectores y 25 candidatos de proposición.
+- Cobertura interpretativa del pipeline actual: en, es, pt y fr. **26 idiomas se abstuvieron** de interpretación proposicional; esto es un límite explícito, no un resultado negativo ni comprensión demostrada.
+- Los borradores son sintéticos, no corpus empírico ni textos validados por hablantes; no se consideran corpus real verificado.
+- Artefacto de análisis retenido 7 días: `own-language-sample-analysis`, ID `15748850256`, URL https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47147444266/artifacts/15748850256.
+- Advertencias deprecación Node en acciones CI no afectaron el resultado.
+- La aprobación aplica al commit indicado; cualquier cambio posterior requiere nueva validación.

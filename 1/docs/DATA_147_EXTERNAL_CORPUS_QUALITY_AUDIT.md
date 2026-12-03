@@ -1,0 +1,41 @@
+# DATA-147 — informe agregado de calidad de corpus externo
+
+**Área:** Carpeta 1  
+**Rama:** `main`  
+**Fecha:** 2026-12-02  
+**Estado inicial:** implementación y pruebas añadidas; CI pendiente.
+
+## Objetivo
+
+Analizar los datos externos que ya superaron el lector de manifiesto, antes de utilizarlos en entrenamiento. DATA-147 no descarga fuentes ni altera registros: genera un diagnóstico por idioma de volumen, duplicados intralingüísticos, distribución de fuentes/licencias, longitud en puntos de código, bandas de longitud, diversidad de caracteres y distribución de escrituras.
+
+## Ejecución
+
+Desde la raíz del repositorio:
+
+```bash
+npm run audit:external-corpus-quality --prefix 1 -- --manifest="RUTA_PRIVADA/training-manifests/external-training-input-AAAA-MM-DD.manifest.json"
+```
+
+La salida predeterminada se guarda en `quality-reports/` junto al directorio `training-manifests/`. También se puede indicar `--output=RUTA.json`. Las rutas bajo el repositorio solo se admiten dentro de `1/data/external-corpus/acquired/`, excluida de Git; se permiten destinos privados externos al repositorio.
+
+## Puertas e integridad
+
+- El analizador consume exclusivamente `consumeExternalTrainingRecords`, que verifica los hashes de todos los archivos del manifiesto antes de emitir registros.
+- El proceso exige que el lector termine con estado `consumed`, que coincida el número exacto de registros y que el SHA-256 del manifiesto sea válido.
+- Si la lectura se interrumpe o el total no coincide, no se escribe informe.
+- El fichero de salida se publica mediante escritura temporal y renombrado; no se sobrescribe salvo que se indique `--overwrite`.
+
+## Privacidad
+
+El texto solo se procesa en memoria durante el streaming. El informe persiste agregados: nunca frases, IDs de oración, IDs de hablante, rutas de clips, audio, hashes por oración ni caracteres literales únicos. La deduplicación usa SHA-256 temporal por idioma y descarta ese conjunto al terminar.
+
+## Interpretación y límites
+
+Los recuentos de escrituras son señales descriptivas; un préstamo, nombre propio, número o texto mixto no es por sí solo un error. Los segmentos separados por espacios no equivalen a palabras en escrituras que no usan espacios entre unidades. Longitud, diversidad y distribución de caracteres no validan gramática, fluidez, naturalidad, adecuación cultural, cobertura literaria ni calidad humana.
+
+DATA-147 no crea particiones validation/test, no aprueba datos como gold, no mezcla el corpus externo con borradores propios y no entrena parámetros. La ficha de cada fuente, licencia y procedencia sigue rigiendo la ingestión.
+
+## Pruebas añadidas
+
+`tests/external-corpus-quality-audit.test.mjs` cubre escrituras latinas, cirílicas, griegas, árabes, hebreas, devanagari, bengalí, tamil, tailandés, han, hiragana, katakana y hangul; agrega métricas; verifica la privacidad de la serialización; simula una lectura verificada completa; bloquea el lector incompleto y destinos versionados.

@@ -85,7 +85,7 @@ export interface SourceSurfaceOrthographicEvidence {
 
 export interface SourceSurfaceObservationResult {
   readonly extractor: "narrative-intelligence/source-surface-observations";
-  readonly version: "0.7.2";
+  readonly version: "0.8.0";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -121,7 +121,7 @@ export interface SourceSurfaceObservationOptions {
   readonly maxPunctuationMarks?: number;
 }
 
-export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.7.2" as const;
+export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.8.0" as const;
 export const DEFAULT_MAX_SOURCE_SURFACE_CODE_POINTS = 100_000;
 export const MAX_SOURCE_SURFACE_CODE_POINTS = 250_000;
 export const MAX_SOURCE_SURFACE_TEXT_UNITS = 2_000_000;

@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
-import { scanMultilingualConnectiveCandidates, type ConnectiveCandidate } from "./multilingual-connective-candidates.js";
+import { scanMultilingualConnectiveCandidates } from "./multilingual-connective-candidates.js";
 import { proposeMultilingualClauseFragments, type ClauseFragmentCandidate } from "./multilingual-clause-fragment-candidates.js";
 import { linkMultilingualVerbalFormsToFragments, type VerbFragmentLink } from "./multilingual-verb-fragment-linker.js";
 
@@ -57,7 +57,7 @@ function linksFor(links: readonly VerbFragmentLink[], fragmentId: string, side: 
  * asserts that those forms are predicates, that the fragments are clauses, or that causality holds.
  */
 export function bridgeMultilingualCausalFragments(snapshot: DocumentSnapshot): MultilingualCausalFragmentBridgeReport {
-  if (!snapshot || typeof snapshot.text !== "string") throw new TypeError("snapshot documental obligatorio.");
+  if (!snapshot || typeof snapshot.text !== "string") throw new TypeError("snapshot documental obligatorio.");\n  if (snapshot.language === "und") throw new TypeError("Se requiere uno de los 30 idiomas objetivo.");
   const connectiveReport = scanMultilingualConnectiveCandidates(snapshot);
   const fragmentReport = proposeMultilingualClauseFragments(snapshot);
   const verbReport = linkMultilingualVerbalFormsToFragments(snapshot);

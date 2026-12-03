@@ -1511,3 +1511,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - No se ejecutaron pruebas locales en esta sesión; la CI del nuevo HEAD queda pendiente. La optimización no amplía el inventario, no reconoce flexión productiva ni convierte coincidencias superficiales en predicados. La cobertura de comprensión y el gold humano siguen sin acreditarse.
 
 - Se añadió además una regresión con letras suplementarias Unicode (pares sustitutos UTF-16) a ambos lados de una forma candidata; solo se admite la coincidencia delimitada correctamente. Commit de prueba: `57bc47953d2013c96c32507d1a8dc891a0fbc986`.
+
+## 2026-12-02 — E2E de preservación del corpus DATA-30 a través de Áreas 1→2→3
+
+- Reauditoría de los contratos upstream actuales: Área 1 expone el modelo canónico v1.0.0; Área 2 mantiene el adaptador de modelo canónico v1.0.0. En main, DATA-30 declara 1.940 escritos originales asistidos por IA, veinte por cada uno de 97 tags (600 base y 1.340 regionales). El registro marca explícitamente humanAuthored=false, goldStatus=not-gold y gateEffect=none.
+- Se añadió tests/integration/areas-1-2-3.corpus-preservation.integration.test.mjs. Lee los shards declarados por el registro, selecciona un texto real del proyecto por cada código base y recorre bytes UTF-8 → lector/segmentador/modelo canónico de Área 1 → adaptador canónico de Área 2 → resolver de snapshots de Área 3.
+- La regresión exige reconstrucción exacta, cero unidades UTF-16 sin cubrir, identidad documental/revisión conservada, código base correcto y texto literal idéntico después del recorrido. También verifica que la procedencia de cada fixture siga clasificada como asistida por IA y no gold.
+- No se ejecutaron pruebas localmente. La CI del nuevo test queda pendiente para el HEAD actualizado; no se atribuye aprobación anticipada.
+- Límite: la integración cubre un documento por código base (30/30), no todos los documentos ni las 67 variantes regionales a través de Área 3. El snapshot actual de Área 3 solo conserva el código base, no el tag BCP 47. TXT UTF-8 e idioma suministrado no prueban detección automática ni cobertura de otros formatos/codificaciones.
+- Estado de puertas sin cambios: Puerta A ABIERTA y Fase B BLOQUEADA. Los escritos del proyecto son útiles para pruebas de integración, pero no son corpus humano gold ni sustituyen procedencia/revisión independientes.
+- Commits: prueba 680577e166f0b7d8ee78d34fcc413ec726d99ffb; documentación de consumo 2a05c7aadee3b8853e079345f34ee005673f75d0.

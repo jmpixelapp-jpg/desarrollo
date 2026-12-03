@@ -1,3 +1,25 @@
+## DATA-127 / DATA-128 — tercer cambio y snapshot DATA-30 verificado (3 de diciembre de 2026)
+
+### DATA-127 — candidatos externos no equivalentes explícitamente excluidos
+
+- PR #188, commit integrado `53bbaa9bf866c452e5b399bf648b3b3151947fe8`.
+- `scripts/audit-external-training-coverage.mjs` expone `excludedNonEquivalentCandidates` y su recuento por separado del inventario de locales v27.
+- Valida tag relacionado, versión distinta de v27.0, exclusión explícita, URL HTTPS del catálogo oficial y ausencia de duplicados. Un candidato de otra versión no acredita una locale publicada ni un archivo importado.
+- Prueba adicional: versión v27 mal declarada, exclusión no explícita y dominio de catálogo no válido son rechazados.
+- Ficha DATA-126/127 y enlace al README actualizados.
+- CI HEAD final: Área 2→3 #47200779548 y transversal #47200779508, ambas `success`; build de áreas 1/2/3, auditoría de paquetes, verificación de muestras, ingesta, suites e integración.
+
+### DATA-128 — snapshot reproducible de adquisición de los 1.940 escritos DATA-30
+
+- Ficha: `docs/DATA_128_DATA30_ACQUISITION_CI_SNAPSHOT_2026-12-03.md`; JSON privado/agregado: `reports/data30-acquisition-ci-2026-12-03.json`.
+- Fuente del snapshot: salida `DATA-30_ACQUISITION_SUMMARY` de la prueba `los 1940 escritos atraviesan el observador integrado sin filtrar el texto fuente`, en el job #144591485356 del workflow Área 2→3 #47200779548 (HEAD probado de PR #188). El informe no contiene texto fuente ni IDs de documentos.
+- DATA-30 principal observado: 1.940 documentos (600 base + 1.340 regionales), 1.940 textos únicos, 1.940 completos, 0 parciales, 30 idiomas/97 tags, 0 mismatch de escritura y 0 de dirección.
+- Señales de adquisición: 539.444 puntos de código, 516.411 grafemas, 185.592 unidades de texto, 2.910 párrafos, 8.073 candidatos de oración y 21.834 grafemas no resueltos (42,28 por 1.000).
+- Residuos: `zh` 13.138; `ja` 2.943; `th` 5.753. Tags con mayor tasa: `th-TH` 767,31/1.000; `th` 760,31/1.000; `zh-Hant-HK` 732,05/1.000. Mantener abierta la revisión/segmentación de esos idiomas.
+- CI Área 2→3: Área 2 1.167/1.167 pruebas, Área 3 2.453/2.453, integración 2→3 16/16; el audit `audit:assistant-corpus`, compilación, paquetes de 30 idiomas, muestras e ingesta terminaron `success`. Transversal #47200779508 `success`.
+- Interpretación: la adquisición estructural está completa en el recorrido observado, pero los grafemas no resueltos y la ausencia de certificación humana/lingüística impiden cerrar automáticamente G-DATA-30/G-EXTRACT-30. No declarar calidad nativa, comprensión semántica, gold ni elegibilidad de producto. COMPRENSIÓN-30 sigue bloqueada.
+
+---
 ## DATA-125 / DATA-126 — mejoras integradas y verificadas (3 de diciembre de 2026)
 
 Estas dos mejoras se integraron en `main` mediante squash y CI completa exitosa. Son diagnósticos de adquisición/calidad y de procedencia de fuentes; no cierran gates DATA-30 ni alteran el corpus principal.

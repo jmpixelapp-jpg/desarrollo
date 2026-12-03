@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "datasetId": "AREA2-DATA100-ORIGINAL-FIELD-STUDY-CASE-NOTES",
+  "datasetId": "AREA2-DATA106-ORIGINAL-FIELD-STUDY-CASE-NOTES",
   "createdAt": "2026-12-02",
   "languageCount": 30,
   "documentCount": 97,
@@ -35,7 +35,7 @@
   "gateEffect": "none",
   "interpretation": "not-started",
   "corpusFiles": [
-    "data/original-written-field-case-supplement-30/written-field-case-supplement-30-data100.jsonl"
+    "data/original-written-field-case-supplement-30/written-field-case-supplement-30-data106.jsonl"
   ],
   "corpusShardCount": 1
 }

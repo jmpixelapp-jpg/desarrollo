@@ -141,7 +141,7 @@
     "verify:tatoeba-intake": "node --test tests/tatoeba-corpus-acquisition.test.mjs",
     "verify:tatoeba-regression": "node --test tests/tatoeba-corpus-regression.test.mjs",
     "import:common-voice": "node scripts/import-common-voice-transcripts.mjs",
-    "verify:common-voice-import": "node --test tests/common-voice-transcript-import.test.mjs tests/common-voice-batch-import.test.mjs tests/common-voice-manifest-template.test.mjs tests/common-voice-batch-training-integration.test.mjs && node --test tests/external-training-reader.test.mjs",
+    "verify:common-voice-import": "npm run build && node --test tests/common-voice-transcript-import.test.mjs tests/common-voice-batch-import.test.mjs tests/common-voice-manifest-template.test.mjs tests/common-voice-batch-training-integration.test.mjs && node --test tests/external-training-reader.test.mjs",
     "audit:common-voice": "node scripts/audit-common-voice-corpus.mjs",
     "prepare:external-training-manifest": "node scripts/prepare-external-training-manifest.mjs",
     "verify:external-training-manifest": "node --test tests/external-training-manifest.test.mjs",

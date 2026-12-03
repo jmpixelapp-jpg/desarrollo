@@ -18,39 +18,102 @@ const baseLanguages = [
   "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
 ];
 
-function loadBaseLanguageSamples() {
+function loadCorpusInventory() {
   const registry = JSON.parse(readFileSync(registryUrl, "utf8"));
   assert.equal(registry.datasetId, "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS");
+  assert.equal(registry.schemaVersion, "1.0.0");
+  assert.equal(registry.languageCount, 30);
   assert.equal(registry.variantCount, 97);
+  assert.equal(registry.documentCount, 1940);
   assert.equal(registry.documentsPerTag, 20);
+  assert.equal(registry.baseLanguageDocumentCount, 600);
+  assert.equal(registry.regionalVariantDocumentCount, 1340);
   assert.equal(registry.gateEffect, "none");
+  assert.equal(registry.provenance.humanAuthored, false);
+  assert.equal(registry.provenance.goldStatus, "not-gold");
   assert.ok(Array.isArray(registry.corpusFiles) && registry.corpusFiles.length > 0);
 
-  const selected = new Map();
+  const records = [];
   for (const relativePath of registry.corpusFiles) {
     const fileUrl = new URL(relativePath, area2Root);
     const lines = readFileSync(fileUrl, "utf8").split(/\r?\n/u);
     for (const line of lines) {
-      if (!line.trim()) continue;
-      const record = JSON.parse(line);
-      if (record.variantTag !== record.baseLanguage || !baseLanguages.includes(record.baseLanguage)) continue;
-      if (!selected.has(record.baseLanguage)) selected.set(record.baseLanguage, record);
+      if (line.trim()) records.push(JSON.parse(line));
     }
+  }
+  return {registry, records};
+}
+
+function loadBaseLanguageSamples(records) {
+  const selected = new Map();
+  for (const record of records) {
+    if (record.variantTag !== record.baseLanguage || !baseLanguages.includes(record.baseLanguage)) continue;
+    if (!selected.has(record.baseLanguage)) selected.set(record.baseLanguage, record);
   }
   assert.equal(selected.size, 30, "the source corpus must provide one base-tag document per target language");
   return selected;
 }
 
-test("preserves one actual DATA-30 source document per base language through Area 1 → 2 → 3", async () => {
-  const samples = loadBaseLanguageSamples();
-  for (const language of baseLanguages) {
-    const record = samples.get(language);
-    assert.ok(record, language + " must have a source record");
+test("audits all 97 DATA-30 tags without collapsing regional variants into base languages", () => {
+  const {registry, records} = loadCorpusInventory();
+  assert.equal(records.length, registry.documentCount);
+
+  const documentIds = new Set();
+  const perTag = new Map();
+  const baseCounts = new Map();
+  let baseDocuments = 0;
+  let regionalDocuments = 0;
+
+  for (const record of records) {
+    assert.equal(record.datasetId, registry.datasetId);
     assert.equal(record.authorshipClass, "assistant-generated-original-project-writing");
     assert.equal(record.humanAuthored, false);
     assert.equal(record.goldStatus, "not-gold");
-    assert.equal(record.baseLanguage, language);
+    assert.equal(record.thirdPartyContentUsed, false);
+    assert.equal(typeof record.documentId, "string");
+    assert.ok(record.documentId.length > 0);
+    assert.equal(documentIds.has(record.documentId), false, "document IDs must be unique");
+    documentIds.add(record.documentId);
+
+    assert.ok(baseLanguages.includes(record.baseLanguage), "unknown base language: " + record.baseLanguage);
+    assert.equal(typeof record.variantTag, "string");
+    assert.ok(record.variantTag.length > 0);
+    assert.equal(typeof record.scriptTag, "string");
+    assert.ok(record.scriptTag.length > 0);
+    assert.ok(record.direction === "ltr" || record.direction === "rtl");
+
+    perTag.set(record.variantTag, (perTag.get(record.variantTag) ?? 0) + 1);
+    baseCounts.set(record.baseLanguage, (baseCounts.get(record.baseLanguage) ?? 0) + 1);
+
+    if (record.variantTag === record.baseLanguage) {
+      baseDocuments++;
+    } else {
+      regionalDocuments++;
+      assert.ok(!baseLanguages.includes(record.variantTag),
+        "regional tag must not be relabelled as a base-language code: " + record.variantTag);
+    }
+  }
+
+  assert.equal(documentIds.size, 1940);
+  assert.equal(perTag.size, 97);
+  assert.equal(baseDocuments, 600);
+  assert.equal(regionalDocuments, 1340);
+  assert.ok([...perTag.entries()].every(([, count]) => count === 20),
+    "every base and regional tag must retain exactly twenty original writings");
+  assert.equal(baseCounts.size, 30);
+  assert.ok([...baseCounts.entries()].every(([, count]) => count >= 20));
+  assert.equal([...perTag.keys()].filter(tag => baseLanguages.includes(tag)).length, 30);
+  assert.equal([...perTag.keys()].filter(tag => !baseLanguages.includes(tag)).length, 67);
+});
+
+test("preserves one actual DATA-30 source document per base language through Area 1 → 2 → 3", async () => {
+  const {records} = loadCorpusInventory();
+  const samples = loadBaseLanguageSamples(records);
+  for (const language of baseLanguages) {
+    const record = samples.get(language);
+    assert.ok(record, language + " must have a source record");
     assert.equal(record.variantTag, language);
+    assert.equal(record.baseLanguage, language);
     assert.equal(typeof record.text, "string");
     assert.ok(record.text.length > 0);
 

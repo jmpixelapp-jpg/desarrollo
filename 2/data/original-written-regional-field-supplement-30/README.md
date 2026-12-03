@@ -7,3 +7,6 @@ Ejecutar: `npm --prefix 2 run prepare:original-regional-variant-supplement-67`.
 El preparador comprueba cobertura exacta de 67 tags, idioma base, script/dirección, tres párrafos, IDs/textos únicos, procedencia y deduplicación contra DATA-30 y DATA-92 a DATA-103. Cada registro atraviesa `acquireSourceText`; los parciales y mismatch causan fallo. El informe no contiene textos, superficies, IDs ni spans.
 
 Los textos son originales del proyecto asistidos por IA; no son escritura humana certificada, revisión nativa ni gold. La adquisición técnica no certifica dialecto, naturalidad o comprensión. DATA-104 permanece separado del inventario DATA-30 y no eleva gates.
+
+
+Preflight: 67/67 tags regionales únicos, 67 textos únicos y tres párrafos por documento (mínimo medido: 246 puntos de código por texto, 74 por párrafo). Cada registro indica `original-variant-specific-draft`; esta etiqueta no sustituye validación por hablantes nativos. Ejecutar el comando anterior para la adquisición real y las métricas por variante.

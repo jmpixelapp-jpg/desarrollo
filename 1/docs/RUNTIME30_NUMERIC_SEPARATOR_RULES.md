@@ -52,6 +52,14 @@ npm run build --prefix 1
 node --test 1/tests/language-punctuation-policy.test.mjs 1/tests/language-document-runtime.test.mjs
 ```
 
+## Alcance de variantes regionales expuesto por la API — 2026-12-03
+
+La señal de salida ahora declara `language.isVariant`, `localePolicyScope` y `regionalVariantRulesApplied`. Para un tag base (por ejemplo `es`) el scope es `base-language-native`; para variantes aceptadas como `de-CH`, `fr-CA`, `es-MX`, `en-GB`, `pt-BR` y `zh-Hant`, el scope es `base-language-inherited` y `regionalVariantRulesApplied=false`.
+
+Esto evita presentar el soporte de un tag catalogado como si existieran reglas numéricas regionales propias. La API conserva el locale solicitado y el idioma base, aplica de momento los separadores declarados para el idioma base y expone esa limitación a los consumidores.
+
+Pruebas nuevas: análisis aislado y procesamiento público de documentos para seis variantes regionales, con reconstrucción exacta de la fuente. No se está afirmando que esas reglas base heredadas sean la notación normativa de cada región.
+
 ## Límites que permanecen
 
 Estas son **reglas candidatas deterministas**, no reglas oficiales completas ni datos `gold`. La clasificación de un carácter entre dos dígitos no determina por sí sola si el número expresa decimal, agrupación, versión, rango u otra convención. También faltan revisión por variantes regionales, numerales ordinales, casos mixtos y evaluación nativa. El runtime conserva la fuente y expone señales; no afirma comprensión numérica ni reescribe documentos.

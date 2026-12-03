@@ -28,3 +28,9 @@ El benchmark sintético `bench/character-ngram-aggregation-benchmark.mjs` compar
 ## Límite de la evidencia
 
 La optimización reduce el número de operaciones SHA-256 desde una por ventana a una por n-grama distinto por idioma. No se publica un porcentaje de mejora de tiempo sin comparar benchmarks equivalentes sobre un corpus real y el mismo hardware. El ensayo real DATA-138 debe comprobar el tiempo final de perfilado y que el hash de salida se recalcule correctamente.
+
+
+## Evidencia CI de la agregación optimizada
+
+- [Área 1 #47031786229](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47031786229): `success`; type-check/build y suite **1.779/1.779 PASS**, incluida la regresión de agregación y salida hash.
+- El benchmark comparativo añadido al comando `npm test` se valida en [Área 1 #47031984539](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47031984539); su resultado se documentará cuando el job cierre.

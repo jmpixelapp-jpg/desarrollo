@@ -361,9 +361,6 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
   const finalizedTags = expectedTags.map(tag => finalizeBucket(tagBuckets.get(tag)));
   const representedLanguages = finalizedLanguages.filter(item => item.documents > 0).map(item => item.key);
   const representedTags = finalizedTags.filter(item => item.documents > 0).map(item => item.key);
-  const totals = finalizeBucket(finalizeBucket(emptyBucket("all")));
-  void totals;
-
   const overallBucket = emptyBucket("all");
   for (const item of finalizedLanguages) {
     overallBucket.documents += item.documents;

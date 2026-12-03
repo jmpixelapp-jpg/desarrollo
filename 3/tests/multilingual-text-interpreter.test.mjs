@@ -752,3 +752,15 @@ test("does not split a preposed subordinate pattern when either side lacks a pre
  assert.equal(mainWithoutSubordinate.propositionCandidates.length,1);
  assert.equal(mainWithoutSubordinate.propositionCandidates[0].clauseRelation,"independent");
 });
+
+test("does not suppress Portuguese lexical tinha when no listed participle follows",()=>{
+ const text="João não tinha medo.";
+ const r=interpretMultilingualText(snap(text,"pt"));
+ assert.equal(r.findings.length,1);
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"tinha");
+ assert.equal(r.predicateCandidates.some(x=>x.predicateEvidence.excerpt==="tinha"),true);
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].predicateEvidence.excerpt,"tinha");
+ assert.equal(r.propositionCandidates[0].polarity,"negative");
+});

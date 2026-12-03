@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
   mapExternalLanguage, findCommonVoiceValidatedTsvFiles, classifyExternalLicense, normalizeCommonCorpusRows,
-  parseCommonVoiceTsv, parseTatoebaCc0Tsv, prepareExternalTrainingRecords,
+  parseCommonVoiceTsv, parseTatoebaCc0Tsv, parseTatoebaExportIndex, resolveTatoebaDatasetVersion,
+  prepareExternalTrainingRecords, buildExternalTargetCoverage,
   trainCharacterNgramProfiles, evaluateCharacterNgramHoldout, scoreTextAgainstNgramProfile
 } from "../scripts/prepare-external-training-corpus.mjs";
 
@@ -82,6 +83,74 @@ test("Tatoeba CC0 TSV maps ISO-639-3 IDs and retains only CC0 sentence provenanc
 test("Tatoeba CC0 parser rejects malformed rows and repeated sentence IDs", () => {
   assert.throws(() => parseTatoebaCc0Tsv("1\teng\tOnly three columns", { datasetVersion: "2026-11-28" }), /cuatro campos TSV/u);
   assert.throws(() => parseTatoebaCc0Tsv("1\teng\tFirst sentence text.\t2026-11-28\n1\teng\tSecond sentence text.\t2026-11-28", { datasetVersion: "2026-11-28" }), /ID duplicado/u);
+});
+
+test("official Tatoeba index pins the CC0 release date and exact byte length", () => {
+  const row = '<a href="sentences_CC0.csv">sentences_CC0.csv</a> 28-Nov-2026 06:13 41873338';
+  const html = "<html><body>\\n" + row + "\\n</body></html>";
+  const release = parseTatoebaExportIndex(html);
+
+  assert.equal(release.filename, "sentences_CC0.csv");
+  assert.equal(release.datasetVersion, "2026-11-28");
+  assert.equal(release.publishedAtText, "28-Nov-2026 06:13");
+  assert.equal(release.expectedBytes, 41873338);
+  assert.equal(release.indexUrl, "https://downloads.tatoeba.org/exports/");
+});
+
+test("Tatoeba index rejects missing, duplicate, malformed and oversized entries", () => {
+  const row = '<a href="sentences_CC0.csv">sentences_CC0.csv</a> 28-Nov-2026 06:13 41873338';
+  assert.throws(() => parseTatoebaExportIndex(""), /HTML no vacío/u);
+  assert.throws(() => parseTatoebaExportIndex("<html>no export</html>"), /exactamente una entrada/u);
+  assert.throws(() => parseTatoebaExportIndex(row + row), /exactamente una entrada/u);
+  assert.throws(() => parseTatoebaExportIndex(row.replace("28-Nov-2026", "31-Feb-2026")), /fecha o el tamaño/u);
+  assert.throws(() => parseTatoebaExportIndex(row.replace("41873338", "9999999999")), /fecha o el tamaño/u);
+});
+
+test("Tatoeba snapshot labels must match the release date observed in the official index", () => {
+  const release = {
+    datasetVersion: "2026-11-28",
+    expectedBytes: 41873338
+  };
+  assert.equal(resolveTatoebaDatasetVersion("latest", release), "2026-11-28");
+  assert.equal(resolveTatoebaDatasetVersion("2026-11-28", release), "2026-11-28");
+  assert.throws(() => resolveTatoebaDatasetVersion("2026-11-21", release), /no coincide con el export oficial/u);
+  assert.throws(() => resolveTatoebaDatasetVersion("latest", null), /metadato verificado/u);
+});
+
+test("coverage distinguishes base-language evidence from exact regional-tag evidence", () => {
+  const records = [
+    { baseLanguage: "en", languageTag: "en", languageTagWasExplicit: false },
+    { baseLanguage: "no", languageTag: "no", languageTagWasExplicit: false },
+    { baseLanguage: "pt", languageTag: "pt", languageTagWasExplicit: false },
+    { baseLanguage: "pt", languageTag: "pt-BR", languageTagWasExplicit: true }
+  ];
+  const coverage = buildExternalTargetCoverage(records, catalog);
+
+  assert.equal(coverage.status, "partial");
+  assert.equal(coverage.requiredLanguageCount, 5);
+  assert.equal(coverage.presentLanguageCount, 3);
+  assert.deepEqual(coverage.presentLanguages, ["en", "no", "pt"]);
+  assert.deepEqual(coverage.missingLanguages, ["bn", "zh"]);
+  assert.equal(coverage.requiredTargetTagCount, 9);
+  assert.equal(coverage.presentTargetTagCount, 4);
+  assert.deepEqual(coverage.presentTargetTags, ["en", "no", "pt", "pt-BR"]);
+  assert.deepEqual(coverage.missingTargetTags, ["bn", "en-US", "nn", "nb", "zh"]);
+  assert.equal(coverage.requiredRegionalVariantCount, 4);
+  assert.equal(coverage.presentRegionalVariantCount, 1);
+  assert.deepEqual(coverage.presentRegionalTargetTags, ["pt-BR"]);
+  assert.deepEqual(coverage.missingRegionalTargetTags, ["en-US", "nb", "nn"]);
+  assert.equal(coverage.regionalTagsInferred, false);
+  assert.equal(coverage.baseLanguageCoveragePercent, 60);
+  assert.equal(coverage.targetTagCoveragePercent, 44.44);
+  assert.equal(coverage.regionalVariantCoveragePercent, 25);
+});
+
+test("coverage rejects malformed target catalogs instead of silently miscounting tags", () => {
+  assert.throws(() => buildExternalTargetCoverage([], null), /Catálogo de targets obligatorio/u);
+  assert.throws(() => buildExternalTargetCoverage([], {
+    packages: new Map([["en", {}]]),
+    targets: [{ baseLanguage: "en", languageTag: "en" }, { baseLanguage: "en", languageTag: "en" }]
+  }), /tag ausente, duplicado/u);
 });
 
 test("Common Voice multi-locale scanner finds only supported validated.tsv files", async () => {

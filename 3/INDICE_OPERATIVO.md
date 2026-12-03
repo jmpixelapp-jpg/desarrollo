@@ -35,3 +35,10 @@ Comprender el contenido de los escritos en los 30 idiomas: lenguaje, contexto, r
 
 ## Criterio de cierre
 No confundir style-metrics, conteos, fixtures o una auditoría aislada con comprensión completa. COMPRENSIÓN-30 requiere pruebas específicas y resultados integrados por idioma/fenómeno.
+
+
+### COMPRENSIÓN-30 — composición
+- `src/multilingual-document-understanding.ts`: entrada snapshot-first que compone evidencias lingüísticas y contexto narrativo.
+- `src/multilingual-project-understanding.ts`: composición por proyecto y continuidad interdocumental basada en IDs upstream.
+- `src/multilingual-causal-fragment-bridge.ts`: hipótesis causales trazables sin confirmar causa-efecto.
+- `src/narrative-dialogue-speaker-candidates.ts` y `src/narrative-dialogue-reference-context.ts`: candidatos de hablante y corroboración pronominal contextual.

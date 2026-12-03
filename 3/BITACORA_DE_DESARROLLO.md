@@ -2039,3 +2039,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - El ledger ahora exige que cada marco integrado preserve el mismo propositionId, documento y revisión del snapshot, además de una procedencia de anotación admitida.
 - Los participantes marcados como expressed deben incluir evidencia textual válida y contenida en la proposición; los estados not-expressed y unknown no pueden llevar evidencia textual inventada.
 - Se añadieron pruebas para ausencia de evidencia expresada, evidencia indebida en participantes no expresados y revisión documental discordante.
+
+### 2026-12-03 — Rendimiento y límites del grafo de cláusulas
+
+- Se acotó la auditoría de relaciones a 20.000 marcos y 100.000 relaciones antes de iniciar el análisis.
+- La búsqueda de alcanzabilidad ahora marca nodos al encolarlos, evitando colas infladas por aristas paralelas.
+- La extracción de aristas internas de componentes cíclicos dejó de volver a recorrer toda la lista de relaciones por cada componente; se indexan por nodo de origen y se recorren solo las aristas pertinentes.
+- Se añadieron pruebas de rechazo para inventarios sobredimensionados.

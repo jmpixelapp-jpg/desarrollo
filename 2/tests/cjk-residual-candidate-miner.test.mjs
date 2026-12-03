@@ -125,8 +125,13 @@ test("el minero integra DATA-103/104/105/107/110 y conserva los 418 documentos C
  assert.equal(queue.sourceDocumentCount,418);
  assert.equal(queue.summary.eligibleNgramCandidatesByChannel,47);
  assert.equal(queue.summary.eligibleIcuWholeWordCandidatesByChannel,185);
- assert.ok(queue.summary.crossChannelOverlaps>0);
+ assert.equal(queue.summary.uniqueCandidatesAcrossLanguages,194);
+ assert.equal(queue.summary.crossChannelOverlaps,38);
  assert.equal(queue.policy.automaticLexiconInsertion,false);
+ assert.equal(queue.policy.approvedLexiconInsertions,0);
+ assert.ok(queue.languages.every(item=>item.candidates.every(candidate=>
+  candidate.reviewStatus==="pending-native-linguistic-review"
+  )));
  assert.equal(queue.policy.approvedLexiconInsertions,0);
  assert.equal(queue.policy.phase2Interpretation,"blocked");
  const chineseLibrary=queue.languages.find(item=>item.language==="zh").candidates

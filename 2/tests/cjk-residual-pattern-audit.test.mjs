@@ -22,6 +22,7 @@ async function withWorkspace(run) {
       documentId: "private-cjk-document-fixture",
       sourceId: "private-cjk-source-fixture",
       baseLanguage: "zh",
+      variantTag: "zh-Hans",
       revision: 0,
       text
     };
@@ -41,6 +42,13 @@ test("audita offsets UTF-16 después de un prefijo astral y no publica superfici
     assert.equal(zh.sourceOffsets.mismatches, 0);
     assert.equal(zh.sourceOffsets.checkedRuns, zh.unresolvedRuns);
     assert.ok(zh.unresolvedGraphemes > 0);
+    const simplified = report.byTag.find(item => item.tag === "zh-Hans");
+    assert.ok(simplified);
+    assert.equal(simplified.documents, 1);
+    assert.equal(simplified.unresolvedRuns, zh.unresolvedRuns);
+    assert.equal(simplified.unresolvedGraphemes, zh.unresolvedGraphemes);
+    assert.equal(simplified.sourceOffsets.mismatches, 0);
+    assert.equal(report.byTag.reduce((sum, item) => sum + item.documents, 0), 1);
     assert.equal(report.privacy.sourceTextIncluded, false);
     assert.equal(report.privacy.unresolvedSurfacesIncluded, false);
     assert.equal(report.privacy.documentIdsIncluded, false);
@@ -64,6 +72,12 @@ test("audita el corpus CJK real y separa métricas por zh/ja/th", {
   assert.ok(report.languages.every(item => item.sourceOffsets.mismatches === 0));
   assert.ok(report.languages.every(item => item.unresolvedRuns > 0));
   assert.ok(report.languages.every(item => item.sourceOffsets.exactMatches === item.sourceOffsets.checkedRuns));
+  assert.equal(report.byTag.length, 12);
+  assert.equal(report.byTag.reduce((sum, item) => sum + item.documents, 0), 415);
+  assert.ok(report.byTag.every(item => item.partialDocuments === 0));
+  assert.ok(report.byTag.every(item => item.sourceOffsets.mismatches === 0));
+  assert.ok(report.byTag.every(item => item.sourceOffsets.exactMatches === item.sourceOffsets.checkedRuns));
+  assert.ok(report.byTag.every(item => item.documents > 0));
   assert.ok(report.languages.every(item =>
     item.icuWordTiling.fullyTiledRuns + item.icuWordTiling.partiallyTiledRuns +
     item.icuWordTiling.uncoveredRuns === item.unresolvedRuns
@@ -71,6 +85,14 @@ test("audita el corpus CJK real y separa métricas por zh/ja/th", {
   assert.ok(report.languages.every(item =>
     Object.values(item.graphemeCategories).reduce((sum, value) => sum + value, 0) === item.unresolvedGraphemes
   ));
+  t.diagnostic("CJK por tag: " + JSON.stringify(report.byTag.map(item => ({
+    tag: item.tag,
+    documents: item.documents,
+    unresolvedRuns: item.unresolvedRuns,
+    unresolvedGraphemes: item.unresolvedGraphemes,
+    unresolvedPer1000Graphemes: item.unresolvedPer1000Graphemes,
+    repeatedResidualShapes: item.repeatedResidualShapes
+  }))));
   t.diagnostic(JSON.stringify(report.languages.map(item => ({
     language: item.language,
     documents: item.documents,

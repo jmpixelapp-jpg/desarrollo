@@ -2080,3 +2080,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se sustituyeron las lecturas de vecinos por acceso local compatible con pares sustitutos UTF-16 y se reutiliza una única segmentación ortográfica del documento con búsqueda binaria para recuperar evidencia contextual.
 - Ambos detectores comparten ahora el límite de 2.000.000 unidades UTF-16 aplicado por el segmentador, y sus contratos se versionaron a 0.2.0.
 - Se añadieron pruebas de rechazo de documentos que exceden ese límite. El límite protege memoria y coste de análisis; no representa cobertura semántica. Pruebas añadidas, ejecución pendiente.
+
+### 2026-12-03 — integridad Unicode en evidencias de marcos y relaciones de cláusula
+
+- Se alineó la validación de evidencia del auditor de marcos predicativos y del auditor de relaciones de cláusula con el contrato UTF-16 utilizado por el enlazador proposicional.
+- Ambos auditores rechazan ahora offsets que dividen un par sustituto de un carácter Unicode suplementario, incluso cuando el fragmento resultante pudiera coincidir accidentalmente con una porción de texto.
+- Se versionaron ambos contratos a 0.2.0 y se añadieron regresiones con emoji al inicio del snapshot. La validación protege la integridad de offsets, no certifica la calidad de la anotación gramatical. Pruebas añadidas, ejecución pendiente.

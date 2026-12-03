@@ -17,7 +17,17 @@ const TRAINING_ROWS = [
   ["en", "eng", "a silver key was hidden under the wooden table"],
   ["es", "spa", "la casa tranquila brilla junto al muro de piedra"],
   ["es", "spa", "una pequeña lámpara descansa junto a la puerta"],
-  ["es", "spa", "la llave plateada estaba bajo la mesa de madera"]
+  ["es", "spa", "la llave plateada estaba bajo la mesa de madera"],
+  ["zh", "zho", "夜晚的花园里亮起了一盏小灯。"],
+  ["zh", "zho", "小船沿着河流缓缓驶向远方。"],
+  ["ja", "jpn", "夜の庭に小さな灯りがともった。"],
+  ["ja", "jpn", "古い船は静かな海をゆっくり進んだ。"],
+  ["th", "tha", "ในสวนยามค่ำคืนมีแสงไฟดวงเล็กส่องสว่าง"],
+  ["th", "tha", "เรือลำน้อยแล่นผ่านแม่น้ำอย่างช้าๆ"],
+  ["ta", "tam", "இரவு தோட்டத்தில் ஒரு சிறிய விளக்கு ஒளிர்ந்தது"],
+  ["ta", "tam", "பழைய படகு அமைதியான ஆற்றில் சென்றது"],
+  ["ur", "urd", "رات کے باغ میں ایک چھوٹی روشنی روشن ہوئی۔"],
+  ["ur", "urd", "کشتی خاموش دریا کے ساتھ آہستہ آہستہ چلی"]
 ];
 
 function makeProfile() {
@@ -78,13 +88,13 @@ test("puntúa un bloque contra un perfil privado y devuelve candidatos sin asign
   assert.equal(result.status, "partial", "a two-language profile must not claim complete 30-language coverage");
   assert.equal(result.scoring.sampled, false);
   assert.equal(result.scoring.profileCoversAllCataloguedLanguages, false);
-  assert.ok(result.warnings.some(item => item.includes("sólo cubre 2/30")));
+  assert.ok(result.warnings.some(item => item.includes("sólo cubre 7/30")));
   assert.equal(result.language.tag, "und");
   assert.equal(result.language.status, "undetermined");
   assert.equal(result.language.decision, "not-performed");
   assert.equal(result.profile.modelSha256, profileSha256);
   assert.equal(result.profile.manifestSha256, "a".repeat(64));
-  assert.equal(result.profile.languageCount, 2);
+  assert.equal(result.profile.languageCount, 7);
   assert.equal(result.profile.totalTrainingRecords, TRAINING_ROWS.length);
   assert.equal(typeof result.profile.trainingRuntime.node, "string");
   assert.ok(result.warnings.some(item => item.includes("paridad Node/browser/WebView/Electron")));
@@ -193,4 +203,27 @@ test("rechaza límites excesivos y bloques fuera del presupuesto", () => {
   ));
   assert.equal(oversized.status, "rejected");
   assert.equal(oversized.error.code, "text-budget-exceeded");
+});
+
+test("puntúa escrituras CJK, tailandesa, tamil y urdu sin normalizar ni asignar el idioma", () => {
+  const { profile, profileSha256 } = makeProfile();
+  const samples = [
+    ["zh", "夜晚的花园里亮起了一盏小灯。"],
+    ["ja", "夜の庭に小さな灯りがともった。"],
+    ["th", "ในสวนยามค่ำคืนมีแสงไฟดวงเล็กส่องสว่าง"],
+    ["ta", "இரவு தோட்டத்தில் ஒரு சிறிய விளக்கு ஒளிர்ந்தது"],
+    ["ur", "رات کے باغ میں ایک چھوٹی روشنی روشن ہوئی۔"]
+  ];
+  for (const [language, text] of samples) {
+    const result = scoreCharacterNgramProfileEvidence(makeInput(profile, profileSha256, text));
+    assert.equal(result.status, "partial", language + ": profile is only a subset of the 30-language catalog");
+    assert.equal(result.language.tag, "und", language + ": no assignment");
+    assert.equal(result.scoring.profileCoversAllCataloguedLanguages, false);
+    assert.ok(result.candidates.some(candidate =>
+      candidate.baseLanguage === language && Number.isFinite(candidate.logLikelihoodScore)
+    ), language + ": finite orthographic score");
+    assert.equal(result.source.endUtf16, result.source.startUtf16 + text.length);
+    assert.equal(JSON.stringify(result).includes(text), false, language + ": source text is not returned");
+    assert.equal(result.privacy.literalNgramsReturned, false, language + ": literal grams are not returned");
+  }
 });

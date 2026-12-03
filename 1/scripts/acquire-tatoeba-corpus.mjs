@@ -86,6 +86,8 @@ export function normalizeTatoebaSentence(raw, language, capturedAt, queryUrl) {
   if (typeof raw.text !== "string" || raw.text.trim().length === 0 || raw.text.length > 20000) {
     return skip("invalid-text");
   }
+  // Preserve source text verbatim; reject edge whitespace instead of silently trimming.
+  if (raw.text.trim() !== raw.text) return skip("surrounding-whitespace");
   if (!ALLOWED_LICENSES.includes(raw.license)) return skip("license-not-allowed");
   if (raw.is_unapproved !== false) return skip("unapproved-or-unverified-status");
   if (typeof raw.owner !== "string" || raw.owner.length < 2) return skip("orphan-or-missing-owner");

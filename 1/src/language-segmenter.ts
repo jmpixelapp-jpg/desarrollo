@@ -4,7 +4,7 @@
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 import { auditGraphemeBoundaries } from "./unicode-grapheme-audit.js";
-import { analyzeLanguagePunctuation, MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS } from "./language-punctuation-policy.js";
+import { analyzeLanguagePunctuation, LANGUAGE_PUNCTUATION_POLICIES, MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
 export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.2.0" as const;
@@ -252,7 +252,6 @@ const WHITESPACE_ONLY = /^\p{White_Space}+$/u;
 const PUNCTUATION_ONLY = /^\p{Punctuation}+$/u;
 const SYMBOL_ONLY = /^\p{Symbol}+$/u;
 const WORD_CONNECTORS = new Set(["'", "’", "ʼ", "-", "‐", "‑", "‒", "–", "_", "\u200c"]);
-const NUMERIC_CONNECTORS = new Set([".", ",", "٫", "٬", "．", "，"]);
 const HOST_WORD_SEGMENTATION_BASES = new Set(["zh", "ja", "th"]);
 
 function graphemeClass(value: string): GraphemeClass {
@@ -270,8 +269,12 @@ function isWordConnectorBetween(clusters: readonly string[], index: number): boo
     graphemeClass(clusters[index + 1] ?? "") === "letter";
 }
 
-function isNumericConnectorBetween(clusters: readonly string[], index: number): boolean {
-  return NUMERIC_CONNECTORS.has(clusters[index] ?? "") &&
+function isNumericConnectorBetween(
+  clusters: readonly string[],
+  index: number,
+  numericSeparators: ReadonlySet<string>
+): boolean {
+  return numericSeparators.has(clusters[index] ?? "") &&
     graphemeClass(clusters[index - 1] ?? "") === "number" &&
     graphemeClass(clusters[index + 1] ?? "") === "number";
 }
@@ -283,7 +286,8 @@ function isNumericConnectorBetween(clusters: readonly string[], index: number): 
  */
 function projectWhitespaceWordCandidates(
   text: string,
-  graphemeBoundaries: readonly number[]
+  graphemeBoundaries: readonly number[],
+  numericSeparators: ReadonlySet<string>
 ): readonly LocalSegmentCandidate[] {
   const clusters: string[] = [];
   for (let index = 0; index + 1 < graphemeBoundaries.length; index++) {
@@ -324,7 +328,7 @@ function projectWhitespaceWordCandidates(
           cursor++;
           continue;
         }
-        if (isNumericConnectorBetween(clusters, cursor)) {
+        if (isNumericConnectorBetween(clusters, cursor, numericSeparators)) {
           cursor += 2;
           while (cursor < clusters.length && graphemeClass(clusters[cursor] ?? "") === "number") cursor++;
           continue;
@@ -453,10 +457,21 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
       }
       let candidates: readonly LocalSegmentCandidate[] | LanguageSegmentationFailure;
       if (usesProjectWordEngine) {
+        const punctuationPolicy = LANGUAGE_PUNCTUATION_POLICIES.find(
+          (item) => item.baseLanguage === resolution.baseLanguage
+        );
+        if (!punctuationPolicy) {
+          return fail("unavailable", "missing-language-punctuation-policy",
+            "No existe una política numérica para el idioma base.", parsed.granularity, scope.languageTag);
+        }
+        const numericSeparators = new Set([
+          ...punctuationPolicy.decimalSeparators,
+          ...punctuationPolicy.groupingSeparators
+        ]);
         const localGraphemeBoundaries = audit.boundariesUtf16
           .filter((boundary) => boundary >= scope.localStart && boundary <= scope.localEnd)
           .map((boundary) => boundary - scope.localStart);
-        candidates = projectWhitespaceWordCandidates(slice, localGraphemeBoundaries);
+        candidates = projectWhitespaceWordCandidates(slice, localGraphemeBoundaries, numericSeparators);
       } else {
         candidates = projectSentenceCandidates({
           projectId: parsed.projectId,

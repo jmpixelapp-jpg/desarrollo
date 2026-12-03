@@ -55,7 +55,7 @@ test("CJK y tailandés requieren diccionario propio y no delegan en ICU/CLDR", (
   }
 });
 
-test("sin ICU ni léxico aprobado, zh/ja/th conservan secuencias como other y devuelven partial", () => {
+test("sin léxico aprobado, zh/ja/th conservan secuencias como other y devuelven partial", () => {
   const samples = [
     { languageTag: "zh-Hans", text: "你好，世界。" },
     { languageTag: "ja-JP", text: "私はAIを使います。" },
@@ -115,9 +115,13 @@ test("sin ICU, la puntuación CJK y los números tailandeses aislados no fuerzan
   });
 });
 
-test("tailandés se segmenta sin asumir separadores ASCII",()=>{
+test("tailandés sin léxico aprobado conserva el texto como other",()=>{
   const text="ภาษาไทยไม่มีช่องว่าง",r=segmentLanguageText(base({text,languageTag:"th-TH"}));
-  assert.equal(r.status,"complete"); assert.ok(r.segments.some((p)=>p.isWordLike===true)); assert.equal(r.segments.map((p)=>p.text).join(""),text);
+  assert.equal(r.status,"partial");
+  assert.equal(r.segmenter,"project-owned");
+  assert.equal(r.segments.some(piece=>piece.kind==="word"),false);
+  assert.ok(r.segments.some(piece=>piece.kind==="other"));
+  assert.equal(r.segments.map((p)=>p.text).join(""),text);
 });
 test("árabe con marcas conserva texto, orden lógico y offsets",()=>{
   const text="مَرْحَبًا بالعالم",r=segmentLanguageText(base({text,languageTag:"ar-EG",startUtf16:90}));
@@ -133,7 +137,7 @@ test("mixed requiere franjas explícitas, contiguas y completas",()=>{
     {startUtf16:offset,endUtf16:offset+a.length,languageTag:"en"},
     {startUtf16:offset+a.length,endUtf16:offset+text.length,languageTag:"ja-JP"}
   ]}));
-  assert.equal(r.status,"complete"); assert.equal(r.languageTag,"mul"); assert.equal(r.languageScope,"multiple-locales");
+  assert.equal(r.status,"partial"); assert.equal(r.languageTag,"mul"); assert.equal(r.languageScope,"multiple-locales");
   assert.deepEqual(r.locales.map((x)=>x.requestedTag),["en","ja-JP"]); assert.equal(r.segments.map((p)=>p.text).join(""),text);
   assert.ok(r.segments.filter((p)=>p.startUtf16>=offset+a.length).every((p)=>p.languageTag==="ja-JP"));
 });
@@ -182,7 +186,7 @@ test("rechaza UTF-16 malformado, límites inválidos y desbordamiento",()=>{
 });
 test("no altera la fuente y devuelve estructuras inmutables",()=>{
   const input=base({text:"你好 世界。",languageTag:"zh-Hans"}),original=input.text,r=segmentLanguageText(input);
-  assert.equal(input.text,original); assert.equal(r.status,"complete"); assert.ok(Object.isFrozen(r)&&Object.isFrozen(r.segments));
+  assert.equal(input.text,original); assert.equal(r.status,"partial"); assert.equal(r.segmenter,"project-owned"); assert.ok(Object.isFrozen(r)&&Object.isFrozen(r.segments));
   assert.ok(r.segments.every((p)=>Object.isFrozen(p))); assert.ok(Object.isFrozen(r.locales));
 });
 test("declara el requisito de léxico propio para palabras CJK y tailandesas", () => {

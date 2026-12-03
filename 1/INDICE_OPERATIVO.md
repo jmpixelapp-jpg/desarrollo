@@ -276,3 +276,8 @@ Se añadieron 60 preguntas directas originales, una de razón/causa (*por qué*)
 ## DATA-150 — aceleración del hash de n-gramas
 
 El perfil estadístico acumula primero las frecuencias por forma distinta en memoria y calcula SHA-256 una sola vez por n-grama único, al finalizar cada orden. El artefacto conserva únicamente claves hash; no persiste textos ni n-gramas literales. El test de regresión y el benchmark sintético comparativo se ejecutan desde `npm test`; la CI de esta revisión está en marcha. [Ficha DATA-150](docs/DATA_150_NGRAM_HASH_DEDUP_OPTIMIZATION.md).
+
+
+## DATA-151 — volumen de corpus por idioma
+
+El resultado del pipeline informa mínimo, mediana, máximo, promedio y número de idiomas que alcanzan 100/1.000/2.000/4.000 filas. Las bandas describen el equilibrio del corpus sin convertir una fila en suficiencia ni imponer una aceptación automática. [Ficha DATA-151](docs/DATA_151_PER_LANGUAGE_VOLUME_DISTRIBUTION.md).

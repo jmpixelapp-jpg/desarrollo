@@ -171,7 +171,7 @@ export async function prepareOriginalFieldStudyCaseNotes30({writeReport=true,rep
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- prepareOriginalObservationalMemoirSupplement30().then(report=>process.stdout.write(JSON.stringify({
+ prepareOriginalFieldStudyCaseNotes30().then(report=>process.stdout.write(JSON.stringify({
   status:"processed",languages:report.languageCount,variants:report.variantCount,
   documents:report.documentCount,complete:report.completeDocuments,partial:report.partialDocuments,
   priorDocuments:report.priorDocumentCount,uniqueTexts:report.uniqueTextCount,

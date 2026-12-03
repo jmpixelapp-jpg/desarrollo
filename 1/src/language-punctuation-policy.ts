@@ -18,7 +18,8 @@ export type LanguagePunctuationSignalKind =
   | "closing-delimiter"
   | "clause-separator"
   | "pause-or-abbreviation"
-  | "other-punctuation";
+  | "other-punctuation"
+  | "decimal-separator";
 
 export interface LanguagePunctuationSignal {
   readonly index: number;
@@ -27,6 +28,7 @@ export interface LanguagePunctuationSignal {
   readonly endUtf16: number;
   readonly kind: LanguagePunctuationSignalKind;
   readonly sentenceBoundaryCandidate: boolean;
+  readonly suppressionReason?: "known-abbreviation" | "decimal-number" | "missing-boundary-spacing";
 }
 export interface LanguagePunctuationAnalysisInput {
   readonly projectId: string;
@@ -83,6 +85,8 @@ export interface LanguagePunctuationPolicy {
   readonly openingDelimiters: readonly string[];
   readonly closingDelimiters: readonly string[];
   readonly pauseOrAbbreviation: readonly string[];
+  readonly abbreviations: readonly string[];
+  readonly sentenceBoundaryWithoutWhitespace: boolean;
 }
 const COMMON_OPEN = ["(", "[", "{", "«", "“", "‘"];
 const COMMON_CLOSE = [")", "]", "}", "»", "”", "’"];
@@ -90,6 +94,37 @@ const COMMON_END = [".", "!", "?", "…", "‼", "⁇", "⁈", "⁉"];
 const COMMON_CLAUSE = [",", ";", ":"];
 const COMMON_EXCLAMATION = ["!"];
 const COMMON_QUESTION = ["?"];
+
+const ABBREVIATIONS_BY_BASE: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  en:["mr","mrs","ms","dr","prof","st","vs","etc","e.g","i.e","a.m","p.m","no"],
+  es:["sr","sra","srta","dr","dra","ud","uds","etc","p.ej","núm","pág"],
+  fr:["m","mme","mlle","dr","pr","etc","p.ex","nº"],
+  de:["z.b","u.a","d.h","dr","prof","usw","nr"],
+  ru:["г","ул","д","т.д","т.е","стр"],
+  pt:["sr","sra","srta","dr","dra","prof","etc","p.ex","nº"],
+  it:["sig","sig.ra","dott","prof","ecc","p.es"],
+  ar:["د","أ","م","ص","ج"],
+  nl:["dhr","mevr","dr","prof","bijv","enz","nr"],
+  hi:["डॉ","श्री","सुश्री"],
+  bn:["ডা","ডঃ","মো"],
+  ur:["ڈاکٹر","جناب","وغیرہ"],
+  tr:["dr","prof","doç","cad","sok","vb"],
+  pl:["dr","prof","np","itd","m.in","nr"],
+  sv:["t.ex","bl.a","dr","prof","nr","osv"],
+  fa:["دکتر","آقای","خانم"],
+  id:["jl","dr","prof","sdr","dll","no"],
+  vi:["tp","p","q","ts","th","v.v"],
+  el:["π.χ","κ.λπ","αρ","κ"],
+  he:["ד״ר","גב׳","עמ׳"],
+  uk:["р","вул","д","т.д","т.п","ім"],
+  ro:["dl","dna","dr","prof","nr","etc"],
+  cs:["např","tj","č","str","atd","dr"],
+  th:["พ.ศ","ค.ศ","ด.ช","ด.ญ"],
+  da:["fx","bl.a","dr","prof","nr"],
+  no:["f.eks","bl.a","dr","prof","nr"],
+  ta:["டாக்டர்","திரு","திருமதி"]
+});
+const NO_SPACE_SENTENCE_BOUNDARIES = new Set(["zh","ja","th"]);
 
 function policy(
   baseLanguage: string,
@@ -103,7 +138,9 @@ function policy(
     clauseSeparators: Object.freeze([...(extra.clauseSeparators ?? COMMON_CLAUSE)]),
     openingDelimiters: Object.freeze([...(extra.openingDelimiters ?? COMMON_OPEN)]),
     closingDelimiters: Object.freeze([...(extra.closingDelimiters ?? COMMON_CLOSE)]),
-    pauseOrAbbreviation: Object.freeze([...(extra.pauseOrAbbreviation ?? [])])
+    pauseOrAbbreviation: Object.freeze([...(extra.pauseOrAbbreviation ?? [])]),
+    abbreviations: Object.freeze([...(extra.abbreviations ?? ABBREVIATIONS_BY_BASE[baseLanguage] ?? [])]),
+    sentenceBoundaryWithoutWhitespace: extra.sentenceBoundaryWithoutWhitespace ?? NO_SPACE_SENTENCE_BOUNDARIES.has(baseLanguage)
   });
 }
 
@@ -225,7 +262,7 @@ const LIMITATIONS = Object.freeze([
 ]);
 const KINDS: readonly LanguagePunctuationSignalKind[] = Object.freeze([
   "sentence-terminal", "question-mark", "exclamation-mark", "opening-delimiter",
-  "closing-delimiter", "clause-separator", "pause-or-abbreviation", "other-punctuation"
+  "closing-delimiter", "clause-separator", "pause-or-abbreviation", "other-punctuation", "decimal-separator"
 ]);
 
 const isInteger = (value: unknown): value is number =>
@@ -258,7 +295,44 @@ function firstIllFormedUtf16(text: string): number | null {
   }
   return null;
 }
-function classify(char: string, selected: LanguagePunctuationPolicy): LanguagePunctuationSignalKind | null {
+function isLetterMarkOrDot(char: string): boolean {
+  return /^[\\p{Letter}\\p{Mark}.]$/u.test(char);
+}
+function codePointAt(text: string, offset: number): string {
+  const value = text.codePointAt(offset);
+  return value === undefined ? "" : String.fromCodePoint(value);
+}
+function previousCodePointStart(text: string, end: number): number {
+  const last = text.charCodeAt(end - 1);
+  return last >= 0xdc00 && last <= 0xdfff && end > 1 ? end - 2 : end - 1;
+}
+function isDecimalPoint(text: string, offset: number): boolean {
+  if (offset <= 0 || offset + 1 >= text.length) return false;
+  const beforeStart = previousCodePointStart(text, offset);
+  const before = text.slice(beforeStart, offset);
+  const after = codePointAt(text, offset + 1);
+  return /^\\p{Number}$/u.test(before) && /^\\p{Number}$/u.test(after);
+}
+function abbreviationAt(text: string, offset: number, selected: LanguagePunctuationPolicy): string | null {
+  if (selected.abbreviations.length === 0) return null;
+  let start = offset;
+  while (start > 0) {
+    const previousStart = previousCodePointStart(text, start);
+    if (!isLetterMarkOrDot(text.slice(previousStart, start))) break;
+    start = previousStart;
+  }
+  let end = offset + 1;
+  while (end < text.length) {
+    const next = codePointAt(text, end);
+    if (!isLetterMarkOrDot(next)) break;
+    end += next.length;
+  }
+  const token = text.slice(start, end).replace(/\\.+$/u, "").toLowerCase();
+  return selected.abbreviations.includes(token) ? token : null;
+}
+function classify(text: string, offset: number, char: string, selected: LanguagePunctuationPolicy): LanguagePunctuationSignalKind | null {
+  if (char === "." && isDecimalPoint(text, offset)) return "decimal-separator";
+  if (char === "." && abbreviationAt(text, offset, selected) !== null) return "pause-or-abbreviation";
   if (selected.questionMarks.includes(char)) return "question-mark";
   if (selected.exclamationMarks.includes(char)) return "exclamation-mark";
   if (selected.sentenceTerminators.includes(char)) return "sentence-terminal";
@@ -267,6 +341,21 @@ function classify(char: string, selected: LanguagePunctuationPolicy): LanguagePu
   if (selected.clauseSeparators.includes(char)) return "clause-separator";
   if (selected.pauseOrAbbreviation.includes(char)) return "pause-or-abbreviation";
   return PUNCTUATION.test(char) ? "other-punctuation" : null;
+}
+function sentenceBoundaryAllowed(
+  text: string,
+  offset: number,
+  charLength: number,
+  selected: LanguagePunctuationPolicy
+): boolean {
+  let nextOffset = offset + charLength;
+  while (nextOffset < text.length) {
+    const next = codePointAt(text, nextOffset);
+    if (!selected.closingDelimiters.includes(next)) break;
+    nextOffset += next.length;
+  }
+  if (nextOffset >= text.length || /^\\p{White_Space}$/u.test(codePointAt(text, nextOffset))) return true;
+  return selected.sentenceBoundaryWithoutWhitespace;
 }
 
 /** Analyzes locale-bound punctuation candidates without modifying the source. */
@@ -301,16 +390,28 @@ export function analyzeLanguagePunctuation(input: unknown): LanguagePunctuationA
   const signals: LanguagePunctuationSignal[] = [];
   let offset = 0;
   for (const char of text) {
-    const kind = classify(char, selected);
+    const kind = classify(text, offset, char, selected);
     if (kind !== null) {
       if (signals.length >= maxSignals) return fail("signal-budget-exceeded", "El bloque supera el máximo de señales de puntuación.", startUtf16 + offset);
+      const terminalKind = kind === "sentence-terminal" || kind === "question-mark" || kind === "exclamation-mark";
+      let sentenceBoundaryCandidate = false;
+      let suppressionReason: LanguagePunctuationSignal["suppressionReason"];
+      if (terminalKind) {
+        sentenceBoundaryCandidate = sentenceBoundaryAllowed(text, offset, char.length, selected);
+        if (!sentenceBoundaryCandidate) suppressionReason = "missing-boundary-spacing";
+      } else if (kind === "pause-or-abbreviation") {
+        suppressionReason = "known-abbreviation";
+      } else if (kind === "decimal-separator") {
+        suppressionReason = "decimal-number";
+      }
       const signal = Object.freeze({
         index: signals.length,
         text: char,
         startUtf16: startUtf16 + offset,
         endUtf16: startUtf16 + offset + char.length,
         kind,
-        sentenceBoundaryCandidate: kind === "sentence-terminal" || kind === "question-mark" || kind === "exclamation-mark"
+        sentenceBoundaryCandidate,
+        ...(suppressionReason === undefined ? {} : { suppressionReason })
       });
       signals.push(signal);
       counts[kind]++;

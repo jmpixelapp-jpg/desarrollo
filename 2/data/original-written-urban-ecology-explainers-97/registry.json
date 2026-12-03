@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "datasetId": "AREA2-DATA133-ORIGINAL-URBAN-ECOLOGY-EXPLAINERS-97",
+  "datasetId": "AREA2-DATA134-ORIGINAL-URBAN-ECOLOGY-EXPLAINERS-97",
   "datasetTitle": "97 explicadores originales de ecología urbana y observación comunitaria",
   "createdAt": "2026-12-03",
   "baseLanguageCount": 30,
@@ -10,7 +10,7 @@
   "documentCount": 97,
   "documentsPerTargetTag": 1,
   "genreFamily": "literary-corpus",
-  "genre": "original-urban-ecology-explainer-133",
+  "genre": "original-urban-ecology-explainer-134",
   "targetTags": [
     "en",
     "en-US",

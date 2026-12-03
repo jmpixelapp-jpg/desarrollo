@@ -30,3 +30,21 @@ El test de integración recorre los documentos CJK reales del repositorio y exig
 
 Este auditor no añade palabras al léxico, no reescribe textos, no marca documentos como gold y no declara validación nativa/dialectal. Los límites de palabra de ICU son señales para investigación, no segmentación morfológica certificada. La interpretación narrativa sigue separada de la adquisición.
 
+## Resultado medido en 412 escritos reales
+
+CI Area 2-3 [47074912358](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074912358) y transversal [47074912363](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074912363), ambos success. La prueba recorrió 282 documentos zh, 65 ja y 65 th; no hubo documentos parciales ni offsets fuente inconsistentes.
+
+| Idioma | Tramos no resueltos | Grafemas no resueltos | Por 1.000 grafemas | Tramos completamente cubiertos por palabras ICU | Cubiertos por más de una palabra | Parcialmente cubiertos |
+|---|---:|---:|---:|---:|---:|---:|
+| zh | 5.017 | 26.005 | 718,35 | 4.251 (84,7 %) | 3.169 | 766 |
+| ja | 2.340 | 6.574 | 610,97 | 2.054 (87,8 %) | 894 | 286 |
+| th | 1.402 | 12.889 | 772,54 | 1.177 (84,0 %) | 859 | 225 |
+
+El auditor no encontró tramos sin ninguna palabra ICU solapada (0 uncovered en los tres idiomas). Esto **no** significa que cada palabra ICU sea una unidad morfológica correcta: el resultado solo demuestra que el segmento puede cubrirse con tokens de palabra del segmentador ICU sin perder offsets. La cobertura completa de varios tokens es especialmente frecuente, por lo que el siguiente experimento conserva por separado los segmentos completos y no los interpreta como una sola palabra ni como gold.
+
+Distribución de longitudes:
+- zh: 631 tramos de 1 grafema; 940 de 2; 1.086 de 3–4; 1.443 de 5–8; 869 de 9–16; 48 de 17 o más.
+- ja: 471 de 1; 795 de 2; 750 de 3–4; 304 de 5–8; 20 de 9–16; ninguno de 17 o más.
+- th: 49 de 1; 132 de 2; 224 de 3–4; 384 de 5–8; 434 de 9–16; 179 de 17 o más.
+
+Los informes y diagnósticos excluyen superficies fuente, IDs y hashes. Las cantidades anteriores son reproducibles en la suite del repositorio.

@@ -211,8 +211,8 @@ export async function extractCommonVoiceValidatedSentencesArchive(archivePath, {
     if (state === "data" || state === "padding" || (state === "header" && pending.length > 0)) {
       throw new Error("Archivo tar.gz truncado antes de completar un miembro o cabecera.");
     }
-    if (state !== "end" || endPaddingBytes < 512) {
-      throw new Error("El archivo tar no contiene los dos bloques de fin obligatorios.");
+    if (state !== "end" || endPaddingBytes < 512 || endPaddingBytes % 512 !== 0) {
+      throw new Error("El archivo tar no contiene bloques de fin completos y alineados.");
     }
     if (!found || !extractedEntryPath || extractedBytes < 1) {
       throw new Error("No se encontró " + TARGET_FILENAME + " dentro de la carpeta locale " + locale + ".");

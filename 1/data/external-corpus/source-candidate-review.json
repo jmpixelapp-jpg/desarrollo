@@ -1,13 +1,14 @@
 {
   "schemaVersion": "external-corpus-candidate-review/1.0.0",
-  "reviewedAt": "2026-12-02",
+  "reviewedAt": "2026-12-03",
   "purpose": "training-only",
   "status": "candidate-metadata-only-no-acquisition",
   "rules": [
     "A provider's CC0 label for a corpus package or database compilation is not proof that every underlying web text is public domain or licensed for model training.",
     "Do not download or train on HPLT web texts until source-level rights, permitted use, robots/crawl conditions, privacy and takedown status can be filtered and audited.",
     "Do not treat large package size or word count as usable/approved text volume.",
-    "Do not put corpus archives, extracts, manifests containing private data, or derived training data in Git."
+    "Do not put corpus archives, extracts, manifests containing private data, or derived training data in Git.",
+    "HPLT v3.0 is a newer candidate for Tamil and Urdu than v2.0, but its CC0 grant covers packaging only; it does not establish rights to the source texts. Keep both target-language candidates blocked until source-level rights and privacy filters are demonstrated."
   ],
   "candidates": [
     {
@@ -156,6 +157,82 @@
       "notes": [
         "Do not use the speaker recordings for this text-corpus work.",
         "Source listing states that text/audio were not post-processed or validated; the text should not be treated as gold."
+      ]
+    },
+    {
+      "candidateId": "hplt-v3-ta",
+      "source": "HPLT Monolingual Datasets 3.0",
+      "sourceVersion": "3.0 (July 2025)",
+      "projectLanguageBase": "ta",
+      "sourceLocale": "tam_Taml",
+      "language": "Tamil (Tamil script)",
+      "packageLicense": "CC0-1.0 packaging only",
+      "underlyingTextRights": "HPLT states it does not own the source texts and CC0 covers only the dataset packaging. Individual source-document rights are not granted or warranted; verify applicable rights, privacy, robots conditions and takedown state before any ingestion.",
+      "sourceFamilies": [
+        "Common Crawl",
+        "Internet Archive"
+      ],
+      "format": "Zstandard-compressed JSONLines with document text and metadata",
+      "sortedArchiveSize": "17.94 GB",
+      "documents": "11.27M",
+      "tokens": "9.03B",
+      "characters": "32.73B",
+      "segments": "205.22M",
+      "registerLabels": true,
+      "metadataUsefulForAudit": [
+        "source URL",
+        "crawl provenance",
+        "document timestamp",
+        "language predictions and probabilities",
+        "PII annotation",
+        "quality score",
+        "filter status"
+      ],
+      "url": "https://hplt-project.org/datasets/v3.0",
+      "languageMapUrl": "https://data.hplt-project.org/three/sorted/tam_Taml.map",
+      "status": "blocked-until-source-rights-pii-robots-and-takedown-audit",
+      "notes": [
+        "HPLT v3.0 is preferable to the superseded v2.0 package for this source candidate.",
+        "Reported archive volume and token counts are provider metadata, not records approved or acquired by this project.",
+        "Only source documents with defensible rights and privacy screening may proceed to a separate importer."
+      ]
+    },
+    {
+      "candidateId": "hplt-v3-ur",
+      "source": "HPLT Monolingual Datasets 3.0",
+      "sourceVersion": "3.0 (July 2025)",
+      "projectLanguageBase": "ur",
+      "sourceLocale": "urd_Arab",
+      "language": "Urdu (Arabic script)",
+      "packageLicense": "CC0-1.0 packaging only",
+      "underlyingTextRights": "HPLT states it does not own the source texts and CC0 covers only the dataset packaging. Individual source-document rights are not granted or warranted; verify applicable rights, privacy, robots conditions and takedown state before any ingestion.",
+      "sourceFamilies": [
+        "Common Crawl",
+        "Internet Archive"
+      ],
+      "format": "Zstandard-compressed JSONLines with document text and metadata",
+      "sortedArchiveSize": "10.05 GB",
+      "documents": "7.21M",
+      "tokens": "6.13B",
+      "characters": "19.25B",
+      "segments": "96.12M",
+      "registerLabels": true,
+      "metadataUsefulForAudit": [
+        "source URL",
+        "crawl provenance",
+        "document timestamp",
+        "language predictions and probabilities",
+        "PII annotation",
+        "quality score",
+        "filter status"
+      ],
+      "url": "https://hplt-project.org/datasets/v3.0",
+      "languageMapUrl": "https://data.hplt-project.org/three/sorted/urd_Arab.map",
+      "status": "blocked-until-source-rights-pii-robots-and-takedown-audit",
+      "notes": [
+        "HPLT v3.0 is preferable to the superseded v2.0 package for this source candidate.",
+        "Reported archive volume and token counts are provider metadata, not records approved or acquired by this project.",
+        "Only source documents with defensible rights and privacy screening may proceed to a separate importer."
       ]
     }
   ]

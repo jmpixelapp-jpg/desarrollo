@@ -59,7 +59,7 @@ La auditoría expone `balanced`, cantidad de controles, marcas, parejas y contad
 
 **Límite:** esta auditoría no implementa las reglas completas UAX #9, no calcula niveles bidi, no resuelve runs, no reordena texto y no certifica renderizado. No usarla para presentación visual ni normalización. Se mantiene `method=first-strong-script-heuristic` y su limitación original.
 
-#### Detección adicional de sobreescrituras — motor 0.2.0
+#### Detección adicional de sobreescrituras — motor 0.2.1
 
 El perfil identifica de forma separada los controles `LRO` (U+202D) y `RLO` (U+202E), que fuerzan una sobreescritura direccional explícita:
 
@@ -147,7 +147,7 @@ Se amplió el test runtime-30-integration.test.mjs con un recorrido que construy
 El workflow global volvió a fallar en el typecheck de Carpeta 3; pruebas posteriores de Área 3 e integración entre áreas quedaron omitidas. Esto no cambia el resultado observado de Área 1 ni cierra RUNTIME-30.
 
 
-## Motor bidi 0.2.0 — controles de sobreescritura LRO/RLO
+## Motor bidi 0.2.1 — controles de sobreescritura e incidencias acotadas
 
 La salida `direction.controlAudit` distingue los controles de sobreescritura explícita de la validez estructural de la pila:
 
@@ -158,6 +158,11 @@ La salida `direction.controlAudit` distingue los controles de sobreescritura exp
 
 El runtime público propaga `bidi-directional-overrides:<nodeId>` al nivel del documento. No se reordena ni modifica el texto. No implementa UAX #9, niveles, runs, renderizado ni veredicto de intención maliciosa.
 
+Las incidencias estructurales también están acotadas por `MAX_UNICODE_BIDI_CONTROL_ISSUES = 1_024`: `issues` conserva hasta 1.024 ubicaciones, `issueCount` conserva el total exacto y `omittedIssueCount` informa cuántas ubicaciones no se retuvieron. `balanced` se calcula con el total, nunca con la lista truncada. Así, miles de PDF/PDI sin pareja o aperturas sin cierre no producen una salida ilimitada ni aparentan estar equilibrados.
+
 También se verifica `source-offset-overflow` antes de producir spans en los analizadores que aceptan offsets absolutos. El perfil base, puntuación, candidatos léxicos y evidencia por oración rechazan rangos que excedan `Number.MAX_SAFE_INTEGER`.
 
 CI: [Área 1 #47207828215](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47207828215) y [integración #47207828220](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47207828220), `af1e0f65dabc5beee87cec9e3923051a6ef97331`: Área 1 2.119/2.119, Área 2 1.167/1.167, Área 3 2.498/2.498 e integración 23/23; todas las etapas en success.
+
+
+CI de la ampliación 0.2.1 y API pública 0.6.4: [Área 1 #47208706712](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47208706712) y [Cross-area #47208706693](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47208706693), revisión `68e359c0f7c31654a8812d828943b81b0a71f05e`, ambas en **success**. Área 1 2.120/2.120, Área 2 1.172/1.172, Área 3 2.499/2.499 e integración real 23/23, cero fallos.

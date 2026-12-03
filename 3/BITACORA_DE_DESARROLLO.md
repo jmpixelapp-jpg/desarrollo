@@ -1987,3 +1987,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - El barrido descarta conectores anteriores a la unidad actual, detiene la búsqueda al alcanzar el inicio de la siguiente unidad y conserva solo los conectores completamente contenidos en la unidad. Los candidatos que cruzan límites siguen sin promoverse a fragmentos de cláusula.
 - Se añadió una regresión de 1.000 unidades, cada una con un conector causal, que comprueba cantidad, aislamiento por unidad y fragmentos laterales.
 - Se conserva la etiqueta de hipótesis de fragmentación; no se interpreta causalidad ni se construyen cláusulas. La optimización y su prueba están registradas; ejecución de suite y CI aún pendientes.
+
+### 2026-12-03 — Integridad de composición documental y puentes de participantes
+
+- Se endureció el ledger de interpretación documental para rechazar identificadores duplicados de menciones de entidad, enlaces evento-dependencia y relaciones de cláusula antes de componer la salida. Esto evita inflar recuentos y ocultar colisiones de anotación.
+- Se endureció el puente evento-participante para rechazar identificadores de relación de dependencia duplicados antes del emparejamiento exacto por entidad y evidencia.
+- Se añadieron pruebas de regresión para los cuatro casos de duplicación.
+- Límite de verificación: los cambios y pruebas quedaron registrados en la rama; no se obtuvo ejecución de CI para estos commits, por lo que las pruebas no se declaran ejecutadas ni aprobadas. El PR #88 continúa con estado de integración no resuelto.

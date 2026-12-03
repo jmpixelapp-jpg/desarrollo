@@ -1146,6 +1146,8 @@ test("multilingual-document-understanding-batch executes explicitly requested ch
   assert.equal(result.data.data.reports[0].documentId,"chapter-es");
   assert.equal(result.data.data.reports[1].documentId,"chapter-en");
   assert.ok(result.data.data.byLanguage.es.pronounReferenceCandidates>0);
+  assert.ok(result.data.data.byLanguage.es.narrativeEventCandidates>0);
+  assert.ok(result.data.data.byLanguage.en.narrativeSentences>0);
   assert.ok(result.data.data.byLanguage.en.connectiveCandidates>0);
   assert.equal(documents[0].text,'Ana dijo: “Ella no puede volver porque llueve”.');
 });
@@ -1184,5 +1186,6 @@ test("batch engine analyzes one explicitly identified document for each target l
   assert.equal(result.data.data.languageCount,30);
   for (const language of languages) {
     assert.equal(result.data.data.byLanguage[language].documents,1,language);
+    assert.ok(result.data.data.byLanguage[language].narrativeSentences>=0,language);
   }
 });

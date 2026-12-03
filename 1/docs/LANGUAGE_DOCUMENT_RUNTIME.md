@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0  
+**Versión de contrato:** 1.0.0 · **Motor:** 0.2.0  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
@@ -56,21 +56,21 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | Estructura documental y modelo canónico | Implementada |
 | Perfil genérico de scripts y auditoría estructural bidi | Implementada parcialmente |
 | Grafemas | Host-backed: `Intl.Segmenter` / ICU-CLDR |
-| Palabras | Host-backed: `Intl.Segmenter` / ICU-CLDR por locale |
-| Oraciones | Host-backed: `Intl.Segmenter` / ICU-CLDR por locale |
-| Reglas propias de palabras/abreviaturas por cada idioma | Pendientes |
+| Palabras | Tokenizador ortográfico propio para 27/30 bases; ICU/CLDR en zh, ja, th |
+| Oraciones | Límites candidatos propios basados en las 30 políticas de puntuación |
+| Morfología, clíticos y compuestos | No implementados por el tokenizador ortográfico |
 | Señales candidatas de puntuación por idioma base | Implementadas; aún pendientes de revisión competente por variante |
 | Detección automática de idioma/variante | No implementada |
 | Morfología, sintaxis, cláusulas, diálogo | No implementadas |
 | UBA visual, transliteración, traducción | No implementadas |
 
-El runtime ejecuta el flujo completo para los locales base del catálogo, pero la segmentación lingüística está delegada al ICU/CLDR del host. No debe describirse como un algoritmo propio por idioma ni como paridad garantizada entre Node, navegador, Android WebView y Electron. Las capacidades específicas pendientes se mantienen visibles en cada resultado.
+El runtime ejecuta el flujo completo para los 30 idiomas base. Los grafemas siguen host-backed; las palabras usan tokenización ortográfica propia para las 27 bases con separación por espacios y conservan ICU/CLDR para chino, japonés y tailandés; las oraciones usan límites candidatos de puntuación propios para las 30 bases. La identidad del backend se incluye en la salida y puede ser híbrida para documentos mixed. Esto no equivale a morfología ni a segmentación léxica gold; tampoco garantiza paridad entre Node, navegador, Android WebView y Electron.
 
 ## Puntuación candidata por locale — actualización RUNTIME-30
 
 El runtime ahora ejecuta `analyzeLanguagePunctuation` en cada bloque terminal. Hay políticas candidatas explícitas para las 30 lenguas base, con clases de terminación, interrogación, exclamación, delimitadores, separadores de cláusula y algunas señales de pausa/abreviatura. La salida conserva el texto y aporta spans UTF-16 absolutos por señal.
 
-No es un formateador ni un parser completo de oraciones. Las señales son reglas internas candidatas, no normas certificadas; requieren revisión por idioma y variante, sobre todo donde una grafía se usa con funciones distintas o la puntuación depende del registro. La segmentación de oraciones sigue siendo host-backed ICU/CLDR y no se reemplaza por este analizador.
+No es un formateador ni un parser completo de oraciones. Las señales son reglas internas candidatas, no normas certificadas; requieren revisión por idioma y variante, sobre todo donde una grafía se usa con funciones distintas o la puntuación depende del registro. La segmentación de oraciones ahora usa el motor propio de límites candidatos; no es un parser completo ni una norma lingüística certificada.
 
 Ver `src/language-punctuation-policy.ts`, prueba `tests/language-punctuation-policy.test.mjs` y comando `npm run verify:language-punctuation`.
 
@@ -130,3 +130,15 @@ La prueba pública ahora recorre las cuatro lenguas base RTL del catálogo: **á
 CI Área 1 [#47057126630](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47057126630), commit `a88825eca1a6d51821f0db5e0dc64dcd6512f510`: build/type-check PASS; prueba 700 PASS; suite completa **1.904/1.904**, 0 fallos.
 
 Esto valida únicamente la auditoría estructural de controles explícitos. No implementa ni certifica UAX #9, dirección visual, selección de idioma a partir de escritura, renderizado RTL ni paridad tipográfica entre plataformas.
+
+
+## Motores de segmentación propios — 2026-12-03
+
+- processLanguageDocument conserva su flujo de lectura, modelo canónico, escritura, puntuación y segmentación integrado.
+- Word: tokenizador ortográfico propio en 27 idiomas base; zh, ja y th usan Intl.Segmenter/ICU-CLDR.
+- Sentence: motor propio basado en candidatos de las 30 políticas de puntuación; pruebas sistemáticas con una secuencia de dos oraciones por política.
+- Grapheme: sigue host-backed. Se mantienen intactos el texto y los offsets UTF-16; el motor declara su backend real, incluido el híbrido.
+
+CI Área 1 #47059268628: success, type-check/build y 1.912/1.912. Integración cruzada #47059268648: success; Área 1 1.912/1.912, Área 2 1.110/1.110, Área 3 2.303/2.303 e integración real 23/23.
+
+El resultado valida comportamiento técnico en CI con fixtures; no valida dialectos regionales, morfología, sintaxis, semántica, calidad gold ni hosts Android/Electron/macOS/Windows. RUNTIME-30 permanece en progreso.

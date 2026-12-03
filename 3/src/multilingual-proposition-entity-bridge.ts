@@ -38,9 +38,9 @@ export function bridgeMultilingualPropositionsToEntities(input:{
  readonly mentions:readonly PropositionEntityMentionAnnotation[];
 }):PropositionEntityBridgeReport{
  const s=input?.snapshot,g=input?.graph,frames=input?.frames,mentions=input?.mentions;
- if(!s||!g||!Array.isArray(frames)||!Array.isArray(mentions))throw new TypeError("Snapshot, grafo, marcos y menciones son obligatorios.");
+ if(!s||!g||!Array.isArray(frames)||!Array.isArray(mentions)||!Array.isArray(g.propositionIds))throw new TypeError("Snapshot, grafo, marcos y menciones son obligatorios.");
  if(g.version!=="0.1.0"||g.projectId!==s.projectId||g.documentId!==s.documentId||g.revision!==s.revision)throw new RangeError("El grafo no corresponde al snapshot.");
- if(typeof s.text!=="string"||s.text.length>2_000_000||frames.length>20_000||mentions.length>100_000)
+ if(typeof s.text!=="string"||s.text.length>2_000_000||frames.length>20_000||g.propositionIds.length>20_000||mentions.length>100_000)
   throw new RangeError("El puente de entidades supera el límite de 2.000.000 unidades UTF-16, 20.000 marcos o 100.000 menciones.");
  const frameMap=new Map(frames.map(f=>[f.propositionId,f]));
  if(frameMap.size!==frames.length)throw new TypeError("Cada proposición debe tener un marco único.");
@@ -63,7 +63,7 @@ export function bridgeMultilingualPropositionsToEntities(input:{
   if(m.annotationOrigin==="synthetic-test")syntheticMentions++;else humanAuthoredMentions++;
   findings.push(Object.freeze({...m,evidence:Object.freeze({...m.evidence}),entityLinkStatus:"explicit-id-only"}));
  }
- const entityContexts=[...entityMap.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([entityId,value])=>
+ const entityContexts=[...entityMap.entries()].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([entityId,value])=>
   Object.freeze({entityId,propositionIds:Object.freeze([...value.propositions].sort()),mentionIds:Object.freeze([...value.mentions].sort())}));
  const crossPropositionEntityIds=entityContexts.filter(x=>x.propositionIds.length>1).map(x=>x.entityId);
  return Object.freeze({version:MULTILINGUAL_PROPOSITION_ENTITY_BRIDGE_VERSION,projectId:s.projectId,documentId:s.documentId,revision:s.revision,

@@ -2260,3 +2260,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se revisó el log de CI #4609: el typecheck falló por TS7006 en callbacks de `every` de síntesis de estado narrativo y comparación temporal; las 1.115 pruebas ejecutadas antes del typecheck habían pasado.
 - Se añadieron anotaciones `unknown` a los IDs y un test que demuestra que las facetas del informe son copias congeladas y no cambian si se muta la entrada después.
 - Commits: `37f55b5`, `bb03cf9`, `075c8b7`, `a41ddcb`. Validación del nuevo HEAD pendiente.
+
+### 2026-12-03 — cierre de CI #4616
+- El commit `c6ccfad` pasó typecheck, build, 2.567 pruebas de Área 3 y 24 pruebas de integración transversal.
+- El análisis automático de 90 borradores sintéticos de 30 idiomas produjo 28 candidatos de predicado, 92 candidatos de conectores y 25 candidatos de proposición; no equivale a evaluación lingüística humana.
+- El informe declara soporte de interpretación proposicional solo para inglés, español, portugués y francés; 26 códigos se abstuvieron.
+- Artefacto CI `own-language-sample-analysis`, ID `15748850256`, con retención de siete días.

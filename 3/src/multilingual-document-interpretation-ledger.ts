@@ -55,8 +55,18 @@ export function buildMultilingualAnnotationCompletionQueue(ledger:MultilingualDo
    throw new RangeError("El ledger contiene IDs de proposición vacíos o duplicados.");
   seen.add(proposition.propositionId);
   if(!Array.isArray(proposition.missingAnnotationChannels)||!proposition.evidence||
-   proposition.evidence.projectId!==ledger.projectId||proposition.evidence.documentId!==ledger.documentId||proposition.evidence.revision!==ledger.revision)
+   proposition.evidence.projectId!==ledger.projectId||proposition.evidence.documentId!==ledger.documentId||proposition.evidence.revision!==ledger.revision||
+   !Number.isSafeInteger(proposition.evidence.start)||!Number.isSafeInteger(proposition.evidence.end)||proposition.evidence.start<0||
+   proposition.evidence.end<=proposition.evidence.start||typeof proposition.evidence.excerpt!=="string"||!proposition.annotationCoverage||
+   proposition.annotationCoverage.predicateFrame!==true)
    throw new TypeError("La evidencia o los canales pendientes no pertenecen al ledger.");
+  const coverageKey:Record<MultilingualAnnotationChannel,keyof DocumentInterpretationProposition["annotationCoverage"]>={
+   "entity-mentions":"entityMentions","event-participants":"eventParticipants","clause-relations":"clauseRelations",
+   "participant-concordances":"participantConcordances","operator-pairs":"operatorPairs","operator-cues":"operatorCues"};
+  const expectedMissing=channels.filter(channel=>proposition.annotationCoverage[coverageKey[channel]]===false);
+  if(expectedMissing.length!==proposition.missingAnnotationChannels.length||
+   expectedMissing.some((channel,index)=>proposition.missingAnnotationChannels[index]!==channel))
+   throw new RangeError("Los canales pendientes no coinciden con la cobertura declarada.");
   const missing=new Set<string>();
   for(const channel of proposition.missingAnnotationChannels){
    if(!channelSet.has(channel)||missing.has(channel))throw new RangeError("Canal pendiente desconocido o duplicado.");

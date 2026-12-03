@@ -6,17 +6,21 @@ on:
     paths:
       - "1/scripts/import-common-voice-transcripts.mjs"
       - "1/scripts/import-common-voice-batch.mjs"
+      - "1/scripts/create-common-voice-batch-manifest.mjs"
       - "1/scripts/audit-common-voice-corpus.mjs"
       - "1/tests/common-voice-transcript-import.test.mjs"
       - "1/tests/common-voice-batch-import.test.mjs"
+      - "1/tests/common-voice-manifest-template.test.mjs"
       - ".github/workflows/area-1-common-voice-batch.yml"
   pull_request:
     paths:
       - "1/scripts/import-common-voice-transcripts.mjs"
       - "1/scripts/import-common-voice-batch.mjs"
+      - "1/scripts/create-common-voice-batch-manifest.mjs"
       - "1/scripts/audit-common-voice-corpus.mjs"
       - "1/tests/common-voice-transcript-import.test.mjs"
       - "1/tests/common-voice-batch-import.test.mjs"
+      - "1/tests/common-voice-manifest-template.test.mjs"
       - ".github/workflows/area-1-common-voice-batch.yml"
   workflow_dispatch:
 
@@ -43,10 +47,11 @@ jobs:
 
       - name: Run Common Voice import regression suites
         working-directory: 1
-        run: node --test tests/common-voice-transcript-import.test.mjs tests/common-voice-batch-import.test.mjs
+        run: node --test tests/common-voice-transcript-import.test.mjs tests/common-voice-batch-import.test.mjs tests/common-voice-manifest-template.test.mjs
 
       - name: Check both importer CLIs
         working-directory: 1
         run: |
           node scripts/import-common-voice-transcripts.mjs --help
           node scripts/import-common-voice-batch.mjs --help
+          node scripts/create-common-voice-batch-manifest.mjs --help

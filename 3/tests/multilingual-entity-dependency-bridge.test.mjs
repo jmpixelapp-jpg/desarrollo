@@ -43,3 +43,9 @@ test("rejects oversized entity dependency snapshots and link collections",()=>{
  const x=reports();x.snapshot.text="x".repeat(2_000_001);
  assert.throws(()=>bridgeMultilingualEntityDependencies(x),/informes compatibles/u);
 });
+
+test("orders entity dependency links by stable code-unit identity",()=>{
+ const x=reports([mention("z"),mention("A"),mention("a")],[relation("rel-z"),relation("rel-A"),relation("rel-a")]);
+ const r=bridgeMultilingualEntityDependencies(x);
+ assert.deepEqual(r.links.map(v=>v.mentionId),["A","a","z"]);
+});

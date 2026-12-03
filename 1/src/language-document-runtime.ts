@@ -19,7 +19,7 @@ import {
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.1.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.2.0" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -69,8 +69,8 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly punctuationRules: "implemented-candidate-rules";
   readonly bidiControlAudit: "implemented-structural-only";
   readonly graphemeSegmentation: "host-backed-icu-cldr";
-  readonly wordSegmentation: "host-backed-icu-cldr-locale";
-  readonly sentenceSegmentation: "host-backed-icu-cldr-locale";
+  readonly wordSegmentation: "project-owned-whitespace-tokenizer-with-host-fallback-for-zh-ja-th";
+  readonly sentenceSegmentation: "project-owned-punctuation-candidate-boundaries";
   readonly automaticLanguageDetection: "not-implemented";
   readonly morphology: "not-implemented";
   readonly syntax: "not-implemented";
@@ -167,8 +167,8 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   punctuationRules: "implemented-candidate-rules",
   bidiControlAudit: "implemented-structural-only",
   graphemeSegmentation: "host-backed-icu-cldr",
-  wordSegmentation: "host-backed-icu-cldr-locale",
-  sentenceSegmentation: "host-backed-icu-cldr-locale",
+  wordSegmentation: "project-owned-whitespace-tokenizer-with-host-fallback-for-zh-ja-th",
+  sentenceSegmentation: "project-owned-punctuation-candidate-boundaries",
   automaticLanguageDetection: "not-implemented",
   morphology: "not-implemented",
   syntax: "not-implemented",
@@ -180,8 +180,8 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
 
 const LIMITATIONS = Object.freeze([
   "El idioma/variante se declara explícitamente; este runtime no los detecta desde el texto.",
-  "Grafemas, palabras y oraciones se segmentan mediante Intl.Segmenter del host y dependen de ICU/CLDR.",
-  "La segmentación de palabras/oraciones no incorpora todavía reglas morfológicas, abreviaturas ni puntuación propias de cada idioma.",
+  "Grafemas y palabras de chino, japonés y tailandés dependen de Intl.Segmenter/ICU-CLDR; los demás límites de palabra y los candidatos de oración usan motores propios conservadores.",
+  "El tokenizador propio delimita unidades ortográficas, no morfemas, clíticos ni compuestos; las reglas candidatas de oración aún requieren revisión competente por idioma/variante.",
   "El perfil de escritura usa propiedades Unicode genéricas; una escritura inesperada se informa como mezcla y no cambia la identidad lingüística declarada.",
   "La auditoría bidi es estructural y no implementa UAX #9 ni reordena visualmente el texto.",
   "No se ejecutan análisis morfológico, sintáctico, semántico, literario, traducción ni transliteración."

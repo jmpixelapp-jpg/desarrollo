@@ -58,7 +58,8 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | Grafemas | Host-backed: `Intl.Segmenter` / ICU-CLDR |
 | Palabras | Host-backed: `Intl.Segmenter` / ICU-CLDR por locale |
 | Oraciones | Host-backed: `Intl.Segmenter` / ICU-CLDR por locale |
-| Reglas propias de palabras/abreviaturas por cada idioma | Pendientes |\n| Señales candidatas de puntuación por idioma base | Implementadas; aún pendientes de revisión competente por variante |
+| Reglas propias de palabras/abreviaturas por cada idioma | Pendientes |
+| Señales candidatas de puntuación por idioma base | Implementadas; aún pendientes de revisión competente por variante |
 | Detección automática de idioma/variante | No implementada |
 | Morfología, sintaxis, cláusulas, diálogo | No implementadas |
 | UBA visual, transliteración, traducción | No implementadas |
@@ -90,3 +91,16 @@ Ver `src/language-punctuation-policy.ts`, prueba `tests/language-punctuation-pol
 - Incluye rechazo de locales no catalogados, UTF-8 inválido, formato/limites incorrectos, offsets con emoji/combining marks, escritura mixta y Markdown estructurado.
 
 La aceptación integral RUNTIME-30 seguirá pendiente hasta incorporar y validar reglas lingüísticas propias, casos adversos y variantes regionales individualmente, y verificar la operación en los hosts/plataformas objetivo.
+
+## Validación CI — procesamiento integrado y puntuación candidata (2026-12-03)
+
+Workflow Área 1 [#47039021382](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021382), commit `0a0298b3a63ee93c3391644cd096205fccea5adb`: **success**.
+
+- Typecheck/build Área 1: PASS.
+- Suite completa Área 1: **1.852/1.852 PASS**, 0 fallos.
+- API pública `processLanguageDocument`: un caso de entrada por cada uno de los 30 idiomas base (30/30), con 90 recorridos de segmentación (grafema, palabra, oración).
+- Cada caso comprueba locale solicitado/resuelto exacto, evidencia del script, offsets UTF-16, reconstrucción del texto, cobertura y salida de escritura/puntuación.
+- Puntuación: 30 políticas candidatas, una por idioma base; 10 pruebas focalizadas para el inventario, chino/japonés, árabe/urdu/persa, hindi/bengalí, griego, español, tailandés, offsets, no mutación y rechazos.
+
+Los documentos de CI son fixtures sintéticos creados para probar el código; demuestran ejecución técnica del pipeline y no validación con manuscritos humanos, representatividad ni calidad lingüística gold. La puntuación está etiquetada como regla candidata y requiere revisión por idioma/variante.
+

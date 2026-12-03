@@ -1,4 +1,5 @@
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import { readTextDocument as read, mapByteOffsetToUtf16, mapUtf16OffsetToByte } from "../dist/index.js";
 const bytes=(...values)=>new Uint8Array(values);
@@ -86,4 +87,59 @@ test("rechaza un BOM UTF-32 que contradice una codificación UTF-16 solicitada",
   const result=read({fileName:"bom-conflict.txt",bytes:source,encoding:"utf-16le"});
   assert.equal(result.status,"rejected");
   assert.equal(result.error.code,"encoding-bom-conflict");
+});
+
+
+test("captura los bytes reales aunque subarray haya sido sobrescrito", () => {
+  const source = utf8("Actual");
+  Object.defineProperty(source, "subarray", {
+    value: () => utf8("Forged")
+  });
+  const result = read({ fileName: "snapshot.txt", bytes: source });
+  assert.equal(result.status, "complete");
+  assert.equal(result.document.text, "Actual");
+  assert.equal(result.document.byteLength, 6);
+});
+
+test("el presupuesto se comprueba con la longitud intrínseca, no con byteLength propio", () => {
+  const source = utf8("bytes");
+  Object.defineProperty(source, "byteLength", { value: 1 });
+  const result = read({ fileName: "budget.txt", bytes: source, maxBytes: 2 });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "source-byte-budget-exceeded");
+});
+
+test("acepta Uint8Array de otro realm y conserva su contenido", () => {
+  const foreign = runInNewContext('new Uint8Array([65, 66, 67])');
+  const result = read({ fileName: "foreign.txt", bytes: foreign });
+  assert.equal(result.status, "complete");
+  assert.equal(result.document.text, "ABC");
+});
+
+test("rechaza SharedArrayBuffer de otro realm", () => {
+  const foreignSharedBuffer = runInNewContext("new SharedArrayBuffer(4)");
+  const view = new Uint8Array(foreignSharedBuffer);
+  view.set(utf8("Test"));
+  const result = read({ fileName: "shared.txt", bytes: view });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "shared-byte-buffer-not-supported");
+});
+
+test("rechaza una vista cuyo ArrayBuffer ya fue desconectado", () => {
+  const detached = new Uint8Array([65, 66, 67]);
+  structuredClone(detached.buffer, { transfer: [detached.buffer] });
+  const result = read({ fileName: "detached.txt", bytes: detached });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "invalid-byte-buffer");
+});
+
+test("rechaza ArrayBuffer redimensionables cuando el host los admite", t => {
+  if (Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, "resizable")?.get === undefined) {
+    t.skip("El host no expone ArrayBuffer redimensionables.");
+    return;
+  }
+  const buffer = new ArrayBuffer(4, { maxByteLength: 8 });
+  const result = read({ fileName: "resizable.txt", bytes: new Uint8Array(buffer) });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "resizable-byte-buffer-not-supported");
 });

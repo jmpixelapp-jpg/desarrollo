@@ -155,29 +155,39 @@ export function auditNarrativeIdentityClaims(
   let equalValuePairCount = 0;
   let excludedAmbiguousPairCount = 0;
   for (const claims of groups.values()) {
-    for (let i = 0; i < claims.length; i += 1) {
-      for (let j = i + 1; j < claims.length; j += 1) {
-        const left = claims[i]!;
-        const right = claims[j]!;
-        if (left.evidence.documentId === right.evidence.documentId) continue;
-        if (left.status !== "supported" || right.status !== "supported") {
-          excludedAmbiguousPairCount += 1;
-          continue;
+    // No compares pares del mismo documento: agrupa primero por documento para
+    // que el coste del bucle coincida con el presupuesto interdocumental.
+    const byDocument = new Map<string, NarrativeIdentityClaim[]>();
+    for (const claim of claims) {
+      const documentClaims = byDocument.get(claim.evidence.documentId) ?? [];
+      documentClaims.push(claim);
+      byDocument.set(claim.evidence.documentId, documentClaims);
+    }
+    const documents = [...byDocument.values()];
+    for (let leftDocument = 0; leftDocument < documents.length; leftDocument += 1) {
+      for (let rightDocument = leftDocument + 1; rightDocument < documents.length; rightDocument += 1) {
+        for (const left of documents[leftDocument]!) {
+          for (const right of documents[rightDocument]!) {
+            if (left.status !== "supported" || right.status !== "supported") {
+              excludedAmbiguousPairCount += 1;
+              continue;
+            }
+            comparedPairCount += 1;
+            if (normalizedValue(left.assertedValue) === normalizedValue(right.assertedValue)) {
+              equalValuePairCount += 1;
+              continue;
+            }
+            conflicts.push(Object.freeze({
+              entityId: left.entityId,
+              attributeId: left.attributeId,
+              left,
+              right,
+              status: "conflict-candidate" as const,
+              reviewStatus: "requires-human-review" as const,
+              reason: "different-explicit-values-for-same-attribute" as const
+            }));
+          }
         }
-        comparedPairCount += 1;
-        if (normalizedValue(left.assertedValue) === normalizedValue(right.assertedValue)) {
-          equalValuePairCount += 1;
-          continue;
-        }
-        conflicts.push(Object.freeze({
-          entityId: left.entityId,
-          attributeId: left.attributeId,
-          left,
-          right,
-          status: "conflict-candidate" as const,
-          reviewStatus: "requires-human-review" as const,
-          reason: "different-explicit-values-for-same-attribute" as const
-        }));
       }
     }
   }
@@ -199,6 +209,7 @@ export function auditNarrativeIdentityClaims(
       "Las afirmaciones ambiguas no se comparan y no se usan para confirmar ni descartar conflictos.",
       "La ausencia de una afirmación no significa negación, cambio ni contradicción.",
       "Solo se comparan pares de documentos distintos; el orden de snapshots no implica cronología.",
+      "Las afirmaciones se agrupan por documento antes de comparar; el trabajo de comparación evita recorrer pares internos del mismo documento y queda acotado por el presupuesto interdocumental.",
       "La evidencia se valida contra el texto exacto, el proyecto, el documento y la revisión recibidos.",
       "El módulo no resuelve alias, no fusiona entidades y no infiere atributos a partir de nombres, pronombres o contexto."
     ])

@@ -127,7 +127,7 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.7.0");
+ assert.equal(r.version,"0.8.0");
  assert.equal(r.coverage,"initial-english-spanish-portuguese-proposition-candidates-with-negation-and-modality-links");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
@@ -341,4 +341,21 @@ test("preserves English modal ambiguity for a non-negated clause",()=>{
  assert.equal(r.modalFindings.length,1);
  assert.deepEqual(r.modalFindings[0].candidateReadings,["obligation"]);
  assert.equal(r.propositionCandidates.length,1);
+});
+
+test("recognizes finite forms present in the original 90-sample drafts",()=>{
+ const cases=[
+  ["La biblioteca ocupaba la antigua estación.","es","ocupaba"],
+  ["En la sala principal, la luz entraba por los ventanales.","es","entraba"],
+  ["Inés encontró un billete de tranvía.","es","encontró"],
+  ["As redes secavam junto às portas.","pt","secavam"],
+  ["Rita encontrou uma carta dentro de uma caixa.","pt","encontrou"],
+  ["Nora found a folded map inside the library book.","en","found"],
+  ["A pencilled line led from the river to a house.","en","led"],
+  ["The last lamp still needs a new wick.","en","needs"]
+ ];
+ for(const [text,language,expected] of cases){
+  const r=interpretMultilingualText(snap(text,language));
+  assert.ok(r.predicateCandidates.some(x=>x.predicateEvidence.excerpt.toLocaleLowerCase("und")===expected),language+":"+expected);
+ }
 });

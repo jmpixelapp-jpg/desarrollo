@@ -34,6 +34,24 @@ test("does not infer negation from a positive sentence",()=>{
 test("rejects unsupported languages rather than claiming multilingual coverage",()=>{
  assert.throws(()=>interpretMultilingualText(snap("Ana no viene.","fr")),/solo admite inglés.*español.*portugués/u);
 });
+test("recognizes French discontinuous ne...pas negation with exact source evidence",()=>{
+ const text="Ana ne vient pas.";
+ const r=interpretMultilingualText(snap(text,"fr"));
+ assert.equal(r.findings.length,1);
+ const f=r.findings[0];
+ assert.equal(f.status,"supported");
+ assert.equal(f.polarity,"negative");
+ assert.equal(f.ruleId,"FRENCH_DISCONTINUOUS_NE_PAS_NEGATION_V1");
+ assert.equal(f.negationEvidence.excerpt,"ne");
+ assert.equal(f.predicateEvidence.excerpt,"vient");
+ assert.equal(text.slice(f.predicateEvidence.start,f.predicateEvidence.end),"vient");
+});
+test("does not treat French ne without a postverbal pas as ordinary negation",()=>{
+ const r=interpretMultilingualText(snap("Ana ne vient.","fr"));
+ assert.equal(r.findings[0].status,"insufficient-evidence");
+ assert.equal(r.findings[0].polarity,"unresolved");
+});
+
 test("rejects malformed document snapshots",()=>{
  assert.throws(()=>interpretMultilingualText({...snap("Ana no viene."),revision:-1}),/inválido/u);
 });
@@ -122,7 +140,7 @@ test("reports Portuguese finite verb candidates with exact UTF-16 source evidenc
 });
 test("does not invent predicate candidates for unlisted forms or unsupported languages",()=>{
  assert.equal(interpretMultilingualText(snap("Ana talvez caminhe.")).predicateCandidates.length,0);
- assert.throws(()=>interpretMultilingualText(snap("Ana walks.","fr")),/solo admite inglés.*portugués/u);
+ assert.equal(interpretMultilingualText(snap("Ana walks.","fr")).predicateCandidates.length,0);
 });
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{

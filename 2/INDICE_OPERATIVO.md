@@ -7,7 +7,7 @@
 - Run inicial #47051966096 terminó **failure** en la suite general de Área 2. El rerun #47052287520, la integración transversal #47052287547 y la confirmación #47052547768/#47052547685 terminaron **success**.
 - Integración de main comprobada: #47057301468 success sobre `7366e12e0cae8458fc7c47c9c2398c330aae7094`. Consultar el run del HEAD actual antes de afirmar que commits posteriores siguen verdes.
 - Datos y ejecución: `data/original-written-oral-history-supplement-30/`, `scripts/prepare-original-oral-history-supplement-97.mjs`, `tests/original-oral-history-supplement-97.test.mjs`.
-- **Common Voice no está importado:** el catálogo de la PR #97 indica 27/30 idiomas y 29 locales, pero aún declara 0 paquetes, 0 archivos, 0 frases y 0 modelos. Tatoeba CC0 queda como fuente auxiliar privada, no como corpus propio.
+- **Common Voice no está importado:** catálogo live 29/30 idiomas base y 31 tags exactos; `no` sigue sin confirmación exacta. Siguen en 0 los paquetes descargados, archivos locales, frases y modelos. Tatoeba CC0 permanece como fuente auxiliar privada, no como corpus propio.
 - Procedencia: asistida por IA; no humana certificada, no gold, no revisión dialectal nativa; DATA-105 sigue fuera de DATA-30 y no cambia gates.
 
 ---

@@ -60,3 +60,4 @@ test("does not promote cross-category ambiguous puede to a negation-modality com
  assert.equal(r.counts.negationOnly,1);
  assert.equal(r.counts.modalityOnly,0);
 });
+test("caps Cartesian operator cooccurrence expansion before allocating pair records",()=>{const s=snap("no debe ".repeat(320));assert.throws(()=>auditMultilingualPropositionOperators({snapshot:s,scopes:[{propositionId:"large",scopeEvidence:ev(s,0,s.text.length)}]}),/límite de 100\.000/u);});

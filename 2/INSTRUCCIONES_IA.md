@@ -1,3 +1,16 @@
+# CONTINUIDAD ACTIVA — DATA-103 / DATA-104 / DATA-78.4 (3 de diciembre de 2026)
+
+PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95
+Prioridad propietaria: adquisición ejecutable de escritos en 30 idiomas y 97 tags dentro de 2/. No adelantar interpretación narrativa ni modificar otras áreas.
+
+- DATA-103: 30 escritos originales base, 30/30 completos, 0 parciales, 0 mismatch; Área 2 1.104/1.104 y Área 2→3 16/16 en CI #47047072306. Métricas: 21.026 codepoints, 20.077 grafemas, 7.058 unidades, 741 grafemas no resueltos (zh 178, ja 184, th 379).
+- DATA-104: 67 escritos regionales, uno por cada tag no base de los 97; preflight de contenido 67/67 únicos, tres párrafos, 246 codepoints mínimos por escrito. Preparador ejecuta acquireSourceText y deduplica DATA-30 / DATA-92–103. CI de adquisición y su test regional específico pendiente.
+- Minero CJK consume DATA-103 y DATA-104. Test actualizado espera 399 documentos CJK (273 zh, 63 ja, 63 th), partición documental SHA-256, sin inserción automática al léxico. Validar en CI antes de marcarlo cerrado.
+- DATA-78.4: intake real Tatoeba CC0 con 86.952 registros aceptados, 20/30 idiomas con filas y cinco perfiles n-grama auxiliares entrenados. Precisión top-1 98,0827 % únicamente en 8.658 ejemplos holdout de esos cinco perfiles; no es exactitud del motor completo.
+
+Procedencia obligatoria: DATA-103 y DATA-104 son escritos originales asistidos por IA, no textos humanos certificados ni gold. Tatoeba es entrenamiento externo auxiliar, aislado del corpus propio, QA y producto. No elevar gates ni declarar cobertura humana o comprensión semántica.
+
+---
 # CONTINUIDAD ACTIVA — DATA-103 y DATA-78.4 (3 de diciembre de 2026)
 
 PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95

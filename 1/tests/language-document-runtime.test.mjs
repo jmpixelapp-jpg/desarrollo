@@ -761,6 +761,7 @@ test("RUNTIME-30 preserva documentos zh/ja/th como partial cuando falta ICU y no
     Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
     for (const sample of samplesWithoutWhitespace) {
       const result = run(sample);
+      assert.equal(result.engineVersion, "0.5.0", sample.tag + ": runtime engine version");
       assert.equal(result.status, "partial", sample.tag + ": explicit partial, not invented words");
       assert.equal(result.source.reconstructionExact, true, sample.tag + ": exact source");
       assert.equal(result.document.text, sample.text, sample.tag + ": source retained");

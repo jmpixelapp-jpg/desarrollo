@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mineCjkResidualNgramCandidates,stableDocumentBucket,isCjkNgramCandidateAllowed,buildCjkWordBoundaryCandidates,runCjkResidualMiner} from "../scripts/mine-cjk-residual-candidates.mjs";
+import {mineCjkResidualNgramCandidates,stableDocumentBucket,isCjkNgramCandidateAllowed,buildCjkWordBoundaryCandidates,buildCjkWordBoundaryCandidateSpans,runCjkResidualMiner} from "../scripts/mine-cjk-residual-candidates.mjs";
 
 test("la partición documental SHA-256 es determinista",()=>{
  assert.equal(stableDocumentBucket("doc-cjk-17"),stableDocumentBucket("doc-cjk-17"));
@@ -53,6 +53,16 @@ test("aplica filtros específicos para conectores chinos, kana gramaticales y fr
 });
 
 
+test("conserva offsets UTF-16 exactos para cada candidato alineado con límites de palabra",()=>{
+ const text="志愿者在图书馆整理资料，下一位工作人员负责保管。";
+ const spans=buildCjkWordBoundaryCandidateSpans("zh",text);
+ assert.ok(spans.some(item=>item.surface==="志愿者"&&item.start===0&&item.end===3));
+ assert.ok(spans.some(item=>item.surface==="图书馆"&&item.start===4&&item.end===7));
+ assert.ok(spans.every(item=>text.slice(item.start,item.end)===item.surface));
+ const jaText="図書館の保管担当者は資料を整理して日付を記入する。";
+ const ja=buildCjkWordBoundaryCandidateSpans("ja",jaText);
+ assert.ok(ja.some(item=>item.surface==="担当者"&&item.start===4&&item.end===9));
+});
 test("solo admite superficies CJK alineadas con límites de palabra del texto de origen",()=>{
  const zh=buildCjkWordBoundaryCandidates("zh","志愿者在图书馆整理资料，下一位工作人员负责保管。");
  assert.equal(zh.has("志愿者"),true);

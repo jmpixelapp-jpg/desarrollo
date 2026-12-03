@@ -12,6 +12,10 @@ import { importCommonVoice, parseOptions } from "./import-common-voice-transcrip
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
+const REPOSITORY_ROOT = path.resolve(PROJECT_DIRECTORY, "..");
+const PRIVATE_ACQUIRED_DIRECTORY = path.join(
+  PROJECT_DIRECTORY, "data", "external-corpus", "acquired"
+);
 const DEFAULT_CATALOG_PATH = path.join(
   PROJECT_DIRECTORY, "data", "external-corpus", "common-voice-v27-availability.json"
 );
@@ -23,6 +27,12 @@ const RELEASE = "27.0";
 const LICENSE = "CC0-1.0";
 const DATASET_ID = /^[a-z0-9]{25}$/u;
 const SHA256 = (value) => createHash("sha256").update(value).digest("hex");
+
+function isPathWithin(parentPath, candidatePath) {
+  const relative = path.relative(parentPath, candidatePath);
+  return relative === "" ||
+    (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(".." + path.sep));
+}
 
 export function parseBatchOptions(args) {
   const values = new Map();
@@ -165,6 +175,11 @@ export async function importCommonVoiceBatch(options, dependencies = {}) {
   if (!options || options.help || !options.manifestPath) {
     throw new TypeError("Se requieren opciones válidas de importación por lote.");
   }
+  const outputDirectory = path.resolve(options.outputDirectory ?? DEFAULT_OUTPUT_DIRECTORY);
+  if (isPathWithin(REPOSITORY_ROOT, outputDirectory) &&
+      !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, outputDirectory)) {
+    throw new TypeError("Las salidas con datos de entrenamiento dentro del repositorio solo pueden guardarse bajo data/external-corpus/acquired/; se recomienda una raíz privada externa.");
+  }
   const manifestText = await readFile(options.manifestPath, "utf8");
   const manifest = JSON.parse(manifestText);
   const catalog = await readCatalog(dependencies);
@@ -177,10 +192,10 @@ export async function importCommonVoiceBatch(options, dependencies = {}) {
   }
   const dateStamp = options.capturedAt.slice(0, 10);
   const receiptName = "common-voice-v27-batch-" + dateStamp + ".receipt.json";
-  const receiptPath = path.join(options.outputDirectory, receiptName);
+  const receiptPath = path.join(outputDirectory, receiptName);
   const expectedOutputs = datasets.flatMap((item) => [
-    path.join(options.outputDirectory, "common-voice-" + item.languageBase + "-27.0-" + dateStamp + ".training.jsonl"),
-    path.join(options.outputDirectory, "common-voice-" + item.languageBase + "-27.0-" + dateStamp + ".summary.json")
+    path.join(outputDirectory, "common-voice-" + item.languageBase + "-27.0-" + dateStamp + ".training.jsonl"),
+    path.join(outputDirectory, "common-voice-" + item.languageBase + "-27.0-" + dateStamp + ".summary.json")
   ]);
   if (!options.overwrite) {
     for (const existingPath of [...expectedOutputs, receiptPath]) {

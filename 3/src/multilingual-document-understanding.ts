@@ -370,6 +370,8 @@ export function understandMultilingualDocument(
       "La cronología local conserva solo relaciones temporales candidatas; no establece fechas absolutas ni causalidad.",
       "Las menciones de entidad se reciben del productor upstream y se enlazan solo por coaparición en la misma oración; los roles semánticos no se evalúan.",
       "Los fragmentos causales vinculan conectores con fragmentos y candidatos verbales, pero no confirman cláusulas, predicados ni relaciones causa-efecto.",
+      "La atribución de hablantes usa coaparición, orden lineal y señales de habla; cada hablante permanece como candidato no confirmado.",
+      "La concordancia entre hablante y antecedentes pronominales solo aporta contexto; no resuelve correferencia, destinatario ni identidad de personaje.",
       "El grafo contextual integra temporalidad y coapariciones sin resolver correferencia, identidad, causalidad real ni coherencia de trama.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",
       "La cobertura de 30 códigos y las pruebas sintéticas no acreditan precisión lingüística o comprensión humana en los 30 idiomas."

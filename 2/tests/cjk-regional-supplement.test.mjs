@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {dirname,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {loadArea2SourceCorpusTargetCatalog} from "../scripts/source-corpus-target-catalog.mjs";
+import {prepareCjkRegionalSupplement} from "../scripts/prepare-cjk-regional-supplement.mjs";
+const DIR=dirname(fileURLToPath(import.meta.url));
+const DATA=resolve(DIR,"../data/original-written-cjk-regional-supplement-30/written-cjk-regional-supplement-data102.jsonl");
+const EXPECTED=["zh-Hans","zh-Hant","zh-Hans-CN","zh-Hant-TW","zh-Hant-HK","zh-CN","zh-TW","zh-HK","ja-JP","th-TH"];
+test("DATA-102 contiene ocho tags regionales zh, ja-JP y th-TH",async()=>{
+ const records=(await readFile(DATA,"utf8")).trimEnd().split("\n").map(JSON.parse);
+ const catalog=await loadArea2SourceCorpusTargetCatalog();
+ const targets=new Map(catalog.targets.map(item=>[item.languageTag,item]));
+ assert.equal(records.length,10);
+ assert.deepEqual(records.map(r=>r.variantTag).sort(),[...EXPECTED].sort());
+ assert.equal(new Set(records.map(r=>r.documentId)).size,10);
+ assert.equal(new Set(records.map(r=>r.sourceId)).size,10);
+ assert.equal(new Set(records.map(r=>r.text)).size,10);
+ assert.equal(records.filter(r=>r.baseLanguage==="zh").length,8);
+ assert.equal(records.filter(r=>r.baseLanguage==="ja").length,1);
+ assert.equal(records.filter(r=>r.baseLanguage==="th").length,1);
+ for(const record of records){
+  const target=targets.get(record.variantTag);
+  assert.ok(target,record.variantTag);
+  assert.equal(record.baseLanguage,target.baseLanguage);
+  assert.notEqual(record.variantTag,record.baseLanguage);
+  assert.equal(record.variantWritingStatus,"original-variant-specific-draft");
+  assert.equal(record.text.split(/\r?\n\s*\r?\n/u).length,3);
+  assert.ok(Array.from(record.text).length>=300);
+  assert.equal(record.humanAuthored,false);
+  assert.equal(record.thirdPartyContentUsed,false);
+  assert.equal(record.translationSource,null);
+  assert.equal(record.sharedSeedReference,null);
+  assert.equal(record.goldStatus,"not-gold");
+ }
+});
+test("DATA-102 adquiere 10/10 variantes y se deduplica contra DATA-30 y DATA-92 a DATA-101",async()=>{
+ const report=await prepareCjkRegionalSupplement({writeReport:false});
+ assert.equal(report.languageCount,3);
+ assert.equal(report.documentCount,10);
+ assert.equal(report.completeDocuments,10);
+ assert.equal(report.partialDocuments,0);
+ assert.equal(report.uniqueDocumentIds,10);
+ assert.equal(report.uniqueSourceIds,10);
+ assert.equal(report.uniqueTexts,10);
+ assert.equal(report.languages.length,3);
+ assert.equal(report.variants.length,10);
+ assert.equal(report.variants.every(item=>item.documents===1&&item.completeDocuments===1),true);
+ assert.equal(report.acquisitionSignals.scriptMismatches,0);
+ assert.equal(report.acquisitionSignals.directionMismatches,0);
+ assert.equal(report.privacy.sourceTextIncluded,false);
+ assert.equal(report.gateEffect,"none");
+ assert.equal(report.interpretation,"not-started");
+});

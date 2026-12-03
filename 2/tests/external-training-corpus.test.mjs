@@ -212,6 +212,34 @@ test("deduplicates exact text and maps coverage by base language", () => {
   assert.equal(result.accepted.length, 1);
   assert.equal(result.duplicates.length, 1);
   assert.equal(result.report.languageCount, 1);
+  assert.deepEqual(result.report.languageTags, { en: 1 });
+  assert.equal(result.report.explicitLanguageTagDocuments, 0);
+  assert.equal(result.report.explicitRegionalVariantDocuments, 0);
+  assert.equal(result.report.baseLanguageFallbackDocuments, 1);
+  assert.equal(result.report.representedTargetLanguageTagCount, 1);
+  assert.ok(result.report.missingTargetLanguageTags.includes("en-US"));
+});
+
+test("reports exact regional-tag coverage separately from base-language fallback", () => {
+  const rows = [
+    { sourceRecordId: "en-fallback", sourceUrl: "https://example.org/en", language: "eng", license: "CC0-1.0",
+      creator: "Archive", title: "English base", text: "An original English base-language record with enough words." },
+    { sourceRecordId: "en-us-exact", sourceUrl: "https://example.org/en-us", language: "en-US", license: "CC0-1.0",
+      creator: "Archive", title: "US English", text: "An independently sourced United States English regional record." },
+    { sourceRecordId: "pt-br-exact", sourceUrl: "https://example.org/pt-br", language: "pt-BR", license: "CC0-1.0",
+      creator: "Archive", title: "Brazilian Portuguese", text: "Um registro original em português brasileiro com conteúdo distinto." }
+  ];
+  const result = prepareExternalTrainingRecords(rows, {
+    datasetId: "mozilla-common-voice", datasetVersion: "v27.0", catalog
+  });
+  assert.equal(result.accepted.length, 3);
+  assert.deepEqual(result.report.languageTags, { en: 1, "en-US": 1, "pt-BR": 1 });
+  assert.equal(result.report.explicitLanguageTagDocuments, 2);
+  assert.equal(result.report.explicitRegionalVariantDocuments, 2);
+  assert.equal(result.report.baseLanguageFallbackDocuments, 1);
+  assert.equal(result.report.representedTargetLanguageTagCount, 3);
+  assert.ok(result.report.missingTargetLanguageTags.includes("pt"));
+  assert.equal(result.report.missingTargetLanguageTags.includes("en-US"), false);
 });
 
 test("CC-BY/ODC-By records retain attribution metadata when explicitly enabled", () => {
@@ -242,6 +270,36 @@ test("character n-gram trainer builds a provisional profile and scores text with
   assert.ok(Number.isFinite(score.score));
 });
 
+test("deduplicates normalized text across source datasets before train/holdout splitting", () => {
+  const records = [];
+  for (let index = 0; index < 40; index += 1) {
+    const text = ("The archive opens its doors to readers every morning. ").repeat(5) + String(index);
+    records.push({
+      schemaVersion: "1.0.0", documentId: "mozilla-" + index, datasetId: "mozilla-common-voice",
+      datasetVersion: "v27.0", baseLanguage: "en", license: "cc0-1.0",
+      textSha256: sha256(text), text
+    });
+  }
+  const duplicateText = records[0].text.toLowerCase();
+  const duplicate = {
+    schemaVersion: "1.0.0", documentId: "pleias-copy", datasetId: "pleias-common-corpus",
+    datasetVersion: "v1", baseLanguage: "en", license: "cc-by-4.0",
+    attributionRequired: true, textSha256: sha256(duplicateText), text: duplicateText
+  };
+  const model = trainCharacterNgramProfiles([...records, duplicate]);
+  const reversedModel = trainCharacterNgramProfiles([duplicate, ...records.slice().reverse()]);
+
+  assert.equal(model.inputRecords, 41);
+  assert.equal(model.uniqueLanguageTextRecords, 40);
+  assert.equal(model.duplicateLanguageTextRecordsExcluded, 1);
+  assert.equal(model.trainingDocuments + model.holdoutDocuments, 40);
+  assert.equal(model.deduplicationKey, "baseLanguage+SHA-256(NFC+lowercase(text))");
+  assert.equal(model.attributionRequired, false);
+  assert.deepEqual(model.holdoutEvaluation, reversedModel.holdoutEvaluation);
+  assert.equal(model.trainingDocuments, reversedModel.trainingDocuments);
+  assert.equal(model.holdoutDocuments, reversedModel.holdoutDocuments);
+});
+
 test("evaluates only deterministic holdout samples and reports language-level metrics without text", () => {
   const records = [];
   for (const language of ["en", "es"]) {
@@ -264,13 +322,13 @@ test("evaluates only deterministic holdout samples and reports language-level me
   const evaluation = model.holdoutEvaluation;
   assert.equal(evaluation.status, "evaluated-provisional");
   assert.equal(model.trainingDocuments + model.holdoutDocuments, 80);
-  assert.equal(evaluation.eligibleHoldoutDocuments, 7);
-  assert.equal(evaluation.overall.evaluatedDocuments, 7);
+  assert.equal(evaluation.eligibleHoldoutDocuments, 15);
+  assert.equal(evaluation.overall.evaluatedDocuments, 15);
   assert.equal(evaluation.overall.top1Accuracy, 1);
   assert.equal(evaluation.overall.macroAverageTop1Accuracy, 1);
   assert.deepEqual(Object.keys(evaluation.byLanguage), ["en", "es"]);
-  assert.equal(evaluation.byLanguage.en.holdoutDocuments, 3);
-  assert.equal(evaluation.byLanguage.es.holdoutDocuments, 4);
+  assert.equal(evaluation.byLanguage.en.holdoutDocuments, 4);
+  assert.equal(evaluation.byLanguage.es.holdoutDocuments, 11);
   assert.equal(evaluation.byLanguage.en.status, "evaluated-provisional");
   assert.equal(evaluation.privacy.sourceTextIncluded, false);
   assert.equal(evaluation.privacy.documentIdsIncluded, false);
@@ -300,8 +358,11 @@ test("holdout evaluation excludes records assigned to the training partition", (
     }
   }
   const model = trainCharacterNgramProfiles(records);
-  const trainingRecord = records.find(record =>
-    Number.parseInt(sha256(record.documentId + ":" + record.textSha256).slice(0, 2), 16) % 10 !== 0);
+  const trainingRecord = records.find(record => {
+    const normalizedHash = sha256(record.text.normalize("NFC").toLowerCase());
+    const languageTextKey = record.baseLanguage + ":" + normalizedHash;
+    return Number.parseInt(sha256(languageTextKey).slice(0, 2), 16) % 10 !== 0;
+  });
   assert.ok(trainingRecord);
   const result = evaluateCharacterNgramHoldout([trainingRecord], model);
   assert.equal(result.eligibleHoldoutDocuments, 0);

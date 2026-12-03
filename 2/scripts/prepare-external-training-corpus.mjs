@@ -359,22 +359,57 @@ export function prepareExternalTrainingRecords(rows, { datasetId, datasetVersion
       textSha256, speakerMetadataIncluded: false, audioIncluded: false, text
     });
   }
-  const byLanguage = {}, byLicense = {};
+  const byLanguage = {}, byLanguageTag = {}, byLicense = {};
+  let explicitLanguageTagDocuments = 0;
+  let explicitRegionalVariantDocuments = 0;
+  let baseLanguageFallbackDocuments = 0;
   for (const item of accepted) {
     byLanguage[item.baseLanguage] = (byLanguage[item.baseLanguage] ?? 0) + 1;
+    byLanguageTag[item.languageTag] = (byLanguageTag[item.languageTag] ?? 0) + 1;
     byLicense[item.license] = (byLicense[item.license] ?? 0) + 1;
+    if (item.languageTagWasExplicit) {
+      explicitLanguageTagDocuments += 1;
+      if (item.languageTag !== item.baseLanguage) explicitRegionalVariantDocuments += 1;
+    } else {
+      baseLanguageFallbackDocuments += 1;
+    }
   }
+  const expectedTargetTags = catalog.targets.map(item => item.languageTag).sort();
+  const presentTargetTags = Object.keys(byLanguageTag).sort();
+  const presentTagSet = new Set(presentTargetTags);
   return {
     accepted, rejected, duplicates,
     report: {
       datasetId, datasetVersion, datasetUrl: DATASET_URLS[datasetId],
       acceptedDocuments: accepted.length, rejectedDocuments: rejected.length, duplicateTexts: duplicates.length,
-      languageCount: Object.keys(byLanguage).length, languages: byLanguage, licenses: byLicense,
+      languageCount: Object.keys(byLanguage).length, languages: byLanguage, languageTags: byLanguageTag,
+      targetLanguageTagCount: expectedTargetTags.length,
+      representedTargetLanguageTagCount: presentTargetTags.length,
+      missingTargetLanguageTags: expectedTargetTags.filter(tag => !presentTagSet.has(tag)),
+      explicitLanguageTagDocuments, explicitRegionalVariantDocuments, baseLanguageFallbackDocuments,
+      licenses: byLicense,
       attributionRequiredDocuments: accepted.filter(item => item.attributionRequired).length,
       audioIncluded: false, speakerIdentifiersIncluded: false, demographicMetadataIncluded: false,
       sourceTextIncludedInReport: false, trainingOnly: true
     }
   };
+}
+
+const TRAINING_LICENSE_PRIORITY = Object.freeze({
+  "public-domain": 0,
+  "cc0-1.0": 1,
+  "cc-by-4.0": 2,
+  "odc-by-1.0": 3
+});
+
+function compareTrainingSourcePreference(left, right) {
+  const licenseDifference = TRAINING_LICENSE_PRIORITY[left.license] - TRAINING_LICENSE_PRIORITY[right.license];
+  if (licenseDifference) return licenseDifference;
+  const datasetDifference = String(left.datasetId ?? "").localeCompare(String(right.datasetId ?? ""));
+  if (datasetDifference) return datasetDifference;
+  const versionDifference = String(left.datasetVersion ?? "").localeCompare(String(right.datasetVersion ?? ""));
+  if (versionDifference) return versionDifference;
+  return left.documentId.localeCompare(right.documentId);
 }
 
 export function trainCharacterNgramProfiles(records, { maxDocumentsPerLanguage = 100000, maxUniqueNgramsPerLanguage = 25000 } = {}) {
@@ -383,26 +418,49 @@ export function trainCharacterNgramProfiles(records, { maxDocumentsPerLanguage =
       !Number.isSafeInteger(maxUniqueNgramsPerLanguage) || maxUniqueNgramsPerLanguage < 1) {
     throw new RangeError("Los límites de documentos y n-gramas deben ser enteros positivos.");
   }
-  const states = new Map(), used = new Set(), holdoutRecords = [];
+
+  // Split and deduplicate on the normalized training surface, not on source document IDs.
+  // This prevents the same sentence from entering train through one source and holdout through another.
+  const uniqueByLanguageText = new Map();
+  let duplicateLanguageTextRecordsExcluded = 0;
   for (const record of records) {
     if (!record || record.schemaVersion !== "1.0.0" ||
-        !["public-domain", "cc0-1.0", "cc-by-4.0", "odc-by-1.0"].includes(record.license) ||
+        !Object.hasOwn(TRAINING_LICENSE_PRIORITY, record.license) ||
         typeof record.documentId !== "string" || !record.documentId.trim() ||
         typeof record.text !== "string" || !record.text.trim() ||
         typeof record.textSha256 !== "string" || !/^[a-f0-9]{64}$/u.test(record.textSha256) ||
         sha256(record.text) !== record.textSha256) continue;
     const language = record.baseLanguage;
     if (typeof language !== "string" || !Object.hasOwn(ALIASES, language)) continue;
-    const uniqueKey = record.documentId + ":" + record.textSha256;
-    if (used.has(uniqueKey)) continue;
-    used.add(uniqueKey);
+    const normalizedText = record.text.normalize("NFC").toLowerCase();
+    const normalizedTextSha256 = sha256(normalizedText);
+    const languageTextKey = language + ":" + normalizedTextSha256;
+    const previous = uniqueByLanguageText.get(languageTextKey);
+    if (!previous) {
+      uniqueByLanguageText.set(languageTextKey, { record, normalizedText, normalizedTextSha256 });
+      continue;
+    }
+    duplicateLanguageTextRecordsExcluded += 1;
+    if (compareTrainingSourcePreference(record, previous.record) < 0) {
+      uniqueByLanguageText.set(languageTextKey, { record, normalizedText, normalizedTextSha256 });
+    }
+  }
+
+  const candidates = [...uniqueByLanguageText.entries()]
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([, item]) => item);
+  const states = new Map();
+  const holdoutRecords = [];
+  for (const { record, normalizedText, normalizedTextSha256 } of candidates) {
+    const language = record.baseLanguage;
     if (!states.has(language)) states.set(language, {
       trainDocuments: 0, holdoutDocuments: 0, trainCodePoints: 0, holdoutCodePoints: 0,
       totalNgramOccurrences: 0, counts: new Map()
     });
     const state = states.get(language);
     if (state.trainDocuments + state.holdoutDocuments >= maxDocumentsPerLanguage) continue;
-    const chars = Array.from(record.text.normalize("NFC").toLowerCase());
+    const uniqueKey = language + ":" + normalizedTextSha256;
+    const chars = Array.from(normalizedText);
     if (parseInt(sha256(uniqueKey).slice(0, 2), 16) % 10 === 0) {
       state.holdoutDocuments += 1;
       state.holdoutCodePoints += chars.length;
@@ -421,6 +479,7 @@ export function trainCharacterNgramProfiles(records, { maxDocumentsPerLanguage =
       }
     }
   }
+
   const languages = {};
   for (const [language, state] of [...states.entries()].sort(([a], [b]) => a.localeCompare(b))) {
     const ngrams = [...state.counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
@@ -435,9 +494,13 @@ export function trainCharacterNgramProfiles(records, { maxDocumentsPerLanguage =
     schemaVersion: "1.0.0", modelId: "AREA2-EXTERNAL-CHARACTER-NGRAM-PROFILES",
     modelType: "character-ngram-frequency-profile", purpose: "language-surface-scoring-prototype",
     ngramLengths: [2, 3, 4], normalization: "NFC+lowercase; no tokenization; no regional inference",
+    deduplicationKey: "baseLanguage+SHA-256(NFC+lowercase(text))",
+    inputRecords: records.length,
+    uniqueLanguageTextRecords: candidates.length,
+    duplicateLanguageTextRecordsExcluded,
     languages, trainingDocuments: Object.values(languages).reduce((sum, item) => sum + item.trainDocuments, 0),
     holdoutDocuments: Object.values(languages).reduce((sum, item) => sum + item.holdoutDocuments, 0),
-    textIncluded: false, attributionRequired: records.some(item => item?.attributionRequired === true)
+    textIncluded: false, attributionRequired: candidates.some(item => item.record.attributionRequired === true)
   };
   model.holdoutEvaluation = evaluateCharacterNgramHoldout(holdoutRecords, model);
   return model;
@@ -499,7 +562,8 @@ export function evaluateCharacterNgramHoldout(holdoutRecords, model) {
       invalidRecords += 1;
       continue;
     }
-    const uniqueKey = record.documentId + ":" + record.textSha256;
+    const normalizedText = record.text.normalize("NFC").toLowerCase();
+    const uniqueKey = record.baseLanguage + ":" + sha256(normalizedText);
     if (seen.has(uniqueKey)) {
       duplicateRecords += 1;
       continue;

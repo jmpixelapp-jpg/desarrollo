@@ -263,3 +263,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ## DATA-99 — memorias observacionales originales
 
 - [DATA-99](docs/DATA_99_ORIGINAL_OBSERVATIONAL_MEMOIR_SUPPLEMENT_30_LANGUAGES.md): 97 memorias independientes de tres párrafos, una por tag; el preparador deduplica contra 2.619 escritos anteriores y exige adquisición íntegra.
+
+
+## DATA-117 — calidad de corpus externo y cobertura exacta por tag
+
+- [Ficha DATA-117](docs/DATA_117_EXTERNAL_CROSS_SOURCE_QUALITY.md): evita que una misma superficie aparezca a la vez en train y holdout desde fuentes distintas; el recibo ahora distingue idiomas base, tags regionales exactos y fallbacks.
+- Las métricas son auxiliares y de preparación; no elevan gates de DATA-30, no infieren variantes y no habilitan interpretación.
+
+- Receipt real Tatoeba CC0: [data117-tatoeba-cross-source-dedup-ci.json](reports/data117-tatoeba-cross-source-dedup-ci.json); workflow 47170587517 success, 86.941 superficies únicas tras excluir 11 duplicados normalizados, 20/97 tags representados.

@@ -3648,3 +3648,19 @@ DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro d
 
 ---
 
+
+
+## 2026-12-03 — DATA-117: deduplicación entre fuentes y cobertura exacta por tag
+
+Se detectó que dos importaciones distintas podían aportar la misma superficie a un único entrenamiento, porque la clave anterior usaba el ID documental de cada fuente. El nuevo código deduplica por idioma base y SHA-256 del texto normalizado antes del split determinista; así, una misma frase no puede aparecer una vez en train y otra en holdout. Se prioriza de forma reproducible Public Domain, CC0, CC-BY y ODC-By, en ese orden, conservando las reglas de licencia existentes.
+
+Los recibos de preparación incorporan conteos por tag exacto, tags objetivo representados/faltantes, locales explícitos, variantes regionales exactas y fallbacks al tag base. No se infiere región desde ISO/alias. El modelo informa entradas, textos únicos y duplicados excluidos sin publicar texto ni IDs fuente.
+
+Pruebas añadidas: duplicado entre fuentes con diferencia de mayúsculas/minúsculas; determinismo al invertir el orden de entrada; separación entre fallback base y locales regionales exactos. Ficha: [DATA-117](docs/DATA_117_EXTERNAL_CROSS_SOURCE_QUALITY.md). CI pendiente del HEAD de la PR. DATA-30, los gates y la interpretación no cambian.
+
+
+### DATA-117 — comprobación sobre el export real Tatoeba CC0
+
+El workflow de intake [47170587517](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47170587517) terminó success sobre el commit de implementación `31d5c90f1d8aa5796430d0fe9340c52d090f7f07`. Adquirió 86.952 frases CC0 (20/30 idiomas base). Aunque la importación inicial no registró duplicados exactos, el nuevo deduplicador encontró 11 superficies repetidas después de NFC/lowercase y dejó 86.941 textos únicos: 78.226 train y 8.715 holdout. La prueba provisional obtuvo 8.509/8.651 top-1 (98,3586 %) sobre cinco perfiles elegibles.
+
+Cobertura de tags: 20/97, con 86.952 fallbacks al idioma base, cero regionales exactos y 77 tags ausentes. Tatoeba no aporta cobertura regional por inferencia. Recibo sin texto ni IDs: `reports/data117-tatoeba-cross-source-dedup-ci.json`. Este workflow validó el intake real del commit de código; la suite completa de integración del HEAD final de la PR #124 sigue pendiente. DATA-30/gates/runtime no se alteran.

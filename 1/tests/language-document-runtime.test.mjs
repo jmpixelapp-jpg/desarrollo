@@ -377,7 +377,7 @@ test("RUNTIME-30 public document processor executes all 97 catalogued tags witho
       assert.ok(graphemeAudit, tag + ": lexicon fixture graphemes");
       const lemma = ["zh", "ja", "th"].includes(entry.tag)
         ? sample.text.slice(0, graphemeAudit.boundariesUtf16[1])
-        : sample.text.trim().split(/\\s+/u)[0];
+        : sample.text.trim().split(/\s+/u)[0];
       assert.ok(lemma, tag + ": reviewed lexicon fixture lemma");
       const lexicon = approvedLexiconEntry({
         languageTag: entry.tag,

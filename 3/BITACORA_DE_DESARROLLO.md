@@ -1565,3 +1565,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se conserva evidencia literal UTF-16 en ambos contextos. La prueba no incorpora reglas de desambiguación ni extrapola el resultado a otros idiomas.
 - Se actualizó la documentación para describir la suite sin mantener un recuento de pruebas obsoleto.
 - No se ejecutaron pruebas localmente; CI del HEAD final pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — corrección de asignación base para variantes noruegas
+
+- La auditoría cruzada de los 157 textos redactados con el catálogo objetivo 30/97 encontró cuatro registros regionales (`nb`, `nb-NO`, `nn`, `nn-NO`) cuyo campo `language` contenía `nb`/`nn`, aunque el catálogo Área 3 los agrupa bajo el idioma base `no`. Los tags de variante estaban bien conservados; el campo base no.
+- Se corrigieron los cuatro registros para mantener `variantTag` exacto y asignar `language: "no"`. Se endureció la regresión para consultar el mapa oficial `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE`, en lugar de inferir el idioma base por el prefijo textual del tag.
+- Se corrigió la documentación que afirmaba que `nb` y `nn` eran códigos base propios en este catálogo. La corrección alinea los fixtures con el contrato 30 idiomas / 97 variantes; no valida dialectos ni convierte estos textos asistidos en corpus humano.
+- Resultado de la auditoría estática previa a la corrección: 157 documentos, 157 IDs únicos, 97/97 tags presentes, pero solo 65/67 tags regionales estaban correctamente contados como regionales por el campo base; los dos tags sin guion `nb` y `nn` habían quedado falsamente clasificados como idiomas base. Tras la corrección esperada: 90 documentos base (3 por idioma) y 67 documentos regionales (1 por variante).
+- Pruebas no ejecutadas en esta sesión; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

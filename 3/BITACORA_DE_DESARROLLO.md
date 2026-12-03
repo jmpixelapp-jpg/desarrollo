@@ -2166,3 +2166,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 
 - Se endureció la reconciliación de agregados: el ledger ahora contrasta los participantes expresados, las asociaciones ambiguas de eventos y los totales de concordancia por etiqueta de rol y procedencia contra los registros concretos.
 - Se añadieron pruebas que inyectan contadores falsificados para impedir que informes parcialmente inconsistentes se incorporen al ledger.
+
+### 2026-12-03 — integración del análisis real de muestras multilingües
+
+- El ejecutable de 90 borradores ahora agrega auditoría superficial de script/dirección/tokenización para los 30 perfiles y llama al intérprete proposicional existente en español y portugués.
+- Para los otros 28 idiomas el informe registra abstención explícita y la razón; no presenta métricas superficiales como comprensión ni genera predicados ficticios.
+- El JSON conserva los hallazgos, candidatos verbales/proposicionales, modalidad y negación donde existe cobertura implementada, además de los límites por muestra y un resumen global de cobertura.
+- La prueba de integración ahora recorre las 90 muestras, exige auditoría superficial para cada una y verifica tanto la cobertura es/pt como la abstención explícita en las demás lenguas.

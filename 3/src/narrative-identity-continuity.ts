@@ -28,7 +28,7 @@ export function buildNarrativeIdentityContinuity(input: {
  if(!Array.isArray(input.review.links)) throw new TypeError("El informe de revisión no contiene una lista de enlaces.");
  const characterById=new Map(input.work.characters.map(c=>[c.scopedCharacterId,c]));
  const parent=new Map(ids.map(id=>[id,id]));
- const find=(id:string):string=>{const p=parent.get(id);if(p===undefined) throw new RangeError("La revisión referencia un personaje ausente del contexto de obra.");if(p===id)return id;const root=find(p);parent.set(id,root);return root;};
+ const find=(id:string):string=>{let root=id;while(true){const p=parent.get(root);if(p===undefined)throw new RangeError("La revisión referencia un personaje ausente del contexto de obra.");if(p===root)break;root=p;}let current=id;while(current!==root){const next=parent.get(current);if(next===undefined)throw new RangeError("La revisión referencia un personaje ausente del contexto de obra.");parent.set(current,root);current=next;}return root;};
  const union=(a:string,b:string)=>{const ra=find(a),rb=find(b);if(ra===rb)return;const first=ra<rb?ra:rb,second=ra<rb?rb:ra;parent.set(second,first);};
  const decisionIds=new Set<string>(); const pairs=new Set<string>();
  for(const link of input.review.links){
@@ -65,6 +65,7 @@ export function buildNarrativeIdentityContinuity(input: {
    "Una decisión different-entities dentro de un componente conectado genera identity-conflict y bloquea su interpretación como continuidad limpia.",
    "Las decisiones undetermined se conservan como pendientes y nunca conectan ni separan personajes.",
    "La transitividad de same-entity es una consolidación estructural de decisiones revisadas, no una verificación independiente de identidad.",
+   "La búsqueda y compresión de raíces es iterativa para evitar desbordamiento de pila en cadenas largas de decisiones.",
    "La integridad y autenticidad de las decisiones humanas depende del proceso editorial externo; este módulo no autentica revisores.",
    "Los grupos singleton no demuestran que el personaje sea único en la obra; solo indican ausencia de enlaces aceptados en esta entrada."])});
 }

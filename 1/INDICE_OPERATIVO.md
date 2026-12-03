@@ -271,3 +271,8 @@ Se añadieron 60 preguntas directas originales, una de razón/causa (*por qué*)
 ## DATA-149 — candidato de habla espontánea para variante regional
 
 [DATA-149](docs/DATA_149_COMMON_VOICE_SPONTANEOUS_SHARED_TASK_CANDIDATE.md). Se documenta un bundle oficial CC0 con train/dev para 21 locales; `el-CY` queda como candidato regional separado. No descargado, importado ni incorporado al entrenamiento; no aumenta cobertura base 30/30.
+
+
+## DATA-150 — aceleración del hash de n-gramas
+
+El perfil estadístico acumula primero las frecuencias por forma distinta en memoria y calcula SHA-256 una sola vez por n-grama único, al finalizar cada orden. El artefacto conserva únicamente claves hash; no persiste textos ni n-gramas literales. La regresión y CI de esta revisión están pendientes. [Ficha DATA-150](docs/DATA_150_NGRAM_HASH_DEDUP_OPTIMIZATION.md).

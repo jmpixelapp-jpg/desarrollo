@@ -128,17 +128,17 @@ test("Common Voice scanner finds validated_sentences.tsv by exact supported loca
 });
 
 
-test("Common Voice v27 catalogue distinguishes 27 confirmed base languages from 3 not yet verified and never claims archives", async () => {
+test("Common Voice v27 catalogue distinguishes 29 confirmed base languages from 1 not yet verified and never claims archives", async () => {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "../data/external-training-sources/common-voice-v27-locale-catalog.json");
   const catalog = JSON.parse(await readFile(root, "utf8"));
   const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
   const report = auditCommonVoiceV27LocaleCatalog(catalog, targetCatalog);
   assert.equal(report.release, "v27.0");
   assert.equal(report.requiredBaseLanguageCount, 30);
-  assert.equal(report.confirmedCatalogBaseLanguages, 27);
-  assert.equal(report.notYetConfirmedBaseLanguages, 3);
-  assert.deepEqual(report.notYetConfirmedLanguages, ["ko", "no", "th"]);
-  assert.equal(report.confirmedLocales, 29);
+  assert.equal(report.confirmedCatalogBaseLanguages, 29);
+  assert.equal(report.notYetConfirmedBaseLanguages, 1);
+  assert.deepEqual(report.notYetConfirmedLanguages, ["no"]);
+  assert.equal(report.confirmedLocales, 31);
   assert.equal(report.archivesDownloaded, 0);
   assert.equal(report.acceptedSentenceRows, 0);
   assert.equal(report.trainingProfilesBuilt, 0);
@@ -146,6 +146,10 @@ test("Common Voice v27 catalogue distinguishes 27 confirmed base languages from 
   assert.ok(report.exactProjectTargetTagsWithLocale.includes("zh-HK"));
   assert.ok(report.exactProjectTargetTagsWithLocale.includes("zh-TW"));
   assert.ok(report.exactProjectTargetTagsWithLocale.includes("sv-SE"));
+  assert.ok(report.exactProjectTargetTagsWithLocale.includes("ko"));
+  assert.ok(report.exactProjectTargetTagsWithLocale.includes("th"));
+  assert.equal(report.localeRows.find(item => item.locale === "ko")?.datasetId, "cmu5rwtaf003dnq07e7n3q6tf");
+  assert.equal(report.localeRows.find(item => item.locale === "th")?.datasetId, "cmu5x5tj000f2nq0755h8qcy5");
   assert.equal(report.exactProjectTargetTagsWithLocale.includes("en-US"), false);
   assert.equal(report.status, "catalog-metadata-only-no-archives-downloaded");
   assert.equal(report.data30InventoryEffect, "none");

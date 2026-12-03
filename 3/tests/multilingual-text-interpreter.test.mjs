@@ -803,3 +803,19 @@ test("does not suppress Portuguese lexical tinha when no listed participle follo
  assert.equal(never.propositionCandidates.length,1);
  assert.equal(never.propositionCandidates[0].polarity,"negative");
 });
+
+test("retains French ne evidence on a negated modal construction and links it to the proposition",()=>{
+ const text="Elle ne peut pas venir.";
+ const r=interpretMultilingualText(snap(text,"fr"));
+ assert.equal(r.modalFindings.length,1);
+ const modal=r.modalFindings[0];
+ assert.equal(modal.modalityEvidence.excerpt,"peut");
+ assert.equal(modal.predicateEvidence.excerpt,"venir");
+ assert.equal(modal.negationEvidence?.excerpt,"ne");
+ assert.equal(text.slice(modal.negationEvidence.start,modal.negationEvidence.end),"ne");
+ assert.equal(r.propositionCandidates.length,1);
+ const proposition=r.propositionCandidates[0];
+ assert.equal(proposition.predicateEvidence.excerpt,"venir");
+ assert.equal(proposition.polarity,"negative");
+ assert.equal(proposition.negationEvidence?.excerpt,"ne");
+});

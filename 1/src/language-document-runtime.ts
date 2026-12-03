@@ -382,6 +382,9 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
       text: blockText
     });
     const compatibility = scriptCompatibility(profile, languageResolution.profile.scripts);
+    if (profile.status === "complete" && !profile.direction.controlAudit.balanced) {
+      warnings.add("unbalanced-bidi-controls:" + node.id);
+    }
     if (compatibility.compatibility === "mixed-or-unexpected-script") {
       warnings.add("mixed-or-unexpected-script:" + node.id);
     } else if (compatibility.compatibility === "unavailable") {

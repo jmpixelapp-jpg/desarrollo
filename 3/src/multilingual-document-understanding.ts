@@ -148,8 +148,6 @@ function extractQuotedDialogueCandidates(snapshot: DocumentSnapshot): {
       } else {
         stack.push({ opener: character, closer: character, start: index, contentStart: end, kind: "symmetric" });
       }
-    } else if (QUOTE_PAIRS.has(character)) {
-      stack.push({ opener: character, closer: QUOTE_PAIRS.get(character)!, start: index, contentStart: end, kind: "paired" });
     } else {
       const current = stack[stack.length - 1];
       if (current && current.kind === "paired" && current.closer === character) {
@@ -164,6 +162,8 @@ function extractQuotedDialogueCandidates(snapshot: DocumentSnapshot): {
             status: "quoted-speech-candidate-speaker-unresolved"
           }));
         }
+      } else if (QUOTE_PAIRS.has(character)) {
+        stack.push({ opener: character, closer: QUOTE_PAIRS.get(character)!, start: index, contentStart: end, kind: "paired" });
       } else if ([...QUOTE_PAIRS.values()].includes(character)) {
         unmatchedClosers += 1;
       }
@@ -310,6 +310,7 @@ export function understandMultilingualDocument(
       "Las citas delimitadas son candidatos de diálogo; no se determina hablante, destinatario, ironía, voz narrativa ni discurso indirecto.",
       "Una unidad con forma verbal no se convierte automáticamente en acontecimiento; no se infieren agente, paciente, intención ni consecuencia.",
       "La cronología local solo conserva relaciones temporales candidatas del módulo de señales; no establece fechas absolutas ni causalidad.",
+      "No se resuelven correferencia, identidad de personajes, entidades implícitas, cronología absoluta, causalidad real, conocimiento ni coherencia de trama.",
       "Los fragmentos causales solo enlazan conectores con fragmentos y candidatos de forma verbal; no confirman cláusulas, predicados ni causa-efecto.",
       "Las menciones de entidad se reciben del productor upstream y solo se enlazan por coaparición en la misma oración; el rol semántico permanece sin evaluar.",
       "El grafo de acontecimientos integra relaciones temporales y coapariciones, pero no resuelve correferencia, identidad de personajes, entidades implícitas, causalidad real, conocimiento ni coherencia de trama.",

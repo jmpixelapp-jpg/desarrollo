@@ -2093,3 +2093,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - El hallazgo conserva evidencia separada del auxiliar, la negación y el infinitivo; la polaridad negativa se atribuye al candidato de infinitivo y la fuerza modal continúa unresolved.
 - No se generaliza a cualquier verbo: si el infinitivo no pertenece al inventario explícito, el intérprete conserva insuficiencia de evidencia.
 - Se versionó el intérprete a 0.6.0 y se añadieron pruebas español/portugués y de abstención. Pruebas añadidas, ejecución pendiente.
+
+### 2026-12-03 — límites propios e integridad Unicode del ledger documental
+
+- El ledger documental verificaba que los offsets reprodujeran exactamente el fragmento, pero podía aceptar límites UTF-16 situados entre los dos sustitutos de un carácter suplementario. Se alineó su validador con los auditores de marcos y relaciones: ningún extremo de evidencia puede dividir un par sustituto.
+- Se añadió un límite de 2.000.000 unidades UTF-16 al snapshot y límites defensivos de 20.000 proposiciones/marcos y 100.000 relaciones/anotaciones por colección antes de componer el informe.
+- Se versionó el ledger a 0.2.0 y se añadieron regresiones para offsets Unicode partidos, snapshots excesivos y colecciones sobredimensionadas. Las pruebas se añadieron; aún no se han ejecutado en CI.

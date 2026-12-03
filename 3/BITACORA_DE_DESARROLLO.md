@@ -1719,3 +1719,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se eliminó la dependencia de `localeCompare` en el orden final de enlaces proposicionales: los desempates usan comparación ordinal explícita de propositionId, kind y linkId, además del inicio y fin de evidencia.
 - Se añadió una regresión que invierte el orden de alcances solapados y exige el mismo informe de combinaciones y conteos.
 - Esto solo estabiliza la serialización; no convierte la coincidencia geométrica en alcance sintáctico o semántico.
+
+## 2026-12-03 — orden reproducible en puentes de contexto pronominal
+
+- Se canonicalizó el orden de referencias por `findingId` y de candidatos por `entityId` en los puentes pronominales de eventos y diálogo.
+- Los identificadores de eventos y turnos asociados también se emiten en orden ordinal estable, sin depender del orden de llegada de los informes upstream.
+- Se añadieron pruebas de permutación de referencias, candidatos, eventos y enlaces para comprobar informes idénticos.
+- La normalización solo afecta al orden de salida: no cambia señales, no infiere roles y no confirma correferencia.

@@ -43,3 +43,17 @@ test("canonicalizes participant order without mutating annotation input",()=>{
  assert.deepEqual(first.links[0].participants.map(x=>x.participantId),["a1-agent","a1-patient"]);
  assert.deepEqual(secondFrame.participants.map(x=>x.participantId),["a1-patient","a1-agent"]);
 });
+
+test("reports participant expression states once per audited frame, not once per overlapping candidate link",()=>{
+ const s=snap("Ana puede ir.","es");
+ const f={annotationId:"frame-counts",propositionId:"proposition-counts",language:"es",propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,4,9),annotationOrigin:"synthetic-test",
+  participants:[
+   {participantId:"agent",role:"agent",expressionStatus:"expressed",evidence:ev(s,0,3)},
+   {participantId:"patient",role:"patient",expressionStatus:"not-expressed"},
+   {participantId:"unknown",role:"other",expressionStatus:"unknown}
+  ]};
+ const r=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[f]});
+ assert.ok(r.links.length>=1);
+ assert.deepEqual({participants:r.counts.participants,expressed:r.counts.expressedParticipants,notExpressed:r.counts.notExpressedParticipants,unknown:r.counts.unknownParticipants},
+  {participants:3,expressed:1,notExpressed:1,unknown:1});
+});

@@ -223,7 +223,7 @@ export async function importCommonVoice(options, dependencies = {}) {
       if (headerMap === undefined) {
         const headers = parseTsvRow(line.replace(/^\\uFEFF/u, ""));
         headerMap = new Map(headers.map((header, index) => [header, index]));
-        for (const required of ["client_id", "path", "sentence", "locale"]) {
+        for (const required of ["client_id", "path", "sentence"]) {
           if (!headerMap.has(required)) throw new Error("El TSV no contiene la columna obligatoria " + required + ".");
         }
         if (new Set(headers).size !== headers.length) throw new Error("El TSV contiene encabezados duplicados.");
@@ -238,12 +238,11 @@ export async function importCommonVoice(options, dependencies = {}) {
       const clipPath = get("path");
       const sentence = get("sentence");
       if (!speakerId || !clipPath || !sentence) { skip("required-field-empty"); continue; }
-      const rowLocale = get("locale");
-      if (!rowLocale) {
-        skip("locale-missing");
-        continue;
-      }
-      if (rowLocale.toLowerCase() !== options.locale.toLowerCase()) {
+      // Common Voice train.tsv normally omits locale: it is encoded by the
+      // downloaded locale package and explicitly supplied via --locale.
+      // If a source export includes locale, enforce an exact match.
+      const rowLocale = headerMap.has("locale") ? get("locale") : undefined;
+      if (rowLocale !== undefined && rowLocale.toLowerCase() !== options.locale.toLowerCase()) {
         skip("locale-mismatch");
         continue;
       }

@@ -3,6 +3,12 @@ import assert from "node:assert/strict";
 import { analyzeArea2WrittenCorpus } from "../scripts/analyze-area2-written-corpus.mjs";
 
 const languages = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
+const variantRegistry = {
+  requiredLanguageCount: 30,
+  requiredVariantCount: 30,
+  thirdPartyContentUsed: false,
+  languages: languages.map(baseLanguage => ({ baseLanguage, targetVariantTags: [baseLanguage] }))
+};
 const manifest = {
   datasetId: "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS",
   languageCount: 30,
@@ -45,7 +51,7 @@ function row(language, index) {
 
 test("runs the interpreter over all 30 base-language documents and explicitly abstains on 26", () => {
   const records = languages.map(row);
-  const report = analyzeArea2WrittenCorpus(records, manifest);
+  const report = analyzeArea2WrittenCorpus(records, manifest, variantRegistry);
   assert.equal(report.summary.documents, 30);
   assert.equal(report.summary.candidateAnalysisDocuments, 4);
   assert.equal(report.summary.abstainedDocuments, 26);
@@ -70,16 +76,46 @@ test("preserves source identity, source-text hashes, and exact evidence spans", 
 
 test("rejects duplicate source/document IDs and manifest-count mismatches", () => {
   const records = languages.map(row);
-  assert.throws(() => analyzeArea2WrittenCorpus([records[0], records[0], ...records.slice(2)], manifest), /inválido|duplicado/u);
-  assert.throws(() => analyzeArea2WrittenCorpus(records.slice(1), manifest), /manifiesto|volumen/u);
+  assert.throws(() => analyzeArea2WrittenCorpus([records[0], records[0], ...records.slice(2)], manifest, variantRegistry), /inválido|duplicado/u);
+  assert.throws(() => analyzeArea2WrittenCorpus(records.slice(1), manifest, variantRegistry), /manifiesto|volumen/u);
 });
 
 test("rejects unsupported provenance claims and malformed language variants", () => {
   const records = languages.map(row);
   assert.throws(() => analyzeArea2WrittenCorpus(records.map((item, index) =>
     index === 0 ? { ...item, humanAuthored: true } : item
-  ), manifest), /inválido|procedencia/u);
+  ), manifest, variantRegistry), /inválido|procedencia/u);
   assert.throws(() => analyzeArea2WrittenCorpus(records.map((item, index) =>
     index === 0 ? { ...item, variantTag: "fr-FR" } : item
-  ), manifest), /inválido|procedencia/u);
+  ), manifest, variantRegistry), /inválido|procedencia/u);
+});
+
+test("uses the Area 2 target registry for non-prefix language mappings such as nb-NO to no", () => {
+  const tags = languages.map(language => ({
+    baseLanguage: language,
+    targetVariantTags: language === "no" ? ["no", "nb-NO"] : [language]
+  }));
+  const registry = {
+    requiredLanguageCount: 30,
+    requiredVariantCount: 31,
+    thirdPartyContentUsed: false,
+    languages: tags
+  };
+  const rows = languages.map(row);
+  rows[rows.findIndex(item => item.baseLanguage === "no")] = {
+    ...row("no"),
+    documentId: "doc-no-nb",
+    sourceId: "source-no-nb",
+    variantTag: "nb-NO"
+  };
+  const expandedManifest = {
+    ...manifest,
+    documentCount: 31,
+    variantCount: 31,
+    documentsPerTag: 1,
+    variantCoverage: { targetVariantCount: 31 }
+  };
+  const report = analyzeArea2WrittenCorpus(rows, expandedManifest, registry);
+  assert.equal(report.summary.variantCount, 31);
+  assert.ok(report.documents.some(item => item.variantTag === "nb-NO" && item.language === "no"));
 });

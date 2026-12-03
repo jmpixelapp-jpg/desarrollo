@@ -112,5 +112,8 @@ test("el informe de prioridad no contiene texto fuente, superficies, IDs ni hash
   assert.equal(report.privacy.sourceIdsIncluded,false);
   assert.equal(report.privacy.sourcePathsIncluded,false);
   assert.equal(report.privacy.sourceTextHashesIncluded,false);
-  assert.equal(/documentId|sourceId|surface|textHash|sourceText/u.test(serialized),false);
+  assert.equal(serialized.includes("CONFIDENTIAL_SOURCE_SENTENCE"),false);
+  assert.equal(serialized.includes("fixture-document-0001"),false);
+  assert.equal(serialized.includes("sha256:fixture-source"),false);
+  assert.equal(serialized.includes("秘密例"),false);
 });

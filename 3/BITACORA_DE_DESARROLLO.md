@@ -1921,3 +1921,5 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - En «Ana no puede venir» se conservan por separado la pista negativa sobre el auxiliar y la construcción modal; el alcance de la negación sobre el infinitivo queda expresamente sin resolver.
 - Se añadieron cinco regresiones para español, portugués, ambigüedad modal, ausencia de infinitivo y coexistencia de negación/modalidad.
 - Las pruebas son fixtures sintéticos; no equivalen a revisión humana. CI/compilación de esta tanda aún pendiente de resultado remoto.
+
+- Revisión de compilación estricta: se reescribió el módulo para mantener accesos indexados seguros bajo `noUncheckedIndexedAccess`, tipar explícitamente los hallazgos modales y evitar inferencias de tipos débiles. La compilación sigue pendiente de CI; no se declara aprobada sin ejecución.

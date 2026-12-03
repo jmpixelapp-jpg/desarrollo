@@ -1,6 +1,7 @@
 import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
 import { understandMultilingualDocument, type MultilingualDocumentUnderstandingReport } from "./multilingual-document-understanding.js";
 import { analyzeNarrativeDocumentContinuity, type NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
+import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
 
 export const MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_PROJECT_DOCUMENTS = 1_000;
@@ -17,6 +18,7 @@ export interface ProjectEntityMention {
 export interface MultilingualProjectDocumentInput {
   readonly snapshot: DocumentSnapshot;
   readonly entityMentions?: readonly ProjectEntityMention[];
+  readonly pronounAntecedents?: readonly NarrativePronounReference[];
 }
 export interface MultilingualProjectUnderstandingReport {
   readonly version: typeof MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION;
@@ -89,7 +91,7 @@ export function understandMultilingualProject(input: {
         throw new TypeError("Mención de entidad de proyecto inválida.");
       }
     }
-    const report = understandMultilingualDocument(snapshot, { entityMentions: mentions });
+    const report = understandMultilingualDocument(snapshot, { entityMentions: mentions, pronounAntecedents: item.pronounAntecedents });
     documents.push(report);
     if (snapshot.language !== "und") {
       languageCounts[snapshot.language] = (languageCounts[snapshot.language] ?? 0) + 1;

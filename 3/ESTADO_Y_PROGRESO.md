@@ -1584,3 +1584,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Integración transversal 1→2→3: **FAILURE** únicamente en la suite de Área 1, prueba `segmentación canónica aplica léxicos distintos a bloques mixed por variante`; las compilaciones independientes de Áreas 1, 2 y 3 y el paso de borradores sintéticos 30 idiomas sí finalizaron correctamente. Esta incidencia queda fuera de COMPRENSIÓN-30/Área 3 y no se declara verde.
 - Alcance integrado: acontecimientos y temporalidad locales, coaparición de entidades, grafo contextual, hipótesis causales, candidatos de hablante, corroboración pronominal y continuidad de personajes entre documentos con IDs upstream.
 - Límite explícito: los resultados siguen siendo candidatos trazables; no acreditan comprensión humana general, resolución automática de identidad ni validación gold nativa en los 30 idiomas.
+
+
+## 2026-12-03 — ledger de interpretación semántica auditada
+
+- La comprensión por documento acepta un paquete completo de informes auditados: grafo de cláusulas, enlaces de entidad por proposición, marcos predicativos, participantes de evento y concordancia.
+- El ledger solo se produce cuando se entrega el paquete completo y todas las evidencias pertenecen al mismo proyecto/documento/revisión.
+- El orquestador de proyecto propaga las anotaciones por capítulo y agrega documentos/proposiciones anotados.
+- No se inventan predicados, participantes, roles, entidades ni relaciones ausentes; la procedencia humana/sintética se conserva.
+- Estado: implementación en revisión; CI requerida antes de aceptación.

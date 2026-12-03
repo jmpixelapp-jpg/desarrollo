@@ -145,3 +145,27 @@ Diez textos regionales nuevos: ocho tags chinos, `ja-JP` y `th-TH`. Cada uno se 
 
 
 **DATA-101 y DATA-102 validados por CI:** 19/19 escritos CJK completos, 0 parciales. Área 2 1.100/1.100; Área 3 2.303/2.303; integración 16/16. Minería en 386 escritos CJK con train/holdout; 3/9/78 candidatos zh/ja/th aún sujetos a revisión manual, sin inserción automática. Informe: [métricas DATA-101/102](reports/data101-data102-cjk-acquisition-ci.json).
+
+
+## Auditoría transversal del corpus original (DATA-107)
+
+Para validar conjuntamente los escritos y suplementos almacenados en `data/original-written-*`:
+
+- `npm run audit:owned-written-corpus`: valida JSONL, procedencia declarada, cobertura 30 idiomas/97 tags y unicidad entre lotes.
+- `npm run audit:owned-written-corpus:acquire`: repite la comprobación y ejecuta además cada escrito por `acquireSourceText`, agregando métricas por idioma.
+
+La salida excluye textos, IDs y hashes de contenido. Los escritos asistidos por IA siguen separados de los textos humanos certificados y de los datos gold. Véase [la ficha técnica](docs/AUDITOR_GLOBAL_CORPUS_ORIGINAL_30_97.md).
+
+## Minería CJK v5 — dos canales separados
+
+Sobre 412 escritos, el minero conserva n-gramas con offsets exactos (3/9/30 zh/ja/th) y añade segmentos completos word-like de ICU (146/9/23). Ambos canales requieren recurrencia en documentos train y holdout, permanecen separados y no modifican automáticamente el léxico. Véase la [ficha técnica CJK v5](docs/CJK_RESIDUAL_WORD_BOUNDARY_FILTER_2026-12-03.md).
+
+## Auditoría de residuos CJK por patrón Unicode
+
+Ejecuta `npm run audit:cjk-residual-patterns` para recorrer los escritos zh/ja/th y medir longitudes de residuos, scripts, marcas combinantes, normalización NFC, límites de palabra, offsets UTF-16 y recurrencia documental. El informe no incluye texto, IDs ni hashes. Véase [la ficha de auditoría](docs/AUDITOR_RESIDUOS_CJK_2026-12-03.md).
+
+## Auditoría de cobertura de fuentes externas
+
+Ejecuta `npm run audit:external-training-coverage` para validar el recibo Tatoeba CC0 de 86.952 frases, separar sus 5 idiomas con volumen suficiente, 15 de bajo volumen y 10 ausentes, y no marcar Common Voice v27 como importado hasta que existan frases recibidas. La descarga de Common Voice requiere Mozilla Data Collective; el importador usa solo `sentence`. Véase [la ficha de cobertura externa](docs/AUDITOR_COBERTURA_TRAINING_EXTERNO_2026-12-03.md).
+
+El auditor de fuentes externas también contrasta la distribución CC0 Tatoeba por idioma y las métricas holdout del clasificador provisional; el recibo agregado y privado está en `reports/tatoeba-cc0-language-distribution-2026-12-03.json` y su ficha en `docs/AUDITOR_COBERTURA_TRAINING_EXTERNO_2026-12-03.md`.

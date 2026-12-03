@@ -570,3 +570,14 @@ Archivo: `data/own-language-packs/drafts/own-original-event-overlap-interruption
 Prevalidación de publicación: 60 filas JSONL, 30/30 idiomas, 60 IDs únicos, 30 registros por clase. El contenido se conserva como borrador IA `candidate`; revisión nativa, derechos y privacidad pendientes, no corpus humano, no gold y sin integración a paquetes. La CI del commit que incorpora la tanda queda pendiente de resultado observable; no declarar el verificador aprobado antes de ese cierre.
 
 **Siguiente continuación:** ampliar material original en las variantes BCP 47 específicas, con redacción ajustada al locale y sin limitarse a cambiar el tag de los textos base. Mantener separada la revisión competente por variante.
+
+
+## Entrega — OWN-REGIONAL-POLITE-SERVICE-REQUEST-67 (2026-12-03)
+
+Se añadieron **67 peticiones corteses originales candidatas**, una para cada tag regional adicional, en contexto de reserva de libros. Cada registro separa marcador de cortesía, acción solicitada y referencia temporal mediante offsets UTF-16. El contenido se redactó por locale y no se reutilizó el mismo texto con tags distintos; se mantiene como hipótesis regional no exclusiva.
+
+Archivo: `data/own-language-packs/drafts/own-regional-polite-service-requests-67-v0.1.0.jsonl`. Ficha: `docs/OWN_REGIONAL_POLITE_SERVICE_REQUESTS_67.md`. Verificador: `npm run verify:regional-polite-service-requests`; pruebas: `tests/own-regional-polite-service-requests-67.test.mjs`.
+
+Prevalidación posterior a publicación: 67 filas, 67 tags únicos, 67 IDs únicos, 9 tags RTL y todos los spans UTF-16 reconstruyen el texto señalado. Revisión nativa/regional, derechos y privacidad pendientes; no es corpus humano, gold ni paquete integrado. La CI de Área 1 debe confirmar el verificador antes de marcar PASS.
+
+**Siguiente continuación:** crear candidatos regionales para otros actos de habla (ofrecimiento, rechazo atenuado, aclaración y reparación conversacional), con contenido distinto por tag. No ampliar la misma petición de reserva cambiando solo palabras ni tags.

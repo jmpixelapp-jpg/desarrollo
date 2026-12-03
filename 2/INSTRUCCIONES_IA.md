@@ -7,6 +7,7 @@ Se añadió soporte específico para `validated_sentences.tsv`, el fichero textu
 - Se conservan solo IDs de frase, texto, licencia CC0, locale y procedencia de dataset. No se importan client_id, paths, audio, edad, género ni acentos.
 - Fichas de Mozilla Data Collective v27.0 publican estos counts validados: ur 21.834, ta 118.292, fa 58.854, th 64.491, el 8.950. Son métricas del catálogo, no adquisiciones locales.
 - Comando: `npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`.
+- Extractor sin audio: `npm --prefix 2 run extract:common-voice-text -- --archive ./locale.tar.gz --language ur --dataset-version v27.0`; almacena solo `validated_sentences.tsv` en `.private-training-corpus/`, luego ejecutar el preparador Common Voice multidioma.
 - Solo se contará como adquirido lo que aparezca como registro aceptado en `preparation-report.json`. No re-alojar ni redistribuir el dataset de Mozilla; extraer únicamente el TSV textual para el entrenamiento privado.
 - Ficha: `docs/DATA_103_COMMON_VOICE_VALIDATED_SENTENCE_CORPUS.md`.
 

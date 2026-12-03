@@ -2,7 +2,7 @@
 
 **Área:** Carpeta 1  
 **Rama:** `main`  
-**Estado:** flujo de reanudación y pruebas funcionales aprobados; última compatibilidad del estado guardado en CI  
+**Estado:** Área 1 CI aprobada para la versión de compatibilidad actual; integración cruzada pendiente de cierre  
 **Fecha:** 2026-12-02
 
 ## Objetivo
@@ -75,3 +75,8 @@ La primera versión completa del flujo y la recuperación de estados intermedios
 - Integración cruzada [#47027984368](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47027984368): `success`.
 
 La prueba dedicada de interrupción/reanudación también pasó en Área 1 [#47027783614](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47027783614): 1.763/1.763, 0 fallos. Después se añadió una salvaguarda adicional para recuperar el caso de archivo final y checkpoint idénticos si el proceso se interrumpe entre ambos cambios. Una última mejora de compatibilidad con estados previos está en la CI actual; no se considera aprobada hasta que finalice.
+
+
+## CI de la versión actual
+
+La corrección de compatibilidad del estado guardado y comparación completa de snapshots quedó validada en Área 1 [#47028249965](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47028249965): **1.765/1.765 pruebas PASS**, 0 fallos y 0 cancelaciones. La integración cruzada [#47028250008](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47028250008) seguía `in_progress` al documentar este estado y no se declara aprobada todavía.

@@ -1,3 +1,12 @@
+# DATA-105 — lote de historia oral y frentes de adquisición paralelos (3 de diciembre de 2026)
+
+- **Datos creados:** 97 relatos originales de tres párrafos, uno por tag (30 base + 67 regionales), almacenados en `data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl`.
+- **Código creado:** `scripts/prepare-original-oral-history-supplement-97.mjs`; comando `npm --prefix 2 run prepare:original-oral-history-supplement-97`; test `tests/original-oral-history-supplement-97.test.mjs`.
+- **Controles implementados:** catálogo 30/97 exacto, procedencia, tres párrafos, IDs/textos únicos, deduplicación contra DATA-30 y DATA-92–DATA-104, adquisición completa con `acquireSourceText`, métricas por idioma/tag y privacidad agregada.
+- **Minería CJK:** `mine-cjk-residual-candidates.mjs` incorpora DATA-105. Test espera 412 documentos (zh 282, ja 65, th 65), holdout por documento y ninguna inserción automática. Resultado pendiente de CI.
+- **Common Voice:** la integración de directorio ya existe; falta recibir/descargar los `validated.tsv` oficiales y correr intake real en Área 2. No simular ni importar datos de otras áreas.
+- **Estado actual:** implementación y documentación en rama `area2/data105-original-oral-history-97`; validación CI pendiente. No marcar 30/30, 97/97 adquirido ni fase concluida hasta confirmar cada test y sus logs.
+
 # Prioridad operativa — DATA-30, DATA-103 y DATA-104 (3 de diciembre de 2026)
 
 1. Mantener adquisición real de escritos en 30 idiomas y 97 tags, en 2/.

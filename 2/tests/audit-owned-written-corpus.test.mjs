@@ -128,7 +128,7 @@ test("audita el corpus real almacenado: cobertura 30/97, IDs y textos únicos", 
     "; JSONL: " + report.jsonlFileCount + "; datasets: " + report.datasets.length);
 });
 
-test("adquiere los 2.989 escritos del inventario integrado en los 30 idiomas y 97 tags", async t => {
+test("adquiere los 3.086 escritos del inventario integrado en los 30 idiomas y 97 tags", async t => {
   const report = await auditOwnedWrittenCorpus({
     writeReport: false,
     acquireDocuments: true

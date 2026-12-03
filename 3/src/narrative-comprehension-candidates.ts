@@ -14,6 +14,7 @@ import { analyzeNarrativeDocumentContinuity, type NarrativeDocumentInput, type N
 import { buildNarrativeCharacterEventTrajectories, type NarrativeCharacterEventTrajectory } from "./narrative-character-event-trajectories.js";
 
 export const NARRATIVE_COMPREHENSION_CANDIDATES_VERSION = "0.1.0" as const;
+function isReadonlyArray<T>(value:unknown):value is readonly T[]{ return Array.isArray(value); }
 export interface NarrativeComprehensionCandidatesReport {
   readonly version: typeof NARRATIVE_COMPREHENSION_CANDIDATES_VERSION;
   readonly projectId: string;
@@ -68,7 +69,7 @@ export function analyzeNarrativeComprehensionCandidates(input:{
   if(!Array.isArray(pronounReferences))throw new TypeError("pronounReferences debe ser una lista de referencias anotadas.");
   if(dialogueEvents!==undefined&&!Array.isArray(dialogueEvents))throw new TypeError("dialogueEvents debe ser una lista de turnos anotados.");
   if(dialogueEvents!==undefined&&pronounReferences.length===0)throw new RangeError("dialogueEvents requiere referencias pronominales para enlazar.");
-  if(continuityDocuments!==undefined&&!Array.isArray(continuityDocuments))throw new TypeError("continuityDocuments debe ser una secuencia documental.");
+  if(continuityDocuments!==undefined&&!isReadonlyArray<NarrativeDocumentInput>(continuityDocuments))throw new TypeError("continuityDocuments debe ser una secuencia documental.");
   if(continuityDocuments!==undefined&&!continuityDocuments.some(item=>item?.snapshot?.projectId===snapshot.projectId&&item.snapshot.documentId===snapshot.documentId&&item.snapshot.revision===snapshot.revision&&item.snapshot.language===snapshot.language&&item.snapshot.text===snapshot.text))
     throw new RangeError("continuityDocuments debe incluir el snapshot actual con el mismo documento, revisión y texto.");
   const narrative=analyzeNarrativeSignals({requestId:input.requestId,snapshot});

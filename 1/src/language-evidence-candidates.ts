@@ -379,6 +379,10 @@ function findSubstringMarkerMatches(
 const CATALOG_BY_LANGUAGE = new Map<CataloguedLanguageCode, LanguageCatalogEntry>(
   LANGUAGE_CATALOG.map((entry) => [entry.tag, entry])
 );
+const SUBSTRING_MARKER_SCRIPT_CODES: ReadonlySet<UnicodeScriptCode> = new Set(
+  [...new Set(SUBSTRING_MARKER_ENTRIES.flatMap(([, languages]) => languages))]
+    .flatMap(language => CATALOG_BY_LANGUAGE.get(language)?.scripts ?? [])
+);
 
 function reject(
   status: "rejected" | "unavailable",
@@ -500,6 +504,7 @@ function collectLanguageEvidenceCandidatesInternal(
   }
 
   const observedScripts = scriptResult.writingSystem.scripts.map((script) => script.code);
+  const hasSubstringMarkerScript = observedScripts.some(script => SUBSTRING_MARKER_SCRIPT_CODES.has(script));
   const accumulators = new Map<CataloguedLanguageCode, CandidateAccumulator>();
   const ensureCandidate = (language: CataloguedLanguageCode): CandidateAccumulator => {
     const existing = accumulators.get(language);
@@ -583,7 +588,7 @@ function collectLanguageEvidenceCandidatesInternal(
       }
     }
 
-    if (SUBSTRING_MARKER_ENTRIES.length > 0) {
+    if (hasSubstringMarkerScript && SUBSTRING_MARKER_ENTRIES.length > 0) {
       const normalizedSource = normalizeTokenWithSourceMap(literalToken);
       const matchesByMarker = findSubstringMarkerMatches(normalizedSource.text);
       for (let markerOrder = 0; markerOrder < SUBSTRING_MARKER_ENTRIES.length; markerOrder++) {

@@ -291,3 +291,16 @@ test("rechaza reutilizar un perfil Unicode con offsets de otro bloque", () => {
   assert.equal(mismatched.status, "rejected");
   assert.equal(mismatched.error.code, "precomputed-script-profile-source-mismatch");
 });
+
+
+test("no busca marcadores internos CJK/Tamil cuando el bloque solo contiene scripts no relacionados", () => {
+  const input = makeInput("The evening wind carries a quiet story from the old house.");
+  const result = collectLanguageEvidenceCandidates(input);
+  assert.equal(result.status, "complete");
+  assert.equal(result.language.tag, "und");
+  assert.equal(result.metrics.substringMarkerOccurrences, 0);
+  assert.ok(result.candidates.some(candidate => candidate.baseLanguage === "en"));
+  for (const candidate of result.candidates) {
+    assert.ok(!candidate.evidence.some(span => span.matchKind === "substring"));
+  }
+});

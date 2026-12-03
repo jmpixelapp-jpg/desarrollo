@@ -23,3 +23,11 @@ test("treats Unicode line and paragraph separators as orthographic boundaries",(
  assert.equal(text.slice(report.units[0].boundaryAfter.start,report.units[0].boundaryAfter.end),"\u2028");
  assert.equal(text.slice(report.units[1].boundaryAfter.start,report.units[1].boundaryAfter.end),"\u2029");
 });
+
+
+test("retains Unicode closing punctuation in the boundary evidence",()=>{
+ const text="Primero.\u2e03 Segundo.";
+ const report=segmentMultilingualSentenceUnits(snap("es",text));
+ assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),["Primero","Segundo"]);
+ assert.equal(text.slice(report.units[0].boundaryAfter.start,report.units[0].boundaryAfter.end),".\u2e03");
+});

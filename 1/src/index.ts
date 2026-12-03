@@ -651,6 +651,23 @@ export type {
 
 
 export {
+  analyzeLanguagePunctuation,
+  LANGUAGE_PUNCTUATION_POLICY_VERSION,
+  MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS,
+  MAX_LANGUAGE_PUNCTUATION_SIGNALS,
+  LANGUAGE_PUNCTUATION_POLICIES
+} from "./language-punctuation-policy.js";
+export type {
+  LanguagePunctuationSignalKind,
+  LanguagePunctuationSignal,
+  LanguagePunctuationAnalysisInput,
+  LanguagePunctuationAnalysisComplete,
+  LanguagePunctuationAnalysisFailure,
+  LanguagePunctuationAnalysisResult,
+  LanguagePunctuationPolicy
+} from "./language-punctuation-policy.js";
+
+export {
   processLanguageDocument,
   LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
   LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
@@ -669,6 +686,7 @@ export type {
   LanguageDocumentRuntimeGranularity,
   LanguageDocumentRuntimeScriptCompatibility,
   LanguageDocumentRuntimeBlockScriptProfile,
+  LanguageDocumentRuntimeBlockPunctuationProfile,
   LanguageDocumentRuntimeCapabilities,
   LanguageDocumentRuntimeComplete,
   LanguageDocumentRuntimeFailure,

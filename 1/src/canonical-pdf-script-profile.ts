@@ -24,6 +24,7 @@ import type {
 } from "./unicode-script-profile.js";
 
 export const DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_PAGES = 5_000;
+export const MAX_CANONICAL_PDF_SCRIPT_PROFILE_BLOCK_TEXT_UNITS = 256 * 1024;
 export const MAX_CANONICAL_PDF_SCRIPT_PROFILE_PAGES = MAX_CANONICAL_PDF_PAGES;
 export const DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_REFERENCES = 50_000;
 export const MAX_CANONICAL_PDF_SCRIPT_PROFILE_REFERENCES = MAX_CANONICAL_PDF_TEXT_REFERENCES;
@@ -700,7 +701,7 @@ export function profileCanonicalPdfPagesAndSpatialText(
     if (attemptedPages >= resolved.maxPages) omissionReason = "page-budget-exceeded";
     else {
       attemptedPages++;
-      if (page.text.length > MAX_SCRIPT_PROFILE_TEXT_UNITS) omissionReason = "page-text-exceeds-profile-limit";
+      if (page.text.length > MAX_CANONICAL_PDF_SCRIPT_PROFILE_BLOCK_TEXT_UNITS) omissionReason = "page-text-exceeds-profile-limit";
       else if (page.text.length > remainingTextUnits) omissionReason = "total-text-budget-exceeded";
     }
     if (omissionReason !== null) {
@@ -774,7 +775,7 @@ export function profileCanonicalPdfPagesAndSpatialText(
     else if (attemptedReferences >= resolved.maxReferences) reason = "reference-budget-exceeded";
     else {
       attemptedReferences++;
-      if (reference.excerpt.length > MAX_SCRIPT_PROFILE_TEXT_UNITS) reason = "reference-text-exceeds-profile-limit";
+      if (reference.excerpt.length > MAX_CANONICAL_PDF_SCRIPT_PROFILE_BLOCK_TEXT_UNITS) reason = "reference-text-exceeds-profile-limit";
       else if (reference.excerpt.length > remainingTextUnits) reason = "total-text-budget-exceeded";
     }
     if (reason !== null) {
@@ -837,7 +838,7 @@ export function profileCanonicalPdfPagesAndSpatialText(
       omissionReason = "auxiliary-content-budget-exceeded";
     } else {
       attemptedAuxiliaryContent++;
-      if (item.text.length > MAX_SCRIPT_PROFILE_TEXT_UNITS) omissionReason = "auxiliary-text-exceeds-profile-limit";
+      if (item.text.length > MAX_CANONICAL_PDF_SCRIPT_PROFILE_BLOCK_TEXT_UNITS) omissionReason = "auxiliary-text-exceeds-profile-limit";
       else if (item.text.length > remainingTextUnits) omissionReason = "total-text-budget-exceeded";
     }
     if (omissionReason !== null) {
@@ -874,7 +875,7 @@ export function profileCanonicalPdfPagesAndSpatialText(
         referenceReason = "auxiliary-reference-budget-exceeded";
       } else {
         attemptedAuxiliaryReferences++;
-        if (reference.excerpt.length > MAX_SCRIPT_PROFILE_TEXT_UNITS) referenceReason = "reference-text-exceeds-profile-limit";
+        if (reference.excerpt.length > MAX_CANONICAL_PDF_SCRIPT_PROFILE_BLOCK_TEXT_UNITS) referenceReason = "reference-text-exceeds-profile-limit";
         else if (reference.excerpt.length > remainingTextUnits) referenceReason = "total-text-budget-exceeded";
       }
       if (referenceReason !== null) {

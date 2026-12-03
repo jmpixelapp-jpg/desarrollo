@@ -101,8 +101,8 @@ test("orchestrator connects upstream pronoun candidates to event and dialogue co
 
 
 test("orchestrator composes cross-document character continuity from explicit editorial sequence",()=>{
-  const firstText="La viajera llegó al puerto.";
-  const secondText="La capitana volvió al puerto.";
+  const firstText="La viajera corrió al puerto.";
+  const secondText="La capitana corrió al puerto.";
   const first={requestId:"continuity-1",projectId:"continuity-project",documentId:"chapter-1",revision:1,language:"es",sourceFormat:"txt",text:firstText};
   const second={requestId:"continuity-2",projectId:"continuity-project",documentId:"chapter-2",revision:1,language:"es",sourceFormat:"txt",text:secondText};
   const report=analyzeNarrativeComprehensionCandidates({

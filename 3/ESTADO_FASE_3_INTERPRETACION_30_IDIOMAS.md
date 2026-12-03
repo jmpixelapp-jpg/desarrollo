@@ -125,3 +125,16 @@ Se amplió el inventario francés con candidatos modales de `pouvoir` y `devoir`
 - Versión del intérprete: `0.14.0`.
 - Cobertura declarada: se añade detección inicial de candidatos modales franceses; no se afirma comprensión general del francés ni resolución de alcance.
 - Pendiente de esta tanda: ejecución de build, pruebas unitarias, integración y análisis actualizado de muestras en CI. Los resultados anteriores no se reutilizan como validación de este cambio.
+
+
+## Cuarta tanda de implementación — cláusulas coordinadas
+
+El intérprete `0.15.0` incorpora una segmentación conservadora de unidades coordinadas en inglés, español, portugués y francés. Solo divide una oración cuando encuentra una conjunción enumerada y existen candidatos predicativos reconocidos a ambos lados. Cada unidad conserva offsets UTF-16 del documento original; los hallazgos negativos y modales se enlazan por ubicación dentro de la unidad, no por compartir únicamente la oración ortográfica.
+
+Pruebas añadidas:
+- Español: `Ana no viene y Pedro trabaja` produce dos candidatos y mantiene `no` únicamente en la primera unidad.
+- Portugués: coordinación con `e` y negación `não`.
+- Francés: coordinación con `et` y negación discontinua `ne...pas`.
+- No se divide si no hay candidato reconocido a ambos lados.
+
+Límites explícitos: esta regla no resuelve subordinadas, elipsis de sujeto, coordinación de predicados con sujeto compartido, conjunciones dentro de citas ni estructuras coordinadas complejas. Por tanto, no constituye un analizador sintáctico general. La ejecución CI de esta tanda queda pendiente de confirmación.

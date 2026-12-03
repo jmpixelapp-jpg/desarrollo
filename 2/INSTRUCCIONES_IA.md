@@ -7,7 +7,7 @@ Se incorporaron 97 fichas procedimentales originales de dos párrafos: 30 tags b
 - Comando: `npm run prepare:original-procedure-supplement-30`.
 - El preparador verifica catálogo 30/97, reparto 30/67, unicidad, dos párrafos, procedencia y duplicados exactos frente a DATA-30 (1.940 textos), DATA-92 y DATA-93; procesa cada ficha con `acquireSourceText`.
 - Procedencia: escrito original asistido por IA, no humano/no gold, sin contenido de terceros, sin traducción fuente común. Los tags regionales no equivalen a certificación dialectal.
-- Estado al crear este bloque: datos y código publicados; validación integral y CI pendientes. No declarar adquisición 97/97 ni elevar gates hasta que la ejecución lo confirme.
+- CI confirmada tras corregir un texto tailandés mal etiquetado como tamil: [Área 2→3 run 47018570032](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47018570032) y [integración 1→2→3 run 47018569909](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47018569909), ambos success. Área 2 1.080/1.080, Área 3 2.243/2.243, integración 2→3 16/16; cross-area: Área 1 1.740/1.740, Área 2 1.080/1.080, Área 3 2.243/2.243, integración 23/23. DATA-94: 97/97 completos, 0 parciales, 30 idiomas/97 tags, 97 textos únicos, 0 discrepancias de escritura/dirección y 0 duplicados exactos frente a los 2.134 escritos anteriores DATA-30/92/93. La prueba no cambia gates; los escritos son asistidos por IA, no humanos/no gold. Ficha de resultados en `docs/DATA_94_ORIGINAL_PROCEDURE_SUPPLEMENT_30_LANGUAGES.md`.
 - Ficha: `docs/DATA_94_ORIGINAL_PROCEDURE_SUPPLEMENT_30_LANGUAGES.md`.
 
 ---

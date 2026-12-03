@@ -3,6 +3,7 @@ import type { NarrativeSignal, NarrativeSignalReport } from "./narrative-signal-
 
 export const NARRATIVE_DIALOGUE_SPEAKER_CANDIDATES_VERSION = "0.1.0" as const;
 export const MAX_DIALOGUE_SPEAKER_MENTIONS = 20_000;
+export const MAX_DIALOGUE_SPEAKER_TEXT_UNITS = 2_000_000;
 
 export interface DialogueSpeakerEntityMention {
   readonly entityId: string;
@@ -76,7 +77,7 @@ export function proposeNarrativeDialogueSpeakers(input: {
       s.revision !== report.revision || s.language !== report.language) {
     throw new RangeError("El informe narrativo debe pertenecer exactamente al snapshot analizado.");
   }
-  if (typeof s.text !== "string" || s.text.length > 1_000_000 ||
+  if (typeof s.text !== "string" || s.text.length > MAX_DIALOGUE_SPEAKER_TEXT_UNITS ||
       !Array.isArray(report.sentences) || !Array.isArray(report.eventCandidates)) {
     throw new TypeError("Snapshot o informe narrativo inválido.");
   }

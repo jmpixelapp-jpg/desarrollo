@@ -147,7 +147,9 @@ export async function validateBatchManifest(manifest, manifestPath, catalog) {
   const allowlist = new Map();
   for (const item of catalog.packages) {
     if (!item || typeof item.languageBase !== "string" ||
-        typeof item.locale !== "string" || !DATASET_ID.test(item.datasetId ?? "") ||
+        !/^[a-z]{2,3}$/u.test(item.languageBase) ||
+        typeof item.locale !== "string" || item.locale !== item.languageBase ||
+        !DATASET_ID.test(item.datasetId ?? "") ||
         item.datasetUrl !== "https://mozilladatacollective.com/datasets/" + item.datasetId ||
         allowlist.has(item.languageBase)) {
       throw new Error("La lista local contiene una entrada de paquete inválida o duplicada.");

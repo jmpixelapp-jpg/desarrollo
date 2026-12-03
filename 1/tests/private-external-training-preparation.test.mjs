@@ -151,6 +151,37 @@ test("reutiliza Tatoeba local completo y reaudita sin hacer nuevas solicitudes",
     assert.equal(reuseOptions.overwrite, true);
     assert.equal(reuseOptions.acquisitionOptions.overwrite, false);
 
+    const preflightOptions = parsePreparationOptions([
+      ...baseArguments.filter((argument) => argument !== "--cc0-only"),
+      "--reuse-existing-tatoeba",
+      "--preflight-reuse-only"
+    ]);
+    let manifestPreparationCalls = 0;
+    let recordConsumptionCalls = 0;
+    const preflight = await preparePrivateExternalTrainingData(preflightOptions, {
+      capturedAt,
+      runAcquisition: async () => {
+        throw new Error("La preauditoría no debe ejecutar adquisiciones nuevas.");
+      },
+      prepareManifest: async () => {
+        manifestPreparationCalls++;
+        throw new Error("La preauditoría no debe crear manifiestos.");
+      },
+      consumeRecords: async () => {
+        recordConsumptionCalls++;
+        throw new Error("La preauditoría no debe consumir registros.");
+      }
+    });
+    assert.equal(preflight.status, "reuse-preflight-passed");
+    assert.equal(preflight.acquisition.totalRecords, 30);
+    assert.equal(preflight.audit.status, "pass");
+    assert.equal(preflight.audit.fileCount, 30);
+    assert.equal(preflight.commonVoiceImportAllowed, true);
+    assert.equal(preflight.corpusMutationPerformed, false);
+    assert.equal(manifestPreparationCalls, 0);
+    assert.equal(recordConsumptionCalls, 0);
+    assert.equal(acquisitionCalls, callsAfterInitialAcquisition);
+
     const reused = await preparePrivateExternalTrainingData(reuseOptions, {
       capturedAt,
       runAcquisition: async () => {
@@ -460,6 +491,18 @@ test("rechaza reusar Tatoeba con --resume o con un filtro CC0 que no se reaplica
   assert.throws(
     () => parsePreparationOptions(["--reuse-existing-tatoeba", "--cc0-only"]),
     /no se aplica a datos Tatoeba ya adquiridos/u
+  );
+  assert.throws(
+    () => parsePreparationOptions(["--preflight-reuse-only"]),
+    /requiere --reuse-existing-tatoeba/u
+  );
+  assert.throws(
+    () => parsePreparationOptions(["--reuse-existing-tatoeba", "--preflight-reuse-only", "--preflight-reuse-only"]),
+    /Opción duplicada: --preflight-reuse-only/u
+  );
+  assert.throws(
+    () => parsePreparationOptions(["--reuse-existing-tatoeba", "--preflight-reuse-only", "--overwrite"]),
+    /no admite --overwrite/u
   );
 });
 

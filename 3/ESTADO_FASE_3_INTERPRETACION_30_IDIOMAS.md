@@ -96,3 +96,23 @@ Se detectó que `have/has/had` podía contabilizarse como predicado separado del
 La ruta de admisión de material humano exige referencias de derechos directos, originalidad, privacidad aprobada, verificación independiente de bytes, dos revisiones independientes y autorización registrada en un ledger encadenado con anclaje externo. El adaptador de Área 1 exige el alcance completo de variantes de los 30 idiomas y verifica que el lote incremental no sustituya ese alcance. La importación controlada falla de forma cerrada si faltan bytes, revisiones, autorización o anclaje.
 
 El ledger de interpretación documental de Área 3 compone anotaciones de proposiciones, entidades, participantes y relaciones con evidencia de offsets exactos; explícitamente no genera interpretaciones semánticas ni rellena vacíos. La integración real con corpus empírico requiere superar admisión y producir anotaciones revisadas, no basta con los 90 borradores sintéticos.
+
+
+## Cierre de la segunda tanda — CI aprobada
+
+La ejecución completa de GitHub Actions **Area 3 TypeScript build and tests**, run `47073754311`, terminó con `success` para el commit `9f65260823e26d587875806d8213d5adff17cc04`. Se aprobaron, en el mismo flujo:
+- instalación y build de Área 1, sus pruebas unitarias y benchmark;
+- build y pruebas unitarias de Área 2;
+- instalación, type-check, build y pruebas unitarias de Área 3;
+- análisis de las 90 muestras originales sintéticas;
+- integración entre áreas.
+
+El artefacto nuevo `own-language-sample-analysis` (`15702781983`) fue descargado e inspeccionado. Resultados del intérprete `0.13.0`:
+- 90/90 muestras con análisis superficial.
+- 12/90 muestras procesadas por el intérprete inicial (3 muestras en cada uno de en/es/pt/fr); 26 idiomas continúan en abstención.
+- 28 candidatos predicativos, 21 candidatos de proposición en 11 muestras y 1 candidato auxiliar `do` de soporte.
+- 3 hallazgos de negación; 0 construcciones modales detectadas en este lote.
+- Desglose de candidatos predicativos/proposiciones: en 8/6, es 9/6, pt 8/6, fr 3/3.
+- La corrección de perfecto inglés reduce los candidatos predicativos de 30 a 28 y evita contar `had` como predicado separado en `had stopped` y `had used`; la oración con dos cláusulas sigue marcada como ambigua cuando corresponde.
+
+**Resultado de cierre de esta tanda:** CI técnica aprobada para el commit citado y artefacto reproducible inspeccionado. No implica comprensión empírica validada: las 90 muestras siguen siendo borradores sintéticos sin revisión humana ni anotación gold. El soporte interpretativo sigue limitado a reglas iniciales en cuatro idiomas; no se declara cobertura de comprensión en 30 idiomas.

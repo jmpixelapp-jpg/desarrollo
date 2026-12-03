@@ -1,3 +1,4 @@
+import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
 /**
  * Locale-aware segmentation of canonical text. Language is supplied by the caller,
  * never detected here. All output ranges are absolute UTF-16 source offsets.
@@ -272,7 +273,7 @@ function parseApprovedLexiconEntries(
       return fail("rejected", "approved-lexicon-duplicate-entry",
         "El léxico contiene IDs, conceptos o lemas duplicados para la misma variante.", granularity);
     }
-    const lemmaGraphemes = segmentExtendedGraphemes(raw.lemma.normalize("NFC"), 512);
+    const lemmaGraphemes = segmentExtendedGraphemes(normalizeUnicodeCanonical(raw.lemma, "NFC"), 512);
     if (lemmaGraphemes === null || lemmaGraphemes.graphemeCount === 0) {
       return fail("rejected", "approved-lexicon-lemma-invalid",
         "El lema no pudo validarse con el segmentador propio de grafemas.", granularity);
@@ -453,7 +454,7 @@ const WORD_CONNECTORS = new Set(["'", "’", "ʼ", "-", "‐", "‑", "‒", "�
 const HEBREW_ABBREVIATION_MARKS = new Set(["׳", "״"]);
 const HEBREW_ABBREVIATION_FORMS = new Set(
   LANGUAGE_PUNCTUATION_POLICIES.find((policy) => policy.baseLanguage === "he")?.abbreviations
-    .map((value) => value.normalize("NFC").toLowerCase()) ?? []
+    .map((value) => foldUnicodeCase(value)) ?? []
 );
 const HOST_WORD_SEGMENTATION_BASES = new Set(["zh", "ja", "th"]);
 
@@ -485,7 +486,7 @@ function isDeclaredHebrewAbbreviationConnector(
   if (!HEBREW_ABBREVIATION_MARKS.has(clusters[index] ?? "") ||
       graphemeClass(clusters[index - 1] ?? "") !== "letter") return false;
 
-  const candidate = clusters.slice(wordStart, index + 1).join("").normalize("NFC").toLowerCase();
+  const candidate = foldUnicodeCase(clusters.slice(wordStart, index + 1).join(""));
   const next = clusters[index + 1];
   const nextIsLetter = next !== undefined && graphemeClass(next) === "letter";
 

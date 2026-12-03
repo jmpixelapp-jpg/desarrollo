@@ -201,7 +201,9 @@ export async function loadApprovedLanguageLexiconFromPackage(
         "Los recursos léxicos exceden el presupuesto seguro de carga.",
         resolved.canonicalTag, manifest.packageId, manifest.baseLanguage);
     }
-    const snapshot = rawAsset.bytes.slice();
+    // Copy through the intrinsic typed-array constructor, not an overridable
+    // instance .slice() method supplied by a Uint8Array subclass or own property.
+    const snapshot = new Uint8Array(rawAsset.bytes);
     totalBytes += snapshot.byteLength;
     if (totalBytes > MAX_APPROVED_LEXICON_PACKAGE_BYTES) {
       return blocked("rejected", "lexicon-package-byte-budget-exceeded",

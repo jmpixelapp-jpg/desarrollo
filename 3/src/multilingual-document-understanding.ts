@@ -1,0 +1,271 @@
+import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
+import { analyzeMultilingualTextIntegrity } from "./multilingual-text-integrity.js";
+import { segmentMultilingualSentenceUnits } from "./multilingual-sentence-units.js";
+import { proposeMultilingualClauseFragments } from "./multilingual-clause-fragment-candidates.js";
+import { scanMultilingualConnectiveCandidates } from "./multilingual-connective-candidates.js";
+import { scanMultilingualNegationCandidates } from "./multilingual-negation-candidates.js";
+import { scanMultilingualModalityCandidates } from "./multilingual-modality-candidates.js";
+import { scanMultilingualVerbalFormCandidates } from "./multilingual-verbal-form-candidates.js";
+
+export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
+export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
+
+type SupportedLanguage = Exclude<EngineLanguage, "und">;
+
+export interface QuotedDialogueCandidate {
+  readonly candidateId: string;
+  readonly language: SupportedLanguage;
+  readonly quoteKind: "paired" | "symmetric";
+  readonly quoteEvidence: TextEvidence;
+  readonly contentEvidence: TextEvidence;
+  readonly status: "quoted-speech-candidate-speaker-unresolved";
+}
+
+export interface EventLikeSentenceCandidate {
+  readonly unitId: string;
+  readonly sentenceEvidence: TextEvidence;
+  readonly verbalCues: readonly TextEvidence[];
+  readonly status: "verb-bearing-unit-not-confirmed-event";
+}
+
+export interface MultilingualDocumentUnderstandingReport {
+  readonly version: typeof MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION;
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly language: SupportedLanguage;
+  readonly sourceFormat: DocumentSnapshot["sourceFormat"];
+  readonly integrity: ReturnType<typeof analyzeMultilingualTextIntegrity>["data"];
+  readonly sentenceUnits: ReturnType<typeof segmentMultilingualSentenceUnits>;
+  readonly clauseFragments: ReturnType<typeof proposeMultilingualClauseFragments>;
+  readonly connectives: ReturnType<typeof scanMultilingualConnectiveCandidates>;
+  readonly negation: ReturnType<typeof scanMultilingualNegationCandidates>;
+  readonly modality: ReturnType<typeof scanMultilingualModalityCandidates>;
+  readonly verbalForms: ReturnType<typeof scanMultilingualVerbalFormCandidates>;
+  readonly dialogues: Readonly<{
+    candidates: readonly QuotedDialogueCandidate[];
+    unmatchedOpeners: number;
+    unmatchedClosers: number;
+  }>;
+  readonly eventLikeSentences: readonly EventLikeSentenceCandidate[];
+  readonly narrativeCueCounts: Readonly<{
+    causal: number;
+    temporal: number;
+    conditional: number;
+    concessive: number;
+    purpose: number;
+    coordination: number;
+  }>;
+  readonly counts: Readonly<{
+    utf16Units: number;
+    sentences: number;
+    clauseBoundaryHypotheses: number;
+    connectiveCandidates: number;
+    negationCandidates: number;
+    modalityCandidates: number;
+    verbalFormCandidates: number;
+    quotedDialogueCandidates: number;
+    eventLikeSentences: number;
+    integrityFindings: number;
+  }>;
+  readonly interpretationStatus: "surface-evidence-collected-semantic-resolution-pending";
+  readonly limitations: readonly string[];
+}
+
+const LANGUAGES = new Set<SupportedLanguage>([
+  "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar",
+  "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id",
+  "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
+]);
+
+const QUOTE_PAIRS = new Map<string, string>([
+  ["“", "”"], ["‘", "’"], ["«", "»"], ["„", "“"], ["‚", "‘"],
+  ["「", "」"], ["『", "』"], ["《", "》"], ["〈", "〉"], ["‹", "›"]
+]);
+const SYMMETRIC_QUOTES = new Set(["\""]);
+
+function evidence(snapshot: DocumentSnapshot, start: number, end: number): TextEvidence {
+  return Object.freeze({
+    projectId: snapshot.projectId,
+    documentId: snapshot.documentId,
+    revision: snapshot.revision,
+    start,
+    end,
+    excerpt: snapshot.text.slice(start, end)
+  });
+}
+
+/**
+ * Finds only delimited quotation candidates. It deliberately does not assign
+ * a speaker: quotation marks alone cannot establish who said the words.
+ */
+function extractQuotedDialogueCandidates(snapshot: DocumentSnapshot): {
+  candidates: readonly QuotedDialogueCandidate[];
+  unmatchedOpeners: number;
+  unmatchedClosers: number;
+} {
+  const stack: Array<{ opener: string; closer: string; start: number; contentStart: number; kind: "paired" | "symmetric" }> = [];
+  const candidates: QuotedDialogueCandidate[] = [];
+  let unmatchedClosers = 0;
+
+  for (let index = 0; index < snapshot.text.length;) {
+    const point = snapshot.text.codePointAt(index);
+    if (point === undefined) break;
+    const character = String.fromCodePoint(point);
+    const end = index + character.length;
+
+    if (SYMMETRIC_QUOTES.has(character)) {
+      const current = stack[stack.length - 1];
+      if (current?.kind === "symmetric" && current.closer === character) {
+        stack.pop();
+        if (end > current.contentStart) {
+          candidates.push(Object.freeze({
+            candidateId: "quote:" + snapshot.language + ":" + current.start + ":" + end,
+            language: snapshot.language as SupportedLanguage,
+            quoteKind: "symmetric",
+            quoteEvidence: evidence(snapshot, current.start, end),
+            contentEvidence: evidence(snapshot, current.contentStart, index),
+            status: "quoted-speech-candidate-speaker-unresolved"
+          }));
+        }
+      } else {
+        stack.push({ opener: character, closer: character, start: index, contentStart: end, kind: "symmetric" });
+      }
+    } else if (QUOTE_PAIRS.has(character)) {
+      stack.push({ opener: character, closer: QUOTE_PAIRS.get(character)!, start: index, contentStart: end, kind: "paired" });
+    } else {
+      const current = stack[stack.length - 1];
+      if (current && current.kind === "paired" && current.closer === character) {
+        stack.pop();
+        if (index > current.contentStart) {
+          candidates.push(Object.freeze({
+            candidateId: "quote:" + snapshot.language + ":" + current.start + ":" + end,
+            language: snapshot.language as SupportedLanguage,
+            quoteKind: "paired",
+            quoteEvidence: evidence(snapshot, current.start, end),
+            contentEvidence: evidence(snapshot, current.contentStart, index),
+            status: "quoted-speech-candidate-speaker-unresolved"
+          }));
+        }
+      } else if ([...QUOTE_PAIRS.values()].includes(character)) {
+        unmatchedClosers += 1;
+      }
+    }
+    index = end;
+  }
+
+  candidates.sort((left, right) =>
+    left.quoteEvidence.start - right.quoteEvidence.start ||
+    left.quoteEvidence.end - right.quoteEvidence.end
+  );
+  return Object.freeze({
+    candidates: Object.freeze(candidates),
+    unmatchedOpeners: stack.length,
+    unmatchedClosers
+  });
+}
+
+function validateSnapshot(snapshot: DocumentSnapshot): asserts snapshot is DocumentSnapshot & { language: SupportedLanguage } {
+  if (!snapshot || typeof snapshot !== "object") throw new TypeError("El snapshot documental es obligatorio.");
+  if (typeof snapshot.projectId !== "string" || !snapshot.projectId.trim()) throw new TypeError("projectId debe ser un texto no vacío.");
+  if (typeof snapshot.documentId !== "string" || !snapshot.documentId.trim()) throw new TypeError("documentId debe ser un texto no vacío.");
+  if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0) throw new TypeError("revision debe ser un entero no negativo.");
+  if (typeof snapshot.text !== "string") throw new TypeError("text debe ser una cadena.");
+  if (!LANGUAGES.has(snapshot.language as SupportedLanguage)) throw new RangeError("Se requiere uno de los 30 idiomas objetivo.");
+  if (snapshot.text.length > MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS) {
+    throw new RangeError("El documento supera el límite de 2.000.000 unidades UTF-16.");
+  }
+}
+
+/**
+ * First integrated pass from an original, complete document. It composes the
+ * existing 30-language surface scanners into one traceable per-document
+ * result. Every signal remains a candidate; this function does not pretend
+ * to resolve syntax, coreference, character identity, event roles, or meaning.
+ */
+export function understandMultilingualDocument(
+  snapshot: DocumentSnapshot
+): MultilingualDocumentUnderstandingReport {
+  validateSnapshot(snapshot);
+
+  const integrityResult = analyzeMultilingualTextIntegrity({
+    ...snapshot,
+    requestId: "understanding:" + snapshot.projectId + ":" + snapshot.documentId + ":" + snapshot.revision
+  });
+  const sentenceUnits = segmentMultilingualSentenceUnits(snapshot);
+  const clauseFragments = proposeMultilingualClauseFragments(snapshot);
+  const connectives = scanMultilingualConnectiveCandidates(snapshot);
+  const negation = scanMultilingualNegationCandidates(snapshot);
+  const modality = scanMultilingualModalityCandidates(snapshot);
+  const verbalForms = scanMultilingualVerbalFormCandidates(snapshot);
+  const dialogues = extractQuotedDialogueCandidates(snapshot);
+
+  const eventLikeSentences = sentenceUnits.units.flatMap(unit => {
+    const cues = verbalForms.candidates
+      .filter(candidate =>
+        candidate.evidence.start < unit.evidence.end &&
+        candidate.evidence.end > unit.evidence.start
+      )
+      .map(candidate => Object.freeze({ ...candidate.evidence }));
+    return cues.length
+      ? [Object.freeze({
+          unitId: unit.unitId,
+          sentenceEvidence: Object.freeze({ ...unit.evidence }),
+          verbalCues: Object.freeze(cues),
+          status: "verb-bearing-unit-not-confirmed-event" as const
+        })]
+      : [];
+  });
+
+  const countCue = (kind: "causal" | "temporal" | "conditional" | "concessive" | "purpose" | "coordination") =>
+    connectives.candidates.filter(candidate => candidate.kind === kind).length;
+
+  return Object.freeze({
+    version: MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION,
+    projectId: snapshot.projectId,
+    documentId: snapshot.documentId,
+    revision: snapshot.revision,
+    language: snapshot.language,
+    sourceFormat: snapshot.sourceFormat,
+    integrity: integrityResult.data,
+    sentenceUnits,
+    clauseFragments,
+    connectives,
+    negation,
+    modality,
+    verbalForms,
+    dialogues,
+    eventLikeSentences: Object.freeze(eventLikeSentences),
+    narrativeCueCounts: Object.freeze({
+      causal: countCue("causal"),
+      temporal: countCue("temporal"),
+      conditional: countCue("conditional"),
+      concessive: countCue("concessive"),
+      purpose: countCue("purpose"),
+      coordination: countCue("coordination")
+    }),
+    counts: Object.freeze({
+      utf16Units: snapshot.text.length,
+      sentences: sentenceUnits.units.length,
+      clauseBoundaryHypotheses: clauseFragments.candidates.length,
+      connectiveCandidates: connectives.candidates.length,
+      negationCandidates: negation.candidates.length,
+      modalityCandidates: modality.candidates.length,
+      verbalFormCandidates: verbalForms.candidates.length,
+      quotedDialogueCandidates: dialogues.candidates.length,
+      eventLikeSentences: eventLikeSentences.length,
+      integrityFindings: integrityResult.data.findings.length
+    }),
+    interpretationStatus: "surface-evidence-collected-semantic-resolution-pending",
+    limitations: Object.freeze([
+      "Esta operación inicia desde el escrito completo y produce evidencia superficial trazable; no equivale a comprensión semántica completa.",
+      "Las unidades ortográficas no son necesariamente oraciones sintácticas; los fragmentos no son cláusulas ni proposiciones confirmadas.",
+      "Los conectores, negaciones, modalidades y formas verbales son candidatos léxicos; no se resuelve su función contextual ni alcance.",
+      "Las citas delimitadas son candidatos de diálogo; no se determina hablante, destinatario, ironía, voz narrativa ni discurso indirecto.",
+      "Una unidad con forma verbal no se convierte automáticamente en acontecimiento; no se infieren agente, paciente, intención ni consecuencia.",
+      "No se resuelven correferencia, identidad de personajes, entidades implícitas, cronología, causalidad real, conocimiento ni coherencia de trama.",
+      "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",
+      "La cobertura de 30 códigos y las pruebas sintéticas no acreditan precisión lingüística o comprensión humana en los 30 idiomas."
+    ])
+  });
+}

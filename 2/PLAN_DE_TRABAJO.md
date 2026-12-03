@@ -1,3 +1,10 @@
+## Frentes paralelos de 3 de diciembre de 2026
+
+1. **Common Voice v27:** auditoría reproducible del catálogo. Snapshot: 27/30 idiomas base, 29 locales exactos, `ko/no/th` todavía no confirmados, 0 archivos descargados y 0 frases importadas. No contar metadatos como corpus.
+2. **Common Voice textual:** nuevo parser de `validated_sentences.tsv` que extrae únicamente `sentence` de registros `is_used=true` y `clips_count>=1`; scanner restringido al directorio del release seleccionado.
+3. **CJK:** ranking de n-gramas residuales v3 con soporte train/holdout y recuentos de contexto izquierdo/derecho. Revisión manual; inserción automática desactivada.
+4. **DATA-106:** lote propio en preparación. Debe contener 97 textos para 30 idiomas/97 tags, pasar deduplicación frente a DATA-30 y DATA-92–105, y completar `acquireSourceText` 97/97 antes de declararlo adquirido.
+
 # DATA-105 — lote de historia oral y frentes de adquisición paralelos (3 de diciembre de 2026)
 ## Actualización tras CI inicial DATA-105 (3 de diciembre de 2026)
 

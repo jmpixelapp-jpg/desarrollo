@@ -41,9 +41,11 @@
 - [DATA-104 — 67 escritos originales regionales](docs/DATA_104_ORIGINAL_REGIONAL_FIELD_WRITINGS_67.md)
 - [DATA-105 — 97 relatos originales de historia oral](docs/DATA_105_ORIGINAL_ORAL_HISTORY_SUPPLEMENT_30_LANGUAGES.md)
 
-## Estado operativo — adquisición DATA-105 y frentes pendientes (3 de diciembre de 2026)
+## Estado operativo — adquisición de 30 idiomas y brechas abiertas (3 de diciembre de 2026)
 
 DATA-105 ya se encuentra integrado en main: 97/97 escritos completos por `acquireSourceText` (30 idiomas base + 67 variantes), 0 parciales, 0 discrepancias de escritura/dirección y deduplicación frente a 2.862 documentos previos. La adquisición registró 55.740 puntos de código, 53.271 grafemas, 18.228 unidades y 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). No demuestra revisión nativa, calidad semántica ni condición gold.
+
+La verificación de DATA-109 sobre el main actual (commit `434175ff5f34f6bd43c40068c9cb45251dacbd9e`) confirmó 2.989/2.989 escritos procesados completos, cobertura de 30 idiomas/97 tags, 0 parciales y 0 discrepancias. Totales: 973.074 puntos de código, 930.195 grafemas, 329.996 unidades y 46.124 grafemas no resueltos. El minero CJK v5 procesó 415 documentos con 337 train/78 holdout y 43 candidatos n-grama + 179 palabras completas ICU en canales separados. CI [47128926440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440) y [47128926472](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926472) success.
 
 La prueba inicial #47051966096 terminó `failure` en la suite general de Área 2 por una expectativa CJK antigua (399 documentos). El rerun #47052287520, la integración transversal #47052287547 y la confirmación #47052547768/#47052547685 terminaron `success`. La última integración de main comprobada en esta serie fue #47057301468 sobre el commit `7366e12e0cae8458fc7c47c9c2398c330aae7094`; no extrapolarla a commits posteriores.
 

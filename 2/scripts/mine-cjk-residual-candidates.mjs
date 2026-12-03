@@ -24,7 +24,7 @@ function isLetterCluster(cluster){
  return /^\p{L}/u.test(cluster);
 }
 const ZH_CONNECTOR_START=new Set(["的","了","在","是","和","与","把","被","为","于","从","向","对","将","而","但","或","如","若","一"]);
-const ZH_CONNECTOR_END=new Set(["的","了","着","过","吗","呢","吧","啊","在","也","就","而","与","和","把","被"]);
+const ZH_CONNECTOR_END=new Set(["的","了","着","过","吗","呢","吧","啊","在","也","就","而","与","和","把","被","一"]);
 export function isCjkNgramCandidateAllowed(language,candidate){
  if(!TARGET_LANGUAGES.includes(language)||typeof candidate!=="string"||!candidate)return false;
  const clusters=graphemeClusters(candidate);
@@ -34,7 +34,10 @@ export function isCjkNgramCandidateAllowed(language,candidate){
   if(ZH_CONNECTOR_START.has(clusters[0])||ZH_CONNECTOR_END.has(clusters.at(-1)))return false;
   if(new Set(["上的","了一","再把","一个","一個"]).has(candidate))return false;
  }
- if(language==="ja"&&!/[\p{Script=Han}\p{Script=Katakana}]/u.test(candidate))return false;
+ if(language==="ja"){
+  const lexicalCluster=cluster=>/[\p{Script=Han}\p{Script=Katakana}]/u.test(cluster);
+  if(!lexicalCluster(clusters[0])||!lexicalCluster(clusters.at(-1)))return false;
+ }
  if(language==="th"&&clusters.length<4)return false;
  return true;
 }

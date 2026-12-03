@@ -50,3 +50,8 @@ El detector marca como posible uso discursivo, sin cambiar el estado `lexical-ca
 ### Límites de la segmentación superficial
 
 La delimitación actual reconoce terminadores ASCII (`., !, ?`), signos árabes (`؟`), terminadores CJK/de ancho completo (`。！？`), punto y coma árabe (`؛`) y saltos de línea. Las pruebas de regresión incluyen candidatos rodeados por terminadores CJK y de ancho completo, además de varios candidatos en oraciones consecutivas. Esta regla es una segmentación determinista por caracteres, no un segmentador lingüístico: abreviaturas, decimales, comillas anidadas, puntos suspensivos y convenciones tipográficas específicas pueden requerir revisión o un segmentador dedicado. Los offsets siguen refiriéndose al texto original en unidades UTF-16.
+
+
+### Coherencia de terminadores Unicode en candidatos de operadores
+
+Los detectores de candidatos de negación y modalidad comparten ahora el conjunto de terminadores de contexto del segmentador ortográfico para los signos de punto árabe (`۔`), danda/devanagari (`।` y `॥`) y puntos suspensivos (`…`), además de los terminadores ya cubiertos. Esto solo alinea el recorte del fragmento contextual; no transforma una unidad ortográfica en proposición ni determina alcance semántico. Las pruebas comprueban que los offsets recuperan exactamente la unidad entre ambos signos.

@@ -12,12 +12,12 @@ Coordinación, subordinación, relativa, complemento, adverbial, condicional, ca
 Verifica la revisión y el fragmento de la relación; el conector es opcional y, si se aporta, debe quedar dentro de esa evidencia. No deduce la función a partir del conector, ni convierte una etiqueta causal/temporal en inferencia automática.
 
 ## Pruebas
-20 grupos de fixtures originales `synthetic-test`, incluida la comprobación de coincidencia léxica y conservación de categorías ambiguas. La suite se ejecuta en CI de Área 3.
+22 grupos de fixtures originales `synthetic-test`, incluida la comprobación de coincidencia léxica y conservación de categorías ambiguas. La suite se ejecuta en CI de Área 3.
 
 
 ## Verificación léxica auxiliar de conectores
 
-La auditoría compara opcionalmente `connectiveEvidence` con el inventario superficial del idioma. Devuelve uno de cuatro estados: no suministrado, coincidencia exacta, candidato solapado no idéntico o ninguna coincidencia. También conserva todas las categorías candidatas para una coincidencia exacta; por ejemplo, una forma ambigua no se reduce a una sola función.
+La auditoría compara opcionalmente `connectiveEvidence` con el inventario superficial del idioma en varios idiomas y conserva categorías ambiguas, incluidas las lecturas de `since`, `mientras`, `enquanto`, `alors que` y `から`. Devuelve uno de cuatro estados: no suministrado, coincidencia exacta, candidato solapado no idéntico o ninguna coincidencia. También conserva todas las categorías candidatas para una coincidencia exacta; por ejemplo, una forma ambigua no se reduce a una sola función.
 
 Esta comprobación no cambia `relationType`, no rechaza anotaciones humanas fuera del inventario y no interpreta el nexo. Una coincidencia exacta solo acredita que el tramo anotado coincide con una forma registrada y con el snapshot. Las etiquetas de relación siguen siendo anotaciones explícitas sujetas a revisión. Para idioma indeterminado no se ejecuta el escáner.
 

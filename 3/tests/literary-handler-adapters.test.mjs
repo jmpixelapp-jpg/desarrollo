@@ -1127,7 +1127,7 @@ test("multilingual-document-understanding-batch executes explicitly requested ch
     snapshot({ documentId:"chapter-es", revision:41, language:"es",
       text:'Ana dijo: “Ella no puede volver porque llueve”.' }),
     snapshot({ documentId:"chapter-en", revision:42, language:"en",
-      text:'Mara opened the door. Later, Mara left.' })
+      text:'Mara opened the door because it was unlocked. Later, Mara left.' })
   ];
   const result = await createLiteraryOperationExecutor().execute(
     request({

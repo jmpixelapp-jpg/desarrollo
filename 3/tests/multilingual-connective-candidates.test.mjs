@@ -146,3 +146,26 @@ test("keeps temporal-conditional connective forms multiply labeled in Spanish an
  const pt=scanMultilingualConnectiveCandidates(snap("pt","Desde que chegou, está feliz."));
  assert.ok(pt.candidates.some(c=>c.lexeme.toLowerCase()==="desde que"&&c.kind==="conditional"));
 });
+
+
+test("keeps context windows from splitting supplementary Unicode characters",()=>{
+ const prefix="😀".repeat(20)+"x ";
+ const s=snap("en",prefix+"because it rained "+"😀".repeat(20));
+ const report=scanMultilingualConnectiveCandidates(s);
+ const candidate=report.candidates.find(item=>item.lexeme==="because");
+ assert.ok(candidate);
+ const assertWellFormed=(value,label)=>{
+  for(let i=0;i<value.length;i++){
+   const code=value.charCodeAt(i);
+   if(code>=0xD800&&code<=0xDBFF){
+    assert.ok(i+1<value.length,label+" high surrogate must have its low surrogate");
+    const next=value.charCodeAt(i+1);
+    assert.ok(next>=0xDC00&&next<=0xDFFF,label+" high surrogate must be paired");
+    i++;
+   }else assert.ok(!(code>=0xDC00&&code<=0xDFFF),label+" must not begin with an isolated low surrogate");
+  }
+ };
+ assertWellFormed(candidate.leftContext.excerpt,"left context");
+ assertWellFormed(candidate.rightContext.excerpt,"right context");
+ assert.equal(s.text.slice(candidate.evidence.start,candidate.evidence.end),"because");
+});

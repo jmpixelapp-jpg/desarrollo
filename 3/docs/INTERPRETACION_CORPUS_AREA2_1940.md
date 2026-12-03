@@ -33,3 +33,27 @@ La puerta de evaluación de Área 2 valida referencias distintas de al menos dos
 La asignación de variantes se contrasta con el registro oficial de objetivos de Área 2, no con una regla de prefijo improvisada. Esto conserva los mapeos explícitos del grupo noruego (incluidos `nb` y `nn`) al idioma base `no`, y exige veinte escritos por cada uno de los 97 tags.
 
 La validación de fecha mantiene las precisiones UTC permitidas (segundos enteros o fracciones de 1 a 3 dígitos), normaliza solo para comparar el calendario y conserva el valor original registrado. Las fechas inexistentes se rechazan sin alterar la fecha aportada.
+
+## Resultado de ejecución integral — 2026-12-03
+
+La ejecución GitHub Actions `47156582561` terminó con `success` sobre el commit `50d275ca571ecebf8b4b69b60425c51795481f60`. Se completaron compilación y pruebas de Áreas 1, 2 y 3, análisis de 90 muestras lingüísticas, procesamiento de los 1.940 escritos e integración transversal.
+
+El artefacto `area2-written-corpus-interpretation` confirma:
+
+| Indicador | Resultado |
+|---|---:|
+| Escritos procesados | 1.940 |
+| Idiomas base cubiertos por el inventario | 30 |
+| Tags base/regionales | 97 |
+| Escritos por tag | 20 |
+| Documentos con análisis candidato (en/es/pt/fr) | 340 |
+| Documentos en abstención explícita (26 idiomas) | 1.600 |
+| Candidatos predicativos | 745 |
+| Candidatos proposicionales | 676 |
+| Hallazgos negativos candidatos | 24 |
+| Construcciones modales candidatas | 12 |
+| Proposiciones ambiguas | 62 |
+
+**Lectura correcta:** 1.940/1.940 mide procesamiento y trazabilidad del corpus, no comprensión semántica validada. Solo 340 documentos reciben análisis candidato con las reglas actuales; los otros 1.600 se abstienen porque no hay intérprete proposicional implementado para esos idiomas. El corpus es escritura original generada por el asistente, no corpus humano, no revisado por hablantes y no gold. Las cifras son salidas de reglas experimentales, no aciertos ni métricas de precisión.
+
+La ejecución y sus dos artefactos están disponibles en [GitHub Actions 47156582561](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47156582561).

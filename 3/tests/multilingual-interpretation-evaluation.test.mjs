@@ -302,3 +302,29 @@ test("reports complete only when every target language has adjudicated review co
   assert.equal(report.languagesNotEvaluatedCount, 0);
   assert.ok(report.languageCoverage.every(item => item.status === "measured"));
 });
+
+test("rejects adjudicated gold attached to a unit whose review is still pending",()=>{
+ assert.throws(()=>evaluateMultilingualInterpretation({
+  records:[record("es-pending")],
+  goldAnnotations:[gold("gold-pending","es-pending")],
+  systemFindings:[],
+  units:[{recordId:"es-pending",language:"es",phenomenon:"pronoun-reference",status:"analyzed",
+   goldReviewerReferences:["reviewer-a","reviewer-b"],goldReviewStatus:"pending",goldAdjudicated:false}]
+ }),/Gold inválido/u);
+});
+test("rejects empty or repeated reviewer references in evaluation units",()=>{
+ const base={recordId:"es-reviewers",language:"es",phenomenon:"pronoun-reference",status:"analyzed",
+  goldReviewStatus:"adjudicated",goldAdjudicated:true};
+ for(const refs of [["reviewer-a",""],["reviewer-a","reviewer-a"]]){
+  assert.throws(()=>evaluateMultilingualInterpretation({records:[record("es-reviewers")],goldAnnotations:[],
+   systemFindings:[],units:[{...base,goldReviewerReferences:refs}]}),/Unidad de evaluación inválida/u);
+ }
+});
+test("rejects empty or repeated reviewer references in gold rows",()=>{
+ for(const refs of [["reviewer-a",""],["reviewer-a","reviewer-a"]]){
+  assert.throws(()=>evaluateMultilingualInterpretation({records:[record("es-gold-reviewers")],
+   goldAnnotations:[gold("gold-reviewers","es-gold-reviewers",{reviewerReferences:refs})],
+   systemFindings:[],units:[{recordId:"es-gold-reviewers",language:"es",phenomenon:"pronoun-reference",
+    status:"analyzed",goldReviewerReferences:["reviewer-a","reviewer-b"],goldReviewStatus:"adjudicated",goldAdjudicated:true}]}),/Gold inválido/u);
+ }
+});

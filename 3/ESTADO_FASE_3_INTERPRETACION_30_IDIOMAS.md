@@ -26,3 +26,30 @@ El propietario ha ordenado priorizar el desarrollo directo y terminar COMPRENSI�
 ## Actualización de interpretación textual — 2026-12-03
 
 La vertical inicial español/portugués ahora produce candidatos de proposición a nivel de oración y enlaza evidencia local de predicado, negación y modalidad. Las estructuras con varios candidatos verbales se marcan ambiguas; no se inventan roles semánticos. Esta capacidad es experimental y de inventario limitado, con pruebas sintéticas aún pendientes de ejecución/CI. No representa cobertura completa de los 30 idiomas.
+
+
+## Auditoría ejecutada — 2026-12-03 (CI, commit 07238dc30992e4a33bb8b7d0bad873c8105b0f4a)
+
+La ejecución de GitHub Actions **Area 3 Literary Analysis Quality** terminó correctamente en el run [47070501591](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47070501591). Pasaron instalación, build y pruebas unitarias de Áreas 1 y 2, type-check de Área 3, build y suite de Área 3, análisis de muestras originales y pruebas de integración entre áreas.
+
+El artefacto `own-language-sample-analysis` fue inspeccionado. Su informe identifica el origen exacto:
+- Archivo: `1/data/own-language-packs/drafts/own-original-language-samples-30-v0.1.0.jsonl`
+- SHA-256: `2d8873d067cfc80d1df3ad6d7bcb8d3f` (hash completo: `2d8873d067cfc80d1df3ad6d7bcb8d3f`)
+
+**Resultados reproducibles del informe:**
+- 30 códigos de idioma, 3 muestras sintéticas originales por idioma: 90 muestras.
+- 90/90 muestras pasaron análisis superficial.
+- 9/90 muestras recibieron análisis inicial de candidatos proposicionales; 81/90 se abstuvieron por idioma sin soporte.
+- Los idiomas con análisis de candidatos son inglés (`en`), español (`es`) y portugués (`pt`); 27 idiomas quedaron en abstención.
+- 18 candidatos proposicionales y 27 candidatos predicativos; 3 hallazgos de interpretación.
+- 0 construcciones modales contabilizadas en este lote.
+
+**Límite de validez:** el propio informe clasifica las muestras como borradores originales generados por el asistente, no corpus empírico, no revisadas por humanos, sin anotación gold y sin texto de terceros copiado. Por tanto, este resultado prueba ejecución técnica del pipeline sobre muestras sintéticas, no comprensión validada, ni cobertura interpretativa de 30 idiomas, ni rendimiento sobre corpus real.
+
+**Próximo trabajo prioritario:**
+1. Conectar la ingestión de lotes empíricos licenciados de Área 1/2 con el intérprete y el ledger de Área 3, preservando ID, idioma y hash de origen.
+2. Ampliar la interpretación de escritos completos más allá de candidatos de predicado: alcance de negación/modalidad, relaciones entre proposiciones, participantes, correferencia y causalidad con evidencia trazable.
+3. Mantener abstención explícita en idiomas sin cobertura; no convertir fixtures de 30 idiomas en afirmaciones de soporte.
+4. Añadir evaluación gold adjudicada por revisores competentes por idioma antes de calcular métricas de comprensión.
+
+El estado de cierre continúa **parcial**: CI técnica aprobada para el commit citado; comprensión empírica multilingüe no validada.

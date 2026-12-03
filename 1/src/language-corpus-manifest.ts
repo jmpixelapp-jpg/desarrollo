@@ -438,10 +438,12 @@ export function validateLanguageCorpusManifest(input: unknown): LanguageCorpusMa
       return failure("invalid-record-text-length", "textLengthUtf16 debe ser positivo y su rango UTF-16 absoluto debe ser seguro.", recordId);
     }
     const rangeKey = sourceDocumentReference + "\u0000" + rawRecord.sourceRevision;
-    const rangeEnd = rawRecord.sourceStartUtf16 + rawRecord.textLengthUtf16;
+    const rangeStart = rawRecord.sourceStartUtf16 as number;
+    const rangeLength = rawRecord.textLengthUtf16 as number;
+    const rangeEnd = rangeStart + rangeLength;
     const existingRanges = sourceRanges.get(rangeKey) ?? [];
     if (existingRanges.some(range =>
-      rawRecord.sourceStartUtf16 < range.end && range.start < rangeEnd
+      rangeStart < range.end && range.start < rangeEnd
     )) {
       return failure("overlapping-source-ranges", "Los segmentos de una misma revisión de documento fuente no pueden solaparse.", recordId);
     }

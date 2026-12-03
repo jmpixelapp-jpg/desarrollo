@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mineCjkResidualNgramCandidates,stableDocumentBucket,isCjkNgramCandidateAllowed,buildCjkWordBoundaryCandidates,buildCjkWordBoundaryCandidateSpans,buildCjkResidualWholeWordCandidates,runCjkResidualMiner} from "../scripts/mine-cjk-residual-candidates.mjs";
+import {mineCjkResidualNgramCandidates,stableDocumentBucket,isCjkNgramCandidateAllowed,isCjkWholeWordCandidateAllowed,buildCjkWordBoundaryCandidates,buildCjkWordBoundaryCandidateSpans,buildCjkResidualWholeWordCandidates,runCjkResidualMiner} from "../scripts/mine-cjk-residual-candidates.mjs";
 
 test("la partición documental SHA-256 es determinista",()=>{
  assert.equal(stableDocumentBucket("doc-cjk-17"),stableDocumentBucket("doc-cjk-17"));
@@ -83,9 +83,9 @@ test("solo admite superficies CJK alineadas con límites de palabra del texto de
 
 test("extrae palabras ICU completas dentro de residuos sin cortar spans fuente en zh/ja/th",()=>{
  const samples=[
-  ["zh","志愿者在图书馆整理资料，下一位工作人员负责保管。",["图书馆","资料","工作人员"]],
-  ["ja","図書館の保管担当者は資料を整理して日付を記入する。",["図書館","保管","担当者","資料"]],
-  ["th","เจ้าหน้าที่เปลี่ยนป้ายประกาศใหม่ ผู้ดูแลระบบตรวจสอบเอกสารทุกวัน ถ่ายภาพสถานที่",["เปลี่ยน","ผู้ดูแล","ถ่ายภาพ"]]
+  ["zh","志愿者在图书馆整理资料，下一位工作人员负责保管。",["整理","资料","保管"]],
+  ["ja","図書館の保管担当者は資料を整理して日付を記入する。",["図書館","保管","担当","資料","整理","日付","記入"]],
+  ["th","เจ้าหน้าที่เปลี่ยนป้ายประกาศใหม่ ผู้ดูแลระบบตรวจสอบเอกสารทุกวัน ถ่ายภาพสถานที่",["เปลี่ยน","หน้าที่","ดูแล","ตรวจ","เอกสาร","ถ่าย"]]
  ];
  for(const [language,text,expected] of samples){
   const spans=buildCjkResidualWholeWordCandidates(language,text,[{start:0,end:text.length,surface:text}]);
@@ -93,9 +93,7 @@ test("extrae palabras ICU completas dentro de residuos sin cortar spans fuente e
   assert.ok(spans.every(item=>text.slice(item.start,item.end)===item.surface),language);
   assert.ok(spans.every(item=>item.source==="icu-wordlike-whole-segment"),language);
   for(const surface of expected){
-   if(spans.some(item=>item.surface===surface)){
-    assert.ok(spans.some(item=>item.surface===surface&&text.slice(item.start,item.end)===surface));
-   }
+   assert.ok(spans.some(item=>item.surface===surface&&text.slice(item.start,item.end)===surface),language+":"+surface);
   }
   if(language==="th"){
    for(const fragment of ["เปลี่ย","จ้าหน้า","ยการ","ปลี่ย"])

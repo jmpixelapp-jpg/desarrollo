@@ -146,10 +146,19 @@ export async function auditTatoebaCorpus(options = {}, dependencies = {}) {
   if (summary?.purpose !== "model-training-only" || summary?.split !== "train-only") {
     issues.push(issue("summary-purpose", summaryName, 0, "El resumen no es train-only."));
   }
-  if (summary?.status === "partial-with-errors" ||
-      (Array.isArray(summary?.partialFiles) && summary.partialFiles.length > 0) ||
-      (Number.isInteger(summary?.partialRecords) && summary.partialRecords > 0)) {
-    issues.push(issue("incomplete-acquisition", summaryName, 0, "El lote conserva checkpoints parciales y no puede aceptarse como corpus completo."));
+  const dateMatch = /^tatoeba-(\\d{4}-\\d{2}-\\d{2})\\.summary\\.json$/u.exec(summaryName);
+  const targetDateStamp = dateMatch?.[1] ?? "";
+  const orphanedCheckpoints = names.filter((name) =>
+    name === "tatoeba-resume-state.json" ||
+    (targetDateStamp && name.endsWith("-" + targetDateStamp + ".partial.jsonl"))
+  );
+  if (orphanedCheckpoints.length > 0) {
+    issues.push(issue(
+      "incomplete-acquisition",
+      summaryName,
+      0,
+      "Quedan checkpoints privados sin finalizar: " + orphanedCheckpoints.sort().join(", ")
+    ));
   }
   if (summary?.status === "partial-with-errors" ||
       (Array.isArray(summary?.partialFiles) && summary.partialFiles.length > 0) ||

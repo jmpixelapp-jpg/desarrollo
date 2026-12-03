@@ -43,7 +43,12 @@
 - [DATA-112 — métricas de adquisición por cada tag](docs/DATA_112_PER_TAG_ACQUISITION_METRICS.md)
 - [DATA-113 — diagnóstico ortográfico regional y residuos CJK por tag](docs/DATA_113_VARIANT_AND_CJK_TAG_DIAGNOSTICS.md)
 - [DATA-114 — cola de revisión CJK por tag](docs/DATA_114_CJK_REVIEW_EVIDENCE_BY_VARIANT_TAG.md)
+- [DATA-123 — signos y marcadores numéricos RTL](docs/DATA_123_RTL_NUMERIC_SIGN_AND_SCALE_OBSERVATIONS.md)
 - [DATA-114 — cola de revisión CJK por tag regional](docs/DATA_114_CJK_REVIEW_EVIDENCE_BY_VARIANT_TAG.md)
+
+## DATA-123 — signos y marcadores numéricos RTL
+
+El extractor numérico 0.2.2 conserva signos iniciales `+`, `-`, `−` y marcadores finales `%`, `٪`, `‰` en la secuencia literal, con campos separados y offsets UTF-16. Se añaden regresiones unitarias e integración para árabe, urdu, persa y hebreo. No interpreta valores ni unidades, y no cambia las puertas de aceptación. Ficha: [DATA-123](docs/DATA_123_RTL_NUMERIC_SIGN_AND_SCALE_OBSERVATIONS.md).
 
 ## DATA-114 — cola de revisión CJK por tag integrada
 

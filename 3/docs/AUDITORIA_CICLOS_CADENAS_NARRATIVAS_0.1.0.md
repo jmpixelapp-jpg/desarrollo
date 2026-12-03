@@ -1,0 +1,24 @@
+# Auditoría de ciclos de acontecimientos — COMPRENSIÓN-30
+
+## Alcance
+
+La auditoría de cadenas narrativas ahora identifica componentes fuertemente conexos en dos grafos independientes:
+
+- Relaciones temporales orientadas únicamente cuando la anotación declara `after` o `before`.
+- Relaciones causales explícitas distintas de `correlates-with`.
+
+## Datos expuestos
+
+El informe devuelve `temporalCycleComponents` y `causalCycleComponents`. Cada componente conserva los IDs de acontecimientos y las aristas que participan en el ciclo, con estado `structural-cycle-review-only`. Los contadores informan componentes y acontecimientos únicos afectados; el resumen de comprensión de proyecto propaga esas métricas.
+
+## Límites de interpretación
+
+- Un ciclo temporal es una señal estructural que requiere revisión; no se corrige ni se convierte automáticamente en cronología.
+- Un ciclo causal puede representar retroalimentación narrativa; no se etiqueta automáticamente como contradicción.
+- Correlación permanece separada de causalidad y no participa en el grafo causal.
+- Se incluyen anotaciones candidatas y ambiguas, preservando su estado original.
+- Las pruebas sintéticas verifican topología e integración del contrato, no comprensión humana ni calidad lingüística validada.
+
+## Implementación y pruebas
+
+Algoritmo de componentes fuertemente conexos de dos pasadas, iterativo y lineal en nodos y aristas. Las regresiones cubren ciclos temporales, ciclos causales separados, exclusión de correlación y auto-bucles.

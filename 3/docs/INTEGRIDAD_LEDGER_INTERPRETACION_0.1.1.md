@@ -48,3 +48,9 @@ Se incorpora `reconcileMultilingualAnnotationSubmissions(queue, receipts)` para 
 El resultado distingue tareas `annotation-needed` de tareas `evidence-submitted-awaiting-review`, e informa cuántos recibos y referencias de anotador se han presentado. Una presentación no cierra la tarea ni se considera validada o adjudicada. El informe no persiste datos y no sustituye revisión humana.
 
 Se añaden pruebas sintéticas para recibos válidos, spans fuera del contexto, tareas desconocidas e IDs de anotación duplicados.
+
+### Trazabilidad de cada recibo
+
+El informe de progreso conserva ahora, por tarea, cada `annotationId`, la referencia del anotador y el span UTF-16 presentado. Los recibos se ordenan por `annotationId` para que la salida sea determinista. Esto permite rastrear la evidencia presentada en revisiones posteriores sin volver a reconstruirla a partir de contadores agregados.
+
+La conservación del recibo no implica aceptación, independencia entre anotadores, validez semántica ni adjudicación. El estado sigue siendo `evidence-submitted-awaiting-review` hasta que un proceso humano independiente registre una decisión.

@@ -132,6 +132,8 @@ test("orchestrator composes cross-document character continuity from explicit ed
   assert.equal(report.documentContinuity.excludedAmbiguousMentions,1);
   assert.equal(report.continuityEventLinks.length,2);
   assert.equal(report.counts.continuityEventLinks,3);
+  assert.equal(report.counts.characterEventTrajectories,1);
+  assert.equal(report.counts.trajectoryEventLinks,2);
   assert.equal(report.characterEventTrajectories.length,1);
   const trajectory=report.characterEventTrajectories[0];
   assert.equal(trajectory.entityId,"character-7");

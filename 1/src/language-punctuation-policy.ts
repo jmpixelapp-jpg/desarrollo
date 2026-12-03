@@ -466,7 +466,7 @@ function abbreviationAt(text: string, offset: number, selected: LanguagePunctuat
 function classify(text: string, offset: number, char: string, selected: LanguagePunctuationPolicy): LanguagePunctuationSignalKind | null {
   if (isDecimalPoint(text, offset, selected)) return "decimal-separator";
   if (isGroupingSeparator(text, offset, selected)) return "numeric-group-separator";
-  if (char === "." && abbreviationAt(text, offset, selected) !== null) return "pause-or-abbreviation";
+  if (PUNCTUATION.test(char) && abbreviationAt(text, offset, selected, char) !== null) return "pause-or-abbreviation";
   if (selected.questionMarks.includes(char)) return "question-mark";
   if (selected.exclamationMarks.includes(char)) return "exclamation-mark";
   if (selected.sentenceTerminators.includes(char)) return "sentence-terminal";

@@ -323,7 +323,7 @@ test("suppresses every declared first-party abbreviation candidate across the 30
       const result = analyze(policy.baseLanguage, text, startUtf16);
       assert.equal(result.status, "complete", policy.baseLanguage + "/" + abbreviation);
 
-      const abbreviationPunctuationCount = [...abbreviation].filter(char => /\\p{Punctuation}/u.test(char)).length + 1;
+      const abbreviationPunctuationCount = [...abbreviation].filter(char => /\p{Punctuation}/u.test(char)).length + 1;
       const suppressed = result.signals.filter(signal =>
         signal.kind === "pause-or-abbreviation" &&
         signal.suppressionReason === "known-abbreviation" &&

@@ -343,6 +343,7 @@ export function validateLanguageCorpusManifest(input: unknown): LanguageCorpusMa
   const recordIds = new Set<string>();
   const digests = new Map<string, { sourceDocumentReference: string; sourceRevision: number; partition: string; byteLength: number }>();
   const sourcePartitions = new Map<string, string>();
+  const sourceRanges = new Map<string, Array<{ start: number; end: number }>>();
   const records: LanguageCorpusManifestRecord[] = [];
   let totalTextLengthUtf16 = 0;
   let variantAnnotatedRecordCount = 0;
@@ -436,6 +437,16 @@ export function validateLanguageCorpusManifest(input: unknown): LanguageCorpusMa
         !Number.isSafeInteger(rawRecord.sourceStartUtf16 + rawRecord.textLengthUtf16)) {
       return failure("invalid-record-text-length", "textLengthUtf16 debe ser positivo y su rango UTF-16 absoluto debe ser seguro.", recordId);
     }
+    const rangeKey = sourceDocumentReference + "\u0000" + rawRecord.sourceRevision;
+    const rangeEnd = rawRecord.sourceStartUtf16 + rawRecord.textLengthUtf16;
+    const existingRanges = sourceRanges.get(rangeKey) ?? [];
+    if (existingRanges.some(range =>
+      rawRecord.sourceStartUtf16 < range.end && range.start < rangeEnd
+    )) {
+      return failure("overlapping-source-ranges", "Los segmentos de una misma revisión de documento fuente no pueden solaparse.", recordId);
+    }
+    existingRanges.push({ start: rawRecord.sourceStartUtf16, end: rangeEnd });
+    sourceRanges.set(rangeKey, existingRanges);
     totalTextLengthUtf16 += rawRecord.textLengthUtf16;
     if (!Number.isSafeInteger(totalTextLengthUtf16) ||
         totalTextLengthUtf16 > MAX_LANGUAGE_CORPUS_MANIFEST_TEXT_UNITS) {

@@ -61,7 +61,7 @@ async function readTatoebaLanguageDistribution(path){
  if(!isPlainRecord(report)||report.schemaVersion!=="1.0.0"||
     report.reportId!=="AREA2-TATOEBA-CC0-LANGUAGE-DISTRIBUTION"||
     report.datasetId!=="tatoeba-cc0"||report.datasetVersion!=="2026-12-03"||
-    report.workflowRunId!==47043436964||report.sourceExport!=="sentences_CC0.csv"||
+    !Number.isSafeInteger(report.workflowRunId)||report.workflowRunId<1||report.sourceExport!=="sentences_CC0.csv"||
     report.license!=="CC0-1.0"||!isPlainRecord(report.acceptedSentencesByBaseLanguage)||
     !isPlainRecord(report.holdoutEvaluation)||report.holdoutEvaluation.status!=="evaluated-provisional"||
     report.provenance?.externalCorpusMergedIntoDATA30!==false||

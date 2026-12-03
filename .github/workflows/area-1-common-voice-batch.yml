@@ -49,7 +49,7 @@ jobs:
 
       - name: Run Common Voice import regression suites
         working-directory: 1
-        run: npm run verify:common-voice-import --prefix 1
+        run: npm run verify:common-voice-import
 
       - name: Check both importer CLIs
         working-directory: 1

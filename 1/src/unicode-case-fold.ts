@@ -1,3 +1,4 @@
+import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
 /**
  * Project-owned Unicode Full Case Folding (Unicode 18.0.0).
  * Matching keys only: callers retain the original graphemes and source offsets.
@@ -32,12 +33,12 @@ function lookup(codePoint: number, entries: readonly (readonly [number, string])
  */
 export function foldUnicodeCase(value: string, mode: UnicodeCaseFoldMode = "default"): string {
   let output = "";
-  for (const character of value.normalize("NFC")) {
+  for (const character of normalizeUnicodeCanonical(value, "NFC")) {
     const codePoint = character.codePointAt(0)!;
     const mapping = mode === "turkic"
       ? lookup(codePoint, TURKIC_CASE_FOLD_OVERRIDES) ?? lookup(codePoint, DEFAULT_CASE_FOLD_ENTRIES)
       : lookup(codePoint, DEFAULT_CASE_FOLD_ENTRIES);
     output += mapping ?? character;
   }
-  return output.normalize("NFC");
+  return normalizeUnicodeCanonical(output, "NFC");
 }

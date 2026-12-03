@@ -67,3 +67,15 @@ test("rejects documents beyond the shared two-million UTF-16 analysis bound",()=
  const s={projectId:"p",documentId:"d",revision:1,language:"es",text:"x".repeat(2_000_001),sourceFormat:"txt"};
  assert.throws(()=>scanMultilingualModalityCandidates(s),/2\.000\.000/u);
 });
+
+test("orders same-span cross-category cues by stable code-unit order",()=>{
+ const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"zh",text:"你可以来。",sourceFormat:"txt"});
+ const hits=r.candidates.filter(x=>x.lexeme==="可以");
+ assert.deepEqual(hits.map(x=>x.kind),["permission","possibility"]);
+});
+test("scans dense modality cues using local code-point boundaries",()=>{
+ const text=Array.from({length:12_000},()=>"You may wait.").join(" ");
+ const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text,sourceFormat:"txt"});
+ assert.equal(r.counts.candidates,12_000);
+ assert.ok(r.candidates.every(x=>x.matchContext==="word-boundary-or-prefix"));
+});

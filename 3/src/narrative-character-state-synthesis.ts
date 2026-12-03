@@ -72,6 +72,8 @@ export function synthesizeNarrativeCharacterState(input:{readonly evolution:Narr
   const key=JSON.stringify([group.continuityGroupId,facet.timelineId]);
   const bucket=buckets.get(key)??{groupId:group.continuityGroupId,timelineId:facet.timelineId,facets:[] as CrossDocumentCharacterFacet[]};
   bucket.facets.push(facet);buckets.set(key,bucket);
+   }
+  }
  }
  const tracks:CharacterStateSynthesisTrack[]=[];
  for(const bucket of buckets.values()){

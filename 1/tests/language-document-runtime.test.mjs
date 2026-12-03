@@ -1298,3 +1298,75 @@ test("RUNTIME-30 aplica full case folding por locale en documentos con bloques m
     }
   }
 });
+
+
+test("RUNTIME-30 integra full case folding y léxico propio por la API pública en los 30 idiomas sin ICU", () => {
+  const fixtures = [
+    { tag: "en", lemma: "book", text: "BOOK" },
+    { tag: "zh", lemma: "人工智能", text: "人工智能" },
+    { tag: "es", lemma: "árbol", text: "ÁRBOL" },
+    { tag: "fr", lemma: "été", text: "ÉTÉ" },
+    { tag: "de", lemma: "straße", text: "STRASSE" },
+    { tag: "ru", lemma: "книга", text: "КНИГА" },
+    { tag: "ja", lemma: "本", text: "本" },
+    { tag: "pt", lemma: "ação", text: "AÇÃO" },
+    { tag: "it", lemma: "casa", text: "CASA" },
+    { tag: "ar", lemma: "كتاب", text: "كتاب" },
+    { tag: "ko", lemma: "책", text: "책" },
+    { tag: "nl", lemma: "huis", text: "HUIS" },
+    { tag: "hi", lemma: "किताब", text: "किताब" },
+    { tag: "bn", lemma: "বই", text: "বই" },
+    { tag: "ur", lemma: "کتاب", text: "کتاب" },
+    { tag: "tr", lemma: "ışık", text: "IŞIK" },
+    { tag: "pl", lemma: "łódź", text: "ŁÓDŹ" },
+    { tag: "sv", lemma: "år", text: "ÅR" },
+    { tag: "fa", lemma: "کتاب", text: "کتاب" },
+    { tag: "id", lemma: "rumah", text: "RUMAH" },
+    { tag: "vi", lemma: "đất", text: "ĐẤT" },
+    { tag: "el", lemma: "ος", text: "ΟΣ" },
+    { tag: "he", lemma: "ספר", text: "ספר" },
+    { tag: "uk", lemma: "книга", text: "КНИГА" },
+    { tag: "ro", lemma: "școală", text: "ȘCOALĂ" },
+    { tag: "cs", lemma: "čas", text: "ČAS" },
+    { tag: "th", lemma: "ภาษาไทย", text: "ภาษาไทย" },
+    { tag: "da", lemma: "år", text: "ÅR" },
+    { tag: "no", lemma: "øl", text: "ØL" },
+    { tag: "ta", lemma: "புத்தகம்", text: "புத்தகம்" }
+  ];
+  assert.equal(fixtures.length, 30);
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor);
+  try {
+    Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
+    for (const fixture of fixtures) {
+      const result = run({ tag: fixture.tag, text: fixture.text }, {
+        approvedLexiconEntries: [
+          approvedLexiconEntry({
+            languageTag: fixture.tag,
+            variantTag: fixture.tag,
+            lemma: fixture.lemma,
+            id: "public-fold-" + fixture.tag
+          })
+        ]
+      });
+      assert.equal(result.status, "complete",
+        fixture.tag + ": " + (result.error?.message ?? result.warnings?.join("; ")));
+      assert.equal(result.language.canonicalTag, fixture.tag);
+      assert.equal(result.source.reconstructionExact, true);
+      assert.equal(result.document.text, fixture.text);
+      const word = result.segmentation.word;
+      assert.equal(word.status, "complete", fixture.tag + ": word segmentation");
+      assert.equal(word.segmenter, "project-owned", fixture.tag + ": no host ICU");
+      assert.deepEqual(word.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+        [fixture.text], fixture.tag + ": folded approved lemma");
+      assert.equal(word.segments.map(piece => piece.text).join(""), fixture.text,
+        fixture.tag + ": source reconstruction");
+      for (const piece of word.segments) {
+        assert.equal(piece.text, fixture.text.slice(piece.startUtf16, piece.endUtf16));
+        assert.equal(piece.languageTag, fixture.tag);
+      }
+    }
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
+  }
+});

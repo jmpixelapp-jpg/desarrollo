@@ -256,6 +256,22 @@ test("el observador integrado preserva el sufijo de repetición japonés", () =>
   assert.equal(result.textUnits.units.map(unit => unit.surface).join(""), text);
 });
 
+test("DATA-121 conserva separadores de espacio cero tailandeses entre candidatos léxicos", () => {
+  const separator = String.fromCodePoint(0x200b);
+  const text = "ตรวจ" + separator + "เวลา";
+  const result = observeNarrativeSourceSurface(snapshot("th", text));
+  assert.deepEqual(result.textUnits.units.map(unit => [unit.kind, unit.surface]), [
+    ["lexicon-word-candidate", "ตรวจ"],
+    ["whitespace", separator],
+    ["lexicon-word-candidate", "เวลา"]
+  ]);
+  for (const unit of result.textUnits.units) {
+    assert.equal(text.slice(unit.start, unit.end), unit.surface);
+  }
+  assert.equal(result.textUnits.units.map(unit => unit.surface).join(""), text);
+  assert.equal(result.textUnits.status, "complete");
+});
+
 test("procesa coincidencias tailandesas a través de grafemas con marcas combinantes", () => {
   const text = "ฉันรักแมว";
   const result = observeNarrativeTextUnits(snapshot("th", text));

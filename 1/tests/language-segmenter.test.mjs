@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { segmentLanguageText, LANGUAGE_SEGMENTATION_SCHEMA_VERSION, DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS } from "../dist/language-segmenter.js";
+import { segmentLanguageText, LANGUAGE_SEGMENTATION_SCHEMA_VERSION, LANGUAGE_SEGMENTATION_ENGINE_VERSION, DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS } from "../dist/language-segmenter.js";
 import { LANGUAGE_CATALOG, resolveLanguageTag } from "../dist/language-catalog.js";
 import { LANGUAGE_PUNCTUATION_POLICIES } from "../dist/language-punctuation-policy.js";
 const base = (overrides = {}) => ({
@@ -52,6 +52,8 @@ test("sin ICU ni léxico aprobado, zh/ja/th conservan secuencias como other y de
         languageTag: sample.languageTag,
         granularity: "word"
       }));
+      assert.equal(result.engineVersion, LANGUAGE_SEGMENTATION_ENGINE_VERSION);
+      assert.equal(result.engineVersion, "0.4.3");
       assert.equal(result.status, "partial", sample.languageTag + ": no lexical boundaries guessed");
       assert.equal(result.segmenter, "project-owned", sample.languageTag + ": host segmenter not used");
       assert.ok(result.warnings.some(warning => warning.includes("no hay ICU/CLDR")),

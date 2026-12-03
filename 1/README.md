@@ -300,7 +300,7 @@ El entrenador del perfil estadístico emite contadores cada 1.000 filas (`record
 
 ## DATA-147 — diagnóstico agregado de corpus externo
 
-Se añadió `npm run audit:external-corpus-quality --prefix 1 -- --manifest=RUTA`: recorre el manifiesto con el lector streaming verificado y produce, por idioma, métricas de volumen, duplicados, fuentes, licencias, longitud, diversidad Unicode y escrituras. El informe contiene agregados únicamente; no persiste frases, IDs ni hashes por oración. No descarga corpus ni entrena parámetros. [Ficha DATA-147](docs/DATA_147_EXTERNAL_CORPUS_QUALITY_AUDIT.md).
+Se añadió `npm run audit:external-corpus-quality --prefix 1 -- --manifest=RUTA`: recorre el manifiesto con el lector streaming verificado y produce, por idioma, métricas de volumen, duplicados, fuentes, licencias, longitud, diversidad Unicode y escrituras. El informe contiene agregados únicamente; no persiste frases, IDs ni hashes por oración. No descarga corpus ni entrena parámetros. CI: 1.778/1.778 PASS en Carpeta 1 y workflow cruzado success. [Ficha DATA-147](docs/DATA_147_EXTERNAL_CORPUS_QUALITY_AUDIT.md).
 
 
 ## DATA-149 — candidato Common Voice Spontaneous Shared Task

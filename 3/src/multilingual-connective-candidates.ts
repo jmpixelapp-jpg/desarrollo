@@ -42,12 +42,13 @@ ta:[{kind:"coordination",forms:["மற்றும்","அல்லது","�
 };
 const KINDS:readonly ConnectiveCandidateKind[]=["coordination","causal","temporal","conditional","concessive","purpose","relative","complement","other"];
 function evidence(s:DocumentSnapshot,start:number,end:number):TextEvidence{return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});}
-function safeContextStart(text:string,index:number):number{
- return index>0&&index<text.length&&/[\\uDC00-\\uDFFF]/u.test(text[index]!)&&/[\\uD800-\\uDBFF]/u.test(text[index-1]!)?index+1:index;
+function splitsSurrogatePair(text:string,index:number):boolean{
+ if(index<=0||index>=text.length)return false;
+ const previous=text.charCodeAt(index-1),current=text.charCodeAt(index);
+ return previous>=0xD800&&previous<=0xDBFF&&current>=0xDC00&&current<=0xDFFF;
 }
-function safeContextEnd(text:string,index:number):number{
- return index>0&&index<text.length&&/[\\uDC00-\\uDFFF]/u.test(text[index]!)&&/[\\uD800-\\uDBFF]/u.test(text[index-1]!)?index-1:index;
-}
+function safeContextStart(text:string,index:number):number{return splitsSurrogatePair(text,index)?index+1:index;}
+function safeContextEnd(text:string,index:number):number{return splitsSurrogatePair(text,index)?index-1:index;}
 function escapeRegex(s:string):string{return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
 function patternFor(form:string):string{return form.trim().split(/\s+/u).map(escapeRegex).join("\\s+");}
 /** Finds language-specific connective surface forms; never asserts clause boundaries or relation meaning. */

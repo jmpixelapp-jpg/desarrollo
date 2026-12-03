@@ -1,3 +1,19 @@
+## COMPRENSIÓN-30 — primera pasada documental y ejecución por capítulos (3 de diciembre de 2026)
+
+Se incorporó en `main` una ruta ejecutable desde el escrito original completo:
+
+- `understandMultilingualDocument(snapshot)` compone integridad Unicode, segmentación de unidades, hipótesis de límites de cláusula, conectores, negación, modalidad, señales verbales, citas y candidatos de referencia pronominal.
+- La atribución de diálogo busca verbos de habla en los 30 códigos base y conserva contexto; el hablante queda sin resolver.
+- El detector pronominal aporta candidatos personales, demostrativos, relativos, posesivos, reflexivos, interrogativos e indefinidos en 30 códigos base; el antecedente permanece sin resolver.
+- Los informes conservan proyecto, documento, revisión, idioma, spans UTF-16, extracto literal, límites y abstenciones. Los candidatos no se elevan automáticamente a eventos, identidades, causas o hechos.
+- Se registró la operación snapshot-first `multilingual-document-understanding` en el motor y la operación `multilingual-document-understanding-batch` para procesar una lista ordenada de capítulos explícitos, con resultados individuales y agregados por idioma. El batch verifica cancelación, IDs únicos y correspondencia de cada snapshot.
+- Se añadió `npm run document:understand --` para entrada por archivo o stdin y para lotes JSON de capítulos.
+
+**Validación de Área 3:** GitHub Actions [47184446375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47184446375), commit `9b5c24d313ab92b25d8a1f27cb68e8b5526a4c41`: TypeScript, build y **2.345/2.345 pruebas aprobadas**. **Integración transversal:** [47184446445](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47184446445), mismo commit, `success`. El flujo Área 2→3 [47184446506](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47184446506) seguía en ejecución al escribir esta entrada.
+
+**Límite de aceptación:** esta entrega prueba el recorrido técnico de señales superficiales y el transporte por capítulo; no es todavía comprensión semántica completa, no acredita precisión nativa ni variantes regionales, y no reemplaza corpus humano/gold. Las puertas de datos reales y evaluación independiente no se modifican. Las identidades, antecedentes, agentes, hablantes, causalidad, cronología y continuidad solo pueden resolverse con evidencia/DTOs explícitos y evaluación válida.
+
+---
 # Estado de Fase 3 — Interpretación de datos originales en 30 idiomas
 
 **Corte de auditoría:** 2026-12-02. **Estado:** analizadores en desarrollo paralelo; validación integrada pendiente de paquetes de datos de Área 2.

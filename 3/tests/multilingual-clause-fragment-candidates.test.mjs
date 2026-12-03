@@ -124,3 +124,15 @@ test("caps punctuation-derived fragment hypotheses on repetitive input",()=>{
  const repeated=",x".repeat(100_001);
  assert.throws(()=>proposeMultilingualClauseFragments(snap("en",repeated)),/100\.000 hipótesis/u);
 });
+
+
+test("preserves separate fragment hypotheses for an ambiguous Spanish connective",()=>{
+ const s=snap("es","Llegó mientras yo leía.");
+ const report=proposeMultilingualClauseFragments(s);
+ const candidates=report.candidates.filter(candidate=>candidate.triggerKind==="connective"&&candidate.triggerEvidence.excerpt==="mientras");
+ assert.equal(candidates.length,2);
+ assert.deepEqual(candidates.map(candidate=>candidate.triggerId.split(":").at(-1)).sort(),["concessive","temporal"]);
+ assert.ok(candidates.every(candidate=>candidate.status==="fragment-boundary-hypothesis-not-clause"));
+ assert.ok(candidates.every(candidate=>candidate.leftFragment?.excerpt==="Llegó"));
+ assert.ok(candidates.every(candidate=>candidate.rightFragment?.excerpt==="yo leía"));
+});

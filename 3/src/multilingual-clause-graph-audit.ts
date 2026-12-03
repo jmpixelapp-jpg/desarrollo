@@ -44,7 +44,7 @@ export function auditMultilingualClauseGraph(input:{
   if(component.length>1||internal.some(e=>e.headPropositionId===e.dependentPropositionId))
    cycles.push(Object.freeze({propositionIds:Object.freeze(component),relationIds:Object.freeze(internal.map(e=>e.relationId).sort()),status:"structural-cycle-review-only"}));
  }
- cycles.sort((a,b)=>a.propositionIds[0]!.localeCompare(b.propositionIds[0]!));
+ cycles.sort((a,b)=>a.propositionIds[0]!<b.propositionIds[0]!?-1:a.propositionIds[0]!>b.propositionIds[0]!?1:0);
  const inCycles=new Set(cycles.flatMap(c=>c.propositionIds));
  return Object.freeze({version:MULTILINGUAL_CLAUSE_GRAPH_AUDIT_VERSION,projectId:s.projectId,documentId:s.documentId,revision:s.revision,language:s.language,
   propositionIds:Object.freeze(nodes),relations:validated.relations,roots:Object.freeze(roots),unreachablePropositionIds:Object.freeze(nodes.filter(n=>!reached.has(n))),

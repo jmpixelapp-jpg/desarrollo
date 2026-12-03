@@ -45,3 +45,8 @@ Los detectores de negación y modalidad conservan en `contextEvidence` la oraci�
 ## Marcadores concesivos que contienen una forma negativa
 
 El detector marca como posible uso discursivo, sin cambiar el estado `lexical-candidate`, los conectores iniciales españoles `No obstante` y portugueses `Não obstante`. Esta señal es una heurística acotada de inicio de segmento; no identifica automáticamente todos los conectores, no determina relaciones discursivas y no prueba que cada `no/não` sea no negativo en cualquier posición.
+
+
+### Límites de la segmentación superficial
+
+La delimitación actual reconoce terminadores ASCII (`., !, ?`), signos árabes (`؟`), terminadores CJK/de ancho completo (`。！？`), punto y coma árabe (`؛`) y saltos de línea. Las pruebas de regresión incluyen candidatos rodeados por terminadores CJK y de ancho completo, además de varios candidatos en oraciones consecutivas. Esta regla es una segmentación determinista por caracteres, no un segmentador lingüístico: abreviaturas, decimales, comillas anidadas, puntos suspensivos y convenciones tipográficas específicas pueden requerir revisión o un segmentador dedicado. Los offsets siguen refiriéndose al texto original en unidades UTF-16.

@@ -708,6 +708,10 @@ function projectApprovedLexiconWordCandidates(
   // source-grapheme boundaries, so offsets always refer to untouched text.
   const normalizedClusters = clusters.map(cluster => {
     const folded = normalizeApprovedLexiconMatch(cluster, baseLanguage);
+    if (folded.length === 0) return Object.freeze([]);
+    const firstCodePoint = folded.codePointAt(0)!;
+    const firstCodePointLength = firstCodePoint > 0xffff ? 2 : 1;
+    if (firstCodePointLength === folded.length) return Object.freeze([folded]);
     const foldedSegmentation = segmentExtendedGraphemes(folded, 512);
     if (foldedSegmentation === null) return Object.freeze([folded]);
     const keys: string[] = [];

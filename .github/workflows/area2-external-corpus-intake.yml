@@ -47,4 +47,4 @@ jobs:
             2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/preparation-report.json
             2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/character-ngram-profiles.json
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90

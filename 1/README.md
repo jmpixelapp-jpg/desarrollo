@@ -245,6 +245,11 @@ Se añadió una ejecución temporal auditada de Tatoeba con límite máximo de 4
 Se añadió `scripts/train-character-ngram-profiles.mjs`, que consume manifiestos externos auditados mediante el lector streaming y produce perfiles privados de n-gramas Unicode (órdenes 1–3), con claves SHA-256 y sin persistir transcripciones ni n-gramas literales. La normalización aplica NFC y minúsculas sensibles al locale del idioma (incluye pruebas para turco/azerí/griego). Es un baseline estadístico ortográfico, **no un LLM ni un modelo semántico**. Guía: [entrenamiento de perfiles Unicode](docs/CHARACTER_NGRAM_PROFILE_TRAINING.md). CI de esta corrección en curso; no contabilizar como modelo lingüístico neuronal ni comprensión.
 
 
+## DATA-140 — pipeline local de corpus a perfil estadístico
+
+Se incorporó `npm run prepare:and-train:external-profiles --prefix 1 -- --languages=all --max-per-language=4000`: descarga, auditoría, manifiesto, lector streaming y perfil Unicode estadístico en una sola ejecución local. El resultado distingue cobertura 30/30 de selecciones parciales y bloquea el entrenamiento cuando falla una puerta anterior. Guía: [DATA-140](docs/DATA_140_PRIVATE_CORPUS_TO_PROFILE_PIPELINE.md). El perfil no es un LLM ni comprensión narrativa; corpus y artefactos quedan privados.
+
+
 ## Preparación local privada de corpus externos
 
 Desde la raíz del repositorio, para adquirir y auditar datos externos de entrenamiento sin versionarlos:

@@ -2086,3 +2086,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se alineó la validación de evidencia del auditor de marcos predicativos y del auditor de relaciones de cláusula con el contrato UTF-16 utilizado por el enlazador proposicional.
 - Ambos auditores rechazan ahora offsets que dividen un par sustituto de un carácter Unicode suplementario, incluso cuando el fragmento resultante pudiera coincidir accidentalmente con una porción de texto.
 - Se versionaron ambos contratos a 0.2.0 y se añadieron regresiones con emoji al inicio del snapshot. La validación protege la integridad de offsets, no certifica la calidad de la anotación gramatical. Pruebas añadidas, ejecución pendiente.
+
+### 2026-12-03 — negación entre auxiliar modal e infinitivo
+
+- Se amplió el patrón español/portugués para reconocer una pista negativa enumerada situada entre un auxiliar modal enumerado y un infinitivo enumerado, por ejemplo `puede no venir` o `pode nunca chegar`.
+- El hallazgo conserva evidencia separada del auxiliar, la negación y el infinitivo; la polaridad negativa se atribuye al candidato de infinitivo y la fuerza modal continúa unresolved.
+- No se generaliza a cualquier verbo: si el infinitivo no pertenece al inventario explícito, el intérprete conserva insuficiencia de evidencia.
+- Se versionó el intérprete a 0.6.0 y se añadieron pruebas español/portugués y de abstención. Pruebas añadidas, ejecución pendiente.

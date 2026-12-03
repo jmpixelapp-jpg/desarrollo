@@ -183,6 +183,100 @@ test("no permite reutilizar un corpus Tatoeba parcial o no auditado", async () =
   }
 });
 
+
+test("reutiliza Tatoeba local completo y reaudita sin hacer nuevas solicitudes", async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "private-external-reuse-tatoeba-"));
+  const capturedAt = "2026-12-03T15:00:00.000Z";
+  let sentenceId = 986000;
+  let acquisitionCalls = 0;
+  const baseArguments = [
+    "--output-root=" + outputRoot,
+    "--languages=all",
+    "--max-per-language=1",
+    "--page-size=10",
+    "--delay-ms=0",
+    "--cc0-only"
+  ];
+
+  try {
+    const initialOptions = parsePreparationOptions(baseArguments);
+    const initial = await preparePrivateExternalTrainingData(initialOptions, {
+      capturedAt,
+      fetchImpl: async (input) => {
+        acquisitionCalls++;
+        const language = new URL(input).searchParams.get("lang");
+        return {
+          ok: true,
+          json: async () => ({
+            data: [{
+              id: sentenceId++,
+              text: "Reusable Tatoeba fixture " + language + ".",
+              lang: language,
+              license: "CC0 1.0",
+              owner: "reuse-fixture",
+              is_unapproved: false
+            }],
+            paging: { has_next: false }
+          })
+        };
+      }
+    });
+
+    assert.equal(initial.status, "prepared-and-reader-verified");
+    assert.equal(initial.acquisition.totalRecords, 30);
+    assert.equal(acquisitionCalls, 30);
+
+    const reuseOptions = parsePreparationOptions([
+      ...baseArguments,
+      "--reuse-existing-tatoeba",
+      "--overwrite"
+    ]);
+    assert.equal(reuseOptions.reuseExistingTatoeba, true);
+    assert.equal(reuseOptions.overwrite, true);
+    assert.equal(reuseOptions.acquisitionOptions.overwrite, false);
+
+    const reused = await preparePrivateExternalTrainingData(reuseOptions, {
+      capturedAt,
+      runAcquisition: async () => {
+        throw new Error("reuse-existing-tatoeba no debe volver a consultar la red");
+      }
+    });
+
+    assert.equal(acquisitionCalls, 30);
+    assert.equal(reused.status, "prepared-and-reader-verified");
+    assert.equal(reused.acquisition.reusedExistingTatoeba, true);
+    assert.equal(reused.acquisition.totalRecords, 30);
+    assert.equal(reused.acquisition.languagesWithData, 30);
+    assert.equal(reused.audit.status, "pass");
+    assert.equal(reused.audit.issueCount, 0);
+    assert.equal(reused.manifest.status, "ready");
+    assert.equal(reused.manifest.totalRecords, 30);
+    assert.equal(reused.reader.status, "consumed");
+    assert.equal(reused.reader.recordsRead, 30);
+    assert.equal(reused.reader.sha256, reused.manifest.sha256);
+    assert.equal(reused.trainingExecuted, false);
+  } finally {
+    await rm(outputRoot, { recursive: true, force: true });
+  }
+});
+
+test("no permite reutilizar un corpus Tatoeba parcial o no auditado", async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "private-external-reuse-incomplete-"));
+  const options = parsePreparationOptions([
+    "--output-root=" + outputRoot,
+    "--languages=all",
+    "--reuse-existing-tatoeba"
+  ]);
+  try {
+    await assert.rejects(
+      preparePrivateExternalTrainingData(options),
+      /No existe un corpus Tatoeba local completo y aprobado para reutilizar/u
+    );
+  } finally {
+    await rm(outputRoot, { recursive: true, force: true });
+  }
+});
+
 test("un bloqueo de auditoría reporta códigos seguros sin incluir transcripciones", async () => {
   const outputRoot = await mkdtemp(path.join(os.tmpdir(), "private-external-blocked-audit-"));
   const options = parsePreparationOptions([

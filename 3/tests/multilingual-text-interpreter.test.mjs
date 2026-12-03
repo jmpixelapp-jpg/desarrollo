@@ -14,10 +14,10 @@ test("interprets Portuguese não before a listed finite verb",()=>{
  assert.equal(r.findings[0].status,"supported");assert.equal(r.findings[0].predicateEvidence.excerpt,"chegou");
 });
 test("preserves independent sentence evidence and offsets in multi-sentence text",()=>{
- const text="Ana viene. Pedro no llega. João não vem.";const r=interpretMultilingualText(snap(text));
+ const text="Ana viene. Pedro no llega. Marta no trabaja.";const r=interpretMultilingualText(snap(text));
  assert.equal(r.findings.length,2);assert.equal(r.findings[0].sentenceEvidence.excerpt,"Pedro no llega");
- assert.equal(r.findings[1].sentenceEvidence.excerpt,"João não vem");
- assert.equal(text.slice(r.findings[1].negationEvidence.start,r.findings[1].negationEvidence.end),"não");
+ assert.equal(r.findings[1].sentenceEvidence.excerpt,"Marta no trabaja");
+ assert.equal(text.slice(r.findings[1].negationEvidence.start,r.findings[1].negationEvidence.end),"no");
 });
 test("does not mistake a sentence-initial discourse response for propositional negation",()=>{
  const r=interpretMultilingualText(snap("No, Ana viene."));

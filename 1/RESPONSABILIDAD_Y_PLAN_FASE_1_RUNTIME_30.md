@@ -54,6 +54,10 @@ La integración de las tres áreas [#47039021369](https://github.com/jmpixelapp-
 **No declarar RUNTIME-30 cerrado:** las fixtures son sintéticas; palabras/oraciones/grafemas siguen host-backed ICU/CLDR; las reglas de puntuación son candidatas no revisadas; falta segmentación propia de palabras/abreviaturas, variantes regionales individuales, detección automática, morfología, sintaxis, UBA visual y paridad en todos los hosts objetivo. Ver [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md).
 
 
+## Validación Área 1 actualizada — CI #47042538608 (2026-12-03)
+
+Tras hacer obligatorio el ID oficial para las importaciones Common Voice individuales y adaptar las pruebas de entrenamiento, el commit `2299cd4dc11a147a94dcc0c392e10eb2f02b50b4` pasó [Área 1 runtime and corpus preparation #47042538608](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47042538608): type-check/build PASS, suite **1.876/1.876 PASS**, benchmarks, auditoría de datos propios 30/30, verificación de muestras y preflight Tatoeba en success. La adquisición externa real permanece separada: este CI no descargó Common Voice autenticado ni persistió corpus en el PC del propietario.
+
 ## Validación Área 1 posterior — CI #47042102847 (2026-12-03)
 
 El commit `e5e3d4874083e05d7b008b5fc97b7aaf5b954842` pasó [Área 1 runtime and corpus preparation #47042102847](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47042102847): type-check/build, suite **1.874/1.874**, benchmarks, auditoría de datos propios 30/30, verificación de muestras originales y preflight Tatoeba. No se ejecutaron descargas Common Voice reales. El flujo cruzado con Áreas 2/3 estaba aún en ejecución al documentar este resultado.

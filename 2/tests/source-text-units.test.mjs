@@ -136,6 +136,29 @@ test("DATA-89 conserva un tramo chino desconocido entre dos coincidencias", () =
   ]);
   assert.equal(result.units.map(unit => unit.surface).join(""), text);
 });
+test("DATA-90 reconoce doce candidatos chinos minados en tramos residuales", () => {
+  const terms = ["十二月","一次","記下","检查","负责","下次","重新","设备","同一","存放","尺寸","避免"];
+  const text = terms.join(" ");
+  const result = observeNarrativeTextUnits(snapshot("zh", text));
+  assert.deepEqual(result.wordCandidates.map(unit => unit.surface), terms);
+  assert.equal(result.unresolvedRuns.length, 0);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+  for (const unit of result.wordCandidates) {
+    assert.equal(text.slice(unit.start, unit.end), unit.surface);
+    assert.equal(unit.basis, "internal-provisional-lexicon");
+  }
+});
+
+test("DATA-90 mantiene texto chino no cubierto entre nuevas coincidencias", () => {
+  const text = "十二月彗星陌生词避免";
+  const result = observeNarrativeTextUnits(snapshot("zh", text));
+  assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
+    ["lexicon-word-candidate", "十二月"],
+    ["unresolved-script-run", "彗星陌生词"],
+    ["lexicon-word-candidate", "避免"]
+  ]);
+  assert.equal(result.units.map(unit => unit.surface).join(""), text);
+});
 test("reconoce candidatos japoneses provisionales sin confundirlos con interpretación", () => {
   const text = "私は猫です。";
   const result = observeNarrativeTextUnits(snapshot("ja", text));

@@ -28,7 +28,7 @@ function isLetterCluster(cluster){
  * Devuelve secuencias que coinciden con límites de palabras del texto de origen.
  * Puede unir segmentos consecutivos sin separadores; nunca corta un segmento ICU.
  */
-export function buildCjkWordBoundaryCandidates(language,text,{
+function buildCjkWordBoundaryRanges(language,text,{
  minGraphemes=language==="th"?4:language==="zh"?3:2,
  maxGraphemes=6
 }={}){
@@ -41,7 +41,7 @@ export function buildCjkWordBoundaryCandidates(language,text,{
  const words=[...segmenter.segment(text)].filter(item=>item.isWordLike).map(item=>({
   surface:item.segment,start:item.index,end:item.index+item.segment.length
  }));
- const candidates=new Set();
+ const ranges=new Set();
  for(let start=0;start<words.length;start+=1){
   let surface="";
   for(let end=start;end<words.length;end+=1){
@@ -50,10 +50,22 @@ export function buildCjkWordBoundaryCandidates(language,text,{
    const graphemeCount=graphemeClusters(surface).length;
    if(graphemeCount>maxGraphemes)break;
    if(graphemeCount>=minGraphemes&&isCjkNgramCandidateAllowed(language,surface))
-    candidates.add(surface);
+    ranges.add(words[start].start+":"+words[end].end);
   }
  }
- return candidates;
+ return ranges;
+}
+
+export function buildCjkWordBoundaryCandidateSpans(language,text,options={}){
+ const ranges=buildCjkWordBoundaryRanges(language,text,options);
+ return Object.freeze([...ranges].map(key=>{
+  const [start,end]=key.split(":").map(Number);
+  return Object.freeze({start,end,surface:text.slice(start,end)});
+ }));
+}
+
+export function buildCjkWordBoundaryCandidates(language,text,options={}){
+ return new Set(buildCjkWordBoundaryCandidateSpans(language,text,options).map(item=>item.surface));
 }
 
 const ZH_CONNECTOR_START=new Set(["的","了","在","是","和","与","把","被","为","于","从","向","对","将","而","但","或","如","若","一"]);
@@ -123,16 +135,19 @@ export function mineCjkResidualNgramCandidates(documents,{
   const perDocument=new Map();
   const languageMinimum=document.language==="th"?Math.max(4,minNgramGraphemes):
    document.language==="zh"?Math.max(3,minNgramGraphemes):minNgramGraphemes;
-  const wordBoundaryCandidates=buildCjkWordBoundaryCandidates(document.language,document.text,{
+  const wordBoundaryRanges=buildCjkWordBoundaryRanges(document.language,document.text,{
    minGraphemes:languageMinimum,maxGraphemes:maxNgramGraphemes
   });
   for(const run of observation.unresolvedRuns){
-   const clusters=graphemeClusters(run.surface);
+   const segments=[...GRAPHEME_SEGMENTER.segment(run.surface)];
+   const clusters=segments.map(item=>item.segment);
    for(let n=languageMinimum;n<=maxNgramGraphemes;n+=1){
     for(let i=0;i+n<=clusters.length;i+=1){
      const candidate=clusters.slice(i,i+n).join("");
+     const start=run.start+segments[i].index;
+     const end=run.start+segments[i+n-1].index+segments[i+n-1].segment.length;
      if(!isCjkNgramCandidateAllowed(document.language,candidate)||
-        !wordBoundaryCandidates.has(candidate))continue;
+        !wordBoundaryRanges.has(start+":"+end))continue;
      perDocument.set(candidate,(perDocument.get(candidate)||0)+1);
     }
    }

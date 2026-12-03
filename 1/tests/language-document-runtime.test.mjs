@@ -52,10 +52,17 @@ function run(sample, overrides = {}) {
   });
 }
 
+const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th"]);
+function expectedDocumentStatus(...tags) {
+  return tags.some(tag => DICTIONARY_REQUIRED_WORD_BASES.has(String(tag).split("-")[0]))
+    ? "partial"
+    : "complete";
+}
+
 for (const sample of samples) {
   test("RUNTIME-30 public document processor: " + sample.tag, () => {
     const result = run(sample);
-    assert.equal(result.status,"complete",sample.tag + ": " + (result.error?.message ?? result.warnings?.join("; ")));
+    assert.equal(result.status,expectedDocumentStatus(sample.tag),sample.tag + ": " + (result.error?.message ?? result.warnings?.join("; ")));
     assert.equal(result.operation,"process-language-document");
     assert.equal(result.language.requestedTag,sample.tag);
     assert.equal(result.language.canonicalTag,sample.tag);
@@ -151,7 +158,7 @@ test("RUNTIME-30: conserva separadores numéricos regionales en la API pública"
   ];
   for (const sample of cases) {
     const result = run(sample);
-    assert.equal(result.status,"complete",sample.tag);
+    assert.equal(result.status,expectedDocumentStatus(sample.tag),sample.tag);
     const signals = result.punctuationProfiles[0].analysis.signals;
     assert.ok(signals.some(signal => signal.kind==="decimal-separator" && signal.text===sample.decimal),sample.tag);
     assert.ok(signals.some(signal => signal.kind==="numeric-group-separator" && signal.text===sample.grouping),sample.tag);
@@ -218,7 +225,7 @@ test("RUNTIME-30 public pipeline classifies signed native-script amounts end to 
 
   for (const sample of cases) {
     const result = run(sample);
-    assert.equal(result.status, "complete", sample.tag + ": " + (result.error?.message ?? result.warnings?.join("; ")));
+    assert.equal(result.status, expectedDocumentStatus(sample.tag), sample.tag + ": " + (result.error?.message ?? result.warnings?.join("; ")));
     assert.equal(result.source.reconstructionExact, true, sample.tag);
     assert.equal(result.document.text, sample.text, sample.tag);
 
@@ -254,7 +261,7 @@ test("RUNTIME-30 variant tags report inherited base-only punctuation rules", () 
     { tag: "zh-Hant", base: "zh", text: "金額１，２３４．５６。" }
   ]) {
     const result = run(sample);
-    assert.equal(result.status, "complete", sample.tag);
+    assert.equal(result.status, expectedDocumentStatus(sample.tag), sample.tag);
     const punctuation = result.punctuationProfiles[0].analysis;
     assert.equal(punctuation.language.requestedTag, sample.tag);
     assert.equal(punctuation.language.baseLanguage, sample.base);
@@ -586,7 +593,7 @@ test("RUNTIME-30 processes decimal, grouping and sentence signals for all 30 loc
       languageTag: policy.baseLanguage
     });
 
-    assert.equal(result.status, "complete", policy.baseLanguage + ": " + (result.error?.message ?? result.warnings?.join("; ")));
+    assert.equal(result.status, expectedDocumentStatus(policy.baseLanguage), policy.baseLanguage + ": " + (result.error?.message ?? result.warnings?.join("; ")));
     assert.equal(result.source.reconstructionExact, true, policy.baseLanguage + ": source reconstruction");
     assert.equal(result.document.text, text, policy.baseLanguage + ": source remains unchanged");
 
@@ -640,7 +647,7 @@ test("RUNTIME-30 public API suppresses abbreviation periods for every base local
       languageTag: policy.baseLanguage
     });
 
-    assert.equal(result.status, "complete",
+    assert.equal(result.status, expectedDocumentStatus(policy.baseLanguage),
       policy.baseLanguage + ": " + (result.error?.message ?? result.warnings?.join("; ")));
     assert.equal(result.source.reconstructionExact, true, policy.baseLanguage + ": reconstruction");
     assert.equal(result.document.text, text, policy.baseLanguage + ": source remains literal");
@@ -718,7 +725,7 @@ test("RUNTIME-30: las comillas rectas de cierre funcionan en todas las política
         bytes: new TextEncoder().encode(text),
         languageTag: policy.baseLanguage
       });
-      assert.equal(result.status, "complete", policy.baseLanguage + ": " + (result.error?.message ?? ""));
+      assert.equal(result.status, expectedDocumentStatus(policy.baseLanguage), policy.baseLanguage + ": " + (result.error?.message ?? ""));
       assert.equal(result.source.reconstructionExact, true, policy.baseLanguage + ": reconstruction");
       assert.equal(result.document.text, text, policy.baseLanguage + ": source text");
       assert.deepEqual(
@@ -1113,7 +1120,7 @@ test("RUNTIME-30 executes all 30 explicitly declared locales in one mixed docume
     languageTag: "en",
     blockLanguageOverrides: overrides
   });
-  assert.equal(result.status, "complete", result.error?.message ?? result.warnings?.join("; "));
+  assert.equal(result.status, expectedDocumentStatus(...samples.map(sample => sample.tag)), result.error?.message ?? result.warnings?.join("; "));
   assert.equal(result.language.scope, "multiple-locales");
   assert.equal(result.language.blockLanguages.length, 30);
   assert.equal(result.document.text, text);

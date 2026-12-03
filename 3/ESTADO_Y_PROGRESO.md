@@ -1637,3 +1637,11 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Área 1: 1.915 pruebas aprobadas; Área 2: 1.115; Área 3: 2.552; integración transversal: 24. Todos los conteos de fallos fueron 0.
 - Type-check, análisis de las 90 muestras y carga del informe de análisis aprobados.
 - Esta ejecución incluye el orquestador público, la prueba de relato completo y el caso de abstención sin menciones de entidad. No incluye la ampliación posterior de referencias pronominales/turnos anotados; esa última ampliación requiere una CI nueva.
+
+
+### Corrección de compilación — ampliación pronominal del orquestador
+
+- CI #4559 falló en type-check porque la primera modificación había declarado los campos opcionales de salida sin conectar todavía las variables/campos de entrada que los alimentaban.
+- Error observado: referencias a `pronounEventContext` y `pronounDialogueBridge` fuera de ámbito, además de incompatibilidad del tipo de retorno.
+- Se completó la implementación: entradas `pronounReferences` y `dialogueEvents`, validación de dependencia, llamadas a los puentes de evento y diálogo, y conteos correspondientes.
+- Corrección incorporada en commit `ce4f38895d83e4e0e3b72995d308c033ead7edff`; CI #4560 está ejecutando la validación del HEAD corregido. El fallo de #4559 no se considera superado hasta que #4560 termine.

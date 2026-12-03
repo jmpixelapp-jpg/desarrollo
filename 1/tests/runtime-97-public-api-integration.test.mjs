@@ -41,6 +41,16 @@ function assertPublicRuntimeResult(row, granularity, result) {
   assert.equal(result.language.canonicalTag, tag, label + ": locale canónico exacto");
   assert.equal(result.language.baseLanguage, row.baseLanguage ?? row.languageCode,
     label + ": idioma base conservado");
+  assert.equal(result.language.runtimeProfile.profileId,
+    "language-runtime:" + (row.baseLanguage ?? row.languageCode) + ":1.1.0",
+    label + ": perfil runtime identificable");
+  assert.equal(result.language.runtimeProfile.schemaVersion, "1.1.0",
+    label + ": versión de perfil");
+  assert.equal(result.language.runtimeProfile.policyInheritance,
+    tag === (row.baseLanguage ?? row.languageCode)
+      ? "base-language-exact"
+      : "inherited-from-base-language",
+    label + ": política regional no fingida");
   assert.equal(result.language.declaration, "caller-explicit", label + ": idioma declarado");
   assert.equal(result.language.detection, "not-performed", label + ": no fingir detección");
   assert.equal(result.source.reconstructionExact, true, label + ": reconstrucción fuente");

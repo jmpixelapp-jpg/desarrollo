@@ -971,3 +971,12 @@ Se añadieron diez escritos originales, de tres párrafos cada uno, para ocho ta
 - El workflow Área 2→3 ejecuta la preparación de DATA-101, la de DATA-102 y después la minería CJK sobre ambos lotes y el corpus previo. Registrar el resultado de CI antes de marcar DATA-102 como adquisición completa.
 
 Los textos son originales asistidos por IA, no humanos certificados ni gold; los tags regionales no certifican por sí solos naturalidad nativa. No elevar gates ni iniciar interpretación.
+
+
+## DATA-101 / DATA-102 — resultados confirmados y frente de revisión (2026-12-03)
+
+CI [Área 2→3 #47042589219](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47042589219): success. DATA-101 9/9 completos, DATA-102 10/10 completos, cero parciales y cero discrepancias de script/dirección. En ambos lotes la deduplicación con corpus anterior pasó. Área 2 1.100/1.100, auditoría QA success, Área 3 2.303/2.303 e integración 16/16.
+
+La minería procesó 386 documentos: zh 264 (219 train / 45 holdout), ja 61 (53 / 8), th 61 (42 / 19). Candidatos que superan umbrales: zh 3, ja 9, th 78. El grupo tailandés aún contiene fragmentos ortográficos; todos los candidatos se mantienen en revisión, **sin inserción automática**. Informe: `reports/data101-data102-cjk-acquisition-ci.json`.
+
+Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejorar la segmentación tailandesa y seguir adquiriendo escritos originales en los 30 idiomas/97 tags. No convertir frecuencias en aceptación léxica automática, no elevar gates y no iniciar interpretación.

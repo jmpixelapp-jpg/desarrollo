@@ -1,3 +1,17 @@
+## DATA-130 — matriz de cobertura externa 30/97 integrada (3 de diciembre de 2026)
+
+- PR #205 fusionada en `main`, commit `8fc8ec35246570558665da8659be1ba37b9eb7c3`.
+- El auditor `scripts/audit-external-training-coverage.mjs` expone `sourceCoverageMatrix`: 30 filas por idioma base y 97 filas por tag exacto.
+- Tatoeba: cuenta documentos/frases solo al nivel de idioma base; los campos de tag regional quedan `null` porque el export no distingue variantes regionales.
+- Common Voice: separa evidencia de página individual, listado de catálogo y recibo local de importación; la evidencia de catálogo no es ingestión.
+- PleIAs Common Corpus: solo muestra conteos por tag después de validar un reporte privado de preparación; sin recibo, los contadores exactos permanecen en cero.
+- Candidatos no equivalentes (por ejemplo, Korean Test 25.0) aparecen excluidos; no incrementan cobertura v27 ni conteos importados.
+- Tests en `tests/external-training-coverage-audit.test.mjs`: 30/97 filas, `en` vs `en-US`, `no` vs `nb-NO`, `th` publicado no importado y candidato `ko` v25 excluido.
+- CI: Área 2→3 #47205392116 y transversal #47205392139, ambas `success`. El resultado global sigue `incomplete`; 3 fuentes auxiliares catalogadas no equivalen a cobertura completa 30/97.
+- Ficha: `docs/DATA_130_EXTERNAL_SOURCE_COVERAGE_MATRIX_30_97.md`; enlace desde `README.md`.
+- No modifica DATA-30 principal, gates G-DATA-30/G-EXTRACT-30, ni habilita COMPRENSIÓN-30.
+
+---
 ## DATA-129 — adquisición desglosada y reconciliada en los 97 tags (3 de diciembre de 2026)
 
 - PR #191 integrada en `main`; commit `9bcd77eba2e78d8146799ddce639e5029ef5a186`.

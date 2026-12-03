@@ -139,3 +139,8 @@ Prueba ampliada: `tests/integration/areas-1-2-3.corpus-preservation.integration.
 La prueba ahora lee también `2/data/source-corpus-intake/target-registry.json` y exige que el conjunto exacto de 97 `variantTag` presentes en los escritos coincida con los 97 tags objetivo, sin duplicados, y que cada tag apunte al `baseLanguage` declarado por ese registro. Esto detecta tags ausentes, extras o asignados al idioma base incorrecto; no equivale a validación lingüística de cada variante.
 
 Commit de esta ampliación: `59a80fc1ca23795e1a86a11fa1c76f14c962c382`. Pendiente de CI.
+## Semántica de formas con prefijo compartido en el escáner verbal — 2026-12-03
+
+Se aclaró el comportamiento real del barrido regex: el lookahead conserva coincidencias que comienzan en posiciones solapadas diferentes; cuando varias entradas de la misma clase comienzan exactamente en la misma posición, el orden descendente por longitud hace que se emita solo la forma más larga. Esto evita fragmentar formas flexionadas incluidas junto a formas más cortas (por ejemplo, `es`/`estar`, `fue`/`fueron`), pero no equivale a desambiguación morfológica ni contextual.
+
+Se añadieron regresiones para la selección de formas españolas con prefijo compartido y para dos coincidencias adyacentes chinas en posiciones distintas (`去去`). El comportamiento conserva offsets y evidencia literal. Commits: comentario `851822a4c09a0c04f6e710dd4fef14d408e43305`; pruebas `2b1505bc8a975b6194c2ba0d713f4af2407b2edc`. CI pendiente.

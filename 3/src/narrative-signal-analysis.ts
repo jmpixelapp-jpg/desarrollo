@@ -269,9 +269,11 @@ function splitSentences(text: string): Array<{start:number; end:number}> {
   return result;
 }
 function escapeRegExpLiteral(value: string): string {
+  const escape = String.fromCharCode(92);
+  const specialCharacters = escape + "^$.*+?()[]{}|";
   let escaped = "";
   for (const character of value) {
-    if ("\\\\^$.*+?()[]{}|".includes(character)) escaped += "\\\\";
+    if (specialCharacters.includes(character)) escaped += escape;
     escaped += character;
   }
   return escaped;

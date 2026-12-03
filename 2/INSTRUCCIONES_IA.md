@@ -1,3 +1,14 @@
+## DATA-130 — integridad literal de unidades y spans (3 de diciembre de 2026)
+
+- Rama de trabajo aislada: `area2/data130-source-unit-integrity-audit-20261203`; no modifica ni reemplaza DATA-129 ni las ramas activas de DATA-119/120/124.
+- Código: `scripts/audit-source-unit-integrity.mjs`; pruebas: `tests/audit-source-unit-integrity.test.mjs`; comando: `npm run audit:source-unit-integrity`.
+- Verifica en `original-written-*` los spans UTF-16 contiguos, superficies literales, reconstrucción, ordinales, contadores y listas derivadas de `observeNarrativeTextUnits`, con métricas por idioma y tag.
+- La suite incluye 30 muestras de idiomas, fallos inyectados y una ejecución condicional sobre el inventario real 30/97. El informe agregado excluye textos, IDs y hashes.
+- Estado actual al abrir la rama: implementación y pruebas escritas; CI remota todavía pendiente. No declarar PASS ni integración hasta recibir ejecución verde.
+- La aprobación solo certifica conservación literal y consistencia de spans. No demuestra calidad lingüística, naturalidad, corrección semántica, revisión nativa ni gold; no eleva gates ni desbloquea COMPRENSIÓN-30.
+
+---
+
 ## DATA-129 — adquisición desglosada y reconciliada en los 97 tags (3 de diciembre de 2026)
 
 - PR #191 integrada en `main`; commit `9bcd77eba2e78d8146799ddce639e5029ef5a186`.

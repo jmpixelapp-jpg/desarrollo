@@ -11,21 +11,20 @@ const utf8 = value => new TextEncoder().encode(value);
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 
 function lexiconRows({
-  languageTag = "de",
-  variantTag = "de-DE",
+  variants = ["de", "de-DE"],
   prefix = "de-DE-a",
   firstLemma = "Straße",
   count = 16,
   pendingIndex = -1,
   conceptPrefix = "TERM"
 } = {}) {
-  return Array.from({ length: count }, (_, index) => ({
+  return variants.flatMap(variantTag => Array.from({ length: count }, (_, index) => ({
     schemaVersion: "1.0.0",
-    entryId: prefix + "-" + String(index + 1).padStart(3, "0"),
+    entryId: prefix + "-" + variantTag + "-" + String(index + 1).padStart(3, "0"),
     conceptId: conceptPrefix + "_" + String(index + 1).padStart(3, "0"),
-    languageTag,
+    languageTag: "de",
     variantTag,
-    lemma: index === 0 ? firstLemma : "Wort" + (index + 1),
+    lemma: index === 0 ? (variantTag === "de-DE" ? firstLemma : "Basiswort") : "Wort" + (index + 1),
     partOfSpeech: "noun",
     glossEs: "término " + (index + 1),
     definitionEs: "Entrada de prueba " + (index + 1),
@@ -36,12 +35,11 @@ function lexiconRows({
       : "approved-native-speaker-review",
     ...(index === pendingIndex ? {} : {
       reviewerReferences: ["reviewer:test-a", "reviewer:test-b"],
-      reviewEvidenceReference: "test-review:" + prefix + ":" + index,
+      reviewEvidenceReference: "test-review:" + prefix + ":" + variantTag + ":" + index,
       reviewedAt: timestamp
     })
-  }));
+  })));
 }
-
 function jsonl(rows) {
   return utf8(rows.map(row => JSON.stringify(row)).join("\n") + "\n");
 }
@@ -55,7 +53,7 @@ function resource(variantTag, bytes, overrides = {}) {
     byteLength: bytes.byteLength,
     sha256: sha256(bytes),
     languageTag: "de",
-    variantTags: [variantTag],
+    variantTags: variantTag === "de" ? ["de"] : ["de", variantTag],
     observedScripts: ["Latn"],
     direction: "ltr",
     origin: "project-authored",
@@ -96,10 +94,10 @@ function input(manifest, assets, languageTag = "de-DE") {
 
 test("solo carga el léxico de la variante exacta tras verificar bytes y doble revisión", async () => {
   const baseBytes = jsonl(lexiconRows({
-    variantTag: "de", prefix: "de-base", firstLemma: "Basiswort"
+    variants: ["de"], prefix: "de-base", firstLemma: "Basiswort"
   }));
   const regionalBytes = jsonl(lexiconRows({
-    variantTag: "de-DE", prefix: "de-regional", firstLemma: "Straße"
+    variants: ["de", "de-DE"], prefix: "de-regional", firstLemma: "Straße"
   }));
   const baseResource = resource("de", baseBytes, { suffix: "base" });
   const regionalResource = resource("de-DE", regionalBytes, { suffix: "regional" });
@@ -179,7 +177,9 @@ test("no acepta filas pendientes dentro de un recurso marcado aprobado", async (
 test("rechaza colecciones con conceptos repetidos entre recursos", async () => {
   const firstRows = lexiconRows({ prefix: "first", conceptPrefix: "SHARED" });
   const secondRows = lexiconRows({ prefix: "second", conceptPrefix: "SHARED" });
-  secondRows[0].conceptId = firstRows[0].conceptId;
+  const firstTargetEntry = firstRows.find(row => row.variantTag === "de-DE");
+  const secondTargetEntry = secondRows.find(row => row.variantTag === "de-DE");
+  secondTargetEntry.conceptId = firstTargetEntry.conceptId;
   const firstBytes = jsonl(firstRows);
   const secondBytes = jsonl(secondRows);
   const first = resource("de-DE", firstBytes, { suffix: "first" });

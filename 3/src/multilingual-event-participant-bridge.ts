@@ -40,7 +40,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
  readonly entityDependencies:EntityDependencyBridgeReport;
 }):MultilingualEventParticipantBridgeReport{
  const snapshot=input?.snapshot,events=input?.eventEntities,deps=input?.entityDependencies;
- if(!snapshot||typeof snapshot.text!=="string"||snapshot.text.length>2_000_000||!events||!deps||events.version!=="0.3.0"||deps.version!=="0.3.0"||!Array.isArray(events.links)||!Array.isArray(deps.links))
+ if(!snapshot||typeof snapshot.text!=="string"||snapshot.text.length>2_000_000||!events||!deps||events.version!=="0.3.0"||deps.version!=="0.3.1"||!Array.isArray(events.links)||!Array.isArray(deps.links))
   throw new TypeError("Se requieren informes compatibles de eventos-entidades y entidades-dependencias.");
  if(events.links.length>100_000||deps.links.length>100_000)
   throw new RangeError("Los informes de enlace superan el límite de 100.000 registros por colección.");

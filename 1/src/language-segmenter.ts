@@ -73,7 +73,7 @@ const validId = (v: unknown, max = 512): v is string => typeof v === "string" &&
 const onlyKeys = (v: Obj, allowed: readonly string[]): boolean => Object.keys(v).every((key) => allowed.includes(key));
 const LIMITATIONS = Object.freeze([
   "Grafemas y palabras de chino, japonés y tailandés usan Intl.Segmenter/ICU-CLDR del runtime anfitrión.",
-  "El tokenizador propio delimita unidades ortográficas mediante espacios y signos Unicode; no realiza morfología, lematización ni separación de clíticos/compuestos.",
+  "El tokenizador propio delimita unidades ortográficas mediante espacios y signos Unicode; no realiza análisis morfológico, lematización ni separación de clíticos/compuestos.",
   "Las oraciones usan candidatos internos de puntuación; las políticas son candidatas y requieren revisión competente por idioma y variante.",
   "El locale lo declara el llamador; este módulo no detecta idiomas ni variantes.",
   "Segmentar no demuestra calidad lingüística validada ni cobertura operativa."

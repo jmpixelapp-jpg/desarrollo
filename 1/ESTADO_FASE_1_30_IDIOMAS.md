@@ -1,6 +1,6 @@
 # Estado de Fase 1 — runtime de los 30 idiomas
 
-**Corte:** 2026-12-01. **Rama:** `main`. **Estado global:** en progreso; RUNTIME-30 no se declara cerrado.
+**Corte:** 2026-12-03. **Rama:** `main`. **Estado global:** en progreso; RUNTIME-30 no se declara cerrado.
 
 ## Resultado nuevo verificado
 
@@ -15,6 +15,17 @@ La suite pública `tests/runtime-30-integration.test.mjs` cubre **dos muestras o
 **Validación final:** commit [`f090ab1db59556424e55fa9f650c54fcc8a658ce`](https://github.com/jmpixelapp-jpg/desarrollo/commit/f090ab1db59556424e55fa9f650c54fcc8a658ce); GitHub Actions [Cross-area contract integration #4306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564), resultado general `success`. Typecheck/build de las tres áreas: `success`. Suites: Área 1 **1112/1112**, Área 2 **932/932**, Área 3 **1372/1372**; integración real 1→2→3 **22/22**. Auditoría de paquetes, verificación de muestras e ingestión de recursos locales: `success`.
 
 El resultado prueba el recorrido técnico en Node.js 22 CI, no aceptación lingüística completa.
+
+## Resultado adicional verificado — corte 2026-12-03
+
+El test `runtime-30-integration.test.mjs` amplía la comprobación técnica desde los 30 idiomas base a los **97 tags BCP 47 catalogados** (bases + variantes). En cada tag recorre los límites de palabra y oración con la muestra sintética de su idioma base, exige resolución exacta del tag declarado, reconstrucción literal y offsets UTF-16 contiguos sin huecos ni bloques omitidos.
+
+- Tags ejercitados técnicamente: **97/97**.
+- Granularidades para cada tag: **palabra y oración**.
+- Esto prueba que el runtime procesa el tag regional exacto sin fallback silencioso; **no** demuestra que las reglas lingüísticas regionales sean correctas ni sustituye fixtures propios, corpus gold o revisión por variante.
+- En el commit [16ab022c47caad45900da5c5308f11854a0c04f6](https://github.com/jmpixelapp-jpg/desarrollo/commit/16ab022c47caad45900da5c5308f11854a0c04f6), Área 1 pasó type-check/build y **1.957/1.957 pruebas**; la integración cruzada pasó **5.425/5.425 pruebas** (Área 1: 1.957; Área 2: 1.142; Área 3: 2.303; integración: 23). [Área 1](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47153245883) [Integración cruzada](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47153245857).
+
+**Contadores:** 30/30 idiomas base y 97/97 tags catalogados tienen smoke test técnico; aceptación integral RUNTIME-30 sigue pendiente (0/30) y aceptación regional completa sigue pendiente (0/97). La comprobación de una muestra de idioma base bajo un tag regional no equivale a validación regional.
 
 ## Matriz individual de ejecución técnica
 

@@ -33,7 +33,8 @@
     "prepare:original-interview-supplement-30": "npm run build && node scripts/prepare-original-interview-supplement-30.mjs",
     "prepare:original-observational-memoir-supplement-30": "npm run build && node scripts/prepare-original-observational-memoir-supplement-30.mjs",
     "prepare:original-base-supplement-30": "npm run build && node scripts/prepare-original-base-supplement-30.mjs",
-    "mine:cjk-residual-candidates": "npm run build && node scripts/mine-cjk-residual-candidates.mjs"
+    "mine:cjk-residual-candidates": "npm run build && node scripts/mine-cjk-residual-candidates.mjs",
+    "prepare:cjk-residual-supplement": "npm run build && node scripts/prepare-cjk-residual-supplement.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

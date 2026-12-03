@@ -33,7 +33,7 @@ Los 2.989 escritos son originales propios asistidos por IA, no escritura humana 
 - Pruebas añadidas para Latin+Han con marca combinante/offsets y para escrituras distintas en palabras separadas.
 
 ## Estado y continuación
-- Código y regresiones publicados en `area2/data108-mixed-script-unit-observations`; validar con CI antes de integrar.
+- Código y regresiones integrados en `main` mediante PR #103 (`b2689a8`); ambos workflows success, incluyendo suite Área 2/3 e integración 2→3 16/16.
 - No se ha añadido texto al corpus ni se cambia DATA-30, RUNTIME-30, G-DATA-30 o G-EXTRACT-30.
 - Siguiente: revisar resultado CI; después continuar la siguiente brecha ejecutable de adquisición por idioma/variante, priorizando las señales RTL, CJK, índicas y texto mixto según evidencia, sin abrir interpretación.
 

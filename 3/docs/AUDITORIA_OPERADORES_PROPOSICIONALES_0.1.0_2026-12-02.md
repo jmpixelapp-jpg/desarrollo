@@ -38,6 +38,10 @@ Estas pruebas verifican la conservación del estado `lexical-candidate` y de la 
 La exclusión de `n'importe` depende de una lista acotada de continuaciones indefinidas; no equivale a un análisis morfológico general del francés ni resuelve otros homógrafos.
 
 
+## Integridad del contexto oracional
+
+Los detectores de negación y modalidad conservan en `contextEvidence` la oración delimitada por la puntuación anterior y posterior al candidato, no solo el fragmento desde el propio candidato. Esto permite distinguir una forma integrada en una cláusula (por ejemplo, `y no obstante`) de una forma al inicio de oración. La señal discursiva sigue siendo heurística y no decide función semántica. Las pruebas de regresión comprueban que los offsets de contexto reconstruyen exactamente el texto original.
+
 ## Marcadores concesivos que contienen una forma negativa
 
 El detector marca como posible uso discursivo, sin cambiar el estado `lexical-candidate`, los conectores iniciales españoles `No obstante` y portugueses `Não obstante`. Esta señal es una heurística acotada de inicio de segmento; no identifica automáticamente todos los conectores, no determina relaciones discursivas y no prueba que cada `no/não` sea no negativo en cualquier posición.

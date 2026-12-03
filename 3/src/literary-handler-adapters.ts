@@ -100,6 +100,7 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "character-consequence-propagation-audit",
   "character-narrative-agency-audit",
   "character-goal-decision-audit",
+  "narrative-context-gap-audit",
   "character-development-audit",
   "narrative-open-thread-findings",
   "editorial-prioritized-report",
@@ -1979,6 +1980,38 @@ const characterGoalDecisionAuditHandler: LiteraryOperationHandler = (request, co
   } : data;
 };
 
+
+const narrativeContextGapAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const dependencies = request.options?.dependencies;
+  if (!Array.isArray(dependencies)) {
+    throw new TypeError("narrative-context-gap-audit requiere options.dependencies explícitas.");
+  }
+  const report = auditNarrativeContextGaps({
+    requestId: request.requestId, snapshot: document,
+    dependencies: dependencies as NarrativeContextDependencyInput[]
+  });
+  const adapted = adaptNarrativeContextGapReportToEditorialFindings({
+    auditId: ("narrative-context:" + request.requestId).slice(0, 160),
+    snapshot: document, report
+  });
+  const partial = report.excludedAmbiguousDependencies > 0 || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    report, findings: adapted.findings,
+    skippedSignalCount: adapted.skippedSignalCount,
+    limitations: adapted.limitations
+  });
+  return partial ? {
+    executionStatus: "partial" as const, data, warnings: [],
+    omissions: [
+      ...(report.excludedAmbiguousDependencies > 0 ? ["Se excluyeron " + report.excludedAmbiguousDependencies + " dependencias de contexto ambiguas."] : []),
+      ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de contexto no convertibles."] : [])
+    ]
+  } : data;
+};
+
 /**
  * Registro parcial explícito: solo conecta auditorías que ya tienen un
  * contrato de entrada comprobado. Las demás operaciones no conectadas permanecen
@@ -2004,6 +2037,7 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "character-consequence-propagation-audit": characterConsequencePropagationAuditHandler,
     "character-narrative-agency-audit": characterNarrativeAgencyAuditHandler,
     "character-goal-decision-audit": characterGoalDecisionAuditHandler,
+    "narrative-context-gap-audit": narrativeContextGapAuditHandler,
     "narrative-open-thread-findings": narrativeOpenThreadFindingsHandler,
     "editorial-prioritized-report": editorialPrioritizedReportHandler,
     "editorial-analysis-workflow": editorialAnalysisWorkflowHandler,

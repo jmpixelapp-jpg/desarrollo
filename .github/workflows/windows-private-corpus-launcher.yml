@@ -69,6 +69,7 @@ jobs:
             "-ExecutionPolicy", "Bypass",
             "-File", ".\1\scripts\prepare-private-training-data.ps1",
             "-MaxPerLanguage", "1",
+            "-Languages", "ta,ur",
             "-OutputRoot", $outputRoot,
             "-CommonVoiceTamilTrainTsv", $inputTamil,
             "-CommonVoiceUrduTrainTsv", $inputUrdu
@@ -91,6 +92,7 @@ jobs:
           }
           foreach ($required in @(
             "run import:common-voice",
+            "--languages=ta,ur",
             "--language=ta",
             "--locale=ta",
             "--language=ur",

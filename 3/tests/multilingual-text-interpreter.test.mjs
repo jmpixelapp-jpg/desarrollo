@@ -127,7 +127,7 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.8.0");
+ assert.equal(r.version,"0.9.0");
  assert.equal(r.coverage,"initial-english-spanish-portuguese-proposition-candidates-with-negation-and-modality-links");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
@@ -358,4 +358,22 @@ test("recognizes finite forms present in the original 90-sample drafts",()=>{
   const r=interpretMultilingualText(snap(text,language));
   assert.ok(r.predicateCandidates.some(x=>x.predicateEvidence.excerpt.toLocaleLowerCase("und")===expected),language+":"+expected);
  }
+});
+
+test("links English do-support negation to the infinitive rather than the auxiliary",()=>{
+ const r=interpretMultilingualText(snap("A pencilled line did not appear on any plan.","en"));
+ assert.equal(r.findings.length,1);
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].ruleId,"NEGATION_DO_SUPPORT_NOT_V1");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"appear");
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].predicateKind,"do-support-infinitive-candidate");
+ assert.equal(r.propositionCandidates[0].predicateEvidence.excerpt,"appear");
+ assert.equal(r.propositionCandidates[0].polarity,"negative");
+});
+test("abstains when an English auxiliary and lexical predicate create multiple candidates",()=>{
+ const r=interpretMultilingualText(snap("The old station clock had stopped.","en"));
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].status,"ambiguous");
+ assert.equal(r.propositionCandidates[0].predicateKind,"unresolved");
 });

@@ -354,12 +354,12 @@ test("suppresses every declared first-party abbreviation candidate across the 30
 
 test("reconoce abreviaturas Unicode en forma descompuesta sin cambiar los offsets de origen", () => {
   const startUtf16 = 37;
-  const text = "Consulte el nu\\u0301m. 12 antes de continuar. Después.";
+  const text = "Consulte el nu\u0301m. 12 antes de continuar. Después.";
   const result = analyze("es", text, startUtf16);
   assert.equal(result.status, "complete");
 
-  const abbreviationStart = text.indexOf("nu\\u0301m");
-  const periodOffset = startUtf16 + abbreviationStart + "nu\\u0301m".length;
+  const abbreviationStart = text.indexOf("nu\u0301m");
+  const periodOffset = startUtf16 + abbreviationStart + "nu\u0301m".length;
   const period = result.signals.find(signal => signal.startUtf16 === periodOffset);
   assert.ok(period, "el punto original debe seguir teniendo su span");
   assert.equal(period.text, ".");

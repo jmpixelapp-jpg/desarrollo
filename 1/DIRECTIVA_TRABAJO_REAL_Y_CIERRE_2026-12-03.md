@@ -433,3 +433,12 @@ Los pasos live de Tatoeba/Common Voice quedaron omitidos en esas ejecuciones; es
 Se añadió `scoreCharacterNgramProfileJsonEvidence` y se exportó desde `src/index.ts`. El consumidor entrega el texto JSON exacto del artefacto privado y su `modelSha256`; la función limita el artefacto a 64 MiB, verifica la huella de contenido antes de parsear y rechaza JSON alterado o no canónico. Después delega al mismo validador de esquema y privacidad. La ruta no usa `node:fs`, `node:crypto`, paquetes ni servicios externos. Se añadieron tres regresiones para lectura correcta, bytes modificados y JSON no canónico.
 
 Validación posterior al cambio: Área 1 **2.092/2.092**, Área 2 **1.160/1.160**, Área 3 **2.436/2.436**, integración real **23/23**; total **5.711/5.711 PASS**, cero fallos ([Área 1 #47200058154](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47200058154), [integración cruzada #47200058169](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47200058169)). Los pasos live de adquisición Tatoeba/Common Voice y entrenamiento se omitieron; no hay nuevos corpus ni perfiles entrenados en esta ejecución.
+
+
+## LNG-004B / RUNTIME-30 0.6.2 — normalización de lemas aprobados por idioma — 2026-12-03
+
+Se extendió el matching del trie de lemas aprobados: ahora compara con reglas de minúsculas propias del locale, unifica sigma griega y detecta duplicados por equivalencia de caja. No modifica ni reescribe el texto fuente. Se añadieron pruebas en inglés, vietnamita, turco y griego; además, una prueba canónica recorre cinco idiomas/variantes sin ICU y otro caso de perfil n-grama verifica cobertura sintética 30/30 sin asignar idioma.
+
+La operación usa toLocaleLowerCase, no un CaseFolding Unicode completo; no debe anunciarse como igualdad ortográfica de todas las equivalencias (por ejemplo, ß/ss). La equivalencia puede depender de ICU/CLDR del host.
+
+Validación final: [Área 1 #47201617927](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47201617927) — **2.097/2.097 PASS**; [integración #47201618145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47201618145) — Área 1 **2.097**, Área 2 **1.167**, Área 3 **2.453**, integración **23**; **5.740/5.740 PASS**, cero fallos. Los pasos live de adquisición externa se omitieron y no se añadieron corpus ni perfiles entrenados.

@@ -454,12 +454,13 @@ test("adaptador canónico rechaza un léxico aprobado en granularidad no verbal"
 
 
 test("segmentación canónica aplica léxicos distintos a bloques mixed por variante", () => {
-  const text = "Hello moon.\n\n我喜欢人工智能。";
+  const text = "# English\n\nHello moon.\n\n# 中文\n\n我喜欢人工智能。";
   const document = buildDocument(text);
   const textBlocks = terminalTextNodes(document);
-  assert.equal(textBlocks.length, 2);
-  const secondBlockStart = text.indexOf("我");
-  const spans = mixedLanguageSpans(document, secondBlockStart, "en-US", "zh-Hans");
+  const paragraphBlocks = textBlocks.filter(node => node.kind === "paragraph");
+  assert.equal(paragraphBlocks.length, 2);
+  const secondLanguageStart = text.indexOf("# 中文");
+  const spans = mixedLanguageSpans(document, secondLanguageStart, "en-US", "zh-Hans");
   const approvedLexiconEntries = [
     approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "Hello", id: "en-mixed-hello" }),
     approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "moon", id: "en-mixed-moon" }),
@@ -478,14 +479,20 @@ test("segmentación canónica aplica léxicos distintos a bloques mixed por vari
   assert.equal(result.status, "complete", result.error?.message);
   assert.equal(result.segmenter, "project-owned");
   assert.deepEqual(
-    segmentsForBlock(result, textBlocks[0].id).filter(piece => piece.kind === "word").map(piece => piece.text),
+    segmentsForBlock(result, paragraphBlocks[0].id).filter(piece => piece.kind === "word").map(piece => piece.text),
     ["Hello", "moon"]
   );
   assert.deepEqual(
-    segmentsForBlock(result, textBlocks[1].id).filter(piece => piece.kind === "word").map(piece => piece.text),
+    segmentsForBlock(result, paragraphBlocks[1].id).filter(piece => piece.kind === "word").map(piece => piece.text),
     ["我", "喜欢", "人工智能"]
   );
-  assert.equal(result.segments.map(piece => piece.text).join(""), text);
+  for (const node of textBlocks) {
+    const blockSegments = segmentsForBlock(result, node.id);
+    assert.equal(
+      blockSegments.map(piece => piece.text).join(""),
+      text.slice(node.sourceRange.startUtf16, node.sourceRange.endUtf16)
+    );
+  }
   for (const piece of result.segments) {
     assert.equal(piece.text, text.slice(piece.startUtf16, piece.endUtf16));
   }

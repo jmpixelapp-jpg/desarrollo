@@ -651,6 +651,31 @@ export type {
 
 
 export {
+  processLanguageDocument,
+  LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
+  LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
+  DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS,
+  MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS,
+  DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS,
+  MAX_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS,
+  DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS,
+  MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS,
+  DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS,
+  MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS
+} from "./language-document-runtime.js";
+export type {
+  LanguageDocumentRuntimeLimits,
+  LanguageDocumentRuntimeInput,
+  LanguageDocumentRuntimeGranularity,
+  LanguageDocumentRuntimeScriptCompatibility,
+  LanguageDocumentRuntimeBlockScriptProfile,
+  LanguageDocumentRuntimeCapabilities,
+  LanguageDocumentRuntimeComplete,
+  LanguageDocumentRuntimeFailure,
+  LanguageDocumentRuntimeResult
+} from "./language-document-runtime.js";
+
+export {
   segmentLanguageText,
   LANGUAGE_SEGMENTATION_SCHEMA_VERSION,
   LANGUAGE_SEGMENTATION_ENGINE_VERSION,

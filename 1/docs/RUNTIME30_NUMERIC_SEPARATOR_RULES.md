@@ -63,3 +63,10 @@ Pruebas nuevas: análisis aislado y procesamiento público de documentos para se
 ## Límites que permanecen
 
 Estas son **reglas candidatas deterministas**, no reglas oficiales completas ni datos `gold`. La clasificación de un carácter entre dos dígitos no determina por sí sola si el número expresa decimal, agrupación, versión, rango u otra convención. También faltan revisión por variantes regionales, numerales ordinales, casos mixtos y evaluación nativa. El runtime conserva la fuente y expone señales; no afirma comprensión numérica ni reescribe documentos.
+
+
+## Prueba de cifras nativas y puntuación final — 2026-12-03
+
+Se agregaron regresiones integradas para Tamil, Urdu, hindi y árabe con dígitos nativos, signos negativos, símbolos monetarios, porcentaje/por mil y terminadores propios de cada escritura. Cada caso comprueba que el separador decimal y el agrupador se etiquetan como señales numéricas sin convertirse en límites de oración, mientras el signo terminal final sí queda habilitado. Se verifican los offsets UTF-16 absolutos y los fragmentos literales de la fuente.
+
+Los casos son pruebas sintéticas de cableado y clasificación; no certifican notación regional, significado monetario ni calidad lingüística humana.

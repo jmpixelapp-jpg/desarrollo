@@ -226,6 +226,46 @@ test("el formato numérico no elimina ni reescribe el texto fuente", () => {
   );
 });
 
+test("Tamil, Urdu and Hindi native numbers keep decimal/group separators from becoming sentence boundaries", () => {
+  const cases = [
+    {
+      tag: "ta-IN",
+      text: "மொத்தம் −௧,௨௩௪.௫௬%."
+    },
+    {
+      tag: "ur-PK",
+      text: "قیمت ₨−۱۲٬۳۴۵٫۶۷٪۔",
+    },
+    {
+      tag: "hi-IN",
+      text: "कुल ₹−१२,३४५.६७%।"
+    },
+    {
+      tag: "ar-EG",
+      text: "الإجمالي −١٬٢٣٤٫٥٦؉."
+    }
+  ];
+
+  for (const sample of cases) {
+    const startUtf16 = 61;
+    const result = analyze(sample.tag, sample.text, startUtf16);
+    assert.equal(result.status, "complete", sample.tag);
+    const decimals = result.signals.filter(signal => signal.kind === "decimal-separator");
+    const groupings = result.signals.filter(signal => signal.kind === "numeric-group-separator");
+    assert.equal(decimals.length, 1, sample.tag + ": exactly one decimal signal");
+    assert.equal(groupings.length, 1, sample.tag + ": exactly one grouping signal");
+    assert.equal(decimals[0].sentenceBoundaryCandidate, false, sample.tag + ": decimal is not a sentence end");
+    assert.equal(groupings[0].sentenceBoundaryCandidate, false, sample.tag + ": grouping is not a sentence end");
+    const terminals = result.signals.filter(signal => signal.kind === "sentence-terminal");
+    assert.equal(terminals.length, 1, sample.tag + ": only the final sentence terminator");
+    assert.equal(terminals[0].sentenceBoundaryCandidate, true, sample.tag + ": final terminator remains active");
+    for (const signal of result.signals) {
+      assert.equal(signal.text, sample.text.slice(signal.startUtf16 - startUtf16, signal.endUtf16 - startUtf16),
+        sample.tag + ": exact UTF-16 source slice");
+    }
+  }
+});
+
 test("does not promote known abbreviations and decimal points to sentence boundaries", () => {
   const english=analyze("en","Dr. Smith measured 3.14 cm. Next.");
   assert.equal(english.status,"complete");

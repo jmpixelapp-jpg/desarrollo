@@ -191,7 +191,8 @@ test("Common Voice validated_sentences.tsv preserves only exact catalog variants
   const tsv = [
     "sentence_id\tsentence\tvariant\tsentence_domain\tsource\tis_used\tclips_count",
     "101\tیہ جملہ پاکستان کے لیے واضح مثال ہے۔\tur-PK\tgeneral\tcommunity\ttrue\t4",
-    "102\tاین جمله تنها به زبان پایه نسبت داده می‌شود۔\tPakistan Urdu\tgeneral\tcommunity\ttrue\t2"
+    "102\tاین جمله تنها به زبان پایه نسبت داده می‌شود۔\tPakistan Urdu\tgeneral\tcommunity\ttrue\t2",
+    "103\tاین جمله با tag زبان دیگر نباید منطقه را اثبات کند۔\tpt-BR\tgeneral\tcommunity\ttrue\t1"
   ].join("\n");
   const rows = parseCommonVoiceValidatedSentencesTsv(tsv, {
     language: "ur", datasetVersion: "v27.0", catalog: variantCatalog, sourceNamespace: "cv-corpus-27.0-2026-09-11/ur"
@@ -202,6 +203,7 @@ test("Common Voice validated_sentences.tsv preserves only exact catalog variants
   assert.equal(rows[0].sourceLanguageCode, "ur");
   assert.equal(rows[0].sourceVariantTag, "ur-PK");
   assert.equal(rows[1].sourceVariantTag, null);
+  assert.equal(rows[2].sourceVariantTag, null);
   assert.equal(rows[0].text, "یہ جملہ پاکستان کے لیے واضح مثال ہے۔");
   assert.equal(Object.hasOwn(rows[0], "client_id"), false);
   assert.equal(Object.hasOwn(rows[0], "path"), false);
@@ -211,8 +213,8 @@ test("Common Voice validated_sentences.tsv preserves only exact catalog variants
   const prepared = prepareExternalTrainingRecords(rows, {
     datasetId: "mozilla-common-voice", datasetVersion: "v27.0", catalog: variantCatalog
   });
-  assert.deepEqual(prepared.accepted.map(item => item.languageTag), ["ur-PK", "ur"]);
-  assert.deepEqual(prepared.accepted.map(item => item.languageTagWasExplicit), [true, true]);
+  assert.deepEqual(prepared.accepted.map(item => item.languageTag), ["ur-PK", "ur", "ur"]);
+  assert.deepEqual(prepared.accepted.map(item => item.languageTagWasExplicit), [true, true, true]);
   const coverage = buildExternalTargetCoverage(prepared.accepted, variantCatalog);
   assert.deepEqual(coverage.presentRegionalTargetTags, ["ur-PK"]);
   assert.deepEqual(coverage.missingRegionalTargetTags, ["ur-IN"]);

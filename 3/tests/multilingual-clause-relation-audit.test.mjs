@@ -55,3 +55,8 @@ test("counts human-authored relation provenance separately from synthetic fixtur
  assert.equal(r.counts.humanAuthoredRelations,1);
  assert.equal(r.counts.syntheticRelations,0);
 });
+
+test("rejects relation evidence boundaries that split a supplementary Unicode character",()=>{
+ const s=snap("😀Ana dice que Luis canta."),fs=frames(s);
+ assert.throws(()=>auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[relation(s,{relationEvidence:ev(s,1,s.text.length)})]}),/no coincide exactamente/u);
+});

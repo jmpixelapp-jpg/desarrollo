@@ -293,7 +293,8 @@ jobs:
             requestTimeoutMs: 15000,
             retryBudgetMs: 60000,
             onPageComplete: (progress) => console.log(JSON.stringify(progress)),
-            onLanguageComplete: (progress) => console.log(JSON.stringify(progress))
+            onLanguageComplete: (progress) => console.log(JSON.stringify(progress)),
+            onTrainingProgress: (progress) => console.log(JSON.stringify(progress))
           });
           const preparation = result.preparation ?? {};
           const training = result.training ?? {};

@@ -1654,3 +1654,69 @@ test("batch adapter validates semantic annotation bundles by exact documentId an
   assert.equal(rejected.status,"failed");
   assert.match(rejected.error.message,/documentId no solicitado/u);
 });
+
+test("narrative-relationship-audit converts explicit character relationship transitions into editorial findings", async () => {
+  const document = snapshot({ text: "Mara confió en Ana. Mara traicionó a Ana." });
+  const evidence = excerpt => {
+    const start = document.text.indexOf(excerpt);
+    assert.notEqual(start, -1);
+    return {
+      projectId: document.projectId, documentId: document.documentId,
+      revision: document.revision, start, end: start + excerpt.length, excerpt
+    };
+  };
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "narrative-relationship-audit",
+      options: { events: [
+        { eventId: "trust", relationshipId: "mara-ana", observerCharacterId: "mara",
+          otherCharacterId: "ana", timelineId: "main", chronologyOrder: 1,
+          status: "supported", relationshipKind: "friendship", eventKind: "established",
+          evidence: evidence("Mara confió en Ana.") },
+        { eventId: "betrayal", relationshipId: "mara-ana", observerCharacterId: "mara",
+          otherCharacterId: "ana", timelineId: "main", chronologyOrder: 2,
+          status: "supported", relationshipKind: "rivalry", eventKind: "betrayed",
+          evidence: evidence("Mara traicionó a Ana.") }
+      ] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.equal(result.data.report.indexedEvents, 2);
+  assert.equal(result.data.convertedTransitionCount, 1);
+  assert.equal(result.data.findings.length, 1);
+  assert.equal(result.data.findings[0].status, "candidate");
+  assert.equal(result.data.findings[0].value.reviewState, "unreviewed");
+  assert.equal(document.text.slice(
+    result.data.findings[0].evidence[0].start,
+    result.data.findings[0].evidence[0].end
+  ), result.data.findings[0].evidence[0].excerpt);
+});
+
+test("narrative-relationship-audit keeps ambiguous events out of confirmed transitions", async () => {
+  const document = snapshot({ text: "Mara habló con Ana." });
+  const start = document.text.indexOf(document.text);
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "narrative-relationship-audit",
+      options: { events: [{
+        eventId: "uncertain", relationshipId: "mara-ana", observerCharacterId: "mara",
+        otherCharacterId: "ana", timelineId: "main", chronologyOrder: 1,
+        status: "ambiguous", relationshipKind: "friendship", eventKind: "established",
+        evidence: {
+          projectId: document.projectId, documentId: document.documentId,
+          revision: document.revision, start, end: start + document.text.length,
+          excerpt: document.text
+        }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.report.indexedEvents, 0);
+  assert.equal(result.data.report.excludedAmbiguousEvents, 1);
+  assert.equal(result.data.findings.length, 0);
+});

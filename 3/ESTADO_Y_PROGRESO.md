@@ -1565,3 +1565,15 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Área 3 aislada, commit `ab571583ec856d80e70ad73505e6ce0dc6bfbd14`: **SUCCESS**, workflow [46874342635](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874342635), **2243/2243**, 0 fallos.
 - Type-check, build y prueba de estrés de 1.200 uniones evento-participante aprobados.
 - La integración Área 2→3 para este commit continúa ejecutándose. La integración 1→2→3 también sigue pendiente; la compilación de las tres áreas se ha completado, pero hay una incidencia de tests en Área 1 fuera del alcance de esta carpeta.
+
+
+## 2026-12-03 — atribución candidata de diálogo citado
+
+- Nuevo módulo `narrative-dialogue-attribution-candidates.ts`: enlaza cada span de diálogo citado con señales de predicado de habla de la misma oración.
+- Conserva evidencia del fragmento citado y del predicado, orden relativo y distancia UTF-16. Una sola señal de habla produce un enlace candidato; varias producen ambigüedad explícita; ausencia de señal deja el diálogo sin atribución.
+- El contrato exige el snapshot fuente y comprueba que cada evidencia coincide exactamente con el texto, documento, revisión e idioma. También comprueba que todas las señales globales pertenecen a exactamente una oración.
+- **No identifica al hablante ni al destinatario**: proximidad y coocurrencia no prueban atribución sintáctica. Se documentan citas no dialogales, ambigüedad y límites de oración.
+- Exportado desde `3/src/index.ts`.
+- Pruebas nuevas: casos positivo español, ambigüedad inglesa con dos predicados, cita sin atribución, comillas CJK, evidencia manipulada y humo de los 30 perfiles lingüísticos.
+- Commits: módulo inicial `34a790442642aadbf0d2b944fc626f1d46acb5cd`; export y pruebas ampliadas hasta `f192f4f247162f5d21f2a830e722c8d3eff8c54a`.
+- La CI para el HEAD de esta tanda debe consultarse antes de declarar validada la implementación. Los fixtures son sintéticos; no constituyen evaluación humana ni validación lingüística por hablantes.

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { segmentLanguageText, LANGUAGE_SEGMENTATION_SCHEMA_VERSION, DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS } from "../dist/language-segmenter.js";
 import { LANGUAGE_CATALOG } from "../dist/language-catalog.js";
+import { LANGUAGE_PUNCTUATION_POLICIES } from "../dist/language-punctuation-policy.js";
 const base = (overrides = {}) => ({
   projectId:"project-1", documentId:"document-1", revision:4, blockId:"block-1",
   startUtf16:0, text:"The moon and stars.", granularity:"word", languageTag:"en", ...overrides
@@ -223,4 +224,32 @@ test("grafemas language-neutral siguen disponibles sin declarar locale", () => {
   assert.equal(result.languageTag, "und");
   assert.equal(result.segmenter, "ECMAScript Intl.Segmenter");
   assert.equal(result.segments.map(piece => piece.text).join(""), text);
+});
+
+
+test("motor propio de oración ejecuta las 30 políticas base de puntuación con reconstrucción exacta", () => {
+  assert.equal(LANGUAGE_PUNCTUATION_POLICIES.length, 30);
+  for (const policy of LANGUAGE_PUNCTUATION_POLICIES) {
+    const terminator = policy.sentenceTerminators[0];
+    assert.ok(terminator, policy.baseLanguage + ": terminator declared");
+    const separator = policy.sentenceBoundaryWithoutWhitespace ? "" : " ";
+    const text = "Alpha" + terminator + separator + "Beta" + terminator;
+    const result = segmentLanguageText(base({
+      text,
+      granularity: "sentence",
+      languageTag: policy.baseLanguage
+    }));
+    assert.equal(result.status, "complete", policy.baseLanguage);
+    assert.equal(result.segmenter, "project-owned", policy.baseLanguage);
+    assert.equal(result.segments.length, 2, policy.baseLanguage);
+    assert.equal(result.segments.map(piece => piece.text).join(""), text, policy.baseLanguage);
+    let expectedStart = 0;
+    for (const piece of result.segments) {
+      assert.equal(piece.startUtf16, expectedStart, policy.baseLanguage + ": contiguous offset");
+      assert.equal(piece.endUtf16, expectedStart + piece.text.length, policy.baseLanguage + ": span width");
+      assert.equal(piece.text, text.slice(expectedStart, piece.endUtf16), policy.baseLanguage + ": literal span");
+      expectedStart = piece.endUtf16;
+    }
+    assert.equal(expectedStart, text.length, policy.baseLanguage + ": complete coverage");
+  }
 });

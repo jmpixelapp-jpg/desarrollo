@@ -3673,3 +3673,8 @@ Se amplió `audit:external-training-coverage` para reconocer la tercera fuente a
 La cobertura combinada de Tatoeba, Common Voice y Common Corpus ahora informa de forma independiente si están presentes los 30 idiomas base y los 97 tags objetivo. El recibo Common Corpus no se lee ni se publica cuando falta; en ese caso se marca `awaiting-private-preparation-report`. Se rechazan paths fuera del workspace privado y se conserva la separación de DATA-30/producto.
 
 Las pruebas añadidas cubren recibo válido con CC0/Public Domain/CC-BY, un fallback base, dos tags regionales explícitos, licencia/atribución inconsistente y path fuera del workspace. **La implementación no descargó ni importó el corpus; la adquisición efectiva sigue pendiente del archivo JSONL privado y su recibo real.** CI pendiente del HEAD de la PR.
+
+
+### DATA-118 — CI final confirmada (3 de diciembre de 2026)
+
+HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→3 [workflow #47175161115](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175161115), **Área 2 1.149/1.149**, Área 3 2.303/2.303, integración 16/16; transversal [workflow #47175161159](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175161159), Área 1 2.044/2.044, Área 2 1.149/1.149, Área 3 2.303/2.303 e integración 23/23. Todos los pasos: success. Los recibos de Common Corpus se validaron con fixtures; aún no se importa un lote real privado.

@@ -224,6 +224,8 @@ export function validateMultilingualGoldAdjudication(
           annotation.language !== value.language ||
           annotation.variantTag !== value.variantTag ||
           annotation.task !== value.task) errors.push("adjudication-source-scope-mismatch");
+      if (annotation.spanStartUtf16 !== value.spanStartUtf16 ||
+          annotation.spanEndUtf16 !== value.spanEndUtf16) errors.push("adjudication-source-span-mismatch");
       reviewerIds.add(annotation.annotatorReference);
     }
     if (reviewerIds.size < 2) errors.push("adjudication-requires-two-independent-annotators");

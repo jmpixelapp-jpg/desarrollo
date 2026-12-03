@@ -84,7 +84,7 @@ La versión del motor de normalización se elevó de 0.1.0 a 0.2.0 para hacer vi
 - mapas corruptos y mapas congelados falsificados, restauración tras JSON y de mapas heredados 0.1.0, identidad, determinismo e inmutabilidad;
 - ejecución y restauración con `Intl.Segmenter` desactivado, demostrando que el camino 0.2.0 usa UAX #29 propio.
 
-**Resultado CI verificable (commit 1b1eacfea1e745c05d5b129c2b7b0159c1cbf416):** compilación y comprobación de tipos de Área 1 aprobadas; suite completa de Área 1 con 2.071/2.071 pruebas aprobadas y cero fallidas; las 18 pruebas de este módulo están incluidas en esa suite. La auditoría de paquetes lingüísticos y las muestras originales de los 30 idiomas también terminaron correctamente en el workflow de Área 1. La integración transversal posterior a este commit todavía debe alcanzar resultado terminal.
+**Resultado CI verificable (commit 1b1eacfea1e745c05d5b129c2b7b0159c1cbf416):** compilación y comprobación de tipos de Área 1 aprobadas; suite completa de Área 1 con 2.071/2.071 pruebas aprobadas y cero fallidas; las 18 pruebas de este módulo están incluidas en esa suite. La auditoría de paquetes lingüísticos y las muestras originales de los 30 idiomas también terminaron correctamente en el workflow de Área 1. La etapa de pruebas de integración real entre las carpetas 1→2→3 también terminó correctamente. El workflow transversal completo quedó rojo por una única prueba de la suite unitaria de Carpeta 3 (2.397/2.398 aprobadas: el caso de eventos de objetos y continuidad narrativa); las compilaciones de las tres carpetas, las suites de las carpetas 1 y 2 y la etapa de integración real pasaron. Esa prueba pertenece a Carpeta 3 y no se modificó desde este frente.
 
 ## 8. Lo que todavía no certifica
 

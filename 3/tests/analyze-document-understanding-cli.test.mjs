@@ -8,7 +8,7 @@ const snapshot = {
   revision: 4,
   language: "es",
   sourceFormat: "txt",
-  text: 'Ana dijo: “No puede volver porque llueve”.'
+  text: 'Ana dijo: “Ella no puede volver porque llueve”.'
 };
 
 test("accepts one original snapshot JSON and returns document-level evidence", () => {

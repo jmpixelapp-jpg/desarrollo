@@ -1670,3 +1670,12 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 3. **Minería paralela:** `npm run mine:cjk-residual-candidates` escanea corpus propio y suplementos DATA-92–DATA-101, recoge secuencias de 2–5 grafemas desde tramos no resueltos, separa train/holdout por SHA-256 de documentId y solo propone unidades que aparecen en documentos independientes de ambas particiones. Nunca inserta vocabulario automáticamente.
 4. **CI:** workflow Área 2→3 incorpora pasos explícitos de preparación DATA-101 y minería CJK antes de la suite de Área 2. Resultado pendiente de la ejecución activada por este commit; registrar aquí números y métricas solamente cuando GitHub confirme success.
 5. **Continuidad:** revisar los candidatos por idioma y añadir solo entradas completas que tengan evidencia contextual suficiente; después volver a ejecutar la medición sobre train y holdout. No forzar segmentación ni interpretar narrativa mientras siga bloqueada la fase de adquisición.
+
+
+## DATA-102 — ampliar cobertura regional CJK (2026-12-03)
+
+**Datos incorporados:** 10 textos regionales, uno por cada tag `zh-Hans`, `zh-Hant`, `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW`, `zh-HK`, `ja-JP` y `th-TH`. Todos tienen tres párrafos, más de 300 puntos de código y procedencia original asistida por IA.
+
+**Preparación:** `npm run prepare:cjk-regional-supplement` valida cada tag contra el catálogo 30/97, deduplicación frente a DATA-30 y DATA-92–DATA-101 y ejecución real de `acquireSourceText` por documento. La ejecución integrada de CI está en curso; hasta que termine, no declarar 10/10 adquiridos.
+
+**Continuidad:** ampliar escritos propios de los 30 idiomas y cerrar los restantes tags regionales. Mantener revisión independiente de los residuos CJK; no autoañadir fragmentos al léxico. No elevar los gates ni comenzar interpretación.

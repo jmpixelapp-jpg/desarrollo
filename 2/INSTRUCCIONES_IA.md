@@ -1033,10 +1033,10 @@ Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejo
 
 ## Prioridad más reciente — DATA-106 + Common Voice v27 + CJK v3 (3 de diciembre de 2026)
 
-- DATA-106 ya tiene 97 textos y archivos: 30 tags base + 67 regionales; preflight estático 97/97 únicos, 46.337 puntos de código y tres párrafos por texto. **La adquisición real por `acquireSourceText` y la deduplicación aún requieren CI.**
+- DATA-106 ya tiene adquisición completa: 97/97, cero parciales y cero mismatches, deduplicado frente a 2.959 escritos previos. Métricas: 46.337 codepoints, 44.254 grafemas, 14.854 unidades, 2.011 grafemas no resueltos (zh 1.214, ja 244, th 553). Suites: Área 2 1.117/1.117; Área 3 2.303/2.303; integración 2→3 16/16 y transversal 1→2→3 success.
 - Preparador: `npm --prefix 2 run prepare:original-soundscape-supplement-97`. No sumar a DATA-30 ni gold.
 - Minero CJK incorpora DATA-106 y su regresión exige 425 documentos (zh 291, ja 67, th 67). Minería v3 clasifica candidatos con train/holdout y diversidad de contexto; cero auto-inserción.
-- Common Voice v27: catálogo verificado en 27/30 idiomas base y 29 locales; ko/no/th no confirmados por evidencia recuperada. 0 archivos descargados, 0 frases aceptadas, 0 modelos. Auditor: `npm --prefix 2 run audit:common-voice-v27-catalog`.
+- Common Voice v27: catálogo y parser pasaron tests en 27/30 idiomas base y 29 locales; ko/no/th no confirmados por evidencia recuperada. 0 archivos descargados, 0 frases aceptadas, 0 modelos. Auditor: `npm --prefix 2 run audit:common-voice-v27-catalog`.
 - Importación preferida: `validated_sentences.tsv`, solo `is_used=true`, `clips_count>=1`, extrae únicamente `sentence`; comando `npm --prefix 2 run prepare:common-voice-validated-sentences-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`.
 - Ejecutar CI completo y corregir fallos antes de fusionar. No declarar Common Voice incorporado hasta que se descarguen archivos oficiales y el informe mida filas aceptadas por idioma.
 

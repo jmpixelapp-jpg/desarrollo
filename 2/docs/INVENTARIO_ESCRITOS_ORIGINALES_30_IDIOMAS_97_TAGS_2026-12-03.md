@@ -26,7 +26,7 @@ El repositorio contiene **2.959 escritos originales únicos del proyecto** entre
 | Base CJK (zh, ja, th) | 3 | 34 | 102 |
 | Regional no CJK | 57 | 30 | 1.710 |
 | Regional CJK | 10 | 31 | 310 |
-| **Total** | **97** | **29–33** | **2.959** |
+| **Total** | **97** | **30–34** | **2.959** |
 
 ## Alcance y límites
 

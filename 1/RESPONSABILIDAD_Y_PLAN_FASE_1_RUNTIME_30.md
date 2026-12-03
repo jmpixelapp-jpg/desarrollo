@@ -52,3 +52,10 @@ CI Área 1 [#47039021382](https://github.com/jmpixelapp-jpg/desarrollo/actions/r
 La integración de las tres áreas [#47039021369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021369) aún está ejecutándose al momento de esta actualización; los builds de las tres carpetas y las suites 1/2 ya pasaron.
 
 **No declarar RUNTIME-30 cerrado:** las fixtures son sintéticas; palabras/oraciones/grafemas siguen host-backed ICU/CLDR; las reglas de puntuación son candidatas no revisadas; falta segmentación propia de palabras/abreviaturas, variantes regionales individuales, detección automática, morfología, sintaxis, UBA visual y paridad en todos los hosts objetivo. Ver [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md).
+
+
+## Integración cruzada confirmada — 2026-12-03
+
+El commit `0a0298b3a63ee93c3391644cd096205fccea5adb` pasó el workflow [Cross-area contract integration #47039021369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021369): build/typecheck de las tres áreas, Área 1 **1.852/1.852**, Área 2 **1.090/1.090**, Área 3 **2.303/2.303** e integración real **23/23**, todo en success.
+
+El resultado acredita el contrato técnico integrado del nuevo punto de entrada y señales de puntuación candidatas; no acredita RUNTIME-30 completo ni calidad lingüística humana. Se mantienen las brechas de ICU/CLDR, reglas morfológicas/sintácticas, variantes y evaluación multiplataforma.

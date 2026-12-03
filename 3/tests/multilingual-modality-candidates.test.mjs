@@ -49,3 +49,16 @@ test("does not treat a Latin-script prefix inside a word as a nested cue",()=>{c
 
 test("flags known English non-modal homographs without deciding their use",()=>{for(const lexeme of ["can","may","must"]){const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text:"The "+lexeme+" is on the shelf.",sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme.toLowerCase()===lexeme);assert.ok(hit);assert.equal(hit.lexicalContextRisk,"known-nonmodal-homograph-possible");assert.equal(hit.status,"lexical-candidate");}});
 test("does not add the English homograph warning to unrelated language cues",()=>{const r=scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text:"Puede venir.",sourceFormat:"txt"});assert.ok(r.candidates.every(x=>x.lexicalContextRisk==="no-specific-homograph-flag"));});
+
+
+test("rejects non-string snapshot identifiers without leaking trim TypeErrors",()=>{
+ for(const value of [null,Symbol("id"),17,{}]){
+  assert.throws(()=>scanMultilingualModalityCandidates({projectId:value,documentId:"d",revision:1,language:"es",text:"Puede venir.",sourceFormat:"txt"}),TypeError);
+  assert.throws(()=>scanMultilingualModalityCandidates({projectId:"p",documentId:value,revision:1,language:"es",text:"Puede venir.",sourceFormat:"txt"}),TypeError);
+ }
+});
+test("rejects inherited object property names as unsupported language codes",()=>{
+ for(const language of ["toString","constructor","__proto__",null,17]){
+  assert.throws(()=>scanMultilingualModalityCandidates({projectId:"p",documentId:"d",revision:1,language,text:"May come.",sourceFormat:"txt"}),RangeError);
+ }
+});

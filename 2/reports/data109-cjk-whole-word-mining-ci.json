@@ -85,6 +85,18 @@
     "documentIdsIncluded": false,
     "contentHashesIncluded": false,
     "gateEffect": "none",
-    "interpretation": "not-started"
+    "interpretation": "not-started",
+    "phase2Interpretation": "blocked",
+    "gData30": "0/30",
+    "gExtract30": "0/30",
+    "humanReviewRequiredForLexiconPromotion": true
+  },
+  "crossAreaWorkflowRunId": 47128926472,
+  "crossAreaWorkflowResult": "success",
+  "totalChannels": {
+    "ngramCandidates": 43,
+    "icuWholeWordCandidates": 179,
+    "uniqueCombinedCandidateCount": null,
+    "note": "Counts are per independent channel; candidates may overlap, so no combined unique total is asserted."
   }
 }

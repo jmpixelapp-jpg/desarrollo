@@ -110,7 +110,30 @@ test("does not mutate text and tags candidates as non-normative", () => {
   assert.equal(result.status,"complete");
   assert.equal(text,original);
   assert.equal(result.policyStatus,"candidate-project-rules");
+  assert.equal(result.language.isVariant,false);
+  assert.equal(result.localePolicyScope,"base-language-native");
+  assert.equal(result.regionalVariantRulesApplied,false);
   assert.ok(result.limitations.some(x=>x.includes("requieren revisión")));
+});
+
+
+test("declara explícitamente cuando los tags regionales heredan reglas del idioma base", () => {
+  for (const [tag, base] of [
+    ["de-CH", "de"],
+    ["fr-CA", "fr"],
+    ["es-MX", "es"],
+    ["en-GB", "en"],
+    ["pt-BR", "pt"],
+    ["zh-Hant", "zh"]
+  ]) {
+    const result = analyze(tag, "Value 1,234.56.");
+    assert.equal(result.status, "complete", tag);
+    assert.equal(result.language.requestedTag, tag);
+    assert.equal(result.language.baseLanguage, base);
+    assert.equal(result.language.isVariant, true);
+    assert.equal(result.localePolicyScope, "base-language-inherited");
+    assert.equal(result.regionalVariantRulesApplied, false);
+  }
 });
 
 test("rejects unsupported locales, malformed UTF-16, and budget overflow", () => {

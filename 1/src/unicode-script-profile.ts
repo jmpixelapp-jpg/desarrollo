@@ -35,7 +35,18 @@ export interface UnicodeBidiControlIssue {
   readonly endUtf16: number;
 }
 
+export type UnicodeBidiOverrideKind = "left-to-right-override" | "right-to-left-override";
+
+export interface UnicodeBidiOverrideControl {
+  readonly kind: UnicodeBidiOverrideKind;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+}
+
+export const MAX_UNICODE_BIDI_OVERRIDE_OCCURRENCES = 256;
+
 export interface UnicodeBidiControlAudit {
+  /** True means explicit embeddings/isolates are structurally balanced; it does not mean visually safe. */
   readonly balanced: boolean;
   readonly controlCount: number;
   readonly directionalMarkCount: number;
@@ -44,6 +55,10 @@ export interface UnicodeBidiControlAudit {
   readonly unmatchedPdiCount: number;
   readonly unclosedEmbeddingCount: number;
   readonly unclosedIsolateCount: number;
+  /** LRO/RLO occurrences are reported separately from structural pairing. */
+  readonly overrideControlCount: number;
+  readonly overrideControls: readonly UnicodeBidiOverrideControl[];
+  readonly omittedOverrideControls: number;
   readonly issues: readonly UnicodeBidiControlIssue[];
 }
 
@@ -64,7 +79,7 @@ export interface ScriptProfileInput {
 
 export interface ScriptProfileComplete {
   readonly contractVersion: "1.0.0";
-  readonly engineVersion: "0.1.0";
+  readonly engineVersion: "0.2.0";
   readonly operation: "profile-unicode-script-and-direction";
   readonly status: "complete";
   readonly source: {
@@ -155,7 +170,7 @@ function failure(
 ): ScriptProfileFailure {
   return {
     contractVersion: "1.0.0",
-    engineVersion: "0.1.0",
+    engineVersion: "0.2.0",
     operation: "profile-unicode-script-and-direction",
     status,
     source: null,
@@ -201,6 +216,8 @@ function auditBidiControls(text: string, absoluteStartUtf16: number): UnicodeBid
   let unmatchedPdiCount = 0;
   let unclosedEmbeddingCount = 0;
   let unclosedIsolateCount = 0;
+  let overrideControlCount = 0;
+  const overrideControls: UnicodeBidiOverrideControl[] = [];
   let offsetUtf16 = 0;
 
   const addIssue = (code: UnicodeBidiControlIssueCode, startUtf16: number, endUtf16: number): void => {
@@ -219,6 +236,16 @@ function auditBidiControls(text: string, absoluteStartUtf16: number): UnicodeBid
                codePoint === 0x202d || codePoint === 0x202e) {
       controlCount++;
       stack.push(Object.freeze({ kind: "embedding", startUtf16, endUtf16 }));
+      if (codePoint === 0x202d || codePoint === 0x202e) {
+        overrideControlCount++;
+        if (overrideControls.length < MAX_UNICODE_BIDI_OVERRIDE_OCCURRENCES) {
+          overrideControls.push(Object.freeze({
+            kind: codePoint === 0x202d ? "left-to-right-override" : "right-to-left-override",
+            startUtf16,
+            endUtf16
+          }));
+        }
+      }
     } else if (codePoint === 0x202c) {
       controlCount++;
       const last = stack.at(-1);
@@ -274,6 +301,9 @@ function auditBidiControls(text: string, absoluteStartUtf16: number): UnicodeBid
     unmatchedPdiCount,
     unclosedEmbeddingCount,
     unclosedIsolateCount,
+    overrideControlCount,
+    overrideControls: Object.freeze(overrideControls),
+    omittedOverrideControls: overrideControlCount - overrideControls.length,
     issues: Object.freeze(issues)
   });
 }

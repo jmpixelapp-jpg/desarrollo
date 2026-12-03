@@ -145,3 +145,22 @@ El commit posterior de esta bitácora `ed280a1` solo actualiza documentación op
 - Los perfiles implementados siguen siendo estadísticos de n-gramas, no un LLM ni una aprobación lingüística humana.
 
 **Estado de esta ronda:** se cerró una brecha concreta de privacidad del escritor Tatoeba y se amplió la matriz de evidencia. La adquisición dirigida quedó probada, pero la persistencia local y las validaciones humanas aún impiden declarar terminado el proyecto completo.
+
+## Bitácora adicional — DATA-172 y cierre de importación batch Common Voice
+
+### Implementación y pruebas añadidas
+
+- tests/common-voice-batch-import.test.mjs: nueva prueba de recuperación de importación parcial de dos idiomas. Tamil se importa; un TSV Urdu con cabecera incompleta queda marcado como fallido. El recibo persiste con estado partial y no se crean JSONL/resumen para el idioma fallido. Tras corregir el TSV, una reejecución explícita con --overwrite termina acquired para ambos idiomas. El recibo persistido se comprueba para asegurar que no incluye rutas locales, frases ni IDs de hablante.
+- docs/DATA_161_COMMON_VOICE_BATCH_INTAKE_MANIFEST.md: procedimiento y resultado DATA-172 documentados.
+- No se cambió la política de adquisición Common Voice: el flujo continúa admitiendo exclusivamente locales exactos autorizados, release 27.0, CC0-1.0 y partición train. No se descargó ningún paquete real en esta prueba.
+
+### CI verificado para la recuperación
+
+- Área 1 [#47053611689](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053611689): **success**; type-check, build, **1.898/1.898 pruebas, 0 fallos**, benchmark aprobado, auditoría de los 30 paquetes propios y preflight completados.
+- Common Voice batch [#47053611697](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053611697): **success**; 28 pruebas de importación/batch/manifiesto/procedencia/privacidad y 7 pruebas del lector externo, todas aprobadas. La prueba DATA-172 de partial → reparación → overwrite → acquired aparece aprobada.
+- Integración cruzada [#47053611681](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053611681): **success**; builds de Carpetas 1, 2 y 3; auditoría de paquetes propios y muestras originales de 30 idiomas; ingestión de recursos locales de Área 2; interpretación de borradores; suites de las tres áreas; auditoría del corpus QA de 30 idiomas/97 variantes e integración real de contratos.
+- La evidencia de CI anterior corresponde al commit de código d2e4ad1. El commit posterior cc72308 actualiza únicamente la documentación DATA-161 con esa evidencia; no modifica el código validado.
+
+### Estado actualizado
+
+La protección privada de Tatoeba (DATA-170), la matriz de evidencia de disponibilidad y top-up (DATA-171) y la recuperación batch Common Voice (DATA-172) están implementadas y verificadas en CI. Aún no se puede declarar terminado el producto completo: el top-up Tatoeba permanece temporal en Actions, Common Voice real sigue con cero paquetes importados hasta la descarga manual del propietario, y la revisión lingüística humana sigue pendiente. El perfil sigue siendo estadístico de n-gramas, no un LLM ni un modelo neuronal.

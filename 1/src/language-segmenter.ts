@@ -5,7 +5,6 @@
 import { resolveLanguageTag } from "./language-catalog.js";
 import { auditGraphemeBoundaries } from "./unicode-grapheme-audit.js";
 import { analyzeLanguagePunctuation, MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS } from "./language-punctuation-policy.js";
-import { resolveLanguageTag as resolveCataloguedLanguageTag } from "./language-catalog.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
 export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.2.0" as const;
@@ -431,12 +430,12 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
 
   for (const scope of parsed.scopes) {
     const slice = parsed.text.slice(scope.localStart, scope.localEnd);
-    const resolution = resolveCataloguedLanguageTag(scope.languageTag);
-    if (resolution.status !== "catalogued") {
+    const resolution = parsed.granularity === "grapheme" ? null : resolveLanguageTag(scope.languageTag);
+    if (parsed.granularity !== "grapheme" && resolution?.status !== "catalogued") {
       return fail("rejected", "unsupported-language-tag", "El locale dejó de resolver dentro del catálogo.", parsed.granularity, scope.languageTag);
     }
     const usesProjectWordEngine = parsed.granularity === "word" &&
-      !HOST_WORD_SEGMENTATION_BASES.has(resolution.baseLanguage);
+      resolution?.status === "catalogued" && !HOST_WORD_SEGMENTATION_BASES.has(resolution.baseLanguage);
     const usesProjectSentenceEngine = parsed.granularity === "sentence";
     const usesProjectEngine = usesProjectWordEngine || usesProjectSentenceEngine;
 

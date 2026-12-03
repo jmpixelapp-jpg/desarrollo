@@ -125,6 +125,38 @@ test("importa varios idiomas con IDs oficiales y conserva solo transcripciones t
   }
 });
 
+test("el auditor bloquea resúmenes Common Voice con locale regional aunque el ID sea oficial", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-audit-regional-locale-"));
+  const outputDirectory = path.join(root, "private-output");
+  try {
+    const input = await writeFixture(root, "ta", "ta", "தமிழ் சோதனை உரை.");
+    const manifestPath = await writeManifest(root, [{
+      languageBase: "ta",
+      locale: "ta",
+      datasetId: "cmu5x7cbc00dqo1071wdidlpf",
+      trainTsvPath: path.relative(root, input)
+    }]);
+    const options = parseBatchOptions([
+      "--manifest=" + manifestPath,
+      "--output-dir=" + outputDirectory,
+      "--max-records=100",
+      "--captured-at=" + CAPTURED_AT
+    ]);
+    const imported = await importCommonVoiceBatch(options, { catalogPath: CATALOG_PATH });
+    const summaryPath = path.join(outputDirectory, imported.packages[0].summaryFile);
+    const summary = JSON.parse(await readFile(summaryPath, "utf8"));
+    summary.sourceLocale = "ta-IN";
+    await writeFile(summaryPath, JSON.stringify(summary, null, 2) + "\n", "utf8");
+
+    const audit = await auditCommonVoiceCorpus({ inputDirectory: outputDirectory });
+    assert.equal(audit.status, "blocked");
+    assert.ok(audit.issues.some(item => item.code === "summary-contract"));
+    assert.equal(audit.totalRecords, 0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("bloquea IDs falsos, locale distinto y candidatos regionales no incluidos en la lista exacta", async () => {
   const catalog = JSON.parse(await readFile(CATALOG_PATH, "utf8"));
   const manifestPath = path.join(os.tmpdir(), "manifest.json");

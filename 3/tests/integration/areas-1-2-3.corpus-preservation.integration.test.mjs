@@ -12,6 +12,7 @@ import {resolveLiteraryDocumentSnapshots} from "../../dist/literary-document-res
 
 const area2Root = new URL("../../../2/", import.meta.url);
 const registryUrl = new URL("data/original-written-corpus-30/registry.json", area2Root);
+const targetRegistryUrl = new URL("data/source-corpus-intake/target-registry.json", area2Root);
 const baseLanguages = [
   "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar",
   "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id",
@@ -33,6 +34,19 @@ function loadCorpusInventory() {
   assert.equal(registry.provenance.goldStatus, "not-gold");
   assert.ok(Array.isArray(registry.corpusFiles) && registry.corpusFiles.length > 0);
 
+  const targetRegistry = JSON.parse(readFileSync(targetRegistryUrl, "utf8"));
+  assert.equal(targetRegistry.registryId, "AREA2-OWN-SOURCE-CORPUS-TARGETS-30-97");
+  assert.equal(targetRegistry.requiredLanguageCount, 30);
+  assert.equal(targetRegistry.requiredVariantCount, 97);
+  const targetBaseByTag = new Map();
+  for (const language of targetRegistry.languages) {
+    for (const tag of language.targetVariantTags) {
+      assert.equal(targetBaseByTag.has(tag), false, "target tags must be unique: " + tag);
+      targetBaseByTag.set(tag, language.baseLanguage);
+    }
+  }
+  assert.equal(targetBaseByTag.size, 97);
+
   const records = [];
   for (const relativePath of registry.corpusFiles) {
     const fileUrl = new URL(relativePath, area2Root);
@@ -41,7 +55,7 @@ function loadCorpusInventory() {
       if (line.trim()) records.push(JSON.parse(line));
     }
   }
-  return {registry, records};
+  return {registry, targetBaseByTag, records};
 }
 
 function loadBaseLanguageSamples(records) {
@@ -55,7 +69,7 @@ function loadBaseLanguageSamples(records) {
 }
 
 test("audits all 97 DATA-30 tags without collapsing regional variants into base languages", () => {
-  const {registry, records} = loadCorpusInventory();
+  const {registry, targetBaseByTag, records} = loadCorpusInventory();
   assert.equal(records.length, registry.documentCount);
 
   const documentIds = new Set();
@@ -78,6 +92,8 @@ test("audits all 97 DATA-30 tags without collapsing regional variants into base 
     assert.ok(baseLanguages.includes(record.baseLanguage), "unknown base language: " + record.baseLanguage);
     assert.equal(typeof record.variantTag, "string");
     assert.ok(record.variantTag.length > 0);
+    assert.equal(targetBaseByTag.get(record.variantTag), record.baseLanguage,
+      "corpus tag must map to its declared base language: " + record.variantTag);
     assert.equal(typeof record.scriptTag, "string");
     assert.ok(record.scriptTag.length > 0);
     assert.ok(record.direction === "ltr" || record.direction === "rtl");
@@ -96,6 +112,8 @@ test("audits all 97 DATA-30 tags without collapsing regional variants into base 
 
   assert.equal(documentIds.size, 1940);
   assert.equal(perTag.size, 97);
+  assert.deepEqual([...perTag.keys()].sort(), [...targetBaseByTag.keys()].sort(),
+    "the corpus tag set must exactly match the authoritative target registry");
   assert.equal(baseDocuments, 600);
   assert.equal(regionalDocuments, 1340);
   assert.ok([...perTag.entries()].every(([, count]) => count === 20),

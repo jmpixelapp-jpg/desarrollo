@@ -308,3 +308,17 @@ test("rechaza SharedArrayBuffer porque no ofrece una copia coherente garantizada
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "invalid-lexicon-asset-bytes");
 });
+
+
+test("rechaza una vista cuyo ArrayBuffer ya fue desconectado", async () => {
+  const signedBytes = jsonl(lexiconRows());
+  const detachedView = new Uint8Array(signedBytes.byteLength);
+  structuredClone(detachedView.buffer, { transfer: [detachedView.buffer] });
+  const item = resource("de-DE", signedBytes);
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([item]),
+    [{ resourceId: item.resourceId, bytes: detachedView }]
+  ));
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "invalid-lexicon-asset-bytes");
+});

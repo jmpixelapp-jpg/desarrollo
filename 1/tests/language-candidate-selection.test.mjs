@@ -216,3 +216,60 @@ test("abstains on Arabic-script text with shared Arabic-Persian-Urdu compatibili
   assert.equal(selection.provisionalCandidate, null);
   assert.equal(selection.language.tag, "und");
 });
+
+
+test("rejects negative or internally inconsistent evidence omission counters", () => {
+  const valid = collect(
+    "The old house was quiet, and the garden was still. They walked through the gate because the rain had stopped. However, their friends were already waiting near the bridge."
+  ).evidenceResult;
+  const mutations = [
+    (value) => { value.metrics.omittedCandidates = -1; },
+    (value) => { value.metrics.omittedEvidenceSpans = -1; },
+    (value) => { value.metrics.candidateCountBeforeLimit += 1; },
+    (value) => { value.metrics.omittedEvidenceSpans += 1; }
+  ];
+
+  for (const mutate of mutations) {
+    const forged = JSON.parse(JSON.stringify(valid));
+    mutate(forged);
+    assert.equal(selectProvisionalLanguageCandidate({ evidenceResult: forged }).status, "rejected");
+  }
+});
+
+test("rejects unknown evidence kinds and altered writing-system compatibility", () => {
+  const valid = collect(
+    "The old house was quiet, and the garden was still. They walked through the gate because the rain had stopped. However, their friends were already waiting near the bridge."
+  ).evidenceResult;
+
+  const unknownKind = JSON.parse(JSON.stringify(valid));
+  const english = unknownKind.candidates.find((candidate) => candidate.baseLanguage === "en");
+  assert.ok(english);
+  english.evidenceKinds.push("invented-confidence");
+  assert.equal(selectProvisionalLanguageCandidate({ evidenceResult: unknownKind }).status, "rejected");
+
+  const alteredScripts = JSON.parse(JSON.stringify(valid));
+  const alteredEnglish = alteredScripts.candidates.find((candidate) => candidate.baseLanguage === "en");
+  assert.ok(alteredEnglish);
+  alteredEnglish.observedScripts = [];
+  assert.equal(selectProvisionalLanguageCandidate({ evidenceResult: alteredScripts }).status, "rejected");
+
+  const alteredCompatibility = JSON.parse(JSON.stringify(valid));
+  const incompatibleEnglish = alteredCompatibility.candidates.find((candidate) => candidate.baseLanguage === "en");
+  assert.ok(incompatibleEnglish);
+  incompatibleEnglish.scriptCompatible = false;
+  assert.equal(selectProvisionalLanguageCandidate({ evidenceResult: alteredCompatibility }).status, "rejected");
+});
+
+test("rejects unsupported writing-system status and malformed script counts", () => {
+  const valid = collect(
+    "The old house was quiet, and the garden was still. They walked through the gate because the rain had stopped. However, their friends were already waiting near the bridge."
+  ).evidenceResult;
+
+  const unknownStatus = JSON.parse(JSON.stringify(valid));
+  unknownStatus.writingSystem.status = "automatic-language-detected";
+  assert.equal(selectProvisionalLanguageCandidate({ evidenceResult: unknownStatus }).status, "rejected");
+
+  const invalidCount = JSON.parse(JSON.stringify(valid));
+  invalidCount.writingSystem.scripts[0].count = -1;
+  assert.equal(selectProvisionalLanguageCandidate({ evidenceResult: invalidCount }).status, "rejected");
+});

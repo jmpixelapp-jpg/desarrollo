@@ -28,6 +28,7 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
     registryPath: dependencies.registryPath,
     requestTimeoutMs: dependencies.requestTimeoutMs,
     retryBudgetMs: dependencies.retryBudgetMs,
+    onLanguageStart: dependencies.onLanguageStart,
     onPageComplete: dependencies.onPageComplete,
     onLanguageComplete: dependencies.onLanguageComplete
   });
@@ -184,6 +185,7 @@ async function main() {
     return;
   }
   const result = await prepareAndTrainExternalCorpusProfiles(options, {
+    onLanguageStart: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
     onPageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
     onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
     onTrainingProgress: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")

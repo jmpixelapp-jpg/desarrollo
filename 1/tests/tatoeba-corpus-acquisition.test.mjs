@@ -313,6 +313,7 @@ test("limita el tiempo de cada petición y no deja una adquisición esperando in
 test("emite progreso por idioma con metadatos y sin revelar transcripciones", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-progress-"));
   const progress = [];
+  const started = [];
   try {
     const options = parseOptions([
       "--languages=en,es",
@@ -324,6 +325,7 @@ test("emite progreso por idioma con metadatos y sin revelar transcripciones", as
     ]);
     await runAcquisition(options, {
       capturedAt: "2026-12-02T12:00:00.000Z",
+      onLanguageStart: (entry) => started.push(entry),
       onLanguageComplete: (entry) => progress.push(entry),
       fetchImpl: async (input) => {
         const code = new URL(input).searchParams.get("lang");
@@ -343,6 +345,13 @@ test("emite progreso por idioma con metadatos y sin revelar transcripciones", as
         };
       }
     });
+    assert.equal(started.length, 2);
+    assert.deepEqual(started.map(item => item.languageBase), ["en", "es"]);
+    assert.deepEqual(started.map(item => item.languagesStarted), [1, 2]);
+    assert.ok(started.every(item => item.event === "tatoeba-language-started"));
+    assert.ok(started.every(item => item.targetLanguages === 2));
+    assert.ok(started.every(item => item.targetRecordsPerLanguage === 1));
+    assert.equal(started.some(item => JSON.stringify(item).includes("fixture.")), false);
     assert.equal(progress.length, 2);
     assert.deepEqual(progress.map(item => item.languageBase), ["en", "es"]);
     assert.deepEqual(progress.map(item => item.languagesCompleted), [1, 2]);

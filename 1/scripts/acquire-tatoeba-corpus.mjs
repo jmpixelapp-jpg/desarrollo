@@ -633,8 +633,20 @@ export async function runAcquisition(options, dependencies = {}) {
   const partialFileSummaries = [];
   const languageSummaries = [];
   const errors = [];
+  let languagesStarted = 0;
 
   for (const language of selectedLanguages) {
+    languagesStarted++;
+    if (typeof dependencies.onLanguageStart === "function") {
+      await dependencies.onLanguageStart(Object.freeze({
+        event: "tatoeba-language-started",
+        languageBase: language.base,
+        sourceLanguageCode: sourceLanguageCode(language),
+        languagesStarted,
+        targetLanguages: selectedLanguages.length,
+        targetRecordsPerLanguage: options.maxPerLanguage
+      }));
+    }
     const filename = "tatoeba-" + language.base + "-" + dateStamp + ".training.jsonl";
     const partialFilename = "tatoeba-" + language.base + "-" + dateStamp + ".partial.jsonl";
     const filePath = path.join(options.outputDirectory, filename);
@@ -830,6 +842,7 @@ async function main() {
     return;
   }
   const result = await runAcquisition(options, {
+    onLanguageStart: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
     onPageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
     onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
   });

@@ -376,7 +376,7 @@ test("reconoce abreviaturas Unicode en forma descompuesta sin cambiar los offset
 
 test("clasifica geresh y gershayim como marcas internas de abreviaturas hebreas", () => {
   const startUtf16 = 53;
-  const text = "ד״ר כהן הגיע, וגב׳ לוי ענתה. אחר כך נפרדו.";
+  const text = "ד״ר כהן הגיע, ואז פגש את גב׳ לוי ענתה. אחר כך נפרדו.";
   const result = analyze("he", text, startUtf16);
   assert.equal(result.status, "complete");
 

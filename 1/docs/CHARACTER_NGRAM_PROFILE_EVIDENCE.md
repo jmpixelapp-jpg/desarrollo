@@ -99,3 +99,13 @@ El scorer prepara ahora cada fragmento con un máximo de dos transformaciones Un
 La optimización no cambia pesos, suavizado, ventanas, muestreo, orden de candidatos ni formato de resultados. Una regresión con un bloque que contiene caracteres turcos, diacríticos, alemán y japonés compara el resultado de un bloque con el resultado de la sesión incremental y exige igualdad exacta de candidatos/puntajes y de metadatos de scoring.
 
 CI Área 1: [#47223408133](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47223408133), **2.168/2.168 PASS**, cero fallos. La integración transversal para el mismo commit seguía en ejecución al registrar esta nota: [#47223408070](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47223408070).
+
+
+## Validación transversal final — 2026-12-03
+
+La sesión reutilizable, la optimización de plegado por modalidad y sus regresiones se validaron en la rama `main`:
+
+- [Área 1 #47223631879](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47223631879): **2.168/2.168 PASS**, cero fallos.
+- [Integración transversal #47223631831](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47223631831): **5.871/5.871 PASS** sumando las suites de Áreas 1, 2, 3 y los contratos; cero fallos.
+
+Los puntajes siguen siendo evidencia ortográfica privada y sin calibración; no asignan idioma y no reemplazan evaluación gold independiente.

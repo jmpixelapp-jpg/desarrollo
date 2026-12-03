@@ -1171,3 +1171,25 @@ test("multilingual-document-understanding-batch rejects mismatched chapter order
   assert.equal(duplicate.status,"failed");
   assert.match(duplicate.error.message,/documentIds únicos/u);
 });
+
+
+test("batch engine analyzes one explicitly identified document for each target language", async () => {
+  const languages = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
+  const documents = languages.map((language,index) => snapshot({
+    documentId:"chapter-"+language, revision:100+index, language, text:"🙂."
+  }));
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding-batch",
+      documentIds:documents.map(document=>document.documentId)
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor(documents)}
+  );
+  assert.equal(result.status,"completed");
+  assert.equal(result.data.data.documentCount,30);
+  assert.equal(result.data.data.languageCount,30);
+  for (const language of languages) {
+    assert.equal(result.data.data.byLanguage[language].documents,1,language);
+  }
+});

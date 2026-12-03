@@ -25,3 +25,20 @@ test("9. rechaza evidencia de otro proyecto y offsets inválidos",()=>{const x=i
 test("10. rechaza facetas con tipo o estado desconocido",()=>{const x=input();x.evolution.groups[0].documents[0].facets[0].kind="emotion-guessed";assert.throws(()=>synthesizeNarrativeCharacterState(x));const y=input();y.evolution.groups[0].documents[0].facets[0].status="confirmed";assert.throws(()=>synthesizeNarrativeCharacterState(y));});
 test("11. rechaza timelineId vacío explícito",()=>{const x=input();x.evolution.groups[0].documents[0].facets[0].timelineId="";assert.throws(()=>synthesizeNarrativeCharacterState(x),/timelineId/);});
 test("12. rechaza orden editorial duplicado entre documentos",()=>{const x=input();x.evolution.groups[0].documents[1].documentOrder=0;x.evolution.groups[0].documents[1].facets[0].documentOrder=0;assert.throws(()=>synthesizeNarrativeCharacterState(x),/orden editorial/);});
+
+test("13. devuelve facetas como snapshots inmutables y desacoplados de la entrada",()=>{
+ const x=input();const original=x.evolution.groups[0].documents[0].facets[0];
+ const r=synthesizeNarrativeCharacterState(x);
+ const returned=r.tracks[0].checkpoints[0].facetsByKind["knowledge-observation"][0];
+ assert.notEqual(returned,original);
+ assert.notEqual(returned.evidence,original.evidence);
+ assert.notEqual(returned.itemIds,original.itemIds);
+ assert.ok(Object.isFrozen(returned));
+ assert.ok(Object.isFrozen(returned.evidence));
+ assert.ok(Object.isFrozen(returned.itemIds));
+ assert.ok(Object.isFrozen(returned.sourceCharacterIds));
+ original.itemIds.push("mutated-after-report");
+ original.evidence.excerpt="z";
+ assert.deepEqual(returned.itemIds,["k"]);
+ assert.equal(returned.evidence.excerpt,"x");
+});

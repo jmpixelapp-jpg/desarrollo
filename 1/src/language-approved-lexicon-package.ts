@@ -116,7 +116,7 @@ function hasUtf8Bom(bytes: Uint8Array): boolean {
  * The supplied byte arrays are snapshotted before hashing and parsing so the
  * verified bytes are exactly the bytes passed to the JSONL validator.
  */
-export async function loadApprovedLanguageLexiconFromPackage(
+async function loadApprovedLanguageLexiconFromPackageUnchecked(
   input: unknown
 ): Promise<ApprovedLanguageLexiconPackageResult> {
   if (!isRecord(input) ||
@@ -307,4 +307,25 @@ export async function loadApprovedLanguageLexiconFromPackage(
     resourceIntegrity: integrity.resources,
     entries: Object.freeze(targetEntries)
   });
+}
+
+
+/**
+ * Public async boundary: convert hostile accessors/proxies and unexpected
+ * processing exceptions into a safe blocked result rather than a rejected
+ * promise that callers can accidentally leave unhandled.
+ */
+export async function loadApprovedLanguageLexiconFromPackage(
+  input: unknown
+): Promise<ApprovedLanguageLexiconPackageResult> {
+  try {
+    return await loadApprovedLanguageLexiconFromPackageUnchecked(input);
+  } catch {
+    return blocked(
+      "rejected",
+      "lexicon-package-processing-failed",
+      "No se pudo inspeccionar o procesar de forma segura el paquete léxico.",
+      "und"
+    );
+  }
 }

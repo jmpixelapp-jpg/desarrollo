@@ -342,10 +342,10 @@ La prueba Windows del lanzador PowerShell también pasó en [workflow #470330105
 
 ## DATA-154 — progreso al iniciar idioma
 
-La adquisición Tatoeba emite ahora un evento seguro antes de consultar cada idioma, mostrando `idioma`, `n/30` y objetivo sin exponer textos. Se transmite al pipeline de preparación/perfil y al log del workflow live. Prueba específica añadida; CI pendiente. [Ficha DATA-154](docs/DATA_154_TATOEBA_LANGUAGE_START_PROGRESS.md).
+La adquisición Tatoeba emite ahora un evento seguro antes de consultar cada idioma, mostrando `idioma`, `n/30` y objetivo sin exponer textos. Se transmite al pipeline de preparación/perfil y al log del workflow live. Prueba específica aprobada; CI Área 1 #47035668966 (1.782/1.782 PASS) y cross-area #47035852157 success. [Ficha DATA-154](docs/DATA_154_TATOEBA_LANGUAGE_START_PROGRESS.md).
 
 
-DATA-154: evento de inicio por idioma añadido; CI #47033887530 1.779/1.779 PASS, Windows #47033887423 success e integración cruzada #47033481117 success. El ensayo real #47032338129 continúa sin total final verificable.
+DATA-154: evento de inicio por idioma añadido; CI #47035668966 1.782/1.782 PASS; Windows #47034828090 success; integración cruzada #47035852157 success. El lote real DATA-138 está completado: 115.414 filas, 30/30 idiomas; los datos permanecen temporales en RUNNER_TEMP.
 
 
 ## Resultado confirmado DATA-138 — 2026-12-03

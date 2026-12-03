@@ -1,3 +1,14 @@
+## RUNTIME-30 0.6.1 — presupuestos end-to-end armonizados a 1 MiB — 2026-12-03
+
+- **Capacidad por bloque:** el runtime conserva 256 KiB como valor predeterminado y admite una configuración máxima de 1 MiB por bloque. Perfil Unicode, recopilación de evidencia lingüística y análisis de puntuación comparten ese mismo máximo; antes esas tres operaciones se detenían en 256 KiB aunque el runtime permitía configurar más.
+- **Aislamiento de importadores:** los adaptadores canónicos de texto y PDF mantienen un límite de 256 KiB por bloque/página, ahora declarado de forma independiente del máximo del perfil Unicode. No se amplían los lotes de importación de forma accidental.
+- **Regresión end-to-end:** un bloque de 256 KiB + 1 UTF-16 (un único grafema combinado) atraviesa la API pública; perfil Unicode, evidencia, puntuación y grafema/palabra/oración completan sin huecos y reconstruyen la fuente exacta.
+- **CI de Área 1:** [workflow #47197237256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47197237256): type-check/build, suite **2.080/2.080 PASS**, auditoría de paquetes y muestras originales aprobadas; `success`.
+- **Integración transversal:** en ejecución al registrar esta actualización; no se declara aprobada hasta completar las suites de Áreas 2/3 y la integración real.
+- **Adquisición:** los pasos live de Tatoeba/Common Voice y top-ups se omitieron; esta tanda no aumenta corpus ni afirma entrenamiento nuevo.
+
+---
+
 ## RUNTIME-30 0.6.0 — idiomas explícitos por bloque y léxicos aislados por variante — 2026-12-03
 
 - **API pública:** `processLanguageDocument` admite `blockLanguageOverrides`, con índices base cero sobre bloques terminales de texto en orden de lectura. Los bloques sin override heredan el locale predeterminado; índices repetidos/inexistentes y tags no admitidos se rechazan. No hay detección automática ni reasignación inferida.

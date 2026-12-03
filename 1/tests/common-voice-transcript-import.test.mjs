@@ -92,6 +92,20 @@ test("importa solo transcripciones de train.tsv y descarta speaker, audio y demo
   }
 });
 
+test("rechaza cabeceras TSV duplicadas antes de importar registros", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-duplicate-header-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    await writeFile(input, [
+      "client_id\\tpath\\tsentence\\tclient_id",
+      "speaker-private\\tclip-private.mp3\\t\\"Texto de prueba.\\"\\tspeaker-shadow"
+    ].join("\\n") + "\\n", "utf8");
+    await assert.rejects(importCommonVoice(options), /encabezados duplicados/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-gzip-"));
   try {

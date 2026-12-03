@@ -2227,3 +2227,8 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadieron reglas conservadoras para never + verbo finito y para can/could/may/might/must/should + infinitivo, incluida la negación entre modal e infinitivo.
 - Se mantiene la fuerza modal sin resolver y se rechazan los otros 27 idiomas de forma explícita. El análisis de muestras y su prueba de integración ahora ejecutan el intérprete en inglés además de español y portugués.
 - Se incrementó el contrato del intérprete a 0.7.0; esta ampliación no certifica comprensión general del inglés ni cobertura de dialectos.
+
+### 2026-12-03 — ejecución y conservación del informe de 90 muestras
+
+- La CI del Área 3 ejecuta ahora `npm run samples:analyze` sobre los 90 borradores originales y conserva el JSON resultante como artefacto `own-language-sample-analysis` durante siete días.
+- El informe distingue métricas superficiales para los 30 idiomas de candidatos proposicionales reales para en/es/pt y abstención explícita para los otros 27. Incluye hash SHA-256 de la fuente y conteos por muestra/idioma; no se etiqueta como corpus humano, gold ni revisado.

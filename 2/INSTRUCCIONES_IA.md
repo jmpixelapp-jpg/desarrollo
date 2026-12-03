@@ -1,3 +1,17 @@
+## PRIORIDAD ACTIVA — DATA-98 / 97 ENTREVISTAS ORIGINALES EN LOS 97 TAGS (2026-12-02)
+
+Se incorporó un suplemento independiente de 97 entrevistas originales: 30 idiomas base + 67 variantes regionales, una pieza por tag. Cada entrevista tiene cuatro turnos de pregunta y respuesta en dos párrafos, con tema propio para su tag; no procede de una semilla común traducida ni contiene texto de terceros.
+
+- Datos: `data/original-written-interview-supplement-30/written-interview-supplement-30-data98.jsonl`; registro: `registry.json`.
+- Preparador: `scripts/prepare-original-interview-supplement-30.mjs`; pruebas: `tests/original-interview-supplement-30.test.mjs`.
+- Comando: `npm run prepare:original-interview-supplement-30`.
+- La preparación exige catálogo 30/97, distribución 30/67, dos párrafos/cuatro turnos, IDs y textos únicos, script/dirección exactos, procedencia sintética explícita y deduplicación frente a DATA-30 y DATA-92 a DATA-97 (2.522 escritos previos). Cada registro debe atravesar `acquireSourceText` de forma completa.
+- No declarar procesamiento completo hasta CI. No elevar gates ni iniciar interpretación.
+- Procedencia: original del proyecto asistido por IA; no humano/no gold, sin contenido de terceros ni traducción fuente común. Los tags regionales no certifican dialecto.
+- Ficha: `docs/DATA_98_ORIGINAL_INTERVIEW_SUPPLEMENT_30_LANGUAGES.md`.
+
+---
+
 ## PRIORIDAD ACTIVA — DATA-97 / 97 ENSAYOS ARGUMENTATIVOS ORIGINALES (2026-12-02)
 
 Se incorporó un suplemento de 97 ensayos argumentativos de dos párrafos: 30 tags base + 67 variantes regionales. Cada ensayo contiene postura, razones, contrapunto práctico y propuesta equilibrada; fue redactado individualmente para su tag, sin texto fuente común ni contenido textual de terceros.

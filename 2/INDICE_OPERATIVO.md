@@ -32,6 +32,8 @@
 
 ## Continuidad de adquisición más reciente
 
+- [DATA-98 — 97 entrevistas originales en los 97 tags](docs/DATA_98_ORIGINAL_INTERVIEW_SUPPLEMENT_30_LANGUAGES.md): nuevo suplemento, cuatro turnos y dos párrafos por tag; CI pendiente hasta validar el commit.
+
 - [DATA-88 — cinco candidatos léxicos tailandeses minados del corpus propio](docs/DATA_88_THAI_PROVISIONAL_LEXICON_CANDIDATES.md): código 0.6.5; CI success, adquisición 1.940/1.940 completa; `th` 6.177→5.753 grafemas desconocidos y 622→664 tramos.
 - [DATA-89 — lote chino de 35 candidatos léxicos](docs/DATA_89_CHINESE_PROVISIONAL_LEXICON_CANDIDATES.md): código 0.6.6; CI success; `zh` 15.252→13.486 grafemas desconocidos, 2.288→2.591 tramos.
 

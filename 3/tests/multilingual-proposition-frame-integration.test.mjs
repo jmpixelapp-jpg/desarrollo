@@ -16,3 +16,13 @@ test("rejects participant evidence from another snapshot",()=>{const s=snap("Ana
 test("rejects predicate evidence outside the proposition",()=>{const s=snap("Ana no puede venir.");const f=frame(s);f.propositionEvidence=ev(s,0,3);assert.throws(()=>integrateMultilingualPredicateFrames({snapshot:s,frames:[f]}));});
 test("retains explicit unexpressed participants",()=>{const s=snap("Ana no puede venir.");const f=frame(s);f.participants.push({participantId:"patient1",role:"patient",expressionStatus:"not-expressed"});const r=integrateMultilingualPredicateFrames({snapshot:s,frames:[f]});assert.equal(r.counts.unexpressedParticipants,1);});
 test("does not label synthetic frames as human authored",()=>{const s=snap("Ana no puede venir.");const r=integrateMultilingualPredicateFrames({snapshot:s,frames:[frame(s)]});assert.equal(r.counts.syntheticFrames,1);assert.equal(r.counts.humanAuthoredFrames,0);});
+
+
+test("canonicalizes integrated proposition order independently of annotation input",()=>{
+ const s=snap("Ana no puede venir.");
+ const first=frame(s),second={...frame(s),annotationId:"a2",propositionId:"p2"};
+ const forward=integrateMultilingualPredicateFrames({snapshot:s,frames:[second,first]});
+ const reverse=integrateMultilingualPredicateFrames({snapshot:s,frames:[first,second]});
+ assert.deepEqual(reverse.propositions,forward.propositions);
+ assert.deepEqual(forward.propositions.map(x=>x.propositionId),["p1","p2"]);
+});

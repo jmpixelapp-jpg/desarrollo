@@ -17,3 +17,7 @@
 ## Pruebas
 
 Cinco pruebas sintéticas cubren juicio insuficiente, desacuerdo, acuerdo no adjudicado, cola vacía y unidades duplicadas. La ejecución y CI deben comprobarse por separado.
+
+### Validación defensiva de entradas
+
+La cola rechaza referencias, etiquetas o IDs vacíos o duplicados, tareas y spans inválidos, y estados de acuerdo incompatibles con el número de anotadores o etiquetas reportados. Esta consistencia estructural no autentica a los revisores ni convierte las etiquetas en gold.

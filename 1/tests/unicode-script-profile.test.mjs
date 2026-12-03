@@ -280,7 +280,7 @@ test('conserva el anidamiento de isolates y embeddings al cerrar con PDI', () =>
   assert.equal(result.status, 'complete');
   const audit = result.direction.controlAudit;
   assert.equal(audit.balanced, true);
-  assert.equal(audit.controlCount, 6);
+  assert.equal(audit.controlCount, 8);
   assert.equal(audit.matchedPairCount, 4);
   assert.equal(audit.unmatchedPdfCount, 0);
   assert.equal(audit.unmatchedPdiCount, 0);

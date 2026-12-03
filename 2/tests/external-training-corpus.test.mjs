@@ -154,7 +154,7 @@ test("coverage rejects malformed target catalogs instead of silently miscounting
   }), /tag ausente, duplicado/u);
 });
 
-test("Common Voice multi-locale scanner finds only supported validated.tsv files", async () => {
+test("Common Voice multi-locale scanner prefers validated sentence corpora and falls back by locale", async () => {
   const root = await mkdtemp(join(tmpdir(), "area2-commonvoice-"));
   try {
     const englishDir = join(root, "cv-corpus-27.0-2026-09-05", "en");

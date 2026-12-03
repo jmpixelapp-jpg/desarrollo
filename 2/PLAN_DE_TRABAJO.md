@@ -1,21 +1,26 @@
-# DATA-113 — diagnóstico regional y residuos CJK por tag (3 de diciembre de 2026)
+# DATA-113 — diagnóstico regional y residuos CJK por tag — INTEGRADO (3 de diciembre de 2026)
 
-## Entregas en rama aislada
-- Rama: `area2/data113-variant-and-cjk-tag-audits`.
-- Adquisición: agregar en `acquisition.byTag` estados de evaluación ortográfica, cobertura de reglas regionales y conteos de marcadores simplificados/tradicionales.
-- CJK: agregar `byTag` para los 13 tags zh/ja/th con métricas Unicode, offsets, alineación y cobertura ICU, residuos y recurrencia.
-- Regresiones para tags `en`, `en-US`, `es`, `zh-Hans`, `zh-Hant`, y para `zh-Hans` residual sobre fixture con prefijo astral.
-- La auditoría real de 2.989 escritos verifica conciliación de las 97 filas `byTag`, integridad de estados de variante y emite un resumen agregado por tag en el log de CI sin textos ni IDs.
-- No añadir superficies, IDs, hashes ni inserción automática al léxico.
-- Estado: implementación en desarrollo; CI y revisión pendientes.
+## Entrega integrada
+- PR #111 fusionada en `main`: `b92484b9c6e6f4e5f48a9c8ff2c82fe047d592b5`.
+- `acquisition.byTag` incorpora cobertura de reglas regionales y estados de `assessSourceLanguageVariant` para los 97 tags.
+- `audit-cjk-residual-patterns.mjs` conserva agregados zh/ja/th y añade métricas de residuos para 13 tags CJK.
+- Informe persistido: `reports/data113-variant-and-cjk-by-tag-ci.json`.
 
-## Criterios de aceptación
-- Mantener idénticos los agregados históricos por idioma base.
-- Por-tag debe conservar las sumas de documentos y residuos de la agregación por idioma.
-- Los tags regionales sin reglas específicas deben reportarse `not-profiled`, no como mismatch.
-- Las métricas CJK por tag deben sumar 415 documentos del corte DATA-109; offsets exactos y sin pérdidas.
-- No elevar `G-DATA-30`, `G-EXTRACT-30`, RUNTIME-30 ni iniciar interpretación.
+## Resultados de inventario real
+- 2.989/2.989 documentos completos; 0 parciales, 0 mismatch de escritura/dirección; 30 idiomas/97 tags.
+- Totales de adquisición: 973.074 codepoints, 930.195 grafemas, 329.996 unidades, 46.124 grafemas no resueltos.
+- Filas por tag: 97; suma de documentos: 2.989. Cobertura de reglas: 248 documentos con reglas específicas de proyecto, 2.741 con reglas base, 0 sin cobertura.
+- Estados: consistent 243; unverifiable 5; not-applicable 969; not-profiled 1.772; mismatch/mixed/unavailable 0. Ocho tags chinos específicos suman 1.832 marcadores, todos coincidentes y cero contrarios.
+- CJK: 13 tags / 415 documentos / 46.124 residuos; desglose por tag en el informe y ficha DATA-113.
 
+## CI
+- Área 2→3 [#47156935344](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47156935344): success; Área 2 1.142/1.142; Área 3 2.303/2.303; integración 16/16.
+- Transversal [#47156935560](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47156935560): success; Área 1 1.959/1.959; Área 2 1.142/1.142; Área 3 2.303/2.303; integración 23/23.
+
+## Límites y siguiente trabajo
+No hay inserción automática al léxico. Los 46.124 residuos son señales de segmentación, no errores lingüísticos demostrados. 89 perfiles regionales permanecen `not-profiled` y requieren reglas respaldadas por datos; las ocho reglas chinas son limitadas. Corpus asistido por IA, no gold ni revisión nativa. G-DATA-30 y G-EXTRACT-30 siguen 0/30; interpretación bloqueada.
+
+---
 ---
 # DATA-112 — métricas por tag para auditoría de adquisición (3 de diciembre de 2026)
 

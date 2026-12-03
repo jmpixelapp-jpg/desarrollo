@@ -40,3 +40,13 @@ test("counts participants within proposition scope and deduplicates repeated lin
  assert.equal(r.counts.participantsLinked,3);
  assert.equal(r.counts.unexpressedParticipantsLinked,1);
 });
+
+
+test("canonicalizes dependency findings independently of relation input order",()=>{
+ const s=snap("Ana come pan.");
+ const relations=[rel("r-z","patient","direct-object"),rel("r-a","agent","subject"),rel("r-m","implicit","indirect-object")];
+ const forward=auditMultilingualDependencyRelations({snapshot:s,frames:[frame(s)],relations});
+ const reverse=auditMultilingualDependencyRelations({snapshot:s,frames:[frame(s)],relations:[...relations].reverse()});
+ assert.deepEqual(reverse.relations,forward.relations);
+ assert.deepEqual(forward.relations.map(x=>x.relationId),["r-a","r-m","r-z"]);
+});

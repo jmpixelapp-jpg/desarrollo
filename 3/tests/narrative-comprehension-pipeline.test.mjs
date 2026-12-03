@@ -70,3 +70,31 @@ test("orchestrator abstains from inventing character mentions when no upstream e
   assert.equal(report.counts.graphEvents,0);
   assert.equal(report.eventEntityLinks.links.length,0);
 });
+
+
+test("orchestrator connects upstream pronoun candidates to event and dialogue context without confirming identity",()=>{
+  const text="Mara corrió y el guardia dijo: «Yo vuelvo».";
+  const snapshot={requestId:"pronoun-dialogue",projectId:"whole-story-tests",documentId:"story-pronoun",revision:1,language:"es",sourceFormat:"txt",text};
+  const mention=evidence(snapshot,"guardia");
+  const pronoun=evidence(snapshot,"Yo");
+  const report=analyzeNarrativeComprehensionCandidates({
+    requestId:snapshot.requestId,snapshot,
+    entityMentions:[{entityId:"guardia",entityKind:"character",status:"supported",annotationOrigin:"synthetic-test",evidence:mention}],
+    pronounReferences:[{
+      findingId:"pronoun-yo",role:"speaker",pronoun:"Yo",pronounEvidence:pronoun,
+      candidates:[{entityId:"guardia",entityKind:"character",matchedForm:"guardia",matchType:"canonical-name",
+        matchTypeVerification:"upstream-unverified",mentionEvidence:mention,distanceInUtf16:pronoun.start-mention.end,
+        grammaticalCompatibility:"not-assessed"}],
+      candidateStatus:"single-candidate",resolutionStatus:"not-confirmed",reviewStatus:"candidate"
+    }],
+    dialogueEvents:[{utteranceId:"utterance-1",speakerId:"guardia",recipientId:"Mara",timelineId:"scene-1",
+      chronologyOrder:1,status:"supported",eventKind:"reference",evidence:evidence(snapshot,"Yo vuelvo")}]
+  });
+  assert.equal(report.counts.pronounReferences,1);
+  assert.equal(report.counts.pronounEventContextItems,1);
+  assert.equal(report.counts.pronounDialogueMatches,1);
+  assert.equal(report.pronounEventContext.items[0].resolutionStatus,"not-confirmed");
+  assert.equal(report.pronounEventContext.items[0].semanticRole,"not-assessed");
+  assert.equal(report.pronounDialogueBridge.matches[0].resolutionStatus,"not-confirmed");
+  assert.equal(report.pronounDialogueBridge.matches[0].participantCandidateMatch,true);
+});

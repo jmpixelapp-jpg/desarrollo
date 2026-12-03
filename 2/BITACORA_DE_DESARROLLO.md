@@ -1,6 +1,17 @@
 # Bitácora de desarrollo — Carpeta 2
 
 Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva se añade por cada tanda significativa y cada conjunto de cambios.
+## 2026-12-02 — DATA-91: ampliación japonesa y CI integral
+
+- **Fuente:** 40 escritos japoneses propios (`ja`, `ja-JP`); split FNV-1a por `documentId`: 29 train / 11 holdout.
+- **Candidatos:** `確認`, `古い`, `小さな`, `いる`, `する`, `地図`, `場所`, `午前`. Se excluyeron fragmentos morfológicos incompletos.
+- **Cambios:** `src/source-text-units.ts` 0.6.8; pruebas unitarias exactas de spans, preservación de `未知語` y recorrido del handler DAG.
+- **CI:** [Área 2→3 47003171217](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47003171217) y [cross-area 47003171281](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47003171281), ambos success. Área 2 1.073/1.073; Área 3 2.243/2.243; integración 16/16.
+- **Métricas:** 1.940/1.940 documentos completos, 0 parciales. `ja` 3.193→2.943 desconocidos (−250; 646,88→596,23/1.000), tramos 1.056→1.045. Global 22.084→21.834 desconocidos, tramos 4.359→4.348.
+- **Límites:** textos asistidos por IA, no gold ni revisión humana; tags comparten léxico provisional. No se eleva ningún gate ni se inicia interpretación.
+- **Siguiente:** revisar residuo japonés, chino y tailandés por tag y densidad, y seguir ampliando unidades completas con pruebas DAG.
+
+---
 ## 2026-12-02 — DATA-89: ampliación del léxico provisional chino y CI
 
 - **Fuente:** 180 escritos chinos propios asistidos por IA en nueve tags; 148 selección y 32 holdout interno con split FNV-1a por `documentId`.

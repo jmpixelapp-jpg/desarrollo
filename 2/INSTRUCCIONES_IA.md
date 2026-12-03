@@ -1,3 +1,13 @@
+# PRIORIDAD ACTIVA — DATA-105 / continuidad 30 idiomas y 97 tags (3 de diciembre de 2026)
+
+La rama de trabajo añade DATA-105: 97 relatos originales asistidos por IA de historia oral comunitaria, uno por cada tag base/regional. El JSONL, registry, preparador y pruebas están creados. El comando es `npm --prefix 2 run prepare:original-oral-history-supplement-97`.
+
+**Estado honesto:** la cobertura declarativa del lote es 97 tags (30 base + 67 regionales), pero la adquisición completa, deduplicación frente a DATA-30/DATA-92–104 y ejecución del minero CJK están pendientes de validar en CI. No publicar métricas, 97/97 completo ni afirmaciones de finalización hasta leer el log de pruebas. DATA-105 no se incorpora a DATA-30 ni a gold; autoría asistida por IA, no escritura humana certificada.
+
+El minero CJK se amplió para leer DATA-105. Baseline anterior DATA-103/104: 399 documentos (273 zh, 63 ja, 63 th). Con DATA-105 se esperan 412 documentos (282 zh, 65 ja, 65 th); es una expectativa de test, no resultado hasta CI.
+
+Mantener como frentes paralelos: (1) adquisición propia por tag, (2) minería/segmentación CJK sin inserción automática, (3) intake Common Voice CC0 solamente tras recibir paquetes oficiales locales y medir realmente los tags. Common Voice importado en Área 2 sigue sin evidencia; no declarar filas ni perfiles entrenados.
+
 # CONTINUIDAD ACTIVA — DATA-103 / DATA-104 / DATA-78.4 (3 de diciembre de 2026)
 
 PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95

@@ -1,0 +1,84 @@
+# Carga verificada de léxicos propios en RUNTIME-30
+
+## Propósito
+
+\`loadApprovedLanguageLexiconFromPackage\` conecta los manifiestos de datos propios con el segmentador de palabras de RUNTIME-30. No crea aprobaciones: solo libera entradas cuando el manifiesto, los bytes y los recibos de revisión ya cumplen los contratos existentes.
+
+## Flujo de integración
+
+1. La aplicación identifica el manifiesto propio y el locale solicitado.
+2. Entrega al cargador los bytes de cada recurso léxico que el manifiesto declara aplicable a ese locale.
+3. El cargador valida el idioma y la variante contra el catálogo de los 30 idiomas, y valida titularidad, derechos, formato y metadata del manifiesto.
+4. Comprueba longitud y SHA-256 de los bytes reales en memoria. Copia cada \`Uint8Array\` antes de verificar y decodificar; el tamaño agregado está limitado a 32 MiB y el troceado de hash a 1 MiB.
+5. Decodifica UTF-8 en modo fatal, valida cada línea JSONL y requiere aprobación de cada fila por dos revisores distintos, evidencia y fecha UTC.
+6. Aísla las filas del locale exacto y verifica IDs/conceptos duplicados entre recursos.
+7. Solo con resultado \`loaded\` la aplicación pasa \`entries\` a \`processLanguageDocument\` como \`approvedLexiconEntries\`.
+
+El cargador no abre rutas ni accede al sistema de archivos. El llamador suministra los bytes. No persiste los bytes ni los lemas; la salida es un objeto en memoria que el llamador conserva o descarta según sus propias políticas de sesión.
+
+## Ejemplo
+
+\`\`\`ts
+import {
+  loadApprovedLanguageLexiconFromPackage,
+  processLanguageDocument
+} from "./index.js";
+
+const lexicon = await loadApprovedLanguageLexiconFromPackage({
+  manifest,
+  languageTag: "de-DE",
+  assets: [
+    { resourceId: "own-de-lexicon-de-DE-01", bytes: lexiconBytes }
+  ]
+});
+
+if (lexicon.status !== "loaded") {
+  // No elevar cobertura ni usar filas pendientes/rechazadas.
+  return {
+    lexiconStatus: lexicon.status,
+    code: lexicon.error.code
+  };
+}
+
+const document = processLanguageDocument({
+  projectId: "project-1",
+  documentId: "document-1",
+  revision: 1,
+  fileName: "chapter.txt",
+  bytes: sourceBytes,
+  languageTag: "de-DE",
+  approvedLexiconEntries: lexicon.entries
+});
+\`\`\`
+
+## Estados públicos
+
+| Estado | Significado | Acción del llamador |
+|---|---|---|
+| \`loaded\` | Bytes, hash, formato, variante y doble revisión válidos. | Puede pasar \`entries\` al runtime. |
+| \`pending\` | Recurso o filas aún sin aprobación humana completa. | No pasar ninguna entrada. |
+| \`unavailable\` | Falta recurso o asset aplicable al locale. | Informar que no hay léxico aprobado disponible. |
+| \`rejected\` | Manifiesto, rights, bytes, UTF-8, JSONL, variante o colección inválidos. | Bloquear la carga y registrar el código; no hacer fallback silencioso a otra variante. |
+
+## Límites deliberados
+
+- Se cargan únicamente los recursos de familia \`lexicon\` aplicables al tag exacto solicitado.
+- Un recurso regional debe cumplir el contrato de variantes de su manifiesto; cada fila también se valida contra los tags declarados por ese recurso.
+- Una fila pendiente bloquea el recurso completo. No se entrega un subconjunto aparentemente aprobado.
+- El cargador no firma ni crea recibos de revisión, no interpreta muestras, no genera lemas y no aprueba material escrito por IA.
+- Los borradores de los paquetes actuales permanecen pendientes hasta que revisores nativos independientes aporten evidencia real.
+- El flujo funcional solo acepta recursos propios o encargados al proyecto con derechos válidos. No incorpora datos ni software de terceros.
+- Una salida \`loaded\` prueba integridad y recibos estructurales según el manifiesto; no constituye por sí sola una auditoría lingüística gold ni certifica la calidad semántica del léxico.
+- En ausencia de un léxico aprobado, el runtime conserva su comportamiento normal y sus limitaciones declaradas; el cargador nunca lo disfraza como cobertura léxica validada.
+
+## Pruebas
+
+\`tests/language-approved-lexicon-package.test.mjs\` cubre carga de variante exacta, integración con el runtime, plegado \`Straße\`/\`STRASSE\`, recursos y filas pendientes, hash adulterado, conceptos repetidos, UTF-8 inválido, paquete de terceros, variante ausente y bloqueo explícito.
+
+Para validar en el paquete:
+
+\`\`\`sh
+npm run typecheck
+npm run build
+node --test tests/language-approved-lexicon-package.test.mjs
+\`\`\`

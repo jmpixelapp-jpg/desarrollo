@@ -87,3 +87,6 @@ Esta validación no cambia la contabilidad: los paquetes oficiales siguen sin de
 ## DATA-160 — top-up Common Voice sin re-descargar Tatoeba
 
 Tras una primera adquisición completa 30/30 de Tatoeba en el root privado, se puede importar Tamil/Urdu y reentrenar usando `-ReuseExistingTatoeba`. El lanzador vuelve a auditar los archivos Tatoeba ya guardados y verifica el resumen, 30 conteos y hashes; no llama a la API ni elimina los archivos existentes. Comando: el del apartado DATA-153 con `-ReuseExistingTatoeba` añadido. Si el manifiesto o el perfil del mismo día ya existen, la reutilización reemplaza los artefactos de salida; el corpus Tatoeba permanece intacto. Para reanudar una adquisición parcial, usar `-Resume` por separado y no usar el modo de reutilización.
+
+
+Para importar los TSV nuevos sobre el Tatoeba ya persistido y evitar una segunda descarga, usar `-ReuseExistingTatoeba`. El modo reaudita 30/30 archivos/conteos/hashes y no llama a la API. Detalles y límites: [DATA-160](DATA_160_TATOEBA_REUSE_FOR_LOCAL_TOPUPS.md).

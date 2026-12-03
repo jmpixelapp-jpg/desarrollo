@@ -1,6 +1,7 @@
 import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
+import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_MODALITY_CANDIDATES_VERSION = "0.1.0" as const;
+export const MULTILINGUAL_MODALITY_CANDIDATES_VERSION = "0.2.0" as const;
 export type ModalityCandidateKind = "possibility" | "obligation" | "permission";
 export interface ModalityCandidate {
  readonly candidateId:string;
@@ -64,14 +65,24 @@ const LETTER_OR_MARK=/[\p{L}\p{M}\p{N}]/u;
 const NON_MODAL_HOMOGRAPH_RISK:Readonly<Record<string,ReadonlySet<string>>>=Object.freeze({en:new Set(["can","may","must"])});
 function wordLike(value:string|undefined):boolean{return !!value&&LETTER_OR_MARK.test(value);}
 function normalize(value:string):string{return value.normalize("NFC").toLocaleLowerCase("und");}
-function bounds(text:string,start:number,end:number):{start:number;end:number}{
- const stops=new Set([".","!","?","。","！","？","؟","؛","\n","\r"]);
- let left=start,right=end;
- for(let i=start-1;i>=0;i--){if(stops.has(text.charAt(i))){left=i+1;break;}}
- for(let i=end;i<text.length;i++){if(stops.has(text.charAt(i))){right=i;break;}}
- while(left<right&&/\s/u.test(text.charAt(left)))left++;
- while(right>left&&/\s/u.test(text.charAt(right-1)))right--;
- return {start:left,end:right};
+function codePointBefore(text:string,index:number):string|undefined{
+ if(index<=0)return undefined;
+ const last=text.charCodeAt(index-1);
+ if(last>=0xdc00&&last<=0xdfff&&index>=2){const first=text.charCodeAt(index-2);if(first>=0xd800&&first<=0xdbff)return text.slice(index-2,index);}
+ return text.charAt(index-1);
+}
+function codePointAt(text:string,index:number):string|undefined{
+ if(index>=text.length)return undefined;
+ const point=text.codePointAt(index);return point===undefined?undefined:String.fromCodePoint(point);
+}
+function contextBounds(units:readonly {evidence:{start:number;end:number}}[],start:number,end:number):{start:number;end:number}{
+ let low=0,high=units.length-1;
+ while(low<=high){const mid=(low+high)>>>1,span=units[mid]!.evidence;
+  if(start<span.start)high=mid-1;
+  else if(start>=span.end)low=mid+1;
+  else return {start:span.start,end:span.end};
+ }
+ return {start,end};
 }
 function occurrences(text:string,form:string,language:Exclude<EngineLanguage,"und">):number[]{
  const suffix=form.startsWith("-"),needle=suffix?form.slice(1):form;
@@ -81,8 +92,8 @@ function occurrences(text:string,form:string,language:Exclude<EngineLanguage,"un
  const inside=["zh","ja","th","ko"].includes(language);
  while((match=re.exec(text))!==null){
   const start=match.index,end=start+match[0].length;
-  const before=start>0?Array.from(text.slice(0,start)).at(-1):undefined;
-  const after=Array.from(text.slice(end))[0];
+  const before=codePointBefore(text,start);
+  const after=codePointAt(text,end);
   const first=Array.from(match[0])[0],last=Array.from(match[0]).at(-1);
   const validSuffix=suffix&&language==="tr"&&wordLike(before)&&!wordLike(after);
   if(validSuffix||(!suffix&&(inside||((!wordLike(first)||!wordLike(before))&&(!wordLike(last)||!wordLike(after))))))out.push(start);
@@ -95,6 +106,8 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
   typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||
   !Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)throw new TypeError("Snapshot documental inválido.");
  if(typeof snapshot.language!=="string"||snapshot.language==="und"||!Object.hasOwn(LEXICON,snapshot.language))throw new RangeError("El detector requiere uno de los 30 idiomas objetivo.");
+ if(snapshot.text.length>2_000_000)throw new RangeError("El documento supera el límite de 2.000.000 unidades UTF-16.");
+ const sentenceUnits=segmentMultilingualSentenceUnits(snapshot).units;
  const language=snapshot.language as Exclude<EngineLanguage,"und">,found:Omit<ModalityCandidate,"categoryAmbiguity"|"lexicalContextRisk">[]=[];
  for(const kind of ["possibility","obligation","permission"] as const){
   const forms=[...LEXICON[language][kind]].sort((a,b)=>b.length-a.length||a.localeCompare(b));
@@ -106,7 +119,7 @@ export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):Mu
    const after=Array.from(snapshot.text.slice(end))[0];
    const matchContext=(form.startsWith("-")&&language==="tr")||(!wordLike(before)&&!wordLike(after))?"word-boundary-or-prefix" as const:"word-internal-context-required" as const;
    const evidence:TextEvidence=Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt});
-   const segment=bounds(snapshot.text,start,end);
+   const segment=contextBounds(sentenceUnits,start,end);
    const contextEvidence:TextEvidence=Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start:segment.start,end:segment.end,excerpt:snapshot.text.slice(segment.start,segment.end)});
    found.push(Object.freeze({candidateId:language+":"+kind+":"+start+":"+end,language,kind,lexeme:excerpt,normalizedLexeme:normalize(matchedForm),evidence,contextEvidence,cueMorphology:form.startsWith("-")?"suffix-form" as const:"lexical-form" as const,matchContext,status:"lexical-candidate",warning:"La forma puede expresar otras funciones o depender de la construcción; requiere análisis contextual y revisión."}));
   }

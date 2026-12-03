@@ -3,9 +3,11 @@
  * Creates a private Common Voice v27 intake manifest from the checked-in
  * exact-locale allowlist. It never downloads archives or reads transcript data.
  */
-import { access, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { access, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+import { ensurePrivateOutputDirectory } from "./acquire-tatoeba-corpus.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -81,50 +83,8 @@ function isInsideRepository(candidatePath) {
     (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(".." + path.sep));
 }
 
-async function createPrivateOutputDirectory(directoryPath) {
-  const resolved = path.resolve(directoryPath);
-  let cursor = resolved;
-  const missingSegments = [];
-  let physicalAncestor;
-
-  while (true) {
-    try {
-      physicalAncestor = await realpath(cursor);
-      break;
-    } catch (error) {
-      if (error?.code !== "ENOENT") throw error;
-      const parent = path.dirname(cursor);
-      if (parent === cursor) throw error;
-      missingSegments.push(path.basename(cursor));
-      cursor = parent;
-    }
-  }
-
-  const missingInOrder = missingSegments.slice().reverse();
-  const physicalCandidate = path.resolve(physicalAncestor, ...missingInOrder);
-  if (isInsideRepository(physicalCandidate)) {
-    throw new TypeError("La ruta física de salida del manifiesto apunta a una carpeta versionable del repositorio.");
-  }
-
-  let createCursor = cursor;
-  for (const segment of missingInOrder) {
-    createCursor = path.join(createCursor, segment);
-    try {
-      await mkdir(createCursor, { mode: 0o700 });
-    } catch (error) {
-      if (error?.code !== "EEXIST") throw error;
-    }
-  }
-
-  const physicalDirectory = await realpath(resolved);
-  if (isInsideRepository(physicalDirectory)) {
-    throw new TypeError("La ruta física de salida del manifiesto apunta a una carpeta versionable del repositorio.");
-  }
-  return resolved;
-}
-
 async function atomicWrite(targetPath, content, overwrite) {
-  await createPrivateOutputDirectory(path.dirname(targetPath));
+  await ensurePrivateOutputDirectory(path.dirname(targetPath));
   try {
     await access(targetPath);
     if (!overwrite) throw new Error("El manifiesto ya existe; use --overwrite solo para reemplazarlo expresamente.");
@@ -148,7 +108,7 @@ export async function createCommonVoiceBatchManifest(options, dependencies = {})
   if (isInsideRepository(options.outputPath)) {
     throw new TypeError("El manifiesto contiene rutas locales y debe guardarse fuera del repositorio.");
   }
-  await createPrivateOutputDirectory(path.dirname(options.outputPath));
+  await ensurePrivateOutputDirectory(path.dirname(options.outputPath));
   const catalogPath = path.resolve(dependencies.catalogPath ?? DEFAULT_CATALOG_PATH);
   const catalog = dependencies.catalog ??
     JSON.parse(await readFile(catalogPath, "utf8"));

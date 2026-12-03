@@ -21,6 +21,15 @@ export function auditCommonVoiceV27LocaleCatalog(catalog,targetCatalog){
   if(item.license!=="CC0-1.0"||!["confirmed-in-official-index","confirmed-in-live-unfiltered-official-catalog"].includes(item.catalogEntryStatus)||
      typeof item.locale!=="string"||!item.locale.trim()||typeof item.baseLanguage!=="string"||
      !requiredLanguages.includes(item.baseLanguage))throw new Error("Entrada de catálogo oficial no válida.");
+  if(item.catalogEntryStatus==="confirmed-in-live-unfiltered-official-catalog"){
+    if(!/^[a-z0-9]{25}$/u.test(item.datasetId??"")||
+       item.datasetUrl!=="https://mozilladatacollective.com/datasets/"+item.datasetId||
+       item.catalogEntryUrl!==item.datasetUrl||
+       !Number.isSafeInteger(item.catalogDiscoveryWorkflowRunId)||
+       !/^Common Voice Scripted Speech 27\\.0 - /u.test(item.datasetName??"")){
+      throw new Error("La entrada live requiere ID de dataset, URL oficial exacta, release v27.0 y workflow de descubrimiento.");
+    }
+  }
   if(localesSeen.has(item.locale))throw new Error("Locale Common Voice duplicado: "+item.locale);
   localesSeen.add(item.locale);verifiedBases.add(item.baseLanguage);
   const exactTarget=targetCatalog.targets.find(target=>target.languageTag.toLowerCase()===item.locale.toLowerCase());

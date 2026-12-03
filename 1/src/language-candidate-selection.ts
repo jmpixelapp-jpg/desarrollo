@@ -106,6 +106,9 @@ export type LanguageCandidateSelectionResult =
   | LanguageCandidateSelectionFailure;
 
 const CATALOGUED_CODES = new Set<string>(LANGUAGE_CATALOG.map((entry) => entry.tag));
+const SCRIPT_CODES = new Set<string>(LANGUAGE_CATALOG.flatMap((entry) => entry.scripts));
+const EVIDENCE_KINDS = new Set(["script-compatibility", "lexical-marker", "substring-marker"]);
+const WRITING_SYSTEM_STATUSES = new Set(["single-script", "mixed-script", "unclassified", "no-letters"]);
 const OFFICIAL_LANGUAGE = Object.freeze({
   tag: "und" as const,
   status: "undetermined" as const,
@@ -168,7 +171,8 @@ interface ValidCandidate {
   readonly distinctMarkerCount: number;
   readonly matchedMarkerOccurrences: number;
   readonly omittedDistinctMarkers: number;
-  readonly evidenceKinds: readonly string[];
+  readonly observedScripts: readonly string[];
+  readonly evidenceKinds: readonly ("script-compatibility" | "lexical-marker" | "substring-marker")[];
   readonly evidence: readonly {
     readonly startUtf16: number;
     readonly endUtf16: number;
@@ -191,8 +195,12 @@ function parseCandidate(
       !isSafeInteger(value.matchedMarkerOccurrences) ||
       value.matchedMarkerOccurrences < value.distinctMarkerCount ||
       !isSafeInteger(value.omittedDistinctMarkers) || value.omittedDistinctMarkers < 0 ||
+      !Array.isArray(value.observedScripts) ||
+      !value.observedScripts.every((script) => typeof script === "string" && SCRIPT_CODES.has(script)) ||
+      new Set(value.observedScripts).size !== value.observedScripts.length ||
       !Array.isArray(value.evidenceKinds) ||
-      !value.evidenceKinds.every((item) => typeof item === "string") ||
+      !value.evidenceKinds.every((item) => typeof item === "string" && EVIDENCE_KINDS.has(item)) ||
+      new Set(value.evidenceKinds).size !== value.evidenceKinds.length ||
       !Array.isArray(value.evidence)) return null;
 
   const evidence = [];
@@ -225,7 +233,8 @@ function parseCandidate(
     distinctMarkerCount: value.distinctMarkerCount,
     matchedMarkerOccurrences: value.matchedMarkerOccurrences,
     omittedDistinctMarkers: value.omittedDistinctMarkers,
-    evidenceKinds: Object.freeze([...value.evidenceKinds]),
+    observedScripts: Object.freeze([...value.observedScripts]),
+    evidenceKinds: Object.freeze([...value.evidenceKinds]) as ValidCandidate["evidenceKinds"],
     evidence: Object.freeze(evidence)
   });
 }
@@ -270,10 +279,25 @@ export function selectProvisionalLanguageCandidate(input: unknown): LanguageCand
       !isSafeInteger(source.textLengthUtf16) ||
       source.endUtf16 <= source.startUtf16 ||
       source.endUtf16 - source.startUtf16 !== source.textLengthUtf16 ||
+      !WRITING_SYSTEM_STATUSES.has(String(evidenceResult.writingSystem.status)) ||
+      !Array.isArray(evidenceResult.writingSystem.scripts) ||
+      !evidenceResult.writingSystem.scripts.every((item) =>
+        isRecord(item) &&
+        typeof item.code === "string" && SCRIPT_CODES.has(item.code) &&
+        isSafeInteger(item.count) && item.count > 0 &&
+        (item.direction === "ltr" || item.direction === "rtl")) ||
+      new Set(evidenceResult.writingSystem.scripts.map((item) => (item as RecordValue).code)).size !==
+        evidenceResult.writingSystem.scripts.length ||
+      !isSafeInteger(evidenceResult.writingSystem.unclassifiedLetterCount) ||
+      evidenceResult.writingSystem.unclassifiedLetterCount < 0 ||
       !isSafeInteger(evidenceResult.writingSystem.letterCount) ||
       evidenceResult.writingSystem.letterCount < 0 ||
-      !isSafeInteger(evidenceResult.metrics.omittedCandidates) ||
-      !isSafeInteger(evidenceResult.metrics.omittedEvidenceSpans) ||
+      !isSafeInteger(evidenceResult.metrics.tokensExamined) || evidenceResult.metrics.tokensExamined < 0 ||
+      !isSafeInteger(evidenceResult.metrics.lexicalMarkerOccurrences) || evidenceResult.metrics.lexicalMarkerOccurrences < 0 ||
+      !isSafeInteger(evidenceResult.metrics.substringMarkerOccurrences) || evidenceResult.metrics.substringMarkerOccurrences < 0 ||
+      !isSafeInteger(evidenceResult.metrics.candidateCountBeforeLimit) || evidenceResult.metrics.candidateCountBeforeLimit < 0 ||
+      !isSafeInteger(evidenceResult.metrics.omittedCandidates) || evidenceResult.metrics.omittedCandidates < 0 ||
+      !isSafeInteger(evidenceResult.metrics.omittedEvidenceSpans) || evidenceResult.metrics.omittedEvidenceSpans < 0 ||
       typeof evidenceResult.metrics.tokenBudgetReached !== "boolean") {
     return reject("invalid-evidence-result", "La identidad, los rangos o las métricas de evidencia son inválidos.");
   }
@@ -287,7 +311,34 @@ export function selectProvisionalLanguageCandidate(input: unknown): LanguageCand
       return reject("duplicate-candidate", "La salida contiene más de un candidato para el mismo idioma.");
     }
     seenLanguages.add(candidate.baseLanguage);
+    const catalogEntry = LANGUAGE_CATALOG.find((entry) => entry.tag === candidate.baseLanguage)!;
+    const observedScriptCodes = evidenceResult.writingSystem.scripts.map(
+      (item) => (item as RecordValue).code as string
+    );
+    const expectedObservedScripts = catalogEntry.scripts.filter((script) =>
+      observedScriptCodes.includes(script)
+    );
+    const expectedScriptCompatibility = observedScriptCodes.length > 0 &&
+      evidenceResult.writingSystem.unclassifiedLetterCount === 0 &&
+      observedScriptCodes.every((script) => catalogEntry.scripts.includes(script as typeof catalogEntry.scripts[number]));
+    if (candidate.observedScripts.length !== expectedObservedScripts.length ||
+        candidate.observedScripts.some((script, index) => script !== expectedObservedScripts[index]) ||
+        candidate.scriptCompatible !== expectedScriptCompatibility) {
+      return reject("invalid-candidate", "La compatibilidad de escritura del candidato no coincide con la evidencia Unicode.");
+    }
     candidates.push(candidate);
+  }
+
+  const expectedOmittedCandidates =
+    (evidenceResult.metrics.candidateCountBeforeLimit as number) - candidates.length;
+  const expectedOmittedEvidenceSpans = candidates.reduce(
+    (total, candidate) => total + candidate.omittedDistinctMarkers,
+    0
+  );
+  if (expectedOmittedCandidates < 0 ||
+      evidenceResult.metrics.omittedCandidates !== expectedOmittedCandidates ||
+      evidenceResult.metrics.omittedEvidenceSpans !== expectedOmittedEvidenceSpans) {
+    return reject("invalid-evidence-result", "Los contadores de omisiones no corresponden con la lista de candidatos.");
   }
 
   const sourceSummary = Object.freeze({

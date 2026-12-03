@@ -1451,11 +1451,11 @@ test("RUNTIME-30 no mezcla las 67 variantes BCP 47 declaradas al usar léxicos e
 
 
 test("RUNTIME-30 publica riesgos LRO/RLO del bloque RTL sin afirmar UBA visual", () => {
-  const text = "العنوان \u202Etxt\u202C";
+  const text = "العنوان " + String.fromCodePoint(0x202e) + "txt" + String.fromCodePoint(0x202c);
   const result = run({ tag: "ar", text });
   assert.equal(result.status, "complete", result.error?.message ?? result.warnings?.join("; "));
   const audit = result.scriptProfiles[0].profile.direction.controlAudit;
-  const expectedStart = text.indexOf("\u202E");
+  const expectedStart = text.indexOf(String.fromCodePoint(0x202e));
   assert.equal(audit.balanced, true);
   assert.equal(audit.overrideControlCount, 1);
   assert.ok(result.warnings.includes("bidi-directional-overrides:" + result.scriptProfiles[0].nodeId));

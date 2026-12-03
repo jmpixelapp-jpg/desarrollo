@@ -2214,3 +2214,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 
 - Las dos fallas restantes de integración cruzada tenían una expectativa obsoleta de 1.940 documentos/20 por tag. El registro real del Área 2 declara DATA-74 con 1.649 documentos, 17 por tag, 510 base y 1.139 regionales.
 - Se actualizó la prueba para contrastar con los valores canónicos del registro y se documentó la tercera carta por tag en DATA-74. No se modificaron textos ni metadatos del corpus para forzar un conteo.
+
+### 2026-12-03 — adaptador canónico de fuente para los 30 idiomas
+
+- La integración 1→2→3 comprobó que Area 1 reconstruía correctamente los 30 documentos, pero el adaptador canónico de Area 2 los rechazaba a partir de zh porque estaba acoplado a EngineLanguage (es/pt/en/und).
+- Se añadió adaptCanonicalSourceDocument, separado del adaptador de operaciones legacy: conserva los 30 códigos de origen y advierte explícitamente que preservar el idioma no habilita interpretación semántica en ese idioma.
+- La ruta 1→2→3 usa ahora el adaptador de fuente, mientras adaptCanonicalTextDocument mantiene intacto su contrato limitado para operaciones legacy. Se agregaron pruebas para los 30 códigos y para rechazar códigos desconocidos.

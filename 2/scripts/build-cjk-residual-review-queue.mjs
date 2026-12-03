@@ -45,6 +45,10 @@ function validateEvidence(item, language, channel, thresholds) {
     holdoutDocuments: count(item.holdoutDocuments, "holdoutDocuments", { minimum: thresholds.minHoldoutDocuments }),
     holdoutOccurrences: count(item.holdoutOccurrences, "holdoutOccurrences", { minimum: thresholds.minHoldoutOccurrences })
   };
+  if (evidence.trainOccurrences < evidence.trainDocuments ||
+      evidence.holdoutOccurrences < evidence.holdoutDocuments) {
+    fail(language + "/" + channel + ": occurrences deben ser >= documentos con evidencia.");
+  }
   return { surface: item.surface, evidence };
 }
 
@@ -118,6 +122,10 @@ export function buildCjkResidualCandidateReviewQueue(minerReport) {
       const candidates = new Map();
       for (const rawCandidate of list) {
         const parsed = validateEvidence(rawCandidate, languageReport.language, channelName, thresholds);
+        if (parsed.evidence.trainDocuments > trainDocuments ||
+            parsed.evidence.holdoutDocuments > holdoutDocuments) {
+          fail(languageReport.language + "/" + channelName + ": la evidencia excede los documentos disponibles.");
+        }
         if (candidates.has(parsed.surface)) fail(languageReport.language + ": candidato duplicado en " + channelName + ".");
         candidates.set(parsed.surface, parsed.evidence);
       }

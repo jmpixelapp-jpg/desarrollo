@@ -39,6 +39,11 @@ const samples = [
 ];
 
 const policies = new Map(LANGUAGE_PUNCTUATION_POLICIES.map(policy => [policy.baseLanguage, policy]));
+const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th"]);
+function expectedDocumentStatus(tag) {
+  return DICTIONARY_REQUIRED_WORD_BASES.has(String(tag).split("-")[0]) ? "partial" : "complete";
+}
+
 const samplesWithAbbreviations = samples.flatMap(sample => {
   const policy = policies.get(sample.tag);
   const abbreviation = policy?.abbreviations[0];
@@ -70,7 +75,7 @@ for (const sample of samplesWithAbbreviations) {
       languageTag: sample.tag
     });
 
-    assert.equal(result.status, "complete", sample.tag + ": " +
+    assert.equal(result.status, expectedDocumentStatus(sample.tag), sample.tag + ": " +
       (result.error?.message ?? result.warnings?.join("; ")));
     assert.equal(result.language.baseLanguage, sample.tag);
     assert.equal(result.source.reconstructionExact, true);

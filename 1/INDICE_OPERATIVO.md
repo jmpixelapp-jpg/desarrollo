@@ -286,3 +286,8 @@ El resultado del pipeline informa mínimo, mediana, máximo, promedio y número 
 ## DATA-152 — auditoría de fuentes externas adicionales
 
 Se revisaron Leipzig, OPUS y Wikimedia. Leipzig y OPUS quedan bloqueados hasta verificar la licencia exacta por paquete/corpus; Wikimedia queda como candidato que requiere atribución por página y exclusión de fair use. No se descargó ni importó ningún dato de estas fuentes; la cobertura 30/30 no cambia. [Ficha DATA-152](docs/DATA_152_ADDITIONAL_CORPUS_SOURCE_LICENSE_AUDIT.md).
+
+
+## DATA-153 — ejecución privada desde Windows
+
+Se añadió `scripts/prepare-private-training-data.ps1` para instalar dependencias y lanzar el pipeline privado de los 30 idiomas, con opciones de límite, CC0, reanudación, sobrescritura explícita, dry-run y ruta privada externa. El script no imprime transcripciones ni versiona corpus/perfiles. Debe ejecutarse en el PC del propietario para crear la copia persistente local. [Ficha DATA-153](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md).

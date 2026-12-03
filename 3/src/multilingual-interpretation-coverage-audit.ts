@@ -52,7 +52,7 @@ export function auditMultilingualInterpretationCoverage(input:{readonly ledger:M
   const annotationCount=CHANNELS.reduce((n,c)=>n+items[c],0);totalItems+=annotationCount;
   if(missingChannels.length===0)all++;else if(missingChannels.length===CHANNELS.length)none++;else partial++;
   for(const c of CHANNELS){if(items[c]>0)channelCounts[c].annotatedPropositions++;else channelCounts[c].unannotatedPropositions++;channelCounts[c].annotationItems+=items[c];}
-  const relationIds=[...new Set((p.clauseRelations??[]).map(r=>r.relationId))].sort();
+  const relationIds:string[]=[...new Set<string>((p.clauseRelations??[]).map((r:{readonly relationId:string})=>r.relationId))].sort();
   const localSpans=new Set<string>();
   const add=(e:{projectId:string;documentId:string;revision:number;start:number;end:number;excerpt:string}|undefined)=>{if(e&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&typeof e.excerpt==="string"){const key=spanKey(e);localSpans.add(key);spans.add(key);}};
   add(p.evidence);for(const m of p.entityMentions??[])add(m.evidence);

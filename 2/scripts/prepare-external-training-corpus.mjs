@@ -11,6 +11,7 @@ export const PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");
 export const MAX_INPUT_BYTES = 512 * 1024 * 1024;
 export const MAX_RECORDS = 1000000;
 // Official-source allowlist: auxiliary training only; never merged into DATA-30 or product runtime.
+// The isolated CI artifact persists only the aggregate report and derived n-gram profile; raw sentence files stay in the private runner workspace.
 // CI installs dependencies from package.json with npm install (no package-lock is tracked).
 const DATASET_URLS = Object.freeze({
   "pleias-common-corpus": "https://huggingface.co/datasets/PleIAs/common_corpus",

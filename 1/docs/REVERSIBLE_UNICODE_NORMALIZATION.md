@@ -84,16 +84,16 @@ La versión del motor de normalización se elevó de 0.1.0 a 0.2.0 para hacer vi
 - mapas corruptos y mapas congelados falsificados, restauración tras JSON y de mapas heredados 0.1.0, identidad, determinismo e inmutabilidad;
 - ejecución y restauración con `Intl.Segmenter` desactivado, demostrando que el camino 0.2.0 usa UAX #29 propio.
 
-**Resultado focalizado de esta tanda:** typecheck y build aislados con TypeScript global 5.8.3; 16/16 pruebas con Node.js 22.16.0. La suite se ejecutó en un harness temporal independiente que reproduce el módulo; no equivale a \`npm test\` del checkout completo ni verifica TypeScript \`^5.9.3\`.
+**Resultado CI verificable (commit 1b1eacfea1e745c05d5b129c2b7b0159c1cbf416):** compilación y comprobación de tipos de Área 1 aprobadas; suite completa de Área 1 con 2.071/2.071 pruebas aprobadas y cero fallidas; las 18 pruebas de este módulo están incluidas en esa suite. La auditoría de paquetes lingüísticos y las muestras originales de los 30 idiomas también terminaron correctamente en el workflow de Área 1. La integración transversal posterior a este commit todavía debe alcanzar resultado terminal.
 
 ## 8. Lo que todavía no certifica
 
-- Los 30 idiomas, sus variantes regionales ni sus 870 direcciones de traducción.
+- La calidad lingüística de los 30 idiomas, sus variantes regionales ni sus 870 direcciones de traducción; las 30 muestras aquí solo comprueban normalización, cobertura de grafemas y offsets.
 - Segmentación de palabras, oraciones, diálogo o cláusulas.
 - Traducción, morfología, sintaxis, detección de idioma o identificación de escritura.
 - Normalización de compatibilidad, transliteración ni limpieza tipográfica.
 - La autoridad de que el snapshot suministrado pertenece a la revisión canónica sigue en el anfitrión; el módulo verifica que el contenido entregado coincide con la proyección y las tablas, pero no consulta el repositorio de revisiones.
-- Una versión fija de datos Unicode/ICU ni igualdad garantizada entre runtimes distintos.
+- La normalización canónica de String.prototype.normalize sigue usando los datos Unicode del runtime JavaScript; lo que sí está fijado en esta proyección es la segmentación UAX #29 Unicode 18.0.0.
 - La suite integrada del paquete completo.
 
 La matriz de cobertura por idioma debe seguir reflejando los estados reales por operación, sin extrapolar estas pruebas a idiomas no evaluados.

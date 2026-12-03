@@ -78,7 +78,7 @@ test('NFC, NFD y restauración funcionan sin Intl.Segmenter del anfitrión', () 
       ["he", "המכתב האחרון נשאר סגור בתוך המגירה."],
       ["uk", "На полиці стояла чашка з тріснутою ручкою."],
       ["ro", "În sertar se afla o cheie învelită într-o pânză."],
-      ["cs", "Za mostem začínала cesta vedoucí k mlýnu."],
+      ["cs", "Za mostem začínala cesta vedoucí k mlýnu."],
       ["th", "บนชั้นไม้มีตะเกียงเก่าวางอยู่ข้างหนังสือ"],
       ["da", "Fyrtårnet blinkede gennem regnen hele natten."],
       ["no", "En liten fugl bygde rede under takskjegget."],

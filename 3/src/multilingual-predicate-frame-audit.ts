@@ -79,7 +79,9 @@ export function auditMultilingualPredicateFrames(input:{
    participants++;
    return Object.freeze({...p,...(p.evidence?{evidence:Object.freeze({...p.evidence})}:{})});
   });
-  const propositionKey=JSON.stringify([s.documentId,a.propositionId]);\n  if(propositionIds.has(propositionKey))throw new TypeError("Cada proposición debe tener un marco único por documento.");\n  propositionIds.add(propositionKey);languages.add(a.language);
+  const propositionKey=JSON.stringify([s.documentId,a.propositionId]);
+  if(propositionIds.has(propositionKey))throw new TypeError("Cada proposición debe tener un marco único por documento.");
+  propositionIds.add(propositionKey);languages.add(a.language);
   if(a.annotationOrigin==="synthetic-test")syntheticAnnotations++;else humanAuthoredAnnotations++;
   findings.push(Object.freeze({annotationId:a.annotationId,propositionId:a.propositionId,language:a.language,documentId:s.documentId,revision:s.revision,
    predicateEvidence:Object.freeze({...a.predicateEvidence}),participants:Object.freeze(mapped),

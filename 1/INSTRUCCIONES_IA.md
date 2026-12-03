@@ -623,3 +623,6 @@ Se añadieron 60 registros candidatos: 30 disculpas con reconocimiento de la inc
 
 
 > **DATA-154 — PROGRESO VISIBLE DE ADQUISICIÓN:** el CLI del pipeline privado emite `tatoeba-language-started` al entrar en cada idioma (código base, código de fuente, posición/total y límite por idioma), seguido de progreso por página, fin de idioma y entrenamiento cada 1.000 filas. Ningún evento incluye transcripciones ni IDs de oraciones. El mismo callback se usa en el job de GitHub Actions y en el lanzador Windows.
+
+
+> **RESULTADO DATA-138 — 2026-12-03:** workflow #47032338129 success; 115.414 registros Tatoeba reales, 30/30 idiomas, 0 errores, auditoría sin incidencias, hashes de manifiesto y perfil verificados. El corpus/perfil viven solo en RUNNER_TEMP de GitHub Actions. **DATA-157:** para ampliar Tamil (574 Tatoeba) y Urdu (2.840), el lanzador admite `-CommonVoiceTamilTrainTsv` y `-CommonVoiceUrduTrainTsv` con paquetes Common Voice 27.0 CC0 descargados y extraídos localmente. Ningún TSV se sube a Git.

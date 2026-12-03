@@ -3,7 +3,7 @@
 **Área:** 2 — adquisición y preparación.  
 **Fecha:** 3 de diciembre de 2026.  
 **Lote:** 30 idiomas base + 67 tags regionales, un escrito por cada tag.  
-**Estado inicial:** datos y preparador añadidos; validación de CI pendiente.
+**Estado inicial:** datos y preparador añadidos; validación de CI pendiente. HEAD de integración: PR #218; no declarar aceptación hasta comprobar el preparador 97/97 y los workflows del mismo commit.
 
 ## Contenido creado
 

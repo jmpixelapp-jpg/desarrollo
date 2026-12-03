@@ -14,6 +14,10 @@ export interface SourceNumericCandidate {
   readonly ideographicNumeralCount: number;
   readonly numericSymbolCount: number;
   readonly separatorCount: number;
+  /** Signo literal inmediatamente anterior al primer símbolo numérico; no se interpreta. */
+  readonly leadingSign: string | null;
+  /** Marcador de escala literal inmediatamente posterior; no se interpreta. */
+  readonly trailingScaleMarker: string | null;
   /** @deprecated Use numericSystems; retained for wire compatibility. */
   readonly digitSystems: readonly SourceDigitSystem[];
   readonly numericSystems: readonly SourceNumericSystem[];
@@ -22,7 +26,7 @@ export interface SourceNumericCandidate {
 export interface SourceNumericObservationOptions { readonly maxCandidates?: number; }
 export interface SourceNumericObservationResult {
   readonly extractor: "narrative-intelligence/source-numeric-observations";
-  readonly version: "0.2.1";
+  readonly version: "0.2.2";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -71,12 +75,16 @@ const CJK_IDEOGRAPHIC_NUMERALS: ReadonlySet<number> = new Set([
   ...Array.from("零一二三四五六七八九十百千万億兆两兩廿卅卌皕壹贰貳叁參三肆伍陸柒捌玖拾佰仟萬亿弐", ch => ch.codePointAt(0)!),
   ...Array.from("壱弐参", ch => ch.codePointAt(0)!)
 ]);
+/** Explicit signs accepted only when immediately followed by a numeric symbol. */
+const NUMERIC_PREFIX_SIGNS: ReadonlySet<number> = new Set([0x002b, 0x002d, 0x2212]);
+/** Scale markers are preserved as suffixes without assigning numeric meaning. */
+const NUMERIC_SCALE_MARKERS: ReadonlySet<number> = new Set([0x0025, 0x066a, 0x2030]);
 /** Separators remain inside a candidate only between recognized numeric symbols. */
 const NUMERIC_SEPARATORS: ReadonlySet<number> = new Set([
   0x002c, 0x002e, 0x002d, 0x002f, 0x003a, 0x066b, 0x066c, 0x00a0, 0x2009, 0x202f
 ]);
 
-export const SOURCE_NUMERIC_OBSERVATIONS_VERSION = "0.2.1" as const;
+export const SOURCE_NUMERIC_OBSERVATIONS_VERSION = "0.2.2" as const;
 export const DEFAULT_MAX_SOURCE_NUMERIC_CANDIDATES = 100_000;
 export const MAX_SOURCE_NUMERIC_CANDIDATES = 250_000;
 export const MAX_SOURCE_NUMERIC_TEXT_UNITS = 2_000_000;
@@ -127,6 +135,25 @@ function readNumericSymbolAt(text:string,offset:number,language:NarrativeLanguag
     return {width:codePointWidth(codePoint),system:"cjk-ideographic",kind:"ideographic-numeral"};
   return null;
 }
+function codePointBefore(text:string,offset:number):string|undefined{
+  if(offset<=0)return undefined;
+  const last=text.charCodeAt(offset-1);
+  if(last>=0xdc00&&last<=0xdfff&&offset>=2){
+    const first=text.charCodeAt(offset-2);
+    if(first>=0xd800&&first<=0xdbff)return text.slice(offset-2,offset);
+  }
+  return text.slice(offset-1,offset);
+}
+function readLeadingSignAt(text:string,offset:number,language:NarrativeLanguageCode):{surface:string;width:number}|null{
+  if(offset<0||offset>=text.length)return null;
+  const codePoint=text.codePointAt(offset);if(codePoint===undefined||!NUMERIC_PREFIX_SIGNS.has(codePoint))return null;
+  const width=codePointWidth(codePoint);
+  if(!readNumericSymbolAt(text,offset+width,language))return null;
+  const previous=codePointBefore(text,offset);
+  if(previous&&/[\\p{L}\\p{N}]/u.test(previous))return null;
+  return {surface:String.fromCodePoint(codePoint),width};
+}
+
 function emptyNumericCounts():Record<SourceNumericSystem,number>{
   return {ascii:0,"arabic-indic":0,"extended-arabic-indic":0,devanagari:0,bengali:0,tamil:0,thai:0,fullwidth:0,"cjk-ideographic":0};
 }
@@ -147,13 +174,15 @@ export function observeNarrativeNumericSequences(
   const snapshot=snapshotValue,candidates:SourceNumericCandidate[]=[],counts=emptyNumericCounts();
   let digitCount=0,ideographicNumeralCount=0,numericSymbolCount=0,offset=0,pendingStart:number|null=null;
   while(offset<snapshot.text.length){
-    const firstSymbol=readNumericSymbolAt(snapshot.text,offset,snapshot.language);
+    const leadingSign=readLeadingSignAt(snapshot.text,offset,snapshot.language);
+    const numericStart=offset+(leadingSign?.width??0);
+    const firstSymbol=readNumericSymbolAt(snapshot.text,numericStart,snapshot.language);
     if(!firstSymbol){
       const cp=snapshot.text.codePointAt(offset);if(cp===undefined)break;
       offset+=codePointWidth(cp);continue;
     }
     if(candidates.length>=requestedMax){pendingStart=offset;break;}
-    const start=offset;let cursor=offset,candidateDigitCount=0,candidateIdeographicCount=0,separatorCount=0;
+    const start=offset;let cursor=numericStart,candidateDigitCount=0,candidateIdeographicCount=0,separatorCount=0;
     const systems=new Set<SourceNumericSystem>();
     while(cursor<snapshot.text.length){
       const symbol=readNumericSymbolAt(snapshot.text,cursor,snapshot.language);
@@ -170,11 +199,18 @@ export function observeNarrativeNumericSequences(
       }
       break;
     }
+    let trailingScaleMarker:string|null=null;
+    const trailingCodePoint=snapshot.text.codePointAt(cursor);
+    if(trailingCodePoint!==undefined&&NUMERIC_SCALE_MARKERS.has(trailingCodePoint)){
+      trailingScaleMarker=String.fromCodePoint(trailingCodePoint);
+      cursor+=codePointWidth(trailingCodePoint);
+    }
     const numericSystems=Object.freeze([...systems]);
     candidates.push(Object.freeze({
       start,end:cursor,surface:snapshot.text.slice(start,cursor),ordinal:candidates.length+1,
       digitCount:candidateDigitCount,ideographicNumeralCount:candidateIdeographicCount,
       numericSymbolCount:candidateDigitCount+candidateIdeographicCount,separatorCount,
+      leadingSign:leadingSign?.surface??null,trailingScaleMarker,
       digitSystems:numericSystems,numericSystems,mixedDigitSystems:numericSystems.length>1
     }));
     offset=cursor;
@@ -184,7 +220,7 @@ export function observeNarrativeNumericSequences(
     "Las secuencias son candidatos literales; no se interpretan como fechas, horas, importes, cantidades, edades, medidas ni valores.",
     "Los dígitos decimales cubren ocho bloques explícitos, no toda la categoría Unicode Nd.",
     "Para chino, japonés y coreano (Hanja) se reconocen símbolos numéricos ideográficos como secuencias candidatas; no se convierten a valores ni se desambiguan lexicalmente.",
-    "Los separadores solo se conservan cuando quedan entre dos símbolos numéricos reconocidos; no se añaden signos iniciales ni finales."
+    "Los separadores solo se conservan cuando quedan entre dos símbolos numéricos reconocidos; se preservan signos iniciales explícitos y marcadores de porcentaje/por mil adyacentes sin interpretarlos."
   ];
   if(candidates.some(item=>item.mixedDigitSystems))
     warnings.push("Se encontró al menos una secuencia con sistemas numéricos mezclados; se preservó sin convertirla.");

@@ -1,5 +1,9 @@
 # CONTINUIDAD VIGENTE DATA-91 — ADQUISICIÓN MEDIBLE Y REFINAMIENTO JAPONÉS (2026-12-02)
 
+## DATA-91 — japonés validado
+
+Ocho candidatos (`確認`, `古い`, `小さな`, `いる`, `する`, `地図`, `場所`, `午前`) añadidos desde 40 escritos (`ja`/`ja-JP`), split 29 train / 11 holdout. Código 0.6.8. CI [47003171217](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47003171217) y [47003171281](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47003171281), success: Área 2 1.073/1.073, Área 3 2.243/2.243, integración 16/16. DATA-30 1.940/1.940 completos. `ja`: 3.193→2.943 desconocidos (−250; 646,88→596,23/1.000), tramos 1.056→1.045. Global 21.834 desconocidos, 4.348 tramos. Ficha `docs/DATA_91_JAPANESE_RESIDUAL_LEXICON_CANDIDATES.md`.
+
 ## DATA-90 — ampliación china validada
 
 Doce candidatos añadidos a los tramos chinos residuales tras DATA-89; código 0.6.7. CI [47002939018](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47002939018) success: Área 2 1.070/1.070, Área 3 2.243/2.243, integración 16/16. DATA-30 1.940/1.940 completos. `zh`: 13.486→13.138 grafemas desconocidos (−348), 722,84→704,19/1.000; tramos 2.591→2.639. Global: 22.084 desconocidos, 4.359 tramos.

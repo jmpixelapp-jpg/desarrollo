@@ -71,3 +71,9 @@ La respuesta añade \`upstreamEntityMentions\` cuando el DTO está presente. Si 
 ## Antecedentes pronominales explícitos de Carpeta 2
 
 La operación snapshot-first también acepta el DTO de Área 2 mediante \`options.pronounAntecedentDiscovery\` y lo normaliza con \`adaptNarrativePronounAntecedents\`. Conserva el rol (hablante/destinatario), forma pronominal, entidades candidatas y evidencia exacta; mantiene los estados single-candidate, ambiguous y unresolved como candidatos y siempre \`resolutionStatus=not-confirmed\`. Evidencia con proyecto/documento/revisión incorrectos se rechaza. Si el productor declara cobertura parcial, la ejecución completa también se devuelve como partial con sus warnings y omissions.
+
+## Candidatos de hablante y contexto pronominal de diálogo
+
+Cuando existe un DTO de menciones de Carpeta 2, el adaptador expone \`supportedMentions\` validadas aunque una entidad aparezca una sola vez. El motor usa estas menciones, señales de habla y citas del documento para proponer \`dialogueSpeakerCandidates\`. Las menciones upstream ambiguas quedan excluidas de la asignación de hablante.
+
+Cuando además se entrega \`options.pronounAntecedentDiscovery\`, el informe compara candidatos de antecedente con candidatos de hablante dentro de la misma cita mediante \`dialogueReferenceContext\`. La concordancia es solo contexto corroborante: \`resolutionStatus\` sigue siendo \`not-confirmed\`. Discrepancias, múltiples candidatos y ausencia de evidencia se mantienen visibles, y cada span debe coincidir con la revisión exacta.

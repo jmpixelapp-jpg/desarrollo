@@ -160,6 +160,14 @@ test("flags Portuguese não obstante as a possible discourse connector",()=>{
  assert.equal(hit.contextSignal,"sentence-initial-discourse-marker-possible");
  assert.equal(hit.status,"lexical-candidate");
 });
+test("does not flag Portuguese não obstante embedded inside a clause",()=>{
+ const text="Tentou e não obstante falhou.";
+ const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"pt",text,sourceFormat:"txt"});
+ const hit=report.candidates.find(x=>x.lexeme.toLowerCase()==="não");
+ assert.ok(hit);
+ assert.equal(hit.contextSignal,"propositional-context-unresolved");
+ assert.equal(hit.contextEvidence.excerpt,text);
+});
 test("does not flag Spanish no obstante embedded inside a clause",()=>{
  const text="Lo intentó y no obstante falló.";
  const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});

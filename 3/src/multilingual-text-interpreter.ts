@@ -1,7 +1,7 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.15.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.16.0" as const;
 type InterpreterLanguage="en"|"es"|"pt"|"fr";
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
@@ -43,6 +43,8 @@ export interface ModalConstructionFinding {
 }
 export interface PropositionCandidateFinding {
  readonly id:string;
+ readonly clauseRelation:"independent"|"coordinated"|"subordinate";
+ readonly connectiveEvidence?:TextEvidence;
  readonly language:InterpreterLanguage;
  readonly sentenceEvidence:TextEvidence;
  readonly predicateEvidence:TextEvidence;
@@ -66,7 +68,7 @@ export interface MultilingualTextInterpretationReport {
  readonly predicateCandidates:readonly PredicateCandidateFinding[];
  readonly propositionCandidates:readonly PropositionCandidateFinding[];
  readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number;predicateCandidates:number;finiteVerbCandidates:number;modalAuxiliaryCandidates:number;doSupportAuxiliaryCandidates:number;propositionCandidates:number;ambiguousPropositions:number}>;
- readonly coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation-and-modal-candidates-and-coordinated-clause-candidates";
+ readonly coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates";
  readonly limitations:readonly string[];
 }
 const VERBS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
@@ -212,6 +214,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   if(finding.status==="supported"){const key=sentenceKey(finding.sentenceEvidence.start,finding.sentenceEvidence.end);const group=supportedNegationsBySentence.get(key)??[];group.push(finding);supportedNegationsBySentence.set(key,group);}
  }
  const conjunctions:Readonly<Record<InterpreterLanguage,readonly string[]>>={en:["and","but","or","nor"],es:["y","e","pero","o","ni"],pt:["e","mas","ou","nem"],fr:["et","mais","ou","ni"]};
+ const subordinates:Readonly<Record<InterpreterLanguage,readonly string[]>>={en:["because","although","if","since"],es:["porque","aunque","si"],pt:["porque","embora","se"],fr:["quand","lorsque","si"]};
  const propositionCandidates:PropositionCandidateFinding[]=[];
  for(const sentence of sentenceSegments){
   const key=sentenceKey(sentence.start,sentence.end);
@@ -219,25 +222,32 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   const sentenceModals=modalsBySentence.get(key)??[];
   const sentenceNegations=supportedNegationsBySentence.get(key)??[];
   const ordered=[...sentenceCandidates].sort((a,b)=>a.predicateEvidence.start-b.predicateEvidence.start);
-  const pattern=new RegExp("\\b(?:"+conjunctions[language].join("|")+")\\b","giu");
-  const boundaries:number[]=[];
+  const connectors=[...conjunctions[language].map(value=>({value,relation:"coordinated" as const})),...subordinates[language].map(value=>({value,relation:"subordinate" as const}))];
+  const pattern=new RegExp("\\b(?:"+connectors.map(x=>x.value).join("|")+")\\b","giu");
+  const boundaries:{start:number;end:number;relation:"coordinated"|"subordinate"}[]=[];
   for(const match of snapshot.text.slice(sentence.start,sentence.end).matchAll(pattern)){
    const absoluteStart=sentence.start+(match.index??0);
    const absoluteEnd=absoluteStart+match[0].length;
-   if(ordered.some(x=>x.predicateEvidence.end<=absoluteStart)&&ordered.some(x=>x.predicateEvidence.start>=absoluteEnd)){
-    boundaries.push(absoluteStart,absoluteEnd);
+   const connector=connectors.find(x=>x.value===match[0].toLocaleLowerCase("und"));
+   if(connector&&ordered.some(x=>x.predicateEvidence.end<=absoluteStart)&&ordered.some(x=>x.predicateEvidence.start>=absoluteEnd)){
+    boundaries.push({start:absoluteStart,end:absoluteEnd,relation:connector.relation});
    }
   }
-  const clauses:{start:number;end:number}[]=[];
+  const clauses:{start:number;end:number;relation:"independent"|"coordinated"|"subordinate";connective?:{start:number;end:number}}[]=[];
   let clauseStart=sentence.start;
-  for(let i=0;i<boundaries.length;i+=2){
-   let leftEnd=boundaries[i]!;
+  let nextRelation:"independent"|"coordinated"|"subordinate"="independent";
+  let connective:{start:number;end:number}|undefined;
+  for(const boundary of boundaries){
+   let leftEnd=boundary.start;
    while(leftEnd>clauseStart&&/\s/u.test(snapshot.text[leftEnd-1]!))leftEnd--;
-   let rightStart=boundaries[i+1]!;
+   let rightStart=boundary.end;
    while(rightStart<sentence.end&&/\s/u.test(snapshot.text[rightStart]!))rightStart++;
-   if(leftEnd>clauseStart&&rightStart<sentence.end){clauses.push({start:clauseStart,end:leftEnd});clauseStart=rightStart;}
+   if(leftEnd>clauseStart&&rightStart<sentence.end){
+    clauses.push({start:clauseStart,end:leftEnd,relation:nextRelation,...(connective?{connective}:{})});
+    clauseStart=rightStart;nextRelation=boundary.relation;connective={start:boundary.start,end:boundary.end};
+   }
   }
-  if(clauseStart<sentence.end)clauses.push({start:clauseStart,end:sentence.end});
+  if(clauseStart<sentence.end)clauses.push({start:clauseStart,end:sentence.end,relation:nextRelation,...(connective?{connective}:{})});
   for(const clause of clauses){
    const within=(item:{start:number;end:number})=>item.start>=clause.start&&item.end<=clause.end;
    const clauseCandidates=sentenceCandidates.filter(x=>within(x.predicateEvidence));
@@ -256,7 +266,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    const multipleNegations=!!selected&&clauseNegations.length>1;
    const linkedModal=selected&&clauseModals.length===1?clauseModals[0]:undefined;
    const candidateEvidence=selected?.evidence??clauseCandidates[0]!.predicateEvidence;
-   propositionCandidates.push(Object.freeze({id:language+":proposition:"+clause.start+":"+clause.end,language,
+   propositionCandidates.push(Object.freeze({id:language+":proposition:"+clause.start+":"+clause.end,language,clauseRelation:clause.relation,...(clause.connective?{connectiveEvidence:evidence(snapshot,clause.connective.start,clause.connective.end)}:{}),
     sentenceEvidence:evidence(snapshot,clause.start,clause.end),predicateEvidence:candidateEvidence,
     predicateKind:selected?.kind??"unresolved",polarity:linkedNegation?"negative":"unresolved",
     ...(linkedNegation?{negationEvidence:linkedNegation.negationEvidence}:{}),
@@ -265,7 +275,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
     ruleId:ambiguous?"PROPOSITION_MULTIPLE_PREDICATE_CANDIDATES_V1":multipleNegations?"PROPOSITION_MULTIPLE_NEGATION_CUES_UNRESOLVED_V1":"PROPOSITION_SINGLE_PREDICATE_CANDIDATE_V1",
     explanation:ambiguous?"La cláusula contiene más de un candidato verbal y la regla no dispone de análisis suficiente para decidir qué forma encabeza la proposición.":multipleNegations?"Se detectaron varias pistas negativas en la misma cláusula; podrían tener alcances distintos o formar concordancia/doble negación, por lo que no se selecciona una sola evidencia.":"Se construyó un candidato de proposición dentro de una unidad delimitada por puntuación o coordinación reconocida; los operadores se enlazan solo cuando su evidencia cae en la misma unidad.",
     unresolvedRoles:Object.freeze(["subject","agent","patient","object"] as const),
-    limitations:Object.freeze(["El estado candidate no confirma que la cláusula sea una proposición completa ni valida toda su estructura sintáctica.","No se asignan sujeto, agente, paciente u objeto; esos roles permanecen sin resolver.","La segmentación coordinada reconoce solo conjunciones enumeradas y exige candidatos predicativos a ambos lados; subordinadas, coordinaciones elípticas, citas, homografías y perífrasis no enumeradas requieren análisis adicional.","La polaridad positiva no se afirma: unresolved significa que no se encontró una regla negativa enlazable, no que la proposición sea verdadera o afirmativa."])}));
+    limitations:Object.freeze(["El estado candidate no confirma que la cláusula sea una proposición completa ni valida toda su estructura sintáctica.","No se asignan sujeto, agente, paciente u objeto; esos roles permanecen sin resolver.","La segmentación reconoce conjunciones coordinantes y un inventario limitado de subordinantes pospuestos; exige candidatos predicativos a ambos lados. Subordinadas antepuestas, conjunciones dentro de citas, homografías, conectores pluriverbales y perífrasis no enumeradas requieren análisis adicional.","La polaridad positiva no se afirma: unresolved significa que no se encontró una regla negativa enlazable, no que la proposición sea verdadera o afirmativa."])}));
   }
  }
  return Object.freeze({version:MULTILINGUAL_TEXT_INTERPRETER_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,
@@ -277,7 +287,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    doSupportAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate").length,
    propositionCandidates:propositionCandidates.length,ambiguousPropositions:propositionCandidates.filter(x=>x.status==="ambiguous").length}),
   coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation-and-modal-candidates-and-coordinated-clause-candidates",
-  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición en inglés, español y portugués, y candidatos franceses limitados a inventarios finitos de verbos/modales y a la negación ne...pas. La segmentación coordinada solo cubre conjunciones enumeradas con candidatos verbales a ambos lados.",
+  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición en inglés, español y portugués, y candidatos franceses limitados a inventarios finitos de verbos/modales y a la negación ne...pas. La segmentación cubre conjunciones coordinantes y subordinantes pospuestos enumerados, con candidatos verbales a ambos lados; no resuelve subordinadas antepuestas ni conectores pluriverbales.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",
    "Los idiomas distintos de inglés, español, portugués y francés se rechazan explícitamente en lugar de fingir cobertura; francés solo tiene las reglas ne...pas y coordinación enumerada descritas."])});

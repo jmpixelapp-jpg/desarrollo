@@ -1508,3 +1508,52 @@ test("RUNTIME-30 public API enforces source byte limits against the intrinsic vi
   assert.equal(result.error.stage, "reader");
   assert.equal(result.error.code, "source-byte-budget-exceeded");
 });
+
+
+test("RUNTIME-30 public API contains throwing getters and proxies in the result contract", () => {
+  const valid = {
+    projectId: "hostile-input",
+    documentId: "throwing-getter",
+    revision: 1,
+    fileName: "source.txt",
+    bytes: new TextEncoder().encode("This must not escape."),
+    languageTag: "en"
+  };
+  Object.defineProperty(valid, "projectId", {
+    enumerable: true,
+    get() { throw new Error("sensitive internal detail must not be returned"); }
+  });
+  const getterResult = processLanguageDocument(valid);
+  assert.equal(getterResult.status, "rejected");
+  assert.equal(getterResult.error.code, "runtime-processing-failed");
+  assert.equal(getterResult.error.stage, "internal");
+  assert.equal(getterResult.error.message.includes("sensitive internal detail"), false);
+
+  const proxy = new Proxy({}, {
+    ownKeys() { throw new Error("proxy trap"); }
+  });
+  const proxyResult = processLanguageDocument(proxy);
+  assert.equal(proxyResult.status, "rejected");
+  assert.equal(proxyResult.error.code, "runtime-processing-failed");
+  assert.equal(proxyResult.error.stage, "internal");
+});
+
+test("RUNTIME-30 public API contains throwing nested limits accessors", () => {
+  const limits = {};
+  Object.defineProperty(limits, "maxBytes", {
+    enumerable: true,
+    get() { throw new Error("nested getter"); }
+  });
+  const result = processLanguageDocument({
+    projectId: "hostile-input",
+    documentId: "nested-getter",
+    revision: 1,
+    fileName: "source.txt",
+    bytes: new TextEncoder().encode("Safe input"),
+    languageTag: "en",
+    limits
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "runtime-processing-failed");
+  assert.equal(result.error.stage, "internal");
+});

@@ -24,6 +24,12 @@ test("has one explicit first-party candidate punctuation policy for each of the 
     LANGUAGE_PUNCTUATION_POLICIES.map(item=>item.baseLanguage),
     LANGUAGE_CATALOG.map(item=>item.tag)
   );
+  for (const policy of LANGUAGE_PUNCTUATION_POLICIES) {
+    assert.ok(policy.decimalSeparators.length > 0, policy.baseLanguage + ": decimal separator policy");
+    assert.ok(policy.groupingSeparators.length > 0, policy.baseLanguage + ": grouping separator policy");
+    assert.ok(policy.decimalSeparators.every(value => value.length > 0), policy.baseLanguage);
+    assert.ok(policy.groupingSeparators.every(value => value.length > 0), policy.baseLanguage);
+  }
 });
 
 test("Chinese and Japanese use ideographic terminal and clause separators", () => {

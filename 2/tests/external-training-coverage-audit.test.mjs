@@ -22,6 +22,12 @@ test("mide la brecha real entre Tatoeba CC0 y Common Voice v27 para catálogo 30
     nl: 50, no: 5, pl: 57, pt: 17, ro: 0, ru: 23126, sv: 208, ta: 0,
     th: 0, tr: 0, uk: 393, ur: 0, vi: 0, zh: 1
   });
+  assert.equal(tatoeba.volumeStatusByBaseLanguage.en, "trained-provisional");
+  assert.equal(tatoeba.volumeStatusByBaseLanguage.bn, "trained-provisional");
+  assert.equal(tatoeba.volumeStatusByBaseLanguage.ja, "low-volume");
+  assert.equal(tatoeba.volumeStatusByBaseLanguage.zh, "low-volume");
+  assert.equal(tatoeba.volumeStatusByBaseLanguage.th, "absent");
+  assert.equal(tatoeba.trainingEligibilityRule, "trainDocuments >= 10 && trainCodePoints >= 10000");
   assert.equal(tatoeba.modelEvaluation.status, "evaluated-provisional");
   assert.equal(tatoeba.modelEvaluation.overall.evaluatedDocuments, 8658);
   assert.equal(tatoeba.modelEvaluation.overall.correctTop1, 8492);

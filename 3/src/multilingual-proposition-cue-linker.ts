@@ -2,7 +2,7 @@ import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {scanMultilingualNegationCandidates} from "./multilingual-negation-candidates.js";
 import {scanMultilingualModalityCandidates,type ModalityCandidateKind} from "./multilingual-modality-candidates.js";
 
-export const MULTILINGUAL_PROPOSITION_CUE_LINKER_VERSION="0.1.0" as const;
+export const MULTILINGUAL_PROPOSITION_CUE_LINKER_VERSION="0.2.0" as const;
 export interface ExplicitPropositionScope {readonly propositionId:string;readonly scopeEvidence:TextEvidence;}
 export type LinkedCueKind="negation"|ModalityCandidateKind;
 export type ScopeMatchStatus="contained-in-scope"|"intersects-scope-boundary"|"outside-scope";
@@ -70,7 +70,7 @@ export function linkMultilingualCuesToPropositionScopes(input:{
   if(matching.length===0){unmatched++;continue;}
   if(links.length+matching.length>100_000)
    throw new RangeError("El informe supera el límite de 100.000 enlaces de pistas a proposiciones.");
-  for(const item of matching)links.push(Object.freeze({linkId:candidate.id+":"+item.scope.propositionId,propositionId:item.scope.propositionId,
+  for(const item of matching)links.push(Object.freeze({linkId:JSON.stringify([candidate.id,item.scope.propositionId]),propositionId:item.scope.propositionId,
    kind:candidate.kind,lexeme:candidate.lexeme,evidence:Object.freeze({...candidate.evidence}),contextEvidence:Object.freeze({...candidate.contextEvidence}),
    scopeEvidence:Object.freeze({...item.scope.scopeEvidence}),scopeMatch:item.status,categoryAmbiguity:candidate.categoryAmbiguity,cueMorphology:candidate.cueMorphology,lexicalContextRisk:candidate.lexicalContextRisk,contextSignal:candidate.contextSignal,matchContext:candidate.matchContext,interpretationStatus:"not-interpreted",
    warning:"La coincidencia geométrica no determina el alcance sintáctico, la polaridad ni la interpretación de la proposición."}));

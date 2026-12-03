@@ -49,3 +49,33 @@ test("carries exact lexical connective candidates through the clause graph audit
  assert.deepEqual(report.relations[0].connectiveCandidateKinds,["complement","relative"]);
  assert.equal(report.relations[0].relationType,"subordination");
 });
+
+test("detects a reachable cycle without marking its nodes unreachable",()=>{
+ const x=setup();
+ const third={...x.frames[1],annotationId:"c",propositionId:"p3"};
+ const frames=[...x.frames,third];
+ const report=auditMultilingualClauseGraph({snapshot:x.s,frames,relations:[
+  x.relation("r1","p1","p2"),x.relation("r2","p2","p3"),x.relation("r3","p3","p2")
+ ]});
+ assert.deepEqual(report.roots,["p1"]);
+ assert.equal(report.counts.unreachable,0);
+ assert.equal(report.counts.cyclicComponents,1);
+ assert.deepEqual(report.cycles[0].propositionIds,["p2","p3"]);
+ assert.deepEqual(report.cycles[0].relationIds,["r2","r3"]);
+});
+test("separates multiple cyclic components from an independent rooted component",()=>{
+ const x=setup();
+ const extra=[2,3,4,5].map((n)=>({...x.frames[1],annotationId:"a"+n,propositionId:"p"+n}));
+ const frames=[...x.frames,...extra];
+ const relations=[
+  x.relation("r1","p1","p2"),
+  x.relation("r2","p3","p4"),x.relation("r3","p4","p3"),
+  x.relation("r4","p5","p6"),x.relation("r5","p6","p5")
+ ];
+ const report=auditMultilingualClauseGraph({snapshot:x.s,frames,relations});
+ assert.deepEqual(report.roots,["p1","p3","p5"]);
+ assert.equal(report.counts.cyclicComponents,2);
+ assert.equal(report.counts.propositionsInCycles,4);
+ assert.deepEqual(report.cycles.map(c=>c.propositionIds),[["p3","p4"],["p5","p6"]]);
+ assert.equal(report.counts.unreachable,0);
+});

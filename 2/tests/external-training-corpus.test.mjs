@@ -90,6 +90,17 @@ test("Tatoeba TSV treats quotes inside unquoted sentences as literal punctuation
   assert.equal(rows[1].text, 'Text with\ta tab and "escaped quotes".');
 });
 
+test("Tatoeba parser preserves unescaped quotation marks used as sentence punctuation", () => {
+  const tsv = [
+    '1006\teng\t"Opening quotation" followed by ordinary sentence text.\t2026-11-28',
+    '1007\teng\tA sentence with a closing quote at the end."\t2026-11-28'
+  ].join("\n");
+  const rows = parseTatoebaCc0Tsv(tsv, { datasetVersion: "2026-11-28" });
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].text, '"Opening quotation" followed by ordinary sentence text.');
+  assert.equal(rows[1].text, 'A sentence with a closing quote at the end."');
+});
+
 test("Tatoeba CC0 parser rejects malformed rows and repeated sentence IDs", () => {
   assert.throws(() => parseTatoebaCc0Tsv("1\teng\tOnly three columns", { datasetVersion: "2026-11-28" }), /cuatro campos TSV/u);
   assert.throws(() => parseTatoebaCc0Tsv("1\teng\tFirst sentence text.\t2026-11-28\n1\teng\tSecond sentence text.\t2026-11-28", { datasetVersion: "2026-11-28" }), /ID duplicado/u);

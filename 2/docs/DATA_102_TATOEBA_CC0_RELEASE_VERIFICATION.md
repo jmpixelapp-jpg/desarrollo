@@ -19,6 +19,9 @@ Tatoeba publica exportaciones semanales. Su página oficial indica que los expor
 - Snapshot observado en el índice el 2026-12-03: `28-Nov-2026 06:13`, 41.873.338 bytes.
 
 La cifra anterior describe el índice consultado, no una descarga completada por esta sesión.
+La misma página oficial enumera los idiomas disponibles bajo CC0. Al contrastar esos nombres con los 30 idiomas base del catálogo del proyecto, Tatoeba aporta una fuente potencial para aproximadamente 20; el listado no presenta coreano (`ko`), urdu (`ur`), turco (`tr`), persa (`fa`), indonesio (`id`), vietnamita (`vi`), griego moderno (`el`), rumano (`ro`), tailandés (`th`) ni tamil (`ta`). Esta comparación se basa en los nombres publicados, y el número final de registros admitidos por idioma debe salir del informe generado tras descargar y filtrar el fichero real. Tatoeba CC0 no puede cerrar por sí solo la adquisición de los 30 idiomas.
+
+Además, el campo de idioma es ISO 639-3, no un tag BCP 47 regional. Por ello el listado tampoco acredita las 67 variantes regionales; el importador deja esos tags como no demostrados salvo evidencia explícita exacta.
 
 ## Implementación
 

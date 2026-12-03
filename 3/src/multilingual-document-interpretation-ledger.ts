@@ -153,7 +153,7 @@ export function reconcileMultilingualAnnotationSubmissions(
   const submissions=Object.freeze([...(receiptsByTask.get(task.taskId)??[])]
    .sort((a,b)=>a.annotationId.localeCompare(b.annotationId))
    .map(receipt=>Object.freeze({annotationId:receipt.annotationId,annotatorReference:receipt.annotatorReference,
-    evidence:Object.freeze({...receipt.evidence}))));
+    evidence:Object.freeze({...receipt.evidence})})));
   return Object.freeze({taskId:task.taskId,propositionId:task.propositionId,channel:task.channel,status,submissionCount,annotatorReferences,submissions});
  });
  return Object.freeze({projectId:queue.projectId,documentId:queue.documentId,revision:queue.revision,tasks:Object.freeze(tasks),

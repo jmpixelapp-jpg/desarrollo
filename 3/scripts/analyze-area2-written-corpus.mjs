@@ -34,6 +34,10 @@ export function analyzeArea2WrittenCorpus(records, manifest) {
   if (!Array.isArray(records) || !manifest || manifest.datasetId !== "AREA2-DATA30-ORIGINAL-WRITTEN-CORPUS" ||
       manifest.languageCount !== 30 || !Number.isSafeInteger(manifest.documentCount) ||
       manifest.documentCount < 1 || records.length !== manifest.documentCount ||
+      !Number.isSafeInteger(manifest.variantCount) || manifest.variantCount < 30 ||
+      !Number.isSafeInteger(manifest.documentsPerTag) || manifest.documentsPerTag < 1 ||
+      manifest.variantCoverage?.targetVariantCount !== manifest.variantCount ||
+      manifest.variantCount * manifest.documentsPerTag !== manifest.documentCount ||
       !Array.isArray(manifest.languages) || manifest.languages.length !== 30 ||
       !Array.isArray(manifest.corpusFiles) || manifest.corpusFiles.length < 1 ||
       manifest.provenance?.authorshipClass !== "assistant-generated-original-project-writing" ||
@@ -49,6 +53,7 @@ export function analyzeArea2WrittenCorpus(records, manifest) {
 
   const documentIds = new Set();
   const sourceIds = new Set();
+  const byVariant = new Map();
   const byLanguage = new Map(LANGUAGE_CODES.map(language => [language, {
     documents: 0, candidateAnalysisDocuments: 0, abstainedDocuments: 0,
     predicateCandidates: 0, propositionCandidates: 0, negativeFindings: 0,
@@ -76,6 +81,9 @@ export function analyzeArea2WrittenCorpus(records, manifest) {
     documentIds.add(record.documentId);
     sourceIds.add(record.sourceId);
     const language = record.baseLanguage;
+    const variantSummary = byVariant.get(record.variantTag) ?? { documents: 0, language };
+    variantSummary.documents += 1;
+    byVariant.set(record.variantTag, variantSummary);
     const summary = byLanguage.get(language);
     summary.documents += 1;
     const textHash = sha256(record.text);
@@ -127,6 +135,13 @@ export function analyzeArea2WrittenCorpus(records, manifest) {
     });
   }
 
+  const variantRows = [...byVariant.entries()].map(([variantTag, value]) => ({
+    variantTag, language: value.language, documents: value.documents
+  })).sort((a, b) => a.variantTag.localeCompare(b.variantTag));
+  if (variantRows.length !== manifest.variantCount ||
+      variantRows.some(row => row.documents !== manifest.documentsPerTag)) {
+    throw new Error("La cobertura de tags base/regionales no coincide con el volumen declarado por el manifiesto.");
+  }
   const languageRows = LANGUAGE_CODES.map(language => ({
     language,
     ...byLanguage.get(language)
@@ -167,7 +182,10 @@ export function analyzeArea2WrittenCorpus(records, manifest) {
       languageCount: 30,
       supportedLanguages: [...SUPPORTED],
       abstainedLanguages: LANGUAGE_CODES.filter(language => !SUPPORTED.has(language)),
-      byLanguage: languageRows
+      byLanguage: languageRows,
+      variantCount: variantRows.length,
+      documentsPerVariantTag: manifest.documentsPerTag,
+      byVariant: variantRows
     },
     documents
   };

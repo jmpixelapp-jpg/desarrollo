@@ -238,7 +238,7 @@ test("el CLI de auditoría acepta una importación válida de un solo idioma con
   const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-cli-audit-"));
   try {
     const { input, options } = await createOptions(directory, "train.tsv");
-    await writeFile(input, [header, row("speaker-private", "clip-private.mp3", "Una frase sintética de fixture.")].join("\\n") + "\\n", "utf8");
+    await writeFile(input, [header, row("speaker-private", "clip-private.mp3", "Una frase sintética de fixture.")].join("\n") + "\n", "utf8");
     await importCommonVoice(options);
 
     const scriptPath = fileURLToPath(new URL("../scripts/audit-common-voice-corpus.mjs", import.meta.url));

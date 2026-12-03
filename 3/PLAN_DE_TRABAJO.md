@@ -3134,3 +3134,13 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Mantener la dirección causal sin inferir cuando solo existe una señal léxica.
 - [ ] Ejecutar CI con la prueba de relato completo y la regresión causal de 30 perfiles incluidas.
 - [ ] Extender el pipeline de prueba con corpus auténtico anotado, atribución de hablantes y adjudicación de causalidad.
+
+
+## Orquestador público de comprensión narrativa (2026-12-03)
+
+- [x] Publicar una función que ejecute los módulos de señales, diálogo, conectores, causalidad candidata, temporalidad, menciones de entidad y grafo de eventos sobre un snapshot.
+- [x] Devolver un informe único versionado con conteos y límites explícitos, conservando la evidencia de los informes fuente.
+- [x] Permitir menciones de entidad anotadas opcionales sin inventar personajes ni roles.
+- [x] Añadir una prueba de extremo a extremo del orquestador sobre un relato completo.
+- [ ] Confirmar CI del HEAD con el orquestador público y su prueba.
+- [ ] Validar la cadena con DTOs reales y corpus humano adjudicado; la CI sintética no sustituye esa aceptación.

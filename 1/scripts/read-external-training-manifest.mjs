@@ -95,12 +95,11 @@ function validateManifestShape(manifest, registeredLanguages) {
         throw fail("tatoeba-entry-contract", "La entrada Tatoeba no contiene código de idioma o licencia admitidos.");
       }
     } else if (file.licenses.length !== 1 || file.licenses[0] !== COMMON_VOICE_LICENSE ||
-        file.release !== "27.0" || typeof file.locale !== "string" ||
+        file.release !== "27.0" || file.locale !== file.languageBase ||
         typeof file.sourceLanguageCode !== "string" || !/^[a-z]{3}$/u.test(file.sourceLanguageCode) ||
         typeof file.sourceArtifactSha256 !== "string" || !SHA256.test(file.sourceArtifactSha256) ||
-        (file.sourceDatasetId !== undefined &&
-          (!/^[a-z0-9]{25}$/u.test(file.sourceDatasetId) ||
-           file.sourceDatasetUrl !== "https://mozilladatacollective.com/datasets/" + file.sourceDatasetId))) {
+        typeof file.sourceDatasetId !== "string" || !/^[a-z0-9]{25}$/u.test(file.sourceDatasetId) ||
+        file.sourceDatasetUrl !== "https://mozilladatacollective.com/datasets/" + file.sourceDatasetId) {
       throw fail("common-voice-entry-contract", "La entrada Common Voice no cumple CC0/release/locale/procedencia.");
     }
   }
@@ -171,9 +170,8 @@ function validateTrainingRecord(record, fileEntry, lineNumber) {
       record.license !== COMMON_VOICE_LICENSE ||
       record.licenseUrl !== COMMON_VOICE_LICENSE_URL ||
       record.sourceFileSha256 !== fileEntry.sourceArtifactSha256 ||
-      (fileEntry.sourceDatasetId !== undefined &&
-        (record.sourceDatasetId !== fileEntry.sourceDatasetId ||
-         record.sourceDatasetUrl !== fileEntry.sourceDatasetUrl)) ||
+      record.sourceDatasetId !== fileEntry.sourceDatasetId ||
+      record.sourceDatasetUrl !== fileEntry.sourceDatasetUrl ||
       record.reviewStatus !== "externally-validated-training-partition; not-human-adjudicated-for-project" ||
       forbiddenKeys.length > 0) {
     throw fail("common-voice-record-contract", "Registro Common Voice contiene campos o procedencia no admitidos en línea " + lineNumber + ".");
@@ -213,8 +211,8 @@ async function loadCommonVoicePackageAllowlist(dependencies = {}) {
   }
   const packages = new Map();
   for (const item of catalog.packages) {
-    if (!item || typeof item.languageBase !== "string" ||
-        typeof item.locale !== "string" ||
+    if (!item || typeof item.languageBase !== "string" || !/^[a-z]{2,3}$/u.test(item.languageBase) ||
+        item.locale !== item.languageBase ||
         !/^[a-z0-9]{25}$/u.test(item.datasetId ?? "") ||
         item.datasetUrl !== "https://mozilladatacollective.com/datasets/" + item.datasetId ||
         packages.has(item.languageBase)) {
@@ -241,13 +239,13 @@ export async function inspectExternalTrainingManifest(options = {}, dependencies
   validateManifestShape(manifest, registeredLanguages);
 
   const commonVoiceEntries = manifest.files.filter((file) =>
-    file.source === "mozilla-common-voice" && file.sourceDatasetId !== undefined
+    file.source === "mozilla-common-voice"
   );
   if (commonVoiceEntries.length > 0) {
     const officialPackages = await loadCommonVoicePackageAllowlist(dependencies);
     for (const file of commonVoiceEntries) {
       const approved = officialPackages.get(file.languageBase);
-      if (!approved || approved.locale !== file.locale ||
+      if (!approved || approved.locale !== file.languageBase || file.locale !== file.languageBase ||
           approved.datasetId !== file.sourceDatasetId ||
           approved.datasetUrl !== file.sourceDatasetUrl) {
         throw fail("common-voice-package-id-mismatch",
@@ -287,10 +285,10 @@ export async function inspectExternalTrainingManifest(options = {}, dependencies
       licenses: Object.freeze([...fileEntry.licenses]),
       recordCount: fileEntry.recordCount,
       fileSha256: fileEntry.fileSha256,
-      ...(fileEntry.sourceDatasetId === undefined ? {} : {
+      ...(fileEntry.source === "mozilla-common-voice" ? {
         sourceDatasetId: fileEntry.sourceDatasetId,
         sourceDatasetUrl: fileEntry.sourceDatasetUrl
-      }),
+      } : {}),
       byteLength
     }))),
     preparedFiles: Object.freeze(preparedFiles)

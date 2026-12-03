@@ -2027,3 +2027,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - En continuidad narrativa, los identificadores de grupos y anotaciones deben ser únicos; se evita que grupos distintos compartan identidad accidentalmente o que dos afirmaciones diferentes aparenten provenir de la misma anotación.
 - Se añadieron pruebas de regresión para límites de expansión, tamaño de lotes e identidades duplicadas.
 - No se ha ejecutado el conjunto de pruebas en esta sesión; CI aún debe confirmar la tanda.
+
+### 2026-12-03 — Límites de carga del puente evento-participante
+
+- El puente rechaza informes de eventos-entidades o entidades-dependencias con más de 100.000 registros por colección antes de indexar o validar cada relación.
+- Se añadieron pruebas para ambos límites, garantizando que los lotes sobredimensionados se rechacen en la frontera de entrada.
+- La asociación continúa basada en coincidencia exacta de entidad y evidencia de mención; no se transforma en una inferencia de participación semántica.

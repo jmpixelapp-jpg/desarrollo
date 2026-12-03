@@ -77,9 +77,11 @@ import {
   analyzeNarrativeAssertionRecurrence,
   type NarrativeAssertionReferenceInput
 } from "./narrative-propositions.js";
-import type {
-  LiteraryOperationHandler,
-  LiteraryOperationHandlerRegistry
+import {
+  LITERARY_OPERATION_IDS,
+  type LiteraryOperationId,
+  type LiteraryOperationHandler,
+  type LiteraryOperationHandlerRegistry
 } from "./literary-operation-dispatcher.js";
 
 /** Operaciones con handlers integrados en el registro snapshot-first de esta carpeta. */
@@ -96,6 +98,36 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "multilingual-document-understanding",
   "multilingual-document-understanding-batch"
 ] as const);
+
+export interface SnapshotLiteraryHandlerCoverageReport {
+  readonly version: "0.1.0";
+  readonly totalOperationCount: number;
+  readonly implementedOperationCount: number;
+  readonly pendingOperationCount: number;
+  readonly implementedOperationIds: readonly LiteraryOperationId[];
+  readonly pendingOperationIds: readonly LiteraryOperationId[];
+  readonly limitations: readonly string[];
+}
+
+/** Expone el hueco real entre el catálogo del producto y los handlers snapshot-first conectados. */
+export function getSnapshotLiteraryHandlerCoverage(): SnapshotLiteraryHandlerCoverageReport {
+  const implementedOperationIds = Object.freeze([...SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS]);
+  const implemented = new Set<string>(implementedOperationIds);
+  const pendingOperationIds = Object.freeze(LITERARY_OPERATION_IDS.filter(id => !implemented.has(id)));
+  return Object.freeze({
+    version: "0.1.0",
+    totalOperationCount: LITERARY_OPERATION_IDS.length,
+    implementedOperationCount: implementedOperationIds.length,
+    pendingOperationCount: pendingOperationIds.length,
+    implementedOperationIds,
+    pendingOperationIds,
+    limitations: Object.freeze([
+      "Una operación integrada en el registro puede seguir requiriendo DTOs upstream explícitos para ejecutarse.",
+      "Las operaciones pendientes no tienen handler snapshot-first por defecto y el dispatcher debe rechazarlas sin fallback.",
+      "Este informe mide conexión de handlers, no calidad semántica ni cobertura lingüística validada."
+    ])
+  });
+}
 
 function requireSingleDocumentContext(
   request: OperationRequest,

@@ -36,9 +36,8 @@ function findCycleComponents(eventIds:readonly string[],edges:readonly Narrative
  const adjacency=new Map(eventIds.map(id=>[id,[] as string[]]));
  const reverse=new Map(eventIds.map(id=>[id,[] as string[]]));
  for(const edge of edges){adjacency.get(edge.fromEventId)!.push(edge.toEventId);reverse.get(edge.toEventId)!.push(edge.fromEventId);}
- for(const values of adjacency.values())values.sort();for(const values of reverse.values())values.sort();
  const visited=new Set<string>(),order:string[]=[];
- for(const root of [...eventIds].sort()){
+ for(const root of eventIds){
   if(visited.has(root))continue;
   const stack:Array<{id:string;next:number}>=[{id:root,next:0}];visited.add(root);
   while(stack.length){const top=stack[stack.length-1]!,neighbors=adjacency.get(top.id)!;
@@ -46,14 +45,19 @@ function findCycleComponents(eventIds:readonly string[],edges:readonly Narrative
    else{order.push(top.id);stack.pop();}
   }
  }
- const assigned=new Set<string>(),components:NarrativeEventCycleComponent[]=[];
+ const assigned=new Set<string>(),rawComponents:string[][]=[];
  for(let i=order.length-1;i>=0;i--){const root=order[i]!;if(assigned.has(root))continue;
   const members:string[]=[],stack=[root];assigned.add(root);
   while(stack.length){const id=stack.pop()!;members.push(id);for(const next of reverse.get(id)!)if(!assigned.has(next)){assigned.add(next);stack.push(next);}}
-  const memberSet=new Set(members),internal=edges.filter(e=>memberSet.has(e.fromEventId)&&memberSet.has(e.toEventId));
-  if(members.length>1||internal.some(e=>e.fromEventId===e.toEventId)){
-   components.push(Object.freeze({eventIds:Object.freeze(members.sort()),edgeIds:Object.freeze(internal.map(e=>e.edgeId).sort()),status:"structural-cycle-review-only"}));
-  }
+  rawComponents.push(members);
+ }
+ const componentByEvent=new Map<string,number>();
+ rawComponents.forEach((members,index)=>members.forEach(id=>componentByEvent.set(id,index)));
+ const internalEdgeIds=rawComponents.map(()=>[] as string[]);
+ for(const edge of edges){const component=componentByEvent.get(edge.fromEventId);if(component!==undefined&&component===componentByEvent.get(edge.toEventId))internalEdgeIds[component]!.push(edge.edgeId);}
+ const components:NarrativeEventCycleComponent[]=[];
+ for(let i=0;i<rawComponents.length;i++){const members=rawComponents[i]!,edgeIds=internalEdgeIds[i]!;
+  if(members.length>1||edgeIds.length>0)components.push(Object.freeze({eventIds:Object.freeze(members.sort()),edgeIds:Object.freeze(edgeIds.sort()),status:"structural-cycle-review-only"}));
  }
  return Object.freeze(components.sort((a,b)=>a.eventIds[0]!.localeCompare(b.eventIds[0]!)));
 }
@@ -85,7 +89,11 @@ export function auditNarrativeEventChains(input:{readonly storyline:NarrativeSto
   const edge=Object.freeze({edgeId:e.linkId,fromEventId:e.causeEventId,toEventId:e.effectEventId,relation:e.relation,status:e.status,evidence:Object.freeze({...e.evidence}),sourceDocumentId:a.evidence.documentId,targetDocumentId:b.evidence.documentId,crossDocument:a.evidence.documentId!==b.evidence.documentId});
   if(e.relation==="correlates-with")correlation.push(edge);else causal.push(edge);
  }
- const nodes=[...events.values()].map(e=>{const ti=temporal.filter(x=>x.toEventId===e.eventId),to=temporal.filter(x=>x.fromEventId===e.eventId),ci=causal.filter(x=>x.toEventId===e.eventId),co=causal.filter(x=>x.fromEventId===e.eventId);return Object.freeze({eventId:e.eventId,evidence:e.evidence,incomingTemporalEdgeIds:Object.freeze(ti.map(x=>x.edgeId).sort()),outgoingTemporalEdgeIds:Object.freeze(to.map(x=>x.edgeId).sort()),incomingCausalEdgeIds:Object.freeze(ci.map(x=>x.edgeId).sort()),outgoingCausalEdgeIds:Object.freeze(co.map(x=>x.edgeId).sort()),temporalBranching:branch(ti.length,to.length),causalBranching:branch(ci.length,co.length)});}).sort((a,b)=>a.evidence.documentId.localeCompare(b.evidence.documentId)||a.evidence.start-b.evidence.start||a.eventId.localeCompare(b.eventId));
+ const temporalIncoming=new Map([...events.keys()].map(id=>[id,[] as string[]])),temporalOutgoing=new Map([...events.keys()].map(id=>[id,[] as string[]]));
+ const causalIncoming=new Map([...events.keys()].map(id=>[id,[] as string[]])),causalOutgoing=new Map([...events.keys()].map(id=>[id,[] as string[]]));
+ for(const edge of temporal){temporalIncoming.get(edge.toEventId)!.push(edge.edgeId);temporalOutgoing.get(edge.fromEventId)!.push(edge.edgeId);}
+ for(const edge of causal){causalIncoming.get(edge.toEventId)!.push(edge.edgeId);causalOutgoing.get(edge.fromEventId)!.push(edge.edgeId);}
+ const nodes=[...events.values()].map(e=>{const ti=temporalIncoming.get(e.eventId)!,to=temporalOutgoing.get(e.eventId)!,ci=causalIncoming.get(e.eventId)!,co=causalOutgoing.get(e.eventId)!;return Object.freeze({eventId:e.eventId,evidence:e.evidence,incomingTemporalEdgeIds:Object.freeze(ti.sort()),outgoingTemporalEdgeIds:Object.freeze(to.sort()),incomingCausalEdgeIds:Object.freeze(ci.sort()),outgoingCausalEdgeIds:Object.freeze(co.sort()),temporalBranching:branch(ti.length,to.length),causalBranching:branch(ci.length,co.length)});}).sort((a,b)=>a.evidence.documentId.localeCompare(b.evidence.documentId)||a.evidence.start-b.evidence.start||a.eventId.localeCompare(b.eventId));
  const transitions=new Set([...temporal,...causal].filter(e=>e.crossDocument).map(e=>e.fromEventId+"->"+e.toEventId));
  const temporalCycleComponents=findCycleComponents([...events.keys()],temporal);
  const causalCycleComponents=findCycleComponents([...events.keys()],causal);

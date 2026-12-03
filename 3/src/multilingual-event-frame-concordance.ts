@@ -47,7 +47,7 @@ export function compareMultilingualEventFrameParticipants(input:{
   snapshot.language!==frames.language)
   throw new RangeError("Los informes deben pertenecer al mismo proyecto, documento y revisión.");
  const propositionMap=new Map<string,typeof frames.propositions[number]>();
- let recomputedExpressed=0;
+ let recomputedExpressed=0,totalFrameParticipants=0;
  for(const p of frames.propositions){
   if(!p||typeof p.propositionId!=="string"||!p.propositionId||p.propositionId.trim()!==p.propositionId||
    !p.frame||p.frame.propositionId!==p.propositionId||p.frame.documentId!==snapshot.documentId||
@@ -57,7 +57,8 @@ export function compareMultilingualEventFrameParticipants(input:{
    p.frame.predicateEvidence.start<p.propositionEvidence.start||p.frame.predicateEvidence.end>p.propositionEvidence.end||
    propositionMap.has(p.propositionId)||!Array.isArray(p.frame.participants))
    throw new TypeError("Marco proposicional ausente, inconsistente o propositionId duplicado.");
-  if(p.frame.participants.length>100_000)throw new RangeError("El inventario de participantes supera el límite de 100.000.");
+  totalFrameParticipants+=p.frame.participants.length;
+  if(totalFrameParticipants>100_000)throw new RangeError("El inventario agregado de participantes supera el límite de 100.000.");
   for(const participant of p.frame.participants){
    if(!participant||typeof participant.participantId!=="string"||!participant.participantId||
     participant.participantId.trim()!==participant.participantId||
@@ -69,6 +70,7 @@ export function compareMultilingualEventFrameParticipants(input:{
      participant.evidence.start<p.propositionEvidence.start||participant.evidence.end>p.propositionEvidence.end)
      throw new RangeError("Participante expresado sin evidencia válida dentro de su proposición.");
     recomputedExpressed++;
+    if(recomputedExpressed>100_000)throw new RangeError("Los participantes expresados superan el límite de 100.000.");
    }else if(participant.evidence!==undefined)throw new TypeError("Participante no expresado con evidencia textual inesperada.");
   }
   propositionMap.set(p.propositionId,p);

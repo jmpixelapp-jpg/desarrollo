@@ -134,3 +134,14 @@ Se corrigió en el commit `210cbc2a13542da06d8ff57b676395954d50b039`:
 - En la suite cruzada, el test masivo Common Voice quedó en `ok 347`; no volvió a perder la cabecera.
 
 **Estado de adquisición real:** el workflow [#47046929049](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47046929049), activado por `2cc7c1a`, seguía en `in_progress` en el último control. Los logs disponibles no avanzaron más allá del preflight de las 06:03 UTC y no mostraron un informe final de adquisición, auditoría, manifiesto, lector ni perfil. No se publica ningún incremento de registros y no se considera ese lote entrenado. El resultado Tatoeba previo verificable sigue siendo DATA-155: 115.414 registros temporales en `RUNNER_TEMP`, no persistidos localmente.
+
+
+## DATA-167 — nueva captura live Tatoeba 30/30 y perfil verificado — 2026-12-03
+
+El workflow [#47046929049](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47046929049), activado por `2cc7c1a`, concluyó **success** como `prepared-and-trained`. Resultado: **115.414 registros**, 30/30 idiomas con datos, cero errores de adquisición y cero archivos parciales. La auditoría terminó `pass` con 0 incidencias; el manifiesto quedó `ready` con 30 archivos; el lector consumió exactamente 115.414 registros/128.278.516 bytes; el entrenador usó exactamente los mismos 115.414 registros para un perfil estadístico de n-gramas Unicode.
+
+Distribución: 28 idiomas con 4.000 registros, Urdu 2.840 y Tamil 574. Licencias: 98.457 CC BY 2.0 FR y 16.957 CC0 1.0. SHA-256 del manifiesto `60bd376f7c011883937f8e5c84f7ce44f8bf83a242d41e5dd79d2db9692363f3`; SHA-256 del perfil y recálculo independiente `b422aeff4aa4212f4036cc50e95ad41f9ba2c5de359666fe5145598bb488aeda`. El perfil no conserva frases ni n-gramas literales y no es neuronal/LLM.
+
+**No sumar dos veces:** el snapshot DATA-155 anterior también tenía 115.414 registros y la misma distribución, pero diferentes hashes. DATA-167 es la captura live verificada más reciente, no otros 115.414 registros únicos añadidos al anterior. Detalles y tabla individual: [DATA-167](DATA_167_TATOEBA_30_LANGUAGES_LIVE_PROFILE_2026-12-03.md).
+
+**Retención:** corpus, manifiesto y perfil estuvieron en `RUNNER_TEMP`; no se guardaron en Git ni se subieron como artefactos. No hay persistencia local en el ordenador del propietario. Common Voice real importado sigue en cero hasta que se descarguen e importen los TSV oficiales.

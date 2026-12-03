@@ -1170,3 +1170,52 @@ test("RUNTIME-30 executes all 30 explicitly declared locales in one mixed docume
     }
   }
 });
+
+test("RUNTIME-30 isolates approved lexicons by each mixed block's exact locale variant", () => {
+  const english = "The old moon.";
+  const chinese = "我喜欢人工智能。";
+  const text = [english, chinese].join("\n\n");
+  const result = processLanguageDocument({
+    projectId: "runtime-mixed-lexicon",
+    documentId: "en-us-zh-hans",
+    revision: 1,
+    fileName: "mixed-lexicons.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "en-US",
+    blockLanguageOverrides: [{ blockIndex: 1, languageTag: "zh-Hans" }],
+    approvedLexiconEntries: [
+      approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "The", id: "en-mixed-the" }),
+      approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "old", id: "en-mixed-old" }),
+      approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "moon", id: "en-mixed-moon" }),
+      approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "我", id: "zh-mixed-wo" }),
+      approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "喜欢", id: "zh-mixed-xihuan" }),
+      approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "人工智能", id: "zh-mixed-ai" })
+    ]
+  });
+  assert.equal(result.status, "complete", result.error?.message ?? result.warnings?.join("; "));
+  assert.equal(result.language.scope, "multiple-locales");
+  assert.deepEqual(result.language.blockLanguages.map(item => item.canonicalTag), ["en-US", "zh-Hans"]);
+
+  const word = result.segmentation.word;
+  assert.equal(word.status, "complete");
+  assert.equal(word.segmenter, "project-owned");
+  const expected = new Map([["en-US", ["The", "old", "moon"]], ["zh-Hans", ["我", "喜欢", "人工智能"]]]);
+  for (const declaration of result.language.blockLanguages) {
+    const block = word.blocks.find(item => item.nodeId === declaration.nodeId);
+    assert.deepEqual(block.locales.map(locale => locale.resolvedTag), [declaration.canonicalTag]);
+    const pieces = word.segments.filter(item => item.blockId === declaration.nodeId);
+    assert.deepEqual(pieces.filter(item => item.kind === "word").map(item => item.text),
+      expected.get(declaration.canonicalTag), declaration.canonicalTag + ": variant-specific dictionary");
+    assert.equal(pieces.map(item => item.text).join(""),
+      text.slice(declaration.startUtf16, declaration.endUtf16),
+      declaration.canonicalTag + ": exact source reconstruction");
+    let offset = declaration.startUtf16;
+    for (const piece of pieces) {
+      assert.equal(piece.startUtf16, offset);
+      assert.equal(piece.text, text.slice(piece.startUtf16, piece.endUtf16));
+      assert.equal(piece.languageTag, declaration.canonicalTag);
+      offset = piece.endUtf16;
+    }
+    assert.equal(offset, declaration.endUtf16);
+  }
+});

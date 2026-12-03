@@ -1614,3 +1614,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La prueba comprueba el flujo completo: el DTO malformado no se convierte en evidencia válida por el mapeo tipado, y el registro aporta cero documentos aceptados.
 - No se añadió verificación criptográfica en Área 3: el contrato vigente reserva la apertura de originales y la comprobación de bytes al productor/inspección independiente, sin duplicar RUNTIME/DATA ni alterar otras áreas.
 - Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — coherencia de idioma y variante en admisión lingüística
+
+- Se detectó que el evaluador de admisión verificaba el responseId y la unanimidad de las revisiones, pero no contrastaba el idioma/tag de cada revisión con el registro que se pretende admitir.
+- Se añadió el bloqueo `review-language-or-variant-mismatch` cuando cualquier revisión válida del lote declara otro idioma base o variante. La comprobación se aplica incluso cuando las dos revisiones coinciden entre sí.
+- Se añadieron regresiones para el desajuste de idioma y de variante; ambos casos deben permanecer bloqueados y nunca marcarse como admitidos.
+- Esta validación no autentica las identidades, los bytes ni el consentimiento: sigue evaluando declaraciones estructuradas. Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

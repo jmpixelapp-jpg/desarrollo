@@ -25,6 +25,8 @@ El catálogo del proyecto incluye `nb-NO` y `nn-NO` como tags específicos de la
 
 El recurso `Community CV Korean Test 25.0 - Noise-Augmented (SCAI)` es una prueba comunitaria de la versión 25.0, no una publicación oficial de Scripted Speech v27.0. No acredita cobertura v27 de `ko`, `ko-KR` ni `ko-KP`.
 
+DATA-127 incorpora esta clase de candidato al resumen del auditor como `excludedNonEquivalentCandidates`, con su versión, tag relacionado, URL oficial y razón de exclusión. El validador exige que la versión sea distinta de v27.0 y que `excludedFromScriptedSpeechV27=true`; por tanto, el candidato queda visible para auditoría, pero nunca incrementa los tags publicados o importados.
+
 ## Límites
 
 - Solo se han verificado tres entradas de catálogo en este snapshot: una página individual y dos listados. No es una búsqueda exhaustiva de los 97 locales.
@@ -44,3 +46,13 @@ npm --prefix 2 run audit:external-training-coverage
 ```
 
 La suite verifica la distinción página individual/listado, tag/base, el dominio oficial y la separación entre publicación y archivos importados. El auditor general debe seguir informando cobertura incompleta hasta recibir los datos locales y sus recibos.
+
+## DATA-127 — visibilidad de candidatos no equivalentes
+
+La función de resumen ahora valida y devuelve por separado los candidatos de catálogo que no corresponden a Scripted Speech v27.0. El informe incluye el recuento y una lista con el tag relacionado, título, versión observada, licencia, referencia al catálogo y razón de exclusión. Un candidato no equivalente no reduce `notYetVerifiedTargetTags`, no añade una locale publicada y no representa una descarga/importación.
+
+Pruebas adicionales: versión igual a v27 rechazada, ausencia de exclusión explícita rechazada y URL fuera del catálogo oficial rechazada. Comando:
+
+```bash
+node --test 2/tests/external-training-release-discovery.test.mjs
+```

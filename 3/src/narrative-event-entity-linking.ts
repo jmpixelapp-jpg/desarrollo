@@ -186,7 +186,11 @@ export function linkNarrativeEventEntities(input: {
     a.mention.evidence.start - b.mention.evidence.start ||
     (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
   );
-  const activeByEntity = new Map<string, Set<(typeof mentionRecords)[number]>>();
+  const MentionRecord = (typeof mentionRecords)[number];
+  const activeByEntity = new Map<string, Set<MentionRecord>>();
+  // Only not-yet-conflicted active records are stored here. Each is marked at
+  // most once, keeping the sweep bounded even when many intervals overlap.
+  const unmarkedActiveByEntity = new Map<string, Set<MentionRecord>>();
   let expiredIndex = 0;
   for (const current of byStart) {
     const currentStart = current.mention.evidence.start;
@@ -196,28 +200,32 @@ export function linkNarrativeEventEntities(input: {
       const bucket = activeByEntity.get(expired.mention.entityId);
       bucket?.delete(expired);
       if (bucket?.size === 0) activeByEntity.delete(expired.mention.entityId);
+      const unmarkedBucket = unmarkedActiveByEntity.get(expired.mention.entityId);
+      unmarkedBucket?.delete(expired);
+      if (unmarkedBucket?.size === 0) unmarkedActiveByEntity.delete(expired.mention.entityId);
     }
 
-    let hasDifferentActiveEntity = false;
-    for (const entityId of activeByEntity.keys()) {
-      if (entityId !== current.mention.entityId) {
-        hasDifferentActiveEntity = true;
-        break;
-      }
-    }
+    const hasDifferentActiveEntity =
+      activeByEntity.size > (activeByEntity.has(current.mention.entityId) ? 1 : 0);
     if (hasDifferentActiveEntity) {
       conflictingMentionKeys.add(current.key);
-      for (const [entityId, bucket] of activeByEntity) {
-        if (entityId === current.mention.entityId) continue;
+      // All active intervals contain currentStart, so every active identity
+      // overlaps at least one different identity. Keep them active for chained
+      // overlaps, but mark each still-unmarked record only once.
+      for (const [entityId, bucket] of unmarkedActiveByEntity) {
         for (const conflicting of bucket) conflictingMentionKeys.add(conflicting.key);
-        activeByEntity.delete(entityId);
+        unmarkedActiveByEntity.delete(entityId);
       }
-      continue;
     }
 
-    const bucket = activeByEntity.get(current.mention.entityId) ?? new Set();
-    bucket.add(current);
-    activeByEntity.set(current.mention.entityId, bucket);
+    const activeBucket = activeByEntity.get(current.mention.entityId) ?? new Set<MentionRecord>();
+    activeBucket.add(current);
+    activeByEntity.set(current.mention.entityId, activeBucket);
+    if (!hasDifferentActiveEntity) {
+      const unmarkedBucket = unmarkedActiveByEntity.get(current.mention.entityId) ?? new Set<MentionRecord>();
+      unmarkedBucket.add(current);
+      unmarkedActiveByEntity.set(current.mention.entityId, unmarkedBucket);
+    }
   }
   const mentionsBySentence = new Map<number, typeof mentionRecords>();
   for (const record of mentionRecords) {

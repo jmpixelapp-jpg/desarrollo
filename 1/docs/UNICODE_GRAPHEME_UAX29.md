@@ -1,6 +1,6 @@
 # LNG-004C — motor propio de grafemas UAX #29
 
-**Motor:** 0.1.0 · **Datos Unicode:** 18.0.0 · **Área:** 1 / RUNTIME-30  
+**Motor:** 0.1.1 · **Datos Unicode:** 18.0.0 · **Área:** 1 / RUNTIME-30  
 **API integrada:** `auditGraphemeBoundaries` y granularidad `grapheme` de `segmentLanguageText`
 
 ## Propósito
@@ -17,7 +17,7 @@ Las tablas numéricas de `src/unicode-grapheme-data.ts` se generan exclusivament
 
 El generador `scripts/generate-unicode-grapheme-data.mjs` analiza los rangos, los ordena, fusiona intervalos consecutivos con la misma propiedad y emite arrays compactos de búsqueda binaria. La prueba `tests/unicode-grapheme-data-generation.test.mjs` vuelve a generar el módulo y exige igualdad exacta con el archivo versionado.
 
-Los archivos UCD conservan sus avisos de copyright y términos de Unicode: https://www.unicode.org/terms_of_use.html. Se incorporan datos de referencia y reglas técnicas del estándar; no se incorpora código fuente de implementación de terceros ni una dependencia de ejecución.
+Los archivos UCD conservan sus avisos de copyright y términos de Unicode: https://www.unicode.org/terms_of_use.html. La regla aplicada corresponde a UAX #29, revisión 49 (Unicode 18.0.0, 2026-09-01): https://www.unicode.org/reports/tr29/tr29-49.html. Se incorporan datos de referencia y reglas técnicas del estándar; no se incorpora código fuente de implementación de terceros ni una dependencia de ejecución.
 
 ## Reglas extendidas
 
@@ -26,7 +26,7 @@ El algoritmo aplica las reglas de fronteras extendidas de UAX #29 con datos fija
 - CR × LF y separaciones alrededor de controles.
 - Composición de sílabas Hangul L/V/T.
 - Unión de Extend, ZWJ y SpacingMark; tratamiento de Prepend.
-- Conjunciones índicas GB9c mediante InCB Consonant/Extend/Linker.
+- Conjunciones índicas GB9c según UAX #29 revision 49: InCB=Linker InCB=Extend* × InCB=Consonant.
 - Secuencias Extended_Pictographic Extend* ZWJ × Extended_Pictographic.
 - Emparejamiento de Regional_Indicator para banderas.
 - GB999 como regla residual de separación.

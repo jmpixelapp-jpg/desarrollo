@@ -54,7 +54,9 @@ export function buildUnicodeGraphemeDataModule({ graphemeBreakText, emojiDataTex
     "  Other: 0, CR: 1, LF: 2, Control: 3, Extend: 4, ZWJ: 5,",
     "  RegionalIndicator: 6, Prepend: 7, SpacingMark: 8,",
     "  L: 9, V: 10, T: 11, LV: 12, LVT: 13", "} as const);",
-    "export const INCB = Object.freeze({ None: 0, Consonant: 1, Extend: 2, Linker: 3 } as const);", ""
+    "export const INCB = Object.freeze({",
+    "  None: 0, Consonant: 1, Extend: 2, Linker: 3",
+    "} as const);", ""
   ].join("\n");
   return header + formatArray("GRAPHEME_BREAK_RANGES", flatten(gcb, gcbIds), 3) + "\n" +
     formatArray("INDIC_CONJUNCT_BREAK_RANGES", flatten(incb, incbIds), 3) + "\n" +

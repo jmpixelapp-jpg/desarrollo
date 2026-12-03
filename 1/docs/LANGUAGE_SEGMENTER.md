@@ -125,7 +125,7 @@ Versión del segmentador: **0.3.7**.
 
 ## LNG-004C — grafemas propios UAX #29 / Unicode 18.0.0
 
-La auditoría `auditGraphemeBoundaries` ya no usa `Intl.Segmenter` ni ICU/CLDR. El backend usa las tablas fijadas `GraphemeBreakProperty.txt`, `emoji-data.txt` y `DerivedCoreProperties.txt` (InCB) del UCD Unicode 18.0.0, generadas de manera reproducible por `scripts/generate-unicode-grapheme-data.mjs`. El algoritmo conserva offsets UTF-16 y texto literal, e implementa fronteras extendidas, incluidas marcas, CRLF, Hangul, Prepend, indicadores regionales, secuencias pictográficas ZWJ y conjunciones índicas.
+La auditoría `auditGraphemeBoundaries` ya no usa `Intl.Segmenter` ni ICU/CLDR. El backend usa las tablas fijadas `GraphemeBreakProperty.txt`, `emoji-data.txt` y `DerivedCoreProperties.txt` (InCB) del UCD Unicode 18.0.0, generadas de manera reproducible por `scripts/generate-unicode-grapheme-data.mjs`. El algoritmo conserva offsets UTF-16 y texto literal, e implementa fronteras extendidas, incluidas marcas, CRLF, Hangul, Prepend, indicadores regionales, secuencias pictográficas ZWJ y la regla GB9c actualizada de UAX #29 revisión 49.
 
 `tests/unicode-grapheme-uax29-conformance.test.mjs` recorre los 853 casos oficiales de `auxiliary/GraphemeBreakTest.txt`. Una prueba adicional vuelve temporalmente no disponible `Intl.Segmenter` y exige que el auditor y el segmentador público continúen funcionando. Esta sustitución elimina dependencia de host para grafemas, pero no para límites de palabra de chino, japonés y tailandés.
 

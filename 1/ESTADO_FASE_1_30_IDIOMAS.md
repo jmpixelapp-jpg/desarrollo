@@ -1,11 +1,11 @@
 # Estado de Fase 1 — runtime de los 30 idiomas
 
-## Grafemas propios UAX #29 — LNG-004C 0.1.0 / runtime 0.4.5 — 2026-12-03
+## Grafemas propios UAX #29 — LNG-004C 0.1.1 / runtime 0.4.5 — 2026-12-03
 
 Se reemplazó la auditoría de grafemas dependiente de `Intl.Segmenter` por un motor propio con tablas UCD Unicode 18.0.0. El cambio afecta el auditor de fronteras, la granularidad pública `grapheme` y la capacidad declarada por `processLanguageDocument`.
 
 - Datos fijados: 1.392 rangos Grapheme_Cluster_Break, 483 rangos Indic_Conjunct_Break y 156 rangos Extended_Pictographic.
-- Cobertura del algoritmo: CRLF, controles, Hangul, Extend/ZWJ/SpacingMark, Prepend, GB9c índico, secuencias emoji ZWJ, parejas de indicadores regionales y GB999.
+- Cobertura del algoritmo: CRLF, controles, Hangul, Extend/ZWJ/SpacingMark, Prepend, GB9c índico conforme a UAX #29 revisión 49 (Linker + Extend* antes de Consonant), secuencias emoji ZWJ, parejas de indicadores regionales y GB999.
 - Prueba con los **853/853 casos oficiales** de `GraphemeBreakTest.txt` Unicode 18.0.0 y prueba de regeneración determinista de tablas.
 - Pruebas de auditor, segmentador público y API `processLanguageDocument` con `Intl.Segmenter` deshabilitado; reconstrucción exacta y offsets UTF-16.
 - Versiones: segmentador **0.3.8**, auditor **0.2.0**, runtime **0.4.5**.

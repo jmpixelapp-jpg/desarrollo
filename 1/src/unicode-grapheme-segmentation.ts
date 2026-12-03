@@ -12,7 +12,7 @@ import {
   UNICODE_GRAPHEME_DATA_VERSION
 } from "./unicode-grapheme-data.js";
 
-export const UNICODE_GRAPHEME_SEGMENTATION_ENGINE_VERSION = "0.1.0" as const;
+export const UNICODE_GRAPHEME_SEGMENTATION_ENGINE_VERSION = "0.1.1" as const;
 export const UNICODE_GRAPHEME_SEGMENTATION_UNICODE_VERSION = UNICODE_GRAPHEME_DATA_VERSION;
 
 export interface UnicodeGraphemeSegmentation {
@@ -74,17 +74,12 @@ function shouldBreak(index: number, gcb: Uint8Array, incb: Uint8Array, pictograp
   if (current === GCB.Extend || current === GCB.ZWJ || current === GCB.SpacingMark) return false;
   if (previous === GCB.Prepend) return false;
 
-  // GB9c: Indic conjuncts. A linker is required between the consonants.
+  // GB9c (UAX #29 revision 49): InCB=Linker InCB=Extend* × InCB=Consonant.
+  // Unicode 18 removed the previous requirement for an earlier consonant.
   if (incb[index] === INCB.Consonant) {
     let cursor = index - 1;
-    let hasLinker = false;
-    while (cursor >= 0) {
-      const value = incb[cursor]!;
-      if (value !== INCB.Extend && value !== INCB.Linker) break;
-      if (value === INCB.Linker) hasLinker = true;
-      cursor--;
-    }
-    if (hasLinker && cursor >= 0 && incb[cursor] === INCB.Consonant) return false;
+    while (cursor >= 0 && incb[cursor] === INCB.Extend) cursor--;
+    if (cursor >= 0 && incb[cursor] === INCB.Linker) return false;
   }
 
   // GB11: Extended_Pictographic Extend* ZWJ × Extended_Pictographic.

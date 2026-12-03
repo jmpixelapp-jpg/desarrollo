@@ -67,7 +67,7 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | Morfología, sintaxis, cláusulas, diálogo | No implementadas |
 | UBA visual, transliteración, traducción | No implementadas |
 
-El runtime ejecuta el flujo técnico para los 30 idiomas base. Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0, por lo que sus límites no dependen de ICU/CLDR del host. Las palabras usan tokenización ortográfica propia en 27 bases y conservan ICU/CLDR para chino, japonés y tailandés; las oraciones usan límites candidatos de puntuación propios para las 30 bases. La identidad del backend se incluye en la salida y puede ser híbrida en documentos mixed. Esto no equivale a morfología ni a segmentación léxica gold, y no cierra la paridad integral entre Node, navegador, Android WebView y Electron.
+El runtime ejecuta el flujo técnico para los 30 idiomas base. Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0 y GB9c conforme a la revisión 49, por lo que sus límites no dependen de ICU/CLDR del host. Las palabras usan tokenización ortográfica propia en 27 bases y conservan ICU/CLDR para chino, japonés y tailandés; las oraciones usan límites candidatos de puntuación propios para las 30 bases. La identidad del backend se incluye en la salida y puede ser híbrida en documentos mixed. Esto no equivale a morfología ni a segmentación léxica gold, y no cierra la paridad integral entre Node, navegador, Android WebView y Electron.
 
 ## Coherencia del estado ante evidencia lingüística truncada — 2026-12-03
 

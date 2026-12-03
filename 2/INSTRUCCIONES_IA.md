@@ -1,3 +1,11 @@
+## ÚLTIMA CONTINUIDAD — DATA-90 CHINO VALIDADO / DATA-91 JAPONÉS EN CI (2026-12-02)
+
+DATA-90 añadió 12 candidatos chinos al residuo tras DATA-89; `source-text-units.ts` pasó a 0.6.7. CI [Área 2→3 47002939018](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47002939018) success: Área 2 1.070/1.070, Área 3 2.243/2.243, integración 16/16. Los 1.940 escritos siguen completos. `zh`: 13.486→13.138 grafemas desconocidos (−348; 722,84→704,19/1.000), tramos 2.591→2.639. Global: 22.084 desconocidos, 4.359 tramos.
+
+DATA-91 amplía por separado ocho candidatos japoneses desde 40 escritos (`ja`, `ja-JP`; 29 train / 11 holdout FNV-1a). Versión 0.6.8; incluye regresiones de superficie/spans, abstención en texto desconocido y DAG. **CI y métrica integral japonesas pendientes.** Baseline ja: 3.193/4.936 desconocidos (646,88/1.000), 1.056 tramos. Ficha por crear al confirmar CI.
+
+---
+
 ## CONTINUIDAD VALIDADA — DATA-89 / AMPLIACIÓN CHINA (2026-12-02)
 
 DATA-89 ya está implementado y validado en CI. Se analizaron 180 escritos chinos en nueve tags; split FNV-1a por `documentId`: 148 train / 32 holdout. Se añadieron 35 candidatos completos a `PROVISIONAL_WORDS.zh`; módulo `src/source-text-units.ts` 0.6.6.

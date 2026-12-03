@@ -5,6 +5,7 @@ import {
   LANGUAGE_PUNCTUATION_POLICIES,
   processLanguageDocument
 } from "../dist/index.js";
+import { segmentExtendedGraphemes } from "../dist/unicode-grapheme-segmentation.js";
 
 const samples = [
   {tag:"en", text:"The old brass compass rests beside a folded map.", scripts:["Latn"], direction:"ltr"},
@@ -813,6 +814,55 @@ test("processLanguageDocument une términos vietnamitas multisilábicos con léx
   assert.deepEqual(result.segmentation.word.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
     ["Tôi", "là", "sinh viên"]);
   assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), text);
+});
+
+test("processLanguageDocument activa la ruta de léxico propio en las 30 bases con fixtures contractuales", () => {
+  // These synthetic entries exercise API plumbing only; they are not native-speaker
+  // approvals, gold lexicons, or evidence of segmentation quality.
+  for (const sample of samples) {
+    const graphemes = segmentExtendedGraphemes(sample.text, sample.text.length);
+    assert.ok(graphemes, sample.tag + ": segmentación inicial de grafemas");
+
+    const lemma = ["zh", "ja", "th"].includes(sample.tag)
+      ? sample.text.slice(0, graphemes.boundariesUtf16[1])
+      : sample.text.trim().split(/\s+/u)[0];
+    assert.ok(lemma, sample.tag + ": lema fixture no vacío");
+
+    const result = processLanguageDocument({
+      projectId: "runtime-30-lexicon-fixtures",
+      documentId: sample.tag + "-lexicon-document",
+      revision: 1,
+      fileName: sample.tag + ".txt",
+      bytes: new TextEncoder().encode(sample.text),
+      languageTag: sample.tag,
+      approvedLexiconEntries: [
+        approvedLexiconEntry({
+          languageTag: sample.tag,
+          variantTag: sample.tag,
+          lemma,
+          id: sample.tag + "-runtime-lexicon-fixture"
+        })
+      ]
+    });
+
+    assert.equal(result.status, "complete", sample.tag + ": " + result.error?.message);
+    const segmentation = result.segmentation.word;
+    assert.equal(segmentation.status, "complete", sample.tag + ": segmentación de palabras completa");
+    assert.equal(segmentation.segmenter, "project-owned", sample.tag + ": motor propio seleccionado");
+    assert.ok(
+      segmentation.segments.some(piece => piece.kind === "word" && piece.text === lemma),
+      sample.tag + ": debe coincidir el lema fixture exacto"
+    );
+
+    let expectedStart = 0;
+    for (const piece of segmentation.segments) {
+      assert.equal(piece.startUtf16, expectedStart, sample.tag + ": spans contiguos");
+      assert.equal(piece.text, sample.text.slice(piece.startUtf16, piece.endUtf16),
+        sample.tag + ": texto y offsets UTF-16");
+      expectedStart = piece.endUtf16;
+    }
+    assert.equal(expectedStart, sample.text.length, sample.tag + ": reconstrucción literal completa");
+  }
 });
 
 test("processLanguageDocument accepts reviewed lexicon for an English regional variant", () => {

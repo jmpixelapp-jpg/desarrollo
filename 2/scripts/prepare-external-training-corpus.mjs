@@ -818,6 +818,20 @@ export async function main(argv = process.argv.slice(2)) {
       throw new Error("El tamaño descargado no coincide con el índice oficial (" +
         bytes.byteLength + " frente a " + release.expectedBytes + " bytes). Reintenta con el índice actualizado.");
     }
+    const verificationResponse = await fetch(TATOEBA_EXPORT_INDEX_URL, {
+      redirect: "follow",
+      headers: { "User-Agent": "MotorLiterario-Area2-CC0-intake/1.0" }
+    });
+    if (!verificationResponse.ok) throw new Error("No se pudo verificar el índice Tatoeba tras la descarga.");
+    const verificationUrl = new URL(verificationResponse.url || TATOEBA_EXPORT_INDEX_URL);
+    if (verificationUrl.protocol !== "https:" || verificationUrl.hostname !== "downloads.tatoeba.org") {
+      throw new Error("La verificación del índice terminó fuera del host oficial de Tatoeba.");
+    }
+    const verifiedRelease = parseTatoebaExportIndex(await verificationResponse.text());
+    if (verifiedRelease.datasetVersion !== release.datasetVersion ||
+        verifiedRelease.expectedBytes !== release.expectedBytes) {
+      throw new Error("El export Tatoeba cambió mientras se descargaba; descarta este lote y reintenta.");
+    }
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const rows = parseTatoebaCc0Tsv(text, { datasetVersion: effectiveDatasetVersion });
     if (rows.length > MAX_RECORDS) throw new RangeError("Tatoeba CC0 supera el límite de " + MAX_RECORDS + " filas.");
@@ -836,8 +850,8 @@ export async function main(argv = process.argv.slice(2)) {
     model.trainingOnly = true;
     const modelPath = resolve(target, "character-ngram-profiles.json");
     await writePrivate(rawPath, text);
-    await writePrivate(preparedPath, result.accepted.map(item => JSON.stringify(item)).join("\\n") + (result.accepted.length ? "\\n" : ""));
-    await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\\n");
+    await writePrivate(preparedPath, result.accepted.map(item => JSON.stringify(item)).join("\n") + (result.accepted.length ? "\n" : ""));
+    await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
     const report = {
       ...result.report,
       targetCoverage: buildExternalTargetCoverage(result.accepted, catalog),
@@ -867,8 +881,8 @@ export async function main(argv = process.argv.slice(2)) {
       productCorpusEffect: "none",
       sourceTextIncludedInReport: false
     };
-    await writePrivate(reportPath, JSON.stringify(report, null, 2) + "\\n");
-    process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+    await writePrivate(reportPath, JSON.stringify(report, null, 2) + "\n");
+    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
     return 0;
   }
   if (args.mode === "prepare") {

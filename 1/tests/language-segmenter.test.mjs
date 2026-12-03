@@ -982,8 +982,7 @@ test("el léxico compara sin distinguir mayúsculas con reglas de cada idioma y 
       text: "🌙ΛΌΓΟΣ",
       lemma: "λόγος",
       expected: "ΛΌΓΟΣ"
-    }
-    ,
+    },
     {
       languageTag: "de-DE",
       text: "🌙STRASSE",

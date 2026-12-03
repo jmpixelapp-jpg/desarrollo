@@ -190,3 +190,25 @@ La validación completa de código corresponde al commit `9a2da91`; las actualiz
 ### Estado honesto de entrega
 
 Está implementado y probado el almacenamiento privado de Tatoeba, Common Voice, manifiestos y perfiles estadísticos. Esto no significa que se hayan descargado paquetes Common Voice reales ni que los 3.414 registros del ensayo Tatoeba temporal estén guardados en el ordenador del propietario. Los paquetes Common Voice siguen con cero importaciones reales; requieren descarga manual autenticada e importación en la carpeta privada local. Continúan pendientes la revisión lingüística humana y la resolución de locales regionales no equivalentes automáticamente. El perfil sigue siendo estadístico de n-gramas, no LLM ni modelo neuronal.
+
+
+## Bitácora adicional — LNG-004A 0.3.0 — tokenización numérica Unicode
+
+### Cambio aplicado
+- Commit de código: `b53a17aa966f3d2ff89314f855e61cbe358c3716`.
+- `src/language-segmenter.ts`: motor LNG-004A **0.3.0**. El tokenizador ortográfico ahora mantiene en una sola unidad los dígitos Unicode nativos, separadores decimales/agrupadores del locale, signo inicial, símbolo monetario inicial o final y sufijos de porcentaje/por mil.
+- `tests/language-segmenter.test.mjs`: seis casos nuevos sobre Tamil (`ta-IN`), Urdu (`ur-PK`), árabe (`ar-EG`), inglés, francés (`fr-FR`) e hindi (`hi-IN`). Comprueban reconstrucción literal y offsets UTF-16 absolutos.
+- `docs/LANGUAGE_SEGMENTER.md`: documentación y limitación semántica de la clasificación numérica.
+
+### Validación observada
+- Área 1 [workflow #47061471272](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47061471272), commit `b53a17aa966f3d2ff89314f855e61cbe358c3716): **success**.
+- Type-check y build: PASS.
+- Suite completa de Área 1: **1.913/1.913 PASS**, 0 fallos.
+- Benchmarks: PASS.
+- Auditoría de los 30 paquetes de idioma propios, verificación de muestras y preflight Tatoeba: PASS.
+- La integración cruzada [#47061471261](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47061471261) estaba aún en ejecución al registrar esta nota. No se declara éxito global hasta observar su resultado terminal.
+
+### Límites del ensayo
+- Los pasos de adquisición Tatoeba en vivo y Common Voice fueron omitidos en este workflow; no se descargó un nuevo lote real.
+- No se importaron paquetes Common Voice, no se persistió corpus en el equipo del propietario y no se aumentan los contadores de datos externos.
+- La mejora clasifica números; no calcula magnitudes, no interpreta importes y no valida contenido lingüístico gold.

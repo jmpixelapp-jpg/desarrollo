@@ -14,4 +14,4 @@ Cada participante distingue `expressed`, `not-expressed` y `unknown`. Solo `expr
 Se valida la coincidencia exacta de offsets, proyecto, documento y revisión. No se asignan roles automáticamente, no se infieren argumentos omitidos ni se declara correcta una interpretación. Las anotaciones sintéticas no son datos humanos ni validación.
 
 ## Pruebas
-10 grupos originales, con fixtures marcados `synthetic_test`. No ejecutados.
+11 grupos originales, con fixtures marcados `synthetic_test`. Incluyen verificación de IDs de proposición repetidos en documentos distintos; la CI de esta revisión está pendiente.

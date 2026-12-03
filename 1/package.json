@@ -154,7 +154,8 @@
     "verify:event-overlap-interruption": "node scripts/verify-own-event-overlap-interruption-60.mjs",
     "verify:regional-polite-service-requests": "node scripts/verify-own-regional-polite-service-requests-67.mjs",
     "verify:runtime-30-document": "node --test tests/language-document-runtime.test.mjs",
-    "verify:language-punctuation": "node --test tests/language-punctuation-policy.test.mjs"
+    "verify:language-punctuation": "node --test tests/language-punctuation-policy.test.mjs",
+    "import:common-voice-batch": "node scripts/import-common-voice-batch.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

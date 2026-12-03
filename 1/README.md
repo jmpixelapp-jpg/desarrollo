@@ -1,3 +1,13 @@
+# RUNTIME-30 0.6.2 — léxico aprobado sin distinción de mayúsculas — 3 de diciembre de 2026
+
+El segmentador 0.4.4 compara lemas aprobados mediante minúsculas específicas del idioma, incluida la ortografía turca y la equivalencia de sigma griega. Rechaza duplicados que sólo difieren por mayúsculas, mantiene la grafía de origen y offsets UTF-16, y añade pruebas para chino/japonés/tailandés/vietnamita sin ICU y un documento mixto de cinco variantes. El perfil n-grama también prueba su respuesta técnica con cobertura sintética de los 30 idiomas; el resultado sigue en und y no es detección.
+
+La comparación usa toLocaleLowerCase, no el plegado completo Unicode CaseFolding (por ejemplo, no equipara necesariamente ß y ss), y puede variar con ICU/CLDR del host. No se afirma paridad entre Node, navegador, Android WebView y Electron.
+
+Área 1 [workflow #47201617927](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47201617927): **2.097/2.097 pruebas PASS**, type-check/build, auditoría de paquetes, muestras y preflight: success. Integración [workflow #47201618145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47201618145): Área 1 **2.097/2.097**, Área 2 **1.167/1.167**, Área 3 **2.453/2.453**, integración real **23/23**; total **5.740/5.740 PASS**, cero fallos. Los pasos live de adquisición Tatoeba/Common Voice se omitieron; no se incorporaron corpus ni se entrenaron modelos nuevos.
+
+---
+
 # LNG-003B — evidencia estadística opcional de perfiles n-grama — 3 de diciembre de 2026
 
 Se exportaron `scoreCharacterNgramProfileEvidence` y `scoreCharacterNgramProfileJsonEvidence`, operaciones opcionales para puntuar bloques contra perfiles privados de caracteres con SHA-256 verificado. La variante JSON valida primero el digest del contenido exacto y rechaza artefactos alterados o no canónicos. Las salidas son log-verosimilitudes ortográficas, nunca probabilidades ni asignación de idioma; los perfiles incompletos devuelven `partial` y la etiqueta oficial sigue en `und`. No se ejecutan dentro de cada edición ni guardan texto fuente. La API conserva la procedencia Node/ICU/Unicode del entrenamiento y declara la falta de paridad certificada entre hosts. Ficha: [CHARACTER_NGRAM_PROFILE_EVIDENCE.md](docs/CHARACTER_NGRAM_PROFILE_EVIDENCE.md).

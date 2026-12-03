@@ -154,3 +154,8 @@ Se añadió una primera segmentación de subordinadas pospuestas para inglés, e
 Se incorporaron pruebas para los cuatro idiomas, para negación dentro de la subordinada sin filtrarla a la principal y para abstención cuando falta un candidato predicativo en uno de los lados. El contrato sube a `0.16.0`.
 
 Límites: solo se cubren subordinadas pospuestas con conectores de una palabra de los inventarios; no se resuelven subordinadas antepuestas, conectores pluriverbales (`parce que`, `bien que`), relativas, interrogativas indirectas, adjuntos no finitos, ni el alcance semántico de la relación. `clauseRelation` identifica la señal léxica, no el significado causal, condicional o concesivo completo.
+
+
+### Validación y métricas de 0.16.0
+
+La ejecución CI `47078690483` terminó con `success` sobre el commit `dd2fe0e82a1d49c1e4cb713441028812879ef00a`. Pasaron el typecheck, las pruebas unitarias y de muestras de Área 3, el análisis de las 90 muestras y la integración transversal con Áreas 1 y 2. El analizador ahora agrega los candidatos por relación (`independent`, `coordinated`, `subordinate`) en el resumen global del informe. Las cifras se calculan solo sobre las muestras con interpretación disponible; los 26 idiomas restantes continúan en abstención explícita. Las muestras siguen siendo borradores sintéticos no revisados por humanos, no un corpus empírico ni una validación de comprensión.

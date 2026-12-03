@@ -217,7 +217,7 @@ export function evaluateMultilingualInterpretation(
     goldIds.add(gold.annotationId);
     const unitReviewers = unitMap.get(unitKey(gold.recordId, gold.language, gold.phenomenon))!.goldReviewerReferences;
     if (gold.reviewerReferences.length !== unitReviewers.length ||
-        gold.reviewerReferences.some(reference => !unitReviewers.includes(reference))) {
+        gold.reviewerReferences.some((reference: string) => !unitReviewers.includes(reference))) {
       throw new TypeError("Los revisores de cada anotación gold deben coincidir exactamente con los revisores adjudicadores de su unidad.");
     }
     const key = findingKey(gold.recordId, gold.language, gold.phenomenon, gold.label, gold.start, gold.end);

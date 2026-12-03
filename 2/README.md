@@ -199,3 +199,8 @@ El entrenador auxiliar deduplica por idioma base y huella del texto normalizado 
 
 
 Validación de adquisición real Tatoeba CC0 para DATA-117: [recibo agregado](reports/data117-tatoeba-cross-source-dedup-ci.json). 86.952 frases aceptadas; 11 duplicados normalizados excluidos antes del entrenamiento; 20/30 idiomas base y 20/97 tags objetivo presentes; 0 variantes regionales exactas en ese export. Los perfiles n-grama siguen siendo auxiliares y provisionales.
+
+
+## DATA-118 — auditoría de cobertura Common Corpus
+
+El auditor de cobertura externa ahora admite un recibo agregado de PleIAs Common Corpus en `2/.private-training-corpus/`. Verifica la conciliación por idioma, tag y licencia, incluido el recuento de atribución para CC-BY/ODC, y combina cobertura exacta 30/97 sin convertir fallback base en variantes. Uso y límites: [DATA-118](docs/DATA_118_PLEIAS_COMMON_CORPUS_COVERAGE_AUDIT.md). No se descargó ni importó el dataset como parte de esta entrega.

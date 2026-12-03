@@ -928,7 +928,7 @@ function projectSentenceCandidates(input: {
 }
 
 /** Segmenta un bloque canónico sin modificar su contenido ni sus offsets. */
-export function segmentLanguageText(input: unknown): LanguageSegmentationResult {
+function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResult {
   const parsed = parseInput(input);
   if ("status" in parsed) return parsed;
   const audit = auditGraphemeBoundaries({
@@ -1176,4 +1176,18 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
     omissions: Object.freeze(omissions), nextStartUtf16,
     warnings: Object.freeze(warnings), limitations: LIMITATIONS
   });
+}
+
+
+/** Public boundary: untrusted accessors and proxies return a typed failure. */
+export function segmentLanguageText(input: unknown): LanguageSegmentationResult {
+  try {
+    return segmentLanguageTextUnchecked(input);
+  } catch {
+    return fail(
+      "rejected",
+      "invalid-input",
+      "La solicitud de segmentación no pudo inspeccionarse de forma segura."
+    );
+  }
 }

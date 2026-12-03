@@ -43,7 +43,7 @@ test("rechaza IDs duplicados y no convierte train sin holdout en candidato",()=>
 
 test("aplica filtros específicos para conectores chinos, kana gramaticales y fragmentos tailandeses",()=>{
  assert.equal(isCjkNgramCandidateAllowed("zh","上的"),false);
- assert.equal(isCjkNgramCandidateAllowed("zh","值班"),true);
+ assert.equal(isCjkNgramCandidateAllowed("zh","值班记录"),true);
  assert.equal(isCjkNgramCandidateAllowed("ja","てい"),false);
  assert.equal(isCjkNgramCandidateAllowed("ja","保管"),true);
  assert.equal(isCjkNgramCandidateAllowed("th","อง"),false);

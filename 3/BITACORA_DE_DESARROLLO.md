@@ -1793,3 +1793,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadieron dos regresiones: entrada gold nula y predicción nula.
 - Pruebas añadidas pero no ejecutadas localmente. Es una mejora de robustez de entrada, no una validación de interpretación lingüística.
 
+## 2026-12-03 — límite explícito para unidades de evaluación
+
+- El evaluador ya limitaba documentos y anotaciones, pero no el número de unidades. Una entrada podía contener una cantidad arbitraria de unidades y forzar recorrido, almacenamiento y agregación sin respetar los límites de tamaño del contrato.
+- Se añadió `MAX_MULTILINGUAL_EVALUATION_UNITS = 500_000` y el rechazo ocurre en la validación inicial, antes de iterar las unidades.
+- Se añadió una regresión con una lista por encima del límite.
+- La prueba está añadida, no ejecutada localmente; la protección limita el tamaño de entrada y no acredita calidad lingüística.
+

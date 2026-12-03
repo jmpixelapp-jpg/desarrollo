@@ -1,7 +1,7 @@
 # DATA-131 — auditoría de integridad literal de unidades del texto fuente
 
 **Fecha:** 3 de diciembre de 2026  
-**Estado:** implementación en rama aislada; CI pendiente.
+**Estado:** PR #202 abierta; validación Área 2→3 aprobada; CI transversal pendiente.
 
 ## Cambio ejecutable
 - Añadir `audit-source-unit-integrity.mjs` y el comando `audit:source-unit-integrity`.
@@ -15,6 +15,13 @@
 3. La auditoría del inventario real representa 30/30 idiomas y 97/97 tags, con cero documentos inválidos.
 4. `npm --prefix 2 test`, typecheck/build y workflows del repositorio terminan en verde antes de integrar.
 5. La salida no contiene superficies, IDs documentales/de fuente ni hashes individuales.
+
+## Resultado de CI Área 2→3
+- Run [47204441539](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204441539): `success`.
+- Suite de Área 2: 1.172/1.172; las pruebas DATA-131 de 30 idiomas y el inventario real pasaron.
+- Inventario: 30/30 idiomas, 97/97 tags y cero documentos con incidencias de integridad.
+- Suite de Área 3: 2.487/2.487; integración real 2→3: 16/16.
+- Workflow transversal [47204441493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204441493): pendiente de terminar las pruebas de Área 1.
 
 ## Límite y secuencia
 DATA-131 mide conservación mecánica del texto; no es una prueba de calidad nativa o comprensión. No altera los gates ni el estado de COMPRENSIÓN-30. DATA-129 ya está integrado y mantiene su desglose de adquisición 97-tag; DATA-131 es una comprobación complementaria, no un reemplazo.

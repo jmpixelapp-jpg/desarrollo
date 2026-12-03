@@ -504,3 +504,22 @@ test("preserves Portuguese negation evidence separately from expanded modal forc
  assert.equal(report.modalFindings[0].force,"unresolved");
  assert.equal(text.slice(report.findings[0].negationEvidence.start,report.findings[0].negationEvidence.end),"não");
 });
+
+
+test("does not count an English have-auxiliary as a second lexical predicate before an inventoried past participle",()=>{
+ const text="The old clock had stopped. The train had used the platform.";
+ const r=interpretMultilingualText(snap(text,"en"));
+ assert.deepEqual(r.predicateCandidates.map(x=>x.predicateEvidence.excerpt),["stopped","used"]);
+ assert.equal(r.propositionCandidates.length,2);
+ assert.deepEqual(r.propositionCandidates.map(x=>x.status),["candidate","candidate"]);
+ for(const candidate of r.propositionCandidates){
+  assert.equal(text.slice(candidate.predicateEvidence.start,candidate.predicateEvidence.end),candidate.predicateEvidence.excerpt);
+ }
+});
+
+test("keeps have as a lexical predicate candidate when no inventoried participle follows",()=>{
+ const r=interpretMultilingualText(snap("Nora had a folded map.","en"));
+ assert.deepEqual(r.predicateCandidates.map(x=>x.predicateEvidence.excerpt),["had"]);
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].status,"candidate");
+});

@@ -114,3 +114,8 @@ DATA-78.2 CI Área 2→3 [46874863456](https://github.com/jmpixelapp-jpg/desarro
 ## DATA-101 — escritos CJK y minería conservadora
 
 Se añadieron nueve escritos originales (3 `zh`, 3 `ja`, 3 `th`), cada uno de tres párrafos. Ejecutar `npm --prefix 2 run prepare:cjk-residual-supplement`. El minero separado usa train/holdout por documento y propone n-gramas residuales sin modificar automáticamente el léxico: `npm --prefix 2 run mine:cjk-residual-candidates`. Ficha: [DATA-101](docs/DATA_101_ORIGINAL_CJK_RESIDUAL_SUPPLEMENT.md).
+
+
+## DATA-102 — diez escritos regionales CJK
+
+Diez textos regionales nuevos: ocho tags chinos, `ja-JP` y `th-TH`. Cada uno se redactó para su variante y tiene tres párrafos. Ejecutar `npm --prefix 2 run prepare:cjk-regional-supplement`. Ficha: [DATA-102](docs/DATA_102_CJK_REGIONAL_VARIANT_SUPPLEMENT.md). La validación CI integrada incluye después la minería de residuos CJK.

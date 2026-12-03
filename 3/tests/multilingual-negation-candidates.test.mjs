@@ -50,3 +50,8 @@ test("rejects malformed negation snapshot identifiers and inherited language nam
   assert.throws(()=>scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language,text:"No viene.",sourceFormat:"txt"}),RangeError);
  }
 });
+
+test("rejects documents beyond the shared two-million UTF-16 analysis bound",()=>{
+ const s={projectId:"p",documentId:"d",revision:1,language:"es",text:"x".repeat(2_000_001),sourceFormat:"txt"};
+ assert.throws(()=>scanMultilingualNegationCandidates(s),/2\.000\.000/u);
+});

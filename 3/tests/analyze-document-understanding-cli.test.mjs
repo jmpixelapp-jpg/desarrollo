@@ -92,3 +92,15 @@ test("CLI stdin emits a batch result when given multiple document snapshots", as
   assert.equal(report.mode,"document-batch");
   assert.equal(report.documentCount,2);
 });
+
+
+test("batch runner processes all 30 target language codes in one invocation",()=>{
+ const languages=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
+ const documents=languages.map((language,index)=>({
+  ...snapshot,documentId:"lang-"+language,revision:index+1,language,text:"🙂."
+ }));
+ const report=analyzeDocumentBatchJSON(JSON.stringify(documents));
+ assert.equal(report.documentCount,30);
+ assert.equal(report.languageCount,30);
+ for(const language of languages) assert.equal(report.byLanguage[language].documents,1,language);
+});

@@ -99,6 +99,10 @@ export interface MultilingualCorpusReadinessReport {
 const HASH_PATTERN = /^[a-f0-9]{64}$/u;
 const PARTITIONS: readonly CorpusPartition[] = ["development", "validation", "test"];
 
+function validHash(value: unknown): value is string {
+  return typeof value === "string" && HASH_PATTERN.test(value);
+}
+
 function nonEmpty(value: unknown): value is string {
   return typeof value === "string" && value.length > 0 && value.trim() === value && !/[\u0000-\u001f\u007f]/u.test(value);
 }
@@ -240,9 +244,9 @@ function recordReasons(record: MultilingualCorpusRecordEvidence): string[] {
   if (!nonEmpty(record.genre)) reasons.push("genre-missing");
   if (record.sourceOrigin !== "original") reasons.push("source-is-not-confirmed-original-language");
   if (record.sourceAvailable !== true) reasons.push("original-source-not-retrievable");
-  if (!HASH_PATTERN.test(record.sourceSha256)) reasons.push("source-sha256-invalid");
+  if (!validHash(record.sourceSha256)) reasons.push("source-sha256-invalid");
   if (!validLength(record.sourceByteLength)) reasons.push("source-byte-length-invalid");
-  if (!HASH_PATTERN.test(record.canonicalTextSha256)) reasons.push("canonical-sha256-invalid");
+  if (!validHash(record.canonicalTextSha256)) reasons.push("canonical-sha256-invalid");
   if (!validLength(record.canonicalTextUtf8ByteLength)) reasons.push("canonical-utf8-byte-length-invalid");
   if (!validLength(record.canonicalTextLengthUtf16)) reasons.push("canonical-utf16-length-invalid");
   if (record.rightsStatus !== "approved" || !nonEmpty(record.rightsReviewReference)) reasons.push("rights-not-approved-or-not-traceable");
@@ -343,7 +347,7 @@ export function assessMultilingualCorpusReadiness(
     const digestLanguages = new Map<string, Set<CorpusLanguage>>();
     for (const record of records) {
       const digest = record[digestField];
-      if (!HASH_PATTERN.test(digest)) continue;
+      if (!validHash(digest)) continue;
       const languagesForDigest = digestLanguages.get(digest) ?? new Set<CorpusLanguage>();
       languagesForDigest.add(record.language);
       digestLanguages.set(digest, languagesForDigest);
@@ -373,7 +377,7 @@ export function assessMultilingualCorpusReadiness(
     const documentsByDigest = new Map<string, Set<string>>();
     for (const record of records) {
       const digest = record[digestField];
-      if (!HASH_PATTERN.test(digest) || !nonEmpty(record.sourceDocumentId)) continue;
+      if (!validHash(digest) || !nonEmpty(record.sourceDocumentId)) continue;
       const documentKey = record.language + ":" + record.sourceDocumentId;
       const documents = documentsByDigest.get(digest) ?? new Set<string>();
       documents.add(documentKey);
@@ -517,12 +521,12 @@ export function assessMultilingualCorpusReadiness(
     for (const [documentId, group] of sourceGroups) {
       const representative = group[0];
       if (!representative) continue;
-      if (HASH_PATTERN.test(representative.sourceSha256)) {
+      if (validHash(representative.sourceSha256)) {
         const owners = sourceDigestOwners.get(representative.sourceSha256) ?? new Set<string>();
         owners.add(documentId);
         sourceDigestOwners.set(representative.sourceSha256, owners);
       }
-      if (HASH_PATTERN.test(representative.canonicalTextSha256)) {
+      if (validHash(representative.canonicalTextSha256)) {
         const owners = canonicalDigestOwners.get(representative.canonicalTextSha256) ?? new Set<string>();
         owners.add(documentId);
         canonicalDigestOwners.set(representative.canonicalTextSha256, owners);

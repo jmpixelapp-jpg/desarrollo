@@ -23,6 +23,10 @@ export interface LiteraryHandlerContext extends LiteraryOperationExecutionContex
   readonly narrative?: LiteraryNarrativeInput;
 }
 
+function isCanonicalId(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= 256 && value.trim() === value;
+}
+
 function assertDocumentSet(
   projectId: string,
   documents: readonly DocumentSnapshot[]
@@ -32,14 +36,14 @@ function assertDocumentSet(
   }
   const ids = new Set<string>();
   for (const document of documents) {
-    if (!document || document.projectId !== projectId) {
+    if (!document || document.projectId !== projectId || !isCanonicalId(document.documentId)) {
       throw new RangeError("Todos los snapshots deben pertenecer al proyecto de la solicitud.");
     }
     if (ids.has(document.documentId)) {
       throw new RangeError("El contexto no admite snapshots duplicados.");
     }
     ids.add(document.documentId);
-    if (typeof document.text !== "string" || !Number.isSafeInteger(document.revision)) {
+    if (typeof document.text !== "string" || !Number.isSafeInteger(document.revision) || document.revision < 0) {
       throw new TypeError("El contexto contiene un snapshot inválido.");
     }
   }
@@ -105,11 +109,12 @@ function assertNarrativeInput(
   if (narrative.projectId !== projectId) {
     throw new RangeError("El conocimiento narrativo pertenece a otro proyecto.");
   }
-  if (typeof narrative.contractVersion !== "string" || !narrative.contractVersion.trim()) {
+  if (!isCanonicalId(narrative.contractVersion)) {
     throw new TypeError("El conocimiento narrativo debe declarar su versión de contrato.");
   }
   if (!Array.isArray(narrative.documentIds) ||
-      narrative.documentIds.some(id => typeof id !== "string" || !id.trim())) {
+      narrative.documentIds.some(id => !isCanonicalId(id)) ||
+      new Set(narrative.documentIds).size !== narrative.documentIds.length) {
     throw new TypeError("El conocimiento narrativo debe declarar sus documentIds.");
   }
   const available = new Set(documents.map(document => document.documentId));
@@ -127,13 +132,14 @@ export function createLiteraryHandlerContext(
   documents: readonly DocumentSnapshot[],
   narrative?: LiteraryNarrativeInput
 ): LiteraryHandlerContext {
-  if (!execution || typeof execution.requestId !== "string" ||
+  if (!execution || !isCanonicalId(execution.requestId) ||
+      !Number.isFinite(execution.deadlineAt) || execution.deadlineAt < 0 ||
       typeof execution.remainingMs !== "function" ||
       typeof execution.throwIfCancelled !== "function" ||
       !execution.signal) {
     throw new TypeError("Se requiere un contexto válido del executor literario.");
   }
-  if (typeof projectId !== "string" || !projectId.trim()) {
+  if (!isCanonicalId(projectId)) {
     throw new TypeError("El contexto requiere el projectId validado de la solicitud.");
   }
   assertDocumentSet(projectId, documents);

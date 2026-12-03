@@ -245,6 +245,55 @@ test("la auditoría bloquea cambios de texto aunque se actualice el hash del arc
   }
 });
 
+test("la auditoría bloquea espacios periféricos aunque se recalculen todos los hashes", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-edge-whitespace-audit-"));
+  try {
+    const { registry, tatoeba } = await loadSourceRegistry();
+    const language = tatoeba.languageCodes.find((item) => item.base === "en");
+    const { normalizeTatoebaSentence } = await import("../scripts/acquire-tatoeba-corpus.mjs");
+    const original = normalizeTatoebaSentence(
+      sample, language, capturedAt, "https://api.tatoeba.org/v1/sentences?lang=eng&license=CC0%201.0"
+    ).record;
+    const { createHash } = await import("node:crypto");
+    const modifiedText = " " + original.text;
+    const tampered = {
+      ...original,
+      text: modifiedText,
+      textSha256: createHash("sha256").update(modifiedText, "utf8").digest("hex")
+    };
+    const filename = "tatoeba-en-2026-12-02.training.jsonl";
+    const fileContent = JSON.stringify(tampered) + "\n";
+    await import("node:fs/promises").then(({ writeFile }) =>
+      writeFile(path.join(directory, filename), fileContent)
+    );
+    const summary = {
+      schemaVersion: "external-corpus-acquisition-summary/1.0.0",
+      status: "acquired",
+      source: "tatoeba",
+      sourceRegistry: registry.registryId,
+      purpose: "model-training-only",
+      split: "train-only",
+      totalRecords: 1,
+      files: [{
+        languageBase: "en",
+        sourceLanguageCode: "eng",
+        recordCount: 1,
+        file: filename,
+        fileSha256: createHash("sha256").update(fileContent, "utf8").digest("hex")
+      }]
+    };
+    await import("node:fs/promises").then(({ writeFile }) =>
+      writeFile(path.join(directory, "tatoeba-2026-12-02.summary.json"), JSON.stringify(summary, null, 2) + "\n")
+    );
+    const audit = await auditTatoebaCorpus({ inputDirectory: directory });
+    assert.equal(audit.status, "blocked");
+    assert.ok(audit.issues.some((item) => item.code === "text-invalid"));
+    assert.equal(JSON.stringify(audit).includes(modifiedText), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("5xx se reintenta, mientras que un 4xx definitivo no se reintenta", async () => {
   const retryDirectory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-retry-5xx-"));
   const rejectDirectory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-reject-4xx-"));

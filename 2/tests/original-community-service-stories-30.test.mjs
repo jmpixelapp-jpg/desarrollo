@@ -70,6 +70,7 @@ test("DATA-110 atraviesa el extractor real en 30/30 y la auditoría global no de
  t.diagnostic("DATA-110 adquisición: "+JSON.stringify({
   complete:report.completeDocuments,partial:report.partialDocuments,
   prior:report.priorGlobalDocuments,global:report.globalDocumentsAfterBatch,
+  datasetSha256:report.datasetSha256,datasetBytes:report.datasetBytes,
   codePoints:report.acquisitionSignals.codePoints,
   graphemes:report.acquisitionSignals.graphemeClusters,
   textUnits:report.acquisitionSignals.textUnits,

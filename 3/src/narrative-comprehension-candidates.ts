@@ -10,6 +10,7 @@ import { connectNarrativePronounsToEvents, type NarrativePronounEventContextRepo
 import { bridgeNarrativePronounsToDialogue, type NarrativePronounDialogueBridgeReport } from "./narrative-pronoun-dialogue-bridge.js";
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
 import type { CharacterDialogueEventInput } from "./character-dialogue-audit.js";
+import { analyzeNarrativeDocumentContinuity, type NarrativeDocumentInput, type NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
 
 export const NARRATIVE_COMPREHENSION_CANDIDATES_VERSION = "0.1.0" as const;
 export interface NarrativeComprehensionCandidatesReport {
@@ -27,11 +28,13 @@ export interface NarrativeComprehensionCandidatesReport {
   readonly eventGraph: ReturnType<typeof buildNarrativeEventContextGraph>;
   readonly pronounEventContext?: NarrativePronounEventContextReport;
   readonly pronounDialogueBridge?: NarrativePronounDialogueBridgeReport;
+  readonly documentContinuity?: NarrativeDocumentContinuityReport;
   readonly counts: Readonly<{
     sentences:number; signals:number; eventCandidates:number; quotedDialogueSpans:number;
     dialogueAttributionCandidates:number; causalCues:number; causalEventPairCandidates:number;
     temporalRelationCandidates:number; entityEventLinks:number; graphEvents:number;
     pronounReferences:number; pronounEventContextItems:number; pronounDialogueMatches:number;
+    recurringCharacters:number; continuityDocuments:number;
   }>;
   readonly limitations: readonly string[];
 }
@@ -47,6 +50,8 @@ export function analyzeNarrativeComprehensionCandidates(input:{
   readonly entityMentions?:readonly NarrativeEventEntityMention[];
   readonly pronounReferences?:readonly NarrativePronounReference[];
   readonly dialogueEvents?:readonly CharacterDialogueEventInput[];
+  /** Secuencia editorial explícita; debe incluir exactamente el snapshot actual. */
+  readonly continuityDocuments?:readonly NarrativeDocumentInput[];
 }):NarrativeComprehensionCandidatesReport {
   if(!input||typeof input.requestId!=="string"||!input.requestId.trim()||input.requestId.length>256||
     !input.snapshot||typeof input.snapshot.text!=="string")
@@ -55,10 +60,14 @@ export function analyzeNarrativeComprehensionCandidates(input:{
   const entityMentions=input.entityMentions??[];
   const pronounReferences=input.pronounReferences??[];
   const dialogueEvents=input.dialogueEvents;
+  const continuityDocuments=input.continuityDocuments;
   if(!Array.isArray(entityMentions))throw new TypeError("entityMentions debe ser una lista de anotaciones.");
   if(!Array.isArray(pronounReferences))throw new TypeError("pronounReferences debe ser una lista de referencias anotadas.");
   if(dialogueEvents!==undefined&&!Array.isArray(dialogueEvents))throw new TypeError("dialogueEvents debe ser una lista de turnos anotados.");
   if(dialogueEvents!==undefined&&pronounReferences.length===0)throw new RangeError("dialogueEvents requiere referencias pronominales para enlazar.");
+  if(continuityDocuments!==undefined&&!Array.isArray(continuityDocuments))throw new TypeError("continuityDocuments debe ser una secuencia documental.");
+  if(continuityDocuments!==undefined&&!continuityDocuments.some(item=>item?.snapshot?.documentId===snapshot.documentId&&item.snapshot.revision===snapshot.revision&&item.snapshot.text===snapshot.text))
+    throw new RangeError("continuityDocuments debe incluir el snapshot actual con el mismo documento, revisión y texto.");
   const narrative=analyzeNarrativeSignals({requestId:input.requestId,snapshot});
   const dialogueAttribution=identifyNarrativeDialogueAttributionCandidates({snapshot,report:narrative});
   const connectiveCandidates=scanMultilingualConnectiveCandidates(snapshot);
@@ -72,6 +81,9 @@ export function analyzeNarrativeComprehensionCandidates(input:{
   const pronounDialogueBridge=pronounReferences.length&&dialogueEvents!==undefined
     ? bridgeNarrativePronounsToDialogue({snapshot,references:pronounReferences,dialogueEvents})
     : undefined;
+  const documentContinuity=continuityDocuments!==undefined
+    ? analyzeNarrativeDocumentContinuity({projectId:snapshot.projectId,documents:continuityDocuments.map(item=>({snapshot:item.snapshot,entityMentions:item.entityMentions.map(({entityId,entityKind,status,evidence})=>({entityId,entityKind,status,evidence}))}))})
+    : undefined;
   const counts=Object.freeze({
     sentences:narrative.sentenceCount,signals:narrative.signals.length,eventCandidates:narrative.eventCandidates.length,
     quotedDialogueSpans:dialogueAttribution.counts.dialogueSpans,
@@ -80,7 +92,9 @@ export function analyzeNarrativeComprehensionCandidates(input:{
     temporalRelationCandidates:temporalRelations.relations.length,entityEventLinks:eventEntityLinks.links.length,
     graphEvents:eventGraph.eventCount,pronounReferences:pronounReferences.length,
     pronounEventContextItems:pronounEventContext?.items.length??0,
-    pronounDialogueMatches:pronounDialogueBridge?.matches.length??0
+    pronounDialogueMatches:pronounDialogueBridge?.matches.length??0,
+    recurringCharacters:documentContinuity?.recurringCharacters.length??0,
+    continuityDocuments:documentContinuity?.documentCount??0
   });
   return Object.freeze({
     version:NARRATIVE_COMPREHENSION_CANDIDATES_VERSION,
@@ -88,6 +102,7 @@ export function analyzeNarrativeComprehensionCandidates(input:{
     narrative,dialogueAttribution,connectiveCandidates,causalCueLinks,temporalRelations,eventEntityLinks,eventGraph,
     ...(pronounEventContext?{pronounEventContext}:{}),
     ...(pronounDialogueBridge?{pronounDialogueBridge}:{}),
+    ...(documentContinuity?{documentContinuity}:{}),
     counts,
     limitations:Object.freeze([
       "Este es un orquestador de candidatos y evidencias; no es una interpretación semántica completa ni una respuesta literaria autónoma.",
@@ -96,6 +111,7 @@ export function analyzeNarrativeComprehensionCandidates(input:{
       "Los puentes pronominales solo se ejecutan cuando se proporcionan referencias upstream; no confirman correferencia ni identidad de personaje.",
       "Los enlaces temporales y causales conservan estados candidatos/ambiguos; orden de lectura y proximidad no demuestran cronología ni causalidad.",
       "Las menciones de entidad solo se integran si las proporciona una fuente upstream; sin ellas el pipeline no descubre personajes.",
+      "La continuidad entre documentos solo se calcula cuando se proporciona una secuencia editorial explícita con menciones anotadas; los IDs upstream no se verifican como identidad real.",
       "Los informes no afirman que los eventos hipotéticos, modales, negados o interrogativos hayan ocurrido."
     ])
   });

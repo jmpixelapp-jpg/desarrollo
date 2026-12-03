@@ -1,3 +1,9 @@
+## Mejoras diagnósticas recientes (3 de diciembre de 2026)
+
+- **DATA-125 integrado:** auditor de calidad con distribución de familia/género por cada idioma base y tag; incluye tags sin documentos, salida agregada privada y pruebas deterministas. PR #187, commit `6f4275cf40d208c7993b96ded3310680d4f95003`; CI transversal #47199556241 y Área 2→3 #47199556251, ambas `success`.
+- **DATA-126 integrado:** auditor de cobertura externa distingue evidencia de catálogo Common Voice v27.0 por locale y disponibilidad real de importación. Registra `th` con página individual y `nb-NO`/`nn-NO` como listados; el recibo local sigue en 0 documentos Common Voice importados. PR #185, commit `a20ad8dc1bcd42dc904a44c6de64ca6a3771bab9`; CI transversal #47199707407 y Área 2→3 #47199707410, ambas `success`.
+- Ninguna mejora cambia las puertas DATA-30 ni certifica calidad lingüística humana. La taxonomía refleja metadatos declarados; la evidencia de publicación externa no equivale a descarga/importación.
+
 # Carpeta 2 — Adquisición propia de datos en 30 idiomas
 
 **Responsabilidad vigente:** desarrollo autónomo dentro de 2/.  

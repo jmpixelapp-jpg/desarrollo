@@ -43,4 +43,4 @@ El resultado no equivale a persistencia en el PC del propietario, entrenamiento 
 
 ## Estado
 
-**Preparado para ejecutar en CI; resultado pendiente.** No se contabilizarán registros como adquiridos hasta leer el resultado del workflow y confirmar todas las puertas anteriores. Si el ensayo excede el límite de tiempo o encuentra errores de fuente, se documentará el resultado parcial sin rebajar los criterios.
+**Preparado para ejecutar en CI; resultado pendiente.** El commit de activación de este ensayo incluye el marcador `[live-private-external-training-data-4000]`, que dispara únicamente el paso ampliado. No se contabilizarán registros como adquiridos hasta leer el resultado del workflow y confirmar todas las puertas anteriores. Si el ensayo excede el límite de tiempo o encuentra errores de fuente, se documentará el resultado parcial sin rebajar los criterios.

@@ -40,6 +40,7 @@ export function parsePreparationOptions(args) {
   let outputRoot = DEFAULT_OUTPUT_ROOT;
   let outputRootWasProvided = false;
   let reuseExistingTatoeba = false;
+  let preflightReuseOnly = false;
   let overwrite = false;
   const acquisitionArgs = [];
 
@@ -57,6 +58,11 @@ export function parsePreparationOptions(args) {
       reuseExistingTatoeba = true;
       continue;
     }
+    if (arg === "--preflight-reuse-only") {
+      if (preflightReuseOnly) throw new TypeError("Opción duplicada: --preflight-reuse-only");
+      preflightReuseOnly = true;
+      continue;
+    }
     if (arg === "--overwrite") {
       if (overwrite) throw new TypeError("Opción duplicada: --overwrite");
       overwrite = true;
@@ -70,6 +76,12 @@ export function parsePreparationOptions(args) {
     throw new TypeError("Argumento no reconocido: " + arg);
   }
 
+  if (preflightReuseOnly && !reuseExistingTatoeba) {
+    throw new TypeError("--preflight-reuse-only requiere --reuse-existing-tatoeba.");
+  }
+  if (preflightReuseOnly && overwrite) {
+    throw new TypeError("--preflight-reuse-only no admite --overwrite.");
+  }
   if (reuseExistingTatoeba && acquisitionArgs.includes("--resume")) {
     throw new TypeError("--reuse-existing-tatoeba es incompatible con --resume; el resumen Tatoeba debe estar completo.");
   }
@@ -107,6 +119,7 @@ export function parsePreparationOptions(args) {
     dryRun: acquisitionOptions.dryRun,
     help: acquisitionOptions.help,
     reuseExistingTatoeba,
+    preflightReuseOnly,
     acquisitionOptions
   });
 }
@@ -283,6 +296,21 @@ export async function preparePrivateExternalTrainingData(options, dependencies =
     const reused = await loadCompletedTatoebaSummary(options, dependencies, audit);
     acquisition = reused.acquisition;
     auditResult = reused.auditResult;
+    if (options.preflightReuseOnly) {
+      return {
+        status: "reuse-preflight-passed",
+        acquisition: summarizeAcquisition(acquisition),
+        audit: {
+          status: auditResult.status,
+          totalRecords: auditResult.totalRecords,
+          issueCount: auditResult.issueCount ?? auditResult.issues?.length ?? 0,
+          fileCount: auditResult.fileCount
+        },
+        storage: storageSummary(options),
+        commonVoiceImportAllowed: true,
+        corpusMutationPerformed: false
+      };
+    }
   } else {
     acquisition = await acquire(options.acquisitionOptions, {
       fetchImpl: dependencies.fetchImpl,
@@ -437,8 +465,9 @@ export function usageText() {
     "  npm run prepare:external-training-data -- --languages=all --max-per-language=2000 --cc0-only",
     "  npm run prepare:external-training-data -- --output-root=/ruta/privada --languages=all --max-per-language=2000",
     "  npm run prepare:external-training-data -- --languages=all --max-per-language=4000 --reuse-existing-tatoeba --overwrite",
+    "  npm run prepare:external-training-data -- --reuse-existing-tatoeba --preflight-reuse-only",
     "Opciones: --languages=all|códigos, --max-per-language=N, --page-size=N, --delay-ms=N,",
-    "          --cc0-only, --overwrite, --resume, --reuse-existing-tatoeba, --output-root=RUTA, --dry-run, --help",
+    "          --cc0-only, --overwrite, --resume, --reuse-existing-tatoeba, --preflight-reuse-only, --output-root=RUTA, --dry-run, --help",
     "La salida predeterminada queda en data/external-corpus/acquired/, excluida de Git.",
     "El comando adquiere, audita, crea el manifiesto y comprueba el lector; no imprime textos ni entrena."
   ].join("\n");
@@ -456,7 +485,7 @@ async function main() {
     onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
   });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-  if (!["dry-run", "prepared-and-reader-verified"].includes(result.status)) {
+  if (!["dry-run", "reuse-preflight-passed", "prepared-and-reader-verified"].includes(result.status)) {
     process.exitCode = 1;
   }
 }

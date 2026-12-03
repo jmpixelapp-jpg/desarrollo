@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "AREA2-DATA101-ORIGINAL-CJK-RESIDUAL-SUPPLEMENT",
+  "createdAt": "2026-12-03",
+  "languageCount": 3,
+  "documentCount": 9,
+  "documentsPerLanguage": 3,
+  "languages": [
+    "zh",
+    "ja",
+    "th"
+  ],
+  "genreFamily": "literary-corpus",
+  "genre": "original-cjk-residual-narrative-1",
+  "composition": "Nine original three-paragraph narratives written directly in Chinese, Japanese and Thai, three per language; no common translated seed.",
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "creatorReference": "assistant:openai-gpt-6",
+    "origin": "project-created",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold",
+    "productIntakeEligible": false
+  },
+  "validation": {
+    "uniqueDocumentIds": true,
+    "uniqueSourceIds": true,
+    "uniqueTexts": true,
+    "threeDocumentsPerLanguage": true,
+    "threeParagraphsPerDocument": true,
+    "minimumLengthCodePoints": 300,
+    "duplicateCheckAgainstData30AndData92ToData100": true,
+    "fullAcquireSourceTextPassRequired": true
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started",
+  "corpusFiles": [
+    "data/original-written-cjk-residual-supplement-30/written-cjk-residual-supplement-data101.jsonl"
+  ]
+}

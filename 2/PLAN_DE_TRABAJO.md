@@ -1851,3 +1851,8 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - Ejecutar una preparación real únicamente cuando exista un subconjunto JSONL licenciado en `2/.private-training-corpus/`; no descargar el dataset completo ni versionar el texto.
 - El auditor en CI valida fixtures de recibo; la cobertura no se cuenta como adquirida hasta que se presente un recibo real local verificable.
 - No altera DATA-30, G-DATA-30/G-EXTRACT-30 ni habilita interpretación o runtime.
+
+
+### DATA-118 — estado técnico confirmado (3 de diciembre de 2026)
+
+La auditoría de recibos privados está implementada y CI pasó: Área 2 1.149/1.149; integración 2→3 16/16; transversal 23/23. Se validan subtotal por idioma/tag/licencia, atribución CC-BY/ODC, paths dentro de .private-training-corpus y mapping del catálogo (nb/nn → no). **Pendiente distinto:** ejecutar una importación real de un subconjunto JSONL con licencias por documento y aportar su recibo privado. No se descargó ni importó Common Corpus en esta entrega. DATA-30/gates/interpretación no cambian.

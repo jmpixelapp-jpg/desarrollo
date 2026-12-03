@@ -177,6 +177,9 @@ La API pública `processLanguageDocument(input)` se ejecutó con los **97 tags**
 
 El runtime propaga ahora la advertencia `unbalanced-bidi-controls:<nodeId>` al nivel del documento cuando la auditoría estructural encuentra controles bidi sin pareja. La prueba pública comprueba en Urdu un par LRI/PDI equilibrado y un RLI no cerrado, conservando el offset UTF-16 absoluto después de un emoji.
 
+En la actualización de seguridad posterior, el perfil también expone `overrideControlCount`, `overrideControls` y `omittedOverrideControls` para LRO/RLO. Así distingue un par estructuralmente equilibrado de una sobreescritura direccional explícita. La API pública preserva el span original; no calcula reordenación UBA.
+
+
 **CI Área 1:** [workflow #47056497086](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47056497086), commit `2e69426a653867a2fb6183788b0e12caa71c8672`: **success**, type-check/build PASS y **1.904/1.904 pruebas PASS**, 0 fallos. Incluye los tests 699 (97 tags) y 700 (bidi).
 
 Esta mejora no cierra RUNTIME-30. La segmentación sigue host-backed ICU/CLDR; detección automática, reglas propias de palabra/oración/abreviaturas, morfología, sintaxis, UAX #9 visual, validación regional competente y paridad Android WebView/Electron/macOS/Windows continúan pendientes.
@@ -446,7 +449,7 @@ Los casos nuevos validan recorridos técnicos y contratos de candidatos. No equi
 
 La ruta pública `processLanguageDocument(input)` reconoce ahora las marcas internas de las abreviaturas hebreas declaradas (`ד״ר`, `גב׳`, `עמ׳`). El perfil de puntuación registra U+05F3/U+05F4 como `pause-or-abbreviation` y conserva la clasificación de comas y terminadores reales. El segmentador ortográfico mantiene la marca dentro de la palabra cuando corresponde, sin normalizar ni editar el manuscrito.
 
-Versiones: runtime **0.4.4**, segmentación **0.3.6**, puntuación **0.2.4**. La optimización usa un inventario precomputado de marcadores por idioma y evita comprobar todas las abreviaturas contra cada signo de puntuación.
+Versiones: runtime **0.4.4**, segmentación **0.3.6**, puntuación **0.2.5**. La optimización usa un inventario precomputado de marcadores por idioma y evita comprobar todas las abreviaturas contra cada signo de puntuación.
 
 Regresión pública: `tests/runtime-abbreviation-regressions.test.mjs` procesa un documento hebreo con prefijo emoji, comprueba geresh/gershayim, offsets UTF-16, coma y dos oraciones reconstruidas literalmente. `tests/runtime-word-connectors.test.mjs` verifica además las palabras candidatas y la suite de documento actualiza la expectativa para contar las marcas internas más el punto opcional.
 
@@ -485,3 +488,11 @@ Los fixtures de API son sintéticos/contractuales, no aprobaciones de hablantes 
 La revisión `236d54bb3d2341d229c073596f135808999c4cf0` pasó [Área 1 #47205691979](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47205691979) y [Cross-area #47205691789](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47205691789), ambas en **success**. Área 1: type-check/build y **2.112/2.112 PASS**; Área 2: **1.167/1.167 PASS**; Área 3: **2.487/2.487 PASS**; integración real entre las tres áreas: **23/23 PASS**. Se ejecutó el test `RUNTIME-30 no mezcla las 67 variantes BCP 47 declaradas al usar léxicos exactos sin ICU`: cada tag regional aceptado atraviesa `processLanguageDocument` con su léxico asociado a la variante exacta e `Intl.Segmenter` desactivado.
 
 Esta evidencia comprueba el enrutamiento de locale, el recorrido del runtime propio y la preservación de texto/offsets para los 67 tags catalogados. No valida que esas variantes sean dialectos equivalentes ni constituye revisión nativa/gold, corpus real, ni aprobación lingüística de las muestras. Los paquetes léxicos AI-assisted mantienen su estado `pending-native-speaker-review` y no se promovieron al runtime.
+
+
+## Seguridad de offsets y controles direccionales — 2026-12-03
+
+- `analyzeLanguagePunctuation` rechaza `startUtf16 + text.length` cuando supera `Number.MAX_SAFE_INTEGER`, con `source-offset-overflow`; el bloque vacío en el extremo seguro sigue siendo válido.
+- `profileUnicodeScriptAndDirection` avanza a motor **0.2.0** y distingue LRO/RLO de los errores de balance. Se retienen hasta 256 spans y se informa cuántos controles adicionales se omitieron.
+- Las pruebas unitarias verifican overflow, RTL/LTR override, offsets absolutos y límite de memoria; una prueba del runtime público y otra de integración comprueban propagación en documentos.
+- Esta auditoría es una señal de seguridad estructural, no una implementación UBA ni un veredicto de contenido malicioso.

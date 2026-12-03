@@ -68,7 +68,7 @@ export function traceNarrativeReferenceRelationsAcrossEvents(input:{
  if(!story||!relations||!cycles||story.version!=="0.1.0"||relations.version!=="0.1.0"||cycles.version!=="0.1.0"||!Array.isArray(story.events)||!Array.isArray(story.characterImpacts)||!Array.isArray(relations.comparisons)||!Array.isArray(cycles.cycles))throw new TypeError("Se requieren informes compatibles de storyline, relaciones y ciclos.");
  if(!canonicalId(story.projectId)||story.projectId!==relations.projectId||story.projectId!==cycles.projectId)throw new RangeError("Los informes deben pertenecer al mismo proyecto.");
  const eventIds=new Set<string>();
- for(const e of story.events){if(!e||!canonicalId(e.eventId)||eventIds.has(e.eventId)||!validEvidence(e.evidence,story.projectId)||!canonicalList(e.cooccurringEntityIds))throw new TypeError("Evento storyline inválido o duplicado.");eventIds.add(e.eventId);}
+ for(const e of story.events){if(!e||!canonicalId(e.eventId)||eventIds.has(e.eventId)||!validEvidence(e.evidence,story.projectId)||!Array.isArray(e.cooccurringEntityIds)||!e.cooccurringEntityIds.every(canonicalId))throw new TypeError("Evento storyline inválido o duplicado.");eventIds.add(e.eventId);}
  const impactIds=new Set<string>();
  const eventsByEntity=new Map<string,StorylineEventNode[]>();
  for(const event of story.events)for(const entityId of new Set<string>(event.cooccurringEntityIds)){const bucket=eventsByEntity.get(entityId)??[];bucket.push(event);eventsByEntity.set(entityId,bucket);}

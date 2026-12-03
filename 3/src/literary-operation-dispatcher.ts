@@ -32,7 +32,8 @@ export const LITERARY_OPERATION_IDS = Object.freeze([
   "character-conflict-interaction-audit",
   "character-consequence-propagation-audit",
   "narrative-thread-impact-audit",
-  "narrative-global-coherence-audit"
+  "narrative-global-coherence-audit",
+  "multilingual-document-understanding"
 ] as const);
 
 export type LiteraryOperationId = typeof LITERARY_OPERATION_IDS[number];

@@ -234,6 +234,10 @@ test("full document understanding joins explicit Folder 2 entity mentions withou
   assert.equal(result.data.data.upstreamEntityMentions.recurrence.recurringEntities.length, 1);
   assert.equal(result.data.data.upstreamEntityMentions.recurrence.recurringEntities[0].entityId, "mara");
   assert.equal(result.data.data.upstreamEntityMentions.recurrence.recurringEntities[0].occurrenceCount, 2);
+  assert.ok(result.data.data.eventEntityLinks.links.some(link =>
+    link.entityId === "mara" && link.annotationOrigin === "upstream-extractor"
+  ));
+  assert.ok(result.data.data.eventContextGraph.upstreamEntityCooccurrenceCount >= 2);
   assert.ok(result.data.data.upstreamEntityMentions.recurrence.recurringEntities[0].evidence.every(item =>
     document.text.slice(item.start,item.end) === item.excerpt
   ));

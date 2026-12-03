@@ -777,3 +777,40 @@ test("léxico propio aprobado se aplica en los 30 idiomas base con locale exacto
     assert.equal(result.segments.map(piece => piece.text).join(""), text, language.tag);
   }
 });
+
+
+test("léxico aprobado cubre exactamente las 97 etiquetas permitidas", () => {
+  const supportedTags = LANGUAGE_CATALOG.flatMap(entry => [entry.tag, ...entry.variants]);
+  assert.equal(LANGUAGE_CATALOG.length, 30);
+  assert.equal(supportedTags.length, 97);
+  assert.equal(new Set(supportedTags.map(tag => tag.toLowerCase())).size, 97);
+
+  for (const tag of supportedTags) {
+    const resolved = resolveLanguageTag(tag);
+    assert.equal(resolved.status, "catalogued", tag);
+    const text = "alpha beta";
+    const entry = approvedLexiconEntry({
+      languageTag: resolved.baseLanguage,
+      variantTag: resolved.canonicalTag,
+      lemma: "alpha",
+      id: resolved.canonicalTag + "-approved-lexicon"
+    });
+    const result = segmentLanguageText(base({
+      text,
+      languageTag: resolved.canonicalTag,
+      approvedLexiconEntries: [entry]
+    }));
+    assert.equal(result.status, "complete", tag);
+    assert.equal(result.segmenter, "project-owned", tag);
+    assert.deepEqual(
+      result.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+      ["alpha"],
+      tag
+    );
+    assert.ok(
+      result.segments.some(piece => piece.kind === "other" && piece.text === "beta"),
+      tag + ": unknown token stays unclassified"
+    );
+    assert.equal(result.segments.map(piece => piece.text).join(""), text, tag);
+  }
+});

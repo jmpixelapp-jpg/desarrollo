@@ -75,3 +75,17 @@ Estas reglas siguen siendo candidatas, basadas en el contexto inmediato de dígi
 El commit `0a0298b3a63ee93c3391644cd096205fccea5adb` pasó el workflow [Cross-area contract integration #47039021369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021369): build/typecheck de las tres áreas, Área 1 **1.852/1.852**, Área 2 **1.090/1.090**, Área 3 **2.303/2.303** e integración real **23/23**, todo en success.
 
 El resultado acredita el contrato técnico integrado del nuevo punto de entrada y señales de puntuación candidatas; no acredita RUNTIME-30 completo ni calidad lingüística humana. El estado actualizado separa el UAX #29 propio, la segmentación ortográfica propia con fallback acotado, y los límites candidatos de oración. Se mantienen las brechas de revisión humana/gold, reglas morfológicas/sintácticas, variantes regionales independientes, bidi visual y evaluación multiplataforma.
+
+
+## LNG-004B — Unicode Full Case Folding 18.0.0 (2026-12-03)
+
+Se incorporó plegado Unicode completo, propio y determinista para claves léxicas:
+
+- `src/unicode-case-fold.ts` aplica los mapeos completos C/F del UCD 18.0.0 y los dos overrides T para turco. Las 1.606 correspondencias y ambos overrides se generan desde `data/reference/ucd/18.0.0/CaseFolding.txt` ya versionado, mediante `scripts/generate-unicode-case-fold-data.mjs`. Las tablas y cada fila están congeladas en runtime; `npm run verify:unicode-case-fold` verifica generación reproducible, build y pruebas.
+- `src/language-segmenter.ts` usa las claves plegadas al crear y recorrer el trie de lemas aprobados. Expansiones como `ß → ss` y `ﬃ → ffi` se recorren por unidades internas, pero los terminales solo se aceptan al final del grafema fuente. Texto, grafía y offsets UTF-16 permanecen literales.
+- Regresiones: 1.606 mapeos C/F, dos overrides T, Straße/STRASSE, ẞ, ligaduras, equivalencia NFC, sigma griega, I/ı e İ/i turcas, duplicados plegados y bloques de documentos con locales alemán/turco.
+- Se probaron los 30 idiomas base con `Intl.Segmenter` desactivado: primero en el segmentador y después en la API pública `processLanguageDocument`, utilizando un léxico aprobado de prueba por locale.
+
+**CI Área 1:** [workflow #47205257401](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47205257401), commit `a1a918b5b583396f7e18db50bd258a3069651b11`: type-check/build success, **2.111/2.111 pruebas**, benchmarks y auditoría/preflight de Área 1 success. La integración cruzada de este mismo commit se valida por separado.
+
+**Alcance:** esto cierra una brecha de comparación/case folding, no RUNTIME-30. Los 30 casos de esta regresión son fixtures de prueba con lexicón explícito; no demuestran adquisición de textos reales, revisión nativa/gold, cobertura de 97 variantes, morfología/sintaxis, detección automática calibrada, bidi visual ni paridad Android WebView/Electron/Windows/macOS.

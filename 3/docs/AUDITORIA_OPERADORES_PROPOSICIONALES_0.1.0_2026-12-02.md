@@ -36,3 +36,8 @@ Estas pruebas verifican la conservación del estado `lexical-candidate` y de la 
 - Francés: `n'importe` / `n’importe` — la secuencia elidida no es el clítico negativo `ne`; el detector excluye formas indefinidas reconocibles (`n'importe quoi`, `n’importe lequel`, `n'importe où`) para reducir falsos positivos, pero conserva `n'` en usos verbales como `Il n'importe pas`.
 
 La exclusión de `n'importe` depende de una lista acotada de continuaciones indefinidas; no equivale a un análisis morfológico general del francés ni resuelve otros homógrafos.
+
+
+## Marcadores concesivos que contienen una forma negativa
+
+El detector marca como posible uso discursivo, sin cambiar el estado `lexical-candidate`, los conectores iniciales españoles `No obstante` y portugueses `Não obstante`. Esta señal es una heurística acotada de inicio de segmento; no identifica automáticamente todos los conectores, no determina relaciones discursivas y no prueba que cada `no/não` sea no negativo en cualquier posición.

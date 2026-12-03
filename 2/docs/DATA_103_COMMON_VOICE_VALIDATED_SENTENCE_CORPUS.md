@@ -61,11 +61,14 @@ Comando:
 npm --prefix 2 run extract:common-voice-text -- --archive ./common-voice-ur.tar.gz --language ur --dataset-version v27.0
 ```
 
-El TSV resultante queda bajo:
+El TSV resultante y su manifiesto privado quedan bajo:
 
 ```
 2/.private-training-corpus/mozilla-common-voice/source-v27.0/ur/validated_sentences.tsv
+2/.private-training-corpus/mozilla-common-voice/source-v27.0/ur/extraction-report.json
 ```
+
+El manifiesto conserva hash SHA-256 del paquete original y del TSV extraído, byte lengths, entrada tar seleccionada, locale y release, y estados `audioExtracted:false` y `speakerMetadataExtracted:false`. No guarda la ruta original completa del paquete.
 
 Repite la operación por cada locale exacto que vayas a incorporar. No cambies el nombre del locale para representar una variante regional que el archive no declare. El extractor registra el hash SHA-256 y exige que la entrada tar sea un archivo regular bajo la carpeta del locale; rechaza symlinks/rutas inseguras, archivos duplicados y sobrescrituras. El extractor no descarga paquetes ni evita la aceptación de términos requerida por Mozilla Data Collective.
 
@@ -103,4 +106,4 @@ La suite `tests/external-training-corpus.test.mjs` cubre:
 - No elevar G-DATA-30/G-EXTRACT-30, no modificar DATA-30, no iniciar interpretación y no tocar las carpetas 1/ o 3/.
 
 
-El extractor streaming `scripts/extract-common-voice-text-archive.mjs` tiene pruebas en `tests/common-voice-text-archive-extractor.test.mjs`: solo conserva el TSV, descarta un miembro de audio de fixture, rechaza locales equivocados y rechaza path traversal. Los archivos de entrada quedan a cargo del operador y no se copian a Git.
+El extractor streaming `scripts/extract-common-voice-text-archive.mjs` tiene pruebas en `tests/common-voice-text-archive-extractor.test.mjs`: conserva solo el TSV y un manifiesto privado, descarta un miembro de audio de fixture, rechaza locales equivocados y path traversal, y comprueba hashes de entrada/salida. Los archivos de entrada quedan a cargo del operador y no se copian a Git.

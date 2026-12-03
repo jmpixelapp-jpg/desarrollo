@@ -72,9 +72,9 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
   concordance.counts.sameRoleLabels!==concordance.concordances.filter(c=>c.roleLabelComparison==="same-label").length||
   concordance.counts.differentRoleLabels!==concordance.concordances.filter(c=>c.roleLabelComparison==="different-label").length||
   concordance.counts.syntheticConcordances!==concordance.concordances.filter(c=>c.annotationOrigins?.includes("synthetic-test")).length||
-  concordance.counts.humanAuthoredConcordances!==concordance.concordances.filter(c=>Array.isArray(c.annotationOrigins)&&c.annotationOrigins.length>0&&c.annotationOrigins.every(o=>o==="human-authored")).length||
+  concordance.counts.humanAuthoredConcordances!==concordance.concordances.filter(c=>Array.isArray(c.annotationOrigins)&&c.annotationOrigins.length>0&&c.annotationOrigins.every((o:unknown)=>o==="human-authored")).length||
   frames.counts.propositions!==frames.propositions.length||
-  frames.counts.expressedParticipants!==frames.propositions.reduce((n,p)=>n+p.frame.participants.filter(x=>x.expressionStatus==="expressed").length,0)||
+  frames.counts.expressedParticipants!==frames.propositions.reduce((n,p)=>n+p.frame.participants.filter((x:{readonly expressionStatus:string})=>x.expressionStatus==="expressed").length,0)||
   frames.counts.operatorPairs!==frames.propositions.reduce((n,p)=>n+(Array.isArray(p.operatorPairs)?p.operatorPairs.length:0),0)||
   frames.counts.propositionsWithOperatorPairs!==frames.propositions.filter(p=>Array.isArray(p.operatorPairs)&&p.operatorPairs.length>0).length)
   throw new RangeError("Los contadores de los informes no coinciden con sus anotaciones concretas.");

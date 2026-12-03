@@ -1575,3 +1575,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Separa el orden de presentación del lote de la cronología de la historia; no deduce causas ni identidad por coincidencia de texto.
 - Añade pruebas para continuidad entre capítulos, ambigüedad, proyectos multilingües, IDs duplicados y evidencia de otra revisión.
 - Estado: código y pruebas añadidos; validación CI de la revisión actual pendiente. Los IDs de entidad se consideran upstream y no se certifica correferencia humana.
+
+
+## 2026-12-03 — atribución contextual de diálogos y cruce pronominal
+
+- Se incorporaron al informe de documento los candidatos de hablante calculados a partir de menciones de personaje upstream, verbos de habla y citas dentro de una misma oración.
+- Se conectó la comparación con antecedentes pronominales adaptados de Área 2 cuando el consumidor los suministra; se registra concordancia o discrepancia contextual sin resolver la referencia.
+- Las menciones ambiguas permanecen ambiguas; las atribuciones de hablante y los antecedentes conservan `not-confirmed`.
+- Pruebas nuevas cubren atribución contextual de «Ana dijo: “Yo volveré”» y conservación de ambigüedad.
+- Estado: implementación y pruebas añadidas; pendiente CI de la nueva revisión. No se afirma resolución de hablantes, correferencia ni comprensión pragmática general.

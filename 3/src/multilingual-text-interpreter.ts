@@ -229,14 +229,33 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    const absoluteStart=sentence.start+(match.index??0);
    const absoluteEnd=absoluteStart+match[0].length;
    const connector=connectors.find(x=>x.value===match[0].toLocaleLowerCase("und"));
-   if(connector&&ordered.some(x=>x.predicateEvidence.end<=absoluteStart)&&ordered.some(x=>x.predicateEvidence.start>=absoluteEnd)){
+   if(connector&&!(clauses.length>0&&clauses[0]!.connective?.start===absoluteStart)&&ordered.some(x=>x.predicateEvidence.end<=absoluteStart)&&ordered.some(x=>x.predicateEvidence.start>=absoluteEnd)){
     boundaries.push({start:absoluteStart,end:absoluteEnd,relation:connector.relation});
    }
   }
   const clauses:{start:number;end:number;relation:"independent"|"coordinated"|"subordinate";connective?:{start:number;end:number}}[]=[];
+  const leadingPattern=new RegExp("^\\\\s*(?:"+subordinates[language].map(value=>value.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\  const clauses:{start:number;end:number;relation:"independent"|"coordinated"|"subordinate";connective?:{start:number;end:number}}[]=[];
+  let clauseStart=sentence.start;
+  let nextRelation:"independent"|"coordinated"|"subordinate"="independent";
+  let connective:{start:number;end:number}|undefined;")).join("|")+")\\\\b","iu");
+  const leadingMatch=snapshot.text.slice(sentence.start,sentence.end).match(leadingPattern);
   let clauseStart=sentence.start;
   let nextRelation:"independent"|"coordinated"|"subordinate"="independent";
   let connective:{start:number;end:number}|undefined;
+  if(leadingMatch){
+   const leadingConnectorStart=sentence.start+leadingMatch[0].search(/\\\\S/u);
+   const leadingConnectorEnd=sentence.start+leadingMatch[0].length;
+   const comma=snapshot.text.indexOf(",",leadingConnectorEnd);
+   if(comma>=leadingConnectorEnd&&comma<sentence.end&&
+      ordered.some(x=>x.predicateEvidence.start>=leadingConnectorEnd&&x.predicateEvidence.end<=comma)&&
+      ordered.some(x=>x.predicateEvidence.start>comma)){
+    let subordinateEnd=comma;
+    while(subordinateEnd>sentence.start&&/\\\\s/u.test(snapshot.text[subordinateEnd-1]!))subordinateEnd--;
+    clauses.push({start:sentence.start,end:subordinateEnd,relation:"subordinate",connective:{start:leadingConnectorStart,end:leadingConnectorEnd}});
+    clauseStart=comma+1;
+    while(clauseStart<sentence.end&&/\\\\s/u.test(snapshot.text[clauseStart]!))clauseStart++;
+   }
+  }
   for(const boundary of boundaries){
    let leftEnd=boundary.start;
    while(leftEnd>clauseStart&&/\s/u.test(snapshot.text[leftEnd-1]!))leftEnd--;
@@ -287,7 +306,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    doSupportAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate").length,
    propositionCandidates:propositionCandidates.length,ambiguousPropositions:propositionCandidates.filter(x=>x.status==="ambiguous").length}),
   coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators",
-  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición en inglés, español y portugués, y candidatos franceses limitados a inventarios finitos de verbos/modales y a la negación ne...pas. La segmentación cubre conjunciones coordinantes y subordinantes pospuestos enumerados, con candidatos verbales a ambos lados; no resuelve subordinadas antepuestas ni conectores pluriverbales distintos de parce que/bien que.",
+  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición en inglés, español y portugués, y candidatos franceses limitados a inventarios finitos de verbos/modales y a la negación ne...pas. La segmentación cubre conjunciones coordinantes y subordinantes pospuestos enumerados, con candidatos verbales a ambos lados; reconoce subordinadas antepuestas solo con conector al inicio, coma y candidatos verbales a ambos lados; no resuelve otros patrones antepuestos ni conectores pluriverbales distintos de parce que/bien que.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",
    "Los idiomas distintos de inglés, español, portugués y francés se rechazan explícitamente en lugar de fingir cobertura; francés solo tiene las reglas ne...pas y coordinación enumerada descritas."])});

@@ -185,7 +185,9 @@ export async function importCommonVoiceBatch(options, dependencies = {}) {
   if (!options || options.help || !options.manifestPath) {
     throw new TypeError("Se requieren opciones válidas de importación por lote.");
   }
-  const manifestPath = assertPrivateInputPath(options.manifestPath, "El manifiesto batch");
+  const declaredManifestPath = assertPrivateInputPath(options.manifestPath, "El manifiesto batch");
+  const manifestPath = await realpath(declaredManifestPath);
+  assertPrivateInputPath(manifestPath, "La ruta física del manifiesto batch");
   const outputDirectory = path.resolve(options.outputDirectory ?? DEFAULT_OUTPUT_DIRECTORY);
   if (isPathWithin(REPOSITORY_ROOT, outputDirectory) &&
       !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, outputDirectory)) {
@@ -199,7 +201,6 @@ export async function importCommonVoiceBatch(options, dependencies = {}) {
   // Resolve symlinks during preflight so a private-looking symlink cannot
   // redirect writes into a versioned directory or read a tracked input file.
   const resolvedAcquiredDirectory = await realpath(PRIVATE_ACQUIRED_DIRECTORY).catch(() => PRIVATE_ACQUIRED_DIRECTORY);
-  const resolvedOutputParent = path.dirname(outputDirectory);
   await mkdir(outputDirectory, { recursive: true });
   const resolvedOutputDirectory = await realpath(outputDirectory);
   if (isPathWithin(REPOSITORY_ROOT, resolvedOutputDirectory) &&

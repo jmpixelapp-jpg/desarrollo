@@ -353,3 +353,27 @@ test("el cargador acepta una vista Uint8Array válida de otro realm", async () =
   assert.equal(result.entryCount, 16);
   assert.equal(result.resourceIntegrity[0].actualSha256, item.sha256);
 });
+
+
+test("el cargador devuelve rejected ante getters y proxies hostiles", async () => {
+  const getterInput = {
+    manifest: packageManifest([]),
+    languageTag: "de-DE",
+    assets: []
+  };
+  Object.defineProperty(getterInput, "manifest", {
+    enumerable: true,
+    get() { throw new Error("private manifest accessor"); }
+  });
+  const getterResult = await loadApprovedLanguageLexiconFromPackage(getterInput);
+  assert.equal(getterResult.status, "rejected");
+  assert.equal(getterResult.error.code, "lexicon-package-processing-failed");
+  assert.equal(getterResult.error.message.includes("private manifest accessor"), false);
+
+  const proxy = new Proxy({}, {
+    ownKeys() { throw new Error("proxy trap"); }
+  });
+  const proxyResult = await loadApprovedLanguageLexiconFromPackage(proxy);
+  assert.equal(proxyResult.status, "rejected");
+  assert.equal(proxyResult.error.code, "lexicon-package-processing-failed");
+});

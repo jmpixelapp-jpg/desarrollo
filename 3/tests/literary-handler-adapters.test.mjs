@@ -1358,7 +1358,7 @@ test("full document understanding consumes explicit object event batches and sur
     createSnapshotLiteraryHandlerRegistry(),
     {documentProvider:providerFor([document])}
   );
-  assert.equal(result.status,"completed");
+  assert.equal(result.status,"completed",result.error?.message ?? JSON.stringify(result));
   const audit=result.data.data.upstreamObjectEvents;
   assert.equal(audit.indexedEvents,2);
   assert.equal(audit.indexedObjects,1);

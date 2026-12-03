@@ -10,7 +10,8 @@ import {
   scoreCharacterNgramProfileEvidence,
   scoreCharacterNgramProfileJsonEvidence,
   sha256Utf8
-} from "../dist/character-ngram-profile-evidence.js";
+} from "../dist/index.js";
+import { LANGUAGE_CATALOG } from "../dist/language-catalog.js";
 
 const TRAINING_ROWS = [
   ["en", "eng", "the quiet garden glows beside an old stone wall"],
@@ -50,6 +51,26 @@ function makeProfile() {
     .update(JSON.stringify(profile, null, 2) + "\n", "utf8")
     .digest("hex");
   return { profile, profileSha256 };
+}
+
+function makeFullCoverageProfile() {
+  assert.equal(LANGUAGE_CATALOG.length, 30);
+  const accumulator = createCharacterNgramAccumulator();
+  for (const language of LANGUAGE_CATALOG) {
+    addCharacterNgramRecord(accumulator, {
+      languageBase: language.tag,
+      sourceLanguageCode: "eng",
+      text: "synthetic coverage fixture for " + language.tag,
+      source: "synthetic-contract-fixture",
+      license: "CC0 1.0"
+    });
+  }
+  const profile = finalizeCharacterNgramModel(accumulator, {
+    alpha: 0.1,
+    manifestSha256: "b".repeat(64)
+  });
+  const profileJson = JSON.stringify(profile, null, 2) + "\n";
+  return { profile, profileJson, profileSha256: sha256Utf8(profileJson) };
 }
 
 function makeInput(profile, profileSha256, text, overrides = {}) {
@@ -289,4 +310,31 @@ test("rejects non-canonical but self-hashed profile JSON", () => {
   });
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "profile-json-not-canonical");
+});
+
+test("perfil completo de 30 idiomas devuelve cobertura técnica complete sin asignar idioma", () => {
+  const { profile, profileJson, profileSha256 } = makeFullCoverageProfile();
+  const result = scoreCharacterNgramProfileJsonEvidence({
+    projectId: "ngram-full-coverage-project",
+    documentId: "ngram-full-coverage-document",
+    revision: 2,
+    blockId: "all-30-block",
+    startUtf16: 14,
+    text: "the quiet garden glows beside an old stone wall",
+    profileJson,
+    profileSha256
+  });
+
+  assert.equal(result.status, "complete");
+  assert.equal(result.profile.languageCount, 30);
+  assert.equal(result.scoring.profileCoversAllCataloguedLanguages, true);
+  assert.equal(result.scoring.sampled, false);
+  assert.equal(result.candidates.length, 30);
+  assert.equal(new Set(result.candidates.map(candidate => candidate.baseLanguage)).size, 30);
+  assert.equal(result.language.tag, "und");
+  assert.equal(result.language.status, "undetermined");
+  assert.equal(result.scoring.calibrated, false);
+  assert.equal(result.scoring.probabilitiesProduced, false);
+  assert.equal(result.scoring.languageAssignmentProduced, false);
+  assert.equal(result.privacy.sourceTextStored, false);
 });

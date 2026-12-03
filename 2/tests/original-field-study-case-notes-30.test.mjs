@@ -26,6 +26,11 @@ test("DATA-100 contiene 97 notas de caso originales de tres párrafos en 30 idio
   const target=targets.get(record.variantTag);
   assert.ok(target,record.variantTag);
   assert.equal(record.baseLanguage,target.baseLanguage);
+  assert.equal(typeof record.documentId,"string");
+  assert.ok(record.documentId.trim().length>0);
+  assert.equal(typeof record.sourceId,"string");
+  assert.ok(record.sourceId.trim().length>0);
+  assert.ok(Number.isSafeInteger(record.revision)&&record.revision>=1);
   assert.ok(typeof record.scriptTag==="string"&&record.scriptTag.length>0);
   assert.ok(record.direction==="ltr"||record.direction==="rtl");
   assert.equal(record.datasetId,"AREA2-DATA100-ORIGINAL-FIELD-STUDY-CASE-NOTES");

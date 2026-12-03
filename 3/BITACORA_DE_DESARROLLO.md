@@ -2131,3 +2131,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se cerró una ruta de entrada no acotada: el puente proposición-entidad ahora valida que el inventario de nodos del grafo sea una lista y no supere 20.000 IDs antes de construir el Set.
 - Se sustituyó localeCompare por orden ordinal estable al ordenar contextos de entidad y enlaces entidad-dependencia, evitando resultados dependientes de la configuración regional del entorno.
 - Se añadieron regresiones para inventarios excesivos y orden reproducible de identificadores. Pruebas añadidas, pendientes de ejecución.
+
+### 2026-12-03 — límites de entrada en la auditoría de marcos predicativos
+
+- La auditoría base de marcos predicativos no tenía presupuesto explícito para cantidad de snapshots, tamaño de documento, número de marcos ni total de participantes, aunque módulos posteriores sí imponían límites.
+- Se fijaron límites coherentes con el resto de la tubería: 5.000 snapshots, 2.000.000 unidades UTF-16 por documento, 20.000 marcos y 100.000 participantes agregados.
+- Se añadieron pruebas para los cuatro límites. La validación de offsets Unicode ya existente se conserva. Pruebas añadidas, pendientes de ejecución.

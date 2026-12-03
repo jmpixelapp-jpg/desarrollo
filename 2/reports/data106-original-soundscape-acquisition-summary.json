@@ -1,0 +1,285 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA106-SOUNDSCAPE-97-ACQUISITION",
+  "datasetId": "AREA2-DATA106-ORIGINAL-SOUNDSCAPE-FIELD-NOTES-30-97",
+  "status": "acquisition-complete",
+  "workflow": {
+    "area23RunId": 47055885876,
+    "crossAreaRunId": 47055885927,
+    "area2Tests": 1117,
+    "area2Passed": 1117,
+    "area2Failed": 0,
+    "area3Tests": 2303,
+    "area3Passed": 2303,
+    "area3Failed": 0,
+    "area2To3IntegrationTests": 16,
+    "area2To3IntegrationPassed": 16,
+    "crossArea1To2To3": "success"
+  },
+  "languageCount": 30,
+  "targetTagCount": 97,
+  "baseDocumentCount": 30,
+  "regionalVariantDocumentCount": 67,
+  "documentCount": 97,
+  "completeDocuments": 97,
+  "partialDocuments": 0,
+  "uniqueDocumentIds": 97,
+  "uniqueSourceIds": 97,
+  "uniqueTexts": 97,
+  "priorDocumentCount": 2959,
+  "deduplicatedAgainst": "DATA-30 and DATA-92–DATA-105",
+  "scriptMismatches": 0,
+  "directionMismatches": 0,
+  "acquisitionSignals": {
+    "codePoints": 46337,
+    "graphemeClusters": 44254,
+    "textUnits": 14854,
+    "unresolvedGraphemes": 2011,
+    "unresolvedGraphemeRate": 0.04544,
+    "unresolvedByLanguage": {
+      "zh": 1214,
+      "ja": 244,
+      "th": 553
+    }
+  },
+  "languages": [
+    {
+      "language": "en",
+      "documents": 5,
+      "completeDocuments": 5,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "zh",
+      "documents": 9,
+      "completeDocuments": 9,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 1214
+    },
+    {
+      "language": "es",
+      "documents": 5,
+      "completeDocuments": 5,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "fr",
+      "documents": 4,
+      "completeDocuments": 4,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "de",
+      "documents": 4,
+      "completeDocuments": 4,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ru",
+      "documents": 3,
+      "completeDocuments": 3,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ja",
+      "documents": 2,
+      "completeDocuments": 2,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 244
+    },
+    {
+      "language": "pt",
+      "documents": 3,
+      "completeDocuments": 3,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "it",
+      "documents": 3,
+      "completeDocuments": 3,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ar",
+      "documents": 5,
+      "completeDocuments": 5,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ko",
+      "documents": 3,
+      "completeDocuments": 3,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "nl",
+      "documents": 3,
+      "completeDocuments": 3,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "hi",
+      "documents": 2,
+      "completeDocuments": 2,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "bn",
+      "documents": 3,
+      "completeDocuments": 3,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ur",
+      "documents": 3,
+      "completeDocuments": 3,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "tr",
+      "documents": 2,
+      "completeDocuments": 2,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "pl",
+      "documents": 2,
+      "completeDocuments": 2,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "sv",
+      "documents": 3,
+      "completeDocuments": 3,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "fa",
+      "documents": 3,
+      "completeDocuments": 3,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "id",
+      "documents": 2,
+      "completeDocuments": 2,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "vi",
+      "documents": 2,
+      "completeDocuments": 2,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "el",
+      "documents": 3,
+      "completeDocuments": 3,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "he",
+      "documents": 2,
+      "completeDocuments": 2,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "uk",
+      "documents": 2,
+      "completeDocuments": 2,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ro",
+      "documents": 3,
+      "completeDocuments": 3,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "cs",
+      "documents": 2,
+      "completeDocuments": 2,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "th",
+      "documents": 2,
+      "completeDocuments": 2,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 553
+    },
+    {
+      "language": "da",
+      "documents": 2,
+      "completeDocuments": 2,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "no",
+      "documents": 6,
+      "completeDocuments": 6,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ta",
+      "documents": 4,
+      "completeDocuments": 4,
+      "partialDocuments": 0,
+      "unresolvedGraphemes": 0
+    }
+  ],
+  "cjkMiner": {
+    "status": "passed",
+    "sourceDocuments": 425,
+    "documentsByLanguage": {
+      "zh": 291,
+      "ja": 67,
+      "th": 67
+    },
+    "automaticLexiconInsertion": false,
+    "manualReviewRequired": true
+  },
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold",
+    "productIntakeEligible": false,
+    "nativeSpeakerReviewed": false
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sourceSurfacesIncluded": false,
+    "documentIdsIncluded": false,
+    "individualTextHashesIncluded": false
+  },
+  "gateEffect": "none",
+  "data30InventoryEffect": "none",
+  "interpretation": "not-started"
+}

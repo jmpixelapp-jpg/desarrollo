@@ -7,7 +7,6 @@
 - [Índice operativo](INDICE_OPERATIVO.md)
 - [Mandato de trabajo](INSTRUCCIONES_IA.md)
 - [Plan y criterios de aceptación](PLAN_DE_TRABAJO.md)
-- [DATA-131: auditoría de integridad literal de unidades y spans 30/97](docs/DATA_131_SOURCE_UNIT_INTEGRITY_AUDIT.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)
@@ -50,6 +49,8 @@
 - [DATA-126/127: evidencia Common Voice v27 y candidatos excluidos](docs/DATA_126_COMMON_VOICE_27_RELEASE_AVAILABILITY.md)
 - [DATA-128: snapshot CI de adquisición DATA-30 por idioma](docs/DATA_128_DATA30_ACQUISITION_CI_SNAPSHOT_2026-12-03.md)
 - [DATA-129: desglose CI DATA-30 de los 97 tags](docs/DATA_128_DATA30_ACQUISITION_CI_SNAPSHOT_2026-12-03.md#data-129--desglose-completo-por-los-97-tags)
+- [DATA-130: matriz de cobertura de fuentes por idioma y tag](docs/DATA_130_EXTERNAL_SOURCE_COVERAGE_MATRIX_30_97.md)
+- [DATA-131: auditoría de integridad literal de unidades y spans 30/97](docs/DATA_131_SOURCE_UNIT_INTEGRITY_AUDIT.md)
 - [DATA-128: informe JSON agregado de adquisición](reports/data30-acquisition-ci-2026-12-03.json)
 
 ## DATA-114 — cola de revisión CJK por tag integrada

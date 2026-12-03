@@ -80,6 +80,6 @@ test("keeps exact-span duplicate frame participants ambiguous instead of selecti
  const r=input();r.propositionFrames.propositions[0].frame.participants.push({...frameParticipant,participantId:"frame-p-duplicate"});r.propositionFrames.counts.expressedParticipants=2;
  const out=compareMultilingualEventFrameParticipants(r);
  assert.equal(out.counts.concordances,0);
- assert.deepEqual(out.unmatchedFrameParticipantIds,["frame-p1","frame-p-duplicate"]);
+ assert.deepEqual(out.unmatchedFrameParticipantIds,["frame-p-duplicate","frame-p1"]);
  assert.deepEqual(out.ambiguousEventIds,["evt1"]);
 });

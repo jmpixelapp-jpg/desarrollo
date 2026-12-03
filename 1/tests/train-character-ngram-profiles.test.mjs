@@ -11,6 +11,7 @@ import {
   createCharacterNgramAccumulator,
   finalizeCharacterNgramModel,
   parseCharacterNgramTrainingOptions,
+  normalizeCharacterModelText,
   scoreTextWithCharacterNgramProfile,
   trainCharacterNgramProfiles
 } from "../scripts/train-character-ngram-profiles.mjs";
@@ -30,6 +31,13 @@ function makeRecord(languageBase, sourceLanguageCode, text) {
     split: "train"
   };
 }
+
+test("normaliza mayúsculas con reglas de locale para preservar la ortografía turca y azerí", () => {
+  assert.equal(normalizeCharacterModelText("I İ", "tr"), "ı i");
+  assert.equal(normalizeCharacterModelText("I İ", "az"), "ı i");
+  assert.equal(normalizeCharacterModelText("ΟΣ", "el"), "ος");
+  assert.throws(() => normalizeCharacterModelText("Texto", "not-a-language"), /languageBase/u);
+});
 
 test("entrena perfiles por idioma con n-gramas hasheados y sin guardar frases", async () => {
   const outputRoot = await mkdtemp(path.join(os.tmpdir(), "character-ngram-model-"));

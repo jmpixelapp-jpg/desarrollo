@@ -667,3 +667,31 @@ test("does not infer a subordinate relation without recognized predicate candida
  assert.equal(r.propositionCandidates[0].clauseRelation,"independent");
  assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana trabaja porque mañana");
 });
+
+test("segments French multiword causal and concessive subordinators with exact connective spans",()=>{
+ const cases=[
+  ["Elle vient parce que Marie arrive.",["Elle vient","Marie arrive"],"parce que"],
+  ["Elle vient bien que Marie arrive.",["Elle vient","Marie arrive"],"bien que"]
+ ];
+ for(const [text,expected,connector] of cases){
+  const r=interpretMultilingualText(snap(text,"fr"));
+  assert.deepEqual(r.propositionCandidates.map(x=>x.sentenceEvidence.excerpt),expected,text);
+  assert.deepEqual(r.propositionCandidates.map(x=>x.clauseRelation),["independent","subordinate"],text);
+  const evidence=r.propositionCandidates[1].connectiveEvidence;
+  assert.equal(evidence.excerpt,connector,text);
+  assert.equal(text.slice(evidence.start,evidence.end),connector,text);
+  for(const p of r.propositionCandidates){
+   assert.equal(text.slice(p.sentenceEvidence.start,p.sentenceEvidence.end),p.sentenceEvidence.excerpt,text);
+   assert.equal(text.slice(p.predicateEvidence.start,p.predicateEvidence.end),p.predicateEvidence.excerpt,text);
+  }
+ }
+});
+
+test("keeps French negation local inside a multiword subordinate clause",()=>{
+ const text="Elle vient parce que Marie ne travaille pas.";
+ const r=interpretMultilingualText(snap(text,"fr"));
+ assert.deepEqual(r.propositionCandidates.map(x=>x.clauseRelation),["independent","subordinate"]);
+ assert.deepEqual(r.propositionCandidates.map(x=>x.polarity),["unresolved","negative"]);
+ assert.equal(r.propositionCandidates[1].negationEvidence.excerpt,"ne");
+ assert.equal("negationEvidence" in r.propositionCandidates[0],false);
+});

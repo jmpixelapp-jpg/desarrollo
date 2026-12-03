@@ -191,6 +191,34 @@ function finalizeBucket(bucket) {
   };
 }
 
+function emptyTaxonomyBucket(key) {
+  return { key, documents: 0, families: new Map(), genres: new Map() };
+}
+
+function incrementTaxonomyCount(counts, label) {
+  counts.set(label, (counts.get(label) ?? 0) + 1);
+}
+
+function addTaxonomyRecord(bucket, record) {
+  bucket.documents += 1;
+  incrementTaxonomyCount(bucket.families, record.family);
+  incrementTaxonomyCount(bucket.genres, record.genre);
+}
+
+function finalizeTaxonomyBucket(bucket) {
+  const summarize = (counts, field) => [...counts.entries()]
+    .sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)
+    .map(([value, documents]) => ({ [field]: value, documents }));
+  return {
+    key: bucket.key,
+    documents: bucket.documents,
+    uniqueFamilyCount: bucket.families.size,
+    uniqueGenreCount: bucket.genres.size,
+    families: summarize(bucket.families, "family"),
+    genres: summarize(bucket.genres, "genre")
+  };
+}
+
 function emptySimilarityBucket(language) {
   return {
     language,
@@ -282,12 +310,20 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
   const documentsByLanguage = new Map(expectedLanguages.map(language => [language, []]));
   const seenDocumentIds = new Set();
   const datasets = new Set();
+  const taxonomyByLanguage = new Map(expectedLanguages.map(language =>
+    [language, emptyTaxonomyBucket(language)]
+  ));
+  const taxonomyByTag = new Map(expectedTags.map(tag =>
+    [tag, emptyTaxonomyBucket(tag)]
+  ));
 
   for (const [index, untrusted] of records.entries()) {
     const record = validateQualityRecord(untrusted, index, tagsByLowercase, languages);
     if (seenDocumentIds.has(record.documentId)) fail("documentId duplicado en el inventario.");
     seenDocumentIds.add(record.documentId);
     datasets.add(record.datasetId);
+    addTaxonomyRecord(taxonomyByLanguage.get(record.baseLanguage), record);
+    addTaxonomyRecord(taxonomyByTag.get(record.variantTag), record);
     const tokens = tokenizeQualityText(record.text, record.variantTag);
     const paragraphs = countParagraphs(record.text);
     const terminalPunctuationMarkers = (record.text.match(/[.!?。！？؟۔॥…]+/gu) ?? []).length;
@@ -398,6 +434,15 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
       missingTags: expectedTags.filter(tag => !representedTags.includes(tag))
     },
     contentShape: finalizeBucket(overallBucket),
+    contentTaxonomy: {
+      basis: "exact-producer-declared-family-and-genre-labels",
+      byBaseLanguage: expectedLanguages.map(language =>
+        finalizeTaxonomyBucket(taxonomyByLanguage.get(language))
+      ),
+      byTag: expectedTags.map(tag =>
+        finalizeTaxonomyBucket(taxonomyByTag.get(tag))
+      )
+    },
     qualityFindings: {
       shortDocuments: overallBucket.shortDocuments,
       singleParagraphDocuments: overallBucket.singleParagraphDocuments,
@@ -441,7 +486,8 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
       "La segmentación ICU word-like es una unidad aproximada y no una anotación morfológica.",
       "La similitud n-grama detecta reutilización superficial dentro del mismo idioma base; no detecta traducciones ni paráfrasis semánticas entre idiomas.",
       "Una similitud alta es una señal para revisar, no una prueba de plagio, copia ni mala calidad.",
-      "Los marcadores de párrafo y puntuación son métricas estructurales, no una evaluación de gramática, naturalidad o coherencia narrativa."
+      "Los marcadores de párrafo y puntuación son métricas estructurales, no una evaluación de gramática, naturalidad o coherencia narrativa.",
+      "Familias y géneros son etiquetas declaradas por cada registro; su distribución no demuestra que el contenido pertenezca correctamente al género ni que sea lingüísticamente adecuado."
     ]
   };
 }

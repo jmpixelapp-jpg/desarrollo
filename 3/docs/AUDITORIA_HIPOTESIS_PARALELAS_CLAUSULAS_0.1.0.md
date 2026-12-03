@@ -10,13 +10,13 @@ Fecha: 2026-12-03. Área exclusiva: `3/` (COMPRENSIÓN-30).
 - varias anotaciones con una misma etiqueta (`repeated-same-label`);
 - anotaciones en ambas direcciones para el mismo par no ordenado (`reciprocal-direction-hypotheses-review-only`).
 
-El informe conserva IDs, etiquetas, spans y procedencia de cada hipótesis. No elimina anotaciones ni escoge una lectura preferida. Las direcciones recíprocas son una señal de revisión, no una contradicción gramatical.
+El informe conserva IDs, etiquetas, spans y procedencia de cada hipótesis. Cada grupo también publica conteos separados de relaciones humanas y sintéticas, junto con el número de spans distintos, para evitar que una mezcla de orígenes quede reducida a una etiqueta de procedencia sin cuantificación. No elimina anotaciones ni escoge una lectura preferida. Las direcciones recíprocas son una señal de revisión, no una contradicción gramatical.
 
 ## Contrato y validación
 
 La entrada usa snapshots, marcos y relaciones ya validados por `auditMultilingualClauseGraph`. Por tanto, las evidencias deben corresponder exactamente al proyecto, documento, revisión y offsets del snapshot; los endpoints deben tener marcos válidos.
 
-Pruebas añadidas: etiquetas competidoras, repetición de la misma etiqueta, direcciones recíprocas, procedencia, orden determinista y rechazo de evidencia inválida. Ejecutar desde `3/` con `npm test` (Node.js >=22.13.0).
+Pruebas añadidas: etiquetas competidoras, repetición de la misma etiqueta, direcciones recíprocas, procedencia, orden determinista y rechazo de evidencia inválida y conteos de procedencia por grupo. Ejecutar desde `3/` con `npm test` (Node.js >=22.13.0).
 
 ## Límites de aceptación
 

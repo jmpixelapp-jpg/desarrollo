@@ -1,0 +1,136 @@
+import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
+import { understandMultilingualDocument, type MultilingualDocumentUnderstandingReport } from "./multilingual-document-understanding.js";
+import { analyzeNarrativeDocumentContinuity, type NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
+import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
+
+export const MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION = "0.1.0" as const;
+export const MAX_MULTILINGUAL_PROJECT_DOCUMENTS = 1_000;
+export const MAX_MULTILINGUAL_PROJECT_ENTITY_MENTIONS = 50_000;
+type SupportedLanguage = Exclude<EngineLanguage, "und">;
+
+export interface ProjectEntityMention {
+  readonly entityId: string;
+  readonly entityKind: string;
+  readonly status: "supported" | "ambiguous";
+  readonly annotationOrigin: "human-authored" | "synthetic-test";
+  readonly evidence: TextEvidence;
+}
+export interface MultilingualProjectDocumentInput {
+  readonly snapshot: DocumentSnapshot;
+  readonly entityMentions?: readonly ProjectEntityMention[];
+  readonly pronounAntecedents?: readonly NarrativePronounReference[];
+}
+export interface MultilingualProjectUnderstandingReport {
+  readonly version: typeof MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION;
+  readonly projectId: string;
+  readonly documents: readonly MultilingualDocumentUnderstandingReport[];
+  readonly continuity: NarrativeDocumentContinuityReport;
+  readonly languageCounts: Readonly<Partial<Record<SupportedLanguage, number>>>;
+  readonly counts: Readonly<{
+    documents: number;
+    languages: number;
+    entityMentions: number;
+    recurringCharacters: number;
+    crossDocumentCharacterOccurrences: number;
+    ambiguousMentionsExcludedFromContinuity: number;
+  }>;
+  readonly limitations: readonly string[];
+}
+function canonicalId(value: unknown, label: string): asserts value is string {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 256) {
+    throw new TypeError(label + " debe ser un identificador canónico.");
+  }
+}
+
+/**
+ * Runs the complete-document interpretation pass for an ordered project document set,
+ * then composes cross-document character recurrence from upstream entity IDs.
+ * It never merges identities, concatenates offsets, or infers chronology from file order.
+ */
+export function understandMultilingualProject(input: {
+  readonly projectId: string;
+  readonly documents: readonly MultilingualProjectDocumentInput[];
+}): MultilingualProjectUnderstandingReport {
+  if (!input || typeof input !== "object") throw new TypeError("Se requiere un proyecto y sus documentos.");
+  canonicalId(input.projectId, "projectId");
+  if (!Array.isArray(input.documents) || input.documents.length < 1 ||
+      input.documents.length > MAX_MULTILINGUAL_PROJECT_DOCUMENTS) {
+    throw new RangeError("documents debe contener entre 1 y 1.000 snapshots.");
+  }
+  const documentIds = new Set<string>();
+  let mentionCount = 0;
+  const languageCounts: Partial<Record<SupportedLanguage, number>> = {};
+  const documents: MultilingualDocumentUnderstandingReport[] = [];
+  const continuityInputs: Array<{
+    snapshot: DocumentSnapshot;
+    entityMentions: Array<{entityId:string;entityKind:string;status:"supported"|"ambiguous";evidence:TextEvidence}>;
+  }> = [];
+  for (let index = 0; index < input.documents.length; index += 1) {
+    const item = input.documents[index];
+    if (!item || !item.snapshot || typeof item.snapshot !== "object") {
+      throw new TypeError("documents[" + index + "] debe contener snapshot.");
+    }
+    const snapshot = item.snapshot;
+    if (snapshot.projectId !== input.projectId) {
+      throw new RangeError("Todos los snapshots deben pertenecer al projectId solicitado.");
+    }
+    canonicalId(snapshot.documentId, "snapshot.documentId");
+    if (documentIds.has(snapshot.documentId)) throw new RangeError("documentId duplicado en el proyecto.");
+    documentIds.add(snapshot.documentId);
+    const mentions = item.entityMentions ?? [];
+    if (!Array.isArray(mentions)) throw new TypeError("entityMentions debe ser una lista.");
+    mentionCount += mentions.length;
+    if (mentionCount > MAX_MULTILINGUAL_PROJECT_ENTITY_MENTIONS) {
+      throw new RangeError("El proyecto supera 50.000 menciones de entidad.");
+    }
+    for (const mention of mentions) {
+      if (!mention || typeof mention.entityId !== "string" || !mention.entityId.trim() ||
+          typeof mention.entityKind !== "string" || !mention.entityKind.trim() ||
+          (mention.status !== "supported" && mention.status !== "ambiguous") ||
+          (mention.annotationOrigin !== "human-authored" && mention.annotationOrigin !== "synthetic-test")) {
+        throw new TypeError("Mención de entidad de proyecto inválida.");
+      }
+    }
+    const report = understandMultilingualDocument(snapshot, { entityMentions: mentions, pronounAntecedents: item.pronounAntecedents });
+    documents.push(report);
+    const language = snapshot.language as SupportedLanguage;
+    languageCounts[language] = (languageCounts[language] ?? 0) + 1;
+    continuityInputs.push({
+      snapshot,
+      entityMentions: mentions.map(mention => ({
+        entityId: mention.entityId,
+        entityKind: mention.entityKind,
+        status: mention.status,
+        evidence: mention.evidence
+      }))
+    });
+  }
+  const continuity = analyzeNarrativeDocumentContinuity({
+    projectId: input.projectId,
+    documents: continuityInputs
+  });
+  const languages = Object.keys(languageCounts) as SupportedLanguage[];
+  return Object.freeze({
+    version: MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION,
+    projectId: input.projectId,
+    documents: Object.freeze(documents),
+    continuity,
+    languageCounts: Object.freeze({ ...languageCounts }),
+    counts: Object.freeze({
+      documents: documents.length,
+      languages: languages.length,
+      entityMentions: mentionCount,
+      recurringCharacters: continuity.recurringCharacters.length,
+      crossDocumentCharacterOccurrences: continuity.recurringCharacters.reduce((sum, item) => sum + item.occurrenceCount, 0),
+      ambiguousMentionsExcludedFromContinuity: continuity.excludedAmbiguousMentions
+    }),
+    limitations: Object.freeze([
+      "La continuidad entre documentos depende de entityId previamente suministrados; el agregador no descubre ni reconcilia identidades.",
+      "El orden de entrada solo conserva el orden de presentación del lote; no demuestra cronología de la historia.",
+      "Las coapariciones y relaciones temporales siguen siendo candidatos por documento; no se inventan enlaces causales entre capítulos.",
+      "Cada evidencia mantiene documentId y revision propios; no se concatenan capítulos ni se fabrican offsets globales.",
+      "Las menciones ambiguas se excluyen de la recurrencia y no se usan para unir personajes.",
+      "La ejecución sobre 30 códigos y fixtures sintéticos no acredita precisión lingüística ni comprensión humana validada."
+    ])
+  });
+}

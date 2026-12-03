@@ -71,11 +71,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Build own Unicode normalization runtime
-        working-directory: 1
-        run: npm run build
-
-      - name: Run Common Voice import regression suites
+      - name: Build and run Common Voice import regression suites
         working-directory: 1
         run: npm run verify:common-voice-import
 

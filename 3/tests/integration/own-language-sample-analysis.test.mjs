@@ -45,7 +45,7 @@ test("audits all 30 synthetic language samples and abstains outside implemented 
       assert.ok(candidate.kind && candidate.lexeme.length>0,row.sampleId);
     }
     totalConnectiveCandidates+=connectiveReport.candidates.length;
-    if(row.languageCode==="en"||row.languageCode==="es"||row.languageCode==="pt"||row.languageCode==="fr"){
+    if(["en","es","pt","fr","de","it"].includes(row.languageCode)){
       const interpretation=interpretMultilingualText(snapshot);
       assert.equal(interpretation.language,row.languageCode,row.sampleId);
       assert.equal(interpretation.coverage,"initial-six-language-limited-proposition-candidates-with-english-spanish-portuguese-french-german-and-italian-lexicons-and-negation-rules");
@@ -57,5 +57,7 @@ test("audits all 30 synthetic language samples and abstains outside implemented 
   assert.deepEqual([...byLanguage.keys()].sort(), [...expectedLanguages].sort());
   for (const language of expectedLanguages) assert.equal(byLanguage.get(language), 3, language);
   assert.equal(results.length, 90);
+  assert.equal(results.filter(row => ["en","es","pt","fr","de","it"].includes(row.language)).length, 18);
+  assert.equal(results.filter(row => !["en","es","pt","fr","de","it"].includes(row.language)).length, 72);
   assert.ok(totalConnectiveCandidates>0);
 });

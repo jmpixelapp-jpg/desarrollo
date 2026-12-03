@@ -145,3 +145,20 @@ Diez textos regionales nuevos: ocho tags chinos, `ja-JP` y `th-TH`. Cada uno se 
 
 
 **DATA-101 y DATA-102 validados por CI:** 19/19 escritos CJK completos, 0 parciales. Área 2 1.100/1.100; Área 3 2.303/2.303; integración 16/16. Minería en 386 escritos CJK con train/holdout; 3/9/78 candidatos zh/ja/th aún sujetos a revisión manual, sin inserción automática. Informe: [métricas DATA-101/102](reports/data101-data102-cjk-acquisition-ci.json).
+
+
+## DATA-107 — notas originales de infraestructura hídrica
+
+Lote independiente de 30 documentos (uno por idioma base), tres párrafos por documento. La preparación reproducible ejecuta `acquireSourceText`, verifica duplicados y procedencia. Comando: `npm --prefix 2 run prepare:original-water-infrastructure-fieldnotes-30`. Son textos originales asistidos por IA, no humanos certificados ni gold; no se mezclan con DATA-30.
+
+## DATA-109 — auditoría global y minería CJK con palabras completas
+
+- `npm --prefix 2 run audit:owned-written-corpus`: valida integridad JSONL, procedencia, unicidad y cobertura de los 30 idiomas/97 tags.
+- `npm --prefix 2 run audit:owned-written-corpus:acquire`: repite el inventario y ejecuta cada escrito por `acquireSourceText`, agregando métricas por idioma.
+- `npm --prefix 2 run mine:cjk-residual-candidates`: mantiene separados los n-gramas con límites exactos de origen y las palabras completas reconocidas por ICU; ambos canales requieren train y holdout por documento y no insertan vocabulario automáticamente.
+- `npm --prefix 2 run audit:cjk-residual-patterns`: mide residuos Unicode, marcas combinantes, NFC, spans y límites de palabra.
+- `npm --prefix 2 run audit:external-training-coverage`: verifica la cobertura externa sin marcar fuentes como importadas sin recibo.
+
+Documentación: [auditoría global](docs/AUDITOR_GLOBAL_CORPUS_ORIGINAL_30_97.md), [minería CJK v5](docs/CJK_RESIDUAL_WORD_BOUNDARY_FILTER_2026-12-03.md), [auditoría CJK](docs/AUDITOR_RESIDUOS_CJK_2026-12-03.md) y [cobertura de entrenamiento externo](docs/AUDITOR_COBERTURA_TRAINING_EXTERNO_2026-12-03.md).
+
+**Límite de contabilización:** los suplementos asistidos por IA son datos sintéticos propios para desarrollo y QA; no son muestras humanas revisadas ni gold. G-DATA-30 y G-EXTRACT-30 no se elevan por estas pruebas.

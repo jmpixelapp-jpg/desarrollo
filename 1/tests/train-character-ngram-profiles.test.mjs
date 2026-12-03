@@ -42,6 +42,9 @@ test("acumula frecuencias por forma en memoria y hashea una sola clave por n-gra
   assert.equal(bucket.counts.get(1).get("a"), 5);
   assert.equal(bucket.counts.get(2).get("aa"), 3);
   assert.equal(bucket.counts.get(3).get("aaa"), 1);
+  assert.equal(bucket.counts.get(1).size, 1);
+  assert.equal(bucket.counts.get(2).size, 1);
+  assert.equal(bucket.counts.get(3).size, 1);
 
   const model = finalizeCharacterNgramModel(accumulator, { manifestSha256 });
   const profile = model.languages[0];

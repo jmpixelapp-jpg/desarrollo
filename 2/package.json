@@ -45,7 +45,8 @@
     "audit:cjk-residual-patterns": "npm run build && node scripts/audit-cjk-residual-patterns.mjs",
     "audit:external-training-coverage": "npm run build && node scripts/audit-external-training-coverage.mjs",
     "build:cjk-residual-review-queue": "node scripts/build-cjk-residual-review-queue.mjs",
-    "mine:cjk-residual-candidates:with-review-queue": "npm run mine:cjk-residual-candidates && npm run build:cjk-residual-review-queue"
+    "mine:cjk-residual-candidates:with-review-queue": "npm run mine:cjk-residual-candidates && npm run build:cjk-residual-review-queue",
+    "audit:original-writing-quality": "node scripts/audit-original-written-quality.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

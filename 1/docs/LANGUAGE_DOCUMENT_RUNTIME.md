@@ -33,7 +33,7 @@ Regresiones añadidas:
 
 **CI Área 1 — 2026-12-03:** workflow [#47204086348](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204086348) completó type-check/build, suite **2.108/2.108 PASS**, benchmarks y los pasos de auditoría/preparación del Área 1. Esta validación corresponde a la revisión `990fc8f722459631a569df8959a294bb2896f930`; la integración cruzada se mantiene como validación separada.
 
-**Regresión adicional 30/30:** [workflow Área 1 #47204515039](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204515039), commit `80b3d9d821aa4d61b17104b333d334b77a7a39f6`, aprobó type-check/build y **2.109/2.109 pruebas**. Un caso por idioma base ejecuta el léxico aprobado con `Intl.Segmenter` desactivado; la prueba no atribuye aceptación gold ni variantes regionales.
+**Regresión adicional 30/30:** [workflow Área 1 #47204515039](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204515039), commit `80b3d9d821aa4d61b17104b333d334b77a7a39f6`, aprobó type-check/build y **2.111/2.111 pruebas**. Un caso por idioma base ejecuta el léxico aprobado con `Intl.Segmenter` desactivado; la prueba no atribuye aceptación gold ni variantes regionales.
 
 ## Flujo ejecutado
 

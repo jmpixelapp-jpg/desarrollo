@@ -33,6 +33,29 @@ function makeRecord(languageBase, sourceLanguageCode, text) {
   };
 }
 
+test("acumula frecuencias por forma en memoria y hashea una sola clave por n-grama distinto al finalizar", () => {
+  const accumulator = createCharacterNgramAccumulator();
+  addCharacterNgramRecord(accumulator, makeRecord("en", "eng", "aaa"));
+  addCharacterNgramRecord(accumulator, makeRecord("en", "eng", "aa"));
+
+  const bucket = accumulator.languages.get("en");
+  assert.equal(bucket.counts.get(1).get("a"), 5);
+  assert.equal(bucket.counts.get(2).get("aa"), 3);
+  assert.equal(bucket.counts.get(3).get("aaa"), 1);
+
+  const model = finalizeCharacterNgramModel(accumulator, { manifestSha256 });
+  const profile = model.languages[0];
+  const unigramKey = createHash("sha256").update("1\\u0000a", "utf8").digest("hex");
+  const bigramKey = createHash("sha256").update("2\\u0000aa", "utf8").digest("hex");
+  const trigramKey = createHash("sha256").update("3\\u0000aaa", "utf8").digest("hex");
+
+  assert.equal(profile.orders["1"].countsBySha256[unigramKey], 5);
+  assert.equal(profile.orders["2"].countsBySha256[bigramKey], 3);
+  assert.equal(profile.orders["3"].countsBySha256[trigramKey], 1);
+  assert.equal(JSON.stringify(model).includes('"countsBySha256": {"a"'), false);
+  assert.equal(Object.keys(profile.orders["1"].countsBySha256).every(key => /^[a-f0-9]{64}$/u.test(key)), true);
+});
+
 test("normaliza mayúsculas con reglas de locale para preservar la ortografía turca y azerí", () => {
   assert.equal(normalizeCharacterModelText("I İ", "tr"), "ı i");
   assert.equal(normalizeCharacterModelText("I İ", "az"), "ı i");

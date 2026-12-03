@@ -172,3 +172,13 @@ Las capas de lectura, estructura, modelo canónico, escritura, offsets y orquest
 - Suite Área 1: **1.852/1.852 PASS**.
 - Aceptación integral RUNTIME-30: **sigue pendiente**; no convertir el 30/30 de fixtures en 30/30 aceptados.
 
+## Cierre CI cruzado — RUNTIME-30 integrado con Áreas 2/3 (2026-12-03)
+
+Workflow [Cross-area contract integration #47039021369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021369), commit probado `0a0298b3a63ee93c3391644cd096205fccea5adb`: **success**.
+- Build/typecheck de Áreas 1, 2 y 3: PASS.
+- Área 1: **1.852/1.852**.
+- Área 2: **1.090/1.090**.
+- Área 3: **2.303/2.303**.
+- Integración real entre áreas: **23/23**.
+
+Este resultado confirma que la nueva API y su contrato no rompieron las integraciones compartidas. No amplía por sí solo la precisión lingüística de los segmentadores ni cierra RUNTIME-30: se mantienen los límites descritos arriba (fixtures sintéticas, ICU/CLDR host-backed, reglas candidatas, variantes y análisis profundo pendientes).

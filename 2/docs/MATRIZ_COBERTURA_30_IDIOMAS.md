@@ -1,7 +1,11 @@
 
-## DATA-107 / DATA-109 — actualización de cobertura (2026-12-03)
+## DATA-107 / DATA-109 — actualización de cobertura medida (2026-12-03)
 
-DATA-107 añade una pieza original asistida por IA en cada uno de los 30 idiomas base; adquisición CI 30/30 completa, 0 parciales y 0 discrepancias, sin cobertura regional nueva. DATA-109 integra el inventario global y el minero CJK con fuente DATA-107: 415 documentos CJK a validar, zh 283 / ja 66 / th 66. Esta cifra es composición de los lotes integrados, no una nueva medición de adquisición del minero; la reejecución CI debe confirmar el resultado. No contar estos datos como humanos ni gold, y no cambiar las puertas empíricas.
+DATA-107 añade 30 notas originales asistidas por IA, una por cada idioma base; CI 30/30 completas, 0 parciales y 0 discrepancias. DATA-109 adquirió técnicamente 2.989/2.989 escritos del inventario integrado en 30 idiomas y 97 tags, con 0 parciales y 0 discrepancias de escritura/dirección. Totales: 973.074 puntos de código, 930.195 grafemas, 329.996 unidades y 46.124 grafemas no resueltos. Estos resultados prueban el recorrido técnico del extractor; no equivalen a revisión nativa, calidad semántica ni gold.
+
+Minero CJK confirmado sobre 415 documentos: zh 283, ja 66, th 66; split 337 train/78 holdout. Elegibles por canal: n-gramas zh3/ja10/th30; palabras completas ICU zh146/ja10/th23. Sin inserción automática. Informes: `reports/data109-owned-written-corpus-acquisition-ci.json` y `reports/data109-cjk-whole-word-mining-ci.json`.
+
+Los suplementos son AI-assisted/no humanos/no gold. G-DATA-30 y G-EXTRACT-30 permanecen 0/30; la interpretación permanece bloqueada.
 
 ---
 ## OBS-MIX-01 — señal local de mezcla de escrituras (2026-12-03)

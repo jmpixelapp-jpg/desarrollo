@@ -209,22 +209,32 @@ export function understandMultilingualDocument(
     sentenceUnits
   });
 
-  const eventLikeSentences = sentenceUnits.units.flatMap(unit => {
-    const cues = verbalForms.candidates
-      .filter(candidate =>
-        candidate.evidence.start < unit.evidence.end &&
-        candidate.evidence.end > unit.evidence.start
-      )
-      .map(candidate => Object.freeze({ ...candidate.evidence }));
-    return cues.length
-      ? [Object.freeze({
-          unitId: unit.unitId,
-          sentenceEvidence: Object.freeze({ ...unit.evidence }),
-          verbalCues: Object.freeze(cues),
-          status: "verb-bearing-unit-not-confirmed-event" as const
-        })]
-      : [];
-  });
+  // Both sentence units and verbal candidates are ordered by source offset.
+  // Advance one cursor instead of rescanning every verb for every sentence.
+  const eventLikeSentences: EventLikeSentenceCandidate[] = [];
+  let verbalCursor = 0;
+  for (const unit of sentenceUnits.units) {
+    while (verbalCursor < verbalForms.candidates.length &&
+      verbalForms.candidates[verbalCursor]!.evidence.end <= unit.evidence.start) {
+      verbalCursor += 1;
+    }
+    const cues: TextEvidence[] = [];
+    for (let index = verbalCursor; index < verbalForms.candidates.length; index += 1) {
+      const candidate = verbalForms.candidates[index]!;
+      if (candidate.evidence.start >= unit.evidence.end) break;
+      if (candidate.evidence.end > unit.evidence.start) {
+        cues.push(Object.freeze({ ...candidate.evidence }));
+      }
+    }
+    if (cues.length > 0) {
+      eventLikeSentences.push(Object.freeze({
+        unitId: unit.unitId,
+        sentenceEvidence: Object.freeze({ ...unit.evidence }),
+        verbalCues: Object.freeze(cues),
+        status: "verb-bearing-unit-not-confirmed-event"
+      }));
+    }
+  }
 
   const countCue = (kind: "causal" | "temporal" | "conditional" | "concessive" | "purpose" | "coordination") =>
     connectives.candidates.filter(candidate => candidate.kind === kind).length;

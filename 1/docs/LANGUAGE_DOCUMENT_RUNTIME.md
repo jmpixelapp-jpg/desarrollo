@@ -2,13 +2,13 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.1
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.2
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
-La API acepta opcionalmente `approvedLexiconEntries` para cualquiera de los 30 idiomas base. Cada entrada debe pertenecer a una variante exacta declarada en al menos un bloque (incluido el locale predeterminado) y coincidir con su idioma base; en documentos mixtos el motor agrupa el léxico por variante y lo aplica solo a los bloques que declaran ese tag. Cada entrada debe demostrar dos revisores nativos distintos, evidencia, fecha UTC y procedencia propia. La coincidencia máxima evita subcadenas accidentales: en chino/japonés/tailandés resuelve texto sin espacios; en vietnamita permite lemas con espacios internos (por ejemplo, `sinh viên`); en las demás lenguas reconoce solo palabras ortográficas completas. Las entradas no cubiertas quedan como `other` y se advierten. Sin un léxico aprobado, zh/ja/th usan Intl.Segmenter del host cuando está disponible; si no está disponible, el runtime conserva las secuencias desconocidas como other y devuelve partial sin inventar fronteras. En las demás bases se mantiene el tokenizador ortográfico propio.
+La API acepta opcionalmente `approvedLexiconEntries` para cualquiera de los 30 idiomas base. Cada entrada debe pertenecer a una variante exacta declarada en al menos un bloque (incluido el locale predeterminado) y coincidir con su idioma base; en documentos mixtos el motor agrupa el léxico por variante y lo aplica solo a los bloques que declaran ese tag. Cada entrada debe demostrar dos revisores nativos distintos, evidencia, fecha UTC y procedencia propia. La coincidencia máxima evita subcadenas accidentales y compara mayúsculas/minúsculas mediante las reglas toLocaleLowerCase del idioma (incluye casos turcos y sigma griega); las palabras emitidas conservan la grafía y los offsets originales. En chino/japonés/tailandés resuelve texto sin espacios; en vietnamita permite lemas con espacios internos (por ejemplo, sinh viên); en las demás lenguas reconoce solo palabras ortográficas completas. No es un plegado completo Unicode CaseFolding (por ejemplo, no equipara necesariamente ß y ss) y puede depender de ICU/CLDR del host. Las entradas no cubiertas quedan como `other` y se advierten. Sin un léxico aprobado, zh/ja/th usan Intl.Segmenter del host cuando está disponible; si no está disponible, el runtime conserva las secuencias desconocidas como other y devuelve partial sin inventar fronteras. En las demás bases se mantiene el tokenizador ortográfico propio.
 
 ## Objetivo
 
@@ -17,6 +17,18 @@ Ofrecer una sola operación pública que procese un archivo TXT/Markdown para cu
 ## Evidencia estadística opcional por bloque
 
 Además de los indicios léxicos y de escritura que devuelve el procesamiento documental, el consumidor puede llamar por separado a `scoreCharacterNgramProfileEvidence` con el texto de un bloque y un perfil n-grama privado previamente cargado. Esta operación valida el artefacto y su SHA-256, devuelve log-verosimilitudes por idioma y mantiene `language.tag = "und"`. No forma parte del recorrido obligatorio de `processLanguageDocument`, no produce probabilidades ni cambia el locale. Los perfiles parciales y el muestreo se declaran en el resultado. Detalle: [CHARACTER_NGRAM_PROFILE_EVIDENCE.md](CHARACTER_NGRAM_PROFILE_EVIDENCE.md).
+
+## LNG-004B — normalización de mayúsculas para léxicos aprobados y cobertura sin ICU — 2026-12-03
+
+**Versiones:** segmentador 0.4.4 · segmentación canónica 0.2.5 · runtime público 0.6.2.
+
+El trie de lemas aprobados ahora compara sin distinguir mayúsculas/minúsculas usando las reglas de locale del idioma base. También unifica sigma griega final/normal al comparar y rechaza dos lemas duplicados de la misma variante aunque difieran solo por caja. El texto fuente, la grafía emitida y los offsets UTF-16 permanecen intactos. No implementa el plegado completo Unicode CaseFolding (por ejemplo, no equipara necesariamente ß y ss); toLocaleLowerCase puede variar con ICU/CLDR del host.
+
+Regresiones añadidas:
+- Sin Intl.Segmenter, léxicos aprobados para chino, japonés, tailandés y vietnamita; lo desconocido se conserva sin inventar palabras.
+- Documento canónico mixto de cinco variantes exactas (en-US, zh-Hans, ja-JP, th-TH, vi-VN) con ICU deshabilitado y aislamiento de léxicos.
+- Comparación de caja para inglés, vietnamita, turco y griego; rechazo de duplicados equivalentes por caja.
+- Perfil estadístico sintético con cobertura técnica de 30/30 que puede devolver complete sin producir detección, confianza ni asignación.
 
 ## Flujo ejecutado
 

@@ -6,6 +6,7 @@ import {
   UNICODE_NORMALIZATION_DATA_VERSION
 } from "../dist/unicode-canonical-normalization.js";
 import { buildUnicodeNormalizationDataModule } from "../scripts/generate-unicode-normalization-data.mjs";
+import { normalizeUnicodeCanonical as normalizeFromPublicIndex, UNICODE_NORMALIZATION_DATA_VERSION as publicNormalizationVersion } from "../dist/index.js";
 
 const root = new URL("../data/reference/ucd/18.0.0/", import.meta.url);
 const [unicodeData, compositionExclusions, derivedNormalizationProps, normalizationTest] = await Promise.all([
@@ -90,4 +91,11 @@ test("los recursos generados se reproducen exactamente desde los UCD versionados
   });
   const current = await readFile(new URL("../src/unicode-normalization-data.ts", import.meta.url), "utf8");
   assert.equal(current, generated);
+});
+
+
+test("la API pública exporta el normalizador canónico propio", () => {
+  assert.equal(publicNormalizationVersion, "18.0.0");
+  assert.equal(normalizeFromPublicIndex("e\\u0301", "NFC"), "é");
+  assert.equal(normalizeFromPublicIndex("각", "NFD"), "\\u1100\\u1161\\u11a8");
 });

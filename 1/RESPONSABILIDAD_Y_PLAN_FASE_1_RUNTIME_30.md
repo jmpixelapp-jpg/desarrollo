@@ -54,6 +54,14 @@ La integración de las tres áreas [#47039021369](https://github.com/jmpixelapp-
 **No declarar RUNTIME-30 cerrado:** las fixtures son sintéticas; palabras/oraciones/grafemas siguen host-backed ICU/CLDR; las reglas de puntuación son candidatas no revisadas; falta segmentación propia de palabras/abreviaturas, variantes regionales individuales, detección automática, morfología, sintaxis, UBA visual y paridad en todos los hosts objetivo. Ver [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md).
 
 
+## Actualización runtime — puntuación numérica por locale (2026-12-03)
+
+La política de puntuación propia se versionó en **0.2.0** e incorpora separadores decimales y de agrupación base para 30/30 idiomas. La prueba unitaria construye una notación numérica a partir de cada política, comprueba clasificación separada de decimal/agrupación/terminador y valida offsets UTF-16. También se integra en la API pública `processLanguageDocument` con documentos de siete locales representativos.
+
+CI Área 1 [#47041788208](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47041788208), commit probado `c2b8fb459b61a1bde8c293bf2d086d703da9d2bc`: type-check/build PASS; suite **1.872/1.872 PASS**; benchmarks, auditoría de paquetes propios, verificación de muestras originales y preflight Tatoeba PASS.
+
+Estas reglas siguen siendo candidatas, basadas en el contexto inmediato de dígitos. No interpretan magnitud o semántica, no cubren toda la regionalización, y no tienen adjudicación humana. **RUNTIME-30 permanece en progreso**: todavía dependen de ICU/CLDR los límites de palabra/oración; quedan por verificar variantes, morfología, sintaxis, bidi visual y paridad de los hosts Android/Electron/macOS/Windows.
+
 ## Integración cruzada confirmada — 2026-12-03
 
 El commit `0a0298b3a63ee93c3391644cd096205fccea5adb` pasó el workflow [Cross-area contract integration #47039021369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021369): build/typecheck de las tres áreas, Área 1 **1.852/1.852**, Área 2 **1.090/1.090**, Área 3 **2.303/2.303** e integración real **23/23**, todo en success.

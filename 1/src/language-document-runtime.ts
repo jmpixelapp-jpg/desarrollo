@@ -443,6 +443,9 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
     const languageSelection = selectProvisionalLanguageCandidate({
       evidenceResult: languageEvidence
     });
+    if (languageSelection.status === "rejected") {
+      warnings.add("language-candidate-selection-unavailable:" + node.id + ":" + languageSelection.error.code);
+    }
     if (languageSelection.status === "candidate" &&
         languageSelection.provisionalCandidate !== null &&
         languageSelection.provisionalCandidate.baseLanguage !== languageResolution.baseLanguage) {
@@ -511,6 +514,9 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
   const partial = built.status === "partial" || structural.status === "partial" ||
     !document.integrity.reconstructionExact || results.some((result) => result.status === "partial") ||
     scriptProfiles.some((item) => item.profile.status !== "complete") ||
+    languageEvidenceProfiles.some((item) =>
+      item.evidence.status !== "complete" || item.selection.status === "rejected"
+    ) ||
     punctuationProfiles.some((item) => item.analysis.status !== "complete");
   return Object.freeze({
     schemaVersion: LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,

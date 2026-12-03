@@ -35,7 +35,7 @@ test("DATA-107 contiene 30 escritos originales, uno por idioma base, sin variant
  }
 });
 
-test("DATA-107 atraviesa acquireSourceText en 30/30 y deduplica contra DATA-30 y DATA-92–105",async()=>{
+test("DATA-107 atraviesa acquireSourceText en 30/30 y deduplica contra DATA-30 y DATA-92–105",async t=>{
  const report=await prepareOriginalWaterInfrastructureFieldnotes30({writeReport:false});
  assert.equal(report.languageCount,30);
  assert.equal(report.targetTagCount,30);

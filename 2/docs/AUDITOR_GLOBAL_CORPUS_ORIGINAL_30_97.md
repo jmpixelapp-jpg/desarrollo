@@ -43,4 +43,4 @@ Los escritos incluidos siguen siendo material original asistido por IA para desa
 
 ## Pruebas
 
-`tests/audit-owned-written-corpus.test.mjs` cubre el inventario real de la rama, adquisición simulada para comprobar el contrato de agregación, duplicados de texto e ID entre carpetas, procedencia falsa, UTF-8 inválido y estado de revisión ante discordancias. La prueba del inventario real corre en CI dentro del paquete de Área 2.
+`tests/audit-owned-written-corpus.test.mjs` recorre el inventario real integrado en dos modos: validación estructural y adquisición completa mediante `acquireSourceText` para cada escrito; además cubre agregación simulada aislada, duplicados de texto e ID entre carpetas, procedencia falsa, UTF-8 inválido y estado de revisión ante discordancias. Las pruebas de inventario estructural y adquisición integral corren en CI dentro del paquete de Área 2.

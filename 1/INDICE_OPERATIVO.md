@@ -29,6 +29,10 @@ Ficha operativa: [DATA-138, Tatoeba hasta 4.000 registros por idioma](docs/DATA_
 
 Corte 2026-12-02: [matriz Tatoeba + Common Voice para los 30 idiomas](docs/EXTERNAL_CORPUS_COVERAGE_SNAPSHOT_2026-12-02.md). Mantener diferenciados resultados de muestra, paquetes listados, descargas, importación y entrenamiento.
 
+## DATA-139 — entrenador estadístico de perfiles Unicode
+
+[Guía del entrenador](docs/CHARACTER_NGRAM_PROFILE_TRAINING.md). Consume únicamente manifiestos privados verificados; genera frecuencias de caracteres hasheadas por idioma. No equivale a LLM ni comprensión narrativa.
+
 ## Corpus externo autorizado para entrenamiento
 
 La disponibilidad de Common Voice 27.0 se mantiene separada de la adquisición real; revisar [política](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md) y [auditoría del catálogo](docs/COMMON_VOICE_V27_PACKAGE_CATALOG_AUDIT.md). No contar paquetes listados como descargados/importados/entrenados.

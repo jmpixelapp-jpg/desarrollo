@@ -156,6 +156,56 @@ function entityDiscovery(document, status = "complete") {
   };
 }
 
+function pronounAntecedentDiscovery(document, status = "complete") {
+  const pronoun = "Ella";
+  const mention = "Ana";
+  const pronounStart = document.text.indexOf(pronoun);
+  const mentionStart = document.text.indexOf(mention);
+  const pronounEvidence = {
+    projectId:document.projectId,documentId:document.documentId,revision:document.revision,
+    start:pronounStart,end:pronounStart+pronoun.length,excerpt:pronoun
+  };
+  const mentionEvidence = {
+    projectId:document.projectId,documentId:document.documentId,revision:document.revision,
+    start:mentionStart,end:mentionStart+mention.length,excerpt:mention
+  };
+  const candidate = {
+    entityId:"ana",
+    entityKind:"character",
+    mention:{entityId:"ana",entityKind:"character",matchedForm:"Ana",matchType:"canonical-name"},
+    mentionEvidence,
+    pronounEvidence,
+    distanceInUtf16:pronounStart-(mentionStart+mention.length),
+    grammaticalCompatibility:"not-assessed"
+  };
+  const findingId = "pronoun-reference:"+document.documentId+":"+document.revision+":"+pronounStart;
+  return {
+    status,
+    findings:[{
+      id:findingId,
+      kind:"pronoun-antecedent",
+      status:"candidate",
+      value:{
+        projectId:document.projectId,
+        role:"speaker",
+        pronoun,
+        pronounEvidence,
+        candidates:[candidate],
+        candidateStatus:"single-candidate",
+        resolutionStatus:"not-confirmed",
+        reviewStatus:"candidate"
+      },
+      evidence:[mentionEvidence,pronounEvidence],
+      explanation:"Candidato de antecedente sin confirmar.",
+      limitations:["La proximidad no demuestra correferencia."],
+      extractor:{name:"narrative-intelligence/pronoun-antecedents",version:"0.1.0"}
+    }],
+    processedReferences:1,
+    warnings:status==="partial"?["El productor pronominal alcanzó su límite."]:[],
+    omissions:status==="partial"?["Referencias posteriores no procesadas."]:[]
+  };
+}
+
 function narrativeProviderFor(discovery) {
   return (_request, documents) => ({
     producerArea: "narrative-knowledge",
@@ -219,6 +269,63 @@ test("full document understanding rejects upstream entity spans that do not matc
   );
   assert.equal(result.status, "failed");
   assert.match(result.error.message,/evidencia exacta|snapshot exacto/u);
+});
+
+test("full document understanding consumes explicit upstream pronoun antecedents without confirming coreference", async () => {
+  const document = snapshot({ text: "Ana habló. Ella respondió." });
+  const discovery = pronounAntecedentDiscovery(document);
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding",
+      options:{pronounAntecedentDiscovery:discovery}
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor([document])}
+  );
+  assert.equal(result.status,"completed");
+  const upstream = result.data.data.upstreamPronounAntecedents;
+  assert.equal(upstream.status,"complete");
+  assert.equal(upstream.references.length,1);
+  assert.equal(upstream.references[0].candidateStatus,"single-candidate");
+  assert.equal(upstream.references[0].resolutionStatus,"not-confirmed");
+  assert.equal(upstream.references[0].reviewStatus,"candidate");
+  assert.equal(upstream.references[0].candidates[0].entityId,"ana");
+  assert.equal(upstream.references[0].pronounEvidence.excerpt,"Ella");
+  assert.equal(document.text.slice(
+    upstream.references[0].pronounEvidence.start,
+    upstream.references[0].pronounEvidence.end
+  ),"Ella");
+});
+
+test("full document understanding propagates partial upstream pronoun antecedent coverage", async () => {
+  const document = snapshot({ text: "Ana habló. Ella respondió." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding",
+      options:{pronounAntecedentDiscovery:pronounAntecedentDiscovery(document,"partial")}
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor([document])}
+  );
+  assert.equal(result.status,"partial");
+  assert.equal(result.data.upstreamPronounAntecedents.status,"partial");
+  assert.ok(result.omissions.some(item=>item.includes("Referencias posteriores no procesadas")));
+});
+
+test("full document understanding rejects upstream antecedent evidence from another revision", async () => {
+  const document = snapshot({ text: "Ana habló. Ella respondió." });
+  const discovery = pronounAntecedentDiscovery(document);
+  discovery.findings[0].value.pronounEvidence.revision = document.revision+1;
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding",
+      options:{pronounAntecedentDiscovery:discovery}
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor([document])}
+  );
+  assert.equal(result.status,"failed");
+  assert.match(result.error.message,/snapshot exacto/u);
 });
 
 test("narrative-entity-recurrence consumes only the explicit Folder 2 mention DTO", async () => {

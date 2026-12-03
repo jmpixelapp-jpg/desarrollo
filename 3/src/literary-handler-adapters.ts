@@ -1138,12 +1138,9 @@ const narrativeGlobalCoherenceAuditHandler: LiteraryOperationHandler = (request,
 const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (request, context) => {
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
-  const report = understandMultilingualDocument(document);
   const narrative = handlerContext.narrative;
   let upstreamEntityMentions: NarrativeEntityMentionsAdapterResult | undefined;
   let upstreamPronounAntecedents: NarrativePronounAntecedentAdapterResult | undefined;
-  let dialogueSpeakerCandidates: ReturnType<typeof proposeNarrativeDialogueSpeakers> | undefined;
-  let dialogueReferenceContext: ReturnType<typeof compareDialogueSpeakerWithPronounCandidates> | undefined;
   let upstreamObjectEvents: ReturnType<typeof auditNarrativeObjectEventBatch> | undefined;
   const warnings: string[] = [];
   const omissions: string[] = [];
@@ -1161,11 +1158,6 @@ const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (requ
     });
     warnings.push(...upstreamEntityMentions.warnings);
     omissions.push(...upstreamEntityMentions.omissions);
-    dialogueSpeakerCandidates = proposeNarrativeDialogueSpeakers({
-      snapshot: document,
-      signalReport: report.narrativeSignals,
-      entityMentions: upstreamEntityMentions.supportedMentions
-    });
   }
 
   // Antecedent candidates are also an explicit upstream DTO. The adapter
@@ -1178,15 +1170,16 @@ const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (requ
     });
     warnings.push(...upstreamPronounAntecedents.source.warnings);
     omissions.push(...upstreamPronounAntecedents.source.omissions);
-    if (dialogueSpeakerCandidates !== undefined) {
-      dialogueReferenceContext = compareDialogueSpeakerWithPronounCandidates({
-        snapshot: document,
-        references: upstreamPronounAntecedents.references,
-        speakerReport: dialogueSpeakerCandidates
-      });
-    }
   }
 
+  const report = understandMultilingualDocument(document, {
+    entityMentions: (upstreamEntityMentions?.supportedMentions ?? []).map(mention => ({
+      ...mention, annotationOrigin: "upstream-extractor" as const
+    })),
+    pronounAntecedents: upstreamPronounAntecedents?.references ?? []
+  });
+  const dialogueSpeakerCandidates = report.dialogueSpeakers;
+  const dialogueReferenceContext = report.dialogueReferenceContext;
   const objectEventBatch = request.options?.narrativeObjectEventBatch;
   if (objectEventBatch !== undefined) {
     upstreamObjectEvents = auditNarrativeObjectEventBatch({
@@ -1320,11 +1313,8 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
         document.documentId !== requestedId || typeof document.text !== "string") {
       throw new RangeError("Cada snapshot debe corresponder exactamente al documentId solicitado y al mismo proyecto.");
     }
-    const report = understandMultilingualDocument(document);
     let upstreamEntityMentions: NarrativeEntityMentionsAdapterResult | undefined;
     let upstreamPronounAntecedents: NarrativePronounAntecedentAdapterResult | undefined;
-    let dialogueSpeakerCandidates: ReturnType<typeof proposeNarrativeDialogueSpeakers> | undefined;
-    let dialogueReferenceContext: ReturnType<typeof compareDialogueSpeakerWithPronounCandidates> | undefined;
     let upstreamObjectEvents: ReturnType<typeof auditNarrativeObjectEventBatch> | undefined;
 
     if (Object.prototype.hasOwnProperty.call(entityMap, requestedId)) {
@@ -1337,11 +1327,6 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
       warnings.push(...upstreamEntityMentions.warnings);
       omissions.push(...upstreamEntityMentions.omissions);
       partial ||= upstreamEntityMentions.status === "partial";
-      dialogueSpeakerCandidates = proposeNarrativeDialogueSpeakers({
-        snapshot: document,
-        signalReport: report.narrativeSignals,
-        entityMentions: upstreamEntityMentions.supportedMentions
-      });
       for (const mention of upstreamEntityMentions.supportedMentions) {
         const key = JSON.stringify([mention.entityKind, mention.entityId]);
         const group = sharedEntityIds.get(key) ?? {
@@ -1366,14 +1351,16 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
       warnings.push(...upstreamPronounAntecedents.source.warnings);
       omissions.push(...upstreamPronounAntecedents.source.omissions);
       partial ||= upstreamPronounAntecedents.status === "partial";
-      if (dialogueSpeakerCandidates !== undefined) {
-        dialogueReferenceContext = compareDialogueSpeakerWithPronounCandidates({
-          snapshot: document,
-          references: upstreamPronounAntecedents.references,
-          speakerReport: dialogueSpeakerCandidates
-        });
-      }
     }
+
+    const report = understandMultilingualDocument(document, {
+      entityMentions: (upstreamEntityMentions?.supportedMentions ?? []).map(mention => ({
+        ...mention, annotationOrigin: "upstream-extractor" as const
+      })),
+      pronounAntecedents: upstreamPronounAntecedents?.references ?? []
+    });
+    const dialogueSpeakerCandidates = report.dialogueSpeakers;
+    const dialogueReferenceContext = report.dialogueReferenceContext;
 
     if (Object.prototype.hasOwnProperty.call(objectEventMap, requestedId)) {
       upstreamObjectEvents = auditNarrativeObjectEventBatch({

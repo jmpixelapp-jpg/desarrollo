@@ -1950,3 +1950,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se actualizó la versión pública del intérprete a `0.3.0` por la ampliación del contrato de salida y se alinearon el tipo y el valor del identificador de cobertura con los candidatos predicativos.
 - Se añadieron dos regresiones adicionales para fijar la versión/identificador de cobertura y verificar que la negación de un auxiliar modal no se confunda con resolución de alcance.
 - Revisión estática de contenido completada; no equivale a ejecutar TypeScript, build o suite. No hay resultado de CI confirmado para este HEAD.
+
+
+## 2026-12-03 — composición de candidatos de proposición y enlaces de operadores
+
+- El intérprete ahora agrupa evidencia a nivel de oración y emite `propositionCandidates`: vincula un predicado finito único, o el infinitivo de una construcción modal reconocida, con evidencia de negación y modalidad cuando coinciden en la misma oración.
+- En `Ana no puede venir`, el candidato apunta a `venir`, conserva `no` y `puede` como evidencias separadas, mantiene las lecturas posibilidad/permiso y registra polaridad negativa sin resolver el alcance semántico de la negación sobre la modalidad.
+- Si una oración contiene varios candidatos verbales y la regla no puede separar las cláusulas, el resultado queda `ambiguous` y `predicateKind: unresolved`; no selecciona un encabezado arbitrariamente.
+- Las oraciones sin candidato verbal enumerado no producen una proposición artificial. Los roles sujeto/agente/paciente/objeto permanecen explícitamente sin resolver.
+- Se añadieron cinco regresiones para proposición simple, modalidad negada, múltiples predicados, portugués y abstención. Se actualizó versión del contrato a 0.4.0 y su identificador de cobertura.
+- Los fixtures son sintéticos. No se afirma ejecución de TypeScript, build o tests; falta CI verificable en el HEAD actual.

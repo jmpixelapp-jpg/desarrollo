@@ -1021,3 +1021,23 @@ CI [Área 2→3 #47042589219](https://github.com/jmpixelapp-jpg/desarrollo/actio
 La minería procesó 386 documentos: zh 264 (219 train / 45 holdout), ja 61 (53 / 8), th 61 (42 / 19). Candidatos que superan umbrales: zh 3, ja 9, th 78. El grupo tailandés aún contiene fragmentos ortográficos; todos los candidatos se mantienen en revisión, **sin inserción automática**. Informe: `reports/data101-data102-cjk-acquisition-ci.json`.
 
 Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejorar la segmentación tailandesa y seguir adquiriendo escritos originales en los 30 idiomas/97 tags. No convertir frecuencias en aceptación léxica automática, no elevar gates y no iniciar interpretación.
+
+
+## DATA-107 — fijación verificable del export Tatoeba CC0 (2026-12-03)
+
+Se añade validación de la fila oficial de `sentences_CC0.csv` en el índice de descargas. La versión se deriva de la fecha publicada y se comprueba el tamaño esperado antes de decodificar; se vuelve a consultar el índice tras la transferencia para detectar cambios de release. Se mantiene el límite CC0-only: no sustituir por el export general CC-BY. La importación real de 2026-12-03 conserva el estado de 86.952 registros y 20 idiomas del registro vigente; esta ficha no modifica ese resultado.
+
+- Código: `scripts/prepare-external-training-corpus.mjs`; pruebas: `tests/external-training-corpus.test.mjs`.
+- Ficha: `docs/DATA_107_TATOEBA_CC0_RELEASE_VERIFICATION.md`.
+- La etiqueta de versión no puede ser elegida libremente: debe coincidir con el índice oficial y los bytes observados.
+
+## DATA-108 — extracción de texto validado Common Voice (2026-12-03)
+
+Se añade un extractor de streaming TAR.GZ que selecciona únicamente `validated_sentences.tsv` del locale exacto. Verifica checksum de cabeceras, rutas, truncamiento, los dos bloques de fin y datos no nulos posteriores; descarta todos los demás miembros, incluidos audio y metadatos de hablantes. El archivo se guarda en `2/.private-training-corpus/`, fuera de Git. La disponibilidad publicada en el catálogo no equivale a adquisición local: cada paquete debe descargarse, extraerse y auditarse antes de acreditar cobertura.
+
+- Código: `scripts/extract-common-voice-text-archive.mjs` y `scripts/prepare-external-training-corpus.mjs`.
+- Pruebas: `tests/common-voice-text-archive-extractor.test.mjs` y `tests/external-training-corpus.test.mjs`.
+- Comando: `npm run extract:common-voice-text -- --archive ./locale.tar.gz --language ur --dataset-version v27.0`.
+- Ficha: `docs/DATA_108_COMMON_VOICE_VALIDATED_SENTENCE_CORPUS.md`.
+
+Los dos flujos son de entrenamiento auxiliar; no incorporan contenido al corpus literario DATA-30 ni elevan gates de comprensión.

@@ -585,3 +585,86 @@ test("importa miles de filas en modo spool y registra los bytes exactos del TSV 
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+test("conserva el número físico de fila tras descartar líneas sobredimensionadas", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-physical-row-number-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    await writeFile(input, [
+      header,
+      "x".repeat(100_001),
+      row("speaker-private", "clip-private.mp3", "Fila válida después del descarte.")
+    ].join("\n") + "\n", "utf8");
+    const result = await importCommonVoice(options);
+    assert.equal(result.inputRows, 1);
+    assert.equal(result.skipped["line-too-long"], 1);
+    const records = (await readFile(result.outputPath, "utf8")).trim().split("\n").map(JSON.parse);
+    assert.equal(records.length, 1);
+    assert.equal(records[0].sourceRowNumber, 3);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("rechaza una cabecera sobredimensionada en vez de tratar la siguiente fila como cabecera", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-oversized-header-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    await writeFile(input, [
+      "x".repeat(100_001),
+      header,
+      row("speaker-private", "clip-private.mp3", "Texto que no debe importarse.")
+    ].join("\n") + "\n", "utf8");
+    await assert.rejects(importCommonVoice(options), /cabecera TSV supera el límite/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("rechaza nombres de columna vacíos o con espacios externos", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-invalid-header-name-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    await writeFile(input, "client_id\tpath\tsentence\t\nspeaker\tclip.mp3\tTexto válido.\textra\n", "utf8");
+    await assert.rejects(importCommonVoice(options), /nombre de columna vacío/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("rechaza cabeceras TSV duplicadas antes de importar registros", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-duplicate-header-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    await writeFile(input, [
+      "client_id\tpath\tsentence\tclient_id",
+      "speaker-private\tclip-private.mp3\t\"Texto de prueba.\"\tspeaker-shadow"
+    ].join("\n") + "\n", "utf8");
+    await assert.rejects(importCommonVoice(options), /encabezados duplicados/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("acepta el train.tsv estándar de Common Voice cuando el locale viene del paquete y del argumento explícito", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-standard-tsv-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    const standardHeader = "client_id\tpath\tsentence\tup_votes\tdown_votes\tage\tgender\taccents\tvariant\tsegment";
+    const standardRow = [
+      "speaker-private", "clips/clip-private.mp3", JSON.stringify("Una frase estándar."),
+      "2", "0", "twenties", "female", "regional", "standard", ""
+    ].join("\t");
+    await writeFile(input, "\uFEFF" + standardHeader + "\n" + standardRow + "\n", "utf8");
+    const result = await importCommonVoice(options);
+    assert.equal(result.status, "acquired");
+    assert.equal(result.acceptedRecords, 1);
+    const records = (await readFile(result.outputPath, "utf8")).trim().split("\n").map(JSON.parse);
+    assert.equal(records[0].sourceLocale, "es");
+    assert.equal(records[0].text, "Una frase estándar.");
+    assert.equal(Object.hasOwn(records[0], "client_id"), false);
+    assert.equal(Object.hasOwn(records[0], "path"), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

@@ -36,7 +36,7 @@ function run({ languageTag, text, lemma }) {
       languageTag: languageTag.split("-")[0],
       variantTag: languageTag,
       lemma,
-      id: "fold-" + languageTag + "-" + lemma
+      id: "fold-" + languageTag.replace(/[^A-Za-z0-9]/gu, "-") + "-" + lemma.length
     })]
   });
   assert.equal(result.status, "complete", languageTag + ": " + (result.error?.message ?? ""));

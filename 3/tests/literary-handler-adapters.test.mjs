@@ -102,7 +102,7 @@ test("snapshot-first handlers reject multi-document requests instead of choosing
 
 test("an unregistered narrative operation fails closed without a fallback handler", async () => {
   const result = await createLiteraryOperationExecutor().execute(
-    request({ operation: "narrative-timeline-audit" }),
+    request({ operation: "unregistered-narrative-audit" }),
     createSnapshotLiteraryHandlerRegistry(),
     { documentProvider: providerFor([snapshot()]) }
   );

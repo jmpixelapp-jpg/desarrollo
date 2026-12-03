@@ -11,7 +11,8 @@ import { interpretMultilingualText } from "../dist/index.js";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPOSITORY_ROOT = resolve(SCRIPT_DIR, "../..");
-const CORPUS_DIRECTORY = resolve(REPOSITORY_ROOT, "2/data/original-written-corpus-30");
+const AREA2_DIRECTORY = resolve(REPOSITORY_ROOT, "2");
+const CORPUS_DIRECTORY = resolve(AREA2_DIRECTORY, "data/original-written-corpus-30");
 const MANIFEST_PATH = resolve(CORPUS_DIRECTORY, "registry.json");
 const VARIANT_REGISTRY_PATH = resolve(REPOSITORY_ROOT, "2/data/source-corpus-intake/target-registry.json");
 const SUPPORTED = new Set(["en", "es", "pt", "fr"]);
@@ -223,10 +224,11 @@ async function main() {
   for (const relativePath of manifest.corpusFiles ?? []) {
     if (typeof relativePath !== "string" || relativePath.length === 0 ||
         relativePath.startsWith("/") || relativePath.split(/[\\\\/]/u).includes("..") ||
+        !relativePath.startsWith("data/original-written-corpus-30/") ||
         !relativePath.endsWith(".jsonl")) {
       throw new Error("Ruta de shard no válida en el manifiesto.");
     }
-    const absolutePath = resolve(CORPUS_DIRECTORY, relativePath);
+    const absolutePath = resolve(AREA2_DIRECTORY, relativePath);
     if (dirname(absolutePath) !== CORPUS_DIRECTORY) {
       throw new Error("Cada shard debe permanecer directamente dentro del directorio privado del corpus.");
     }

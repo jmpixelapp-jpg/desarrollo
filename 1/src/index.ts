@@ -686,6 +686,7 @@ export type {
 
 export {
   scoreCharacterNgramProfileEvidence,
+  scoreCharacterNgramProfileJsonEvidence,
   sha256Utf8,
   CHARACTER_NGRAM_EVIDENCE_SCHEMA_VERSION,
   CHARACTER_NGRAM_EVIDENCE_OPERATION,

@@ -22,6 +22,7 @@ export interface MultilingualDependencyRelationReport {
  readonly counts:Readonly<{relations:number;participantsLinked:number;unexpressedParticipantsLinked:number;unknownParticipantsLinked:number;active:number;passive:number;middle:number;voiceUnknown:number;syntheticRelations:number;humanAuthoredRelations:number}>;
  readonly limitations:readonly string[];
 }
+function compareOrdinal(a:string,b:string):number{return a<b?-1:a>b?1:0;}
 function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}
 function verify(e:TextEvidence,s:DocumentSnapshot,label:string):void{
  if(!e||e.projectId!==s.projectId||e.documentId!==s.documentId||e.revision!==s.revision||
@@ -65,6 +66,7 @@ export function auditMultilingualDependencyRelations(input:{
    participantRole:participant.role,participantExpressionStatus:participant.expressionStatus,
    relationEvidenceStatus:r.relationEvidence?"verified":"not-supplied"}));
  }
+ findings.sort((a,b)=>compareOrdinal(a.propositionId,b.propositionId)||compareOrdinal(a.participantId,b.participantId)||compareOrdinal(a.relationId,b.relationId));
  return Object.freeze({version:MULTILINGUAL_DEPENDENCY_RELATION_AUDIT_VERSION,projectId:s.projectId,documentId:s.documentId,revision:s.revision,language:s.language,
   relations:Object.freeze(findings),counts:Object.freeze({relations:findings.length,participantsLinked:linked.size,
    unexpressedParticipantsLinked:unexpressedLinked.size,

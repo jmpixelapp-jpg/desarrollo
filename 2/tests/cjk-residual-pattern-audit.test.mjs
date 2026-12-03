@@ -65,6 +65,10 @@ test("audita el corpus CJK real y separa métricas por zh/ja/th", {
   assert.ok(report.languages.every(item => item.unresolvedRuns > 0));
   assert.ok(report.languages.every(item => item.sourceOffsets.exactMatches === item.sourceOffsets.checkedRuns));
   assert.ok(report.languages.every(item =>
+    item.icuWordTiling.fullyTiledRuns + item.icuWordTiling.partiallyTiledRuns +
+    item.icuWordTiling.uncoveredRuns === item.unresolvedRuns
+  ));
+  assert.ok(report.languages.every(item =>
     Object.values(item.graphemeCategories).reduce((sum, value) => sum + value, 0) === item.unresolvedGraphemes
   ));
   t.diagnostic(JSON.stringify(report.languages.map(item => ({
@@ -77,6 +81,7 @@ test("audita el corpus CJK real y separa métricas por zh/ja/th", {
     lengthBins: item.runsByGraphemeLength,
     scripts: item.scripts,
     wordBoundaryAlignment: item.wordBoundaryAlignment,
+    icuWordTiling: item.icuWordTiling,
     repeatedResidualShapes: item.repeatedResidualShapes
   }))));
 });

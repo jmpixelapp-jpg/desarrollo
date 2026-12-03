@@ -84,9 +84,23 @@ test("reconoce formas japonesas tradicionales y conserva sus offsets",()=>{
   assert.equal(result.candidates[0].ideographicNumeralCount,5);
   assert.equal(result.candidates[1].surface,"三");
 });
-test("mantiene separados los numerales ideográficos de idiomas no habilitados",()=>{
-  const text="二〇二六";
+test("reconoce numerales Hanja en texto coreano sin convertir ni atribuir valores",()=>{
+  const text="제三장, 二〇二六년";
   const result=observeNarrativeNumericSequences(snapshot("ko",text));
+  assert.equal(result.status,"complete");
+  assert.deepEqual(result.candidates.map(item=>item.surface),["三","二〇二六"]);
+  assert.equal(result.ideographicNumeralCount,5);
+  assert.equal(result.numericSymbolCount,5);
+  assert.deepEqual(result.candidates.map(item=>item.numericSystems),[
+    ["cjk-ideographic"],["cjk-ideographic"]
+  ]);
+  for(const item of result.candidates){
+    assert.equal(text.slice(item.start,item.end),item.surface);
+  }
+});
+test("mantiene separados los numerales ideográficos en idiomas fuera del alcance CJK",()=>{
+  const text="二〇二六";
+  const result=observeNarrativeNumericSequences(snapshot("en",text));
   assert.deepEqual(result.candidates,[]);
   assert.equal(result.ideographicNumeralCount,0);
 });

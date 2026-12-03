@@ -32,3 +32,17 @@ Este módulo reduce la fragmentación del pipeline y crea una entrada ejecutable
 ## Integración en el motor snapshot-first
 
 La primera pasada está registrada como operación \`multilingual-document-understanding\` en el dispatcher y en el registro snapshot-first. El host entrega un único \`DocumentSnapshot\`; la operación devuelve el informe integrado, mantiene el idioma/revisión y permite cancelación cooperativa antes del análisis. Esto vuelve invocable la ruta desde el ejecutor del producto sin declarar resueltas las ambigüedades semánticas.
+
+## Ampliaciones posteriores de la pasada integrada
+
+La operación ahora incluye también:
+
+- atribución dialogal como candidato a partir de inventarios de verbos de habla para los 30 códigos base, sin resolver automáticamente al hablante;
+- inventarios pronominales/referenciales para los 30 códigos base, con contexto y antecedente sin resolver;
+- reutilización de las mismas unidades segmentadas para reducir trabajo duplicado entre analizadores;
+- asociación lineal de candidatos verbales con unidades ordenadas por offsets;
+- ejecución por lote desde CLI para varios capítulos, con agregados por idioma y reportes independientes por documento.
+
+El comando \`npm run document:understand --\` recibe un snapshot, un array de snapshots o un objeto \`snapshots\`/\`documents\`. La salida conserva los informes individuales y no mezcla entidades ni coreferencias entre capítulos.
+
+Estas ampliaciones siguen siendo **candidatos de superficie**. Los inventarios léxicos, fixtures sintéticos y éxitos de build/CI no equivalen a interpretación semántica validada ni a calidad nativa en 30 idiomas.

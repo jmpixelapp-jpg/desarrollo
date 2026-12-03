@@ -1,4 +1,8 @@
 
+## 2026-12-03 — DATA-123, signos y marcadores de escala RTL
+
+Se amplía el extractor numérico literal a 0.2.2: signo inicial explícito y marcadores %/٪/‰ se conservan en el span con offsets UTF-16 y campos dedicados. Se añaden pruebas para árabe, urdu, persa y hebreo, más integración con el observador principal y casos negativos de signos separados/ligados a palabras. No se interpretan los valores ni las unidades; no se modifican datos ni puertas de aceptación. La validación de typecheck/build/suite queda pendiente de CI sobre el commit de esta rama.
+
 ## 2026-12-03 — DATA-107, OBS-MIX-01 y DATA-109 (integración y CI final)
 
 **DATA-107 integrado:** 30 notas propias asistidas por IA, una por idioma base. CI: 30/30 completas, 0 parciales, 0 discrepancias; 19.834 puntos de código, 18.906 grafemas, 6.661 unidades y 656 grafemas no resueltos. No humano/no gold.

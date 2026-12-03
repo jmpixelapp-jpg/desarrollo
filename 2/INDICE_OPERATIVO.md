@@ -1,3 +1,7 @@
+## DATA-123 — signos y marcadores numéricos RTL
+
+El extractor 0.2.2 conserva prefijos `+`, `-`, `−` y sufijos `%`, `٪`, `‰` en la secuencia numérica literal, con offsets UTF-16. Regresiones unitarias e integradas: árabe, urdu, persa y hebreo. No interpreta valores ni modifica gates. Véase `docs/DATA_123_RTL_NUMERIC_SIGN_AND_SCALE_OBSERVATIONS.md`.
+
 ## Entrega verificada DATA-105 — 3 de diciembre de 2026
 
 - 97/97 escritos procesados por `acquireSourceText`; 0 parciales y 0 discrepancias de script/dirección.

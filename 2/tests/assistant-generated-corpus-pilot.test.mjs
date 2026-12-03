@@ -229,6 +229,8 @@ test("conserva una secuencia con dígitos mezclados y offsets UTF-16 tras un emo
     ideographicNumeralCount:0,
     numericSymbolCount:4,
     separatorCount:1,
+    leadingSign:null,
+    trailingScaleMarker:null,
     digitSystems:["ascii","arabic-indic"],
     numericSystems:["ascii","arabic-indic"],
     mixedDigitSystems:true
@@ -242,6 +244,8 @@ test("conserva una secuencia con dígitos mezclados y offsets UTF-16 tras un emo
     ideographicNumeralCount:0,
     numericSymbolCount:2,
     separatorCount:0,
+    leadingSign:null,
+    trailingScaleMarker:null,
     digitSystems:["fullwidth"],
     numericSystems:["fullwidth"],
     mixedDigitSystems:false

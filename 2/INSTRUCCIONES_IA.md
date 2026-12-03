@@ -1,5 +1,9 @@
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
+## DATA-123 — signos y marcadores de escala numéricos RTL (3 de diciembre de 2026)
+
+Se amplía `source-numeric-observations.ts` a 0.2.2: signos iniciales explícitos (`+`, `-`, `−`) y marcadores finales (`%`, `٪`, `‰`) se conservan como spans literales con offsets UTF-16; `leadingSign` y `trailingScaleMarker` se publican por candidato. Pruebas unitarias e integración para ar/ur/fa/he. No hay conversión de valores ni unidades, no se promueven muestras sintéticas a corpus, y no cambian G-DATA-30/G-EXTRACT-30. Validación CI pendiente para el commit de esta rama.
+
 ## DATA-114 — cola CJK con evidencia independiente por tag integrada (3 de diciembre de 2026)
 
 DATA-114 está integrado en `main` mediante PR #113; commit `be26e85ad022cd92d4b40ded335a1d35cf654001`. La PR #112 se cerró como propuesta sustituida al actualizar la rama sobre el `main` más reciente.

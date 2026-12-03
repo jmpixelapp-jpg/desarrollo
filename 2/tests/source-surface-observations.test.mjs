@@ -205,6 +205,25 @@ test("integra candidatos numéricos literales en el observador principal", () =>
   assert.equal(text.slice(candidate.start, candidate.end), candidate.surface);
 });
 
+
+test("integra signos y marcadores numéricos literales en ar, ur, fa y he",()=>{
+  const samples=[
+    ["ar","😀−١٢٫٥٪","−","٪",2],
+    ["ur","−۱۲۳٪","−","٪",0],
+    ["fa","+۱۲٬۳۴۵٫۶۷‰","+","‰",0],
+    ["he","−12.5%","−","%",0]
+  ];
+  for(const [language,text,sign,marker,prefix] of samples){
+    const result=observeNarrativeSourceSurface(snapshot(language,text));
+    assert.equal(result.numericSequences.status,"complete",language);
+    const candidate=result.numericSequences.candidates[0];
+    assert.equal(candidate.leadingSign,sign,language);
+    assert.equal(candidate.trailingScaleMarker,marker,language);
+    assert.equal(candidate.start,prefix,language);
+    assert.equal(text.slice(candidate.start,candidate.end),candidate.surface,language);
+  }
+});
+
 test("propaga el límite de candidatos numéricos al estado y rango globales", () => {
   const text = "1 y 2";
   const result = observeNarrativeSourceSurface(snapshot("es", text), { maxNumericCandidates: 1 });

@@ -36,7 +36,8 @@
     "mine:cjk-residual-candidates": "npm run build && node scripts/mine-cjk-residual-candidates.mjs",
     "prepare:cjk-residual-supplement": "npm run build && node scripts/prepare-cjk-residual-supplement.mjs",
     "prepare:cjk-regional-supplement": "npm run build && node scripts/prepare-cjk-regional-supplement.mjs",
-    "prepare:original-field-investigation-supplement-30": "npm run build && node scripts/prepare-original-field-investigation-supplement-30.mjs"
+    "prepare:original-field-investigation-supplement-30": "npm run build && node scripts/prepare-original-field-investigation-supplement-30.mjs",
+    "prepare:original-regional-variant-supplement-67": "npm run build && node scripts/prepare-original-regional-variant-supplement-67.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

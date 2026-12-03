@@ -98,8 +98,10 @@ Commits relevantes: `967b6d8`, `a883dc4`, `8f48f5f`, `55aef4e`, `30dffce`, `0bf8
 3. Noruego (`no`), sueco (`sv`) y chino (`zh`) carecen de locale base exacto en el corte de Common Voice 27.0; `sv-SE`, `zh-CN`, `zh-HK` y `zh-TW` siguen siendo candidatos regionales, no sustituciones automáticas.
 4. Los perfiles actuales son estadísticos de n-gramas. La cobertura de idiomas, el volumen y las pruebas automatizadas no sustituyen revisión lingüística humana ni validación gold.
 
-### CI del último commit de esta bitácora
+### CI de los últimos cambios
 
-Los cambios posteriores de documentación se encuentran en `main` en el commit `c050e8c`. Al registrar esta bitácora, las ejecuciones de Área 1 y de integración cruzada de ese último commit seguían en curso; no se atribuye éxito antes de su resultado final. La evidencia de 1.891 pruebas y de integración completa citada arriba corresponde a ejecuciones ya terminadas en los commits indicados.
+El commit `c050e8c` (documentación DATA-168) terminó con Área 1 **success** en el workflow [#47052119145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47052119145): type-check, build, **1.891/1.891 pruebas**, benchmark, auditoría de 30 paquetes propios y muestras originales completados. La integración cruzada de las tres áreas para ese mismo commit [#47052119140](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47052119140) seguía en ejecución al actualizar esta nota; la integración cruzada anterior del commit `7d95d64` sí terminó **success** en [#47051782329](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47051782329).
+
+El commit posterior de esta bitácora `ed280a1` solo actualiza documentación operativa. No se presenta como validado por una ejecución específica todavía no terminada.
 
 **Estado de la entrega:** selector dirigido, controles de entrada, pruebas, lanzador Windows, adquisición focalizada temporal, catálogo Common Voice y documentación están implementados. La persistencia privada de corpus/TSV y la revisión humana continúan pendientes; no se declara el proyecto completo ni 30 idiomas lingüísticamente validados.

@@ -1,3 +1,12 @@
+## Prioridad operativa actualizada — Common Voice v27 y CJK (3 de diciembre de 2026)
+
+- Common Voice v27: el catálogo oficial confirma 27/30 idiomas base y 29 locales concretos en este snapshot. `ko`, `no`, `th` no están confirmados por la evidencia recuperada; no declararlos ausentes.
+- **No se han descargado paquetes Common Voice:** 0 archivos, 0 frases aceptadas, 0 modelos. La presencia en el catálogo no equivale a intake.
+- Nuevo importador preferido: `validated_sentences.tsv`; aceptar solo `is_used=true`, `clips_count>=1`; extraer únicamente `sentence`. Comando `npm --prefix 2 run prepare:common-voice-validated-sentences-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`.
+- Nuevo auditor de catálogo: `npm --prefix 2 run audit:common-voice-v27-catalog`; manifiesto en `data/external-training-sources/common-voice-v27-locale-catalog.json`.
+- Minería CJK v3 agrega tasas train/holdout y diversidad de contexto lateral; no auto-inserta vocabulario.
+- DATA-106: nuevo lote de escritos originales 30/97 en preparación, pendiente de crear y pasar por el preparador real. Mantener DATA-30 intacto.
+
 # PRIORIDAD ACTIVA — DATA-105 / continuidad 30 idiomas y 97 tags (3 de diciembre de 2026)
 ## Resultado parcial medido de DATA-105 — 3 de diciembre de 2026
 
@@ -1021,3 +1030,13 @@ CI [Área 2→3 #47042589219](https://github.com/jmpixelapp-jpg/desarrollo/actio
 La minería procesó 386 documentos: zh 264 (219 train / 45 holdout), ja 61 (53 / 8), th 61 (42 / 19). Candidatos que superan umbrales: zh 3, ja 9, th 78. El grupo tailandés aún contiene fragmentos ortográficos; todos los candidatos se mantienen en revisión, **sin inserción automática**. Informe: `reports/data101-data102-cjk-acquisition-ci.json`.
 
 Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejorar la segmentación tailandesa y seguir adquiriendo escritos originales en los 30 idiomas/97 tags. No convertir frecuencias en aceptación léxica automática, no elevar gates y no iniciar interpretación.
+
+## Prioridad más reciente — DATA-106 + Common Voice v27 + CJK v3 (3 de diciembre de 2026)
+
+- DATA-106 ya tiene adquisición completa: 97/97, cero parciales y cero mismatches, deduplicado frente a 2.959 escritos previos. Métricas: 46.337 codepoints, 44.254 grafemas, 14.854 unidades, 2.011 grafemas no resueltos (zh 1.214, ja 244, th 553). Suites: Área 2 1.117/1.117; Área 3 2.303/2.303; integración 2→3 16/16 y transversal 1→2→3 success.
+- Preparador: `npm --prefix 2 run prepare:original-soundscape-supplement-97`. No sumar a DATA-30 ni gold.
+- Minero CJK incorpora DATA-106 y su regresión exige 425 documentos (zh 291, ja 67, th 67). Minería v3 clasifica candidatos con train/holdout y diversidad de contexto; cero auto-inserción.
+- Common Voice v27: catálogo y parser pasaron tests en 27/30 idiomas base y 29 locales; ko/no/th no confirmados por evidencia recuperada. 0 archivos descargados, 0 frases aceptadas, 0 modelos. Auditor: `npm --prefix 2 run audit:common-voice-v27-catalog`.
+- Importación preferida: `validated_sentences.tsv`, solo `is_used=true`, `clips_count>=1`, extrae únicamente `sentence`; comando `npm --prefix 2 run prepare:common-voice-validated-sentences-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`.
+- Ejecutar CI completo y corregir fallos antes de fusionar. No declarar Common Voice incorporado hasta que se descarguen archivos oficiales y el informe mida filas aceptadas por idioma.
+

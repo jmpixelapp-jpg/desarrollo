@@ -6,10 +6,10 @@ const snapshot={...base,language:"es",text:"Ana abre la puerta.",sourceFormat:"t
 const ev=(start,end)=>({...base,start,end,excerpt:snapshot.text.slice(start,end)});
 const proposition={propositionId:"prop1",propositionEvidence:ev(0,19),frame:{propositionId:"prop1",documentId:"d",revision:1,annotationOrigin:"synthetic-test",predicateEvidence:ev(4,8),participants:[]},operatorPairs:[]};
 const input=()=>({snapshot,clauseGraph:{version:"0.1.0",...base,language:"es",propositionIds:["prop1"],relations:[],roots:["prop1"],unreachablePropositionIds:[],isolatedPropositionIds:["prop1"],cycles:[]},
- entities:{version:"0.1.0",...base,propositionEntityLinks:[{mentionId:"m1",propositionId:"prop1",entityId:"e1",evidence:ev(0,3),annotationOrigin:"synthetic-test"}],counts:{mentions:1,entities:1,syntheticMentions:1,humanAuthoredMentions:0}},
+ entities:{version:"0.1.1",...base,propositionEntityLinks:[{mentionId:"m1",propositionId:"prop1",entityId:"e1",evidence:ev(0,3),annotationOrigin:"synthetic-test"}],counts:{mentions:1,entities:1,syntheticMentions:1,humanAuthoredMentions:0}},
  propositionFrames:{version:"0.1.0",...base,language:"es",propositions:[proposition],counts:{propositions:1,expressedParticipants:0,operatorPairs:0,propositionsWithOperatorPairs:0}},
- eventParticipants:{version:"0.1.0",...base,links:[],counts:{links:0,syntheticLinks:0,humanAuthoredLinks:0}},
- concordance:{version:"0.1.0",...base,language:"es",concordances:[],counts:{concordances:0,sameRoleLabels:0,differentRoleLabels:0}}});
+ eventParticipants:{version:"0.3.1",...base,links:[],counts:{links:0,syntheticLinks:0,humanAuthoredLinks:0}},
+ concordance:{version:"0.3.1",...base,language:"es",concordances:[],counts:{concordances:0,sameRoleLabels:0,differentRoleLabels:0}}});
 test("assembles one proposition with its entity mention",()=>{const r=buildMultilingualDocumentInterpretationLedger(input());assert.equal(r.propositions.length,1);assert.equal(r.propositions[0].entityMentions.length,1);});
 test("preserves clause graph roots and cycles",()=>{const x=input();x.clauseGraph.roots=["prop1"];x.clauseGraph.cycles=[{propositionIds:["prop1"],relationIds:["r1"],status:"structural-cycle-review-only"}];const r=buildMultilingualDocumentInterpretationLedger(x);assert.equal(r.graph.cycles.length,1);});
 test("rejects reports from another revision",()=>{const x=input();x.entities.revision=2;assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x));});
@@ -49,4 +49,19 @@ test("rejects snapshots beyond the ledger UTF-16 budget",()=>{
 test("rejects oversized proposition collections before assembling the ledger",()=>{
  const x=input();x.propositionFrames.propositions=new Array(20_001);
  assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/20\.000 proposiciones/u);
+});
+
+test("requires the current entity, event-participant, and concordance bridge contracts",()=>{
+ for(const [report,version] of [["entities","0.1.0"],["eventParticipants","0.3.0"],["concordance","0.3.0"]]){
+  const x=input();x[report].version=version;
+  assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/Versión de informe no compatible/u);
+ }
+});
+test("orders propositions by stable code-unit IDs when spans tie",()=>{
+ const x=input();const second={...x.propositionFrames.propositions[0],propositionId:"A",frame:{...x.propositionFrames.propositions[0].frame,propositionId:"A"}};
+ x.propositionFrames.propositions.push({...second,propositionId:"a",frame:{...second.frame,propositionId:"a"}});
+ x.clauseGraph.propositionIds=["prop1","A","a"];x.clauseGraph.isolatedPropositionIds=["prop1","A","a"];x.clauseGraph.roots=["prop1","A","a"];
+ x.propositionFrames.counts.propositions=3;
+ const r=buildMultilingualDocumentInterpretationLedger(x);
+ assert.deepEqual(r.propositions.map(p=>p.propositionId),["A","a","prop1"]);
 });

@@ -219,3 +219,15 @@ test("surfaces temporal and causal cycle-review metrics in the project report",(
  assert.equal(result.counts.eventChainCausalCycleComponents,1);
  assert.equal(result.counts.eventChainEventsInCausalCycles,2);
 });
+
+test("aggregates human-authored and synthetic character mentions separately across documents",()=>{
+ const a=snap("chapter-human","Ana llegó.");
+ const b=snap("chapter-synthetic","Ana volvió.","es",2);
+ const report=understandMultilingualProject({projectId:"project-a",documents:[
+  {snapshot:a,entityMentions:[{entityId:"ana-human",entityKind:"character",status:"supported",annotationOrigin:"human-authored",evidence:ev(a,0,3)}]},
+  {snapshot:b,entityMentions:[{entityId:"ana-synthetic",entityKind:"character",status:"supported",annotationOrigin:"synthetic-test",evidence:ev(b,0,3)}]}
+ ]});
+ assert.equal(report.counts.entityMentions,2);
+ assert.equal(report.counts.humanAuthoredEntityMentions,1);
+ assert.equal(report.counts.syntheticEntityMentions,1);
+});

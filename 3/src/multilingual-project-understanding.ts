@@ -41,6 +41,8 @@ export interface MultilingualProjectUnderstandingReport {
     documents: number;
     languages: number;
     entityMentions: number;
+    syntheticEntityMentions: number;
+    humanAuthoredEntityMentions: number;
     recurringCharacters: number;
     crossDocumentCharacterOccurrences: number;
     ambiguousMentionsExcludedFromContinuity: number;
@@ -112,6 +114,8 @@ export function understandMultilingualProject(input: {
   }
   const documentIds = new Set<string>();
   let mentionCount = 0;
+  let syntheticEntityMentionCount = 0;
+  let humanAuthoredEntityMentionCount = 0;
   const languageCounts: Partial<Record<SupportedLanguage, number>> = {};
   const documents: MultilingualDocumentUnderstandingReport[] = [];
   const continuityInputs: Array<{
@@ -143,6 +147,8 @@ export function understandMultilingualProject(input: {
           (mention.annotationOrigin !== "human-authored" && mention.annotationOrigin !== "synthetic-test")) {
         throw new TypeError("Mención de entidad de proyecto inválida.");
       }
+      if (mention.annotationOrigin === "synthetic-test") syntheticEntityMentionCount += 1;
+      else humanAuthoredEntityMentionCount += 1;
     }
     const report = understandMultilingualDocument(snapshot, {
       entityMentions: mentions,
@@ -235,6 +241,8 @@ export function understandMultilingualProject(input: {
       documents: documents.length,
       languages: languages.length,
       entityMentions: mentionCount,
+      syntheticEntityMentions: syntheticEntityMentionCount,
+      humanAuthoredEntityMentions: humanAuthoredEntityMentionCount,
       recurringCharacters: continuity.recurringCharacters.length,
       crossDocumentCharacterOccurrences: continuity.recurringCharacters.reduce((sum, item) => sum + item.occurrenceCount, 0),
       ambiguousMentionsExcludedFromContinuity: continuity.excludedAmbiguousMentions,

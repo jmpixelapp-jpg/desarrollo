@@ -157,6 +157,35 @@ test("clasifica separadores decimales y de agrupación según cada idioma", () =
   }
 });
 
+
+test("las 30 políticas base separan decimal, agrupación y terminación sin perder offsets", () => {
+  assert.equal(LANGUAGE_PUNCTUATION_POLICIES.length, 30);
+  for (const policy of LANGUAGE_PUNCTUATION_POLICIES) {
+    const decimal = policy.decimalSeparators[0];
+    const grouping = policy.groupingSeparators[0];
+    const terminal = policy.sentenceTerminators[0];
+    assert.ok(decimal && grouping && terminal, policy.baseLanguage + ": complete numeric punctuation policy");
+    assert.notEqual(decimal, grouping, policy.baseLanguage + ": decimal/grouping must differ");
+    const text = "1" + grouping + "234" + decimal + "56" + terminal;
+    const result = analyze(policy.baseLanguage, text, 40);
+    assert.equal(result.status, "complete", policy.baseLanguage);
+    const decimalSignals = result.signals.filter(signal => signal.kind === "decimal-separator");
+    const groupingSignals = result.signals.filter(signal => signal.kind === "numeric-group-separator");
+    const terminalSignals = result.signals.filter(signal => signal.kind === "sentence-terminal");
+    assert.equal(decimalSignals.length, 1, policy.baseLanguage + ": decimal");
+    assert.equal(groupingSignals.length, 1, policy.baseLanguage + ": grouping");
+    assert.equal(terminalSignals.length, 1, policy.baseLanguage + ": terminator");
+    assert.equal(decimalSignals[0].startUtf16, 40 + 1 + grouping.length + 3);
+    assert.equal(groupingSignals[0].startUtf16, 41);
+    assert.equal(decimalSignals[0].sentenceBoundaryCandidate, false);
+    assert.equal(groupingSignals[0].sentenceBoundaryCandidate, false);
+    assert.equal(terminalSignals[0].sentenceBoundaryCandidate, true);
+    for (const signal of result.signals) {
+      assert.equal(signal.text, text.slice(signal.startUtf16 - 40, signal.endUtf16 - 40), policy.baseLanguage);
+    }
+  }
+});
+
 test("el formato numérico no elimina ni reescribe el texto fuente", () => {
   const text = "Importe: 1.234,56 €; total.";
   const result = analyze("es", text);

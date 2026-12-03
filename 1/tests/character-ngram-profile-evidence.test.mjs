@@ -119,7 +119,9 @@ test("puntúa un bloque contra un perfil privado y devuelve candidatos sin asign
   assert.equal(result.profile.languageCount, 7);
   assert.equal(result.profile.totalTrainingRecords, TRAINING_ROWS.length);
   assert.equal(typeof result.profile.trainingRuntime.node, "string");
+  assert.ok(result.warnings.some(item => item.includes("Full Case Folding propios") && item.includes("Unicode 18.0.0")));
   assert.ok(result.warnings.some(item => item.includes("paridad Node/browser/WebView/Electron")));
+  assert.equal(result.warnings.some(item => item.includes("usa datos del host")), false);
   assert.equal(result.scoring.calibrated, false);
   assert.equal(result.scoring.independentGoldValidation, false);
   assert.equal(result.scoring.probabilitiesProduced, false);
@@ -337,4 +339,38 @@ test("perfil completo de 30 idiomas devuelve cobertura técnica complete sin asi
   assert.equal(result.scoring.probabilitiesProduced, false);
   assert.equal(result.scoring.languageAssignmentProduced, false);
   assert.equal(result.privacy.sourceTextStored, false);
+});
+
+
+test("el scorer n-grama contiene getters y proxies hostiles sin filtrar excepciones", () => {
+  const { profile, profileSha256 } = makeProfile();
+  const valid = makeInput(profile, profileSha256, "the quiet garden");
+  Object.defineProperty(valid, "profile", {
+    enumerable: true,
+    get() { throw new Error("private model accessor"); }
+  });
+  const getterResult = scoreCharacterNgramProfileEvidence(valid);
+  assert.equal(getterResult.status, "rejected");
+  assert.equal(getterResult.error.code, "invalid-input");
+  assert.equal(getterResult.error.message.includes("private model accessor"), false);
+
+  const objectProxy = new Proxy({}, {
+    get(_target, property) {
+      if (property === "projectId") throw new Error("ngram object proxy");
+      return undefined;
+    }
+  });
+  const objectProxyResult = scoreCharacterNgramProfileEvidence(objectProxy);
+  assert.equal(objectProxyResult.status, "rejected");
+  assert.equal(objectProxyResult.error.code, "invalid-input");
+
+  const jsonProxy = new Proxy({}, {
+    get(_target, property) {
+      if (property === "profileJson") throw new Error("ngram json proxy");
+      return undefined;
+    }
+  });
+  const jsonProxyResult = scoreCharacterNgramProfileJsonEvidence(jsonProxy);
+  assert.equal(jsonProxyResult.status, "rejected");
+  assert.equal(jsonProxyResult.error.code, "invalid-input");
 });

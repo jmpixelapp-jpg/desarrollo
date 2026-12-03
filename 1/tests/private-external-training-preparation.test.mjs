@@ -154,6 +154,63 @@ test("el modo dry-run lista 30 consultas sin escribir corpus ni manifiestos", as
   assert.equal(result.writesFiles, false);
 });
 
+test("propaga --resume a la ingesta privada y expone contadores de checkpoints incompletos", async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "private-external-resume-"));
+  const options = parsePreparationOptions([
+    "--output-root=" + outputRoot,
+    "--languages=en",
+    "--max-per-language=3",
+    "--page-size=2",
+    "--delay-ms=0",
+    "--cc0-only",
+    "--resume"
+  ]);
+  let seenResume = false;
+  try {
+    assert.equal(options.resume, true);
+    assert.equal(options.acquisitionOptions.resume, true);
+    const result = await preparePrivateExternalTrainingData(options, {
+      runAcquisition: async (acquisitionOptions) => {
+        seenResume = acquisitionOptions.resume;
+        return {
+          status: "partial-with-errors",
+          languageCountRequested: 1,
+          languagesWithDataCount: 0,
+          languagesWithoutData: [{ languageBase: "en" }],
+          totalRecords: 0,
+          partialRecords: 2,
+          partialFiles: [{ languageBase: "en", recordCount: 2, file: "tatoeba-en.partial.jsonl" }],
+          errors: [{ languageBase: "en", code: "upstream-timeout", message: "timeout" }],
+          languages: [{
+            languageBase: "en",
+            sourceLanguageCode: "eng",
+            accepted: 0,
+            checkpointRecords: 2,
+            skipped: {},
+            pages: 1,
+            errors: 1
+          }]
+        };
+      }
+    });
+    assert.equal(seenResume, true);
+    assert.equal(result.status, "blocked-acquisition");
+    assert.equal(result.acquisition.partialRecords, 2);
+    assert.equal(result.acquisition.partialFiles.length, 1);
+    assert.equal(result.manifest, null);
+    assert.equal(result.reader, null);
+  } finally {
+    await rm(outputRoot, { recursive: true, force: true });
+  }
+});
+
+test("rechaza combinar --resume con --overwrite en la preparación privada", () => {
+  assert.throws(
+    () => parsePreparationOptions(["--resume", "--overwrite"]),
+    /incompatibles/u
+  );
+});
+
 test("rechaza escribir dentro de cualquier carpeta versionada del repositorio", () => {
   const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const repositoryRoot = path.resolve(projectDirectory, "..");

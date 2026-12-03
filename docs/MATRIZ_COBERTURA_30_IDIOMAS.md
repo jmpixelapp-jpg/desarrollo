@@ -25,6 +25,14 @@ Un idioma suma RUNTIME-30 cuando el programa procesa entrada de ese idioma por e
 
 RUNTIME-30 mide implementación operativa de ingeniería. No sustituye G-DATA-30 (paquetes reales de recursos lingüísticos) ni G-EXTRACT-30 (validación empírica integral con corpus, revisión y métricas). Los tres contadores deben permanecer separados. No actualizar a OPERATIVO por una lista, perfil vacío, fixtures aislados o documentación.
 
+## 0.2. Nuevo seguimiento de entrenamiento estadístico — STAT-PROFILE-30
+
+**Corte 2026-12-03: STAT-PROFILE-30 = 30/30 perfiles estadísticos n-gramas entrenados en un workflow privado y auditado.** Ejecución: [workflow 47147924209](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47147924209). Se adquirieron, auditaron, leyeron y utilizaron **115.414 registros Tatoeba**; 28 idiomas alcanzaron 4.000 registros, urdu 2.840 y tamil 574. El hash del manifiesto coincidió con el del lector streaming; la auditoría de calidad analizó todos los registros. El perfil `hashed-unicode-character-ngram-frequency-profile` usó los mismos 115.414 registros y su SHA-256 fue recalculado independientemente con coincidencia exacta: `37355f981d22afbbee517f7f97bd95ef5bf03398d4d0854f1e4567cc8cdb9c17`.
+
+**Limitación esencial:** el entrenamiento es un perfil estadístico de n-gramas Unicode, no un modelo neuronal, semántico, traductor ni de comprensión. Los datos y el archivo del perfil permanecieron exclusivamente en `RUNNER_TEMP`; no se guardaron textos originales ni cadenas de n-gramas, no se subió artefacto y no se conservó el perfil en Git. Por tanto STAT-PROFILE-30 registra entrenamiento técnico temporal 30/30, no persistencia de recursos ni validación lingüística.
+
+Este indicador no cambia los otros contadores: RUNTIME-30 aceptados formalmente sigue 0/30; G-DATA-30 y G-EXTRACT-30 siguen 0/30; interpretación sigue bloqueada hasta disponer de corpus gold, revisión competente y métricas por idioma/variante/familia. La ejecución y sus límites están detallados en [INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md](../1/INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md).
+
 
 | N.º | Idioma | Código base | RUNTIME-30: aceptación formal / smoke técnico | G-DATA-30: paquete | G-EXTRACT-30: extracción | Interpretación |
 |---:|---|---|---|---|---|---|

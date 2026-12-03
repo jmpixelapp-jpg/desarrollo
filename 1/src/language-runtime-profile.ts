@@ -6,7 +6,7 @@ import { LANGUAGE_CATALOG, resolveLanguageTag } from "./language-catalog.js";
 import type { CataloguedLanguageCode, LanguageCatalogEntry, LanguageTagResolution } from "./language-catalog.js";
 import type { UnicodeScriptCode, ScriptDirection } from "./unicode-script-profile.js";
 
-export const LANGUAGE_RUNTIME_PROFILE_VERSION = "1.0.0" as const;
+export const LANGUAGE_RUNTIME_PROFILE_VERSION = "1.1.0" as const;
 export const LANGUAGE_RUNTIME_PROFILE_EXPECTED_COUNT = 30;
 
 export type LanguageSegmentationNeed =
@@ -41,15 +41,15 @@ export interface LanguageRuntimeProfile {
       readonly module: "structural-segmenter";
       readonly formats: readonly ("txt" | "md")[];
     };
-    readonly words: "not-implemented";
-    readonly sentences: "not-implemented";
+    readonly words: "project-orthographic-candidate-segmentation" | "host-icu-cldr-word-segmentation";
+    readonly sentences: "project-punctuation-candidate-segmentation";
     readonly clauses: "not-implemented";
     readonly dialogue: "not-implemented";
     readonly requiredValidation: readonly LanguageSegmentationNeed[];
   };
   readonly punctuation: {
-    readonly state: "preserve-only";
-    readonly localeRules: "not-assigned";
+    readonly state: "candidate-rules-preserve-source";
+    readonly localeRules: "base-language-candidate-rules";
     readonly sourceMutation: "never";
     readonly normalization: "no-substitution";
   };
@@ -73,7 +73,7 @@ export interface LanguageRuntimeProfile {
     readonly licenceReview: "not-applicable-until-resource-added";
     readonly checksumPolicy: "required-before-resource-registration";
   };
-  readonly readiness: "metadata-only";
+  readonly readiness: "technical-candidate-runtime-unvalidated";
   readonly limitations: readonly string[];
 }
 
@@ -136,15 +136,17 @@ function buildProfile(entry: LanguageCatalogEntry): LanguageRuntimeProfile {
         module: "structural-segmenter",
         formats: freezeArray(["txt", "md"] as const)
       }),
-      words: "not-implemented",
-      sentences: "not-implemented",
+      words: ["zh", "ja", "th"].includes(entry.tag)
+        ? "host-icu-cldr-word-segmentation"
+        : "project-orthographic-candidate-segmentation",
+      sentences: "project-punctuation-candidate-segmentation",
       clauses: "not-implemented",
       dialogue: "not-implemented",
       requiredValidation: requiredSegmentationValidation(entry)
     }),
     punctuation: Object.freeze({
-      state: "preserve-only",
-      localeRules: "not-assigned",
+      state: "candidate-rules-preserve-source",
+      localeRules: "base-language-candidate-rules",
       sourceMutation: "never",
       normalization: "no-substitution"
     }),
@@ -168,12 +170,14 @@ function buildProfile(entry: LanguageCatalogEntry): LanguageRuntimeProfile {
       licenceReview: "not-applicable-until-resource-added",
       checksumPolicy: "required-before-resource-registration"
     }),
-    readiness: "metadata-only",
+    readiness: "technical-candidate-runtime-unvalidated",
     limitations: freezeArray([
       "El perfil registra políticas y brechas; no detecta idioma ni variante a partir del texto.",
-      "La segmentación estructural de párrafos/bloques no equivale a segmentación lingüística de palabras, oraciones, cláusulas o diálogo.",
+      "Las palabras se delimitan con reglas ortográficas propias para 27 idiomas y con Intl.Segmenter/ICU-CLDR para zh, ja y th; no hay análisis morfológico, de clíticos ni de compuestos.",
+      "Las oraciones se separan mediante límites candidatos propios derivados de puntuación; las reglas todavía requieren validación lingüística por idioma y variante.",
+      "Las señales de puntuación usan reglas candidatas por idioma base; la variante regional no se aplica ni se infiere.",
       "Las proyecciones NFC/NFD son derivadas y reversibles; nunca se sustituye el texto fuente.",
-      "La puntuación se conserva literalmente; no se normaliza ni reescribe según locale.",
+      "La puntuación se conserva literalmente: analizar señales no reescribe ni normaliza el texto.",
       "No hay recursos léxicos, morfológicos, de transliteración ni tipográficos registrados.",
       "La escritura/dirección son metadatos de referencia; cada bloque mixto debe analizarse por separado."
     ])

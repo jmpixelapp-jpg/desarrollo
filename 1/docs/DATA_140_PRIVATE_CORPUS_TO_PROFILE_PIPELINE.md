@@ -1,0 +1,65 @@
+# DATA-140 — pipeline privado de corpus a perfil entrenado
+
+**Área:** Carpeta 1  
+**Rama:** `main`  
+**Estado:** implementación publicada; CI de la nueva cadena completa pendiente de cierre  
+**Fecha:** 2026-12-02
+
+## Objetivo
+
+Unificar en una única ejecución local la adquisición autorizada de datos externos, auditoría, preparación del manifiesto, lectura streaming verificada y entrenamiento del perfil estadístico Unicode. El proceso está diseñado para que el propietario no tenga que ejecutar manualmente dos comandos ni mover rutas entre etapas.
+
+## Comando único
+
+Desde la raíz del repositorio:
+
+```bash
+npm install --prefix 1 --no-audit --no-fund
+npm run prepare:and-train:external-profiles --prefix 1 -- --languages=all --max-per-language=4000
+```
+
+En Windows PowerShell se puede elegir una ruta privada externa:
+
+```powershell
+npm run prepare:and-train:external-profiles --prefix 1 -- --output-root="D:\MotorLiterario-Corpus" --languages=all --max-per-language=4000
+```
+
+La ubicación predeterminada es `1/data/external-corpus/acquired/`, excluida de Git. La ruta personalizada debe quedar fuera del repositorio. No se imprimen transcripciones ni se sube el corpus o el modelo a GitHub.
+
+## Etapas y puertas
+
+1. Consulta Tatoeba según los filtros de idioma, aprobación, orfandad y licencias autorizadas.
+2. Guarda archivos JSONL privados por idioma y resumen de procedencia.
+3. Audita esquema, licencias, atribución, hashes, duplicados y filtros preventivos.
+4. Prepara un manifiesto de metadatos sin copiar transcripciones.
+5. El lector verifica hashes/conteos y transmite todos los registros train uno por uno.
+6. El entrenador crea n-gramas Unicode de órdenes 1–3 por idioma, con claves SHA-256, sin guardar oraciones o cadenas de n-gramas.
+7. Comprueba que el número de filas entrenadas y el hash del manifiesto coincidan exactamente con la preparación.
+
+El entrenamiento se bloquea automáticamente cuando la adquisición, auditoría, manifiesto o lector no superan sus puertas.
+
+## Interpretación del resultado
+
+Con 30/30 idiomas y sin huecos, el estado es `prepared-and-trained`. Una selección parcial pero completa para los idiomas pedidos se etiqueta `prepared-and-trained-requested-languages`; una cobertura incompleta se etiqueta `prepared-and-trained-with-coverage-gaps`.
+
+El modelo creado es un **perfil estadístico ortográfico de n-gramas de caracteres**. No es una red neuronal, LLM, traductor, modelo semántico ni motor de comprensión narrativa. No aprende significado, gramática profunda, morfología ni continuidad literaria. El término “entrenado” en el informe se refiere exclusivamente a este perfil estadístico.
+
+## Archivos privados producidos
+
+- `tatoeba/`: corpus JSONL y resumen por idioma.
+- `training-manifests/`: manifiestos de metadatos, con hashes y conteos.
+- `trained-models/`: perfil JSON hasheado, SHA-256 del modelo y SHA-256 del manifiesto de entrada.
+
+El perfil conserva frecuencias por idioma, fuente, códigos de idioma y licencias; no conserva frases ni n-gramas literales. La atribución requerida para registros CC BY permanece en los datos/manifiesto privados de entrada. Mantenerlos juntos.
+
+## Reejecución
+
+Los nombres de archivo incluyen fecha. Si ya existen archivos de ese día, el proceso se detiene salvo que se indique `--overwrite`. Esta opción reemplaza los archivos existentes de esa fecha y el perfil asociado; no es un modo incremental ni una sincronización de registros añadidos.
+
+`--dry-run` solo presenta consultas y no descarga ni entrena. `--cc0-only` restringe la adquisición a CC0 cuando se desea excluir CC BY.
+
+## Límites de calidad y progreso
+
+Este pipeline no convierte automáticamente los textos externos en corpus humano validado, gold, material literario representativo ni conjunto de evaluación. Los registros siguen siendo datos externos con procedencia y licencia; los borradores propios asistidos por IA siguen en inventario separado. No incrementar DATA-30, RUNTIME-30 o COMPRENSIÓN-30 por preparar datos o crear este perfil.
+
+La evaluación posterior debe usar material independiente que no haya aparecido en entrenamiento, con cobertura y criterios lingüísticos específicos por idioma.

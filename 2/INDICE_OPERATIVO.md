@@ -1,4 +1,12 @@
 ## Entrega activa DATA-105 — 3 de diciembre de 2026
+### DATA-105 — adquisición medida, suite general en rerun
+
+- 97/97 adquisición completa; 0 parcial/mismatch; deduplicación frente a 2.862 documentos previos.
+- 55.740 puntos de código; 53.271 grafemas; 18.228 unidades; 2.274 grafemas CJK no resueltos (zh 1.366, ja 340, th 568).
+- Minería CJK: 412 documentos (282 zh, 65 ja, 65 th), sin auto-inserción.
+- Aserción histórica 399→412 corregida; suite completa pendiente de rerun antes de integrar.
+
+
 
 - 97 relatos originales de historia oral: 30 idiomas base + 67 variantes regionales, un documento por tag.
 - JSONL/registry: `data/original-written-oral-history-supplement-30/`.

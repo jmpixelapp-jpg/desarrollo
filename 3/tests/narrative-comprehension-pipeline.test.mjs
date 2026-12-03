@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  analyzeNarrativeComprehensionCandidates,
   analyzeNarrativeSignals,
   identifyNarrativeDialogueAttributionCandidates,
   scanMultilingualConnectiveCandidates,
@@ -40,4 +41,21 @@ test("composes dialogue, event, temporal, entity and causal-cue evidence over a 
   assert.ok(graph.entityCooccurrenceCount>=2);
   assert.ok(graph.events.some(event=>event.participants.some(participant=>participant.entityId==="guardia")));
   assert.ok(graph.events.every(event=>event.participants.every(participant=>participant.semanticRole==="not-assessed")));
+});
+
+
+test("public orchestrator returns one coherent evidence-bound report for the whole story",()=>{
+  const text="Mara corrió. El guardia gritó: «Detente». Más tarde, la puerta se abrió porque Mara volvió.";
+  const snapshot={requestId:"whole-story-orchestrated",projectId:"whole-story-tests",documentId:"story-2",revision:1,language:"es",sourceFormat:"txt",text};
+  const report=analyzeNarrativeComprehensionCandidates({requestId:snapshot.requestId,snapshot,entityMentions:[
+    {entityId:"guardia",entityKind:"character",status:"supported",annotationOrigin:"synthetic-test",evidence:evidence(snapshot,"guardia")},
+    {entityId:"puerta",entityKind:"object",status:"supported",annotationOrigin:"synthetic-test",evidence:evidence(snapshot,"puerta")}
+  ]});
+  assert.equal(report.version,"0.1.0");
+  assert.equal(report.counts.eventCandidates,3);
+  assert.equal(report.counts.quotedDialogueSpans,1);
+  assert.equal(report.counts.causalEventPairCandidates,1);
+  assert.ok(report.counts.temporalRelationCandidates>=1);
+  assert.ok(report.counts.graphEvents>=2);
+  assert.equal(report.causalCueLinks.candidates[0].causalDirection,"not-inferred");
 });

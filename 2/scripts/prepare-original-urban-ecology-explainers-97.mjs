@@ -7,7 +7,7 @@ import { acquireSourceText } from "./observe-source-text.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE=dirname(fileURLToPath(import.meta.url));
-const DATA=resolve(HERE,"../data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data133.jsonl");
+const DATA=resolve(HERE,"../data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data134.jsonl");
 const CORPUS=resolve(HERE,"../data/original-written-corpus-30");
 const SHARDS=["written-corpus-30.jsonl",...Array.from({length:14},(_,i)=>"written-corpus-30-data"+(i+64)+".jsonl")];
 const PRIOR=[
@@ -27,10 +27,10 @@ const PRIOR=[
  "../data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl",
  "../data/original-written-water-infrastructure-fieldnotes-30/water-infrastructure-fieldnotes-data107.jsonl"
 ].map(path=>resolve(HERE,path));
-const REPORT=resolve(HERE,"../reports/data133-original-urban-ecology-explainers-acquisition-summary.json");
-const DATASET_ID="AREA2-DATA133-ORIGINAL-URBAN-ECOLOGY-EXPLAINERS-97";
+const REPORT=resolve(HERE,"../reports/data134-original-urban-ecology-explainers-acquisition-summary.json");
+const DATASET_ID="AREA2-DATA134-ORIGINAL-URBAN-ECOLOGY-EXPLAINERS-97";
 const sha=value=>createHash("sha256").update(value).digest("hex");
-const fail=message=>{throw new Error("DATA-133: "+message);};
+const fail=message=>{throw new Error("DATA-134: "+message);};
 const within=(root,path)=>{const value=relative(root,path);return value===""||(value!==".."&&!value.startsWith(".."+sep)&&!isAbsolute(value));};
 
 async function readJsonl(file,maxBytes=32*1024*1024){
@@ -90,7 +90,7 @@ export async function prepareOriginalUrbanEcologyExplainersSupplement97({writeRe
   seenTags.add(tag);
   const isBase=tag===language;
   if(record.schemaVersion!=="1.0.0"||record.datasetId!==DATASET_ID||
-    record.family!=="literary-corpus"||record.genre!=="original-urban-ecology-explainer-133"||
+    record.family!=="literary-corpus"||record.genre!=="original-urban-ecology-explainer-134"||
     typeof record.text!=="string"||record.text.trim()!==record.text||
     Array.from(record.text).length<150||paragraphs.length!==3||
     paragraphs.some(paragraph=>paragraph.split(/\r?\n/u).length!==1||Array.from(paragraph).length<35))
@@ -144,7 +144,7 @@ export async function prepareOriginalUrbanEcologyExplainersSupplement97({writeRe
   language,...aggregate(observations.filter(item=>item.language===language))
  }));
  const report={
-  schemaVersion:"1.0.0",reportId:"AREA2-DATA133-URBAN-ECOLOGY-EXPLAINERS-97-ACQUISITION",
+  schemaVersion:"1.0.0",reportId:"AREA2-DATA134-URBAN-ECOLOGY-EXPLAINERS-97-ACQUISITION",
   datasetId:DATASET_ID,datasetSha256:sha(bytes),datasetBytes:bytes.byteLength,
   languageCount:30,targetTagCount:97,baseDocumentCount:baseCount,
   regionalVariantDocumentCount:records.length-baseCount,documentCount:97,

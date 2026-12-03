@@ -107,7 +107,7 @@ test("extrae palabras ICU completas dentro de residuos sin cortar spans fuente e
  }
 });
 
-test("el minero integra DATA-103/104/105/107/133 y concilia 428 documentos CJK sin duplicarlos",async()=>{
+test("el minero integra DATA-103/104/105/107/134 y concilia 428 documentos CJK sin duplicarlos",async()=>{
  const report=await runCjkResidualMiner({writeReport:false});
  assert.equal(report.sourceDocumentCount,428);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl"),true);

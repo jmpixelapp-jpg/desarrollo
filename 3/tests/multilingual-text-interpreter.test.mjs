@@ -181,7 +181,7 @@ test("does not create a proposition candidate when no listed predicate is presen
 });
 
 test("segments complete propositions across line breaks and preserves UTF-16 source spans",()=>{
- const text="Ana viene\\nPedro no llega.";
+ const text="Ana viene\nPedro no llega.";
  const r=interpretMultilingualText(snap(text));
  assert.equal(r.counts.sentences,2);
  assert.equal(r.propositionCandidates.length,2);

@@ -1,6 +1,8 @@
 import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
 import { understandMultilingualDocument, type MultilingualDocumentUnderstandingReport } from "./multilingual-document-understanding.js";
 import { analyzeNarrativeDocumentContinuity, type NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
+import { buildNarrativeWorkContext, type NarrativeWorkContextReport } from "./narrative-work-context.js";
+import type { NarrativeStorylineContextReport } from "./narrative-storyline-context.js";
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
 
 export const MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION = "0.1.0" as const;
@@ -25,6 +27,7 @@ export interface MultilingualProjectUnderstandingReport {
   readonly projectId: string;
   readonly documents: readonly MultilingualDocumentUnderstandingReport[];
   readonly continuity: NarrativeDocumentContinuityReport;
+  readonly workContext: NarrativeWorkContextReport;
   readonly languageCounts: Readonly<Partial<Record<SupportedLanguage, number>>>;
   readonly counts: Readonly<{
     documents: number;
@@ -33,6 +36,12 @@ export interface MultilingualProjectUnderstandingReport {
     recurringCharacters: number;
     crossDocumentCharacterOccurrences: number;
     ambiguousMentionsExcludedFromContinuity: number;
+    narrativeEvents: number;
+    narrativeTemporalEdges: number;
+    narrativeCausalEdges: number;
+    narrativeCorrelationEdges: number;
+    characterImpacts: number;
+    storylineReports: number;
   }>;
   readonly limitations: readonly string[];
 }
@@ -50,9 +59,12 @@ function canonicalId(value: unknown, label: string): asserts value is string {
 export function understandMultilingualProject(input: {
   readonly projectId: string;
   readonly documents: readonly MultilingualProjectDocumentInput[];
+  readonly storylineReports?: readonly NarrativeStorylineContextReport[];
 }): MultilingualProjectUnderstandingReport {
   if (!input || typeof input !== "object") throw new TypeError("Se requiere un proyecto y sus documentos.");
   canonicalId(input.projectId, "projectId");
+  const storylineReports = input.storylineReports ?? [];
+  if (!Array.isArray(storylineReports)) throw new TypeError("storylineReports debe ser una lista de informes narrativos por documento.");
   if (!Array.isArray(input.documents) || input.documents.length < 1 ||
       input.documents.length > MAX_MULTILINGUAL_PROJECT_DOCUMENTS) {
     throw new RangeError("documents debe contener entre 1 y 1.000 snapshots.");
@@ -109,12 +121,19 @@ export function understandMultilingualProject(input: {
     projectId: input.projectId,
     documents: continuityInputs
   });
+  // Existing per-document storyline annotations are consolidated only after
+  // every event/link is checked against the exact snapshot and revision.
+  const workContext = buildNarrativeWorkContext({
+    snapshots: input.documents.map(item => item.snapshot),
+    reports: storylineReports
+  });
   const languages = Object.keys(languageCounts) as SupportedLanguage[];
   return Object.freeze({
     version: MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION,
     projectId: input.projectId,
     documents: Object.freeze(documents),
     continuity,
+    workContext,
     languageCounts: Object.freeze({ ...languageCounts }),
     counts: Object.freeze({
       documents: documents.length,
@@ -122,7 +141,13 @@ export function understandMultilingualProject(input: {
       entityMentions: mentionCount,
       recurringCharacters: continuity.recurringCharacters.length,
       crossDocumentCharacterOccurrences: continuity.recurringCharacters.reduce((sum, item) => sum + item.occurrenceCount, 0),
-      ambiguousMentionsExcludedFromContinuity: continuity.excludedAmbiguousMentions
+      ambiguousMentionsExcludedFromContinuity: continuity.excludedAmbiguousMentions,
+      narrativeEvents: workContext.counts.events,
+      narrativeTemporalEdges: workContext.counts.temporalEdges,
+      narrativeCausalEdges: workContext.counts.causalEdges,
+      narrativeCorrelationEdges: workContext.counts.correlationEdges,
+      characterImpacts: workContext.counts.characterImpacts,
+      storylineReports: storylineReports.length
     }),
     limitations: Object.freeze([
       "La continuidad entre documentos depende de entityId previamente suministrados; el agregador no descubre ni reconcilia identidades.",
@@ -130,6 +155,8 @@ export function understandMultilingualProject(input: {
       "Las coapariciones y relaciones temporales siguen siendo candidatos por documento; no se inventan enlaces causales entre capítulos.",
       "Cada evidencia mantiene documentId y revision propios; no se concatenan capítulos ni se fabrican offsets globales.",
       "Las menciones ambiguas se excluyen de la recurrencia y no se usan para unir personajes.",
+      "El workContext consolida solo informes narrativos por documento cuya evidencia coincide con el snapshot exacto; documentos sin informe permanecen inventariados sin inferir ausencia de eventos.",
+      "Las relaciones temporales y causales se conservan dentro del documento de origen; no se inventan enlaces entre capítulos ni identidades compartidas.",
       "La ejecución sobre 30 códigos y fixtures sintéticos no acredita precisión lingüística ni comprensión humana validada."
     ])
   });

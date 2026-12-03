@@ -1,6 +1,6 @@
 # Actualización RUNTIME-30 — secuencias de puntuación terminal — 3 de diciembre de 2026
 
-El motor propio de oraciones agrupa signos terminales adyacentes (`？！`, `……`) como una sola frontera en escrituras sin espacios, evitando separar incorrectamente los signos y desplazar el inicio de la oración siguiente. Se añadieron regresiones para chino, japonés y tailandés con comprobación de offsets UTF-16 tras un emoji. Versiones: segmentador 0.3.4; adaptador canónico/runtime público 0.2.1. Workflows de Área 1 e integración cruzada en ejecución al publicar este cambio. Detalle: [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md).
+El motor propio de oraciones agrupa signos terminales adyacentes (`？！`, `……`) como una sola frontera en escrituras sin espacios, evitando separar incorrectamente los signos y desplazar el inicio de la oración siguiente. Se añadieron regresiones para chino, japonés y tailandés con comprobación de offsets UTF-16 tras un emoji. Versiones: segmentador 0.3.4; adaptador canónico/runtime público 0.2.1. CI aprobada: Área 1 [1.937/1.937 PASS](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47083320510); integración cruzada [success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47083385744), con Área 2 1.110/1.110, Área 3 2.303/2.303 e integración real 23/23. Las tareas live de descarga Tatoeba/Common Voice fueron omitidas; no se sumaron registros reales al corpus. Detalle: [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md).
 
 ---
 

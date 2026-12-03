@@ -63,7 +63,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
  for(const sentence of segments(snapshot.text)){
   const tokens=words(snapshot.text.slice(sentence.start,sentence.end),sentence.start);
   for(let i=0;i<tokens.length;i++){
-   const neg=tokens[i];if(neg.value!==(language==="es"?"no":"não"))continue;
+   const neg=modal;if(neg.value!==(language==="es"?"no":"não"))continue;
    const next=tokens[i+1];
    let status:TextInterpretationFinding["status"]="insufficient-evidence",polarity:InterpretedPolarity="unresolved",ruleId="NEGATION_NO_VERIFIED_PREDICATE";
    let explanation="Se detectó una forma negativa, pero no hay un predicado finito inmediatamente posterior validado por esta regla.";

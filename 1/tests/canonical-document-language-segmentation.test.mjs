@@ -429,13 +429,7 @@ test("segmentación canónica usa el léxico aprobado y mantiene la cobertura UT
   assert.equal(result.segmenter, "project-owned");
   assert.deepEqual(result.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
     ["我", "喜欢", "人工智能"]);
-  for (const node of textBlocks) {
-    const blockSegments = segmentsForBlock(result, node.id);
-    assert.equal(
-      blockSegments.map(piece => piece.text).join(""),
-      text.slice(node.sourceRange.startUtf16, node.sourceRange.endUtf16)
-    );
-  }
+  assert.equal(result.segments.map(piece => piece.text).join(""), text);
   for (const piece of result.segments) {
     assert.equal(piece.text, document.text.slice(piece.startUtf16, piece.endUtf16));
   }

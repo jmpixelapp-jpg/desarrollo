@@ -77,6 +77,24 @@ test("recognizes typographic French n’...pas and preserves its UTF-16 evidence
  assert.equal(text.slice(r.findings[0].negationEvidence.start,r.findings[0].negationEvidence.end),"n’");
 });
 
+test("covers an expanded but explicitly finite French verb inventory in affirmative and ne...pas clauses",()=>{
+ const forms=["parle","parlent","aime","aiment","joue","jouent","cherche","cherchent","comprend","comprennent","prend","prennent","répond","répondent","écoute","écoutent","finit","finissent","choisit","choisissent"];
+ for(const verb of forms){
+  const positive=interpretMultilingualText(snap("Elle "+verb+".","fr"));
+  assert.equal(positive.predicateCandidates.length,1,verb);
+  assert.equal(positive.predicateCandidates[0].predicateEvidence.excerpt,verb);
+  assert.equal(positive.propositionCandidates.length,1,verb);
+  const text="Elle ne "+verb+" pas.";
+  const negative=interpretMultilingualText(snap(text,"fr"));
+  assert.equal(negative.findings.length,1,verb);
+  assert.equal(negative.findings[0].status,"supported",verb);
+  assert.equal(negative.findings[0].ruleId,"FRENCH_DISCONTINUOUS_NE_PAS_NEGATION_V1",verb);
+  assert.equal(negative.findings[0].predicateEvidence.excerpt,verb);
+  assert.equal(negative.propositionCandidates[0].polarity,"negative",verb);
+  assert.equal(text.slice(negative.findings[0].predicateEvidence.start,negative.findings[0].predicateEvidence.end),verb);
+ }
+});
+
 test("does not treat French ne without a postverbal pas as ordinary negation",()=>{
  const r=interpretMultilingualText(snap("Ana ne vient.","fr"));
  assert.equal(r.findings[0].status,"insufficient-evidence");
@@ -176,7 +194,7 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.10.0");
+ assert.equal(r.version,"0.11.0");
  assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-french-ne-pas-negation");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{

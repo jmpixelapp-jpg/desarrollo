@@ -374,3 +374,11 @@ test("rechaza fechas, versiones, campos desconocidos y manifests vacíos", () =>
     unexpected: true
   })).status, "rejected");
 });
+
+
+test("rejects C1 Unicode control characters in language corpus manifest labels", () => {
+  const result = validateLanguageCorpusManifest(manifest([
+    record({ genre: "fantasy\u0085adventure" })
+  ]));
+  assert.equal(result.status, "rejected");
+});

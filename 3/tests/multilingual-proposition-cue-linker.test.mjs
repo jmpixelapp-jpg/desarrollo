@@ -29,3 +29,11 @@ test("marks ordinary modality forms as lexical through proposition linking",()=>
 
 test("keeps Spanish puede categories on the same exact evidence span",()=>{const s=snapshot("Puede venir.");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,0,s.text.length)}]});const hits=r.links.filter(x=>x.lexeme==="Puede");assert.equal(hits.length,2);assert.equal(new Set(hits.map(x=>x.kind)).size,2);assert.equal(new Set(hits.map(x=>x.evidence.start+":"+x.evidence.end+":"+x.evidence.excerpt)).size,1);assert.ok(hits.every(x=>x.categoryAmbiguity==="cross-category-ambiguous"&&x.interpretationStatus==="not-interpreted"));});
 test("keeps Chinese 可以 possibility and permission as same-span linked candidates",()=>{const s=snapshot("你可以来。","zh");const r=linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,0,s.text.length)}]});const hits=r.links.filter(x=>x.lexeme==="可以");assert.deepEqual(new Set(hits.map(x=>x.kind)),new Set(["possibility","permission"]));assert.equal(new Set(hits.map(x=>x.evidence.start+":"+x.evidence.end)).size,1);assert.ok(hits.every(x=>x.matchContext==="word-internal-context-required"));});
+
+
+test("rejects scope boundaries that split a supplementary Unicode character",()=>{
+ const s=snapshot("😀 Ana no vino.");
+ const whole=evidence(s,0,s.text.length);
+ assert.doesNotThrow(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:whole}]}));
+ assert.throws(()=>linkMultilingualCuesToPropositionScopes({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:evidence(s,1,s.text.length)}]}),/scopeEvidence no coincide/);
+});

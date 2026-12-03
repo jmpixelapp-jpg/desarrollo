@@ -528,3 +528,38 @@ jobs:
             process.exitCode = 1;
           }
           NODE
+
+  runtime-node-26:
+    name: RUNTIME-30 Node.js 26 compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Install Area 1 dependencies
+        run: npm install --prefix 1 --no-audit --no-fund
+
+      - name: Type-check and build on Node.js 26
+        run: |
+          npm run typecheck --prefix 1
+          npm run build --prefix 1
+
+      - name: Run RUNTIME-30 and Unicode conformance tests
+        working-directory: 1
+        run: |
+          node --test \
+            tests/language-document-runtime.test.mjs \
+            tests/language-segmenter.test.mjs \
+            tests/unicode-grapheme-uax29-conformance.test.mjs \
+            tests/unicode-canonical-normalization.test.mjs \
+            tests/unicode-case-fold.test.mjs \
+            tests/unicode-case-fold-segmentation.test.mjs \
+            tests/unicode-script-profile.test.mjs \
+            tests/reversible-unicode-normalization.test.mjs \
+            tests/unicode-normalization-audit.test.mjs

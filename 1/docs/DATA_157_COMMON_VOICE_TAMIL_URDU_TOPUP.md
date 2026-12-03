@@ -66,3 +66,12 @@ No se deben usar las cifras de clips o frases de las fichas oficiales como si fu
 Workflow [Área 1 #47035344069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035344069): **success** el 2026-12-03. Type-check/build, suite de **1.781/1.781 pruebas**, auditoría de los 30 paquetes propios, verificación de muestras y preflight pasaron. Las pruebas nuevas comprueban los locales exactos `ta`/`ur`, códigos de salida `tam`/`urd`, licencia CC0-1.0, hashes del TSV y descarte de speaker IDs/rutas MP3/demografía; la auditoría conjunta de ambos fixtures devuelve 0 incidencias y no imprime las oraciones.
 
 Esta evidencia es una prueba sintética de importación/auditoría, no una descarga real de los paquetes Mozilla. La contabilidad real sigue siendo cero hasta que el propietario descargue los dos paquetes oficiales, extraiga `train.tsv` y ejecute el lanzador local.
+
+
+## Integración de ambas fuentes hasta el perfil — DATA-159
+
+Workflow Área 1 [#47035668966](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035668966): **success** el 2026-12-03. Type-check/build, suite **1.782/1.782 pruebas**, auditoría de paquetes propios, verificación de muestras y preflight pasaron.
+
+La prueba end-to-end creó TSV sintéticos con la estructura oficial `ta/train.tsv` y `ur/train.tsv`, importó dos filas CC0 y ejecutó el pipeline completo con una fila Tatoeba sintética para cada uno de los 30 idiomas. Resultado: manifiesto train-only de **32 filas**, lector de 32 filas verificadas, auditoría de calidad de 32 filas y entrenador que usó las mismas 32. Desglose del entrenamiento: 30 Tatoeba + 2 Common Voice; Tamil y Urdu conservan ambos identificadores de fuente dentro de sus perfiles. El manifiesto y el modelo no contienen las transcripciones de prueba.
+
+Esta prueba confirma la integración técnica de las dos fuentes hasta el perfil, pero usa fixtures sintéticos: no descarga paquetes reales ni cambia la contabilidad de Common Voice, que permanece en 0 hasta la importación local del propietario.

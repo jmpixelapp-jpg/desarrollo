@@ -216,7 +216,7 @@ test("DATA-124 integra números, símbolos y controles de formato como capas sep
   assert.deepEqual(result.textUnits.symbolRuns.map(unit=>unit.surface),["😀"]);
   assert.deepEqual(result.textUnits.formatControlRuns.map(unit=>unit.surface),["‏"]);
   assert.deepEqual(result.textUnits.units.filter(unit=>unit.kind==="punctuation").map(unit=>unit.surface),["٪"]);
-  assert.equal(result.textUnits.wordCandidates.some(unit=>/[\\p{N}\\p{S}\\p{Cf}]/u.test(unit.surface)),false);
+  assert.deepEqual(result.textUnits.wordCandidates.map(unit=>unit.surface),["مرحبا"]);
   assert.equal(result.textUnits.units.map(unit=>unit.surface).join(""),text);
   for(const unit of result.textUnits.units){
     assert.equal(text.slice(unit.start,unit.end),unit.surface);

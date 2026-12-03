@@ -1025,7 +1025,7 @@ Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejo
 
 ## DATA-107 — fijación verificable del export Tatoeba CC0 (2026-12-03)
 
-Se añade validación de la fila oficial de `sentences_CC0.csv` en el índice de descargas. La versión se deriva de la fecha publicada y se comprueba el tamaño esperado antes de decodificar; se vuelve a consultar el índice tras la transferencia para detectar cambios de release. Se mantiene el límite CC0-only: no sustituir por el export general CC-BY. La importación real de 2026-12-03 conserva el estado de 86.952 registros y 20 idiomas del registro vigente; esta ficha no modifica ese resultado.
+Se añade validación de la fila oficial de `sentences_CC0.csv` en el índice de descargas. La versión se deriva de la fecha publicada y se comprueba el tamaño esperado antes de decodificar; se vuelve a consultar el índice tras la transferencia para detectar cambios de release. Se mantiene el límite CC0-only: no sustituir por el export general CC-BY. La ejecución estricta de CI 47058612410 descargó y preparó el snapshot oficial 2026-11-28: 86.952 registros aceptados, 475.361 rechazados, 0 duplicados y 20 idiomas. Cinco idiomas tuvieron volumen suficiente para perfiles provisionales; los otros 15 quedan marcados como bajo volumen.
 
 - Código: `scripts/prepare-external-training-corpus.mjs`; pruebas: `tests/external-training-corpus.test.mjs`.
 - Ficha: `docs/DATA_107_TATOEBA_CC0_RELEASE_VERIFICATION.md`.

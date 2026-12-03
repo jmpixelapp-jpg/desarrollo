@@ -68,3 +68,25 @@ test("reports explicitly present operator and clause channels",()=>{
  assert.ok(!p.missingAnnotationChannels.includes("operator-pairs"));
  assert.ok(!p.missingAnnotationChannels.includes("clause-relations"));
 });
+
+test("summarizes annotation coverage across the document without treating gaps as negative findings",()=>{
+ const r=buildMultilingualDocumentInterpretationLedger(input());
+ assert.deepEqual(r.coverage,{propositions:1,fullyAnnotatedPropositions:0,propositionsWithMissingChannels:1,
+  channels:{predicateFrame:1,entityMentions:1,eventParticipants:0,clauseRelations:0,participantConcordances:0,operatorPairs:0,operatorCues:0}});
+});
+test("counts a proposition as fully annotated only when every channel is present",()=>{
+ const x=input();
+ x.eventParticipants.links=[{eventId:"ev1",propositionId:"prop1",eventEvidence:ev(4,8),mentionEvidence:ev(0,3)}];
+ x.eventParticipants.counts.links=1;
+ x.eventParticipants.counts.syntheticLinks=0;
+ x.eventParticipants.counts.humanAuthoredLinks=0;
+ x.clauseGraph.relations=[{relationId:"r1",headPropositionId:"prop1",dependentPropositionId:"prop1",relationEvidence:ev(8,11)}];
+ x.concordance.concordances=[{propositionId:"prop1",mentionEvidence:ev(0,3),roleLabelComparison:"same-label"}];
+ x.concordance.counts.concordances=1;x.concordance.counts.sameRoleLabels=1;
+ x.propositionFrames.propositions[0].operatorPairs=[{id:"op1"}];
+ x.propositionFrames.propositions[0].operatorCues=[{id:"cue1"}];
+ x.propositionFrames.counts.operatorPairs=1;x.propositionFrames.counts.propositionsWithOperatorPairs=1;
+ const r=buildMultilingualDocumentInterpretationLedger(x);
+ assert.equal(r.coverage.fullyAnnotatedPropositions,1);
+ assert.equal(r.coverage.propositionsWithMissingChannels,0);
+});

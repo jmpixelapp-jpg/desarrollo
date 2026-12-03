@@ -281,7 +281,8 @@ const LIMITATIONS = Object.freeze([
   "Una señal de terminación es evidencia de puntuación, no una decisión completa de límite de oración.",
   "Los separadores numéricos se clasifican como candidatos por locale y contexto de dígitos; no se analiza el valor ni su semántica.",
   "No se reescribe, normaliza, inserta ni elimina ningún signo del texto original.",
-  "La política no cubre toda la puntuación histórica, tipográfica, literaria ni especializada de cada lengua."
+  "La política no cubre toda la puntuación histórica, tipográfica, literaria ni especializada de cada lengua.",
+  "La equivalencia canónica de abreviaturas usa una búsqueda acotada a 64 unidades UTF-16 y solo se activa ante marcas combinantes; no implica cobertura exhaustiva de abreviaturas."
 ]);
 const KINDS: readonly LanguagePunctuationSignalKind[] = Object.freeze([
   "sentence-terminal", "question-mark", "exclamation-mark", "opening-delimiter",
@@ -368,6 +369,7 @@ function isGroupingSeparator(text: string, offset: number, selected: LanguagePun
   return selected.groupingSeparators.includes(char) && isBetweenNumbers(text, offset);
 }
 const MAX_ABBREVIATION_CANONICAL_SCAN_UTF16 = 64;
+const CANONICAL_COMBINING_MARK = /\\p{Mark}/u;
 
 function canonicalAbbreviationForm(value: string): string {
   return value.normalize("NFC").toLowerCase().normalize("NFC");
@@ -425,6 +427,9 @@ function canonicalAbbreviationRange(
 
 function abbreviationAt(text: string, offset: number, selected: LanguagePunctuationPolicy): string | null {
   if (selected.abbreviations.length === 0) return null;
+  const fallbackStart = Math.max(0, offset - MAX_ABBREVIATION_CANONICAL_SCAN_UTF16);
+  const fallbackEnd = Math.min(text.length, offset + 1 + MAX_ABBREVIATION_CANONICAL_SCAN_UTF16);
+  const canonicalFallbackPossible = CANONICAL_COMBINING_MARK.test(text.slice(fallbackStart, fallbackEnd));
 
   // Match only declared abbreviation shapes. This keeps the scan bounded and
   // supports internal punctuation (e.g. Hebrew gershayim) and numeral markers
@@ -448,8 +453,10 @@ function abbreviationAt(text: string, offset: number, selected: LanguagePunctuat
         return abbreviation;
       }
 
-      const canonicalRange = canonicalAbbreviationRange(text, offset, normalized, punctuationOffset);
-      if (canonicalRange !== null) return abbreviation;
+      if (canonicalFallbackPossible) {
+        const canonicalRange = canonicalAbbreviationRange(text, offset, normalized, punctuationOffset);
+        if (canonicalRange !== null) return abbreviation;
+      }
     }
   }
   return null;

@@ -2238,3 +2238,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - El primer informe real produjo 6 candidatos proposicionales en 4 de las 9 muestras de en/es/pt; la inspección de los textos mostró formas finitas frecuentes fuera del inventario inicial (found, led, needs, ocupaba, entraba, encontró, secavam, encontrou).
 - Se ampliaron los inventarios explícitos con esas formas y se añadieron regresiones que las verifican sobre frases de los borradores originales. Se incrementó el intérprete a 0.8.0.
 - El informe ahora separa totalQualityFindings de totalInterpretationFindings, construcciones modales y candidatos verbales, evitando presentar los hallazgos de calidad como resultados de comprensión.
+
+### 2026-12-03 — negación inglesa con auxiliar do-support y control de ambigüedad
+
+- Los textos originales mostraron construcciones como `did not appear` y tiempos compuestos `had stopped`. Se añadió una regla acotada para do/does/did + not + infinitivo, enlazando la evidencia negativa al infinitivo y no al auxiliar.
+- Se añadieron formas participiales/verbales de muestra para stopped, wound y used; al coexistir con had, el candidato proposicional queda ambiguo en vez de seleccionar arbitrariamente el auxiliar.
+- El informe distingue también los candidatos de auxiliar do-support; el intérprete pasa a 0.9.0.

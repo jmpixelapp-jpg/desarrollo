@@ -38,3 +38,7 @@ En Windows los bits POSIX no expresan ACL completas; los archivos heredan las AC
 ## Contabilidad y límites
 
 Estas pruebas usan TSV sintéticos. No descargan paquetes Common Voice ni aumentan el número de transcripciones reales importadas. A la fecha de esta nota, el catálogo v27 contiene 27 locales base exactos y cuatro candidatos regionales; el número de paquetes Common Voice descargados/importados de verdad sigue en cero hasta que el propietario obtenga los paquetes y ejecute la importación privada local.
+
+## Integración transversal final — 3 de diciembre de 2026
+
+La integración [#47054522367](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47054522367) terminó **success** sobre el commit de código `cb2b948`: builds de las tres carpetas, auditoría de 30 idiomas, suites de las tres áreas, auditoría de 30 idiomas/97 variantes e integración real de contratos. Se verificó también el bloqueo de la raíz `acquired/` cuando se intenta redirigir mediante symlink a una carpeta versionada. La prueba omite la manipulación si la carpeta privada ya existe, para no tocar datos del propietario.

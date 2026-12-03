@@ -39,6 +39,13 @@ test("el registro de adquisición enumera los 30 idiomas sin códigos duplicados
   assert.equal(tatoeba.audioIncluded, false);
 });
 
+test("rechaza códigos de idioma repetidos antes de iniciar la adquisición", () => {
+  assert.throws(
+    () => parseOptions(["--languages=ta,ur,ta"]),
+    /códigos de idioma duplicados/u
+  );
+});
+
 test("la consulta fija idioma, licencia y filtros de calidad de Tatoeba", () => {
   const url = buildTatoebaSearchUrl({ languageCode: "eng", license: "CC0 1.0", limit: 250 });
   assert.equal(url.origin, "https://api.tatoeba.org");

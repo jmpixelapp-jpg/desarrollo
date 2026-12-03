@@ -227,49 +227,6 @@ export function resolveTatoebaDatasetVersion(requestedVersion, release) {
   return release.datasetVersion;
 }
 
-export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {");
-  const pattern = new RegExp(
-    '<a\\b[^>]*href=["\\\\\\\']' + escapedName + '["\\\\\\\'][^>]*>' +
-    escapedName + '<\\/a>\\s*(\\d{2})-([A-Za-z]{3})-(\\d{4})\\s+(\\d{2}):(\\d{2})\\s+(\\d+)',
-    "giu"
-  );
-  const entries = [...html.matchAll(pattern)];
-  if (entries.length !== 1) {
-    throw new Error("El índice oficial debe contener exactamente una entrada válida para sentences_CC0.csv.");
-  }
-  const [, day, monthName, year, hour, minute, byteText] = entries[0];
-  const month = MONTH_NUMBER[monthName.slice(0, 1).toUpperCase() + monthName.slice(1, 3).toLowerCase()];
-  const bytes = Number(byteText);
-  if (!month || !Number.isSafeInteger(bytes) || bytes < 1 || bytes > MAX_INPUT_BYTES ||
-      Number(day) < 1 || Number(day) > 31 || Number(hour) > 23 || Number(minute) > 59) {
-    throw new Error("La fecha o el tamaño de sentences_CC0.csv en el índice no son válidos.");
-  }
-  return Object.freeze({
-    filename: TATOEBA_CC0_FILENAME,
-    datasetVersion: year + "-" + month + "-" + day,
-    publishedAtText: day + "-" + monthName + "-" + year + " " + hour + ":" + minute,
-    expectedBytes: bytes,
-    indexUrl: TATOEBA_EXPORT_INDEX_URL
-  });
-}
-
-export function resolveTatoebaDatasetVersion(requestedVersion, release) {
-  if (!release || typeof release.datasetVersion !== "string" ||
-      !/^\\d{4}-\\d{2}-\\d{2}$/u.test(release.datasetVersion)) {
-    throw new TypeError("Se requiere metadato verificado del índice Tatoeba.");
-  }
-  if (requestedVersion === "latest") return release.datasetVersion;
-  if (typeof requestedVersion !== "string" || !safeId(requestedVersion)) {
-    throw new Error("datasetVersion solicitada no válida.");
-  }
-  if (requestedVersion !== release.datasetVersion) {
-    throw new Error("La versión solicitada (" + requestedVersion +
-      ") no coincide con el export oficial disponible (" + release.datasetVersion +
-      "). Usa --dataset-version latest para fijar automáticamente la versión observada.");
-  }
-  return release.datasetVersion;
-}
-
 export function parseTatoebaCc0Tsv(tsv, { datasetVersion }) {
   if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Tatoeba CC0 TSV vacío.");
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");

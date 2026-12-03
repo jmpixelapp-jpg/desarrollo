@@ -10,13 +10,13 @@ Convertir el reporte completo de mine:cjk-residual-candidates en una cola legibl
 npm --prefix 2 run mine:cjk-residual-candidates:with-review-queue
 ```
 
-La secuencia:
+La secuencia habitual `npm run mine:cjk-residual-candidates --prefix 2` ahora también construye la cola, para que la ejecución estándar de CI no deje solo el reporte bruto. La secuencia:
 1. Construye Área 2 y ejecuta el minero v5 sobre la cohorte integrada.
 2. Escribe reports/cjk-residual-ngram-candidates.json.
 3. Ejecuta scripts/build-cjk-residual-review-queue.mjs.
 4. Escribe reports/cjk-residual-candidate-review-queue.json.
 
-También se puede ejecutar el generador por separado:
+El alias `npm run mine:cjk-residual-candidates:with-review-queue --prefix 2` se conserva por compatibilidad y delega en el comando normal. También se puede ejecutar el generador por separado:
 
 ```bash
 npm --prefix 2 run build:cjk-residual-review-queue

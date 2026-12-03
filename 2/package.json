@@ -33,7 +33,7 @@
     "prepare:original-interview-supplement-30": "npm run build && node scripts/prepare-original-interview-supplement-30.mjs",
     "prepare:original-observational-memoir-supplement-30": "npm run build && node scripts/prepare-original-observational-memoir-supplement-30.mjs",
     "prepare:original-base-supplement-30": "npm run build && node scripts/prepare-original-base-supplement-30.mjs",
-    "mine:cjk-residual-candidates": "npm run build && node scripts/mine-cjk-residual-candidates.mjs",
+    "mine:cjk-residual-candidates": "npm run build && node scripts/mine-cjk-residual-candidates.mjs && npm run build:cjk-residual-review-queue",
     "prepare:cjk-residual-supplement": "npm run build && node scripts/prepare-cjk-residual-supplement.mjs",
     "prepare:cjk-regional-supplement": "npm run build && node scripts/prepare-cjk-regional-supplement.mjs",
     "prepare:original-field-investigation-supplement-30": "npm run build && node scripts/prepare-original-field-investigation-supplement-30.mjs",
@@ -45,7 +45,7 @@
     "audit:cjk-residual-patterns": "npm run build && node scripts/audit-cjk-residual-patterns.mjs",
     "audit:external-training-coverage": "npm run build && node scripts/audit-external-training-coverage.mjs",
     "build:cjk-residual-review-queue": "node scripts/build-cjk-residual-review-queue.mjs",
-    "mine:cjk-residual-candidates:with-review-queue": "npm run mine:cjk-residual-candidates && npm run build:cjk-residual-review-queue",
+    "mine:cjk-residual-candidates:with-review-queue": "npm run mine:cjk-residual-candidates",
     "prepare:original-community-service-stories-30": "npm run build && node scripts/prepare-original-community-service-stories-30.mjs"
   },
   "devDependencies": {

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {mineCjkResidualNgramCandidates,stableDocumentBucket,isCjkNgramCandidateAllowed,isCjkWholeWordCandidateAllowed,buildCjkWordBoundaryCandidates,buildCjkWordBoundaryCandidateSpans,buildCjkResidualWholeWordCandidates,runCjkResidualMiner} from "../scripts/mine-cjk-residual-candidates.mjs";
 import { buildCjkResidualCandidateReviewQueue } from "../scripts/build-cjk-residual-review-queue.mjs";
 
@@ -157,4 +158,16 @@ test("calcula offsets de candidatos CJK en UTF-16 cuando hay caracteres astrales
  assert.deepEqual(library,{start:6,end:9,surface:"图书馆"});
  assert.equal(text.slice(volunteer.start,volunteer.end),volunteer.surface);
  assert.equal(text.slice(library.start,library.end),library.surface);
+});
+
+test("el comando normal de minería también persiste la cola reproducible de revisión",async()=>{
+ const packageJson=JSON.parse(await readFile(new URL("../package.json",import.meta.url),"utf8"));
+ assert.equal(
+  packageJson.scripts["mine:cjk-residual-candidates"],
+  "npm run build && node scripts/mine-cjk-residual-candidates.mjs && npm run build:cjk-residual-review-queue"
+ );
+ assert.equal(
+  packageJson.scripts["mine:cjk-residual-candidates:with-review-queue"],
+  "npm run mine:cjk-residual-candidates"
+ );
 });

@@ -96,5 +96,5 @@ test("audits a long acyclic event chain iteratively without inventing cycles",()
  assert.equal(report.temporalEdges.length,size-1);
  assert.equal(report.counts.temporalCycleComponents,0);
  assert.equal(report.counts.eventsInTemporalCycles,0);
- assert.equal(report.nodes[0].temporalBranching,"branching");
+ assert.equal(report.nodes.find(item=>item.eventId==="event-0").temporalBranching,"single-path");
 });

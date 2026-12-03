@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {interpretMultilingualText} from "../dist/multilingual-text-interpreter.js";
+const snap=(text,language="es")=>({projectId:"p",documentId:"d",revision:1,language,text,sourceFormat:"txt"});
+test("interprets simple Spanish preverbal negation in a complete sentence",()=>{
+ const text="Ana no viene.";const r=interpretMultilingualText(snap(text));
+ assert.equal(r.findings.length,1);const f=r.findings[0];
+ assert.equal(f.status,"supported");assert.equal(f.polarity,"negative");assert.equal(f.ruleId,"NEGATION_PREVERBAL_NO_V1");
+ assert.equal(f.negationEvidence.excerpt,"no");assert.equal(f.predicateEvidence.excerpt,"viene");
+ assert.equal(text.slice(f.sentenceEvidence.start,f.sentenceEvidence.end),"Ana no viene");
+});
+test("interprets Portuguese não before a listed finite verb",()=>{
+ const r=interpretMultilingualText(snap("João não chegou ontem.","pt"));
+ assert.equal(r.findings[0].status,"supported");assert.equal(r.findings[0].predicateEvidence.excerpt,"chegou");
+});
+test("preserves independent sentence evidence and offsets in multi-sentence text",()=>{
+ const text="Ana viene. Pedro no llega. João não vem.";const r=interpretMultilingualText(snap(text));
+ assert.equal(r.findings.length,2);assert.equal(r.findings[0].sentenceEvidence.excerpt,"Pedro no llega");
+ assert.equal(r.findings[1].sentenceEvidence.excerpt,"João não vem");
+ assert.equal(text.slice(r.findings[1].negationEvidence.start,r.findings[1].negationEvidence.end),"não");
+});
+test("does not mistake a sentence-initial discourse response for propositional negation",()=>{
+ const r=interpretMultilingualText(snap("No, Ana viene."));
+ assert.equal(r.findings[0].status,"ambiguous");assert.equal(r.findings[0].polarity,"unresolved");
+});
+test("does not promote a negative cue without an immediately following listed verb",()=>{
+ const r=interpretMultilingualText(snap("Ana no siempre viene."));
+ assert.equal(r.findings[0].status,"insufficient-evidence");assert.equal(r.findings[0].polarity,"unresolved");
+});
+test("does not infer negation from a positive sentence",()=>{
+ const r=interpretMultilingualText(snap("Ana viene."));
+ assert.equal(r.findings.length,0);assert.equal(r.counts.negative,0);
+});
+test("rejects unsupported languages rather than claiming multilingual coverage",()=>{
+ assert.throws(()=>interpretMultilingualText(snap("Ana no viene.","en")),/solo admite español/u);
+});
+test("rejects malformed document snapshots",()=>{
+ assert.throws(()=>interpretMultilingualText({...snap("Ana no viene."),revision:-1}),/inválido/u);
+});

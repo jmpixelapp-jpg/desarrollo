@@ -290,3 +290,37 @@ test("motor propio de oración ejecuta las 30 políticas base de puntuación con
     assert.equal(expectedStart, text.length, policy.baseLanguage + ": complete coverage");
   }
 });
+
+test("el tokenizador conserva divisas iniciales separadas por espacios Unicode", () => {
+  const cases = [
+    { languageTag: "ur", amount: "₨ ۱۲٬۳۴۵٫۶۷" },
+    { languageTag: "ta", amount: "₹ ௧,௨௩௪.௫௬" },
+    { languageTag: "fr", amount: "€ 1 234,56" }
+  ];
+  for (const sample of cases) {
+    const text = "Saldo " + sample.amount + " restante";
+    const offset = 53;
+    const result = segmentLanguageText(base({
+      text,
+      startUtf16: offset,
+      languageTag: sample.languageTag
+    }));
+    assert.equal(result.status, "complete", sample.languageTag);
+    assert.equal(result.segmenter, "project-owned", sample.languageTag);
+    const numbers = result.segments.filter(piece => piece.kind === "number");
+    assert.deepEqual(numbers.map(piece => piece.text), [sample.amount], sample.languageTag);
+    assert.equal(numbers[0].startUtf16, offset + "Saldo ".length, sample.languageTag);
+    assert.equal(numbers[0].endUtf16, offset + "Saldo ".length + sample.amount.length, sample.languageTag);
+    assert.equal(text.slice(numbers[0].startUtf16 - offset, numbers[0].endUtf16 - offset),
+      sample.amount, sample.languageTag + ": exact source slice");
+    assert.equal(result.segments.map(piece => piece.text).join(""), text, sample.languageTag);
+  }
+});
+
+test("el tokenizador no absorbe espacios repetidos después de una divisa inicial", () => {
+  const text = "Saldo ₨  ۱۲٬۳۴۵ restante";
+  const result = segmentLanguageText(base({ text, languageTag: "ur" }));
+  assert.equal(result.status, "complete");
+  assert.equal(result.segments.map(piece => piece.text).join(""), text);
+  assert.equal(result.segments.some(piece => piece.kind === "number" && piece.text === "₨  ۱۲٬۳۴۵"), false);
+});

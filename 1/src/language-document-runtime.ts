@@ -18,7 +18,8 @@ import {
   segmentCanonicalDocumentLanguage,
   type CanonicalDocumentLanguageSegmentationOutcome,
   type CanonicalDocumentLanguageSegmentationResult,
-  type CanonicalDocumentLanguageSegmentationLimits
+  type CanonicalDocumentLanguageSegmentationLimits,
+  MAX_CANONICAL_APPROVED_LEXICON_ENTRIES
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
@@ -260,7 +261,7 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
   }
   if (value.approvedLexiconEntries !== undefined &&
       (!Array.isArray(value.approvedLexiconEntries) || value.approvedLexiconEntries.length === 0 ||
-       value.approvedLexiconEntries.length > 50_000)) {
+       value.approvedLexiconEntries.length > MAX_CANONICAL_APPROVED_LEXICON_ENTRIES)) {
     return failure("rejected", "invalid-approved-lexicon",
       "El léxico debe ser una lista no vacía dentro del máximo de entradas.", "input", languageTag);
   }

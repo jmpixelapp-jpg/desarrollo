@@ -159,7 +159,7 @@ export async function prepareCjkResidualSupplement({writeReport=true,reportPath=
  return report;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
- prepareOriginalBaseSupplement30().then(report=>process.stdout.write(JSON.stringify({
+ prepareCjkResidualSupplement().then(report=>process.stdout.write(JSON.stringify({
   status:"processed",languages:report.languageCount,documents:report.documentCount,
   complete:report.completeDocuments,partial:report.partialDocuments,
   priorDocuments:report.priorDocumentCount,uniqueTexts:report.uniqueTexts,

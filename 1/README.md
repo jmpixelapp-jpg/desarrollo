@@ -1,3 +1,11 @@
+# Actualización RUNTIME-30 — documentos mixtos de 30 idiomas y léxico por variante — 3 de diciembre de 2026
+
+La API pública `processLanguageDocument` ahora acepta `blockLanguageOverrides` para declarar el locale de cada bloque terminal, heredando el `languageTag` principal en los bloques no modificados. Los perfiles de escritura/dirección y puntuación se ejecutan con el locale del bloque; grafemas, palabras y oraciones conservan rangos UTF-16 absolutos y la fuente exacta. Los tipos de entrada/salida están exportados desde `src/index.ts`.
+
+Los léxicos aprobados se agrupan por variante exacta y solo se aplican a los bloques que declaran ese locale. Las regresiones cubren inglés/árabe/francés, los 30 idiomas base en un solo documento y aislamiento de léxicos `en-US` / `zh-Hans`. Área 1: [workflow #47195986696](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47195986696), **2.079/2.079 pruebas PASS**, type-check/build y auditoría de paquetes/muestras: success. Los pasos live Tatoeba/Common Voice se omitieron; no se cuenta una nueva adquisición de corpus. La validación técnica no equivale a revisión nativa/gold ni cierra la aceptación lingüística integral (actualmente 0/30 bases y 0/97 variantes aceptadas integralmente).
+
+---
+
 # Actualización RUNTIME-30 — léxico revisado opcional para los 30 idiomas — 3 de diciembre de 2026
 
 El léxico propio con revisión nativa atraviesa el adaptador canónico y la API pública `processLanguageDocument` para los 30 idiomas base. La coincidencia máxima evita subcadenas accidentales en lenguas con espacios; admite términos multisilábicos con espacios internos para vietnamita y secuencias sin espacios para CJK. Cada entrada exige dos revisores distintos, evidencia, fecha UTC, procedencia propia y variante exacta del documento. Las secuencias no cubiertas se conservan como `other` y se advierten; no se activan borradores pendientes automáticamente.

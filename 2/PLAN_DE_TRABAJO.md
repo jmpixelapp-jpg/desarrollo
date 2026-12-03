@@ -1,3 +1,35 @@
+# DATA-133 — adquisición de 97 explicadores originales de ecología urbana
+
+**Fecha:** 3 de diciembre de 2026.  
+**Área:** 2/ — corpus, adquisición, calidad y trazabilidad.  
+**Estado inicial:** JSONL y registro creados; preparador, pruebas y conexión CJK añadidos; CI pendiente.
+
+## Entrega de contenido
+- 97 escritos originales: 30 tags base + 67 variantes regionales; un texto por tag.
+- Tres párrafos por escrito; 97 IDs de documento, 97 IDs de fuente y 97 textos únicos.
+- 50.116 puntos de código en el lote; longitud mínima observada: 180 puntos de código.
+- Procedencia IA declarada, no humano/no gold/no tercero; sin semilla común traducida.
+
+## Código y procesamiento
+- Datos: `data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data133.jsonl`.
+- Preparador: `scripts/prepare-original-urban-ecology-explainers-97.mjs`.
+- Suite: `tests/original-urban-ecology-explainers-97.test.mjs`.
+- Comando: `npm --prefix 2 run prepare:original-urban-ecology-explainers-97`.
+- El preparador valida catálogo 30/97, deduplicación frente a DATA-30 y DATA-92–107, procedencia, estructura y ejecución completa de `acquireSourceText` en todos los registros.
+- Se amplía el minero CJK y el auditor de residuos para incluir 13 nuevos documentos CJK. Reconciliación esperada: 428 escritos (zh 292, ja 68, th 68), partición train/holdout y sin auto-inserción.
+
+## Criterios de aceptación
+1. 97/97 registros únicos y cobertura exacta de todos los tags.
+2. 30/30 idiomas base y 67/67 tags regionales representados.
+3. 97/97 adquisiciones completas, cero parciales y cero discrepancias de escritura/dirección.
+4. Dedupe correcto contra el inventario integrado anterior.
+5. Minero y auditor CJK concilian 428 documentos, preservan offsets y privacidad.
+6. Suite de Área 2, auditoría QA, Área 2→3 y transversal pasan en el mismo HEAD.
+
+## Límites
+Los textos son originales del proyecto asistidos por IA: no escritura humana certificada, no gold, sin revisión nativa. Este suplemento no se mezcla con los 1.940 documentos del DATA-30 principal, no eleva G-DATA-30/G-EXTRACT-30, no cambia la elegibilidad de producto y no abre COMPRENSIÓN-30. La validez de la redacción ecológica no ha sido certificada por expertos.
+---
+
 # DATA-114 — cola de revisión CJK con evidencia por tag — INTEGRADO (3 de diciembre de 2026)
 
 ## Entrega integrada en main

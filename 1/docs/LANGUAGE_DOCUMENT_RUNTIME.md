@@ -496,3 +496,12 @@ Esta evidencia comprueba el enrutamiento de locale, el recorrido del runtime pro
 - `profileUnicodeScriptAndDirection` avanza a motor **0.2.0** y distingue LRO/RLO de los errores de balance. Se retienen hasta 256 spans y se informa cuántos controles adicionales se omitieron.
 - Las pruebas unitarias verifican overflow, RTL/LTR override, offsets absolutos y límite de memoria; una prueba del runtime público y otra de integración comprueban propagación en documentos.
 - Esta auditoría es una señal de seguridad estructural, no una implementación UBA ni un veredicto de contenido malicioso.
+
+
+### Hardening de offsets y controles de sobreescritura bidi — CI 2026-12-03
+
+El runtime y sus adaptadores ahora reportan `source-offset-overflow` si la suma de un offset UTF-16 absoluto y el tamaño del bloque supera `Number.MAX_SAFE_INTEGER`. No se producen spans aproximados. El cambio abarca puntuación (policy 0.2.5), perfil Unicode, candidatos lingüísticos y evidencia segmentada por oración.
+
+Para RTL/LTR mixto, `controlAudit` informa LRO/RLO y el motor público añade `bidi-directional-overrides:<nodeId>`. Se retienen como máximo 256 ubicaciones y se declara el resto. `balanced` conserva su significado estructural; esto no implementa UBA/UAX #9 visual.
+
+[CI cruzada #47207828220](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47207828220), `af1e0f65dabc5beee87cec9e3923051a6ef97331`: Área 1 2.119/2.119; Área 2 1.167/1.167; Área 3 2.498/2.498; integración real 23/23; type-check/build y benchmarks en success.

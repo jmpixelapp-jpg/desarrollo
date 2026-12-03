@@ -129,3 +129,18 @@ export function linkMultilingualCuesToPropositionScopes(input:{
  "Los resultados de los detectores permanecen como candidatos y no se promueven a supported.",
  "La marca lexicalContextRisk solo señala homógrafos no modales conocidos en el inventario inglés (can, may, must); no decide si el uso concreto es modal."])});
 }
+
+// Interval-tree correctness oracle: the indexed query must return every
+// interval whose half-open range intersects the candidate range, including
+// nested, overlapping, and center-spanning intervals.
+export function __testOnlyFindIntersectingScopeIndexes(
+ scopes:readonly {readonly start:number;readonly end:number}[],
+ start:number,end:number
+):readonly number[]{
+ if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start)throw new RangeError("Invalid query interval.");
+ const indexed=scopes.map((scope,index)=>{
+  if(!Number.isSafeInteger(scope.start)||!Number.isSafeInteger(scope.end)||scope.start<0||scope.end<=scope.start)throw new RangeError("Invalid scope interval.");
+  return {scope:{propositionId:"test-"+index,scopeEvidence:{projectId:"p",documentId:"d",revision:1,start:scope.start,end:scope.end,excerpt:""}},index,start:scope.start,end:scope.end};
+ });
+ return Object.freeze(findIntersectingScopes(buildScopeIntervalTree(indexed),start,end).map(item=>item.index).sort((a,b)=>a-b));
+}

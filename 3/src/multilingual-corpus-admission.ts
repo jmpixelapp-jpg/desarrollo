@@ -36,12 +36,18 @@ export interface MultilingualCorpusAdmissionAssessment {
 }
 
 const REF = /^[A-Za-z0-9][A-Za-z0-9._:/-]{1,199}$/u;
-const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
+const UTC = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?Z$/u;
 function validRef(value: unknown): value is string {
   return typeof value === "string" && REF.test(value);
 }
 function validUtc(value: unknown): value is string {
-  return typeof value === "string" && UTC.test(value) && Number.isFinite(Date.parse(value));
+  if (typeof value !== "string") return false;
+  const match = UTC.exec(value);
+  if (!match) return false;
+  const parsed = new Date(value);
+  if (!Number.isFinite(parsed.getTime())) return false;
+  const expected = `${match[1]}.${(match[2] ?? "").padEnd(3, "0")}Z`;
+  return parsed.toISOString() === expected;
 }
 
 /**

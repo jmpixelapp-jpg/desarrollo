@@ -80,6 +80,13 @@ for (const sample of samples) {
     assert.equal(languageEvidence.language.tag,"und",sample.tag + ": evidence never assigns language");
     assert.ok(languageEvidence.candidates.some(candidate => candidate.baseLanguage === sample.tag),
       sample.tag + ": declared language remains among reviewable candidates");
+    assert.equal(result.languageEvidenceProfiles[0].selection.language.tag,"und",
+      sample.tag + ": provisional selection never assigns language");
+    assert.ok(
+      result.languageEvidenceProfiles[0].selection.status === "candidate" ||
+      result.languageEvidenceProfiles[0].selection.status === "abstained",
+      sample.tag + ": candidate selection or explicit abstention"
+    );
     assert.equal(result.languageEvidenceProfiles[0].startUtf16,0);
     assert.equal(result.languageEvidenceProfiles[0].endUtf16,sample.text.length);
     for (const candidate of languageEvidence.candidates) {
@@ -486,8 +493,8 @@ test("RUNTIME-30 public processor audits balanced and unbalanced bidi controls i
 
 
 test("RUNTIME-30 adds independent language clues for mixed-language paragraphs without assigning either language", () => {
-  const spanish = "Aunque la historia parecía tranquila, la noche todavía guardaba secretos y nadie sabía por qué.";
-  const english = "Although the old house looked quiet, the garden was still and their friends were waiting because the rain had stopped.";
+  const spanish = "Aunque la puerta estaba cerrada, la llave seguía dentro. Sin embargo, nadie quiso entrar porque la luz parecía apagada.";
+  const english = "The old house was quiet, and the garden was still. They walked through the gate because the rain had stopped. However, their friends were already waiting near the bridge.";
   const text = spanish + "\n\n" + english;
   const result = processLanguageDocument({
     projectId: "p",
@@ -508,6 +515,12 @@ test("RUNTIME-30 adds independent language clues for mixed-language paragraphs w
   assert.equal(secondEvidence.language.tag, "und");
   assert.ok(firstEvidence.candidates.some(candidate => candidate.baseLanguage === "es"));
   assert.ok(secondEvidence.candidates.some(candidate => candidate.baseLanguage === "en"));
+  assert.equal(result.languageEvidenceProfiles[0].selection.status,"candidate");
+  assert.equal(result.languageEvidenceProfiles[0].selection.provisionalCandidate?.baseLanguage,"es");
+  assert.equal(result.languageEvidenceProfiles[1].selection.status,"candidate");
+  assert.equal(result.languageEvidenceProfiles[1].selection.provisionalCandidate?.baseLanguage,"en");
+  assert.equal(result.languageEvidenceProfiles[0].selection.language.tag,"und");
+  assert.equal(result.languageEvidenceProfiles[1].selection.language.tag,"und");
 
   for (const profile of result.languageEvidenceProfiles) {
     for (const candidate of profile.evidence.candidates) {

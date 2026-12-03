@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.3.0  
+**Versión de contrato:** 1.0.0 · **Motor:** 0.4.0  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
@@ -176,12 +176,20 @@ Esta corrección mejora la agrupación de signos candidatos; no certifica las co
 
 ## Evidencia multilingüe por bloque — motor 0.3.0
 
-La API pública ahora integra `collectLanguageEvidenceCandidates` dentro del mismo recorrido documental. Para cada párrafo/bloque terminal devuelve `languageEvidenceProfiles[]` con:
+La API pública integra `collectLanguageEvidenceCandidates` y `selectProvisionalLanguageCandidate` dentro del mismo recorrido documental. Para cada párrafo/bloque terminal devuelve `languageEvidenceProfiles[]` con:
 - candidatos entre las 30 lenguas base según compatibilidad de escritura y marcadores léxicos propios;
 - fragmentos fuente literales con offsets UTF-16 absolutos;
 - estado completo/parcial y métricas del recolector;
-- etiqueta oficial siempre `und`: la evidencia nunca sustituye el idioma declarado ni elige automáticamente una lengua.
+- una sugerencia provisional con evidencia y umbrales, o un motivo explícito de abstención;
+- etiqueta oficial siempre `und`: la sugerencia nunca sustituye el idioma declarado ni elige automáticamente una lengua.
 
 Esto permite comparar bloques de un mismo documento y localizar posibles cambios de idioma sin forzar una decisión. Los indicios son heurísticos, no probabilidades ni detección calibrada; nombres, citas, textos breves y lenguas con escritura compartida pueden producir ambigüedad. La asignación automática sigue pendiente.
 
 La suite pública ahora comprueba la presencia de evidencia por bloque para los 30 idiomas y un documento Markdown con párrafos en español e inglés, verificando que cada candidato conserva su fragmento original y sus offsets y que ambos permanecen sin asignación automática.
+
+
+### Selección provisional integrada por bloque — motor 0.4.0
+
+El runtime ejecuta ahora `selectProvisionalLanguageCandidate` sobre la evidencia recogida para cada bloque. La salida expone `selection.status = candidate|abstained`, el candidato provisional y sus spans cuando se superan los umbrales conservadores, o el motivo de abstención. En ambos casos `selection.language.tag` permanece `und`. La API pública también exporta el selector, sus umbrales y los tipos de resultado.
+
+La suite comprueba que los 30 idiomas devuelven candidato o abstención sin asignación automática, y que un documento con párrafos españoles e ingleses produce pistas provisionales separadas para ambos bloques.

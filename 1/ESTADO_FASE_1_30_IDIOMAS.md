@@ -332,3 +332,12 @@ Se amplió `processLanguageDocument` (motor 0.3.0) para ejecutar `collectLanguag
 - Nueva regresión integrada: documento Markdown con un párrafo español y otro inglés, comprobando indicios separados por bloque, spans literales y abstención.
 
 La cobertura de esta mejora se verificará en CI con la suite completa de Área 1 y la integración cruzada. No convertir los candidatos heurísticos en detección calibrada ni en aceptación lingüística gold.
+
+
+## Selector provisional integrado por bloque — motor 0.4.0
+
+Se conectó `selectProvisionalLanguageCandidate` al runtime público por cada bloque terminal. Además de indicios y spans literales, la salida entrega un posible candidato únicamente cuando hay evidencia suficiente, separación mínima y texto de longitud adecuada. Si no se cumplen los criterios, devuelve abstención explícita.
+
+El campo oficial del bloque y del documento permanece `und`; la llamada conserva el idioma explícito solicitado para el procesamiento, no corrige ni reasigna el manuscrito. La función, umbrales y tipos del selector quedan exportados desde `src/index.ts`.
+
+La prueba multilingüe utiliza dos párrafos suficientemente extensos en español e inglés y exige pistas provisionales distintas, con abstención de asignación en ambos. Para las 30 muestras base se comprueba que cada bloque termina en candidato provisional o abstención explícita sin convertirlo en una detección certificada.

@@ -12,6 +12,7 @@ import { profileUnicodeScriptAndDirection, type UnicodeScriptProfileResult } fro
 import { resolveLanguageRuntimeProfile } from "./language-runtime-profile.js";
 import { analyzeLanguagePunctuation, type LanguagePunctuationAnalysisResult } from "./language-punctuation-policy.js";
 import { collectLanguageEvidenceCandidates, type LanguageEvidenceResult } from "./language-evidence-candidates.js";
+import { selectProvisionalLanguageCandidate, type LanguageCandidateSelectionResult } from "./language-candidate-selection.js";
 import {
   segmentCanonicalDocumentLanguage,
   type CanonicalDocumentLanguageSegmentationOutcome,
@@ -20,7 +21,7 @@ import {
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.3.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.4.0" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -72,7 +73,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly graphemeSegmentation: "host-backed-icu-cldr";
   readonly wordSegmentation: "project-owned-whitespace-tokenizer-with-host-fallback-for-zh-ja-th";
   readonly sentenceSegmentation: "project-owned-punctuation-candidate-boundaries";
-  readonly languageCandidateEvidence: "implemented-per-block-evidence-only-not-calibrated";
+  readonly languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated";
   readonly automaticLanguageDetection: "not-implemented";
   readonly morphology: "not-implemented";
   readonly syntax: "not-implemented";
@@ -89,6 +90,8 @@ export interface LanguageDocumentRuntimeBlockLanguageEvidence {
   readonly endUtf16: number;
   /** Candidate clues only: language remains undetermined and is never assigned here. */
   readonly evidence: LanguageEvidenceResult;
+  /** Review hint or explicit abstention; this never assigns the document/block language. */
+  readonly selection: LanguageCandidateSelectionResult;
 }
 
 export interface LanguageDocumentRuntimeBlockPunctuationProfile {
@@ -432,12 +435,16 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
         : "evidence-budget-partial";
       warnings.add("language-evidence-not-complete:" + node.id + ":" + reason);
     }
+    const languageSelection = selectProvisionalLanguageCandidate({
+      evidenceResult: languageEvidence
+    });
     languageEvidenceProfiles.push(Object.freeze({
       nodeId: node.id,
       kind: node.kind,
       startUtf16,
       endUtf16,
-      evidence: languageEvidence
+      evidence: languageEvidence,
+      selection: languageSelection
     }));
 
     const punctuation = analyzeLanguagePunctuation({

@@ -668,6 +668,22 @@ export type {
 } from "./language-punctuation-policy.js";
 
 export {
+  selectProvisionalLanguageCandidate,
+  LANGUAGE_CANDIDATE_SELECTION_SCHEMA_VERSION,
+  LANGUAGE_CANDIDATE_SELECTION_OPERATION,
+  DEFAULT_MIN_LANGUAGE_EVIDENCE_TEXT_UNITS,
+  DEFAULT_MIN_DISTINCT_LANGUAGE_MARKERS,
+  DEFAULT_MIN_LANGUAGE_MARKER_LEAD
+} from "./language-candidate-selection.js";
+export type {
+  LanguageCandidateSelectionLimits,
+  LanguageCandidateAbstentionReason,
+  LanguageCandidateSelectionSuccess,
+  LanguageCandidateSelectionFailure,
+  LanguageCandidateSelectionResult
+} from "./language-candidate-selection.js";
+
+export {
   processLanguageDocument,
   LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
   LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
@@ -686,6 +702,7 @@ export type {
   LanguageDocumentRuntimeGranularity,
   LanguageDocumentRuntimeScriptCompatibility,
   LanguageDocumentRuntimeBlockScriptProfile,
+  LanguageDocumentRuntimeBlockLanguageEvidence,
   LanguageDocumentRuntimeBlockPunctuationProfile,
   LanguageDocumentRuntimeCapabilities,
   LanguageDocumentRuntimeComplete,

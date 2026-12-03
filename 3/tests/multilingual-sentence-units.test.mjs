@@ -39,3 +39,12 @@ test("rejects snapshots with missing identity or invalid revision metadata",()=>
  assert.throws(()=>segmentMultilingualSentenceUnits(snap("es","Texto",{revision:-1})),/Snapshot documental inválido/u);
  assert.throws(()=>segmentMultilingualSentenceUnits(snap("es","Texto",{revision:1.5})),/Snapshot documental inválido/u);
 });
+
+
+test("recognizes Unicode Pe and Pf closing punctuation without swallowing the next unit",()=>{
+ const text="Primero.\u2046 Segundo.\u2e05 Tercero.";
+ const report=segmentMultilingualSentenceUnits(snap("es",text));
+ assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),["Primero","Segundo","Tercero"]);
+ assert.equal(text.slice(report.units[0].boundaryAfter.start,report.units[0].boundaryAfter.end),".\u2046");
+ assert.equal(text.slice(report.units[1].boundaryAfter.start,report.units[1].boundaryAfter.end),".\u2e05");
+});

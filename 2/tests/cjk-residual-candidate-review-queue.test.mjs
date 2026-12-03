@@ -18,7 +18,7 @@ function fixtureReport() {
     reportId: "AREA2-CJK-RESIDUAL-NGRAM-CANDIDATES",
     generatedAt: "2026-12-03T12:00:00.000Z",
     algorithm: "document-partitioned-unresolved-run-ngram-mining-v5-icu-wordlike-whole-segments-plus-v4-exact-source-span-ngram",
-    sourceDocumentCount: 12,
+    sourceDocumentCount: 60,
     sourceFileCount: 4,
     sourceFiles: [{ path: "data/private-source.jsonl", records: 12 }],
     partition: {
@@ -38,19 +38,19 @@ function fixtureReport() {
     },
     languages: [
       {
-        language: "zh", documents: 4, trainDocuments: 3, holdoutDocuments: 1, partialDocuments: 0,
+        language: "zh", documents: 20, trainDocuments: 10, holdoutDocuments: 10, partialDocuments: 0,
         eligibleCandidateCount: 1, candidates: [evidence("圖書館")],
         eligibleWholeWordCandidateCount: 2, wholeWordCandidates: [
           evidence("圖書館", 5, 10, 3, 4), evidence("保存", 6, 12, 2, 2)
         ]
       },
       {
-        language: "ja", documents: 4, trainDocuments: 3, holdoutDocuments: 1, partialDocuments: 0,
+        language: "ja", documents: 20, trainDocuments: 10, holdoutDocuments: 10, partialDocuments: 0,
         eligibleCandidateCount: 1, candidates: [evidence("保管")],
         eligibleWholeWordCandidateCount: 1, wholeWordCandidates: [evidence("保管", 5, 10, 3, 4)]
       },
       {
-        language: "th", documents: 4, trainDocuments: 3, holdoutDocuments: 1, partialDocuments: 0,
+        language: "th", documents: 20, trainDocuments: 10, holdoutDocuments: 10, partialDocuments: 0,
         eligibleCandidateCount: 0, candidates: [],
         eligibleWholeWordCandidateCount: 1, wholeWordCandidates: [evidence("เปลี่ยน")]
       }
@@ -76,9 +76,9 @@ test("une dos canales por superficie y marca los candidatos que coinciden", () =
   assert.ok(zhOverlap);
   assert.deepEqual(zhOverlap.channels, ["exactBoundaryNgram", "icuWholeWord"]);
   assert.equal(zhOverlap.channelOverlap, true);
-  assert.deepEqual(zhOverlap.exactBoundaryNgram, evidence("圖書館").surface ? {
+  assert.deepEqual(zhOverlap.exactBoundaryNgram, {
     trainDocuments: 4, trainOccurrences: 8, holdoutDocuments: 2, holdoutOccurrences: 3
-  } : null);
+  });
   assert.deepEqual(zhOverlap.icuWholeWord, {
     trainDocuments: 5, trainOccurrences: 10, holdoutDocuments: 3, holdoutOccurrences: 4
   });
@@ -87,7 +87,7 @@ test("une dos canales por superficie y marca los candidatos que coinciden", () =
 
 test("conserva evidencia de train/holdout y cuenta cada canal por separado", () => {
   const queue = buildCjkResidualCandidateReviewQueue(fixtureReport());
-  assert.equal(queue.sourceDocumentCount, 12);
+  assert.equal(queue.sourceDocumentCount, 60);
   assert.equal(queue.summary.eligibleNgramCandidatesByChannel, 2);
   assert.equal(queue.summary.eligibleIcuWholeWordCandidatesByChannel, 4);
   const saved = queue.languages.find(item => item.language === "zh").candidates.find(item => item.surface === "保存");
@@ -136,6 +136,14 @@ test("rechaza documentos incoherentes, idiomas duplicados y superficies no váli
   const invalidSurface = fixtureReport();
   invalidSurface.languages[0].candidates[0].surface = "圖書 館";
   assert.throws(() => buildCjkResidualCandidateReviewQueue(invalidSurface), /superficie/u);
+
+  const overflowEvidence = fixtureReport();
+  overflowEvidence.languages[0].wholeWordCandidates[0].holdoutDocuments = 11;
+  assert.throws(() => buildCjkResidualCandidateReviewQueue(overflowEvidence), /excede/u);
+
+  const impossibleOccurrences = fixtureReport();
+  impossibleOccurrences.languages[0].wholeWordCandidates[0].trainOccurrences = 2;
+  assert.throws(() => buildCjkResidualCandidateReviewQueue(impossibleOccurrences), /occurrences.*documentos/u);
 
   const invalidEvidence = fixtureReport();
   invalidEvidence.languages[0].candidates[0].holdoutDocuments = 0;

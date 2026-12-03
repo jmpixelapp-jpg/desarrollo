@@ -196,6 +196,32 @@ test("permite varios segmentos del mismo archivo dentro de una sola partición",
   assert.equal(result.summary.uniqueSourceDocumentCount, 1);
 });
 
+test("rechaza segmentos solapados del mismo documento y revisión, pero permite límites adyacentes", () => {
+  const first = record({
+    recordId: "segment-overlap-001",
+    sourceStartUtf16: 0,
+    textLengthUtf16: 32,
+    canonicalTextSha256: "c".repeat(64)
+  });
+  const overlapping = record({
+    recordId: "segment-overlap-002",
+    sourceStartUtf16: 31,
+    textLengthUtf16: 32,
+    canonicalTextSha256: "d".repeat(64)
+  });
+  const rejected = validateLanguageCorpusManifest(manifest([first, overlapping]));
+  assert.equal(rejected.status, "rejected");
+  assert.equal(rejected.error.code, "overlapping-source-ranges");
+
+  const adjacent = record({
+    ...overlapping,
+    sourceStartUtf16: 32,
+    canonicalTextSha256: "d".repeat(64)
+  });
+  const accepted = validateLanguageCorpusManifest(manifest([first, adjacent]));
+  assert.equal(accepted.status, "valid");
+});
+
 test("rechaza IDs y hashes duplicados", () => {
   const first = record();
   const duplicateId = { ...record({ contentSha256: "b".repeat(64) }) };

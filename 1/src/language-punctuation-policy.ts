@@ -134,7 +134,7 @@ const DECIMAL_SEPARATORS_BY_BASE: Readonly<Record<string, readonly string[]>> = 
   uk:[","], ro:[","], cs:[","], th:["."], da:[","], no:[","], ta:["."]
 });
 const GROUPING_SEPARATORS_BY_BASE: Readonly<Record<string, readonly string[]>> = Object.freeze({
-  en:[","], zh:[","], es:["."], fr:[" "," "], de:["."], ru:[" "], ja:[","], pt:["."],
+  en:[","], zh:[",","，"], ja:[",","，"], es:["."], fr:[" "," "], de:["."], ru:[" "], ja:[","], pt:["."],
   it:["."], ar:["٬"], ko:[","], nl:["."], hi:[","], bn:[","], ur:["٬"], tr:["."],
   pl:[" "], sv:[" "], fa:["٬"], id:["."], vi:["."], el:["."], he:[","], uk:[" "],
   ro:["."], cs:[" "], th:[","], da:["."], no:[" "], ta:[","]

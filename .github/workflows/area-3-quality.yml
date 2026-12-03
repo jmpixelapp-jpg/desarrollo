@@ -58,6 +58,15 @@ jobs:
       - name: Build and run Area 3 unit and sample tests
         run: npm test
         working-directory: 3
+      - name: Analyze all 90 original language samples
+        run: npm run samples:analyze -- --output /tmp/own-language-sample-analysis.json
+        working-directory: 3
+      - name: Upload sample interpretation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: own-language-sample-analysis
+          path: /tmp/own-language-sample-analysis.json
+          retention-days: 7
       - name: Run cross-area integration tests
         run: npm run test:cross-area
         working-directory: 3

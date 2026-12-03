@@ -369,6 +369,20 @@ async function readValidatedJsonl(filePath, language, options, kind) {
   return records;
 }
 
+
+async function notifyProgress(callback, event, warnings) {
+  if (typeof callback !== "function") return;
+  try {
+    await callback(Object.freeze(event));
+  } catch (error) {
+    warnings.push({
+      event: event.event,
+      languageBase: event.languageBase ?? null,
+      errorType: typeof error?.name === "string" ? error.name : "Error"
+    });
+  }
+}
+
 function mergeInitialRecords(language, records) {
   const seenIds = new Set();
   const seenTextHashes = new Set();
@@ -450,21 +464,19 @@ async function collectLanguage(language, options, dependencies) {
         if (typeof dependencies.persistCheckpoint === "function") {
           await dependencies.persistCheckpoint(accepted);
         }
-        if (typeof dependencies.onPageComplete === "function") {
-          await dependencies.onPageComplete(Object.freeze({
-            event: "tatoeba-page-complete",
-            languageBase: language.base,
-            sourceLanguageCode: sourceLanguageCode(language),
-            license,
-            pageNumber: pageCount,
-            pagesForLicense,
-            pageRecordCount: payload.data.length,
-            newlyAcceptedRecords: accepted.length - acceptedBeforePage,
-            acceptedRecordsInLanguage: accepted.length,
-            targetRecordsPerLanguage: options.maxPerLanguage,
-            hasNextPage: payload.paging.has_next
-          }));
-        }
+        await notifyProgress(dependencies.onPageComplete, {
+          event: "tatoeba-page-complete",
+          languageBase: language.base,
+          sourceLanguageCode: sourceLanguageCode(language),
+          license,
+          pageNumber: pageCount,
+          pagesForLicense,
+          pageRecordCount: payload.data.length,
+          newlyAcceptedRecords: accepted.length - acceptedBeforePage,
+          acceptedRecordsInLanguage: accepted.length,
+          targetRecordsPerLanguage: options.maxPerLanguage,
+          hasNextPage: payload.paging.has_next
+        }, dependencies.progressWarnings ?? []);
         hasMore = payload.paging.has_next;
         if (hasMore) {
           if (!payload.paging.next) throw new Error("Tatoeba indicó otra página sin proporcionar paging.next.");
@@ -633,20 +645,19 @@ export async function runAcquisition(options, dependencies = {}) {
   const partialFileSummaries = [];
   const languageSummaries = [];
   const errors = [];
+  const progressWarnings = [];
   let languagesStarted = 0;
 
   for (const language of selectedLanguages) {
     languagesStarted++;
-    if (typeof dependencies.onLanguageStart === "function") {
-      await dependencies.onLanguageStart(Object.freeze({
-        event: "tatoeba-language-started",
-        languageBase: language.base,
-        sourceLanguageCode: sourceLanguageCode(language),
-        languagesStarted,
-        targetLanguages: selectedLanguages.length,
-        targetRecordsPerLanguage: options.maxPerLanguage
-      }));
-    }
+    await notifyProgress(dependencies.onLanguageStart, {
+      event: "tatoeba-language-started",
+      languageBase: language.base,
+      sourceLanguageCode: sourceLanguageCode(language),
+      languagesStarted,
+      targetLanguages: selectedLanguages.length,
+      targetRecordsPerLanguage: options.maxPerLanguage
+    }, progressWarnings);
     const filename = "tatoeba-" + language.base + "-" + dateStamp + ".training.jsonl";
     const partialFilename = "tatoeba-" + language.base + "-" + dateStamp + ".partial.jsonl";
     const filePath = path.join(options.outputDirectory, filename);
@@ -685,6 +696,7 @@ export async function runAcquisition(options, dependencies = {}) {
         ? { records: [], skipped: {}, errors: [], pageCount: 0 }
         : await collectLanguage(language, options, {
         ...dependencies,
+        progressWarnings,
         capturedAt,
         retryBudget,
         initialRecords: existingPartial ?? [],
@@ -750,21 +762,19 @@ export async function runAcquisition(options, dependencies = {}) {
       resumedCheckpointRecords: existingPartial?.length ?? 0
     };
     languageSummaries.push(languageSummary);
-    if (typeof dependencies.onLanguageComplete === "function") {
-      await dependencies.onLanguageComplete(Object.freeze({
-        event: "tatoeba-language-complete",
-        languageBase: language.base,
-        sourceLanguageCode: sourceLanguageCode(language),
-        languagesCompleted: languageSummaries.length,
-        targetLanguages: selectedLanguages.length,
-        acceptedRecords: languageSummary.accepted,
-        checkpointRecords: languageSummary.checkpointRecords,
-        totalRecords: fileSummaries.reduce((total, item) => total + item.recordCount, 0),
-        pages: result.pageCount,
-        skippedCount: Object.values(result.skipped).reduce((sum, count) => sum + count, 0),
-        acquisitionErrors: result.errors.length
-      }));
-    }
+    await notifyProgress(dependencies.onLanguageComplete, {
+      event: "tatoeba-language-complete",
+      languageBase: language.base,
+      sourceLanguageCode: sourceLanguageCode(language),
+      languagesCompleted: languageSummaries.length,
+      targetLanguages: selectedLanguages.length,
+      acceptedRecords: languageSummary.accepted,
+      checkpointRecords: languageSummary.checkpointRecords,
+      totalRecords: fileSummaries.reduce((total, item) => total + item.recordCount, 0),
+      pages: result.pageCount,
+      skippedCount: Object.values(result.skipped).reduce((sum, count) => sum + count, 0),
+      acquisitionErrors: result.errors.length
+    }, progressWarnings);
   }
 
   const languagesWithData = languageSummaries.filter((item) => item.accepted > 0);
@@ -810,6 +820,7 @@ export async function runAcquisition(options, dependencies = {}) {
     files: fileSummaries,
     partialFiles: partialFileSummaries,
     languages: languageSummaries,
+    progressWarnings,
     errors
   };
   const summaryPath = path.join(options.outputDirectory, "tatoeba-" + dateStamp + ".summary.json");

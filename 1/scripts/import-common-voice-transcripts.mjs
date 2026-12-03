@@ -5,12 +5,14 @@
  * retain speaker IDs, demographic metadata, clip paths, or raw TSV rows.
  */
 import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
-import { access, mkdir, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { once } from "node:events";
+import { createReadStream, createWriteStream } from "node:fs";
+import { access, mkdir, mkdtemp, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { Transform } from "node:stream";
 import { finished } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadSourceRegistry } from "./acquire-tatoeba-corpus.mjs";
@@ -154,16 +156,18 @@ export function parseOptions(args) {
 async function streamTsv(inputPath) {
   const source = createReadStream(inputPath);
   const inputHash = createHash("sha256");
+  let inputBytes = 0;
   const hashingStream = new Transform({
     transform(chunk, encoding, callback) {
       inputHash.update(chunk);
+      inputBytes += chunk.length;
       callback(null, chunk);
     }
   });
   // Hash the exact downloaded artifact before optional gzip decompression.
   const hashedInput = source.pipe(hashingStream);
   const decompressed = inputPath.endsWith(".gz") ? hashedInput.pipe(createGunzip()) : hashedInput;
-  return { source, decompressed, readable: decompressed, inputHash };
+  return { source, decompressed, readable: decompressed, inputHash, get inputBytes() { return inputBytes; } };
 }
 
 function safeText(text) {
@@ -178,6 +182,54 @@ function safeText(text) {
 
 function stableRecordId(locale, inputSha256, rowNumber) {
   return "common-voice-27:" + locale + ":" + sha256(locale + "|" + inputSha256 + "|" + rowNumber).slice(0, 24);
+}
+
+
+async function writeWithBackpressure(stream, content) {
+  if (!stream.write(content)) await once(stream, "drain");
+}
+
+async function finalizeSpoolToJsonl(spoolPath, outputPath, options, inputSha256) {
+  await mkdir(path.dirname(outputPath), { recursive: true });
+  try {
+    await access(outputPath);
+    if (!options.overwrite) {
+      throw new Error("El archivo ya existe; use --overwrite tras verificar su contenido.");
+    }
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+
+  const temporary = outputPath + ".tmp-" + process.pid;
+  const output = createWriteStream(temporary, { encoding: "utf8", flags: "wx" });
+  const outputDone = finished(output);
+  const outputHash = createHash("sha256");
+  let outputBytes = 0;
+  try {
+    const spoolReader = createInterface({
+      input: createReadStream(spoolPath),
+      crlfDelay: Infinity
+    });
+    for await (const line of spoolReader) {
+      if (line.length === 0) continue;
+      const record = JSON.parse(line);
+      record.recordId = stableRecordId(options.locale, inputSha256, record.sourceRowNumber);
+      record.sourceFileSha256 = inputSha256;
+      const serialized = JSON.stringify(record) + "\n";
+      await writeWithBackpressure(output, serialized);
+      outputHash.update(serialized, "utf8");
+      outputBytes += Buffer.byteLength(serialized, "utf8");
+    }
+    output.end();
+    await outputDone;
+    await rename(temporary, outputPath);
+  } catch (error) {
+    output.destroy();
+    await outputDone.catch(() => {});
+    await rm(temporary, { force: true });
+    throw error;
+  }
+  return { outputFileSha256: outputHash.digest("hex"), outputBytes };
 }
 
 async function atomicWrite(targetPath, content, overwrite) {
@@ -231,7 +283,6 @@ export async function importCommonVoice(options, dependencies = {}) {
   const manifestPath = path.join(options.outputDirectory, "common-voice-" + options.languageBase + "-" + options.release + "-" + dateStamp + ".summary.json");
   const streamState = await streamTsv(options.inputPath);
   const rl = createInterface({ input: streamState.readable, crlfDelay: Infinity });
-  const records = [];
   const seenHashes = new Set();
   const skipped = {};
   let headerMap;
@@ -241,7 +292,12 @@ export async function importCommonVoice(options, dependencies = {}) {
   let rowsAfterLimit = 0;
 
   const skip = (reason) => { skipped[reason] = (skipped[reason] ?? 0) + 1; };
+  const spoolDirectory = await mkdtemp(path.join(os.tmpdir(), "common-voice-import-spool-"));
+  const spoolPath = path.join(spoolDirectory, "accepted-records.jsonl");
+  const spool = createWriteStream(spoolPath, { encoding: "utf8", flags: "wx" });
+  const spoolDone = finished(spool);
   try {
+    try {
     for await (const line of rl) {
       sourceLineNumber++;
       if (line.length > MAX_LINE_LENGTH) {
@@ -308,28 +364,32 @@ export async function importCommonVoice(options, dependencies = {}) {
         reviewStatus: "externally-validated-training-partition; not-human-adjudicated-for-project",
         privacyScreen: "speaker-id, clip-path, audio and demographic fields discarded; no re-identification"
       };
-      records.push(record);
+      await writeWithBackpressure(spool, JSON.stringify(record) + "\n");
       accepted++;
     }
-  } catch (error) {
-    rl.close();
-    streamState.source.destroy();
-    streamState.decompressed.destroy();
-    streamState.readable.destroy();
-    throw error;
-  }
-  if (!headerMap) throw new Error("TSV vacío: no se encontró una cabecera.");
-  await finished(streamState.readable);
-  const inputSha256 = streamState.inputHash.digest("hex");
-
-  const jsonl = records.map((record) => {
-    record.recordId = stableRecordId(options.locale, inputSha256, record.sourceRowNumber);
-    record.sourceFileSha256 = inputSha256;
-    return JSON.stringify(record);
-  }).join("\n");
-  const outputContent = jsonl.length > 0 ? jsonl + "\n" : "";
-  const outputSha256 = sha256(outputContent);
-  const summary = {
+    } catch (error) {
+      rl.close();
+      streamState.source.destroy();
+      streamState.decompressed.destroy();
+      streamState.readable.destroy();
+      throw error;
+    }
+    if (!headerMap) throw new Error("TSV vacío: no se encontró una cabecera.");
+    spool.end();
+    await spoolDone;
+    await finished(streamState.readable);
+    if (streamState.inputBytes !== fileInfo.size) {
+      throw new Error("El tamaño del TSV cambió durante la lectura; se cancela la importación para evitar una procedencia inconsistente.");
+    }
+    const inputSha256 = streamState.inputHash.digest("hex");
+    const output = await finalizeSpoolToJsonl(
+      spoolPath,
+      outputPath,
+      { ...options, overwrite: options.overwrite === true || dependencies.overwrite === true },
+      inputSha256
+    );
+    const outputSha256 = output.outputFileSha256;
+    const summary = {
     schemaVersion: "external-corpus-acquisition-summary/1.0.0",
     status: accepted > 0 ? "acquired" : "empty",
     source: SOURCE_ID,
@@ -350,7 +410,7 @@ export async function importCommonVoice(options, dependencies = {}) {
     demographicsImported: false,
     speakerIdentifiersRetained: false,
     inputFileName: path.basename(options.inputPath),
-    inputFileBytes: fileInfo.size,
+    inputFileBytes: streamState.inputBytes,
     inputFileSha256: inputSha256,
     inputRows,
     acceptedRecords: accepted,
@@ -360,12 +420,16 @@ export async function importCommonVoice(options, dependencies = {}) {
     skipped,
     outputFile: outputName,
     outputFileSha256: outputSha256,
-    outputBytes: Buffer.byteLength(outputContent, "utf8"),
+    outputBytes: output.outputBytes,
     capturedAt: startedAt
   };
-  await atomicWrite(outputPath, outputContent, options.overwrite === true || dependencies.overwrite === true);
-  await atomicWrite(manifestPath, JSON.stringify(summary, null, 2) + "\n", options.overwrite === true || dependencies.overwrite === true);
-  return Object.freeze({ ...summary, outputPath, manifestPath });
+    await atomicWrite(manifestPath, JSON.stringify(summary, null, 2) + "\n", options.overwrite === true || dependencies.overwrite === true);
+    return Object.freeze({ ...summary, outputPath, manifestPath });
+  } finally {
+    spool.destroy();
+    await spoolDone.catch(() => {});
+    await rm(spoolDirectory, { recursive: true, force: true });
+  }
 }
 
 export function usageText() {

@@ -548,3 +548,68 @@ test("reanuda una adquisición interrumpida desde su checkpoint y rechaza cambio
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test("los fallos de callbacks de progreso se registran aparte y no interrumpen la adquisición", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-progress-callback-failure-"));
+  const options = parseOptions([
+    "--languages=en,es",
+    "--max-per-language=1",
+    "--page-size=10",
+    "--delay-ms=0",
+    "--cc0-only",
+    "--output-dir=" + directory
+  ]);
+  const fixtureTexts = [
+    "Callback failure fixture in English.",
+    "Fixture de fallo del callback en español."
+  ];
+  try {
+    const summary = await runAcquisition(options, {
+      capturedAt: "2026-12-03T02:00:00.000Z",
+      onLanguageStart: async () => { throw new Error("secret callback payload must not leak"); },
+      onPageComplete: async () => { throw new Error("secret callback payload must not leak"); },
+      onLanguageComplete: async () => { throw new Error("secret callback payload must not leak"); },
+      fetchImpl: async (input) => {
+        const code = new URL(input).searchParams.get("lang");
+        return {
+          ok: true,
+          json: async () => ({
+            data: [{
+              id: code === "eng" ? 940101 : 940102,
+              text: code === "eng" ? fixtureTexts[0] : fixtureTexts[1],
+              lang: code,
+              license: "CC0 1.0",
+              owner: "progress_callback_fixture",
+              is_unapproved: false
+            }],
+            paging: { has_next: false }
+          })
+        };
+      }
+    });
+    assert.equal(summary.status, "acquired");
+    assert.equal(summary.totalRecords, 2);
+    assert.equal(summary.errors.length, 0);
+    assert.equal(summary.progressWarnings.length, 6);
+    assert.deepEqual(summary.progressWarnings.map((warning) => warning.event), [
+      "tatoeba-language-started",
+      "tatoeba-page-complete",
+      "tatoeba-language-complete",
+      "tatoeba-language-started",
+      "tatoeba-page-complete",
+      "tatoeba-language-complete"
+    ]);
+    assert.ok(summary.progressWarnings.every((warning) => warning.errorType === "Error"));
+    assert.equal(JSON.stringify(summary.progressWarnings).includes("secret callback"), false);
+    assert.equal(JSON.stringify(summary).includes("secret callback"), false);
+    const report = JSON.parse(await readFile(
+      path.join(directory, "tatoeba-2026-12-03.summary.json"),
+      "utf8"
+    ));
+    assert.equal(report.totalRecords, 2);
+    assert.equal(report.progressWarnings.length, 6);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

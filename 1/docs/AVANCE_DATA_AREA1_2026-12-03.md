@@ -76,3 +76,16 @@ Validación del commit `98417e92a6fc693dc2282a6b1457d5c2ca41221b`:
 - [Área 1 Common Voice batch intake #47045125236](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47045125236): **success**, como validación adicional de importación, privacidad y procedencia.
 
 La ejecución live ampliada activada por el commit anterior `cb59341` [#47045336734](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47045336734) continúa en el paso de adquisición privada Tatoeba y entrenamiento del perfil. **No se incorporan nuevas cifras hasta observar su conclusión y su informe.** El resultado conocido previo de DATA-155 permanece el único lote live confirmado en este corte: 115.414 filas, 30/30 en RUNNER_TEMP, no persistidas localmente.
+
+
+## DATA-163 — robustez de importación y telemetría de adquisición — 2026-12-03
+
+Cambios implementados en el commit de este corte:
+
+- Common Voice ya no mantiene todos los registros aceptados en un array de memoria. Los escribe como JSONL temporal en un directorio privado del sistema y finaliza el archivo de entrenamiento en streaming cuando conoce el SHA-256 del TSV original.
+- El importador contabiliza los bytes leídos en el mismo transform que calcula el hash del archivo comprimido/sin comprimir y cancela la importación si el tamaño real leído no coincide con el tamaño inicial de archivo. El manifiesto informa bytes del artefacto fuente, no bytes descomprimidos.
+- Se conserva la eliminación de speaker ID, rutas de audio y demografía; la fila física y el hash de entrada se mantienen en cada registro.
+- Tatoeba aísla errores de callbacks de progreso: no convierten una respuesta válida del origen en error de adquisición ni dejan un checkpoint innecesario. El resumen guarda advertencias mínimas (evento, idioma y tipo de excepción) sin propagar mensajes potencialmente sensibles.
+- Nuevas regresiones: 2.400 filas Common Voice en modo spool, conteo de bytes del paquete comprimido, y callbacks Tatoeba fallidos en los tres eventos de progreso.
+
+La validación de este commit debe volver a ejecutar type-check/build, suites de Área 1 y la integración cruzada. El workflow live de Tatoeba con límite de 4.000 por idioma se reactiva para este corte y su resultado debe observarse antes de actualizar los totales adquiridos.

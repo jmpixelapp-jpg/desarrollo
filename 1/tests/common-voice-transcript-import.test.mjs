@@ -108,6 +108,7 @@ test("admite train.tsv.gz y rechaza particiones dev/test o licencias distintas",
     assert.equal(result.acceptedRecords, 1);
     assert.equal(result.inputFileName, "train.tsv.gz");
     assert.equal(result.inputFileSha256, createHash("sha256").update(compressed).digest("hex"));
+    assert.equal(result.inputFileBytes, compressed.length);
 
     assert.throws(() => parseOptions([
       "--input=" + path.join(directory, "dev.tsv"),
@@ -437,6 +438,43 @@ test("acepta BOM UTF-8 y conserva la fila física de origen tras líneas vacías
     assert.equal(records[0].sourceFileSha256, result.inputFileSha256);
     assert.equal(JSON.stringify(records[0]).includes("speaker-secret"), false);
     assert.equal(JSON.stringify(records[0]).includes("clip-secret"), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+test("importa miles de filas en modo spool y registra los bytes exactos del TSV fuente", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-spool-large-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv", ["--max-records=3000"]);
+    const count = 2400;
+    const rows = [header];
+    for (let index = 0; index < count; index++) {
+      rows.push(row("speaker-" + index, "clips/" + index + ".mp3",
+        "Sentence " + index + " contains a distinct training phrase."));
+    }
+    const tsv = rows.join("\n") + "\n";
+    await writeFile(input, tsv, "utf8");
+    const result = await importCommonVoice(options);
+    assert.equal(result.status, "acquired");
+    assert.equal(result.inputRows, count);
+    assert.equal(result.acceptedRecords, count);
+    assert.equal(result.inputFileBytes, Buffer.byteLength(tsv, "utf8"));
+    assert.equal(result.inputFileSha256, createHash("sha256").update(tsv, "utf8").digest("hex"));
+    const bytes = await readFile(result.outputPath);
+    const lines = bytes.toString("utf8").trim().split("\n");
+    assert.equal(lines.length, count);
+    const first = JSON.parse(lines[0]);
+    const last = JSON.parse(lines.at(-1));
+    assert.equal(first.sourceRowNumber, 2);
+    assert.equal(last.sourceRowNumber, count + 1);
+    assert.equal(first.sourceFileSha256, result.inputFileSha256);
+    assert.equal(last.sourceFileSha256, result.inputFileSha256);
+    assert.equal(JSON.stringify(first).includes("speaker-0"), false);
+    assert.equal(JSON.stringify(last).includes("clips/2399.mp3"), false);
+    assert.equal(result.outputBytes, bytes.length);
+    assert.equal(result.outputFileSha256, createHash("sha256").update(bytes).digest("hex"));
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

@@ -207,7 +207,51 @@
         "no audio, usernames, or demographic metadata",
         "language coverage measured from imported rows; no tag/region inference"
       ],
-      "status": "approved-cc0-only-release-index-verified-importer",
+      "status": "imported-and-trained-provisional-2026-12-03",
+      "lastImport": {
+        "datasetVersion": "2026-12-03",
+        "acceptedDocuments": 86952,
+        "acceptedLanguageCount": 20,
+        "trainedBaseLanguages": [
+          "bn",
+          "en",
+          "fr",
+          "ru",
+          "uk"
+        ],
+        "lowVolumeBaseLanguages": [
+          "ar",
+          "cs",
+          "da",
+          "de",
+          "es",
+          "he",
+          "hi",
+          "it",
+          "ja",
+          "nl",
+          "no",
+          "pl",
+          "pt",
+          "sv",
+          "zh"
+        ],
+        "exportSha256": "57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460",
+        "workflowRunId": 47043436964,
+        "data30InventoryEffect": "none",
+        "absentBaseLanguages": [
+          "el",
+          "fa",
+          "id",
+          "ko",
+          "ro",
+          "ta",
+          "th",
+          "tr",
+          "ur",
+          "vi"
+        ]
+      },
       "indexUrl": "https://downloads.tatoeba.org/exports/",
       "filename": "sentences_CC0.csv",
       "releaseVersioning": "YYYY-MM-DD derived from the official directory-index row",

@@ -115,7 +115,73 @@
         }
       ],
       "evidenceScope": "Official catalog listing only; each actual validated.tsv must be downloaded, parsed and counted before local corpus coverage is credited.",
-      "regionalCoveragePolicy": "Only exact target locale directory names are counted. Base locale presence never implies a regional target tag."
+      "regionalCoveragePolicy": "Only exact target locale directory names are counted. Base locale presence never implies a regional target tag.",
+      "textCorpusFile": "validated_sentences.tsv",
+      "textCorpusFields": [
+        "sentence_id",
+        "sentence",
+        "variant",
+        "sentence_domain",
+        "source",
+        "is_used",
+        "clips_count"
+      ],
+      "textCorpusSelection": "Prefer validated_sentences.tsv by locale. Fall back to validated.tsv only when no dedicated validated_sentences.tsv exists for that locale.",
+      "variantPolicy": "The variant field counts as a regional target only when its value exactly matches a registered BCP 47 tag for the same base language. Free-form variant labels do not establish a regional tag.",
+      "privacy": "Do not import client_id, audio paths, age, gender, accents, or any speaker identifiers; do not re-host or redistribute the source dataset.",
+      "knownTextCorpusDatasheets": [
+        {
+          "locale": "ur",
+          "datasetId": "cmu5x1w3400cyo107st8cgsoq",
+          "datasetPage": "https://mozilladatacollective.com/datasets/cmu5x1w3400cyo107st8cgsoq",
+          "release": "cv-corpus-27.0-2026-09-11",
+          "license": "CC0-1.0",
+          "validatedSentences": 21834,
+          "totalSentences": 73617,
+          "archiveSize": "5.79 GB"
+        },
+        {
+          "locale": "ta",
+          "datasetId": "cmu5x7cbc00dqo1071wdidlpf",
+          "datasetPage": "https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf",
+          "release": "cv-corpus-27.0-2026-09-11",
+          "license": "CC0-1.0",
+          "validatedSentences": 118292,
+          "totalSentences": 118842,
+          "archiveSize": "8.58 GB"
+        },
+        {
+          "locale": "fa",
+          "datasetId": "cmu5xazgy00finq074vaqo1b3",
+          "datasetPage": "https://mozilladatacollective.com/datasets/cmu5xazgy00finq074vaqo1b3",
+          "release": "cv-corpus-27.0-2026-09-11",
+          "license": "CC0-1.0",
+          "validatedSentences": 58854,
+          "totalSentences": 354991,
+          "archiveSize": "10.46 GB"
+        },
+        {
+          "locale": "th",
+          "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
+          "datasetPage": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
+          "release": "cv-corpus-27.0-2026-09-11",
+          "license": "CC0-1.0",
+          "validatedSentences": 64491,
+          "totalSentences": 186193,
+          "archiveSize": "8.38 GB"
+        },
+        {
+          "locale": "el",
+          "datasetId": "cmu62fru800nko107kvyi4hrc",
+          "datasetPage": "https://mozilladatacollective.com/datasets/cmu62fru800nko107kvyi4hrc",
+          "release": "cv-corpus-27.0-2026-09-11",
+          "license": "CC0-1.0",
+          "validatedSentences": 8950,
+          "totalSentences": 11746,
+          "archiveSize": "772.78 MB"
+        }
+      ],
+      "statsEvidence": "Mozilla Data Collective release datasheets; published validated sentence counts. These are catalogue counts, not local acquisition counts."
     },
     {
       "datasetId": "huggingface-fineweb-2",

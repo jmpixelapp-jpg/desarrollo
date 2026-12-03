@@ -7,7 +7,7 @@ import { acquireSourceText } from "./observe-source-text.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE=dirname(fileURLToPath(import.meta.url));
-const DATA=resolve(HERE,"../data/original-written-urban-ecology-explainers-supplement-30/written-urban-ecology-explainers-supplement-data133.jsonl");
+const DATA=resolve(HERE,"../data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data133.jsonl");
 const CORPUS=resolve(HERE,"../data/original-written-corpus-30");
 const SHARDS=["written-corpus-30.jsonl",...Array.from({length:14},(_,i)=>"written-corpus-30-data"+(i+64)+".jsonl")];
 const PRIOR=[
@@ -23,10 +23,12 @@ const PRIOR=[
  "../data/original-written-cjk-residual-supplement-30/written-cjk-residual-supplement-data101.jsonl",
  "../data/original-written-cjk-regional-supplement-30/written-cjk-regional-supplement-data102.jsonl",
  "../data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl",
- "../data/original-written-regional-field-supplement-30/written-regional-field-supplement-data104.jsonl"
+ "../data/original-written-regional-field-supplement-30/written-regional-field-supplement-data104.jsonl",
+ "../data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl",
+ "../data/original-written-water-infrastructure-fieldnotes-30/water-infrastructure-fieldnotes-data107.jsonl"
 ].map(path=>resolve(HERE,path));
 const REPORT=resolve(HERE,"../reports/data133-original-urban-ecology-explainers-acquisition-summary.json");
-const DATASET_ID="AREA2-DATA133-ORIGINAL-URBAN-ECOLOGY-EXPLAINERS-SUPPLEMENT-30-97";
+const DATASET_ID="AREA2-DATA133-ORIGINAL-URBAN-ECOLOGY-EXPLAINERS-97";
 const sha=value=>createHash("sha256").update(value).digest("hex");
 const fail=message=>{throw new Error("DATA-133: "+message);};
 const within=(root,path)=>{const value=relative(root,path);return value===""||(value!==".."&&!value.startsWith(".."+sep)&&!isAbsolute(value));};
@@ -88,7 +90,7 @@ export async function prepareOriginalUrbanEcologyExplainersSupplement97({writeRe
   seenTags.add(tag);
   const isBase=tag===language;
   if(record.schemaVersion!=="1.0.0"||record.datasetId!==DATASET_ID||
-    record.family!=="literary-corpus"||record.genre!=="original-urban-ecology-explainers-105"||
+    record.family!=="literary-corpus"||record.genre!=="original-urban-ecology-explainer-133"||
     typeof record.text!=="string"||record.text.trim()!==record.text||
     Array.from(record.text).length<150||paragraphs.length!==3||
     paragraphs.some(paragraph=>paragraph.split(/\r?\n/u).length!==1||Array.from(paragraph).length<35))

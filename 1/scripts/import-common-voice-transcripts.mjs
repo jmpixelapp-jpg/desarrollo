@@ -10,7 +10,7 @@ import { createReadStream, createWriteStream } from "node:fs";
 import { access, mkdir, mkdtemp, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline";
 import { PassThrough, Transform } from "node:stream";
-import { finished } from "node:stream/promises";
+import { finished, pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
 import os from "node:os";
 import path from "node:path";
@@ -165,7 +165,7 @@ function streamTsv(inputPath) {
     }
   });
   const decompressed = inputPath.endsWith(".gz") ? createGunzip() : new PassThrough();
-  let started = false;
+  let pipelineDone;
   return {
     source,
     hashingStream,
@@ -173,12 +173,14 @@ function streamTsv(inputPath) {
     readable: decompressed,
     inputHash,
     get inputBytes() { return inputBytes; },
+    get pipelineDone() { return pipelineDone; },
     start() {
-      if (started) throw new Error("El stream TSV ya fue iniciado.");
-      started = true;
-      // Start only after readline and its async iterator are ready to consume
-      // the first header line; this prevents a fast source from losing rows.
-      source.pipe(hashingStream).pipe(decompressed);
+      if (pipelineDone) throw new Error("El stream TSV ya fue iniciado.");
+      // pipeline() propagates failures from the source, hasher and optional
+      // gzip decoder; start only after readline is attached to avoid losing
+      // the first header line on fast local files.
+      pipelineDone = pipeline(source, hashingStream, decompressed);
+      pipelineDone.catch(() => {});
     }
   };
 }
@@ -388,13 +390,13 @@ export async function importCommonVoice(options, dependencies = {}) {
       streamState.source.destroy();
       streamState.hashingStream.destroy();
       streamState.decompressed.destroy();
-      streamState.readable.destroy();
+      await streamState.pipelineDone?.catch(() => {});
       throw error;
     }
     if (!headerMap) throw new Error("TSV vacío: no se encontró una cabecera.");
     spool.end();
     await spoolDone;
-    await finished(streamState.readable);
+    await streamState.pipelineDone;
     if (streamState.inputBytes !== fileInfo.size) {
       throw new Error("El tamaño del TSV cambió durante la lectura; se cancela la importación para evitar una procedencia inconsistente.");
     }

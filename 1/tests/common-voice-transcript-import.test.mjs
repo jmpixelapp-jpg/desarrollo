@@ -444,6 +444,22 @@ test("acepta BOM UTF-8 y conserva la fila física de origen tras líneas vacías
 });
 
 
+
+test("propaga errores de gzip y no deja corpus ni manifiesto parcial", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-invalid-gzip-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv.gz");
+    await writeFile(input, Buffer.from("not a gzip stream", "utf8"));
+    await assert.rejects(importCommonVoice(options));
+    await assert.rejects(readFile(path.join(options.outputDirectory,
+      "common-voice-es-27.0-2026-12-02.training.jsonl")), { code: "ENOENT" });
+    await assert.rejects(readFile(path.join(options.outputDirectory,
+      "common-voice-es-27.0-2026-12-02.summary.json")), { code: "ENOENT" });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("importa miles de filas en modo spool y registra los bytes exactos del TSV fuente", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-spool-large-"));
   try {

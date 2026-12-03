@@ -77,3 +77,23 @@ test("el generador reproduce exactamente las tablas versionadas", async () => {
   const current = await readFile(new URL("../src/unicode-case-fold-data.ts", import.meta.url), "utf8");
   assert.equal(current, generated);
 });
+
+
+test("el modo runtime rechaza cualquier política de folding no admitida", () => {
+  assert.throws(() => foldUnicodeCase("I", "unknown"), RangeError);
+  assert.throws(() => foldUnicodeCase("I", null), RangeError);
+});
+
+test("Full Case Folding funciona sin la API de normalización del host", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(String.prototype, "normalize");
+  assert.ok(descriptor);
+  assert.equal(descriptor.configurable, true);
+  try {
+    Object.defineProperty(String.prototype, "normalize", { ...descriptor, value: undefined });
+    assert.equal(foldUnicodeCase("e\u0301"), "é");
+    assert.equal(foldUnicodeCase("IŞIK", "turkic"), "ışık");
+    assert.equal(foldUnicodeCase("Straße"), "strasse");
+  } finally {
+    Object.defineProperty(String.prototype, "normalize", descriptor);
+  }
+});

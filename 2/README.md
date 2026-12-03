@@ -36,6 +36,7 @@
 - [DATA-92 — suplemento de 97 diarios originales en 30 idiomas](docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-98 — 97 entrevistas originales en 30 idiomas](docs/DATA_98_ORIGINAL_INTERVIEW_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-99 — 97 memorias observacionales originales en 30 idiomas](docs/DATA_99_ORIGINAL_OBSERVATIONAL_MEMOIR_SUPPLEMENT_30_LANGUAGES.md)
+- [DATA-100 — 97 notas originales de estudio de campo en 30 idiomas](docs/DATA_100_ORIGINAL_FIELD_STUDY_CASE_NOTES_30_LANGUAGES.md)
 
 ## Estado DATA-30
 

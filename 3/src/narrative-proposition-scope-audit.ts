@@ -37,9 +37,10 @@ function sameDocument(a:TextEvidence,b:TextEvidence):boolean{return a.projectId=
 function validateEvidence(e:TextEvidence,s:DocumentSnapshot,label:string):void{
  if(!e||e.projectId!==s.projectId||e.documentId!==s.documentId||e.revision!==s.revision||
   !Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||
-  e.end>s.text.length||typeof e.excerpt!=="string"||s.text.slice(e.start,e.end)!==e.excerpt)
+  e.end>s.text.length||splitsSurrogatePair(s.text,e.start)||splitsSurrogatePair(s.text,e.end)||typeof e.excerpt!=="string"||s.text.slice(e.start,e.end)!==e.excerpt)
   throw new RangeError(label+" no coincide exactamente con el snapshot documental.");
 }
+function splitsSurrogatePair(text:string,offset:number):boolean{if(offset<=0||offset>=text.length)return false;const before=text.charCodeAt(offset-1),after=text.charCodeAt(offset);return before>=0xd800&&before<=0xdbff&&after>=0xdc00&&after<=0xdfff;}
 function overlap(a:TextEvidence,b:TextEvidence):boolean{return a.start<b.end&&b.start<a.end;}
 /**
  * Audita anotaciones explícitas de proposiciones, alcance, polaridad y modalidad.

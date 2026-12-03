@@ -1,4 +1,4 @@
-# CJK residual candidate miner v4 — límites de palabra y offsets exactos
+# CJK residual candidate miner v5 — palabras ICU completas y n-gramas de límites exactos
 
 **Fecha:** 3 de diciembre de 2026.  
 **Ámbito:** Área 2, idiomas zh/ja/th.  
@@ -55,3 +55,24 @@ Run transversal: [47068977699](https://github.com/jmpixelapp-jpg/desarrollo/acti
 - El filtro no cambia la adquisición de textos ni inicia interpretación narrativa.
 - No cambia ningún gate, contrato de otras áreas o léxico de producción.
 - Los grafemas no resueltos de zh/ja/th continúan siendo un problema abierto de adquisición/segmentación.
+
+## V5 — canal separado de palabras completas ICU
+
+El CI Area 2-3 [47076373150](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47076373150) validó una segunda fuente de candidatos sobre los mismos 412 documentos. La v5 conserva el canal v4 de n-gramas y añade, por separado, segmentos `word-like` completos de `Intl.Segmenter` que quedan íntegramente dentro de un tramo no resuelto.
+
+Los dos canales aplican la misma separación SHA-256 por documento y los mismos mínimos de recurrencia: al menos 3 documentos/6 apariciones en train y 2 documentos/2 apariciones en holdout. Los segmentos completos no se combinan ni se cortan; las palabras chinas de dos grafemas pueden participar, mientras que tailandés conserva un mínimo de cuatro grafemas. El máximo de longitud de segmento ICU es 24 grafemas. Ningún candidato se añade automáticamente al léxico.
+
+| Idioma | N-gramas v4 | Palabras ICU completas v5 |
+|---|---:|---:|
+| zh | 3 | 146 |
+| ja | 9 | 9 |
+| th | 30 | 23 |
+
+Ejemplos de palabras ICU sugeridas:
+- zh: `保存`, `仍然`, `时间`, `標示`, `圖書館`, `居民`, `口述`, `值班`
+- ja: `保管`, `案内`, `整理`, `日付`, `資料`, `点検`, `担当`, `位置`, `記入`
+- th: `เปลี่ยน`, `รายการ`, `หลาย`, `พร้อม`, `แสดง`, `สภาพ`, `ตำแหน่ง`, `ยืนยัน`
+
+Estos son candidatos de origen ICU, no palabras certificadas: los límites de ICU pueden ser subóptimos, y la recurrencia en holdout solo acredita repetición en documentos distintos, no corrección semántica o dialectal. Los dos canales se mantienen separados para que una revisión humana/nativa pueda comparar las evidencias sin modificar automáticamente la segmentación de producción.
+
+La suite que valida este resultado recorre corpus real, ejemplos zh/ja/th, offsets de fuente y la política de revisión manual. La integración transversal del mismo HEAD sigue su ejecución por separado.

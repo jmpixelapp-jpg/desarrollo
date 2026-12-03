@@ -88,8 +88,9 @@ function verifyCommonVoice(source,expectedLanguages,targetTags){
    datasetId:source.datasetId,verifiedRelease:source.verifiedRelease,license:source.license,
    importStatus:"awaiting-local-data-collective-download",
    acceptedDocuments:0,representedLanguages:0,representedLanguageCount:0,
-   missingLanguages:expectedLanguages.length,representedTags:0,representedTagCount:0,
-   missingTags:targetTags.length,
+   missingBaseLanguages:expectedLanguages,missingLanguageCount:expectedLanguages.length,
+   representedTargetTags:[],representedTagCount:0,
+   missingTargetTags:targetTags,missingTagCount:targetTags.length,
    nextAction:"Download only the required locale archives from Mozilla Data Collective, extract validated.tsv, then run npm run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir PATH",
    data30InventoryEffect:"none",productCorpusEffect:"none"
   };
@@ -112,9 +113,9 @@ function verifyCommonVoice(source,expectedLanguages,targetTags){
   importStatus:"imported",
   acceptedDocuments:receipt.acceptedDocuments,
   representedLanguages:representedLanguages,representedLanguageCount:representedLanguages.length,
-  missingLanguages:missingLanguages,missingLanguageCount:missingLanguages.length,
-  representedTags:representedTags,representedTagCount:representedTags.length,
-  missingTags:missingTags,missingTagCount:missingTags.length,
+  missingBaseLanguages:missingLanguages,missingLanguageCount:missingLanguages.length,
+  representedTargetTags:representedTags,representedTagCount:representedTags.length,
+  missingTargetTags:missingTags,missingTagCount:missingTags.length,
   data30InventoryEffect:"none",productCorpusEffect:"none"
  };
 }
@@ -137,6 +138,13 @@ export async function auditExternalTrainingCoverage({
  const tatoebaCoverage=verifyTatoeba(tatoeba,expectedLanguages);
  const commonVoiceCoverage=verifyCommonVoice(commonVoice,expectedLanguages,targetTags);
  const externalReceiptDocuments=tatoebaCoverage.acceptedDocuments+commonVoiceCoverage.acceptedDocuments;
+ const commonVoiceComplete=commonVoiceCoverage.importStatus==="imported"&&
+  commonVoiceCoverage.missingLanguageCount===0&&commonVoiceCoverage.missingTagCount===0;
+ const all30LanguageExternalCoverage=commonVoiceComplete||tatoebaCoverage.representedLanguages===expectedLanguages.length;
+ const sourcesNeedingCoverage=[
+  ...(tatoebaCoverage.representedLanguages<expectedLanguages.length?[tatoebaCoverage.datasetId]:[]),
+  ...(!commonVoiceComplete?[commonVoiceCoverage.datasetId]:[])
+ ];
  const report={
   schemaVersion:"1.0.0",
   reportId:"AREA2-EXTERNAL-TRAINING-COVERAGE-READINESS",
@@ -147,10 +155,10 @@ export async function auditExternalTrainingCoverage({
    approvedExternalSources:2,
    importedSources:[tatoebaCoverage.datasetId,...(commonVoiceCoverage.importStatus==="imported"?[commonVoiceCoverage.datasetId]:[])],
    awaitingSources:commonVoiceCoverage.importStatus==="imported"?[]:[commonVoiceCoverage.datasetId],
+   sourcesNeedingCoverage,
    reportedExternalSentenceDocuments:externalReceiptDocuments,
-   all30LanguageExternalCoverage:commonVoiceCoverage.importStatus==="imported"&&
-    commonVoiceCoverage.missingLanguageCount===0||
-    tatoebaCoverage.representedLanguages===expectedLanguages.length
+   all30LanguageExternalCoverage,
+   readinessStatus:all30LanguageExternalCoverage?"complete":"incomplete"
   },
   policy:{
    externalSourcesTrainingOnly:true,
@@ -196,7 +204,7 @@ export async function runExternalTrainingCoverageCli(argv=process.argv.slice(2),
  }
  const report=await auditExternalTrainingCoverage(options);
  io.stdout.write(JSON.stringify(report,null,2)+"\n");
- return report.summary.awaitingSources.length===0?0:2;
+ return report.summary.all30LanguageExternalCoverage?0:2;
 }
 const invokedPath=process.argv[1]?resolve(process.argv[1]):"";
 if(invokedPath===fileURLToPath(import.meta.url)){

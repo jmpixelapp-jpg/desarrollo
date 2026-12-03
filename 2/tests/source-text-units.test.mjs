@@ -74,7 +74,7 @@ test("DATA-121 reconoce kana japonés descompuesto mediante comparación NFC sin
   );
   assert.equal(text.slice(result.wordCandidates[0].start, result.wordCandidates[0].end), text);
   assert.equal(result.units.map(unit => unit.surface).join(""), text);
-  assert.equal(result.version, "0.6.9");
+  assert.equal(result.version, "0.7.0");
 });
 
 test("DATA-121 conserva offsets UTF-16 tras un carácter suplementario y kana descompuesto", () => {

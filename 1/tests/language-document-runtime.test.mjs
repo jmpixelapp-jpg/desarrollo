@@ -107,7 +107,8 @@ for (const sample of samples) {
       }
     }
     assert.equal(result.capabilities.sourceReading,"implemented");
-    assert.equal(result.capabilities.wordSegmentation,"host-backed-icu-cldr-locale");
+    assert.equal(result.capabilities.wordSegmentation,"project-owned-whitespace-tokenizer-with-host-fallback-for-zh-ja-th");
+    assert.equal(result.capabilities.sentenceSegmentation,"project-owned-punctuation-candidate-boundaries");
     assert.equal(result.capabilities.languageSpecificWordRules,"not-implemented");
     assert.equal(result.capabilities.automaticLanguageDetection,"not-implemented");
   });

@@ -1,0 +1,51 @@
+# DATA-170 — protección de rutas privadas y escrituras atómicas Tatoeba
+
+**Área:** Carpeta 1  
+**Rama:** `main`  
+**Fecha:** 2026-12-03  
+**Estado:** implementación y pruebas añadidas; pendiente de confirmar el CI del último commit.
+
+## Riesgo corregido
+
+El importador Tatoeba aceptaba `--output-dir` como ruta libre y el escritor temporal utilizaba `flag: "w"`. Un destino dentro de una carpeta versionada podía guardar datos de entrenamiento externos en Git; además, un archivo temporal precreado como enlace simbólico podía ser seguido por la escritura.
+
+## Cambios
+
+- `scripts/acquire-tatoeba-corpus.mjs` comprueba que el destino esté fuera de la raíz del repositorio o dentro de `1/data/external-corpus/acquired/`, que está excluida de Git.
+- La comprobación se repite físicamente resolviendo el ancestro existente (`realpath`) antes y después de crear el directorio, para detectar enlaces simbólicos que redirijan desde una ruta aparentemente externa hacia carpetas versionadas.
+- `parseOptions` rechaza destinos versionados antes de iniciar la adquisición.
+- El parser rechaza una opción CLI repetida. Así, `--languages=ta --languages=ur` ya no sustituye silenciosamente la primera selección.
+- `loadSourceRegistry` verifica códigos base, ISO 639-3 y códigos propios de Tatoeba únicos y válidos. Un mapeo especial diferente del ISO, como Persian `fas -> pes`, debe explicar la correspondencia mediante `mappingNote`.
+- `atomicWrite` crea temporales con `flag: "wx"` y modo POSIX `0600`; no sigue un temporal preexistente, evita sobrescribirlo y limita la lectura de los ficheros nuevos al propietario en sistemas POSIX.
+
+## Pruebas incorporadas
+
+`tests/tatoeba-corpus-acquisition.test.mjs` añade pruebas para:
+- rechazo de rutas versionadas y aceptación de la raíz privada excluida de Git o de una ruta privada externa;
+- rechazo de un enlace simbólico externo cuya ruta física termina en el repositorio, antes de hacer llamadas HTTP;
+- rechazo de opciones CLI repetidas;
+- códigos de fuente Tatoeba duplicados y mapeos especiales sin explicación;
+- fallo seguro cuando existe un enlace simbólico con el nombre del archivo temporal, comprobando que el archivo destino no cambia;
+- permisos `0600` en los ficheros nuevos de corpus y resumen en sistemas POSIX.
+
+Las pruebas de enlaces simbólicos se omiten en Windows cuando el runner no tiene permisos para crearlos. El lanzador Windows conserva además sus propias pruebas de destino privado, forwarding de opciones y rutas con espacios.
+
+## Uso correcto
+
+Destino predeterminado:
+
+```text
+1/data/external-corpus/acquired/tatoeba/
+```
+
+O ruta privada externa:
+
+```powershell
+npm run acquire:tatoeba --prefix 1 -- --languages=ta,ur --max-per-language=4000 --output-dir="D:\MotorLiterario-Corpus\tatoeba"
+```
+
+No usar carpetas de `docs/`, `data/own-language-packs/`, `src/` ni la raíz del repositorio para guardar corpus externos. La exclusión de Git no reemplaza la auditoría de integridad/licencia, ni convierte un corpus temporal en copia persistente local.
+
+## Alcance y límites
+
+Esta corrección protege la ruta de salida y la creación de archivos temporales del importador Tatoeba. No crea ni descarga datos por sí misma. La adquisición real sigue limitada por la disponibilidad de Tatoeba; los corpus, resúmenes, manifiestos y perfiles deben persistir en la carpeta privada del propietario. En Windows, los permisos efectivos siguen dependiendo de las ACL del directorio; el modo POSIX `0600` se aplica en sistemas que lo soportan.

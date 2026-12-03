@@ -18,6 +18,7 @@ import { loadSourceRegistry } from "./acquire-tatoeba-corpus.mjs";
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
 const DEFAULT_OUTPUT_DIRECTORY = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "acquired", "common-voice");
+const DEFAULT_CATALOG_PATH = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "common-voice-v27-availability.json");
 const SOURCE_ID = "mozilla-common-voice";
 const RELEASE = "27.0";
 const LICENSE = "CC0-1.0";
@@ -120,8 +121,8 @@ export function parseOptions(args) {
   if (release !== RELEASE) throw new TypeError("Este importador solo admite Common Voice Scripted Speech 27.0.");
   if (license !== LICENSE) throw new TypeError("Solo se admite CC0-1.0 para este flujo de Common Voice.");
   const datasetId = values.get("dataset-id");
-  if (datasetId !== undefined && !/^[a-z0-9]{25}$/u.test(datasetId)) {
-    throw new TypeError("dataset-id debe ser el identificador oficial de 25 caracteres del catálogo.");
+  if (!datasetId || !/^[a-z0-9]{25}$/u.test(datasetId)) {
+    throw new TypeError("Se requiere --dataset-id con el identificador oficial de 25 caracteres del catálogo.");
   }
   const locale = validateLocale(languageBase, values.get("locale"));
   const maxRecords = Number(values.get("max-records") ?? "50000");
@@ -142,7 +143,7 @@ export function parseOptions(args) {
     locale,
     release,
     license,
-    ...(datasetId ? { datasetId } : {}),
+    datasetId,
     maxRecords,
     capturedAt,
     overwrite: flags.has("--overwrite"),
@@ -201,6 +202,26 @@ export async function importCommonVoice(options, dependencies = {}) {
   const { tatoeba } = await loadSourceRegistry(dependencies.registryPath);
   const language = tatoeba.languageCodes.find((item) => item.base === options.languageBase);
   if (!language) throw new Error("Idioma base no incluido en el catálogo de 30 idiomas.");
+
+  let catalog;
+  try {
+    catalog = dependencies.catalog ?? JSON.parse(await readFile(dependencies.catalogPath ?? DEFAULT_CATALOG_PATH, "utf8"));
+  } catch {
+    throw new Error("No se pudo cargar el catálogo oficial Common Voice para comprobar el ID del paquete.");
+  }
+  if (!catalog || catalog.schemaVersion !== "common-voice-package-availability/1.0.0" ||
+      catalog.release !== RELEASE || catalog.license !== LICENSE ||
+      !Array.isArray(catalog.packages) ||
+      catalog.verifiedPackageMatchCount !== catalog.packages.length) {
+    throw new Error("El catálogo local Common Voice no cumple el contrato oficial de release/licencia.");
+  }
+  const approvedPackage = catalog.packages.find((item) => item.languageBase === options.languageBase);
+  if (!approvedPackage || approvedPackage.locale !== options.locale ||
+      approvedPackage.datasetId !== options.datasetId ||
+      approvedPackage.datasetUrl !== "https://mozilladatacollective.com/datasets/" + options.datasetId) {
+    throw new Error("El ID de paquete Common Voice no coincide con el locale exacto autorizado para " + options.languageBase + ".");
+  }
+
   const fileInfo = await stat(options.inputPath);
   if (!fileInfo.isFile()) throw new TypeError("La entrada debe ser un archivo regular.");
   const startedAt = options.capturedAt ?? new Date().toISOString();
@@ -262,10 +283,8 @@ export async function importCommonVoice(options, dependencies = {}) {
         recordId: stableRecordId(options.locale, "pending", inputRows),
         source: SOURCE_ID,
         sourceDataset: "Common Voice Scripted Speech",
-        ...(options.datasetId ? {
-          sourceDatasetId: options.datasetId,
-          sourceDatasetUrl: "https://mozilladatacollective.com/datasets/" + options.datasetId
-        } : {}),
+        sourceDatasetId: options.datasetId,
+        sourceDatasetUrl: "https://mozilladatacollective.com/datasets/" + options.datasetId,
         sourceRelease: options.release,
         languageBase: options.languageBase,
         sourceLocale: options.locale,
@@ -312,10 +331,8 @@ export async function importCommonVoice(options, dependencies = {}) {
     status: accepted > 0 ? "acquired" : "empty",
     source: SOURCE_ID,
     sourceDataset: "Common Voice Scripted Speech",
-    ...(options.datasetId ? {
-      sourceDatasetId: options.datasetId,
-      sourceDatasetUrl: "https://mozilladatacollective.com/datasets/" + options.datasetId
-    } : {}),
+    sourceDatasetId: options.datasetId,
+    sourceDatasetUrl: "https://mozilladatacollective.com/datasets/" + options.datasetId,
     sourceRelease: options.release,
     sourceLocale: options.locale,
     languageBase: options.languageBase,
@@ -351,8 +368,8 @@ export async function importCommonVoice(options, dependencies = {}) {
 export function usageText() {
   return [
     "Importador local de Common Voice Scripted Speech 27.0 (transcripciones únicamente):",
-    "  node scripts/import-common-voice-transcripts.mjs --input=/ruta/train.tsv --language=es --locale=es",
-    "  node scripts/import-common-voice-transcripts.mjs --input=/ruta/train.tsv.gz --language=no --locale=nb",
+    "  node scripts/import-common-voice-transcripts.mjs --input=/ruta/train.tsv --language=es --locale=es --dataset-id=ID_OFICIAL",
+    "  node scripts/import-common-voice-transcripts.mjs --input=/ruta/train.tsv.gz --language=ta --locale=ta --dataset-id=ID_OFICIAL",
     "Opciones: --input=RUTA, --language=CODIGO, --locale=BCP47, --release=27.0, --license=CC0-1.0, --dataset-id=ID,",
     "          --max-records=50000, --output-dir=RUTA, --captured-at=ISO, --overwrite, --help",
     "No ingiere audio, identificadores de hablantes ni metadatos demográficos."

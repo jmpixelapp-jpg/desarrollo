@@ -155,3 +155,21 @@ test("rejects missing family, genre, or partition metadata instead of emitting i
     assert.throws(() => analyzeArea2WrittenCorpus(candidate, manifest, variantRegistry), /inválido|procedencia/u, field);
   }
 });
+
+test("aggregates candidate and abstention coverage independently by genre, family, and partition", () => {
+  const records = languages.map(row);
+  records[0] = { ...records[0], genre: "incident-report", family: "structured-report-corpus", partition: "test" };
+  records[1] = { ...records[1], genre: "incident-report", family: "structured-report-corpus", partition: "test" };
+  const report = analyzeArea2WrittenCorpus(records, manifest, variantRegistry);
+  const genre = report.summary.byGenre.find(item => item.genre === "incident-report");
+  const family = report.summary.byFamily.find(item => item.family === "structured-report-corpus");
+  const partition = report.summary.byPartition.find(item => item.partition === "test");
+  for (const item of [genre, family, partition]) {
+    assert.equal(item.documents, 2);
+    assert.equal(item.candidateAnalysisDocuments, 1);
+    assert.equal(item.abstainedDocuments, 1);
+  }
+  assert.equal(report.summary.byGenre.reduce((sum, item) => sum + item.documents, 0), 30);
+  assert.equal(report.summary.byFamily.reduce((sum, item) => sum + item.documents, 0), 30);
+  assert.equal(report.summary.byPartition.reduce((sum, item) => sum + item.documents, 0), 30);
+});

@@ -221,8 +221,8 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.18.0");
- assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators-and-preposed-subordinate-clause-candidates");
+ assert.equal(r.version,"0.19.0");
+ assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators-and-preposed-subordinate-clause-candidates-with-longest-first-connector-matching");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
  const r=interpretMultilingualText(snap("Ana no puede venir."));
@@ -725,4 +725,13 @@ test("keeps negation local in a preposed Spanish subordinate clause",()=>{
  assert.deepEqual(r.propositionCandidates.map(x=>x.polarity),["negative","unresolved"]);
  assert.equal(r.propositionCandidates[0].negationEvidence.excerpt,"no");
  assert.equal("negationEvidence" in r.propositionCandidates[1],false);
+});
+
+test("does not split a preposed subordinate pattern when either side lacks a predicate candidate",()=>{
+ const subordinateWithoutMain=interpretMultilingualText(snap("Porque Ana trabaja, mañana.","es"));
+ assert.equal(subordinateWithoutMain.propositionCandidates.length,1);
+ assert.equal(subordinateWithoutMain.propositionCandidates[0].clauseRelation,"independent");
+ const mainWithoutSubordinate=interpretMultilingualText(snap("Porque mañana, Pedro trabaja.","es"));
+ assert.equal(mainWithoutSubordinate.propositionCandidates.length,1);
+ assert.equal(mainWithoutSubordinate.propositionCandidates[0].clauseRelation,"independent");
 });

@@ -17,6 +17,7 @@ export interface PropositionOperatorAuditReport {
  readonly projectId:string;readonly documentId:string;readonly revision:number;
  readonly language:DocumentSnapshot["language"];
  readonly pairs:readonly PropositionOperatorPair[];
+ readonly cueLinks:readonly PropositionCueLink[];
  readonly counts:Readonly<{propositions:number;negationModalityPairs:number;cooccurrenceCombinations:number;propositionsWithBoth:number;negationOnly:number;modalityOnly:number;boundaryLinks:number;unmatchedCandidates:number;discourseMarkedNegationCues:number}>;
  readonly limitations:readonly string[];
 }
@@ -57,7 +58,7 @@ export function auditMultilingualPropositionOperators(input:{
  }
  pairs.sort((a,b)=>a.negation.evidence.start-b.negation.evidence.start||a.modality.evidence.start-b.modality.evidence.start||a.propositionId.localeCompare(b.propositionId));
  return Object.freeze({version:MULTILINGUAL_PROPOSITION_OPERATOR_AUDIT_VERSION,projectId:linked.projectId,documentId:linked.documentId,revision:linked.revision,language:linked.language,
- pairs:Object.freeze(pairs),counts:Object.freeze({propositions:input.scopes.length,negationModalityPairs:pairs.length,cooccurrenceCombinations:pairs.length,propositionsWithBoth,negationOnly,modalityOnly,
+ pairs:Object.freeze(pairs),cueLinks:linked.links,counts:Object.freeze({propositions:input.scopes.length,negationModalityPairs:pairs.length,cooccurrenceCombinations:pairs.length,propositionsWithBoth,negationOnly,modalityOnly,
  boundaryLinks:linked.counts.boundary,unmatchedCandidates:linked.counts.unmatchedCandidates,
  discourseMarkedNegationCues:linked.links.filter(x=>x.kind==="negation"&&x.contextSignal==="sentence-initial-discourse-marker-possible").length}),
  limitations:Object.freeze(["Solo compara pistas léxicas emitidas por los detectores existentes; sus inventarios son iniciales.",

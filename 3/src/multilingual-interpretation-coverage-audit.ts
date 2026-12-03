@@ -71,7 +71,7 @@ export function auditMultilingualInterpretationCoverage(input:{readonly ledger:M
   provenance:Object.freeze({entityMentions:Object.freeze({synthetic:provenanceCounts.syntheticEntityMentions,humanAuthored:provenanceCounts.humanAuthoredEntityMentions}),
    eventParticipants:Object.freeze({synthetic:provenanceCounts.syntheticEventParticipants,humanAuthored:provenanceCounts.humanAuthoredEventParticipants})}),
   limitations:Object.freeze(["Este informe mide presencia de anotaciones en un ledger ya construido; no analiza el texto fuente ni crea interpretaciones.",
-   "Un canal sin anotaciones indica falta de anotación en la entrada, no ausencia del fenómeno lingüístico o semántico.",
+   "Un canal sin anotaciones indica falta de anotación en la entrada y no indica ausencia del fenómeno lingüístico o semántico.",
    "La cobertura de todos los canales no implica que las etiquetas sean correctas, completas o adjudicadas.",
    "Los canales no son igualmente obligatorios para toda proposición; las proporciones son descriptivas y no una puntuación de calidad.",
    "Los spans se deduplican por snapshot, offsets y texto exacto; su coincidencia no prueba equivalencia semántica.",

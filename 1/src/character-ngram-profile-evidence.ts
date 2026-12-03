@@ -389,7 +389,7 @@ interface PreparedText {
 }
 
 function prepareText(value: string, maximumWindows: number): PreparedText {
-  const characters = Array.from(value.normalize("NFC"));
+  const characters = Array.from(value);
   const hashCache = new Map<string, string>();
   const orders = {} as Record<"1" | "2" | "3", PreparedOrder>;
   for (const order of MODEL_NGRAM_ORDERS) {

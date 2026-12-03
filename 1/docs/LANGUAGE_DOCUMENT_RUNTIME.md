@@ -147,3 +147,7 @@ El resultado valida comportamiento técnico en CI con fixtures; no valida dialec
 ## Validación end-to-end de importes Unicode — 2026-12-03
 
 Se añadió una prueba que atraviesa `processLanguageDocument` para seis escrituras/locales: Tamil, Urdu, árabe, inglés, francés e hindi. Cada documento sintético contiene un importe con signo, dígitos nativos según corresponda, agrupador/decimal y sufijo monetario, porcentual o por mil. El pipeline debe reconstruir el manuscrito, exponer el importe como una única unidad `number`, conservar offsets UTF-16 absolutos y publicar las señales de agrupación/decimal en el perfil de puntuación. Esto valida la integración del tokenizador 0.3.0 con el runtime público; no implica comprensión del valor ni certificación lingüística humana.
+
+
+### Sufijo monetario separado tipográficamente — 2026-12-03
+El caso francés end-to-end usa ahora `1 234,56 €`: un NNBSP para miles y un NBSP entre el importe y el símbolo euro. El pipeline conserva ambos caracteres dentro del único token numérico, además de mantener los offsets absolutos y las señales decimal/agrupación. La mejora no reescribe el texto ni normaliza los espacios.

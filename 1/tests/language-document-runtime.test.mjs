@@ -171,8 +171,8 @@ test("RUNTIME-30 public pipeline classifies signed native-script amounts end to 
     },
     {
       tag: "fr",
-      text: "Montant 1 234,56€ total.",
-      numeric: "1 234,56€",
+      text: "Montant 1 234,56 € total.",
+      numeric: "1 234,56 €",
       decimal: ",",
       grouping: " "
     },

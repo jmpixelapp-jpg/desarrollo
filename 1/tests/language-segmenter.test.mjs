@@ -151,7 +151,7 @@ test("el motor propio conserva cifras nativas, signos y sufijos monetarios/porce
     { tag: "ur-PK", text: "−۱۲٬۳۴۵٫۶۷٪" },
     { tag: "ar-EG", text: "−١٬٢٣٤٫٥٦؉" },
     { tag: "en", text: "-$1,234.56" },
-    { tag: "fr-FR", text: "1 234,56€" },
+    { tag: "fr-FR", text: "1 234,56 €" },
     { tag: "hi-IN", text: "+१२,३४५.६७%" }
   ];
   for (const sample of cases) {

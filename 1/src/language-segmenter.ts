@@ -136,6 +136,7 @@ function resolveLocale(value: unknown): string | LanguageSegmentationFailure {
 }
 
 const MAX_APPROVED_LEXICON_SEGMENTER_ENTRIES = 50_000;
+const APPROVED_LEXICON_VALIDATION_CACHE = new WeakMap<object, Map<string, readonly LanguageLexiconJsonlEntry[]>>();
 const APPROVED_LEXICON_AUTHORS = new Set([
   "assistant-generated-original-draft",
   "project-original-ai-assisted-draft",
@@ -156,6 +157,14 @@ function validLexiconLabel(value: unknown, maximum: number): value is string {
  * receipt. Draft rows remain useful for authoring, but can never drive production
  * segmentation.
  */
+function isDeeplyFrozenLexiconInput(value: readonly unknown[]): boolean {
+  return Object.isFrozen(value) && value.every(raw =>
+    isObj(raw) && Object.isFrozen(raw) &&
+    (raw.reviewerReferences === undefined ||
+      (Array.isArray(raw.reviewerReferences) && Object.isFrozen(raw.reviewerReferences)))
+  );
+}
+
 function parseApprovedLexiconEntries(
   value: unknown,
   scopes: readonly Scope[],
@@ -169,6 +178,13 @@ function parseApprovedLexiconEntries(
   if (!Array.isArray(value) || value.length === 0 || value.length > MAX_APPROVED_LEXICON_SEGMENTER_ENTRIES) {
     return fail("rejected", "invalid-approved-lexicon",
       "El léxico debe ser una lista no vacía dentro del máximo de entradas.", granularity);
+  }
+
+  const scopeKey = [...new Set(scopes.map(scope => scope.languageTag))].sort().join("\u0000");
+  const canReuseCachedValidation = isDeeplyFrozenLexiconInput(value as readonly unknown[]);
+  if (canReuseCachedValidation) {
+    const cached = APPROVED_LEXICON_VALIDATION_CACHE.get(value as object)?.get(scopeKey);
+    if (cached !== undefined) return cached;
   }
 
   const scopeBases = new Map<string, string>();
@@ -263,7 +279,13 @@ function parseApprovedLexiconEntries(
       reviewedAt: raw.reviewedAt
     }));
   }
-  return Object.freeze(entries);
+  const frozenEntries = Object.freeze(entries);
+  if (canReuseCachedValidation) {
+    const variants = APPROVED_LEXICON_VALIDATION_CACHE.get(value as object) ?? new Map<string, readonly LanguageLexiconJsonlEntry[]>();
+    variants.set(scopeKey, frozenEntries);
+    APPROVED_LEXICON_VALIDATION_CACHE.set(value as object, variants);
+  }
+  return frozenEntries;
 }
 
 function parseInput(value: unknown): Parsed | LanguageSegmentationFailure {
@@ -599,6 +621,8 @@ interface ApprovedWordTrieNode {
   terminal: boolean;
 }
 
+const APPROVED_WORD_TRIE_CACHE = new WeakMap<readonly LanguageLexiconJsonlEntry[], ApprovedWordTrieNode>();
+
 /**
  * Greedy longest-match segmentation over approved lemmas. Unknown letter runs
  * are emitted as "other" rather than guessed as words; source UTF-16 offsets
@@ -615,28 +639,32 @@ function projectApprovedLexiconWordCandidates(
     clusters.push(text.slice(graphemeBoundaries[index]!, graphemeBoundaries[index + 1]!));
   }
 
-  const root: ApprovedWordTrieNode = { children: new Map(), terminal: false };
-  for (const entry of entries) {
-    const normalized = entry.lemma.normalize("NFC");
-    const segmentation = segmentExtendedGraphemes(normalized, 512);
-    if (segmentation === null) continue;
-    const lemmaClusters: string[] = [];
-    for (let index = 0; index + 1 < segmentation.boundariesUtf16.length; index++) {
-      lemmaClusters.push(normalized.slice(
-        segmentation.boundariesUtf16[index]!, segmentation.boundariesUtf16[index + 1]!
-      ));
-    }
-    let node = root;
-    for (const cluster of lemmaClusters) {
-      const key = cluster.normalize("NFC");
-      let next = node.children.get(key);
-      if (next === undefined) {
-        next = { children: new Map(), terminal: false };
-        node.children.set(key, next);
+  let root = APPROVED_WORD_TRIE_CACHE.get(entries);
+  if (root === undefined) {
+    root = { children: new Map(), terminal: false };
+    for (const entry of entries) {
+      const normalized = entry.lemma.normalize("NFC");
+      const segmentation = segmentExtendedGraphemes(normalized, 512);
+      if (segmentation === null) continue;
+      const lemmaClusters: string[] = [];
+      for (let index = 0; index + 1 < segmentation.boundariesUtf16.length; index++) {
+        lemmaClusters.push(normalized.slice(
+          segmentation.boundariesUtf16[index]!, segmentation.boundariesUtf16[index + 1]!
+        ));
       }
-      node = next;
+      let node = root;
+      for (const cluster of lemmaClusters) {
+        const key = cluster.normalize("NFC");
+        let next = node.children.get(key);
+        if (next === undefined) {
+          next = { children: new Map(), terminal: false };
+          node.children.set(key, next);
+        }
+        node = next;
+      }
+      node.terminal = true;
     }
-    node.terminal = true;
+    APPROVED_WORD_TRIE_CACHE.set(entries, root);
   }
 
   const normalizedClusters = clusters.map(cluster => cluster.normalize("NFC"));

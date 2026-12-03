@@ -176,7 +176,7 @@ interface ParsedInput {
   readonly languageTag?: string;
   readonly languageSpans?: readonly LanguageSegmentationSpan[];
   readonly languageSpansByBlock?: ReadonlyMap<string, readonly LanguageSegmentationSpan[]>;
-  readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
+  readonly approvedLexiconEntriesByVariant?: ReadonlyMap<string, readonly LanguageLexiconJsonlEntry[]>;
   readonly languageScope: "language-neutral" | "single-locale" | "multiple-locales";
   readonly declaredTag: string;
   readonly limits: {
@@ -573,10 +573,10 @@ function parseInput(value: unknown): ParsedInput | CanonicalDocumentLanguageSegm
   }
   if (granularity === "grapheme" && languageTag === undefined && !spans) declaredTag = "und";
   if (!languageTag && !spans && granularity === "grapheme") languageTag = undefined;
-  const approvedLexiconEntries = approvedLexiconEntriesRaw as readonly LanguageLexiconJsonlEntry[] | undefined;
-  if (approvedLexiconEntries !== undefined) {
+  const approvedLexiconEntriesByVariant = new Map<string, LanguageLexiconJsonlEntry[]>();
+  if (approvedLexiconEntriesRaw !== undefined) {
     const allowedVariants = new Set(spans?.map(span => span.languageTag) ?? (languageTag ? [languageTag] : []));
-    for (const raw of approvedLexiconEntries as readonly unknown[]) {
+    for (const raw of approvedLexiconEntriesRaw as readonly unknown[]) {
       if (!isRecord(raw) || typeof raw.variantTag !== "string" || typeof raw.languageTag !== "string") {
         return failure("rejected", "invalid-approved-lexicon-entry",
           "Cada entrada debe identificar explícitamente idioma base y variante.", granularity);
@@ -587,15 +587,27 @@ function parseInput(value: unknown): ParsedInput | CanonicalDocumentLanguageSegm
         return failure("rejected", "approved-lexicon-language-mismatch",
           "Cada entrada debe pertenecer a una variante exacta declarada en el documento.", granularity);
       }
+      const copiedEntry: Record<string, unknown> = { ...raw };
+      if (Array.isArray(raw.reviewerReferences)) {
+        copiedEntry.reviewerReferences = Object.freeze([...raw.reviewerReferences]);
+      }
+      const immutableEntry = Object.freeze(copiedEntry) as unknown as LanguageLexiconJsonlEntry;
+      const group = approvedLexiconEntriesByVariant.get(raw.variantTag) ?? [];
+      group.push(immutableEntry);
+      approvedLexiconEntriesByVariant.set(raw.variantTag, group);
     }
   }
+  const frozenLexiconGroups = approvedLexiconEntriesByVariant.size === 0 ? undefined :
+    new Map([...approvedLexiconEntriesByVariant.entries()].map(([variant, entries]) =>
+      [variant, Object.freeze(entries)] as const
+    ));
   return {
     document,
     granularity,
     ...(languageTag !== undefined ? { languageTag } : {}),
     ...(spans ? { languageSpans: Object.freeze(spans) } : {}),
     ...(languageSpansByBlock ? { languageSpansByBlock } : {}),
-    ...(approvedLexiconEntries === undefined ? {} : { approvedLexiconEntries }),
+    ...(frozenLexiconGroups === undefined ? {} : { approvedLexiconEntriesByVariant: frozenLexiconGroups }),
     languageScope: scope,
     declaredTag,
     limits: Object.freeze({
@@ -744,9 +756,13 @@ export function segmentCanonicalDocumentLanguage(input: unknown): CanonicalDocum
       blockLanguage.languageSpans?.map(span => span.languageTag) ??
       (blockLanguage.languageTag === undefined ? [] : [blockLanguage.languageTag])
     );
-    const blockApprovedLexiconEntries = parsed.approvedLexiconEntries?.filter(entry =>
-      blockLocaleTags.has(entry.variantTag)
-    );
+    const blockApprovedLexiconEntries = blockLocaleTags.size === 1
+      ? parsed.approvedLexiconEntriesByVariant?.get([...blockLocaleTags][0]!)
+      : blockLocaleTags.size > 1
+        ? Object.freeze([...blockLocaleTags].flatMap(tag => [
+          ...(parsed.approvedLexiconEntriesByVariant?.get(tag) ?? [])
+        ]))
+        : undefined;
     const result = segmentLanguageText({
       projectId: model.identity.projectId,
       documentId: model.identity.documentId,

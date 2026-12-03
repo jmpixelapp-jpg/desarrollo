@@ -3506,3 +3506,14 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - Por idioma, el mayor residuo está en `zh`: 289/375 (770,67/1.000); `ja`: 303/484 (626,03/1.000); `th`: 545/682 (799,12/1.000). Se conserva como brecha de adquisición/segmentación. Ceros en otros idiomas no equivalen a validación léxica ni semántica.
 - Informe persistido: `reports/data100-original-base-acquisition-ci.json`; ficha actualizada `docs/DATA_100_ORIGINAL_WRITTEN_BASE_SUPPLEMENT_30_LANGUAGES.md`.
 - Procedencia asistida por IA, no humana/no gold; gates DATA-30 sin cambios e interpretación sigue bloqueada.
+
+
+## 2026-12-03 — DATA-101: nueve relatos CJK y minería con holdout documental
+
+- **Datos incorporados:** nueve narraciones de tres párrafos, tres en `zh`, tres en `ja` y tres en `th`; IDs/source IDs/textos distintos; mínimo preflight 430 puntos de código; sin textos de terceros ni traducción compartida.
+- **Archivos:** `data/original-written-cjk-residual-supplement-30/written-cjk-residual-supplement-data101.jsonl`, `registry.json`, `scripts/prepare-cjk-residual-supplement.mjs`, `tests/cjk-residual-supplement.test.mjs`, ficha `docs/DATA_101_ORIGINAL_CJK_RESIDUAL_SUPPLEMENT.md`.
+- **Preparación real:** el preparador se basa en DATA-100, incluye DATA-100 dentro de las fuentes previas de deduplicación, pero excluye el propio DATA-101 de esa lista. Exige tres documentos por idioma y ejecuta `acquireSourceText` en cada uno.
+- **Segunda vía en paralelo:** se añadió `scripts/mine-cjk-residual-candidates.mjs`, con pruebas `tests/cjk-residual-candidate-miner.test.mjs`. Minería de n-gramas de 2–5 grafemas solo desde tramos no resueltos, split determinista de documento 80/20, umbrales de recurrencia train/holdout, y ninguna inserción automática al léxico.
+- **Comandos:** `npm run prepare:cjk-residual-supplement`; `npm run mine:cjk-residual-candidates`.
+- **CI:** el workflow Área 2→3 se amplió para ejecutar preparación y minería reales antes de la suite de Área 2. Estado pendiente de los workflows nuevos; no afirmar validación hasta consultar el resultado.
+- **Siguiente:** obtener y revisar los candidatos derivados; mejorar primero `zh`, `ja`, `th` mediante evidencia contextual y holdout. Mantener gates sin cambios y no iniciar interpretación.

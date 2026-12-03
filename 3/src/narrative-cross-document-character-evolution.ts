@@ -52,6 +52,7 @@ export function buildNarrativeCrossDocumentCharacterEvolution(input:{
   scopedToGroup.set(scoped,group.groupId);
  }
  const eligible=[...groups.values()].filter(g=>g.status==="reviewed-continuity"&&g.memberScopedCharacterIds.length>1);
+ const eligibleGroupIds=new Set(eligible.map(g=>g.groupId));
  const byGroup=new Map<string,Map<string,CrossDocumentCharacterFacet[]>>();
  const seenEvents=new Set<string>(); let unmatchedFacets=0;
  for(const event of eventState.events){
@@ -75,7 +76,7 @@ export function buildNarrativeCrossDocumentCharacterEvolution(input:{
     const scoped=event.evidence.documentId+"@"+event.evidence.revision+"::"+characterId;
     const groupId=scopedToGroup.get(scoped); if(groupId) matched.add(groupId);
    }
-   const targets=[...matched].filter(id=>eligible.some(g=>g.groupId===id));
+   const targets=[...matched].filter(id=>eligibleGroupIds.has(id));
    if(targets.length===0){unmatchedFacets++;continue;}
    for(const groupId of targets){
     const perDocument=byGroup.get(groupId)??new Map<string,CrossDocumentCharacterFacet[]>();
@@ -108,6 +109,7 @@ export function buildNarrativeCrossDocumentCharacterEvolution(input:{
    unlinkedOrConflictedGroups:groups.size-eligible.length,unmatchedFacets}),
   limitations:Object.freeze(["Solo se incluyen grupos con estado reviewed-continuity y más de un personaje documental; grupos unlinked, singleton e identity-conflict no se presentan como evolución confirmada.",
    "La asignación exige coincidencia exacta de IDs scopedCharacterId derivados de documento, revisión y personaje, o el groupId ya explícito en una observación de conocimiento.",
+   "Los IDs de grupos elegibles se indexan en un conjunto para evitar recorrer todos los grupos por cada faceta.",
    "Los impactos con dos personajes pueden aparecer en más de un grupo si ambos extremos tienen continuidad revisada; esto conserva la atribución y no prueba interacción causal.",
    "El orden mostrado es editorial y explícito por documento; no se deduce cronología dentro del documento ni causalidad entre documentos.",
    "Las facetas conservan sus estados supported, ambiguous o review-required; no se elevan señales de revisión a hechos.",

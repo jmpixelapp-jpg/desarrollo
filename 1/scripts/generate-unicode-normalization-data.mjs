@@ -131,7 +131,7 @@ async function main() {
   });
   if (process.argv.includes("--check")) {
     const current = await readFile(OUTPUT, "utf8");
-    if (current !== generated) throw new Error("unicode-normalization-data.ts no coincide con las fuentes Unicode 18.0.0.");
+    if (current.replace(/\r\n/gu, "\n") !== generated) throw new Error("unicode-normalization-data.ts no coincide con las fuentes Unicode 18.0.0.");
     process.stdout.write("Unicode canonical normalization tables: reproducción exacta (Unicode 18.0.0).\n");
     return;
   }

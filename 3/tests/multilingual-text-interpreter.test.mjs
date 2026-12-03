@@ -46,6 +46,14 @@ test("recognizes French discontinuous ne...pas negation with exact source eviden
  assert.equal(f.predicateEvidence.excerpt,"vient");
  assert.equal(text.slice(f.predicateEvidence.start,f.predicateEvidence.end),"vient");
 });
+test("does not join French ne and pas across a sentence boundary",()=>{
+ const text="Elle ne vient. Pas demain.";
+ const r=interpretMultilingualText(snap(text,"fr"));
+ assert.equal(r.findings.length,1);
+ assert.equal(r.findings[0].status,"insufficient-evidence");
+ assert.equal(r.findings[0].polarity,"unresolved");
+ assert.equal(r.findings[0].predicateEvidence,undefined);
+});
 test("abstains on French ne...pas with an intervening object clitic",()=>{
  const text="Elle ne le voit pas.";
  const r=interpretMultilingualText(snap(text,"fr"));

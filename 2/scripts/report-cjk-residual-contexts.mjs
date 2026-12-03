@@ -17,7 +17,13 @@ const CORPUS_FILES = Object.freeze([
   "../data/original-written-argumentative-essay-supplement-30/written-argumentative-essay-supplement-30-data97.jsonl",
   "../data/original-written-interview-supplement-30/written-interview-supplement-30-data98.jsonl",
   "../data/original-written-memoir-supplement-30/written-memoir-supplement-30-data99.jsonl",
-  "../data/original-written-field-case-supplement-30/written-field-case-supplement-30-data100.jsonl"
+    "../data/original-written-base-supplement-30/written-base-supplement-30-data100.jsonl",
+  "../data/original-written-cjk-residual-supplement-30/written-cjk-residual-supplement-data101.jsonl",
+  "../data/original-written-cjk-regional-supplement-30/written-cjk-regional-supplement-data102.jsonl",
+  "../data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl",
+  "../data/original-written-regional-field-supplement-30/written-regional-field-supplement-data104.jsonl",
+  "../data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl",
+  "../data/original-written-field-case-supplement-30/written-field-case-supplement-30-data106.jsonl"
 ]);
 
 async function readJsonl(relativePath) {
@@ -64,7 +70,7 @@ async function main() {
 
   const report = {
     schemaVersion: "1.0.0",
-    reportId: "AREA2-CJK-RESIDUAL-CONTEXT-DIAGNOSTICS-DATA92-100",
+    reportId: "AREA2-CJK-RESIDUAL-CONTEXT-DIAGNOSTICS-DATA92-106",
     createdAt: new Date().toISOString(),
     corpusShardCount: CORPUS_FILES.length,
     sourceDocumentCount: records.length,

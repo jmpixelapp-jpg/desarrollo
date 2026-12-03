@@ -40,3 +40,8 @@ La integración cruzada [#47055056627](https://github.com/jmpixelapp-jpg/desarro
 ## Alcance de datos
 
 Esta corrección no descarga corpus, no cambia los datos de entrenamiento ni crea una copia persistente nueva. Los corpus Tatoeba/Common Voice, manifiestos y perfiles siguen siendo privados y deben persistir en la ubicación local del propietario. El entrenamiento continúa siendo un perfil estadístico de n-gramas, no un LLM ni un modelo neuronal.
+
+
+## Rechazo de destinos y opciones duplicadas
+
+El CLI de preparación privada rechaza una segunda aparición de `--output-root` o `--overwrite` antes de preparar o escribir archivos. No aplica una política silenciosa de «gana la última opción» para la ruta de corpus ni para la opción que reemplaza salidas existentes. La suite `private-external-training-preparation.test.mjs` comprueba ambos casos, incluida una segunda ruta vacía.

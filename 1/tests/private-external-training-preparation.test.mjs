@@ -431,6 +431,27 @@ test("propaga --resume a la ingesta privada y expone contadores de checkpoints i
   }
 });
 
+test("rechaza raíces privadas y opciones destructivas duplicadas en lugar de usar la última", () => {
+  assert.throws(
+    () => parsePreparationOptions([
+      "--output-root=" + path.join(os.tmpdir(), "private-root-a"),
+      "--output-root=" + path.join(os.tmpdir(), "private-root-b")
+    ]),
+    /Opción duplicada: --output-root/u
+  );
+  assert.throws(
+    () => parsePreparationOptions(["--overwrite", "--overwrite"]),
+    /Opción duplicada: --overwrite/u
+  );
+  assert.throws(
+    () => parsePreparationOptions([
+      "--output-root=" + path.join(os.tmpdir(), "private-root"),
+      "--output-root="
+    ]),
+    /Opción duplicada: --output-root/u
+  );
+});
+
 test("rechaza reusar Tatoeba con --resume o con un filtro CC0 que no se reaplica", () => {
   assert.throws(
     () => parsePreparationOptions(["--reuse-existing-tatoeba", "--resume"]),

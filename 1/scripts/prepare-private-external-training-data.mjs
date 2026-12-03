@@ -37,12 +37,15 @@ function isWithin(parent, candidate) {
 
 export function parsePreparationOptions(args) {
   let outputRoot = DEFAULT_OUTPUT_ROOT;
+  let outputRootWasProvided = false;
   let reuseExistingTatoeba = false;
   let overwrite = false;
   const acquisitionArgs = [];
 
   for (const arg of args) {
     if (arg.startsWith("--output-root=")) {
+      if (outputRootWasProvided) throw new TypeError("Opción duplicada: --output-root");
+      outputRootWasProvided = true;
       const value = arg.slice("--output-root=".length);
       if (!value.trim()) throw new TypeError("--output-root requiere una ruta no vacía.");
       outputRoot = path.resolve(value);
@@ -54,6 +57,7 @@ export function parsePreparationOptions(args) {
       continue;
     }
     if (arg === "--overwrite") {
+      if (overwrite) throw new TypeError("Opción duplicada: --overwrite");
       overwrite = true;
       continue;
     }

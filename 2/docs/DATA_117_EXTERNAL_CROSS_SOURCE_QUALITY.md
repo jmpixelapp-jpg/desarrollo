@@ -1,7 +1,7 @@
 # DATA-117 — calidad de entrenamiento externo entre fuentes y cobertura exacta por tag
 
 **Área:** 2 — adquisición y preparación.  
-**Estado:** implementación en rama de trabajo; pendiente de CI de Pull Request.  
+**Estado:** intake real de Tatoeba validado en CI; validación final del HEAD de la PR en curso.  
 **Alcance:** corpus externo auxiliar, privado y de entrenamiento únicamente. DATA-30 permanece separado.
 
 ## Brecha detectada
@@ -47,6 +47,19 @@ npm --prefix 2 run build
 node --test 2/tests/external-training-corpus.test.mjs
 npm --prefix 2 test
 ```
+
+## Validación con datos reales — Tatoeba CC0
+
+Workflow de intake [47170587517](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47170587517), sobre el commit de implementación `31d5c90f1d8aa5796430d0fe9340c52d090f7f07`: **success**.
+
+- Export oficial CC0-1.0 del 3 de diciembre de 2026; 41.873.338 bytes y 86.952 frases aceptadas, 475.361 rechazadas.
+- Idiomas base representados: 20/30. Tags objetivo representados: 20/97. Los 86.952 registros se asignaron al tag base; 0 locales regionales exactos y 77 tags objetivo ausentes. No se infieren variantes.
+- Importación inicial: 0 duplicados exactos. Deduplificación de entrenamiento tras NFC/lowercase: **11 duplicados normalizados excluidos**, 86.941 superficies únicas.
+- Partición resultante: 78.226 documentos train y 8.715 holdout.
+- Holdout provisional: 8.651 evaluados, 8.509 correctos top-1 (**98,3586 %**), macro promedio **98,7847 %**. Solo bn, en, fr, ru y uk superaron el mínimo provisional.
+- El receipt agregado [DATA-117 Tatoeba](../reports/data117-tatoeba-cross-source-dedup-ci.json) no contiene texto fuente, IDs de registros ni hashes de textos individuales; el corpus preparado/modelo completo permanecen como artefactos privados del workflow.
+
+La mejora reduce duplicación y fuga entre particiones, pero no aumenta la cobertura de origen: quince idiomas representados siguen bajo el umbral; diez idiomas base no aparecen; y no hay evidencia de variantes regionales en este export.
 
 ## Límites
 

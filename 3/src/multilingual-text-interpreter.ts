@@ -108,7 +108,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   const tokens=words(snapshot.text.slice(sentence.start,sentence.end),sentence.start);
   for(let i=0;i<tokens.length;i++){
    const current=tokens[i];if(!current)continue;
-   const modalReadings=MODAL[language][current.value];
+   const modalReadings=Object.hasOwn(MODAL[language],current.value)?MODAL[language][current.value]:undefined;
    const interveningNegation=tokens[i+1]&&NEGATORS[language].has(tokens[i+1]!.value)?tokens[i+1]:undefined;
    const modalPredicate=tokens[i+(interveningNegation?2:1)];
    const modalConstruction=!!(modalReadings&&modalPredicate&&INFINITIVES[language].has(modalPredicate.value));
@@ -147,7 +147,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
     explanation=simpleNo?"La forma negativa aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial del idioma; se interpreta la polaridad de ese predicado como negativa.":"Un adverbio negativo enumerado aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial; se informa polaridad negativa candidata para ese predicado, sin inferir alcance sobre otros constituyentes.";
     }else{
     const previous=tokens[i-1];
-    if(previous&&MODAL[language][previous.value]&&next&&INFINITIVES[language].has(next.value)){
+    if(previous&&Object.hasOwn(MODAL[language],previous.value)&&next&&INFINITIVES[language].has(next.value)){
      predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";
      ruleId="NEGATION_POSTMODAL_INFINITIVE_V1";
      explanation="Una pista negativa enumerada aparece entre un auxiliar modal enumerado y un infinitivo enumerado; se conserva evidencia de la negación local del infinitivo sin decidir la fuerza modal ni su alcance discursivo.";

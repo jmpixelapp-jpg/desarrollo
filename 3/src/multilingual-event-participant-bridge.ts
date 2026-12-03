@@ -25,6 +25,7 @@ export interface MultilingualEventParticipantBridgeReport {
  readonly counts:Readonly<{links:number;eventEntityLinks:number;entityDependencyLinks:number;unmatchedEventLinks:number;unmatchedDependencyLinks:number;ambiguousLinks:number;syntheticLinks:number;humanAuthoredLinks:number}>;
  readonly limitations:readonly string[];
 }
+function compareOrdinal(a:string,b:string):number{return a<b?-1:a>b?1:0;}
 function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}
 function validEvidence(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**
@@ -87,10 +88,10 @@ export function bridgeMultilingualEventsToParticipants(input:{
    participantId:d.participantId,dependencyRelationId:d.dependencyRelationId,syntacticFunction:d.syntacticFunction,
    voice:d.voice,participantRole:d.participantRole,participantExpressionStatus:d.participantExpressionStatus,
    eventAssociation:"same-sentence-cooccurrence",eventAssociationStatus:e.status,evidenceJoin:"exact-mention-and-entity",
-   annotationOrigins:Object.freeze([e.annotationOrigin,...d.annotationOrigins])}));
+   annotationOrigins:Object.freeze([...new Set([e.annotationOrigin,...d.annotationOrigins])].sort(compareOrdinal))}));
  }
  for(let j=0;j<deps.links.length;j++)if(!matchedDependencies.has(j))unmatchedDependency.push(j);
- links.sort((a,b)=>a.eventId.localeCompare(b.eventId)||a.dependencyRelationId.localeCompare(b.dependencyRelationId));
+ links.sort((a,b)=>compareOrdinal(a.eventId,b.eventId)||compareOrdinal(a.dependencyRelationId,b.dependencyRelationId));
  const syntheticLinks=links.filter(x=>x.annotationOrigins.includes("synthetic-test")).length;
  const humanAuthoredLinks=links.filter(x=>x.annotationOrigins.every(o=>o==="human-authored")).length;
  return Object.freeze({version:MULTILINGUAL_EVENT_PARTICIPANT_BRIDGE_VERSION,projectId,documentId,revision,links:Object.freeze(links),

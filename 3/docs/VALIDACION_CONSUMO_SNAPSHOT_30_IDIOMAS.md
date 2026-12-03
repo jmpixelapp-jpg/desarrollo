@@ -134,3 +134,8 @@ El recorrido Área 1→2→3 sigue limitado deliberadamente a un documento por c
 **Contrato regional pendiente:** Área 2 documenta que los tags regionales/script se conservan en metadatos de ingesta, mientras el `DocumentSnapshot` consumido por Área 3 solo expone `language` como código base. El modelo canónico v1.0.0 tampoco declara por sí mismo idioma o tag. Área 3 no debe fabricar `languageTag` a partir de `baseLanguage`, `scriptTag` o heurísticas. Para que las variantes regionales recorran el consumidor sin pérdida se necesita un campo/tag versionado en el DTO upstream y su adaptación explícita; esa modificación pertenece al contrato productor y no se implementa fuera de `3/`.
 
 Prueba ampliada: `tests/integration/areas-1-2-3.corpus-preservation.integration.test.mjs`. Commit: `2112d15df8e18bb1410308addbf5feda58c5f0c3`. CI pendiente para este HEAD. Puerta A ABIERTA; Fase B BLOQUEADA.
+### Conciliación contra el registro oficial de alcance 30/97
+
+La prueba ahora lee también `2/data/source-corpus-intake/target-registry.json` y exige que el conjunto exacto de 97 `variantTag` presentes en los escritos coincida con los 97 tags objetivo, sin duplicados, y que cada tag apunte al `baseLanguage` declarado por ese registro. Esto detecta tags ausentes, extras o asignados al idioma base incorrecto; no equivale a validación lingüística de cada variante.
+
+Commit de esta ampliación: `59a80fc1ca23795e1a86a11fa1c76f14c962c382`. Pendiente de CI.

@@ -1,12 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
+import { auditCommonVoiceV27LocaleCatalog } from "../scripts/audit-common-voice-v27-catalog.mjs";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
-  mapExternalLanguage, findCommonVoiceValidatedTsvFiles, classifyExternalLicense, normalizeCommonCorpusRows,
-  parseCommonVoiceTsv, parseTatoebaCc0Tsv, prepareExternalTrainingRecords,
+  mapExternalLanguage, findCommonVoiceValidatedTsvFiles, findCommonVoiceValidatedSentenceTsvFiles, classifyExternalLicense, normalizeCommonCorpusRows,
+  parseCommonVoiceTsv, parseCommonVoiceValidatedSentencesTsv, parseTatoebaCc0Tsv, prepareExternalTrainingRecords,
   trainCharacterNgramProfiles, evaluateCharacterNgramHoldout, scoreTextAgainstNgramProfile
 } from "../scripts/prepare-external-training-corpus.mjs";
 
@@ -56,6 +61,94 @@ test("normalizes Common Corpus metadata and hashes long IDs to safe deterministi
   }], "snapshot-3");
   assert.match(rows[0].sourceRecordId, /^record-[a-f0-9]{32}$/);
   assert.equal(rows[0].sourceUrl, "https://example.org/archive/document-1");
+});
+
+
+test("Common Voice validated_sentences.tsv imports only active validated text and drops metadata", () => {
+  const tsv = [
+    "sentence_id\tsentence\tvariant\tsentence_domain\tsource\tis_used\tclips_count",
+    "7001\tA validated sentence about a river crossing.\tvariant-a\ttravel\tcontributor\ttrue\t4",
+    "7002\tA retired sentence that should not be imported.\tvariant-b\tgeneral\tlegacy\tfalse\t0",
+    "7003\tAnother active sentence from the public dataset.\t\tgeneral\tuser\ttrue\t1"
+  ].join("\n");
+  const rows = parseCommonVoiceValidatedSentencesTsv(tsv, {
+    language: "en", datasetVersion: "v27.0", sourceNamespace: "cv-corpus-27.0/en"
+  });
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].sourceRecordId.includes("sentence-7001"), true);
+  assert.equal(rows[0].license, "CC0-1.0");
+  assert.equal(rows[0].text, "A validated sentence about a river crossing.");
+  assert.equal(rows[0].collection, "validated-sentences");
+  assert.equal(Object.hasOwn(rows[0], "variant"), false);
+  assert.equal(Object.hasOwn(rows[0], "sentence_domain"), false);
+  assert.equal(Object.hasOwn(rows[0], "source"), false);
+  const prepared = prepareExternalTrainingRecords(rows, {
+    datasetId: "mozilla-common-voice", datasetVersion: "v27.0", catalog
+  });
+  assert.equal(prepared.accepted.length, 2);
+  assert.equal(prepared.accepted[0].speakerMetadataIncluded, false);
+  assert.equal(prepared.accepted[0].audioIncluded, false);
+});
+
+test("Common Voice validated_sentences parser rejects missing columns, duplicate IDs and invalid use flags", () => {
+  assert.throws(() => parseCommonVoiceValidatedSentencesTsv(
+    "sentence_id\tsentence\n1\tA valid sentence in a malformed export.",
+    { language: "en", datasetVersion: "v27.0" }), /requiere sentence_id/u);
+  assert.throws(() => parseCommonVoiceValidatedSentencesTsv([
+    "sentence_id\tsentence\tis_used\tclips_count",
+    "1\tA first valid sentence.\ttrue\t1",
+    "1\tA second valid sentence.\ttrue\t2"
+  ].join("\n"), { language: "en", datasetVersion: "v27.0" }), /duplicado/u);
+  assert.throws(() => parseCommonVoiceValidatedSentencesTsv([
+    "sentence_id\tsentence\tis_used\tclips_count",
+    "2\tA valid sentence with bad flags.\tyes\t1"
+  ].join("\n"), { language: "en", datasetVersion: "v27.0" }), /is_used inválido/u);
+});
+
+test("Common Voice scanner finds validated_sentences.tsv by exact supported locale and ignores unknown locales", async () => {
+  const root = await mkdtemp(join(tmpdir(), "area2-commonvoice-sentences-"));
+  try {
+    const englishDir = join(root, "cv-corpus-27.0-2026-09-11", "en");
+    const chineseDir = join(root, "cv-corpus-27.0-2026-09-11", "zh-CN");
+    const ignoredDir = join(root, "cv-corpus-27.0-2026-09-11", "xx");
+    await Promise.all([englishDir, chineseDir, ignoredDir].map(path => mkdir(path, { recursive: true })));
+    const header = "sentence_id\tsentence\tvariant\tsentence_domain\tsource\tis_used\tclips_count";
+    await Promise.all([
+      writeFile(join(englishDir, "validated_sentences.tsv"), header + "\n1\tAn active English sentence for testing.\t\tgeneral\tuser\ttrue\t2\n"),
+      writeFile(join(chineseDir, "validated_sentences.tsv"), header + "\n2\t这是一个用于测试的有效中文句子。\t\tgeneral\tuser\ttrue\t2\n"),
+      writeFile(join(ignoredDir, "validated_sentences.tsv"), header + "\n3\tThis unknown locale must be ignored.\t\tgeneral\tuser\ttrue\t2\n")
+    ]);
+    const found = await findCommonVoiceValidatedSentenceTsvFiles(root, catalog);
+    assert.equal(found.length, 2);
+    assert.deepEqual(found.map(item => item.languageTag), ["en", "zh"]);
+    assert.ok(found.every(item => item.relativePath.endsWith("validated_sentences.tsv")));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+
+test("Common Voice v27 catalogue distinguishes 27 confirmed base languages from 3 not yet verified and never claims archives", async () => {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "../data/external-training-sources/common-voice-v27-locale-catalog.json");
+  const catalog = JSON.parse(await readFile(root, "utf8"));
+  const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
+  const report = auditCommonVoiceV27LocaleCatalog(catalog, targetCatalog);
+  assert.equal(report.release, "v27.0");
+  assert.equal(report.requiredBaseLanguageCount, 30);
+  assert.equal(report.confirmedCatalogBaseLanguages, 27);
+  assert.equal(report.notYetConfirmedBaseLanguages, 3);
+  assert.deepEqual(report.notYetConfirmedLanguages, ["ko", "no", "th"]);
+  assert.equal(report.confirmedLocales, 29);
+  assert.equal(report.archivesDownloaded, 0);
+  assert.equal(report.acceptedSentenceRows, 0);
+  assert.equal(report.trainingProfilesBuilt, 0);
+  assert.ok(report.exactProjectTargetTagsWithLocale.includes("zh-CN"));
+  assert.ok(report.exactProjectTargetTagsWithLocale.includes("zh-HK"));
+  assert.ok(report.exactProjectTargetTagsWithLocale.includes("zh-TW"));
+  assert.ok(report.exactProjectTargetTagsWithLocale.includes("sv-SE"));
+  assert.equal(report.exactProjectTargetTagsWithLocale.includes("en-US"), false);
+  assert.equal(report.status, "catalog-metadata-only-no-archives-downloaded");
+  assert.equal(report.data30InventoryEffect, "none");
 });
 
 test("Tatoeba CC0 TSV maps ISO-639-3 IDs and retains only CC0 sentence provenance", () => {

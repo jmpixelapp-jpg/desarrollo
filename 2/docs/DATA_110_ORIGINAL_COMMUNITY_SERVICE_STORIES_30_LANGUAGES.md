@@ -30,12 +30,24 @@ El preparador verifica el catálogo, cobertura exacta, IDs, unicidad, estructura
 
 Estos controles prueban estructura e integridad; no demuestran naturalidad nativa, exactitud cultural ni revisión humana.
 
-## Adquisición y calidad
+## Adquisición, calidad y trazabilidad — validación CI
 
-**Estado al preparar la propuesta:** pendiente de CI. No se declara ningún documento adquirido por el extractor hasta que la suite de Área 2 ejecute DATA-110 y confirme los 30 resultados completos. Las métricas por idioma se recogerán en el diagnóstico de la prueba.
+**Estado:** adquisición técnica aprobada en el HEAD `900ebfdebafa59a15108ccde5eae3a38e5c0087d`, PR #106.
+
+- `acquireSourceText`: **30/30 completos**, 0 parciales.
+- 30/30 idiomas base, 30 IDs de documento, 30 IDs de fuente y 30 textos únicos.
+- 0 discrepancias de escritura/script y 0 discrepancias de dirección.
+- Señales agregadas: 24.854 puntos de código, 23.706 grafemas, 8.074 unidades de texto y 900 grafemas no resueltos.
+- Los 900 grafemas no resueltos se distribuyen en zh 230, ja 232 y th 438; los otros 27 idiomas registran 0 en esta señal. Son residuos del segmentador y no errores lingüísticos demostrados.
+- Auditoría global estructural/procedencia: `success`; inventario antes/después del lote: 2.989 → 3.019 documentos.
+- SHA-256 del JSONL: `f4d37ad196301d2e1fda42ab256e55ae0b879608a863176c8a3e772742ba1c81`; tamaño: 59.670 bytes.
+- Pruebas CI del HEAD: Área 2 **1.137/1.137**, Área 3 **2.303/2.303**, integración real 2→3 **16/16**; workflow Área 2→3 #47131191671 `success`.
+- Informe de recibo agregado: `reports/data110-community-service-stories-acquisition-summary.json`.
+
+La primera ejecución detectó una expectativa antigua del auditor CJK (415 documentos); el inventario real pasó a 418 al incluir DATA-110 (zh 284, ja 67, th 67). Se actualizaron las expectativas del test sin modificar ni relajar el algoritmo. La segunda ejecución pasó la suite completa.
 
 ## Procedencia y límites
 
 Los textos son escritura original asistida por IA: no son textos humanos certificados, testimonios auténticos, corpus gold ni muestras revisadas por hablantes nativos. No usan contenido de terceros. Se mantienen separados de DATA-30 principal, del entrenamiento externo y del producto. No cambian gates ni inician interpretación.
 
-**Criterio de aceptación:** 30/30 adquisiciones completas, 0 parciales, 0 discrepancias de script/dirección, unicidad global, hash del archivo almacenado y auditoría global de corpus aprobada.
+**Criterio de aceptación técnico cumplido en CI:** 30/30 adquisiciones completas, 0 parciales, 0 discrepancias de script/dirección, unicidad global y auditoría global aprobada. La validación lingüística humana/nativa permanece pendiente.

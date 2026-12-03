@@ -1,3 +1,14 @@
+## CONTINUIDAD INMEDIATA — DATA-88 / LÉXICO TAILANDÉS (2026-12-02)
+
+El último trabajo de adquisición dentro de `2/` es DATA-88. Sobre los **1.940 escritos originales** (30 idiomas / 97 tags), se analizaron los **40 escritos tailandeses**: 20 tag `th` y 20 tag `th-TH`. Un split determinista FNV-1a por `documentId` reservó 8 documentos y utilizó 32 para selección. Se incorporaron cinco candidatos completos recurrentes (`ตรวจ`, `เวลา`, `บันทึก`, `เอกสาร`, `ข้อมูล`) al léxico provisional tailandés.
+
+- Código: `src/source-text-units.ts`, versión **0.6.5**.
+- Regresiones: reconocimiento de los cinco candidatos, offsets UTF-16 y superficie literal; conservación de un tramo desconocido; prueba adicional por el handler DAG `source-surface-acquisition`.
+- Ficha: `docs/DATA_88_THAI_PROVISIONAL_LEXICON_CANDIDATES.md`.
+- **CI y medición integral posteriores al cambio: pendientes.** El baseline anterior DATA-87 para tailandés era 6.177/7.533 grafemas no reconocidos y 622 tramos; no afirmar reducción hasta que el preparador mida el mismo corpus tras DATA-88.
+- Este cambio no eleva ni modifica RUNTIME-30, G-DATA-30, G-EXTRACT-30 ni gold. Los textos siguen siendo originales asistidos por IA, no humanos/no gold. No iniciar interpretación.
+
+---
 ## ESTADO DATA-78.2 — CI VERDE (2026-12-02)
 
 Importador Common Voice multi-locale publicado y validado en CI Área 2→3 run `46874863456`: Área 2 1.051/1.051, Área 3 2.243/2.243, integración 16/16; typecheck/build y QA success. Para ejecutar con paquetes CC0 reales, descarga locales v27.0 desde Mozilla Data Collective y ejecuta `npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`. El reporte lista exactos idiomas y tags presentes/faltantes. Los tests usan fixtures propios; no declarar ingestión real ni entrenamiento hasta ejecutar ese comando localmente.

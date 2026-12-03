@@ -4,8 +4,8 @@
   "release": "v27.0",
   "verifiedAt": "2026-12-03",
   "requiredBaseLanguageCount": 30,
-  "confirmedCatalogBaseLanguages": 29,
-  "notYetConfirmedBaseLanguages": 1,
+  "confirmedCatalogBaseLanguages": 27,
+  "notYetConfirmedBaseLanguages": 3,
   "confirmedLocales": 31,
   "exactProjectTargetTagsWithLocale": [
     "ar",
@@ -63,17 +63,17 @@
     "pt",
     "ro",
     "ru",
-    "sv",
     "ta",
     "th",
     "tr",
     "uk",
     "ur",
-    "vi",
-    "zh"
+    "vi"
   ],
   "notYetConfirmedLanguages": [
-    "no"
+    "no",
+    "sv",
+    "zh"
   ],
   "archivesDownloaded": 0,
   "acceptedSentenceRows": 0,
@@ -448,12 +448,24 @@
     "reviewedAt": "2026-12-03",
     "catalogueEntriesRead": 410,
     "filter": "ASR + CC0-1.0 + Common Voice Scripted Speech 27.0",
+    "exactBaseLocaleMatches": 27,
     "newlyConfirmed": [
       "ko",
       "th"
     ],
-    "stillUnconfirmed": [
-      "no"
+    "stillUnconfirmedExactBaseLocales": [
+      "no",
+      "sv",
+      "zh"
+    ],
+    "regionalOnlyBaseLanguages": [
+      "sv",
+      "zh"
     ]
-  }
+  },
+  "languagesWithAnyConfirmedLocale": 29,
+  "baseLanguagesWithRegionalOnlyLocales": [
+    "sv",
+    "zh"
+  ]
 }

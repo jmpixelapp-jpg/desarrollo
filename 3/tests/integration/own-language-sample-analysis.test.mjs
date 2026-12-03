@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { analyzeMultilingualSurface, analyzeStyleMetrics, interpretMultilingualText } from "../../dist/index.js";
+import { analyzeMultilingualSurface, analyzeStyleMetrics, interpretMultilingualText, scanMultilingualConnectiveCandidates } from "../../dist/index.js";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const samplesPath = resolve(repoRoot, "1/data/own-language-packs/drafts/own-original-language-samples-30-v0.1.0.jsonl");
@@ -15,6 +15,7 @@ test("audits all 30 synthetic language samples and abstains outside implemented 
   assert.equal(rows.length, 90);
   const byLanguage = new Map();
   const results = [];
+  let totalConnectiveCandidates = 0;
   for (const row of rows) {
     const result = analyzeStyleMetrics({
       requestId: "sprint-48h-" + row.sampleId,
@@ -32,6 +33,13 @@ test("audits all 30 synthetic language samples and abstains outside implemented 
     assert.equal(surface.data.declaredLanguage,row.languageCode,row.sampleId);
     assert.ok(surface.data.letterCount>0,row.sampleId);
     const snapshot={projectId:"motor-literario-48h-delivery",documentId:row.sampleId,revision:1,language:row.languageCode,sourceFormat:"txt",text:row.text};
+    const connectiveReport=scanMultilingualConnectiveCandidates(snapshot);
+    assert.equal(connectiveReport.language,row.languageCode,row.sampleId);
+    for(const candidate of connectiveReport.candidates){
+      assert.equal(row.text.slice(candidate.evidence.start,candidate.evidence.end),candidate.evidence.excerpt,row.sampleId);
+      assert.equal(candidate.status,"lexical-candidate-not-clause-relation",row.sampleId);
+    }
+    totalConnectiveCandidates+=connectiveReport.candidates.length;
     if(row.languageCode==="en"||row.languageCode==="es"||row.languageCode==="pt"||row.languageCode==="fr"){
       const interpretation=interpretMultilingualText(snapshot);
       assert.equal(interpretation.language,row.languageCode,row.sampleId);
@@ -44,4 +52,5 @@ test("audits all 30 synthetic language samples and abstains outside implemented 
   assert.deepEqual([...byLanguage.keys()].sort(), [...expectedLanguages].sort());
   for (const language of expectedLanguages) assert.equal(byLanguage.get(language), 3, language);
   assert.equal(results.length, 90);
+  assert.ok(totalConnectiveCandidates>0);
 });

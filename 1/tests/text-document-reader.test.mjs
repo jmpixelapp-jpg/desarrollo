@@ -143,3 +143,26 @@ test("rechaza ArrayBuffer redimensionables cuando el host los admite", t => {
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "resizable-byte-buffer-not-supported");
 });
+
+
+test("el lector contiene getters y proxies que lanzan excepciones", () => {
+  const input = {
+    fileName: "valid.txt",
+    bytes: utf8("Must not throw")
+  };
+  Object.defineProperty(input, "fileName", {
+    enumerable: true,
+    get() { throw new Error("private property exception"); }
+  });
+  const getterResult = read(input);
+  assert.equal(getterResult.status, "rejected");
+  assert.equal(getterResult.error.code, "invalid-input");
+  assert.equal(getterResult.error.message.includes("private property exception"), false);
+
+  const proxy = new Proxy({}, {
+    ownKeys() { throw new Error("proxy trap"); }
+  });
+  const proxyResult = read(proxy);
+  assert.equal(proxyResult.status, "rejected");
+  assert.equal(proxyResult.error.code, "invalid-input");
+});

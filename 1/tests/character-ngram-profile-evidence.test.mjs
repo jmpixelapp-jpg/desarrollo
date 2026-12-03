@@ -1,0 +1,191 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import {
+  addCharacterNgramRecord,
+  createCharacterNgramAccumulator,
+  finalizeCharacterNgramModel
+} from "../scripts/train-character-ngram-profiles.mjs";
+import {
+  scoreCharacterNgramProfileEvidence,
+  sha256Utf8
+} from "../dist/character-ngram-profile-evidence.js";
+
+const TRAINING_ROWS = [
+  ["en", "eng", "the quiet garden glows beside an old stone wall"],
+  ["en", "eng", "the small lantern rests beside the garden gate"],
+  ["en", "eng", "a silver key was hidden under the wooden table"],
+  ["es", "spa", "la casa tranquila brilla junto al muro de piedra"],
+  ["es", "spa", "una pequeña lámpara descansa junto a la puerta"],
+  ["es", "spa", "la llave plateada estaba bajo la mesa de madera"]
+];
+
+function makeProfile() {
+  const accumulator = createCharacterNgramAccumulator();
+  for (const [languageBase, sourceLanguageCode, text] of TRAINING_ROWS) {
+    addCharacterNgramRecord(accumulator, {
+      languageBase,
+      sourceLanguageCode,
+      text,
+      source: "tatoeba",
+      license: "CC0 1.0"
+    });
+  }
+  const profile = finalizeCharacterNgramModel(accumulator, {
+    alpha: 0.1,
+    manifestSha256: "a".repeat(64)
+  });
+  const profileSha256 = createHash("sha256")
+    .update(JSON.stringify(profile, null, 2) + "\n", "utf8")
+    .digest("hex");
+  return { profile, profileSha256 };
+}
+
+function makeInput(profile, profileSha256, text, overrides = {}) {
+  return {
+    projectId: "ngram-evidence-project",
+    documentId: "ngram-evidence-document",
+    revision: 7,
+    blockId: "block-000004",
+    startUtf16: 120,
+    text,
+    profile,
+    profileSha256,
+    ...overrides
+  };
+}
+
+test("SHA-256 UTF-8 puro coincide con los vectores públicos conocidos", () => {
+  assert.equal(
+    sha256Utf8(""),
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  );
+  assert.equal(
+    sha256Utf8("abc"),
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  );
+  assert.equal(
+    sha256Utf8("El faro 🌊"),
+    createHash("sha256").update("El faro 🌊", "utf8").digest("hex")
+  );
+});
+
+test("puntúa un bloque contra un perfil privado y devuelve candidatos sin asignar idioma", () => {
+  const { profile, profileSha256 } = makeProfile();
+  const text = "the quiet garden glows beside an old stone wall";
+  const result = scoreCharacterNgramProfileEvidence(makeInput(profile, profileSha256, text));
+
+  assert.equal(result.status, "complete");
+  assert.equal(result.language.tag, "und");
+  assert.equal(result.language.status, "undetermined");
+  assert.equal(result.language.decision, "not-performed");
+  assert.equal(result.profile.modelSha256, profileSha256);
+  assert.equal(result.profile.manifestSha256, "a".repeat(64));
+  assert.equal(result.profile.languageCount, 2);
+  assert.equal(result.profile.totalTrainingRecords, TRAINING_ROWS.length);
+  assert.equal(result.scoring.calibrated, false);
+  assert.equal(result.scoring.independentGoldValidation, false);
+  assert.equal(result.scoring.probabilitiesProduced, false);
+  assert.equal(result.scoring.languageAssignmentProduced, false);
+  assert.equal(result.candidates[0].baseLanguage, "en");
+  assert.ok(
+    result.candidates[0].logLikelihoodScore > result.candidates[1].logLikelihoodScore,
+    "the matching orthographic profile should rank above the unrelated fixture profile"
+  );
+  assert.equal(result.source.startUtf16, 120);
+  assert.equal(result.source.endUtf16, 120 + text.length);
+  assert.equal(result.source.textLengthUtf16, text.length);
+  assert.equal(result.privacy.sourceTextStored, false);
+  assert.equal(result.privacy.sourceTextPrinted, false);
+  assert.equal(result.privacy.normalizedTextReturned, false);
+  assert.equal(result.privacy.literalNgramsReturned, false);
+  assert.equal(JSON.stringify(result).includes("quiet garden"), false);
+  assert.ok(result.warnings.some(item => item.includes("no probabilidades")));
+});
+
+test("muestrea ventanas de forma determinista y marca la puntuación como partial", () => {
+  const { profile, profileSha256 } = makeProfile();
+  const text = "the quiet garden glows beside an old stone wall and the lantern rests nearby";
+  const input = makeInput(profile, profileSha256, text, {
+    limits: { maxWindowsPerOrder: 1 }
+  });
+  const first = scoreCharacterNgramProfileEvidence(input);
+  const second = scoreCharacterNgramProfileEvidence(input);
+
+  assert.equal(first.status, "partial");
+  assert.equal(first.scoring.sampled, true);
+  assert.ok(first.scoring.totalWindows > first.scoring.sampledWindows);
+  assert.deepEqual(first.candidates, second.candidates);
+  assert.ok(first.warnings.some(item => item.includes("muestreo uniforme")));
+  assert.equal(first.language.tag, "und");
+});
+
+test("rechaza el perfil si el digest no coincide con los bytes JSON canónicos", () => {
+  const { profile } = makeProfile();
+  const result = scoreCharacterNgramProfileEvidence(
+    makeInput(profile, "f".repeat(64), "the quiet garden glows beside an old stone wall")
+  );
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "profile-digest-mismatch");
+});
+
+test("rechaza perfiles que no cumplen el contrato privado aunque su digest sea correcto", () => {
+  const { profile } = makeProfile();
+  const altered = structuredClone(profile);
+  altered.privacy.rawSentencesStored = true;
+  const digest = createHash("sha256")
+    .update(JSON.stringify(altered, null, 2) + "\n", "utf8")
+    .digest("hex");
+  const result = scoreCharacterNgramProfileEvidence(
+    makeInput(altered, digest, "the quiet garden glows beside an old stone wall")
+  );
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "profile-privacy-contract-failed");
+});
+
+test("rechaza códigos de idioma fuera del catálogo incluso con un digest coherente", () => {
+  const { profile } = makeProfile();
+  const altered = structuredClone(profile);
+  altered.languages[0].languageBase = "xx";
+  const digest = createHash("sha256")
+    .update(JSON.stringify(altered, null, 2) + "\n", "utf8")
+    .digest("hex");
+  const result = scoreCharacterNgramProfileEvidence(
+    makeInput(altered, digest, "the quiet garden glows beside an old stone wall")
+  );
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "invalid-profile-language-entry");
+});
+
+test("preserva rangos UTF-16 con emoji inicial y rechaza texto UTF-16 malformado", () => {
+  const { profile, profileSha256 } = makeProfile();
+  const text = "🌊 the quiet garden glows beside an old stone wall";
+  const result = scoreCharacterNgramProfileEvidence(makeInput(profile, profileSha256, text, {
+    startUtf16: 900
+  }));
+  assert.notEqual(result.status, "rejected");
+  assert.equal(result.source.startUtf16, 900);
+  assert.equal(result.source.endUtf16, 900 + text.length);
+  assert.equal(result.source.textLengthUtf16, text.length);
+
+  const malformed = scoreCharacterNgramProfileEvidence(
+    makeInput(profile, profileSha256, "\uD800")
+  );
+  assert.equal(malformed.status, "rejected");
+  assert.equal(malformed.error.code, "invalid-source");
+});
+
+test("rechaza límites excesivos y bloques fuera del presupuesto", () => {
+  const { profile, profileSha256 } = makeProfile();
+  const invalid = scoreCharacterNgramProfileEvidence(makeInput(
+    profile, profileSha256, "the quiet garden", { limits: { maxWindowsPerOrder: 65_537 } }
+  ));
+  assert.equal(invalid.status, "rejected");
+  assert.equal(invalid.error.code, "invalid-limits");
+
+  const oversized = scoreCharacterNgramProfileEvidence(makeInput(
+    profile, profileSha256, "a".repeat(32), { limits: { maxTextUnits: 1 } }
+  ));
+  assert.equal(oversized.status, "rejected");
+  assert.equal(oversized.error.code, "text-budget-exceeded");
+});

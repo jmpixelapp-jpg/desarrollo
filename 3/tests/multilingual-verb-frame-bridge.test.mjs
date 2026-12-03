@@ -20,3 +20,14 @@ test("counts unique annotations rather than overlapping candidate links",()=>{
  assert.ok(r.links.length>=2);
  assert.equal(r.counts.annotationsWithParticipants,1);
 });
+
+test("returns unmatched identifiers in canonical order regardless of annotation input order",()=>{
+ const s=snap("Ana va pan.");
+ const a=frame(s,{predicateStart:0,predicateEnd:3,annotationId:"zeta"});
+ const b=frame(s,{predicateStart:0,predicateEnd:3,annotationId:"alfa"});
+ const first=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[a,b]});
+ const second=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[b,a]});
+ assert.deepEqual(first.unmatchedAnnotationIds,second.unmatchedAnnotationIds);
+ assert.deepEqual(first.unmatchedCandidateIds,second.unmatchedCandidateIds);
+ assert.deepEqual(first.unmatchedAnnotationIds,[...first.unmatchedAnnotationIds].sort());
+});

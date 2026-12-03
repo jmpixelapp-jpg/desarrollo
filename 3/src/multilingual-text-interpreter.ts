@@ -1,7 +1,7 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.8.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.9.0" as const;
 type InterpreterLanguage="en"|"es"|"pt";
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
@@ -176,7 +176,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    }
    findings.push(Object.freeze({id:language+":"+current.start+":"+current.end,sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
     negationEvidence:evidence(snapshot,current.start,current.end),...(predicateEvidence?{predicateEvidence}:{}),language,polarity,status,ruleId,explanation,
-    limitations:Object.freeze(["Regla inicial limitada a not/never, no/não y nunca/jamás/jamais ante una forma verbal finita enumerada o entre un auxiliar modal reconocido y un infinitivo enumerado.",
+    limitations:Object.freeze(["Regla inicial limitada a not/never, do-support not + infinitivo, no/não y nunca/jamás/jamais ante formas finitas enumeradas o entre un auxiliar modal reconocido y un infinitivo enumerado.",
      "No determina sujeto, agente, paciente, objeto, tiempo, aspecto, modalidad, verdad ni alcance sobre complementos.",
      "No resuelve negación discontinua, concordancia negativa, doble negación, clíticos, coordinación, subordinación ni usos metalingüísticos.",
      "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado."])}));
@@ -225,7 +225,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    ruleId:ambiguous?"PROPOSITION_MULTIPLE_PREDICATE_CANDIDATES_V1":multipleNegations?"PROPOSITION_MULTIPLE_NEGATION_CUES_UNRESOLVED_V1":"PROPOSITION_SINGLE_PREDICATE_CANDIDATE_V1",
    explanation:ambiguous?"La oración contiene más de un candidato verbal y la regla no dispone de análisis de cláusulas suficiente para decidir qué forma encabeza cada proposición.":multipleNegations?"Se detectaron varias pistas negativas compatibles en la misma oración; podrían tener alcances distintos o formar una construcción de concordancia/doble negación, por lo que no se selecciona una sola evidencia ni se calcula polaridad.":"Se construyó un candidato de proposición a partir de un único candidato predicativo de la oración; los operadores se enlazan solo cuando su evidencia coincide con la misma oración.",
    unresolvedRoles:Object.freeze(["subject","agent","patient","object"] as const),
-   limitations:Object.freeze(["El estado candidate no confirma que la oración sea una proposición completa ni valida su estructura sintáctica.","No se asignan sujeto, agente, paciente u objeto; esos roles permanecen sin resolver.","Las coordinaciones, subordinadas, perífrasis no enumeradas, citas y homografías pueden requerir análisis de cláusulas que esta regla no realiza.","La polaridad positiva no se afirma: unresolved significa que no se encontró una regla negativa enlazable, no que la proposición sea verdadera o afirmativa."])}));
+   limitations:Object.freeze(["El estado candidate no confirma que la oración sea una proposición completa ni valida su estructura sintáctica.","No se asignan sujeto, agente, paciente u objeto; esos roles permanecen sin resolver.","Las coordinaciones, subordinadas, perífrasis no enumeradas, citas, homografías y auxiliares fuera del inventario requieren análisis de cláusulas que esta regla no realiza.","La polaridad positiva no se afirma: unresolved significa que no se encontró una regla negativa enlazable, no que la proposición sea verdadera o afirmativa."])}));
  }
  return Object.freeze({version:MULTILINGUAL_TEXT_INTERPRETER_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,
   findings:Object.freeze(findings),modalFindings:Object.freeze(modalFindings),predicateCandidates:Object.freeze(predicateCandidates),propositionCandidates:Object.freeze(propositionCandidates),

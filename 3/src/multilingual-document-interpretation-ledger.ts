@@ -191,6 +191,16 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
   throw new TypeError("Los informes deben contener todas sus colecciones obligatorias.");
  const integerCount=(value:unknown):value is number=>Number.isSafeInteger(value)&&Number(value)>=0;
  const unique=(values:readonly string[])=>new Set(values).size===values.length;
+ if(!g.counts||!integerCount(g.counts.propositions)||!integerCount(g.counts.relations)||
+  !integerCount(g.counts.roots)||!integerCount(g.counts.unreachable)||!integerCount(g.counts.isolated)||
+  !integerCount(g.counts.cyclicComponents)||!integerCount(g.counts.propositionsInCycles)||
+  g.counts.propositions!==g.propositionIds.length||g.counts.relations!==g.relations.length||
+  g.counts.roots!==g.roots.length||g.counts.unreachable!==g.unreachablePropositionIds.length||
+  g.counts.isolated!==g.isolatedPropositionIds.length||g.counts.cyclicComponents!==g.cycles.length||
+  g.counts.propositionsInCycles!==new Set(g.cycles.flatMap(c=>c.propositionIds)).size)
+  throw new RangeError("Los contadores del grafo de cláusulas no coinciden con sus colecciones.");
+ if(!unique(g.propositionIds)||!unique(g.roots)||!unique(g.unreachablePropositionIds)||!unique(g.isolatedPropositionIds))
+  throw new RangeError("Los IDs de nodos, raíces y subconjuntos del grafo deben ser únicos.");
  if(!entities.counts||!integerCount(entities.counts.mentions)||!integerCount(entities.counts.entities)||
   !integerCount(entities.counts.syntheticMentions)||!integerCount(entities.counts.humanAuthoredMentions)||
   entities.counts.mentions!==entities.propositionEntityLinks.length||

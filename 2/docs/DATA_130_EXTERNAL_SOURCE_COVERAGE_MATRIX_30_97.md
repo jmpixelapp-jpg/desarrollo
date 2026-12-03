@@ -2,7 +2,7 @@
 
 **Área:** 2 — adquisición de corpus auxiliar.  
 **Fecha:** 3 de diciembre de 2026.  
-**Estado:** implementación propuesta; pendiente de CI e integración.  
+**Estado:** integrado en `main` mediante PR #205, commit `8fc8ec35246570558665da8659be1ba37b9eb7c3`; CI específica y transversal en `success`.  
 **Separación:** ninguna fuente externa se mezcla con DATA-30, el corpus literario o el runtime.
 
 ## Problema

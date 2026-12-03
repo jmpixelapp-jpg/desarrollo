@@ -64,7 +64,7 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
  if(!events.counts||!integerCount(events.counts.links)||!integerCount(events.counts.syntheticLinks)||
   !integerCount(events.counts.humanAuthoredLinks)||events.counts.links!==events.links.length||
   events.counts.syntheticLinks!==events.links.filter(e=>e.annotationOrigins.includes("synthetic-test")).length||
-  events.counts.humanAuthoredLinks!==events.links.filter(e=>e.annotationOrigins.length>0&&e.annotationOrigins.every(o=>o==="human-authored")).length)
+  events.counts.humanAuthoredLinks!==events.links.filter(e=>e.annotationOrigins.length>0&&e.annotationOrigins.every((o:"human-authored"|"synthetic-test")=>o==="human-authored")).length)
   throw new RangeError("Los contadores de participantes de eventos no coinciden con sus filas.");
  if(!concordance.counts||!integerCount(concordance.counts.concordances)||
   !integerCount(concordance.counts.sameRoleLabels)||!integerCount(concordance.counts.differentRoleLabels)||

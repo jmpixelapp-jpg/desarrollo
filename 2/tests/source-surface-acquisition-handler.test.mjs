@@ -187,6 +187,26 @@ test("DATA-52 ejecuta desde el DAG los siete observadores para los 30 idiomas ba
   }
 });
 
+test("DATA-91 procesa el lote japonés residual por el handler DAG y conserva spans", async () => {
+  const terms = ["確認","古い","小さな","いる","する","地図","場所","午前"];
+  const text = terms.join(" ");
+  const documents = documentsFromSamples([["ja", text]]);
+  const run = await runAcquisition(documents);
+  assert.equal(run.status, "complete");
+  const artifact = run.artifacts.find(item =>
+    item.artifactId === SOURCE_SURFACE_ACQUISITION_OUTPUT_ARTIFACT
+  );
+  assert.ok(artifact);
+  const result = artifact.payload.documents[0];
+  assert.equal(result.status, "complete");
+  assert.equal(result.observation.textUnits.status, "complete");
+  assert.deepEqual(result.observation.textUnits.wordCandidates.map(unit => unit.surface), terms);
+  assert.equal(result.observation.textUnits.units.map(unit => unit.surface).join(""), text);
+  for (const unit of result.observation.textUnits.wordCandidates) {
+    assert.equal(text.slice(unit.start, unit.end), unit.surface);
+  }
+  assert.equal(result.observation.languageFit.status, "consistent");
+});
 test("DATA-90 procesa los candidatos chinos residuales por el handler DAG", async () => {
   const terms = ["十二月","一次","記下","检查","负责","下次","重新","设备","同一","存放","尺寸","避免"];
   const text = terms.join(" ");

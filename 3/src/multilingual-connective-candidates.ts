@@ -42,6 +42,12 @@ ta:[{kind:"coordination",forms:["மற்றும்","அல்லது","�
 };
 const KINDS:readonly ConnectiveCandidateKind[]=["coordination","causal","temporal","conditional","concessive","purpose","relative","complement","other"];
 function evidence(s:DocumentSnapshot,start:number,end:number):TextEvidence{return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});}
+function safeContextStart(text:string,index:number):number{
+ return index>0&&index<text.length&&/[\\uDC00-\\uDFFF]/u.test(text[index]!)&&/[\\uD800-\\uDBFF]/u.test(text[index-1]!)?index+1:index;
+}
+function safeContextEnd(text:string,index:number):number{
+ return index>0&&index<text.length&&/[\\uDC00-\\uDFFF]/u.test(text[index]!)&&/[\\uD800-\\uDBFF]/u.test(text[index-1]!)?index-1:index;
+}
 function escapeRegex(s:string):string{return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
 function patternFor(form:string):string{return form.trim().split(/\s+/u).map(escapeRegex).join("\\s+");}
 /** Finds language-specific connective surface forms; never asserts clause boundaries or relation meaning. */
@@ -53,7 +59,7 @@ export function scanMultilingualConnectiveCandidates(snapshot:DocumentSnapshot):
  for(const entry of entries)for(const form of new Set(entry.forms)){lexiconForms++;const boundary=snapshot.language==="zh"||snapshot.language==="ja"||snapshot.language==="th"?"":"(?<![\\p{L}\\p{N}_])";const trailing=snapshot.language==="zh"||snapshot.language==="ja"||snapshot.language==="th"?"":"(?![\\p{L}\\p{N}_])";const re=new RegExp(boundary+"("+patternFor(form)+")"+trailing,"giu");let match:RegExpExecArray|null;
   while((match=re.exec(snapshot.text))!==null){const start=match.index+match[0].indexOf(match[1]!);const end=start+match[1]!.length;
    if(candidates.length>=MAX_CONNECTIVE_CANDIDATES)throw new RangeError("El análisis supera el límite de 100.000 candidatos de conectores.");
-   const leftStart=Math.max(0,start-40),rightEnd=Math.min(snapshot.text.length,end+40);
+   const leftStart=safeContextStart(snapshot.text,Math.max(0,start-40)),rightEnd=safeContextEnd(snapshot.text,Math.min(snapshot.text.length,end+40));
    candidates.push(Object.freeze({candidateId:snapshot.language+":"+start+":"+end+":"+entry.kind,language:snapshot.language as SupportedLanguage,kind:entry.kind,lexeme:snapshot.text.slice(start,end),evidence:evidence(snapshot,start,end),leftContext:evidence(snapshot,leftStart,start),rightContext:evidence(snapshot,end,rightEnd),status:"lexical-candidate-not-clause-relation"}));
   }
  }

@@ -63,6 +63,9 @@ export function parsePreparationOptions(args) {
   if (reuseExistingTatoeba && acquisitionArgs.includes("--resume")) {
     throw new TypeError("--reuse-existing-tatoeba es incompatible con --resume; el resumen Tatoeba debe estar completo.");
   }
+  if (reuseExistingTatoeba && acquisitionArgs.includes("--cc0-only")) {
+    throw new TypeError("--cc0-only no se aplica a datos Tatoeba ya adquiridos; reutiliza el lote con sus licencias auditadas o inicia una adquisición nueva.");
+  }
   if (reuseExistingTatoeba && args.includes("--dry-run")) {
     throw new TypeError("--reuse-existing-tatoeba no se combina con --dry-run.");
   }

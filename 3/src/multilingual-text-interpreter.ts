@@ -1,6 +1,6 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.3.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.4.0" as const;
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
  readonly id:string;
@@ -38,15 +38,31 @@ export interface ModalConstructionFinding {
  readonly explanation:string;
  readonly limitations:readonly string[];
 }
+export interface PropositionCandidateFinding {
+ readonly id:string;
+ readonly language:"es"|"pt";
+ readonly sentenceEvidence:TextEvidence;
+ readonly predicateEvidence:TextEvidence;
+ readonly predicateKind:"lexical-finite-candidate"|"modal-infinitive-candidate";
+ readonly polarity:"negative"|"unresolved";
+ readonly negationEvidence?:TextEvidence;
+ readonly modalityEvidence?:TextEvidence;
+ readonly modalReadings:readonly ("possibility"|"permission"|"obligation"|"epistemic-inference")[];
+ readonly status:"candidate"|"ambiguous";
+ readonly ruleId:string;
+ readonly explanation:string;
+ readonly unresolvedRoles:readonly ("subject"|"agent"|"patient"|"object")[];
+ readonly limitations:readonly string[];
+}
 export interface MultilingualTextInterpretationReport {
  readonly version:typeof MULTILINGUAL_TEXT_INTERPRETER_VERSION;
  readonly projectId:string;readonly documentId:string;readonly revision:number;
  readonly language:DocumentSnapshot["language"];
  readonly findings:readonly TextInterpretationFinding[];
  readonly modalFindings:readonly ModalConstructionFinding[];
- readonly predicateCandidates:readonly PredicateCandidateFinding[];
- readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number;predicateCandidates:number;finiteVerbCandidates:number;modalAuxiliaryCandidates:number}>;
- readonly coverage:"initial-spanish-portuguese-finite-verb-candidates-negation-and-modal-construction-rules";
+ readonly predicateCandidates:readonly PredicateCandidateFinding[];\n readonly propositionCandidates:readonly PropositionCandidateFinding[];
+ readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number;predicateCandidates:number;finiteVerbCandidates:number;modalAuxiliaryCandidates:number;propositionCandidates:number;ambiguousPropositions:number}>;
+ readonly coverage:"initial-spanish-portuguese-proposition-candidates-with-negation-and-modality-links";
  readonly limitations:readonly string[];
 }
 const VERBS:Readonly<Record<"es"|"pt",ReadonlySet<string>>>=Object.freeze({
@@ -132,14 +148,14 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
      "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado."])}));
   }
  }
- return Object.freeze({version:MULTILINGUAL_TEXT_INTERPRETER_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,
-  findings:Object.freeze(findings),modalFindings:Object.freeze(modalFindings),predicateCandidates:Object.freeze(predicateCandidates),
+ const propositionCandidates:PropositionCandidateFinding[]=[];\n for(const sentence of segments(snapshot.text)){\n  const sentenceCandidates=predicateCandidates.filter(x=>x.sentenceEvidence.start===sentence.start&&x.sentenceEvidence.end===sentence.end);\n  const sentenceModals=modalFindings.filter(x=>x.sentenceEvidence.start===sentence.start&&x.sentenceEvidence.end===sentence.end);\n  const lexical=sentenceCandidates.filter(x=>x.classification==="finite-verb-candidate");\n  const modalAuxiliaries=sentenceCandidates.filter(x=>x.classification==="modal-auxiliary-candidate");\n  const selected=lexical.length===1?{evidence:lexical[0]!.predicateEvidence,kind:"lexical-finite-candidate" as const,auxiliary:undefined}:\n   lexical.length===0&&modalAuxiliaries.length===1&&sentenceModals.length===1?{evidence:sentenceModals[0]!.predicateEvidence,kind:"modal-infinitive-candidate" as const,auxiliary:modalAuxiliaries[0]!.predicateEvidence}:undefined;\n  if(!selected&&(lexical.length+modalAuxiliaries.length)===0)continue;\n  const ambiguous=!selected;\n  const linkedNegation=findings.find(x=>x.sentenceEvidence.start===sentence.start&&x.sentenceEvidence.end===sentence.end&&x.status==="supported");\n  const linkedModal=sentenceModals.length===1?sentenceModals[0]:undefined;\n  const candidateEvidence=selected?.evidence??sentenceCandidates[0]!.predicateEvidence;\n  propositionCandidates.push(Object.freeze({id:language+":proposition:"+sentence.start+":"+sentence.end,language,\n   sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),predicateEvidence:candidateEvidence,\n   predicateKind:selected?.kind??"lexical-finite-candidate",polarity:linkedNegation?"negative":"unresolved",\n   ...(linkedNegation?{negationEvidence:linkedNegation.negationEvidence}:{}),\n   ...(linkedModal?{modalityEvidence:linkedModal.modalityEvidence}:{}),\n   modalReadings:Object.freeze(linkedModal?[...linkedModal.candidateReadings]:[]),status:ambiguous?"ambiguous":"candidate",\n   ruleId:ambiguous?"PROPOSITION_MULTIPLE_PREDICATE_CANDIDATES_V1":"PROPOSITION_SINGLE_PREDICATE_CANDIDATE_V1",\n   explanation:ambiguous?"La oración contiene más de un candidato verbal y la regla no dispone de análisis de cláusulas suficiente para decidir qué forma encabeza cada proposición.":"Se construyó un candidato de proposición a partir de un único candidato predicativo de la oración; los operadores se enlazan solo cuando su evidencia coincide con la misma oración.",\n   unresolvedRoles:Object.freeze(["subject","agent","patient","object"]),\n   limitations:Object.freeze(["El estado candidate no confirma que la oración sea una proposición completa ni valida su estructura sintáctica.","No se asignan sujeto, agente, paciente u objeto; esos roles permanecen sin resolver.","Las coordinaciones, subordinadas, perífrasis no enumeradas, citas y homografías pueden requerir análisis de cláusulas que esta regla no realiza.","La polaridad positiva no se afirma: unresolved significa que no se encontró una regla negativa enlazable, no que la proposición sea verdadera o afirmativa."])}));\n }\n return Object.freeze({version:MULTILINGUAL_TEXT_INTERPRETER_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,
+  findings:Object.freeze(findings),modalFindings:Object.freeze(modalFindings),predicateCandidates:Object.freeze(predicateCandidates),propositionCandidates:Object.freeze(propositionCandidates),
   counts:Object.freeze({sentences:segments(snapshot.text).length,negative:findings.filter(x=>x.status==="supported").length,
    ambiguous:findings.filter(x=>x.status==="ambiguous").length,insufficientEvidence:findings.filter(x=>x.status==="insufficient-evidence").length,modalConstructions:modalFindings.length,
    predicateCandidates:predicateCandidates.length,finiteVerbCandidates:predicateCandidates.filter(x=>x.classification==="finite-verb-candidate").length,
-   modalAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="modal-auxiliary-candidate").length}),
-  coverage:"initial-spanish-portuguese-finite-verb-candidates-negation-and-modal-construction-rules",
-  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de formas verbales finitas, negación simple y construcciones modales en español y portugués.",
+   modalAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="modal-auxiliary-candidate").length,\n   propositionCandidates:propositionCandidates.length,ambiguousPropositions:propositionCandidates.filter(x=>x.status==="ambiguous").length}),
+  coverage:"initial-spanish-portuguese-proposition-candidates-with-negation-and-modality-links",
+  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición enlazados a candidatos verbales, negación simple y construcciones modales en español y portugués.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",
    "Los demás idiomas se rechazan explícitamente en lugar de fingir cobertura."])});

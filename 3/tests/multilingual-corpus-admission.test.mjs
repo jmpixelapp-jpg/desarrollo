@@ -80,3 +80,26 @@ test("adjudicación positiva puede habilitar, sin admisión automática", () => 
   assert.equal(result.status, "eligible-for-admission");
   assert.equal(result.admittedToCorpus, false);
 });
+
+
+test("bloquea revisiones unánimes cuyo idioma o variante no coincide con la evidencia a admitir", () => {
+  const wrongLanguage = evidence({
+    reviews: [
+      review("reviewer-1", "reviewer:pseudo-001"),
+      review("reviewer-2", "reviewer:pseudo-002")
+    ].map(item => ({ ...item, language: "pt" }))
+  });
+  const wrongVariant = evidence({
+    reviews: [
+      review("reviewer-1", "reviewer:pseudo-001"),
+      review("reviewer-2", "reviewer:pseudo-002")
+    ].map(item => ({ ...item, variantTag: "es-ES" }))
+  });
+
+  for (const candidate of [wrongLanguage, wrongVariant]) {
+    const result = assessMultilingualCorpusAdmission(candidate);
+    assert.equal(result.status, "blocked");
+    assert.ok(result.reasons.includes("review-language-or-variant-mismatch"));
+    assert.equal(result.admittedToCorpus, false);
+  }
+});

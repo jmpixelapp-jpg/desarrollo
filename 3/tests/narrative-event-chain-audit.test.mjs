@@ -98,3 +98,36 @@ test("audits a long acyclic event chain iteratively without inventing cycles",()
  assert.equal(report.counts.eventsInTemporalCycles,0);
  assert.equal(report.nodes.find(item=>item.eventId==="event-0").temporalBranching,"single-path");
 });
+
+
+test("indexes temporal and causal adjacency across a long event chain",()=>{
+ const size=1800;
+ const events=Array.from({length:size},(_,i)=>node("event-"+i,"doc-"+Math.floor(i/30)));
+ const temporalEdges=Array.from({length:size-1},(_,i)=>({
+  relationId:"time-"+i,fromEventId:"event-"+i,toEventId:"event-"+(i+1),
+  relation:"after",status:"candidate",referenceEventCandidateIds:["event-"+i],
+  evidence:evidence("doc-"+Math.floor((i+1)/30),"después")
+ }));
+ const causalEdges=Array.from({length:size-1},(_,i)=>({
+  linkId:"cause-"+i,causeEventId:"event-"+i,effectEventId:"event-"+(i+1),
+  relation:"causes",status:"supported",
+  evidence:evidence("doc-"+Math.floor(i/30),"porque")
+ }));
+ const report=run({...storyline,events,temporalEdges,causalEdges});
+ assert.equal(report.nodes.length,size);
+ assert.equal(report.temporalEdges.length,size-1);
+ assert.equal(report.causalEdges.length,size-1);
+ const middle=report.nodes.find(x=>x.eventId==="event-900");
+ assert.equal(middle.incomingTemporalEdgeIds.length,1);
+ assert.equal(middle.outgoingTemporalEdgeIds.length,1);
+ assert.equal(middle.incomingCausalEdgeIds.length,1);
+ assert.equal(middle.outgoingCausalEdgeIds.length,1);
+});
+
+test("rejects temporal relation evidence from an obsolete endpoint revision",()=>{
+ const stale={...storyline,temporalEdges:[{
+  ...storyline.temporalEdges[0],
+  evidence:{...storyline.temporalEdges[0].evidence,revision:2}
+ }]};
+ assert.throws(()=>run(stale),/Arista temporal inválida/u);
+});

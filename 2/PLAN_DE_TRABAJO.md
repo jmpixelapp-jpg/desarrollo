@@ -16,6 +16,20 @@
 - #47052547768 y #47052547685: **success**, confirmación posterior del commit DATA-105.
 - #47057301468: **success** en la integración de main sobre `7366e12e0cae8458fc7c47c9c2398c330aae7094`; este resultado no se extiende automáticamente a commits posteriores.
 
+## DATA-106 — lote real en PR #97, todavía no integrado (3 de diciembre de 2026)
+
+En la rama `area2/data106-cjk-and-commonvoice-intake` hay 97 registros originales de paisaje sonoro comunitario: 30 tags base + 67 regionales, tres párrafos cada uno. Inspección directa del JSONL: 97 filas, 97 tags/IDs de documento/IDs fuente/textos únicos y 46.337 puntos de código.
+
+- **Adquisición:** #47055885876 success sobre `daac5b54ccce7ed3b0751f3cfcab4cd4f21eef95`: 97/97 completos, 0 parciales, 0 discrepancias de escritura/dirección, deduplicación frente a 2.959 documentos; Área 2 1.117/1.117, Área 3 2.303/2.303 e integración 2→3 16/16. Integración transversal #47055885927 success en el mismo SHA.
+- **Revisión posterior de PR #97:** Área 2→3 #47056386936 success; transversal #47056386920 failure únicamente en el paso de suite independiente de Área 1. En el mismo job, build de Áreas 1/2/3, suite Área 2, auditoría QA, suite Área 3 e integración 2→3 pasaron. PR #97 sigue abierta y no fusionada.
+- **Señales DATA-106:** 46.337 puntos de código, 44.254 grafemas, 14.854 unidades y 2.011 grafemas no resueltos (zh 1.214, ja 244, th 553). Son métricas de adquisición/segmentación, no comprensión semántica ni naturalidad dialectal.
+- **Common Voice v27:** la PR #97 solo verifica catálogo (27/30 idiomas base y 29 locales); declara 0 paquetes descargados, 0 archivos locales, 0 frases importadas y 0 modelos. No se debe llamar ingesta Common Voice.
+- **CJK v3:** la PR propone ampliar la minería con partición documental y sin auto-inserción léxica. No reemplazar el estado de DATA-105 integrado en `main` hasta fusionar la PR #97 y validar su HEAD completo.
+
+DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro del inventario integrado de `main` hasta la fusión. No modificar la rama de PR #97 ni duplicar sus textos desde esta línea de trabajo.
+
+---
+
 ## Frentes simultáneos y sus límites
 
 - **Adquisición original:** DATA-105 ya está medido. Continuar con nuevos lotes solo cuando sumen textos reales en los idiomas/tags y no dupliquen los abiertos.

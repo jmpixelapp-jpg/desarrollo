@@ -156,7 +156,9 @@
     "verify:runtime-30-document": "node --test tests/language-document-runtime.test.mjs",
     "verify:language-punctuation": "node --test tests/language-punctuation-policy.test.mjs",
     "import:common-voice-batch": "node scripts/import-common-voice-batch.mjs",
-    "template:common-voice-manifest": "node scripts/create-common-voice-batch-manifest.mjs"
+    "template:common-voice-manifest": "node scripts/create-common-voice-batch-manifest.mjs",
+    "generate:unicode-case-fold-data": "node scripts/generate-unicode-case-fold-data.mjs",
+    "verify:unicode-case-fold": "node scripts/generate-unicode-case-fold-data.mjs --check && npm run build && node --test tests/unicode-case-fold.test.mjs tests/unicode-case-fold-segmentation.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -1,3 +1,4 @@
+import { foldUnicodeCase } from "./unicode-case-fold.js";
 /**
  * First-party, locale-scoped punctuation signals for the 30 project languages.
  *
@@ -385,7 +386,7 @@ const MAX_ABBREVIATION_CANONICAL_SCAN_UTF16 = 64;
 const CANONICAL_COMBINING_MARK = /\p{Mark}/u;
 
 function canonicalAbbreviationForm(value: string): string {
-  return value.normalize("NFC").toLowerCase().normalize("NFC");
+  return foldUnicodeCase(value);
 }
 
 /**

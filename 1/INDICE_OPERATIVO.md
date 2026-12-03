@@ -316,3 +316,8 @@ DATA-154: evento de inicio por idioma añadido; CI #47035668966 1.782/1.782 PASS
 ## DATA-157 — top-up Tamil/Urdu Common Voice
 
 [DATA-157](docs/DATA_157_COMMON_VOICE_TAMIL_URDU_TOPUP.md). Se añadieron opciones PowerShell para importar `train.tsv`/`train.tsv.gz` CC0 locales y luego combinar las filas con Tatoeba. Requiere descarga manual en Mozilla Data Collective; sin TSV no hay filas Common Voice nuevas que contar.
+
+
+## DATA-160 — ampliar corpus local sin volver a adquirir Tatoeba
+
+El lanzador ahora admite `-ReuseExistingTatoeba`: exige auditoría completa del último lote privado (30/30, sin errores/parciales) y compara los SHA-256 antes de regenerar manifiesto/perfil; no consulta la red ni borra el corpus. Úsalo junto con los TSV Common Voice locales. [Guía DATA-153](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md).

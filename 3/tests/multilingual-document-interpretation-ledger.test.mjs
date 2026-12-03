@@ -7,7 +7,7 @@ const ev=(start,end)=>({...base,start,end,excerpt:snapshot.text.slice(start,end)
 const proposition={propositionId:"prop1",propositionEvidence:ev(0,19),frame:{propositionId:"prop1",participants:[]},operatorPairs:[]};
 const input=()=>({snapshot,clauseGraph:{version:"0.1.0",...base,language:"es",propositionIds:["prop1"],relations:[],roots:["prop1"],unreachablePropositionIds:[],isolatedPropositionIds:["prop1"],cycles:[]},
  entities:{version:"0.1.0",...base,propositionEntityLinks:[{mentionId:"m1",propositionId:"prop1",entityId:"e1",evidence:ev(0,3),annotationOrigin:"synthetic-test"}],counts:{mentions:1,entities:1,syntheticMentions:1,humanAuthoredMentions:0}},
- propositionFrames:{version:"0.1.0",...base,language:"es",propositions:[proposition],counts:{propositions:1,expressedParticipants:0,operatorPairs:0,propositionsWithOperatorPairs:0}},
+ propositionFrames:{version:"0.1.0",...base,language:"es",propositions:[{...proposition,operatorPairs:[...proposition.operatorPairs]}],counts:{propositions:1,expressedParticipants:0,operatorPairs:0,propositionsWithOperatorPairs:0}},
  eventParticipants:{version:"0.1.0",...base,links:[],counts:{links:0,syntheticLinks:0,humanAuthoredLinks:0}},
  concordance:{version:"0.1.0",...base,language:"es",concordances:[],counts:{concordances:0,sameRoleLabels:0,differentRoleLabels:0}}});
 test("assembles one proposition with its entity mention",()=>{const r=buildMultilingualDocumentInterpretationLedger(input());assert.equal(r.propositions.length,1);assert.equal(r.propositions[0].entityMentions.length,1);});
@@ -17,7 +17,7 @@ test("rejects frame graph inventory mismatch",()=>{const x=input();x.clauseGraph
 test("rejects entity evidence not matching snapshot",()=>{const x=input();x.entities.propositionEntityLinks[0].evidence={...ev(0,3),excerpt:"ZZZ"};assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x));});
 test("rejects event participant with unknown proposition",()=>{const x=input();x.eventParticipants.links=[{eventId:"e",propositionId:"missing",eventEvidence:ev(0,19),mentionEvidence:ev(0,3)}];assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x));});
 test("rejects concordance with evidence outside snapshot",()=>{const x=input();x.concordance.concordances=[{propositionId:"prop1",mentionEvidence:{...ev(0,3),revision:4}}];assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x));});
-test("retains operator pair count",()=>{const x=input();x.propositionFrames.propositions[0].operatorPairs=[{id:"op1"}];x.propositionFrames.counts.operatorPairs=1;const r=buildMultilingualDocumentInterpretationLedger(x);assert.equal(r.counts.operatorPairs,1);});
+test("retains operator pair count",()=>{const x=input();x.propositionFrames.propositions[0].operatorPairs=[{id:"op1"}];x.propositionFrames.counts.operatorPairs=1;x.propositionFrames.counts.propositionsWithOperatorPairs=1;const r=buildMultilingualDocumentInterpretationLedger(x);assert.equal(r.counts.operatorPairs,1);});
 test("keeps synthetic provenance visible in aggregate counts",()=>{const r=buildMultilingualDocumentInterpretationLedger(input());assert.equal(r.counts.syntheticEntityMentions,1);assert.equal(r.counts.humanAuthoredEntityMentions,0);});
 test("does not invent event participants when none are annotated",()=>{const r=buildMultilingualDocumentInterpretationLedger(input());assert.equal(r.propositions[0].eventParticipants.length,0);});
 

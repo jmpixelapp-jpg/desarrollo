@@ -306,3 +306,8 @@ Se añadió `npm run audit:external-corpus-quality --prefix 1 -- --manifest=RUTA
 ## DATA-149 — candidato Common Voice Spontaneous Shared Task
 
 Se auditó un bundle CC0 separado con particiones train/dev para 21 idiomas. La única coincidencia útil con el proyecto encontrada hasta ahora es el candidato regional `el-CY` (griego chipriota), que no se mezcla con `el`. El bundle no se descargó ni importó; no aumenta cobertura base 30/30 ni recuentos de entrenamiento. [Ficha DATA-149](docs/DATA_149_COMMON_VOICE_SPONTANEOUS_SHARED_TASK_CANDIDATE.md).
+
+
+## DATA-150 — aceleración del hash de n-gramas
+
+El perfil estadístico acumula primero las frecuencias por forma distinta en memoria y calcula SHA-256 una sola vez por n-grama único, al finalizar cada orden. El artefacto conserva únicamente claves hash; no persiste textos ni n-gramas literales. La regresión y CI de esta revisión están pendientes. [Ficha DATA-150](docs/DATA_150_NGRAM_HASH_DEDUP_OPTIMIZATION.md).

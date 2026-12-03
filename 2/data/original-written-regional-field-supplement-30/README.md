@@ -10,3 +10,8 @@ Los textos son originales del proyecto asistidos por IA; no son escritura humana
 
 
 Preflight: 67/67 tags regionales únicos, 67 textos únicos y tres párrafos por documento (mínimo medido: 246 puntos de código por texto, 74 por párrafo). Cada registro indica `original-variant-specific-draft`; esta etiqueta no sustituye validación por hablantes nativos. Ejecutar el comando anterior para la adquisición real y las métricas por variante.
+
+
+## Resultado de adquisición CI
+
+Área 2→3 run #47048865830: 67/67 documentos completos, 0 parciales, 0 discrepancias de escritura/dirección, deduplicación contra 2.795 documentos previos. Métricas: 47.615 codepoints, 45.643 grafemas, 16.025 unidades y 2.072 grafemas no resueltos (zh 1.546, ja 169, th 357). Informe: reports/data104-original-regional-field-acquisition-summary.json.

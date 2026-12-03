@@ -34,3 +34,12 @@ La prueba integrada de dos cohortes por idioma y su CI están documentadas en [R
 ## Avance de variantes — LNG-003F.1
 
 Se incorporó evidencia candidata de escritura para `zh-Hans` y `zh-Hant`, elevando el alcance técnico de este recolector de seis a ocho tags de las 67 variantes registradas. La búsqueda recorre caracteres Han dentro de secuencias continuas y preserva rangos UTF-16. No atribuye variante territorial ni asigna idioma; `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK` y las etiquetas `zh-CN/TW/HK` siguen no evaluadas. Las pruebas de simplificado, tradicional, mezcla y ausencia de señal están añadidas; CI pendiente.
+
+
+## Nuevo punto de entrada funcional — RUNTIME-30 (2026-12-03)
+
+Se añadió `src/language-document-runtime.ts` y se exporta desde `src/index.ts` como `processLanguageDocument(input)`. La operación encadena el lector real de TXT/Markdown, segmentación estructural, modelo canónico, perfil de escritura/dirección por bloque y segmentación de grafema/palabra/oración. Los resultados son trazables por proyecto/documento/revisión y mantienen los rangos UTF-16 respecto a la fuente.
+
+La aceptación se medirá por ejecución en cada idioma, no por la mera existencia del módulo. La nueva suite `tests/language-document-runtime.test.mjs` ejecuta un documento UTF-8 de cada idioma base (30/30), comprueba los tres recorridos, script observado, locale exacto, reconstrucción y spans. Incluye rechazo de tags no catalogados, errores de codificación, mezcla de scripts, Markdown y secuencias Unicode con emoji/diacríticos. CI pendiente de confirmación.
+
+**Capacidad actual:** la lectura/estructura/modelo y la integración son del proyecto; segmentación de grafema/palabra/oración es host-backed (`Intl.Segmenter`/ICU/CLDR). Siguen pendientes reglas lingüísticas propias por idioma, abreviaturas/puntuación locale-específicas, detección automática, morfología, sintaxis, UBA visual y evaluación en Android WebView/Electron. No marcar RUNTIME-30 completo por esta entrega.

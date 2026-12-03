@@ -406,7 +406,7 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
       documentsWithoutTerminalPunctuation: overallBucket.documentsWithoutTerminalPunctuation
     },
     similarity: {
-      method: "Intl.Segmenter word-like tokens; NFKC+lowercase comparison view; four-token shingle Jaccard",
+      method: "Intl.Segmenter word-like tokens; NFKC+lowercase comparison view; " + settings.shingleSize + "-token shingle Jaccard",
       scope: "documents are compared only within the same base language, including its regional tags",
       similarityThreshold: settings.similarityThreshold,
       strongSimilarityThreshold: settings.strongSimilarityThreshold,

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -150,6 +150,41 @@ test("la lectura de manifiesto verificado se completa antes de escribir el infor
   }
 });
 
+test("bloquea un directorio de salida externo cuyo symlink físico apunta al repositorio antes de leer corpus", async (t) => {
+  if (process.platform === "win32") {
+    t.skip("La creación de symlinks en Windows depende de permisos de desarrollador.");
+    return;
+  }
+
+  const directory = await mkdtemp(path.join(os.tmpdir(), "external-quality-output-symlink-"));
+  const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+  const alias = path.join(directory, "repository-alias");
+  let consumeCalls = 0;
+  try {
+    await symlink(repositoryRoot, alias, "dir");
+    const options = parseExternalCorpusQualityOptions([
+      "--manifest=" + path.join(directory, "manifest.json"),
+      "--output=" + path.join(alias, "external-quality-report.json")
+    ]);
+    await assert.rejects(
+      auditExternalCorpusQuality(options, {
+        consumeExternalTrainingRecords: async () => {
+          consumeCalls++;
+          throw new Error("No debe consumir corpus antes de validar el destino físico.");
+        }
+      }),
+      /destino físico del informe apunta a una carpeta versionada/u
+    );
+    assert.equal(consumeCalls, 0);
+    await assert.rejects(
+      readFile(path.join(alias, "external-quality-report.json")),
+      { code: "ENOENT" }
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("la publicación concurrente sin --overwrite conserva un único informe y no deja temporales", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "external-corpus-quality-race-"));
   const outputPath = path.join(directory, "quality-report.json");
@@ -220,6 +255,9 @@ test("solo --overwrite permite reemplazar un informe de calidad existente", asyn
     assert.equal(result.status, "analyzed");
     const report = JSON.parse(await readFile(outputPath, "utf8"));
     assert.equal(report.languages[0].languageBase, "es");
+    if (process.platform !== "win32") {
+      assert.equal((await stat(outputPath)).mode & 0o777, 0o600);
+    }
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

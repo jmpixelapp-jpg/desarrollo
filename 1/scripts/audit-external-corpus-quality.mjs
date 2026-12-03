@@ -5,7 +5,7 @@
  * aggregate language/source/license/script/length statistics only.
  */
 import { createHash, randomUUID } from "node:crypto";
-import { link, mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { link, mkdir, realpath, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { consumeExternalTrainingRecords } from "./read-external-training-manifest.mjs";
@@ -47,6 +47,37 @@ function isWithin(parent, candidate) {
   const relative = path.relative(path.resolve(parent), path.resolve(candidate));
   return relative === "" ||
     (relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative));
+}
+
+async function assertQualityOutputDirectoryPhysical(candidatePath) {
+  const resolved = path.resolve(candidatePath);
+  if (isWithin(REPOSITORY_ROOT, resolved) && !isWithin(ACQUIRED_ROOT, resolved)) {
+    throw new TypeError(
+      "Por privacidad, el destino del informe solo puede estar bajo data/external-corpus/acquired/ o fuera del repositorio."
+    );
+  }
+
+  let cursor = resolved;
+  const missingSegments = [];
+  while (true) {
+    try {
+      const physicalAncestor = await realpath(cursor);
+      const physicalCandidate = path.resolve(physicalAncestor, ...missingSegments.reverse());
+      if (isWithin(REPOSITORY_ROOT, physicalCandidate) &&
+          !isWithin(ACQUIRED_ROOT, physicalCandidate)) {
+        throw new TypeError(
+          "El destino físico del informe apunta a una carpeta versionada; use data/external-corpus/acquired/ o una ruta privada externa."
+        );
+      }
+      return resolved;
+    } catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+      const parent = path.dirname(cursor);
+      if (parent === cursor) throw error;
+      missingSegments.push(path.basename(cursor));
+      cursor = parent;
+    }
+  }
 }
 
 function sortedCounts(map) {
@@ -293,7 +324,11 @@ export function finalizeExternalCorpusQualityReport(accumulator, options = {}) {
 }
 
 async function writeReportAtomically(targetPath, serialized, overwrite) {
-  await mkdir(path.dirname(targetPath), { recursive: true });
+  const outputDirectory = path.dirname(targetPath);
+  await assertQualityOutputDirectoryPhysical(outputDirectory);
+  await mkdir(outputDirectory, { recursive: true });
+  await assertQualityOutputDirectoryPhysical(outputDirectory);
+
   const nonce = process.pid + "-" + randomUUID();
   const temporaryPath = targetPath + ".tmp-" + nonce;
   const backupPath = targetPath + ".backup-" + nonce;
@@ -307,6 +342,7 @@ async function writeReportAtomically(targetPath, serialized, overwrite) {
     // A same-directory hard link publishes the complete file atomically and
     // fails with EEXIST instead of replacing a report created by another run.
     try {
+      await assertQualityOutputDirectoryPhysical(outputDirectory);
       await link(temporaryPath, targetPath);
     } catch (error) {
       if (error?.code === "EEXIST") {
@@ -320,6 +356,7 @@ async function writeReportAtomically(targetPath, serialized, overwrite) {
   }
 
   try {
+    await assertQualityOutputDirectoryPhysical(outputDirectory);
     await rename(temporaryPath, targetPath);
   } catch (error) {
     if (!["EEXIST", "EPERM", "ENOTEMPTY"].includes(error?.code)) {
@@ -328,8 +365,10 @@ async function writeReportAtomically(targetPath, serialized, overwrite) {
     }
     let movedExisting = false;
     try {
+      await assertQualityOutputDirectoryPhysical(outputDirectory);
       await rename(targetPath, backupPath);
       movedExisting = true;
+      await assertQualityOutputDirectoryPhysical(outputDirectory);
       await rename(temporaryPath, targetPath);
       await rm(backupPath, { force: true });
     } catch (replacementError) {

@@ -17,7 +17,7 @@ Desde la raíz del repositorio:
 npm run audit:external-corpus-quality --prefix 1 -- --manifest="RUTA_PRIVADA/training-manifests/external-training-input-AAAA-MM-DD.manifest.json"
 ```
 
-La salida predeterminada se guarda en `quality-reports/` junto al directorio `training-manifests/`. También se puede indicar `--output=RUTA.json`. Las rutas bajo el repositorio solo se admiten dentro de `1/data/external-corpus/acquired/`, excluida de Git; se permiten destinos privados externos al repositorio.
+La salida predeterminada se guarda en `quality-reports/` junto al directorio `training-manifests/`. También se puede indicar `--output=RUTA.json`. Las rutas bajo el repositorio solo se admiten dentro de `1/data/external-corpus/acquired/`, excluida de Git; se permiten destinos privados externos al repositorio. Antes de crear el directorio, después de crearlo y justo antes de publicar el informe, se resuelve el destino físico con `realpath`; un symlink externo que redirija a carpetas versionadas se rechaza antes de consumir el manifiesto.
 
 ## Puertas e integridad
 
@@ -38,7 +38,7 @@ DATA-147 no crea particiones validation/test, no aprueba datos como gold, no mez
 
 ## Pruebas añadidas
 
-`tests/external-corpus-quality-audit.test.mjs` cubre escrituras latinas, cirílicas, griegas, árabes, hebreas, devanagari, bengalí, tamil, tailandés, han, hiragana, katakana y hangul; agrega métricas; verifica la privacidad de la serialización; simula una lectura verificada completa; bloquea el lector incompleto y destinos versionados; además, compite con varias publicaciones concurrentes sin `--overwrite` y verifica que no se reemplaza un informe existente.
+`tests/external-corpus-quality-audit.test.mjs` cubre escrituras latinas, cirílicas, griegas, árabes, hebreas, devanagari, bengalí, tamil, tailandés, han, hiragana, katakana y hangul; agrega métricas; verifica la privacidad de la serialización; simula una lectura verificada completa; bloquea el lector incompleto y destinos versionados; además, compite con varias publicaciones concurrentes sin `--overwrite` y verifica que no se reemplaza un informe existente. También comprueba un symlink externo hacia el repositorio, confirma que se bloquea antes de leer corpus y verifica el modo POSIX `0600` del informe.
 
 
 ## Próximo ensayo 30 × hasta 4.000 — activación controlada

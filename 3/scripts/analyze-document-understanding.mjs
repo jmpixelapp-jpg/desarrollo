@@ -49,7 +49,7 @@ export async function runDocumentUnderstandingCli(args = process.argv.slice(2), 
     if (options.help) {
       stdout.write([
         "Uso: npm run document:understand -- [--input] <snapshot.json> [--pretty]",
-        "     cat snapshot.json | npm run document:understand",
+        "     cat snapshot.json | npm run document:understand  # lectura desde stdin",
         "",
         "El snapshot JSON debe contener projectId, documentId, revision, language, text y sourceFormat.",
         "La salida es un informe JSON; nunca modifica el escrito original."

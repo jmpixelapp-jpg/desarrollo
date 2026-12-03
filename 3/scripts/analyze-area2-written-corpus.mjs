@@ -179,11 +179,15 @@ async function main() {
   const records = [];
   const shardHashes = [];
   for (const relativePath of manifest.corpusFiles ?? []) {
-    if (typeof relativePath !== "string" || resolve(CORPUS_DIRECTORY, relativePath) !== resolve(CORPUS_DIRECTORY, relativePath.split("/").join("/")) ||
-        resolve(CORPUS_DIRECTORY, relativePath).startsWith(resolve(CORPUS_DIRECTORY, ".."))) {
+    if (typeof relativePath !== "string" || relativePath.length === 0 ||
+        relativePath.startsWith("/") || relativePath.split(/[\\\\/]/u).includes("..") ||
+        !relativePath.endsWith(".jsonl")) {
       throw new Error("Ruta de shard no válida en el manifiesto.");
     }
     const absolutePath = resolve(CORPUS_DIRECTORY, relativePath);
+    if (dirname(absolutePath) !== CORPUS_DIRECTORY) {
+      throw new Error("Cada shard debe permanecer directamente dentro del directorio privado del corpus.");
+    }
     const bytes = await readFile(absolutePath);
     shardHashes.push({ path: relativePath, sha256: sha256(bytes) });
     const content = new TextDecoder("utf-8", { fatal: true }).decode(bytes);

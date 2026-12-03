@@ -216,7 +216,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    predicateCandidates:predicateCandidates.length,finiteVerbCandidates:predicateCandidates.filter(x=>x.classification==="finite-verb-candidate").length,
    modalAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="modal-auxiliary-candidate").length,
    propositionCandidates:propositionCandidates.length,ambiguousPropositions:propositionCandidates.filter(x=>x.status==="ambiguous").length}),
-  coverage:"initial-spanish-portuguese-proposition-candidates-with-negation-and-modality-links",
+  coverage:"initial-english-spanish-portuguese-proposition-candidates-with-negation-and-modality-links",
   limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición enlazados a candidatos verbales, negación simple y construcciones modales en inglés, español y portugués.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",

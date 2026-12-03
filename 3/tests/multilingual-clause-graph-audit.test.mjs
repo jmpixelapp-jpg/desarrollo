@@ -73,9 +73,10 @@ test("separates multiple cyclic components from an independent rooted component"
   x.relation("r4","p5","p6"),x.relation("r5","p6","p5")
  ];
  const report=auditMultilingualClauseGraph({snapshot:x.s,frames,relations});
- assert.deepEqual(report.roots,["p1","p3","p5"]);
+ assert.deepEqual(report.roots,["p1"]);
  assert.equal(report.counts.cyclicComponents,2);
  assert.equal(report.counts.propositionsInCycles,4);
  assert.deepEqual(report.cycles.map(c=>c.propositionIds),[["p3","p4"],["p5","p6"]]);
- assert.equal(report.counts.unreachable,0);
+ assert.equal(report.counts.unreachable,4);
+ assert.deepEqual(report.unreachablePropositionIds,["p3","p4","p5","p6"]);
 });

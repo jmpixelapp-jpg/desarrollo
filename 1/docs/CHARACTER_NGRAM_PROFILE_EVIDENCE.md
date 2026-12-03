@@ -150,3 +150,27 @@ La fábrica `createCharacterNgramProfileJsonScorer` recibe el artefacto privado 
 - [Integración transversal #47224346554](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47224346554): **5.872/5.872 PASS**, cero fallos.
 
 La prueba cubre artefacto exacto, hash alterado, JSON privado y varios fragmentos en una misma sesión.
+
+
+## Consumo del perfil persistido desde el runtime multiplataforma
+
+Al ejecutar el entrenamiento privado en el equipo del propietario, la salida predeterminada del entrenador queda en:
+
+`1/data/external-corpus/acquired/trained-models/character-ngram-profile-YYYY-MM-DD.json`
+
+El manifiesto se coloca en `acquired/training-manifests/`; el entrenador deriva de esa carpeta `acquired/trained-models/`. Si se especifica `-OutputRoot`, el perfil queda bajo `<OutputRoot>/trained-models/`. Estas rutas están fuera de los archivos versionados o dentro del directorio `acquired/` excluido de Git.
+
+El resultado JSON de `npm run prepare:and:train:external-profiles --prefix 1` contiene `training.modelSha256` y el comando de entrenamiento directo contiene `modelSha256`. El consumidor debe conservar ese digest como recibo junto con la identidad del manifiesto; no calcular un digest nuevo y tratarlo como una prueba de procedencia.
+
+En Electron/Node, leer el artefacto en el proceso con permisos de archivo y pasar la cadena original:
+```ts
+const profileJson = await readFile(privateProfilePath, "utf8");
+const scorer = createCharacterNgramProfileJsonScorer({
+  profileJson,
+  profileSha256: trainingReceipt.modelSha256
+});
+if (scorer.status !== "ready") return scorer;
+// Reutilizar scorer.scoreBlock(...) para cada párrafo editado.
+```
+
+En navegador, el consumidor puede aceptar un `File` local y usar `await file.text()`; la fábrica recibe esa cadena y el digest guardado con el recibo. El módulo de runtime no necesita `node:fs`, no consulta servicios externos ni modifica el artefacto. No exponer el perfil, el recibo, las puntuaciones ni los n-gramas derivados en telemetría pública; mantenerlos privados y liberar la sesión cuando se descarte el manuscrito.

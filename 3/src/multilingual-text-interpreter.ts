@@ -18,7 +18,7 @@ export interface TextInterpretationFinding {
 }
 export interface PredicateCandidateFinding {
  readonly id:string;
- readonly language:"es"|"pt";
+ readonly language:InterpreterLanguage;
  readonly sentenceEvidence:TextEvidence;
  readonly predicateEvidence:TextEvidence;
  readonly classification:"finite-verb-candidate"|"modal-auxiliary-candidate";
@@ -29,7 +29,7 @@ export interface PredicateCandidateFinding {
 }
 export interface ModalConstructionFinding {
  readonly id:string;
- readonly language:"es"|"pt";
+ readonly language:InterpreterLanguage;
  readonly sentenceEvidence:TextEvidence;
  readonly modalityEvidence:TextEvidence;
  readonly predicateEvidence:TextEvidence;
@@ -43,7 +43,7 @@ export interface ModalConstructionFinding {
 }
 export interface PropositionCandidateFinding {
  readonly id:string;
- readonly language:"es"|"pt";
+ readonly language:InterpreterLanguage;
  readonly sentenceEvidence:TextEvidence;
  readonly predicateEvidence:TextEvidence;
  readonly predicateKind:"lexical-finite-candidate"|"modal-infinitive-candidate"|"unresolved";

@@ -42,7 +42,7 @@ test("el importador individual bloquea destinos versionados y permite carpetas p
   const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const repositoryRoot = path.resolve(projectDirectory, "..");
   const base = [
-    "--input=" + path.join(os.tmpdir(), "fixture-train.tsv"),
+    "--input=" + path.join(os.tmpdir(), "common-voice-fixture", "train.tsv"),
     "--language=es",
     "--dataset-id=cmu5kitx700pemi073feoiqqu",
     "--locale=es",
@@ -74,10 +74,10 @@ test("el importador individual bloquea destinos versionados y permite carpetas p
   ]);
   assert.equal(allowedExternal.outputDirectory, path.join(os.tmpdir(), "private-common-voice-output"));
 
-  const { input } = await createOptions(await mkdtemp(path.join(os.tmpdir(), "common-voice-forged-options-")), "train.tsv");
+  const forgedInput = path.join(os.tmpdir(), "forged-common-voice", "train.tsv");
   const forgedOptions = {
     ...parseOptions([...base, "--output-dir=" + path.join(os.tmpdir(), "forged-private-cv-output")]),
-    inputPath: input,
+    inputPath: forgedInput,
     outputDirectory: repositoryRoot
   };
   await assert.rejects(importCommonVoice(forgedOptions), /fuera del repositorio|excluido de Git/u);

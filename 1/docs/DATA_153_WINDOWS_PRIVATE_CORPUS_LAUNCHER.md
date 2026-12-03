@@ -108,3 +108,6 @@ El workflow Windows añade una regresión con `-OutputRoot` igual a la raíz del
 El CLI individual `import-common-voice-transcripts.mjs` valida ahora `--output-dir` contra el mismo límite de privacidad que el importador por lotes y el lanzador PowerShell. Se rechaza la raíz del repositorio, cualquier subcarpeta versionada y ubicaciones de borradores; se permiten la carpeta `1/data/external-corpus/acquired/` y destinos fuera del repositorio. La validación se aplica tanto en `parseOptions()` como al entrar a `importCommonVoice()`, para bloquear objetos de opciones construidos manualmente.
 
 El workflow Windows conserva la prueba de rechazos antes de npm/import. El proceso PowerShell hijo devuelve intencionadamente código 1 al rechazar la ruta; el test ahora limpia `LASTEXITCODE` después de verificar ambos rechazos, para que el paso de GitHub Actions no herede falsamente el código esperado del hijo.
+
+
+La regresión del CLI individual usa un nombre de archivo de entrada admitido (`train.tsv`) y no crea directorios temporales innecesarios; también verifica el guard de runtime con un objeto de opciones construido manualmente.

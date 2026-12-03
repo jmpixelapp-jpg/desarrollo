@@ -30,13 +30,31 @@ test("inglés conserva texto y offsets absolutos",()=>{
   assert.ok(r.segments.some((p)=>p.kind==="whitespace")); assert.ok(r.segments.some((p)=>p.kind==="punctuation"));
   for(const p of r.segments) assert.equal(p.text,text.slice(p.startUtf16-40,p.endUtf16-40));
 });
-test("chino y japonés se segmentan sin espacios ASCII",()=>{
-  for(const [text,languageTag] of [["你好，世界。","zh-Hans"],["私はAIを使います。","ja-JP"]]){
-    const r=segmentLanguageText(base({text,languageTag})); assert.equal(r.status,"complete");
-    assert.ok(r.segments.some((p)=>p.isWordLike===true)); assert.equal(r.segments.map((p)=>p.text).join(""),text);
-    assert.equal(r.segmenter,"ECMAScript Intl.Segmenter");
+test("CJK y tailandés requieren diccionario propio y no delegan en ICU/CLDR", () => {
+  const samples = [
+    { languageTag: "zh-Hans", text: "你好，世界。" },
+    { languageTag: "ja-JP", text: "私はAIを使います。" },
+    { languageTag: "th-TH", text: "ภาษาไทยไม่มีช่องว่าง" }
+  ];
+  for (const sample of samples) {
+    const result = segmentLanguageText(base({
+      blockId: sample.languageTag,
+      text: sample.text,
+      languageTag: sample.languageTag,
+      granularity: "word"
+    }));
+    assert.equal(result.status, "partial", sample.languageTag + ": no lexical boundaries guessed");
+    assert.equal(result.segmenter, "project-owned", sample.languageTag + ": no host segmenter");
+    assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")),
+      sample.languageTag + ": explicit first-party dictionary gate");
+    assert.ok(result.segments.some(piece => piece.kind === "other"),
+      sample.languageTag + ": unknown lexical run preserved");
+    assert.equal(result.segments.some(piece => piece.kind === "word"), false,
+      sample.languageTag + ": no fabricated lexical tokens");
+    assert.equal(result.segments.map(piece => piece.text).join(""), sample.text);
   }
 });
+
 test("sin ICU ni léxico aprobado, zh/ja/th conservan secuencias como other y devuelven partial", () => {
   const samples = [
     { languageTag: "zh-Hans", text: "你好，世界。" },
@@ -53,10 +71,10 @@ test("sin ICU ni léxico aprobado, zh/ja/th conservan secuencias como other y de
         granularity: "word"
       }));
       assert.equal(result.engineVersion, LANGUAGE_SEGMENTATION_ENGINE_VERSION);
-      assert.equal(result.engineVersion, "0.4.5");
+      assert.equal(result.engineVersion, "0.4.6");
       assert.equal(result.status, "partial", sample.languageTag + ": no lexical boundaries guessed");
       assert.equal(result.segmenter, "project-owned", sample.languageTag + ": host segmenter not used");
-      assert.ok(result.warnings.some(warning => warning.includes("no hay ICU/CLDR")),
+      assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")),
         sample.languageTag + ": explicit limitation warning");
       assert.ok(result.segments.some(piece => piece.kind === "other"),
         sample.languageTag + ": unknown lexical sequence preserved as other");
@@ -92,7 +110,7 @@ test("sin ICU, la puntuación CJK y los números tailandeses aislados no fuerzan
       assert.equal(result.segments.map(piece => piece.text).join(""), sample.text);
       assert.equal(result.segments.some(piece => piece.kind === "word" || piece.kind === "other"), false,
         sample.languageTag + ": punctuation is not an unknown word");
-      assert.equal(result.warnings.some(warning => warning.includes("no hay ICU/CLDR")), false);
+      assert.equal(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")), false);
     }
   });
 });
@@ -167,58 +185,34 @@ test("no altera la fuente y devuelve estructuras inmutables",()=>{
   assert.equal(input.text,original); assert.equal(r.status,"complete"); assert.ok(Object.isFrozen(r)&&Object.isFrozen(r.segments));
   assert.ok(r.segments.every((p)=>Object.isFrozen(p))); assert.ok(Object.isFrozen(r.locales));
 });
-test("expone la dependencia ICU/CLDR y el alcance no morfológico",()=>{
-  const r=segmentLanguageText(base({languageTag:"th-TH",text:"ภาษาไทย"}));
-  assert.equal(r.status,"complete"); assert.ok(r.warnings.some((w)=>w.includes("ICU/CLDR")));
-  assert.ok(r.limitations.some((x)=>x.includes("morfológico"))); assert.equal(DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS,50_000);
+test("declara el requisito de léxico propio para palabras CJK y tailandesas", () => {
+  const result = segmentLanguageText(base({ text: "ภาษาไทย", languageTag: "th-TH" }));
+  assert.equal(result.status, "partial");
+  assert.equal(result.segmenter, "project-owned");
+  assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")));
+  assert.ok(result.limitations.some(item => item.includes("morfológico")));
+  assert.equal(DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS, 50_000);
 });
 
-test("convierte errores de supportedLocalesOf en unavailable sin lanzar excepciones", () => {
-  class BrokenLocaleSupport {
-    static supportedLocalesOf() { throw new Error("host locale registry unavailable"); }
+test("la segmentación CJK/Thai ignora implementaciones host de Intl.Segmenter", () => {
+  class HostSegmenterMustNotRun {
+    static supportedLocalesOf() { throw new Error("host ICU must not be called"); }
   }
-  const result = withIntlSegmenterOverride(BrokenLocaleSupport, () =>
-    segmentLanguageText(base({ text: "你好", languageTag: "zh-Hans" }))
-  );
-  assert.equal(result.status, "unavailable");
-  assert.equal(result.error.code, "locale-support-check-failed");
-  assert.deepEqual(result.segments, []);
+  for (const sample of [
+    { languageTag: "zh-Hans", text: "你好世界。" },
+    { languageTag: "ja-JP", text: "私は本を読む。" },
+    { languageTag: "th-TH", text: "ภาษาไทยไม่มีช่องว่าง" }
+  ]) {
+    const result = withIntlSegmenterOverride(HostSegmenterMustNotRun, () =>
+      segmentLanguageText(base({ text: sample.text, languageTag: sample.languageTag }))
+    );
+    assert.equal(result.status, "partial", sample.languageTag);
+    assert.equal(result.segmenter, "project-owned", sample.languageTag);
+    assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")),
+      sample.languageTag + ": host implementation was not used");
+    assert.equal(result.segments.map(piece => piece.text).join(""), sample.text);
+  }
 });
-
-test("convierte errores de resolvedOptions en unavailable sin filtrar la excepción", () => {
-  class BrokenLocaleResolution {
-    static supportedLocalesOf(locales) { return locales; }
-    resolvedOptions() { throw new Error("host locale resolution unavailable"); }
-  }
-  const result = withIntlSegmenterOverride(BrokenLocaleResolution, () =>
-    segmentLanguageText(base({ text: "私は本を読む", languageTag: "ja-JP" }))
-  );
-  assert.equal(result.status, "unavailable");
-  assert.equal(result.error.code, "segmenter-resolution-failed");
-  assert.deepEqual(result.segments, []);
-});
-
-test("rechaza respuestas inválidas del registro ICU y del locale resuelto", () => {
-  class InvalidLocaleSupport {
-    static supportedLocalesOf() { return null; }
-  }
-  const supportResult = withIntlSegmenterOverride(InvalidLocaleSupport, () =>
-    segmentLanguageText(base({ text: "ภาษาไทย", languageTag: "th-TH" }))
-  );
-  assert.equal(supportResult.status, "unavailable");
-  assert.equal(supportResult.error.code, "locale-support-check-invalid");
-
-  class InvalidLocaleResolution {
-    static supportedLocalesOf(locales) { return locales; }
-    resolvedOptions() { return { locale: " " }; }
-  }
-  const resolutionResult = withIntlSegmenterOverride(InvalidLocaleResolution, () =>
-    segmentLanguageText(base({ text: "ภาษาไทย", languageTag: "th-TH" }))
-  );
-  assert.equal(resolutionResult.status, "unavailable");
-  assert.equal(resolutionResult.error.code, "segmenter-resolution-invalid");
-});
-
 
 test("rechaza tags BCP 47 grandfathered y private-use-only con razones explícitas",()=>{
   const privateOnly=segmentLanguageText(base({languageTag:"x-local-book",text:"hello"}));
@@ -349,7 +343,7 @@ test("el motor propio de oración separa CJK sin requerir espacios", () => {
   }
 });
 
-test("texto mixto informa uso híbrido cuando solo CJK necesita ICU/CLDR para palabras", () => {
+test("texto mixto conserva parcialidad CJK sin delegar palabras al host", () => {
   const left = "Hello world. ";
   const right = "你好世界。";
   const text = left + right;
@@ -363,11 +357,12 @@ test("texto mixto informa uso híbrido cuando solo CJK necesita ICU/CLDR para pa
       { startUtf16: offset + left.length, endUtf16: offset + text.length, languageTag: "zh-Hans" }
     ]
   }));
-  assert.equal(result.status, "complete");
-  assert.equal(result.segmenter, "project-owned+ECMAScript Intl.Segmenter");
+  assert.equal(result.status, "partial");
+  assert.equal(result.segmenter, "project-owned");
   assert.deepEqual(result.locales.map(locale => locale.requestedTag), ["en", "zh-Hans"]);
   assert.equal(result.segments.map(piece => piece.text).join(""), text);
-  assert.ok(result.segments.some(piece => piece.startUtf16 >= offset + left.length && piece.languageTag === "zh-Hans"));
+  assert.ok(result.segments.some(piece => piece.kind === "other" && piece.languageTag === "zh-Hans"));
+  assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")));
 });
 
 test("grafemas language-neutral siguen disponibles sin declarar locale y usan motor propio", () => {

@@ -20,3 +20,29 @@ test("rejects concordance with evidence outside snapshot",()=>{const x=input();x
 test("retains operator pair count",()=>{const x=input();x.propositionFrames.propositions[0].operatorPairs=[{id:"op1"}];x.propositionFrames.counts.operatorPairs=1;const r=buildMultilingualDocumentInterpretationLedger(x);assert.equal(r.counts.operatorPairs,1);});
 test("keeps synthetic provenance visible in aggregate counts",()=>{const r=buildMultilingualDocumentInterpretationLedger(input());assert.equal(r.counts.syntheticEntityMentions,1);assert.equal(r.counts.humanAuthoredEntityMentions,0);});
 test("does not invent event participants when none are annotated",()=>{const r=buildMultilingualDocumentInterpretationLedger(input());assert.equal(r.propositions[0].eventParticipants.length,0);});
+
+test("rejects entity aggregate counts that disagree with source rows",()=>{
+ const x=input();x.entities.counts.mentions=2;
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores o identificadores/);
+});
+test("rejects duplicate entity mention identifiers at ledger boundary",()=>{
+ const x=input();x.entities.propositionEntityLinks.push({...x.entities.propositionEntityLinks[0],entityId:"e2"});
+ x.entities.counts.mentions=2;x.entities.counts.entities=2;x.entities.counts.syntheticMentions=2;
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores o identificadores/);
+});
+test("rejects operator aggregate counts that disagree with proposition rows",()=>{
+ const x=input();x.propositionFrames.propositions[0].operatorPairs=[{id:"op1"}];
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores de marcos/);
+});
+test("rejects event participant aggregate counts that disagree with source rows",()=>{
+ const x=input();x.eventParticipants.counts.links=1;
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores de participantes/);
+});
+test("rejects concordance aggregate counts that disagree with source rows",()=>{
+ const x=input();x.concordance.counts.concordances=1;
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores de concordancia/);
+});
+test("rejects duplicate clause relation identifiers before ledger composition",()=>{
+ const x=input();x.clauseGraph.relations=[{relationId:"r1"},{relationId:"r1"}];
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/identificadores de relaciones/);
+});

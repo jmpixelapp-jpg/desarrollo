@@ -54,7 +54,7 @@ test("cue links remain stable when overlapping proposition scopes arrive in a di
 
 
 test("does not promote cross-category ambiguous puede to a negation-modality combination",()=>{
- const s=snap("Ana no debe venir.");
+ const s=snap("Ana no puede venir.");
  const r=auditMultilingualPropositionOperators({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:ev(s,0,s.text.length)}]});
  assert.equal(r.pairs.length,0);
  assert.equal(r.counts.negationOnly,1);

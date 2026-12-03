@@ -89,6 +89,7 @@ const INFINITIVES:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Obje
 });
 const WORD=/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu;
 const DO_SUPPORT:ReadonlySet<string>=new Set(["do","does","did"]);
+const ENGLISH_PERFECT_PARTICIPLES:ReadonlySet<string>=new Set(["been","become","come","done","found","gone","known","led","left","made","read","said","seen","spoken","stopped","taken","thought","used","written"]);
 const NEGATORS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
  en:new Set(["not","never"]),
  es:new Set(["no","nunca","jamás"]),
@@ -139,7 +140,8 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
      explanation:"Se reconoce un auxiliar do/does/did con un infinitivo enumerado; el infinitivo se conserva como candidato de predicado sin inferir estructura argumental.",
      limitations:Object.freeze(["La regla cubre solo do/does/did seguidos de un infinitivo enumerado, con not opcional entre ambos.","No resuelve preguntas, énfasis, elipsis ni todas las construcciones auxiliares del inglés."])}));
    }
-   if(VERBS[language].has(current.value)){
+   const perfectAuxiliary=language==="en"&&["has","have","had"].includes(current.value)&&!!tokens[i+1]&&ENGLISH_PERFECT_PARTICIPLES.has(tokens[i+1]!.value);
+   if(VERBS[language].has(current.value)&&!perfectAuxiliary){
     predicateCandidates.push(Object.freeze({id:language+":predicate:"+current.start+":"+current.end,language,
      sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),predicateEvidence:evidence(snapshot,current.start,current.end),
      classification:modalConstruction?"modal-auxiliary-candidate":"finite-verb-candidate",status:"candidate",

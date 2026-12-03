@@ -112,7 +112,9 @@ function validLength(value: unknown, minimum = 1): value is number {
 }
 
 function unique(values: readonly string[]): string[] {
-  return [...new Set(values)].sort();
+  // Runtime manifests are untrusted: malformed non-string values must not make
+  // default Array#sort throw while validation is collecting rejection reasons.
+  return [...new Set(values)].filter((value): value is string => typeof value === "string").sort();
 }
 
 // Genre labels are compared after Unicode canonical normalization and

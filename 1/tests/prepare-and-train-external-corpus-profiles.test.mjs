@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -9,6 +9,7 @@ import {
 import {
   prepareAndTrainExternalCorpusProfiles
 } from "../scripts/prepare-and-train-external-corpus-profiles.mjs";
+import { importCommonVoice, parseOptions as parseCommonVoiceOptions } from "../scripts/import-common-voice-transcripts.mjs";
 
 test("adquiere, audita, verifica y entrena perfiles de los 30 idiomas sin guardar frases en el modelo", async () => {
   const outputRoot = await mkdtemp(path.join(os.tmpdir(), "external-profile-pipeline-"));
@@ -217,3 +218,113 @@ test("el modo dry-run no crea ni entrena perfiles", async () => {
   assert.equal(result.quality, null);
   assert.equal(trainingCalls, 0);
 });
+
+test("combina Tatoeba 30/30 y Common Voice Tamil/Urdu en manifiesto y perfil sin perder procedencia", async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "external-profile-tatoeba-common-voice-"));
+  const capturedAt = "2026-12-03T15:00:00.000Z";
+  const options = parsePreparationOptions([
+    "--output-root=" + outputRoot,
+    "--languages=all",
+    "--max-per-language=1",
+    "--page-size=10",
+    "--delay-ms=0",
+    "--cc0-only"
+  ]);
+  const commonVoiceRows = [
+    { language: "ta", sentence: "இன்று காலை காற்று மெதுவாக வீசியது." },
+    { language: "ur", sentence: "آج صبح ہوا آہستہ آہستہ چل رہی تھی۔" }
+  ];
+  let sentenceId = 995000;
+
+  try {
+    for (const item of commonVoiceRows) {
+      const input = path.join(outputRoot, item.language + "-train.tsv");
+      const header = "client_id\tpath\tsentence\tup_votes\tdown_votes\tage\tgender\taccents\tlocale";
+      const row = [
+        "private-speaker-" + item.language,
+        "clips/private-" + item.language + ".mp3",
+        JSON.stringify(item.sentence),
+        "3", "0", "twenties", "female", "regional-accent", item.language
+      ].join("\t");
+      await writeFile(input, header + "\n" + row + "\n", "utf8");
+      const importOptions = parseCommonVoiceOptions([
+        "--input=" + input,
+        "--language=" + item.language,
+        "--locale=" + item.language,
+        "--release=27.0",
+        "--license=CC0-1.0",
+        "--captured-at=" + capturedAt,
+        "--max-records=10",
+        "--output-dir=" + options.commonVoiceDirectory
+      ]);
+      await importCommonVoice(importOptions);
+    }
+
+    const result = await prepareAndTrainExternalCorpusProfiles(options, {
+      capturedAt,
+      fetchImpl: async (input) => {
+        const language = new URL(input).searchParams.get("lang");
+        const id = sentenceId++;
+        return {
+          ok: true,
+          json: async () => ({
+            data: [{
+              id,
+              text: "Tatoeba pipeline fixture " + language + " " + id + ".",
+              lang: language,
+              license: "CC0 1.0",
+              owner: "pipeline-fixture",
+              is_unapproved: false
+            }],
+            paging: { has_next: false }
+          })
+        };
+      }
+    });
+
+    assert.equal(result.status, "prepared-and-trained");
+    assert.equal(result.preparation.acquisition.totalRecords, 30);
+    assert.equal(result.preparation.acquisition.languagesWithData, 30);
+    assert.equal(result.preparation.audit.status, "pass");
+    assert.equal(result.preparation.audit.issueCount, 0);
+    assert.equal(result.preparation.manifest.status, "ready");
+    assert.equal(result.preparation.manifest.totalRecords, 32);
+    assert.equal(result.preparation.reader.recordsRead, 32);
+    assert.equal(result.quality.status, "analyzed");
+    assert.equal(result.quality.recordsAnalyzed, 32);
+    assert.equal(result.coverage.full30LanguageCoverage, true);
+
+    assert.equal(result.training.readerRecordsVerified, 32);
+    assert.equal(result.training.recordsUsedForTraining, 32);
+    assert.deepEqual(result.training.recordsBySource, {
+      "mozilla-common-voice": 2,
+      tatoeba: 30
+    });
+    assert.equal(result.training.recordsByLanguage.ta, 2);
+    assert.equal(result.training.recordsByLanguage.ur, 2);
+    assert.equal(result.training.modelSha256.length, 64);
+
+    const modelText = await readFile(result.training.outputPath, "utf8");
+    const model = JSON.parse(modelText);
+    assert.equal(model.totalRecords, 32);
+    assert.equal(model.languageCount, 30);
+    assert.deepEqual(
+      model.languages.find((item) => item.languageBase === "ta").sources,
+      ["mozilla-common-voice", "tatoeba"]
+    );
+    assert.deepEqual(
+      model.languages.find((item) => item.languageBase === "ur").sources,
+      ["mozilla-common-voice", "tatoeba"]
+    );
+    assert.equal(modelText.includes(commonVoiceRows[0].sentence), false);
+    assert.equal(modelText.includes(commonVoiceRows[1].sentence), false);
+    assert.equal(modelText.includes("Tatoeba pipeline fixture"), false);
+
+    const manifestText = await readFile(result.preparation.manifest.path, "utf8");
+    assert.equal(manifestText.includes(commonVoiceRows[0].sentence), false);
+    assert.equal(manifestText.includes(commonVoiceRows[1].sentence), false);
+  } finally {
+    await rm(outputRoot, { recursive: true, force: true });
+  }
+});
+

@@ -6,7 +6,7 @@
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 
-export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.2" as const;
+export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.3" as const;
 export const MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_PUNCTUATION_SIGNALS = 50_000;
 
@@ -367,12 +367,70 @@ function isGroupingSeparator(text: string, offset: number, selected: LanguagePun
   const char = codePointAt(text, offset);
   return selected.groupingSeparators.includes(char) && isBetweenNumbers(text, offset);
 }
+const MAX_ABBREVIATION_CANONICAL_SCAN_UTF16 = 64;
+
+function canonicalAbbreviationForm(value: string): string {
+  return value.normalize("NFC").toLowerCase().normalize("NFC");
+}
+
+/**
+ * Finds a canonically equivalent spelling around the exact period being
+ * classified. The bounded code-point scan tolerates decomposed combining marks
+ * while all reported offsets continue to address the untouched source string.
+ */
+function canonicalAbbreviationRange(
+  text: string,
+  periodOffset: number,
+  abbreviation: string,
+  punctuationOffset: number
+): { readonly start: number; readonly end: number } | null {
+  const expectedPrefix = canonicalAbbreviationForm(abbreviation.slice(0, punctuationOffset));
+  const expectedSuffix = canonicalAbbreviationForm(abbreviation.slice(punctuationOffset + 1));
+  const suffixStart = periodOffset + 1;
+  let start = periodOffset;
+
+  while (start >= 0 && periodOffset - start <= MAX_ABBREVIATION_CANONICAL_SCAN_UTF16) {
+    if (canonicalAbbreviationForm(text.slice(start, periodOffset)) === expectedPrefix) {
+      let end = suffixStart;
+      if (expectedSuffix.length > 0) {
+        let cursor = suffixStart;
+        let suffixMatched = false;
+        while (cursor < text.length && cursor - suffixStart < MAX_ABBREVIATION_CANONICAL_SCAN_UTF16) {
+          const next = codePointAt(text, cursor);
+          if (next.length === 0) break;
+          cursor += next.length;
+          if (canonicalAbbreviationForm(text.slice(suffixStart, cursor)) === expectedSuffix) {
+            end = cursor;
+            suffixMatched = true;
+            break;
+          }
+        }
+        if (!suffixMatched) {
+          if (start === 0) break;
+          start = previousCodePointStart(text, start);
+          continue;
+        }
+      }
+
+      if (hasAbbreviationBoundaryBefore(text, start) && hasAbbreviationBoundaryAfter(text, end)) {
+        return Object.freeze({ start, end });
+      }
+    }
+
+    if (start === 0) break;
+    start = previousCodePointStart(text, start);
+  }
+  return null;
+}
+
 function abbreviationAt(text: string, offset: number, selected: LanguagePunctuationPolicy): string | null {
   if (selected.abbreviations.length === 0) return null;
 
   // Match only declared abbreviation shapes. This keeps the scan bounded and
   // supports internal punctuation (e.g. Hebrew gershayim) and numeral markers
   // (e.g. Spanish/Portuguese "nº") without normalizing or rewriting the source.
+  // The exact path remains the fast path; NFC-equivalent matching is a bounded
+  // fallback for source text that uses decomposed combining marks.
   for (const abbreviation of selected.abbreviations) {
     const normalized = abbreviation.toLowerCase();
     const punctuationOffsets: number[] = [];
@@ -385,12 +443,13 @@ function abbreviationAt(text: string, offset: number, selected: LanguagePunctuat
     for (const punctuationOffset of punctuationOffsets) {
       const start = offset - punctuationOffset;
       const end = start + normalized.length;
-      if (start < 0 || end > text.length) continue;
-      if (text.slice(start, end).toLowerCase() !== normalized) continue;
+      if (start >= 0 && end <= text.length && text.slice(start, end).toLowerCase() === normalized &&
+          hasAbbreviationBoundaryBefore(text, start) && hasAbbreviationBoundaryAfter(text, end)) {
+        return abbreviation;
+      }
 
-      if (!hasAbbreviationBoundaryBefore(text, start)) continue;
-      if (!hasAbbreviationBoundaryAfter(text, end)) continue;
-      return abbreviation;
+      const canonicalRange = canonicalAbbreviationRange(text, offset, normalized, punctuationOffset);
+      if (canonicalRange !== null) return abbreviation;
     }
   }
   return null;

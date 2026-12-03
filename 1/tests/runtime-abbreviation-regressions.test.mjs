@@ -102,3 +102,42 @@ for (const sample of samplesWithAbbreviations) {
       sample.tag + ": exact reconstruction");
   });
 }
+
+
+test("RUNTIME public API suppresses a decomposed Unicode abbreviation without rewriting its source", () => {
+  const prefix = "🧭 ";
+  const body = "Consulte el nu\\u0301m. 12 antes de continuar. Después se confirma.";
+  const text = prefix + body;
+  const result = processLanguageDocument({
+    projectId: "runtime-abbreviation-nfc",
+    documentId: "spanish-decomposed-abbreviation",
+    revision: 1,
+    fileName: "abbreviation-nfc.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "es"
+  });
+
+  assert.equal(result.status, "complete", result.error?.message ?? result.warnings?.join("; "));
+  assert.equal(result.source.reconstructionExact, true);
+  assert.equal(result.document.text, text);
+
+  const abbreviationStart = text.indexOf("nu\\u0301m");
+  const periodOffset = abbreviationStart + "nu\\u0301m".length;
+  const period = result.punctuationProfiles[0].analysis.signals.find(
+    signal => signal.startUtf16 === periodOffset
+  );
+  assert.ok(period);
+  assert.equal(period.kind, "pause-or-abbreviation");
+  assert.equal(period.suppressionReason, "known-abbreviation");
+  assert.equal(period.sentenceBoundaryCandidate, false);
+
+  const sentences = result.segmentation.sentence.segments;
+  assert.equal(result.segmentation.sentence.status, "complete");
+  assert.equal(sentences.length, 2, "solo los dos finales de oración reales deben separar el texto");
+  assert.ok(sentences[0].text.includes("nu\\u0301m. 12"), "la abreviatura y su continuación permanecen juntas");
+  assert.equal(sentences[1].text, "Después se confirma.");
+  assert.equal(sentences.map(sentence => sentence.text).join(""), text);
+  for (const signal of result.punctuationProfiles[0].analysis.signals) {
+    assert.equal(signal.text, text.slice(signal.startUtf16, signal.endUtf16));
+  }
+});

@@ -352,6 +352,28 @@ test("suppresses every declared first-party abbreviation candidate across the 30
 });
 
 
+test("reconoce abreviaturas Unicode en forma descompuesta sin cambiar los offsets de origen", () => {
+  const startUtf16 = 37;
+  const text = "Consulte el nu\\u0301m. 12 antes de continuar. Después.";
+  const result = analyze("es", text, startUtf16);
+  assert.equal(result.status, "complete");
+
+  const abbreviationStart = text.indexOf("nu\\u0301m");
+  const periodOffset = startUtf16 + abbreviationStart + "nu\\u0301m".length;
+  const period = result.signals.find(signal => signal.startUtf16 === periodOffset);
+  assert.ok(period, "el punto original debe seguir teniendo su span");
+  assert.equal(period.text, ".");
+  assert.equal(period.kind, "pause-or-abbreviation");
+  assert.equal(period.sentenceBoundaryCandidate, false);
+  assert.equal(period.suppressionReason, "known-abbreviation");
+
+  for (const signal of result.signals) {
+    assert.equal(signal.text, text.slice(signal.startUtf16 - startUtf16, signal.endUtf16 - startUtf16),
+      "la señal conserva el fragmento literal y los offsets UTF-16 originales");
+  }
+});
+
+
 test("does not recognize declared abbreviations when embedded in a longer word", () => {
   const policiesWithAbbreviations = LANGUAGE_PUNCTUATION_POLICIES.filter(policy => policy.abbreviations.length > 0);
   let checkedContexts = 0;

@@ -245,8 +245,9 @@ test("rechaza la variante solicitada cuando no está en el manifiesto del paquet
 });
 
 
-test("rechaza un recurso sobredimensionado antes de crear su copia defensiva", async () => {
+test("rechaza la longitud real sobredimensionada aunque byteLength esté falseado", async () => {
   const oversized = new Uint8Array(MAX_APPROVED_LEXICON_PACKAGE_BYTES + 1);
+  Object.defineProperty(oversized, "byteLength", { value: 1 });
   const item = resource("de-DE", oversized);
   const result = await loadApprovedLanguageLexiconFromPackage(input(
     packageManifest([item]),

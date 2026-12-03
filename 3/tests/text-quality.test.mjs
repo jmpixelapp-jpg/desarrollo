@@ -453,10 +453,41 @@ test("rejects malformed identity and revision values", () => {
 
 test("adapter advertises only executable built-in capabilities and validates known requests", () => {
   assert.deepEqual(literaryQualityAdapter.getCapabilities(), [
-    "text-quality", "style-metrics", "narrative-entity-recurrence", "narrative-assertion-recurrence",
-    "narrative-perspective-audit", "character-motivation-audit", "character-action-audit", "character-knowledge-audit", "character-memory-audit", "character-dialogue-audit", "conversation-flow-audit", "dialogue-quality-audit", "character-conflict-interaction-audit", "character-consequence-propagation-audit", "character-narrative-agency-audit", "character-goal-decision-audit", "narrative-context-gap-audit",, "narrative-exposition-audit", "narrative-preparation-audit", "narrative-subplot-audit", "narrative-rhythm-audit", "narrative-conflict-audit", "narrative-thread-impact-audit" "character-development-audit", "narrative-open-thread-findings", "editorial-prioritized-report", "editorial-analysis-workflow", "narrative-global-coherence-audit", "multilingual-document-understanding", "multilingual-document-understanding-batch"
-  ]);
-  assert.ok(literaryQualityAdapter.getCapabilities().includes("character-development-audit"));
+    "text-quality",
+    "style-metrics",
+    "narrative-entity-recurrence",
+    "narrative-assertion-recurrence",
+    "narrative-perspective-audit",
+    "narrative-relationship-audit",
+    "narrative-timeline-audit",
+    "character-motivation-audit",
+    "character-action-audit",
+    "character-knowledge-audit",
+    "character-memory-audit",
+    "character-relationship-audit",
+    "character-development-audit",
+    "character-dialogue-audit",
+    "dialogue-quality-audit",
+    "conversation-flow-audit",
+    "narrative-exposition-audit",
+    "narrative-context-gap-audit",
+    "narrative-preparation-audit",
+    "narrative-subplot-audit",
+    "narrative-causality-audit",
+    "narrative-rhythm-audit",
+    "narrative-conflict-audit",
+    "character-narrative-agency-audit",
+    "character-goal-decision-audit",
+    "character-conflict-interaction-audit",
+    "character-consequence-propagation-audit",
+    "narrative-thread-impact-audit",
+    "narrative-open-thread-findings",
+    "editorial-prioritized-report",
+    "editorial-analysis-workflow",
+    "narrative-global-coherence-audit",
+    "multilingual-document-understanding",
+    "multilingual-document-understanding-batch",
+  ]);  assert.ok(literaryQualityAdapter.getCapabilities().includes("character-development-audit"));
   assert.ok(literaryQualityAdapter.getCapabilities().includes("character-motivation-audit"));
   assert.ok(literaryQualityAdapter.getCapabilities().includes("character-action-audit"));
   assert.ok(literaryQualityAdapter.getCapabilities().includes("character-knowledge-audit"));

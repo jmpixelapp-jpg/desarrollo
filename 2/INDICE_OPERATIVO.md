@@ -1,3 +1,13 @@
+## DATA-133 — 97 explicadores originales de ecología urbana (3 de diciembre de 2026)
+
+- Lote en 30 idiomas/97 tags: 97 escritos distintos, tres párrafos, 97 IDs y procedencia IA/no gold.
+- Preparador: `npm --prefix 2 run prepare:original-urban-ecology-explainers-97`; prueba específica: `tests/original-urban-ecology-explainers-97.test.mjs`.
+- Deduplicación contra DATA-30 y DATA-92–107; ejecución de `acquireSourceText` en los 97 registros.
+- Minería CJK ampliada: 428 textos (zh 292, ja 68, th 68), train/holdout y sin auto-inserción léxica. CI de esta rama pendiente.
+- Ficha: `docs/DATA_133_ORIGINAL_URBAN_ECOLOGY_EXPLAINERS_97.md`.
+
+---
+
 ## Entrega verificada DATA-105 — 3 de diciembre de 2026
 
 - 97/97 escritos procesados por `acquireSourceText`; 0 parciales y 0 discrepancias de script/dirección.

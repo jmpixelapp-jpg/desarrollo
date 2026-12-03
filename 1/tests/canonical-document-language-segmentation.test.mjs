@@ -415,6 +415,7 @@ function approvedLexiconEntry({ languageTag, variantTag, lemma, id }) {
 test("segmentación canónica usa el léxico aprobado y mantiene la cobertura UTF-16", () => {
   const text = "我喜欢人工智能。";
   const document = buildDocument(text);
+  const textBlocks = terminalTextNodes(document);
   const approvedLexiconEntries = [
     approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "我", id: "zh-canonical-wo" }),
     approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "喜欢", id: "zh-canonical-xihuan" }),

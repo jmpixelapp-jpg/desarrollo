@@ -118,3 +118,65 @@ test("regional expansion adds all 47 remaining variant tags as original unreview
   assert.equal(manifest.thirdPartyMaterialIncluded, false);
   assert.equal(manifest.verifiedRealWorldCorpusContribution, 0);
 });
+
+
+test("the combined authored seed datasets cover all 30 base languages and 97 target variant tags without identity or mapping collisions", () => {
+  const readJsonl = (path) => readFileSync(new URL(path, import.meta.url), "utf8")
+    .trimEnd().split("\\n").map((line) => JSON.parse(line));
+  const baseRecords = [
+    ...readJsonl("../data/corpus-original-seed-30/corpus.jsonl"),
+    ...readJsonl("../data/corpus-original-seed-30/expansion-60.jsonl")
+  ];
+  const regionalRecords = [
+    ...readJsonl("../data/corpus-original-seed-30/regional-expansion-20.jsonl"),
+    ...readJsonl("../data/corpus-original-seed-30/regional-expansion-47.jsonl")
+  ];
+  const allRecords = [...baseRecords, ...regionalRecords];
+  const baseLanguages = Object.keys(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE);
+  const expectedTags = baseLanguages.flatMap((language) =>
+    TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[language]
+  );
+  const baseCounts = new Map();
+  const regionalCounts = new Map();
+
+  assert.equal(allRecords.length, 157);
+  assert.equal(new Set(allRecords.map((record) => record.documentId)).size, allRecords.length,
+    "document IDs must be globally unique across all four datasets");
+  assert.equal(baseRecords.length, 90);
+  assert.equal(regionalRecords.length, 67);
+  assert.equal(new Set(expectedTags).size, expectedTags.length);
+  assert.equal(expectedTags.length, 97);
+
+  for (const record of baseRecords) {
+    assert.equal(record.variantTag, record.language);
+    baseCounts.set(record.language, (baseCounts.get(record.language) ?? 0) + 1);
+  }
+  assert.equal(baseCounts.size, 30);
+  for (const language of baseLanguages) {
+    assert.equal(baseCounts.get(language), 3, "expected three base texts for " + language);
+  }
+
+  for (const record of regionalRecords) {
+    const expectedBase = baseLanguages.find((language) =>
+      TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[language].includes(record.variantTag)
+    );
+    assert.ok(expectedBase, "unknown regional target tag: " + record.variantTag);
+    assert.notEqual(record.variantTag, record.language,
+      "regional records must retain a distinct target tag: " + record.variantTag);
+    assert.equal(record.language, expectedBase,
+      "regional tag must resolve through the official catalog: " + record.variantTag);
+    regionalCounts.set(record.variantTag, (regionalCounts.get(record.variantTag) ?? 0) + 1);
+  }
+  assert.equal(regionalCounts.size, 67);
+  for (const [tag, count] of regionalCounts) {
+    assert.equal(count, 1, "each regional target tag must have exactly one authored fixture: " + tag);
+  }
+
+  for (const record of allRecords) {
+    assert.ok(record.text.trim().length > 0, record.documentId);
+    assert.equal(record.acquisitionStatus, "ORIGINAL_AUTHORED_UNREVIEWED");
+    assert.equal(record.countsTowardVerifiedRealWorldCorpus, false);
+    assert.equal(record.thirdPartySource, false);
+    assert.equal(record.translatedFromAnotherSeed, false);
+  }
+});

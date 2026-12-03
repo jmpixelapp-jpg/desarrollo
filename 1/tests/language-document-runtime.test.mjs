@@ -886,3 +886,38 @@ test("processLanguageDocument accepts reviewed lexicon for an English regional v
     ["The", "old", "moon"]);
   assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), text);
 });
+
+
+test("processLanguageDocument ejecuta léxico aprobado para las 97 etiquetas exactas", () => {
+  const targets = LANGUAGE_CATALOG.flatMap(entry =>
+    [entry.tag, ...entry.variants].map(tag => ({ baseLanguage: entry.tag, tag }))
+  );
+  assert.equal(targets.length, 97);
+  for (const target of targets) {
+    const text = "alpha beta";
+    const lexicon = approvedLexiconEntry({
+      languageTag: target.baseLanguage,
+      variantTag: target.tag,
+      lemma: "alpha",
+      id: target.tag + "-runtime-lexicon"
+    });
+    const result = run({ tag: target.baseLanguage, text }, {
+      documentId: "runtime-reviewed-variant-" + target.tag,
+      languageTag: target.tag,
+      approvedLexiconEntries: [lexicon]
+    });
+    assert.equal(result.status, "complete", target.tag + ": " + (result.error?.message ?? ""));
+    assert.equal(result.language.canonicalTag, target.tag);
+    assert.equal(result.segmentation.word.segmenter, "project-owned", target.tag);
+    assert.deepEqual(
+      result.segmentation.word.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+      ["alpha"],
+      target.tag
+    );
+    assert.ok(
+      result.segmentation.word.segments.some(piece => piece.kind === "other" && piece.text === "beta"),
+      target.tag + ": token no revisado permanece sin clasificar"
+    );
+    assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), text, target.tag);
+  }
+});

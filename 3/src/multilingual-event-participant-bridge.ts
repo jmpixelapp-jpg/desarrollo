@@ -63,6 +63,7 @@ export function bridgeMultilingualEventsToParticipants(input:{
    throw new TypeError("Una relación de dependencia contiene campos o evidencia inválidos.");
  }
  const links:MultilingualEventParticipantLink[]=[],unmatchedEvent:number[]=[],unmatchedDependency:number[]=[],ambiguousEvents=new Set<string>();
+ const eventMentionKeys=new Set<string>();
  const matchedDependencies=new Set<number>();
  // Index dependency links by the full exact mention identity once, avoiding a
  // nested scan of every dependency for every event-entity link.
@@ -82,6 +83,11 @@ export function bridgeMultilingualEventsToParticipants(input:{
    e.mentionEvidence.documentId!==documentId||e.mentionEvidence.revision!==revision||
    e.mentionEvidence.start<e.eventEvidence.start||e.mentionEvidence.end>e.eventEvidence.end)
    throw new RangeError("El enlace narrativo de entidad no corresponde al snapshot o a su evidencia.");
+  const eventMentionKey=JSON.stringify([e.eventId,e.entityId,
+   e.eventEvidence.projectId,e.eventEvidence.documentId,e.eventEvidence.revision,e.eventEvidence.start,e.eventEvidence.end,e.eventEvidence.excerpt,
+   e.mentionEvidence.projectId,e.mentionEvidence.documentId,e.mentionEvidence.revision,e.mentionEvidence.start,e.mentionEvidence.end,e.mentionEvidence.excerpt]);
+  if(eventMentionKeys.has(eventMentionKey))throw new RangeError("El informe narrativo repite el mismo enlace evento-entidad y evidencia exacta.");
+  eventMentionKeys.add(eventMentionKey);
   const matchKey=JSON.stringify([e.entityId,e.mentionEvidence.projectId,e.mentionEvidence.documentId,e.mentionEvidence.revision,e.mentionEvidence.start,e.mentionEvidence.end,e.mentionEvidence.excerpt]);
   // Resolve by a unique exact mention/entity pair when upstream event mention IDs are unavailable.
   const candidates=dependencyIndexes.get(matchKey)??[];

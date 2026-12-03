@@ -144,17 +144,33 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
      "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado."])}));
   }
  }
+ const sentenceKey=(start:number,end:number)=>start+":"+end;
+ const candidatesBySentence=new Map<string,PredicateCandidateFinding[]>();
+ const modalsBySentence=new Map<string,ModalConstructionFinding[]>();
+ const supportedNegationBySentence=new Map<string,TextInterpretationFinding>();
+ for(const candidate of predicateCandidates){
+  const key=sentenceKey(candidate.sentenceEvidence.start,candidate.sentenceEvidence.end);
+  const group=candidatesBySentence.get(key)??[];group.push(candidate);candidatesBySentence.set(key,group);
+ }
+ for(const modal of modalFindings){
+  const key=sentenceKey(modal.sentenceEvidence.start,modal.sentenceEvidence.end);
+  const group=modalsBySentence.get(key)??[];group.push(modal);modalsBySentence.set(key,group);
+ }
+ for(const finding of findings){
+  if(finding.status==="supported")supportedNegationBySentence.set(sentenceKey(finding.sentenceEvidence.start,finding.sentenceEvidence.end),finding);
+ }
  const propositionCandidates:PropositionCandidateFinding[]=[];
  for(const sentence of sentenceSegments){
-  const sentenceCandidates=predicateCandidates.filter(x=>x.sentenceEvidence.start===sentence.start&&x.sentenceEvidence.end===sentence.end);
-  const sentenceModals=modalFindings.filter(x=>x.sentenceEvidence.start===sentence.start&&x.sentenceEvidence.end===sentence.end);
+  const key=sentenceKey(sentence.start,sentence.end);
+  const sentenceCandidates=candidatesBySentence.get(key)??[];
+  const sentenceModals=modalsBySentence.get(key)??[];
   const lexical=sentenceCandidates.filter(x=>x.classification==="finite-verb-candidate");
   const modalAuxiliaries=sentenceCandidates.filter(x=>x.classification==="modal-auxiliary-candidate");
   const selected=lexical.length===1?{evidence:lexical[0]!.predicateEvidence,kind:"lexical-finite-candidate" as const,auxiliary:undefined}:
    lexical.length===0&&modalAuxiliaries.length===1&&sentenceModals.length===1?{evidence:sentenceModals[0]!.predicateEvidence,kind:"modal-infinitive-candidate" as const,auxiliary:modalAuxiliaries[0]!.predicateEvidence}:undefined;
   if(!selected&&(lexical.length+modalAuxiliaries.length)===0)continue;
   const ambiguous=!selected;
-  const linkedNegation=findings.find(x=>x.sentenceEvidence.start===sentence.start&&x.sentenceEvidence.end===sentence.end&&x.status==="supported");
+  const linkedNegation=supportedNegationBySentence.get(key);
   const linkedModal=sentenceModals.length===1?sentenceModals[0]:undefined;
   const candidateEvidence=selected?.evidence??sentenceCandidates[0]!.predicateEvidence;
   propositionCandidates.push(Object.freeze({id:language+":proposition:"+sentence.start+":"+sentence.end,language,

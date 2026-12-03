@@ -26,6 +26,8 @@ import {
 } from "./narrative-entity-mentions-adapter.js";
 import type { LiteraryHandlerContext } from "./literary-handler-context.js";
 import { understandMultilingualDocument } from "./multilingual-document-understanding.js";
+import { proposeNarrativeDialogueSpeakers } from "./narrative-dialogue-speaker-candidates.js";
+import { compareDialogueSpeakerWithPronounCandidates } from "./narrative-dialogue-reference-context.js";
 import { auditCharacterConflictInteractions, type CharacterConflictRecordInput, type CharacterConflictInteractionInput } from "./character-conflict-interaction-audit.js";
 import { adaptCharacterConflictInteractionReportToEditorialFindings } from "./character-conflict-interaction-finding-adapter.js";
 import { auditCharacterDevelopment, type CharacterDevelopmentEventInput } from "./character-development-audit.js";
@@ -1139,6 +1141,8 @@ const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (requ
   const narrative = handlerContext.narrative;
   let upstreamEntityMentions: NarrativeEntityMentionsAdapterResult | undefined;
   let upstreamPronounAntecedents: NarrativePronounAntecedentAdapterResult | undefined;
+  let dialogueSpeakerCandidates: ReturnType<typeof proposeNarrativeDialogueSpeakers> | undefined;
+  let dialogueReferenceContext: ReturnType<typeof compareDialogueSpeakerWithPronounCandidates> | undefined;
   const warnings: string[] = [];
   const omissions: string[] = [];
 
@@ -1155,6 +1159,11 @@ const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (requ
     });
     warnings.push(...upstreamEntityMentions.warnings);
     omissions.push(...upstreamEntityMentions.omissions);
+    dialogueSpeakerCandidates = proposeNarrativeDialogueSpeakers({
+      snapshot: document,
+      signalReport: report.narrativeSignals,
+      entityMentions: upstreamEntityMentions.supportedMentions
+    });
   }
 
   // Antecedent candidates are also an explicit upstream DTO. The adapter
@@ -1167,12 +1176,21 @@ const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (requ
     });
     warnings.push(...upstreamPronounAntecedents.source.warnings);
     omissions.push(...upstreamPronounAntecedents.source.omissions);
+    if (dialogueSpeakerCandidates !== undefined) {
+      dialogueReferenceContext = compareDialogueSpeakerWithPronounCandidates({
+        snapshot: document,
+        references: upstreamPronounAntecedents.references,
+        speakerReport: dialogueSpeakerCandidates
+      });
+    }
   }
 
   const data = Object.freeze({
     ...report,
     ...(upstreamEntityMentions === undefined ? {} : { upstreamEntityMentions }),
-    ...(upstreamPronounAntecedents === undefined ? {} : { upstreamPronounAntecedents })
+    ...(upstreamPronounAntecedents === undefined ? {} : { upstreamPronounAntecedents }),
+    ...(dialogueSpeakerCandidates === undefined ? {} : { dialogueSpeakerCandidates }),
+    ...(dialogueReferenceContext === undefined ? {} : { dialogueReferenceContext })
   });
   const partial =
     upstreamEntityMentions?.status === "partial" ||

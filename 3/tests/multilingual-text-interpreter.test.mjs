@@ -37,3 +37,28 @@ test("rejects unsupported languages rather than claiming multilingual coverage",
 test("rejects malformed document snapshots",()=>{
  assert.throws(()=>interpretMultilingualText({...snap("Ana no viene."),revision:-1}),/inválido/u);
 });
+
+test("supports an omitted grammatical subject without inventing an agent",()=>{
+ const r=interpretMultilingualText(snap("No viene."));
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"viene");
+ assert.ok(!("agent" in r.findings[0]));
+});
+test("keeps UTF-16 source offsets exact when a supplementary character precedes the clause",()=>{
+ const text="😀 Ana no viene.";const r=interpretMultilingualText(snap(text));const f=r.findings[0];
+ assert.equal(text.slice(f.negationEvidence.start,f.negationEvidence.end),"no");
+ assert.equal(text.slice(f.predicateEvidence.start,f.predicateEvidence.end),"viene");
+});
+test("distinguishes a discourse no from a later clause-level negative",()=>{
+ const r=interpretMultilingualText(snap("No, Ana no viene."));
+ assert.equal(r.findings.length,2);
+ assert.equal(r.findings[0].status,"ambiguous");
+ assert.equal(r.findings[1].status,"supported");
+ assert.equal(r.counts.negative,1);
+});
+test("interprets a Portuguese sentence with an omitted subject without adding participant roles",()=>{
+ const r=interpretMultilingualText(snap("Não chegou.","pt"));
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"chegou");
+ assert.ok(!("participants" in r.findings[0]));
+});

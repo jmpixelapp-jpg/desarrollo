@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { understandMultilingualDocument } from "../dist/multilingual-document-understanding.js";
+import { NARRATIVE_SIGNAL_LEXICONS } from "../dist/narrative-signal-analysis.js";
 
 const snap = (language, text, overrides = {}) => ({
   projectId: "p", documentId: "d", revision: 7, language, text, sourceFormat: "txt", ...overrides
@@ -125,4 +126,47 @@ test("preserves ambiguous prior-event references instead of inventing a timeline
   assert.equal(report.temporalRelations.relations[0].referenceSelectionStatus,"ambiguous");
   assert.equal(report.temporalRelations.relations[0].referenceEventCandidateIds.length,2);
   assert.equal(report.counts.ambiguousTemporalRelations,1);
+});
+
+
+test("executes all five narrative signal families through the unified document entry for all 30 languages", () => {
+  const entries = Object.entries(NARRATIVE_SIGNAL_LEXICONS);
+  assert.equal(entries.length,30);
+  for (const [language,lexicon] of entries) {
+    const selected = {
+      action: lexicon.action[0],
+      speech: lexicon.speech[0],
+      temporal: lexicon.temporal[0],
+      negation: lexicon.negation[0],
+      pronoun: lexicon.pronouns[0]
+    };
+    for (const [kind,value] of Object.entries(selected)) {
+      assert.equal(typeof value,"string",language+":"+kind);
+      assert.ok(value.length>0,language+":"+kind);
+    }
+    const text = Object.values(selected).join(" ") + ".";
+    const snapshot = {
+      projectId:"unified-30-language-fixture",
+      documentId:"unified-"+language,
+      revision:11,
+      language,
+      sourceFormat:"txt",
+      text
+    };
+    const report = understandMultilingualDocument(snapshot);
+    assert.equal(report.language,language);
+    assert.equal(report.narrativeSignals.language,language);
+    assert.equal(report.narrativeSignals.documentId,snapshot.documentId);
+    for (const [kind,value] of Object.entries(selected)) {
+      const signal = report.narrativeSignals.signals.find(item=>item.kind===kind);
+      assert.ok(signal,language+": no se integró "+kind);
+      assert.equal(signal.value,value,language+": valor incorrecto "+kind);
+      assert.equal(text.slice(signal.evidence.start,signal.evidence.end),value,language+": span incorrecto "+kind);
+      assert.equal(signal.evidence.projectId,snapshot.projectId);
+      assert.equal(signal.evidence.documentId,snapshot.documentId);
+      assert.equal(signal.evidence.revision,snapshot.revision);
+    }
+    assert.ok(report.counts.narrativeSignals >= 5,language);
+    assert.equal(report.counts.narrativeSentences,report.narrativeSignals.sentenceCount);
+  }
 });

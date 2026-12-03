@@ -40,7 +40,7 @@ export function auditMultilingualPropositionOperators(input:{
   const contained=links.filter(x=>x.scopeMatch==="contained-in-scope");
   const negations=contained.filter(x=>x.kind==="negation"&&x.contextSignal==="propositional-context-unresolved");
   const modalityBySpan=new Map<string,typeof contained[number]>();
-  for(const modality of contained.filter(x=>x.kind!=="negation")){
+  for(const modality of contained.filter(x=>x.kind!=="negation"&&x.categoryAmbiguity==="single-category-lexical-cue"&&x.lexicalContextRisk==="no-specific-homograph-flag")){
    const spanKey=modality.evidence.start+":"+modality.evidence.end;
    if(!modalityBySpan.has(spanKey))modalityBySpan.set(spanKey,modality);
   }
@@ -68,6 +68,7 @@ export function auditMultilingualPropositionOperators(input:{
  "negationModalityPairs y cooccurrenceCombinations cuentan combinaciones de pistas, no relaciones sintácticas ni semánticas.",
  "El orden textual no equivale a orden sintáctico ni determina alcance semántico; semanticScope permanece unresolved.",
  "No distingue ni interpreta lecturas como negación de modalidad frente a modalidad de una proposición negativa.",
+ "Las pistas modales con ambigüedad entre categorías o riesgo de homógrafo no modal se excluyen de las combinaciones; permanecen disponibles en el informe del enlazador para revisión.",
  "Las pistas marcadas como posible marcador discursivo inicial se excluyen de las combinaciones negación-modalidad; es una exclusión heurística conservadora, no un análisis discursivo.",
  "No infiere polaridad, verdad, intención, atribución, causalidad ni estados mentales.",
  "Los segmentos y ejemplos de prueba son proporcionados o sintéticos; no constituyen corpus humano ni validación lingüística."])});

@@ -62,3 +62,12 @@ test("rejects a scope disjoint from its proposition even when a cue overlaps tha
  a.cues=[{cueId:"c-scope",kind:"possibility",evidence:ev(0,5)}];
  assert.throws(()=>auditNarrativePropositionScopes({snapshots:[snapshot],annotations:[a]}),/solaparse con la evidencia de la proposición/);
 });
+
+
+test("rejects unsupported and inherited runtime language names in snapshots",()=>{
+ for(const language of ["__proto__","constructor","toString","xx"]){
+  const malformedSnapshot={...snapshot,language};
+  const a=annotation();a.language=language;
+  assert.throws(()=>auditNarrativePropositionScopes({snapshots:[malformedSnapshot],annotations:[a]}),/idioma no admitido/);
+ }
+});

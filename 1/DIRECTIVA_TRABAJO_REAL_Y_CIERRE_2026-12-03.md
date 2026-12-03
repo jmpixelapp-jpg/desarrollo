@@ -324,3 +324,32 @@ No se descargaron paquetes Common Voice ni se cambió el contador de datos reale
 - Regresión individual y fixture TSV: `c080761631513dc33e94d1e1d9119d32307e75ad`, `63188729c63f36439b28df994b002f34fca5d48b`.
 - Common Voice [#47072448699](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47072448699): **37/37 PASS**, lector **7/7 PASS**, 0 fallos. Los logs muestran PASS de las nuevas pruebas batch e individual sobre catálogos regionales alterados.
 - La validación independiente de typecheck, suite completa de Área 1 e integración cruzada para el último commit queda reflejada en sus propios workflows; no se infiere a partir de la suite Common Voice.
+
+## Cierre de procedencia Common Voice — auditoría, manifiesto maestro y lector streaming — 2026-12-03
+
+### Implementación
+
+Se cerró la comprobación de locale exacto en las etapas posteriores al importador:
+
+- audit-common-voice-corpus.mjs: valida la estructura del catálogo oficial y exige que cada paquete tenga locale igual a languageBase, ID/URL oficiales y base única. Los resúmenes deben declarar sourceLocale igual a languageBase; el ID, URL y código de idioma se contrastan con la identidad esperada. Los registros JSONL deben coincidir con el resumen.
+- prepare-external-training-manifest.mjs: no produce manifiestos Common Voice con locale regional ni con identidad de dataset ausente.
+- read-external-training-manifest.mjs: exige locale exacto e ID/URL obligatorios en el manifiesto, valida las filas del catálogo local y vuelve a verificar la identidad de cada registro antes de entregarlo al consumidor streaming.
+- Se mantienen intactas las fronteras de privacidad, SHA-256, licencia CC0, release y train-only.
+
+### Regresiones y commits
+
+- Auditoría de catálogo/resúmenes/registros: 217573a3ce.
+- Generador del manifiesto maestro: 37355c61bb.
+- Lector de manifiestos y registros: b2a2d8ded3.
+- Regresiones del generador, lector y auditor: 03da58398c, 8d737f1ea1, 5961fd5122.
+- Corrección de importación de readFile en la prueba de catálogo manipulado: 433e8d31a0.
+
+### Validación terminal observada
+
+- Common Voice [#47073617357](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617357): **success**, **38/38 PASS**, 0 fallos; lector streaming **9/9 PASS**, 0 fallos.
+- Área 1 [#47073617274](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617274): **success**, type-check/build, **1.930/1.930 PASS**, 0 fallos y benchmarks aprobados.
+- Integración cruzada [#47073617305](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617305): **success**; builds 1/2/3, Área 1 **1.930/1.930**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303**, integración de contratos **23/23**.
+
+### Límite de datos
+
+Este cierre valida seguridad de metadatos y procedencia con fixtures. No descargó paquetes Common Voice, no ejecutó adquisición Tatoeba y no guardó nuevos corpus en el equipo del propietario; por tanto, no modifica los contadores de datos reales adquiridos/importados. Los catálogos regionales continúan separados y bloqueados hasta un mapeo explícito revisado.

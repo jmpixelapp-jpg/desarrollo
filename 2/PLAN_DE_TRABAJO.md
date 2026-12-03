@@ -4,7 +4,7 @@
 - El test dedicado de DATA-105 ha pasado: 97/97 completos, 0 parciales, 0 mismatch; deduplicados frente a 2.862 escritos previos.
 - Señales: 55.740 codepoints, 53.271 grafemas, 18.228 unidades, 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568).
 - Minería CJK test DATA-105: 412 documentos (zh 282, ja 65, th 65), sin auto-inserción.
-- Primer CI general identificó una aserción antigua que fijaba CJK en 399. La expectativa del test se actualizó a 412; falta el rerun de toda la suite antes de merge.
+- Primer CI general identificó una aserción antigua que fijaba CJK en 399. La expectativa del test se actualizó a 412; después pasaron las suites 1.110/1.110 Área 2, 2.303/2.303 Área 3 y 16/16 integración 2→3, además del workflow transversal 1→2→3. El último commit documental está en rerun.
 
 
 - **Datos creados:** 97 relatos originales de tres párrafos, uno por tag (30 base + 67 regionales), almacenados en `data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl`.

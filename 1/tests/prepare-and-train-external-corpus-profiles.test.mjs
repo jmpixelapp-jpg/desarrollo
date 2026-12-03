@@ -406,7 +406,7 @@ test("reutiliza Tatoeba local 30/30 y añade Common Voice Tamil/Urdu al perfil s
         "clips/private-" + item.language + ".mp3",
         item.sentence,
         "3", "0", "twenties", "female", "regional-accent", item.language
-      ].join("\\t");
+      ].join("\t");
       await writeFile(input, header + "\\n" + row + "\\n", "utf8");
       const importOptions = parseCommonVoiceOptions([
         "--input=" + input,

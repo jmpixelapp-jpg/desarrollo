@@ -321,13 +321,13 @@ test("evaluates only deterministic holdout samples and reports language-level me
   const evaluation = model.holdoutEvaluation;
   assert.equal(evaluation.status, "evaluated-provisional");
   assert.equal(model.trainingDocuments + model.holdoutDocuments, 80);
-  assert.equal(evaluation.eligibleHoldoutDocuments, 7);
-  assert.equal(evaluation.overall.evaluatedDocuments, 7);
+  assert.equal(evaluation.eligibleHoldoutDocuments, 15);
+  assert.equal(evaluation.overall.evaluatedDocuments, 15);
   assert.equal(evaluation.overall.top1Accuracy, 1);
   assert.equal(evaluation.overall.macroAverageTop1Accuracy, 1);
   assert.deepEqual(Object.keys(evaluation.byLanguage), ["en", "es"]);
-  assert.equal(evaluation.byLanguage.en.holdoutDocuments, 3);
-  assert.equal(evaluation.byLanguage.es.holdoutDocuments, 4);
+  assert.equal(evaluation.byLanguage.en.holdoutDocuments, 4);
+  assert.equal(evaluation.byLanguage.es.holdoutDocuments, 11);
   assert.equal(evaluation.byLanguage.en.status, "evaluated-provisional");
   assert.equal(evaluation.privacy.sourceTextIncluded, false);
   assert.equal(evaluation.privacy.documentIdsIncluded, false);

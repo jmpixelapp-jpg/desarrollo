@@ -46,6 +46,25 @@ test("recognizes French discontinuous ne...pas negation with exact source eviden
  assert.equal(f.predicateEvidence.excerpt,"vient");
  assert.equal(text.slice(f.predicateEvidence.start,f.predicateEvidence.end),"vient");
 });
+test("abstains on French ne...pas with an intervening object clitic",()=>{
+ const text="Elle ne le voit pas.";
+ const r=interpretMultilingualText(snap(text,"fr"));
+ assert.equal(r.findings.length,1);
+ assert.equal(r.findings[0].status,"insufficient-evidence");
+ assert.equal(r.findings[0].polarity,"unresolved");
+ assert.equal(r.findings[0].ruleId,"NEGATION_CUE_WITHOUT_VERIFIED_PREDICATE");
+ assert.equal(r.predicateCandidates.some(x=>x.predicateEvidence.excerpt==="voit"),true);
+});
+
+test("abstains on French ne...pas when an adverb separates the verb from pas",()=>{
+ const text="Elle ne parle souvent pas.";
+ const r=interpretMultilingualText(snap(text,"fr"));
+ assert.equal(r.findings.length,1);
+ assert.equal(r.findings[0].status,"insufficient-evidence");
+ assert.equal(r.findings[0].polarity,"unresolved");
+ assert.equal(r.findings[0].predicateEvidence,undefined);
+});
+
 test("emits a conservative French proposition candidate without inventing participant roles",()=>{
  const r=interpretMultilingualText(snap("Ana vient.","fr"));
  assert.equal(r.predicateCandidates.length,1);

@@ -52,6 +52,18 @@ Los datos de GitHub Actions permanecen temporales. **La copia persistente del pr
 El workflow [#47033010559](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47033010559) finalizó `success` en `windows-latest`: Node.js 22, instalación y ejecución real del script PowerShell con `-DryRun -MaxPerLanguage 1`. No se descargó corpus ni se ejecutó entrenamiento durante esa prueba. La ejecución persistente del corpus completo debe hacerse en el PC del propietario.
 
 
+## Importación multilingüe Common Voice — DATA-161
+
+El lanzador admite `-CommonVoiceManifest` para importar en lote cualquier combinación de paquetes con coincidencia exacta en el catálogo local. El manifiesto debe permanecer fuera de Git porque contiene rutas a TSV privados. Formato, generador automático, validaciones y ejemplos: [DATA-161](DATA_161_COMMON_VOICE_BATCH_INTAKE_MANIFEST.md).
+
+Generar una plantilla para Tamil y Urdu:
+
+```powershell
+node .\\1\\scripts\\create-common-voice-batch-manifest.mjs --output="D:\\CV27\\intake-manifest.json" --languages=ta,ur
+```
+
+Luego completar o eliminar las entradas según los TSV que hayas descargado y ejecutar el lanzador con `-CommonVoiceManifest`. La función no descarga paquetes; importa únicamente `train.tsv`/`train.tsv.gz` cuya identidad y locale se cotejan con el catálogo oficial local.
+
 ## Importación Common Voice opcional
 
 El lanzador acepta `-CommonVoiceTamilTrainTsv` y `-CommonVoiceUrduTrainTsv`. Los archivos deben ser `train.tsv` o `train.tsv.gz` extraídos de los paquetes exactos CC0-1.0 Scripted Speech 27.0; los parámetros no descargan archivos ni validan una cuenta del portal. Las instrucciones, IDs de paquete y contabilidad inicial están en [DATA-157](DATA_157_COMMON_VOICE_TAMIL_URDU_TOPUP.md). No usar estos parámetros con `-Resume`: importa el TSV una sola vez y luego reanuda sin repetirlo. `-Overwrite` reemplaza de forma explícita las importaciones previas.

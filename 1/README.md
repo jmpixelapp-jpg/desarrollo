@@ -296,7 +296,7 @@ El destino predeterminado es `1/data/external-corpus/acquired/`, excluido de Git
 
 ## DATA-148 — progreso seguro del entrenamiento Unicode
 
-El entrenador del perfil estadístico emite contadores cada 1.000 filas (`recordsUsed`, idiomas vistos y lenguaje actual). La telemetría no muestra frases ni n-gramas, y se propaga al CLI y a GitHub Actions. La prueba simula 1.000 filas y verifica la privacidad. Guía: [DATA-148](docs/DATA_148_SAFE_TRAINING_PROGRESS.md). CI pendiente de cierre.
+El entrenador del perfil estadístico emite contadores cada 1.000 filas (`recordsUsed`, idiomas vistos y lenguaje actual). La telemetría no muestra frases ni n-gramas, y se propaga al CLI y a GitHub Actions. La prueba simula 1.000 filas y verifica la privacidad. Guía: [DATA-148](docs/DATA_148_SAFE_TRAINING_PROGRESS.md). CI Área 1: **1.778/1.778 PASS**; integración cruzada #47030806198: **success**.
 
 ## DATA-147 — diagnóstico agregado de corpus externo
 

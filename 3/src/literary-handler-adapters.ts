@@ -1133,7 +1133,18 @@ const narrativeGlobalCoherenceAuditHandler: LiteraryOperationHandler = (request,
 const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (request, context) => {
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
-  return understandMultilingualDocument(document);
+  const report = understandMultilingualDocument(document);
+  return Object.freeze({
+    requestId: request.requestId,
+    projectId: request.projectId,
+    operation: request.operation,
+    status: "complete" as const,
+    data: report,
+    warnings: Object.freeze([] as string[]),
+    omissions: Object.freeze([] as string[]),
+    engineVersion: report.version,
+    contractVersion: "1.0.0" as const
+  });
 };
 
 const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {

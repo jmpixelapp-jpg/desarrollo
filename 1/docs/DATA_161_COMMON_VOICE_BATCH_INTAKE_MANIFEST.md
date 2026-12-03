@@ -78,6 +78,18 @@ El modo `-ReuseExistingTatoeba` requiere que el corpus local ya esté completo y
 
 Si el lote ya se importó con esa fecha, `-Overwrite` permite reemplazar los JSONL/manifiestos de salida. Úsese solo tras revisar la raíz privada; no modifica los TSV de origen. Una ejecución parcial deja recibo con el estado y los paquetes procesados/fallidos; corregir las entradas indicadas antes de repetir.
 
+## Procedencia obligatoria también en el importador individual
+
+El comando individual `import:common-voice` ahora exige `--dataset-id=ID_OFICIAL`. Antes de leer el TSV coteja idioma base, locale exacto, release 27.0, licencia CC0-1.0, ID y URL con el catálogo local. Cada registro y resumen incluye siempre `sourceDatasetId` y `sourceDatasetUrl`. Si se pasa el ID de otro idioma o un ID no incluido en la allowlist, no se escribe el corpus.
+
+Ejemplo de importación individual Tamil:
+
+```powershell
+npm run import:common-voice --prefix 1 -- --input="D:\\CV27\\ta\\train.tsv" --language=ta --locale=ta --release=27.0 --license=CC0-1.0 --dataset-id=cmu5x7cbc00dqo1071wdidlpf
+```
+
+La importación batch sigue siendo la opción recomendada para varios idiomas; también valida todos los IDs y rutas antes de procesar el primer archivo.
+
 ## Comandos directos
 
 También se puede ejecutar el importador sin el lanzador de entrenamiento:

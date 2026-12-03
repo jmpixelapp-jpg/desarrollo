@@ -4,7 +4,7 @@
 **Módulo:** `src/source-text-units.ts`  
 **Versión prevista:** 0.6.6  
 **Fecha:** 2026-12-02 (fecha local de trabajo)  
-**Estado:** código y regresiones publicados; CI y medida integral posterior en ejecución.
+**Estado:** IMPLEMENTADO Y VALIDADO EN CI; adquisición integral posterior confirmada.
 
 ## 1. Fuente
 
@@ -73,11 +73,31 @@ Los formularios simplificados y tradicionales se conservan como cadenas distinta
 - Una regresión negativa conserva `彗星陌生词` como tramo no resuelto entre `日期` y `位置`.
 - Una prueba atraviesa el handler DAG `source-surface-acquisition` y verifica spans, salida completa y ajuste de idioma.
 
-## 5. Medición pendiente
+## 5. Medición integral confirmada
 
-El baseline confirmado tras DATA-88 para `zh` es **15.252/18.657** grafemas no reconocidos (**817,49 por 1.000**) y 2.288 tramos. El agregado global DATA-88 es 24.198 grafemas desconocidos y 4.008 tramos.
+CI DATA-89: [Área 2→3 run 47002401925](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47002401925) y [cross-area run 47002401890](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47002401890), ambos success. Commit de código y pruebas validado: `163d2d4fbc3ddf322846b30c1107b41e320a230f`.
 
-No se publicará una cifra posterior ni una mejora hasta que la CI ejecute los 1.940 escritos completos en el commit DATA-89 y se compare el mismo corpus. Se registrarán separadamente grafemas desconocidos y tramos: las coincidencias nuevas pueden reducir contenido no reconocido y a la vez dividir tramos.
+- Área 2: **1.067/1.067** pruebas, 0 fallos.
+- Área 3: **2.243/2.243** pruebas, 0 fallos.
+- Integración real 2→3: **16/16**, 0 fallos.
+- DATA-30: **1.940/1.940 documentos completos**, 0 parciales.
+- Global tras DATA-89: **22.432 grafemas desconocidos** (43,44/1.000), **4.311 tramos** y 185.272 unidades.
+
+| Métrica china | DATA-88 antes | DATA-89 después | Diferencia |
+|---|---:|---:|---:|
+| Grafemas desconocidos | 15.252 | 13.486 | −1.766 (−11,6 %) |
+| Grafemas desconocidos / 1.000 | 817,49 | 722,84 | −94,65 |
+| Tramos sin resolver | 2.288 | 2.591 | +303 |
+
+El residuo tailandés se mantiene en 5.753/7.533 grafemas desconocidos y 664 tramos tras DATA-88. Los cambios de `zh` no modifican su salida.
+
+Las tres regresiones DATA-89 pasaron:
+- `DATA-89 procesa el lote chino provisional por el handler DAG y conserva spans`.
+- `DATA-89 reconoce 35 candidatos chinos recurrentes con offsets y superficie exactos`.
+- `DATA-89 conserva un tramo chino desconocido entre dos coincidencias`.
+
+Las nuevas coincidencias pueden dividir tramos antes continuos; por eso se muestran ambos indicadores. La mejora de 1.766 grafemas desconocidos es una medida literal del extractor provisional, no precisión léxica humana ni validación gold.
+
 
 ## 6. Límites y siguiente paso
 
@@ -87,4 +107,4 @@ No se publicará una cifra posterior ni una mejora hasta que la CI ejecute los 1
 - Los nueve tags comparten ahora el mismo léxico `zh`; una futura fase debe evaluar cobertura por escritura y variante.
 - No se eleva RUNTIME-30, G-DATA-30 ni G-EXTRACT-30; la interpretación continúa bloqueada.
 
-**Siguiente tarea:** medir DATA-89 en los 1.940 escritos; después inspeccionar el residuo chino y revisar el tailandés/japonés de acuerdo con su densidad real, siempre con split por documento, pruebas de spans y recorrido DAG.
+**Siguiente tarea:** inspeccionar los 13.486 grafemas chinos aún no reconocidos y los mayores tramos residuales por tag; después continuar con japonés o tailandés según su densidad, usando el mismo split por documento, pruebas de spans y recorrido DAG.

@@ -415,3 +415,101 @@ jobs:
             process.exitCode = 1;
           }
           NODE
+
+      - name: One-time focused live Tamil and Urdu acquisition, audit and profile training (temporary runner storage)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-tatoeba-ta-ur]')
+        run: |
+          node --input-type=module <<'NODE'
+          import path from "node:path";
+          import { parsePreparationOptions } from "./1/scripts/prepare-private-external-training-data.mjs";
+          import { prepareAndTrainExternalCorpusProfiles } from "./1/scripts/prepare-and-train-external-corpus-profiles.mjs";
+
+          const root = path.join(process.env.RUNNER_TEMP, "tatoeba-ta-ur-live");
+          const options = parsePreparationOptions([
+            "--output-root=" + root,
+            "--languages=ta,ur",
+            "--max-per-language=4000",
+            "--page-size=500"
+          ]);
+          const result = await prepareAndTrainExternalCorpusProfiles(options, {
+            requestTimeoutMs: 15000,
+            retryBudgetMs: 60000,
+            onLanguageStart: (progress) => console.log(JSON.stringify(progress)),
+            onPageComplete: (progress) => console.log(JSON.stringify(progress)),
+            onLanguageComplete: (progress) => console.log(JSON.stringify(progress)),
+            onTrainingProgress: (progress) => console.log(JSON.stringify(progress))
+          });
+          const preparation = result.preparation ?? {};
+          const training = result.training ?? {};
+          const report = {
+            status: result.status,
+            acquisition: {
+              status: preparation.acquisition?.status ?? null,
+              targetLanguages: preparation.acquisition?.targetLanguages ?? 0,
+              languagesWithData: preparation.acquisition?.languagesWithData ?? 0,
+              languagesWithoutData: preparation.acquisition?.languagesWithoutData ?? [],
+              totalRecords: preparation.acquisition?.totalRecords ?? 0,
+              recordsByLanguage: preparation.acquisition?.recordsByLanguage ?? {},
+              acquisitionErrors: preparation.acquisition?.acquisitionErrors ?? null
+            },
+            audit: preparation.audit ?? null,
+            manifest: preparation.manifest ? {
+              status: preparation.manifest.status,
+              totalRecords: preparation.manifest.totalRecords,
+              fileCount: preparation.manifest.fileCount,
+              sha256: preparation.manifest.sha256
+            } : null,
+            verifiedReader: preparation.reader ? {
+              status: preparation.reader.status,
+              recordsRead: preparation.reader.recordsRead,
+              verifiedBytes: preparation.reader.verifiedBytes,
+              sha256: preparation.reader.sha256,
+              recordsByLanguage: preparation.reader.recordsByLanguage,
+              recordsBySource: preparation.reader.recordsBySource
+            } : null,
+            qualityAudit: result.quality ? {
+              status: result.quality.status,
+              recordsAnalyzed: result.quality.recordsAnalyzed,
+              rawTextStored: result.quality.rawTextStored,
+              rawTextPrinted: result.quality.rawTextPrinted,
+              trainingExecutedByAudit: result.quality.trainingExecuted
+            } : null,
+            trainedProfile: {
+              status: training.status ?? null,
+              recordsUsedForTraining: training.recordsUsedForTraining ?? 0,
+              recordsByLanguage: training.recordsByLanguage ?? {},
+              modelSha256: training.modelSha256 ?? null,
+              rawSentencesStored: training.rawSentencesStored ?? null,
+              ngramStringsStored: training.ngramStringsStored ?? null,
+              neuralModelTrained: training.neuralModelTrained ?? null
+            },
+            coverage: result.coverage ?? null,
+            retention: {
+              runnerTemporaryStorageOnly: true,
+              localRootIsRunnerTemp: preparation.storage?.root === root,
+              storedInRepository: false,
+              uploadedAsArtifact: false
+            },
+            trainingExecuted: result.trainingExecuted,
+            neuralModelTrained: result.neuralModelTrained
+          };
+          console.log(JSON.stringify(report, null, 2));
+
+          if (result.status !== "prepared-and-trained-requested-languages" ||
+              result.coverage?.targetLanguages !== 2 ||
+              result.coverage?.languagesTrained !== 2 ||
+              result.coverage?.requestedCoverageComplete !== true ||
+              preparation.audit?.issueCount !== 0 ||
+              preparation.reader?.recordsRead !== preparation.manifest?.totalRecords ||
+              training.recordsUsedForTraining !== preparation.reader?.recordsRead ||
+              training.status !== "trained" ||
+              !/^[a-f0-9]{64}$/u.test(training.modelSha256 ?? "") ||
+              training.rawSentencesStored !== false ||
+              training.ngramStringsStored !== false ||
+              training.neuralModelTrained !== false ||
+              preparation.storage?.root !== root ||
+              result.trainingExecuted !== true ||
+              result.neuralModelTrained !== false) {
+            process.exitCode = 1;
+          }
+          NODE

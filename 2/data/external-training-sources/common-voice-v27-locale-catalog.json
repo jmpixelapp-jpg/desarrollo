@@ -244,6 +244,22 @@
       "acceptedSentenceRows": null
     },
     {
+      "baseLanguage": "ko",
+      "locale": "ko",
+      "languageName": "Korean",
+      "datasetName": "Common Voice Scripted Speech 27.0 - Korean",
+      "datasetId": "cmu5rwtaf003dnq07e7n3q6tf",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5rwtaf003dnq07e7n3q6tf",
+      "license": "CC0-1.0",
+      "reportedArchiveSize": "208.48 MB",
+      "catalogEntryStatus": "confirmed-in-live-unfiltered-official-catalog",
+      "catalogEntryUrl": "https://mozilladatacollective.com/datasets/cmu5rwtaf003dnq07e7n3q6tf",
+      "catalogDiscoveryWorkflowRunId": 47051714428,
+      "archiveDownloaded": false,
+      "archiveChecksum": null,
+      "acceptedSentenceRows": null
+    },
+    {
       "baseLanguage": "nl",
       "locale": "nl",
       "languageName": "Dutch",
@@ -330,6 +346,22 @@
       "reportedArchiveSize": "8.58 GB",
       "catalogEntryStatus": "confirmed-in-official-index",
       "catalogEntryUrl": "https://commonvoice.mozilla.org/en/datasets",
+      "archiveDownloaded": false,
+      "archiveChecksum": null,
+      "acceptedSentenceRows": null
+    },
+    {
+      "baseLanguage": "th",
+      "locale": "th",
+      "languageName": "Thai",
+      "datasetName": "Common Voice Scripted Speech 27.0 - Thai",
+      "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
+      "license": "CC0-1.0",
+      "reportedArchiveSize": "8.38 GB",
+      "catalogEntryStatus": "confirmed-in-live-unfiltered-official-catalog",
+      "catalogEntryUrl": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
+      "catalogDiscoveryWorkflowRunId": 47051714428,
       "archiveDownloaded": false,
       "archiveChecksum": null,
       "acceptedSentenceRows": null
@@ -428,33 +460,19 @@
   ],
   "unverifiedProjectLanguages": [
     {
-      "baseLanguage": "ko",
-      "catalogEntryStatus": "not-yet-confirmed-in-retrieved-official-index",
-      "archiveDownloaded": false,
-      "reason": "No matching locale row was confirmed in the official catalogue evidence captured for this snapshot; this is not proof that the locale is absent."
-    },
-    {
       "baseLanguage": "no",
       "catalogEntryStatus": "not-yet-confirmed-in-retrieved-official-index",
       "archiveDownloaded": false,
-      "reason": "No matching locale row was confirmed in the official catalogue evidence captured for this snapshot; this is not proof that the locale is absent."
-    },
-    {
-      "baseLanguage": "th",
-      "catalogEntryStatus": "not-yet-confirmed-in-retrieved-official-index",
-      "archiveDownloaded": false,
-      "reason": "No matching locale row was confirmed in the official catalogue evidence captured for this snapshot; this is not proof that the locale is absent."
+      "reason": "The live unfiltered official Mozilla Data Collective catalogue discovery on 2026-12-03 found exact Common Voice Scripted Speech v27.0 package metadata for ko and th. The Norwegian base locale no remains unconfirmed; this is not proof that other locales or releases are unavailable."
     }
   ],
   "coverageSummary": {
     "requiredBaseLanguages": 30,
-    "baseLanguagesWithConfirmedCatalogEntries": 27,
+    "baseLanguagesWithConfirmedCatalogEntries": 29,
     "baseLanguagesNotYetConfirmed": [
-      "ko",
-      "no",
-      "th"
+      "no"
     ],
-    "distinctConfirmedLocales": 29,
+    "distinctConfirmedLocales": 31,
     "confirmedExactProjectTags": [
       "ar",
       "bn",
@@ -471,30 +489,54 @@
       "id",
       "it",
       "ja",
+      "ko",
       "nl",
       "pl",
       "pt",
       "ro",
       "ru",
+      "sv-SE",
       "ta",
+      "th",
       "tr",
       "uk",
       "ur",
       "vi",
       "zh-CN",
       "zh-HK",
-      "zh-TW",
-      "sv-SE"
+      "zh-TW"
     ],
     "archiveDownloads": 0,
     "acceptedSentences": 0,
     "trainingProfiles": 0,
-    "interpretation": "Official catalog metadata only; no Common Voice archive has been downloaded or imported in this snapshot."
+    "interpretation": "Official catalog metadata only. Exact base-locale metadata for ko and th was added from the successful live, unfiltered Mozilla Data Collective discovery (workflow 47051714428); no Common Voice archive has been downloaded or imported."
   },
   "restrictions": [
     "Never attempt to identify speakers.",
     "Do not infer a regional tag from a base-language locale.",
     "Do not count catalogue entries as downloaded data or accepted sentence records.",
     "Keep all prepared text and models in .private-training-corpus/ and out of DATA-30, QA and product."
-  ]
+  ],
+  "liveCatalogDiscovery": {
+    "reviewedAt": "2026-12-03",
+    "workflowRunId": 47051714428,
+    "source": "Mozilla Data Collective public catalogue",
+    "apiEndpoint": "https://mozilladatacollective.com/api/datasets",
+    "searchMode": "unfiltered-public-catalog",
+    "taskFilter": "ASR",
+    "licenseFilter": "CC0-1.0",
+    "releaseFilter": "Scripted Speech 27.0",
+    "catalogReportedTotal": 410,
+    "apiItemsRead": 410,
+    "exactBaseLocaleMatches": 27,
+    "newlyConfirmedByThisEvidence": [
+      "ko",
+      "th"
+    ],
+    "stillUnconfirmedTargetBaseLanguages": [
+      "no"
+    ],
+    "archiveDownloaded": false,
+    "notes": "Metadata evidence only. The exact package pages confirm release v27.0, CC0-1.0 and base locales ko and th. Downloads and accepted text rows remain zero."
+  }
 }

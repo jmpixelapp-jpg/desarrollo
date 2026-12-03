@@ -12,6 +12,8 @@ Como el plegado completo puede expandir un grafema (`ß`→`ss`, `ﬃ`→`ffi`),
 
 ## CI RUNTIME-30 — Unicode full folding, 2026-12-03
 
+Validación ampliada posterior: [Área 1 #47204515039](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204515039), commit `80b3d9d821aa4d61b17104b333d334b77a7a39f6`: type-check/build y suite **2.109/2.109 PASS**. La prueba nueva recorre los 30 idiomas base con `Intl.Segmenter` desactivado y un léxico aprobado por idioma, preservando grafía y spans.
+
 Área 1 [workflow #47204086348](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204086348), revisión `990fc8f722459631a569df8959a294bb2896f930`: type-check/build y suite completa **2.108/2.108 PASS**, incluidos los 1.606 mapeos C/F, dos overrides T, expansiones ß/ss y ﬃ/ffi, los casos de locale mixto y el test de regeneración exacta. Benchmarks y pasos de auditoría/preparación del Área 1 también terminaron correctamente. Esto no certifica precisión gold ni cierra RUNTIME-30.
 
 ## Objetivo

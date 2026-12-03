@@ -22,6 +22,6 @@ test("rejects endpoint evidence that disagrees with the linked document pair",()
 });
 test("rejects duplicate claim IDs when evidence changes across contexts",()=>{
  const c=claim("same","x","y"),base=chains([c]);
- base.items.push({...base.items[0],findingId:"f2",linkedIndirectClaims:[claim("same","x","y",{targetEvidence:{...c.targetEvidence,excerpt:"Luis!"}})]});
+ base.items.push({...base.items[0],findingId:"f2",linkedIndirectClaims:[claim("same","x","y",{targetEvidence:{...c.targetEvidence,excerpt:"Luis!",end:5}})]});
  assert.throws(()=>compareNarrativeReferenceRelations({chains:base}),/incompatibles/u);
 });

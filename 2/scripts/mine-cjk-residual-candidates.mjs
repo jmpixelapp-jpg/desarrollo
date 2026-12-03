@@ -81,11 +81,13 @@ export function buildCjkResidualWholeWordCandidates(language,text,unresolvedRuns
   throw new TypeError("language/text/unresolvedRuns no válido para candidatos ICU.");
  if(!Number.isSafeInteger(maxGraphemes)||maxGraphemes<4||maxGraphemes>64)
   throw new RangeError("maxGraphemes fuera de rango para candidatos ICU.");
+ let previousRunEnd=0;
  for(const run of unresolvedRuns){
   if(!run||!Number.isSafeInteger(run.start)||!Number.isSafeInteger(run.end)||
-     run.start<0||run.end<run.start||run.end>text.length||
+     run.start<previousRunEnd||run.end<=run.start||run.end>text.length||
      typeof run.surface!=="string"||text.slice(run.start,run.end)!==run.surface)
-   throw new TypeError("unresolvedRun no coincide con los offsets del texto fuente.");
+   throw new TypeError("unresolvedRuns deben estar ordenados, no superpuestos y coincidir con los offsets del texto fuente.");
+  previousRunEnd=run.end;
  }
  const minGraphemes=language==="th"?4:2;
  let segments;
@@ -104,10 +106,14 @@ export function buildCjkResidualWholeWordCandidates(language,text,unresolvedRuns
   });
  }
  const result=[];
+ let unresolvedIndex=0;
  for(const segment of segments){
   if(!segment.isWordLike)continue;
   const start=segment.index,end=start+segment.segment.length;
-  if(!unresolvedRuns.some(run=>start>=run.start&&end<=run.end))continue;
+  while(unresolvedIndex<unresolvedRuns.length&&unresolvedRuns[unresolvedIndex].end<=start)
+   unresolvedIndex+=1;
+  const unresolved=unresolvedRuns[unresolvedIndex];
+  if(!unresolved||start<unresolved.start||end>unresolved.end)continue;
   const length=graphemeClusters(segment.segment).length;
   if(length<minGraphemes||length>maxGraphemes||
      !isCjkWholeWordCandidateAllowed(language,segment.segment))continue;

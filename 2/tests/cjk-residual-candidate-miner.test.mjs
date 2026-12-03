@@ -189,3 +189,34 @@ test("calcula offsets de candidatos CJK en UTF-16 cuando hay caracteres astrales
  assert.equal(text.slice(volunteer.start,volunteer.end),volunteer.surface);
  assert.equal(text.slice(library.start,library.end),library.surface);
 });
+
+test("DATA-139 alinea 8.000 segmentos ICU con 8.000 tramos no resueltos en una pasada",()=>{
+ const repetitions=8_000;
+ const text="圖書館!".repeat(repetitions);
+ const unresolvedRuns=[];
+ const icuWordSegments=[];
+ for(let index=0;index<repetitions;index+=1){
+  const start=index*4;
+  unresolvedRuns.push({start,end:start+3,surface:"圖書館"});
+  icuWordSegments.push({start,end:start+3,surface:"圖書館",ordinal:index});
+ }
+ const candidates=buildCjkResidualWholeWordCandidates("zh",text,unresolvedRuns,{
+  maxGraphemes:4,icuWordSegments
+ });
+ assert.equal(candidates.length,repetitions);
+ assert.equal(candidates[0].start,0);
+ assert.equal(candidates.at(-1).end,text.length-1);
+ assert.ok(candidates.every(item=>text.slice(item.start,item.end)===item.surface));
+});
+
+test("DATA-139 rechaza tramos sin orden o superpuestos antes del barrido",()=>{
+ const text="圖書館!整理!";
+ assert.throws(()=>buildCjkResidualWholeWordCandidates("zh",text,[
+  {start:4,end:6,surface:"整理"},
+  {start:0,end:3,surface:"圖書館"}
+ ],{icuWordSegments:[]}),/ordenados/u);
+ assert.throws(()=>buildCjkResidualWholeWordCandidates("zh",text,[
+  {start:0,end:3,surface:"圖書館"},
+  {start:2,end:5,surface:"書館!"}
+ ],{icuWordSegments:[]}),/no superpuestos/u);
+});

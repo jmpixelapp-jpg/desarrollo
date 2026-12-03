@@ -87,39 +87,79 @@ function emptyTagStats(tag) {
   return { tag, ...stats };
 }
 
-function aggregateWordBoundaryMetrics(stats, run, wordSegments) {
-  const starts = new Set(wordSegments.map(item => item.start));
-  const ends = new Set(wordSegments.map(item => item.end));
-  const exact = new Set(wordSegments.map(item => item.start + ":" + item.end));
-  const startsAtWord = starts.has(run.start);
-  const endsAtWord = ends.has(run.end);
-  if (startsAtWord) stats.wordBoundaryAlignment.startAlignedRuns += 1;
-  if (endsAtWord) stats.wordBoundaryAlignment.endAlignedRuns += 1;
-  if (startsAtWord && endsAtWord) stats.wordBoundaryAlignment.bothBoundaryRuns += 1;
-  if (!startsAtWord && !endsAtWord) stats.wordBoundaryAlignment.neitherBoundaryRuns += 1;
-  if (exact.has(run.start + ":" + run.end)) stats.wordBoundaryAlignment.exactWordRuns += 1;
-
-  const overlappingSegments = wordSegments.filter(item => item.start < run.end && item.end > run.start);
-  const containedSegments = overlappingSegments.filter(item => item.start >= run.start && item.end <= run.end);
-  stats.icuWordTiling.candidateSegments += containedSegments.length;
-  let cursor = run.start;
-  let contiguous = containedSegments.length > 0;
-  for (const segment of containedSegments) {
-    if (segment.start !== cursor) {
-      contiguous = false;
-      break;
+function createWordBoundaryIndex(wordSegments) {
+  const starts = new Set();
+  const ends = new Set();
+  const exact = new Set();
+  let previousEnd = 0;
+  for (const item of wordSegments) {
+    if (!Number.isSafeInteger(item.start) || !Number.isSafeInteger(item.end) ||
+        item.start < previousEnd || item.end <= item.start) {
+      fail("Intl.Segmenter devolvió segmentos desordenados o con spans inválidos.");
     }
-    cursor = segment.end;
+    starts.add(item.start);
+    ends.add(item.end);
+    exact.add(item.start + ":" + item.end);
+    previousEnd = item.end;
   }
-  if (contiguous && cursor === run.end) {
-    stats.icuWordTiling.fullyTiledRuns += 1;
-    stats.icuWordTiling.coveredUtf16Units += run.end - run.start;
-    if (containedSegments.length > 1) stats.icuWordTiling.multiWordTiledRuns += 1;
-  } else if (overlappingSegments.length > 0) {
-    stats.icuWordTiling.partiallyTiledRuns += 1;
-    stats.icuWordTiling.coveredUtf16Units += containedSegments.reduce((sum, item) => sum + item.end - item.start, 0);
-  } else {
-    stats.icuWordTiling.uncoveredRuns += 1;
+  return Object.freeze({ segments: wordSegments, starts, ends, exact });
+}
+
+function firstWordSegmentEndingAfter(segments, offset) {
+  let low = 0;
+  let high = segments.length;
+  while (low < high) {
+    const middle = low + Math.floor((high - low) / 2);
+    if (segments[middle].end <= offset) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+function aggregateWordBoundaryMetrics(statsTargets, run, index) {
+  const startsAtWord = index.starts.has(run.start);
+  const endsAtWord = index.ends.has(run.end);
+  for (const stats of statsTargets) {
+    if (startsAtWord) stats.wordBoundaryAlignment.startAlignedRuns += 1;
+    if (endsAtWord) stats.wordBoundaryAlignment.endAlignedRuns += 1;
+    if (startsAtWord && endsAtWord) stats.wordBoundaryAlignment.bothBoundaryRuns += 1;
+    if (!startsAtWord && !endsAtWord) stats.wordBoundaryAlignment.neitherBoundaryRuns += 1;
+    if (index.exact.has(run.start + ":" + run.end)) stats.wordBoundaryAlignment.exactWordRuns += 1;
+  }
+
+  const segments = index.segments;
+  const first = firstWordSegmentEndingAfter(segments, run.start);
+  let overlappingCount = 0;
+  let containedCount = 0;
+  let containedCoveredUnits = 0;
+  let cursor = run.start;
+  let contiguous = true;
+  for (let position = first; position < segments.length; position += 1) {
+    const segment = segments[position];
+    if (segment.start >= run.end) break;
+    if (segment.end <= run.start) continue;
+    overlappingCount += 1;
+    if (segment.start >= run.start && segment.end <= run.end) {
+      containedCount += 1;
+      containedCoveredUnits += segment.end - segment.start;
+      if (segment.start !== cursor) contiguous = false;
+      else cursor = segment.end;
+    }
+  }
+
+  const fullyTiled = containedCount > 0 && contiguous && cursor === run.end;
+  for (const stats of statsTargets) {
+    stats.icuWordTiling.candidateSegments += containedCount;
+    if (fullyTiled) {
+      stats.icuWordTiling.fullyTiledRuns += 1;
+      stats.icuWordTiling.coveredUtf16Units += run.end - run.start;
+      if (containedCount > 1) stats.icuWordTiling.multiWordTiledRuns += 1;
+    } else if (overlappingCount > 0) {
+      stats.icuWordTiling.partiallyTiledRuns += 1;
+      stats.icuWordTiling.coveredUtf16Units += containedCoveredUnits;
+    } else {
+      stats.icuWordTiling.uncoveredRuns += 1;
+    }
   }
 }
 
@@ -305,9 +345,9 @@ export async function auditCjkResidualPatterns({
         : [...new Intl.Segmenter(language, { granularity: "word" }).segment(record.text)]
           .filter(item => item.isWordLike)
           .map(item => ({ start: item.index, end: item.index + item.segment.length }));
+      const wordBoundaryIndex = createWordBoundaryIndex(wordSegments);
       for (const run of observation.unresolvedRuns) {
-        aggregateWordBoundaryMetrics(stats, run, wordSegments);
-        aggregateWordBoundaryMetrics(tagStats, run, wordSegments);
+        aggregateWordBoundaryMetrics([stats, tagStats], run, wordBoundaryIndex);
         aggregateRun(language, record.text, { ...run, documentId: record.documentId }, stats, shapeIndexes.get(language));
         aggregateRun(language, record.text, { ...run, documentId: record.documentId }, tagStats, shapeIndexesByTag.get(tag));
       }

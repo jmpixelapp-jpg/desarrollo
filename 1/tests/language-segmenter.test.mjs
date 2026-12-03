@@ -121,7 +121,13 @@ test("motor propio tokeniza por límites ortográficos en los 27 idiomas con esp
   const supported = LANGUAGE_CATALOG.filter(entry => !["zh", "ja", "th"].includes(entry.tag));
   assert.equal(supported.length, 27);
   for (const entry of supported) {
-    const text = "alpha beta's 1,234.56.";
+    const punctuation = LANGUAGE_PUNCTUATION_POLICIES.find(item => item.baseLanguage === entry.tag);
+    assert.ok(punctuation, entry.tag + ": punctuation policy");
+    const grouping = punctuation.groupingSeparators[0];
+    const decimal = punctuation.decimalSeparators[0];
+    assert.ok(grouping !== undefined && decimal !== undefined, entry.tag + ": numeric separators");
+    const numeric = "1" + grouping + "234" + decimal + "56";
+    const text = "alpha beta's " + numeric + ".";
     const result = segmentLanguageText(base({ text, languageTag: entry.tag, startUtf16: 23 }));
     assert.equal(result.status, "complete", entry.tag);
     assert.equal(result.segmenter, "project-owned", entry.tag);
@@ -132,7 +138,7 @@ test("motor propio tokeniza por límites ortográficos en los 27 idiomas con esp
     const words = result.segments.filter(piece => piece.kind === "word").map(piece => piece.text);
     assert.deepEqual(words, ["alpha", "beta's"], entry.tag + ": apostrophe joins inside word");
     const number = result.segments.find(piece => piece.kind === "number");
-    assert.equal(number?.text, "1,234.56", entry.tag + ": numeric separators stay in number");
+    assert.equal(number?.text, numeric, entry.tag + ": locale-specific numeric separators stay in number");
     for (const piece of result.segments) {
       assert.equal(piece.text, text.slice(piece.startUtf16 - 23, piece.endUtf16 - 23), entry.tag + ": UTF-16 slice");
     }

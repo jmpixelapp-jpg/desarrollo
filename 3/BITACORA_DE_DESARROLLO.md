@@ -1967,3 +1967,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Durante la reparación se preservó explícitamente el delimitador \\n como cadena escapada del conjunto de segmentación; no debe convertirse en un salto físico dentro del literal.
 - Se añadió una regresión de texto completo con dos oraciones separadas por salto de línea para verificar segmentación, enlace de negación y offsets de evidencia.
 - El cambio es una reparación estructural y una prueba de integridad de spans; no amplía cobertura lingüística ni valida corpus humano. Build, tests y CI del nuevo HEAD quedan pendientes de ejecución verificable.
+
+## 2026-12-03 — integración del segmentador multilingüe compartido
+
+- `multilingual-text-interpreter.ts` deja de mantener un segmentador local y consume `segmentMultilingualSentenceUnits` como única fuente de límites ortográficos. Los hallazgos de negación, modalidad y candidatos proposicionales comparten ahora los mismos offsets de unidad.
+- Se heredan de forma explícita las reglas ya probadas del segmentador compartido: puntos decimales, puntuación terminal agrupada, cierres de comillas, CRLF y offsets UTF-16. Esto evita divergencias entre módulos sin afirmar que una unidad ortográfica sea una cláusula.
+- Se añadieron dos regresiones de integración al intérprete: decimal dentro de una oración y cierre de comillas antes de la oración siguiente. La prueba previa cubre salto de línea.
+- Se verificó por lectura de código que `src/index.ts` ya exporta tanto el segmentador compartido como el intérprete; no se duplicaron exports.
+- No se ejecutó build ni tests en este entorno: los resultados de CI del HEAD no están disponibles. El cierre técnico de esta tanda requiere ejecutar `npm test` en `3/` y revisar fallos antes de marcarla como validada.

@@ -272,3 +272,19 @@ test('la auditoría bidi no escanea el stack completo por cada PDI sin isolate',
   assert.equal(audit.omittedIssueCount, nesting * 2 - MAX_UNICODE_BIDI_CONTROL_ISSUES);
   assert.equal(audit.balanced, false);
 });
+
+
+test('conserva el anidamiento de isolates y embeddings al cerrar con PDI', () => {
+  const text = '\u2066\u202a\u2067\u202btexto\u202c\u2069\u202c\u2069';
+  const result = run(text);
+  assert.equal(result.status, 'complete');
+  const audit = result.direction.controlAudit;
+  assert.equal(audit.balanced, true);
+  assert.equal(audit.controlCount, 6);
+  assert.equal(audit.matchedPairCount, 4);
+  assert.equal(audit.unmatchedPdfCount, 0);
+  assert.equal(audit.unmatchedPdiCount, 0);
+  assert.equal(audit.unclosedEmbeddingCount, 0);
+  assert.equal(audit.unclosedIsolateCount, 0);
+  assert.deepEqual(audit.issues, []);
+});

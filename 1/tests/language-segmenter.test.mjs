@@ -361,3 +361,55 @@ test("agrupa signos terminales consecutivos en una sola frontera para escrituras
     }
   }
 });
+
+
+test("la segmentación de oración incluye comillas ASCII simples y dobles después del terminal", () => {
+  const cases = [
+    {
+      languageTag: "en",
+      text: ["He said, ", '"Stop now."', " Then left. ", "'Really?'", " Yes!"].join(""),
+      expected: [
+        ["He said, ", '"Stop now."', " "].join(""),
+        "Then left. ",
+        ["'Really?'", " "].join(""),
+        "Yes!"
+      ]
+    },
+    {
+      languageTag: "fr",
+      text: ['Elle a écrit : ', '"À demain !"', " Puis elle est partie."].join(""),
+      expected: ['Elle a écrit : "À demain !" ', "Puis elle est partie."]
+    },
+    {
+      languageTag: "zh-Hans",
+      text: ['他说：', '"走！"', "然后离开。"].join(""),
+      expected: ['他说："走！"', "然后离开。"]
+    }
+  ];
+
+  for (const sample of cases) {
+    const startUtf16 = 57;
+    const result = segmentLanguageText(base({
+      text: sample.text,
+      startUtf16,
+      granularity: "sentence",
+      languageTag: sample.languageTag
+    }));
+    assert.equal(result.status, "complete", sample.languageTag);
+    assert.deepEqual(
+      result.segments.map(piece => piece.text),
+      sample.expected,
+      sample.languageTag + ": closing quotes stay inside the preceding sentence"
+    );
+    assert.equal(result.segments.map(piece => piece.text).join(""), sample.text, sample.languageTag);
+    let expectedStart = startUtf16;
+    for (const piece of result.segments) {
+      assert.equal(piece.startUtf16, expectedStart, sample.languageTag + ": contiguous absolute offset");
+      assert.equal(piece.endUtf16, expectedStart + piece.text.length, sample.languageTag + ": UTF-16 width");
+      assert.equal(piece.text, sample.text.slice(piece.startUtf16 - startUtf16, piece.endUtf16 - startUtf16),
+        sample.languageTag + ": exact source slice");
+      expectedStart = piece.endUtf16;
+    }
+    assert.equal(expectedStart, startUtf16 + sample.text.length, sample.languageTag + ": complete coverage");
+  }
+});

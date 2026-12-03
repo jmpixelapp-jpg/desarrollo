@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.4.2  
+**Versión de contrato:** 1.0.0 · **Motor:** 0.4.3  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
@@ -282,3 +282,14 @@ Código probado: [commit 62d8b80](https://github.com/jmpixelapp-jpg/desarrollo/c
 - Los pasos de adquisición externa en vivo quedaron omitidos: esta ejecución no descargó ni importó nuevos registros Tatoeba/Common Voice.
 
 La corrección queda validada por CI propio y transversal. Las abreviaturas son reglas candidatas no gold; quedan pendientes las tres políticas sin inventario, la revisión lingüística humana y la validación por variantes.
+
+
+## Segmentación de oraciones con comillas rectas — runtime 0.4.3
+
+Se detectó que las comillas ASCII rectas simples y dobles no pertenecen a las categorías Unicode de cierre Pe/Pf. Por eso un punto, interrogación o exclamación seguido inmediatamente por una comilla recta podía quedarse sin límite de oración, aunque la puntuación estuviera bien formada. El análisis de puntuación y el ensamblador de segmentos comparten ahora una lista pequeña de comillas rectas que se aceptan solo como sufijo inmediato de un terminador.
+
+- Se cubren comillas dobles y simples en inglés, comillas dobles en francés y texto chino sin espacio tras la comilla de cierre.
+- Las pruebas exigen que la comilla de cierre quede en la oración anterior, con el espacio posterior, sin perder texto ni alterar offsets UTF-16.
+- Versiones: segmentador 0.3.5 y runtime público 0.4.3.
+
+La regla no intenta resolver diálogo ni pares tipográficos completos: solo conserva comillas rectas inmediatamente posteriores a un terminador candidato.

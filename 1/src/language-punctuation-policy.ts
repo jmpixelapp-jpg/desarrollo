@@ -96,6 +96,8 @@ export interface LanguagePunctuationPolicy {
 }
 const COMMON_OPEN = ["(", "[", "{", "«", "“", "‘"];
 const COMMON_CLOSE = [")", "]", "}", "»", "”", "’"];
+/** Straight quotation marks recognized only as suffixes after sentence terminals. */
+export const SENTENCE_BOUNDARY_QUOTE_CLOSERS: readonly string[] = Object.freeze(["\u0022", "\u0027"]);
 const COMMON_END = [".", "!", "?", "…", "‼", "⁇", "⁈", "⁉"];
 const COMMON_CLAUSE = [",", ";", ":"];
 const COMMON_EXCLAMATION = ["!"];
@@ -415,7 +417,7 @@ function sentenceBoundaryAllowed(
   let nextOffset = offset + charLength;
   while (nextOffset < text.length) {
     const next = codePointAt(text, nextOffset);
-    if (!selected.closingDelimiters.includes(next)) break;
+    if (!selected.closingDelimiters.includes(next) && !SENTENCE_BOUNDARY_QUOTE_CLOSERS.includes(next)) break;
     nextOffset += next.length;
   }
   if (nextOffset >= text.length || /^\p{White_Space}$/u.test(codePointAt(text, nextOffset))) return true;

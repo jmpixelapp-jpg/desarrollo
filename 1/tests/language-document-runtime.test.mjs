@@ -649,3 +649,35 @@ test("RUNTIME-30 public API suppresses abbreviation periods for every base local
     assert.equal(sentences[0].text, text, policy.baseLanguage + ": sentence reconstruction");
   }
 });
+
+
+test("RUNTIME-30 API keeps straight closing quotes with the sentence terminal", () => {
+  const text = [
+    "The note said, ", '"Wait here."', " Then the lights went out. ",
+    "'Who is there?'", " Nobody answered!"
+  ].join("");
+  const result = processLanguageDocument({
+    projectId: "runtime-30-quoted-sentence",
+    documentId: "quoted-sentence",
+    revision: 1,
+    fileName: "quoted.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "en"
+  });
+
+  assert.equal(result.status, "complete");
+  assert.equal(result.source.reconstructionExact, true);
+  assert.equal(result.document.text, text);
+  assert.deepEqual(
+    result.segmentation.sentence.segments.map(segment => segment.text),
+    [
+      ["The note said, ", '"Wait here."', " "].join(""),
+      "Then the lights went out. ",
+      ["'Who is there?'", " "].join(""),
+      "Nobody answered!"
+    ]
+  );
+  for (const segment of result.segmentation.sentence.segments) {
+    assert.equal(segment.text, text.slice(segment.startUtf16, segment.endUtf16));
+  }
+});

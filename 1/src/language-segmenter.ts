@@ -4,10 +4,15 @@
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 import { auditGraphemeBoundaries } from "./unicode-grapheme-audit.js";
-import { analyzeLanguagePunctuation, LANGUAGE_PUNCTUATION_POLICIES, MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS } from "./language-punctuation-policy.js";
+import {
+  analyzeLanguagePunctuation,
+  LANGUAGE_PUNCTUATION_POLICIES,
+  MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS,
+  SENTENCE_BOUNDARY_QUOTE_CLOSERS
+} from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.4" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.5" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -474,7 +479,8 @@ function projectSentenceCandidates(input: {
 
     while (end < input.text.length) {
       const next = codePointAtOffset(input.text, end);
-      if (/[\p{White_Space}\p{Pe}\p{Pf}]/u.test(next)) {
+      if (/[\p{White_Space}\p{Pe}\p{Pf}]/u.test(next) ||
+          SENTENCE_BOUNDARY_QUOTE_CLOSERS.includes(next)) {
         end += next.length;
         continue;
       }

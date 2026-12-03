@@ -419,3 +419,14 @@ La corrección quedó aceptada técnicamente por CI: Área 1 #47130670610 succes
 - Sin nueva adquisición de corpus externo en los pasos live (omitidos).
 
 Se corrige explícitamente el estado provisional anterior: la versión 0.4.2/política 0.2.2 sí tiene aprobación terminal de CI para las comprobaciones técnicas indicadas. Esto no equivale a validación lingüística gold ni revisión de variantes.
+
+
+## Corrección de comillas rectas al final de oración — 3 de diciembre de 2026
+
+- Se encontró un defecto en la segmentación: comillas rectas simples y dobles inmediatamente después de un terminal impedían confirmar la frontera porque no pertenecen a las categorías Unicode de cierre Pe/Pf.
+- El analizador de puntuación y el segmentador consumen ahora esas dos comillas cuando siguen inmediatamente al terminador.
+- Regresiones directas: inglés (comillas dobles/simples), francés (dobles) y chino (sin espacio después de la cita).
+- Regresión de API pública: processLanguageDocument, con reconstrucción exacta y rangos UTF-16 literales.
+- Versiones: segmentador **0.3.5**, runtime **0.4.3**.
+
+La corrección preserva texto y offsets; no equivale a detección de diálogo ni análisis literario de comillas.

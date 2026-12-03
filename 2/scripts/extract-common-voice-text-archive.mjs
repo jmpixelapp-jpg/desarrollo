@@ -153,7 +153,7 @@ export async function extractCommonVoiceValidatedSentencesArchive(archivePath, {
           pending = pending.subarray(512);
           if (header.every(byte => byte === 0)) {
             state = "end";
-            break;
+            continue;
           }
           verifyTarHeader(header);
           const path = tarEntryPath(header);

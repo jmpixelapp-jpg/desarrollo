@@ -16,6 +16,15 @@ Se permite corpus lingüístico externo exclusivamente para entrenamiento del pr
 
 # Carpeta 1 — Ingesta y contenido lingüístico original para los 30 idiomas
 
+## Prioridad vigente restablecida: RUNTIME-30 — 2026-12-03
+
+Por instrucción directa del propietario, el trabajo activo vuelve a **procesamiento funcional integrado de los 30 idiomas**. No confundir CONTENIDO-30, DATA-30 ni perfiles declarativos con RUNTIME-30.
+
+Se añadió el punto de entrada público `processLanguageDocument(input)` en `src/language-document-runtime.ts`, que encadena lectura estricta de TXT/Markdown, estructura documental, modelo canónico, evidencia de escritura por bloque y segmentación de grafema/palabra/oración. Devuelve resultados estructurados con cobertura, offsets UTF-16 y límites de capacidad. Ficha: [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md).
+
+**Límite explícito:** palabra/oración/grafema siguen usando `Intl.Segmenter` e ICU/CLDR del host. El runtime no implementa todavía reglas morfológicas, abreviaturas ni puntuación propias por idioma, detección automática, sintaxis ni bidi visual. La nueva API es avance de integración ejecutable, no cierre final de RUNTIME-30. Suite: `npm run verify:runtime-30-document`; CI en validación.
+
+
 **Fase 1 · Prioridad máxima.** El objetivo es procesar realmente los 30 idiomas dentro del runtime principal.
 
 ## Punto de entrada

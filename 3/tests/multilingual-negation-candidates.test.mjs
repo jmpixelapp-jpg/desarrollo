@@ -77,3 +77,22 @@ test("recognizes French typographic elision as a declared negative prefix",()=>{
  assert.equal(text.slice(hit.evidence.start,hit.evidence.end),"n’");
  assert.equal(hit.matchContext,"word-boundary-or-prefix");
 });
+
+test("keeps Spanish no solo as an unresolved construction cue, not proposition-level negation",()=>{
+ const text="No solo estudia, también trabaja.";
+ const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});
+ const hit=report.candidates.find(x=>x.lexeme==="No");
+ assert.ok(hit);
+ assert.equal(hit.status,"lexical-candidate");
+ assert.equal(hit.contextSignal,"propositional-context-unresolved");
+ assert.match(hit.warning,/requiere análisis y revisión/u);
+});
+test("keeps ambiguous Arabic ما as a lexical candidate without assigning negative scope",()=>{
+ const text="ما هذا؟";
+ const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"ar",text,sourceFormat:"txt"});
+ const hit=report.candidates.find(x=>x.lexeme==="ما");
+ assert.ok(hit);
+ assert.equal(hit.status,"lexical-candidate");
+ assert.equal(hit.contextSignal,"propositional-context-unresolved");
+ assert.equal(text.slice(hit.evidence.start,hit.evidence.end),hit.lexeme);
+});

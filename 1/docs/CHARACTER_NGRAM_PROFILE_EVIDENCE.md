@@ -164,6 +164,9 @@ El resultado JSON de `npm run prepare:and:train:external-profiles --prefix 1` co
 
 En Electron/Node, leer el artefacto en el proceso con permisos de archivo y pasar la cadena original:
 ```ts
+import { readFile } from "node:fs/promises";
+import { createCharacterNgramProfileJsonScorer } from "../dist/index.js";
+
 const profileJson = await readFile(privateProfilePath, "utf8");
 const scorer = createCharacterNgramProfileJsonScorer({
   profileJson,

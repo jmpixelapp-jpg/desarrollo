@@ -1,0 +1,120 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  LANGUAGE_CATALOG,
+  LANGUAGE_PUNCTUATION_POLICIES,
+  analyzeLanguagePunctuation
+} from "../dist/index.js";
+
+function analyze(languageTag, text, startUtf16 = 0) {
+  return analyzeLanguagePunctuation({
+    projectId:"punctuation-runtime-tests",
+    documentId:"punctuation-" + languageTag,
+    revision:1,
+    blockId:"block-1",
+    startUtf16,
+    text,
+    languageTag
+  });
+}
+
+test("has one explicit first-party candidate punctuation policy for each of the 30 base languages", () => {
+  assert.equal(LANGUAGE_PUNCTUATION_POLICIES.length,30);
+  assert.deepEqual(
+    LANGUAGE_PUNCTUATION_POLICIES.map(item=>item.baseLanguage),
+    LANGUAGE_CATALOG.map(item=>item.tag)
+  );
+});
+
+test("Chinese and Japanese use ideographic terminal and clause separators", () => {
+  const chinese=analyze("zh-Hans","你好，世界。你好吗？");
+  assert.equal(chinese.status,"complete");
+  assert.equal(chinese.counts["sentence-terminal"],1);
+  assert.equal(chinese.counts["question-mark"],1);
+  assert.equal(chinese.counts["clause-separator"],1);
+  const japanese=analyze("ja-JP","今日は、雨です。");
+  assert.equal(japanese.status,"complete");
+  assert.equal(japanese.counts["sentence-terminal"],1);
+  assert.equal(japanese.counts["clause-separator"],1);
+});
+
+test("Arabic, Urdu and Persian preserve their distinct question and comma signals", () => {
+  const arabic=analyze("ar-EG","هل وصلت؟ نعم، وصلت.");
+  assert.equal(arabic.status,"complete");
+  assert.equal(arabic.counts["question-mark"],1);
+  assert.equal(arabic.counts["clause-separator"],1);
+  const urdu=analyze("ur-PK","کیا آپ آئے؟ جی، میں آیا۔");
+  assert.equal(urdu.status,"complete");
+  assert.equal(urdu.counts["question-mark"],1);
+  assert.ok(urdu.signals.some(s=>s.text==="۔"&&s.kind==="sentence-terminal"));
+  const persian=analyze("fa-IR","آیا می‌آیید؟ بله، می‌آیم.");
+  assert.equal(persian.status,"complete");
+  assert.equal(persian.counts["question-mark"],1);
+  assert.equal(persian.counts["clause-separator"],1);
+});
+
+test("Indic scripts recognize danda and double danda where declared", () => {
+  const hindi=analyze("hi-IN","वह आया। फिर चला गया॥");
+  assert.equal(hindi.status,"complete");
+  assert.equal(hindi.counts["sentence-terminal"],2);
+  const bengali=analyze("bn-BD","সে এল। তারপর গেল॥");
+  assert.equal(bengali.status,"complete");
+  assert.equal(bengali.counts["sentence-terminal"],2);
+});
+
+test("Greek semicolon is a question mark candidate rather than a generic clause comma", () => {
+  const result=analyze("el-GR","Πού είναι; Εδώ.");
+  assert.equal(result.status,"complete");
+  assert.equal(result.counts["question-mark"],1);
+  assert.equal(result.counts["sentence-terminal"],1);
+  assert.equal(result.counts["clause-separator"],0);
+});
+
+test("Spanish opening question and exclamation signs are opening delimiters", () => {
+  const result=analyze("es-ES","¿Vienes? ¡Qué bien!");
+  assert.equal(result.status,"complete");
+  assert.equal(result.counts["opening-delimiter"],2);
+  assert.equal(result.counts["question-mark"],1);
+  assert.equal(result.counts["exclamation-mark"],1);
+});
+
+test("Thai abbreviation/pause marker is surfaced separately from sentence punctuation", () => {
+  const result=analyze("th-TH","เช่น ก.ฯ");
+  assert.equal(result.status,"complete");
+  assert.ok(result.signals.some(s=>s.text==="ฯ"&&s.kind==="pause-or-abbreviation"));
+});
+
+test("all punctuation signal spans are exact absolute UTF-16 slices", () => {
+  const text="🦊 ¿Qué tal? คาเฟ่。";
+  const start=23;
+  const result=analyze("es",text,start);
+  assert.equal(result.status,"complete");
+  for(const signal of result.signals) {
+    assert.equal(signal.text,text.slice(signal.startUtf16-start,signal.endUtf16-start));
+    assert.equal(signal.endUtf16-signal.startUtf16,signal.text.length);
+  }
+  assert.equal(result.source.startUtf16,start);
+  assert.equal(result.source.endUtf16,start+text.length);
+});
+
+test("does not mutate text and tags candidates as non-normative", () => {
+  const text="Wait... Really?";
+  const original=text;
+  const result=analyze("en-US",text);
+  assert.equal(result.status,"complete");
+  assert.equal(text,original);
+  assert.equal(result.policyStatus,"candidate-project-rules");
+  assert.ok(result.limitations.some(x=>x.includes("requieren revisión")));
+});
+
+test("rejects unsupported locales, malformed UTF-16, and budget overflow", () => {
+  assert.equal(analyze("en-XX","Hello.").status,"rejected");
+  assert.equal(analyze("und","Hello.").status,"rejected");
+  assert.equal(analyze("en","bad\ud800text").status,"rejected");
+  const long=analyzeLanguagePunctuation({
+    projectId:"p",documentId:"d",revision:1,blockId:"b",startUtf16:0,text:"too long",
+    languageTag:"en",limits:{maxTextUnits:3}
+  });
+  assert.equal(long.status,"rejected");
+  assert.equal(long.error.code,"text-budget-exceeded");
+});

@@ -1,4 +1,4 @@
-import type { TextEvidence } from "./contracts.js";
+import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 import type { NarrativeSignal, NarrativeSignalReport } from "./narrative-signal-analysis.js";
 
 export const NARRATIVE_DIALOGUE_ATTRIBUTION_CANDIDATES_VERSION = "0.1.0" as const;
@@ -36,10 +36,11 @@ export interface NarrativeDialogueAttributionCandidateReport {
 function sameSnapshot(a: TextEvidence, b: TextEvidence): boolean {
   return a.projectId === b.projectId && a.documentId === b.documentId && a.revision === b.revision;
 }
-function validEvidence(e: TextEvidence, report: NarrativeSignalReport): boolean {
-  return !!e && sameSnapshot(e, {projectId:report.projectId,documentId:report.documentId,revision:report.revision,start:0,end:0,excerpt:""}) &&
-    Number.isSafeInteger(e.start) && Number.isSafeInteger(e.end) && e.start >= 0 &&
-    e.end > e.start && typeof e.excerpt === "string" && e.excerpt.length === e.end-e.start;
+function validEvidence(e: TextEvidence, snapshot: DocumentSnapshot): boolean {
+  return !!e && e.projectId===snapshot.projectId && e.documentId===snapshot.documentId &&
+    e.revision===snapshot.revision && Number.isSafeInteger(e.start) && Number.isSafeInteger(e.end) &&
+    e.start>=0 && e.end>e.start && e.end<=snapshot.text.length &&
+    typeof e.excerpt==="string" && snapshot.text.slice(e.start,e.end)===e.excerpt;
 }
 function compareEvidence(a: TextEvidence,b: TextEvidence): number {
   return a.start-b.start || a.end-b.end;
@@ -49,20 +50,23 @@ function compareEvidence(a: TextEvidence,b: TextEvidence): number {
  * Relaciona spans de diálogo citado con predicados de habla de la misma oración.
  * Solo produce candidatos basados en proximidad y coocurrencia; nunca identifica al hablante.
  */
-export function identifyNarrativeDialogueAttributionCandidates(
-  report: NarrativeSignalReport
-): NarrativeDialogueAttributionCandidateReport {
-  if (!report || typeof report !== "object" || !Array.isArray(report.sentences) ||
+export function identifyNarrativeDialogueAttributionCandidates(input: {
+  readonly snapshot: DocumentSnapshot;
+  readonly report: NarrativeSignalReport;
+}): NarrativeDialogueAttributionCandidateReport {
+  const snapshot=input?.snapshot, report=input?.report;
+  if (!snapshot || typeof snapshot.text!=="string" || !report || typeof report !== "object" || !Array.isArray(report.sentences) ||
       !Array.isArray(report.signals) || typeof report.projectId !== "string" ||
       typeof report.documentId !== "string" || !Number.isSafeInteger(report.revision)) {
     throw new TypeError("Se requiere un informe de señales narrativas válido.");
   }
+  if (report.projectId!==snapshot.projectId || report.documentId!==snapshot.documentId || report.revision!==snapshot.revision || report.language!==snapshot.language) throw new RangeError("El informe y el snapshot deben identificar exactamente el mismo documento e idioma.");
   const globalSignals = new Map<string,NarrativeSignal>();
   for (const signal of report.signals) {
     if (!signal || typeof signal.id !== "string" || !signal.id.trim() ||
         globalSignals.has(signal.id) || !["action","speech","temporal","negation","conditional","modality","pronoun","dialogue","interrogative"].includes(signal.kind) ||
         typeof signal.value !== "string" || !Number.isSafeInteger(signal.sentenceIndex) ||
-        !validEvidence(signal.evidence,report) || signal.evidence.excerpt !== signal.value) {
+        !validEvidence(signal.evidence,snapshot) || signal.evidence.excerpt !== signal.value) {
       throw new TypeError("El informe contiene una señal inválida o duplicada.");
     }
     globalSignals.set(signal.id,signal);
@@ -72,7 +76,7 @@ export function identifyNarrativeDialogueAttributionCandidates(
   const candidates: NarrativeDialogueAttributionCandidate[] = [];
   for (const sentence of report.sentences) {
     if (!sentence || !Number.isSafeInteger(sentence.index) || sentence.index < 0 ||
-        sentenceIndexes.has(sentence.index) || !validEvidence(sentence.evidence,report) ||
+        sentenceIndexes.has(sentence.index) || !validEvidence(sentence.evidence,snapshot) ||
         !Array.isArray(sentence.signals)) {
       throw new TypeError("El informe contiene una oración inválida o un índice duplicado.");
     }

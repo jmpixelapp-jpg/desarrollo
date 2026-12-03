@@ -3,7 +3,7 @@
 **Área:** Carpeta 1  
 **Rama:** `main`  
 **Fecha:** 2026-12-03  
-**Estado:** implementación y pruebas añadidas; pendiente de confirmar el CI del último commit.
+**Estado:** implementación y pruebas de Carpeta 1 aprobadas; integración de las tres áreas en curso.
 
 ## Riesgo corregido
 
@@ -49,3 +49,9 @@ No usar carpetas de `docs/`, `data/own-language-packs/`, `src/` ni la raíz del 
 ## Alcance y límites
 
 Esta corrección protege la ruta de salida y la creación de archivos temporales del importador Tatoeba. No crea ni descarga datos por sí misma. La adquisición real sigue limitada por la disponibilidad de Tatoeba; los corpus, resúmenes, manifiestos y perfiles deben persistir en la carpeta privada del propietario. En Windows, los permisos efectivos siguen dependiendo de las ACL del directorio; el modo POSIX `0600` se aplica en sistemas que lo soportan.
+
+## Resultado CI — 3 de diciembre de 2026
+
+Workflow de Área 1 [#47053024771](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47053024771): **success**. Type-check y build correctos; **1.896/1.896 pruebas aprobadas, 0 fallos**; benchmark aprobado. La ejecución cubre el bloqueo de rutas versionadas y symlinks físicos, el rechazo de opciones duplicadas, la validación del mapeo de códigos de fuente, la creación exclusiva de temporales, la verificación de que el symlink temporal no modifica el destino y los permisos POSIX `0700/0600`.
+
+Las pruebas con symlinks se ejecutan en Linux; se omiten en Windows cuando no hay permisos para crearlos. El workflow Windows anterior conserva su propia prueba del lanzador privado y de rutas de salida.

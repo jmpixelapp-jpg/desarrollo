@@ -65,7 +65,7 @@ test("runs the interpreter over all 30 base-language documents and explicitly ab
 });
 
 test("preserves source identity, source-text hashes, and exact evidence spans", () => {
-  const report = analyzeArea2WrittenCorpus(languages.map(row), manifest);
+  const report = analyzeArea2WrittenCorpus(languages.map(row), manifest, variantRegistry);
   const french = report.documents.find(item => item.language === "fr");
   assert.match(french.sourceTextSha256, /^[a-f0-9]{64}$/u);
   const finding = french.interpretation.findings[0];
@@ -102,12 +102,12 @@ test("uses the Area 2 target registry for non-prefix language mappings such as n
     languages: tags
   };
   const rows = languages.map(row);
-  rows[rows.findIndex(item => item.baseLanguage === "no")] = {
+  rows.push({
     ...row("no"),
     documentId: "doc-no-nb",
     sourceId: "source-no-nb",
     variantTag: "nb-NO"
-  };
+  });
   const expandedManifest = {
     ...manifest,
     documentCount: 31,

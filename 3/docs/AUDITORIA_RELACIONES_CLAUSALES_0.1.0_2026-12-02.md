@@ -25,3 +25,7 @@ Esta comprobación no cambia `relationType`, no rechaza anotaciones humanas fuer
 ## Rendimiento de la comprobación auxiliar
 
 La búsqueda de candidatos exactos/solapados se realiza sobre la lista ordenada por offset con búsqueda binaria, acotando el recorrido a la longitud máxima de los conectores detectados. El escáner solo se ejecuta cuando existe al menos una anotación con evidencia de conector y el idioma está determinado. Esto evita escanear documentos innecesariamente y evita recorrer el inventario completo por cada relación. Los límites del detector de conectores siguen vigentes.
+
+## Protección de volumen de anotaciones
+
+La auditoría limita a 100.000 las relaciones explícitas procesadas por informe. Al superar el límite lanza `RangeError` y no devuelve un grafo parcial ni un recuento incompleto. El límite protege recursos y no impone una restricción sobre la estructura lingüística del documento.

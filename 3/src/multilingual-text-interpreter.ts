@@ -1,7 +1,7 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.18.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.19.0" as const;
 type InterpreterLanguage="en"|"es"|"pt"|"fr";
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
@@ -68,7 +68,7 @@ export interface MultilingualTextInterpretationReport {
  readonly predicateCandidates:readonly PredicateCandidateFinding[];
  readonly propositionCandidates:readonly PropositionCandidateFinding[];
  readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number;predicateCandidates:number;finiteVerbCandidates:number;modalAuxiliaryCandidates:number;doSupportAuxiliaryCandidates:number;propositionCandidates:number;ambiguousPropositions:number}>;
- readonly coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators-and-preposed-subordinate-clause-candidates";
+ readonly coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators-and-preposed-subordinate-clause-candidates-with-longest-first-connector-matching";
  readonly limitations:readonly string[];
 }
 const VERBS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
@@ -223,7 +223,8 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   const sentenceNegations=supportedNegationsBySentence.get(key)??[];
   const ordered=[...sentenceCandidates].sort((a,b)=>a.predicateEvidence.start-b.predicateEvidence.start);
   const connectors=[...conjunctions[language].map(value=>({value,relation:"coordinated" as const})),...subordinates[language].map(value=>({value,relation:"subordinate" as const}))];
-  const pattern=new RegExp("\\b(?:"+connectors.map(x=>x.value).join("|")+")\\b","giu");
+  const connectorAlternatives=connectors.map(x=>x.value).sort((a,b)=>b.length-a.length).join("|");
+  const pattern=new RegExp("\\b(?:"+connectorAlternatives+")\\b","giu");
   const boundaries:{start:number;end:number;relation:"coordinated"|"subordinate"}[]=[];
   for(const match of snapshot.text.slice(sentence.start,sentence.end).matchAll(pattern)){
    const absoluteStart=sentence.start+(match.index??0);
@@ -234,7 +235,8 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    }
   }
   const clauses:{start:number;end:number;relation:"independent"|"coordinated"|"subordinate";connective?:{start:number;end:number}}[]=[];
-  const leadingPattern=new RegExp("^\\s*("+subordinates[language].join("|")+")\\b","iu");
+  const leadingAlternatives=[...subordinates[language]].sort((a,b)=>b.length-a.length).join("|");
+  const leadingPattern=new RegExp("^\\s*("+leadingAlternatives+")\\b","iu");
   const leadingMatch=snapshot.text.slice(sentence.start,sentence.end).match(leadingPattern);
   let clauseStart=sentence.start;
   let nextRelation:"independent"|"coordinated"|"subordinate"="independent";

@@ -2,13 +2,13 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.5
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.6
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
-La API acepta opcionalmente `approvedLexiconEntries` para cualquiera de los 30 idiomas base. Cada entrada debe pertenecer a una variante exacta declarada en al menos un bloque (incluido el locale predeterminado) y coincidir con su idioma base; en documentos mixtos el motor agrupa el léxico por variante y lo aplica solo a los bloques que declaran ese tag. Cada entrada debe demostrar dos revisores nativos distintos, evidencia, fecha UTC y procedencia propia. La coincidencia máxima evita subcadenas accidentales y compara claves mediante Unicode Full Case Folding 18.0.0 fijado en el repositorio: usa los mapeos completos C/F y los overrides oficiales T para turco, sin depender de ICU/CLDR para la comparación; por ejemplo, Straße/STRASSE, las ligaduras y sigma griega comparten claves cuando corresponde. El plegado puede expandir un grafema a varias unidades internas del trie, pero el motor solo acepta coincidencias en límites de grafemas fuente. Las palabras emitidas conservan la grafía y los offsets originales. En chino/japonés/tailandés resuelve texto sin espacios; en vietnamita permite lemas con espacios internos (por ejemplo, sinh viên); en las demás lenguas reconoce solo palabras ortográficas completas. Las entradas no cubiertas quedan como `other` y se advierten. Sin un léxico aprobado, zh/ja/th usan Intl.Segmenter del host cuando está disponible; si no está disponible, el runtime conserva las secuencias desconocidas como other y devuelve partial sin inventar fronteras. En las demás bases se mantiene el tokenizador ortográfico propio.
+La API acepta opcionalmente `approvedLexiconEntries` para cualquiera de los 30 idiomas base. Cada entrada debe pertenecer a una variante exacta declarada en al menos un bloque (incluido el locale predeterminado) y coincidir con su idioma base; en documentos mixtos el motor agrupa el léxico por variante y lo aplica solo a los bloques que declaran ese tag. Cada entrada debe demostrar dos revisores nativos distintos, evidencia, fecha UTC y procedencia propia. La coincidencia máxima evita subcadenas accidentales y compara claves mediante Unicode Full Case Folding 18.0.0 fijado en el repositorio: usa los mapeos completos C/F y los overrides oficiales T para turco, sin depender de ICU/CLDR para la comparación; por ejemplo, Straße/STRASSE, las ligaduras y sigma griega comparten claves cuando corresponde. El plegado puede expandir un grafema a varias unidades internas del trie, pero el motor solo acepta coincidencias en límites de grafemas fuente. Las palabras emitidas conservan la grafía y los offsets originales. Con léxico propio aprobado, en chino/japonés/tailandés resuelve texto sin espacios; en vietnamita permite lemas con espacios internos (por ejemplo, sinh viên); en las demás lenguas reconoce solo palabras ortográficas completas. Las entradas no cubiertas quedan como `other` y se advierten. Sin un léxico propio aprobado, zh/ja/th conservan las corridas léxicas desconocidas como other y devuelven partial; nunca delegan en Intl.Segmenter ni ICU/CLDR. Con un léxico aprobado y revisado para la variante exacta, se aplica la coincidencia máxima del motor propio. En las demás bases se mantiene el tokenizador ortográfico propio.
 
 ## Objetivo
 
@@ -20,12 +20,12 @@ Además de los indicios léxicos y de escritura que devuelve el procesamiento do
 
 ## LNG-004B — normalización de mayúsculas para léxicos aprobados y cobertura sin ICU — 2026-12-03
 
-**Versiones:** segmentador 0.4.5 · segmentación canónica 0.2.6 · runtime público 0.6.4.
+**Versiones:** segmentador 0.4.6 · perfil lingüístico 1.2.0 · segmentación canónica 0.2.6 · runtime público 0.6.6.
 
 El trie de lemas aprobados usa Unicode Full Case Folding 18.0.0, con mapeos C/F completos y overrides T para turco. Se rechazan lemas duplicados equivalentes tras el plegado, incluidos Straße/STRASSE. La expansión de un grafema (como ß→ss o ﬃ→ffi) se recorre internamente como varias claves, pero los terminales solo se aceptan al final del grafema fuente. La comparación ya no depende de toLocaleLowerCase ni de la versión ICU/CLDR del host. El texto fuente, la grafía emitida y los offsets UTF-16 permanecen intactos.
 
 Regresiones añadidas:
-- Sin Intl.Segmenter, léxicos aprobados para chino, japonés, tailandés y vietnamita; lo desconocido se conserva sin inventar palabras.
+- Sin depender de Intl.Segmenter, los léxicos propios aprobados se aplican a chino, japonés, tailandés y vietnamita; lo no cubierto se conserva como other.
 - Documento canónico mixto de cinco variantes exactas (en-US, zh-Hans, ja-JP, th-TH, vi-VN) con ICU deshabilitado y aislamiento de léxicos.
 - Conformidad exhaustiva con los 1.606 mapeos completos C/F y los 2 overrides T del UCD Unicode 18.0.0.
 - Integración del trie: ß/ss en ambos sentidos, ẞ, ligaduras ﬃ, equivalencia canónica, sigma griega, I/ı e İ/i turcas y rechazo de duplicados plegados.
@@ -89,7 +89,7 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | Estructura documental y modelo canónico | Implementada |
 | Perfil genérico de scripts y auditoría estructural bidi | Implementada parcialmente |
 | Grafemas | Motor propio UAX #29 con datos Unicode 18.0.0; independiente de ICU/CLDR |
-| Palabras | Tokenizador propio por espacios en 27/30 bases; zh/ja/th usan léxico aprobado o ICU/CLDR del host; sin ambos, el motor conserva secuencias como other y devuelve partial; léxico revisado opcional en las 30 bases, con términos multisilábicos para vi |
+| Palabras | Tokenizador propio por espacios en 27/30 bases; zh/ja/th exigen léxico propio aprobado para clasificar palabras, y sin él conservan secuencias como other y devuelven partial; léxico revisado opcional en las 30 bases, con términos multisilábicos para vi |
 | Oraciones | Límites candidatos propios basados en las 30 políticas de puntuación |
 | Documento con varios idiomas | Overrides explícitos por bloque, perfiles/puntuación por locale y franjas lingüísticas completas para palabra/oración |
 | Morfología, clíticos y compuestos | No implementados por el tokenizador ortográfico |
@@ -99,11 +99,11 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | Morfología, sintaxis, cláusulas, diálogo | No implementadas |
 | UBA visual, transliteración, traducción | No implementadas |
 
-El runtime ejecuta el flujo técnico para los 30 idiomas base. Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0 y GB9c conforme a la revisión 49, por lo que sus límites no dependen de ICU/CLDR del host. Las palabras usan tokenización ortográfica propia en 27 bases; en vietnamita, sin léxico aprobado, las unidades separadas por espacios pueden ser sílabas y no palabras compuestas. Un inventario revisado se puede aplicar opcionalmente a cualquiera de las 30 bases: resuelve CJK sin espacios, términos multisilábicos vietnamitas y palabras completas en los demás idiomas. Las oraciones usan límites candidatos de puntuación propios para las 30 bases. La identidad del backend se incluye en la salida y puede ser híbrida en documentos mixed. Esto no equivale a morfología, revisión de calidad léxica gold ni paridad integral entre Node, navegador, Android WebView y Electron.
+El runtime ejecuta el flujo técnico para los 30 idiomas base. Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0 y GB9c conforme a la revisión 49, por lo que sus límites no dependen de ICU/CLDR del host. Las palabras usan tokenización ortográfica propia en 27 bases; zh/ja/th requieren un diccionario propio aprobado para emitir límites léxicos, y sin él conservan el texto como other y devuelven partial. En vietnamita, sin léxico aprobado, las unidades separadas por espacios pueden ser sílabas y no palabras compuestas. Un inventario revisado se puede aplicar opcionalmente a cualquiera de las 30 bases: resuelve CJK sin espacios, términos multisilábicos vietnamitas y palabras completas en los demás idiomas. Las oraciones usan límites candidatos de puntuación propios para las 30 bases. El backend lingüístico es project-owned en todas las rutas; no hay dependencia de ICU/CLDR. Esto no equivale a morfología, revisión de calidad léxica gold ni paridad integral entre Node, navegador, Android WebView y Electron.
 
 ## Fallback parcial CJK/Thai sin ICU — LNG-004A 0.4.3 / RUNTIME-30 0.5.0 — 2026-12-03
 
-Si el entorno no expone `Intl.Segmenter` y el llamador no aporta un léxico propio aprobado para chino, japonés o tailandés, el pipeline público no falla ni adivina palabras. Conserva cada corrida léxica sin clasificación como `other`, mantiene puntuación y espacios, preserva offsets UTF-16 y devuelve `partial`. Las granularidades de grafema y oración siguen ejecutándose con los motores propios. El consumidor puede seguir procesando y mostrando el documento, pero debe respetar que no hay límites léxicos validados.
+Si el llamador no aporta un léxico propio aprobado para chino, japonés o tailandés, el pipeline público no falla ni adivina palabras. Conserva cada corrida léxica sin clasificación como `other`, mantiene puntuación y espacios, preserva offsets UTF-16 y devuelve `partial`; no consulta `Intl.Segmenter` ni ICU/CLDR. Las granularidades de grafema y oración siguen ejecutándose con los motores propios. El consumidor puede seguir procesando y mostrando el documento, pero debe respetar que no hay límites léxicos validados.
 
 Los registros propios encontrados para zh/ja/th todavía están pendientes de revisión nativa; las entradas borrador no se promueven a producción. La nueva regresión cubre tanto `segmentLanguageText` como `processLanguageDocument` sin ICU y comprueba reconstrucción exacta, spans y ausencia de falsos tokens de palabra.
 
@@ -182,7 +182,7 @@ En la actualización de seguridad posterior, el perfil también expone `override
 
 **CI Área 1:** [workflow #47056497086](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47056497086), commit `2e69426a653867a2fb6183788b0e12caa71c8672`: **success**, type-check/build PASS y **1.904/1.904 pruebas PASS**, 0 fallos. Incluye los tests 699 (97 tags) y 700 (bidi).
 
-Esta mejora no cierra RUNTIME-30. La segmentación sigue host-backed ICU/CLDR; detección automática, reglas propias de palabra/oración/abreviaturas, morfología, sintaxis, UAX #9 visual, validación regional competente y paridad Android WebView/Electron/macOS/Windows continúan pendientes.
+Esta mejora no cierra RUNTIME-30. La segmentación de palabras es project-owned y no usa ICU/CLDR; detección automática, reglas propias de palabra/oración/abreviaturas, morfología, sintaxis, UAX #9 visual, validación regional competente y paridad Android WebView/Electron/macOS/Windows continúan pendientes.
 
 
 ## Extensión de auditoría bidi a las cuatro lenguas RTL — 2026-12-03
@@ -197,9 +197,9 @@ Esto valida únicamente la auditoría estructural de controles explícitos. No i
 ## Motores de segmentación propios — 2026-12-03
 
 - processLanguageDocument conserva su flujo de lectura, modelo canónico, escritura, puntuación y segmentación integrado.
-- Word: tokenizador ortográfico propio en 27 idiomas base; zh, ja y th usan Intl.Segmenter/ICU-CLDR.
+- Word: tokenizador ortográfico propio en 27 idiomas base; zh, ja y th exigen léxico propio aprobado y devuelven partial si no está disponible.
 - Sentence: motor propio basado en candidatos de las 30 políticas de puntuación; pruebas sistemáticas con una secuencia de dos oraciones por política.
-- Grapheme: sigue host-backed. Además, la auditoría de fronteras de grafema usada para proteger offsets UTF-16 por todos los motores depende de Intl.Segmenter/ICU-CLDR. Se mantienen intactos el texto y los offsets; el motor declara su backend de decisión, incluido el híbrido.
+- Grapheme: UAX #29 project-owned con Unicode 18.0.0. La auditoría de límites y la protección de offsets UTF-16 tampoco dependen de ICU/CLDR; el backend público declara project-owned.
 
 CI Área 1 #47059268628: success, type-check/build y 1.912/1.912. Integración cruzada #47059268648: success; Área 1 1.912/1.912, Área 2 1.110/1.110, Área 3 2.303/2.303 e integración real 23/23.
 
@@ -467,11 +467,11 @@ La unión de geresh/gershayim se restringió al inventario explícito de abrevia
 La regresión `runtime-word-connectors.test.mjs` comprueba el caso positivo y negativo por `processLanguageDocument`, con emoji inicial y reconstrucción exacta; `language-segmenter.test.mjs` repite ambos contratos en la API de segmentación. La versión de segmentación es **0.3.7**; el runtime público permanece en **0.4.4**.
 
 
-## Grafemas UAX #29 propios — RUNTIME-30 0.4.5
+## Grafemas UAX #29 propios — RUNTIME-30 0.4.6
 
 La capacidad `graphemeSegmentation` cambia a `project-owned-uax29-unicode-18.0.0`. El auditor de límites usa el algoritmo propio `segmentExtendedGraphemes` y tablas UCD 18.0.0; no requiere `Intl.Segmenter`. Se conservan rangos UTF-16 absolutos, reconstrucción literal y rechazos para UTF-16 malformado/presupuestos excedidos.
 
-La suite prueba los 853 casos oficiales de `GraphemeBreakTest.txt`, generación determinista de tablas y operación de la API pública con `Intl.Segmenter` temporalmente deshabilitado. La dependencia de `Intl.Segmenter` solo permanece en la segmentación léxica de chino, japonés y tailandés. El resto de la aceptación lingüística RUNTIME-30 (revisión gold, variantes y análisis morfosintáctico) sigue abierto.
+La suite prueba los 853 casos oficiales de `GraphemeBreakTest.txt`, generación determinista de tablas y operación de la API pública con `Intl.Segmenter` temporalmente deshabilitado. La antigua dependencia de `Intl.Segmenter` en la segmentación léxica de chino, japonés y tailandés fue retirada; todas las rutas actuales usan backend project-owned. El resto de la aceptación lingüística RUNTIME-30 (revisión gold, variantes y análisis morfosintáctico) sigue abierto.
 
 ## CI terminal RUNTIME-30 0.5.0 — 2026-12-03
 
@@ -523,9 +523,9 @@ La batería `NormalizationTest.txt` recorre sus 20.171 filas con diez comprobaci
 El entrenador y el scorer de n-grama comparten el plegado Unicode 18.0.0 y el esquema de perfil **1.1.0**; los artefactos 1.0.0 no se tratan como equivalentes. Esto fija normalización y plegado, no toda la paridad de hosts ni la aceptación lingüística gold.
 
 
-## Runtime público 0.6.5 — fronteras de entrada seguras
+## Runtime público 0.6.6 — motor lingüístico determinista y fronteras de entrada seguras
 
-El motor público pasa a **0.6.5** porque ahora encapsula excepciones inesperadas de los objetos de entrada dentro de los contratos de resultado. Se conserva el esquema de respuesta 1.0.0 y los errores públicos usan mensajes genéricos; nunca se devuelve el texto original de una excepción.
+El motor público pasa a **0.6.6** porque ahora declara y aplica una política determinista project-owned para CJK/Thai, además de encapsular excepciones inesperadas de los objetos de entrada dentro de los contratos de resultado. Se conserva el esquema de respuesta 1.0.0 y los errores públicos usan mensajes genéricos; nunca se devuelve el texto original de una excepción.
 
 Las fronteras protegidas son:
 - `processLanguageDocument`: devuelve un rechazo `runtime-processing-failed` con etapa `internal`.
@@ -540,4 +540,4 @@ La evidencia estadística n-grama sigue siendo opcional y separada del flujo obl
 
 Se añadieron regresiones con getters, proxies y accesores anidados que lanzan excepciones en cada frontera. Las pruebas verifican el rechazo tipado y que los mensajes privados de las excepciones no se filtren.
 
-**Versión de motor:** `0.6.5` · **Esquema:** `1.0.0`. Esta versión no declara completada la detección automática ni la aceptación lingüística gold de los 30 idiomas.
+**Versión de motor:** `0.6.6` · **Esquema:** `1.0.0`. Esta versión no declara completada la detección automática ni la aceptación lingüística gold de los 30 idiomas.

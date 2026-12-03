@@ -2,7 +2,9 @@ name: Area 3 Literary Analysis Quality
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - area3/verb-frame-bridge-30-language-regression
     paths:
       - "3/**"
       - ".github/workflows/area-3-quality.yml"

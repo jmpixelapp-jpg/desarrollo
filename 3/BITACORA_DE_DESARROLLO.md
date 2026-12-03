@@ -1532,3 +1532,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 
 - La regresión de inventario ahora lee también `2/data/source-corpus-intake/target-registry.json`: exige 97 tags objetivo únicos, igualdad exacta entre tags objetivo y tags del corpus, y correspondencia de cada `variantTag` con el `baseLanguage` autorizado para ese tag. Se verificó que el registro está presente también en la rama del PR.
 - Commit de prueba: `59a80fc1ca23795e1a86a11fa1c76f14c962c382`; registro documental: `74c3a40c223bf0c4b4d1bbc300ff8ab0d1fdff48`. La suite no se ejecutó localmente; CI del HEAD final pendiente.
+## 2026-12-03 — precisión del escáner de formas con prefijos compartidos
+
+- Se auditó el regex agrupado del escáner verbal y se precisó su contrato: el lookahead conserva inicios solapados en posiciones diferentes; para alternativas que comienzan en el mismo índice, el orden por longitud emite la forma más larga. La documentación previa del comentario no distinguía esos dos casos.
+- Se añadieron pruebas con `es/estar` y `fue/fueron` para confirmar selección de la forma más larga y preservación de formas adyacentes; otra prueba china exige dos coincidencias `去` en offsets consecutivos dentro de `去去学校`.
+- No se amplió el inventario ni se afirma análisis morfológico: sigue siendo selección de superficie y no predicado. Commits: `851822a4c09a0c04f6e710dd4fef14d408e43305`, `2b1505bc8a975b6194c2ba0d713f4af2407b2edc`, documentación `342bd563160ebb3ea8dd61447598058b62b6fd99`.
+- Pruebas no ejecutadas localmente; CI pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

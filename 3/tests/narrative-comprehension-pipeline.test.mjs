@@ -110,7 +110,7 @@ test("orchestrator composes cross-document character continuity from explicit ed
     continuityDocuments:[
       {snapshot:first,entityMentions:[{entityId:"character-7",entityKind:"character",status:"supported",evidence:evidence(first,"viajera")}]},
       {snapshot:second,entityMentions:[
-        {entityId:"character-7",entityKind:"character",status:"supported",evidence:evidence(second,"capitana")},
+        {entityId:"character-7",entityKind:"character",status:"supported",annotationOrigin:"unspecified",evidence:evidence(second,"capitana")},
         {entityId:"unresolved-ambiguous",entityKind:"character",status:"ambiguous",evidence:evidence(second,"puerto")}
       ]}
     ]

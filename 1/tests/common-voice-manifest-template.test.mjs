@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,11 +8,53 @@ import {
   createCommonVoiceBatchManifest,
   parseTemplateOptions
 } from "../scripts/create-common-voice-batch-manifest.mjs";
+import {
+  importCommonVoiceBatch,
+  parseBatchOptions
+} from "../scripts/import-common-voice-batch.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const CATALOG_PATH = path.join(
   REPO_ROOT, "1", "data", "external-corpus", "common-voice-v27-availability.json"
 );
+
+
+test("el manifiesto generado se puede ejecutar directamente con el importador por lote", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-template-e2e-"));
+  const outputPath = path.join(root, "intake-manifest.json");
+  const outputDirectory = path.join(root, "private-output");
+  const inputDirectory = path.join(root, "ta");
+  try {
+    await mkdir(inputDirectory, { recursive: true });
+    await writeFile(
+      path.join(inputDirectory, "train.tsv"),
+      [
+        "client_id\tpath\tsentence\tup_votes\tdown_votes\tage\tgender\taccents\tlocale",
+        ["private-speaker", "clips/private.mp3", JSON.stringify("Texto Tamil de prueba."), "1", "0", "private", "private", "private", "ta"].join("\t")
+      ].join("\n") + "\n",
+      "utf8"
+    );
+    await createCommonVoiceBatchManifest(
+      parseTemplateOptions(["--output=" + outputPath, "--languages=ta"]),
+      { catalogPath: CATALOG_PATH }
+    );
+    const result = await importCommonVoiceBatch(
+      parseBatchOptions([
+        "--manifest=" + outputPath,
+        "--output-dir=" + outputDirectory,
+        "--captured-at=2026-12-03T12:00:00.000Z"
+      ]),
+      { catalogPath: CATALOG_PATH }
+    );
+    assert.equal(result.status, "acquired");
+    assert.equal(result.packageCountImported, 1);
+    assert.equal(result.acceptedRecords, 1);
+    assert.equal(result.packages[0].languageBase, "ta");
+    assert.equal(result.packages[0].datasetId, "cmu5x7cbc00dqo1071wdidlpf");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
 
 test("genera un manifiesto privado para el subconjunto solicitado con IDs y rutas relativas", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-template-"));

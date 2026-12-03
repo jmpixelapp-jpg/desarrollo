@@ -3648,3 +3648,12 @@ DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro d
 
 ---
 
+
+
+## 2026-12-03 — DATA-117: deduplicación entre fuentes y cobertura exacta por tag
+
+Se detectó que dos importaciones distintas podían aportar la misma superficie a un único entrenamiento, porque la clave anterior usaba el ID documental de cada fuente. El nuevo código deduplica por idioma base y SHA-256 del texto normalizado antes del split determinista; así, una misma frase no puede aparecer una vez en train y otra en holdout. Se prioriza de forma reproducible Public Domain, CC0, CC-BY y ODC-By, en ese orden, conservando las reglas de licencia existentes.
+
+Los recibos de preparación incorporan conteos por tag exacto, tags objetivo representados/faltantes, locales explícitos, variantes regionales exactas y fallbacks al tag base. No se infiere región desde ISO/alias. El modelo informa entradas, textos únicos y duplicados excluidos sin publicar texto ni IDs fuente.
+
+Pruebas añadidas: duplicado entre fuentes con diferencia de mayúsculas/minúsculas; determinismo al invertir el orden de entrada; separación entre fallback base y locales regionales exactos. Ficha: [DATA-117](docs/DATA_117_EXTERNAL_CROSS_SOURCE_QUALITY.md). CI pendiente del HEAD de la PR. DATA-30, los gates y la interpretación no cambian.

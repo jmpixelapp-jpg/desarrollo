@@ -137,7 +137,7 @@ Esto valida únicamente la auditoría estructural de controles explícitos. No i
 - processLanguageDocument conserva su flujo de lectura, modelo canónico, escritura, puntuación y segmentación integrado.
 - Word: tokenizador ortográfico propio en 27 idiomas base; zh, ja y th usan Intl.Segmenter/ICU-CLDR.
 - Sentence: motor propio basado en candidatos de las 30 políticas de puntuación; pruebas sistemáticas con una secuencia de dos oraciones por política.
-- Grapheme: sigue host-backed. Se mantienen intactos el texto y los offsets UTF-16; el motor declara su backend real, incluido el híbrido.
+- Grapheme: sigue host-backed. Además, la auditoría de fronteras de grafema usada para proteger offsets UTF-16 por todos los motores depende de Intl.Segmenter/ICU-CLDR. Se mantienen intactos el texto y los offsets; el motor declara su backend de decisión, incluido el híbrido.
 
 CI Área 1 #47059268628: success, type-check/build y 1.912/1.912. Integración cruzada #47059268648: success; Área 1 1.912/1.912, Área 2 1.110/1.110, Área 3 2.303/2.303 e integración real 23/23.
 

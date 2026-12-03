@@ -1,3 +1,12 @@
+## 2026-12-03 — LNG-004A 0.3.9: fallos del host ICU/CLDR acotados
+
+- Se encapsularon las consultas `Intl.Segmenter.supportedLocalesOf()` y `resolvedOptions()`: una excepción del runtime ahora produce `status: unavailable` y un código explícito, en lugar de escapar de la API.
+- Se rechazan respuestas inválidas del registro de locales y locales resueltos vacíos; se mantiene la distinción frente a `locale-not-supported-by-runtime`.
+- Se agregaron tres regresiones que cubren cuatro rutas: excepción al consultar soporte, excepción al resolver locale, respuesta no-array del host y locale resuelto vacío. Cada prueba restaura el descriptor original de `Intl.Segmenter`.
+- La iteración de segmentos ya tenía manejo de excepciones; este cambio completa la protección de las fases previas del fallback zh/ja/th.
+- Commit funcional: `8359e1fba0bc869f06046323455c63b6d47c8d09`. Versión del segmentador: **0.3.9**.
+- La dependencia ICU/CLDR para palabra zh/ja/th permanece; no se afirma sustitución léxica ni cierre de RUNTIME-30. CI del commit en curso.
+
 ## 2026-12-03 — LNG-004C 0.1.1: grafemas propios UAX #29 / Unicode 18.0.0
 
 - Sustituida la dependencia del auditor de grafemas respecto de `Intl.Segmenter` por un algoritmo propio con datos Unicode UCD 18.0.0 fijados.

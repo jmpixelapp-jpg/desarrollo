@@ -1,3 +1,9 @@
+## LNG-004A 0.3.9 — errores del host de segmentación delimitados — 2026-12-03
+
+El fallback de palabras zh/ja/th ahora convierte fallos de `Intl.Segmenter.supportedLocalesOf()` y `resolvedOptions()` en resultados estructurados `unavailable`. También rechaza respuestas inválidas del host (lista de locales no-array o locale resuelto vacío), sin permitir que esas excepciones interrumpan `segmentLanguageText`.
+
+Regresiones añadidas para las cuatro rutas de error. La iteración del segmenter ya estaba protegida y mantiene su código de error específico. Commit de código: `8359e1fba0bc869f06046323455c63b6d47c8d09`. CI pendiente/al correr. El cambio no sustituye ICU/CLDR, no introduce tokens léxicos inventados y no cierra RUNTIME-30.
+
 # Estado de Fase 1 — runtime de los 30 idiomas
 
 ## Grafemas propios UAX #29 — LNG-004C 0.1.1 / runtime 0.4.5 — 2026-12-03

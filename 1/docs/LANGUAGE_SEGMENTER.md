@@ -3,7 +3,7 @@
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
 Versión de esquema: 1.0.0  
-Motor LNG-004A 0.3.8: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; Intl.Segmenter solo para palabras zh, ja y th. Sin dependencias de ejecución externas.
+Motor LNG-004A 0.3.9: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; Intl.Segmenter solo para palabras zh, ja y th. Sin dependencias de ejecución externas.
 
 ## Objetivo
 Separar texto canónico en grafemas, palabras u oraciones, conservando el texto literal y offsets UTF-16 absolutos. No modifica el manuscrito, normaliza ni translitera.
@@ -24,7 +24,7 @@ Los locales solicitados y resueltos se publican por separado. Si el runtime resu
 
 ## Presupuestos y fallos
 Texto: 256 Ki UTF-16 por defecto; máximo 1 Mi. Segmentos: 50.000 por defecto; máximo 100.000. Franjas: 64 por defecto; máximo 512.
-UTF-16 aislado, offsets inseguros, rangos fuera de documento, franjas inválidas, límites o tags desconocidos: rejected. La ausencia de Intl.Segmenter, un locale no soportado o una salida discontinua solo afecta el fallback de palabras zh/ja/th y puede devolver unavailable. Al alcanzar maxSegments: partial.
+UTF-16 aislado, offsets inseguros, rangos fuera de documento, franjas inválidas, límites o tags desconocidos: rejected. La ausencia de Intl.Segmenter, un locale no soportado, una excepción en supportedLocalesOf/resolvedOptions, una respuesta inválida del host o una salida discontinua solo afecta el fallback de palabras zh/ja/th y devuelve unavailable con un código explícito; esas excepciones no deben escapar de segmentLanguageText. Al alcanzar maxSegments: partial.
 
 ## Diferencia entre cobertura y calidad
 Los grafemas usan un motor propio UAX #29 con tablas Unicode 18.0.0 derivadas del UCD fijado en el repositorio; no consultan ICU/CLDR ni dependen de la versión del host. La batería oficial GraphemeBreakTest.txt (853 casos) se ejecuta como conformidad automatizada. Para palabra, el motor propio recorre grafemas y agrupa letras, marcas, números, espacios y signos en 27 lenguas base; zh, ja y th conservan el fallback ICU/CLDR porque requieren diccionarios o algoritmos de segmentación sin espacios. Este tokenizador es ortográfico: no lematiza, no analiza morfemas, clíticos ni compuestos, y en vietnamita los espacios entre sílabas no equivalen siempre a límites léxicos. Para oración, las 30 políticas candidatas de puntuación generan límites propios; son candidatos, no un parser certificado. El fallback ICU/CLDR permanece en las palabras CJK/tailandés y puede variar entre Node, navegador, WebView y Electron. Ningún resultado equivale a validación humana, análisis de cláusulas/diálogo o calidad gold.
@@ -32,7 +32,7 @@ Los grafemas usan un motor propio UAX #29 con tablas Unicode 18.0.0 derivadas de
 El módulo no detecta idioma. Que un locale figure en el catálogo o sea aceptado por el runtime no significa que el texto esté en ese idioma ni que la operación esté validada para los 30 idiomas.
 
 ## Pruebas
-Inglés, chino, japonés, tailandés, árabe con marcas, oraciones, mixed, offsets, franjas inválidas/interiores a grafemas, variantes desconocidas, und/mul, grafemas/emoji, límites parciales, UTF-16 malformado e inmutabilidad. UAX #29: los 853 casos oficiales Unicode 18.0.0 y regeneración exacta de las tablas desde el UCD local.
+Inglés, chino, japonés, tailandés, árabe con marcas, oraciones, mixed, offsets, franjas inválidas/interiores a grafemas, variantes desconocidas, und/mul, fallos y respuestas inválidas de supportedLocalesOf/resolvedOptions, grafemas/emoji, límites parciales, UTF-16 malformado e inmutabilidad. UAX #29: los 853 casos oficiales Unicode 18.0.0 y regeneración exacta de las tablas desde el UCD local.
 
 
 ## Validación CI — 2026-11-30

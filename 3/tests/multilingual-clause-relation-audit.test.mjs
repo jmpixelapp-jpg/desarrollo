@@ -117,3 +117,29 @@ test("preserves context-sensitive connective alternatives across five languages"
   assert.equal(finding.relationType,"other",language);
  }
 });
+
+test("cross-checks one causal cue in each of the 30 target language inventories",()=>{
+ const samples=[
+  ["en","because"],["zh","因为"],["es","porque"],["fr","parce que"],["de","weil"],
+  ["ru","потому что"],["ja","ので"],["pt","porque"],["it","perché"],["ar","لأن"],
+  ["ko","왜냐하면"],["nl","omdat"],["hi","क्योंकि"],["bn","কারণ"],["ur","کیونکہ"],
+  ["tr","çünkü"],["pl","ponieważ"],["sv","eftersom"],["fa","چون"],["id","karena"],
+  ["vi","bởi vì"],["el","επειδή"],["he","כי"],["uk","тому що"],["ro","deoarece"],
+  ["cs","protože"],["th","เพราะ"],["da","fordi"],["no","fordi"],["ta","ஏனெனில்"]
+ ];
+ assert.equal(samples.length,30);
+ for(const [language,cue] of samples){
+  const s={...snap("X "+cue+" Y."),language};
+  const fs=[
+   {annotationId:"a",propositionId:"p1",language,propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,0,1),participants:[],annotationOrigin:"synthetic-test"},
+   {annotationId:"b",propositionId:"p2",language,propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,s.text.length-2,s.text.length-1),participants:[],annotationOrigin:"synthetic-test"}
+  ];
+  const start=s.text.indexOf(cue);
+  const finding=auditMultilingualClauseRelations({snapshot:s,frames:fs,relations:[
+   relation(s,{connectiveEvidence:ev(s,start,start+cue.length),relationType:"other"})
+  ]}).relations[0];
+  assert.equal(finding.connectiveCandidateStatus,"exact-lexical-candidate",language);
+  assert.ok(finding.connectiveCandidateKinds.length>0,language);
+  assert.equal(finding.relationType,"other",language);
+ }
+});

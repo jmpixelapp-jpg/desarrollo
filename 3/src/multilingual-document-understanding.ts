@@ -16,7 +16,6 @@ import { bridgeMultilingualCausalFragments, type MultilingualCausalFragmentBridg
 import { proposeNarrativeDialogueSpeakers, type NarrativeDialogueSpeakerCandidateReport } from "./narrative-dialogue-speaker-candidates.js";
 import { compareDialogueSpeakerWithPronounCandidates, type NarrativeDialogueReferenceContextReport } from "./narrative-dialogue-reference-context.js";
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
-import { identifyNarrativeTemporalRelationCandidates, type NarrativeTemporalRelationCandidateReport } from "./narrative-temporal-relation-candidates.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -72,7 +71,6 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly causalFragments: MultilingualCausalFragmentBridgeReport;
   readonly dialogueSpeakers: NarrativeDialogueSpeakerCandidateReport;
   readonly dialogueReferenceContext: NarrativeDialogueReferenceContextReport;
-  readonly temporalRelations: NarrativeTemporalRelationCandidateReport;
   readonly eventLikeSentences: readonly EventLikeSentenceCandidate[];
   readonly narrativeCueCounts: Readonly<{
     causal: number;
@@ -100,7 +98,6 @@ export interface MultilingualDocumentUnderstandingReport {
     eventEntityLinks: number;
     dialogueSpeakerCandidates: number;
     dialoguePronounContextMatches: number;
-    temporalRelationCandidates: number;
     unresolvedTemporalCues: number;
     ambiguousTemporalRelations: number;
     eventLikeSentences: number;
@@ -272,7 +269,6 @@ export function understandMultilingualDocument(
   const dialogueReferenceContext = compareDialogueSpeakerWithPronounCandidates({
     snapshot, references: pronounAntecedents, speakerReport: dialogueSpeakers
   });
-  const temporalRelations = identifyNarrativeTemporalRelationCandidates(narrativeSignals);
 
   // Both sentence units and verbal candidates are ordered by source offset.
   // Advance one cursor instead of rescanning every verb for every sentence.
@@ -323,6 +319,11 @@ export function understandMultilingualDocument(
     pronounReferences,
     narrativeSignals,
     temporalRelations,
+    eventEntityLinks,
+    eventContextGraph,
+    causalFragments,
+    dialogueSpeakers,
+    dialogueReferenceContext,
     eventLikeSentences: Object.freeze(eventLikeSentences),
     narrativeCueCounts: Object.freeze({
       causal: countCue("causal"),
@@ -350,7 +351,6 @@ export function understandMultilingualDocument(
       eventEntityLinks: eventEntityLinks.links.length,
       dialogueSpeakerCandidates: dialogueSpeakers.candidateCount,
       dialoguePronounContextMatches: dialogueReferenceContext.matchedReferenceCount,
-      temporalRelationCandidates: temporalRelations.relations.length,
       unresolvedTemporalCues: temporalRelations.unresolvedCueCount,
       ambiguousTemporalRelations: temporalRelations.ambiguousRelationCount,
       eventLikeSentences: eventLikeSentences.length,

@@ -67,7 +67,7 @@ export function buildNarrativeCharacterEventTrajectories(input:{
     entityIds.add(character.entityId);
     const documentOccurrences=Object.freeze(character.occurrences.map(occurrence=>{
       if(!occurrence||typeof occurrence.documentId!=="string"||!Number.isSafeInteger(occurrence.documentOrder)||
-        occurrence.documentOrder<0||!validEvidence(occurrence.evidence,continuity.projectId,occurrence.documentId,occurrence.evidence?.revision)||
+        occurrence.documentOrder<0||!occurrence.evidence||!validEvidence(occurrence.evidence,continuity.projectId,occurrence.documentId,occurrence.evidence.revision)||
         !["human-authored","synthetic-test","unspecified"].includes(occurrence.annotationOrigin))
         throw new RangeError("La aparición del personaje no contiene evidencia documental y procedencia coherentes.");
       const report=byDocument.get(occurrence.documentId);

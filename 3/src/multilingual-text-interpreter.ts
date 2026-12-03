@@ -172,12 +172,13 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   const sentenceModals=modalsBySentence.get(key)??[];
   const lexical=sentenceCandidates.filter(x=>x.classification==="finite-verb-candidate");
   const modalAuxiliaries=sentenceCandidates.filter(x=>x.classification==="modal-auxiliary-candidate");
-  const selected=lexical.length===1?{evidence:lexical[0]!.predicateEvidence,kind:"lexical-finite-candidate" as const,auxiliary:undefined}:
-   lexical.length===0&&modalAuxiliaries.length===1&&sentenceModals.length===1?{evidence:sentenceModals[0]!.predicateEvidence,kind:"modal-infinitive-candidate" as const,auxiliary:modalAuxiliaries[0]!.predicateEvidence}:undefined;
+  const totalPredicateCandidates=lexical.length+modalAuxiliaries.length;
+  const selected=totalPredicateCandidates===1&&lexical.length===1?{evidence:lexical[0]!.predicateEvidence,kind:"lexical-finite-candidate" as const,auxiliary:undefined}:
+   totalPredicateCandidates===1&&modalAuxiliaries.length===1&&sentenceModals.length===1?{evidence:sentenceModals[0]!.predicateEvidence,kind:"modal-infinitive-candidate" as const,auxiliary:modalAuxiliaries[0]!.predicateEvidence}:undefined;
   if(!selected&&(lexical.length+modalAuxiliaries.length)===0)continue;
   const ambiguous=!selected;
-  const linkedNegation=supportedNegationBySentence.get(key);
-  const linkedModal=sentenceModals.length===1?sentenceModals[0]:undefined;
+  const linkedNegation=selected?supportedNegationBySentence.get(key):undefined;
+  const linkedModal=selected&&sentenceModals.length===1?sentenceModals[0]:undefined;
   const candidateEvidence=selected?.evidence??sentenceCandidates[0]!.predicateEvidence;
   propositionCandidates.push(Object.freeze({id:language+":proposition:"+sentence.start+":"+sentence.end,language,
    sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),predicateEvidence:candidateEvidence,

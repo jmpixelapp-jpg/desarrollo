@@ -150,7 +150,7 @@ function readLeadingSignAt(text:string,offset:number,language:NarrativeLanguageC
   const width=codePointWidth(codePoint);
   if(!readNumericSymbolAt(text,offset+width,language))return null;
   const previous=codePointBefore(text,offset);
-  if(previous&&/[\\p{L}\\p{N}]/u.test(previous))return null;
+  if(previous&&/[\p{L}\p{N}]/u.test(previous))return null;
   return {surface:String.fromCodePoint(codePoint),width};
 }
 

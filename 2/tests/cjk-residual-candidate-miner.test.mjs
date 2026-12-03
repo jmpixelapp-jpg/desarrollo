@@ -81,4 +81,6 @@ test("el minero integra DATA-103/104/105 y conserva los 412 documentos CJK sin d
  assert.equal(report.languages.find(item=>item.language==="ja").documents,65);
  assert.equal(report.languages.find(item=>item.language==="th").documents,65);
  assert.equal(report.policy.automaticLexiconInsertion,false);
+ assert.equal(report.policy.candidateMustAlignWithSourceWordBoundaries,true);
+ assert.ok(report.languages.every(item=>item.eligibleCandidateCount>0));
 });

@@ -9,7 +9,9 @@ DATA-110 añade 30 escritos originales, uno por idioma base y tres párrafos por
 - Datos: `data/original-written-community-service-stories-30/community-service-stories-data110.jsonl`; registro y preflight versionados.
 - Preparador: `scripts/prepare-original-community-service-stories-30.mjs`; comando `npm --prefix 2 run prepare:original-community-service-stories-30`.
 - Estado de adquisición sobre el main actual: pendiente de la nueva CI; no reutilizar resultados de la rama divergente anterior.
-- El minero y la cola de revisión CJK deben incluir el lote con partición train/holdout, sin inserción léxica automática ni cambio de gates.
+- **Minería CJK y cola de revisión aprobadas:** 418 documentos (zh 284, ja 67, th 67), train/holdout 339/79; 47 n-gramas y 185 palabras ICU elegibles. La cola genera 194 superficies únicas y 38 coincidencias entre canales; 0 inserciones aprobadas al léxico. Los 900 grafemas no resueltos de DATA-110 y 9.043 tramos/47.024 grafemas del corpus CJK permanecen como señales de segmentación, no errores lingüísticos confirmados.
+- **CI del código:** Área 2→3 #47145556109 `success` (Área 2 1.144/1.144, Área 3 2.303/2.303, integración 16/16); transversal #47145556070 `success` (Área 1 1.950/1.950, Área 2 1.144/1.144, Área 3 2.303/2.303, integración 23/23). Los documentos/recibos añadidos en el commit `fa5562997b20314f8c6030bdd5e0a1a9cbe96da7` necesitan su propio rerun.
+- Informe de cola: `reports/data110-cjk-review-queue-ci.json`; el comando normal de minería ahora genera también `reports/cjk-residual-candidate-review-queue.json`.
 - DATA-110 no sustituye los 67 tags regionales, no modifica DATA-30 principal y no adelanta interpretación narrativa.
 
 ## DATA-107 — notas originales de infraestructura hídrica en 30 idiomas (PR #100 integrada)

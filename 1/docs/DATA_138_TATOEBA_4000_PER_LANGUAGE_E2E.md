@@ -26,7 +26,9 @@ Invoca `prepareAndTrainExternalCorpusProfiles`, que llama al orquestador privado
 - Licencias permitidas por el registro de fuentes y el importador.
 - Almacenamiento bajo `RUNNER_TEMP`, nunca en una ruta versionada.
 - Auditoría Tatoeba, manifiesto de metadatos y lector streaming completo.
+- DATA-147 vuelve a leer el mismo manifiesto y genera métricas agregadas de calidad por idioma. El ensayo exige que el informe tenga estado `analyzed`, el mismo total de filas y el mismo SHA-256 del manifiesto; si no, el entrenador queda bloqueado.
 - Entrenamiento del perfil estadístico de n-gramas Unicode de órdenes 1–3, privado y separado por idioma.
+- DATA-148 emite progreso seguro cada 1.000 filas del perfil (solo contadores y código de idioma, nunca frases).
 - SHA-256 del archivo del perfil recalculado independientemente antes de aceptar la ejecución.
 - Eventos de progreso seguros tras cada página y cada idioma, sin transcripciones.
 
@@ -52,6 +54,10 @@ El ensayo solo pasa si:
 ## Límites
 
 El perfil creado sí es un artefacto estadístico entrenado, pero **no** es un LLM ni una red neuronal y no aprende semántica, sintaxis profunda o comprensión narrativa. El resultado tampoco equivale a persistencia en el PC del propietario, revisión nativa, representatividad equilibrada, calidad gold ni aceptación de DATA-30/RUNTIME-30/COMPRENSIÓN-30. No se mezclan estos registros con los borradores originales asistidos por IA ni con manuscritos. Cada registro conserva procedencia, idioma, licencia y atribución cuando corresponde.
+
+## Controles añadidos para la reejecución
+
+La ruta de esta ejecución incorpora la auditoría DATA-147 obligatoria y la telemetría segura DATA-148. El informe de calidad se guarda exclusivamente en el directorio temporal privado del runner junto al manifiesto. La aceptación del entrenamiento depende también de que el informe y el manifiesto coincidan exactamente; un diagnóstico incompleto impide iniciar el perfil.
 
 ## Estado
 

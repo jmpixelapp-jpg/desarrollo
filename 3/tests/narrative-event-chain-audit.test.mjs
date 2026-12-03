@@ -22,3 +22,19 @@ test("keeps correlation separate from causal edges",()=>{const r=run();assert.eq
 test("records cross-document transitions from endpoint documents",()=>{const r=run();assert.equal(r.counts.crossDocumentTemporalEdges,2);assert.equal(r.counts.crossDocumentCausalEdges,2);});
 test("reports branching without inventing paths",()=>{const r=run();assert.equal(r.nodes.find(x=>x.eventId==="b").temporalBranching,"converging");assert.equal(r.nodes.find(x=>x.eventId==="b").causalBranching,"single-path");});
 test("rejects missing edge endpoints",()=>{const bad={...storyline,causalEdges:[{...storyline.causalEdges[0],effectEventId:"missing"}]};assert.throws(()=>run(bad),/Arista causal inválida/u);});
+
+test("indexes temporal and causal adjacency across a long event chain",()=>{
+ const size=1800;
+ const events=Array.from({length:size},(_,i)=>node("event-"+i,"doc-"+Math.floor(i/30)));
+ const temporalEdges=Array.from({length:size-1},(_,i)=>({relationId:"time-"+i,fromEventId:"event-"+i,toEventId:"event-"+(i+1),relation:"after",status:"candidate",referenceEventCandidateIds:["event-"+i],evidence:evidence("doc-"+Math.floor((i+1)/30),"después")}));
+ const causalEdges=Array.from({length:size-1},(_,i)=>({linkId:"cause-"+i,causeEventId:"event-"+i,effectEventId:"event-"+(i+1),relation:"causes",status:"supported",evidence:evidence("doc-"+Math.floor(i/30),"porque")}));
+ const report=run({...storyline,events,temporalEdges,causalEdges});
+ assert.equal(report.nodes.length,size);
+ assert.equal(report.temporalEdges.length,size-1);
+ assert.equal(report.causalEdges.length,size-1);
+ const middle=report.nodes.find(x=>x.eventId==="event-900");
+ assert.equal(middle.incomingTemporalEdgeIds.length,1);
+ assert.equal(middle.outgoingTemporalEdgeIds.length,1);
+ assert.equal(middle.incomingCausalEdgeIds.length,1);
+ assert.equal(middle.outgoingCausalEdgeIds.length,1);
+});

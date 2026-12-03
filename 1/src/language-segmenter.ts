@@ -7,7 +7,7 @@ import { auditGraphemeBoundaries } from "./unicode-grapheme-audit.js";
 import { analyzeLanguagePunctuation, LANGUAGE_PUNCTUATION_POLICIES, MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.2" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.3" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -308,6 +308,7 @@ function findNumericTokenStart(
   let cursor = index;
   let hasSign = false;
   let hasCurrency = false;
+  let hasPrefixSpacing = false;
   while (cursor < clusters.length) {
     const cluster = clusters[cursor] ?? "";
     if (NUMERIC_SIGN_PREFIXES.has(cluster) && !hasSign) {
@@ -317,6 +318,13 @@ function findNumericTokenStart(
     }
     if (CURRENCY_SYMBOL_ONLY.test(cluster) && !hasCurrency) {
       hasCurrency = true;
+      cursor++;
+      continue;
+    }
+    if (hasCurrency && !hasPrefixSpacing && CURRENCY_SPACING_SEPARATORS.has(cluster)) {
+      // Some locales separate a leading currency symbol from its amount.
+      // Consume exactly one supported spacing grapheme and preserve it in the token.
+      hasPrefixSpacing = true;
       cursor++;
       continue;
     }

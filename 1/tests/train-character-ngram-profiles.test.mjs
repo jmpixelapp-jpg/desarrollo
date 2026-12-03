@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -114,6 +114,10 @@ test("entrena perfiles por idioma con n-gramas hasheados y sin guardar frases", 
     assert.equal(result.neuralModelTrained, false);
 
     const serialized = await readFile(outputPath, "utf8");
+    if (process.platform !== "win32") {
+      assert.equal((await stat(outputRoot)).mode & 0o777, 0o700);
+      assert.equal((await stat(outputPath)).mode & 0o777, 0o600);
+    }
     assert.equal(
       createHash("sha256").update(serialized, "utf8").digest("hex"),
       result.modelSha256

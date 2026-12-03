@@ -67,6 +67,8 @@ export function auditMultilingualInterpretationCoverage(input:{readonly ledger:M
   propositions.push(Object.freeze({propositionId:p.propositionId,channels:Object.freeze(channels),missingChannels:Object.freeze(missingChannels),
    annotationCount,relationIds:Object.freeze(relationIds),evidenceSpanCount:localSpans.size}));
  }
+ if(provenanceCounts.syntheticEntityMentions+provenanceCounts.humanAuthoredEntityMentions!==entityTotal)
+  throw new RangeError("La procedencia de menciones de entidad no coincide con las anotaciones del ledger.");
  if(provenanceCounts.entityMentions!==entityTotal||provenanceCounts.eventParticipants!==eventTotal||
   provenanceCounts.participantConcordances!==concordanceTotal||provenanceCounts.operatorPairs!==operatorTotal||
   provenanceCounts.propositionsWithOperators!==propositionsWithOperators)

@@ -158,3 +158,8 @@ La suite general de Área 1 en [#47053611689](https://github.com/jmpixelapp-jpg/
 ## Normalización de flags duplicados — 2026-12-03
 
 Los tres CLIs de Common Voice (importación individual, importación por lote y creación de manifiesto) ahora rechazan una segunda aparición de `--overwrite`, igual que ya rechazan opciones con valor duplicadas. El reemplazo debe ser una decisión explícita única, no una repetición accidental de flags. Cada CLI tiene una regresión específica para este caso.
+
+
+## Prueba aislada de la raíz privada — corrección de integración 2026-12-03
+
+La regresión de symlink de la raíz `acquired/` se ejecuta ahora contra una estructura de repositorio temporal y controlada. Ya no crea ni elimina un enlace en la carpeta `1/data/external-corpus/acquired` del checkout que comparten otros tests. El helper físico recibe raíces explícitas solo para probar el mismo algoritmo en la estructura aislada; la importación de producción continúa llamándolo con las rutas fijas del repositorio. Esto evita interferencias entre workers paralelos sin relajar el bloqueo de destinos versionables.

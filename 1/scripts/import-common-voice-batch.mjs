@@ -44,17 +44,21 @@ function assertPrivateInputPath(candidatePath, label) {
 }
 
 
-async function assertPrivateOutputDirectoryPhysical(candidatePath) {
+export async function assertPrivateOutputDirectoryPhysical(candidatePath, roots = {}) {
+  const repositoryRoot = path.resolve(roots.repositoryRoot ?? REPOSITORY_ROOT);
+  const privateAcquiredDirectory = path.resolve(
+    roots.privateAcquiredDirectory ?? PRIVATE_ACQUIRED_DIRECTORY
+  );
   const resolved = path.resolve(candidatePath);
-  if (isPathWithin(REPOSITORY_ROOT, resolved) &&
-      !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, resolved)) {
+  if (isPathWithin(repositoryRoot, resolved) &&
+      !isPathWithin(privateAcquiredDirectory, resolved)) {
     throw new TypeError("La salida Common Voice debe estar fuera del repositorio o bajo data/external-corpus/acquired/.");
   }
   let cursor = resolved;
   const missingSegments = [];
-  const privateRootPath = path.resolve(PRIVATE_ACQUIRED_DIRECTORY);
+  const privateRootPath = privateAcquiredDirectory;
   const resolvedPrivateRoot = await realpath(privateRootPath).catch(() => privateRootPath);
-  if (isPathWithin(REPOSITORY_ROOT, resolvedPrivateRoot) &&
+  if (isPathWithin(repositoryRoot, resolvedPrivateRoot) &&
       !isPathWithin(privateRootPath, resolvedPrivateRoot)) {
     throw new TypeError("La raíz privada Common Voice apunta físicamente a una carpeta versionable del repositorio.");
   }
@@ -62,7 +66,7 @@ async function assertPrivateOutputDirectoryPhysical(candidatePath) {
     try {
       const physicalAncestor = await realpath(cursor);
       const physicalCandidate = path.resolve(physicalAncestor, ...missingSegments.reverse());
-      if (isPathWithin(REPOSITORY_ROOT, physicalCandidate) &&
+      if (isPathWithin(repositoryRoot, physicalCandidate) &&
           !isPathWithin(resolvedPrivateRoot, physicalCandidate)) {
         throw new TypeError("La ruta física Common Voice apunta a una carpeta versionable del repositorio.");
       }

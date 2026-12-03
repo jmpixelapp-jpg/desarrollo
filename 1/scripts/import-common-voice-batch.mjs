@@ -5,7 +5,7 @@
  * Source archives/TSV files remain local; only train transcript text is imported.
  */
 import { createHash } from "node:crypto";
-import { access, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { importCommonVoice, parseOptions } from "./import-common-voice-transcripts.mjs";
@@ -32,6 +32,15 @@ function isPathWithin(parentPath, candidatePath) {
   const relative = path.relative(parentPath, candidatePath);
   return relative === "" ||
     (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(".." + path.sep));
+}
+
+function assertPrivateInputPath(candidatePath, label) {
+  const resolved = path.resolve(candidatePath);
+  if (isPathWithin(REPOSITORY_ROOT, resolved) &&
+      !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, resolved)) {
+    throw new TypeError(label + " debe permanecer fuera del repositorio o dentro de data/external-corpus/acquired/ (excluido de Git).");
+  }
+  return resolved;
 }
 
 export function parseBatchOptions(args) {
@@ -134,6 +143,7 @@ export async function validateBatchManifest(manifest, manifestPath, catalog) {
     const inputPath = path.isAbsolute(trainTsvPath)
       ? path.resolve(trainTsvPath)
       : path.resolve(baseDirectory, trainTsvPath);
+    assertPrivateInputPath(inputPath, "Cada TSV Common Voice");
     if (!["train.tsv", "train.tsv.gz"].includes(path.basename(inputPath))) {
       throw new TypeError("Solo se admiten rutas terminadas en train.tsv o train.tsv.gz.");
     }
@@ -175,19 +185,36 @@ export async function importCommonVoiceBatch(options, dependencies = {}) {
   if (!options || options.help || !options.manifestPath) {
     throw new TypeError("Se requieren opciones válidas de importación por lote.");
   }
+  const manifestPath = assertPrivateInputPath(options.manifestPath, "El manifiesto batch");
   const outputDirectory = path.resolve(options.outputDirectory ?? DEFAULT_OUTPUT_DIRECTORY);
   if (isPathWithin(REPOSITORY_ROOT, outputDirectory) &&
       !isPathWithin(PRIVATE_ACQUIRED_DIRECTORY, outputDirectory)) {
     throw new TypeError("Las salidas con datos de entrenamiento dentro del repositorio solo pueden guardarse bajo data/external-corpus/acquired/; se recomienda una raíz privada externa.");
   }
-  const manifestText = await readFile(options.manifestPath, "utf8");
+  const manifestText = await readFile(manifestPath, "utf8");
   const manifest = JSON.parse(manifestText);
   const catalog = await readCatalog(dependencies);
-  const datasets = await validateBatchManifest(manifest, options.manifestPath, catalog);
+  const datasets = await validateBatchManifest(manifest, manifestPath, catalog);
+
+  // Resolve symlinks during preflight so a private-looking symlink cannot
+  // redirect writes into a versioned directory or read a tracked input file.
+  const resolvedAcquiredDirectory = await realpath(PRIVATE_ACQUIRED_DIRECTORY).catch(() => PRIVATE_ACQUIRED_DIRECTORY);
+  const resolvedOutputParent = path.dirname(outputDirectory);
+  await mkdir(outputDirectory, { recursive: true });
+  const resolvedOutputDirectory = await realpath(outputDirectory);
+  if (isPathWithin(REPOSITORY_ROOT, resolvedOutputDirectory) &&
+      !isPathWithin(resolvedAcquiredDirectory, resolvedOutputDirectory)) {
+    throw new TypeError("La ruta física de salida apunta a un directorio versionable del repositorio.");
+  }
 
   // Preflight every source before writing the first language file.
   for (const item of datasets) {
-    const info = await stat(item.inputPath);
+    const physicalInput = await realpath(item.inputPath);
+    if (isPathWithin(REPOSITORY_ROOT, physicalInput) &&
+        !isPathWithin(resolvedAcquiredDirectory, physicalInput)) {
+      throw new TypeError("La ruta física de un TSV apunta a datos versionables del repositorio.");
+    }
+    const info = await stat(physicalInput);
     if (!info.isFile()) throw new TypeError("Cada train.tsv debe ser un archivo regular.");
   }
   const dateStamp = options.capturedAt.slice(0, 10);

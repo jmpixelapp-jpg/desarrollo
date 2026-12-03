@@ -101,11 +101,11 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 
 El runtime ejecuta el flujo técnico para los 30 idiomas base. Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0 y GB9c conforme a la revisión 49, por lo que sus límites no dependen de ICU/CLDR del host. Las palabras usan tokenización ortográfica propia en 26 bases; zh/ja/th/vi requieren un diccionario propio aprobado para emitir límites léxicos, y sin él conservan el texto como other y devuelven partial. En vietnamita, los espacios delimitan sílabas ortográficas, no siempre palabras léxicas compuestas; sin léxico propio aprobado, el runtime preserva esas secuencias como other y devuelve partial, sin etiquetarlas como palabras. Un inventario revisado se puede aplicar opcionalmente a cualquiera de las 30 bases: resuelve CJK sin espacios, términos multisilábicos vietnamitas y palabras completas en los demás idiomas. Las oraciones usan límites candidatos de puntuación propios para las 30 bases. El backend lingüístico es project-owned en todas las rutas; no hay dependencia de ICU/CLDR. Esto no equivale a morfología, revisión de calidad léxica gold ni paridad integral entre Node, navegador, Android WebView y Electron.
 
-## Fallback parcial CJK/Thai sin ICU — LNG-004A 0.4.3 / RUNTIME-30 0.5.0 — 2026-12-03
+## Fallback parcial CJK/Thai/Vietnamita sin ICU — LNG-004A 0.4.3 / RUNTIME-30 0.5.0 — 2026-12-03
 
 Si el llamador no aporta un léxico propio aprobado para chino, japonés, tailandés o vietnamita, el pipeline público no falla ni adivina palabras. Conserva cada corrida léxica sin clasificación como `other`, mantiene puntuación y espacios, preserva offsets UTF-16 y devuelve `partial`; no consulta `Intl.Segmenter` ni ICU/CLDR. Las granularidades de grafema y oración siguen ejecutándose con los motores propios. El consumidor puede seguir procesando y mostrando el documento, pero debe respetar que no hay límites léxicos validados.
 
-Los registros propios encontrados para zh/ja/th todavía están pendientes de revisión nativa; las entradas borrador no se promueven a producción. La nueva regresión cubre tanto `segmentLanguageText` como `processLanguageDocument` sin ICU y comprueba reconstrucción exacta, spans y ausencia de falsos tokens de palabra.
+Los registros léxicos para zh/ja/th/vi todavía requieren revisión nativa; las entradas borrador no se promueven a producción. La nueva regresión cubre tanto `segmentLanguageText` como `processLanguageDocument` sin ICU y comprueba reconstrucción exacta, spans y ausencia de falsos tokens de palabra.
 
 ## Coherencia del estado ante evidencia lingüística truncada — 2026-12-03
 

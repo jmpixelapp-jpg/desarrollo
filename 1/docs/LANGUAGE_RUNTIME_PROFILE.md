@@ -22,7 +22,7 @@ Los estados especiales `und` y `mul`, idiomas no catalogados, variantes no admit
 |---|---|---|
 | `normalization` | Fuente inmutable; proyecciones NFC/NFD reversibles y módulos de mapa UTF-16/auditoría de grafemas | Reglas locale o normalización del manuscrito |
 | `segmentation.structuralBlocks` | Segmentación documental genérica TXT/Markdown | Palabras, oraciones, cláusulas o diálogo |
-| `segmentation.words` | Candidatos ortográficos propios en 27 idiomas; zh/ja/th/vi conservan texto como `other` y declaran `partial` sin léxico propio aprobado | Límites léxicos CJK/Thai validados sin diccionario, morfología ni lematización |
+| `segmentation.words` | Candidatos ortográficos propios en 26 idiomas; zh/ja/th/vi conservan texto como `other` y declaran `partial` sin léxico propio aprobado | Límites léxicos CJK/Thai validados sin diccionario, morfología ni lematización |
 | `segmentation.sentences` | Candidatos de puntuación propios en los 30 idiomas | Reglas de oración gold o revisión nativa independiente |
 | `segmentation.requiredValidation` | Requisitos pendientes de cada familia de escritura, incluidos CJK/Thai, mezcla de scripts y bidi | Un segmentador ya disponible |
 | `punctuation` | Preservación literal sin sustitución | Corrección o adaptación tipográfica por idioma |
@@ -41,11 +41,11 @@ La validación de serialización inspecciona los valores reales y no busca subca
 
 - La lista de scripts y la dirección son metadatos de catálogo, no clasificación demostrada de cada segmento.
 - La segmentación estructural de bloques no es segmentación lingüística.
-- El backend lingüístico de la API es `project-owned`; no delega palabra/grafema/oración en `Intl.Segmenter`, ICU o CLDR. Sin léxico propio revisado, zh/ja/th devuelven `partial` y conservan corridas desconocidas como `other`.
+- El backend lingüístico de la API es `project-owned`; no delega palabra/grafema/oración en `Intl.Segmenter`, ICU o CLDR. Sin léxico propio revisado, zh/ja/th/vi devuelven `partial` y conservan corridas desconocidas como `other`.
 - La detección automática de idioma/variante y las reglas específicas de variantes siguen pendientes; la API exige que el consumidor declare el locale o las franjas.
 - La cobertura debe medirse por idioma, variante, escritura, operación y formato; no inferirse del número de perfiles.
 - Ningún recurso podrá registrarse sin fuente, versión, checksum, licencia, cobertura y pruebas.
-- Las mejoras de contrato común requieren coordinación; este documento describe el perfil 1.2.0; el esquema de respuesta serializable permanece en el contrato 1.0.0.
+- Las mejoras de contrato común requieren coordinación; este documento describe el perfil 1.3.0; el esquema de respuesta serializable permanece en el contrato 1.0.0.
 
 ## Pruebas y estado de validación
 

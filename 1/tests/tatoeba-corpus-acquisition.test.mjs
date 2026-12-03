@@ -224,6 +224,49 @@ test("la adquisición simulada crea JSONL train-only y resumen con hashes sin ll
     await rm(temporaryDirectory, { recursive: true, force: true });
   }
 });
+test("cuenta y omite el texto fuente con whitespace periférico sin alterarlo", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-edge-whitespace-intake-"));
+  const invalid = sentence({
+    id: 23470,
+    license: "CC0 1.0",
+    text: " " + "A source sentence with leading space."
+  });
+  const valid = sentence({
+    id: 23471,
+    license: "CC0 1.0",
+    text: "A source sentence with no edge whitespace."
+  });
+  try {
+    const options = parseOptions([
+      "--languages=en",
+      "--max-per-language=1",
+      "--page-size=10",
+      "--delay-ms=0",
+      "--cc0-only",
+      "--output-dir=" + directory
+    ]);
+    const summary = await runAcquisition(options, {
+      capturedAt: "2026-12-02T12:00:00.000Z",
+      fetchImpl: async () => ({
+        ok: true,
+        json: async () => ({ data: [invalid, valid], paging: { has_next: false } })
+      })
+    });
+    assert.equal(summary.status, "acquired");
+    assert.equal(summary.totalRecords, 1);
+    assert.equal(summary.languages[0].skipped["surrounding-whitespace"], 1);
+    const jsonl = await readFile(path.join(directory, "tatoeba-en-2026-12-02.training.jsonl"), "utf8");
+    const [record] = jsonl.trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(record.sourceSentenceId, valid.id);
+    assert.equal(record.text, valid.text);
+    const report = JSON.parse(await readFile(path.join(directory, "tatoeba-2026-12-02.summary.json"), "utf8"));
+    assert.equal(report.totalRecords, 1);
+    assert.equal(report.languages[0].skipped["surrounding-whitespace"], 1);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("limita el tiempo de cada petición y no deja una adquisición esperando indefinidamente", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-request-timeout-"));
   let calls = 0;

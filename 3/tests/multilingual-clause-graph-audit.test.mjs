@@ -25,3 +25,11 @@ test("preserves disconnected root and reports it as unreachable only if no root 
 test("cycle relation IDs are exact",()=>{const x=setup();const r=auditMultilingualClauseGraph({snapshot:x.s,frames:x.frames,relations:[x.relation("r1","p1","p2"),x.relation("r2","p2","p1")]});assert.deepEqual(r.cycles[0].relationIds,["r1","r2"]);});
 test("rejects oversized frame inventories before clause graph construction",()=>{const x=setup();assert.throws(()=>auditMultilingualClauseGraph({snapshot:x.s,frames:new Array(20_001),relations:[]}),/20\.000 marcos/u);});
 test("rejects oversized relation inventories before graph traversal",()=>{const x=setup();assert.throws(()=>auditMultilingualClauseGraph({snapshot:x.s,frames:x.frames,relations:new Array(100_001)}),/100\.000 relaciones/u);});
+
+test("cycle component ordering uses stable code-unit ordering",()=>{
+ const x=setup("Ana dice que Luis canta y Marta responde.");
+ const frames=[...x.frames,{...x.frames[0],annotationId:"c",propositionId:"p10"},{...x.frames[1],annotationId:"d",propositionId:"p3"}];
+ const relations=[x.relation("r1","p2","p10"),x.relation("r2","p10","p2"),x.relation("r3","p3","p1"),x.relation("r4","p1","p3")];
+ const r=auditMultilingualClauseGraph({snapshot:x.s,frames,relations});
+ assert.deepEqual(r.cycles.map(c=>c.propositionIds[0]),["p1","p10"]);
+});

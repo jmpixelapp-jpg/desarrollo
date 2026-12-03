@@ -49,7 +49,7 @@ test("desacuerdo espera un tercer adjudicador distinto", () => {
 test("adjudicador distinto resuelve desacuerdo sin admitir automáticamente", () => {
   const result = assessMultilingualLinguisticReviews([
     ...pair("accept", "reject"),
-    makeReview("adjudicator", "reviewer:003", "revise")
+    makeReview("adjudicator", "reviewer:003", "revise", { reviewedAt: "2026-12-01T13:01:00Z" })
   ]);
   assert.equal(result.status, "adjudicated-awaiting-admission");
   assert.equal(result.decision, "revise");
@@ -124,4 +124,17 @@ test("rechaza fechas de revisión imposibles sin normalizarlas", () => {
   const result = assessMultilingualLinguisticReviews(reviews);
   assert.equal(result.status, "blocked");
   assert.ok(result.reasons.includes("invalid-review-record"));
+});
+
+
+test("bloquea adjudicación anterior o simultánea a las revisiones primarias", () => {
+  for (const reviewedAt of ["2026-12-01T12:59:59Z", "2026-12-01T13:00:00Z"]) {
+    const result = assessMultilingualLinguisticReviews([
+      ...pair("accept", "reject"),
+      makeReview("adjudicator", "reviewer:003", "revise", { reviewedAt })
+    ]);
+    assert.equal(result.status, "blocked");
+    assert.ok(result.reasons.includes("adjudication-must-follow-primary-reviews"));
+    assert.equal(result.admittedToCorpus, false);
+  }
 });

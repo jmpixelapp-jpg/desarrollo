@@ -168,3 +168,10 @@ Se amplía el inventario francés de subordinación pospuesta con los conectores
 Esta tanda sigue siendo segmentación léxica conservadora: no demuestra que la subordinada sea causal o concesiva en todos los contextos, no analiza subordinación antepuesta ni resuelve ambigüedades, citas, elipsis o sintaxis francesa general. La evidencia registra el conector literal y la relación subordinada candidata, no una interpretación semántica adjudicada.
 
 La validación de la revisión 0.17.0 queda pendiente de CI sobre el HEAD actualizado. Las cifras históricas de los borradores sintéticos no se reutilizan como evidencia de esta ampliación.
+
+
+## Séptima tanda de implementación — subordinación antepuesta conservadora (0.18.0)
+
+El intérprete ahora reconoce un patrón limitado de subordinación antepuesta en inglés, español, portugués y francés: conector subordinante al inicio de la oración, cláusula con candidato predicativo antes de una coma y cláusula principal con candidato predicativo después de la coma. La cláusula inicial recibe `clauseRelation: "subordinate"`; la posterior, `"independent"`. La evidencia del conector conserva offsets exactos. Se añaden regresiones multilingües y una prueba de alcance local de negación en una subordinada antepuesta española.
+
+No se generaliza esta regla a conectores en posición media, subordinadas sin coma, citas, elipsis, relativas, ni análisis sintáctico completo. El etiquetado sigue siendo una hipótesis léxica/estructural candidata, no una interpretación semántica adjudicada. La validación de 0.18.0 depende de CI sobre el commit final.

@@ -7,6 +7,7 @@
 - [Índice operativo](INDICE_OPERATIVO.md)
 - [Mandato de trabajo](INSTRUCCIONES_IA.md)
 - [Plan y criterios de aceptación](PLAN_DE_TRABAJO.md)
+- [DATA-131: auditoría de integridad literal de unidades y spans 30/97](docs/DATA_131_SOURCE_UNIT_INTEGRITY_AUDIT.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)

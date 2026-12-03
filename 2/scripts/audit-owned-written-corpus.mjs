@@ -135,7 +135,19 @@ function emptyTagMetric(tag) {
   return {
     tag, documents: 0, completeDocuments: 0, partialDocuments: 0,
     codePoints: 0, graphemes: 0, textUnits: 0, unresolvedGraphemes: 0,
-    scriptMismatches: 0, directionMismatches: 0
+    scriptMismatches: 0, directionMismatches: 0,
+    variantRuleCoverage: {
+      projectAuthoredScriptSpecificRules: 0,
+      baseLanguageRulesOnly: 0,
+      unavailable: 0
+    },
+    variantAssessmentStatuses: {
+      consistent: 0, mismatch: 0, mixed: 0, unverifiable: 0,
+      notApplicable: 0, notProfiled: 0, unavailable: 0
+    },
+    variantMarkers: {
+      observed: 0, matching: 0, contrary: 0, mixedEvidenceDocuments: 0
+    }
   };
 }
 
@@ -270,6 +282,32 @@ export async function auditOwnedWrittenCorpus({
         if (!tagMetric) fail("el tag no tiene una fila de métricas registrada: " + record.variantTag);
         tagMetric.documents += 1;
         addAcquisitionMetrics(tagMetric, observation);
+        const variantAssessment = observation.variantAssessment;
+        const variantProfile = variantAssessment?.profile;
+        if (variantProfile?.ruleCoverage === "project-authored-script-specific-rules") {
+          tagMetric.variantRuleCoverage.projectAuthoredScriptSpecificRules += 1;
+        } else if (variantProfile?.ruleCoverage === "base-language-rules-only") {
+          tagMetric.variantRuleCoverage.baseLanguageRulesOnly += 1;
+        } else {
+          tagMetric.variantRuleCoverage.unavailable += 1;
+        }
+        const assessmentStatus = variantAssessment?.status;
+        const assessmentKey = assessmentStatus === "not-applicable" ? "notApplicable"
+          : assessmentStatus === "not-profiled" ? "notProfiled"
+            : assessmentStatus;
+        if (assessmentKey && Object.hasOwn(tagMetric.variantAssessmentStatuses, assessmentKey)) {
+          tagMetric.variantAssessmentStatuses[assessmentKey] += 1;
+        } else {
+          tagMetric.variantAssessmentStatuses.unavailable += 1;
+        }
+        if (variantAssessment) {
+          tagMetric.variantMarkers.observed += variantAssessment.observedMarkerCount ?? 0;
+          tagMetric.variantMarkers.matching += variantAssessment.matchingMarkerCount ?? 0;
+          tagMetric.variantMarkers.contrary += variantAssessment.contraryMarkerCount ?? 0;
+          if (variantAssessment.mixedEvidence === true) {
+            tagMetric.variantMarkers.mixedEvidenceDocuments += 1;
+          }
+        }
         codePoints += observation.signals.source?.codePoints ?? 0;
         graphemes += observation.signals.graphemes?.clusterCount ?? 0;
         textUnits += observation.signals.textUnits?.units ?? 0;

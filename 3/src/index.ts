@@ -243,3 +243,5 @@ export * from "./multilingual-verb-frame-bridge.js";
 export * from "./multilingual-document-understanding.js";
 export * from "./multilingual-dialogue-attribution-candidates.js";
 export * from "./multilingual-pronoun-reference-candidates.js";
+
+export * from "./multilingual-causal-fragment-bridge.js";

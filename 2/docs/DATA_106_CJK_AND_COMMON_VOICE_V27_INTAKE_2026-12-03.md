@@ -5,9 +5,11 @@
 La documentación oficial del release v27.0 describe 295 idiomas y la estructura del paquete Scripted Speech, incluidos `validated_sentences.tsv` y sus campos `sentence_id`, `sentence`, `variant`, `sentence_domain`, `source`, `is_used` y `clips_count`. Cada dataset de idioma se publica como CC0-1.0. Fuentes: [catálogo Mozilla Data Collective](https://commonvoice.mozilla.org/en/datasets), [documentación datasets](https://common-voice.github.io/common-voice-docs/en/datasets/), [estructura oficial v27](https://github.com/common-voice/cv-dataset/blob/main/datasets/scripted-speech/README.md), [anuncio del release v27.0](https://discourse.mozilla.org/t/common-voice-scripted-speech-v27-0-and-spontaneous-speech-v5-0-released/149490).
 
 Snapshot del catálogo:
-- 27/30 idiomas base con entrada localizada confirmada.
-- 29 locales concretos verificados: `ar`, `bn`, `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fr`, `he`, `hi`, `id`, `it`, `ja`, `nl`, `pl`, `pt`, `ro`, `ru`, `sv-SE`, `ta`, `tr`, `uk`, `ur`, `vi`, `zh-CN`, `zh-HK`, `zh-TW`.
-- `ko`, `no` y `th` quedan como **no confirmados en la evidencia recuperada**, no declarados ausentes.
+- 29/30 idiomas base con paquete exacto confirmado: los 27 anteriores + `ko` y `th`.
+- 31 tags exactos con locale confirmado: `ar`, `bn`, `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fr`, `he`, `hi`, `id`, `it`, `ja`, `ko`, `nl`, `pl`, `pt`, `ro`, `ru`, `sv-SE`, `ta`, `th`, `tr`, `uk`, `ur`, `vi`, `zh-CN`, `zh-HK`, `zh-TW`.
+- `no` queda **sin confirmación exacta**; no se declara ausente.
+
+La búsqueda live sin filtros del catálogo público de Mozilla Data Collective (workflow [47051714428](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47051714428)) confirmó además las fichas exactas de Korean (`ko`) y Thai (`th`): [Korean — CC0-1.0](https://mozilladatacollective.com/datasets/cmu5rwtaf003dnq07e7n3q6tf), [Thai — CC0-1.0](https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5). Sus páginas publican release Scripted Speech v27.0, locale exacto, CC0-1.0 y `validated_sentences.tsv`. Con ello el catálogo pasa a 29/30 idiomas base y 31 tags exactos; solo `no` permanece sin confirmación exacta. Ningún archivo se descargó: archivos locales, filas importadas y perfiles siguen en cero. La presencia catalográfica no acredita adquisición de frases.
 - 0 paquetes descargados, 0 filas aceptadas y 0 modelos entrenados en este snapshot. El registro es catálogo, no corpus ingerido.
 
 Archivos:

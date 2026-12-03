@@ -212,10 +212,12 @@ export async function importCommonVoice(options, dependencies = {}) {
   let inputRows = 0;
   let accepted = 0;
   let rowsAfterLimit = 0;
+  let physicalLineNumber = 0;
 
   const skip = (reason) => { skipped[reason] = (skipped[reason] ?? 0) + 1; };
   try {
     for await (const line of rl) {
+      physicalLineNumber++;
       if (line.length > MAX_LINE_LENGTH) {
         if (headerMap === undefined) throw new Error("La cabecera TSV supera el límite de longitud.");
         skip("line-too-long");
@@ -268,7 +270,7 @@ export async function importCommonVoice(options, dependencies = {}) {
         sourceDataPlatformUrl: DATA_COLLECTIVE_URL,
         sourceFileName: path.basename(options.inputPath),
         sourceFileSha256: "pending-until-stream-finished",
-        sourceRowNumber: inputRows + 1,
+        sourceRowNumber: physicalLineNumber,
         text: sentence,
         license: options.license,
         licenseUrl: LICENSE_URL,

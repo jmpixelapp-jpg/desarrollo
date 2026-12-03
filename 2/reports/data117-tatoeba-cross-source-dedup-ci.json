@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA117-TATOEBA-CROSS-SOURCE-DEDUP-CI",
+  "generatedAt": "2026-12-03T18:12:33Z",
+  "workflow": {
+    "runId": 47170587517,
+    "url": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47170587517",
+    "conclusion": "success",
+    "testedCommit": "31d5c90f1d8aa5796430d0fe9340c52d090f7f07"
+  },
+  "source": {
+    "datasetId": "tatoeba-cc0",
+    "datasetVersion": "2026-12-03",
+    "license": "CC0-1.0",
+    "sourceUrl": "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+    "finalHost": "downloads.tatoeba.org",
+    "bytes": 41873338,
+    "sha256": "57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460"
+  },
+  "acquisition": {
+    "acceptedDocuments": 86952,
+    "rejectedDocuments": 475361,
+    "exactDuplicatesWithinPreparation": 0,
+    "representedBaseLanguages": 20,
+    "acceptedByBaseLanguage": {
+      "en": 41514,
+      "fr": 14202,
+      "uk": 393,
+      "es": 37,
+      "ru": 23126,
+      "pl": 57,
+      "cs": 4,
+      "nl": 50,
+      "de": 46,
+      "pt": 17,
+      "da": 34,
+      "it": 19,
+      "ar": 2,
+      "no": 5,
+      "he": 27,
+      "sv": 208,
+      "ja": 2,
+      "zh": 1,
+      "bn": 7151,
+      "hi": 57
+    },
+    "licenses": {
+      "cc0-1.0": 86952
+    }
+  },
+  "targetTagCoverage": {
+    "targetBaseLanguages": 30,
+    "targetTags": 97,
+    "representedTags": 20,
+    "missingTags": 77,
+    "explicitLanguageTagDocuments": 0,
+    "explicitRegionalVariantDocuments": 0,
+    "baseLanguageFallbackDocuments": 86952,
+    "tagInferencePerformed": false,
+    "limitation": "Tatoeba language codes map to base tags only; no regional variant is inferred."
+  },
+  "normalizedDeduplication": {
+    "key": "baseLanguage+SHA-256(NFC+lowercase(text))",
+    "inputRecords": 86952,
+    "uniqueLanguageTextRecords": 86941,
+    "duplicateLanguageTextRecordsExcluded": 11,
+    "trainingDocuments": 78226,
+    "holdoutDocuments": 8715
+  },
+  "modelEvaluation": {
+    "modelType": "character-ngram-frequency-profile",
+    "purpose": "auxiliary surface-language scoring only",
+    "status": "evaluated-provisional",
+    "trainedLanguages": [
+      "bn",
+      "en",
+      "fr",
+      "ru",
+      "uk"
+    ],
+    "lowVolumeLanguages": [
+      "ar",
+      "cs",
+      "da",
+      "de",
+      "es",
+      "he",
+      "hi",
+      "it",
+      "ja",
+      "nl",
+      "no",
+      "pl",
+      "pt",
+      "sv",
+      "zh"
+    ],
+    "holdout": {
+      "partition": "deterministic-10-percent-holdout-after-normalized-deduplication",
+      "eligibleDocuments": 8715,
+      "evaluatedDocuments": 8651,
+      "correctTop1": 8509,
+      "top1Accuracy": 0.983586,
+      "macroAverageTop1Accuracy": 0.987847,
+      "confusionMatrix": {
+        "bn": {
+          "bn": 713
+        },
+        "en": {
+          "en": 4104,
+          "uk": 2,
+          "fr": 1
+        },
+        "fr": {
+          "fr": 1471,
+          "en": 1
+        },
+        "ru": {
+          "ru": 2187,
+          "uk": 138
+        },
+        "uk": {
+          "uk": 34
+        }
+      }
+    }
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sourceRecordIdsIncluded": false,
+    "textHashesIncluded": false,
+    "audioIncluded": false,
+    "speakerIdentifiersIncluded": false,
+    "demographicMetadataIncluded": false,
+    "privatePreparedCorpusCommittedToGit": false
+  },
+  "separation": {
+    "externalSourcesTrainingOnly": true,
+    "mergedIntoDATA30": false,
+    "productRuntimeEnabled": false,
+    "data30InventoryEffect": "none",
+    "gateEffect": "none",
+    "interpretation": "not-started"
+  },
+  "limitations": [
+    "The 98.3586% top-1 result applies only to the five provisionally trained base-language profiles on this source's deterministic holdout.",
+    "Fifteen represented languages remain below the provisional training-volume threshold; ten target base languages are absent from this export.",
+    "Only 20 of 97 target tags are represented and all 86,952 records fall back to base-language tags; no regional coverage is inferred.",
+    "Character n-gram accuracy is not semantic comprehension, literary quality, native fluency or validation of DATA-30."
+  ]
+}

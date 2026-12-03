@@ -1033,3 +1033,25 @@ test("el léxico rechaza duplicados que solo difieren por mayúsculas/minúscula
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "approved-lexicon-duplicate-entry");
 });
+
+
+test("el segmentador contiene getters y proxies que lanzan al leer el locale", () => {
+  const valid = base({ text: "Safe word", languageTag: "en" });
+  Object.defineProperty(valid, "languageTag", {
+    enumerable: true,
+    get() { throw new Error("hidden locale getter"); }
+  });
+  const getterResult = segmentLanguageText(valid);
+  assert.equal(getterResult.status, "rejected");
+  assert.equal(getterResult.error.code, "invalid-input");
+
+  const proxy = new Proxy({}, {
+    get(_target, property) {
+      if (property === "projectId") throw new Error("project getter trap");
+      return undefined;
+    }
+  });
+  const proxyResult = segmentLanguageText(proxy);
+  assert.equal(proxyResult.status, "rejected");
+  assert.equal(proxyResult.error.code, "invalid-input");
+});

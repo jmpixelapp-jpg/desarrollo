@@ -106,3 +106,30 @@ test("keeps all project documents when no precomputed storyline report is suppli
  assert.equal(report.workContext.counts.events,0);
  assert.equal(report.counts.storylineReports,0);
 });
+
+
+test("derives event-chain topology while keeping causality and correlation separate",()=>{
+ const a=snap("chapter-graph","Ana llegó y la sala cambió.");
+ const report=storyline(a,"event-a","ana");
+ const first=report.events[0];
+ report.events=[first,{...first,eventId:"event-b"},{...first,eventId:"event-c"}];
+ report.temporalEdges=[
+  {relationId:"temporal-a-b",fromEventId:"event-a",toEventId:"event-b",relation:"after",status:"candidate",referenceEventCandidateIds:["event-a"],evidence:ev(a,0,3)},
+  {relationId:"temporal-a-c",fromEventId:"event-a",toEventId:"event-c",relation:"after",status:"ambiguous",referenceEventCandidateIds:["event-a"],evidence:ev(a,0,3)}
+ ];
+ report.causalEdges=[
+  {linkId:"causal-a-b",causeEventId:"event-a",effectEventId:"event-b",relation:"causes",status:"ambiguous",evidence:ev(a,0,3)},
+  {linkId:"correlation-b-c",causeEventId:"event-b",effectEventId:"event-c",relation:"correlates-with",status:"supported",evidence:ev(a,0,3)}
+ ];
+ report.characters=[{...report.characters[0],cooccurringEventIds:["event-a","event-b","event-c"]}];
+ const result=understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a}],storylineReports:[report]});
+ assert.equal(result.eventChainAudit.nodes.length,3);
+ assert.equal(result.eventChainAudit.temporalEdges.length,2);
+ assert.equal(result.eventChainAudit.nodes.find(x=>x.eventId==="event-a").temporalBranching,"branching");
+ assert.equal(result.eventChainAudit.causalEdges.length,1);
+ assert.equal(result.eventChainAudit.causalEdges[0].status,"ambiguous");
+ assert.equal(result.eventChainAudit.correlationEdges.length,1);
+ assert.equal(result.counts.eventChainBranchingNodes,1);
+ assert.equal(result.counts.eventChainCorrelationEdges,1);
+ assert.equal(result.counts.crossDocumentEventTransitions,0);
+});

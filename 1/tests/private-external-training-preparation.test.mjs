@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   parsePreparationOptions,
   preparePrivateExternalTrainingData
@@ -98,11 +99,17 @@ test("el modo dry-run lista 30 consultas sin escribir corpus ni manifiestos", as
   assert.equal(result.writesFiles, false);
 });
 
-test("rechaza escribir dentro de carpetas versionadas del repositorio", () => {
-  const projectDirectory = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-  const trackedDirectory = path.join(projectDirectory, "data", "own-language-packs", "drafts");
-  assert.throws(
-    () => parsePreparationOptions(["--output-root=" + trackedDirectory]),
-    /excluida de Git|fuera del repositorio/u
-  );
+test("rechaza escribir dentro de cualquier carpeta versionada del repositorio", () => {
+  const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const repositoryRoot = path.resolve(projectDirectory, "..");
+  const trackedDirectories = [
+    path.join(projectDirectory, "data", "own-language-packs", "drafts"),
+    path.join(repositoryRoot, "2", "data")
+  ];
+  for (const trackedDirectory of trackedDirectories) {
+    assert.throws(
+      () => parsePreparationOptions(["--output-root=" + trackedDirectory]),
+      /excluida de Git|fuera del repositorio/u
+    );
+  }
 });

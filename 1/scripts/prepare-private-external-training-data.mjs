@@ -18,6 +18,7 @@ import { consumeExternalTrainingRecords } from "./read-external-training-manifes
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
+const REPOSITORY_ROOT = path.resolve(PROJECT_DIRECTORY, "..");
 const DEFAULT_OUTPUT_ROOT = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "acquired");
 const DEFAULT_COMMON_VOICE_DIRECTORY = path.join(DEFAULT_OUTPUT_ROOT, "common-voice");
 const DEFAULT_MANIFEST_DIRECTORY = path.join(DEFAULT_OUTPUT_ROOT, "training-manifests");
@@ -49,7 +50,7 @@ export function parsePreparationOptions(args) {
   }
 
   const resolvedRoot = path.resolve(outputRoot);
-  if (isWithin(PROJECT_DIRECTORY, resolvedRoot) && !isWithin(DEFAULT_OUTPUT_ROOT, resolvedRoot)) {
+  if (isWithin(REPOSITORY_ROOT, resolvedRoot) && !isWithin(DEFAULT_OUTPUT_ROOT, resolvedRoot)) {
     throw new Error(
       "Por seguridad, una ruta dentro del repositorio solo se admite bajo data/external-corpus/acquired/. " +
       "Elija esa carpeta o una ruta privada fuera del repositorio."
@@ -249,7 +250,7 @@ function storageSummary(options) {
   return {
     root: options.outputRoot,
     location: isGitIgnoredDefault ? "repository-gitignored-acquired-directory" :
-      isWithin(PROJECT_DIRECTORY, options.outputRoot) ? "repository-private-subdirectory" : "outside-repository",
+      isWithin(REPOSITORY_ROOT, options.outputRoot) ? "repository-private-subdirectory" : "outside-repository",
     repositoryDataGitIgnored: isGitIgnoredDefault,
     textPrintedToConsole: false,
     audioIncluded: false,

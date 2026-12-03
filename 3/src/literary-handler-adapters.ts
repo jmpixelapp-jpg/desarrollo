@@ -89,6 +89,8 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "narrative-entity-recurrence",
   "narrative-assertion-recurrence",
   "narrative-perspective-audit",
+  "character-motivation-audit",
+  "character-development-audit",
   "narrative-open-thread-findings",
   "editorial-prioritized-report",
   "editorial-analysis-workflow",
@@ -1548,7 +1550,96 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "style-metrics": styleMetricsHandler,
     "narrative-entity-recurrence": narrativeEntityRecurrenceHandler,
     "narrative-assertion-recurrence": narrativeAssertionRecurrenceHandler,
+
+const characterMotivationAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const references = request.options?.references;
+  if (!Array.isArray(references)) {
+    throw new TypeError("character-motivation-audit requiere options.references explícitas.");
+  }
+  const report = auditCharacterMotivationProgression({
+    requestId: request.requestId,
+    snapshot: document,
+    references: references as CharacterMotivationReferenceInput[]
+  });
+  const adapted = adaptCharacterMotivationReportToEditorialFindings({
+    auditId: ("character-motivation:" + request.requestId).slice(0, 160),
+    snapshot: document,
+    report
+  });
+  const partial = report.excludedAmbiguousReferences > 0 || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    report,
+    findings: adapted.findings,
+    convertedTransitionCount: adapted.convertedTransitionCount,
+    skippedTransitionCount: adapted.skippedTransitionCount,
+    limitations: adapted.limitations
+  });
+  return partial ? {
+    executionStatus: "partial" as const,
+    data,
+    warnings: [],
+    omissions: [
+      ...(report.excludedAmbiguousReferences > 0
+        ? ["Se excluyeron " + report.excludedAmbiguousReferences + " referencias de motivación ambiguas."]
+        : []),
+      ...(adapted.skippedTransitionCount > 0
+        ? ["Se omitieron " + adapted.skippedTransitionCount + " transiciones de motivación no convertibles."]
+        : [])
+    ]
+  } : data;
+};
+
+const characterDevelopmentAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const events = request.options?.events;
+  if (!Array.isArray(events)) {
+    throw new TypeError("character-development-audit requiere options.events explícitos.");
+  }
+  const report = auditCharacterDevelopment({
+    requestId: request.requestId,
+    snapshot: document,
+    events: events as CharacterDevelopmentEventInput[]
+  });
+  const adapted = adaptCharacterDevelopmentReportToEditorialFindings({
+    auditId: ("character-development:" + request.requestId).slice(0, 160),
+    snapshot: document,
+    report
+  });
+  const partial = report.excludedAmbiguousEvents > 0 ||
+    report.excludedUnorderedEventPairs > 0 || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    report,
+    findings: adapted.findings,
+    convertedTransitionCount: adapted.convertedTransitionCount,
+    skippedTransitionCount: adapted.skippedTransitionCount,
+    limitations: adapted.limitations
+  });
+  return partial ? {
+    executionStatus: "partial" as const,
+    data,
+    warnings: [],
+    omissions: [
+      ...(report.excludedAmbiguousEvents > 0
+        ? ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos de desarrollo ambiguos."]
+        : []),
+      ...(report.excludedUnorderedEventPairs > 0
+        ? ["Se excluyeron " + report.excludedUnorderedEventPairs + " pares de eventos sin orden temporal inequívoco."]
+        : []),
+      ...(adapted.skippedTransitionCount > 0
+        ? ["Se omitieron " + adapted.skippedTransitionCount + " transiciones de desarrollo no convertibles."]
+        : [])
+    ]
+  } : data;
+};
+
     "narrative-perspective-audit": narrativePerspectiveAuditHandler,
+    "character-motivation-audit": characterMotivationAuditHandler,
+    "character-development-audit": characterDevelopmentAuditHandler,
     "narrative-open-thread-findings": narrativeOpenThreadFindingsHandler,
     "editorial-prioritized-report": editorialPrioritizedReportHandler,
     "editorial-analysis-workflow": editorialAnalysisWorkflowHandler,

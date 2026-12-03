@@ -1,3 +1,9 @@
+# Actualización RUNTIME-30 — léxico CJK integrado al procesador de documentos — 3 de diciembre de 2026
+
+El léxico propio con revisión nativa ahora atraviesa el adaptador canónico y la API pública `processLanguageDocument`, además del segmentador de bajo nivel. El runtime restringe cada paquete a chino/japonés/tailandés y a la variante exacta del documento; la validación detallada de cada fila exige dos revisores, evidencia, fecha UTC y procedencia propia. La opción se activa solo para granularidad de palabra. Sin entradas aprobadas se mantiene el comportamiento ICU/CLDR y las limitaciones lingüísticas anteriores.
+
+---
+
 # Actualización RUNTIME-30 — léxico aprobado para segmentación sin espacios — 3 de diciembre de 2026
 
 El segmentador 0.4.0 admite que el llamador proporcione entradas léxicas propias únicamente cuando cada fila acredita dos revisores distintos, evidencia y fecha UTC de aprobación nativa, variante exacta y procedencia sin corpus de terceros. Para chino, japonés y tailandés aplica coincidencia máxima sobre grafemas Unicode propios; las secuencias fuera del inventario quedan como `other` y se advierten, nunca se inventan como palabras. Los paquetes de borrador pendientes no se activan automáticamente y el fallback ICU/CLDR se conserva cuando no se aporta un léxico aprobado. Se añadieron pruebas de variantes, offsets UTF-16, precedencia de coincidencia, entradas desconocidas y rechazo de aprobaciones incompletas. Esta opción se expone en `segmentLanguageText`; aún no se conecta al procesador público de documentos ni sustituye la revisión lingüística completa.

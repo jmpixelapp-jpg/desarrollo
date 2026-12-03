@@ -6,6 +6,8 @@
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
+La API acepta opcionalmente `approvedLexiconEntries` para chino, japonés y tailandés. Las entradas deben pertenecer a la variante exacta declarada y superar la verificación de dos revisores nativos, evidencia documental, fecha UTC y procedencia propia. El paquete solo interviene en granularidad `word`; sin un paquete aprobado, se conserva el fallback ICU/CLDR existente. Las secuencias no cubiertas por el diccionario quedan como `other`, sin estimar palabras desconocidas.
+
 ## Objetivo
 
 Ofrecer una sola operación pública que procese un archivo TXT/Markdown para cualquiera de los 30 idiomas base o un tag BCP 47 expresamente admitido. Hasta este cambio existían lector, segmentador estructural, modelo canónico, perfil de escritura y segmentador lingüístico como APIs separadas; la aplicación debía ensamblarlas manualmente.
@@ -32,6 +34,7 @@ processLanguageDocument({
   fileName: "chapter.txt",
   bytes: new TextEncoder().encode("Texto del documento"),
   languageTag: "es"
+  // approvedLexiconEntries: [ ... solo entradas nativas aprobadas para zh/ja/th ... ]
 });
 ```
 

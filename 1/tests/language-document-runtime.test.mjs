@@ -130,7 +130,7 @@ for (const sample of samples) {
     }
     assert.equal(result.capabilities.sourceReading,"implemented");
     assert.equal(result.capabilities.graphemeSegmentation,"project-owned-uax29-unicode-18.0.0");
-    assert.equal(result.capabilities.wordSegmentation,"project-owned-whitespace-tokenizer-with-host-fallback-for-zh-ja-th");
+    assert.equal(result.capabilities.wordSegmentation,"project-owned-whitespace-or-approved-lexicon-with-host-fallback-for-zh-ja-th");
     assert.equal(result.capabilities.sentenceSegmentation,"project-owned-punctuation-candidate-boundaries");
     assert.equal(result.capabilities.languageSpecificWordRules,"not-implemented");
     assert.equal(result.capabilities.automaticLanguageDetection,"not-implemented");
@@ -729,4 +729,66 @@ test("RUNTIME-30 procesa grafemas en el pipeline público sin Intl.Segmenter", (
   } finally {
     Object.defineProperty(Intl, "Segmenter", descriptor);
   }
+});
+
+
+function approvedLexiconEntry({ languageTag, variantTag, lemma, id }) {
+  return {
+    schemaVersion: "1.0.0",
+    entryId: id,
+    conceptId: "C_" + id.toUpperCase().replace(/[^A-Z0-9_]/gu, "_"),
+    languageTag,
+    variantTag,
+    lemma,
+    partOfSpeech: "lexeme",
+    glossEs: "entrada de prueba",
+    definitionEs: "Entrada controlada para una prueba de segmentación.",
+    authorship: "project-original-human-authored",
+    sourcePolicy: "no-third-party-dataset-used",
+    reviewStatus: "approved-native-speaker-review",
+    reviewerReferences: ["native-reviewer-a", "native-reviewer-b"],
+    reviewEvidenceReference: "review-evidence:" + id,
+    reviewedAt: "2026-12-03T00:00:00.000Z"
+  };
+}
+
+test("processLanguageDocument conecta el léxico aprobado de punta a punta para chino", () => {
+  const text = "我喜欢人工智能。";
+  const result = processLanguageDocument({
+    projectId: "runtime-lexicon",
+    documentId: "zh-document",
+    revision: 1,
+    fileName: "chapter.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "zh-Hans",
+    approvedLexiconEntries: [
+      approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "我", id: "zh-runtime-wo" }),
+      approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "喜欢", id: "zh-runtime-xihuan" }),
+      approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "人工智能", id: "zh-runtime-ai" }),
+      approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "人工", id: "zh-runtime-rengong" })
+    ]
+  });
+  assert.equal(result.status, "complete", result.error?.message);
+  assert.equal(result.segmentation.word.segmenter, "project-owned");
+  assert.deepEqual(result.segmentation.word.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+    ["我", "喜欢", "人工智能"]);
+  assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), text);
+  assert.equal(result.segmentation.grapheme.segmenter, "project-owned");
+  assert.ok(result.warnings.some(warning => warning.includes("coincidencia máxima")));
+});
+
+test("processLanguageDocument rechaza léxicos aprobados con variante o idioma ajeno", () => {
+  const result = processLanguageDocument({
+    projectId: "runtime-lexicon",
+    documentId: "invalid-variant",
+    revision: 1,
+    fileName: "chapter.txt",
+    bytes: new TextEncoder().encode("我喜欢。"),
+    languageTag: "zh-Hans",
+    approvedLexiconEntries: [
+      approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hant", lemma: "我", id: "zh-wrong-variant" })
+    ]
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.stage, "input");
 });

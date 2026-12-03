@@ -390,3 +390,58 @@ test("expone el motor real por bloque: propio, ICU/CLDR o híbrido", () => {
   assert.equal(mixed.segmenter, "project-owned+ECMAScript Intl.Segmenter", JSON.stringify({ blocks: mixed.blocks.map(block => ({ startUtf16: block.startUtf16, endUtf16: block.endUtf16, languageTag: block.languageTag, locales: block.locales })), warnings: mixed.warnings, segments: mixed.segments.map(piece => ({ text: piece.text, languageTag: piece.languageTag })) }));
   assert.equal(mixed.segments.map(piece => piece.text).join(""), mixedText);
 });
+
+
+function approvedLexiconEntry({ languageTag, variantTag, lemma, id }) {
+  return {
+    schemaVersion: "1.0.0",
+    entryId: id,
+    conceptId: "C_" + id.toUpperCase().replace(/[^A-Z0-9_]/gu, "_"),
+    languageTag,
+    variantTag,
+    lemma,
+    partOfSpeech: "lexeme",
+    glossEs: "entrada de prueba",
+    definitionEs: "Entrada controlada para una prueba de segmentación.",
+    authorship: "project-original-human-authored",
+    sourcePolicy: "no-third-party-dataset-used",
+    reviewStatus: "approved-native-speaker-review",
+    reviewerReferences: ["native-reviewer-a", "native-reviewer-b"],
+    reviewEvidenceReference: "review-evidence:" + id,
+    reviewedAt: "2026-12-03T00:00:00.000Z"
+  };
+}
+
+test("segmentación canónica usa el léxico aprobado y mantiene la cobertura UTF-16", () => {
+  const text = "我喜欢人工智能。";
+  const document = buildDocument(text);
+  const approvedLexiconEntries = [
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "我", id: "zh-canonical-wo" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "喜欢", id: "zh-canonical-xihuan" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "人工智能", id: "zh-canonical-ai" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "人工", id: "zh-canonical-rengong" })
+  ];
+  const result = segmentCanonicalDocumentLanguage({
+    document, granularity: "word", languageTag: "zh-Hans", approvedLexiconEntries
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.segmenter, "project-owned");
+  assert.deepEqual(result.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+    ["我", "喜欢", "人工智能"]);
+  assert.equal(result.segments.map(piece => piece.text).join(""), text);
+  for (const piece of result.segments) {
+    assert.equal(piece.text, document.text.slice(piece.startUtf16, piece.endUtf16));
+  }
+});
+
+test("adaptador canónico rechaza un léxico aprobado en granularidad no verbal", () => {
+  const document = buildDocument("中文。");
+  const result = segmentCanonicalDocumentLanguage({
+    document, granularity: "sentence", languageTag: "zh-Hans",
+    approvedLexiconEntries: [approvedLexiconEntry({
+      languageTag: "zh", variantTag: "zh-Hans", lemma: "中文", id: "zh-wrong-granularity"
+    })]
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "approved-lexicon-requires-word-granularity");
+});

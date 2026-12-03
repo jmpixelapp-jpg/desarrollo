@@ -19,9 +19,11 @@ import {
   type LanguageSegmentationSpan
 } from "./language-segmenter.js";
 import { resolveLanguageTag } from "./language-catalog.js";
+import type { LanguageLexiconJsonlEntry } from "./language-lexicon-jsonl.js";
 
 export const CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.2.1" as const;
+export const CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.2.2" as const;
+export const MAX_CANONICAL_APPROVED_LEXICON_ENTRIES = 50_000;
 export const DEFAULT_CANONICAL_LANGUAGE_SEGMENTATION_BLOCKS = 25_000;
 export const MAX_CANONICAL_LANGUAGE_SEGMENTATION_BLOCKS = 100_000;
 export const DEFAULT_CANONICAL_LANGUAGE_SEGMENTATION_TEXT_UNITS = 16 * 1024 * 1024;
@@ -174,6 +176,7 @@ interface ParsedInput {
   readonly languageTag?: string;
   readonly languageSpans?: readonly LanguageSegmentationSpan[];
   readonly languageSpansByBlock?: ReadonlyMap<string, readonly LanguageSegmentationSpan[]>;
+  readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
   readonly languageScope: "language-neutral" | "single-locale" | "multiple-locales";
   readonly declaredTag: string;
   readonly limits: {
@@ -419,7 +422,7 @@ function validateDocument(value: unknown): ValidatedDocument | CanonicalDocument
 }
 
 function parseInput(value: unknown): ParsedInput | CanonicalDocumentLanguageSegmentationFailure {
-  if (!isRecord(value) || !onlyKeys(value, ["document", "granularity", "languageTag", "languageSpans", "limits"])) {
+  if (!isRecord(value) || !onlyKeys(value, ["document", "granularity", "languageTag", "languageSpans", "limits", "approvedLexiconEntries"])) {
     return failure("rejected", "invalid-input", "La solicitud contiene campos ausentes o no admitidos.");
   }
   const document = validateDocument(value.document);
@@ -452,6 +455,18 @@ function parseInput(value: unknown): ParsedInput | CanonicalDocumentLanguageSegm
   }
   if (value.languageTag !== undefined && typeof value.languageTag !== "string") {
     return failure("rejected", "invalid-language-tag", "languageTag debe ser una cadena.");
+  }
+  const approvedLexiconEntriesRaw = value.approvedLexiconEntries;
+  if (approvedLexiconEntriesRaw !== undefined) {
+    if (granularity !== "word") {
+      return failure("rejected", "approved-lexicon-requires-word-granularity",
+        "approvedLexiconEntries solo se admite para granularidad word.", granularity);
+    }
+    if (!Array.isArray(approvedLexiconEntriesRaw) || approvedLexiconEntriesRaw.length === 0 ||
+        approvedLexiconEntriesRaw.length > MAX_CANONICAL_APPROVED_LEXICON_ENTRIES) {
+      return failure("rejected", "invalid-approved-lexicon",
+        "El léxico debe ser una lista no vacía dentro del máximo de entradas.", granularity);
+    }
   }
   const hasSpans = value.languageSpans !== undefined;
   let languageTag: string | undefined;
@@ -558,12 +573,29 @@ function parseInput(value: unknown): ParsedInput | CanonicalDocumentLanguageSegm
   }
   if (granularity === "grapheme" && languageTag === undefined && !spans) declaredTag = "und";
   if (!languageTag && !spans && granularity === "grapheme") languageTag = undefined;
+  const approvedLexiconEntries = approvedLexiconEntriesRaw as readonly LanguageLexiconJsonlEntry[] | undefined;
+  if (approvedLexiconEntries !== undefined) {
+    const allowedVariants = new Set(spans?.map(span => span.languageTag) ?? (languageTag ? [languageTag] : []));
+    for (const raw of approvedLexiconEntries as readonly unknown[]) {
+      if (!isRecord(raw) || typeof raw.variantTag !== "string" || typeof raw.languageTag !== "string") {
+        return failure("rejected", "invalid-approved-lexicon-entry",
+          "Cada entrada debe identificar explícitamente idioma base y variante.", granularity);
+      }
+      const resolvedEntry = resolveLanguageTag(raw.variantTag);
+      if (resolvedEntry.status !== "catalogued" || raw.languageTag !== resolvedEntry.baseLanguage ||
+          !allowedVariants.has(raw.variantTag)) {
+        return failure("rejected", "approved-lexicon-language-mismatch",
+          "Cada entrada debe pertenecer a una variante exacta declarada en el documento.", granularity);
+      }
+    }
+  }
   return {
     document,
     granularity,
     ...(languageTag !== undefined ? { languageTag } : {}),
     ...(spans ? { languageSpans: Object.freeze(spans) } : {}),
     ...(languageSpansByBlock ? { languageSpansByBlock } : {}),
+    ...(approvedLexiconEntries === undefined ? {} : { approvedLexiconEntries }),
     languageScope: scope,
     declaredTag,
     limits: Object.freeze({
@@ -708,6 +740,13 @@ export function segmentCanonicalDocumentLanguage(input: unknown): CanonicalDocum
       MAX_LANGUAGE_SEGMENTATION_SEGMENTS,
       parsed.limits.maxSegments - segments.length
     );
+    const blockLocaleTags = new Set(
+      blockLanguage.languageSpans?.map(span => span.languageTag) ??
+      (blockLanguage.languageTag === undefined ? [] : [blockLanguage.languageTag])
+    );
+    const blockApprovedLexiconEntries = parsed.approvedLexiconEntries?.filter(entry =>
+      blockLocaleTags.has(entry.variantTag)
+    );
     const result = segmentLanguageText({
       projectId: model.identity.projectId,
       documentId: model.identity.documentId,
@@ -718,6 +757,7 @@ export function segmentCanonicalDocumentLanguage(input: unknown): CanonicalDocum
       text: blockText,
       granularity: parsed.granularity,
       ...blockLanguage,
+      ...(blockApprovedLexiconEntries?.length ? { approvedLexiconEntries: blockApprovedLexiconEntries } : {}),
       limits: {
         maxTextUnits: parsed.limits.maxTextUnitsPerBlock,
         maxSegments: remainingSegments,

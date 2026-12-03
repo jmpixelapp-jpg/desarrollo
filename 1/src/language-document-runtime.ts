@@ -5,6 +5,7 @@
  * script profile and locale-scoped segmentation. Language is declared by the
  * caller; this operation does not guess a language or silently translate it.
  */
+import type { LanguageLexiconJsonlEntry } from "./language-lexicon-jsonl.js";
 import { readTextDocument } from "./text-document-reader.js";
 import { segmentTextDocument } from "./structural-segmenter.js";
 import { buildCanonicalTextDocumentModel, type CanonicalTextDocumentModel } from "./canonical-document-model.js";
@@ -21,7 +22,7 @@ import {
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.4.5" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.4.6" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -47,6 +48,7 @@ export interface LanguageDocumentRuntimeInput {
   readonly encoding?: "utf-8" | "utf-16le" | "utf-16be" | "utf-32le" | "utf-32be" | "windows-1252";
   readonly languageTag: string;
   readonly limits?: LanguageDocumentRuntimeLimits;
+  readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
 }
 export type LanguageDocumentRuntimeGranularity = "grapheme" | "word" | "sentence";
 export type LanguageDocumentRuntimeScriptCompatibility = "compatible" | "mixed-or-unexpected-script" | "insufficient-evidence" | "unavailable";
@@ -71,7 +73,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly punctuationRules: "implemented-candidate-rules";
   readonly bidiControlAudit: "implemented-structural-only";
   readonly graphemeSegmentation: "project-owned-uax29-unicode-18.0.0";
-  readonly wordSegmentation: "project-owned-whitespace-tokenizer-with-host-fallback-for-zh-ja-th";
+  readonly wordSegmentation: "project-owned-whitespace-or-approved-lexicon-with-host-fallback-for-zh-ja-th";
   readonly sentenceSegmentation: "project-owned-punctuation-candidate-boundaries";
   readonly languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated";
   readonly automaticLanguageDetection: "not-implemented";
@@ -170,6 +172,7 @@ interface ParsedRuntimeInput {
   readonly bytes: Uint8Array;
   readonly encoding?: LanguageDocumentRuntimeInput["encoding"];
   readonly languageTag: string;
+  readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
   readonly limits: {
     readonly maxBytes: number;
     readonly maxTextUnits: number;
@@ -187,7 +190,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   punctuationRules: "implemented-candidate-rules",
   bidiControlAudit: "implemented-structural-only",
   graphemeSegmentation: "project-owned-uax29-unicode-18.0.0",
-  wordSegmentation: "project-owned-whitespace-tokenizer-with-host-fallback-for-zh-ja-th",
+  wordSegmentation: "project-owned-whitespace-or-approved-lexicon-with-host-fallback-for-zh-ja-th",
   sentenceSegmentation: "project-owned-punctuation-candidate-boundaries",
   languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated",
   automaticLanguageDetection: "not-implemented",
@@ -202,7 +205,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
 const LIMITATIONS = Object.freeze([
   "El runtime recopila indicios léxicos y de escritura por bloque, pero no asigna ni detecta automáticamente el idioma; los candidatos siguen en und y requieren revisión/calibración.",
   "El idioma/variante se declara explícitamente; este runtime no los detecta desde el texto.",
-  "Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0; las palabras de chino, japonés y tailandés siguen dependiendo de Intl.Segmenter/ICU-CLDR.",
+  "Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0; chino, japonés y tailandés pueden usar un léxico propio si cada entrada tiene aprobación nativa y evidencia completa; sin ese léxico siguen usando ICU/CLDR.",
   "El tokenizador propio delimita unidades ortográficas, no morfemas, clíticos ni compuestos; las reglas candidatas de oración aún requieren revisión competente por idioma/variante.",
   "El perfil de escritura usa propiedades Unicode genéricas; una escritura inesperada se informa como mezcla y no cambia la identidad lingüística declarada.",
   "La auditoría bidi es estructural y no implementa UAX #9 ni reordena visualmente el texto.",
@@ -244,7 +247,7 @@ function failure(
 
 function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntimeFailure {
   if (!isRecord(value) || !onlyKeys(value, [
-    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "limits"
+    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "limits", "approvedLexiconEntries"
   ])) {
     return failure("rejected", "invalid-input", "La solicitud contiene campos no admitidos o no es un objeto.", "input");
   }
@@ -254,6 +257,12 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
       !validId(languageTag, 128)) {
     return failure("rejected", "invalid-source-or-language", "Se requieren identidad, archivo, bytes y locale explícito válidos.", "input",
       typeof languageTag === "string" ? languageTag : "und");
+  }
+  if (value.approvedLexiconEntries !== undefined &&
+      (!Array.isArray(value.approvedLexiconEntries) || value.approvedLexiconEntries.length === 0 ||
+       value.approvedLexiconEntries.length > 50_000)) {
+    return failure("rejected", "invalid-approved-lexicon",
+      "El léxico debe ser una lista no vacía dentro del máximo de entradas.", "input", languageTag);
   }
   const supportedEncodings = new Set(["utf-8", "utf-16le", "utf-16be", "utf-32le", "utf-32be", "windows-1252"]);
   if (value.encoding !== undefined && (typeof value.encoding !== "string" || !supportedEncodings.has(value.encoding))) {
@@ -285,6 +294,8 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
   return {
     projectId, documentId, revision, fileName, bytes, languageTag,
     ...(value.encoding === undefined ? {} : { encoding: value.encoding as LanguageDocumentRuntimeInput["encoding"] }),
+    ...(value.approvedLexiconEntries === undefined ? {} :
+      { approvedLexiconEntries: value.approvedLexiconEntries as readonly LanguageLexiconJsonlEntry[] }),
     limits: {
       maxBytes: maxBytes as number,
       maxTextUnits: maxTextUnits as number,
@@ -336,6 +347,20 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
   if (languageResolution.status !== "resolved") {
     return failure("rejected", "unsupported-language-tag",
       "El idioma o variante no está en el catálogo explícito de los 30 idiomas.", "language", parsed.languageTag);
+  }
+  if (parsed.approvedLexiconEntries !== undefined) {
+    if (!["zh", "ja", "th"].includes(languageResolution.baseLanguage)) {
+      return failure("rejected", "approved-lexicon-language-not-supported",
+        "El léxico aprobado se usa para la segmentación sin espacios de chino, japonés y tailandés.", "input", languageResolution.canonicalTag);
+    }
+    for (const entry of parsed.approvedLexiconEntries) {
+      if (entry === null || typeof entry !== "object" ||
+          entry.languageTag !== languageResolution.baseLanguage ||
+          entry.variantTag !== languageResolution.canonicalTag) {
+        return failure("rejected", "approved-lexicon-language-mismatch",
+          "Todas las entradas deben coincidir con el idioma y la variante exactos del documento.", "input", languageResolution.canonicalTag);
+      }
+    }
   }
 
   const read = readTextDocument({
@@ -495,6 +520,8 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
       document,
       granularity,
       ...(granularity === "grapheme" ? {} : { languageTag: languageResolution.canonicalTag }),
+      ...(granularity === "word" && parsed.approvedLexiconEntries !== undefined
+        ? { approvedLexiconEntries: parsed.approvedLexiconEntries } : {}),
       limits: segmentationLimits
     });
 

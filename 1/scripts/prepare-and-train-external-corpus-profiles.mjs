@@ -91,7 +91,7 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
 
   const trainingOptions = parseCharacterNgramTrainingOptions([
     "--manifest=" + preparation.manifest.path,
-    ...(options.overwrite || options.resume ? ["--overwrite"] : [])
+    ...(options.overwrite || options.resume || options.reuseExistingTatoeba ? ["--overwrite"] : [])
   ]);
   const training = await train(trainingOptions, {
     consumeExternalTrainingRecords: dependencies.consumeExternalTrainingRecords,

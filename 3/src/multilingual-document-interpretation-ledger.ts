@@ -99,7 +99,7 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
   const clauseRelations=Object.freeze([...(relationsBy.get(id)??[])].sort((a,b)=>a.relationId.localeCompare(b.relationId)));
   const annotationState=hasFrame&&hasEntity&&hasEvent?"integrated-annotations-present":hasFrame&&!hasEntity&&!hasEvent?"frame-only":hasEntity&&!hasFrame?"entity-only":hasEvent&&!hasFrame?"event-only":"integrated-annotations-present";
   const annotationCoverage=Object.freeze({predicateFrame:true as const,entityMentions:hasEntity,eventParticipants:hasEvent,
-   clauseRelations:clauseRelations.length>0,participantConcordances:links.length>0,operatorPairs:frame.operatorPairs.length>0,
+   clauseRelations:clauseRelations.length>0,participantConcordances:links.length>0,operatorPairs:Array.isArray(frame.operatorPairs)&&frame.operatorPairs.length>0,
    operatorCues:Array.isArray(frame.operatorCues)&&frame.operatorCues.length>0});
   const missingAnnotationChannels=Object.freeze(([
    ["entityMentions","entity-mentions"],["eventParticipants","event-participants"],["clauseRelations","clause-relations"],

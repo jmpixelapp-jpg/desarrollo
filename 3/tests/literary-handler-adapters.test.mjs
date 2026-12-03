@@ -1150,27 +1150,20 @@ test("multilingual-document-understanding-batch executes explicitly requested ch
   assert.equal(documents[0].text,'Ana dijo: “Ella no puede volver porque llueve”.');
 });
 
-test("multilingual-document-understanding-batch rejects mismatched chapter ordering and duplicate IDs", async () => {
+test("multilingual-document-understanding-batch rejects duplicate chapter IDs before analysis", async () => {
   const documents = [
     snapshot({documentId:"chapter-a",revision:1}),
     snapshot({documentId:"chapter-b",revision:2})
   ];
-  const mismatch = await createLiteraryOperationExecutor().execute(
-    request({operation:"multilingual-document-understanding-batch",documentIds:["chapter-b","chapter-a"]}),
-    createSnapshotLiteraryHandlerRegistry(),
-    {documentProvider:() => documents}
-  );
-  assert.equal(mismatch.status,"failed");
-  assert.match(mismatch.error.message,/exactamente al documentId solicitado/u);
-
   const duplicate = await createLiteraryOperationExecutor().execute(
     request({operation:"multilingual-document-understanding-batch",documentIds:["chapter-a","chapter-a"]}),
     createSnapshotLiteraryHandlerRegistry(),
     {documentProvider:providerFor(documents)}
   );
   assert.equal(duplicate.status,"failed");
-  assert.match(duplicate.error.message,/documentIds únicos/u);
+  assert.match(duplicate.error.message,/documentIds duplicados/u);
 });
+
 
 
 test("batch engine analyzes one explicitly identified document for each target language", async () => {

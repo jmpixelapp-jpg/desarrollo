@@ -1,6 +1,6 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.1.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.2.0" as const;
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
  readonly id:string;
@@ -14,16 +14,29 @@ export interface TextInterpretationFinding {
  readonly explanation:string;
  readonly limitations:readonly string[];
 }
-export interface ModalConstructionFinding {\n readonly id:string;readonly language:"es"|"pt";readonly sentenceEvidence:TextEvidence;\n readonly modalityEvidence:TextEvidence;readonly predicateEvidence:TextEvidence;\n readonly force:"unresolved";readonly candidateReadings:readonly ("possibility"|"permission"|"obligation"|"epistemic-inference")[];\n readonly status:"supported";readonly ruleId:string;readonly explanation:string;readonly limitations:readonly string[];\n}\nexport interface MultilingualTextInterpretationReport {
+export interface ModalConstructionFinding {
+ readonly id:string;
+ readonly language:"es"|"pt";
+ readonly sentenceEvidence:TextEvidence;
+ readonly modalityEvidence:TextEvidence;
+ readonly predicateEvidence:TextEvidence;
+ readonly force:"unresolved";
+ readonly candidateReadings:readonly ("possibility"|"permission"|"obligation"|"epistemic-inference")[];
+ readonly status:"supported";
+ readonly ruleId:string;
+ readonly explanation:string;
+ readonly limitations:readonly string[];
+}
+export interface MultilingualTextInterpretationReport {
  readonly version:typeof MULTILINGUAL_TEXT_INTERPRETER_VERSION;
  readonly projectId:string;readonly documentId:string;readonly revision:number;
  readonly language:DocumentSnapshot["language"];
  readonly findings:readonly TextInterpretationFinding[];
- readonly counts:Readonly<{sentences:number;negative: number;ambiguous:number;insufficientEvidence:number}>;
- readonly coverage:"initial-spanish-portuguese-negation-rules";
+ readonly modalFindings:readonly ModalConstructionFinding[];
+ readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number}>;
+ readonly coverage:"initial-spanish-portuguese-negation-and-modal-construction-rules";
  readonly limitations:readonly string[];
 }
-
 const VERBS:Readonly<Record<"es"|"pt",ReadonlySet<string>>>=Object.freeze({
  es:new Set(["soy","eres","es","somos","son","era","eran","fue","fueron","estoy","está","estan","están","estaba","estaban","voy","vas","va","vamos","van","fui","fue","viene","vienen","vine","vino","vinieron","veo","ves","ve","vemos","ven","hago","hace","hacen","hizo","dicen","dice","dijo","sé","sabe","saben","conoce","conocen","escribe","escriben","lee","leen","come","comen","duerme","duermen","llega","llegan","llegó","llegaron","trabaja","trabajan","puede","pueden","debe","deben","quiere","quieren","tiene","tienen","hay","llueve"]),
  pt:new Set(["sou","és","é","somos","são","era","eram","foi","foram","estou","está","estão","estava","estavam","vou","vai","vamos","vão","fui","veio","vêm","vem","vieram","vejo","vê","vemos","veem","faço","faz","fazem","fez","diz","dizem","sei","sabe","sabem","conhece","conhecem","escreve","escrevem","lê","leem","come","comem","dorme","dormem","chega","chegam","chegou","chegaram","trabalha","trabalham","pode","podem","deve","devem","quer","querem","tem","têm","há","chove"])
@@ -48,11 +61,12 @@ function segments(text:string):Array<{start:number;end:number}>{
  return out;
 }
 function normalize(s:string):string{return s.normalize("NFC").toLocaleLowerCase("und");}
-function words(text:string,offset:number){const out:Array<{value:string;start:number;end:number}>=[];for(const m of text.matchAll(WORD)){const start=offset+(m.index??0);out.push({value:normalize(m[0]),start,end:start+m[0].length});}return out;}
+function words(text:string,offset:number):Array<{value:string;start:number;end:number}>{
+ const out:Array<{value:string;start:number;end:number}>=[];for(const m of text.matchAll(WORD)){const start=offset+(m.index??0);out.push({value:normalize(m[0]),start,end:start+m[0].length});}return out;
+}
 /**
- * Conservative first executable interpretation rule: in Spanish/Portuguese,
- * an immediately pre-verbal "no"/"não" negates a listed finite verb form.
- * It deliberately does not infer agents, objects, tense, or embedded scope.
+ * Conservative interpretation rules for simple Spanish/Portuguese clauses.
+ * Lexical inventories are explicit and incomplete; unsupported structures abstain.
  */
 export function interpretMultilingualText(snapshot:DocumentSnapshot):MultilingualTextInterpretationReport{
  if(!snapshot||typeof snapshot.text!=="string"||typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||
@@ -63,31 +77,45 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
  for(const sentence of segments(snapshot.text)){
   const tokens=words(snapshot.text.slice(sentence.start,sentence.end),sentence.start);
   for(let i=0;i<tokens.length;i++){
-   const neg=modal;if(neg.value!==(language==="es"?"no":"não"))continue;
+   const current=tokens[i];if(!current)continue;
+   const modalReadings=MODAL[language][current.value],modalPredicate=tokens[i+1];
+   if(modalReadings&&modalPredicate&&INFINITIVES[language].has(modalPredicate.value)){
+    modalFindings.push(Object.freeze({id:language+":modal:"+current.start+":"+current.end,language,
+     sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
+     modalityEvidence:evidence(snapshot,current.start,current.end),
+     predicateEvidence:evidence(snapshot,modalPredicate.start,modalPredicate.end),
+     force:"unresolved",candidateReadings:Object.freeze([...modalReadings]),status:"supported",
+     ruleId:"MODAL_AUXILIARY_PLUS_INFINITIVE_V1",
+     explanation:"Se reconoce una construcción modal formada por un auxiliar modal y un infinitivo inmediato. La presencia de modalidad está apoyada por la regla; la fuerza exacta permanece sin resolver.",
+     limitations:Object.freeze(["La regla reconoce solo puede/debe y pode/deve seguidos inmediatamente por infinitivos enumerados.",
+      "Puede expresa posibilidad o permiso; debe puede expresar obligación o inferencia. La lectura concreta no se decide sin contexto.",
+      "No se determina alcance de negación sobre el auxiliar o el infinitivo, ni sujeto, agente, paciente, tiempo o aspecto."])}));
+   }
+   if(current.value!==(language==="es"?"no":"não"))continue;
    const next=tokens[i+1];
    let status:TextInterpretationFinding["status"]="insufficient-evidence",polarity:InterpretedPolarity="unresolved",ruleId="NEGATION_NO_VERIFIED_PREDICATE";
    let explanation="Se detectó una forma negativa, pero no hay un predicado finito inmediatamente posterior validado por esta regla.";
    let predicateEvidence:TextEvidence|undefined;
-   const discourse= i===0 && snapshot.text.slice(neg.end,sentence.end).match(/^\s*[,;:]/u);
+   const discourse=i===0&&snapshot.text.slice(current.end,sentence.end).match(/^\s*[,;:]/u);
    if(discourse){status="ambiguous";ruleId="NEGATION_POSSIBLE_DISCOURSE_MARKER";explanation="La forma inicial seguida de puntuación puede ser una respuesta discursiva y no negar la proposición.";}
    else if(next&&VERBS[language].has(next.value)){
-    predicateEvidence=evidence(snapshot,next.start,next.end);
-    status="supported";polarity="negative";ruleId="NEGATION_PREVERBAL_NO_V1";
+    predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";ruleId="NEGATION_PREVERBAL_NO_V1";
     explanation="La forma negativa aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial del idioma; se interpreta la polaridad de ese predicado como negativa.";
    }
-   findings.push(Object.freeze({id:language+":"+neg.start+":"+neg.end,sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
-    negationEvidence:evidence(snapshot,neg.start,neg.end),...(predicateEvidence?{predicateEvidence}:{}),language,polarity,status,ruleId,explanation,
+   findings.push(Object.freeze({id:language+":"+current.start+":"+current.end,sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
+    negationEvidence:evidence(snapshot,current.start,current.end),...(predicateEvidence?{predicateEvidence}:{}),language,polarity,status,ruleId,explanation,
     limitations:Object.freeze(["Regla inicial limitada a no/não inmediatamente antes de una forma verbal finita enumerada.",
      "No determina sujeto, agente, paciente, objeto, tiempo, aspecto, modalidad, verdad ni alcance sobre complementos.",
      "No resuelve negación discontinua, concordancia negativa, doble negación, clíticos, coordinación, subordinación ni usos metalingüísticos.",
-     "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado."]) }));
+     "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado."])}));
   }
  }
  return Object.freeze({version:MULTILINGUAL_TEXT_INTERPRETER_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,
-  findings:Object.freeze(findings),counts:Object.freeze({sentences:segments(snapshot.text).length,negative:findings.filter(x=>x.status==="supported").length,
-   ambiguous:findings.filter(x=>x.status==="ambiguous").length,insufficientEvidence:findings.filter(x=>x.status==="insufficient-evidence").length}),
-  coverage:"initial-spanish-portuguese-negation-rules",
-  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa reglas iniciales conservadoras para negación simple y dos construcciones modales en español y portugués.",
+  findings:Object.freeze(findings),modalFindings:Object.freeze(modalFindings),
+  counts:Object.freeze({sentences:segments(snapshot.text).length,negative:findings.filter(x=>x.status==="supported").length,
+   ambiguous:findings.filter(x=>x.status==="ambiguous").length,insufficientEvidence:findings.filter(x=>x.status==="insufficient-evidence").length,modalConstructions:modalFindings.length}),
+  coverage:"initial-spanish-portuguese-negation-and-modal-construction-rules",
+  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa reglas iniciales conservadoras para negación simple y construcciones modales en español y portugués.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",
    "Los demás idiomas se rechazan explícitamente en lugar de fingir cobertura."])});

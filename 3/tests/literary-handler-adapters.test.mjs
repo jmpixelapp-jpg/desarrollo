@@ -156,9 +156,9 @@ function entityDiscovery(document, status = "complete") {
   };
 }
 
-function pronounAntecedentDiscovery(document, status = "complete") {
-  const pronoun = "Ella";
-  const mention = "Ana";
+function pronounAntecedentDiscovery(document, status = "complete", pronounForm = "Ella", mentionForm = "Ana", entityId = "ana") {
+  const pronoun = pronounForm;
+  const mention = mentionForm;
   const pronounStart = document.text.indexOf(pronoun);
   const mentionStart = document.text.indexOf(mention);
   const pronounEvidence = {
@@ -170,9 +170,9 @@ function pronounAntecedentDiscovery(document, status = "complete") {
     start:mentionStart,end:mentionStart+mention.length,excerpt:mention
   };
   const candidate = {
-    entityId:"ana",
+    entityId,
     entityKind:"character",
-    mention:{entityId:"ana",entityKind:"character",matchedForm:"Ana",matchType:"canonical-name"},
+    mention:{entityId,entityKind:"character",matchedForm:mention,matchType:"canonical-name"},
     mentionEvidence,
     pronounEvidence,
     distanceInUtf16:pronounStart-(mentionStart+mention.length),
@@ -215,6 +215,39 @@ function narrativeProviderFor(discovery) {
     payload: { entityMentionDiscovery: JSON.parse(JSON.stringify(discovery)) }
   });
 }
+
+test("full document understanding proposes dialogue speakers from Area 2 entities and cross-checks in-quote pronouns", async () => {
+  const document = snapshot({
+    language:"en",
+    text:'Mara said: “I will return.” Later, Mara smiled.'
+  });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding",
+      options:{
+        pronounAntecedentDiscovery:pronounAntecedentDiscovery(document,"complete","I","Mara","mara")
+      }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {
+      documentProvider:providerFor([document]),
+      narrativeProvider:narrativeProviderFor(entityDiscovery(document))
+    }
+  );
+  assert.equal(result.status,"completed");
+  const analysis=result.data.data;
+  assert.equal(analysis.upstreamEntityMentions.supportedMentions.length,2);
+  assert.equal(analysis.dialogueSpeakerCandidates.candidateCount,1);
+  const speaker=analysis.dialogueSpeakerCandidates.candidates[0];
+  assert.equal(speaker.speakerEntityId,"mara");
+  assert.equal(speaker.reportingVerbEvidence.excerpt,"said");
+  assert.ok(speaker.utteranceEvidence.excerpt.includes("I will return"));
+  assert.equal(speaker.resolutionStatus,"not-confirmed");
+  assert.equal(analysis.dialogueReferenceContext.items.length,1);
+  assert.equal(analysis.dialogueReferenceContext.items[0].speakerEntityId,"mara");
+  assert.equal(analysis.dialogueReferenceContext.items[0].contextAgreement,"speaker-in-antecedent-candidates");
+  assert.equal(analysis.dialogueReferenceContext.items[0].resolutionStatus,"not-confirmed");
+});
 
 test("full document understanding joins explicit Folder 2 entity mentions without re-extracting identities", async () => {
   const document = snapshot({ text: "Mara entered. Mara spoke." });

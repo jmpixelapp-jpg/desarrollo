@@ -1,7 +1,7 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.5.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.6.0" as const;
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
  readonly id:string;
@@ -32,6 +32,7 @@ export interface ModalConstructionFinding {
  readonly sentenceEvidence:TextEvidence;
  readonly modalityEvidence:TextEvidence;
  readonly predicateEvidence:TextEvidence;
+ readonly negationEvidence?:TextEvidence;
  readonly force:"unresolved";
  readonly candidateReadings:readonly ("possibility"|"permission"|"obligation"|"epistemic-inference")[];
  readonly status:"supported";
@@ -107,7 +108,9 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   const tokens=words(snapshot.text.slice(sentence.start,sentence.end),sentence.start);
   for(let i=0;i<tokens.length;i++){
    const current=tokens[i];if(!current)continue;
-   const modalReadings=MODAL[language][current.value],modalPredicate=tokens[i+1];
+   const modalReadings=MODAL[language][current.value];
+   const interveningNegation=tokens[i+1]&&NEGATORS[language].has(tokens[i+1]!.value)?tokens[i+1]:undefined;
+   const modalPredicate=tokens[i+(interveningNegation?2:1)];
    const modalConstruction=!!(modalReadings&&modalPredicate&&INFINITIVES[language].has(modalPredicate.value));
    if(VERBS[language].has(current.value)){
     predicateCandidates.push(Object.freeze({id:language+":predicate:"+current.start+":"+current.end,language,
@@ -122,10 +125,11 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
      sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
      modalityEvidence:evidence(snapshot,current.start,current.end),
      predicateEvidence:evidence(snapshot,modalPredicate.start,modalPredicate.end),
+     ...(interveningNegation?{negationEvidence:evidence(snapshot,interveningNegation.start,interveningNegation.end)}:{}),
      force:"unresolved",candidateReadings:Object.freeze([...modalReadings]),status:"supported",
      ruleId:"MODAL_AUXILIARY_PLUS_INFINITIVE_V1",
      explanation:"Se reconoce una construcción modal formada por un auxiliar modal y un infinitivo inmediato. La presencia de modalidad está apoyada por la regla; la fuerza exacta permanece sin resolver.",
-     limitations:Object.freeze(["La regla reconoce solo puede/debe y pode/deve seguidos inmediatamente por infinitivos enumerados.",
+     limitations:Object.freeze(["La regla reconoce solo puede/debe y pode/deve seguidos inmediatamente por infinitivos enumerados, o separados de ellos por una única pista negativa enumerada.",
       "Puede expresa posibilidad o permiso; debe puede expresar obligación o inferencia. La lectura concreta no se decide sin contexto.",
       "No se determina alcance de negación sobre el auxiliar o el infinitivo, ni sujeto, agente, paciente, tiempo o aspecto."])}));
    }
@@ -141,6 +145,14 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
     const simpleNo=current.value===(language==="es"?"no":"não");
     ruleId=simpleNo?"NEGATION_PREVERBAL_NO_V1":"NEGATION_PREVERBAL_ADVERB_V1";
     explanation=simpleNo?"La forma negativa aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial del idioma; se interpreta la polaridad de ese predicado como negativa.":"Un adverbio negativo enumerado aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial; se informa polaridad negativa candidata para ese predicado, sin inferir alcance sobre otros constituyentes.";
+  
+   else {
+    const previous=tokens[i-1];
+    if(previous&&MODAL[language][previous.value]&&next&&INFINITIVES[language].has(next.value)){
+     predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";
+     ruleId="NEGATION_POSTMODAL_INFINITIVE_V1";
+     explanation="Una pista negativa enumerada aparece entre un auxiliar modal enumerado y un infinitivo enumerado; se conserva evidencia de la negación local del infinitivo sin decidir la fuerza modal ni su alcance discursivo.";
+    }
    }
    findings.push(Object.freeze({id:language+":"+current.start+":"+current.end,sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
     negationEvidence:evidence(snapshot,current.start,current.end),...(predicateEvidence?{predicateEvidence}:{}),language,polarity,status,ruleId,explanation,

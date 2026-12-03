@@ -1622,3 +1622,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió el bloqueo `review-language-or-variant-mismatch` cuando cualquier revisión válida del lote declara otro idioma base o variante. La comprobación se aplica incluso cuando las dos revisiones coinciden entre sí.
 - Se añadieron regresiones para el desajuste de idioma y de variante; ambos casos deben permanecer bloqueados y nunca marcarse como admitidos.
 - Esta validación no autentica las identidades, los bytes ni el consentimiento: sigue evaluando declaraciones estructuradas. Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-12-03 — validación calendárica estricta de marcas UTC
+
+- Se detectó que `Date.parse` acepta y normaliza algunas fechas imposibles, como el 30 de febrero, aunque el formato ISO aparente sea correcto.
+- Los evaluadores de revisión lingüística y autorización ahora comparan la serialización UTC parseada con sus componentes originales normalizados solo en precisión fraccionaria. Fechas imposibles, horas fuera de rango y días inexistentes quedan rechazados.
+- Se añadieron regresiones para fechas de autorización y revisión no válidas. Se mantienen las formas UTC existentes y no se aceptan offsets locales.
+- Pruebas no ejecutadas localmente; CI del nuevo HEAD pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

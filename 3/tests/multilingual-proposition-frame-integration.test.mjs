@@ -26,3 +26,4 @@ test("canonicalizes integrated proposition order independently of annotation inp
  assert.deepEqual(reverse.propositions,forward.propositions);
  assert.deepEqual(forward.propositions.map(x=>x.propositionId),["p1","p2"]);
 });
+test("rejects oversized proposition frame batches before running downstream audits",()=>{const s=snap("Ana viene.");assert.throws(()=>integrateMultilingualPredicateFrames({snapshot:s,frames:new Array(20_001)}),/20\.000 marcos/u);});

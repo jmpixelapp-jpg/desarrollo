@@ -90,3 +90,7 @@ Además del límite de 2.000.000 unidades UTF-16 de entrada, el escáner corta e
 ### Partículas japonesas y conectores de condición temporal
 
 Se incorporaron categorías candidatas paralelas para japonés `から` (temporal/causal) y `と` (coordinación/condición), sin intentar decidir su función por el carácter aislado. También se añadió una regresión de `siempre que` en español y `desde que` en portugués para fijar sus usos condicionales registrados. Estas pruebas verifican la conservación de etiquetas, no el análisis de partículas ni la relación entre cláusulas.
+
+## Conservación de pistas individuales
+
+El informe también expone `cueLinks`, la lista completa de pistas léxicas enlazadas a alcances explícitos, incluso cuando no existe una combinación negación-modalidad. Así, una proposición con modalidad pero sin negación no pierde la evidencia modal. Las categorías ambiguas permanecen separadas (por ejemplo, `pode` como posibilidad y permiso). La integración de marcos predicativos resume estas pistas mediante `operatorCueStatus`, sin interpretarlas; las parejas siguen siendo coocurrencias y `semanticScope` permanece `unresolved`.

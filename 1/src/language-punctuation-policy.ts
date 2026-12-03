@@ -276,6 +276,19 @@ export const LANGUAGE_PUNCTUATION_POLICIES: readonly LanguagePunctuationPolicy[]
 
 const POLICY_BY_BASE = new Map(LANGUAGE_PUNCTUATION_POLICIES.map((item) => [item.baseLanguage, item]));
 const PUNCTUATION = /\p{Punctuation}/u;
+const ABBREVIATION_PUNCTUATION_BY_BASE = new Map<string, ReadonlySet<string>>(
+  Object.entries(ABBREVIATIONS_BY_BASE).map(([baseLanguage, abbreviations]) => {
+    // Include the optional trailing ASCII period; only inspect punctuation that
+    // actually occurs in this language's declared abbreviation inventory.
+    const markers = new Set<string>(["."]);
+    for (const abbreviation of abbreviations) {
+      for (const character of abbreviation) {
+        if (PUNCTUATION.test(character)) markers.add(character);
+      }
+    }
+    return [baseLanguage, markers] as const;
+  })
+);
 const LIMITATIONS = Object.freeze([
   "Las clases son reglas candidatas internas del proyecto; requieren revisión por idioma y variante.",
   "Una señal de terminación es evidencia de puntuación, no una decisión completa de límite de oración.",
@@ -466,7 +479,8 @@ function abbreviationAt(text: string, offset: number, selected: LanguagePunctuat
 function classify(text: string, offset: number, char: string, selected: LanguagePunctuationPolicy): LanguagePunctuationSignalKind | null {
   if (isDecimalPoint(text, offset, selected)) return "decimal-separator";
   if (isGroupingSeparator(text, offset, selected)) return "numeric-group-separator";
-  if (PUNCTUATION.test(char) && abbreviationAt(text, offset, selected, char) !== null) return "pause-or-abbreviation";
+  if (ABBREVIATION_PUNCTUATION_BY_BASE.get(selected.baseLanguage)?.has(char) &&
+      abbreviationAt(text, offset, selected, char) !== null) return "pause-or-abbreviation";
   if (selected.questionMarks.includes(char)) return "question-mark";
   if (selected.exclamationMarks.includes(char)) return "exclamation-mark";
   if (selected.sentenceTerminators.includes(char)) return "sentence-terminal";

@@ -1,6 +1,6 @@
 ## DATA-92 — ampliación paralela del corpus propio (CI pendiente)
 
-Se añadieron 97 diarios originales independientes en un suplemento de 30 idiomas/97 tags (30 base + 67 regionales). El lote está separado del inventario de 1.940 documentos DATA-30. Se implementó deduplicación frente al corpus base y adquisición integral por documento. No sumar los nuevos textos al total base ni cambiar gates hasta que CI confirme 97/97 completos. Ficha: `docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md`.
+Se añadieron 97 diarios originales independientes en un suplemento de 30 idiomas/97 tags (30 base + 67 regionales). El lote está separado del inventario de 1.940 documentos DATA-30. Se implementó deduplicación frente al corpus base y adquisición integral por documento. CI success [47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) / [47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873): 97/97 completos, 0 parciales; 30 idiomas, 97 tags; 25.832 puntos de código, 24.649 grafemas, 8.809 unidades, 1.012 desconocidos (41,06/1.000), 193 tramos y 0 discrepancias de escritura/dirección. No se cambia gates. Ficha: `docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md`.
 
 ---
 

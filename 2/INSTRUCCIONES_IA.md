@@ -1,3 +1,16 @@
+## PRIORIDAD ACTIVA — DATA-97 / 97 ENSAYOS ARGUMENTATIVOS ORIGINALES (2026-12-02)
+
+Se incorporó un suplemento de 97 ensayos argumentativos de dos párrafos: 30 tags base + 67 variantes regionales. Cada ensayo contiene postura, razones, contrapunto práctico y propuesta equilibrada; fue redactado individualmente para su tag, sin texto fuente común ni contenido textual de terceros.
+
+- Datos: `data/original-written-argumentative-essay-supplement-30/written-argumentative-essay-supplement-30-data97.jsonl`; registro `registry.json`.
+- Preparador: `scripts/prepare-original-argumentative-essay-supplement-30.mjs`; pruebas: `tests/original-argumentative-essay-supplement-30.test.mjs`.
+- Comando: `npm run prepare:original-argumentative-essay-supplement-30`.
+- El preparador exige catálogo 30/97, reparto 30/67, unicidad, dos párrafos, procedencia, deduplicación exacta contra DATA-30 y DATA-92 a DATA-96 (2.425 documentos previos) y adquisición completa de los 97 tags con `acquireSourceText`.
+- Procedencia: escrito original asistido por IA, no humano/no gold, sin contenido de terceros. No certifica naturalidad nativa ni dialectal.
+- Estado inicial: lote y controles automáticos incorporados; CI pendiente. No cambia gates ni inicia interpretación. Ficha: `docs/DATA_97_ORIGINAL_ARGUMENTATIVE_ESSAY_SUPPLEMENT_30_LANGUAGES.md`.
+
+---
+
 ## PRIORIDAD ACTIVA — DATA-96 / 97 CARTAS ORIGINALES (2026-12-02)
 
 Se incorporó un suplemento de 97 cartas comunitarias originales de dos párrafos: 30 tags base + 67 variantes regionales. Cada texto se redactó individualmente para su tag, sin una fuente común de traducción ni contenido textual de terceros.

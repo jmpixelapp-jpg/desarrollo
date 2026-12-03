@@ -74,3 +74,21 @@ El workflow separó documentos de forma determinista (10 % para holdout), con 8.
 La matriz de confusión muestra que la principal confusión detectada es ruso→ucraniano (162 de 2.331 casos rusos). El resultado es una evaluación provisional de un clasificador de perfiles de n-gramas de caracteres; no mide semántica, traducción, interpretación narrativa ni calidad en los 30 idiomas. No se debe extrapolar a los 15 idiomas de volumen bajo ni a los diez ausentes.
 
 El archivo agregado [tatoeba-cc0-language-distribution-2026-12-03.json](../reports/tatoeba-cc0-language-distribution-2026-12-03.json) contiene solo recuentos, métricas y procedencia, sin texto, IDs de frases ni hash del export. El auditor valida que esos recuentos sumen exactamente 86.952 y que coincidan con el recibo original.
+
+## DATA-126 — catálogo publicado vs. datos realmente importados
+
+La revisión del catálogo oficial realizada el **3 de diciembre de 2026** añade evidencia parcial de Common Voice Scripted Speech v27.0, sin alterar el recibo de importación:
+
+| Tag exacto del catálogo del proyecto | Evidencia de publicación | Licencia / tamaño | Situación de intake |
+|---|---|---|---|
+| `th` | Página individual del dataset Thai v27.0; 64.491 frases validadas | CC0-1.0; 8,38 GB | Página individual verificada; aún requiere descarga privada |
+| `nb-NO` | Entrada del catálogo oficial Norwegian Bokmål v27.0 | CC0-1.0; 52,40 MB | Solo listado; falta abrir/verificar la página individual |
+| `nn-NO` | Entrada del catálogo oficial Norwegian Nynorsk v27.0 | CC0-1.0; 38,95 MB | Solo listado; falta abrir/verificar la página individual |
+
+El catálogo del proyecto mapea `nb-NO` y `nn-NO` a la base `no`; se conservan sus tags exactos sin reclasificarlos como `no`, `no-NO`, `nb` o `nn`.
+
+El listado también devuelve **Community CV Korean Test 25.0 - Noise-Augmented (SCAI)**. Es una prueba comunitaria de otra versión, no el paquete oficial Common Voice Scripted Speech v27.0; queda excluido y no acredita ningún tag coreano v27.
+
+**Importante:** evidencia de catálogo no es recibo de descarga ni de importación. Common Voice sigue en **0 frases importadas**; los 30 idiomas y 97 tags siguen pendientes de archivos locales y recibos. Para intake, el validador exige página individual oficial con ID de dataset y attestation CC0 por tag. Los tags fuera de este snapshot están “sin evidencia verificada”, no declarados inexistentes.
+
+Detalle y pruebas: [DATA-126 — evidencia de disponibilidad Common Voice v27.0](DATA_126_COMMON_VOICE_27_RELEASE_AVAILABILITY.md).

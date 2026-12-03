@@ -133,7 +133,14 @@
     "fullAcquireSourceTextPassRequired": true,
     "sourceTextAndSurfacesExcludedFromReport": true,
     "ciValidation": {
-      "status": "pending"
+      "status": "data105-acquisition-and-cjk-tests-passed-full-area2-suite-rerun-pending",
+      "workflowRunId": 47051966096,
+      "completeDocuments": 97,
+      "partialDocuments": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0,
+      "priorDocumentsDeduplicated": 2862,
+      "note": "El test DATA-105 y su regresión CJK pasaron. La suite general detectó una aserción histórica que aún esperaba 399 documentos CJK; se actualizó a 412 y requiere reejecución."
     }
   },
   "gateEffect": "none",
@@ -158,5 +165,16 @@
     "humanAuthored": false,
     "thirdPartyContentUsed": false,
     "goldStatus": "not-gold"
+  },
+  "acquisitionSignals": {
+    "codePoints": 55740,
+    "graphemeClusters": 53271,
+    "textUnits": 18228,
+    "unresolvedGraphemes": 2274,
+    "unresolvedByLanguage": {
+      "zh": 1366,
+      "ja": 340,
+      "th": 568
+    }
   }
 }

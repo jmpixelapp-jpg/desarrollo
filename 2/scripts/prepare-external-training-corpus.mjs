@@ -54,25 +54,53 @@ export function mapExternalLanguage(value, catalog) {
 }
 
 export function classifyExternalLicense(value, { allowAttribution = false } = {}) {
-  if (typeof value !== "string" || !value.trim()) {
-    return { status: "blocked", licenseId: "unknown", attributionRequired: false, reason: "missing-license" };
-  }
+  const blocked = (reason, licenseId = "unapproved") => ({
+    status: "blocked", licenseId, attributionRequired: false, reason
+  });
+  if (typeof value !== "string" || !value.trim()) return blocked("missing-license", "unknown");
+
   const text = value.toLowerCase().replaceAll("_", "-").replace(/\s+/g, " ").trim();
-  if (/public domain|public-domain|u\.s\. federal.*public domain|us federal.*public domain/.test(text)) {
-    return { status: "approved", licenseId: "public-domain", attributionRequired: false, reason: "public-domain" };
+  const restrictiveLicenseMarkers = [
+    /\bcc[\s-]*by[\s-]*(?:sa|nc|nd)\b/u,
+    /creativecommons\.org\/licenses\/by-(?:sa|nc|nd)\//u,
+    /creative commons.{0,48}(?:share[\s-]?alike|non[\s-]?commercial|no[\s-]?derivatives)/u,
+    /\b(?:odbl|open database license|gnu free documentation license|gfdl)\b/u
+  ];
+  if (restrictiveLicenseMarkers.some(pattern => pattern.test(text))) {
+    return blocked("contains-restricted-license-marker");
   }
-  if (/cc0(?:-1\.0| 1\.0)?|creative commons zero|creativecommons\.org\/publicdomain\/zero\/1\.0/.test(text)) {
-    return { status: "approved", licenseId: "cc0-1.0", attributionRequired: false, reason: "cc0" };
+
+  const supportedLicenseNegation =
+    /\b(?:not|non|no|without|excluding|except|prohibited|disallowed)\b.{0,80}\b(?:public[\s-]+domain|cc0|creative commons|cc[\s-]*by|odc[\s-]*by)\b/u.test(text) ||
+    /\b(?:public[\s-]+domain|cc0|creative commons|cc[\s-]*by|odc[\s-]*by)\b.{0,80}\b(?:not|except|excluding|prohibited|disallowed)\b/u.test(text);
+  if (supportedLicenseNegation) return blocked("negated-or-qualified-license-claim");
+
+  const candidates = [];
+  if (/\bpublic[\s-]+domain\b/u.test(text)) candidates.push("public-domain");
+  if (/\bcc0(?:-1\.0| 1\.0)?\b|creative commons zero|creativecommons\.org\/publicdomain\/zero\/1\.0/u.test(text)) {
+    candidates.push("cc0-1.0");
   }
-  if (/cc[\s-]*by[\s-]*4\.0|creative commons attribution 4\.0|creativecommons\.org\/licenses\/by\/4\.0/.test(text)) {
-    return { status: allowAttribution ? "approved" : "blocked", licenseId: "cc-by-4.0", attributionRequired: true,
-      reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required" };
+  if (/\bcc[\s-]*by[\s-]*4\.0\b|creative commons attribution 4\.0(?: international)?\b|creativecommons\.org\/licenses\/by\/4\.0(?:\/|$)/u.test(text)) {
+    candidates.push("cc-by-4.0");
   }
-  if (/odc[\s-]*by[\s-]*1\.0|open data commons attribution license 1\.0|opendatacommons\.org\/licenses\/by\/1-0/.test(text)) {
-    return { status: allowAttribution ? "approved" : "blocked", licenseId: "odc-by-1.0", attributionRequired: true,
-      reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required" };
+  if (/\bodc[\s-]*by[\s-]*1\.0\b|open data commons attribution license 1\.0\b|opendatacommons\.org\/licenses\/by\/1-0(?:\/|$)/u.test(text)) {
+    candidates.push("odc-by-1.0");
   }
-  return { status: "blocked", licenseId: "unapproved", attributionRequired: false, reason: "license-outside-initial-allowlist" };
+
+  const uniqueCandidates = [...new Set(candidates)];
+  if (uniqueCandidates.length > 1) return blocked("ambiguous-multiple-license-markers");
+  if (uniqueCandidates.length === 0) return blocked("license-outside-initial-allowlist");
+
+  const licenseId = uniqueCandidates[0];
+  if (licenseId === "public-domain" || licenseId === "cc0-1.0") {
+    return { status: "approved", licenseId, attributionRequired: false, reason: licenseId };
+  }
+  return {
+    status: allowAttribution ? "approved" : "blocked",
+    licenseId,
+    attributionRequired: true,
+    reason: allowAttribution ? "attribution-required" : "explicit-attribution-approval-required"
+  };
 }
 
 const isHttps = value => {

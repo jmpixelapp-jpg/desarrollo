@@ -8,15 +8,15 @@ Este protocolo activa una única preparación real del flujo ya implementado en 
 - Cobertura solicitada: los 30 idiomas base.
 - Límite: hasta 4.000 registros por idioma, en páginas de hasta 1.000 registros.
 - Robustez de red configurada: timeout de 15 segundos por solicitud y presupuesto de reintentos de 60 segundos.
-- Uso: adquisición privada → auditoría de derechos/integridad → manifiesto con hash → lector streaming verificado → auditoría de calidad → perfil Unicode de n-gramas de caracteres.
+- Uso: adquisición privada → auditoría de derechos/integridad → manifiesto con hash → lector streaming verificado → auditoría de calidad → partición determinista train/holdout → perfil Unicode de n-gramas de caracteres → evaluación de recuperación por idioma.
 
 ## Aislamiento y privacidad
 
-El workflow escribe el lote y el perfil únicamente bajo `RUNNER_TEMP`. No debe copiar oraciones al repositorio, crear artefactos descargables ni conservar datos fuera del runner efímero. El informe de salida contiene métricas, estado y hashes; no debe imprimir texto fuente. El perfil declara explícitamente que ni las oraciones crudas ni las cadenas de n-gramas se conservan.
+El workflow escribe el lote y el perfil únicamente bajo `RUNNER_TEMP`. No debe copiar oraciones al repositorio, crear artefactos descargables ni conservar datos fuera del runner efímero. El informe de salida contiene métricas agregadas, estado y hashes; no debe imprimir texto fuente. El perfil declara explícitamente que ni las oraciones crudas ni las cadenas de n-gramas se conservan. El holdout solo existe como selección calculada en memoria a partir del SHA-256 del texto; no crea archivos de validación ni persiste las frases.
 
 ## Qué significa «entrenamiento» aquí
 
-La operación construye perfiles estadísticos Unicode de n-gramas de caracteres a partir de los registros verificados. **No entrena un modelo neuronal ni implementa por sí sola comprensión semántica, morfología o traducción.** La cobertura de 30 idiomas es una condición técnica de adquisición/entrenamiento, no una certificación de calidad lingüística.
+La operación construye perfiles estadísticos Unicode de n-gramas de caracteres a partir de una partición de entrenamiento. En la ejecución de 4.000 registros se reserva además el 20% mediante `--holdout-percent=20`, derivado de un hash determinista del texto exacto; los textos idénticos quedan en la misma partición aunque tengan etiquetas distintas. El evaluador vuelve a leer el manifiesto y mide top-1, top-3 y macro top-1 global y por idioma. El scorer multilenguaje reutiliza hashes cuando la normalización Unicode por locale produce el mismo texto. **No entrena un modelo neuronal ni implementa por sí sola comprensión semántica, morfología o traducción.** Como el holdout proviene del mismo manifiesto `train-only`, es una evaluación interna de retención y **no** un corpus gold o una validación independiente.
 
 ## Criterios de aceptación de la ejecución
 
@@ -26,8 +26,10 @@ El workflow solo debe terminar con éxito si:
 2. La auditoría no registra incidencias y el manifiesto queda listo.
 3. Los conteos y el SHA-256 del manifiesto coinciden con el lector streaming.
 4. La auditoría de calidad analiza exactamente los registros del manifiesto sin almacenar ni imprimir texto crudo.
-5. El perfil se entrena con el mismo número de registros verificados, coincide el SHA-256 recalculado y declara `neuralModelTrained: false`.
-6. El resultado declara cobertura completa de los 30 idiomas y confirma almacenamiento temporal privado, sin escritura en el repositorio ni subida de artefactos.
+5. La suma de registros de entrenamiento y registros holdout coincide con el conjunto elegible del manifiesto; la segunda pasada del lector verifica el mismo conteo y SHA-256.
+6. La evaluación holdout termina `complete`, cubre los 30 idiomas, informa métricas agregadas y por idioma, y declara `rawSentencesStored: false`, `rawSentencesPrinted: false` e `independentGoldValidation: false`.
+7. El perfil final coincide con el SHA-256 recalculado y declara `neuralModelTrained: false`.
+8. El resultado declara cobertura completa de los 30 idiomas y confirma almacenamiento temporal privado, sin escritura en el repositorio ni subida de artefactos.
 
 Un fallo o una lengua sin registros debe dejarse como brecha explícita; no se completa con muestras sintéticas ni se cuenta como cobertura real. Los recuentos por idioma son descriptivos, no umbrales de suficiencia lingüística.
 

@@ -2,7 +2,7 @@
 
 **Área:** Carpeta 1  
 **Rama:** `main`  
-**Estado:** entrenador estadístico implementado; validación CI tras la normalización locale-aware en curso  
+**Estado:** entrenador estadístico implementado; holdout interno y scorer multilenguaje optimizado incorporados; evaluación del lote vivo en curso  
 **Tipo de modelo:** perfil ortográfico estadístico por idioma, no red neuronal ni LLM
 
 ## Finalidad
@@ -36,9 +36,23 @@ Desde la raíz del repositorio, con un manifiesto privado existente:
 npm run train:character-ngram-profiles --prefix 1 -- --manifest="RUTA_PRIVADA/external-training-input-AAAA-MM-DD.manifest.json"
 ```
 
-Opciones principales: `--output=RUTA.json`, `--max-per-language=N`, `--alpha=0.1`, `--overwrite`.
+Opciones principales: `--output=RUTA.json`, `--max-per-language=N`, `--alpha=0.1`, `--holdout-percent=1..50`, `--overwrite`. El valor predeterminado es 0 (sin holdout); el workflow ampliado usa 20%.
 
 La salida por defecto queda bajo el árbol privado excluido de Git. El comando informa cantidades, origen, SHA-256, bytes verificados y tipo del entrenamiento, pero no imprime frases.
+
+## Evaluación interna holdout
+
+La opción `--holdout-percent=20` reserva una fracción de los registros elegibles según el SHA-256 del texto exacto, con una sal adicional fija de versión. El particionado es determinista y evita que una oración idéntica aparezca a la vez en train y holdout, incluso si la fuente la etiqueta bajo dos idiomas distintos. La primera pasada entrena solo con el complemento; la segunda vuelve a consumir el manifiesto verificado y puntúa los textos reservados.
+
+El informe incluye, por idioma y en conjunto:
+- cantidad reservada y puntuable;
+- top-1 accuracy;
+- top-3 recall;
+- macro top-1 accuracy entre idiomas.
+
+Las métricas no se usan para asignar automáticamente un idioma (`languageAssignmentCount: 0`) ni para calibrar umbrales. El resultado marca `independentGoldValidation: false`: el manifiesto de origen es `train-only`, así que estas cifras sirven para detectar regresiones y diferencias de volumen, no para declarar exactitud lingüística de producción. Si algún idioma queda sin ejemplos de holdout puntuables, el estado es `partial` y el workflow debe fallar la puerta de cobertura.
+
+Para minimizar coste de CPU, `scoreTextWithCharacterNgramProfiles` comparte los hashes de ventanas n-gram cuando distintos perfiles usan exactamente la misma normalización Unicode. La caché es local a la llamada; no almacena frases ni se serializa.
 
 ## Validación y estado correcto
 
@@ -47,6 +61,8 @@ La prueba unitaria cubre:
 - órdenes 1–3 y hashes SHA-256;
 - ausencia de frases y cadenas n-grama en el artefacto;
 - puntuación relativa de secuencias conocidas/no vistas;
+- equivalencia numérica entre scorer individual y scorer multilenguaje con caché, incluidas normalizaciones turca y griega;
+- particionado holdout reproducible por hash exacto, separación train/evaluación, segunda lectura verificada y ausencia de texto en artefacto/reporte;
 - límite opcional de filas por idioma manteniendo la verificación completa del lector;
 - reproducibilidad para entrada/configuración idénticas;
 - rechazo de destinos versionables;

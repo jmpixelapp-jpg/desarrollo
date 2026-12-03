@@ -336,7 +336,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    modalAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="modal-auxiliary-candidate").length,
    doSupportAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate").length,
    propositionCandidates:propositionCandidates.length,ambiguousPropositions:propositionCandidates.filter(x=>x.status==="ambiguous").length}),
-  coverage:"initial-six-language-limited-proposition-candidates-with-english-spanish-portuguese-french-german-and-italian-lexicons-and-negation-rules",
+  coverage:"initial-seven-language-limited-proposition-candidates-with-english-spanish-portuguese-french-german-italian-and-dutch-lexicons-and-negation-rules",
   limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos limitados de proposición en inglés, español, portugués, francés, alemán e italiano. La segmentación cubre conjunciones coordinantes y subordinantes pospuestos enumerados, con candidatos verbales a ambos lados; reconoce subordinadas antepuestas solo con conector al inicio, coma y candidatos verbales a ambos lados; no resuelve otros patrones antepuestos ni conectores pluriverbales distintos de parce que/bien que.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",

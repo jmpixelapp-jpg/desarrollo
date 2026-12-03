@@ -503,6 +503,19 @@ test("reanuda desde un checkpoint de página validado sin duplicar registros", a
     assert.equal(blockedAudit.status, "blocked");
     assert.ok(blockedAudit.issues.some((issue) => issue.code === "incomplete-acquisition"));
 
+    const originalSummary = await readFile(summaryPath, "utf8");
+    const tamperedSummary = JSON.parse(originalSummary);
+    tamperedSummary.status = "acquired";
+    tamperedSummary.partialRecords = 0;
+    tamperedSummary.partialFiles = [];
+    await import("node:fs/promises").then(({ writeFile }) =>
+      writeFile(summaryPath, JSON.stringify(tamperedSummary, null, 2) + "\\n")
+    );
+    const filesystemAudit = await auditTatoebaCorpus({ inputDirectory: directory });
+    assert.equal(filesystemAudit.status, "blocked");
+    assert.ok(filesystemAudit.issues.some((issue) => issue.code === "incomplete-acquisition"));
+    await import("node:fs/promises").then(({ writeFile }) => writeFile(summaryPath, originalSummary));
+
     await import("node:fs/promises").then(({ writeFile }) =>
       writeFile(partialPath, originalCheckpoint.replace(sample.text, "tampered checkpoint text"))
     );

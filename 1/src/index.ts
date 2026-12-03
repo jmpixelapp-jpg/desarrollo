@@ -334,6 +334,11 @@ export type {
 
 
 export {
+  normalizeUnicodeCanonical,
+  UNICODE_NORMALIZATION_DATA_VERSION
+} from "./unicode-canonical-normalization.js";
+
+export {
   normalizeTextWithOffsetMap,
   mapNormalizedOffsetToSource,
   mapSourceOffsetToNormalized,

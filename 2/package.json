@@ -47,7 +47,8 @@
     "build:cjk-residual-review-queue": "node scripts/build-cjk-residual-review-queue.mjs",
     "mine:cjk-residual-candidates:with-review-queue": "npm run mine:cjk-residual-candidates && npm run build:cjk-residual-review-queue",
     "audit:original-writing-quality": "node scripts/audit-original-written-quality.mjs",
-    "audit:source-unit-integrity": "npm run build && node scripts/audit-source-unit-integrity.mjs"
+    "audit:source-unit-integrity": "npm run build && node scripts/audit-source-unit-integrity.mjs",
+    "prepare:original-urban-ecology-explainers-97": "npm run build && node scripts/prepare-original-urban-ecology-explainers-97.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

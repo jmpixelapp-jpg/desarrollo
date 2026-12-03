@@ -220,3 +220,12 @@ La ejecución `47162736597` del commit `180a9c170aefd62832e1ad01a84256c3420e0207
 La cobertura experimental del intérprete proposicional queda en seis de treinta idiomas: inglés, español, portugués, francés, alemán e italiano. En el corpus de Área 2, 480 documentos recibieron análisis candidato y 1.460 quedaron en abstención explícita; los 24 idiomas restantes no se interpretan. En las 90 muestras, 18 recibieron análisis candidato y 72 se abstuvieron. Los resultados se recalcularon en la misma ejecución integral y están documentados en los artefactos publicados.
 
 La versión 0.23.1 corrige además los límites Unicode de conectores italianos acentuados y evita duplicar infinitivos alemanes como verbos finitos dentro de construcciones modales. La CI valida el código y las regresiones, pero no sustituye la revisión humana ni la evaluación gold. No debe declararse comprensión de los 30 idiomas.
+
+
+## Validación integral de la revisión 0.24.0 — 2026-12-03
+
+La ejecución `47165344237` del commit `1b7eaf763850f61be7ba742f72f6faed3e20869b` finalizó con `success`. Pasaron build y pruebas de Áreas 1, 2 y 3, typecheck de Área 3, análisis de las 90 muestras, análisis de los 1.940 escritos e integración transversal.
+
+La cobertura experimental del intérprete proposicional queda en siete de treinta idiomas: inglés, español, portugués, francés, alemán, italiano y neerlandés. En el corpus de Área 2, 540 documentos recibieron análisis candidato y 1.400 quedaron en abstención explícita; los otros 23 idiomas no se interpretan. En las 90 muestras, 21 recibieron análisis candidato y 69 se abstuvieron.
+
+La revisión 0.24.0 añade inventarios cerrados de verbos, modales e infinitivos neerlandeses; negación posverbal con `niet/nooit`; coordinación y subordinación con conectores enumerados; y regresiones para construcciones modales, alcance limitado y abstención ante adverbios intermedios. La CI valida código y regresiones, no comprensión general ni evaluación humana. No debe declararse comprensión de los 30 idiomas.

@@ -139,3 +139,13 @@ test("keeps temporal, causal and entity-role interpretations distinct", () => {
   assert.equal(report.narrativeCueCounts.causal, 1);
   assert.ok(report.limitations.some(item => item.includes("no establece fechas absolutas ni causalidad")));
 });
+
+
+test("includes causal connective-to-fragment hypotheses in the full-document report", () => {
+  const report = understandMultilingualDocument(snap("es", "Ana fue porque Luis fue."));
+  assert.ok(report.causalFragments.candidates.length >= 1);
+  assert.ok(report.causalFragments.candidates.every(item =>
+    item.connectiveKind === "causal" && item.orientation === "unresolved"
+  ));
+  assert.ok(report.causalFragments.candidates.some(item => item.connectiveEvidence.excerpt === "porque"));
+});

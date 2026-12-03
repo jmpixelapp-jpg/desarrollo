@@ -50,7 +50,7 @@ test("reports participant expression states once per audited frame, not once per
   participants:[
    {participantId:"agent",role:"agent",expressionStatus:"expressed",evidence:ev(s,0,3)},
    {participantId:"patient",role:"patient",expressionStatus:"not-expressed"},
-   {participantId:"unknown",role:"other",expressionStatus:"unknown}
+   {participantId:"unknown",role:"other",expressionStatus:"unknown"}
   ]};
  const r=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[f]});
  assert.ok(r.links.length>=1);

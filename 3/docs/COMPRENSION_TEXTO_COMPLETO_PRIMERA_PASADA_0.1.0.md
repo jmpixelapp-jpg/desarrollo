@@ -9,6 +9,7 @@
 \`understandMultilingualDocument(snapshot)\` recibe un único \`DocumentSnapshot\` original y conserva proyecto, documento, revisión, idioma y offsets UTF-16. Ejecuta en una sola operación:
 
 - integridad Unicode y estilos de salto de línea;
+- el motor narrativo de 30 idiomas `analyzeNarrativeSignals`, que añade candidatos de evento/diálogo, temporalidad, negación, condición, modalidad, pregunta y referencias pronominales con evidencia;
 - segmentación ortográfica;
 - hipótesis de límites de fragmentos;
 - candidatos de conectores, negación, modalidad y formas verbales;
@@ -54,3 +55,6 @@ La operación pública \`multilingual-document-understanding-batch\` conecta el 
 La respuesta conserva cada informe individual y agrega métricas por idioma. Comprueba cancelación entre documentos. La agregación no une personajes, referencias, eventos ni antecedentes entre capítulos; la continuidad interdocumental necesita su workflow y evidencia propios.
 
 Las pruebas del motor cubren dos capítulos de idiomas diferentes, orden y duplicados, y una ejecución de un documento por cada uno de los 30 códigos base. Esto verifica la ruta técnica del motor y no acredita semántica nativa ni evaluación gold.
+
+
+El informe integrado publica `narrativeSignals` con señales, oraciones y candidatos de evento. Los estados `candidate`, `ambiguous`, `hypothetical`, `modal` y `question` se conservan; una señal léxica no confirma un hecho, actor, causa ni cronología. El límite de texto del motor narrativo se alineó a 2.000.000 unidades UTF-16 con el presupuesto del documento completo.

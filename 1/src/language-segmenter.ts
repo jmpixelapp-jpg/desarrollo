@@ -142,13 +142,13 @@ const APPROVED_LEXICON_AUTHORS = new Set([
   "project-original-human-authored",
   "project-commissioned-human-authored"
 ]);
-const APPROVED_LEXICON_LEMMA = /^[\\p{Letter}\\p{Mark}]+(?:['’ʼ\\u200c\\-\\u2010-\\u2015][\\p{Letter}\\p{Mark}]+)*$/u;
-const APPROVED_LEXICON_UTC = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/u;
+const APPROVED_LEXICON_LEMMA = /^[\p{Letter}\p{Mark}]+(?:['’ʼ\u200c\\-\u2010-\u2015][\p{Letter}\p{Mark}]+)*$/u;
+const APPROVED_LEXICON_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u;
 
 function validLexiconLabel(value: unknown, maximum: number): value is string {
   return typeof value === "string" && value.length > 0 && value.length <= maximum &&
     value.trim() === value && invalidUtf16(value) === null &&
-    !/[\\u0000-\\u001f\\u007f]/u.test(value);
+    !/[\u0000-\u001f\u007f]/u.test(value);
 }
 
 /**
@@ -229,8 +229,8 @@ function parseApprovedLexiconEntries(
         "La fecha de revisión no es una fecha UTC canónica.", granularity);
     }
 
-    const lemmaKey = raw.variantTag + "\\u0000" + raw.lemma.normalize("NFC");
-    const conceptKey = raw.variantTag + "\\u0000" + raw.conceptId;
+    const lemmaKey = raw.variantTag + "\u0000" + raw.lemma.normalize("NFC");
+    const conceptKey = raw.variantTag + "\u0000" + raw.conceptId;
     if (entryIds.has(raw.entryId) || concepts.has(conceptKey) || lemmas.has(lemmaKey)) {
       return fail("rejected", "approved-lexicon-duplicate-entry",
         "El léxico contiene IDs, conceptos o lemas duplicados para la misma variante.", granularity);

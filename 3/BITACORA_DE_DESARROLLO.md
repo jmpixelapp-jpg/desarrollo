@@ -1821,3 +1821,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió una regresión con una partición `Symbol` dentro de un grupo de documentos compartidos.
 - Prueba añadida, no ejecutada localmente. El cambio mejora el manejo de manifiestos malformados y no autentica evidencia externa.
 
+
+
+## 2026-12-03 — bloqueo explícito de abstenciones primarias
+
+- La auditoría del flujo de revisión encontró un estado imposible: con dos roles primarios ya ocupados, una abstención devolvía `awaiting-second-review`, aunque el contrato no admite un tercer revisor primario ni permite adjudicar una abstención. El resultado sugería una continuación que la API no podía representar.
+- Ahora la abstención primaria queda bloqueada con una razón explícita que exige una revisión sustitutiva. Si se adjunta un adjudicador, también se bloquea: la adjudicación solo resuelve desacuerdos entre decisiones primarias válidas.
+- Se añadieron regresiones para ambos casos y se aclaró el protocolo en `docs/VALIDACION_REVISION_Y_ADMISION_MULTILINGUE.md`.
+- Pruebas añadidas, no ejecutadas localmente. El cambio corrige el estado del flujo; no autentica revisores ni acredita calidad lingüística humana.

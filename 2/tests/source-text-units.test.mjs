@@ -592,7 +592,7 @@ test("DATA-124 conserva signos árabes como puntuación y clasifica emoji/contro
 
 test("DATA-124 conserva grafemas aislados no clasificables sin promocionarlos a palabra",()=>{
   const mark="́";
-  const text="casa "+mark;
+  const text=mark;
   const result=observeNarrativeTextUnits(snapshot("es",text));
   assert.deepEqual(result.wordCandidates.map(unit=>unit.surface),["casa"]);
   assert.deepEqual(result.unclassifiedRuns.map(unit=>unit.surface),[mark]);

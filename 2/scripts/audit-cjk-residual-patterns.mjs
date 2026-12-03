@@ -75,6 +75,7 @@ function emptyLanguageStats(language) {
     scripts: { Han: 0, Hiragana: 0, Katakana: 0, Thai: 0, Hangul: 0, Latin: 0, Other: 0 },
     unicode: { graphemesWithCombiningMarks: 0, graphemesChangedByNfc: 0, formatControlCodePoints: 0 },
     wordBoundaryAlignment: { startAlignedRuns: 0, endAlignedRuns: 0, exactWordRuns: 0, bothBoundaryRuns: 0, neitherBoundaryRuns: 0 },
+    icuWordTiling: { candidateSegments: 0, fullyTiledRuns: 0, multiWordTiledRuns: 0, partiallyTiledRuns: 0, uncoveredRuns: 0, coveredUtf16Units: 0 },
     sourceOffsets: { checkedRuns: 0, exactMatches: 0, mismatches: 0 }
   };
 }
@@ -250,6 +251,28 @@ export async function auditCjkResidualPatterns({
         if (startsAtWord && endsAtWord) stats.wordBoundaryAlignment.bothBoundaryRuns += 1;
         if (!startsAtWord && !endsAtWord) stats.wordBoundaryAlignment.neitherBoundaryRuns += 1;
         if (exactWords.has(run.start + ":" + run.end)) stats.wordBoundaryAlignment.exactWordRuns += 1;
+        const overlappingSegments = wordSegments.filter(item => item.start < run.end && item.end > run.start);
+        const containedSegments = overlappingSegments.filter(item => item.start >= run.start && item.end <= run.end);
+        stats.icuWordTiling.candidateSegments += containedSegments.length;
+        let cursor = run.start;
+        let contiguous = containedSegments.length > 0;
+        for (const segment of containedSegments) {
+          if (segment.start !== cursor) {
+            contiguous = false;
+            break;
+          }
+          cursor = segment.end;
+        }
+        if (contiguous && cursor === run.end) {
+          stats.icuWordTiling.fullyTiledRuns += 1;
+          stats.icuWordTiling.coveredUtf16Units += run.end - run.start;
+          if (containedSegments.length > 1) stats.icuWordTiling.multiWordTiledRuns += 1;
+        } else if (overlappingSegments.length > 0) {
+          stats.icuWordTiling.partiallyTiledRuns += 1;
+          stats.icuWordTiling.coveredUtf16Units += containedSegments.reduce((sum, item) => sum + item.end - item.start, 0);
+        } else {
+          stats.icuWordTiling.uncoveredRuns += 1;
+        }
         aggregateRun(language, record.text, { ...run, documentId: record.documentId }, stats, shapeIndexes.get(language));
       }
     }

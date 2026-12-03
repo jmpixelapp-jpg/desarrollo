@@ -195,15 +195,16 @@ export function understandMultilingualDocument(
     requestId: "understanding:" + snapshot.projectId + ":" + snapshot.documentId + ":" + snapshot.revision
   });
   const sentenceUnits = segmentMultilingualSentenceUnits(snapshot);
-  const clauseFragments = proposeMultilingualClauseFragments(snapshot);
   const connectives = scanMultilingualConnectiveCandidates(snapshot);
+  const clauseFragments = proposeMultilingualClauseFragments(snapshot, { sentenceUnits, connectives });
   const negation = scanMultilingualNegationCandidates(snapshot);
   const modality = scanMultilingualModalityCandidates(snapshot);
   const verbalForms = scanMultilingualVerbalFormCandidates(snapshot);
   const dialogues = extractQuotedDialogueCandidates(snapshot);
   const dialogueAttribution = scanMultilingualDialogueAttributionCandidates({
     snapshot,
-    quotes: dialogues.candidates
+    quotes: dialogues.candidates,
+    sentenceUnits
   });
 
   const eventLikeSentences = sentenceUnits.units.flatMap(unit => {

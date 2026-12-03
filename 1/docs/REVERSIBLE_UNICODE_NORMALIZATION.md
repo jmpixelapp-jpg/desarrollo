@@ -34,7 +34,7 @@ El offset fuente 1 no se convierte en un offset normalizado exacto: está dentro
 
 ## 3. Verificación conservadora
 
-La concatenación de grafemas normalizados se compara con \`text.normalize(form)\` sobre el texto completo. Si ambos resultados difieren, la operación responde \`unavailable\` con \`normalization-boundary-mismatch\`; no fabrica una tabla de offsets.
+La concatenación de grafemas normalizados se compara con \`normalizeUnicodeCanonical(text, form)\` sobre el texto completo. Si ambos resultados difieren, la operación responde \`unavailable\` con \`normalization-boundary-mismatch\`; no fabrica una tabla de offsets.
 
 Esta comprobación protege ante cualquier interacción de normalización que atraviese los límites que el segmentador haya entregado. El texto fuente malformado en UTF-16 se rechaza antes de normalizar.
 

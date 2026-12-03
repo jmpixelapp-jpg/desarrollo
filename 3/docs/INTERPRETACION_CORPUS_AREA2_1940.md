@@ -61,3 +61,23 @@ La ejecución y sus dos artefactos están disponibles en [GitHub Actions 4715658
 ## Desglose por género, familia y partición
 
 El informe también agrega, para cada valor de `genre`, `family` y `partition`, tres cantidades separadas: documentos totales, documentos con análisis candidato y documentos en abstención. Cada dimensión se reconcilia independientemente con el total del corpus. Esto permite detectar, por ejemplo, si un género o una partición concentra escritos que el intérprete aún no cubre, sin presentar la ausencia de análisis como un resultado negativo.
+
+### Distribución observada por familia y partición
+
+| Familia | Documentos | Análisis candidato | Abstención |
+|---|---:|---:|---:|
+| Literario | 1.358 | 238 | 1.120 |
+| Diálogo | 291 | 51 | 240 |
+| Informes estructurados | 97 | 17 | 80 |
+| Actas | 97 | 17 | 80 |
+| Avisos públicos | 97 | 17 | 80 |
+| **Total** | **1.940** | **340** | **1.600** |
+
+| Partición | Documentos | Análisis candidato | Abstención |
+|---|---:|---:|---:|
+| Desarrollo | 450 | 60 | 390 |
+| Prueba | 1.296 | 246 | 1.050 |
+| Validación | 194 | 34 | 160 |
+| **Total** | **1.940** | **340** | **1.600** |
+
+Las dos dimensiones reconcilian exactamente con el total de documentos. Los porcentajes de análisis candidato reflejan exclusivamente qué idiomas admite el intérprete (en/es/pt/fr), no una diferencia de dificultad entre géneros o particiones. Por tanto, no deben interpretarse como puntuaciones de calidad ni como evaluación de los conjuntos de prueba.

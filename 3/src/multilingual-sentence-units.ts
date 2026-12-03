@@ -19,6 +19,9 @@ export interface MultilingualSentenceSegmentationReport {
 const LANGUAGES=new Set<SupportedLanguage>(["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"]);
 const TERMINAL=new Set([".","!","?","。","！","？","؟","۔","।","॥","…"]);
 const CLOSERS=new Set(["»","”","’","'",'"',")","]","}","】","》","」","』","〉","〕"]);
+function isClosingDelimiter(value:string):boolean{
+ return CLOSERS.has(value)||/[\\p{Pe}\\p{Pf}]/u.test(value);
+}
 function evidence(snapshot:DocumentSnapshot,start:number,end:number):TextEvidence{
  return Object.freeze({projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end,excerpt:snapshot.text.slice(start,end)});
 }
@@ -56,7 +59,7 @@ export function segmentMultilingualSentenceUnits(snapshot:DocumentSnapshot):Mult
   if(TERMINAL.has(ch)&&!isDecimalPoint(text,i)){
    let boundaryEnd=i+1;
    while(boundaryEnd<text.length&&TERMINAL.has(text[boundaryEnd]!))boundaryEnd++;
-   while(boundaryEnd<text.length&&CLOSERS.has(text[boundaryEnd]!))boundaryEnd++;
+   while(boundaryEnd<text.length&&isClosingDelimiter(text[boundaryEnd]!))boundaryEnd++;
    emit(cursor,i,i,boundaryEnd,"terminal-punctuation");cursor=boundaryEnd;i=boundaryEnd;continue;
   }
   i++;

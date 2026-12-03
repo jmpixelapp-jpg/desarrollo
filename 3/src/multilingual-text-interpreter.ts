@@ -1,7 +1,7 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.19.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.20.0" as const;
 type InterpreterLanguage="en"|"es"|"pt"|"fr";
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
@@ -92,6 +92,8 @@ const INFINITIVES:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Obje
 const WORD=/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu;
 const DO_SUPPORT:ReadonlySet<string>=new Set(["do","does","did"]);
 const ENGLISH_PERFECT_PARTICIPLES:ReadonlySet<string>=new Set(["been","become","come","done","found","gone","known","led","left","made","read","said","seen","spoken","stopped","taken","thought","used","written"]);
+const PORTUGUESE_PERFECT_AUXILIARIES:ReadonlySet<string>=new Set(["tenho","tem","têm","temos","tinha","tinham","teve","tivemos","tiveram","terá","terão","teria","teriam"]);
+const PORTUGUESE_PERFECT_PARTICIPLES:ReadonlySet<string>=new Set(["aberto","chegado","comido","conhecido","dito","dormido","escrito","estado","feito","lido","passado","perdido","posto","trabalhado","terminado","visto","vivido"]);
 const NEGATORS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
  en:new Set(["not","never"]),
  es:new Set(["no","nunca","jamás"]),
@@ -143,7 +145,9 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
      explanation:"Se reconoce un auxiliar do/does/did con un infinitivo enumerado; el infinitivo se conserva como candidato de predicado sin inferir estructura argumental.",
      limitations:Object.freeze(["La regla cubre solo do/does/did seguidos de un infinitivo enumerado, con not opcional entre ambos.","No resuelve preguntas, énfasis, elipsis ni todas las construcciones auxiliares del inglés."])}));
    }
-   const perfectAuxiliary=language==="en"&&["has","have","had"].includes(current.value)&&!!tokens[i+1]&&ENGLISH_PERFECT_PARTICIPLES.has(tokens[i+1]!.value);
+   const englishPerfectAuxiliary=language==="en"&&["has","have","had"].includes(current.value)&&!!tokens[i+1]&&ENGLISH_PERFECT_PARTICIPLES.has(tokens[i+1]!.value);
+   const portuguesePerfectAuxiliary=language==="pt"&&PORTUGUESE_PERFECT_AUXILIARIES.has(current.value)&&!!tokens[i+1]&&PORTUGUESE_PERFECT_PARTICIPLES.has(tokens[i+1]!.value);
+   const perfectAuxiliary=englishPerfectAuxiliary||portuguesePerfectAuxiliary;
    if(VERBS[language].has(current.value)&&!perfectAuxiliary){
     predicateCandidates.push(Object.freeze({id:language+":predicate:"+current.start+":"+current.end,language,
      sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),predicateEvidence:evidence(snapshot,current.start,current.end),
@@ -171,7 +175,9 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    let explanation="Se detectó una pista negativa, pero no hay un predicado finito inmediatamente posterior validado por esta regla.";
    let predicateEvidence:TextEvidence|undefined;
    const discourse=i===0&&snapshot.text.slice(current.end,sentence.end).match(/^\s*[,;:]/u);
+   const portugueseCompoundPerfect=language==="pt"&&!!next&&PORTUGUESE_PERFECT_AUXILIARIES.has(next.value)&&!!tokens[i+2]&&PORTUGUESE_PERFECT_PARTICIPLES.has(tokens[i+2]!.value);
    if(discourse){status="ambiguous";ruleId="NEGATION_POSSIBLE_DISCOURSE_MARKER";explanation="La forma inicial seguida de puntuación puede ser una respuesta discursiva y no negar la proposición.";}
+   else if(portugueseCompoundPerfect){status="ambiguous";ruleId="PORTUGUESE_COMPOUND_PERFECT_REQUIRES_ASPECT_ANALYSIS";explanation="La pista negativa precede a una forma de ter seguida de un participio enumerado. Se reconoce una posible construcción de perfecto compuesto, pero esta versión no resuelve el enlace entre auxiliar, participio, aspecto y alcance; se abstiene de atribuir un predicado.";}
    else if(next&&VERBS[language].has(next.value)&&(language!=="fr"||tokens[i+2]?.value==="pas")){
     predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";
     const simpleNo=current.value===(language==="es"?"no":language==="pt"?"não":"not");
@@ -195,7 +201,8 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
      "No determina sujeto, agente, paciente, objeto, tiempo, aspecto, modalidad, verdad ni alcance sobre complementos.",
      "No resuelve negación discontinua, concordancia negativa, doble negación, clíticos, coordinación, subordinación ni usos metalingüísticos.",
      "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado.",
-     "La desambiguación have/has/had + participio es una lista cerrada de formas inglesas; no valida tiempo, aspecto ni todas las perífrasis perfectas."])}));
+     "La desambiguación have/has/had + participio es una lista cerrada de formas inglesas; no valida tiempo, aspecto ni todas las perífrasis perfectas.",
+     "En portugués se abstiene ante pistas negativas seguidas de formas enumeradas de ter + participio enumerado; no determina perfecto compuesto, aspecto, enlace predicativo ni alcance."])}));
   }
  }
  const sentenceKey=(start:number,end:number)=>start+":"+end;
@@ -304,7 +311,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    modalAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="modal-auxiliary-candidate").length,
    doSupportAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate").length,
    propositionCandidates:propositionCandidates.length,ambiguousPropositions:propositionCandidates.filter(x=>x.status==="ambiguous").length}),
-  coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators-and-preposed-subordinate-clause-candidates-with-longest-first-connector-matching",
+  coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-french-ne-pas-negation-and-modal-candidates-coordinated-clauses-and-postposed-subordinate-clause-candidates-and-french-multiword-subordinators-and-preposed-subordinate-clause-candidates-with-longest-first-connector-matching-and-portuguese-compound-perfect-negation-abstention",
   limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición en inglés, español y portugués, y candidatos franceses limitados a inventarios finitos de verbos/modales y a la negación ne...pas. La segmentación cubre conjunciones coordinantes y subordinantes pospuestos enumerados, con candidatos verbales a ambos lados; reconoce subordinadas antepuestas solo con conector al inicio, coma y candidatos verbales a ambos lados; no resuelve otros patrones antepuestos ni conectores pluriverbales distintos de parce que/bien que.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",

@@ -1,3 +1,16 @@
+## RUNTIME-30 0.6.0 — idiomas explícitos por bloque y léxicos aislados por variante — 2026-12-03
+
+- **API pública:** `processLanguageDocument` admite `blockLanguageOverrides`, con índices base cero sobre bloques terminales de texto en orden de lectura. Los bloques sin override heredan el locale predeterminado; índices repetidos/inexistentes y tags no admitidos se rechazan. No hay detección automática ni reasignación inferida.
+- **Procesamiento por locale:** cada bloque usa su perfil de escritura/dirección y su política de puntuación. La segmentación de palabra/oración recibe spans de locale completos por bloque; los offsets UTF-16 absolutos y la reconstrucción literal se conservan.
+- **Léxicos mixtos:** las entradas aprobadas se validan contra los locales exactos que aparecen declarados en bloques (incluido el locale predeterminado). El motor agrupa por variante y no aplica entradas de una variante a otro bloque. Regresión integrada con `en-US` y `zh-Hans`.
+- **Cobertura en un documento:** una prueba procesa los 30 idiomas base en 30 bloques, verifica perfiles de escritura/puntuación y las tres granularidades (grafema, palabra, oración), sin huecos ni bloques omitidos.
+- **Contratos públicos:** los tipos `LanguageDocumentRuntimeBlockLanguageOverride` y `LanguageDocumentRuntimeBlockLanguageDeclaration` están exportados desde `src/index.ts`. La guía `docs/LANGUAGE_DOCUMENT_RUNTIME.md` documenta índices, herencia, respuesta y aislamiento por variante.
+- **CI de Área 1:** [workflow #47195986696](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47195986696), ejecución del 3 de diciembre de 2026: type-check/build, suite **2.079/2.079 PASS**, auditoría de los 30 paquetes propios, verificación de muestras base y preflight: `success`.
+- **Adquisición:** los pasos live de Tatoeba/Common Voice y preparación de datos quedaron `skipped` en esa ejecución; no se contabiliza descarga, ampliación de corpus ni entrenamiento nuevo.
+- **Puerta de aceptación:** el resultado anterior demuestra contratos y comportamiento técnico con fixtures. Se mantiene **0/30 idiomas y 0/97 variantes con aceptación lingüística integral** hasta contar con revisión nativa independiente y corpus gold; siguen pendientes detección automática calibrada, morfología/sintaxis profundas, UBA visual completa y paridad integral Node/browser/Android WebView/Electron/Windows/macOS.
+
+---
+
 ## LNG-004A 0.4.3 / RUNTIME-30 0.5.0 — fallback CJK/Thai sin ICU y cierre técnico transversal — 2026-12-03
 
 - **Fallback léxico seguro:** si zh/ja/th no dispone de `Intl.Segmenter` y la entrada no incluye un léxico propio aprobado para la variante exacta, el segmentador usa el motor propio para conservar cada corrida no clasificada como `other`, mantiene puntuación/espacios y offsets UTF-16 y devuelve `partial`. No divide arbitrariamente por carácter ni inventa palabras. `processLanguageDocument` mantiene el documento disponible: grafemas y oraciones siguen con sus motores propios, texto reconstruido exactamente y estado global parcial.

@@ -1800,3 +1800,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadió una regresión con una lista por encima del límite.
 - La prueba está añadida, no ejecutada localmente; la protección limita el tamaño de entrada y no acredita calidad lingüística.
 
+## 2026-12-03 — validación de tipo en hashes del manifiesto
+
+- La revisión del readiness detectó que las expresiones regulares de SHA-256 recibían directamente valores externos. En JavaScript, un valor no textual como `Symbol` puede lanzar una excepción al coercionarse, interrumpiendo el informe completo en vez de marcar el registro como inválido.
+- Se centralizó la comprobación en `validHash`, que exige primero un string y después valida el formato hexadecimal de 64 caracteres. Se aplica tanto a la validación individual como a las comprobaciones de duplicados entre idiomas y documentos.
+- Se añadió una regresión con `Symbol`, número, `null` y objeto como digest.
+- La prueba está añadida pero no ejecutada localmente. Esta protección mejora la robustez del manifiesto; no verifica que los hashes declarados correspondan a archivos reales.
+

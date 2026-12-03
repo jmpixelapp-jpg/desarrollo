@@ -1,0 +1,339 @@
+/**
+ * First-party, locale-scoped punctuation signals for the 30 project languages.
+ *
+ * This is a conservative candidate annotator, not a formatter or a complete
+ * sentence parser. It never rewrites source text and emits absolute UTF-16 spans.
+ */
+import { resolveLanguageTag } from "./language-catalog.js";
+
+export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.1.0" as const;
+export const MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS = 256 * 1024;
+export const MAX_LANGUAGE_PUNCTUATION_SIGNALS = 50_000;
+
+export type LanguagePunctuationSignalKind =
+  | "sentence-terminal"
+  | "question-mark"
+  | "exclamation-mark"
+  | "opening-delimiter"
+  | "closing-delimiter"
+  | "clause-separator"
+  | "pause-or-abbreviation"
+  | "other-punctuation";
+
+export interface LanguagePunctuationSignal {
+  readonly index: number;
+  readonly text: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly kind: LanguagePunctuationSignalKind;
+  readonly sentenceBoundaryCandidate: boolean;
+}
+export interface LanguagePunctuationAnalysisInput {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly blockId: string;
+  readonly startUtf16: number;
+  readonly text: string;
+  readonly languageTag: string;
+  readonly limits?: { readonly maxTextUnits?: number; readonly maxSignals?: number };
+}
+export interface LanguagePunctuationAnalysisComplete {
+  readonly schemaVersion: "1.0.0";
+  readonly policyVersion: typeof LANGUAGE_PUNCTUATION_POLICY_VERSION;
+  readonly operation: "analyze-language-punctuation";
+  readonly status: "complete";
+  readonly source: {
+    readonly projectId: string;
+    readonly documentId: string;
+    readonly revision: number;
+    readonly blockId: string;
+    readonly startUtf16: number;
+    readonly endUtf16: number;
+    readonly textLengthUtf16: number;
+  };
+  readonly language: {
+    readonly requestedTag: string;
+    readonly canonicalTag: string;
+    readonly baseLanguage: string;
+  };
+  readonly policyStatus: "candidate-project-rules";
+  readonly signals: readonly LanguagePunctuationSignal[];
+  readonly counts: Readonly<Record<LanguagePunctuationSignalKind, number>>;
+  readonly limitations: readonly string[];
+}
+export interface LanguagePunctuationAnalysisFailure {
+  readonly schemaVersion: "1.0.0";
+  readonly policyVersion: typeof LANGUAGE_PUNCTUATION_POLICY_VERSION;
+  readonly operation: "analyze-language-punctuation";
+  readonly status: "rejected";
+  readonly source: null;
+  readonly error: { readonly code: string; readonly message: string; readonly offsetUtf16?: number };
+}
+export type LanguagePunctuationAnalysisResult =
+  | LanguagePunctuationAnalysisComplete
+  | LanguagePunctuationAnalysisFailure;
+
+interface Policy {
+  readonly baseLanguage: string;
+  readonly sentenceTerminators: readonly string[];
+  readonly questionMarks: readonly string[];
+  readonly exclamationMarks: readonly string[];
+  readonly clauseSeparators: readonly string[];
+  readonly openingDelimiters: readonly string[];
+  readonly closingDelimiters: readonly string[];
+  readonly pauseOrAbbreviation: readonly string[];
+}
+const COMMON_OPEN = ["(", "[", "{", "«", "“", "‘"];
+const COMMON_CLOSE = [")", "]", "}", "»", "”", "’"];
+const COMMON_END = [".", "!", "?", "…", "‼", "⁇", "⁈", "⁉"];
+const COMMON_CLAUSE = [",", ";", ":"];
+const COMMON_EXCLAMATION = ["!"];
+const COMMON_QUESTION = ["?"];
+
+function policy(
+  baseLanguage: string,
+  extra: Partial<Omit<Policy, "baseLanguage">> = {}
+): Policy {
+  return Object.freeze({
+    baseLanguage,
+    sentenceTerminators: Object.freeze([...(extra.sentenceTerminators ?? COMMON_END)]),
+    questionMarks: Object.freeze([...(extra.questionMarks ?? COMMON_QUESTION)]),
+    exclamationMarks: Object.freeze([...(extra.exclamationMarks ?? COMMON_EXCLAMATION)]),
+    clauseSeparators: Object.freeze([...(extra.clauseSeparators ?? COMMON_CLAUSE)]),
+    openingDelimiters: Object.freeze([...(extra.openingDelimiters ?? COMMON_OPEN)]),
+    closingDelimiters: Object.freeze([...(extra.closingDelimiters ?? COMMON_CLOSE)]),
+    pauseOrAbbreviation: Object.freeze([...(extra.pauseOrAbbreviation ?? [])])
+  });
+}
+
+/** Exactly one explicit rule record exists for each project base language. */
+export const LANGUAGE_PUNCTUATION_POLICIES: readonly Policy[] = Object.freeze([
+  policy("en"),
+  policy("zh", {
+    sentenceTerminators: ["。", "！", "？", "．", "…"],
+    questionMarks: ["？"],
+    exclamationMarks: ["！"],
+    clauseSeparators: ["，", "、", "；", "："],
+    openingDelimiters: ["（", "【", "《", "「", "『", "“", "‘"],
+    closingDelimiters: ["）", "】", "》", "」", "』", "”", "’"]
+  }),
+  policy("es", {
+    openingDelimiters: [...COMMON_OPEN, "¿", "¡"],
+    closingDelimiters: [...COMMON_CLOSE]
+  }),
+  policy("fr"),
+  policy("de"),
+  policy("ru"),
+  policy("ja", {
+    sentenceTerminators: ["。", "！", "？", "…"],
+    questionMarks: ["？"],
+    exclamationMarks: ["！"],
+    clauseSeparators: ["、", "，", "；", "："],
+    openingDelimiters: ["（", "【", "「", "『", "《", "“", "‘"],
+    closingDelimiters: ["）", "】", "」", "』", "》", "”", "’"]
+  }),
+  policy("pt", { openingDelimiters: [...COMMON_OPEN, "¿", "¡"] }),
+  policy("it"),
+  policy("ar", {
+    sentenceTerminators: [".", "!", "؟", "…"],
+    questionMarks: ["؟"],
+    exclamationMarks: ["!"],
+    clauseSeparators: ["،", "؛", ":", ","],
+    openingDelimiters: [...COMMON_OPEN, "«"],
+    closingDelimiters: [...COMMON_CLOSE, "»"]
+  }),
+  policy("ko", {
+    sentenceTerminators: [".", "!", "?", "。", "！", "？", "…"],
+    questionMarks: ["?", "？"],
+    exclamationMarks: ["!", "！"],
+    clauseSeparators: [",", "，", "、", ";", ":", "；", "："],
+    openingDelimiters: ["(", "[", "{", "「", "『", "【", "〈", "《", "“", "‘"],
+    closingDelimiters: [")", "]", "}", "」", "』", "】", "〉", "》", "”", "’"]
+  }),
+  policy("nl"),
+  policy("hi", {
+    sentenceTerminators: [".", "!", "?", "।", "॥", "…"],
+    questionMarks: ["?"],
+    exclamationMarks: ["!"],
+    clauseSeparators: [",", ";", ":", "،"],
+    openingDelimiters: [...COMMON_OPEN, "「"],
+    closingDelimiters: [...COMMON_CLOSE]
+  }),
+  policy("bn", {
+    sentenceTerminators: [".", "!", "?", "।", "॥", "…"],
+    questionMarks: ["?"],
+    exclamationMarks: ["!"],
+    clauseSeparators: [",", ";", ":"]
+  }),
+  policy("ur", {
+    sentenceTerminators: [".", "۔", "!", "؟", "…"],
+    questionMarks: ["؟"],
+    exclamationMarks: ["!"],
+    clauseSeparators: ["،", "؛", ",", ";", ":"]
+  }),
+  policy("tr"),
+  policy("pl"),
+  policy("sv"),
+  policy("fa", {
+    sentenceTerminators: [".", "!", "؟", "…"],
+    questionMarks: ["؟"],
+    exclamationMarks: ["!"],
+    clauseSeparators: ["،", "؛", ",", ";", ":"]
+  }),
+  policy("id"),
+  policy("vi"),
+  policy("el", {
+    sentenceTerminators: [".", "!", ";", ";", "…"],
+    questionMarks: [";", ";"],
+    exclamationMarks: ["!"],
+    clauseSeparators: [",", "·", ":"]
+  }),
+  policy("he", {
+    sentenceTerminators: [".", "!", "?", "׃", "…"],
+    questionMarks: ["?"],
+    exclamationMarks: ["!"],
+    clauseSeparators: [",", ";", ":"]
+  }),
+  policy("uk"),
+  policy("ro"),
+  policy("cs"),
+  policy("th", {
+    sentenceTerminators: [".", "!", "?", "…"],
+    questionMarks: ["?"],
+    exclamationMarks: ["!"],
+    clauseSeparators: [",", ";", ":"],
+    pauseOrAbbreviation: ["ฯ"]
+  }),
+  policy("da"),
+  policy("no"),
+  policy("ta", {
+    sentenceTerminators: [".", "!", "?", "…"],
+    questionMarks: ["?"],
+    exclamationMarks: ["!"],
+    clauseSeparators: [",", ";", ":"]
+  })
+]);
+
+const POLICY_BY_BASE = new Map(LANGUAGE_PUNCTUATION_POLICIES.map((item) => [item.baseLanguage, item]));
+const PUNCTUATION = /\p{Punctuation}/u;
+const LIMITATIONS = Object.freeze([
+  "Las clases son reglas candidatas internas del proyecto; requieren revisión por idioma y variante.",
+  "Una señal de terminación es evidencia de puntuación, no una decisión completa de límite de oración.",
+  "No se reescribe, normaliza, inserta ni elimina ningún signo del texto original.",
+  "La política no cubre toda la puntuación histórica, tipográfica, literaria ni especializada de cada lengua."
+]);
+const KINDS: readonly LanguagePunctuationSignalKind[] = Object.freeze([
+  "sentence-terminal", "question-mark", "exclamation-mark", "opening-delimiter",
+  "closing-delimiter", "clause-separator", "pause-or-abbreviation", "other-punctuation"
+]);
+
+const isInteger = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const validId = (value: unknown): value is string =>
+  typeof value === "string" && value.trim().length > 0 && value.length <= 2_048;
+const onlyKeys = (value: Record<string, unknown>, allowed: readonly string[]): boolean =>
+  Object.keys(value).every((key) => allowed.includes(key));
+
+function fail(code: string, message: string, offsetUtf16?: number): LanguagePunctuationAnalysisFailure {
+  return Object.freeze({
+    schemaVersion: "1.0.0",
+    policyVersion: LANGUAGE_PUNCTUATION_POLICY_VERSION,
+    operation: "analyze-language-punctuation",
+    status: "rejected",
+    source: null,
+    error: Object.freeze({ code, message, ...(offsetUtf16 === undefined ? {} : { offsetUtf16 }) })
+  });
+}
+function firstIllFormedUtf16(text: string): number | null {
+  for (let i = 0; i < text.length; i++) {
+    const unit = text.charCodeAt(i);
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = text.charCodeAt(i + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return i;
+      i++;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) return i;
+  }
+  return null;
+}
+function classify(char: string, selected: Policy): LanguagePunctuationSignalKind | null {
+  if (selected.questionMarks.includes(char)) return "question-mark";
+  if (selected.exclamationMarks.includes(char)) return "exclamation-mark";
+  if (selected.sentenceTerminators.includes(char)) return "sentence-terminal";
+  if (selected.openingDelimiters.includes(char)) return "opening-delimiter";
+  if (selected.closingDelimiters.includes(char)) return "closing-delimiter";
+  if (selected.clauseSeparators.includes(char)) return "clause-separator";
+  if (selected.pauseOrAbbreviation.includes(char)) return "pause-or-abbreviation";
+  return PUNCTUATION.test(char) ? "other-punctuation" : null;
+}
+
+/** Analyzes locale-bound punctuation candidates without modifying the source. */
+export function analyzeLanguagePunctuation(input: unknown): LanguagePunctuationAnalysisResult {
+  if (!isRecord(input) || !onlyKeys(input, [
+    "projectId", "documentId", "revision", "blockId", "startUtf16", "text", "languageTag", "limits"
+  ])) return fail("invalid-input", "La solicitud debe ser un objeto con campos admitidos.");
+  const { projectId, documentId, revision, blockId, startUtf16, text, languageTag } = input;
+  if (!validId(projectId) || !validId(documentId) || !validId(blockId) ||
+      !isInteger(revision) || revision < 0 || !isInteger(startUtf16) || startUtf16 < 0 ||
+      typeof text !== "string" || !validId(languageTag,)) {
+    return fail("invalid-source", "Identidad, offset, texto o locale inválidos.");
+  }
+  if (input.limits !== undefined && !isRecord(input.limits)) return fail("invalid-limits", "limits debe ser un objeto.");
+  const limits = isRecord(input.limits) ? input.limits : {};
+  if (!onlyKeys(limits, ["maxTextUnits", "maxSignals"])) return fail("invalid-limits", "limits contiene campos desconocidos.");
+  const maxTextUnits = limits.maxTextUnits ?? MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS;
+  const maxSignals = limits.maxSignals ?? MAX_LANGUAGE_PUNCTUATION_SIGNALS;
+  if (!isInteger(maxTextUnits) || maxTextUnits < 1 || maxTextUnits > MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS ||
+      !isInteger(maxSignals) || maxSignals < 1 || maxSignals > MAX_LANGUAGE_PUNCTUATION_SIGNALS) {
+    return fail("invalid-limits", "Los límites superan el presupuesto admitido.");
+  }
+  if (text.length > maxTextUnits) return fail("text-budget-exceeded", "El bloque supera el presupuesto UTF-16.");
+  const malformed = firstIllFormedUtf16(text);
+  if (malformed !== null) return fail("ill-formed-utf16", "El texto contiene una unidad sustituta aislada.", startUtf16 + malformed);
+  const resolution = resolveLanguageTag(languageTag);
+  if (resolution.status !== "catalogued") return fail("unsupported-language-tag", "El locale no pertenece al catálogo del proyecto.");
+  const selected = POLICY_BY_BASE.get(resolution.baseLanguage);
+  if (!selected) return fail("missing-language-policy", "No existe política de puntuación para el idioma base.");
+
+  const counts = Object.fromEntries(KINDS.map((kind) => [kind, 0])) as Record<LanguagePunctuationSignalKind, number>;
+  const signals: LanguagePunctuationSignal[] = [];
+  let offset = 0;
+  for (const char of text) {
+    const kind = classify(char, selected);
+    if (kind !== null) {
+      if (signals.length >= maxSignals) return fail("signal-budget-exceeded", "El bloque supera el máximo de señales de puntuación.", startUtf16 + offset);
+      const signal = Object.freeze({
+        index: signals.length,
+        text: char,
+        startUtf16: startUtf16 + offset,
+        endUtf16: startUtf16 + offset + char.length,
+        kind,
+        sentenceBoundaryCandidate: kind === "sentence-terminal" || kind === "question-mark" || kind === "exclamation-mark"
+      });
+      signals.push(signal);
+      counts[kind]++;
+    }
+    offset += char.length;
+  }
+  return Object.freeze({
+    schemaVersion: "1.0.0",
+    policyVersion: LANGUAGE_PUNCTUATION_POLICY_VERSION,
+    operation: "analyze-language-punctuation",
+    status: "complete",
+    source: Object.freeze({
+      projectId, documentId, revision, blockId,
+      startUtf16, endUtf16: startUtf16 + text.length, textLengthUtf16: text.length
+    }),
+    language: Object.freeze({
+      requestedTag: resolution.requestedTag,
+      canonicalTag: resolution.canonicalTag,
+      baseLanguage: resolution.baseLanguage
+    }),
+    policyStatus: "candidate-project-rules",
+    signals: Object.freeze(signals),
+    counts: Object.freeze(counts),
+    limitations: LIMITATIONS
+  });
+}

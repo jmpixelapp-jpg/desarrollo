@@ -1,7 +1,7 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
 import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
-export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.14.0" as const;
+export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.15.0" as const;
 type InterpreterLanguage="en"|"es"|"pt"|"fr";
 export type InterpretedPolarity="negative"|"unresolved";
 export interface TextInterpretationFinding {
@@ -66,7 +66,7 @@ export interface MultilingualTextInterpretationReport {
  readonly predicateCandidates:readonly PredicateCandidateFinding[];
  readonly propositionCandidates:readonly PropositionCandidateFinding[];
  readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number;predicateCandidates:number;finiteVerbCandidates:number;modalAuxiliaryCandidates:number;doSupportAuxiliaryCandidates:number;propositionCandidates:number;ambiguousPropositions:number}>;
- readonly coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation-and-modal-candidates";
+ readonly coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation-and-modal-candidates-and-coordinated-clause-candidates";
  readonly limitations:readonly string[];
 }
 const VERBS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
@@ -211,35 +211,62 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
  for(const finding of findings){
   if(finding.status==="supported"){const key=sentenceKey(finding.sentenceEvidence.start,finding.sentenceEvidence.end);const group=supportedNegationsBySentence.get(key)??[];group.push(finding);supportedNegationsBySentence.set(key,group);}
  }
+ const conjunctions:Readonly<Record<InterpreterLanguage,readonly string[]>>={en:["and","but","or","nor"],es:["y","e","pero","o","ni"],pt:["e","mas","ou","nem"],fr:["et","mais","ou","ni"]};
  const propositionCandidates:PropositionCandidateFinding[]=[];
  for(const sentence of sentenceSegments){
   const key=sentenceKey(sentence.start,sentence.end);
   const sentenceCandidates=candidatesBySentence.get(key)??[];
   const sentenceModals=modalsBySentence.get(key)??[];
-  const lexical=sentenceCandidates.filter(x=>x.classification==="finite-verb-candidate");
-  const modalAuxiliaries=sentenceCandidates.filter(x=>x.classification==="modal-auxiliary-candidate");
-  const doSupportAuxiliaries=sentenceCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate");
-  const totalPredicateCandidates=lexical.length+modalAuxiliaries.length+doSupportAuxiliaries.length;
-  const selected=totalPredicateCandidates===1&&lexical.length===1?{evidence:lexical[0]!.predicateEvidence,kind:"lexical-finite-candidate" as const,auxiliary:undefined}:
-   totalPredicateCandidates===1&&modalAuxiliaries.length===1&&sentenceModals.length===1?{evidence:sentenceModals[0]!.predicateEvidence,kind:"modal-infinitive-candidate" as const,auxiliary:modalAuxiliaries[0]!.predicateEvidence}:
-   totalPredicateCandidates===1&&doSupportAuxiliaries.length===1?{evidence:doSupportAuxiliaries[0]!.predicateEvidence,kind:"do-support-infinitive-candidate" as const,auxiliary:undefined}:undefined;
-  if(!selected&&(lexical.length+modalAuxiliaries.length)===0)continue;
-  const ambiguous=!selected;
   const sentenceNegations=supportedNegationsBySentence.get(key)??[];
-  const linkedNegation=selected&&sentenceNegations.length===1?sentenceNegations[0]:undefined;
-  const multipleNegations=!!selected&&sentenceNegations.length>1;
-  const linkedModal=selected&&sentenceModals.length===1?sentenceModals[0]:undefined;
-  const candidateEvidence=selected?.evidence??sentenceCandidates[0]!.predicateEvidence;
-  propositionCandidates.push(Object.freeze({id:language+":proposition:"+sentence.start+":"+sentence.end,language,
-   sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),predicateEvidence:candidateEvidence,
-   predicateKind:selected?.kind??"unresolved",polarity:linkedNegation?"negative":"unresolved",
-   ...(linkedNegation?{negationEvidence:linkedNegation.negationEvidence}:{}),
-   ...(linkedModal?{modalityEvidence:linkedModal.modalityEvidence}:{}),
-   modalReadings:Object.freeze(linkedModal?[...linkedModal.candidateReadings]:[]),status:ambiguous||multipleNegations?"ambiguous":"candidate",
-   ruleId:ambiguous?"PROPOSITION_MULTIPLE_PREDICATE_CANDIDATES_V1":multipleNegations?"PROPOSITION_MULTIPLE_NEGATION_CUES_UNRESOLVED_V1":"PROPOSITION_SINGLE_PREDICATE_CANDIDATE_V1",
-   explanation:ambiguous?"La oración contiene más de un candidato verbal y la regla no dispone de análisis de cláusulas suficiente para decidir qué forma encabeza cada proposición.":multipleNegations?"Se detectaron varias pistas negativas compatibles en la misma oración; podrían tener alcances distintos o formar una construcción de concordancia/doble negación, por lo que no se selecciona una sola evidencia ni se calcula polaridad.":"Se construyó un candidato de proposición a partir de un único candidato predicativo de la oración; los operadores se enlazan solo cuando su evidencia coincide con la misma oración.",
-   unresolvedRoles:Object.freeze(["subject","agent","patient","object"] as const),
-   limitations:Object.freeze(["El estado candidate no confirma que la oración sea una proposición completa ni valida su estructura sintáctica.","No se asignan sujeto, agente, paciente u objeto; esos roles permanecen sin resolver.","Las coordinaciones, subordinadas, perífrasis no enumeradas, citas, homografías y auxiliares fuera del inventario requieren análisis de cláusulas que esta regla no realiza.","La polaridad positiva no se afirma: unresolved significa que no se encontró una regla negativa enlazable, no que la proposición sea verdadera o afirmativa."])}));
+  const ordered=[...sentenceCandidates].sort((a,b)=>a.predicateEvidence.start-b.predicateEvidence.start);
+  const pattern=new RegExp("\\b(?:"+conjunctions[language].join("|")+")\\b","giu");
+  const boundaries:number[]=[];
+  for(const match of snapshot.text.slice(sentence.start,sentence.end).matchAll(pattern)){
+   const absoluteStart=sentence.start+(match.index??0);
+   const absoluteEnd=absoluteStart+match[0].length;
+   if(ordered.some(x=>x.predicateEvidence.end<=absoluteStart)&&ordered.some(x=>x.predicateEvidence.start>=absoluteEnd)){
+    boundaries.push(absoluteStart,absoluteEnd);
+   }
+  }
+  const clauses:{start:number;end:number}[]=[];
+  let clauseStart=sentence.start;
+  for(let i=0;i<boundaries.length;i+=2){
+   let leftEnd=boundaries[i]!;
+   while(leftEnd>clauseStart&&/\\s/u.test(snapshot.text[leftEnd-1]!))leftEnd--;
+   let rightStart=boundaries[i+1]!;
+   while(rightStart<sentence.end&&/\\s/u.test(snapshot.text[rightStart]!))rightStart++;
+   if(leftEnd>clauseStart&&rightStart<sentence.end){clauses.push({start:clauseStart,end:leftEnd});clauseStart=rightStart;}
+  }
+  if(clauseStart<sentence.end)clauses.push({start:clauseStart,end:sentence.end});
+  for(const clause of clauses){
+   const within=(item:{start:number;end:number})=>item.start>=clause.start&&item.end<=clause.end;
+   const clauseCandidates=sentenceCandidates.filter(x=>within(x.predicateEvidence));
+   const clauseModals=sentenceModals.filter(x=>within(x.modalityEvidence));
+   const clauseNegations=sentenceNegations.filter(x=>within(x.negationEvidence));
+   if(!clauseCandidates.length)continue;
+   const lexical=clauseCandidates.filter(x=>x.classification==="finite-verb-candidate");
+   const modalAuxiliaries=clauseCandidates.filter(x=>x.classification==="modal-auxiliary-candidate");
+   const doSupportAuxiliaries=clauseCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate");
+   const totalPredicateCandidates=lexical.length+modalAuxiliaries.length+doSupportAuxiliaries.length;
+   const selected=totalPredicateCandidates===1&&lexical.length===1?{evidence:lexical[0]!.predicateEvidence,kind:"lexical-finite-candidate" as const}:
+    totalPredicateCandidates===1&&modalAuxiliaries.length===1&&clauseModals.length===1?{evidence:clauseModals[0]!.predicateEvidence,kind:"modal-infinitive-candidate" as const}:
+    totalPredicateCandidates===1&&doSupportAuxiliaries.length===1?{evidence:doSupportAuxiliaries[0]!.predicateEvidence,kind:"do-support-infinitive-candidate" as const}:undefined;
+   const ambiguous=!selected;
+   const linkedNegation=selected&&clauseNegations.length===1?clauseNegations[0]:undefined;
+   const multipleNegations=!!selected&&clauseNegations.length>1;
+   const linkedModal=selected&&clauseModals.length===1?clauseModals[0]:undefined;
+   const candidateEvidence=selected?.evidence??clauseCandidates[0]!.predicateEvidence;
+   propositionCandidates.push(Object.freeze({id:language+":proposition:"+clause.start+":"+clause.end,language,
+    sentenceEvidence:evidence(snapshot,clause.start,clause.end),predicateEvidence:candidateEvidence,
+    predicateKind:selected?.kind??"unresolved",polarity:linkedNegation?"negative":"unresolved",
+    ...(linkedNegation?{negationEvidence:linkedNegation.negationEvidence}:{}),
+    ...(linkedModal?{modalityEvidence:linkedModal.modalityEvidence}:{}),
+    modalReadings:Object.freeze(linkedModal?[...linkedModal.candidateReadings]:[]),status:ambiguous||multipleNegations?"ambiguous":"candidate",
+    ruleId:ambiguous?"PROPOSITION_MULTIPLE_PREDICATE_CANDIDATES_V1":multipleNegations?"PROPOSITION_MULTIPLE_NEGATION_CUES_UNRESOLVED_V1":"PROPOSITION_SINGLE_PREDICATE_CANDIDATE_V1",
+    explanation:ambiguous?"La cláusula contiene más de un candidato verbal y la regla no dispone de análisis suficiente para decidir qué forma encabeza la proposición.":multipleNegations?"Se detectaron varias pistas negativas en la misma cláusula; podrían tener alcances distintos o formar concordancia/doble negación, por lo que no se selecciona una sola evidencia.":"Se construyó un candidato de proposición dentro de una unidad delimitada por puntuación o coordinación reconocida; los operadores se enlazan solo cuando su evidencia cae en la misma unidad.",
+    unresolvedRoles:Object.freeze(["subject","agent","patient","object"] as const),
+    limitations:Object.freeze(["El estado candidate no confirma que la cláusula sea una proposición completa ni valida toda su estructura sintáctica.","No se asignan sujeto, agente, paciente u objeto; esos roles permanecen sin resolver.","La segmentación coordinada reconoce solo conjunciones enumeradas y exige candidatos predicativos a ambos lados; subordinadas, coordinaciones elípticas, citas, homografías y perífrasis no enumeradas requieren análisis adicional.","La polaridad positiva no se afirma: unresolved significa que no se encontró una regla negativa enlazable, no que la proposición sea verdadera o afirmativa."])}));
+  }
  }
  return Object.freeze({version:MULTILINGUAL_TEXT_INTERPRETER_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,
   findings:Object.freeze(findings),modalFindings:Object.freeze(modalFindings),predicateCandidates:Object.freeze(predicateCandidates),propositionCandidates:Object.freeze(propositionCandidates),
@@ -249,9 +276,9 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    modalAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="modal-auxiliary-candidate").length,
    doSupportAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate").length,
    propositionCandidates:propositionCandidates.length,ambiguousPropositions:propositionCandidates.filter(x=>x.status==="ambiguous").length}),
-  coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation-and-modal-candidates",
-  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición en inglés, español y portugués, y candidatos franceses limitados a inventarios finitos de verbos/modales y a la negación ne...pas.",
+  coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation-and-modal-candidates-and-coordinated-clause-candidates",
+  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición en inglés, español y portugués, y candidatos franceses limitados a inventarios finitos de verbos/modales y a la negación ne...pas. La segmentación coordinada solo cubre conjunciones enumeradas con candidatos verbales a ambos lados.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",
-   "Los idiomas distintos de inglés, español, portugués y francés se rechazan explícitamente en lugar de fingir cobertura; francés solo tiene la regla ne...pas descrita."])});
+   "Los idiomas distintos de inglés, español, portugués y francés se rechazan explícitamente en lugar de fingir cobertura; francés solo tiene las reglas ne...pas y coordinación enumerada descritas."])});
 }

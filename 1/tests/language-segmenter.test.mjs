@@ -324,3 +324,40 @@ test("el tokenizador no absorbe espacios repetidos después de una divisa inicia
   assert.equal(result.segments.map(piece => piece.text).join(""), text);
   assert.equal(result.segments.some(piece => piece.kind === "number" && piece.text === "₨  ۱۲٬۳۴۵"), false);
 });
+
+test("agrupa signos terminales consecutivos en una sola frontera para escrituras sin espacios", () => {
+  const cases = [
+    { languageTag: "zh-Hans", text: "门开了？！下一句。", expected: ["门开了？！", "下一句。"] },
+    { languageTag: "ja-JP", text: "本当？！次の文。", expected: ["本当？！", "次の文。"] },
+    { languageTag: "zh", text: "等一下……然后继续。", expected: ["等一下……", "然后继续。"] },
+    { languageTag: "th-TH", text: "จริง?!ต่อไป", expected: ["จริง?!", "ต่อไป"] }
+  ];
+
+  for (const sample of cases) {
+    const prefix = "🦊 ";
+    const text = prefix + sample.text;
+    const startUtf16 = 41;
+    const result = segmentLanguageText(base({
+      text,
+      startUtf16,
+      granularity: "sentence",
+      languageTag: sample.languageTag
+    }));
+
+    assert.equal(result.status, "complete", sample.languageTag);
+    assert.equal(result.segmenter, "project-owned", sample.languageTag);
+    assert.deepEqual(
+      result.segments.map((piece) => piece.text),
+      [prefix + sample.expected[0], sample.expected[1]],
+      sample.languageTag + ": adjacent terminal marks stay together"
+    );
+    assert.equal(result.segments.map((piece) => piece.text).join(""), text, sample.languageTag);
+    for (const piece of result.segments) {
+      assert.equal(
+        piece.text,
+        text.slice(piece.startUtf16 - startUtf16, piece.endUtf16 - startUtf16),
+        sample.languageTag + ": absolute UTF-16 span"
+      );
+    }
+  }
+});

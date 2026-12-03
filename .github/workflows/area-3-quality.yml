@@ -61,11 +61,20 @@ jobs:
       - name: Analyze all 90 original language samples
         run: npm run samples:analyze -- --output /tmp/own-language-sample-analysis.json
         working-directory: 3
+      - name: Analyze all 1,940 Area 2 original writings
+        run: npm run corpus:area2-interpretation -- --output=/tmp/area2-written-corpus-interpretation.json
+        working-directory: 3
       - name: Upload sample interpretation report
         uses: actions/upload-artifact@v4
         with:
           name: own-language-sample-analysis
           path: /tmp/own-language-sample-analysis.json
+          retention-days: 7
+      - name: Upload Area 2 written-corpus interpretation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: area2-written-corpus-interpretation
+          path: /tmp/area2-written-corpus-interpretation.json
           retention-days: 7
       - name: Run cross-area integration tests
         run: npm run test:cross-area

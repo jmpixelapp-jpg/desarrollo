@@ -114,6 +114,7 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
    "Las asociaciones de entidad con eventos continúan siendo coocurrencias candidatas o ambiguas, no participación semántica confirmada.",
    "La concordancia de roles compara etiquetas anotadas; igualdad o diferencia no demuestra corrección lingüística.",
    "Los huecos de anotación permanecen como huecos; no se inventan entidades, participantes, relaciones ni alcance de operadores.",
+   "Los contadores agregados y los identificadores de filas se contrastan contra las colecciones fuente antes de publicar el ledger.",
    "No se infieren correferencia, identidad, agencia, causalidad, intención, verdad ni cronología.",
    "Los ejemplos sintéticos no son corpus humano ni validación de comprensión en los 30 idiomas."])});
 }

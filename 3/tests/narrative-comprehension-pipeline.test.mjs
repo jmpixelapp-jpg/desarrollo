@@ -98,3 +98,36 @@ test("orchestrator connects upstream pronoun candidates to event and dialogue co
   assert.equal(report.pronounDialogueBridge.matches[0].resolutionStatus,"not-confirmed");
   assert.equal(report.pronounDialogueBridge.matches[0].participantCandidateMatch,true);
 });
+
+
+test("orchestrator composes cross-document character continuity from explicit editorial sequence",()=>{
+  const firstText="La viajera llegó al puerto.";
+  const secondText="La capitana volvió al puerto.";
+  const first={requestId:"continuity-1",projectId:"continuity-project",documentId:"chapter-1",revision:1,language:"es",sourceFormat:"txt",text:firstText};
+  const second={requestId:"continuity-2",projectId:"continuity-project",documentId:"chapter-2",revision:1,language:"es",sourceFormat:"txt",text:secondText};
+  const report=analyzeNarrativeComprehensionCandidates({
+    requestId:second.requestId,snapshot:second,
+    continuityDocuments:[
+      {snapshot:first,entityMentions:[{entityId:"character-7",entityKind:"character",status:"supported",evidence:evidence(first,"viajera")}]},
+      {snapshot:second,entityMentions:[
+        {entityId:"character-7",entityKind:"character",status:"supported",evidence:evidence(second,"capitana")},
+        {entityId:"unresolved-ambiguous",entityKind:"character",status:"ambiguous",evidence:evidence(second,"puerto")}
+      ]}
+    ]
+  });
+  assert.equal(report.counts.continuityDocuments,2);
+  assert.equal(report.counts.recurringCharacters,1);
+  assert.equal(report.documentContinuity.recurringCharacters[0].entityId,"character-7");
+  assert.equal(report.documentContinuity.recurringCharacters[0].identityStatus,"upstream-id-unverified");
+  assert.deepEqual(report.documentContinuity.recurringCharacters[0].observedForms,["viajera","capitana"]);
+  assert.equal(report.documentContinuity.excludedAmbiguousMentions,1);
+});
+
+test("orchestrator rejects cross-document continuity sequences that omit the current snapshot",()=>{
+  const current={requestId:"continuity-current",projectId:"continuity-project",documentId:"current",revision:2,language:"es",sourceFormat:"txt",text:"Mara volvió."};
+  const other={requestId:"continuity-other",projectId:"continuity-project",documentId:"other",revision:1,language:"es",sourceFormat:"txt",text:"Mara llegó."};
+  assert.throws(()=>analyzeNarrativeComprehensionCandidates({
+    requestId:current.requestId,snapshot:current,
+    continuityDocuments:[{snapshot:other,entityMentions:[]}]
+  }),/incluir el snapshot actual/);
+});

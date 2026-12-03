@@ -341,3 +341,16 @@ Se conectó `selectProvisionalLanguageCandidate` al runtime público por cada bl
 El campo oficial del bloque y del documento permanece `und`; la llamada conserva el idioma explícito solicitado para el procesamiento, no corrige ni reasigna el manuscrito. La función, umbrales y tipos del selector quedan exportados desde `src/index.ts`.
 
 La prueba multilingüe utiliza dos párrafos suficientemente extensos en español e inglés y exige pistas provisionales distintas, con abstención de asignación en ambos. Para las 30 muestras base se comprueba que cada bloque termina en candidato provisional o abstención explícita sin convertirlo en una detección certificada.
+
+
+## Validación de evidencia y selección provisional por bloque — 3 de diciembre de 2026
+
+El runtime 0.4.0 integra indicios multilingües y selección provisional por cada bloque terminal. El resultado puede ser `candidate` o `abstained`, y conserva `language.tag = und`; el tag explícito del documento no se modifica. El selector y sus tipos quedan exportados desde `src/index.ts`.
+
+El test público también procesa los separadores decimal/agrupación y terminadores definidos por las 30 políticas, comprobando la reconstrucción literal y los rangos UTF-16.
+
+**CI terminal del commit funcional ad66366226be73895884198c5ec1abf796d21103:**
+- Área 1 [#47126217970](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47126217970): success; type-check/build, **1.940/1.940 pruebas**, auditoría de paquetes y muestras originales aprobadas.
+- Integración cruzada [#47126218115](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47126218115): success; Área 1 **1.940/1.940**, Área 2 **1.117/1.117**, Área 3 **2.303/2.303**, contratos **23/23**.
+
+**Contadores honestos:** 30/30 idiomas ejecutados técnicamente en muestras/fixtures; 30/30 políticas numéricas/puntuación recorridas por la API pública; candidatos provisionales por bloque con abstención explícita. No equivale a aceptación gold, detección automática calibrada ni comprensión morfosintáctica completa. RUNTIME-30 permanece abierto para revisión lingüística humana, morfología/sintaxis más profundas, variantes regionales y paridad multiplataforma.

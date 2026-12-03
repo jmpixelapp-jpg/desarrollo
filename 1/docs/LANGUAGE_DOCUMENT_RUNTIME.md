@@ -193,3 +193,24 @@ La suite pública ahora comprueba la presencia de evidencia por bloque para los 
 El runtime ejecuta ahora `selectProvisionalLanguageCandidate` sobre la evidencia recogida para cada bloque. La salida expone `selection.status = candidate|abstained`, el candidato provisional y sus spans cuando se superan los umbrales conservadores, o el motivo de abstención. En ambos casos `selection.language.tag` permanece `und`. La API pública también exporta el selector, sus umbrales y los tipos de resultado.
 
 La suite comprueba que los 30 idiomas devuelven candidato o abstención sin asignación automática, y que un documento con párrafos españoles e ingleses produce pistas provisionales separadas para ambos bloques.
+
+
+## Validación integrada de ejecución multilingüe — 3 de diciembre de 2026
+
+### Cambios funcionales 0.3.0–0.4.0
+
+- El runtime ejecuta `collectLanguageEvidenceCandidates` por bloque terminal y conserva los candidatos y sus spans UTF-16 absolutos.
+- Ejecuta también `selectProvisionalLanguageCandidate` por bloque: devuelve una pista provisional revisable o abstención explícita. El resultado oficial sigue siendo `und`; no se detecta ni reasigna automáticamente la lengua del manuscrito.
+- La API pública exporta el selector, sus umbrales y tipos.
+- La suite del runtime recorre 30 locales a través de la API pública para validar separadores decimales, agrupadores numéricos, terminadores, reconstrucción literal y offsets UTF-16.
+- El documento mixto de prueba contiene párrafos en español e inglés; cada bloque obtiene su candidato provisional correspondiente sin cambiar el locale declarado.
+
+### Evidencia CI terminal
+
+- Área 1 [#47126217970](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47126217970): **success**, type-check/build, suite completa **1.940/1.940 PASS**, 0 fallos; auditoría de paquetes base, muestras originales y preflight completados.
+- Integración cruzada [#47126218115](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47126218115): **success**; builds independientes de las áreas 1/2/3, suites Área 1 **1.940/1.940**, Área 2 **1.117/1.117**, Área 3 **2.303/2.303**, auditoría QA y contratos **23/23**, todo sin fallos.
+- Regresión numérica previa del mismo frente [#47125437821](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47125437821) y su integración [#47125437706](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47125437706): confirmaron ejecución end-to-end de separadores y puntuación para los 30 idiomas; integración cruzada Área 1 **1.940**, Área 2 **1.110**, Área 3 **2.303** y contratos **23/23**, todo PASS.
+
+### Límites que permanecen abiertos
+
+Estos resultados prueban ejecución técnica con fixtures y muestras sintéticas. No certifican calidad lingüística humana ni gold. La detección automática final del idioma sigue deshabilitada: la API solicita un tag explícito y muestra solo candidatos provisionales o abstenciones. Morfología completa, sintaxis general, dialectos/reglas de variantes, UBA visual y paridad de ICU/CLDR entre navegador, Windows, Android y Electron siguen siendo trabajo pendiente. No se debe declarar RUNTIME-30 gold/lingüísticamente cerrado por el solo hecho de que estas suites pasen.

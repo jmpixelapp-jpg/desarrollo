@@ -775,4 +775,10 @@ test("does not suppress Portuguese lexical tinha when no listed participle follo
  assert.equal(r.propositionCandidates.length,1);
  assert.equal(r.propositionCandidates[0].predicateEvidence.excerpt,"tinha");
  assert.equal(r.propositionCandidates[0].polarity,"negative");
+ const never=interpretMultilingualText(snap("João nunca tinha medo.","pt"));
+ assert.equal(never.findings.length,1);
+ assert.equal(never.findings[0].status,"supported");
+ assert.equal(never.findings[0].predicateEvidence.excerpt,"tinha");
+ assert.equal(never.propositionCandidates.length,1);
+ assert.equal(never.propositionCandidates[0].polarity,"negative");
 });

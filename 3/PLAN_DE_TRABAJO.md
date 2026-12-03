@@ -3095,3 +3095,14 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [ ] Mantener el flujo de recepción humana auténtica separado: consentimiento, derechos, custodia, privacidad, hashes verificados y revisión independiente. Nunca rellenar este contador con textos del asistente.
 
 **Criterio para cerrar cada lote:** contenido no vacío y nuevo para los 30 idiomas, pruebas correspondientes, documentación de rutas/cantidades y resultado CI observado.
+
+
+## Tanda de implementación — diálogo citado con evidencia (2026-12-03)
+
+- [x] Añadir enlace candidato entre spans citados y predicados de habla dentro de una misma oración.
+- [x] Preservar evidencia literal y offsets del diálogo y del predicado; exigir coincidencia exacta con el snapshot.
+- [x] No inferir hablante/destinatario; dejar sin atribución cuando falta señal y ambiguo cuando hay múltiples predicados de habla.
+- [x] Validar consistencia global/local de señales y cobertura de segmentación.
+- [x] Añadir pruebas de positivo, negativo, ambiguo, manipulación de evidencia, CJK y 30 perfiles.
+- [ ] Confirmar CI verde para el HEAD final de la tanda.
+- [ ] Reemplazar los casos sintéticos por corpus revisado y adjudicación de atribución por hablantes nativos.

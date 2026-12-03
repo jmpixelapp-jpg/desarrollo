@@ -104,3 +104,7 @@ Workflow Área 1 [#47039021382](https://github.com/jmpixelapp-jpg/desarrollo/act
 
 Los documentos de CI son fixtures sintéticos creados para probar el código; demuestran ejecución técnica del pipeline y no validación con manuscritos humanos, representatividad ni calidad lingüística gold. La puntuación está etiquetada como regla candidata y requiere revisión por idioma/variante.
 
+## Integración cruzada — resultado final
+
+El mismo commit del runtime `0a0298b3a63ee93c3391644cd096205fccea5adb` pasó [Cross-area contract integration #47039021369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021369): build/typecheck de las tres áreas, Área 1 1.852/1.852, Área 2 1.090/1.090, Área 3 2.303/2.303 e integración 23/23; resultado global **success**.
+

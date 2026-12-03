@@ -159,3 +159,11 @@ La salida excluye textos, IDs y hashes de contenido. Los escritos asistidos por 
 ## Minería CJK v4 — límites de palabra y offsets exactos
 
 El minero residual exige que cada candidato n-grama coincida con una palabra segmentada del texto fuente y con los offsets UTF-16 exactos de una secuencia no resuelta. Mantiene el holdout por documento. La última ejecución confirmada usó 412 escritos CJK y produjo 3 candidatos zh, 9 ja y 30 th, sin inserción automática en el léxico. Los resultados requieren revisión nativa: [ficha técnica CJK v4](docs/CJK_RESIDUAL_WORD_BOUNDARY_FILTER_2026-12-03.md).
+
+## Auditoría de residuos CJK por patrón Unicode
+
+Ejecuta `npm run audit:cjk-residual-patterns` para recorrer los escritos zh/ja/th y medir longitudes de residuos, scripts, marcas combinantes, normalización NFC, límites de palabra, offsets UTF-16 y recurrencia documental. El informe no incluye texto, IDs ni hashes. Véase [la ficha de auditoría](docs/AUDITOR_RESIDUOS_CJK_2026-12-03.md).
+
+## Auditoría de cobertura de fuentes externas
+
+Ejecuta `npm run audit:external-training-coverage` para validar el recibo Tatoeba CC0 de 86.952 frases, separar sus 5 idiomas con volumen suficiente, 15 de bajo volumen y 10 ausentes, y no marcar Common Voice v27 como importado hasta que existan frases recibidas. La descarga de Common Voice requiere Mozilla Data Collective; el importador usa solo `sentence`. Véase [la ficha de cobertura externa](docs/AUDITOR_COBERTURA_TRAINING_EXTERNO_2026-12-03.md).

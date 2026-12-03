@@ -1,0 +1,59 @@
+# Perfil estadístico de n-gramas Unicode — DATA-139
+
+**Área:** Carpeta 1  
+**Rama:** `main`  
+**Estado:** entrenador estadístico implementado; validación CI tras la normalización locale-aware en curso  
+**Tipo de modelo:** perfil ortográfico estadístico por idioma, no red neuronal ni LLM
+
+## Finalidad
+
+Construir un perfil reproducible de frecuencias de n-gramas de caracteres Unicode (órdenes 1, 2 y 3) para cada idioma presente en un manifiesto externo de entrenamiento ya auditado. El perfil puede servir como baseline ortográfico y señal auxiliar; no modela significado, sintaxis, morfología, traducción ni comprensión narrativa.
+
+## Entrada y límites
+
+El entrenador consume datos solo a través de `consumeExternalTrainingRecords`, que verifica el manifiesto, hashes, fuentes, licencias, atribución, partición train y estructura de cada registro. La función callback procesa una fila por vez y no carga todas las transcripciones en memoria.
+
+- Entrada: manifiesto externo privado Tatoeba/Common Voice admitido por el lector.
+- Partición: train exclusivamente.
+- Normalización: Unicode NFC y minúsculas sensibles al locale del idioma base.
+- Unidad de caracteres: puntos de código Unicode, no unidades UTF-16 ni bytes.
+- Órdenes: unigramas, bigramas y trigramas de caracteres.
+- Persistencia: solo contadores cuyas claves son hashes SHA-256 de orden + NUL + n-grama; no se serializan cadenas de n-gramas ni oraciones.
+- Salida: JSON privado bajo `data/external-corpus/acquired/trained-models/` o fuera del repositorio.
+- Trazabilidad: SHA-256 del manifiesto de entrada y SHA-256 del archivo final del modelo.
+
+## Normalización sensible al idioma
+
+La conversión genérica a minúsculas puede destruir contrastes ortográficos en algunas lenguas. El entrenador usa el código base registrado como locale en `toLocaleLowerCase(languageBase)`. Por ejemplo, el turco y el azerí distinguen la conversión de `I` y `İ`; usar el mapeo inglés/default no es correcto para sus perfiles.
+
+El modelo registra las versiones de Node.js, ICU y Unicode para ayudar a reproducir la normalización. Un cambio de versión de ICU/Unicode puede modificar las transformaciones disponibles y exige reconstrucción controlada del perfil.
+
+## Ejecución
+
+Desde la raíz del repositorio, con un manifiesto privado existente:
+
+```bash
+npm run train:character-ngram-profiles --prefix 1 -- --manifest="RUTA_PRIVADA/external-training-input-AAAA-MM-DD.manifest.json"
+```
+
+Opciones principales: `--output=RUTA.json`, `--max-per-language=N`, `--alpha=0.1`, `--overwrite`.
+
+La salida por defecto queda bajo el árbol privado excluido de Git. El comando informa cantidades, origen, SHA-256, bytes verificados y tipo del entrenamiento, pero no imprime frases.
+
+## Validación y estado correcto
+
+La prueba unitaria cubre:
+- perfiles separados por idioma;
+- órdenes 1–3 y hashes SHA-256;
+- ausencia de frases y cadenas n-grama en el artefacto;
+- puntuación relativa de secuencias conocidas/no vistas;
+- límite opcional de filas por idioma manteniendo la verificación completa del lector;
+- reproducibilidad para entrada/configuración idénticas;
+- rechazo de destinos versionables;
+- normalización turca, azerí y griega sensible al locale.
+
+La salida debe describirse como **perfil estadístico de caracteres entrenado**, no como modelo de lenguaje neuronal ni como comprensión lingüística. La naturalidad, calidad, representatividad, revisión nativa y evaluación independiente siguen pendientes. No incrementar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por crear este artefacto.
+
+## Privacidad, atribución y derechos
+
+No se guardan ni imprimen transcripciones, n-gramas literales, audio ni identificadores demográficos de hablantes. El perfil conserva metadatos de fuente/licencia/conteo y el hash del manifiesto. Los registros CC BY siguen requiriendo atribución a nivel del manifiesto/datos de origen. El perfil es derivado de corpus externos y debe mantenerse privado; esta protección no elimina por sí sola obligaciones legales o de atribución.

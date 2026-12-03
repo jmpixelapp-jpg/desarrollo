@@ -78,3 +78,10 @@ El paso de adquisición utiliza el presupuesto compartido de DATA-143: hasta 60 
 ## Reejecución optimizada — DATA-150 + DATA-151
 
 Se activa un nuevo ensayo con el entrenador DATA-150 (agregación de n-gramas y hash de formas únicas) y el resumen DATA-151 (mínimo/mediana/máximo/promedio y bandas de volumen por idioma). La CI independiente de Carpeta 1 ya aprobó type-check/build, 1.779/1.779 pruebas, auditoría de los 30 paquetes propios, muestras originales y preflight. El nuevo paso masivo volverá a ejecutar adquisición → auditoría → manifiesto → lector → DATA-147 → perfil estadístico, y cancelará el runner anterior que no publicó progreso ni resultado final. El almacenamiento seguirá siendo temporal y privado del runner.
+
+
+## Estado de la reejecución optimizada — 2026-12-03
+
+- El intento anterior [#47030843869](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47030843869) quedó `cancelled` por no avanzar ni publicar resultado.
+- Se lanzó el reemplazo [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129), con DATA-150 y DATA-151 incluidos. Al registrar esta ficha, el job inicia checkout; adquisición, recuentos y perfil siguen pendientes.
+- El reemplazo mantiene el marcador de concurrencia para no ejecutar dos adquisiciones masivas simultáneas.

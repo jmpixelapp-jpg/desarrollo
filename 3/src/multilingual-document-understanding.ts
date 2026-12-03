@@ -201,7 +201,8 @@ function validateSnapshot(snapshot: DocumentSnapshot): asserts snapshot is Docum
  * to resolve syntax, coreference, character identity, event roles, or meaning.
  */
 export function understandMultilingualDocument(
-  snapshot: DocumentSnapshot
+  snapshot: DocumentSnapshot,
+  options: MultilingualDocumentUnderstandingOptions = {}
 ): MultilingualDocumentUnderstandingReport {
   validateSnapshot(snapshot);
 
@@ -226,6 +227,18 @@ export function understandMultilingualDocument(
     snapshot,
     quotes: dialogues.candidates
   });
+  const narrativeSignals = analyzeNarrativeSignals({
+    requestId: "understanding:" + snapshot.projectId + ":" + snapshot.documentId + ":" + snapshot.revision,
+    snapshot
+  });
+  const temporalRelations = identifyNarrativeTemporalRelationCandidates(narrativeSignals);
+  const eventEntityLinks = linkNarrativeEventEntities({ report: narrativeSignals, entityMentions });
+  const eventContextGraph = buildNarrativeEventContextGraph({
+    projectId: snapshot.projectId,
+    temporal: temporalRelations,
+    entityLinks: eventEntityLinks
+  });
+  const causalFragments = bridgeMultilingualCausalFragments(snapshot);
 
   const eventLikeSentences = sentenceUnits.units.flatMap(unit => {
     const cues = verbalForms.candidates
@@ -263,6 +276,11 @@ export function understandMultilingualDocument(
     verbalForms,
     dialogues,
     dialogueAttribution,
+    narrativeSignals,
+    temporalRelations,
+    eventEntityLinks,
+    eventContextGraph,
+    causalFragments,
     eventLikeSentences: Object.freeze(eventLikeSentences),
     narrativeCueCounts: Object.freeze({
       causal: countCue("causal"),
@@ -292,7 +310,7 @@ export function understandMultilingualDocument(
       "Las citas delimitadas son candidatos de diálogo; no se determina hablante, destinatario, ironía, voz narrativa ni discurso indirecto.",
       "Una unidad con forma verbal no se convierte automáticamente en acontecimiento; no se infieren agente, paciente, intención ni consecuencia.",
       "La cronología local solo conserva relaciones temporales candidatas del módulo de señales; no establece fechas absolutas ni causalidad.",
-      "Los fragmentos causales solo enlazan conectores con fragmentos y candidatos de forma verbal; no confirman cláusulas, predicados ni causa-efecto.");
+      "Los fragmentos causales solo enlazan conectores con fragmentos y candidatos de forma verbal; no confirman cláusulas, predicados ni causa-efecto.",
       "Las menciones de entidad se reciben del productor upstream y solo se enlazan por coaparición en la misma oración; el rol semántico permanece sin evaluar.",
       "El grafo de acontecimientos integra relaciones temporales y coapariciones, pero no resuelve correferencia, identidad de personajes, entidades implícitas, causalidad real, conocimiento ni coherencia de trama.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",

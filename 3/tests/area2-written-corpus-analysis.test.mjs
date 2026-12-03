@@ -119,3 +119,29 @@ test("uses the Area 2 target registry for non-prefix language mappings such as n
   assert.equal(report.summary.variantCount, 31);
   assert.ok(report.documents.some(item => item.variantTag === "nb-NO" && item.language === "no"));
 });
+
+test("rejects duplicate regional tags and per-tag quota drift in the official registry", () => {
+  const records = languages.map(row);
+  const duplicateTags = variantRegistry.languages.map(item => ({ ...item, targetVariantTags: [...item.targetVariantTags] }));
+  duplicateTags[1].targetVariantTags = ["en"];
+  assert.throws(() => analyzeArea2WrittenCorpus(records, manifest, {
+    ...variantRegistry,
+    languages: duplicateTags
+  }), /tags vacíos o duplicados/u);
+
+  assert.throws(() => analyzeArea2WrittenCorpus(records, {
+    ...manifest,
+    documentsPerTag: 2
+  }, variantRegistry), /cobertura de tags/u);
+});
+
+test("reports exact per-tag coverage and maps each tag to its registered base language", () => {
+  const report = analyzeArea2WrittenCorpus(languages.map(row), manifest, variantRegistry);
+  assert.equal(report.summary.variantCount, 30);
+  assert.equal(report.summary.documentsPerVariantTag, 1);
+  assert.equal(report.summary.byVariant.length, 30);
+  for (const item of report.summary.byVariant) {
+    assert.equal(item.documents, 1, item.variantTag);
+    assert.equal(item.language, item.variantTag, item.variantTag);
+  }
+});

@@ -41,6 +41,11 @@
 - [DATA-104 — 67 escritos originales regionales](docs/DATA_104_ORIGINAL_REGIONAL_FIELD_WRITINGS_67.md)
 - [DATA-105 — 97 relatos originales de historia oral](docs/DATA_105_ORIGINAL_ORAL_HISTORY_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-112 — métricas de adquisición por cada tag](docs/DATA_112_PER_TAG_ACQUISITION_METRICS.md)
+- [DATA-113 — diagnóstico ortográfico regional y residuos CJK por tag](docs/DATA_113_VARIANT_AND_CJK_TAG_DIAGNOSTICS.md)
+
+## DATA-113 — diagnóstico regional y CJK por tag en desarrollo
+
+La rama `area2/data113-variant-and-cjk-tag-audits` añade señales de evaluación de variante por tag y desglose residual CJK para los 13 tags zh/ja/th. Está pendiente de CI y no se cuenta aún como integrada. La prueba del inventario real también emitirá los estados de variante de los 97 tags en el log CI, sin textos ni IDs.
 
 ## DATA-112 — auditoría de adquisición por tag integrada
 

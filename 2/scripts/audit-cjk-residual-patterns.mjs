@@ -8,6 +8,7 @@ import { lstat, readFile, readdir, realpath, mkdir, writeFile } from "node:fs/pr
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { observeNarrativeTextUnits } from "../dist/index.js";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_CJK_RESIDUAL_REPORT = resolve(HERE, "../reports/cjk-residual-pattern-audit.json");
@@ -78,6 +79,48 @@ function emptyLanguageStats(language) {
     icuWordTiling: { candidateSegments: 0, fullyTiledRuns: 0, multiWordTiledRuns: 0, partiallyTiledRuns: 0, uncoveredRuns: 0, coveredUtf16Units: 0 },
     sourceOffsets: { checkedRuns: 0, exactMatches: 0, mismatches: 0 }
   };
+}
+
+function emptyTagStats(tag) {
+  const stats = emptyLanguageStats(tag);
+  delete stats.language;
+  return { tag, ...stats };
+}
+
+function aggregateWordBoundaryMetrics(stats, run, wordSegments) {
+  const starts = new Set(wordSegments.map(item => item.start));
+  const ends = new Set(wordSegments.map(item => item.end));
+  const exact = new Set(wordSegments.map(item => item.start + ":" + item.end));
+  const startsAtWord = starts.has(run.start);
+  const endsAtWord = ends.has(run.end);
+  if (startsAtWord) stats.wordBoundaryAlignment.startAlignedRuns += 1;
+  if (endsAtWord) stats.wordBoundaryAlignment.endAlignedRuns += 1;
+  if (startsAtWord && endsAtWord) stats.wordBoundaryAlignment.bothBoundaryRuns += 1;
+  if (!startsAtWord && !endsAtWord) stats.wordBoundaryAlignment.neitherBoundaryRuns += 1;
+  if (exact.has(run.start + ":" + run.end)) stats.wordBoundaryAlignment.exactWordRuns += 1;
+
+  const overlappingSegments = wordSegments.filter(item => item.start < run.end && item.end > run.start);
+  const containedSegments = overlappingSegments.filter(item => item.start >= run.start && item.end <= run.end);
+  stats.icuWordTiling.candidateSegments += containedSegments.length;
+  let cursor = run.start;
+  let contiguous = containedSegments.length > 0;
+  for (const segment of containedSegments) {
+    if (segment.start !== cursor) {
+      contiguous = false;
+      break;
+    }
+    cursor = segment.end;
+  }
+  if (contiguous && cursor === run.end) {
+    stats.icuWordTiling.fullyTiledRuns += 1;
+    stats.icuWordTiling.coveredUtf16Units += run.end - run.start;
+    if (containedSegments.length > 1) stats.icuWordTiling.multiWordTiledRuns += 1;
+  } else if (overlappingSegments.length > 0) {
+    stats.icuWordTiling.partiallyTiledRuns += 1;
+    stats.icuWordTiling.coveredUtf16Units += containedSegments.reduce((sum, item) => sum + item.end - item.start, 0);
+  } else {
+    stats.icuWordTiling.uncoveredRuns += 1;
+  }
 }
 
 async function discoverJsonlFiles(dataRoot) {
@@ -194,8 +237,13 @@ export async function auditCjkResidualPatterns({
 } = {}) {
   const discovered = await discoverJsonlFiles(dataRoot);
   if (discovered.files.length === 0) fail("no se encontraron JSONL en data/original-written-*.");
+  const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
+  const cjkTargets = targetCatalog.targets.filter(item => CJK_RESIDUAL_LANGUAGES.includes(item.baseLanguage));
+  const targetByTag = new Map(cjkTargets.map(item => [item.languageTag, item]));
   const statsByLanguage = new Map(CJK_RESIDUAL_LANGUAGES.map(language => [language, emptyLanguageStats(language)]));
   const shapeIndexes = new Map(CJK_RESIDUAL_LANGUAGES.map(language => [language, new Map()]));
+  const statsByTag = new Map(cjkTargets.map(item => [item.languageTag, emptyTagStats(item.languageTag)]));
+  const shapeIndexesByTag = new Map(cjkTargets.map(item => [item.languageTag, new Map()]));
   const seenDocumentIds = new Set();
   const fileSummaries = [];
   let sourceDocuments = 0;
@@ -218,9 +266,21 @@ export async function auditCjkResidualPatterns({
       fileCjkDocuments += 1;
       const language = record.baseLanguage;
       const stats = statsByLanguage.get(language);
+      const tag = record.variantTag;
+      const target = typeof tag === "string" ? targetByTag.get(tag) : null;
+      if (!target || target.baseLanguage !== language) {
+        fail("un documento CJK contiene un tag ausente o no registrado para su idioma.");
+      }
+      const tagStats = statsByTag.get(tag);
+      if (!tagStats) fail("no existe una fila CJK para el tag " + tag + ".");
       stats.documents += 1;
-      stats.codePoints += Array.from(record.text).length;
-      stats.graphemes += [...GRAPHEME_SEGMENTER.segment(record.text)].length;
+      tagStats.documents += 1;
+      const codePoints = Array.from(record.text).length;
+      const graphemes = [...GRAPHEME_SEGMENTER.segment(record.text)].length;
+      stats.codePoints += codePoints;
+      tagStats.codePoints += codePoints;
+      stats.graphemes += graphemes;
+      tagStats.graphemes += graphemes;
 
       const observation = observe({
         projectId: "AREA2-CJK-RESIDUAL-PATTERN-AUDIT",
@@ -232,48 +292,23 @@ export async function auditCjkResidualPatterns({
       if (!observation || !Array.isArray(observation.unresolvedRuns)) {
         fail("el observador no devolvió unresolvedRuns para un documento CJK.");
       }
-      if (observation.status === "complete") stats.completeDocuments += 1;
-      else stats.partialDocuments += 1;
+      if (observation.status === "complete") {
+        stats.completeDocuments += 1;
+        tagStats.completeDocuments += 1;
+      } else {
+        stats.partialDocuments += 1;
+        tagStats.partialDocuments += 1;
+      }
 
       const wordSegmenter = new Intl.Segmenter(language, { granularity: "word" });
       const wordSegments = [...wordSegmenter.segment(record.text)]
         .filter(item => item.isWordLike)
         .map(item => ({ start: item.index, end: item.index + item.segment.length }));
-      const wordStarts = new Set(wordSegments.map(item => item.start));
-      const wordEnds = new Set(wordSegments.map(item => item.end));
-      const exactWords = new Set(wordSegments.map(item => item.start + ":" + item.end));
-
       for (const run of observation.unresolvedRuns) {
-        const startsAtWord = wordStarts.has(run.start);
-        const endsAtWord = wordEnds.has(run.end);
-        if (startsAtWord) stats.wordBoundaryAlignment.startAlignedRuns += 1;
-        if (endsAtWord) stats.wordBoundaryAlignment.endAlignedRuns += 1;
-        if (startsAtWord && endsAtWord) stats.wordBoundaryAlignment.bothBoundaryRuns += 1;
-        if (!startsAtWord && !endsAtWord) stats.wordBoundaryAlignment.neitherBoundaryRuns += 1;
-        if (exactWords.has(run.start + ":" + run.end)) stats.wordBoundaryAlignment.exactWordRuns += 1;
-        const overlappingSegments = wordSegments.filter(item => item.start < run.end && item.end > run.start);
-        const containedSegments = overlappingSegments.filter(item => item.start >= run.start && item.end <= run.end);
-        stats.icuWordTiling.candidateSegments += containedSegments.length;
-        let cursor = run.start;
-        let contiguous = containedSegments.length > 0;
-        for (const segment of containedSegments) {
-          if (segment.start !== cursor) {
-            contiguous = false;
-            break;
-          }
-          cursor = segment.end;
-        }
-        if (contiguous && cursor === run.end) {
-          stats.icuWordTiling.fullyTiledRuns += 1;
-          stats.icuWordTiling.coveredUtf16Units += run.end - run.start;
-          if (containedSegments.length > 1) stats.icuWordTiling.multiWordTiledRuns += 1;
-        } else if (overlappingSegments.length > 0) {
-          stats.icuWordTiling.partiallyTiledRuns += 1;
-          stats.icuWordTiling.coveredUtf16Units += containedSegments.reduce((sum, item) => sum + item.end - item.start, 0);
-        } else {
-          stats.icuWordTiling.uncoveredRuns += 1;
-        }
+        aggregateWordBoundaryMetrics(stats, run, wordSegments);
+        aggregateWordBoundaryMetrics(tagStats, run, wordSegments);
         aggregateRun(language, record.text, { ...run, documentId: record.documentId }, stats, shapeIndexes.get(language));
+        aggregateRun(language, record.text, { ...run, documentId: record.documentId }, tagStats, shapeIndexesByTag.get(tag));
       }
     }
     if (fileCjkDocuments > 0) {
@@ -295,6 +330,19 @@ export async function auditCjkResidualPatterns({
     return stats;
   });
 
+  const byTag = [...statsByTag.values()].map(stats => {
+    stats.unresolvedPer1000Graphemes = stats.graphemes
+      ? Number((stats.unresolvedGraphemes * 1000 / stats.graphemes).toFixed(2))
+      : 0;
+    const shapes = [...shapeIndexesByTag.get(stats.tag).values()];
+    const repeated = shapes.filter(item => item.documents.size >= 2);
+    stats.repeatedResidualShapes = repeated.length;
+    stats.repeatedResidualOccurrences = repeated.reduce((sum, item) => sum + item.occurrences, 0);
+    stats.uniqueResidualShapes = shapes.length;
+    delete stats._internal;
+    return stats;
+  }).sort((left, right) => left.tag.localeCompare(right.tag));
+
   const report = {
     schemaVersion: "1.0.0",
     reportId: "AREA2-CJK-RESIDUAL-PATTERN-AUDIT",
@@ -305,6 +353,7 @@ export async function auditCjkResidualPatterns({
     cjkDocumentCount: cjkDocuments,
     totalSourceBytes: totalSourceBytes,
     languages,
+    byTag,
     files: fileSummaries.sort((a, b) => a.path.localeCompare(b.path)),
     privacy: {
       sourceTextIncluded: false,

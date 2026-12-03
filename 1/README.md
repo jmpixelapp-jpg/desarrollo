@@ -1,3 +1,11 @@
+# LNG-003B — evidencia estadística opcional de perfiles n-grama — 3 de diciembre de 2026
+
+Se exportó `scoreCharacterNgramProfileEvidence`, una operación opcional para puntuar bloques contra perfiles privados de caracteres con digest SHA-256 verificado. Devuelve log-verosimilitudes ortográficas, nunca probabilidades ni asignación de idioma; los perfiles incompletos devuelven `partial` y la etiqueta oficial sigue en `und`. No se ejecuta dentro de cada edición ni guarda el texto fuente. La API conserva la procedencia Node/ICU/Unicode del entrenamiento y declara la falta de paridad certificada entre hosts. Ficha: [CHARACTER_NGRAM_PROFILE_EVIDENCE.md](docs/CHARACTER_NGRAM_PROFILE_EVIDENCE.md).
+
+Área 1 [workflow #47199316479](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47199316479): **2.089/2.089 pruebas PASS**, type-check/build y auditorías aprobadas. Los pasos live de adquisición externa se omitieron; no se incorporaron nuevos corpus ni se entrenó un nuevo modelo en esta ejecución.
+
+---
+
 # Actualización RUNTIME-30 0.6.1 — presupuesto de análisis end-to-end hasta 1 MiB — 3 de diciembre de 2026
 
 El máximo configurable por bloque del runtime se alinea a 1 MiB en el perfil Unicode, los indicios lingüísticos y la puntuación; el valor predeterminado permanece en 256 KiB. Los adaptadores de importación canónica de texto/PDF conservan su límite independiente de 256 KiB por bloque o página. Regresión pública con un bloque de 256 KiB + 1 UTF-16: las tres granularidades y todos los perfiles completan, preservan los offsets y reconstruyen literalmente. Área 1: [workflow #47197237256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47197237256), **2.080/2.080 pruebas PASS**, type-check/build y auditoría de paquetes/muestras: success. Integración transversal: [workflow #47197237203](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47197237203), Área 1 **2.080/2.080**, Área 2 **1.160/1.160**, Área 3 **2.434/2.434** e integración real **23/23**; total **5.697/5.697 PASS**, cero fallos.

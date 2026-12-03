@@ -3610,3 +3610,8 @@ La corrección del total CJK quedó validada: Area 2-3 narrative integration #47
 - **Common Voice v27:** catálogo CC0 oficial auditado: 27/30 base, 29 locales; ko/no/th no confirmados. 0 descargas y 0 filas aceptadas. Nuevo parser de `validated_sentences.tsv` importa solo `sentence` activa y con al menos un clip validado; faltan paquetes descargados.
 - **Separación:** DATA-30 intacto, suplementos asistidos por IA aparte y fuentes Common Voice/Tatoeba privadas de entrenamiento.
 
+
+
+### DATA-106 — adquisición y validación completadas
+
+El CI Área 2→3 #47055885876 aprobó DATA-106: 97/97 completos, 0 parciales/mismatches, deduplicados frente a 2.959 documentos previos. Señales: 46.337 codepoints, 44.254 grafemas, 14.854 unidades, 2.011 grafemas sin resolver (zh 1.214, ja 244, th 553). CJK v3: 425 documentos (zh 291, ja 67, th 67), test pasado, sin inserción automática. Suites: Área 2 1.117/1.117, Área 3 2.303/2.303, integración 16/16. El workflow transversal #47055885927 terminó success. Inventario elevado a 3.056 escritos (DATA-30 1.940 + suplementos 1.116). Common Voice: parser/auditor probados; todavía sin paquetes descargados, 0 filas.

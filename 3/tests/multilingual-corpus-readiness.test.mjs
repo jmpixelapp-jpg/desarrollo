@@ -790,3 +790,21 @@ test("reports symbol-valued partition metadata instead of crashing during groupi
   assert.ok(malformed.reasons.includes("partition-invalid"));
 });
 
+
+
+test("rejects C1 Unicode control characters in corpus provenance and review metadata", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { sourceReference: "source\u0085reference" }),
+      record("es", 1, { sourceOwnerId: "owner\u009freference" }),
+      record("es", 2, { genre: "genre\u0085label" }),
+      record("es", 3, { rightsReviewReference: "rights\u009freview" })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  const reasonsById = new Map(spanish.rejectedRecords.map(item => [item.recordId, item.reasons]));
+  assert.ok(reasonsById.get("es-record-0").includes("source-reference-missing"));
+  assert.ok(reasonsById.get("es-record-1").includes("source-owner-id-missing"));
+  assert.ok(reasonsById.get("es-record-2").includes("genre-missing"));
+  assert.ok(reasonsById.get("es-record-3").includes("rights-not-approved-or-not-traceable"));
+});

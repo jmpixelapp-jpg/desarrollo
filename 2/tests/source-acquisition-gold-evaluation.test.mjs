@@ -448,3 +448,21 @@ test("rechaza fechas UTC imposibles en la revisión gold aunque Date.parse las n
     goldCorpus: invalid
   }), /fecha de calendario inexistente/u);
 });
+
+test("acepta marcas UTC válidas con y sin fracción decimal tras la validación de calendario", () => {
+  const snapshot = makeSnapshot("en", "chapter-valid-review-date", "Hi");
+  const corpus = makeCorpus([snapshot], ["grapheme"], [
+    annotation("chapter-valid-review-date", "en", "en", "grapheme", "grapheme", 0, 1, "H")
+  ]);
+  for (const reviewedAt of ["2026-11-30T11:00:00Z", "2026-11-30T11:00:00.1Z", "2026-11-30T11:00:00.12Z"]) {
+    const candidate = {
+      ...corpus,
+      review: corpus.review.map(item => ({ ...item, reviewedAt }))
+    };
+    assert.doesNotThrow(() => evaluateSourceAcquisitionGold({
+      projectId: "project-own-data",
+      snapshots: [snapshot],
+      goldCorpus: candidate
+    }), reviewedAt);
+  }
+});

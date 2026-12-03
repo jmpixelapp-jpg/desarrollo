@@ -33,3 +33,31 @@ El catálogo oficial contiene 67 tags no base. DATA-104 incluye exactamente uno 
 Cada documento declara `variantWritingStatus: original-variant-specific-draft`. La etiqueta expresa intención de composición propia; no implica certificación dialectal por hablantes nativos.
 
 **Preflight de contenido:** 67 textos distintos, cada uno con tres párrafos; el mínimo de longitud es 246 puntos de código por documento y 74 por párrafo. El resultado de adquisición completa aún depende de la CI.
+
+
+## Resultado de adquisición y CI — 3 de diciembre de 2026
+
+Workflow Área 2→3 [#47048865830](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47048865830): success. Los tests DATA-104 fueron el **639** (integridad/alcance regional) y el **640** (adquisición completa). La suite de Área 2 terminó con **1.107/1.107 pass, 0 fail**; Área 3 con **2.303/2.303 pass, 0 fail**; integración real Área 2→3 con **16/16 pass**.
+
+- 67/67 variantes adquiridas, 0 parciales.
+- 67 IDs de documento, 67 IDs de fuente y 67 textos únicos.
+- Deduplicación exacta contra **2.795 escritos anteriores** (DATA-30 y DATA-92–DATA-103).
+- 0 discrepancias de escritura y 0 de dirección.
+- **47.615 puntos de código**, **45.643 grafemas**, **16.025 unidades**.
+- **2.072 grafemas no resueltos**: zh 1.546, ja 169, th 357. Son señales de segmentación provisional, no medidas de comprensión.
+
+### Minería CJK con DATA-103 y DATA-104
+
+La ejecución minó 399 documentos CJK, con partición por documento:
+
+| Idioma | Documentos | Train | Holdout | Candidatos elegibles |
+|---|---:|---:|---:|---:|
+| Chino (zh) | 273 | 226 | 47 | 3 |
+| Japonés (ja) | 63 | 55 | 8 | 9 |
+| Tailandés (th) | 63 | 44 | 19 | 80 |
+
+El minero **no inserta candidatos automáticamente**. Especialmente en tailandés, varias propuestas son secuencias/fracciones y necesitan revisión manual; no se incorporan solo por bajar el contador.
+
+Informe agregado y por variante: `reports/data104-original-regional-field-acquisition-summary.json`.
+
+La CI confirma adquisición técnica y cobertura de los tags objetivo. No certifica naturalidad dialectal, revisión por hablantes nativos ni comprensión narrativa.

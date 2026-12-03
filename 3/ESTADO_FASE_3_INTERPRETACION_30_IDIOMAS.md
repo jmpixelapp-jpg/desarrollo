@@ -34,7 +34,7 @@ La ejecución de GitHub Actions **Area 3 Literary Analysis Quality** terminó co
 
 El artefacto `own-language-sample-analysis` fue inspeccionado. Su informe identifica el origen exacto:
 - Archivo: `1/data/own-language-packs/drafts/own-original-language-samples-30-v0.1.0.jsonl`
-- SHA-256: `2d8873d067cfc80d1df3ad6d7bcb8d3f` (hash completo: `2d8873d067cfc80d1df3ad6d7bcb8d3f`)
+- SHA-256: `2d8873d067cfc80d1df3ad8a04246da4915e5fa209b52891f42483b291b1cc6e`
 
 **Resultados reproducibles del informe:**
 - 30 códigos de idioma, 3 muestras sintéticas originales por idioma: 90 muestras.

@@ -114,6 +114,9 @@ test("adquiere los 2.959 escritos del inventario integrado en los 30 idiomas y 9
   assert.equal(report.acquisition.scriptMismatches, 0);
   assert.equal(report.acquisition.directionMismatches, 0);
   assert.equal(report.acquisition.languages.length, 30);
+  assert.equal(report.tags.length, 97);
+  assert.ok(report.tags.every(item => Number.isSafeInteger(item.documents) && item.documents > 0));
+  assert.ok(report.acquisition.languages.every(item => item.documents > 0));
   assert.ok(report.acquisition.codePoints > 0);
   assert.ok(report.acquisition.graphemes > 0);
   assert.ok(report.acquisition.textUnits > 0);

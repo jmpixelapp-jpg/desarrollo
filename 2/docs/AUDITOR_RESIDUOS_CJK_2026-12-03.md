@@ -30,7 +30,7 @@ El test de integración recorre los documentos CJK reales del repositorio y exig
 
 Este auditor no añade palabras al léxico, no reescribe textos, no marca documentos como gold y no declara validación nativa/dialectal. Los límites de palabra de ICU son señales para investigación, no segmentación morfológica certificada. La interpretación narrativa sigue separada de la adquisición.
 
-## Resultado medido en 412 escritos reales
+## Resultado histórico medido en 412 escritos (antes de DATA-107)
 
 CI Area 2-3 [47074912358](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074912358) y transversal [47074912363](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47074912363), ambos success. La prueba recorrió 282 documentos zh, 65 ja y 65 th; no hubo documentos parciales ni offsets fuente inconsistentes.
 

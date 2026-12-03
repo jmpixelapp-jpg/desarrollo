@@ -442,3 +442,12 @@ La regresión `runtime-word-connectors.test.mjs` comprueba el caso positivo y ne
 La capacidad `graphemeSegmentation` cambia a `project-owned-uax29-unicode-18.0.0`. El auditor de límites usa el algoritmo propio `segmentExtendedGraphemes` y tablas UCD 18.0.0; no requiere `Intl.Segmenter`. Se conservan rangos UTF-16 absolutos, reconstrucción literal y rechazos para UTF-16 malformado/presupuestos excedidos.
 
 La suite prueba los 853 casos oficiales de `GraphemeBreakTest.txt`, generación determinista de tablas y operación de la API pública con `Intl.Segmenter` temporalmente deshabilitado. La dependencia de `Intl.Segmenter` solo permanece en la segmentación léxica de chino, japonés y tailandés. El resto de la aceptación lingüística RUNTIME-30 (revisión gold, variantes y análisis morfosintáctico) sigue abierto.
+
+## CI terminal RUNTIME-30 0.5.0 — 2026-12-03
+
+La suite pública cubre el procesamiento de documento con ICU desactivado para los 30 idiomas base con fixtures contractuales de léxico propio, y 27 idiomas adicionales sin léxico mediante el tokenizador ortográfico propio. Para zh/ja/th sin léxico aprobado se verifica el estado global `partial`, texto fuente intacto, salida léxica `other` sin palabras inventadas y offsets UTF-16 válidos. Puntuación aislada y cifras tailandesas reconocidas no generan un falso parcial.
+
+CI Área 1 [#47192672607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47192672607): **2.075/2.075 PASS**, cero fallos; type-check/build, auditoría y muestras base aprobadas. CI transversal [#47192672503](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47192672503): Área 1 **2.075/2.075**, Área 2 **1.160/1.160**, Área 3 **2.425/2.425** e integración real **23/23**; **5.683/5.683 PASS**.
+
+Los fixtures de API son sintéticos/contractuales, no aprobaciones de hablantes nativos ni gold. Los 80 candidatos por idioma zh/ja/th siguen pendientes de revisión nativa. El runtime puede conservar documentos en estado parcial, pero RUNTIME-30 continúa abierto para certificación lingüística, variantes, morfología/sintaxis y paridad multiplataforma.
+

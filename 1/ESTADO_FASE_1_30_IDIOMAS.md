@@ -1,3 +1,14 @@
+## LNG-004A 0.4.3 / RUNTIME-30 0.5.0 — fallback CJK/Thai sin ICU y cierre técnico transversal — 2026-12-03
+
+- **Fallback léxico seguro:** si zh/ja/th no dispone de `Intl.Segmenter` y la entrada no incluye un léxico propio aprobado para la variante exacta, el segmentador usa el motor propio para conservar cada corrida no clasificada como `other`, mantiene puntuación/espacios y offsets UTF-16 y devuelve `partial`. No divide arbitrariamente por carácter ni inventa palabras. `processLanguageDocument` mantiene el documento disponible: grafemas y oraciones siguen con sus motores propios, texto reconstruido exactamente y estado global parcial.
+- **No degradar sin necesidad:** si en ese mismo escenario solo hay puntuación o números reconocidos (incluidas cifras tailandesas), no existen corridas léxicas desconocidas y el resultado puede permanecer `complete`; la advertencia de ausencia ICU se emite solo cuando hay texto léxico sin clasificar.
+- **Versiones:** `LANGUAGE_SEGMENTATION_ENGINE_VERSION = 0.4.3`; `LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = 0.5.0`. Pruebas directas de `segmentLanguageText` y de la API `processLanguageDocument`, incluyendo ejecución sin ICU para zh/ja/th, reconstrucción exacta, no falsos tokens y offsets absolutos.
+- **CI de Área 1:** [workflow #47192672607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47192672607), commit `1bffd54f33cd3ba24016c65575671fc151c9d3b8`: compilación y tipos aprobados; suite **2.075/2.075 PASS**, cero fallos; auditoría de paquetes y muestras base aprobadas.
+- **CI transversal:** [workflow #47192672503](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47192672503), mismo commit: builds de Áreas 1/2/3 y QA de **30 idiomas/97 variantes**; Área 1 **2.075/2.075**, Área 2 **1.160/1.160**, Área 3 **2.425/2.425**, integración real **23/23**. Total **5.683/5.683 PASS**, cero fallos; workflow `success`.
+- **Inventario CJK/Thai pendiente:** el barrido de recursos propios encontró 80 entradas candidatas por idioma en zh, ja y th (core, expanded y draft); las 80 de cada uno siguen `pending-native-speaker-review`. No se promueven a motor productivo ni se consideran datos gold.
+
+**Límites de aceptación:** esta validación cierra contratos, integridad y ejecución técnica de los fallbacks; no declara RUNTIME-30 terminado ni eleva aceptación lingüística. Las entradas CJK/Thai requieren revisión humana nativa y evidencia propia antes de habilitarse. Siguen pendientes aceptación gold por idioma/variante, morfología, sintaxis, detección automática calibrada, segmentación semántica de cláusulas/diálogo, UBA visual completa y paridad Node/browser/Android WebView/Electron/Windows/macOS.
+
 ## ING-015 / RUNTIME-30 — normalización reversible 0.2.0 y pipeline ICU-free — 2026-12-03
 
 Se cerraron tres frentes ejecutables de la ruta Unicode/documento, sin modificar las carpetas de las otras áreas:

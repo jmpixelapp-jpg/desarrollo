@@ -72,9 +72,21 @@ En el snapshot de código `5465c7f35edca362ddadbb8e075eba2a51113b81`:
 - Integración cruzada de Áreas 1–3: [workflow 47151027603](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47151027603) aprobado; builds independientes y suites de Área 1, Área 2, Área 3 e integración con 5.423 pruebas, 0 fallos.
 - La ejecución de adquisición/entrenamiento [47147924209](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47147924209) terminó con éxito y pasó sus verificaciones de cobertura, manifiesto, lector, auditoría de calidad, hash reproducido y privacidad.
 
-Los commits posteriores de esta tanda solo ajustaron documentación de la matriz principal; no cambiaron el código ni los datos que se validaron en ese snapshot.
+Desde ese snapshot se añadió un evaluador interno holdout para los perfiles n-gramas y un scorer multilenguaje optimizado; por ello, los resultados nuevos de código se documentan abajo y no se atribuyen al snapshot anterior.
 
-## 6. Contadores y reglas de interpretación
+## 6. Evaluación interna holdout y optimización — corte 2026-12-03
+
+El commit [16ab022c47caad45900da5c5308f11854a0c04f6](https://github.com/jmpixelapp-jpg/desarrollo/commit/16ab022c47caad45900da5c5308f11854a0c04f6) incorporó un holdout opcional del 20% para la ejecución ampliada. La selección es determinista por SHA-256 del texto exacto: copias idénticas quedan en la misma partición incluso si tienen etiquetas distintas. El perfil se entrena con el complemento y una segunda lectura verificada mide top-1, top-3 y macro top-1 global y por idioma. Los textos se procesan en memoria; los informes solo contienen agregados.
+
+El resultado marca `independentGoldValidation: false` y `languageAssignmentCount: 0`: el holdout proviene del mismo manifiesto `train-only`, no de un corpus gold externo o adjudicado, y no asigna automáticamente idiomas al runtime. Si un idioma queda sin registros puntuables, el workflow falla la puerta de cobertura.
+
+El commit [203d4aec384d120b5d5570f384f27d19cf62788f](https://github.com/jmpixelapp-jpg/desarrollo/commit/203d4aec384d120b5d5570f384f27d19cf62788f) optimizó el scoring al reutilizar hashes de n-gramas entre perfiles que producen exactamente la misma normalización Unicode. El resultado de CI:
+- Área 1: [47154139365](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47154139365), **1.958/1.958 pruebas**, 0 fallos; type-check, build y benchmark aprobados.
+- Integración cruzada: [47154139360](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47154139360), **5.426/5.426 pruebas**, 0 fallos (Área 1: 1.958; Área 2: 1.142; Área 3: 2.303; integración: 23).
+
+La primera ejecución con el scorer anterior, [47153245883](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47153245883), no había cerrado el paso de entrenamiento/evaluación al revisar el estado. Esta actualización dispara una repetición con el scorer optimizado; no se publicará una precisión hasta que la ejecución real complete la adquisición, auditoría, lectura, holdout y evaluación de los 30 idiomas.
+
+## 7. Contadores de corpus y reglas de interpretación
 
 | Indicador | Estado acreditado |
 |---|---|

@@ -252,7 +252,7 @@ Se incorporó `npm run prepare:and-train:external-profiles --prefix 1 -- --langu
 
 ## DATA-142 — telemetría de adquisición por página
 
-El importador ahora emite progreso seguro al terminar cada página (idioma, licencia, página y contadores); no registra transcripciones, IDs ni URLs de consulta. La telemetría llega al CLI, preparación privada, pipeline completo y job DATA-138. Prueba de privacidad incluida. Guía: [DATA-142](docs/DATA_142_TATOEBA_PAGE_PROGRESS_TELEMETRY.md). CI pendiente.
+El importador ahora emite progreso seguro al terminar cada página (idioma, licencia, página y contadores); no registra transcripciones, IDs ni URLs de consulta. La telemetría llega al CLI, preparación privada, pipeline completo y job DATA-138. Prueba de privacidad incluida. Guía: [DATA-142](docs/DATA_142_TATOEBA_PAGE_PROGRESS_TELEMETRY.md). CI Área 1: **1.759/1.759 PASS**, 0 fallos.
 
 ## DATA-141 — límites de espera del proveedor Tatoeba
 

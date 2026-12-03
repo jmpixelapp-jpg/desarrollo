@@ -360,6 +360,9 @@ async function readValidatedJsonl(filePath, language, options, kind) {
     seenIds.add(record.sourceSentenceId);
     seenHashes.add(record.textSha256);
     records.push(Object.freeze(record));
+    if (records.length > options.maxPerLanguage) {
+      throw new Error("El archivo privado " + kind + " supera el máximo de registros por idioma.");
+    }
   }
   return records;
 }
@@ -625,16 +628,31 @@ export async function runAcquisition(options, dependencies = {}) {
     const existingFinal = options.resume
       ? await readValidatedJsonl(filePath, language, options, "final")
       : null;
-    const existingPartial = options.resume
+    let existingPartial = options.resume
       ? await readValidatedJsonl(partialPath, language, options, "checkpoint")
       : null;
     if (existingFinal && existingPartial) {
-      throw new Error("Hay un archivo final y un checkpoint simultáneamente para " + language.base + "; no se reanudará un estado ambiguo.");
+      const sameSnapshot = existingFinal.length === existingPartial.length &&
+        existingFinal.every((record, index) =>
+          record.sourceSentenceId === existingPartial[index].sourceSentenceId &&
+          record.textSha256 === existingPartial[index].textSha256
+        );
+      if (!sameSnapshot) {
+        throw new Error("Hay un archivo final y un checkpoint distinto para " + language.base + "; no se reanudará un estado ambiguo.");
+      }
+      // A crash may occur after the final rename but before checkpoint cleanup.
+      await rm(partialPath, { force: true });
+      existingPartial = null;
     }
+    const alreadyCompletedEmpty = options.resume &&
+      resumeState.completedLanguages.includes(language.base) &&
+      !existingFinal && !existingPartial;
 
     const result = existingFinal
       ? { records: existingFinal, skipped: {}, errors: [], pageCount: 0 }
-      : await collectLanguage(language, options, {
+      : alreadyCompletedEmpty
+        ? { records: [], skipped: {}, errors: [], pageCount: 0 }
+        : await collectLanguage(language, options, {
         ...dependencies,
         capturedAt,
         retryBudget,
@@ -662,10 +680,6 @@ export async function runAcquisition(options, dependencies = {}) {
         file: filename,
         fileSha256: createHash("sha256").update(finalContent).digest("hex")
       });
-      if (!resumeState.completedLanguages.includes(language.base)) {
-        resumeState.completedLanguages.push(language.base);
-        await atomicWrite(resumeStatePath, JSON.stringify(resumeState, null, 2) + "\n", true);
-      }
     } else if (!isCompleteForLanguage && result.records.length > 0) {
       const checkpointContent = await readFile(partialPath);
       partialFileSummaries.push({
@@ -675,6 +689,10 @@ export async function runAcquisition(options, dependencies = {}) {
         file: partialFilename,
         fileSha256: createHash("sha256").update(checkpointContent).digest("hex")
       });
+    }
+    if (isCompleteForLanguage && !resumeState.completedLanguages.includes(language.base)) {
+      resumeState.completedLanguages.push(language.base);
+      await atomicWrite(resumeStatePath, JSON.stringify(resumeState, null, 2) + "\n", true);
     }
 
     const languageSummary = {

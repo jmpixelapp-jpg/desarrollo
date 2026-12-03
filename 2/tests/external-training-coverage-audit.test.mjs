@@ -18,8 +18,14 @@ test("mide la brecha real entre Tatoeba CC0 y Common Voice v27 para catálogo 30
   assert.equal(commonVoice.importStatus, "awaiting-local-data-collective-download");
   assert.equal(commonVoice.acceptedDocuments, 0);
   assert.equal(commonVoice.representedLanguages, 0);
-  assert.equal(commonVoice.missingLanguages, 30);
-  assert.equal(commonVoice.missingTags, 97);
+  assert.equal(commonVoice.missingLanguageCount, 30);
+  assert.equal(commonVoice.missingTagCount, 97);
+  assert.equal(commonVoice.missingBaseLanguages.length, 30);
+  assert.equal(commonVoice.missingTargetTags.length, 97);
+  assert.equal(report.summary.all30LanguageExternalCoverage, false);
+  assert.equal(report.summary.readinessStatus, "incomplete");
+  assert.ok(report.summary.sourcesNeedingCoverage.includes("tatoeba-cc0"));
+  assert.ok(report.summary.sourcesNeedingCoverage.includes("mozilla-common-voice"));
   assert.equal(report.policy.externalSourcesTrainingOnly, true);
   assert.equal(report.policy.externalTextMergedIntoOriginalWrittenCorpus, false);
   assert.equal(report.privacy.sourceTextIncluded, false);
@@ -27,7 +33,7 @@ test("mide la brecha real entre Tatoeba CC0 y Common Voice v27 para catálogo 30
   assert.equal(report.privacy.sourceHashesIncluded, false);
 });
 
-test("rejects a corrupted receipt with overlapping language categories", async () => {
+test("the Tatoeba receipt partitions all 30 base languages without overlap", async () => {
   const realReport = await auditExternalTrainingCoverage({ writeReport: false });
   const tatoeba = realReport.sources.find(item => item.datasetId === "tatoeba-cc0");
   assert.equal(new Set([

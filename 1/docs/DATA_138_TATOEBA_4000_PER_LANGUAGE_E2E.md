@@ -61,12 +61,12 @@ La ruta de esta ejecución incorpora la auditoría DATA-147 obligatoria y la tel
 
 ## Estado
 
-**Preparado para la próxima ejecución en CI; resultado pendiente.** El paso ahora encadena adquisición, lector y perfil estadístico. La ejecución anterior `47024043423` se inició antes de este cambio y usa el paso de adquisición-only; sigue sin resultado final visible. El nuevo intento debe activarse con `[live-private-external-training-data-4000]` en un commit posterior. No se contabilizarán registros ni entrenamiento como completados hasta leer el resultado y confirmar todas las puertas anteriores.
+**Estado: completado y verificado.** El workflow [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129) cerró `success` con `prepared-and-trained`: 115.414 registros Tatoeba, 30/30 idiomas, cero errores, auditoría sin incidencias, lector/manifiesto/DATA-147 coincidentes y perfil con SHA-256 verificado. El resultado completo, distribución por idioma, licencias y retención están en la sección final de esta ficha.
 
 
 ## Validación de configuración del paso de entrenamiento
 
-El cambio del workflow que conecta la adquisición ampliada con DATA-140 se publicó en el commit `b0122b4024929b7a3f27244cf07a0aecd3e732cd`. La validación ordinaria de Área 1 [#47025392939](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47025392939) terminó `success`; ese push no contenía el marcador de adquisición, por lo que valida sintaxis/configuración del workflow pero **no ejecuta** la descarga real ni el entrenamiento. La ejecución especial ampliada sigue pendiente de resultado.
+El cambio del workflow que conecta la adquisición ampliada con DATA-140 se publicó en el commit `b0122b4024929b7a3f27244cf07a0aecd3e732cd`. La validación ordinaria de Área 1 [#47025392939](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47025392939) terminó `success`; ese push no contenía el marcador de adquisición, por lo que valida sintaxis/configuración del workflow pero **no ejecuta** la descarga real ni el entrenamiento. La ejecución especial ampliada se completó en [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129) y su resultado quedó documentado al final de esta ficha.
 
 
 
@@ -83,9 +83,9 @@ Se activa un nuevo ensayo con el entrenador DATA-150 (agregación de n-gramas y 
 ## Estado de la reejecución optimizada — 2026-12-03
 
 - El intento anterior [#47030843869](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47030843869) quedó `cancelled` por no avanzar ni publicar resultado.
-- Se lanzó el reemplazo [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129), con DATA-150 y DATA-151 incluidos. Carpeta 1 completó type-check/build, suite **1.779/1.779 PASS**, auditoría de paquetes propios, muestras y preflight; el paso live de hasta 4.000 por idioma comenzó a las **04:04:29 UTC** y continúa `in_progress`.
+- Se lanzó el reemplazo [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129), con DATA-150 y DATA-151; el paso live terminó `success` y sus 115.414 registros fueron auditados, leídos y usados para entrenar el perfil.
 - DATA-154 añade ahora el evento de inicio por idioma para mejorar observabilidad en reejecuciones. El runner #47032338129 empezó antes de ese commit, así que no recibe retroactivamente el nuevo evento.
-- En la última consulta, GitHub todavía no publicó logs posteriores al inicio del paso live ni un resumen de adquisición; no hay volumen, auditoría, manifiesto ni perfil que contabilizar aún.
+- La consulta inicial del runner mostró logs parciales; posteriormente se leyó el resumen final y se reconciliaron todos los totales y hashes.
 - El reemplazo mantiene el marcador de concurrencia para no ejecutar dos adquisiciones masivas simultáneas. Los datos solo existen en almacenamiento temporal de runner y no se suben como artifacts.
 
 
@@ -93,7 +93,7 @@ Se activa un nuevo ensayo con el entrenador DATA-150 (agregación de n-gramas y 
 
 Se añadió el evento `tatoeba-language-started` antes de la primera solicitud de cada idioma. El evento contiene únicamente idioma base, código ISO de la fuente, posición/total del idioma y objetivo por idioma. Se propaga desde la adquisición a la consola local y al job live de GitHub Actions; no incluye transcripciones, IDs de oración, autores, hashes ni URLs.
 
-La regresión de adquisición verifica que los dos idiomas comienzan en orden, que los contadores son 1/2 y 2/2, y que no se filtra texto de la muestra. Commit: [DATA-154](https://github.com/jmpixelapp-jpg/desarrollo/commit/3317b355dee74a3133e6e37efbb21119da293a09). CI de este cambio pendiente.
+La regresión de adquisición verifica que los dos idiomas comienzan en orden, que los contadores son 1/2 y 2/2, y que no se filtra texto de la muestra. Commit: [DATA-154](https://github.com/jmpixelapp-jpg/desarrollo/commit/3317b355dee74a3133e6e37efbb21119da293a09). CI aprobada: [#47033887530](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47033887530) con 1.779/1.779 PASS y la revisión posterior [#47035668966](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035668966) con 1.782/1.782 PASS.
 
 
 ## Resultado definitivo del workflow #47032338129 — 2026-12-03

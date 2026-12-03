@@ -1,6 +1,16 @@
 # Bitácora de desarrollo — Carpeta 2
 
 Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva se añade por cada tanda significativa y cada conjunto de cambios.
+## 2026-12-02 — DATA-92: suplemento de 97 diarios originales en 30 idiomas y 97 tags
+
+- **Contenido:** 97 diarios de dos párrafos, compuestos directamente para 30 tags base y 67 regionales. Tema: registro de intercambio comunitario de semillas y preservación explícita de datos que requieren confirmación.
+- **Separación:** nuevo dataset `AREA2-DATA92-ORIGINAL-DIARY-SUPPLEMENT`; no modifica los 1.940 escritos DATA-30 ni sus agregados.
+- **Archivos:** `data/original-written-supplement-30/written-diary-supplement-30-data92.jsonl`, `registry.json`, `scripts/prepare-original-diary-supplement-30.mjs`, `tests/original-diary-supplement-30.test.mjs` y comando de paquete.
+- **Controles:** 97 tags únicos, 97 IDs y textos únicos, comparación exacta contra los 1.940 textos base, dos párrafos por texto, procedencia AI-original/no-gold, `acquireSourceText` por documento, estado completo y ausencia de superficies/IDs en el informe.
+- **Validación:** CI integral en ejecución al registrar esta entrada; no se publica aún un total procesado ni cobertura completa hasta contar con resultado.
+- **Siguiente:** corregir cualquier fallo, obtener el resumen agregado del preparador y documentar la medición, manteniendo separado el suplemento.
+
+---
 ## 2026-12-02 — DATA-91: ampliación japonesa y CI integral
 
 - **Fuente:** 40 escritos japoneses propios (`ja`, `ja-JP`); split FNV-1a por `documentId`: 29 train / 11 holdout.

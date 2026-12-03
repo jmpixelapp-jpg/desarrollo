@@ -835,6 +835,33 @@ test("processLanguageDocument une términos vietnamitas multisilábicos con léx
   assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), text);
 });
 
+test("processLanguageDocument usa segmentación léxica propia predeterminada en las 27 bases con espacios sin ICU", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor);
+  const whitespaceBasedSamples = samples.filter(sample => !["zh", "ja", "th"].includes(sample.tag));
+  assert.equal(whitespaceBasedSamples.length, 27);
+  try {
+    Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
+    for (const sample of whitespaceBasedSamples) {
+      const result = run(sample);
+      assert.equal(result.status, "complete", sample.tag + ": " + result.error?.message);
+      assert.equal(result.segmentation.word.status, "complete", sample.tag + ": word");
+      assert.equal(result.segmentation.word.segmenter, "project-owned", sample.tag + ": default word engine");
+      assert.equal(result.segmentation.grapheme.segmenter, "project-owned", sample.tag + ": grapheme engine");
+      assert.equal(result.segmentation.sentence.segmenter, "project-owned", sample.tag + ": sentence engine");
+      assert.equal(result.source.reconstructionExact, true, sample.tag + ": canonical reconstruction");
+      assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), sample.text,
+        sample.tag + ": no character loss");
+      for (const piece of result.segmentation.word.segments) {
+        assert.equal(piece.text, sample.text.slice(piece.startUtf16, piece.endUtf16),
+          sample.tag + ": absolute UTF-16 span");
+      }
+    }
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
+  }
+});
+
 test("processLanguageDocument ejecuta las 30 bases con motores propios sin Intl.Segmenter", () => {
   // These synthetic entries exercise API plumbing only; they are not native-speaker
   // approvals, gold lexicons, or evidence of segmentation quality.

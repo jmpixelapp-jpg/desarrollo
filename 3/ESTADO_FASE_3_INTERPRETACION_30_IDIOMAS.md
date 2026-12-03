@@ -206,3 +206,8 @@ Las reglas producen únicamente candidatos. No constituyen cobertura gramatical 
 Se sustituyeron los límites de palabra ASCII de la detección de conectores por límites explícitos de letras y marcas Unicode. La corrección evita perder conectores italianos acentuados al final, como «perché», y aplica la misma frontera en conectores pospuestos y antepuestos. Se incorporan pruebas de subordinación italiana en ambas posiciones, verificación de offsets literales y un caso negativo para impedir coincidencias dentro de palabras mayores.
 
 La ampliación no convierte la regla en un analizador sintáctico italiano general: sigue exigiendo candidatos predicativos reconocidos a ambos lados, puntuación en subordinación antepuesta y conectores del inventario cerrado. La evaluación de esta revisión queda sujeta a la ejecución integral de CI.
+
+
+### Corrección complementaria 0.23.1 — infinitivos modales alemanes
+
+La regresión de CI identificó que ciertos infinitivos alemanes incluidos tanto en el inventario verbal como en el inventario de infinitivos (por ejemplo, «kommen») podían duplicarse como candidatos finitos dentro de una construcción modal. Se ajustó la clasificación para no volver a emitir el infinitivo como verbo finito cuando sigue a un modal reconocido, directamente o tras la partícula negativa admitida. La prueba exige un único candidato auxiliar modal y conserva el infinitivo como predicado de la construcción. La corrección queda pendiente de la siguiente CI integral.

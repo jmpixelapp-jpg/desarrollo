@@ -146,7 +146,35 @@
     "fullAcquireSourceTextPassRequired": true,
     "sourceTextAndSurfacesExcludedFromReport": true,
     "ciValidation": {
-      "status": "pending"
+      "status": "success",
+      "workflowRunId": 47055885876,
+      "completeDocuments": 97,
+      "partialDocuments": 0,
+      "scriptMismatches": 0,
+      "directionMismatches": 0,
+      "priorDocumentsDeduplicated": 2959,
+      "area2Suite": {
+        "workflowRunId": 47055885876,
+        "tests": 1117,
+        "passed": 1117,
+        "failed": 0
+      },
+      "area3Suite": {
+        "workflowRunId": 47055885876,
+        "tests": 2303,
+        "passed": 2303,
+        "failed": 0
+      },
+      "area2To3Integration": {
+        "workflowRunId": 47055885876,
+        "tests": 16,
+        "passed": 16,
+        "failed": 0
+      },
+      "crossAreaIntegration": {
+        "workflowRunId": 47055885927,
+        "status": "success"
+      }
     }
   },
   "gateEffect": "none",
@@ -154,5 +182,16 @@
   "corpusFiles": [
     "data/original-written-soundscape-supplement-30/soundscape-supplement-data106.jsonl"
   ],
-  "corpusShardCount": 1
+  "corpusShardCount": 1,
+  "acquisitionSignals": {
+    "codePoints": 46337,
+    "graphemeClusters": 44254,
+    "textUnits": 14854,
+    "unresolvedGraphemes": 2011,
+    "unresolvedByLanguage": {
+      "zh": 1214,
+      "ja": 244,
+      "th": 553
+    }
+  }
 }

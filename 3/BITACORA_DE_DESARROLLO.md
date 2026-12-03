@@ -2272,3 +2272,13 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se registró el límite real: 30 idiomas analizados superficialmente; interpretación proposicional disponible solo para en/es/fr/pt; 26 abstenciones.
 - Se identificaron tres hallazgos para revisión, incluido `nunca tinha` en portugués, cuyo alcance/aspecto requiere evaluación más fina.
 - Documento: `docs/AUDITORIA_DE_COBERTURA_MUESTRAS_30_IDIOMAS_2026-12-03.md`.
+
+
+### 2026-12-03 — interpretación conservadora de perfecto compuesto portugués
+
+- Se revisó el hallazgo `nunca tinha` de la muestra de auditoría y se identificó un falso enlace posible: `tinha` podía tratarse como verbo léxico aunque funcionara como auxiliar de una forma participial posterior.
+- Se añadieron listas cerradas iniciales de auxiliares de `ter` y participios. En la secuencia negativa + auxiliar + participio reconocido, el intérprete ahora se abstiene con estado ambiguo, polaridad no resuelta y sin evidencia de predicado seleccionada.
+- La abstención no equivale a resolver el perfecto compuesto: aspecto, estructura verbal y alcance permanecen pendientes de análisis y validación lingüística.
+- Se incorporaron tres regresiones sintéticas y se incrementó el contrato del intérprete a 0.20.0.
+- En paralelo, la comparación de checkpoints narrativos clona y congela evidencia; el puente de marcos verifica mediante test que la evidencia de participantes no comparte referencias mutables con la entrada.
+- Cambios publicados en la rama `area3/verb-frame-bridge-30-language-regression`. La CI del nuevo HEAD sigue pendiente; la ejecución aprobada #4616 valida únicamente el commit anterior.

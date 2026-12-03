@@ -3154,3 +3154,10 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Mantener correferencia e identidad sin confirmar y roles semánticos sin evaluar.
 - [x] Añadir prueba de integración de pronombre, personaje y participante de diálogo.
 - [ ] Confirmar CI del HEAD que contiene esta ampliación.
+
+
+### Corrección del fallo de type-check en puentes pronominales
+
+- [x] Identificar errores TS en CI #4559: campos de salida pronominales sin variables/calls declaradas.
+- [x] Completar entradas opcionales y ejecución de los puentes pronominales de evento y diálogo.
+- [ ] Confirmar type-check y pruebas completas en CI #4560 o posterior.

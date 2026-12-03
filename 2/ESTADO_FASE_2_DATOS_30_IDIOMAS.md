@@ -1,3 +1,50 @@
+# Corte activo DATA-110 — 3 de diciembre de 2026
+
+## DATA-110: 30 escritos nuevos adquiridos y trazados
+
+PR #109, rama `area2/data110-clean-main-integration`. Lote de 30 escritos originales asistidos por IA, uno por idioma base, redactados directamente en cada idioma y sin semilla traducida común.
+
+- `acquireSourceText`: 30/30 completos, 0 parciales, 0 discrepancias script/dirección; 30 IDs de documento/fuente y 30 textos únicos.
+- Inventario global auditado antes/después: 2.989 → 3.019 documentos únicos.
+- 24.854 puntos de código, 23.706 grafemas, 8.074 unidades; 900 grafemas no resueltos (zh 230, ja 232, th 438).
+- SHA-256 del JSONL: `f4d37ad196301d2e1fda42ab256e55ae0b879608a863176c8a3e772742ba1c81`, 59.670 bytes.
+- Preflight de contenido: tres párrafos por escrito, estructura e integridad 30/30. No son textos humanos certificados, ni gold, ni revisados por hablantes nativos.
+
+## DATA-110: ampliación CJK y cola automática
+
+- Cohorte CJK: 418 documentos (zh 284, ja 67, th 67), 339 train / 79 holdout.
+- Residuos: 9.043 tramos y 47.024 grafemas; offsets de origen 0 mismatches; ICU uncovered 0. Son señales de segmentación, no errores lingüísticos confirmados.
+- Candidatos elegibles por canal: 47 n-gramas (zh 3, ja 12, th 32) y 185 segmentos completos ICU (zh 148, ja 12, th 25).
+- Cola generada en ejecución estándar del minero: 194 superficies únicas, 38 coincidencias entre canales, 0 inserciones aprobadas al léxico. Revisión nativa/manual obligatoria.
+- El comando `mine:cjk-residual-candidates` ahora produce tanto `cjk-residual-ngram-candidates.json` como `cjk-residual-candidate-review-queue.json`.
+
+## CI confirmada sobre el código de PR #109
+
+- Área 2→3 run #47145556109: **success** — Área 2 1.144/1.144, Área 3 2.303/2.303, integración 2→3 16/16.
+- Transversal run #47145556070: **success** — Área 1 1.953/1.953, Área 2 1.144/1.144, Área 3 2.303/2.303, integración 23/23.
+- La CI ejecutó la minería y la generación de la cola; la prueba de adquisición verificó hash, integridad y deduplicación global.
+
+## Fuentes externas: no confundir catálogo con importación
+
+- Tatoeba CC0: 86.952 frases, 20/30 idiomas; 5 perfiles provisionales entrenados, 15 de volumen bajo y 10 ausentes. Holdout de perfil de caracteres: 8.658 evaluados, 8.492 correctos Top-1 (98,0827 %); no mide semántica ni calidad literaria.
+- Common Voice v27.0: la versión se publicó el 18-09-2026 y el proveedor informa 295 idiomas; el catálogo del proyecto lista 27/30 idiomas base y 29/97 tags, pero la importación local sigue en **0 paquetes / 0 archivos / 0 frases / 0 modelos**. Descarga autorizada y attestation CC0 por locale pendientes.
+- Recibo: `reports/data110-external-training-gap-summary.json`.
+
+## Desglose de recursos requeridos por las puertas
+
+Auditor de Área 1 #47147924209: 30 paquetes, 97 tags y 1.358 pares familia/variante requeridos; 60 declarados y con integridad verificada, 0 aprobados por revisión, 1.298 faltantes/no verificados y 1.358 no aprobados. Esta auditoría explica por qué las puertas permanecen 0/30; no se debe confundir con los 30/30 documentos adquiridos por DATA-110.
+
+La preparación privada Tatoeba de hasta 4.000 registros por idioma sigue en curso y no tiene recibo final al corte. Se mantiene en RUNNER_TEMP, fuera del repositorio.
+
+## Puertas y orden de fases
+
+`G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30` permanecen sin cambios. La adquisición técnica de DATA-110 no certifica naturalidad humana ni cubre las 67 variantes regionales. DATA-30 principal y runtime de producto permanecen intactos. No iniciar interpretación de producto/Fase 3 hasta cumplir los criterios vinculantes de Fase 2 y documentar sus gates.
+
+---
+
+
+
+La comprobación final de CI incluye la regresión exacta de la cola: 194 candidatos únicos, 38 coincidencias entre canales, 0 inserciones y revisión nativa pendiente. Ambos workflows sobre el HEAD `400be9ab6705f8ec91c3585e29fdd2076ca20f35` terminaron success.
 
 ## DATA-107 — 30 notas originales base adquiridas en main (3 de diciembre de 2026)
 

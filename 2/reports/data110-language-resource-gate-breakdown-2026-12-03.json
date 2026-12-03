@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA110-LANGUAGE-RESOURCE-GATE-BREAKDOWN",
+  "generatedOn": "2026-12-03",
+  "evidence": {
+    "workflowRunId": 47147924209,
+    "repositoryBranch": "main",
+    "source": "1/scripts/audit-own-language-packages.mjs",
+    "privateExternalPreparationRunId": 47147924209,
+    "privateExternalPreparationState": "in_progress_at_snapshot",
+    "privateExternalFinalReceiptAvailable": false
+  },
+  "catalog": {
+    "packageCount": 30,
+    "scopedPackageCount": 30,
+    "targetVariantCount": 97,
+    "requiredFamilyCountPerVariant": 14,
+    "requiredFamilyVariantPairCount": 1358
+  },
+  "resourcePairs": {
+    "declared": 60,
+    "integrityVerified": 60,
+    "reviewApproved": 0,
+    "missing": 1298,
+    "unverified": 1298,
+    "unapproved": 1358,
+    "rejectedReviewResourceIds": 0
+  },
+  "gates": {
+    "G_DATA_30": {
+      "completedBaseLanguages": 0,
+      "totalBaseLanguages": 30,
+      "status": "blocked"
+    },
+    "G_EXTRACT_30": {
+      "completedBaseLanguages": 0,
+      "totalBaseLanguages": 30,
+      "status": "blocked"
+    }
+  },
+  "interpretation": "DATA-110 acquisition 30/30 is a separate lot-level technical result; it does not approve any language-family package and does not close either project gate.",
+  "caveats": [
+    "Integrity verified is not the same as human/native review approval.",
+    "The one-time live Tatoeba preparation up to 4,000 records per language has not produced a final receipt yet.",
+    "Private temporary runner data must not be copied into the repository or counted until the workflow emits its final receipt.",
+    "The gate counters remain unchanged."
+  ],
+  "privacy": {
+    "sourceTextIncluded": false,
+    "resourceIdsIncluded": false,
+    "privateRunnerDataIncluded": false,
+    "hashesIncluded": false
+  },
+  "gateEffect": "none",
+  "productRuntimeEffect": "none"
+}

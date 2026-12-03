@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA110-CJK-REVIEW-QUEUE-CI",
+  "generatedOn": "2026-12-03",
+  "validatedHead": "400be9ab6705f8ec91c3585e29fdd2076ca20f35",
+  "workflowRunId": 47148550607,
+  "status": "passed",
+  "inventory": {
+    "sourceDocuments": 418,
+    "documentsByLanguage": {
+      "zh": 284,
+      "ja": 67,
+      "th": 67
+    },
+    "trainDocuments": 339,
+    "holdoutDocuments": 79
+  },
+  "candidateEvidence": {
+    "exactBoundaryNgram": {
+      "zh": 3,
+      "ja": 12,
+      "th": 32,
+      "total": 47
+    },
+    "icuWholeWord": {
+      "zh": 148,
+      "ja": 12,
+      "th": 25,
+      "total": 185
+    }
+  },
+  "reviewQueue": {
+    "uniqueCandidates": 194,
+    "crossChannelOverlaps": 38,
+    "approvedLexiconInsertions": 0
+  },
+  "safety": {
+    "automaticLexiconInsertion": false,
+    "manualLinguisticReviewRequired": true,
+    "documentLevelHoldout": true,
+    "sourceTextIncluded": false,
+    "sourcePassagesIncluded": false,
+    "sourceFilePathsIncluded": false,
+    "documentIdsIncluded": false,
+    "sourceIdsIncluded": false,
+    "privacySafeQueue": true
+  },
+  "interpretation": "not-started",
+  "gateEffect": "none",
+  "regressionAssertions": {
+    "uniqueCandidatesAcrossLanguages": 194,
+    "crossChannelOverlaps": 38,
+    "approvedLexiconInsertions": 0,
+    "candidateReviewStatus": "pending-native-linguistic-review"
+  }
+}

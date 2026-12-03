@@ -1,4 +1,5 @@
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
@@ -321,4 +322,34 @@ test("rechaza una vista cuyo ArrayBuffer ya fue desconectado", async () => {
   ));
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "invalid-lexicon-asset-bytes");
+});
+
+
+test("el cargador rechaza SharedArrayBuffer de otro realm sin depender de instanceof", async () => {
+  const signedBytes = jsonl(lexiconRows());
+  const foreignSharedBuffer = runInNewContext("new SharedArrayBuffer(" + signedBytes.byteLength + ")");
+  const sharedView = new Uint8Array(foreignSharedBuffer);
+  sharedView.set(signedBytes);
+  const item = resource("de-DE", signedBytes);
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([item]),
+    [{ resourceId: item.resourceId, bytes: sharedView }]
+  ));
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "invalid-lexicon-asset-bytes");
+});
+
+test("el cargador acepta una vista Uint8Array válida de otro realm", async () => {
+  const signedBytes = jsonl(lexiconRows());
+  const foreignView = runInNewContext(
+    "new Uint8Array([" + Array.from(signedBytes).join(",") + "])"
+  );
+  const item = resource("de-DE", signedBytes);
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([item]),
+    [{ resourceId: item.resourceId, bytes: foreignView }]
+  ));
+  assert.equal(result.status, "loaded");
+  assert.equal(result.entryCount, 16);
+  assert.equal(result.resourceIntegrity[0].actualSha256, item.sha256);
 });

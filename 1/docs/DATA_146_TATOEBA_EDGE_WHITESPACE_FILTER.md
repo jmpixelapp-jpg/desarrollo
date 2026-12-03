@@ -29,3 +29,6 @@ Después de CI, repetir el flujo DATA-138 con el filtro nuevo: adquisición → 
 ## Evidencia CI
 
 Área 1 [#47029409057](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47029409057): `success`, **1.767/1.767 pruebas PASS**, cero fallos. Ese job verificó el filtro y los cuatro casos de espacio periférico con los fixtures de cadenas escapadas. La versión del fixture que genera tabulación/salto de línea mediante `String.fromCharCode` también terminó en Área 1 [#47029495409](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47029495409), `success`, **1.767/1.767 pruebas PASS**. La integración cruzada [#47029495383](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47029495383) falló únicamente en Carpeta 3, test 629 de clasificación de conectores temporales en español/portugués; los builds de las tres carpetas, suites de Carpetas 1/2 y la integración real entre áreas pasaron.
+
+
+La regresión de ingestión contada y el control del auditor frente a hashes recalculados quedaron validados en Área 1 [#47030325941](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47030325941): `success`, **1.769/1.769 pruebas PASS**, cero fallos. La integración cruzada [#47030325885](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47030325885) seguía en ejecución al registrar este resultado.

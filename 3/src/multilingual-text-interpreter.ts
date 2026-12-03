@@ -164,7 +164,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
      sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
      modalityEvidence:evidence(snapshot,current.start,current.end),
      predicateEvidence:evidence(snapshot,modalPredicate.start,modalPredicate.end),
-     ...(interveningNegation?{negationEvidence:evidence(snapshot,interveningNegation.start,interveningNegation.end)}:frenchModalNegation&&tokens[i-1]?{negationEvidence:evidence(snapshot,tokens[i-1].start,tokens[i-1].end)}:{}),
+     ...(interveningNegation?{negationEvidence:evidence(snapshot,interveningNegation.start,interveningNegation.end)}:frenchModalNegation&&tokens[i-1]?{negationEvidence:evidence(snapshot,tokens[i-1]!.start,tokens[i-1]!.end)}:{}),
      force:"unresolved",candidateReadings:Object.freeze([...modalReadings]),status:"supported",
      ruleId:"MODAL_AUXILIARY_PLUS_INFINITIVE_V1",
      explanation:"Se reconoce una construcción modal formada por un auxiliar modal y un infinitivo enumerado, inmediato o separado por una única pista negativa admitida. La fuerza exacta permanece sin resolver.",

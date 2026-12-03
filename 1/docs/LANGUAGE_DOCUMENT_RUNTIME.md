@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.4
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.5
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
@@ -521,3 +521,23 @@ El runtime utiliza ahora `normalizeUnicodeCanonical` para las formas NFC/NFD y `
 La batería `NormalizationTest.txt` recorre sus 20.171 filas con diez comprobaciones NFC/NFD por fila (**201.710 aserciones normativas**). El motor reversible avanza a **0.3.0** y sus offsets se siguen calculando por grafema. Los mapas históricos 0.1.0/0.2.0 solo se restauran tras cotejar el texto y los límites con el normalizador actual; cualquier discrepancia se rechaza.
 
 El entrenador y el scorer de n-grama comparten el plegado Unicode 18.0.0 y el esquema de perfil **1.1.0**; los artefactos 1.0.0 no se tratan como equivalentes. Esto fija normalización y plegado, no toda la paridad de hosts ni la aceptación lingüística gold.
+
+
+## Runtime público 0.6.5 — fronteras de entrada seguras
+
+El motor público pasa a **0.6.5** porque ahora encapsula excepciones inesperadas de los objetos de entrada dentro de los contratos de resultado. Se conserva el esquema de respuesta 1.0.0 y los errores públicos usan mensajes genéricos; nunca se devuelve el texto original de una excepción.
+
+Las fronteras protegidas son:
+- `processLanguageDocument`: devuelve un rechazo `runtime-processing-failed` con etapa `internal`.
+- `readTextDocument`: devuelve `invalid-input` si un getter/proxy impide inspeccionar el documento.
+- `loadApprovedLanguageLexiconFromPackage`: la API asíncrona devuelve `rejected` y no deja escapar una promesa rechazada inesperadamente.
+- `segmentLanguageText` y `analyzeLanguagePunctuation`: devuelven fallos tipados `invalid-input`.
+- `scoreCharacterNgramProfileEvidence` y `scoreCharacterNgramProfileJsonEvidence`: contienen excepciones en la entrada de los perfiles estadísticos privados.
+
+La evidencia estadística n-grama sigue siendo opcional y separada del flujo obligatorio del documento. Sus puntajes son log-verosimilitudes ortográficas: no son probabilidades, no están calibrados, no producen asignación lingüística y mantienen `language.tag = und`. El normalizador del scorer usa NFC y Full Case Folding propios de Unicode 18.0.0; la advertencia del resultado ya no lo atribuye incorrectamente a los datos del host. La paridad entre Node, navegador, WebView y Electron aún requiere validación independiente.
+
+### Pruebas
+
+Se añadieron regresiones con getters, proxies y accesores anidados que lanzan excepciones en cada frontera. Las pruebas verifican el rechazo tipado y que los mensajes privados de las excepciones no se filtren.
+
+**Versión de motor:** `0.6.5` · **Esquema:** `1.0.0`. Esta versión no declara completada la detección automática ni la aceptación lingüística gold de los 30 idiomas.

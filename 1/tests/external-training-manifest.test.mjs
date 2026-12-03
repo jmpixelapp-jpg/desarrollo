@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -81,6 +81,10 @@ test("prepara un manifiesto solo de metadatos con ambos corpus auditados y refer
     });
     const raw = await readFile(result.manifestPath, "utf8");
     const manifest = JSON.parse(raw);
+    if (process.platform !== "win32") {
+      assert.equal((await stat(dirs.outputDirectory)).mode & 0o777, 0o700);
+      assert.equal((await stat(result.manifestPath)).mode & 0o777, 0o600);
+    }
     assert.equal(manifest.split, "train-only");
     assert.equal(manifest.files.length, 2);
     assert.ok(manifest.files.every((file) => file.purpose === "model-training-only"));

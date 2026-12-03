@@ -66,13 +66,13 @@ test("DATA-107 atraviesa acquireSourceText en 30/30 y deduplica contra DATA-30 y
  }));
 });
 
-test("DATA-107 amplía la minería CJK sin mezclar corpus externos ni activar inserción automática",async()=>{
+test("DATA-107/133 amplían la minería CJK sin mezclar corpus externos ni activar inserción automática",async()=>{
  const report=await runCjkResidualMiner({writeReport:false});
  assert.equal(report.sourceDocumentCount,428);
  const byLanguage=Object.fromEntries(report.languages.map(item=>[item.language,item]));
  assert.equal(byLanguage.zh.documents,292);
  assert.equal(byLanguage.ja.documents,68);
- assert.equal(byLanguage.th.documents,66);
+ assert.equal(byLanguage.th.documents,68);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-water-infrastructure-fieldnotes-30/water-infrastructure-fieldnotes-data107.jsonl"),true);
  assert.equal(report.policy.automaticLexiconInsertion,false);
  assert.equal(report.policy.manualReviewRequired,true);

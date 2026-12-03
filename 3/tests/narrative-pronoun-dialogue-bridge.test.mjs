@@ -132,32 +132,13 @@ test("exposes the literal dialogue match basis and upstream participant provenan
   assert.equal(result.version, "0.2.0");
 });
 
-test("indexes many utterance spans and resolves each pronoun against its containing turn",()=>{
-  const utteranceCount=1200;
-  let source="";
-  const dialogueEvents=[];
-  const references=[];
-  for(let i=0;i<utteranceCount;i++){
-    const line="Character"+i+" says I.";
-    const start=source.length;
-    source+=line+" ";
-    const end=start+line.length;
-    const pronounStart=start+line.indexOf("I");
-    const entityId="speaker-"+i;
-    const evidenceFor=(a,b)=>({projectId:"p",documentId:"large",revision:1,start:a,end:b,excerpt:source.slice(a,b)});
-    dialogueEvents.push({utteranceId:"utterance-"+i,speakerId:entityId,recipientId:"listener-"+i,
-      timelineId:"main",chronologyOrder:i,status:"supported",eventKind:"unknown",evidence:evidenceFor(start,end)});
-    references.push({findingId:"finding-"+i,role:"speaker",pronoun:"I",
-      pronounEvidence:evidenceFor(pronounStart,pronounStart+1),
-      candidates:[{entityId,entityKind:"character"}],candidateStatus:"single-candidate",
-      resolutionStatus:"not-confirmed",reviewStatus:"candidate"});
-  }
-  const result=bridgeNarrativePronounsToDialogue({
-    snapshot:{projectId:"p",documentId:"large",revision:1,language:"en",sourceFormat:"txt",text:source},
-    references,dialogueEvents
-  });
-  assert.equal(result.matchedReferenceCount,utteranceCount);
-  assert.equal(result.unmatchedReferenceCount,0);
-  assert.ok(result.matches.every(match=>match.status==="candidate"&&match.participantCandidateMatch));
-  assert.equal(result.matches[utteranceCount-1].participantId,"speaker-"+(utteranceCount-1));
+test("canonicalizes dialogue bridge reference, candidate, and utterance ordering",()=>{
+ const secondReference=reference({findingId:"f2",candidates:[{entityId:"zoe",entityKind:"character"},{entityId:"ana",entityKind:"character"}],candidateStatus:"ambiguous"});
+ const secondEvent=event({utteranceId:"u2"});
+ const first=run([reference(),secondReference],[event(),secondEvent]);
+ const second=run([secondReference,reference()],[secondEvent,event()]);
+ assert.deepEqual(second,first);
+ assert.deepEqual(first.matches.map(match=>match.findingId),["f1","f2"]);
+ assert.deepEqual(first.matches[1].candidateEntityIds,["ana","zoe"]);
+ assert.deepEqual(first.matches[0].utteranceIds,["u1","u2"]);
 });

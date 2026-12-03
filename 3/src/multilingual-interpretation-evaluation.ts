@@ -1,9 +1,10 @@
 import type { EngineLanguage } from "./contracts.js";
 import { TARGET_CORPUS_LANGUAGES } from "./multilingual-corpus-readiness.js";
 
-export const MULTILINGUAL_INTERPRETATION_EVALUATION_VERSION = "0.3.0";
+export const MULTILINGUAL_INTERPRETATION_EVALUATION_VERSION = "0.3.3";
 export const MAX_MULTILINGUAL_EVALUATION_RECORDS = 5_000;
 export const MAX_MULTILINGUAL_EVALUATION_ANNOTATIONS = 500_000;
+export const MAX_MULTILINGUAL_EVALUATION_UNITS = 500_000;
 
 export type InterpretationFindingStatus = "supported" | "candidate" | "ambiguous" | "insufficient-evidence";
 export type InterpretationUnitStatus = "analyzed" | "abstained";
@@ -125,11 +126,11 @@ function validOffset(start: unknown, end: unknown, length: number): boolean {
 }
 
 function unitKey(recordId: string, language: string, phenomenon: string): string {
-  return recordId + "\u0000" + language + "\u0000" + phenomenon;
+  return JSON.stringify([recordId, language, phenomenon]);
 }
 
 function findingKey(recordId: string, language: string, phenomenon: string, label: string, start: number, end: number): string {
-  return [recordId, language, phenomenon, label, String(start), String(end)].join("\u0000");
+  return JSON.stringify([recordId, language, phenomenon, label, start, end]);
 }
 
 function ratio(numerator: number, denominator: number): number | null {
@@ -155,7 +156,8 @@ export function evaluateMultilingualInterpretation(
     throw new TypeError("records debe contener entre 1 y 5.000 documentos de test.");
   }
   if (!Array.isArray(goldAnnotations) || !Array.isArray(systemFindings) || !Array.isArray(units) ||
-      goldAnnotations.length + systemFindings.length > MAX_MULTILINGUAL_EVALUATION_ANNOTATIONS) {
+      goldAnnotations.length + systemFindings.length > MAX_MULTILINGUAL_EVALUATION_ANNOTATIONS ||
+      units.length > MAX_MULTILINGUAL_EVALUATION_UNITS) {
     throw new TypeError("Las anotaciones, predicciones y unidades deben ser listas dentro del límite.");
   }
 
@@ -185,7 +187,8 @@ export function evaluateMultilingualInterpretation(
         (unit.status !== "analyzed" && unit.status !== "abstained") ||
         (unit.goldReviewStatus !== "adjudicated" && unit.goldReviewStatus !== "pending") ||
         !Array.isArray(unit.goldReviewerReferences) ||
-        new Set(unit.goldReviewerReferences.filter(validText)).size < 2 ||
+        unit.goldReviewerReferences.some((reference: unknown) => !validText(reference)) ||
+        (new Set(unit.goldReviewerReferences).size < 2 || new Set(unit.goldReviewerReferences).size !== unit.goldReviewerReferences.length) ||
         unit.goldAdjudicated !== (unit.goldReviewStatus === "adjudicated") ||
         (unit.status === "abstained" && !validText(unit.abstentionReason))) {
       throw new TypeError("Unidad de evaluación inválida o sin razón explícita de abstención.");
@@ -199,16 +202,24 @@ export function evaluateMultilingualInterpretation(
   const goldIds = new Set<string>();
   const goldCounts = new Map<string, number>();
   for (const gold of goldAnnotations) {
+    if (!gold || typeof gold !== "object") throw new TypeError("Gold inválido: se esperaba un objeto de anotación.");
     const record = recordMap.get(gold.recordId);
     if (!record || !validText(gold.annotationId) || goldIds.has(gold.annotationId) ||
         record.language !== gold.language || !validText(gold.phenomenon) ||
         !validText(gold.label) || !validOffset(gold.start, gold.end, record.textLengthUtf16) ||
         gold.adjudicated !== true || !Array.isArray(gold.reviewerReferences) ||
-        new Set(gold.reviewerReferences.filter(validText)).size < 2 ||
-        !unitMap.has(unitKey(gold.recordId, gold.language, gold.phenomenon))) {
+        gold.reviewerReferences.some((reference: unknown) => !validText(reference)) ||
+        (new Set(gold.reviewerReferences).size < 2 || new Set(gold.reviewerReferences).size !== gold.reviewerReferences.length) ||
+        !unitMap.has(unitKey(gold.recordId, gold.language, gold.phenomenon)) ||
+        unitMap.get(unitKey(gold.recordId, gold.language, gold.phenomenon))!.goldReviewStatus !== "adjudicated") {
       throw new TypeError("Gold inválido: exige test, offsets UTF-16 válidos, doble revisión adjudicada y unidad declarada.");
     }
     goldIds.add(gold.annotationId);
+    const unitReviewers = unitMap.get(unitKey(gold.recordId, gold.language, gold.phenomenon))!.goldReviewerReferences;
+    if (gold.reviewerReferences.length !== unitReviewers.length ||
+        gold.reviewerReferences.some((reference: string) => !unitReviewers.includes(reference))) {
+      throw new TypeError("Los revisores de cada anotación gold deben coincidir exactamente con los revisores adjudicadores de su unidad.");
+    }
     const key = findingKey(gold.recordId, gold.language, gold.phenomenon, gold.label, gold.start, gold.end);
     if (goldKeys.has(key)) throw new TypeError("Anotación gold duplicada.");
     goldKeys.add(key);
@@ -220,10 +231,12 @@ export function evaluateMultilingualInterpretation(
   const predictionKeys = new Set<string>();
   const predictionCounts = new Map<string, { supported: number; candidate: number; ambiguous: number; insufficient: number; truePositive: number; falsePositive: number }>();
   for (const finding of systemFindings) {
+    if (!finding || typeof finding !== "object") throw new TypeError("Predicción inválida: se esperaba un objeto de hallazgo.");
     const record = recordMap.get(finding.recordId);
     if (!record || record.language !== finding.language || !validText(finding.phenomenon) ||
         !validText(finding.label) || !validText(finding.findingId) ||
         !validOffset(finding.start, finding.end, record.textLengthUtf16) ||
+        !["supported", "candidate", "ambiguous", "insufficient-evidence"].includes(finding.status) ||
         !unitMap.has(unitKey(finding.recordId, finding.language, finding.phenomenon))) {
       throw new TypeError("Predicción inválida: documento, idioma, fenómeno, unidad u offsets no coinciden.");
     }
@@ -231,6 +244,7 @@ export function evaluateMultilingualInterpretation(
     predictionIds.add(finding.findingId);
     const group = unitKey(finding.recordId, finding.language, finding.phenomenon);
     const unit = unitMap.get(group)!;
+    if (unit.goldReviewStatus !== "adjudicated") throw new TypeError("No se pueden puntuar predicciones mientras el gold de la unidad siga pendiente.");
     if (unit.status === "abstained") throw new TypeError("Una unidad abstendida no puede incluir predicciones.");
     const counts = predictionCounts.get(group) ?? {
       supported: 0, candidate: 0, ambiguous: 0, insufficient: 0, truePositive: 0, falsePositive: 0
@@ -317,7 +331,8 @@ export function evaluateMultilingualInterpretation(
       recall,
       f1: f1(precision, recall)
     });
-  }).sort((left, right) => left.language.localeCompare(right.language) || left.phenomenon.localeCompare(right.phenomenon));
+  }).sort((left, right) => (left.language < right.language ? -1 : left.language > right.language ? 1 : 0) ||
+    (left.phenomenon < right.phenomenon ? -1 : left.phenomenon > right.phenomenon ? 1 : 0));
 
   const languageCoverage: InterpretationLanguageCoverage[] = TARGET_CORPUS_LANGUAGES.map((language) => {
     const languageMetrics = metrics.filter((metric) => metric.language === language);

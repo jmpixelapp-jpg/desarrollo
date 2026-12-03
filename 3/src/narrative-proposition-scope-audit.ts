@@ -32,13 +32,16 @@ export interface NarrativePropositionScopeAuditReport {
  readonly limitations:readonly string[];
 }
 function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}
+function compareOrdinal(a:string,b:string):number{return a<b?-1:a>b?1:0;}
+const ENGINE_LANGUAGES=new Set(["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta","und"]);
 function sameDocument(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision;}
 function validateEvidence(e:TextEvidence,s:DocumentSnapshot,label:string):void{
  if(!e||e.projectId!==s.projectId||e.documentId!==s.documentId||e.revision!==s.revision||
   !Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||
-  e.end>s.text.length||typeof e.excerpt!=="string"||s.text.slice(e.start,e.end)!==e.excerpt)
+  e.end>s.text.length||splitsSurrogatePair(s.text,e.start)||splitsSurrogatePair(s.text,e.end)||typeof e.excerpt!=="string"||s.text.slice(e.start,e.end)!==e.excerpt)
   throw new RangeError(label+" no coincide exactamente con el snapshot documental.");
 }
+function splitsSurrogatePair(text:string,offset:number):boolean{if(offset<=0||offset>=text.length)return false;const before=text.charCodeAt(offset-1),after=text.charCodeAt(offset);return before>=0xd800&&before<=0xdbff&&after>=0xdc00&&after<=0xdfff;}
 function overlap(a:TextEvidence,b:TextEvidence):boolean{return a.start<b.end&&b.start<a.end;}
 /**
  * Audita anotaciones explícitas de proposiciones, alcance, polaridad y modalidad.
@@ -54,7 +57,7 @@ export function auditNarrativePropositionScopes(input:{
  const snapshots=new Map<string,DocumentSnapshot>();
  for(const s of input.snapshots){
   if(!s||s.projectId!==projectId||!validId(s.documentId)||!Number.isSafeInteger(s.revision)||s.revision<0||
-   typeof s.text!=="string"||snapshots.has(s.documentId))throw new RangeError("Snapshot inválido, duplicado o de otro proyecto.");
+   typeof s.text!=="string"||typeof s.language!=="string"||!ENGINE_LANGUAGES.has(s.language)||snapshots.has(s.documentId))throw new RangeError("Snapshot inválido, duplicado, de otro proyecto o con idioma no admitido.");
   snapshots.set(s.documentId,s);
  }
  const annotationIds=new Set<string>(),readingIds=new Set<string>(),cueIds=new Set<string>();
@@ -69,6 +72,7 @@ export function auditNarrativePropositionScopes(input:{
   if(a.language!==s.language)throw new RangeError("El idioma de la anotación no coincide con el snapshot.");
   validateEvidence(e,s,"propositionEvidence");validateEvidence(a.scopeEvidence,s,"scopeEvidence");
   if(!sameDocument(e,a.scopeEvidence))throw new RangeError("La proposición y su alcance deben pertenecer al mismo snapshot.");
+  if(!overlap(e,a.scopeEvidence))throw new RangeError("El alcance anotado debe solaparse con la evidencia de la proposición.");
   const cues=a.cues.map((c:PropositionCueAnnotation)=>{
    if(!c||!validId(c.cueId)||cueIds.has(c.cueId)||!["negation","possibility","necessity","desire","obligation","condition","reporting","evidential"].includes(c.kind))
     throw new TypeError("Operador o pista lingüística inválida o duplicada.");
@@ -82,15 +86,19 @@ export function auditNarrativePropositionScopes(input:{
     !["actual","possible","necessary","desired","obligatory","conditional","reported","undetermined"].includes(r.modality)||
     !["narrator","character","external-source","unspecified"].includes(r.attribution)||
     typeof r.rationale!=="string"||!r.rationale.trim()||r.rationale.length>2000||
-    (r.attributionId!==undefined&&!validId(r.attributionId)))throw new TypeError("Lectura de proposición inválida.");
+    (r.attributionId!==undefined&&!validId(r.attributionId))||
+    ((r.attribution==="character"||r.attribution==="external-source")&&!validId(r.attributionId)))throw new TypeError("Lectura de proposición inválida.");
    readingIds.add(r.readingId);return Object.freeze({...r});
   });
-  const status=readings.some((r: PropositionReadingAnnotation) => r.status === "supported")?"supported":readings.some((r: PropositionReadingAnnotation) => r.status === "ambiguous")?"ambiguous":readings.every((r: PropositionReadingAnnotation) => r.status === "rejected")?"rejected-only":"candidate-only";
+  const readingStatuses=new Set(readings.map((r: PropositionReadingAnnotation)=>r.status));
+  const status=readings.every((r: PropositionReadingAnnotation)=>r.status==="rejected")?"rejected-only":
+   readings.some((r: PropositionReadingAnnotation)=>r.status==="ambiguous")||readingStatuses.size>1?"ambiguous":
+   readings.some((r: PropositionReadingAnnotation)=>r.status==="candidate")?"candidate-only":"supported";
   findings.push(Object.freeze({annotationId:a.annotationId,propositionId:a.propositionId,language:a.language,documentId:s.documentId,revision:s.revision,
    propositionEvidence:Object.freeze({...e}),scopeEvidence:Object.freeze({...a.scopeEvidence}),scopeContainsProposition:a.scopeEvidence.start<=e.start&&a.scopeEvidence.end>=e.end,
    cues:Object.freeze(cues),readings:Object.freeze(readings),status,annotationOrigin:a.annotationOrigin}));
  }
- findings.sort((a,b)=>a.documentId.localeCompare(b.documentId)||a.propositionEvidence.start-b.propositionEvidence.start||a.annotationId.localeCompare(b.annotationId));
+ findings.sort((a,b)=>compareOrdinal(a.documentId,b.documentId)||a.propositionEvidence.start-b.propositionEvidence.start||compareOrdinal(a.annotationId,b.annotationId));
  const readings=findings.flatMap(f=>f.readings),cues=findings.flatMap(f=>f.cues);
  return Object.freeze({version:NARRATIVE_PROPOSITION_SCOPE_AUDIT_VERSION,projectId,findings:Object.freeze(findings),
   counts:Object.freeze({documents:snapshots.size,annotations:findings.length,propositions:new Set(findings.map(f=>f.propositionId)).size,cues:cues.length,readings:readings.length,

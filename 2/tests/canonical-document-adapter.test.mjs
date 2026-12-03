@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { adaptCanonicalTextDocument, NarrativeIntelligenceAdapter } from "../dist/index.js";
+import { adaptCanonicalSourceDocument, adaptCanonicalTextDocument, DOCUMENT_LANGUAGE_CODES, NarrativeIntelligenceAdapter } from "../dist/index.js";
 
 const text = "Ana llegó.";
 const projectId = "novel-a";
@@ -765,4 +765,19 @@ test("exposes the reviewed action-relation graph projection as a runner operatio
     documentIds: [documentId],
     operation: "narrative-action-relation-graph-aggregation"
   }));
+});
+
+test("preserves all 30 source language codes without claiming legacy interpretation support",()=>{
+ for(const language of DOCUMENT_LANGUAGE_CODES){
+  const result=adaptCanonicalSourceDocument({model:fixture(),language});
+  assert.notEqual(result.status,"rejected",language);
+  assert.equal(result.snapshot.language,language);
+  assert.equal(result.languageSource,"caller");
+  assert.ok(result.warnings.some(warning=>warning.includes("no implica soporte de interpretación")),language);
+ }
+});
+test("rejects source adapter language codes outside the 30-language catalog",()=>{
+ const result=adaptCanonicalSourceDocument({model:fixture(),language:"xx"});
+ assert.equal(result.status,"rejected");
+ assert.equal(result.error.code,"invalid-source-language");
 });

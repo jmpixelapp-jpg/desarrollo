@@ -3,7 +3,6 @@ import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js
 import {scanMultilingualConnectiveCandidates,type ConnectiveCandidate} from "./multilingual-connective-candidates.js";
 
 export const MULTILINGUAL_CLAUSE_FRAGMENT_CANDIDATES_VERSION="0.1.0" as const;
-export const MAX_CLAUSE_FRAGMENT_CANDIDATES=100_000;
 export interface ClauseFragmentCandidate {
  readonly candidateId:string;readonly unitId:string;readonly triggerId:string;
  readonly triggerKind:"connective"|"punctuation";
@@ -49,28 +48,22 @@ function fromConnective(s:DocumentSnapshot,unitEvidence:TextEvidence,unitId:stri
 export function proposeMultilingualClauseFragments(snapshot:DocumentSnapshot):MultilingualClauseFragmentCandidateReport{
  const units=segmentMultilingualSentenceUnits(snapshot),connectives=scanMultilingualConnectiveCandidates(snapshot);
  const candidates:ClauseFragmentCandidate[]=[];
- // Both collections are ordered by source offset: advance one cursor instead of
- // rescanning every connective for every sentence unit.
- let connectiveIndex=0;
+ let connectiveCursor=0;
  for(const unit of units.units){
-  while(connectiveIndex<connectives.candidates.length&&connectives.candidates[connectiveIndex]!.evidence.end<=unit.evidence.start)connectiveIndex++;
-  let cursor=connectiveIndex;
-  while(cursor<connectives.candidates.length&&connectives.candidates[cursor]!.evidence.start<unit.evidence.end){
-   const connective=connectives.candidates[cursor]!;
-   if(connective.evidence.start>=unit.evidence.start&&connective.evidence.end<=unit.evidence.end){
-    if(candidates.length>=MAX_CLAUSE_FRAGMENT_CANDIDATES)throw new RangeError("El análisis supera el límite de 100.000 hipótesis de fragmentos.");
-    candidates.push(fromConnective(snapshot,unit.evidence,unit.unitId,connective));
-   }
-   cursor++;
+  while(connectiveCursor<connectives.candidates.length&&connectives.candidates[connectiveCursor]!.evidence.end<=unit.evidence.start)connectiveCursor++;
+  for(let ci=connectiveCursor;ci<connectives.candidates.length;ci++){
+   const c=connectives.candidates[ci]!;
+   if(c.evidence.start>=unit.evidence.end)break;
+   if(c.evidence.start<unit.evidence.start||c.evidence.end>unit.evidence.end)continue;
+   candidates.push(fromConnective(snapshot,unit.evidence,unit.unitId,c));
   }
-  connectiveIndex=cursor;
   for(let i=unit.evidence.start;i<unit.evidence.end;i++){
    const ch=snapshot.text[i]!;
-   if(!FRAGMENT_SEPARATORS.has(ch))continue;
+   if(ch!==","&&ch!==";"&&ch!==":")continue;
    // Numeric separators (decimal/thousands commas and clock/time colons) are not clause cues.
-   if(isNumericSeparator(snapshot.text,i))continue;
+   if((ch===","||ch===":")&&i>0&&i+1<snapshot.text.length&&
+    /\p{N}/u.test(snapshot.text[i-1]!)&&/\p{N}/u.test(snapshot.text[i+1]!))continue;
    const trigger=ev(snapshot,i,i+1),left=trimSpan(snapshot,unit.evidence.start,i),right=trimSpan(snapshot,i+1,unit.evidence.end);
-   if(candidates.length>=MAX_CLAUSE_FRAGMENT_CANDIDATES)throw new RangeError("El análisis supera el límite de 100.000 hipótesis de fragmentos.");
    candidates.push(Object.freeze({candidateId:"punct:"+snapshot.language+":"+i,unitId:unit.unitId,triggerId:"punct:"+i,
     triggerKind:"punctuation",triggerEvidence:trigger,...(left?{leftFragment:left}:{}),...(right?{rightFragment:right}:{}),
     status:"fragment-boundary-hypothesis-not-clause"}));

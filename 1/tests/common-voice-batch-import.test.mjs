@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lstat, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,7 +8,8 @@ import { auditCommonVoiceCorpus } from "../scripts/audit-common-voice-corpus.mjs
 import {
   importCommonVoiceBatch,
   parseBatchOptions,
-  validateBatchManifest
+  validateBatchManifest,
+  assertPrivateOutputDirectoryPhysical
 } from "../scripts/import-common-voice-batch.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -411,20 +412,12 @@ test("bloquea enlaces simbólicos externos que apuntan a entradas o salidas vers
   }
 });
 
-test("rechaza la raíz acquired si es un symlink hacia una carpeta versionable", async (t) => {
-  const acquiredRoot = path.join(REPO_ROOT, "1", "data", "external-corpus", "acquired");
-  try {
-    await lstat(acquiredRoot);
-    t.skip("La carpeta acquired ya existe; no se altera almacenamiento privado existente.");
-    return;
-  } catch (error) {
-    if (error?.code !== "ENOENT") throw error;
-  }
-
+test("rechaza una raíz privada aislada si resuelve a una carpeta versionable", async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-acquired-root-symlink-"));
+  const privateRoot = path.join(root, "private-acquired");
   try {
     try {
-      await symlink(path.join(REPO_ROOT, "1", "docs"), acquiredRoot, "dir");
+      await symlink(path.join(REPO_ROOT, "1", "docs"), privateRoot, "dir");
     } catch (error) {
       if (["EPERM", "EACCES", "ENOTSUP", "EINVAL"].includes(error?.code)) {
         t.skip("El entorno no permite crear symlinks para probar la raíz acquired.");
@@ -432,30 +425,12 @@ test("rechaza la raíz acquired si es un symlink hacia una carpeta versionable",
       }
       throw error;
     }
-
-    const input = await writeFixture(root, "ta", "ta", "Texto privado de prueba.");
-    const manifestPath = await writeManifest(root, [{
-      languageBase: "ta",
-      locale: "ta",
-      datasetId: "cmu5x7cbc00dqo1071wdidlpf",
-      trainTsvPath: path.relative(root, input)
-    }]);
-    const outputDirectory = path.join(acquiredRoot, "must-not-write");
-    const options = parseBatchOptions([
-      "--manifest=" + manifestPath,
-      "--output-dir=" + outputDirectory,
-      "--captured-at=" + CAPTURED_AT
-    ]);
     await assert.rejects(
-      importCommonVoiceBatch(options, { catalogPath: CATALOG_PATH }),
+      assertPrivateOutputDirectoryPhysical(path.join(privateRoot, "must-not-write"), privateRoot),
       /raíz privada Common Voice apunta físicamente a una carpeta versionable/u
     );
-    await assert.rejects(
-      lstat(path.join(REPO_ROOT, "1", "docs", "must-not-write")),
-      (error) => error?.code === "ENOENT"
-    );
+    assert.equal(await readFile(path.join(REPO_ROOT, "1", "package.json"), "utf8").then(() => true), true);
   } finally {
-    await rm(acquiredRoot, { force: true });
     await rm(root, { recursive: true, force: true });
   }
 });

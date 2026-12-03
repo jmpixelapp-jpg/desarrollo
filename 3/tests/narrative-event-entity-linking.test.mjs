@@ -145,23 +145,49 @@ test("exposes the exact basis and version of every event-entity link", () => {
 test("preserves mention provenance on each event-entity link",()=>{const human=mention("mara",0,4);human.annotationOrigin="human-authored";const result=linkNarrativeEventEntities({report,entityMentions:[human]});assert.equal(result.links[0].annotationOrigin,"human-authored");const synthetic=linkNarrativeEventEntities({report,entityMentions:[mention("synthetic",0,4)]});assert.equal(synthetic.links[0].annotationOrigin,"synthetic-test");});
 test("rejects a mention without explicit provenance",()=>{const m=mention("missing-origin",0,4);delete m.annotationOrigin;assert.throws(()=>linkNarrativeEventEntities({report,entityMentions:[m]}),/mal formada/u);});
 
-test("indexes supplied mentions by sentence for large multi-sentence documents",()=>{
- const count=600;
- const lines=Array.from({length:count},()=> "Mara abrió la puerta.");
- const text=lines.join(" ");
- const largeSnapshot={...snapshot,documentId:"many-sentences",text};
- const largeReport=analyzeNarrativeSignals({requestId:"many-sentence-links",snapshot:largeSnapshot});
- const mentions=[];
- let offset=0;
- for(let i=0;i<count;i++){
-  const start=offset;
-  mentions.push({entityId:"mara",entityKind:"character",status:"supported",annotationOrigin:"synthetic-test",
-   evidence:{projectId:largeSnapshot.projectId,documentId:largeSnapshot.documentId,revision:largeSnapshot.revision,
-    start,end:start+4,excerpt:"Mara"}});
-  offset+=lines[i].length+1;
- }
- const result=linkNarrativeEventEntities({report:largeReport,entityMentions:mentions});
- assert.equal(result.links.length,largeReport.eventCandidates.length);
- assert.ok(result.links.length>=500);
- assert.ok(result.links.every(link=>link.entityId==="mara"&&link.status==="candidate"));
+test("indexes mentions by their source sentence before joining event candidates",()=>{
+ const firstSentence=report.sentences[0];
+ const firstEvent=report.eventCandidates[0];
+ const manyEvents=Array.from({length:250},(_,index)=>({...firstEvent,id:"same-sentence-event-"+index}));
+ const indexedReport={...report,eventCandidates:manyEvents};
+ const secondSentenceMention=mention("second-sentence-only",31,35);
+ const result=linkNarrativeEventEntities({report:indexedReport,entityMentions:[secondSentenceMention]});
+ assert.equal(result.links.length,0);
+ assert.equal(result.linkedEventCount,0);
+ assert.equal(result.unlinkedEventCount,250);
+ assert.ok(firstSentence.index!==report.sentences[1].index);
+});
+
+test("marks every identity participating in nested and chained overlapping spans", () => {
+ const result=linkNarrativeEventEntities({report,entityMentions:[
+  mention("same-character",0,4),
+  mention("same-character",1,3),
+  mention("competing-character",2,5)
+ ]});
+ assert.equal(result.links.length,3);
+ assert.ok(result.links.every(link=>link.status==="ambiguous"));
+ assert.equal(result.overlappingIdentityConflictCount,3);
+});
+
+test("marks all mentions in a chained overlap even when the endpoints do not overlap", () => {
+ // A [0,10] and C [11,20] are adjacent; B [5,14] overlaps both.
+ // The middle interval must remain active after its first conflict so C is marked too.
+ const result=linkNarrativeEventEntities({report,entityMentions:[
+  mention("entity-a",0,10),
+  mention("entity-b",5,14),
+  mention("entity-c",11,20)
+ ]});
+ assert.equal(result.links.length,3);
+ assert.ok(result.links.every(link=>link.status==="ambiguous"));
+ assert.equal(result.overlappingIdentityConflictCount,3);
+});
+
+test("treats adjacent half-open mention spans as non-overlapping", () => {
+ const result=linkNarrativeEventEntities({report,entityMentions:[
+  mention("first-entity",0,4),
+  mention("second-entity",4,10)
+ ]});
+ assert.equal(result.links.length,2);
+ assert.ok(result.links.every(link=>link.status==="candidate"));
+ assert.equal(result.overlappingIdentityConflictCount,0);
 });

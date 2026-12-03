@@ -2,7 +2,9 @@ name: Area 3 Literary Analysis Quality
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - area3/verb-frame-bridge-30-language-regression
     paths:
       - "3/**"
       - ".github/workflows/area-3-quality.yml"
@@ -29,9 +31,42 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
+      - name: Install Area 1 dependencies
         run: npm install --no-audit --no-fund
-      - name: Type-check
-        run: npm run typecheck
-      - name: Build and run automated tests
+        working-directory: 1
+      - name: Build Area 1
+        run: npm run build
+        working-directory: 1
+      - name: Run Area 1 unit tests and benchmark
         run: npm test
+        working-directory: 1
+      - name: Install Area 2 dependencies
+        run: npm install --no-audit --no-fund
+        working-directory: 2
+      - name: Build Area 2
+        run: npm run build
+        working-directory: 2
+      - name: Run Area 2 unit tests
+        run: npm test
+        working-directory: 2
+      - name: Install Area 3 dependencies
+        run: npm install --no-audit --no-fund
+        working-directory: 3
+      - name: Type-check Area 3
+        run: npm run typecheck
+        working-directory: 3
+      - name: Build and run Area 3 unit and sample tests
+        run: npm test
+        working-directory: 3
+      - name: Analyze all 90 original language samples
+        run: npm run samples:analyze -- --output /tmp/own-language-sample-analysis.json
+        working-directory: 3
+      - name: Upload sample interpretation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: own-language-sample-analysis
+          path: /tmp/own-language-sample-analysis.json
+          retention-days: 7
+      - name: Run cross-area integration tests
+        run: npm run test:cross-area
+        working-directory: 3

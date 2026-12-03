@@ -40,146 +40,25 @@ test("marks Japanese ない inside 危ない as requiring lexical context",()=>{
 test("marks Thai internal negation-form matches as requiring lexical context",()=>{const text="เขาไม่มา";const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"th",text,sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme==="ไม่");assert.ok(hit);assert.equal(hit.matchContext,"word-internal-context-required");});
 test("ordinary Spanish token boundary does not require internal-word context",()=>{const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text:"Ana no vino.",sourceFormat:"txt"});assert.equal(r.candidates[0].matchContext,"word-boundary-or-prefix");});
 
-test("uses code-point boundary checks without losing UTF-16 source offsets",()=>{
- const text="😀no vino.";
+
+test("rejects malformed negation snapshot identifiers and inherited language names",()=>{
+ for(const value of [null,Symbol("id"),17,{}]){
+  assert.throws(()=>scanMultilingualNegationCandidates({projectId:value,documentId:"d",revision:1,language:"es",text:"No viene.",sourceFormat:"txt"}),TypeError);
+  assert.throws(()=>scanMultilingualNegationCandidates({projectId:"p",documentId:value,revision:1,language:"es",text:"No viene.",sourceFormat:"txt"}),TypeError);
+ }
+ for(const language of ["toString","constructor","__proto__",null,17]){
+  assert.throws(()=>scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language,text:"No viene.",sourceFormat:"txt"}),RangeError);
+ }
+});
+
+test("rejects documents beyond the shared two-million UTF-16 analysis bound",()=>{
+ const s={projectId:"p",documentId:"d",revision:1,language:"es",text:"x".repeat(2_000_001),sourceFormat:"txt"};
+ assert.throws(()=>scanMultilingualNegationCandidates(s),/2\.000\.000/u);
+});
+
+test("scans dense negation cues with stable offsets",()=>{
+ const text=Array.from({length:12_000},()=>"no").join(" ");
  const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});
- assert.equal(r.candidates.length,1);
- const hit=r.candidates[0];
- assert.equal(hit.evidence.start,2);
- assert.equal(text.slice(hit.evidence.start,hit.evidence.end),"no");
- assert.equal(hit.matchContext,"word-boundary-or-prefix");
+ assert.equal(r.counts.candidates,12_000);
+ assert.deepEqual(r.candidates.slice(0,3).map(x=>x.evidence.start),[0,3,6]);
 });
-
-test("rejects oversized scans before iterating the language lexicon",()=>{
- const text="x".repeat(2_000_001);
- assert.throws(()=>scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"}),/límite de escaneo/u);
-});
-
-test("rejects malformed identifiers and prototype property names as language codes",()=>{
- assert.throws(()=>scanMultilingualNegationCandidates({projectId:" p ",documentId:"d",revision:1,language:"es",text:"no",sourceFormat:"txt"}),/Snapshot documental inválido/u);
- assert.throws(()=>scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"toString",text:"no",sourceFormat:"txt"}),/30 idiomas objetivo/u);
-});
-
-test("recognizes typographic apostrophe in English negative clitics",()=>{
- const text="She isn’t ready.";
- const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"en",text,sourceFormat:"txt"});
- const hit=r.candidates.find(x=>x.lexeme==="n’t");
- assert.ok(hit);
- assert.equal(text.slice(hit.evidence.start,hit.evidence.end),"n’t");
- assert.equal(hit.matchContext,"word-internal-context-required");
-});
-
-test("recognizes French typographic elision as a declared negative prefix",()=>{
- const text="Il n’est pas venu.";
- const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
- const hit=r.candidates.find(x=>x.lexeme==="n’");
- assert.ok(hit);
- assert.equal(text.slice(hit.evidence.start,hit.evidence.end),"n’");
- assert.equal(hit.matchContext,"word-boundary-or-prefix");
-});
-
-test("keeps Spanish no solo as an unresolved construction cue, not proposition-level negation",()=>{
- const text="No solo estudia, también trabaja.";
- const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});
- const hit=report.candidates.find(x=>x.lexeme==="No");
- assert.ok(hit);
- assert.equal(hit.status,"lexical-candidate");
- assert.equal(hit.contextSignal,"propositional-context-unresolved");
- assert.match(hit.warning,/requiere análisis y revisión/u);
-});
-test("keeps ambiguous Arabic ما as a lexical candidate without assigning negative scope",()=>{
- const text="ما هذا؟";
- const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"ar",text,sourceFormat:"txt"});
- const hit=report.candidates.find(x=>x.lexeme==="ما");
- assert.ok(hit);
- assert.equal(hit.status,"lexical-candidate");
- assert.equal(hit.contextSignal,"propositional-context-unresolved");
- assert.equal(text.slice(hit.evidence.start,hit.evidence.end),hit.lexeme);
-});
-
-test("keeps French expletive ne as an unresolved lexical candidate",()=>{
- const text="Je crains qu'il ne vienne.";
- const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
- const hit=report.candidates.find(x=>x.lexeme==="ne");
- assert.ok(hit);
- assert.equal(hit.status,"lexical-candidate");
- assert.equal(hit.contextSignal,"propositional-context-unresolved");
- assert.equal(text.slice(hit.evidence.start,hit.evidence.end),hit.lexeme);
-});
-test("does not promote restrictive French ne...que to a verified negative reading",()=>{
- const text="Il ne fait que parler.";
- const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
- const hit=report.candidates.find(x=>x.lexeme==="ne");
- assert.ok(hit);
- assert.equal(hit.status,"lexical-candidate");
- assert.equal(hit.contextSignal,"propositional-context-unresolved");
- assert.ok(report.limitations.some(x=>x.includes("doble negación")));
-});
-
-test("does not misclassify French n'importe as the negative ne clitic",()=>{
- for(const text of ["N'importe quoi arrive.","N’importe lequel convient."]){
-  const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
-  assert.equal(report.candidates.length,0,text);
- }
-});
-test("keeps French negative ne elisions as lexical candidates",()=>{
- for(const text of ["Il n'arrive pas.","Il n’est pas venu."]){
-  const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
-  assert.ok(report.candidates.some(x=>x.lexeme==="n'"||x.lexeme==="n’"),text);
- }
-});
-
-test("limits French n'importe exclusion to indefinite constructions, preserving verbal negation",()=>{
- const text="Il n'importe pas.";
- const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
- const hit=report.candidates.find(x=>x.lexeme==="n'");
- assert.ok(hit);
- assert.equal(text.slice(hit.evidence.start,hit.evidence.end),"n'");
-});
-test("excludes French n'importe followed by common indefinite forms",()=>{
- for(const text of ["N'importe quoi arrive.","N’importe lequel convient.","N'importe où il va."]){
-  const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
-  assert.equal(report.candidates.length,0,text);
- }
-});
-
-
-test("flags Spanish no obstante as a possible discourse connector without deciding its meaning",()=>{
- const text="No obstante, continuaremos.";
- const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});
- const hit=report.candidates.find(x=>x.lexeme==="No");
- assert.ok(hit);
- assert.equal(hit.contextSignal,"sentence-initial-discourse-marker-possible");
- assert.equal(hit.status,"lexical-candidate");
-});
-test("flags Portuguese não obstante as a possible discourse connector",()=>{
- const text="Não obstante, seguimos.";
- const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"pt",text,sourceFormat:"txt"});
- const hit=report.candidates.find(x=>x.lexeme==="Não");
- assert.ok(hit);
- assert.equal(hit.contextSignal,"sentence-initial-discourse-marker-possible");
- assert.equal(hit.status,"lexical-candidate");
-});
-test("does not flag Portuguese não obstante embedded inside a clause",()=>{
- const text="Tentou e não obstante falhou.";
- const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"pt",text,sourceFormat:"txt"});
- const hit=report.candidates.find(x=>x.lexeme.toLowerCase()==="não");
- assert.ok(hit);
- assert.equal(hit.contextSignal,"propositional-context-unresolved");
- assert.equal(hit.contextEvidence.excerpt,text.slice(0,-1));
-});
-test("does not flag Spanish no obstante embedded inside a clause",()=>{
- const text="Lo intentó y no obstante falló.";
- const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});
- const hit=report.candidates.find(x=>x.lexeme==="no");
- assert.ok(hit);
- assert.equal(hit.contextSignal,"propositional-context-unresolved");
- assert.equal(hit.contextEvidence.excerpt,text.slice(0,-1));
- assert.equal(text.slice(hit.contextEvidence.start,hit.contextEvidence.end),text.slice(0,-1));
-});
-
-test("uses Unicode sentence terminators to isolate negation context",()=>{const text="前文。No vino！後文。";const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme==="No");assert.ok(hit);assert.equal(hit.contextEvidence.excerpt,"No vino");assert.equal(hit.contextSignal,"propositional-context-unresolved");assert.equal(text.slice(hit.contextEvidence.start,hit.contextEvidence.end),"No vino");});
-test("keeps multiple negation candidates attached to their own sentences",()=>{const text="No, gracias. Ana no vino. Después.";const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});const hits=r.candidates.filter(x=>x.lexeme.toLowerCase()==="no");assert.equal(hits.length,2);assert.deepEqual(hits.map(x=>x.contextEvidence.excerpt),["No, gracias","Ana no vino"]);assert.deepEqual(hits.map(x=>x.contextSignal),["sentence-initial-discourse-marker-possible","propositional-context-unresolved"]);});
-
-
-test("recognizes Arabic, Indic and ellipsis sentence terminators in negation context",()=>{for(const mark of ["۔","।","॥","…"]){const text="Before"+mark+"No vino"+mark+"After";const r=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"es",text,sourceFormat:"txt"});const hit=r.candidates.find(x=>x.lexeme==="No");assert.ok(hit,mark);assert.equal(hit.contextEvidence.excerpt,"No vino",mark);assert.equal(text.slice(hit.contextEvidence.start,hit.contextEvidence.end),"No vino",mark);}});

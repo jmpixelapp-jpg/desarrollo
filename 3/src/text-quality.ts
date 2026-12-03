@@ -6,7 +6,7 @@ import type {
   TextEvidence
 } from "./contracts.js";
 
-export const LITERARY_QUALITY_VERSION = "0.3.0";
+export const LITERARY_QUALITY_VERSION = "0.3.1";
 export const MAX_TEXT_QUALITY_UNITS = 2_000_000;
 export const MAX_TEXT_QUALITY_FINDINGS = 5_000;
 
@@ -332,6 +332,10 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
   for (const match of text.matchAll(/[\t ]+([,.;:!?])/gu)) {
     if (match.index === undefined) continue;
     const sign = match[1] ?? "";
+    // En francés, el espacio previo a ; : ! ? es convención tipográfica
+    // (idealmente espace fine insécable); no debe marcarse como error.
+    // La regla sigue detectando espacios indebidos antes de coma y punto.
+    if (input.language === "fr" && /^[;:!?]$/u.test(sign)) continue;
     add("space-before-punctuation", match.index, match.index + match[0].length,
       "Hay espacios horizontales inmediatamente antes de un signo de puntuación.",
       sign);

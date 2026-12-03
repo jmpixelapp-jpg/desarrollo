@@ -13,27 +13,33 @@ test("rejects annotation evidence that does not match source text",()=>{const s=
 test("supports English snapshot and retains exact UTF-16 offsets",()=>{const s=snap("Ana went bread.","en");const f={annotationId:"a1",propositionId:"p1",language:"en",propositionEvidence:ev(s,0,s.text.length),predicateEvidence:ev(s,4,8),participants:[{participantId:"x",role:"agent",expressionStatus:"expressed",evidence:ev(s,0,3)}],annotationOrigin:"synthetic-test"};const r=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[f]});for(const l of r.links)assert.equal(s.text.slice(l.candidateEvidence.start,l.candidateEvidence.end),l.candidateEvidence.excerpt);});
 test("rejects duplicate participant identifiers through frame audit",()=>{const s=snap("Ana va pan.");const f=frame(s);f.participants.push({...f.participants[0]});assert.throws(()=>bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[f]}));});
 test("empty annotations do not invent participant or predicate links",()=>{const s=snap("Ana va pan.");const r=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[]});assert.equal(r.links.length,0);assert.equal(r.counts.annotations,0);});
+test("counts unique annotations rather than overlapping candidate links",()=>{
+ const s=snap("Ana puede ir.");
+ const annotation=frame(s,{predicateStart:0,predicateEnd:s.text.length});
+ const r=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[annotation]});
+ assert.ok(r.links.length>=2);
+ assert.equal(r.counts.annotationsWithParticipants,1);
+});
 
-test("indexes verbal candidate overlaps for hundreds of predicate annotations",()=>{
- const count=500;
- const lines=Array.from({length:count},()=>"Ana va pan.");
- const text=lines.join(" ");
- const s=snap(text,"es");
- const annotations=lines.map((line,index)=>{
-  const start=index*(line.length+1);
-  const evidence=(a,b)=>ev(s,a,b);
-  return {annotationId:"frame-"+index,propositionId:"proposition-"+index,language:"es",
-   propositionEvidence:evidence(start,start+line.length),predicateEvidence:evidence(start+4,start+6),
-   participants:[],annotationOrigin:"synthetic-test"};
- });
- const result=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations});
- assert.equal(result.counts.annotations,count);
- assert.ok(result.links.length>=count);
- assert.equal(result.counts.links,result.links.length);
- assert.equal(result.counts.syntheticLinks,result.links.length);
- for(const link of result.links){
-  assert.ok(link.candidateEvidence.start<link.predicateEvidence.end);
-  assert.ok(link.predicateEvidence.start<link.candidateEvidence.end);
-  assert.equal(text.slice(link.candidateEvidence.start,link.candidateEvidence.end),link.candidateEvidence.excerpt);
- }
+test("returns unmatched identifiers in canonical order regardless of annotation input order",()=>{
+ const s=snap("Ana va pan.");
+ const a=frame(s,{predicateStart:0,predicateEnd:3,annotationId:"zeta"});
+ const b=frame(s,{predicateStart:0,predicateEnd:3,annotationId:"alfa"});
+ const first=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[a,b]});
+ const second=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[b,a]});
+ assert.deepEqual(first.unmatchedAnnotationIds,second.unmatchedAnnotationIds);
+ assert.deepEqual(first.unmatchedCandidateIds,second.unmatchedCandidateIds);
+ assert.deepEqual(first.unmatchedAnnotationIds,[...first.unmatchedAnnotationIds].sort());
+});
+
+test("canonicalizes participant order without mutating annotation input",()=>{
+ const s=snap("Ana va pan.");
+ const firstFrame=frame(s);
+ const secondFrame=frame(s);
+ secondFrame.participants=[...secondFrame.participants].reverse();
+ const first=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[firstFrame]});
+ const second=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[secondFrame]});
+ assert.deepEqual(first.links[0].participants,second.links[0].participants);
+ assert.deepEqual(first.links[0].participants.map(x=>x.participantId),["a1-agent","a1-patient"]);
+ assert.deepEqual(secondFrame.participants.map(x=>x.participantId),["a1-patient","a1-agent"]);
 });

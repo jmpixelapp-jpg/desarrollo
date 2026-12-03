@@ -180,3 +180,15 @@ test("rejects event-entity reports without the current version or explicit co-oc
   assert.throws(() => run([reference()], report, { ...links, links: [{ ...links.links[0], linkBasis: undefined }] }), /enlace evento-entidad/u);
   assert.throws(() => run([reference()], report, { ...links, links: [{ ...links.links[0], linkBasis: "semantic-participation" }] }), /enlace evento-entidad/u);
 });
+
+test("canonicalizes event-context reference and candidate ordering",()=>{
+ const otherReference=reference({findingId:"f2",candidates:[{entityId:"zoe",entityKind:"character",matchedForm:"Ana",mentionEvidence:mention},{entityId:"ana",entityKind:"character",matchedForm:"Ana",mentionEvidence:mention}],candidateStatus:"ambiguous"});
+ const otherLink={...links.links[0],entityId:"zoe"};
+ const expandedLinks={...links,links:[links.links[0],otherLink]};
+ const expandedReport={...report,eventCandidates:[event,{...event,id:"e2"}]};
+ const first=run([reference(),otherReference],expandedReport,expandedLinks);
+ const second=run([otherReference,reference()],{...expandedReport,eventCandidates:[...expandedReport.eventCandidates].reverse()},{...expandedLinks,links:[...expandedLinks.links].reverse()});
+ assert.deepEqual(second,first);
+ assert.deepEqual(first.items.map(item=>item.findingId),["f1","f2"]);
+ assert.deepEqual(first.items[1].candidateEntityIds,["ana","zoe"]);
+});

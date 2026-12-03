@@ -83,17 +83,17 @@ function validEvidence(e: NarrativeEventCandidate["evidence"]): boolean {
       e.excerpt.charCodeAt(e.excerpt.length - 1) <= 0xdbff);
 }
 function classifyCue(value: string, language: NarrativeSignalReport["language"]): NarrativeTemporalRelation {
-  const normalized = value.normalize("NFC").toLocaleLowerCase();
+  const normalized = value.normalize("NFC").toLowerCase();
   const languageMarkers = new Set(NARRATIVE_RELATION_TEMPORAL_MARKERS[language]
-    .map(cue => cue.normalize("NFC").toLocaleLowerCase()));
+    .map(cue => cue.normalize("NFC").toLowerCase()));
   const simultaneousMarkers = new Set(NARRATIVE_SIMULTANEOUS_MARKERS[language]
-    .map(cue => cue.normalize("NFC").toLocaleLowerCase()));
+    .map(cue => cue.normalize("NFC").toLowerCase()));
   // La extracción incorpora ambos catálogos; la clasificación debe aceptar también
   // los marcadores simultáneos, aunque no formen parte del inventario direccional.
   if (!languageMarkers.has(normalized) && !simultaneousMarkers.has(normalized)) return "unresolved";
   const matches = (Object.keys(CUES) as NarrativeTemporalRelation[])
     .filter(relation => relation !== "unresolved" &&
-      CUES[relation].some(cue => cue.normalize("NFC").toLocaleLowerCase() === normalized) &&
+      CUES[relation].some(cue => cue.normalize("NFC").toLowerCase() === normalized) &&
       (relation !== "simultaneous" || simultaneousMarkers.has(normalized)));
   if (matches.length === 0) return "unresolved";
   // "después" is context-sensitive in Spanish; retain uncertainty instead of guessing.
@@ -243,13 +243,23 @@ export function identifyNarrativeTemporalRelationCandidates(
           signal.evidence.start - sentence.evidence.start,
           signal.evidence.end - sentence.evidence.start
         ) !== signal.evidence.excerpt ||
-        signal.value.normalize("NFC").toLocaleLowerCase() !==
-          signal.evidence.excerpt.normalize("NFC").toLocaleLowerCase()) {
+        signal.value.normalize("NFC").toLowerCase() !==
+          signal.evidence.excerpt.normalize("NFC").toLowerCase()) {
       throw new RangeError("La señal temporal no coincide literalmente con su oración fuente.");
     }
     signalIds.add(signal.id);
   }
   temporalSignals.sort((a,b) => a.evidence.start - b.evidence.start);
+  // Index cue groups once; multiple markers in one sentence are unresolved
+  // together and share the same immutable local reference candidate list.
+  const temporalSignalsBySentence = new Map<number, NarrativeSignal[]>();
+  for (const cue of temporalSignals) {
+    const group = temporalSignalsBySentence.get(cue.sentenceIndex) ?? [];
+    group.push(cue);
+    temporalSignalsBySentence.set(cue.sentenceIndex, group);
+  }
+  const precedingEventsBySentence = new Map<number, readonly NarrativeEventCandidate[]>();
+  const referenceIdsBySentence = new Map<number, readonly string[]>();
   const relations: NarrativeTemporalRelationCandidate[] = [];
   const eventIdsWithCue = new Set<string>();
   let unresolvedCueCount = 0;
@@ -263,7 +273,14 @@ export function identifyNarrativeTemporalRelationCandidates(
       continue;
     }
     eventIdsWithCue.add(current.id);
-    const precedingEvents = events.filter(event => event.sentenceIndex < current.sentenceIndex);
+    let precedingEvents = precedingEventsBySentence.get(current.sentenceIndex);
+    if (!precedingEvents) {
+      precedingEvents = events.filter(event => event.sentenceIndex < current.sentenceIndex);
+      precedingEventsBySentence.set(current.sentenceIndex, precedingEvents);
+      referenceIdsBySentence.set(current.sentenceIndex,
+        Object.freeze(precedingEvents.map(event => event.id)));
+    }
+    const referenceEventCandidateIds = referenceIdsBySentence.get(current.sentenceIndex)!;
     // Se conserva el antecedente más cercano como referencia provisional,
     // pero varios eventos previos impiden tratar esa elección como inequívoca.
     const prior = precedingEvents.at(-1);
@@ -273,7 +290,7 @@ export function identifyNarrativeTemporalRelationCandidates(
       continue;
     }
     const sentence = sentences.get(cue.sentenceIndex)!;
-    const cuesInSentence = temporalSignals.filter(item => item.sentenceIndex === cue.sentenceIndex);
+    const cuesInSentence = temporalSignalsBySentence.get(cue.sentenceIndex)!;
     const cueInsideDialogue = sentence.signals.some(item =>
       item.kind === "dialogue" &&
       item.evidence.start <= cue.evidence.start &&
@@ -301,7 +318,7 @@ export function identifyNarrativeTemporalRelationCandidates(
     relations.push(Object.freeze({
       id: "ntr-" + (relations.length + 1),
       referenceEventId: prior.id,
-      referenceEventCandidateIds: Object.freeze(precedingEvents.map(event => event.id)),
+      referenceEventCandidateIds,
       referenceSelectionStatus: competingReferenceEvents ? "ambiguous" : "unique",
       currentEventId: current.id,
       relation,

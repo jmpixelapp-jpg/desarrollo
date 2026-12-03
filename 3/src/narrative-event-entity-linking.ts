@@ -77,22 +77,6 @@ export function linkNarrativeEventEntities(input: {
     throw new TypeError("El informe no contiene segmentos de oración verificables.");
   }
   const sentenceByIndex = new Map<number, NarrativeSignalReport["sentences"][number]>();
-  const orderedSentences = [...report.sentences].sort((a, b) =>
-    a.evidence.start - b.evidence.start || a.evidence.end - b.evidence.end || a.index - b.index
-  );
-  const sentenceIndexForMention = (start: number, end: number): number | undefined => {
-    let low = 0, high = orderedSentences.length - 1, found: number | undefined;
-    while (low <= high) {
-      const middle = (low + high) >>> 1;
-      const sentence = orderedSentences[middle]!;
-      if (sentence.evidence.start <= start) { found = middle; low = middle + 1; }
-      else high = middle - 1;
-    }
-    if (found === undefined) return undefined;
-    const sentence = orderedSentences[found]!;
-    return end <= sentence.evidence.end ? sentence.index : undefined;
-  };
-  const mentionsBySentence = new Map<number, NarrativeEventEntityMention[]>();
   let reportSnapshot: Pick<TextEvidence, "projectId" | "documentId" | "revision"> | undefined;
   for (const sentence of report.sentences) {
     if (!sentence || !Number.isSafeInteger(sentence.index) || sentence.index < 0 ||
@@ -130,6 +114,7 @@ export function linkNarrativeEventEntities(input: {
       throw new RangeError("La evidencia del acontecimiento no coincide con su oración de origen.");
     }
   }
+  const mentionSentenceIndexes = new Map<NarrativeEventEntityMention, number>();
   for (const mention of entityMentions) {
     if (!mention || typeof mention.entityId !== "string" || !mention.entityId.trim() ||
         typeof mention.entityKind !== "string" || !mention.entityKind.trim() ||
@@ -141,14 +126,13 @@ export function linkNarrativeEventEntities(input: {
     requireCanonicalId(mention.entityId, "mention.entityId");
     requireCanonicalId(mention.entityKind, "mention.entityKind");
     const e = mention.evidence;
-    const containingSentenceIndex = sentenceIndexForMention(e.start, e.end);
-    if (containingSentenceIndex === undefined) {
+    const containingSentence = report.sentences.find(sentence =>
+      e.start >= sentence.evidence.start && e.end <= sentence.evidence.end
+    );
+    if (!containingSentence) {
       throw new RangeError("La mención no pertenece a una oración del snapshot analizado.");
     }
-    const containingSentence = sentenceByIndex.get(containingSentenceIndex)!;
-    const bucket = mentionsBySentence.get(containingSentenceIndex) ?? [];
-    bucket.push(mention);
-    mentionsBySentence.set(containingSentenceIndex, bucket);
+    mentionSentenceIndexes.set(mention, containingSentence.index);
     const sentenceEvidence = containingSentence.evidence;
     if (e.projectId !== sentenceEvidence.projectId ||
         e.documentId !== sentenceEvidence.documentId ||
@@ -168,7 +152,7 @@ export function linkNarrativeEventEntities(input: {
   const mentionClaims = new Map<string, Set<string>>();
   const mentionKeys = new Set<string>();
   const entityKinds = new Map<string, Set<string>>();
-  const mentionRecords: Array<{ key: string; mention: NarrativeEventEntityMention }> = [];
+  const mentionRecords: Array<{ key: string; mention: NarrativeEventEntityMention; sentenceIndex: number }> = [];
   const conflictingMentionKeys = new Set<string>();
   for (const mention of entityMentions) {
     const e = mention.evidence;
@@ -178,7 +162,9 @@ export function linkNarrativeEventEntities(input: {
       throw new RangeError("El informe repite una mención de entidad idéntica.");
     }
     mentionKeys.add(exactKey);
-    mentionRecords.push({ key: exactKey, mention });
+    const sentenceIndex = mentionSentenceIndexes.get(mention);
+    if (sentenceIndex === undefined) throw new RangeError("La mención no tiene una oración de origen indexada.");
+    mentionRecords.push({ key: exactKey, mention, sentenceIndex });
     const kinds = entityKinds.get(mention.entityId) ?? new Set<string>();
     kinds.add(mention.entityKind);
     entityKinds.set(mention.entityId, kinds);
@@ -186,38 +172,85 @@ export function linkNarrativeEventEntities(input: {
     ids.add(mention.entityId);
     mentionClaims.set(key, ids);
   }
-  for (let i = 0; i < mentionRecords.length; i += 1) {
-    const left = mentionRecords[i]!;
-    const a = left.mention.evidence;
-    for (let j = i + 1; j < mentionRecords.length; j += 1) {
-      const right = mentionRecords[j]!;
-      const b = right.mention.evidence;
-      if (a.projectId === b.projectId && a.documentId === b.documentId &&
-          a.revision === b.revision && a.start < b.end && b.start < a.end &&
-          left.mention.entityId !== right.mention.entityId) {
-        conflictingMentionKeys.add(left.key);
-        conflictingMentionKeys.add(right.key);
+  // Barrido de intervalos: solo se comparan menciones activas. Cuando aparece
+  // un solapamiento entre identidades distintas, se marcan y retiran del conjunto
+  // activo todas las menciones implicadas; cada registro se retira como máximo una vez.
+  // Así evitamos comparar todos los pares (O(n²)) en documentos densos.
+  const byStart = [...mentionRecords].sort((a, b) =>
+    a.mention.evidence.start - b.mention.evidence.start ||
+    a.mention.evidence.end - b.mention.evidence.end ||
+    (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
+  );
+  const byEnd = [...mentionRecords].sort((a, b) =>
+    a.mention.evidence.end - b.mention.evidence.end ||
+    a.mention.evidence.start - b.mention.evidence.start ||
+    (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
+  );
+  type MentionRecord = (typeof mentionRecords)[number];
+  const activeByEntity = new Map<string, Set<MentionRecord>>();
+  // Only not-yet-conflicted active records are stored here. Each is marked at
+  // most once, keeping the sweep bounded even when many intervals overlap.
+  const unmarkedActiveByEntity = new Map<string, Set<MentionRecord>>();
+  let expiredIndex = 0;
+  for (const current of byStart) {
+    const currentStart = current.mention.evidence.start;
+    while (expiredIndex < byEnd.length &&
+        byEnd[expiredIndex]!.mention.evidence.end <= currentStart) {
+      const expired = byEnd[expiredIndex++]!;
+      const bucket = activeByEntity.get(expired.mention.entityId);
+      bucket?.delete(expired);
+      if (bucket?.size === 0) activeByEntity.delete(expired.mention.entityId);
+      const unmarkedBucket = unmarkedActiveByEntity.get(expired.mention.entityId);
+      unmarkedBucket?.delete(expired);
+      if (unmarkedBucket?.size === 0) unmarkedActiveByEntity.delete(expired.mention.entityId);
+    }
+
+    const hasDifferentActiveEntity =
+      activeByEntity.size > (activeByEntity.has(current.mention.entityId) ? 1 : 0);
+    if (hasDifferentActiveEntity) {
+      conflictingMentionKeys.add(current.key);
+      // All active intervals contain currentStart, so every active identity
+      // overlaps at least one different identity. Keep them active for chained
+      // overlaps, but mark each still-unmarked record only once.
+      for (const [entityId, bucket] of unmarkedActiveByEntity) {
+        for (const conflicting of bucket) conflictingMentionKeys.add(conflicting.key);
+        unmarkedActiveByEntity.delete(entityId);
       }
     }
+
+    const activeBucket = activeByEntity.get(current.mention.entityId) ?? new Set<MentionRecord>();
+    activeBucket.add(current);
+    activeByEntity.set(current.mention.entityId, activeBucket);
+    if (!hasDifferentActiveEntity) {
+      const unmarkedBucket = unmarkedActiveByEntity.get(current.mention.entityId) ?? new Set<MentionRecord>();
+      unmarkedBucket.add(current);
+      unmarkedActiveByEntity.set(current.mention.entityId, unmarkedBucket);
+    }
+  }
+  const mentionsBySentence = new Map<number, typeof mentionRecords>();
+  for (const record of mentionRecords) {
+    const group = mentionsBySentence.get(record.sentenceIndex) ?? [];
+    group.push(record);
+    mentionsBySentence.set(record.sentenceIndex, group);
   }
   const links: NarrativeEventEntityLink[] = [];
   const linkedEvents = new Set<string>();
   for (const event of events) {
-    const sentenceIndex = event.sentenceIndex;
-    const sentenceMentions = sentenceIndex === undefined ? [] : (mentionsBySentence.get(sentenceIndex) ?? []);
-    for (const mention of sentenceMentions) {
+    for (const record of mentionsBySentence.get(event.sentenceIndex) ?? []) {
+      const mention = record.mention;
       const e = mention.evidence;
-      const localStart = e.start - event.evidence.start;
-      const localEnd = e.end - event.evidence.start;
-      if (event.evidence.excerpt.slice(localStart, localEnd) !== e.excerpt) {
-        throw new RangeError("El fragmento de mención no coincide con la evidencia de la oración.");
-      }
-      if (e.projectId !== event.evidence.projectId || e.documentId !== event.evidence.documentId ||
-          e.revision !== event.evidence.revision) {
-        throw new RangeError("La mención pertenece a otro snapshot documental.");
-      }
-      linkedEvents.add(event.id);
-      links.push(Object.freeze({
+      if (e.start >= event.evidence.start && e.end <= event.evidence.end) {
+        const localStart = e.start - event.evidence.start;
+        const localEnd = e.end - event.evidence.start;
+        if (event.evidence.excerpt.slice(localStart, localEnd) !== e.excerpt) {
+          throw new RangeError("El fragmento de mención no coincide con la evidencia de la oración.");
+        }
+        if (e.projectId !== event.evidence.projectId || e.documentId !== event.evidence.documentId ||
+            e.revision !== event.evidence.revision) {
+          throw new RangeError("La mención pertenece a otro snapshot documental.");
+        }
+        linkedEvents.add(event.id);
+        links.push(Object.freeze({
           eventId: event.id,
           eventEvidence: event.evidence,
           entityId: mention.entityId,
@@ -232,7 +265,8 @@ export function linkNarrativeEventEntities(input: {
           relation: "co-occurs-in-sentence",
           linkBasis: "same-sentence-cooccurrence",
           semanticRole: "not-assessed"
-      }));
+        }));
+      }
     }
   }
   if (!reportSnapshot) throw new TypeError("El informe narrativo no contiene identidad de snapshot verificable.");

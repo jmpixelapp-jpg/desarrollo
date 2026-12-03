@@ -19,6 +19,17 @@ function input(text, overrides = {}) {
   };
 }
 
+test("respects French typographic spacing before ; : ! ? while retaining comma and period checks", () => {
+  const french = analyzeTextQuality(input("Bonjour ; comment allez-vous ? Très bien ! Voici : un exemple.", { language: "fr" }));
+  assert.equal(french.data.ruleCounts["space-before-punctuation"], 0);
+
+  const frenchComma = analyzeTextQuality(input("Bonjour , le monde .", { language: "fr" }));
+  assert.equal(frenchComma.data.ruleCounts["space-before-punctuation"], 2);
+
+  const spanish = analyzeTextQuality(input("Hola ; ¿cómo estás?", { language: "es" }));
+  assert.equal(spanish.data.ruleCounts["space-before-punctuation"], 1);
+});
+
 test("detects consecutive repeated words with exact UTF-16 evidence", () => {
   const text = "La casa casa estaba vacía.";
   const result = analyzeTextQuality(input(text));

@@ -25,3 +25,23 @@ test("rejects unknown proposition",()=>{const x=setup();assert.throws(()=>bridge
 test("rejects duplicate mention IDs",()=>{const x=setup();assert.throws(()=>bridgeMultilingualPropositionsToEntities({...x,mentions:[x.mention("m1","p1","e1",0,3),x.mention("m1","p2","e1",13,17)]}));});
 test("rejects graph from another revision",()=>{const x=setup();assert.throws(()=>bridgeMultilingualPropositionsToEntities({...x,graph:{...x.graph,revision:2},mentions:[]}));});
 test("counts annotation provenance separately",()=>{const x=setup();const m=x.mention("m1","p1","e1",0,3);m.annotationOrigin="human-authored";const r=bridgeMultilingualPropositionsToEntities({...x,mentions:[m]});assert.equal(r.counts.humanAuthoredMentions,1);assert.equal(r.counts.syntheticMentions,0);});
+
+test("rejects proposition entity evidence that splits a supplementary Unicode character",()=>{
+ const x=setup();x.snapshot.text="😀"+x.snapshot.text;
+ const m=x.mention("m1","p1","e1",1,4);
+ assert.throws(()=>bridgeMultilingualPropositionsToEntities({...x,mentions:[m]}),/no coincide exactamente/u);
+});
+test("rejects oversized proposition entity snapshots and collections",()=>{
+ const x=setup();x.snapshot.text="x".repeat(2_000_001);
+ assert.throws(()=>bridgeMultilingualPropositionsToEntities({...x,mentions:[]}),/2\.000\.000/u);
+});
+
+test("rejects graph proposition inventories beyond the bridge budget",()=>{
+ const x=setup();const graph={...x.graph,propositionIds:new Array(20_001).fill("p1")};
+ assert.throws(()=>bridgeMultilingualPropositionsToEntities({...x,graph,mentions:[]}),/20\.000/u);
+});
+test("orders entity contexts by stable code-unit identity",()=>{
+ const x=setup();const mentions=[x.mention("m1","p1","z",0,3),x.mention("m2","p1","A",0,3),x.mention("m3","p1","a",0,3)];
+ const r=bridgeMultilingualPropositionsToEntities({...x,mentions});
+ assert.deepEqual(r.entityContexts.map(v=>v.entityId),["A","a","z"]);
+});

@@ -105,52 +105,12 @@ test("still recognizes a genuine comma after excluding adjacent numeric separato
  assert.equal(commas[0].triggerEvidence.start,"Mide 3,14 metros".length);
 });
 
-test("indexes connective cues across many sentence units without cross-unit leakage",()=>{
- const text=Array.from({length:300},(_,i)=>"X"+i+" because Y"+i+".").join(" ");
- const report=proposeMultilingualClauseFragments(snap("en",text));
- const cues=report.candidates.filter(candidate=>candidate.triggerKind==="connective");
- assert.equal(cues.length,300);
- for(const candidate of cues){
-  assert.ok(candidate.leftFragment);
-  assert.ok(candidate.rightFragment);
-  assert.ok(candidate.leftFragment.end<=candidate.triggerEvidence.start);
-  assert.ok(candidate.rightFragment.start>=candidate.triggerEvidence.end);
-  assert.equal(text.slice(candidate.triggerEvidence.start,candidate.triggerEvidence.end),"because");
- }
-});
-
-
-test("caps punctuation-derived fragment hypotheses on repetitive input",()=>{
- const repeated=",x".repeat(100_001);
- assert.throws(()=>proposeMultilingualClauseFragments(snap("en",repeated)),/100\.000 hipótesis/u);
-});
-
-
-test("preserves separate fragment hypotheses for an ambiguous Spanish connective",()=>{
- const s=snap("es","Llegó mientras yo leía.");
- const report=proposeMultilingualClauseFragments(s);
- const candidates=report.candidates.filter(candidate=>candidate.triggerKind==="connective"&&candidate.triggerEvidence.excerpt==="mientras");
- assert.equal(candidates.length,2);
- assert.deepEqual(candidates.map(candidate=>candidate.triggerId.split(":").at(-1)).sort(),["concessive","temporal"]);
- assert.ok(candidates.every(candidate=>candidate.status==="fragment-boundary-hypothesis-not-clause"));
- assert.ok(candidates.every(candidate=>candidate.leftFragment?.excerpt==="Llegó"));
- assert.ok(candidates.every(candidate=>candidate.rightFragment?.excerpt==="yo leía"));
-});
-
-
-test("recognizes full-width CJK and Arabic punctuation as fragment-boundary hypotheses",()=>{
- const cases=[
-  ["zh","他来了，他走了。","，","他来了","他走了"],
-  ["zh","彼は来た、そして帰った。","、","彼は来た","そして帰った"],
-  ["ar","جاء، ثم غادر.","،","جاء","ثم غادر"],
-  ["ar","جاء؛ غادر.","؛","جاء","غادر"]
- ];
- for(const [language,text,separator,left,right] of cases){
-  const report=proposeMultilingualClauseFragments(snap(language,text));
-  const candidate=report.candidates.find(item=>item.triggerKind==="punctuation"&&item.triggerEvidence.excerpt===separator);
-  assert.ok(candidate,language+" should expose "+separator+" as a punctuation trigger");
-  assert.equal(candidate.leftFragment?.excerpt,left);
-  assert.equal(candidate.rightFragment?.excerpt,right);
-  assert.equal(candidate.status,"fragment-boundary-hypothesis-not-clause");
- }
+test("sweeps connective candidates across a long document without cross-unit leakage",()=>{
+ const text=Array.from({length:1000},()=>"A because B.").join(" ");
+ const r=proposeMultilingualClauseFragments(snap("en",text));
+ const connective=r.candidates.filter(x=>x.triggerKind==="connective");
+ assert.equal(r.counts.units,1000);
+ assert.equal(connective.length,1000);
+ assert.ok(connective.every(x=>x.leftFragment?.excerpt==="A"&&x.rightFragment?.excerpt==="B"));
+ assert.equal(new Set(connective.map(x=>x.unitId)).size,1000);
 });

@@ -90,3 +90,43 @@ test("rejects foreign evidence, duplicate IDs and malformed identity lists", () 
     snapshot, references: [reference(snapshot)], descriptiveReferences: [mismatch]
   }), /entityIds\/status/u);
 });
+
+test("rejects descriptive profile evidence attributed to another project", () => {
+  const snapshot = makeSnapshot("es");
+  const foreignProfile = {
+    ...descriptive(snapshot),
+    candidates: descriptive(snapshot).candidates.map(candidate => ({
+      ...candidate,
+      profileEvidence: { ...candidate.profileEvidence, projectId: "foreign-project" }
+    }))
+  };
+  assert.throws(() => connectPronounsToDescriptiveContext({
+    snapshot, references: [reference(snapshot)], descriptiveReferences: [foreignProfile]
+  }), /procedencia estructural/u);
+});
+
+test("returns preceding descriptive mentions in textual order, independent of input order", () => {
+  const base = makeSnapshot("es");
+  const snapshot = { ...base, text: "DESCRIPTIVE_MARKER and DESCRIPTIVE_MARKER GAP PRONOUN_MARKER" };
+  const first = descriptive(snapshot, "first");
+  const secondStart = snapshot.text.lastIndexOf("DESCRIPTIVE_MARKER");
+  const second = { ...descriptive(snapshot, "second"), evidence: {
+    ...ev(snapshot, "DESCRIPTIVE_MARKER"), start: secondStart,
+    end: secondStart + "DESCRIPTIVE_MARKER".length
+  } };
+  const report = connectPronounsToDescriptiveContext({
+    snapshot, references: [reference(snapshot)], descriptiveReferences: [second, first]
+  });
+  assert.deepEqual(report.items[0].precedingDescriptiveMentions.map(item => item.descriptiveFindingId),
+    ["first", "second"]);
+});
+
+test("bounds the expanded reference-to-description context report", () => {
+  const snapshot = makeSnapshot("es");
+  const descriptions = Array.from({ length: 5_000 }, (_, i) =>
+    descriptive(snapshot, "desc-" + i));
+  const pronouns = Array.from({ length: 51 }, (_, i) => reference(snapshot, "pronoun-" + i));
+  assert.throws(() => connectPronounsToDescriptiveContext({
+    snapshot, references: pronouns, descriptiveReferences: descriptions
+  }), /límite de enlaces/u);
+});

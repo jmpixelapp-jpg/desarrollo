@@ -70,7 +70,7 @@ test("ingiere documentos JSONL y extrae señales sin devolver el contenido",()=>
   assert.ok(variant.familyCounts["unicode-scalar"]>0);
   assert.ok(variant.familyCounts["text-unit"]>0);
   assert.ok(variant.familyCounts["punctuation-mark"]>0);
-  assert.equal(result.version,"0.3.0");
+  assert.equal(result.version,"0.3.1");
   assert.equal(result.documents[0].textSha256,sha256Utf8(rows[0].text));
   assert.equal(result.gateEffect,"none");
   const output=JSON.stringify(result);
@@ -403,7 +403,7 @@ test("ingiere y cuenta eojeol coreanos como familia independiente por variante",
     baseLanguage:"ko",
     targetVariantTags:["ko"]
   });
-  assert.equal(result.version,"0.3.0");
+  assert.equal(result.version,"0.3.1");
   assert.ok(result.documents.every(item=>item.familyCounts["eojeol-candidate"]===3));
   assert.equal(result.variantResults[0].familyCounts["eojeol-candidate"],9);
   assert.ok(result.documents.every(item=>!item.partialFamilies.includes("eojeol-candidate")));
@@ -417,5 +417,41 @@ test("rechaza un presupuesto inválido de marcas en la ingesta JSONL",()=>{
       maxPunctuationMarksPerDocument:0
     }),
     /maxPunctuationMarksPerDocument/
+  );
+});
+
+
+test("rejects duplicate reviewer identities and invalid review timestamps", () => {
+  const text = jsonl(validRows());
+  assert.throws(() => ingestSourceCorpusJsonlResource(makeResource(text, {
+    review: { status: "approved", reviewerReferences: ["reviewer-a", "reviewer-a"], evidenceReference: "review:duplicate", reviewedAt: "2026-12-01T14:00:00.000Z" }
+  })), /reviewerReferences no puede contener revisores duplicados/u);
+  for (const reviewedAt of ["2026-02-30T14:00:00.000Z", "2026-12-01", "2026-12-01T14:00:00+00:00"]) {
+    assert.throws(() => ingestSourceCorpusJsonlResource(makeResource(text, {
+      review: { status: "pending", reviewerReferences: [], evidenceReference: "review:pending", reviewedAt }
+    })), /reviewedAt debe ser una fecha UTC ISO-8601 válida/u);
+  }
+});
+
+test("rejects control characters in source review references and timestamps", () => {
+  const text = jsonl(validRows());
+  for (const review of [
+    { status: "pending", reviewerReferences: ["reviewer\u0085invalid"], evidenceReference: "pending:review" },
+    { status: "pending", reviewerReferences: [], evidenceReference: "pending:review", reviewedAt: "2026-12-03\u0085invalid" },
+    { status: "pending", reviewerReferences: [], evidenceReference: "pending:review", adjudicationReference: "adjudication\u0090invalid" }
+  ]) {
+    assert.throws(
+      () => ingestSourceCorpusJsonlResource(makeResource(text, { review })),
+      /resource\.review\.(reviewerReferences|reviewedAt|adjudicationReference)/u
+    );
+  }
+});
+
+test("rejects C1 Unicode control characters in source corpus metadata", () => {
+  const rows = validRows();
+  rows[0].sourceOwnerId = "owner\u0085invalid";
+  assert.throws(
+    () => ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),
+    /sourceOwnerId/u
   );
 });

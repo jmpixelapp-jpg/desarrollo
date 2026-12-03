@@ -44,7 +44,7 @@ export function buildNarrativeReferenceChainContext(input:{
  readonly referenceContext:NarrativeCrossDocumentReferenceContextReport;
  readonly indirectContinuity:NarrativeIndirectReferenceContinuityReport;
 }):NarrativeReferenceChainContextReport {
- if(!input?.referenceContext||!input.indirectContinuity||input.referenceContext.version!=="0.1.0"||input.indirectContinuity.version!=="0.1.0"||input.referenceContext.projectId!==input.indirectContinuity.projectId||!Array.isArray(input.referenceContext.items)||!Array.isArray(input.indirectContinuity.items)) throw new RangeError("Los informes de contexto y relaciones indirectas deben pertenecer al mismo proyecto y compartir versión.");
+ if(!input?.referenceContext||!input.indirectContinuity||input.referenceContext.version!=="0.1.0"||input.indirectContinuity.version!=="0.2.0"||input.referenceContext.projectId!==input.indirectContinuity.projectId||!Array.isArray(input.referenceContext.items)||!Array.isArray(input.indirectContinuity.items)) throw new RangeError("Los informes de contexto y relaciones indirectas deben pertenecer al mismo proyecto y compartir versión.");
  const projectId=input.referenceContext.projectId;
  const claimIds=new Set<string>();
  for(const claim of input.indirectContinuity.items){if(!claim||typeof claim.claimId!=="string"||!claim.claimId.trim()||claimIds.has(claim.claimId))throw new RangeError("Afirmación indirecta ausente o duplicada.");claimIds.add(claim.claimId);}

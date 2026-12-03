@@ -20,3 +20,33 @@ test("supports multiple syntactic functions without forcing voice inference",()=
 test("rejects duplicate participant IDs through frame audit",()=>{const s=snap("Ana come pan.");const f=frame(s);f.participants.push({...f.participants[0]});assert.throws(()=>auditMultilingualDependencyRelations({snapshot:s,frames:[f],relations:[]}));});
 
 test("rejects relation marker outside proposition evidence",()=>{const s=snap("Ana come pan.");const f=frame(s);f.propositionEvidence=ev(s,0,3);assert.throws(()=>auditMultilingualDependencyRelations({snapshot:s,frames:[f],relations:[{...rel("r1","agent","subject"),relationEvidence:ev(s,4,8)}]}));});
+test("rejects duplicate proposition IDs instead of silently selecting the last predicate frame",()=>{
+ const s=snap("Ana come pan.");
+ const first=frame(s);
+ const second={...frame(s),annotationId:"f2",participants:frame(s).participants.map((p,i)=>({...p,participantId:"second-"+i}))};
+ assert.throws(()=>auditMultilingualDependencyRelations({snapshot:s,frames:[first,second],relations:[rel("r1","agent","subject")]}),/propositionId ambiguo/u);
+});
+test("counts participants within proposition scope and deduplicates repeated links",()=>{
+ const s=snap("Ana come pan.");
+ const first=frame(s);
+ const second={...frame(s),annotationId:"f2",propositionId:"p2"};
+ const relations=[
+  rel("r1","agent","subject"),
+  rel("r2","implicit","indirect-object"),
+  rel("r3","implicit","oblique"),
+  {...rel("r4","agent","subject"),propositionId:"p2"}
+ ];
+ const r=auditMultilingualDependencyRelations({snapshot:s,frames:[first,second],relations});
+ assert.equal(r.counts.participantsLinked,3);
+ assert.equal(r.counts.unexpressedParticipantsLinked,1);
+});
+
+
+test("canonicalizes dependency findings independently of relation input order",()=>{
+ const s=snap("Ana come pan.");
+ const relations=[rel("r-z","patient","direct-object"),rel("r-a","agent","subject"),rel("r-m","implicit","indirect-object")];
+ const forward=auditMultilingualDependencyRelations({snapshot:s,frames:[frame(s)],relations});
+ const reverse=auditMultilingualDependencyRelations({snapshot:s,frames:[frame(s)],relations:[...relations].reverse()});
+ assert.deepEqual(reverse.relations,forward.relations);
+ assert.deepEqual(forward.relations.map(x=>x.relationId),["r-a","r-m","r-z"]);
+});

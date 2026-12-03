@@ -1,8 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  evaluateMultilingualInterpretation
+  evaluateMultilingualInterpretation,
+  MAX_MULTILINGUAL_EVALUATION_UNITS,
+  MULTILINGUAL_INTERPRETATION_EVALUATION_VERSION
 } from "../dist/multilingual-interpretation-evaluation.js";
+
+assert.equal(MULTILINGUAL_INTERPRETATION_EVALUATION_VERSION, "0.3.3");
 
 const HASH_A = "a".repeat(64);
 const HASH_B = "b".repeat(64);
@@ -34,7 +38,7 @@ function gold(annotationId, recordId, overrides = {}) {
     label: "ambiguous-antecedent",
     start: 10,
     end: 20,
-    reviewerReferences: ["gold-reviewer-a", "gold-reviewer-b"],
+    reviewerReferences: ["reviewer-a", "reviewer-b"],
     adjudicated: true,
     ...overrides
   };
@@ -195,6 +199,24 @@ test("rejects offsets outside source UTF-16 bounds and predictions on abstained 
   }), /unidad abstendida/u);
 });
 
+
+test("rejects adjudicated gold annotations attached to a pending review unit", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-pending-gold")],
+    goldAnnotations: [gold("gold-pending", "es-pending-gold")],
+    systemFindings: [],
+    units: [{
+      recordId: "es-pending-gold",
+      language: "es",
+      phenomenon: "pronoun-reference",
+      status: "analyzed",
+      goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "pending",
+      goldAdjudicated: false
+    }]
+  }), /doble revisión adjudicada/u);
+});
+
 test("returns not-evaluated when gold review is pending", () => {
   const report = evaluateMultilingualInterpretation({
     records: [record("es-1")],
@@ -302,3 +324,181 @@ test("reports complete only when every target language has adjudicated review co
   assert.equal(report.languagesNotEvaluatedCount, 0);
   assert.ok(report.languageCoverage.every(item => item.status === "measured"));
 });
+
+
+test("keeps evaluation units distinct when identifiers contain separator characters", () => {
+  const separator = String.fromCharCode(0);
+  const firstId = "record";
+  const secondId = "record" + separator + "en" + separator + "syntax";
+  const report = evaluateMultilingualInterpretation({
+    records: [record(firstId, "en"), record(secondId, "en")],
+    goldAnnotations: [],
+    systemFindings: [],
+    units: [
+      { recordId: firstId, language: "en", phenomenon: "syntax" + separator + "en" + separator + "tail", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true },
+      { recordId: secondId, language: "en", phenomenon: "tail", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "adjudicated", goldAdjudicated: true }
+    ]
+  });
+  assert.equal(report.metrics.length, 2);
+  assert.equal(report.metrics.reduce((sum, metric) => sum + metric.analyzedUnitCount, 0), 2);
+});
+
+ 
+test("rejects malformed or repeated reviewer references instead of filtering them away", () => {
+  const baseUnit = { recordId: "es-reviewers", language: "es", phenomenon: "syntax", status: "analyzed", goldReviewStatus: "adjudicated", goldAdjudicated: true };
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-reviewers")], goldAnnotations: [], systemFindings: [],
+    units: [{ ...baseUnit, goldReviewerReferences: ["reviewer-a", "reviewer-b", ""] }]
+  }), /Unidad de evaluación inválida/u);
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-reviewers")],
+    goldAnnotations: [gold("gold-reviewers", "es-reviewers", { reviewerReferences: ["reviewer-a", "reviewer-b", ""] })],
+    systemFindings: [],
+    units: [{ ...baseUnit, goldReviewerReferences: ["reviewer-a", "reviewer-b"] }]
+  }), /Gold inválido/u);
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-reviewers")], goldAnnotations: [], systemFindings: [],
+    units: [{ ...baseUnit, goldReviewerReferences: ["reviewer-a", "reviewer-a"] }]
+  }), /Unidad de evaluación inválida/u);
+});
+
+
+test("does not score predictions against a unit whose gold review is pending", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-pending-score")],
+    goldAnnotations: [],
+    systemFindings: [finding("finding-pending", "es-pending-score")],
+    units: [{
+      recordId: "es-pending-score", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "pending", goldAdjudicated: false
+    }]
+  }), /gold de la unidad siga pendiente/u);
+});
+
+
+test("keeps metric ordering identical when evaluation units arrive in a different order", () => {
+  const records = [record("es-order", "es"), record("en-order", "en")];
+  const units = [
+    { recordId: "es-order", language: "es", phenomenon: "zeta", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "pending", goldAdjudicated: false },
+    { recordId: "en-order", language: "en", phenomenon: "alpha", status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "pending", goldAdjudicated: false },
+    { recordId: "es-order", language: "es", phenomenon: "alpha", status: "abstained", abstentionReason: "not-supported", goldReviewerReferences: ["reviewer-a", "reviewer-b"], goldReviewStatus: "pending", goldAdjudicated: false }
+  ];
+  const forward = evaluateMultilingualInterpretation({ records, goldAnnotations: [], systemFindings: [], units });
+  const reverse = evaluateMultilingualInterpretation({ records: [...records].reverse(), goldAnnotations: [], systemFindings: [], units: [...units].reverse() });
+  assert.deepEqual(reverse, forward);
+  assert.deepEqual(forward.metrics.map(metric => [metric.language, metric.phenomenon]), [
+    ["en", "alpha"], ["es", "alpha"], ["es", "zeta"]
+  ]);
+});
+
+
+test("rejects gold annotations attributed to reviewers different from the unit adjudicators", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-reviewer-mismatch")],
+    goldAnnotations: [gold("gold-mismatch", "es-reviewer-mismatch", {
+      reviewerReferences: ["unrelated-reviewer-a", "unrelated-reviewer-b"]
+    })],
+    systemFindings: [],
+    units: [{
+      recordId: "es-reviewer-mismatch", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "adjudicated", goldAdjudicated: true
+    }]
+  }), /deben coincidir exactamente/u);
+});
+
+test("accepts the same adjudicating reviewers regardless of reference order", () => {
+  const report = evaluateMultilingualInterpretation({
+    records: [record("es-reviewer-order")],
+    goldAnnotations: [gold("gold-reviewer-order", "es-reviewer-order", {
+      reviewerReferences: ["reviewer-b", "reviewer-a"]
+    })],
+    systemFindings: [],
+    units: [{
+      recordId: "es-reviewer-order", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "adjudicated", goldAdjudicated: true
+    }]
+  });
+  assert.equal(report.metrics[0].goldPositiveCount, 1);
+});
+
+test("rejects duplicate reviewer references inside an evaluation unit", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-duplicate-unit-reviewer")],
+    goldAnnotations: [],
+    systemFindings: [],
+    units: [{
+      recordId: "es-duplicate-unit-reviewer", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-a", "reviewer-b"],
+      goldReviewStatus: "pending", goldAdjudicated: false
+    }]
+  }), /Unidad de evaluación inválida/u);
+});
+
+test("rejects duplicate reviewer references inside a gold annotation", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-duplicate-gold-reviewer")],
+    goldAnnotations: [gold("gold-duplicate-reviewer", "es-duplicate-gold-reviewer", {
+      reviewerReferences: ["reviewer-a", "reviewer-a", "reviewer-b"]
+    })],
+    systemFindings: [],
+    units: [{
+      recordId: "es-duplicate-gold-reviewer", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "adjudicated", goldAdjudicated: true
+    }]
+  }), /Gold inválido/u);
+});
+
+test("rejects unknown runtime prediction statuses instead of silently omitting them from metrics", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-unknown-status")],
+    goldAnnotations: [],
+    systemFindings: [finding("finding-unknown-status", "es-unknown-status", {
+      status: "not-a-real-status"
+    })],
+    units: [{
+      recordId: "es-unknown-status", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "adjudicated", goldAdjudicated: true
+    }]
+  }), /Predicción inválida/u);
+});
+
+test("rejects null gold annotation entries with a validation error", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-null-gold")],
+    goldAnnotations: [null],
+    systemFindings: [],
+    units: [{
+      recordId: "es-null-gold", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "adjudicated", goldAdjudicated: true
+    }]
+  }), /Gold inválido/u);
+});
+
+test("rejects null prediction entries with a validation error", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-null-prediction")],
+    goldAnnotations: [],
+    systemFindings: [null],
+    units: [{
+      recordId: "es-null-prediction", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "adjudicated", goldAdjudicated: true
+    }]
+  }), /Predicción inválida/u);
+});
+
+test("rejects evaluation inputs exceeding the unit limit before iterating", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-unit-limit")],
+    goldAnnotations: [],
+    systemFindings: [],
+    units: new Array(MAX_MULTILINGUAL_EVALUATION_UNITS + 1)
+  }), /listas dentro del límite/u);
+});
+

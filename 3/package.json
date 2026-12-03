@@ -7,12 +7,14 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "test": "npm run build && node --test tests/*.test.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs tests/integration/own-language-sample-analysis.test.mjs",
     "corpus:readiness": "npm run build && node scripts/multilingual-corpus-readiness-report.mjs",
     "corpus:admission-ledger": "node scripts/multilingual-corpus-admission-ledger.mjs",
     "corpus:admission-import": "npm run build && node scripts/multilingual-corpus-admission-import.mjs",
     "samples:analyze": "npm run build && node scripts/analyze-own-language-sample-drafts.mjs",
-    "demo:coherence": "npm run build && node scripts/run-global-coherence-demo.mjs"
+    "demo:coherence": "npm run build && node scripts/run-global-coherence-demo.mjs",
+    "test:unit": "npm run build && node --test tests/*.test.mjs",
+    "test:cross-area": "npm run build && node --test tests/integration/areas-*.integration.test.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

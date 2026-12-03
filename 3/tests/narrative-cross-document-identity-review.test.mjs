@@ -13,3 +13,12 @@ test("rejects evidence that does not match the exact revision text",()=>{const d
 test("rejects same-document and unknown-character decisions",()=>{const sameWork={projectId:"p",characters:[work.characters[0],{...work.characters[1],documentId:"c1"}]};assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work:sameWork,snapshots:[snap("c1","Ana llega.")],decisions:[decision()]}),/documentos distintos/u);const d=decision();d.rightScopedCharacterId="missing";assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[d]}),/no está/u);});
 test("rejects reversed duplicate pairs, duplicate decision identifiers and missing exact snapshots",()=>{const d=decision();assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[d,{...d,decisionId:"d2",leftScopedCharacterId:d.rightScopedCharacterId,rightScopedCharacterId:d.leftScopedCharacterId}]}),/par de personajes ya tiene/u);assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[d,{...d,decisionId:"d1",leftScopedCharacterId:d.rightScopedCharacterId,rightScopedCharacterId:"c3@1::ana"}]}),/decisionId duplicado/u);assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots:[snap("c1","Ana llega.")],decisions:[decision()]}),/Falta el snapshot/u);});
 test("requires the decision source to be explicitly declared human",()=>{const d={...decision(),decisionSource:"automatic"};assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[d]}),/debe declarar/u);});
+
+test("rejects malformed snapshots and evidence boundaries inside UTF-16 surrogate pairs",()=>{
+ const d=decision();
+ const emojiSnap=snap("c1","😀");
+ d.leftEvidence={projectId:"p",documentId:"c1",revision:1,start:0,end:1,excerpt:"\ud83d"};
+ assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots:[emojiSnap,snap("c2","Ana regresa.")],decisions:[d]}),/no coincide/u);
+ assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots:[{...snap("c1","Ana llega."),revision:-1},snap("c2","Ana regresa.")],decisions:[decision()]}),/revisión y texto válidos/u);
+ assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots:[{...snap("c1","Ana llega."),documentId:" c1 "},snap("c2","Ana regresa.")],decisions:[decision()]}),/identificador canónico/u);
+});

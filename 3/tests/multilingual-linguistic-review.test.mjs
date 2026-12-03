@@ -49,7 +49,7 @@ test("desacuerdo espera un tercer adjudicador distinto", () => {
 test("adjudicador distinto resuelve desacuerdo sin admitir automáticamente", () => {
   const result = assessMultilingualLinguisticReviews([
     ...pair("accept", "reject"),
-    makeReview("adjudicator", "reviewer:003", "revise")
+    makeReview("adjudicator", "reviewer:003", "revise", { reviewedAt: "2026-12-01T13:01:00Z" })
   ]);
   assert.equal(result.status, "adjudicated-awaiting-admission");
   assert.equal(result.decision, "revise");
@@ -79,16 +79,27 @@ test("bloquea revisión cruzada entre variantes o versiones de guía", () => {
   assert.ok(assessMultilingualLinguisticReviews(crossGuideline).reasons.includes("reviews-must-use-same-guideline-version"));
 });
 
-test("abstención no se interpreta como aprobación ni rechazo", () => {
+test("bloquea la abstención primaria hasta recibir una revisión sustitutiva", () => {
   const result = assessMultilingualLinguisticReviews(pair("abstain", "accept"));
-  assert.equal(result.status, "awaiting-second-review");
+  assert.equal(result.status, "blocked");
   assert.equal(result.decision, null);
+  assert.ok(result.reasons.includes("primary-review-abstention-requires-replacement-review"));
+  assert.equal(result.admittedToCorpus, false);
+});
+
+test("no permite sustituir una abstención primaria mediante adjudicación", () => {
+  const result = assessMultilingualLinguisticReviews([
+    ...pair("abstain", "accept"),
+    makeReview("adjudicator", "reviewer:003", "accept", { reviewedAt: "2026-12-01T13:01:00Z" })
+  ]);
+  assert.equal(result.status, "blocked");
+  assert.ok(result.reasons.includes("adjudication-not-allowed-after-reviewer-abstention"));
 });
 
 test("rechaza adjudicación innecesaria cuando hay consenso", () => {
   const result = assessMultilingualLinguisticReviews([
     ...pair(),
-    makeReview("adjudicator", "reviewer:003", "accept")
+    makeReview("adjudicator", "reviewer:003", "accept", { reviewedAt: "2026-12-01T13:01:00Z" })
   ]);
   assert.equal(result.status, "blocked");
   assert.ok(result.reasons.includes("adjudication-only-when-primary-reviewers-disagree"));
@@ -113,4 +124,28 @@ test("exige las ocho dimensiones estructuradas en cada revisión", () => {
   const result = assessMultilingualLinguisticReviews(reviews);
   assert.equal(result.status, "blocked");
   assert.ok(result.reasons.includes("invalid-review-record"));
+});
+
+
+test("rechaza fechas de revisión imposibles sin normalizarlas", () => {
+  const reviews = pair();
+  reviews[0] = makeReview("reviewer-1", "reviewer:001", "accept", {
+    reviewedAt: "2026-02-30T13:00:00Z"
+  });
+  const result = assessMultilingualLinguisticReviews(reviews);
+  assert.equal(result.status, "blocked");
+  assert.ok(result.reasons.includes("invalid-review-record"));
+});
+
+
+test("bloquea adjudicación anterior o simultánea a las revisiones primarias", () => {
+  for (const reviewedAt of ["2026-12-01T12:59:59Z", "2026-12-01T13:00:00Z"]) {
+    const result = assessMultilingualLinguisticReviews([
+      ...pair("accept", "reject"),
+      makeReview("adjudicator", "reviewer:003", "revise", { reviewedAt })
+    ]);
+    assert.equal(result.status, "blocked");
+    assert.ok(result.reasons.includes("adjudication-must-follow-primary-reviews"));
+    assert.equal(result.admittedToCorpus, false);
+  }
 });

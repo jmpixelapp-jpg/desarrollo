@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { analyzeStyleMetrics, analyzeTextQuality } from "../dist/index.js";
+import { analyzeMultilingualSurface, analyzeStyleMetrics, analyzeTextQuality, interpretMultilingualText } from "../dist/index.js";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const SOURCE_PATH = resolve(SCRIPT_DIR, "../../1/data/own-language-packs/drafts/own-original-language-samples-30-v0.1.0.jsonl");
@@ -55,6 +55,18 @@ async function main() {
     };
     const metrics = analyzeStyleMetrics(snapshot);
     const quality = analyzeTextQuality(snapshot);
+    const surface = analyzeMultilingualSurface(snapshot);
+    const interpretation = row.languageCode === "en" || row.languageCode === "es" || row.languageCode === "pt"
+      ? (() => { const report = interpretMultilingualText(snapshot); return {
+          status: "candidate-analysis-available", engineVersion: report.version, coverage: report.coverage,
+          counts: report.counts, findings: report.findings, modalFindings: report.modalFindings,
+          predicateCandidates: report.predicateCandidates, propositionCandidates: report.propositionCandidates,
+          limitations: report.limitations
+        }; })()
+      : {
+          status: "abstained-unsupported-language", supportedLanguages: ["en", "es", "pt"],
+          reason: "El intérprete proposicional actual no cubre este idioma; no se inventa una interpretación."
+        };
     results.push({
       sampleId: row.sampleId,
       language: row.languageCode,
@@ -65,6 +77,8 @@ async function main() {
       sentenceCount: metrics.data.sentenceCount,
       findings: quality.data.findings.length,
       ruleCounts: quality.data.ruleCounts,
+      surface: surface.data,
+      interpretation,
       metricsLimitations: metrics.data.limitations
     });
   }
@@ -90,7 +104,16 @@ async function main() {
       languageCount: LANGUAGES.length,
       sampleCount: results.length,
       samplesPerLanguage: 3,
-      totalFindings: results.reduce((sum, row) => sum + row.findings, 0),
+      totalQualityFindings: results.reduce((sum, row) => sum + row.findings, 0),
+      totalInterpretationFindings: results.reduce((sum, row) => sum + (row.interpretation.findings?.length ?? 0), 0),
+      totalModalConstructions: results.reduce((sum, row) => sum + (row.interpretation.modalFindings?.length ?? 0), 0),
+      totalPredicateCandidates: results.reduce((sum, row) => sum + (row.interpretation.predicateCandidates?.length ?? 0), 0),
+      surfaceAnalyzedSamples: results.filter(row => row.surface.letterCount > 0).length,
+      candidateAnalysisSamples: results.filter(row => row.interpretation.status === "candidate-analysis-available").length,
+      samplesWithPropositionCandidates: results.filter(row => (row.interpretation.counts?.propositionCandidates ?? 0) > 0).length,
+      propositionCandidateCount: results.reduce((sum, row) => sum + (row.interpretation.counts?.propositionCandidates ?? 0), 0),
+      interpretationSupportedLanguages: ["en", "es", "pt"],
+      interpretationAbstainedLanguages: LANGUAGES.filter(language => language !== "en" && language !== "es" && language !== "pt"),
       languages: LANGUAGES.map(language => ({ language, sampleCount: counts.get(language) }))
     },
     samples: results
@@ -102,7 +125,17 @@ async function main() {
     languageCount: report.summary.languageCount,
     sampleCount: report.summary.sampleCount,
     samplesPerLanguage: report.summary.samplesPerLanguage,
-    totalFindings: report.summary.totalFindings,
+    totalQualityFindings: report.summary.totalQualityFindings,
+    totalInterpretationFindings: report.summary.totalInterpretationFindings,
+    totalModalConstructions: report.summary.totalModalConstructions,
+    totalPredicateCandidates: report.summary.totalPredicateCandidates,
+    totalDoSupportAuxiliaryCandidates: report.summary.totalDoSupportAuxiliaryCandidates,
+    surfaceAnalyzedSamples: report.summary.surfaceAnalyzedSamples,
+    candidateAnalysisSamples: report.summary.candidateAnalysisSamples,
+    samplesWithPropositionCandidates: report.summary.samplesWithPropositionCandidates,
+    propositionCandidateCount: report.summary.propositionCandidateCount,
+    interpretationSupportedLanguages: report.summary.interpretationSupportedLanguages,
+    interpretationAbstainedLanguageCount: report.summary.interpretationAbstainedLanguages.length,
     sourceSha256: report.source.sha256,
     empiricalCorpus: false,
     humanReviewed: false

@@ -86,7 +86,7 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 - [x] `tests/source-structure-observations.test.mjs`: diez grupos sintéticos para 30 códigos, saltos, párrafos, comillas/puntuación, colas, límites y entradas inválidas.
 - [ ] Calibrar tabla de puntuación por idioma/variante/género con corpus auténticos propios; medir falsos cortes/fusiones.
 - [ ] Consumir de forma coordinada la estructura de bloques/secciones del libro canónico; no reconstruir maquetación ni repetir OCR.
-- [ ] Añadir detección de regiones mixtas y separar citas/abreviaturas como candidatos solo después de medirlas.
+- [~] Detectar mezcla de escrituras dentro de cada unidad ortográfica mediante `mixedScriptUnits`, con spans, recuentos y transiciones; sigue pendiente localizar regiones de idioma/variante mixtos y separar citas/abreviaturas solo con criterios medidos.
 
 **Límite:** los segmentos son candidatos por puntuación, no oraciones confirmadas. No se hace análisis sintáctico ni interpretación. Fixtures sintéticos no acreditan G-EXTRACT-30. Ficha: `docs/SOURCE_STRUCTURE_OBSERVATIONS-0.1.0.md`.
 

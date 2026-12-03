@@ -1,3 +1,13 @@
+## OBS-MIX-01 — mezcla de escrituras localizada por unidad (3 de diciembre de 2026)
+
+La observación de superficie 0.7.2 incorpora `mixedScriptUnits`: identifica unidades ortográficas que contienen letras de dos o más escrituras reconocidas, con ordinal, tipo de unidad, span UTF-16 literal, escrituras en orden, recuentos y transiciones. Se calcula a partir de las observaciones y unidades ya adquiridas, sin normalizar ni alterar el texto.
+
+Regresiones nuevas: mezcla Latin+Han con marca combinante y prefijo suplementario para comprobar offsets; no mezcla unidades independientes separadas por espacio aunque el documento completo sea mixto. Esta es una mejora técnica del extractor, no un lote de corpus. No añade escritos al inventario ni modifica las puertas: G-DATA-30 y G-EXTRACT-30 siguen en 0/30 integralmente acreditados; la interpretación permanece bloqueada. Rama: `area2/data108-mixed-script-unit-observations`; CI todavía pendiente al documentar.
+
+Ficha: `docs/OBS_MIXED_SCRIPT_UNIT_OBSERVATIONS_0.1.0.md`.
+
+---
+
 ## DATA-92 — suplemento propio y cobertura DAG de 30 idiomas validados
 
 Se añadieron 97 diarios originales independientes en un suplemento de 30 idiomas/97 tags (30 base + 67 regionales). El lote está separado del inventario de 1.940 documentos DATA-30. Se implementó deduplicación frente al corpus base y adquisición integral por documento. CI success [47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) / [47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873): 97/97 completos, 0 parciales; 30 idiomas, 97 tags; 25.832 puntos de código, 24.649 grafemas, 8.809 unidades, 1.012 desconocidos (41,06/1.000), 193 tramos y 0 discrepancias de escritura/dirección. No se cambia gates. Ficha: `docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md`. El test del handler DAG procesa los 97 documentos en siete lotes y valida 30/30 idiomas, 97/97 tags, perfiles, grafemas, estructura, unidades, citas, números, puntuación, reconstrucción de superficies/spans y cero mismatch; CI [47005849456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005849456) y [47005849381](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005849381) success (Área 2 1.078/1.078, Área 3 2.243/2.243; integración 16/16). Se mantiene RUNTIME-30/G-EXTRACT-30 sin cambios hasta cumplir sus criterios globales. 

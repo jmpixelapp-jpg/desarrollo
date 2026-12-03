@@ -172,7 +172,7 @@ test("no confunde vocales tailandesas con marcas ni signos matemáticos con letr
 test("integra las citas literales en el observador principal sin atribuir hablantes", () => {
   const text = "«Dijo: “hola”.»";
   const result = observeNarrativeSourceSurface(snapshot("es", text));
-  assert.equal(result.version, "0.7.1");
+  assert.equal(result.version, "0.7.2");
   assert.equal(result.quoteBoundaries.status, "complete");
   assert.equal(result.quoteBoundaries.quotedSpans.length, 2);
   assert.equal(result.quoteBoundaries.quotedSpans[0].surface, text);
@@ -198,7 +198,7 @@ test("propaga al resultado conjunto la parcialidad de límites de cita", () => {
 test("integra candidatos numéricos literales en el observador principal", () => {
   const text = "En ٢٠٢٦/١٢/٠١ hubo una nota.";
   const result = observeNarrativeSourceSurface(snapshot("ar", text));
-  assert.equal(result.version, "0.7.1");
+  assert.equal(result.version, "0.7.2");
   assert.equal(result.numericSequences.status, "complete");
   assert.deepEqual(result.numericSequences.candidates.map(item => item.surface), ["٢٠٢٦/١٢/٠١"]);
   const candidate = result.numericSequences.candidates[0];
@@ -292,6 +292,30 @@ test("identifica mezcla de escrituras sin marcar la extracción como fallida", (
   assert.equal(result.languageFit.scriptStatus, "mixed");
   assert.equal(result.languageFit.directionStatus, "mixed");
   assert.deepEqual(result.languageFit.observedScripts, ["arabic", "latin"]);
+});
+
+test("localiza mezcla de escrituras dentro de una misma unidad con offsets UTF-16 exactos", () => {
+  const text = "😀,á漢";
+  const result = observeNarrativeSourceSurface(snapshot("es", text));
+  assert.equal(result.status, "complete");
+  assert.equal(result.mixedScriptUnits.length, 1);
+  const [unit] = result.mixedScriptUnits;
+  assert.deepEqual(
+    [unit.start, unit.end, unit.excerpt],
+    [3, 6, "á漢"]
+  );
+  assert.deepEqual(unit.scripts, ["latin", "han"]);
+  assert.deepEqual(unit.scriptCodePointCounts, { latin: 1, han: 1 });
+  assert.equal(unit.letterCodePointCount, 2);
+  assert.equal(unit.scriptTransitionCount, 1);
+  assert.equal(unit.unitKind, "orthographic-token-candidate");
+  assert.ok(result.warnings.some(warning => warning.includes("unidades ortográficas")));
+});
+
+test("no confunde escrituras distintas en unidades separadas con mezcla dentro de una unidad", () => {
+  const result = observeNarrativeSourceSurface(snapshot("ar", "مرحبا English"));
+  assert.equal(result.languageFit.status, "mixed");
+  assert.deepEqual(result.mixedScriptUnits, []);
 });
 
 test("no declara compatibilidad cuando no hay letras que contrastar", () => {

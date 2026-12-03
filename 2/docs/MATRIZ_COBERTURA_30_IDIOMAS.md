@@ -1,3 +1,8 @@
+## OBS-MIX-01 — señal local de mezcla de escrituras (2026-12-03)
+
+La salida de Área 2 0.7.2 ya señala las unidades ortográficas con varias escrituras reconocidas y registra sus spans UTF-16 literales, orden de escrituras, recuentos y transiciones. La capacidad es transversal al clasificador de escrituras existente, pero las tablas siguen siendo parciales y no se declara cobertura empírica validada por idioma/variante. No contar esta mejora como corpus ni como G-EXTRACT-30.
+
+---
 ## DATA-92 — escritos suplementarios por tag (en validación)
 
 - Se compusieron 97 diarios suplementarios: uno para cada tag del catálogo, 30 tags base y 67 variantes.

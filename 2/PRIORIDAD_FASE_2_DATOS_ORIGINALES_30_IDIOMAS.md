@@ -13,6 +13,9 @@ La cohorte CJK integrada contiene 418 documentos (zh 284, ja 67, th 67), partici
 ### Fuentes externas — auxiliares, no corpus original
 Tatoeba CC0: 86.952 frases, 20/30 idiomas; solo 5 perfiles auxiliares alcanzan el umbral provisional, 15 son de volumen bajo y 10 están ausentes. Common Voice v27.0 está publicado y el catálogo de proyecto identifica 27/30 idiomas base y 29/97 tags, pero el workspace aún tiene 0 paquetes/archivos/frases/modelos locales; requiere descarga autorizada de Mozilla Data Collective y attestation CC0 por locale.
 
+### Brecha de recursos lingüísticos
+El auditor de paquetes registra 1.358 pares familia/variante requeridos para 30 paquetes y 97 tags; solo 60 están declarados/íntegros, 0 tienen aprobación de revisión, 1.298 faltan y 1.298 no están verificados. La preparación privada Tatoeba ampliada sigue sin recibo final. DATA-110 no cambia esas cifras.
+
 ### Puertas
 `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30` permanecen sin cambiar. La adquisición técnica de un lote no certifica naturalidad humana. La Fase 2 no se declara cerrada por DATA-110 y la Fase 3 no debe comenzar hasta que las puertas y criterios vinculantes de la Fase 2 hayan sido satisfechos. No modificar DATA-30 principal, el runtime ni el producto con estos lotes.
 

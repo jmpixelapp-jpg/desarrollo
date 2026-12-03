@@ -30,6 +30,12 @@ PR #109, rama `area2/data110-clean-main-integration`. Lote de 30 escritos origin
 - Common Voice v27.0: la versión se publicó el 18-09-2026 y el proveedor informa 295 idiomas; el catálogo del proyecto lista 27/30 idiomas base y 29/97 tags, pero la importación local sigue en **0 paquetes / 0 archivos / 0 frases / 0 modelos**. Descarga autorizada y attestation CC0 por locale pendientes.
 - Recibo: `reports/data110-external-training-gap-summary.json`.
 
+## Desglose de recursos requeridos por las puertas
+
+Auditor de Área 1 #47147924209: 30 paquetes, 97 tags y 1.358 pares familia/variante requeridos; 60 declarados y con integridad verificada, 0 aprobados por revisión, 1.298 faltantes/no verificados y 1.358 no aprobados. Esta auditoría explica por qué las puertas permanecen 0/30; no se debe confundir con los 30/30 documentos adquiridos por DATA-110.
+
+La preparación privada Tatoeba de hasta 4.000 registros por idioma sigue en curso y no tiene recibo final al corte. Se mantiene en RUNNER_TEMP, fuera del repositorio.
+
 ## Puertas y orden de fases
 
 `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30` permanecen sin cambios. La adquisición técnica de DATA-110 no certifica naturalidad humana ni cubre las 67 variantes regionales. DATA-30 principal y runtime de producto permanecen intactos. No iniciar interpretación de producto/Fase 3 hasta cumplir los criterios vinculantes de Fase 2 y documentar sus gates.

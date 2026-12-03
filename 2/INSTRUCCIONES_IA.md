@@ -7,7 +7,7 @@ Se añadió un lote separado de 97 microcrónicas de dos párrafos: 30 tags base
 - Comando: `npm run prepare:original-microstory-supplement-30`.
 - El preparador comprueba catálogo 30/97, reparto 30/67, unicidad, dos párrafos, procedencia y duplicados exactos frente a DATA-30, DATA-92, DATA-93 y DATA-94 (2.231 escritos previos); las 97 piezas deben pasar `acquireSourceText`.
 - Procedencia: escrito original asistido por IA, no humano/no gold, sin contenido de terceros. Los tags regionales no equivalen a certificación dialectal.
-- Estado inicial del lote: validaciones automatizadas incluidas; CI del commit pendiente. No cambia gates ni inicia interpretación. Ficha: `docs/DATA_95_ORIGINAL_MICROSTORY_SUPPLEMENT_30_LANGUAGES.md`.
+- Validación CI confirmada: DATA-95 97/97 completos, 0 parciales, 97 textos únicos, 0 discrepancias de escritura/dirección y 0 duplicados exactos frente a 2.231 documentos anteriores. [Área 2→3 47019769735](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47019769735): Área 2 1.082/1.082, Área 3 2.243/2.243, integración 16/16. [Cross-area 47019769677](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47019769677): Área 1 1.741/1.741, Área 2 1.082/1.082, Área 3 2.243/2.243, integración 23/23. No cambia gates ni inicia interpretación. Ficha: `docs/DATA_95_ORIGINAL_MICROSTORY_SUPPLEMENT_30_LANGUAGES.md`.
 
 ---
 

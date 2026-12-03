@@ -100,7 +100,7 @@ export interface SourceCorpusVariantResult {
 
 export interface SourceCorpusJsonlIngestionResult {
   readonly ingestion: "narrative-intelligence/source-corpus-jsonl";
-  readonly version: "0.3.0";
+  readonly version: "0.3.1";
   readonly projectId: string;
   readonly baseLanguage: NarrativeLanguageCode;
   readonly resourceId: string;
@@ -170,6 +170,14 @@ function requiredString(value: unknown, label: string, max = 512): string {
   }
   return value;
 }
+function validateReviewTimestamp(value: unknown): string {
+  const timestamp = requiredString(value, "resource.review.reviewedAt", 40);
+  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/u.test(timestamp) ||
+      !Number.isFinite(Date.parse(timestamp)) || new Date(timestamp).toISOString() !== timestamp) {
+    throw new TypeError("resource.review.reviewedAt debe ser una fecha UTC ISO-8601 válida.");
+  }
+  return timestamp;
+}
 function requiredInteger(value: unknown, label: string, min = 0, max = Number.MAX_SAFE_INTEGER): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < min || value > max) {
     throw new RangeError(label + " debe ser un entero válido.");
@@ -237,6 +245,9 @@ function readResource(value: unknown): SourceCorpusResourceManifest {
       !value.review.reviewerReferences.every(item => typeof item === "string")) {
     throw new TypeError("resource.review no es válido.");
   }
+  if (new Set(value.review.reviewerReferences).size !== value.review.reviewerReferences.length) {
+    throw new Error("resource.review.reviewerReferences no puede contener revisores duplicados.");
+  }
   if (value.review.status === "approved" && value.review.reviewerReferences.length < 2) {
     throw new Error("La revisión aprobada del recurso requiere dos revisores.");
   }
@@ -264,7 +275,7 @@ function readResource(value: unknown): SourceCorpusResourceManifest {
         requiredString(item, "resource.review.reviewerReferences[" + index + "]", 128))),
       evidenceReference: requiredString(value.review.evidenceReference,"resource.review.evidenceReference",256),
       ...(value.review.reviewedAt === undefined ? {} : {
-        reviewedAt: requiredString(value.review.reviewedAt, "resource.review.reviewedAt", 40)
+        reviewedAt: validateReviewTimestamp(value.review.reviewedAt)
       }),
       ...(value.review.adjudicationReference === undefined ? {} : {
         adjudicationReference: requiredString(value.review.adjudicationReference, "resource.review.adjudicationReference", 256)

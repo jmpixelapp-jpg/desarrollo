@@ -35,3 +35,13 @@ test("rejects oversized proposition entity snapshots and collections",()=>{
  const x=setup();x.snapshot.text="x".repeat(2_000_001);
  assert.throws(()=>bridgeMultilingualPropositionsToEntities({...x,mentions:[]}),/2\.000\.000/u);
 });
+
+test("rejects graph proposition inventories beyond the bridge budget",()=>{
+ const x=setup();const graph={...x.graph,propositionIds:new Array(20_001).fill("p1")};
+ assert.throws(()=>bridgeMultilingualPropositionsToEntities({...x,graph,mentions:[]}),/20\.000/u);
+});
+test("orders entity contexts by stable code-unit identity",()=>{
+ const x=setup();const mentions=[x.mention("m1","p1","z",0,3),x.mention("m2","p1","A",0,3),x.mention("m3","p1","a",0,3)];
+ const r=bridgeMultilingualPropositionsToEntities({...x,mentions});
+ assert.deepEqual(r.entityContexts.map(v=>v.entityId),["A","a","z"]);
+});

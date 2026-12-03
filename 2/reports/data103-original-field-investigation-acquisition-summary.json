@@ -1,0 +1,315 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA103-ACQUISITION-CI",
+  "datasetId": "AREA2-DATA103-ORIGINAL-FIELD-INVESTIGATION-SUPPLEMENT-30",
+  "workflow": {
+    "runId": 47047072306,
+    "name": "Area 2-3 narrative integration",
+    "conclusion": "success",
+    "area2Tests": 1104,
+    "area2Passed": 1104,
+    "area2Failed": 0
+  },
+  "documents": 30,
+  "completeDocuments": 30,
+  "partialDocuments": 0,
+  "uniqueDocumentIds": 30,
+  "uniqueSourceIds": 30,
+  "uniqueTexts": 30,
+  "priorDocumentsChecked": 2765,
+  "scriptMismatches": 0,
+  "directionMismatches": 0,
+  "codePoints": 21026,
+  "graphemes": 20077,
+  "textUnits": 7058,
+  "unresolvedGraphemes": 741,
+  "perLanguage": [
+    {
+      "language": "en",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 799,
+      "graphemes": 799,
+      "textUnits": 270,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "zh",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 257,
+      "graphemes": 257,
+      "textUnits": 89,
+      "unresolvedGraphemes": 178
+    },
+    {
+      "language": "es",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 827,
+      "graphemes": 827,
+      "textUnits": 285,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "fr",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 839,
+      "graphemes": 839,
+      "textUnits": 282,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "de",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 844,
+      "graphemes": 844,
+      "textUnits": 250,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ru",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 771,
+      "graphemes": 771,
+      "textUnits": 215,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ja",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 280,
+      "graphemes": 280,
+      "textUnits": 150,
+      "unresolvedGraphemes": 184
+    },
+    {
+      "language": "pt",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 815,
+      "graphemes": 815,
+      "textUnits": 290,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "it",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 822,
+      "graphemes": 822,
+      "textUnits": 249,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ar",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 613,
+      "graphemes": 612,
+      "textUnits": 217,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ko",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 358,
+      "graphemes": 358,
+      "textUnits": 191,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "nl",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 804,
+      "graphemes": 804,
+      "textUnits": 273,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "hi",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 654,
+      "graphemes": 450,
+      "textUnits": 292,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "bn",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 656,
+      "graphemes": 434,
+      "textUnits": 240,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ur",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 714,
+      "graphemes": 714,
+      "textUnits": 314,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "tr",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 775,
+      "graphemes": 775,
+      "textUnits": 211,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "pl",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 747,
+      "graphemes": 747,
+      "textUnits": 220,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "sv",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 759,
+      "graphemes": 759,
+      "textUnits": 244,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "fa",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 695,
+      "graphemes": 682,
+      "textUnits": 270,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "id",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 802,
+      "graphemes": 802,
+      "textUnits": 229,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "vi",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 691,
+      "graphemes": 691,
+      "textUnits": 332,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "el",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 794,
+      "graphemes": 794,
+      "textUnits": 265,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "he",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 575,
+      "graphemes": 575,
+      "textUnits": 215,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "uk",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 752,
+      "graphemes": 752,
+      "textUnits": 214,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ro",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 762,
+      "graphemes": 762,
+      "textUnits": 254,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "cs",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 700,
+      "graphemes": 700,
+      "textUnits": 220,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "th",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 620,
+      "graphemes": 476,
+      "textUnits": 86,
+      "unresolvedGraphemes": 379
+    },
+    {
+      "language": "da",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 737,
+      "graphemes": 737,
+      "textUnits": 237,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "no",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 744,
+      "graphemes": 744,
+      "textUnits": 252,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ta",
+      "documents": 1,
+      "complete": 1,
+      "codePoints": 820,
+      "graphemes": 455,
+      "textUnits": 202,
+      "unresolvedGraphemes": 0
+    }
+  ],
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold"
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sourceSurfacesIncluded": false,
+    "documentIdsIncluded": false
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started",
+  "limitations": [
+    "El estado complete acredita recorrido técnico sin truncamiento, no comprensión ni naturalidad nativa.",
+    "Los residuos CJK siguen presentes: zh 178, ja 184, th 379 grafemas."
+  ]
+}

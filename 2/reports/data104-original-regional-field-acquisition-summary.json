@@ -1,0 +1,965 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA104-ORIGINAL-REGIONAL-FIELD-ACQUISITION-CI",
+  "datasetId": "AREA2-DATA104-ORIGINAL-REGIONAL-FIELD-WRITINGS-67",
+  "workflow": {
+    "area2To3RunId": 47048865830,
+    "area2To3Conclusion": "success",
+    "area2TestCount": 1107,
+    "area2Passed": 1107,
+    "area2Failed": 0,
+    "area3TestCount": 2303,
+    "area3Passed": 2303,
+    "area3Failed": 0,
+    "area2To3IntegrationTests": 16,
+    "area2To3IntegrationPassed": 16
+  },
+  "coverage": {
+    "baseLanguages": 30,
+    "regionalTags": 67,
+    "documents": 67,
+    "completeDocuments": 67,
+    "partialDocuments": 0,
+    "uniqueDocumentIds": 67,
+    "uniqueSourceIds": 67,
+    "uniqueTexts": 67,
+    "priorDocumentsDeduplicated": 2795,
+    "scriptMismatches": 0,
+    "directionMismatches": 0
+  },
+  "acquisitionSignals": {
+    "codePoints": 47615,
+    "graphemes": 45643,
+    "textUnits": 16025,
+    "unresolvedGraphemes": 2072,
+    "unresolvedByBase": {
+      "zh": 1546,
+      "ja": 169,
+      "th": 357
+    }
+  },
+  "byBase": [
+    {
+      "language": "en",
+      "regionalVariantCount": 4,
+      "completeDocuments": 4,
+      "codePoints": 3792,
+      "graphemes": 3792,
+      "textUnits": 1303,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "zh",
+      "regionalVariantCount": 8,
+      "completeDocuments": 8,
+      "codePoints": 2108,
+      "graphemes": 2108,
+      "textUnits": 663,
+      "unresolvedGraphemes": 1546
+    },
+    {
+      "language": "es",
+      "regionalVariantCount": 4,
+      "completeDocuments": 4,
+      "codePoints": 3856,
+      "graphemes": 3856,
+      "textUnits": 1316,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "fr",
+      "regionalVariantCount": 3,
+      "completeDocuments": 3,
+      "codePoints": 2740,
+      "graphemes": 2740,
+      "textUnits": 939,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "de",
+      "regionalVariantCount": 3,
+      "completeDocuments": 3,
+      "codePoints": 2614,
+      "graphemes": 2614,
+      "textUnits": 780,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ru",
+      "regionalVariantCount": 2,
+      "completeDocuments": 2,
+      "codePoints": 1642,
+      "graphemes": 1642,
+      "textUnits": 471,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ja",
+      "regionalVariantCount": 1,
+      "completeDocuments": 1,
+      "codePoints": 285,
+      "graphemes": 285,
+      "textUnits": 166,
+      "unresolvedGraphemes": 169
+    },
+    {
+      "language": "pt",
+      "regionalVariantCount": 2,
+      "completeDocuments": 2,
+      "codePoints": 1663,
+      "graphemes": 1663,
+      "textUnits": 594,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "it",
+      "regionalVariantCount": 2,
+      "completeDocuments": 2,
+      "codePoints": 1815,
+      "graphemes": 1815,
+      "textUnits": 581,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ar",
+      "regionalVariantCount": 4,
+      "completeDocuments": 4,
+      "codePoints": 2627,
+      "graphemes": 2621,
+      "textUnits": 956,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ko",
+      "regionalVariantCount": 2,
+      "completeDocuments": 2,
+      "codePoints": 771,
+      "graphemes": 771,
+      "textUnits": 395,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "nl",
+      "regionalVariantCount": 2,
+      "completeDocuments": 2,
+      "codePoints": 1685,
+      "graphemes": 1685,
+      "textUnits": 554,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "hi",
+      "regionalVariantCount": 1,
+      "completeDocuments": 1,
+      "codePoints": 695,
+      "graphemes": 473,
+      "textUnits": 304,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "bn",
+      "regionalVariantCount": 2,
+      "completeDocuments": 2,
+      "codePoints": 1421,
+      "graphemes": 924,
+      "textUnits": 513,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ur",
+      "regionalVariantCount": 2,
+      "completeDocuments": 2,
+      "codePoints": 1360,
+      "graphemes": 1360,
+      "textUnits": 610,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "tr",
+      "regionalVariantCount": 1,
+      "completeDocuments": 1,
+      "codePoints": 752,
+      "graphemes": 752,
+      "textUnits": 208,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "pl",
+      "regionalVariantCount": 1,
+      "completeDocuments": 1,
+      "codePoints": 753,
+      "graphemes": 753,
+      "textUnits": 213,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "sv",
+      "regionalVariantCount": 2,
+      "completeDocuments": 2,
+      "codePoints": 1544,
+      "graphemes": 1544,
+      "textUnits": 477,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "fa",
+      "regionalVariantCount": 2,
+      "completeDocuments": 2,
+      "codePoints": 1397,
+      "graphemes": 1380,
+      "textUnits": 600,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "id",
+      "regionalVariantCount": 1,
+      "completeDocuments": 1,
+      "codePoints": 893,
+      "graphemes": 893,
+      "textUnits": 250,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "vi",
+      "regionalVariantCount": 1,
+      "completeDocuments": 1,
+      "codePoints": 690,
+      "graphemes": 690,
+      "textUnits": 327,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "el",
+      "regionalVariantCount": 2,
+      "completeDocuments": 2,
+      "codePoints": 1543,
+      "graphemes": 1543,
+      "textUnits": 502,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "he",
+      "regionalVariantCount": 1,
+      "completeDocuments": 1,
+      "codePoints": 577,
+      "graphemes": 577,
+      "textUnits": 222,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "uk",
+      "regionalVariantCount": 1,
+      "completeDocuments": 1,
+      "codePoints": 697,
+      "graphemes": 697,
+      "textUnits": 200,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ro",
+      "regionalVariantCount": 2,
+      "completeDocuments": 2,
+      "codePoints": 1559,
+      "graphemes": 1559,
+      "textUnits": 530,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "cs",
+      "regionalVariantCount": 1,
+      "completeDocuments": 1,
+      "codePoints": 684,
+      "graphemes": 684,
+      "textUnits": 211,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "th",
+      "regionalVariantCount": 1,
+      "completeDocuments": 1,
+      "codePoints": 612,
+      "graphemes": 474,
+      "textUnits": 96,
+      "unresolvedGraphemes": 357
+    },
+    {
+      "language": "da",
+      "regionalVariantCount": 1,
+      "completeDocuments": 1,
+      "codePoints": 707,
+      "graphemes": 707,
+      "textUnits": 232,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "no",
+      "regionalVariantCount": 5,
+      "completeDocuments": 5,
+      "codePoints": 3702,
+      "graphemes": 3702,
+      "textUnits": 1241,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ta",
+      "regionalVariantCount": 3,
+      "completeDocuments": 3,
+      "codePoints": 2431,
+      "graphemes": 1339,
+      "textUnits": 571,
+      "unresolvedGraphemes": 0
+    }
+  ],
+  "byVariant": [
+    {
+      "language": "en",
+      "variantTag": "en-US",
+      "completeDocuments": 1,
+      "codePoints": 911,
+      "graphemes": 911,
+      "textUnits": 305,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "en",
+      "variantTag": "en-GB",
+      "completeDocuments": 1,
+      "codePoints": 980,
+      "graphemes": 980,
+      "textUnits": 340,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "en",
+      "variantTag": "en-CA",
+      "completeDocuments": 1,
+      "codePoints": 975,
+      "graphemes": 975,
+      "textUnits": 326,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "en",
+      "variantTag": "en-AU",
+      "completeDocuments": 1,
+      "codePoints": 926,
+      "graphemes": 926,
+      "textUnits": 332,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "zh",
+      "variantTag": "zh-Hans",
+      "completeDocuments": 1,
+      "codePoints": 286,
+      "graphemes": 286,
+      "textUnits": 90,
+      "unresolvedGraphemes": 205
+    },
+    {
+      "language": "zh",
+      "variantTag": "zh-Hant",
+      "completeDocuments": 1,
+      "codePoints": 262,
+      "graphemes": 262,
+      "textUnits": 86,
+      "unresolvedGraphemes": 193
+    },
+    {
+      "language": "zh",
+      "variantTag": "zh-Hans-CN",
+      "completeDocuments": 1,
+      "codePoints": 266,
+      "graphemes": 266,
+      "textUnits": 83,
+      "unresolvedGraphemes": 194
+    },
+    {
+      "language": "zh",
+      "variantTag": "zh-Hant-TW",
+      "completeDocuments": 1,
+      "codePoints": 246,
+      "graphemes": 246,
+      "textUnits": 75,
+      "unresolvedGraphemes": 183
+    },
+    {
+      "language": "zh",
+      "variantTag": "zh-Hant-HK",
+      "completeDocuments": 1,
+      "codePoints": 250,
+      "graphemes": 250,
+      "textUnits": 76,
+      "unresolvedGraphemes": 190
+    },
+    {
+      "language": "zh",
+      "variantTag": "zh-CN",
+      "completeDocuments": 1,
+      "codePoints": 270,
+      "graphemes": 270,
+      "textUnits": 86,
+      "unresolvedGraphemes": 188
+    },
+    {
+      "language": "zh",
+      "variantTag": "zh-TW",
+      "completeDocuments": 1,
+      "codePoints": 267,
+      "graphemes": 267,
+      "textUnits": 89,
+      "unresolvedGraphemes": 196
+    },
+    {
+      "language": "zh",
+      "variantTag": "zh-HK",
+      "completeDocuments": 1,
+      "codePoints": 261,
+      "graphemes": 261,
+      "textUnits": 78,
+      "unresolvedGraphemes": 197
+    },
+    {
+      "language": "es",
+      "variantTag": "es-ES",
+      "completeDocuments": 1,
+      "codePoints": 921,
+      "graphemes": 921,
+      "textUnits": 317,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "es",
+      "variantTag": "es-MX",
+      "completeDocuments": 1,
+      "codePoints": 962,
+      "graphemes": 962,
+      "textUnits": 342,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "es",
+      "variantTag": "es-AR",
+      "completeDocuments": 1,
+      "codePoints": 965,
+      "graphemes": 965,
+      "textUnits": 328,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "es",
+      "variantTag": "es-419",
+      "completeDocuments": 1,
+      "codePoints": 1008,
+      "graphemes": 1008,
+      "textUnits": 329,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "fr",
+      "variantTag": "fr-FR",
+      "completeDocuments": 1,
+      "codePoints": 892,
+      "graphemes": 892,
+      "textUnits": 302,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "fr",
+      "variantTag": "fr-CA",
+      "completeDocuments": 1,
+      "codePoints": 951,
+      "graphemes": 951,
+      "textUnits": 327,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "fr",
+      "variantTag": "fr-BE",
+      "completeDocuments": 1,
+      "codePoints": 897,
+      "graphemes": 897,
+      "textUnits": 310,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "de",
+      "variantTag": "de-DE",
+      "completeDocuments": 1,
+      "codePoints": 847,
+      "graphemes": 847,
+      "textUnits": 250,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "de",
+      "variantTag": "de-AT",
+      "completeDocuments": 1,
+      "codePoints": 902,
+      "graphemes": 902,
+      "textUnits": 275,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "de",
+      "variantTag": "de-CH",
+      "completeDocuments": 1,
+      "codePoints": 865,
+      "graphemes": 865,
+      "textUnits": 255,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ru",
+      "variantTag": "ru-RU",
+      "completeDocuments": 1,
+      "codePoints": 807,
+      "graphemes": 807,
+      "textUnits": 236,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ru",
+      "variantTag": "ru-UA",
+      "completeDocuments": 1,
+      "codePoints": 835,
+      "graphemes": 835,
+      "textUnits": 235,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ja",
+      "variantTag": "ja-JP",
+      "completeDocuments": 1,
+      "codePoints": 285,
+      "graphemes": 285,
+      "textUnits": 166,
+      "unresolvedGraphemes": 169
+    },
+    {
+      "language": "pt",
+      "variantTag": "pt-BR",
+      "completeDocuments": 1,
+      "codePoints": 850,
+      "graphemes": 850,
+      "textUnits": 307,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "pt",
+      "variantTag": "pt-PT",
+      "completeDocuments": 1,
+      "codePoints": 813,
+      "graphemes": 813,
+      "textUnits": 287,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "it",
+      "variantTag": "it-IT",
+      "completeDocuments": 1,
+      "codePoints": 890,
+      "graphemes": 890,
+      "textUnits": 272,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "it",
+      "variantTag": "it-CH",
+      "completeDocuments": 1,
+      "codePoints": 925,
+      "graphemes": 925,
+      "textUnits": 309,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ar",
+      "variantTag": "ar-EG",
+      "completeDocuments": 1,
+      "codePoints": 653,
+      "graphemes": 650,
+      "textUnits": 238,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ar",
+      "variantTag": "ar-SA",
+      "completeDocuments": 1,
+      "codePoints": 680,
+      "graphemes": 679,
+      "textUnits": 248,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ar",
+      "variantTag": "ar-MA",
+      "completeDocuments": 1,
+      "codePoints": 648,
+      "graphemes": 647,
+      "textUnits": 245,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ar",
+      "variantTag": "ar-AE",
+      "completeDocuments": 1,
+      "codePoints": 646,
+      "graphemes": 645,
+      "textUnits": 225,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ko",
+      "variantTag": "ko-KR",
+      "completeDocuments": 1,
+      "codePoints": 376,
+      "graphemes": 376,
+      "textUnits": 193,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ko",
+      "variantTag": "ko-KP",
+      "completeDocuments": 1,
+      "codePoints": 395,
+      "graphemes": 395,
+      "textUnits": 202,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "nl",
+      "variantTag": "nl-NL",
+      "completeDocuments": 1,
+      "codePoints": 842,
+      "graphemes": 842,
+      "textUnits": 276,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "nl",
+      "variantTag": "nl-BE",
+      "completeDocuments": 1,
+      "codePoints": 843,
+      "graphemes": 843,
+      "textUnits": 278,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "hi",
+      "variantTag": "hi-IN",
+      "completeDocuments": 1,
+      "codePoints": 695,
+      "graphemes": 473,
+      "textUnits": 304,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "bn",
+      "variantTag": "bn-BD",
+      "completeDocuments": 1,
+      "codePoints": 709,
+      "graphemes": 465,
+      "textUnits": 261,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "bn",
+      "variantTag": "bn-IN",
+      "completeDocuments": 1,
+      "codePoints": 712,
+      "graphemes": 459,
+      "textUnits": 252,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ur",
+      "variantTag": "ur-PK",
+      "completeDocuments": 1,
+      "codePoints": 703,
+      "graphemes": 703,
+      "textUnits": 310,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ur",
+      "variantTag": "ur-IN",
+      "completeDocuments": 1,
+      "codePoints": 657,
+      "graphemes": 657,
+      "textUnits": 300,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "tr",
+      "variantTag": "tr-TR",
+      "completeDocuments": 1,
+      "codePoints": 752,
+      "graphemes": 752,
+      "textUnits": 208,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "pl",
+      "variantTag": "pl-PL",
+      "completeDocuments": 1,
+      "codePoints": 753,
+      "graphemes": 753,
+      "textUnits": 213,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "sv",
+      "variantTag": "sv-SE",
+      "completeDocuments": 1,
+      "codePoints": 791,
+      "graphemes": 791,
+      "textUnits": 241,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "sv",
+      "variantTag": "sv-FI",
+      "completeDocuments": 1,
+      "codePoints": 753,
+      "graphemes": 753,
+      "textUnits": 236,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "fa",
+      "variantTag": "fa-IR",
+      "completeDocuments": 1,
+      "codePoints": 713,
+      "graphemes": 703,
+      "textUnits": 304,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "fa",
+      "variantTag": "fa-AF",
+      "completeDocuments": 1,
+      "codePoints": 684,
+      "graphemes": 677,
+      "textUnits": 296,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "id",
+      "variantTag": "id-ID",
+      "completeDocuments": 1,
+      "codePoints": 893,
+      "graphemes": 893,
+      "textUnits": 250,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "vi",
+      "variantTag": "vi-VN",
+      "completeDocuments": 1,
+      "codePoints": 690,
+      "graphemes": 690,
+      "textUnits": 327,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "el",
+      "variantTag": "el-GR",
+      "completeDocuments": 1,
+      "codePoints": 781,
+      "graphemes": 781,
+      "textUnits": 252,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "el",
+      "variantTag": "el-CY",
+      "completeDocuments": 1,
+      "codePoints": 762,
+      "graphemes": 762,
+      "textUnits": 250,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "he",
+      "variantTag": "he-IL",
+      "completeDocuments": 1,
+      "codePoints": 577,
+      "graphemes": 577,
+      "textUnits": 222,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "uk",
+      "variantTag": "uk-UA",
+      "completeDocuments": 1,
+      "codePoints": 697,
+      "graphemes": 697,
+      "textUnits": 200,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ro",
+      "variantTag": "ro-RO",
+      "completeDocuments": 1,
+      "codePoints": 762,
+      "graphemes": 762,
+      "textUnits": 259,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ro",
+      "variantTag": "ro-MD",
+      "completeDocuments": 1,
+      "codePoints": 797,
+      "graphemes": 797,
+      "textUnits": 271,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "cs",
+      "variantTag": "cs-CZ",
+      "completeDocuments": 1,
+      "codePoints": 684,
+      "graphemes": 684,
+      "textUnits": 211,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "th",
+      "variantTag": "th-TH",
+      "completeDocuments": 1,
+      "codePoints": 612,
+      "graphemes": 474,
+      "textUnits": 96,
+      "unresolvedGraphemes": 357
+    },
+    {
+      "language": "da",
+      "variantTag": "da-DK",
+      "completeDocuments": 1,
+      "codePoints": 707,
+      "graphemes": 707,
+      "textUnits": 232,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "no",
+      "variantTag": "no-NO",
+      "completeDocuments": 1,
+      "codePoints": 723,
+      "graphemes": 723,
+      "textUnits": 231,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "no",
+      "variantTag": "nb",
+      "completeDocuments": 1,
+      "codePoints": 757,
+      "graphemes": 757,
+      "textUnits": 254,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "no",
+      "variantTag": "nb-NO",
+      "completeDocuments": 1,
+      "codePoints": 706,
+      "graphemes": 706,
+      "textUnits": 237,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "no",
+      "variantTag": "nn",
+      "completeDocuments": 1,
+      "codePoints": 784,
+      "graphemes": 784,
+      "textUnits": 282,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "no",
+      "variantTag": "nn-NO",
+      "completeDocuments": 1,
+      "codePoints": 732,
+      "graphemes": 732,
+      "textUnits": 237,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ta",
+      "variantTag": "ta-IN",
+      "completeDocuments": 1,
+      "codePoints": 780,
+      "graphemes": 432,
+      "textUnits": 183,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ta",
+      "variantTag": "ta-LK",
+      "completeDocuments": 1,
+      "codePoints": 854,
+      "graphemes": 467,
+      "textUnits": 202,
+      "unresolvedGraphemes": 0
+    },
+    {
+      "language": "ta",
+      "variantTag": "ta-SG",
+      "completeDocuments": 1,
+      "codePoints": 797,
+      "graphemes": 440,
+      "textUnits": 186,
+      "unresolvedGraphemes": 0
+    }
+  ],
+  "cjkMining": {
+    "sourceDocuments": 399,
+    "languages": [
+      {
+        "language": "zh",
+        "documents": 273,
+        "trainDocuments": 226,
+        "holdoutDocuments": 47,
+        "eligibleCandidates": 3
+      },
+      {
+        "language": "ja",
+        "documents": 63,
+        "trainDocuments": 55,
+        "holdoutDocuments": 8,
+        "eligibleCandidates": 9
+      },
+      {
+        "language": "th",
+        "documents": 63,
+        "trainDocuments": 44,
+        "holdoutDocuments": 19,
+        "eligibleCandidates": 80
+      }
+    ],
+    "automaticLexiconInsertion": false,
+    "manualReviewRequired": true
+  },
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold",
+    "nativeSpeakerReviewed": false
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sourceSurfacesIncluded": false,
+    "documentIdsIncluded": false
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started",
+  "limitations": [
+    "La adquisición completa acredita el recorrido técnico por acquireSourceText, no naturalidad dialectal, comprensión semántica ni revisión nativa.",
+    "Los grafemas no resueltos describen el segmentador provisional, no un porcentaje de palabras desconocidas.",
+    "Las propuestas CJK permanecen en holdout/revisión manual; no se insertan automáticamente al léxico."
+  ]
+}

@@ -1,3 +1,27 @@
+# Prioridad operativa — DATA-30, DATA-103 y DATA-104 (3 de diciembre de 2026)
+
+1. Mantener adquisición real de escritos en 30 idiomas y 97 tags, en 2/.
+2. DATA-103 ya validado en CI: 30/30 completos, 0 parciales, 0 mismatch; 21.026 codepoints, 20.077 grafemas, 7.058 unidades.
+3. DATA-104 completado en CI: 67/67 tags regionales completos, 0 parciales, 0 mismatch, 2.795 documentos previos deduplicados; 47.615 codepoints, 45.643 grafemas, 16.025 unidades.
+4. Minero CJK con DATA-103/104 validado: 399 documentos (273 zh, 63 ja, 63 th); candidatos 3/9/80. Mantener holdout documental y revisión manual, sin auto-inserción.
+5. Mantener Tatoeba CC0 separado: 86.952 registros, 20 idiomas con datos, cinco perfiles con volumen suficiente; Common Voice requiere archivos CC0 locales de MCD.
+6. No declarar fin de fase ni elevar gates por textos asistidos por IA o métricas de adquisición de superficie.
+
+PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95
+
+---
+# Prioridad operativa — cierre DATA-30 (3 de diciembre de 2026)
+
+1. Mantener adquisición ejecutable de escritos en 30 idiomas y 97 tags.
+2. DATA-103 ya pasó: 30/30 completos, 0 parciales, 0 mismatch; 21.026 puntos de código, 20.077 grafemas y 7.058 unidades.
+3. Confirmar el nuevo minero CJK con DATA-103: 389 documentos CJK (265 zh, 62 ja, 62 th), train/holdout documental y sin auto-inserción de vocabulario. CI de este cambio pendiente.
+4. Mantener Tatoeba CC0 aislado: 86.952 registros, 20 idiomas con datos y cinco perfiles entrenados; 10 idiomas base ausentes y 15 con volumen insuficiente.
+5. Incorporar Common Voice v27.0 solo después de descargar sus ficheros CC0 y medir cobertura real por tag.
+6. No declarar 100 %, corpus humano o comprensión lingüística por éxito de adquisición técnica.
+
+PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95
+
+---
 ## DATA-100 — evidencia CI confirmada (3 de diciembre de 2026)
 
 [Área 2→3 #47039131259](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039131259) y [transversal 1→2→3 #47039131296](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039131296): ambos success. Área 2 1.092/1.092; Área 3 2.303/2.303; integración 2→3 16/16. Verificación de muestras base, ingesta y suites de áreas transversales también success. DATA-100 pasa 30/30 adquisición, 0 parciales. Suplemento asistido por IA, no gold ni texto humano certificado; no cambia DATA-30 ni gates.

@@ -8,28 +8,30 @@ import { auditOwnedWrittenCorpus } from "./audit-owned-written-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE=dirname(fileURLToPath(import.meta.url));
-const DATA=resolve(HERE,"../data/original-written-community-archive-notes-30/community-archive-notes-data115.jsonl");
+const INTEGRATED_DATA=resolve(HERE,"../data/original-written-community-archive-notes-30/community-archive-notes-data115.jsonl");
+const STAGED_CJK_DATA=resolve(HERE,"../data/staged-community-archive-notes-cjk-30/community-archive-notes-cjk-data115-pending.jsonl");
 const REPORT=resolve(HERE,"../reports/data115-community-archive-notes-acquisition-summary.json");
 const DATASET_ID="AREA2-DATA115-ORIGINAL-COMMUNITY-ARCHIVE-NOTES-30";
+const CJK_LANGUAGES=new Set(["zh","ja","th"]);
 const sha=value=>createHash("sha256").update(value).digest("hex");
 const fail=message=>{throw new Error("DATA-115: "+message);};
 
-async function readDataset(){
- const info=await lstat(DATA);
+async function readJsonl(path,expectedCount){
+ const info=await lstat(path);
  if(info.isSymbolicLink()||!info.isFile()||info.size===0||info.size>4*1024*1024)
-  fail("el JSONL debe ser un archivo regular, no vacío y menor de 4 MiB.");
- const directory=await realpath(dirname(DATA));
- const actual=await realpath(DATA);
- if(directory!==dirname(DATA)||actual!==DATA)
-  fail("la ruta real del JSONL no coincide con la ruta autorizada.");
+  fail("cada JSONL debe ser un archivo regular, no vacío y menor de 4 MiB.");
+ const directory=await realpath(dirname(path));
+ const actual=await realpath(path);
+ if(directory!==dirname(path)||actual!==path)
+  fail("la ruta real de un JSONL no coincide con la ruta autorizada.");
  const bytes=await readFile(actual);
  let decoded;
  try{decoded=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}
- catch{fail("el JSONL contiene UTF-8 inválido.");}
+ catch{fail("un JSONL contiene UTF-8 inválido.");}
  if(decoded.startsWith("\uFEFF"))fail("BOM UTF-8 no permitido.");
  const lines=decoded.replace(/\n+$/u,"").split("\n");
- if(lines.length!==30||lines.some(line=>!line.trim()))
-  fail("se esperaban 30 líneas JSONL no vacías.");
+ if(lines.length!==expectedCount||lines.some(line=>!line.trim()))
+  fail("se esperaban "+expectedCount+" líneas JSONL no vacías.");
  const records=lines.map((line,index)=>{
   try{
    const value=JSON.parse(line);
@@ -56,7 +58,13 @@ function aggregate(items){
 }
 
 export async function prepareOriginalCommunityArchiveNotes30({writeReport=true,reportPath=REPORT}={}){
- const {bytes,records}=await readDataset();
+ const [integratedFile,stagedFile]=await Promise.all([
+  readJsonl(INTEGRATED_DATA,27),
+  readJsonl(STAGED_CJK_DATA,3)
+ ]);
+ const integratedRecords=integratedFile.records;
+ const stagedRecords=stagedFile.records;
+ const records=[...integratedRecords,...stagedRecords];
  const catalog=await loadArea2SourceCorpusTargetCatalog();
  const languages=[...catalog.packages.keys()];
  if(languages.length!==30||catalog.targets.length!==97)
@@ -99,10 +107,16 @@ export async function prepareOriginalCommunityArchiveNotes30({writeReport=true,r
   seenDocuments.size!==30||seenSources.size!==30||seenTexts.size!==30)
   fail("la cobertura no contiene exactamente 30 idiomas base únicos.");
 
- // Cross-dataset audit checks ids, exact-text hashes, provenance, UTF-8 and 97 tags.
- // The audit report omits source text, spans, document IDs and source IDs.
+ if(integratedRecords.length!==27||integratedRecords.some(record=>CJK_LANGUAGES.has(record.baseLanguage)))
+  fail("la carpeta original-written debe contener solo los 27 escritos no CJK integrados.");
+ const stagedTags=stagedRecords.map(record=>record.baseLanguage).sort();
+ if(stagedTags.join(",")!=="ja,th,zh"||stagedRecords.some(record=>!CJK_LANGUAGES.has(record.baseLanguage)))
+  fail("el staging debe contener exactamente zh, ja y th.");
+
+ // Only the 27 non-CJK documents enter the owned-written inventory at this stage.
+ // The three CJK records remain staged until the shared CJK miner/source registry is updated.
  const inventory=await auditOwnedWrittenCorpus({writeReport:false,acquireDocuments:false});
- if(inventory.status!=="passed"||inventory.totalDocuments<30||
+ if(inventory.status!=="passed"||inventory.totalDocuments<27||
   inventory.uniqueDocumentIds!==inventory.totalDocuments||
   inventory.uniqueSourceIds!==inventory.totalDocuments||
   inventory.uniqueTexts!==inventory.totalDocuments)
@@ -130,24 +144,33 @@ export async function prepareOriginalCommunityArchiveNotes30({writeReport=true,r
  }
  const perLanguage=records.map(record=>({
   language:record.baseLanguage,
+  corpusStatus:CJK_LANGUAGES.has(record.baseLanguage)?"staged-cjk":"integrated",
   ...aggregate(observations.filter(item=>item.language===record.baseLanguage))
  }));
+ const combinedHash=createHash("sha256")
+  .update("integrated-jsonl\0").update(integratedFile.bytes)
+  .update("\0staged-cjk-jsonl\0").update(stagedFile.bytes).digest("hex");
  const report={
   schemaVersion:"1.0.0",
   reportId:"AREA2-DATA115-COMMUNITY-ARCHIVE-NOTES-ACQUISITION",
   datasetId:DATASET_ID,
-  datasetSha256:sha(bytes),
-  datasetBytes:bytes.byteLength,
+  datasetSha256:combinedHash,
+  integratedDatasetSha256:sha(integratedFile.bytes),
+  stagedCjkDatasetSha256:sha(stagedFile.bytes),
+  datasetBytes:integratedFile.bytes.byteLength+stagedFile.bytes.byteLength,
   languageCount:30,
   targetTagCount:30,
   regionalVariantDocumentCount:0,
   documentCount:30,
+  integratedDocumentCount:27,
+  stagedCjkDocumentCount:3,
+  stagingStatus:"pending-cjk-miner-source-registration",
   completeDocuments:observations.filter(item=>item.status==="complete").length,
   partialDocuments:observations.filter(item=>item.status!=="complete").length,
   uniqueDocumentIds:seenDocuments.size,
   uniqueSourceIds:seenSources.size,
   uniqueTexts:seenTexts.size,
-  previousGlobalDocuments:inventory.totalDocuments-30,
+  previousGlobalDocuments:inventory.totalDocuments-27,
   globalInventoryDocuments:inventory.totalDocuments,
   globalInventoryLanguages:inventory.representedLanguageCount,
   globalInventoryTags:inventory.representedTagCount,
@@ -178,6 +201,8 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   process.stdout.write(JSON.stringify({
    status:"processed",languages:report.languageCount,tags:report.targetTagCount,
    documents:report.documentCount,complete:report.completeDocuments,partial:report.partialDocuments,
+   integrated:report.integratedDocumentCount,stagedCjk:report.stagedCjkDocumentCount,
+   stagingStatus:report.stagingStatus,
    previousGlobalDocuments:report.previousGlobalDocuments,globalInventoryDocuments:report.globalInventoryDocuments,
    uniqueTexts:report.uniqueTexts,codePoints:report.acquisition.codePoints,
    graphemes:report.acquisition.graphemes,textUnits:report.acquisition.textUnits,

@@ -7,7 +7,8 @@ import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-tar
 import { prepareOriginalCommunityArchiveNotes30 } from "../scripts/prepare-original-community-archive-notes-30.mjs";
 
 const DIR=dirname(fileURLToPath(import.meta.url));
-const DATA=resolve(DIR,"../data/original-written-community-archive-notes-30/community-archive-notes-data115.jsonl");
+const INTEGRATED=resolve(DIR,"../data/original-written-community-archive-notes-30/community-archive-notes-data115.jsonl");
+const STAGED_CJK=resolve(DIR,"../data/staged-community-archive-notes-cjk-30/community-archive-notes-cjk-data115-pending.jsonl");
 const EXPECTED_SCRIPT=Object.freeze({
  en:"Latn",zh:"Hans",es:"Latn",fr:"Latn",de:"Latn",ru:"Cyrl",ja:"Jpan",
  pt:"Latn",it:"Latn",ar:"Arab",ko:"Kore",nl:"Latn",hi:"Deva",bn:"Beng",
@@ -16,17 +17,28 @@ const EXPECTED_SCRIPT=Object.freeze({
  no:"Latn",ta:"Taml"
 });
 const RTL=new Set(["ar","ur","fa","he"]);
+const CJK=["ja","th","zh"];
 
-test("DATA-115 contiene 30 escritos originales, uno por idioma base, con procedencia explícita",async()=>{
- const rows=(await readFile(DATA,"utf8")).trimEnd().split("\n").map(JSON.parse);
+async function readRows(path){
+ return (await readFile(path,"utf8")).trimEnd().split("\n").map(JSON.parse);
+}
+
+test("DATA-115 separa 27 textos integrables de tres CJK pendientes sin simular variantes",async()=>{
+ const integrated=await readRows(INTEGRATED);
+ const staged=await readRows(STAGED_CJK);
+ const rows=[...integrated,...staged];
  const catalog=await loadArea2SourceCorpusTargetCatalog();
  const expected=[...catalog.packages.keys()].sort();
+ assert.equal(integrated.length,27);
+ assert.equal(staged.length,3);
  assert.equal(rows.length,30);
  assert.equal(new Set(rows.map(row=>row.variantTag)).size,30);
  assert.equal(new Set(rows.map(row=>row.documentId)).size,30);
  assert.equal(new Set(rows.map(row=>row.sourceId)).size,30);
  assert.equal(new Set(rows.map(row=>row.text)).size,30);
  assert.deepEqual(rows.map(row=>row.variantTag).sort(),expected);
+ assert.deepEqual(staged.map(row=>row.baseLanguage).sort(),CJK);
+ assert.ok(integrated.every(row=>!CJK.includes(row.baseLanguage)));
  for(const row of rows){
   assert.equal(row.baseLanguage,row.variantTag);
   assert.equal(row.scriptTag,EXPECTED_SCRIPT[row.baseLanguage]);
@@ -44,12 +56,15 @@ test("DATA-115 contiene 30 escritos originales, uno por idioma base, con procede
  }
 });
 
-test("DATA-115 atraviesa adquisición y auditoría global sin elevar las puertas DATA-30",async t=>{
+test("DATA-115 adquiere 30/30, integra 27, deja CJK en staging y no eleva las puertas DATA-30",async t=>{
  const report=await prepareOriginalCommunityArchiveNotes30({writeReport:false});
  assert.equal(report.languageCount,30);
  assert.equal(report.targetTagCount,30);
  assert.equal(report.regionalVariantDocumentCount,0);
  assert.equal(report.documentCount,30);
+ assert.equal(report.integratedDocumentCount,27);
+ assert.equal(report.stagedCjkDocumentCount,3);
+ assert.equal(report.stagingStatus,"pending-cjk-miner-source-registration");
  assert.equal(report.completeDocuments,30);
  assert.equal(report.partialDocuments,0);
  assert.equal(report.uniqueDocumentIds,30);
@@ -60,7 +75,7 @@ test("DATA-115 atraviesa adquisición y auditoría global sin elevar las puertas
  assert.equal(report.acquisition.directionMismatches,0);
  assert.equal(report.globalInventoryLanguages,30);
  assert.equal(report.globalInventoryTags,97);
- assert.equal(report.globalInventoryDocuments,report.previousGlobalDocuments+30);
+ assert.equal(report.globalInventoryDocuments,report.previousGlobalDocuments+27);
  assert.equal(report.privacy.sourceTextIncluded,false);
  assert.equal(report.privacy.sourceSurfacesIncluded,false);
  assert.equal(report.privacy.documentIdsIncluded,false);
@@ -70,6 +85,9 @@ test("DATA-115 atraviesa adquisición y auditoría global sin elevar las puertas
  assert.equal(report.interpretation,"not-started");
  t.diagnostic("DATA-115: "+JSON.stringify({
   documents:report.completeDocuments+"/"+report.documentCount,
+  integrated:report.integratedDocumentCount,
+  stagedCjk:report.stagedCjkDocumentCount,
+  stagingStatus:report.stagingStatus,
   globalInventory:report.globalInventoryDocuments,
   previous:report.previousGlobalDocuments,
   codePoints:report.acquisition.codePoints,
@@ -77,7 +95,7 @@ test("DATA-115 atraviesa adquisición y auditoría global sin elevar las puertas
   textUnits:report.acquisition.textUnits,
   unresolvedGraphemes:report.acquisition.unresolvedGraphemes,
   byLanguage:report.languages.map(item=>({
-   language:item.language,documents:item.documents,
+   language:item.language,corpusStatus:item.corpusStatus,documents:item.documents,
    codePoints:item.codePoints,graphemes:item.graphemes,
    textUnits:item.textUnits,unresolvedGraphemes:item.unresolvedGraphemes
   }))

@@ -194,6 +194,13 @@ export async function loadApprovedLanguageLexiconFromPackage(
         "Asset léxico desconocido, duplicado o sin Uint8Array.",
         resolved.canonicalTag, manifest.packageId, manifest.baseLanguage);
     }
+    // Check the declared typed-array length before allocating a defensive copy.
+    // Keep the post-copy check as a guard against unusual resizable-buffer changes.
+    if (rawAsset.bytes.byteLength > MAX_APPROVED_LEXICON_PACKAGE_BYTES - totalBytes) {
+      return blocked("rejected", "lexicon-package-byte-budget-exceeded",
+        "Los recursos léxicos exceden el presupuesto seguro de carga.",
+        resolved.canonicalTag, manifest.packageId, manifest.baseLanguage);
+    }
     const snapshot = rawAsset.bytes.slice();
     totalBytes += snapshot.byteLength;
     if (totalBytes > MAX_APPROVED_LEXICON_PACKAGE_BYTES) {

@@ -315,3 +315,17 @@ La corrección aceptada distingue comillas rectas de cierre pegadas al terminal 
 ### Matriz de cierre para las 30 políticas base
 
 Las regresiones se extendieron a las 30 políticas: comilla recta doble y simple inmediatamente detrás del primer terminador declarado por cada idioma. Son 60 combinaciones del segmentador local y 60 recorridos adicionales por la API pública. Cada caso comprueba el particionado exacto, reconstrucción del texto y spans UTF-16 absolutos. No se infiere comportamiento de citas que empiezan tras un espacio; esas permanecen al inicio de la siguiente oración.
+
+
+## CI terminal — matriz de comillas rectas en 30 idiomas (3 de diciembre de 2026)
+
+Código de cobertura: commit 15d7babdb7d9d2a8bcc131ade1ed681d1cae53d0. El HEAD actual de main incluye también DATA-111 de Área 2.
+
+- Área 1 [workflow #47133324009](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47133324009): success, **1.947/1.947 pruebas**, cero fallos; build, auditoría de los 30 paquetes, muestras y preflight completados.
+- Integración transversal sobre el main actualizado [workflow #47133336874](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47133336874): success; Área 1 **1.947/1.947**, Área 2 **1.141/1.141**, Área 3 **2.303/2.303**, contratos **23/23**, cero fallos.
+- Integración Área 2→Área 3 [workflow #47133336759](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47133336759): success; Área 2 **1.141/1.141**, Área 3 **2.303/2.303**, contratos consumidores/productores **16/16**.
+- Cobertura nueva: 30 políticas × dos comillas rectas (simple/doble), directamente en el segmentador y a través de `processLanguageDocument`: **120 contextos**. Todos verifican particionado, reconstrucción del texto y offsets UTF-16 absolutos.
+- La integración actual incluye DATA-111, que prepara una cola CJK reproducible, conserva separados los canales n-grama/ICU y bloquea promoción automática. CI de Área 2→3 demuestra compatibilidad, no revisión humana de candidatos.
+- No hubo adquisición live de corpus en el workflow propio de Área 1; Tatoeba y Common Voice no se importaron por estos pasos.
+
+Versión validada en esta línea: runtime público **0.4.3**, segmentador **0.3.5**. La matriz comprueba un caso de comilla recta adjunta por idioma base; no certifica reglas dialogales ni variantes regionales.

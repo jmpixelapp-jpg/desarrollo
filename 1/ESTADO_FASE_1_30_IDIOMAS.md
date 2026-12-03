@@ -454,3 +454,15 @@ Resultado: runtime público 0.4.3 y segmentador 0.3.5 integrados y validados té
 - Se comprueban exactamente dos oraciones, reconstrucción literal y rangos UTF-16 absolutos.
 - La comilla de apertura tras un espacio permanece en el segmento siguiente; no se confunde con un cierre.
 - La matriz se suma a las pruebas inglesas/francesas/chinas específicas, no reemplaza revisión tipográfica humana.
+
+
+## Cierre CI transversal — matriz de comillas de 30 idiomas (3 de diciembre de 2026)
+
+- Commit de pruebas: 15d7babdb7d9d2a8bcc131ade1ed681d1cae53d0. Main actual validado: 5ae30ad0a1ef3364bcb2beb8adae527f4be237ef (incluye DATA-111 del Área 2).
+- Área 1 [#47133324009](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47133324009): **1.947/1.947 PASS**.
+- Integración transversal [#47133336874](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47133336874): Área 1 **1.947/1.947**, Área 2 **1.141/1.141**, Área 3 **2.303/2.303**, contratos **23/23**, workflow success.
+- Integración específica Área 2→Área 3 [#47133336759](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47133336759): Área 2 **1.141/1.141**, Área 3 **2.303/2.303**, contratos **16/16**, workflow success.
+- Matriz de comillas: 30 idiomas × dos comillas × segmentador local/API pública = **120 contextos nuevos**, todos aprobados.
+- Los nuevos pasos live Tatoeba/Common Voice quedaron omitidos; esta ejecución no incorporó corpus externo adicional.
+
+La evidencia CI valida compatibilidad técnica en el HEAD de main indicado. No eleva los corpus sintéticos a gold, no certifica cobertura de variantes, ni completa análisis morfológico/sintáctico o detección final de idioma. Runtime **0.4.3** sigue siendo una base integrada, no cierre total de RUNTIME-30.

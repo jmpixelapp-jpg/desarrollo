@@ -1,3 +1,15 @@
+## CONTINUIDAD VALIDADA — DATA-89 / AMPLIACIÓN CHINA (2026-12-02)
+
+DATA-89 ya está implementado y validado en CI. Se analizaron 180 escritos chinos en nueve tags; split FNV-1a por `documentId`: 148 train / 32 holdout. Se añadieron 35 candidatos completos a `PROVISIONAL_WORDS.zh`; módulo `src/source-text-units.ts` 0.6.6.
+
+- Ficha: `docs/DATA_89_CHINESE_PROVISIONAL_LEXICON_CANDIDATES.md`.
+- CI: [Área 2→3 47002401925](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47002401925) y [cross-area 47002401890](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47002401890), ambos success. Área 2 1.067/1.067; Área 3 2.243/2.243; integración 16/16.
+- DATA-30: 1.940/1.940 completos, 0 parciales. `zh`: 15.252→13.486 grafemas desconocidos (−1.766; 817,49→722,84/1.000); tramos 2.288→2.591. Global: 24.198→22.432 desconocidos; 4.008→4.311 tramos.
+- DATA-88 tailandés conserva 5.753 grafemas desconocidos y 664 tramos.
+- Los escritos son originales asistidos por IA, no humanos ni gold. Mantener RUNTIME-30, G-DATA-30 y G-EXTRACT-30 separados; no iniciar interpretación.
+
+---
+
 ## CONTINUIDAD INMEDIATA — DATA-88 / LÉXICO TAILANDÉS (2026-12-02)
 
 El último trabajo de adquisición dentro de `2/` es DATA-88. Sobre los **1.940 escritos originales** (30 idiomas / 97 tags), se analizaron los **40 escritos tailandeses**: 20 tag `th` y 20 tag `th-TH`. Un split determinista FNV-1a por `documentId` reservó 8 documentos y utilizó 32 para selección. Se incorporaron cinco candidatos completos recurrentes (`ตรวจ`, `เวลา`, `บันทึก`, `เอกสาร`, `ข้อมูล`) al léxico provisional tailandés.

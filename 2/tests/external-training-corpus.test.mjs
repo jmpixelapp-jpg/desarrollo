@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
+import { auditCommonVoiceV27LocaleCatalog } from "../scripts/audit-common-voice-v27-catalog.mjs";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -120,6 +125,30 @@ test("Common Voice scanner finds validated_sentences.tsv by exact supported loca
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+
+test("Common Voice v27 catalogue distinguishes 27 confirmed base languages from 3 not yet verified and never claims archives", async () => {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "../data/external-training-sources/common-voice-v27-locale-catalog.json");
+  const catalog = JSON.parse(await readFile(root, "utf8"));
+  const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
+  const report = auditCommonVoiceV27LocaleCatalog(catalog, targetCatalog);
+  assert.equal(report.release, "v27.0");
+  assert.equal(report.requiredBaseLanguageCount, 30);
+  assert.equal(report.confirmedCatalogBaseLanguages, 27);
+  assert.equal(report.notYetConfirmedBaseLanguages, 3);
+  assert.deepEqual(report.notYetConfirmedLanguages, ["ko", "no", "th"]);
+  assert.equal(report.confirmedLocales, 29);
+  assert.equal(report.archivesDownloaded, 0);
+  assert.equal(report.acceptedSentenceRows, 0);
+  assert.equal(report.trainingProfilesBuilt, 0);
+  assert.ok(report.exactProjectTargetTagsWithLocale.includes("zh-CN"));
+  assert.ok(report.exactProjectTargetTagsWithLocale.includes("zh-HK"));
+  assert.ok(report.exactProjectTargetTagsWithLocale.includes("zh-TW"));
+  assert.ok(report.exactProjectTargetTagsWithLocale.includes("sv-SE"));
+  assert.equal(report.exactProjectTargetTagsWithLocale.includes("en-US"), false);
+  assert.equal(report.status, "catalog-metadata-only-no-archives-downloaded");
+  assert.equal(report.data30InventoryEffect, "none");
 });
 
 test("Tatoeba CC0 TSV maps ISO-639-3 IDs and retains only CC0 sentence provenance", () => {

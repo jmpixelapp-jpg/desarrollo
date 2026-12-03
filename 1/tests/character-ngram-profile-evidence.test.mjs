@@ -7,6 +7,7 @@ import {
   finalizeCharacterNgramModel
 } from "../scripts/train-character-ngram-profiles.mjs";
 import {
+  createCharacterNgramProfileScorer,
   scoreCharacterNgramProfileEvidence,
   scoreCharacterNgramProfileJsonEvidence,
   sha256Utf8
@@ -373,4 +374,72 @@ test("el scorer n-grama contiene getters y proxies hostiles sin filtrar excepcio
   const jsonProxyResult = scoreCharacterNgramProfileJsonEvidence(jsonProxy);
   assert.equal(jsonProxyResult.status, "rejected");
   assert.equal(jsonProxyResult.error.code, "invalid-input");
+});
+
+
+test("la sesión de scorer valida el perfil una vez y reutiliza su snapshot para varios fragmentos", () => {
+  const { profile, profileSha256 } = makeProfile();
+  const session = createCharacterNgramProfileScorer({ profile, profileSha256 });
+  assert.equal(session.status, "ready");
+  assert.equal(session.profile.modelSha256, profileSha256);
+  assert.equal(session.profile.languageCount, 7);
+
+  const firstText = "the quiet garden glows beside a stone wall";
+  const secondText = "una pequeña lámpara junto a la puerta";
+  const first = session.scoreBlock({
+    projectId: "incremental-book",
+    documentId: "chapter-1",
+    revision: 4,
+    blockId: "paragraph-1",
+    startUtf16: 0,
+    text: firstText
+  });
+  const second = session.scoreBlock({
+    projectId: "incremental-book",
+    documentId: "chapter-1",
+    revision: 4,
+    blockId: "paragraph-2",
+    startUtf16: firstText.length + 1,
+    text: secondText
+  });
+  assert.notEqual(first.status, "rejected");
+  assert.notEqual(second.status, "rejected");
+  assert.equal(first.source.blockId, "paragraph-1");
+  assert.equal(second.source.blockId, "paragraph-2");
+  assert.equal(first.language.tag, "und");
+  assert.equal(second.language.tag, "und");
+  assert.equal(first.profile.modelSha256, profileSha256);
+  assert.equal(second.profile.modelSha256, profileSha256);
+
+  // The validated snapshot is independent from the caller-owned mutable object.
+  profile.totalRecords += 1;
+  const third = session.scoreBlock({
+    projectId: "incremental-book",
+    documentId: "chapter-1",
+    revision: 5,
+    blockId: "paragraph-3",
+    startUtf16: firstText.length + secondText.length + 2,
+    text: "the lantern rests by the gate"
+  });
+  assert.notEqual(third.status, "rejected");
+  assert.equal(third.profile.totalTrainingRecords, TRAINING_ROWS.length);
+
+  const invalidBlock = session.scoreBlock(new Proxy({}, {
+    get(_target, property) {
+      if (property === "projectId") throw new Error("session block proxy");
+      return undefined;
+    }
+  }));
+  assert.equal(invalidBlock.status, "rejected");
+  assert.equal(invalidBlock.error.code, "invalid-input");
+});
+
+test("la sesión rechaza perfiles antes de exponer el método incremental", () => {
+  const { profile, profileSha256 } = makeProfile();
+  const invalid = createCharacterNgramProfileScorer({
+    profile,
+    profileSha256: "0".repeat(64)
+  });
+  assert.equal(invalid.status, "rejected");
+  assert.equal(invalid.error.code, "profile-digest-mismatch");
 });

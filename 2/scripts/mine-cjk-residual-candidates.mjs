@@ -87,8 +87,8 @@ export function mineCjkResidualNgramCandidates(documents,{
   const perDocument=new Map();
   for(const run of observation.unresolvedRuns){
    const clusters=graphemeClusters(run.surface);
-   const languageMinimum=language==="th"?Math.max(4,minNgramGraphemes):
-    language==="zh"?Math.max(3,minNgramGraphemes):minNgramGraphemes;
+   const languageMinimum=document.language==="th"?Math.max(4,minNgramGraphemes):
+    document.language==="zh"?Math.max(3,minNgramGraphemes):minNgramGraphemes;
    for(let n=languageMinimum;n<=maxNgramGraphemes;n+=1){
     for(let i=0;i+n<=clusters.length;i+=1){
      const candidate=clusters.slice(i,i+n).join("");

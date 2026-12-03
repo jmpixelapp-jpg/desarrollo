@@ -94,7 +94,10 @@ function validateManifestShape(manifest, registeredLanguages) {
     } else if (file.licenses.length !== 1 || file.licenses[0] !== COMMON_VOICE_LICENSE ||
         file.release !== "27.0" || typeof file.locale !== "string" ||
         typeof file.sourceLanguageCode !== "string" || !/^[a-z]{3}$/u.test(file.sourceLanguageCode) ||
-        typeof file.sourceArtifactSha256 !== "string" || !SHA256.test(file.sourceArtifactSha256)) {
+        typeof file.sourceArtifactSha256 !== "string" || !SHA256.test(file.sourceArtifactSha256) ||
+        (file.sourceDatasetId !== undefined &&
+          (!/^[a-z0-9]{25}$/u.test(file.sourceDatasetId) ||
+           file.sourceDatasetUrl !== "https://mozilladatacollective.com/datasets/" + file.sourceDatasetId))) {
       throw fail("common-voice-entry-contract", "La entrada Common Voice no cumple CC0/release/locale/procedencia.");
     }
   }
@@ -165,6 +168,9 @@ function validateTrainingRecord(record, fileEntry, lineNumber) {
       record.license !== COMMON_VOICE_LICENSE ||
       record.licenseUrl !== COMMON_VOICE_LICENSE_URL ||
       record.sourceFileSha256 !== fileEntry.sourceArtifactSha256 ||
+      (fileEntry.sourceDatasetId !== undefined &&
+        (record.sourceDatasetId !== fileEntry.sourceDatasetId ||
+         record.sourceDatasetUrl !== fileEntry.sourceDatasetUrl)) ||
       record.reviewStatus !== "externally-validated-training-partition; not-human-adjudicated-for-project" ||
       forbiddenKeys.length > 0) {
     throw fail("common-voice-record-contract", "Registro Common Voice contiene campos o procedencia no admitidos en línea " + lineNumber + ".");

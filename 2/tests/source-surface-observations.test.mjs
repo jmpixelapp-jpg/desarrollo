@@ -294,6 +294,30 @@ test("identifica mezcla de escrituras sin marcar la extracción como fallida", (
   assert.deepEqual(result.languageFit.observedScripts, ["arabic", "latin"]);
 });
 
+test("localiza mezcla de escrituras dentro de una misma unidad con offsets UTF-16 exactos", () => {
+  const text = "😀,a\\u0301漢";
+  const result = observeNarrativeSourceSurface(snapshot("es", text));
+  assert.equal(result.status, "complete");
+  assert.equal(result.mixedScriptUnits.length, 1);
+  const [unit] = result.mixedScriptUnits;
+  assert.deepEqual(
+    [unit.start, unit.end, unit.excerpt],
+    [3, 6, "a\\u0301漢"]
+  );
+  assert.deepEqual(unit.scripts, ["latin", "han"]);
+  assert.deepEqual(unit.scriptCodePointCounts, { latin: 1, han: 1 });
+  assert.equal(unit.letterCodePointCount, 2);
+  assert.equal(unit.scriptTransitionCount, 1);
+  assert.equal(unit.unitKind, "orthographic-token-candidate");
+  assert.ok(result.warnings.some(warning => warning.includes("unidades ortográficas")));
+});
+
+test("no confunde escrituras distintas en unidades separadas con mezcla dentro de una unidad", () => {
+  const result = observeNarrativeSourceSurface(snapshot("ar", "مرحبا English"));
+  assert.equal(result.languageFit.status, "mixed");
+  assert.deepEqual(result.mixedScriptUnits, []);
+});
+
 test("no declara compatibilidad cuando no hay letras que contrastar", () => {
   const result = observeNarrativeSourceSurface(snapshot("ja", "1234！？"));
   assert.equal(result.languageFit.status, "unverifiable");

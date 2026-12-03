@@ -1,32 +1,71 @@
-## PRIORIDAD ACTIVA — DATA-103 / FRASES VALIDADAS COMMON VOICE Y VARIANTES REALES (2026-12-03)
+# PRIORIDAD ACTIVA — DATA-105 / continuidad 30 idiomas y 97 tags (3 de diciembre de 2026)
+## Resultado parcial medido de DATA-105 — 3 de diciembre de 2026
 
-Se añadió soporte específico para `validated_sentences.tsv`, el fichero textual de Common Voice v27.0 que contiene una fila por frase validada y el campo `variant`. El importador prefiere ese fichero por locale y usa `validated.tsv` solo como fallback cuando no existe el fichero textual dedicado.
+El test dedicado del lote pasó en CI #47051966096: 97/97 adquisiciones completas, 0 parciales, 0 mismatch de escritura/dirección, deduplicación frente a 2.862 documentos. Métricas: 55.740 codepoints, 53.271 grafemas, 18.228 unidades, 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). El test de minería ampliada también pasó con 412 documentos CJK (282 zh, 65 ja, 65 th). La suite general de Área 2 tuvo una única aserción obsoleta que esperaba 399; se corrigió. Después pasaron 1.110/1.110 pruebas de Área 2, 2.303/2.303 de Área 3 y 16/16 de integración 2→3; el workflow transversal 1→2→3 también concluyó success. Las actualizaciones finales de informe/inventario están en rerun.
 
-- Código: `scripts/prepare-external-training-corpus.mjs`; pruebas: `tests/external-training-corpus.test.mjs`.
-- La columna `variant` solo acredita una variante si coincide exactamente con uno de los 97 tags BCP 47 del catálogo para el mismo idioma base. Una etiqueta libre no se convierte por suposición.
-- Se conservan solo IDs de frase, texto, licencia CC0, locale y procedencia de dataset. No se importan client_id, paths, audio, edad, género ni acentos.
-- Fichas de Mozilla Data Collective v27.0 publican estos counts validados: ur 21.834, ta 118.292, fa 58.854, th 64.491, el 8.950. Son métricas del catálogo, no adquisiciones locales.
-- Comando: `npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`.
-- Extractor sin audio: `npm --prefix 2 run extract:common-voice-text -- --archive ./locale.tar.gz --language ur --dataset-version v27.0`; almacena solo `validated_sentences.tsv` en `.private-training-corpus/`, luego ejecutar el preparador Common Voice multidioma.
-- Solo se contará como adquirido lo que aparezca como registro aceptado en `preparation-report.json`. No re-alojar ni redistribuir el dataset de Mozilla; extraer únicamente el TSV textual para el entrenamiento privado.
-- Ficha: `docs/DATA_103_COMMON_VOICE_VALIDATED_SENTENCE_CORPUS.md`.
+
+La rama de trabajo añade DATA-105: 97 relatos originales asistidos por IA de historia oral comunitaria, uno por cada tag base/regional. El JSONL, registry, preparador y pruebas están creados. El comando es `npm --prefix 2 run prepare:original-oral-history-supplement-97`.
+
+**Estado honesto:** la cobertura declarativa del lote es 97 tags (30 base + 67 regionales), pero la adquisición completa, deduplicación frente a DATA-30/DATA-92–104 y ejecución del minero CJK están pendientes de validar en CI. No publicar métricas, 97/97 completo ni afirmaciones de finalización hasta leer el log de pruebas. DATA-105 no se incorpora a DATA-30 ni a gold; autoría asistida por IA, no escritura humana certificada.
+
+El minero CJK se amplió para leer DATA-105. Baseline anterior DATA-103/104: 399 documentos (273 zh, 63 ja, 63 th). Con DATA-105 se esperan 412 documentos (282 zh, 65 ja, 65 th); es una expectativa de test, no resultado hasta CI.
+
+Mantener como frentes paralelos: (1) adquisición propia por tag, (2) minería/segmentación CJK sin inserción automática, (3) intake Common Voice CC0 solamente tras recibir paquetes oficiales locales y medir realmente los tags. Common Voice importado en Área 2 sigue sin evidencia; no declarar filas ni perfiles entrenados.
+
+# CONTINUIDAD ACTIVA — DATA-103 / DATA-104 / DATA-78.4 (3 de diciembre de 2026)
+
+PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95
+Prioridad propietaria: adquisición ejecutable de escritos en 30 idiomas y 97 tags dentro de 2/. No adelantar interpretación narrativa ni modificar otras áreas.
+
+- DATA-103: 30 escritos originales base, 30/30 completos, 0 parciales, 0 mismatch; Área 2 1.104/1.104 y Área 2→3 16/16 en CI #47047072306. Métricas: 21.026 codepoints, 20.077 grafemas, 7.058 unidades, 741 grafemas no resueltos (zh 178, ja 184, th 379).
+- DATA-104: 67 escritos regionales, uno por cada tag no base de los 97; preflight de contenido 67/67 únicos, tres párrafos, 246 codepoints mínimos por escrito. Preparador ejecuta acquireSourceText y deduplica DATA-30 / DATA-92–103. CI de adquisición y su test regional específico pendiente.
+- Minero CJK consume DATA-103 y DATA-104. CI #47048865830 procesó 399 documentos (273 zh, 63 ja, 63 th) con partición documental; 3/9/80 candidatos elegibles. Sin inserción automática al léxico; revisión manual requerida, especialmente para fragmentos tailandeses.
+- DATA-78.4: intake real Tatoeba CC0 con 86.952 registros aceptados, 20/30 idiomas con filas y cinco perfiles n-grama auxiliares entrenados. Precisión top-1 98,0827 % únicamente en 8.658 ejemplos holdout de esos cinco perfiles; no es exactitud del motor completo.
+
+Procedencia obligatoria: DATA-103 y DATA-104 son escritos originales asistidos por IA, no textos humanos certificados ni gold. Tatoeba es entrenamiento externo auxiliar, aislado del corpus propio, QA y producto. No elevar gates ni declarar cobertura humana o comprensión semántica.
+
+---
+# CONTINUIDAD ACTIVA — DATA-103 y DATA-78.4 (3 de diciembre de 2026)
+
+PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95
+Área exclusiva: 2/. La prioridad bloqueante sigue siendo la adquisición y preparación de escritos en los 30 idiomas y 97 tags; no sustituirla por interpretación narrativa.
+
+- DATA-103 incorporó 30 escritos originales, uno por cada idioma base. CI Área 2→3 #47047072306: 30/30 adquisiciones completas, 0 parciales, 0 mismatch de escritura/dirección, 30 IDs/textos únicos y deduplicación contra 2.765 documentos previos. Área 2 1.104/1.104, Área 3 2.303/2.303, integración 16/16.
+- Métricas DATA-103: 21.026 puntos de código, 20.077 grafemas, 7.058 unidades y 741 grafemas no resueltos (zh 178, ja 184, th 379). Mantener esos residuos explícitos.
+- El minero CJK ahora incluye DATA-103. Su nueva prueba exige 389 documentos CJK (265 zh, 62 ja, 62 th), partición SHA-256 documental y ninguna inserción automática. CI posterior a este cambio sigue pendiente.
+- DATA-78.4 registra Tatoeba CC0 real: 86.952 registros aceptados, 20/30 idiomas con datos, cinco perfiles auxiliares entrenados y 98,0827 % top-1 en 8.658 documentos holdout. No mezclar con DATA-30 ni corpus de producto.
+- Common Voice v27.0 es el siguiente intake auxiliar CC0, condicionado a la descarga de los archivos desde Mozilla Data Collective y al conteo efectivo de locales.
+
+Regla de honestidad: los escritos propios son asistidos por IA, no texto humano certificado ni gold. Adquisición completa no demuestra comprensión semántica ni naturalidad nativa. No elevar gates ni iniciar interpretación.
+
+---
+## DATA-100 — evidencia CI confirmada (3 de diciembre de 2026)
+
+[Área 2→3 #47039131259](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039131259) y [transversal 1→2→3 #47039131296](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039131296): ambos success. Área 2 1.092/1.092; Área 3 2.303/2.303; integración 2→3 16/16. Verificación de muestras base, ingesta y suites de áreas transversales también success. DATA-100 pasa 30/30 adquisición, 0 parciales. Suplemento asistido por IA, no gold ni texto humano certificado; no cambia DATA-30 ni gates.
 
 ---
 
-## PRIORIDAD ACTIVA — DATA-102 / VERIFICACIÓN DE SNAPSHOT TATOEBA CC0 (2026-12-03)
+# ORDEN PRIORITARIA DE EJECUCIÓN — CIERRE DE HOY (3 DE DICIEMBRE DE 2026)
 
-El importador externo ahora debe comprobar la versión y el tamaño del export oficial antes de aceptar datos. No se permite confiar solo en la fecha que escribe el operador.
+**Vence hoy:** 3 de diciembre de 2026, 23:59, zona horaria America/Sao_Paulo.
 
-- Código: `scripts/prepare-external-training-corpus.mjs`; pruebas: `tests/external-training-corpus.test.mjs`.
-- Comando recomendado: `npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version latest`.
-- El importador lee el índice HTTPS oficial, exige una única fila para `sentences_CC0.csv`, deriva la fecha y el byteLength del propio índice, valida longitud HTTP y bytes descargados, y vuelve a consultar el índice al final para detectar cambios semanales durante la transferencia.
-- Una fecha fijada solo se acepta si coincide con la versión observada. El informe guarda la versión efectiva, tamaño, `Last-Modified`, `ETag`, host, SHA-256 y cobertura lingüística comprobada.
-- Se incorpora `buildExternalTargetCoverage`: 30 idiomas base, 97 tags y variantes regionales demostradas por evidencia exacta. Nunca inferir `pt-BR` desde `por`, ni cualquier variante desde un alias del idioma base.
-- El listado oficial de Tatoeba CC0 solo enumera aproximadamente 20 de los 30 idiomas base objetivo; no enumera ko/ur/tr/fa/id/vi/el moderno/ro/th/ta. Tatoeba es complementario, no suficiente. Los 67 tags regionales no quedan demostrados por códigos ISO 639-3.
-- Mozilla Data Collective Scripted Speech v27.0 publica paquetes CC0-1.0 para esos diez idiomas faltantes (`ko`, `ur`, `tr`, `fa`, `id`, `vi`, `el`, `ro`, `th`, `ta`). Utilizar el importador Common Voice existente y conservar solo `validated.tsv`/columna `sentence`; no retener audio ni datos de hablantes. Los paquetes listados son disponibilidad potencial: contar cobertura solo después de ingerir TSV reales.
-- El índice oficial consultado el 2026-12-03 mostraba `28-Nov-2026 06:13` y 41.873.338 bytes. **Ese dato es metadato observado, no evidencia de descarga.** Esta sesión no pudo descargar el CSV y no debe reportar registros reales hasta ejecutar el comando con red.
-- Datos/modelo permanecen bajo `2/.private-training-corpus/`, fuera de Git. Solo CC0; sin mezcla con DATA-30, sin subir puertas, sin gold y sin iniciar interpretación.
-- Ficha: `docs/DATA_102_TATOEBA_CC0_RELEASE_VERIFICATION.md`.
+La tarea principal de esta carpeta es el desarrollo real de DATA-30: obtener, crear cuando sea necesario, incorporar y preparar escritos originales en los 30 idiomas y sus 97 tags. No sustituir trabajo de datos/código por informes repetitivos, resúmenes de progreso o auditorías que no añadan contenido ni capacidad ejecutable.
+
+## Mandato obligatorio de trabajo
+
+1. Trabajar continuamente en `2/` sobre código ejecutable y datos reales almacenados en archivos JSONL/manifiestos.
+2. Producir escritos originales directamente en cada idioma; no traducir una semilla común para fingir cobertura.
+3. Ejecutar cada lote por el preparador real y `acquireSourceText`; registrar métricas por idioma, documentos completos/parciales, unidades y residuos.
+4. Corregir fallos en código, contenido, escritura, dirección, segmentación y preparación. Añadir pruebas de regresión específicas.
+5. Mantener separados DATA-30, suplementos asistidos por IA, fuentes externas de entrenamiento y cualquier corpus gold/revisado. Nunca declarar contenido asistido por IA como humano certificado.
+6. Actualizar esta instrucción, el plan y la bitácora cada vez que haya un cambio significativo, con rutas, comandos, resultados y commit/CI comprobables.
+7. Evitar ampliar interpretación narrativa o áreas ajenas mientras DATA-30 no haya superado sus criterios de adquisición y preparación en los 30 idiomas.
+
+## Condición de cierre de hoy
+
+Antes de finalizar el 3 de diciembre, dejar integrado en `main` todo cambio seguro y verificable que pueda completarse hoy. El cierre debe enumerar por idioma qué escritos se incorporaron, qué validaciones se ejecutaron, qué pruebas/CI pasaron y cuáles son los bloqueos concretos restantes. Si un criterio no está cumplido, declararlo pendiente: está prohibido marcar 30/30, 97/97, 100 % o fase terminada sin evidencia.
+
+**La prioridad no es parecer ocupado ni producir otra planificación: es entregar corpus, preparación funcional, pruebas y evidencia reproducible.**
 
 ---
 
@@ -951,3 +990,54 @@ DATA-70 añadió 97 notas de campo (30 base + 67 regionales), no terceras cartas
 El corpus local contiene nueve shards y 1.358 escritos: 420 base + 938 regionales, catorce por tag. DATA-71 añadió 97 segundas narraciones extensas originales, una por cada tag, con tres párrafos cada una. El preparador reconoce `original-long-form-2` y `original-variant-long-form-2`, valida dos narraciones largas y catorce documentos por tag. CI DATA-71 confirmado: run [46849705222](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46849705222), HEAD probado `eef8847560d7e80a9da408b152c2b06443de9255`; Carpeta 2 build/typecheck success, suite 1.031/1.031 pass, auditoría QA 30/97 success. 1.358/1.358 documentos completos, 0 parciales, 334.550 unidades y 0 mismatches; 194 narraciones extensas, dos por tag. La suite independiente de Carpeta 3 falló 40/2.210 pruebas (2170 pass), mientras que la integración real 2→3 pasó 16/16. No modificar 3/.
 
 Todos los nuevos escritos son asistidos por IA, no humanos/no gold, sin contenido de terceros ni traducción reutilizada. No elevar G-DATA-30/G-EXTRACT-30, no iniciar interpretación y no modificar carpetas 1 ni 3.
+
+
+## PRIORIDAD DE DESARROLLO — DATA-101 y minería de residuos CJK (2026-12-03)
+
+Se incorporaron nueve escritos nuevos y originales: tres en chino, tres en japonés y tres en tailandés. Cada escrito tiene tres párrafos y un mínimo de 300 puntos de código. La procedencia se mantiene como proyecto asistido por IA, no humano/no gold. La preparación ejecutable está en `scripts/prepare-cjk-residual-supplement.mjs` y las pruebas en `tests/cjk-residual-supplement.test.mjs`; comando `npm run prepare:cjk-residual-supplement`.
+
+Se añadió además `scripts/mine-cjk-residual-candidates.mjs` y su suite `tests/cjk-residual-candidate-miner.test.mjs`. El minero busca n-gramas de 2–5 grafemas dentro de `unresolved-script-run`, aplica partición determinista por documento, exige recurrencia en train y presencia independiente en holdout y publica candidatos con frecuencias. **No agrega términos automáticamente a `source-text-units.ts`**: cada sugerencia debe revisarse antes de convertirse en cambio del extractor. El comando es `npm run mine:cjk-residual-candidates`.
+
+CI de Área 2→3 ahora ejecuta primero la preparación real DATA-101 y luego la minería sobre DATA-30 y los suplementos DATA-92–DATA-101, antes de la suite completa. Cualquier parcial, duplicado, desajuste o fallo del minero debe corregirse, no ocultarse ni neutralizarse. Los informes quedan agregados y sin documentos completos ni IDs.
+
+
+## DATA-102 — diez escritos regionales CJK incorporados (2026-12-03)
+
+Se añadieron diez escritos originales, de tres párrafos cada uno, para ocho tags chinos (`zh-Hans`, `zh-Hant`, `zh-Hans-CN`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-CN`, `zh-TW`, `zh-HK`), japonés `ja-JP` y tailandés `th-TH`. Cada pieza se compuso para su tag; no se duplicó el escrito base ni se tradujo una semilla común.
+
+- Datos: `data/original-written-cjk-regional-supplement-30/written-cjk-regional-supplement-data102.jsonl`; registro `registry.json`.
+- Preparador: `scripts/prepare-cjk-regional-supplement.mjs`; pruebas `tests/cjk-regional-supplement.test.mjs`.
+- Comando: `npm run prepare:cjk-regional-supplement`.
+- El control compara con DATA-30 y DATA-92 a DATA-101, valida los diez tags del catálogo, script/dirección, procedencia, estructura y adquisición `acquireSourceText`.
+- El workflow Área 2→3 ejecuta la preparación de DATA-101, la de DATA-102 y después la minería CJK sobre ambos lotes y el corpus previo. Registrar el resultado de CI antes de marcar DATA-102 como adquisición completa.
+
+Los textos son originales asistidos por IA, no humanos certificados ni gold; los tags regionales no certifican por sí solos naturalidad nativa. No elevar gates ni iniciar interpretación.
+
+
+## DATA-101 / DATA-102 — resultados confirmados y frente de revisión (2026-12-03)
+
+CI [Área 2→3 #47042589219](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47042589219): success. DATA-101 9/9 completos, DATA-102 10/10 completos, cero parciales y cero discrepancias de script/dirección. En ambos lotes la deduplicación con corpus anterior pasó. Área 2 1.100/1.100, auditoría QA success, Área 3 2.303/2.303 e integración 16/16.
+
+La minería procesó 386 documentos: zh 264 (219 train / 45 holdout), ja 61 (53 / 8), th 61 (42 / 19). Candidatos que superan umbrales: zh 3, ja 9, th 78. El grupo tailandés aún contiene fragmentos ortográficos; todos los candidatos se mantienen en revisión, **sin inserción automática**. Informe: `reports/data101-data102-cjk-acquisition-ci.json`.
+
+Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejorar la segmentación tailandesa y seguir adquiriendo escritos originales en los 30 idiomas/97 tags. No convertir frecuencias en aceptación léxica automática, no elevar gates y no iniciar interpretación.
+
+
+## DATA-107 — fijación verificable del export Tatoeba CC0 (2026-12-03)
+
+Se añade validación de la fila oficial de `sentences_CC0.csv` en el índice de descargas. La versión se deriva de la fecha publicada y se comprueba el tamaño esperado antes de decodificar; se vuelve a consultar el índice tras la transferencia para detectar cambios de release. Se mantiene el límite CC0-only: no sustituir por el export general CC-BY. La importación real de 2026-12-03 conserva el estado de 86.952 registros y 20 idiomas del registro vigente; esta ficha no modifica ese resultado.
+
+- Código: `scripts/prepare-external-training-corpus.mjs`; pruebas: `tests/external-training-corpus.test.mjs`.
+- Ficha: `docs/DATA_107_TATOEBA_CC0_RELEASE_VERIFICATION.md`.
+- La etiqueta de versión no puede ser elegida libremente: debe coincidir con el índice oficial y los bytes observados.
+
+## DATA-108 — extracción de texto validado Common Voice (2026-12-03)
+
+Se añade un extractor de streaming TAR.GZ que selecciona únicamente `validated_sentences.tsv` del locale exacto. Verifica checksum de cabeceras, rutas, truncamiento, los dos bloques de fin y datos no nulos posteriores; descarta todos los demás miembros, incluidos audio y metadatos de hablantes. El archivo se guarda en `2/.private-training-corpus/`, fuera de Git. La disponibilidad publicada en el catálogo no equivale a adquisición local: cada paquete debe descargarse, extraerse y auditarse antes de acreditar cobertura.
+
+- Código: `scripts/extract-common-voice-text-archive.mjs` y `scripts/prepare-external-training-corpus.mjs`.
+- Pruebas: `tests/common-voice-text-archive-extractor.test.mjs` y `tests/external-training-corpus.test.mjs`.
+- Comando: `npm run extract:common-voice-text -- --archive ./locale.tar.gz --language ur --dataset-version v27.0`.
+- Ficha: `docs/DATA_108_COMMON_VOICE_VALIDATED_SENTENCE_CORPUS.md`.
+
+Los dos flujos son de entrenamiento auxiliar; no incorporan contenido al corpus literario DATA-30 ni elevan gates de comprensión.

@@ -76,6 +76,13 @@ export function scanMultilingualNegationCandidates(snapshot:DocumentSnapshot):Mu
  for(const form of forms){
   for(const normalizedAt of findMatches(snapshot.text,form,["zh","ja","th"].includes(language)||(language==="en"&&(form==="n't"||form==="n’t")),(language==="cs"&&form==="ne")||(language==="ko"&&form==="않")||(language==="fr"&&(form==="n'"||form==="n’")))){
    const start=normalizedAt,end=start+form.length;
+   // La secuencia francesa n'importe / n’importe no es el clítico negativo ne.
+   // Se excluye solo esa construcción ortográfica conocida; otras formas n' siguen
+   // siendo candidatas léxicas y requieren análisis contextual.
+   if(language==="fr"&&(form==="n'"||form==="n’")){
+    const tail=snapshot.text.slice(end);
+    if(/^importe(?=$|[^\\p{L}\\p{M}\\p{N}])/iu.test(tail))continue;
+   }
    let overlaps=false;
    for(let i=start;i<end;i++){if(occupied.has(i)){overlaps=true;break;}}
    if(overlaps)continue;

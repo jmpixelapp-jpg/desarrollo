@@ -103,7 +103,7 @@ async function main() {
       return counts;
     }, {});
   const report = {
-    schemaVersion: "assistant-generated-synthetic-sample-analysis-0.1.0",
+    schemaVersion: "assistant-generated-synthetic-sample-analysis-0.2.0",
     projectId: "motor-literario-48h-delivery",
     source: {
       path: "1/data/own-language-packs/drafts/own-original-language-samples-30-v0.1.0.jsonl",

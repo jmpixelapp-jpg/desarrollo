@@ -25,7 +25,7 @@ import {
   type NarrativeEntityMentionsAdapterResult
 } from "./narrative-entity-mentions-adapter.js";
 import type { LiteraryHandlerContext } from "./literary-handler-context.js";
-import { understandMultilingualDocument } from "./multilingual-document-understanding.js";
+import { understandMultilingualDocument, type MultilingualDocumentSemanticAnnotations } from "./multilingual-document-understanding.js";
 import { proposeNarrativeDialogueSpeakers } from "./narrative-dialogue-speaker-candidates.js";
 import { compareDialogueSpeakerWithPronounCandidates } from "./narrative-dialogue-reference-context.js";
 import { auditNarrativeObjectEventBatch, type NarrativeObjectEventBatchEnvelope } from "./narrative-object-event-batch-adapter.js";
@@ -1138,7 +1138,10 @@ const narrativeGlobalCoherenceAuditHandler: LiteraryOperationHandler = (request,
 const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (request, context) => {
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
-  const report = understandMultilingualDocument(document);
+  const semanticAnnotations = request.options?.semanticAnnotations;
+  const report = understandMultilingualDocument(document, semanticAnnotations === undefined
+    ? {}
+    : { semanticAnnotations: semanticAnnotations as MultilingualDocumentSemanticAnnotations });
   const narrative = handlerContext.narrative;
   let upstreamEntityMentions: NarrativeEntityMentionsAdapterResult | undefined;
   let upstreamPronounAntecedents: NarrativePronounAntecedentAdapterResult | undefined;
@@ -1253,6 +1256,7 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
   const entityDiscoveries = options.entityMentionDiscoveriesByDocument;
   const pronounDiscoveries = options.pronounAntecedentDiscoveriesByDocument;
   const objectEventBatches = options.objectEventBatchesByDocument;
+  const semanticAnnotationBundles = options.semanticAnnotationsByDocument;
   const validateDiscoveryMap = (value: unknown, label: string): Record<string, unknown> => {
     if (value === undefined) return Object.create(null) as Record<string, unknown>;
     if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -1269,6 +1273,7 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
   const entityMap = validateDiscoveryMap(entityDiscoveries, "entityMentionDiscoveriesByDocument");
   const pronounMap = validateDiscoveryMap(pronounDiscoveries, "pronounAntecedentDiscoveriesByDocument");
   const objectEventMap = validateDiscoveryMap(objectEventBatches, "objectEventBatchesByDocument");
+  const semanticAnnotationMap = validateDiscoveryMap(semanticAnnotationBundles, "semanticAnnotationsByDocument");
 
   const byLanguage: Record<string, {
     documents: number;
@@ -1318,7 +1323,10 @@ const multilingualDocumentUnderstandingBatchHandler: LiteraryOperationHandler = 
         document.documentId !== requestedId || typeof document.text !== "string") {
       throw new RangeError("Cada snapshot debe corresponder exactamente al documentId solicitado y al mismo proyecto.");
     }
-    const report = understandMultilingualDocument(document);
+    const semanticAnnotations = semanticAnnotationMap[requestedId] as MultilingualDocumentSemanticAnnotations | undefined;
+    const report = understandMultilingualDocument(document, semanticAnnotations === undefined
+      ? {}
+      : { semanticAnnotations });
     let upstreamEntityMentions: NarrativeEntityMentionsAdapterResult | undefined;
     let upstreamPronounAntecedents: NarrativePronounAntecedentAdapterResult | undefined;
     let dialogueSpeakerCandidates: ReturnType<typeof proposeNarrativeDialogueSpeakers> | undefined;

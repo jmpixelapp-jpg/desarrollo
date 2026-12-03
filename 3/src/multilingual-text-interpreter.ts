@@ -21,7 +21,7 @@ export interface PredicateCandidateFinding {
  readonly language:InterpreterLanguage;
  readonly sentenceEvidence:TextEvidence;
  readonly predicateEvidence:TextEvidence;
- readonly classification:"finite-verb-candidate"|"modal-auxiliary-candidate";
+ readonly classification:"finite-verb-candidate"|"modal-auxiliary-candidate"|"do-support-auxiliary-candidate";
  readonly status:"candidate";
  readonly ruleId:string;
  readonly explanation:string;
@@ -46,7 +46,7 @@ export interface PropositionCandidateFinding {
  readonly language:InterpreterLanguage;
  readonly sentenceEvidence:TextEvidence;
  readonly predicateEvidence:TextEvidence;
- readonly predicateKind:"lexical-finite-candidate"|"modal-infinitive-candidate"|"unresolved";
+ readonly predicateKind:"lexical-finite-candidate"|"modal-infinitive-candidate"|"do-support-infinitive-candidate"|"unresolved";
  readonly polarity:"negative"|"unresolved";
  readonly negationEvidence?:TextEvidence;
  readonly modalityEvidence?:TextEvidence;
@@ -65,12 +65,12 @@ export interface MultilingualTextInterpretationReport {
  readonly modalFindings:readonly ModalConstructionFinding[];
  readonly predicateCandidates:readonly PredicateCandidateFinding[];
  readonly propositionCandidates:readonly PropositionCandidateFinding[];
- readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number;predicateCandidates:number;finiteVerbCandidates:number;modalAuxiliaryCandidates:number;propositionCandidates:number;ambiguousPropositions:number}>;
+ readonly counts:Readonly<{sentences:number;negative:number;ambiguous:number;insufficientEvidence:number;modalConstructions:number;predicateCandidates:number;finiteVerbCandidates:number;modalAuxiliaryCandidates:number;doSupportAuxiliaryCandidates:number;propositionCandidates:number;ambiguousPropositions:number}>;
  readonly coverage:"initial-english-spanish-portuguese-proposition-candidates-with-negation-and-modality-links";
  readonly limitations:readonly string[];
 }
 const VERBS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
- en:new Set(["is","are","am","was","were","becomes","became","has","have","had","does","do","did","goes","went","comes","came","sees","saw","says","said","works","worked","writes","wrote","reads","read","likes","liked","wants","wanted","needs","needed","knows","knew","feels","felt","lives","lived","opens","opened","waits","waited","arrives","arrived","helps","helped","leaves","left","speaks","spoke","asks","asked","gives","gave","takes","took","thinks","thought","sleeps","slept","eats","ate","plays","played","calls","called","answers","answered","walks","walked","runs","ran","stays","stayed","moves","moved","tries","tried","found","led","can","could","may","might","must","should"]),
+ en:new Set(["is","are","am","was","were","becomes","became","has","have","had","goes","went","comes","came","sees","saw","says","said","works","worked","writes","wrote","reads","read","likes","liked","wants","wanted","needs","needed","knows","knew","feels","felt","lives","lived","opens","opened","waits","waited","arrives","arrived","helps","helped","leaves","left","speaks","spoke","asks","asked","gives","gave","takes","took","thinks","thought","sleeps","slept","eats","ate","plays","played","calls","called","answers","answered","walks","walked","runs","ran","stays","stayed","moves","moved","tries","tried","found","led","stopped","wound","used","can","could","may","might","must","should"]),
  es:new Set(["soy","eres","es","somos","son","era","eran","fue","fueron","estoy","está","estan","están","estaba","estaban","voy","vas","va","vamos","van","fui","fue","viene","vienen","vine","vino","vinieron","veo","ves","ve","vemos","ven","hago","hace","hacen","hizo","dicen","dice","dijo","sé","sabe","saben","conoce","conocen","escribe","escriben","lee","leen","come","comen","duerme","duermen","llega","llegan","llegó","llegaron","trabaja","trabajan","ocupaba","entraba","caía","encontró","había","recordaba","queda","acaba","tendrás","puede","pueden","debe","deben","quiere","quieren","tiene","tienen","hay","llueve"]),
  pt:new Set(["sou","és","é","somos","são","era","eram","foi","foram","estou","está","estão","estava","estavam","vou","vai","vamos","vão","fui","veio","vêm","vem","vieram","vejo","vê","vemos","veem","faço","faz","fazem","fez","diz","dizem","sei","sabe","sabem","conhece","conhecem","escreve","escrevem","lê","leem","come","comem","dorme","dormem","chega","chegam","chegou","chegaram","trabalha","trabalham","secavam","misturava","encontrou","tinha","terminava","passa","pode","podem","deve","devem","quer","querem","tem","têm","há","chove"])
 });
@@ -85,6 +85,7 @@ const INFINITIVES:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Obje
  pt:new Set(["chegar","trabalhar","ler","sair","escrever","comer","dormir","fazer","ir","ver","falar"])
 });
 const WORD=/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/gu;
+const DO_SUPPORT:ReadonlySet<string>=new Set(["do","does","did"]);
 const NEGATORS:Readonly<Record<InterpreterLanguage,ReadonlySet<string>>>=Object.freeze({
  en:new Set(["not","never"]),
  es:new Set(["no","nunca","jamás"]),
@@ -117,6 +118,17 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    const interveningNegation=tokens[i+1]&&NEGATORS[language].has(tokens[i+1]!.value)?tokens[i+1]:undefined;
    const modalPredicate=tokens[i+(interveningNegation?2:1)];
    const modalConstruction=!!(modalReadings&&modalPredicate&&INFINITIVES[language].has(modalPredicate.value));
+   const doSupportPredicate=language==="en"&&DO_SUPPORT.has(current.value)
+    ?tokens[i+1]?.value==="not"?tokens[i+2]:tokens[i+1]
+    :undefined;
+   const doSupportConstruction=!!(doSupportPredicate&&INFINITIVES.en.has(doSupportPredicate.value));
+   if(doSupportConstruction&&doSupportPredicate){
+    predicateCandidates.push(Object.freeze({id:language+":do-support:"+current.start+":"+current.end,language,
+     sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),predicateEvidence:evidence(snapshot,doSupportPredicate.start,doSupportPredicate.end),
+     classification:"do-support-auxiliary-candidate",status:"candidate",ruleId:"ENGLISH_DO_SUPPORT_INFINITIVE_CANDIDATE_V1",
+     explanation:"Se reconoce un auxiliar do/does/did con un infinitivo enumerado; el infinitivo se conserva como candidato de predicado sin inferir estructura argumental.",
+     limitations:Object.freeze(["La regla cubre solo do/does/did seguidos de un infinitivo enumerado, con not opcional entre ambos.","No resuelve preguntas, énfasis, elipsis ni todas las construcciones auxiliares del inglés."])}));
+   }
    if(VERBS[language].has(current.value)){
     predicateCandidates.push(Object.freeze({id:language+":predicate:"+current.start+":"+current.end,language,
      sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),predicateEvidence:evidence(snapshot,current.start,current.end),
@@ -152,7 +164,11 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
     explanation=simpleNo?"La forma negativa aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial del idioma; se interpreta la polaridad de ese predicado como negativa.":"Un adverbio negativo enumerado aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial; se informa polaridad negativa candidata para ese predicado, sin inferir alcance sobre otros constituyentes.";
     }else{
     const previous=tokens[i-1];
-    if(previous&&Object.hasOwn(MODAL[language],previous.value)&&next&&INFINITIVES[language].has(next.value)){
+    if(language==="en"&&previous&&DO_SUPPORT.has(previous.value)&&next&&INFINITIVES.en.has(next.value)){
+     predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";
+     ruleId="NEGATION_DO_SUPPORT_NOT_V1";
+     explanation="La partícula not aparece entre un auxiliar do/does/did y un infinitivo enumerado; se conserva evidencia negativa sobre el infinitivo sin inferir estructura sintáctica adicional.";
+    }else if(previous&&Object.hasOwn(MODAL[language],previous.value)&&next&&INFINITIVES[language].has(next.value)){
      predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";
      ruleId="NEGATION_POSTMODAL_INFINITIVE_V1";
      explanation="Una pista negativa enumerada aparece entre un auxiliar modal enumerado y un infinitivo enumerado; se conserva evidencia de la negación local del infinitivo sin decidir la fuerza modal ni su alcance discursivo.";
@@ -188,9 +204,11 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   const sentenceModals=modalsBySentence.get(key)??[];
   const lexical=sentenceCandidates.filter(x=>x.classification==="finite-verb-candidate");
   const modalAuxiliaries=sentenceCandidates.filter(x=>x.classification==="modal-auxiliary-candidate");
-  const totalPredicateCandidates=lexical.length+modalAuxiliaries.length;
+  const doSupportAuxiliaries=sentenceCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate");
+  const totalPredicateCandidates=lexical.length+modalAuxiliaries.length+doSupportAuxiliaries.length;
   const selected=totalPredicateCandidates===1&&lexical.length===1?{evidence:lexical[0]!.predicateEvidence,kind:"lexical-finite-candidate" as const,auxiliary:undefined}:
-   totalPredicateCandidates===1&&modalAuxiliaries.length===1&&sentenceModals.length===1?{evidence:sentenceModals[0]!.predicateEvidence,kind:"modal-infinitive-candidate" as const,auxiliary:modalAuxiliaries[0]!.predicateEvidence}:undefined;
+   totalPredicateCandidates===1&&modalAuxiliaries.length===1&&sentenceModals.length===1?{evidence:sentenceModals[0]!.predicateEvidence,kind:"modal-infinitive-candidate" as const,auxiliary:modalAuxiliaries[0]!.predicateEvidence}:
+   totalPredicateCandidates===1&&doSupportAuxiliaries.length===1?{evidence:doSupportAuxiliaries[0]!.predicateEvidence,kind:"do-support-infinitive-candidate" as const,auxiliary:undefined}:undefined;
   if(!selected&&(lexical.length+modalAuxiliaries.length)===0)continue;
   const ambiguous=!selected;
   const sentenceNegations=supportedNegationsBySentence.get(key)??[];
@@ -215,6 +233,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    ambiguous:findings.filter(x=>x.status==="ambiguous").length,insufficientEvidence:findings.filter(x=>x.status==="insufficient-evidence").length,modalConstructions:modalFindings.length,
    predicateCandidates:predicateCandidates.length,finiteVerbCandidates:predicateCandidates.filter(x=>x.classification==="finite-verb-candidate").length,
    modalAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="modal-auxiliary-candidate").length,
+   doSupportAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate").length,
    propositionCandidates:propositionCandidates.length,ambiguousPropositions:propositionCandidates.filter(x=>x.status==="ambiguous").length}),
   coverage:"initial-english-spanish-portuguese-proposition-candidates-with-negation-and-modality-links",
   limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición enlazados a candidatos verbales, negación simple y construcciones modales en inglés, español y portugués.",

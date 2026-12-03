@@ -13,3 +13,10 @@ Verifica la revisión y el fragmento de la relación; el conector es opcional y,
 
 ## Pruebas
 12 grupos de fixtures originales `synthetic_test`; no ejecutados.
+
+
+## Verificación léxica auxiliar de conectores
+
+La auditoría compara opcionalmente `connectiveEvidence` con el inventario superficial del idioma. Devuelve uno de cuatro estados: no suministrado, coincidencia exacta, candidato solapado no idéntico o ninguna coincidencia. También conserva todas las categorías candidatas para una coincidencia exacta; por ejemplo, una forma ambigua no se reduce a una sola función.
+
+Esta comprobación no cambia `relationType`, no rechaza anotaciones humanas fuera del inventario y no interpreta el nexo. Una coincidencia exacta solo acredita que el tramo anotado coincide con una forma registrada y con el snapshot. Las etiquetas de relación siguen siendo anotaciones explícitas sujetas a revisión. Para idioma indeterminado no se ejecuta el escáner.

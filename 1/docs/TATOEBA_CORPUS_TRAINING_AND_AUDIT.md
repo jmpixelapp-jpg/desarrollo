@@ -165,3 +165,21 @@ El auditor aplica la clave `languageBase + ':' + SHA-256(text)`. Los IDs de orac
 CI Area 1 [#47018974733](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47018974733): type-check/build PASS y suite **1.741/1.741 PASS**, cero fallos. La prueba `la misma cadena breve en idiomas distintos no se trata como duplicado` pasó como test 1606. La integración cruzada [#47018974750](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47018974750) terminó success: F1 **1.741/1.741**, F2 **2.243/2.243**, F3 **1.080/1.080**, y pruebas de integración **23/23 PASS**.
 
 Este cambio altera únicamente el criterio de auditoría de duplicados; no reescribe textos, no hace traducciones, no reduce el requisito de licencia/procedencia y no aprueba la calidad lingüística ni la privacidad contextual de los registros.
+
+## 13. Adquisición de gran volumen 30 × 2.000 — DATA-137
+
+El workflow [#47020370054](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47020370054) confirmó que el orquestador puede preparar un lote real de **58.574 registros**:
+
+- Adquisición Tatoeba: 30/30 idiomas, 58.574 registros, cero errores de API.
+- Límite: hasta 2.000 por idioma, 500 registros por página.
+- Distribución: 2.000 en 29 idiomas; tamil (`ta`) 574 registros disponibles en esta selección.
+- Persian: `fa` → código individual `pes`, con 2.000 registros.
+- Auditoría: `pass`, 58.574 registros, cero incidencias.
+- Manifiesto: `ready`, 30 archivos, 58.574 registros.
+- Lector streaming: `consumed`, 58.574 registros y 65.007.922 bytes verificados.
+- Licencias: 8.957 CC0 1.0 y 49.617 CC BY 2.0 FR.
+- El filtrado preventivo descartó cuatro registros por patrón de posible dato de contacto (dos ruso y dos vietnamita).
+- SHA-256 de manifiesto y lector: `954352edc73811c0b98aa7e93059e0a00dd5e2e9fe8565e9cb5a6b1d877e9d12`.
+
+El conjunto y el manifiesto existieron únicamente en el almacenamiento temporal privado del runner; no se versionaron, no se adjuntaron como artifact y no se conservaron tras cerrar el runner. Esto demuestra la preparación externa de un lote real, no la persistencia local del propietario, revisión lingüística humana ni entrenamiento del modelo. Para persistirlo en el equipo local, usar el comando DATA-131 y revisar el informe local resultante antes de habilitar entrenamiento.
+

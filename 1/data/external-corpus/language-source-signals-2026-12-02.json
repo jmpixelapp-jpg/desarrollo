@@ -51,6 +51,323 @@
         "storedInRepository": false,
         "uploadedAsArtifact": false,
         "trainingExecuted": false
+      },
+      "largeScaleEndToEnd": {
+        "workflowRun": "47020370054",
+        "status": "prepared-and-reader-verified",
+        "maxPerLanguage": 2000,
+        "pageSize": 500,
+        "requestTimeoutMs": 30000,
+        "targetLanguages": 30,
+        "recordsAcquired": 58574,
+        "languagesWithData": 30,
+        "languagesWithoutData": [],
+        "acquisitionErrors": 0,
+        "recordsByLanguage": {
+          "en": 2000,
+          "zh": 2000,
+          "es": 2000,
+          "fr": 2000,
+          "de": 2000,
+          "ru": 2000,
+          "ja": 2000,
+          "pt": 2000,
+          "it": 2000,
+          "ar": 2000,
+          "ko": 2000,
+          "nl": 2000,
+          "hi": 2000,
+          "bn": 2000,
+          "ur": 2000,
+          "tr": 2000,
+          "pl": 2000,
+          "sv": 2000,
+          "fa": 2000,
+          "id": 2000,
+          "vi": 2000,
+          "el": 2000,
+          "he": 2000,
+          "uk": 2000,
+          "ro": 2000,
+          "cs": 2000,
+          "th": 2000,
+          "da": 2000,
+          "no": 2000,
+          "ta": 574
+        },
+        "languages": [
+          {
+            "languageBase": "en",
+            "sourceLanguageCode": "eng",
+            "records": 2000,
+            "pages": 4,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "zh",
+            "sourceLanguageCode": "cmn",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "es",
+            "sourceLanguageCode": "spa",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "fr",
+            "sourceLanguageCode": "fra",
+            "records": 2000,
+            "pages": 4,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "de",
+            "sourceLanguageCode": "deu",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "ru",
+            "sourceLanguageCode": "rus",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {
+              "potential-contact-information": 2
+            },
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "ja",
+            "sourceLanguageCode": "jpn",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "pt",
+            "sourceLanguageCode": "por",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "it",
+            "sourceLanguageCode": "ita",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "ar",
+            "sourceLanguageCode": "ara",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "ko",
+            "sourceLanguageCode": "kor",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "nl",
+            "sourceLanguageCode": "nld",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "hi",
+            "sourceLanguageCode": "hin",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "bn",
+            "sourceLanguageCode": "ben",
+            "records": 2000,
+            "pages": 4,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "ur",
+            "sourceLanguageCode": "urd",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "tr",
+            "sourceLanguageCode": "tur",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "pl",
+            "sourceLanguageCode": "pol",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "sv",
+            "sourceLanguageCode": "swe",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "fa",
+            "sourceLanguageCode": "pes",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "id",
+            "sourceLanguageCode": "ind",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "vi",
+            "sourceLanguageCode": "vie",
+            "records": 2000,
+            "pages": 6,
+            "skippedByReason": {
+              "potential-contact-information": 2
+            },
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "el",
+            "sourceLanguageCode": "ell",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "he",
+            "sourceLanguageCode": "heb",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "uk",
+            "sourceLanguageCode": "ukr",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "ro",
+            "sourceLanguageCode": "ron",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "cs",
+            "sourceLanguageCode": "ces",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "th",
+            "sourceLanguageCode": "tha",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "da",
+            "sourceLanguageCode": "dan",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "no",
+            "sourceLanguageCode": "nob",
+            "records": 2000,
+            "pages": 5,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          },
+          {
+            "languageBase": "ta",
+            "sourceLanguageCode": "tam",
+            "records": 574,
+            "pages": 3,
+            "skippedByReason": {},
+            "acquisitionErrors": 0
+          }
+        ],
+        "skippedRecordsByReason": {
+          "potential-contact-information": 4
+        },
+        "auditStatus": "pass",
+        "auditIssueCount": 0,
+        "auditedRecords": 58574,
+        "manifestStatus": "ready",
+        "manifestFileCount": 30,
+        "manifestTotalRecords": 58574,
+        "manifestSha256": "954352edc73811c0b98aa7e93059e0a00dd5e2e9fe8565e9cb5a6b1d877e9d12",
+        "readerStatus": "consumed",
+        "recordsRead": 58574,
+        "readerFileCount": 30,
+        "verifiedBytes": 65007922,
+        "readerSha256": "954352edc73811c0b98aa7e93059e0a00dd5e2e9fe8565e9cb5a6b1d877e9d12",
+        "recordsByLicense": {
+          "CC BY 2.0 FR": 49617,
+          "CC0 1.0": 8957
+        },
+        "recordsBySource": {
+          "tatoeba": 58574
+        },
+        "retention": "runner-temporary-storage-only",
+        "storedInRepository": false,
+        "uploadedAsArtifact": false,
+        "localPersistenceAchieved": false,
+        "trainingExecuted": false
       }
     },
     "commonVoice": {
@@ -91,7 +408,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "ara"
+        "sourceLanguageCode": "ara",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -113,7 +434,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "ben"
+        "sourceLanguageCode": "ben",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 4,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -135,7 +460,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "ces"
+        "sourceLanguageCode": "ces",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -157,7 +486,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "dan"
+        "sourceLanguageCode": "dan",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -179,7 +512,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "deu"
+        "sourceLanguageCode": "deu",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -201,7 +538,11 @@
         "license": "CC BY 2.0 FR",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "ell"
+        "sourceLanguageCode": "ell",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -223,7 +564,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "eng"
+        "sourceLanguageCode": "eng",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 4,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -245,7 +590,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "spa"
+        "sourceLanguageCode": "spa",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -267,7 +616,11 @@
         "license": "CC BY 2.0 FR",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "pes"
+        "sourceLanguageCode": "pes",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -289,7 +642,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "fra"
+        "sourceLanguageCode": "fra",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 4,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -311,7 +668,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "heb"
+        "sourceLanguageCode": "heb",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -333,7 +694,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "hin"
+        "sourceLanguageCode": "hin",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -355,7 +720,11 @@
         "license": "CC BY 2.0 FR",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "ind"
+        "sourceLanguageCode": "ind",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -377,7 +746,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "ita"
+        "sourceLanguageCode": "ita",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -399,7 +772,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "jpn"
+        "sourceLanguageCode": "jpn",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -421,7 +798,11 @@
         "license": "CC BY 2.0 FR",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "kor"
+        "sourceLanguageCode": "kor",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -443,7 +824,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "nld"
+        "sourceLanguageCode": "nld",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -465,7 +850,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "nob"
+        "sourceLanguageCode": "nob",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": false,
@@ -487,7 +876,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "pol"
+        "sourceLanguageCode": "pol",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -509,7 +902,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "por"
+        "sourceLanguageCode": "por",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -531,7 +928,11 @@
         "license": "CC BY 2.0 FR",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "ron"
+        "sourceLanguageCode": "ron",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -553,7 +954,13 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "rus"
+        "sourceLanguageCode": "rus",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {
+          "potential-contact-information": 2
+        },
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -575,7 +982,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "swe"
+        "sourceLanguageCode": "swe",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": false,
@@ -603,7 +1014,11 @@
         "license": "CC BY 2.0 FR",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "tam"
+        "sourceLanguageCode": "tam",
+        "largeScaleRecords": 574,
+        "largeScalePages": 3,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -625,7 +1040,11 @@
         "license": "CC BY 2.0 FR",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "tha"
+        "sourceLanguageCode": "tha",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -647,7 +1066,11 @@
         "license": "CC BY 2.0 FR",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "tur"
+        "sourceLanguageCode": "tur",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -669,7 +1092,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "ukr"
+        "sourceLanguageCode": "ukr",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -691,7 +1118,11 @@
         "license": "CC BY 2.0 FR",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "urd"
+        "sourceLanguageCode": "urd",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -713,7 +1144,13 @@
         "license": "CC BY 2.0 FR",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "vie"
+        "sourceLanguageCode": "vie",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 6,
+        "largeScaleSkippedByReason": {
+          "potential-contact-information": 2
+        },
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": true,
@@ -735,7 +1172,11 @@
         "license": "CC0 1.0",
         "persisted": false,
         "acquisitionNote": null,
-        "sourceLanguageCode": "cmn"
+        "sourceLanguageCode": "cmn",
+        "largeScaleRecords": 2000,
+        "largeScalePages": 5,
+        "largeScaleSkippedByReason": {},
+        "largeScaleStatus": "temporary-runner-audited"
       },
       "commonVoice": {
         "exactBaseLocalePackage": false,

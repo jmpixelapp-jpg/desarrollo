@@ -45,6 +45,49 @@ test("la nueva muestra temporal de Tatoeba cubre 30/30 con licencias auditadas y
   assert.equal(sampled.every((item) => item.tatoeba.persisted === false), true);
 });
 
+test("el lote Tatoeba de gran volumen preparó 58.574 registros verificados en 30 idiomas", async () => {
+  const matrix = await loadJson(matrixUrl);
+  const large = matrix.evidence.tatoeba.largeScaleEndToEnd;
+
+  assert.equal(large.workflowRun, "47020370054");
+  assert.equal(large.status, "prepared-and-reader-verified");
+  assert.equal(large.maxPerLanguage, 2000);
+  assert.equal(large.targetLanguages, 30);
+  assert.equal(large.recordsAcquired, 58574);
+  assert.equal(large.languagesWithData, 30);
+  assert.deepEqual(large.languagesWithoutData, []);
+  assert.equal(large.acquisitionErrors, 0);
+  assert.equal(Object.keys(large.recordsByLanguage).length, 30);
+  assert.equal(Object.values(large.recordsByLanguage).reduce((a,b) => a+b, 0), 58574);
+  assert.equal(large.recordsByLanguage.fa, 2000);
+  assert.equal(large.recordsByLanguage.ta, 574);
+  assert.equal(large.languages.find((item) => item.languageBase === "fa").sourceLanguageCode, "pes");
+  assert.equal(large.auditStatus, "pass");
+  assert.equal(large.auditIssueCount, 0);
+  assert.equal(large.auditedRecords, 58574);
+  assert.equal(large.manifestStatus, "ready");
+  assert.equal(large.manifestFileCount, 30);
+  assert.equal(large.manifestTotalRecords, 58574);
+  assert.equal(large.readerStatus, "consumed");
+  assert.equal(large.recordsRead, 58574);
+  assert.equal(large.readerFileCount, 30);
+  assert.equal(large.verifiedBytes, 65007922);
+  assert.equal(large.manifestSha256, "954352edc73811c0b98aa7e93059e0a00dd5e2e9fe8565e9cb5a6b1d877e9d12");
+  assert.equal(large.readerSha256, large.manifestSha256);
+  assert.deepEqual(large.recordsByLicense, {"CC BY 2.0 FR":49617,"CC0 1.0":8957});
+  assert.deepEqual(large.recordsBySource, {tatoeba:58574});
+  assert.deepEqual(large.skippedRecordsByReason, {"potential-contact-information":4});
+  assert.equal(large.retention, "runner-temporary-storage-only");
+  assert.equal(large.storedInRepository, false);
+  assert.equal(large.uploadedAsArtifact, false);
+  assert.equal(large.localPersistenceAchieved, false);
+  assert.equal(large.trainingExecuted, false);
+  assert.equal(matrix.training.externalDataPersistedInRepository, false);
+  assert.equal(matrix.training.modelTrainingExecuted, false);
+  assert.equal(matrix.languages.every((item) => Number.isInteger(item.tatoeba.largeScaleRecords)), true);
+  assert.equal(matrix.languages.find((item) => item.languageBase === "ta").tatoeba.largeScaleRecords, 574);
+});
+
 test("Common Voice distingue 27 locales exactos de cuatro variantes regionales", async () => {
   const matrix = await loadJson(matrixUrl);
   const exact = matrix.languages.filter((item) => item.commonVoice.exactBaseLocalePackage);

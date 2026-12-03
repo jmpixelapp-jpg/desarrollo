@@ -83,3 +83,27 @@ La ejecución terminó con workflow Area 1 **success** y cross-area contract int
 
 **Retención y límites:** todo el lote, sus JSONL y el manifiesto se mantuvieron únicamente en almacenamiento temporal privado del runner. `storedInRepository: false`, `uploadedAsArtifact: false`, `runnerTemporaryStorageOnly: true`. No se conserva una copia descargable ni se afirma que este ensayo sea todavía el corpus persistente final. El modelo no fue entrenado (`trainingExecuted: false`). La revisión humana/nativa y la evaluación de representatividad siguen pendientes; 100 registros por idioma es una prueba de volumen y trazabilidad, no un conjunto gold ni una garantía de suficiencia lingüística.
 
+
+
+## Adquisición de gran volumen auditada — DATA-137
+
+El workflow [#47020370054](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47020370054) completó el orquestador privado con un máximo de 2.000 registros por idioma y 500 por página:
+
+| Medida | Resultado |
+|---|---:|
+| Idiomas con datos | 30/30 |
+| Registros adquiridos | **58.574** |
+| Registros auditados | **58.574** |
+| Manifiesto | `ready`, 30 archivos, 58.574 registros |
+| Lector streaming | `consumed`, 58.574 registros, 30 archivos |
+| Bytes comprobados | 65.007.922 |
+| CC0 1.0 | 8.957 |
+| CC BY 2.0 FR | 49.617 |
+| Incidencias de adquisición/auditoría | 0 / 0 |
+| Registros filtrados por patrón de dato de contacto | 4 (2 ruso, 2 vietnamita) |
+| SHA-256 manifiesto / lector | `954352edc73811c0b98aa7e93059e0a00dd5e2e9fe8565e9cb5a6b1d877e9d12` |
+
+La distribución fue de 2.000 registros en 29 idiomas y 574 en tamil. El objetivo de 2.000 no pudo completarse en tamil porque la fuente solo devolvió 574 registros aceptables para la combinación consultada. El persa (`fa`) aportó 2.000 registros mediante el código individual Tatoeba `pes`; no se mezcló con Dari u otras variedades.
+
+**Retención:** adquisición, JSONL y manifiesto estuvieron solo en `RUNNER_TEMP`; `storedInRepository: false`, `uploadedAsArtifact: false`. El modelo no fue entrenado. La revalidación confirma la cadena de preparación con volumen real, no una copia persistente en el equipo del propietario. Para crear esa copia privada debe ejecutarse localmente el comando documentado en DATA-131.
+

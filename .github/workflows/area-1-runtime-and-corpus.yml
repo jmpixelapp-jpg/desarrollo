@@ -554,6 +554,17 @@ jobs:
           npm run typecheck --prefix 1
           npm run build --prefix 1
 
+      - name: Audit host-independent Unicode normalization
+        run: npm run audit:unicode-normalization --prefix 1
+
+      - name: Verify generated Unicode normalization tables
+        run: npm run check:unicode-normalization-data --prefix 1
+
+      - name: Verify generated Unicode case-fold tables
+        working-directory: 1
+        shell: bash
+        run: node scripts/generate-unicode-case-fold-data.mjs --check
+
       - name: Run multilingual runtime, encoding and Unicode conformance tests
         working-directory: 1
         shell: bash

@@ -46,3 +46,13 @@ El minero CJK aprobó con 425 documentos (zh 291, ja 67, th 67), holdout documen
 Suites CI: Área 2 1.117/1.117; Área 3 2.303/2.303; integración 2→3 16/16; integración transversal 1→2→3 success. Reporte: `reports/data106-original-soundscape-acquisition-summary.json`.
 
 **Límite de Common Voice:** el catálogo v27 y la herramienta de importación están probados, pero todavía no se han descargado paquetes ni importado frases; 0 archivos y 0 filas aceptadas. Los datos externos siguen separados de los escritos propios.
+
+## Revalidación después de las correcciones de main — 3 de diciembre de 2026
+
+La suite transversal del HEAD `d757dbbf615e09d74bdfcf69cbcf5f477ffe162a` terminó con fallo en la suite independiente de Área 1; en el mismo job, el build de las tres áreas, Área 2, QA, Área 3 y la integración 2→3 sí pasaron. La suite independiente de Área 2 se mantiene en 1.117/1.117 y la integración 2→3 en 16/16 (run #47056386936).
+
+Desde ese HEAD, `main` incorporó correcciones de Unicode/segmentación y sus verificaciones de Área 1 y contratos transversales posteriores terminaron success (runs #47060338074 y #47060338215 sobre `8dff3a841ca44b298e4e3f8a616d08ffdd672848`). Esas ejecuciones no sustituyen un rerun del merge ref de esta PR. Se actualiza esta ficha para provocar una nueva evaluación con el main actual y confirmar si el bloqueo transversal desaparece.
+
+**Estado de integración:** DATA-106 sigue sin fusionar. No sumar sus 97 escritos al inventario de main hasta que la PR se fusione y la integración transversal de su HEAD actual termine success.
+
+**Common Voice v27:** el catálogo y la licencia son solo evidencia de disponibilidad; no hay paquetes ni frases locales importadas en esta rama. Las ejecuciones que omitieron la descarga real no se presentan como adquisición efectiva. Mantener separados los resultados de parser/fixtures, catálogo, descarga, extracción e ingestión.

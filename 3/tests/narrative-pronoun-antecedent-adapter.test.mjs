@@ -431,3 +431,18 @@ test("rejects aggregate candidate expansion before adapting individual findings"
     /límite total de 100\.000 candidatos/u
   );
 });
+
+
+test("rejects Unicode control characters in pronoun and candidate metadata", () => {
+  const invalidPronoun = finding();
+  invalidPronoun.value.pronoun = "Ella\u0085";
+  assert.throws(() => adapt(discovery([invalidPronoun])), /pronoun/u);
+
+  const invalidEntityKind = finding();
+  invalidEntityKind.value.candidates[0].entityKind = "character\u009f";
+  assert.throws(() => adapt(discovery([invalidEntityKind])), /entityKind/u);
+
+  const invalidMatchedForm = finding();
+  invalidMatchedForm.value.candidates[0].mention.matchedForm = "Ana\u0085";
+  assert.throws(() => adapt(discovery([invalidMatchedForm])), /matchedForm/u);
+});

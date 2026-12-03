@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-OWN-WRITTEN-CORPUS-INVENTORY-2026-12-03",
+  "asOf": "2026-12-03",
+  "baseCorpus": {
+    "datasetId": "DATA-30",
+    "documents": 1940,
+    "documentsPerTag": 20,
+    "baseLanguages": 30,
+    "regionalTags": 67
+  },
+  "supplements": [
+    {
+      "dataset": "DATA-92",
+      "documents": 97,
+      "scope": "one per tag"
+    },
+    {
+      "dataset": "DATA-93",
+      "documents": 97,
+      "scope": "one per tag"
+    },
+    {
+      "dataset": "DATA-94",
+      "documents": 97,
+      "scope": "one per tag"
+    },
+    {
+      "dataset": "DATA-95",
+      "documents": 97,
+      "scope": "one per tag"
+    },
+    {
+      "dataset": "DATA-96",
+      "documents": 97,
+      "scope": "one per tag"
+    },
+    {
+      "dataset": "DATA-97",
+      "documents": 97,
+      "scope": "one per tag"
+    },
+    {
+      "dataset": "DATA-98",
+      "documents": 97,
+      "scope": "one per tag"
+    },
+    {
+      "dataset": "DATA-99",
+      "documents": 97,
+      "scope": "one per tag"
+    },
+    {
+      "dataset": "DATA-100",
+      "documents": 30,
+      "scope": "one per base language"
+    },
+    {
+      "dataset": "DATA-101",
+      "documents": 9,
+      "scope": "three each in zh, ja, th"
+    },
+    {
+      "dataset": "DATA-102",
+      "documents": 10,
+      "scope": "eight zh regional tags, ja-JP, th-TH"
+    },
+    {
+      "dataset": "DATA-103",
+      "documents": 30,
+      "scope": "one per base language"
+    },
+    {
+      "dataset": "DATA-104",
+      "documents": 67,
+      "scope": "one per regional tag"
+    }
+  ],
+  "totals": {
+    "mainCorpusDocuments": 1940,
+    "separatelyVersionedOriginalSupplements": 922,
+    "totalUniqueProjectAuthoredWritings": 2862,
+    "tagCount": 97,
+    "baseLanguageCount": 30,
+    "regionalVariantCount": 67,
+    "minDocumentsPerTag": 29,
+    "maxDocumentsPerTag": 33
+  },
+  "distribution": {
+    "baseNonCjkTags": {
+      "tagCount": 27,
+      "documentsPerTag": 30,
+      "totalDocuments": 810
+    },
+    "baseCjkTags": {
+      "tags": [
+        "zh",
+        "ja",
+        "th"
+      ],
+      "tagCount": 3,
+      "documentsPerTag": 33,
+      "totalDocuments": 99
+    },
+    "regionalNonCjkTags": {
+      "tagCount": 57,
+      "documentsPerTag": 29,
+      "totalDocuments": 1653
+    },
+    "regionalCjkTags": {
+      "tagCount": 10,
+      "documentsPerTag": 30,
+      "totalDocuments": 300
+    }
+  },
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold",
+    "nativeSpeakerReviewed": false
+  },
+  "separation": {
+    "DATA30MainInventoryRemains": 1940,
+    "supplementsMergedIntoDATA30": false,
+    "externalTrainingIncluded": false,
+    "productIntakeEligible": false,
+    "gateEffect": "none"
+  },
+  "limitations": [
+    "Los escritos son originales del proyecto asistidos por IA, no textos humanos certificados ni gold.",
+    "Los tags regionales son unidades de adquisición objetivo; el volumen de muestras no certifica naturalidad dialectal.",
+    "La suma cuenta los documentos únicos y separados del main corpus y de DATA-92 a DATA-104; no combina los datos externos CC0."
+  ]
+}

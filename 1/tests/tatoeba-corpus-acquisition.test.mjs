@@ -211,7 +211,8 @@ test("rechaza un código no registrado antes de crear archivos de adquisición",
 });
 
 test("adquiere solo los idiomas seleccionados Tamil y Urdu y no crea archivos para los otros 28", async () => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-targeted-ta-ur-"));
+  const parentDirectory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-targeted-ta-ur-"));
+  const directory = path.join(parentDirectory, "corpus-output");
   const texts = new Map([
     ["tam", "இன்று காலை மழை பெய்தது."],
     ["urd", "آج صبح بارش ہوئی۔"]
@@ -264,9 +265,11 @@ test("adquiere solo los idiomas seleccionados Tamil y Urdu y no crea archivos pa
       assert.equal(outputInfo.mode & 0o777, 0o600, "los archivos de corpus deben ser legibles solo por el propietario");
       const summaryInfo = await stat(path.join(directory, "tatoeba-2026-12-03.summary.json"));
       assert.equal(summaryInfo.mode & 0o777, 0o600, "el resumen privado debe ser legible solo por el propietario");
+      const directoryInfo = await stat(directory);
+      assert.equal(directoryInfo.mode & 0o777, 0o700, "la carpeta de corpus nueva debe ser accesible solo por el propietario");
     }
   } finally {
-    await rm(directory, { recursive: true, force: true });
+    await rm(parentDirectory, { recursive: true, force: true });
   }
 });
 

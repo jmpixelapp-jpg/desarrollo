@@ -103,3 +103,16 @@ test("bloquea revisiones unánimes cuyo idioma o variante no coincide con la evi
     assert.equal(result.admittedToCorpus, false);
   }
 });
+
+
+test("rechaza fechas de autorización imposibles aunque Date.parse las normalice", () => {
+  for (const authorizedAt of [
+    "2026-02-30T14:00:00Z",
+    "2026-13-01T14:00:00Z",
+    "2026-12-01T25:00:00Z"
+  ]) {
+    const result = assessMultilingualCorpusAdmission(evidence(), authorization({ authorizedAt }));
+    assert.equal(result.status, "blocked");
+    assert.ok(result.reasons.includes("valid-authorization-timestamp-required"));
+  }
+});

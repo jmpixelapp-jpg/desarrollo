@@ -1120,3 +1120,54 @@ test("multilingual-document-understanding runs as an executable snapshot-first o
   assert.equal(result.data.data.interpretationStatus, "surface-evidence-collected-semantic-resolution-pending");
   assert.equal(document.text, 'Ana dijo: “No puede volver porque llueve”.');
 });
+
+
+test("multilingual-document-understanding-batch executes explicitly requested chapters in the snapshot-first motor", async () => {
+  const documents = [
+    snapshot({ documentId:"chapter-es", revision:41, language:"es",
+      text:'Ana dijo: “Ella no puede volver porque llueve”.' }),
+    snapshot({ documentId:"chapter-en", revision:42, language:"en",
+      text:'She returned because the storm ended.' })
+  ];
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation:"multilingual-document-understanding-batch",
+      documentIds:["chapter-es","chapter-en"]
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor(documents)}
+  );
+  assert.equal(result.status,"completed");
+  assert.equal(result.data.operation,"multilingual-document-understanding-batch");
+  assert.equal(result.data.data.mode,"document-batch");
+  assert.equal(result.data.data.documentCount,2);
+  assert.equal(result.data.data.languageCount,2);
+  assert.deepEqual(result.data.data.languages,["en","es"]);
+  assert.equal(result.data.data.reports[0].documentId,"chapter-es");
+  assert.equal(result.data.data.reports[1].documentId,"chapter-en");
+  assert.ok(result.data.data.byLanguage.es.pronounReferenceCandidates>0);
+  assert.ok(result.data.data.byLanguage.en.connectiveCandidates>0);
+  assert.equal(documents[0].text,'Ana dijo: “Ella no puede volver porque llueve”.');
+});
+
+test("multilingual-document-understanding-batch rejects mismatched chapter ordering and duplicate IDs", async () => {
+  const documents = [
+    snapshot({documentId:"chapter-a",revision:1}),
+    snapshot({documentId:"chapter-b",revision:2})
+  ];
+  const mismatch = await createLiteraryOperationExecutor().execute(
+    request({operation:"multilingual-document-understanding-batch",documentIds:["chapter-b","chapter-a"]}),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor(documents)}
+  );
+  assert.equal(mismatch.status,"failed");
+  assert.match(mismatch.error.message,/exactamente al documentId solicitado/u);
+
+  const duplicate = await createLiteraryOperationExecutor().execute(
+    request({operation:"multilingual-document-understanding-batch",documentIds:["chapter-a","chapter-a"]}),
+    createSnapshotLiteraryHandlerRegistry(),
+    {documentProvider:providerFor(documents)}
+  );
+  assert.equal(duplicate.status,"failed");
+  assert.match(duplicate.error.message,/documentIds únicos/u);
+});

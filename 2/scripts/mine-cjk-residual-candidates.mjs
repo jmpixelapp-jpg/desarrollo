@@ -74,7 +74,8 @@ export function buildCjkWordBoundaryCandidates(language,text,options={}){
  * no resueltos. No combina segmentos adyacentes ni parte una palabra de ICU.
  */
 export function buildCjkResidualWholeWordCandidates(language,text,unresolvedRuns,{
- maxGraphemes=24
+ maxGraphemes=24,
+ icuWordSegments
 }={}){
  if(!TARGET_LANGUAGES.includes(language)||typeof text!=="string"||!Array.isArray(unresolvedRuns))
   throw new TypeError("language/text/unresolvedRuns no válido para candidatos ICU.");
@@ -87,7 +88,21 @@ export function buildCjkResidualWholeWordCandidates(language,text,unresolvedRuns
    throw new TypeError("unresolvedRun no coincide con los offsets del texto fuente.");
  }
  const minGraphemes=language==="th"?4:2;
- const segments=[...new Intl.Segmenter(language,{granularity:"word"}).segment(text)];
+ let segments;
+ if(icuWordSegments===undefined){
+  segments=[...new Intl.Segmenter(language,{granularity:"word"}).segment(text)];
+ }else{
+  if(!Array.isArray(icuWordSegments))throw new TypeError("icuWordSegments debe ser una lista.");
+  let previousEnd=0;
+  segments=icuWordSegments.map(item=>{
+   if(!item||!Number.isSafeInteger(item.start)||!Number.isSafeInteger(item.end)||
+      item.start<previousEnd||item.end<=item.start||item.end>text.length||
+      typeof item.surface!=="string"||text.slice(item.start,item.end)!==item.surface)
+    throw new TypeError("icuWordSegments contiene offsets o superficies que no coinciden con el texto fuente.");
+   previousEnd=item.end;
+   return {index:item.start,segment:item.surface,isWordLike:true};
+  });
+ }
  const result=[];
  for(const segment of segments){
   if(!segment.isWordLike)continue;
@@ -223,7 +238,8 @@ export function mineCjkResidualNgramCandidates(documents,{
   const languageMinimum=document.language==="th"?Math.max(4,minNgramGraphemes):
    document.language==="zh"?Math.max(3,minNgramGraphemes):minNgramGraphemes;
   const wholeWordSpans=buildCjkResidualWholeWordCandidates(document.language,document.text,observation.unresolvedRuns,{
-   maxGraphemes:maxIcuWordCandidateGraphemes
+   maxGraphemes:maxIcuWordCandidateGraphemes,
+   icuWordSegments:observation.icuWordSegments
   });
   for(const span of wholeWordSpans){
    perDocumentWholeWords.set(span.surface,(perDocumentWholeWords.get(span.surface)||0)+1);

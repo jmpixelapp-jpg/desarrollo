@@ -96,3 +96,22 @@ test("keeps ambiguous Arabic ما as a lexical candidate without assigning negat
  assert.equal(hit.contextSignal,"propositional-context-unresolved");
  assert.equal(text.slice(hit.evidence.start,hit.evidence.end),hit.lexeme);
 });
+
+test("keeps French expletive ne as an unresolved lexical candidate",()=>{
+ const text="Je crains qu'il ne vienne.";
+ const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
+ const hit=report.candidates.find(x=>x.lexeme==="ne");
+ assert.ok(hit);
+ assert.equal(hit.status,"lexical-candidate");
+ assert.equal(hit.contextSignal,"propositional-context-unresolved");
+ assert.equal(text.slice(hit.evidence.start,hit.evidence.end),hit.lexeme);
+});
+test("does not promote restrictive French ne...que to a verified negative reading",()=>{
+ const text="Il ne fait que parler.";
+ const report=scanMultilingualNegationCandidates({projectId:"p",documentId:"d",revision:1,language:"fr",text,sourceFormat:"txt"});
+ const hit=report.candidates.find(x=>x.lexeme==="ne");
+ assert.ok(hit);
+ assert.equal(hit.status,"lexical-candidate");
+ assert.equal(hit.contextSignal,"propositional-context-unresolved");
+ assert.ok(report.limitations.some(x=>x.includes("doble negación")));
+});

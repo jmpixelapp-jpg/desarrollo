@@ -355,3 +355,15 @@ DATA-76 añade 97 actas originales de dos párrafos: 30 códigos base y 67 varia
 El corpus alcanza 1.843 escritos: 570 base y 1.273 regionales, diecinueve por tag. El preparador consume catorce shards, exige diecinueve documentos por tag y añade `meetingMinutesStructure` para 97 actas, una por tag.
 
 **CI DATA-76 confirmado:** Area 2-3 run [46864626341](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626341) y cross-area run [46864626417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626417), ambos success sobre commit probado `a44018bb70423f8eaaba7318dedbc494f0d46ffb`. Typecheck/build, suite Área 2, auditoría QA 30/97, suite Área 3 e integración real 2→3: success. Las puertas humanas, dialectales y gold no cambian.
+
+
+## DATA-107 — auditoría global transversal del corpus original (3 de diciembre de 2026)
+
+Se incorpora `scripts/audit-owned-written-corpus.mjs`, que descubre los JSONL de todas las carpetas `data/original-written-*` y comprueba integridad UTF-8/JSONL, esquema, procedencia, cobertura del catálogo 30/97 y unicidad global de IDs de documento, IDs de fuente y textos entre lotes. Las huellas SHA-256 de los textos se usan solo en memoria para deduplicar; el informe no contiene texto, IDs ni hashes.
+
+- Comandos: `npm run audit:owned-written-corpus` (estructura/procedencia) y `npm run audit:owned-written-corpus:acquire` (además ejecuta todos los documentos por `acquireSourceText` y agrega métricas por idioma).
+- Pruebas: `tests/audit-owned-written-corpus.test.mjs` cubre inventario real, privacidad, duplicados entre carpetas, procedencia falsa, UTF-8 inválido y discordancias de adquisición.
+- Alcance: únicamente 2/. No cambia DATA-30, no mezcla suplementos con el inventario base, no incorpora fuentes externas, no modifica gates y no inicia interpretación narrativa.
+- Estado de evidencia: el cambio está en la rama de trabajo `area2/global-owned-writing-audit-20261203`; no atribuir resultados de la auditoría global ni de CI hasta que finalicen sus ejecuciones en el commit candidato.
+
+La procedencia de todos los suplementos revisados sigue siendo escritura original asistida por IA, no escritura humana certificada ni gold.

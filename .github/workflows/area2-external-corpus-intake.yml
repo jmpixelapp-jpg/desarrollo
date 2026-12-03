@@ -34,7 +34,7 @@ jobs:
           node-version: "22.13"
 
       - name: Install Area 2 dependencies
-        run: npm ci --prefix 2
+        run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
 
       - name: Download official CC0-only export and prepare auxiliary profiles
         run: npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version "$DATASET_VERSION"

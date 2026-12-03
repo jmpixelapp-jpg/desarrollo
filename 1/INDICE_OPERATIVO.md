@@ -29,6 +29,10 @@ Ficha operativa: [DATA-138, Tatoeba hasta 4.000 registros por idioma](docs/DATA_
 
 Corte 2026-12-02: [matriz Tatoeba + Common Voice para los 30 idiomas](docs/EXTERNAL_CORPUS_COVERAGE_SNAPSHOT_2026-12-02.md). Mantener diferenciados resultados de muestra, paquetes listados, descargas, importación y entrenamiento.
 
+## DATA-141 — estabilidad de adquisición Tatoeba
+
+[Detalle de límites de espera y regresión](docs/DATA_141_TATOEBA_RETRY_AFTER_BOUND.md). Un `Retry-After` superior al límite de dos minutos detiene la consulta sin entrenar con una adquisición parcial.
+
 ## DATA-140 — pipeline completo de corpus a perfil
 
 [Guía de DATA-140](docs/DATA_140_PRIVATE_CORPUS_TO_PROFILE_PIPELINE.md). Un comando local ejecuta adquisición, auditoría, manifiesto, lectura verificada y entrenamiento estadístico; bloquea el modelo si la entrada no pasa las puertas. No es LLM ni comprensión narrativa.

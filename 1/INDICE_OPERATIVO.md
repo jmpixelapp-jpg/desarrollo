@@ -302,3 +302,12 @@ La prueba Windows del lanzador PowerShell también pasó en [workflow #470330105
 
 
 DATA-154: evento de inicio por idioma añadido; CI #47033887530 1.779/1.779 PASS, Windows #47033887423 success e integración cruzada #47033481117 success. El ensayo real #47032338129 continúa sin total final verificable.
+
+
+## DATA-138 — adquisición real verificada
+
+[DATA-138](docs/DATA_138_TATOEBA_4000_PER_LANGUAGE_E2E.md): workflow #47032338129 success; 115.414 filas Tatoeba, 30/30, cero errores, auditoría sin incidencias, manifiesto/lector/DATA-147 coincidentes y perfil entrenado. Los datos del runner son temporales; la copia local requiere DATA-153.
+
+## DATA-157 — ampliación Common Voice Tamil/Urdu
+
+[DATA-157](docs/COMMON_VOICE_TRANSCRIPT_IMPORT.md): el lanzador importa TSV train CC0 locales de Tamil y Urdu antes del pipeline combinado. La descarga la realiza el propietario en Mozilla Data Collective; a fecha de esta actualización no hay filas Common Voice reales incorporadas.

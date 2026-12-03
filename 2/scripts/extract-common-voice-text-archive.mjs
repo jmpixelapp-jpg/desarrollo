@@ -135,6 +135,7 @@ export async function extractCommonVoiceValidatedSentencesArchive(archivePath, {
     fileHandle = await open(temporaryPath, "wx", 0o600);
     let pending = Buffer.alloc(0);
     let decompressedBytes = 0;
+    let endPaddingBytes = 0;
     const archiveDigest = createHash("sha256");
     const archiveInput = createReadStream(inputRealPath);
     archiveInput.on("data", chunk => archiveDigest.update(chunk));
@@ -198,6 +199,8 @@ export async function extractCommonVoiceValidatedSentencesArchive(archivePath, {
             entry = null;
           }
         } else if (state === "end") {
+          if (pending.some(byte => byte !== 0)) throw new Error("El tar contiene datos no nulos después del bloque de fin.");
+          endPaddingBytes += pending.length;
           pending = Buffer.alloc(0);
           break;
         } else {
@@ -205,7 +208,12 @@ export async function extractCommonVoiceValidatedSentencesArchive(archivePath, {
         }
       }
     }
-    if (state === "data" || state === "padding") throw new Error("Archivo tar.gz truncado antes de completar un miembro.");
+    if (state === "data" || state === "padding" || (state === "header" && pending.length > 0)) {
+      throw new Error("Archivo tar.gz truncado antes de completar un miembro o cabecera.");
+    }
+    if (state !== "end" || endPaddingBytes < 512) {
+      throw new Error("El archivo tar no contiene los dos bloques de fin obligatorios.");
+    }
     if (!found || !extractedEntryPath || extractedBytes < 1) {
       throw new Error("No se encontró " + TARGET_FILENAME + " dentro de la carpeta locale " + locale + ".");
     }

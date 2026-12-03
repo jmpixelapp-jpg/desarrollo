@@ -997,10 +997,14 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
             parsed.approvedLexiconEntries ?? [], scope.languageTag, resolvedBaseLanguage
           );
           candidates = dictionaryResult.candidates;
-          if (dictionaryResult.hasUnclassifiedLexicalRuns && !usesProjectUnclassifiedCjkWordEngine) {
-            warnings.push("word:" + scope.languageTag + ": hay secuencias léxicas no cubiertas por el inventario aprobado; se conservaron sin clasificarlas como palabras.");
+          if (dictionaryResult.hasUnclassifiedLexicalRuns) {
+            if (usesProjectUnclassifiedCjkWordEngine) {
+              partial = true;
+              warnings.push("word:" + scope.languageTag + ": no hay ICU/CLDR ni léxico nativo aprobado; se conservan las secuencias sin clasificar como other y no se infieren fronteras de palabra.");
+            } else {
+              warnings.push("word:" + scope.languageTag + ": hay secuencias léxicas no cubiertas por el inventario aprobado; se conservaron sin clasificarlas como palabras.");
+            }
           }
-          if (usesProjectUnclassifiedCjkWordEngine) partial = true;
         } else {
           candidates = projectWhitespaceWordCandidates(slice, localGraphemeBoundaries, numericSeparators);
         }

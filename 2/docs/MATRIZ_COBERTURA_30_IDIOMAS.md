@@ -1,3 +1,9 @@
+
+## DATA-107 / DATA-109 — actualización de cobertura (2026-12-03)
+
+DATA-107 añade una pieza original asistida por IA en cada uno de los 30 idiomas base; adquisición CI 30/30 completa, 0 parciales y 0 discrepancias, sin cobertura regional nueva. DATA-109 integra el inventario global y el minero CJK con fuente DATA-107: 415 documentos CJK a validar, zh 283 / ja 66 / th 66. Esta cifra es composición de los lotes integrados, no una nueva medición de adquisición del minero; la reejecución CI debe confirmar el resultado. No contar estos datos como humanos ni gold, y no cambiar las puertas empíricas.
+
+---
 ## OBS-MIX-01 — señal local de mezcla de escrituras (2026-12-03)
 
 La salida de Área 2 0.7.2 ya señala las unidades ortográficas con varias escrituras reconocidas y registra sus spans UTF-16 literales, orden de escrituras, recuentos y transiciones. La capacidad es transversal al clasificador de escrituras existente, pero las tablas siguen siendo parciales y no se declara cobertura empírica validada por idioma/variante. No contar esta mejora como corpus ni como G-EXTRACT-30.

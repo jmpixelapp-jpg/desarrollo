@@ -308,7 +308,7 @@ test("full document understanding propagates partial upstream pronoun antecedent
     {documentProvider:providerFor([document])}
   );
   assert.equal(result.status,"partial");
-  assert.equal(result.data.upstreamPronounAntecedents.status,"partial");
+  assert.equal(result.data.data.upstreamPronounAntecedents.status,"partial");
   assert.ok(result.omissions.some(item=>item.includes("Referencias posteriores no procesadas")));
 });
 

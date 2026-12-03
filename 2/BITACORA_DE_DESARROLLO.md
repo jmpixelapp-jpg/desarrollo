@@ -3580,9 +3580,18 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 
 ### DATA-105 — primer resultado CI y corrección de regresión histórica
 
-Run Área 2→3 #47051966096: los tests DATA-105 97/97, deduplicación 2.862, y CJK 412 (282/65/65) terminaron correctamente. Señales medidas: 55.740 codepoints, 53.271 grafemas, 18.228 unidades y 2.274 grafemas sin resolver (zh 1.366, ja 340, th 568). La suite general encontró una prueba antigua que esperaba 399 documentos CJK; se actualizó esa expectativa y se añadió la verificación explícita de DATA-105. No declarar la suite completa verde hasta el rerun.
+Run Área 2→3 #47051966096 terminó con conclusión global **failure** en el paso `Run Folder 2 unit suite`. Las pruebas específicas de DATA-105 registraron 97/97 completas, deduplicación frente a 2.862 documentos y minería CJK de 412 documentos (282/65/65), con 55.740 puntos de código, 53.271 grafemas, 18.228 unidades y 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). Sin embargo, el workflow completo no fue verde: una aserción histórica todavía esperaba 399 documentos CJK. Se corrigió la expectativa y se repitió la suite; no contar #47051966096 como ejecución exitosa.
 
 
 ### DATA-105 — cierre de suites de integración
 
 La corrección del total CJK quedó validada: Area 2-3 narrative integration #47052287520 terminó success (Área 2 1.110/1.110, Área 3 2.303/2.303, integración 16/16). Cross-area contract integration #47052287547 también terminó success; sus pasos de build, auditorías, suites e integración 1→2→3 concluyeron success. Se elevó el inventario a 2.959 escritos propios (DATA-30 separado en 1.940; suplementos 1.019). Los últimos cambios documentales de inventario y evidencia activaron una verificación final de CI.
+
+
+### DATA-105 — reconciliación de evidencia y estado de main (3 de diciembre de 2026)
+
+La consulta directa de los runs aclara la secuencia: #47051966096 fue fallo global, aunque los checks específicos del lote informaran 97/97; #47052287520 fue el rerun success (Área 2 1.110/1.110, Área 3 2.303/2.303, integración 16/16) y #47052287547 fue success transversal. La confirmación siguiente también fue verde: #47052547768 y #47052547685, ambos success sobre el commit DATA-105 actualizado. La documentación y el registro ya no deben presentar el primer run como verde ni dejar las verificaciones posteriores como «in progress».
+
+La integración posterior en main, #47057301468, terminó success sobre `7366e12e0cae8458fc7c47c9c2398c330aae7094`; sus pasos de build/typecheck de Área 2, auditoría 30 idiomas, verificación de muestras base, ingesta local, suite Área 2, QA, suite Área 3 e integración pasaron. Este run se cita con su SHA exacto: no representa automáticamente los commits posteriores de main.
+
+Common Voice v27 permanece en estado de catálogo/preflight, no de ingesta local: la PR #97 declara 27/30 idiomas base y 29 locales, con 0 paquetes descargados, 0 archivos locales, 0 frases importadas y 0 modelos. Tatoeba CC0 sí tiene una adquisición auxiliar independiente medida (86.952 registros aceptados, 20/30 idiomas con filas y cinco perfiles n-grama), siempre separada de DATA-30/producto.

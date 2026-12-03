@@ -1,0 +1,199 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  LANGUAGE_CATALOG,
+  processLanguageDocument
+} from "../dist/index.js";
+
+const samples = [
+  {tag:"en", text:"The old brass compass rests beside a folded map.", scripts:["Latn"], direction:"ltr"},
+  {tag:"zh", text:"窗边的陶杯盛着半杯温茶。", scripts:["Hani"], direction:"ltr"},
+  {tag:"es", text:"Una luciérnaga cruzó el patio después de la lluvia.", scripts:["Latn"], direction:"ltr"},
+  {tag:"fr", text:"Le carnet bleu garde les esquisses d’un vieux phare.", scripts:["Latn"], direction:"ltr"},
+  {tag:"de", text:"Zwischen den Tannen blieb ein schmaler Pfad sichtbar.", scripts:["Latn"], direction:"ltr"},
+  {tag:"ru", text:"В маленькой мастерской пахло деревом и свежей краской.", scripts:["Cyrl"], direction:"ltr"},
+  {tag:"ja", text:"古い時計は真夜中に三度だけ鳴った。", scripts:["Hani","Hira"], direction:"ltr"},
+  {tag:"pt", text:"A janela aberta deixava entrar o cheiro das laranjeiras.", scripts:["Latn"], direction:"ltr"},
+  {tag:"it", text:"Sul tavolo riposava una conchiglia raccolta in estate.", scripts:["Latn"], direction:"ltr"},
+  {tag:"ar", text:"وضعت مريم المفتاح النحاسي قرب النافذة.", scripts:["Arab"], direction:"rtl"},
+  {tag:"ko", text:"작은 배는 안개 속에서 천천히 항구를 떠났다.", scripts:["Hang"], direction:"ltr"},
+  {tag:"nl", text:"De tuinman zette de lege potten onder het afdak.", scripts:["Latn"], direction:"ltr"},
+  {tag:"hi", text:"पुरानी डायरी के पन्नों पर नीले फूल बने थे।", scripts:["Deva"], direction:"ltr"},
+  {tag:"bn", text:"বৃষ্টির পরে উঠোনে ছোট ছোট পায়ের ছাপ দেখা গেল।", scripts:["Beng"], direction:"ltr"},
+  {tag:"ur", text:"کتاب کے درمیان ایک خشک پتا محفوظ تھا۔", scripts:["Arab"], direction:"rtl"},
+  {tag:"tr", text:"Kıyıdaki fener her akşam aynı saatte yanardı.", scripts:["Latn"], direction:"ltr"},
+  {tag:"pl", text:"Na półce czekała drewniana szkatułka bez zamka.", scripts:["Latn"], direction:"ltr"},
+  {tag:"sv", text:"Den sista färjan lämnade ön före solnedgången.", scripts:["Latn"], direction:"ltr"},
+  {tag:"fa", text:"در حیاط کوچک، گلدانی کنار در باقی مانده بود.", scripts:["Arab"], direction:"rtl"},
+  {tag:"id", text:"Penjaga museum mencatat nomor pada setiap kotak.", scripts:["Latn"], direction:"ltr"},
+  {tag:"vi", text:"Chiếc đèn giấy treo trước hiên khẽ lay động.", scripts:["Latn"], direction:"ltr"},
+  {tag:"el", text:"Στο λιμάνι περίμενε ένα καράβι με λευκά πανιά.", scripts:["Grek"], direction:"ltr"},
+  {tag:"he", text:"המכתב האחרון נשאר סגור בתוך המגירה.", scripts:["Hebr"], direction:"rtl"},
+  {tag:"uk", text:"На полиці стояла чашка з тріснутою ручкою.", scripts:["Cyrl"], direction:"ltr"},
+  {tag:"ro", text:"În sertar se afla o cheie învelită într-o pânză.", scripts:["Latn"], direction:"ltr"},
+  {tag:"cs", text:"Za mostem začínala cesta vedoucí k mlýnu.", scripts:["Latn"], direction:"ltr"},
+  {tag:"th", text:"บนชั้นไม้มีตะเกียงเก่าวางอยู่ข้างหนังสือ", scripts:["Thai"], direction:"ltr"},
+  {tag:"da", text:"Fyrtårnet blinkede gennem regnen hele natten.", scripts:["Latn"], direction:"ltr"},
+  {tag:"no", text:"En liten fugl bygde rede under takskjegget.", scripts:["Latn"], direction:"ltr"},
+  {tag:"ta", text:"மழைக்குப் பிறகு தோட்டத்தில் புதிய இலைகள் முளைத்தன.", scripts:["Taml"], direction:"ltr"}
+];
+
+function run(sample, overrides = {}) {
+  return processLanguageDocument({
+    projectId:"runtime-document-tests",
+    documentId:"document-" + sample.tag,
+    revision:1,
+    fileName:sample.fileName ?? "sample.txt",
+    bytes:new TextEncoder().encode(sample.text),
+    languageTag:sample.tag,
+    ...overrides
+  });
+}
+
+for (const sample of samples) {
+  test("RUNTIME-30 public document processor: " + sample.tag, () => {
+    const result = run(sample);
+    assert.equal(result.status,"complete",sample.tag + ": " + (result.error?.message ?? result.warnings?.join("; ")));
+    assert.equal(result.operation,"process-language-document");
+    assert.equal(result.language.requestedTag,sample.tag);
+    assert.equal(result.language.canonicalTag,sample.tag);
+    assert.equal(result.language.baseLanguage,sample.tag);
+    assert.equal(result.language.declaration,"caller-explicit");
+    assert.equal(result.language.detection,"not-performed");
+    assert.equal(result.source.reconstructionExact,true);
+    assert.equal(result.document.text,sample.text);
+    assert.equal(result.document.integrity.reconstructionExact,true);
+
+    assert.equal(result.scriptProfiles.length,1,sample.tag + ": script profile count");
+    assert.deepEqual(
+      result.scriptProfiles[0].observedScripts,
+      sample.scripts,
+      sample.tag + ": script evidence"
+    );
+    assert.equal(result.scriptProfiles[0].compatibility,"compatible",sample.tag + ": script compatibility");
+    assert.equal(result.scriptProfiles[0].profile.status,"complete");
+    assert.equal(result.scriptProfiles[0].profile.direction.flow,sample.direction);
+
+    for (const granularity of ["grapheme","word","sentence"]) {
+      const segmentation = result.segmentation[granularity];
+      assert.equal(segmentation.status,"complete",sample.tag + ": " + granularity);
+      assert.equal(segmentation.coverage.terminalTextBlocks,1);
+      assert.equal(segmentation.coverage.processedBlocks,1);
+      assert.equal(segmentation.coverage.omittedBlocks,0);
+      assert.equal(segmentation.coverage.uncoveredTextUnitsUtf16,0);
+      assert.equal(segmentation.coverage.structuralCoverageComplete,true);
+      assert.equal(segmentation.segments.map(piece=>piece.text).join(""),sample.text,
+        sample.tag + ": exact reconstruction " + granularity);
+      let expectedStart=0;
+      for (const piece of segmentation.segments) {
+        assert.equal(piece.startUtf16,expectedStart,sample.tag + ": contiguous " + granularity);
+        assert.equal(piece.endUtf16,piece.startUtf16+piece.text.length);
+        assert.equal(piece.text,sample.text.slice(piece.startUtf16,piece.endUtf16));
+        expectedStart=piece.endUtf16;
+        assert.equal(piece.languageTag,granularity==="grapheme"?"und":sample.tag);
+      }
+      assert.equal(expectedStart,sample.text.length);
+      if (granularity!=="grapheme") {
+        assert.equal(segmentation.blocks[0].locales.length,1);
+        assert.equal(segmentation.blocks[0].locales[0].resolution,"exact");
+        assert.equal(segmentation.blocks[0].locales[0].resolvedTag,sample.tag);
+      }
+    }
+    assert.equal(result.capabilities.sourceReading,"implemented");
+    assert.equal(result.capabilities.wordSegmentation,"host-backed-icu-cldr-locale");
+    assert.equal(result.capabilities.languageSpecificWordRules,"not-implemented");
+    assert.equal(result.capabilities.automaticLanguageDetection,"not-implemented");
+  });
+}
+
+test("RUNTIME-30 catalog order and public runtime cover precisely all 30 base languages", () => {
+  assert.equal(samples.length,30);
+  assert.deepEqual(samples.map(s=>s.tag),LANGUAGE_CATALOG.map(item=>item.tag));
+  assert.equal(new Set(samples.map(s=>s.tag)).size,30);
+});
+
+test("rejects missing, ambiguous and unsupported locale tags instead of guessing", () => {
+  const base={projectId:"p",documentId:"d",revision:1,fileName:"sample.txt",bytes:new TextEncoder().encode("Hello.")};
+  for (const languageTag of [undefined,"und","mul","en-XX","x-private","i-klingon"]) {
+    const result=processLanguageDocument({...base,...(languageTag===undefined?{}:{languageTag})});
+    assert.equal(result.status,"rejected",String(languageTag));
+    assert.equal(result.source,null);
+  }
+});
+
+test("rejects unsupported formats, invalid UTF-8 and invalid input limits", () => {
+  const base={projectId:"p",documentId:"d",revision:1,languageTag:"en"};
+  const unsupported=processLanguageDocument({...base,fileName:"book.pdf",bytes:new TextEncoder().encode("PDF")});
+  assert.equal(unsupported.status,"rejected");
+  assert.equal(unsupported.error.stage,"reader");
+
+  const malformed=processLanguageDocument({...base,fileName:"book.txt",bytes:new Uint8Array([0xc3,0x28])});
+  assert.equal(malformed.status,"rejected");
+  assert.equal(malformed.error.stage,"reader");
+
+  const limits=processLanguageDocument({...base,fileName:"book.txt",bytes:new TextEncoder().encode("Hello"),limits:{maxTextUnits:0}});
+  assert.equal(limits.status,"rejected");
+  assert.equal(limits.error.stage,"input");
+});
+
+test("preserves absolute UTF-16 offsets through astral symbols and combining marks", () => {
+  const text="A cafe\u0301 🦊 waits. Then it leaves.";
+  const result=processLanguageDocument({
+    projectId:"p",documentId:"unicode",revision:9,fileName:"unicode.txt",
+    bytes:new TextEncoder().encode(text),languageTag:"en"
+  });
+  assert.equal(result.status,"complete");
+  for (const granularity of ["grapheme","word","sentence"]) {
+    const segments=result.segmentation[granularity].segments;
+    assert.equal(segments.map(x=>x.text).join(""),text);
+    for (const segment of segments) {
+      assert.equal(segment.text,text.slice(segment.startUtf16,segment.endUtf16));
+    }
+  }
+  const fox=result.segmentation.grapheme.segments.find(x=>x.text==="🦊");
+  assert.ok(fox);
+  assert.equal(fox.endUtf16-fox.startUtf16,2);
+});
+
+test("reports mixed-script evidence without overwriting the declared language", () => {
+  const text="Hello مرحبا.";
+  const result=processLanguageDocument({
+    projectId:"p",documentId:"mixed",revision:1,fileName:"mixed.txt",
+    bytes:new TextEncoder().encode(text),languageTag:"en"
+  });
+  assert.equal(result.status,"complete");
+  assert.equal(result.language.canonicalTag,"en");
+  assert.equal(result.scriptProfiles[0].compatibility,"mixed-or-unexpected-script");
+  assert.deepEqual(result.scriptProfiles[0].observedScripts,["Latn","Arab"]);
+  assert.ok(result.warnings.some(x=>x.includes("mixed-or-unexpected-script")));
+});
+
+test("processes structured Markdown blocks with a canonical document and block-level evidence", () => {
+  const text="# Chapter\n\nFirst paragraph.\n\n- One item.\n- Second item.\n";
+  const result=processLanguageDocument({
+    projectId:"p",documentId:"markdown",revision:2,fileName:"book.md",
+    bytes:new TextEncoder().encode(text),languageTag:"en"
+  });
+  assert.equal(result.status,"complete");
+  assert.equal(result.source.sourceFormat,"md");
+  assert.equal(result.document.text,text);
+  assert.ok(result.scriptProfiles.length>=4);
+  for (const granularity of ["grapheme","word","sentence"]) {
+    assert.equal(result.segmentation[granularity].status,"complete");
+    assert.equal(result.segmentation[granularity].coverage.uncoveredTextUnitsUtf16,0);
+    assert.ok(result.segmentation[granularity].coverage.excludedSeparators>0);
+  }
+});
+
+test("accepts exact regional tags without replacing them with a base-language fallback", () => {
+  const result=processLanguageDocument({
+    projectId:"p",documentId:"region",revision:1,fileName:"region.txt",
+    bytes:new TextEncoder().encode("A neighbourhood library opens at nine."),
+    languageTag:"en-GB"
+  });
+  assert.equal(result.status,"complete");
+  assert.equal(result.language.requestedTag,"en-GB");
+  assert.equal(result.language.canonicalTag,"en-GB");
+  assert.equal(result.segmentation.word.blocks[0].locales[0].resolution,"exact");
+  assert.equal(result.segmentation.sentence.blocks[0].locales[0].resolvedTag,"en-GB");
+});

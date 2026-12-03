@@ -71,7 +71,9 @@ export function identifyNarrativeDialogueAttributionCandidates(input: {
     }
     globalSignals.set(signal.id,signal);
   }
+  if (report.sentenceCount!==report.sentences.length) throw new RangeError("sentenceCount no coincide con la segmentación del informe.");
   const sentenceIndexes = new Set<number>();
+  const seenSentenceSignalIds = new Set<string>();
   const spans: NarrativeDialogueSpanReview[] = [];
   const candidates: NarrativeDialogueAttributionCandidate[] = [];
   for (const sentence of report.sentences) {
@@ -90,6 +92,8 @@ export function identifyNarrativeDialogueAttributionCandidates(input: {
           signal.evidence.start < sentence.evidence.start || signal.evidence.end > sentence.evidence.end) {
         throw new RangeError("La señal local no coincide con la señal global y su oración.");
       }
+      if (seenSentenceSignalIds.has(signal.id)) throw new RangeError("Una señal aparece en más de una oración.");
+      seenSentenceSignalIds.add(signal.id);
       sentenceSignals.set(signal.id,signal);
     }
     const dialogue = [...sentenceSignals.values()].filter(signal=>signal.kind==="dialogue").sort((a,b)=>compareEvidence(a.evidence,b.evidence));
@@ -118,6 +122,7 @@ export function identifyNarrativeDialogueAttributionCandidates(input: {
       }));
     }
   }
+  if (seenSentenceSignalIds.size!==globalSignals.size) throw new RangeError("El informe contiene señales globales no asociadas a una oración.");
   const ambiguousSpans=spans.filter(span=>span.status==="multiple-attribution-candidates").length;
   const uniquelyLinkedSpans=spans.filter(span=>span.status==="attribution-candidate-found").length;
   return Object.freeze({

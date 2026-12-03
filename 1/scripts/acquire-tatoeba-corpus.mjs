@@ -158,7 +158,7 @@ function assertPrivateOutputDirectory(candidatePath) {
   return resolved;
 }
 
-async function assertPrivateOutputDirectoryPhysical(candidatePath) {
+export async function assertPrivateOutputDirectoryPhysical(candidatePath) {
   const resolved = assertPrivateOutputDirectory(candidatePath);
   let cursor = resolved;
   const missingSegments = [];

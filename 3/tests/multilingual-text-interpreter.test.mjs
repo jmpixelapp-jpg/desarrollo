@@ -46,6 +46,15 @@ test("recognizes French discontinuous ne...pas negation with exact source eviden
  assert.equal(f.predicateEvidence.excerpt,"vient");
  assert.equal(text.slice(f.predicateEvidence.start,f.predicateEvidence.end),"vient");
 });
+test("emits a conservative French proposition candidate without inventing participant roles",()=>{
+ const r=interpretMultilingualText(snap("Ana vient.","fr"));
+ assert.equal(r.predicateCandidates.length,1);
+ assert.equal(r.predicateCandidates[0].predicateEvidence.excerpt,"vient");
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].status,"candidate");
+ assert.deepEqual(r.propositionCandidates[0].unresolvedRoles,["subject","agent","patient","object"]);
+});
+
 test("does not treat French ne without a postverbal pas as ordinary negation",()=>{
  const r=interpretMultilingualText(snap("Ana ne vient.","fr"));
  assert.equal(r.findings[0].status,"insufficient-evidence");

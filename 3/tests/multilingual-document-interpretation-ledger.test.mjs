@@ -4,7 +4,7 @@ import {buildMultilingualDocumentInterpretationLedger} from "../dist/multilingua
 const base={projectId:"p",documentId:"d",revision:1};
 const snapshot={...base,language:"es",text:"Ana abre la puerta.",sourceFormat:"txt"};
 const ev=(start,end)=>({...base,start,end,excerpt:snapshot.text.slice(start,end)});
-const proposition={propositionId:"prop1",propositionEvidence:ev(0,19),frame:{propositionId:"prop1",participants:[]},operatorPairs:[]};
+const proposition={propositionId:"prop1",propositionEvidence:ev(0,19),frame:{propositionId:"prop1",predicateEvidence:ev(4,8),participants:[]},operatorPairs:[]};
 const input=()=>({snapshot,clauseGraph:{version:"0.1.0",...base,language:"es",propositionIds:["prop1"],relations:[],roots:["prop1"],unreachablePropositionIds:[],isolatedPropositionIds:["prop1"],cycles:[]},
  entities:{version:"0.1.0",...base,propositionEntityLinks:[{mentionId:"m1",propositionId:"prop1",entityId:"e1",evidence:ev(0,3),annotationOrigin:"synthetic-test"}],counts:{mentions:1,entities:1,syntheticMentions:1,humanAuthoredMentions:0}},
  propositionFrames:{version:"0.1.0",...base,language:"es",propositions:[proposition],counts:{propositions:1,expressedParticipants:0,operatorPairs:0,propositionsWithOperatorPairs:0}},
@@ -28,3 +28,5 @@ test("rejects entity aggregate counts that do not match the concrete annotation 
 test("rejects event provenance totals that do not reconcile with event links",()=>{const x=input();x.eventParticipants.counts.syntheticLinks=1;assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores.*no coinciden/u);});
 test("rejects proposition operator aggregates that do not match integrated pairs",()=>{const x=input();x.propositionFrames.counts.operatorPairs=1;assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores.*no coinciden/u);});
 test("keeps frame-only status when no entity or event annotations exist",()=>{const x=input();x.entities.propositionEntityLinks=[];x.entities.counts={mentions:0,entities:0,syntheticMentions:0,humanAuthoredMentions:0};const r=buildMultilingualDocumentInterpretationLedger(x);assert.equal(r.propositions[0].annotationState,"frame-only");});
+test("rejects predicate evidence outside the proposition when composing an otherwise typed report",()=>{const x=input();x.propositionFrames.propositions[0].frame.predicateEvidence=ev(0,3);assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/marco integrado|evidencia proposicional/u);});
+test("rejects participant evidence that does not match its proposition snapshot",()=>{const x=input();x.propositionFrames.propositions[0].frame.participants=[{participantId:"agent",role:"agent",expressionStatus:"expressed",evidence:{...ev(0,3),excerpt:"XXX"}}];assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/evidencia del participante/u);});

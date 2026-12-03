@@ -1602,3 +1602,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Se añadió `narrative-causal-cue-link-candidates-30-languages.test.mjs` para comprobar coincidencia literal y clasificación conservadora de un conector causal por cada uno de los 30 perfiles.
 - Esta prueba solo verifica el inventario léxico y la integridad de evidencia; no demuestra que el conector tenga función causal en cualquier contexto ni valida competencia de hablantes.
 - Commit de la prueba: `a45b5a725963013ba570a0d50dbea2d7de48dbe2`. La siguiente CI del HEAD debe incluirla.
+
+
+## 2026-12-03 — integración de interpretación narrativa en texto completo
+
+- Se añadió `narrative-comprehension-pipeline.test.mjs`, que procesa un relato corto completo en español a través de segmentación/señales, atribución candidata de diálogo, conectores, candidatos causales, relaciones temporales, enlaces de menciones de entidad y grafo de eventos.
+- La prueba exige que las evidencias permanezcan ligadas al snapshot, comprueba la continuidad de los IDs de eventos y mantiene los roles semánticos como `not-assessed` cuando solo hay coaparición.
+- La causalidad permanece `not-inferred`; la prueba no transforma proximidad textual en hecho causal.
+- La CI #4533 terminó SUCCESS sobre commit `0ca9dfaed31c4e8e57785101ca03ee7c5cac4d09`: type-check, suite de Área 3, análisis de 90 muestras e integración transversal aprobados. Esa ejecución no incluye la prueba de conectores causales en 30 perfiles ni el nuevo test de pipeline añadido después; ambos requieren CI del HEAD actual.
+- Commit de integración de relato completo: `4929d1942c20565b4f779c50dd87ec2bf69e5888`.

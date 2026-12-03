@@ -50,7 +50,41 @@
     },
     "automaticLexiconInsertion": false,
     "manualReviewRequired": true,
-    "documentHoldout": true
+    "documentHoldout": true,
+    "trainDocuments": 337,
+    "holdoutDocuments": 78,
+    "eligibleCandidates": 118,
+    "eligibleCandidatesByLanguage": {
+      "zh": 3,
+      "ja": 11,
+      "th": 104
+    },
+    "partitionByLanguage": {
+      "zh": {
+        "documents": 283,
+        "trainDocuments": 233,
+        "holdoutDocuments": 50,
+        "eligibleCandidates": 3
+      },
+      "ja": {
+        "documents": 66,
+        "trainDocuments": 58,
+        "holdoutDocuments": 8,
+        "eligibleCandidates": 11
+      },
+      "th": {
+        "documents": 66,
+        "trainDocuments": 46,
+        "holdoutDocuments": 20,
+        "eligibleCandidates": 104
+      }
+    },
+    "candidatePolicy": {
+      "automaticLexiconInsertion": false,
+      "manualReviewRequired": true,
+      "thaiFragmentsMayOverlap": true,
+      "countIsValidatedVocabulary": false
+    }
   },
   "provenance": {
     "authorshipClass": "assistant-generated-original-project-writing",
@@ -67,10 +101,10 @@
     "individualTextHashesIncluded": false
   },
   "ci": {
-    "headCommit": "bb12bc43d602ba702c54e189e2726a7ee265fad0",
+    "headCommit": "e3f33d3f6638a695e8926191e59602fea6141dc3",
     "pullRequest": 100,
     "area2To3": {
-      "runId": 47081647060,
+      "runId": 47082434367,
       "conclusion": "success",
       "workflow": "Area 2-3 narrative integration",
       "verifiedSteps": [
@@ -84,7 +118,7 @@
       ]
     },
     "crossArea": {
-      "runId": 47081647017,
+      "runId": 47082434284,
       "conclusion": "success",
       "workflow": "Cross-area contract integration",
       "verifiedSteps": [

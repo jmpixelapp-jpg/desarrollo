@@ -37,7 +37,16 @@ Estas cifras describen integridad y estructura, no naturalidad lingüística.
 - Discrepancias de escritura/script: 0; discrepancias de dirección: 0.
 - Señales: 19.834 puntos de código, 18.906 grafemas y 6.661 unidades de texto.
 - Grafemas no resueltos: 656; zh 163, ja 172 y th 321. Son señales de segmentación, no errores lingüísticos demostrados.
-- Minería CJK: 415 documentos (zh 283, ja 66, th 66); partición documental y revisión manual, sin inserción léxica automática.
+- Minería CJK: 415 documentos (zh 283, ja 66, th 66); partición documental, revisión manual y sin inserción léxica automática.
+
+| Idioma | Documentos | Entrenamiento | Reserva | Candidatos elegibles |
+|---|---:|---:|---:|---:|
+| Chino (zh) | 283 | 233 | 50 | 3 |
+| Japonés (ja) | 66 | 58 | 8 | 11 |
+| Tailandés (th) | 66 | 46 | 20 | 104 |
+| **Total** | **415** | **337** | **78** | **118** |
+
+Los 104 candidatos tailandeses incluyen fragmentos y secuencias solapadas; el número no equivale a 104 palabras validadas. Todos los candidatos requieren revisión contextual antes de cualquier incorporación léxica.
 - Área 2 → Área 3: run #47081647060, `success`; integración transversal: run #47081647017, `success`; HEAD `bb12bc43d602ba702c54e189e2726a7ee265fad0`.
 
 La cobertura de adquisición demuestra que el lote recorrió el pipeline técnico. No demuestra naturalidad, calidad dialectal, comprensión semántica ni autoría humana.

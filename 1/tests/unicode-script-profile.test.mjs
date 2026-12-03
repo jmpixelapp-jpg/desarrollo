@@ -205,12 +205,12 @@ test('la misma entrada produce resultado estable e inmutable', () => {
 
 
 test("señala LRO/RLO como sobreescrituras direccionales aunque los pares estén balanceados", () => {
-  const source = "archivo.txt \\u202Egpj\\u202C";
+  const source = "archivo.txt \u202Egpj\u202C";
   const result = run(source, { startUtf16: 700 });
   assert.equal(result.status, "complete");
   assert.equal(result.engineVersion, "0.2.0");
   const audit = result.direction.controlAudit;
-  const overrideOffset = 700 + source.indexOf("\\u202E");
+  const overrideOffset = 700 + source.indexOf("\u202E");
   assert.equal(audit.balanced, true, "pair balance and directional safety are separate");
   assert.equal(audit.controlCount, 2);
   assert.equal(audit.overrideControlCount, 1);
@@ -221,14 +221,14 @@ test("señala LRO/RLO como sobreescrituras direccionales aunque los pares estén
   }]);
   assert.equal(audit.omittedOverrideControls, 0);
 
-  const leftToRight = run("\\u202Dabc\\u202C");
+  const leftToRight = run("\u202Dabc\u202C");
   assert.equal(leftToRight.direction.controlAudit.overrideControlCount, 1);
   assert.equal(leftToRight.direction.controlAudit.overrideControls[0].kind, "left-to-right-override");
 });
 
 test("limita las ubicaciones retenidas de overrides bidi sin perder el conteo total", () => {
   const pairs = MAX_UNICODE_BIDI_OVERRIDE_OCCURRENCES + 19;
-  const source = ("\\u202E\\u202C").repeat(pairs);
+  const source = ("\u202E\u202C").repeat(pairs);
   const result = run(source);
   assert.equal(result.status, "complete");
   const audit = result.direction.controlAudit;

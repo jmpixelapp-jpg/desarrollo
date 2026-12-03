@@ -1,4 +1,17 @@
+# DATA-112 — métricas por tag para auditoría de adquisición (3 de diciembre de 2026)
 
+## Entrega propuesta en rama aislada
+- Rama: `area2/data112-per-tag-acquisition-audit`.
+- El auditor `audit-owned-written-corpus.mjs` conserva el resumen por idioma base y añade `acquisition.byTag` para los 97 tags.
+- Cada tag expone documentos completos/parciales, puntos de código, grafemas, unidades, grafemas no resueltos y discrepancias de escritura/dirección.
+- Se añadió una regresión que separa `en`, `en-US` y `es`, comprueba la agregación y confirma que los textos fuente no se incluyen en el informe.
+- Comprobación local: no ejecutada en este entorno, porque no se pudo clonar el repositorio desde GitHub. El workflow del PR será la validación ejecutable.
+- Estado: pendiente de CI/revisión; no contar como integrado en `main` hasta completar ambos.
+
+## Límites
+No se añadieron escritos ni se modificó DATA-30, los lexicones, los gates, los datos externos o las áreas 1/3. Las métricas no certifican naturalidad, comprensión ni revisión nativa.
+
+---
 # DATA-109 — adquisición global y minería CJK v5 — CERRADO TÉCNICAMENTE (3 de diciembre de 2026)
 
 ## Resultados confirmados en main

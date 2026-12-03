@@ -131,6 +131,14 @@ function emptyLanguageMetric(language) {
   };
 }
 
+function emptyTagMetric(tag) {
+  return {
+    tag, documents: 0, completeDocuments: 0, partialDocuments: 0,
+    codePoints: 0, graphemes: 0, textUnits: 0, unresolvedGraphemes: 0,
+    scriptMismatches: 0, directionMismatches: 0
+  };
+}
+
 function addAcquisitionMetrics(metric, observation) {
   const signals = observation?.signals ?? {};
   metric.codePoints += signals.source?.codePoints ?? 0;
@@ -163,6 +171,9 @@ export async function auditOwnedWrittenCorpus({
   const languages = new Set(targetCatalog.packages.keys());
   const tagsByLowercase = new Map(targetCatalog.targets.map(item => [item.languageTag.toLowerCase(), item]));
   const languageMetrics = new Map([...languages].map(language => [language, emptyLanguageMetric(language)]));
+  const tagMetrics = new Map(targetCatalog.targets.map(item =>
+    [item.languageTag, emptyTagMetric(item.languageTag)]
+  ));
   const seenDocumentIds = new Set();
   const seenSourceIds = new Set();
   const seenTextHashes = new Set();
@@ -255,6 +266,10 @@ export async function auditOwnedWrittenCorpus({
         const metric = languageMetrics.get(record.baseLanguage);
         metric.documents += 1;
         addAcquisitionMetrics(metric, observation);
+        const tagMetric = tagMetrics.get(record.variantTag);
+        if (!tagMetric) fail("el tag no tiene una fila de métricas registrada: " + record.variantTag);
+        tagMetric.documents += 1;
+        addAcquisitionMetrics(tagMetric, observation);
         codePoints += observation.signals.source?.codePoints ?? 0;
         graphemes += observation.signals.graphemes?.clusterCount ?? 0;
         textUnits += observation.signals.textUnits?.units ?? 0;
@@ -311,7 +326,8 @@ export async function auditOwnedWrittenCorpus({
       completeDocuments, partialDocuments, scriptMismatches, directionMismatches,
       codePoints, graphemes, textUnits, unresolvedGraphemes,
       languages: [...languageMetrics.values()].filter(item => item.documents > 0)
-        .sort((a, b) => a.language.localeCompare(b.language))
+        .sort((a, b) => a.language.localeCompare(b.language)),
+      byTag: [...tagMetrics.values()].sort((a, b) => a.tag.localeCompare(b.tag))
     } : null,
     files: fileSummaries.sort((a, b) => a.path.localeCompare(b.path)),
     provenance: {

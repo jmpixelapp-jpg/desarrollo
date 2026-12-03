@@ -40,6 +40,11 @@
 - [DATA-103 — 30 escritos originales base](docs/DATA_103_ORIGINAL_FIELD_INVESTIGATION_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-104 — 67 escritos originales regionales](docs/DATA_104_ORIGINAL_REGIONAL_FIELD_WRITINGS_67.md)
 - [DATA-105 — 97 relatos originales de historia oral](docs/DATA_105_ORIGINAL_ORAL_HISTORY_SUPPLEMENT_30_LANGUAGES.md)
+- [DATA-112 — métricas de adquisición por cada tag](docs/DATA_112_PER_TAG_ACQUISITION_METRICS.md)
+
+## DATA-112 — auditoría por tag en rama aislada
+
+La rama `area2/data112-per-tag-acquisition-audit` añade métricas de adquisición por cada uno de los 97 tags al auditor global y una prueba de regresión. Está pendiente de CI y revisión; todavía no forma parte de `main`.
 
 ## Estado operativo — adquisición de 30 idiomas y brechas abiertas (3 de diciembre de 2026)
 

@@ -87,7 +87,7 @@ test("Tatoeba CC0 parser rejects malformed rows and repeated sentence IDs", () =
 
 test("official Tatoeba index pins the CC0 release date and exact byte length", () => {
   const row = '<a href="sentences_CC0.csv">sentences_CC0.csv</a> 28-Nov-2026 06:13 41873338';
-  const html = "<html><body>\\n" + row + "\\n</body></html>";
+  const html = ["<html><body>", row, "</body></html>"].join("\n");
   const release = parseTatoebaExportIndex(html);
 
   assert.equal(release.filename, "sentences_CC0.csv");

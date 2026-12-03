@@ -77,7 +77,7 @@ async function main() {
   const generated = buildUnicodeCaseFoldDataModule(source);
   if (check) {
     const existing = await readFile(OUTPUT, "utf8");
-    if (existing !== generated) throw new Error("unicode-case-fold-data.ts está desactualizado; ejecute el generador.");
+    if (existing.replace(/\r\n/gu, "\n") !== generated) throw new Error("unicode-case-fold-data.ts está desactualizado; ejecute el generador.");
     process.stdout.write("Unicode case-fold data: generado de forma reproducible (Unicode 18.0.0).\n");
     return;
   }

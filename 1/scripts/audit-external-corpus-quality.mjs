@@ -384,6 +384,9 @@ export async function auditExternalCorpusQuality(options, dependencies = {}) {
     throw new TypeError("Las opciones deben proceder de parseExternalCorpusQualityOptions().");
   }
 
+  // Reject physical symlink escapes before opening or consuming the private manifest.
+  await assertQualityOutputDirectoryPhysical(path.dirname(options.outputPath));
+
   const consume = dependencies.consumeExternalTrainingRecords ?? consumeExternalTrainingRecords;
   const accumulator = createExternalCorpusQualityAccumulator();
   const reader = await consume(

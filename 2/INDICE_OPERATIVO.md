@@ -14,10 +14,11 @@
 
 ## Inventario acumulado de escritos — 3 de diciembre de 2026
 
-- Total de escritos originales únicos del proyecto entre DATA-30 y DATA-92–DATA-104: **2.862**.
-- DATA-30 principal permanece separado en 1.940; suplementos: 922, sin fusionarse ni elevar gates.
-- Cobertura calculada: los 97 tags tienen entre 29 y 33 escritos propios asistidos por IA.
-- Informe: docs/INVENTARIO_ESCRITOS_ORIGINALES_30_IDIOMAS_97_TAGS_2026-12-03.md y reports/owned-written-corpus-inventory-2026-12-03.json.
+- Total: **2.959 escritos propios únicos**, sumando DATA-30 y los suplementos DATA-92–DATA-105.
+- DATA-30 principal: 1.940 documentos y permanece separado. Suplementos: 1.019 documentos, sin fusionarse ni elevar gates.
+- Cobertura declarada: 97 tags, entre 30 y 34 documentos por tag. Todos son borradores originales asistidos por IA; no son humanos certificados, gold ni dialectos revisados por hablantes nativos.
+- Tatoeba CC0 (86.952 registros aceptados) queda fuera del inventario por ser fuente externa privada de entrenamiento auxiliar.
+- Informe detallado: `docs/INVENTARIO_ESCRITOS_ORIGINALES_30_IDIOMAS_97_TAGS_2026-12-03.md` y `reports/owned-written-corpus-inventory-2026-12-03.json`.
 
 ---
 ## Entregas nuevas — 3 de diciembre de 2026

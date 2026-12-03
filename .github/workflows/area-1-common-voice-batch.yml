@@ -71,6 +71,10 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install Area 1 build dependencies
+        working-directory: 1
+        run: npm install --no-audit --no-fund
+
       - name: Build and run Common Voice import regression suites
         working-directory: 1
         run: npm run verify:common-voice-import

@@ -575,15 +575,19 @@ function parseInput(value: unknown): ParsedInput | CanonicalDocumentLanguageSegm
   if (!languageTag && !spans && granularity === "grapheme") languageTag = undefined;
   const approvedLexiconEntriesByVariant = new Map<string, LanguageLexiconJsonlEntry[]>();
   if (approvedLexiconEntriesRaw !== undefined) {
-    const allowedVariants = new Set(spans?.map(span => span.languageTag) ?? (languageTag ? [languageTag] : []));
+    const allowedVariantBases = new Map<string, string>();
+    const declaredVariants = new Set(spans?.map(span => span.languageTag) ?? (languageTag ? [languageTag] : []));
+    for (const variantTag of declaredVariants) {
+      const resolved = resolveLanguageTag(variantTag);
+      if (resolved.status === "catalogued") allowedVariantBases.set(variantTag, resolved.baseLanguage);
+    }
     for (const raw of approvedLexiconEntriesRaw as readonly unknown[]) {
       if (!isRecord(raw) || typeof raw.variantTag !== "string" || typeof raw.languageTag !== "string") {
         return failure("rejected", "invalid-approved-lexicon-entry",
           "Cada entrada debe identificar explícitamente idioma base y variante.", granularity);
       }
-      const resolvedEntry = resolveLanguageTag(raw.variantTag);
-      if (resolvedEntry.status !== "catalogued" || raw.languageTag !== resolvedEntry.baseLanguage ||
-          !allowedVariants.has(raw.variantTag)) {
+      const expectedBaseLanguage = allowedVariantBases.get(raw.variantTag);
+      if (expectedBaseLanguage === undefined || raw.languageTag !== expectedBaseLanguage) {
         return failure("rejected", "approved-lexicon-language-mismatch",
           "Cada entrada debe pertenecer a una variante exacta declarada en el documento.", granularity);
       }

@@ -234,9 +234,8 @@ function parseApprovedLexiconEntries(
         "Cada entrada léxica debe ser propia, válida y estar aprobada por hablantes nativos.", granularity);
     }
 
-    const languageResolution = resolveLanguageTag(raw.languageTag);
-    if (languageResolution.status !== "catalogued" ||
-        scopeBases.get(raw.variantTag) !== languageResolution.baseLanguage) {
+    const expectedBaseLanguage = scopeBases.get(raw.variantTag);
+    if (expectedBaseLanguage === undefined || raw.languageTag !== expectedBaseLanguage) {
       return fail("rejected", "approved-lexicon-language-mismatch",
         "El idioma y la variante de cada entrada deben coincidir exactamente con una franja declarada.", granularity);
     }

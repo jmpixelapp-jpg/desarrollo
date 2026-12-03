@@ -33,7 +33,7 @@ function parseRows(source) {
 
 function renderEntries(name, entries) {
   const rows = [...entries.entries()].sort((a, b) => a[0] - b[0]);
-  return "export const " + name + ": readonly (readonly [number, string])[] = Object.freeze([\n" +
+  return "export const " + name + ": readonly (readonly [number, string])[] = Object.freeze<readonly (readonly [number, string])[]>([\n" +
     rows.map(([codePoint, mapping]) =>
       "  [0x" + codePoint.toString(16).toUpperCase() + ", " + JSON.stringify(mapping) + "] as [number, string]"
     ).join(",\n") + "\n]);\n";

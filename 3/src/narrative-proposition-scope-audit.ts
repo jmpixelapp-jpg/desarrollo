@@ -32,6 +32,7 @@ export interface NarrativePropositionScopeAuditReport {
  readonly limitations:readonly string[];
 }
 function validId(v:unknown):v is string{return typeof v==="string"&&v.length>0&&v.trim()===v&&v.length<=256;}
+const ENGINE_LANGUAGES=new Set(["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta","und"]);
 function sameDocument(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision;}
 function validateEvidence(e:TextEvidence,s:DocumentSnapshot,label:string):void{
  if(!e||e.projectId!==s.projectId||e.documentId!==s.documentId||e.revision!==s.revision||
@@ -54,7 +55,7 @@ export function auditNarrativePropositionScopes(input:{
  const snapshots=new Map<string,DocumentSnapshot>();
  for(const s of input.snapshots){
   if(!s||s.projectId!==projectId||!validId(s.documentId)||!Number.isSafeInteger(s.revision)||s.revision<0||
-   typeof s.text!=="string"||snapshots.has(s.documentId))throw new RangeError("Snapshot inválido, duplicado o de otro proyecto.");
+   typeof s.text!=="string"||typeof s.language!=="string"||!ENGINE_LANGUAGES.has(s.language)||snapshots.has(s.documentId))throw new RangeError("Snapshot inválido, duplicado, de otro proyecto o con idioma no admitido.");
   snapshots.set(s.documentId,s);
  }
  const annotationIds=new Set<string>(),readingIds=new Set<string>(),cueIds=new Set<string>();

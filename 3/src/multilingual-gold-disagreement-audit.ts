@@ -1,4 +1,4 @@
-import type {MultilingualGoldAnnotation} from "./multilingual-gold-annotation.js";
+import {MULTILINGUAL_GOLD_TASKS,type MultilingualGoldAnnotation} from "./multilingual-gold-annotation.js";
 
 export const MULTILINGUAL_GOLD_DISAGREEMENT_AUDIT_VERSION="0.1.0" as const;
 export type GoldAnnotationAgreementState="insufficient-independent-judgments"|"reviewer-agreement"|"reviewer-disagreement";
@@ -27,7 +27,7 @@ export function auditMultilingualGoldAnnotationDisagreements(input:{readonly ann
  const ids=new Set<string>(),groups=new Map<string,MultilingualGoldAnnotation[]>();
  for(const row of rows){
   if(!row||typeof row!=="object"||!nonEmpty(row.annotationId)||!nonEmpty(row.reviewUnitId)||!nonEmpty(row.recordId)||
-   !nonEmpty(row.language)||!nonEmpty(row.variantTag)||!nonEmpty(row.task)||!nonEmpty(row.label)||
+   !nonEmpty(row.language)||!nonEmpty(row.variantTag)||!MULTILINGUAL_GOLD_TASKS.includes(row.task)||!nonEmpty(row.label)||
    !nonEmpty(row.annotatorReference)||!nonEmpty(row.guidelineVersion)||
    !Number.isSafeInteger(row.spanStartUtf16)||!Number.isSafeInteger(row.spanEndUtf16)||
    row.spanStartUtf16<0||row.spanEndUtf16<=row.spanStartUtf16)

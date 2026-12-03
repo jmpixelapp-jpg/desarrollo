@@ -1,5 +1,7 @@
 ## Validación CI Área 1 — 2026-12-03
 
+La regresión posterior [Área 1 #47204515039](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204515039), sobre `80b3d9d821aa4d61b17104b333d334b77a7a39f6`, confirmó **2.109/2.109 PASS** y type-check/build correctos. Se añadieron 30 recorridos de léxico aprobado —uno por cada idioma base— con `Intl.Segmenter` desactivado. La evidencia es de ruta técnica y reconstrucción exacta, no aceptación lingüística gold.
+
 Workflow [#47204086348](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204086348), revisión `990fc8f722459631a569df8959a294bb2896f930`: **type-check/build correctos; 2.108/2.108 pruebas PASS; benchmarks completados; auditoría de recursos propios y verificación de muestras originales ejecutadas**. La batería incorpora la conformidad de 1.606 mapeos completos Unicode C/F y dos overrides Turkic T, junto con regresiones de trie y documento mixto. La calidad lingüística gold y la revisión independiente de paquetes continúan siendo puertas separadas.
 
 ---

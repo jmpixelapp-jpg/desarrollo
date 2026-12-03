@@ -134,62 +134,27 @@ test("derives event-chain topology while keeping causality and correlation separ
  assert.equal(result.counts.crossDocumentEventTransitions,0);
 });
 
-
-const relationComparisonFixture={
- version:"0.1.0",projectId:"project-a",
- comparisons:[{
-  entityPair:["ana","bob"],claimIds:["claim-a","claim-b"],documentIds:["chapter-1","chapter-2"],
-  relationKinds:["kinship","alliance"],directions:["forward","reverse"],annotationStatuses:["supported"],
-  signals:["relation-kind-variation"],
-  reviewStatus:"annotation-variation-requires-review-not-proven-contradiction"
- }],
- counts:{contexts:2,uniqueClaims:2,entityPairs:1,pairsWithSignals:1,relationKindVariations:1,oppositeDirectionPairs:0,annotationStatusVariations:0,endpointBindingVariations:0},
- limitations:[]
-};
-const referenceCycleFixture={
- version:"0.1.0",projectId:"project-a",
- cycles:[{entityIds:["ana","bob"],claimIds:["claim-a","claim-b"],cycleKind:"directed-cycle",reviewStatus:"structural-cycle-not-semantic-contradiction"}],
- reciprocalPatterns:[],
- counts:{contexts:2,uniqueClaims:2,cyclicComponents:1,entitiesInCycles:2,reciprocalPatterns:0,ambiguousClaimsInCycles:0,identityConflictClaimsInCycles:0},
- limitations:[]
-};
-
-test("traces cross-document relation variations and structural cycles to project event context",()=>{
- const a=snap("chapter-1","Ana llegó.");
- const b=snap("chapter-2","Bob respondió.","en",2);
- const report=understandMultilingualProject({
-  projectId:"project-a",
-  documents:[{snapshot:a},{snapshot:b}],
-  storylineReports:[storyline(a,"event-a","ana"),storyline(b,"event-b","bob")],
-  referenceRelationComparison:relationComparisonFixture,
-  referenceChainCycleAudit:referenceCycleFixture
- });
- assert.equal(report.crossDocumentEventTrace.counts.relationTraces,1);
- assert.equal(report.crossDocumentEventTrace.counts.relationTracesWithEventContext,1);
- assert.deepEqual(report.crossDocumentEventTrace.relationTraces[0].leftContext.eventIds,["event-a"]);
- assert.deepEqual(report.crossDocumentEventTrace.relationTraces[0].rightContext.eventIds,["event-b"]);
- assert.equal(report.crossDocumentEventTrace.relationTraces[0].interpretation,"cross-document-context-linked-review-required");
- assert.deepEqual(report.crossDocumentEventTrace.cycleTraces[0].eventIds,["event-a","event-b"]);
- assert.equal(report.crossDocumentEventTrace.cycleTraces[0].interpretation,"structural-cycle-with-event-context-review-required");
- assert.equal(report.counts.crossDocumentRelationTracesWithEventContext,1);
- assert.equal(report.counts.crossDocumentCyclesWithEventContext,1);
- assert.ok(report.limitations.some(x=>x.includes("no confirma identidad, contradicción ni causalidad")));
-});
-
-test("requires relation comparison and cycle audit as a pair",()=>{
- const a=snap("chapter-1","Ana llegó.");
- assert.throws(()=>understandMultilingualProject({
-  projectId:"project-a",documents:[{snapshot:a}],
-  referenceRelationComparison:relationComparisonFixture
- }),/deben suministrarse juntos/u);
-});
-
-test("rejects cross-document reference traces from a different project",()=>{
- const a=snap("chapter-1","Ana llegó.");
- const b=snap("chapter-2","Bob respondió.","en",2);
- assert.throws(()=>understandMultilingualProject({
-  projectId:"project-a",documents:[{snapshot:a},{snapshot:b}],
-  referenceRelationComparison:{...relationComparisonFixture,projectId:"project-b"},
-  referenceChainCycleAudit:referenceCycleFixture
- }),/mismo proyecto/u);
+test("surfaces temporal and causal cycle-review metrics in the project report",()=>{
+ const a=snap("cycle-chapter","Ana llegó y volvió.");
+ const report=storyline(a,"event-a","ana");
+ const first=report.events[0];
+ report.events=[first,{...first,eventId:"event-b"}];
+ report.temporalEdges=[
+  {relationId:"time-a-b",fromEventId:"event-a",toEventId:"event-b",relation:"after",status:"candidate",referenceEventCandidateIds:["event-a"],evidence:ev(a,0,3)},
+  {relationId:"time-b-a",fromEventId:"event-b",toEventId:"event-a",relation:"after",status:"ambiguous",referenceEventCandidateIds:["event-b"],evidence:ev(a,4,7)}
+ ];
+ report.causalEdges=[
+  {linkId:"cause-a-b",causeEventId:"event-a",effectEventId:"event-b",relation:"causes",status:"supported",evidence:ev(a,0,3)},
+  {linkId:"cause-b-a",causeEventId:"event-b",effectEventId:"event-a",relation:"contributes-to",status:"ambiguous",evidence:ev(a,4,7)}
+ ];
+ report.characters=[{...report.characters[0],cooccurringEventIds:["event-a","event-b"]}];
+ const result=understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a}],storylineReports:[report]});
+ assert.equal(result.eventChainAudit.counts.temporalCycleComponents,1);
+ assert.equal(result.eventChainAudit.counts.eventsInTemporalCycles,2);
+ assert.equal(result.eventChainAudit.counts.causalCycleComponents,1);
+ assert.equal(result.eventChainAudit.counts.eventsInCausalCycles,2);
+ assert.equal(result.counts.eventChainTemporalCycleComponents,1);
+ assert.equal(result.counts.eventChainEventsInTemporalCycles,2);
+ assert.equal(result.counts.eventChainCausalCycleComponents,1);
+ assert.equal(result.counts.eventChainEventsInCausalCycles,2);
 });

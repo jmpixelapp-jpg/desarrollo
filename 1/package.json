@@ -158,7 +158,9 @@
     "import:common-voice-batch": "node scripts/import-common-voice-batch.mjs",
     "template:common-voice-manifest": "node scripts/create-common-voice-batch-manifest.mjs",
     "generate:unicode-case-fold-data": "node scripts/generate-unicode-case-fold-data.mjs",
-    "verify:unicode-case-fold": "node scripts/generate-unicode-case-fold-data.mjs --check && npm run build && node --test tests/unicode-case-fold.test.mjs tests/unicode-case-fold-segmentation.test.mjs"
+    "verify:unicode-case-fold": "node scripts/generate-unicode-case-fold-data.mjs --check && npm run build && node --test tests/unicode-case-fold.test.mjs tests/unicode-case-fold-segmentation.test.mjs",
+    "generate:unicode-normalization-data": "node scripts/generate-unicode-normalization-data.mjs",
+    "verify:unicode-normalization": "node scripts/generate-unicode-normalization-data.mjs --check && npm run build && node --test tests/unicode-canonical-normalization.test.mjs tests/reversible-unicode-normalization.test.mjs tests/unicode-case-fold.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

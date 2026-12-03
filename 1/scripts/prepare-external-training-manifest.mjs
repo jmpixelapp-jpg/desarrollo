@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { auditTatoebaCorpus } from "./audit-tatoeba-corpus.mjs";
 import { auditCommonVoiceCorpus } from "./audit-common-voice-corpus.mjs";
-import { loadSourceRegistry } from "./acquire-tatoeba-corpus.mjs";
+import { assertPrivateOutputDirectoryPhysical, loadSourceRegistry } from "./acquire-tatoeba-corpus.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -121,7 +121,9 @@ function normalizeCommonVoiceFiles(audit, manifestDirectory, sourceDirectory) {
 }
 
 async function writeManifest(targetPath, contents, overwrite) {
-  await mkdir(path.dirname(targetPath), { recursive: true });
+  await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
+  await mkdir(path.dirname(targetPath), { recursive: true, mode: 0o700 });
+  await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
   try {
     await access(targetPath);
     if (!overwrite) throw new Error("El manifiesto ya existe; use --overwrite para reemplazarlo.");
@@ -130,7 +132,8 @@ async function writeManifest(targetPath, contents, overwrite) {
   }
   const temporaryPath = targetPath + ".tmp-" + process.pid;
   try {
-    await writeFile(temporaryPath, contents, { encoding: "utf8", flag: "wx" });
+    await writeFile(temporaryPath, contents, { encoding: "utf8", flag: "wx", mode: 0o600 });
+    await assertPrivateOutputDirectoryPhysical(path.dirname(targetPath));
     await rename(temporaryPath, targetPath);
   } catch (error) {
     await rm(temporaryPath, { force: true });
@@ -142,6 +145,9 @@ export async function prepareExternalTrainingManifest(options = {}, dependencies
   const tatoebaDirectory = path.resolve(options.tatoebaDirectory ?? DEFAULT_TATOEBA_DIRECTORY);
   const commonVoiceDirectory = path.resolve(options.commonVoiceDirectory ?? DEFAULT_COMMON_VOICE_DIRECTORY);
   const outputDirectory = path.resolve(options.outputDirectory ?? DEFAULT_OUTPUT_DIRECTORY);
+  if (options.write !== false) {
+    await assertPrivateOutputDirectoryPhysical(outputDirectory);
+  }
   const createdAt = options.createdAt ?? new Date().toISOString();
   if (!Number.isFinite(Date.parse(createdAt))) throw new TypeError("createdAt debe ser una fecha ISO válida.");
 

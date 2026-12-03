@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyzeNarrativeSignals } from "../dist/narrative-signal-analysis.js";
+import { proposeNarrativeDialogueSpeakers } from "../dist/narrative-dialogue-speaker-candidates.js";
+
+const snap = (text, revision = 1) => ({
+  projectId:"p", documentId:"d", revision, language:"es", text, sourceFormat:"txt"
+});
+const ev = (snapshot, start, end) => ({
+  projectId:snapshot.projectId, documentId:snapshot.documentId, revision:snapshot.revision,
+  start, end, excerpt:snapshot.text.slice(start,end)
+});
+const run = (snapshot, mentions) => {
+  const signalReport = analyzeNarrativeSignals({ requestId:"dialogue-test", snapshot });
+  return proposeNarrativeDialogueSpeakers({ snapshot, signalReport, entityMentions:mentions });
+};
+
+test("proposes an unconfirmed speaker candidate for character + reporting verb + quoted dialogue", () => {
+  const s = snap("Ana dijo: “Hola”.");
+  const result = run(s, [{ entityId:"ana", entityKind:"character", status:"supported", evidence:ev(s,0,3) }]);
+  assert.equal(result.candidateCount,1);
+  const candidate = result.candidates[0];
+  assert.equal(candidate.speakerEntityId,"ana");
+  assert.equal(candidate.linearPattern,"character-before-reporting-verb");
+  assert.equal(candidate.reportingVerbEvidence.excerpt,"dijo");
+  assert.equal(candidate.utteranceEvidence.excerpt,"Hola");
+  assert.equal(candidate.resolutionStatus,"not-confirmed");
+  for (const evidence of [candidate.speakerMentionEvidence,candidate.reportingVerbEvidence,candidate.utteranceEvidence]) {
+    assert.equal(s.text.slice(evidence.start,evidence.end),evidence.excerpt);
+  }
+});
+
+test("supports postposed character mentions after the quoted utterance", () => {
+  const s = snap("“No iré”, dijo Ana.");
+  const result = run(s, [{ entityId:"ana", entityKind:"character", status:"supported", evidence:ev(s,15,18) }]);
+  assert.ok(result.candidates.some(x => x.linearPattern === "quote-before-reporting-verb-before-character"));
+});
+
+test("preserves ambiguity when multiple character mentions and speech turns share a sentence", () => {
+  const s = snap("Ana dijo: “Hola”, y Luis respondió: “Adiós”.");
+  const mentions = [
+    { entityId:"ana", entityKind:"character", status:"supported", evidence:ev(s,0,3) },
+    { entityId:"luis", entityKind:"character", status:"supported", evidence:ev(s,18,22) }
+  ];
+  const result = run(s, mentions);
+  assert.ok(result.ambiguousCount > 0);
+  assert.ok(result.candidates.every(x => x.resolutionStatus === "not-confirmed"));
+});
+
+test("does not infer a speaker from a quote without an explicit reporting verb", () => {
+  const s = snap("Ana estaba feliz: “Hola”.");
+  const result = run(s, [{ entityId:"ana", entityKind:"character", status:"supported", evidence:ev(s,0,3) }]);
+  assert.equal(result.candidates.length,0);
+});
+
+test("keeps ambiguous upstream entity mentions ambiguous", () => {
+  const s = snap("Ana dijo: “Hola”.");
+  const result = run(s, [{ entityId:"ana", entityKind:"character", status:"ambiguous", evidence:ev(s,0,3) }]);
+  assert.equal(result.ambiguousCount,1);
+  assert.equal(result.candidates[0].sourceMentionStatus,"ambiguous");
+});
+
+test("rejects an entity mention from a different snapshot revision", () => {
+  const s = snap("Ana dijo: “Hola”.");
+  const mention = { entityId:"ana", entityKind:"character", status:"supported", evidence:{...ev(s,0,3),revision:2} };
+  const signalReport = analyzeNarrativeSignals({ requestId:"mismatch", snapshot:s });
+  assert.throws(() => proposeNarrativeDialogueSpeakers({ snapshot:s, signalReport, entityMentions:[mention] }), /no coincide con el snapshot/u);
+});

@@ -3106,3 +3106,15 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Añadir pruebas de positivo, negativo, ambiguo, manipulación de evidencia, CJK y 30 perfiles.
 - [ ] Confirmar CI verde para el HEAD final de la tanda.
 - [ ] Reemplazar los casos sintéticos por corpus revisado y adjudicación de atribución por hablantes nativos.
+
+
+## Tanda de implementación — enlace causal candidato (2026-12-03)
+
+- [x] Detectar conectores de categoría causal desde el inventario multilingüe existente.
+- [x] Proponer pares de acontecimientos vecinos con evidencia fuente exacta.
+- [x] Mantener dirección causal sin inferir y exigir revisión semántica.
+- [x] Preservar conectores sin contexto de dos acontecimientos como no emparejados.
+- [x] Validar snapshot, idioma, offsets y revisión comunes entre informes.
+- [x] Añadir pruebas positivas, negativas y de incompatibilidad de snapshot.
+- [ ] Confirmar CI del HEAD que incluye diálogo y causalidad.
+- [ ] Sustituir los candidatos léxicos por anotaciones de cláusula/causalidad adjudicadas y corpus humano.

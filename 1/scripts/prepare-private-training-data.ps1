@@ -269,7 +269,8 @@ catch {
         $registeredLanguages = @($tatoebaSources[0].languageCodes | ForEach-Object { [string]$_.base })
         $unknownLanguages = @($languageCodes | Where-Object { $_ -notin $registeredLanguages })
         if ($unknownLanguages.Count -gt 0) {
-            throw "Languages contiene códigos no registrados: $($unknownLanguages -join ', ')."
+            $unknownLanguageList = [string]::Join(", ", $unknownLanguages)
+            throw "Languages contiene códigos no registrados: $unknownLanguageList."
         }
         $Languages = [string]::Join(",", $languageCodes)
     }

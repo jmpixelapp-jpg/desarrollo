@@ -251,6 +251,7 @@ test("full document understanding preserves partial status from the upstream ent
     }
   );
   assert.equal(result.status, "partial");
+  assert.ok(result.data, "partial entity execution must preserve its data: " + JSON.stringify(result));
   assert.equal(result.data.upstreamEntityMentions.status, "partial");
   assert.ok(result.omissions.some(item => item.includes("Menciones posteriores no procesadas")));
 });
@@ -308,6 +309,7 @@ test("full document understanding propagates partial upstream pronoun antecedent
     {documentProvider:providerFor([document])}
   );
   assert.equal(result.status,"partial");
+  assert.ok(result.data, "partial pronoun execution must preserve its data: " + JSON.stringify(result));
   assert.equal(result.data.upstreamPronounAntecedents.status,"partial");
   assert.ok(result.omissions.some(item=>item.includes("Referencias posteriores no procesadas")));
 });

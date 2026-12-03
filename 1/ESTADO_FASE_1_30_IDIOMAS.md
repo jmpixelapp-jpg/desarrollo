@@ -172,6 +172,10 @@ Las capas de lectura, estructura, modelo canónico, escritura, offsets y orquest
 - Suite Área 1: **1.852/1.852 PASS**.
 - Aceptación integral RUNTIME-30: **sigue pendiente**; no convertir el 30/30 de fixtures en 30/30 aceptados.
 
+## Validación posterior de Área 1 — CI #47042102847
+
+El workflow [#47042102847](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47042102847), commit `e5e3d4874083e05d7b008b5fc97b7aaf5b954842`, completó type-check/build y **1.874/1.874 pruebas** de Área 1, benchmarks, auditoría de paquetes propios, verificación de muestras y preflight Tatoeba en success. Esta evidencia cubre la suite del área, no aceptación lingüística humana ni cierre RUNTIME-30. No descargó paquetes Common Voice.
+
 ## Nueva validación runtime: puntuación numérica por locale (2026-12-03)
 
 - Política candidata de puntuación: versión **0.2.0**.

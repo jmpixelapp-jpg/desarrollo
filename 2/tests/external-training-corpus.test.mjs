@@ -5,8 +5,8 @@ import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
-  mapExternalLanguage, findCommonVoiceValidatedTsvFiles, classifyExternalLicense, normalizeCommonCorpusRows,
-  parseCommonVoiceTsv, parseTatoebaCc0Tsv, prepareExternalTrainingRecords,
+  mapExternalLanguage, findCommonVoiceValidatedSentencesTsvFiles, validateCommonVoiceLicenseManifest, classifyExternalLicense, normalizeCommonCorpusRows,
+  parseCommonVoiceValidatedSentencesTsv, parseTatoebaCc0Tsv, prepareExternalTrainingRecords,
   trainCharacterNgramProfiles, evaluateCharacterNgramHoldout, scoreTextAgainstNgramProfile
 } from "../scripts/prepare-external-training-corpus.mjs";
 
@@ -103,21 +103,24 @@ test("Tatoeba CC0 parser rejects malformed rows and repeated sentence IDs", () =
   assert.throws(() => parseTatoebaCc0Tsv("1\teng\tFirst sentence text.\t2026-11-28\n1\teng\tSecond sentence text.\t2026-11-28", { datasetVersion: "2026-11-28" }), /ID duplicado/u);
 });
 
-test("Common Voice multi-locale scanner finds only supported validated.tsv files", async () => {
+test("Common Voice scanner selects only validated_sentences.tsv for catalogued locale folders", async () => {
   const root = await mkdtemp(join(tmpdir(), "area2-commonvoice-"));
   try {
     const englishDir = join(root, "cv-corpus-27.0-2026-09-05", "en");
     const portugueseDir = join(root, "cv-corpus-27.0-2026-09-05", "pt-BR");
     const ignoredDir = join(root, "cv-corpus-27.0-2026-09-05", "xx");
     await Promise.all([englishDir, portugueseDir, ignoredDir].map(path => mkdir(path, { recursive: true })));
-    const header = "client_id\\tpath\\tsentence\\tage\\tgender\\taccents";
-    await writeFile(join(englishDir, "validated.tsv"), header + "\\nspk-1\\tclip.mp3\\tA short sentence for the English corpus.\\tadult\\tunknown\\t\\n");
-    await writeFile(join(portugueseDir, "validated.tsv"), header + "\\nspk-2\\tclip.mp3\\tUma frase curta para o corpus em português.\\tadult\\tunknown\\t\\n");
-    await writeFile(join(ignoredDir, "validated.tsv"), header + "\\nspk-3\\tclip.mp3\\tThis unsupported locale is ignored.\\tadult\\tunknown\\t\\n");
-    const found = await findCommonVoiceValidatedTsvFiles(root, catalog);
+    const header = "sentence_id\tsentence\tvariant\tsentence_domain\tsource\tis_used\tclips_count";
+    const englishRow = "cv-1\tA short validated sentence for testing.\ten\tgeneral\tmanual\ttrue\t2";
+    await writeFile(join(englishDir, "validated_sentences.tsv"), header + "\n" + englishRow + "\n");
+    await writeFile(join(portugueseDir, "validated_sentences.tsv"), header + "\n" + "cv-2\tUma frase validada para o teste.\tpt-BR\tgeneral\tmanual\ttrue\t1\n");
+    await writeFile(join(ignoredDir, "validated_sentences.tsv"), header + "\n" + englishRow + "\n");
+    // The retired validated.tsv layout must not be mistaken for the v27 sentence export.
+    await writeFile(join(englishDir, "validated.tsv"), "client_id\tpath\tsentence\nlegacy\tclip.mp3\tLegacy row.\n");
+    const found = await findCommonVoiceValidatedSentencesTsvFiles(root, catalog);
     assert.equal(found.length, 2);
     assert.deepEqual(found.map(item => item.languageTag), ["en", "pt-BR"]);
-    assert.ok(found.every(item => item.relativePath.endsWith("validated.tsv")));
+    assert.ok(found.every(item => item.relativePath.endsWith("validated_sentences.tsv")));
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -134,19 +137,55 @@ test("Common Voice deduplication remains independent between language tags", () 
   assert.equal(prepared.duplicates.length, 0);
 });
 
-test("Common Voice TSV imports only sentence and drops speaker/audio/demographic fields", () => {
+test("Common Voice v27 imports only eligible sentence values and discards control metadata", () => {
   const tsv = [
-    "client_id\tpath\tsentence\tup_votes\tage\tgender\taccents",
-    "speaker-secret\tclips/a.mp3\tA short public sentence.\t4\ttwenties\tfemale\tregion"
+    "sentence_id\tsentence\tvariant\tsentence_domain\tsource\tis_used\tclips_count",
+    "cvs-1\tA short public sentence.\ten-US\tgeneral\tmanual\ttrue\t2",
+    "cvs-2\tAn unused sentence is excluded.\ten-US\tgeneral\tmanual\tfalse\t5",
+    "cvs-3\tA sentence without clips is excluded.\ten-US\tgeneral\tmanual\ttrue\t0"
   ].join("\n");
-  const rows = parseCommonVoiceTsv(tsv, { language: "en-US", datasetVersion: "v27.0" });
+  const rows = parseCommonVoiceValidatedSentencesTsv(tsv, {
+    language: "en-US", datasetVersion: "v27.0",
+    sourceUrl: "https://mozilladatacollective.com/datasets/cmu621h7g00nhnq07sd8d8xat"
+  });
   assert.equal(rows.length, 1);
   assert.equal(rows[0].text, "A short public sentence.");
   assert.equal(rows[0].license, "CC0-1.0");
   assert.equal(rows[0].sourceRecordId, "cv-v27.0-en-US-row-00000002");
-  assert.equal(Object.hasOwn(rows[0], "client_id"), false);
-  assert.equal(Object.hasOwn(rows[0], "path"), false);
-  assert.equal(Object.hasOwn(rows[0], "age"), false);
+  assert.equal(rows[0].sourceUrl, "https://mozilladatacollective.com/datasets/cmu621h7g00nhnq07sd8d8xat");
+  for (const field of ["sentence_id", "variant", "sentence_domain", "source", "is_used", "clips_count", "client_id", "path", "age", "gender"]) {
+    assert.equal(Object.hasOwn(rows[0], field), false, field + " must not be retained");
+  }
+});
+
+test("Common Voice v27 parser rejects incomplete schemas, malformed controls and duplicate sentence IDs", () => {
+  assert.throws(() => parseCommonVoiceValidatedSentencesTsv("sentence\ntext", { language: "en", datasetVersion: "v27.0" }), /requiere las columnas/u);
+  const header = "sentence_id\tsentence\tvariant\tsentence_domain\tsource\tis_used\tclips_count";
+  assert.throws(() => parseCommonVoiceValidatedSentencesTsv(header + "\n1\tText here.\ten\tg\ts\tmaybe\t1", { language: "en", datasetVersion: "v27.0" }), /is_used inválido/u);
+  assert.throws(() => parseCommonVoiceValidatedSentencesTsv(header + "\n1\tText here.\ten\tg\ts\ttrue\t1\n1\tOther text.\ten\tg\ts\tfalse\t0", { language: "en", datasetVersion: "v27.0" }), /sentence_id duplicado/u);
+});
+
+test("Common Voice v27 requires a per-locale CC0 attestation from Mozilla Data Collective", () => {
+  const manifest = {
+    schemaVersion: "1.0.0",
+    provider: "Mozilla Data Collective",
+    release: "v27.0",
+    datasets: [
+      { languageTag: "en-US", datasetUrl: "https://mozilladatacollective.com/datasets/cmu621h7g00nhnq07sd8d8xat", license: "CC0-1.0", verifiedAt: "2026-12-03" },
+      { languageTag: "pt-BR", datasetUrl: "https://mozilladatacollective.com/datasets/cmu621h7g00nhnq07sd8d8xat", license: "CC0-1.0", verifiedAt: "2026-12-03" }
+    ]
+  };
+  const attestations = validateCommonVoiceLicenseManifest(manifest, { catalog, datasetVersion: "v27.0", requiredTags: ["en-US", "pt-BR"] });
+  assert.equal(attestations.get("en-US").license, "CC0-1.0");
+  assert.throws(() => validateCommonVoiceLicenseManifest({ ...manifest, datasets: manifest.datasets.slice(0, 1) }, {
+    catalog, datasetVersion: "v27.0", requiredTags: ["en-US", "pt-BR"]
+  }), /Falta la confirmación CC0-1.0/u);
+  assert.throws(() => validateCommonVoiceLicenseManifest({ ...manifest, datasets: [{ ...manifest.datasets[0], license: "CC-BY-4.0" }] }, {
+    catalog, datasetVersion: "v27.0", requiredTags: ["en-US"]
+  }), /attestation CC0-1.0 exacta/u);
+  assert.throws(() => validateCommonVoiceLicenseManifest({ ...manifest, datasets: [{ ...manifest.datasets[0], datasetUrl: "https://example.org/dataset" }] }, {
+    catalog, datasetVersion: "v27.0", requiredTags: ["en-US"]
+  }), /página HTTPS oficial/u);
 });
 
 test("rejects unknown rights, missing source URL and likely direct identifiers", () => {

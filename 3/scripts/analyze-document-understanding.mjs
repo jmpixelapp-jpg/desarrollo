@@ -61,6 +61,9 @@ export function analyzeDocumentBatchJSON(source) {
       quotedDialogueCandidates: 0,
       dialogueAttributionCandidates: 0,
       pronounReferenceCandidates: 0,
+      narrativeSentences: 0,
+      narrativeSignals: 0,
+      narrativeEventCandidates: 0,
       eventLikeSentences: 0,
       integrityFindings: 0
     };
@@ -75,6 +78,9 @@ export function analyzeDocumentBatchJSON(source) {
     row.quotedDialogueCandidates += report.counts.quotedDialogueCandidates;
     row.dialogueAttributionCandidates += report.dialogueAttribution.counts.cueCandidates;
     row.pronounReferenceCandidates += report.counts.pronounReferenceCandidates;
+    row.narrativeSentences += report.counts.narrativeSentences;
+    row.narrativeSignals += report.counts.narrativeSignals;
+    row.narrativeEventCandidates += report.counts.narrativeEventCandidates;
     row.eventLikeSentences += report.counts.eventLikeSentences;
     row.integrityFindings += report.counts.integrityFindings;
   }

@@ -118,7 +118,7 @@ export interface CanonicalDocumentLanguageSegmentationResult {
     readonly scope: "language-neutral" | "single-locale" | "multiple-locales";
     readonly declaredByCaller: true | false;
   };
-  readonly segmenter: "ECMAScript Intl.Segmenter";
+  readonly segmenter: "project-owned" | "ECMAScript Intl.Segmenter" | "project-owned+ECMAScript Intl.Segmenter";
   readonly coverage: {
     readonly readingOrderEntries: number;
     readonly terminalTextBlocks: number;
@@ -197,8 +197,8 @@ const NODE_KINDS = new Set<CanonicalDocumentNodeKind>([
 ]);
 const LIMITATIONS = Object.freeze([
   "El idioma y las franjas mixtas deben ser declarados por el llamador; esta operación no detecta idioma ni variante.",
-  "La segmentación depende de Intl.Segmenter e ICU/CLDR del runtime anfitrión y puede variar entre dispositivos.",
-  "Word/sentence no equivalen a análisis morfológico, sintáctico, de cláusulas, diálogo o calidad lingüística.",
+  "Grafemas y el fallback de palabras para chino, japonés y tailandés dependen de Intl.Segmenter/ICU-CLDR del runtime anfitrión.",
+  "El tokenizador propio solo identifica unidades ortográficas por espacios/signos; las oraciones usan puntuación candidata. Ninguna capa equivale a morfología, sintaxis, cláusulas, diálogo o calidad gold.",
   "Los separadores estructurales se informan por separado y no se segmentan como bloques de contenido."
 ]);
 
@@ -621,6 +621,7 @@ export function segmentCanonicalDocumentLanguage(input: unknown): CanonicalDocum
     })
   );
   const warnings = new Set<string>();
+  const segmenterKinds = new Set<string>();
   let processedBlocks = 0;
   let partialBlocks = 0;
   let omittedBlocks = 0;
@@ -731,6 +732,7 @@ export function segmentCanonicalDocumentLanguage(input: unknown): CanonicalDocum
       omit("segmenter-unavailable", "canonical-language-block-segmenter-unavailable", result.error.code);
       continue;
     }
+    segmenterKinds.add(result.segmenter);
     const blockWarnings = [...result.warnings];
     for (const warning of blockWarnings) warnings.add(warning);
     for (const piece of result.segments) {
@@ -804,7 +806,8 @@ export function segmentCanonicalDocumentLanguage(input: unknown): CanonicalDocum
       scope: languageScope,
       declaredByCaller: parsed.languageTag !== undefined || parsed.languageSpans !== undefined
     }),
-    segmenter: "ECMAScript Intl.Segmenter",
+    segmenter: segmenterKinds.size > 1 ? "project-owned+ECMAScript Intl.Segmenter" :
+      segmenterKinds.has("project-owned") ? "project-owned" : "ECMAScript Intl.Segmenter",
     coverage: Object.freeze({
       readingOrderEntries: parsed.document.readingNodes.length,
       terminalTextBlocks: parsed.document.terminalTextNodes.length,

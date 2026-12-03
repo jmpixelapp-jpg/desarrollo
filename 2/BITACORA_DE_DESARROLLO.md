@@ -3487,3 +3487,12 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Comando:** `npm run prepare:original-base-supplement-30`.
 - **Límite de evidencia:** el recuento inicial se verificó al construir el lote; la adquisición completa y el resultado de CI solo se declararán después de ejecutar las pruebas. Los escritos son originales asistidos por IA, no humanos certificados ni gold. No se elevan gates ni se inicia interpretación.
 - **Orden para la continuidad:** no reemplazar este trabajo con reportes de avance; seguir incorporando escritos y ejecutar la preparación hasta completar los criterios de aceptación de los 30 idiomas, documentando cualquier fallo real.
+
+
+## 2026-12-03 — DATA-100: CI completa en integración 2→3 y transversal
+
+- [Área 2→3 run 47039131259](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039131259): success; typecheck/build de Áreas 2 y 3; Área 2 1.092/1.092, Área 3 2.303/2.303, auditoría QA success e integración 16/16.
+- [Integración transversal 1→2→3 run 47039131296](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039131296): todos los pasos success, incluyendo auditoría 30 idiomas, verificación de muestras, ingesta local, suites de las tres áreas y contratos integrados.
+- DATA-100 subtests 610 y 611 pasaron. El test de adquisición recorrió 30/30 textos y confirmó 30 completos, 0 parciales, unicidad de IDs/source IDs/textos, deduplicación contra corpus previo y cero discrepancias de script/dirección.
+- Se añade diagnóstico automático por idioma de puntos de código, grafemas, unidades y residuos, sin imprimir texto, IDs, URLs ni spans. Esto aportará métricas para la siguiente ejecución, sin presentarlas como evaluación humana o semántica.
+- La entrega permanece como suplemento separado de DATA-30; gates sin cambios y sin inicio de interpretación.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -61,6 +61,16 @@ test("prepara localmente 30 idiomas desde Tatoeba hasta auditoría, manifiesto y
     assert.equal(result.audit.issueCount, 0);
     assert.equal(result.manifest.status, "ready");
     assert.equal(result.manifest.totalRecords, 30);
+    if (process.platform !== "win32") {
+      assert.equal((await stat(outputRoot)).mode & 0o777, 0o700);
+      assert.equal((await stat(options.tatoebaDirectory)).mode & 0o777, 0o700);
+      assert.equal((await stat(options.manifestDirectory)).mode & 0o777, 0o700);
+      assert.equal(
+        (await stat(path.join(options.tatoebaDirectory, "tatoeba-en-2026-12-02.training.jsonl"))).mode & 0o777,
+        0o600
+      );
+      assert.equal((await stat(result.manifest.path)).mode & 0o777, 0o600);
+    }
     assert.equal(result.manifest.fileCount, 30);
     assert.equal(result.manifest.languagesWithDataCount, 30);
     assert.deepEqual(result.manifest.languagesWithoutData, []);

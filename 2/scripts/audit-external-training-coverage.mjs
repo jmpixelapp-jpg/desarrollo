@@ -71,14 +71,15 @@ function verifyCommonCorpusReport(report,source,targetCatalog){
  const expectedLanguages=[...targetCatalog.packages.keys()].sort();
  const targetTags=targetCatalog.targets.map(item=>item.languageTag).sort();
  const allowedLicenses=new Set(["public-domain","cc0-1.0","cc-by-4.0","odc-by-1.0"]);
- if(source.status!=="approved-with-row-level-license-filter"||
+ if(source.datasetUrl!=="https://huggingface.co/datasets/PleIAs/common_corpus"||
+    source.status!=="approved-with-row-level-license-filter"||
     source.rightsStrategy!=="per-document-license-filter"||
     !Array.isArray(source.defaultAllowedLicenses)||
-    !["public-domain","cc0-1.0"].every(value=>source.defaultAllowedLicenses.includes(value))||
+    [...source.defaultAllowedLicenses].sort().join("|")!=="cc0-1.0|public-domain"||
     !Array.isArray(source.optionalAttributionLicenses)||
-    !["cc-by-4.0","odc-by-1.0"].every(value=>source.optionalAttributionLicenses.includes(value))||
+    [...source.optionalAttributionLicenses].sort().join("|")!=="cc-by-4.0|odc-by-1.0"||
     !Array.isArray(source.requires)||
-    !["document-license","original-source-url","language","source-record-id"].every(value=>source.requires.includes(value)))
+    !["document-license","original-source-url","language","source-record-id","creator-and-title-when-attribution-applies"].every(value=>source.requires.includes(value)))
   fail("Common Corpus debe conservar filtro de licencia por documento y metadatos de procedencia obligatorios.");
  const integerFields=["acceptedDocuments","rejectedDocuments","duplicateTexts","inputRecords","languageCount",
   "targetLanguageTagCount","representedTargetLanguageTagCount","explicitLanguageTagDocuments",
@@ -86,12 +87,14 @@ function verifyCommonCorpusReport(report,source,targetCatalog){
  for(const field of integerFields){
   if(!Number.isSafeInteger(report[field])||report[field]<0)fail("recibo Common Corpus: "+field+" debe ser entero no negativo.");
  }
- if(report.inputRecords!==report.acceptedDocuments+report.rejectedDocuments+report.duplicateTexts||
+ if(report.acceptedDocuments<1||report.inputRecords>100000||
+    report.datasetUrl!=="https://huggingface.co/datasets/PleIAs/common_corpus"||
+    report.inputRecords!==report.acceptedDocuments+report.rejectedDocuments+report.duplicateTexts||
     report.languageCount>expectedLanguages.length||
     report.targetLanguageTagCount!==targetTags.length||
     report.acceptedDocuments!==report.explicitLanguageTagDocuments+report.baseLanguageFallbackDocuments||
     report.explicitRegionalVariantDocuments>report.explicitLanguageTagDocuments)
-  fail("los totales agregados Common Corpus no concilian.");
+  fail("los totales agregados Common Corpus no concilian o la preparación no contiene documentos aceptados.");
  if(report.trainingOnly!==true||report.audioIncluded!==false||
     report.speakerIdentifiersIncluded!==false||report.demographicMetadataIncluded!==false||
     report.sourceTextIncludedInReport!==false||report.gateEffect!=="none"||

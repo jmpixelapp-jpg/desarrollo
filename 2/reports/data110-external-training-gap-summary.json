@@ -1,0 +1,145 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA110-EXTERNAL-TRAINING-GAP-SNAPSHOT",
+  "createdOn": "2026-12-03",
+  "purpose": "training-only-coverage-and-acquisition-gap",
+  "target": {
+    "baseLanguages": 30,
+    "languageTags": 97
+  },
+  "sources": [
+    {
+      "datasetId": "tatoeba-cc0",
+      "sourceUrl": "https://downloads.tatoeba.org/exports/sentences_CC0.csv",
+      "exportSnapshot": "2026-11-28",
+      "license": "CC0-1.0",
+      "localImportStatus": "imported",
+      "sourceBytes": 41873338,
+      "acceptedSentences": 86952,
+      "rejectedSentences": 475361,
+      "duplicateTexts": 0,
+      "representedBaseLanguages": 20,
+      "trainedBaseLanguages": 5,
+      "lowVolumeBaseLanguages": 15,
+      "absentBaseLanguages": 10,
+      "trainedLanguages": [
+        "bn",
+        "en",
+        "fr",
+        "ru",
+        "uk"
+      ],
+      "lowVolumeLanguages": [
+        "ar",
+        "cs",
+        "da",
+        "de",
+        "es",
+        "he",
+        "hi",
+        "it",
+        "ja",
+        "nl",
+        "no",
+        "pl",
+        "pt",
+        "sv",
+        "zh"
+      ],
+      "absentLanguages": [
+        "el",
+        "fa",
+        "id",
+        "ko",
+        "ro",
+        "ta",
+        "th",
+        "tr",
+        "ur",
+        "vi"
+      ],
+      "auxiliaryHoldout": {
+        "method": "deterministic-10-percent-holdout",
+        "evaluatedDocuments": 8658,
+        "correctTop1": 8492,
+        "top1Accuracy": 0.980827,
+        "macroAverageTop1Accuracy": 0.985904,
+        "interpretation": "provisional-character-ngram-profile-only"
+      },
+      "evidenceWorkflowRunId": 47043436964,
+      "trainingOnly": true,
+      "mergedIntoOriginalWrittenCorpus": false,
+      "productRuntimeEnabled": false
+    },
+    {
+      "datasetId": "mozilla-common-voice",
+      "datasetUrl": "https://common-voice.github.io/common-voice-docs/en/datasets/",
+      "provider": "Mozilla Data Collective",
+      "release": "Scripted Speech v27.0",
+      "releasePublishedOn": "2026-09-18",
+      "providerReportedReleaseLanguageCount": 295,
+      "license": "CC0-1.0",
+      "catalogAvailability": {
+        "baseLanguages": 27,
+        "targetTags": 29,
+        "missingBaseLanguages": [
+          "ko",
+          "no",
+          "th"
+        ]
+      },
+      "localAcquisition": {
+        "status": "awaiting-authorized-local-download",
+        "downloadedPackages": 0,
+        "localValidatedSentencesFiles": 0,
+        "importedSentences": 0,
+        "importedModels": 0,
+        "actualImportedBaseLanguages": 0,
+        "actualImportedTags": 0,
+        "missingAtLocalImport": {
+          "baseLanguages": 30,
+          "targetTags": 97
+        }
+      },
+      "importer": {
+        "sourceFile": "validated_sentences.tsv",
+        "importedColumn": "sentence",
+        "requiredFilters": {
+          "is_used": true,
+          "clips_count": ">=1",
+          "nonEmptySentence": true
+        },
+        "perLocaleLicenseAttestationRequired": true,
+        "speakerIdentifiersImported": false,
+        "audioImported": false,
+        "demographicMetadataImported": false
+      },
+      "trainingOnly": true,
+      "mergedIntoOriginalWrittenCorpus": false,
+      "productRuntimeEnabled": false
+    }
+  ],
+  "summary": {
+    "all30LanguageExternalCoverage": false,
+    "readinessStatus": "incomplete",
+    "sourcesNeedingCoverage": [
+      "tatoeba-cc0",
+      "mozilla-common-voice"
+    ],
+    "commonVoiceAvailableInCatalogDoesNotMeanDownloaded": true
+  },
+  "provenance": {
+    "codeOwnership": "project-owned-importer-auditor-and-trainer",
+    "noLicenseAttestationsInvented": true,
+    "noExternalSourceTextCopiedToReport": true
+  },
+  "privacy": {
+    "sourceTextIncluded": false,
+    "sourceIdsIncluded": false,
+    "sourceHashesIncluded": false,
+    "speakerMetadataIncluded": false
+  },
+  "gateEffect": "none",
+  "data30InventoryEffect": "none",
+  "productRuntimeEffect": "none"
+}

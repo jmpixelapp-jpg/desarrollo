@@ -6,7 +6,7 @@ export interface GoldAnnotationReviewUnitAudit {
  readonly reviewUnitId:string;readonly recordId:string;readonly language:string;readonly variantTag:string;readonly task:MultilingualGoldAnnotation["task"];
  readonly spanStartUtf16:number;readonly spanEndUtf16:number;
  readonly annotationIds:readonly string[];readonly annotatorReferences:readonly string[];readonly labels:readonly string[];
- readonly independentAnnotatorCount:number;readonly agreementState:GoldAnnotationAgreementState;
+ readonly independentAnnotatorCount:number;readonly conflictingAnnotatorReferences:readonly string[];readonly hasWithinAnnotatorLabelConflict:boolean;readonly agreementState:GoldAnnotationAgreementState;
 }
 export interface MultilingualGoldDisagreementReport {
  readonly version:typeof MULTILINGUAL_GOLD_DISAGREEMENT_AUDIT_VERSION;
@@ -41,6 +41,9 @@ export function auditMultilingualGoldAnnotationDisagreements(input:{readonly ann
  for(const group of groups.values()){
   const first=group[0]!,annotators=[...new Set(group.map(a=>a.annotatorReference))].sort();
   const labels=[...new Set(group.map(a=>a.label))].sort();
+  const labelsByAnnotator=new Map<string,Set<string>>();
+  for(const row of group){const values=labelsByAnnotator.get(row.annotatorReference)??new Set<string>();values.add(row.label);labelsByAnnotator.set(row.annotatorReference,values);}
+  const conflictingAnnotatorReferences=[...labelsByAnnotator.entries()].filter(([,values])=>values.size>1).map(([annotator])=>annotator).sort();
   let agreementState:GoldAnnotationAgreementState;
   if(annotators.length<2){agreementState="insufficient-independent-judgments";insufficient++;}
   else if(labels.length===1){agreementState="reviewer-agreement";agreement++;}
@@ -49,14 +52,16 @@ export function auditMultilingualGoldAnnotationDisagreements(input:{readonly ann
   reviewUnits.push(Object.freeze({reviewUnitId:first.reviewUnitId,recordId:first.recordId,language:first.language,variantTag:first.variantTag,
    task:first.task,spanStartUtf16:first.spanStartUtf16,spanEndUtf16:first.spanEndUtf16,
    annotationIds:Object.freeze(group.map(a=>a.annotationId).sort()),annotatorReferences:Object.freeze(annotators),labels:Object.freeze(labels),
-   independentAnnotatorCount:annotators.length,agreementState}));
+   independentAnnotatorCount:annotators.length,conflictingAnnotatorReferences:Object.freeze(conflictingAnnotatorReferences),
+   hasWithinAnnotatorLabelConflict:conflictingAnnotatorReferences.length>0,agreementState}));
  }
  reviewUnits.sort((a,b)=>a.recordId.localeCompare(b.recordId)||a.reviewUnitId.localeCompare(b.reviewUnitId)||
   a.spanStartUtf16-b.spanStartUtf16||a.task.localeCompare(b.task));
  return Object.freeze({version:MULTILINGUAL_GOLD_DISAGREEMENT_AUDIT_VERSION,reviewUnits:Object.freeze(reviewUnits),
   counts:Object.freeze({annotations:rows.length,reviewUnits:reviewUnits.length,insufficientIndependentJudgments:insufficient,
    reviewerAgreement:agreement,reviewerDisagreement:disagreement,distinctLabels}),
-  limitations:Object.freeze(["La comparación es literal por etiqueta y span exacto; no calcula equivalencia semántica ni tolerancia de spans.",
+  limitations:Object.freeze(["Las etiquetas incompatibles emitidas por una misma referencia de anotador se señalan aparte y no se cuentan como desacuerdo entre personas independientes.",
+   "La comparación es literal por etiqueta y span exacto; no calcula equivalencia semántica ni tolerancia de spans.",
    "Dos referencias de anotador distintas no autentican por sí mismas la independencia real de las personas.",
    "El acuerdo no demuestra corrección lingüística ni sustituye revisión experta o aprobación de guía.",
    "El desacuerdo se presenta para adjudicación; este módulo nunca elige una etiqueta ganadora ni modifica juicios originales.",

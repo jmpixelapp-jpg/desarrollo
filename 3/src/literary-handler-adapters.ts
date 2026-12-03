@@ -90,6 +90,8 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "narrative-assertion-recurrence",
   "narrative-perspective-audit",
   "character-motivation-audit",
+  "character-action-audit",
+  "character-knowledge-audit",
   "character-development-audit",
   "narrative-open-thread-findings",
   "editorial-prioritized-report",
@@ -1625,6 +1627,73 @@ const characterDevelopmentAuditHandler: LiteraryOperationHandler = (request, con
   } : data;
 };
 
+
+const characterActionAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const references = request.options?.references;
+  if (!Array.isArray(references)) {
+    throw new TypeError("character-action-audit requiere options.references explícitas.");
+  }
+  const report = auditCharacterActionsAgainstMotivations({
+    requestId: request.requestId, snapshot: document,
+    references: references as CharacterActionReferenceInput[]
+  });
+  const adapted = adaptCharacterActionReportToEditorialFindings({
+    auditId: ("character-action:" + request.requestId).slice(0, 160),
+    snapshot: document, report
+  });
+  const partial = report.excludedAmbiguousActions > 0 || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    report, findings: adapted.findings,
+    convertedReviewItemCount: adapted.convertedReviewItemCount,
+    skippedReviewItemCount: adapted.skippedReviewItemCount,
+    limitations: adapted.limitations
+  });
+  return partial ? {
+    executionStatus: "partial" as const, data, warnings: [],
+    omissions: [
+      ...(report.excludedAmbiguousActions > 0 ? ["Se excluyeron " + report.excludedAmbiguousActions + " acciones ambiguas."] : []),
+      ...(adapted.skippedReviewItemCount > 0 ? ["Se omitieron " + adapted.skippedReviewItemCount + " señales de acción no convertibles."] : [])
+    ]
+  } : data;
+};
+
+const characterKnowledgeAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const events = request.options?.events;
+  if (!Array.isArray(events)) {
+    throw new TypeError("character-knowledge-audit requiere options.events explícitos.");
+  }
+  const report = auditCharacterKnowledgeProgression({
+    requestId: request.requestId, snapshot: document,
+    events: events as CharacterKnowledgeEventInput[]
+  });
+  const adapted = adaptCharacterKnowledgeReportToEditorialFindings({
+    auditId: ("character-knowledge:" + request.requestId).slice(0, 160),
+    snapshot: document, report
+  });
+  const partial = report.excludedAmbiguousEvents > 0 ||
+    report.excludedUnorderedEvents > 0 || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    report, findings: adapted.findings,
+    convertedReviewItemCount: adapted.convertedReviewItemCount,
+    skippedReviewItemCount: adapted.skippedReviewItemCount,
+    limitations: adapted.limitations
+  });
+  return partial ? {
+    executionStatus: "partial" as const, data, warnings: [],
+    omissions: [
+      ...(report.excludedAmbiguousEvents > 0 ? ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos ambiguos de conocimiento."] : []),
+      ...(report.excludedUnorderedEvents > 0 ? ["Se excluyeron " + report.excludedUnorderedEvents + " eventos de conocimiento sin orden inequívoco."] : []),
+      ...(adapted.skippedReviewItemCount > 0 ? ["Se omitieron " + adapted.skippedReviewItemCount + " señales de conocimiento no convertibles."] : [])
+    ]
+  } : data;
+};
+
 /**
  * Registro parcial explícito: solo conecta auditorías que ya tienen un
  * contrato de entrada comprobado. Las demás operaciones no conectadas permanecen
@@ -1640,6 +1709,8 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "narrative-perspective-audit": narrativePerspectiveAuditHandler,
     "character-motivation-audit": characterMotivationAuditHandler,
     "character-development-audit": characterDevelopmentAuditHandler,
+    "character-action-audit": characterActionAuditHandler,
+    "character-knowledge-audit": characterKnowledgeAuditHandler,
     "narrative-open-thread-findings": narrativeOpenThreadFindingsHandler,
     "editorial-prioritized-report": editorialPrioritizedReportHandler,
     "editorial-analysis-workflow": editorialAnalysisWorkflowHandler,

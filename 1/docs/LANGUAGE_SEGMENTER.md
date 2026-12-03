@@ -48,7 +48,7 @@ La implementación y las tres regresiones se integraron en el commit funcional `
 - Cuando no existe léxico propio aprobado, el segmentador zh/ja/th conserva secuencias como other sin adivinar palabras y devuelve partial. RUNTIME-30 continúa abierto.
 
 ## Diferencia entre cobertura y calidad
-Los grafemas usan un motor propio UAX #29 con tablas Unicode 18.0.0 derivadas del UCD fijado en el repositorio; no consultan ICU/CLDR ni dependen de la versión del host. La batería oficial GraphemeBreakTest.txt (853 casos) se ejecuta como conformidad automatizada. Para palabra, el motor propio recorre grafemas y agrupa letras, marcas, números, espacios y signos en 27 lenguas base; zh, ja y th exigen un léxico propio revisado; sin él, el resultado es partial y las secuencias léxicas no clasificadas se conservan como other, sin fallback del host. Este tokenizador es ortográfico: no lematiza, no analiza morfemas, clíticos ni compuestos, y en vietnamita los espacios entre sílabas no equivalen siempre a límites léxicos. Para oración, las 30 políticas candidatas de puntuación generan límites propios; son candidatos, no un parser certificado. El fallback ICU/CLDR de palabras CJK/tailandés puede variar entre Node, navegador, WebView y Electron cuando el host lo proporciona. Ningún resultado equivale a validación humana, análisis de cláusulas/diálogo o calidad gold.
+Los grafemas usan un motor propio UAX #29 con tablas Unicode 18.0.0 derivadas del UCD fijado en el repositorio; no consultan ICU/CLDR ni dependen de la versión del host. La batería oficial GraphemeBreakTest.txt (853 casos) se ejecuta como conformidad automatizada. Para palabra, el motor propio recorre grafemas y agrupa letras, marcas, números, espacios y signos en 27 lenguas base; zh, ja y th exigen un léxico propio revisado; sin él, el resultado es partial y las secuencias léxicas no clasificadas se conservan como other, sin fallback del host. Este tokenizador es ortográfico: no lematiza, no analiza morfemas, clíticos ni compuestos, y en vietnamita los espacios entre sílabas no equivalen siempre a límites léxicos. Para oración, las 30 políticas candidatas de puntuación generan límites propios; son candidatos, no un parser certificado. Las palabras CJK/tailandesas no se delegan al host: sin léxico propio aprobado quedan como other y el resultado es partial. Ningún resultado equivale a validación humana, análisis de cláusulas/diálogo o calidad gold.
 
 El módulo no detecta idioma. Que un locale figure en el catálogo o sea aceptado por el runtime no significa que el texto esté en ese idioma ni que la operación esté validada para los 30 idiomas.
 
@@ -94,7 +94,7 @@ La suite integrada de Carpeta 1 recorre los 97 tags del catálogo (30 base + 67 
 
 CI [#46802028793](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46802028793), commit `711df27e8628c8e06c1088b5ca27d846c596a5fe`: typecheck/build y suite de Carpeta 1 **success**.
 
-El test usa una muestra sintética propia por idioma base repetida para sus tags regionales. La prueba solo valida el cableado/resolución locale de ICU/CLDR; no es una prueba de diferencias dialectales ni de precisión de segmentación regional. La variante exacta sigue necesitando texto propio y evaluación específica.
+El test usa una muestra sintética propia por idioma base repetida para sus tags regionales. La prueba valida la resolución exacta del tag y el cableado de reglas base heredadas; no es una prueba de diferencias dialectales ni de precisión de segmentación regional. La variante exacta sigue necesitando texto propio y evaluación específica.
 
 
 ## Motor propio integrado — 2026-12-03
@@ -148,13 +148,13 @@ Versión del segmentador: **0.3.7**.
 
 La auditoría `auditGraphemeBoundaries` ya no usa `Intl.Segmenter` ni ICU/CLDR. El backend usa las tablas fijadas `GraphemeBreakProperty.txt`, `emoji-data.txt` y `DerivedCoreProperties.txt` (InCB) del UCD Unicode 18.0.0, generadas de manera reproducible por `scripts/generate-unicode-grapheme-data.mjs`. El algoritmo conserva offsets UTF-16 y texto literal, e implementa fronteras extendidas, incluidas marcas, CRLF, Hangul, Prepend, indicadores regionales, secuencias pictográficas ZWJ y la regla GB9c actualizada de UAX #29 revisión 49.
 
-`tests/unicode-grapheme-uax29-conformance.test.mjs` recorre los 853 casos oficiales de `auxiliary/GraphemeBreakTest.txt`. Una prueba adicional vuelve temporalmente no disponible `Intl.Segmenter` y exige que el auditor y el segmentador público continúen funcionando. Esta sustitución elimina dependencia de host para grafemas, pero no para límites de palabra de chino, japonés y tailandés.
+`tests/unicode-grapheme-uax29-conformance.test.mjs` recorre los 853 casos oficiales de `auxiliary/GraphemeBreakTest.txt`. Una prueba adicional vuelve temporalmente no disponible `Intl.Segmenter` y exige que el auditor y el segmentador público continúen funcionando. La ruta de palabra también es project-owned: si falta el léxico CJK/Thai revisado, conserva la secuencia como other y declara partial.
 
 La procedencia, límites y reglas están en `docs/UNICODE_GRAPHEME_UAX29.md`.
 
 ## LNG-004A 0.4.3 — fallback léxico parcial CJK/Thai sin ICU — CI 2026-12-03
 
-Cuando no existe `Intl.Segmenter` y el llamador no aporta un inventario aprobado para la variante exacta zh/ja/th, el motor propio conserva las corridas léxicas desconocidas como `other`, respeta el texto y los offsets UTF-16 y devuelve `partial`. No inventa límites ni transforma cada grafema en una palabra. La advertencia de falta de ICU se emite solo si hay realmente una corrida léxica desconocida; una entrada compuesta solo por puntuación o números reconocidos no se degrada innecesariamente.
+Cuando el llamador no aporta un inventario aprobado para la variante exacta zh/ja/th, el motor propio conserva las corridas léxicas desconocidas como `other`, respeta el texto y los offsets UTF-16 y devuelve `partial`. No inventa límites ni transforma cada grafema en una palabra. La advertencia de falta de léxico se emite solo si hay realmente una corrida léxica desconocida; una entrada compuesta solo por puntuación o números reconocidos no se degrada innecesariamente.
 
 CI [#47192672607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47192672607): type-check/build y **2.075/2.075 pruebas PASS**. Integración transversal [#47192672503](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47192672503): Área 1 **2.075/2.075**, Área 2 **1.160/1.160**, Área 3 **2.425/2.425**, integración **23/23**; **5.683/5.683** en total, cero fallos. Los builds de las tres áreas y la auditoría de 30 idiomas/97 variantes pasaron.
 

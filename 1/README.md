@@ -23,7 +23,7 @@ Se permite corpus lingüístico externo exclusivamente para entrenamiento del pr
 - Políticas candidatas de puntuación: 30/30 lenguas base, con 10 pruebas focalizadas.
 - Las fixtures son sintéticas; las reglas de palabra/oración continúan host-backed ICU/CLDR. RUNTIME-30 sigue abierto hasta cerrar reglas propias, variantes, análisis morfológico/sintáctico y paridad entre hosts.
 
-Ver [ficha del runtime](docs/LANGUAGE_DOCUMENT_RUNTIME.md) y [estado de Fase 1](ESTADO_FASE_1_30_IDIOMAS.md).
+Integración cruzada [#47039021369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039021369): build de tres áreas, Área 1 1.852/1.852, Área 2 1.090/1.090, Área 3 2.303/2.303 e integración 23/23, todo success.\n\nVer [ficha del runtime](docs/LANGUAGE_DOCUMENT_RUNTIME.md) y [estado de Fase 1](ESTADO_FASE_1_30_IDIOMAS.md).
 
 ## Prioridad vigente restablecida: RUNTIME-30 — 2026-12-03
 

@@ -509,7 +509,7 @@ test("reanuda desde un checkpoint de página validado sin duplicar registros", a
     tamperedSummary.partialRecords = 0;
     tamperedSummary.partialFiles = [];
     await import("node:fs/promises").then(({ writeFile }) =>
-      writeFile(summaryPath, JSON.stringify(tamperedSummary, null, 2) + "\\n")
+      writeFile(summaryPath, JSON.stringify(tamperedSummary, null, 2) + "\n")
     );
     const filesystemAudit = await auditTatoebaCorpus({ inputDirectory: directory });
     assert.equal(filesystemAudit.status, "blocked");

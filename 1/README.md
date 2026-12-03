@@ -2,7 +2,7 @@
 
 Se exportó `scoreCharacterNgramProfileEvidence`, una operación opcional para puntuar bloques contra perfiles privados de caracteres con digest SHA-256 verificado. Devuelve log-verosimilitudes ortográficas, nunca probabilidades ni asignación de idioma; los perfiles incompletos devuelven `partial` y la etiqueta oficial sigue en `und`. No se ejecuta dentro de cada edición ni guarda el texto fuente. La API conserva la procedencia Node/ICU/Unicode del entrenamiento y declara la falta de paridad certificada entre hosts. Ficha: [CHARACTER_NGRAM_PROFILE_EVIDENCE.md](docs/CHARACTER_NGRAM_PROFILE_EVIDENCE.md).
 
-Área 1 [workflow #47199316479](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47199316479): **2.089/2.089 pruebas PASS**, type-check/build y auditorías aprobadas. Los pasos live de adquisición externa se omitieron; no se incorporaron nuevos corpus ni se entrenó un nuevo modelo en esta ejecución.
+Área 1 [workflow #47199316479](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47199316479): **2.089/2.089 pruebas PASS**, type-check/build y auditorías aprobadas. Integración transversal [workflow #47199316453](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47199316453): Área 1 **2.089/2.089**, Área 2 **1.160/1.160**, Área 3 **2.434/2.434**, integración real **23/23**; total **5.706/5.706 PASS**, cero fallos. Los pasos live de adquisición externa se omitieron; no se incorporaron nuevos corpus ni se entrenó un nuevo modelo en esta ejecución.
 
 ---
 

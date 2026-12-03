@@ -303,3 +303,17 @@ test("does not choose one negation cue when a modal clause contains multiple sup
  assert.equal("negationEvidence" in p,false);
  assert.equal(p.ruleId,"PROPOSITION_MULTIPLE_NEGATION_CUES_UNRESOLVED_V1");
 });
+
+test("does not treat inherited object keys as Spanish modal auxiliaries",()=>{
+ for(const token of ["constructor","__proto__","toString"]){
+  const r=interpretMultilingualText(snap("Ana "+token+" venir."));
+  assert.equal(r.modalFindings.length,0,token);
+ }
+});
+test("does not treat inherited object keys as modal context for post-modal negation",()=>{
+ for(const token of ["constructor","__proto__","toString"]){
+  const r=interpretMultilingualText(snap("Ana "+token+" no venir."));
+  assert.equal(r.modalFindings.length,0,token);
+  assert.equal(r.findings[0].status,"insufficient-evidence",token);
+ }
+});

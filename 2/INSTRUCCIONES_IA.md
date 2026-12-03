@@ -23,6 +23,7 @@ DATA-105 incorpora 97 relatos originales asistidos por IA, uno por tag del catá
 
 1. **CJK:** conservar los 2.274 residuos y la separación train/holdout; revisar candidatos manualmente. No insertar palabras automáticamente.
 2. **Common Voice v27:** el catálogo confirma 27/30 idiomas base y 29 tags objetivo; faltan por confirmar `ko`, `no` y `th`. Estado: 0 paquetes descargados, 0 archivos locales, 0 frases importadas y 0 modelos. Los conjuntos oficiales se descargan exclusivamente desde Mozilla Data Collective; verificar CC0-1.0 para cada locale. Importar solo `validated_sentences.tsv`, columna `sentence`, de filas `is_used=true` con `clips_count>=1`; excluir audio y metadatos de participantes. Mozilla prohíbe intentar identificar hablantes o re-alojar los datos. Fuentes: https://commonvoice.mozilla.org/en/datasets y https://common-voice.github.io/common-voice-docs/en/datasets/.
+   - **Implementación local:** `prepare:common-voice-30` ahora busca exclusivamente `validated_sentences.tsv`, aplica ambos filtros antes de preparar registros y exige un manifiesto local de attestation CC0-1.0 por cada locale encontrado. La implementación no descarga paquetes ni cambia los contadores de cobertura; ver `docs/DATA_78_5_COMMON_VOICE_V27_VALIDATED_SENTENCES_INTAKE.md`.
 3. **Tatoeba CC0:** 86.952 registros aceptados en 20/30 idiomas y cinco perfiles auxiliares entrenados; fuente externa privada de entrenamiento, fuera de DATA-30 y del producto.
 
 ## Procedencia y orden obligatorio

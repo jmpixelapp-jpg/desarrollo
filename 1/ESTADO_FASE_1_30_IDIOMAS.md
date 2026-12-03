@@ -775,7 +775,7 @@ Esta evidencia comprueba el enrutamiento de locale, el recorrido del runtime pro
 Se consolidó en `main` la protección de offsets absolutos seguros y la visibilidad de controles direccionales explícitos:
 
 - `src/language-punctuation-policy.ts` rechaza la suma `startUtf16 + text.length` cuando excede `Number.MAX_SAFE_INTEGER` antes de generar cualquier span; la política de puntuación queda en **0.2.5**.
-- `src/unicode-script-profile.ts` queda en motor **0.2.0**: distingue LRO/RLO de los errores de balance, conserva hasta 256 ubicaciones UTF-16 y expone `overrideControlCount`, `overrideControls` y `omittedOverrideControls`.
+- `src/unicode-script-profile.ts` queda en motor **0.2.1**: distingue LRO/RLO, conserva hasta 256 ubicaciones de sobreescritura y limita las incidencias a 1.024 ubicaciones; `issueCount`/`omittedIssueCount` informan el total sin que `balanced` dependa del límite.
 - `processLanguageDocument` emite la advertencia `bidi-directional-overrides:<nodeId>` cuando un bloque contiene LRO/RLO; el texto fuente no se modifica y `balanced` sigue significando solo balance estructural, no seguridad visual.
 - Los adaptadores `collectLanguageEvidenceCandidates` y `collectLanguageEvidenceBySentence` heredan `source-offset-overflow` del perfil base y ahora lo tienen probado antes de emitir candidatos, spans u oraciones.
 - Cobertura nueva: overflow en puntuación, perfil Unicode, candidatos y evidencia por oración; LRO y RLO, offsets absolutos, presupuesto de 256 ubicaciones y prueba por la API pública y por integración.
@@ -783,3 +783,15 @@ Se consolidó en `main` la protección de offsets absolutos seguros y la visibil
 **Validación:** [Área 1 #47207828215](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47207828215) y [Cross-area #47207828220](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47207828220), revisión `af1e0f65dabc5beee87cec9e3923051a6ef97331`, ambas en **success**. Type-check/build y benchmarks aprobados; Área 1 **2.119/2.119**, Área 2 **1.167/1.167**, Área 3 **2.498/2.498**, integración real **23/23**, cero fallos.
 
 **Límites:** la auditoría bidi no implementa UAX #9 ni decide la disposición visual; un control LRO/RLO se reporta, no se elimina ni se reinterpreta. Las pruebas usan fixtures propias, no son evaluación gold ni aprobación lingüística. RUNTIME-30 sigue abierto para revisión nativa por idioma/variante, detección calibrada, morfología/sintaxis y paridad de los hosts objetivo.
+
+
+## Validación técnica terminal — RUNTIME-30 hardening 0.6.4 — 2026-12-03
+
+Commit probado `68e359c0f7c31654a8812d828943b81b0a71f05e`:
+
+- [Área 1 #47208706712](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47208706712): **2.120/2.120 PASS**, type-check/build, benchmarks, auditoría de paquetes propios, muestras y preflight completados.
+- [Integración cruzada #47208706693](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47208706693): Área 1 **2.120/2.120**, Área 2 **1.172/1.172**, Área 3 **2.499/2.499**, integración contractual **23/23**; todo en success.
+- Contratos versionados: runtime público 0.6.4, perfil Unicode/bidi 0.2.1, política de puntuación 0.2.5, segmentador 0.4.5 y adaptador canónico 0.2.6.
+- La protección de offsets cubre puntuación y adaptadores de evidencia. El audit bidi diferencia LRO/RLO, limita ubicaciones a 256 y la lista de incidencias a 1.024, manteniendo conteos completos y advertencias del documento.
+
+**Estado global:** validación técnica aprobada, pero RUNTIME-30 sigue abierto hasta completar revisión nativa/gold por idioma y variante, calibración de detección, morfología/sintaxis profundas, UBA visual y paridad Android WebView/Electron/Windows/macOS. No promover borradores IA ni fixtures sintéticas a datos revisados.

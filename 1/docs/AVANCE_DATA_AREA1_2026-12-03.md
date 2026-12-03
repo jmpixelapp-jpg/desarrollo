@@ -145,3 +145,20 @@ Distribución: 28 idiomas con 4.000 registros, Urdu 2.840 y Tamil 574. Licencias
 **No sumar dos veces:** el snapshot DATA-155 anterior también tenía 115.414 registros y la misma distribución, pero diferentes hashes. DATA-167 es la captura live verificada más reciente, no otros 115.414 registros únicos añadidos al anterior. Detalles y tabla individual: [DATA-167](DATA_167_TATOEBA_30_LANGUAGES_LIVE_PROFILE_2026-12-03.md).
 
 **Retención:** corpus, manifiesto y perfil estuvieron en `RUNNER_TEMP`; no se guardaron en Git ni se subieron como artefactos. No hay persistencia local en el ordenador del propietario. Common Voice real importado sigue en cero hasta que se descarguen e importen los TSV oficiales.
+
+
+## DATA-168 / DATA-169 — cierre de la frontera de persistencia Common Voice — 2026-12-03
+
+Se protegieron tres niveles para evitar que corpus o transcripciones terminen en rutas versionadas:
+
+1. **Lanzador Windows PowerShell:** valida `OutputRoot` antes de `npm install` y antes de importar TSV. Rechaza la raíz exacta del repositorio y cualquier subcarpeta versionada; solo permite `1/data/external-corpus/acquired/` o destinos externos. El proceso de prueba ejecuta los rechazos esperados en procesos hijos y limpia su `LASTEXITCODE` para que el workflow no herede falsamente un código de error. [Windows launcher #47049934659](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47049934659): **success**.
+2. **CLI Common Voice individual:** `parseOptions()` y `importCommonVoice()` bloquean la raíz y subcarpetas versionadas, incluso cuando se entrega manualmente un objeto de opciones para saltarse el parser.
+3. **Resolución física:** antes de crear archivos el importador resuelve el destino físico de la ruta, subiendo hasta el ancestro existente más cercano. También rechaza destinos externos cuyo symlink acaba apuntando a una carpeta versionada del repositorio. La prueba de symlink es el test 348 y terminó `ok`.
+
+**Validación del commit `36f8b05e57c674ac0fe40c194a2622e2579a9b53`:**
+- [Area 1 runtime and corpus preparation #47050213218](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47050213218): **success**, type-check/build y **1.887/1.887 pruebas PASS**, 0 fallos; auditoría de los 30 paquetes propios, muestras originales y preflight también pasaron.
+- [Area 1 Common Voice batch intake #47050213037](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47050213037): **success**. Suite del importador individual **27/27** y suite batch **7/7**; ambos CLIs verificados.
+- [Cross-area contract integration #47050213303](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47050213303): **success**. Builds de las tres áreas, auditoría de los 30 idiomas, ingestión de recursos, suites de Área 1/2/3, QA 30 idiomas/97 variantes y pruebas reales de integración.
+- [Windows private corpus launcher #47049934659](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47049934659): **success**. El test de PowerShell rechazó la raíz del repositorio y la subcarpeta no privada antes de cualquier llamada a npm o importación Common Voice.
+
+**Contabilidad y persistencia:** DATA-167 sigue siendo la última captura Tatoeba real verificada: 115.414 filas, 30/30, 0 errores, 0 incidencias, 115.414 leídas y usadas por el perfil estadístico; esos archivos siguen en `RUNNER_TEMP`. El contador Common Voice realmente importado sigue en cero hasta la descarga/importación local de los paquetes oficiales Tamil/Urdu. Este guard de rutas reduce el riesgo de escribir dentro de Git, pero no copia automáticamente corpus temporal de CI al PC del propietario.

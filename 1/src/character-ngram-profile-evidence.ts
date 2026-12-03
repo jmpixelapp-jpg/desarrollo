@@ -293,7 +293,7 @@ function validateProfile(
     actualSha256 = preverifiedJson.sha256;
   } else {
     let serialized: string;
-    try { serialized = JSON.stringify(value, null, 2) + "\\n"; }
+    try { serialized = JSON.stringify(value, null, 2) + "\n"; }
     catch { return fail("invalid-profile-json", "El perfil no se puede serializar como JSON determinista."); }
     if (new TextEncoder().encode(serialized).byteLength > maximumJsonBytes) {
       return fail("profile-size-exceeded", "El perfil supera el presupuesto de bytes admitido.");

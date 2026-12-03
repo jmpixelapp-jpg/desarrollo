@@ -11,7 +11,12 @@
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { loadSourceRegistry, parseOptions as parseTatoebaOptions, runAcquisition } from "./acquire-tatoeba-corpus.mjs";
+import {
+  assertPrivateOutputDirectoryPhysical,
+  loadSourceRegistry,
+  parseOptions as parseTatoebaOptions,
+  runAcquisition
+} from "./acquire-tatoeba-corpus.mjs";
 import { auditTatoebaCorpus } from "./audit-tatoeba-corpus.mjs";
 import { prepareExternalTrainingManifest } from "./prepare-external-training-manifest.mjs";
 import { consumeExternalTrainingRecords } from "./read-external-training-manifest.mjs";
@@ -257,9 +262,14 @@ export async function preparePrivateExternalTrainingData(options, dependencies =
     };
   }
 
-  await mkdir(options.outputRoot, { recursive: true });
-  await mkdir(options.tatoebaDirectory, { recursive: true });
-  await mkdir(options.manifestDirectory, { recursive: true });
+  await assertPrivateOutputDirectoryPhysical(options.outputRoot);
+  await mkdir(options.outputRoot, { recursive: true, mode: 0o700 });
+  await assertPrivateOutputDirectoryPhysical(options.outputRoot);
+  await assertPrivateOutputDirectoryPhysical(options.tatoebaDirectory);
+  await mkdir(options.tatoebaDirectory, { recursive: true, mode: 0o700 });
+  await assertPrivateOutputDirectoryPhysical(options.manifestDirectory);
+  await mkdir(options.manifestDirectory, { recursive: true, mode: 0o700 });
+  await assertPrivateOutputDirectoryPhysical(options.manifestDirectory);
   // The Common Voice directory may already contain a locally imported corpus.
   // Its absence is a valid no-corpus-found state and does not block Tatoeba.
   let acquisition;

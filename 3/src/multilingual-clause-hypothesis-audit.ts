@@ -9,6 +9,8 @@ export interface ClauseHypothesisGroup {
  readonly relationIds:readonly string[];readonly relationTypes:readonly ClauseRelationType[];
  readonly evidenceSpans:readonly Readonly<{start:number;end:number;excerpt:string}>[];
  readonly annotationOrigins:readonly ("human-authored"|"synthetic-test")[];
+ readonly humanAuthoredRelationCount:number;readonly syntheticRelationCount:number;
+ readonly distinctEvidenceSpanCount:number;
  readonly status:"single-label"|"repeated-same-label"|"competing-labels";
 }
 export interface ClauseDirectionConflict {
@@ -63,7 +65,10 @@ export function auditMultilingualClauseHypotheses(input:{
   for(const edge of edges){if(edge.annotationOrigin==="human-authored")humanAuthoredRelations++;else syntheticRelations++;}
   groups.push(Object.freeze({headPropositionId:edges[0]!.headPropositionId,dependentPropositionId:edges[0]!.dependentPropositionId,
    relationIds:Object.freeze(edges.map(edge=>edge.relationId)),relationTypes:Object.freeze(relationTypes),
-   evidenceSpans:Object.freeze(evidenceSpans),annotationOrigins:Object.freeze(annotationOrigins),status}));
+   evidenceSpans:Object.freeze(evidenceSpans),annotationOrigins:Object.freeze(annotationOrigins),
+   humanAuthoredRelationCount:edges.filter(edge=>edge.annotationOrigin==="human-authored").length,
+   syntheticRelationCount:edges.filter(edge=>edge.annotationOrigin==="synthetic-test").length,
+   distinctEvidenceSpanCount:evidenceSpans.length,status}));
  }
  groups.sort((a,b)=>a.headPropositionId.localeCompare(b.headPropositionId)||a.dependentPropositionId.localeCompare(b.dependentPropositionId));
  const directionConflicts:ClauseDirectionConflict[]=[];

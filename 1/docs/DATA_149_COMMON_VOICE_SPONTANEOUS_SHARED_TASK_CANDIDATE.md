@@ -13,6 +13,8 @@
 - Licencia declarada: CC0-1.0.
 - Tamaño indicado por Data Collective: 4,30 GB.
 - Contenido: particiones train y dev para 21 códigos de idioma; no incluye el test de la competición.
+- Ficha oficial del bundle: https://mozilladatacollective.com/datasets/cmfzu8u8wa555eq8onrk334h4
+- Ficha oficial individual `el-CY`: https://datacollective.mozillafoundation.org/datasets/cmflnuzz3xq2ok28b4o1ojacv
 - Restricciones: no re-alojar ni redistribuir el dataset y no intentar identificar a los hablantes.
 
 ## Relevancia para los 30 idiomas
@@ -31,8 +33,8 @@ El paquete también contiene `sco` (Scots), pero no se asigna automáticamente a
 
 Las fichas individuales de la release posterior no son intercambiables con el bundle Shared Task de 2025. En la revisión de ejemplo:
 
-- `zh-CN`: 1 clip, 0 transcripciones validadas y 0 registros en train.
-- `fr`: 688 clips, 196 transcripciones validadas, pero 0 registros asignados a train/dev/test (todo aparece sin asignar).
+- `zh-CN`: [ficha oficial](https://mozilladatacollective.com/datasets/cmu60so4600hto107mg006pl7), 1 clip, 0 transcripciones validadas y 0 registros en train.
+- `fr`: [ficha oficial](https://mozilladatacollective.com/datasets/cmu5z135s00ginq072mliz1as), 688 clips, 196 transcripciones validadas, pero 0 registros asignados a train/dev/test (todo aparece sin asignar).
 
 Por eso no se deben importar esas fichas individuales solo por tener CC0 o transcripciones de muestra. Se exige un split de entrenamiento real y una auditoría de validación por registro. La existencia de la release Spontaneous Speech 5.0, por sí sola, no convierte esos paquetes en datos de entrenamiento disponibles.
 

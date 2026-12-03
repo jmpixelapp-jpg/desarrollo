@@ -76,6 +76,7 @@ interface Parsed {
   readonly text: string; readonly granularity: LanguageSegmentationGranularity; readonly languageTag: string;
   readonly scopes: readonly Scope[]; readonly maxSegments: number;
   readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
+  readonly approvedLexiconVariants?: ReadonlySet<string>;
 }
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const isInt = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v);
@@ -384,11 +385,13 @@ function parseInput(value: unknown): Parsed | LanguageSegmentationFailure {
   }
   const approvedLexiconEntries = parseApprovedLexiconEntries(value.approvedLexiconEntries, scopes, granularity);
   if (approvedLexiconEntries !== undefined && "status" in approvedLexiconEntries) return approvedLexiconEntries;
+  const approvedLexiconVariants = approvedLexiconEntries === undefined ? undefined :
+    new Set(approvedLexiconEntries.map(entry => entry.variantTag));
   return {
     projectId, documentId, revision, blockId, startUtf16, endUtf16,
     ...(docLength === undefined ? {} : { documentTextLengthUtf16: docLength }),
     text, granularity, languageTag, scopes: Object.freeze(scopes), maxSegments,
-    ...(approvedLexiconEntries === undefined ? {} : { approvedLexiconEntries })
+    ...(approvedLexiconEntries === undefined ? {} : { approvedLexiconEntries, approvedLexiconVariants })
   };
 }
 function kindOf(text: string, wordLike: boolean | undefined, granularity: LanguageSegmentationGranularity): LanguageSegmentKind {
@@ -621,7 +624,7 @@ interface ApprovedWordTrieNode {
   terminal: boolean;
 }
 
-const APPROVED_WORD_TRIE_CACHE = new WeakMap<readonly LanguageLexiconJsonlEntry[], ApprovedWordTrieNode>();
+const APPROVED_WORD_TRIE_CACHE = new WeakMap<readonly LanguageLexiconJsonlEntry[], Map<string, ApprovedWordTrieNode>>();
 
 /**
  * Greedy longest-match segmentation over approved lemmas. Unknown letter runs
@@ -632,17 +635,20 @@ function projectApprovedLexiconWordCandidates(
   text: string,
   graphemeBoundaries: readonly number[],
   numericSeparators: ReadonlySet<string>,
-  entries: readonly LanguageLexiconJsonlEntry[]
+  entries: readonly LanguageLexiconJsonlEntry[],
+  variantTag: string
 ): { readonly candidates: readonly LocalSegmentCandidate[]; readonly hasUnclassifiedLexicalRuns: boolean } {
   const clusters: string[] = [];
   for (let index = 0; index + 1 < graphemeBoundaries.length; index++) {
     clusters.push(text.slice(graphemeBoundaries[index]!, graphemeBoundaries[index + 1]!));
   }
 
-  let root = APPROVED_WORD_TRIE_CACHE.get(entries);
+  const triesByVariant = APPROVED_WORD_TRIE_CACHE.get(entries) ?? new Map<string, ApprovedWordTrieNode>();
+  let root = triesByVariant.get(variantTag);
   if (root === undefined) {
     root = { children: new Map(), terminal: false };
     for (const entry of entries) {
+      if (entry.variantTag !== variantTag) continue;
       const normalized = entry.lemma.normalize("NFC");
       const segmentation = segmentExtendedGraphemes(normalized, 512);
       if (segmentation === null) continue;
@@ -664,7 +670,8 @@ function projectApprovedLexiconWordCandidates(
       }
       node.terminal = true;
     }
-    APPROVED_WORD_TRIE_CACHE.set(entries, root);
+    triesByVariant.set(variantTag, root);
+    APPROVED_WORD_TRIE_CACHE.set(entries, triesByVariant);
   }
 
   const normalizedClusters = clusters.map(cluster => cluster.normalize("NFC"));
@@ -849,14 +856,11 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
       return fail("rejected", "unsupported-language-tag", "El locale dejó de resolver dentro del catálogo.", parsed.granularity, scope.languageTag);
     }
     const resolvedBaseLanguage = resolution?.status === "catalogued" ? resolution.baseLanguage : null;
-    const approvedEntriesForScope = resolvedBaseLanguage === null ? [] :
-      (parsed.approvedLexiconEntries ?? []).filter(entry =>
-        entry.languageTag === resolvedBaseLanguage && entry.variantTag === scope.languageTag
-      );
+    const hasApprovedLexiconForScope = parsed.approvedLexiconVariants?.has(scope.languageTag) ?? false;
     const usesProjectGraphemeEngine = parsed.granularity === "grapheme";
     const usesProjectLexiconWordEngine = parsed.granularity === "word" &&
       resolvedBaseLanguage !== null && HOST_WORD_SEGMENTATION_BASES.has(resolvedBaseLanguage) &&
-      approvedEntriesForScope.length > 0;
+      hasApprovedLexiconForScope;
     const usesProjectWhitespaceWordEngine = parsed.granularity === "word" &&
       resolvedBaseLanguage !== null && !HOST_WORD_SEGMENTATION_BASES.has(resolvedBaseLanguage);
     const usesProjectWordEngine = usesProjectLexiconWordEngine || usesProjectWhitespaceWordEngine;
@@ -910,7 +914,8 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
           .map((boundary) => boundary - scope.localStart);
         if (usesProjectLexiconWordEngine) {
           const dictionaryResult = projectApprovedLexiconWordCandidates(
-            slice, localGraphemeBoundaries, numericSeparators, approvedEntriesForScope
+            slice, localGraphemeBoundaries, numericSeparators,
+            parsed.approvedLexiconEntries ?? [], scope.languageTag
           );
           candidates = dictionaryResult.candidates;
           if (dictionaryResult.hasUnclassifiedLexicalRuns) {

@@ -221,8 +221,8 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.14.0");
- assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation-and-modal-candidates");
+ assert.equal(r.version,"0.15.0");
+ assert.equal(r.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-english-perfect-auxiliary-disambiguation-expanded-portuguese-modal-inflections-and-french-ne-pas-negation-and-modal-candidates-and-coordinated-clause-candidates");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
  const r=interpretMultilingualText(snap("Ana no puede venir."));
@@ -552,4 +552,46 @@ test("recognizes French negation with a modal but leaves modal scope unresolved"
  assert.equal(r.propositionCandidates[0].predicateKind,"modal-infinitive-candidate");
  assert.equal(r.propositionCandidates[0].polarity,"negative");
  assert.equal(r.propositionCandidates[0].modalityEvidence.excerpt,"peut");
+});
+
+
+test("segments coordinated Spanish clauses and keeps negation local to the first clause",()=>{
+ const text="Ana no viene y Pedro trabaja.";
+ const r=interpretMultilingualText(snap(text,"es"));
+ assert.equal(r.propositionCandidates.length,2);
+ const [first,second]=r.propositionCandidates;
+ assert.equal(first.sentenceEvidence.excerpt,"Ana no viene");
+ assert.equal(first.predicateEvidence.excerpt,"viene");
+ assert.equal(first.polarity,"negative");
+ assert.equal(first.negationEvidence.excerpt,"no");
+ assert.equal(second.sentenceEvidence.excerpt,"Pedro trabaja.");
+ assert.equal(second.predicateEvidence.excerpt,"trabaja");
+ assert.equal(second.polarity,"unresolved");
+ assert.equal("negationEvidence" in second,false);
+ assert.equal(r.counts.ambiguousPropositions,0);
+});
+
+test("segments coordinated Portuguese and French clauses with source-exact spans",()=>{
+ const pt="João não chegou e Maria trabalha.";
+ const pr=interpretMultilingualText(snap(pt,"pt"));
+ assert.equal(pr.propositionCandidates.length,2);
+ assert.equal(pr.propositionCandidates[0].sentenceEvidence.excerpt,"João não chegou");
+ assert.equal(pr.propositionCandidates[0].polarity,"negative");
+ assert.equal(pr.propositionCandidates[1].sentenceEvidence.excerpt,"Maria trabalha.");
+ const fr="Elle ne vient pas et Marie travaille.";
+ const frReport=interpretMultilingualText(snap(fr,"fr"));
+ assert.equal(frReport.propositionCandidates.length,2);
+ assert.equal(frReport.propositionCandidates[0].sentenceEvidence.excerpt,"Elle ne vient pas");
+ assert.equal(frReport.propositionCandidates[0].polarity,"negative");
+ assert.equal(frReport.propositionCandidates[1].sentenceEvidence.excerpt,"Marie travaille.");
+ for(const p of [...pr.propositionCandidates,...frReport.propositionCandidates]){
+  assert.equal(p.sentenceEvidence.excerpt.length,p.sentenceEvidence.end-p.sentenceEvidence.start);
+ }
+});
+
+test("does not split on a coordinator unless listed predicates occur on both sides",()=>{
+ const r=interpretMultilingualText(snap("Ana viene y canta."));
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].status,"candidate");
+ assert.equal(r.propositionCandidates[0].sentenceEvidence.excerpt,"Ana viene y canta.");
 });

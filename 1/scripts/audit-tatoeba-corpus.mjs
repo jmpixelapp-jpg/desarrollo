@@ -146,6 +146,11 @@ export async function auditTatoebaCorpus(options = {}, dependencies = {}) {
   if (summary?.purpose !== "model-training-only" || summary?.split !== "train-only") {
     issues.push(issue("summary-purpose", summaryName, 0, "El resumen no es train-only."));
   }
+  if (summary?.status === "partial-with-errors" ||
+      (Array.isArray(summary?.partialFiles) && summary.partialFiles.length > 0) ||
+      (Number.isInteger(summary?.partialRecords) && summary.partialRecords > 0)) {
+    issues.push(issue("incomplete-acquisition", summaryName, 0, "El lote contiene checkpoints parciales y no puede auditarse como corpus completo."));
+  }
   if (!Array.isArray(summary.files)) {
     issues.push(issue("summary-files", summaryName, 0, "El resumen no contiene la lista de archivos."));
   }

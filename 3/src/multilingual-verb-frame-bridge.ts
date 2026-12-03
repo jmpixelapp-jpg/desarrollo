@@ -33,7 +33,7 @@ export function bridgeMultilingualVerbalCandidatesToFrames(input:{readonly snaps
     annotationOrigin:annotation.annotationOrigin,status:"annotation-alignment-only-not-predicate-validation"}));
   }
  }
- links.sort((a,b)=>a.candidateEvidence.start-b.candidateEvidence.start||a.annotationId.localeCompare(b.annotationId)||a.candidateId.localeCompare(b.candidateId));
+ links.sort((a,b)=>a.candidateEvidence.start-b.candidateEvidence.start||(a.annotationId<b.annotationId?-1:a.annotationId>b.annotationId?1:0)||(a.candidateId<b.candidateId?-1:a.candidateId>b.candidateId?1:0));
  const exact=links.filter(x=>x.match==="exact-span").length;
  return Object.freeze({version:MULTILINGUAL_VERB_FRAME_BRIDGE_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language:snapshot.language,
   links:Object.freeze(links),unmatchedCandidateIds:Object.freeze(candidates.filter(c=>!matchedCandidates.has(c.candidateId)).map(c=>c.candidateId)),

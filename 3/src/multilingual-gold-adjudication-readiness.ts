@@ -8,6 +8,7 @@ export interface GoldAdjudicationReadinessItem {
  readonly task:MultilingualGoldDisagreementReport["reviewUnits"][number]["task"];
  readonly spanStartUtf16:number;readonly spanEndUtf16:number;
  readonly annotationIds:readonly string[];readonly annotatorReferences:readonly string[];readonly observedLabels:readonly string[];
+ readonly conflictingAnnotatorReferences:readonly string[];readonly hasWithinAnnotatorLabelConflict:boolean;
  readonly agreementState:GoldAnnotationAgreementState;readonly nextStep:GoldAdjudicationNextStep;
 }
 function nonEmpty(value:unknown):value is string{return typeof value==="string"&&value.length>0&&value.trim()===value;}
@@ -31,6 +32,9 @@ export function buildMultilingualGoldAdjudicationReadinessQueue(input:{readonly 
    !uniqueNonEmpty(unit.annotationIds)||unit.annotationIds.length===0||
    !uniqueNonEmpty(unit.annotatorReferences)||unit.annotatorReferences.length===0||
    !uniqueNonEmpty(unit.labels)||unit.labels.length===0||
+   !uniqueNonEmpty(unit.conflictingAnnotatorReferences)||typeof unit.hasWithinAnnotatorLabelConflict!=="boolean"||
+   unit.conflictingAnnotatorReferences.some(reference=>!unit.annotatorReferences.includes(reference))||
+   unit.hasWithinAnnotatorLabelConflict!==(unit.conflictingAnnotatorReferences.length>0)||
    !["insufficient-independent-judgments","reviewer-agreement","reviewer-disagreement"].includes(unit.agreementState)||
    !Number.isSafeInteger(unit.spanStartUtf16)||!Number.isSafeInteger(unit.spanEndUtf16)||unit.spanStartUtf16<0||unit.spanEndUtf16<=unit.spanStartUtf16)
    throw new TypeError("Unidad de revisión incompleta o inválida.");
@@ -48,7 +52,8 @@ export function buildMultilingualGoldAdjudicationReadinessQueue(input:{readonly 
   return Object.freeze({reviewUnitId:unit.reviewUnitId,recordId:unit.recordId,language:unit.language,variantTag:unit.variantTag,
    task:unit.task,spanStartUtf16:unit.spanStartUtf16,spanEndUtf16:unit.spanEndUtf16,
    annotationIds:Object.freeze([...unit.annotationIds]),annotatorReferences:Object.freeze([...unit.annotatorReferences]),
-   observedLabels:Object.freeze([...unit.labels]),agreementState:state,nextStep});
+   observedLabels:Object.freeze([...unit.labels]),conflictingAnnotatorReferences:Object.freeze([...unit.conflictingAnnotatorReferences]),
+   hasWithinAnnotatorLabelConflict:unit.hasWithinAnnotatorLabelConflict,agreementState:state,nextStep});
  }).sort((a,b)=>a.recordId.localeCompare(b.recordId)||a.reviewUnitId.localeCompare(b.reviewUnitId)||a.spanStartUtf16-b.spanStartUtf16);
  return Object.freeze({version:MULTILINGUAL_GOLD_ADJUDICATION_READINESS_VERSION,items:Object.freeze(items),
   counts:Object.freeze({items:items.length,collectIndependentJudgment:collect,humanAdjudicationRequired:adjudicate,reviewerAgreement:agreement,reviewerDisagreement:disagreement}),

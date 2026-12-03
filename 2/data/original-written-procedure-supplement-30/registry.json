@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "AREA2-DATA94-ORIGINAL-PROCEDURE-SUPPLEMENT",
+  "createdAt": "2026-12-02",
+  "languageCount": 30,
+  "documentCount": 97,
+  "baseDocumentCount": 30,
+  "regionalVariantDocumentCount": 67,
+  "variantCount": 97,
+  "documentsPerTag": 1,
+  "genreFamily": "literary-corpus",
+  "baseGenre": "original-procedure-card-1",
+  "regionalGenre": "original-variant-procedure-card-1",
+  "composition": "97 independently composed two-paragraph procedural cards, one for each of 30 base languages and 67 regional variant tags. Each was written directly for its target tag without a shared translation source.",
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "creatorReference": "assistant:openai-gpt-6",
+    "origin": "project-created",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold",
+    "productIntakeEligible": false
+  },
+  "validation": {
+    "uniqueDocumentIds": true,
+    "uniqueSourceIds": true,
+    "uniqueTexts": true,
+    "exactTagCoverage": true,
+    "twoParagraphsPerDocument": true,
+    "duplicateCheckAgainstData30": true,
+    "duplicateCheckAgainstData92": true,
+    "duplicateCheckAgainstData93": true,
+    "fullAcquireSourceTextPassRequired": true,
+    "sourceTextAndSurfacesExcludedFromReport": true
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started",
+  "corpusFiles": [
+    "data/original-written-procedure-supplement-30/written-procedure-supplement-30-data94.jsonl"
+  ],
+  "corpusShardCount": 1
+}

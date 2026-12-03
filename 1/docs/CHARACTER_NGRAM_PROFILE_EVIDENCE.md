@@ -43,7 +43,7 @@ const evidence = scoreCharacterNgramProfileJsonEvidence({
 
 - Por defecto puntúa hasta 256 Ki unidades UTF-16 y 16.384 ventanas por orden. El máximo configurable de texto es 1 Mi unidad UTF-16 y el de ventanas, 65.536 por orden.
 - Cuando el texto excede el presupuesto de ventanas, usa muestreo uniforme determinista y devuelve `status: "partial"`; la muestra no se presenta como medición completa.
-- La normalización usa NFC y `toLocaleLowerCase(languageBase)\), igual que el entrenador. Los datos de mayúsculas/minúsculas pueden depender del host. El resultado expone Node/ICU/Unicode del entrenamiento y advierte que la paridad Node/browser/Android WebView/Electron no está certificada.
+- La normalización usa `normalizeUnicodeCanonical` + `foldUnicodeCase` con UCD 18.0.0, igual que el entrenador. No depende de `toLocaleLowerCase`, ICU ni CLDR para transformar el texto; `normalizationRuntime` se conserva solo como metadato del host de entrenamiento.\), igual que el entrenador. Los datos de mayúsculas/minúsculas pueden depender del host. El resultado expone Node/ICU/Unicode del entrenamiento y advierte que la paridad Node/browser/Android WebView/Electron no está certificada.
 - El perfil debe mantenerse privado. El SHA-256 permite comprobar integridad, no convierte el perfil en público ni elimina la obligación de controlar permisos y rutas.
 - La evaluación holdout del mismo manifiesto de entrenamiento no es gold independiente; la API marca expresamente `independentGoldValidation: false` y `calibrated: false`.
 

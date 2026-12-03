@@ -15,7 +15,7 @@ import type {
 
 export const LANGUAGE_EVIDENCE_SCHEMA_VERSION = "1.1.0" as const;
 export const LANGUAGE_EVIDENCE_OPERATION = "collect-language-evidence-candidates" as const;
-export const MAX_LANGUAGE_EVIDENCE_TEXT_UNITS = 256 * 1024;
+export const MAX_LANGUAGE_EVIDENCE_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_EVIDENCE_TOKENS = 16_384;
 export const MAX_LANGUAGE_EVIDENCE_TOKENS = 32_768;
 export const DEFAULT_LANGUAGE_EVIDENCE_SPANS = 16;

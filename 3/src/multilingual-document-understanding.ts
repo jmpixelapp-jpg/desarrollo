@@ -365,7 +365,7 @@ export function understandMultilingualDocument(
     causalFragments,
     dialogueSpeakers,
     dialogueReferenceContext,
-    ...(interpretationLedger ? { interpretationLedger, annotationCompletionQueue } : {}),
+    ...(interpretationLedger !== undefined && annotationCompletionQueue !== undefined ? { interpretationLedger, annotationCompletionQueue } : {}),
     eventLikeSentences: Object.freeze(eventLikeSentences),
     narrativeCueCounts: Object.freeze({
       causal: countCue("causal"),

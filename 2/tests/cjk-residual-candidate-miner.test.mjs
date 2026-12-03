@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {mineCjkResidualNgramCandidates,stableDocumentBucket,isCjkNgramCandidateAllowed,isCjkWholeWordCandidateAllowed,buildCjkWordBoundaryCandidates,buildCjkWordBoundaryCandidateSpans,buildCjkResidualWholeWordCandidates,runCjkResidualMiner} from "../scripts/mine-cjk-residual-candidates.mjs";
+import { buildCjkResidualCandidateReviewQueue } from "../scripts/build-cjk-residual-review-queue.mjs";
 
 test("la partición documental SHA-256 es determinista",()=>{
  assert.equal(stableDocumentBucket("doc-cjk-17"),stableDocumentBucket("doc-cjk-17"));
@@ -118,6 +119,25 @@ test("el minero integra DATA-103/104/105/107 y conserva los 415 documentos CJK s
  assert.equal(report.languages.find(item=>item.language==="th").documents,66);
  assert.equal(report.policy.automaticLexiconInsertion,false);
  assert.equal(report.policy.candidateMustAlignWithSourceWordBoundaries,true);
+ const queue=buildCjkResidualCandidateReviewQueue(report);
+ assert.equal(queue.sourceDocumentCount,415);
+ assert.equal(queue.summary.eligibleNgramCandidatesByChannel,43);
+ assert.equal(queue.summary.eligibleIcuWholeWordCandidatesByChannel,179);
+ assert.ok(queue.summary.crossChannelOverlaps>0);
+ assert.equal(queue.policy.automaticLexiconInsertion,false);
+ assert.equal(queue.policy.approvedLexiconInsertions,0);
+ assert.equal(queue.policy.phase2Interpretation,"blocked");
+ const chineseLibrary=queue.languages.find(item=>item.language==="zh").candidates
+  .find(item=>item.surface==="圖書館");
+ assert.ok(chineseLibrary);
+ assert.deepEqual(chineseLibrary.channels,["exactBoundaryNgram","icuWholeWord"]);
+ assert.equal(chineseLibrary.channelOverlap,true);
+ assert.equal(chineseLibrary.exactBoundaryNgram.holdoutDocuments,6);
+ assert.equal(chineseLibrary.icuWholeWord.holdoutDocuments,6);
+ const serializedQueue=JSON.stringify(queue);
+ assert.equal(Object.hasOwn(queue,"sourceFiles"),false);
+ assert.equal(serializedQueue.includes("written-cjk-residual-supplement-30-data101.jsonl"),false);
+ assert.equal(serializedQueue.includes('"documentId"'),false);
  assert.ok(report.languages.every(item=>item.eligibleCandidateCount>0));
  assert.ok(report.languages.every(item=>item.eligibleWholeWordCandidateCount>0));
  assert.ok(report.languages.every(item=>item.wholeWordCandidates.every(candidate=>

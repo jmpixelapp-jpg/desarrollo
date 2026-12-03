@@ -1,3 +1,15 @@
+# Prioridad operativa — DATA-30, DATA-103 y DATA-104 (3 de diciembre de 2026)
+
+1. Mantener adquisición real de escritos en 30 idiomas y 97 tags, en 2/.
+2. DATA-103 ya validado en CI: 30/30 completos, 0 parciales, 0 mismatch; 21.026 codepoints, 20.077 grafemas, 7.058 unidades.
+3. DATA-104 agrega un escrito original por cada uno de los 67 tags regionales; preflight 67/67 únicos, tres párrafos. Ejecutar el preparador y validar todos los tags con acquireSourceText.
+4. Validar el minero con DATA-103 y DATA-104: 399 documentos CJK (273 zh, 63 ja, 63 th); holdout por documento y ninguna inserción automática al léxico.
+5. Mantener Tatoeba CC0 separado: 86.952 registros, 20 idiomas con datos, cinco perfiles con volumen suficiente; Common Voice requiere archivos CC0 locales de MCD.
+6. No declarar fin de fase ni elevar gates por textos asistidos por IA o métricas de adquisición de superficie.
+
+PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95
+
+---
 # Prioridad operativa — cierre DATA-30 (3 de diciembre de 2026)
 
 1. Mantener adquisición ejecutable de escritos en 30 idiomas y 97 tags.

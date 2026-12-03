@@ -1,3 +1,18 @@
+# OBS-MIX-01 — extracción de mezcla de escrituras por unidad (3 de diciembre de 2026)
+
+## Entrega técnica
+- Añadido `mixedScriptUnits` a la salida del observador de superficie 0.7.2.
+- Cada resultado conserva ordinal/tipo de unidad, span UTF-16, excerpt literal, scripts en orden, recuento por escritura y transiciones.
+- Se ignoran puntuación, espacios, números, símbolos y marcas heredadas; la salida no decide si la mezcla es préstamo, cita, transliteración o cambio de idioma.
+- Pruebas añadidas para Latin+Han con marca combinante/offsets y para escrituras distintas en palabras separadas.
+
+## Estado y continuación
+- Código y regresiones publicados en `area2/data108-mixed-script-unit-observations`; validar con CI antes de integrar.
+- No se ha añadido texto al corpus ni se cambia DATA-30, RUNTIME-30, G-DATA-30 o G-EXTRACT-30.
+- Siguiente: revisar resultado CI; después continuar la siguiente brecha ejecutable de adquisición por idioma/variante, priorizando las señales RTL, CJK, índicas y texto mixto según evidencia, sin abrir interpretación.
+
+---
+
 # DATA-105 — adquisición medida y frentes paralelos (3 de diciembre de 2026)
 
 ## Resultado verificable

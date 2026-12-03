@@ -464,3 +464,34 @@ test("rechaza overflow de offsets absolutos antes de emitir spans de puntuación
   assert.equal(emptyAtSafeEdge.source.endUtf16, Number.MAX_SAFE_INTEGER);
   assert.equal(emptyAtSafeEdge.signals.length, 0);
 });
+
+
+test("el analizador de puntuación contiene getters y proxies hostiles", () => {
+  const input = {
+    projectId: "p",
+    documentId: "d",
+    revision: 1,
+    blockId: "b",
+    startUtf16: 0,
+    text: "A sentence.",
+    languageTag: "en"
+  };
+  Object.defineProperty(input, "text", {
+    enumerable: true,
+    get() { throw new Error("private text getter"); }
+  });
+  const getterResult = analyzeLanguagePunctuation(input);
+  assert.equal(getterResult.status, "rejected");
+  assert.equal(getterResult.error.code, "invalid-input");
+  assert.equal(getterResult.error.message.includes("private text getter"), false);
+
+  const proxy = new Proxy({}, {
+    get(_target, property) {
+      if (property === "projectId") throw new Error("punctuation proxy trap");
+      return undefined;
+    }
+  });
+  const proxyResult = analyzeLanguagePunctuation(proxy);
+  assert.equal(proxyResult.status, "rejected");
+  assert.equal(proxyResult.error.code, "invalid-input");
+});

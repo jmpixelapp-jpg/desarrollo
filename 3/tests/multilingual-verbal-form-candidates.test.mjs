@@ -64,3 +64,21 @@ test("uses full Unicode code points when checking word boundaries",()=>{
  assert.equal(matches.length,1);
  assert.equal(matches[0].evidence.start,18);
 });
+
+
+test("prefers the longest listed form at one start without losing adjacent matches",()=>{
+ const spanish=snap("es","estar y es; fueron y fue.");
+ const report=scanMultilingualVerbalFormCandidates(spanish);
+ const copulas=report.candidates.filter(candidate=>candidate.formClass==="copula");
+ assert.deepEqual(copulas.map(candidate=>candidate.lexeme),["estar","es","fueron","fue"]);
+ for(const candidate of copulas){
+  assert.equal(spanish.text.slice(candidate.evidence.start,candidate.evidence.end),candidate.lexeme);
+ }
+});
+
+test("retains overlapping start positions in scripts without whitespace boundaries",()=>{
+ const chinese=snap("zh","去去学校");
+ const report=scanMultilingualVerbalFormCandidates(chinese);
+ const matches=report.candidates.filter(candidate=>candidate.lexeme==="去");
+ assert.deepEqual(matches.map(candidate=>candidate.evidence.start),[0,1]);
+});

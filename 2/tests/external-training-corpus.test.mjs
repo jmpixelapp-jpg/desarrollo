@@ -197,6 +197,15 @@ test("Common Voice TSV imports only sentence and drops speaker/audio/demographic
   assert.equal(Object.hasOwn(rows[0], "client_id"), false);
   assert.equal(Object.hasOwn(rows[0], "path"), false);
   assert.equal(Object.hasOwn(rows[0], "age"), false);
+  const prepared = prepareExternalTrainingRecords(rows, {
+    datasetId: "mozilla-common-voice", datasetVersion: "v27.0", catalog
+  });
+  const coverage = buildExternalTargetCoverage(prepared.accepted, catalog);
+  assert.deepEqual(coverage.presentLanguages, ["en"]);
+  assert.deepEqual(coverage.presentTargetTags, ["en", "en-US"]);
+  assert.deepEqual(coverage.presentRegionalTargetTags, ["en-US"]);
+  assert.deepEqual(coverage.missingRegionalTargetTags, []);
+  assert.equal(coverage.regionalTagsInferred, false);
 });
 
 test("rejects unknown rights, missing source URL and likely direct identifiers", () => {

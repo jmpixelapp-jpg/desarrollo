@@ -145,3 +145,12 @@ Límites explícitos: esta regla no resuelve subordinadas, elipsis de sujeto, co
 La ejecución `47077115125` sobre el commit `cae797ecf0798f763cffb65b2476bde725cf5bca` terminó con `success`. Pasaron la compilación y pruebas de las Áreas 1, 2 y 3, el análisis de las 90 muestras originales y las pruebas de integración transversal. La documentación de este resultado no convierte las 90 muestras sintéticas en corpus empírico ni amplía por sí sola los idiomas con análisis sintáctico.
 
 Se amplió después la batería de regresión para conjunciones adversativas en inglés, español, portugués y francés, y para una secuencia española de tres cláusulas con negación local. Esta extensión de pruebas requiere su propia ejecución CI; no se atribuye todavía a la validación anterior.
+
+
+## Quinta tanda de implementación — subordinadas pospuestas (0.16.0)
+
+Se añadió una primera segmentación de subordinadas pospuestas para inglés, español, portugués y francés. La regla solo divide cuando un conector subordinante explícitamente enumerado aparece entre candidatos predicativos reconocidos a ambos lados. Cada candidato posterior expone `clauseRelation: subordinate` y `connectiveEvidence` con offsets exactos; el primer segmento conserva `independent`. Los conectores incluidos en esta tanda son `because/although/if/since`, `porque/aunque/si`, `porque/embora/se` y `quand/lorsque/si`.
+
+Se incorporaron pruebas para los cuatro idiomas, para negación dentro de la subordinada sin filtrarla a la principal y para abstención cuando falta un candidato predicativo en uno de los lados. El contrato sube a `0.16.0`.
+
+Límites: solo se cubren subordinadas pospuestas con conectores de una palabra de los inventarios; no se resuelven subordinadas antepuestas, conectores pluriverbales (`parce que`, `bien que`), relativas, interrogativas indirectas, adjuntos no finitos, ni el alcance semántico de la relación. `clauseRelation` identifica la señal léxica, no el significado causal, condicional o concesivo completo.

@@ -132,6 +132,7 @@ test("orchestrator composes cross-document character continuity from explicit ed
     link.eventEvidence.documentId===item.documentId&&link.mentionEvidence.documentId===item.documentId
   )));
   assert.ok(report.continuityEventLinks.every(item=>item.report.links.every(link=>link.semanticRole==="not-assessed")));
+  assert.ok(report.continuityEventLinks.every(item=>item.report.links.every(link=>link.annotationOrigin==="unspecified")));
 });
 
 test("orchestrator rejects cross-document continuity sequences that omit the current snapshot",()=>{

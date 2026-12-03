@@ -72,7 +72,22 @@ export async function auditCommonVoiceCorpus(options = {}) {
     path.join(PROJECT_DIRECTORY, "data", "external-corpus", "common-voice-v27-availability.json"),
     "utf8"
   ));
-  const officialPackages = new Map((officialCatalog.packages ?? []).map((item) => [item.languageBase, item]));
+  if (!officialCatalog || officialCatalog.schemaVersion !== "common-voice-package-availability/1.0.0" ||
+      officialCatalog.release !== "27.0" || officialCatalog.license !== "CC0-1.0" ||
+      !Array.isArray(officialCatalog.packages) ||
+      officialCatalog.verifiedPackageMatchCount !== officialCatalog.packages.length) {
+    throw new Error("El catálogo local Common Voice no cumple el contrato oficial.");
+  }
+  const officialPackages = new Map();
+  for (const item of officialCatalog.packages) {
+    if (!item || typeof item.languageBase !== "string" || !/^[a-z]{2,3}$/u.test(item.languageBase) ||
+        item.locale !== item.languageBase || !/^[a-z0-9]{25}$/u.test(item.datasetId ?? "") ||
+        item.datasetUrl !== "https://mozilladatacollective.com/datasets/" + item.datasetId ||
+        officialPackages.has(item.languageBase)) {
+      throw new Error("El catálogo local Common Voice contiene un paquete base inválido o duplicado.");
+    }
+    officialPackages.set(item.languageBase, item);
+  }
   const seenTextHashes = new Set();
   const recordsByLanguage = new Map();
   const summaries = [];
@@ -89,15 +104,19 @@ export async function auditCommonVoiceCorpus(options = {}) {
     }
     const base = summary?.languageBase;
     const outputFile = summary?.outputFile;
+    const approvedPackage = officialPackages.get(base);
     if (summary?.schemaVersion !== "external-corpus-acquisition-summary/1.0.0" ||
         summary?.source !== "mozilla-common-voice" ||
         summary?.sourceDataset !== "Common Voice Scripted Speech" ||
         summary?.sourceRelease !== "27.0" ||
-        (summary?.sourceDatasetId !== undefined &&
-          (!/^[a-z0-9]{25}$/u.test(summary.sourceDatasetId) ||
-           summary.sourceDatasetUrl !== "https://mozilladatacollective.com/datasets/" + summary.sourceDatasetId ||
-           officialPackages.get(base)?.datasetId !== summary.sourceDatasetId ||
-           officialPackages.get(base)?.locale !== summary.sourceLocale)) ||
+        typeof base !== "string" || !/^[a-z]{2,3}$/u.test(base) ||
+        !registeredLanguages.has(base) ||
+        summary?.sourceLocale !== base ||
+        typeof summary?.sourceDatasetId !== "string" ||
+        !/^[a-z0-9]{25}$/u.test(summary.sourceDatasetId) ||
+        summary?.sourceDatasetUrl !== "https://mozilladatacollective.com/datasets/" + summary.sourceDatasetId ||
+        !approvedPackage || approvedPackage.locale !== base ||
+        approvedPackage.datasetId !== summary.sourceDatasetId ||
         summary?.license !== "CC0-1.0" ||
         summary?.licenseUrl !== LICENSE_URL ||
         summary?.purpose !== "model-training-only" ||
@@ -106,8 +125,7 @@ export async function auditCommonVoiceCorpus(options = {}) {
         summary?.demographicsImported !== false ||
         summary?.speakerIdentifiersRetained !== false ||
         summary?.inputFileName !== "train.tsv" && summary?.inputFileName !== "train.tsv.gz" ||
-        !registeredLanguages.has(base) ||
-        typeof summary?.sourceLocale !== "string" ||
+        typeof summary?.sourceLanguageCode !== "string" || !/^[a-z]{3}$/u.test(summary.sourceLanguageCode) ||
         summary?.acceptedRecords < 1 ||
         typeof outputFile !== "string" ||
         path.basename(outputFile) !== outputFile ||
@@ -150,9 +168,8 @@ export async function auditCommonVoiceCorpus(options = {}) {
       const invalid = record.schemaVersion !== "external-training-record/1.0.0" ||
         record.source !== "mozilla-common-voice" ||
         record.sourceDataset !== "Common Voice Scripted Speech" ||
-        (summary.sourceDatasetId !== undefined &&
-          (record.sourceDatasetId !== summary.sourceDatasetId ||
-           record.sourceDatasetUrl !== summary.sourceDatasetUrl)) ||
+        record.sourceDatasetId !== summary.sourceDatasetId ||
+        record.sourceDatasetUrl !== summary.sourceDatasetUrl ||
         record.sourceRelease !== "27.0" ||
         record.languageBase !== base ||
         record.sourceLocale !== summary.sourceLocale ||
@@ -189,10 +206,8 @@ export async function auditCommonVoiceCorpus(options = {}) {
       outputFile,
       languageBase: base,
       sourceLanguageCode: summary.sourceLanguageCode,
-      ...(summary.sourceDatasetId ? {
-        sourceDatasetId: summary.sourceDatasetId,
-        sourceDatasetUrl: summary.sourceDatasetUrl
-      } : {}),
+      sourceDatasetId: summary.sourceDatasetId,
+      sourceDatasetUrl: summary.sourceDatasetUrl,
       locale: summary.sourceLocale,
       release: summary.sourceRelease,
       license: summary.license,

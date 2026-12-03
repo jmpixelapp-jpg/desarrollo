@@ -1,3 +1,4 @@
+import { foldUnicodeCase } from "./unicode-case-fold.js";
 /**
  * Optional, evidence-only scoring against a privately loaded character n-gram profile.
  *
@@ -18,7 +19,7 @@ export const MAX_CHARACTER_NGRAM_PROFILE_JSON_BYTES = 64 * 1024 * 1024;
 const MODEL_SCHEMA = "unicode-character-ngram-profile/1.0.0";
 const MODEL_TYPE = "hashed-unicode-character-ngram-frequency-profile";
 const MODEL_SCOPE = "per-language orthographic character distribution baseline";
-const MODEL_NORMALIZATION = "Unicode NFC followed by locale-aware lowercase using the language base tag";
+const MODEL_NORMALIZATION = "Unicode 18.0.0 NFC followed by Unicode Full Case Folding 18.0.0 with Turkic overrides";
 const MODEL_TOKENIZATION = "Unicode code points; no language-specific word tokenizer";
 const MODEL_NGRAM_ORDERS = Object.freeze([1, 2, 3] as const);
 const MODEL_NGRAM_WEIGHTS = Object.freeze({ 1: 0.2, 2: 0.3, 3: 0.5 });
@@ -472,7 +473,7 @@ export function scoreCharacterNgramProfileEvidence(input: unknown): CharacterNgr
   let totalWindows = 0;
   let sampledWindows = 0;
   for (const language of validated.languages) {
-    const normalized = text.normalize("NFC").toLocaleLowerCase(language.languageBase);
+    const normalized = foldUnicodeCase(text, language.languageBase === "tr" ? "turkic" : "default");
     let prepared = preparedByNormalizedText.get(normalized);
     if (prepared === undefined) {
       prepared = prepareText(normalized, limits.maxWindowsPerOrder);

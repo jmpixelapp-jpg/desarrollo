@@ -128,6 +128,21 @@ test("rejects adjudication when both source judgments use the same annotator ref
   assert.equal(result.evaluationGold, null);
 });
 
+test("rejects ambiguous source collections with duplicate annotation identifiers", () => {
+  const judgments = independentAnnotations();
+  const duplicateSource = { ...judgments[0], annotatorReference: "reviewer-c" };
+  const result = validateMultilingualGoldAdjudication(
+    adjudication(),
+    [...judgments, duplicateSource],
+    corpusEvidence,
+    "Hola mundo",
+    guidelineApproval
+  );
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes("source-annotation-ids-not-unique"));
+  assert.equal(result.evaluationGold, null);
+});
+
 test("rejects adjudicator self-review and mismatched review units", () => {
   const judgments = independentAnnotations();
   const selfReview = validateMultilingualGoldAdjudication(

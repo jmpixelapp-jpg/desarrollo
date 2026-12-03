@@ -1,3 +1,10 @@
+## Frentes paralelos de 3 de diciembre de 2026
+
+1. **Common Voice v27:** auditoría reproducible del catálogo. Snapshot: 27/30 idiomas base, 29 locales exactos, `ko/no/th` todavía no confirmados, 0 archivos descargados y 0 frases importadas. No contar metadatos como corpus.
+2. **Common Voice textual:** nuevo parser de `validated_sentences.tsv` que extrae únicamente `sentence` de registros `is_used=true` y `clips_count>=1`; scanner restringido al directorio del release seleccionado.
+3. **CJK:** ranking de n-gramas residuales v3 con soporte train/holdout y recuentos de contexto izquierdo/derecho. Revisión manual; inserción automática desactivada.
+4. **DATA-106:** lote propio en preparación. Debe contener 97 textos para 30 idiomas/97 tags, pasar deduplicación frente a DATA-30 y DATA-92–105, y completar `acquireSourceText` 97/97 antes de declararlo adquirido.
+
 # DATA-105 — lote de historia oral y frentes de adquisición paralelos (3 de diciembre de 2026)
 ## Actualización tras CI inicial DATA-105 (3 de diciembre de 2026)
 
@@ -1730,3 +1737,13 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 - Informe consolidado: `reports/data101-data102-cjk-acquisition-ci.json`. No cambian gates ni se inicia interpretación.
 
 **Siguiente:** revisión manual de las 3 propuestas zh y 9 ja; inspección de residuos y segmentación th; producir nuevos escritos donde exista evidencia de cobertura insuficiente; continuar las variantes regionales que faltan.
+
+## DATA-106 y Common Voice v27 — estado del trabajo paralelo (3 de diciembre de 2026)
+
+- DATA-106: 97 textos adquiridos 97/97, 30 base + 67 regionales; deduplicación confirmada contra 2.959 documentos previos; 46.337 codepoints, 44.254 grafemas, 14.854 unidades, 2.011 sin resolver.
+- Comando reproducible: `npm --prefix 2 run prepare:original-soundscape-supplement-97`.
+- CJK: minero incluye DATA-106; esperado 425 documentos (291 zh, 67 ja, 67 th); ranking v3 agrega soporte train/holdout y diversidad contextual, siempre sin auto-inserción.
+- Common Voice v27: 27/30 idiomas base y 29 locales confirmados en snapshot oficial, 0 descargas, 0 sentencias aceptadas. No confundir catálogo con datos incorporados.
+- Nuevo importador consume `validated_sentences.tsv` y solo frases activas validadas. Auditoría de catálogo disponible; paquetes oficiales aún deben descargarse y extraerse antes del intake real.
+- CI aprobado en PR: Área 2 1.117/1.117, Área 3 2.303/2.303, integración 2→3 16/16 y transversal 1→2→3 success. Inventario actualizado a 3.056 escritos propios.
+

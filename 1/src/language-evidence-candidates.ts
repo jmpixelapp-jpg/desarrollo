@@ -321,6 +321,60 @@ function buildOptionalDiacriticMarkerIndex(): Map<string, readonly CataloguedLan
 }
 const OPTIONAL_DIACRITIC_MARKER_INDEX = buildOptionalDiacriticMarkerIndex();
 const SUBSTRING_MARKER_INDEX = buildMarkerIndex(SUBSTRING_MARKERS);
+
+interface SubstringMarkerTrieNode {
+  readonly children: Map<string, SubstringMarkerTrieNode>;
+  markerIndex: number | undefined;
+}
+
+const SUBSTRING_MARKER_ENTRIES = Object.freeze([...SUBSTRING_MARKER_INDEX.entries()]);
+
+function buildSubstringMarkerTrie(): SubstringMarkerTrieNode {
+  const root: SubstringMarkerTrieNode = { children: new Map(), markerIndex: undefined };
+  for (let markerIndex = 0; markerIndex < SUBSTRING_MARKER_ENTRIES.length; markerIndex++) {
+    const marker = SUBSTRING_MARKER_ENTRIES[markerIndex]![0];
+    let node = root;
+    for (let cursor = 0; cursor < marker.length; cursor++) {
+      const unit = marker[cursor]!;
+      let next = node.children.get(unit);
+      if (next === undefined) {
+        next = { children: new Map(), markerIndex: undefined };
+        node.children.set(unit, next);
+      }
+      node = next;
+    }
+    node.markerIndex = markerIndex;
+  }
+  return root;
+}
+
+const SUBSTRING_MARKER_TRIE = buildSubstringMarkerTrie();
+
+/**
+ * Finds all overlapping substring markers in one trie pass per source offset.
+ * Match arrays retain source order; callers iterate marker rows in the original
+ * index order to preserve the evidence ranking and first-span semantics.
+ */
+function findSubstringMarkerMatches(
+  normalizedText: string
+): readonly (readonly number[] | undefined)[] {
+  const matches: (number[] | undefined)[] = new Array(SUBSTRING_MARKER_ENTRIES.length);
+  for (let start = 0; start < normalizedText.length; start++) {
+    let node = SUBSTRING_MARKER_TRIE;
+    for (let cursor = start; cursor < normalizedText.length; cursor++) {
+      const next = node.children.get(normalizedText[cursor]!);
+      if (next === undefined) break;
+      node = next;
+      if (node.markerIndex !== undefined) {
+        const markerMatches = matches[node.markerIndex] ?? [];
+        markerMatches.push(start);
+        matches[node.markerIndex] = markerMatches;
+      }
+    }
+  }
+  return matches;
+}
+
 const CATALOG_BY_LANGUAGE = new Map<CataloguedLanguageCode, LanguageCatalogEntry>(
   LANGUAGE_CATALOG.map((entry) => [entry.tag, entry])
 );
@@ -493,15 +547,18 @@ export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvide
       }
     }
 
-    if (SUBSTRING_MARKER_INDEX.size > 0) {
+    if (SUBSTRING_MARKER_ENTRIES.length > 0) {
       const normalizedSource = normalizeTokenWithSourceMap(literalToken);
-      for (const [substringMarker, substringLanguages] of SUBSTRING_MARKER_INDEX) {
-        let searchFrom = 0;
-        while (searchFrom <= normalizedSource.text.length - substringMarker.length) {
-          const markerIndex = normalizedSource.text.indexOf(substringMarker, searchFrom);
-          if (markerIndex < 0) break;
-          const firstRange = normalizedSource.sourceRanges[markerIndex];
-          const lastRange = normalizedSource.sourceRanges[markerIndex + substringMarker.length - 1];
+      const matchesByMarker = findSubstringMarkerMatches(normalizedSource.text);
+      for (let markerOrder = 0; markerOrder < SUBSTRING_MARKER_ENTRIES.length; markerOrder++) {
+        const markerRow = SUBSTRING_MARKER_ENTRIES[markerOrder]!;
+        const substringMarker = markerRow[0];
+        const substringLanguages = markerRow[1];
+        const markerStarts = matchesByMarker[markerOrder];
+        if (markerStarts === undefined) continue;
+        for (const markerStart of markerStarts) {
+          const firstRange = normalizedSource.sourceRanges[markerStart];
+          const lastRange = normalizedSource.sourceRanges[markerStart + substringMarker.length - 1];
           if (firstRange && lastRange) {
             const sourceStart = firstRange.startUtf16;
             const sourceEnd = lastRange.endUtf16;
@@ -519,7 +576,6 @@ export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvide
               recordMarkerEvidence(language, substringMarker, substringSpan);
             }
           }
-          searchFrom = markerIndex + 1;
         }
       }
     }

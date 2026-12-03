@@ -237,3 +237,23 @@ test("no evalúa variantes regionales en esta fase", () => {
   assert.equal(result.variantAnalysis.status, "not-evaluated");
   assert.equal(result.language.tag, "und");
 });
+
+test("índice trie conserva marcadores internos superpuestos y rangos UTF-16", () => {
+  const text = "彼は学生でした。しかし、物語は続きました。";
+  const startUtf16 = 2_400;
+  const result = collectLanguageEvidenceCandidates(makeInput(text, { startUtf16 }));
+  const japanese = result.candidates.find(candidate => candidate.baseLanguage === "ja");
+  assert.ok(japanese);
+  for (const marker of ["でした", "した", "しかし"]) {
+    const spans = japanese.evidence.filter(span =>
+      span.matchKind === "substring" && span.normalizedToken === marker
+    );
+    assert.ok(spans.length > 0, marker + ": marker retained");
+    for (const span of spans) {
+      assert.equal(text.slice(span.startUtf16 - startUtf16, span.endUtf16 - startUtf16), span.text);
+      assert.equal(span.text.normalize("NFC").toLowerCase(), marker);
+    }
+  }
+  assert.equal(result.language.tag, "und");
+  assert.ok(result.metrics.substringMarkerOccurrences >= 4);
+});

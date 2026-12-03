@@ -1,3 +1,11 @@
+## Entregas nuevas de adquisición — 3 de diciembre de 2026
+
+- DATA-103: 30 escritos originales propios, uno por idioma base; 30/30 completos y deduplicados contra DATA-30 y DATA-92 a DATA-102. Ficha: docs/DATA_103_ORIGINAL_FIELD_INVESTIGATION_SUPPLEMENT_30_LANGUAGES.md.
+- Informe DATA-103: reports/data103-original-field-investigation-acquisition-summary.json.
+- DATA-78.4: intake Tatoeba CC0 real, 86.952 registros, 20 idiomas con datos y cinco perfiles n-grama auxiliares entrenados. Ficha: docs/DATA_78_4_TATOEBA_CC0_REAL_INTAKE_2026-12-03.md.
+- PR: https://github.com/jmpixelapp-jpg/desarrollo/pull/95. Ampliación del minero CJK para incorporar DATA-103: CI pendiente.
+
+---
 # Índice operativo — Carpeta 2
 
 **P0 de Carpeta 2: adquisición propia en 30 idiomas.** El desarrollo y la validación técnica de esta carpeta no esperan a otras áreas.

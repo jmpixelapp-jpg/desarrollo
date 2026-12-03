@@ -1,5 +1,7 @@
 import type { NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
-import type { NarrativeEventEntityLinkReport } from "./narrative-event-entity-linking.js";
+import type { NarrativeEventEntityLink, NarrativeEventEntityLinkReport } from "./narrative-event-entity-linking.js";
+
+function isReadonlyArray<T>(value:unknown):value is readonly T[]{ return Array.isArray(value); }
 
 export interface NarrativeCharacterEventTrajectoryDocument {
   readonly documentId:string;
@@ -28,16 +30,16 @@ export function buildNarrativeCharacterEventTrajectories(input:{
   readonly continuity:NarrativeDocumentContinuityReport;
   readonly eventLinks:readonly Readonly<{documentId:string;revision:number;report:NarrativeEventEntityLinkReport}>[];
 }):readonly NarrativeCharacterEventTrajectory[]{
-  if(!input||!input.continuity||!Array.isArray(input.eventLinks)) throw new TypeError("Se requieren continuidad y enlaces documentales.");
+  if(!input||!input.continuity||!isReadonlyArray<Readonly<{documentId:string;revision:number;report:NarrativeEventEntityLinkReport}>>(input.eventLinks)) throw new TypeError("Se requieren continuidad y enlaces documentales.");
   const continuity=input.continuity;
-  if(!Array.isArray(continuity.recurringCharacters)||typeof continuity.projectId!=="string"||!continuity.projectId.trim())
+  if(!isReadonlyArray<NarrativeDocumentContinuityReport["recurringCharacters"][number]>(continuity.recurringCharacters)||typeof continuity.projectId!=="string"||!continuity.projectId.trim())
     throw new TypeError("El informe de continuidad no contiene proyecto y personajes válidos.");
   const byDocument=new Map<string,NarrativeEventEntityLinkReport>();
   for(const item of input.eventLinks){
     if(!item||typeof item.documentId!=="string"||!item.documentId.trim()||
       !Number.isSafeInteger(item.revision)||item.revision<0||!item.report||
       item.report.projectId!==continuity.projectId||item.report.documentId!==item.documentId||
-      item.report.revision!==item.revision||!Array.isArray(item.report.links)||byDocument.has(item.documentId))
+      item.report.revision!==item.revision||!isReadonlyArray<NarrativeEventEntityLink>(item.report.links)||byDocument.has(item.documentId))
       throw new RangeError("Cada informe de enlaces debe ser único y coincidir con proyecto, documento y revisión.");
     for(const link of item.report.links){
       if(!link||typeof link.eventId!=="string"||!link.eventId.trim()||

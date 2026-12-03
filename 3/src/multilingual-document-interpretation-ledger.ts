@@ -41,6 +41,39 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
  if(!s||!g||!entities||!frames||!events||!concordance)throw new TypeError("Se requieren snapshot e informes completos.");
  const reports=[g,entities,frames,events,concordance];
  for(const r of reports)if(r.projectId!==s.projectId||r.documentId!==s.documentId||r.revision!==s.revision)throw new RangeError("Todos los informes deben pertenecer al mismo snapshot.");
+ if(!Array.isArray(g.propositionIds)||!Array.isArray(g.relations)||!Array.isArray(g.roots)||
+  !Array.isArray(g.unreachablePropositionIds)||!Array.isArray(g.isolatedPropositionIds)||!Array.isArray(g.cycles)||
+  !Array.isArray(entities.propositionEntityLinks)||!Array.isArray(frames.propositions)||
+  !Array.isArray(events.links)||!Array.isArray(concordance.concordances))
+  throw new TypeError("Los informes deben contener todas sus colecciones obligatorias.");
+ const integerCount=(value:unknown):value is number=>Number.isSafeInteger(value)&&Number(value)>=0;
+ const unique=(values:readonly string[])=>new Set(values).size===values.length;
+ if(!entities.counts||!integerCount(entities.counts.mentions)||!integerCount(entities.counts.entities)||
+  !integerCount(entities.counts.syntheticMentions)||!integerCount(entities.counts.humanAuthoredMentions)||
+  entities.counts.mentions!==entities.propositionEntityLinks.length||
+  entities.counts.entities!==new Set(entities.propositionEntityLinks.map(m=>m.entityId)).size||
+  entities.counts.syntheticMentions!==entities.propositionEntityLinks.filter(m=>m.annotationOrigin==="synthetic-test").length||
+  entities.counts.humanAuthoredMentions!==entities.propositionEntityLinks.filter(m=>m.annotationOrigin==="human-authored").length||
+  !unique(entities.propositionEntityLinks.map(m=>m.mentionId)))
+  throw new RangeError("Los contadores o identificadores de menciones de entidad no coinciden con sus filas.");
+ if(!frames.counts||!integerCount(frames.counts.propositions)||!integerCount(frames.counts.operatorPairs)||
+  !integerCount(frames.counts.propositionsWithOperatorPairs)||frames.counts.propositions!==frames.propositions.length||
+  frames.counts.operatorPairs!==frames.propositions.reduce((n,p)=>n+(Array.isArray(p.operatorPairs)?p.operatorPairs.length:0),0)||
+  frames.counts.propositionsWithOperatorPairs!==frames.propositions.filter(p=>Array.isArray(p.operatorPairs)&&p.operatorPairs.length>0).length)
+  throw new RangeError("Los contadores de marcos u operadores no coinciden con sus filas.");
+ if(!events.counts||!integerCount(events.counts.links)||!integerCount(events.counts.syntheticLinks)||
+  !integerCount(events.counts.humanAuthoredLinks)||events.counts.links!==events.links.length||
+  events.counts.syntheticLinks!==events.links.filter(e=>e.annotationOrigins.includes("synthetic-test")).length||
+  events.counts.humanAuthoredLinks!==events.links.filter(e=>e.annotationOrigins.length>0&&e.annotationOrigins.every(o=>o==="human-authored")).length)
+  throw new RangeError("Los contadores de participantes de eventos no coinciden con sus filas.");
+ if(!concordance.counts||!integerCount(concordance.counts.concordances)||
+  !integerCount(concordance.counts.sameRoleLabels)||!integerCount(concordance.counts.differentRoleLabels)||
+  concordance.counts.concordances!==concordance.concordances.length||
+  concordance.counts.sameRoleLabels!==concordance.concordances.filter(c=>c.roleLabelComparison==="same-label").length||
+  concordance.counts.differentRoleLabels!==concordance.concordances.filter(c=>c.roleLabelComparison==="different-label").length)
+  throw new RangeError("Los contadores de concordancia no coinciden con sus filas.");
+ if(!unique(g.relations.map(r=>r.relationId)))
+  throw new RangeError("Los identificadores de relaciones del grafo deben ser únicos.");
  if(g.version!=="0.1.0"||entities.version!=="0.1.0"||frames.version!=="0.1.0"||!["0.1.0","0.3.0"].includes(events.version as string)||!["0.1.0","0.3.0"].includes(concordance.version as string))throw new TypeError("Versión de informe no compatible.");
  if(g.language!==s.language||frames.language!==s.language||concordance.language!==s.language)throw new RangeError("El idioma declarado no coincide con el snapshot.");
  const frameMap=new Map(frames.propositions.map(p=>[p.propositionId,p]));

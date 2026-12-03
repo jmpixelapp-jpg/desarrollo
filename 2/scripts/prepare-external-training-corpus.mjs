@@ -809,7 +809,9 @@ export async function main(argv = process.argv.slice(2)) {
       throw new Error("La descarga terminó fuera del host oficial de Tatoeba.");
     }
     const advertisedLength = response.headers.get("content-length");
-    if (advertisedLength && Number(advertisedLength) !== release.expectedBytes) {
+    const contentEncoding = response.headers.get("content-encoding");
+    if (advertisedLength && (!contentEncoding || contentEncoding.toLowerCase() === "identity") &&
+        Number(advertisedLength) !== release.expectedBytes) {
       throw new Error("Content-Length no coincide con el tamaño del índice oficial; el export pudo actualizarse durante la descarga.");
     }
     const bytes = new Uint8Array(await response.arrayBuffer());

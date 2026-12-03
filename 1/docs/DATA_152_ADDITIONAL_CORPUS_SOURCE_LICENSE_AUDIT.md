@@ -20,7 +20,7 @@ Encontrar fuentes escritas adicionales para reforzar el corpus real, sin mezclar
 ## Enlaces de evidencia
 
 - Leipzig, términos oficiales: https://wortschatz.uni-leipzig.de/en/usage
-- Catálogo de datos Leipzig con descriptor CC BY-NC 4.0: https://sprochnologie.dk/dataset/leipzig-corpora-collection
+- Catálogo de datos Leipzig con descriptor CC BY-NC 4.0: https://sprogteknologi.dk/dataset/leipzig-corpora-collection
 - Ejemplo de proyecto que cita paquetes Leipzig concretos bajo CC BY 4.0: https://abece.app/licences
 - Composición/licencias mixtas de corpus OPUS: https://huggingface.co/datasets/wecover/OPUS
 - Wikimedia, términos de uso y licenciamiento: https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use

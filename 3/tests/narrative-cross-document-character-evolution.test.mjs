@@ -26,3 +26,26 @@ test("5. conserva estados de revisión y ambigüedad",()=>{const x=input();x.eve
 test("6. no vincula por nombre ni coincidencia de texto",()=>{const x=input();x.eventState.events[1].facets[0].characterIds=["a-different-id"];const r=buildNarrativeCrossDocumentCharacterEvolution(x);assert.equal(r.groups[0].facetCount,1);});
 test("7. rechaza orden documental incompleto o duplicado",()=>{const x=input();x.documentOrders.pop();assert.throws(()=>buildNarrativeCrossDocumentCharacterEvolution(x));});
 test("8. rechaza evento duplicado",()=>{const x=input();x.eventState.events.push(x.eventState.events[0]);assert.throws(()=>buildNarrativeCrossDocumentCharacterEvolution(x));});
+
+
+test("routes facets through an indexed set of eligible continuity groups", () => {
+ const size = 6000;
+ const groups = Array.from({length:size},(_,index)=>{
+  const id = "g" + String(index).padStart(5,"0");
+  return {groupId:id,memberScopedCharacterIds:["d1@1::c"+index,"d2@1::c"+index],status:"reviewed-continuity"};
+ });
+ const events = groups.map((group,index)=>({
+  eventId:"event-"+index,
+  evidence:evidence("d1",1),
+  facets:[{kind:"knowledge-observation",itemIds:["item-"+index],characterIds:[group.groupId],classification:"known",status:"supported",evidence:evidence("d1",1)}]
+ }));
+ const result = buildNarrativeCrossDocumentCharacterEvolution({
+  work:{version:"0.1.0",projectId:"p",documents:[{documentId:"d1",revision:1},{documentId:"d2",revision:1}],characters:[]},
+  continuity:{version:"0.1.0",projectId:"p",groups},
+  eventState:{version:"0.1.0",projectId:"p",events},
+  documentOrders:[{documentId:"d1",revision:1,documentOrder:0},{documentId:"d2",revision:1,documentOrder:1}]
+ });
+ assert.equal(result.groups.length,size);
+ assert.equal(result.counts.facets,size);
+ assert.equal(result.groups[0].facetCount,1);
+});

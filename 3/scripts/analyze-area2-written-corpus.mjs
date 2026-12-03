@@ -96,6 +96,9 @@ export function analyzeArea2WrittenCorpus(records, manifest, variantRegistry) {
         typeof record.variantTag !== "string" ||
         variantToBase.get(record.variantTag) !== record.baseLanguage ||
         typeof record.text !== "string" || !record.text.trim() ||
+        typeof record.family !== "string" || !record.family.trim() ||
+        typeof record.genre !== "string" || !record.genre.trim() ||
+        typeof record.partition !== "string" || !record.partition.trim() ||
         !Number.isSafeInteger(record.revision) || record.revision < 0 ||
         record.authorshipClass !== "assistant-generated-original-project-writing" ||
         record.humanAuthored !== false || record.thirdPartyContentUsed !== false ||

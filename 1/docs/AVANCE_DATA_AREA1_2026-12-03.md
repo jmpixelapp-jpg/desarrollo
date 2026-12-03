@@ -114,3 +114,23 @@ El commit candidato `0f30e04f81f8f56d5a53b7080ae8229126efc235` tuvo un fallo de 
 El workflow [Area 1 runtime and corpus preparation #47046929049](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47046929049), activado por `2cc7c1a`, completó type-check/build, suite **1.883/1.883**, auditoría propia, muestras y preflight. Al registrar este corte, la etapa live de adquisición ampliada Tatoeba (hasta 4.000 por idioma) continúa `in_progress`; la API de Actions no ha expuesto todavía el informe final de adquisición, auditoría, manifiesto, lector y perfil. Por tanto, no se añaden registros nuevos a los totales de DATA-155 y no se declara que el lote esté entrenado.
 
 Los corpus/perfiles de esa ejecución están configurados para `RUNNER_TEMP`, no para Git ni para persistencia local. Cuando el job termine, solo se actualizarán contadores a partir de su informe completo y verificaciones SHA-256.
+
+
+## DATA-166 — cierre de la carrera de lectura del TSV — 2026-12-03
+
+El workflow cruzado detectó una diferencia que la suite individual no exponía: el importador podía arrancar el stream de origen antes de que el iterador asíncrono de `readline` quedara conectado. Con un archivo de fixture pequeño y una lectura rápida, la primera línea (la cabecera) podía perderse; el síntoma observado fue `El TSV no contiene la columna obligatoria client_id.`.
+
+Se corrigió en el commit `210cbc2a13542da06d8ff57b676395954d50b039`:
+- `streamTsv()` configura los streams sin comenzar a consumir el archivo.
+- El importador crea primero el lector de líneas, el directorio spool y los streams de salida.
+- Solo entonces llama a `start()`, que conecta fuente → hash → descompresión/PassThrough; así la cabecera no se emite antes de que exista un consumidor.
+- En fallo, se destruyen también el transform de hashing y la etapa de descompresión.
+- La regresión de 2.400 filas valida el encabezado del TSV, comprueba que el fixture escrito coincide byte por byte y recorre todos los registros hasta el final.
+
+**Validación final observada del commit `210cbc2`:**
+- [Área 1 runtime and corpus preparation #47048337622](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47048337622): **success**, type-check/build, **1.884/1.884 pruebas PASS**, auditorías de paquetes propios, muestras originales y preflight.
+- [Common Voice import batch #47048337652](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47048337652): **success**. Las regresiones de importación/privacidad/procedencia y los dos CLIs pasaron.
+- [Cross-area contract integration #47048337643](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47048337643): **success**. Builds de las tres áreas, suites de Áreas 1/2/3, auditoría de corpus QA 30 idiomas/97 variantes y pruebas reales de integración.
+- En la suite cruzada, el test masivo Common Voice quedó en `ok 347`; no volvió a perder la cabecera.
+
+**Estado de adquisición real:** el workflow [#47046929049](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47046929049), activado por `2cc7c1a`, seguía en `in_progress` en el último control. Los logs disponibles no avanzaron más allá del preflight de las 06:03 UTC y no mostraron un informe final de adquisición, auditoría, manifiesto, lector ni perfil. No se publica ningún incremento de registros y no se considera ese lote entrenado. El resultado Tatoeba previo verificable sigue siendo DATA-155: 115.414 registros temporales en `RUNNER_TEMP`, no persistidos localmente.

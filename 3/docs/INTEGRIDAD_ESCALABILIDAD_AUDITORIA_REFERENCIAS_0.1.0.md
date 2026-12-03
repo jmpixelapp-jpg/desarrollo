@@ -23,3 +23,7 @@ El cálculo de componentes fuertemente conexas sigue siendo iterativo. La asigna
 ## Límites
 
 Los ciclos y patrones recíprocos siguen siendo señales estructurales para revisión, no contradicciones semánticas confirmadas. No se resuelven identidades ni se infiere correferencia, cronología, causalidad o relaciones implícitas. Las pruebas sintéticas verifican contratos e integridad técnica, no comprensión humana validada en 30 idiomas.
+
+## Índice de claims por entidad
+
+La construcción de contexto de cadenas ya no recorre todas las anotaciones indirectas para cada candidato pronominal. Indexa cada claim una vez por sus `entityId` extremos y consulta solo las anotaciones asociadas al candidato actual, manteniendo la comprobación exacta de documento y el estado `not-confirmed`. Una regresión con 1.200 contextos y 1.200 claims comprueba que cada contexto recibe únicamente su claim correspondiente.

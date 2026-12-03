@@ -1565,3 +1565,14 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Área 3 aislada, commit `ab571583ec856d80e70ad73505e6ce0dc6bfbd14`: **SUCCESS**, workflow [46874342635](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874342635), **2243/2243**, 0 fallos.
 - Type-check, build y prueba de estrés de 1.200 uniones evento-participante aprobados.
 - La integración Área 2→3 para este commit continúa ejecutándose. La integración 1→2→3 también sigue pendiente; la compilación de las tres áreas se ha completado, pero hay una incidencia de tests en Área 1 fuera del alcance de esta carpeta.
+
+
+## 2026-12-03 — comprensión integrada de documento y proyecto
+
+- Se amplió la operación snapshot-first para reunir señales lingüísticas, unidades, fragmentos, conectores, negación, modalidad, verbos, diálogos, atribución de diálogo y referencias pronominales con señales narrativas y candidatos de acontecimientos.
+- Se integraron relaciones temporales locales, enlaces de coaparición de entidades, grafo contextual y candidatos causales izquierda/derecha con evidencia literal.
+- Se conectaron candidatos de hablante basados en menciones de personaje + verbo de habla + cita; el cruce con antecedentes pronominales upstream registra concordancia contextual sin resolver identidad ni correferencia.
+- Nuevo `multilingual-project-understanding.ts`: compone hasta 1.000 snapshots de un proyecto y reutiliza IDs upstream para continuidad de personajes entre documentos, excluyendo menciones ambiguas.
+- Se conservan offsets UTF-16 y revisiones por documento; el orden del lote no se trata como cronología de la historia y no se crean causas intercapítulo.
+- Pruebas añadidas para composición temporal/causal, menciones de entidad, atribución de hablantes, contexto pronominal y continuidad entre capítulos.
+- Estado: implementación en revisión; type-check y suite completa deben quedar aprobados antes de aceptar el cambio. Los candidatos no equivalen a comprensión humana validada ni a gold coverage 30/30.

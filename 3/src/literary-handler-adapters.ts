@@ -1136,44 +1136,65 @@ const multilingualDocumentUnderstandingHandler: LiteraryOperationHandler = (requ
   handlerContext.throwIfCancelled();
   const report = understandMultilingualDocument(document);
   const narrative = handlerContext.narrative;
-  let data: typeof report | (typeof report & {
-    readonly upstreamEntityMentions: NarrativeEntityMentionsAdapterResult;
-  }) = report;
+  let upstreamEntityMentions: NarrativeEntityMentionsAdapterResult | undefined;
+  let upstreamPronounAntecedents: NarrativePronounAntecedentAdapterResult | undefined;
+  const warnings: string[] = [];
+  const omissions: string[] = [];
 
   // Only consume entity mentions when Folder 2 explicitly supplies its DTO.
   // No duplicate extraction or guessed identities are introduced in Area 3.
   if (narrative?.documentIds.includes(document.documentId) &&
       Object.prototype.hasOwnProperty.call(narrative.payload, "entityMentionDiscovery")) {
     const minOccurrences = request.options?.minOccurrences;
-    const entityMentions = adaptNarrativeEntityMentions({
+    upstreamEntityMentions = adaptNarrativeEntityMentions({
       requestId: request.requestId,
       snapshot: document,
       discovery: narrative.payload.entityMentionDiscovery,
       ...(minOccurrences === undefined ? {} : { minOccurrences: minOccurrences as number })
     });
-    data = Object.freeze({ ...report, upstreamEntityMentions: entityMentions });
-    if (entityMentions.status === "partial") {
-      return {
-        executionStatus: "partial" as const,
-        data,
-        warnings: [...entityMentions.warnings],
-        omissions: [...entityMentions.omissions]
-      };
-    }
+    warnings.push(...upstreamEntityMentions.warnings);
+    omissions.push(...upstreamEntityMentions.omissions);
   }
 
-  handlerContext.throwIfCancelled();
-  return Object.freeze({
-    requestId: request.requestId,
-    projectId: request.projectId,
-    operation: request.operation,
-    status: "complete" as const,
-    data,
-    warnings: Object.freeze([] as string[]),
-    omissions: Object.freeze([] as string[]),
-    engineVersion: report.version,
-    contractVersion: "1.0.0" as const
+  // Antecedent candidates are also an explicit upstream DTO. The adapter
+  // validates source spans but deliberately leaves coreference unconfirmed.
+  const pronounDiscovery = request.options?.pronounAntecedentDiscovery;
+  if (pronounDiscovery !== undefined) {
+    upstreamPronounAntecedents = adaptNarrativePronounAntecedents({
+      snapshot: document,
+      discovery: pronounDiscovery
+    });
+    warnings.push(...upstreamPronounAntecedents.source.warnings);
+    omissions.push(...upstreamPronounAntecedents.source.omissions);
+  }
+
+  const data = Object.freeze({
+    ...report,
+    ...(upstreamEntityMentions === undefined ? {} : { upstreamEntityMentions }),
+    ...(upstreamPronounAntecedents === undefined ? {} : { upstreamPronounAntecedents })
   });
+  const partial =
+    upstreamEntityMentions?.status === "partial" ||
+    upstreamPronounAntecedents?.status === "partial";
+  handlerContext.throwIfCancelled();
+  return partial
+    ? {
+        executionStatus: "partial" as const,
+        data,
+        warnings,
+        omissions
+      }
+    : Object.freeze({
+        requestId: request.requestId,
+        projectId: request.projectId,
+        operation: request.operation,
+        status: "complete" as const,
+        data,
+        warnings: Object.freeze(warnings),
+        omissions: Object.freeze(omissions),
+        engineVersion: report.version,
+        contractVersion: "1.0.0" as const
+      });
 };
 
 

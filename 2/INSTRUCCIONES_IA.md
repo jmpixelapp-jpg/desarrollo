@@ -1,5 +1,18 @@
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
+## DATA-119 — auditoría de calidad del corpus propio integrada en main (3 de diciembre de 2026)
+
+PR #129 está fusionada en `main` mediante commit `35072cd0a796d453c3bc6ddb8297997e482065e4`. El auditor `audit-original-written-quality.mjs` mide estructura, diversidad aproximada y candidatos a casi-duplicado por idioma base, con desglose 30/97, sin modificar escritos ni promocionarlos a gold.
+
+- Inventario inspeccionado: 2.989 documentos; 30/30 idiomas base y 97/97 tags representados.
+- Comparación: 180.300 pares dentro del mismo idioma base; un par supera Jaccard ≥ 0,85 y permanece pendiente de revisión humana.
+- El test del inventario real no publica cuerpo, IDs ni hashes. La similitud es un indicador superficial, no una acusación de plagio, una evaluación semántica o una validación nativa.
+- CI: PR #129 workflows #47178012346 y #47178012429, ambos success; tras la fusión #47178580211 y #47178580390, ambos success.
+- Ejecutar con `npm --prefix 2 run audit:original-writing-quality`; detalle en `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
+
+DATA-119 no cambia el inventario principal DATA-30, `G-DATA-30`, `G-EXTRACT-30`, el estado gold ni el bloqueo de interpretación.
+
+
 ## DATA-114 — cola CJK con evidencia independiente por tag integrada (3 de diciembre de 2026)
 
 DATA-114 está integrado en `main` mediante PR #113; commit `be26e85ad022cd92d4b40ded335a1d35cf654001`. La PR #112 se cerró como propuesta sustituida al actualizar la rama sobre el `main` más reciente.
@@ -75,7 +88,8 @@ DATA-105 incorpora 97 relatos originales asistidos por IA, uno por tag del catá
 1. **CJK:** conservar los 2.274 residuos y la separación train/holdout; revisar candidatos manualmente. No insertar palabras automáticamente.
 2. **Common Voice v27:** el catálogo confirma 27/30 idiomas base y 29 tags objetivo; faltan por confirmar `ko`, `no` y `th`. Estado: 0 paquetes descargados, 0 archivos locales, 0 frases importadas y 0 modelos. Los conjuntos oficiales se descargan exclusivamente desde Mozilla Data Collective; verificar CC0-1.0 para cada locale. Importar solo `validated_sentences.tsv`, columna `sentence`, de filas `is_used=true` con `clips_count>=1`; excluir audio y metadatos de participantes. Mozilla prohíbe intentar identificar hablantes o re-alojar los datos. Fuentes: https://commonvoice.mozilla.org/en/datasets y https://common-voice.github.io/common-voice-docs/en/datasets/.
    - **Implementación local:** `prepare:common-voice-30` ahora busca exclusivamente `validated_sentences.tsv`, aplica ambos filtros antes de preparar registros y exige un manifiesto local de attestation CC0-1.0 por cada locale encontrado. La implementación no descarga paquetes ni cambia los contadores de cobertura; ver `docs/DATA_78_5_COMMON_VOICE_V27_VALIDATED_SENTENCES_INTAKE.md`.
-3. **Tatoeba CC0:** 86.952 registros aceptados en 20/30 idiomas y cinco perfiles auxiliares entrenados; fuente externa privada de entrenamiento, fuera de DATA-30 y del producto.
+3. **Tatoeba CC0:** recibo real `reports/data117-tatoeba-cross-source-dedup-ci.json`: 86.952 frases CC0 aceptadas en 20/30 idiomas; tras deduplicación NFC+lowercase, 86.941 textos únicos (11 duplicados excluidos), 78.226 train y 8.715 holdout. Solo 20/97 tags, todos fallbacks a idioma base; 77 tags ausentes y ninguna variante regional inferida. Los cinco perfiles auxiliares alcanzaron top-1 98,3586 % en 8.651 ejemplos elegibles; no generalizar esa precisión a los 30 idiomas.
+4. **PleIAs Common Corpus:** DATA-118 añadió registro y auditor de recibo privado por documento/licencia; el recibo real sigue ausente, estado `awaiting-private-preparation-report`, 0 documentos acreditados. Preparar solo subconjuntos JSONL previamente filtrados y guardar fuente/modelos/recibos en `.private-training-corpus/`; Public Domain/CC0 por defecto, CC-BY/ODC solo con atribución explícita. No contar esta fuente como adquirida hasta validar un recibo real. Ver `docs/DATA_118_PLEIAS_COMMON_CORPUS_COVERAGE_AUDIT.md`.
 
 ## Procedencia y orden obligatorio
 

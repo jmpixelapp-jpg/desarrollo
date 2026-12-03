@@ -1779,3 +1779,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadieron regresiones independientes para duplicados en la unidad y en la anotación gold.
 - Las pruebas se añadieron al repositorio, pero no se ejecutaron en este entorno. Esta corrección refuerza la integridad de metadatos; no autentica revisores ni valida la calidad lingüística del gold.
 
+## 2026-12-03 — rechazo de estados de predicción desconocidos
+
+- Se detectó que la interfaz TypeScript limitaba `status` a cuatro valores, pero el evaluador no repetía esa validación en tiempo de ejecución. Un consumidor JavaScript o un dato externo malformado podía enviar otro literal; el hallazgo atravesaba la validación y no entraba en ninguna rama de conteo, desapareciendo silenciosamente del informe.
+- El evaluador ahora acepta explícitamente solo `supported`, `candidate`, `ambiguous` e `insufficient-evidence`; cualquier otro estado se rechaza como predicción inválida.
+- Se añadió una regresión que inyecta un estado desconocido y exige rechazo, en vez de permitir una omisión silenciosa.
+- Prueba añadida pero no ejecutada localmente. La corrección valida el contrato de entrada; no prueba calidad semántica ni desempeño del sistema.
+

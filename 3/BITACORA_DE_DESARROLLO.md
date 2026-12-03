@@ -2099,3 +2099,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - El ledger documental verificaba que los offsets reprodujeran exactamente el fragmento, pero podía aceptar límites UTF-16 situados entre los dos sustitutos de un carácter suplementario. Se alineó su validador con los auditores de marcos y relaciones: ningún extremo de evidencia puede dividir un par sustituto.
 - Se añadió un límite de 2.000.000 unidades UTF-16 al snapshot y límites defensivos de 20.000 proposiciones/marcos y 100.000 relaciones/anotaciones por colección antes de componer el informe.
 - Se versionó el ledger a 0.2.0 y se añadieron regresiones para offsets Unicode partidos, snapshots excesivos y colecciones sobredimensionadas. Las pruebas se añadieron; aún no se han ejecutado en CI.
+
+### 2026-12-03 — ambigüedad explícita para múltiples pistas negativas
+
+- El intérprete agrupaba las negaciones apoyadas por oración en un único valor de mapa; cuando coexistían varias, la última podía reemplazar a la anterior y quedar asociada arbitrariamente al candidato proposicional.
+- Se cambió la agrupación a listas. La proposición solo recibe una evidencia de negación cuando existe exactamente una pista apoyada; con varias, conserva el predicado candidato pero marca la interpretación como ambigua, deja polaridad unresolved y no selecciona una pista.
+- Se añadió una regresión para `Ana no puede no venir`, donde el patrón puede involucrar alcance sobre el modal y negación del infinitivo. La regla no elige una lectura. Prueba añadida, pendiente de ejecución.

@@ -1735,3 +1735,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Ahora se ordenan copias de los participantes por `participantId` antes de construir cada enlace; las anotaciones de entrada no se mutan y se mantienen intactos roles, estados y evidencias.
 - Se añadió una regresión que invierte el orden de participantes, exige enlaces idénticos y comprueba que el array original permanece sin cambios.
 - La modificación estabiliza la salida y no valida la corrección lingüística de los roles. Prueba añadida pero no ejecutada localmente; CI pendiente.
+
+
+
+## 2026-12-03 — orden canónico en auditoría de marcos predicativos
+
+- La auditoría de marcos predicativos conservaba el orden de llegada tanto de las anotaciones como de los participantes. Entradas equivalentes podían producir informes diferentes aunque los IDs, spans y etiquetas fueran idénticos.
+- Ahora se ordenan copias de participantes por `participantId` y los hallazgos por `annotationId`; no se mutan las anotaciones recibidas ni se altera el conteo de roles.
+- Se añadió una regresión que permuta anotaciones y participantes, compara los informes completos y verifica que los arrays de entrada mantienen su orden original.
+- Es una mejora de reproducibilidad del auditor estructural, no una validación de que los roles asignados sean lingüísticamente correctos. Prueba añadida pero no ejecutada localmente; CI pendiente.

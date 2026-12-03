@@ -111,11 +111,20 @@ try {
             throw "Common Voice solo admite train.tsv o train.tsv.gz; dev/test y otras particiones quedan excluidas."
         }
 
+        $officialDatasetIds = @{
+            "ta" = "cmu5x7cbc00dqo1071wdidlpf"
+            "ur" = "cmu5x1w3400cyo107st8cgsoq"
+        }
+        if (-not $officialDatasetIds.ContainsKey($Language)) {
+            throw "La importación individual solo admite Tamil/Urdu con ID oficial conocido; usa -CommonVoiceManifest para otros idiomas."
+        }
+
         $importArguments = @(
             "run", "import:common-voice", "--prefix", "1", "--",
             "--input=$resolvedInput",
             "--language=$Language",
             "--locale=$Language",
+            "--dataset-id=$($officialDatasetIds[$Language])",
             "--release=27.0",
             "--license=CC0-1.0",
             "--max-records=$CommonVoiceMaxRecords",

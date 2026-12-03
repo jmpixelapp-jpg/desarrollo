@@ -133,7 +133,7 @@
     "fullAcquireSourceTextPassRequired": true,
     "sourceTextAndSurfacesExcludedFromReport": true,
     "ciValidation": {
-      "status": "data105-acquisition-area2-and-cross-area-suites-passed-latest-documentation-checks-pending",
+      "status": "success",
       "workflowRunId": 47052287520,
       "completeDocuments": 97,
       "partialDocuments": 0,
@@ -161,7 +161,20 @@
       "latestCommitVerification": {
         "area23RunId": 47052547768,
         "crossAreaRunId": 47052547685,
-        "status": "in-progress"
+        "status": "success",
+        "verifiedCommit": "c6eaa6de494d3376c3c1d6f423cbf3b2900cdfc7"
+      },
+      "mainVerification": {
+        "workflowRunId": 47057301468,
+        "conclusion": "success",
+        "verifiedCommit": "7366e12e0cae8458fc7c47c9c2398c330aae7094",
+        "scope": "última integración de main completada y observada antes de commits posteriores"
+      },
+      "initialWorkflowAttempt": {
+        "workflowRunId": 47051966096,
+        "conclusion": "failure",
+        "failingStep": "Run Folder 2 unit suite",
+        "note": "No contar como CI verde; DATA-105 específico informó 97/97, pero la suite general conservaba una aserción CJK de 399."
       }
     }
   },

@@ -131,7 +131,7 @@ test("bloquea IDs falsos, locale distinto y candidatos regionales no incluidos e
     }]
   };
   const changedId = structuredClone(valid);
-  changedId.datasets[0].datasetId = "cmu00000000000000000000000";
+  changedId.datasets[0].datasetId = "cmu5x1w3400cyo107st8cgsoq";
   await assert.rejects(
     validateBatchManifest(changedId, manifestPath, catalog),
     /Paquete no autorizado/u

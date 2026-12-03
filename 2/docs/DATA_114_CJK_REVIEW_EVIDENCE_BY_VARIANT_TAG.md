@@ -2,35 +2,51 @@
 
 **Fecha:** 3 de diciembre de 2026  
 **Área:** `2/` — minería CJK y revisión del corpus  
-**Estado:** implementación en rama aislada; pendiente de CI.
+**Estado:** integrado en `main` mediante [PR #113](https://github.com/jmpixelapp-jpg/desarrollo/pull/113), merge `be26e85ad022cd92d4b40ded335a1d35cf654001`. La propuesta inicial #112 se cerró como sustituida; la PR #113 rebasó el cambio sobre el `main` actualizado.
 
 ## Brecha que corrige
 
-El minero CJK agrupaba la evidencia de candidatos por idioma base (`zh`, `ja`, `th`). Aunque la cola resultante conservaba train/holdout y dos canales de candidatos, no permitía saber en qué variantes regionales aparecía una superficie ni distinguir la recurrencia de `zh-Hans` de `zh-Hant`, `ja` de `ja-JP` o `th` de `th-TH`.
+El minero CJK agrupaba la evidencia de candidatos por idioma base (`zh`, `ja`, `th`). Eso permitía que una superficie alcanzara los mínimos al mezclar variantes, aunque no tuviera evidencia suficiente dentro de una variante concreta. No se podía distinguir la recurrencia de `zh-Hans` de `zh-Hant`, `ja` de `ja-JP` o `th` de `th-TH`.
 
 ## Entrega técnica
 
-`mine-cjk-residual-candidates.mjs` mantiene el resultado histórico `languages` y añade `byTag`, usando el `variantTag` de cada documento y el catálogo de objetivos 30/97. Por cada tag se calcula:
+`mine-cjk-residual-candidates.mjs` mantiene el resultado histórico `languages` y añade `byTag`, usando el `variantTag` real de cada documento y el registro de objetivos 30/97. Por tag calcula el reparto documental train/holdout/partial y los candidatos elegibles en dos canales independientes: límites exactos (`exactBoundaryNgram`) y segmentos completos ICU (`icuWholeWord`). El límite de candidatos también se configura por tag, separado del límite por idioma.
 
-- número de documentos y reparto train/holdout/partial con la misma partición SHA-256 por `documentId`;
-- candidatos de límites exactos (`exactBoundaryNgram`) y segmentos completos ICU (`icuWholeWord`) separados;
-- documentos y ocurrencias de evidencia en entrenamiento y reserva para cada candidato;
-- límite de candidatos independiente por tag, sin recortar el agregado por idioma.
+`build-cjk-residual-review-queue.mjs` mantiene `languages` y añade `byTag`. Verifica que las filas por tag sumen el total de origen y que los subtotales por tags concilien con cada idioma base. La misma superficie en dos variantes se conserva como evidencia de filas diferentes; el solapamiento de canales solo se marca dentro del mismo tag.
 
-`build-cjk-residual-review-queue.mjs` conserva ahora las vistas `languages` y `byTag`. Valida que los documentos por tag sumen el total de origen y que los subtotales por tags concilien con cada idioma base. Las superficies se pueden revisar como candidatos, pero toda fila mantiene `pending-native-linguistic-review`.
+## Resultado medido sobre el corpus integrado
 
-## Política de seguridad de datos
+El workflow de Área 2 procesó los **415 documentos CJK**: 283 chinos, 66 japoneses y 66 tailandeses. La partición documental produjo **337 documentos train y 78 holdout**, sin parciales. La salida incluye las 13 etiquetas CJK del catálogo, incluso cuando un tag no tiene candidatos elegibles.
 
-- La partición sigue siendo documental y determinista: un documento nunca aparece en train y holdout a la vez.
-- No se añaden pasajes, texto completo, IDs, rutas ni hashes de origen a la cola.
-- Los dos canales siguen independientes; el solapamiento se marca explícitamente y no se suma como candidato único sin deduplicación por idioma/tag.
-- No hay inserción automática al léxico, no se elevan puertas y la interpretación del producto permanece bloqueada.
+| Tag | Documentos | Train | Holdout | N-gramas elegibles | ICU whole-word elegibles |
+|---|---:|---:|---:|---:|---:|
+| `ja` | 35 | 33 | 2 | 0 | 0 |
+| `ja-JP` | 31 | 25 | 6 | 4 | 4 |
+| `th` | 35 | 25 | 10 | 10 | 8 |
+| `th-TH` | 31 | 21 | 10 | 2 | 0 |
+| `zh` | 35 | 25 | 10 | 0 | 4 |
+| `zh-CN` | 31 | 25 | 6 | 0 | 1 |
+| `zh-Hans` | 31 | 28 | 3 | 0 | 1 |
+| `zh-Hans-CN` | 31 | 27 | 4 | 0 | 2 |
+| `zh-Hant` | 31 | 28 | 3 | 0 | 0 |
+| `zh-Hant-HK` | 31 | 27 | 4 | 0 | 0 |
+| `zh-Hant-TW` | 31 | 25 | 6 | 0 | 0 |
+| `zh-HK` | 31 | 23 | 8 | 0 | 1 |
+| `zh-TW` | 31 | 25 | 6 | 0 | 0 |
 
-## Pruebas
+### Hallazgo de cobertura regional
 
-- La regresión de inventario real comprobará los 13 tags, 415 documentos y la suma por idioma base/tag.
-- La regresión de cola usa la misma superficie china en `zh-Hans` y `zh-Hant` con evidencias train/holdout diferentes; verifica que la evidencia permanezca separada.
-- Se mantienen los tests previos de offsets UTF-16, límites ICU, canales independientes, filtros de candidatos y privacidad.
+Al agrupar por idioma base, los mínimos producen **43 candidatos n-grama** y **179 candidatos ICU whole-word**. Al exigir que cada tag regional alcance por sí mismo los mismos mínimos, la suma de menciones elegibles baja a **16 n-gramas y 21 candidatos ICU**. Son recuentos por canal y sumados entre tags, no un total de candidatos únicos combinados; una superficie puede solaparse entre canales.
+
+Esta diferencia es la señal que buscaba DATA-114: parte de la recurrencia que aparecía en `zh`, `ja` o `th` dependía de agrupar escrituras regionales. No debe presentarse como evidencia suficiente de que la superficie pertenece a cada una de esas variantes.
+
+El informe agregado persistido `reports/data114-cjk-candidate-review-by-tag-ci.json` contiene las cifras por tag y los resultados CI, pero no las superficies candidatas. La cola operativa mantiene las superficies necesarias para revisión, sin incluir pasajes completos, IDs, rutas ni hashes de origen.
+
+## Validación CI
+
+- Área 2 → Área 3 [workflow #47160757751](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47160757751): `success`; Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración **16/16**.
+- Integración transversal [workflow #47160757639](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47160757639): `success`; Área 1 **1.965/1.965**, Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración **23/23**.
+- Las pruebas cubren la cohorte real 13 tags/415 documentos, conciliación de documentos y train/holdout, separación de evidencia `zh-Hans`/`zh-Hant`, filtros, offsets y privacidad.
 
 ## Ejecución
 
@@ -39,12 +55,10 @@ npm --prefix 2 run mine:cjk-residual-candidates:with-review-queue
 npm --prefix 2 test
 ```
 
-## Criterios de aceptación
+## Política y límites
 
-1. `byTag` debe incluir los 13 tags registrados de zh/ja/th, aunque un tag no tenga candidato elegible.
-2. Los documentos de `byTag` deben sumar 415; sus subtotales deben coincidir con los 283 zh, 66 ja y 66 th.
-3. Para cada candidato, train/holdout debe permanecer dentro de los documentos disponibles de su tag.
-4. La cola por idioma y la cola por tag deben mantenerse independientes y conciliables.
-5. `approvedLexiconInsertions = 0` y `automaticLexiconInsertion = false`.
-
-Los textos origen son escritos propios asistidos por IA, no corpus humano certificado ni gold. La recurrencia por tag es una pista de revisión, no prueba de palabra válida, naturalidad dialectal ni morfología.
+- No hay inserción automática al léxico: `automaticLexiconInsertion = false`, `approvedLexiconInsertions = 0`.
+- Todos los candidatos mantienen estado `pending-native-linguistic-review`; requieren clasificación competente como palabra, nombre propio, compuesto, fragmento o artefacto antes de cualquier promoción.
+- Los canales n-grama e ICU son independientes; la cobertura ICU no demuestra segmentación morfológica correcta.
+- Los escritos de origen son asistidos por IA, no corpus humano certificado ni gold. La recurrencia por tag es evidencia para priorizar revisión, no prueba de naturalidad dialectal o validez léxica.
+- No se cambian DATA-30 ni sus puertas: `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`.

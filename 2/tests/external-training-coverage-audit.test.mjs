@@ -1,11 +1,54 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { auditExternalTrainingCoverage } from "../scripts/audit-external-training-coverage.mjs";
-import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import { loadArea2SourceCorpusTargetCatalog } from "../scripts/source-corpus-target-catalog.mjs";
+import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
-test("mide la brecha real entre Tatoeba CC0 y Common Voice v27 para catálogo 30/97", async () => {
+
+async function writeCommonCorpusReceipt(folder){
+  const catalog=await loadArea2SourceCorpusTargetCatalog();
+  const representedTags=["en","en-US","pt-BR"];
+  const missingTargetLanguageTags=catalog.targets.map(item=>item.languageTag)
+    .filter(tag=>!representedTags.includes(tag)).sort();
+  const report={
+    datasetId:"pleias-common-corpus",
+    datasetVersion:"2026-12-03-test",
+    datasetUrl:"https://huggingface.co/datasets/PleIAs/common_corpus",
+    acceptedDocuments:3,
+    rejectedDocuments:1,
+    duplicateTexts:1,
+    inputRecords:5,
+    languageCount:2,
+    languages:{en:2,pt:1},
+    languageTags:{en:1,"en-US":1,"pt-BR":1},
+    targetLanguageTagCount:97,
+    representedTargetLanguageTagCount:3,
+    missingTargetLanguageTags,
+    explicitLanguageTagDocuments:2,
+    explicitRegionalVariantDocuments:2,
+    baseLanguageFallbackDocuments:1,
+    licenses:{"public-domain":1,"cc0-1.0":1,"cc-by-4.0":1},
+    attributionRequiredDocuments:1,
+    audioIncluded:false,
+    speakerIdentifiersIncluded:false,
+    demographicMetadataIncluded:false,
+    sourceTextIncludedInReport:false,
+    trainingOnly:true,
+    gateEffect:"none",
+    data30InventoryEffect:"none",
+    productCorpusEffect:"none"
+  };
+  const privateRoot=resolve(folder,".private-training-corpus");
+  const reportPath=resolve(privateRoot,"pleias-common-corpus",report.datasetVersion,"preparation-report.json");
+  await mkdir(dirnameForTest(reportPath),{recursive:true});
+  await writeFile(reportPath,JSON.stringify(report,null,2),"utf8");
+  return {privateRoot,reportPath,report};
+}
+function dirnameForTest(path){return path.slice(0,path.lastIndexOf("/"));}
+
+test("mide la brecha Tatoeba, Common Voice y Common Corpus para catálogo 30/97", async () => {
   const report = await auditExternalTrainingCoverage({ writeReport: false });
   const tatoeba = report.sources.find(item => item.datasetId === "tatoeba-cc0");
   const commonVoice = report.sources.find(item => item.datasetId === "mozilla-common-voice");
@@ -51,6 +94,14 @@ test("mide la brecha real entre Tatoeba CC0 y Common Voice v27 para catálogo 30
   assert.equal(commonVoice.missingTagCount, 97);
   assert.equal(commonVoice.missingBaseLanguages.length, 30);
   assert.equal(commonVoice.missingTargetTags.length, 97);
+  const commonCorpus = report.sources.find(item => item.datasetId === "pleias-common-corpus");
+  assert.equal(commonCorpus.importStatus, "awaiting-private-preparation-report");
+  assert.equal(commonCorpus.acceptedDocuments, 0);
+  assert.equal(commonCorpus.representedLanguageCount, 0);
+  assert.equal(commonCorpus.missingLanguageCount, 30);
+  assert.equal(commonCorpus.missingTagCount, 97);
+  assert.equal(report.summary.approvedExternalSources, 3);
+  assert.equal(report.summary.all97TargetTagExternalCoverage, false);
   assert.equal(report.summary.all30LanguageExternalCoverage, false);
   assert.equal(report.summary.readinessStatus, "incomplete");
   assert.ok(report.summary.sourcesNeedingCoverage.includes("tatoeba-cc0"));
@@ -113,5 +164,76 @@ test("rechaza un recibo agregado que no pertenece al workflow de importación re
     );
   } finally {
     await rm(folder, { recursive: true, force: true });
+  }
+});
+
+
+test("valida un recibo privado de Common Corpus por idioma, tag y licencia", async () => {
+  const folder=await mkdtemp(resolve(tmpdir(),"area2-common-corpus-coverage-"));
+  try{
+    const {privateRoot,reportPath}=await writeCommonCorpusReceipt(folder);
+    const report=await auditExternalTrainingCoverage({
+      commonCorpusPreparationReportPath:reportPath,
+      privateTrainingRoot:privateRoot,
+      writeReport:false
+    });
+    const pleias=report.sources.find(item=>item.datasetId==="pleias-common-corpus");
+    assert.equal(pleias.importStatus,"imported");
+    assert.equal(pleias.acceptedDocuments,3);
+    assert.deepEqual(pleias.representedLanguages,["en","pt"]);
+    assert.deepEqual(pleias.representedTargetTags,["en","en-US","pt-BR"]);
+    assert.deepEqual(pleias.missingBaseLanguages,["ar","bn","cs","da","de","el","es","fa","fr","he","hi","id","it","ja","ko","nl","no","pl","ro","ru","sv","ta","th","tr","uk","ur","vi","zh"]);
+    assert.equal(pleias.explicitLanguageTagDocuments,2);
+    assert.equal(pleias.explicitRegionalVariantDocuments,2);
+    assert.equal(pleias.baseLanguageFallbackDocuments,1);
+    assert.deepEqual(pleias.licenses,{"cc-by-4.0":1,"cc0-1.0":1,"public-domain":1});
+    assert.equal(pleias.attributionRequiredDocuments,1);
+    assert.equal(pleias.reportPathIsPrivate,true);
+    assert.equal(report.combinedCoverage.representedTargetTags.includes("en-US"),true);
+    assert.equal(report.combinedCoverage.representedTargetTags.includes("pt-BR"),true);
+    assert.equal(report.summary.all30LanguageExternalCoverage,false);
+    assert.equal(report.summary.all97TargetTagExternalCoverage,false);
+    assert.equal(report.privacy.sourceTextIncluded,false);
+    assert.equal(report.policy.externalTextMergedIntoOriginalWrittenCorpus,false);
+  }finally{
+    await rm(folder,{recursive:true,force:true});
+  }
+});
+
+test("rechaza un recibo Common Corpus cuyo volumen CC-BY no concilia con atribución requerida", async () => {
+  const folder=await mkdtemp(resolve(tmpdir(),"area2-common-corpus-license-"));
+  try{
+    const {privateRoot,reportPath,report}=await writeCommonCorpusReceipt(folder);
+    report.attributionRequiredDocuments=0;
+    await writeFile(reportPath,JSON.stringify(report),"utf8");
+    await assert.rejects(
+      auditExternalTrainingCoverage({
+        commonCorpusPreparationReportPath:reportPath,
+        privateTrainingRoot:privateRoot,
+        writeReport:false
+      }),
+      /recuento de atribución requerido no coincide/
+    );
+  }finally{
+    await rm(folder,{recursive:true,force:true});
+  }
+});
+
+test("rechaza Common Corpus preparation receipts outside the private training root", async () => {
+  const folder=await mkdtemp(resolve(tmpdir(),"area2-common-corpus-private-path-"));
+  try{
+    const {reportPath}=await writeCommonCorpusReceipt(folder);
+    const otherPrivateRoot=resolve(folder,"different-private-root");
+    await mkdir(otherPrivateRoot,{recursive:true});
+    await assert.rejects(
+      auditExternalTrainingCoverage({
+        commonCorpusPreparationReportPath:reportPath,
+        privateTrainingRoot:otherPrivateRoot,
+        writeReport:false
+      }),
+      /debe permanecer bajo .private-training-corpus/
+    );
+  }finally{
+    await rm(folder,{recursive:true,force:true});
   }
 });

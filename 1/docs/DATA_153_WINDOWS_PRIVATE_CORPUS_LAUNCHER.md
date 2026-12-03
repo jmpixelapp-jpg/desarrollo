@@ -62,3 +62,14 @@ El lanzador acepta `-CommonVoiceTamilTrainTsv` y `-CommonVoiceUrduTrainTsv`. Los
 Workflow Windows [#47035991716](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035991716): **success**. Además del dry-run anterior, se ejecutó el lanzador con fixtures llamados `ta/train.tsv` y `ur/train.tsv`, reemplazando `npm` por un stub que solo registró argumentos. Se verificaron las dos invocaciones `import:common-voice`, locales `ta`/`ur`, release 27.0, CC0-1.0 y la llamada posterior a `prepare:and-train:external-profiles`.
 
 La prueba valida el paso de parámetros de PowerShell; no descarga paquetes, no ejecuta el importador real y no incrementa el contador Common Voice.
+
+
+## DATA-160 — reutilizar Tatoeba local sin repetir la descarga
+
+Después de ejecutar DATA-153 y tener una adquisición Tatoeba completa 30/30, para incorporar Common Voice no es necesario volver a consultar Tatoeba. Usar el mismo `-OutputRoot` que contiene el corpus y el siguiente modo:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-data.ps1 -ReuseExistingTatoeba -CommonVoiceTamilTrainTsv "D:\CV27\ta\train.tsv" -CommonVoiceUrduTrainTsv "D:\CV27\ur\train.tsv"
+```
+
+El modo reutiliza el último resumen Tatoeba local, exige que el auditor lo confirme completo y sin incidencias (30 idiomas, sin checkpoints parciales), compara conteos y hashes por idioma/archivo y después reconstruye manifiesto, lector, DATA-147 y perfil combinado. No realiza solicitudes HTTP a Tatoeba. El `-Overwrite` opcional reemplaza TSV Common Voice y artefactos de salida cuando ya existen; en modo `-ReuseExistingTatoeba` nunca borra los archivos Tatoeba que se reutilizan. `-Resume` es incompatible con este modo. Si se eligió un `-OutputRoot` personalizado al principio, debe repetirse la misma ruta.

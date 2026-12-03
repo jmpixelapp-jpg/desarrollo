@@ -66,6 +66,10 @@ Luego completar o eliminar las entradas según los TSV que hayas descargado y ej
 
 La ruta individual heredada `-CommonVoiceTamilTrainTsv`/`-CommonVoiceUrduTrainTsv` registra ahora los IDs oficiales conocidos de Tamil (`cmu5x7cbc00dqo1071wdidlpf`) y Urdu (`cmu5x1w3400cyo107st8cgsoq`) en los registros importados. Así el lector del manifiesto combinado puede aplicar la misma verificación de allowlist que en el modo batch. Para cualquier otro idioma, usar `-CommonVoiceManifest`, que coteja la entrada con el catálogo completo.
 
+## Validación del lanzador con IDs de procedencia — 2026-12-03
+
+Workflow Windows [#47042113902](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47042113902): **success**. El dry-run y el forwarding por PowerShell comprobaron tanto los IDs oficiales de Tamil/Urdu en la ruta individual como el parámetro `-CommonVoiceManifest` en batch, incluyendo rutas con espacios. Se usó npm simulado: no hubo descarga ni importación de transcripciones en ese test.
+
 ## Importación Common Voice opcional
 
 El lanzador acepta `-CommonVoiceTamilTrainTsv` y `-CommonVoiceUrduTrainTsv`. Los archivos deben ser `train.tsv` o `train.tsv.gz` extraídos de los paquetes exactos CC0-1.0 Scripted Speech 27.0; los parámetros no descargan archivos ni validan una cuenta del portal. Las instrucciones, IDs de paquete y contabilidad inicial están en [DATA-157](DATA_157_COMMON_VOICE_TAMIL_URDU_TOPUP.md). No usar estos parámetros con `-Resume`: importa el TSV una sola vez y luego reanuda sin repetirlo. `-Overwrite` reemplaza de forma explícita las importaciones previas.

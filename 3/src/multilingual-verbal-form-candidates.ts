@@ -81,7 +81,7 @@ export function scanMultilingualVerbalFormCandidates(snapshot:DocumentSnapshot):
  for(const formClass of ["copula","auxiliary","lexical-verb"] as const){
   const forms=[...new Set(inventory[formClass])];lexiconForms+=forms.length;
   for(const {start,form} of scanOccurrences(snapshot.text,forms,language,MAX_VERBAL_FORM_CANDIDATES-candidates.length)){const end=start+form.length;
-   let left=start,right=end;while(left>0&&!/[.!?。！？؟\n\r]/u.test(snapshot.text[left-1]!))left--;while(right<snapshot.text.length&&!/[.!?。！？؟\n\r]/u.test(snapshot.text[right]!))right++;
+   let left=start,right=end;while(left>0&&!/[.!?。！？؟\n\r\u2028\u2029]/u.test(snapshot.text[left-1]!))left--;while(right<snapshot.text.length&&!/[.!?。！？؟\n\r\u2028\u2029]/u.test(snapshot.text[right]!))right++;
    while(left<right&&/\s/u.test(snapshot.text[left]!))left++;while(right>left&&/\s/u.test(snapshot.text[right-1]!))right--;
    const sentenceLeft=left,sentenceRight=right;
    if(right-left>MAX_VERBAL_CONTEXT_UNITS){

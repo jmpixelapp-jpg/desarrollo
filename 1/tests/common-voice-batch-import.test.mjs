@@ -252,6 +252,93 @@ test("bloquea escribir corpus Common Voice en rutas versionadas del repositorio"
 });
 
 
+test("registra importaciones parciales sin archivos del idioma fallido y permite recuperación explícita", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-batch-recovery-"));
+  const outputDirectory = path.join(root, "private-output");
+  const capturedAt = CAPTURED_AT;
+  try {
+    const taInput = await writeFixture(root, "ta", "ta", "தமிழில் ஒரு சோதனை வாக்கியம்.");
+    const urInput = await writeFixture(root, "ur", "ur", "اردو میں ایک آزمائشی جملہ۔");
+
+    // Keep a syntactically readable TSV, but remove the required locale column.
+    await writeFile(urInput, [
+      "client_id\tpath\tsentence",
+      makeRow("speaker-private-ur", "clips/private-ur.mp3", "اردو میں ایک آزمائشی جملہ۔", "ur")
+        .split("\t").slice(0, 3).join("\t")
+    ].join("\n") + "\n", "utf8");
+
+    const manifestPath = await writeManifest(root, [
+      {
+        languageBase: "ta",
+        locale: "ta",
+        datasetId: "cmu5x7cbc00dqo1071wdidlpf",
+        trainTsvPath: path.relative(root, taInput)
+      },
+      {
+        languageBase: "ur",
+        locale: "ur",
+        datasetId: "cmu5x1w3400cyo107st8cgsoq",
+        trainTsvPath: path.relative(root, urInput)
+      }
+    ]);
+
+    const partialOptions = parseBatchOptions([
+      "--manifest=" + manifestPath,
+      "--output-dir=" + outputDirectory,
+      "--max-records=100",
+      "--captured-at=" + capturedAt
+    ]);
+    const partial = await importCommonVoiceBatch(partialOptions, { catalogPath: CATALOG_PATH });
+
+    assert.equal(partial.status, "partial");
+    assert.equal(partial.packageCountRequested, 2);
+    assert.equal(partial.packageCountImported, 1);
+    assert.equal(partial.acceptedRecords, 1);
+    assert.equal(partial.packages.find((item) => item.languageBase === "ta").status, "acquired");
+    assert.equal(partial.packages.find((item) => item.languageBase === "ur").status, "failed");
+    assert.equal(partial.packages.find((item) => item.languageBase === "ur").failureType, "invalid-input");
+    assert.equal(JSON.stringify(partial).includes("speaker-private"), false);
+    assert.equal(JSON.stringify(partial).includes(root), false);
+
+    const taOutput = path.join(outputDirectory, "common-voice-ta-27.0-2026-12-03.training.jsonl");
+    const taSummary = path.join(outputDirectory, "common-voice-ta-27.0-2026-12-03.summary.json");
+    const urOutput = path.join(outputDirectory, "common-voice-ur-27.0-2026-12-03.training.jsonl");
+    const urSummary = path.join(outputDirectory, "common-voice-ur-27.0-2026-12-03.summary.json");
+    assert.equal((await readFile(taOutput, "utf8")).trim().split("\n").length, 1);
+    assert.ok((await readFile(taSummary, "utf8")).includes('"status": "acquired"'));
+    await assert.rejects(readFile(urOutput), (error) => error?.code === "ENOENT");
+    await assert.rejects(readFile(urSummary), (error) => error?.code === "ENOENT");
+
+    // Repair the owner-supplied Urdu TSV and explicitly overwrite the recorded partial run.
+    await writeFixture(root, "ur", "ur", "اردو میں ایک آزمائشی جملہ۔");
+    const retryOptions = parseBatchOptions([
+      "--manifest=" + manifestPath,
+      "--output-dir=" + outputDirectory,
+      "--max-records=100",
+      "--captured-at=" + capturedAt,
+      "--overwrite"
+    ]);
+    const recovered = await importCommonVoiceBatch(retryOptions, { catalogPath: CATALOG_PATH });
+
+    assert.equal(recovered.status, "acquired");
+    assert.equal(recovered.packageCountRequested, 2);
+    assert.equal(recovered.packageCountImported, 2);
+    assert.equal(recovered.acceptedRecords, 2);
+    assert.equal(recovered.overwriteUsed, true);
+    assert.deepEqual(recovered.packages.map((item) => item.languageBase), ["ta", "ur"]);
+    for (const outputPath of [taOutput, urOutput]) {
+      assert.equal((await readFile(outputPath, "utf8")).trim().split("\n").length, 1);
+    }
+    const finalReceipt = JSON.parse(await readFile(recovered.receiptPath, "utf8"));
+    assert.equal(finalReceipt.status, "acquired");
+    assert.equal(finalReceipt.packageCountImported, 2);
+    assert.equal(JSON.stringify(finalReceipt).includes("speaker-private"), false);
+    assert.equal(JSON.stringify(finalReceipt).includes(root), false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("bloquea enlaces simbólicos externos que apuntan a entradas o salidas versionables", async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-batch-symlink-"));
   try {

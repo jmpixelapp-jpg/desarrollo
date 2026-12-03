@@ -39,10 +39,12 @@ jobs:
       - name: Download official CC0-only export and prepare auxiliary profiles
         run: npm run download:tatoeba-cc0-training --prefix 2 -- --dataset-version "$DATASET_VERSION"
 
-      - name: Publish aggregate acquisition report only
+      - name: Publish aggregate report and auxiliary n-gram model only
         uses: actions/upload-artifact@v4
         with:
-          name: tatoeba-cc0-acquisition-report-${{ env.DATASET_VERSION }}
-          path: 2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/preparation-report.json
+          name: tatoeba-cc0-auxiliary-model-and-report-${{ env.DATASET_VERSION }}
+          path: |
+            2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/preparation-report.json
+            2/.private-training-corpus/tatoeba-cc0/${{ env.DATASET_VERSION }}/character-ngram-profiles.json
           if-no-files-found: error
           retention-days: 30

@@ -295,6 +295,10 @@ test("full document understanding joins explicit Folder 2 entity mentions withou
   assert.equal(result.data.data.upstreamEntityMentions.recurrence.recurringEntities.length, 1);
   assert.equal(result.data.data.upstreamEntityMentions.recurrence.recurringEntities[0].entityId, "mara");
   assert.equal(result.data.data.upstreamEntityMentions.recurrence.recurringEntities[0].occurrenceCount, 2);
+  assert.ok(result.data.data.eventEntityLinks.links.some(link =>
+    link.entityId === "mara" && link.annotationOrigin === "upstream-extractor"
+  ));
+  assert.ok(result.data.data.eventContextGraph.upstreamEntityCooccurrenceCount >= 2);
   assert.ok(result.data.data.upstreamEntityMentions.recurrence.recurringEntities[0].evidence.every(item =>
     document.text.slice(item.start,item.end) === item.excerpt
   ));
@@ -352,6 +356,8 @@ test("full document understanding consumes explicit upstream pronoun antecedents
   assert.equal(upstream.references[0].reviewStatus,"candidate");
   assert.equal(upstream.references[0].candidates[0].entityId,"ana");
   assert.equal(upstream.references[0].pronounEvidence.excerpt,"Ella");
+  assert.equal(result.data.data.dialogueReferenceContext.unmatchedReferenceCount,1);
+  assert.equal(result.data.data.counts.dialoguePronounContextMatches,0);
   assert.equal(document.text.slice(
     upstream.references[0].pronounEvidence.start,
     upstream.references[0].pronounEvidence.end

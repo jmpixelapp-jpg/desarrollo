@@ -7,9 +7,9 @@ import {loadArea2SourceCorpusTargetCatalog} from "../scripts/source-corpus-targe
 import {prepareOriginalFieldStudyCaseNotes30} from "../scripts/prepare-original-field-study-case-notes-30.mjs";
 
 const DIR=dirname(fileURLToPath(import.meta.url));
-const DATA=resolve(DIR,"../data/original-written-field-case-supplement-30/written-field-case-supplement-30-data100.jsonl");
+const DATA=resolve(DIR,"../data/original-written-field-case-supplement-30/written-field-case-supplement-30-data106.jsonl");
 
-test("DATA-100 contiene 97 notas de caso originales de tres párrafos en 30 idiomas y 97 tags",async()=>{
+test("DATA-106 contiene 97 notas de caso originales de tres párrafos en 30 idiomas y 97 tags",async()=>{
  const source=(await readFile(DATA,"utf8")).trimEnd().split("\n");
  const records=source.map(JSON.parse);
  const catalog=await loadArea2SourceCorpusTargetCatalog();
@@ -33,7 +33,7 @@ test("DATA-100 contiene 97 notas de caso originales de tres párrafos en 30 idio
   assert.ok(Number.isSafeInteger(record.revision)&&record.revision>=1);
   assert.ok(typeof record.scriptTag==="string"&&record.scriptTag.length>0);
   assert.ok(record.direction==="ltr"||record.direction==="rtl");
-  assert.equal(record.datasetId,"AREA2-DATA100-ORIGINAL-FIELD-STUDY-CASE-NOTES");
+  assert.equal(record.datasetId,"AREA2-DATA106-ORIGINAL-FIELD-STUDY-CASE-NOTES");
   assert.equal(record.fieldCaseFormat,"three-paragraph-controlled-observation-case-note");
   assert.equal(record.genre,record.variantTag===record.baseLanguage
    ?"original-field-study-case-note-1":"original-variant-field-study-case-note-1");
@@ -50,7 +50,7 @@ test("DATA-100 contiene 97 notas de caso originales de tres párrafos en 30 idio
  }
 });
 
-test("DATA-100 se adquiere en los 97 tags y se deduplica contra los 2.716 escritos anteriores",async t=>{
+test("DATA-106 se adquiere en los 97 tags y se deduplica contra los 2.959 escritos anteriores",async t=>{
  const report=await prepareOriginalFieldStudyCaseNotes30({writeReport:false});
  assert.equal(report.languageCount,30);
  assert.equal(report.variantCount,97);
@@ -58,7 +58,7 @@ test("DATA-100 se adquiere en los 97 tags y se deduplica contra los 2.716 escrit
  assert.equal(report.baseDocumentCount,30);
  assert.equal(report.regionalVariantDocumentCount,67);
  assert.equal(report.uniqueTextCount,97);
- assert.equal(report.priorDocumentCount,2716);
+ assert.equal(report.priorDocumentCount,2959);
  assert.equal(report.completeDocuments,97);
  assert.equal(report.partialDocuments,0);
  assert.equal(report.languages.length,30);
@@ -81,7 +81,7 @@ test("DATA-100 se adquiere en los 97 tags y se deduplica contra los 2.716 escrit
    graphemeClusters:item.graphemeClusters,unresolvedGraphemes:item.unresolvedGraphemes,
    unresolvedGraphemesPercent:item.unresolvedGraphemesPercent};
  });
- t.diagnostic("Segmentación provisional DATA-100 (no equivale a reconocimiento semántico): "+JSON.stringify(diagnostics));
+ t.diagnostic("Segmentación provisional DATA-106 (no equivale a reconocimiento semántico): "+JSON.stringify(diagnostics));
  const json=JSON.stringify(report);
  for(const field of ['"documentId"','"sourceId"','"surface"','"sourceText"','"text"'])assert.equal(json.includes(field),false);
 });

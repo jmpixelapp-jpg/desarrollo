@@ -1920,3 +1920,34 @@ test("narrative-context-gap-audit dispatches an explicit dependency set", async 
   assert.equal(result.data.status, "complete");
   assert.deepEqual(result.data.findings, []);
 });
+
+test("narrative-exposition-audit dispatches explicit block annotations", async () => {
+  const document = snapshot({ text: "Ana habla." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-exposition-audit", options: { blocks: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
+});
+test("narrative-preparation-audit dispatches explicit beats", async () => {
+  const document = snapshot({ text: "Ana vuelve." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-preparation-audit", options: { beats: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
+});
+test("narrative-subplot-audit preserves partial coverage", async () => {
+  const document = snapshot({ text: "La historia continúa." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-subplot-audit", options: { coverage: "partial", events: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "partial"); assert.equal(result.data.status, "partial");
+});
+test("narrative-rhythm-audit dispatches explicit scene annotations", async () => {
+  const document = snapshot({ text: "La noche cae." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-rhythm-audit", options: { scenes: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
+});
+test("narrative-conflict-audit preserves partial coverage", async () => {
+  const document = snapshot({ text: "El conflicto sigue." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-conflict-audit", options: { coverage: "partial", events: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "partial"); assert.equal(result.data.status, "partial");
+});
+test("narrative-thread-impact-audit dispatches explicit event and link annotations", async () => {
+  const document = snapshot({ text: "Dos tramas se cruzan." });
+  const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-thread-impact-audit", options: { events: [], links: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
+});

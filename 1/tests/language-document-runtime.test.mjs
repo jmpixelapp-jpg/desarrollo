@@ -113,6 +113,30 @@ for (const sample of samples) {
   });
 }
 
+
+test("RUNTIME-30: conserva separadores numéricos regionales en la API pública", () => {
+  const cases = [
+    {tag:"en", text:"Value 1,234.56.", decimal:".", grouping:","},
+    {tag:"es", text:"Valor 1.234,56.", decimal:",", grouping:"."},
+    {tag:"de", text:"Betrag 1.234,56.", decimal:",", grouping:"."},
+    {tag:"fr", text:"Montant 1 234,56.", decimal:",", grouping:" "},
+    {tag:"ar", text:"القيمة ١٬٢٣٤٫٥٦.", decimal:"٫", grouping:"٬"},
+    {tag:"ur", text:"رقم ۱٬۲۳۴٫۵۶۔", decimal:"٫", grouping:"٬"},
+    {tag:"zh", text:"数值１，２３４．５６。", decimal:"．", grouping:"，"}
+  ];
+  for (const sample of cases) {
+    const result = run(sample);
+    assert.equal(result.status,"complete",sample.tag);
+    const signals = result.punctuationProfiles[0].analysis.signals;
+    assert.ok(signals.some(signal => signal.kind==="decimal-separator" && signal.text===sample.decimal),sample.tag);
+    assert.ok(signals.some(signal => signal.kind==="numeric-group-separator" && signal.text===sample.grouping),sample.tag);
+    assert.ok(signals.every(signal =>
+      sample.text.slice(signal.startUtf16,signal.endUtf16)===signal.text
+    ),sample.tag + ": UTF-16 offsets");
+    assert.equal(result.source.reconstructionExact,true,sample.tag);
+  }
+});
+
 test("RUNTIME-30 catalog order and public runtime cover precisely all 30 base languages", () => {
   assert.equal(samples.length,30);
   assert.deepEqual(samples.map(s=>s.tag),LANGUAGE_CATALOG.map(item=>item.tag));

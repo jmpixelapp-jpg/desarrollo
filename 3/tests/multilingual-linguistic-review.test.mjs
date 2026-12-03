@@ -114,3 +114,14 @@ test("exige las ocho dimensiones estructuradas en cada revisión", () => {
   assert.equal(result.status, "blocked");
   assert.ok(result.reasons.includes("invalid-review-record"));
 });
+
+
+test("rechaza fechas de revisión imposibles sin normalizarlas", () => {
+  const reviews = pair();
+  reviews[0] = makeReview("reviewer-1", "reviewer:001", "accept", {
+    reviewedAt: "2026-02-30T13:00:00Z"
+  });
+  const result = assessMultilingualLinguisticReviews(reviews);
+  assert.equal(result.status, "blocked");
+  assert.ok(result.reasons.includes("invalid-review-record"));
+});

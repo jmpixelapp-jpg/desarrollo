@@ -62,3 +62,35 @@ test("interprets a Portuguese sentence with an omitted subject without adding pa
  assert.equal(r.findings[0].predicateEvidence.excerpt,"chegou");
  assert.ok(!("participants" in r.findings[0]));
 });
+
+test("recognizes a Spanish modal auxiliary plus infinitive but leaves its force unresolved",()=>{
+ const r=interpretMultilingualText(snap("Ana puede venir mañana."));
+ assert.equal(r.modalFindings.length,1);
+ const f=r.modalFindings[0];
+ assert.equal(f.status,"supported");assert.equal(f.force,"unresolved");
+ assert.deepEqual(f.candidateReadings,["possibility","permission"]);
+ assert.equal(f.modalityEvidence.excerpt,"puede");assert.equal(f.predicateEvidence.excerpt,"venir");
+});
+test("recognizes Spanish obligation/inference ambiguity without choosing one reading",()=>{
+ const r=interpretMultilingualText(snap("Ana debe trabajar."));
+ const f=r.modalFindings[0];
+ assert.deepEqual(f.candidateReadings,["obligation","epistemic-inference"]);
+ assert.equal(f.force,"unresolved");
+});
+test("recognizes Portuguese modal construction and preserves original evidence",()=>{
+ const text="João pode chegar cedo.";
+ const r=interpretMultilingualText(snap(text,"pt"));const f=r.modalFindings[0];
+ assert.equal(f.modalityEvidence.excerpt,"pode");assert.equal(f.predicateEvidence.excerpt,"chegar");
+ assert.equal(text.slice(f.sentenceEvidence.start,f.sentenceEvidence.end),"João pode chegar cedo");
+});
+test("does not infer a modal construction when the infinitive is absent or unlisted",()=>{
+ assert.equal(interpretMultilingualText(snap("Ana pode amanhã.")).modalFindings.length,0);
+ assert.equal(interpretMultilingualText(snap("Ana puede rápidamente venir.")).modalFindings.length,0);
+});
+test("keeps negation and modal construction as separate findings without claiming their combined scope",()=>{
+ const r=interpretMultilingualText(snap("Ana no puede venir."));
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.modalFindings.length,1);
+ assert.equal(r.modalFindings[0].force,"unresolved");
+ assert.ok(r.modalFindings[0].limitations.some(x=>x.includes("alcance de negación")));
+});

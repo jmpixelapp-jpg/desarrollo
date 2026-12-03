@@ -230,3 +230,27 @@ test("el catálogo de disponibilidad solo cuenta paquetes verificados y no los p
   }
 });
 
+
+
+test("acepta el train.tsv estándar de Common Voice cuando el locale viene del paquete y del argumento explícito", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-standard-tsv-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    const standardHeader = "client_id\\tpath\\tsentence\\up_votes\\tdown_votes\\tage\\tgender\\taccents\\tvariant\\tsegment";
+    const standardRow = [
+      "speaker-private", "clips/clip-private.mp3", JSON.stringify("Una frase estándar."),
+      "2", "0", "twenties", "female", "regional", "standard", ""
+    ].join("\\t");
+    await writeFile(input, standardHeader + "\\n" + standardRow + "\\n", "utf8");
+    const result = await importCommonVoice(options);
+    assert.equal(result.status, "acquired");
+    assert.equal(result.acceptedRecords, 1);
+    const records = (await readFile(result.outputPath, "utf8")).trim().split("\\n").map(JSON.parse);
+    assert.equal(records[0].sourceLocale, "es");
+    assert.equal(records[0].text, "Una frase estándar.");
+    assert.equal(Object.hasOwn(records[0], "client_id"), false);
+    assert.equal(Object.hasOwn(records[0], "path"), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

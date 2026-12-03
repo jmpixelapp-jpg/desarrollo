@@ -57,3 +57,7 @@ El artefacto `area2-written-corpus-interpretation` confirma:
 **Lectura correcta:** 1.940/1.940 mide procesamiento y trazabilidad del corpus, no comprensión semántica validada. Solo 340 documentos reciben análisis candidato con las reglas actuales; los otros 1.600 se abstienen porque no hay intérprete proposicional implementado para esos idiomas. El corpus es escritura original generada por el asistente, no corpus humano, no revisado por hablantes y no gold. Las cifras son salidas de reglas experimentales, no aciertos ni métricas de precisión.
 
 La ejecución y sus dos artefactos están disponibles en [GitHub Actions 47156582561](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47156582561).
+
+## Desglose por género, familia y partición
+
+El informe también agrega, para cada valor de `genre`, `family` y `partition`, tres cantidades separadas: documentos totales, documentos con análisis candidato y documentos en abstención. Cada dimensión se reconcilia independientemente con el total del corpus. Esto permite detectar, por ejemplo, si un género o una partición concentra escritos que el intérprete aún no cubre, sin presentar la ausencia de análisis como un resultado negativo.

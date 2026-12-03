@@ -1,3 +1,35 @@
+# DATA-135 — adquisición de 97 notas originales sobre rutas de enfriamiento urbano
+
+**Fecha:** 3 de diciembre de 2026.  
+**Área:** 2/ — corpus, adquisición, calidad y trazabilidad.  
+**Estado:** JSONL, registro, preparador y regresiones CJK añadidos; CI pendiente.
+
+## Entrega de contenido
+- 97 notas originales: 30 tags base + 67 variantes regionales; tres párrafos por escrito.
+- 97 IDs documentales, 97 IDs de fuente y 97 textos únicos.
+- 48.379 puntos de código; mínimo de 175 por texto.
+- Comparación literal contra la antigua cohorte rechazada DATA-133: 0 colisiones tras reemplazar tres coincidencias detectadas.
+- Procedencia IA explícita, no humana certificada, no gold y sin revisión nativa.
+
+## Preparación ejecutable
+- Datos: `data/original-written-urban-cooling-route-fieldnotes-97/urban-cooling-route-fieldnotes-data135.jsonl`.
+- Preparador: `scripts/prepare-original-urban-cooling-route-fieldnotes-97.mjs`.
+- Prueba: `tests/original-urban-cooling-route-fieldnotes-97.test.mjs`.
+- Comando: `npm --prefix 2 run prepare:original-urban-cooling-route-fieldnotes-97`.
+- Deduplicación frente al corpus DATA-30 y los suplementos DATA-92–107; `acquireSourceText` debe completar los 97.
+- Minero y auditor CJK ampliados a 428 documentos (zh 292, ja 68, th 68), partición train/holdout y sin auto-inserción.
+
+## Criterios de aceptación
+1. 97/97 tags, 30/30 idiomas base y 67/67 variantes regionales, sin IDs/textos repetidos.
+2. 97/97 adquisiciones completas, cero parciales y cero discrepancias de escritura/dirección.
+3. Deduplicación satisfactoria frente a los 2.989 escritos ya integrados.
+4. Minería y auditoría CJK concilian 428 documentos en 13 tags, offsets exactos y privacidad.
+5. Suite Área 2, auditoría QA 30/97, workflow Área 2→3 y transversal verdes sobre el mismo HEAD.
+
+## Límites
+Los textos son originales del proyecto asistidos por IA, no humanos certificados ni gold, sin validación nativa/expertos. Este lote no se mezcla con los 1.940 documentos del DATA-30 principal, no eleva gates, no modifica el runtime y no desbloquea COMPRENSIÓN-30.
+---
+
 # DATA-131 — auditoría de integridad literal de unidades del texto fuente
 
 **Fecha:** 3 de diciembre de 2026  

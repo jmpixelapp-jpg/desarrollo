@@ -122,7 +122,7 @@ test("rejects unsupported locales, malformed UTF-16, and budget overflow", () =>
 test("does not promote known abbreviations and decimal points to sentence boundaries", () => {
   const english=analyze("en","Dr. Smith measured 3.14 cm. Next.");
   assert.equal(english.status,"complete");
-  const doctor=english.signals.find(s=>s.text==="."&&s.startUtf16===6);
+  const doctor=english.signals.find(s=>s.text==="."&&s.startUtf16===2);
   assert.ok(doctor);
   assert.equal(doctor.kind,"pause-or-abbreviation");
   assert.equal(doctor.sentenceBoundaryCandidate,false);

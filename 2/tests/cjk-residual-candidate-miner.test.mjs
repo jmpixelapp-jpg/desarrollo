@@ -58,7 +58,7 @@ test("aplica filtros específicos para conectores chinos, kana gramaticales y fr
  assert.equal(isCjkNgramCandidateAllowed("th","ภาษา"),true);
 });
 
-test("el minero integra DATA-103/104/105 y conserva los 425 documentos CJK sin duplicarlos",async()=>{
+test("el minero integra DATA-103/104/105/106 y conserva los 425 documentos CJK sin duplicarlos",async()=>{
  const report=await runCjkResidualMiner({writeReport:false});
  assert.equal(report.sourceDocumentCount,425);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl"),true);

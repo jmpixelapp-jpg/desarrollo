@@ -1,3 +1,10 @@
+## DATA-127 / DATA-128 — cierre técnico del día (3 de diciembre de 2026)
+
+- DATA-127 integrado en PR #188, commit `53bbaa9bf866c452e5b399bf648b3b3151947fe8`; el auditor lista y valida candidatos no equivalentes sin contarlos como locales/importaciones v27. CI Área 2→3 #47200779548 y transversal #47200779508 `success`.
+- DATA-128 conserva un resumen CI del corpus principal DATA-30: 1.940 documentos (600 base, 1.340 regionales), 1.940 textos únicos, 1.940 completos, 0 parciales, 30 idiomas/97 tags, 0 discrepancias de escritura/dirección.
+- Señales a corregir: 21.834 grafemas no resueltos (42,28/1.000); zh 13.138, ja 2.943, th 5.753. Mantener los tres idiomas en la cola de revisión y segmentación. El detalle de 30 idiomas y 10 tags con tasas más altas está en `docs/DATA_128_DATA30_ACQUISITION_CI_SNAPSHOT_2026-12-03.md`.
+- CI Área 2 1.167/1.167, Área 3 2.453/2.453 e integración 2→3 16/16, sin fallos. Estas pruebas y los contadores de adquisición no son una validación lingüística humana; no cambian los gates.
+
 ## Mejoras diagnósticas recientes (3 de diciembre de 2026)
 
 - **DATA-125 integrado:** auditor de calidad con distribución de familia/género por cada idioma base y tag; incluye tags sin documentos, salida agregada privada y pruebas deterministas. PR #187, commit `6f4275cf40d208c7993b96ded3310680d4f95003`; CI transversal #47199556241 y Área 2→3 #47199556251, ambas `success`.

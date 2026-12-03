@@ -3,7 +3,7 @@
  * Creates a private Common Voice v27 intake manifest from the checked-in
  * exact-locale allowlist. It never downloads archives or reads transcript data.
  */
-import { access, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -104,6 +104,11 @@ export async function createCommonVoiceBatchManifest(options, dependencies = {})
   }
   if (isInsideRepository(options.outputPath)) {
     throw new TypeError("El manifiesto contiene rutas locales y debe guardarse fuera del repositorio.");
+  }
+  await mkdir(path.dirname(options.outputPath), { recursive: true });
+  const physicalOutputDirectory = await realpath(path.dirname(options.outputPath));
+  if (isInsideRepository(physicalOutputDirectory)) {
+    throw new TypeError("La ruta física de salida del manifiesto apunta al repositorio; elige un directorio privado externo.");
   }
   const catalogPath = path.resolve(dependencies.catalogPath ?? DEFAULT_CATALOG_PATH);
   const catalog = dependencies.catalog ??

@@ -151,7 +151,7 @@ export function parseOptions(args) {
   const languageSelection = values.get("languages") ?? "all";
   const languages = languageSelection === "all"
     ? "all"
-    : languageSelection.split(",").map((item) => item.trim()).filter(Boolean);
+    : languageSelection.split(",").map((item) => item.trim());
   if (Array.isArray(languages) && (languages.length === 0 || languages.some((item) => !/^[a-z]{2,3}$/u.test(item)))) {
     throw new TypeError("--languages debe ser all o una lista de códigos base separados por coma.");
   }

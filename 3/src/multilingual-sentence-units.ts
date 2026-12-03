@@ -49,7 +49,7 @@ export function segmentMultilingualSentenceUnits(snapshot:DocumentSnapshot):Mult
  };
  for(let i=0;i<text.length;){
   const ch=text[i]!;
-  if(ch==="\r"||ch==="\n"){
+  if(ch==="\r"||ch==="\n"||ch==="\u2028"||ch==="\u2029"){
    let breakEnd=i+1;if(ch==="\r"&&text[breakEnd]==="\n")breakEnd++;
    emit(cursor,i,i,breakEnd,"line-break");cursor=breakEnd;i=breakEnd;continue;
   }

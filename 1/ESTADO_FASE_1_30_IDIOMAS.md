@@ -233,7 +233,7 @@ La evidencia confirma que los contratos entre carpetas se mantienen compatibles;
 
 - Word: tokenización ortográfica propia para 27/30 idiomas base; chino (zh), japonés (ja) y tailandés (th) conservan fallback ICU/CLDR para palabras.
 - Sentence: separación propia por candidatos para 30/30 políticas base, comprobada con dos unidades por política, reconstrucción literal y offsets UTF-16 contiguos.
-- Grapheme: sigue host-backed con Intl.Segmenter.
+- Grapheme: sigue host-backed con Intl.Segmenter; el audit de fronteras de grafema usado también por los motores propios de palabra/oración depende de ICU/CLDR.
 - El adaptador canónico distingue backend propio, host e híbrido y la prueba verifica que no pierde la identidad al combinar bloques de idiomas distintos.
 - CI Área 1 #47059268628: success, type-check/build y 1.912/1.912 pruebas PASS, 0 fallos.
 - Integración cruzada #47059268648: success; build/type-check 1/2/3, Área 1 1.912/1.912, Área 2 1.110/1.110, Área 3 2.303/2.303, contratos 23/23.

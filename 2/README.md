@@ -46,6 +46,7 @@
 - [DATA-114 — cola de revisión CJK por tag regional](docs/DATA_114_CJK_REVIEW_EVIDENCE_BY_VARIANT_TAG.md)
 
 - [DATA-125: distribución de familias y géneros por idioma/tag](docs/DATA_125_PER_TAG_GENRE_COVERAGE.md)
+- [DATA-126/127: evidencia Common Voice v27 y candidatos excluidos](docs/DATA_126_COMMON_VOICE_27_RELEASE_AVAILABILITY.md)
 
 ## DATA-114 — cola de revisión CJK por tag integrada
 

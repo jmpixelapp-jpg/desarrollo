@@ -21,3 +21,8 @@ Se añaden seis pruebas sintéticas de rechazo para discrepancias de contadores,
 ## Límites
 
 El ledger continúa componiendo anotaciones explícitas. No genera interpretaciones, no rellena huecos, no infiere correferencia, causalidad, agencia o alcance semántico. Los fixtures sintéticos no equivalen a evaluación humana ni a validación de los 30 idiomas.
+## Cobertura de anotación por proposición
+
+Cada proposición del ledger expone ahora `annotationCoverage` con siete canales independientes: marco predicativo, menciones de entidad, participantes de evento, relaciones de cláusula, concordancias de participantes, pares de operadores y pistas individuales de operadores. `missingAnnotationChannels` enumera los canales ausentes para esa proposición.
+
+La cobertura es descriptiva: un canal ausente significa que no hay una anotación disponible en los informes recibidos, no que el fenómeno no exista en el texto. El ledger no completa automáticamente esos huecos. Se añaden dos pruebas sintéticas para comprobar tanto la ausencia explícita como la presencia de canales.

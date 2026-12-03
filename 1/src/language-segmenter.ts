@@ -242,7 +242,7 @@ interface LocalSegmentCandidate {
   readonly start: number;
   readonly end: number;
   readonly kind: LanguageSegmentKind;
-  readonly isWordLike: boolean;
+  readonly isWordLike?: boolean;
 }
 
 type GraphemeClass = "letter" | "number" | "whitespace" | "punctuation" | "symbol" | "other";
@@ -395,11 +395,11 @@ function projectSentenceCandidates(input: {
       break;
     }
     if (end <= cursor) continue;
-    output.push(Object.freeze({ start: cursor, end, kind: "sentence", isWordLike: true }));
+    output.push(Object.freeze({ start: cursor, end, kind: "sentence" }));
     cursor = end;
   }
   if (cursor < input.text.length) {
-    output.push(Object.freeze({ start: cursor, end: input.text.length, kind: "sentence", isWordLike: true }));
+    output.push(Object.freeze({ start: cursor, end: input.text.length, kind: "sentence" }));
   }
   return Object.freeze(output);
 }
@@ -453,7 +453,10 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
       }
       let candidates: readonly LocalSegmentCandidate[] | LanguageSegmentationFailure;
       if (usesProjectWordEngine) {
-        candidates = projectWhitespaceWordCandidates(slice, audit.boundariesUtf16);
+        const localGraphemeBoundaries = audit.boundariesUtf16
+          .filter((boundary) => boundary >= scope.localStart && boundary <= scope.localEnd)
+          .map((boundary) => boundary - scope.localStart);
+        candidates = projectWhitespaceWordCandidates(slice, localGraphemeBoundaries);
       } else {
         candidates = projectSentenceCandidates({
           projectId: parsed.projectId,
@@ -490,7 +493,7 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
           text: slice.slice(candidate.start, candidate.end),
           kind: candidate.kind,
           languageTag: scope.languageTag,
-          isWordLike: candidate.isWordLike
+          ...(candidate.isWordLike === undefined ? {} : { isWordLike: candidate.isWordLike })
         }));
       }
       if (stop) break;

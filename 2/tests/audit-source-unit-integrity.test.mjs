@@ -24,8 +24,8 @@ const fixtureCatalog = Object.freeze({
 
 function snapshot(language, text, overrides = {}) {
   return {
-    projectId: "data130-test",
-    documentId: "data130-document",
+    projectId: "data131-test",
+    documentId: "data131-document",
     revision: 1,
     language,
     text,
@@ -37,7 +37,7 @@ function snapshot(language, text, overrides = {}) {
 function record({ documentId, sourceId, tag, text }) {
   return {
     schemaVersion: "1.0.0",
-    datasetId: "AREA2-DATA130-TEST",
+    datasetId: "AREA2-DATA131-TEST",
     documentId,
     sourceId,
     baseLanguage: "en",
@@ -141,7 +141,7 @@ testRunner("reconcilia contadores y listas derivadas con las unidades originales
 });
 
 testRunner("la auditoría del inventario devuelve solo métricas agregadas", async () => {
-  const temporaryRoot = await mkdtemp(join(tmpdir(), "data130-unit-integrity-"));
+  const temporaryRoot = await mkdtemp(join(tmpdir(), "data131-unit-integrity-"));
   try {
     const corpusDirectory = join(temporaryRoot, "original-written-fixture");
     await mkdir(corpusDirectory, { recursive: true });

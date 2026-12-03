@@ -287,7 +287,9 @@ test("bloquea enlaces simbólicos externos que apuntan a entradas o salidas vers
     );
 
     const realInput = await writeFixture(root, "ta", "ta", "Texto privado de prueba.");
-    const outputManifestPath = await writeManifest(path.join(root, "output-case"), [{
+    const outputCaseDirectory = path.join(root, "output-case");
+    await mkdir(outputCaseDirectory, { recursive: true });
+    const outputManifestPath = await writeManifest(outputCaseDirectory, [{
       languageBase: "ta",
       locale: "ta",
       datasetId: "cmu5x7cbc00dqo1071wdidlpf",

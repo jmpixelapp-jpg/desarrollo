@@ -2,7 +2,7 @@
 
 **Área:** Carpeta 1  
 **Rama:** `main`  
-**Estado:** filtro y regresión validados por Área 1 CI; la versión final del fixture reforzado está en ejecución  
+**Estado:** filtro y regresión validados por Área 1 CI; integración cruzada con un fallo aislado de Carpeta 3  
 **Fecha:** 2026-12-02
 
 ## Incidente de adquisición real
@@ -28,4 +28,4 @@ Después de CI, repetir el flujo DATA-138 con el filtro nuevo: adquisición → 
 
 ## Evidencia CI
 
-Área 1 [#47029409057](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47029409057): `success`, **1.767/1.767 pruebas PASS**, cero fallos. Ese job verificó el filtro y los cuatro casos de espacio periférico con los fixtures de cadenas escapadas. La versión del fixture que genera tabulación/salto de línea mediante `String.fromCharCode` corre en Área 1 [#47029495409](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47029495409) y todavía no tiene resultado final.
+Área 1 [#47029409057](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47029409057): `success`, **1.767/1.767 pruebas PASS**, cero fallos. Ese job verificó el filtro y los cuatro casos de espacio periférico con los fixtures de cadenas escapadas. La versión del fixture que genera tabulación/salto de línea mediante `String.fromCharCode` también terminó en Área 1 [#47029495409](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47029495409), `success`, **1.767/1.767 pruebas PASS**. La integración cruzada [#47029495383](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47029495383) falló únicamente en Carpeta 3, test 629 de clasificación de conectores temporales en español/portugués; los builds de las tres carpetas, suites de Carpetas 1/2 y la integración real entre áreas pasaron.

@@ -284,6 +284,8 @@ jobs:
             "--page-size=1000"
           ]);
           const result = await prepareAndTrainExternalCorpusProfiles(options, {
+            requestTimeoutMs: 15000,
+            retryBudgetMs: 60000,
             onPageComplete: (progress) => console.log(JSON.stringify(progress)),
             onLanguageComplete: (progress) => console.log(JSON.stringify(progress))
           });

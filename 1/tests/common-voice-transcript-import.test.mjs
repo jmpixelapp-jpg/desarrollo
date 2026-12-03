@@ -290,6 +290,47 @@ test("rechaza ID oficial de otro idioma antes de crear una salida de entrenamien
   }
 });
 
+test("el importador individual rechaza variantes regionales si el catálogo local fue alterado", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-tampered-catalog-"));
+  try {
+    const input = path.join(directory, "train.tsv");
+    await writeFile(input, [
+      header,
+      row("speaker-private", "clips/private.mp3", "வணக்கம்.", "ta-IN")
+    ].join("\\n") + "\\n", "utf8");
+
+    const catalogPath = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "../data/external-corpus/common-voice-v27-availability.json"
+    );
+    const catalog = JSON.parse(await readFile(catalogPath, "utf8"));
+    const tamil = catalog.packages.find(item => item.languageBase === "ta");
+    assert.ok(tamil, "el catálogo debe incluir el paquete Tamil exacto");
+    tamil.locale = "ta-IN";
+
+    const options = parseOptions([
+      "--input=" + input,
+      "--language=ta",
+      "--locale=ta-IN",
+      "--release=27.0",
+      "--license=CC0-1.0",
+      "--dataset-id=cmu5x7cbc00dqo1071wdidlpf",
+      "--captured-at=" + capturedAt,
+      "--output-dir=" + path.join(directory, "out")
+    ]);
+    await assert.rejects(
+      importCommonVoice(options, { catalog }),
+      /no coincide con el locale exacto autorizado para ta/u
+    );
+    await assert.rejects(
+      readFile(path.join(directory, "out", "common-voice-ta-27.0-2026-12-02.training.jsonl")),
+      error => error?.code === "ENOENT"
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("parser TSV conserva tabuladores escapados dentro de campos entrecomillados", () => {
   assert.deepEqual(parseTsvRow('speaker\tclip.mp3\t"Texto\tcon tabulador"'), [
     "speaker", "clip.mp3", "Texto\tcon tabulador"

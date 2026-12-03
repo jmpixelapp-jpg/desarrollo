@@ -73,8 +73,8 @@ const VERBS:Readonly<Record<"es"|"pt",ReadonlySet<string>>>=Object.freeze({
  pt:new Set(["sou","és","é","somos","são","era","eram","foi","foram","estou","está","estão","estava","estavam","vou","vai","vamos","vão","fui","veio","vêm","vem","vieram","vejo","vê","vemos","veem","faço","faz","fazem","fez","diz","dizem","sei","sabe","sabem","conhece","conhecem","escreve","escrevem","lê","leem","come","comem","dorme","dormem","chega","chegam","chegou","chegaram","trabalha","trabalham","pode","podem","deve","devem","quer","querem","tem","têm","há","chove"])
 });
 const MODAL:Readonly<Record<"es"|"pt",Readonly<Record<string,readonly ("possibility"|"permission"|"obligation"|"epistemic-inference")[]>>>>=Object.freeze({
- es:Object.freeze({puede:["possibility","permission"],pueden:["possibility","permission"],debe:["obligation","epistemic-inference"],deben:["obligation","epistemic-inference"]}),
- pt:Object.freeze({pode:["possibility","permission"],podem:["possibility","permission"],deve:["obligation","epistemic-inference"],devem:["obligation","epistemic-inference"]})
+ es:Object.freeze({puede:["possibility","permission"] as const,pueden:["possibility","permission"] as const,debe:["obligation","epistemic-inference"] as const,deben:["obligation","epistemic-inference"] as const}),
+ pt:Object.freeze({pode:["possibility","permission"] as const,podem:["possibility","permission"] as const,deve:["obligation","epistemic-inference"] as const,devem:["obligation","epistemic-inference"] as const})
 });
 const INFINITIVES:Readonly<Record<"es"|"pt",ReadonlySet<string>>>=Object.freeze({
  es:new Set(["venir","trabajar","leer","salir","llegar","escribir","comer","dormir","hacer","ir","ver","hablar"]),
@@ -201,7 +201,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    modalReadings:Object.freeze(linkedModal?[...linkedModal.candidateReadings]:[]),status:ambiguous||multipleNegations?"ambiguous":"candidate",
    ruleId:ambiguous?"PROPOSITION_MULTIPLE_PREDICATE_CANDIDATES_V1":multipleNegations?"PROPOSITION_MULTIPLE_NEGATION_CUES_UNRESOLVED_V1":"PROPOSITION_SINGLE_PREDICATE_CANDIDATE_V1",
    explanation:ambiguous?"La oración contiene más de un candidato verbal y la regla no dispone de análisis de cláusulas suficiente para decidir qué forma encabeza cada proposición.":multipleNegations?"Se detectaron varias pistas negativas compatibles en la misma oración; podrían tener alcances distintos o formar una construcción de concordancia/doble negación, por lo que no se selecciona una sola evidencia ni se calcula polaridad.":"Se construyó un candidato de proposición a partir de un único candidato predicativo de la oración; los operadores se enlazan solo cuando su evidencia coincide con la misma oración.",
-   unresolvedRoles:Object.freeze(["subject","agent","patient","object"]),
+   unresolvedRoles:Object.freeze(["subject","agent","patient","object"] as const),
    limitations:Object.freeze(["El estado candidate no confirma que la oración sea una proposición completa ni valida su estructura sintáctica.","No se asignan sujeto, agente, paciente u objeto; esos roles permanecen sin resolver.","Las coordinaciones, subordinadas, perífrasis no enumeradas, citas y homografías pueden requerir análisis de cláusulas que esta regla no realiza.","La polaridad positiva no se afirma: unresolved significa que no se encontró una regla negativa enlazable, no que la proposición sea verdadera o afirmativa."])}));
  }
  return Object.freeze({version:MULTILINGUAL_TEXT_INTERPRETER_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,

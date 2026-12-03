@@ -120,6 +120,14 @@ test("orchestrator composes cross-document character continuity from explicit ed
   assert.equal(report.documentContinuity.recurringCharacters[0].entityId,"character-7");
   assert.equal(report.documentContinuity.recurringCharacters[0].identityStatus,"upstream-id-unverified");
   assert.deepEqual(report.documentContinuity.recurringCharacters[0].observedForms,["viajera","capitana"]);
+  assert.deepEqual(report.documentContinuity.recurringCharacters[0].occurrences.map(item=>item.annotationOrigin),["unspecified","unspecified"]);
+  assert.throws(()=>analyzeNarrativeComprehensionCandidates({
+    requestId:"invalid-provenance",snapshot:second,
+    continuityDocuments:[{snapshot:second,entityMentions:[{
+      entityId:"character-invalid",entityKind:"character",status:"supported",
+      annotationOrigin:"guessed",evidence:evidence(second,"capitana")
+    }]}]
+  }),/procedencia/);
   assert.equal(report.documentContinuity.excludedAmbiguousMentions,1);
   assert.equal(report.continuityEventLinks.length,2);
   assert.equal(report.counts.continuityEventLinks,3);

@@ -68,3 +68,16 @@ test("rejects causal edge evidence whose revision matches neither endpoint",()=>
  ]};
  assert.throws(()=>run(bad),/Arista causal inválida/u);
 });
+
+test("rejects non-canonical event, temporal relation and causal link identifiers",()=>{
+ const paddedEvent={...storyline,events:[{...storyline.events[0],eventId:" a "}]};
+ assert.throws(()=>run(paddedEvent),/Nodo de acontecimiento inválido/u);
+ const paddedTemporal={...storyline,temporalEdges:[
+  {...storyline.temporalEdges[0],relationId:" t1 "}
+ ]};
+ assert.throws(()=>run(paddedTemporal),/Arista temporal inválida/u);
+ const paddedCausal={...storyline,causalEdges:[
+  {...storyline.causalEdges[0],linkId:" c1 "}
+ ]};
+ assert.throws(()=>run(paddedCausal),/Arista causal inválida/u);
+});

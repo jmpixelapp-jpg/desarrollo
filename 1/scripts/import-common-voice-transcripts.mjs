@@ -339,7 +339,9 @@ export async function importCommonVoice(options, dependencies = {}) {
     throw new Error("El catálogo local Common Voice no cumple el contrato oficial de release/licencia.");
   }
   const approvedPackage = catalog.packages.find((item) => item.languageBase === options.languageBase);
-  if (!approvedPackage || approvedPackage.locale !== options.locale ||
+  if (!approvedPackage || approvedPackage.locale !== approvedPackage.languageBase ||
+      approvedPackage.locale !== options.languageBase ||
+      approvedPackage.locale !== options.locale ||
       approvedPackage.datasetId !== options.datasetId ||
       approvedPackage.datasetUrl !== "https://mozilladatacollective.com/datasets/" + options.datasetId) {
     throw new Error("El ID de paquete Common Voice no coincide con el locale exacto autorizado para " + options.languageBase + ".");

@@ -3576,3 +3576,8 @@ La prueba valida ejecución técnica de los datos originales asistidos por IA; n
 - **Paquete:** versión 0.43.0 y comando `prepare:original-oral-history-supplement-97`.
 - **Rama:** `area2/data105-original-oral-history-97`. Cambios limitados a Área 2.
 - **Siguiente:** abrir PR, leer los resultados de CI, corregir cualquier fallo y solo después completar el informe agregado con los valores medidos.
+
+
+### DATA-105 — primer resultado CI y corrección de regresión histórica
+
+Run Área 2→3 #47051966096: los tests DATA-105 97/97, deduplicación 2.862, y CJK 412 (282/65/65) terminaron correctamente. Señales medidas: 55.740 codepoints, 53.271 grafemas, 18.228 unidades y 2.274 grafemas sin resolver (zh 1.366, ja 340, th 568). La suite general encontró una prueba antigua que esperaba 399 documentos CJK; se actualizó esa expectativa y se añadió la verificación explícita de DATA-105. No declarar la suite completa verde hasta el rerun.

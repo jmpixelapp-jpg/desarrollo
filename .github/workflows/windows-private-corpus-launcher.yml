@@ -173,24 +173,32 @@ jobs:
           }
 
           $calls = @(Get-Content -LiteralPath $logPath)
-          if ($calls.Count -ne 3) {
-            throw "Expected npm install + one Common Voice batch import + one training pipeline call; observed $($calls.Count)."
+          if ($calls.Count -ne 4) {
+            throw "Expected npm install + Tatoeba reuse preflight + one Common Voice batch import + one training pipeline call; observed $($calls.Count)."
           }
           $allCalls = $calls -join [Environment]::NewLine
           foreach ($required in @(
+            "--reuse-existing-tatoeba",
+            "--preflight-reuse-only",
+            "--output-root=$outputRoot",
             "import:common-voice-batch",
             "--manifest=$manifestPath",
             "--output-dir=$expectedCommonVoiceRoot",
             "--max-records=123",
-            "prepare:and-train:external-profiles",
-            "--reuse-existing-tatoeba"
+            "prepare:and-train:external-profiles"
           )) {
             if (-not $allCalls.Contains($required)) {
               throw "PowerShell batch launcher did not forward expected argument: $required"
             }
           }
+          if (-not $calls[1].Contains("--preflight-reuse-only") -or
+              $calls[1].Contains("import:common-voice-batch") -or
+              -not $calls[2].Contains("import:common-voice-batch") -or
+              -not $calls[3].Contains("prepare:and-train:external-profiles")) {
+            throw "Tatoeba reuse preflight must run before Common Voice import and the final preparation pipeline."
+          }
 
-          Write-Host "Common Voice manifest forwarding and spaced paths passed; npm was stubbed and no corpus was downloaded."
+          Write-Host "Tatoeba reuse preflight runs before Common Voice import; forwarding and spaced paths passed with npm stubbed and no corpus download."
 
       - name: Reject repository-root output before npm or Common Voice import
         shell: pwsh

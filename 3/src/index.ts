@@ -241,3 +241,4 @@ export * from "./multilingual-fragment-cue-audit.js";
 export * from "./multilingual-verb-frame-bridge.js";
 
 export * from "./multilingual-document-understanding.js";
+export * from "./multilingual-dialogue-attribution-candidates.js";

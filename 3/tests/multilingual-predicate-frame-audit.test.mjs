@@ -17,3 +17,17 @@ test("supports another language without translating",()=>{const s=snap("Ana eats
 test("rejects duplicate participant identifiers",()=>{const s=snap("Ana come pan.");const a=ann(s);a.participants.push({...a.participants[0]});assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[a]}));});
 test("rejects a language mismatch",()=>{const s=snap("Ana come pan.");const a=ann(s);a.language="en";assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[a]}));});
 test("allows participant IDs to be reused in distinct predicate-frame annotations",()=>{const s=snap("Ana come pan. Ana come pan.");const first=ann(s);first.propositionEvidence=ev(s,0,13);const second={...ann(s),annotationId:"a2",propositionId:"p2",propositionEvidence:ev(s,14,27),predicateEvidence:ev(s,18,22),participants:[{participantId:"x1",role:"agent",expressionStatus:"expressed",evidence:ev(s,14,17)},{participantId:"x2",role:"patient",expressionStatus:"expressed",evidence:ev(s,23,26)}]};const r=auditMultilingualPredicateFrames({snapshots:[s],annotations:[first,second]});assert.equal(r.counts.expressed,4);assert.equal(r.findings.length,2);});
+
+test("canonicalizes finding and participant order without mutating inputs",()=>{
+ const s=snap("Ana come pan. Ana come pan.");
+ const first=ann(s);first.propositionEvidence=ev(s,0,13);first.annotationId="zeta";first.propositionId="pz";
+ const second={...ann(s),annotationId:"alfa",propositionId:"pa",propositionEvidence:ev(s,14,27),predicateEvidence:ev(s,18,22),participants:[{participantId:"x2",role:"patient",expressionStatus:"expressed",evidence:ev(s,23,26)},{participantId:"x1",role:"agent",expressionStatus:"expressed",evidence:ev(s,14,17)}]};
+ const firstInput=[first,second];
+ const forward=auditMultilingualPredicateFrames({snapshots:[s],annotations:firstInput});
+ const reverse=auditMultilingualPredicateFrames({snapshots:[s],annotations:[second,first]});
+ assert.deepEqual(forward,reverse);
+ assert.deepEqual(forward.findings.map(x=>x.annotationId),["alfa","zeta"]);
+ assert.deepEqual(forward.findings[0].participants.map(x=>x.participantId),["x1","x2"]);
+ assert.deepEqual(firstInput.map(x=>x.annotationId),["zeta","alfa"]);
+ assert.deepEqual(second.participants.map(x=>x.participantId),["x2","x1"]);
+});

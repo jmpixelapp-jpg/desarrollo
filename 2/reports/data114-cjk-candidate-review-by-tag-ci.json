@@ -1,0 +1,237 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA114-CJK-CANDIDATE-REVIEW-BY-TAG-CI",
+  "createdAt": "2026-12-03",
+  "pullRequest": 113,
+  "mergeCommit": "be26e85ad022cd92d4b40ded335a1d35cf654001",
+  "sourceHead": "36e4565dbc53991fb296ed02091c2a764e7a0ccb",
+  "workflows": {
+    "area2To3": {
+      "runId": 47160757751,
+      "result": "success",
+      "area2Tests": {
+        "total": 1143,
+        "passed": 1143,
+        "failed": 0
+      },
+      "area3Tests": {
+        "total": 2303,
+        "passed": 2303,
+        "failed": 0
+      },
+      "integrationTests": {
+        "total": 16,
+        "passed": 16,
+        "failed": 0
+      }
+    },
+    "crossArea": {
+      "runId": 47160757639,
+      "result": "success",
+      "area1Tests": {
+        "total": 1965,
+        "passed": 1965,
+        "failed": 0
+      },
+      "area2Tests": {
+        "total": 1143,
+        "passed": 1143,
+        "failed": 0
+      },
+      "area3Tests": {
+        "total": 2303,
+        "passed": 2303,
+        "failed": 0
+      },
+      "integrationTests": {
+        "total": 23,
+        "passed": 23,
+        "failed": 0
+      }
+    }
+  },
+  "sourceCjkCohort": {
+    "documentCount": 415,
+    "byBaseLanguage": {
+      "zh": {
+        "documents": 283,
+        "trainDocuments": 233,
+        "holdoutDocuments": 50
+      },
+      "ja": {
+        "documents": 66,
+        "trainDocuments": 58,
+        "holdoutDocuments": 8
+      },
+      "th": {
+        "documents": 66,
+        "trainDocuments": 46,
+        "holdoutDocuments": 20
+      }
+    },
+    "partition": {
+      "method": "SHA-256(documentId) modulo 5; holdout bucket 0",
+      "trainDocuments": 337,
+      "holdoutDocuments": 78,
+      "partialDocuments": 0
+    },
+    "tagCount": 13,
+    "byTag": [
+      {
+        "tag": "ja",
+        "baseLanguage": "ja",
+        "documents": 35,
+        "trainDocuments": 33,
+        "holdoutDocuments": 2,
+        "eligibleExactBoundaryNgrams": 0,
+        "eligibleIcuWholeWords": 0
+      },
+      {
+        "tag": "ja-JP",
+        "baseLanguage": "ja",
+        "documents": 31,
+        "trainDocuments": 25,
+        "holdoutDocuments": 6,
+        "eligibleExactBoundaryNgrams": 4,
+        "eligibleIcuWholeWords": 4
+      },
+      {
+        "tag": "th",
+        "baseLanguage": "th",
+        "documents": 35,
+        "trainDocuments": 25,
+        "holdoutDocuments": 10,
+        "eligibleExactBoundaryNgrams": 10,
+        "eligibleIcuWholeWords": 8
+      },
+      {
+        "tag": "th-TH",
+        "baseLanguage": "th",
+        "documents": 31,
+        "trainDocuments": 21,
+        "holdoutDocuments": 10,
+        "eligibleExactBoundaryNgrams": 2,
+        "eligibleIcuWholeWords": 0
+      },
+      {
+        "tag": "zh",
+        "baseLanguage": "zh",
+        "documents": 35,
+        "trainDocuments": 25,
+        "holdoutDocuments": 10,
+        "eligibleExactBoundaryNgrams": 0,
+        "eligibleIcuWholeWords": 4
+      },
+      {
+        "tag": "zh-CN",
+        "baseLanguage": "zh",
+        "documents": 31,
+        "trainDocuments": 25,
+        "holdoutDocuments": 6,
+        "eligibleExactBoundaryNgrams": 0,
+        "eligibleIcuWholeWords": 1
+      },
+      {
+        "tag": "zh-Hans",
+        "baseLanguage": "zh",
+        "documents": 31,
+        "trainDocuments": 28,
+        "holdoutDocuments": 3,
+        "eligibleExactBoundaryNgrams": 0,
+        "eligibleIcuWholeWords": 1
+      },
+      {
+        "tag": "zh-Hans-CN",
+        "baseLanguage": "zh",
+        "documents": 31,
+        "trainDocuments": 27,
+        "holdoutDocuments": 4,
+        "eligibleExactBoundaryNgrams": 0,
+        "eligibleIcuWholeWords": 2
+      },
+      {
+        "tag": "zh-Hant",
+        "baseLanguage": "zh",
+        "documents": 31,
+        "trainDocuments": 28,
+        "holdoutDocuments": 3,
+        "eligibleExactBoundaryNgrams": 0,
+        "eligibleIcuWholeWords": 0
+      },
+      {
+        "tag": "zh-Hant-HK",
+        "baseLanguage": "zh",
+        "documents": 31,
+        "trainDocuments": 27,
+        "holdoutDocuments": 4,
+        "eligibleExactBoundaryNgrams": 0,
+        "eligibleIcuWholeWords": 0
+      },
+      {
+        "tag": "zh-Hant-TW",
+        "baseLanguage": "zh",
+        "documents": 31,
+        "trainDocuments": 25,
+        "holdoutDocuments": 6,
+        "eligibleExactBoundaryNgrams": 0,
+        "eligibleIcuWholeWords": 0
+      },
+      {
+        "tag": "zh-HK",
+        "baseLanguage": "zh",
+        "documents": 31,
+        "trainDocuments": 23,
+        "holdoutDocuments": 8,
+        "eligibleExactBoundaryNgrams": 0,
+        "eligibleIcuWholeWords": 1
+      },
+      {
+        "tag": "zh-TW",
+        "baseLanguage": "zh",
+        "documents": 31,
+        "trainDocuments": 25,
+        "holdoutDocuments": 6,
+        "eligibleExactBoundaryNgrams": 0,
+        "eligibleIcuWholeWords": 0
+      }
+    ]
+  },
+  "candidateEligibility": {
+    "thresholds": {
+      "minTrainDocuments": 3,
+      "minTrainOccurrences": 6,
+      "minHoldoutDocuments": 2,
+      "minHoldoutOccurrences": 2
+    },
+    "baseLanguageAggregation": {
+      "exactBoundaryNgramCandidates": 43,
+      "icuWholeWordCandidates": 179
+    },
+    "regionalTagAggregation": {
+      "exactBoundaryNgramCandidateMentions": 16,
+      "icuWholeWordCandidateMentions": 21
+    },
+    "interpretation": "Eligibility counts are kept in independent channels. Regional counts require each tag to meet train/holdout thresholds independently. A candidate may occur in both channels; no combined unique count is asserted."
+  },
+  "policy": {
+    "automaticLexiconInsertion": false,
+    "approvedLexiconInsertions": 0,
+    "manualNativeLinguisticReviewRequired": true,
+    "reviewStatus": "pending-native-linguistic-review",
+    "fullSourcePassagesIncluded": false,
+    "documentIdsIncluded": false,
+    "sourceIdsIncluded": false,
+    "sourcePathsIncluded": false,
+    "sourceHashesIncluded": false
+  },
+  "limitations": {
+    "sourceCorpusAssistantAuthored": true,
+    "humanCertified": false,
+    "gold": false,
+    "nativeRegionalReviewAuthenticated": false,
+    "recurrenceIsNotLexicalValidity": true,
+    "gateEffect": "none",
+    "gData30": "0/30",
+    "gExtract30": "0/30"
+  }
+}

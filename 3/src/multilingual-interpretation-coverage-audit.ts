@@ -32,12 +32,16 @@ export function auditMultilingualInterpretationCoverage(input:{readonly ledger:M
  if(!ledger||ledger.version!=="0.1.0"||!Array.isArray(ledger.propositions)||!ledger.projectId||!ledger.documentId||
   !Number.isSafeInteger(ledger.revision)||ledger.revision<0)throw new TypeError("Se requiere un ledger documental compatible.");
  const provenanceCounts=ledger.counts;
- const provenanceValues=[provenanceCounts?.syntheticEntityMentions,provenanceCounts?.humanAuthoredEntityMentions,provenanceCounts?.syntheticEventParticipants,provenanceCounts?.humanAuthoredEventParticipants];
- if(!provenanceValues.every(n=>Number.isSafeInteger(n)&&n>=0))throw new TypeError("El ledger contiene conteos de procedencia inválidos.");
+ const countKeys=["propositions","entityMentions","eventParticipants","participantConcordances","operatorPairs","propositionsWithOperators",
+  "syntheticEntityMentions","humanAuthoredEntityMentions","syntheticEventParticipants","humanAuthoredEventParticipants"] as const;
+ if(!provenanceCounts||!countKeys.every(k=>Number.isSafeInteger(provenanceCounts[k])&&provenanceCounts[k]>=0))
+  throw new TypeError("El ledger contiene conteos agregados o de procedencia inválidos.");
+ if(provenanceCounts.propositions!==ledger.propositions.length)
+  throw new RangeError("El conteo de proposiciones no coincide con el contenido del ledger.");
  const seen=new Set<string>();
  const channelCounts=Object.fromEntries(CHANNELS.map(c=>[c,{annotatedPropositions:0,unannotatedPropositions:0,annotationItems:0}])) as Record<InterpretationCoverageChannel,{annotatedPropositions:number;unannotatedPropositions:number;annotationItems:number}>;
  const spans=new Set<string>(),propositions:PropositionCoverage[]=[];
- let all=0,none=0,partial=0,totalItems=0;
+ let all=0,none=0,partial=0,totalItems=0,entityTotal=0,eventTotal=0,concordanceTotal=0,operatorTotal=0,propositionsWithOperators=0;
  for(const p of ledger.propositions){
   if(!p||typeof p.propositionId!=="string"||!p.propositionId||p.propositionId.trim()!==p.propositionId||seen.has(p.propositionId))
    throw new TypeError("El ledger contiene propositionId vacío o duplicado.");
@@ -45,6 +49,7 @@ export function auditMultilingualInterpretationCoverage(input:{readonly ledger:M
   const frame=!!p.frame?.frame;
   const entities=p.entityMentions?.length??0,events=p.eventParticipants?.length??0,relations=p.clauseRelations?.length??0;
   const concordances=p.participantConcordances?.length??0,operators=p.frame?.operatorPairs?.length??0;
+  entityTotal+=entities;eventTotal+=events;concordanceTotal+=concordances;operatorTotal+=operators;if(operators>0)propositionsWithOperators++;
   const items:Record<InterpretationCoverageChannel,number>={"predicate-frame":frame?1:0,"entity-mention":entities,
    "event-participant":events,"clause-relation":relations,"participant-concordance":concordances,"operator-pair":operators};
   const channels=Object.fromEntries(CHANNELS.map(c=>[c,items[c]>0?"annotated":"no-annotation"])) as Record<InterpretationCoverageChannel,"annotated"|"no-annotation">;
@@ -62,6 +67,10 @@ export function auditMultilingualInterpretationCoverage(input:{readonly ledger:M
   propositions.push(Object.freeze({propositionId:p.propositionId,channels:Object.freeze(channels),missingChannels:Object.freeze(missingChannels),
    annotationCount,relationIds:Object.freeze(relationIds),evidenceSpanCount:localSpans.size}));
  }
+ if(provenanceCounts.entityMentions!==entityTotal||provenanceCounts.eventParticipants!==eventTotal||
+  provenanceCounts.participantConcordances!==concordanceTotal||provenanceCounts.operatorPairs!==operatorTotal||
+  provenanceCounts.propositionsWithOperators!==propositionsWithOperators)
+  throw new RangeError("Los conteos agregados no coinciden con las anotaciones del ledger.");
  propositions.sort((a,b)=>a.propositionId.localeCompare(b.propositionId));
  const channels=Object.fromEntries(CHANNELS.map(c=>{const v=channelCounts[c];return [c,Object.freeze({...v,coverageRatio:propositions.length?v.annotatedPropositions/propositions.length:0})];})) as MultilingualInterpretationCoverageReport["channels"];
  return Object.freeze({version:MULTILINGUAL_INTERPRETATION_COVERAGE_AUDIT_VERSION,projectId:ledger.projectId,documentId:ledger.documentId,

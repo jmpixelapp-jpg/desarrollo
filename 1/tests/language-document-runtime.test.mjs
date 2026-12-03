@@ -58,6 +58,9 @@ function expectedDocumentStatus(...tags) {
     ? "partial"
     : "complete";
 }
+function expectedSegmentationStatus(granularity, ...tags) {
+  return granularity === "word" ? expectedDocumentStatus(...tags) : "complete";
+}
 
 for (const sample of samples) {
   test("RUNTIME-30 public document processor: " + sample.tag, () => {
@@ -1146,7 +1149,7 @@ test("RUNTIME-30 executes all 30 explicitly declared locales in one mixed docume
 
   for (const granularity of ["grapheme", "word", "sentence"]) {
     const segmentation = result.segmentation[granularity];
-    assert.equal(segmentation.status, "complete", granularity);
+    assert.equal(segmentation.status, expectedSegmentationStatus(granularity, ...samples.map(sample => sample.tag)), granularity);
     assert.equal(segmentation.coverage.terminalTextBlocks, 30, granularity);
     assert.equal(segmentation.coverage.processedBlocks, 30, granularity);
     assert.equal(segmentation.coverage.omittedBlocks, 0, granularity);

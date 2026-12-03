@@ -33,6 +33,6 @@ El detector conserva como candidatos léxicos, sin elevarlos a negación proposi
 
 Estas pruebas verifican la conservación del estado `lexical-candidate` y de la advertencia de contexto no resuelto. No constituyen un analizador de construcciones ni una validación de corpus real.
 
-- Francés: `n'importe` / `n’importe` — la secuencia elidida no es el clítico negativo `ne`; el detector excluye esta construcción ortográfica concreta para reducir falsos positivos, mientras conserva `n'` y `n’` en otras formas como candidatos léxicos pendientes de contexto.
+- Francés: `n'importe` / `n’importe` — la secuencia elidida no es el clítico negativo `ne`; el detector excluye formas indefinidas reconocibles (`n'importe quoi`, `n’importe lequel`, `n'importe où`) para reducir falsos positivos, pero conserva `n'` en usos verbales como `Il n'importe pas`.
 
-La exclusión de `n'importe` es deliberadamente acotada: no equivale a un análisis morfológico general del francés ni resuelve otros homógrafos.
+La exclusión de `n'importe` depende de una lista acotada de continuaciones indefinidas; no equivale a un análisis morfológico general del francés ni resuelve otros homógrafos.

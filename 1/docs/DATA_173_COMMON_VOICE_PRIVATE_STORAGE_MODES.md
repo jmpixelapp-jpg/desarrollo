@@ -51,3 +51,7 @@ El manifiesto local Common Voice (que contiene rutas de TSV privados) ahora se c
 
 ### Comprobación de permisos por nivel
 La preparación del directorio del manifiesto ya no utiliza una creación recursiva única (cuyo modo no se aplica necesariamente igual a todos los niveles). Recorre los componentes ausentes y crea cada uno por separado con `0700`; el archivo temporal/final se mantiene en `0600`. Los directorios preexistentes conservan sus permisos y ACL.
+
+
+### Symlink/junction del directorio de manifiesto
+La creación de cada nivel valida primero el ancestro físico resuelto. Una ruta nominal externa que termina dentro del repositorio mediante symlink queda bloqueada antes de crear el manifiesto. La regresión comprueba que el destino versionado permanece intacto.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -171,6 +171,38 @@ test("crea el directorio del manifiesto con modo 0700 y el archivo con modo 0600
     assert.equal((await stat(preexistingDirectory)).mode & 0o777, existingMode,
       "no se deben cambiar permisos de directorios preexistentes");
     assert.equal((await stat(existingOutput)).mode & 0o777, 0o600);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("bloquea un manifiesto externo si el directorio de salida es un symlink a docs del repositorio", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-template-physical-symlink-"));
+  const linkedOutputDirectory = path.join(root, "manifest-output");
+  const trackedDocs = path.join(REPO_ROOT, "1", "docs");
+  const outputPath = path.join(linkedOutputDirectory, "must-not-write.json");
+  try {
+    try {
+      await symlink(trackedDocs, linkedOutputDirectory, "dir");
+    } catch (error) {
+      if (["EPERM", "EACCES", "ENOTSUP", "EINVAL"].includes(error?.code)) {
+        t.skip("El entorno no permite crear symlinks para esta prueba.");
+        return;
+      }
+      throw error;
+    }
+
+    await assert.rejects(
+      createCommonVoiceBatchManifest(
+        parseTemplateOptions(["--output=" + outputPath, "--languages=ta"]),
+        { catalogPath: CATALOG_PATH }
+      ),
+      /ruta física de salida del manifiesto apunta a una carpeta versionable/u
+    );
+    await assert.rejects(
+      lstat(path.join(trackedDocs, "must-not-write.json")),
+      (error) => error?.code === "ENOENT"
+    );
   } finally {
     await rm(root, { recursive: true, force: true });
   }

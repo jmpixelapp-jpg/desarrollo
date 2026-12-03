@@ -179,3 +179,8 @@ El generador crea cada directorio nuevo del manifiesto con modo POSIX `0700` y e
 
 ### Refinamiento de creación de directorios
 La creación privada se hace ahora nivel a nivel: cada componente nuevo recibe `0700`; los componentes que ya existían no se chmod-ean. Antes de crear se resuelve el ancestro físico y se rechaza una ruta que vaya a terminar dentro del repositorio; después se vuelve a comprobar el destino físico. La prueba cubre ambos niveles anidados y conserva exactamente el modo de una carpeta preexistente.
+
+
+## Protección física del directorio del manifiesto — 2026-12-03
+
+La plantilla valida el destino físico antes de crear cada nivel. Si la ruta externa se encuentra bajo un symlink/junction que resuelve a `1/docs` u otra carpeta versionable, la escritura se rechaza antes de crear el manifiesto. La prueba usa un alias temporal hacia `1/docs` y confirma que no aparece ningún archivo allí.

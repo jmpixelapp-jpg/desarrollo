@@ -159,7 +159,12 @@ export async function preparePrivateExternalTrainingData(options, dependencies =
       audit: {
         status: auditResult.status,
         totalRecords: auditResult.totalRecords ?? 0,
-        issueCount: auditIssueCount
+        issueCount: auditIssueCount,
+        issueCodes: [...new Set((auditResult.issues ?? [])
+          .map((issue) => typeof issue?.code === "string" ? issue.code : "unknown"))].sort(),
+        issueFiles: [...new Set((auditResult.issues ?? [])
+          .map((issue) => typeof issue?.file === "string" ? path.basename(issue.file) : "")
+          .filter(Boolean))].sort()
       },
       manifest: null,
       reader: null,

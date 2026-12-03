@@ -221,11 +221,19 @@ test("limita el tiempo de cada petición y no deja una adquisición esperando in
       fetchImpl: async (_input, requestOptions) => {
         calls++;
         return await new Promise((_resolve, reject) => {
-          if (requestOptions.signal.aborted) {
-            reject(requestOptions.signal.reason);
+          const signal = requestOptions.signal;
+          if (signal.aborted) {
+            reject(signal.reason);
             return;
           }
-          requestOptions.signal.addEventListener("abort", () => reject(requestOptions.signal.reason), { once: true });
+          const eventLoopGuard = setTimeout(
+            () => reject(new Error("La señal de timeout no abortó el fetch simulado.")),
+            100
+          );
+          signal.addEventListener("abort", () => {
+            clearTimeout(eventLoopGuard);
+            reject(signal.reason);
+          }, { once: true });
         });
       }
     });

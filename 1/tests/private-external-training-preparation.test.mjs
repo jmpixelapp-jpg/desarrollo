@@ -85,6 +85,58 @@ test("prepara localmente 30 idiomas desde Tatoeba hasta auditoría, manifiesto y
   }
 });
 
+test("un bloqueo de auditoría reporta códigos seguros sin incluir transcripciones", async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "private-external-blocked-audit-"));
+  const options = parsePreparationOptions([
+    "--output-root=" + outputRoot,
+    "--languages=en",
+    "--max-per-language=1",
+    "--page-size=10",
+    "--delay-ms=0",
+    "--cc0-only"
+  ]);
+  const privateSentence = "A private sentence that must never enter an audit diagnostic.";
+  try {
+    const result = await preparePrivateExternalTrainingData(options, {
+      capturedAt: "2026-12-02T12:00:00.000Z",
+      fetchImpl: async () => ({
+        ok: true,
+        json: async () => ({
+          data: [{
+            id: 981234,
+            text: privateSentence,
+            lang: "eng",
+            license: "CC0 1.0",
+            owner: "test-contributor",
+            is_unapproved: false
+          }],
+          paging: { has_next: false }
+        })
+      }),
+      auditTatoeba: async () => ({
+        status: "blocked",
+        totalRecords: 1,
+        issueCount: 2,
+        issues: [
+          { code: "duplicate-text-hash", file: "tatoeba-en-2026-12-02.training.jsonl", line: 1, detail: privateSentence },
+          { code: "text-hash-mismatch", file: "tatoeba-en-2026-12-02.training.jsonl", line: 2, detail: "generic hash mismatch" }
+        ]
+      })
+    });
+
+    assert.equal(result.status, "blocked-audit");
+    assert.equal(result.audit.issueCount, 2);
+    assert.deepEqual(result.audit.issueCodes, ["duplicate-text-hash", "text-hash-mismatch"]);
+    assert.deepEqual(result.audit.issueFiles, ["tatoeba-en-2026-12-02.training.jsonl"]);
+    assert.equal(result.manifest, null);
+    assert.equal(result.reader, null);
+    assert.equal(JSON.stringify(result).includes(privateSentence), false);
+    assert.equal(JSON.stringify(result).includes("generic hash mismatch"), false);
+  } finally {
+    await rm(outputRoot, { recursive: true, force: true });
+  }
+});
+
 test("el modo dry-run lista 30 consultas sin escribir corpus ni manifiestos", async () => {
   const outputRoot = path.join(os.tmpdir(), "private-external-dry-run-" + process.pid);
   const options = parsePreparationOptions([

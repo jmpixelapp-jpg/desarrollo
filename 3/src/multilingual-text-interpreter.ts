@@ -148,7 +148,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    else if(next&&VERBS[language].has(next.value)){
     predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";
     const simpleNo=current.value===(language==="es"?"no":language==="pt"?"não":"not");
-    ruleId=language==="en"?"NEGATION_PREVERBAL_NOT_V1":simpleNo?"NEGATION_PREVERBAL_NO_V1":"NEGATION_PREVERBAL_ADVERB_V1";
+    ruleId=language==="en"&&current.value==="not"?"NEGATION_PREVERBAL_NOT_V1":simpleNo?"NEGATION_PREVERBAL_NO_V1":"NEGATION_PREVERBAL_ADVERB_V1";
     explanation=simpleNo?"La forma negativa aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial del idioma; se interpreta la polaridad de ese predicado como negativa.":"Un adverbio negativo enumerado aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial; se informa polaridad negativa candidata para ese predicado, sin inferir alcance sobre otros constituyentes.";
     }else{
     const previous=tokens[i-1];

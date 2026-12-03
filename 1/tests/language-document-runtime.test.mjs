@@ -1259,7 +1259,7 @@ test("RUNTIME-30 procesa bloques mayores de 256 KiB hasta el máximo común de 1
 test("RUNTIME-30 aplica full case folding por locale en documentos con bloques mixtos", () => {
   const german = "STRASSE.";
   const turkish = "IŞIK.";
-  const text = [german, turkish].join("\\n\\n");
+  const text = [german, turkish].join("\n\n");
   const result = processLanguageDocument({
     projectId: "runtime-mixed-case-fold",
     documentId: "de-tr-mixed",

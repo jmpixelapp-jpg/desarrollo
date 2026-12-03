@@ -111,3 +111,11 @@ El workflow Windows conserva la prueba de rechazos antes de npm/import. El proce
 
 
 La regresión del CLI individual usa un nombre de archivo de entrada admitido (`train.tsv`) y no crea directorios temporales innecesarios; también verifica el guard de runtime con un objeto de opciones construido manualmente.
+
+## Preflight de reutilización antes de un top-up Common Voice — 2026-12-03
+
+Cuando se usa -ReuseExistingTatoeba, el lanzador ejecuta primero el verificador solo lectura --reuse-existing-tatoeba --preflight-reuse-only --output-root=RUTA. Comprueba la auditoría completa 30/30, el resumen, los conteos y los SHA-256 del corpus Tatoeba en la misma raíz privada. No crea carpetas, manifiestos ni perfiles y no modifica los JSONL existentes.
+
+Solo si la comprobación termina en success se importan los TSV Common Voice. Si el corpus falta, está parcial o su integridad no coincide, el lanzador termina antes de importar los TSV. Usa exactamente el mismo -OutputRoot de la adquisición previa.
+
+El workflow Windows [#47078528684](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078528684) validó ambos órdenes: ruta aprobada y rechazo simulado. El importador Common Voice no se ejecutó cuando el stub de preflight devolvió un código de error. Esta prueba no descarga datos reales.

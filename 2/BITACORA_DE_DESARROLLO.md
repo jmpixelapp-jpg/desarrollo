@@ -7,7 +7,7 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Separación:** nuevo dataset `AREA2-DATA92-ORIGINAL-DIARY-SUPPLEMENT`; no modifica los 1.940 escritos DATA-30 ni sus agregados.
 - **Archivos:** `data/original-written-supplement-30/written-diary-supplement-30-data92.jsonl`, `registry.json`, `scripts/prepare-original-diary-supplement-30.mjs`, `tests/original-diary-supplement-30.test.mjs` y comando de paquete.
 - **Controles:** 97 tags únicos, 97 IDs y textos únicos, comparación exacta contra los 1.940 textos base, dos párrafos por texto, procedencia AI-original/no-gold, `acquireSourceText` por documento, estado completo y ausencia de superficies/IDs en el informe.
-- **Validación:** CI integral en ejecución al registrar esta entrada; no se publica aún un total procesado ni cobertura completa hasta contar con resultado.
+- **Validación:** CI [47004086765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086765) y [47004086873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47004086873), ambos success. Suite Área 2 1.075/1.075, Área 3 2.243/2.243, integración 16/16. Los 97 documentos se procesaron completos, 0 parciales; 30/30 idiomas, 97/97 tags; 25.832 puntos de código, 24.649 grafemas, 8.809 unidades, 1.012 grafemas desconocidos (41,06/1.000), 193 tramos y 0 discrepancias de escritura/dirección. Informe sin texto fuente, superficies ni IDs.
 - **Siguiente:** corregir cualquier fallo, obtener el resumen agregado del preparador y documentar la medición, manteniendo separado el suplemento.
 
 ---

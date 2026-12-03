@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { foldUnicodeCase, UNICODE_CASE_FOLD_DATA_VERSION } from "../dist/unicode-case-fold.js";
+import { DEFAULT_CASE_FOLD_ENTRIES, TURKIC_CASE_FOLD_OVERRIDES } from "../dist/unicode-case-fold-data.js";
 import { buildUnicodeCaseFoldDataModule } from "../scripts/generate-unicode-case-fold-data.mjs";
 
 const source = await readFile(new URL("../data/reference/ucd/18.0.0/CaseFolding.txt", import.meta.url), "utf8");
@@ -18,6 +19,13 @@ function rowsFor(source) {
     }];
   });
 }
+
+test("las tablas de mapeo son inmutables en tiempo de ejecución", () => {
+  assert.equal(Object.isFrozen(DEFAULT_CASE_FOLD_ENTRIES), true);
+  assert.equal(Object.isFrozen(TURKIC_CASE_FOLD_OVERRIDES), true);
+  assert.ok(DEFAULT_CASE_FOLD_ENTRIES.every(entry => Object.isFrozen(entry)));
+  assert.ok(TURKIC_CASE_FOLD_OVERRIDES.every(entry => Object.isFrozen(entry)));
+});
 
 test("Unicode Full Case Folding está fijado a UCD 18.0.0", () => {
   assert.equal(UNICODE_CASE_FOLD_DATA_VERSION, "18.0.0");

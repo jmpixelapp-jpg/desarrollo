@@ -31,3 +31,15 @@ test("returns unmatched identifiers in canonical order regardless of annotation 
  assert.deepEqual(first.unmatchedCandidateIds,second.unmatchedCandidateIds);
  assert.deepEqual(first.unmatchedAnnotationIds,[...first.unmatchedAnnotationIds].sort());
 });
+
+test("canonicalizes participant order without mutating annotation input",()=>{
+ const s=snap("Ana va pan.");
+ const firstFrame=frame(s);
+ const secondFrame=frame(s);
+ secondFrame.participants=[...secondFrame.participants].reverse();
+ const first=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[firstFrame]});
+ const second=bridgeMultilingualVerbalCandidatesToFrames({snapshot:s,annotations:[secondFrame]});
+ assert.deepEqual(first.links[0].participants,second.links[0].participants);
+ assert.deepEqual(first.links[0].participants.map(x=>x.participantId),["a1-agent","a1-patient"]);
+ assert.deepEqual(secondFrame.participants.map(x=>x.participantId),["a1-patient","a1-agent"]);
+});

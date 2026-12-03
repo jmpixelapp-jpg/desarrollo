@@ -256,3 +256,20 @@ test("rejects entity mention evidence offsets that split a UTF-16 surrogate pair
     discovery: discovery([highHalf])
   }), /snapshot exacto/u);
 });
+
+
+test("exposes only exact validated supported mentions for downstream dialogue context",()=>{
+ const result=adapt(discovery([
+  finding("ana",text.indexOf("Ana")),
+  finding("ana",text.indexOf("Ana",1),"ambiguous"),
+  finding("ana",text.lastIndexOf("Ana"))
+ ]));
+ assert.equal(result.supportedMentions.length,2);
+ assert.ok(result.supportedMentions.every(item=>item.status==="supported"));
+ assert.deepEqual(result.supportedMentions.map(item=>item.entityId),["ana","ana"]);
+ for(const item of result.supportedMentions){
+  assert.equal(item.evidence.projectId,snapshot.projectId);
+  assert.equal(item.evidence.documentId,snapshot.documentId);
+  assert.equal(text.slice(item.evidence.start,item.evidence.end),item.evidence.excerpt);
+ }
+});

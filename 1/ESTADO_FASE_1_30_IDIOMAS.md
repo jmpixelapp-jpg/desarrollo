@@ -1,3 +1,17 @@
+## LNG-004B 0.4.4 / RUNTIME-30 0.6.2 — normalización léxica por locale — 2026-12-03
+
+- **Código:** src/language-segmenter.ts compara los lemas del trie aprobado con minúsculas locales; contempla turco y unifica sigma griega final. La clave de duplicados usa la misma comparación. El texto fuente, la grafía de salida y los offsets no cambian.
+- **Sin ICU:** regresiones de léxico aprobado para zh/ja/th/vi sin Intl.Segmenter; los segmentos no cubiertos siguen explícitamente como other, sin límites inventados.
+- **Documento mixto:** cinco bloques y variantes exactas en-US, zh-Hans, ja-JP, th-TH, vi-VN, sin ICU, cada uno con su propio léxico. También se comprobó el aislamiento de variantes y la reconstrucción UTF-16.
+- **Pruebas de caja:** inglés, vietnamita, turco y griego; dos entradas de la misma variante que sólo difieren por caja se rechazan como duplicados.
+- **Scorer:** un perfil sintético cubre los 30 idiomas del catálogo y devuelve estado técnico complete; conserva und, sin probabilidad, calibración o asignación.
+- **Límite:** comparación por toLocaleLowerCase, no CaseFolding completo (por ejemplo, ß y ss no se equiparan necesariamente); el comportamiento puede depender de ICU/CLDR. No se certifica paridad Node/browser/Android WebView/Electron.
+- **Área 1:** [workflow #47201617927](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47201617927), **2.097/2.097 PASS**, cero fallos.
+- **Integración 1/2/3:** [workflow #47201618145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47201618145), Área 1 **2.097**, Área 2 **1.167**, Área 3 **2.453**, integración real **23**; **5.740/5.740 PASS**, cero fallos.
+- **Datos:** no hubo descarga live ni nuevos corpus/modelos; no se altera el contador de adquisición real.
+
+---
+
 ## LNG-003B 1.0.0 — puntuación opcional con perfiles privados de caracteres — 2026-12-03
 
 - **Nueva API:** `scoreCharacterNgramProfileEvidence(input)`, exportada desde `src/index.ts`. Puntúa un bloque contra un artefacto privado `unicode-character-ngram-profile/1.0.0`, verifica el SHA-256 exacto, valida los 30 códigos posibles, los conteos por orden y la declaración de privacidad.

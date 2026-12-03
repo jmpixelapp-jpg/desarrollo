@@ -479,6 +479,7 @@ async function main() {
     return;
   }
   const result = await runAcquisition(options, {
+    onPageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
     onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
   });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");

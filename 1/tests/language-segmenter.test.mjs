@@ -874,3 +874,85 @@ test("léxico aprobado cubre exactamente las 97 etiquetas permitidas", () => {
     assert.equal(result.segments.map(piece => piece.text).join(""), text, tag);
   }
 });
+
+test("CJK, tailandés y vietnamita usan léxicos aprobados sin ICU y preservan desconocidos", () => {
+  const cases = [
+    {
+      languageTag: "zh-Hans",
+      text: "🌙我不认识你。",
+      entries: [
+        approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "我", id: "zh-no-icu-wo" }),
+        approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "你", id: "zh-no-icu-ni" })
+      ],
+      words: ["我", "你"],
+      unknown: ["不认识"]
+    },
+    {
+      languageTag: "ja-JP",
+      text: "🌙私は本を読む。",
+      entries: [
+        approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "私", id: "ja-no-icu-watashi" }),
+        approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "は", id: "ja-no-icu-wa" }),
+        approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "本", id: "ja-no-icu-hon" }),
+        approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "を", id: "ja-no-icu-wo" }),
+        approvedLexiconEntry({ languageTag: "ja", variantTag: "ja-JP", lemma: "読む", id: "ja-no-icu-yomu" })
+      ],
+      words: ["私", "は", "本", "を", "読む"],
+      unknown: []
+    },
+    {
+      languageTag: "th-TH",
+      text: "🌙ภาษาไทยไม่มีช่องว่าง",
+      entries: [
+        approvedLexiconEntry({ languageTag: "th", variantTag: "th-TH", lemma: "ภาษาไทย", id: "th-no-icu-phasa" }),
+        approvedLexiconEntry({ languageTag: "th", variantTag: "th-TH", lemma: "ไม่มี", id: "th-no-icu-mai" }),
+        approvedLexiconEntry({ languageTag: "th", variantTag: "th-TH", lemma: "ช่องว่าง", id: "th-no-icu-chong" })
+      ],
+      words: ["ภาษาไทย", "ไม่มี", "ช่องว่าง"],
+      unknown: []
+    },
+    {
+      languageTag: "vi-VN",
+      text: "🌙Tôi là sinh viên.",
+      entries: [
+        approvedLexiconEntry({ languageTag: "vi", variantTag: "vi-VN", lemma: "Tôi", id: "vi-no-icu-toi" }),
+        approvedLexiconEntry({ languageTag: "vi", variantTag: "vi-VN", lemma: "là", id: "vi-no-icu-la" }),
+        approvedLexiconEntry({ languageTag: "vi", variantTag: "vi-VN", lemma: "sinh viên", id: "vi-no-icu-sinh-vien" })
+      ],
+      words: ["Tôi", "là", "sinh viên"],
+      unknown: []
+    }
+  ];
+
+  withIntlSegmenterOverride(undefined, () => {
+    for (const sample of cases) {
+      const startUtf16 = 240;
+      const result = segmentLanguageText(base({
+        blockId: "no-icu-" + sample.languageTag,
+        text: sample.text,
+        startUtf16,
+        languageTag: sample.languageTag,
+        approvedLexiconEntries: sample.entries
+      }));
+      assert.equal(result.status, "complete", sample.languageTag);
+      assert.equal(result.segmenter, "project-owned", sample.languageTag);
+      assert.deepEqual(
+        result.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+        sample.words,
+        sample.languageTag + ": only approved lemmas are emitted"
+      );
+      assert.deepEqual(
+        result.segments.filter(piece => piece.kind === "other").map(piece => piece.text),
+        sample.unknown,
+        sample.languageTag + ": unknown lexical material remains unclassified"
+      );
+      assert.equal(result.segments.map(piece => piece.text).join(""), sample.text, sample.languageTag);
+      for (const piece of result.segments) {
+        assert.equal(piece.text, sample.text.slice(
+          piece.startUtf16 - startUtf16,
+          piece.endUtf16 - startUtf16
+        ), sample.languageTag + ": exact UTF-16 source span");
+      }
+    }
+  });
+});

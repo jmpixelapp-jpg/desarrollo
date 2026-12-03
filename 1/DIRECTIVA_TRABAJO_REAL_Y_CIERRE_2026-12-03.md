@@ -372,7 +372,8 @@ Se incorporaron regresiones para:
 ### Evidencia
 
 - Windows [#47078528684](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078528684): **success**; comprobó forwarding con rutas con espacios, orden preflight/importación y aborto ante un fallo simulado antes de Common Voice.
-- La suite Node/Área 1 y la integración cruzada de la prueba CLI quedaron activadas por los commits de este lote; registrar sus conteos finales cuando terminen sus respectivos workflows.
+- Área 1 [#47078622040](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078622040): **success**, type-check/build, **1.931/1.931 PASS**, 0 fallos y benchmarks aprobados. La prueba incluye el CLI Node real, su código de salida, preflight exitoso y rechazo sin crear directorios.
+- Integración cruzada [#47078622035](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078622035): **success**; builds 1/2/3, Área 1 **1.931/1.931**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303**, integración real de contratos **23/23**.
 
 ### Límite de datos
 

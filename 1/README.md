@@ -3,7 +3,8 @@
 El modo -ReuseExistingTatoeba ahora valida el Tatoeba local antes de importar Common Voice. La preauditoría exige 30/30, resumen y SHA-256 coherentes; es de solo lectura y no crea carpetas de salida. Si falla, el lanzador se detiene sin importar TSV Common Voice.
 
 - Windows: [workflow de forwarding y bloqueo ante preflight fallido](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078528684) terminó success.
-- La prueba del CLI Node real y de su código de salida está incluida en la suite activa de Área 1.
+- Área 1: [1.931/1.931 pruebas PASS](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078622040), con el CLI Node real y el preflight sin escrituras.
+- Integración cruzada: [success](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47078622035), Área 1 **1.931**, Área 2 **1.110**, Área 3 **2.303**, contratos **23/23**.
 - Guía: [DATA-160 — reutilización Tatoeba](docs/DATA_160_TATOEBA_REUSE_FOR_LOCAL_TOPUPS.md).
 
 Esta prueba no descarga ni aumenta los corpus. Sigue siendo necesaria la ejecución local por el propietario con los mismos archivos privados y la misma raíz de salida.

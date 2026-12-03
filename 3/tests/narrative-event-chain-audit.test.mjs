@@ -81,3 +81,19 @@ test("rejects non-canonical event, temporal relation and causal link identifiers
  ]};
  assert.throws(()=>run(paddedCausal),/Arista causal inválida/u);
 });
+
+test("audits a long acyclic event chain iteratively without inventing cycles",()=>{
+ const size=2500;
+ const events=Array.from({length:size},(_,i)=>node("event-"+i,"doc-"+i));
+ const temporalEdges=Array.from({length:size-1},(_,i)=>({
+  relationId:"time-"+i,fromEventId:"event-"+i,toEventId:"event-"+(i+1),
+  relation:"after",status:"candidate",referenceEventCandidateIds:["event-"+i],
+  evidence:evidence("doc-"+i,"después")
+ }));
+ const report=run({...storyline,events,temporalEdges,causalEdges:[]});
+ assert.equal(report.nodes.length,size);
+ assert.equal(report.temporalEdges.length,size-1);
+ assert.equal(report.counts.temporalCycleComponents,0);
+ assert.equal(report.counts.eventsInTemporalCycles,0);
+ assert.equal(report.nodes[0].temporalBranching,"branching");
+});

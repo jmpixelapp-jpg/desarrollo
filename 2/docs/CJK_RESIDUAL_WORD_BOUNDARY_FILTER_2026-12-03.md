@@ -26,7 +26,7 @@ El filtro no garantiza que cada segmento sea una unidad semántica correcta en t
 
 ## Resultado reproducido en CI
 
-Fuente: **412 documentos CJK** procedentes de 30 idiomas/97 tags, filtrados a zh/ja/th. Holdout y entrenamiento permanecen separados:
+Fuente del resultado de referencia anterior a DATA-107: **412 documentos CJK** procedentes de 30 idiomas/97 tags, filtrados a zh/ja/th. Holdout y entrenamiento permanecen separados:
 
 | Idioma | Documentos | Train | Holdout | Candidatos elegibles v4 |
 |---|---:|---:|---:|---:|
@@ -72,6 +72,8 @@ Ejemplos de palabras ICU sugeridas:
 - zh: `保存`, `仍然`, `时间`, `標示`, `圖書館`, `居民`, `口述`, `值班`
 - ja: `保管`, `案内`, `整理`, `日付`, `資料`, `点検`, `担当`, `位置`, `記入`
 - th: `เปลี่ยน`, `รายการ`, `หลาย`, `พร้อม`, `แสดง`, `สภาพ`, `ตำแหน่ง`, `ยืนยัน`
+
+**Base de referencia:** los recuentos y ejemplos que siguen corresponden al lote de 412 documentos anterior a DATA-107. La base integrada actual añade DATA-107 y asciende a 415 documentos CJK (zh 283, ja 66, th 66); la reejecución del minero v5 sobre esta base ampliada queda pendiente del CI de la rama `area2/data109-cjk-whole-word-audit-after-data107`. No atribuir las métricas de 412 al inventario de 415.
 
 Estos son candidatos de origen ICU, no palabras certificadas: los límites de ICU pueden ser subóptimos, y la recurrencia en holdout solo acredita repetición en documentos distintos, no corrección semántica o dialectal. Los dos canales se mantienen separados para que una revisión humana/nativa pueda comparar las evidencias sin modificar automáticamente la segmentación de producción.
 

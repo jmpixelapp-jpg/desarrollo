@@ -505,16 +505,20 @@ function scoreValidatedProfileBlock(
     return fail("text-budget-exceeded", "El bloque supera el presupuesto UTF-16 de puntuación n-grama.");
   }
 
-  const preparedByNormalizedText = new Map<string, PreparedText>();
+  // The profile has at most two normalization modes: default and Turkic.
+  // Reuse each prepared text across all languages in that mode, avoiding up
+  // to 30 full NFC/case-fold passes for every incremental editor fragment.
+  const preparedByMode = new Map<"default" | "turkic", PreparedText>();
   const candidates: CharacterNgramEvidenceCandidate[] = [];
   let totalWindows = 0;
   let sampledWindows = 0;
   for (const language of validated.languages) {
-    const normalized = foldUnicodeCase(text, language.languageBase === "tr" ? "turkic" : "default");
-    let prepared = preparedByNormalizedText.get(normalized);
+    const mode: "default" | "turkic" = language.languageBase === "tr" ? "turkic" : "default";
+    let prepared = preparedByMode.get(mode);
     if (prepared === undefined) {
+      const normalized = foldUnicodeCase(text, mode);
       prepared = prepareText(normalized, limits.maxWindowsPerOrder);
-      preparedByNormalizedText.set(normalized, prepared);
+      preparedByMode.set(mode, prepared);
     }
     const perOrder = {} as Record<"1" | "2" | "3", {
       readonly meanLogLikelihood: number | null;

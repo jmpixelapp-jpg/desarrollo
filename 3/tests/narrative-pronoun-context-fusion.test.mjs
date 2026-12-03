@@ -126,3 +126,18 @@ test("rejects a dialogue participant marked as a candidate when absent from its 
     dialogue: { ...dialogue, matches: [{ ...dialogue.matches[0], participantId: "intruder" }] }
   }), /participante de diálogo/u);
 });
+
+
+test("canonicalizes candidate order independently of upstream array ordering", () => {
+  const reversedReference = { ...reference, candidates: [...reference.candidates].reverse() };
+  const reversedContinuity = { ...continuity, contexts: [{
+    ...continuity.contexts[0], candidates: [...continuity.contexts[0].candidates].reverse()
+  }] };
+  const first = fuseNarrativePronounContexts({ references: [reference], continuity, events, dialogue });
+  const second = fuseNarrativePronounContexts({
+    references: [reversedReference], continuity: reversedContinuity, events, dialogue
+  });
+  assert.deepEqual(first.items[0].candidateEntityIds, ["ana", "bea"]);
+  assert.deepEqual(second.items[0].candidateEntityIds, first.items[0].candidateEntityIds);
+  assert.deepEqual(second.items[0].candidates, first.items[0].candidates);
+});

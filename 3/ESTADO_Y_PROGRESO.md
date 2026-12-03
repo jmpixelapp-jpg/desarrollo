@@ -1692,3 +1692,5 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - El puente de marcos verbales incorpora una prueba que comprueba el desacoplamiento de la evidencia de participantes.
 - Commits recientes: `50e465a` (intérprete), `935f373` (regresiones), `2a0241c` y `af9017c` (snapshots temporales), `828c333` (puente) y `1a57ca7` (contrato de cobertura).
 - Validación pendiente: no aparece todavía una ejecución nueva de GitHub Actions para el HEAD `1a57ca75b43510fce5a65f9b7bd630312231d574`. La última CI aprobada corresponde al commit anterior `c6ccfad`; no se extrapola esa aprobación a estos cambios.
+
+- Control adicional: `João não tinha medo` conserva `tinha` como candidato léxico cuando no sigue un participio enumerado; la abstención portuguesa queda acotada al patrón compuesto reconocido y no suprime indiscriminadamente todas las formas de `ter`.

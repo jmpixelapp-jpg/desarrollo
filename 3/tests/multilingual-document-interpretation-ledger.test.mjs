@@ -29,8 +29,8 @@ test("rejects event provenance totals that do not reconcile with event links",()
 test("rejects proposition operator aggregates that do not match integrated pairs",()=>{const x=input();x.propositionFrames.counts.operatorPairs=1;assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/contadores.*no coinciden/u);});
 test("keeps frame-only status when no entity or event annotations exist",()=>{const x=input();x.entities.propositionEntityLinks=[];x.entities.counts={mentions:0,entities:0,syntheticMentions:0,humanAuthoredMentions:0};const r=buildMultilingualDocumentInterpretationLedger(x);assert.equal(r.propositions[0].annotationState,"frame-only");});
 test("rejects predicate evidence that does not match its proposition snapshot",()=>{const x=input();x.propositionFrames.propositions[0].frame.predicateEvidence={...ev(4,8),excerpt:"XXXX"};assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/marco integrado|evidencia proposicional/u);});
-test("rejects participant evidence that does not match its proposition snapshot",()=>{const x=input();x.propositionFrames.propositions[0].frame.participants=[{participantId:"agent",role:"agent",expressionStatus:"expressed",evidence:{...ev(0,3),excerpt:"XXX"}}];assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/evidencia del participante/u);});
-test("rejects expressed participants without textual evidence in the ledger",()=>{const x=input();x.propositionFrames.propositions[0].frame.participants=[{participantId:"agent",role:"agent",expressionStatus:"expressed"}];assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/requiere evidencia textual/u);});
+test("rejects participant evidence that does not match its proposition snapshot",()=>{const x=input();x.propositionFrames.propositions[0].frame.participants=[{participantId:"agent",role:"agent",expressionStatus:"expressed",evidence:{...ev(0,3),excerpt:"XXX"}}];x.propositionFrames.counts.expressedParticipants=1;assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/evidencia del participante/u);});
+test("rejects expressed participants without textual evidence in the ledger",()=>{const x=input();x.propositionFrames.propositions[0].frame.participants=[{participantId:"agent",role:"agent",expressionStatus:"expressed"}];x.propositionFrames.counts.expressedParticipants=1;assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/requiere evidencia textual/u);});
 test("rejects textual evidence attached to a non-expressed participant",()=>{const x=input();x.propositionFrames.propositions[0].frame.participants=[{participantId:"agent",role:"agent",expressionStatus:"not-expressed",evidence:ev(0,3)}];assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/no puede aportar evidencia/u);});
 test("rejects nested predicate frames from another document revision",()=>{const x=input();x.propositionFrames.propositions[0].frame.revision=2;assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/marco integrado/u);});
 
@@ -62,6 +62,9 @@ test("orders propositions by stable code-unit IDs when spans tie",()=>{
  x.propositionFrames.propositions.push({...second,propositionId:"a",frame:{...second.frame,propositionId:"a"}});
  x.clauseGraph.propositionIds=["prop1","A","a"];x.clauseGraph.isolatedPropositionIds=["prop1","A","a"];x.clauseGraph.roots=["prop1","A","a"];
  x.propositionFrames.counts.propositions=3;
+ x.propositionFrames.counts.expressedParticipants=x.propositionFrames.propositions.reduce((n,p)=>n+p.frame.participants.filter(x=>x.expressionStatus==="expressed").length,0);
+ x.propositionFrames.counts.operatorPairs=x.propositionFrames.propositions.reduce((n,p)=>n+p.operatorPairs.length,0);
+ x.propositionFrames.counts.propositionsWithOperatorPairs=x.propositionFrames.propositions.filter(p=>p.operatorPairs.length>0).length;
  const r=buildMultilingualDocumentInterpretationLedger(x);
  assert.deepEqual(r.propositions.map(p=>p.propositionId),["A","a","prop1"]);
 });

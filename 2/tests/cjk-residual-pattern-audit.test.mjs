@@ -67,7 +67,7 @@ test("audita el corpus CJK real y separa métricas por zh/ja/th", {
   assert.equal(report.cjkDocumentCount, 428);
   assert.equal(report.languages.find(item => item.language === "zh").documents, 292);
   assert.equal(report.languages.find(item => item.language === "ja").documents, 68);
-  assert.equal(report.languages.find(item => item.language === "th").documents, 66);
+  assert.equal(report.languages.find(item => item.language === "th").documents, 68);
   assert.ok(report.languages.every(item => item.partialDocuments === 0));
   assert.ok(report.languages.every(item => item.sourceOffsets.mismatches === 0));
   assert.ok(report.languages.every(item => item.unresolvedRuns > 0));

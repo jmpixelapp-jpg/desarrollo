@@ -3,7 +3,7 @@
 **Fecha de preparación:** 2026-12-02  
 **Área:** Carpeta 1 — datos lingüísticos  
 **Rama:** `main`  
-**Tipo:** adquisición real temporal de datos externos, solo para entrenamiento
+**Tipo:** adquisición real temporal, auditoría, manifiesto, lectura verificada y perfil estadístico por idioma
 
 ## Objetivo
 
@@ -15,32 +15,36 @@ El workflow `.github/workflows/area-1-runtime-and-corpus.yml` contiene un paso d
 
 `[live-private-external-training-data-4000]`
 
-Invoca el orquestador propio `preparePrivateExternalTrainingData` con:
+Invoca `prepareAndTrainExternalCorpusProfiles`, que llama al orquestador privado y después al entrenador DATA-139, con:
 
 - 30 idiomas objetivo.
 - Máximo de 4.000 registros aceptados por idioma.
-- 500 registros por página.
+- 1.000 registros por página.
 - Licencias permitidas por el registro de fuentes y el importador.
 - Almacenamiento bajo `RUNNER_TEMP`, nunca en una ruta versionada.
 - Auditoría Tatoeba, manifiesto de metadatos y lector streaming completo.
+- Entrenamiento del perfil estadístico de n-gramas Unicode de órdenes 1–3, privado y separado por idioma.
+- SHA-256 del archivo del perfil recalculado independientemente antes de aceptar la ejecución.
 
 ## Puertas de aceptación
 
 El ensayo solo pasa si:
 
-1. El orquestador devuelve `prepared-and-reader-verified`.
+1. El pipeline devuelve `prepared-and-trained` con cobertura real 30/30.
 2. Los 30 idiomas tienen al menos un registro; ningún idioma supera 4.000.
 3. La adquisición no registra errores.
 4. La auditoría acepta el corpus sin incidencias y confirma el mismo total.
 5. El manifiesto está listo y coincide en recuento con la adquisición.
-6. El lector consume todos los registros, verifica los bytes y confirma el mismo SHA-256 del manifiesto.
-7. El corpus permanece en almacenamiento temporal privado del runner, sin commit ni artefacto.
-8. No se ejecuta entrenamiento ni se crean datos de validación o prueba.
+6. El lector consume todos los registros y confirma el mismo SHA-256 del manifiesto.
+7. El entrenador utiliza exactamente todas las filas verificadas; sus filas, idiomas y hash de manifiesto coinciden con la etapa de preparación.
+8. El modelo estadístico se escribe bajo `RUNNER_TEMP`, su SHA-256 coincide con un recálculo independiente y no contiene frases ni n-gramas literales.
+9. Corpus, manifiesto y perfil permanecen en almacenamiento temporal privado del runner, sin commit ni artefacto.
+10. No se crean datos de validación o prueba y no se entrena ningún modelo neuronal.
 
 ## Límites
 
-El resultado no equivale a persistencia en el PC del propietario, entrenamiento de parámetros, revisión nativa, representatividad equilibrada, calidad gold ni aceptación de DATA-30/RUNTIME-30/COMPRENSIÓN-30. No se mezclan estos registros con los borradores originales asistidos por IA ni con manuscritos. Cada registro conserva procedencia, idioma, licencia y atribución cuando corresponde.
+El perfil creado sí es un artefacto estadístico entrenado, pero **no** es un LLM ni una red neuronal y no aprende semántica, sintaxis profunda o comprensión narrativa. El resultado tampoco equivale a persistencia en el PC del propietario, revisión nativa, representatividad equilibrada, calidad gold ni aceptación de DATA-30/RUNTIME-30/COMPRENSIÓN-30. No se mezclan estos registros con los borradores originales asistidos por IA ni con manuscritos. Cada registro conserva procedencia, idioma, licencia y atribución cuando corresponde.
 
 ## Estado
 
-**Preparado para ejecutar en CI; resultado pendiente.** El commit de activación de este ensayo incluye el marcador `[live-private-external-training-data-4000]`, que dispara únicamente el paso ampliado. No se contabilizarán registros como adquiridos hasta leer el resultado del workflow y confirmar todas las puertas anteriores. Si el ensayo excede el límite de tiempo o encuentra errores de fuente, se documentará el resultado parcial sin rebajar los criterios.
+**Preparado para la próxima ejecución en CI; resultado pendiente.** El paso ahora encadena adquisición, lector y perfil estadístico. La ejecución anterior `47024043423` se inició antes de este cambio y usa el paso de adquisición-only; sigue sin resultado final visible. El nuevo intento debe activarse con `[live-private-external-training-data-4000]` en un commit posterior. No se contabilizarán registros ni entrenamiento como completados hasta leer el resultado y confirmar todas las puertas anteriores.

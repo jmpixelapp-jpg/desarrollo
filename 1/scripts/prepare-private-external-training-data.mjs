@@ -280,6 +280,29 @@ export async function preparePrivateExternalTrainingData(options, dependencies =
     };
   }
 
+  // Reuse preflight is deliberately read-only: verify physical paths and the
+  // complete Tatoeba audit before creating output folders or importing Common Voice.
+  if (options.preflightReuseOnly) {
+    await assertPrivateOutputDirectoryPhysical(options.outputRoot);
+    await assertPrivateOutputDirectoryPhysical(options.tatoebaDirectory);
+    const reused = await loadCompletedTatoebaSummary(options, dependencies, audit);
+    const auditResult = reused.auditResult;
+    return {
+      status: "reuse-preflight-passed",
+      acquisition: summarizeAcquisition(reused.acquisition),
+      audit: {
+        status: auditResult.status,
+        totalRecords: auditResult.totalRecords,
+        issueCount: auditResult.issueCount ?? auditResult.issues?.length ?? 0,
+        fileCount: auditResult.fileCount
+      },
+      storage: storageSummary(options),
+      commonVoiceImportAllowed: true,
+      corpusFilesModified: false,
+      outputDirectoriesCreated: false
+    };
+  }
+
   await assertPrivateOutputDirectoryPhysical(options.outputRoot);
   await ensurePrivateOutputDirectory(options.outputRoot);
   await assertPrivateOutputDirectoryPhysical(options.outputRoot);
@@ -296,21 +319,6 @@ export async function preparePrivateExternalTrainingData(options, dependencies =
     const reused = await loadCompletedTatoebaSummary(options, dependencies, audit);
     acquisition = reused.acquisition;
     auditResult = reused.auditResult;
-    if (options.preflightReuseOnly) {
-      return {
-        status: "reuse-preflight-passed",
-        acquisition: summarizeAcquisition(acquisition),
-        audit: {
-          status: auditResult.status,
-          totalRecords: auditResult.totalRecords,
-          issueCount: auditResult.issueCount ?? auditResult.issues?.length ?? 0,
-          fileCount: auditResult.fileCount
-        },
-        storage: storageSummary(options),
-        commonVoiceImportAllowed: true,
-        corpusMutationPerformed: false
-      };
-    }
   } else {
     acquisition = await acquire(options.acquisitionOptions, {
       fetchImpl: dependencies.fetchImpl,

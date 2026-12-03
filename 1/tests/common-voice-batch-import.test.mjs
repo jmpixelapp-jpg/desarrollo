@@ -268,11 +268,12 @@ test("registra importaciones parciales sin archivos del idioma fallido y permite
     const taInput = await writeFixture(root, "ta", "ta", "தமிழில் ஒரு சோதனை வாக்கியம்.");
     const urInput = await writeFixture(root, "ur", "ur", "اردو میں ایک آزمائشی جملہ۔");
 
-    // Keep a syntactically readable TSV, but remove the required locale column.
+    // Keep a syntactically readable TSV, but remove the required sentence column.
+    // Locale is supplied by the approved package manifest, not required in train.tsv.
     await writeFile(urInput, [
-      "client_id\tpath\tsentence",
+      "client_id\tpath",
       makeRow("speaker-private-ur", "clips/private-ur.mp3", "اردو میں ایک آزمائشی جملہ۔", "ur")
-        .split("\t").slice(0, 3).join("\t")
+        .split("\t").slice(0, 2).join("\t")
     ].join("\n") + "\n", "utf8");
 
     const manifestPath = await writeManifest(root, [

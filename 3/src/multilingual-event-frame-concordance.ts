@@ -26,7 +26,6 @@ export interface MultilingualEventFrameConcordanceReport {
  readonly limitations:readonly string[];
 }
 function compareOrdinal(a:string,b:string):number{return a<b?-1:a>b?1:0;}
-function exact(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
 function splitsSurrogatePair(text:string,offset:number):boolean{if(offset<=0||offset>=text.length)return false;const a=text.charCodeAt(offset-1),b=text.charCodeAt(offset);return a>=0xd800&&a<=0xdbff&&b>=0xdc00&&b<=0xdfff;}
 function valid(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&!splitsSurrogatePair(s.text,e.start)&&!splitsSurrogatePair(s.text,e.end)&&typeof e.excerpt==="string"&&s.text.slice(e.start,e.end)===e.excerpt;}
 /**

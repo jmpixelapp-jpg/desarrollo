@@ -62,9 +62,24 @@ test("exige autorización separada, identificada y con política", () => {
   assert.equal(assessMultilingualCorpusAdmission(evidence(), authorization({ decision: "deny" })).status, "admission-denied");
   assert.equal(assessMultilingualCorpusAdmission(evidence(), authorization({ authorizedByReference: "author:pseudo-001" })).status, "blocked");
 });
-test("no permite que revisor actúe como autoridad de admisión", () => {
-  const result = assessMultilingualCorpusAdmission(evidence(), authorization({ authorizedByReference: "reviewer:pseudo-001" }));
-  assert.ok(result.reasons.includes("admission-authorizer-must-be-distinct"));
+test("no permite que autor, revisores ni adjudicador actúen como autoridad de admisión", () => {
+  const primaryReviewer = assessMultilingualCorpusAdmission(
+    evidence(),
+    authorization({ authorizedByReference: "reviewer:pseudo-001" })
+  );
+  const reviews = [
+    review("reviewer-1", "reviewer:pseudo-001", "accept"),
+    review("reviewer-2", "reviewer:pseudo-002", "reject"),
+    { ...review("adjudicator", "reviewer:pseudo-003", "accept"), reviewedAt: "2026-12-01T13:01:00Z" }
+  ];
+  const adjudicator = assessMultilingualCorpusAdmission(
+    evidence({ reviews }),
+    authorization({ authorizedByReference: "reviewer:pseudo-003" })
+  );
+  for (const result of [primaryReviewer, adjudicator]) {
+    assert.ok(result.reasons.includes("admission-authorizer-must-be-distinct"));
+    assert.equal(result.admittedToCorpus, false);
+  }
 });
 test("bloquea autorización para otra respuesta o sin trazabilidad", () => {
   assert.equal(assessMultilingualCorpusAdmission(evidence(), authorization({ responseId: "response:other" })).status, "blocked");
@@ -74,7 +89,7 @@ test("adjudicación positiva puede habilitar, sin admisión automática", () => 
   const reviews = [
     review("reviewer-1", "reviewer:pseudo-001", "accept"),
     review("reviewer-2", "reviewer:pseudo-002", "reject"),
-    review("adjudicator", "reviewer:pseudo-003", "accept")
+    { ...review("adjudicator", "reviewer:pseudo-003", "accept"), reviewedAt: "2026-12-01T13:01:00Z" }
   ];
   const result = assessMultilingualCorpusAdmission(evidence({ reviews }), authorization());
   assert.equal(result.status, "eligible-for-admission");

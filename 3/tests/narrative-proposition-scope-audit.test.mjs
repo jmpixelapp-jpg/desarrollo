@@ -71,3 +71,16 @@ test("rejects unsupported and inherited runtime language names in snapshots",()=
   assert.throws(()=>auditNarrativePropositionScopes({snapshots:[malformedSnapshot],annotations:[a]}),/idioma no admitido/);
  }
 });
+
+
+test("rejects evidence boundaries that split a UTF-16 surrogate pair",()=>{
+ const unicodeSnapshot={...snapshot,documentId:"unicode",text:"A😀B"};
+ const unicodeEvidence=(start,end)=>({projectId:"p",documentId:"unicode",revision:1,start,end,excerpt:unicodeSnapshot.text.slice(start,end)});
+ const a=annotation();
+ a.propositionEvidence=unicodeEvidence(1,3);
+ a.scopeEvidence=unicodeEvidence(0,4);
+ a.cues=[];
+ assert.doesNotThrow(()=>auditNarrativePropositionScopes({snapshots:[unicodeSnapshot],annotations:[a]}));
+ a.propositionEvidence=unicodeEvidence(1,2);
+ assert.throws(()=>auditNarrativePropositionScopes({snapshots:[unicodeSnapshot],annotations:[a]}),/no coincide exactamente/);
+});

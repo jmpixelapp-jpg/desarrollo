@@ -7,7 +7,7 @@ import { auditGraphemeBoundaries } from "./unicode-grapheme-audit.js";
 import { analyzeLanguagePunctuation, LANGUAGE_PUNCTUATION_POLICIES, MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.3" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.4" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -449,10 +449,29 @@ function projectSentenceCandidates(input: {
   }
 
   const output: LocalSegmentCandidate[] = [];
+  const signals = analysis.signals;
   let cursor = 0;
-  for (const signal of analysis.signals) {
-    if (!signal.sentenceBoundaryCandidate) continue;
+  for (let index = 0; index < signals.length; index++) {
+    const signal = signals[index]!;
+    const isSentenceTerminal = signal.kind === "sentence-terminal" ||
+      signal.kind === "question-mark" || signal.kind === "exclamation-mark";
+    if (!signal.sentenceBoundaryCandidate || !isSentenceTerminal) continue;
+
     let end = signal.endUtf16 - input.startUtf16;
+
+    // Keep adjacent terminal marks (for example, ？！ or …… in CJK text)
+    // inside the same sentence. The punctuation analyzer intentionally emits
+    // one exact signal per code point; sentence segmentation groups the run.
+    while (index + 1 < signals.length) {
+      const nextSignal = signals[index + 1]!;
+      const nextStart = nextSignal.startUtf16 - input.startUtf16;
+      const nextIsSentenceTerminal = nextSignal.kind === "sentence-terminal" ||
+        nextSignal.kind === "question-mark" || nextSignal.kind === "exclamation-mark";
+      if (nextStart !== end || !nextSignal.sentenceBoundaryCandidate || !nextIsSentenceTerminal) break;
+      end = nextSignal.endUtf16 - input.startUtf16;
+      index++;
+    }
+
     while (end < input.text.length) {
       const next = codePointAtOffset(input.text, end);
       if (/[\p{White_Space}\p{Pe}\p{Pf}]/u.test(next)) {

@@ -85,6 +85,30 @@ test("DATA-77 contiene veinte escritos por tag e incorpora un aviso público", a
 
 test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto fuente", async () => {
   const report = await prepareWrittenCorpus30({ writeReport: false });
+  const variantBreakdown = report.variantCoverage.map(item => {
+    const signals = item.acquisitionSignals;
+    const textUnits = signals.textUnits;
+    const graphemes = signals.graphemes.clusters;
+    const tagDocuments = report.documents.filter(document => document.variant === item.variant);
+    return {
+      language: item.language,
+      variant: item.variant,
+      documents: item.documentCount,
+      completeDocuments: signals.completeDocuments,
+      partialDocuments: signals.partialDocuments,
+      codePoints: signals.source.codePoints,
+      graphemes,
+      textUnits: textUnits.units,
+      unresolvedRuns: textUnits.unresolvedRuns,
+      unresolvedRunsPer1000Graphemes: textUnits.unresolvedRunsPer1000Graphemes,
+      unresolvedGraphemes: textUnits.unresolvedGraphemes,
+      unresolvedGraphemesPer1000Graphemes: textUnits.unresolvedGraphemesPer1000Graphemes,
+      unresolvedCodePoints: textUnits.unresolvedCodePoints,
+      sentenceCandidates: signals.structure.sentenceCandidates,
+      scriptMismatches: tagDocuments.filter(document => document.scriptFit === "mismatch").length,
+      directionMismatches: tagDocuments.filter(document => document.directionFit === "mismatch").length
+    };
+  });
   console.log("DATA-30_ACQUISITION_SUMMARY " + JSON.stringify({
     languages: report.languageCount,
     variants: report.variantCount,
@@ -147,6 +171,7 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
       scriptMismatches: item.scriptFit.filter(value => value === "mismatch").length,
       directionMismatches: item.directionFit.filter(value => value === "mismatch").length
     })),
+    variantBreakdown,
     topVariantUnresolvedRates: report.variantCoverage.map(item => ({
       language: item.language,
       variant: item.variant,
@@ -227,6 +252,28 @@ test("los 1940 escritos atraviesan el observador integrado sin filtrar el texto 
   assert.equal(report.languages.reduce((sum, item) => sum + item.acquisitionSignals.source.codePoints, 0),
     acquisition.source.codePoints);
   assert.equal(report.variantCoverage.length, 97);
+  assert.equal(variantBreakdown.length, 97);
+  assert.equal(new Set(variantBreakdown.map(item => item.variant)).size, 97);
+  assert.deepEqual(variantBreakdown.map(item => item.variant), report.variantCoverage.map(item => item.variant));
+  assert.ok(variantBreakdown.every(item =>
+    item.documents === 20 &&
+    item.completeDocuments === 20 &&
+    item.partialDocuments === 0 &&
+    item.scriptMismatches === 0 &&
+    item.directionMismatches === 0 &&
+    item.unresolvedRunsPer1000Graphemes ===
+      (item.graphemes ? Number((item.unresolvedRuns * 1000 / item.graphemes).toFixed(2)) : 0) &&
+    item.unresolvedGraphemesPer1000Graphemes ===
+      (item.graphemes ? Number((item.unresolvedGraphemes * 1000 / item.graphemes).toFixed(2)) : 0)
+  ));
+  assert.equal(variantBreakdown.reduce((sum, item) => sum + item.documents, 0), 1940);
+  assert.equal(variantBreakdown.reduce((sum, item) => sum + item.completeDocuments, 0), 1940);
+  assert.equal(variantBreakdown.reduce((sum, item) => sum + item.partialDocuments, 0), 0);
+  assert.equal(variantBreakdown.reduce((sum, item) => sum + item.codePoints, 0), acquisition.source.codePoints);
+  assert.equal(variantBreakdown.reduce((sum, item) => sum + item.graphemes, 0), acquisition.graphemes.clusters);
+  assert.equal(variantBreakdown.reduce((sum, item) => sum + item.unresolvedRuns, 0), acquisition.textUnits.unresolvedRuns);
+  assert.equal(variantBreakdown.reduce((sum, item) => sum + item.unresolvedGraphemes, 0), acquisition.textUnits.unresolvedGraphemes);
+  assert.equal(variantBreakdown.reduce((sum, item) => sum + item.unresolvedCodePoints, 0), acquisition.textUnits.unresolvedCodePoints);
   assert.ok(report.variantCoverage.every(item => {
     const signals = item.acquisitionSignals;
     const textUnits = signals.textUnits;

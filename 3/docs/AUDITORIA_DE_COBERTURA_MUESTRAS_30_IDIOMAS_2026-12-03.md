@@ -63,3 +63,8 @@ Los candidatos de conectores son coincidencias léxicas de superficie. La column
 ## Resultado
 
 El proyecto demuestra hoy análisis superficial de muestras en 30 códigos y candidatos interpretativos limitados en cuatro. Los otros 26 códigos continúan como trabajo pendiente de interpretación. Este es el límite verificable de la ejecución #4616.
+## Reconciliación con la ejecución integral 47156582561
+
+El artefacto `own-language-sample-analysis` de la ejecución integral registra 90/90 muestras con análisis de superficie y tres muestras con hallazgos de interpretación. El resumen agrega 92 candidatos léxicos de conectores, 27 candidatos predicativos, 25 candidatos proposicionales (21 independientes, 3 coordinados y 1 subordinado), 12 muestras con análisis proposicional candidato y 11 muestras con al menos un candidato proposicional. No se detectaron subordinadas antepuestas ni conectores subordinantes pluriverbales en estas 90 muestras.
+
+La interpretación proposicional está disponible solo para inglés, español, portugués y francés; los otros 26 idiomas se mantienen en abstención. Los 92 conectores son candidatos superficiales generados por reglas léxicas, no relaciones semánticas confirmadas. Las muestras son borradores sintéticos del proyecto, no textos humanos revisados, no gold y no permiten calcular precisión, recall ni comprensión validada. Ejecución: [GitHub Actions 47156582561](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47156582561).

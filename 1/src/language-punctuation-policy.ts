@@ -508,7 +508,7 @@ function sentenceBoundaryAllowed(
 }
 
 /** Analyzes locale-bound punctuation candidates without modifying the source. */
-export function analyzeLanguagePunctuation(input: unknown): LanguagePunctuationAnalysisResult {
+function analyzeLanguagePunctuationUnchecked(input: unknown): LanguagePunctuationAnalysisResult {
   if (!isRecord(input) || !onlyKeys(input, [
     "projectId", "documentId", "revision", "blockId", "startUtf16", "text", "languageTag", "limits"
   ])) return fail("invalid-input", "La solicitud debe ser un objeto con campos admitidos.");
@@ -594,4 +594,17 @@ export function analyzeLanguagePunctuation(input: unknown): LanguagePunctuationA
     counts: Object.freeze(counts),
     limitations: LIMITATIONS
   });
+}
+
+
+/** Public boundary: caller accessors/proxies must not escape as thrown errors. */
+export function analyzeLanguagePunctuation(input: unknown): LanguagePunctuationAnalysisResult {
+  try {
+    return analyzeLanguagePunctuationUnchecked(input);
+  } catch {
+    return fail(
+      "invalid-input",
+      "La solicitud de puntuación no pudo inspeccionarse de forma segura."
+    );
+  }
 }

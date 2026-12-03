@@ -79,10 +79,21 @@ test("bloquea revisión cruzada entre variantes o versiones de guía", () => {
   assert.ok(assessMultilingualLinguisticReviews(crossGuideline).reasons.includes("reviews-must-use-same-guideline-version"));
 });
 
-test("abstención no se interpreta como aprobación ni rechazo", () => {
+test("bloquea la abstención primaria hasta recibir una revisión sustitutiva", () => {
   const result = assessMultilingualLinguisticReviews(pair("abstain", "accept"));
-  assert.equal(result.status, "awaiting-second-review");
+  assert.equal(result.status, "blocked");
   assert.equal(result.decision, null);
+  assert.ok(result.reasons.includes("primary-review-abstention-requires-replacement-review"));
+  assert.equal(result.admittedToCorpus, false);
+});
+
+test("no permite sustituir una abstención primaria mediante adjudicación", () => {
+  const result = assessMultilingualLinguisticReviews([
+    ...pair("abstain", "accept"),
+    makeReview("adjudicator", "reviewer:003", "accept", { reviewedAt: "2026-12-01T13:01:00Z" })
+  ]);
+  assert.equal(result.status, "blocked");
+  assert.ok(result.reasons.includes("adjudication-not-allowed-after-reviewer-abstention"));
 });
 
 test("rechaza adjudicación innecesaria cuando hay consenso", () => {

@@ -56,7 +56,7 @@ function evidence(s:DocumentSnapshot,start:number,end:number):TextEvidence{
 }
 function segments(text:string):Array<{start:number;end:number}>{
  const out:Array<{start:number;end:number}>=[];let start=0;
- for(let i=0;i<text.length;i++)if(STOP.has(text[i])){let a=start,b=i;while(a<b&&/\s/u.test(text[a]))a++;while(b>a&&/\s/u.test(text[b-1]))b--;if(a<b)out.push({start:a,end:b});start=i+1;}
+ for(let i=0;i<text.length;i++){const char=text[i];if(char&&STOP.has(char)){let a=start,b=i;while(a<b&&/\s/u.test(text[a]))a++;while(b>a&&/\s/u.test(text[b-1]))b--;if(a<b)out.push({start:a,end:b});start=i+1;}}
  let a=start,b=text.length;while(a<b&&/\s/u.test(text[a]))a++;while(b>a&&/\s/u.test(text[b-1]))b--;if(a<b)out.push({start:a,end:b});
  return out;
 }

@@ -10,7 +10,7 @@ import { readTextDocument } from "./text-document-reader.js";
 import { segmentTextDocument } from "./structural-segmenter.js";
 import { buildCanonicalTextDocumentModel, type CanonicalTextDocumentModel } from "./canonical-document-model.js";
 import { profileUnicodeScriptAndDirection, type UnicodeScriptProfileResult } from "./unicode-script-profile.js";
-import { resolveLanguageRuntimeProfile } from "./language-runtime-profile.js";
+import { resolveLanguageRuntimeProfile, type LanguageRuntimeProfileResolution } from "./language-runtime-profile.js";
 import { analyzeLanguagePunctuation, type LanguagePunctuationAnalysisResult } from "./language-punctuation-policy.js";
 import { collectLanguageEvidenceCandidatesWithScriptProfile, type LanguageEvidenceResult } from "./language-evidence-candidates.js";
 import { selectProvisionalLanguageCandidate, type LanguageCandidateSelectionResult } from "./language-candidate-selection.js";
@@ -23,7 +23,7 @@ import {
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.5.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.0" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -48,8 +48,14 @@ export interface LanguageDocumentRuntimeInput {
   readonly bytes: Uint8Array;
   readonly encoding?: "utf-8" | "utf-16le" | "utf-16be" | "utf-32le" | "utf-32be" | "windows-1252";
   readonly languageTag: string;
+  /** Optional explicit locale overrides, indexed by terminal text block in reading order (zero-based). */
+  readonly blockLanguageOverrides?: readonly LanguageDocumentRuntimeBlockLanguageOverride[];
   readonly limits?: LanguageDocumentRuntimeLimits;
   readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
+}
+export interface LanguageDocumentRuntimeBlockLanguageOverride {
+  readonly blockIndex: number;
+  readonly languageTag: string;
 }
 export type LanguageDocumentRuntimeGranularity = "grapheme" | "word" | "sentence";
 export type LanguageDocumentRuntimeScriptCompatibility = "compatible" | "mixed-or-unexpected-script" | "insufficient-evidence" | "unavailable";
@@ -84,6 +90,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly visualBidiReordering: "not-implemented";
   readonly languageSpecificWordRules: "not-implemented";
   readonly languageSpecificSentenceAndAbbreviationRules: "not-implemented";
+  readonly mixedLanguageBlocks: "explicit-per-block-locale-overrides";
 }
 
 export interface LanguageDocumentRuntimeBlockLanguageEvidence {
@@ -103,6 +110,17 @@ export interface LanguageDocumentRuntimeBlockPunctuationProfile {
   readonly startUtf16: number;
   readonly endUtf16: number;
   readonly analysis: LanguagePunctuationAnalysisResult;
+}
+
+export interface LanguageDocumentRuntimeBlockLanguageDeclaration {
+  readonly blockIndex: number;
+  readonly nodeId: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly requestedTag: string;
+  readonly canonicalTag: string;
+  readonly baseLanguage: string;
+  readonly isVariant: boolean;
 }
 
 export interface LanguageDocumentRuntimeComplete {
@@ -134,6 +152,8 @@ export interface LanguageDocumentRuntimeComplete {
     };
     readonly declaration: "caller-explicit";
     readonly detection: "not-performed";
+    readonly scope: "single-locale" | "multiple-locales";
+    readonly blockLanguages: readonly LanguageDocumentRuntimeBlockLanguageDeclaration[];
   };
   readonly document: CanonicalTextDocumentModel;
   readonly languageEvidenceProfiles: readonly LanguageDocumentRuntimeBlockLanguageEvidence[];
@@ -173,6 +193,7 @@ interface ParsedRuntimeInput {
   readonly bytes: Uint8Array;
   readonly encoding?: LanguageDocumentRuntimeInput["encoding"];
   readonly languageTag: string;
+  readonly blockLanguageOverrides?: readonly LanguageDocumentRuntimeBlockLanguageOverride[];
   readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
   readonly limits: {
     readonly maxBytes: number;
@@ -200,12 +221,13 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",
   languageSpecificWordRules: "not-implemented",
-  languageSpecificSentenceAndAbbreviationRules: "not-implemented"
+  languageSpecificSentenceAndAbbreviationRules: "not-implemented",
+  mixedLanguageBlocks: "explicit-per-block-locale-overrides"
 });
 
 const LIMITATIONS = Object.freeze([
   "El runtime recopila indicios léxicos y de escritura por bloque, pero no asigna ni detecta automáticamente el idioma; los candidatos siguen en und y requieren revisión/calibración.",
-  "El idioma/variante se declara explícitamente; este runtime no los detecta desde el texto.",
+  "El idioma/variante se declara explícitamente por documento y, cuando hace falta, por bloque terminal; este runtime no los detecta ni los reasigna desde el texto.",
   "Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0; un léxico propio con revisión nativa puede usarse opcionalmente en cualquiera de las 30 lenguas, con idioma y variante exactos.",
   "En chino, japonés y tailandés la coincidencia máxima resuelve texto sin espacios; en vietnamita el léxico puede unir términos multisilábicos con espacios internos. En las demás lenguas solo se clasifican tokens ortográficos completos, no fragmentos de palabras. Sin léxico aprobado se conserva el motor base; vietnamita divide por espacios ortográficos, que no siempre representan palabras léxicas compuestas. No se infieren morfología, clíticos ni lemas.",
   "El perfil de escritura usa propiedades Unicode genéricas; una escritura inesperada se informa como mezcla y no cambia la identidad lingüística declarada.",
@@ -248,7 +270,7 @@ function failure(
 
 function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntimeFailure {
   if (!isRecord(value) || !onlyKeys(value, [
-    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "limits", "approvedLexiconEntries"
+    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "blockLanguageOverrides", "limits", "approvedLexiconEntries"
   ])) {
     return failure("rejected", "invalid-input", "La solicitud contiene campos no admitidos o no es un objeto.", "input");
   }
@@ -258,6 +280,26 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
       !validId(languageTag, 128)) {
     return failure("rejected", "invalid-source-or-language", "Se requieren identidad, archivo, bytes y locale explícito válidos.", "input",
       typeof languageTag === "string" ? languageTag : "und");
+  }
+  if (value.blockLanguageOverrides !== undefined) {
+    if (!Array.isArray(value.blockLanguageOverrides) || value.blockLanguageOverrides.length > MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS) {
+      return failure("rejected", "invalid-block-language-overrides",
+        "blockLanguageOverrides debe ser una lista dentro del máximo de bloques.", "input", languageTag);
+    }
+    const seenBlockIndexes = new Set<number>();
+    for (const raw of value.blockLanguageOverrides as unknown[]) {
+      if (!isRecord(raw) || !onlyKeys(raw, ["blockIndex", "languageTag"]) ||
+          !safeInteger(raw.blockIndex) || raw.blockIndex < 0 || raw.blockIndex >= MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS ||
+          !validId(raw.languageTag, 128)) {
+        return failure("rejected", "invalid-block-language-override",
+          "Cada override requiere blockIndex entero no negativo y languageTag explícito.", "input", languageTag);
+      }
+      if (seenBlockIndexes.has(raw.blockIndex)) {
+        return failure("rejected", "duplicate-block-language-override",
+          "Un bloque no puede recibir más de un locale explícito.", "input", languageTag);
+      }
+      seenBlockIndexes.add(raw.blockIndex);
+    }
   }
   if (value.approvedLexiconEntries !== undefined &&
       (!Array.isArray(value.approvedLexiconEntries) || value.approvedLexiconEntries.length === 0 ||
@@ -295,6 +337,10 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
   return {
     projectId, documentId, revision, fileName, bytes, languageTag,
     ...(value.encoding === undefined ? {} : { encoding: value.encoding as LanguageDocumentRuntimeInput["encoding"] }),
+    ...(value.blockLanguageOverrides === undefined ? {} : {
+      blockLanguageOverrides: Object.freeze((value.blockLanguageOverrides as LanguageDocumentRuntimeBlockLanguageOverride[])
+        .map(item => Object.freeze({ blockIndex: item.blockIndex, languageTag: item.languageTag })))
+    }),
     ...(value.approvedLexiconEntries === undefined ? {} :
       { approvedLexiconEntries: value.approvedLexiconEntries as readonly LanguageLexiconJsonlEntry[] }),
     limits: {
@@ -349,17 +395,6 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
     return failure("rejected", "unsupported-language-tag",
       "El idioma o variante no está en el catálogo explícito de los 30 idiomas.", "language", parsed.languageTag);
   }
-  if (parsed.approvedLexiconEntries !== undefined) {
-    for (const entry of parsed.approvedLexiconEntries) {
-      if (entry === null || typeof entry !== "object" ||
-          entry.languageTag !== languageResolution.baseLanguage ||
-          entry.variantTag !== languageResolution.canonicalTag) {
-        return failure("rejected", "approved-lexicon-language-mismatch",
-          "Todas las entradas deben coincidir con el idioma y la variante exactos del documento.", "input", languageResolution.canonicalTag);
-      }
-    }
-  }
-
   const read = readTextDocument({
     fileName: parsed.fileName,
     bytes: parsed.bytes,
@@ -404,6 +439,49 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
   }
 
   const document = built.model;
+  const textNodes = terminalTextNodes(document);
+  const overridesByIndex = new Map((parsed.blockLanguageOverrides ?? []).map(item => [item.blockIndex, item.languageTag]));
+  for (const override of parsed.blockLanguageOverrides ?? []) {
+    if (override.blockIndex >= textNodes.length) {
+      return failure("rejected", "unknown-block-language-override-index",
+        "blockIndex no corresponde a un bloque terminal de texto del documento.", "language", override.languageTag);
+    }
+  }
+  const blockDeclarations: Array<{
+    readonly blockIndex: number;
+    readonly node: (typeof textNodes)[number];
+    readonly resolution: Extract<LanguageRuntimeProfileResolution, { readonly status: "resolved" }>;
+  }> = [];
+  for (const [blockIndex, node] of textNodes.entries()) {
+    const requestedTag = overridesByIndex.get(blockIndex) ?? languageResolution.canonicalTag;
+    const resolved = resolveLanguageRuntimeProfile(requestedTag);
+    if (resolved.status !== "resolved") {
+      return failure("rejected", "unsupported-block-language-tag",
+        "El locale del bloque no está en el catálogo de los 30 idiomas ni en sus variantes admitidas.", "language", requestedTag);
+    }
+    blockDeclarations.push(Object.freeze({ blockIndex, node, resolution: resolved }));
+  }
+  const declaredBlockResolutions = new Map(blockDeclarations.map(item => [item.resolution.canonicalTag, item.resolution]));
+  if (parsed.approvedLexiconEntries !== undefined) {
+    for (const entry of parsed.approvedLexiconEntries) {
+      const declaredVariant = entry !== null && typeof entry === "object"
+        ? declaredBlockResolutions.get(entry.variantTag)
+        : undefined;
+      if (entry === null || typeof entry !== "object" || declaredVariant === undefined ||
+          entry.languageTag !== declaredVariant.baseLanguage) {
+        return failure("rejected", "approved-lexicon-language-mismatch",
+          "Cada entrada léxica debe coincidir con un idioma/variante declarados en algún bloque.", "input", languageResolution.canonicalTag);
+      }
+    }
+  }
+  const blockLanguageScope = declaredBlockResolutions.size > 1 ? "multiple-locales" as const : "single-locale" as const;
+  const blockLanguageSpans = blockLanguageScope === "multiple-locales"
+    ? Object.freeze(blockDeclarations.map(item => Object.freeze({
+      startUtf16: item.node.sourceRange.startUtf16,
+      endUtf16: item.node.sourceRange.endUtf16,
+      languageTag: item.resolution.canonicalTag
+    })))
+    : undefined;
   const warnings = new Set<string>(read.warnings);
   for (const issue of structural.issues) warnings.add("structural:" + issue.code);
   if (!document.integrity.reconstructionExact || document.integrity.uncoveredUnitsUtf16 > 0) {
@@ -413,7 +491,7 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
   const languageEvidenceProfiles: LanguageDocumentRuntimeBlockLanguageEvidence[] = [];
   const scriptProfiles: LanguageDocumentRuntimeBlockScriptProfile[] = [];
   const punctuationProfiles: LanguageDocumentRuntimeBlockPunctuationProfile[] = [];
-  for (const node of terminalTextNodes(document)) {
+  for (const { node, resolution: blockLanguageResolution } of blockDeclarations) {
     const startUtf16 = node.sourceRange.startUtf16;
     const endUtf16 = node.sourceRange.endUtf16;
     const blockText = document.text.slice(startUtf16, endUtf16);
@@ -426,7 +504,7 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
       documentTextLengthUtf16: document.text.length,
       text: blockText
     });
-    const compatibility = scriptCompatibility(profile, languageResolution.profile.scripts);
+    const compatibility = scriptCompatibility(profile, blockLanguageResolution.profile.scripts);
     if (profile.status === "complete" && !profile.direction.controlAudit.balanced) {
       warnings.add("unbalanced-bidi-controls:" + node.id);
     }
@@ -440,7 +518,7 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
       kind: node.kind,
       startUtf16,
       endUtf16,
-      expectedScripts: languageResolution.profile.scripts,
+      expectedScripts: blockLanguageResolution.profile.scripts,
       ...compatibility,
       profile
     }));
@@ -470,7 +548,7 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
     }
     if (languageSelection.status === "candidate" &&
         languageSelection.provisionalCandidate !== null &&
-        languageSelection.provisionalCandidate.baseLanguage !== languageResolution.baseLanguage) {
+        languageSelection.provisionalCandidate.baseLanguage !== blockLanguageResolution.baseLanguage) {
       warnings.add(
         "provisional-language-candidate-differs-from-declared-locale:" + node.id + ":" +
         languageSelection.provisionalCandidate.baseLanguage
@@ -492,7 +570,7 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
       blockId: node.id,
       startUtf16,
       text: blockText,
-      languageTag: languageResolution.canonicalTag
+      languageTag: blockLanguageResolution.canonicalTag
     });
     if (punctuation.status !== "complete") {
       warnings.add("punctuation-analysis-unavailable:" + node.id + ":" + punctuation.error.code);
@@ -516,7 +594,9 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
     segmentCanonicalDocumentLanguage({
       document,
       granularity,
-      ...(granularity === "grapheme" ? {} : { languageTag: languageResolution.canonicalTag }),
+      ...(granularity === "grapheme" ? {} : blockLanguageSpans !== undefined
+        ? { languageTag: "mul", languageSpans: blockLanguageSpans }
+        : { languageTag: languageResolution.canonicalTag }),
       ...(granularity === "word" && parsed.approvedLexiconEntries !== undefined
         ? { approvedLexiconEntries: parsed.approvedLexiconEntries } : {}),
       limits: segmentationLimits
@@ -572,7 +652,18 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
           : "base-language-exact"
       }),
       declaration: "caller-explicit",
-      detection: "not-performed"
+      detection: "not-performed",
+      scope: blockLanguageScope,
+      blockLanguages: Object.freeze(blockDeclarations.map(({ blockIndex, node, resolution }) => Object.freeze({
+        blockIndex,
+        nodeId: node.id,
+        startUtf16: node.sourceRange.startUtf16,
+        endUtf16: node.sourceRange.endUtf16,
+        requestedTag: resolution.requestedTag,
+        canonicalTag: resolution.canonicalTag,
+        baseLanguage: resolution.baseLanguage,
+        isVariant: resolution.isVariant
+      })))
     }),
     document,
     languageEvidenceProfiles: Object.freeze(languageEvidenceProfiles),

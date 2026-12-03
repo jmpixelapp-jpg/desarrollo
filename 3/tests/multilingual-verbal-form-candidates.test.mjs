@@ -143,6 +143,8 @@ test("does not split surrogate pairs when bounding context excerpts",()=>{
  assert.ok(!(start>0&&/[\uDC00-\uDFFF]/u.test(snapshot.text[start])));
  assert.ok(!(end<snapshot.text.length&&/[\uD800-\uDBFF]/u.test(snapshot.text[end-1])));
  assert.ok(excerpt.length<=512);
+ if(start>0)assert.ok(!(/[\uDC00-\uDFFF]/u.test(snapshot.text[start])&&/[\uD800-\uDBFF]/u.test(snapshot.text[start-1])));
+ if(end<snapshot.text.length)assert.ok(!(/[\uD800-\uDBFF]/u.test(snapshot.text[end-1])&&/[\uDC00-\uDFFF]/u.test(snapshot.text[end])));
 });
 
 

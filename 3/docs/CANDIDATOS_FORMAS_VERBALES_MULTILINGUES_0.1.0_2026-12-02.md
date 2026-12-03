@@ -31,3 +31,8 @@ La regresión es sintética y solo cubre este contraste inglés; no acredita res
 Se añade `can` en «The can is empty» (nombre) y «I can swim» (auxiliar modal). El detector conserva ambas apariciones bajo la clase de inventario `auxiliary`, con el estado `surface-form-candidate-not-predicate`. La etiqueta `auxiliary` describe el inventario, no una decisión contextual sobre el nombre. No se infiere categoría ni se eleva ninguna aparición a predicado.
 
 Este contraste, junto con `saw`, solo prueba que la salida mantiene su carácter de candidato ante dos homografías inglesas. No es una solución general de desambiguación ni una prueba de cobertura lingüística.
+
+
+## Progreso seguro del escáner de coincidencias superpuestas
+
+La búsqueda usa lookahead de longitud cero para conservar coincidencias que empiezan en posiciones adyacentes. Como RegExp.exec con bandera global no avanza automáticamente lastIndex después de una coincidencia vacía, el bucle debe avanzar explícitamente un punto de código Unicode. El escáner ahora avanza uno o dos code units UTF-16 según el punto de código actual. Así evita el bucle infinito sin perder inicios superpuestos ni partir pares sustitutos. La regresión cubre dos formas chinas contiguas y un carácter suplementario previo.

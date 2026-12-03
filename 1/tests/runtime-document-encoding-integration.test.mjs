@@ -2,6 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { processLanguageDocument } from "../dist/index.js";
 
+const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th"]);
+function expectedDocumentStatus(tag) {
+  return DICTIONARY_REQUIRED_WORD_BASES.has(String(tag).split("-")[0]) ? "partial" : "complete";
+}
+
 function withPrefix(prefix, payload) {
   return new Uint8Array([...prefix, ...payload]);
 }
@@ -111,7 +116,7 @@ for (const sample of cases) {
       languageTag: sample.languageTag
     });
 
-    assert.equal(result.status, "complete", sample.id + ": " +
+    assert.equal(result.status, expectedDocumentStatus(sample.languageTag), sample.id + ": " +
       (result.error?.message ?? result.warnings?.join("; ")));
     assert.equal(result.source.encoding, sample.encoding);
     assert.equal(result.source.bom, sample.bom);

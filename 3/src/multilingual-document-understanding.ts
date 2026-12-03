@@ -133,10 +133,10 @@ function extractQuotedDialogueCandidates(snapshot: DocumentSnapshot): {
       } else {
         stack.push({ opener: character, closer: character, start: index, contentStart: end, kind: "symmetric" });
       }
-    } else if (QUOTE_PAIRS.has(character)) {
-      stack.push({ opener: character, closer: QUOTE_PAIRS.get(character)!, start: index, contentStart: end, kind: "paired" });
     } else {
       const current = stack[stack.length - 1];
+      // A closing glyph may also be a valid opener in another locale pair.
+      // Prefer closing the active pair (e.g. German „...“) before opening.
       if (current && current.kind === "paired" && current.closer === character) {
         stack.pop();
         if (index > current.contentStart) {
@@ -149,6 +149,8 @@ function extractQuotedDialogueCandidates(snapshot: DocumentSnapshot): {
             status: "quoted-speech-candidate-speaker-unresolved"
           }));
         }
+      } else if (QUOTE_PAIRS.has(character)) {
+        stack.push({ opener: character, closer: QUOTE_PAIRS.get(character)!, start: index, contentStart: end, kind: "paired" });
       } else if ([...QUOTE_PAIRS.values()].includes(character)) {
         unmatchedClosers += 1;
       }

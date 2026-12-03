@@ -43,9 +43,10 @@ jobs:
         shell: pwsh
         run: |
           $stubDirectory = Join-Path $env:RUNNER_TEMP "npm-stub"
-          $outputRoot = Join-Path $env:RUNNER_TEMP "private-corpus-topup-test"
-          $inputTamil = Join-Path $env:RUNNER_TEMP "ta\train.tsv"
-          $inputUrdu = Join-Path $env:RUNNER_TEMP "ur\train.tsv"
+          $outputRoot = Join-Path $env:RUNNER_TEMP "private corpus topup test"
+          $commonVoiceRoot = Join-Path $env:RUNNER_TEMP "cv packages"
+          $inputTamil = Join-Path $commonVoiceRoot "ta\train.tsv"
+          $inputUrdu = Join-Path $commonVoiceRoot "ur\train.tsv"
           $logPath = Join-Path $env:RUNNER_TEMP "npm-arguments.log"
 
           New-Item -ItemType Directory -Force -Path $stubDirectory | Out-Null
@@ -83,6 +84,11 @@ jobs:
             throw "Expected npm install + two Common Voice imports + one pipeline call; observed $($calls.Count)."
           }
           $allCalls = $calls -join [Environment]::NewLine
+          foreach ($pathWithSpaces in @($inputTamil, $inputUrdu, $outputRoot)) {
+            if (-not $allCalls.Contains($pathWithSpaces)) {
+              throw "PowerShell launcher truncated a path containing spaces: $pathWithSpaces"
+            }
+          }
           foreach ($required in @(
             "run import:common-voice",
             "--language=ta",
@@ -98,4 +104,4 @@ jobs:
             }
           }
 
-          Write-Host "Common Voice Tamil/Urdu parameter forwarding passed; npm was stubbed and no corpus was downloaded."
+          Write-Host "Common Voice Tamil/Urdu parameter and spaced-path forwarding passed; npm was stubbed and no corpus was downloaded."

@@ -11,7 +11,7 @@ La minería CJK se reejecutó sobre **415 documentos** (zh 283, ja 66, th 66), s
 
 CI sobre el commit integrado `434175ff5f34f6bd43c40068c9cb45251dacbd9e`: Área 2→3 [47128926440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440) y transversal [47128926472](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926472), ambos **success**. El primer workflow pasó build y suite de Área 2/3, minería, auditoría QA e integración 2→3; el transversal pasó builds y suites de las tres áreas, auditoría de paquetes, ingesta e integración cruzada.
 
-Informes agregados: [inventario y adquisición](reports/data109-owned-written-corpus-acquisition-ci.json) y [minería CJK](reports/data109-cjk-whole-word-mining-ci.json). Excluyen texto fuente, IDs y hashes.
+Informes agregados: [inventario y adquisición](reports/data109-owned-written-corpus-acquisition-ci.json) y [minería CJK](reports/data109-cjk-whole-word-mining-ci.json). Excluyen texto fuente, IDs y hashes. La cola `reports/cjk-residual-candidate-review-queue-2026-12-03.json` contiene 33 muestras n-grama y 50 muestras ICU whole-word con soporte agregado train/holdout, sin pasajes ni IDs.
 
 **Límite:** los suplementos son textos propios asistidos por IA, no escritos humanos certificados ni gold. `G-DATA-30 = 0/30`, `G-EXTRACT-30 = 0/30`; la Fase 2 de interpretación sigue bloqueada. La comprobación transversal de consumidores de borradores sintéticos fue un smoke test técnico, no una evaluación narrativa ni lingüística del producto.
 ## OBS-MIX-01 — validación e integración

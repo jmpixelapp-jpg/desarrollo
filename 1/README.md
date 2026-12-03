@@ -233,3 +233,14 @@ Se añadieron 60 borradores originales asistidos por IA en 30/30 idiomas base: 3
 ## DATA-113 — evaporación y condensación (2026-12-02)
 
 Se incorporaron 60 borradores originales asistidos por IA en 30/30 idiomas base: 30 eventos de evaporación y 30 de condensación. Archivo `data/own-language-packs/drafts/own-original-evaporation-condensation-60-v0.1.0.jsonl`; ficha `docs/OWN_ORIGINAL_EVAPORATION_CONDENSATION_60.md`; verificador `npm run verify:evaporation-condensation`; ocho pruebas. Se anotan material de origen, transición, estado resultante, tiempo y ubicación con offsets UTF-16. Complementa DATA-112 (congelación/fusión) sin repetir sus procesos. Revisión lingüística competente/nativa, regional, cultural, derechos y privacidad pendiente; no corpus empírico, no gold ni integrado.
+
+
+## Preparación local privada de corpus externos
+
+Para adquirir y auditar datos externos de entrenamiento sin versionarlos:
+
+```bash
+npm run prepare:external-training-data -- --languages=all --max-per-language=2000
+```
+
+El destino predeterminado es `data/external-corpus/acquired/`, excluido de Git. El comando ejecuta adquisición, auditoría, manifiesto y lectura streaming verificada; no imprime transcripciones y no entrena el modelo. La guía completa está en [Tatoeba — adquisición y auditoría](docs/TATOEBA_CORPUS_TRAINING_AND_AUDIT.md#11-preparación-local-privada-en-una-sola-orden--data-131).

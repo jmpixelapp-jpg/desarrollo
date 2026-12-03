@@ -115,3 +115,35 @@ El workflow [#47001787296](https://github.com/jmpixelapp-jpg/desarrollo/actions/
 - Distribución: exactamente 100 registros para cada uno de los 30 códigos base; `fa` consultado vía `pes`.
 
 La adquisición, auditoría, manifiesto y lectura se ejecutaron en almacenamiento temporal privado; no se publicaron corpus ni artefactos en GitHub Actions. Esto es una validación E2E de preparación de datos, no persistencia final, ni entrenamiento del modelo, ni aprobación humana de los registros. La separación `train-only` se conserva y la evaluación posterior requiere datos independientes.
+
+
+## 11. Preparación local privada en una sola orden — DATA-131
+
+Para que el corpus adquirido no dependa de un runner temporal, se añadió el orquestador propio `scripts/prepare-private-external-training-data.mjs`, registrado como `npm run prepare:external-training-data`.
+
+Ejecución predeterminada desde la raíz del repositorio:
+
+```bash
+npm run prepare:external-training-data --prefix 1 -- --languages=all --max-per-language=2000
+```
+
+El comando realiza, en orden:
+
+1. Consulta Tatoeba para los 30 idiomas con límite configurable (predeterminado del importador: 2.000 por idioma).
+2. Guarda los JSONL locales en `1/data/external-corpus/acquired/tatoeba/`.
+3. Ejecuta la auditoría de procedencia, licencia, estructura, unicidad y hashes.
+4. Crea un manifiesto privado sin transcripciones en `training-manifests/`.
+5. Vuelve a verificar todos los SHA-256 y recorre los registros con el lector streaming, contando por idioma, licencia y fuente sin imprimir textos.
+
+La carpeta predeterminada `data/external-corpus/acquired/` está excluida de Git. También se permite `--output-root=RUTA` únicamente para una ruta fuera del repositorio; cualquier ubicación personalizada dentro de una carpeta versionable del repositorio se rechaza. `--overwrite` es explícito y no se activa automáticamente. `--dry-run` solo presenta las consultas y no escribe archivos.
+
+Ejemplos:
+
+```bash
+npm run prepare:external-training-data --prefix 1 -- --languages=all --max-per-language=2000 --cc0-only
+npm run prepare:external-training-data --prefix 1 -- --output-root="D:\\MotorLiterario-Corpus" --languages=all --max-per-language=2000
+```
+
+El proceso puede reutilizar también un Common Voice ya importado localmente en `common-voice/`; si no hay tal paquete, el manifiesto se prepara con la fuente Tatoeba disponible y declara sus huecos. No descarga Common Voice ni requiere tokens de terceros.
+
+**Límite funcional:** el comando deja datos de entrenamiento externos auditados y preparados; no entrena parámetros, no crea gold, no genera validation/test y no valida naturalidad humana. Los registros CC BY conservan su atribución por fila. La suficiencia del corpus, privacidad contextual y revisión lingüística siguen siendo tareas separadas.

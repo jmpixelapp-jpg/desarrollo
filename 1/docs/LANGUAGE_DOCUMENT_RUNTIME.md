@@ -270,3 +270,15 @@ La regresión negativa detectó un caso real de subtoken: en abreviaturas puntea
 - Runtime: 0.4.2. Política de puntuación: 0.2.2.
 
 La corrección no amplía el catálogo lingüístico ni convierte sus reglas candidatas en normas gold.
+
+
+## CI terminal — corrección de límites en abreviaturas punteadas 0.2.2 / runtime 0.4.2
+
+Código probado: [commit 62d8b80](https://github.com/jmpixelapp-jpg/desarrollo/commit/62d8b80b9c4225d5ea9f507a3f4995eee8d32f66).
+
+- Área 1 [workflow #47130670610](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47130670610): **success**, build/type-check y **1.943/1.943 pruebas**, cero fallos; auditoría de paquetes lingüísticos, muestras de los 30 idiomas y preflight completados.
+- Integración transversal [workflow #47130670667](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47130670667): **success**; builds de Áreas 1/2/3, suites Área 1 **1.943/1.943**, Área 2 **1.135/1.135**, Área 3 **2.303/2.303**, contratos **23/23**, auditoría QA y revisión de integración completadas.
+- El control positivo ejercita las **156 abreviaturas** configuradas en 27 políticas; el control negativo agrega **312 contextos** (prefijo/sufijo alfanumérico), sin coincidencias parciales.
+- Los pasos de adquisición externa en vivo quedaron omitidos: esta ejecución no descargó ni importó nuevos registros Tatoeba/Common Voice.
+
+La corrección queda validada por CI propio y transversal. Las abreviaturas son reglas candidatas no gold; quedan pendientes las tres políticas sin inventario, la revisión lingüística humana y la validación por variantes.

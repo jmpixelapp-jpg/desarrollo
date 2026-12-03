@@ -408,4 +408,14 @@ La regresión negativa detectó una colisión real entre la abreviatura rusa pun
 - Los 312 contextos negativos ahora comprueban ambos lados de cada entrada sin permitir la coincidencia interna.
 - Se mantienen spans UTF-16 y texto fuente inalterado.
 
-La aceptación de esta corrección depende de la nueva ejecución CI; no reutilizar el resultado fallido de ae283f5 como evidencia de aprobación.
+La corrección quedó aceptada técnicamente por CI: Área 1 #47130670610 success (1.943/1.943) e integración transversal #47130670667 success (Área 1 1.943, Área 2 1.135, Área 3 2.303, contratos 23/23). El commit intermedio ae283f5 falló el control negativo por el caso ruso; el commit 62d8b80 lo corrige y es el que se utilizó para estas ejecuciones terminales.
+
+
+## CI terminal del runtime 0.4.2 — límites de abreviaturas punteadas
+
+- Área 1 [#47130670610](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47130670610): **1.943/1.943 PASS**, cero fallos; build, auditorías y muestras 30/30 en success.
+- Integración transversal [#47130670667](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47130670667): Área 1 **1.943/1.943**, Área 2 **1.135/1.135**, Área 3 **2.303/2.303**, contratos **23/23**; workflow success.
+- Positivo: **156/156 abreviaturas** en 27 políticas; negativo: **312/312 contextos** de borde.
+- Sin nueva adquisición de corpus externo en los pasos live (omitidos).
+
+Se corrige explícitamente el estado provisional anterior: la versión 0.4.2/política 0.2.2 sí tiene aprobación terminal de CI para las comprobaciones técnicas indicadas. Esto no equivale a validación lingüística gold ni revisión de variantes.

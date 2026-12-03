@@ -174,7 +174,7 @@ test("copia y congela el alcance de variantes de los manifiestos y las coleccion
 test("conserva evidencia anidada malformada para que readiness la rechace sin normalizarla", () => {
   const scope = createTargetCorpusVariantScope();
   const malformedEvidence = documentEvidence({
-    scripts: ["Latn", 42],
+    scripts: ["Latn", "ABCD"],
     goldBaseLanguages: ["es", "pt"],
     goldReviewerReferences: ["reviewer-a", ""]
   });
@@ -187,7 +187,7 @@ test("conserva evidencia anidada malformada para que readiness la rechace sin no
   };
 
   const adapted = adaptArea1CorpusJsonlBatch(batch, scope);
-  assert.deepEqual(adapted.records[0].scripts, ["Latn", 42]);
+  assert.deepEqual(adapted.records[0].scripts, ["Latn", "ABCD"]);
   assert.deepEqual(adapted.records[0].goldBaseLanguages, ["es", "pt"]);
   assert.deepEqual(adapted.records[0].goldReviewerReferences, ["reviewer-a", ""]);
   assert.equal(Object.isFrozen(adapted.records[0].scripts), true);

@@ -2143,3 +2143,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La concordancia evento-marco volvía a validar fragmentos literales, pero no impedía offsets que dividieran pares sustitutos. Ahora rechaza esos extremos y limita snapshots, eventos, proposiciones y participantes; además exige la versión endurecida 0.3.1 del puente evento-participante.
 - La auditoría de ciclos de referencia podía recorrer colecciones sin presupuesto explícito y usaba ordenación dependiente de localeCompare. Se fijaron máximos de 5.000 contextos y 100.000 afirmaciones, con orden ordinal estable para ciclos y patrones recíprocos.
 - Se añadieron pruebas de límites, integridad Unicode y orden reproducible. Pendiente ejecutar la suite y el chequeo TypeScript.
+
+### 2026-12-03 — presupuesto agregado y complejidad lineal de auditorías
+
+- La concordancia evento-marco ahora limita el total agregado de participantes entre todas las proposiciones, no solo el tamaño individual de cada marco. Se añadió una regresión de dos proposiciones que exceden juntas el presupuesto.
+- La auditoría de ciclos dejó de filtrar todas las aristas por cada componente fuertemente conexo: ahora asigna cada nodo a su componente y distribuye las aristas internas en una sola pasada, reduciendo esa fase de O(V·E) a O(V+E), más ordenaciones.
+- Se añadió una regresión con una cadena acíclica larga para proteger el comportamiento escalable. Pruebas aún pendientes de ejecución.

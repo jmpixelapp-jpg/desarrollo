@@ -1,5 +1,20 @@
 # Bitácora de desarrollo — Carpeta 2
 
+## 2026-12-03 — OBS-MIX-01: detección local de mezcla de escrituras
+
+**Objetivo:** ampliar la adquisición de señales de escritura para no limitar el diagnóstico de mezcla al documento completo.
+
+**Archivos:** `src/source-surface-observations.ts`, `tests/source-surface-observations.test.mjs`, `docs/OBS_MIXED_SCRIPT_UNIT_OBSERVATIONS_0.1.0.md`, estado, plan, matriz y backlog.
+
+**Implementación:** la versión 0.7.2 exporta `SourceMixedScriptUnitObservation` y `mixedScriptUnits`. Cruza las observaciones escalares con las unidades ortográficas existentes en orden, emite solo unidades con dos o más escrituras de letra conocidas, conserva offsets UTF-16 y fragmento literal, informa recuentos y transiciones. Excluye marcas heredadas, números, símbolos, espacios y puntuación.
+
+**Regresiones:** una unidad Latin+Han con marca combinante tras un emoji y puntuación valida offsets exactos; una frase árabe seguida de palabra latina separada por espacio confirma que la mezcla global no se convierte en mezcla local ficticia.
+
+**Limitaciones:** los rangos de escritura siguen siendo tablas internas parciales; una mezcla no implica error. El uso ortográfico habitual de varios scripts en japonés también puede aparecer. No se añadió corpus, no se afirma validación humana/gold y no se modifican RUNTIME-30/G-DATA-30/G-EXTRACT-30. CI pendiente en esta entrada.
+
+**Rama:** `area2/data108-mixed-script-unit-observations`.
+
+
 Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva se añade por cada tanda significativa y cada conjunto de cambios.
 ## 2026-12-02 — DATA-92: suplemento de 97 diarios originales en 30 idiomas y 97 tags
 

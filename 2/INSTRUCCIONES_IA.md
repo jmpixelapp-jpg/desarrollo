@@ -1,6 +1,10 @@
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
-## DATA-107 — último lote validado en CI; PR #100 abierta
+## DATA-112 — trazabilidad de adquisición por tag en desarrollo aislado (3 de diciembre de 2026)
+
+Se amplió audit-owned-written-corpus.mjs para publicar acquisition.byTag: métricas de documentos completos/parciales, puntos de código, grafemas, unidades, grafemas no resueltos y discrepancias de escritura/dirección para cada tag del registro, incluidos los tags sin documentos. Se añadió tests/owned-written-corpus-by-tag.test.mjs con variantes en, en-US y es, entradas completas/parciales y comprobación de privacidad. La implementación está en area2/data112-per-tag-acquisition-audit; la ejecución de CI está pendiente. No modificar DATA-30, el léxico, las puertas de aceptación ni el contenido fuente con este cambio.
+
+## DATA-107 — integrado en main (3 de diciembre de 2026)
 
 DATA-107 añade 30 notas originales de infraestructura hídrica, una por idioma/tag base, en tres párrafos por documento. Es escritura original asistida por IA, no traducción de una semilla común, no escritura humana certificada, no gold y no revisión nativa. Este lote cubre 30 tags base; **no** cubre ni simula las 67 variantes regionales.
 
@@ -11,7 +15,7 @@ DATA-107 añade 30 notas originales de infraestructura hídrica, una por idioma/
 - **Minería CJK:** 415 documentos (zh 283, ja 66, th 66), partición por documento: entrenamiento 337 / reserva 78. Se detectaron 118 candidatos elegibles (zh 3, ja 11, th 104); revisión manual obligatoria, con cautela especial para fragmentos tailandeses solapados. Inserción automática desactivada.
 - **CI:** Área 2 → Área 3 #47081647060, `success`; integración transversal Áreas 1/2/3 #47081647017, `success`; ambos sobre HEAD `bb12bc43d602ba702c54e189e2726a7ee265fad0`.
 - **Archivos:** `data/original-written-water-infrastructure-fieldnotes-30/water-infrastructure-fieldnotes-data107.jsonl`; preparador `scripts/prepare-original-water-infrastructure-fieldnotes-30.mjs`; comando `npm --prefix 2 run prepare:original-water-infrastructure-fieldnotes-30`.
-- **Estado Git:** PR #100 está abierta; los cambios están solo en `2/`. El total de 2.989 escritos corresponde a la rama de PR; `main` conserva 2.959 hasta que se revise y fusione la propuesta. DATA-30 principal sigue intacto en 1.940 documentos. No modificar la PR #97 (DATA-106).
+- **Estado Git:** PR #100 está fusionada en `main` mediante el merge commit `6317569c9e2dd56da1946b52e31d6c7cf7594dff`. El inventario de 2.989 escritos y su auditoría DATA-109 incluyen ya DATA-107; DATA-30 principal sigue separado e intacto en 1.940 documentos. La PR #97 (DATA-106) sigue abierta y no debe modificarse desde esta línea de trabajo.
 
 ## Estado confirmado de DATA-105
 

@@ -282,9 +282,9 @@ test("deduplicates normalized text across source datasets before train/holdout s
   }
   const duplicateText = records[0].text.toLowerCase();
   const duplicate = {
-    schemaVersion: "1.0.0", documentId: "tatoeba-copy", datasetId: "tatoeba-cc0",
-    datasetVersion: "2026-12-03", baseLanguage: "en", license: "cc0-1.0",
-    textSha256: sha256(duplicateText), text: duplicateText
+    schemaVersion: "1.0.0", documentId: "pleias-copy", datasetId: "pleias-common-corpus",
+    datasetVersion: "v1", baseLanguage: "en", license: "cc-by-4.0",
+    attributionRequired: true, textSha256: sha256(duplicateText), text: duplicateText
   };
   const model = trainCharacterNgramProfiles([...records, duplicate]);
   const reversedModel = trainCharacterNgramProfiles([duplicate, ...records.slice().reverse()]);
@@ -294,6 +294,7 @@ test("deduplicates normalized text across source datasets before train/holdout s
   assert.equal(model.duplicateLanguageTextRecordsExcluded, 1);
   assert.equal(model.trainingDocuments + model.holdoutDocuments, 40);
   assert.equal(model.deduplicationKey, "baseLanguage+SHA-256(NFC+lowercase(text))");
+  assert.equal(model.attributionRequired, false);
   assert.deepEqual(model.holdoutEvaluation, reversedModel.holdoutEvaluation);
   assert.equal(model.trainingDocuments, reversedModel.trainingDocuments);
   assert.equal(model.holdoutDocuments, reversedModel.holdoutDocuments);

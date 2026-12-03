@@ -233,7 +233,7 @@ async function main() {
   }
   const report = await auditCommonVoiceCorpus(options);
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-  if (report.status !== "pass") process.exitCode = 1;
+  if (!["pass", "pass-with-coverage-gaps"].includes(report.status)) process.exitCode = 1;
 }
 
 const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;

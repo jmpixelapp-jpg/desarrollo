@@ -197,5 +197,6 @@ test("el modo dry-run no crea ni entrena perfiles", async () => {
   });
   assert.equal(result.status, "dry-run");
   assert.equal(result.trainingExecuted, false);
+  assert.equal(result.quality, null);
   assert.equal(trainingCalls, 0);
 });

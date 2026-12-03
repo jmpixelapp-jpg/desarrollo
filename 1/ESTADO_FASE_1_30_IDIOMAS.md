@@ -259,3 +259,14 @@ La evidencia confirma que los contratos entre carpetas se mantienen compatibles;
 - Área 1 CI [#47065399722](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47065399722): **success**, type-check/build y **1.915/1.915 PASS**, 0 fallos; benchmark y auditorías aprobados.
 - Integración cruzada [#47065399744](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47065399744): **success**, Área 1 1.915/1.915, Área 2 1.110/1.110, Área 3 2.303/2.303 y contratos 23/23.
 - La prueba valida cableado/segmentos/offsets, no comprensión numérica ni gold lingüístico.
+
+
+## Cierre de integración — privacidad Common Voice y contratos (2026-12-03)
+
+- Protección de CLI: el preparador privado rechaza `--output-root` y `--overwrite` repetidos.
+- Importadores Common Voice: la ruta individual, por lotes y el generador de manifiesto rechazan `--overwrite` repetido, con tres regresiones independientes.
+- Test de symlink de la raíz `acquired/` aislado en un repositorio temporal: no modifica la raíz del checkout compartido durante la ejecución paralela.
+- Área 1 [#47067350196](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47067350196): **1.919/1.919 PASS**, 0 fallos.
+- Common Voice [#47067350239](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47067350239): **32/32 PASS** y lector **7/7 PASS**.
+- Integración cruzada [#47067350314](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47067350314): Área 1 1.919/1.919, Área 2 1.110/1.110, Área 3 2.303/2.303, contratos 23/23; resultado **success**.
+- La CI no ejecutó descargas Tatoeba/Common Voice en vivo. No se incrementa el contador de corpus importado localmente.

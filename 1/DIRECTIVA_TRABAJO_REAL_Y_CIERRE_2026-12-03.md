@@ -232,3 +232,21 @@ Está implementado y probado el almacenamiento privado de Tatoeba, Common Voice,
 - No se aumentan contadores de corpus externo real ni de persistencia local.
 - La clasificación de importe no calcula magnitudes ni valida semántica monetaria; los datos de test son sintéticos.
 - RUNTIME-30 no se declara completo: quedan las limitaciones documentadas de dependencia ICU/CLDR para grafemas, reglas lingüísticas propias, validación humana y paridad multiplataforma.
+
+
+## Cierre de integración por lotes y aislamiento de privacidad — 2026-12-03
+
+### Implementación final
+- Commit de la corrección: `0014f9e515d1d6a675935fb5477eca11c373d6ee`.
+- La prueba de symlink para `1/data/external-corpus/acquired` ya no crea enlaces en el checkout compartido. Usa un repositorio temporal aislado con una raíz privada enlazada a `docs/`.
+- La función de guardia física conserva sus rutas de producción por defecto y permite raíces explícitas solo en el test aislado.
+- No se relajó el rechazo de destinos físicos versionables ni se modificaron datos privados preexistentes.
+
+### Validación terminal
+- Área 1 [#47067350196](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47067350196): **success**, TypeScript/build, **1.919/1.919**, 0 fallos, benchmark aprobado; auditoría de 30 paquetes, muestras originales y preflight también aprobados.
+- Common Voice [#47067350239](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47067350239): **success**, importadores y lector.
+- Integración cruzada [#47067350314](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47067350314): **success**; Área 1 **1.919/1.919**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303**, auditoría de 30 idiomas/97 variantes e integración contractual real **23/23**.
+- La prueba integrada que anteriormente fallaba por interferencia sobre la raíz `acquired/` ahora pasa con la raíz de prueba aislada.
+
+### Alcance no cerrado
+Las etapas de adquisición Tatoeba/Common Voice en vivo aparecieron como `skipped` en estos workflows. Esta CI no descargó nuevos paquetes ni escribió una copia persistente en el PC del propietario. La validación gold humana, semántica y la paridad multiplataforma permanecen separadas de estas pruebas técnicas.

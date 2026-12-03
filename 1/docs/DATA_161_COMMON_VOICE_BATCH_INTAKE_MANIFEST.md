@@ -163,3 +163,10 @@ Los tres CLIs de Common Voice (importación individual, importación por lote y 
 ## Prueba aislada de la raíz privada — corrección de integración 2026-12-03
 
 La regresión de symlink de la raíz `acquired/` se ejecuta ahora contra una estructura de repositorio temporal y controlada. Ya no crea ni elimina un enlace en la carpeta `1/data/external-corpus/acquired` del checkout que comparten otros tests. El helper físico recibe raíces explícitas solo para probar el mismo algoritmo en la estructura aislada; la importación de producción continúa llamándolo con las rutas fijas del repositorio. Esto evita interferencias entre workers paralelos sin relajar el bloqueo de destinos versionables.
+
+
+## Validación de flags y aislamiento del checkout — 2026-12-03
+
+El importador individual, el importador por lotes y el generador de manifiesto rechazan una repetición de `--overwrite`; cada CLI tiene una prueba independiente. La prueba de la raíz privada `acquired/` usa un repositorio temporal en lugar de modificar una ruta global del checkout, para no competir con importaciones paralelas.
+
+CI Common Voice [#47067350239](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47067350239): **32/32 pruebas PASS**, 0 fallos; lector **7/7 PASS**. Integración [#47067350314](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47067350314): **success**, suites de las tres áreas y contratos 23/23.

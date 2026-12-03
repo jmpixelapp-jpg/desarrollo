@@ -6,6 +6,7 @@ import {
 import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
 export const AREA1_CORPUS_JSONL_SCHEMA_VERSION = "1.0.0" as const;
+export const MAX_AREA1_CORPUS_JSONL_BATCH_DOCUMENTS = 30_000;
 
 export interface Area1CorpusJsonlBatch {
   readonly schemaVersion: typeof AREA1_CORPUS_JSONL_SCHEMA_VERSION;
@@ -121,8 +122,8 @@ export function adaptArea1CorpusJsonlBatch(
   if (batchTags.some(tag => !fullTagsForLanguage.includes(tag))) {
     throw new TypeError("El lote declara variantes que no pertenecen al manifiesto vigente.");
   }
-  if (!Array.isArray(batchInput.documents)) {
-    throw new TypeError("documents debe ser una lista serializada de evidencia por documento.");
+  if (!Array.isArray(batchInput.documents) || batchInput.documents.length > MAX_AREA1_CORPUS_JSONL_BATCH_DOCUMENTS) {
+    throw new TypeError("documents debe ser una lista serializada de hasta 30.000 evidencias.");
   }
 
   const records = batchInput.documents.map((value, index): MultilingualCorpusRecordEvidence => {

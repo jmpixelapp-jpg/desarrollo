@@ -14,7 +14,8 @@
     "samples:analyze": "npm run build && node scripts/analyze-own-language-sample-drafts.mjs",
     "demo:coherence": "npm run build && node scripts/run-global-coherence-demo.mjs",
     "test:unit": "npm run build && node --test tests/*.test.mjs",
-    "test:cross-area": "npm run build && node --test tests/integration/areas-*.integration.test.mjs"
+    "test:cross-area": "npm run build && node --test tests/integration/areas-*.integration.test.mjs",
+    "corpus:area2-interpretation": "npm run build && node scripts/analyze-area2-written-corpus.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

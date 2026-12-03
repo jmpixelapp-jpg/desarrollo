@@ -24,7 +24,7 @@
 - [Optimización de analizadores de formas verbales y modalidad](docs/OPTIMIZACION_ANALIZADORES_VERBAL_MODALIDAD.md)
 
 ## Organización de la carpeta
-- src/multilingual-* : interpretación/validación multilingüe y evaluación.
+- src/multilingual-* : interpretación/validación multilingüe, evaluación y composición de documentos/proyectos.
 - src/*-audit.ts: comprensión y auditoría literaria/narrativa.
 - src/*-finding-adapter.ts: adaptación de resultados al formato de hallazgos.
 - docs/: especificaciones por dominio, integración y evaluación.

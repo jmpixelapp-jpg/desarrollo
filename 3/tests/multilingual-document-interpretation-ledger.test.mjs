@@ -33,3 +33,20 @@ test("rejects participant evidence that does not match its proposition snapshot"
 test("rejects expressed participants without textual evidence in the ledger",()=>{const x=input();x.propositionFrames.propositions[0].frame.participants=[{participantId:"agent",role:"agent",expressionStatus:"expressed"}];assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/requiere evidencia textual/u);});
 test("rejects textual evidence attached to a non-expressed participant",()=>{const x=input();x.propositionFrames.propositions[0].frame.participants=[{participantId:"agent",role:"agent",expressionStatus:"not-expressed",evidence:ev(0,3)}];assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/no puede aportar evidencia/u);});
 test("rejects nested predicate frames from another document revision",()=>{const x=input();x.propositionFrames.propositions[0].frame.revision=2;assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/marco integrado/u);});
+
+test("rejects ledger evidence that splits a supplementary Unicode character",()=>{
+ const x=input();x.snapshot.text="😀"+snapshot.text;
+ const shifted=(start,end)=>({projectId:"p",documentId:"d",revision:1,start,end,excerpt:x.snapshot.text.slice(start,end)});
+ x.propositionFrames.propositions[0].propositionEvidence=shifted(2,21);
+ x.propositionFrames.propositions[0].frame.predicateEvidence=shifted(6,10);
+ x.entities.propositionEntityLinks[0].evidence=shifted(1,3);
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/no coincide con el snapshot/u);
+});
+test("rejects snapshots beyond the ledger UTF-16 budget",()=>{
+ const x=input();x.snapshot.text="x".repeat(2_000_001);
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/2\.000\.000/u);
+});
+test("rejects oversized proposition collections before assembling the ledger",()=>{
+ const x=input();x.propositionFrames.propositions=new Array(20_001);
+ assert.throws(()=>buildMultilingualDocumentInterpretationLedger(x),/20\.000 proposiciones/u);
+});

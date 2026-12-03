@@ -297,7 +297,7 @@ test("el importador individual rechaza variantes regionales si el catálogo loca
     await writeFile(input, [
       header,
       row("speaker-private", "clips/private.mp3", "வணக்கம்.", "ta-IN")
-    ].join("\\n") + "\\n", "utf8");
+    ].join("\n") + "\n", "utf8");
 
     const catalogPath = path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),

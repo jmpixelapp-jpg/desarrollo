@@ -916,3 +916,27 @@ test("validates source-exact evidence for German and Italian proposition candida
   }
  }
 });
+
+
+test("recognizes accented Italian postposed and preposed subordinate connectives with exact Unicode boundaries",()=>{
+ const postposedText="Luca lavora perché Maria studia.";
+ const postposed=interpretMultilingualText(snap(postposedText,"it"));
+ assert.deepEqual(postposed.propositionCandidates.map(x=>x.clauseRelation),["independent","subordinate"]);
+ assert.deepEqual(postposed.propositionCandidates.map(x=>x.predicateEvidence.excerpt),["lavora","studia"]);
+ assert.equal(postposed.propositionCandidates[1].connectiveEvidence.excerpt,"perché");
+ assert.equal(postposedText.slice(postposed.propositionCandidates[1].connectiveEvidence.start,postposed.propositionCandidates[1].connectiveEvidence.end),"perché");
+
+ const preposedText="Perché Luca lavora, Maria studia.";
+ const preposed=interpretMultilingualText(snap(preposedText,"it"));
+ assert.deepEqual(preposed.propositionCandidates.map(x=>x.clauseRelation),["subordinate","independent"]);
+ assert.deepEqual(preposed.propositionCandidates.map(x=>x.predicateEvidence.excerpt),["lavora","studia"]);
+ assert.equal(preposed.propositionCandidates[0].connectiveEvidence.excerpt,"Perché");
+ assert.equal(preposedText.slice(preposed.propositionCandidates[0].connectiveEvidence.start,preposed.propositionCandidates[0].connectiveEvidence.end),"Perché");
+});
+
+test("does not match Italian accented connectives inside larger words or across Unicode letter boundaries",()=>{
+ const text="Luca lavora perchéMaria studia.";
+ const report=interpretMultilingualText(snap(text,"it"));
+ assert.equal(report.propositionCandidates.length,1);
+ assert.equal(report.propositionCandidates[0].clauseRelation,"independent");
+});

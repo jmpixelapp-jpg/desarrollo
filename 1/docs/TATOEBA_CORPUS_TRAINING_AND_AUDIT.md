@@ -155,3 +155,13 @@ El workflow Area 1 [#47018277394](https://github.com/jmpixelapp-jpg/desarrollo/a
 La integración cruzada [#47018277384](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47018277384) terminó `success`: build/type-check y suites de las tres carpetas PASS; Carpeta 1 **1.740/1.740**, Carpeta 2 **2.243/2.243**, Carpeta 3 **1.078/1.078**, auditoría QA 30/97 PASS e integración real **23/23 PASS**.
 
 Esta CI ejecutó el orquestador con datos simulados aislados en pruebas. No se ha ejecutado todavía el comando de adquisición masiva desde el PC del usuario; los 3.000 registros de DATA-130 fueron un ensayo temporal privado de GitHub Actions. La primera ejecución local real debe realizarse en una carpeta privada excluida de Git y guardar su resumen de auditoría para fijar el volumen persistente disponible.
+
+## 12. Deduplicación lingüísticamente acotada — DATA-133
+
+La auditoría de Tatoeba identifica texto duplicado dentro de un mismo idioma, no mediante comparación global de cadenas entre idiomas. La misma forma literal puede ser válida en más de una lengua (por ejemplo, interjecciones, préstamos, nombres o respuestas breves); no debe bloquear el lote solo por igualdad de bytes entre idiomas.
+
+El auditor aplica la clave `languageBase + ':' + SHA-256(text)`. Los IDs de oración de Tatoeba siguen comprobándose globalmente para impedir que un mismo registro de origen se importe dos veces. El recuento de duplicados de texto se interpreta como repetición intralingüística dentro del conjunto auditado.
+
+CI Area 1 [#47018974733](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47018974733): type-check/build PASS y suite **1.741/1.741 PASS**, cero fallos. La prueba `la misma cadena breve en idiomas distintos no se trata como duplicado` pasó como test 1606. La integración cruzada [#47018974750](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47018974750) terminó success: F1 **1.741/1.741**, F2 **2.243/2.243**, F3 **1.080/1.080**, y pruebas de integración **23/23 PASS**.
+
+Este cambio altera únicamente el criterio de auditoría de duplicados; no reescribe textos, no hace traducciones, no reduce el requisito de licencia/procedencia y no aprueba la calidad lingüística ni la privacidad contextual de los registros.

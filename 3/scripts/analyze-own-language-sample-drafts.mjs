@@ -56,7 +56,7 @@ async function main() {
     const metrics = analyzeStyleMetrics(snapshot);
     const quality = analyzeTextQuality(snapshot);
     const surface = analyzeMultilingualSurface(snapshot);
-    const interpretation = row.languageCode === "es" || row.languageCode === "pt"
+    const interpretation = row.languageCode === "en" || row.languageCode === "es" || row.languageCode === "pt"
       ? (() => { const report = interpretMultilingualText(snapshot); return {
           status: "candidate-analysis-available", engineVersion: report.version, coverage: report.coverage,
           counts: report.counts, findings: report.findings, modalFindings: report.modalFindings,
@@ -64,7 +64,7 @@ async function main() {
           limitations: report.limitations
         }; })()
       : {
-          status: "abstained-unsupported-language", supportedLanguages: ["es", "pt"],
+          status: "abstained-unsupported-language", supportedLanguages: ["en", "es", "pt"],
           reason: "El intérprete proposicional actual no cubre este idioma; no se inventa una interpretación."
         };
     results.push({
@@ -109,8 +109,8 @@ async function main() {
       candidateAnalysisSamples: results.filter(row => row.interpretation.status === "candidate-analysis-available").length,
       samplesWithPropositionCandidates: results.filter(row => (row.interpretation.counts?.propositionCandidates ?? 0) > 0).length,
       propositionCandidateCount: results.reduce((sum, row) => sum + (row.interpretation.counts?.propositionCandidates ?? 0), 0),
-      interpretationSupportedLanguages: ["es", "pt"],
-      interpretationAbstainedLanguages: LANGUAGES.filter(language => language !== "es" && language !== "pt"),
+      interpretationSupportedLanguages: ["en", "es", "pt"],
+      interpretationAbstainedLanguages: LANGUAGES.filter(language => language !== "en" && language !== "es" && language !== "pt"),
       languages: LANGUAGES.map(language => ({ language, sampleCount: counts.get(language) }))
     },
     samples: results

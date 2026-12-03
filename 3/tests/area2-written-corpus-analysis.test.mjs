@@ -173,3 +173,23 @@ test("aggregates candidate and abstention coverage independently by genre, famil
   assert.equal(report.summary.byFamily.reduce((sum, item) => sum + item.documents, 0), 30);
   assert.equal(report.summary.byPartition.reduce((sum, item) => sum + item.documents, 0), 30);
 });
+
+
+test("reconciles candidate and abstention totals independently across every coverage dimension",()=>{
+ const records=languages.map(row);
+ const report=analyzeArea2WrittenCorpus(records,manifest,variantRegistry);
+ const dimensions=[
+  report.summary.byLanguage,
+  report.summary.byGenre,
+  report.summary.byFamily,
+  report.summary.byPartition
+ ];
+ for(const rows of dimensions){
+  assert.equal(rows.reduce((sum,item)=>sum+item.documents,0),report.summary.documents);
+  assert.equal(rows.reduce((sum,item)=>sum+item.candidateAnalysisDocuments,0),report.summary.candidateAnalysisDocuments);
+  assert.equal(rows.reduce((sum,item)=>sum+item.abstainedDocuments,0),report.summary.abstainedDocuments);
+  for(const item of rows){
+   assert.equal(item.documents,item.candidateAnalysisDocuments+item.abstainedDocuments);
+  }
+ }
+});

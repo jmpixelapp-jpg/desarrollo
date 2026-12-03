@@ -23,11 +23,15 @@
 
 ## DATA-138 — adquisición ampliada en validación
 
-Ficha operativa: [DATA-138, Tatoeba hasta 4.000 registros por idioma](docs/DATA_138_TATOEBA_4000_PER_LANGUAGE_E2E.md). Resultado todavía pendiente; no contar volúmenes proyectados ni confundir la ejecución temporal del runner con persistencia local.
+Ficha operativa: [DATA-138, Tatoeba hasta 4.000 registros por idioma](docs/DATA_138_TATOEBA_4000_PER_LANGUAGE_E2E.md). Segundo intento: 115.414 filas temporales, 30/30, pero lector bloqueado por un texto árabe con espacios periféricos; no persistido ni entrenado. Filtro y pruebas DATA-146 en curso.
 
 ## Cobertura integrada de corpus externos
 
 Corte 2026-12-02: [matriz Tatoeba + Common Voice para los 30 idiomas](docs/EXTERNAL_CORPUS_COVERAGE_SNAPSHOT_2026-12-02.md). Mantener diferenciados resultados de muestra, paquetes listados, descargas, importación y entrenamiento.
+
+## DATA-146 — filtro de texto Tatoeba con espacios periféricos
+
+[Incidente, corrección y evidencia CI](docs/DATA_146_TATOEBA_EDGE_WHITESPACE_FILTER.md). La ingesta descarta texto con whitespace inicial/final sin reescribir transcripciones; auditoría y lector mantienen el mismo contrato.
 
 ## DATA-145 — transición segura de checkpoint a archivo final
 

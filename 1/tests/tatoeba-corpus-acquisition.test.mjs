@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
@@ -44,6 +44,60 @@ test("rechaza códigos de idioma repetidos antes de iniciar la adquisición", ()
     () => parseOptions(["--languages=ta,ur,ta"]),
     /códigos de idioma duplicados/u
   );
+});
+
+test("adquiere solo los idiomas seleccionados Tamil y Urdu y no crea archivos para los otros 28", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-targeted-ta-ur-"));
+  const texts = new Map([
+    ["tam", "இன்று காலை மழை பெய்தது."],
+    ["urd", "آج صبح بارش ہوئی۔"]
+  ]);
+  let nextId = 780000;
+  const options = parseOptions([
+    "--languages=ta,ur",
+    "--max-per-language=1",
+    "--page-size=10",
+    "--delay-ms=0",
+    "--cc0-only",
+    "--output-dir=" + directory
+  ]);
+
+  try {
+    const summary = await runAcquisition(options, {
+      capturedAt: "2026-12-03T12:00:00.000Z",
+      fetchImpl: async (input) => {
+        const sourceCode = new URL(input).searchParams.get("lang");
+        assert.ok(texts.has(sourceCode), "solo se deben consultar Tamil y Urdu");
+        return {
+          ok: true,
+          json: async () => ({
+            data: [{
+              id: nextId++,
+              text: texts.get(sourceCode),
+              lang: sourceCode,
+              license: "CC0 1.0",
+              owner: "target-language-fixture",
+              is_unapproved: false
+            }],
+            paging: { has_next: false }
+          })
+        };
+      }
+    });
+
+    assert.equal(summary.status, "acquired");
+    assert.equal(summary.languageCountRequested, 2);
+    assert.equal(summary.languagesWithDataCount, 2);
+    assert.equal(summary.totalRecords, 2);
+    assert.deepEqual(summary.languages.map((item) => item.languageBase), ["ta", "ur"]);
+    const files = (await readdir(directory)).filter((name) => name.endsWith(".training.jsonl")).sort();
+    assert.deepEqual(files, [
+      "tatoeba-ta-2026-12-03.training.jsonl",
+      "tatoeba-ur-2026-12-03.training.jsonl"
+    ]);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test("la consulta fija idioma, licencia y filtros de calidad de Tatoeba", () => {

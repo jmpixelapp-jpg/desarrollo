@@ -33,7 +33,7 @@ export function buildMultilingualGoldAdjudicationReadinessQueue(input:{readonly 
    !uniqueNonEmpty(unit.annotatorReferences)||unit.annotatorReferences.length===0||
    !uniqueNonEmpty(unit.labels)||unit.labels.length===0||
    !uniqueNonEmpty(unit.conflictingAnnotatorReferences)||typeof unit.hasWithinAnnotatorLabelConflict!=="boolean"||
-   unit.conflictingAnnotatorReferences.some(reference=>!unit.annotatorReferences.includes(reference))||
+   unit.conflictingAnnotatorReferences.some((reference:string)=>!unit.annotatorReferences.includes(reference))||
    unit.hasWithinAnnotatorLabelConflict!==(unit.conflictingAnnotatorReferences.length>0)||
    !["insufficient-independent-judgments","reviewer-agreement","reviewer-disagreement"].includes(unit.agreementState)||
    !Number.isSafeInteger(unit.spanStartUtf16)||!Number.isSafeInteger(unit.spanEndUtf16)||unit.spanStartUtf16<0||unit.spanEndUtf16<=unit.spanStartUtf16)

@@ -80,7 +80,7 @@ const LANGUAGE_SAMPLES = [
   ["ta", "விடியற்காலையில் ஆவணக் காப்பகத்தின் கதவு திறந்தது."]
 ];
 
-testRunner("DATA-130 reconstruye sin pérdidas muestras de los 30 idiomas", () => {
+testRunner("DATA-131 reconstruye sin pérdidas muestras de los 30 idiomas", () => {
   assert.equal(LANGUAGE_SAMPLES.length, 30);
   for (const [language, text] of LANGUAGE_SAMPLES) {
     const observation = observeNarrativeTextUnits(snapshot(language, text));
@@ -191,7 +191,7 @@ testRunner("la auditoría del inventario devuelve solo métricas agregadas", asy
   }
 });
 
-testRunner("DATA-130 ejecuta la comprobación integral sobre el inventario real cuando está disponible", {
+testRunner("DATA-131 ejecuta la comprobación integral sobre el inventario real cuando está disponible", {
   skip: !existsSync(resolve("data/original-written-corpus-30"))
 }, async () => {
   const report = await auditSourceTextUnitIntegrity({ writeReport: false });

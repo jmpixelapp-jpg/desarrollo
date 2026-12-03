@@ -1,8 +1,15 @@
 # PRIORIDAD ACTIVA — adquisición y preparación medida de escritos en 30 idiomas y 97 tags (3 de diciembre de 2026)
 
-## DATA-112 — trazabilidad de adquisición por tag en desarrollo aislado (3 de diciembre de 2026)
+## DATA-112 — auditoría de adquisición por tag integrada (3 de diciembre de 2026)
 
-Se amplió audit-owned-written-corpus.mjs para publicar acquisition.byTag: métricas de documentos completos/parciales, puntos de código, grafemas, unidades, grafemas no resueltos y discrepancias de escritura/dirección para cada tag del registro, incluidos los tags sin documentos. Se añadió tests/owned-written-corpus-by-tag.test.mjs con variantes en, en-US y es, entradas completas/parciales y comprobación de privacidad. La implementación está en area2/data112-per-tag-acquisition-audit; la ejecución de CI está pendiente. No modificar DATA-30, el léxico, las puertas de aceptación ni el contenido fuente con este cambio.
+DATA-112 amplía `audit-owned-written-corpus.mjs` con `acquisition.byTag`: una fila por cada uno de los 97 tags, incluidos los que no tienen documentos, con documentos completos/parciales, puntos de código, grafemas, unidades, grafemas no resueltos y discrepancias de escritura/dirección. La prueba `owned-written-corpus-by-tag.test.mjs` separa `en`, `en-US` y `es`, verifica agregación, estados parciales y privacidad.
+
+- PR #110 integrada en `main`; commit `747cbfa47ba903029b964e9d43fd6a4beb23ffbf`.
+- Área 2→3 #47152544617: `success`; Área 2 1.142/1.142, Área 3 2.303/2.303 e integración 16/16.
+- Transversal #47152544658: `success`; Área 2 1.142/1.142, Área 3 2.303/2.303 e integración 23/23.
+- La regresión DATA-112 pasó en ambas suites. Para obtener métricas reales `byTag` de todo el inventario, ejecutar después `npm --prefix 2 run audit:owned-written-corpus:acquire`; no confundir la fixture CI con una nueva auditoría completa de los 2.989 documentos.
+
+No modifica DATA-30, el léxico, las puertas de aceptación ni el contenido fuente.
 
 ## DATA-107 — integrado en main (3 de diciembre de 2026)
 

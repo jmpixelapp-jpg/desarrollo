@@ -22,3 +22,7 @@ El informe devuelve `temporalCycleComponents` y `causalCycleComponents`. Cada co
 ## Implementación y pruebas
 
 Algoritmo de componentes fuertemente conexos de dos pasadas, iterativo y lineal en nodos y aristas. Las regresiones cubren ciclos temporales, ciclos causales separados, exclusión de correlación y auto-bucles.
+
+## Procedencia de evidencia en aristas
+
+La auditoría independiente también exige que la evidencia de cada relación temporal o causal pertenezca al documento y revisión de al menos uno de los dos acontecimientos extremos. Se rechazan pistas de evidencia de documentos ajenos y revisiones que no coinciden con ninguno de los extremos. La comprobación ancla la relación al contexto documental sin asumir que la relación sea verdadera.

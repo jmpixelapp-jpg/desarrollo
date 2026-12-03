@@ -10,7 +10,7 @@ import { LANGUAGE_CATALOG } from '../dist/language-catalog.js';
 
 test('publica un perfil versionado por cada uno de los 30 idiomas base', () => {
   const profiles = listLanguageRuntimeProfiles();
-  assert.equal(LANGUAGE_RUNTIME_PROFILE_VERSION, '1.1.0');
+  assert.equal(LANGUAGE_RUNTIME_PROFILE_VERSION, '1.2.0');
   assert.equal(LANGUAGE_RUNTIME_PROFILE_EXPECTED_COUNT, 30);
   assert.equal(profiles.length, 30);
   assert.equal(new Set(profiles.map((profile) => profile.baseLanguage)).size, 30);
@@ -59,7 +59,7 @@ test('distingue motores de segmentación candidatos y capacidades lingüísticas
     assert.equal(
       profile.segmentation.words,
       ['zh', 'ja', 'th'].includes(profile.baseLanguage)
-        ? 'host-icu-cldr-word-segmentation'
+        ? 'project-owned-unclassified-until-approved-lexicon'
         : 'project-orthographic-candidate-segmentation'
     );
     assert.equal(profile.segmentation.sentences, 'project-punctuation-candidate-segmentation');

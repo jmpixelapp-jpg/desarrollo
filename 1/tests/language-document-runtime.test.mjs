@@ -1254,3 +1254,47 @@ test("RUNTIME-30 procesa bloques mayores de 256 KiB hasta el máximo común de 1
     assert.equal(offset, text.length, granularity + ": complete source coverage");
   }
 });
+
+
+test("RUNTIME-30 aplica full case folding por locale en documentos con bloques mixtos", () => {
+  const german = "STRASSE.";
+  const turkish = "IŞIK.";
+  const text = [german, turkish].join("\\n\\n");
+  const result = processLanguageDocument({
+    projectId: "runtime-mixed-case-fold",
+    documentId: "de-tr-mixed",
+    revision: 1,
+    fileName: "mixed-case-fold.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "en-US",
+    blockLanguageOverrides: [
+      { blockIndex: 0, languageTag: "de" },
+      { blockIndex: 1, languageTag: "tr-TR" }
+    ],
+    approvedLexiconEntries: [
+      approvedLexiconEntry({ languageTag: "de", variantTag: "de", lemma: "Straße", id: "de-fold-straße" }),
+      approvedLexiconEntry({ languageTag: "tr", variantTag: "tr-TR", lemma: "ışık", id: "tr-fold-isik" })
+    ]
+  });
+  assert.equal(result.status, "complete", result.error?.message ?? result.warnings?.join("; "));
+  assert.equal(result.source.reconstructionExact, true);
+  assert.equal(result.document.text, text);
+  assert.equal(result.language.scope, "multiple-locales");
+  assert.deepEqual(result.language.blockLanguages.map(item => item.canonicalTag), ["de", "tr-TR"]);
+
+  const word = result.segmentation.word;
+  assert.equal(word.status, "complete");
+  for (const declaration of result.language.blockLanguages) {
+    const pieces = word.segments.filter(item => item.blockId === declaration.nodeId);
+    const expected = declaration.canonicalTag === "de" ? german : turkish;
+    assert.deepEqual(pieces.filter(item => item.kind === "word").map(item => item.text),
+      [expected.slice(0, -1)], declaration.canonicalTag + ": folded lexicon match");
+    assert.equal(pieces.map(item => item.text).join(""),
+      text.slice(declaration.startUtf16, declaration.endUtf16),
+      declaration.canonicalTag + ": original source reconstruction");
+    for (const piece of pieces) {
+      assert.equal(piece.text, text.slice(piece.startUtf16, piece.endUtf16));
+      assert.equal(piece.languageTag, declaration.canonicalTag);
+    }
+  }
+});

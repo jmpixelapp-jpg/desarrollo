@@ -1,4 +1,5 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
+import {segmentMultilingualSentenceUnits} from "./multilingual-sentence-units.js";
 
 export const MULTILINGUAL_TEXT_INTERPRETER_VERSION="0.4.0" as const;
 export type InterpretedPolarity="negative"|"unresolved";
@@ -83,13 +84,6 @@ const STOP=new Set([".","!","?","。","！","？","\n","\r"]);
 function evidence(s:DocumentSnapshot,start:number,end:number):TextEvidence{
  return Object.freeze({projectId:s.projectId,documentId:s.documentId,revision:s.revision,start,end,excerpt:s.text.slice(start,end)});
 }
-function isWhitespaceAt(text:string,index:number):boolean{const char=text[index];return char!==undefined&&/\s/u.test(char);}
-function segments(text:string):Array<{start:number;end:number}>{
- const out:Array<{start:number;end:number}>=[];let start=0;
- for(let i=0;i<text.length;i++){const char=text[i];if(char&&STOP.has(char)){let a=start,b=i;while(a<b&&isWhitespaceAt(text,a))a++;while(b>a&&isWhitespaceAt(text,b-1))b--;if(a<b)out.push({start:a,end:b});start=i+1;}}
- let a=start,b=text.length;while(a<b&&/\s/u.test(text[a]))a++;while(b>a&&/\s/u.test(text[b-1]))b--;if(a<b)out.push({start:a,end:b});
- return out;
-}
 function normalize(s:string):string{return s.normalize("NFC").toLocaleLowerCase("und");}
 function words(text:string,offset:number):Array<{value:string;start:number;end:number}>{
  const out:Array<{value:string;start:number;end:number}>=[];for(const m of text.matchAll(WORD)){const start=offset+(m.index??0);out.push({value:normalize(m[0]),start,end:start+m[0].length});}return out;
@@ -103,8 +97,9 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)
   throw new TypeError("Snapshot documental inválido.");
  if(snapshot.language!=="es"&&snapshot.language!=="pt")throw new RangeError("La primera regla interpretativa solo admite español (es) y portugués (pt).");
+ const sentenceSegments=segmentMultilingualSentenceUnits(snapshot).units.map(unit=>({start:unit.evidence.start,end:unit.evidence.end}));
  const language=snapshot.language,findings:TextInterpretationFinding[]=[],modalFindings:ModalConstructionFinding[]=[],predicateCandidates:PredicateCandidateFinding[]=[];
- for(const sentence of segments(snapshot.text)){
+ for(const sentence of sentenceSegments){
   const tokens=words(snapshot.text.slice(sentence.start,sentence.end),sentence.start);
   for(let i=0;i<tokens.length;i++){
    const current=tokens[i];if(!current)continue;
@@ -150,7 +145,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
   }
  }
  const propositionCandidates:PropositionCandidateFinding[]=[];
- for(const sentence of segments(snapshot.text)){
+ for(const sentence of sentenceSegments){
   const sentenceCandidates=predicateCandidates.filter(x=>x.sentenceEvidence.start===sentence.start&&x.sentenceEvidence.end===sentence.end);
   const sentenceModals=modalFindings.filter(x=>x.sentenceEvidence.start===sentence.start&&x.sentenceEvidence.end===sentence.end);
   const lexical=sentenceCandidates.filter(x=>x.classification==="finite-verb-candidate");
@@ -175,7 +170,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
  }
  return Object.freeze({version:MULTILINGUAL_TEXT_INTERPRETER_VERSION,projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,language,
   findings:Object.freeze(findings),modalFindings:Object.freeze(modalFindings),predicateCandidates:Object.freeze(predicateCandidates),propositionCandidates:Object.freeze(propositionCandidates),
-  counts:Object.freeze({sentences:segments(snapshot.text).length,negative:findings.filter(x=>x.status==="supported").length,
+  counts:Object.freeze({sentences:sentenceSegments.length,negative:findings.filter(x=>x.status==="supported").length,
    ambiguous:findings.filter(x=>x.status==="ambiguous").length,insufficientEvidence:findings.filter(x=>x.status==="insufficient-evidence").length,modalConstructions:modalFindings.length,
    predicateCandidates:predicateCandidates.length,finiteVerbCandidates:predicateCandidates.filter(x=>x.classification==="finite-verb-candidate").length,
    modalAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="modal-auxiliary-candidate").length,

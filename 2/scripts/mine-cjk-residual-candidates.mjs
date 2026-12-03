@@ -85,7 +85,7 @@ export function buildCjkResidualWholeWordCandidates(language,text,unresolvedRuns
      typeof run.surface!=="string"||text.slice(run.start,run.end)!==run.surface)
    throw new TypeError("unresolvedRun no coincide con los offsets del texto fuente.");
  }
- const minGraphemes=language==="th"?4:language==="zh"?3:2;
+ const minGraphemes=language==="th"?4:2;
  const segments=[...new Intl.Segmenter(language,{granularity:"word"}).segment(text)];
  const result=[];
  for(const segment of segments){

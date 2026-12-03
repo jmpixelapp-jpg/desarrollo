@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
   loadApprovedLanguageLexiconFromPackage,
+  MAX_APPROVED_LEXICON_PACKAGE_BYTES,
   processLanguageDocument
 } from "../dist/index.js";
 
@@ -241,4 +242,16 @@ test("rechaza la variante solicitada cuando no está en el manifiesto del paquet
   });
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "package-language-variant-mismatch");
+});
+
+
+test("rechaza un recurso sobredimensionado antes de crear su copia defensiva", async () => {
+  const oversized = new Uint8Array(MAX_APPROVED_LEXICON_PACKAGE_BYTES + 1);
+  const item = resource("de-DE", oversized);
+  const result = await loadApprovedLanguageLexiconFromPackage(input(
+    packageManifest([item]),
+    [{ resourceId: item.resourceId, bytes: oversized }]
+  ));
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "lexicon-package-byte-budget-exceeded");
 });

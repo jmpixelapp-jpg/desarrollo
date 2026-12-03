@@ -15,6 +15,12 @@ on:
 permissions:
   contents: read
 
+# A live external-corpus acquisition must never overlap another live acquisition.
+# Ordinary validation runs keep per-commit groups and do not cancel one another.
+concurrency:
+  group: ${{ contains(github.event.head_commit.message || '', '[live-private-external-training-data-4000]') && format('area-1-live-corpus-{0}', github.ref) || format('area-1-validation-{0}', github.sha) }}
+  cancel-in-progress: true
+
 jobs:
   area-1:
     name: TypeScript, 30-language QA and corpus preflight

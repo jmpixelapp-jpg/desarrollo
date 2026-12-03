@@ -421,6 +421,18 @@ test("rechaza un presupuesto inválido de marcas en la ingesta JSONL",()=>{
 });
 
 
+test("rejects duplicate reviewer identities and invalid review timestamps", () => {
+  const text = jsonl(validRows());
+  assert.throws(() => ingestSourceCorpusJsonlResource(makeResource(text, {
+    review: { status: "approved", reviewerReferences: ["reviewer-a", "reviewer-a"], evidenceReference: "review:duplicate", reviewedAt: "2026-12-01T14:00:00.000Z" }
+  })), /reviewerReferences no puede contener revisores duplicados/u);
+  for (const reviewedAt of ["2026-02-30T14:00:00.000Z", "2026-12-01", "2026-12-01T14:00:00+00:00"]) {
+    assert.throws(() => ingestSourceCorpusJsonlResource(makeResource(text, {
+      review: { status: "pending", reviewerReferences: [], evidenceReference: "review:pending", reviewedAt }
+    })), /reviewedAt debe ser una fecha UTC ISO-8601 válida/u);
+  }
+});
+
 test("rejects control characters in source review references and timestamps", () => {
   const text = jsonl(validRows());
   for (const review of [

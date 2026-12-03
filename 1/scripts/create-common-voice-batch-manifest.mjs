@@ -40,9 +40,9 @@ export function parseTemplateOptions(args) {
   const languageValue = values.get("languages");
   const languages = languageValue === undefined
     ? null
-    : languageValue.split(",").map((item) => item.trim()).filter(Boolean);
+    : languageValue.split(",").map((item) => item.trim());
   if (languages && (languages.length === 0 || languages.some((item) => !/^[a-z]{2,3}$/u.test(item)))) {
-    throw new TypeError("languages debe ser una lista de códigos base separados por comas.");
+    throw new TypeError("languages debe ser una lista de códigos base separados por comas, sin elementos vacíos.");
   }
   if (languages && new Set(languages).size !== languages.length) {
     throw new TypeError("La lista de idiomas contiene duplicados.");

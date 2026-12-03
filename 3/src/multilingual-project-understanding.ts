@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
-import { understandMultilingualDocument, type MultilingualDocumentUnderstandingReport } from "./multilingual-document-understanding.js";
+import { understandMultilingualDocument, type MultilingualDocumentUnderstandingOptions, type MultilingualDocumentUnderstandingReport } from "./multilingual-document-understanding.js";
 import { analyzeNarrativeDocumentContinuity, type NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
 import { buildNarrativeWorkContext, type NarrativeWorkContextReport } from "./narrative-work-context.js";
 import { auditNarrativeEventChains, type NarrativeEventChainAuditReport } from "./narrative-event-chain-audit.js";
@@ -22,6 +22,7 @@ export interface MultilingualProjectDocumentInput {
   readonly snapshot: DocumentSnapshot;
   readonly entityMentions?: readonly ProjectEntityMention[];
   readonly pronounAntecedents?: readonly NarrativePronounReference[];
+  readonly semanticAnnotations?: MultilingualDocumentUnderstandingOptions["semanticAnnotations"];
 }
 export interface MultilingualProjectUnderstandingReport {
   readonly version: typeof MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION;
@@ -38,6 +39,8 @@ export interface MultilingualProjectUnderstandingReport {
     recurringCharacters: number;
     crossDocumentCharacterOccurrences: number;
     ambiguousMentionsExcludedFromContinuity: number;
+    annotatedDocuments: number;
+    annotatedPropositions: number;
     narrativeEvents: number;
     narrativeTemporalEdges: number;
     narrativeCausalEdges: number;
@@ -112,7 +115,7 @@ export function understandMultilingualProject(input: {
         throw new TypeError("Mención de entidad de proyecto inválida.");
       }
     }
-    const report = understandMultilingualDocument(snapshot, { entityMentions: mentions, pronounAntecedents: item.pronounAntecedents });
+    const report = understandMultilingualDocument(snapshot, { entityMentions: mentions, pronounAntecedents: item.pronounAntecedents, semanticAnnotations: item.semanticAnnotations });
     documents.push(report);
     const language = snapshot.language as SupportedLanguage;
     languageCounts[language] = (languageCounts[language] ?? 0) + 1;
@@ -186,6 +189,8 @@ export function understandMultilingualProject(input: {
       recurringCharacters: continuity.recurringCharacters.length,
       crossDocumentCharacterOccurrences: continuity.recurringCharacters.reduce((sum, item) => sum + item.occurrenceCount, 0),
       ambiguousMentionsExcludedFromContinuity: continuity.excludedAmbiguousMentions,
+      annotatedDocuments: documents.filter(item => !!item.interpretationLedger).length,
+      annotatedPropositions: documents.reduce((sum,item) => sum + (item.interpretationLedger?.counts.propositions ?? 0),0),
       narrativeEvents: workContext.counts.events,
       narrativeTemporalEdges: workContext.counts.temporalEdges,
       narrativeCausalEdges: workContext.counts.causalEdges,

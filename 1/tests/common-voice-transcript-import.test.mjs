@@ -92,6 +92,21 @@ test("importa solo transcripciones de train.tsv y descarta speaker, audio y demo
   }
 });
 
+test("rechaza una cabecera sobredimensionada en vez de tratar la siguiente fila como cabecera", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-oversized-header-"));
+  try {
+    const { input, options } = await createOptions(directory, "train.tsv");
+    await writeFile(input, [
+      "x".repeat(100_001),
+      header,
+      row("speaker-private", "clip-private.mp3", "Texto que no debe importarse.")
+    ].join("\\n") + "\\n", "utf8");
+    await assert.rejects(importCommonVoice(options), /cabecera TSV supera el límite/u);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("rechaza cabeceras TSV duplicadas antes de importar registros", async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "common-voice-duplicate-header-"));
   try {

@@ -835,10 +835,17 @@ test("processLanguageDocument une términos vietnamitas multisilábicos con léx
   assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), text);
 });
 
-test("processLanguageDocument activa la ruta de léxico propio en las 30 bases con fixtures contractuales", () => {
+test("processLanguageDocument ejecuta las 30 bases con motores propios sin Intl.Segmenter", () => {
   // These synthetic entries exercise API plumbing only; they are not native-speaker
   // approvals, gold lexicons, or evidence of segmentation quality.
-  for (const sample of samples) {
+  const segmenterDescriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(segmenterDescriptor, "se necesita guardar el descriptor original del host");
+  try {
+    Object.defineProperty(Intl, "Segmenter", {
+      ...segmenterDescriptor,
+      value: undefined
+    });
+    for (const sample of samples) {
     const graphemes = segmentExtendedGraphemes(sample.text, sample.text.length);
     assert.ok(graphemes, sample.tag + ": segmentación inicial de grafemas");
 
@@ -881,6 +888,15 @@ test("processLanguageDocument activa la ruta de léxico propio en las 30 bases c
       expectedStart = piece.endUtf16;
     }
     assert.equal(expectedStart, sample.text.length, sample.tag + ": reconstrucción literal completa");
+    assert.equal(result.segmentation.grapheme.segmenter, "project-owned",
+      sample.tag + ": grafemas sin ICU/CLDR");
+    assert.equal(result.segmentation.sentence.segmenter, "project-owned",
+      sample.tag + ": oraciones con políticas propias");
+    assert.equal(result.source.reconstructionExact, true,
+      sample.tag + ": la API pública conserva exactamente la fuente");
+    }
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", segmenterDescriptor);
   }
 });
 

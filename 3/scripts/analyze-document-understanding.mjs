@@ -64,6 +64,9 @@ export function analyzeDocumentBatchJSON(source) {
       narrativeSentences: 0,
       narrativeSignals: 0,
       narrativeEventCandidates: 0,
+      temporalRelationCandidates: 0,
+      unresolvedTemporalCues: 0,
+      ambiguousTemporalRelations: 0,
       eventLikeSentences: 0,
       integrityFindings: 0
     };
@@ -81,6 +84,9 @@ export function analyzeDocumentBatchJSON(source) {
     row.narrativeSentences += report.counts.narrativeSentences;
     row.narrativeSignals += report.counts.narrativeSignals;
     row.narrativeEventCandidates += report.counts.narrativeEventCandidates;
+    row.temporalRelationCandidates += report.counts.temporalRelationCandidates;
+    row.unresolvedTemporalCues += report.counts.unresolvedTemporalCues;
+    row.ambiguousTemporalRelations += report.counts.ambiguousTemporalRelations;
     row.eventLikeSentences += report.counts.eventLikeSentences;
     row.integrityFindings += report.counts.integrityFindings;
   }

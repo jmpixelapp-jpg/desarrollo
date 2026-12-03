@@ -39,3 +39,8 @@ DATA-147 no crea particiones validation/test, no aprueba datos como gold, no mez
 ## Pruebas añadidas
 
 `tests/external-corpus-quality-audit.test.mjs` cubre escrituras latinas, cirílicas, griegas, árabes, hebreas, devanagari, bengalí, tamil, tailandés, han, hiragana, katakana y hangul; agrega métricas; verifica la privacidad de la serialización; simula una lectura verificada completa; bloquea el lector incompleto y destinos versionados.
+
+
+## Próximo ensayo 30 × hasta 4.000 — activación controlada
+
+El job de CI ejecutará la adquisición real desde Tatoeba, auditoría, manifiesto, lector streaming, DATA-147 y perfil estadístico solo después de superar typecheck/build y la suite completa de Carpeta 1. El runner es temporal: corpus, manifiesto, informe y perfil no se publican como artefactos ni se versionan. El informe del job debe mostrar 30/30 idiomas, cero errores de adquisición/auditoría, recuentos coincidentes y hashes idénticos. Este ensayo sirve como evidencia E2E; la persistencia privada local del propietario sigue requiriendo ejecutar el comando de preparación en su equipo.

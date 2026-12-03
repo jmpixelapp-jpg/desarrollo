@@ -44,3 +44,10 @@ DATA-147 no crea particiones validation/test, no aprueba datos como gold, no mez
 ## Próximo ensayo 30 × hasta 4.000 — activación controlada
 
 El job de CI ejecutará la adquisición real desde Tatoeba, auditoría, manifiesto, lector streaming, DATA-147 y perfil estadístico solo después de superar typecheck/build y la suite completa de Carpeta 1. El runner es temporal: corpus, manifiesto, informe y perfil no se publican como artefactos ni se versionan. El informe del job debe mostrar 30/30 idiomas, cero errores de adquisición/auditoría, recuentos coincidentes y hashes idénticos. Este ensayo sirve como evidencia E2E; la persistencia privada local del propietario sigue requiriendo ejecutar el comando de preparación en su equipo.
+
+
+## Evidencia CI de integración
+
+- Carpeta 1 en el commit de la revisión actual: [workflow #47031187426](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47031187426), `success`; type-check/build, suite completa **1.778/1.778 PASS**, auditoría de los 30 paquetes propios, muestras originales y preflight aprobados.
+- Integración cruzada: [workflow #47031187500](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47031187500), `success`; builds y suites de las tres áreas, auditoría QA 30/97 e integración real completadas.
+- El ensayo real 30 × hasta 4.000 sigue siendo una ejecución separada y no se contabiliza hasta que su propio paso de adquisición/auditoría/perfil finalice correctamente. Los datos de CI permanecen en el runner temporal.

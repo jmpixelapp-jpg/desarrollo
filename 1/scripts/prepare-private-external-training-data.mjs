@@ -41,7 +41,7 @@ export function parsePreparationOptions(args) {
       outputRoot = path.resolve(value);
       continue;
     }
-    if (["--overwrite", "--cc0-only", "--dry-run", "--help"].includes(arg) ||
+    if (["--overwrite", "--resume", "--cc0-only", "--dry-run", "--help"].includes(arg) ||
         /^--(?:languages|max-per-language|page-size|delay-ms)=/u.test(arg)) {
       acquisitionArgs.push(arg);
       continue;
@@ -71,6 +71,7 @@ export function parsePreparationOptions(args) {
     commonVoiceDirectory,
     manifestDirectory,
     overwrite: acquisitionOptions.overwrite,
+    resume: acquisitionOptions.resume,
     dryRun: acquisitionOptions.dryRun,
     help: acquisitionOptions.help,
     acquisitionOptions
@@ -190,7 +191,7 @@ export async function preparePrivateExternalTrainingData(options, dependencies =
     commonVoiceDirectory: options.commonVoiceDirectory,
     outputDirectory: options.manifestDirectory,
     createdAt: capturedAt,
-    overwrite: options.overwrite
+    overwrite: options.overwrite || options.resume
   }, { registryPath });
 
   if (!manifestResult.manifestPath ||
@@ -285,8 +286,9 @@ export function usageText() {
     "  npm run prepare:external-training-data -- --languages=all --max-per-language=2000",
     "  npm run prepare:external-training-data -- --languages=all --max-per-language=2000 --cc0-only",
     "  npm run prepare:external-training-data -- --output-root=/ruta/privada --languages=all --max-per-language=2000",
+    "  npm run prepare:external-training-data -- --languages=all --max-per-language=2000 --resume",
     "Opciones: --languages=all|códigos, --max-per-language=N, --page-size=N, --delay-ms=N,",
-    "          --cc0-only, --overwrite, --output-root=RUTA, --dry-run, --help",
+    "          --cc0-only, --overwrite, --resume, --output-root=RUTA, --dry-run, --help",
     "La salida predeterminada queda en data/external-corpus/acquired/, excluida de Git.",
     "El comando adquiere, audita, crea el manifiesto y comprueba el lector; no imprime textos ni entrena."
   ].join("\n");

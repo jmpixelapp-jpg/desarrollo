@@ -33,6 +33,10 @@ Corte 2026-12-02: [matriz Tatoeba + Common Voice para los 30 idiomas](docs/EXTER
 
 [Incidente, corrección y evidencia CI](docs/DATA_146_TATOEBA_EDGE_WHITESPACE_FILTER.md). La ingesta descarta texto con whitespace inicial/final sin reescribir transcripciones; auditoría y lector mantienen el mismo contrato.
 
+## DATA-146 — filtro Tatoeba de whitespace periférico
+
+[DATA-146](docs/DATA_146_TATOEBA_EDGE_WHITESPACE_FILTER.md). Área 1 CI 1.767/1.767 PASS; lector bloqueaba una fila árabe en el ensayo temporal de 115.414, ahora descartada por el importador/auditoría.
+
 ## DATA-145 — transición segura de checkpoint a archivo final
 
 [Contrato DATA-145](docs/DATA_145_FINALIZATION_MARKER_RECOVERY.md). El marcador `finalizingLanguages` autoriza únicamente la reconciliación de snapshots completos e idénticos después de una interrupción.

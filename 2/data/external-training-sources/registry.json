@@ -61,7 +61,66 @@
         "clips_count": ">=1",
         "nonEmptySentence": true
       },
-      "requiresPerLocaleDatasetManifest": true
+      "requiresPerLocaleDatasetManifest": true,
+      "releaseDiscovery": {
+        "release": "v27.0",
+        "verifiedAt": "2026-12-03",
+        "coverageSemantics": "catalog-evidence-only-not-import-receipt",
+        "verifiedPublishedLocales": [
+          {
+            "languageTag": "th",
+            "baseLanguage": "th",
+            "title": "Common Voice Scripted Speech 27.0 - Thai",
+            "evidenceKind": "dataset-detail",
+            "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
+            "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-03",
+            "packageSize": "8.38 GB",
+            "validatedSentenceCount": 64491,
+            "imported": false
+          },
+          {
+            "languageTag": "nb-NO",
+            "baseLanguage": "no",
+            "title": "Common Voice Scripted Speech 27.0 - Norwegian Bokmål",
+            "evidenceKind": "catalog-listing",
+            "datasetId": null,
+            "catalogUrl": "https://mozilladatacollective.com/datasets?page=16",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-03",
+            "packageSize": "52.40 MB",
+            "imported": false
+          },
+          {
+            "languageTag": "nn-NO",
+            "baseLanguage": "no",
+            "title": "Common Voice Scripted Speech 27.0 - Norwegian Nynorsk",
+            "evidenceKind": "catalog-listing",
+            "datasetId": null,
+            "catalogUrl": "https://mozilladatacollective.com/datasets?page=16",
+            "license": "CC0-1.0",
+            "release": "v27.0",
+            "verifiedAt": "2026-12-03",
+            "packageSize": "38.95 MB",
+            "imported": false
+          }
+        ],
+        "nonEquivalentCandidates": [
+          {
+            "languageTag": "ko",
+            "title": "Community CV Korean Test 25.0 - Noise-Augmented (SCAI)",
+            "evidenceKind": "catalog-search-result",
+            "datasetVersion": "25.0",
+            "license": "CC0-1.0",
+            "catalogUrl": "https://mozilladatacollective.com/datasets?page=4&q=Common+Voice",
+            "excludedFromScriptedSpeechV27": true,
+            "reason": "recurso de prueba comunitario de otra versión; no equivale al paquete oficial Scripted Speech v27.0"
+          }
+        ]
+      }
     },
     {
       "datasetId": "huggingface-fineweb-2",

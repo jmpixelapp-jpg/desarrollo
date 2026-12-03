@@ -353,7 +353,78 @@ function verifyTatoeba(source,expectedLanguages,distributionReport){
   productCorpusEffect:"none"
  };
 }
-function verifyCommonVoice(source,expectedLanguages,targetTags){
+export function summarizeCommonVoiceReleaseDiscovery(source, targetCatalog) {
+ if (!source || source.verifiedRelease !== "v27.0" || !targetCatalog ||
+     !Array.isArray(targetCatalog.targets) || !source.releaseDiscovery ||
+     source.releaseDiscovery.release !== "v27.0" ||
+     source.releaseDiscovery.verifiedAt !== "2026-12-03" ||
+     !Array.isArray(source.releaseDiscovery.verifiedPublishedLocales)) {
+  fail("la evidencia de publicación Common Voice v27 debe incluir un snapshot de catálogo verificable.");
+ }
+ const targetByTag = new Map(targetCatalog.targets.map(item => [item.languageTag, item.baseLanguage]));
+ const seen = new Set();
+ const entries = source.releaseDiscovery.verifiedPublishedLocales.map((item, index) => {
+  if (!isPlainRecord(item) || typeof item.languageTag !== "string" ||
+      !targetByTag.has(item.languageTag) || seen.has(item.languageTag) ||
+      item.baseLanguage !== targetByTag.get(item.languageTag) ||
+      item.release !== "v27.0" || item.license !== "CC0-1.0" ||
+      item.imported !== false || item.verifiedAt !== "2026-12-03" ||
+      typeof item.title !== "string" || !item.title.trim() ||
+      typeof item.evidenceKind !== "string") {
+   fail("la evidencia Common Voice v27 contiene una locale duplicada, ajena al catálogo o mal declarada (entrada " + index + ").");
+  }
+  seen.add(item.languageTag);
+  let evidenceUrl;
+  const urlText = item.evidenceKind === "dataset-detail" ? item.datasetUrl : item.catalogUrl;
+  try { evidenceUrl = new URL(urlText); } catch { fail("la URL de evidencia Common Voice es inválida para " + item.languageTag + "."); }
+  if (evidenceUrl.protocol !== "https:" || evidenceUrl.hostname !== "mozilladatacollective.com" ||
+      evidenceUrl.username || evidenceUrl.password) {
+   fail("la evidencia Common Voice debe proceder de Mozilla Data Collective.");
+  }
+  const pathParts = evidenceUrl.pathname.split("/").filter(Boolean);
+  const sizeParts = typeof item.packageSize === "string" ? item.packageSize.split(" ") : [];
+  const packageSizeValid = sizeParts.length === 2 && Number.isFinite(Number(sizeParts[0])) &&
+      Number(sizeParts[0]) > 0 && ["KB", "MB", "GB"].includes(sizeParts[1]);
+  if (item.evidenceKind === "dataset-detail") {
+   if (pathParts.length !== 2 || pathParts[0] !== "datasets" ||
+       !/^[A-Za-z0-9_-]+$/u.test(pathParts[1]) || evidenceUrl.search || evidenceUrl.hash ||
+       item.datasetId !== pathParts[1] || !packageSizeValid ||
+       !Number.isSafeInteger(item.validatedSentenceCount) || item.validatedSentenceCount < 0) {
+    fail("la evidencia de detalle Common Voice debe vincular el ID, página, tamaño y recuento validado de " + item.languageTag + ".");
+   }
+  } else if (item.evidenceKind === "catalog-listing") {
+   if (evidenceUrl.pathname !== "/datasets" || item.datasetId !== null || !packageSizeValid) {
+    fail("la evidencia de catálogo Common Voice debe declararse como listado, sin fingir una página de dataset para " + item.languageTag + ".");
+   }
+  } else {
+   fail("tipo de evidencia Common Voice no admitido para " + item.languageTag + ".");
+  }
+  return {
+   languageTag: item.languageTag, baseLanguage: item.baseLanguage, title: item.title,
+   evidenceKind: item.evidenceKind, license: item.license, release: item.release,
+   verifiedAt: item.verifiedAt,
+   datasetUrl: item.evidenceKind === "dataset-detail" ? evidenceUrl.href : null,
+   catalogUrl: item.evidenceKind === "catalog-listing" ? evidenceUrl.href : null,
+   datasetId: item.datasetId, packageSize: item.packageSize,
+   validatedSentenceCount: item.validatedSentenceCount ?? null,
+   readyForPerLocaleAttestation: item.evidenceKind === "dataset-detail"
+  };
+ });
+ const tags = [...seen].sort();
+ const expectedTags = targetCatalog.targets.map(item => item.languageTag).sort();
+ const baseLanguages = [...new Set(entries.map(item => item.baseLanguage))].sort();
+ return {
+  status: "partial-official-catalog-evidence", release: "v27.0", verifiedAt: "2026-12-03",
+  verifiedPublishedTargetTags: tags, verifiedPublishedTargetTagCount: tags.length,
+  verifiedBaseLanguages: baseLanguages, verifiedBaseLanguageCount: baseLanguages.length,
+  verifiedRegionalTags: entries.filter(item => item.languageTag !== item.baseLanguage).map(item => item.languageTag).sort(),
+  detailPageVerifiedTags: entries.filter(item => item.readyForPerLocaleAttestation).map(item => item.languageTag).sort(),
+  listingOnlyTags: entries.filter(item => !item.readyForPerLocaleAttestation).map(item => item.languageTag).sort(),
+  notYetVerifiedTargetTags: expectedTags.filter(tag => !seen.has(tag)),
+  localeEvidence: entries
+ };
+}
+function verifyCommonVoice(source,expectedLanguages,targetTags,targetCatalog){
  if(source.license!=="CC0-1.0"||source.verifiedRelease!=="v27.0"||
     !Array.isArray(source.importFields)||source.importFields.join("|")!=="sentence"||
     !Array.isArray(source.excludedFields)||
@@ -361,10 +432,12 @@ function verifyCommonVoice(source,expectedLanguages,targetTags){
     !String(source.restriction??"").toLowerCase().includes("never attempt to identify speakers")) {
   fail("Common Voice debe quedar limitado a texto CC0 y excluir identificadores/audio/demografía.");
  }
+ const releaseDiscovery=summarizeCommonVoiceReleaseDiscovery(source,targetCatalog);
  const receipt=source.lastImport;
  if(!receipt){
   return {
    datasetId:source.datasetId,verifiedRelease:source.verifiedRelease,license:source.license,
+   releaseDiscovery,
    importStatus:"awaiting-local-data-collective-download",
    acceptedDocuments:0,representedLanguages:0,representedLanguageCount:0,
    missingBaseLanguages:expectedLanguages,missingLanguageCount:expectedLanguages.length,
@@ -389,6 +462,7 @@ function verifyCommonVoice(source,expectedLanguages,targetTags){
  }
  return {
   datasetId:source.datasetId,verifiedRelease:source.verifiedRelease,license:source.license,
+  releaseDiscovery,
   importStatus:"imported",
   acceptedDocuments:receipt.acceptedDocuments,
   representedLanguages:representedLanguages,representedLanguageCount:representedLanguages.length,
@@ -420,7 +494,7 @@ export async function auditExternalTrainingCoverage({
   pleias=byId.get("pleias-common-corpus");
  if(!tatoeba||!commonVoice||!pleias)fail("faltan las fuentes aprobadas Tatoeba CC0, Mozilla Common Voice o PleIAs Common Corpus.");
  const tatoebaCoverage=verifyTatoeba(tatoeba,expectedLanguages,tatoebaDistributionReport);
- const commonVoiceCoverage=verifyCommonVoice(commonVoice,expectedLanguages,targetTags);
+ const commonVoiceCoverage=verifyCommonVoice(commonVoice,expectedLanguages,targetTags,targetCatalog);
  const commonCorpusReport=commonCorpusPreparationReportPath
   ?await readPrivateCommonCorpusPreparationReport(commonCorpusPreparationReportPath,privateTrainingRoot):null;
  const commonCorpusCoverage=verifyCommonCorpus(pleias,targetCatalog,commonCorpusReport);

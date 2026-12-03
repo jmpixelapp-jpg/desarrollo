@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analyzeNarrativeSignals } from "../dist/narrative-signal-analysis.js";
+import { analyzeNarrativeSignals, NARRATIVE_SIGNAL_LEXICONS } from "../dist/narrative-signal-analysis.js";
 import { proposeNarrativeDialogueSpeakers } from "../dist/narrative-dialogue-speaker-candidates.js";
 
 const snap = (text, revision = 1) => ({
@@ -65,4 +65,19 @@ test("rejects an entity mention from a different snapshot revision", () => {
   const mention = { entityId:"ana", entityKind:"character", status:"supported", evidence:{...ev(s,0,3),revision:2} };
   const signalReport = analyzeNarrativeSignals({ requestId:"mismatch", snapshot:s });
   assert.throws(() => proposeNarrativeDialogueSpeakers({ snapshot:s, signalReport, entityMentions:[mention] }), /no coincide con el snapshot/u);
+});
+
+test("uses existing speech-signal inventories to propose traceable candidates across all 30 language codes",()=>{
+ for(const language of Object.keys(NARRATIVE_SIGNAL_LEXICONS)){
+  const speech=NARRATIVE_SIGNAL_LEXICONS[language].speech[0];
+  const text="Name "+speech+": “Hello”.";
+  const s={projectId:"p",documentId:"d-"+language,revision:1,language,text,sourceFormat:"txt"};
+  const signalReport=analyzeNarrativeSignals({requestId:"dialogue-"+language,snapshot:s});
+  const result=proposeNarrativeDialogueSpeakers({snapshot:s,signalReport,entityMentions:[
+   {entityId:"character-1",entityKind:"character",status:"supported",evidence:ev(s,0,4)}
+  ]});
+  assert.equal(result.candidateCount,1,language);
+  assert.equal(result.candidates[0].resolutionStatus,"not-confirmed",language);
+  assert.equal(text.slice(result.candidates[0].utteranceEvidence.start,result.candidates[0].utteranceEvidence.end),"Hello",language);
+ }
 });

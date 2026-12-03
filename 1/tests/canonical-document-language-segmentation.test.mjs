@@ -445,3 +445,42 @@ test("adaptador canónico rechaza un léxico aprobado en granularidad no verbal"
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "approved-lexicon-requires-word-granularity");
 });
+
+
+test("segmentación canónica aplica léxicos distintos a bloques mixed por variante", () => {
+  const text = "Hello moon.\\n\\n我喜欢人工智能。";
+  const document = buildDocument(text);
+  const textBlocks = terminalTextNodes(document);
+  assert.equal(textBlocks.length, 2);
+  const secondBlockStart = text.indexOf("我");
+  const spans = mixedLanguageSpans(document, secondBlockStart, "en-US", "zh-Hans");
+  const approvedLexiconEntries = [
+    approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "Hello", id: "en-mixed-hello" }),
+    approvedLexiconEntry({ languageTag: "en", variantTag: "en-US", lemma: "moon", id: "en-mixed-moon" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "我", id: "zh-mixed-wo" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "喜欢", id: "zh-mixed-xihuan" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "人工智能", id: "zh-mixed-ai" }),
+    approvedLexiconEntry({ languageTag: "zh", variantTag: "zh-Hans", lemma: "人工", id: "zh-mixed-rengong" })
+  ];
+  const result = segmentCanonicalDocumentLanguage({
+    document,
+    granularity: "word",
+    languageTag: "mul",
+    languageSpans: spans,
+    approvedLexiconEntries
+  });
+  assert.equal(result.status, "complete", result.error?.message);
+  assert.equal(result.segmenter, "project-owned");
+  assert.deepEqual(
+    segmentsForBlock(result, textBlocks[0].id).filter(piece => piece.kind === "word").map(piece => piece.text),
+    ["Hello", "moon"]
+  );
+  assert.deepEqual(
+    segmentsForBlock(result, textBlocks[1].id).filter(piece => piece.kind === "word").map(piece => piece.text),
+    ["我", "喜欢", "人工智能"]
+  );
+  assert.equal(result.segments.map(piece => piece.text).join(""), text);
+  for (const piece of result.segments) {
+    assert.equal(piece.text, text.slice(piece.startUtf16, piece.endUtf16));
+  }
+});

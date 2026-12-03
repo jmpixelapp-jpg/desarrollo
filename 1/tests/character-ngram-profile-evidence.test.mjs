@@ -83,6 +83,8 @@ test("puntúa un bloque contra un perfil privado y devuelve candidatos sin asign
   assert.equal(result.profile.manifestSha256, "a".repeat(64));
   assert.equal(result.profile.languageCount, 2);
   assert.equal(result.profile.totalTrainingRecords, TRAINING_ROWS.length);
+  assert.equal(typeof result.profile.trainingRuntime.node, "string");
+  assert.ok(result.warnings.some(item => item.includes("paridad Node/browser/WebView/Electron")));
   assert.equal(result.scoring.calibrated, false);
   assert.equal(result.scoring.independentGoldValidation, false);
   assert.equal(result.scoring.probabilitiesProduced, false);

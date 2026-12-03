@@ -104,7 +104,7 @@ function words(text:string,offset:number):Array<{value:string;start:number;end:n
  const out:Array<{value:string;start:number;end:number}>=[];for(const m of text.matchAll(WORD)){const start=offset+(m.index??0);out.push({value:normalize(m[0]),start,end:start+m[0].length});}return out;
 }
 /**
- * Conservative interpretation rules for simple Spanish/Portuguese clauses.
+ * Conservative interpretation rules for initial English/Spanish/Portuguese clauses and narrow French ne...pas candidates.
  * Lexical inventories are explicit and incomplete; unsupported structures abstain.
  */
 export function interpretMultilingualText(snapshot:DocumentSnapshot):MultilingualTextInterpretationReport{
@@ -145,7 +145,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
      classification:modalConstruction?"modal-auxiliary-candidate":"finite-verb-candidate",status:"candidate",
      ruleId:modalConstruction?"FINITE_MODAL_AUXILIARY_CANDIDATE_V1":"FINITE_VERB_LEXICON_CANDIDATE_V1",
      explanation:modalConstruction?"La forma finita coincide con un auxiliar modal reconocido y seguido por un infinitivo enumerado; se conserva como auxiliar candidato, no como predicado léxico de la acción.":"La forma coincide con una entrada del inventario verbal finito inicial; se informa como candidato predicativo, sin atribuir estructura argumental ni significado contextual.",
-     limitations:Object.freeze(["La coincidencia de inventario no demuestra que la forma funcione como verbo en este contexto (homografía, cita o uso metalingüístico).","No se infieren sujeto, agente, paciente, objeto, tiempo, aspecto, voz, sentido léxico ni relaciones sintácticas.","El inventario es parcial y solo cubre inglés, español y portugués; no detectar una forma no demuestra que no exista predicado."])}));
+     limitations:Object.freeze(["La coincidencia de inventario no demuestra que la forma funcione como verbo en este contexto (homografía, cita o uso metalingüístico).","No se infieren sujeto, agente, paciente, objeto, tiempo, aspecto, voz, sentido léxico ni relaciones sintácticas.","El inventario es parcial: inglés, español y portugués tienen reglas iniciales más amplias; francés solo admite el inventario finito francés inicial y ne...pas. No detectar una forma no demuestra que no exista predicado."])}));
    }
    if(modalConstruction){
     modalFindings.push(Object.freeze({id:language+":modal:"+current.start+":"+current.end,language,
@@ -246,7 +246,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    doSupportAuxiliaryCandidates:predicateCandidates.filter(x=>x.classification==="do-support-auxiliary-candidate").length,
    propositionCandidates:propositionCandidates.length,ambiguousPropositions:propositionCandidates.filter(x=>x.status==="ambiguous").length}),
   coverage:"initial-english-spanish-portuguese-and-french-proposition-candidates-with-french-ne-pas-negation",
-  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición en inglés, español y portugués, y negación francesa ne...pas con inventario verbal inicial.",
+  limitations:Object.freeze(["No es un intérprete general ni cubre los 30 idiomas: implementa candidatos de proposición en inglés, español y portugués, y candidatos franceses limitados a un inventario verbal finito inicial y a la negación ne...pas.",
    "Cada hallazgo conserva evidencia con offsets UTF-16 del documento original.",
    "Los resultados supported significan que la regla explícita coincide; no equivalen a evaluación humana ni validación de corpus.",
    "Los idiomas distintos de inglés, español, portugués y francés se rechazan explícitamente en lugar de fingir cobertura; francés solo tiene la regla ne...pas descrita."])});

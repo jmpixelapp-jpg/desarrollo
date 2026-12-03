@@ -2066,3 +2066,10 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La regresión titulada «does not promote cross-category ambiguous puede» usaba por error `debe`, por lo que no ejercitaba el homógrafo modal/no modal que anunciaba el nombre de la prueba.
 - Se corrigió el texto a `Ana no puede venir.`; las aserciones ahora verifican que la pista de negación permanece sola y que el candidato modal ambiguo no se promueve a combinación.
 - Es una corrección de la calidad de la prueba, no un cambio de interpretación. Ejecución pendiente.
+
+### 2026-12-03 — contención de alcance ante múltiples candidatos predicativos
+
+- Se corrigió la composición de candidatos de proposición: antes bastaba con encontrar un único verbo léxico aunque hubiera además uno o más auxiliares modales en la misma unidad ortográfica. Ahora se exige exactamente un candidato predicativo total.
+- En unidades con varios candidatos, el resultado permanece ambiguo y no se propaga negación ni modalidad al candidato compuesto. Los hallazgos locales de negación y las construcciones modales se conservan por separado para revisión.
+- Se corrigió además la aserción de versión que todavía esperaba 0.4.0 aunque el contrato fuente ya estaba en 0.5.0.
+- Se añadieron regresiones para negación local dentro de unidad multipredicativa y para coexistencia de auxiliar modal con otro predicado. Pruebas añadidas; ejecución pendiente.

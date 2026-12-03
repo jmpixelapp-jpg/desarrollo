@@ -292,3 +292,8 @@ npm run prepare:external-training-data --prefix 1 -- --languages=all --max-per-l
 ```
 
 El destino predeterminado es `1/data/external-corpus/acquired/`, excluido de Git. El comando ejecuta adquisición, auditoría, manifiesto y lectura streaming verificada; no imprime transcripciones y no entrena el modelo. La guía completa está en [Tatoeba — adquisición y auditoría](docs/TATOEBA_CORPUS_TRAINING_AND_AUDIT.md#11-preparación-local-privada-en-una-sola-orden--data-131).
+
+
+## DATA-147 — diagnóstico agregado de corpus externo
+
+Se añadió `npm run audit:external-corpus-quality --prefix 1 -- --manifest=RUTA`: recorre el manifiesto con el lector streaming verificado y produce, por idioma, métricas de volumen, duplicados, fuentes, licencias, longitud, diversidad Unicode y escrituras. El informe contiene agregados únicamente; no persiste frases, IDs ni hashes por oración. No descarga corpus ni entrena parámetros. [Ficha DATA-147](docs/DATA_147_EXTERNAL_CORPUS_QUALITY_AUDIT.md).

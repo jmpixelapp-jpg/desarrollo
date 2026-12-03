@@ -532,3 +532,25 @@ test("la fábrica JSON exige canonicalidad aunque la huella del JSON alternativo
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "profile-json-not-canonical");
 });
+
+
+test("la fábrica JSON captura una sola vez el digest de un objeto con getter mutable", () => {
+  const { profileJson, profileSha256 } = makeFullCoverageProfile();
+  let reads = 0;
+  const input = new Proxy({
+    profileJson,
+    limits: undefined
+  }, {
+    get(target, property, receiver) {
+      if (property === "profileSha256") {
+        reads++;
+        return reads === 1 ? profileSha256 : "0".repeat(64);
+      }
+      return Reflect.get(target, property, receiver);
+    }
+  });
+  const result = createCharacterNgramProfileJsonScorer(input);
+  assert.equal(reads, 1);
+  assert.equal(result.status, "ready");
+  assert.equal(result.profile.modelSha256, profileSha256);
+});

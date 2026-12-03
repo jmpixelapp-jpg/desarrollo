@@ -422,21 +422,6 @@ function parseInput(value: unknown): Parsed | LanguageSegmentationFailure {
       ? {} : { approvedLexiconEntries, approvedLexiconVariants })
   };
 }
-function kindOf(text: string, wordLike: boolean | undefined, granularity: LanguageSegmentationGranularity): LanguageSegmentKind {
-  if (granularity === "grapheme") return "grapheme";
-  if (granularity === "sentence") return "sentence";
-  if (wordLike === true) {
-    if (/\p{Letter}|\p{Mark}/u.test(text)) return "word";
-    if (/\p{Number}/u.test(text)) return "number";
-    return "other";
-  }
-  if (/^\p{White_Space}+$/u.test(text)) return "whitespace";
-  if (/^\p{Punctuation}+$/u.test(text)) return "punctuation";
-  if (/^\p{Symbol}+$/u.test(text)) return "symbol";
-  return "other";
-}
-
-
 interface LocalSegmentCandidate {
   readonly start: number;
   readonly end: number;
@@ -946,8 +931,7 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
   const localeMap = new Map<string, LanguageSegmentationLocale>();
   const warnings: string[] = [];
   const omissions: LanguageSegmentationOmission[] = [];
-  const engines = new Set<"project-owned">();
-  let partial = false;
+    let partial = false;
   let nextStartUtf16: number | null = null;
   let stop = false;
 
@@ -978,7 +962,6 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
     const usesProjectEngine = usesProjectGraphemeEngine || usesProjectWordEngine || usesProjectSentenceEngine;
 
     if (usesProjectEngine) {
-      engines.add("project-owned");
       if (!usesProjectGraphemeEngine) {
         localeMap.set(scope.languageTag, Object.freeze({
           requestedTag: scope.languageTag,

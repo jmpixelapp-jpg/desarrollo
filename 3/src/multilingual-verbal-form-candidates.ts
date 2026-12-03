@@ -42,7 +42,7 @@ no:{copula:["er","var","være","blir"],auxiliary:["har","hadde","kan","kunne","s
 ta:{copula:["இரு","உள்ளது","ஆகும்"],auxiliary:["முடியும்","வேண்டும்","கூடும்"],"lexical-verb":["செல்","சென்றார்","வா","வரு","பார்","பார்க்க","செய்","செய்து","சொல்","அறி","எழுது","படி"]}
 };
 const INSIDE=new Set<Language>(["zh","ja","th"]);
-const LETTER=/[\\p{L}\\p{M}\\p{N}_]/u;
+const LETTER=/[\p{L}\p{M}\p{N}_]/u;
 function codePointBefore(text:string,index:number):string|undefined{
  if(index<=0)return undefined;
  const last=text.charCodeAt(index-1);

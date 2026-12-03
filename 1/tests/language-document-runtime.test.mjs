@@ -321,58 +321,67 @@ test("RUNTIME-30 public document processor executes all 97 catalogued tags witho
   }
 });
 
-test("RUNTIME-30 public processor surfaces unbalanced bidi controls with absolute UTF-16 evidence", () => {
+test("RUNTIME-30 public processor audits balanced and unbalanced bidi controls in all four RTL base languages", () => {
   const lri = String.fromCodePoint(0x2066);
   const rli = String.fromCodePoint(0x2067);
   const pdi = String.fromCodePoint(0x2069);
-  const balancedText = [
-    "# باب",
-    "",
-    "🧭 قیمت " + lri + "USD" + pdi + " ابھی باقی ہے۔",
-    ""
-  ].join("\n");
-  const balanced = processLanguageDocument({
-    projectId: "p", documentId: "rtl-balanced", revision: 1,
-    fileName: "book.md", bytes: new TextEncoder().encode(balancedText), languageTag: "ur"
-  });
-  assert.equal(balanced.status, "complete");
-  assert.equal(balanced.source.reconstructionExact, true);
-  assert.equal(balanced.document.text, balancedText);
-  const balancedBlock = balanced.scriptProfiles.find(item =>
-    item.profile.status === "complete" && item.profile.direction.controlAudit.controlCount > 0
-  );
-  assert.ok(balancedBlock);
-  assert.equal(balancedBlock.profile.direction.firstStrong, "rtl");
-  assert.equal(balancedBlock.profile.direction.controlAudit.balanced, true);
-  assert.equal(balancedBlock.profile.direction.controlAudit.controlCount, 2);
-  assert.equal(balancedBlock.profile.direction.controlAudit.matchedPairCount, 1);
-  assert.equal(
-    balanced.warnings.some(warning => warning.startsWith("unbalanced-bidi-controls:")),
-    false
-  );
+  const rtlSamples = samples.filter(sample => sample.direction === "rtl");
+  assert.deepEqual(rtlSamples.map(sample => sample.tag), ["ar", "ur", "fa", "he"]);
 
-  const unbalancedText = [
-    "# باب",
-    "",
-    "🧭 قیمت " + rli + "USD ابھی باقی ہے۔",
-    ""
-  ].join("\n");
-  const unbalanced = processLanguageDocument({
-    projectId: "p", documentId: "rtl-unbalanced", revision: 2,
-    fileName: "book.md", bytes: new TextEncoder().encode(unbalancedText), languageTag: "ur"
-  });
-  assert.equal(unbalanced.status, "complete");
-  assert.equal(unbalanced.source.reconstructionExact, true);
-  assert.equal(unbalanced.document.text, unbalancedText);
-  const unbalancedBlock = unbalanced.scriptProfiles.find(item =>
-    item.profile.status === "complete" && !item.profile.direction.controlAudit.balanced
-  );
-  assert.ok(unbalancedBlock);
-  const audit = unbalancedBlock.profile.direction.controlAudit;
-  assert.equal(audit.unclosedIsolateCount, 1);
-  assert.equal(audit.issues.length, 1);
-  assert.equal(audit.issues[0].code, "unclosed-isolate");
-  assert.equal(audit.issues[0].startUtf16, unbalancedText.indexOf(rli));
-  assert.equal(audit.issues[0].endUtf16, unbalancedText.indexOf(rli) + 1);
-  assert.ok(unbalanced.warnings.includes("unbalanced-bidi-controls:" + unbalancedBlock.nodeId));
+  for (const sample of rtlSamples) {
+    const balancedText = [
+      "# " + sample.text,
+      "",
+      sample.text + " " + lri + "USD" + pdi,
+      ""
+    ].join("\n");
+    const balanced = processLanguageDocument({
+      projectId: "p", documentId: "rtl-balanced-" + sample.tag, revision: 1,
+      fileName: "book.md", bytes: new TextEncoder().encode(balancedText), languageTag: sample.tag
+    });
+    assert.equal(balanced.status, "complete", sample.tag + ": balanced");
+    assert.equal(balanced.source.reconstructionExact, true, sample.tag + ": balanced reconstruction");
+    assert.equal(balanced.document.text, balancedText, sample.tag + ": balanced source");
+    const balancedBlock = balanced.scriptProfiles.find(item =>
+      item.profile.status === "complete" && item.profile.direction.controlAudit.controlCount > 0
+    );
+    assert.ok(balancedBlock, sample.tag + ": balanced bidi profile");
+    assert.equal(balancedBlock.profile.direction.firstStrong, "rtl", sample.tag + ": first strong");
+    assert.equal(balancedBlock.profile.direction.controlAudit.balanced, true, sample.tag + ": balanced controls");
+    assert.equal(balancedBlock.profile.direction.controlAudit.controlCount, 2, sample.tag + ": control count");
+    assert.equal(balancedBlock.profile.direction.controlAudit.matchedPairCount, 1, sample.tag + ": matched pair");
+    assert.equal(
+      balanced.warnings.some(warning => warning.startsWith("unbalanced-bidi-controls:")),
+      false,
+      sample.tag + ": no false warning"
+    );
+
+    const unbalancedText = [
+      "# " + sample.text,
+      "",
+      sample.text + " " + rli + "USD",
+      ""
+    ].join("\n");
+    const unbalanced = processLanguageDocument({
+      projectId: "p", documentId: "rtl-unbalanced-" + sample.tag, revision: 2,
+      fileName: "book.md", bytes: new TextEncoder().encode(unbalancedText), languageTag: sample.tag
+    });
+    assert.equal(unbalanced.status, "complete", sample.tag + ": unbalanced remains analyzable");
+    assert.equal(unbalanced.source.reconstructionExact, true, sample.tag + ": unbalanced reconstruction");
+    assert.equal(unbalanced.document.text, unbalancedText, sample.tag + ": unbalanced source");
+    const unbalancedBlock = unbalanced.scriptProfiles.find(item =>
+      item.profile.status === "complete" && !item.profile.direction.controlAudit.balanced
+    );
+    assert.ok(unbalancedBlock, sample.tag + ": unbalanced bidi profile");
+    const audit = unbalancedBlock.profile.direction.controlAudit;
+    assert.equal(audit.unclosedIsolateCount, 1, sample.tag + ": unclosed isolate");
+    assert.equal(audit.issues.length, 1, sample.tag + ": issue count");
+    assert.equal(audit.issues[0].code, "unclosed-isolate", sample.tag + ": issue code");
+    assert.equal(audit.issues[0].startUtf16, unbalancedText.indexOf(rli), sample.tag + ": absolute offset");
+    assert.equal(audit.issues[0].endUtf16, unbalancedText.indexOf(rli) + 1, sample.tag + ": issue span");
+    assert.ok(
+      unbalanced.warnings.includes("unbalanced-bidi-controls:" + unbalancedBlock.nodeId),
+      sample.tag + ": document warning"
+    );
+  }
 });

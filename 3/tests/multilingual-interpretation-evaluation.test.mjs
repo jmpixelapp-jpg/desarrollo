@@ -360,3 +360,17 @@ test("rejects malformed or repeated reviewer references instead of filtering the
     units: [{ ...baseUnit, goldReviewerReferences: ["reviewer-a", "reviewer-a"] }]
   }), /Unidad de evaluación inválida/u);
 });
+
+
+test("does not score predictions against a unit whose gold review is pending", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-pending-score")],
+    goldAnnotations: [],
+    systemFindings: [finding("finding-pending", "es-pending-score")],
+    units: [{
+      recordId: "es-pending-score", language: "es", phenomenon: "pronoun-reference",
+      status: "analyzed", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+      goldReviewStatus: "pending", goldAdjudicated: false
+    }]
+  }), /gold de la unidad siga pendiente/u);
+});

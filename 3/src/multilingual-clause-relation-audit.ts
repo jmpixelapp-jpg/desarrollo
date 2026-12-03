@@ -1,5 +1,5 @@
 import type {DocumentSnapshot,TextEvidence} from "./contracts.js";
-import {scanMultilingualConnectiveCandidates,type ConnectiveCandidateKind} from "./multilingual-connective-candidates.js";
+import {scanMultilingualConnectiveCandidates,type ConnectiveCandidate,type ConnectiveCandidateKind} from "./multilingual-connective-candidates.js";
 import {auditMultilingualPredicateFrames,type PredicateFrameAnnotation} from "./multilingual-predicate-frame-audit.js";
 
 export const MULTILINGUAL_CLAUSE_RELATION_AUDIT_VERSION="0.1.0" as const;
@@ -64,8 +64,8 @@ export function auditMultilingualClauseRelations(input:{
   const relationType=r.relationType as ClauseRelationType;
   counts[relationType]++;
   if(r.annotationOrigin==="synthetic-test")syntheticRelations++;else humanAuthoredRelations++;
-  let relatedCandidates:typeof connectiveCandidates=[];
-  let exactCandidates:typeof connectiveCandidates=[];
+  let relatedCandidates:ConnectiveCandidate[]=[];
+  let exactCandidates:ConnectiveCandidate[]=[];
   if(r.connectiveEvidence){
    const start=r.connectiveEvidence.start,end=r.connectiveEvidence.end;
    const first=lowerBoundCandidateStart(Math.max(0,start-maxConnectiveLength));

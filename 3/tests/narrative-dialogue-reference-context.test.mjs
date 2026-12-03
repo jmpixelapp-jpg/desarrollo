@@ -52,10 +52,10 @@ test("rejects a speaker report from a different revision",()=>{
  }),/mismo snapshot/u);
 });
 
-test("rejects a pronoun evidence span outside the quoted utterance source snapshot",()=>{
+test("keeps a pronoun outside the quoted utterance unmatched",()=>{
  const s=snap("Ana dijo: “Yo volveré”.");
  const ref={...reference(s),pronounEvidence:ev(s,0,3)};
- assert.throws(()=>compareDialogueSpeakerWithPronounCandidates({
-  snapshot:s,references:[ref],speakerReport:speakerReport(s)
- }),/dentro del fragmento citado|no pertenece/u);
+ const result=compareDialogueSpeakerWithPronounCandidates({snapshot:s,references:[ref],speakerReport:speakerReport(s)});
+ assert.equal(result.matchedReferenceCount,0);
+ assert.equal(result.unmatchedReferenceCount,1);
 });

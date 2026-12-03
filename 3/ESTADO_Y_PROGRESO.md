@@ -1611,3 +1611,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - La causalidad permanece `not-inferred`; la prueba no transforma proximidad textual en hecho causal.
 - La CI #4533 terminó SUCCESS sobre commit `0ca9dfaed31c4e8e57785101ca03ee7c5cac4d09`: type-check, suite de Área 3, análisis de 90 muestras e integración transversal aprobados. Esa ejecución no incluye la prueba de conectores causales en 30 perfiles ni el nuevo test de pipeline añadido después; ambos requieren CI del HEAD actual.
 - Commit de integración de relato completo: `4929d1942c20565b4f779c50dd87ec2bf69e5888`.
+
+
+## 2026-12-03 — orquestador público de comprensión narrativa
+
+- Nuevo `narrative-comprehension-candidates.ts`: expone una única función de entrada para ejecutar sobre un snapshot las señales narrativas, atribución candidata de diálogo, conectores, pares causales candidatos, relaciones temporales, enlaces de entidades anotadas y grafo de eventos.
+- Devuelve un informe versionado con conteos y limitaciones, conservando los informes de cada módulo y sus evidencias. Las menciones de entidad son opcionales y deben ser suministradas; no se inventan personajes.
+- La API está exportada desde `3/src/index.ts`; prueba añadida al pipeline de relato completo.
+- Commits: `bc70efa58cf9359d9fac48aac237a6592a7c64cc` (orquestador), `2903224ccea0f448099fccd8f848d76f3dc9c333` (export), `c034bc77265afffe5b08b9f06f28ec15e634b7e6` (prueba).
+- CI #4540 SUCCESS sobre commit `7e7353251272005da98e09485b1530af5014867f`: type-check, pruebas Área 3, análisis de 90 muestras e integración transversal aprobados. La CI #4540 no incluye el orquestador público ni su nueva prueba; se requiere una nueva ejecución para validar ese último cambio.

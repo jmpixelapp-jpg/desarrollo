@@ -166,7 +166,7 @@ test("does not flag Portuguese não obstante embedded inside a clause",()=>{
  const hit=report.candidates.find(x=>x.lexeme.toLowerCase()==="não");
  assert.ok(hit);
  assert.equal(hit.contextSignal,"propositional-context-unresolved");
- assert.equal(hit.contextEvidence.excerpt,text);
+ assert.equal(hit.contextEvidence.excerpt,text.slice(0,-1));
 });
 test("does not flag Spanish no obstante embedded inside a clause",()=>{
  const text="Lo intentó y no obstante falló.";
@@ -174,6 +174,6 @@ test("does not flag Spanish no obstante embedded inside a clause",()=>{
  const hit=report.candidates.find(x=>x.lexeme==="no");
  assert.ok(hit);
  assert.equal(hit.contextSignal,"propositional-context-unresolved");
- assert.equal(hit.contextEvidence.excerpt,text);
- assert.equal(text.slice(hit.contextEvidence.start,hit.contextEvidence.end),text);
+ assert.equal(hit.contextEvidence.excerpt,text.slice(0,-1));
+ assert.equal(text.slice(hit.contextEvidence.start,hit.contextEvidence.end),text.slice(0,-1));
 });

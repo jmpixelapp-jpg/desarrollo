@@ -180,7 +180,7 @@ test("el motor propio de oración separa CJK sin requerir espacios", () => {
   const cases = [
     { tag: "zh-Hans", text: "第一句。第二句！第三句？" },
     { tag: "ja-JP", text: "最初の文。次の文！最後の文？" },
-    { tag: "th-TH", text: "ประโยคแรก。ประโยคที่สอง！ประโยคสุดท้าย？" }
+    { tag: "th-TH", text: "ประโยคแรก.ประโยคที่สอง!ประโยคสุดท้าย?" }
   ];
   for (const sample of cases) {
     const result = segmentLanguageText(base({

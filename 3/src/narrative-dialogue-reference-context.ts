@@ -83,7 +83,7 @@ export function compareDialogueSpeakerWithPronounCandidates(input: {
       const pronoun = reference.pronounEvidence;
       if (pronoun.start < candidate.utteranceEvidence.start ||
           pronoun.end > candidate.utteranceEvidence.end) continue;
-      const antecedents = Object.freeze(reference.candidates.map(item => item.entityId));
+      const antecedents = Object.freeze(reference.candidates.map((item: NarrativePronounReference["candidates"][number]) => item.entityId));
       const agrees = antecedents.includes(candidate.speakerEntityId);
       const ambiguous = reference.candidateStatus !== "single-candidate" ||
         candidate.status === "ambiguous" || candidate.sourceMentionStatus === "ambiguous";

@@ -13,7 +13,7 @@ Fecha: 2026-12-03. Área: `3/` — COMPRENSIÓN-30.
 5. concordancia de participante;
 6. par de operadores.
 
-Para cada proposición expone canales anotados/no anotados, canales pendientes, número de elementos, IDs de relaciones y spans de evidencia deduplicados. A nivel documental informa cobertura por canal y distingue proposiciones con todos los canales, parte de ellos o ninguno.
+Para cada proposición expone canales anotados/no anotados, canales pendientes, número de elementos, IDs de relaciones y spans de evidencia deduplicados. A nivel documental informa cobertura por canal y distingue proposiciones con todos los canales, parte de ellos o ninguno. Añade un resumen de procedencia que mantiene separados los conteos sintéticos y humanos para menciones de entidad y participantes de evento; no los suma como si tuvieran el mismo estatus probatorio.
 
 ## Decisiones de seguridad interpretativa
 
@@ -21,6 +21,6 @@ La ausencia de anotación no equivale a ausencia del fenómeno. Los canales tamp
 
 ## Pruebas
 
-Siete pruebas cubren ausencia de anotación, métricas por canal, tres niveles de cobertura, deduplicación de spans, orden de IDs, rechazo de proposiciones duplicadas y ledger vacío.
+Nueve pruebas cubren ausencia de anotación, métricas por canal, tres niveles de cobertura, deduplicación de spans, orden de IDs, rechazo de proposiciones duplicadas, ledger vacío y separación/validación de contadores de procedencia.
 
 Ejecutar en `3/` con Node.js >=22.13.0: `npm run typecheck` y `npm test`. No declarar PASS hasta que CI confirme el HEAD de la rama.

@@ -1468,3 +1468,43 @@ test("RUNTIME-30 publica riesgos LRO/RLO del bloque RTL sin afirmar UBA visual",
   assert.equal(result.document.text, text);
   assert.equal(result.source.reconstructionExact, true);
 });
+
+
+test("RUNTIME-30 public API decodes a stable snapshot, not caller-overridden subarray bytes", () => {
+  const text = "The source bytes remain authoritative.";
+  const bytes = new TextEncoder().encode(text);
+  Object.defineProperty(bytes, "subarray", {
+    value: () => new TextEncoder().encode("The forged bytes replace the source.")
+  });
+  const result = processLanguageDocument({
+    projectId: "runtime-byte-snapshot",
+    documentId: "authoritative-source",
+    revision: 1,
+    fileName: "source.txt",
+    bytes,
+    languageTag: "en"
+  });
+  assert.equal(result.status, "complete", result.error?.message);
+  assert.equal(result.document.text, text);
+  assert.equal(result.source.reconstructionExact, true);
+  for (const granularity of ["grapheme", "word", "sentence"]) {
+    assert.equal(result.segmentation[granularity].segments.map(piece => piece.text).join(""), text);
+  }
+});
+
+test("RUNTIME-30 public API enforces source byte limits against the intrinsic view length", () => {
+  const bytes = new TextEncoder().encode("over budget");
+  Object.defineProperty(bytes, "byteLength", { value: 1 });
+  const result = processLanguageDocument({
+    projectId: "runtime-byte-budget",
+    documentId: "oversized-source",
+    revision: 1,
+    fileName: "source.txt",
+    bytes,
+    languageTag: "en",
+    limits: { maxBytes: 2 }
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.stage, "reader");
+  assert.equal(result.error.code, "source-byte-budget-exceeded");
+});

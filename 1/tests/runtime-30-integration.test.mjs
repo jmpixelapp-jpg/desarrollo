@@ -290,7 +290,7 @@ for (const sample of edgeSamples) {
         granularity,
         languageTag: sample.tag
       });
-      assert.equal(result.status, "complete", sample.tag + ": " + granularity);
+      assert.equal(result.status, expectedSegmentationStatus(sample.tag, granularity), sample.tag + ": " + granularity);
       assert.equal(result.segments.map((part) => part.text).join(""), sample.text,
         sample.tag + ": reconstrucción " + granularity);
       assert.equal(result.coverage.uncoveredTextUnitsUtf16, 0);

@@ -116,3 +116,12 @@ El artefacto nuevo `own-language-sample-analysis` (`15702781983`) fue descargado
 - La corrección de perfecto inglés reduce los candidatos predicativos de 30 a 28 y evita contar `had` como predicado separado en `had stopped` y `had used`; la oración con dos cláusulas sigue marcada como ambigua cuando corresponde.
 
 **Resultado de cierre de esta tanda:** CI técnica aprobada para el commit citado y artefacto reproducible inspeccionado. No implica comprensión empírica validada: las 90 muestras siguen siendo borradores sintéticos sin revisión humana ni anotación gold. El soporte interpretativo sigue limitado a reglas iniciales en cuatro idiomas; no se declara cobertura de comprensión en 30 idiomas.
+
+
+## Tercera tanda de implementación — 2026-12-03
+
+Se amplió el inventario francés con candidatos modales de `pouvoir` y `devoir` (formas presentes, imperfecto y condicional enumeradas) y un inventario inicial explícito de infinitivos. La regla conserva lecturas alternativas —posibilidad/permiso u obligación/inferencia— sin escoger una fuerza modal. Se añadieron pruebas para `peut venir`, `pourraient travailler`, `doit partir`, `devraient répondre` y la combinación negativa `ne peut pas venir`.
+
+- Versión del intérprete: `0.14.0`.
+- Cobertura declarada: se añade detección inicial de candidatos modales franceses; no se afirma comprensión general del francés ni resolución de alcance.
+- Pendiente de esta tanda: ejecución de build, pruebas unitarias, integración y análisis actualizado de muestras en CI. Los resultados anteriores no se reutilizan como validación de este cambio.

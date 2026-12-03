@@ -48,3 +48,14 @@ test("emits unique candidate identifiers for each occurrence and preserves cross
  const ambiguous=scanMultilingualConnectiveCandidates(snap("en","I know that you came."));
  assert.ok(ambiguous.candidates.some(candidate=>candidate.kind==="complement"));
 });
+
+
+test("replaces malformed Japanese and placeholder Chinese lexicon entries with usable surface forms",()=>{
+ const zh=snap("zh","在会议之后，他回家。");
+ const zhReport=scanMultilingualConnectiveCandidates(zh);
+ assert.ok(zhReport.candidates.some(candidate=>candidate.lexeme==="之后"&&candidate.kind==="temporal"));
+ const ja=snap("ja","雨にもかかわらず、彼は出発した。");
+ const jaReport=scanMultilingualConnectiveCandidates(ja);
+ assert.ok(jaReport.candidates.some(candidate=>candidate.lexeme==="にもかかわらず"&&candidate.kind==="concessive"));
+ assert.ok(!jaReport.candidates.some(candidate=>candidate.lexeme==="\u0644\u0631\u063a\u0645"));
+});

@@ -1,22 +1,25 @@
-# DATA-114 — cola de revisión CJK con evidencia por tag — EN DESARROLLO (3 de diciembre de 2026)
+# DATA-114 — cola de revisión CJK con evidencia por tag — INTEGRADO (3 de diciembre de 2026)
 
-## Entrega propuesta en rama aislada
-- Rama: `area2/data114-cjk-review-by-tag`.
-- Minero: añade `byTag` a los tres agregados `languages` históricos, usando el `variantTag` validado contra el registry 30/97.
-- Evidencia: train/holdout a nivel de documento y de candidato, con los mismos buckets deterministas por `documentId`; canales de límites exactos e ICU conservados por separado.
-- Cola: `build-cjk-residual-review-queue.mjs` publica `byTag`, preserva estados de revisión manual y verifica documentos por tag, por idioma y globales.
-- Pruebas: 13 tags/415 documentos; misma superficie en `zh-Hans` y `zh-Hant` con evidencia independiente; privacidad, offsets, filtros y prohibición de inserción automática.
-- Estado: código y regresiones escritos; CI y revisión pendientes.
+## Entrega integrada en main
+- PR #113 fusionada: commit `be26e85ad022cd92d4b40ded335a1d35cf654001`; PR #112 cerrada como propuesta sustituida.
+- El minero conserva `languages` y añade `byTag` para los 13 tags CJK del catálogo.
+- La cola mantiene candidatos y evidencia train/holdout por tag, canales n-grama e ICU independientes y estados `pending-native-linguistic-review`.
+- Se verificó que los 13 tags suman 415 documentos y que los subtotales concilian con zh 283, ja 66 y th 66.
 
-## Criterios de aceptación
-- `byTag` incluye 13 tags CJK; suma 415 documentos y subtotales exactos por idioma: zh 283, ja 66, th 66.
-- Cada tag concilia `trainDocuments + holdoutDocuments + partialDocuments = documents`.
-- Cada evidencia candidata se conserva en el tag de origen; no se mezclan variantes aunque compartan superficie.
-- La cola no incluye texto completo, pasajes, IDs, rutas ni hashes.
-- `approvedLexiconInsertions = 0`; no modificar lexicones ni puertas G-DATA-30/G-EXTRACT-30.
+## Resultado real de elegibilidad
+- Agregado por idioma: 43 candidatos n-grama y 179 ICU whole-word.
+- Umbrales aplicados por tag: 16 menciones elegibles n-grama y 21 ICU whole-word, sumadas por tag/canal. No son candidatos únicos combinados.
+- Per-tag: `ja` 0/0, `ja-JP` 4/4, `th` 10/8, `th-TH` 2/0, `zh` 0/4, `zh-CN` 0/1, `zh-Hans` 0/1, `zh-Hans-CN` 0/2, `zh-Hant` 0/0, `zh-Hant-HK` 0/0, `zh-Hant-TW` 0/0, `zh-HK` 0/1, `zh-TW` 0/0 (n-grama/ICU).
+- La diferencia entre agregación por idioma y por tag demuestra que parte de la recurrencia solo alcanza umbrales al mezclar variantes; no debe atribuirse a cada locale.
 
----
----
+## Validación
+- Área 2→3 #47160757751: `success`; Área 2 1.143/1.143; Área 3 2.303/2.303; integración 16/16.
+- Transversal #47160757639: `success`; Área 1 1.965/1.965; Área 2 1.143/1.143; Área 3 2.303/2.303; integración 23/23.
+- Informe persistido: `reports/data114-cjk-candidate-review-by-tag-ci.json`.
+
+## Límites
+No se inserta léxico automáticamente; candidatos aprobados = 0. Toda superficie queda pendiente de revisión nativa. Los textos originales son asistidos por IA, no humanos certificados ni gold. No cambian DATA-30 ni G-DATA-30/G-EXTRACT-30.
+
 ---
 # DATA-112 — métricas por tag para auditoría de adquisición (3 de diciembre de 2026)
 

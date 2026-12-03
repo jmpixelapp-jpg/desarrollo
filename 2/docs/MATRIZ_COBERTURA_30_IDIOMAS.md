@@ -1,3 +1,12 @@
+## DATA-91 — estado de adquisición japonesa (2026-12-02)
+
+- 40 escritos propios japoneses (`ja`, `ja-JP`), split 29 train / 11 holdout; ocho candidatos añadidos al léxico provisional.
+- `source-text-units.ts` 0.6.8; pruebas de spans, no invención de unidades desconocidas y DAG validadas.
+- `ja`: 2.943/4.936 grafemas desconocidos (596,23/1.000), 1.045 tramos; baseline DATA-90 3.193 y 1.056.
+- CI success [47003171217](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47003171217) / [47003171281](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47003171281), 1.940/1.940 documentos completos, Área 2 1.073/1.073, integración 16/16.
+- Corpus asistido por IA, no gold; no se afirma especialización regional ni se elevan puertas.
+
+---
 ## DATA-89 — estado de adquisición china (2026-12-02)
 
 - Corpus: 180 escritos chinos en nueve tags; split 148 train / 32 holdout determinista.

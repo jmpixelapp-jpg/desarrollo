@@ -32,10 +32,10 @@ test("audits all 30 synthetic language samples and abstains outside implemented 
     assert.equal(surface.data.declaredLanguage,row.languageCode,row.sampleId);
     assert.ok(surface.data.letterCount>0,row.sampleId);
     const snapshot={projectId:"motor-literario-48h-delivery",documentId:row.sampleId,revision:1,language:row.languageCode,sourceFormat:"txt",text:row.text};
-    if(row.languageCode==="en"||row.languageCode==="es"||row.languageCode==="pt"){
+    if(row.languageCode==="en"||row.languageCode==="es"||row.languageCode==="pt"||row.languageCode==="fr"){
       const interpretation=interpretMultilingualText(snapshot);
       assert.equal(interpretation.language,row.languageCode,row.sampleId);
-      assert.equal(interpretation.coverage,"initial-english-spanish-portuguese-proposition-candidates-with-negation-and-modality-links");
+      assert.equal(interpretation.coverage,"initial-english-spanish-portuguese-and-french-proposition-candidates-with-french-ne-pas-negation");
     }else assert.throws(()=>interpretMultilingualText(snapshot),/solo admite inglés \(en\), español \(es\) y portugués \(pt\)/u,row.sampleId);
     assert.ok(result.data.wordCount > 0, row.sampleId);
     byLanguage.set(row.languageCode, (byLanguage.get(row.languageCode) ?? 0) + 1);

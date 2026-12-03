@@ -70,3 +70,8 @@ Se reclasificó el conector inglés `so that` como candidato de propósito, en l
 ### Pruebas no vacuas para límites morfológicos
 
 Se reforzaron las pruebas coreanas y turcas: ya no basta con comprobar que ningún lexema comienza por guion (condición que siempre sería cierta para las formas actualmente almacenadas). Ahora se verifica que ejemplos con sufijos ligados no produzcan candidatos independientes. Se añadió además una aserción de unicidad para una aparición causal inglesa sin ambigüedad de categoría. Esto comprueba el comportamiento del escáner actual, no la cobertura de morfología aglutinante.
+
+
+### Conservación de homógrafos ingleses y ambigüedad entre categorías
+
+Se retiró una heurística local que asignaba la forma inglesa `that` a relativa o complementante según una lista pequeña de verbos cercanos. Esa ventana no basta para analizar estructura sintáctica y podía ocultar una lectura válida. Ahora se conservan ambas categorías candidatas en cada aparición, con estado léxico no resuelto. Se añadieron regresiones para `that`, español `que`, portugués `se` y francés `donc`, cuyas funciones pueden solaparse según construcción y contexto. El escáner no escoge una lectura ni afirma relación entre cláusulas.

@@ -15,7 +15,7 @@ const AREA2_DIRECTORY = resolve(REPOSITORY_ROOT, "2");
 const CORPUS_DIRECTORY = resolve(AREA2_DIRECTORY, "data/original-written-corpus-30");
 const MANIFEST_PATH = resolve(CORPUS_DIRECTORY, "registry.json");
 const VARIANT_REGISTRY_PATH = resolve(REPOSITORY_ROOT, "2/data/source-corpus-intake/target-registry.json");
-const SUPPORTED = new Set(["en", "es", "pt", "fr", "de", "it", "nl"]);
+const SUPPORTED = new Set(["en", "es", "pt", "fr", "de", "it", "nl", "sv"]);
 const LANGUAGE_CODES = Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
   "tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"

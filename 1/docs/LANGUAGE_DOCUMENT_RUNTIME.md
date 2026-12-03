@@ -348,3 +348,8 @@ Código de prueba: commit 966686f86294787bcf39f378196c76ae36d6a87d.
 - Se comprueban también spans UTF-16 exactos y que la salida no se transforme en asignación oficial.
 
 Límite: los marcadores de test salen del catálogo que usa el propio selector; son fixtures sintéticos de contrato, no evaluación independiente. No miden precisión/recall, no calibran un detector ni autorizan asignación automática. La evaluación nativa y gold por variante sigue pendiente. En esta ejecución no se descargó corpus Tatoeba/Common Voice (pasos live omitidos).
+
+
+### Abstención en texto mixto y escrituras compartidas
+
+Se añaden dos regresiones negativas para el selector: (1) un único bloque con marcadores equilibrados de inglés y español debe abstenerse por separación insuficiente; (2) texto árabe con escritura compatible entre árabe/persa/urdu y señales léxicas débiles debe abstenerse por evidencia insuficiente. Ambos casos mantienen language = und y no producen candidato provisional. Son controles sintéticos de ambigüedad, no una medición de detección de idioma mixto en documentos naturales.

@@ -484,3 +484,10 @@ La evidencia CI valida compatibilidad técnica en el HEAD de main indicado. No e
 - Los 30 fixtures sintéticos seleccionan el idioma de marcador esperado con la separación mínima. En todos, idioma oficial = und, revisión independiente obligatoria, sin detección de variantes y offsets UTF-16 literales.
 - Límite explícito: el test usa marcadores curados por el mismo motor y no es gold ni evaluación lingüística independiente. No hay autorización para asignación automática.
 - Pasos live de Tatoeba/Common Voice omitidos; no hay nueva importación externa en esta ejecución.
+
+
+## Abstención en ambigüedad y escritura compartida — 3 de diciembre de 2026
+
+- Añadida regresión de bloque mixto inglés/español con marcadores equilibrados: el selector debe abstenerse por insufficient-separation.
+- Añadida regresión árabe/persa/urdu con escritura compartida y dos marcadores débiles: debe abstenerse por insufficient-marker-evidence.
+- Ambos casos exigen candidato nulo y language.tag = und. Casos sintéticos de seguridad conservadora; no validan mezcla de idiomas en corpus naturales.

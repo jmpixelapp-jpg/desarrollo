@@ -179,3 +179,40 @@ test("selects reviewable provisional candidates in controlled lexical fixtures f
     }
   }
 });
+
+
+test("abstains on a mixed English-Spanish block with balanced lexical markers", () => {
+  const english = "although because however therefore";
+  const spanish = "aunque mientras siempre nunca";
+  const text = Array.from({ length: 7 }, () => english + " " + spanish).join(". ");
+  const evidenceResult = collectLanguageEvidenceCandidates(makeInput(text));
+  assert.equal(evidenceResult.status, "complete");
+  assert.ok(evidenceResult.candidates.some(item => item.baseLanguage === "en"));
+  assert.ok(evidenceResult.candidates.some(item => item.baseLanguage === "es"));
+
+  const selection = selectProvisionalLanguageCandidate({ evidenceResult });
+  assert.equal(selection.status, "abstained");
+  assert.equal(selection.abstentionReason, "insufficient-separation");
+  assert.equal(selection.provisionalCandidate, null);
+  assert.equal(selection.language.tag, "und");
+  assert.equal(selection.language.status, "undetermined");
+});
+
+test("abstains on Arabic-script text with shared Arabic-Persian-Urdu compatibility and weak lexical evidence", () => {
+  const phrase = "هذا النص واضح في المنزل";
+  const text = Array.from({ length: 7 }, () => phrase).join(" ");
+  const evidenceResult = collectLanguageEvidenceCandidates(makeInput(text));
+  assert.equal(evidenceResult.status, "complete");
+  const compatible = evidenceResult.candidates
+    .filter(item => item.scriptCompatible)
+    .map(item => item.baseLanguage);
+  assert.ok(compatible.includes("ar"));
+  assert.ok(compatible.includes("fa"));
+  assert.ok(compatible.includes("ur"));
+
+  const selection = selectProvisionalLanguageCandidate({ evidenceResult });
+  assert.equal(selection.status, "abstained");
+  assert.equal(selection.abstentionReason, "insufficient-marker-evidence");
+  assert.equal(selection.provisionalCandidate, null);
+  assert.equal(selection.language.tag, "und");
+});

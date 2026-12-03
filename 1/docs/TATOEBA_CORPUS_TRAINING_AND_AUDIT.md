@@ -214,3 +214,17 @@ Cuando el propietario haya descargado personalmente desde Mozilla Data Collectiv
 Paquetes oficiales del release 27.0: [Tamil](https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf) y [Urdu](https://mozilladatacollective.com/datasets/cmu5x1w3400cyo107st8cgsoq). Antes de importar, comprobar en la ficha del paquete el locale exacto, release y licencia CC0-1.0. La importación está limitada a `train`; descarta IDs de hablante, rutas de clips y columnas demográficas, no procesa audio y no incluye `dev` ni `test`. No se deben republicar ni subir a Git el archivo descargado, TSV, corpus importado o recibos privados.
 
 La ejecución local es la que produce persistencia en el almacenamiento privado del propietario. Los datos de runner de GitHub Actions son temporales y no sustituyen esa copia local. La adquisición y preparación tampoco constituyen revisión lingüística humana ni aceptación gold; los perfiles generados siguen siendo estadísticos de n-gramas, no un LLM.
+
+### Resultado del ensayo Tatoeba dirigido — 2026-12-03
+
+La ejecución en vivo de GitHub Actions [#47051331615](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47051331615) ejecutó la adquisición real para `ta,ur`, con límite de 4.000 por idioma:
+
+| Idioma | Registros aceptados |
+|---|---:|
+| Tamil (`ta`) | 574 |
+| Urdu (`ur`) | 2.840 |
+| **Total** | **3.414** |
+
+No hubo errores de API ni registros descartados por los filtros de esa captura. La auditoría terminó `pass-with-coverage-gaps` con cero incidencias; el manifiesto quedó `ready-with-coverage-gaps`, porque esta ejecución deliberadamente cubrió solo dos de los 30 idiomas. El lector verificó los 3.414 registros y sus bytes. El entrenador de perfiles Unicode confirmó 3.414 registros, cobertura solicitada 2/2 y un SHA-256 de perfil; `neuralModelTrained=false`.
+
+Esta ejecución es evidencia de disponibilidad real de Tatoeba y de que el flujo focalizado completa adquisición, auditoría, manifiesto, lectura y perfil. **No es una copia persistente del corpus**: archivos, manifiesto y perfil se conservaron solo en el almacenamiento temporal del runner, no se subieron como artefactos ni se escribieron en el repositorio. Tampoco incorpora Common Voice: sus paquetes siguen necesitando descarga local verificada por el propietario.

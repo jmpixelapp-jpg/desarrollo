@@ -128,7 +128,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
      ...(interveningNegation?{negationEvidence:evidence(snapshot,interveningNegation.start,interveningNegation.end)}:{}),
      force:"unresolved",candidateReadings:Object.freeze([...modalReadings]),status:"supported",
      ruleId:"MODAL_AUXILIARY_PLUS_INFINITIVE_V1",
-     explanation:"Se reconoce una construcción modal formada por un auxiliar modal y un infinitivo inmediato. La presencia de modalidad está apoyada por la regla; la fuerza exacta permanece sin resolver.",
+     explanation:"Se reconoce una construcción modal formada por un auxiliar modal y un infinitivo enumerado, inmediato o separado por una única pista negativa admitida. La fuerza exacta permanece sin resolver.",
      limitations:Object.freeze(["La regla reconoce solo puede/debe y pode/deve seguidos inmediatamente por infinitivos enumerados, o separados de ellos por una única pista negativa enumerada.",
       "Puede expresa posibilidad o permiso; debe puede expresar obligación o inferencia. La lectura concreta no se decide sin contexto.",
       "No se determina alcance de negación sobre el auxiliar o el infinitivo, ni sujeto, agente, paciente, tiempo o aspecto."])}));
@@ -145,8 +145,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
     const simpleNo=current.value===(language==="es"?"no":"não");
     ruleId=simpleNo?"NEGATION_PREVERBAL_NO_V1":"NEGATION_PREVERBAL_ADVERB_V1";
     explanation=simpleNo?"La forma negativa aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial del idioma; se interpreta la polaridad de ese predicado como negativa.":"Un adverbio negativo enumerado aparece inmediatamente antes de una forma verbal finita incluida en el inventario inicial; se informa polaridad negativa candidata para ese predicado, sin inferir alcance sobre otros constituyentes.";
-  
-   else {
+    }else{
     const previous=tokens[i-1];
     if(previous&&MODAL[language][previous.value]&&next&&INFINITIVES[language].has(next.value)){
      predicateEvidence=evidence(snapshot,next.start,next.end);status="supported";polarity="negative";
@@ -156,7 +155,7 @@ export function interpretMultilingualText(snapshot:DocumentSnapshot):Multilingua
    }
    findings.push(Object.freeze({id:language+":"+current.start+":"+current.end,sentenceEvidence:evidence(snapshot,sentence.start,sentence.end),
     negationEvidence:evidence(snapshot,current.start,current.end),...(predicateEvidence?{predicateEvidence}:{}),language,polarity,status,ruleId,explanation,
-    limitations:Object.freeze(["Regla inicial limitada a no/não y a nunca/jamás/jamais inmediatamente antes de una forma verbal finita enumerada.",
+    limitations:Object.freeze(["Regla inicial limitada a no/não y a nunca/jamás/jamais ante una forma verbal finita enumerada o entre un auxiliar modal reconocido y un infinitivo enumerado.",
      "No determina sujeto, agente, paciente, objeto, tiempo, aspecto, modalidad, verdad ni alcance sobre complementos.",
      "No resuelve negación discontinua, concordancia negativa, doble negación, clíticos, coordinación, subordinación ni usos metalingüísticos.",
      "Las formas verbales son una lista inicial; la ausencia de coincidencia no demuestra ausencia de predicado."])}));

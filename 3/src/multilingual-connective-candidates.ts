@@ -51,7 +51,6 @@ export function scanMultilingualConnectiveCandidates(snapshot:DocumentSnapshot):
  const candidates:ConnectiveCandidate[]=[];let lexiconForms=0;
  for(const entry of entries)for(const form of new Set(entry.forms)){lexiconForms++;const boundary=snapshot.language==="zh"||snapshot.language==="ja"||snapshot.language==="th"?"":"(?<![\\p{L}\\p{N}_])";const trailing=snapshot.language==="zh"||snapshot.language==="ja"||snapshot.language==="th"?"":"(?![\\p{L}\\p{N}_])";const re=new RegExp(boundary+"("+patternFor(form)+")"+trailing,"giu");let match:RegExpExecArray|null;
   while((match=re.exec(snapshot.text))!==null){const start=match.index+match[0].indexOf(match[1]!);const end=start+match[1]!.length;
-   if(snapshot.language==="en"&&form==="that"){const prefix=snapshot.text.slice(Math.max(0,start-32),start);const complementContext=/\b(?:know|think|say|believe|hope|hear|claim|assume|understand)\s*$/iu.test(prefix);if((entry.kind==="relative"&&complementContext)||(entry.kind==="complement"&&!complementContext))continue;}
    const leftStart=Math.max(0,start-40),rightEnd=Math.min(snapshot.text.length,end+40);
    candidates.push(Object.freeze({candidateId:snapshot.language+":"+start+":"+end+":"+entry.kind,language:snapshot.language as SupportedLanguage,kind:entry.kind,lexeme:snapshot.text.slice(start,end),evidence:evidence(snapshot,start,end),leftContext:evidence(snapshot,leftStart,start),rightContext:evidence(snapshot,end,rightEnd),status:"lexical-candidate-not-clause-relation"}));
   }
@@ -65,5 +64,5 @@ export function scanMultilingualConnectiveCandidates(snapshot:DocumentSnapshot):
  "No se extraen predicados, argumentos, proposiciones ni dependencias sintácticas; no se asigna alcance ni se resuelve ambigüedad.",
  "Los offsets son UTF-16 y toda evidencia se extrae literalmente del snapshot original.",
  "La presencia de entradas para 30 códigos no constituye validación lingüística ni comprensión autónoma en esos idiomas.",
- "La etiqueta inglesa de that usa una heurística local limitada para evitar duplicar la misma mención entre relativa y complementante; sigue siendo un candidato léxico revisable."])});
+ "La forma inglesa that se conserva en sus categorías relativa y complementante cuando coincide; la desambiguación requiere estructura sintáctica y no se decide por una ventana léxica local."])});
 }

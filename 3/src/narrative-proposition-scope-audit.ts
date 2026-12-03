@@ -69,6 +69,7 @@ export function auditNarrativePropositionScopes(input:{
   if(a.language!==s.language)throw new RangeError("El idioma de la anotación no coincide con el snapshot.");
   validateEvidence(e,s,"propositionEvidence");validateEvidence(a.scopeEvidence,s,"scopeEvidence");
   if(!sameDocument(e,a.scopeEvidence))throw new RangeError("La proposición y su alcance deben pertenecer al mismo snapshot.");
+  if(!overlap(e,a.scopeEvidence))throw new RangeError("El alcance anotado debe solaparse con la evidencia de la proposición.");
   const cues=a.cues.map((c:PropositionCueAnnotation)=>{
    if(!c||!validId(c.cueId)||cueIds.has(c.cueId)||!["negation","possibility","necessity","desire","obligation","condition","reporting","evidential"].includes(c.kind))
     throw new TypeError("Operador o pista lingüística inválida o duplicada.");

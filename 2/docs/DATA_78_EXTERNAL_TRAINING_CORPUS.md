@@ -34,7 +34,7 @@ npm --prefix 2 run prepare:external-training-corpus -- --format common-corpus-js
 Descargar, preparar y entrenar el export CC0 directamente:
 
 ```bash
-npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28
+npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version latest
 ```
 
 Entrenar perfiles desde el JSONL privado preparado:
@@ -79,3 +79,12 @@ El escáner recorre directorios sin seguir enlaces simbólicos, toma solo `valid
 ## DATA-78.2 — CI del importador Common Voice multiidioma
 
 CI Área 2→3 [46874863456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874863456), SHA `f93e095a18eff1bb10301854a1b25fcdcc6386c5`: success. Typecheck/build Área 2/3; Área 2 **1.051/1.051 pass**; QA 30/97 success; Área 3 **2.243/2.243 pass**; integración 2→3 **16/16 pass**. La suite valida scanner multi-locale, filtro de locale desconocido y deduplicación independiente por tag. No se declara descarga/entrenamiento con corpus real; requiere colocar los paquetes oficiales CC0 en la carpeta local indicada.
+
+
+## DATA-102 — fijación verificable de versión del export CC0
+
+La descarga ya no acepta una etiqueta de versión sin contrastarla con el índice oficial. Lee `https://downloads.tatoeba.org/exports/`, exige exactamente una entrada `sentences_CC0.csv`, obtiene su fecha y byteLength, comprueba los bytes recibidos y vuelve a leer el índice tras la transferencia. `--dataset-version latest` adopta la fecha real observada; una versión fechada solo se acepta si coincide con el archivo que sirve el host.
+
+El informe privado incluye tamaño esperado y recibido, hora de la fila del índice, `Last-Modified`, `ETag`, SHA-256 y cobertura fuente demostrada para los 30 idiomas/97 tags. Las variantes regionales solo se cuentan cuando existe un tag exacto y explícito; no se heredan del idioma base.
+
+En la consulta oficial del 2026-12-03, el índice mostraba `28-Nov-2026 06:13` y 41.873.338 bytes para `sentences_CC0.csv`. Es un dato de publicación, no una descarga ejecutada por esta sesión. Los datos importados y el modelo siguen siendo locales en `2/.private-training-corpus/`; no se incluyen en Git. Ficha detallada: [DATA-102](DATA_102_TATOEBA_CC0_RELEASE_VERIFICATION.md).

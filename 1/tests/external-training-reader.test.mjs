@@ -51,6 +51,8 @@ function createCommonVoiceRecord() {
     recordId: "common-voice-27:pt:" + "a".repeat(24),
     source: "mozilla-common-voice",
     sourceDataset: "Common Voice Scripted Speech",
+    sourceDatasetId: "cmu5wui2w00e8nq07idithpm6",
+    sourceDatasetUrl: "https://mozilladatacollective.com/datasets/cmu5wui2w00e8nq07idithpm6",
     sourceRelease: "27.0",
     languageBase: "pt",
     sourceLocale: "pt",
@@ -129,7 +131,10 @@ async function makeFixture() {
         sourceRecordSchema: "external-training-record/1.0.0",
         release: "27.0",
         languageBase: "pt",
+        locale: "pt",
         sourceLanguageCode: "por",
+        sourceDatasetId: "cmu5wui2w00e8nq07idithpm6",
+        sourceDatasetUrl: "https://mozilladatacollective.com/datasets/cmu5wui2w00e8nq07idithpm6",
         locale: "pt",
         licenses: ["CC0-1.0"],
         split: "train",
@@ -221,6 +226,44 @@ test("rechaza rutas del manifiesto que escapan del directorio privado de adquisi
     await assert.rejects(
       inspectExternalTrainingManifest({ manifestPath: fixture.manifestPath }),
       (error) => error.code === "ENOENT" || error.code === "path-outside-acquired-root"
+    );
+  } finally {
+    await rm(fixture.root, { recursive: true, force: true });
+  }
+});
+
+
+test("rechaza IDs Common Voice ajenos al idioma/locale en el manifiesto", async () => {
+  const fixture = await makeFixture();
+  try {
+    fixture.manifest.files[1].sourceDatasetId = "cmu5x7cbc00dqo1071wdidlpf";
+    fixture.manifest.files[1].sourceDatasetUrl =
+      "https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf";
+    await writeFile(fixture.manifestPath, JSON.stringify(fixture.manifest, null, 2) + "\n", "utf8");
+    await assert.rejects(
+      inspectExternalTrainingManifest({ manifestPath: fixture.manifestPath }),
+      (error) => error.code === "common-voice-package-id-mismatch"
+    );
+  } finally {
+    await rm(fixture.root, { recursive: true, force: true });
+  }
+});
+
+test("rechaza IDs Common Voice del registro que difieren del manifiesto aunque el SHA del JSONL se regenere", async () => {
+  const fixture = await makeFixture();
+  try {
+    const record = createCommonVoiceRecord();
+    record.sourceDatasetId = "cmu5x7cbc00dqo1071wdidlpf";
+    record.sourceDatasetUrl = "https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf";
+    const content = JSON.stringify(record) + "\n";
+    await writeFile(fixture.cvFilePath, content, "utf8");
+    fixture.manifest.files[1].fileSha256 = sha(content);
+    await writeFile(fixture.manifestPath, JSON.stringify(fixture.manifest, null, 2) + "\n", "utf8");
+    const iterator = iterateExternalTrainingRecords({ manifestPath: fixture.manifestPath });
+    assert.equal((await iterator.next()).done, false);
+    await assert.rejects(
+      iterator.next(),
+      (error) => error.code === "common-voice-record-contract"
     );
   } finally {
     await rm(fixture.root, { recursive: true, force: true });

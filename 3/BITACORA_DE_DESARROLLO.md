@@ -1845,3 +1845,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Ambos módulos usan comparación ordinal explícita para sus claves de orden, en vez de depender de la configuración regional del entorno. Las procedencias combinadas se deduplican y ordenan canónicamente.
 - Se agregaron regresiones de permutación de entradas para comprobar que las concordancias y los enlaces resultantes conservan el mismo orden y la misma procedencia.
 - Pruebas incorporadas, no ejecutadas localmente. Estas garantías mejoran reproducibilidad de informes; no demuestran que las anotaciones sintácticas o semánticas sean correctas.
+
+
+## 2026-12-03 — orden canónico en auditoría de dependencias e integración proposicional
+
+- La revisión de dos módulos adicionales detectó que los hallazgos de relaciones sintácticas y las proposiciones integradas conservaban el orden accidental de sus anotaciones de entrada.
+- Se añadió orden ordinal explícito de hallazgos por `propositionId`, `participantId` y `relationId`; las proposiciones integradas ahora se ordenan por `propositionId`.
+- Se añadieron pruebas de permutación que comparan los informes completos para las mismas anotaciones en distinto orden.
+- Pruebas añadidas, no ejecutadas localmente. El cambio mejora reproducibilidad y no convierte las anotaciones explícitas en análisis lingüístico automático ni en evidencia humana validada.

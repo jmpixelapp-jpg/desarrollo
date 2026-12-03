@@ -365,3 +365,8 @@ El lanzador Windows admite TSV train locales para Tamil (`ta`) y Urdu (`ur`) de 
 ## DATA-160 — ampliar corpus local sin volver a adquirir Tatoeba
 
 El lanzador ahora admite `-ReuseExistingTatoeba`: exige auditoría completa del último lote privado (30/30, sin errores/parciales) y compara los SHA-256 antes de regenerar manifiesto/perfil; no consulta la red ni borra el corpus. Úsalo junto con los TSV Common Voice locales. [Guía DATA-153](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md).
+
+
+## DATA-160 — top-up sin repetir Tatoeba
+
+`-ReuseExistingTatoeba` verifica y reutiliza la copia Tatoeba local 30/30, evita nuevas llamadas de red y reconstruye el manifiesto/perfil con Common Voice. Requiere el mismo `-OutputRoot`; `-Resume`, `-Cc0Only` y `-DryRun` son incompatibles. [Guía DATA-160](docs/DATA_160_TATOEBA_REUSE_FOR_LOCAL_TOPUPS.md).

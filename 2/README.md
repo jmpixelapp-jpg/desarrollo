@@ -108,3 +108,6 @@ DATA-78.2 CI Área 2→3 [46874863456](https://github.com/jmpixelapp-jpg/desarro
 
 
 Diagnóstico de contexto de residuos zh/ja/th: `npm --prefix 2 run report:cjk-residual-contexts`. El informe agrega recurrencia documental y tipo de contexto mediante huellas; no publica texto fuente ni IDs.
+
+
+- [DATA-101 — 97 registros originales de relevo de turno en 30 idiomas](docs/DATA_101_ORIGINAL_SHIFT_HANDOVER_RECORDS_30_LANGUAGES.md)

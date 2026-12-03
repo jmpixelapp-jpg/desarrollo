@@ -214,3 +214,8 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ## DATA-100 — notas originales de estudio de campo
 
 - [DATA-100](docs/DATA_100_ORIGINAL_FIELD_STUDY_CASE_NOTES_30_LANGUAGES.md): 97 notas en 30 idiomas y 97 tags; deduplicación acumulativa contra DATA-30 y DATA-92–DATA-99; CI pendiente.
+
+
+## DATA-101 — registros originales de relevo de turno
+
+- [DATA-101](docs/DATA_101_ORIGINAL_SHIFT_HANDOVER_RECORDS_30_LANGUAGES.md): 97 registros independientes de tres párrafos, uno por tag; deduplicación acumulativa contra 2.813 escritos anteriores.

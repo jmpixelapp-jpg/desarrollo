@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "AREA2-DATA101-ORIGINAL-SHIFT-HANDOVER-RECORDS",
+  "createdAt": "2026-12-02",
+  "languageCount": 30,
+  "documentCount": 97,
+  "baseDocumentCount": 30,
+  "regionalVariantDocumentCount": 67,
+  "variantCount": 97,
+  "documentsPerTag": 1,
+  "genreFamily": "literary-corpus",
+  "baseGenre": "original-shift-handover-record-1",
+  "regionalGenre": "original-variant-shift-handover-record-1",
+  "composition": "97 independently composed shift handover records, one for each of the 30 base languages and 67 regional tags. Each text records a concrete issue found during a handover, the checks and actions taken, and the remaining state for the next shift. Texts were composed individually for each tag without a shared translated seed.",
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "creatorReference": "assistant:openai-gpt-6",
+    "origin": "project-created",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold",
+    "productIntakeEligible": false
+  },
+  "validation": {
+    "uniqueDocumentIds": true,
+    "uniqueSourceIds": true,
+    "uniqueTexts": true,
+    "exactTagCoverage": true,
+    "threeParagraphsPerDocument": true,
+    "minimumLengthCodePoints": 150,
+    "duplicateCheckAgainstData30AndData92ToData100": true,
+    "fullAcquireSourceTextPassRequired": true,
+    "sourceTextAndSurfacesExcludedFromReport": true
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started",
+  "corpusFiles": [
+    "data/original-written-handover-supplement-30/written-handover-supplement-30-data101.jsonl"
+  ],
+  "corpusShardCount": 1
+}

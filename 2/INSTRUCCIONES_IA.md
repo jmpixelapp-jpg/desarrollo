@@ -1,3 +1,19 @@
+## PRIORIDAD ACTIVA — DATA-101 / 97 REGISTROS ORIGINALES DE RELEVO DE TURNO (2026-12-02)
+
+Se añadió un conjunto de 97 registros originales de relevo de turno, una por cada uno de los 97 tags de 30 idiomas: 30 base y 67 variantes. Cada texto contiene una incidencia concreta, comprobaciones y acciones realizadas, y el estado que recibe la siguiente persona; se compuso individualmente por tag, sin semilla traducida común.
+
+- Datos: `data/original-written-handover-supplement-30/written-handover-supplement-30-data101.jsonl`; registro: `registry.json`.
+- Preparador: `scripts/prepare-original-shift-handover-records-30.mjs`; pruebas: `tests/original-shift-handover-records-30.test.mjs`.
+- Comando: `npm run prepare:original-shift-handover-records-30`.
+- Precontrol manual: 97/97 textos únicos. Comparación exacta frente a DATA-30 y DATA-92 a DATA-100: cero duplicados en 2.813 documentos anteriores.
+- La preparación exige 97/97 adquisiciones completas mediante `acquireSourceText`, tres párrafos, mínimo de 25 puntos de código por párrafo y 150 por registro, IDs/textos únicos, procedencia sintética explícita, script/dirección coincidentes y deduplicación acumulativa contra los 2.813 escritos previos.
+- Procedencia: originales del proyecto asistidos por IA; `humanAuthored:false`, `thirdPartyContentUsed:false`, `goldStatus:not-gold`. No son escritura humana certificada ni gold.
+- Ficha: `docs/DATA_101_ORIGINAL_SHIFT_HANDOVER_RECORDS_30_LANGUAGES.md`.
+
+**Regla bloqueante:** continuar adquisición en los 30 idiomas/97 tags. No iniciar interpretación ni elevar gates hasta cumplir los criterios de adquisición.
+
+---
+
 ## PRIORIDAD ACTIVA — DATA-100 / 97 NOTAS ORIGINALES DE ESTUDIO DE CAMPO (2026-12-02)
 
 Se añadió un conjunto de 97 notas de estudio de campo, una por cada uno de los 97 tags de 30 idiomas: 30 base y 67 variantes. Cada nota presenta una pregunta concreta, un método de observación repetible y un resultado limitado por sus condiciones; los textos se compusieron individualmente por tag, sin semilla traducida común.

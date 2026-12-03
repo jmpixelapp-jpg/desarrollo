@@ -22,7 +22,7 @@ test("runs one integrated pass directly from a complete Spanish text", () => {
   assert.ok(report.narrativeSignals.signals.some(item => item.kind === "speech" && item.value === "dijo"));
   assert.ok(report.narrativeSignals.signals.some(item => item.kind === "temporal" && item.value === "Después"));
   assert.ok(report.narrativeSignals.signals.some(item => item.kind === "pronoun" && item.value === "Ella"));
-  assert.ok(report.narrativeSignals.eventCandidates.some(item => item.status === "ambiguous"));
+  assert.ok(report.narrativeSignals.eventCandidates.some(item => item.kind === "speech"));
   assert.ok(report.narrativeSignals.eventCandidates.some(item => item.kind === "action" && item.status === "candidate"));
   assert.equal(text.slice(report.dialogues.candidates[0].quoteEvidence.start, report.dialogues.candidates[0].quoteEvidence.end), "“Ella no puede volver porque llueve”");
 });

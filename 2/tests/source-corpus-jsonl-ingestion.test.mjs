@@ -421,6 +421,20 @@ test("rechaza un presupuesto inválido de marcas en la ingesta JSONL",()=>{
 });
 
 
+test("rejects control characters in source review references and timestamps", () => {
+  const text = jsonl(validRows());
+  for (const review of [
+    { status: "pending", reviewerReferences: ["reviewer\u0085invalid"], evidenceReference: "pending:review" },
+    { status: "pending", reviewerReferences: [], evidenceReference: "pending:review", reviewedAt: "2026-12-03\u0085invalid" },
+    { status: "pending", reviewerReferences: [], evidenceReference: "pending:review", adjudicationReference: "adjudication\u0090invalid" }
+  ]) {
+    assert.throws(
+      () => ingestSourceCorpusJsonlResource(makeResource(text, { review })),
+      /resource\.review\.(reviewerReferences|reviewedAt|adjudicationReference)/u
+    );
+  }
+});
+
 test("rejects C1 Unicode control characters in source corpus metadata", () => {
   const rows = validRows();
   rows[0].sourceOwnerId = "owner\u0085invalid";

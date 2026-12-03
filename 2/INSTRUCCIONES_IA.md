@@ -1,3 +1,17 @@
+# CONTINUIDAD ACTIVA — DATA-103 y DATA-78.4 (3 de diciembre de 2026)
+
+PR #95: https://github.com/jmpixelapp-jpg/desarrollo/pull/95
+Área exclusiva: 2/. La prioridad bloqueante sigue siendo la adquisición y preparación de escritos en los 30 idiomas y 97 tags; no sustituirla por interpretación narrativa.
+
+- DATA-103 incorporó 30 escritos originales, uno por cada idioma base. CI Área 2→3 #47047072306: 30/30 adquisiciones completas, 0 parciales, 0 mismatch de escritura/dirección, 30 IDs/textos únicos y deduplicación contra 2.765 documentos previos. Área 2 1.104/1.104, Área 3 2.303/2.303, integración 16/16.
+- Métricas DATA-103: 21.026 puntos de código, 20.077 grafemas, 7.058 unidades y 741 grafemas no resueltos (zh 178, ja 184, th 379). Mantener esos residuos explícitos.
+- El minero CJK ahora incluye DATA-103. Su nueva prueba exige 389 documentos CJK (265 zh, 62 ja, 62 th), partición SHA-256 documental y ninguna inserción automática. CI posterior a este cambio sigue pendiente.
+- DATA-78.4 registra Tatoeba CC0 real: 86.952 registros aceptados, 20/30 idiomas con datos, cinco perfiles auxiliares entrenados y 98,0827 % top-1 en 8.658 documentos holdout. No mezclar con DATA-30 ni corpus de producto.
+- Common Voice v27.0 es el siguiente intake auxiliar CC0, condicionado a la descarga de los archivos desde Mozilla Data Collective y al conteo efectivo de locales.
+
+Regla de honestidad: los escritos propios son asistidos por IA, no texto humano certificado ni gold. Adquisición completa no demuestra comprensión semántica ni naturalidad nativa. No elevar gates ni iniciar interpretación.
+
+---
 ## DATA-100 — evidencia CI confirmada (3 de diciembre de 2026)
 
 [Área 2→3 #47039131259](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039131259) y [transversal 1→2→3 #47039131296](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47039131296): ambos success. Área 2 1.092/1.092; Área 3 2.303/2.303; integración 2→3 16/16. Verificación de muestras base, ingesta y suites de áreas transversales también success. DATA-100 pasa 30/30 adquisición, 0 parciales. Suplemento asistido por IA, no gold ni texto humano certificado; no cambia DATA-30 ni gates.

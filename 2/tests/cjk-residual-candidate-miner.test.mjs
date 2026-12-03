@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mineCjkResidualNgramCandidates,stableDocumentBucket,isCjkNgramCandidateAllowed} from "../scripts/mine-cjk-residual-candidates.mjs";
+import {mineCjkResidualNgramCandidates,stableDocumentBucket,isCjkNgramCandidateAllowed,runCjkResidualMiner} from "../scripts/mine-cjk-residual-candidates.mjs";
 
 test("la partición documental SHA-256 es determinista",()=>{
  assert.equal(stableDocumentBucket("doc-cjk-17"),stableDocumentBucket("doc-cjk-17"));
@@ -50,4 +50,14 @@ test("aplica filtros específicos para conectores chinos, kana gramaticales y fr
  assert.equal(isCjkNgramCandidateAllowed("ja","保管"),true);
  assert.equal(isCjkNgramCandidateAllowed("th","อง"),false);
  assert.equal(isCjkNgramCandidateAllowed("th","ภาษา"),true);
+});
+
+test("el minero integra DATA-103 y suma sus tres escritos CJK sin duplicar documentos",async()=>{
+ const report=await runCjkResidualMiner({writeReport:false});
+ assert.equal(report.sourceDocumentCount,389);
+ assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl"),true);
+ assert.equal(report.languages.find(item=>item.language==="zh").documents,265);
+ assert.equal(report.languages.find(item=>item.language==="ja").documents,62);
+ assert.equal(report.languages.find(item=>item.language==="th").documents,62);
+ assert.equal(report.policy.automaticLexiconInsertion,false);
 });

@@ -255,3 +255,8 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ## DATA-99 — memorias observacionales originales
 
 - [DATA-99](docs/DATA_99_ORIGINAL_OBSERVATIONAL_MEMOIR_SUPPLEMENT_30_LANGUAGES.md): 97 memorias independientes de tres párrafos, una por tag; el preparador deduplica contra 2.619 escritos anteriores y exige adquisición íntegra.
+
+
+## DATA-106 — notas originales de estudio de campo
+
+- [DATA-106](docs/DATA_106_ORIGINAL_FIELD_STUDY_CASE_NOTES_30_LANGUAGES.md): 97 notas en 30 idiomas y 97 tags; deduplicación acumulativa contra DATA-30 y DATA-92–DATA-105 (2.959 documentos previos); adquisición completa exigida; textos asistidos por IA, no gold; interpretación aún no iniciada.

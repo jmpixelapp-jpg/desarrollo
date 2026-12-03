@@ -1021,3 +1021,19 @@ CI [Área 2→3 #47042589219](https://github.com/jmpixelapp-jpg/desarrollo/actio
 La minería procesó 386 documentos: zh 264 (219 train / 45 holdout), ja 61 (53 / 8), th 61 (42 / 19). Candidatos que superan umbrales: zh 3, ja 9, th 78. El grupo tailandés aún contiene fragmentos ortográficos; todos los candidatos se mantienen en revisión, **sin inserción automática**. Informe: `reports/data101-data102-cjk-acquisition-ci.json`.
 
 Siguiente trabajo obligatorio: revisar candidatos con evidencia contextual, mejorar la segmentación tailandesa y seguir adquiriendo escritos originales en los 30 idiomas/97 tags. No convertir frecuencias en aceptación léxica automática, no elevar gates y no iniciar interpretación.
+
+
+## DATA-106 — 97 notas originales de estudio de campo (2026-12-03)
+
+Se incorpora un conjunto de 97 notas de estudio de campo, una por cada tag de 30 idiomas: 30 base y 67 variantes. Los textos son originales del proyecto asistidos por IA, no escritos humanos certificados ni gold.
+
+- Datos: `data/original-written-field-case-supplement-30/written-field-case-supplement-30-data106.jsonl`; registro: `registry.json`.
+- Preparador: `scripts/prepare-original-field-study-case-notes-30.mjs`; pruebas: `tests/original-field-study-case-notes-30.test.mjs`.
+- Comando: `npm run prepare:original-field-study-case-notes-30`.
+- Valida 97 tags, 30 idiomas base, 67 variantes, IDs únicos, revisión positiva, tres párrafos, procedencia, script/dirección y 97 adquisiciones completas.
+- Deduplicación acumulativa contra DATA-30 y DATA-92 a DATA-105: 2.959 documentos previos; cualquier coincidencia exacta bloquea la adquisición.
+- Procedencia explícita: `humanAuthored:false`, `thirdPartyContentUsed:false`, `goldStatus:not-gold`; no eleva gates y no acredita interpretación semántica.
+
+## Diagnóstico contextual CJK ampliado hasta DATA-106
+
+`npm run report:cjk-residual-contexts` procesa el corpus base y los suplementos DATA-92 a DATA-106. El informe contiene huellas y métricas agregadas, no textos fuente ni identificadores; la recurrencia prioriza revisión, no demuestra que un residuo sea una palabra.

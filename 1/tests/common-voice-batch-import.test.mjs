@@ -296,7 +296,7 @@ test("registra importaciones parciales sin archivos del idioma fallido y permite
     assert.equal(partial.acceptedRecords, 1);
     assert.equal(partial.packages.find((item) => item.languageBase === "ta").status, "acquired");
     assert.equal(partial.packages.find((item) => item.languageBase === "ur").status, "failed");
-    assert.equal(partial.packages.find((item) => item.languageBase === "ur").failureType, "invalid-input");
+    assert.equal(partial.packages.find((item) => item.languageBase === "ur").failureType, "import-failed");
     assert.equal(JSON.stringify(partial).includes("speaker-private"), false);
     assert.equal(JSON.stringify(partial).includes(root), false);
 

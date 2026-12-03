@@ -100,7 +100,7 @@ test("los recursos generados se reproducen exactamente desde los UCD versionados
     derivedNormalizationProps
   });
   const current = await readFile(new URL("../src/unicode-normalization-data.ts", import.meta.url), "utf8");
-  assert.equal(current, generated);
+  assert.equal(current.replace(/\r\n/gu, "\n"), generated);
 });
 
 

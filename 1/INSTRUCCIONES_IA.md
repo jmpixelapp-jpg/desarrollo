@@ -626,3 +626,6 @@ Se añadieron 60 registros candidatos: 30 disculpas con reconocimiento de la inc
 
 
 > **RESULTADO DATA-138 — 2026-12-03:** workflow #47032338129 success; 115.414 registros Tatoeba reales, 30/30 idiomas, 0 errores, auditoría sin incidencias, hashes de manifiesto y perfil verificados. El corpus/perfil viven solo en RUNNER_TEMP de GitHub Actions. **DATA-157:** para ampliar Tamil (574 Tatoeba) y Urdu (2.840), el lanzador admite `-CommonVoiceTamilTrainTsv` y `-CommonVoiceUrduTrainTsv` con paquetes Common Voice 27.0 CC0 descargados y extraídos localmente. Ningún TSV se sube a Git.
+
+
+> **DATA-160 — TOP-UP SIN REDESCARGA:** después de completar DATA-153 y persistir Tatoeba local, para agregar Common Voice usar `-ReuseExistingTatoeba` junto con los TSV train. El modo valida el resumen completo 30/30, cero errores/partials y hashes por idioma/archivo; no hace llamadas HTTP ni elimina archivos Tatoeba. No combinar con `-Resume`, `-Cc0Only` ni `-DryRun`; repetir el mismo `-OutputRoot`.

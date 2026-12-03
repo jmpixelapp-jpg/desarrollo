@@ -2173,3 +2173,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Para los otros 28 idiomas el informe registra abstención explícita y la razón; no presenta métricas superficiales como comprensión ni genera predicados ficticios.
 - El JSON conserva los hallazgos, candidatos verbales/proposicionales, modalidad y negación donde existe cobertura implementada, además de los límites por muestra y un resumen global de cobertura.
 - La prueba de integración ahora recorre las 90 muestras, exige auditoría superficial para cada una y verifica tanto la cobertura es/pt como la abstención explícita en las demás lenguas.
+
+### 2026-12-03 — optimización de límites Unicode y orden de pistas léxicas
+
+- El escáner modal calculaba el carácter anterior y posterior convirtiendo repetidamente prefijos completos con Array.from; en textos densos, el coste acumulado podía crecer cuadráticamente. Se reutilizaron los helpers codePointBefore/codePointAt para consultar solo los límites locales en O(1).
+- Se eliminó localeCompare de los desempates de formas y categorías en modalidad y del orden de formas de negación; se usa comparación ordinal por unidades de código para resultados reproducibles entre entornos.
+- Se añadieron regresiones de 12.000 pistas modales y 12.000 negativas, además del orden estable de categorías en spans chinos ambiguos.

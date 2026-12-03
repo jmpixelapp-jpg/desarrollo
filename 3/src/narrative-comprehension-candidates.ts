@@ -29,12 +29,13 @@ export interface NarrativeComprehensionCandidatesReport {
   readonly pronounEventContext?: NarrativePronounEventContextReport;
   readonly pronounDialogueBridge?: NarrativePronounDialogueBridgeReport;
   readonly documentContinuity?: NarrativeDocumentContinuityReport;
+  readonly continuityEventLinks?: readonly Readonly<{ documentId:string; revision:number; report:ReturnType<typeof linkNarrativeEventEntities> }>[];
   readonly counts: Readonly<{
     sentences:number; signals:number; eventCandidates:number; quotedDialogueSpans:number;
     dialogueAttributionCandidates:number; causalCues:number; causalEventPairCandidates:number;
     temporalRelationCandidates:number; entityEventLinks:number; graphEvents:number;
     pronounReferences:number; pronounEventContextItems:number; pronounDialogueMatches:number;
-    recurringCharacters:number; continuityDocuments:number;
+    recurringCharacters:number; continuityDocuments:number; continuityEventLinks:number;
   }>;
   readonly limitations: readonly string[];
 }
@@ -84,6 +85,26 @@ export function analyzeNarrativeComprehensionCandidates(input:{
   const documentContinuity=continuityDocuments!==undefined
     ? analyzeNarrativeDocumentContinuity({projectId:snapshot.projectId,documents:continuityDocuments.map(item=>({snapshot:item.snapshot,entityMentions:item.entityMentions.map(({entityId,entityKind,status,evidence})=>({entityId,entityKind,status,evidence}))}))})
     : undefined;
+  const continuityEventLinks=continuityDocuments!==undefined
+    ? Object.freeze(continuityDocuments.map((item,index)=>{
+      const documentNarrative=analyzeNarrativeSignals({
+        requestId:input.requestId+":continuity:"+index,
+        snapshot:item.snapshot
+      });
+      const characterMentions: NarrativeEventEntityMention[]=item.entityMentions.map(mention=>({
+        entityId:mention.entityId,
+        entityKind:mention.entityKind,
+        status:mention.status,
+        annotationOrigin:mention.annotationOrigin??"unspecified",
+        evidence:mention.evidence
+      }));
+      return Object.freeze({
+        documentId:item.snapshot.documentId,
+        revision:item.snapshot.revision,
+        report:linkNarrativeEventEntities({report:documentNarrative,entityMentions:characterMentions})
+      });
+    }))
+    : undefined;
   const counts=Object.freeze({
     sentences:narrative.sentenceCount,signals:narrative.signals.length,eventCandidates:narrative.eventCandidates.length,
     quotedDialogueSpans:dialogueAttribution.counts.dialogueSpans,
@@ -94,7 +115,8 @@ export function analyzeNarrativeComprehensionCandidates(input:{
     pronounEventContextItems:pronounEventContext?.items.length??0,
     pronounDialogueMatches:pronounDialogueBridge?.matches.length??0,
     recurringCharacters:documentContinuity?.recurringCharacters.length??0,
-    continuityDocuments:documentContinuity?.documentCount??0
+    continuityDocuments:documentContinuity?.documentCount??0,
+    continuityEventLinks:continuityEventLinks?.reduce((total,item)=>total+item.report.links.length,0)??0
   });
   return Object.freeze({
     version:NARRATIVE_COMPREHENSION_CANDIDATES_VERSION,
@@ -103,6 +125,7 @@ export function analyzeNarrativeComprehensionCandidates(input:{
     ...(pronounEventContext?{pronounEventContext}:{}),
     ...(pronounDialogueBridge?{pronounDialogueBridge}:{}),
     ...(documentContinuity?{documentContinuity}:{}),
+    ...(continuityEventLinks?{continuityEventLinks}:{}),
     counts,
     limitations:Object.freeze([
       "Este es un orquestador de candidatos y evidencias; no es una interpretación semántica completa ni una respuesta literaria autónoma.",
@@ -112,6 +135,7 @@ export function analyzeNarrativeComprehensionCandidates(input:{
       "Los enlaces temporales y causales conservan estados candidatos/ambiguos; orden de lectura y proximidad no demuestran cronología ni causalidad.",
       "Las menciones de entidad solo se integran si las proporciona una fuente upstream; sin ellas el pipeline no descubre personajes.",
       "La continuidad entre documentos solo se calcula cuando se proporciona una secuencia editorial explícita con menciones anotadas; los IDs upstream no se verifican como identidad real.",
+      "continuityEventLinks relaciona menciones de personaje con eventos solo por coocurrencia en la oración de cada documento; nunca infiere agente, paciente, intención ni causalidad y mantiene offsets locales por documento.",
       "Los informes no afirman que los eventos hipotéticos, modales, negados o interrogativos hayan ocurrido."
     ])
   });

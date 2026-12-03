@@ -990,7 +990,7 @@ test("RUNTIME-30 public API processes explicit mixed-language blocks with per-bl
       "The lighthouse stayed dark beyond midnight.",
       "وصل القطار بعد الغروب؟",
       "La pluie a cessé après minuit."
-    ].join("\\n\\n")
+    ].join("\n\n")
   };
   const baseline = run(sample);
   assert.equal(baseline.status, "complete", baseline.error?.message);
@@ -1075,7 +1075,7 @@ test("RUNTIME-30 rejects invalid, duplicate and out-of-range per-block language 
   const sample = {
     tag: "en",
     fileName: "mixed-invalid.txt",
-    text: "First English paragraph.\\n\\nSecond English paragraph."
+    text: "First English paragraph.\n\nSecond English paragraph."
   };
   const invalidLocale = run(sample, {
     blockLanguageOverrides: [{ blockIndex: 0, languageTag: "xx" }]

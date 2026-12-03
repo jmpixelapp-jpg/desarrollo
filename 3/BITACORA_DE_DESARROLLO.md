@@ -1557,3 +1557,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Ambos permanecen como coincidencias del inventario `lexical-verb` con estado `surface-form-candidate-not-predicate`. La clase del inventario no se presenta como función gramatical contextual y no se incorpora una heurística que desambigüe sin evidencia.
 - Se añadió una regresión sintética que verifica ambos contextos y la literalidad de sus spans UTF-16. La documentación explicita que esto prueba abstención del detector, no desambiguación lingüística ni cobertura multilingüe.
 - No se ejecutaron pruebas localmente. CI del nuevo HEAD pendiente; Puerta A ABIERTA y Fase B BLOQUEADA.
+
+
+## 2026-12-03 — segundo contraste de homografía para abstención contextual
+
+- Se añadió `can` en «The can is empty» y «I can swim»: las dos coincidencias permanecen como candidatas `auxiliary` y ninguna se promueve a predicado.
+- Se conserva evidencia literal UTF-16 en ambos contextos. La prueba no incorpora reglas de desambiguación ni extrapola el resultado a otros idiomas.
+- Se actualizó la documentación para describir la suite sin mantener un recuento de pruebas obsoleto.
+- No se ejecutaron pruebas localmente; CI del HEAD final pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.

@@ -91,9 +91,10 @@ function occurrences(text:string,form:string,language:Exclude<EngineLanguage,"un
 }
 /** Detecta pistas léxicas modales; no determina fuerza, alcance ni lectura contextual. */
 export function scanMultilingualModalityCandidates(snapshot:DocumentSnapshot):MultilingualModalityScanReport{
- if(!snapshot||typeof snapshot.text!=="string"||!snapshot.projectId.trim()||!snapshot.documentId.trim()||
+ if(!snapshot||typeof snapshot.text!=="string"||typeof snapshot.projectId!=="string"||!snapshot.projectId.trim()||
+  typeof snapshot.documentId!=="string"||!snapshot.documentId.trim()||
   !Number.isSafeInteger(snapshot.revision)||snapshot.revision<0)throw new TypeError("Snapshot documental inválido.");
- if(snapshot.language==="und"||!(snapshot.language in LEXICON))throw new RangeError("El detector requiere uno de los 30 idiomas objetivo.");
+ if(typeof snapshot.language!=="string"||snapshot.language==="und"||!Object.hasOwn(LEXICON,snapshot.language))throw new RangeError("El detector requiere uno de los 30 idiomas objetivo.");
  const language=snapshot.language as Exclude<EngineLanguage,"und">,found:Omit<ModalityCandidate,"categoryAmbiguity"|"lexicalContextRisk">[]=[];
  for(const kind of ["possibility","obligation","permission"] as const){
   const forms=[...LEXICON[language][kind]].sort((a,b)=>b.length-a.length||a.localeCompare(b));

@@ -2,6 +2,7 @@ import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts
 import { understandMultilingualDocument, type MultilingualDocumentUnderstandingReport } from "./multilingual-document-understanding.js";
 import { analyzeNarrativeDocumentContinuity, type NarrativeDocumentContinuityReport } from "./narrative-document-continuity.js";
 import { buildNarrativeWorkContext, type NarrativeWorkContextReport } from "./narrative-work-context.js";
+import { auditNarrativeEventChains, type NarrativeEventChainAuditReport } from "./narrative-event-chain-audit.js";
 import type { NarrativeStorylineContextReport } from "./narrative-storyline-context.js";
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
 
@@ -28,6 +29,7 @@ export interface MultilingualProjectUnderstandingReport {
   readonly documents: readonly MultilingualDocumentUnderstandingReport[];
   readonly continuity: NarrativeDocumentContinuityReport;
   readonly workContext: NarrativeWorkContextReport;
+  readonly eventChainAudit: NarrativeEventChainAuditReport;
   readonly languageCounts: Readonly<Partial<Record<SupportedLanguage, number>>>;
   readonly counts: Readonly<{
     documents: number;
@@ -42,6 +44,13 @@ export interface MultilingualProjectUnderstandingReport {
     narrativeCorrelationEdges: number;
     characterImpacts: number;
     storylineReports: number;
+    eventChainNodes: number;
+    eventChainTemporalEdges: number;
+    eventChainCausalEdges: number;
+    eventChainCorrelationEdges: number;
+    eventChainBranchingNodes: number;
+    eventChainConvergingNodes: number;
+    crossDocumentEventTransitions: number;
   }>;
   readonly limitations: readonly string[];
 }
@@ -127,6 +136,40 @@ export function understandMultilingualProject(input: {
     snapshots: input.documents.map(item => item.snapshot),
     reports: storylineReports
   });
+  // Adapt the validated project work context to the storyline contract consumed
+  // by the existing event-chain audit. The work builder has already verified
+  // all evidence against exact source snapshots and rejected cross-document edges.
+  const eventChainAudit = auditNarrativeEventChains({
+    storyline: {
+      version: workContext.version,
+      projectId: workContext.projectId,
+      events: workContext.events,
+      temporalEdges: workContext.temporalEdges,
+      causalEdges: workContext.causalEdges,
+      characterImpacts: workContext.characterImpacts,
+      characters: [],
+      counts: {
+        events: workContext.counts.events,
+        temporalEdges: workContext.counts.temporalEdges,
+        ambiguousTemporalEdges: workContext.temporalEdges.filter(edge => edge.status === "ambiguous").length,
+        causalEdges: workContext.causalEdges.filter(edge => edge.relation !== "correlates-with" && edge.status === "supported").length,
+        correlationEdges: workContext.causalEdges.filter(edge => edge.relation === "correlates-with").length,
+        ambiguousCausalEdges: workContext.causalEdges.filter(edge => edge.relation !== "correlates-with" && edge.status === "ambiguous").length,
+        characterImpacts: workContext.counts.characterImpacts,
+        ambiguousCharacterImpacts: workContext.characterImpacts.filter(impact => impact.status === "ambiguous").length,
+        characters: workContext.counts.characters
+      },
+      limitations: workContext.limitations
+    }
+  });
+  const branchingKinds = new Set(["branching", "mixed-branching"]);
+  const convergingKinds = new Set(["converging", "mixed-branching"]);
+  const branchingNodes = eventChainAudit.nodes.filter(node =>
+    branchingKinds.has(node.temporalBranching) || branchingKinds.has(node.causalBranching)
+  ).length;
+  const convergingNodes = eventChainAudit.nodes.filter(node =>
+    convergingKinds.has(node.temporalBranching) || convergingKinds.has(node.causalBranching)
+  ).length;
   const languages = Object.keys(languageCounts) as SupportedLanguage[];
   return Object.freeze({
     version: MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION,
@@ -134,6 +177,7 @@ export function understandMultilingualProject(input: {
     documents: Object.freeze(documents),
     continuity,
     workContext,
+    eventChainAudit,
     languageCounts: Object.freeze({ ...languageCounts }),
     counts: Object.freeze({
       documents: documents.length,
@@ -147,7 +191,14 @@ export function understandMultilingualProject(input: {
       narrativeCausalEdges: workContext.counts.causalEdges,
       narrativeCorrelationEdges: workContext.counts.correlationEdges,
       characterImpacts: workContext.counts.characterImpacts,
-      storylineReports: storylineReports.length
+      storylineReports: storylineReports.length,
+      eventChainNodes: eventChainAudit.nodes.length,
+      eventChainTemporalEdges: eventChainAudit.temporalEdges.length,
+      eventChainCausalEdges: eventChainAudit.causalEdges.length,
+      eventChainCorrelationEdges: eventChainAudit.correlationEdges.length,
+      eventChainBranchingNodes: branchingNodes,
+      eventChainConvergingNodes: convergingNodes,
+      crossDocumentEventTransitions: eventChainAudit.counts.crossDocumentEventTransitions
     }),
     limitations: Object.freeze([
       "La continuidad entre documentos depende de entityId previamente suministrados; el agregador no descubre ni reconcilia identidades.",
@@ -157,6 +208,7 @@ export function understandMultilingualProject(input: {
       "Las menciones ambiguas se excluyen de la recurrencia y no se usan para unir personajes.",
       "El workContext consolida solo informes narrativos por documento cuya evidencia coincide con el snapshot exacto; documentos sin informe permanecen inventariados sin inferir ausencia de eventos.",
       "Las relaciones temporales y causales se conservan dentro del documento de origen; no se inventan enlaces entre capítulos ni identidades compartidas.",
+      "eventChainAudit orienta solo after/before explícitos, mantiene causalidad separada de correlación y describe topología de aristas, no confirma una trama ni una cronología humana.",
       "La ejecución sobre 30 códigos y fixtures sintéticos no acredita precisión lingüística ni comprensión humana validada."
     ])
   });

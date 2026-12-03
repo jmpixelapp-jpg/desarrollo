@@ -12,4 +12,4 @@ Identifica raíces locales, proposiciones inalcanzables desde esas raíces, nodo
 La topología no demuestra coherencia, contradicción, jerarquía discursiva, causalidad ni cronología. Una raíz solo significa que no tiene aristas entrantes en el grafo anotado.
 
 ## Pruebas
-16 grupos de fixtures originales `synthetic_test`, incluidos ciclos alcanzables y componentes cíclicos independientes. La ejecución CI de esta revisión está pendiente.
+18 grupos de fixtures originales `synthetic_test`, incluidos ciclos alcanzables y componentes cíclicos independientes, un ciclo de 1.200 nodos y estabilidad ante permutación del orden de relaciones. La ejecución CI de esta revisión está pendiente.

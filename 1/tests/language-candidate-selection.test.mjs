@@ -273,3 +273,33 @@ test("rejects unsupported writing-system status and malformed script counts", ()
   invalidCount.writingSystem.scripts[0].count = -1;
   assert.equal(selectProvisionalLanguageCandidate({ evidenceResult: invalidCount }).status, "rejected");
 });
+
+
+test("rejects candidate labels that do not match the project language catalog", () => {
+  const valid = collect(
+    "The old house was quiet, and the garden was still. They walked through the gate because the rain had stopped. However, their friends were already waiting near the bridge."
+  ).evidenceResult;
+  const forged = JSON.parse(JSON.stringify(valid));
+  const english = forged.candidates.find((candidate) => candidate.baseLanguage === "en");
+  assert.ok(english);
+  english.nameEs = "Idioma inventado";
+  assert.equal(selectProvisionalLanguageCandidate({ evidenceResult: forged }).status, "rejected");
+});
+
+test("rejects writing-system totals and status that contradict the script counts", () => {
+  const valid = collect(
+    "The old house was quiet, and the garden was still. They walked through the gate because the rain had stopped. However, their friends were already waiting near the bridge."
+  ).evidenceResult;
+
+  const mismatchedTotal = JSON.parse(JSON.stringify(valid));
+  mismatchedTotal.writingSystem.letterCount += 1;
+  assert.equal(selectProvisionalLanguageCandidate({ evidenceResult: mismatchedTotal }).status, "rejected");
+
+  const mismatchedStatus = JSON.parse(JSON.stringify(valid));
+  mismatchedStatus.writingSystem.status = "mixed-script";
+  assert.equal(selectProvisionalLanguageCandidate({ evidenceResult: mismatchedStatus }).status, "rejected");
+
+  const unclassifiedMismatch = JSON.parse(JSON.stringify(valid));
+  unclassifiedMismatch.writingSystem.unclassifiedLetterCount = 1;
+  assert.equal(selectProvisionalLanguageCandidate({ evidenceResult: unclassifiedMismatch }).status, "rejected");
+});

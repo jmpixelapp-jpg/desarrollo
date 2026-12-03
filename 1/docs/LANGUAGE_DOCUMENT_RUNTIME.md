@@ -2,11 +2,11 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.4.5  
+**Versión de contrato:** 1.0.0 · **Motor:** 0.4.7  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
-La API acepta opcionalmente `approvedLexiconEntries` para chino, japonés y tailandés. Las entradas deben pertenecer a la variante exacta declarada y superar la verificación de dos revisores nativos, evidencia documental, fecha UTC y procedencia propia. El paquete solo interviene en granularidad `word`; sin un paquete aprobado, se conserva el fallback ICU/CLDR existente. Las secuencias no cubiertas por el diccionario quedan como `other`, sin estimar palabras desconocidas.
+La API acepta opcionalmente `approvedLexiconEntries` para chino, japonés, tailandés y vietnamita. Para vietnamita, los lemas pueden contener espacios internos (por ejemplo, `sinh viên`) y el trie reconoce la frase completa. Las entradas deben pertenecer a la variante exacta declarada y superar la verificación de dos revisores nativos, evidencia documental, fecha UTC y procedencia propia. El paquete solo interviene en granularidad `word`; sin él, vietnamita conserva la tokenización por espacios ortográficos, que no siempre representa palabras léxicas compuestas, y chino/japonés/tailandés conservan ICU/CLDR. Las secuencias no cubiertas por el diccionario quedan como `other`, sin estimar palabras desconocidas.
 
 ## Objetivo
 
@@ -34,7 +34,7 @@ processLanguageDocument({
   fileName: "chapter.txt",
   bytes: new TextEncoder().encode("Texto del documento"),
   languageTag: "es"
-  // approvedLexiconEntries: [ ... solo entradas nativas aprobadas para zh/ja/th ... ]
+  // approvedLexiconEntries: [ ... entradas nativas aprobadas para zh/ja/th/vi ... ]
 });
 ```
 
@@ -61,7 +61,7 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | Estructura documental y modelo canónico | Implementada |
 | Perfil genérico de scripts y auditoría estructural bidi | Implementada parcialmente |
 | Grafemas | Motor propio UAX #29 con datos Unicode 18.0.0; independiente de ICU/CLDR |
-| Palabras | Tokenizador ortográfico propio para 27/30 bases; ICU/CLDR en zh, ja, th |
+| Palabras | Tokenizador ortográfico propio por espacios para 27/30 bases; en vi esas unidades son sílabas ortográficas; ICU/CLDR en zh, ja, th; léxico revisado une términos multisilábicos vietnamitas |
 | Oraciones | Límites candidatos propios basados en las 30 políticas de puntuación |
 | Morfología, clíticos y compuestos | No implementados por el tokenizador ortográfico |
 | Señales candidatas de puntuación por idioma base | Implementadas; aún pendientes de revisión competente por variante |
@@ -70,7 +70,7 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | Morfología, sintaxis, cláusulas, diálogo | No implementadas |
 | UBA visual, transliteración, traducción | No implementadas |
 
-El runtime ejecuta el flujo técnico para los 30 idiomas base. Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0 y GB9c conforme a la revisión 49, por lo que sus límites no dependen de ICU/CLDR del host. Las palabras usan tokenización ortográfica propia en 27 bases y conservan ICU/CLDR para chino, japonés y tailandés; las oraciones usan límites candidatos de puntuación propios para las 30 bases. La identidad del backend se incluye en la salida y puede ser híbrida en documentos mixed. Esto no equivale a morfología ni a segmentación léxica gold, y no cierra la paridad integral entre Node, navegador, Android WebView y Electron.
+El runtime ejecuta el flujo técnico para los 30 idiomas base. Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0 y GB9c conforme a la revisión 49, por lo que sus límites no dependen de ICU/CLDR del host. Las palabras usan tokenización ortográfica propia en 27 bases; en vietnamita, sin léxico aprobado, las unidades separadas por espacios pueden ser sílabas y no palabras compuestas. Chino, japonés y tailandés conservan ICU/CLDR salvo cuando se aporta un léxico revisado; el léxico propio también puede unir términos multisilábicos vietnamitas, respetando los espacios internos y offsets UTF-16. Las oraciones usan límites candidatos de puntuación propios para las 30 bases. La identidad del backend se incluye en la salida y puede ser híbrida en documentos mixed. Esto no equivale a morfología, revisión de calidad léxica gold ni paridad integral entre Node, navegador, Android WebView y Electron.
 
 ## Coherencia del estado ante evidencia lingüística truncada — 2026-12-03
 

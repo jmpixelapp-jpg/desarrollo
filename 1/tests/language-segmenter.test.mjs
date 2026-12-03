@@ -173,9 +173,9 @@ test("rechaza tags BCP 47 grandfathered y private-use-only con razones explícit
 });
 
 
-test("motor propio tokeniza por límites ortográficos en los 27 idiomas con espacios", () => {
-  const supported = LANGUAGE_CATALOG.filter(entry => !["zh", "ja", "th"].includes(entry.tag));
-  assert.equal(supported.length, 27);
+test("motor propio tokeniza por límites ortográficos en 26 idiomas con espacios", () => {
+  const supported = LANGUAGE_CATALOG.filter(entry => !["zh", "ja", "th", "vi"].includes(entry.tag));
+  assert.equal(supported.length, 26);
   for (const entry of supported) {
     const punctuation = LANGUAGE_PUNCTUATION_POLICIES.find(item => item.baseLanguage === entry.tag);
     assert.ok(punctuation, entry.tag + ": punctuation policy");
@@ -711,4 +711,25 @@ test("el léxico aprobado solo se admite en la granularidad word", () => {
   }));
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "approved-lexicon-requires-word-granularity");
+});
+
+test("léxico vietnamita aprobado une términos multisilábicos a través de espacios", () => {
+  const text = "Tôi là sinh viên.";
+  const entries = [
+    approvedLexiconEntry({ languageTag: "vi", variantTag: "vi-VN", lemma: "Tôi", id: "vi-toi" }),
+    approvedLexiconEntry({ languageTag: "vi", variantTag: "vi-VN", lemma: "là", id: "vi-la" }),
+    approvedLexiconEntry({ languageTag: "vi", variantTag: "vi-VN", lemma: "sinh viên", id: "vi-sinh-vien" })
+  ];
+  const result = segmentLanguageText(base({
+    text, languageTag: "vi-VN", approvedLexiconEntries: entries, startUtf16: 31
+  }));
+  assert.equal(result.status, "complete");
+  assert.equal(result.segmenter, "project-owned");
+  assert.deepEqual(result.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+    ["Tôi", "là", "sinh viên"]);
+  assert.equal(result.segments.map(piece => piece.text).join(""), text);
+  for (const piece of result.segments) {
+    assert.equal(piece.text, text.slice(piece.startUtf16 - 31, piece.endUtf16 - 31));
+  }
+  assert.ok(!result.warnings.some(warning => warning.includes("no cubiertas")));
 });

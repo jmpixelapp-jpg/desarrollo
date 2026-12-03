@@ -130,7 +130,7 @@ for (const sample of samples) {
     }
     assert.equal(result.capabilities.sourceReading,"implemented");
     assert.equal(result.capabilities.graphemeSegmentation,"project-owned-uax29-unicode-18.0.0");
-    assert.equal(result.capabilities.wordSegmentation,"project-owned-whitespace-or-approved-lexicon-with-host-fallback-for-zh-ja-th");
+    assert.equal(result.capabilities.wordSegmentation,"project-owned-whitespace-or-approved-lexicon-with-host-fallback-for-zh-ja-th;vi-multisyllabic-lexicon");
     assert.equal(result.capabilities.sentenceSegmentation,"project-owned-punctuation-candidate-boundaries");
     assert.equal(result.capabilities.languageSpecificWordRules,"not-implemented");
     assert.equal(result.capabilities.automaticLanguageDetection,"not-implemented");
@@ -791,4 +791,26 @@ test("processLanguageDocument rechaza léxicos aprobados con variante o idioma a
   });
   assert.equal(result.status, "rejected");
   assert.equal(result.error.stage, "input");
+});
+
+test("processLanguageDocument une términos vietnamitas multisilábicos con léxico revisado", () => {
+  const text = "Tôi là sinh viên.";
+  const result = processLanguageDocument({
+    projectId: "runtime-vietnamese-lexicon",
+    documentId: "vi-document",
+    revision: 1,
+    fileName: "chapter.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "vi-VN",
+    approvedLexiconEntries: [
+      approvedLexiconEntry({ languageTag: "vi", variantTag: "vi-VN", lemma: "Tôi", id: "vi-runtime-toi" }),
+      approvedLexiconEntry({ languageTag: "vi", variantTag: "vi-VN", lemma: "là", id: "vi-runtime-la" }),
+      approvedLexiconEntry({ languageTag: "vi", variantTag: "vi-VN", lemma: "sinh viên", id: "vi-runtime-sinh-vien" })
+    ]
+  });
+  assert.equal(result.status, "complete", result.error?.message);
+  assert.equal(result.segmentation.word.segmenter, "project-owned");
+  assert.deepEqual(result.segmentation.word.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+    ["Tôi", "là", "sinh viên"]);
+  assert.equal(result.segmentation.word.segments.map(piece => piece.text).join(""), text);
 });

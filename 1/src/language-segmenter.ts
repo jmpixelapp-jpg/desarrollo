@@ -14,7 +14,7 @@ import {
 } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.0" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.1" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -84,8 +84,8 @@ const validId = (v: unknown, max = 512): v is string => typeof v === "string" &&
 const onlyKeys = (v: Obj, allowed: readonly string[]): boolean => Object.keys(v).every((key) => allowed.includes(key));
 const LIMITATIONS = Object.freeze([
   "Las fronteras de grafema usan UAX #29 propio con tablas Unicode 18.0.0; zh, ja y th usan ICU/CLDR salvo que el llamador aporte un léxico propio íntegramente aprobado.",
-  "El léxico propio usa coincidencia máxima de entradas revisadas; las secuencias no cubiertas se conservan como other, sin inventar fronteras léxicas.",
-  "El tokenizador propio delimita unidades ortográficas mediante espacios y signos Unicode; no realiza análisis morfológico, lematización ni separación de clíticos/compuestos.",
+  "El léxico propio usa coincidencia máxima de entradas revisadas; para vietnamita admite términos multisilábicos con espacios internos. Las secuencias no cubiertas se conservan como other, sin inventar fronteras léxicas.",
+  "El tokenizador propio delimita unidades ortográficas mediante espacios y signos Unicode; en vietnamita esos límites son sílabas ortográficas, no necesariamente palabras léxicas compuestas. No realiza análisis morfológico, lematización ni separación general de clíticos/compuestos.",
   "Las oraciones usan candidatos internos de puntuación; las políticas son candidatas y requieren revisión competente por idioma y variante.",
   "El locale lo declara el llamador; este módulo no detecta idiomas ni variantes.",
   "Segmentar no demuestra calidad lingüística validada ni cobertura operativa."
@@ -147,12 +147,18 @@ const APPROVED_LEXICON_AUTHORS = new Set([
   "project-commissioned-human-authored"
 ]);
 const APPROVED_LEXICON_LEMMA = /^[\p{Letter}\p{Mark}]+(?:[-'’ʼ\u200c\u2010-\u2015][\p{Letter}\p{Mark}]+)*$/u;
+const APPROVED_VIETNAMESE_LEXICON_PHRASE = /^[\p{Letter}\p{Mark}]+(?: [\p{Letter}\p{Mark}]+)+$/u;
+const APPROVED_LEXICON_WORD_BASES = new Set(["zh", "ja", "th", "vi"]);
 const APPROVED_LEXICON_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u;
 
 function validLexiconLabel(value: unknown, maximum: number): value is string {
   return typeof value === "string" && value.length > 0 && value.length <= maximum &&
     value.trim() === value && invalidUtf16(value) === null &&
     !/[\u0000-\u001f\u007f]/u.test(value);
+}
+function isApprovedLexiconLemma(value: string, baseLanguage: unknown): boolean {
+  return APPROVED_LEXICON_LEMMA.test(value) ||
+    (baseLanguage === "vi" && APPROVED_VIETNAMESE_LEXICON_PHRASE.test(value));
 }
 
 /**
@@ -216,7 +222,7 @@ function parseApprovedLexiconEntries(
         !validLexiconLabel(raw.conceptId, 64) || !/^[A-Z][A-Z0-9_]{0,63}$/u.test(raw.conceptId) ||
         !validLexiconLabel(raw.languageTag, 128) ||
         !validLexiconLabel(raw.variantTag, 128) ||
-        !validLexiconLabel(raw.lemma, 256) || !APPROVED_LEXICON_LEMMA.test(raw.lemma) ||
+        !validLexiconLabel(raw.lemma, 256) || !isApprovedLexiconLemma(raw.lemma, raw.languageTag) ||
         !validLexiconLabel(raw.partOfSpeech, 64) ||
         !validLexiconLabel(raw.glossEs, 512) ||
         !validLexiconLabel(raw.definitionEs, 4096) ||
@@ -702,48 +708,65 @@ function projectApprovedLexiconWordCandidates(
   const baseCandidates = projectWhitespaceWordCandidates(text, graphemeBoundaries, numericSeparators);
   const boundaryIndices = new Map<number, number>();
   graphemeBoundaries.forEach((offset, index) => boundaryIndices.set(offset, index));
-  const output: LocalSegmentCandidate[] = [];
-  let hasUnclassifiedLexicalRuns = false;
-
+  const candidateByStart = new Map<number, { readonly candidate: LocalSegmentCandidate; readonly after: number }>();
   for (const candidate of baseCandidates) {
-    if (candidate.kind !== "word") {
-      output.push(candidate);
-      continue;
-    }
     const first = boundaryIndices.get(candidate.start);
     const after = boundaryIndices.get(candidate.end);
-    if (first === undefined || after === undefined) {
-      // Defensive: the base tokenizer is expected to return exact grapheme boundaries.
-      output.push(Object.freeze({ ...candidate, kind: "other", isWordLike: false }));
-      hasUnclassifiedLexicalRuns = true;
+    if (first !== undefined && after !== undefined) candidateByStart.set(first, { candidate, after });
+  }
+
+  const output: LocalSegmentCandidate[] = [];
+  let hasUnclassifiedLexicalRuns = false;
+  let cursor = 0;
+  while (cursor < clusters.length) {
+    if (graphemeClass(clusters[cursor] ?? "") !== "letter") {
+      const located = candidateByStart.get(cursor);
+      if (located !== undefined) {
+        output.push(located.candidate);
+        cursor = located.after;
+      } else {
+        const current = graphemeClass(clusters[cursor] ?? "");
+        const kind: LanguageSegmentKind = current === "whitespace" ? "whitespace" :
+          current === "number" ? "number" :
+          current === "punctuation" ? "punctuation" :
+          current === "symbol" ? "symbol" : "other";
+        output.push(Object.freeze({
+          start: graphemeBoundaries[cursor]!,
+          end: graphemeBoundaries[cursor + 1]!,
+          kind,
+          isWordLike: false
+        }));
+        cursor++;
+      }
       continue;
     }
 
-    let cursor = first;
-    while (cursor < after) {
-      const matchEnd = findLongestMatch(cursor, after);
-      if (matchEnd > cursor) {
-        output.push(Object.freeze({
-          start: graphemeBoundaries[cursor]!,
-          end: graphemeBoundaries[matchEnd]!,
-          kind: "word",
-          isWordLike: true
-        }));
-        cursor = matchEnd;
-        continue;
-      }
-
-      const unknownStart = cursor;
-      cursor++;
-      while (cursor < after && findLongestMatch(cursor, after) <= cursor) cursor++;
+    const matchEnd = findLongestMatch(cursor, clusters.length);
+    if (matchEnd > cursor) {
       output.push(Object.freeze({
-        start: graphemeBoundaries[unknownStart]!,
-        end: graphemeBoundaries[cursor]!,
-        kind: "other",
-        isWordLike: false
+        start: graphemeBoundaries[cursor]!,
+        end: graphemeBoundaries[matchEnd]!,
+        kind: "word",
+        isWordLike: true
       }));
-      hasUnclassifiedLexicalRuns = true;
+      cursor = matchEnd;
+      continue;
     }
+
+    const unknownStart = cursor;
+    cursor++;
+    while (cursor < clusters.length &&
+      graphemeClass(clusters[cursor] ?? "") === "letter" &&
+      findLongestMatch(cursor, clusters.length) <= cursor) {
+      cursor++;
+    }
+    output.push(Object.freeze({
+      start: graphemeBoundaries[unknownStart]!,
+      end: graphemeBoundaries[cursor]!,
+      kind: "other",
+      isWordLike: false
+    }));
+    hasUnclassifiedLexicalRuns = true;
   }
   return Object.freeze({
     candidates: Object.freeze(output),
@@ -871,7 +894,7 @@ export function segmentLanguageText(input: unknown): LanguageSegmentationResult 
     const hasApprovedLexiconForScope = parsed.approvedLexiconVariants?.has(scope.languageTag) ?? false;
     const usesProjectGraphemeEngine = parsed.granularity === "grapheme";
     const usesProjectLexiconWordEngine = parsed.granularity === "word" &&
-      resolvedBaseLanguage !== null && HOST_WORD_SEGMENTATION_BASES.has(resolvedBaseLanguage) &&
+      resolvedBaseLanguage !== null && APPROVED_LEXICON_WORD_BASES.has(resolvedBaseLanguage) &&
       hasApprovedLexiconForScope;
     const usesProjectWhitespaceWordEngine = parsed.granularity === "word" &&
       resolvedBaseLanguage !== null && !HOST_WORD_SEGMENTATION_BASES.has(resolvedBaseLanguage);

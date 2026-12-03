@@ -39,11 +39,11 @@ test("rejects evidence boundaries that split a supplementary Unicode character",
 });
 
 test("rejects predicate snapshots beyond the shared UTF-16 budget",()=>{
- const s=snapshot("x".repeat(2_000_001));
+ const s=snap("x".repeat(2_000_001));
  assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:[]}),/Snapshot inválido/u);
 });
 test("rejects excessive predicate frame and document inventories",()=>{
- const s=snapshot("Ana canta.");
+ const s=snap("Ana canta.");
  assert.throws(()=>auditMultilingualPredicateFrames({snapshots:Array.from({length:5_001},(_,i)=>({...s,documentId:"d"+i})),annotations:[]}),/5\.000 documentos/u);
  assert.throws(()=>auditMultilingualPredicateFrames({snapshots:[s],annotations:new Array(20_001)}),/20\.000 marcos/u);
 });

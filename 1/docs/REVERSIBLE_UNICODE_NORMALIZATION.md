@@ -3,7 +3,7 @@
 **Módulo:** \`src/reversible-unicode-normalization.ts\`  
 **API pública:** \`normalizeTextWithOffsetMap\`, \`mapSourceOffsetToNormalized\`, \`mapNormalizedOffsetToSource\`, \`mapSourceRangeToNormalized\`, \`mapNormalizedRangeToSource\`, \`restoreReversibleNormalizationProjection\`  
 **Identificador:** ING-015  
-**Estado:** motor 0.2.0; normalización reversible con segmentación UAX #29 propia, validación de procedencia y compatibilidad condicionada con mapas 0.1.0.
+**Estado:** motor 0.3.0; normalización reversible con segmentación UAX #29 propia, validación de procedencia y compatibilidad condicionada con mapas 0.1.0.
 
 ## 1. Propósito y principio de preservación
 
@@ -67,9 +67,9 @@ La operación trabaja sobre el texto que recibe. Para libros grandes, el anfitri
 
 ## 6. Runtime y reproducibilidad
 
-La normalización NFC/NFD utiliza `String.prototype.normalize`; los límites de grafema se calculan con el motor propio UAX #29 y datos Unicode 18.0.0. El resultado 0.2.0 registra `project-owned UAX #29 (Unicode 18.0.0)` y locale `und`. La restauración no consulta ICU/CLDR y vuelve a calcular ambos lados del mapa contra la instantánea fuente. Los mapas 0.1.0 históricos pueden restaurarse solo si sus límites coinciden exactamente con el segmentador propio actual; si no coinciden, se rechazan para no desplazar evidencia.
+La normalización NFC/NFD utiliza `normalizeUnicodeCanonical` y tablas propias generadas desde `UnicodeData.txt`, `CompositionExclusions.txt` y `DerivedNormalizationProps.txt` de Unicode 18.0.0. El resultado 0.3.0 registra el motor propio UAX #29 y locale `und`; ya no delega la normalización a `String.prototype.normalize`, ICU ni CLDR. La restauración recalcula ambos lados del mapa contra la instantánea fuente usando el mismo normalizador determinista. Los mapas 0.1.0 históricos pueden restaurarse solo si sus límites coinciden exactamente con el segmentador propio actual; si no coinciden, se rechazan para no desplazar evidencia.
 
-La versión del motor de normalización se elevó de 0.1.0 a 0.2.0 para hacer visible el cambio de segmentador. Para reproducir una proyección persistida, conservar la instantánea original, la revisión, la forma, la versión del paquete y el descriptor Unicode registrado. La matriz de los 30 idiomas permanece sin certificar por el hecho de que esta API funcione con determinadas escrituras.
+La versión del motor de normalización se elevó a 0.3.0 para reflejar la normalización canónica propia fijada en UCD 18.0.0. Para reproducir una proyección persistida, conservar la instantánea original, la revisión, la forma, la versión del paquete y el descriptor Unicode registrado. La matriz de los 30 idiomas permanece sin certificar por el hecho de que esta API funcione con determinadas escrituras.
 
 ## 7. Pruebas
 
@@ -94,7 +94,7 @@ La versión del motor de normalización se elevó de 0.1.0 a 0.2.0 para hacer vi
 - Traducción, morfología, sintaxis, detección de idioma o identificación de escritura.
 - Normalización de compatibilidad, transliteración ni limpieza tipográfica.
 - La autoridad de que el snapshot suministrado pertenece a la revisión canónica sigue en el anfitrión; el módulo verifica que el contenido entregado coincide con la proyección y las tablas, pero no consulta el repositorio de revisiones.
-- La normalización canónica de String.prototype.normalize sigue usando los datos Unicode del runtime JavaScript; lo que sí está fijado en esta proyección es la segmentación UAX #29 Unicode 18.0.0.
+- La normalización NFC/NFD se fija a Unicode 18.0.0 y se valida contra las 20.171 filas de `NormalizationTest.txt`. `String.prototype.normalize` solo aparece en tests de comparación, no en el pipeline de producción.
 - La suite integrada del paquete completo.
 
 La matriz de cobertura por idioma debe seguir reflejando los estados reales por operación, sin extrapolar estas pruebas a idiomas no evaluados.

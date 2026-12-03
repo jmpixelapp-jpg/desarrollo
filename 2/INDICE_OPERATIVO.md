@@ -201,4 +201,4 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - [DATA-91 — ocho candidatos japoneses del residuo no reconocido](docs/DATA_91_JAPANESE_RESIDUAL_LEXICON_CANDIDATES.md): código 0.6.8; CI success, `ja` 3.193→2.943 desconocidos, tramos 1.056→1.045.
 
-- [DATA-92 — suplemento de 97 diarios originales en 30 idiomas](docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md): 97/97 adquiridos completos; 0 discrepancias de escritura/dirección; CI success, Área 2 1.075/1.075 e integración 16/16.
+- [DATA-92 — suplemento de 97 diarios originales en 30 idiomas](docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md): 97/97 adquiridos completos; 0 discrepancias de escritura/dirección; CI success, Área 2 1.075/1.075 e integración 16/16. DAG real success [47005373543](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47005373543): 97/97 procesados en siete lotes, 30 idiomas/97 tags, spans exactos; Área 2 1.076/1.076, integración 16/16.

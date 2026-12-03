@@ -30,3 +30,9 @@ Los perfiles producidos siguen siendo un modelo estadístico ortográfico de n-g
 ## Prueba
 
 `tests/train-character-ngram-profiles.test.mjs` usa 1.000 filas simuladas y confirma que se emite un único evento con contadores, y que el evento no incluye ninguna frase de prueba. La prueba no descarga corpus ni entrena con datos externos reales.
+
+## Evidencia CI
+
+- Área 1, callback de entrenamiento integrado: [#47030750067](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47030750067), `success`, **1.777/1.777 PASS**, 0 fallos.
+- Área 1, prueba de privacidad/progreso cada 1.000 filas: [#47030806444](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47030806444), `success`, **1.778/1.778 PASS**, 0 fallos. La prueba `emite progreso de entrenamiento solo con contadores sin frases ni n-gramas` pasó.
+- Integración cruzada para la revisión de la prueba: [#47030806198](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47030806198), aún `in_progress` al registrar este resultado.

@@ -148,6 +148,7 @@ export interface CharacterNgramProfileEvidenceSuccess {
     readonly totalWindows: number;
     readonly sampledWindows: number;
     readonly sampled: boolean;
+    readonly profileCoversAllCataloguedLanguages: boolean;
     readonly calibrated: false;
     readonly independentGoldValidation: false;
     readonly probabilitiesProduced: false;
@@ -532,6 +533,7 @@ export function scoreCharacterNgramProfileEvidence(input: unknown): CharacterNgr
         candidate.perOrder[String(order) as "1" | "2" | "3"].totalWindows
     )
   );
+  const profileCoversAllCataloguedLanguages = validated.languageCount === LANGUAGE_CATALOG.length;
   const warnings = [
     "Los puntajes son log-verosimilitudes ortográficas, no probabilidades, confianza ni detección calibrada.",
     "Los perfiles se entrenan con distribución de caracteres; no aportan análisis semántico, sintáctico ni morfológico.",
@@ -539,10 +541,13 @@ export function scoreCharacterNgramProfileEvidence(input: unknown): CharacterNgr
     "La normalización de mayúsculas/minúsculas usa datos del host; la paridad Node/browser/WebView/Electron no está certificada."
   ];
   if (sampled) warnings.push("Se usó muestreo uniforme determinista de ventanas n-grama; la puntuación es parcial.");
+  if (!profileCoversAllCataloguedLanguages) {
+    warnings.push("El perfil sólo cubre " + validated.languageCount + "/" + LANGUAGE_CATALOG.length + " idiomas del catálogo; no compara los idiomas ausentes.");
+  }
   return Object.freeze({
     schemaVersion: CHARACTER_NGRAM_EVIDENCE_SCHEMA_VERSION,
     operation: CHARACTER_NGRAM_EVIDENCE_OPERATION,
-    status: sampled ? "partial" : "complete",
+    status: sampled || !profileCoversAllCataloguedLanguages ? "partial" : "complete",
     source: Object.freeze({
       projectId,
       documentId,
@@ -569,6 +574,7 @@ export function scoreCharacterNgramProfileEvidence(input: unknown): CharacterNgr
       totalWindows,
       sampledWindows,
       sampled,
+      profileCoversAllCataloguedLanguages,
       calibrated: false,
       independentGoldValidation: false,
       probabilitiesProduced: false,

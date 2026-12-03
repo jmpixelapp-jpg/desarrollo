@@ -3,7 +3,7 @@
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
 Versión de esquema: 1.0.0  
-Motor LNG-004A 0.3.1: tokenizador ortográfico y límites de oración propios; Intl.Segmenter solo para grafemas y fallback de palabras en zh, ja y th. Sin dependencias externas.
+Motor LNG-004A 0.3.2: tokenizador ortográfico y límites de oración propios; Intl.Segmenter solo para grafemas y fallback de palabras en zh, ja y th. Sin dependencias externas.
 
 ## Objetivo
 Separar texto canónico en grafemas, palabras u oraciones, conservando el texto literal y offsets UTF-16 absolutos. No modifica el manuscrito, normaliza ni translitera.
@@ -93,5 +93,5 @@ CI Área 1 #47059268628: success, type-check/build y 1.912/1.912 pruebas PASS, 0
 La evidencia son pruebas técnicas del motor y fixtures sintéticos. No acredita precisión lingüística gold, segmentación léxica regional, morfología, sintaxis ni paridad multiplataforma; RUNTIME-30 sigue abierto.
 
 
-## Sufijos monetarios con espacio tipográfico — LNG-004A 0.3.1
+## Sufijos monetarios con espacio tipográfico — LNG-004A 0.3.2
 El tokenizador mantiene el símbolo monetario o porcentaje final dentro de la unidad `number` aunque vaya precedido por un único espacio ordinario, NBSP (U+00A0) o NNBSP (U+202F). El espacio se conserva literalmente en el span; no se absorbe una separación que no vaya seguida inmediatamente por un sufijo reconocido.

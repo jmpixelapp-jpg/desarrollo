@@ -7,7 +7,7 @@ import { auditGraphemeBoundaries } from "./unicode-grapheme-audit.js";
 import { analyzeLanguagePunctuation, LANGUAGE_PUNCTUATION_POLICIES, MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.1" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.3.2" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -282,7 +282,7 @@ function isNumericConnectorBetween(
 const CURRENCY_SYMBOL_ONLY = /^\p{Sc}+$/u;
 const NUMERIC_SIGN_PREFIXES = new Set(["+", "-", "−", "＋", "－"]);
 const NUMERIC_PERCENT_SUFFIXES = new Set(["%", "٪", "‰", "؉"]);
-const CURRENCY_SPACING_SEPARATORS = new Set([" ", "\\u00a0", "\\u202f"]);
+const CURRENCY_SPACING_SEPARATORS = new Set([" ", " ", " "]);
 function isNumericSuffix(cluster: string): boolean {
   return NUMERIC_PERCENT_SUFFIXES.has(cluster) || CURRENCY_SYMBOL_ONLY.test(cluster);
 }

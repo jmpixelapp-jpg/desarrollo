@@ -151,3 +151,6 @@ Se añadió una prueba que atraviesa `processLanguageDocument` para seis escritu
 
 ### Sufijo monetario separado tipográficamente — 2026-12-03
 El caso francés end-to-end usa ahora `1 234,56 €`: un NNBSP para miles y un NBSP entre el importe y el símbolo euro. El pipeline conserva ambos caracteres dentro del único token numérico, además de mantener los offsets absolutos y las señales decimal/agrupación. La mejora no reescribe el texto ni normaliza los espacios.
+
+
+**Corrección de implementación 0.3.2:** las variantes NBSP/NNBSP se almacenan ahora como los caracteres Unicode reales en la tabla de sufijos, no como barras invertidas literales. El test de runtime mantiene el caso francés `1 234,56 €` como regresión de extremo a extremo.

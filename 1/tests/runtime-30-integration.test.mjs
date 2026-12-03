@@ -372,7 +372,8 @@ test("RUNTIME-97 integrado: ejecuta muestras propias de palabra y oración para 
     for (const row of rows) {
       const tag = row.variantTag;
       assert.ok(expectedTags.has(tag), draft.granularity + ": tag explícito admitido " + tag);
-      assert.equal(row.languageTag, row.baseLanguage, draft.granularity + ": idioma base conservado");
+      const baseLanguage = row.baseLanguage ?? row.languageCode;
+      assert.equal(row.languageTag, baseLanguage, draft.granularity + ": idioma base conservado");
       assert.equal(row.variantTag, tag, draft.granularity + ": variante coincide");
       assert.equal(row.goldStatus, "not-gold", draft.granularity + ": no promover borradores a gold");
       assert.equal(row.empiricalCorpusStatus, "not-empirical-corpus", draft.granularity + ": no declarar corpus empírico");

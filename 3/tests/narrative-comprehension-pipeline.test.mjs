@@ -133,6 +133,15 @@ test("orchestrator composes cross-document character continuity from explicit ed
   )));
   assert.ok(report.continuityEventLinks.every(item=>item.report.links.every(link=>link.semanticRole==="not-assessed")));
   assert.ok(report.continuityEventLinks.every(item=>item.report.links.every(link=>link.annotationOrigin==="unspecified")));
+  const secondNarrative=analyzeNarrativeSignals({requestId:"continuity-graph",snapshot:second});
+  const continuityGraph=buildNarrativeEventContextGraph({
+    projectId:second.projectId,
+    temporal:identifyNarrativeTemporalRelationCandidates(secondNarrative),
+    entityLinks:report.continuityEventLinks[1].report
+  });
+  assert.equal(continuityGraph.unspecifiedEntityCooccurrenceCount,2);
+  assert.equal(continuityGraph.humanAuthoredEntityCooccurrenceCount,0);
+  assert.equal(continuityGraph.syntheticEntityCooccurrenceCount,0);
 });
 
 test("orchestrator rejects cross-document continuity sequences that omit the current snapshot",()=>{

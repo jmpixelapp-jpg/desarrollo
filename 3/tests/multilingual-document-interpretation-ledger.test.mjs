@@ -108,7 +108,7 @@ test("does not create annotation tasks for a fully covered proposition",()=>{
  const x=input();
  x.eventParticipants.links=[{eventId:"ev1",propositionId:"prop1",eventEvidence:ev(4,8),mentionEvidence:ev(0,3),annotationOrigins:["human-authored"]}];
  x.eventParticipants.counts.links=1;x.eventParticipants.counts.humanAuthoredLinks=1;
- x.clauseGraph.relations=[{relationId:"r1",headPropositionId:"prop1",dependentPropositionId:"prop1",relationEvidence:ev(8,11)}];
+ x.clauseGraph.relations=[{relationId:"r1",headPropositionId:"prop1",dependentPropositionId:"prop1",relationEvidence:ev(8,11)}];x.clauseGraph.counts.relations=1;
  x.concordance.concordances=[{propositionId:"prop1",mentionEvidence:ev(0,3),roleLabelComparison:"same-label"}];
  x.concordance.counts.concordances=1;x.concordance.counts.sameRoleLabels=1;
  x.propositionFrames.propositions[0].operatorPairs=[{id:"op1"}];

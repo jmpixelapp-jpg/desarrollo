@@ -403,7 +403,7 @@ test("bloquea enlaces simbólicos externos que apuntan a entradas o salidas vers
         ]),
         { catalogPath: CATALOG_PATH }
       ),
-      /ruta física de salida apunta a un directorio versionable/u
+      /ruta física Common Voice apunta a una carpeta versionable del repositorio/u
     );
     assert.equal(await readFile(path.join(REPO_ROOT, "1", "package.json"), "utf8").then(() => true), true);
   } finally {

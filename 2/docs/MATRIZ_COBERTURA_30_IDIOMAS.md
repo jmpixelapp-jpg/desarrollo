@@ -3,7 +3,7 @@
 - Corpus: 40 escritos tailandeses originales asistidos por IA, 20 en `th` y 20 en `th-TH`; 32 selección / 8 holdout interno determinista.
 - Unidades léxicas provisionales incorporadas: `ตรวจ`, `เวลา`, `บันทึก`, `เอกสาร`, `ข้อมูล` (cinco candidatos completos recurrentes).
 - Código: `source-text-units.ts` 0.6.5; pruebas unitarias y recorrido DAG añadidos.
-- CI y nueva medición integral pendientes. Baseline previo: 6.177/7.533 grafemas sin coincidencia y 622 tramos; no declarar mejora antes de medir.
+- CI confirmada en HEAD `cb19b96b41fe49937a6f382affee68817b8e520f`: Área 2→3 [47001626089](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626089), cross-area [47001626254](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47001626254), ambos success. Área 2 1.064/1.064, Área 3 2.243/2.243, integración 16/16. Corpus 1.940/1.940 completo. `th`: 5.753/7.533 grafemas desconocidos (763,71/1.000), 664 tramos; DATA-87: 6.177 y 622. Global: 24.198 grafemas desconocidos y 4.008 tramos. No se eleva ningún gate.
 - La especialización regional `th-TH`, la revisión humana y G-EXTRACT-30 siguen pendientes; no cambia ningún gate.
 - Evidencia: `docs/DATA_88_THAI_PROVISIONAL_LEXICON_CANDIDATES.md`.
 

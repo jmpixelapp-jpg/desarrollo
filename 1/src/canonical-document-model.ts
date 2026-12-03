@@ -129,9 +129,11 @@ const safeInteger = (value: unknown): value is number =>
 const nonempty = (value: unknown, max = 512): value is string =>
   typeof value === "string" && value.trim().length > 0 && value.length <= max;
 const isBom = (value: unknown): value is TextDocumentSnapshot["bom"] =>
-  value === "none" || value === "utf-8" || value === "utf-16le" || value === "utf-16be";
+  value === "none" || value === "utf-8" || value === "utf-16le" || value === "utf-16be" ||
+  value === "utf-32le" || value === "utf-32be";
 const isEncoding = (value: unknown): value is TextDocumentSnapshot["encoding"] =>
-  value === "utf-8" || value === "utf-16le" || value === "utf-16be" || value === "windows-1252";
+  value === "utf-8" || value === "utf-16le" || value === "utf-16be" ||
+  value === "utf-32le" || value === "utf-32be" || value === "windows-1252";
 const isBlockKind = (value: unknown): value is StructuralBlock["kind"] =>
   value === "paragraph" || value === "heading" || value === "list" || value === "blockquote" ||
   value === "code" || value === "table" || value === "thematic-break";

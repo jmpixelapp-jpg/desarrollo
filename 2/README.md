@@ -36,8 +36,15 @@
 - [DATA-92 — suplemento de 97 diarios originales en 30 idiomas](docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-98 — 97 entrevistas originales en 30 idiomas](docs/DATA_98_ORIGINAL_INTERVIEW_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-99 — 97 memorias observacionales originales en 30 idiomas](docs/DATA_99_ORIGINAL_OBSERVATIONAL_MEMOIR_SUPPLEMENT_30_LANGUAGES.md)
-- [DATA-103 — Common Voice: corpus textual validado y variantes exactas](docs/DATA_103_COMMON_VOICE_VALIDATED_SENTENCE_CORPUS.md)
-- [DATA-102 — fijación verificable de versión para Tatoeba CC0](docs/DATA_102_TATOEBA_CC0_RELEASE_VERIFICATION.md)
+- [DATA-100 — 30 relatos originales, uno por idioma base](docs/DATA_100_ORIGINAL_WRITTEN_BASE_SUPPLEMENT_30_LANGUAGES.md)
+- [DATA-107 — verificación de versión del export Tatoeba CC0](docs/DATA_107_TATOEBA_CC0_RELEASE_VERIFICATION.md)
+- [DATA-108 — extracción textual Common Voice validada](docs/DATA_108_COMMON_VOICE_VALIDATED_SENTENCE_CORPUS.md)
+
+## Orden vigente: terminar hoy, 3 de diciembre de 2026
+
+La prioridad es trabajar en código y datos reales de adquisición/preparación, no producir informes sin entregables. Fecha límite operativa: 23:59 America/Sao_Paulo. Consultar `INSTRUCCIONES_IA.md` para los criterios de cierre y la regla de no declarar completado lo que no haya superado pruebas.
+
+**Nuevo lote DATA-100:** 30 relatos originales de tres párrafos, uno en cada idioma base. Ejecutar `npm --prefix 2 run prepare:original-base-supplement-30`; ficha `docs/DATA_100_ORIGINAL_WRITTEN_BASE_SUPPLEMENT_30_LANGUAGES.md`.
 
 ## Estado DATA-30
 
@@ -104,3 +111,21 @@ Para preparar Common Voice en varios idiomas de una sola vez, descarga los paque
 
 
 DATA-78.2 CI Área 2→3 [46874863456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874863456): Área 2 1.051/1.051, Área 3 2.243/2.243, integración 16/16, typecheck/build y QA success. Código de importación multi-locale validado; datos externos reales pendientes de descarga a la carpeta local indicada.
+
+
+## DATA-101 — escritos CJK y minería conservadora
+
+Se añadieron nueve escritos originales (3 `zh`, 3 `ja`, 3 `th`), cada uno de tres párrafos. Ejecutar `npm --prefix 2 run prepare:cjk-residual-supplement`. El minero separado usa train/holdout por documento y propone n-gramas residuales sin modificar automáticamente el léxico: `npm --prefix 2 run mine:cjk-residual-candidates`. Ficha: [DATA-101](docs/DATA_101_ORIGINAL_CJK_RESIDUAL_SUPPLEMENT.md).
+
+
+## DATA-102 — diez escritos regionales CJK
+
+Diez textos regionales nuevos: ocho tags chinos, `ja-JP` y `th-TH`. Cada uno se redactó para su variante y tiene tres párrafos. Ejecutar `npm --prefix 2 run prepare:cjk-regional-supplement`. Ficha: [DATA-102](docs/DATA_102_CJK_REGIONAL_VARIANT_SUPPLEMENT.md). La validación CI integrada incluye después la minería de residuos CJK.
+
+
+**DATA-101 y DATA-102 validados por CI:** 19/19 escritos CJK completos, 0 parciales. Área 2 1.100/1.100; Área 3 2.303/2.303; integración 16/16. Minería en 386 escritos CJK con train/holdout; 3/9/78 candidatos zh/ja/th aún sujetos a revisión manual, sin inserción automática. Informe: [métricas DATA-101/102](reports/data101-data102-cjk-acquisition-ci.json).
+
+
+**DATA-107 — Tatoeba CC0:** el importador fija la versión a partir del índice oficial, comprueba tamaño y hash del export y admite únicamente `sentences_CC0.csv`. No usar el export general CC-BY.
+
+**DATA-108 — Common Voice:** `npm --prefix 2 run extract:common-voice-text -- --archive ./locale.tar.gz --language ur --dataset-version v27.0` extrae solo `validated_sentences.tsv` al workspace privado; no importa audio ni identificadores de hablantes. La cobertura local debe medirse tras adquirir cada paquete.

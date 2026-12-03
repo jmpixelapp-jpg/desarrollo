@@ -118,6 +118,10 @@ El lector de manifiestos del entrenamiento también coteja `sourceDatasetId` y `
 Validación aislada de esta cadena — workflow [#47041929338](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47041929338): **success**. Incluye las suites de importación, generación de manifiesto, privacidad, entrenamiento y lector streaming, además de la comprobación de los CLIs. No descarga paquetes Common Voice reales.
 
 
+## CI específico del flujo de procedencia — 2026-12-03
+
+Workflow [#47041929338](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47041929338): **success**. Ejecutó importación de transcripciones, batch, generador de manifiesto, test batch-a-entrenamiento y la regresión del lector streaming; comprobó los dos CLIs. Las pruebas usan TSV sintéticos y no incrementan paquetes descargados ni corpus real.
+
 ## Verificación añadida
 
 `tests/common-voice-batch-import.test.mjs` cubre importación multilingüe con fixtures, validación del catálogo/IDs/locales exactos, rechazo de paquetes regionales no autorizados, duplicados y argumentos. Las pruebas usan TSV sintéticos: no incrementan los contadores de paquetes o registros reales descargados.

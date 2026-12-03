@@ -127,7 +127,7 @@ export interface MultilingualDocumentUnderstandingReport {
     eventLikeSentences: number;
     integrityFindings: number;
   }>;
-  readonly interpretationStatus: "surface-evidence-collected-semantic-resolution-pending";
+  readonly interpretationStatus: "surface-evidence-collected-semantic-resolution-pending" | "audited-annotation-ledger-composed-review-pending";
   readonly limitations: readonly string[];
 }
 
@@ -295,8 +295,9 @@ export function understandMultilingualDocument(
   });
   // A ledger is composed only when all five upstream reports are explicitly supplied.
   // Its builder validates every report and evidence span against this exact snapshot.
-  const interpretationLedger = options.semanticAnnotations
-    ? buildMultilingualDocumentInterpretationLedger({
+  const interpretationLedger = options.semanticAnnotations === undefined
+    ? undefined
+    : buildMultilingualDocumentInterpretationLedger({
         snapshot,
         clauseGraph: options.semanticAnnotations.clauseGraph,
         entities: options.semanticAnnotations.entities,
@@ -401,7 +402,9 @@ export function understandMultilingualDocument(
       eventLikeSentences: eventLikeSentences.length,
       integrityFindings: integrityResult.data.findings.length
     }),
-    interpretationStatus: "surface-evidence-collected-semantic-resolution-pending",
+    interpretationStatus: interpretationLedger
+      ? "audited-annotation-ledger-composed-review-pending"
+      : "surface-evidence-collected-semantic-resolution-pending",
     limitations: Object.freeze([
       "Esta operación inicia desde el escrito completo y produce evidencia superficial trazable; no equivale a comprensión semántica completa.",
       "Las unidades ortográficas no son necesariamente oraciones sintácticas; los fragmentos no son cláusulas ni proposiciones confirmadas.",

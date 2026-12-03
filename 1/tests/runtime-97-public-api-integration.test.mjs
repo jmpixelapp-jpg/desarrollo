@@ -33,18 +33,22 @@ async function firstSamplePerTag(relativePath) {
 
 function assertPublicRuntimeResult(row, granularity, result) {
   const tag = row.variantTag;
+  const baseLanguage = row.baseLanguage ?? row.languageCode;
   const label = tag + "/" + granularity;
+  const requiresApprovedDictionary = granularity === "word" &&
+    ["zh", "ja", "th"].includes(baseLanguage);
+  const expectedStatus = requiresApprovedDictionary ? "partial" : "complete";
 
-  assert.equal(result.status, "complete", label + ": runtime completo");
+  assert.equal(result.status, expectedStatus, label + ": runtime conservador y explícito");
   assert.equal(result.operation, "process-language-document", label + ": API pública");
   assert.equal(result.language.requestedTag, tag, label + ": locale solicitado");
   assert.equal(result.language.canonicalTag, tag, label + ": locale canónico exacto");
   assert.equal(result.language.baseLanguage, row.baseLanguage ?? row.languageCode,
     label + ": idioma base conservado");
   assert.equal(result.language.runtimeProfile.profileId,
-    "language-runtime:" + (row.baseLanguage ?? row.languageCode) + ":1.1.0",
+    "language-runtime:" + (row.baseLanguage ?? row.languageCode) + ":1.2.0",
     label + ": perfil runtime identificable");
-  assert.equal(result.language.runtimeProfile.schemaVersion, "1.1.0",
+  assert.equal(result.language.runtimeProfile.schemaVersion, "1.2.0",
     label + ": versión de perfil");
   assert.equal(result.language.runtimeProfile.policyInheritance,
     tag === (row.baseLanguage ?? row.languageCode)
@@ -55,7 +59,14 @@ function assertPublicRuntimeResult(row, granularity, result) {
   assert.equal(result.language.detection, "not-performed", label + ": no fingir detección");
   assert.equal(result.source.reconstructionExact, true, label + ": reconstrucción fuente");
   assert.equal(result.document.text, row.text, label + ": fuente literal");
-  assert.equal(result.segmentation[granularity].status, "complete", label + ": segmentación");
+  assert.equal(result.segmentation[granularity].status, expectedStatus, label + ": estado de segmentación");
+  if (requiresApprovedDictionary) {
+    assert.ok(result.segmentation[granularity].warnings.some(warning =>
+      warning.includes("no hay léxico propio aprobado")
+    ), label + ": dictionary limitation is explicit");
+    assert.equal(result.segmentation[granularity].segmenter, "project-owned",
+      label + ": no host ICU/CLDR fallback");
+  }
   assert.equal(result.segmentation[granularity].coverage.omittedBlocks, 0,
     label + ": ningún bloque omitido");
   assert.equal(result.segmentation[granularity].coverage.uncoveredTextUnitsUtf16, 0,

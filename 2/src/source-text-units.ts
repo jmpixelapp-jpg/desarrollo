@@ -228,11 +228,11 @@ function isWhitespaceCluster(cluster: NarrativeGrapheme): boolean {
   return true;
 }
 
-const UNICODE_PUNCTUATION = /^\\p{P}$/u;
-const UNICODE_LETTER = /\\p{L}/u;
-const UNICODE_NUMBER = /\\p{N}/u;
-const UNICODE_SYMBOL = /\\p{S}/u;
-const UNICODE_FORMAT_CONTROL = /[\\p{Cf}\\p{Cc}]/u;
+const UNICODE_PUNCTUATION = /^\p{P}$/u;
+const UNICODE_LETTER = /\p{L}/u;
+const UNICODE_NUMBER = /\p{N}/u;
+const UNICODE_SYMBOL = /\p{S}/u;
+const UNICODE_FORMAT_CONTROL = /[\p{Cf}\p{Cc}]/u;
 
 function isPunctuationCodePoint(codePoint: number): boolean {
   // Prefer Unicode general category Punctuation; keep the explicit project

@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "reportId": "AREA2-DATA106-SOUNDSCAPE-CONTENT-PREFLIGHT",
   "datasetId": "AREA2-DATA106-ORIGINAL-SOUNDSCAPE-FIELD-NOTES-30-97",
-  "status": "static-content-preflight-passed-acquisition-pending",
+  "status": "static-content-preflight-and-full-source-text-acquisition-passed",
   "contentChecks": {
     "documents": 97,
     "languages": 30,
@@ -21,17 +21,27 @@
     "goldStatus": "not-gold"
   },
   "acquisition": {
-    "status": "pending-ci",
-    "completeDocuments": null,
-    "partialDocuments": null,
-    "priorDocumentsDeduplicated": null,
-    "scriptMismatches": null,
-    "directionMismatches": null
+    "status": "acquireSourceText-validated-in-CI",
+    "workflowRunId": 47055885876,
+    "completeDocuments": 97,
+    "partialDocuments": 0,
+    "priorDocumentsDeduplicated": 2959,
+    "scriptMismatches": 0,
+    "directionMismatches": 0,
+    "codePoints": 46337,
+    "graphemes": 44254,
+    "textUnits": 14854,
+    "unresolvedGraphemes": 2011,
+    "unresolvedByLanguage": {
+      "zh": 1214,
+      "ja": 244,
+      "th": 553
+    }
   },
   "cjkMiner": {
-    "status": "pending-ci",
-    "expectedSourceDocuments": 425,
-    "expectedByLanguage": {
+    "status": "passed",
+    "sourceDocuments": 425,
+    "documentsByLanguage": {
       "zh": 291,
       "ja": 67,
       "th": 67
@@ -46,5 +56,16 @@
     "textHashesIncluded": false
   },
   "gateEffect": "none",
-  "interpretation": "not-started"
+  "interpretation": "not-started",
+  "workflows": {
+    "area23": 47055885876,
+    "crossArea": 47055885927,
+    "area2Tests": 1117,
+    "area2Passed": 1117,
+    "area3Tests": 2303,
+    "area3Passed": 2303,
+    "area2To3IntegrationTests": 16,
+    "area2To3IntegrationPassed": 16,
+    "crossArea1To2To3": "success"
+  }
 }

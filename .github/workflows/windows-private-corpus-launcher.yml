@@ -105,3 +105,61 @@ jobs:
           }
 
           Write-Host "Common Voice Tamil/Urdu parameter and spaced-path forwarding passed; npm was stubbed and no corpus was downloaded."
+
+      - name: Verify generic Common Voice manifest forwarding without downloading packages
+        shell: pwsh
+        run: |
+          $stubDirectory = Join-Path $env:RUNNER_TEMP "npm-stub-batch"
+          $outputRoot = Join-Path $env:RUNNER_TEMP "private corpus batch test"
+          $commonVoiceRoot = Join-Path $env:RUNNER_TEMP "cv batch packages"
+          $manifestPath = Join-Path $commonVoiceRoot "intake manifest.json"
+          $expectedCommonVoiceRoot = Join-Path $outputRoot "common-voice"
+          $logPath = Join-Path $env:RUNNER_TEMP "npm-batch-arguments.log"
+
+          New-Item -ItemType Directory -Force -Path $stubDirectory | Out-Null
+          New-Item -ItemType Directory -Force -Path $commonVoiceRoot | Out-Null
+          Set-Content -LiteralPath $manifestPath -Value '{"schemaVersion":"fixture-only"}' -Encoding utf8
+
+          @'
+          @echo off
+          echo %*>>"%NPM_LOG%"
+          exit /b 0
+          '@ | Set-Content -LiteralPath (Join-Path $stubDirectory "npm.cmd") -Encoding ascii
+
+          $env:NPM_LOG = $logPath
+          $env:PATH = $stubDirectory + ";" + $env:PATH
+          $launcherArgs = @(
+            "-NoProfile",
+            "-ExecutionPolicy", "Bypass",
+            "-File", ".\1\scripts\prepare-private-training-data.ps1",
+            "-MaxPerLanguage", "1",
+            "-ReuseExistingTatoeba",
+            "-OutputRoot", $outputRoot,
+            "-CommonVoiceManifest", $manifestPath,
+            "-CommonVoiceMaxRecords", "123"
+          )
+          & pwsh @launcherArgs
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "PowerShell batch-manifest forwarding failed with exit code $LASTEXITCODE."
+          }
+
+          $calls = @(Get-Content -LiteralPath $logPath)
+          if ($calls.Count -ne 3) {
+            throw "Expected npm install + one Common Voice batch import + one training pipeline call; observed $($calls.Count)."
+          }
+          $allCalls = $calls -join [Environment]::NewLine
+          foreach ($required in @(
+            "import:common-voice-batch",
+            "--manifest=$manifestPath",
+            "--output-dir=$expectedCommonVoiceRoot",
+            "--max-records=123",
+            "prepare:and-train:external-profiles",
+            "--reuse-existing-tatoeba"
+          )) {
+            if (-not $allCalls.Contains($required)) {
+              throw "PowerShell batch launcher did not forward expected argument: $required"
+            }
+          }
+
+          Write-Host "Common Voice manifest forwarding and spaced paths passed; npm was stubbed and no corpus was downloaded."

@@ -38,7 +38,7 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.6.6";
+  readonly version: "0.6.7";
   readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
@@ -83,7 +83,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.6.6" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.6.7" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -92,6 +92,10 @@ export const MAX_SOURCE_TEXT_UTF16_UNITS = 2_000_000;
 
 const PROVISIONAL_WORDS: Readonly<Partial<Record<"zh" | "ja" | "th", readonly string[]>>> = Object.freeze({
   zh: Object.freeze([
+    // DATA-90: candidatos minados en secuencias Han aún no resueltas tras DATA-89.
+    // Recurrencia mínima: 6 documentos train y 3 holdout; siguen siendo provisionales.
+    "十二月", "一次", "記下", "检查", "负责", "下次",
+    "重新", "设备", "同一", "存放", "尺寸", "避免",
     // DATA-89: candidatos chinos completos con recurrencia documental y holdout interno.
     // El vocabulario es provisional; las variantes simplificadas/tradicionales no son gold.
     "日期", "位置", "管理", "保留", "整理", "照片", "工作", "時間", "不同",

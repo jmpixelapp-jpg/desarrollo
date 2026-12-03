@@ -133,3 +133,63 @@ test("derives event-chain topology while keeping causality and correlation separ
  assert.equal(result.counts.eventChainCorrelationEdges,1);
  assert.equal(result.counts.crossDocumentEventTransitions,0);
 });
+
+
+const relationComparisonFixture={
+ version:"0.1.0",projectId:"project-a",
+ comparisons:[{
+  entityPair:["ana","bob"],claimIds:["claim-a","claim-b"],documentIds:["chapter-1","chapter-2"],
+  relationKinds:["kinship","alliance"],directions:["forward","reverse"],annotationStatuses:["supported"],
+  signals:["relation-kind-variation"],
+  reviewStatus:"annotation-variation-requires-review-not-proven-contradiction"
+ }],
+ counts:{contexts:2,uniqueClaims:2,entityPairs:1,pairsWithSignals:1,relationKindVariations:1,oppositeDirectionPairs:0,annotationStatusVariations:0,endpointBindingVariations:0},
+ limitations:[]
+};
+const referenceCycleFixture={
+ version:"0.1.0",projectId:"project-a",
+ cycles:[{entityIds:["ana","bob"],claimIds:["claim-a","claim-b"],cycleKind:"directed-cycle",reviewStatus:"structural-cycle-not-semantic-contradiction"}],
+ reciprocalPatterns:[],
+ counts:{contexts:2,uniqueClaims:2,cyclicComponents:1,entitiesInCycles:2,reciprocalPatterns:0,ambiguousClaimsInCycles:0,identityConflictClaimsInCycles:0},
+ limitations:[]
+};
+
+test("traces cross-document relation variations and structural cycles to project event context",()=>{
+ const a=snap("chapter-1","Ana llegó.");
+ const b=snap("chapter-2","Bob respondió.","en",2);
+ const report=understandMultilingualProject({
+  projectId:"project-a",
+  documents:[{snapshot:a},{snapshot:b}],
+  storylineReports:[storyline(a,"event-a","ana"),storyline(b,"event-b","bob")],
+  referenceRelationComparison:relationComparisonFixture,
+  referenceChainCycleAudit:referenceCycleFixture
+ });
+ assert.equal(report.crossDocumentEventTrace.counts.relationTraces,1);
+ assert.equal(report.crossDocumentEventTrace.counts.relationTracesWithEventContext,1);
+ assert.deepEqual(report.crossDocumentEventTrace.relationTraces[0].leftContext.eventIds,["event-a"]);
+ assert.deepEqual(report.crossDocumentEventTrace.relationTraces[0].rightContext.eventIds,["event-b"]);
+ assert.equal(report.crossDocumentEventTrace.relationTraces[0].interpretation,"cross-document-context-linked-review-required");
+ assert.deepEqual(report.crossDocumentEventTrace.cycleTraces[0].eventIds,["event-a","event-b"]);
+ assert.equal(report.crossDocumentEventTrace.cycleTraces[0].interpretation,"structural-cycle-with-event-context-review-required");
+ assert.equal(report.counts.crossDocumentRelationTracesWithEventContext,1);
+ assert.equal(report.counts.crossDocumentCyclesWithEventContext,1);
+ assert.ok(report.limitations.some(x=>x.includes("no confirma identidad, contradicción ni causalidad")));
+});
+
+test("requires relation comparison and cycle audit as a pair",()=>{
+ const a=snap("chapter-1","Ana llegó.");
+ assert.throws(()=>understandMultilingualProject({
+  projectId:"project-a",documents:[{snapshot:a}],
+  referenceRelationComparison:relationComparisonFixture
+ }),/deben suministrarse juntos/u);
+});
+
+test("rejects cross-document reference traces from a different project",()=>{
+ const a=snap("chapter-1","Ana llegó.");
+ const b=snap("chapter-2","Bob respondió.","en",2);
+ assert.throws(()=>understandMultilingualProject({
+  projectId:"project-a",documents:[{snapshot:a},{snapshot:b}],
+  referenceRelationComparison:{...relationComparisonFixture,projectId:"project-b"},
+  referenceChainCycleAudit:referenceCycleFixture
+ }),/mismo proyecto/u);
+});

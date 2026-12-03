@@ -183,3 +183,34 @@ El workflow [#47020370054](https://github.com/jmpixelapp-jpg/desarrollo/actions/
 
 El conjunto y el manifiesto existieron únicamente en el almacenamiento temporal privado del runner; no se versionaron, no se adjuntaron como artifact y no se conservaron tras cerrar el runner. Esto demuestra la preparación externa de un lote real, no la persistencia local del propietario, revisión lingüística humana ni entrenamiento del modelo. Para persistirlo en el equipo local, usar el comando DATA-131 y revisar el informe local resultante antes de habilitar entrenamiento.
 
+## 14. Selección dirigida de idiomas desde el lanzador local — DATA-168 (2026-12-03)
+
+El lanzador de Windows `scripts/prepare-private-training-data.ps1` incorpora ahora el parámetro `-Languages`. Su valor predeterminado sigue siendo `all`; para una ejecución enfocada se admiten códigos base separados por coma, por ejemplo:
+
+```powershell
+.\1\scripts\prepare-private-training-data.ps1 `
+  -Languages "ta,ur" `
+  -MaxPerLanguage 4000 `
+  -OutputRoot "D:\MotorLiterario-Corpus-ta-ur"
+```
+
+El lanzador valida la selección contra `data/external-corpus/sources.json` antes de instalar dependencias o importar paquetes. Rechaza una selección vacía, códigos mal formados, códigos repetidos y códigos no declarados. La selección se transmite sin cambios al pipeline Node; la validación de catálogo del propio importador Tatoeba permanece activa como segunda barrera. `-Languages all` conserva el comportamiento anterior de los 30 idiomas.
+
+Esta modalidad permite priorizar Tamil (`ta`) y Urdu (`ur`) sin ejecutar de nuevo la adquisición para los otros 28 idiomas. El máximo indicado es un límite, no una promesa de disponibilidad: Tatoeba puede devolver menos registros. Los volúmenes previos (Tamil 574 y Urdu 2.840) son observaciones de una ejecución real concreta, no garantías de nuevas capturas ni umbrales de calidad.
+
+### Common Voice para Tamil y Urdu
+
+Cuando el propietario haya descargado personalmente desde Mozilla Data Collective los paquetes oficiales Scripted Speech 27.0 y haya extraído únicamente sus archivos `train.tsv` o `train.tsv.gz`, el mismo lanzador puede importar ambas particiones:
+
+```powershell
+.\1\scripts\prepare-private-training-data.ps1 `
+  -Languages "ta,ur" `
+  -MaxPerLanguage 4000 `
+  -OutputRoot "D:\MotorLiterario-Corpus-ta-ur" `
+  -CommonVoiceTamilTrainTsv "D:\CV\ta\train.tsv" `
+  -CommonVoiceUrduTrainTsv "D:\CV\ur\train.tsv"
+```
+
+Paquetes oficiales del release 27.0: [Tamil](https://mozilladatacollective.com/datasets/cmu5x7cbc00dqo1071wdidlpf) y [Urdu](https://mozilladatacollective.com/datasets/cmu5x1w3400cyo107st8cgsoq). Antes de importar, comprobar en la ficha del paquete el locale exacto, release y licencia CC0-1.0. La importación está limitada a `train`; descarta IDs de hablante, rutas de clips y columnas demográficas, no procesa audio y no incluye `dev` ni `test`. No se deben republicar ni subir a Git el archivo descargado, TSV, corpus importado o recibos privados.
+
+La ejecución local es la que produce persistencia en el almacenamiento privado del propietario. Los datos de runner de GitHub Actions son temporales y no sustituyen esa copia local. La adquisición y preparación tampoco constituyen revisión lingüística humana ni aceptación gold; los perfiles generados siguen siendo estadísticos de n-gramas, no un LLM.

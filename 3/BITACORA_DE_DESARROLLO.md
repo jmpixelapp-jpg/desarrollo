@@ -1538,3 +1538,8 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadieron pruebas con `es/estar` y `fue/fueron` para confirmar selección de la forma más larga y preservación de formas adyacentes; otra prueba china exige dos coincidencias `去` en offsets consecutivos dentro de `去去学校`.
 - No se amplió el inventario ni se afirma análisis morfológico: sigue siendo selección de superficie y no predicado. Commits: `851822a4c09a0c04f6e710dd4fef14d408e43305`, `2b1505bc8a975b6194c2ba0d713f4af2407b2edc`, documentación `342bd563160ebb3ea8dd61447598058b62b6fd99`.
 - Pruebas no ejecutadas localmente; CI pendiente. Puerta A ABIERTA; Fase B BLOQUEADA.
+## 2026-12-03 — límite explícito de acumulación del escáner verbal
+
+- Se añadió `MAX_VERBAL_FORM_CANDIDATES = 100_000` al escáner de formas verbales. Cada barrido recibe el presupuesto restante y falla con `RangeError` al excederlo, antes de continuar acumulando resultados densos. El límite de entrada de 2.000.000 unidades UTF-16 se mantiene.
+- Se añadió una regresión de estrés con 100.001 apariciones contiguas del candidato chino `去`; exige fallo explícito y evita truncar resultados silenciosamente. El umbral es protección de recursos, no una medida de calidad lingüística.
+- Commits: implementación `b2b57b8eba6d585bab1790b7bd702ee6f23f1f16`; prueba `1c5ab00f722149a42ab38da734505a205935b44c`; documentación `2e3d15a5178955e193271dee200e51588509b216`. No se ejecutó localmente; CI pendiente.

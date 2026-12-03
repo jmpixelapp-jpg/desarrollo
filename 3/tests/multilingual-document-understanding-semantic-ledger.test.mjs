@@ -79,14 +79,15 @@ test("rejects clause graph nodes that refer to another snapshot instead of mergi
  assert.throws(()=>understandMultilingualDocument(snapshot,{semanticAnnotations:bundle}),/mismo snapshot/u);
 });
 
-test("preserves operator and annotation coverage without filling absent channels",()=>{
+test("preserves absent operator and annotation channels without filling them",()=>{
  const report=understandMultilingualDocument(snapshot,{semanticAnnotations:semanticAnnotations()});
  const proposition=report.interpretationLedger.propositions[0];
  assert.equal(proposition.annotationCoverage.predicateFrame,true);
  assert.equal(proposition.annotationCoverage.entityMentions,true);
  assert.equal(proposition.annotationCoverage.eventParticipants,false);
- assert.equal(proposition.annotationCoverage.operatorCues,true);
+ assert.equal(proposition.annotationCoverage.operatorCues,false);
  assert.equal(report.interpretationLedger.coverage.channels.entityMentions,1);
  assert.equal(report.interpretationLedger.coverage.channels.eventParticipants,0);
  assert.ok(proposition.missingAnnotationChannels.includes("clause-relations"));
+ assert.ok(proposition.missingAnnotationChannels.includes("operator-cues"));
 });

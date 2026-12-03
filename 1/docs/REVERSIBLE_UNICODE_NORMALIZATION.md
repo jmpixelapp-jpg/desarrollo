@@ -3,7 +3,7 @@
 **Módulo:** \`src/reversible-unicode-normalization.ts\`  
 **API pública:** \`normalizeTextWithOffsetMap\`, \`mapSourceOffsetToNormalized\`, \`mapNormalizedOffsetToSource\`, \`mapSourceRangeToNormalized\`, \`mapNormalizedRangeToSource\`, \`restoreReversibleNormalizationProjection\`  
 **Identificador:** ING-015  
-**Estado:** primera implementación parcial; validación focalizada local aprobada, integración completa pendiente.
+**Estado:** motor 0.2.0; normalización reversible con segmentación UAX #29 propia, validación de procedencia y compatibilidad condicionada con mapas 0.1.0.
 
 ## 1. Propósito y principio de preservación
 
@@ -17,7 +17,7 @@ No se admiten NFKC/NFKD porque las formas de compatibilidad pueden reemplazar di
 
 ## 2. Mapa paired-boundary
 
-La segmentación se realiza por grafemas extendidos mediante \`Intl.Segmenter("und", { granularity: "grapheme" })\`. Cada grafema fuente se normaliza por separado y se crean dos tablas paralelas:
+La segmentación se realiza con el motor propio `segmentExtendedGraphemes`, basado en UAX #29 y las tablas fijadas de Unicode 18.0.0. No depende de `Intl.Segmenter`, ICU ni CLDR para decidir límites de grafema. Cada grafema fuente se normaliza por separado y se crean dos tablas paralelas:
 
 - \`sourceBoundariesUtf16[i]\`: límite en el texto original.
 - \`normalizedBoundariesUtf16[i]\`: el límite equivalente en la proyección normalizada.
@@ -64,15 +64,16 @@ Las tablas devueltas están congeladas y las consultas utilizan búsqueda binari
 
 La operación trabaja sobre el texto que recibe. Para libros grandes, el anfitrión debe decidir la unidad de trabajo (por ejemplo, capítulo o bloque canónico) y conservar el desplazamiento base del bloque para volver a componer offsets absolutos. No se debe cortar una secuencia de grafema entre bloques antes de normalizarla.
 
+
 ## 6. Runtime y reproducibilidad
 
-La normalización NFC/NFD usa \`String.prototype.normalize\`; la segmentación de grafemas usa los datos Unicode del runtime mediante \`Intl.Segmenter\`. Distintas versiones de ICU/runtime pueden actualizar las reglas de segmentación de casos límite. Se registra el descriptor de segmentador \`ECMAScript Intl.Segmenter (grapheme)\` y locale \`und\`, pero todavía no se fija un fingerprint Unicode/ICU en el resultado.
+La normalización NFC/NFD utiliza `String.prototype.normalize`; los límites de grafema se calculan con el motor propio UAX #29 y datos Unicode 18.0.0. El resultado 0.2.0 registra `project-owned UAX #29 (Unicode 18.0.0)` y locale `und`. La restauración no consulta ICU/CLDR y vuelve a calcular ambos lados del mapa contra la instantánea fuente. Los mapas 0.1.0 históricos pueden restaurarse solo si sus límites coinciden exactamente con el segmentador propio actual; si no coinciden, se rechazan para no desplazar evidencia.
 
-Para reproducir una proyección persistida, conservar la instantánea original, la revisión, la forma, la versión del paquete y el entorno/runtime usado. La matriz de los 30 idiomas permanece sin certificar por el hecho de que esta API funcione con determinadas escrituras.
+La versión del motor de normalización se elevó de 0.1.0 a 0.2.0 para hacer visible el cambio de segmentador. Para reproducir una proyección persistida, conservar la instantánea original, la revisión, la forma, la versión del paquete y el descriptor Unicode registrado. La matriz de los 30 idiomas permanece sin certificar por el hecho de que esta API funcione con determinadas escrituras.
 
 ## 7. Pruebas
 
-\`tests/reversible-unicode-normalization.test.mjs\` contiene 16 pruebas focalizadas para:
+\`tests/reversible-unicode-normalization.test.mjs\` contiene 18 pruebas focalizadas para:
 - composición NFC y descomposición NFD;
 - correspondencia en ambos sentidos y rangos fuente/normalizados;
 - rechazo de offsets interiores a un grafema;
@@ -80,7 +81,8 @@ Para reproducir una proyección persistida, conservar la instantánea original, 
 - CRLF, texto RTL/mixto y muestras CJK, tailandés, devanagari, bengalí y tamil;
 - texto vacío, UTF-16 malformado y rechazo de NFKC;
 - límites de fuente/salida/grafemas;
-- mapas corruptos, restauración tras JSON, identidad, determinismo e inmutabilidad.
+- mapas corruptos y mapas congelados falsificados, restauración tras JSON y de mapas heredados 0.1.0, identidad, determinismo e inmutabilidad;
+- ejecución y restauración con `Intl.Segmenter` desactivado, demostrando que el camino 0.2.0 usa UAX #29 propio.
 
 **Resultado focalizado de esta tanda:** typecheck y build aislados con TypeScript global 5.8.3; 16/16 pruebas con Node.js 22.16.0. La suite se ejecutó en un harness temporal independiente que reproduce el módulo; no equivale a \`npm test\` del checkout completo ni verifica TypeScript \`^5.9.3\`.
 

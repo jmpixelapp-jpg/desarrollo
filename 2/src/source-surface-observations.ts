@@ -50,6 +50,21 @@ export interface SourceScriptRun {
   readonly excerpt: string;
 }
 
+export interface SourceMixedScriptUnitObservation {
+  /** Ordinal de la unidad ortográfica en la secuencia original. */
+  readonly unitOrdinal: number;
+  readonly unitKind: import("./source-text-units.js").SourceTextUnitKind;
+  readonly start: number;
+  readonly end: number;
+  /** Slice literal del snapshot original, sin normalización. */
+  readonly excerpt: string;
+  /** Escrituras con letras dentro de la misma unidad, en orden de aparición. */
+  readonly scripts: readonly SourceSurfaceScript[];
+  readonly scriptCodePointCounts: Readonly<Partial<Record<SourceSurfaceScript, number>>>;
+  readonly letterCodePointCount: number;
+  readonly scriptTransitionCount: number;
+}
+
 export interface SourceSurfaceCounts {
   readonly codePoints: number;
   readonly utf16Units: number;
@@ -61,7 +76,7 @@ export interface SourceSurfaceCounts {
 
 export interface SourceSurfaceObservationResult {
   readonly extractor: "narrative-intelligence/source-surface-observations";
-  readonly version: "0.7.1";
+  readonly version: "0.7.2";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -74,6 +89,7 @@ export interface SourceSurfaceObservationResult {
   readonly processedTextUnits: number;
   readonly observations: readonly SourceScalarObservation[];
   readonly scriptRuns: readonly SourceScriptRun[];
+  readonly mixedScriptUnits: readonly SourceMixedScriptUnitObservation[];
   readonly graphemeSegmentation: import("./grapheme-segmentation.js").GraphemeSegmentationResult;
   readonly sourceStructure: import("./source-structure-observations.js").SourceStructureObservationResult;
   readonly textUnits: import("./source-text-units.js").SourceTextUnitResult;
@@ -95,7 +111,7 @@ export interface SourceSurfaceObservationOptions {
   readonly maxPunctuationMarks?: number;
 }
 
-export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.7.1" as const;
+export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.7.2" as const;
 export const DEFAULT_MAX_SOURCE_SURFACE_CODE_POINTS = 100_000;
 export const MAX_SOURCE_SURFACE_CODE_POINTS = 250_000;
 export const MAX_SOURCE_SURFACE_TEXT_UNITS = 2_000_000;
@@ -362,6 +378,69 @@ function createScriptRun(
   return Object.freeze({ script, start, end, codePointCount: count, excerpt: text.slice(start, end) });
 }
 
+const MIXED_SCRIPT_LETTER_SCRIPTS: ReadonlySet<SourceSurfaceScript> = new Set([
+  "latin", "greek", "cyrillic", "han", "hiragana", "katakana", "hangul",
+  "arabic", "hebrew", "devanagari", "bengali", "thai", "tamil"
+]);
+
+function observeMixedScriptUnits(
+  text: string,
+  observations: readonly SourceScalarObservation[],
+  units: readonly import("./source-text-units.js").SourceTextUnit[]
+): readonly SourceMixedScriptUnitObservation[] {
+  const mixed: SourceMixedScriptUnitObservation[] = [];
+  let observationCursor = 0;
+
+  for (const unit of units) {
+    if (unit.kind === "whitespace" || unit.kind === "punctuation") continue;
+    while (observationCursor < observations.length &&
+        observations[observationCursor]!.end <= unit.start) {
+      observationCursor += 1;
+    }
+
+    const scripts: SourceSurfaceScript[] = [];
+    const scriptCodePointCounts: Partial<Record<SourceSurfaceScript, number>> = {};
+    let letterCodePointCount = 0;
+    let scriptTransitionCount = 0;
+    let previousScript: SourceSurfaceScript | null = null;
+    let cursor = observationCursor;
+
+    while (cursor < observations.length && observations[cursor]!.start < unit.end) {
+      const observation = observations[cursor]!;
+      if (observation.start >= unit.start && observation.end <= unit.end &&
+          observation.category === "letter" &&
+          MIXED_SCRIPT_LETTER_SCRIPTS.has(observation.script)) {
+        scripts.includes(observation.script) || scripts.push(observation.script);
+        scriptCodePointCounts[observation.script] =
+          (scriptCodePointCounts[observation.script] ?? 0) + 1;
+        letterCodePointCount += 1;
+        if (previousScript !== null && previousScript !== observation.script) {
+          scriptTransitionCount += 1;
+        }
+        previousScript = observation.script;
+      }
+      cursor += 1;
+    }
+    observationCursor = cursor;
+
+    if (scripts.length > 1) {
+      mixed.push(Object.freeze({
+        unitOrdinal: unit.ordinal,
+        unitKind: unit.kind,
+        start: unit.start,
+        end: unit.end,
+        excerpt: text.slice(unit.start, unit.end),
+        scripts: Object.freeze([...scripts]),
+        scriptCodePointCounts: Object.freeze({ ...scriptCodePointCounts }),
+        letterCodePointCount,
+        scriptTransitionCount
+      }));
+    }
+  }
+
+  return Object.freeze(mixed);
+}
+
 /**
  * Captura puntos de código y spans de escritura/categoría directamente del
  * texto fuente. No normaliza, segmenta en palabras/grafemas, detecta idioma ni
@@ -464,6 +543,7 @@ export function observeNarrativeSourceSurface(
     maxCodePoints: requestedMax,
     maxTextUnits: MAX_SOURCE_SURFACE_TEXT_UNITS
   });
+  const mixedScriptUnits = observeMixedScriptUnits(snapshot.text, observations, textUnits.units);
   const quoteBoundaries = observeNarrativeQuoteBoundaries(snapshot, {
     maxTextUnits: MAX_SOURCE_SURFACE_TEXT_UNITS,
     maxCodePoints: requestedMax
@@ -505,6 +585,10 @@ export function observeNarrativeSourceSurface(
     "La dirección fuerte es una señal aproximada por escritura; no implementa el algoritmo bidireccional Unicode completo.",
     "El ajuste de escritura contrasta el idioma declarado con las escrituras observadas; no detecta idioma ni valida dialecto."
   ];
+  if (mixedScriptUnits.length > 0) {
+    warnings.push("Se detectaron " + mixedScriptUnits.length +
+      " unidades ortográficas con letras de varias escrituras; la señal no decide si son préstamos, transliteraciones, citas o cambios de idioma.");
+  }
   if (languageFit.status === "mismatch") warnings.push("La escritura o dirección observada no coincide con el perfil del idioma declarado; revisar etiqueta, mezcla de idiomas o transliteración.");
   else if (languageFit.status === "mixed") warnings.push("Se observan escrituras o direcciones mixtas; se conserva el texto y no se decide si corresponde a préstamo, cita o cambio de idioma.");
   else if (languageFit.status === "unverifiable") warnings.push("El texto no contiene letras suficientes para contrastar el perfil de escritura declarado.");
@@ -533,6 +617,7 @@ export function observeNarrativeSourceSurface(
     processedTextUnits: fullyProcessedUnits,
     observations: Object.freeze(observations),
     scriptRuns: Object.freeze(scriptRuns),
+    mixedScriptUnits,
     graphemeSegmentation,
     sourceStructure,
     textUnits,

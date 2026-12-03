@@ -29,6 +29,10 @@ Ficha operativa: [DATA-138, Tatoeba hasta 4.000 registros por idioma](docs/DATA_
 
 Corte 2026-12-02: [matriz Tatoeba + Common Voice para los 30 idiomas](docs/EXTERNAL_CORPUS_COVERAGE_SNAPSHOT_2026-12-02.md). Mantener diferenciados resultados de muestra, paquetes listados, descargas, importación y entrenamiento.
 
+## DATA-143 — presupuesto global de reintentos
+
+[Contrato del presupuesto compartido y circuito abierto](docs/DATA_143_ACQUISITION_WIDE_RETRY_BUDGET.md). Limita los reintentos de toda la adquisición y evita repetir llamadas tras timeouts/429 sostenidos.
+
 ## DATA-142 — telemetría de adquisición por página
 
 [Descripción y contrato de telemetría segura](docs/DATA_142_TATOEBA_PAGE_PROGRESS_TELEMETRY.md). Emite contadores tras cada página y no incluye datos de transcripción, URLs ni identificadores de origen.

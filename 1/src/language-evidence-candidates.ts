@@ -9,7 +9,8 @@ import type {
   FirstStrongDirection,
   ScriptProfileComplete,
   TextDirectionFlow,
-  UnicodeScriptCode
+  UnicodeScriptCode,
+  UnicodeScriptProfileResult
 } from "./unicode-script-profile.js";
 
 export const LANGUAGE_EVIDENCE_SCHEMA_VERSION = "1.1.0" as const;
@@ -422,6 +423,25 @@ function createAccumulator(
 
 /** Collects deterministic evidence for one pre-segmented block; language always stays undetermined. */
 export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvidenceResult {
+  return collectLanguageEvidenceCandidatesInternal(input);
+}
+
+/**
+ * Internal runtime path: reuse a script profile that was computed for this exact
+ * block immediately beforehand. This helper is deliberately not re-exported by
+ * the package barrel; it is not a new public API or a language-assignment hook.
+ */
+export function collectLanguageEvidenceCandidatesWithScriptProfile(
+  input: unknown,
+  scriptProfile: UnicodeScriptProfileResult
+): LanguageEvidenceResult {
+  return collectLanguageEvidenceCandidatesInternal(input, scriptProfile);
+}
+
+function collectLanguageEvidenceCandidatesInternal(
+  input: unknown,
+  suppliedScriptProfile?: UnicodeScriptProfileResult
+): LanguageEvidenceResult {
   if (!isRecord(input)) return reject("rejected", "invalid-input", "La solicitud debe ser un objeto.");
   const text = input.text;
   if (typeof text !== "string") return reject("rejected", "invalid-text", "El texto de origen debe ser una cadena.");
@@ -442,7 +462,7 @@ export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvide
     return reject("rejected", "invalid-budget", "Uno o más límites están fuera de los rangos admitidos.");
   }
 
-  const scriptResult = profileUnicodeScriptAndDirection({
+  const scriptResult = suppliedScriptProfile ?? profileUnicodeScriptAndDirection({
     projectId: input.projectId,
     documentId: input.documentId,
     revision: input.revision,
@@ -461,6 +481,22 @@ export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvide
       scriptResult.error.message,
       scriptResult.error.offsetUtf16
     );
+  }
+  if (suppliedScriptProfile !== undefined) {
+    const source = scriptResult.source;
+    const documentLengthMatches = input.documentTextLengthUtf16 === undefined ||
+      source.documentTextLengthUtf16 === input.documentTextLengthUtf16;
+    if (source.projectId !== input.projectId ||
+        source.documentId !== input.documentId ||
+        source.revision !== input.revision ||
+        source.blockId !== input.blockId ||
+        source.startUtf16 !== input.startUtf16 ||
+        source.endUtf16 !== (input.startUtf16 as number) + text.length ||
+        source.textLengthUtf16 !== text.length ||
+        !documentLengthMatches) {
+      return reject("rejected", "precomputed-script-profile-source-mismatch",
+        "El perfil Unicode reutilizado no corresponde exactamente al bloque de origen.");
+    }
   }
 
   const observedScripts = scriptResult.writingSystem.scripts.map((script) => script.code);

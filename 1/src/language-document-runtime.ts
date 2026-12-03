@@ -12,7 +12,7 @@ import { buildCanonicalTextDocumentModel, type CanonicalTextDocumentModel } from
 import { profileUnicodeScriptAndDirection, type UnicodeScriptProfileResult } from "./unicode-script-profile.js";
 import { resolveLanguageRuntimeProfile } from "./language-runtime-profile.js";
 import { analyzeLanguagePunctuation, type LanguagePunctuationAnalysisResult } from "./language-punctuation-policy.js";
-import { collectLanguageEvidenceCandidates, type LanguageEvidenceResult } from "./language-evidence-candidates.js";
+import { collectLanguageEvidenceCandidatesWithScriptProfile, type LanguageEvidenceResult } from "./language-evidence-candidates.js";
 import { selectProvisionalLanguageCandidate, type LanguageCandidateSelectionResult } from "./language-candidate-selection.js";
 import {
   segmentCanonicalDocumentLanguage,
@@ -23,7 +23,7 @@ import {
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.4.8" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.4.9" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -447,7 +447,7 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
 
     // Collect lexical/script clues independently for each terminal text block.
     // This is evidence for human review, not automatic language assignment.
-    const languageEvidence = collectLanguageEvidenceCandidates({
+    const languageEvidence = collectLanguageEvidenceCandidatesWithScriptProfile({
       projectId: parsed.projectId,
       documentId: parsed.documentId,
       revision: parsed.revision,
@@ -455,7 +455,7 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
       startUtf16,
       documentTextLengthUtf16: document.text.length,
       text: blockText
-    });
+    }, profile);
     if (languageEvidence.status !== "complete") {
       const reason = "error" in languageEvidence
         ? languageEvidence.error.code

@@ -8,6 +8,10 @@ import {
   MAX_LANGUAGE_EVIDENCE_TEXT_UNITS
 } from "../dist/language-evidence-candidates.js";
 import { LANGUAGE_CATALOG } from "../dist/language-catalog.js";
+import { profileUnicodeScriptAndDirection } from "../dist/unicode-script-profile.js";
+import {
+  collectLanguageEvidenceCandidatesWithScriptProfile
+} from "../dist/language-evidence-candidates.js";
 
 const makeInput = (text, overrides = {}) => ({
   projectId: "language-evidence-project",
@@ -256,4 +260,34 @@ test("índice trie conserva marcadores internos superpuestos y rangos UTF-16", (
   }
   assert.equal(result.language.tag, "und");
   assert.ok(result.metrics.substringMarkerOccurrences >= 4);
+});
+
+
+test("reutiliza un perfil Unicode precomputado para el mismo bloque sin alterar la evidencia", () => {
+  const input = makeInput("La casa está en el bosque.", {
+    documentTextLengthUtf16: 500,
+    startUtf16: 100
+  });
+  const profile = profileUnicodeScriptAndDirection(input);
+  assert.equal(profile.status, "complete");
+  const ordinary = collectLanguageEvidenceCandidates(input);
+  const reused = collectLanguageEvidenceCandidatesWithScriptProfile(input, profile);
+  assert.deepEqual(reused, ordinary);
+});
+
+test("rechaza reutilizar un perfil Unicode con offsets de otro bloque", () => {
+  const profile = profileUnicodeScriptAndDirection(makeInput("La casa está en el bosque.", {
+    documentTextLengthUtf16: 500,
+    startUtf16: 100
+  }));
+  assert.equal(profile.status, "complete");
+  const mismatched = collectLanguageEvidenceCandidatesWithScriptProfile(
+    makeInput("La casa está en el bosque.", {
+      documentTextLengthUtf16: 500,
+      startUtf16: 101
+    }),
+    profile
+  );
+  assert.equal(mismatched.status, "rejected");
+  assert.equal(mismatched.error.code, "precomputed-script-profile-source-mismatch");
 });

@@ -4,6 +4,12 @@ El léxico propio con revisión nativa atraviesa el adaptador canónico y la API
 
 ---
 
+# Actualización RUNTIME-30 — reutilización del perfil Unicode por bloque — 3 de diciembre de 2026
+
+El runtime ahora calcula el perfil Unicode de cada bloque una sola vez y reutiliza el mismo resultado al recopilar indicios lingüísticos, en vez de recorrer el texto dos veces. La reutilización interna valida proyecto, documento, revisión, bloque, offsets UTF-16, longitud y longitud total del documento; un perfil de otro bloque se rechaza. Se añadieron pruebas de equivalencia y de rechazo por desajuste de origen.
+
+---
+
 # Actualización RUNTIME-30 — extensión del léxico revisado a 30 idiomas — 3 de diciembre de 2026
 
 El segmentador 0.4.2 permite inventarios aprobados para cualquier idioma base del catálogo. En idiomas con espacios reconoce tokens completos y no fragmentos accidentales; en vietnamita admite entradas con espacios internos, y en CJK mantiene coincidencia máxima sobre grafemas. El adaptador canónico y `processLanguageDocument` exigen variante exacta, dos revisores distintos, evidencia, fecha UTC y procedencia propia. Los términos no incluidos se conservan como `other` y generan advertencia.

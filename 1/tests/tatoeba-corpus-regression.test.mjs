@@ -438,6 +438,140 @@ test("detiene de forma segura un Retry-After excesivo sin quedar esperando indef
   }
 });
 
+test("reanuda desde un checkpoint de página validado sin duplicar registros", async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "tatoeba-resume-page-checkpoint-"));
+  const baseArgs = [
+    "--languages=en",
+    "--max-per-language=3",
+    "--page-size=2",
+    "--delay-ms=0",
+    "--cc0-only",
+    "--output-dir=" + directory
+  ];
+  const options = parseOptions(baseArgs);
+  const resumeOptions = parseOptions([...baseArgs, "--resume"]);
+  const second = {
+    ...sample,
+    id: 910002,
+    text: "A second lantern glows beside the door."
+  };
+  const third = {
+    ...sample,
+    id: 910003,
+    text: "A third lantern glows beside the bridge."
+  };
+  const nextPageUrl = "https://api.tatoeba.org/v1/sentences?lang=eng&license=CC0%201.0&is_unapproved=no&is_orphan=no&sort=created&limit=2&showtrans=none&after=page-two";
+  let firstRunCalls = 0;
+  let resumeCalls = 0;
+
+  try {
+    const interrupted = await runAcquisition(options, {
+      capturedAt,
+      retryBudgetMs: 0,
+      fetchImpl: async () => {
+        firstRunCalls++;
+        if (firstRunCalls === 1) {
+          return {
+            ok: true,
+            json: async () => ({
+              data: [sample, second],
+              paging: { has_next: true, next: nextPageUrl }
+            })
+          };
+        }
+        return { ok: false, status: 503, headers: { get: () => null } };
+      }
+    });
+
+    assert.equal(firstRunCalls, 2);
+    assert.equal(interrupted.status, "partial-with-errors");
+    assert.equal(interrupted.totalRecords, 0);
+    assert.equal(interrupted.partialRecords, 2);
+    assert.equal(interrupted.partialFiles.length, 1);
+    assert.equal(interrupted.partialFiles[0].recordCount, 2);
+
+    const partialPath = path.join(directory, "tatoeba-en-2026-12-02.partial.jsonl");
+    const finalPath = path.join(directory, "tatoeba-en-2026-12-02.training.jsonl");
+    const statePath = path.join(directory, "tatoeba-resume-state.json");
+    const summaryPath = path.join(directory, "tatoeba-2026-12-02.summary.json");
+    const originalCheckpoint = await readFile(partialPath, "utf8");
+    assert.equal(originalCheckpoint.trim().split("\n").length, 2);
+    await assert.rejects(readFile(finalPath));
+    assert.ok(JSON.parse(await readFile(statePath, "utf8")).status === "in-progress");
+
+    const blockedAudit = await auditTatoebaCorpus({ inputDirectory: directory });
+    assert.equal(blockedAudit.status, "blocked");
+    assert.ok(blockedAudit.issues.some((issue) => issue.code === "incomplete-acquisition"));
+
+    await import("node:fs/promises").then(({ writeFile }) =>
+      writeFile(partialPath, originalCheckpoint.replace(sample.text, "tampered checkpoint text"))
+    );
+    await assert.rejects(
+      runAcquisition(resumeOptions, {
+        capturedAt,
+        retryBudgetMs: 1000,
+        fetchImpl: async () => {
+          throw new Error("No se deben iniciar consultas antes de validar el checkpoint.");
+        }
+      }),
+      /no supera la validación de procedencia\/hash/u
+    );
+    await import("node:fs/promises").then(({ writeFile }) => writeFile(partialPath, originalCheckpoint));
+
+    const resumed = await runAcquisition(resumeOptions, {
+      capturedAt,
+      retryBudgetMs: 1000,
+      fetchImpl: async (input) => {
+        resumeCalls++;
+        const url = new URL(input);
+        if (!url.searchParams.has("after")) {
+          return {
+            ok: true,
+            json: async () => ({
+              data: [sample, second],
+              paging: { has_next: true, next: nextPageUrl }
+            })
+          };
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            data: [third],
+            paging: { has_next: false }
+          })
+        };
+      }
+    });
+
+    assert.equal(resumeCalls, 2);
+    assert.equal(resumed.status, "acquired");
+    assert.equal(resumed.totalRecords, 3);
+    assert.equal(resumed.partialRecords, 0);
+    assert.deepEqual(resumed.partialFiles, []);
+    assert.equal(resumed.files.length, 1);
+    assert.equal(resumed.files[0].recordCount, 3);
+    const stored = (await readFile(finalPath, "utf8")).trim().split("\n").map((line) => JSON.parse(line));
+    assert.deepEqual(stored.map((record) => record.sourceSentenceId), [sample.id, second.id, third.id]);
+    assert.equal(new Set(stored.map((record) => record.sourceSentenceId)).size, 3);
+    assert.equal(JSON.parse(await readFile(summaryPath, "utf8")).status, "acquired");
+    await assert.rejects(readFile(partialPath));
+    await assert.rejects(readFile(statePath));
+    const finalAudit = await auditTatoebaCorpus({ inputDirectory: directory });
+    assert.equal(finalAudit.status, "pass-with-coverage-gaps");
+    assert.equal(finalAudit.totalRecords, 3);
+    assert.equal(finalAudit.issueCount, 0);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("rechaza combinar --resume con --overwrite", () => {
+  assert.throws(
+    () => parseOptions(["--resume", "--overwrite"]),
+    /incompatibles/u
+  );
+});
+
 test("el comando dry-run termina con código cero y lista las 30 consultas sin descargar", async () => {
   const { spawnSync } = await import("node:child_process");
   const { fileURLToPath } = await import("node:url");

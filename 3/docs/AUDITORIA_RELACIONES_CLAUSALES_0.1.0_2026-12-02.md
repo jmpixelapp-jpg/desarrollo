@@ -12,7 +12,7 @@ Coordinación, subordinación, relativa, complemento, adverbial, condicional, ca
 Verifica la revisión y el fragmento de la relación; el conector es opcional y, si se aporta, debe quedar dentro de esa evidencia. No deduce la función a partir del conector, ni convierte una etiqueta causal/temporal en inferencia automática.
 
 ## Pruebas
-12 grupos de fixtures originales `synthetic_test`; no ejecutados.
+17 grupos de fixtures originales `synthetic_test`, incluida la comprobación de coincidencia léxica y conservación de categorías ambiguas. La suite se ejecuta en CI de Área 3.
 
 
 ## Verificación léxica auxiliar de conectores

@@ -1713,3 +1713,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - La fusión ahora valida las referencias y procesa una copia ordenada ordinalmente por `findingId`; no muta las entradas ni cambia candidatos, señales o estados de resolución.
 - Se añadió una prueba de regresión que permuta conjuntamente referencias e informes contextuales y exige informes idénticos, con orden canónico de hallazgos.
 - Limitación: esto mejora reproducibilidad del informe; no resuelve correferencia ni confirma identidades. Las señales siguen dependiendo de anotaciones upstream.
+
+## 2026-12-03 — desempate ordinal en enlaces de pistas proposicionales
+
+- Se eliminó la dependencia de `localeCompare` en el orden final de enlaces proposicionales: los desempates usan comparación ordinal explícita de propositionId, kind y linkId, además del inicio y fin de evidencia.
+- Se añadió una regresión que invierte el orden de alcances solapados y exige el mismo informe de combinaciones y conteos.
+- Esto solo estabiliza la serialización; no convierte la coincidencia geométrica en alcance sintáctico o semántico.

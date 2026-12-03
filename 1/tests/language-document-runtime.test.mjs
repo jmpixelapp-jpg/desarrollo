@@ -73,6 +73,20 @@ for (const sample of samples) {
     assert.equal(result.scriptProfiles[0].compatibility,"compatible",sample.tag + ": script compatibility");
     assert.equal(result.scriptProfiles[0].profile.status,"complete");
     assert.equal(result.scriptProfiles[0].profile.direction.flow,sample.direction);
+    assert.equal(result.languageEvidenceProfiles.length,1,sample.tag + ": language evidence profiles");
+    const languageEvidence = result.languageEvidenceProfiles[0].evidence;
+    assert.equal(languageEvidence.status,"complete",sample.tag + ": language evidence scan");
+    assert.equal(languageEvidence.language.tag,"und",sample.tag + ": evidence never assigns language");
+    assert.ok(languageEvidence.candidates.some(candidate => candidate.baseLanguage === sample.tag),
+      sample.tag + ": declared language remains among reviewable candidates");
+    assert.equal(result.languageEvidenceProfiles[0].startUtf16,0);
+    assert.equal(result.languageEvidenceProfiles[0].endUtf16,sample.text.length);
+    for (const candidate of languageEvidence.candidates) {
+      for (const span of candidate.evidence) {
+        assert.equal(sample.text.slice(span.startUtf16,span.endUtf16),span.text,
+          sample.tag + ": language evidence source span");
+      }
+    }
     assert.equal(result.punctuationProfiles.length,1,sample.tag + ": punctuation profiles");
     assert.equal(result.punctuationProfiles[0].analysis.status,"complete",sample.tag + ": punctuation analysis");
     assert.equal(result.punctuationProfiles[0].analysis.language.baseLanguage,sample.tag);
@@ -467,3 +481,39 @@ test("RUNTIME-30 public processor audits balanced and unbalanced bidi controls i
     );
   }
 });
+
+
+
+test("RUNTIME-30 adds independent language clues for mixed-language paragraphs without assigning either language", () => {
+  const spanish = "Aunque la historia parecía tranquila, la noche todavía guardaba secretos y nadie sabía por qué.";
+  const english = "Although the old house looked quiet, the garden was still and their friends were waiting because the rain had stopped.";
+  const text = spanish + "\n\n" + english;
+  const result = processLanguageDocument({
+    projectId: "p",
+    documentId: "mixed-language-evidence",
+    revision: 1,
+    fileName: "mixed.md",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "es"
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.language.baseLanguage, "es");
+  assert.equal(result.language.detection, "not-performed");
+  assert.equal(result.languageEvidenceProfiles.length, 2);
+
+  const firstEvidence = result.languageEvidenceProfiles[0].evidence;
+  const secondEvidence = result.languageEvidenceProfiles[1].evidence;
+  assert.equal(firstEvidence.language.tag, "und");
+  assert.equal(secondEvidence.language.tag, "und");
+  assert.ok(firstEvidence.candidates.some(candidate => candidate.baseLanguage === "es"));
+  assert.ok(secondEvidence.candidates.some(candidate => candidate.baseLanguage === "en"));
+
+  for (const profile of result.languageEvidenceProfiles) {
+    for (const candidate of profile.evidence.candidates) {
+      for (const span of candidate.evidence) {
+        assert.equal(text.slice(span.startUtf16, span.endUtf16), span.text);
+      }
+    }
+  }
+});
+

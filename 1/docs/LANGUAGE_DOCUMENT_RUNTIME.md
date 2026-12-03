@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.2.0  
+**Versión de contrato:** 1.0.0 · **Motor:** 0.3.0  
 **Rama:** `main`  
 **Estado:** implementación integrada en validación CI; no equivale a cierre total de RUNTIME-30.
 
@@ -17,9 +17,10 @@ Ofrecer una sola operación pública que procese un archivo TXT/Markdown para cu
 3. Lee bytes con el lector estricto TXT/Markdown y construye el mapa byte↔UTF-16. No corrige bytes ni sustituye caracteres inválidos.
 4. Segmenta la estructura documental (párrafos, encabezados, listas, bloques y separadores).
 5. Construye el modelo canónico con texto fuente inmutable, orden de lectura, integridad y rangos.
-6. Perfila escritura, señales de dirección y controles bidi por bloque terminal, sin convertir la escritura en una detección de idioma.
-7. Ejecuta segmentación de grafema, palabra y oración en el documento canónico; para palabra/oración pasa el locale explícito a cada bloque y conserva los offsets UTF-16 absolutos.
-8. Devuelve las tres salidas, evidencia de escritura, reconstrucción, advertencias y capacidades/limitaciones en un resultado estructurado.
+6. Perfila escritura, señales de dirección y controles bidi por bloque terminal.
+7. Recopila por separado indicios léxicos y de escritura entre los 30 idiomas para cada bloque terminal. Es evidencia revisable; no asigna un idioma ni cambia el locale declarado.
+8. Ejecuta segmentación de grafema, palabra y oración en el documento canónico; para palabra/oración pasa el locale explícito a cada bloque y conserva los offsets UTF-16 absolutos.
+9. Devuelve las tres segmentaciones, perfiles de escritura/puntuación, indicios multilingües por bloque, reconstrucción, advertencias y límites.
 
 ## Contrato de entrada
 
@@ -60,7 +61,8 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | Oraciones | Límites candidatos propios basados en las 30 políticas de puntuación |
 | Morfología, clíticos y compuestos | No implementados por el tokenizador ortográfico |
 | Señales candidatas de puntuación por idioma base | Implementadas; aún pendientes de revisión competente por variante |
-| Detección automática de idioma/variante | No implementada |
+| Indicios de idioma por bloque (léxico + escritura, 30 bases) | Implementados como candidatos no calibrados; siempre conservan `und` |
+| Detección automática de idioma/variante | No implementada; no se asignan candidatos sin calibración/revisión |
 | Morfología, sintaxis, cláusulas, diálogo | No implementadas |
 | UBA visual, transliteración, traducción | No implementadas |
 
@@ -170,3 +172,16 @@ El segmentador de oraciones agrupa ahora señales terminales consecutivas antes 
 - Integración cruzada [workflow #47083385744](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47083385744): **success**, builds de las tres áreas; Área 1 **1.937/1.937**, Área 2 **1.110/1.110**, Área 3 **2.303/2.303** e integración real **23/23**.
 
 Esta corrección mejora la agrupación de signos candidatos; no certifica las convenciones editoriales o literarias de cada idioma ni convierte las políticas candidatas en reglas gold. Los pasos live Tatoeba/Common Voice se omitieron: estas ejecuciones no incorporaron ni persistieron nuevos registros en el corpus privado del propietario.
+
+
+## Evidencia multilingüe por bloque — motor 0.3.0
+
+La API pública ahora integra `collectLanguageEvidenceCandidates` dentro del mismo recorrido documental. Para cada párrafo/bloque terminal devuelve `languageEvidenceProfiles[]` con:
+- candidatos entre las 30 lenguas base según compatibilidad de escritura y marcadores léxicos propios;
+- fragmentos fuente literales con offsets UTF-16 absolutos;
+- estado completo/parcial y métricas del recolector;
+- etiqueta oficial siempre `und`: la evidencia nunca sustituye el idioma declarado ni elige automáticamente una lengua.
+
+Esto permite comparar bloques de un mismo documento y localizar posibles cambios de idioma sin forzar una decisión. Los indicios son heurísticos, no probabilidades ni detección calibrada; nombres, citas, textos breves y lenguas con escritura compartida pueden producir ambigüedad. La asignación automática sigue pendiente.
+
+La suite pública ahora comprueba la presencia de evidencia por bloque para los 30 idiomas y un documento Markdown con párrafos en español e inglés, verificando que cada candidato conserva su fragmento original y sus offsets y que ambos permanecen sin asignación automática.

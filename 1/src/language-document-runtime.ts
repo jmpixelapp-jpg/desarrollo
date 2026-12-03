@@ -11,6 +11,7 @@ import { buildCanonicalTextDocumentModel, type CanonicalTextDocumentModel } from
 import { profileUnicodeScriptAndDirection, type UnicodeScriptProfileResult } from "./unicode-script-profile.js";
 import { resolveLanguageRuntimeProfile } from "./language-runtime-profile.js";
 import { analyzeLanguagePunctuation, type LanguagePunctuationAnalysisResult } from "./language-punctuation-policy.js";
+import { collectLanguageEvidenceCandidates, type LanguageEvidenceResult } from "./language-evidence-candidates.js";
 import {
   segmentCanonicalDocumentLanguage,
   type CanonicalDocumentLanguageSegmentationOutcome,
@@ -19,7 +20,7 @@ import {
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.2.1" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.3.0" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -71,6 +72,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly graphemeSegmentation: "host-backed-icu-cldr";
   readonly wordSegmentation: "project-owned-whitespace-tokenizer-with-host-fallback-for-zh-ja-th";
   readonly sentenceSegmentation: "project-owned-punctuation-candidate-boundaries";
+  readonly languageCandidateEvidence: "implemented-per-block-evidence-only-not-calibrated";
   readonly automaticLanguageDetection: "not-implemented";
   readonly morphology: "not-implemented";
   readonly syntax: "not-implemented";
@@ -78,6 +80,15 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly visualBidiReordering: "not-implemented";
   readonly languageSpecificWordRules: "not-implemented";
   readonly languageSpecificSentenceAndAbbreviationRules: "not-implemented";
+}
+
+export interface LanguageDocumentRuntimeBlockLanguageEvidence {
+  readonly nodeId: string;
+  readonly kind: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  /** Candidate clues only: language remains undetermined and is never assigned here. */
+  readonly evidence: LanguageEvidenceResult;
 }
 
 export interface LanguageDocumentRuntimeBlockPunctuationProfile {
@@ -114,6 +125,7 @@ export interface LanguageDocumentRuntimeComplete {
     readonly detection: "not-performed";
   };
   readonly document: CanonicalTextDocumentModel;
+  readonly languageEvidenceProfiles: readonly LanguageDocumentRuntimeBlockLanguageEvidence[];
   readonly scriptProfiles: readonly LanguageDocumentRuntimeBlockScriptProfile[];
   readonly punctuationProfiles: readonly LanguageDocumentRuntimeBlockPunctuationProfile[];
   readonly segmentation: {
@@ -179,6 +191,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
 });
 
 const LIMITATIONS = Object.freeze([
+  "El runtime recopila indicios léxicos y de escritura por bloque, pero no asigna ni detecta automáticamente el idioma; los candidatos siguen en und y requieren revisión/calibración.",
   "El idioma/variante se declara explícitamente; este runtime no los detecta desde el texto.",
   "Grafemas y palabras de chino, japonés y tailandés dependen de Intl.Segmenter/ICU-CLDR; los demás límites de palabra y los candidatos de oración usan motores propios conservadores.",
   "El tokenizador propio delimita unidades ortográficas, no morfemas, clíticos ni compuestos; las reglas candidatas de oración aún requieren revisión competente por idioma/variante.",
@@ -366,6 +379,7 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
     warnings.add("canonical-document-reconstruction-is-not-exact");
   }
 
+  const languageEvidenceProfiles: LanguageDocumentRuntimeBlockLanguageEvidence[] = [];
   const scriptProfiles: LanguageDocumentRuntimeBlockScriptProfile[] = [];
   const punctuationProfiles: LanguageDocumentRuntimeBlockPunctuationProfile[] = [];
   for (const node of terminalTextNodes(document)) {
@@ -398,6 +412,31 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
       expectedScripts: languageResolution.profile.scripts,
       ...compatibility,
       profile
+    }));
+
+    // Collect lexical/script clues independently for each terminal text block.
+    // This is evidence for human review, not automatic language assignment.
+    const languageEvidence = collectLanguageEvidenceCandidates({
+      projectId: parsed.projectId,
+      documentId: parsed.documentId,
+      revision: parsed.revision,
+      blockId: node.id,
+      startUtf16,
+      documentTextLengthUtf16: document.text.length,
+      text: blockText
+    });
+    if (languageEvidence.status !== "complete") {
+      const reason = "error" in languageEvidence
+        ? languageEvidence.error.code
+        : "evidence-budget-partial";
+      warnings.add("language-evidence-not-complete:" + node.id + ":" + reason);
+    }
+    languageEvidenceProfiles.push(Object.freeze({
+      nodeId: node.id,
+      kind: node.kind,
+      startUtf16,
+      endUtf16,
+      evidence: languageEvidence
     }));
 
     const punctuation = analyzeLanguagePunctuation({
@@ -478,6 +517,7 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
       detection: "not-performed"
     }),
     document,
+    languageEvidenceProfiles: Object.freeze(languageEvidenceProfiles),
     scriptProfiles: Object.freeze(scriptProfiles),
     punctuationProfiles: Object.freeze(punctuationProfiles),
     segmentation: Object.freeze({

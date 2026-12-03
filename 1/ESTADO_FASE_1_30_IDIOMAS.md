@@ -319,3 +319,16 @@ El control de paquete base exacto se aplica ahora desde importación hasta lectu
 **CI terminal:** Área 1 [#47073617274](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617274) **success**, type-check/build, **1.930/1.930** pruebas y benchmarks; Common Voice [#47073617357](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617357) **success**, **38/38** pruebas de importación/auditoría y **9/9** del lector; integración cruzada [#47073617305](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47073617305) **success**, Área 1 1.930/1.930, Área 2 1.110/1.110, Área 3 2.303/2.303 y contratos 23/23.
 
 **Contadores honestos:** no hay nueva descarga ni persistencia de corpus Common Voice/Tatoeba en esta ejecución. RUNTIME-30 sigue sin aceptación lingüística gold; 30/30 de fixtures no implica calidad humana validada ni equivalencia entre variantes. También siguen pendientes la revisión lingüística, la morfología/sintaxis avanzada, la detección automática y la paridad multiplataforma.
+
+
+## Integración de indicios multilingües en el runtime público — 3 de diciembre de 2026
+
+Se amplió `processLanguageDocument` (motor 0.3.0) para ejecutar `collectLanguageEvidenceCandidates` en cada bloque terminal del documento y devolver `languageEvidenceProfiles[]`.
+
+- El procesamiento base sigue usando el locale explícito del propietario/llamador.
+- Cada bloque recibe candidatos de las 30 lenguas por escritura y marcadores léxicos.
+- Se conservan fragmentos de evidencia y offsets UTF-16 absolutos.
+- Los candidatos nunca asignan idioma: su campo oficial permanece `und`; la detección automática sigue sin implementarse.
+- Nueva regresión integrada: documento Markdown con un párrafo español y otro inglés, comprobando indicios separados por bloque, spans literales y abstención.
+
+La cobertura de esta mejora se verificará en CI con la suite completa de Área 1 y la integración cruzada. No convertir los candidatos heurísticos en detección calibrada ni en aceptación lingüística gold.

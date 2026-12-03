@@ -68,14 +68,14 @@ test("rejects stale or mismatched quote evidence", () => {
 test("supports speech-cue inventories for all 30 target languages", () => {
   const samples = [
     ["en", '“X,” said A.'], ["zh", '她说：“X。”'], ["es", 'Ana dijo: “X”.'],
-    ["fr", 'Il dit : « X ».'], ["de", 'Er sagte: „X“.'], ["ru", 'Он сказал: «X».'],
+    ["fr", 'Il dit : « X ».'], ["de", 'Er sagte: “X”.'], ["ru", 'Он сказал: «X».'],
     ["ja", '彼は「X」と言った。'], ["pt", 'Ela disse: “X”.'], ["it", 'Lui disse: «X».'],
     ["ar", 'قال: «X».'], ["ko", '그는 “X”라고 말했다.'], ["nl", 'Hij zei: “X”.'],
     ["hi", 'उसने कहा: “X”।'], ["bn", 'সে বলল: “X”।'], ["ur", 'اس نے کہا: “X”۔'],
-    ["tr", 'O dedi: “X”.'], ["pl", 'On powiedział: „X”.'], ["sv", 'Han sade: ”X”.'],
+    ["tr", 'O dedi: “X”.'], ["pl", 'On powiedział: “X”.'], ["sv", 'Han sade: “X”.'],
     ["fa", 'او گفت: «X».'], ["id", 'Dia berkata: “X”.'], ["vi", 'Anh ấy nói: “X”.'],
     ["el", 'Είπε: «X».'], ["he", 'הוא אמר: “X”.'], ["uk", 'Він сказав: «X».'],
-    ["ro", 'El spuse: „X”.'], ["cs", 'Řekl: „X“.'], ["th", 'เขาพูดว่า “X”'],
+    ["ro", 'El spuse: “X”.'], ["cs", 'Řekl: “X”.'], ["th", 'เขาพูดว่า “X”'],
     ["da", 'Han sagde: “X”.'], ["no", 'Han sa: “X”.'], ["ta", 'அவர் கூறினார்: “X”.']
   ];
   for (const [language, text] of samples) {

@@ -40,7 +40,7 @@ test("preserves ambiguity when multiple character mentions and speech turns shar
   const s = snap("Ana dijo: “Hola”, y Luis respondió: “Adiós”.");
   const mentions = [
     { entityId:"ana", entityKind:"character", status:"supported", evidence:ev(s,0,3) },
-    { entityId:"luis", entityKind:"character", status:"supported", evidence:ev(s,18,22) }
+    { entityId:"luis", entityKind:"character", status:"supported", evidence:ev(s,20,24) }
   ];
   const result = run(s, mentions);
   assert.ok(result.ambiguousCount > 0);

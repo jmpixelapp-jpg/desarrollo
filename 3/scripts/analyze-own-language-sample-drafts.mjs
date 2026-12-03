@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { analyzeMultilingualSurface, analyzeStyleMetrics, analyzeTextQuality, interpretMultilingualText } from "../dist/index.js";
+import { analyzeMultilingualSurface, analyzeStyleMetrics, analyzeTextQuality, interpretMultilingualText, scanMultilingualConnectiveCandidates } from "../dist/index.js";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const SOURCE_PATH = resolve(SCRIPT_DIR, "../../1/data/own-language-packs/drafts/own-original-language-samples-30-v0.1.0.jsonl");
@@ -56,6 +56,7 @@ async function main() {
     const metrics = analyzeStyleMetrics(snapshot);
     const quality = analyzeTextQuality(snapshot);
     const surface = analyzeMultilingualSurface(snapshot);
+    const connectiveCandidates = scanMultilingualConnectiveCandidates(snapshot).candidates;
     const interpretation = row.languageCode === "en" || row.languageCode === "es" || row.languageCode === "pt" || row.languageCode === "fr"
       ? (() => { const report = interpretMultilingualText(snapshot); return {
           status: "candidate-analysis-available", engineVersion: report.version, coverage: report.coverage,
@@ -78,6 +79,7 @@ async function main() {
       findings: quality.data.findings.length,
       ruleCounts: quality.data.ruleCounts,
       surface: surface.data,
+      connectiveCandidateCount: connectiveCandidates.length,
       interpretation,
       metricsLimitations: metrics.data.limitations
     });
@@ -110,6 +112,7 @@ async function main() {
       totalPredicateCandidates: results.reduce((sum, row) => sum + (row.interpretation.predicateCandidates?.length ?? 0), 0),
       totalDoSupportAuxiliaryCandidates: results.reduce((sum, row) => sum + (row.interpretation.counts?.doSupportAuxiliaryCandidates ?? 0), 0),
       surfaceAnalyzedSamples: results.filter(row => row.surface.letterCount > 0).length,
+      totalConnectiveCandidateCount: results.reduce((sum, row) => sum + row.connectiveCandidateCount, 0),
       candidateAnalysisSamples: results.filter(row => row.interpretation.status === "candidate-analysis-available").length,
       samplesWithPropositionCandidates: results.filter(row => (row.interpretation.counts?.propositionCandidates ?? 0) > 0).length,
       propositionCandidateCount: results.reduce((sum, row) => sum + (row.interpretation.counts?.propositionCandidates ?? 0), 0),
@@ -121,7 +124,7 @@ async function main() {
       multiwordSubordinateConnectiveCandidateCount: results.reduce((sum, row) => sum + (row.interpretation.propositionCandidates ?? []).filter(item => item.clauseRelation === "subordinate" && item.connectiveEvidence?.excerpt.includes(" ")).length, 0),
       interpretationSupportedLanguages: ["en", "es", "pt", "fr"],
       interpretationAbstainedLanguages: LANGUAGES.filter(language => !["en", "es", "pt", "fr"].includes(language)),
-      languages: LANGUAGES.map(language => ({ language, sampleCount: counts.get(language) }))
+      languages: LANGUAGES.map(language => ({ language, sampleCount: counts.get(language), connectiveCandidateCount: results.filter(row => row.language === language).reduce((sum, row) => sum + row.connectiveCandidateCount, 0) }))
     },
     samples: results
   };
@@ -138,6 +141,7 @@ async function main() {
     totalPredicateCandidates: report.summary.totalPredicateCandidates,
     totalDoSupportAuxiliaryCandidates: report.summary.totalDoSupportAuxiliaryCandidates,
     surfaceAnalyzedSamples: report.summary.surfaceAnalyzedSamples,
+    totalConnectiveCandidateCount: report.summary.totalConnectiveCandidateCount,
     candidateAnalysisSamples: report.summary.candidateAnalysisSamples,
     samplesWithPropositionCandidates: report.summary.samplesWithPropositionCandidates,
     propositionCandidateCount: report.summary.propositionCandidateCount,

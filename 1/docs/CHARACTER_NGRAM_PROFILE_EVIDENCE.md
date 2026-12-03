@@ -109,3 +109,34 @@ La sesión reutilizable, la optimización de plegado por modalidad y sus regresi
 - [Integración transversal #47223631831](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47223631831): **5.871/5.871 PASS** sumando las suites de Áreas 1, 2, 3 y los contratos; cero fallos.
 
 Los puntajes siguen siendo evidencia ortográfica privada y sin calibración; no asignan idioma y no reemplazan evaluación gold independiente.
+
+
+## Constructor directo desde el JSON privado exacto
+
+Cuando el consumidor conserva el artefacto JSON original, puede crear la sesión sin parsearlo por fuera:
+
+```ts
+const scorer = createCharacterNgramProfileJsonScorer({
+  profileJson: privateProfileJson,
+  profileSha256: trainingReceipt.modelSha256
+});
+if (scorer.status !== "ready") return scorer;
+
+const evidence = scorer.scoreBlock({
+  projectId,
+  documentId,
+  revision,
+  blockId,
+  startUtf16,
+  text: changedParagraph
+});
+```
+
+Este constructor:
+1. valida UTF-16 y el presupuesto de bytes del JSON;
+2. verifica SHA-256 del contenido UTF-8 exacto antes de parsear;
+3. exige serialización canónica del entrenador;
+4. valida esquema, privacidad, licencias/recuentos e integridad de las tablas n-grama;
+5. conserva el snapshot validado para las llamadas posteriores a `scoreBlock`.
+
+La fábrica acepta una cadena JSON canónica y su digest, por lo que el consumidor no tiene que modificar ni volver a serializar el artefacto antes de la comprobación. Las llamadas posteriores solo procesan el fragmento; no vuelven a parsear ni validar el modelo. Las dos fábricas (`createCharacterNgramProfileScorer` para objeto validado y `createCharacterNgramProfileJsonScorer` para JSON exacto) devuelven el mismo tipo de sesión.

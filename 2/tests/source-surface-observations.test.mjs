@@ -295,14 +295,14 @@ test("identifica mezcla de escrituras sin marcar la extracción como fallida", (
 });
 
 test("localiza mezcla de escrituras dentro de una misma unidad con offsets UTF-16 exactos", () => {
-  const text = "😀,a\\u0301漢";
+  const text = "😀,á漢";
   const result = observeNarrativeSourceSurface(snapshot("es", text));
   assert.equal(result.status, "complete");
   assert.equal(result.mixedScriptUnits.length, 1);
   const [unit] = result.mixedScriptUnits;
   assert.deepEqual(
     [unit.start, unit.end, unit.excerpt],
-    [3, 6, "a\\u0301漢"]
+    [3, 6, "á漢"]
   );
   assert.deepEqual(unit.scripts, ["latin", "han"]);
   assert.deepEqual(unit.scriptCodePointCounts, { latin: 1, han: 1 });

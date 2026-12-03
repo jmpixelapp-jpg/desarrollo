@@ -322,7 +322,15 @@ test("RUNTIME-30 public document processor executes all 97 catalogued tags witho
 });
 
 test("RUNTIME-30 public processor surfaces unbalanced bidi controls with absolute UTF-16 evidence", () => {
-  const balancedText = "# باب\\n\\n🧭 قیمت \\u2066USD\\u2069 ابھی باقی ہے۔\\n";
+  const lri = String.fromCodePoint(0x2066);
+  const rli = String.fromCodePoint(0x2067);
+  const pdi = String.fromCodePoint(0x2069);
+  const balancedText = [
+    "# باب",
+    "",
+    "🧭 قیمت " + lri + "USD" + pdi + " ابھی باقی ہے۔",
+    ""
+  ].join("\n");
   const balanced = processLanguageDocument({
     projectId: "p", documentId: "rtl-balanced", revision: 1,
     fileName: "book.md", bytes: new TextEncoder().encode(balancedText), languageTag: "ur"
@@ -343,7 +351,12 @@ test("RUNTIME-30 public processor surfaces unbalanced bidi controls with absolut
     false
   );
 
-  const unbalancedText = "# باب\\n\\n🧭 قیمت \\u2067USD ابھی باقی ہے۔\\n";
+  const unbalancedText = [
+    "# باب",
+    "",
+    "🧭 قیمت " + rli + "USD ابھی باقی ہے۔",
+    ""
+  ].join("\n");
   const unbalanced = processLanguageDocument({
     projectId: "p", documentId: "rtl-unbalanced", revision: 2,
     fileName: "book.md", bytes: new TextEncoder().encode(unbalancedText), languageTag: "ur"
@@ -359,7 +372,7 @@ test("RUNTIME-30 public processor surfaces unbalanced bidi controls with absolut
   assert.equal(audit.unclosedIsolateCount, 1);
   assert.equal(audit.issues.length, 1);
   assert.equal(audit.issues[0].code, "unclosed-isolate");
-  assert.equal(audit.issues[0].startUtf16, unbalancedText.indexOf("\\u2067"));
-  assert.equal(audit.issues[0].endUtf16, unbalancedText.indexOf("\\u2067") + 1);
+  assert.equal(audit.issues[0].startUtf16, unbalancedText.indexOf(rli));
+  assert.equal(audit.issues[0].endUtf16, unbalancedText.indexOf(rli) + 1);
   assert.ok(unbalanced.warnings.includes("unbalanced-bidi-controls:" + unbalancedBlock.nodeId));
 });

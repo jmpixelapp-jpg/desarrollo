@@ -3,7 +3,7 @@
 **Área:** Carpeta 1  
 **Rama:** main  
 **Fecha:** 2026-12-03  
-**Estado:** implementación de Área 1 y suite aprobadas; integración cruzada en ejecución al publicar esta nota.
+**Estado:** implementación de Área 1 e integración de las tres áreas aprobadas en CI.
 
 ## Alcance de la corrección
 
@@ -35,7 +35,7 @@ Las pruebas de symlink se omiten en Windows cuando el runner no permite crearlos
 
 Área 1 [#47055056584](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47055056584): **success**, type-check, build, **1.902/1.902 pruebas, 0 fallos**, benchmark aprobado y auditoría/preflight de 30 idiomas completados.
 
-La integración cruzada [#47055056627](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47055056627) estaba ejecutando la suite de Carpeta 2 al crear esta nota. Su estado se actualizará solo tras el resultado final.
+La integración cruzada [#47055056627](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47055056627) terminó **success**: builds de Carpetas 1, 2 y 3; auditoría de 30 idiomas; verificación de muestras; ingestión de recursos de Área 2; interpretación de borradores; suites de las tres áreas; auditoría de 30 idiomas/97 variantes e integración real de contratos.
 
 ## Alcance de datos
 

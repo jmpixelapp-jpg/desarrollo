@@ -1726,3 +1726,12 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Los identificadores de eventos y turnos asociados también se emiten en orden ordinal estable, sin depender del orden de llegada de los informes upstream.
 - Se añadieron pruebas de permutación de referencias, candidatos, eventos y enlaces para comprobar informes idénticos.
 - La normalización solo afecta al orden de salida: no cambia señales, no infiere roles y no confirma correferencia.
+
+
+
+## 2026-12-03 — orden canónico de participantes en el puente verbal
+
+- La auditoría detectó que el puente verbal copiaba los participantes de cada anotación en el orden recibido. Como el contrato no define ese orden como ranking, entradas equivalentes podían generar enlaces serializados distintos.
+- Ahora se ordenan copias de los participantes por `participantId` antes de construir cada enlace; las anotaciones de entrada no se mutan y se mantienen intactos roles, estados y evidencias.
+- Se añadió una regresión que invierte el orden de participantes, exige enlaces idénticos y comprueba que el array original permanece sin cambios.
+- La modificación estabiliza la salida y no valida la corrección lingüística de los roles. Prueba añadida pero no ejecutada localmente; CI pendiente.

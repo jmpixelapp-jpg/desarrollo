@@ -3,9 +3,10 @@ import type {DocumentSnapshot,EngineLanguage,TextEvidence} from "./contracts.js"
 export const MULTILINGUAL_VERBAL_FORM_CANDIDATES_VERSION="0.1.0" as const;
 export const MAX_VERBAL_FORM_SCAN_UNITS=2_000_000;
 export const MAX_VERBAL_FORM_CANDIDATES=100_000;
+export const MAX_VERBAL_CONTEXT_UNITS=512;
 export type VerbalFormClass="copula"|"auxiliary"|"lexical-verb";
 type Language=Exclude<EngineLanguage,"und">;
-export interface VerbalFormCandidate {readonly candidateId:string;readonly language:Language;readonly formClass:VerbalFormClass;readonly lexeme:string;readonly evidence:TextEvidence;readonly contextEvidence:TextEvidence;readonly status:"surface-form-candidate-not-predicate";}
+export interface VerbalFormCandidate {readonly candidateId:string;readonly language:Language;readonly formClass:VerbalFormClass;readonly lexeme:string;readonly evidence:TextEvidence;readonly contextEvidence:TextEvidence;readonly contextEvidenceTruncated:boolean;readonly status:"surface-form-candidate-not-predicate";}
 export interface VerbalFormScanReport {readonly version:typeof MULTILINGUAL_VERBAL_FORM_CANDIDATES_VERSION;readonly projectId:string;readonly documentId:string;readonly revision:number;readonly language:Language;readonly candidates:readonly VerbalFormCandidate[];readonly counts:Readonly<{total:number;copula:number;auxiliary:number;lexicalVerb:number;lexiconForms:number}>;readonly limitations:readonly string[];}
 type Inventory=Readonly<Record<VerbalFormClass,readonly string[]>>;
 const LEXICON:Readonly<Record<Language,Inventory>>={
@@ -80,7 +81,15 @@ export function scanMultilingualVerbalFormCandidates(snapshot:DocumentSnapshot):
   for(const {start,form} of scanOccurrences(snapshot.text,forms,language,MAX_VERBAL_FORM_CANDIDATES-candidates.length)){const end=start+form.length;
    let left=start,right=end;while(left>0&&!/[.!?。！？؟\\n\\r]/u.test(snapshot.text[left-1]!))left--;while(right<snapshot.text.length&&!/[.!?。！？؟\\n\\r]/u.test(snapshot.text[right]!))right++;
    while(left<right&&/\\s/u.test(snapshot.text[left]!))left++;while(right>left&&/\\s/u.test(snapshot.text[right-1]!))right--;
-   candidates.push(Object.freeze({candidateId:language+":"+formClass+":"+start+":"+end,language,formClass,lexeme:snapshot.text.slice(start,end),evidence:ev(snapshot,start,end),contextEvidence:ev(snapshot,left,right),status:"surface-form-candidate-not-predicate"}));
+   const sentenceLeft=left,sentenceRight=right;
+   if(right-left>MAX_VERBAL_CONTEXT_UNITS){
+    left=Math.max(left,start-Math.floor((MAX_VERBAL_CONTEXT_UNITS-(end-start))/2));
+    right=Math.min(right,left+MAX_VERBAL_CONTEXT_UNITS);
+    if(right<end){right=end;left=Math.max(sentenceLeft,right-MAX_VERBAL_CONTEXT_UNITS);}
+    if(left>0&&/^[\\uDC00-\\uDFFF]$/u.test(snapshot.text[left]!))left--;
+    if(right<snapshot.text.length&&right>0&&/^[\\uD800-\\uDBFF]$/u.test(snapshot.text[right-1]!))right++;
+   }
+   candidates.push(Object.freeze({candidateId:language+":"+formClass+":"+start+":"+end,language,formClass,lexeme:snapshot.text.slice(start,end),evidence:ev(snapshot,start,end),contextEvidence:ev(snapshot,left,right),contextEvidenceTruncated:left>sentenceLeft||right<sentenceRight,status:"surface-form-candidate-not-predicate"}));
   }
  }
  candidates.sort((a,b)=>a.evidence.start-b.evidence.start||a.evidence.end-b.evidence.end||a.formClass.localeCompare(b.formClass));
@@ -93,5 +102,6 @@ export function scanMultilingualVerbalFormCandidates(snapshot:DocumentSnapshot):
    "En escrituras sin separación por espacios se buscan subcadenas y pueden aparecer coincidencias dentro de otras unidades.",
    "Los offsets y extractos son UTF-16 y se copian literalmente del snapshot.",
    "La salida se limita a 100.000 candidatos por análisis para acotar el consumo de memoria.",
+   "Cada fragmento contextual se limita a 512 unidades UTF-16; contextEvidenceTruncated indica si se recortó la oración.",
    "Los 30 inventarios no equivalen a comprensión lingüística validada en 30 idiomas."])});
 }

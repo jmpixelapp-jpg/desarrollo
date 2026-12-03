@@ -1,4 +1,11 @@
-# CONTINUIDAD VIGENTE DATA-91 — ADQUISICIÓN MEDIBLE Y REFINAMIENTO JAPONÉS (2026-12-02)
+# CONTINUIDAD VIGENTE DATA-92 — ADQUISICIÓN ORIGINAL PARA 30 IDIOMAS / 97 TAGS (2026-12-02)
+
+## DATA-92 — suplemento original de 97 escritos en CI
+
+Se compusieron 97 diarios de dos párrafos, uno directamente para cada tag (30 base + 67 regionales), en un conjunto separado de los 1.940 escritos DATA-30. Se creó `prepare-original-diary-supplement-30.mjs`, que valida esquema, unicidad y duplicados exactos contra DATA-30 y ejecuta `acquireSourceText` en cada texto. Prueba `original-diary-supplement-30.test.mjs`; comando `npm run prepare:original-diary-supplement-30`. CI integral pendiente; no afirmar todavía 97/97 completos ni sumar al inventario DATA-30.
+
+Ficha: `docs/DATA_92_ORIGINAL_DIARY_SUPPLEMENT_30_LANGUAGES.md`.
+
 
 ## DATA-91 — japonés validado
 

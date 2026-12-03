@@ -241,3 +241,5 @@ export * from "./multilingual-fragment-cue-audit.js";
 export * from "./multilingual-verb-frame-bridge.js";
 
 export * from "./multilingual-text-interpreter.js";
+
+export * from "./narrative-causal-connective-analysis.js";

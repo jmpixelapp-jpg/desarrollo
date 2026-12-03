@@ -279,6 +279,7 @@ async function collectLanguage(language, options, dependencies) {
         if (!Array.isArray(payload?.data) || !payload?.paging || typeof payload.paging.has_next !== "boolean") {
           throw new Error("Respuesta Tatoeba incompleta: faltan data o paging.has_next.");
         }
+        const acceptedBeforePage = accepted.length;
         for (const raw of payload.data) {
           const normalized = normalizeTatoebaSentence(raw, language, capturedAt, String(pageUrl));
           if (!normalized.record) {
@@ -299,6 +300,21 @@ async function collectLanguage(language, options, dependencies) {
           seenTextHashes.add(normalized.record.textSha256);
           accepted.push(normalized.record);
           if (accepted.length >= options.maxPerLanguage) break;
+        }
+        if (typeof dependencies.onPageComplete === "function") {
+          await dependencies.onPageComplete(Object.freeze({
+            event: "tatoeba-page-complete",
+            languageBase: language.base,
+            sourceLanguageCode: sourceLanguageCode(language),
+            license,
+            pageNumber: pageCount,
+            pagesForLicense,
+            pageRecordCount: payload.data.length,
+            newlyAcceptedRecords: accepted.length - acceptedBeforePage,
+            acceptedRecordsInLanguage: accepted.length,
+            targetRecordsPerLanguage: options.maxPerLanguage,
+            hasNextPage: payload.paging.has_next
+          }));
         }
         hasMore = payload.paging.has_next;
         if (hasMore) {

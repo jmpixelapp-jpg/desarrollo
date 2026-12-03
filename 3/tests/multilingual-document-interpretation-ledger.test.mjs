@@ -152,8 +152,9 @@ test("reconciles submitted evidence while keeping review status pending",()=>{
 test("rejects annotation evidence outside its proposition context",()=>{
  const queue=buildMultilingualAnnotationCompletionQueue(buildMultilingualDocumentInterpretationLedger(input()));
  const task=queue.tasks[0];
- assert.throws(()=>reconcileMultilingualAnnotationSubmissions(queue,[{
-  taskId:task.taskId,annotationId:"ann-outside",annotatorReference:"reviewer-a",evidence:ev(0,19)
+ const narrowed={...queue,tasks:queue.tasks.map(item=>item.taskId===task.taskId?{...item,evidence:ev(5,19)}:item)};
+ assert.throws(()=>reconcileMultilingualAnnotationSubmissions(narrowed,[{
+  taskId:task.taskId,annotationId:"ann-outside",annotatorReference:"reviewer-a",evidence:ev(0,3)
  }]),/no coincide exactamente/u);
 });
 test("rejects submission receipts for unknown tasks and duplicate annotation IDs",()=>{

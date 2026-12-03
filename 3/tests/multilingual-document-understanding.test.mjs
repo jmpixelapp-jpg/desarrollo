@@ -84,3 +84,58 @@ test("keeps quote scanning deterministic and does not emit empty dialogue conten
   const report = understandMultilingualDocument(snap("fr", 'Il a dit «» puis il est parti.'));
   assert.equal(report.dialogues.candidates.length, 0);
 });
+
+
+test("integrates sentence-level event candidates, temporal links, and upstream entity cooccurrence in one document pass", () => {
+  const text = "She went. Later she ran.";
+  const mention = {
+    entityId: "character-she", entityKind: "character", status: "supported",
+    annotationOrigin: "synthetic-test",
+    evidence: { projectId: "p", documentId: "d", revision: 7, start: 0, end: 3, excerpt: "She" }
+  };
+  const report = understandMultilingualDocument(snap("en", text), { entityMentions: [mention] });
+  assert.ok(report.narrativeSignals.eventCandidates.length >= 2);
+  assert.ok(report.temporalRelations.relations.length >= 1);
+  assert.ok(report.eventEntityLinks.links.some(link =>
+    link.entityId === "character-she" && link.relation === "co-occurs-in-sentence" &&
+    link.semanticRole === "not-assessed"
+  ));
+  assert.ok(report.eventContextGraph.events.length >= 2);
+  assert.ok(report.eventContextGraph.temporalRelationCount >= 1);
+  assert.equal(report.eventContextGraph.humanAuthoredEntityCooccurrenceCount, 0);
+  assert.ok(report.eventContextGraph.syntheticEntityCooccurrenceCount >= 1);
+});
+
+test("rejects upstream entity mentions whose evidence belongs to another document revision", () => {
+  const mention = {
+    entityId: "character-1", entityKind: "character", status: "supported",
+    annotationOrigin: "human-authored",
+    evidence: { projectId: "p", documentId: "other", revision: 7, start: 0, end: 3, excerpt: "Ana" }
+  };
+  assert.throws(() => understandMultilingualDocument(snap("es", "Ana salió."), {
+    entityMentions: [mention]
+  }), /snapshot|oración|documental/u);
+});
+
+test("runs the integrated event and temporal context pass for each of the 30 supported language codes", () => {
+  const languages = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
+  for (const language of languages) {
+    const report = understandMultilingualDocument(snap(language, "Text."));
+    assert.equal(report.narrativeSignals.language, language);
+    assert.equal(report.temporalRelations.relations.length, 0);
+    assert.equal(report.eventEntityLinks.links.length, 0);
+    assert.equal(report.eventContextGraph.eventCount, 0);
+  }
+});
+
+test("keeps temporal, causal and entity-role interpretations distinct", () => {
+  const report = understandMultilingualDocument(snap("es", "Ana salió. Después corrió porque llovía."));
+  assert.ok(report.temporalRelations.relations.every(item =>
+    ["after", "before", "sequence-unspecified", "simultaneous", "unresolved"].includes(item.relation)
+  ));
+  assert.ok(report.eventContextGraph.events.every(event =>
+    event.participants.every(participant => participant.semanticRole === "not-assessed")
+  ));
+  assert.equal(report.narrativeCueCounts.causal, 1);
+  assert.ok(report.limitations.some(item => item.includes("no establece fechas absolutas ni causalidad")));
+});

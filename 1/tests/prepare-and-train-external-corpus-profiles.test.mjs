@@ -70,6 +70,48 @@ test("adquiere, audita, verifica y entrena perfiles de los 30 idiomas sin guarda
   }
 });
 
+test("informa la cobertura de una selección parcial sin llamarla cobertura 30/30", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "external-profile-partial-"));
+  let sentenceId = 992000;
+  const options = parsePreparationOptions([
+    "--output-root=" + root,
+    "--languages=en,es",
+    "--max-per-language=1",
+    "--page-size=10",
+    "--delay-ms=0",
+    "--cc0-only"
+  ]);
+  try {
+    const result = await prepareAndTrainExternalCorpusProfiles(options, {
+      capturedAt: "2026-12-02T14:00:00.000Z",
+      fetchImpl: async (input) => {
+        const language = new URL(input).searchParams.get("lang");
+        return {
+          ok: true,
+          json: async () => ({
+            data: [{
+              id: sentenceId++,
+              text: "A partial training fixture for " + language + ".",
+              lang: language,
+              license: "CC0 1.0",
+              owner: "pipeline-fixture",
+              is_unapproved: false
+            }],
+            paging: { has_next: false }
+          })
+        };
+      }
+    });
+    assert.equal(result.status, "prepared-and-trained-requested-languages");
+    assert.equal(result.coverage.targetLanguages, 2);
+    assert.equal(result.coverage.languagesTrained, 2);
+    assert.equal(result.coverage.requestedCoverageComplete, true);
+    assert.equal(result.coverage.full30LanguageCoverage, false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("no entrena cuando la preparación o auditoría no supera sus puertas", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "external-profile-blocked-"));
   let trainingCalls = 0;

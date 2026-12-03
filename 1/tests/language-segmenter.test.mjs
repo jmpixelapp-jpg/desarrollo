@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { segmentLanguageText, LANGUAGE_SEGMENTATION_SCHEMA_VERSION, DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS } from "../dist/language-segmenter.js";
+import { LANGUAGE_CATALOG } from "../dist/language-catalog.js";
 const base = (overrides = {}) => ({
   projectId:"project-1", documentId:"document-1", revision:4, blockId:"block-1",
   startUtf16:0, text:"The moon and stars.", granularity:"word", languageTag:"en", ...overrides
@@ -22,6 +23,7 @@ test("chino y japonés se segmentan sin espacios ASCII",()=>{
   for(const [text,languageTag] of [["你好，世界。","zh-Hans"],["私はAIを使います。","ja-JP"]]){
     const r=segmentLanguageText(base({text,languageTag})); assert.equal(r.status,"complete");
     assert.ok(r.segments.some((p)=>p.isWordLike===true)); assert.equal(r.segments.map((p)=>p.text).join(""),text);
+    assert.equal(r.segmenter,"ECMAScript Intl.Segmenter");
   }
 });
 test("tailandés se segmenta sin asumir separadores ASCII",()=>{
@@ -111,4 +113,114 @@ test("rechaza tags BCP 47 grandfathered y private-use-only con razones explícit
   const extension=segmentLanguageText(base({languageTag:"en-x-project",text:"hello"}));
   assert.equal(extension.status,"rejected"); assert.equal(extension.error.code,"unsupported-language-tag");
   assert.match(extension.error.message,/allowlist/i);
+});
+
+
+test("motor propio tokeniza por límites ortográficos en los 27 idiomas con espacios", () => {
+  const supported = LANGUAGE_CATALOG.filter(entry => !["zh", "ja", "th"].includes(entry.tag));
+  assert.equal(supported.length, 27);
+  for (const entry of supported) {
+    const text = "alpha beta's 1,234.56.";
+    const result = segmentLanguageText(base({ text, languageTag: entry.tag, startUtf16: 23 }));
+    assert.equal(result.status, "complete", entry.tag);
+    assert.equal(result.segmenter, "project-owned", entry.tag);
+    assert.equal(result.locales[0].requestedTag, entry.tag);
+    assert.equal(result.locales[0].resolvedTag, entry.tag);
+    assert.equal(result.locales[0].resolution, "exact");
+    assert.equal(result.segments.map(piece => piece.text).join(""), text, entry.tag + ": reconstruction");
+    const words = result.segments.filter(piece => piece.kind === "word").map(piece => piece.text);
+    assert.deepEqual(words, ["alpha", "beta's"], entry.tag + ": apostrophe joins inside word");
+    const number = result.segments.find(piece => piece.kind === "number");
+    assert.equal(number?.text, "1,234.56", entry.tag + ": numeric separators stay in number");
+    for (const piece of result.segments) {
+      assert.equal(piece.text, text.slice(piece.startUtf16 - 23, piece.endUtf16 - 23), entry.tag + ": UTF-16 slice");
+    }
+  }
+});
+
+test("motor propio conserva escrituras complejas, marcas y ZWNJ sin cortar grafemas", () => {
+  const cases = [
+    { tag: "ar-EG", text: "مَرْحَبًا بِكُمْ" },
+    { tag: "ur-PK", text: "کتاب کے درمیان ایک خشک پتا محفوظ تھا" },
+    { tag: "fa-IR", text: "کتاب‌ها را می‌خوانم" },
+    { tag: "hi-IN", text: "पुरानी किताब घर में है" },
+    { tag: "bn-BD", text: "বৃষ্টির পরে ছোট পাতা পড়ল" },
+    { tag: "ta-IN", text: "மழைக்குப் பிறகு புதிய இலைகள் முளைத்தன" }
+  ];
+  for (const sample of cases) {
+    const result = segmentLanguageText(base({
+      text: sample.text,
+      languageTag: sample.tag,
+      startUtf16: 41
+    }));
+    assert.equal(result.status, "complete", sample.tag);
+    assert.equal(result.segmenter, "project-owned", sample.tag);
+    assert.equal(result.segments.map(piece => piece.text).join(""), sample.text, sample.tag);
+    assert.ok(result.segments.filter(piece => piece.kind === "word").length >= 2, sample.tag);
+    for (const piece of result.segments) {
+      assert.equal(piece.text, sample.text.slice(piece.startUtf16 - 41, piece.endUtf16 - 41), sample.tag);
+    }
+  }
+});
+
+test("límites de oración propios aplican abreviaturas, números y comillas de cierre", () => {
+  const text = "Dr. Imani counted 1,234.56 items. He left. “Really?” Yes!";
+  const result = segmentLanguageText(base({ text, granularity: "sentence", languageTag: "en" }));
+  assert.equal(result.status, "complete");
+  assert.equal(result.segmenter, "project-owned");
+  assert.equal(result.segments.map(piece => piece.text).join(""), text);
+  assert.deepEqual(
+    result.segments.map(piece => piece.text),
+    ["Dr. Imani counted 1,234.56 items. ", "He left. ", "“Really?” ", "Yes!"]
+  );
+  assert.ok(result.warnings.some(warning => warning.includes("candidatos de puntuación")));
+});
+
+test("el motor propio de oración separa CJK sin requerir espacios", () => {
+  const cases = [
+    { tag: "zh-Hans", text: "第一句。第二句！第三句？" },
+    { tag: "ja-JP", text: "最初の文。次の文！最後の文？" },
+    { tag: "th-TH", text: "ประโยคแรก。ประโยคที่สอง！ประโยคสุดท้าย？" }
+  ];
+  for (const sample of cases) {
+    const result = segmentLanguageText(base({
+      text: sample.text,
+      granularity: "sentence",
+      languageTag: sample.tag
+    }));
+    assert.equal(result.status, "complete", sample.tag);
+    assert.equal(result.segmenter, "project-owned", sample.tag);
+    assert.equal(result.segments.map(piece => piece.text).join(""), sample.text);
+    assert.equal(result.segments.length, 3, sample.tag);
+  }
+});
+
+test("texto mixto informa uso híbrido cuando solo CJK necesita ICU/CLDR para palabras", () => {
+  const left = "Hello world. ";
+  const right = "你好世界。";
+  const text = left + right;
+  const offset = 300;
+  const result = segmentLanguageText(base({
+    text,
+    startUtf16: offset,
+    languageTag: "mul",
+    languageSpans: [
+      { startUtf16: offset, endUtf16: offset + left.length, languageTag: "en" },
+      { startUtf16: offset + left.length, endUtf16: offset + text.length, languageTag: "zh-Hans" }
+    ]
+  }));
+  assert.equal(result.status, "complete");
+  assert.equal(result.segmenter, "project-owned+ECMAScript Intl.Segmenter");
+  assert.deepEqual(result.locales.map(locale => locale.requestedTag), ["en", "zh-Hans"]);
+  assert.equal(result.segments.map(piece => piece.text).join(""), text);
+  assert.ok(result.segments.some(piece => piece.startUtf16 >= offset + left.length && piece.languageTag === "zh-Hans"));
+});
+
+test("grafemas language-neutral siguen disponibles sin declarar locale", () => {
+  const text = "a👩‍🚀e\\u0301";
+  const result = segmentLanguageText(base({ text, granularity: "grapheme", languageTag: undefined }));
+  assert.equal(result.status, "complete");
+  assert.equal(result.languageTag, "und");
+  assert.equal(result.segmenter, "ECMAScript Intl.Segmenter");
+  assert.equal(result.segments.map(piece => piece.text).join(""), text);
 });

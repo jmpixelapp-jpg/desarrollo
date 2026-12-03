@@ -47,6 +47,12 @@ export function bridgeMultilingualEventsToParticipants(input:{
   snapshot.projectId!==projectId||snapshot.documentId!==documentId||snapshot.revision!==revision||
   eventReport.projectId!==snapshot.projectId||eventReport.documentId!==snapshot.documentId||eventReport.revision!==snapshot.revision)
   throw new TypeError("El informe de dependencias no contiene identidad de snapshot válida.");
+ const dependencyRelationIds=new Set<string>();
+ for(const d of deps.links){
+  if(!d||!validId(d.dependencyRelationId)||dependencyRelationIds.has(d.dependencyRelationId))
+   throw new RangeError("Cada relación de dependencia debe tener un identificador único y canónico.");
+  dependencyRelationIds.add(d.dependencyRelationId);
+ }
  for(const d of deps.links){
   if(!d||!validId(d.mentionId)||!validId(d.entityId)||!validId(d.propositionId)||!validId(d.participantId)||
    !validId(d.dependencyRelationId)||!validId(d.syntacticFunction)||!validId(d.voice)||!validId(d.participantRole)||

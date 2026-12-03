@@ -90,3 +90,12 @@ const next = scorer.scoreBlock({
 - Mantener la sesión en memoria privada y liberarla al cerrar el proyecto/documento o cuando se descarte el perfil. No serializar ni publicar la sesión, sus salidas o el perfil.
 
 Dos regresiones nuevas verifican puntuación de tres fragmentos con una sesión, aislamiento del snapshot frente a mutaciones del objeto fuente, rechazo de SHA incorrecto y contención de proxies hostiles en `scoreBlock`. Esto es una optimización de reuso del perfil; no introduce detección automática ni modifica la salida `language.tag = "und"`.
+
+
+## Reutilización del plegado Unicode por modalidad — 2026-12-03
+
+El scorer prepara ahora cada fragmento con un máximo de dos transformaciones Unicode: una para Full Case Folding `default` compartida por los idiomas que usan esa modalidad y otra para `turkic` cuando el perfil contiene turco. Las estructuras n-grama preparadas se reutilizan por todos los candidatos de la modalidad. Esto evita repetir NFC y case folding completo por cada idioma (hasta 30 pasadas en un perfil de cobertura total) sin mezclar las reglas `I/İ/ı/i` del modo turco con el modo por defecto.
+
+La optimización no cambia pesos, suavizado, ventanas, muestreo, orden de candidatos ni formato de resultados. Una regresión con un bloque que contiene caracteres turcos, diacríticos, alemán y japonés compara el resultado de un bloque con el resultado de la sesión incremental y exige igualdad exacta de candidatos/puntajes y de metadatos de scoring.
+
+CI Área 1: [#47223408133](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47223408133), **2.168/2.168 PASS**, cero fallos. La integración transversal para el mismo commit seguía en ejecución al registrar esta nota: [#47223408070](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47223408070).

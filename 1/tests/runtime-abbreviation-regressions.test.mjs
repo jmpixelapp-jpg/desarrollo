@@ -141,3 +141,46 @@ test("RUNTIME public API suppresses a decomposed Unicode abbreviation without re
     assert.equal(signal.text, text.slice(signal.startUtf16, signal.endUtf16));
   }
 });
+
+
+test("RUNTIME public API preserves Hebrew geresh/gershayim abbreviations and sentence boundaries", () => {
+  const prefix = "🧭 ";
+  const body = "ד״ר כהן הגיע, ואז פגש את גב׳ לוי. היא חזרה הביתה.";
+  const text = prefix + body;
+  const result = processLanguageDocument({
+    projectId: "runtime-hebrew-abbreviations",
+    documentId: "hebrew-geresh-gershayim",
+    revision: 1,
+    fileName: "hebrew-abbreviations.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "he"
+  });
+
+  assert.equal(result.status, "complete", result.error?.message ?? result.warnings?.join("; "));
+  assert.equal(result.source.reconstructionExact, true);
+  assert.equal(result.document.text, text);
+
+  const analysis = result.punctuationProfiles[0].analysis;
+  assert.equal(analysis.status, "complete");
+  for (const marker of ["״", "׳"]) {
+    const markerOffset = text.indexOf(marker);
+    const signal = analysis.signals.find(item => item.startUtf16 === markerOffset);
+    assert.ok(signal, "la marca se conserva en el inventario: " + marker);
+    assert.equal(signal.text, marker);
+    assert.equal(signal.kind, "pause-or-abbreviation");
+    assert.equal(signal.suppressionReason, "known-abbreviation");
+    assert.equal(signal.sentenceBoundaryCandidate, false);
+  }
+
+  const comma = analysis.signals.find(item => item.text === ",");
+  assert.ok(comma);
+  assert.equal(comma.kind, "clause-separator");
+  const sentences = result.segmentation.sentence.segments;
+  assert.equal(result.segmentation.sentence.status, "complete");
+  assert.equal(sentences.length, 2);
+  assert.equal(sentences.map(sentence => sentence.text).join(""), text);
+  assert.equal(sentences[1].text, "היא חזרה הביתה.");
+  for (const signal of analysis.signals) {
+    assert.equal(signal.text, text.slice(signal.startUtf16, signal.endUtf16));
+  }
+});

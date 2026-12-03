@@ -6,7 +6,7 @@
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 
-export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.3" as const;
+export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.4" as const;
 export const MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_PUNCTUATION_SIGNALS = 50_000;
 
@@ -425,7 +425,7 @@ function canonicalAbbreviationRange(
   return null;
 }
 
-function abbreviationAt(text: string, offset: number, selected: LanguagePunctuationPolicy): string | null {
+function abbreviationAt(text: string, offset: number, selected: LanguagePunctuationPolicy, punctuation: string): string | null {
   if (selected.abbreviations.length === 0) return null;
   const fallbackStart = Math.max(0, offset - MAX_ABBREVIATION_CANONICAL_SCAN_UTF16);
   const fallbackEnd = Math.min(text.length, offset + 1 + MAX_ABBREVIATION_CANONICAL_SCAN_UTF16);
@@ -440,10 +440,12 @@ function abbreviationAt(text: string, offset: number, selected: LanguagePunctuat
     const normalized = abbreviation.toLowerCase();
     const punctuationOffsets: number[] = [];
     for (let index = 0; index < normalized.length; index++) {
-      if (normalized[index] === ".") punctuationOffsets.push(index);
+      const candidate = codePointAt(normalized, index);
+      if (PUNCTUATION.test(candidate)) punctuationOffsets.push(index);
+      index += Math.max(0, candidate.length - 1);
     }
-    // A final period may terminate an abbreviation that has no internal dots.
-    punctuationOffsets.push(normalized.length);
+    // A final ASCII period may terminate an abbreviation that has no final dot.
+    if (punctuation === ".") punctuationOffsets.push(normalized.length);
 
     for (const punctuationOffset of punctuationOffsets) {
       const start = offset - punctuationOffset;

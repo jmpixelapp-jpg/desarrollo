@@ -323,14 +323,14 @@ test("suppresses every declared first-party abbreviation candidate across the 30
       const result = analyze(policy.baseLanguage, text, startUtf16);
       assert.equal(result.status, "complete", policy.baseLanguage + "/" + abbreviation);
 
-      const abbreviationDotCount = [...abbreviation].filter(char => char === ".").length + 1;
+      const abbreviationPunctuationCount = [...abbreviation].filter(char => /\\p{Punctuation}/u.test(char)).length + 1;
       const suppressed = result.signals.filter(signal =>
         signal.kind === "pause-or-abbreviation" &&
         signal.suppressionReason === "known-abbreviation" &&
         signal.startUtf16 >= startUtf16 &&
         signal.startUtf16 < startUtf16 + abbreviation.length + 1
       );
-      assert.equal(suppressed.length, abbreviationDotCount,
+      assert.equal(suppressed.length, abbreviationPunctuationCount,
         policy.baseLanguage + "/" + abbreviation + ": every abbreviation dot is suppressed");
 
       const sentenceEnd = result.signals.find(signal =>
@@ -370,6 +370,38 @@ test("reconoce abreviaturas Unicode en forma descompuesta sin cambiar los offset
   for (const signal of result.signals) {
     assert.equal(signal.text, text.slice(signal.startUtf16 - startUtf16, signal.endUtf16 - startUtf16),
       "la señal conserva el fragmento literal y los offsets UTF-16 originales");
+  }
+});
+
+
+test("clasifica geresh y gershayim como marcas internas de abreviaturas hebreas", () => {
+  const startUtf16 = 53;
+  const text = "ד״ר כהן הגיע, וגב׳ לוי ענתה. אחר כך נפרדו.";
+  const result = analyze("he", text, startUtf16);
+  assert.equal(result.status, "complete");
+
+  for (const marker of ["״", "׳"]) {
+    const localOffset = text.indexOf(marker);
+    assert.ok(localOffset >= 0, "la muestra debe incluir " + marker);
+    const signal = result.signals.find(item => item.startUtf16 === startUtf16 + localOffset);
+    assert.ok(signal, "la marca hebrea debe producir una señal");
+    assert.equal(signal.text, marker);
+    assert.equal(signal.kind, "pause-or-abbreviation");
+    assert.equal(signal.sentenceBoundaryCandidate, false);
+    assert.equal(signal.suppressionReason, "known-abbreviation");
+  }
+
+  const commaOffset = text.indexOf(",");
+  const comma = result.signals.find(item => item.startUtf16 === startUtf16 + commaOffset);
+  assert.ok(comma);
+  assert.equal(comma.kind, "clause-separator",
+    "una coma después de la abreviatura no debe confundirse con puntuación interna");
+
+  const terminators = result.signals.filter(item => item.kind === "sentence-terminal");
+  assert.equal(terminators.length, 2);
+  assert.ok(terminators.every(item => item.sentenceBoundaryCandidate));
+  for (const signal of result.signals) {
+    assert.equal(signal.text, text.slice(signal.startUtf16 - startUtf16, signal.endUtf16 - startUtf16));
   }
 });
 

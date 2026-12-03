@@ -683,6 +683,26 @@ export type {
   LanguageCandidateSelectionResult
 } from "./language-candidate-selection.js";
 
+
+export {
+  scoreCharacterNgramProfileEvidence,
+  sha256Utf8,
+  CHARACTER_NGRAM_EVIDENCE_SCHEMA_VERSION,
+  CHARACTER_NGRAM_EVIDENCE_OPERATION,
+  DEFAULT_CHARACTER_NGRAM_EVIDENCE_TEXT_UNITS,
+  MAX_CHARACTER_NGRAM_EVIDENCE_TEXT_UNITS,
+  DEFAULT_CHARACTER_NGRAM_EVIDENCE_WINDOWS_PER_ORDER,
+  MAX_CHARACTER_NGRAM_EVIDENCE_WINDOWS_PER_ORDER,
+  MAX_CHARACTER_NGRAM_PROFILE_JSON_BYTES
+} from "./character-ngram-profile-evidence.js";
+export type {
+  CharacterNgramEvidenceLimits,
+  CharacterNgramEvidenceCandidate,
+  CharacterNgramProfileEvidenceSuccess,
+  CharacterNgramProfileEvidenceFailure,
+  CharacterNgramProfileEvidenceOutcome
+} from "./character-ngram-profile-evidence.js";
+
 export {
   processLanguageDocument,
   LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,

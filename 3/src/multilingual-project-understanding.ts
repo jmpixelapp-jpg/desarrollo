@@ -12,7 +12,7 @@ export interface ProjectEntityMention {
   readonly entityId: string;
   readonly entityKind: string;
   readonly status: "supported" | "ambiguous";
-  readonly annotationOrigin: "human-authored" | "synthetic-test";
+  readonly annotationOrigin: "human-authored" | "synthetic-test" | "upstream-extractor";
   readonly evidence: TextEvidence;
 }
 export interface MultilingualProjectDocumentInput {

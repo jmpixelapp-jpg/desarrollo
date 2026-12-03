@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "AREA2-DATA102-ORIGINAL-CJK-REGIONAL-VARIANT-SUPPLEMENT",
+  "createdAt": "2026-12-03",
+  "languageCount": 3,
+  "documentCount": 10,
+  "regionalVariantDocumentCount": 10,
+  "languages": [
+    "zh",
+    "ja",
+    "th"
+  ],
+  "variantTags": [
+    "zh-Hans",
+    "zh-Hant",
+    "zh-Hans-CN",
+    "zh-Hant-TW",
+    "zh-Hant-HK",
+    "zh-CN",
+    "zh-TW",
+    "zh-HK",
+    "ja-JP",
+    "th-TH"
+  ],
+  "documentsPerVariant": 1,
+  "genreFamily": "literary-corpus",
+  "genre": "original-variant-cjk-observational-narrative-1",
+  "composition": "Ten independently composed three-paragraph regional variant drafts: eight Chinese script/region tags, ja-JP and th-TH. Each is composed for its tag; no shared translated seed.",
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "creatorReference": "assistant:openai-gpt-6",
+    "origin": "project-created",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold",
+    "productIntakeEligible": false
+  },
+  "validation": {
+    "uniqueDocumentIds": true,
+    "uniqueSourceIds": true,
+    "uniqueTexts": true,
+    "exactRegionalTagCoverage": true,
+    "threeParagraphsPerDocument": true,
+    "minimumLengthCodePoints": 300,
+    "variantWritingStatusRequired": true,
+    "duplicateCheckAgainstData30AndData92ToData101": true,
+    "fullAcquireSourceTextPassRequired": true
+  },
+  "gateEffect": "none",
+  "interpretation": "not-started",
+  "corpusFiles": [
+    "data/original-written-cjk-regional-supplement-30/written-cjk-regional-supplement-data102.jsonl"
+  ]
+}

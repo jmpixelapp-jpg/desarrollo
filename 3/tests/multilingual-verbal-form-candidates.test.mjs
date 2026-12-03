@@ -76,11 +76,17 @@ test("prefers the longest listed form at one start without losing adjacent match
  }
 });
 
-test("retains overlapping start positions in scripts without whitespace boundaries",()=>{
+test("advances zero-width lookahead by one Unicode code point and retains overlapping starts",()=>{
  const chinese=snap("zh","去去学校");
  const report=scanMultilingualVerbalFormCandidates(chinese);
  const matches=report.candidates.filter(candidate=>candidate.lexeme==="去");
  assert.deepEqual(matches.map(candidate=>candidate.evidence.start),[0,1]);
+ const supplementary=snap("zh","𐐀去去");
+ const supplementaryReport=scanMultilingualVerbalFormCandidates(supplementary);
+ assert.deepEqual(
+  supplementaryReport.candidates.filter(candidate=>candidate.lexeme==="去").map(candidate=>candidate.evidence.start),
+  [2,3]
+ );
 });
 
 

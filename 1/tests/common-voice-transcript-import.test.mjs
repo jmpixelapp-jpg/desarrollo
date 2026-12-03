@@ -100,7 +100,7 @@ test("rechaza una cabecera sobredimensionada en vez de tratar la siguiente fila 
       "x".repeat(100_001),
       header,
       row("speaker-private", "clip-private.mp3", "Texto que no debe importarse.")
-    ].join("\\n") + "\\n", "utf8");
+    ].join("\n") + "\n", "utf8");
     await assert.rejects(importCommonVoice(options), /cabecera TSV supera el límite/u);
   } finally {
     await rm(directory, { recursive: true, force: true });

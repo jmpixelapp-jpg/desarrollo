@@ -164,6 +164,7 @@ test("marks multi-predicate sentences ambiguous instead of selecting a clause he
  const r=interpretMultilingualText(snap("Ana viene y Pedro trabaja."));
  assert.equal(r.propositionCandidates.length,1);
  assert.equal(r.propositionCandidates[0].status,"ambiguous");
+ assert.equal(r.propositionCandidates[0].predicateKind,"unresolved");
  assert.equal(r.propositionCandidates[0].ruleId,"PROPOSITION_MULTIPLE_PREDICATE_CANDIDATES_V1");
  assert.equal(r.counts.ambiguousPropositions,1);
 });

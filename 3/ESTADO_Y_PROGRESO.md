@@ -1644,4 +1644,4 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - CI #4559 falló en type-check porque la primera modificación había declarado los campos opcionales de salida sin conectar todavía las variables/campos de entrada que los alimentaban.
 - Error observado: referencias a `pronounEventContext` y `pronounDialogueBridge` fuera de ámbito, además de incompatibilidad del tipo de retorno.
 - Se completó la implementación: entradas `pronounReferences` y `dialogueEvents`, validación de dependencia, llamadas a los puentes de evento y diálogo, y conteos correspondientes.
-- Corrección incorporada en commit `ce4f38895d83e4e0e3b72995d308c033ead7edff`; CI #4560 está ejecutando la validación del HEAD corregido. El fallo de #4559 no se considera superado hasta que #4560 termine.
+- Corrección incorporada en commit `ce4f38895d83e4e0e3b72995d308c033ead7edff`; CI #4560 terminó SUCCESS: Área 1, 1.915 pruebas; Área 2, 1.115; Área 3, 2.553; integración transversal, 24; cero fallos. Type-check, análisis de 90 muestras y todas las etapas del workflow aprobados. El fallo anterior de #4559 queda corregido en este HEAD.

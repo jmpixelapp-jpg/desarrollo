@@ -49,7 +49,73 @@
       ],
       "restriction": "Never attempt to identify speakers.",
       "status": "approved-text-only-bulk-directory-import",
-      "discovery": "recursive validated.tsv under parent folder matching exact 30-language catalog tag"
+      "discovery": "recursive validated.tsv under parent folder matching exact 30-language catalog tag",
+      "releaseAnnouncementUrl": "https://discourse.mozilla.org/t/common-voice-scripted-speech-v27-0-and-spontaneous-speech-v5-0-released/149490",
+      "dataCollectiveCatalogUrl": "https://commonvoice.mozilla.org/en/datasets",
+      "knownTatoebaGapLocales": [
+        {
+          "baseLanguage": "ko",
+          "locale": "ko",
+          "license": "CC0-1.0",
+          "packageSize": "208.48 MB"
+        },
+        {
+          "baseLanguage": "ur",
+          "locale": "ur",
+          "license": "CC0-1.0",
+          "packageSize": "5.79 GB"
+        },
+        {
+          "baseLanguage": "tr",
+          "locale": "tr",
+          "license": "CC0-1.0",
+          "packageSize": "2.79 GB"
+        },
+        {
+          "baseLanguage": "fa",
+          "locale": "fa",
+          "license": "CC0-1.0",
+          "packageSize": "10.46 GB"
+        },
+        {
+          "baseLanguage": "id",
+          "locale": "id",
+          "license": "CC0-1.0",
+          "packageSize": "1.43 GB"
+        },
+        {
+          "baseLanguage": "vi",
+          "locale": "vi",
+          "license": "CC0-1.0",
+          "packageSize": "462.06 MB"
+        },
+        {
+          "baseLanguage": "el",
+          "locale": "el",
+          "license": "CC0-1.0",
+          "packageSize": "772.78 MB"
+        },
+        {
+          "baseLanguage": "ro",
+          "locale": "ro",
+          "license": "CC0-1.0",
+          "packageSize": "1.08 GB"
+        },
+        {
+          "baseLanguage": "th",
+          "locale": "th",
+          "license": "CC0-1.0",
+          "packageSize": "8.38 GB"
+        },
+        {
+          "baseLanguage": "ta",
+          "locale": "ta",
+          "license": "CC0-1.0",
+          "packageSize": "8.58 GB"
+        }
+      ],
+      "evidenceScope": "Official catalog listing only; each actual validated.tsv must be downloaded, parsed and counted before local corpus coverage is credited.",
+      "regionalCoveragePolicy": "Only exact target locale directory names are counted. Base locale presence never implies a regional target tag."
     },
     {
       "datasetId": "huggingface-fineweb-2",

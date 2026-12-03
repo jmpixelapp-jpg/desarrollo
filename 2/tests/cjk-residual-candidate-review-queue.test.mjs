@@ -103,9 +103,11 @@ test("excluye rutas de corpus, IDs, texto fuente y hashes del informe derivado",
   const queue = buildCjkResidualCandidateReviewQueue(fixtureReport());
   const serialized = JSON.stringify(queue);
   for (const forbidden of [
-    "private-source.jsonl", "private-document-id", "THIS MUST NEVER BE COPIED",
-    "sourceFiles", "documentId", "sourceId", "contentHash"
+    "private-source.jsonl", "private-document-id", "THIS MUST NEVER BE COPIED"
   ]) assert.equal(serialized.includes(forbidden), false, forbidden);
+  for (const forbiddenKey of ['"sourceFiles"', '"documentId"', '"sourceId"', '"contentHash"']) {
+    assert.equal(serialized.includes(forbiddenKey), false, forbiddenKey);
+  }
   assert.equal(queue.privacy.sourcePassagesIncluded, false);
   assert.equal(queue.privacy.sourceFilePathsIncluded, false);
   assert.equal(queue.policy.automaticLexiconInsertion, false);
@@ -139,10 +141,12 @@ test("rechaza documentos incoherentes, idiomas duplicados y superficies no váli
 
   const overflowEvidence = fixtureReport();
   overflowEvidence.languages[0].wholeWordCandidates[0].holdoutDocuments = 11;
+  overflowEvidence.languages[0].wholeWordCandidates[0].holdoutOccurrences = 12;
   assert.throws(() => buildCjkResidualCandidateReviewQueue(overflowEvidence), /excede/u);
 
   const impossibleOccurrences = fixtureReport();
-  impossibleOccurrences.languages[0].wholeWordCandidates[0].trainOccurrences = 2;
+  impossibleOccurrences.languages[0].wholeWordCandidates[0].trainDocuments = 7;
+  impossibleOccurrences.languages[0].wholeWordCandidates[0].trainOccurrences = 6;
   assert.throws(() => buildCjkResidualCandidateReviewQueue(impossibleOccurrences), /occurrences.*documentos/u);
 
   const invalidEvidence = fixtureReport();

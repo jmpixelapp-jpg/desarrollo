@@ -1,3 +1,35 @@
+# DATA-133 — adquisición de 97 explicadores originales de ecología urbana
+
+**Fecha:** 3 de diciembre de 2026.  
+**Área:** 2/ — corpus, adquisición, calidad y trazabilidad.  
+**Estado:** JSONL, registro, preparador, pruebas e integración CJK añadidos en una rama limpia; nueva CI pendiente.
+
+## Entrega de contenido
+- 97 escritos originales: 30 tags base + 67 variantes regionales; uno por tag.
+- Tres párrafos por escrito; 97 IDs de documento, 97 IDs de fuente y 97 textos únicos.
+- 50.116 puntos de código en el lote; mínimo 180 puntos de código por escrito.
+- Procedencia IA declarada, no humano/no gold/no terceros; sin semilla común traducida.
+
+## Código y procesamiento
+- Datos: `data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data133.jsonl`.
+- Preparador: `scripts/prepare-original-urban-ecology-explainers-97.mjs`.
+- Suite: `tests/original-urban-ecology-explainers-97.test.mjs`.
+- Comando: `npm --prefix 2 run prepare:original-urban-ecology-explainers-97`.
+- Deduplicación contra DATA-30 y DATA-92–107; ejecución de `acquireSourceText` para cada registro.
+- Se incorporan 13 textos CJK al minero y al auditor de residuos; se exige reconciliación de 428 documentos (zh 292, ja 68, th 68), train/holdout y sin auto-inserción.
+
+## Criterios de aceptación
+1. 97/97 registros únicos y cobertura exacta de todos los tags.
+2. Distribución 30 base + 67 regionales.
+3. 97/97 adquisiciones completas, cero parciales y cero discrepancias de escritura/dirección.
+4. Deduplicación satisfactoria contra el inventario integrado anterior.
+5. Minero/auditor CJK concilian 428 documentos y conservan offsets.
+6. Suite Área 2, QA 30/97, Área 2→3 y transversal verdes sobre el mismo HEAD.
+
+## Límites
+Los textos son originales del proyecto asistidos por IA; no son escritura humana certificada, no gold y no tienen revisión nativa declarada. No se mezclan con los 1.940 documentos del DATA-30 principal, no elevan gates y no abren COMPRENSIÓN-30. La exactitud ecológica y la naturalidad regional no se han certificado por expertos.
+---
+
 # DATA-131 — auditoría de integridad literal de unidades del texto fuente
 
 **Fecha:** 3 de diciembre de 2026  

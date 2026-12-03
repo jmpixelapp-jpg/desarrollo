@@ -289,11 +289,14 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
   const supportedLegacyProjection = isRecord(input) &&
     input.engineVersion === "0.1.0" &&
     input.segmenter === LEGACY_NORMALIZATION_SEGMENTER;
+  const supportedPreviousProjectProjection = isRecord(input) &&
+    input.engineVersion === "0.2.0" &&
+    input.segmenter === NORMALIZATION_SEGMENTER;
   const supportedCurrentProjection = isRecord(input) &&
     input.engineVersion === NORMALIZATION_ENGINE_VERSION &&
     input.segmenter === NORMALIZATION_SEGMENTER;
   if (!isRecord(input) || input.contractVersion !== "1.0.0" ||
-      (!supportedLegacyProjection && !supportedCurrentProjection) ||
+      (!supportedLegacyProjection && !supportedPreviousProjectProjection && !supportedCurrentProjection) ||
       input.operation !== "normalize-text-with-offset-map" || input.status !== "complete" ||
       !isRecord(input.source) || !validId(input.source.projectId) || !validId(input.source.documentId) ||
       !safeInteger(input.source.revision) || input.source.revision < 0 ||

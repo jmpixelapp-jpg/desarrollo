@@ -23,7 +23,7 @@ En la rama `area2/data106-cjk-and-commonvoice-intake` hay 97 registros originale
 - **Adquisición:** #47055885876 success sobre `daac5b54ccce7ed3b0751f3cfcab4cd4f21eef95`: 97/97 completos, 0 parciales, 0 discrepancias de escritura/dirección, deduplicación frente a 2.959 documentos; Área 2 1.117/1.117, Área 3 2.303/2.303 e integración 2→3 16/16. Integración transversal #47055885927 success en el mismo SHA.
 - **Revisión posterior de PR #97:** Área 2→3 #47056386936 success; transversal #47056386920 failure únicamente en el paso de suite independiente de Área 1. En el mismo job, build de Áreas 1/2/3, suite Área 2, auditoría QA, suite Área 3 e integración 2→3 pasaron. PR #97 sigue abierta y no fusionada.
 - **Señales DATA-106:** 46.337 puntos de código, 44.254 grafemas, 14.854 unidades y 2.011 grafemas no resueltos (zh 1.214, ja 244, th 553). Son métricas de adquisición/segmentación, no comprensión semántica ni naturalidad dialectal.
-- **Common Voice v27:** catálogo oficial actualizado: 29/30 idiomas base y 31 tags objetivo exactos; solo `no` permanece sin confirmación. Estado de ingesta sin cambios: 0 paquetes descargados, 0 archivos locales, 0 frases importadas y 0 modelos. Descarga oficial desde Mozilla Data Collective; verificar CC0-1.0 por locale. Importar solo `validated_sentences.tsv`, columna `sentence`, cuando `is_used=true` y `clips_count>=1`; excluir audio/metadatos. No identificar hablantes ni re-alojar datos.
+- **Common Voice v27:** 27/30 idiomas base con locale exacto; 29/30 bases tienen algún locale al contar regionales y hay 31 tags objetivo exactos. `sv` y `zh` solo tienen candidatos regionales (`sv-SE`, `zh-CN/HK/TW`); `no` tampoco tiene match exacto. Descargas, TSV locales, frases y modelos siguen en 0. Solo importar texto validado CC0 desde Mozilla Data Collective; excluir audio y metadatos.
 - **CJK v3:** la PR propone ampliar la minería con partición documental y sin auto-inserción léxica. No reemplazar el estado de DATA-105 integrado en `main` hasta fusionar la PR #97 y validar su HEAD completo.
 
 DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro del inventario integrado de `main` hasta la fusión. No modificar la rama de PR #97 ni duplicar sus textos desde esta línea de trabajo.
@@ -34,7 +34,7 @@ DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro d
 
 - **Adquisición original:** DATA-105 ya está medido. Continuar con nuevos lotes solo cuando sumen textos reales en los idiomas/tags y no dupliquen los abiertos.
 - **CJK:** mantener 2.274 grafemas no resueltos como deuda explícita; evaluar candidatos con train/holdout documental y revisión manual.
-- **Common Voice v27:** catálogo live 29/30 idiomas base y 31 tags exactos; solo `no` sigue sin confirmación exacta. Descargas, TSV locales, frases y modelos continúan en 0; la importación real sigue pendiente.
+- **Common Voice v27:** 27/30 locales base exactos; 29/30 bases tienen algún locale al contar regionales y 31 tags exactos. `sv`/`zh` solo tienen candidatos regionales; `no` tampoco tiene match base exacto. Archivos, frases y modelos locales siguen en 0.
 - **Tatoeba CC0:** 86.952 registros aceptados en 20/30 idiomas y cinco perfiles auxiliares; uso privado de entrenamiento, separado de DATA-30 y del producto.
 
 ## Procedencia

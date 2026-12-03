@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, symlink } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -251,6 +251,42 @@ test("rechaza destinos de modelo dentro de carpetas versionadas del repositorio"
     ]),
     /data\/external-corpus\/acquired/u
   );
+});
+
+test("rechaza una salida de perfil cuyo symlink físico apunta a carpetas versionadas antes de leer registros", async (t) => {
+  if (process.platform === "win32") {
+    t.skip("La creación de symlinks en Windows depende de permisos de desarrollador.");
+    return;
+  }
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "character-ngram-output-symlink-"));
+  const alias = path.join(root, "model-alias");
+  const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const repositoryRoot = path.resolve(projectDirectory, "..");
+  let readerCalls = 0;
+  try {
+    await symlink(path.join(repositoryRoot, "1", "docs"), alias, "dir");
+    const options = parseCharacterNgramTrainingOptions([
+      "--manifest=" + path.join(root, "manifest.json"),
+      "--output=" + path.join(alias, "profile.json")
+    ]);
+    await assert.rejects(
+      trainCharacterNgramProfiles(options, {
+        consumeExternalTrainingRecords: async () => {
+          readerCalls++;
+          return { status: "consumed", fileCount: 0, recordCount: 0, totalVerifiedBytes: 0, manifestSha256 };
+        }
+      }),
+      /destino físico Tatoeba apunta a una carpeta versionada/u
+    );
+    assert.equal(readerCalls, 0);
+    await assert.rejects(
+      readFile(path.join(repositoryRoot, "1", "docs", "profile.json")),
+      { code: "ENOENT" }
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test("la ayuda declara que el perfil no es un LLM y no guarda oraciones", () => {

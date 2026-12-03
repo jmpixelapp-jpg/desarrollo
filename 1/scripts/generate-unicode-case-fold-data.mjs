@@ -58,11 +58,12 @@ export function buildUnicodeCaseFoldDataModule(source) {
   const header = [
     "/**",
     " * Generated full Unicode case-fold mappings.",
-    " * Source: Unicode 18.0.0 UCD CaseFolding.txt (vendored under data/reference/ucd/18.0.0).",
+    " * Source: Unicode 18.0.0 UCD CaseFolding.txt (already vendored in data/reference/ucd/18.0.0).",
     " * Generator: scripts/generate-unicode-case-fold-data.mjs.",
     " * Contains mapping data only; the runtime implementation is project-owned.",
     " */",
     'export const UNICODE_CASE_FOLD_DATA_VERSION = "18.0.0" as const;',
+    "",
     ""
   ].join("\n");
   return header + renderEntries("DEFAULT_CASE_FOLD_ENTRIES", full) + "\n" +

@@ -83,5 +83,6 @@ Se activa un nuevo ensayo con el entrenador DATA-150 (agregación de n-gramas y 
 ## Estado de la reejecución optimizada — 2026-12-03
 
 - El intento anterior [#47030843869](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47030843869) quedó `cancelled` por no avanzar ni publicar resultado.
-- Se lanzó el reemplazo [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129), con DATA-150 y DATA-151 incluidos. Al registrar esta ficha, el job inicia checkout; adquisición, recuentos y perfil siguen pendientes.
-- El reemplazo mantiene el marcador de concurrencia para no ejecutar dos adquisiciones masivas simultáneas.
+- Se lanzó el reemplazo [#47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129), con DATA-150 y DATA-151 incluidos. Carpeta 1 completó type-check/build, suite **1.779/1.779 PASS**, auditoría de paquetes propios, muestras y preflight; el paso live de hasta 4.000 por idioma comenzó a las **04:04:29 UTC** y continúa `in_progress`.
+- En la última consulta, GitHub todavía no publicó logs posteriores al inicio del paso live ni un resumen de adquisición; no hay volumen, auditoría, manifiesto ni perfil que contabilizar aún.
+- El reemplazo mantiene el marcador de concurrencia para no ejecutar dos adquisiciones masivas simultáneas. Los datos solo existen en almacenamiento temporal de runner y no se suben como artifacts.

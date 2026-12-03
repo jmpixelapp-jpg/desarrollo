@@ -25,3 +25,9 @@ Las métricas se calculan sobre los conteos ya verificados por el lector y el en
 ## Pruebas
 
 La suite de pipeline comprueba los cuatro extremos y bandas con una muestra de una fila por idioma, y vuelve a verificar que una selección parcial de dos idiomas no se etiqueta como 30/30.
+
+
+## Evidencia CI inicial
+
+- Carpeta 1 [#47032177726](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032177726): `success`; type-check/build, suite **1.779/1.779 PASS**, auditorías y preflight aprobados.
+- Integración cruzada [#47032177782](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032177782): `success`; builds/suites de las tres áreas, auditoría QA y pruebas reales de integración completadas.

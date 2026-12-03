@@ -2125,3 +2125,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Ambos puentes rechazan ahora límites que dividen caracteres suplementarios y aplican límites de 2.000.000 unidades UTF-16, 20.000 marcos y 100.000 menciones/relaciones según corresponda.
 - Se versionaron los contratos a 0.1.1 y 0.3.1 respectivamente, y se sincronizó el puente evento-participante para exigir la nueva versión de entidad-dependencia.
 - Se añadieron pruebas de regresión Unicode y de tamaño. Pendiente ejecutar typecheck, build y suite en CI.
+
+### 2026-12-03 — orden canónico y límites de inventario en puentes de entidades
+
+- Se cerró una ruta de entrada no acotada: el puente proposición-entidad ahora valida que el inventario de nodos del grafo sea una lista y no supere 20.000 IDs antes de construir el Set.
+- Se sustituyó localeCompare por orden ordinal estable al ordenar contextos de entidad y enlaces entidad-dependencia, evitando resultados dependientes de la configuración regional del entorno.
+- Se añadieron regresiones para inventarios excesivos y orden reproducible de identificadores. Pruebas añadidas, pendientes de ejecución.

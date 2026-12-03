@@ -748,3 +748,32 @@ test("léxico aprobado funciona en idiomas con espacios y no acepta subcadenas",
   assert.ok(result.warnings.some(warning => warning.includes("fuera del inventario")));
   assert.equal(result.segments.map(piece => piece.text).join(""), text);
 });
+
+
+test("léxico propio aprobado se aplica en los 30 idiomas base con locale exacto", () => {
+  assert.equal(LANGUAGE_CATALOG.length, 30);
+  for (const language of LANGUAGE_CATALOG) {
+    const text = "alpha beta";
+    const entry = approvedLexiconEntry({
+      languageTag: language.tag,
+      variantTag: language.tag,
+      lemma: "alpha",
+      id: language.tag + "-all30"
+    });
+    const result = segmentLanguageText(base({
+      text,
+      languageTag: language.tag,
+      approvedLexiconEntries: [entry]
+    }));
+    assert.equal(result.status, "complete", language.tag);
+    assert.equal(result.segmenter, "project-owned", language.tag);
+    assert.deepEqual(
+      result.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+      ["alpha"],
+      language.tag
+    );
+    assert.ok(result.segments.some(piece => piece.kind === "other" && piece.text === "beta"),
+      language.tag + ": unknown word is not guessed");
+    assert.equal(result.segments.map(piece => piece.text).join(""), text, language.tag);
+  }
+});

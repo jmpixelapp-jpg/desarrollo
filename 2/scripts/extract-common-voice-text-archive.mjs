@@ -57,7 +57,7 @@ function tarEntryPath(header) {
 
 function verifyTarHeader(header) {
   const expected = tarOctal(header.subarray(148, 156), "checksum");
-  if (!expected) return;
+  if (!expected) throw new Error("Cabecera tar sin checksum obligatorio.");
   let actual = 0;
   for (let index = 0; index < 512; index += 1) {
     actual += index >= 148 && index < 156 ? 32 : header[index];
@@ -161,7 +161,7 @@ export async function extractCommonVoiceValidatedSentencesArchive(archivePath, {
           const typeFlag = String.fromCharCode(header[156] || 0);
           const isRegularFile = typeFlag === "\0" || typeFlag === "0";
           const segments = path.split("/");
-          const isTarget = isRegularFile && basename(path) === TARGET_FILENAME && segments.includes(locale);
+          const isTarget = isRegularFile && basename(path) === TARGET_FILENAME && segments.at(-2) === locale;
           if (isTarget) {
             if (found) throw new Error("El archivo tar contiene más de un validated_sentences.tsv para el locale solicitado.");
             if (size < 1 || size > MAX_TEXT_BYTES) throw new RangeError("validated_sentences.tsv vacío o superior a 512 MiB.");

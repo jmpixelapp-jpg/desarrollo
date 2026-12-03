@@ -127,8 +127,8 @@ test("does not invent predicate candidates for unlisted forms or unsupported lan
 
 test("increments interpreter contract version and publishes its exact coverage identifier",()=>{
  const r=interpretMultilingualText(snap("Ana viene."));
- assert.equal(r.version,"0.3.0");
- assert.equal(r.coverage,"initial-spanish-portuguese-finite-verb-candidates-negation-and-modal-construction-rules");
+ assert.equal(r.version,"0.4.0");
+ assert.equal(r.coverage,"initial-spanish-portuguese-proposition-candidates-with-negation-and-modality-links");
 });
 test("keeps a negated modal auxiliary as a candidate without resolving semantic scope",()=>{
  const r=interpretMultilingualText(snap("Ana no puede venir."));
@@ -136,4 +136,45 @@ test("keeps a negated modal auxiliary as a candidate without resolving semantic 
  assert.equal(r.modalFindings[0].force,"unresolved");
  assert.equal(r.predicateCandidates[0].classification,"modal-auxiliary-candidate");
  assert.equal(r.predicateCandidates[0].predicateEvidence.excerpt,"puede");
+});
+
+test("composes a sentence-level proposition candidate from one finite predicate",()=>{
+ const text="Ana viene.";const r=interpretMultilingualText(snap(text));
+ assert.equal(r.propositionCandidates.length,1);
+ const p=r.propositionCandidates[0];
+ assert.equal(p.status,"candidate");
+ assert.equal(p.predicateEvidence.excerpt,"viene");
+ assert.equal(p.predicateKind,"lexical-finite-candidate");
+ assert.equal(p.polarity,"unresolved");
+ assert.deepEqual(p.unresolvedRoles,["subject","agent","patient","object"]);
+ assert.equal(text.slice(p.sentenceEvidence.start,p.sentenceEvidence.end),text);
+});
+test("links negation and modal readings to a modal infinitive without resolving force",()=>{
+ const r=interpretMultilingualText(snap("Ana no puede venir."));
+ const p=r.propositionCandidates[0];
+ assert.equal(p.status,"candidate");
+ assert.equal(p.predicateEvidence.excerpt,"venir");
+ assert.equal(p.predicateKind,"modal-infinitive-candidate");
+ assert.equal(p.polarity,"negative");
+ assert.equal(p.negationEvidence.excerpt,"no");
+ assert.equal(p.modalityEvidence.excerpt,"puede");
+ assert.deepEqual(p.modalReadings,["possibility","permission"]);
+});
+test("marks multi-predicate sentences ambiguous instead of selecting a clause head",()=>{
+ const r=interpretMultilingualText(snap("Ana viene y Pedro trabaja."));
+ assert.equal(r.propositionCandidates.length,1);
+ assert.equal(r.propositionCandidates[0].status,"ambiguous");
+ assert.equal(r.propositionCandidates[0].ruleId,"PROPOSITION_MULTIPLE_PREDICATE_CANDIDATES_V1");
+ assert.equal(r.counts.ambiguousPropositions,1);
+});
+test("composes Portuguese proposition candidates and preserves original offsets",()=>{
+ const text="João não trabalha.";const r=interpretMultilingualText(snap(text,"pt"));
+ const p=r.propositionCandidates[0];
+ assert.equal(p.predicateEvidence.excerpt,"trabalha");
+ assert.equal(p.polarity,"negative");
+ assert.equal(text.slice(p.predicateEvidence.start,p.predicateEvidence.end),"trabalha");
+});
+test("does not create a proposition candidate when no listed predicate is present",()=>{
+ const r=interpretMultilingualText(snap("Ana talvez caminhe."));
+ assert.equal(r.propositionCandidates.length,0);
 });

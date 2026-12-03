@@ -9,3 +9,21 @@ test("keeps different spans and review scopes in separate units",()=>{const r=au
 test("rejects duplicate annotation identifiers",()=>{assert.throws(()=>auditMultilingualGoldAnnotationDisagreements({annotations:[annotation("a","r1","x"),annotation("a","r2","y")]}));});
 test("rejects malformed spans and missing reviewer references",()=>{assert.throws(()=>auditMultilingualGoldAnnotationDisagreements({annotations:[annotation("a","","x")]}));assert.throws(()=>auditMultilingualGoldAnnotationDisagreements({annotations:[annotation("b","r1","x",{spanEndUtf16:0})]}));});
 test("returns a stable empty report",()=>{const r=auditMultilingualGoldAnnotationDisagreements({annotations:[]});assert.equal(r.counts.reviewUnits,0);assert.equal(r.counts.reviewerDisagreement,0);});
+
+test("surfaces conflicting labels from one annotator separately from inter-reviewer disagreement",()=>{
+ const r=auditMultilingualGoldAnnotationDisagreements({annotations:[
+  annotation("a","reviewer-a","agent"),annotation("b","reviewer-a","patient")
+ ]});
+ const unit=r.reviewUnits[0];
+ assert.equal(unit.agreementState,"insufficient-independent-judgments");
+ assert.equal(unit.hasWithinAnnotatorLabelConflict,true);
+ assert.deepEqual(unit.conflictingAnnotatorReferences,["reviewer-a"]);
+ assert.equal(unit.independentAnnotatorCount,1);
+});
+test("does not flag within-annotator conflict when each reviewer is internally consistent",()=>{
+ const r=auditMultilingualGoldAnnotationDisagreements({annotations:[
+  annotation("a","reviewer-a","agent"),annotation("b","reviewer-b","patient")
+ ]});
+ assert.equal(r.reviewUnits[0].hasWithinAnnotatorLabelConflict,false);
+ assert.deepEqual(r.reviewUnits[0].conflictingAnnotatorReferences,[]);
+});

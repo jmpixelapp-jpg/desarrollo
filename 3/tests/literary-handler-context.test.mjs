@@ -137,3 +137,30 @@ test("rejects circular and accessor-bearing narrative DTOs without running gette
   );
   assert.equal(getterCalls, 0);
 });
+
+test("rejects non-canonical document and project identifiers",()=>{
+ for(const documentId of [" doc-a","doc-a ",""]) {
+  assert.throws(()=>createLiteraryHandlerContext(execution(),"project-a",[document(documentId)]),/proyecto|snapshot inválido/u);
+ }
+ assert.throws(()=>createLiteraryHandlerContext(execution()," project-a",[document("doc-a")]),/projectId/u);
+});
+test("rejects negative or unsafe snapshot revisions",()=>{
+ for(const revision of [-1,Number.MAX_SAFE_INTEGER+1,1.5]) {
+  assert.throws(()=>createLiteraryHandlerContext(execution(),"project-a",[document("doc-a",{revision})]),/snapshot inválido/u);
+ }
+});
+test("rejects duplicate and non-canonical narrative document identifiers",()=>{
+ for(const documentIds of [["doc-a","doc-a"],["doc-a"," doc-a"],["doc-a",""]]) {
+  assert.throws(()=>createLiteraryHandlerContext(execution(),"project-a",[document("doc-a")],narrative({documentIds})),/documentIds/u);
+ }
+});
+test("rejects malformed executor identity and deadline metadata",()=>{
+ for(const patch of [{requestId:" request "},{deadlineAt:-1},{deadlineAt:Infinity}]) {
+  assert.throws(()=>createLiteraryHandlerContext({...execution(),...patch},"project-a",[document("doc-a")]),/executor literario/u);
+ }
+});
+test("rejects non-canonical contract versions",()=>{
+ for(const contractVersion of [" 1.1.0","1.1.0 ",""]) {
+  assert.throws(()=>createLiteraryHandlerContext(execution(),"project-a",[document("doc-a")],narrative({contractVersion})),/versión de contrato/u);
+ }
+});

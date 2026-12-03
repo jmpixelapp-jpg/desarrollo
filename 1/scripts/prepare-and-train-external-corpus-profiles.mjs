@@ -70,7 +70,7 @@ export async function prepareAndTrainExternalCorpusProfiles(options, dependencie
 
   const qualityOptions = parseExternalCorpusQualityOptions([
     "--manifest=" + preparation.manifest.path,
-    ...(options.overwrite || options.resume ? ["--overwrite"] : [])
+    ...(options.overwrite || options.resume || options.reuseExistingTatoeba ? ["--overwrite"] : [])
   ]);
   const runQualityAudit = dependencies.auditExternalCorpusQuality ?? auditExternalCorpusQuality;
   const quality = await runQualityAudit(qualityOptions, {

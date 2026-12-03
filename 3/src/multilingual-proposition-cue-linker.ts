@@ -46,8 +46,9 @@ export function linkMultilingualCuesToPropositionScopes(input:{
  readonly snapshot:DocumentSnapshot;readonly scopes:readonly ExplicitPropositionScope[];
 }):MultilingualPropositionCueLinkReport{
  const s=input?.snapshot,scopes=input?.scopes;
- if(!s||typeof s.text!=="string"||!validId(s.projectId)||!validId(s.documentId)||
- !Number.isSafeInteger(s.revision)||s.revision<0||!Array.isArray(scopes))throw new TypeError("Snapshot o lista de alcances inválidos.");
+ if(!s||typeof s.text!=="string"||s.text.length>2_000_000||!validId(s.projectId)||!validId(s.documentId)||
+ !Number.isSafeInteger(s.revision)||s.revision<0||!Array.isArray(scopes)||scopes.length>5_000)
+  throw new TypeError("Snapshot o lista de alcances inválidos o fuera de límites.");
  const seen=new Set<string>();
  for(const scope of scopes){
   if(!scope||!validId(scope.propositionId)||seen.has(scope.propositionId))throw new TypeError("propositionId inválido o duplicado.");
@@ -59,11 +60,16 @@ export function linkMultilingualCuesToPropositionScopes(input:{
   ...negation.candidates.map(c=>({id:c.candidateId,kind:"negation" as const,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:"not-applicable" as const,cueMorphology:"not-applicable" as const,lexicalContextRisk:"not-applicable" as const,contextSignal:c.contextSignal,matchContext:c.matchContext})),
   ...modality.candidates.map(c=>({id:c.candidateId,kind:c.kind,lexeme:c.lexeme,evidence:c.evidence,contextEvidence:c.contextEvidence,categoryAmbiguity:c.categoryAmbiguity,cueMorphology:c.cueMorphology,lexicalContextRisk:c.lexicalContextRisk,contextSignal:"not-applicable" as const,matchContext:c.matchContext}))
  ];
+ const comparisonBudget=candidates.length*scopes.length;
+ if(!Number.isSafeInteger(comparisonBudget)||comparisonBudget>5_000_000)
+  throw new RangeError("El producto candidatos-alcances supera el presupuesto de 5.000.000 de comparaciones.");
  const links:PropositionCueLink[]=[];
  let unmatched=0;
  for(const candidate of candidates){
   const matching=scopes.map(scope=>({scope,status:match(candidate.evidence,scope.scopeEvidence)})).filter(x=>x.status!=="outside-scope");
   if(matching.length===0){unmatched++;continue;}
+  if(links.length+matching.length>100_000)
+   throw new RangeError("El informe supera el límite de 100.000 enlaces de pistas a proposiciones.");
   for(const item of matching)links.push(Object.freeze({linkId:candidate.id+":"+item.scope.propositionId,propositionId:item.scope.propositionId,
    kind:candidate.kind,lexeme:candidate.lexeme,evidence:Object.freeze({...candidate.evidence}),contextEvidence:Object.freeze({...candidate.contextEvidence}),
    scopeEvidence:Object.freeze({...item.scope.scopeEvidence}),scopeMatch:item.status,categoryAmbiguity:candidate.categoryAmbiguity,cueMorphology:candidate.cueMorphology,lexicalContextRisk:candidate.lexicalContextRisk,contextSignal:candidate.contextSignal,matchContext:candidate.matchContext,interpretationStatus:"not-interpreted",

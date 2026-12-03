@@ -1,12 +1,12 @@
-## DATA-133 — 97 escritos originales de ecología urbana (3 de diciembre de 2026)
+## DATA-134 — 97 escritos originales de ecología urbana (3 de diciembre de 2026)
 
-- Lote creado en `data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data133.jsonl`: 97 documentos, 30 idiomas base y 67 tags regionales, un escrito distinto por tag, tres párrafos, sin semilla común traducida.
+- Lote creado en `data/original-written-urban-ecology-explainers-97/urban-ecology-explainers-data134.jsonl`: 97 documentos, 30 idiomas base y 67 tags regionales, un escrito distinto por tag, tres párrafos, sin semilla común traducida.
 - Registro: `data/original-written-urban-ecology-explainers-97/registry.json`; 97 IDs de documento, 97 IDs de fuente y 97 textos únicos; procedencia IA explícita, no humano/no gold/no terceros.
 - Preparador: `scripts/prepare-original-urban-ecology-explainers-97.mjs`; pruebas: `tests/original-urban-ecology-explainers-97.test.mjs`; comando: `npm run prepare:original-urban-ecology-explainers-97`.
 - El preparador deduplica frente a DATA-30 y DATA-92–107 y ejecuta `acquireSourceText` en 97/97. El informe agrega señales por idioma/tag sin manuscritos, superficies, IDs ni hashes individuales.
 - Integración CJK: 13 registros nuevos (9 zh, 2 ja, 2 th) incluidos en minero train/holdout y auditor de residuos; reconciliación esperada 428 (zh 292, ja 68, th 68). Auto-inserción léxica permanece desactivada.
 - Preflight del artefacto: 50.116 puntos de código; longitud mínima 180; tres párrafos por escrito. **La adquisición real y la CI de este HEAD deben comprobarse antes de declararse aprobadas.**
-- Ficha: `docs/DATA_133_ORIGINAL_URBAN_ECOLOGY_EXPLAINERS_97.md`. El suplemento no modifica DATA-30 principal (1.940), corpus externo, QA/gold, gates ni fase de interpretación.
+- Ficha: `docs/DATA_134_ORIGINAL_URBAN_ECOLOGY_EXPLAINERS_97.md`. El suplemento no modifica DATA-30 principal (1.940), corpus externo, QA/gold, gates ni fase de interpretación.
 
 ---
 

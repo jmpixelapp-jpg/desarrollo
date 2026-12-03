@@ -1981,3 +1981,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Los candidatos, modalidades y negaciones soportadas se agrupan una vez por clave exacta de offsets de oración; la composición consulta esos índices por unidad. Se conserva el orden textual y no se cambia la regla de selección ni la abstención ante ambigüedad.
 - Se añadió una regresión de documento largo con 1.200 oraciones y comprobaciones de cardinalidad, orden y offsets de la última proposición.
 - Es una optimización de agrupación e integración; no constituye una medición de rendimiento ni una prueba ejecutada. La ejecución de `npm test` y CI sigue pendiente.
+## 2026-12-03 — barrido ordenado de candidatos de conectores por unidad
+
+- `multilingual-clause-fragment-candidates.ts` recorría todos los conectores detectados para cada unidad ortográfica, aun cuando la mayoría pertenecía a otras oraciones. Se sustituyó ese producto unidades×conectores por un cursor sobre la lista ya ordenada de candidatos.
+- El barrido descarta conectores anteriores a la unidad actual, detiene la búsqueda al alcanzar el inicio de la siguiente unidad y conserva solo los conectores completamente contenidos en la unidad. Los candidatos que cruzan límites siguen sin promoverse a fragmentos de cláusula.
+- Se añadió una regresión de 1.000 unidades, cada una con un conector causal, que comprueba cantidad, aislamiento por unidad y fragmentos laterales.
+- Se conserva la etiqueta de hipótesis de fragmentación; no se interpreta causalidad ni se construyen cláusulas. La optimización y su prueba están registradas; ejecución de suite y CI aún pendientes.

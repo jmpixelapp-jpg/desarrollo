@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-DATA107-CONTENT-PREFLIGHT",
+  "datasetId": "AREA2-DATA107-ORIGINAL-WATER-INFRASTRUCTURE-FIELDNOTES-30",
+  "asOf": "2026-12-03",
+  "scope": {
+    "baseLanguages": 30,
+    "baseLanguageTags": 30,
+    "regionalVariantTags": 0,
+    "documents": 30
+  },
+  "checks": {
+    "records": 30,
+    "uniqueDocumentIds": 30,
+    "uniqueSourceIds": 30,
+    "uniqueTexts": 30,
+    "threeParagraphDocuments": 30,
+    "minimumCodePointsPerDocument": 223,
+    "minimumCodePointsPerParagraph": 66,
+    "baseTagsExactly30": true
+  },
+  "totals": {
+    "codePoints": 19834
+  },
+  "provenance": {
+    "authorshipClass": "assistant-generated-original-project-writing",
+    "humanAuthored": false,
+    "thirdPartyContentUsed": false,
+    "goldStatus": "not-gold",
+    "nativeSpeakerReviewed": false
+  },
+  "status": "content-preflight-only",
+  "acquisitionThroughAcquireSourceText": "pending-ci",
+  "interpretation": "not-started",
+  "gateEffect": "none"
+}

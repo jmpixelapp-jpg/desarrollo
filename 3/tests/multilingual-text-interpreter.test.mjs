@@ -695,3 +695,34 @@ test("keeps French negation local inside a multiword subordinate clause",()=>{
  assert.equal(r.propositionCandidates[1].negationEvidence.excerpt,"ne");
  assert.equal("negationEvidence" in r.propositionCandidates[0],false);
 });
+
+
+test("segments preposed subordinate clauses before the main clause in all four supported languages",()=>{
+ const cases=[
+  ["Because Omar reads, Nora works.","en","Because Omar reads","Nora works","Because"],
+  ["Porque Ana trabaja, Pedro viene.","es","Porque Ana trabaja","Pedro viene","Porque"],
+  ["Porque João trabalha, Maria chega.","pt","Porque João trabalha","Maria chega","Porque"],
+  ["Parce que Marie travaille, elle arrive.","fr","Parce que Marie travaille","elle arrive","Parce que"]
+ ];
+ for(const [text,language,subordinate,main,connector] of cases){
+  const r=interpretMultilingualText(snap(text,language));
+  assert.deepEqual(r.propositionCandidates.map(x=>x.sentenceEvidence.excerpt),[subordinate,main],text);
+  assert.deepEqual(r.propositionCandidates.map(x=>x.clauseRelation),["subordinate","independent"],text);
+  const evidence=r.propositionCandidates[0].connectiveEvidence;
+  assert.equal(evidence.excerpt,connector,text);
+  assert.equal(text.slice(evidence.start,evidence.end),connector,text);
+  for(const p of r.propositionCandidates){
+   assert.equal(text.slice(p.sentenceEvidence.start,p.sentenceEvidence.end),p.sentenceEvidence.excerpt,text);
+   assert.equal(text.slice(p.predicateEvidence.start,p.predicateEvidence.end),p.predicateEvidence.excerpt,text);
+  }
+ }
+});
+
+test("keeps negation local in a preposed Spanish subordinate clause",()=>{
+ const text="Porque Ana no viene, Pedro trabaja.";
+ const r=interpretMultilingualText(snap(text,"es"));
+ assert.deepEqual(r.propositionCandidates.map(x=>x.clauseRelation),["subordinate","independent"]);
+ assert.deepEqual(r.propositionCandidates.map(x=>x.polarity),["negative","unresolved"]);
+ assert.equal(r.propositionCandidates[0].negationEvidence.excerpt,"no");
+ assert.equal("negationEvidence" in r.propositionCandidates[1],false);
+});

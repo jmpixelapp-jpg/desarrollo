@@ -29,6 +29,10 @@ Ficha operativa: [DATA-138, Tatoeba hasta 4.000 registros por idioma](docs/DATA_
 
 Corte 2026-12-02: [matriz Tatoeba + Common Voice para los 30 idiomas](docs/EXTERNAL_CORPUS_COVERAGE_SNAPSHOT_2026-12-02.md). Mantener diferenciados resultados de muestra, paquetes listados, descargas, importación y entrenamiento.
 
+## DATA-145 — transición segura de checkpoint a archivo final
+
+[Contrato DATA-145](docs/DATA_145_FINALIZATION_MARKER_RECOVERY.md). El marcador `finalizingLanguages` autoriza únicamente la reconciliación de snapshots completos e idénticos después de una interrupción.
+
 ## DATA-144 — adquisición reanudable y checkpoints privados
 
 [Contrato DATA-144](docs/DATA_144_RESUMABLE_TATOEBA_ACQUISITION.md). Guarda snapshots JSONL tras cada página, valida contenido y licencias al reanudar, reutiliza idiomas completos y bloquea checkpoints parciales en auditoría/entrenamiento. CI de la versión actual de Área 1: 1.765/1.765 PASS; integración cruzada de la última revisión en curso.

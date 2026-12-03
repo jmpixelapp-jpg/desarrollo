@@ -1690,3 +1690,11 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se sustituyeron por comparadores ordinales explícitos en la ordenación final de parejas negación-modalidad y enlaces candidato-marco. Los criterios principales por posición textual se conservan.
 - La salida queda más reproducible entre entornos; no se infiere alcance semántico ni se promueven coincidencias léxicas a predicados.
 - Commits: operador `4c612b63139f2d37ee8811a610f0ad6ca94dcff7`; puente verbal `80e8afbaefe74ecc061232f70a506387b74eb6e7`. CI y pruebas del nuevo HEAD pendientes; no se declara validación.
+
+
+## 2026-12-03 — orden canónico de identificadores sin enlace en puente verbal
+
+- Los enlaces ya se ordenaban por posición y por identificadores, pero las listas de candidatos y anotaciones sin enlace conservaban el orden de entrada. Dos ejecuciones con las mismas evidencias y distinto orden de anotaciones podían producir informes estructuralmente distintos.
+- Se ordenan ambas listas de identificadores con comparación ordinal explícita, sin alterar detección, alineación ni criterios lingüísticos.
+- Se añade regresión que invierte el orden de anotaciones y exige listas de no enlazados idénticas y canónicas.
+- La corrección mejora reproducibilidad del informe; no valida predicados ni aporta evidencia lingüística humana. Prueba añadida, pero no ejecutada; CI pendiente.

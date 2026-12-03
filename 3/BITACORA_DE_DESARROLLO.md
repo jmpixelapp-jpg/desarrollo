@@ -2292,3 +2292,5 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 - Se añadieron pruebas de abstención en `nunca havia chegado` y de conservación del uso léxico en `não havia solução`, `não tinha medo` y `nunca tinha medo`.
 - CI #4634: 2.572/2.572 pruebas Área 3 y 24/24 transversales aprobadas para el commit `6cab473`. Las precisiones de redacción del diagnóstico y nombre de test se sometieron a CI #4636/#4637; el resultado final de esos commits se mantiene pendiente hasta completar sus ejecuciones.
 - Se conserva abstención explícita: la regla no decide aspecto ni alcance, no es un analizador morfosintáctico completo y no convierte las muestras sintéticas en validación por hablantes.
+
+- Validaciones sucesivas: CI #4635–#4639 terminaron correctamente; cada ejecución registró 2.572 pruebas del Área 3 y 24 de integración transversal, todas aprobadas. Se sustituyó el ejemplo poco natural `Ana não havia solução` por el existencial portugués `Não havia solução`; su verificación final está en CI #4640.

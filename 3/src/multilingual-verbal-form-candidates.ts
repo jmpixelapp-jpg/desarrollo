@@ -64,6 +64,8 @@ function scanOccurrences(text:string,forms:readonly string[],language:Language,m
  const out:{start:number;form:string}[]=[];let m:RegExpExecArray|null;
  while((m=re.exec(text))!==null){
   const form=m[1]!,start=m.index,end=start+form.length;
+  // A lookahead consumes zero units; advance one full code point to guarantee progress while retaining overlapping starts.
+  re.lastIndex=start+(codePointAt(text,start)?.length??1);
   if(INSIDE.has(language)){out.push({start,form});if(out.length>maxResults)throw new RangeError("El texto supera el límite de 100.000 candidatos verbales.");continue;}
   const before=codePointBefore(text,start),after=codePointAt(text,end);
   if((!before||!LETTER.test(before))&&(!after||!LETTER.test(after))){out.push({start,form});if(out.length>maxResults)throw new RangeError("El texto supera el límite de 100.000 candidatos verbales.");}

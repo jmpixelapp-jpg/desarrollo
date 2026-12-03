@@ -9,13 +9,12 @@ import { auditCjkResidualPatterns } from "../scripts/audit-cjk-residual-patterns
 const REAL_DATA_ROOT = resolve("data");
 const REAL_CJK_ROOT = resolve(REAL_DATA_ROOT, "original-written-corpus-30");
 
-async function withWorkspace(run) {
+async function withWorkspace(run, text = "😀  龘靐齉爩龘靐齉爩。") {
   const root = await mkdtemp(resolve(tmpdir(), "area2-cjk-residual-audit-"));
   try {
     const dataRoot = resolve(root, "data");
     const folder = resolve(dataRoot, "original-written-cjk-fixture");
     await mkdir(folder, { recursive: true });
-    const text = "😀  龘靐齉爩龘靐齉爩。";
     const record = {
       schemaVersion: "1.0.0",
       datasetId: "AREA2-CJK-RESIDUAL-AUDIT-FIXTURE",
@@ -106,4 +105,34 @@ test("audita el corpus CJK real y separa métricas por zh/ja/th", {
     icuWordTiling: item.icuWordTiling,
     repeatedResidualShapes: item.repeatedResidualShapes
   }))));
+});
+
+test("DATA-139 agrega spans ICU y tramos residuales en barrido indexado sin reconstruir listas por tramo", async () => {
+  const repetitions = 4_000;
+  const sourceText = "😀" + "未知!".repeat(repetitions);
+  await withWorkspace(async (dataRoot, text) => {
+    const unresolvedRuns = [];
+    const icuWordSegments = [];
+    for (let index = 0; index < repetitions; index += 1) {
+      const start = 2 + index * 3;
+      unresolvedRuns.push({ start, end: start + 2, surface: "未知" });
+      icuWordSegments.push({ start, end: start + 2 });
+    }
+    const report = await auditCjkResidualPatterns({
+      dataRoot,
+      writeReport: false,
+      observe: () => ({ status: "complete", unresolvedRuns, icuWordSegments })
+    });
+    const zh = report.languages.find(item => item.language === "zh");
+    assert.equal(text.length, sourceText.length);
+    assert.equal(zh.unresolvedRuns, repetitions);
+    assert.equal(zh.sourceOffsets.mismatches, 0);
+    assert.equal(zh.icuWordTiling.candidateSegments, repetitions);
+    assert.equal(zh.icuWordTiling.fullyTiledRuns, repetitions);
+    assert.equal(zh.icuWordTiling.partiallyTiledRuns, 0);
+    assert.equal(zh.icuWordTiling.uncoveredRuns, 0);
+    assert.equal(zh.icuWordTiling.coveredUtf16Units, repetitions * 2);
+    const zhTag = report.byTag.find(item => item.tag === "zh-Hans");
+    assert.equal(zhTag.icuWordTiling.fullyTiledRuns, repetitions);
+  }, sourceText);
 });

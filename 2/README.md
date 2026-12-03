@@ -42,11 +42,14 @@
 - [DATA-105 — 97 relatos originales de historia oral](docs/DATA_105_ORIGINAL_ORAL_HISTORY_SUPPLEMENT_30_LANGUAGES.md)
 - [DATA-112 — métricas de adquisición por cada tag](docs/DATA_112_PER_TAG_ACQUISITION_METRICS.md)
 - [DATA-113 — diagnóstico ortográfico regional y residuos CJK por tag](docs/DATA_113_VARIANT_AND_CJK_TAG_DIAGNOSTICS.md)
+- [DATA-114 — cola de revisión CJK por tag](docs/DATA_114_CJK_REVIEW_EVIDENCE_BY_VARIANT_TAG.md)
 - [DATA-114 — cola de revisión CJK por tag regional](docs/DATA_114_CJK_REVIEW_EVIDENCE_BY_VARIANT_TAG.md)
 
-## DATA-114 — cola CJK en desarrollo
+## DATA-114 — cola de revisión CJK por tag integrada
 
-La rama `area2/data114-cjk-review-by-tag` agrega los 13 tags CJK a la minería y a la cola de revisión, con evidencia train/holdout independiente por variante. CI pendiente.
+DATA-114 está integrado en `main` mediante PR #113 (`be26e85`). La minería y la cola conservan evidencia train/holdout por los 13 tags CJK y concilian 415 documentos. Con umbrales aplicados por tag hay 16 evidencias n-grama y 21 ICU whole-word; al agrupar por idioma base aparecían 43 y 179, respectivamente. La diferencia identifica candidatos cuya recurrencia depende de mezclar variantes.
+
+CI Área 2→3 #47160757751 y transversal #47160757639: ambos `success`; integraciones 16/16 y 23/23. Informe agregado: `reports/data114-cjk-candidate-review-by-tag-ci.json`. No hay inserción automática al léxico; los candidatos esperan revisión lingüística competente.
 
 ## DATA-113 — diagnóstico regional y CJK por tag integrado
 

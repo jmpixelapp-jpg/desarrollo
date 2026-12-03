@@ -67,6 +67,16 @@ test("recognizes elided French n'...pas negation and includes the apostrophe in 
  assert.equal(text.slice(f.negationEvidence.start,f.negationEvidence.end),"n'");
 });
 
+test("recognizes typographic French n’...pas and preserves its UTF-16 evidence span",()=>{
+ const text="Ana n’arrive pas.";
+ const r=interpretMultilingualText(snap(text,"fr"));
+ assert.equal(r.findings.length,1);
+ assert.equal(r.findings[0].status,"supported");
+ assert.equal(r.findings[0].negationEvidence.excerpt,"n’");
+ assert.equal(r.findings[0].predicateEvidence.excerpt,"arrive");
+ assert.equal(text.slice(r.findings[0].negationEvidence.start,r.findings[0].negationEvidence.end),"n’");
+});
+
 test("does not treat French ne without a postverbal pas as ordinary negation",()=>{
  const r=interpretMultilingualText(snap("Ana ne vient.","fr"));
  assert.equal(r.findings[0].status,"insufficient-evidence");

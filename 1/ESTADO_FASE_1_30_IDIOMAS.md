@@ -1,3 +1,16 @@
+## LNG-003B 1.0.0 — puntuación opcional con perfiles privados de caracteres — 2026-12-03
+
+- **Nueva API:** `scoreCharacterNgramProfileEvidence(input)`, exportada desde `src/index.ts`. Puntúa un bloque contra un artefacto privado `unicode-character-ngram-profile/1.0.0`, verifica el SHA-256 exacto, valida los 30 códigos posibles, los conteos por orden y la declaración de privacidad.
+- **Resultado conservador:** produce log-verosimilitudes ortográficas, no probabilidades ni confianza. El idioma oficial permanece `und`; no se ejecutan detección, selección ni reasignación de locale. La API es opcional y no añade latencia a `processLanguageDocument` cuando no se invoca.
+- **Privacidad:** no devuelve ni almacena el texto, el texto normalizado o los n-gramas literales. El artefacto debe permanecer privado y su digest debe proceder del recibo de entrenamiento.
+- **Cobertura:** los perfiles que no contienen los 30 idiomas devuelven `partial`, aunque se puntúen todas sus ventanas. Para bloques grandes puede aplicarse muestreo uniforme determinista; la salida identifica siempre si fue parcial.
+- **Multiplataforma:** se expone la versión Node/ICU/Unicode del perfil de entrenamiento y se advierte que `toLocaleLowerCase` depende del host; no se certifica paridad Node/browser/Android WebView/Electron.
+- **Pruebas:** SHA-256, digest y contrato de privacidad, ranking estadístico controlado, muestreo, cobertura parcial y escrituras CJK/japonés/tailandés/tamil/urdu. Fixtures sintéticos; no son gold humano.
+- **CI de Área 1:** [workflow #47199316479](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47199316479): type-check/build y suite **2.089/2.089 PASS**, auditoría de paquetes, muestras base y preflight: `success`.
+- **Adquisición:** no se ejecutó descarga live Tatoeba/Common Voice ni entrenamiento nuevo. Los resultados no incrementan los contadores de corpus externo.
+
+---
+
 ## RUNTIME-30 0.6.1 — presupuestos end-to-end armonizados a 1 MiB — 2026-12-03
 
 - **Capacidad por bloque:** el runtime conserva 256 KiB como valor predeterminado y admite una configuración máxima de 1 MiB por bloque. Perfil Unicode, recopilación de evidencia lingüística y análisis de puntuación comparten ese mismo máximo; antes esas tres operaciones se detenían en 256 KiB aunque el runtime permitía configurar más.

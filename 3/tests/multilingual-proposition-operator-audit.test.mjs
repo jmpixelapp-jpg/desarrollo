@@ -32,3 +32,13 @@ test("exposes standalone cue links even when no negation-modality pair exists",(
  assert.ok(modal.every(link=>link.scopeMatch==="contained-in-scope"));
  assert.ok(modal.every(link=>link.interpretationStatus==="not-interpreted"));
 });
+
+test("exposes standalone cue links even when no negation-modality pair exists",()=>{
+ const s={...snap("Ela pode entrar."),language:"pt"};
+ const r=auditMultilingualPropositionOperators({snapshot:s,scopes:[{propositionId:"p1",scopeEvidence:ev(s,0,s.text.length)}]});
+ assert.equal(r.pairs.length,0);
+ const modal=r.cueLinks.filter(link=>link.evidence.excerpt==="pode");
+ assert.deepEqual(new Set(modal.map(link=>link.kind)),new Set(["possibility","permission"]));
+ assert.ok(modal.every(link=>link.scopeMatch==="contained-in-scope"));
+ assert.ok(modal.every(link=>link.interpretationStatus==="not-interpreted"));
+});

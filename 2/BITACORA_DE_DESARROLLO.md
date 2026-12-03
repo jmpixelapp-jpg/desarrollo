@@ -3611,3 +3611,18 @@ DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro d
 
 ---
 
+
+
+### DATA-106 — reconciliación de catálogos Common Voice (3 de diciembre de 2026)
+
+La búsqueda live sin filtros del catálogo público de Mozilla Data Collective (workflow [47051714428](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47051714428)) confirmó además las fichas exactas de Korean (`ko`) y Thai (`th`): [Korean — CC0-1.0](https://mozilladatacollective.com/datasets/cmu5rwtaf003dnq07e7n3q6tf), [Thai — CC0-1.0](https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5). Sus páginas publican release Scripted Speech v27.0, locale exacto, CC0-1.0 y `validated_sentences.tsv`. Con ello el catálogo pasa a 29/30 idiomas base y 31 tags exactos; solo `no` permanece sin confirmación exacta. Ningún archivo se descargó: archivos locales, filas importadas y perfiles siguen en cero. La presencia catalográfica no acredita adquisición de frases.
+
+
+### Auditor Common Voice v27 — procedencia de catálogo endurecida (3 de diciembre de 2026)
+
+El auditor ya no confía solo en el estado de una fila live: exige ID MCD de 25 caracteres, URL oficial exacta derivada de ese ID, nombre de dataset de Scripted Speech 27.0 y referencia numérica al workflow de descubrimiento. Se añadieron pruebas negativas para ID ausente, URL alterada y falta de procedencia. Este control verifica metadatos; no convierte los paquetes en descargas ni frases adquiridas.
+
+
+### DATA-106 — distinción entre locale base y variante regional Common Voice (3 de diciembre de 2026)
+
+Corrección de precisión: los 31 locales confirmados corresponden a 27 paquetes de locale base exactos y cuatro locales regionales adicionales para sueco/chino (más la cobertura exacta de locales registrados que se describe en la ficha). `sv-SE` no se cuenta como locale base `sv`; `zh-CN`, `zh-HK` ni `zh-TW` se cuentan como locale base `zh`. Por ello `no`, `sv` y `zh` figuran como base sin match exacto; `sv` y `zh` conservan sus variantes regionales por separado. `ko` y `th` sí confirman locale base exacto. Sigue habiendo 0 archivos descargados y 0 frases importadas.

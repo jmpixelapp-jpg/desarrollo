@@ -179,6 +179,54 @@ export function parseCommonVoiceTsv(tsv, { language, datasetVersion, sourceNames
   return rows;
 }
 
+export function parseCommonVoiceValidatedSentencesTsv(tsv, { language, datasetVersion, sourceNamespace = "" }) {
+  if (typeof tsv !== "string" || !tsv.length) throw new TypeError("Common Voice validated_sentences.tsv vacío.");
+  if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) throw new Error("datasetVersion no válida.");
+  if (typeof language !== "string" || !language.trim()) throw new Error("Common Voice requiere un locale explícito.");
+  const lines = tsv.replace(/^\uFEFF/u, "").split(/\r?\n/u);
+  const header = parseTsvRow(lines.shift() ?? "");
+  const sentenceIdIndex = header.indexOf("sentence_id");
+  const sentenceIndex = header.indexOf("sentence");
+  const isUsedIndex = header.indexOf("is_used");
+  const clipsCountIndex = header.indexOf("clips_count");
+  if (sentenceIdIndex < 0 || sentenceIndex < 0 || isUsedIndex < 0 || clipsCountIndex < 0) {
+    throw new Error("Common Voice validated_sentences.tsv requiere sentence_id, sentence, is_used y clips_count.");
+  }
+  const seen = new Set(), rows = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (!lines[i]) continue;
+    const cells = parseTsvRow(lines[i]);
+    if (cells.length !== header.length) throw new Error("Common Voice validated_sentences.tsv con columnas inconsistentes en línea " + (i + 2) + ".");
+    const sentenceId = (cells[sentenceIdIndex] ?? "").trim();
+    const sentence = (cells[sentenceIndex] ?? "").trim();
+    const isUsed = (cells[isUsedIndex] ?? "").trim().toLowerCase();
+    const clipsCount = Number((cells[clipsCountIndex] ?? "").trim());
+    if (!/^\d+$/u.test(sentenceId) || seen.has(sentenceId)) {
+      throw new Error("Common Voice validated_sentences.tsv contiene sentence_id inválido o duplicado en línea " + (i + 2) + ".");
+    }
+    seen.add(sentenceId);
+    if (isUsed !== "true" && isUsed !== "false") {
+      throw new Error("Common Voice validated_sentences.tsv contiene is_used inválido en línea " + (i + 2) + ".");
+    }
+    if (!Number.isSafeInteger(clipsCount) || clipsCount < 0) {
+      throw new Error("Common Voice validated_sentences.tsv contiene clips_count inválido en línea " + (i + 2) + ".");
+    }
+    if (isUsed !== "true" || clipsCount < 1 || !sentence) continue;
+    rows.push({
+      sourceRecordId: "cv-" + datasetVersion + "-" + language.replaceAll("_", "-") +
+        (sourceNamespace ? "-" + sha256(sourceNamespace).slice(0, 10) : "") + "-sentence-" + sentenceId,
+      sourceUrl: DATASET_URLS["mozilla-common-voice"],
+      language,
+      license: "CC0-1.0",
+      creator: "Mozilla Common Voice contributors",
+      title: "Common Voice validated scripted sentence " + sentenceId,
+      text: sentence,
+      collection: "validated-sentences"
+    });
+  }
+  return rows;
+}
+
 export async function findCommonVoiceValidatedTsvFiles(inputDirectory, catalog, { maxDepth = 6 } = {}) {
   if (!catalog || !Array.isArray(catalog.targets)) throw new TypeError("El catálogo de idiomas es obligatorio.");
   const rootCandidate = resolve(inputDirectory);
@@ -197,6 +245,38 @@ export async function findCommonVoiceValidatedTsvFiles(inputDirectory, catalog, 
       if (!language) continue;
       const canonical = await realpath(candidate);
       if (!within(root, canonical)) throw new Error("validated.tsv resuelve fuera del directorio indicado.");
+      found.push({ path: canonical, languageTag: language.languageTag, baseLanguage: language.baseLanguage,
+        relativePath: relative(root, canonical).split(sep).join("/") });
+    }
+  }
+  await visit(root, 0);
+  found.sort((a,b) => a.languageTag.localeCompare(b.languageTag) || a.relativePath.localeCompare(b.relativePath));
+  return found;
+}
+
+export async function findCommonVoiceValidatedSentenceTsvFiles(inputDirectory, catalog, { maxDepth = 6, datasetVersion = "v27.0" } = {}) {
+  if (!catalog || !Array.isArray(catalog.targets)) throw new TypeError("El catálogo de idiomas es obligatorio.");
+  const rootCandidate = resolve(inputDirectory);
+  const rootInfo = await lstat(rootCandidate);
+  if (rootInfo.isSymbolicLink() || !rootInfo.isDirectory()) throw new Error("El directorio Common Voice debe ser una carpeta real.");
+  if (typeof datasetVersion !== "string" || !/^v?\d+\.\d+$/u.test(datasetVersion)) throw new Error("datasetVersion Common Voice inválida.");
+  const release = datasetVersion.replace(/^v/u, "");
+  const root = await realpath(rootCandidate), found = [];
+  async function visit(directory, depth) {
+    if (depth > maxDepth) return;
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      if (entry.isSymbolicLink()) continue;
+      const candidate = resolve(directory, entry.name);
+      if (entry.isDirectory()) { await visit(candidate, depth + 1); continue; }
+      if (!entry.isFile() || entry.name !== "validated_sentences.tsv") continue;
+      const archiveFolder = basename(dirname(directory));
+      if (!archiveFolder.startsWith("cv-corpus-" + release + "-")) continue;
+      const archiveDate = archiveFolder.slice(("cv-corpus-" + release + "-").length);
+      if (!/^\d{4}-\d{2}-\d{2}$/u.test(archiveDate)) continue;
+      const language = mapExternalLanguage(basename(directory), catalog);
+      if (!language) continue;
+      const canonical = await realpath(candidate);
+      if (!within(root, canonical)) throw new Error("validated_sentences.tsv resuelve fuera del directorio indicado.");
       found.push({ path: canonical, languageTag: language.languageTag, baseLanguage: language.baseLanguage,
         relativePath: relative(root, canonical).split(sep).join("/") });
     }
@@ -564,13 +644,17 @@ function parseArguments(argv) {
     i += 1;
   }
   if (args.help) return args;
-  if (!["prepare", "train", "download-tatoeba-cc0", "prepare-common-voice-directory"].includes(args.mode) || !safeId(args.runId)) throw new Error("Modo o run-id inválido.");
+  if (!["prepare", "train", "download-tatoeba-cc0", "prepare-common-voice-directory", "prepare-common-voice-validated-sentences"].includes(args.mode) || !safeId(args.runId)) throw new Error("Modo o run-id inválido.");
   if (args.mode === "download-tatoeba-cc0") {
     if (args.inputs.length || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("La descarga Tatoeba exige --dataset-version y no acepta --input.");
     return args;
   }
   if (args.mode === "prepare-common-voice-directory") {
     if (args.inputs.length || !args.inputDirectory || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("Common Voice multiidioma exige --input-dir y --dataset-version; no acepta --input.");
+    return args;
+  }
+  if (args.mode === "prepare-common-voice-validated-sentences") {
+    if (args.inputs.length || !args.inputDirectory || !args.datasetVersion || !safeId(args.datasetVersion)) throw new Error("Common Voice validated_sentences multiidioma exige --input-dir y --dataset-version; no acepta --input.");
     return args;
   }
   if (args.inputDirectory) throw new Error("--input-dir solo se permite con prepare-common-voice-directory.");
@@ -591,17 +675,70 @@ export async function main(argv = process.argv.slice(2)) {
       "Common Corpus: --format common-corpus-jsonl --dataset-version SNAPSHOT --input ./subset.jsonl",
       "Common Voice: --format common-voice-tsv --dataset-version v27.0 --language en --input ./validated.tsv",
       "Tatoeba CC0: npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28",
-      "Common Voice multiidioma: npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root",
+      "Common Voice multiidioma (recomendado, texto único validado): npm --prefix 2 run prepare:common-voice-validated-sentences-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root",
+      "Common Voice multiidioma (por clip, puede repetir texto): npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root",
       "CC-BY/ODC-By: añade --allow-attribution.",
       "Entrenar perfiles: --mode train --input 2/.private-training-corpus/DATASET/VERSION/prepared-training.jsonl",
-      "Common Voice importa solo sentence; nunca audio, IDs de hablante ni demografía.",
+      "Common Voice validated_sentences.tsv importa solo sentence donde is_used=true y clips_count>=1; descarta variantes, dominios y metadatos.",
+      "No importa audio, IDs de hablante ni demografía.",
       "Tatoeba descarga solo el export oficial CC0 y valida HTTPS, host, tamaño, UTF-8 y SHA-256.",
-      "Common Voice escanea validated.tsv bajo carpetas de locale; conserva solo sentence y mide tags faltantes."
+      "Common Voice escanea validated_sentences.tsv bajo carpetas de locale; conserva solo sentence validada y mide tags faltantes.",
+      "Las sentencias validadas se recomiendan para evitar multiplicar textos repetidos por clips."
     ].join("\n") + "\n");
     return 0;
   }
   await ensurePrivateRoot();
   const catalog = await loadArea2SourceCorpusTargetCatalog();
+  if (args.mode === "prepare-common-voice-validated-sentences") {
+    const files = await findCommonVoiceValidatedSentenceTsvFiles(args.inputDirectory, catalog, { datasetVersion: args.datasetVersion });
+    if (!files.length) throw new Error("No se encontraron validated_sentences.tsv en paquetes oficiales con locales compatibles.");
+    const rows = [], sourceFiles = [];
+    for (const file of files) {
+      const content = await readSafeFile(file.path);
+      const parsed = parseCommonVoiceValidatedSentencesTsv(content, {
+        language: file.languageTag, datasetVersion: args.datasetVersion, sourceNamespace: file.relativePath
+      });
+      rows.push(...parsed);
+      sourceFiles.push({ relativePath: file.relativePath, languageTag: file.languageTag, baseLanguage: file.baseLanguage,
+        bytes: Buffer.byteLength(content, "utf8"), sha256: sha256(content), acceptedSentenceRows: parsed.length });
+      if (rows.length > MAX_RECORDS) throw new RangeError("Common Voice supera el límite de " + MAX_RECORDS + " sentencias; divide el lote.");
+    }
+    const result = prepareExternalTrainingRecords(rows, {
+      datasetId: "mozilla-common-voice", datasetVersion: args.datasetVersion, allowAttribution: false, catalog
+    });
+    const target = resolve(PRIVATE_ROOT, "mozilla-common-voice", args.datasetVersion + "-validated-sentences");
+    if (!within(PRIVATE_ROOT, target)) throw new Error("Ruta privada Common Voice inválida.");
+    await mkdir(target, { recursive: true, mode: 0o700 });
+    const preparedPath = resolve(target, "prepared-training.jsonl");
+    const modelPath = resolve(target, "character-ngram-profiles.json");
+    const reportPath = resolve(target, "preparation-report.json");
+    const model = trainCharacterNgramProfiles(result.accepted);
+    model.datasets = ["mozilla-common-voice@" + args.datasetVersion + ":validated-sentences"];
+    model.licenses = ["cc0-1.0"];
+    model.trainingOnly = true;
+    await writePrivate(preparedPath, result.accepted.map(item => JSON.stringify(item)).join("\n") + (result.accepted.length ? "\n" : ""));
+    await writePrivate(modelPath, JSON.stringify(model, null, 2) + "\n");
+    const presentLanguages = Object.keys(result.report.languages).sort();
+    const presentTags = [...new Set(result.accepted.map(item => item.languageTag))].sort();
+    const expectedLanguages = [...catalog.packages.keys()].sort();
+    const expectedTags = catalog.targets.map(item => item.languageTag).sort();
+    const report = { ...result.report, inputFiles: sourceFiles, inputFileCount: sourceFiles.length,
+      inputRecords: rows.length, presentLanguages,
+      missingLanguages: expectedLanguages.filter(x => !presentLanguages.includes(x)),
+      presentTargetTags: presentTags, missingTargetTags: expectedTags.filter(x => !presentTags.includes(x)),
+      requiredLanguageCount: expectedLanguages.length, requiredVariantCount: expectedTags.length,
+      modelType: model.modelType, trainedLanguages: Object.entries(model.languages)
+        .filter(([,v]) => v.status === "trained-provisional").map(([k]) => k),
+      lowVolumeLanguages: Object.entries(model.languages).filter(([,v]) => v.status !== "trained-provisional").map(([k]) => k),
+      holdoutEvaluation: model.holdoutEvaluation, evaluationAccuracy: model.holdoutEvaluation.overall.top1Accuracy,
+      preparedPath, modelPath, reportPath, sourceTextIncludedInReport: false,
+      audioIncluded: false, speakerIdentifiersIncluded: false, demographicMetadataIncluded: false,
+      sourceType: "validated_sentences.tsv; active sentences with at least one validated clip",
+      gateEffect: "none", data30InventoryEffect: "none", productCorpusEffect: "none" };
+    await writePrivate(reportPath, JSON.stringify(report, null, 2) + "\n");
+    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+    return 0;
+  }
   if (args.mode === "prepare-common-voice-directory") {
     const files = await findCommonVoiceValidatedTsvFiles(args.inputDirectory, catalog);
     if (!files.length) throw new Error("No se encontraron validated.tsv en carpetas con tags del catálogo de 30 idiomas.");

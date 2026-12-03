@@ -41,7 +41,7 @@
 - [DATA-104 — 67 escritos originales regionales](docs/DATA_104_ORIGINAL_REGIONAL_FIELD_WRITINGS_67.md)
 - [DATA-105 — 97 relatos originales de historia oral](docs/DATA_105_ORIGINAL_ORAL_HISTORY_SUPPLEMENT_30_LANGUAGES.md)
 
-## Estado operativo — adquisición DATA-105 y frentes pendientes (3 de diciembre de 2026)
+## Estado operativo — adquisición DATA-105/DATA-106 y Common Voice v27 (3 de diciembre de 2026)
 
 DATA-105 ya se encuentra integrado en main: 97/97 escritos completos por `acquireSourceText` (30 idiomas base + 67 variantes), 0 parciales, 0 discrepancias de escritura/dirección y deduplicación frente a 2.862 documentos previos. La adquisición registró 55.740 puntos de código, 53.271 grafemas, 18.228 unidades y 2.274 grafemas no resueltos (zh 1.366, ja 340, th 568). No demuestra revisión nativa, calidad semántica ni condición gold.
 
@@ -49,7 +49,7 @@ La prueba inicial #47051966096 terminó `failure` en la suite general de Área 2
 
 **Frentes que siguen abiertos:**
 - Minería CJK: 412 documentos (zh 282, ja 65, th 65), holdout documental, sin inserción automática; revisar candidatos y residuos manualmente.
-- Common Voice v27: el catálogo confirma 27/30 idiomas base y 29 tags objetivo; faltan por confirmar `ko`, `no` y `th`. Aún hay 0 paquetes, 0 archivos locales, 0 frases y 0 modelos. Descarga oficial exclusivamente desde Mozilla Data Collective; verificar CC0-1.0 por locale. Ingestar solo `sentence` desde `validated_sentences.tsv` con `is_used=true` y `clips_count>=1`; excluir audio y metadatos. No intentar identificar hablantes ni re-alojar datos.
+- **Common Voice v27:** 27/30 idiomas base con locale exacto; 29/30 bases tienen algún locale al contar regionales y hay 31 tags objetivo exactos. `sv` y `zh` solo tienen candidatos regionales (`sv-SE`, `zh-CN/HK/TW`); `no` tampoco tiene match exacto. Descargas, TSV locales, frases y modelos siguen en 0. Solo importar texto validado CC0 desde Mozilla Data Collective; excluir audio y metadatos.
 - Tatoeba CC0: 86.952 registros aceptados en 20/30 idiomas y cinco perfiles auxiliares; datos externos privados, separados de DATA-30 y del producto.
 - PR #97 (DATA-106) y PR #94 (intake externo) siguen siendo propuestas separadas; no contar sus datos como integrados en main hasta que se fusionen.
 
@@ -60,7 +60,7 @@ En la rama `area2/data106-cjk-and-commonvoice-intake` hay 97 registros originale
 - **Adquisición:** #47055885876 success sobre `daac5b54ccce7ed3b0751f3cfcab4cd4f21eef95`: 97/97 completos, 0 parciales, 0 discrepancias de escritura/dirección, deduplicación frente a 2.959 documentos; Área 2 1.117/1.117, Área 3 2.303/2.303 e integración 2→3 16/16. Integración transversal #47055885927 success en el mismo SHA.
 - **Revisión posterior de PR #97:** Área 2→3 #47056386936 success; transversal #47056386920 failure únicamente en el paso de suite independiente de Área 1. En el mismo job, build de Áreas 1/2/3, suite Área 2, auditoría QA, suite Área 3 e integración 2→3 pasaron. PR #97 sigue abierta y no fusionada.
 - **Señales DATA-106:** 46.337 puntos de código, 44.254 grafemas, 14.854 unidades y 2.011 grafemas no resueltos (zh 1.214, ja 244, th 553). Son métricas de adquisición/segmentación, no comprensión semántica ni naturalidad dialectal.
-- **Common Voice v27:** el catálogo confirma 27/30 idiomas base y 29 tags objetivo; faltan por confirmar `ko`, `no` y `th`. Estado: 0 paquetes descargados, 0 archivos locales, 0 frases importadas y 0 modelos. Los conjuntos oficiales se descargan exclusivamente desde Mozilla Data Collective; verificar CC0-1.0 para cada locale. Importar solo `validated_sentences.tsv`, columna `sentence`, de filas `is_used=true` con `clips_count>=1`; excluir audio y metadatos de participantes. Mozilla prohíbe intentar identificar hablantes o re-alojar los datos. Fuentes: https://commonvoice.mozilla.org/en/datasets y https://common-voice.github.io/common-voice-docs/en/datasets/.
+- **Common Voice v27:** 27/30 idiomas base con locale exacto; 29/30 bases tienen algún locale al contar regionales y hay 31 tags objetivo exactos. `sv` y `zh` solo tienen candidatos regionales (`sv-SE`, `zh-CN/HK/TW`); `no` tampoco tiene match exacto. Descargas, TSV locales, frases y modelos siguen en 0. Solo importar texto validado CC0 desde Mozilla Data Collective; excluir audio y metadatos.
 - **CJK v3:** la PR propone ampliar la minería con partición documental y sin auto-inserción léxica. No reemplazar el estado de DATA-105 integrado en `main` hasta fusionar la PR #97 y validar su HEAD completo.
 
 DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro del inventario integrado de `main` hasta la fusión. No modificar la rama de PR #97 ni duplicar sus textos desde esta línea de trabajo.

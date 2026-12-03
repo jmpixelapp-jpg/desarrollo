@@ -26,6 +26,12 @@ test("solo propone n-gramas recurrentes que también aparecen en documentos hold
  assert.equal(zh.documents,12);
  assert.ok(zh.candidates.length>0);
  assert.ok(zh.candidates.every(item=>item.trainDocuments>=3&&item.holdoutDocuments>=2));
+ assert.ok(zh.candidates.every(item=>Number.isFinite(item.rankScore)&&item.rankScore>=0));
+ assert.ok(zh.candidates.every(item=>item.trainDocumentSupportRate>0&&item.holdoutDocumentSupportRate>0));
+ assert.ok(zh.candidates.every(item=>item.leftContextDiversity>=1&&item.rightContextDiversity>=1));
+ assert.ok(zh.candidates.every(item=>["recurrent","recurrent-diverse"].includes(item.evidenceTier)));
+ assert.equal(result.policy.contextCountsOnly,true);
+ assert.equal(result.policy.rankingUsesDocumentSupportAndContextDiversity,true);
  assert.equal(result.policy.automaticLexiconInsertion,false);
  assert.equal(result.policy.fullSourceDocumentsIncluded,false);
 });
@@ -52,14 +58,15 @@ test("aplica filtros específicos para conectores chinos, kana gramaticales y fr
  assert.equal(isCjkNgramCandidateAllowed("th","ภาษา"),true);
 });
 
-test("el minero integra DATA-103/104/105 y conserva los 412 documentos CJK sin duplicarlos",async()=>{
+test("el minero integra DATA-103/104/105/106 y conserva los 425 documentos CJK sin duplicarlos",async()=>{
  const report=await runCjkResidualMiner({writeReport:false});
- assert.equal(report.sourceDocumentCount,412);
+ assert.equal(report.sourceDocumentCount,425);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-field-investigation-supplement-30/written-field-investigation-supplement-data103.jsonl"),true);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-regional-field-supplement-30/written-regional-field-supplement-data104.jsonl"),true);
  assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-oral-history-supplement-30/written-oral-history-supplement-data105.jsonl"),true);
- assert.equal(report.languages.find(item=>item.language==="zh").documents,282);
- assert.equal(report.languages.find(item=>item.language==="ja").documents,65);
- assert.equal(report.languages.find(item=>item.language==="th").documents,65);
+ assert.equal(report.sourceFiles.some(file=>file.path==="data/original-written-soundscape-supplement-30/soundscape-supplement-data106.jsonl"),true);
+ assert.equal(report.languages.find(item=>item.language==="zh").documents,291);
+ assert.equal(report.languages.find(item=>item.language==="ja").documents,67);
+ assert.equal(report.languages.find(item=>item.language==="th").documents,67);
  assert.equal(report.policy.automaticLexiconInsertion,false);
 });

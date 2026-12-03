@@ -1,0 +1,471 @@
+{
+  "schemaVersion": "1.0.0",
+  "reportId": "AREA2-COMMON-VOICE-V27-CATALOG-COVERAGE",
+  "release": "v27.0",
+  "verifiedAt": "2026-12-03",
+  "requiredBaseLanguageCount": 30,
+  "confirmedCatalogBaseLanguages": 27,
+  "notYetConfirmedBaseLanguages": 3,
+  "confirmedLocales": 31,
+  "exactProjectTargetTagsWithLocale": [
+    "ar",
+    "bn",
+    "cs",
+    "da",
+    "de",
+    "el",
+    "en",
+    "es",
+    "fa",
+    "fr",
+    "he",
+    "hi",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ro",
+    "ru",
+    "sv-SE",
+    "ta",
+    "th",
+    "tr",
+    "uk",
+    "ur",
+    "vi",
+    "zh-CN",
+    "zh-HK",
+    "zh-TW"
+  ],
+  "exactTargetTagCount": 31,
+  "catalogLanguages": [
+    "ar",
+    "bn",
+    "cs",
+    "da",
+    "de",
+    "el",
+    "en",
+    "es",
+    "fa",
+    "fr",
+    "he",
+    "hi",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "ro",
+    "ru",
+    "ta",
+    "th",
+    "tr",
+    "uk",
+    "ur",
+    "vi"
+  ],
+  "notYetConfirmedLanguages": [
+    "no",
+    "sv",
+    "zh"
+  ],
+  "archivesDownloaded": 0,
+  "acceptedSentenceRows": 0,
+  "trainingProfilesBuilt": 0,
+  "sourceEvidence": {
+    "officialCatalogUrl": "https://commonvoice.mozilla.org/en/datasets",
+    "officialDocumentationUrl": "https://common-voice.github.io/common-voice-docs/en/datasets/",
+    "archiveStructureUrl": "https://github.com/common-voice/cv-dataset/blob/main/datasets/scripted-speech/README.md",
+    "releaseAnnouncementUrl": "https://discourse.mozilla.org/t/common-voice-scripted-speech-v27-0-and-spontaneous-speech-v5-0-released/149490",
+    "liveCatalogDiscoveryUrl": "https://mozilladatacollective.com/api/datasets",
+    "liveCatalogDiscoveryWorkflowRunId": 47051714428,
+    "newlyConfirmedDatasetPages": [
+      "https://mozilladatacollective.com/datasets/cmu5rwtaf003dnq07e7n3q6tf",
+      "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5"
+    ]
+  },
+  "licensePolicy": {
+    "required": "CC0-1.0",
+    "importAllowedFiles": [
+      "validated_sentences.tsv"
+    ],
+    "importedColumn": "sentence",
+    "requiredRowConditions": {
+      "is_used": true,
+      "clips_countAtLeast": 1
+    },
+    "excludedColumns": [
+      "sentence_id",
+      "variant",
+      "sentence_domain",
+      "source",
+      "is_used",
+      "clips_count",
+      "client_id",
+      "path",
+      "age",
+      "gender",
+      "accents"
+    ],
+    "audioImported": false,
+    "speakerMetadataImported": false
+  },
+  "privacy": {
+    "sentenceTextPublished": false,
+    "participantMetadataImported": false,
+    "audioImported": false
+  },
+  "status": "catalog-metadata-only-no-archives-downloaded",
+  "gateEffect": "none",
+  "data30InventoryEffect": "none",
+  "productCorpusEffect": "none",
+  "localeRows": [
+    {
+      "baseLanguage": "ar",
+      "locale": "ar",
+      "languageName": "Arabic",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "ar",
+      "reportedArchiveSize": "3.30 GB"
+    },
+    {
+      "baseLanguage": "bn",
+      "locale": "bn",
+      "languageName": "Bengali",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "bn",
+      "reportedArchiveSize": "24.85 GB"
+    },
+    {
+      "baseLanguage": "cs",
+      "locale": "cs",
+      "languageName": "Czech",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "cs",
+      "reportedArchiveSize": "5.57 GB"
+    },
+    {
+      "baseLanguage": "da",
+      "locale": "da",
+      "languageName": "Danish",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "da",
+      "reportedArchiveSize": "323.76 MB"
+    },
+    {
+      "baseLanguage": "de",
+      "locale": "de",
+      "languageName": "German",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "de",
+      "reportedArchiveSize": "34.82 GB"
+    },
+    {
+      "baseLanguage": "el",
+      "locale": "el",
+      "languageName": "Greek",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "el",
+      "reportedArchiveSize": "772.78 MB"
+    },
+    {
+      "baseLanguage": "en",
+      "locale": "en",
+      "languageName": "English",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "en",
+      "reportedArchiveSize": "88.43 GB"
+    },
+    {
+      "baseLanguage": "es",
+      "locale": "es",
+      "languageName": "Spanish",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "es",
+      "reportedArchiveSize": "48.38 GB"
+    },
+    {
+      "baseLanguage": "fa",
+      "locale": "fa",
+      "languageName": "Persian",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "fa",
+      "reportedArchiveSize": "10.46 GB"
+    },
+    {
+      "baseLanguage": "fr",
+      "locale": "fr",
+      "languageName": "French",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "fr",
+      "reportedArchiveSize": "28.55 GB"
+    },
+    {
+      "baseLanguage": "he",
+      "locale": "he",
+      "languageName": "Hebrew",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "he",
+      "reportedArchiveSize": "143.78 MB"
+    },
+    {
+      "baseLanguage": "hi",
+      "locale": "hi",
+      "languageName": "Hindi",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "hi",
+      "reportedArchiveSize": "546.57 MB"
+    },
+    {
+      "baseLanguage": "id",
+      "locale": "id",
+      "languageName": "Indonesian",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "id",
+      "reportedArchiveSize": "1.43 GB"
+    },
+    {
+      "baseLanguage": "it",
+      "locale": "it",
+      "languageName": "Italian",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "it",
+      "reportedArchiveSize": "9.82 GB"
+    },
+    {
+      "baseLanguage": "ja",
+      "locale": "ja",
+      "languageName": "Japanese",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "ja",
+      "reportedArchiveSize": "14.36 GB"
+    },
+    {
+      "baseLanguage": "ko",
+      "locale": "ko",
+      "languageName": "Korean",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "ko",
+      "datasetId": "cmu5rwtaf003dnq07e7n3q6tf",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5rwtaf003dnq07e7n3q6tf",
+      "catalogDiscoveryWorkflowRunId": 47051714428,
+      "reportedArchiveSize": "208.48 MB"
+    },
+    {
+      "baseLanguage": "nl",
+      "locale": "nl",
+      "languageName": "Dutch",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "nl",
+      "reportedArchiveSize": "3.17 GB"
+    },
+    {
+      "baseLanguage": "pl",
+      "locale": "pl",
+      "languageName": "Polish",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "pl",
+      "reportedArchiveSize": "4.49 GB"
+    },
+    {
+      "baseLanguage": "pt",
+      "locale": "pt",
+      "languageName": "Portuguese",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "pt",
+      "reportedArchiveSize": "4.85 GB"
+    },
+    {
+      "baseLanguage": "ro",
+      "locale": "ro",
+      "languageName": "Romanian",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "ro",
+      "reportedArchiveSize": "1.08 GB"
+    },
+    {
+      "baseLanguage": "ru",
+      "locale": "ru",
+      "languageName": "Russian",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "ru",
+      "reportedArchiveSize": "6.61 GB"
+    },
+    {
+      "baseLanguage": "sv",
+      "locale": "sv-SE",
+      "languageName": "Swedish",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "sv-SE",
+      "reportedArchiveSize": "1.19 GB"
+    },
+    {
+      "baseLanguage": "ta",
+      "locale": "ta",
+      "languageName": "Tamil",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "ta",
+      "reportedArchiveSize": "8.58 GB"
+    },
+    {
+      "baseLanguage": "th",
+      "locale": "th",
+      "languageName": "Thai",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "th",
+      "datasetId": "cmu5x5tj000f2nq0755h8qcy5",
+      "datasetUrl": "https://mozilladatacollective.com/datasets/cmu5x5tj000f2nq0755h8qcy5",
+      "catalogDiscoveryWorkflowRunId": 47051714428,
+      "reportedArchiveSize": "8.38 GB"
+    },
+    {
+      "baseLanguage": "tr",
+      "locale": "tr",
+      "languageName": "Turkish",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "tr",
+      "reportedArchiveSize": "2.79 GB"
+    },
+    {
+      "baseLanguage": "uk",
+      "locale": "uk",
+      "languageName": "Ukrainian",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "uk",
+      "reportedArchiveSize": "2.67 GB"
+    },
+    {
+      "baseLanguage": "ur",
+      "locale": "ur",
+      "languageName": "Urdu",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "ur",
+      "reportedArchiveSize": "5.79 GB"
+    },
+    {
+      "baseLanguage": "vi",
+      "locale": "vi",
+      "languageName": "Vietnamese",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "vi",
+      "reportedArchiveSize": "462.06 MB"
+    },
+    {
+      "baseLanguage": "zh",
+      "locale": "zh-CN",
+      "languageName": "Chinese (China)",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "zh-CN",
+      "reportedArchiveSize": "21.40 GB"
+    },
+    {
+      "baseLanguage": "zh",
+      "locale": "zh-HK",
+      "languageName": "Chinese (Hong Kong)",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "zh-HK",
+      "reportedArchiveSize": "3.43 GB"
+    },
+    {
+      "baseLanguage": "zh",
+      "locale": "zh-TW",
+      "languageName": "Chinese (Taiwan)",
+      "license": "CC0-1.0",
+      "archiveDownloaded": false,
+      "acceptedSentenceRows": null,
+      "exactTargetTag": "zh-TW",
+      "reportedArchiveSize": "2.96 GB"
+    }
+  ],
+  "liveCatalogDiscovery": {
+    "workflowRunId": 47051714428,
+    "reviewedAt": "2026-12-03",
+    "catalogueEntriesRead": 410,
+    "filter": "ASR + CC0-1.0 + Common Voice Scripted Speech 27.0",
+    "exactBaseLocaleMatches": 27,
+    "newlyConfirmed": [
+      "ko",
+      "th"
+    ],
+    "stillUnconfirmedExactBaseLocales": [
+      "no",
+      "sv",
+      "zh"
+    ],
+    "regionalOnlyBaseLanguages": [
+      "sv",
+      "zh"
+    ]
+  },
+  "languagesWithAnyConfirmedLocale": 29,
+  "baseLanguagesWithRegionalOnlyLocales": [
+    "sv",
+    "zh"
+  ]
+}

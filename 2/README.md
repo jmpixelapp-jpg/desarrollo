@@ -168,4 +168,6 @@ Documentación: [auditoría global](docs/AUDITOR_GLOBAL_CORPUS_ORIGINAL_30_97.md
 
 Cola de revisión CJK con superficies sugeridas y evidencias train/holdout (sin pasajes ni IDs): `reports/cjk-residual-candidate-review-queue-2026-12-03.json`. Revisión nativa pendiente; no insertar automáticamente.
 
+**Regeneración reproducible:** `npm --prefix 2 run mine:cjk-residual-candidates:with-review-queue` ejecuta el minero v5 y genera `reports/cjk-residual-candidate-review-queue.json`, uniendo canales por superficie, marcando solapamientos y preservando evidencia train/holdout. Ficha: `docs/CJK_RESIDUAL_REVIEW_QUEUE.md`.
+
 Informes medidos: `reports/data109-owned-written-corpus-acquisition-ci.json` y `reports/data109-cjk-whole-word-mining-ci.json`. **Límite:** los suplementos asistidos por IA son datos sintéticos propios para desarrollo y QA; no son muestras humanas revisadas ni gold. Los 2.989/2.989 completos prueban procesamiento técnico, no calidad lingüística. G-DATA-30 y G-EXTRACT-30 siguen 0/30 y la interpretación de producto permanece bloqueada.

@@ -41,6 +41,7 @@ Estos controles prueban estructura e integridad; no demuestran naturalidad nativ
 - SHA-256 del JSONL: `f4d37ad196301d2e1fda42ab256e55ae0b879608a863176c8a3e772742ba1c81`; 59.670 bytes.
 - Minería CJK: 418 documentos (zh 284, ja 67, th 67); partición por idioma zh 234/50, ja 58/9, th 47/20 train/holdout. Candidatos elegibles: n-gramas zh 3, ja 12, th 32; palabras completas ICU zh 148, ja 12, th 25.
 - Auditoría CJK: 9.043 tramos y 47.024 grafemas no resueltos; 0 offsets incorrectos y 0 tramos sin cobertura ICU. Son señales del segmentador, no errores lingüísticos confirmados.
+- Cola CJK generada por el comando estándar: 194 superficies únicas, 38 coincidencias entre canales y 0 inserciones léxicas aprobadas. La evidencia de train/holdout se conserva, sin rutas/IDs/textos fuente en el reporte derivado.
 - Inserción léxica automática: desactivada. Los candidatos continúan pendientes de revisión lingüística; interpretación de producto bloqueada.
 - CI Área 2→3 #47144044595: `success`; Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración **16/16**.
 - CI transversal #47144044569: `success`; Área 1 **1.950/1.950**, Área 2 **1.143/1.143**, Área 3 **2.303/2.303**, integración **23/23**.

@@ -78,5 +78,59 @@
     "Unresolved graphemes are segmentation signals, not proven linguistic errors.",
     "ICU coverage does not certify morphological boundaries or native-language correctness.",
     "Candidate counts are independent channel counts and must not be summed as unique words."
-  ]
+  ],
+  "reviewQueueGeneration": {
+    "status": "passed",
+    "generatedBy": "npm run mine:cjk-residual-candidates --prefix 2",
+    "outputPath": "reports/cjk-residual-candidate-review-queue.json",
+    "sourceDocuments": 418,
+    "uniqueCandidates": 194,
+    "crossChannelOverlaps": 38,
+    "eligibleCandidatesByChannel": {
+      "exactBoundaryNgram": 47,
+      "icuWholeWord": 185
+    },
+    "approvedLexiconInsertions": 0,
+    "automaticLexiconInsertion": false,
+    "candidateStatus": "pending-native-linguistic-review",
+    "workflowRunId": 47145556109
+  },
+  "ciEvidence": {
+    "area2To3": {
+      "runId": 47145556109,
+      "result": "success",
+      "area2Tests": {
+        "passed": 1144,
+        "failed": 0
+      },
+      "area3Tests": {
+        "passed": 2303,
+        "failed": 0
+      },
+      "integrationTests": {
+        "passed": 16,
+        "failed": 0
+      }
+    },
+    "crossArea": {
+      "runId": 47145556070,
+      "result": "success",
+      "area1Tests": {
+        "passed": 1950,
+        "failed": 0
+      },
+      "area2Tests": {
+        "passed": 1144,
+        "failed": 0
+      },
+      "area3Tests": {
+        "passed": 2303,
+        "failed": 0
+      },
+      "integrationTests": {
+        "passed": 23,
+        "failed": 0
+      }
+    }
+  }
 }

@@ -217,6 +217,7 @@ export async function importCommonVoice(options, dependencies = {}) {
   try {
     for await (const line of rl) {
       if (line.length > MAX_LINE_LENGTH) {
+        if (headerMap === undefined) throw new Error("La cabecera TSV supera el límite de longitud.");
         skip("line-too-long");
         continue;
       }

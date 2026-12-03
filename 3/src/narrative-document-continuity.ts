@@ -8,6 +8,7 @@ export interface NarrativeDocumentMention {
   readonly entityId: string;
   readonly entityKind: string;
   readonly status: "supported" | "ambiguous";
+  readonly annotationOrigin?: "human-authored" | "synthetic-test";
   readonly evidence: TextEvidence;
 }
 export interface NarrativeDocumentInput {

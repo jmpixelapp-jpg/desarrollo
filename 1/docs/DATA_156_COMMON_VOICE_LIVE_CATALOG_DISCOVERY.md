@@ -73,3 +73,7 @@ Los resultados de esta consulta se contabilizan como candidatos encontrados. No 
 ## Separación de fuentes
 
 Common Voice contiene transcripciones de habla espontánea/leída y no representa por sí solo prosa literaria. Se mantiene separado de Tatoeba y de los borradores originales asistidos por IA. La importación futura debe conservar la licencia/procedencia individual del paquete.
+
+## Revalidación del catálogo — 2026-12-03 (DATA-169)
+
+La consulta se repitió con el workflow [Área 1 #47051714428](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47051714428) en el commit que también actualizó el snapshot de catálogo. Resultado: **410/410** metadatos leídos, **27** coincidencias exactas, **4** candidatos regionales y **3** códigos sin coincidencia exacta (`no`, `sv`, `zh`). El archivo `data/external-corpus/common-voice-v27-availability.json` quedó fechado el 3 de diciembre de 2026. No se descargaron paquetes ni se importaron transcripciones. El resultado no altera la contabilidad de corpus Common Voice, que permanece en cero hasta la importación local del propietario.

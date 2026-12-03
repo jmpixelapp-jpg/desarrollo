@@ -246,3 +246,5 @@ export * from "./multilingual-verb-frame-bridge.js";
 export * from "./multilingual-text-interpreter.js";
 
 export * from "./multilingual-negative-concord-audit.js";
+
+export * from "./narrative-character-event-trajectories.js";

@@ -8,7 +8,7 @@ export interface NarrativeDocumentMention {
   readonly entityId: string;
   readonly entityKind: string;
   readonly status: "supported" | "ambiguous";
-  readonly annotationOrigin?: "human-authored" | "synthetic-test";
+  readonly annotationOrigin?: "human-authored" | "synthetic-test" | "unspecified";
   readonly evidence: TextEvidence;
 }
 export interface NarrativeDocumentInput {
@@ -116,7 +116,7 @@ export function analyzeNarrativeDocumentContinuity(
       if (mention.entityKind !== "character") {
         throw new TypeError("Una identidad no puede cambiar de clase: la continuidad de personajes solo admite menciones de entityKind character.");
       }
-      if (mention.annotationOrigin !== undefined && mention.annotationOrigin !== "human-authored" && mention.annotationOrigin !== "synthetic-test") {
+      if (mention.annotationOrigin !== undefined && mention.annotationOrigin !== "human-authored" && mention.annotationOrigin !== "synthetic-test" && mention.annotationOrigin !== "unspecified") {
         throw new TypeError("La procedencia de la mención no está admitida.");
       }
       if (mention.status !== "supported" && mention.status !== "ambiguous") {

@@ -2232,3 +2232,9 @@ Mantener los 30 idiomas como cobertura de smoke test, no como idiomas validados.
 
 - La CI del Área 3 ejecuta ahora `npm run samples:analyze` sobre los 90 borradores originales y conserva el JSON resultante como artefacto `own-language-sample-analysis` durante siete días.
 - El informe distingue métricas superficiales para los 30 idiomas de candidatos proposicionales reales para en/es/pt y abstención explícita para los otros 27. Incluye hash SHA-256 de la fuente y conteos por muestra/idioma; no se etiqueta como corpus humano, gold ni revisado.
+
+### 2026-12-03 — retroalimentación del corpus de 90 muestras
+
+- El primer informe real produjo 6 candidatos proposicionales en 4 de las 9 muestras de en/es/pt; la inspección de los textos mostró formas finitas frecuentes fuera del inventario inicial (found, led, needs, ocupaba, entraba, encontró, secavam, encontrou).
+- Se ampliaron los inventarios explícitos con esas formas y se añadieron regresiones que las verifican sobre frases de los borradores originales. Se incrementó el intérprete a 0.8.0.
+- El informe ahora separa totalQualityFindings de totalInterpretationFindings, construcciones modales y candidatos verbales, evitando presentar los hallazgos de calidad como resultados de comprensión.

@@ -94,3 +94,7 @@ Se incorporaron categorías candidatas paralelas para japonés `から` (tempora
 ## Conservación de pistas individuales
 
 El informe también expone `cueLinks`, la lista completa de pistas léxicas enlazadas a alcances explícitos, incluso cuando no existe una combinación negación-modalidad. Así, una proposición con modalidad pero sin negación no pierde la evidencia modal. Las categorías ambiguas permanecen separadas (por ejemplo, `pode` como posibilidad y permiso). La integración de marcos predicativos resume estas pistas mediante `operatorCueStatus`, sin interpretarlas; las parejas siguen siendo coocurrencias y `semanticScope` permanece `unresolved`.
+
+## Protección ante expansión combinatoria
+
+La auditoría limita a 100.000 las combinaciones de coocurrencia negación-modalidad por informe. Si el producto cartesiano supera el límite, lanza `RangeError` y no devuelve un resultado parcial que pueda confundirse con un análisis completo. El límite protege el recurso de ejecución; no constituye un límite lingüístico ni reduce las ambigüedades registradas.

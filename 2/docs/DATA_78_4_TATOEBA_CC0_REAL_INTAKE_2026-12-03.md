@@ -1,97 +1,68 @@
 # DATA-78.4 — descarga real Tatoeba CC0 y evaluación auxiliar
 
-**Fecha:** 3 de diciembre de 2026. **Workflow:** [47043436964](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47043436964), concluido en success.
+**Fecha:** 3 de diciembre de 2026.  
+**Ejecución inicial:** [workflow #47043436964](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47043436964).  
+**Reejecución controlada:** [workflow #47084507789](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47084507789), concluido en `success`.  
+**Artefacto privado de la reejecución:** [tatoeba-cc0-auxiliary-model-and-report-2026-12-03](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47084507789/artifacts/15707972492) (artifact ID `15707972492`, ZIP SHA-256 `bd16db90e8bff306b8ceb8dde5065a79142ef3e5007e9b960a1020d9572b52d0`, retención hasta 3 de marzo de 2027).
 
-## Intake ejecutado
+## Descarga y preparación verificadas
 
-La ejecución descargó el export oficial sentences_CC0.csv desde downloads.tatoeba.org: 41.873.338 bytes, SHA-256 57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460. Se aceptaron 86.952 registros CC0-1.0 y se rechazaron 475.361; no hubo duplicados de texto. Se encontraron registros en 20 de los 30 idiomas base y cinco perfiles alcanzaron el umbral del entrenador: bn, en, fr, ru y uk.
-
-| Indicador | Resultado |
-|---|---:|
-| Registros aceptados | 86.952 |
-| Registros rechazados | 475.361 |
-| Idiomas con registros | 20/30 |
-| Perfiles entrenados | 5/30 |
-| Holdout elegible | 8.717 |
-| Documentos evaluados | 8.658 |
-| Aciertos top-1 | 8.492 |
-| Precisión top-1 | 98,0827 % |
-| Promedio macro top-1 | 98,5904 % |
-
-## Cobertura medida
-
-| Idioma | Registros |
-|---|---:|
-| en | 41.514 | fr | 14.202 | ru | 23.126 |
-| bn | 7.151 | uk | 393 | sv | 208 |
-| pl | 57 | hi | 57 | nl | 50 |
-| de | 46 | es | 37 | he | 27 |
-| it | 19 | pt | 17 | da | 34 |
-| no | 5 | cs | 4 | ja | 2 |
-| ar | 2 | zh | 1 |
-
-Quince idiomas tuvieron volumen insuficiente; diez códigos base no aparecieron en el intake aceptado. El modelo evaluado solo compara los cinco perfiles con volumen suficiente. Hubo confusión entre ruso y ucraniano (162 registros rusos clasificados como ucranianos), por lo que la precisión no debe generalizarse al resto del proyecto.
-
-## Separación y uso correcto
-
-El export CC0, los textos preparados y los modelos se guardan en 2/.private-training-corpus/, excluido de Git. No se incorporan a DATA-30, a los suplementos originales, a QA, al producto ni a gold. El informe no incluye texto fuente, IDs de sentencias ni hashes individuales. El entrenador es un perfil propio de frecuencias de n-gramas, no un modelo de comprensión.
-
-## Siguiente frente
-
-Ampliar el intake auxiliar con Common Voice Scripted Speech v27.0 descargado desde Mozilla Data Collective; extraer solo sentence de validated.tsv y descartar audio y datos de participantes. La documentación oficial señala que desde Common Voice 23.0 los datasets se descargan desde Mozilla Data Collective y que los datasets de idioma se publican bajo CC0 ([datasets](https://common-voice.github.io/common-voice-docs/en/datasets/), [derechos](https://common-voice.github.io/common-voice-docs/en/datasets/data-rights/)). El lanzamiento v27.0 anunció 295 idiomas el 18 de septiembre de 2026 ([anuncio](https://discourse.mozilla.org/t/common-voice-scripted-speech-v27-0-and-spontaneous-speech-v5-0-released/149490)); la cobertura real de los 30 idiomas del proyecto debe medirse desde los archivos descargados.
-
-**Estado:** intake CC0 externo real y evaluación de cinco perfiles confirmados. Cobertura externa: 20/30 con registros y 5/30 con perfil entrenado. No altera gates DATA-30## Distribución por idioma
-
-| Código | Registros | Código | Registros | Código | Registros |
-|---|---:|---|---:|---|---:|
-| en | 41.514 | fr | 14.202 | ru | 23.126 |
-| bn | 7.151 | uk | 393 | sv | 208 |
-| pl | 57 | hi | 57 | nl | 50 |
-| de | 46 | es | 37 | he | 27 |
-| it | 19 | pt | 17 | da | 34 |
-| no | 5 | cs | 4 | ja | 2 |
-| ar | 2 | zh | 1 | — | — |
-
-# DATA-78.4 — descarga real Tatoeba CC0 y evaluación auxiliar
-
-**Fecha:** 3 de diciembre de 2026. **Workflow:** [47043436964](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47043436964), concluido en success.
-
-## Intake ejecutado
-
-La ejecución descargó el export oficial sentences_CC0.csv desde downloads.tatoeba.org: 41.873.338 bytes, SHA-256 57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460. Se aceptaron 86.952 registros CC0-1.0 y se rechazaron 475.361; no hubo duplicados de texto. Se encontraron registros en 20 de los 30 idiomas base y cinco perfiles alcanzaron el umbral del entrenador: bn, en, fr, ru y uk.
+Se descargó el export oficial `sentences_CC0.csv` desde `downloads.tatoeba.org`: **41.873.338 bytes**, SHA-256 `57c16a549ae0d3edf9f9adb3a2a45adeb8eb1e9c664f7cfcfd68ea17989d1460`.
 
 | Indicador | Resultado |
 |---|---:|
-| Registros aceptados | 86.952 |
-| Registros rechazados | 475.361 |
+| Filas aceptadas | 86.952 |
+| Filas rechazadas | 475.361 |
+| Textos duplicados | 0 |
 | Idiomas con registros | 20/30 |
-| Perfiles entrenados | 5/30 |
-| Holdout elegible | 8.717 |
-| Documentos evaluados | 8.658 |
-| Aciertos top-1 | 8.492 |
-| Precisión top-1 | 98,0827 % |
-| Promedio macro top-1 | 98,5904 % |
+| Perfiles provisionales entrenados | 5/30 |
+| Bytes del export | 41.873.338 |
 
-## Cobertura medida
+La reejecución del 3 de diciembre obtuvo el mismo SHA-256 y los mismos conteos que la descarga inicial. No se detectó un cambio del snapshot procesado.
 
-| Idioma | Registros |
-|---|---:|
-| en | 41.514 | fr | 14.202 | ru | 23.126 |
-| bn | 7.151 | uk | 393 | sv | 208 |
-| pl | 57 | hi | 57 | nl | 50 |
-| de | 46 | es | 37 | he | 27 |
-| it | 19 | pt | 17 | da | 34 |
-| no | 5 | cs | 4 | ja | 2 |
+## Distribución por idioma
+
+| Código | Registros | Código | Registros |
+|---|---:|---|---:|
+| en | 41.514 | fr | 14.202 |
+| ru | 23.126 | bn | 7.151 |
+| uk | 393 | sv | 208 |
+| pl | 57 | hi | 57 |
+| nl | 50 | de | 46 |
+| es | 37 | da | 34 |
+| he | 27 | it | 19 |
+| pt | 17 | no | 5 |
+| cs | 4 | ja | 2 |
 | ar | 2 | zh | 1 |
 
-Quince idiomas tuvieron volumen insuficiente; diez códigos base no aparecieron en el intake aceptado. El modelo evaluado solo compara los cinco perfiles con volumen suficiente. Hubo confusión entre ruso y ucraniano (162 registros rusos clasificados como ucranianos), por lo que la precisión no debe generalizarse al resto del proyecto.
+Los perfiles entrenados provisionalmente son `bn`, `en`, `fr`, `ru` y `uk`. Quince idiomas tuvieron registros pero no alcanzaron el umbral del entrenador; diez códigos base estuvieron ausentes: `el`, `fa`, `id`, `ko`, `ro`, `ta`, `th`, `tr`, `ur`, `vi`.
 
-## Separación y uso correcto
+## Evaluación holdout
 
-El export CC0, los textos preparados y los modelos se guardan en 2/.private-training-corpus/, excluido de Git. No se incorporan a DATA-30, a los suplementos originales, a QA, al producto ni a gold. El informe no incluye texto fuente, IDs de sentencias ni hashes individuales. El entrenador es un perfil propio de frecuencias de n-gramas, no un modelo de comprensión.
+El holdout determinista del 10 % dejó 8.717 documentos elegibles; el clasificador pudo puntuar 8.658 con los perfiles disponibles.
 
-## Siguiente frente
+| Indicador | Resultado |
+|---|---:|
+| Documentos puntuados | 8.658 |
+| Aciertos top-1 | 8.492 |
+| Precisión top-1 global | 98,0827 % |
+| Macro promedio top-1 | 98,5904 % |
+| Idiomas comparados | 5 |
 
-Ampliar el intake auxiliar con Common Voice Scripted Speech v27.0 descargado desde Mozilla Data Collective; extraer solo sentence de validated.tsv y descartar audio y datos de participantes. La documentación oficial señala que desde Common Voice 23.0 los datasets se descargan desde Mozilla Data Collective y que los datasets de idioma se publican bajo CC0 ([datasets](https://common-voice.github.io/common-voice-docs/en/datasets/), [derechos](https://common-voice.github.io/common-voice-docs/en/datasets/data-rights/)). El lanzamiento v27.0 anunció 295 idiomas el 18 de septiembre de 2026 ([anuncio](https://discourse.mozilla.org/t/common-voice-scripted-speech-v27-0-and-spontaneous-speech-v5-0-released/149490)); la cobertura real de los 30 idiomas del proyecto debe medirse desde los archivos descargados.
+La evaluación es **provisional y limitada a cinco perfiles**. Hubo 162 textos del holdout ruso clasificados como ucranianos. El resultado mide separación superficial con frecuencias de n-gramas; no mide comprensión, calidad literaria, fidelidad de significado ni capacidad de interpretación.
 
-**Estado:** intake CC0 externo real y evaluación de cinco perfiles confirmados. Cobertura externa: 20/30 con registros y 5/30 con perfil entrenado. No altera gates DATA-30.
+## Rechazos y privacidad
+
+De las 475.361 filas rechazadas, 475.350 quedaron fuera del catálogo de 30 idiomas, 7 coincidieron con patrones de posible email/teléfono y 4 eran demasiado cortas o vacías. No se conservaron audio, identificadores de hablantes ni metadatos demográficos.
+
+El artefacto de Actions incluye solo el informe agregado y el perfil n-grama; no incluye export bruto, corpus preparado, texto fuente, IDs de sentencias ni hashes individuales. Los archivos de trabajo permanecen en `2/.private-training-corpus/`, excluido de Git.
+
+## Uso permitido y límites
+
+Tatoeba es una fuente auxiliar de frases CC0 para entrenamiento superficial. Los 86.952 registros **no** se incorporan a DATA-30, al corpus literario propio, a gold, a QA ni al producto. No equivalen a escritos humanos certificados para los 30 idiomas. Los cinco perfiles son prototipos propios de n-gramas y no un modelo externo.
+
+## Siguiente frente: Common Voice v27.0
+
+La descarga de Common Voice se sirve desde Mozilla Data Collective. El catálogo de datasets y las fichas públicas se pueden consultar sin autenticación, mientras que la solicitud de descarga requiere API key y que la cuenta haya aceptado términos y obtenido acceso cuando aplique ([API oficial](https://mozilladatacollective.com/api-reference/docs)). El intake en desarrollo se trata por separado en [PR #101](https://github.com/jmpixelapp-jpg/desarrollo/pull/101): usa `validated_sentences.tsv`, filtra `is_used=true` y `clips_count>=1`, exige una attestation CC0 por locale y no declara ningún paquete descargado.
+
+**Estado:** Tatoeba CC0 descargado y revalidado en CI; 20/30 idiomas con frases, 5/30 perfiles provisionales. Cobertura insuficiente en 10 idiomas base. Ningún gate de DATA-30 cambia.

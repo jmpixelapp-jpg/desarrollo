@@ -73,11 +73,11 @@ test("sin ICU ni léxico aprobado, zh/ja/th conservan secuencias como other y de
   });
 });
 
-test("sin ICU, la puntuación CJK/Thai aislada no fuerza un falso estado partial", () => {
+test("sin ICU, la puntuación CJK y los números tailandeses aislados no fuerzan partial", () => {
   const samples = [
     { languageTag: "zh-Hans", text: "。！？" },
     { languageTag: "ja-JP", text: "、。！" },
-    { languageTag: "th-TH", text: "ฯๆ" }
+    { languageTag: "th-TH", text: "๑๒๓" }
   ];
   withIntlSegmenterOverride(undefined, () => {
     for (const sample of samples) {

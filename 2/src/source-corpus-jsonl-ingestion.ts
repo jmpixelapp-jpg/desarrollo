@@ -633,7 +633,7 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     variants.some(item => !item.meetsStructuralMinimum);
   return Object.freeze({
     ingestion: "narrative-intelligence/source-corpus-jsonl",
-    version: "0.3.0",
+    version: "0.3.1",
     projectId,
     baseLanguage,
     resourceId: resource.resourceId,

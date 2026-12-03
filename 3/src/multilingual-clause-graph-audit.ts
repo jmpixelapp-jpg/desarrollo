@@ -21,12 +21,9 @@ export function auditMultilingualClauseGraph(input:{
  const validated=auditMultilingualClauseRelations({snapshot:s,frames,relations});
  const nodes=[...new Set(frames.map(f=>f.propositionId))].sort();
  const adjacency=new Map(nodes.map(n=>[n,[] as string[]])),reverse=new Map(nodes.map(n=>[n,[] as string[]]));
- const byEdge=new Map<string,ClauseRelationFinding[]>();
  for(const edge of validated.relations){
   adjacency.get(edge.headPropositionId)!.push(edge.dependentPropositionId);
   reverse.get(edge.dependentPropositionId)!.push(edge.headPropositionId);
-  const key=JSON.stringify([edge.headPropositionId,edge.dependentPropositionId]);
-  const list=byEdge.get(key)??[];list.push(edge);byEdge.set(key,list);
  }
  for(const list of adjacency.values())list.sort();for(const list of reverse.values())list.sort();
  const roots=nodes.filter(n=>(reverse.get(n)?.length??0)===0);
@@ -56,7 +53,7 @@ export function auditMultilingualClauseGraph(input:{
   if(component.length>1||internal.some(e=>e.headPropositionId===e.dependentPropositionId))
    cycles.push(Object.freeze({propositionIds:Object.freeze(component),relationIds:Object.freeze(internal.map(e=>e.relationId).sort()),status:"structural-cycle-review-only"}));
  }
- cycles.sort((a,b)=>a.propositionIds[0]!.localeCompare(b.propositionIds[0]!));
+ cycles.sort((a,b)=>a.propositionIds[0]!<b.propositionIds[0]!?-1:a.propositionIds[0]!>b.propositionIds[0]!?1:0);
  const inCycles=new Set(cycles.flatMap(c=>c.propositionIds));
  return Object.freeze({version:MULTILINGUAL_CLAUSE_GRAPH_AUDIT_VERSION,projectId:s.projectId,documentId:s.documentId,revision:s.revision,language:s.language,
   propositionIds:Object.freeze(nodes),relations:validated.relations,roots:Object.freeze(roots),unreachablePropositionIds:Object.freeze(nodes.filter(n=>!reached.has(n))),

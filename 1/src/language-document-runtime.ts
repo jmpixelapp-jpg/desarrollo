@@ -10,6 +10,7 @@ import { segmentTextDocument } from "./structural-segmenter.js";
 import { buildCanonicalTextDocumentModel, type CanonicalTextDocumentModel } from "./canonical-document-model.js";
 import { profileUnicodeScriptAndDirection, type UnicodeScriptProfileResult } from "./unicode-script-profile.js";
 import { resolveLanguageRuntimeProfile } from "./language-runtime-profile.js";
+import { analyzeLanguagePunctuation, type LanguagePunctuationAnalysisResult } from "./language-punctuation-policy.js";
 import {
   segmentCanonicalDocumentLanguage,
   type CanonicalDocumentLanguageSegmentationOutcome,
@@ -65,6 +66,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly structuralDocumentModel: "implemented";
   readonly byteUtf16OffsetMap: "implemented";
   readonly writingSystemProfile: "implemented-generic";
+  readonly punctuationRules: "implemented-candidate-rules";
   readonly bidiControlAudit: "implemented-structural-only";
   readonly graphemeSegmentation: "host-backed-icu-cldr";
   readonly wordSegmentation: "host-backed-icu-cldr-locale";
@@ -76,6 +78,14 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly visualBidiReordering: "not-implemented";
   readonly languageSpecificWordRules: "not-implemented";
   readonly languageSpecificSentenceAndAbbreviationRules: "not-implemented";
+}
+
+export interface LanguageDocumentRuntimeBlockPunctuationProfile {
+  readonly nodeId: string;
+  readonly kind: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly analysis: LanguagePunctuationAnalysisResult;
 }
 
 export interface LanguageDocumentRuntimeComplete {
@@ -105,6 +115,7 @@ export interface LanguageDocumentRuntimeComplete {
   };
   readonly document: CanonicalTextDocumentModel;
   readonly scriptProfiles: readonly LanguageDocumentRuntimeBlockScriptProfile[];
+  readonly punctuationProfiles: readonly LanguageDocumentRuntimeBlockPunctuationProfile[];
   readonly segmentation: {
     readonly grapheme: CanonicalDocumentLanguageSegmentationResult;
     readonly word: CanonicalDocumentLanguageSegmentationResult;
@@ -153,6 +164,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   structuralDocumentModel: "implemented",
   byteUtf16OffsetMap: "implemented",
   writingSystemProfile: "implemented-generic",
+  punctuationRules: "implemented-candidate-rules",
   bidiControlAudit: "implemented-structural-only",
   graphemeSegmentation: "host-backed-icu-cldr",
   wordSegmentation: "host-backed-icu-cldr-locale",
@@ -355,6 +367,7 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
   }
 
   const scriptProfiles: LanguageDocumentRuntimeBlockScriptProfile[] = [];
+  const punctuationProfiles: LanguageDocumentRuntimeBlockPunctuationProfile[] = [];
   for (const node of terminalTextNodes(document)) {
     const startUtf16 = node.sourceRange.startUtf16;
     const endUtf16 = node.sourceRange.endUtf16;
@@ -382,6 +395,26 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
       expectedScripts: languageResolution.profile.scripts,
       ...compatibility,
       profile
+    }));
+
+    const punctuation = analyzeLanguagePunctuation({
+      projectId: parsed.projectId,
+      documentId: parsed.documentId,
+      revision: parsed.revision,
+      blockId: node.id,
+      startUtf16,
+      text: blockText,
+      languageTag: languageResolution.canonicalTag
+    });
+    if (punctuation.status !== "complete") {
+      warnings.add("punctuation-analysis-unavailable:" + node.id + ":" + punctuation.error.code);
+    }
+    punctuationProfiles.push(Object.freeze({
+      nodeId: node.id,
+      kind: node.kind,
+      startUtf16,
+      endUtf16,
+      analysis: punctuation
     }));
   }
 
@@ -414,7 +447,8 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
   const results = [grapheme, word, sentence] as const;
   const partial = built.status === "partial" || structural.status === "partial" ||
     !document.integrity.reconstructionExact || results.some((result) => result.status === "partial") ||
-    scriptProfiles.some((item) => item.profile.status !== "complete");
+    scriptProfiles.some((item) => item.profile.status !== "complete") ||
+    punctuationProfiles.some((item) => item.analysis.status !== "complete");
   return Object.freeze({
     schemaVersion: LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
     engineVersion: LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
@@ -442,6 +476,7 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
     }),
     document,
     scriptProfiles: Object.freeze(scriptProfiles),
+    punctuationProfiles: Object.freeze(punctuationProfiles),
     segmentation: Object.freeze({
       grapheme: grapheme as CanonicalDocumentLanguageSegmentationResult,
       word: word as CanonicalDocumentLanguageSegmentationResult,

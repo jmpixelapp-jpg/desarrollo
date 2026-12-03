@@ -25,3 +25,21 @@ test("rejects missing aggregate counters rather than reporting partial integrity
  const {operatorPairs,...counts}=base.counts;
  assert.throws(()=>auditMultilingualInterpretationCoverage({ledger:{...base,counts}}));
 });
+
+test("rejects provenance counters that do not match entity and event annotations",()=>{
+ const entity=proposition("entity",{entityMentions:[{annotationOrigin:"synthetic-test"}]});
+ const entityLedger=ledger([entity]);
+ assert.equal(entityLedger.counts.syntheticEntityMentions,0);
+ assert.throws(()=>auditMultilingualInterpretationCoverage({ledger:entityLedger}),/conteos agregados no coinciden/u);
+ const event=proposition("event",{eventParticipants:[{annotationOrigins:["human-authored","synthetic-test"]}]});
+ const eventLedger=ledger([event]);
+ assert.throws(()=>auditMultilingualInterpretationCoverage({ledger:eventLedger}),/conteos agregados no coinciden/u);
+});
+test("accepts provenance counters when they exactly match ledger annotations",()=>{
+ const entity=proposition("entity",{entityMentions:[{annotationOrigin:"human-authored"},{annotationOrigin:"synthetic-test"}]});
+ const event=proposition("event",{eventParticipants:[{annotationOrigins:["human-authored"]},{annotationOrigins:["human-authored","synthetic-test"]}]});
+ const value=ledger([entity,event],{syntheticEntityMentions:1,humanAuthoredEntityMentions:1,syntheticEventParticipants:1,humanAuthoredEventParticipants:1});
+ const report=auditMultilingualInterpretationCoverage({ledger:value});
+ assert.deepEqual(report.provenance.entityMentions,{synthetic:1,humanAuthored:1});
+ assert.deepEqual(report.provenance.eventParticipants,{synthetic:1,humanAuthored:1});
+});

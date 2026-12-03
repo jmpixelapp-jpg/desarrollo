@@ -255,3 +255,23 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ## DATA-99 — memorias observacionales originales
 
 - [DATA-99](docs/DATA_99_ORIGINAL_OBSERVATIONAL_MEMOIR_SUPPLEMENT_30_LANGUAGES.md): 97 memorias independientes de tres párrafos, una por tag; el preparador deduplica contra 2.619 escritos anteriores y exige adquisición íntegra.
+
+## Entrega técnica — Common Voice v27 y CJK v3 (3 de diciembre de 2026)
+
+- Catálogo oficial Common Voice v27: 27 idiomas base / 29 locales confirmados; `ko/no/th` aún no confirmados; 0 archivos y 0 frases descargados.
+- Informe: `reports/common-voice-v27-locale-catalog-coverage.json`.
+- Importador recomendado: `validated_sentences.tsv` → solo `sentence`, filas activas con al menos un clip validado.
+- Comando: `npm --prefix 2 run prepare:common-voice-validated-sentences-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`.
+- Auditor: `npm --prefix 2 run audit:common-voice-v27-catalog`.
+- Minero CJK v3: score de soporte train/holdout + diversidad de contexto; sigue sin auto-inserción léxica.
+- DATA-106: siguiente lote propio 30/97, pendiente de completar y validar.
+
+
+## DATA-106 / CJK v3 / Common Voice v27
+
+- DATA-106: 97/97 adquiridos, 30 base + 67 regionales; deduplicados frente a 2.959 documentos previos; 46.337 codepoints, 44.254 grafemas, 14.854 unidades, 2.011 sin resolver.
+- Datos: `data/original-written-soundscape-supplement-30/`; preparador `prepare:original-soundscape-supplement-97`.
+- CJK: DATA-106 amplía el minero validado a 425 documentos (zh 291, ja 67, th 67); ranking v3 con contexto y holdout, sin auto-inserción.
+- Common Voice: 27/30 idiomas base / 29 locales verificados en catálogo; 0 archivos/filas importadas. Auditor `audit:common-voice-v27-catalog`; importador `prepare:common-voice-validated-sentences-30`.
+- CI: Área 2 1.117/1.117, Área 3 2.303/2.303, integración 2→3 16/16 y transversal 1→2→3 success. Inventario: 3.056 escritos acumulados (1.940 DATA-30 + 1.116 suplementos). Inventario propio solo actualizar después de adquisición exitosa.
+

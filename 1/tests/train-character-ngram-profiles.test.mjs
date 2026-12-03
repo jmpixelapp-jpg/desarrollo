@@ -1,0 +1,176 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  addCharacterNgramRecord,
+  characterNgramTrainingUsage,
+  createCharacterNgramAccumulator,
+  finalizeCharacterNgramModel,
+  parseCharacterNgramTrainingOptions,
+  scoreTextWithCharacterNgramProfile,
+  trainCharacterNgramProfiles
+} from "../scripts/train-character-ngram-profiles.mjs";
+
+const manifestSha256 = "a".repeat(64);
+
+function makeRecord(languageBase, sourceLanguageCode, text) {
+  return {
+    schemaVersion: "external-training-record/1.0.0",
+    source: "tatoeba",
+    languageBase,
+    sourceLanguageCode,
+    text,
+    textSha256: "b".repeat(64),
+    license: "CC0 1.0",
+    trainingPurpose: "model-training-only",
+    split: "train"
+  };
+}
+
+test("entrena perfiles por idioma con n-gramas hasheados y sin guardar frases", async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "character-ngram-model-"));
+  const outputPath = path.join(outputRoot, "profile.json");
+  const rows = [
+    makeRecord("en", "eng", "The small room is quiet."),
+    makeRecord("en", "eng", "A quiet room has a window."),
+    makeRecord("es", "spa", "La habitación pequeña está tranquila.")
+  ];
+
+  try {
+    const options = parseCharacterNgramTrainingOptions([
+      "--manifest=" + path.join(outputRoot, "manifest.json"),
+      "--output=" + outputPath,
+      "--alpha=0.1"
+    ]);
+    const result = await trainCharacterNgramProfiles(options, {
+      consumeExternalTrainingRecords: async (_manifest, onRecord) => {
+        for (const row of rows) await onRecord(row);
+        return {
+          status: "consumed",
+          fileCount: 2,
+          recordCount: rows.length,
+          totalVerifiedBytes: 1234,
+          manifestSha256
+        };
+      }
+    });
+
+    assert.equal(result.status, "trained");
+    assert.equal(result.readerRecordsVerified, 3);
+    assert.equal(result.recordsUsedForTraining, 3);
+    assert.equal(result.languagesTrained, 2);
+    assert.deepEqual(result.recordsByLanguage, { en: 2, es: 1 });
+    assert.deepEqual(result.recordsBySource, { tatoeba: 3 });
+    assert.equal(result.rawSentencesStored, false);
+    assert.equal(result.rawSentencesPrinted, false);
+    assert.equal(result.ngramStringsStored, false);
+    assert.equal(result.neuralModelTrained, false);
+
+    const serialized = await readFile(outputPath, "utf8");
+    assert.equal(
+      createHash("sha256").update(serialized, "utf8").digest("hex"),
+      result.modelSha256
+    );
+    assert.equal(serialized.includes("The small room is quiet."), false);
+    assert.equal(serialized.includes("La habitación pequeña está tranquila."), false);
+    const model = JSON.parse(serialized);
+    assert.equal(model.schemaVersion, "unicode-character-ngram-profile/1.0.0");
+    assert.equal(model.modelType, "hashed-unicode-character-ngram-frequency-profile");
+    assert.equal(model.manifestSha256, manifestSha256);
+    assert.equal(model.languageCount, 2);
+
+    for (const language of model.languages) {
+      assert.deepEqual(Object.keys(language.orders).sort(), ["1", "2", "3"]);
+      for (const order of Object.values(language.orders)) {
+        for (const key of Object.keys(order.countsBySha256)) {
+          assert.match(key, /^[a-f0-9]{64}$/u);
+        }
+      }
+    }
+
+    const knownScore = scoreTextWithCharacterNgramProfile(model, "en", "The small room is quiet.");
+    const unknownScore = scoreTextWithCharacterNgramProfile(model, "en", "zzxqv qxzv");
+    assert.ok(Number.isFinite(knownScore.score));
+    assert.ok(Number.isFinite(unknownScore.score));
+    assert.ok(knownScore.score > unknownScore.score);
+  } finally {
+    await rm(outputRoot, { recursive: true, force: true });
+  }
+});
+
+test("el límite por idioma reduce las filas usadas sin omitir la verificación completa del lector", async () => {
+  const outputRoot = await mkdtemp(path.join(os.tmpdir(), "character-ngram-limit-"));
+  const rows = [
+    makeRecord("en", "eng", "First English sample."),
+    makeRecord("en", "eng", "Second English sample."),
+    makeRecord("es", "spa", "Primera muestra española.")
+  ];
+
+  try {
+    const options = parseCharacterNgramTrainingOptions([
+      "--manifest=" + path.join(outputRoot, "manifest.json"),
+      "--output=" + path.join(outputRoot, "limited.json"),
+      "--max-per-language=1"
+    ]);
+    const result = await trainCharacterNgramProfiles(options, {
+      consumeExternalTrainingRecords: async (_manifest, onRecord) => {
+        for (const row of rows) await onRecord(row);
+        return {
+          status: "consumed",
+          fileCount: 2,
+          recordCount: 3,
+          totalVerifiedBytes: 100,
+          manifestSha256
+        };
+      }
+    });
+
+    assert.equal(result.readerRecordsVerified, 3);
+    assert.equal(result.recordsUsedForTraining, 2);
+    assert.deepEqual(result.recordsByLanguage, { en: 1, es: 1 });
+  } finally {
+    await rm(outputRoot, { recursive: true, force: true });
+  }
+});
+
+test("el modelo es reproducible para el mismo manifiesto y los mismos registros", () => {
+  const accumulatorA = createCharacterNgramAccumulator();
+  const accumulatorB = createCharacterNgramAccumulator();
+  const rows = [
+    makeRecord("en", "eng", "A bright star."),
+    makeRecord("es", "spa", "Una estrella brillante.")
+  ];
+
+  for (const row of rows) {
+    addCharacterNgramRecord(accumulatorA, row);
+    addCharacterNgramRecord(accumulatorB, row);
+  }
+  assert.deepEqual(
+    finalizeCharacterNgramModel(accumulatorA, { manifestSha256, alpha: 0.1 }),
+    finalizeCharacterNgramModel(accumulatorB, { manifestSha256, alpha: 0.1 })
+  );
+});
+
+test("rechaza destinos de modelo dentro de carpetas versionadas del repositorio", () => {
+  const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const repositoryRoot = path.resolve(projectDirectory, "..");
+  const trackedOutput = path.join(repositoryRoot, "2", "data", "model.json");
+
+  assert.throws(
+    () => parseCharacterNgramTrainingOptions([
+      "--manifest=/private/manifest.json",
+      "--output=" + trackedOutput
+    ]),
+    /data\/external-corpus\/acquired/u
+  );
+});
+
+test("la ayuda declara que el perfil no es un LLM y no guarda oraciones", () => {
+  const usage = characterNgramTrainingUsage();
+  assert.match(usage, /no es un LLM/u);
+  assert.match(usage, /no imprime ni guarda oraciones originales/u);
+});

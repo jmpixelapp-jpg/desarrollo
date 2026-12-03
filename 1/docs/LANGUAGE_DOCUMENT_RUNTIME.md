@@ -31,6 +31,8 @@ Regresiones añadidas:
 - Integración del trie: ß/ss en ambos sentidos, ẞ, ligaduras ﬃ, equivalencia canónica, sigma griega, I/ı e İ/i turcas y rechazo de duplicados plegados.
 - Perfil estadístico sintético con cobertura técnica de 30/30 que puede devolver complete sin producir detección, confianza ni asignación.
 
+**CI Área 1 — 2026-12-03:** workflow [#47204086348](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47204086348) completó type-check/build, suite **2.108/2.108 PASS**, benchmarks y los pasos de auditoría/preparación del Área 1. Esta validación corresponde a la revisión `990fc8f722459631a569df8959a294bb2896f930`; la integración cruzada se mantiene como validación separada.
+
 ## Flujo ejecutado
 
 1. Valida identidad del proyecto/documento/revisión, bytes, archivo, locale predeterminado explícito, overrides por bloque y límites.

@@ -69,6 +69,8 @@ export function auditMultilingualInterpretationCoverage(input:{readonly ledger:M
  }
  if(provenanceCounts.syntheticEntityMentions+provenanceCounts.humanAuthoredEntityMentions!==entityTotal)
   throw new RangeError("La procedencia de menciones de entidad no coincide con las anotaciones del ledger.");
+ if(provenanceCounts.syntheticEventParticipants+provenanceCounts.humanAuthoredEventParticipants!==eventTotal)
+  throw new RangeError("La procedencia de participantes de eventos no coincide con las anotaciones del ledger.");
  if(provenanceCounts.entityMentions!==entityTotal||provenanceCounts.eventParticipants!==eventTotal||
   provenanceCounts.participantConcordances!==concordanceTotal||provenanceCounts.operatorPairs!==operatorTotal||
   provenanceCounts.propositionsWithOperators!==propositionsWithOperators)

@@ -71,7 +71,7 @@ test("el normalizador conserva texto, autoría, licencia, procedencia y hash", (
 });
 
 test("descarta espacios periféricos sin modificar el texto fuente", () => {
-  for (const text of [" The room is quiet.", "The room is quiet. ", "\\tThe room is quiet.", "The room is quiet.\\n"]) {
+  for (const text of [" The room is quiet.", "The room is quiet. ", "\tThe room is quiet.", "The room is quiet.\n"]) {
     const result = normalizeTatoebaSentence(
       sentence({ text }),
       language,

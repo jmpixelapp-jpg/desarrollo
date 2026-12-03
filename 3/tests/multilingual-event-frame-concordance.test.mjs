@@ -75,3 +75,11 @@ test("caps aggregate frame participants across propositions",()=>{
  r.propositionFrames.counts.expressedParticipants=0;
  assert.throws(()=>compareMultilingualEventFrameParticipants(r),/agregado de participantes/u);
 });
+
+test("keeps exact-span duplicate frame participants ambiguous instead of selecting one",()=>{
+ const r=input();r.propositionFrames.propositions[0].frame.participants.push({...frameParticipant,participantId:"frame-p-duplicate"});r.propositionFrames.counts.expressedParticipants=2;
+ const out=compareMultilingualEventFrameParticipants(r);
+ assert.equal(out.counts.concordances,0);
+ assert.deepEqual(out.unmatchedFrameParticipantIds,["frame-p1","frame-p-duplicate"]);
+ assert.deepEqual(out.ambiguousEventIds,["evt1"]);
+});

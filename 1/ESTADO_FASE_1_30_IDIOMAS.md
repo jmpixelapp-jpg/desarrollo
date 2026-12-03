@@ -430,3 +430,8 @@ Se corrige explícitamente el estado provisional anterior: la versión 0.4.2/pol
 - Versiones: segmentador **0.3.5**, runtime **0.4.3**.
 
 La corrección preserva texto y offsets; no equivale a detección de diálogo ni análisis literario de comillas.
+
+
+### Ajuste de contexto para comillas rectas
+
+La revisión de la primera regresión detectó que una comilla simple precedida por espacio puede abrir, no cerrar, la siguiente cita. El ensamblador ahora procesa en dos fases: primero cierres tipográficos y comillas rectas adyacentes al terminal; después, espacios. Una comilla recta tras espacio queda al inicio del próximo segmento. Las regresiones de inglés cubren los dos contextos.

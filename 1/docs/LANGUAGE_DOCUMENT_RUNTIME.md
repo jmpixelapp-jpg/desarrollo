@@ -293,3 +293,8 @@ Se detectó que las comillas ASCII rectas simples y dobles no pertenecen a las c
 - Versiones: segmentador 0.3.5 y runtime público 0.4.3.
 
 La regla no intenta resolver diálogo ni pares tipográficos completos: solo conserva comillas rectas inmediatamente posteriores a un terminador candidato.
+
+
+### Distinción entre comilla recta de cierre y apertura
+
+La comilla recta solo se incorpora a la oración previa si está directamente adyacente al terminal. Si hay espacio entre el terminal y la comilla, el espacio se conserva en la oración anterior y la comilla queda al inicio de la siguiente; así se evita absorber la apertura de una cita.

@@ -477,10 +477,19 @@ function projectSentenceCandidates(input: {
       index++;
     }
 
+    // First consume punctuation closers and straight quotes only when directly
+    // attached to the terminal. A quote after whitespace opens the next sentence.
     while (end < input.text.length) {
       const next = codePointAtOffset(input.text, end);
-      if (/[\p{White_Space}\p{Pe}\p{Pf}]/u.test(next) ||
-          SENTENCE_BOUNDARY_QUOTE_CLOSERS.includes(next)) {
+      if (/[\p{Pe}\p{Pf}]/u.test(next) || SENTENCE_BOUNDARY_QUOTE_CLOSERS.includes(next)) {
+        end += next.length;
+        continue;
+      }
+      break;
+    }
+    while (end < input.text.length) {
+      const next = codePointAtOffset(input.text, end);
+      if (/^\p{White_Space}$/u.test(next)) {
         end += next.length;
         continue;
       }

@@ -1,5 +1,8 @@
 # DATA-151 / DATA-152 — adquisición Wikisource exacta por tag y cobertura externa 30/97
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe una antigua búsqueda, descarga, preflight, importación o preparación de material de terceros. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza adquisición/copia, importación, procesamiento, entrenamiento, evaluación, redistribución ni incorporación al producto. No reutilizar archivos, transcripciones, corpus, perfiles ni recibos aquí descritos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Área:** 2 — adquisición externa auxiliar, calidad y trazabilidad  
 **Rama:** `area2/data151-wikisource-exact-tag-coverage`  
 **Uso:** entrenamiento auxiliar exclusivamente; no es DATA-30 propio ni contenido gold.

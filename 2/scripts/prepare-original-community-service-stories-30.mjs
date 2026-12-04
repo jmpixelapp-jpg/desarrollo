@@ -25,8 +25,71 @@ async function readDataset(){
  const records=lines.map((line,index)=>{try{return JSON.parse(line);}catch{fail("JSON inválido en línea "+(index+1));}});
  return {bytes,records};
 }
+const RTL_MARK_FAMILIES=Object.freeze([
+ "arabic-vocalization-candidate","arabic-letter-modifier-candidate",
+ "arabic-phonetic-mark-candidate","arabic-quranic-annotation-candidate",
+ "hebrew-vocalization-candidate","hebrew-cantillation-candidate",
+ "hebrew-consonantal-point-candidate","hebrew-other-mark-candidate"
+]);
+const INDIC_MARK_FAMILIES=Object.freeze([
+ "indic-vowel-sign-candidate","indic-virama-linker-candidate",
+ "indic-nasalization-candidate","indic-visarga-candidate",
+ "indic-nukta-modifier-candidate","indic-vocalic-or-accent-mark-candidate"
+]);
+function emptyMarkMetric(families){
+ return {
+  byStatus:{complete:0,partial:0,notApplicable:0,unavailable:0},
+  processedTextUnits:0,markCount:0,clusterCount:0,attachedMarkCount:0,
+  unattachedMarkCount:0,familyCounts:Object.fromEntries(families.map(name=>[name,0]))
+ };
+}
+function addMarkMetric(metric,signals,property,families,language,sourceUtf16Units){
+ const layer=signals?.[property];
+ if(!layer||typeof layer.version!=="string"||
+    !["complete","partial","not-applicable"].includes(layer.status)||
+    !Number.isSafeInteger(layer.processedTextUnits)||layer.processedTextUnits<0){
+  fail("capa ortográfica especializada ausente o inválida en "+language+" ("+property+").");
+ }
+ const numeric=["markCount","clusterCount","attachedMarkCount","unattachedMarkCount"];
+ if(numeric.some(key=>!Number.isSafeInteger(layer[key])||layer[key]<0)||
+    !layer.familyCounts||typeof layer.familyCounts!=="object"||
+    families.some(key=>!Number.isSafeInteger(layer.familyCounts[key])||layer.familyCounts[key]<0)||
+    families.reduce((sum,key)=>sum+layer.familyCounts[key],0)!==layer.markCount||
+    layer.attachedMarkCount+layer.unattachedMarkCount!==layer.markCount||
+    layer.clusterCount>layer.markCount){
+  fail("métricas ortográficas especializadas incoherentes en "+language+" ("+property+").");
+ }
+ if(layer.status==="complete"&&layer.processedTextUnits!==sourceUtf16Units){
+  fail("la capa ortográfica completa no cubre todo el texto fuente en "+language+" ("+property+").");
+ }
+ if(layer.status==="not-applicable"&&
+    (layer.processedTextUnits!==0||numeric.some(key=>layer[key]!==0)||
+     families.some(key=>layer.familyCounts[key]!==0))){
+  fail("la capa no aplicable debe declarar todos sus contadores en cero: "+language+" ("+property+").");
+ }
+ const statusKey=layer.status==="not-applicable"?"notApplicable":layer.status;
+ metric.byStatus[statusKey]+=1;
+ metric.processedTextUnits+=layer.processedTextUnits;
+ for(const key of numeric)metric[key]+=layer[key];
+ for(const family of families)metric.familyCounts[family]+=layer.familyCounts[family];
+}
 function aggregate(items){
  const sum=fn=>items.reduce((n,item)=>n+(Number.isFinite(fn(item))?fn(item):0),0);
+ const rtlOrthographicMarks=emptyMarkMetric(RTL_MARK_FAMILIES);
+ const indicOrthographicMarks=emptyMarkMetric(INDIC_MARK_FAMILIES);
+ for(const item of items){
+  const sourceUtf16Units=item.signals.source.utf16Units;
+  addMarkMetric(rtlOrthographicMarks,item.signals,"rtlOrthographicMarks",RTL_MARK_FAMILIES,item.language,sourceUtf16Units);
+  addMarkMetric(indicOrthographicMarks,item.signals,"indicOrthographicMarks",INDIC_MARK_FAMILIES,item.language,sourceUtf16Units);
+ }
+ const orthographicMarkCoverage={
+  status:rtlOrthographicMarks.byStatus.unavailable===0&&indicOrthographicMarks.byStatus.unavailable===0&&
+    rtlOrthographicMarks.byStatus.partial===0&&indicOrthographicMarks.byStatus.partial===0?"complete":"needs-review",
+  rtlUnavailableDocuments:rtlOrthographicMarks.byStatus.unavailable,
+  indicUnavailableDocuments:indicOrthographicMarks.byStatus.unavailable,
+  rtlPartialDocuments:rtlOrthographicMarks.byStatus.partial,
+  indicPartialDocuments:indicOrthographicMarks.byStatus.partial
+ };
  return {
   documents:items.length,
   completeDocuments:items.filter(item=>item.status==="complete").length,
@@ -37,7 +100,8 @@ function aggregate(items){
   unresolvedGraphemes:sum(item=>item.signals.textUnits.unresolvedGraphemeCount),
   unresolvedRuns:sum(item=>item.signals.textUnits.unresolvedRuns),
   scriptMismatches:items.filter(item=>item.scriptFit==="mismatch").length,
-  directionMismatches:items.filter(item=>item.directionFit==="mismatch").length
+  directionMismatches:items.filter(item=>item.directionFit==="mismatch").length,
+  rtlOrthographicMarks,indicOrthographicMarks,orthographicMarkCoverage
  };
 }
 export async function prepareOriginalCommunityServiceStories30({writeReport=true,reportPath=REPORT}={}){
@@ -129,7 +193,10 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   codePoints:report.acquisitionSignals.codePoints,graphemes:report.acquisitionSignals.graphemeClusters,
   textUnits:report.acquisitionSignals.textUnits,unresolvedGraphemes:report.acquisitionSignals.unresolvedGraphemes,
   scriptMismatches:report.acquisitionSignals.scriptMismatches,
-  directionMismatches:report.acquisitionSignals.directionMismatches,report:REPORT,
-  gateEffect:"none"
+  directionMismatches:report.acquisitionSignals.directionMismatches,
+  rtlMarks:report.acquisitionSignals.rtlOrthographicMarks,
+  indicMarks:report.acquisitionSignals.indicOrthographicMarks,
+  orthographicMarkCoverage:report.acquisitionSignals.orthographicMarkCoverage,
+  report:REPORT,gateEffect:"none"
  })+"\n")).catch(error=>{process.stderr.write(JSON.stringify({error:error instanceof Error?error.message:String(error)})+"\n");process.exitCode=2;});
 }

@@ -39,7 +39,7 @@ Estos controles prueban estructura e integridad; no demuestran naturalidad nativ
 - Inventario global tras DATA-115 y DATA-136 restauración: **3.076** documentos únicos (incluye los 30 DATA-110; excluye los 3 CJK DATA-115 en staging).
 - Señales del lote: 24.854 puntos de código, 23.706 grafemas, 8.074 unidades de texto y 900 grafemas no resueltos (zh 230, ja 232, th 438).
 - SHA-256 del JSONL: `f4d37ad196301d2e1fda42ab256e55ae0b879608a863176c8a3e772742ba1c81`; 59.670 bytes.
-- La cohorte CJK sincronizada con DATA-136 restauración incluye 421 documentos tras DATA-110 (zh 285, ja 68, th 68). partición por idioma zh 234/50, ja 58/9, th 47/20 train/holdout. Candidatos elegibles: n-gramas zh 3, ja 12, th 32; palabras completas ICU zh 148, ja 12, th 25.
+- La cohorte CJK sincronizada con DATA-136 restauración incluye 421 documentos tras DATA-110 (zh 285, ja 68, th 68). La minería CI particionó zh 235/50, ja 58/10 y th 48/20 train/holdout. Candidatos elegibles: n-gramas zh 3, ja 15, th 33; palabras completas ICU zh 150, ja 15, th 25.
 - Auditoría CJK: 9.043 tramos y 47.024 grafemas no resueltos; 0 offsets incorrectos y 0 tramos sin cobertura ICU. Son señales del segmentador, no errores lingüísticos confirmados.
 - Cola CJK generada por el comando estándar: 194 superficies únicas, 38 coincidencias entre canales y 0 inserciones léxicas aprobadas. La evidencia de train/holdout se conserva, sin rutas/IDs/textos fuente en el reporte derivado.
 - Inserción léxica automática: desactivada. Los candidatos continúan pendientes de revisión lingüística; interpretación de producto bloqueada.
@@ -57,3 +57,9 @@ Los textos son escritura original asistida por IA: no son textos humanos certifi
 ### Actualización de inventario y cohorte
 
 DATA-110 se integra como 30 escritos de idioma base. DATA-136 restauración aporta otros 30 escritos base. Ambos lotes incluyen zh/ja/th y sus documentos CJK forman parte de la cohorte activa compartida. DATA-115 añade 27 escritos no CJK activos; sus tres CJK permanecen en staging y no se cuentan. El inventario actualizado es de 3.076 escritos, con 1.940 documentos en el núcleo DATA-30. Todo este material es asistido por IA, no gold ni escritura humana certificada.
+
+## DATA-146 — métricas de observación ortográfica especializadas
+
+El resumen de adquisición DATA-110 agrega ahora las dos capas observadoras conectadas en DATA-142/DATA-143 por documento, idioma y total. Para cada capa guarda estado `complete/partial/notApplicable/unavailable`, unidades UTF-16 procesadas, marcas, clusters que contienen marcas, asociación estructural y contadores por familia. El preparador falla de forma cerrada si una capa falta, si la versión no está declarada, si el recuento de familias no suma el total, si la asociación no concilia o si una capa completa no cubre el UTF-16 del texto.
+
+En este lote la ruta de perfiles es de 4 documentos RTL completos (ar, ur, fa, he) y 26 no aplicables; y 3 documentos índicos completos (hi, bn, ta) y 27 no aplicables. La cobertura de ambas capas debe quedar completa, sin documentos parciales o no disponibles. Los informes no incluyen manuscritos, IDs, hashes de contenido ni spans.

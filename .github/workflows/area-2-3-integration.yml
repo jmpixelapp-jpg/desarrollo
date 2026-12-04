@@ -61,6 +61,10 @@ jobs:
           npm run prepare:cjk-regional-supplement --prefix 2
           npm run mine:cjk-residual-candidates --prefix 2
 
+      - name: Acquire DATA-110 community service writings across 30 base languages
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        run: npm run prepare:original-community-service-stories-30 --prefix 2
+
       - name: Run Folder 2 unit suite
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: npm test --prefix 2

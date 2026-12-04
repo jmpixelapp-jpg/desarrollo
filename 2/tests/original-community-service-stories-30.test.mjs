@@ -54,6 +54,30 @@ test("DATA-110 atraviesa el extractor real en 30/30 y la auditoría global no de
  assert.equal(report.languages.every(item=>item.documents===1&&item.completeDocuments===1&&item.partialDocuments===0),true);
  assert.equal(report.acquisitionSignals.scriptMismatches,0);
  assert.equal(report.acquisitionSignals.directionMismatches,0);
+ assert.equal(report.acquisitionSignals.orthographicMarkCoverage.status,"complete");
+ assert.equal(report.acquisitionSignals.orthographicMarkCoverage.rtlPartialDocuments,0);
+ assert.equal(report.acquisitionSignals.orthographicMarkCoverage.indicPartialDocuments,0);
+ assert.equal(report.acquisitionSignals.rtlOrthographicMarks.byStatus.complete,4);
+ assert.equal(report.acquisitionSignals.rtlOrthographicMarks.byStatus.notApplicable,26);
+ assert.equal(report.acquisitionSignals.indicOrthographicMarks.byStatus.complete,3);
+ assert.equal(report.acquisitionSignals.indicOrthographicMarks.byStatus.notApplicable,27);
+ for(const key of ["rtlOrthographicMarks","indicOrthographicMarks"]){
+  const total=report.acquisitionSignals[key];
+  assert.equal(Object.values(total.byStatus).reduce((sum,value)=>sum+value,0),30,key);
+  assert.equal(total.byStatus.unavailable,0,key);
+  assert.equal(total.byStatus.partial,0,key);
+  assert.equal(total.attachedMarkCount+total.unattachedMarkCount,total.markCount,key);
+  assert.equal(Object.values(total.familyCounts).reduce((sum,value)=>sum+value,0),total.markCount,key);
+  for(const language of report.languages){
+   assert.equal(Object.values(language[key].byStatus).reduce((sum,value)=>sum+value,0),1,key+":"+language.language);
+   assert.equal(language[key].byStatus.unavailable,0,key+":"+language.language);
+   assert.equal(language[key].attachedMarkCount+language[key].unattachedMarkCount,language[key].markCount);
+   assert.equal(Object.values(language[key].familyCounts).reduce((sum,value)=>sum+value,0),language[key].markCount);
+  }
+ }
+ assert.equal(report.languages.find(item=>item.language==="ar").rtlOrthographicMarks.byStatus.complete,1);
+ assert.equal(report.languages.find(item=>item.language==="hi").indicOrthographicMarks.byStatus.complete,1);
+ assert.equal(report.languages.find(item=>item.language==="en").rtlOrthographicMarks.byStatus.notApplicable,1);
  assert.equal(report.datasetSha256,createHash("sha256").update(bytes).digest("hex"));
  assert.equal(report.globalDocumentsAfterBatch,report.priorGlobalDocuments+30);
  assert.equal(report.privacy.sourceTextIncluded,false);

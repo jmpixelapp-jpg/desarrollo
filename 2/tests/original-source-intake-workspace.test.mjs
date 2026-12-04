@@ -143,7 +143,12 @@ test("prepara 30 idiomas, 97 tags y 194 slots vacíos sin crear documentos",asyn
   assert.equal(template.family,"literary-corpus");
   assert.equal(template.languageTag,"en");
   assert.equal(template.byteLength,null);
+  assert.equal(template.authorshipDeclaration.schemaVersion,"1.0.0");
+  assert.equal(template.authorshipDeclaration.classification,null);
+  assert.equal(template.authorshipDeclaration.humanAuthored,null);
+  assert.equal(template.authorshipDeclaration.aiAssistance,null);
   const plan=JSON.parse(await readFile(join(f.workspace,"intake-plan.json"),"utf8"));
+  assert.equal(plan.schemaVersion,"0.2.0");
   assert.equal(plan.targets.length,97);
   assert.equal(plan.slotCount,194);
 });

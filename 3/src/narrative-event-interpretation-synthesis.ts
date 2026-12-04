@@ -5,6 +5,7 @@ import type { NarrativeClaimPerspectiveAuditReport } from "./narrative-claim-per
 import type { NarrativeRetrospectiveReframingReport } from "./narrative-retrospective-reframing-audit.js";
 import type { NarrativeProjectDialogueExchangeAuditReport } from "./narrative-project-dialogue-exchange-audit.js";
 import type { NarrativeProjectCharacterKnowledgeContextReport } from "./narrative-project-character-knowledge-context.js";
+import type { NarrativeReferenceChainContextReport } from "./narrative-reference-chain-context.js";
 
 export const NARRATIVE_EVENT_INTERPRETATION_SYNTHESIS_VERSION = "0.1.0" as const;
 export interface NarrativeEventInterpretationDossier {
@@ -36,6 +37,24 @@ export interface NarrativeEventInterpretationDossier {
     sourceEventId?: string;
     sourceRelation?: "transmitted" | "corroborated" | "contradicted" | "unknown";
   }>[];
+  readonly referenceChainFindings: readonly Readonly<{
+    findingId: string;
+    candidateEntityId: string;
+    claimId: string;
+    annotationId: string;
+    relationKind: string;
+    annotationStatus: "supported" | "ambiguous";
+    resolutionStatus: "not-confirmed";
+    matchedEndpoint: "source" | "target";
+    matchedEntityId: string;
+    matchedDocumentId: string;
+    matchedContinuityStatus: "reviewed-continuity" | "identity-conflict" | "unlinked";
+    chainContextStatus: "linked-indirect-claims" | "ambiguous-indirect-claims" | "identity-conflict-context";
+    relatedEndpoint: Readonly<{ entityId: string; scopedCharacterId: string; documentId: string; revision: number; continuityGroupId: string; continuityStatus: "reviewed-continuity" | "identity-conflict" | "unlinked" }>;
+    sourceEvidence: NarrativeReferenceChainContextReport["items"][number]["linkedIndirectClaims"][number]["sourceEvidence"];
+    targetEvidence: NarrativeReferenceChainContextReport["items"][number]["linkedIndirectClaims"][number]["targetEvidence"];
+    evidenceDocumentRelation: "same-document" | "cross-document";
+  }>[]>;
   readonly dialogueUtterances: readonly string[];
   readonly dialogueExchangeFindings: readonly Readonly<{
     answerUtteranceId: string;
@@ -72,7 +91,7 @@ export interface NarrativeEventInterpretationSynthesisReport {
     eventsWithDialogue: number;
     eventsWithPerspectiveClaims: number;
     eventsWithRetrospectiveInterpretation: number;
-    eventsWithKnowledgeObservations: number;
+    eventsWithReferenceChainContext: number;\n    eventsWithAmbiguousReferenceChainClaims: number;\n    eventsWithIdentityConflictReferenceChains: number;\n    eventsWithKnowledgeObservations: number;
     eventsWithAmbiguousKnowledgeObservations: number;
     eventsWithTiedKnowledgeObservations: number;
     eventsRequiringReview: number;
@@ -90,7 +109,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
   readonly perspectiveClaims?: NarrativeClaimPerspectiveAuditReport;
   readonly retrospectiveReframing?: NarrativeRetrospectiveReframingReport;
   readonly dialogueExchanges?: NarrativeProjectDialogueExchangeAuditReport;
-  readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeContextReport;
+  readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeContextReport;\n  readonly referenceChainContext?: NarrativeReferenceChainContextReport;
 }): NarrativeEventInterpretationSynthesisReport {
   const work=input?.work;
   if(!work||work.version!=="0.1.0"||!Array.isArray(work.events)||!Array.isArray(work.temporalEdges)||
@@ -98,7 +117,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
     throw new TypeError("Se requiere un contexto de obra narrativo válido.");
   }
   const projectId=work.projectId;
-  const optional=[input.crossDocumentCausalLinks,input.dialogueBridge,input.perspectiveClaims,input.retrospectiveReframing,input.dialogueExchanges,input.characterKnowledgeContext].filter(Boolean) as Array<{projectId:string}>;
+  const optional=[input.crossDocumentCausalLinks,input.dialogueBridge,input.perspectiveClaims,input.retrospectiveReframing,input.dialogueExchanges,input.characterKnowledgeContext,input.referenceChainContext].filter(Boolean) as Array<{projectId:string}>;
   if(optional.some(report=>report.projectId!==projectId)) throw new RangeError("Los informes de síntesis deben pertenecer al mismo proyecto.");
   const eventIds=new Set(work.events.map(event=>event.eventId));
   if(eventIds.size!==work.events.length) throw new RangeError("El contexto de obra contiene eventId duplicados.");
@@ -127,7 +146,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       ];
     });
     const revisions=(input.retrospectiveReframing?.findings??[]).filter(finding=>finding.targetEventId===event.eventId);
-    const knowledgeObservations=(input.characterKnowledgeContext?.evolution.tracks??[]).flatMap(track=>track.entries)
+    const referenceChainFindings=(input.referenceChainContext?.items??[]).flatMap(context=>context.linkedIndirectClaims.flatMap(claim=>{\n      const contains=(evidence:{projectId:string;documentId:string;revision:number;start:number;end:number})=>\n        evidence.projectId===projectId&&evidence.documentId===event.evidence.documentId&&\n        evidence.revision===event.evidence.revision&&event.evidence.start<=evidence.start&&event.evidence.end>=evidence.end;\n      const matchedEvidence=claim.matchedEndpoint==="source"?claim.sourceEvidence:claim.targetEvidence;\n      if(!contains(matchedEvidence)) return [];\n      if(context.chainContextStatus==="no-linked-indirect-claims") return [];\n      return [Object.freeze({findingId:context.findingId,candidateEntityId:context.candidateEntityId,claimId:claim.claimId,\n        annotationId:claim.annotationId,relationKind:claim.relationKind,annotationStatus:claim.annotationStatus,\n        resolutionStatus:claim.resolutionStatus,matchedEndpoint:claim.matchedEndpoint,matchedEntityId:claim.matchedEntityId,\n        matchedDocumentId:claim.matchedDocumentId,matchedContinuityStatus:claim.matchedContinuityStatus,\n        chainContextStatus:context.chainContextStatus,relatedEndpoint:Object.freeze({...claim.relatedEndpoint}),\n        sourceEvidence:claim.sourceEvidence,targetEvidence:claim.targetEvidence,\n        evidenceDocumentRelation:claim.evidenceDocumentRelation})];\n    })).sort((a,b)=>a.findingId.localeCompare(b.findingId)||a.claimId.localeCompare(b.claimId));\n    const knowledgeObservations=(input.characterKnowledgeContext?.evolution.tracks??[]).flatMap(track=>track.entries)
       .filter(entry=>entry.evidence.documentId===event.evidence.documentId&&entry.evidence.revision===event.evidence.revision&&
         event.evidence.start<=entry.evidence.start&&event.evidence.end>=entry.evidence.end)
       .map(entry=>Object.freeze({entryId:entry.entryId,domain:entry.domain,continuityGroupId:entry.continuityGroupId,
@@ -139,7 +158,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       .sort((a,b)=>a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId));
     const signals:string[]=[];
     if(event.reviewStatus==="requires-human-review") signals.push("event-source-review-required");
-    if(knowledgeObservations.some(entry=>entry.sourceStatus==="ambiguous")) signals.push("character-knowledge-observation-ambiguous");
+    if(referenceChainFindings.some(entry=>entry.annotationStatus==="ambiguous")) signals.push("indirect-reference-annotation-ambiguous");\n    if(referenceChainFindings.some(entry=>entry.chainContextStatus==="identity-conflict-context"||entry.matchedContinuityStatus==="identity-conflict"||entry.relatedEndpoint.continuityStatus==="identity-conflict")) signals.push("indirect-reference-identity-conflict");\n    if(knowledgeObservations.some(entry=>entry.sourceStatus==="ambiguous")) signals.push("character-knowledge-observation-ambiguous");
     if(knowledgeObservations.some(entry=>entry.sequenceStatus==="order-tie")) signals.push("character-knowledge-observation-order-tie");
     if(dialogue.some(match=>match.matchStatus==="ambiguous-containing-events")) signals.push("dialogue-event-location-ambiguous");
     if(dialogue.some(match=>match.matchStatus==="unmatched")) signals.push("dialogue-event-location-unmatched");
@@ -156,7 +175,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       incomingTemporalRelations:Object.freeze(incomingTemporal.sort()),outgoingTemporalRelations:Object.freeze(outgoingTemporal.sort()),
       incomingCausalLinks:Object.freeze(incomingCausal.sort()),outgoingCausalLinks:Object.freeze(outgoingCausal.sort()),
       characterImpacts:Object.freeze(impacts.sort()),
-      knowledgeObservations:Object.freeze(knowledgeObservations),
+      knowledgeObservations:Object.freeze(knowledgeObservations),\n      referenceChainFindings:Object.freeze(referenceChainFindings),
       dialogueUtterances:Object.freeze(dialogue.filter(match=>match.matchStatus==="unique-containing-event").map(match=>match.utteranceId).sort()),
       dialogueExchangeFindings:Object.freeze(exchanges.map(exchange=>Object.freeze(exchange)).sort((a,b)=>a.answerUtteranceId.localeCompare(b.answerUtteranceId)||a.roleInExchange.localeCompare(b.roleInExchange))),
       dialogueTurns:Object.freeze(dialogue.map(match=>Object.freeze({
@@ -182,7 +201,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       eventsWithDialogue:count(d=>d.dialogueUtterances.length+d.ambiguousDialogueUtterances.length>0),
       eventsWithPerspectiveClaims:count(d=>d.propositionGroups.length>0),
       eventsWithRetrospectiveInterpretation:count(d=>d.retrospectiveInterpretations.length>0),
-      eventsWithKnowledgeObservations:count(d=>d.knowledgeObservations.length>0),
+      eventsWithReferenceChainContext:count(d=>d.referenceChainFindings.length>0),\n      eventsWithAmbiguousReferenceChainClaims:count(d=>d.referenceChainFindings.some(entry=>entry.annotationStatus==="ambiguous")),\n      eventsWithIdentityConflictReferenceChains:count(d=>d.referenceChainFindings.some(entry=>entry.chainContextStatus==="identity-conflict-context"||entry.matchedContinuityStatus==="identity-conflict"||entry.relatedEndpoint.continuityStatus==="identity-conflict")),\n      eventsWithKnowledgeObservations:count(d=>d.knowledgeObservations.length>0),
       eventsWithAmbiguousKnowledgeObservations:count(d=>d.knowledgeObservations.some(entry=>entry.sourceStatus==="ambiguous")),
       eventsWithTiedKnowledgeObservations:count(d=>d.knowledgeObservations.some(entry=>entry.sequenceStatus==="order-tie")),
       eventsRequiringReview:count(d=>d.reviewSignals.length>0)
@@ -194,7 +213,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       "Los turnos ambiguos no se atribuyen a un acontecimiento único.",
       "El expediente conserva hablante, destinatario, tipo de intervención y evidencia; estos IDs son anotaciones, no identidades ni actos comunicativos verificados.",
       "Los enlaces explícitos pregunta-respuesta se proyectan a cada acontecimiento solo cuando la evidencia de ese extremo queda contenida en su span; la validez estructural no acredita pertinencia semántica de la respuesta.",
-      "Las observaciones de conocimiento y memoria se proyectan solo cuando su evidencia queda contenida en el span del acontecimiento y coincide documento/revisión; el vínculo no implica causalidad ni atribuye por sí solo un estado mental.",
+      "Las observaciones de conocimiento y memoria se proyectan solo cuando su evidencia queda contenida en el span del acontecimiento y coincide documento/revisión; el vínculo no implica causalidad ni atribuye por sí solo un estado mental.",\n      "Las cadenas de referencia indirecta se proyectan solo si la evidencia del extremo coincidente queda contenida en el acontecimiento con proyecto, documento y revisión exactos; se conservan candidatos, estado ambiguo y conflictos de identidad sin resolver correferencia ni causalidad.",
       "sourceEventId se conserva como procedencia declarada, no como vínculo causal; las observaciones ambiguas o con empate de orden activan revisión.",
       "Los conflictos de afirmaciones y las relecturas retrospectivas permanecen sujetos a revisión humana.",
       "La síntesis no decide verdad, intención, fiabilidad narrativa ni comprensión efectiva del lector o personaje."

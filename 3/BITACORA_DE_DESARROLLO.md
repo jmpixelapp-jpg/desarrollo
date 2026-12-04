@@ -1807,3 +1807,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - No se añaden inferencias ni se confunde tiempo, coaparición, correlación o causalidad.
 - Se corrigieron los pasos de CI de adquisición/exportación para mantener la política reference-only.
 - Diseño: `docs/INDICE_RELACIONES_CONTEXTO_HISTORIA.md`.
+
+- CI validada sobre el código de esta ronda: Área 3 #47299775570 SUCCESS (2.612/2.612); Área 2–3 #47299775569 SUCCESS, build de Áreas 2/3, suites y 16/16 pruebas de integración. Los pasos de adquisición/exportación y auditoría de corpus externo aparecen skipped.

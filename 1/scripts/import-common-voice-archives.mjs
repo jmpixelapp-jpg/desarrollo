@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * Batch import of locally downloaded Common Voice Scripted Speech 27.0 archives.
@@ -307,6 +308,7 @@ async function main() {
     process.stdout.write(usageText() + "\n");
     return;
   }
+  assertExternalCorpusOperationDisabled("import-common-voice-archives.mjs");
   const result = await importCommonVoiceArchiveBatch(options);
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
   if (result.status !== "acquired" && !(options.allowPartial && result.status === "partial")) process.exitCode = 1;

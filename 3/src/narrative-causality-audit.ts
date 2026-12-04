@@ -227,15 +227,29 @@ export function auditNarrativeCausality(
   const nodeStack: string[] = [];
   const edgeStack: NarrativeCausalLinkInput[] = [];
   const reportedCycles = new Set<string>();
-  const visit = (eventId: string): void => {
-    visitState.set(eventId, 1);
-    nodeStack.push(eventId);
-    for (const edge of adjacency.get(eventId) ?? []) {
+  // Iterative DFS avoids exhausting the JavaScript call stack on long documents.
+  for (const rootId of [...events.keys()].sort()) {
+    if ((visitState.get(rootId) ?? 0) !== 0) continue;
+    const frames: Array<{ eventId: string; nextEdge: number }> = [{ eventId: rootId, nextEdge: 0 }];
+    visitState.set(rootId, 1);
+    nodeStack.push(rootId);
+    while (frames.length > 0) {
+      const frame = frames[frames.length - 1]!;
+      const edges = adjacency.get(frame.eventId) ?? [];
+      if (frame.nextEdge >= edges.length) {
+        frames.pop();
+        nodeStack.pop();
+        visitState.set(frame.eventId, 2);
+        if (frames.length > 0) edgeStack.pop();
+        continue;
+      }
+      const edge = edges[frame.nextEdge++]!;
       const targetState = visitState.get(edge.target) ?? 0;
       if (targetState === 0) {
         edgeStack.push(edge.link);
-        visit(edge.target);
-        edgeStack.pop();
+        visitState.set(edge.target, 1);
+        nodeStack.push(edge.target);
+        frames.push({ eventId: edge.target, nextEdge: 0 });
       } else if (targetState === 1) {
         const cycleStart = nodeStack.lastIndexOf(edge.target);
         if (cycleStart < 0) continue;
@@ -254,11 +268,6 @@ export function auditNarrativeCausality(
         }));
       }
     }
-    nodeStack.pop();
-    visitState.set(eventId, 2);
-  };
-  for (const eventId of [...events.keys()].sort()) {
-    if ((visitState.get(eventId) ?? 0) === 0) visit(eventId);
   }
 
   const incomingCausal = new Set<string>();

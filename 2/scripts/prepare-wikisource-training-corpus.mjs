@@ -262,6 +262,7 @@ export async function prepareWikisourceTrainingCorpus({
   delayMs = 1_000,
   maxPages = MAX_PAGES
 } = {}) {
+  assertExternalCorpusOperationDisabled("prepare-wikisource-training-corpus");
   if (!catalog || !Array.isArray(catalog.targets) || !(catalog.packages instanceof Map)) {
     throw new TypeError("Se requiere el catálogo vigente 30/97.");
   }

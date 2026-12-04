@@ -1774,3 +1774,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 
 - Área 3 [workflow #47296657906](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47296657906): **SUCCESS**.
 - Type-check y build aprobados; suite completa: **2.606/2.606 pruebas**, 0 fallos. Incluye la regresión de 1.500 eventos ajenos.
+
+## 2026-12-04 — índice de intervalos para contexto pronombre–personaje–acontecimiento
+
+- `src/narrative-pronoun-event-context.ts` reemplaza el filtrado de todos los eventos por referencia con un índice de intervalos ordenado, búsqueda binaria por inicio y máximo fin acumulado; restaura el orden original de los eventos coincidentes.
+- La validación de oración por evento usa un mapa por `sentenceIndex`; los enlaces por evento se agregan como conjuntos de entidades y conjuntos de entidades ambiguas.
+- `tests/narrative-pronoun-event-context.test.mjs` añade una regresión de 1.200 oraciones independientes: cada pronombre debe conservar únicamente su evento y personaje co-localizados.
+- Se mantiene la distinción entre contexto y resolución: no confirma correferencia, identidad, hablante ni rol semántico; evidencia exacta y estado `not-confirmed` se conservan.
+- Diseño, complejidad y límites: `docs/INDICE_INTERVALOS_CONTEXTO_PRONOMINAL_EVENTOS.md`.
+- CI de esta revisión: pendiente de consulta; no declarar suite aprobada hasta verificar el workflow.

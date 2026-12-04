@@ -146,6 +146,40 @@ test("DATA-154 respeta Retry-After y limita la frecuencia de peticiones entre en
   assert.equal(waits.at(-1), 2_000);
 });
 
+test("DATA-154 comparte el limitador de frecuencia entre metadatos y HTML de la misma revisión", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data154-shared-pacing-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await writeManifest(root, manifestRows());
+  const fixture = fakeFetch();
+  const requestStartTimes = [];
+  const timedFetch = async (url, options) => {
+    requestStartTimes.push(Date.now());
+    return fixture.fetchImpl(url, options);
+  };
+
+  await prepareWikisourceTestCorpus({
+    manifestPath,
+    datasetVersion: "shared-pacing-regression",
+    outputRoot: join(root, "private"),
+    catalog,
+    fetchImpl: timedFetch,
+    minCodePoints: 30,
+    delayMs: 0,
+    requestDelayMs: 120,
+    maxRetries: 0
+  });
+
+  assert.equal(fixture.calls.length, 2);
+  assert.match(fixture.calls[0].url, /\\/bare$/u);
+  assert.match(fixture.calls[1].url, /\\/revision\\/99\\/html$/u);
+  assert.equal(requestStartTimes.length, 2);
+  const intervalMs = requestStartTimes[1] - requestStartTimes[0];
+  assert.ok(
+    intervalMs >= 100,
+    "metadata-to-revision HTML requests must share the configured 120ms minimum interval; observed " + intervalMs + "ms"
+  );
+});
+
 test("DATA-154 normaliza la licencia de transcripción CC BY-SA aunque la URL termine en barra", () => {
   assert.deepEqual(
     normalizeTranscriptionLicense({

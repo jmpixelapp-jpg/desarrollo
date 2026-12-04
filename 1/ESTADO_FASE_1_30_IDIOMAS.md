@@ -1,4 +1,4 @@
-# Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 08:52 UTC (05:52 BRT)
+# Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 09:12 UTC (06:12 BRT)
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
 **Runtime documental:** `0.6.15` · **Segmentador:** `0.4.11` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
@@ -7,7 +7,8 @@
 
 - Se sustituyen clasificadores Unicode del host en tokenización, validación de léxico, puntuación y evidencia lingüística por tablas UCD 18.0.0: marcas **2.580/333**, números **2.247/148**, puntuación **860/200**, símbolos **8.760/245**, divisas **67/21**, cierres Pe/Pf **88/87** y White_Space **25/10** (code points/rangos).
 - Los separadores decimal/agrupación requieren dígitos Unicode Nd en ambos lados. Los caracteres Nl/No no activan separadores numéricos. Texto fuente y offsets UTF-16 se conservan.
-- Generador reproducible y pruebas de cobertura exacta desde UnicodeData/PropList; fixtures propios. **CI 0.6.15 pendiente.**
+- Generador reproducible y pruebas de cobertura exacta desde UnicodeData/PropList; fixtures propios. La eliminación de marcas aplica NFD mediante el normalizador canónico propio Unicode 18.0.0 y luego filtra la tabla Mark; claves comparativas pueden ignorar diacríticos precompuestos o descompuestos sin modificar la grafía fuente.
+- **CI 0.6.15:** [workflow Área 1 #47304096940](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47304096940), ejecución en commit `696470e483408633195e2bf5562da85bfecf9af1`: build/type-check PASS; suite completa **2.083/2.083 PASS**; guard reference-only **22/22 PASS**; benchmarks, auditoría de los 30 paquetes propios y verificación de muestras originales PASS. Matriz Node.js 26: Ubuntu y Windows **312/312 PASS** cada uno; macOS seguía en cola al registrar el corte. Todos los pasos de descarga/adquisición/entrenamiento de corpus externo quedaron omitidos.
 
 ## RUNTIME-30 0.6.14 — letras y escrituras propias, Unicode 18.0.0 (2026-12-04)
 

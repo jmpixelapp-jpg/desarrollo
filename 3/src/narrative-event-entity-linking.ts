@@ -77,9 +77,9 @@ export function linkNarrativeEventEntities(input: {
     throw new TypeError("El informe no contiene segmentos de oración verificables.");
   }
   const sentenceByIndex = new Map<number, NarrativeSignalReport["sentences"][number]>();
-  const orderedSentences = [...report.sentences].sort((a, b) =>
-    a.evidence.start - b.evidence.start || a.evidence.end - b.evidence.end || a.index - b.index
-  );
+  // Validate sentence records before sorting: malformed entries must fail closed
+  // with a domain error rather than throwing while the comparator dereferences them.
+  let orderedSentences: NarrativeSignalReport["sentences"][number][] = [];
   const sentenceIndexForMention = (start: number, end: number): number | undefined => {
     let low = 0, high = orderedSentences.length - 1, found: number | undefined;
     while (low <= high) {
@@ -109,6 +109,16 @@ export function linkNarrativeEventEntities(input: {
     reportSnapshot ??= { projectId: currentSnapshot.projectId,
       documentId: currentSnapshot.documentId, revision: currentSnapshot.revision };
     sentenceByIndex.set(sentence.index, sentence);
+  }
+  orderedSentences = [...sentenceByIndex.values()].sort((a, b) =>
+    a.evidence.start - b.evidence.start || a.evidence.end - b.evidence.end || a.index - b.index
+  );
+  for (let index = 1; index < orderedSentences.length; index += 1) {
+    const previous = orderedSentences[index - 1]!;
+    const current = orderedSentences[index]!;
+    if (current.evidence.start < previous.evidence.end) {
+      throw new RangeError("Las evidencias de oración se solapan en el mismo snapshot.");
+    }
   }
   const eventIds = new Set<string>();
   for (const event of events) {

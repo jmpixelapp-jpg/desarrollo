@@ -1,64 +1,36 @@
-name: Area 1 Common Voice batch intake
+name: Area 1 — legacy Common Voice code and reference-only guard checks
 
 on:
   push:
     branches: [main]
     paths:
       - "1/package.json"
-      - "1/scripts/train-character-ngram-profiles.mjs"
-      - "1/src/character-ngram-profile-evidence.ts"
-      - "1/src/unicode-case-fold.ts"
-      - "1/src/unicode-canonical-normalization.ts"
-      - "1/src/unicode-normalization-data.ts"
-      - "1/scripts/generate-unicode-normalization-data.mjs"
-      - "1/tests/train-character-ngram-profiles.test.mjs"
-      - "1/tests/unicode-canonical-normalization.test.mjs"
+      - "1/scripts/external-corpus-policy.mjs"
+      - "1/scripts/external-corpus-policy-block.mjs"
       - "1/scripts/import-common-voice-transcripts.mjs"
-      - "1/scripts/extract-common-voice-train-from-archive.mjs"
       - "1/scripts/import-common-voice-batch.mjs"
+      - "1/scripts/extract-common-voice-train-from-archive.mjs"
       - "1/scripts/import-common-voice-archives.mjs"
       - "1/scripts/download-and-import-common-voice.mjs"
-      - "1/tests/download-and-import-common-voice.test.mjs"
-      - "1/tests/common-voice-archive-batch-import.test.mjs"
-      - "1/tests/download-and-import-common-voice.test.mjs"
-      - "1/scripts/create-common-voice-batch-manifest.mjs"
-      - "1/scripts/audit-common-voice-corpus.mjs"
-      - "1/tests/common-voice-batch-training-integration.test.mjs"
-      - "1/tests/external-training-reader.test.mjs"
-      - "1/scripts/read-external-training-manifest.mjs"
-      - "1/scripts/prepare-external-training-manifest.mjs"
-      - "1/tests/common-voice-transcript-import.test.mjs"
-      - "1/tests/common-voice-archive-train-extraction.test.mjs"
-      - "1/tests/common-voice-archive-pax-path.test.mjs"
-      - "1/tests/common-voice-archive-pax-path.test.mjs"
-      - "1/tests/common-voice-batch-import.test.mjs"
-      - "1/tests/common-voice-archive-batch-import.test.mjs"
-      - "1/tests/common-voice-manifest-template.test.mjs"
+      - "1/tests/external-corpus-policy-hard-stop.test.mjs"
+      - "1/tests/project-external-corpus-authorization.test.mjs"
       - "1/docs/**"
-      - "1/docs/**"
+      - "1/data/external-corpus/sources.json"
       - ".github/workflows/area-1-common-voice-batch.yml"
   pull_request:
     paths:
       - "1/package.json"
-      - "1/scripts/train-character-ngram-profiles.mjs"
-      - "1/src/character-ngram-profile-evidence.ts"
-      - "1/src/unicode-case-fold.ts"
-      - "1/src/unicode-canonical-normalization.ts"
-      - "1/src/unicode-normalization-data.ts"
-      - "1/scripts/generate-unicode-normalization-data.mjs"
-      - "1/tests/train-character-ngram-profiles.test.mjs"
-      - "1/tests/unicode-canonical-normalization.test.mjs"
+      - "1/scripts/external-corpus-policy.mjs"
+      - "1/scripts/external-corpus-policy-block.mjs"
       - "1/scripts/import-common-voice-transcripts.mjs"
       - "1/scripts/import-common-voice-batch.mjs"
-      - "1/scripts/create-common-voice-batch-manifest.mjs"
-      - "1/scripts/audit-common-voice-corpus.mjs"
-      - "1/tests/common-voice-batch-training-integration.test.mjs"
-      - "1/tests/external-training-reader.test.mjs"
-      - "1/scripts/read-external-training-manifest.mjs"
-      - "1/scripts/prepare-external-training-manifest.mjs"
-      - "1/tests/common-voice-transcript-import.test.mjs"
-      - "1/tests/common-voice-batch-import.test.mjs"
-      - "1/tests/common-voice-manifest-template.test.mjs"
+      - "1/scripts/extract-common-voice-train-from-archive.mjs"
+      - "1/scripts/import-common-voice-archives.mjs"
+      - "1/scripts/download-and-import-common-voice.mjs"
+      - "1/tests/external-corpus-policy-hard-stop.test.mjs"
+      - "1/tests/project-external-corpus-authorization.test.mjs"
+      - "1/docs/**"
+      - "1/data/external-corpus/sources.json"
       - ".github/workflows/area-1-common-voice-batch.yml"
   workflow_dispatch:
 
@@ -66,12 +38,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: common-voice-batch-validation-${{ github.ref }}
+  group: common-voice-reference-policy-validation-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  intake-tests:
-    name: Common Voice import, privacy and provenance tests
+  policy-tests:
+    name: Syntax and reference-only policy checks (synthetic fixtures only)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -82,20 +54,45 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          package-manager-cache: false
 
       - name: Install Area 1 build dependencies
         working-directory: 1
         run: npm install --no-audit --no-fund
 
-      - name: Build and run Common Voice import regression suites
-        working-directory: 1
-        run: npm run verify:common-voice-import && npm run verify:common-voice-archive-batch && npm run verify:common-voice-mdc-download
+      - name: Build project-owned runtime
+        run: npm run build --prefix 1
 
-      - name: Check both importer CLIs
-        working-directory: 1
+      - name: Parse legacy Common Voice entrypoints without executing them
+        shell: bash
         run: |
-          node scripts/import-common-voice-transcripts.mjs --help
-          node scripts/import-common-voice-batch.mjs --help
-          node scripts/import-common-voice-archives.mjs --help
-          node scripts/download-and-import-common-voice.mjs --help
-          node scripts/create-common-voice-batch-manifest.mjs --help
+          set -euo pipefail
+          for file in \
+            1/scripts/import-common-voice-transcripts.mjs \
+            1/scripts/import-common-voice-batch.mjs \
+            1/scripts/extract-common-voice-train-from-archive.mjs \
+            1/scripts/import-common-voice-archives.mjs \
+            1/scripts/download-and-import-common-voice.mjs
+          do
+            node --check "$file"
+          done
+
+      - name: Verify reference-only permission and hard stops
+        run: node --test 1/tests/external-corpus-policy-hard-stop.test.mjs 1/tests/project-external-corpus-authorization.test.mjs
+
+      - name: Verify CLI entrypoints refuse all external corpus actions
+        shell: bash
+        run: |
+          set -euo pipefail
+          for script in \
+            import-common-voice-transcripts.mjs \
+            import-common-voice-batch.mjs \
+            extract-common-voice-train-from-archive.mjs \
+            import-common-voice-archives.mjs \
+            download-and-import-common-voice.mjs
+          do
+            if node "1/scripts/$script" --help; then
+              echo "ERROR: $script no bloqueó la operación externa."
+              exit 1
+            fi
+          done

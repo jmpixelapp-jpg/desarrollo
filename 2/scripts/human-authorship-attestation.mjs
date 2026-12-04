@@ -1,6 +1,6 @@
 import { createPublicKey, verify as verifySignature } from "node:crypto";
 import { lstat, readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 
 export const CREATOR_TRUST_STORE_RELATIVE_PATH = "authority/creator-trust-store.json";
 export const CREATOR_TRUST_STORE_SCHEMA_VERSION = "1.0.0";
@@ -130,8 +130,12 @@ export function verifyHumanAuthorshipDeclaration(declaration, creatorReference, 
   );
   if (!key) throw new Error("La firma de autoría no corresponde a una clave de creador previamente confiada.");
   const clock = now instanceof Date ? now.getTime() : Number.NaN;
-  if (!Number.isFinite(clock) || clock < Date.parse(key.validFrom) || clock > Date.parse(key.validUntil)) {
-    throw new Error("La clave de creador no está vigente en la fecha de auditoría.");
+  const declaredAt = Date.parse(normalized.declaredAt);
+  const validFrom = Date.parse(key.validFrom);
+  const validUntil = Date.parse(key.validUntil);
+  if (!Number.isFinite(clock) || clock < validFrom || clock > validUntil ||
+      declaredAt < validFrom || declaredAt > validUntil) {
+    throw new Error("La clave de creador no está vigente en la fecha de declaración/auditoría.");
   }
   const payload = Buffer.from(JSON.stringify(buildHumanAuthorshipSigningPayload(normalized)), "utf8");
   const signatureBytes = Buffer.from(normalized.signature.valueBase64, "base64");
@@ -145,7 +149,25 @@ export function verifyHumanAuthorshipDeclaration(declaration, creatorReference, 
 }
 
 export async function loadCreatorTrustStore(workspaceRoot) {
-  const path = resolve(workspaceRoot, CREATOR_TRUST_STORE_RELATIVE_PATH);
+  const root = resolve(workspaceRoot);
+  const directory = resolve(root, "authority");
+  let directoryInfo;
+  try {
+    directoryInfo = await lstat(directory);
+  } catch (error) {
+    if (error?.code === "ENOENT") return EMPTY_CREATOR_TRUST_STORE;
+    throw error;
+  }
+  if (directoryInfo.isSymbolicLink() || !directoryInfo.isDirectory()) {
+    throw new Error("El directorio del registro local de claves debe ser un directorio regular.");
+  }
+  const rootReal = await realpath(root);
+  const directoryReal = await realpath(directory);
+  const directoryRelative = relative(rootReal, directoryReal);
+  if (directoryRelative === ".." || directoryRelative.startsWith(".." + sep) || isAbsolute(directoryRelative)) {
+    throw new Error("El directorio del registro local de claves sale del workspace.");
+  }
+  const path = resolve(directoryReal, "creator-trust-store.json");
   let info;
   try {
     info = await lstat(path);
@@ -155,6 +177,11 @@ export async function loadCreatorTrustStore(workspaceRoot) {
   }
   if (info.isSymbolicLink() || !info.isFile() || info.size <= 0 || info.size > 1024 * 1024) {
     throw new Error("El registro local de claves debe ser un archivo regular dentro del límite de 1 MiB.");
+  }
+  const fileReal = await realpath(path);
+  const fileRelative = relative(rootReal, fileReal);
+  if (fileRelative === ".." || fileRelative.startsWith(".." + sep) || isAbsolute(fileRelative)) {
+    throw new Error("El archivo del registro local de claves sale del workspace.");
   }
   const bytes = await readFile(path);
   let text;

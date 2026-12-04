@@ -22,3 +22,17 @@ La CI Área 2→3 ejecuta el preparador DATA-110 explícitamente antes de la sui
 ## Privacidad y límites
 
 El informe solo incluye agregados; no publica contenido fuente, IDs, hashes de texto ni spans. Los 30 escritos continúan clasificados como asistidos por IA, no humanos, no gold y no revisados por hablantes nativos. DATA-146 no altera G-DATA-30/G-EXTRACT-30 ni abre COMPRENSIÓN-30.
+
+## Resultado de CI — Área 2→3
+
+[Workflow #47244792966](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47244792966), HEAD probado DATA-146 `e18de1ce0b9f9d278724bc0e27977a100bda70b6): **success**.
+
+- Área 2: **1.240/1.240** pruebas aprobadas.
+- Área 3: **2.537/2.537** pruebas aprobadas.
+- Integración real 2→3: **16/16** aprobadas.
+- DATA-110: **30/30** documentos completos, 0 parciales, 0 discordancias de escritura/dirección. Inventario global 3.076; núcleo DATA-30 1.940.
+- Capa RTL: 4 completos / 26 no aplicables; 7 marcas candidatas, todas asociadas estructuralmente a su base.
+- Capa índica: 3 completos / 27 no aplicables; 854 marcas en 747 grafemas, 851 asociadas y 3 sin asociación. Familias: 616 signos vocálicos, 176 viramas, 31 marcas de nasalización y 31 nukta.
+- Ambas capas: 0 parciales, 0 no disponibles; `orthographicMarkCoverage=complete`.
+
+Las métricas son observaciones técnicas de grafemas y marcas, no gold, revisión nativa ni evaluación de naturalidad. Los escritos permanecen clasificados como asistidos por IA, no humanos y no gold. G-DATA-30/G-EXTRACT-30 no se declaran cerradas.

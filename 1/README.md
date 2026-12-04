@@ -1,12 +1,8 @@
 # RUNTIME-30 0.6.9 — motor documental Unicode y estado multilingüe — 3 de diciembre de 2026
 
-> **Descarga automática Common Voice:** también se puede descargar e importar desde Mozilla Data Collective con una clave API local en `MDC_API_KEY`: `npm run download:import:common-voice --prefix 1 -- --output-root=RUTA_PRIVADA --languages=ta --max-archive-gib=20`. Primero debes aceptar los términos y permisos en el portal. La clave y las URLs firmadas nunca se guardan ni se imprimen. Guía: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md).
+> **Política vigente de material externo:** consultar textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos, recursos derivados y perfiles de terceros únicamente como referencia lícita para desarrollar componentes propios e independientes. No descargar/importar corpus protegidos para entrenamiento, no ajustar modelos con ellos y no copiar ni integrar material externo en el producto. Ver [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y la [política de Área 1](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md).
 
-> **Permiso permanente de corpus externo:** la autorización global para adquisición, auditoría, entrenamiento y evaluación está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). El entrenamiento Tatoeba está activo con CC0 y CC BY con atribución; Common Voice 27.0 CC0 se importa desde paquetes locales verificados con `scripts/import-common-voice-archives.mjs`. El lanzador [ENTRENAR_30_IDIOMAS.bat](ENTRENAR_30_IDIOMAS.bat) puede incorporar los paquetes locales de los diez idiomas con menos muestras Tatoeba y entrenar con un manifiesto combinado. El adaptador [ADQUIRIR_30_IDIOMAS.bat](ADQUIRIR_30_IDIOMAS.bat) sigue siendo solo pruebas CC0 en memoria.
-
-
-> **Permiso permanente de corpus externo:** el propietario autoriza adquisición, auditoría, preparación, entrenamiento lingüístico, evaluación y pruebas con datos externos bajo licencias verificadas. La decisión vinculante está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y las instrucciones para agentes en [AGENTS.md](../AGENTS.md). El adaptador [ADQUIRIR_30_IDIOMAS.bat](ADQUIRIR_30_IDIOMAS.bat) es solo CC0 en memoria para pruebas; [ENTRENAR_30_IDIOMAS.bat](ENTRENAR_30_IDIOMAS.bat) ejecuta la ruta privada de entrenamiento autorizado con Tatoeba CC0 y CC BY con atribución. No copiar código de terceros ni afirmar que corpus externos son datos propios.
-
+> **Pipelines antiguos:** Tatoeba/Common Voice de adquisición persistente y entrenamiento quedan archivados/bloqueados bajo la política actual. El código y sus pruebas se conservan como historial; el catálogo Common Voice no equivale a material autorizado para importar. El adaptador CC0 en memoria conserva su alcance limitado de prueba.
 
 El punto de entrada público `processLanguageDocument` está en la versión **0.6.9**; el segmentador de palabras es **0.4.7** y usa **Unicode Full Case Folding 18.0.0** propio después de normalización canónica NFC. Los perfiles estadísticos UD de cinco variantes ya se reentrenaron con el mismo Full Case Folding (esquema 1.1.0), y su ejecución live verificó los cinco hashes. El texto original, su grafía y sus offsets UTF-16 se conservan.
 
@@ -121,21 +117,16 @@ Los últimos cambios funcionales en `main` endurecen el selector de idiomas del 
 
 ---
 
-## Autorización vigente para corpus externos de entrenamiento — 2026-12-02
+## Historial de adquisición externa anterior a la política vigente
 
-## DATA-155/156/157/158/159 — corpus externo de los 30 idiomas (2026-12-03)
+Los workflows DATA-155/156/157/158/159 y los perfiles Tatoeba/Common Voice descritos a continuación son **registros históricos de ejecuciones anteriores**. No constituyen autorización vigente para repetir descargas, importar corpus, entrenar perfiles ni incorporar materiales al producto. Los artefactos de las campañas live permanecieron en runners temporales; no se consideran un corpus persistente disponible para continuar.
 
-- **Tatoeba DATA-155:** [workflow #47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129) finalizó `success`: 115.414 filas adquiridas, auditadas, leídas y entrenadas en 30/30 idiomas; 28 idiomas alcanzaron 4.000 registros, Urdu 2.840 y Tamil 574. El perfil estadístico fue verificado mediante SHA-256 independiente. Los datos y el perfil quedaron solo en `RUNNER_TEMP`, no en el PC del propietario. [Informe](docs/DATA_155_TATOEBA_30X4000_LIVE_RUN.md).
-- **Common Voice DATA-156:** catálogo 410/410; 27 coincidencias exactas CC0 de locale base, 4 candidatos regionales y 3 bases sin coincidencia exacta (`no`, `sv`, `zh`). No hubo descargas. [Informe y fichas](docs/DATA_156_COMMON_VOICE_LIVE_CATALOG_DISCOVERY.md).
-- **Top-up DATA-157:** se preparó importación local CC0 para Tamil y Urdu, que quedaron por debajo de 4.000 filas Tatoeba. Los paquetes oficiales deben descargarse por el propietario; hasta entonces, Common Voice sigue en 0 registros adquiridos/importados. [Instrucciones](docs/DATA_157_COMMON_VOICE_TAMIL_URDU_TOPUP.md).
-- **Pruebas DATA-158:** workflow Área 1 [#47035344069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035344069), `success`, 1.781/1.781 pruebas; valida TSV sintético Tamil/Urdu, mapeos `tam`/`urd`, CC0, privacidad y auditoría conjunta. No cuenta como descarga real.
-- **Integración DATA-159:** workflow Área 1 [#47035668966](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035668966), `success`, 1.782/1.782 pruebas; unió 30 filas Tatoeba + 2 Common Voice en manifiesto, lector, auditoría y perfil con 30+2 registros por fuente. Fixtures sintéticos; no suman descargas ni corpus real.
-- **Windows DATA-160:** workflow [#47035991716](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47035991716), `success`; dry-run y prueba del lanzador PowerShell con parámetros Tamil/Urdu, CC0 y pipeline posterior. `npm` simulado: no descargó ni importó datos.
-- **CONTENIDO-30 base:** `own-original-event-overlap-interruption-60-v0.1.0.jsonl`: 60 borradores originales, 30/30 idiomas, 30 solapamientos y 30 interrupciones, con spans UTF-16. Ver [ficha](docs/OWN_ORIGINAL_EVENT_OVERLAP_INTERRUPTION_60.md) y [verificador](scripts/verify-own-event-overlap-interruption-60.mjs).
-- **CONTENIDO-30 regional:** `own-regional-polite-service-requests-67-v0.1.0.jsonl`: 67 borradores, uno por cada tag regional adicional, con spans de fórmula cortés, acción y referencia temporal. Ver [ficha](docs/OWN_REGIONAL_POLITE_SERVICE_REQUESTS_67.md) y [verificador](scripts/verify-own-regional-polite-service-requests-67.mjs).
-Ambos lotes son borradores asistidos por IA; revisión competente, derechos y privacidad pendientes; no son corpus humano/gold ni están integrados en paquetes activos. CI de los últimos commits está pendiente de cierre.
+- Tatoeba DATA-155: [workflow #47032338129](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47032338129) registró históricamente 115.414 filas en 30/30 idiomas y un perfil estadístico temporal. No repetir bajo la política actual.
+- Common Voice DATA-156: catálogo histórico 410/410 con 27 coincidencias CC0; no se descargaron paquetes en ese registro.
+- Top-up DATA-157, pruebas DATA-158 e integración DATA-159: las pruebas sintéticas y los dry-runs no equivalen a descargas reales ni autorizan reactivar la importación.
+- CONTENIDO-30 base/regional: los borradores asistidos por IA son material del proyecto, pero siguen sujetos a revisión lingüística, de derechos y privacidad; no son corpus humano ni gold.
 
-Se permite corpus lingüístico externo exclusivamente para entrenamiento del proyecto, con verificación de fuente/licencia/procedencia y almacenamiento privado. No se permite incorporar código, bibliotecas, pesos preentrenados ni servicios de terceros. Los datasets Common Voice no se descargan/republican desde Git; sus identificadores de hablante, audio, rutas y demografía se descartan. Catálogo de disponibilidad no equivale a descarga ni entrenamiento. Política: [EXTERNAL_CORPUS_TRAINING_POLICY.md](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md). Catálogo y evidencia: [auditoría Common Voice 27.0](docs/COMMON_VOICE_V27_PACKAGE_CATALOG_AUDIT.md).
+La política vigente está en [EXTERNAL_CORPUS_TRAINING_POLICY.md](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md). Las herramientas de corpus externo solo se conservan como historial, inspección de código y fixtures de prueba; no ejecutarlas para importar o entrenar material ajeno.
 
 # Carpeta 1 — Ingesta y contenido lingüístico original para los 30 idiomas
 

@@ -296,23 +296,26 @@ export function analyzeMultilingualPragmaticFigurativeCandidates(input: {
   const pragmatics: PragmaticInterpretationCandidate[] = [];
   const figurative: FigurativeInterpretationCandidate[] = [];
   const tasks: PragmaticFigurativeHumanReviewTask[] = [];
+  const sentenceUnits = segmentMultilingualSentenceUnits(snapshot).units;
 
   for (const draft of input.drafts) {
     validateDraft(draft, snapshot, seenIds);
     const row = draft;
     const review = row.review as RecordValue;
-    const sourceText = textSource(row);
-    if (sourceText === null || sourceText !== snapshot.text) {
-      throw new RangeError("El texto de la fuente debe coincidir exactamente con el snapshot.");
+    const referenceSampleText = textSource(row);
+    if (referenceSampleText === null) {
+      throw new TypeError("El borrador debe incluir su texto de referencia original.");
     }
-    validateSourceEnvelope(row, sourceText);
+    validateSourceEnvelope(row, referenceSampleText);
 
-    const markedSpans = Object.entries(row)
-      .filter(([key, value]) => key.endsWith("Span") && value !== undefined && value !== null)
-      .map(([key, value]) => validateSpan(snapshot, value, key));
+    // Validate annotation spans against the reference sample, then search their
+    // surface cues in the independent target document being analyzed.
+    const referenceSpans = Object.entries(row)
+      .filter(([key, value]) => key.endsWith("Span") && key !== "sentenceSpan" &&
+        value !== undefined && value !== null)
+      .map(([key, value]) => validateDraftSpan(referenceSampleText, value, key));
 
-    const sourceEvidence = makeEvidence(snapshot, 0, snapshot.text.length);
-    const context = nonEmpty(row.requestTurn) ? row.requestTurn
+    const referenceContext = nonEmpty(row.requestTurn) ? row.requestTurn
       : nonEmpty(row.situationContext) ? row.situationContext
       : null;
 
@@ -321,38 +324,57 @@ export function analyzeMultilingualPragmaticFigurativeCandidates(input: {
           row.figurativeReading !== "non-literal-candidate") {
         throw new TypeError("La figura literaria debe declarar símil/metáfora y lectura no literal candidata.");
       }
-      const byName = new Map(markedSpans.map(item => [item.spanName, item.evidence]));
-      const figurativeEvidence = byName.get("figurativeSpan");
-      const tenorEvidence = byName.get("tenorSpan");
-      const vehicleEvidence = byName.get("vehicleSpan");
-      if (!figurativeEvidence || !tenorEvidence || !vehicleEvidence) {
+      const byName = new Map(referenceSpans.map(item => [item.spanName, item]));
+      const referenceFigure = byName.get("figurativeSpan");
+      const referenceTenor = byName.get("tenorSpan");
+      const referenceVehicle = byName.get("vehicleSpan");
+      if (!referenceFigure || !referenceTenor || !referenceVehicle) {
         throw new TypeError("La figura debe incluir figurativeSpan, tenorSpan y vehicleSpan verificables.");
       }
-      const comparisonMarkerEvidence = byName.get("comparisonMarkerSpan") ?? null;
-      const candidate = Object.freeze({
-        candidateId: "figurative:" + row.entryId,
-        sourceEntryId: row.entryId as string,
-        language: snapshot.language as Language,
-        variantTag: row.variantTag as string,
-        figureKind: row.sampleKind,
-        readingLabel: "non-literal-candidate" as const,
-        sourceEvidence,
-        figurativeEvidence,
-        comparisonMarkerEvidence,
-        tenorEvidence,
-        vehicleEvidence,
-        status: "figurative-reading-candidate-not-confirmed" as const,
-        reviewStatus: "awaiting-two-independent-competent-native-reviews" as const
-      });
-      figurative.push(candidate);
-      tasks.push(reviewTask({
-        id: candidate.candidateId,
-        language: snapshot.language as Language,
-        variantTag: row.variantTag as string,
-        phenomenon: "figurative-language",
-        evidence: sourceEvidence,
-        dimensions: ["grammar", "lexicalFit", "naturalness", "pragmatics", "regionalFit"]
-      }));
+      const comparisonMarker = byName.get("comparisonMarkerSpan");
+      const targetMatches = targetLiteralMatches(snapshot, referenceFigure.text);
+      for (const match of targetMatches) {
+        const unit = sentenceUnits.find(item =>
+          item.evidence.start <= match.start && item.evidence.end >= match.end
+        )?.evidence ?? makeEvidence(snapshot, match.start, match.end);
+        const targetSpans = targetSpansInUnit(
+          snapshot, unit, referenceSpans, ["figurativeSpan", "tenorSpan", "vehicleSpan"]
+        );
+        if (!targetSpans) continue;
+        const byTargetName = new Map(targetSpans.map(item => [item.spanName, item.evidence]));
+        const figurativeEvidence = byTargetName.get("figurativeSpan");
+        const tenorEvidence = byTargetName.get("tenorSpan");
+        const vehicleEvidence = byTargetName.get("vehicleSpan");
+        if (!figurativeEvidence || !tenorEvidence || !vehicleEvidence) continue;
+        const comparisonMarkerEvidence = comparisonMarker
+          ? byTargetName.get("comparisonMarkerSpan") ?? null
+          : null;
+        const candidate = Object.freeze({
+          candidateId: "figurative:" + row.entryId + ":" + match.start,
+          sourceEntryId: row.entryId as string,
+          language: snapshot.language as Language,
+          variantTag: row.variantTag as string,
+          figureKind: row.sampleKind,
+          readingLabel: "non-literal-candidate" as const,
+          sourceEvidence: unit,
+          referenceSampleText,
+          figurativeEvidence,
+          comparisonMarkerEvidence,
+          tenorEvidence,
+          vehicleEvidence,
+          status: "figurative-reading-candidate-not-confirmed" as const,
+          reviewStatus: "awaiting-two-independent-competent-native-reviews" as const
+        });
+        figurative.push(candidate);
+        tasks.push(reviewTask({
+          id: candidate.candidateId,
+          language: snapshot.language as Language,
+          variantTag: row.variantTag as string,
+          phenomenon: "figurative-language",
+          evidence: unit,
+          dimensions: ["grammar", "lexicalFit", "naturalness", "pragmatics", "regionalFit"]
+        }));
+      }
       continue;
     }
 
@@ -361,41 +383,50 @@ export function analyzeMultilingualPragmaticFigurativeCandidates(input: {
     if (!isSpeechAct && !isRegister) {
       throw new TypeError("Familia pragmática/figurativa no reconocida.");
     }
-    if (isRegister && !markedSpans.some(item => item.spanName === "registerCueSpan")) {
-      throw new TypeError("La anotación de registro necesita registerCueSpan.");
-    }
-    if (isSpeechAct && !markedSpans.some(item => item.spanName === "actMarkerSpan")) {
-      throw new TypeError("El acto de habla necesita actMarkerSpan.");
+    const primarySpanName = isRegister ? "registerCueSpan" : "actMarkerSpan";
+    const primarySpan = referenceSpans.find(item => item.spanName === primarySpanName);
+    if (!primarySpan) {
+      throw new TypeError(isRegister
+        ? "La anotación de registro necesita registerCueSpan."
+        : "El acto de habla necesita actMarkerSpan.");
     }
 
-    const candidate = Object.freeze({
-      candidateId: "pragmatic:" + row.entryId,
-      sourceEntryId: row.entryId as string,
-      language: snapshot.language as Language,
-      variantTag: row.variantTag as string,
-      sampleKind: row.sampleKind as string,
-      readingLabel: (nonEmpty(row.readingStatus) ? row.readingStatus
-        : nonEmpty(row.registerLabel) ? row.registerLabel
-        : row.sampleKind) as string,
-      sourceEvidence,
-      markedSpans: Object.freeze(markedSpans),
-      dialogueContext: context,
-      regionalReviewRequired: isRegister || review.regionalRegisterStatus === "pending" ||
-        review.culturalReviewStatus === "pending",
-      status: "pragmatic-reading-candidate-not-confirmed" as const,
-      reviewStatus: "awaiting-two-independent-competent-native-reviews" as const
-    });
-    pragmatics.push(candidate);
-    tasks.push(reviewTask({
-      id: candidate.candidateId,
-      language: snapshot.language as Language,
-      variantTag: row.variantTag as string,
-      phenomenon: isRegister ? "register-and-politeness" : "speech-act",
-      evidence: sourceEvidence,
-      dimensions: isRegister
-        ? ["grammar", "lexicalFit", "naturalness", "pragmatics", "regionalFit"]
-        : ["grammar", "lexicalFit", "naturalness", "pragmatics"]
-    }));
+    for (const match of targetLiteralMatches(snapshot, primarySpan.text)) {
+      const unit = sentenceUnits.find(item =>
+        item.evidence.start <= match.start && item.evidence.end >= match.end
+      )?.evidence ?? makeEvidence(snapshot, match.start, match.end);
+      const targetSpans = targetSpansInUnit(snapshot, unit, referenceSpans, [primarySpanName]);
+      if (!targetSpans) continue;
+      const candidate = Object.freeze({
+        candidateId: "pragmatic:" + row.entryId + ":" + match.start,
+        sourceEntryId: row.entryId as string,
+        language: snapshot.language as Language,
+        variantTag: row.variantTag as string,
+        sampleKind: row.sampleKind as string,
+        readingLabel: (nonEmpty(row.readingStatus) ? row.readingStatus
+          : nonEmpty(row.registerLabel) ? row.registerLabel
+          : row.sampleKind) as string,
+        sourceEvidence: unit,
+        referenceSampleText,
+        markedSpans: targetSpans,
+        dialogueContext: referenceContext,
+        regionalReviewRequired: isRegister || review.regionalRegisterStatus === "pending" ||
+          review.culturalReviewStatus === "pending",
+        status: "pragmatic-reading-candidate-not-confirmed" as const,
+        reviewStatus: "awaiting-two-independent-competent-native-reviews" as const
+      });
+      pragmatics.push(candidate);
+      tasks.push(reviewTask({
+        id: candidate.candidateId,
+        language: snapshot.language as Language,
+        variantTag: row.variantTag as string,
+        phenomenon: isRegister ? "register-and-politeness" : "speech-act",
+        evidence: unit,
+        dimensions: isRegister
+          ? ["grammar", "lexicalFit", "naturalness", "pragmatics", "regionalFit"]
+          : ["grammar", "lexicalFit", "naturalness", "pragmatics"]
+      }));
+    }
   }
 
   const speechActCandidates = pragmatics.filter(item =>

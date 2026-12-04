@@ -3,12 +3,18 @@
 # Política vigente de derechos de autor, referencias externas y desarrollo independiente
 
 **ID:** OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03  
-**Estado:** vigente; prevalece sobre toda autorización, nota, script, registro o documentación anterior que la contradiga.  
-**Instrucción del propietario:** utilizar material de terceros protegido por derechos de autor únicamente como material de referencia para desarrollar nuestro propio trabajo original e independiente.
+**Estado:** vigente como regla general reference-only; la excepción específica posterior DATA-162 prevalece solo para las pruebas descritas en esa ficha.  
+**Instrucción general del propietario:** utilizar material de terceros como referencia para desarrollo independiente, salvo los escritos expresamente autorizados por DATA-162 para pruebas privadas DATA-30 y validación posterior COMPRENSIÓN-30.
 
 ## Guía operativa DATA-30
 
 Para aplicar esta política a textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos, recursos derivados y perfiles en la Carpeta 2, consultar [DATA-159 — referencias externas y desarrollo independiente](2/docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
+
+## Excepción específica DATA-162 — corpus privado para pruebas y validación
+
+Hay una autorización posterior y específica del propietario para buscar, descargar, preparar y usar escritos de dominio público verificable o bajo licencias compatibles **solo** en pruebas técnicas de DATA-30 y en la validación posterior de COMPRENSIÓN-30. Registrar fuente, autoría, edición/revisión, derechos/licencias separados por obra, traducción y transcripción, atribución, jurisdicción, idioma/tag exacto y trazabilidad. Mantener copias en workspace privado temporal, excluido de Git y de artefactos/logs públicos.
+
+La excepción no autoriza entrenamiento, ajuste/destilación, perfiles derivados, corpus propio, runtime/producto, distribución ni finalidades distintas. Revisar íntegramente [DATA-162](2/docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md). Si la operación concreta no está claramente permitida, bloquear y no descargar ni procesar. Todos los demás usos externos continúan reference-only.
 
 ## 1. Regla principal — leer antes de adquirir o desarrollar
 

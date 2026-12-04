@@ -12,7 +12,7 @@ Este protocolo activa una única preparación real del flujo ya implementado en 
 
 ## Aislamiento y privacidad
 
-El workflow escribe el lote y el perfil únicamente bajo `RUNNER_TEMP`. No debe copiar oraciones al repositorio, crear artefactos descargables ni conservar datos fuera del runner efímero. El informe de salida contiene métricas agregadas, estado y hashes; no debe imprimir texto fuente. El perfil declara explícitamente que ni las oraciones crudas ni las cadenas de n-gramas se conservan. El holdout solo existe como selección calculada en memoria a partir del SHA-256 del texto; no crea archivos de validación ni persiste las frases.
+El workflow escribe el lote y el perfil original únicamente bajo `RUNNER_TEMP`. No copia oraciones ni manifiestos fuente al repositorio. Después de comprobar el SHA-256 del perfil, publica un artefacto de Actions de 90 días que contiene exclusivamente `training-report.json` (métricas agregadas) y `character-ngram-profiles.json` (perfil derivado sin cadenas n-gram ni frases crudas). El export descargado, JSONL preparado y holdout no se suben. El informe no imprime texto fuente; el holdout se selecciona por hash en memoria y no conserva las frases.
 
 ## Qué significa «entrenamiento» aquí
 
@@ -29,7 +29,7 @@ El workflow solo debe terminar con éxito si:
 5. La suma de registros de entrenamiento y registros holdout coincide con el conjunto elegible del manifiesto; la segunda pasada del lector verifica el mismo conteo y SHA-256.
 6. La evaluación holdout termina `complete`, cubre los 30 idiomas, informa métricas agregadas y por idioma, y declara `rawSentencesStored: false`, `rawSentencesPrinted: false` e `independentGoldValidation: false`.
 7. El perfil final coincide con el SHA-256 recalculado y declara `neuralModelTrained: false`.
-8. El resultado declara cobertura completa de los 30 idiomas y confirma almacenamiento temporal privado, sin escritura en el repositorio ni subida de artefactos.
+8. El resultado declara cobertura completa de los 30 idiomas, almacenamiento temporal privado y ausencia de escritura en el repositorio; el artefacto de 90 días incluye solo el informe agregado y el perfil derivado verificado, nunca el export ni el JSONL fuente.
 
 Un fallo o una lengua sin registros debe dejarse como brecha explícita; no se completa con muestras sintéticas ni se cuenta como cobertura real. Los recuentos por idioma son descriptivos, no umbrales de suficiencia lingüística.
 

@@ -1,5 +1,8 @@
 # Tatoeba — adquisición y auditoría de corpus externos para entrenamiento
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** este documento describe una adquisición, importación o entrenamiento externo anterior. La política vigente permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza descarga/copia, importación, entrenamiento, redistribución ni incorporación al producto. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Área:** 1 — Ingesta y datos lingüísticos  
 **Estado:** herramientas implementadas; adquisición real y entrenamiento del modelo todavía no demostrados  
 **Fecha:** 2026-12-02  

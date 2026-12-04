@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-nl-linguistic-data",
-  "packageVersion": "0.0.3",
+  "packageVersion": "0.0.4",
   "baseLanguage": "nl",
   "displayName": "Neerlandés — paquete de datos propios",
   "targetVariantTags": [
@@ -94,6 +94,34 @@
         "status": "pending",
         "reviewerReferences": [],
         "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    },
+    {
+      "resourceId": "own-nl-punctuation-typography-0.1.0",
+      "family": "punctuation-typography",
+      "relativePath": "resources/own-nl-punctuation-typography-0.1.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 6046,
+      "sha256": "49d99d1b397943b59b5d37999f4b3e72174434a7323b66c39b08dafa5234cb27",
+      "languageTag": "nl",
+      "variantTags": [
+        "nl"
+      ],
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-12-01",
+      "sourceReference": "project-original:punctuation-typography-samples:0.1.0",
+      "createdAt": "2026-12-01T00:00:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-and-rights-review"
       }
     }
   ]

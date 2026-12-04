@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-de-linguistic-data",
-  "packageVersion": "0.0.3",
+  "packageVersion": "0.0.4",
   "baseLanguage": "de",
   "displayName": "Alemán — paquete de datos propios",
   "targetVariantTags": [
@@ -95,6 +95,34 @@
         "status": "pending",
         "reviewerReferences": [],
         "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    },
+    {
+      "resourceId": "own-de-punctuation-typography-0.1.0",
+      "family": "punctuation-typography",
+      "relativePath": "resources/own-de-punctuation-typography-0.1.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 6072,
+      "sha256": "629f015b75a8696900910b857b3d1359e531f1a8e899372f1af85087547cb3d9",
+      "languageTag": "de",
+      "variantTags": [
+        "de"
+      ],
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-12-01",
+      "sourceReference": "project-original:punctuation-typography-samples:0.1.0",
+      "createdAt": "2026-12-01T00:00:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-and-rights-review"
       }
     }
   ]

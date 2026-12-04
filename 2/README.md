@@ -1,6 +1,6 @@
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Prioridad DATA-30:** crear escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. El material lingüístico externo —textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles— solo puede consultarse lícitamente como referencia para diseñar nuestros propios componentes; no se importa, copia, entrena ni incorpora al producto bajo el permiso general vigente. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md).
+**Prioridad DATA-30:** crear escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. El material lingüístico externo —textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles— solo puede consultarse lícitamente como referencia para diseñar nuestros propios componentes; no se importa, copia, entrena ni incorpora al producto bajo el permiso general vigente. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md). Consulta también [DATA-159 — referencias externas y desarrollo independiente](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md) antes de ejecutar cualquier pipeline heredado.
 
 ## Punto de entrada
 

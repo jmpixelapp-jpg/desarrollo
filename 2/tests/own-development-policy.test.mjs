@@ -4,6 +4,22 @@ import { readFile, readdir } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { collectProjectTestFiles, RETIRED_EXTERNAL_CORPUS_TEST_FILES } from "../scripts/run-project-tests.mjs";
+import {
+  normalizeCommonCorpusRows,
+  parseCommonVoiceValidatedSentencesTsv,
+  validateCommonVoiceLicenseManifest,
+  findCommonVoiceValidatedSentencesTsvFiles,
+  parseTatoebaCc0Tsv,
+  prepareExternalTrainingRecords,
+  trainCharacterNgramProfiles,
+  scoreTextAgainstNgramProfile,
+  evaluateCharacterNgramHoldout,
+  main as prepareExternalTrainingMain
+} from "../scripts/prepare-external-training-corpus.mjs";
+import {
+  auditCommonVoiceLocaleIntake,
+  runCommonVoiceLocaleIntakeCli
+} from "../scripts/audit-common-voice-locale-intake.mjs";
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoot = join(packageRoot, "src");
@@ -91,6 +107,32 @@ test("el código de producto no delega trabajo a procesos, ejecutables o red", a
 });
 
 test("la suite global excluye de forma explícita las pruebas de pipelines externos retirados", async () => {
+test("los módulos legacy de adquisición, importación y entrenamiento bloquean el acceso directo a nivel de función", async () => {
+  const expectBlocked = error =>
+    error?.code === "EXTERNAL_CORPUS_OPERATION_DISABLED" &&
+    /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u.test(error.message);
+
+  const operations = [
+    () => normalizeCommonCorpusRows([], "v1"),
+    () => parseCommonVoiceValidatedSentencesTsv("", { language: "en", datasetVersion: "v1" }),
+    () => validateCommonVoiceLicenseManifest({}, { datasetVersion: "v1" }),
+    () => findCommonVoiceValidatedSentencesTsvFiles(".", { targets: [] }),
+    () => parseTatoebaCc0Tsv("", { datasetVersion: "v1" }),
+    () => prepareExternalTrainingRecords([], {}),
+    () => trainCharacterNgramProfiles([]),
+    () => scoreTextAgainstNgramProfile("original text", {}),
+    () => evaluateCharacterNgramHoldout([], {}),
+    () => prepareExternalTrainingMain(["--help"])
+  ];
+  for (const operation of operations) {
+    assert.throws(operation, expectBlocked);
+  }
+
+  await assert.rejects(auditCommonVoiceLocaleIntake({}), expectBlocked);
+  await assert.rejects(runCommonVoiceLocaleIntakeCli(["--help"]), expectBlocked);
+});
+
+
   const manifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
   assert.equal(manifest.scripts.test, "npm run build && node scripts/run-project-tests.mjs");
   const files = await collectProjectTestFiles();

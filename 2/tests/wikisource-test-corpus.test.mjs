@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
 import {
+  DEFAULT_MANIFEST,
   fetchWikisourceWithRetry,
   normalizeTranscriptionLicense,
   prepareWikisourceTestCorpus,
@@ -273,4 +274,46 @@ test("DATA-154 rejects a regional language tag instead of copying base text into
     /one exact base tag/
   );
   assert.equal(calls.length, 0);
+});
+
+
+test("DATA-165 registra candidatos HTML recuperados con edición y evidencia anteriores a 1931", async () => {
+  const manifest = JSON.parse(await readFile(DEFAULT_MANIFEST, "utf8"));
+  assert.equal(manifest.candidates.length, 30);
+  const byLanguage = new Map(manifest.candidates.map(item => [item.baseLanguage, item]));
+  assert.equal(byLanguage.size, 30);
+
+  const expected = [
+    {
+      language: "zh", pageTitle: "阿Q正传", edition: 1921,
+      evidence: "https://zh.wikisource.org/zh-hans/阿Q正传"
+    },
+    {
+      language: "ru", pageTitle: "Евгений Онегин (Пушкин)/1837 (ДО)/Глава 1", edition: 1837,
+      evidence: "https://ru.wikisource.org/wiki/Евгений_Онегин_(Пушкин)/1837_(ДО)/Глава_1"
+    },
+    {
+      language: "nl", pageTitle: "Max Havelaar/Manuscriptindeling/Deel 29", edition: 1881,
+      evidence: "https://nl.wikisource.org/wiki/Max_Havelaar/Manuscriptindeling/Deel_29"
+    },
+    {
+      language: "th", pageTitle: "นิราศเมืองเพชร", edition: 1923,
+      evidence: "https://th.wikisource.org/wiki/ไฟล์:ประชุมนิราศ_(๒)_-_๒๔๖๖.pdf"
+    }
+  ];
+
+  for (const item of expected) {
+    const candidateRow = byLanguage.get(item.language);
+    assert.ok(candidateRow, "missing base language " + item.language);
+    assert.equal(candidateRow.status, "candidate");
+    assert.equal(candidateRow.languageTag, item.language);
+    assert.equal(candidateRow.sourceEdition, item.language);
+    assert.equal(candidateRow.pageTitle, item.pageTitle);
+    assert.equal(candidateRow.sourceEditionYear, item.edition);
+    assert.ok(candidateRow.firstPublicationYear <= 1930);
+    assert.ok(candidateRow.authorDeathYear <= 1955);
+    assert.equal(candidateRow.workEvidenceUrl, item.evidence);
+    assert.match(candidateRow.authorEvidenceUrl, /^https:\\/\\//u);
+    assert.equal(screenCandidateForTesting(candidateRow).eligibleForTestDownload, true);
+  }
 });

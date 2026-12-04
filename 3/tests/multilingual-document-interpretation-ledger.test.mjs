@@ -223,3 +223,37 @@ test("rejects annotation evidence that splits a UTF-16 surrogate pair",()=>{
  assert.equal(valid.counts.submissions,1);
  assert.equal(valid.tasks[0].status,"evidence-submitted-awaiting-review");
 });
+
+
+test("labels frame plus entity mentions as partial rather than fully integrated annotations",()=>{
+ const r=buildMultilingualDocumentInterpretationLedger(input());
+ assert.equal(r.propositions[0].annotationState,"frame-plus-entity-mentions");
+ assert.equal(r.propositions[0].annotationCoverage.entityMentions,true);
+ assert.equal(r.propositions[0].annotationCoverage.eventParticipants,false);
+});
+test("distinguishes a frame-only proposition from a proposition with event participants",()=>{
+ const x=input();
+ x.entities.propositionEntityLinks=[];x.entities.counts={mentions:0,entities:0,syntheticMentions:0,humanAuthoredMentions:0};
+ const bare=buildMultilingualDocumentInterpretationLedger(x);
+ assert.equal(bare.propositions[0].annotationState,"frame-only");
+ const y=input();
+ y.entities.propositionEntityLinks=[];y.entities.counts={mentions:0,entities:0,syntheticMentions:0,humanAuthoredMentions:0};
+ y.eventParticipants.links=[{eventId:"ev1",propositionId:"prop1",eventEvidence:ev(4,8),mentionEvidence:ev(0,3),annotationOrigins:["human-authored"]}];
+ y.eventParticipants.counts={links:1,syntheticLinks:0,humanAuthoredLinks:1};
+ const eventOnly=buildMultilingualDocumentInterpretationLedger(y);
+ assert.equal(eventOnly.propositions[0].annotationState,"frame-plus-event-participants");
+});
+test("classifies structural and multi-channel coverage without implying completeness",()=>{
+ const x=input();
+ x.entities.propositionEntityLinks=[];x.entities.counts={mentions:0,entities:0,syntheticMentions:0,humanAuthoredMentions:0};
+ x.propositionFrames.propositions[0].operatorCues=[{id:"cue1"}];
+ const structural=buildMultilingualDocumentInterpretationLedger(x);
+ assert.equal(structural.propositions[0].annotationState,"frame-plus-structural-channels");
+ const y=input();
+ y.eventParticipants.links=[{eventId:"ev1",propositionId:"prop1",eventEvidence:ev(4,8),mentionEvidence:ev(0,3),annotationOrigins:["human-authored"]}];
+ y.eventParticipants.counts={links:1,syntheticLinks:0,humanAuthoredLinks:1};
+ const mixed=buildMultilingualDocumentInterpretationLedger(y);
+ assert.equal(mixed.propositions[0].annotationState,"frame-plus-multiple-channels");
+ assert.ok(mixed.propositions[0].missingAnnotationChannels.includes("participant-concordances"));
+ assert.equal(mixed.coverage.fullyAnnotatedPropositions,0);
+});

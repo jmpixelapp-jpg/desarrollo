@@ -114,3 +114,11 @@ test("exige las ocho dimensiones estructuradas en cada revisión", () => {
   assert.equal(result.status, "blocked");
   assert.ok(result.reasons.includes("invalid-review-record"));
 });
+
+test("rechaza fechas ISO con días imposibles aunque Date.parse las normalice",()=>{
+ for(const reviewedAt of ["2026-02-31T13:00:00Z","2026-04-31T13:00:00Z","2026-13-01T13:00:00Z"]) {
+  const result=assessMultilingualLinguisticReviews(pair().map(row=>({...row,reviewedAt})));
+  assert.equal(result.status,"blocked");
+  assert.ok(result.reasons.includes("invalid-review-record"));
+ }
+});

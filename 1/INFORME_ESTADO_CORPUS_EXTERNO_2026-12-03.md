@@ -180,3 +180,17 @@ Inicio de la primera campaña autorizada por el propietario: se solicita ejecuta
 La ejecución GitHub Actions [47261738515](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47261738515) terminó en **success** después de incluir la nueva regresión de permiso. Pasaron type-check, build, toda la suite de pruebas y benchmarks. La prueba verifica el ID OWNER-AUTH-EXT-CORPUS-2026-12-02, los usos de entrenamiento autorizados, las restricciones de licencias, que Tatoeba conserva atribución CC BY y que el adaptador de pruebas CC0 no revoca el permiso global.
 
 La campaña de adquisición y entrenamiento Tatoeba CC0 + CC BY se inició con el workflow [47261480137](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47261480137). En el momento de esta actualización sigue ejecutándose el paso de adquisición/auditoría/entrenamiento; por eso aún no se cuentan perfiles ni cobertura entrenada. El job no publica corpus ni modelos como artefactos.
+
+### Resultado de la primera campaña de entrenamiento Tatoeba — 2026-12-04
+
+El workflow [47261480137](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47261480137) terminó en **success**. La secuencia ejecutó `npm test` (type-check, build, suite y benchmarks), adquisición Tatoeba, auditoría de calidad y entrenamiento del perfil estadístico Unicode de n-gramas. La ejecución no publicó corpus ni perfiles como artefactos; quedaron solo en RUNNER_TEMP, por lo que los archivos privados se eliminaron con el runner.
+
+**Cifras verificadas en el log:**
+- 30/30 idiomas pasaron por la etapa de adquisición; 0 errores de adquisición y 0 registros descartados por el filtro en el resumen por idioma.
+- 29.574 registros aceptados en total: 1.000 en 29 idiomas y 574 en Tamil (`ta`).
+- Se observaron 29 grupos de progreso de entrenamiento, cada uno con 1.000 registros; Tamil no alcanzó la cuota configurada y no aparece entre los perfiles entrenados.
+- Resultado correcto con brecha: **29/30 perfiles entrenados**; no declarar entrenamiento completo 30/30.
+- El flujo utilizó CC0 1.0 y CC BY 2.0 FR; los registros CC BY conservan autor/colaborador, URL de oración, URL de licencia y texto de atribución.
+- Tipo de recurso: perfil estadístico hash-only de n-gramas de caracteres. No es un LLM ni demuestra comprensión semántica, gramática completa o segmentación gold.
+
+La brecha de Tamil se puede cubrir con el paquete Common Voice 27.0 Tamil CC0-1.0 del catálogo oficial, una vez descargado desde Mozilla Data Collective, importado y auditado. El catálogo 27.0 contiene 27 locales CC0 verificados, incluidos los diez idiomas sin muestra elegible en la primera consulta Tatoeba CC0 (`ko, ur, tr, fa, id, vi, el, ro, th, ta`). La disponibilidad en catálogo no se cuenta como corpus adquirido: cada paquete debe tener recibo de importación y pasar auditoría/manifest/lector antes de entrar al entrenamiento.

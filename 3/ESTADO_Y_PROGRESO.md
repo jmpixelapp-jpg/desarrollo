@@ -1,3 +1,18 @@
+## 2026-12-04 — coherencia global: ciclos en dependencias narrativas explícitas
+
+- `NARRATIVE_GLOBAL_COHERENCE_AUDIT_VERSION = 0.2.0` añade la señal `dependency-cycle` para componentes fuertemente conexos formados únicamente por vínculos `depends-on` con estado `supported`.
+- El detector usa Kosaraju iterativo, sin recursión, con coste lineal en nodos y vínculos (`O(V + E)`). Emite un candidato por componente cíclico, conserva IDs y evidencia literal de los vínculos que forman el ciclo y excluye entradas ambiguas.
+- Se añadió una prueba para un ciclo de 1.200 observaciones, otra para ramas acíclicas conectadas y regresiones para enlaces ambiguos/cadenas acíclicas. La evidencia del candidato incluye los vínculos, no copia la evidencia completa de cada observación.
+- **Límite de interpretación:** un ciclo solo en anotaciones `depends-on` requiere revisión editorial; no demuestra un error narrativo ni causalidad. El módulo no vuelve a analizar el manuscrito, no infiere relaciones y no modifica el texto.
+
+### Validación CI del commit de código `b31adc174b326be364d5ec4a63bd73fae8034a47`
+
+- [Área 3 #47281861068](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47281861068): **success**, TypeScript y **2.587/2.587 pruebas**.
+- [Integración transversal #47281861041](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47281861041): **success**; Área 1 **2.005/2.005**, Área 2 **1.205/1.205**, Área 3 **2.587/2.587** y contratos/integración real **23/23**.
+- [Área 2→3 #47281861269](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47281861269): ejecución separada en curso al registrar este corte; no se declara finalizada aquí.
+
+**Gates sin cambios:** aceptación humana/gold permanece en **0/30 idiomas y 0/97 variantes**. Las pruebas de borradores originales/sintéticos demuestran rutas técnicas, no naturalidad nativa ni comprensión semántica validada. No se incorporó material externo para esta mejora.
+
 # Verificación CI — primer motor de señales narrativas (2026-12-01)
 
 - Area 3 Literary Analysis Quality: **SUCCESS**, workflow [46778793681](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46778793681), commit `6f0a120547c6f356c53a235b26f99195cb1eb36d`.

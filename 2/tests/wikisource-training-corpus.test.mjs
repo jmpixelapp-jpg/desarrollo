@@ -144,7 +144,10 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(record.text.includes("Navigation"), false);
   assert.equal(record.text.includes("Sidebar"), false);
   assert.equal(record.text.includes("javascript"), false);
-  assert.equal(record.attributionRequired, false);
+  assert.equal(record.license, "cc-by-sa-4.0");
+  assert.equal(record.attributionRequired, true);
+  assert.equal(record.wikisource.workLicense, "public-domain");
+  assert.equal(record.wikisource.transcriptionLicense, "cc-by-sa-4.0");
   assert.equal(report.privacy.sourceTextIncluded, false);
 });
 

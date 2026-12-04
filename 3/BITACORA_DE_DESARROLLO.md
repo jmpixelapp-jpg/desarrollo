@@ -1636,3 +1636,15 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Corrección importante: la cobertura 30/30 indicada en la nota anterior no era válida. La página indonesia localizada era un comentario moderno sobre `Hikayat Abdullah`; el scan de la obra original es Malay/Jawi y no un texto indonesio moderno verificado. El candidato rumano disponible usa una transcripción CC BY-SA, y el danés de Project Gutenberg requiere revisar términos/territorio y no es CC0. Se excluyen los tres.
 - Estado correcto: **27/30 idiomas con muestra fuente incorporada; 0/27 anotadas como gold; 3 idiomas pendientes (`id`, `ro`, `da`)**. Ninguna muestra se declara validación humana de la comprensión del motor.
 - Los cambios de código/datos requieren CI verde antes de declarar la auditoría técnica aprobada.
+
+
+## 2026-12-04 — adquisición, análisis completo y protocolo gold del corpus humano
+
+- Se incorporaron 27 textos fuente CC0, uno por idioma, con manifiesto de procedencia y estados de derechos/calidad separados. Cobertura material actual: **27/30**; faltan `id`, `ro`, `da`.
+- Se añadió auditor de integridad local y análisis completo con `understandMultilingualDocument`. El análisis de los 27 documentos terminó sin errores: 2.704.266 unidades UTF-16; 64.298 oraciones; 95.623 hipótesis de cláusula; 49.471 conectores candidatos; 10.886 negaciones; 2.093 modalidades; 26.606 formas verbales; 82.457 candidatos pronominales; 48.327 señales narrativas; 2.735 eventos candidatos; 98 temporales; 2.346 causales.
+- Integridad Unicode: 320 avisos, todos de controles de unión U+200C/U+200D; `bn` 84 (66 U+200C + 18 U+200D), `fa` 236 (U+200C). Cero sustitutos sin pareja, controles prohibidos, controles bidi y U+FFFD. No se eliminan: requieren revisión lingüística contextual.
+- Se registraron el informe completo por idioma y la guía de anotación independiente en `3/corpus/human/ANALISIS_INICIAL_2026-12-03.md` y `3/corpus/human/GUIA_ANOTACION_VALIDACION.md`.
+- Área 3 CI: **SUCCESS**, workflow [47260216316](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47260216316), **2.580/2.580**.
+- Área 2→3: **SUCCESS**, workflow [47260216358](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47260216358), Área 2 **1.262/1.262**, Área 3 **2.580/2.580**, integración **16/16**.
+- Integración transversal 1→2→3: no aprobada; la ejecución [47260216273](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47260216273) quedó cancelada. No inferir éxito transversal a partir de la compilación individual ni de la integración 2→3.
+- **Gold humano validado: 0.** Las fuentes son humanas; las anotaciones aún no tienen doble revisión independiente ni adjudicación. Los conteos del motor son candidatos, no aciertos.

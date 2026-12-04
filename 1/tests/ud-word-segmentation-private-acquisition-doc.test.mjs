@@ -14,12 +14,14 @@ const [catalogText, protocol, workflow] = await Promise.all([
 ]);
 const catalog = JSON.parse(catalogText);
 
+assert.equal(catalog.sources.length, 5);
+
 test("el protocolo privado UD coincide con las cuatro fuentes y variantes fijadas", () => {
   assert.equal(catalog.schemaVersion, "ud-word-segmentation-source-catalog/1.0.0");
   assert.equal(catalog.purpose, "external-training-only");
   assert.deepEqual(
     catalog.sources.map(source => [source.languageBase, source.variantTag]),
-    [["zh", "zh-Hant"], ["ja", "ja-JP"], ["vi", "vi-VN"], ["th", "th-TH"]]
+    [["zh", "zh-Hant"], ["zh", "zh-Hans"], ["ja", "ja-JP"], ["vi", "vi-VN"], ["th", "th-TH"]]
   );
   assert.ok(catalog.sources.every(source => source.license === "CC BY-SA 4.0"));
   assert.ok(catalog.sources.every(source => /^[a-f0-9]{40}$/u.test(source.repositoryCommit)));

@@ -131,6 +131,25 @@ test("retains both competing senses and proposes the contextually matching candi
   }
 });
 
+test("retains ambiguity when one sentence contains discriminative context for two competing senses", async () => {
+  const rows = await loadRows(POLYSEMY_PATH);
+  const pair = rows.filter(item => item.languageCode === "en");
+  const target = "Mira opened the side door before dawn and opened the meeting with a brief welcome.";
+  const report = analyzeMultilingualContextualLexicalSenses({
+    snapshot: snapshot("en", target, "polysemy-competing-context"),
+    polysemyDrafts: pair
+  });
+  assert.equal(report.polysemyGroups.length, 2);
+  for (const group of report.polysemyGroups) {
+    assert.equal(group.selectionStatus, "ambiguous-contextual-sense");
+    assert.equal(group.preferredSenseId, null);
+    assert.deepEqual(group.candidates.map(item => item.senseId).sort(),
+      ["institutional-commencement", "physical-opening"]);
+    assert.ok(group.candidates.every(item => item.status === "ambiguous"));
+    assert.ok(group.candidates.every(item => item.normalizedContextScore === 1));
+  }
+});
+
 test("abstains instead of guessing when the context lacks discriminative evidence", async () => {
   const rows = await loadRows(POLYSEMY_PATH);
   const pair = rows.filter(item => item.languageCode === "en");

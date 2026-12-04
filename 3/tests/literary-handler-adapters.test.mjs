@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createLiteraryOperationExecutor,
-  createSnapshotLiteraryHandlerRegistry
+  createSnapshotLiteraryHandlerRegistry,
+  getSnapshotLiteraryHandlerCoverage,
+  LITERARY_OPERATION_IDS
 } from "../dist/index.js";
 
 const request = (overrides = {}) => ({

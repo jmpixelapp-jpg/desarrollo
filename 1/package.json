@@ -168,7 +168,8 @@
     "verify:ud-word-segmentation-profiles": "npm run build && node --test tests/read-conllu-word-segmentation-corpus.test.mjs tests/ud-word-segmentation-catalog.test.mjs tests/prepare-ud-word-segmentation-profiles.test.mjs",
     "import:common-voice-archive": "node scripts/extract-common-voice-train-from-archive.mjs",
     "verify:common-voice-archive": "node --test tests/common-voice-archive-pax-path.test.mjs tests/common-voice-archive-train-extraction.test.mjs",
-    "verify:common-voice-archive-and-import": "npm run verify:common-voice-archive && npm run verify:common-voice-import"
+    "verify:common-voice-archive-and-import": "npm run verify:common-voice-archive && npm run verify:common-voice-import",
+    "verify:runtime-30": "npm run build && node --test tests/runtime-30-integration.test.mjs tests/runtime-30-punctuation-integration.test.mjs tests/language-document-runtime.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

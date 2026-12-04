@@ -1,3 +1,13 @@
+## DATA-154.1 — corrección de validación y control de frecuencia Wikisource (4 de diciembre de 2026)
+
+- La primera ejecución real probó que la suite técnica pasa, pero no admitió páginas: faltaba separar los campos de metadatos y el servicio devolvió HTTP 429 tras demasiadas peticiones cercanas.
+- `validatePageMetadata()` ahora informa qué propiedad falta o no cumple: ID/título, objeto `latest`, ID/timestamp de revisión o URL/título de licencia no admitida. No se relaja la allowlist.
+- `fetchWikisourceWithRetry()` añade un intervalo compartido de 2.000 ms entre TODAS las peticiones, respeta `Retry-After` y reintenta HTTP 429/503 con backoff acotado (hasta 3 intentos).
+- El workflow DATA-154 fija `--request-delay-ms 2000 --max-retries 3`. Tests incorporan reintento 429 e intervalo compartido, además de la normalización CC BY-SA.
+- Estado: ejecución real anterior: 0 páginas admitidas; no contar el manifiesto como cobertura. Nueva CI debe confirmar el nuevo resultado antes de sumar adquisiciones. Todo sigue limitado a pruebas temporales; sin efecto en DATA-30, entrenamiento, runtime o gates.
+- Ficha: `docs/DATA_154_WIKISOURCE_TEST_ONLY_ACQUISITION_30_LANGUAGES.md`.
+
+---
 ## DATA-154 — adquisición Wikisource real solo para pruebas aisladas (4 de diciembre de 2026)
 
 - Implementación: `scripts/prepare-wikisource-test-corpus.mjs`; manifiesto: `data/external-training-sources/wikisource-test-candidates-30.json`; comando: `npm run prepare:wikisource-test-corpus -- --dataset-version 2026-12-04`.

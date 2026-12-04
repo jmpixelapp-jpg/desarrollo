@@ -1766,3 +1766,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 
 - Área 3 [workflow #47297314102](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47297314102): **SUCCESS**; type-check y build aprobados; suite completa **2.607/2.607 pruebas**, 0 fallos. Incluye la regresión de 1.200 oraciones independientes.
 - Esta validación corresponde al commit de implementación y prueba `b0699eee`; las modificaciones documentales posteriores tienen su propia ejecución de CI pendiente.
+
+## 2026-12-04 — procedencia auditable en la fusión del contexto pronominal
+
+- **Brecha:** la fusión de continuidad, acontecimientos y diálogo emitía coincidencias booleanas pero perdía evidencia e identificadores de origen necesarios para revisar la interpretación.
+- **Cambio:** cada resultado conserva pronombre/rol/span exacto; cada candidato conserva forma y span exacto, recurrencia documental, IDs de eventos y IDs de utterances solo cuando corresponden a ese candidato.
+- **Regresión:** comprueba procedencia y que los IDs contextuales no se filtren a candidatos sin coincidencia.
+- **Límites:** convergencia sigue siendo acuerdo contextual, no correferencia; fuentes upstream no quedan verificadas; estado no confirmado.
+- **CI:** pendiente.
+- **Contrato:** `docs/PROCEDENCIA_FUSION_CONTEXTO_PRONOMINAL.md`.

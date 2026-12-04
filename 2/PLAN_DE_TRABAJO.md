@@ -1,3 +1,14 @@
+# DATA-154.1 — diagnóstico de metadatos y control de frecuencia Wikisource (4 de diciembre de 2026)
+
+**Estado:** corrección de código y regresiones añadidas en PR #322; CI de nueva revisión pendiente.
+
+- La suite previa aprobó 1.267/1.267, pero la descarga real rechazó todo porque la comprobación agrupada de metadatos no decía qué campo fallaba; a partir de diez páginas también apareció HTTP 429.
+- Se separó la validación de `id`, `title`, `latest.id`, `latest.timestamp` y `license.url/title` para identificar el bloqueo con precisión.
+- Se añadió un limitador compartido entre endpoints/páginas, `Retry-After` y backoff exponencial con 3 reintentos para HTTP 429/503.
+- La ejecución del workflow usa 2.000 ms entre peticiones. Los textos quedan privados y los informes agregados no exponen contenido.
+- No contabilizar ningún candidato hasta que el workflow confirme página y revisión reales, licencia admitida, extracción y observador. Cero impacto en DATA-30, gates, entrenamiento o runtime.
+
+---
 # DATA-154 — adquisición Wikisource privada para pruebas (4 de diciembre de 2026)
 
 **Estado:** implementación propuesta en rama basada en main; validación CI y primera descarga real pendientes.

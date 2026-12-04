@@ -109,3 +109,16 @@ Los indicadores de las distintas filas no se suman. La retención temporal no co
 - `1/data/external-corpus/language-source-signals-2026-12-03.json`: métricas resumidas y referencias de las ejecuciones anteriores.
 - `.github/workflows/area-1-runtime-and-corpus.yml`: pasos automatizados y condiciones de aceptación de las ejecuciones privadas.
 - `1/LIVE_CORPUS_4000_EXECUTION_PROTOCOL.md`: protocolo de ejecución ampliada.
+
+
+---
+
+## Addendum — activación del corpus real exclusivamente para pruebas (2026-12-03)
+
+Se estableció una vía nueva e independiente, runtime-30-external-test-record/1.0.0, para material real de Tatoeba bajo CC0 1.0. No reutiliza el formato histórico model-training-only. Cada oración debe superar la licencia exacta del API, revisión básica de contacto, coincidencia de idioma e integridad; después se procesa con la API pública processLanguageDocument.
+
+La ejecución nueva exige cobertura 30/30 para declararse completa, conserva los textos únicamente en una carpeta privada temporal y reporta conteos, estados del runtime y hashes. No crea modelos, perfiles, embeddings ni artefactos con contenido. No se sube corpus a GitHub Actions.
+
+Los resultados históricos mixtos (115.414 registros, incluidos 49.617 CC BY 2.0 FR) y las fuentes UD CC BY-SA 4.0 quedan fuera de esta autorización. No se reinterpretan como corpus CC0 de pruebas.
+
+La política normativa es [EXTERNAL_TEST_CORPUS_POLICY.md](docs/EXTERNAL_TEST_CORPUS_POLICY.md); el ejecutor es scripts/acquire-cc0-test-corpus.mjs; la validación unitaria está en tests/cc0-test-corpus.test.mjs; el lanzador de Windows ADQUIRIR_30_IDIOMAS.bat ahora invoca solo esta ruta.

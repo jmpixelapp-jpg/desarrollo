@@ -1,3 +1,10 @@
+## 2026-12-04 — COMPRENSIÓN-30: preservar estructura comunicativa en expedientes de evento
+
+- La síntesis de acontecimientos ahora conserva por turno el ID de hablante y destinatario, timeline, tipo de intervención (pregunta/respuesta/declaración/etc.), estado de localización, estado de fuente, resolución no confirmada y evidencia textual.
+- Se mantiene la lista compacta de turnos inequívocamente localizados y la lista separada de turnos ambiguos; el nuevo detalle no convierte candidatos en hechos confirmados.
+- Prueba ampliada: comprueba que pregunta/respuesta, hablante/destinatario y ambigüedad llegan íntegros al expediente.
+- Sin corpus externo, dependencias ni cambios fuera de `3/`. CI pendiente.
+
 ## 2026-12-04 — resultado CI: expedientes con entidades coocurrentes
 
 - [x] Área 3 CI #47443302779 terminó `success` sobre el commit de pruebas `2235a6691febb190b1c2786217e7c61bd903c2f6`.

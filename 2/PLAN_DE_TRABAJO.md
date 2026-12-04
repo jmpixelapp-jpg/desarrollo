@@ -9,6 +9,14 @@
 
 ---
 
+## DATA-163 — triage de los 11 idiomas ausentes en DATA-154
+
+- Se descargó y examinó el informe agregado real del run #47261903682: zh falló por texto extraído bajo el mínimo; nl/he/ta por timeout; ru/hi/ur/tr/fa/id/th siguen bloqueados por evidencia de fuente/derechos. Se conservan por separado causas técnicas y bloqueos de admisión.
+- Hallazgos de investigación: candidatos alternativos con texto fechado para zh (阿Q正传, 1921), ur (آب حیات, 1880/1888), th (compilación 1917), hi (obra Bharatendu), he (poema 1902) y ta (poesía Bharati en escaneo declarado PD). Ninguno se suma al conteo hasta verificar edición, licencia de transcripción y extracción. Se descartaron para uso inmediato ediciones rusas tardías, el Golestán persa 1937 con derechos reservados y el texto Malay/Jawi como sustituto automático de indonesio.
+- Ficha: [DATA-163 — triage de idiomas ausentes](docs/DATA_163_DATA154_MISSING_LANGUAGE_TRIAGE_2026-12-04.md).
+- Próximo trabajo: corregir título zh, reintentar timeouts con límites, evaluar ediciones concretas ur/th/hi/he/ta, y mantener bloqueados ru/fa/id/tr hasta resolver sus requisitos.
+
+---
 ## DATA-153 — Tatoeba CC0 auxiliar, ejecución real
 
 - Workflow #47256618418 terminó `success`; descargó el export oficial CC0, admitió 86.952 documentos de 20/30 idiomas y rechazó 475.361 por idioma fuera del catálogo, posible correo/teléfono o texto demasiado corto.

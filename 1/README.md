@@ -1,5 +1,7 @@
 # RUNTIME-30 0.6.9 — motor documental Unicode y estado multilingüe — 3 de diciembre de 2026
 
+> **Descarga automática Common Voice:** también se puede descargar e importar desde Mozilla Data Collective con una clave API local en `MDC_API_KEY`: `npm run download:import:common-voice --prefix 1 -- --output-root=RUTA_PRIVADA --languages=ta --max-archive-gib=20`. Primero debes aceptar los términos y permisos en el portal. La clave y las URLs firmadas nunca se guardan ni se imprimen. Guía: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md).
+
 > **Permiso permanente de corpus externo:** la autorización global para adquisición, auditoría, entrenamiento y evaluación está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). El entrenamiento Tatoeba está activo con CC0 y CC BY con atribución; Common Voice 27.0 CC0 se importa desde paquetes locales verificados con `scripts/import-common-voice-archives.mjs`. El lanzador [ENTRENAR_30_IDIOMAS.bat](ENTRENAR_30_IDIOMAS.bat) puede incorporar los paquetes locales de los diez idiomas con menos muestras Tatoeba y entrenar con un manifiesto combinado. El adaptador [ADQUIRIR_30_IDIOMAS.bat](ADQUIRIR_30_IDIOMAS.bat) sigue siendo solo pruebas CC0 en memoria.
 
 

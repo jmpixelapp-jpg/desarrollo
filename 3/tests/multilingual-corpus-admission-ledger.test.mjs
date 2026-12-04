@@ -75,6 +75,25 @@ test("exige que la autoridad sea distinta y los prerrequisitos estén confirmado
   assert.equal(report.status, "ledger-invalid");
   assert.ok(report.findings.some(x => x.code === "authorizer-must-be-distinct-from-author-and-reviewers"));
 });
+test("exige autor y al menos dos revisores distintos, válidos e independientes", async t => {
+  const cases = [
+    { name: "autor ausente", mutate: p => { delete p.authorReference; }, code: "admission-evidence-references-required" },
+    { name: "sin revisores", mutate: p => { p.reviewerReferences = []; }, code: "reviewer-references-must-be-two-distinct-valid-identities" },
+    { name: "un revisor", mutate: p => { p.reviewerReferences = ["reviewer:001"]; }, code: "reviewer-references-must-be-two-distinct-valid-identities" },
+    { name: "revisor duplicado", mutate: p => { p.reviewerReferences = ["reviewer:001", "reviewer:001"]; }, code: "reviewer-references-must-be-two-distinct-valid-identities" },
+    { name: "revisor igual al autor", mutate: p => { p.reviewerReferences = ["author:001", "reviewer:002"]; }, code: "reviewer-references-must-be-two-distinct-valid-identities" },
+    { name: "referencia inválida", mutate: p => { p.reviewerReferences = ["reviewer:001", ""]; }, code: "reviewer-references-must-be-two-distinct-valid-identities" }
+  ];
+  for (const scenario of cases) {
+    const row = admission();
+    scenario.mutate(row.payload);
+    row.eventHash = computeAdmissionLedgerEventHash(row);
+    const report = await audit(t, [row]);
+    assert.equal(report.status, "ledger-invalid", scenario.name);
+    assert.ok(report.findings.some(x => x.code === scenario.code), scenario.name);
+  }
+});
+
 test("ledger vacío es válido pero no acredita corpus", async t => {
   const report = await audit(t, []);
   assert.equal(report.status, "ledger-chain-valid");

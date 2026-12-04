@@ -1818,3 +1818,5 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - La cobertura por canal y los canales pendientes permanecen como detalle autoritativo; no se generan anotaciones ni roles.
 - Diseño: `docs/ESTADOS_COBERTURA_LEDGER_PROPOSICIONAL.md`.
 - CI para commit de prueba `5480ed9e85c208f69c931131ea699c5e376f6b7c`: todavía no se ha devuelto una ejecución; validación pendiente.
+
+- Primera CI de la corrección detectó un error de orden de declaración TypeScript en `annotationCoverage`; se reordenó el cálculo en `8b38ec7869755d9e44082f2c0c0ea7b2cacee590`. La nueva validación está pendiente.

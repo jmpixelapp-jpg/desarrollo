@@ -1,5 +1,5 @@
 /**
- * Generated Unicode 18.0.0 General_Category and White_Space ranges.
+ * Generated Unicode 18.0.0 General_Category, White_Space and Bidi_Control ranges.
  * Sources: UnicodeData.txt and PropList.txt under data/reference/ucd/18.0.0.
  * Generator: scripts/generate-unicode-text-property-data.mjs.
  */

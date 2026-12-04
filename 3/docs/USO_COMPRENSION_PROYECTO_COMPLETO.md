@@ -137,3 +137,12 @@ Los enlaces se clasifican como válidos, ambiguos, no encontrados, con línea te
 Si se proporcionan simultáneamente `dialogueEvents` y `characterKnowledgeContext.knowledgeEvents`, el orquestador ejecuta `alignNarrativeDialogueWithKnowledge`. La comparación exige un `informationId` explícito en una respuesta o revelación, el mismo `knowledgeId` en un evento independiente de adquisición y coincidencia del destinatario con el personaje cuya adquisición se anotó.
 
 El informe distingue adquisición posterior compatible, adquisición anterior, cronología o fuente incompatibles, evidencia ambigua, múltiples adquisiciones y ausencia de adquisición anotada. La compatibilidad temporal no demuestra que el diálogo causara la adquisición, ni que el personaje comprendiera, aceptara o recordara la información. Preguntas, secretos, negaciones y correcciones no se convierten automáticamente en transferencias.
+
+
+## Relecturas retrospectivas de acontecimientos
+
+La opción `interpretationRevisions` de `understandMultilingualProject` permite suministrar anotaciones explícitas de cómo una interpretación posterior recontextualiza, corrige, aclara, confirma o contradice una lectura anterior de un acontecimiento. Cada revisión identifica `interpretationId`, `targetEventId`, `priorInterpretationId`, tipo de relación, orden cronológico declarado, estado y evidencia textual exacta.
+
+El informe comprueba que el acontecimiento objetivo exista en el contexto de obra, que la interpretación previa esté incluida y apunte al mismo acontecimiento, que la evidencia corresponda a los snapshots y que el orden declarado sea posterior. Las anotaciones de contradicción quedan para revisión humana. No se deduce contradicción por similitud o diferencia léxica, ni se decide automáticamente cuál lectura es verdadera.
+
+Ejemplo conceptual: un capítulo presenta una puerta abierta; un capítulo posterior aporta una revelación que cambia la lectura de ese mismo acontecimiento. El sistema conserva ambos pasajes y su enlace explícito sin reescribir el acontecimiento original ni inferir quién lo causó.

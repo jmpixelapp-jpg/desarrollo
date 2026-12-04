@@ -1,3 +1,15 @@
+## CORRECCIÓN VIGENTE DEL PROPIETARIO — REFERENCIA Y DESARROLLO INDEPENDIENTE (2026-12-04)
+
+Esta instrucción **sustituye y revoca cualquier autorización anterior más amplia** que pudiera interpretarse como permiso para incorporar material de terceros al producto o entrenar modelos con él.
+
+El propietario permite consultar material de terceros, incluido material protegido por derechos de autor, **únicamente como referencia lícita para estudiar y desarrollar de manera independiente recursos y contenido originales del proyecto**. No se autoriza copiar, reproducir, traducir, adaptar, redistribuir, publicar ni incluir obras, corpus, diccionarios, traducciones, transcripciones, anotaciones, modelos/pesos o recursos derivados de terceros en el producto, sus paquetes o sus datasets. Tampoco se autoriza utilizarlos para entrenar o ajustar modelos del proyecto. Esta autorización no sustituye permisos de titulares ni excepciones legales aplicables.
+
+Se pueden estudiar características generales no protegibles (patrones lingüísticos, reglas, estructuras gramaticales, frecuencias agregadas y técnicas) e implementarlas con código propio y contenido redactado desde cero, sin reproducir expresión protegida ni conjuntos sustanciales de las fuentes. Una paráfrasis, traducción, embedding o transformación no elimina automáticamente derechos de autor. Mantener procedencia y notas de auditoría.
+
+**CC0 y dominio público verificado:** no quedan automáticamente autorizados para incorporación o entrenamiento; requieren aprobación específica documentada para el recurso y la operación concreta. Código, bibliotecas, runtimes y servicios de terceros conservan sus licencias propias. No volver a pedir autorización general para consulta lícita como referencia y desarrollo independiente; sí bloquear cualquier incorporación/entrenamiento que no tenga aprobación específica documentada.
+
+---
+
 # Desarrollo — Motor Literario y creador de mundos
 
 **Entrega objetivo:** 3 de diciembre de 2026.
@@ -44,3 +56,6 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 - Documentación acompaña el trabajo; no sustituye implementación.
 
 Consulta la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) y el [sprint de entrega](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).
+
+
+**Regla vigente:** la documentación histórica sobre incorporación/entrenamiento externo queda supersedida. El material de terceros solo sirve como referencia lícita para desarrollo independiente, sin copia, incorporación ni entrenamiento. CC0/dominio público requieren aprobación específica documentada.

@@ -278,13 +278,18 @@ function requireSha256(value: unknown, label: string): string {
 
 function requireUtcDate(value: unknown, label: string): string {
   const date = requireString(value, label, 40);
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u.test(date) ||
-      !Number.isFinite(Date.parse(date))) {
+  const match = /^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})(?:\\.(\\d{1,3}))?Z$/u.exec(date);
+  if (!match) {
     throw new TypeError(label + " debe ser una fecha ISO 8601 UTC terminada en Z.");
+  }
+  const timestamp = Date.parse(date);
+  const canonical = Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null;
+  const expected = match[1] + "." + (match[2] ?? "").padEnd(3, "0") + "Z";
+  if (canonical !== expected) {
+    throw new TypeError(label + " debe representar una fecha y hora UTC reales, sin normalización de calendario.");
   }
   return date;
 }
-
 function requireLanguage(value: unknown, label: string): NarrativeLanguageCode {
   if (typeof value !== "string" || !LANGUAGE_CODES.includes(value as NarrativeLanguageCode)) {
     throw new TypeError(label + " no pertenece al catálogo canónico de 30 idiomas.");

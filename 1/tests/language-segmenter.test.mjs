@@ -861,7 +861,7 @@ test("sin léxico aprobado, vietnamita conserva sílabas como other y devuelve p
     const text = "Tôi là sinh viên.";
     const result = segmentLanguageText(base({ text, languageTag: "vi-VN" }));
     assert.equal(result.status, "partial");
-    assert.equal(result.engineVersion, "0.4.11");
+    assert.equal(result.engineVersion, "0.4.12");
     assert.equal(result.segmenter, "project-owned");
     assert.equal(result.segments.some(piece => piece.kind === "word"), false);
     assert.ok(result.segments.some(piece => piece.kind === "other"));

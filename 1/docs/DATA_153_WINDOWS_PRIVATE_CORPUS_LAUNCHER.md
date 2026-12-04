@@ -186,3 +186,24 @@ La CI Windows comprueba el orden de instalación, preflight de reutilización, r
 Workflow Windows [#47255434451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47255434451), commit probado `3fbf38a1c39f0d617ab90db62cb54583ad14a3d3`: **success**. La nueva prueba ejecutó `REINTENTAR_UD_30_IDIOMAS.bat` con npm simulado y comprobó las cuatro llamadas esperadas: instalación, preflight Tatoeba de solo lectura, pipeline con `--reuse-existing-tatoeba` y adquisición UD train-only. También verificó que el OutputRoot con espacios y las rutas `source\\` / `profiles\\` se conservaran.
 
 La prueba no descargó datos reales. Acredita el comportamiento del lanzador; la persistencia real sigue dependiendo de ejecutarlo en el PC del propietario.
+
+
+## DATA-182 — comprobar Tatoeba local sin volver a descargar ni entrenar
+
+Para verificar una adquisición Tatoeba ya guardada en el equipo, abre la carpeta `1` y ejecuta:
+
+```text
+VERIFICAR_TATOEBA_30.bat
+```
+
+Usa `%USERPROFILE%\\MotorLiterario-Corpus`, salvo que `MOTOR_LITERARIO_CORPUS_ROOT` apunte a otra carpeta. Instala o comprueba dependencias npm dentro de `1`, y después invoca exclusivamente:
+
+```text
+--reuse-existing-tatoeba --preflight-reuse-only
+```
+
+El preflight exige que el corpus esté completo y pase la auditoría, manifiesto, conteos y SHA-256. No crea carpetas, no escribe manifiestos/perfiles, no modifica JSONL, no adquiere Tatoeba por red y no entrena. La instalación de dependencias npm sí puede actualizar `1/node_modules`; esa operación no modifica el corpus privado.
+
+El resultado correcto debe declarar `reuse-preflight-passed`, `corpusFilesModified: false` y `outputDirectoriesCreated: false`. Un error significa que la adquisición no está completa o que los archivos no pasan integridad; no borres ni reemplaces los originales antes de revisar el mensaje.
+
+La CI Windows prueba el forwarding del iniciador con npm simulado. Esa comprobación no tiene corpus local y no demuestra persistencia del propietario.

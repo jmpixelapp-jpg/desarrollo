@@ -135,6 +135,15 @@ test("segmenta palabras y oraciones bloque a bloque con locale declarado", () =>
         segmentsForBlock(result, block.nodeId).map(piece => piece.text).join(""),
         document.text.slice(block.startUtf16, block.endUtf16)
       );
+      if (granularity === "word") {
+        assert.ok(block.lexicalCoverage, block.nodeId + ": lexical metrics are propagated");
+        assert.equal(block.lexicalCoverage.strategy, "orthographic-candidate");
+        assert.equal(block.lexicalCoverage.status, "candidate-only");
+        assert.ok(block.lexicalCoverage.wordCandidateCount > 0);
+        assert.equal(block.lexicalCoverage.unclassifiedLexicalRunCount, 0);
+      } else {
+        assert.equal(block.lexicalCoverage, undefined);
+      }
     }
   }
 });

@@ -1,8 +1,10 @@
-# RUNTIME-30 0.6.2 — léxico aprobado sin distinción de mayúsculas — 3 de diciembre de 2026
+# RUNTIME-30 0.6.2 — estado actualizado del motor Unicode — 3 de diciembre de 2026
 
-El segmentador 0.4.4 compara lemas aprobados mediante minúsculas específicas del idioma, incluida la ortografía turca y la equivalencia de sigma griega. Rechaza duplicados que sólo difieren por mayúsculas, mantiene la grafía de origen y offsets UTF-16, y añade pruebas para chino/japonés/tailandés/vietnamita sin ICU y un documento mixto de cinco variantes. El perfil n-grama también prueba su respuesta técnica con cobertura sintética de los 30 idiomas; el resultado sigue en und y no es detección.
+El segmentador de palabras actual (motor 0.4.7) genera claves léxicas mediante **Unicode Full Case Folding 18.0.0 propio del proyecto**, después de normalización canónica NFC. Aplica los mapeos Turkic específicos a turco (tr) y mantiene intactos el texto fuente, la grafía original y los offsets UTF-16. La comparación léxica ya no depende de toLocaleLowerCase, ICU ni CLDR del host.
 
-La comparación usa toLocaleLowerCase, no el plegado completo Unicode CaseFolding (por ejemplo, no equipara necesariamente ß y ss), y puede variar con ICU/CLDR del host. No se afirma paridad entre Node, navegador, Android WebView y Electron.
+Las regresiones verifican la equivalencia de ß y ss en ambas direcciones, expansiones de ligaduras, equivalencia canónica, I/ı e İ/i en turco, sigma griega, rechazo de lemas duplicados y muestras con léxico de prueba para los 30 idiomas sin Intl.Segmenter. Esas muestras sintéticas comprueban la ruta técnica, **no** equivalen a vocabularios completos, gold lingüístico ni aceptación por hablantes nativos.
+
+El perfil n-grama aporta evidencia ortográfica opcional y verificable; no asigna idioma ni demuestra comprensión semántica. Cuando no hay evidencia suficiente, la etiqueta se conserva como und. La cobertura funcional de estas rutas tampoco certifica por sí sola paridad de toda la aplicación entre Node, navegador, Android WebView y Electron; esa matriz debe pasar sus pruebas específicas.
 
 Área 1 [workflow #47201617927](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47201617927): **2.097/2.097 pruebas PASS**, type-check/build, auditoría de paquetes, muestras y preflight: success. Integración [workflow #47201618145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47201618145): Área 1 **2.097/2.097**, Área 2 **1.167/1.167**, Área 3 **2.453/2.453**, integración real **23/23**; total **5.740/5.740 PASS**, cero fallos. Los pasos live de adquisición Tatoeba/Common Voice se omitieron; no se incorporaron corpus ni se entrenaron modelos nuevos.
 

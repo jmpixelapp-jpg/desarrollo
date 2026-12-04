@@ -67,18 +67,18 @@ jobs:
 
       - name: Prepare the private original-source intake workspace (30 languages / 97 tags / 194 slots)
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
-        run: npm run prepare:original-intake --prefix 2 -- --workspace 2/.private-source-intake
+        run: npm run prepare:original-intake --prefix 2 -- --workspace .private-source-intake
 
       - name: Audit source-intake availability, integrity and pending review state
         id: original_intake
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: |
           set +e
-          npm run audit:original-intake --prefix 2 -- --project-id motor-literario --workspace 2/.private-source-intake --output "$RUNNER_TEMP/area2-original-source-intake.json" > "$RUNNER_TEMP/area2-original-source-intake-cli.json"
+          npm run audit:original-intake --prefix 2 -- --project-id motor-literario --workspace .private-source-intake --output "$RUNNER_TEMP/area2-original-source-intake.json" > "$RUNNER_TEMP/area2-original-source-intake-cli.json"
           audit_code=$?
           set -e
           cat "$RUNNER_TEMP/area2-original-source-intake-cli.json"
-          if [ "$audit_code" -eq 2 ] || [ "$audit_code" -gt 4 ]; then
+          if [ "$audit_code" -ne 0 ] && [ "$audit_code" -ne 3 ] && [ "$audit_code" -ne 4 ]; then
             echo "Original-source intake has an integrity or execution blocker (exit $audit_code)." >&2
             exit "$audit_code"
           fi
@@ -87,7 +87,7 @@ jobs:
       - name: Audit original-written corpus quality and same-language near-duplicates
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: |
-          npm run audit:original-writing-quality --prefix 2 -- --write-report --report "$RUNNER_TEMP/area2-original-writing-quality.json" > "$RUNNER_TEMP/area2-original-writing-quality-cli.json"
+          node 2/scripts/audit-original-written-quality.mjs --write-report --report "$RUNNER_TEMP/area2-original-writing-quality.json" > "$RUNNER_TEMP/area2-original-writing-quality-cli.json"
           node --input-type=module - "$RUNNER_TEMP/area2-original-writing-quality-cli.json" <<'NODE'
           import { readFileSync } from "node:fs";
           const report = JSON.parse(readFileSync(process.argv[2], "utf8"));

@@ -15,3 +15,9 @@
 No se crea escritura humana, autoría, revisión, licencia, firma, permiso ni texto Gold. No se modifican paquetes de Área 1, no se mezclan externos con DATA-30 y no se habilita interpretación. Los informes de diagnóstico excluyen contenido fuente e identificadores documentales.
 
 G-DATA-30 y G-EXTRACT-30 permanecen abiertos hasta que se reciban obras propias en cada objetivo y se verifiquen las revisiones correspondientes.
+
+## DATA-147.1 — corrección de ejecución y resultado del primer diagnóstico
+
+La primera ejecución de DATA-147 (workflow 47245624290) confirmó el intake: workspace de 30 idiomas/97 tags/194 slots, 0 documentos recibidos, 194 no recibidos, 0 slots bloqueados y 0 conflictos de identidad/texto. El solapamiento DATA-134 devolvió correctamente el estado no ejecutado por falta de corpus privado preparado; no se interpreta como “sin coincidencias”.
+
+El primer job falló al resumir DATA-119 porque el wrapper de npm añadió su banner al JSON y el parser intentó leer el log completo. El proceso auditor había escrito su informe; el error fue únicamente del resumen en CI. Se cambia a invocación directa con Node y salida JSON limpia. También se corrige la ruta relativa del workspace a .private-source-intake (el directorio de trabajo de npm --prefix 2 ya es 2/) y el wrapper falla ante cualquier código de salida que no sea 0/3/4, sin ocultar errores internos.

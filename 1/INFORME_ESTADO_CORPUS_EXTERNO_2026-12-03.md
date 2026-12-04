@@ -122,3 +122,18 @@ La ejecución nueva exige cobertura 30/30 para declararse completa, conserva los
 Los resultados históricos mixtos (115.414 registros, incluidos 49.617 CC BY 2.0 FR) y las fuentes UD CC BY-SA 4.0 quedan fuera de esta autorización. No se reinterpretan como corpus CC0 de pruebas.
 
 La política normativa es [EXTERNAL_TEST_CORPUS_POLICY.md](docs/EXTERNAL_TEST_CORPUS_POLICY.md); el ejecutor es scripts/acquire-cc0-test-corpus.mjs; la validación unitaria está en tests/cc0-test-corpus.test.mjs; el lanzador de Windows ADQUIRIR_30_IDIOMAS.bat ahora invoca solo esta ruta.
+
+### Retirada de rutas de importación externas para entrenamiento — 2026-12-03
+
+Se ampliaron los bloqueos para impedir que una ejecución manual accidental contradiga la autorización de pruebas:
+
+- La adquisición Tatoeba histórica con lista mixta de licencias no puede ejecutarse como CLI.
+- La preparación externa para entrenamiento y el entrenamiento de perfiles estadísticos no pueden iniciarse desde sus CLI.
+- El importador de transcripciones Common Voice, el importador por lotes y el extractor de archivos quedan en modo informativo (--help); el resto de argumentos devuelve código 2 sin importar ni escribir datos.
+- El lanzador PowerShell antiguo y el reintento UD están retirados.
+- Se desactivaron los workflows de Área 2 de entrenamiento con CC0 y la validación del lanzador Windows de entrenamiento; las rutas live antiguas de adquisición mixta, CC BY-SA o preparación/entrenamiento quedaron con condición if: false.
+- El preflight heredado que solo verifica manifiestos y hashes permanece disponible en modo lectura; no descarga, consume ni prepara corpus.
+
+Los imports y funciones de los módulos continúan disponibles para sus suites de pruebas con fixtures sintéticos. Esto no equivale a autorización para importar corpus real. El nuevo flujo CC0 de RUNTIME-30 tampoco persiste el texto descargado: solo registra procedencia, SHA-256 y métricas.
+
+**Estado de verificación:** la primera ejecución de CI detectó dos expectativas obsoletas en pruebas que aún esperaban la CLI Tatoeba --dry-run y el disparador live UD. Se actualizaron para verificar el bloqueo de la ruta antigua. La siguiente ejecución completa determinará si la suite queda verde; hasta que termine, no se declara validación final ni adquisición 30/30.

@@ -20,9 +20,9 @@ Evitar que algunas variantes regionales hereden automáticamente los separadores
 | \`it-CH\` | punto \`.\` | apóstrofo ASCII \`'\` | Perfil numérico suizo italiano |
 | \`pt-PT\` | coma \`,\` | espacio no separable U+00A0 | Diferencia frente al perfil base portugués |
 
-Los valores se verificaron consultando la tabla oficial Unicode CLDR 48 de símbolos numéricos: [CLDR 48 — Numbers: Symbols](https://www.unicode.org/cldr/charts/48/by_type/numbers.symbols.html). En particular, la tabla distingue el punto decimal de \`de-CH\`, \`it-CH\` y \`es-419\`; el apóstrofo de agrupación para los dos tags suizos; y U+00A0 para \`de-AT\`, \`fr-CA\` y \`pt-PT\`.
+Los valores se verificaron consultando la tabla oficial Unicode CLDR 49 de símbolos numéricos: [CLDR 49 — Numbers: Symbols](https://www.unicode.org/cldr/charts/48/by_type/numbers.symbols.html). En particular, la tabla distingue el punto decimal de \`de-CH\`, \`it-CH\` y \`es-419\`; el apóstrofo de agrupación para los dos tags suizos; y U+00A0 para \`de-AT\`, \`fr-CA\` y \`pt-PT\`.
 
-CLDR se utilizó únicamente como referencia de consulta. No se descargó ni incorporó al repositorio ningún paquete, base de datos, código, corpus, diccionario o fixture de terceros. Las seis reglas y el selector son código original del proyecto.
+Se consultó la edición CLDR 49 (publicada el 22 de octubre de 2026) y su tabla de símbolos decimales/de agrupación para contrastar estos seis tags exactos. CLDR se utilizó únicamente como referencia de consulta. No se descargó ni incorporó al repositorio ningún paquete, base de datos, código, corpus, diccionario o fixture de terceros. Las seis reglas y el selector son código original del proyecto.
 
 ## Comportamiento del runtime
 

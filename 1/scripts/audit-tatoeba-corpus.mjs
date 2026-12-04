@@ -8,6 +8,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadSourceRegistry, LICENSE_URLS } from "./acquire-tatoeba-corpus.mjs";
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -117,6 +118,7 @@ export function parseAuditOptions(args) {
 }
 
 export async function auditTatoebaCorpus(options = {}, dependencies = {}) {
+  assertExternalCorpusOperationDisabled("audit-tatoeba-corpus.mjs");
   const inputDirectory = path.resolve(options.inputDirectory ?? DEFAULT_INPUT_DIRECTORY);
   const { registry, tatoeba } = await loadSourceRegistry(dependencies.registryPath);
   const languageByBase = new Map(tatoeba.languageCodes.map((item) => [item.base, item]));

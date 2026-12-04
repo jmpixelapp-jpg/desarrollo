@@ -27,6 +27,8 @@ on:
       - "1/INDICE_OPERATIVO.md"
       - "1/data/external-corpus/sources.json"
       - "1/package.json"
+      - "PROJECT_PERMISSIONS.md"
+      - "AGENTS.md"
       - "1/ADQUIRIR_30_IDIOMAS.bat"
       - ".github/workflows/area-1-cc0-test-corpus.yml"
 

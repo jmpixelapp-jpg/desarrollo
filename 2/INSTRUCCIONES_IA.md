@@ -1,3 +1,16 @@
+## DATA-148 — adquisición externa auxiliar Wikisource con revisión por obra (3 de diciembre de 2026)
+
+- Ficha técnica: `docs/DATA_148_WIKISOURCE_EXTERNAL_ACQUISITION.md`.
+- Importador: `scripts/prepare-wikisource-training-corpus.mjs`; comando `npm run prepare:wikisource-training-corpus`.
+- Descarga por API REST de MediaWiki, conserva pageId/revisionId/timestamp, extrae HTML a texto y calcula SHA-256.
+- El manifiesto exige licencia por obra, evidencia HTTPS, revisión humana por jurisdicción, fecha y referencias internas. El software no autentica al revisor ni certifica la situación jurídica.
+- Los datos se escriben solo en `.private-training-corpus/wikimedia-wikisource/`; nunca en `original-written-*`, DATA-30 propio o producto.
+- Solo tags base exactos; una fuente `en` no prueba `en-US` ni variantes regionales. El informe lista idiomas faltantes.
+- El comparador externo valida la revisión de derechos y atribución CC-BY-SA por registro. La fuente sigue siendo externa y de entrenamiento auxiliar.
+- CI pendiente al abrir la PR. No afirmar que ya se descargaron/importaron obras ni subir G-DATA-30/G-EXTRACT-30. COMPRENSIÓN-30 continúa bloqueada.
+
+---
+
 ## DATA-137 — candidatos de segmentación ICU en adquisición CJK (3 de diciembre de 2026)
 
 - `src/source-text-units.ts` expone `icuWordSegments` e `icuWordCandidates` en un canal auxiliar separado, con estado `not-applicable/complete/partial/unavailable` y locale resuelto.

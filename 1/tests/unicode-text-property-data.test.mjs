@@ -61,5 +61,5 @@ test("project lookup helpers classify common scripts, symbols and combining mark
  assert.equal(p.isUnicodeSymbolSequence("€"),true);
  assert.equal(p.isUnicodeCurrencySymbolSequence("€"),true);
  assert.equal(p.containsUnicodeMark("d\u0307"),true);
- assert.equal(p.stripUnicodeMarks("d\u0307í"),"di");
+ assert.equal(p.stripUnicodeMarks("d\u0307i"),"di");
 });

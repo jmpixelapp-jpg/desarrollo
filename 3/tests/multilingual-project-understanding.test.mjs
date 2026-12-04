@@ -327,8 +327,8 @@ test("integrates perspective-aware claim auditing into complete project understa
   documents:[{snapshot:s}],
   storylineReports:[storyline(s,"lamp-event","ana")],
   perspectiveClaims:[
-   {claimId:"claim-narrator",propositionId:"lamp-state",eventId:"lamp-event",perspectiveId:"narrator",timelineId:"present",polarity:"affirmed",status:"supported",evidence:ev(s,0,27)},
-   {claimId:"claim-ana",propositionId:"lamp-state",eventId:"lamp-event",perspectiveId:"ana",timelineId:"present",polarity:"negated",status:"supported",evidence:ev(s,29,68)}
+   {claimId:"claim-narrator",propositionId:"lamp-state",eventId:"lamp-event",perspectiveId:"narrator",timelineId:"present",polarity:"affirmed",status:"supported",evidence:ev(s,0,28)},
+   {claimId:"claim-ana",propositionId:"lamp-state",eventId:"lamp-event",perspectiveId:"ana",timelineId:"present",polarity:"negated",status:"supported",evidence:ev(s,29,s.text.length)}
   ]
  });
  assert.equal(report.claimPerspectiveAudit.groups[0].status,"perspective-variation");

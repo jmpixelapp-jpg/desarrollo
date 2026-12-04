@@ -96,3 +96,34 @@ test("projects knowledge and memory observations only into exact containing even
 test("rejects character knowledge context from another project",()=>{
  assert.throws(()=>synthesizeNarrativeEventInterpretation({work,characterKnowledgeContext:{projectId:"other",evolution:{tracks:[]}}}),/mismo proyecto/u);
 });
+
+
+test("projects indirect reference-chain claims only when the matched endpoint evidence is contained in the event",()=>{
+ const matched={projectId:"synthesis-project",documentId:"chapter-1",revision:1,start:0,end:"Ana abrió la puerta.".length,excerpt:"Ana abrió la puerta."};
+ const related={projectId:"synthesis-project",documentId:"chapter-3",revision:1,start:0,end:4,excerpt:"Luis"};
+ const endpoint={entityId:"entity-b",scopedCharacterId:"luis@1",documentId:"chapter-3",revision:1,continuityGroupId:"group-luis",continuityStatus:"reviewed-continuity"};
+ const referenceChainContext={projectId:"synthesis-project",items:[
+  {findingId:"ref-ambiguous",candidateEntityId:"entity-a",pronounDocumentId:"chapter-1",candidateContextDocuments:["chapter-1","chapter-3"],relatedDocumentIds:["chapter-1","chapter-3"],chainContextStatus:"ambiguous-indirect-claims",resolutionStatus:"not-confirmed",linkedIndirectClaims:[
+   {claimId:"claim-ambiguous",annotationId:"annotation-1",relationKind:"role-association",annotationStatus:"ambiguous",resolutionStatus:"not-confirmed",matchedEndpoint:"source",matchedEntityId:"entity-a",matchedDocumentId:"chapter-1",matchedContinuityStatus:"reviewed-continuity",relatedEndpoint:endpoint,sourceEvidence:matched,targetEvidence:related,evidencePairVerified:true,evidenceDocumentRelation:"cross-document"}
+  ]},
+  {findingId:"ref-conflict",candidateEntityId:"entity-a",pronounDocumentId:"chapter-1",candidateContextDocuments:["chapter-1","chapter-3"],relatedDocumentIds:["chapter-1","chapter-3"],chainContextStatus:"identity-conflict-context",resolutionStatus:"not-confirmed",linkedIndirectClaims:[
+   {claimId:"claim-conflict",annotationId:"annotation-2",relationKind:"event-participant",annotationStatus:"supported",resolutionStatus:"not-confirmed",matchedEndpoint:"source",matchedEntityId:"entity-a",matchedDocumentId:"chapter-1",matchedContinuityStatus:"identity-conflict",relatedEndpoint:endpoint,sourceEvidence:matched,targetEvidence:related,evidencePairVerified:true,evidenceDocumentRelation:"cross-document"}
+  ]}
+ ]};
+ const report=synthesizeNarrativeEventInterpretation({work,referenceChainContext});
+ const first=report.dossiers.find(x=>x.eventId==="e1");
+ const second=report.dossiers.find(x=>x.eventId==="e2");
+ assert.deepEqual(first.referenceChainFindings.map(x=>x.claimId),["claim-ambiguous","claim-conflict"]);
+ assert.equal(first.referenceChainFindings[0].resolutionStatus,"not-confirmed");
+ assert.ok(first.reviewSignals.includes("indirect-reference-annotation-ambiguous"));
+ assert.ok(first.reviewSignals.includes("indirect-reference-identity-conflict"));
+ assert.deepEqual(second.referenceChainFindings,[]);
+ assert.equal(report.counts.eventsWithReferenceChainContext,1);
+ assert.equal(report.counts.eventsWithAmbiguousReferenceChainClaims,1);
+ assert.equal(report.counts.eventsWithIdentityConflictReferenceChains,1);
+ assert.ok(Object.isFrozen(first.referenceChainFindings));
+});
+
+test("rejects reference-chain context from another project",()=>{
+ assert.throws(()=>synthesizeNarrativeEventInterpretation({work,referenceChainContext:{projectId:"other",items:[]}}),/mismo proyecto/u);
+});

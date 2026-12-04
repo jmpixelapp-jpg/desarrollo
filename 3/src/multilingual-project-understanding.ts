@@ -9,6 +9,7 @@ import type { NarrativeReferenceChainCycleAuditReport } from "./narrative-refere
 import type { NarrativeStorylineContextReport } from "./narrative-storyline-context.js";
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
 import type { MultilingualAnnotationChannel } from "./multilingual-document-interpretation-ledger.js";
+import { buildNarrativeCrossDocumentCausalLinks, type NarrativeCrossDocumentCausalLinkInput, type NarrativeCrossDocumentCausalLinksReport } from "./narrative-cross-document-causal-links.js";
 
 export const MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_PROJECT_DOCUMENTS = 1_000;
@@ -36,6 +37,7 @@ export interface MultilingualProjectUnderstandingReport {
   readonly workContext: NarrativeWorkContextReport;
   readonly eventChainAudit: NarrativeEventChainAuditReport;
   readonly crossDocumentEventTrace?: NarrativeCrossDocumentEventTraceReport;
+  readonly crossDocumentCausalLinks: NarrativeCrossDocumentCausalLinksReport;
   readonly languageCounts: Readonly<Partial<Record<SupportedLanguage, number>>>;
   readonly counts: Readonly<{
     documents: number;
@@ -72,6 +74,10 @@ export interface MultilingualProjectUnderstandingReport {
     eventChainCausalCycleComponents: number;
     eventChainEventsInCausalCycles: number;
     crossDocumentEventTransitions: number;
+    crossDocumentCausalLinks: number;
+    crossDocumentCausalLinksSupported: number;
+    crossDocumentCausalLinksAmbiguous: number;
+    crossDocumentCausalCorrelations: number;
     crossDocumentRelationTraces: number;
     crossDocumentRelationTracesWithEventContext: number;
     crossDocumentCycleTraces: number;
@@ -96,6 +102,7 @@ export function understandMultilingualProject(input: {
   readonly storylineReports?: readonly NarrativeStorylineContextReport[];
   readonly referenceRelationComparison?: NarrativeReferenceRelationComparisonReport;
   readonly referenceChainCycleAudit?: NarrativeReferenceChainCycleAuditReport;
+  readonly crossDocumentCausalLinks?: readonly NarrativeCrossDocumentCausalLinkInput[];
 }): MultilingualProjectUnderstandingReport {
   if (!input || typeof input !== "object") throw new TypeError("Se requiere un proyecto y sus documentos.");
   canonicalId(input.projectId, "projectId");
@@ -172,6 +179,12 @@ export function understandMultilingualProject(input: {
     snapshots: input.documents.map(item => item.snapshot),
     reports: storylineReports
   });
+  const crossDocumentCausalLinks = buildNarrativeCrossDocumentCausalLinks({
+    projectId: input.projectId,
+    snapshots: input.documents.map(item => item.snapshot),
+    events: workContext.events,
+    links: input.crossDocumentCausalLinks
+  });
   // Adapt the validated project work context to the storyline contract consumed
   // by the existing event-chain audit. The work builder has already verified
   // all evidence against exact source snapshots and rejected cross-document edges.
@@ -230,6 +243,7 @@ export function understandMultilingualProject(input: {
     workContext,
     eventChainAudit,
     ...(crossDocumentEventTrace ? { crossDocumentEventTrace } : {}),
+    crossDocumentCausalLinks,
     languageCounts: Object.freeze({ ...languageCounts }),
     counts: Object.freeze({
       documents: documents.length,
@@ -266,6 +280,10 @@ export function understandMultilingualProject(input: {
       eventChainCausalCycleComponents: eventChainAudit.counts.causalCycleComponents,
       eventChainEventsInCausalCycles: eventChainAudit.counts.eventsInCausalCycles,
       crossDocumentEventTransitions: eventChainAudit.counts.crossDocumentEventTransitions,
+      crossDocumentCausalLinks: crossDocumentCausalLinks.counts.links,
+      crossDocumentCausalLinksSupported: crossDocumentCausalLinks.counts.supported,
+      crossDocumentCausalLinksAmbiguous: crossDocumentCausalLinks.counts.ambiguous,
+      crossDocumentCausalCorrelations: crossDocumentCausalLinks.counts.correlations,
       crossDocumentRelationTraces: crossDocumentEventTrace?.counts.relationTraces ?? 0,
       crossDocumentRelationTracesWithEventContext: crossDocumentEventTrace?.counts.relationTracesWithEventContext ?? 0,
       crossDocumentCycleTraces: crossDocumentEventTrace?.counts.cycleTraces ?? 0,
@@ -281,9 +299,10 @@ export function understandMultilingualProject(input: {
       "Los contadores de anotación y la cobertura incompleta se agregan desde los ledgers validados; ningún canal ausente se completa por inferencia.",
       "Las tareas de anotación se agregan desde annotationCompletionQueue por capítulo y canal; indican trabajo pendiente, no presencia confirmada del fenómeno.",
       "El workContext consolida solo informes narrativos por documento cuya evidencia coincide con el snapshot exacto; documentos sin informe permanecen inventariados sin inferir ausencia de eventos.",
-      "Las relaciones temporales y causales se conservan dentro del documento de origen; no se inventan enlaces entre capítulos ni identidades compartidas.",
+      "Las relaciones temporales y causales locales se conservan dentro del documento de origen; los vínculos causales entre capítulos solo aparecen en crossDocumentCausalLinks cuando se suministran anotaciones explícitas con evidencia de ambos extremos y del pasaje relacional.",
       "eventChainAudit orienta solo after/before explícitos, mantiene causalidad separada de correlación y describe topología de aristas, no confirma una trama ni una cronología humana.",
       ...(crossDocumentEventTrace ? ["crossDocumentEventTrace enlaza variaciones de anotación y ciclos estructurales con los eventos asociados a los mismos IDs upstream; no confirma identidad, contradicción ni causalidad."] : []),
+      ...crossDocumentCausalLinks.limitations,
       "La ejecución sobre 30 códigos y fixtures sintéticos no acredita precisión lingüística ni comprensión humana validada."
     ])
   });

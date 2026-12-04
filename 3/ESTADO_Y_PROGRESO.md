@@ -1584,3 +1584,11 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Integración transversal 1→2→3: **FAILURE** únicamente en la suite de Área 1, prueba `segmentación canónica aplica léxicos distintos a bloques mixed por variante`; las compilaciones independientes de Áreas 1, 2 y 3 y el paso de borradores sintéticos 30 idiomas sí finalizaron correctamente. Esta incidencia queda fuera de COMPRENSIÓN-30/Área 3 y no se declara verde.
 - Alcance integrado: acontecimientos y temporalidad locales, coaparición de entidades, grafo contextual, hipótesis causales, candidatos de hablante, corroboración pronominal y continuidad de personajes entre documentos con IDs upstream.
 - Límite explícito: los resultados siguen siendo candidatos trazables; no acreditan comprensión humana general, resolución automática de identidad ni validación gold nativa en los 30 idiomas.
+
+
+## 2026-12-03 — rendimiento de trazas interdocumentales
+
+- Se sustituyó la intersección repetida con `Array.includes` por un índice `Set` para calcular eventos compartidos entre extremos de relaciones; el cruce pasa de coste cuadrático en el tamaño de ambos contextos a coste lineal esperado.
+- Se añadió memoización por ID de entidad para reutilizar el contexto de eventos/impactos en comparaciones y ciclos del mismo informe.
+- Se agregó una prueba sintética de estrés con 9.000 eventos: 6.000 por extremo y 3.000 compartidos, verificando el conjunto y el orden exactos.
+- **Validación:** código y prueba publicados; typecheck/build/suite aún pendientes de CI. No se declara mejora validada ni comprensión humana.

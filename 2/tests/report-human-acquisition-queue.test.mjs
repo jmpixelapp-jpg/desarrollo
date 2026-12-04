@@ -40,6 +40,14 @@ test("DATA-149 exports all 194 real intake slots without inventing authors or do
   assert.equal(queue.tagProgress.length, 97);
   assert.equal(queue.tagProgress.every(item => item.familySlotCount === 2), true);
   assert.equal(queue.tagProgress.every(item => item.byStatus["not-received"] === 2), true);
+  assert.equal(queue.progress.denominatorSlotCount, 194);
+  assert.equal(queue.progress.slotReceiptPercent, 0);
+  assert.equal(queue.progress.structuralCompletionPercent, 0);
+  assert.equal(queue.progress.humanReviewPendingPercent, 0);
+  assert.equal(queue.progress.signaturePendingPercent, 0);
+  assert.equal(queue.tagProgress.every(item => item.slotReceiptPercent === 0), true);
+  assert.equal(queue.tagProgress.every(item => item.structuralCompletionPercent === 0), true);
+  assert.equal(queue.languageProgress.every(item => item.slotReceiptPercent === 0), true);
   assert.equal(queue.tagProgress.reduce((sum, item) => sum + item.familySlotCount, 0), 194);
   assert.equal(queue.languageProgress.reduce((sum, item) => sum + item.targetVariantCount, 0), 97);
   assert.equal(queue.rows.every(row => row.status === "not-received"), true);
@@ -94,6 +102,17 @@ test("DATA-150 provides an exact per-tag summary while preserving independent fa
   assert.equal(progress.receivedSlotCount, 1);
   assert.equal(progress.documentsReceived, 3);
   assert.equal(progress.structurallyCompleteFamilyCount, 1);
+  assert.equal(progress.slotReceiptPercent, 50);
+  assert.equal(progress.structuralCompletionPercent, 50);
+  assert.equal(progress.humanReviewPendingPercent, 50);
+  assert.equal(progress.signaturePendingPercent, 0);
+  assert.equal(queue.progress.slotReceiptPercent, 0.52);
+  assert.equal(queue.progress.structuralCompletionPercent, 0.52);
+  assert.equal(queue.progress.humanReviewPendingPercent, 0.52);
+  assert.equal(queue.progress.signaturePendingPercent, 0);
+  const language = queue.languageProgress.find(item => item.baseLanguage === progress.baseLanguage);
+  assert.equal(language.structuralCompletionPercent,
+    Number((50 / (language.targetVariantCount * 2)).toFixed(2)));
   assert.equal(progress.status, "partial");
   assert.equal(progress.families.find(item => item.family === "literary-corpus").status, "pending-human-review");
   assert.equal(progress.families.find(item => item.family === "dialogue-corpus").status, "not-received");
@@ -106,8 +125,8 @@ test("DATA-150 tag CSV exports exactly 97 aggregate rows without private source 
   const csv = renderHumanAcquisitionTagProgressCsv(queue);
   const lines = csv.trimEnd().split("\r\n");
   assert.equal(lines.length, 98);
-  assert.match(lines[0], /^baseLanguage,languageTag,status,familySlotCount,/u);
-  assert.match(csv, /en,en,not-received,2,0,0,/u);
+  assert.match(lines[0], /^baseLanguage,languageTag,status,familySlotCount,receivedSlotCount,documentsReceived,structurallyCompleteFamilyCount,slotReceiptPercent,structuralCompletionPercent,humanReviewPendingPercent,signaturePendingPercent,/u);
+  assert.match(csv, /en,en,not-received,2,0,0,0,0,0,0,/u);
   assert.equal(csv.includes("documentId"), false);
   assert.equal(csv.includes("sourceId"), false);
   assert.equal(csv.includes("sha256"), false);

@@ -138,12 +138,16 @@ async function fetchRenderedSourcePage(sourceUrl, expectedDomain) {
   } catch {
     throw new Error("La ficha renderizada no contiene HTML UTF-8 válido.");
   }
-  if (!/<html\\b/iu.test(html) || !/<body\\b/iu.test(html)) {
-    throw new Error("La respuesta de evidencia no parece ser una página HTML renderizada.");
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!/(?:text\\/html|application\\/xhtml\\+xml)/iu.test(contentType) ||
+      !/<(?:!doctype\\s+html|html|body|div|main|p)\\b/iu.test(html)) {
+    throw new Error("La respuesta de evidencia no es HTML renderizado verificable (tipo=" +
+      contentType.slice(0, 120) + ", bytes=" + bytes.byteLength + ").");
   }
   return Object.freeze({
     html,
     finalUrl: response.url,
+    contentType,
     byteLength: bytes.byteLength,
     retrievedAt: new Date().toISOString()
   });
@@ -351,6 +355,7 @@ export async function acquireHumanPdCc0TestSample({
         licenseEvidencePhrases: record.evidence.requiredPhrases,
         licenseEvidenceCapture: "rendered-source-page-html-plus-mediawiki-parse-wikitext",
         licenseEvidencePageBytes: renderedParent.byteLength,
+        licenseEvidenceContentType: renderedParent.contentType,
         licenseEvidenceRetrievedAt: renderedParent.retrievedAt,
         licenseEvidenceChecks: getCc0EvidenceDiagnostics(
           combinedLicenseEvidence,

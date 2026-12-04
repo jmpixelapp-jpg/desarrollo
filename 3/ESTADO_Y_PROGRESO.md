@@ -1760,3 +1760,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Área 3 [workflow #47295535156](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47295535156): **SUCCESS**.
 - Type-check y build: `success`; suite: **2.605/2.605 pruebas**, 0 fallos.
 - Incluye las dos regresiones de esta tanda (500 turnos y spans solapados).
+
+### 2026-12-04 — índice de adquisiciones para continuidad de conocimiento
+
+- `src/narrative-knowledge-transmission.ts` sustituye el filtrado de todos los eventos por transferencia por buckets indexados en grupo de continuidad + `knowledgeId` + `timelineId`, ordenados una vez y consultados con búsqueda binaria.
+- La ordenación final usa comparación ordinal estable, independiente del locale.
+- `tests/narrative-knowledge-transmission.test.mjs` añade 1.500 eventos ajenos para verificar que no se pierde la adquisición previa correcta; permanecen las regresiones de checkpoint ambiguo, empate y adquisición posterior.
+- Se preserva la regla de que el checkpoint previo más reciente gobierna; no se interpreta automáticamente el diálogo ni se afirma conocimiento real del personaje.
+- CI del cambio: pendiente de workflow.
+- Diseño y límites: `docs/INDICE_ADQUISICIONES_CONTINUIDAD_CONOCIMIENTO.md`.

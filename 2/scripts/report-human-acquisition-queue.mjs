@@ -35,6 +35,9 @@ function csvCell(value) {
   const text = String(value ?? "");
   return /[",\r\n]/u.test(text) ? '"' + text.replace(/"/gu, '""') + '"' : text;
 }
+function compareCanonicalText(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
 function percent(numerator, denominator) {
   if (!Number.isSafeInteger(numerator) || numerator < 0 ||
       !Number.isSafeInteger(denominator) || denominator <= 0 || numerator > denominator) {
@@ -74,9 +77,9 @@ export function createHumanAcquisitionQueue(auditReport) {
       meetsStructuralMinimum: slot.meetsStructuralMinimum
     });
   }).sort((a, b) =>
-    a.baseLanguage.localeCompare(b.baseLanguage) ||
-    a.languageTag.localeCompare(b.languageTag) ||
-    a.family.localeCompare(b.family)
+    compareCanonicalText(a.baseLanguage, b.baseLanguage) ||
+    compareCanonicalText(a.languageTag, b.languageTag) ||
+    compareCanonicalText(a.family, b.family)
   );
 
   // Reconcilia el inventario exacto antes de publicar métricas agregadas:
@@ -170,8 +173,8 @@ export function createHumanAcquisitionQueue(auditReport) {
       families
     });
   }).sort((a, b) =>
-    a.baseLanguage.localeCompare(b.baseLanguage) ||
-    a.languageTag.localeCompare(b.languageTag)
+    compareCanonicalText(a.baseLanguage, b.baseLanguage) ||
+    compareCanonicalText(a.languageTag, b.languageTag)
   );
 
   const aggregate = {

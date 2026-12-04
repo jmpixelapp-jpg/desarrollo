@@ -252,7 +252,7 @@ export async function prepareWikisourceTestCorpus({
       });
       checkResponse(htmlResponse, origin, "revision-html");
       const contentType = htmlResponse.headers?.get?.("content-type") ?? "";
-      if (!/^text\/html(?:\\s*;|$)|^application\/xhtml\\+xml(?:\\s*;|$)/iu.test(contentType)) {
+      if (!/^text\/html(?:\s*;|$)|^application\/xhtml\+xml(?:\s*;|$)/iu.test(contentType)) {
         throw new Error("revision-html-wrong-content-type");
       }
       const html = await readText(htmlResponse, MAX_HTML_BYTES, "revision-html");

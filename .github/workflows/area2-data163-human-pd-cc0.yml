@@ -14,9 +14,12 @@ on:
           - es-tomochic-1911-pd-cc0
           - en-leaves-grass-1855-pd-cc0
           - fr-candide-beuchot-1829-pd-cc0
+          - bn-kapalkundala-1870-pd-cc0
+          - pl-pan-tadeusz-1834-pd-cc0
   push:
     branches:
       - main
+      - data163-multiscript-bn-pl-20261204
     paths:
       - "2/scripts/audit-human-test-corpus.mjs"
       - "2/scripts/acquire-human-pd-cc0-test-corpus.mjs"
@@ -114,6 +117,28 @@ jobs:
             --workspace "$DATA163_PRIVATE_WORKSPACE" \
             | tee "$RUNNER_TEMP/data163-french-aggregate-report.json"
 
+      - name: Acquire Bengali PD/CC0 human work from pinned 1870 edition into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'bn-kapalkundala-1870-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-bn
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \\
+            --sample bn-kapalkundala-1870-pd-cc0 \\
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \\
+            | tee "$RUNNER_TEMP/data163-bengali-aggregate-report.json"
+
+      - name: Acquire Polish PD/CC0 human work from pinned 1834 first edition into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'pl-pan-tadeusz-1834-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-pl
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \\
+            --sample pl-pan-tadeusz-1834-pd-cc0 \\
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \\
+            | tee "$RUNNER_TEMP/data163-polish-aggregate-report.json"
+
       - name: Publish privacy-safe aggregate results to job summary
         if: always()
         run: |
@@ -122,7 +147,9 @@ jobs:
             "$RUNNER_TEMP/data163-tamil-aggregate-report.json" \
             "$RUNNER_TEMP/data163-spanish-aggregate-report.json" \
             "$RUNNER_TEMP/data163-english-aggregate-report.json" \
-            "$RUNNER_TEMP/data163-french-aggregate-report.json"; do
+            "$RUNNER_TEMP/data163-french-aggregate-report.json" \\
+            "$RUNNER_TEMP/data163-bengali-aggregate-report.json" \\
+            "$RUNNER_TEMP/data163-polish-aggregate-report.json"; do
             if [ -f "$report" ]; then
               echo "" >> "$GITHUB_STEP_SUMMARY"
               echo "### $(basename "$report")" >> "$GITHUB_STEP_SUMMARY"
@@ -137,6 +164,9 @@ jobs:
           DATA163_PRIVATE_WORKSPACE_ES: ${{ runner.temp }}/data163-human-test-corpus-es
           DATA163_PRIVATE_WORKSPACE_EN: ${{ runner.temp }}/data163-human-test-corpus-en
           DATA163_PRIVATE_WORKSPACE_FR: ${{ runner.temp }}/data163-human-test-corpus-fr
+          DATA163_PRIVATE_WORKSPACE_BN: ${{ runner.temp }}/data163-human-test-corpus-bn
+          DATA163_PRIVATE_WORKSPACE_PL: ${{ runner.temp }}/data163-human-test-corpus-pl
         run: |
           rm -rf -- "$DATA163_PRIVATE_WORKSPACE_TA" "$DATA163_PRIVATE_WORKSPACE_ES" \
-            "$DATA163_PRIVATE_WORKSPACE_EN" "$DATA163_PRIVATE_WORKSPACE_FR"
+            "$DATA163_PRIVATE_WORKSPACE_EN" "$DATA163_PRIVATE_WORKSPACE_FR" \\
+            "$DATA163_PRIVATE_WORKSPACE_BN" "$DATA163_PRIVATE_WORKSPACE_PL"

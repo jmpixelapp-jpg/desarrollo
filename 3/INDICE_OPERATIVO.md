@@ -137,3 +137,5 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 ## COMPRENSIÓN-30 — indexación del contexto global de historia (2026-12-04)
 
 - `narrative-storyline-context.ts` construye índices de relaciones temporales/causales e impactos por evento; regresión de escala con 1.400 eventos en `tests/narrative-storyline-context.test.mjs`. Diseño `docs/INDICE_RELACIONES_CONTEXTO_HISTORIA.md`. Workflow Área 2–3 actualizado para mantener deshabilitados pasos de adquisición/exportación de corpus. CI pendiente.
+
+- Validación de indexación narrativa: Área 3 #47299775570 SUCCESS (2.612/2.612); Área 2–3 #47299775569 SUCCESS (builds, suites y 16/16 integración). Adquisición CJK/DATA-110, exportación DATA-149 y auditoría de corpus externo: skipped.

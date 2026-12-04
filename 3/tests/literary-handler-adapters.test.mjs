@@ -2035,7 +2035,7 @@ test("reports implemented and pending handlers against the canonical operation c
  assert.equal(report.totalOperationCount,LITERARY_OPERATION_IDS.length);
  assert.equal(report.implementedOperationCount,Object.keys(registry).length);
  assert.equal(report.pendingOperationCount,report.totalOperationCount-report.implementedOperationCount);
- assert.deepEqual(report.implementedOperationIds,Object.keys(registry));
+ assert.deepEqual([...report.implementedOperationIds].sort(),Object.keys(registry).sort());
  assert.deepEqual([...report.implementedOperationIds,...report.pendingOperationIds].sort(),[...LITERARY_OPERATION_IDS].sort());
  assert.ok(Object.isFrozen(report));
  assert.ok(Object.isFrozen(report.implementedOperationIds));

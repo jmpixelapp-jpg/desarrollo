@@ -18,3 +18,12 @@ Esta autorización es para **datos**, no para copiar código fuente, scripts, bi
 
 ## No confundir alcances
 `1/scripts/acquire-cc0-test-corpus.mjs` es solo para pruebas en memoria y no entrena. Esa limitación de implementación no cancela el permiso general de entrenamiento externo. La ruta Tatoeba CC0/CC BY y la ruta Common Voice 27.0 CC0 de importación privada están activas con auditoría de licencia y procedencia. Universal Dependencies CC BY-SA permanece bloqueado hasta revisión específica; ese bloqueo por fuente no revoca el permiso general.
+
+## DATA-30 — autorización específica de textos externos para pruebas
+
+Para el flujo de pruebas de adquisición y calidad de DATA-30, el propietario autorizó además buscar, descargar y preparar escritos reales de Internet que sean de dominio público verificable o tengan una licencia compatible, **solo para pruebas**. Esta autorización específica no autoriza usar esos escritos para entrenamiento, ajuste de modelos, gold, corpus original propio ni evaluación de producto; tampoco permite publicar o redistribuir material fuera de lo permitido por su licencia.
+
+Leer obligatoriamente [DATA-155 — autorización y recuperación de cobertura Wikisource](2/docs/DATA_155_OWNER_AUTHORIZED_TEST_ONLY_CORPUS_AND_GAP_RECOVERY.md) antes de ampliar este conjunto. Mantenerlo separado y privado, registrar por separado derechos de la obra y licencia de la transcripción y conservar la trazabilidad exigida arriba.
+
+Esta instrucción acota únicamente el conjunto externo adquirido bajo esta autorización específica de DATA-30; no revoca ni amplía permisos independientes documentados para otros pipelines. Nunca inferir un permiso más amplio a partir de esta autorización de pruebas.
+

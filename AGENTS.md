@@ -17,4 +17,4 @@ Esta autorización es para **datos**, no para copiar código fuente, scripts, bi
 - Si una fuente concreta está bloqueada, continuar con otras fuentes compatibles; no detener todo el trabajo.
 
 ## No confundir alcances
-`1/scripts/acquire-cc0-test-corpus.mjs` es solo para pruebas en memoria y no entrena. Esa limitación de implementación no cancela el permiso general de entrenamiento externo. La ruta Tatoeba de adquisición, preparación y entrenamiento ya está reactivada con auditoría y atribución. Otros adaptadores aún bloqueados (por ejemplo, Common Voice y Universal Dependencies) deben adecuarse a esta política antes de usarse; ese bloqueo por fuente no revoca el permiso general.
+`1/scripts/acquire-cc0-test-corpus.mjs` es solo para pruebas en memoria y no entrena. Esa limitación de implementación no cancela el permiso general de entrenamiento externo. La ruta Tatoeba CC0/CC BY y la ruta Common Voice 27.0 CC0 de importación privada están activas con auditoría de licencia y procedencia. Universal Dependencies CC BY-SA permanece bloqueado hasta revisión específica; ese bloqueo por fuente no revoca el permiso general.

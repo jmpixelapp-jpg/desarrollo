@@ -183,7 +183,20 @@ function isWordLike(value: string | undefined): boolean {
   return value !== undefined && LETTER_MARK_NUMBER.test(value);
 }
 
+const ATTACHED_MORPHEME_LANGUAGES = new Set<SupportedLanguage>([
+  "ar", "bn", "fa", "hi", "ja", "ko", "ta", "th", "tr", "ur", "zh"
+]);
+
 function findLiteralOccurrences(
+  text: string,
+  needle: string,
+  language: SupportedLanguage
+): readonly Readonly<{ start: number; end: number; boundaryStatus: MorphologyFormCandidate["boundaryStatus"] }>[] {
+  if (!needle) return Object.freeze([]);
+  const attachedMorphemesPossible = ATTACHED_MORPHEME_LANGUAGES.has(language);
+  // Unicode case-insensitive matching preserves offsets on the original text;
+  // unlike transforming the whole text, regex indices remain UTF-16 source offsets.
+  const expression = new RegExp(needle.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\function findLiteralOccurrences(
   text: string,
   needle: string,
   language: SupportedLanguage
@@ -211,6 +224,25 @@ function findLiteralOccurrences(
       }
     }
     cursor = end > start ? end : start + 1;
+  }
+  return Object.freeze(output.map(item => Object.freeze(item)));
+}"), "giu");
+  const output: Array<{ start: number; end: number; boundaryStatus: MorphologyFormCandidate["boundaryStatus"] }> = [];
+  let match: RegExpExecArray | null;
+  while ((match = expression.exec(text)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    const leftIsBoundary = !isWordLike(codePointBefore(text, start));
+    const rightIsBoundary = !isWordLike(codePointAt(text, end));
+    if (leftIsBoundary && rightIsBoundary) {
+      output.push({ start, end, boundaryStatus: "whole-token-boundary-observed" });
+    } else if (attachedMorphemesPossible) {
+      output.push({ start, end, boundaryStatus: "unsegmented-substring-context-required" });
+    }
+    if (output.length > MAX_MORPHOLOGY_FORM_HITS) {
+      throw new RangeError("El análisis morfológico supera el máximo de 50.000 coincidencias.");
+    }
+    if (match[0].length === 0) expression.lastIndex++;
   }
   return Object.freeze(output.map(item => Object.freeze(item)));
 }

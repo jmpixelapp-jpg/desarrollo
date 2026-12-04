@@ -55,7 +55,8 @@ function validRef(value: unknown): value is string {
   return typeof value === "string" && REF.test(value);
 }
 function validUtc(value: unknown): value is string {
-  return typeof value === "string" && UTC.test(value) && Number.isFinite(Date.parse(value));
+  return typeof value === "string" && UTC.test(value) && Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString().startsWith(value.slice(0, 19));
 }
 function recordShape(value: unknown): value is MultilingualLinguisticReviewRecord {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return false;

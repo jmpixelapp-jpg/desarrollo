@@ -143,3 +143,11 @@ test("DATA-163 GitHub adapter blocks a CC0 page that omits the source dedication
     /evidencia CC0 está incompleta/u
   );
 });
+
+
+test("DATA-163 GitHub adapter rejects malformed frontmatter without treating the body as metadata", () => {
+  assert.throws(
+    () => parseSimpleBookFrontmatter("---\\ntitle: Missing closing separator\\n# text"),
+    /frontmatter completo/u
+  );
+});

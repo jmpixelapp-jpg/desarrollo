@@ -1,5 +1,8 @@
 # Selección preliminar y auditoría README de treebanks UD para 30 idiomas
 
+> **HISTÓRICO / REFERENCIA-ONLY — NO EJECUTAR:** este documento conserva una búsqueda o solicitud anterior sobre recursos lingüísticos externos. Bajo `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` solo se permite consulta lícita como referencia para desarrollo independiente; no autoriza descargar, importar, copiar, analizar corpus/obras, preparar datasets, entrenar, evaluar, redistribuir ni integrar material de terceros. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Fecha:** 2026-11-30  
 **Propósito:** pasar del catálogo general a una lista de candidatos concretos por idioma y comprobar los metadatos de licencia publicados en README.  
 **Estado global:** 30 README y 30 LICENSE.txt recuperados; ninguna descarga ni admisión jurídica.

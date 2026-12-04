@@ -302,6 +302,7 @@ jobs:
           import { createHash } from "node:crypto";
           import { parsePreparationOptions } from "./1/scripts/prepare-private-external-training-data.mjs";
           import { prepareAndTrainExternalCorpusProfiles } from "./1/scripts/prepare-and-train-external-corpus-profiles.mjs";
+          import { auditRuntimeOnExternalCorpus } from "./1/scripts/audit-runtime-on-external-corpus.mjs";
 
           const root = path.join(process.env.RUNNER_TEMP, "private-external-training-data-4000");
           const options = parsePreparationOptions([
@@ -323,6 +324,12 @@ jobs:
           });
           const preparation = result.preparation ?? {};
           const training = result.training ?? {};
+          const runtimeAudit = preparation.manifest?.path
+            ? await auditRuntimeOnExternalCorpus({
+                manifestPath: preparation.manifest.path,
+                maxPerLanguage: 20
+              })
+            : null;
           const modelText = training.outputPath ? await readFile(training.outputPath, "utf8") : "";
           const modelSha256 = modelText
             ? createHash("sha256").update(modelText, "utf8").digest("hex")
@@ -355,6 +362,7 @@ jobs:
               heldOutEvaluation: training.heldOutEvaluation ?? null
             },
             coverage: result.coverage,
+            runtimeOnRealCorpus: runtimeAudit,
             retention: {
               runnerTemporaryStorageOnly: true,
               localRootIsRunnerTemp: preparation.storage?.root === root,
@@ -386,6 +394,18 @@ jobs:
               result.quality?.rawTextPrinted !== false ||
               result.quality?.trainingExecuted !== false ||
               result.coverage?.full30LanguageCoverage !== true ||
+              runtimeAudit?.status !== "passed" ||
+              runtimeAudit?.coverage?.sampledLanguages !== 30 ||
+              runtimeAudit?.manifestRecordsRead !== preparation.reader?.recordsRead ||
+              runtimeAudit?.reader?.manifestSha256 !== preparation.manifest?.sha256 ||
+              runtimeAudit?.totals?.recordsSampled < 30 ||
+              runtimeAudit?.totals?.rejectedDocuments !== 0 ||
+              runtimeAudit?.totals?.reconstructionFailures !== 0 ||
+              runtimeAudit?.totals?.nonProjectOwnedSegmentations !== 0 ||
+              runtimeAudit?.coverage?.dictionaryLanguagesObserved?.length !== 4 ||
+              runtimeAudit?.coverage?.unexpectedPartialWordLanguages?.length !== 0 ||
+              runtimeAudit?.privacy?.rawTextsPersisted !== false ||
+              runtimeAudit?.privacy?.rawTextsPrinted !== false ||
               training.status !== "trained" ||
               training.readerRecordsVerified !== preparation.reader?.recordsRead ||
               training.recordsUsedForTraining + (training.heldOutEvaluation?.recordsEvaluated ?? 0) !== preparation.reader?.recordsRead ||

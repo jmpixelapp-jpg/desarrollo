@@ -5,6 +5,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadSourceRegistry } from "./acquire-tatoeba-corpus.mjs";
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -33,6 +34,7 @@ export function parseAuditOptions(args) {
 }
 
 export async function auditCommonVoiceCorpus(options = {}) {
+  assertExternalCorpusOperationDisabled("audit-common-voice-corpus.mjs");
   const inputDirectory = path.resolve(options.inputDirectory ?? DEFAULT_INPUT_DIRECTORY);
   const issues = [];
   let files;

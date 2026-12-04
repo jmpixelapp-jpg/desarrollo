@@ -122,3 +122,12 @@ Se consolidó en `main` la protección de offsets absolutos seguros y la visibil
 - **CI cruzada:** [#47208706693](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47208706693), Área 1 **2.120/2.120**, Área 2 **1.172/1.172**, Área 3 **2.499/2.499**, integración real **23/23**, todo success.
 
 Este cierre corresponde a validación técnica. RUNTIME-30 no se declara lingüísticamente completo: siguen pendientes revisión nativa/gold por idioma y variante, detección calibrada, morfología/sintaxis profundas, UBA visual y paridad de hosts Android/Electron/Windows/macOS.
+
+
+## Ampliación explícita de alcance — cinco frentes lingüísticos RUNTIME-30 (2026-12-04)
+
+Por directiva del propietario, el trabajo práctico de RUNTIME-30 incluye expresamente cinco frentes: (1) comprensión morfológica y sintáctica completa; (2) interpretación de significados según el contexto; (3) relaciones gramaticales y semánticas; (4) ambigüedad, expresiones idiomáticas, pragmática y matices culturales; y (5) validación lingüística independiente por hablantes competentes.
+
+La especificación de ejecución, estado real, contratos de salida, pruebas y criterios de aceptación se concentra en [RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md](docs/RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md). El alcance añadido es análisis lingüístico de lengua y contexto; no traslada a Área 1 la comprensión narrativa profunda de personajes, acontecimientos, causalidad, cronologías o continuidad, que sigue en COMPRENSIÓN-30.
+
+**Estado honesto al abrir este frente:** existen borradores originales y herramientas de revisión para parte de la morfología/sintaxis, léxico contextual y pragmática; no demuestran por sí solos analizadores integrados. Las cinco capacidades deben ejecutarse desde `processLanguageDocument(input)`, conservar evidencia/offsets UTF-16, incluir abstención y tener regresiones específicas. La aceptación lingüística gold continúa en 0/30 idiomas y 0/97 variantes en el último corte verificado. No declarar ningún frente completo por fixtures sintéticas, catálogo, staging, build o CI estructural.

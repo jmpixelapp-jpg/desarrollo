@@ -98,6 +98,9 @@ export async function analyzePublicDomainHumanCorpus({
         analyzedTextUtf16Units: analyzedText.length,
         analysisWindow: analyzedText.length === fullText.length ? "full-document" : "bounded-prefix",
         counts: result.counts,
+        integrityFindingCounts: result.integrity.findingCounts,
+        integrityNormalizationWouldChangeText: result.integrity.normalization.changed,
+        integrityNewlineStyles: result.integrity.newlineStyles,
         interpretationStatus: result.interpretationStatus,
         limitations: result.limitations
       });
@@ -123,7 +126,9 @@ export async function analyzePublicDomainHumanCorpus({
     narrativeEventCandidates: row.counts.narrativeEventCandidates,
     temporalRelationCandidates: row.counts.temporalRelationCandidates,
     causalFragmentCandidates: row.counts.causalFragmentCandidates,
-    integrityFindings: row.counts.integrityFindings
+    integrityFindings: row.counts.integrityFindings,
+    integrityFindingCounts: row.integrityFindingCounts,
+    integrityNormalizationWouldChangeText: row.integrityNormalizationWouldChangeText
   }]));
   const total = reports.reduce((sum, row) => {
     for (const key of Object.keys(row.counts)) sum[key] = (sum[key] ?? 0) + row.counts[key];

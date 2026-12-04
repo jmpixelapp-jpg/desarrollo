@@ -55,5 +55,5 @@ test("la adquisición UD CC BY-SA queda desactivada por la autorización de prue
   assert.match(step, /Disabled: legacy mixed-license\/training intake/u);
   assert.ok(!step.includes("[live-ud-word-segmentation]"));
   assert.match(protocol, /CC BY-SA 4\.0.*quedan fuera|datos Universal Dependencies.*excluidos/isu);
-  assert.match(protocol, /reintento UD.*desactivado|workflow.*Área 2.*desactivado/isu);
+  assert.match(protocol, /quedan desactivados como entradas ejecutables/iu);
 });

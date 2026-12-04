@@ -95,6 +95,24 @@ test("rechaza una firma de clave no inscrita",()=>{
   );
 });
 
+test("rechaza reutilizar una firma en otro recurso o después de cambiar sus bytes",()=>{
+  const declaration=signedDeclaration();
+  assert.throws(
+    ()=>verifyHumanAuthorshipDeclaration(declaration,creatorReference,trustStore(),{
+      ...RESOURCE_BINDING,
+      resourceId:"another-resource"
+    }),
+    /firma Ed25519.*no es válida/u
+  );
+  assert.throws(
+    ()=>verifyHumanAuthorshipDeclaration(declaration,creatorReference,trustStore(),{
+      ...RESOURCE_BINDING,
+      sha256:"b".repeat(64)
+    }),
+    /firma Ed25519.*no es válida/u
+  );
+});
+
 test("rechaza una clave inscrita para otro creador o fuera de vigencia",()=>{
   const declaration=signedDeclaration();
   assert.throws(

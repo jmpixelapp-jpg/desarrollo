@@ -1,7 +1,15 @@
 # Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 08:23 UTC (05:23 BRT)
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
-**Runtime documental:** `0.6.13` · **Segmentador:** `0.4.10` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.7` · **UD profile schema:** `1.1.0`.
+**Runtime documental:** `0.6.14` · **Segmentador:** `0.4.10` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.7` · **UD profile schema:** `1.1.0`.
+
+## RUNTIME-30 0.6.14 — letras y escrituras propias, Unicode 18.0.0 (2026-12-04)
+
+- Se sustituyen `\\p{Letter}` y las 13 expresiones `\\p{Script=...}` por tablas generadas desde `UnicodeData.txt` y `Scripts.txt` del UCD versionado. Los rangos First/Last se expanden como intervalos reales antes de comprimir.
+- Cobertura: **158.172 code points Letter / 694 rangos**, más **249 rangos** para las 13 escrituras del perfil. La búsqueda binaria no depende de ICU ni de la versión Unicode del host. Los otros scripts conservan su conteo de letras como no clasificado; no se infiere idioma.
+- Se añade generador reproducible, verificación de la cobertura completa y fixtures sintéticos para las 13 escrituras. Los datos no introducen corpus o textos externos.
+- **CI 0.6.14:** pendiente de ejecución para este commit.
+
 
 ## RUNTIME-30 0.6.13 — clasificación Nd project-owned, Unicode 18.0.0 (2026-12-04)
 

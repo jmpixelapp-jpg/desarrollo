@@ -1024,3 +1024,10 @@ export {
   isUnicodeDecimalDigitSequence,
   UNICODE_DECIMAL_DIGIT_UNICODE_VERSION
 } from "./unicode-decimal-digit.js";
+
+
+export {
+  UNICODE_SCRIPT_PROPERTY_DATA_VERSION,
+  isUnicodeLetterCodePoint,
+  getUnicodeScriptForCodePoint
+} from "./unicode-script-properties.js";

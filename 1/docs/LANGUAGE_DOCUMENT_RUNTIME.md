@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.13
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.14
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
@@ -577,3 +577,10 @@ El runtime hereda de LNG-004A 0.4.9 una clasificación más estricta: solo los d
 ## RUNTIME-30 0.6.13 — cifras decimales con tabla Unicode propia y fijada
 
 El segmentador aplica una tabla generada desde el UCD Unicode 18.0.0 del repositorio: 770 code points `Nd` en 72 rangos, con búsqueda binaria project-owned y sin dependencia de la versión Unicode de Node, navegador, WebView o Electron para esta propiedad. Se verifican todos los puntos de código y la salida reproducible del generador; la prueba end-to-end recorre las 30 lenguas base. No supone parsing de numerales escritos, fórmulas, morfología ni certificación gold.
+
+
+## RUNTIME-30 0.6.14 — perfil de escritura reproducible, Unicode 18.0.0
+
+El perfil de escritura deja de depender de las expresiones regulares Unicode de Node/ICU para reconocer letras y escrituras. El proyecto genera y versiona rangos desde `UnicodeData.txt` y `Scripts.txt` de Unicode 18.0.0: **158.172 code points Letter en 694 rangos** y **249 rangos Script** para las 13 escrituras usadas en el catálogo (latina, cirílica, griega, árabe, hebrea, han, hiragana, katakana, hangul, devanagari, bengalí, tailandesa y tamil). Las tablas expanden correctamente los pares `First`/`Last` de UnicodeData y el generador valida orden y ausencia de solapamientos.
+
+La clasificación usa búsqueda binaria project-owned. Las letras de scripts no incluidos no se pierden: cuentan como letras no clasificadas, y el idioma permanece `und`. El cambio elimina la dependencia de la versión Unicode del host para este perfil de escritura; no es detección automática de idioma ni resolución visual UAX #9.

@@ -5,12 +5,13 @@
  * as Arab/Hebr/Hani is not enough to distinguish languages that share it.
  * All source offsets are absolute UTF-16 offsets in the canonical document.
  */
+import { getUnicodeScriptForCodePoint, isUnicodeLetterCodePoint } from "./unicode-script-properties.js";
+import type { UnicodeSupportedScriptCode } from "./unicode-script-profile-data.js";
+
 export const MAX_SCRIPT_PROFILE_TEXT_UNITS = 1024 * 1024;
 export const MAX_SCRIPT_PROFILE_BLOCK_ID_UNITS = 2_048;
 
-export type UnicodeScriptCode =
-  | "Latn" | "Cyrl" | "Grek" | "Arab" | "Hebr" | "Hani"
-  | "Hira" | "Kana" | "Hang" | "Deva" | "Beng" | "Thai" | "Taml";
+export type UnicodeScriptCode = UnicodeSupportedScriptCode;
 
 export type ScriptDirection = "ltr" | "rtl";
 export type ScriptProfileStatus = "single-script" | "mixed-script" | "unclassified" | "no-letters";
@@ -83,7 +84,7 @@ export interface ScriptProfileInput {
 
 export interface ScriptProfileComplete {
   readonly contractVersion: "1.0.0";
-  readonly engineVersion: "0.2.1";
+  readonly engineVersion: "0.2.2";
   readonly operation: "profile-unicode-script-and-direction";
   readonly status: "complete";
   readonly source: {
@@ -122,7 +123,7 @@ export interface ScriptProfileComplete {
 
 export interface ScriptProfileFailure {
   readonly contractVersion: "1.0.0";
-  readonly engineVersion: "0.2.1";
+  readonly engineVersion: "0.2.2";
   readonly operation: "profile-unicode-script-and-direction";
   readonly status: "rejected" | "unavailable";
   readonly source: null;
@@ -138,26 +139,25 @@ export type UnicodeScriptProfileResult = ScriptProfileComplete | ScriptProfileFa
 interface ScriptRule {
   readonly code: UnicodeScriptCode;
   readonly direction: ScriptDirection;
-  readonly matcher: RegExp;
 }
 
 const SCRIPT_RULES: readonly ScriptRule[] = Object.freeze([
-  { code: "Latn", direction: "ltr", matcher: /\p{Script=Latin}/u },
-  { code: "Cyrl", direction: "ltr", matcher: /\p{Script=Cyrillic}/u },
-  { code: "Grek", direction: "ltr", matcher: /\p{Script=Greek}/u },
-  { code: "Arab", direction: "rtl", matcher: /\p{Script=Arabic}/u },
-  { code: "Hebr", direction: "rtl", matcher: /\p{Script=Hebrew}/u },
-  { code: "Hani", direction: "ltr", matcher: /\p{Script=Han}/u },
-  { code: "Hira", direction: "ltr", matcher: /\p{Script=Hiragana}/u },
-  { code: "Kana", direction: "ltr", matcher: /\p{Script=Katakana}/u },
-  { code: "Hang", direction: "ltr", matcher: /\p{Script=Hangul}/u },
-  { code: "Deva", direction: "ltr", matcher: /\p{Script=Devanagari}/u },
-  { code: "Beng", direction: "ltr", matcher: /\p{Script=Bengali}/u },
-  { code: "Thai", direction: "ltr", matcher: /\p{Script=Thai}/u },
-  { code: "Taml", direction: "ltr", matcher: /\p{Script=Tamil}/u }
+  { code: "Latn", direction: "ltr" },
+  { code: "Cyrl", direction: "ltr" },
+  { code: "Grek", direction: "ltr" },
+  { code: "Arab", direction: "rtl" },
+  { code: "Hebr", direction: "rtl" },
+  { code: "Hani", direction: "ltr" },
+  { code: "Hira", direction: "ltr" },
+  { code: "Kana", direction: "ltr" },
+  { code: "Hang", direction: "ltr" },
+  { code: "Deva", direction: "ltr" },
+  { code: "Beng", direction: "ltr" },
+  { code: "Thai", direction: "ltr" },
+  { code: "Taml", direction: "ltr" }
 ]);
-
-const LETTER = /\p{Letter}/u;
+const SCRIPT_RULE_BY_CODE: ReadonlyMap<string, ScriptRule> =
+  new Map(SCRIPT_RULES.map(rule => [rule.code, rule]));
 const BIDI_CONTROL = /\p{Bidi_Control}/u;
 const safeInteger = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value);
@@ -174,7 +174,7 @@ function failure(
 ): ScriptProfileFailure {
   return {
     contractVersion: "1.0.0",
-    engineVersion: "0.2.1",
+    engineVersion: "0.2.2",
     operation: "profile-unicode-script-and-direction",
     status,
     source: null,
@@ -376,16 +376,12 @@ export function profileUnicodeScriptAndDirection(input: unknown): UnicodeScriptP
   try {
     for (const character of text) {
       codePointCount++;
-      if (!LETTER.test(character)) continue;
+      const codePoint = character.codePointAt(0);
+      if (codePoint === undefined || !isUnicodeLetterCodePoint(codePoint)) continue;
 
       letterCount++;
-      let matchedRule: ScriptRule | undefined;
-      for (const rule of SCRIPT_RULES) {
-        if (rule.matcher.test(character)) {
-          matchedRule = rule;
-          break;
-        }
-      }
+      const scriptCode = getUnicodeScriptForCodePoint(codePoint);
+      const matchedRule = scriptCode === null ? undefined : SCRIPT_RULE_BY_CODE.get(scriptCode);
 
       if (matchedRule === undefined) {
         unclassifiedLetterCount++;
@@ -428,7 +424,7 @@ export function profileUnicodeScriptAndDirection(input: unknown): UnicodeScriptP
 
   return Object.freeze({
     contractVersion: "1.0.0",
-    engineVersion: "0.2.1",
+    engineVersion: "0.2.2",
     operation: "profile-unicode-script-and-direction",
     status: "complete",
     source: Object.freeze({

@@ -194,7 +194,8 @@
     "create:punctuation-variant-review-kit": "npm run build && node scripts/punctuation-variant-review-intake.mjs --create-template",
     "audit:punctuation-variant-reviews": "npm run build && node scripts/punctuation-variant-review-intake.mjs --audit",
     "verify:punctuation-variant-review-intake": "npm run build && node --test tests/punctuation-variant-review-intake.test.mjs",
-    "verify:unicode-decimal-digit": "node scripts/generate-unicode-decimal-digit-data.mjs --check && npm run build && node --test tests/unicode-decimal-digit-data.test.mjs"
+    "verify:unicode-decimal-digit": "node scripts/generate-unicode-decimal-digit-data.mjs --check && npm run build && node --test tests/unicode-decimal-digit-data.test.mjs",
+    "verify:unicode-script-profile-data": "node scripts/generate-unicode-script-profile-data.mjs --check && npm run build && node --test tests/unicode-script-profile-data.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

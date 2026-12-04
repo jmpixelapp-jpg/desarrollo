@@ -130,3 +130,10 @@ El resultado distingue evento contenedor único, varios eventos candidatos y tur
 Cuando `dialogueEvents` incluye respuestas con `linkedQuestionId` explícito, el orquestador ejecuta `auditNarrativeProjectDialogueExchanges` sobre todos los snapshots del proyecto. Esto permite localizar preguntas en capítulos distintos y revisar orden declarado, línea temporal y correspondencia de hablante/destinatario.
 
 Los enlaces se clasifican como válidos, ambiguos, no encontrados, con línea temporal distinta, orden invertido/no resuelto o participantes incompatibles. La ausencia de una pregunta en el lote no demuestra que no exista en la obra. Un enlace estructural válido tampoco demuestra que la respuesta sea semánticamente adecuada ni que el destinatario haya comprendido la información.
+
+
+## Alineación de diálogo y adquisición de conocimiento
+
+Si se proporcionan simultáneamente `dialogueEvents` y `characterKnowledgeContext.knowledgeEvents`, el orquestador ejecuta `alignNarrativeDialogueWithKnowledge`. La comparación exige un `informationId` explícito en una respuesta o revelación, el mismo `knowledgeId` en un evento independiente de adquisición y coincidencia del destinatario con el personaje cuya adquisición se anotó.
+
+El informe distingue adquisición posterior compatible, adquisición anterior, cronología o fuente incompatibles, evidencia ambigua, múltiples adquisiciones y ausencia de adquisición anotada. La compatibilidad temporal no demuestra que el diálogo causara la adquisición, ni que el personaje comprendiera, aceptara o recordara la información. Preguntas, secretos, negaciones y correcciones no se convierten automáticamente en transferencias.

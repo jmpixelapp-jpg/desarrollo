@@ -344,15 +344,19 @@
   ],
   "testOnlyAuthorization": {
     "authorizedAt": "2026-12-03",
+    "supersededAt": "2026-12-03",
     "authorizedBy": "project-owner",
-    "purpose": "runtime-functional-tests-only",
-    "acceptedLicenses": [
-      "CC0 1.0"
-    ],
+    "status": "superseded-by-reference-only-policy",
+    "purpose": "disabled; do not download or import third-party source text even for in-memory tests",
+    "acceptedLicenses": [],
     "modelTrainingAllowed": false,
     "productContentAllowed": false,
     "redistributionAllowed": false,
-    "scope": "Separate, narrow exception for the dedicated CC0 in-memory runtime functional test adapter only; does not authorize persistent corpus import, training, fine-tuning, publication, redistribution or product integration."
+    "externalDownloadAllowed": false,
+    "externalImportAllowed": false,
+    "inMemoryExternalTextTestsAllowed": false,
+    "replacement": "Use project-owned original or synthetic fixtures for tests; third-party web materials may only be consulted lawfully as reference.",
+    "scope": "The previous CC0-only in-memory testing exception is superseded by the latest owner instruction. No live external text acquisition/import is authorized under the general reference-only permission."
   },
   "projectOwnerAuthorization": {
     "decisionId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04",

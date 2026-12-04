@@ -2,6 +2,14 @@
 
 Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo como referencia lícita para desarrollo independiente. No copiar, entrenar, distribuir ni incorporar a COMPRENSIÓN-30/producto. Los documentos de autorización externa de 2026-12-02 se conservan como historial y quedan supersedidos.
 
+## Corpus humano de terceros — cuarentena histórica
+
+- [README de cuarentena](corpus/human/README.md): 29 archivos históricos conservados solo como metadatos/registro; no usarlos ni procesarlos.
+- [Manifiesto histórico](corpus/human/manifest.json): conserva 29 registros de procedencia, todos `quarantined-historical-not-for-use`; utilizable para trazabilidad solamente.
+- [Autorización anterior supersedida](corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md): no ejecutable ni vigente.
+- Los scripts `audit-public-domain-human-corpus.mjs` y `analyze-public-domain-human-corpus.mjs` y sus comandos npm están bloqueados.
+- Las pruebas `public-domain-human-corpus*.test.mjs` se omiten en el test global porque procesaban archivos externos. La admisión de documentos originales encargados/propios y sus pruebas siguen activas.
+
 # Índice operativo — Carpeta 3
 
 **Fase 3: COMPRENSIÓN-30.** Desarrollo en paralelo desde ahora; integración y aceptación con datos reales tras RUNTIME-30 y DATA-30.

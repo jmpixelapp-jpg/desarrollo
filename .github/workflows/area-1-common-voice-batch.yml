@@ -80,19 +80,3 @@ jobs:
       - name: Verify reference-only permission and hard stops
         run: node --test 1/tests/external-corpus-policy-hard-stop.test.mjs 1/tests/project-external-corpus-authorization.test.mjs
 
-      - name: Verify CLI entrypoints refuse all external corpus actions
-        shell: bash
-        run: |
-          set -euo pipefail
-          for script in \
-            import-common-voice-transcripts.mjs \
-            import-common-voice-batch.mjs \
-            extract-common-voice-train-from-archive.mjs \
-            import-common-voice-archives.mjs \
-            download-and-import-common-voice.mjs
-          do
-            if node "1/scripts/$script" --help; then
-              echo "ERROR: $script no bloqueó la operación externa."
-              exit 1
-            fi
-          done

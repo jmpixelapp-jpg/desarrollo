@@ -356,3 +356,4 @@ El lanzador ahora admite `-ReuseExistingTatoeba`: exige auditoría completa del 
 
 ## RUNTIME-30 — dígitos Unicode suplementarios y spans numéricos
 - [Regresión de dígitos suplementarios](docs/UNICODE_SUPPLEMENTARY_NUMERIC_PUNCTUATION.md): comprueba separadores decimal/de agrupación junto a dígitos fuera del BMP y offsets absolutos UTF-16 exactos; es cobertura sintética de runtime, no validación nativa de formatos regionales.
+- La prueba `tests/language-segmenter.test.mjs` comprueba además que los dígitos matemáticos suplementarios con separadores regionales se mantienen como un único token numérico con spans absolutos exactos; detalle en `docs/UNICODE_SUPPLEMENTARY_NUMERIC_PUNCTUATION.md`.

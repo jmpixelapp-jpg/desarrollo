@@ -1,3 +1,50 @@
+# DATA-154.2 — corrección de licencia CC con deed localizado (4 de diciembre de 2026)
+
+**Diagnóstico confirmado:** MediaWiki devuelve URLs de licencia como `/licenses/by-sa/4.0/deed.en`, `/deed.es` o `/deed.zh`; la regla anterior rechazaba esos sufijos aunque la licencia base fuera CC BY-SA 4.0.
+
+- Normalizador ahora reconoce únicamente sufijos terminales de deed de idioma sobre una ruta CC exacta admitida.
+- Se conserva la URL exacta declarada por la API y se registra también la URL canónica; atribución/licencia original permanecen trazables.
+- Regresión para cuatro locales y rechazo de dominios no autorizados.
+- La descarga real previa terminó con 0 páginas admitidas; la corrección necesita nueva CI para medir resultados. No contar filas del manifiesto como corpus.
+- Las pausas globales/reintentos 429/503 permanecen activos. No hay efecto en DATA-30, entrenamiento o runtime.
+
+---
+# DATA-154.1 — diagnóstico de metadatos y control de frecuencia Wikisource (4 de diciembre de 2026)
+
+**Estado:** corrección de código y regresiones añadidas en PR #322; CI de nueva revisión pendiente.
+
+- La suite previa aprobó 1.267/1.267, pero la descarga real rechazó todo porque la comprobación agrupada de metadatos no decía qué campo fallaba; a partir de diez páginas también apareció HTTP 429.
+- Se separó la validación de `id`, `title`, `latest.id`, `latest.timestamp` y `license.url/title` para identificar el bloqueo con precisión.
+- Se añadió un limitador compartido entre endpoints/páginas, `Retry-After` y backoff exponencial con 3 reintentos para HTTP 429/503.
+- La ejecución del workflow usa 2.000 ms entre peticiones. Los textos quedan privados y los informes agregados no exponen contenido.
+- No contabilizar ningún candidato hasta que el workflow confirme página y revisión reales, licencia admitida, extracción y observador. Cero impacto en DATA-30, gates, entrenamiento o runtime.
+
+---
+# DATA-154 — adquisición Wikisource privada para pruebas (4 de diciembre de 2026)
+
+**Estado:** implementación propuesta en rama basada en main; validación CI y primera descarga real pendientes.
+
+## Cambio ejecutable
+- Descargador `scripts/prepare-wikisource-test-corpus.mjs`: obtiene metadatos MediaWiki y HTML de la revisión exacta; extrae texto y ejecuta `observeNarrativeSourceSurface()`.
+- Manifiesto: 30 idiomas y 30 tags base, 23 obras candidatas con metadatos iniciales y 7 idiomas pendientes de fuente/evidencia. Nunca deriva tags regionales ni inventa obras para cubrir un hueco.
+- Conserva pageId, revisionId, timestamp, URL fuente, licencia de transcripción, atribución y SHA-256 por documento dentro de staging privado.
+- Ejecuta el observador real; el informe público muestra solo métricas agregadas.
+- Workspace: `.private-training-corpus/wikisource-test-only/`; la Actions artifact incluye solo `preparation-report.json`, nunca el JSONL con los escritos.
+- Tests: `tests/wikisource-test-corpus.test.mjs`; workflow: `.github/workflows/area2-wikisource-test-acquisition.yml`; ficha: `docs/DATA_154_WIKISOURCE_TEST_ONLY_ACQUISITION_30_LANGUAGES.md`.
+
+## Reglas de aceptación
+1. CI debe ejecutar build, suite completa de Área 2, descarga real, extracción y observador.
+2. Al menos una obra debe descargarse con pageId/revisionId exactos y licencia de transcripción reconocida, o la ejecución se marca fallida y no se publica éxito.
+3. Se informa cobertura por idioma/tag base según descargas reales; candidatos, páginas no disponibles y obras rechazadas se mantienen separados.
+4. Ningún texto, ID individual o hash individual se publica como artefacto.
+5. El filtro por fechas es solo un pre-filtro conservador, no dictamen legal. Las obras permanecen pendientes de revisión independiente.
+6. No promover estos textos al entrenamiento auxiliar ni al producto sin una revisión de derechos y licencia independiente.
+
+## Efecto
+Solo pruebas técnicas temporales. Cero efecto en DATA-30, inventario `original-written-*`, slots humanos 194, perfil de entrenamiento, G-DATA-30/G-EXTRACT-30, runtime o COMPRENSIÓN-30. Se mantiene el orden obligatorio: adquisición DATA-30 antes de interpretación.
+
+---
+
 # Área 2 — estado de adquisición y siguientes brechas (4 de diciembre de 2026)
 
 ## DATA-153 — Tatoeba CC0 auxiliar, ejecución real

@@ -1,3 +1,34 @@
+## DATA-154.2 — normalización de licencia localizada MediaWiki (4 de diciembre de 2026)
+
+- El workflow real identificó la forma exacta de la licencia: Wikisource devuelve URLs CC BY-SA 4.0 con sufijos de deed localizado, como `/deed.en`, `/deed.es` y `/deed.zh`.
+- Se ajustó el normalizador para retirar solo el sufijo terminal `/deed.<locale>` si la ruta restante coincide exactamente con la allowlist CC0/CC BY/CC BY-SA. El JSONL privado guarda la URL canónica y la URL declarada original.
+- Tests: URLs `deed.en`, `deed.es`, `deed.zh`, `deed.pt-br` aceptadas; dominio de licencia externo/rechazado sigue bloqueado.
+- La ejecución real anterior no admitió páginas por esta incompatibilidad; no contar documentos aún. La siguiente CI debe confirmar extracción/observador y recuento real.
+- No se reduce la protección jurídica: obra subyacente con filtro conservador y revisión independiente pendiente; uso exclusivo de pruebas aisladas, sin DATA-30/runtime/gates.
+
+---
+## DATA-154.1 — corrección de validación y control de frecuencia Wikisource (4 de diciembre de 2026)
+
+- La primera ejecución real probó que la suite técnica pasa, pero no admitió páginas: faltaba separar los campos de metadatos y el servicio devolvió HTTP 429 tras demasiadas peticiones cercanas.
+- `validatePageMetadata()` ahora informa qué propiedad falta o no cumple: ID/título, objeto `latest`, ID/timestamp de revisión o URL/título de licencia no admitida. No se relaja la allowlist.
+- `fetchWikisourceWithRetry()` añade un intervalo compartido de 2.000 ms entre TODAS las peticiones, respeta `Retry-After` y reintenta HTTP 429/503 con backoff acotado (hasta 3 intentos).
+- El workflow DATA-154 fija `--request-delay-ms 2000 --max-retries 3`. Tests incorporan reintento 429 e intervalo compartido, además de la normalización CC BY-SA.
+- Estado: ejecución real anterior: 0 páginas admitidas; no contar el manifiesto como cobertura. Nueva CI debe confirmar el nuevo resultado antes de sumar adquisiciones. Todo sigue limitado a pruebas temporales; sin efecto en DATA-30, entrenamiento, runtime o gates.
+- Ficha: `docs/DATA_154_WIKISOURCE_TEST_ONLY_ACQUISITION_30_LANGUAGES.md`.
+
+---
+## DATA-154 — adquisición Wikisource real solo para pruebas aisladas (4 de diciembre de 2026)
+
+- Implementación: `scripts/prepare-wikisource-test-corpus.mjs`; manifiesto: `data/external-training-sources/wikisource-test-candidates-30.json`; comando: `npm run prepare:wikisource-test-corpus -- --dataset-version 2026-12-04`.
+- Alcance: 30 idiomas base/30 tags base; manifiesto con 23 candidatos iniciales y 7 idiomas pendientes de fuente/evidencia. Cada texto se descarga de su edición Wikisource por `pageId` y `revisionId`, con licencia de transcripción comprobada y atribución cuando aplica.
+- Un filtro de fechas conservador BR/US se usa únicamente para decidir qué candidatos se pueden descargar para la prueba. **No certifica** derechos ni sustituye revisión jurídica. Todos los documentos quedan como candidatos pendientes de revisión independiente.
+- El observador real `observeNarrativeSourceSurface()` procesa cada texto. El JSONL solo queda en `.private-training-corpus/wikisource-test-only/`; el workflow publica únicamente el informe agregado, nunca el texto ni los hashes/IDs individuales.
+- Pruebas: `tests/wikisource-test-corpus.test.mjs`. Ficha: `docs/DATA_154_WIKISOURCE_TEST_ONLY_ACQUISITION_30_LANGUAGES.md`.
+- **Separación obligatoria:** exclusivo pruebas técnicas; no alimenta entrenamiento, DATA-30, cobertura de entrenamiento externo, runtime ni COMPRENSIÓN-30; no modifica G-DATA-30/G-EXTRACT-30 y no rellena los 194 slots humanos.
+- Estado al abrir PR: implementación preparada; adquisición real y CI pendientes. No contar entradas del manifiesto como páginas descargadas; los totales válidos son solo los del informe de ejecución real.
+
+---
+
 ## DATA-153 — adquisición Tatoeba CC0 y perfil auxiliar provisional (4 de diciembre de 2026)
 
 - Informe reproducible: `docs/DATA_153_TATOEBA_CC0_AUXILIARY_ACQUISITION_2026-12-04.md`.

@@ -1,0 +1,104 @@
+name: Area 2 Wikisource test-only acquisition
+
+on:
+  pull_request:
+    paths:
+      - "2/scripts/prepare-wikisource-test-corpus.mjs"
+      - "2/data/external-training-sources/wikisource-test-candidates-30.json"
+      - "2/tests/wikisource-test-corpus.test.mjs"
+      - "2/package.json"
+      - "2/docs/DATA_154_WIKISOURCE_TEST_ONLY_ACQUISITION_30_LANGUAGES.md"
+      - ".github/workflows/area2-wikisource-test-acquisition.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: area2-wikisource-test-acquisition-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acquire-and-observe:
+    name: Acquire public-domain candidates privately and run Area 2 observer
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+
+      - name: Install Area 2 dependencies
+        run: npm install --prefix 2 --no-package-lock --no-audit --no-fund
+
+      - name: Build Area 2
+        run: |
+          npm run typecheck --prefix 2
+          npm run build --prefix 2
+
+      - name: Run full Area 2 test suite, including DATA-154 regressions
+        run: npm test --prefix 2
+
+      - name: Download real Wikisource revisions into private test workspace
+        run: >
+          npm run prepare:wikisource-test-corpus --prefix 2 --
+          --dataset-version 2026-12-04
+          --min-code-points 120
+          --delay-ms 250
+          --request-delay-ms 2000
+          --max-retries 3
+
+      - name: Verify real acquisition and write privacy-safe run summary
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, appendFileSync } from "node:fs";
+          const path = "2/.private-training-corpus/wikisource-test-only/2026-12-04/preparation-report.json";
+          const report = JSON.parse(readFileSync(path, "utf8"));
+          if (!Number.isSafeInteger(report.acquiredDocuments) || report.acquiredDocuments < 1) {
+            throw new Error("DATA-154 requires at least one real page; no false-success report is accepted.");
+          }
+          if (report.purpose !== "test-only-not-training-not-data30" ||
+              report.licensing.rightsCertified !== false ||
+              report.separation.data30InventoryEffect !== "none" ||
+              report.separation.gData30Effect !== "none" ||
+              report.separation.gExtract30Effect !== "none" ||
+              report.separation.comprehension30Enabled !== false ||
+              report.privacy.rawTextInReport !== false) {
+            throw new Error("DATA-154 separation/privacy contract failed.");
+          }
+          const lines = [
+            "## DATA-154 — Wikisource test-only acquisition",
+            "",
+            "| Metric | Result |",
+            "|---|---:|",
+            "| Real pages acquired | " + report.acquiredDocuments + " |",
+            "| Base languages represented | " + report.representedBaseLanguages + "/30 |",
+            "| Base tags represented | " + report.representedBaseTags + "/30 |",
+            "| Complete observer runs | " + report.quality.successfulObserverDocuments + " |",
+            "| Partial observer runs | " + report.quality.partialObserverDocuments + " |",
+            "| Rights certified | No — human review pending |",
+            "| DATA-30 / runtime / gates effect | None |",
+            "",
+            "Raw text, per-document IDs and hashes are not included in this report or artifact."
+          ].join("\n") + "\n";
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines);
+          console.log(JSON.stringify({
+            acquiredDocuments: report.acquiredDocuments,
+            representedBaseLanguages: report.representedBaseLanguages,
+            missingBaseLanguages: report.missingBaseLanguages,
+            rightsCertified: report.licensing.rightsCertified,
+            gateEffect: report.separation
+          }, null, 2));
+          NODE
+
+      - name: Publish aggregate report only (never upload source texts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: data154-wikisource-test-acquisition-report-2026-12-04
+          path: 2/.private-training-corpus/wikisource-test-only/2026-12-04/preparation-report.json
+          if-no-files-found: error
+          retention-days: 30

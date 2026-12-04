@@ -2194,3 +2194,14 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Investigación externa: LitBank (`dbamman/litbank`) declara CC BY 4.0 y aporta anotaciones literarias de entidades, eventos, correferencia y atribución de diálogo (~210.532 tokens, inglés). Su uso requiere atribución y auditoría de los derechos de los textos fuente por elemento/jurisdicción. GLUCOSE declara CC BY-NC 4.0; queda en cuarentena hasta verificar compatibilidad no comercial.
 - Decisión de flujo: las tres áreas se desarrollan simultáneamente; los gates no deben paralizar tareas independientes. Se actualizó la prioridad operativa para reflejar esta instrucción.
 - CI Área 3: run `47450452788` en ejecución al iniciar la documentación; resultado pendiente. Integración Área 2→3 #47450452796 pendiente y transversal #47450452787 en ejecución; no declararlas aprobadas.
+
+
+### 2026-12-04 — incorporación de muestra LitBank CC BY 4.0 y evaluador de integridad
+
+- Se fijó la fuente oficial LitBank al commit `3e50db0ffc033d7ccbb94f4d88f6b99210328ed8` y se incorporó la muestra de *Alice's Adventures in Wonderland* en `3/data/external-litbank/alice/` con atribución y enlace CC BY 4.0.
+- Se almacenaron texto y cuatro capas de anotación: correferencia, entidades, eventos y citas/atribución. El manifiesto `3/data/external-litbank/manifest.json` registra commit, licencia, jurisdicciones revisadas, conteos, rutas y Git blob SHAs.
+- Conteos observados: 452 spans de correferencia, 75 spans de entidades, 93 spans de eventos; 19 citas y 19 atribuciones de hablante. Las spans de las tres capas textuales coinciden con offsets/superficies del texto; el test automatizado reproduce estas comprobaciones.
+- Se añadió `3/scripts/evaluate-litbank-sample.mjs`, prueba `3/tests/litbank-external-evaluation.test.mjs` y comando `npm run eval:litbank`.
+- CI Área 3 #47450744032 SUCCESS, TypeScript y build correctos, 2.695/2.695 PASS, 0 fallos. La prueba LitBank aparece como subtest 471 y terminó PASS.
+- La política de propietario `PROJECT_PERMISSIONS.md` se actualizó el 2026-12-04: permite expresamente descargar, almacenar, procesar, entrenar y evaluar con material externo cuando los derechos/licencias cubran cada operación; los pipelines genéricos sin manifiesto compatible siguen bloqueados por seguridad. No se vuelve a pedir permiso general.
+- Siguiente trabajo: adaptar etiquetas gold a contratos internos y medir precisión/recobrado/F1; ampliar fuentes autorizadas a otros idiomas. Este piloto no equivale a 30/30 ni a una evaluación completa de comprensión contextual.

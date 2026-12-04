@@ -2,7 +2,7 @@
 
 **Fecha:** 4 de diciembre de 2026  
 **Área:** 2 — DATA-30, adquisición humana y trazabilidad  
-**Estado del código:** implementado en rama; CI pendiente  
+**Estado del código:** implementado en rama; CI de integración del último commit en curso  
 **Finalidad:** facilitar que autores y coordinadores conviertan los 194 espacios pendientes en solicitudes de contribución verificables.
 
 ## Salida
@@ -43,6 +43,17 @@ npm --prefix 2 run report:human-acquisition-queue -- \
 JSON se obtiene cambiando \`--format csv\` por \`--format json\`. El programa no sobrescribe el archivo de salida; elige un nombre nuevo para cada exportación.
 
 El workspace debe conservarse en un equipo de trabajo privado. El informe exportado puede compartirse con coordinadores/autores porque no incluye manuscritos, IDs, hashes, rutas, identidades ni referencias privadas.
+
+## Flujo real de recepción
+
+1. El coordinador prepara el workspace privado con `npm --prefix 2 run prepare:original-intake`. El generador crea carpetas y plantillas vacías para 97 tags × 2 familias; no crea documentos.
+2. El autor asignado trabaja solo en el tag y familia que le corresponden. Crea tres escritos originales dentro del proyecto, en el idioma/variante indicados; no usa traducciones de obras ajenas, texto descargado ni contenido asistido por IA presentado como humano.
+3. El autor añade una fila JSON por escrito a `documents.jsonl` y completa `resource.json` a partir de `resource.template.json`. La declaración conserva sourceId, sourceOwnerId, genre, partition, script, direction, bytes, SHA-256, creador, origen, derechos y privacidad.
+4. Las filas declaran `sourceOrigin: "original"`, `recordKind: "single-language"`, `rightsBasis: "author-owned"`, `sourceAvailable: true`, derechos/privacidad revisados con referencias internas reales y `goldAdjudicated: false`. La familia dialogal añade `turnCount` (mínimo 2).
+5. Dos revisores independientes evalúan idioma, naturalidad, derechos y privacidad. El recurso se mantiene pendiente hasta que existan referencias y aprobación reales; después el creador y todos los revisores requeridos firman el payload Ed25519 con claves inscritas en el trust store del proyecto.
+6. El coordinador ejecuta el preflight: `npm --prefix 2 run audit:original-intake -- --project-id motor-literario --workspace 2/.private-source-intake`. Después vuelve a generar la cola para ver los estados actualizados.
+
+El preflight comprueba formato, procedencia declarada, bytes/hash y extracción estructural. La ruta firmada `npm --prefix 2 run ingest:own-data` autentica las firmas contra un trust store público independiente y los sobres de atestación del directorio privado. La firma prueba posesión de una clave inscrita; no prueba por sí sola identidad civil ni competencia lingüística.
 
 ## Estados y acciones
 

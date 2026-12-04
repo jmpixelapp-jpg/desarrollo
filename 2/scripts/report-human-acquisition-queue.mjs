@@ -1,0 +1,221 @@
+#!/usr/bin/env node
+/**
+ * DATA-149 — exporta una cola accionable de recepción humana original.
+ *
+ * El informe deriva exclusivamente del preflight privado. No crea obras,
+ * autores, revisores, firmas ni evidencia; no incluye contenido, IDs ni hashes.
+ */
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { auditOriginalSourceIntake } from "./audit-original-source-intake.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const DEFAULT_WORKSPACE = resolve(HERE, "../.private-source-intake");
+const FAMILIES = Object.freeze(["literary-corpus", "dialogue-corpus"]);
+const PARTITIONS = Object.freeze(["development", "validation", "test"]);
+
+const ACTIONS = Object.freeze({
+  "not-received": "receive-three-original-human-authored-documents",
+  partial: "complete-document-source-and-structural-minimum",
+  blocked: "resolve-integrity-or-provenance-blocker",
+  "pending-human-review": "complete-independent-human-language-rights-and-privacy-review",
+  "pending-signature-verification": "verify-creator-and-reviewer-ed25519-signatures"
+});
+
+function fail(message) {
+  throw new Error("DATA-149 cola de adquisición humana: " + message);
+}
+function csvCell(value) {
+  const text = String(value ?? "");
+  return /[",\r\n]/u.test(text) ? '"' + text.replace(/"/gu, '""') + '"' : text;
+}
+
+export function createHumanAcquisitionQueue(auditReport) {
+  if (!auditReport || auditReport.audit !== "motor-literario/original-source-intake-preflight" ||
+      !Array.isArray(auditReport.slots) || !Array.isArray(auditReport.languages) ||
+      auditReport.expectedSlotCount !== 194 || auditReport.slots.length !== 194 ||
+      auditReport.baseLanguageCount !== 30 || auditReport.targetVariantCount !== 97) {
+    throw new TypeError("Se requiere el informe original de preflight con 30 idiomas, 97 tags y 194 slots.");
+  }
+
+  const rows = auditReport.slots.map(slot => {
+    if (!slot || typeof slot.baseLanguage !== "string" ||
+        typeof slot.languageTag !== "string" || !FAMILIES.includes(slot.family) ||
+        !Object.hasOwn(ACTIONS, slot.status) || !Number.isSafeInteger(slot.documentCount) ||
+        slot.documentCount < 0) {
+      fail("el preflight contiene un slot fuera del esquema esperado.");
+    }
+    return Object.freeze({
+      baseLanguage: slot.baseLanguage,
+      languageTag: slot.languageTag,
+      family: slot.family,
+      status: slot.status,
+      documentsReceived: slot.documentCount,
+      minimumOriginalDocuments: 3,
+      minimumDistinctSources: 3,
+      minimumDistinctSourceOwners: 2,
+      minimumGenres: 2,
+      requiredPartitions: [...PARTITIONS],
+      nextAction: ACTIONS[slot.status],
+      meetsStructuralMinimum: slot.meetsStructuralMinimum === true
+    });
+  }).sort((a, b) =>
+    a.baseLanguage.localeCompare(b.baseLanguage) ||
+    a.languageTag.localeCompare(b.languageTag) ||
+    a.family.localeCompare(b.family)
+  );
+
+  const byStatus = {};
+  const byFamily = {};
+  for (const family of FAMILIES) byFamily[family] = { slots: 0, received: 0, notReceived: 0, blocked: 0, pendingHumanReview: 0, pendingSignature: 0, partial: 0 };
+  for (const row of rows) {
+    byStatus[row.status] = (byStatus[row.status] ?? 0) + 1;
+    const item = byFamily[row.family];
+    item.slots += 1;
+    if (row.documentsReceived > 0) item.received += 1;
+    if (row.status === "not-received") item.notReceived += 1;
+    if (row.status === "blocked") item.blocked += 1;
+    if (row.status === "pending-human-review") item.pendingHumanReview += 1;
+    if (row.status === "pending-signature-verification") item.pendingSignature += 1;
+    if (row.status === "partial") item.partial += 1;
+  }
+  const missing = rows.filter(row => row.status === "not-received");
+  return Object.freeze({
+    schemaVersion: "1.0.0",
+    reportId: "AREA2-DATA149-HUMAN-ACQUISITION-ACTION-QUEUE",
+    sourceAuditVersion: auditReport.version,
+    projectId: auditReport.projectId,
+    status: auditReport.status,
+    baseLanguageCount: 30,
+    targetVariantCount: 97,
+    familyCount: 2,
+    expectedSlotCount: 194,
+    receivedSlotCount: auditReport.receivedSlotCount,
+    notReceivedSlotCount: auditReport.notReceivedSlotCount,
+    blockedSlotCount: auditReport.blockedSlotCount,
+    pendingHumanReviewSlotCount: auditReport.pendingHumanReviewSlotCount,
+    pendingSignatureSlotCount: auditReport.pendingSignatureSlotCount,
+    documentCount: auditReport.documentCount,
+    byStatus,
+    byFamily,
+    languageProgress: auditReport.languages.map(item => ({
+      baseLanguage: item.language,
+      targetVariantCount: item.targetVariantCount,
+      receivedSlotCount: item.receivedSlotCount,
+      notReceivedSlotCount: item.notReceivedSlotCount,
+      blockedSlotCount: item.blockedSlotCount,
+      pendingHumanReviewCount: item.pendingHumanReviewCount,
+      pendingSignatureCount: item.pendingSignatureCount,
+      partialSlotCount: item.partialSlotCount,
+      documentCount: item.documentCount
+    })),
+    rows,
+    privacy: {
+      sourceTextIncluded: false,
+      documentIdsIncluded: false,
+      sourceHashesIncluded: false,
+      sourcePathsIncluded: false,
+      authorIdentitiesIncluded: false,
+      reviewerIdentitiesIncluded: false
+    },
+    gates: {
+      humanAuthorshipAuthenticated: false,
+      rightsReviewAuthenticated: false,
+      signatureVerificationPerformed: false,
+      productIntakeEligible: false,
+      gData30Effect: "none",
+      gExtract30Effect: "none",
+      comprehension30: "BLOCKED"
+    },
+    nextMilestone: missing.length === 194
+      ? "obtain and stage the first independently authored submissions; prioritize base-language tags then regional tags"
+      : "advance each received slot through independent review and Ed25519 verification"
+  });
+}
+
+export function renderHumanAcquisitionQueueCsv(queue) {
+  const header = [
+    "baseLanguage", "languageTag", "family", "status", "documentsReceived",
+    "minimumOriginalDocuments", "minimumDistinctSources", "minimumDistinctSourceOwners",
+    "minimumGenres", "requiredPartitions", "nextAction", "meetsStructuralMinimum"
+  ];
+  const rows = queue.rows.map(row => [
+    row.baseLanguage, row.languageTag, row.family, row.status, row.documentsReceived,
+    row.minimumOriginalDocuments, row.minimumDistinctSources, row.minimumDistinctSourceOwners,
+    row.minimumGenres, row.requiredPartitions.join("|"), row.nextAction, row.meetsStructuralMinimum
+  ]);
+  return [header, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+}
+
+function parseArguments(argv) {
+  const args = {
+    workspace: DEFAULT_WORKSPACE,
+    projectId: null,
+    format: "json",
+    output: null,
+    help: false
+  };
+  for (let index = 0; index < argv.length; index += 1) {
+    const key = argv[index];
+    if (key === "--help" || key === "-h") { args.help = true; continue; }
+    const value = argv[index + 1];
+    if (!value || value.startsWith("--")) fail("falta el valor de " + key + ".");
+    if (key === "--workspace") args.workspace = resolve(value);
+    else if (key === "--project-id") args.projectId = value;
+    else if (key === "--format") args.format = value;
+    else if (key === "--output") args.output = resolve(value);
+    else fail("opción no reconocida: " + key + ".");
+    index += 1;
+  }
+  if (args.help) return args;
+  if (typeof args.projectId !== "string" || !args.projectId.trim() || args.projectId.length > 256) {
+    fail("--project-id es obligatorio.");
+  }
+  if (!["json", "csv"].includes(args.format)) fail("--format debe ser json o csv.");
+  return args;
+}
+
+export async function main(argv = process.argv.slice(2)) {
+  const args = parseArguments(argv);
+  if (args.help) {
+    process.stdout.write(
+      "DATA-149 — exporta la cola de recepción humana real desde el workspace privado.\n" +
+      "npm --prefix 2 run report:human-acquisition-queue -- --project-id ID [--workspace PATH] [--format json|csv] [--output PATH]\n" +
+      "La cola no incluye manuscritos, IDs, hashes, autores ni revisores. No crea contenido ni abre gates.\n"
+    );
+    return 0;
+  }
+  const audit = await auditOriginalSourceIntake({
+    workspace: args.workspace,
+    projectId: args.projectId
+  });
+  const queue = createHumanAcquisitionQueue(audit);
+  const output = args.format === "csv"
+    ? renderHumanAcquisitionQueueCsv(queue)
+    : JSON.stringify(queue, null, 2) + "\n";
+  if (args.output) {
+    await mkdir(dirname(args.output), { recursive: true, mode: 0o700 });
+    await writeFile(args.output, output, { encoding: "utf8", flag: "wx", mode: 0o600 });
+    process.stdout.write(JSON.stringify({
+      reportId: queue.reportId,
+      format: args.format,
+      output: args.output,
+      expectedSlotCount: queue.expectedSlotCount,
+      receivedSlotCount: queue.receivedSlotCount,
+      notReceivedSlotCount: queue.notReceivedSlotCount,
+      blockedSlotCount: queue.blockedSlotCount,
+      productIntakeEligible: false
+    }) + "\n");
+  } else {
+    process.stdout.write(output);
+  }
+  return 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().then(code => { process.exitCode = code; }).catch(error => {
+    process.stderr.write((error instanceof Error ? error.message : "Error desconocido.") + "\n");
+    process.exitCode = 1;
+  });
+}

@@ -84,6 +84,22 @@ jobs:
           fi
           echo "Expected non-admission state accepted for diagnostics only (exit $audit_code); no slot is promoted."
 
+      - name: Export privacy-safe DATA-149 human acquisition queue
+        id: human_acquisition_queue
+        if: ${{ always() && steps.original_intake.outcome == 'success' }}
+        run: |
+          npm run report:human-acquisition-queue --prefix 2 -- --project-id motor-literario --workspace .private-source-intake --format csv --output "$RUNNER_TEMP/area2-human-acquisition-queue.csv"
+
+      - name: Publish privacy-safe DATA-149 acquisition queue artifact
+        if: ${{ always() && steps.human_acquisition_queue.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: area2-human-acquisition-queue
+          path: ${{ runner.temp }}/area2-human-acquisition-queue.csv
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 6
+
       - name: Audit original-written corpus quality and same-language near-duplicates
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: |

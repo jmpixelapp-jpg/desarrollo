@@ -52,7 +52,8 @@
     "audit:cross-source-owned-overlap": "node scripts/audit-cross-source-owned-overlap.mjs",
     "review:cjk-residual-decisions": "node scripts/ingest-cjk-residual-review-decisions.mjs",
     "prepare:original-community-service-stories-30": "npm run build && node scripts/prepare-original-community-service-stories-30.mjs",
-    "prepare:wikisource-training-corpus": "node scripts/prepare-wikisource-training-corpus.mjs"
+    "prepare:wikisource-training-corpus": "node scripts/prepare-wikisource-training-corpus.mjs",
+    "report:human-acquisition-queue": "npm run build && node scripts/report-human-acquisition-queue.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

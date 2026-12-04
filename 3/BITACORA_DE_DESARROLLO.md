@@ -1860,3 +1860,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **CI:** pendiente para esta ronda.
 
 - **Ajuste de integración tras CI:** la primera ejecución confirmó type-check correcto, pero la prueba del orquestador detectó que el informe compuesto se calculaba y contabilizaba sin incluirse en el objeto de retorno. Se corrigió la proyección del campo `characterKnowledgeContext`; se vuelve a ejecutar CI sobre el commit corregido.
+
+- **Validación final de la fase:** CI Área 3 #47302724241 SUCCESS sobre commit `e09d3ca8d38103ce35b35127f94e94f16f89509c`; type-check, build y **2.625/2.625 pruebas aprobadas, 0 fallos**. La revisión de CI detectó y permitió corregir la omisión del informe compuesto en la respuesta del orquestador.

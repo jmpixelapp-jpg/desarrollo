@@ -1027,3 +1027,28 @@ La API queda disponible desde `src/index.ts` junto a `createCharacterNgramProfil
 - [Integración transversal #47224346554](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47224346554): Área 1 **2.169/2.169**, Área 2 **1.181/1.181**, Área 3 **2.499/2.499**, contratos **23/23**; total **5.872/5.872 PASS**, workflow `success`.
 
 La sesión sigue siendo un scorer estadístico ortográfico, privado y no calibrado. No asigna idioma ni convierte el perfil en un modelo neuronal; los 30 idiomas no se declaran gold ni aceptados integralmente por esta validación técnica.
+
+
+## RUNTIME-30 — corte integrado 2026-12-04 UTC
+
+### Evidencia confirmada
+
+- Área 1 en el commit `6a4038094ae8fc15d00d52d1a86abfcfda18c8d2`: suite completa **2.212/2.212, cero fallos**. El log incluye la prueba pública `RUNTIME-30 public document processor resolves all 97 catalogued locale tags` y la cobertura de segmentación de bajo nivel de 97 etiquetas.
+- Integración cruzada de Áreas 1–3: workflow [47254553743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47254553743), `success`. Compiló las tres áreas, verificó los contratos, ingestó recursos originales hacia Área 2, ejecutó la interpretación de borradores sintéticos en 30 idiomas en Área 3 y pasó las suites unitarias/integración.
+- Matrices Node.js 26 Windows y Linux del workflow 47254553693: `success`. La matriz macOS de ese commit quedó cancelada antes de finalizar al entrar commits posteriores; no se contabiliza como completada en ese corte.
+- Lanzador Windows y reintento de UD: workflow [47255434451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47255434451), `success`. Los lanzadores inicial y de reintento se probaron con npm simulado y rutas con espacios. El nuevo reintento exige preflight de Tatoeba antes de volver a adquirir UD train-only y no descarga corpus en la prueba CI.
+
+### Cambio operativo añadido
+
+- `1/REINTENTAR_UD_30_IDIOMAS.bat` permite reintentar UD sin repetir Tatoeba, siempre que la adquisición previa esté completa y pase la auditoría 30/30, conteos y SHA-256.
+- Guía de uso y limitaciones: [DATA-153 / DATA-181](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md).
+- Corte consolidado y gates restantes: [RUNTIME30_CIERRE_OPERATIVO_2026-12-03.md](docs/RUNTIME30_CIERRE_OPERATIVO_2026-12-03.md).
+
+### Puertas que siguen abiertas
+
+1. La adquisición persistente del corpus y perfiles en el PC del propietario todavía requiere ejecutar `ADQUIRIR_30_IDIOMAS.bat`; los datos de CI son temporales.
+2. Los paquetes léxicos propios de zh, ja, th y vi siguen con revisión de hablantes nativos pendiente. No se promueven borradores ni perfiles UD externos a léxicos aprobados.
+3. La segmentación de palabras de esas cuatro bases continúa parcial en el runtime general cuando no se proporciona un léxico propio aprobado para la variante exacta.
+4. Las pruebas sintéticas/técnicas no son gold lingüístico, no acreditan detección automática de idioma ni comprensión semántica profunda, y no certifican paridad completa en WebView Android o Electron.
+
+**Estado honesto:** ejecución técnica de los 30 idiomas y de las 97 etiquetas catalogadas, verificada por CI. La aceptación lingüística integral y la persistencia local aún no están cerradas.

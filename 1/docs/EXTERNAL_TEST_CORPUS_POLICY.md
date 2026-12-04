@@ -1,23 +1,29 @@
 # Política obligatoria de corpus externo para pruebas — RUNTIME-30
 
-**Estado: ACTIVA desde el 3 de diciembre de 2026.** Esta política tiene prioridad sobre las instrucciones históricas de entrenamiento que aparezcan en documentos o scripts antiguos del Área 1.
+**Alcance de este documento:** política operativa del adaptador Tatoeba CC0 de pruebas, no política global de permisos. La autorización permanente del propietario está en [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y es obligatoria para todo el proyecto. Desde el 2 de diciembre de 2026 el propietario autorizó corpus externos reales para adquisición, auditoría, preparación, entrenamiento lingüístico, evaluación y pruebas de los 30 idiomas, siempre conforme a la licencia de cada fuente. Esta autorización no incluye código fuente, software, bibliotecas, runtimes, pesos ni servicios funcionales de terceros.
 
-## 1. Autorización y finalidad
+## 1. Autorización y finalidad de este adaptador
 
-El propietario del proyecto autorizó el uso de material lingüístico real de Internet **exclusivamente para pruebas funcionales y de regresión** del runtime multilingüe. No es una autorización para entrenar modelos, ajustar parámetros, crear embeddings, construir perfiles de n-gramas, alimentar funciones de producción ni incorporar el material a las bibliotecas lingüísticas propias.
+El ejecutor descrito aquí tiene un alcance deliberadamente más estrecho: las muestras que obtiene se usan **exclusivamente para pruebas funcionales y de regresión** del runtime multilingüe, se procesan en memoria y no se entrenan. Esa restricción pertenece a `acquire-cc0-test-corpus.mjs`; **no restringe el permiso general del propietario para entrenar con otros corpus externos autorizados**.
 
-La autorización comprende únicamente recursos cuya licencia y alcance puedan verificarse para el recurso individual. Cuando haya duda, el recurso se excluye y se registra como brecha de cobertura; no se interpreta el silencio como permiso.
+Cada fuente externa debe superar las verificaciones de licencia y alcance de [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y su registro. Cuando una fuente concreta tenga licencia dudosa, se bloquea esa fuente y se continúa con las demás compatibles.
 
 ## 2. Licencias admitidas y excluidas
 
-### Admitido en el flujo automatizado actual
+### Permitido por el propietario a nivel de proyecto
+
+- CC0 1.0 y dominio público verificable para adquisición, entrenamiento, evaluación y pruebas.
+- CC BY para esos usos, siempre que se preserve la atribución y se cumplan las condiciones de la versión exacta.
+- Otras licencias solo cuando una revisión documentada establezca que permiten el uso lingüístico previsto y el tratamiento/distribución de los derivados.
+
+### Admitido en el adaptador automatizado de pruebas descrito en esta página
 
 - **CC0 1.0**, cuando la API oficial del origen declara exactamente CC0 1.0 para la oración original.
 - Material de dominio público solo cuando exista evidencia verificable y específica del recurso, incluyendo procedencia, autor/fecha cuando estén disponibles, fundamento de dominio público y jurisdicción relevante. Este segundo tipo requiere una fuente y un adaptador documentados antes de activarse; no se presume a partir de la antigüedad, disponibilidad gratuita o ausencia de aviso legal.
 
-### Excluido
+### Excluido o bloqueado en este adaptador CC0 de pruebas
 
-- CC BY 2.0 FR y cualquier otra licencia CC BY.
+- CC BY 2.0 FR y cualquier otra licencia CC BY **no entran en este adaptador de pruebas CC0**. Su uso para entrenamiento puede autorizarse por la política global si se conserva atribución y se comprueban las condiciones exactas.
 - CC BY-SA, incluido CC BY-SA 4.0.
 - CC BY-NC, CC BY-ND, GPL, licencias de bases de datos o cualquier otra licencia que no cumpla el criterio de dominio público/CC0 definido aquí.
 - PROBLEM, desconocida, no verificada, ausente, contradictoria o una etiqueta genérica que no describa el derecho de cada elemento.
@@ -51,7 +57,9 @@ El catálogo de Mozilla Data Collective identifica paquetes Common Voice 27.0 co
 Fuente oficial de distribución y licencia: https://mozilladatacollective.com/datasets?q=Common+Voice
 Documentación de Common Voice: https://common-voice.github.io/common-voice-docs/en/datasets/
 
-## 4. Separación obligatoria de usos
+## 4. Separación obligatoria de usos de este adaptador
+
+La tabla siguiente describe solo los archivos recuperados por `acquire-cc0-test-corpus.mjs`. No limita los demás pipelines de datos externos que estén adaptados y autorizados conforme a [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
 
 | Uso | ¿Permitido? | Regla |
 |---|---:|---|
@@ -119,7 +127,7 @@ La ruta de salida debe estar fuera de los directorios versionados. El proceso se
 
 Los resultados históricos de Tatoeba que mezclaron CC0 y CC BY no se reutilizan como corpus válido bajo esta política. En particular, el lote histórico de 115.414 registros no es una ejecución CC0 de pruebas: 49.617 registros estaban marcados CC BY 2.0 FR. Tampoco se vuelven a contar las ejecuciones temporales como datos presentes en el repositorio o en el equipo del propietario.
 
-Los datos Universal Dependencies adquiridos bajo CC BY-SA 4.0 quedan excluidos de esta campaña. Los antiguos scripts y workflows que preparan model-training-only se consideran legacy de entrenamiento y quedan desactivados como entradas ejecutables: se bloqueó la CLI de adquisición mixta, la preparación externa para entrenamiento, el script PowerShell antiguo, el reintento UD, el workflow de Área 2 y el workflow Windows de lanzamiento antiguo. El preflight legacy de solo lectura permanece disponible para auditoría, no para consumir ni adquirir corpus. No deben ejecutarse para esta finalidad.
+Los datos Universal Dependencies adquiridos bajo CC BY-SA 4.0 quedan excluidos de esta campaña. Los ejecutores antiguos quedaron bloqueados temporalmente porque mezclaban licencias, no tenían aún los controles y la integración requeridos por esta política, o utilizaban fuentes CC BY-SA pendientes de revisión. **Ese bloqueo técnico no significa que el propietario haya prohibido el entrenamiento con corpus externos.** Deben reactivarse o sustituirse mediante adaptadores compatibles con `PROJECT_PERMISSIONS.md`, manteniendo CC0 y CC BY con atribución cuando corresponda; las fuentes CC BY-SA, NC, ND o desconocidas continúan bloqueadas hasta su revisión específica.
 
 ## 9. Registro y cambios de política
 
@@ -137,4 +145,4 @@ Cada nueva fuente debe aportar:
 Ningún desarrollador o agente puede ampliar las licencias admitidas editando solo un flag, una variable o el lanzador. Requiere actualizar esta política, el registro de procedencia, el validador, las pruebas y el workflow, además de dejar constancia del cambio.
 
 ---
-**Decisión del propietario — 2026-12-03:** material real de Internet autorizado solo para pruebas; admitir material libre de derechos de autor en el sentido documentado aquí; CC0 1.0 es el único filtro activado por la primera integración. Código fuente de terceros, contenido de terceros para producto y entrenamiento externo no quedan autorizados.
+**Decisión del propietario — 2026-12-03/04 (precisión de alcance):** la autorización general para usar corpus lingüísticos externos en entrenamiento y desarrollo fue concedida el 2026-12-02 y está registrada de forma permanente en `PROJECT_PERMISSIONS.md`. La integración que esta página documenta sigue siendo únicamente CC0 para pruebas en memoria. No interpretar sus restricciones locales como prohibición global. El código fuente de terceros sigue fuera de la autorización.

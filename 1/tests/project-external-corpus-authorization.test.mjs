@@ -13,7 +13,7 @@ import {
 const AREA_DIRECTORY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT_DIRECTORY = path.resolve(AREA_DIRECTORY, "..");
 
-const [permissionText, agentText, registryText, readmeText, acquisitionCli, preparationCli, trainingCli, trainingWorkflow] =
+const [permissionText, agentText, registryText, readmeText, acquisitionCli, preparationCli, trainingCli, trainingWorkflow, commonVoiceImport, commonVoiceBatch, commonVoiceArchive, commonVoiceCatalogText] =
   await Promise.all([
     readFile(path.join(ROOT_DIRECTORY, "PROJECT_PERMISSIONS.md"), "utf8"),
     readFile(path.join(ROOT_DIRECTORY, "AGENTS.md"), "utf8"),
@@ -22,7 +22,11 @@ const [permissionText, agentText, registryText, readmeText, acquisitionCli, prep
     readFile(path.join(AREA_DIRECTORY, "scripts/acquire-tatoeba-corpus.mjs"), "utf8"),
     readFile(path.join(AREA_DIRECTORY, "scripts/prepare-private-external-training-data.mjs"), "utf8"),
     readFile(path.join(AREA_DIRECTORY, "scripts/prepare-and-train-external-corpus-profiles.mjs"), "utf8"),
-    readFile(path.join(ROOT_DIRECTORY, ".github/workflows/area-1-authorized-corpus-training.yml"), "utf8")
+    readFile(path.join(ROOT_DIRECTORY, ".github/workflows/area-1-authorized-corpus-training.yml"), "utf8"),
+    readFile(path.join(AREA_DIRECTORY, "scripts/import-common-voice-transcripts.mjs"), "utf8"),
+    readFile(path.join(AREA_DIRECTORY, "scripts/import-common-voice-batch.mjs"), "utf8"),
+    readFile(path.join(AREA_DIRECTORY, "scripts/extract-common-voice-train-from-archive.mjs"), "utf8"),
+    readFile(path.join(AREA_DIRECTORY, "data/external-corpus/common-voice-v27-availability.json"), "utf8")
   ]);
 
 const registry = JSON.parse(registryText);
@@ -67,6 +71,30 @@ test("Tatoeba registra CC0 y CC BY para usos lingüísticos con atribución", ()
   assert.ok(tatoeba.licensesAllowed.includes("CC BY 2.0 FR"));
   assert.ok(tatoeba.projectOwnerAuthorizedUses.includes("training"));
   assert.ok(tatoeba.trainingLicensePolicy.requirements.includes("preserve contributor attribution for CC BY 2.0 FR"));
+});
+
+test("Common Voice 27.0 aporta CC0 verificado para cubrir las brechas de Tatoeba", () => {
+  const commonVoice = registry.sources.find((source) => source.id === "mozilla-common-voice");
+  const catalog = JSON.parse(commonVoiceCatalogText);
+  assert.equal(commonVoice.license, "CC0-1.0");
+  assert.ok(commonVoice.projectOwnerAuthorizedUses.includes("training"));
+  assert.ok(commonVoice.trainingLicensePolicy.allowed.includes("CC0-1.0"));
+  assert.equal(catalog.release, "27.0");
+  assert.equal(catalog.license, "CC0-1.0");
+  assert.equal(catalog.verifiedPackageMatchCount, 27);
+  assert.equal(catalog.packages.length, 27);
+  for (const language of ["ko", "ur", "tr", "fa", "id", "vi", "el", "ro", "th", "ta"]) {
+    assert.ok(catalog.packages.some((item) => item.languageBase === language), "falta paquete de " + language);
+  }
+  assert.match(commonVoiceImport, /Solo se admite CC0-1\.0/u);
+  assert.match(commonVoiceImport, /ownerAuthorization\.allowedUses.*training|allowedUses\?\.includes\("training"\)/u);
+  assert.match(commonVoiceImport, /speaker identifiers intentionally discarded/u);
+  assert.match(commonVoiceBatch, /common-voice-v27-intake-manifest/u);
+  assert.match(commonVoiceArchive, /train\.tsv/u);
+  for (const cli of [commonVoiceImport, commonVoiceBatch, commonVoiceArchive]) {
+    assert.doesNotMatch(cli, /DESACTIVADO: .*Common Voice/u);
+    assert.match(cli, /main\(\)/u);
+  }
 });
 
 test("la CLI conserva y emite atribución para cada registro CC BY", () => {

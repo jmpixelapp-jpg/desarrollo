@@ -432,3 +432,12 @@ Se completó el primer recorrido real DATA-163 de extremo a extremo en [workflow
 La ampliación documental DATA-165 (`docs/DATA_165_MULTILINGUAL_CLASSICS_CANDIDATE_COVERAGE_AND_GAPS.md`) inventaría 97 registros candidatos agrupados en 27/30 idiomas de una colección pública, pero son candidatos de catálogo, **no adquisiciones aprobadas**. Faltan obras revisadas de indonesio (`id`), rumano (`ro`) y danés (`da`) dentro de ese inventario; incluso para los otros 27 idiomas hacen falta revisiones por obra/edición/transcripción y jurisdicción. No se usa ni se descarga automáticamente esa colección.
 
 **Gates sin cambio:** `G-DATA-30=0/30`, `G-EXTRACT-30=0/30`; `COMPRENSIÓN-30` sigue bloqueada. DATA-163 es exclusivamente prueba privada, sin entrenamiento, gold, producto, runtime, redistribución o admisión al intake propio.
+
+
+## DATA-167 — advertencias clasificadas por capa (4 de diciembre de 2026)
+
+El observador de superficie ahora expone contadores agregados de advertencias por capa; el auditor privado los conserva en el informe sin almacenar mensajes, texto fuente ni spans. CI [47304809493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47304809493) **success**: build, regresiones, adquisición CC0 privada, auditoría y limpieza aprobados.
+
+Desglose de las 33 advertencias del documento tamil de prueba: superficie 7; segmentación de grafemas 3; estructura 4; unidades de texto 5; citas 4; números 4; puntuación 3; marcas índicas 3; marcas RTL 0. Los contadores suman 33 exactamente. La señal `languageFit=mixed` persiste; esto no acredita dominio lingüístico nativo y requiere análisis/revisión posterior.
+
+La mejora es de observabilidad de QA, no de corpus: no añade documentos, no modifica derechos, no eleva gates ni altera DATA-30.

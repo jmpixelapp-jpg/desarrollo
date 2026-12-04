@@ -57,7 +57,33 @@
       ],
       "sourceQuality": "machine-ocr-with-known-line-disagreements-and-manual-scan-corrections",
       "sourceQualityNote": "The pinned manifest labels the text noisy and reports 97% agreement across 8,339 primary-language body lines, with 244 divergent lines. Use only as an extraction/noise stress test; it is not a proofread gold text or native-reviewed evaluation sample.",
-      "targetCoverageNote": "Count only as the base Spanish tag es. The source collection labels the book es-MX, but no project es-MX native-variant attestation is claimed."
+      "targetCoverageNote": "Count only as the base Spanish tag es. The source collection labels the book es-MX, but no project es-MX native-variant attestation is claimed.",
+      "documentId": "DATA163-ES-TOMOCHIC-1893-1911",
+      "sourceWorkId": "HERIBERTO-FRIAS-TOMOCHIC-1893",
+      "manifestBook": {
+        "path": "books/es-MX/Heriberto Frías/Tomóchic.md",
+        "locale": "es-MX",
+        "title": "Tomóchic: Novela histórica mexicana",
+        "author": "Heriberto Frías",
+        "year": "1893",
+        "language": "es-MX",
+        "source": "Internet Archive",
+        "source_url": "https://archive.org/details/agn0784.0001.001.umich.edu",
+        "license": "Public domain in the United States",
+        "text_quality": "noisy"
+      },
+      "sourceNoteIncludes": [
+        "Machine OCR"
+      ],
+      "expectedFrontmatter": {
+        "title": "Tomóchic: Novela histórica mexicana",
+        "author": "Heriberto Frías",
+        "language": "es-MX",
+        "year": "1893",
+        "source": "Internet Archive",
+        "source_url": "https://archive.org/details/agn0784.0001.001.umich.edu",
+        "license": "Public domain in the United States"
+      }
     },
     {
       "sampleId": "en-leaves-grass-1855-pd-cc0",

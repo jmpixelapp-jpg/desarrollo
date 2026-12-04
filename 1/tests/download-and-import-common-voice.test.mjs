@@ -122,6 +122,50 @@ test("descarga, verifica licencia/locale y llama importador; nunca guarda clave 
   }
 });
 
+test("reutiliza archivos locales verificados sin pedir API key ni volver a descargarlos", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "mdc-reuse-"));
+  const packageDirectory = path.join(root, "common-voice-packages");
+  const archiveBytes = "official local archive fixture";
+  await import("node:fs/promises").then(({ mkdir, writeFile }) =>
+    mkdir(packageDirectory, { recursive: true }).then(() =>
+      writeFile(path.join(packageDirectory, "ta.tar.gz"), archiveBytes)
+    )
+  );
+  try {
+    const options = parseOptions(["--output-root=" + root, "--languages=ta", "--reuse-existing"], {});
+    const result = await downloadAndImportCommonVoice(options, {
+      catalog,
+      loadSourceRegistry: async () => ({ registry }),
+      fetchImpl: async (url, init = {}) => {
+        assert.equal(init.method, "GET");
+        assert.ok(url.endsWith("/api/datasets/" + catalog.packages[0].datasetId));
+        return mockResponse({
+          id: catalog.packages[0].datasetId,
+          name: "Common Voice Scripted Speech 27.0 - Tamil",
+          locale: "ta",
+          licenseAbbreviation: "CC0-1.0",
+          datasetUrl: catalog.packages[0].datasetUrl
+        });
+      },
+      extractAndImportCommonVoiceArchive: async () => ({
+        status: "acquired",
+        importedTraining: {
+          acceptedRecords: 42,
+          outputFileSha256: "c".repeat(64)
+        }
+      })
+    });
+    assert.equal(result.status, "acquired");
+    assert.equal(result.totalDownloadedBytes, 0);
+    assert.equal(result.totalArchiveBytesProcessed, Buffer.byteLength(archiveBytes));
+    assert.equal(result.languages[0].downloadedBytes, 0);
+    assert.equal(result.languages[0].reusedExistingArchive, true);
+    assert.equal(result.languages[0].archiveSha256, createHash("sha256").update(archiveBytes).digest("hex"));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("bloquea claves ausentes y registra denegaciones de acceso sin exponer secretos", async () => {
   const noKeyRoot = await mkdtemp(path.join(os.tmpdir(), "mdc-no-key-"));
   try {

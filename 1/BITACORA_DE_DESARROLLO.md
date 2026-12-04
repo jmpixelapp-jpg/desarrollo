@@ -1,5 +1,17 @@
 ## 2026-12-03 — LNG-004A 0.3.9: fallos del host ICU/CLDR acotados
 
+
+## 2026-12-04 — RUNTIME-30: formalización de los cinco frentes lingüísticos
+
+- Se creó [RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md](docs/RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md) como especificación consolidada para los cinco frentes solicitados: (1) morfología y sintaxis; (2) significado contextual; (3) relaciones gramaticales y semánticas; (4) ambigüedad, expresiones idiomáticas, pragmática y matices culturales; y (5) validación independiente por hablantes competentes.
+- Se auditaron los artefactos existentes: 120 borradores morfosintácticos base, 134 borradores regionales, 180 entradas contextuales y lotes originales de pragmática. Son candidatos asistidos por IA, no un motor integrado, corpus empírico ni gold.
+- El kit MORPHOLOGY_SYNTAX_REVIEW_INTAKE define 1.284 espacios de revisión separados (nativa, regional y derechos). La existencia del kit no acredita revisiones recibidas ni aprobación.
+- Se fijó el límite de integración: análisis lingüístico de lengua/contexto en RUNTIME-30; comprensión narrativa profunda permanece en COMPRENSIÓN-30.
+- **Trabajo de código en esta tanda:** no se modificaron módulos TypeScript ni pruebas de runtime; esta tanda consolida alcance, estado y aceptación documental. La implementación end-to-end de las cinco capas sigue pendiente de evidencia por API pública.
+- **Validación:** cambio documental; typecheck, build, tests y CI no ejecutados para este registro. No declarar PASS.
+- **Permisos:** no se descargó ni incorporó material externo. Se mantiene la política vigente reference-only y fixtures originales/sintéticas del proyecto.
+- **Próximos pasos:** definir contratos TypeScript versionados; implementar el primer recorrido integrado; añadir tests por idioma/variante y casos de abstención; recibir revisiones independientes y adjudicar discrepancias; actualizar el estado con CI real.
+
 - Se encapsularon las consultas `Intl.Segmenter.supportedLocalesOf()` y `resolvedOptions()`: una excepción del runtime ahora produce `status: unavailable` y un código explícito, en lugar de escapar de la API.
 - Se rechazan respuestas inválidas del registro de locales y locales resueltos vacíos; se mantiene la distinción frente a `locale-not-supported-by-runtime`.
 - Se agregaron tres regresiones que cubren cuatro rutas: excepción al consultar soporte, excepción al resolver locale, respuesta no-array del host y locale resuelto vacío. Cada prueba restaura el descriptor original de `Intl.Segmenter`.

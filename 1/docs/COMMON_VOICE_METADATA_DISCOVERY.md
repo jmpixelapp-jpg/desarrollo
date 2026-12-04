@@ -1,5 +1,8 @@
 # Descubrimiento de metadatos del catálogo Common Voice
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** este documento describe una adquisición, importación o entrenamiento externo anterior. La política vigente permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza descarga/copia, importación, entrenamiento, redistribución ni incorporación al producto. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Activación de CI:** commit en `main` con `[live-cv-catalog]` o `[live-corpus-smoke]`.
 
 ## Alcance de esta etapa

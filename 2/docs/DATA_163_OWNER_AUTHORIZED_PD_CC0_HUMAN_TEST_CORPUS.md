@@ -276,3 +276,10 @@ La primera ejecución falló por un fixture que sustituía `source_note` y por c
 Se añaden al allowlist `pt-escrava-isaura-1875-pd-cc0`, `it-pinocchio-bemporad-1902-pd-cc0`, `cs-babicka-1924-pd-cc0` y `uk-kobzar-1840-pd-cc0`. Cada ficha separa derechos de obra, edición y transcripción, incluye evidencia bibliográfica y calcula el plazo del autor bajo la jurisdicción BR. La muestra uk es una colección de ocho poemas en ortografía histórica; no cuenta como prosa/dialogo. Detalles: [DATA-173](DATA_173_FOUR_MORE_PD_CC0_LANGUAGES.md).
 
 **Permiso:** las cuatro fuentes se limitan a workspaces efímeros DATA-163. No se admiten en DATA-30, producto, runtime, entrenamiento, gold ni distribución. La ejecución y la revisión de warnings siguen pendientes hasta que CI concluya.
+
+
+## DATA-174 — fuente humana noruega para pruebas privadas (4 de diciembre de 2026)
+
+Se registra `no-markens-grode-1917-pd-cc0`, con evidencia de la primera edición de 1917, dos partes y 31 capítulos. La revisión BR aplica el art. 41 de la Ley 9.610/1998 a la muerte del autor en 1952. La transcripción conserva 181 NBSP y omite el aparato `Trykkfeil`; se medirán estos elementos sin limpiarlos automáticamente. Ficha: [DATA-174](DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md).
+
+**Pendiente:** adquisición DATA-163 en workspace efímero, SHA-256/auditoría, resumen agregado y limpieza. No contar `no` como adquirido hasta finalizar ese workflow.

@@ -1,3 +1,15 @@
+## CORRECCIÓN VIGENTE DEL PROPIETARIO — REFERENCIA Y DESARROLLO INDEPENDIENTE (2026-12-04)
+
+Esta instrucción **sustituye y revoca cualquier autorización anterior más amplia** que pudiera interpretarse como permiso para incorporar material de terceros al producto o entrenar modelos con él.
+
+El propietario permite consultar material de terceros, incluido material protegido por derechos de autor, **únicamente como referencia lícita para estudiar y desarrollar de manera independiente recursos y contenido originales del proyecto**. No se autoriza copiar, reproducir, traducir, adaptar, redistribuir, publicar ni incluir obras, corpus, diccionarios, traducciones, transcripciones, anotaciones, modelos/pesos o recursos derivados de terceros en el producto, sus paquetes o sus datasets. Tampoco se autoriza utilizarlos para entrenar o ajustar modelos del proyecto. Esta autorización no sustituye permisos de titulares ni excepciones legales aplicables.
+
+Se pueden estudiar características generales no protegibles (patrones lingüísticos, reglas, estructuras gramaticales, frecuencias agregadas y técnicas) e implementarlas con código propio y contenido redactado desde cero, sin reproducir expresión protegida ni conjuntos sustanciales de las fuentes. Una paráfrasis, traducción, embedding o transformación no elimina automáticamente derechos de autor. Mantener procedencia y notas de auditoría.
+
+**CC0 y dominio público verificado:** no quedan automáticamente autorizados para incorporación o entrenamiento; requieren aprobación específica documentada para el recurso y la operación concreta. Código, bibliotecas, runtimes y servicios de terceros conservan sus licencias propias. No volver a pedir autorización general para consulta lícita como referencia y desarrollo independiente; sí bloquear cualquier incorporación/entrenamiento que no tenga aprobación específica documentada.
+
+---
+
 # DATA-155 — autorización de textos externos para pruebas y recuperación de cobertura Wikisource
 
 **Fecha de registro:** 2026-12-03 (hora local del propietario).  
@@ -99,3 +111,8 @@ El propietario confirmó expresamente el 2026-12-04 que el permiso permanente de
 Los 19 documentos históricos de DATA-154 no cambian de clasificación por esta aclaración: siguen siendo material de prueba y no pasan automáticamente a entrenamiento, gold o producto. Para nuevas adquisiciones, declarar la finalidad autorizada real y aplicar la revisión de derechos por obra y transcripción, licencia, atribución, privacidad, integridad, idioma/variante y SHA-256. CC0/dominio público verificable y CC BY con atribución pueden utilizarse conforme a sus términos; CC BY-SA requiere revisión documentada; NC/ND, licencias desconocidas o restricciones incompatibles permanecen bloqueadas para el uso afectado. No se requiere volver a pedir autorización general al propietario.
 
 Esta aclaración no autoriza copiar código fuente, software, bibliotecas, runtimes o servicios de terceros sin una licencia/permiso propio, ni permite ignorar condiciones de acceso, privacidad o redistribución.
+
+
+## Corrección vigente del alcance (2026-12-04)
+
+La autorización amplia citada en versiones anteriores queda revocada. Los materiales protegidos por derechos de autor se consultan únicamente como referencia lícita para desarrollar recursos originales e independientes. No copiar, incorporar al producto, redistribuir ni entrenar/ajustar modelos con esos materiales. Los 19 documentos históricos DATA-154 siguen siendo solo material de prueba y no se reclasifican. CC0/dominio público requieren aprobación específica documentada antes de incorporación o entrenamiento.

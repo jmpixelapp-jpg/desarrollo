@@ -544,7 +544,7 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
   const punctuationProfiles: LanguageDocumentRuntimeBlockPunctuationProfile[] = [];
   const characterNgramEvidenceProfiles: LanguageDocumentRuntimeBlockCharacterNgramEvidence[] = [];
   let characterNgramOmittedBlocks = 0;
-  for (const { blockIndex, node, resolution: blockLanguageResolution } of blockDeclarations) {
+  for (const { node, resolution: blockLanguageResolution } of blockDeclarations) {
     const startUtf16 = node.sourceRange.startUtf16;
     const endUtf16 = node.sourceRange.endUtf16;
     const blockText = document.text.slice(startUtf16, endUtf16);

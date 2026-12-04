@@ -1830,3 +1830,14 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Documentación:** `docs/USO_COMPRENSION_PROYECTO_COMPLETO.md` especifica manifiesto, ejecución, entradas opcionales y límites interpretativos.
 - **Límites:** el CLI no inventa entidades, antecedentes, hablantes, causalidad ni cronología; la continuidad requiere IDs upstream y la evidencia mantiene offsets por documento.
 - **CI:** ejecución automática pendiente para este commit.
+
+
+## 2026-12-04 — vínculos causales explícitos entre capítulos con evidencia de tres extremos
+
+- **Brecha:** el contexto de obra compilaba relaciones temporales y causales dentro de cada documento, pero no ofrecía un contrato separado para causas y consecuencias anotadas entre capítulos. Se mantenía correctamente la abstención automática, pero faltaba una vía de entrada auditada.
+- **Implementación:** nuevo módulo `narrative-cross-document-causal-links.ts`. Cada relación requiere IDs de ambos acontecimientos, evidencia exacta de ambos extremos y un pasaje relacional exacto en uno de los dos documentos. Requiere estado supported/ambiguous y origen human-authored/synthetic-test.
+- **Integración:** `understandMultilingualProject` acepta `crossDocumentCausalLinks`, expone el informe y métricas; el contrato se exporta desde `src/index.ts`. Los vínculos locales no se reescriben ni se mezclan con los nuevos enlaces.
+- **Semántica:** correlación se contabiliza aparte; ambigüedad se conserva; no se infiere relación por orden de capítulos, coaparición o identidad de personaje. El informe no se presenta como validación independiente de la anotación.
+- **Regresión:** casos apoyados, ambiguos, correlacionales y rechazos de evidencia obsoleta, externa o de eventos del mismo documento.
+- **Documentación:** `docs/USO_COMPRENSION_PROYECTO_COMPLETO.md`.
+- **CI:** pendiente para esta ronda.

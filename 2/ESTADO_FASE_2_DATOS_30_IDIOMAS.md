@@ -1,3 +1,22 @@
+## DATA-174 — fuente noruega registrada; adquisición pendiente (4 de diciembre de 2026)
+
+**Rama:** `data163-multiscript-bn-pl-20261204` · **PR:** #343 abierta, sin fusionar.
+
+- Se incorpora `no-markens-grode-1917-pd-cc0`: *Markens grøde*, primera edición noruega de 1917 de Gyldendalske Boghandel, dos partes completas y 31 capítulos. Hamsun falleció en 1952; el plazo patrimonial BR terminó el 31-12-2022. Procedencia y derechos: [DATA-174](docs/DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md).
+- El archivo conserva 181 espacios no separables (NBSP), relevantes para tokenización; omite el aparato Trykkfeil y así se declara. La prueba debe medirlos sin borrarlos automáticamente.
+- El registro está en catálogo, pero `no` **no se cuenta aún como adquirido**. Requiere build, suite ampliada a 31 tests, adquisición aislada, auditoría, resumen y limpieza.
+- Última ejecución completa: [#47439732690](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439732690), build Área 2, 30/30 tests, diez adquisiciones, resumen y diez workspaces limpiados.
+- Resultado: 10/30 bases, 10/97 tags; 2.094.398 code points, 357 warnings. Señal `language-fit-mixed` en ta/es/bn/pt/uk; revisión humana pendiente. La muestra uk es poesía, no prosa/dialogo. La ausencia de la alerta no prueba calidad nativa.
+- Sin admisión en DATA-30, entrenamiento, producto, runtime, gold ni distribución. Gates sin cambios.
+
+### Próximos pasos
+1. Ejecutar la adquisición noruega y revisar SHA-256, code points, warnings, estructura y NBSP; confirmar limpieza.
+2. Revisar lingüísticamente ta/es/bn/pt/uk sin eliminar caracteres automáticamente.
+3. Seguir con alemán/neerlandés/sueco/griego/hebreo e identificar fuentes para id/ro/da.
+4. Separar prosa, poesía y diálogo y no declarar aceptación gold por una auditoría técnica.
+
+---
+
 ## DATA-173 — cuatro bases adicionales en cola privada (4 de diciembre de 2026)
 
 **Rama:** `data163-multiscript-bn-pl-20261204` · **PR:** #343 abierta y no integrada.

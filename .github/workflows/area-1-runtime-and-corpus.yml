@@ -32,10 +32,11 @@ on:
 permissions:
   contents: read
 
-# A live external-corpus acquisition must never overlap another live acquisition.
-# Validation runs are coalesced per ref so the newest commit replaces stale queued runs.
+# Tatoeba live acquisition is serialized per ref. Each UD run uses its own commit-scoped group
+# and isolated RUNNER_TEMP directory so stale queued UD runs cannot block the current validation.
+# Ordinary validation runs are coalesced per ref.
 concurrency:
-  group: ${{ contains(github.event.head_commit.message || '', '[live-private-external-training-data-4000]') && format('area-1-live-tatoeba-{0}', github.ref) || contains(github.event.head_commit.message || '', '[live-ud-word-segmentation]') && format('area-1-live-ud-{0}', github.ref) || format('area-1-validation-{0}', github.ref) }}
+  group: ${{ contains(github.event.head_commit.message || '', '[live-private-external-training-data-4000]') && format('area-1-live-tatoeba-{0}', github.ref) || contains(github.event.head_commit.message || '', '[live-ud-word-segmentation]') && format('area-1-live-ud-{0}-{1}', github.ref, github.sha) || format('area-1-validation-{0}', github.ref) }}
   cancel-in-progress: ${{ !contains(github.event.head_commit.message || '', '[live-ud-word-segmentation]') && !contains(github.event.head_commit.message || '', '[live-private-external-training-data-4000]') }}
 
 jobs:

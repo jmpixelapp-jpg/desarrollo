@@ -2,6 +2,8 @@
 
 Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo se consultan lícitamente como referencia para desarrollo independiente. No se descargan/importan a DATA-30, no se entrenan modelos con ellos y no se incorporan al producto. Los apartados DATA-78 y los comandos de entrenamiento externos son históricos y quedan suspendidos.
 
+La guía operativa completa es [DATA-159 — referencias externas y desarrollo independiente](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
+
 ## Entrega verificada DATA-105 — 3 de diciembre de 2026
 
 - 97/97 escritos procesados por `acquireSourceText`; 0 parciales y 0 discrepancias de script/dirección.

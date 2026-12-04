@@ -1,5 +1,8 @@
 # Auditoría del catálogo Mozilla Common Voice Scripted Speech 27.0
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe un pipeline, adquisición, auditoría o importación anterior de material lingüístico externo. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite solo consulta lícita como referencia para desarrollo independiente; no autoriza copiar/descargar, importar, procesar, probar con texto externo, entrenar, redistribuir ni integrar esos materiales. No reutilizar corpus, perfiles o resultados históricos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Corte en vivo:** 3 de diciembre de 2026
 **Endpoint:** `https://mozilladatacollective.com/api/datasets`
 **Consulta:** catálogo público sin filtro de texto, paginado completamente; `task=ASR`, `license=CC0-1.0`, orden más reciente.

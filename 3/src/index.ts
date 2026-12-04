@@ -265,3 +265,5 @@ export * from "./narrative-project-dialogue-exchange-audit.js";
 export * from "./narrative-dialogue-knowledge-alignment.js";
 
 export * from "./narrative-retrospective-reframing-audit.js";
+
+export * from "./narrative-claim-perspective-audit.js";

@@ -14,18 +14,18 @@ function token(id, form, misc = "_") {
 }
 
 const sentences = [
-  ["zh_gsd-ud-train.conllu", "我喜歡書。", ["我", "喜歡", "書", "。"]],
-  ["zh_gsdsimp-ud-train.conllu", "我喜欢书。", ["我", "喜欢", "书", "。"]],
-  ["ja_gsd-ud-train.conllu", "猫が窓辺にいる。", ["猫", "が", "窓辺", "に", "いる", "。"]],
-  ["vi_vtb-ud-train.conllu", "Tôi nhớ chủ tịch xã .", ["Tôi", "nhớ", "chủ tịch", "xã", "."]],
-  ["th_tud-ud-train.conllu", "ไทยไม่มีช่องว่าง", ["ไทย", "ไม่มี", "ช่องว่าง"]]
+  ["zh_gsd-ud-train.conllu", "我喜歡書。", ["我", "喜歡", "書", "。"], true],
+  ["zh_gsdsimp-ud-train.conllu", "我喜欢书。", ["我", "喜欢", "书", "。"], true],
+  ["ja_gsd-ud-train.conllu", "猫が窓辺にいる。", ["猫", "が", "窓辺", "に", "いる", "。"], true],
+  ["vi_vtb-ud-train.conllu", "Tôi nhớ chủ tịch xã .", ["Tôi", "nhớ", "chủ tịch", "xã", "."], false],
+  ["th_tud-ud-train.conllu", "ไทยไม่มีช่องว่าง", ["ไทย", "ไม่มี", "ช่องว่าง"], true]
 ];
 
-const fixtures = new Map(sentences.map(([filename, text, forms]) => {
+const fixtures = new Map(sentences.map(([filename, text, forms, spaceFree]) => {
   const rows = [
     "# sent_id = " + filename.split("_")[0] + "-1",
     "# text = " + text,
-    ...forms.map((form, index) => token(index + 1, form, index < forms.length - 1 && ![".", "。"].includes(form) ? "SpaceAfter=No" : "_")),
+    ...forms.map((form, index) => token(index + 1, form, spaceFree && index < forms.length - 1 ? "SpaceAfter=No" : "_")),
     ""
   ];
   return [filename, rows.join("\n")];

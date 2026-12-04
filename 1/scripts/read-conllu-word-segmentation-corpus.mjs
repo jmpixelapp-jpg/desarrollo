@@ -3,8 +3,8 @@
  * Small, dependency-free CoNLL-U reader for annotated word-boundary corpora.
  *
  * It keeps sentence text and token forms in memory only. Callers must not
- * persist or print source text. Multiword-token range rows and empty nodes
- * are skipped; integer-ID syntactic words are retained as token boundaries.
+ * persist or print source text. Multiword-token range rows provide surface
+ * forms for reconstruction; integer-ID syntactic words remain training units.
  */
 export const CONLLU_WORD_READER_SCHEMA_VERSION = "1.0.0";
 export const DEFAULT_CONLLU_MAX_SENTENCE_LINES = 20_000;

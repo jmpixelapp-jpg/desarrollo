@@ -153,8 +153,8 @@ test("descarga solo train y prepara cinco perfiles privados con hashes de tokens
     assert.equal(model.distribution.publicDistributionApproved, false);
     if (model.languageBase === "ja") {
       assert.equal(model.statistics.unavailableFormTokenCount, 1);
-      assert.equal(model.statistics.unavailableSurfaceFormTokenCount, 0);
-      assert.equal(model.statistics.literalUnderscoreTokenCount, 1);
+      assert.equal(model.statistics.unavailableSurfaceFormTokenCount, 1);
+      assert.equal(model.statistics.literalUnderscoreTokenCount, 0);
     }
     assert.ok(model.countsBySha256);
     assert.ok(Object.keys(model.countsBySha256).every(hash => /^[a-f0-9]{64}$/u.test(hash)));

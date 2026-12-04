@@ -173,15 +173,21 @@ function addOrthographicMarkMetrics(metric, signals, property, families) {
     return;
   }
   const numericFields = ["markCount", "clusterCount", "attachedMarkCount", "unattachedMarkCount"];
-  if (numericFields.some(key => !Number.isSafeInteger(layer[key]) || layer[key] < 0) ||
+  if (typeof layer.version !== "string" ||
+      !Number.isSafeInteger(layer.processedTextUnits) || layer.processedTextUnits < 0 ||
+      numericFields.some(key => !Number.isSafeInteger(layer[key]) || layer[key] < 0) ||
       !layer.familyCounts || typeof layer.familyCounts !== "object" ||
-      families.some(key => !Number.isSafeInteger(layer.familyCounts[key]) || layer.familyCounts[key] < 0)) {
+      families.some(key => !Number.isSafeInteger(layer.familyCounts[key]) || layer.familyCounts[key] < 0) ||
+      families.reduce((sum, key) => sum + layer.familyCounts[key], 0) !== layer.markCount ||
+      layer.attachedMarkCount + layer.unattachedMarkCount !== layer.markCount ||
+      layer.clusterCount > layer.markCount) {
     counters.byStatus.unavailable += 1;
     return;
   }
   if (layer.status === "not-applicable" &&
-      (layer.markCount !== 0 || layer.clusterCount !== 0 || layer.attachedMarkCount !== 0 ||
-       layer.unattachedMarkCount !== 0 || families.some(key => layer.familyCounts[key] !== 0))) {
+      (layer.processedTextUnits !== 0 || layer.markCount !== 0 || layer.clusterCount !== 0 ||
+       layer.attachedMarkCount !== 0 || layer.unattachedMarkCount !== 0 ||
+       families.some(key => layer.familyCounts[key] !== 0))) {
     counters.byStatus.unavailable += 1;
     return;
   }

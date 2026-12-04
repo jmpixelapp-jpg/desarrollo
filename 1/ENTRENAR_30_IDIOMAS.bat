@@ -51,7 +51,21 @@ if errorlevel 1 (
   exit /b 4
 )
 
-if defined MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR (
+if /I "%MOTOR_LITERARIO_DOWNLOAD_COMMON_VOICE%"=="1" (
+  if not defined MDC_API_KEY (
+    echo ERROR: falta MDC_API_KEY. Cree su clave en Mozilla Data Collective ^> Profile ^> API.
+    echo No guarde la clave en archivos del repositorio.
+    exit /b 5
+  )
+  echo Descargando e importando Common Voice 27.0 CC0 via API: %MOTOR_LITERARIO_COMMON_VOICE_LANGUAGES%
+  if not defined MOTOR_LITERARIO_MAX_COMMON_VOICE_GIB set "MOTOR_LITERARIO_MAX_COMMON_VOICE_GIB=20"
+  node "%AREA_DIR%scripts\download-and-import-common-voice.mjs" --output-root="%OUTPUT_ROOT%" --languages=%MOTOR_LITERARIO_COMMON_VOICE_LANGUAGES% --max-archive-gib=%MOTOR_LITERARIO_MAX_COMMON_VOICE_GIB% --max-records=50000
+  if errorlevel 1 (
+    echo ERROR: la descarga/importacion Common Voice no se completo.
+    echo Revise perfil, terminos, permiso de descarga, espacio en disco e informe privado.
+    exit /b 5
+  )
+) else if defined MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR (
   if exist "%MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR%" (
     echo Importando paquetes Common Voice locales: %MOTOR_LITERARIO_COMMON_VOICE_LANGUAGES%
     node "%AREA_DIR%scripts\import-common-voice-archives.mjs" --package-dir="%MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR%" --output-dir="%OUTPUT_ROOT%\common-voice" --languages=%MOTOR_LITERARIO_COMMON_VOICE_LANGUAGES% --max-records=50000 --allow-partial --overwrite
@@ -64,9 +78,11 @@ if defined MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR (
     echo AVISO: MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR no existe; se omite Common Voice.
   )
 ) else (
-  echo No se indico carpeta de paquetes Common Voice; se usara Tatoeba.
-  echo Para complementar los idiomas con menor volumen, descargue los paquetes
-  echo CC0 27.0 desde Mozilla Data Collective y defina MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR.
+  echo Common Voice omitido; se entrenara Tatoeba y cualquier lote Common Voice ya importado.
+  echo Para descargar automaticamente:
+  echo set MDC_API_KEY=SU_CLAVE
+  echo set MOTOR_LITERARIO_DOWNLOAD_COMMON_VOICE=1
+  echo Para importar archivos locales use MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR.
 )
 
 call npm run prepare:and-train:external-profiles --prefix "%AREA_DIR%" -- --languages=all --max-per-language=%MAX_PER_LANGUAGE% --page-size=500 --delay-ms=120 --output-root="%OUTPUT_ROOT%" --overwrite

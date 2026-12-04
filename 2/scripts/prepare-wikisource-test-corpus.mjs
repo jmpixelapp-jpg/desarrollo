@@ -190,9 +190,18 @@ function getRetryAfterMilliseconds(response, now = Date.now()) {
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) ? Math.min(60_000, Math.max(0, parsed - now)) : null;
 }
+function isRetryableFetchError(error) {
+  if (!error || typeof error !== "object") return false;
+  if (error.name === "TimeoutError") return true;
+  return error.name === "TypeError" &&
+    typeof error.message === "string" &&
+    /fetch failed|network|socket|connect|temporarily unavailable/iu.test(error.message);
+}
+
 export async function fetchWikisourceWithRetry(fetchImpl, url, options, {
   requestDelayMs = 2_000,
   maxRetries = 3,
+  timeoutMs = 30_000,
   state = { lastRequestStartedAt: null },
   clock = Date.now,
   wait = waitMilliseconds
@@ -204,6 +213,9 @@ export async function fetchWikisourceWithRetry(fetchImpl, url, options, {
   if (!Number.isSafeInteger(maxRetries) || maxRetries < 0 || maxRetries > 5) {
     throw new RangeError("maxRetries must be an integer between 0 and 5.");
   }
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1_000 || timeoutMs > 120_000) {
+    throw new RangeError("timeoutMs must be an integer between 1000 and 120000.");
+  }
   if (!isRecord(state) || !Object.hasOwn(state, "lastRequestStartedAt")) {
     throw new TypeError("state must be a mutable request-pacing record.");
   }
@@ -212,7 +224,21 @@ export async function fetchWikisourceWithRetry(fetchImpl, url, options, {
       await wait(Math.max(0, requestDelayMs - (clock() - state.lastRequestStartedAt)));
     }
     state.lastRequestStartedAt = clock();
-    const response = await fetchImpl(url, options);
+    let response;
+    try {
+      const requestOptions = {
+        ...(isRecord(options) ? options : {}),
+        signal: isRecord(options) && options.signal
+          ? options.signal
+          : AbortSignal.timeout(timeoutMs)
+      };
+      response = await fetchImpl(url, requestOptions);
+    } catch (error) {
+      if (attempt === maxRetries || !isRetryableFetchError(error)) throw error;
+      const backoff = Math.min(30_000, 1_000 * (2 ** attempt));
+      await wait(backoff);
+      continue;
+    }
     if (![429, 503].includes(response?.status) || attempt === maxRetries) return response;
     const retryAfter = getRetryAfterMilliseconds(response, clock());
     const backoff = Math.min(30_000, 2_000 * (2 ** attempt));
@@ -326,9 +352,8 @@ export async function prepareWikisourceTestCorpus({
             accept: "application/json",
             "user-agent": "MotorLiterario-DATA-154/1.0 (test-only acquisition)"
           },
-          signal: AbortSignal.timeout(30_000)
         },
-        { requestDelayMs, maxRetries, state: requestPacingState }
+        { requestDelayMs, maxRetries, timeoutMs: 30_000, state: requestPacingState }
       );
       checkResponse(metadataResponse, origin, "metadata");
       const metadataText = await readText(metadataResponse, 1024 * 1024, "metadata");
@@ -342,9 +367,8 @@ export async function prepareWikisourceTestCorpus({
             accept: "text/html",
             "user-agent": "MotorLiterario-DATA-154/1.0 (test-only acquisition)"
           },
-          signal: AbortSignal.timeout(30_000)
         },
-        { requestDelayMs, maxRetries, state: requestPacingState }
+        { requestDelayMs, maxRetries, timeoutMs: 30_000, state: requestPacingState }
       );
       checkResponse(htmlResponse, origin, "revision-html");
       const contentType = htmlResponse.headers?.get?.("content-type") ?? "";

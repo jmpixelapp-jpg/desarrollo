@@ -76,7 +76,7 @@ function response(url, body, { status = 200, contentType = "application/json" } 
   };
 }
 
-function createFetch({ htmlText = html, redirectOrigin = null } = {}) {
+function createFetch({ htmlText = html, redirectOrigin = null, metadataLicense = null } = {}) {
   const calls = [];
   let pageCounter = 72;
   const fetchImpl = async (url, options) => {
@@ -91,8 +91,8 @@ function createFetch({ htmlText = html, redirectOrigin = null } = {}) {
         latest: { id: 841 + pageCounter, timestamp: "2026-12-02T18:22:00Z" },
         content_model: "wikitext",
         license: {
-          title: "CC BY-SA 4.0",
-          url: "https://creativecommons.org/licenses/by-sa/4.0/"
+          title: metadataLicense?.title ?? "CC BY-SA 4.0",
+          url: metadataLicense?.url ?? "https://creativecommons.org/licenses/by-sa/4.0/"
         }
       };
       return response(canonicalOrigin + parsed.pathname, JSON.stringify(metadata));
@@ -124,6 +124,8 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(report.pagesPrepared, 1);
   assert.equal(report.languageCount, 1);
   assert.deepEqual(report.byLanguage, { en: 1 });
+  assert.equal(report.completeBaseLanguageCoverage, false);
+  assert.deepEqual(report.missingBaseLanguages, ["es"]);
   assert.equal(report.gates.data30InventoryEffect, "none");
   assert.equal(calls.length, 2);
   assert.equal(calls[0].options.headers["user-agent"].includes("DATA-148"), true);
@@ -222,4 +224,21 @@ test("DATA-148 decodifica entidades numéricas y comunes sin corromper Unicode",
     extractWikisourceText("<p>Uno &amp; dos.</p><p>Tres &#x1F600;.</p>"),
     "Uno & dos.\n\nTres 😀."
   );
+});
+
+test("DATA-148 bloquea una licencia de transcripción ausente o no reconocida por URL canónica", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-license-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await manifestFile(root, [pageSpec()]);
+  const { fetchImpl, calls } = createFetch({
+    metadataLicense: { title: "All rights reserved", url: "https://example.org/license" }
+  });
+  await assert.rejects(
+    prepareWikisourceTrainingCorpus({
+      manifestPath, datasetVersion: "2026-12-03", outputRoot: join(root, "private"),
+      catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+    }),
+    /licencia de transcripción admitida/
+  );
+  assert.equal(calls.length, 1);
 });

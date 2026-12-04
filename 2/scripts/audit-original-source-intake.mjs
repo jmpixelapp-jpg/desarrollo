@@ -275,12 +275,19 @@ export async function auditOriginalSourceIntake({
         }
         if(resourceError)throw resourceError;
         if(decodingError)throw decodingError;
+        const digest=sha256Bytes(raw.bytes);
         let ingestionResource;
         try{
           const attestation=verifyHumanAuthorshipDeclaration(
             resource.authorshipDeclaration,
             resource.creatorReference,
-            creatorTrustStore
+            creatorTrustStore,
+            {
+              resourceId:resource.resourceId,
+              family:resource.family,
+              languageTag:resource.languageTag,
+              sha256:digest
+            }
           );
           result.authorshipDeclarationStatus=attestation.status;
           result.creatorSignatureStatus="verified";
@@ -297,7 +304,6 @@ export async function auditOriginalSourceIntake({
            resource.relativePath!=="corpora/"+target.languageTag+"/"+family+".jsonl") {
           throw new Error("resource.json no coincide con familia, tag o relativePath canónico.");
         }
-        const digest=sha256Bytes(raw.bytes);
         if(Number.isSafeInteger(resource.byteLength)&&resource.byteLength!==raw.byteLength)throw new Error("byteLength declarado no coincide con el archivo.");
         if(typeof resource.sha256==="string"&&resource.sha256.toLowerCase()!==digest)throw new Error("SHA-256 declarado no coincide con el archivo.");
         const ingestion=ingestSourceCorpusJsonlResource({

@@ -123,3 +123,10 @@ El preflight también valida que los rangos no se solapen y que todos los IDs co
 
 
 Aclaración del marcador `_`: la especificación CoNLL-U lo reserva como valor no especificado, aunque reconoce que un guion bajo literal en `FORM` puede ser ambiguo y depende de la aplicación. El lector no lo introduce como palabra por defecto; solo admite la oración si la secuencia superficial alternativa reconstruye exactamente `# text`. Si un guion bajo literal fuera necesario para reconstruirla, el perfil queda bloqueado en lugar de adivinar.
+
+
+### Resolución verificable de FORM guion bajo ambiguo — DATA-177
+
+El lector no interpreta globalmente `FORM = _` como ausente ni como carácter literal. Para cada oración evalúa ambas posibilidades contra el comentario `# text`, respetando el orden superficial y `SpaceAfter=No`. Solo acepta una reconstrucción única y exacta. Si el guion bajo no está presente en el texto, la fila puede omitirse como forma no disponible; si aparece literalmente y esa es la única lectura exacta, se conserva como forma superficial; si hay más de una lectura válida o ninguna, la oración queda bloqueada. El número de alternativas simultáneas tiene un límite fijo de 256 estados por oración para evitar consumo no acotado.
+
+Los perfiles y el resumen distinguen formas no disponibles, formas superficiales no disponibles y guiones bajos literales seleccionados. Esta resolución no infiere ni inventa contenido: `# text` es el único criterio de desambiguación y la reconstrucción exacta sigue siendo obligatoria.

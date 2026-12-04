@@ -143,6 +143,7 @@ test("rechaza sentencias con metadatos, columnas, IDs o límites inválidos", ()
   assert.equal(unavailable.surfaceTokenCount, 1);
   assert.equal(unavailable.unavailableFormTokenCount, 1);
   assert.equal(unavailable.unavailableSurfaceFormTokenCount, 1);
+  assert.equal(unavailable.literalUnderscoreTokenCount, 0);
   assert.equal(unavailable.reconstructionExact, true);
 
   const unresolved = parseConlluSentence([
@@ -163,6 +164,32 @@ test("rechaza sentencias con metadatos, columnas, IDs o límites inválidos", ()
   );
 });
 
+test("resuelve FORM '_' como guion bajo literal cuando # text lo exige", () => {
+  const result = parseConlluSentence([
+    "# sent_id = literal-underscore",
+    "# text = _ word",
+    token(1, "_", "SpaceAfter=No"),
+    token(2, "word")
+  ]);
+  assert.equal(result.reconstructionExact, true);
+  assert.equal(result.reconstructionAmbiguous, false);
+  assert.equal(result.literalUnderscoreTokenCount, 1);
+  assert.equal(result.unavailableFormTokenCount, 0);
+  assert.deepEqual(result.tokens.map(item => item.form), ["_", "word"]);
+});
+
+test("rechaza reconstrucciones ambiguas cuando más de un FORM '_' puede ser literal", () => {
+  const result = parseConlluSentence([
+    "# sent_id = ambiguous-underscore",
+    "# text = _",
+    token(1, "_", "SpaceAfter=No"),
+    token(2, "_", "SpaceAfter=No")
+  ]);
+  assert.equal(result.reconstructionExact, false);
+  assert.equal(result.reconstructionAmbiguous, true);
+  assert.equal(result.literalUnderscoreTokenCount, 0);
+  assert.equal(result.tokens.length, 0);
+});
 test("reconstruye con la forma del token superficial y conserva las palabras internas para entrenar", () => {
   const result = parseConlluSentence([
     "# sent_id = es-mwt-1",

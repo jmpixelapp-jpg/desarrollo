@@ -126,7 +126,9 @@ test("descarga solo train y prepara cinco perfiles privados con hashes de tokens
   const japaneseProfile = result.training.profiles.find(profile => profile.variantTag === "ja-JP");
   assert.equal(japaneseProfile.unavailableFormTokenCount, 1);
   assert.equal(japaneseProfile.unavailableSurfaceFormTokenCount, 1);
-  assert.equal(result.training.totalUnavailableSurfaceFormTokenCount, 1);
+  assert.equal(result.training.totalUnavailableSurfaceFormTokenCount, 0);
+  assert.equal(japaneseProfile.literalUnderscoreTokenCount, 1);
+  assert.equal(result.training.totalLiteralUnderscoreTokenCount, 1);
   assert.equal(calls.length, 5);
   assert.ok(calls.every(url => /-train\.conllu$/u.test(url)));
   assert.ok(calls.every(url => !/-dev\.conllu$|-test\.conllu$/u.test(url)));
@@ -151,7 +153,8 @@ test("descarga solo train y prepara cinco perfiles privados con hashes de tokens
     assert.equal(model.distribution.publicDistributionApproved, false);
     if (model.languageBase === "ja") {
       assert.equal(model.statistics.unavailableFormTokenCount, 1);
-      assert.equal(model.statistics.unavailableSurfaceFormTokenCount, 1);
+      assert.equal(model.statistics.unavailableSurfaceFormTokenCount, 0);
+      assert.equal(model.statistics.literalUnderscoreTokenCount, 1);
     }
     assert.ok(model.countsBySha256);
     assert.ok(Object.keys(model.countsBySha256).every(hash => /^[a-f0-9]{64}$/u.test(hash)));

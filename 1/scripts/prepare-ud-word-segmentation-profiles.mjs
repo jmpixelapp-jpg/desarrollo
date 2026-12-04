@@ -253,12 +253,16 @@ async function validateTrainSourceBeforeAnyProfileWrite(source, inputDirectory, 
   let reconstructionMismatchCount = 0;
   let unavailableFormTokenCount = 0;
   let unavailableSurfaceFormTokenCount = 0;
+  let literalUnderscoreTokenCount = 0;
+  let ambiguousReconstructionCount = 0;
   let firstMismatchSentenceIdHash = null;
   try {
     for await (const sentence of sentenceStream(filePath)) {
       sentenceCount++;
       unavailableFormTokenCount += sentence.unavailableFormTokenCount ?? 0;
       unavailableSurfaceFormTokenCount += sentence.unavailableSurfaceFormTokenCount ?? 0;
+      literalUnderscoreTokenCount += sentence.literalUnderscoreTokenCount ?? 0;
+      if (sentence.reconstructionAmbiguous) ambiguousReconstructionCount++;
       if (!sentence.reconstructionExact) {
         reconstructionMismatchCount++;
         if (firstMismatchSentenceIdHash === null) {
@@ -279,6 +283,8 @@ async function validateTrainSourceBeforeAnyProfileWrite(source, inputDirectory, 
         " contiene mismatchCount=" + reconstructionMismatchCount +
         " de reconstrucción; unavailableFormTokenCount=" + unavailableFormTokenCount +
         "; unavailableSurfaceFormTokenCount=" + unavailableSurfaceFormTokenCount +
+        "; literalUnderscoreTokenCount=" + literalUnderscoreTokenCount +
+        "; ambiguousReconstructionCount=" + ambiguousReconstructionCount +
         "; firstSentenceIdSha256=" + firstMismatchSentenceIdHash +
         ". No se escribieron perfiles y no se imprimió texto fuente."
     );
@@ -311,6 +317,7 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
   let skippedTokenCount = 0;
   let unavailableFormTokenCount = 0;
   let unavailableSurfaceFormTokenCount = 0;
+  let literalUnderscoreTokenCount = 0;
   let maxTokenCodePoints = 0;
   let reconstructionMismatchCount = 0;
 
@@ -320,6 +327,7 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
       syntacticTokenCount += sentence.tokenCount;
       unavailableFormTokenCount += sentence.unavailableFormTokenCount ?? 0;
       unavailableSurfaceFormTokenCount += sentence.unavailableSurfaceFormTokenCount ?? 0;
+      literalUnderscoreTokenCount += sentence.literalUnderscoreTokenCount ?? 0;
       if (!sentence.reconstructionExact) reconstructionMismatchCount++;
       for (const token of sentence.tokens) {
         const normalized = normalizeWordToken(token.form, source.languageBase);
@@ -380,6 +388,7 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
       skippedTokenCount,
       unavailableFormTokenCount,
       unavailableSurfaceFormTokenCount,
+      literalUnderscoreTokenCount,
       uniqueTokenCount: counts.size,
       maxTokenCodePoints,
       reconstructionMismatchCount
@@ -418,6 +427,7 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
     skippedTokenCount,
     unavailableFormTokenCount,
     unavailableSurfaceFormTokenCount,
+    literalUnderscoreTokenCount,
     uniqueTokenCount: counts.size,
     reconstructionMismatchCount,
     trainFileSha256: digest.sha256,
@@ -484,6 +494,9 @@ export async function trainUdWordSegmentationProfiles(options) {
     ),
     totalUnavailableSurfaceFormTokenCount: summaries.reduce(
       (sum, item) => sum + item.unavailableSurfaceFormTokenCount, 0
+    ),
+    totalLiteralUnderscoreTokenCount: summaries.reduce(
+      (sum, item) => sum + item.literalUnderscoreTokenCount, 0
     ),
     rawTokenFormsStored: false,
     rawSentenceTextStored: false,

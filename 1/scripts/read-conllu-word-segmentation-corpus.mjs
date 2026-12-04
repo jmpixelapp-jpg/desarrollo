@@ -112,6 +112,102 @@ function parseTokenLine(line, lineNumber) {
  * The reconstruction flag checks FORM values plus SpaceAfter=No against
  * the sentence's # text comment.
  */
+const MAX_SURFACE_RECONSTRUCTION_STATES = 256;
+
+function resolveSurfaceRows(surfaceRows, targetText) {
+  let states = [{
+    offset: 0,
+    hasPrevious: false,
+    previousSpaceAfterNo: false,
+    decisions: "",
+    ambiguous: false
+  }];
+
+  for (const row of surfaceRows) {
+    const next = new Map();
+    const add = candidate => {
+      const key = candidate.offset + "|" + candidate.hasPrevious + "|" + candidate.previousSpaceAfterNo;
+      const previous = next.get(key);
+      if (previous === undefined) {
+        next.set(key, candidate);
+      } else if (previous.decisions !== candidate.decisions || candidate.ambiguous) {
+        previous.ambiguous = true;
+      }
+    };
+    for (const state of states) {
+      const separator = state.hasPrevious && !state.previousSpaceAfterNo ? " " : "";
+      if (row.form !== null) {
+        const chunk = separator + row.form;
+        if (targetText.startsWith(chunk, state.offset)) {
+          add({
+            ...state,
+            offset: state.offset + chunk.length,
+            hasPrevious: true,
+            previousSpaceAfterNo: row.spaceAfterNo
+          });
+        }
+        continue;
+      }
+
+      // FORM '_' may be unavailable or a literal underscore. Keep both
+      // readings only while each still matches the authoritative # text.
+      add({ ...state, decisions: state.decisions + "M" });
+      const literalChunk = separator + "_";
+      if (targetText.startsWith(literalChunk, state.offset)) {
+        add({
+          ...state,
+          offset: state.offset + literalChunk.length,
+          hasPrevious: true,
+          previousSpaceAfterNo: row.spaceAfterNo,
+          decisions: state.decisions + "L"
+        });
+      }
+    }
+    if (next.size > MAX_SURFACE_RECONSTRUCTION_STATES) {
+      throw inputError(
+        "surface-reconstruction-choice-budget-exceeded",
+        "La oración supera el presupuesto seguro de alternativas de reconstrucción."
+      );
+    }
+    states = [...next.values()];
+    if (states.length === 0) break;
+  }
+
+  const complete = states.filter(state => state.offset === targetText.length);
+  if (complete.length === 0) {
+    return Object.freeze({
+      status: "mismatch",
+      literalSurfaceRowIndexes: Object.freeze([]),
+      unavailableSurfaceFormTokenCount: surfaceRows.filter(row => row.form === null).length,
+      literalUnderscoreTokenCount: 0
+    });
+  }
+  if (complete.length !== 1 || complete[0].ambiguous) {
+    return Object.freeze({
+      status: "ambiguous",
+      literalSurfaceRowIndexes: Object.freeze([]),
+      unavailableSurfaceFormTokenCount: surfaceRows.filter(row => row.form === null).length,
+      literalUnderscoreTokenCount: 0
+    });
+  }
+
+  const literalSurfaceRowIndexes = [];
+  let placeholderIndex = 0;
+  let unavailableSurfaceFormTokenCount = 0;
+  for (let rowIndex = 0; rowIndex < surfaceRows.length; rowIndex++) {
+    if (surfaceRows[rowIndex].form !== null) continue;
+    if (complete[0].decisions[placeholderIndex] === "L") literalSurfaceRowIndexes.push(rowIndex);
+    else unavailableSurfaceFormTokenCount++;
+    placeholderIndex++;
+  }
+  return Object.freeze({
+    status: "exact",
+    literalSurfaceRowIndexes: Object.freeze(literalSurfaceRowIndexes),
+    unavailableSurfaceFormTokenCount,
+    literalUnderscoreTokenCount: literalSurfaceRowIndexes.length
+  });
+}
+
 export function parseConlluSentence(lines, options = {}) {
   if (!Array.isArray(lines) || lines.length === 0 ||
       !lines.every(line => typeof line === "string")) {
@@ -128,11 +224,8 @@ export function parseConlluSentence(lines, options = {}) {
   }
   const metadata = parseMetadata(lines);
   const wordRows = [];
-  const tokens = [];
   const multiwordTokens = [];
   let previousId = 0;
-  let syntacticTokenCount = 0;
-  let unavailableFormTokenCount = 0;
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
     if (line.length === 0 || line.startsWith("#")) continue;
@@ -146,20 +239,17 @@ export function parseConlluSentence(lines, options = {}) {
       throw inputError("non-monotonic-token-id", "Los IDs de tokens deben crecer estrictamente.", index + 1);
     }
     previousId = token.id;
-    syntacticTokenCount++;
     wordRows.push(token);
-    if (token.form === null) unavailableFormTokenCount++;
-    else tokens.push(token);
-    if (syntacticTokenCount > maxTokens) {
+    if (wordRows.length > maxTokens) {
       throw inputError("token-budget-exceeded", "La oración CoNLL-U supera el máximo de tokens.");
     }
   }
-  if (syntacticTokenCount === 0) {
+  if (wordRows.length === 0) {
     throw inputError("empty-token-list", "La oración CoNLL-U no contiene palabras sintácticas.");
   }
 
-  // CoNLL-U range rows describe the surface token; the integer rows inside
-  // the range remain the syntactic words used for word-level training.
+  // Integer-ID rows are the syntactic words used for training; range rows
+  // are their surface forms and are used only for reconstructing # text.
   const wordIds = new Set(wordRows.map(token => token.id));
   const sortedRanges = [...multiwordTokens].sort((a, b) => a.id - b.id);
   const coveredWordIds = new Set();
@@ -177,36 +267,48 @@ export function parseConlluSentence(lines, options = {}) {
     previousRangeEnd = range.endId;
   }
 
-  const surfaceRows = [];
-  let unavailableSurfaceFormTokenCount = 0;
-  for (const range of sortedRanges) {
-    if (range.form === null) unavailableSurfaceFormTokenCount++;
-    else surfaceRows.push(range);
-  }
+  const surfaceRows = [...sortedRanges];
   for (const word of wordRows) {
-    if (coveredWordIds.has(word.id)) continue;
-    if (word.form === null) unavailableSurfaceFormTokenCount++;
-    else surfaceRows.push(word);
+    if (!coveredWordIds.has(word.id)) surfaceRows.push(word);
   }
   surfaceRows.sort((a, b) => a.id - b.id);
-
-  let reconstructedText = "";
+  const reconstruction = resolveSurfaceRows(surfaceRows, metadata.text);
+  const literalSurfaceRowIndexes = new Set(reconstruction.literalSurfaceRowIndexes);
+  const wordToSurfaceIndex = new Map();
   for (let index = 0; index < surfaceRows.length; index++) {
-    if (index > 0 && !surfaceRows[index - 1].spaceAfterNo) reconstructedText += " ";
-    reconstructedText += surfaceRows[index].form;
+    if (surfaceRows[index].kind === "word") wordToSurfaceIndex.set(surfaceRows[index].id, index);
   }
+
+  const tokens = [];
+  let unavailableFormTokenCount = 0;
+  for (const word of wordRows) {
+    if (word.form !== null) {
+      tokens.push(word);
+      continue;
+    }
+    const surfaceIndex = wordToSurfaceIndex.get(word.id);
+    const literalUnderscore = reconstruction.status === "exact" &&
+      surfaceIndex !== undefined && literalSurfaceRowIndexes.has(surfaceIndex);
+    if (literalUnderscore) tokens.push(Object.freeze({ ...word, form: "_" }));
+    else unavailableFormTokenCount++;
+  }
+  const surfaceTokenCount = reconstruction.status === "exact"
+    ? surfaceRows.length - reconstruction.unavailableSurfaceFormTokenCount
+    : surfaceRows.filter(row => row.form !== null).length;
   return Object.freeze({
     schemaVersion: CONLLU_WORD_READER_SCHEMA_VERSION,
     sentenceId: metadata.sentenceId,
     text: metadata.text,
     tokens: Object.freeze(tokens),
-    tokenCount: syntacticTokenCount,
-    surfaceTokenCount: surfaceRows.length,
+    tokenCount: wordRows.length,
+    surfaceTokenCount,
     multiwordTokenCount: multiwordTokens.length,
     unavailableFormTokenCount,
-    unavailableSurfaceFormTokenCount,
-    reconstructedText,
-    reconstructionExact: reconstructedText === metadata.text
+    unavailableSurfaceFormTokenCount: reconstruction.unavailableSurfaceFormTokenCount,
+    literalUnderscoreTokenCount: reconstruction.literalUnderscoreTokenCount,
+    reconstructedText: reconstruction.status === "exact" ? metadata.text : null,
+    reconstructionExact: reconstruction.status === "exact",
+    reconstructionAmbiguous: reconstruction.status === "ambiguous"
   });
 }
 

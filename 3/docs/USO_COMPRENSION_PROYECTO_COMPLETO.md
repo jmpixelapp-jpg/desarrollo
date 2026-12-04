@@ -79,6 +79,12 @@ El informe `characterKnowledgeContext` reúne cuatro análisis:
 
 Una transferencia en diálogo no prueba que el receptor comprenda o crea lo comunicado. La clasificación `fact`, `rumor`, `suspicion`, `deception` o `unknown` procede de la anotación, no de una inferencia automática. Una diferencia entre personajes tampoco demuestra que uno mienta: puede reflejar información parcial, cronología distinta, memoria o una anotación incompleta.
 
+## Diálogos y referencias pronominales a escala de obra
+
+El modo de proyecto acepta opcionalmente `dialogueContext`: una lista por documento con `documentId`, `speakerReport` y `references`. Los informes de hablante deben proceder del mismo snapshot y revisión; las referencias pronominales conservan sus spans originales. El agregado devuelve comparaciones contextuales por capítulo y métricas de concordancia, discrepancia y ambigüedad.
+
+Una coincidencia entre el hablante candidato y los antecedentes de «yo» puede corroborar el contexto, pero no confirma la identidad. Una discrepancia tampoco elimina candidatos. El módulo no convierte diálogo en transferencia de conocimiento, ni presupone que el interlocutor oyó, entendió o creyó la intervención.
+
 ## Ejecución
 
 Desde `3/`:

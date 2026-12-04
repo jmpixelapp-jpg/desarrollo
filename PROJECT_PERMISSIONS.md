@@ -7,6 +7,14 @@
 
 ## 1. Permiso concedido
 
+## Aclaración explícita del propietario — uso de materiales durante el desarrollo (4 de diciembre de 2026)
+
+El propietario confirma expresamente que **sí está autorizado utilizar materiales lingüísticos reales para desarrollar el programa**, no solamente para realizar pruebas. Esta autorización incluye textos/escritos, corpus, diccionarios, léxicos, glosarios, terminologías, gramáticas, traducciones humanas o automáticas, corpus paralelos, memorias de traducción, transcripciones, anotaciones y recursos lingüísticos equivalentes.
+
+Se permite buscarlos, consultarlos, descargarlos, adquirirlos, prepararlos, transformarlos y utilizarlos para investigación, implementación y mejora de componentes lingüísticos, extracción y ampliación léxica, segmentación, normalización, entrenamiento/ajuste cuando la licencia lo permita, evaluación, validación, pruebas e incorporación al producto. No debe interpretarse como una autorización limitada a fixtures, test-only, investigación o entrenamiento interno. No volver a pedir al propietario una autorización general para esos materiales.
+
+La autorización del propietario resuelve el permiso interno del proyecto para realizar ese trabajo, pero **no reemplaza la licencia ni los derechos del titular de cada material de terceros**. Debe verificarse por separado la obra, traducción, edición, transcripción, diccionario/base de datos y paquete exacto, porque cada capa puede tener titular o licencia distinta. Si una licencia impide una transformación, entrenamiento, uso comercial o distribución concretos, se bloquea únicamente ese uso/recurso y se continúa con una alternativa compatible; no se convierte ese bloqueo particular en prohibición general de usar materiales lingüísticos externos.
+
 El propietario autoriza utilizar **corpus lingüísticos externos reales** para acelerar el trabajo de los 30 idiomas del Motor Literario. El permiso incluye, cuando lo permita la licencia exacta de cada fuente:
 
 - búsqueda, descarga y adquisición de datos lingüísticos;
@@ -51,7 +59,7 @@ Esta autorización es para **contenido y recursos lingüísticos/modelos**; no c
 | Datos CC BY-SA | No se activan automáticamente. Requieren revisión documentada de obligaciones ShareAlike y de cualquier distribución o integración derivada |
 | Datos CC BY-NC o CC BY-ND | Excluidos por defecto; requieren autorización específica y revisión de compatibilidad |
 | Datos con licencia desconocida, contradictoria o no verificable | No usar hasta resolver la licencia |
-| Código fuente, scripts, bibliotecas, runtime, software, pesos de modelos o servicios funcionales de terceros | **No autorizados por esta decisión**. Deben ser propios o contar con permiso separado |
+| Código fuente, scripts, bibliotecas, runtimes, software y servicios funcionales de terceros | No autorizados por esta decisión; deben ser propios o contar con licencia/permiso propio. Los pesos/modelos lingüísticos se rigen por la fila de modelos/checkpoints anterior y por sus términos específicos. |
 
 No se debe rechazar un corpus por el mero hecho de ser externo. Tampoco se debe aceptar un corpus porque sea gratuito o descargable: manda la licencia individual y su compatibilidad con el uso previsto.
 
@@ -106,6 +114,7 @@ Antes de adquirir o entrenar con datos externos:
 - **2026-12-02 — OWNER-AUTH-EXT-CORPUS-2026-12-02:** el propietario autoriza expresamente usar corpus externos para acelerar la adquisición y el entrenamiento lingüístico de los 30 idiomas, diferenciando datos de código fuente y exigiendo procedencia/licencias.
 - **2026-12-03 — precisión operativa:** se implementa un adaptador Tatoeba CC0 dedicado a pruebas RUNTIME-30. Sus restricciones de no entrenamiento se limitan a ese adaptador, no al permiso general.
 - **2026-12-03/04 — corrección documental:** las notas que afirmaban que el entrenamiento externo estaba globalmente prohibido quedan supersedidas por esta autorización permanente.
+- **2026-12-04 — aclaración expresa de uso en desarrollo:** el propietario confirma que se pueden usar textos, corpus, diccionarios, traducciones y demás recursos lingüísticos reales para el desarrollo integral del programa (investigación, adquisición, preparación, mejora de componentes, evaluación, pruebas y entrenamiento cuando proceda), no solo para pruebas. No hace falta volver a pedir autorización general; siguen aplicando licencias por fuente y por capa de derechos.
 - **2026-12-04 — aclaración expresa de incorporación al producto:** el propietario confirma que el permiso incluye incorporar al producto textos, corpus, diccionarios, traducciones, modelos y otros recursos lingüísticos de terceros, condicionado a que la licencia exacta permita el uso y la modalidad de distribución previstos. Queda supersedida cualquier prohibición general de incorporación; se mantienen las verificaciones por recurso y las exclusiones por licencia incompatible.
 
 ---

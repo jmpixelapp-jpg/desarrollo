@@ -38,3 +38,30 @@ test("every staged sample has a source URL, author, locale, and immutable upstre
     assert.equal(row.countsAsHumanGold, false);
   }
 });
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyzePublicDomainHumanCorpus } from "../scripts/analyze-public-domain-human-corpus.mjs";
+
+test("the integrated 30-language engine accepts bounded source-text windows for all 27 acquired languages", async () => {
+  const report = await analyzePublicDomainHumanCorpus({ maxTextUnitsPerDocument: 1800 });
+  assert.equal(report.analysisMode, "bounded-prefix-smoke-analysis");
+  assert.equal(report.classification.sourceText, "human_authored_public_domain");
+  assert.equal(report.classification.syntheticTextIncluded, false);
+  assert.equal(report.classification.humanGoldValidated, false);
+  assert.equal(report.classification.countsAsHumanGold, false);
+  assert.equal(report.summary.analyzedLanguageCount, 27);
+  assert.equal(report.summary.failedLanguageCount, 0);
+  assert.deepEqual(report.failures, []);
+  assert.deepEqual(Object.keys(report.byLanguage).sort(), [
+    "ar","bn","cs","de","el","en","es","fa","fr","he","hi","it","ja","ko",
+    "nl","no","pl","pt","ru","sv","ta","th","tr","uk","ur","vi","zh"
+  ]);
+  for (const row of report.reports) {
+    assert.equal(row.counts.utf16Units, row.analyzedTextUtf16Units);
+    assert.ok(row.counts.sentences >= 0);
+    assert.match(row.analyzedTextSha256, /^[a-f0-9]{64}$/u);
+    assert.equal(row.analysisWindow, "bounded-prefix");
+    assert.equal(row.interpretationStatus, "surface-evidence-collected-semantic-resolution-pending");
+  }
+});

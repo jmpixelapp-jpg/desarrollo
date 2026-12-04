@@ -1594,3 +1594,10 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Se mantiene la comparación exacta entre excerpt y snapshot; el cambio solo rechaza spans mal delimitados.
 - Regresiones con ambos límites de un emoji suplementario.
 - Validación CI pendiente; alcance exclusivo de `3/`.
+
+
+### Validación CI de trazas interdocumentales y límites UTF-16
+
+- Workflow Área 3 [47257342076](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257342076): **SUCCESS**, type-check/build y **2575/2575** pruebas, 0 fallos.
+- Se corrigió el fixture de regresión para representar low/high surrogates aislados reales; la suite final valida ambos límites de evidencia.
+- Área 2→3 y 1→2→3 siguen pendientes de resultado en workflows [47257342194](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257342194) y [47257342022](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257342022).

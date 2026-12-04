@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * Owner-authorized, training-only Tatoeba intake.
@@ -976,6 +977,7 @@ async function main() {
     process.stdout.write(usageText() + "\n");
     return;
   }
+  assertExternalCorpusOperationDisabled("acquire-tatoeba-corpus.mjs");
   const result = await runAcquisition(options, {
     onLanguageStart: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
     onPageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),

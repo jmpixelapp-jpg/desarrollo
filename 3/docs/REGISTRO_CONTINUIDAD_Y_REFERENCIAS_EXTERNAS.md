@@ -129,3 +129,12 @@ No esperar a terminar un carril para avanzar en otro cuando las dependencias lo 
 ## 10. Regla final
 
 **No volver a pedir la autorización general ya concedida para consulta lícita de referencias externas. No olvidar sus límites. No descargar ni incorporar materiales externos bajo el permiso general vigente. Trabajar en paralelo en recursos originales del proyecto y registrar únicamente avances comprobables.**
+
+## 2026-12-04 — corte de continuidad técnica
+
+- Área 3: CI SUCCESS [#47283566131](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283566131).
+- Área 2→3: CI SUCCESS [#47283566048](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283566048), con compilaciones, suites y pruebas reales de integración completadas.
+- Transversal 1→2→3: los pasos sustantivos de [#47283566205](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283566205) terminaron success, pero la conclusión global quedó cancelled durante el cierre. Se solicitó repetir el job; no declarar CI transversal global verde hasta verificar el rerun.
+- No hay issues abiertos devueltos por la consulta de repositorio.
+- La validación lingüística humana sigue pendiente y no se infiere de pruebas sintéticas: 0/97 variantes READY_OFFLINE, 0/194 revisiones ciegas, 0/97 adjudicaciones y 0 gold aceptado.
+- Fuente de estado operativo detallado: `3/PLAN_DE_TRABAJO.md` y `3/ESTADO_Y_PROGRESO.md`.

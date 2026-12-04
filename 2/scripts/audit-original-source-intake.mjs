@@ -102,6 +102,26 @@ function safeError(error){
   const message=error instanceof Error?error.message:"Error de preflight desconocido.";
   return message.length>500?message.slice(0,500):message;
 }
+function validateHumanAuthorshipDeclaration(resource){
+  const declaration=resource?.authorshipDeclaration;
+  const internalReference=value=>typeof value==="string"&&
+    /^internal-[A-Za-z0-9._:-]{3,200}$/u.test(value);
+  const timestamp=declaration?.declaredAt;
+  const parsedTimestamp=typeof timestamp==="string"?new Date(timestamp):null;
+  const validTimestamp=parsedTimestamp!==null&&Number.isFinite(parsedTimestamp.getTime())&&
+    parsedTimestamp.toISOString()===timestamp;
+  if(!declaration||declaration.schemaVersion!=="1.0.0"||
+     declaration.classification!=="human-original"||
+     declaration.humanAuthored!==true||
+     declaration.aiAssistance!=="none"||
+     !internalReference(resource.creatorReference)||
+     declaration.creatorReference!==resource.creatorReference||
+     !internalReference(declaration.declarationReference)||
+     !validTimestamp){
+    throw new Error("resource.json requiere authorshipDeclaration válida: human-original, humanAuthored=true, aiAssistance=none, creador coincidente, referencia interna y fecha ISO-8601. La declaración no se autentica en este preflight.");
+  }
+  return true;
+}
 function slotIdentity(languageTag,family){
   return languageTag+"\u0000"+family;
 }
@@ -163,6 +183,7 @@ function emptySlot(target,family){
     status:"not-received",documentCount:0,resourceByteLength:0,resourceSha256:null,
     totalTextUnits:0,distinctSourceCount:0,distinctSourceOwnerCount:0,genreCount:0,
     partitions:[],resourceReviewStatus:"not-present",reviewAssurance:"not-authenticated",
+    authorshipDeclarationStatus:"not-present",
     meetsStructuralMinimum:false,missingRequirements:["No se ha recibido un JSONL original."],
     warningCount:0,omissionCount:0,
     crossVariantDuplicateSourceCount:0,
@@ -271,6 +292,16 @@ export async function auditOriginalSourceIntake({
         }
         if(resourceError)throw resourceError;
         if(decodingError)throw decodingError;
+        let ingestionResource;
+        try{
+          validateHumanAuthorshipDeclaration(resource);
+          result.authorshipDeclarationStatus="creator-declared-not-authenticated";
+          ingestionResource={...resource};
+          delete ingestionResource.authorshipDeclaration;
+        }catch(error){
+          result.authorshipDeclarationStatus="invalid-or-missing";
+          throw error;
+        }
         if(resource?.family!==family||resource?.languageTag!==target.languageTag||
            !Array.isArray(resource.variantTags)||resource.variantTags.length!==1||
            resource.variantTags[0]!==target.languageTag||
@@ -284,7 +315,7 @@ export async function auditOriginalSourceIntake({
           projectId,
           baseLanguage:target.baseLanguage,
           targetVariantTags:catalog.packages.get(target.baseLanguage).targetVariantTags,
-          resource,
+          resource:ingestionResource,
           rawBytes:raw.bytes,
           jsonlText:decoded
         });
@@ -396,7 +427,7 @@ export async function auditOriginalSourceIntake({
     "pending-signature-verification";
   const report=Object.freeze({
     audit:"motor-literario/original-source-intake-preflight",
-    version:"0.9.0",
+    version:"1.0.0",
     status,
     projectId,
     catalogSource:catalog.catalogSource??"area1-compatibility",
@@ -416,6 +447,9 @@ export async function auditOriginalSourceIntake({
     crossVariantConflictSlotCount,
     pendingHumanReviewSlotCount:pendingReview,
     pendingSignatureSlotCount:pendingSignature,
+    humanAuthorshipDeclarationCount:assessedSlots.filter(item=>
+      item.authorshipDeclarationStatus==="creator-declared-not-authenticated").length,
+    humanAuthorshipDeclarationAssurance:"creator-declared-not-authenticated",
     documentCount:received.reduce((sum,item)=>sum+item.documentCount,0),
     totalTextUnits:received.reduce((sum,item)=>sum+item.totalTextUnits,0),
     totalResourceBytes:received.reduce((sum,item)=>sum+item.resourceByteLength,0),
@@ -430,7 +464,8 @@ export async function auditOriginalSourceIntake({
     interpretation:"BLOCKED",
     warnings:Object.freeze([
       "El preflight procesa los bytes localmente y emite solo métricas; no copia manuscritos al informe.",
-      "Este paso no autentica identidad, autoría humana, revisión lingüística, derechos ni firmas Ed25519.",
+      "La declaración de autoría humana es una afirmación del creador; no autentica identidad ni autoría.",
+      "Este paso tampoco autentica revisión lingüística, derechos ni firmas Ed25519.",
       "La extracción estructural completa no equivale a corpus aprobado ni abre G-DATA-30/G-EXTRACT-30.",
       "La integración en Área 1 y la ingesta firmada existente son pasos separados.",
       ...(crossVariantDuplicateSourceGroupCount>0||crossVariantDuplicateTextGroupCount>0||crossVariantDuplicateResourceGroupCount>0

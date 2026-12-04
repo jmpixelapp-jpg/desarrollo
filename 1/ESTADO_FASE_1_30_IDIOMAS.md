@@ -1,7 +1,16 @@
 # Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 08:23 UTC (05:23 BRT)
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
-**Runtime documental:** `0.6.11` · **Segmentador:** `0.4.8` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.7` · **UD profile schema:** `1.1.0`.
+**Runtime documental:** `0.6.12` · **Segmentador:** `0.4.9` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.7` · **UD profile schema:** `1.1.0`.
+
+## RUNTIME-30 0.6.12 — clasificación numérica Unicode Nd (2026-12-04)
+
+- El tokenizador cambia de la categoría general `Number` a `Nd` (`Decimal_Number`) para construir tokens `number`. Los numerales de categoría `Nl` y `No` dejan de agruparse como cifras decimales y permanecen visibles como `other`.
+- Prueba unitaria con dígitos latinos y matemáticos suplementarios; regresión pública para las 30 bases con cifras latinas, arábigo-índicas, persas, devanagari, bengalí, tailandesas, tamiles, fullwidth y matemáticas suplementarias, además de numerales romanos, superíndices, fracciones y números encerrados.
+- Se preservan texto fuente y offsets UTF-16 absolutos. Los fixtures son sintéticos originales; las referencias Unicode UAX #44 y CLDR UTS #35 se consultaron únicamente como material de estudio.
+- **CI Área 1:** pendiente de ejecución para este commit; no se contabiliza como validado hasta que termine el workflow.
+- **Alcance:** clasificación decimal ortográfica; no equivale a parsing numérico completo, matemáticas, numerales escritos con palabras, ni certificación gold de los 30 idiomas.
+
 
 
 

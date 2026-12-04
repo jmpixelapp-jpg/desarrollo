@@ -17,7 +17,7 @@ import {
 } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.8" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.9" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -432,7 +432,8 @@ interface LocalSegmentCandidate {
 
 type GraphemeClass = "letter" | "number" | "whitespace" | "punctuation" | "symbol" | "other";
 const LETTER_OR_MARK = /^[\p{Letter}\p{Mark}]+\u200c?$/u;
-const NUMBER_ONLY = /^\p{Number}+$/u;
+// Numeric tokens accept Unicode Nd only; Nl/No stay visible but unclassified.
+const NUMBER_ONLY = /^\p{Nd}+$/u;
 const WHITESPACE_ONLY = /^\p{White_Space}+$/u;
 const PUNCTUATION_ONLY = /^\p{Punctuation}+$/u;
 const SYMBOL_ONLY = /^\p{Symbol}+$/u;

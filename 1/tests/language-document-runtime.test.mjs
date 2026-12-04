@@ -881,6 +881,49 @@ test("RUNTIME-30 procesa grafemas en el pipeline público sin Intl.Segmenter", (
 });
 
 
+test("RUNTIME-30 tokeniza dígitos decimales Unicode y no confunde Nl/No en las 30 bases", () => {
+  const decimalRuns = [
+    "123",       // Latin
+    "١٢٣",       // Arabic-Indic
+    "۱۲۳",       // Extended Arabic-Indic
+    "१२३",       // Devanagari
+    "১২৩",       // Bengali
+    "๑๒๓",       // Thai
+    "௧௨௩",       // Tamil
+    "１２３",     // Fullwidth
+    "𝟙𝟚𝟛"        // Mathematical double-struck digits (supplementary plane)
+  ];
+  for (const [index, sample] of samples.entries()) {
+    const decimal = decimalRuns[index % decimalRuns.length];
+    const text = decimal + " Ⅳ ² ½ ①";
+    const result = run({ ...sample, text });
+    assert.equal(
+      result.status,
+      expectedDocumentStatus(sample.tag),
+      sample.tag + ": " + (result.error?.message ?? result.warnings?.join("; "))
+    );
+    assert.equal(result.source.reconstructionExact, true, sample.tag + ": source reconstruction");
+    assert.equal(result.document.text, text, sample.tag + ": source remains intact");
+    const numberTokens = result.segmentation.word.segments.filter(piece => piece.kind === "number");
+    assert.deepEqual(numberTokens.map(piece => piece.text), [decimal], sample.tag + ": decimal Nd token");
+    for (const nonDecimalNumber of ["Ⅳ", "²", "½", "①"]) {
+      assert.equal(
+        numberTokens.some(piece => piece.text.includes(nonDecimalNumber)),
+        false,
+        sample.tag + ": " + nonDecimalNumber + " must not enter a decimal token"
+      );
+    }
+    for (const piece of result.segmentation.word.segments) {
+      assert.equal(
+        piece.text,
+        result.document.text.slice(piece.startUtf16, piece.endUtf16),
+        sample.tag + ": absolute UTF-16 source slice"
+      );
+    }
+  }
+});
+
+
 test("RUNTIME-30 preserva documentos zh/ja/th/vi como partial sin depender del ICU del host", () => {
   const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
   assert.ok(descriptor);
@@ -890,7 +933,7 @@ test("RUNTIME-30 preserva documentos zh/ja/th/vi como partial sin depender del I
     Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
     for (const sample of samplesWithoutWhitespace) {
       const result = run(sample);
-      assert.equal(result.engineVersion, "0.6.11", sample.tag + ": runtime engine version");
+      assert.equal(result.engineVersion, "0.6.12", sample.tag + ": runtime engine version");
       assert.equal(result.status, "partial", sample.tag + ": explicit partial, not invented words");
       assert.equal(result.capabilities.wordSegmentation, "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi",
         sample.tag + ": declared no-host-fallback capability");
@@ -986,7 +1029,7 @@ test("RUNTIME-30 no etiqueta sílabas vietnamitas como palabras sin léxico apro
     Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
     const result = run({ tag: "vi", text });
     assert.equal(result.status, "partial");
-    assert.equal(result.engineVersion, "0.6.11");
+    assert.equal(result.engineVersion, "0.6.12");
     assert.equal(result.segmentation.word.status, "partial");
     assert.equal(result.segmentation.word.segmenter, "project-owned");
     assert.equal(result.segmentation.word.segments.some(piece => piece.kind === "word"), false);

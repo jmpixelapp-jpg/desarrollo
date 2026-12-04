@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.11
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.12
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
@@ -567,3 +567,8 @@ La API pública aplica el mismo criterio actualizado del segmentador: los conect
 La API de puntuación expone `delimiterAudit` (schema 1.1.0, política 0.2.7): cantidad de tipos de pares admitidos por la política, pares coincidentes, aperturas sin cierre, cierres sin apertura y `balanced`. El mapeo es propio y solo se activa cuando el locale declara ambos extremos; incluye `¿…?` y `¡…!` donde corresponda. U+2019 se ignora como cierre cuando funciona como apóstrofo ortográfico (por ejemplo, en francés).
 
 La integración pública ejecuta un caso equilibrado y otro desequilibrado para cada una de las 30 lenguas base. Las pruebas verifican offsets absolutos y la advertencia por bloque; no modifican el texto ni convierten una advertencia estructural en un error de segmentación. Esta función no es análisis gramatical ni resolución bidi visual.
+
+
+## RUNTIME-30 0.6.12 — tokens numéricos basados en Unicode Nd
+
+El runtime hereda de LNG-004A 0.4.9 una clasificación más estricta: solo los dígitos decimales Unicode `Nd` forman tokens `number`. Las categorías `Nl` y `No` ya no entran por error en esos tokens; siguen en el documento original y se representan conservadoramente como `other`. Se validó el recorrido público en las 30 lenguas base con dígitos de nueve escrituras y con numerales romanos, superíndices, fracciones y números encerrados. El ajuste preserva la reconstrucción exacta y los offsets UTF-16; no implementa conversión de numerales, parsing de fórmulas, morfología ni semántica numérica.

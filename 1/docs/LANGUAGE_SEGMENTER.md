@@ -3,7 +3,7 @@
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
 Versión de esquema: 1.0.0  
-Motor LNG-004A 0.4.8: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; zh/ja/th exigen léxico propio aprobado para emitir palabras. Si no se aporta, el motor conserva las secuencias sin clasificar como other y devuelve partial, sin invocar Intl.Segmenter ni ICU/CLDR. Sin dependencias de ejecución externas. Las claves de léxico aprobado usan NFC propio y Unicode Full Case Folding 18.0.0 (C/F y overrides Turkic T), sin normalizar el texto fuente ni desplazar offsets.
+Motor LNG-004A 0.4.9: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; zh/ja/th exigen léxico propio aprobado para emitir palabras. Si no se aporta, el motor conserva las secuencias sin clasificar como other y devuelve partial, sin invocar Intl.Segmenter ni ICU/CLDR. Sin dependencias de ejecución externas. Las claves de léxico aprobado usan NFC propio y Unicode Full Case Folding 18.0.0 (C/F y overrides Turkic T), sin normalizar el texto fuente ni desplazar offsets.
 
 ## Unicode Full Case Folding 18.0.0 — LNG-004B 0.4.6
 La comparación del trie se basa en las tablas UCD `CaseFolding.txt` fijadas en `data/reference/ucd/18.0.0`. El generador `scripts/generate-unicode-case-fold-data.mjs` reproduce `src/unicode-case-fold-data.ts` y ofrece `--check`. Usa mapeos completos C/F y los dos overrides T de turco; no delega la equivalencia de claves a `toLocaleLowerCase` ni a ICU/CLDR.
@@ -196,3 +196,12 @@ La regresión integrada recorre los 67 tags regionales catalogados y exige que e
 El tokenizador de las 26 bases que usan separación ortográfica por espacios une únicamente apóstrofos internos, guion-menos, guion Unicode (U+2010) y guion no separable (U+2011), cuando aparecen entre grafemas de letras. La raya (U+2012), el guion largo/en dash (U+2013) y el guion bajo (U+005F) se conservan como puntuación y no fusionan palabras. El cambio reduce falsos compuestos y mantiene intactos el texto y los offsets UTF-16.
 
 La regresión recorre los 26 códigos base y comprueba las tres clases de guion admitidas, la separación de rayas/guion bajo, la reconstrucción exacta y la continuidad de todos los spans. No añade análisis morfológico ni certifica reglas de composición.
+
+
+## LNG-004A 0.4.9 — dígitos decimales Unicode exactos
+
+El tokenizador numérico usa ahora la categoría Unicode `Nd` (`Decimal_Number`) en lugar de la categoría general `N` (`Number`). Así admite dígitos decimales de escrituras distintas, incluidos los suplementarios, sin convertir automáticamente numerales tipo letra (`Nl`, por ejemplo números romanos) ni otros números (`No`, por ejemplo superíndices, fracciones y números encerrados) en tokens numéricos. Estos caracteres se conservan en la fuente y en los segmentos, pero quedan como `other` hasta que exista una operación específica que los interprete.
+
+La cobertura incluye pruebas unitarias y end-to-end con 30 idiomas base, nueve series de dígitos decimales (latinos, arábigo-índicos, persas, devanagari, bengalí, tailandeses, tamiles, fullwidth y matemáticos suplementarios), numerales romanos, superíndices, fracciones y números encerrados. Los offsets UTF-16 y la reconstrucción literal se verifican. Esto no añade conversión de números escritos con palabras ni análisis de fórmulas.
+
+Referencias de diseño consultadas (solo estudio, no incorporadas como datos ni fixtures): [Unicode UAX #44, categorías General_Category](https://www.unicode.org/reports/tr44/) y [Unicode CLDR v49, UTS #35 Part 3 — Parsing Numbers](https://www.unicode.org/reports/tr35/tr35-79/tr35-numbers.html). Las pruebas usan únicamente ejemplos sintéticos originales del proyecto.

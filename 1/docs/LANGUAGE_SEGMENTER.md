@@ -219,3 +219,18 @@ Las pruebas verifican los 770 puntos de código, los límites de cada rango, die
 Los clasificadores de marcas, números, puntuación, símbolos, símbolos monetarios, cierres tipográficos y espacios dejan de depender de expresiones Unicode del motor JavaScript. Las tablas generadas usan **333 rangos de marcas, 148 de números, 200 de puntuación, 245 de símbolos, 21 de divisas, 87 de cierres y 10 de White_Space**, contrastados con `UnicodeData.txt` y `PropList.txt` de Unicode 18.0.0. Las letras reutilizan el perfil Letter ya fijado a UCD 18.0.0.
 
 Los validadores de léxico, la tokenización ortográfica y la extracción de indicios lingüísticos usan búsquedas binarias project-owned. Los separadores decimales y de agrupación solo se activan entre dígitos decimales `Nd`; los caracteres `Nl` y `No` no activan separadores numéricos. Se mantienen intactos texto fuente y offsets UTF-16.
+
+
+## LNG-004A 0.4.12 / esquema 1.1.0 — cobertura léxica explícita por locale
+
+La salida de `segmentLanguageText` incorpora `lexicalCoverage`, con resumen agregado y desglose `byLocale`. Distingue tres estrategias sin confundirlas:
+
+- `orthographic-candidate`: límites candidatos propios por espacios y signos en los idiomas con separación ortográfica. El estado es `candidate-only`; no declara aceptación léxica nativa.
+- `approved-first-party-lexicon`: coincidencia máxima contra entradas propias aprobadas para la variante exacta. Informa palabras reconocidas, entradas utilizadas y corridas léxicas desconocidas. El estado es `covered` si no quedan corridas desconocidas, o `partial` si quedan.
+- `no-approved-lexicon`: para zh/ja/th/vi sin inventario aprobado, informa estado `unclassified`, cero palabras reconocidas y el número de corridas que permanecieron como `other`.
+
+En documentos con varias franjas lingüísticas, `byLocale` conserva las métricas por tag y el resumen declara `mixed` cuando corresponde. Para grafemas y oraciones, `lexicalCoverage.status` es `not-applicable`.
+
+El estado general de segmentación sigue midiendo reconstrucción y procesamiento de la fuente; por eso un documento puede tener `status=complete` y a la vez `lexicalCoverage.status=partial`: no se perdió texto, pero parte del contenido no se pudo clasificar con el léxico disponible. Ninguna secuencia desconocida se convierte en palabra por aproximación.
+
+La suite comprueba cobertura candidata inglesa, ausencia de léxico en las cuatro bases que lo requieren, léxico parcial en los 30 idiomas y léxico completo/parcial por muestras CJK/Thai/Vietnamita. El runtime no descarga ni entrena con corpus externos para calcular estas métricas.

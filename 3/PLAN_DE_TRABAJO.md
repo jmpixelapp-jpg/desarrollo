@@ -1,3 +1,13 @@
+## 2026-12-04 — CI aprobada: preguntas ambiguas en auditoría de diálogo
+
+- Área 3 CI #47445180759 terminó `success` sobre el commit de implementación `f5a2bdd88c822f332bd9b7bc6973ba404ecb0960` y prueba `96e4f912111f2d9c09af240a0419bcc9a2d2959f`.
+- Type-check, build y suite completa aprobados: **2.664 passed / 0 failed / 0 skipped**.
+- La nueva prueba distingue una respuesta enlazada a una pregunta explícitamente ambigua de una respuesta cuya pregunta no está en el lote; conserva evidencia del extremo ambiguo.
+- El adaptador editorial también reconoce el nuevo motivo y exige evidencia relacionada antes de emitir un hallazgo candidato.
+- La primera CI #47445046957 detectó que faltaba integrar el motivo en el adaptador exhaustivo; se corrigió en `9d74003f2e02e5fc834d659a9233f14cf6b59445` y la ejecución posterior aprobó.
+- Integraciones Área 2→3 y transversal asociadas quedaron canceladas; no se contabilizan como aprobadas.
+- La suite automatizada no equivale a validación humana ni acredita comprensión real en 30 idiomas.
+
 ## 2026-12-04 — adaptación editorial de enlaces a preguntas ambiguas
 
 - La primera CI de esta mejora detectó que el adaptador editorial mantenía un mapa exhaustivo de razones y no conocía el nuevo estado `answer-linked-question-ambiguous`.

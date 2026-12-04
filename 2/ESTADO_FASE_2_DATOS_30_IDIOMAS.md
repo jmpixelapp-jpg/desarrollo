@@ -417,3 +417,18 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - No se incorpora, descarga para reutilización, importa, prueba, evalúa ni entrena con material externo bajo la autorización general de referencia-only.
 
 **Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
+
+
+## DATA-166 — adquisición humana PD/CC0 privada ejecutada y auditada (4 de diciembre de 2026)
+
+Se completó el primer recorrido real DATA-163 de extremo a extremo en [workflow 47303806665](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47303806665): build de Área 2, pruebas del auditor y guardas, adquisición de una obra humana CC0 en tamil, extracción, informe agregado y eliminación del staging privado temporal.
+
+- Una obra / un texto distinto, tag `ta`, familia literaria; representatividad real del informe: **1/30 idiomas** y **1/97 tags**. No hay muestra de diálogo.
+- Bytes e integridad: SHA-256 verificado, evidencia CC0 coincidente; manifiesto con obra, edición y transcripción separados. Revisiones exactas fijadas a `oldid=1960136` (ficha de derechos) y `oldid=1960143` (página textual).
+- Observación técnica: 90.253 puntos de código, 90.253 unidades procesadas, 1 documento completo técnicamente, 0 parciales, 33 advertencias y 0 omisiones. Staging efímero total: 246.117 bytes.
+- QA lingüístico: `languageFit=mixed`, no `consistent`. El recorrido técnico pasó, pero la homogeneidad lingüística del documento requiere revisión competente; no se afirma calidad nativa/semántica.
+- El contenido fuente no se incorporó a Git ni a DATA-30; el workflow borró el workspace temporal. El informe agregado no publica texto ni identificadores privados.
+
+La ampliación documental DATA-165 (`docs/DATA_165_MULTILINGUAL_CLASSICS_CANDIDATE_COVERAGE_AND_GAPS.md`) inventaría 97 registros candidatos agrupados en 27/30 idiomas de una colección pública, pero son candidatos de catálogo, **no adquisiciones aprobadas**. Faltan obras revisadas de indonesio (`id`), rumano (`ro`) y danés (`da`) dentro de ese inventario; incluso para los otros 27 idiomas hacen falta revisiones por obra/edición/transcripción y jurisdicción. No se usa ni se descarga automáticamente esa colección.
+
+**Gates sin cambio:** `G-DATA-30=0/30`, `G-EXTRACT-30=0/30`; `COMPRENSIÓN-30` sigue bloqueada. DATA-163 es exclusivamente prueba privada, sin entrenamiento, gold, producto, runtime, redistribución o admisión al intake propio.

@@ -1,5 +1,8 @@
 # Solicitud técnica a Área 1 — ruta aislada de evaluación externa Common Voice 27.0
 
+> **HISTÓRICO / REFERENCIA-ONLY — NO EJECUTAR:** este documento conserva una búsqueda o solicitud anterior sobre recursos lingüísticos externos. Bajo `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` solo se permite consulta lícita como referencia para desarrollo independiente; no autoriza descargar, importar, copiar, analizar corpus/obras, preparar datasets, entrenar, evaluar, redistribuir ni integrar material de terceros. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 > **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta solicitud refleja una decisión anterior sobre adquisición o evaluación con materiales externos. La política vigente permite su consulta lícita únicamente como referencia para desarrollo independiente; no autoriza copiar, descargar/importar, entrenar, publicar, redistribuir ni integrar material de terceros en el producto. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
 
 

@@ -157,3 +157,14 @@ La auditoría solo marca `same-context-polarity-conflict` cuando afirmaciones po
 Ejemplo: el narrador afirma que la lámpara está encendida y Ana afirma que está apagada. Si ambas afirmaciones pertenecen a perspectivas distintas, se informa variación de perspectiva; no se declara contradicción factual automáticamente. Si la misma perspectiva y línea temporal contienen ambas polaridades, se genera una señal para revisión humana.
 
 Los identificadores de proposición, acontecimiento, perspectiva y línea temporal deben proceder de anotaciones explícitas. El módulo no identifica proposiciones equivalentes por similitud textual ni determina quién dice la verdad.
+
+
+## Expedientes de interpretación por acontecimiento
+
+`understandMultilingualProject` genera ahora `eventInterpretationSynthesis`, un índice de expedientes por acontecimiento que enlaza evidencia del evento con relaciones temporales, vínculos causales, impactos en personajes, turnos de diálogo, grupos de afirmaciones por perspectiva y relecturas retrospectivas.
+
+Cada expediente conserva IDs y evidencia de origen; no concatena spans de capítulos ni inventa una paráfrasis. Los turnos con ubicación ambigua quedan separados de los turnos ubicados de forma única. Los conflictos de afirmaciones, las revisiones retrospectivas dudosas y las causalidades ambiguas producen señales explícitas de revisión.
+
+Contadores: `interpretedEventDossiers`, `eventsWithCausalContext`, `eventsWithDialogueContext`, `eventsWithPerspectiveContext` y `eventsRequiringInterpretiveReview`.
+
+Este producto es una síntesis trazable de anotaciones existentes, no una decisión automática de verdad, causalidad no anotada, identidad entre capítulos ni estado mental de personajes.

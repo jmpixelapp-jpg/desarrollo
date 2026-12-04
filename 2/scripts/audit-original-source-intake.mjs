@@ -9,6 +9,7 @@ import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { ingestSourceCorpusJsonlResource, sha256Bytes, sha256Utf8, utf8ByteLength } from "../dist/index.js";
 import { DEFAULT_SOURCE_CORPUS_TARGET_CATALOG, loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+import { loadCreatorTrustStore, verifyHumanAuthorshipDeclaration } from "./human-authorship-attestation.mjs";
 
 const SCRIPT_DIRECTORY=dirname(fileURLToPath(import.meta.url));
 const DEFAULT_AREA1_ROOT=resolve(SCRIPT_DIRECTORY,"../../1");
@@ -102,26 +103,6 @@ function safeError(error){
   const message=error instanceof Error?error.message:"Error de preflight desconocido.";
   return message.length>500?message.slice(0,500):message;
 }
-function validateHumanAuthorshipDeclaration(resource){
-  const declaration=resource?.authorshipDeclaration;
-  const internalReference=value=>typeof value==="string"&&
-    /^internal-[A-Za-z0-9._:-]{3,200}$/u.test(value);
-  const timestamp=declaration?.declaredAt;
-  const parsedTimestamp=typeof timestamp==="string"?new Date(timestamp):null;
-  const validTimestamp=parsedTimestamp!==null&&Number.isFinite(parsedTimestamp.getTime())&&
-    parsedTimestamp.toISOString()===timestamp;
-  if(!declaration||declaration.schemaVersion!=="1.0.0"||
-     declaration.classification!=="human-original"||
-     declaration.humanAuthored!==true||
-     declaration.aiAssistance!=="none"||
-     !internalReference(resource.creatorReference)||
-     declaration.creatorReference!==resource.creatorReference||
-     !internalReference(declaration.declarationReference)||
-     !validTimestamp){
-    throw new Error("resource.json requiere authorshipDeclaration válida: human-original, humanAuthored=true, aiAssistance=none, creador coincidente, referencia interna y fecha ISO-8601. La declaración no se autentica en este preflight.");
-  }
-  return true;
-}
 function slotIdentity(languageTag,family){
   return languageTag+"\u0000"+family;
 }
@@ -184,6 +165,7 @@ function emptySlot(target,family){
     totalTextUnits:0,distinctSourceCount:0,distinctSourceOwnerCount:0,genreCount:0,
     partitions:[],resourceReviewStatus:"not-present",reviewAssurance:"not-authenticated",
     authorshipDeclarationStatus:"not-present",
+    creatorSignatureStatus:"not-present",
     meetsStructuralMinimum:false,missingRequirements:["No se ha recibido un JSONL original."],
     warningCount:0,omissionCount:0,
     crossVariantDuplicateSourceCount:0,
@@ -228,6 +210,7 @@ export async function auditOriginalSourceIntake({
   const planFile=await readRegularFile(workspaceReal,"intake-plan.json","intake-plan.json",4*1024*1024);
   const plan=parseJson(new TextDecoder("utf-8",{fatal:true}).decode(planFile.bytes),"intake-plan.json");
   assertPlan(plan,catalog);
+  const creatorTrustStore=await loadCreatorTrustStore(workspaceReal);
   const slots=[];
   // Identificadores internos y hashes solo viven en memoria; el informe nunca los expone.
   const sourceOccurrences=new Map();
@@ -294,12 +277,18 @@ export async function auditOriginalSourceIntake({
         if(decodingError)throw decodingError;
         let ingestionResource;
         try{
-          validateHumanAuthorshipDeclaration(resource);
-          result.authorshipDeclarationStatus="creator-declared-not-authenticated";
+          const attestation=verifyHumanAuthorshipDeclaration(
+            resource.authorshipDeclaration,
+            resource.creatorReference,
+            creatorTrustStore
+          );
+          result.authorshipDeclarationStatus=attestation.status;
+          result.creatorSignatureStatus="verified";
           ingestionResource={...resource};
           delete ingestionResource.authorshipDeclaration;
         }catch(error){
-          result.authorshipDeclarationStatus="invalid-or-missing";
+          result.authorshipDeclarationStatus="invalid-or-untrusted";
+          result.creatorSignatureStatus="invalid-or-untrusted";
           throw error;
         }
         if(resource?.family!==family||resource?.languageTag!==target.languageTag||
@@ -448,10 +437,11 @@ export async function auditOriginalSourceIntake({
     pendingHumanReviewSlotCount:pendingReview,
     pendingSignatureSlotCount:pendingSignature,
     humanAuthorshipDeclarationCount:assessedSlots.filter(item=>
-      item.authorshipDeclarationStatus==="creator-declared-not-authenticated").length,
+      item.authorshipDeclarationStatus==="signature-verified-by-trusted-key").length,
+    creatorSignatureVerifiedSlotCount:assessedSlots.filter(item=>item.creatorSignatureStatus==="verified").length,
     humanAuthorshipDeclarationAssurance:assessedSlots.some(item=>
-      item.authorshipDeclarationStatus==="creator-declared-not-authenticated")
-      ?"creator-declared-not-authenticated":"none",
+      item.authorshipDeclarationStatus==="signature-verified-by-trusted-key")
+      ?"signature-verified-by-trusted-key-not-human-identity-authentication":"none",
     documentCount:received.reduce((sum,item)=>sum+item.documentCount,0),
     totalTextUnits:received.reduce((sum,item)=>sum+item.totalTextUnits,0),
     totalResourceBytes:received.reduce((sum,item)=>sum+item.resourceByteLength,0),
@@ -466,8 +456,8 @@ export async function auditOriginalSourceIntake({
     interpretation:"BLOCKED",
     warnings:Object.freeze([
       "El preflight procesa los bytes localmente y emite solo métricas; no copia manuscritos al informe.",
-      "La declaración de autoría humana es una afirmación del creador; no autentica identidad ni autoría.",
-      "Este paso tampoco autentica revisión lingüística, derechos ni firmas Ed25519.",
+      "La firma de autoría Ed25519 se verifica contra claves públicas previamente confiadas; ello prueba posesión de clave e integridad de declaración, no identidad civil ni humanidad del autor.",
+      "Este paso tampoco autentica revisión lingüística, derechos ni firmas de revisores Ed25519.",
       "La extracción estructural completa no equivale a corpus aprobado ni abre G-DATA-30/G-EXTRACT-30.",
       "La integración en Área 1 y la ingesta firmada existente son pasos separados.",
       ...(crossVariantDuplicateSourceGroupCount>0||crossVariantDuplicateTextGroupCount>0||crossVariantDuplicateResourceGroupCount>0

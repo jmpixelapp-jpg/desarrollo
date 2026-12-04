@@ -180,3 +180,73 @@ test("rejects event-entity reports without the current version or explicit co-oc
   assert.throws(() => run([reference()], report, { ...links, links: [{ ...links.links[0], linkBasis: undefined }] }), /enlace evento-entidad/u);
   assert.throws(() => run([reference()], report, { ...links, links: [{ ...links.links[0], linkBasis: "semantic-participation" }] }), /enlace evento-entidad/u);
 });
+
+
+test("indexes event spans for many independent pronoun references without cross-linking sentences", () => {
+  const size = 1200;
+  const pieces = Array.from({ length: size }, () => "Ana dijo: Ella salió.");
+  const largeText = pieces.join(" ");
+  const largeSnapshot = { ...snapshot, text: largeText };
+  const sentences = [];
+  const events = [];
+  const eventLinks = [];
+  const references = [];
+  let offset = 0;
+  for (let i = 0; i < size; i += 1) {
+    const sentenceText = pieces[i];
+    const sentenceEvidence = {
+      projectId: "p", documentId: "d", revision: 1,
+      start: offset, end: offset + sentenceText.length, excerpt: sentenceText
+    };
+    const eventId = "event-" + i;
+    sentences.push({ index: i, evidence: sentenceEvidence });
+    events.push({
+      id: eventId, sentenceIndex: i, evidence: sentenceEvidence,
+      kind: "action", status: "candidate", predicateSignals: [],
+      temporalSignals: [], negationSignals: [], participantReferenceSignals: [], dialogueSignals: []
+    });
+    eventLinks.push({
+      eventId, eventEvidence: sentenceEvidence, entityId: "ana",
+      entityKind: "character", mentionEvidence: {
+        projectId: "p", documentId: "d", revision: 1,
+        start: offset, end: offset + 3, excerpt: "Ana"
+      }, status: "candidate", linkBasis: "same-sentence-cooccurrence",
+      relation: "co-occurs-in-sentence", semanticRole: "not-assessed"
+    });
+    references.push({
+      findingId: "finding-" + i, role: "speaker", pronoun: "Ella",
+      pronounEvidence: {
+        projectId: "p", documentId: "d", revision: 1,
+        start: offset + 10, end: offset + 14, excerpt: "Ella"
+      },
+      candidates: [{
+        entityId: "ana", entityKind: "character", matchedForm: "Ana",
+        mentionEvidence: {
+          projectId: "p", documentId: "d", revision: 1,
+          start: offset, end: offset + 3, excerpt: "Ana"
+        }
+      }],
+      candidateStatus: "single-candidate", resolutionStatus: "not-confirmed",
+      reviewStatus: "candidate"
+    });
+    offset += sentenceText.length + 1;
+  }
+  const largeSignalReport = {
+    language: "es", sentenceCount: size, dialogueSpanCount: 0,
+    eventCandidateCount: size, signals: [], sentences, eventCandidates: events, limitations: []
+  };
+  const largeLinkReport = {
+    version: "0.2.0", links: eventLinks, linkedEventCount: size,
+    unlinkedEventCount: 0, ambiguousLinkCount: 0, limitations: []
+  };
+  const result = connectNarrativePronounsToEvents({
+    snapshot: largeSnapshot, references, signalReport: largeSignalReport,
+    entityLinkReport: largeLinkReport
+  });
+  assert.equal(result.items.length, size);
+  assert.ok(result.items.every((item, index) =>
+    item.status === "candidate" && item.eventIds.length === 1 &&
+    item.eventIds[0] === "event-" + index &&
+    item.coLocatedCandidateEntityIds[0] === "ana"
+  ));
+});

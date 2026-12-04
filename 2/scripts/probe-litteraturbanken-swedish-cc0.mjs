@@ -12,7 +12,7 @@ function decodeEntities(value) {
   return value
     .replace(/&nbsp;/giu, " ")
     .replace(/&amp;/giu, "&")
-    .replace(/&quot;/giu, '"\u0022')
+    .replace(/&quot;/giu, '"')
     .replace(/&#39;|&apos;/giu, "'")
     .replace(/&lt;/giu, "<")
     .replace(/&gt;/giu, ">")
@@ -59,7 +59,7 @@ async function fetchPage(label, url) {
   const finalPath = finalUrl.pathname;
   const requestedPath = requested.pathname;
   const contentType = response.headers.get("content-type") || "";
-  if (finalUrl.protocol !== "https:" || finalUrl.hostname !== "litteraturbanken.se") {
+  if (finalUrl.protocol !== "https:" || !["litteraturbanken.se", "urn.kb.se"].includes(finalUrl.hostname)) {
     throw new Error(label + ": redirect fuera del host autorizado.");
   }
   const bytes = new Uint8Array(await response.arrayBuffer());

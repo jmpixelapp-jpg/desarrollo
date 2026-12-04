@@ -1626,3 +1626,13 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Commit de prueba [134b83fa](https://github.com/jmpixelapp-jpg/desarrollo/commit/134b83fa3b6e9356f579a3350aa4e700597e5284): acepta evidencia cuyo span contiene el par sustituto completo y conserva el excerpt original.
 - Área 3 aislada: **SUCCESS**, workflow [47257507575](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257507575), type-check/build y suite **2576/2576**, 0 fallos.
 - Los workflows de integración 2→3 y 1→2→3 de este push quedaron cancelados antes de ejecutar sus jobs; por tanto no se contabilizan como aprobados.
+
+
+## 2026-12-03 — primer inventario de corpus humano público
+
+- Se consultó el manifiesto de `tideswellgroup/multilingual-classics-markdown`: 144 obras, 53 lenguas y 66 locales; la colección declara CC0 1.0 y conserva URL, edición y postura de derechos por obra.
+- Cruce con los 30 códigos lingüísticos del motor: 27 perfiles cubiertos por 103 obras candidatas; faltan `id`, `ro` y `da`. La cifra es inventario, no 103 obras ya descargadas ni aprobadas.
+- Se registró la fuente, cobertura, política de admisión y tres rutas para completar los idiomas ausentes en `3/CORPUS_HUMANO_FUENTES_PUBLICAS.md`.
+- Se estableció exclusión provisional de OCR `noisy`/`alpha`, defectos abiertos relevantes y capas editoriales con licencia distinta; la capa CC-BY 4.0 identificada en Old Tibetan Chronicle no se trata como CC0.
+- Cada muestra que pase el filtro deberá conservar fuente primaria, autor/edición, etiqueta de derechos y SHA-256. Los textos humanos se etiquetarán aparte de `synthetic_test`; anotaciones gold requerirán revisión humana competente.
+- No se declara validación gold ni comprensión multilingüe completa por el mero hallazgo del catálogo. Los estados de derechos se revisarán por obra y jurisdicción antes de cualquier uso más amplio.

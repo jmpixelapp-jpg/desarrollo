@@ -1,3 +1,11 @@
+## 2026-12-04 — integración de intercambios pregunta-respuesta en expedientes de acontecimiento
+
+- La síntesis narrativa acepta el informe del auditor de intercambios explícitos pregunta-respuesta y proyecta cada hallazgo al expediente del acontecimiento cuando la evidencia de la pregunta o de la respuesta queda completamente contenida en el span exacto del evento (mismo documento y revisión).
+- Cada expediente distingue si el acontecimiento contiene el extremo de respuesta o el de pregunta, conserva IDs de ambas intervenciones, estado estructural, documento relacionado y explicación.
+- Los enlaces con participantes incompatibles, orden irresuelto, extremos ambiguos o pregunta no encontrada generan señal de revisión; no se promueve un intercambio como semánticamente correcto.
+- Pruebas ampliadas para ambos extremos, discrepancia de participantes y rechazo de informes de otro proyecto. Sin corpus externo ni dependencias nuevas.
+- CI pendiente.
+
 ## 2026-12-04 — auditoría y corrección de fixture de turnos
 
 - CI #47443754821: type-check aprobado; suite falló en una prueba de síntesis porque el fixture del puente de diálogo omitía `utteranceEvidence`, campo requerido por el contrato de `NarrativeEventDialogueMatch`.

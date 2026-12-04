@@ -173,7 +173,9 @@
     "acquire:test-corpus:cc0": "node scripts/acquire-cc0-test-corpus.mjs",
     "verify:cc0-test-corpus": "npm run build && node --test tests/cc0-test-corpus.test.mjs",
     "verify:external-corpus-authorization": "npm run build && node --test tests/project-external-corpus-authorization.test.mjs",
-    "train:authorized-external-corpus": "npm run build && node scripts/prepare-and-train-external-corpus-profiles.mjs"
+    "train:authorized-external-corpus": "npm run build && node scripts/prepare-and-train-external-corpus-profiles.mjs",
+    "import:common-voice-archives": "node scripts/import-common-voice-archives.mjs",
+    "verify:common-voice-archive-batch": "node --test tests/common-voice-archive-batch-import.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

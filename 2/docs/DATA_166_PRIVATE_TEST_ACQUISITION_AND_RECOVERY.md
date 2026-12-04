@@ -73,3 +73,11 @@ Faltaron seis idiomas base: `zh`, `ur`, `tr`, `sv`, `fa` e `id`. Causas verifica
 **Evidencia:** workflow [#47288704894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47288704894); artefacto agregado [#15819481069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47288704894/artifacts/15819481069) (2.725 bytes). El artefacto solo contiene métricas y estados; el JSONL con textos permaneció en el workspace privado temporal del runner y no se publicó.
 
 **Separación confirmada:** efecto `none` en inventario DATA-30, G-DATA-30, G-EXTRACT-30, runtime, cobertura de entrenamiento externo y COMPRENSIÓN-30. La adquisición de prueba no habilita interpretación ni entrenamiento.
+
+
+
+### Sueco (sv) — sustitución de la página extensa que agotó el tiempo
+
+Se conserva el dato histórico del workflow #47288704894 (sv timeout), pero la fila de prueba se reemplazó por `Jerusalem/Kapitel 18`, capítulo del volumen II de *Jerusalem* (1902), de Selma Lagerlöf (1858–1940). La página contiene texto sueco y declara CC BY-SA; la autora lista *Jerusalem* como obra de 1901–1902 y Litteraturbanken identifica el volumen II de 1902. El candidato supera el filtro conservador, pero no se cuenta aún: la siguiente adquisición debe comprobar pageId/revisionId, allowlist y observador real.
+
+Fuentes: [capítulo Wikisource](https://sv.wikisource.org/wiki/Jerusalem/Kapitel_18), [autor y años de las obras](https://sv.wikisource.org/wiki/F%C3%B6rfattare:Selma_Lagerl%C3%B6f), [ejemplar de 1902](https://litteraturbanken.se/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/JerusalemII/sida/III/etext).

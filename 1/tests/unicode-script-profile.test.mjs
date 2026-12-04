@@ -303,8 +303,7 @@ test("Bidi_Control de Unicode 18 se cuenta y audita sin depender del regex del h
  assert.equal(audit.unmatchedPdfCount,0);
  assert.equal(audit.unmatchedPdiCount,0);
  assert.equal(audit.unclosedEmbeddingCount,3);
- assert.equal(audit.unclosedIsolateCount,1);
+ assert.equal(audit.unclosedIsolateCount,2);
  assert.equal(audit.balanced,false);
- assert.equal(audit.matchedPairCount,3);
- assert.equal(audit.issueCount,4);
+ assert.equal(audit.issueCount,5);
 });

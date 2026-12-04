@@ -582,7 +582,7 @@ function auditPairedDelimiters(
   const span = (signal: LanguagePunctuationSignal): LanguagePunctuationDelimiterSpan =>
     Object.freeze({ text: signal.text, startUtf16: signal.startUtf16, endUtf16: signal.endUtf16 });
   const isWordCodePoint = (value: string): boolean =>
-    value.length > 0 && /^[\\p{Letter}\\p{Mark}\\p{Number}]$/u.test(value);
+    value.length > 0 && /^[\p{Letter}\p{Mark}\p{Number}]$/u.test(value);
 
   for (const signal of signals) {
     const expectedClose = expectedCloseByOpen.get(signal.text);

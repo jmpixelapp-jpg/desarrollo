@@ -127,7 +127,7 @@ jobs:
               rawSentencesStored: false,
               corpusUploadedAsArtifact: false
             };
-            process.stdout.write(JSON.stringify(safeLog) + "\\n");
+            process.stdout.write(JSON.stringify(safeLog) + "\n");
           } catch {
             await appendFile(summary, "\nNo se generó un resultado de entrenamiento válido. Revisar el log del paso de adquisición/auditoría; no se publicaron datos de corpus.\n", "utf8");
           }

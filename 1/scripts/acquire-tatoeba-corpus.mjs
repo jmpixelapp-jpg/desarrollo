@@ -967,6 +967,8 @@ async function main() {
 
 const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 if (isMain) {
-  process.stderr.write("DESACTIVADO: esta CLI histórica mezcla uso de entrenamiento y licencias. Use scripts/acquire-cc0-test-corpus.mjs para pruebas CC0 temporales.\n");
-  process.exitCode = 2;
+  main().catch((error) => {
+    process.stderr.write(String(error?.stack ?? error) + "\n");
+    process.exitCode = 1;
+  });
 }

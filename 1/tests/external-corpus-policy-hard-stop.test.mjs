@@ -31,9 +31,15 @@ test("external corpus operations are hard-gated in package scripts", async () =>
 test("legacy acquisition and training workflows cannot run", async () => {
   const training = await read("../../.github/workflows/area-1-authorized-corpus-training.yml");
   const cc0 = await read("../../.github/workflows/area-1-cc0-test-corpus.yml");
+  const area2 = await read("../../.github/workflows/area2-external-corpus-intake.yml");
   assert.match(training, /train-linguistic-profiles:\s*\n\s+if: false/u);
-  assert.match(cc0, /if: false # External text acquisition is not authorized/u);
-  assert.match(cc0, /if: false # No external corpus report is produced/u);
+  assert.match(area2, /acquire-tatoeba-cc0:\s*\n\s+[^\n]*\n\s+if: false/u);
+  assert.match(cc0, /synthetic regression and reference-policy verification/u);
+  assert.doesNotMatch(cc0, /acquire-cc0-test-corpus\.mjs/u);
+  assert.doesNotMatch(cc0, /download-and-import-common-voice\.mjs/u);
+  assert.doesNotMatch(cc0, /acquire-tatoeba-corpus\.mjs/u);
+  assert.match(cc0, /tests\/external-corpus-policy-hard-stop\.test\.mjs/u);
+  assert.doesNotMatch(cc0, /upload-artifact/u);
 });
 
 test("legacy Windows launchers stop without invoking npm or node", async () => {

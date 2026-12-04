@@ -16,6 +16,7 @@ export const MAX_HUMAN_TEST_MANIFEST_BYTES = 4 * 1024 * 1024;
 export const MAX_HUMAN_TEST_DOCUMENT_BYTES = 8 * 1024 * 1024;
 export const MAX_HUMAN_TEST_DOCUMENTS = 2_000;
 export const MAX_HUMAN_TEST_TOTAL_BYTES = 256 * 1024 * 1024;
+export const MAX_HUMAN_TEST_OBSERVED_CODE_POINTS = 250_000;
 const LANGUAGES = Object.freeze([
   "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar",
   "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id",
@@ -286,7 +287,7 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
       language: resource.baseLanguage,
       text,
       sourceFormat: "txt"
-    });
+    }, { maxCodePoints: 250_000 });
     const language = languages.get(resource.baseLanguage);
     const tag = tags.get(resource.languageTag);
     if (!language || !tag) throw new Error("El catálogo cambió durante la auditoría.");
@@ -373,6 +374,7 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
     )),
     warningLayerPolicy: "per-observation-layer-counts-no-warning-text",
     scriptCountPolicy: "per-codepoint-script-counts-no-source-text",
+    maxObservedCodePointsPerDocument: MAX_HUMAN_TEST_OBSERVED_CODE_POINTS,
     omissionCount: totalOmissions,
     totalPrivateBytes: totalBytes,
     byFamily,

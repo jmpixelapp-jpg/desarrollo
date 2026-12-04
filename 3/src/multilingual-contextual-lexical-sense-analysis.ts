@@ -266,7 +266,7 @@ function createReviewTask(input: {
     requiredReviewers: 2,
     requiresDistinctReviewers: true,
     requiresAdjudicatorOnDisagreement: true,
-    requiredQualityDimensions: Object.freeze(["grammar", "lexicalFit", "naturalness", "pragmatics", "regionalFit"]),
+    requiredQualityDimensions: Object.freeze(["grammar", "lexicalFit", "naturalness", "pragmatics", "regionalFit"] as const),
     status: "awaiting-two-independent-competent-native-reviews",
     goldStatus: "not-gold",
     admittedToProduct: false

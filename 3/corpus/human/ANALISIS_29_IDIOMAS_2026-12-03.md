@@ -1,5 +1,8 @@
 # Informe de análisis del corpus humano — 29 idiomas
 
+> **HISTÓRICO / CUARENTENA — NO REUTILIZAR:** este informe fue generado al analizar textos de terceros que ahora están en cuarentena por `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`. Las cifras, fragmentos, señales y hashes aquí descritos no son métricas vigentes, datos de prueba, evaluación, gold, entrenamiento ni recursos del producto. No volver a ejecutar el análisis ni reutilizar sus resultados. El manifiesto actual marca los 29 archivos como `quarantined-historical-not-for-use`.
+
+
 **Proyecto:** COMPRENSIÓN-30 / Área 3  
 **Fecha de registro:** 2026-12-03 (ejecución CI registrada en UTC el 2026-12-04)  
 **Modo:** análisis del documento completo, sin truncamiento  

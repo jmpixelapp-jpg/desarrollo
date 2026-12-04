@@ -1,7 +1,55 @@
 # Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 09:26 UTC (06:26 BRT)
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
-**Runtime documental:** `0.6.17` · **Segmentador:** `0.4.11` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
+**Runtime documental:** `0.6.17` · **Segmentador:** `0.4.12` / schema `1.1.0` · **Adaptador canónico:** `0.2.7` / schema `1.1.0` · **Lote documental:** schema `1.1.0` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
+
+## Registro obligatorio y avance RUNTIME-30 — cobertura léxica por locale y lote (2026-12-04)
+
+**Norma permanente:** cada tanda debe actualizar este documento con cambios, archivos, versiones, validaciones, límites y próximos pasos. La regla está formalizada en [PROGRESS_RECORDING_STANDARD.md](docs/PROGRESS_RECORDING_STANDARD.md) y es obligatoria en [AGENTS.md](../AGENTS.md). No se cierra una tanda con avances documentados solamente en la conversación.
+
+### Cambios ejecutados
+
+- `language-segmenter.ts` 0.4.12 (schema 1.1.0) incorpora `lexicalCoverage`: estrategia/estado agregado y métricas `byLocale` para palabras candidatas, corridas léxicas no clasificadas y entradas de léxico aprobado.
+- Estrategias: `orthographic-candidate`, `approved-first-party-lexicon`, `no-approved-lexicon`. Estados: `candidate-only`, `covered`, `partial`, `unclassified`, `no-lexical-content`, `mixed` y `not-applicable`.
+- `canonical-document-language-segmentation.ts` 0.2.7 (schema 1.1.0) propaga la cobertura por bloque. La granularidad de palabra la incluye; las que no aplican la exponen como `not-applicable`.
+- `language-document-runtime.ts` 0.6.17 (batch schema 1.1.0) agrega `lexicalCoverage` en `processLanguageDocumentBatch`, con resumen global y `byBaseLanguage`. Informa documentos, combinaciones documento-bloque-locale, candidatos, corridas no clasificadas y usos de entradas aprobadas (`approvedLexiconEntryUses`).
+- El test del lote ejecuta las 30 bases en una llamada: **26** quedan en `orthographic-candidate / candidate-only`; **zh, ja, th y vi** quedan en `no-approved-lexicon / unclassified` sin léxico aprobado. El resumen global es `mixed`. También prueba aislamiento de documentos rechazados y lotes vacíos.
+- No se añadieron entradas de diccionario ni se aprobaron léxicos. Esta telemetría no mide precisión gold ni aceptación nativa.
+
+### Archivos y especificaciones
+
+- [Segmentador](src/language-segmenter.ts) y [pruebas](tests/language-segmenter.test.mjs).
+- [Adaptador canónico](src/canonical-document-language-segmentation.ts) y [pruebas](tests/canonical-document-language-segmentation.test.mjs).
+- [Runtime documental/lotes](src/language-document-runtime.ts) y [pruebas](tests/language-document-runtime.test.mjs).
+- [Exportaciones públicas](src/index.ts).
+- [Especificación del segmentador](docs/LANGUAGE_SEGMENTER.md) y [especificación del runtime](docs/LANGUAGE_DOCUMENT_RUNTIME.md).
+
+### Validación observada
+
+- **Área 1 workflow #47306233158**, commit validado `3f0420dbc8883bafb0fd4dc5e21404581d9e7266`: build/type-check PASS; suite completa **2.085/2.085 PASS**; benchmarks PASS; auditoría de paquetes originales y verificación de muestras originales PASS.
+- Pasó en esa suite el test `RUNTIME-30 ejecuta los 30 idiomas base en un lote ordenado y expone cobertura honesta` (test #683 en el log).
+- **Node.js 26:** Ubuntu **313/313 PASS** y Windows **313/313 PASS**. macOS estaba `queued` en la última observación; no se contabiliza como aprobado.
+- **Regresiones sintéticas y hard-stops #47306233098:** build PASS, regresiones propias **148/148 PASS** y controles reference-only **22/22 PASS**.
+- La integración transversal #47306233108 quedó `cancelled` por concurrencia de cambios. No se cuenta como integración aprobada; debe repetirse en un commit estable de `main`.
+- Los pasos de adquisición, descarga, importación, preparación y entrenamiento externo quedaron `skipped`. Prevalece la política reference-only: no se descargan ni conservan corpus, no se usan textos externos como fixtures (ni en memoria), no se entrena con ellos y no se incorporan al producto.
+
+### Límites abiertos
+
+- **30/30** acredita ejecución técnica con fixtures propios/sintéticos, no aceptación lingüística nativa/gold.
+- Las 26 bases con separación por espacios informan candidatos ortográficos; no se afirma que la segmentación sea morfológica ni exhaustiva.
+- Chino, japonés, tailandés y vietnamita necesitan léxicos propios aprobados para variantes concretas; sin ellos, el motor preserva secuencias desconocidas y declara `unclassified/partial`.
+- La detección automática de idioma no está implementada/calibrada; el locale se declara por el llamador.
+- Cobertura de variantes regionales, aceptación nativa, morfología, sintaxis, cláusulas, diálogo y paridad Android WebView/Electron siguen abiertos.
+
+### Próximos pasos priorizados
+
+1. **Cerrar la matriz pendiente:** ejecutar/confirmar macOS Node.js 26 y registrar el conteo exacto. Repetir la integración transversal en un commit estable de `main`; las ejecuciones canceladas no son PASS.
+2. **Léxicos propios zh/ja/th/vi:** ampliar borradores por variante exacta, verificar cobertura/colisiones y preparar revisión independiente por hablantes competentes. No marcar entradas como aprobadas sin dos revisiones distintas y evidencia.
+3. **Calidad de las otras 26 bases:** medir cobertura de tokens y compuestos; pasar gradualmente de `candidate-only` a léxico aprobado donde corresponda, sin confundir espacios con palabras ni fragmentar por subcadenas.
+4. **Variantes:** revisar las 97 etiquetas catalogadas y separar compatibilidad técnica de calidad lingüística por locale.
+5. **Capas superiores:** especificar y probar morfología, sintaxis, límites de cláusula, citas y diálogo donde lo requiera el producto; implementar detección automática calibrada con abstención.
+6. **Paridad:** probar el mismo corpus sintético propio en navegador, Android WebView y Electron, además de Node.js.
+7. **Registro permanente:** añadir una entrada al principio del estado maestro después de cada tanda, con pruebas y próximos pasos actualizados.
 
 ## RUNTIME-30 0.6.17 — agregación de cobertura léxica por lote (2026-12-04)
 

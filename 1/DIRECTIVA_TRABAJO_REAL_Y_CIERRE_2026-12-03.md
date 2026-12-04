@@ -474,3 +474,41 @@ La nota anterior de esta directiva indicaba que el matching de lemas utilizaba `
 En ese workflow, las etapas de adquisición live de Tatoeba y Common Voice, el smoke test de entrada externa y el entrenamiento privado se omitieron explícitamente. El preflight de consultas no equivale a descargar, importar o persistir corpus. Por tanto, esta validación no añade registros reales ni perfiles nuevos al almacenamiento privado del propietario.
 
 La cobertura técnica del catálogo y los fixtures originales no equivale a revisión nativa ni a un corpus gold independiente de 30 idiomas. Siguen pendientes la adquisición autorizada y persistencia privada de los corpus, la revisión lingüística humana por idioma/variante y las pruebas reales de paridad en Windows, Android/WebView, macOS y Electron. En granularidad word, chino/japonés/tailandés recurren a `Intl.Segmenter` cuando no existe léxico aprobado para la variante; si el host no ofrece ICU/CLDR, el runtime preserva las secuencias desconocidas como `other` y responde `partial`, sin inventar límites. Esta conducta está cubierta por pruebas, pero la segmentación CJK/Thai idéntica entre hosts sigue sin estar cerrada. **RUNTIME-30 pasa la validación técnica de esta ejecución, pero no queda declarado lingüísticamente aceptado ni cerrado para producción multiplataforma.**
+
+
+---
+
+## Trabajo real adicional — adquisición UD, parser CoNLL-U y validación — 2026-12-03 BRT
+
+### Cambios de implementación en `main`
+
+Se corrigió el lector CoNLL-U para distinguir filas de palabra sintáctica (ID entero), tokens multiword superficiales (rangos como `1-2`) y nodos vacíos. El perfil conserva las unidades de palabra para entrenamiento, mientras que la reconstrucción de `# text` usa el token superficial y `SpaceAfter=No`. El campo `FORM = _` se resuelve con una búsqueda acotada de alternativas literal/no especificada contra `# text`; solo se acepta una reconstrucción exacta y única (máximo 256 estados). Una ambigüedad o discrepancia bloquea el lote antes de escribir perfiles. Los diagnósticos no imprimen oraciones ni formas fuente.
+
+Archivos principales:
+- `1/scripts/read-conllu-word-segmentation-corpus.mjs`
+- `1/scripts/prepare-ud-word-segmentation-profiles.mjs`
+- `1/tests/read-conllu-word-segmentation-corpus.test.mjs`
+- `1/tests/prepare-ud-word-segmentation-profiles.test.mjs`
+- `.github/workflows/area-1-runtime-and-corpus.yml`
+
+### Evidencia real
+
+- Commit de corrección del parser/pruebas: `33eca0d2592a1272bc2a10ba25a51af5c9f4369a`.
+- Commit de workflow y activación live, con resumen ampliado: `550df809ec573ae57f63cbc34c5831cb9b0a4367`.
+- Ejecución [Área 1 #47251882792](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47251882792): type-check/build; **2.210/2.210 PASS**, cero fallos; auditoría de paquetes propios, verificación de muestras, preflight y adquisición/preparación UD: success.
+- UD: cinco archivos train fijados por commit; 19.346 oraciones; 388.068 tokens léxicos; 61.777 hashes únicos; 5/5 hashes de perfiles recalculados y coincidentes; 0 reconstrucciones discrepantes. Los contadores de formas ausentes son cero y se identificaron dos guiones bajos japoneses literales. No se persistieron texto de oración ni tokens literales en los perfiles.
+- Retención: `RUNNER_TEMP` exclusivamente; sin datos en Git ni artefactos. Esta ejecución no produce persistencia en el PC del propietario.
+
+### Common Voice y corpus de 30 idiomas
+
+El workflow [Common Voice batch intake #47252185716](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47252185716) pasó **46/46 pruebas** de importación, privacidad y procedencia y **9/9** del lector streaming. No se descargaron paquetes ni TSV de Common Voice; contador real importado **0**. El Tatoeba live documentado en DATA-167 obtuvo 115.414 registros 30/30, pero permaneció en el runner temporal: no es corpus persistido local.
+
+### Documentación de uso local
+
+Se añadió el comando PowerShell para ejecutar la adquisición UD privada desde el PC del propietario (Node.js 22.13.0 o superior), descargar solo las cinco particiones train y escribir perfiles en una carpeta externa al repositorio. Se añadieron al expediente UD el resultado live, recuentos por variante, SHA-256 de fuentes/perfiles y límites de retención. Commits:
+- `236584389f018bbd6e8c55d7e3b48e7b527c3cec` — procedimiento de persistencia local.
+- `d881de19cf016bffb8d45a3ebbbc1fffef119344` — informe cuantitativo y hashes live.
+
+### Límites que permanecen
+
+La preparación UD produce perfiles estadísticos hash-only; no constituye segmentación gold ni se carga automáticamente en `processLanguageDocument`. La revisión de licencias CC BY-SA 4.0 y derechos subyacentes precede cualquier distribución. Se mantienen pendientes la persistencia en el equipo del propietario, la revisión lingüística nativa/gold para las 30 lenguas y 97 variantes, y la paridad multiplataforma completa. No se declara RUNTIME-30 lingüísticamente aceptado por esta entrega técnica.

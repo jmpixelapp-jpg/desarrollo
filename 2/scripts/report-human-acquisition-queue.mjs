@@ -266,7 +266,7 @@ export function renderHumanAcquisitionTagProgressCsv(queue) {
     item.notReceivedFamilyCount, item.partialFamilyCount, item.blockedFamilyCount,
     item.pendingHumanReviewFamilyCount, item.pendingSignatureFamilyCount, item.nextAction
   ]);
-  return [header, ...rows].map(row => row.map(csvCell).join(",")).join("\\r\\n") + "\\r\\n";
+  return [header, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
 function parseArguments(argv) {

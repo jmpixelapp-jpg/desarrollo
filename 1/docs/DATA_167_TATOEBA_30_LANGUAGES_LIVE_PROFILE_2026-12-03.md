@@ -1,5 +1,8 @@
 # DATA-167 — adquisición Tatoeba 30/30 y perfil estadístico verificados
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha registra una operación, adquisición, auditoría, métrica o procedimiento anterior para material externo. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza copias/descargas, importaciones, procesamiento, pruebas con texto externo, entrenamiento, redistribución ni integración al producto. Los archivos y cifras históricas no son corpus activo ni recursos reutilizables. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Fecha:** 2026-12-03  
 **Workflow:** [Area 1 runtime and corpus preparation #47046929049](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47046929049)  
 **Commit probado:** `2cc7c1aa541637bf5777df404ce5a1334e758dde`  

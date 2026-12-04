@@ -4,6 +4,7 @@
  * Source data are never written to DATA-30 or printed to logs.
  */
 import { createHash } from "node:crypto";
+import { inflateRawSync } from "node:zlib";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

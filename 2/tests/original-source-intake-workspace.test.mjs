@@ -1,15 +1,61 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { generateKeyPairSync, sign } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { prepareOriginalSourceIntake } from "../scripts/prepare-original-source-intake.mjs";
 import { auditOriginalSourceIntake, auditExitCode } from "../scripts/audit-original-source-intake.mjs";
+import { buildHumanAuthorshipSigningPayload } from "../scripts/human-authorship-attestation.mjs";
 
 const LANGUAGES = [
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
   "tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"
 ];
+const CREATOR_REFERENCE = "internal-creator:team-a";
+const CREATOR_KEY_ID = "creator-team-a-2026";
+const CREATOR_KEY_PAIR = generateKeyPairSync("ed25519");
+const CREATOR_TRUST_STORE = {
+  schemaVersion:"1.0.0",
+  storeId:"motor-literario/data30-creator-trust-store",
+  keys:[{
+    keyId:CREATOR_KEY_ID,
+    role:"creator",
+    algorithm:"Ed25519",
+    creatorReference:CREATOR_REFERENCE,
+    status:"active",
+    validFrom:"2026-01-01T00:00:00.000Z",
+    validUntil:"2030-01-01T00:00:00.000Z",
+    publicKeyPem:CREATOR_KEY_PAIR.publicKey.export({type:"spki",format:"pem"})
+  }]
+};
+function signedAuthorshipDeclaration({creatorReference=CREATOR_REFERENCE, declarationReference="internal-human-authorship-declaration:team-a-v1", aiAssistance="none"}={}){
+  const declaration={
+    schemaVersion:"1.0.0",
+    classification:"human-original",
+    humanAuthored:true,
+    aiAssistance,
+    creatorReference,
+    declarationReference,
+    declaredAt:"2026-12-01T00:00:00.000Z"
+  };
+  const payload=Buffer.from(JSON.stringify(buildHumanAuthorshipSigningPayload(declaration)),"utf8");
+  return {
+    ...declaration,
+    signature:{
+      algorithm:"Ed25519",
+      keyId:CREATOR_KEY_ID,
+      valueBase64:sign(null,payload,CREATOR_KEY_PAIR.privateKey).toString("base64")
+    }
+  };
+}
+async function installCreatorTrustStore(workspace){
+  await writeFile(
+    join(workspace,"authority","creator-trust-store.json"),
+    JSON.stringify(CREATOR_TRUST_STORE,null,2)+"\n",
+    "utf8"
+  );
+}
 
 async function createArea1Fixture(root) {
   const packRoot=join(root,"data","own-language-packs");
@@ -83,15 +129,9 @@ function resourceFor(text,{variantTag="en",family="literary-corpus",...overrides
     rightsGrantReference:"internal-project-rights:"+variantTag,
     creatorReference:"internal-creator:team-a",sourceReference:"internal-original-work:"+variantTag+"-001",
     createdAt:"2026-12-01T00:00:00.000Z",privacyStatus:"non-personal",
-    authorshipDeclaration:{
-      schemaVersion:"1.0.0",
-      classification:"human-original",
-      humanAuthored:true,
-      aiAssistance:"none",
-      creatorReference:"internal-creator:team-a",
-      declarationReference:"internal-human-authorship-declaration:"+variantTag+"-"+family+"-v1",
-      declaredAt:"2026-12-01T00:00:00.000Z"
-    },
+    authorshipDeclaration:signedAuthorshipDeclaration({
+      declarationReference:"internal-human-authorship-declaration:"+variantTag+"-"+family+"-v1"
+    }),
     review:{status:"pending",reviewerReferences:[],evidenceReference:"awaiting-independent-review"},
     ...overrides
   };
@@ -107,6 +147,7 @@ async function stageLiterary(workspace,variantTag="en",{
   textMarker=""
 }={}){
   const directory=join(workspace,"targets",variantTag,family);
+  await installCreatorTrustStore(workspace);
   const rows=sourceRows({variantTag,prefix:sourcePrefix,sharedSourceId,sharedText,textMarker});
   const text=jsonl(rows),bytes=Buffer.from(text,"utf8");
   await writeFile(join(directory,"documents.jsonl"),bytes);
@@ -147,6 +188,10 @@ test("prepara 30 idiomas, 97 tags y 194 slots vacíos sin crear documentos",asyn
   assert.equal(template.authorshipDeclaration.classification,null);
   assert.equal(template.authorshipDeclaration.humanAuthored,null);
   assert.equal(template.authorshipDeclaration.aiAssistance,null);
+  assert.deepEqual(template.authorshipDeclaration.signature,{algorithm:"Ed25519",keyId:null,valueBase64:null});
+  const trustStore=JSON.parse(await readFile(join(f.workspace,"authority","creator-trust-store.json"),"utf8"));
+  assert.equal(trustStore.schemaVersion,"1.0.0");
+  assert.equal(trustStore.keys.length,0);
   const plan=JSON.parse(await readFile(join(f.workspace,"intake-plan.json"),"utf8"));
   assert.equal(plan.schemaVersion,"0.2.0");
   assert.equal(plan.targets.length,97);
@@ -211,9 +256,11 @@ test("extrae métricas de un original staged pero lo deja pending hasta revisió
   assert.deepEqual([...slot.partitions].sort(),["development","test","validation"]);
   assert.equal(slot.resourceReviewStatus,"pending");
   assert.equal(slot.reviewAssurance,"caller-attested-not-authenticated");
-  assert.equal(slot.authorshipDeclarationStatus,"creator-declared-not-authenticated");
+  assert.equal(slot.authorshipDeclarationStatus,"signature-verified-by-trusted-key");
+  assert.equal(slot.creatorSignatureStatus,"verified");
   assert.equal(report.humanAuthorshipDeclarationCount,1);
-  assert.equal(report.humanAuthorshipDeclarationAssurance,"creator-declared-not-authenticated");
+  assert.equal(report.creatorSignatureVerifiedSlotCount,1);
+  assert.equal(report.humanAuthorshipDeclarationAssurance,"signature-verified-by-trusted-key-not-human-identity-authentication");
   assert.equal(report.humanAuthorshipAuthenticated,false);
   assert.equal(report.documentCount,3);
   assert.equal(report.productIntakeEligible,false);
@@ -224,6 +271,44 @@ test("extrae métricas de un original staged pero lo deja pending hasta revisió
   assert.equal(serialized.includes(staged.text),false);
   assert.equal(serialized.includes("original-en-source-1"),false);
   assert.equal(serialized.includes("internal-human-authorship-declaration:en-literary-corpus-v1"),false);
+});
+
+test("bloquea una declaración con firma Ed25519 alterada",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const staged=await stageEnglishLiterary(f.workspace);
+  const slotDirectory=join(f.workspace,"targets","en","literary-corpus");
+  const resource=JSON.parse(await readFile(join(slotDirectory,"resource.json"),"utf8"));
+  const signature=resource.authorshipDeclaration.signature.valueBase64;
+  resource.authorshipDeclaration.signature.valueBase64=(signature[0]==="A"?"B":"A")+signature.slice(1);
+  await writeFile(join(slotDirectory,"resource.json"),JSON.stringify(resource,null,2)+"\n","utf8");
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"blocked");
+  assert.equal(slot.creatorSignatureStatus,"invalid-or-untrusted");
+  assert.equal(slot.documentCount,0);
+  assert.match(slot.error,/firma Ed25519/u);
+  assert.equal(report.humanAuthorshipAuthenticated,false);
+  assert.equal(report.productIntakeEligible,false);
+  assert.ok(staged.rows.length===3);
+});
+
+test("bloquea una firma cuya clave pública no está inscrita en el trust store",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  await stageEnglishLiterary(f.workspace);
+  await writeFile(join(f.workspace,"authority","creator-trust-store.json"),JSON.stringify({
+    schemaVersion:"1.0.0",storeId:"motor-literario/data30-creator-trust-store",keys:[]
+  }),"utf8");
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"blocked");
+  assert.equal(slot.creatorSignatureStatus,"invalid-or-untrusted");
+  assert.match(slot.error,/clave de creador previamente confiada/u);
 });
 
 test("bloquea un recurso sin declaración explícita de autoría humana",async t=>{

@@ -1052,3 +1052,22 @@ La sesión sigue siendo un scorer estadístico ortográfico, privado y no calibr
 4. Las pruebas sintéticas/técnicas no son gold lingüístico, no acreditan detección automática de idioma ni comprensión semántica profunda, y no certifican paridad completa en WebView Android o Electron.
 
 **Estado honesto:** ejecución técnica de los 30 idiomas y de las 97 etiquetas catalogadas, verificada por CI. La aceptación lingüística integral y la persistencia local aún no están cerradas.
+
+
+## Endurecimiento del verificador CLDR y CI — 2026-12-04
+
+Se detectó que `acquire-cldr-reference-data.mjs` todavía podía descargarse y escribir el snapshot CLDR al ejecutarse directamente con Node, aunque el comando npm de adquisición ya estaba bloqueado por la política vigente. Se cerró esa ruta:
+
+- Commit `9168a206c95467f68f5662ec147f56543d6a6a78`: el ejecutable solo acepta `--check`; la verificación lee archivos locales, y se eliminaron las operaciones de red y escritura. Cualquier otra invocación falla mediante `assertExternalCorpusOperationDisabled`.
+- Commit `46ae3af8864de70f3665eb088cc3806caee42c7d`: regresión de política que exige que el bloqueo ocurra antes de leer el manifiesto, y verifica ausencia de `fetch` y de operaciones de escritura.
+- La primera suite integral detectó dos expectativas de prueba obsoletas en `cldr-reference-data.test.mjs` (lista de imports y texto de salida). Se actualizaron sin relajar las protecciones.
+- Commit `a66b2c8642d9843929ca49fc1bcfb5db7a35096c`: corrección de esas expectativas.
+
+### Evidencia de CI en la revisión a66b2c8
+
+- Workflow Área 1 [47272947072](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47272947072): typecheck y build aprobados; suite completa **2.002/2.002 PASS**, 0 fallos; benchmarks, auditoría de paquetes propios y verificación de muestras originales también aprobados.
+- Matrices Node.js 26 de Ubuntu y Windows: **success**, incluyendo typecheck/build, normalización Unicode, case folding y regresiones multilingües.
+- La matriz macOS permanecía en cola en el momento de registrar esta entrada; no se declara aprobada.
+- La CI no ejecutó adquisición de corpus, importación de textos ni entrenamiento externo: esos pasos quedaron omitidos conforme a `PROJECT_PERMISSIONS.md` y `AGENTS.md`.
+
+Este cierre demuestra la seguridad del verificador local y la validez técnica de la suite de Área 1. **No constituye aceptación lingüística gold ni revisión nativa**: se mantienen pendientes la adjudicación humana por idioma/variante y los límites descritos en esta especificación.

@@ -50,7 +50,7 @@ export interface CanonicalInputIssue {
 
 export interface CanonicalInputOffsetMap {
   readonly version: 1;
-  readonly encoding: "utf-8" | "utf-16le" | "utf-16be" | "windows-1252";
+  readonly encoding: "utf-8" | "utf-16le" | "utf-16be" | "utf-32le" | "utf-32be" | "windows-1252";
   readonly bomLength: number;
   readonly byteLength: number;
   readonly textLengthUtf16: number;
@@ -65,7 +65,7 @@ export interface CanonicalInputSource {
   readonly fileName: string;
   readonly sourceFormat: "txt" | "md";
   readonly encoding: CanonicalInputOffsetMap["encoding"];
-  readonly bom: "none" | "utf-8" | "utf-16le" | "utf-16be";
+  readonly bom: "none" | "utf-8" | "utf-16le" | "utf-16be" | "utf-32le" | "utf-32be";
   readonly byteLength: number;
   readonly textLengthUtf16: number;
   readonly lineCount: number;
@@ -303,9 +303,12 @@ function validateOffsetMap(source: RecordValue, text: string): CanonicalInputOff
   const encoding = source.encoding;
   const bom = source.bom;
   const byteLength = source.byteLength;
-  const bomLength = bom === "none" ? 0 : bom === "utf-8" ? 3 : 2;
-  if (!(encoding === "utf-8" || encoding === "utf-16le" || encoding === "utf-16be" || encoding === "windows-1252") ||
-      !(bom === "none" || bom === "utf-8" || bom === "utf-16le" || bom === "utf-16be") ||
+  const bomLength = bom === "none" ? 0 : bom === "utf-8" ? 3 :
+    bom === "utf-32le" || bom === "utf-32be" ? 4 : 2;
+  if (!(encoding === "utf-8" || encoding === "utf-16le" || encoding === "utf-16be" ||
+        encoding === "utf-32le" || encoding === "utf-32be" || encoding === "windows-1252") ||
+      !(bom === "none" || bom === "utf-8" || bom === "utf-16le" || bom === "utf-16be" ||
+        bom === "utf-32le" || bom === "utf-32be") ||
       (bom !== "none" && bom !== encoding) ||
       !isSafeInteger(byteLength) || byteLength < 0 || byteLength > 64 * 1024 * 1024 ||
       source.textLengthUtf16 !== text.length ||
@@ -320,8 +323,11 @@ function validateOffsetMap(source: RecordValue, text: string): CanonicalInputOff
     fail("invalid-offset-map", "La cantidad de puntos de control byte↔UTF-16 supera los límites.");
   }
   const checkpoints: { byteOffset: number; utf16Offset: number }[] = [];
+  const isUtf32 = encoding === "utf-32le" || encoding === "utf-32be";
   let previousByte = -1;
   let previousUtf16 = -1;
+  let previousMappedUtf16 = 0;
+  let expectedUtf32ByteOffset = bomLength;
   for (const raw of rawCheckpoints) {
     const point = requireRecord(raw, "invalid-offset-map", "Un punto de control byte↔UTF-16 está mal formado.");
     if (!isSafeInteger(point.byteOffset) || !isSafeInteger(point.utf16Offset) ||
@@ -331,6 +337,14 @@ function validateOffsetMap(source: RecordValue, text: string): CanonicalInputOff
           point.byteOffset - previousByte > (map.checkpointIntervalBytes as number) + 4)) ||
         !noSplitSurrogate(text, point.utf16Offset)) {
       fail("invalid-offset-map", "Los puntos de control no son monótonos o parten un par sustituto.");
+    }
+    if (isUtf32) {
+      // UTF-32 stores four bytes per Unicode scalar, not per UTF-16 code unit.
+      expectedUtf32ByteOffset += Array.from(text.slice(previousMappedUtf16, point.utf16Offset)).length * 4;
+      if (point.byteOffset !== expectedUtf32ByteOffset) {
+        fail("invalid-offset-map", "Un checkpoint UTF-32 no coincide con el límite de puntos de código Unicode.");
+      }
+      previousMappedUtf16 = point.utf16Offset;
     }
     checkpoints.push(Object.freeze({ byteOffset: point.byteOffset, utf16Offset: point.utf16Offset }));
     previousByte = point.byteOffset;

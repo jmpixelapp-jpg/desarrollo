@@ -1,3 +1,4 @@
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR COMO AUTORIZACIÓN GENERAL.** Esta ficha conserva una autorización anterior más amplia y no habilita usos externos. La única excepción vigente de adquisición/copia privada de escritos es DATA-162 y se limita a pruebas DATA-30 y validación COMPRENSIÓN-30, con controles por obra/edición/transcripción, trazabilidad y staging privado; no autoriza entrenamiento, perfiles, producto/runtime, corpus humano/gold, publicación ni distribución. Consultar [DATA-162](DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md), [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
 # DATA-159 — autorización expresa para utilizar materiales lingüísticos externos en el desarrollo
 
 **Fecha de aclaración del propietario:** 4 de diciembre de 2026  

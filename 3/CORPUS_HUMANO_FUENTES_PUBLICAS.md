@@ -121,3 +121,15 @@ Antes de convertir una obra en caso de evaluación:
 - Se rechazó además la obra TEI individual de `SKS_tei` aunque el repositorio declare CC0, porque el encabezado de ese archivo concreto marca copyright/restricción. La licencia de repositorio no reemplaza la comprobación del archivo exacto.
 - El auditor y las pruebas ahora exigen que la autorización permanente siga presente en el manifiesto y el documento; si desaparece o vuelve a requerir permiso por fuente, la CI falla.
 - Gold humano: **0**; las 29 muestras no tienen doble anotación independiente ni adjudicación.
+
+
+## 2026-12-03 — ampliación a 29 idiomas y análisis completo aprobado en Área 3
+
+- Corpus humano de dominio público/CC0: **29/30 idiomas**; queda pendiente `id`. Incorporaciones recientes: rumano desde RoDraCor y danés desde Grundtvig's Works. Todas las muestras permanecen separadas de `synthetic_test` y no cuentan como gold.
+- Análisis completo del motor: **29/29 documentos procesados sin errores**, 2.708.256 unidades UTF-16, 64.366 unidades de oración, 95.731 hipótesis de límites de cláusula, 49.517 candidatos de conectores, 10.895 de negación, 2.098 de modalidad, 26.635 formas verbales, 82.559 candidatos pronominales, 48.351 señales narrativas, 2.735 eventos candidatos, 98 candidatos temporales y 2.348 fragmentos causales candidatos.
+- Integridad Unicode: 320 avisos de controles de unión U+200C/U+200D (bengalí 84; persa 236). No se eliminaron ni normalizaron; requieren revisión lingüística contextual.
+- Auditor de procedencia: aprobado; permiso permanente presente en el manifiesto y protegido por prueba/CI. No volver a solicitar permiso por cada fuente.
+- CI Área 3: [47263353060](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47263353060), **2.580/2.580 pruebas aprobadas**, type-check y build correctos.
+- Las integraciones 2→3 y 1→2→3 de esta revisión se cancelaron antes de completar sus suites debido a nuevos pushes concurrentes. No declarar esas integraciones aprobadas. Una ejecución anterior sí completó 23/23 pruebas contractuales, pero el workflow global quedó cancelado y Área 1 registró 7 fallos de 2.175.
+- **Gold humano: 0**. No se calcularon precisión, recall, F1 ni acuerdo interanotador; los candidatos del motor no son hechos validados.
+- Informe completo: `3/corpus/human/ANALISIS_29_IDIOMAS_2026-12-03.md`.

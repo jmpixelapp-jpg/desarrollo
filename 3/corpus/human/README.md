@@ -24,7 +24,8 @@ El usuario autorizó expresamente (2026-12-03) la búsqueda y adquisición proac
 
 - Muestra rumana: `ro/001-ro.md`, obra teatral de Vasile Alecsandri (1854), extraída de RoDraCor CC0. Muestra danesa: `da/001-da.md`, ensayo de Grundtvig (1804; fallecido en 1872), extraído de Grundtvig's Works CC0 con commit upstream fijado. Ambas requieren comparación editorial y revisión de derechos local antes de gold.
 
-- [Informe de análisis inicial por idioma](ANALISIS_INICIAL_2026-12-03.md): resultados históricos del análisis completo del primer lote de 27 muestras y tratamiento de los 320 avisos Unicode.
+- [Informe de análisis 29/30 idiomas](ANALISIS_29_IDIOMAS_2026-12-03.md): resultados de 29 documentos completos, métricas de superficie, revisión Unicode y brecha indonesia.
+- [Informe inicial de 27 muestras](ANALISIS_INICIAL_2026-12-03.md): registro histórico del primer lote y tratamiento de los 320 avisos Unicode.
 - [Guía de anotación y validación humana](GUIA_ANOTACION_VALIDACION.md): protocolo para convertir fuentes en gold revisado de forma independiente.
 
 ## Estructura
@@ -64,4 +65,4 @@ node --test tests/public-domain-human-corpus.test.mjs
 El auditor valida UTF-8, unicidad, frontmatter, idioma, longitud mínima, rutas contenidas en este directorio y calcula SHA-256 de cada archivo. Su resultado es una auditoría de integridad del corpus incorporado, no una certificación legal, lingüística ni gold.
 
 
-El análisis completo ejecuta `understandMultilingualDocument` sobre el texto completo de cada muestra y genera conteos de candidatos por idioma. Para una prueba rápida limitada a una ventana inicial, usar `--max-text-units-per-document 1800`. La ejecución completa de 27/27 documentos quedó aprobada en CI; los resultados están en `ANALISIS_INICIAL_2026-12-03.md`. Los conteos son diagnósticos de superficie y no métricas de exactitud ni gold.
+El análisis completo ejecuta `understandMultilingualDocument` sobre el texto completo de cada muestra y genera conteos de candidatos por idioma. Para una prueba rápida limitada a una ventana inicial, usar `--max-text-units-per-document 1800`. El análisis completo más reciente procesó 29/29 documentos sin errores; los resultados y limitaciones están en `ANALISIS_29_IDIOMAS_2026-12-03.md`. El informe inicial de 27 muestras se conserva como registro histórico. Los conteos son diagnósticos de superficie y no métricas de exactitud ni gold.

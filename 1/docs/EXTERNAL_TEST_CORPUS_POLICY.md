@@ -42,6 +42,15 @@ Tatoeba diferencia las oraciones originales de las traducciones: la indicación 
 Referencias oficiales: https://tatoeba.org/en/terms_of_use, https://en.wiki.tatoeba.org/articles/show/using-the-tatoeba-corpus, https://api.tatoeba.org/ y el filtro API de oraciones originales (origin=original).
 Referencia CC0: https://creativecommons.org/publicdomain/zero/1.0/
 
+### Common Voice 27.0: fuente CC0 reconocida, pero no conectada a la vía activa
+
+El catálogo de Mozilla Data Collective identifica paquetes Common Voice 27.0 con licencia CC0-1.0 para idiomas concretos. Sin embargo, el importador histórico de Área 1 extrae transcripciones a disco y las etiqueta para entrenamiento; eso no cumple la autorización actual. Por esta razón, los puntos de entrada de importación individual, importación por lote y extracción de archivos Common Voice quedan retirados para adquisición real. Su lógica interna y los fixtures sintéticos siguen disponibles para pruebas unitarias; las opciones `--help` solo informan de la retirada.
+
+**No se debe contar Common Voice como corpus adquirido por RUNTIME-30** hasta que exista un adaptador de pruebas separado que lea exclusivamente la licencia del paquete exacto, procese transcripciones solo en memoria, descarte audio e identificadores de hablante, no conserve el texto y reporte procedencia/hashes/métricas. La disponibilidad de un registro de catálogo CC0 no equivale a que sus archivos hayan sido descargados o probados.
+
+Fuente oficial de distribución y licencia: https://datacollective.mozillafoundation.org/datasets/cmumaster-common-voice
+Documentación de Common Voice: https://commonvoice.mozilla.org/en/datasets
+
 ## 4. Separación obligatoria de usos
 
 | Uso | ¿Permitido? | Regla |

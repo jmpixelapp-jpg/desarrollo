@@ -163,7 +163,7 @@ test("legacy external-corpus workflows are disabled and Windows CI only tests po
 test("Area 1 AI instructions supersede the revoked 2026-12-02 corpus-training authorization", async () => {
   const instructions = await read("../INSTRUCCIONES_IA.md");
   const ownerPolicy = await read("../../AGENTS.md");
-  const currentPolicyPosition = instructions.indexOf("POLÍTICA VIGENTE — 2026-12-03");
+  const currentPolicyPosition = instructions.indexOf("POLÍTICA VIGENTE — 2026-12-04");
   const historicalPolicyPosition = instructions.indexOf("Política histórica revocada — autorización externa del 2026-12-02");
   assert.ok(currentPolicyPosition >= 0, "the current reference-only notice must be present");
   assert.ok(historicalPolicyPosition > currentPolicyPosition, "the current notice must precede the historical authorization");

@@ -83,29 +83,39 @@
     {
       "dataset": "DATA-107",
       "documents": 30,
-      "scope": "one per base language; 30/30 acquired in CI; PR #100 open, not merged"
+      "scope": "one per base language; 30/30 acquired in CI; merged to main via PR #100"
     },
     {
       "dataset": "DATA-115",
       "documents": 27,
       "scope": "one per base non-CJK language; 3 zh/ja/th documents remain staged and excluded from original-written inventory"
+    },
+    {
+      "dataset": "DATA-110",
+      "documents": 30,
+      "scope": "one original project-created document per base language; includes zh/ja/th in active CJK miner cohort"
+    },
+    {
+      "dataset": "DATA-136-restoration-notes",
+      "documents": 30,
+      "scope": "one original project-created restoration note per base language; includes zh/ja/th in active CJK miner cohort"
     }
   ],
   "totals": {
     "mainCorpusDocuments": 1940,
-    "separatelyVersionedOriginalSupplements": 1076,
-    "totalUniqueProjectAuthoredWritings": 3016,
+    "separatelyVersionedOriginalSupplements": 1136,
+    "totalUniqueProjectAuthoredWritings": 3076,
     "tagCount": 97,
     "baseLanguageCount": 30,
     "regionalVariantCount": 67,
     "minDocumentsPerTag": 30,
-    "maxDocumentsPerTag": 35
+    "maxDocumentsPerTag": 37
   },
   "distribution": {
     "baseNonCjkTags": {
       "tagCount": 27,
-      "documentsPerTag": 33,
-      "totalDocuments": 891
+      "documentsPerTag": 35,
+      "totalDocuments": 945
     },
     "baseCjkTags": {
       "tags": [
@@ -114,8 +124,8 @@
         "th"
       ],
       "tagCount": 3,
-      "documentsPerTag": 35,
-      "totalDocuments": 105
+      "documentsPerTag": 37,
+      "totalDocuments": 111
     },
     "regionalNonCjkTags": {
       "tagCount": 57,
@@ -141,17 +151,20 @@
     "externalTrainingIncluded": false,
     "productIntakeEligible": false,
     "gateEffect": "none",
-    "DATA107Status": "merged-to-main via PR #100; commit 6317569c9e2dd56da1946b52e31d6c7cf7594dff",
-    "DATA115Status": "PR #263 pending; 27 non-CJK documents integrated in branch, 3 CJK documents staged and excluded from this inventory",
-    "DATA115StagedCjkDocuments": 3
+    "DATA107Status": "merged-to-main via PR #100; 30/30 acquired",
+    "DATA115Status": "merged-to-main via PR #263; 27 non-CJK records active; three CJK records staged and excluded",
+    "DATA115StagedCjkDocuments": 3,
+    "DATA110Status": "active in main; 30 documents in owned corpus, including three CJK records in shared miner cohort",
+    "DATA136RestorationStatus": "active in main; 30 restoration notes included in shared CJK cohort"
   },
   "limitations": [
     "Los escritos son originales del proyecto asistidos por IA, no textos humanos certificados ni gold.",
     "Los tags regionales son unidades de adquisición objetivo; el volumen de muestras no certifica naturalidad dialectal.",
-    "La suma cuenta los documentos únicos y separados del main corpus y de DATA-92 a DATA-105; no combina los datos externos CC0.",
-    "DATA-107 is on open PR #100; main still contains 2,959 owned writings until the PR is reviewed and merged. AI-assisted, not human/native-speaker certified.",
+    "La suma cuenta los documentos únicos del núcleo DATA-30 y de los suplementos propios DATA-92 a DATA-105, DATA-107, DATA-110, DATA-115 (27 no CJK) y DATA-136 restauración; excluye los 3 CJK DATA-115 en staging y los datos externos CC0.",
     "DATA-107: merged to main via PR #100; 30/30 base-language documents completed acquireSourceText in CI; 656 unresolved grapheme signals (zh 163, ja 172, th 321) remain for manual analysis.",
-    "DATA-115: 27 base non-CJK documents are included in the PR inventory snapshot; three zh/ja/th documents remain in separate staging until the shared CJK miner/holdout/report pipeline is registered. The 27 documents are AI-assisted original project writing, not human-certified or gold.",
-    "Inventory totals exclude external Tatoeba/Common Voice training records and DATA-115's three staged CJK documents; only receipts under original-written-* are counted."
+    "Inventory totals exclude external Tatoeba/Common Voice training records and DATA-115's three staged CJK documents; only receipts under original-written-* are counted.",
+    "DATA-110 and DATA-136 restoration are AI-assisted original project writings, not human-certified, not gold and not natively reviewed.",
+    "DATA-115 contributes 27 integrated non-CJK writings; its three CJK writings remain staged outside original-written-* and are excluded from totals.",
+    "External Tatoeba/Common Voice training records are excluded. DATA-30 core remains fixed at 1,940; no gates change."
   ]
 }

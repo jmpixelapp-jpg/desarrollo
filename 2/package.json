@@ -50,7 +50,8 @@
     "audit:original-writing-quality": "node scripts/audit-original-written-quality.mjs",
     "audit:source-unit-integrity": "npm run build && node scripts/audit-source-unit-integrity.mjs",
     "audit:cross-source-owned-overlap": "node scripts/audit-cross-source-owned-overlap.mjs",
-    "review:cjk-residual-decisions": "node scripts/ingest-cjk-residual-review-decisions.mjs"
+    "review:cjk-residual-decisions": "node scripts/ingest-cjk-residual-review-decisions.mjs",
+    "prepare:original-community-service-stories-30": "npm run build && node scripts/prepare-original-community-service-stories-30.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

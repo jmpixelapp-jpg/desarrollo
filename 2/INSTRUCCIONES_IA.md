@@ -1,3 +1,12 @@
+## DATA-154.2 — normalización de licencia localizada MediaWiki (4 de diciembre de 2026)
+
+- El workflow real identificó la forma exacta de la licencia: Wikisource devuelve URLs CC BY-SA 4.0 con sufijos de deed localizado, como `/deed.en`, `/deed.es` y `/deed.zh`.
+- Se ajustó el normalizador para retirar solo el sufijo terminal `/deed.<locale>` si la ruta restante coincide exactamente con la allowlist CC0/CC BY/CC BY-SA. El JSONL privado guarda la URL canónica y la URL declarada original.
+- Tests: URLs `deed.en`, `deed.es`, `deed.zh`, `deed.pt-br` aceptadas; dominio de licencia externo/rechazado sigue bloqueado.
+- La ejecución real anterior no admitió páginas por esta incompatibilidad; no contar documentos aún. La siguiente CI debe confirmar extracción/observador y recuento real.
+- No se reduce la protección jurídica: obra subyacente con filtro conservador y revisión independiente pendiente; uso exclusivo de pruebas aisladas, sin DATA-30/runtime/gates.
+
+---
 ## DATA-154.1 — corrección de validación y control de frecuencia Wikisource (4 de diciembre de 2026)
 
 - La primera ejecución real probó que la suite técnica pasa, pero no admitió páginas: faltaba separar los campos de metadatos y el servicio devolvió HTTP 429 tras demasiadas peticiones cercanas.

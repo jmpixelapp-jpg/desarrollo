@@ -151,6 +151,7 @@
     "prepare:external-training-data": "node scripts/prepare-private-external-training-data.mjs",
     "train:character-ngram-profiles": "npm run build && node scripts/train-character-ngram-profiles.mjs",
     "prepare:and-train:external-profiles": "npm run build && node scripts/prepare-and-train-external-corpus-profiles.mjs",
+    "audit:runtime-external-corpus": "node scripts/audit-runtime-on-external-corpus.mjs",
     "verify:event-overlap-interruption": "node scripts/verify-own-event-overlap-interruption-60.mjs",
     "verify:regional-polite-service-requests": "node scripts/verify-own-regional-polite-service-requests-67.mjs",
     "verify:runtime-30-document": "node --test tests/language-document-runtime.test.mjs",

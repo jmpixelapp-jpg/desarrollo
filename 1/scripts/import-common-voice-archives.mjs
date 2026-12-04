@@ -44,11 +44,17 @@ function positiveInteger(value, name, maximum) {
 export function parseOptions(args) {
   const values = new Map();
   let overwrite = false;
+  let allowPartial = false;
   let help = false;
   for (const arg of args) {
     if (arg === "--overwrite") {
       if (overwrite) throw new TypeError("Opción duplicada: --overwrite");
       overwrite = true;
+      continue;
+    }
+    if (arg === "--allow-partial") {
+      if (allowPartial) throw new TypeError("Opción duplicada: --allow-partial");
+      allowPartial = true;
       continue;
     }
     if (arg === "--help") {
@@ -92,7 +98,8 @@ export function parseOptions(args) {
     maxRecords,
     delayMs,
     capturedAt,
-    overwrite
+    overwrite,
+    allowPartial
   });
 }
 
@@ -302,7 +309,7 @@ async function main() {
   }
   const result = await importCommonVoiceArchiveBatch(options);
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-  if (result.status !== "acquired") process.exitCode = 1;
+  if (result.status !== "acquired" && !(options.allowPartial && result.status === "partial")) process.exitCode = 1;
 }
 
 const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;

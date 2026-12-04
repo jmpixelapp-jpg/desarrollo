@@ -1810,3 +1810,11 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - CI Área 3 para el commit de prueba `fda2364bafd7dcd312ee4df2332a25de1def68b1`: workflow #47298579891 en ejecución; no se declara aprobado todavía.
 
 - CI Área 3 [#47298579891](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47298579891): **SUCCESS**; type-check y build correctos; suite completa **2.608/2.608 pruebas**, 0 fallos. La prueba de grafo causal de 1.200 eventos quedó incluida.
+
+## 2026-12-04 — estados fieles de cobertura proposicional
+
+- Corregido `src/multilingual-document-interpretation-ledger.ts`: el estado de anotación ya no presenta combinaciones parciales como `integrated-annotations-present`; distingue marco solo, marco + entidades, marco + participantes, marco + canales estructurales y múltiples canales.
+- Añadidas regresiones para cobertura parcial, sin entidades, participantes sin menciones, canales estructurales y combinaciones múltiples.
+- La cobertura por canal y los canales pendientes permanecen como detalle autoritativo; no se generan anotaciones ni roles.
+- Diseño: `docs/ESTADOS_COBERTURA_LEDGER_PROPOSICIONAL.md`.
+- CI para commit de prueba `5480ed9e85c208f69c931131ea699c5e376f6b7c`: todavía no se ha devuelto una ejecución; validación pendiente.

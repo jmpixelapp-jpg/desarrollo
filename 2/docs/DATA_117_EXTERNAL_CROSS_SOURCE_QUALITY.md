@@ -1,5 +1,7 @@
 # DATA-117 — calidad de entrenamiento externo entre fuentes y cobertura exacta por tag
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe preparación, auditoría o evaluación de corpus externos bajo instrucciones anteriores. La política vigente permite solo consulta lícita como referencia para desarrollo independiente; no autoriza descargar, copiar, importar, auditar contenido, entrenar, redistribuir ni integrar material de terceros. No reutilizar datos o perfiles descritos aquí. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
 **Área:** 2 — adquisición y preparación.  
 **Estado:** intake real de Tatoeba validado en CI; validación final del HEAD de la PR en curso.  
 **Alcance:** corpus externo auxiliar, privado y de entrenamiento únicamente. DATA-30 permanece separado.

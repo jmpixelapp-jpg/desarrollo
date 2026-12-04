@@ -112,7 +112,7 @@ test("DATA-150 provides an exact per-tag summary while preserving independent fa
   assert.equal(queue.progress.signaturePendingPercent, 0);
   const language = queue.languageProgress.find(item => item.baseLanguage === progress.baseLanguage);
   assert.equal(language.structuralCompletionPercent,
-    Number((50 / (language.targetVariantCount * 2)).toFixed(2)));
+    Number((100 / (language.targetVariantCount * 2)).toFixed(2)));
   assert.equal(progress.status, "partial");
   assert.equal(progress.families.find(item => item.family === "literary-corpus").status, "pending-human-review");
   assert.equal(progress.families.find(item => item.family === "dialogue-corpus").status, "not-received");

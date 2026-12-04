@@ -2,6 +2,10 @@
 
 Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo como referencia lícita para desarrollo independiente. No copiar, entrenar, distribuir ni incorporar a COMPRENSIÓN-30/producto. Los documentos de autorización externa de 2026-12-02 se conservan como historial y quedan supersedidos.
 
+## Continuidad entre conversaciones y registro maestro
+
+- [Registro maestro de continuidad y referencias externas](docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md): autorización vigente de consulta externa (solo referencia), límites de uso, inventario de fuentes candidatas, estado de evidencia humana, cuarentena histórica y protocolo obligatorio para retomar el trabajo en conversaciones nuevas.
+
 ## Corpus humano de terceros — cuarentena histórica
 
 - [README de cuarentena](corpus/human/README.md): 29 archivos históricos conservados solo como metadatos/registro; no usarlos ni procesarlos.

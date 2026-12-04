@@ -3,24 +3,24 @@
   "registryId": "EXTERNAL-CORPUS-SOURCES-30",
   "purpose": "lawful-reference-only-and-independent-original-development",
   "authorization": {
-    "authorizedAt": "2026-12-02",
+    "authorizedAt": "2026-12-04",
     "authorizedBy": "project-owner",
-    "scope": "third-party copyrighted or licensed materials may be consulted only as lawful reference for independent original project development; no copying, product incorporation, redistribution, or project model training/fine-tuning; CC0/public-domain resources require specific documented approval before incorporation or training",
+    "decisionId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04",
+    "scope": "Lawful consultation of third-party copyrighted/licensed material as reference for independent original development only. No copying, product incorporation, redistribution, or project-model training/fine-tuning under general permission.",
     "productIncorporationAuthorized": false,
+    "trainingAuthorized": false,
+    "redistributionAuthorized": false,
+    "noRepeatOwnerApprovalForReferenceOnly": true,
     "conditions": [
-      "consult third-party copyrighted material only as lawful reference",
+      "consult only where access and reference use are lawful",
       "do not reproduce protected expression or substantial portions",
-      "do not incorporate third-party materials into product, packages, or product datasets",
-      "do not train or fine-tune project models on third-party materials under this general permission",
+      "do not include third-party materials in product or product datasets",
+      "do not train or fine-tune project models on third-party materials",
       "develop original code, rules, examples, and content independently",
-      "CC0/public-domain resources require specific documented approval before incorporation or training",
-      "preserve provenance, exact license, source identifiers, and audit records",
-      "third-party code, software, libraries, runtimes, and hosted services require their own compatible license"
-    ],
-    "noRepeatOwnerApprovalForCompatibleResources": false,
-    "codeAndServicesExcludedFromGeneralPermission": "Third-party source code, scripts, libraries, runtimes, software and hosted services require their own compatible license or separate authorization.",
-    "pretrainedModelsAndWeightsIncluded": true,
-    "derivedResourcesAndLinguisticProfilesIncluded": true
+      "CC0/public-domain material requires specific documented owner approval before product incorporation or training",
+      "retain provenance and audit notes without storing/reproducing protected works",
+      "third-party software, APIs, libraries, runtimes, and services require their own licenses"
+    ]
   },
   "sources": [
     {
@@ -221,34 +221,35 @@
         "The initial importer retrieves sentence text only, not translations or audio.",
         "Every acquired record remains attributable to its source sentence and license.",
         "Source-specific Tatoeba language codes may differ from the project's ISO 639-3 macrolanguage code; use tatoebaCode when present and retain the project base separately.",
-        "Current owner permission is reference-only for independent original development; no product incorporation, redistribution, or project-model training without specific documented approval."
+        "Current owner permission is reference-only for independent original development; no product incorporation, redistribution, or project-model training without specific documented approval.",
+        "Current owner rule: reference-only for independent original development. No product incorporation, redistribution, or project model training without a specific documented exception."
       ],
       "testOnlyLicensesAllowed": [
         "CC0 1.0"
       ],
       "testOnlyNotes": [
         "The test-only pipeline is independent from the legacy model-training license allowlist.",
-        "Test-only acquisition accepts only exact CC0 1.0 original sentences; translations and audio are excluded."
+        "Test-only acquisition accepts only exact CC0 1.0 original sentences; translations and audio are excluded.",
+        "This legacy test-only scope does not authorize training or product incorporation."
       ],
       "projectOwnerAuthorizedUses": [
-        "acquisition-for-reference",
-        "quality-audit",
+        "lawful-reference-consultation",
         "reading-and-analysis",
         "independent-development"
       ],
       "trainingLicensePolicy": {
-        "allowed": [
-          "CC0 1.0",
-          "CC BY 2.0 FR"
-        ],
+        "allowed": [],
         "requirements": [
           "verify exact per-sentence license",
           "preserve contributor attribution for CC BY 2.0 FR",
           "preserve source sentence URL and license URL",
           "exclude unknown/problem licenses"
         ],
-        "adapterStatus": "Not authorized for project model training or product incorporation under the current general permission; specific documented approval required."
-      }
+        "adapterStatus": "DISABLED under current owner rule: no project model training or product incorporation; specific documented exception required."
+      },
+      "productIncorporationAuthorized": false,
+      "trainingAuthorized": false,
+      "redistributionAuthorized": false
     },
     {
       "id": "mozilla-common-voice",
@@ -268,9 +269,9 @@
         "Transcripts are spoken-language data and must not be represented as literary prose or as complete coverage of any project language.",
         "The 27.0 clip TSV schema includes locale; the importer requires it and rejects rows whose locale differs from the explicitly confirmed package locale.",
         "The published archive size includes MP3 audio; the importer only reads the local train TSV and never uses audio as a model input.",
-        "Owner authorization permits licensed corpus data for linguistic training; this local adapter is restricted to the exact Common Voice Scripted Speech 27.0 package and CC0-1.0 license.",
         "Check the license displayed for each locale package: a domain-specific package can carry a different license.",
-        "Current owner permission is reference-only for independent original development; no product incorporation, redistribution, or project-model training without specific documented approval."
+        "Current owner permission is reference-only for independent original development; no product incorporation, redistribution, or project-model training without specific documented approval.",
+        "Current owner rule: reference-only for independent original development. No product incorporation, redistribution, or project model training without a specific documented exception."
       ],
       "release": "Scripted Speech 27.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -300,15 +301,12 @@
       "demographicFieldsRetained": false,
       "releasePublishedAt": "2026-09-17",
       "projectOwnerAuthorizedUses": [
-        "acquisition-for-reference",
-        "quality-audit",
+        "lawful-reference-consultation",
         "reading-and-analysis",
         "independent-development"
       ],
       "trainingLicensePolicy": {
-        "allowed": [
-          "CC0-1.0"
-        ],
+        "allowed": [],
         "requirements": [
           "verify the exact downloaded package release, locale and CC0-1.0 license",
           "verify exact package ID and official Mozilla Data Collective URL against the checked-in catalog",
@@ -317,8 +315,11 @@
           "store imported transcripts, receipts and manifests only in private gitignored storage",
           "keep package-level provenance and SHA-256 digests"
         ],
-        "adapterStatus": "Not authorized for project model training or product incorporation under the current general permission; specific documented approval required."
-      }
+        "adapterStatus": "DISABLED under current owner rule: no project model training or product incorporation; specific documented exception required."
+      },
+      "productIncorporationAuthorized": false,
+      "trainingAuthorized": false,
+      "redistributionAuthorized": false
     }
   ],
   "testOnlyAuthorization": {
@@ -334,45 +335,24 @@
     "scope": "This permission applies only to the dedicated in-memory RUNTIME-30 test adapter; it does not grant general training or product incorporation rights."
   },
   "projectOwnerAuthorization": {
-    "decisionId": "OWNER-AUTH-EXT-CORPUS-2026-12-02",
-    "authorizedAt": "2026-12-02",
-    "reaffirmedAt": "2026-12-03",
+    "decisionId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04",
+    "authorizedAt": "2026-12-04",
     "authorizedBy": "project-owner",
     "status": "active",
-    "purpose": "lawful consultation of third-party materials as reference for independent original development only; no copying, product integration, redistribution, or model training/fine-tuning without specific documented approval",
+    "purpose": "lawful reference consultation for independent original development only",
     "allowedUses": [
-      "acquisition-for-reference",
-      "quality-audit",
+      "lawful-reference-consultation",
       "reading-and-analysis",
       "independent-development"
     ],
-    "dataOnly": false,
-    "thirdPartySourceCodeAllowed": false,
-    "thirdPartySoftwareOrRuntimeAllowed": false,
-    "thirdPartyPretrainedWeightsAllowed": false,
-    "ownershipClaimAllowed": false,
-    "provenanceRequired": true,
-    "privateStorageDefault": true,
-    "licenseRules": {
-      "CC0-1.0": "allowed",
-      "CC0 1.0": "allowed",
-      "public-domain-verified": "allowed-with-evidence",
-      "CC-BY": "allowed-with-attribution-and-exact-license-check",
-      "CC-BY-SA": "blocked-pending-documented-ShareAlike-compatibility-review",
-      "CC-BY-NC": "excluded-by-default",
-      "CC-BY-ND": "excluded-by-default",
-      "unknown-or-unverified": "blocked"
-    },
-    "instruction": "Current owner instruction: third-party copyrighted/licensed materials may be consulted only as lawful reference for independent original development. Do not copy, reproduce, adapt, redistribute, incorporate into product/datasets, or train/fine-tune project models with them. CC0/public-domain materials require specific documented approval before incorporation or training.",
-    "authorizedResourceKinds": [
-      "reference-material-only"
-    ],
-    "contentAndModelResourcesAllowed": false,
     "productIntegrationAllowed": false,
-    "pretrainedModelsAndWeightsOwnerPermission": true,
-    "pretrainedModelsAndWeightsCondition": "Allowed by project owner for inference, evaluation, fine-tuning and integration only when the exact model and weights license/terms permit the intended use, commercial status, derivatives, redistribution or hosted service.",
-    "thirdPartyPretrainedWeightsCondition": "Owner permission is granted; external rights remain governed by exact model and weights license/terms. Check model card, license, usage policy, and provider/API terms separately.",
-    "derivedResourcesAndLinguisticProfilesAllowed": true,
-    "noRepeatOwnerApprovalForCompatibleResources": false
-  }
+    "trainingAllowed": false,
+    "redistributionAllowed": false,
+    "thirdPartyPretrainedWeightsAllowed": false,
+    "provenanceRequired": true,
+    "ownershipClaimAllowed": false,
+    "exceptionsRequireSpecificDocumentedOwnerApproval": true,
+    "instruction": "Do not copy, adapt, redistribute, incorporate third-party material into product/datasets, or train/fine-tune project models with it under general permission. Use it only as lawful reference for independent original development. CC0/public-domain also require specific documented approval before incorporation or training."
+  },
+  "legacyAuthorizationStatus": "All previous broad external-corpus training/product-integration authorizations and allowlists are historical and superseded by OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04."
 }

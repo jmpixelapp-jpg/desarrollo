@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { loadSourceRegistry } from "../scripts/acquire-tatoeba-corpus.mjs";
@@ -160,9 +161,21 @@ test("la excepción CC0 de pruebas en memoria anterior está supersedida", () =>
   assert.match(permissionText, /ni siquiera para pruebas en memoria/u);
 });
 
-test("el loader de adquisición no acepta la autorización vigente reference-only para entrenamiento", async () => {
-  await assert.rejects(
-    () => loadSourceRegistry(),
-    /BLOQUEADO POR PROJECT_PERMISSIONS\.md/u
-  );
+test("el catálogo de referencia es legible sin habilitar entrenamiento", async () => {
+  const { registry, tatoeba } = await loadSourceRegistry();
+  assert.equal(registry.projectOwnerAuthorization.currentPolicyId, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
+  assert.equal(registry.projectOwnerAuthorization.internalReferenceAllowed, true);
+  assert.equal(registry.projectOwnerAuthorization.trainingAllowed, false);
+  assert.equal(tatoeba.trainingAuthorized, false);
+  assert.equal(tatoeba.productIncorporationAuthorized, false);
+});
+
+test("el CLI operativo de Tatoeba rechaza incluso el dry-run bajo la política vigente", () => {
+  const script = path.join(AREA_DIRECTORY, "scripts", "acquire-tatoeba-corpus.mjs");
+  const result = spawnSync(process.execPath, [script, "--languages=en", "--dry-run"], {
+    encoding: "utf8",
+    timeout: 5000
+  });
+  assert.equal(result.status, 9);
+  assert.match(result.stderr, /BLOCKED BY PROJECT POLICY/u);
 });

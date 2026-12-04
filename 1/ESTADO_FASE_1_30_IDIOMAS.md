@@ -9,7 +9,7 @@
 - Nuevo generador reproducible y pruebas para toda la propiedad Nd de Unicode 18.0.0, incluidas cifras suplementarias. Los tests excluyen Nl/No como tokens numéricos y verifican diez grupos de escritura y el pipeline de las 30 lenguas.
 - Fixtures propios/sintéticos; no se incorporan textos, diccionarios ni corpus externos.
 - **CI focalizada 0.6.12:** las regresiones sintéticas terminaron **145/145 PASS**, guard de referencia **22/22 PASS**, build correcto; matriz Node.js 26 con Ubuntu y Windows PASS, macOS pendiente. Esta validación precede al cambio de tabla Unicode 0.6.13 y no lo certifica.
-- **CI 0.6.13:** pendiente para este commit.
+- **CI 0.6.13:** [workflow Área 1 #47299855036](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47299855036), commit `a6daa7038b9b3c126968ebc2abc8b005918f8046`: type-check/build PASS; suite completa **2.071/2.071 PASS**; guard de política reference-only **22/22 PASS**; benchmarks, auditoría de los 30 paquetes y verificación de muestras originales PASS. La matriz Node.js 26 de Ubuntu y Windows PASS; macOS seguía en cola al registrar esta actualización.
 
 
 ## RUNTIME-30 0.6.12 — clasificación numérica Unicode Nd (2026-12-04)

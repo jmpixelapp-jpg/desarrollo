@@ -335,3 +335,18 @@ test("DATA-166 rejects a manifest without the exact owner approval before making
   );
   assert.equal(calls.length, 0);
 });
+
+test("DATA-166 keeps the Swedish replacement candidate on the documented 1902 Jerusalem edition", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/external-training-sources/wikisource-test-candidates-30.json", import.meta.url), "utf8"));
+  const row = manifest.candidates.find(item => item.baseLanguage === "sv");
+  assert.ok(row, "Swedish base language row must exist");
+  assert.equal(row.status, "candidate");
+  assert.equal(row.sourceEdition, "sv");
+  assert.equal(row.languageTag, "sv");
+  assert.equal(row.pageTitle, "Jerusalem/Kapitel 18");
+  assert.equal(row.sourceEditionYear, 1902);
+  assert.equal(row.firstPublicationYear, 1901);
+  assert.equal(row.author, "Selma Lagerlöf");
+  assert.equal(row.authorDeathYear, 1940);
+  assert.equal(row.workEvidenceUrl, "https://litteraturbanken.se/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/JerusalemII/sida/III/etext");
+});

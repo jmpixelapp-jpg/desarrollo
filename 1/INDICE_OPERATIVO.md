@@ -1,5 +1,9 @@
 # Índice operativo — Carpeta 1
 
+> **ÍNDICE VIGENTE — 2026-12-04:** prevalecen /AGENTS.md, PROJECT_PERMISSIONS.md y la prioridad RUNTIME-30. Este índice conserva entradas históricas de Tatoeba, Common Voice y UD redactadas bajo permisos anteriores. Esas entradas sirven solo como trazabilidad: no autorizan descargas, importación, persistencia, evaluación, holdouts ni entrenamiento. No ejecutar launchers, comandos ni workflows descritos en ellas. El material externo se consulta únicamente como referencia lícita para desarrollo independiente; pruebas y fixtures solo con material original o sintético del proyecto.
+
+> **Estado CI comprobado:** [Área 1 #47276435671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276435671) y matriz Node.js 26 Linux/Windows/macOS en success; [integración transversal #47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [Área 2-3 #47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451) también en success. Los pasos externos quedaron skipped. El resumen de brechas y aceptación está en [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOMAS.md).
+
 > **ÍNDICE VIGENTE — 2026-12-03:** prevalecen /AGENTS.md, PROJECT_PERMISSIONS.md y la prioridad RUNTIME-30. Este índice conserva entradas históricas de Tatoeba, Common Voice y UD redactadas bajo permisos anteriores. Esas entradas sirven solo como trazabilidad: no autorizan descargas, importación, persistencia, evaluación, holdouts ni entrenamiento. No ejecutar launchers, comandos ni workflows descritos en ellas. El material externo se consulta únicamente como referencia lícita para desarrollo independiente; pruebas y fixtures solo con material original o sintético del proyecto.
 
 

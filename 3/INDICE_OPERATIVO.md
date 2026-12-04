@@ -98,3 +98,7 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Regresiones: 500 turnos y solapamiento adversarial; contrato y límites en `docs/ASIGNACION_CONTEXTUAL_DIALOGO_ESCALA.md`. CI pendiente hasta completar el workflow asociado.
 
 - CI Área 3 [#47295535156](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47295535156): type-check/build success y **2.605/2.605 pruebas**; incluye las regresiones de 500 turnos y solapamientos.
+
+### COMPRENSIÓN-30 — continuidad de conocimiento indexada (2026-12-04)
+
+- `src/narrative-knowledge-transmission.ts` indexa adquisiciones por grupo de continuidad, conocimiento y timeline; búsqueda binaria para cada transferencia y desempate ordinal estable. Regresión con 1.500 eventos ajenos. Ver `docs/INDICE_ADQUISICIONES_CONTINUIDAD_CONOCIMIENTO.md`. CI pendiente.

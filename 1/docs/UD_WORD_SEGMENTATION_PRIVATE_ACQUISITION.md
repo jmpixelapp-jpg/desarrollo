@@ -91,3 +91,5 @@ El entrenador valida ahora los cinco archivos `train` completos antes de escribi
 La regresión nueva coloca la discrepancia en la quinta y última fuente (`th-TH`) y exige que el directorio de salida permanezca vacío. Esto evita que un fallo tardío deje perfiles de las cuatro variantes anteriores aparentando una preparación parcial válida. La prueba de la primera fuente sigue cubriendo el rechazo temprano.
 
 El preflight no promueve los perfiles a diccionarios ni habilita la segmentación automática. Los hashes de frecuencia continúan siendo evidencia estadística privada; `processLanguageDocument` no los consume como límites de palabra.
+
+No acredita que los perfiles constituyan segmentación gold ni que las fronteras de palabra tengan validación lingüística independiente.

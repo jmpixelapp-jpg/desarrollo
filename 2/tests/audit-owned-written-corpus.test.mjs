@@ -157,7 +157,7 @@ test("audita el corpus real almacenado: cobertura 30/97, IDs y textos únicos", 
     "; JSONL: " + report.jsonlFileCount + "; datasets: " + report.datasets.length);
 });
 
-test("adquiere los 2.989 escritos del inventario integrado en los 30 idiomas y 97 tags", async t => {
+test("adquiere todos los escritos integrados y agrega las dos capas especializadas en 30 idiomas y 97 tags", async t => {
   const report = await auditOwnedWrittenCorpus({
     writeReport: false,
     acquireDocuments: true
@@ -215,12 +215,19 @@ test("adquiere los 2.989 escritos del inventario integrado en los 30 idiomas y 9
     item.orthographicEvidence.byAssessmentStatus.unavailable === 0
   ));
   for (const key of ["rtlOrthographicMarks", "indicOrthographicMarks"]) {
-    assert.ok(report.acquisition.byTag.every(item =>
-      Object.values(item[key].byStatus).reduce((sum, value) => sum + value, 0) === item.documents
-    ), key);
-    assert.equal(report.acquisition[key].byStatus.notApplicable, report.totalDocuments);
-    assert.equal(report.acquisition[key].byStatus.unavailable, 0);
-    assert.equal(report.acquisition[key].markCount, 0);
+    const layer = report.acquisition[key];
+    assert.equal(Object.values(layer.byStatus).reduce((sum, value) => sum + value, 0), report.totalDocuments, key);
+    assert.ok(layer.byStatus.complete > 0, key);
+    assert.ok(layer.byStatus.notApplicable > 0, key);
+    assert.equal(layer.byStatus.unavailable, 0, key);
+    assert.equal(layer.attachedMarkCount + layer.unattachedMarkCount, layer.markCount, key);
+    assert.equal(Object.values(layer.familyCounts).reduce((sum, value) => sum + value, 0), layer.markCount, key);
+    for (const bucket of [...report.acquisition.languages, ...report.acquisition.byTag]) {
+      assert.equal(Object.values(bucket[key].byStatus).reduce((sum, value) => sum + value, 0), bucket.documents, key + ":" + bucket.language + bucket.tag);
+      assert.equal(bucket[key].byStatus.unavailable, 0, key + ":" + bucket.language + bucket.tag);
+      assert.equal(bucket[key].attachedMarkCount + bucket[key].unattachedMarkCount, bucket[key].markCount);
+      assert.equal(Object.values(bucket[key].familyCounts).reduce((sum, value) => sum + value, 0), bucket[key].markCount);
+    }
   }
   assert.ok(report.acquisition.codePoints > 0);
   assert.ok(report.acquisition.graphemes > 0);

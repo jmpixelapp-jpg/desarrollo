@@ -380,6 +380,123 @@
         "Mandarin Chinese in traditional script is kept separate from the simplified-script candidate.",
         "It is not automatically mapped to zh-HK or zh-TW; regional assignment requires separate evidence."
       ]
+    },
+    {
+      "candidateId": "indiccorp-v2-ta",
+      "source": "AI4Bharat IndicCorpV2",
+      "sourceVersion": "upstream dataset snapshot; pin commit before acquisition",
+      "projectLanguageBase": "ta",
+      "sourceLocale": "tam_Taml",
+      "language": "Tamil (Tamil script)",
+      "repository": "ai4bharat/IndicCorpV2",
+      "file": "data/ta.txt",
+      "fileBytes": 11800000000,
+      "fileSha256": "1097ca76c20bcf76403176f56240a962c7f4165f81c3b7dd71985b1f6e89d0fa",
+      "packageLicense": "CC0-1.0 (upstream dataset-card declaration)",
+      "underlyingTextRights": "Not yet established per source document. The dataset paper describes news articles collected from Indian-language news websites and web crawling; the plain-text file does not expose document-level source URLs/licences in its published schema. The CC0 dataset declaration must not be treated as proof that every underlying page is freely licensable.",
+      "format": "UTF-8 line-oriented plain text",
+      "url": "https://huggingface.co/datasets/ai4bharat/IndicCorpV2",
+      "fileUrl": "https://huggingface.co/datasets/ai4bharat/IndicCorpV2/blob/main/data/ta.txt",
+      "status": "blocked-until-source-rights-and-document-provenance-review",
+      "notes": [
+        "Upstream card declares CC0 for the dataset created by the project.",
+        "A published file page reports an approximately 11.8 GB Tamil file and a SHA-256; pin an immutable repository revision and reverify bytes before acquisition.",
+        "Do not ingest until source-document rights, privacy, takedown and provenance are defensible."
+      ]
+    },
+    {
+      "candidateId": "indiccorp-v2-ur",
+      "source": "AI4Bharat IndicCorpV2",
+      "sourceVersion": "upstream dataset snapshot 2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f",
+      "projectLanguageBase": "ur",
+      "sourceLocale": "urd_Arab",
+      "language": "Urdu (Arabic script)",
+      "repository": "ai4bharat/IndicCorpV2",
+      "repositoryCommit": "2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f",
+      "file": "data/ur.txt",
+      "fileBytes": 5590000000,
+      "fileSha256": "d284688d372412f1bb0a918af192d395a436bd57e6b0b2a5de16c66ceedc2389",
+      "packageLicense": "CC0-1.0 (upstream dataset-card declaration)",
+      "underlyingTextRights": "Not yet established per source document. The dataset paper describes news articles collected from Indian-language news websites and web crawling; the plain-text file does not expose document-level source URLs/licences in its published schema. The CC0 dataset declaration must not be treated as proof that every underlying page is freely licensable.",
+      "format": "UTF-8 line-oriented plain text",
+      "url": "https://huggingface.co/datasets/ai4bharat/IndicCorpV2",
+      "fileUrl": "https://huggingface.co/datasets/ai4bharat/IndicCorpV2/blob/2d7285e6ce14fdb3fb2449c9f89427b9f582ac3f/data/ur.txt",
+      "status": "blocked-until-source-rights-and-document-provenance-review",
+      "notes": [
+        "Upstream card declares CC0 for the dataset created by the project.",
+        "The pinned Urdu file page reports an approximately 5.59 GB file and its SHA-256; reverify the downloaded bytes before acquisition.",
+        "Do not ingest until source-document rights, privacy, takedown and provenance are defensible."
+      ]
+    },
+    {
+      "candidateId": "mozhi-ai-tamil-corpus",
+      "source": "mozhi-ai/tamil-corpus",
+      "sourceVersion": "dataset card and data snapshot ending 2026-05-30; observed repository commit a800e57",
+      "projectLanguageBase": "ta",
+      "sourceLocale": "tam_Taml",
+      "language": "Tamil",
+      "format": "Parquet",
+      "packageLicense": "CC-BY-SA-4.0 aggregate; per-row license field reported",
+      "documents": "8,682",
+      "approximateRows": "547K",
+      "words": "554,078",
+      "sourceLicenseDistribution": {
+        "CC-0": "8,155 documents",
+        "CC-BY-SA-4.0": "488 documents",
+        "public-domain": "39 documents"
+      },
+      "sourceFields": [
+        "text",
+        "source",
+        "url",
+        "license",
+        "date_collected",
+        "language_score",
+        "quality_score",
+        "domain",
+        "register"
+      ],
+      "underlyingTextRights": "The dataset card reports per-row source and licence fields, but the aggregate dataset is CC-BY-SA-4.0 and row-level records/source URLs require direct verification. Only a separately reviewed CC-0/public-domain subset may be considered; share-alike obligations for the collection and any derived use need review.",
+      "url": "https://huggingface.co/datasets/mozhi-ai/tamil-corpus",
+      "dataViewerUrl": "https://huggingface.co/datasets/mozhi-ai/tamil-corpus/viewer/default/train",
+      "status": "blocked-until-row-level-license-provenance-and-sharealike-review",
+      "notes": [
+        "Potentially useful because the card exposes row-level source, URL, license, language score and quality score.",
+        "Do not import the aggregate blindly; its published license is CC-BY-SA-4.0.",
+        "The reported counts are provider metadata, not records acquired or accepted by Motor Literario."
+      ]
+    },
+    {
+      "candidateId": "alif-urdu-preview",
+      "source": "orature/ALIF_Urdu_Corpus_AUC",
+      "sourceVersion": "preview snapshot; 5,000 rows",
+      "projectLanguageBase": "ur",
+      "sourceLocale": "urd_Arab",
+      "language": "Urdu",
+      "format": "Parquet",
+      "rows": 5000,
+      "packageLicense": "CC-BY-SA-4.0",
+      "fields": [
+        "Data",
+        "Category",
+        "Source"
+      ],
+      "contentSources": [
+        "Common Crawl",
+        "translated FineWeb educational content",
+        "news websites",
+        "existing public Urdu corpora",
+        "OCR-processed books",
+        "blogs"
+      ],
+      "underlyingTextRights": "The preview is declared CC-BY-SA-4.0, but its source categories span heterogeneous web, translated and book sources. The published card does not establish a complete per-row copyright/permission basis for each text; Source and Category fields require audit before ingestion.",
+      "url": "https://huggingface.co/datasets/orature/ALIF_Urdu_Corpus_AUC",
+      "status": "blocked-until-source-level-rights-and-provenance-audit",
+      "notes": [
+        "The 5,000-row preview is not the complete 33 GB corpus described by the provider.",
+        "Do not treat the aggregate licence as a warranty for every underlying source text.",
+        "Do not use as gold or evaluation data without a separately held-out and reviewed partition."
+      ]
     }
   ]
 }

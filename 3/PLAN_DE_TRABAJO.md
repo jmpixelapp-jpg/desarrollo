@@ -1,3 +1,9 @@
+## 2026-12-04 — resultado de validación del endurecimiento de spans
+
+- [x] Type-check y build aprobados en CI.
+- [x] Suite Área 3 aprobada: 2.589/2.589, sin fallos ni pruebas omitidas.
+- [ ] Confirmar integración Área 2→3 y transversal en sus workflows independientes.
+
 ## 2026-12-04 — integridad de segmentos en enlace evento-entidad
 
 - [x] Validar registros de oración antes de ordenarlos y producir errores controlados ante entradas mal formadas.

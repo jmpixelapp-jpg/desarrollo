@@ -282,6 +282,44 @@ test("RUNTIME-30 public pipeline classifies signed native-script amounts end to 
   }
 });
 
+
+test("RUNTIME-30 public pipeline applies regional number separators for all six explicit candidates", () => {
+  const cases = [
+    { tag: "de-CH", base: "de", text: "Betrag 1'234.56 CHF bleibt.", decimal: ".", grouping: "'" },
+    { tag: "de-AT", base: "de", text: "Betrag 1\u00a0234,56 € bleibt.", decimal: ",", grouping: "\u00a0" },
+    { tag: "es-419", base: "es", text: "Total 1,234.56 dólares queda.", decimal: ".", grouping: "," },
+    { tag: "fr-CA", base: "fr", text: "Total 1\u00a0234,56 $ reste.", decimal: ",", grouping: "\u00a0" },
+    { tag: "it-CH", base: "it", text: "Importo 1'234.56 CHF resta.", decimal: ".", grouping: "'" },
+    { tag: "pt-PT", base: "pt", text: "Total 1\u00a0234,56 € permanece.", decimal: ",", grouping: "\u00a0" }
+  ];
+
+  for (const sample of cases) {
+    const result = run(sample);
+    assert.equal(result.status, expectedDocumentStatus(sample.tag), sample.tag);
+    assert.equal(result.language.requestedTag, sample.tag);
+    assert.equal(result.language.baseLanguage, sample.base);
+    assert.equal(result.source.reconstructionExact, true, sample.tag);
+    assert.equal(result.document.text, sample.text, sample.tag);
+
+    const punctuation = result.punctuationProfiles[0].analysis;
+    assert.equal(punctuation.status, "complete", sample.tag);
+    assert.equal(punctuation.localePolicyScope, "variant-specific-candidate", sample.tag);
+    assert.equal(punctuation.regionalVariantRulesApplied, true, sample.tag);
+    const decimal = punctuation.signals.find(signal => signal.kind === "decimal-separator");
+    const grouping = punctuation.signals.find(signal => signal.kind === "numeric-group-separator");
+    assert.ok(decimal, sample.tag + ": decimal signal");
+    assert.ok(grouping, sample.tag + ": grouping signal");
+    assert.equal(decimal.text, sample.decimal, sample.tag);
+    assert.equal(grouping.text, sample.grouping, sample.tag);
+    assert.equal(decimal.sentenceBoundaryCandidate, false, sample.tag);
+    assert.equal(grouping.sentenceBoundaryCandidate, false, sample.tag);
+    for (const signal of punctuation.signals) {
+      assert.equal(sample.text.slice(signal.startUtf16, signal.endUtf16), signal.text,
+        sample.tag + ": exact absolute source offsets");
+    }
+  }
+});
+
 test("RUNTIME-30 variant tags report inherited or variant-specific candidate punctuation rules", () => {
   for (const sample of [
     { tag: "de-CH", base: "de", text: "Betrag 1.234,56." },

@@ -146,3 +146,28 @@ La siguiente ejecución de CI queda solicitada con el marcador [live-cc0-test-co
 La ejecución GitHub Actions [47260730992](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47260730992) terminó en **success**. Los pasos de instalación, comprobación de tipos, compilación, suite completa de pruebas y benchmarks pasaron. La adquisición live se omitió deliberadamente en esa ejecución: solo validó el código y las regresiones.
 
 El siguiente commit solicita la ejecución live mediante [live-cc0-test-corpus-30]. El resultado de la adquisición se registrará por separado con el número real de oraciones por idioma, estados de runtime, errores de consulta y hashes. No se declarará cobertura 30/30 hasta que el workflow la reporte expresamente.
+
+
+---
+
+## Corrección permanente del permiso y reactivación de entrenamiento — 2026-12-04
+
+El permiso global del propietario fue registrado de forma permanente en la raíz del repositorio como [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), con instrucciones obligatorias para los agentes en [AGENTS.md](../AGENTS.md). El ID de decisión es `OWNER-AUTH-EXT-CORPUS-2026-12-02`. Se autoriza adquirir, preparar, auditar, entrenar y evaluar con corpus externos reales para los 30 idiomas cuando la licencia del recurso lo permita. El permiso cubre **datos lingüísticos, no código fuente, software, bibliotecas, runtimes, pesos ni servicios de terceros**. CC0 y dominio público verificable están permitidos; CC BY también, manteniendo atribución; CC BY-SA requiere revisión de ShareAlike; NC, ND y desconocidas quedan excluidas por defecto.
+
+La regla anterior de “solo pruebas” se aclara: aplicaba únicamente al adaptador `acquire-cc0-test-corpus.mjs`, no al proyecto entero. No debe volver a usarse como razón para impedir entrenamiento externo autorizado.
+
+### Resultado live CC0 de pruebas
+
+- Workflow: [47260868213](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47260868213).
+- Resultado: `coverage-gap-or-runtime-failure`, no es una adquisición completa 30/30.
+- 436 registros CC0 exactos en 20/30 idiomas; 10 idiomas sin registros elegibles en esa consulta: ko, ur, tr, fa, id, vi, el, ro, th y ta.
+- 433 resultados de runtime complete, 3 partial, 0 rejected y 0 fallos de reconstrucción.
+- No se hizo entrenamiento: este era el adaptador de pruebas en memoria.
+
+La insuficiencia CC0 de esos 10 idiomas no demuestra que no existan datos externos compatibles; significa que esta fuente/consulta CC0 no los cubrió. El permiso general permite buscar y utilizar otras fuentes compatibles y Tatoeba CC BY 2.0 FR con atribución.
+
+### Ruta controlada de entrenamiento activada
+
+Se restauraron las CLI verificadas de Tatoeba, preparación privada y entrenamiento estadístico. Se añadió `1/ENTRENAR_30_IDIOMAS.bat` y el workflow `.github/workflows/area-1-authorized-corpus-training.yml`. La ruta utiliza el catálogo exacto de Tatoeba, acepta CC0 1.0 y CC BY 2.0 FR con atribución, ejecuta auditoría y lector verificado antes de entrenar, y mantiene datos/perfiles fuera de Git y sin publicarlos como artefactos.
+
+**Estado del entrenamiento:** ruta preparada; la adquisición y entrenamiento real de la nueva campaña aún deben confirmarse mediante el resultado del workflow. No marcar ningún idioma como entrenado hasta leer los registros por idioma y el hash del perfil resultante.

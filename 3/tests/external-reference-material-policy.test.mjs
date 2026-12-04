@@ -14,7 +14,7 @@ async function read(relative) {
 test("the historic 29-document third-party corpus is quarantined and not currently usable", async () => {
   const manifest = JSON.parse(await read("corpus/human/manifest.json"));
   assert.equal(manifest.policy.currentPolicyId, "OWNER-LICENSED-EXTERNAL-DATA-2026-12-04");
-  assert.equal(manifest.policy.currentStatus, "quarantined-historical-reference-metadata-only");
+  assert.equal(manifest.policy.currentStatus, "historical-records-quarantined-pending-source-specific-license-review");
   assert.equal(manifest.policy.externalTextUseAllowed, false);
   assert.equal(manifest.policy.sourceSpecificAuthorization.authorized, false);
   assert.equal(manifest.policy.sourceSpecificAuthorization.status, "pending-per-record-license-and-jurisdiction-review");
@@ -61,10 +61,9 @@ test("Area 3 corpus audit/analyze functions route only through the license-aware
   const analyze = await read("scripts/analyze-public-domain-human-corpus.mjs");
   const audit = await read("scripts/audit-public-domain-human-corpus.mjs");
   for (const source of [analyze, audit]) {
-    assert.match(source, /function assertExternalCorpusOperationDisabled/u);
-    assert.match(source, /BLOCKED BY PROJECT POLICY/u);
-    assert.match(source, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-    assert.match(source, /assertExternalCorpusOperationDisabled\(/u);
+    assert.match(source, /evaluateLitBankSample/u);
+    assert.match(source, /LitBank/u);
+    assert.doesNotMatch(source, /assertExternalCorpusOperationDisabled/u);
   }
 });
 
@@ -88,5 +87,5 @@ test("root owner policy permits licensed external material for training and eval
   assert.match(permission, /entrenamiento y\\/o evaluación/u);
   assert.match(permission, /Revisión obligatoria por fuente/u);
   assert.match(agentRules, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
-  assert.match(agentRules, /entrenamiento y evaluación/u);
+  assert.match(agentRules, /entrenamiento y\\/o evaluación/u);
 });

@@ -1,0 +1,40 @@
+name: DATA-176 — Swedish Litteraturbanken Jerusalem I CC0 EPUB probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "2/scripts/probe-litteraturbanken-jerusalem-epub.mjs"
+      - ".github/workflows/area2-litteraturbanken-jerusalem-epub-probe.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data176-litteraturbanken-jerusalem-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    name: Retrieve CC0 Swedish EPUB in memory and inspect metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+
+      - name: Retrieve official EPUB, inspect package/spine and count text without outputting passages
+        run: node 2/scripts/probe-litteraturbanken-jerusalem-epub.mjs
+
+      - name: Confirm source data was not written to workspace
+        if: always()
+        run: |
+          echo "The probe processes the EPUB in memory only; it does not write source text or archive files."
+          test ! -e 2/.private-human-test-corpus/litteraturbanken-sv

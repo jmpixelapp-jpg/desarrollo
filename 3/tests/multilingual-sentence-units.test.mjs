@@ -75,3 +75,9 @@ test("does not split line breaks inside straight symmetric double quotes",()=>{
  const report=segmentMultilingualSentenceUnits(snap("en",text));
  assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),['He said "Wait.\nStay." Then left']);
 });
+
+test("does not open a symmetric quote when the quote mark is escaped",()=>{
+ const text=String.raw`He wrote \"Wait. Still text.`;
+ const report=segmentMultilingualSentenceUnits(snap("en",text));
+ assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),[String.raw`He wrote \"Wait`,"Still text"]);
+});

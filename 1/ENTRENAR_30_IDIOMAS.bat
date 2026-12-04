@@ -65,6 +65,20 @@ if /I "%MOTOR_LITERARIO_DOWNLOAD_COMMON_VOICE%"=="1" (
     echo Revise perfil, terminos, permiso de descarga, espacio en disco e informe privado.
     exit /b 5
   )
+) else if /I "%MOTOR_LITERARIO_DOWNLOAD_COMMON_VOICE%"=="1" (
+  if not defined MDC_API_KEY (
+    echo ERROR: falta MDC_API_KEY. Cree su clave en Mozilla Data Collective ^> Profile ^> API.
+    echo No guarde la clave en archivos del repositorio.
+    exit /b 5
+  )
+  echo Descargando e importando Common Voice 27.0 CC0 via API: %MOTOR_LITERARIO_COMMON_VOICE_LANGUAGES%
+  if not defined MOTOR_LITERARIO_MAX_COMMON_VOICE_GIB set "MOTOR_LITERARIO_MAX_COMMON_VOICE_GIB=20"
+  node "%AREA_DIR%scripts\download-and-import-common-voice.mjs" --output-root="%OUTPUT_ROOT%" --languages=%MOTOR_LITERARIO_COMMON_VOICE_LANGUAGES% --max-archive-gib=%MOTOR_LITERARIO_MAX_COMMON_VOICE_GIB% --max-records=50000
+  if errorlevel 1 (
+    echo ERROR: la descarga/importacion Common Voice no se completo.
+    echo Revise perfil, terminos, permiso de descarga, espacio en disco e informe privado.
+    exit /b 5
+  )
 ) else if defined MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR (
   if exist "%MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR%" (
     echo Importando paquetes Common Voice locales: %MOTOR_LITERARIO_COMMON_VOICE_LANGUAGES%

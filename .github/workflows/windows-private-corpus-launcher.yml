@@ -188,8 +188,8 @@ jobs:
             "run prepare:ud-word-segmentation-profiles",
             $outputRoot,
             "ud-word-segmentation",
-            "\\source",
-            "\\profiles"
+            "\source",
+            "\profiles"
           )) {
             if (-not $allCalls.Contains($required)) {
               throw "UD retry did not preserve the audited reuse contract or private output path: $required"

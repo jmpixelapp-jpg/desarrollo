@@ -153,5 +153,5 @@ test("Area 1 AI instructions supersede the revoked 2026-12-02 corpus-training au
   assert.ok(historicalPolicyPosition > currentPolicyPosition, "the current notice must precede the historical authorization");
   assert.match(instructions, /La autorización descrita en esta sección quedó \*\*revocada el 4 de diciembre de 2026\*\*/u);
   assert.match(ownerPolicy, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(ownerPolicy, /no se descargan\/importan ni se usan como fixture/u);
+  assert.match(ownerPolicy, /material externo consultado no se descarga\/importa ni se usa como fixture/u);
 });

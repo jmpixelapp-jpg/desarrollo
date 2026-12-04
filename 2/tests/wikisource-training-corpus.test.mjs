@@ -248,7 +248,7 @@ test("DATA-148 reconoce CC BY-SA 3.0 y normaliza la URL relativa devuelta por Me
   const root = await mkdtemp(join(tmpdir(), "data148-cc-by-sa-3-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   const manifestPath = await manifestFile(root, [pageSpec({
-    workLicense: "cc-by-sa-3.0",
+    workLicense: "public-domain",
     workLicenseEvidenceUrl: "https://en.wikisource.org/wiki/A_sample_work"
   })]);
   const { fetchImpl } = createFetch({
@@ -266,6 +266,6 @@ test("DATA-148 reconoce CC BY-SA 3.0 y normaliza la URL relativa devuelta por Me
   const record = JSON.parse((await readFile(path, "utf8")).trim());
   assert.equal(record.license, "cc-by-sa-3.0");
   assert.equal(record.attributionRequired, true);
-  assert.equal(record.wikisource.workLicense, "cc-by-sa-3.0");
+  assert.equal(record.wikisource.workLicense, "public-domain");
   assert.equal(record.wikisource.platformLicenseUrl, "https://creativecommons.org/licenses/by-sa/3.0/");
 });

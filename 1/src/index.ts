@@ -716,6 +716,9 @@ export type {
 
 export {
   processLanguageDocument,
+  processLanguageDocumentBatch,
+  LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION,
+  MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS,
   LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
   LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
   DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS,
@@ -728,6 +731,12 @@ export {
   MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS
 } from "./language-document-runtime.js";
 export type {
+  LanguageDocumentRuntimeBatchCounts,
+  LanguageDocumentRuntimeBatchCoverage,
+  LanguageDocumentRuntimeBatchItem,
+  LanguageDocumentRuntimeBatchSuccess,
+  LanguageDocumentRuntimeBatchFailure,
+  LanguageDocumentRuntimeBatchResult,
   LanguageDocumentRuntimeLimits,
   LanguageDocumentRuntimeInput,
   LanguageDocumentRuntimeBlockLanguageOverride,

@@ -12,6 +12,11 @@ Estas capacidades son el trabajo prioritario activo, no una descripción de capa
 
 ## Implementación práctica actual
 
+- `src/multilingual-pragmatic-figurative-candidate-analysis.ts`: 240 borradores (actos de habla, registro y figuras) y aplicación de patrones a textos objetivo distintos; dos revisores competentes exigidos.
+- `src/multilingual-contextual-lexical-sense-analysis.ts`: 180 entradas contextuales y 60 ejemplos de polisemia; compara evidencia normalizada, conserva empate y se abstiene si no hay señal suficiente.
+- `src/multilingual-lexical-relation-candidate-analysis.ts`: 60 pares de sinonimia aproximada y 60 de antonimia/conversión; ambos miembros deben aparecer en el texto para crear un candidato.
+- CI Área 3 [#47450491461](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47450491461), SHA `d83054e9`: **2.694/2.694 pruebas PASS**. Las integraciones Runtime30→Área 3 están añadidas, pero sus ejecuciones más recientes fueron canceladas por commits simultáneos y necesitan una ejecución completa no cancelada.
+
 - `src/multilingual-morphosyntax-candidate-analysis.ts`: candidatos morfológicos, anotaciones sintácticas exactas, indicios contextuales, ambigüedades y tareas para revisión nativa doble.
 - `tests/multilingual-morphosyntax-candidate-analysis.test.mjs`: pruebas del registro propio de 120 borradores, dos morfológicos y dos sintácticos por idioma.
 - Los borradores están `pending`, `not-gold` y `packageIntegration: false`; no se habilitan como conocimiento del producto.

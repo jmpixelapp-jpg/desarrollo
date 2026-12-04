@@ -252,6 +252,7 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
   let totalCodePoints = 0;
   let totalWarnings = 0;
   const warningCategoryCounts = Object.create(null);
+  const warningLayerCounts = Object.create(null);
   let totalOmissions = 0;
   let completeDocumentCount = 0;
   let partialDocumentCount = 0;
@@ -310,6 +311,12 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
       const category = classifyObservationWarning(warning);
       warningCategoryCounts[category] = (warningCategoryCounts[category] ?? 0) + 1;
     }
+    for (const [layer, count] of Object.entries(observation.warningLayerCounts)) {
+      if (!Number.isSafeInteger(count) || count < 0) {
+        throw new Error("El observador devolvió un contador de advertencias por capa inválido.");
+      }
+      warningLayerCounts[layer] = (warningLayerCounts[layer] ?? 0) + count;
+    }
     totalOmissions += observation.omissions.length;
   }
 
@@ -343,6 +350,10 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
       Object.entries(warningCategoryCounts).sort(([a], [b]) => a.localeCompare(b))
     )),
     warningCategoryPolicy: "stable-categories-no-source-warning-text",
+    warningLayerCounts: Object.freeze(Object.fromEntries(
+      Object.entries(warningLayerCounts).sort(([a], [b]) => a.localeCompare(b))
+    )),
+    warningLayerPolicy: "per-observation-layer-counts-no-warning-text",
     omissionCount: totalOmissions,
     totalPrivateBytes: totalBytes,
     byFamily,

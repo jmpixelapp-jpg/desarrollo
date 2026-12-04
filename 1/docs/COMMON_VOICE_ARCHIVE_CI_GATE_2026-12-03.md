@@ -12,3 +12,11 @@ El flujo de ingreso Common Voice 27.0 debe validar el extractor TAR.GZ junto al 
 - No persiste audio, IDs de hablante, rutas de clips ni metadatos demográficos.
 
 La prueba automática usa archivos TAR.GZ sintéticos. No descarga datos de Mozilla ni cuenta como adquisición de Tamil o Urdu. La adquisición real requiere que el titular de acceso complete los pasos de Mozilla Data Collective y aporte el paquete oficial CC0 correspondiente.
+
+## DATA-176 — contrato del recibo y regresión de hash — 2026-12-03
+
+El recibo de ingreso expone el bloque `importedTraining`, incluido `outputFileSha256`. Se corrigió una aserción de prueba heredada que consultaba el campo inexistente `imported`; el extractor y el formato del recibo no cambiaron.
+
+CI Área 1 Common Voice [#47243281401](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47243281401): `success`. `verify:common-voice-import`: **46/46 PASS**; lector externo: **9/9 PASS**; cero fallos. La prueba verifica el SHA del archivo importado contra el recibo y mantiene las comprobaciones de procedencia, extracción exclusiva de `train.tsv`, eliminación del TSV temporal y descarte de audio/IDs de hablante/demografía.
+
+Esto valida el adaptador con archivos TAR.GZ sintéticos. No acredita descarga real de paquetes Common Voice ni cambia el contador de corpus Common Voice adquirido: esa descarga sigue requiriendo al titular del acceso en Mozilla Data Collective.

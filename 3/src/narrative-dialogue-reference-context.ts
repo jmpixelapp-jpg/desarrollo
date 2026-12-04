@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
-import type { NarrativeDialogueSpeakerCandidateReport } from "./narrative-dialogue-speaker-candidates.js";
+import { NARRATIVE_DIALOGUE_SPEAKER_CANDIDATES_VERSION, type NarrativeDialogueSpeakerCandidateReport } from "./narrative-dialogue-speaker-candidates.js";
 
 export const NARRATIVE_DIALOGUE_REFERENCE_CONTEXT_VERSION = "0.1.0" as const;
 export interface DialogueReferenceContextItem {
@@ -51,7 +51,12 @@ export function compareDialogueSpeakerWithPronounCandidates(input: {
   }
   const s = input.snapshot, speakers = input.speakerReport;
   if (s.projectId !== speakers.projectId || s.documentId !== speakers.documentId ||
-      s.revision !== speakers.revision || s.language !== speakers.language) {
+      s.revision !== speakers.revision || s.language !== speakers.language ||
+      speakers.version !== NARRATIVE_DIALOGUE_SPEAKER_CANDIDATES_VERSION ||
+      !Array.isArray(speakers.candidates) ||
+      !Number.isSafeInteger(speakers.candidateCount) || speakers.candidateCount < 0 ||
+      !Number.isSafeInteger(speakers.ambiguousCount) || speakers.ambiguousCount < 0 ||
+      !Number.isSafeInteger(speakers.unmatchedSpeechEventCount) || speakers.unmatchedSpeechEventCount < 0) {
     throw new RangeError("El informe de hablantes debe pertenecer al mismo snapshot.");
   }
   const references = new Map<string, NarrativePronounReference>();
@@ -72,12 +77,31 @@ export function compareDialogueSpeakerWithPronounCandidates(input: {
   }
   const items: DialogueReferenceContextItem[] = [];
   const matchedIds = new Set<string>();
+  const candidateIds = new Set<string>();
+  let candidateCount = 0, ambiguousCount = 0;
   for (const candidate of speakers.candidates) {
-    if (!candidate || candidate.resolutionStatus !== "not-confirmed" ||
+    if (!candidate || typeof candidate.candidateId !== "string" || !candidate.candidateId.trim() ||
+        candidateIds.has(candidate.candidateId) || typeof candidate.speakerEntityId !== "string" ||
+        !candidate.speakerEntityId.trim() ||
+        (candidate.status !== "candidate" && candidate.status !== "ambiguous") ||
+        (candidate.sourceMentionStatus !== "supported" && candidate.sourceMentionStatus !== "ambiguous") ||
+        !Number.isSafeInteger(candidate.sentenceIndex) || candidate.sentenceIndex < 0 ||
+        candidate.resolutionStatus !== "not-confirmed" ||
         !validEvidence(candidate.utteranceEvidence, s) ||
-        !validEvidence(candidate.speakerMentionEvidence, s)) {
-      throw new RangeError("Candidato de hablante inválido o ajeno al snapshot.");
+        !validEvidence(candidate.speakerMentionEvidence, s) ||
+        !validEvidence(candidate.reportingVerbEvidence, s) ||
+        !validEvidence(candidate.sentenceEvidence, s) ||
+        candidate.utteranceEvidence.start < candidate.sentenceEvidence.start ||
+        candidate.utteranceEvidence.end > candidate.sentenceEvidence.end ||
+        candidate.speakerMentionEvidence.start < candidate.sentenceEvidence.start ||
+        candidate.speakerMentionEvidence.end > candidate.sentenceEvidence.end ||
+        candidate.reportingVerbEvidence.start < candidate.sentenceEvidence.start ||
+        candidate.reportingVerbEvidence.end > candidate.sentenceEvidence.end) {
+      throw new RangeError("Candidato de hablante inválido, duplicado o ajeno al snapshot.");
     }
+    candidateIds.add(candidate.candidateId);
+    if (candidate.status === "candidate") candidateCount += 1;
+    else ambiguousCount += 1;
     for (const reference of references.values()) {
       if (reference.role !== "speaker") continue;
       const pronoun = reference.pronounEvidence;
@@ -104,6 +128,10 @@ export function compareDialogueSpeakerWithPronounCandidates(input: {
           : "El personaje propuesto como hablante no aparece entre los antecedentes candidatos del pronombre dentro de la cita; se conserva la discrepancia para revisión, sin descartar candidatos."
       }));
     }
+  }
+  if (speakers.candidateCount !== candidateCount || speakers.ambiguousCount !== ambiguousCount ||
+      speakers.candidates.length !== candidateCount + ambiguousCount) {
+    throw new RangeError("Los contadores del informe de hablantes no coinciden con sus candidatos.");
   }
   return Object.freeze({
     projectId: s.projectId, documentId: s.documentId, revision: s.revision,

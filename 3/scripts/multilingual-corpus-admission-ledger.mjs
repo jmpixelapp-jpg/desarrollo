@@ -75,10 +75,19 @@ export async function auditMultilingualCorpusAdmissionLedger(ledgerPath, anchorP
       if (state.authorized) rowFindings.push("duplicate-admission-authorization");
       if (p.decision !== "admit" && p.decision !== "deny") rowFindings.push("invalid-admission-decision");
       if (!validRef(p.authorizationId) || !validRef(p.authorizedByReference) ||
-          !validRef(p.rationaleReference) || !validRef(p.policyVersion)) rowFindings.push("admission-evidence-references-required");
+          !validRef(p.authorReference) || !validRef(p.rationaleReference) || !validRef(p.policyVersion)) {
+        rowFindings.push("admission-evidence-references-required");
+      }
       if (p.authorizedAt !== event.occurredAt) rowFindings.push("authorization-timestamp-mismatch");
+      const reviewers = p.reviewerReferences;
+      if (!Array.isArray(reviewers) || reviewers.length < 2 ||
+          reviewers.some(reference => !validRef(reference)) ||
+          new Set(reviewers).size !== reviewers.length ||
+          reviewers.includes(p.authorReference)) {
+        rowFindings.push("reviewer-references-must-be-two-distinct-valid-identities");
+      }
       if (p.authorizedByReference === p.authorReference ||
-          !Array.isArray(p.reviewerReferences) || p.reviewerReferences.includes(p.authorizedByReference)) {
+          !Array.isArray(reviewers) || reviewers.includes(p.authorizedByReference)) {
         rowFindings.push("authorizer-must-be-distinct-from-author-and-reviewers");
       }
       if (p.prerequisitesSatisfied !== true) rowFindings.push("admission-prerequisites-not-confirmed");

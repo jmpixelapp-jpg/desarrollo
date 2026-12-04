@@ -8,7 +8,8 @@ import { prepareOriginalSourceIntake } from "../scripts/prepare-original-source-
 import {
   createHumanAcquisitionQueue,
   main,
-  renderHumanAcquisitionQueueCsv
+  renderHumanAcquisitionQueueCsv,
+  renderHumanAcquisitionTagProgressCsv
 } from "../scripts/report-human-acquisition-queue.mjs";
 
 async function createEmptyQueueFixture(t) {
@@ -35,6 +36,12 @@ test("DATA-149 exports all 194 real intake slots without inventing authors or do
   assert.equal(queue.byFamily["dialogue-corpus"].slots, 97);
   assert.equal(queue.languageProgress.length, 30);
   assert.equal(queue.rows.length, 194);
+  assert.equal(queue.reportRevision, "DATA-150-exact-tag-progress");
+  assert.equal(queue.tagProgress.length, 97);
+  assert.equal(queue.tagProgress.every(item => item.familySlotCount === 2), true);
+  assert.equal(queue.tagProgress.every(item => item.byStatus["not-received"] === 2), true);
+  assert.equal(queue.tagProgress.reduce((sum, item) => sum + item.familySlotCount, 0), 194);
+  assert.equal(queue.languageProgress.reduce((sum, item) => sum + item.targetVariantCount, 0), 97);
   assert.equal(queue.rows.every(row => row.status === "not-received"), true);
   assert.equal(queue.rows.every(row => row.minimumOriginalDocuments === 3), true);
   assert.equal(queue.rows.every(row => row.minimumDistinctSources === 3), true);
@@ -62,6 +69,58 @@ test("DATA-149 CSV has one row per tag/family and remains machine-readable", asy
   assert.match(csv, /zh,zh,literary-corpus,not-received,0,3,3,2,2,/u);
   assert.equal(csv.includes("An original"), false);
   assert.equal(csv.includes("documentId"), false);
+});
+
+test("DATA-150 provides an exact per-tag summary while preserving independent family states", async t => {
+  const fixture = await createEmptyQueueFixture(t);
+  const targetTag = fixture.audit.slots[0].languageTag;
+  const slots = fixture.audit.slots.map(slot =>
+    slot.languageTag === targetTag && slot.family === "literary-corpus"
+      ? { ...slot, status: "pending-human-review", documentCount: 3, meetsStructuralMinimum: true }
+      : slot
+  );
+  const mixedAudit = {
+    ...fixture.audit,
+    slots,
+    receivedSlotCount: 1,
+    notReceivedSlotCount: 193,
+    structurallyCompleteSlotCount: 1,
+    pendingHumanReviewSlotCount: 1,
+    documentCount: 3
+  };
+  const queue = createHumanAcquisitionQueue(mixedAudit);
+  const progress = queue.tagProgress.find(item => item.languageTag === targetTag);
+  assert.equal(progress.familySlotCount, 2);
+  assert.equal(progress.receivedSlotCount, 1);
+  assert.equal(progress.documentsReceived, 3);
+  assert.equal(progress.structurallyCompleteFamilyCount, 1);
+  assert.equal(progress.status, "partial");
+  assert.equal(progress.families.find(item => item.family === "literary-corpus").status, "pending-human-review");
+  assert.equal(progress.families.find(item => item.family === "dialogue-corpus").status, "not-received");
+  assert.equal(progress.families.every(item => !Object.hasOwn(item, "documentId")), true);
+});
+
+test("DATA-150 tag CSV exports exactly 97 aggregate rows without private source fields", async t => {
+  const fixture = await createEmptyQueueFixture(t);
+  const queue = createHumanAcquisitionQueue(fixture.audit);
+  const csv = renderHumanAcquisitionTagProgressCsv(queue);
+  const lines = csv.trimEnd().split("\\r\\n");
+  assert.equal(lines.length, 98);
+  assert.match(lines[0], /^baseLanguage,languageTag,status,familySlotCount,/u);
+  assert.match(csv, /en,en,not-received,2,0,0,/u);
+  assert.equal(csv.includes("documentId"), false);
+  assert.equal(csv.includes("sourceId"), false);
+  assert.equal(csv.includes("sha256"), false);
+});
+
+test("DATA-150 rejects a duplicate or missing tag/family slot before reporting progress", async t => {
+  const fixture = await createEmptyQueueFixture(t);
+  const slots = [...fixture.audit.slots];
+  slots[1] = { ...slots[0] };
+  assert.throws(
+    () => createHumanAcquisitionQueue({ ...fixture.audit, slots }),
+    /duplica una combinación tag\\/familia/u
+  );
 });
 
 test("DATA-149 refuses incomplete or altered target inventories", () => {

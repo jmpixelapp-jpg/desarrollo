@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.10
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.11
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
@@ -127,7 +127,7 @@ La integración de regresión `tests/runtime-97-public-api-integration.test.mjs`
 
 ## Puntuación candidata por locale — actualización RUNTIME-30
 
-El runtime ahora ejecuta `analyzeLanguagePunctuation` en cada bloque terminal. Hay políticas candidatas explícitas para las 30 lenguas base, con clases de terminación, interrogación, exclamación, delimitadores, separadores de cláusula y algunas señales de pausa/abreviatura. La salida conserva el texto y aporta spans UTF-16 absolutos por señal.
+El runtime ahora ejecuta `analyzeLanguagePunctuation` en cada bloque terminal. Hay políticas candidatas explícitas para las 30 lenguas base, con clases de terminación, interrogación, exclamación, delimitadores, separadores de cláusula y algunas señales de pausa/abreviatura. La salida conserva el texto y aporta spans UTF-16 absolutos por señal. También audita de forma conservadora el balance de pares direccionales de delimitadores declarados por cada política; publica aperturas/cierres sin pareja y sus offsets UTF-16. El runtime propaga `unbalanced-punctuation-delimiters:<blockId>` cuando el bloque no está equilibrado. No adivina comillas simétricas, no interpreta el significado de las citas y no implementa UAX #9.
 
 No es un formateador ni un parser completo de oraciones. Las señales son reglas internas candidatas, no normas certificadas; requieren revisión por idioma y variante, sobre todo donde una grafía se usa con funciones distintas o la puntuación depende del registro. La segmentación de oraciones ahora usa el motor propio de límites candidatos; no es un parser completo ni una norma lingüística certificada.
 
@@ -560,3 +560,10 @@ El runtime público **0.6.8** y el perfil declarativo **1.3.0** exponen la misma
 ## RUNTIME-30 0.6.10 — conectores léxicos ortográficos más conservadores
 
 La API pública aplica el mismo criterio actualizado del segmentador: los conectores internos de palabra admitidos son apóstrofos y los tres guiones ortográficos definidos por el motor. Las rayas U+2012/U+2013 y el guion bajo U+005F quedan como separadores de puntuación, no como parte de una palabra. La prueba de segmentación recorre las 26 bases con espacios; el documento mantiene su grafía original, spans UTF-16 contiguos y reconstrucción exacta.
+
+
+## RUNTIME-30 0.6.11 — auditoría estructural de delimitadores por locale
+
+La API de puntuación expone `delimiterAudit` (schema 1.1.0, política 0.2.7): cantidad de tipos de pares admitidos por la política, pares coincidentes, aperturas sin cierre, cierres sin apertura y `balanced`. El mapeo es propio y solo se activa cuando el locale declara ambos extremos; incluye `¿…?` y `¡…!` donde corresponda. U+2019 se ignora como cierre cuando funciona como apóstrofo ortográfico (por ejemplo, en francés).
+
+La integración pública ejecuta un caso equilibrado y otro desequilibrado para cada una de las 30 lenguas base. Las pruebas verifican offsets absolutos y la advertencia por bloque; no modifican el texto ni convierten una advertencia estructural en un error de segmentación. Esta función no es análisis gramatical ni resolución bidi visual.

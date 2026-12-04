@@ -28,7 +28,7 @@ import {
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.10" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.11" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -88,6 +88,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly byteUtf16OffsetMap: "implemented";
   readonly writingSystemProfile: "implemented-generic";
   readonly punctuationRules: "implemented-candidate-rules";
+  readonly pairedDelimiterAudit: "implemented-policy-declared-pairs";
   readonly bidiControlAudit: "implemented-structural-only";
   readonly graphemeSegmentation: "project-owned-uax29-unicode-18.0.0";
   readonly wordSegmentation: "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi";
@@ -231,6 +232,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   byteUtf16OffsetMap: "implemented",
   writingSystemProfile: "implemented-generic",
   punctuationRules: "implemented-candidate-rules",
+  pairedDelimiterAudit: "implemented-policy-declared-pairs",
   bidiControlAudit: "implemented-structural-only",
   graphemeSegmentation: "project-owned-uax29-unicode-18.0.0",
   wordSegmentation: "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi",
@@ -253,6 +255,7 @@ const LIMITATIONS = Object.freeze([
   "Los grafemas usan UAX #29 propio con tablas Unicode 18.0.0; un léxico propio con revisión nativa puede usarse opcionalmente en cualquiera de las 30 lenguas, con idioma y variante exactos.",
   "En chino, japonés y tailandés la coincidencia máxima resuelve texto sin espacios; en vietnamita el léxico puede unir términos multisilábicos con espacios internos. En las demás lenguas solo se clasifican tokens ortográficos completos, no fragmentos de palabras. Sin léxico aprobado se conserva el motor base; vietnamita divide por espacios ortográficos, que no siempre representan palabras léxicas compuestas. No se infieren morfología, clíticos ni lemas.",
   "El perfil de escritura usa propiedades Unicode genéricas; una escritura inesperada se informa como mezcla y no cambia la identidad lingüística declarada.",
+  "La auditoría de pares de puntuación solo evalúa pares direccionales declarados por la política; no resuelve comillas simétricas ni sustituye UAX #9.",
   "La auditoría bidi es estructural y no implementa UAX #9 ni reordena visualmente el texto.",
   "El perfil opcional de n-gramas solo aporta log-verosimilitudes ortográficas privadas por bloque; exige JSON canónico y SHA-256 válidos, nunca asigna idioma ni reemplaza validación gold independiente.",
   "No se ejecutan análisis morfológico, sintáctico, semántico, literario, traducción ni transliteración."
@@ -658,6 +661,8 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     });
     if (punctuation.status !== "complete") {
       warnings.add("punctuation-analysis-unavailable:" + node.id + ":" + punctuation.error.code);
+    } else if (!punctuation.delimiterAudit.balanced) {
+      warnings.add("unbalanced-punctuation-delimiters:" + node.id);
     }
     punctuationProfiles.push(Object.freeze({
       nodeId: node.id,

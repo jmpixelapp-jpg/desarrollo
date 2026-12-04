@@ -121,3 +121,50 @@ for (const sample of samples) {
     assert.equal(sentence.segments[0].endUtf16, text.length);
   });
 }
+
+
+test("RUNTIME-30 exposes paired-delimiter balance and block warnings for all 30 base languages", () => {
+  for (const sample of samples) {
+    const policy = policies.get(sample.tag);
+    assert.ok(policy, sample.tag + ": punctuation policy");
+    const opening = policy.openingDelimiters[0];
+    const closing = policy.closingDelimiters[0];
+    assert.ok(opening && closing, sample.tag + ": delimiter pair");
+
+    const balancedText = opening + sample.text + closing;
+    const balanced = processLanguageDocument({
+      projectId: "runtime-30-delimiter-audit",
+      documentId: "balanced-" + sample.tag,
+      revision: 1,
+      fileName: "balanced.txt",
+      bytes: new TextEncoder().encode(balancedText),
+      languageTag: sample.tag
+    });
+    assert.equal(balanced.status, expectedDocumentStatus(sample.tag), sample.tag);
+    assert.equal(balanced.source.reconstructionExact, true, sample.tag);
+    const balancedProfile = balanced.punctuationProfiles[0];
+    assert.ok(balancedProfile, sample.tag + ": punctuation profile");
+    assert.equal(balancedProfile.analysis.delimiterAudit.balanced, true, sample.tag);
+    assert.equal(balancedProfile.analysis.delimiterAudit.matchedPairCount, 1, sample.tag);
+    assert.equal(balanced.warnings.includes("unbalanced-punctuation-delimiters:" + balancedProfile.nodeId), false,
+      sample.tag + ": no warning for balanced pair");
+
+    const unbalancedText = opening + sample.text;
+    const unbalanced = processLanguageDocument({
+      projectId: "runtime-30-delimiter-audit",
+      documentId: "unbalanced-" + sample.tag,
+      revision: 1,
+      fileName: "unbalanced.txt",
+      bytes: new TextEncoder().encode(unbalancedText),
+      languageTag: sample.tag
+    });
+    assert.equal(unbalanced.status, expectedDocumentStatus(sample.tag), sample.tag);
+    assert.equal(unbalanced.source.reconstructionExact, true, sample.tag);
+    const unbalancedProfile = unbalanced.punctuationProfiles[0];
+    assert.ok(unbalancedProfile, sample.tag + ": punctuation profile");
+    assert.equal(unbalancedProfile.analysis.delimiterAudit.balanced, false, sample.tag);
+    assert.equal(unbalancedProfile.analysis.delimiterAudit.unmatchedOpeningDelimiters.length, 1, sample.tag);
+    assert.ok(unbalanced.warnings.includes("unbalanced-punctuation-delimiters:" + unbalancedProfile.nodeId),
+      sample.tag + ": runtime block warning");
+  }
+});

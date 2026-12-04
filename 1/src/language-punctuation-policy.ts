@@ -7,7 +7,8 @@ import { foldUnicodeCase } from "./unicode-case-fold.js";
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 
-export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.6" as const;
+export const LANGUAGE_PUNCTUATION_ANALYSIS_SCHEMA_VERSION = "1.1.0" as const;
+export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.7" as const;
 export const MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS = 1024 * 1024;
 export const MAX_LANGUAGE_PUNCTUATION_SIGNALS = 50_000;
 
@@ -42,8 +43,21 @@ export interface LanguagePunctuationAnalysisInput {
   readonly languageTag: string;
   readonly limits?: { readonly maxTextUnits?: number; readonly maxSignals?: number };
 }
+export interface LanguagePunctuationDelimiterSpan {
+  readonly text: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+}
+export interface LanguagePunctuationDelimiterAudit {
+  readonly supportedPairTypes: number;
+  readonly matchedPairCount: number;
+  readonly unmatchedOpeningDelimiters: readonly LanguagePunctuationDelimiterSpan[];
+  readonly unmatchedClosingDelimiters: readonly LanguagePunctuationDelimiterSpan[];
+  readonly balanced: boolean;
+}
+
 export interface LanguagePunctuationAnalysisComplete {
-  readonly schemaVersion: "1.0.0";
+  readonly schemaVersion: typeof LANGUAGE_PUNCTUATION_ANALYSIS_SCHEMA_VERSION;
   readonly policyVersion: typeof LANGUAGE_PUNCTUATION_POLICY_VERSION;
   readonly operation: "analyze-language-punctuation";
   readonly status: "complete";
@@ -67,10 +81,11 @@ export interface LanguagePunctuationAnalysisComplete {
   readonly regionalVariantRulesApplied: boolean;
   readonly signals: readonly LanguagePunctuationSignal[];
   readonly counts: Readonly<Record<LanguagePunctuationSignalKind, number>>;
+  readonly delimiterAudit: LanguagePunctuationDelimiterAudit;
   readonly limitations: readonly string[];
 }
 export interface LanguagePunctuationAnalysisFailure {
-  readonly schemaVersion: "1.0.0";
+  readonly schemaVersion: typeof LANGUAGE_PUNCTUATION_ANALYSIS_SCHEMA_VERSION;
   readonly policyVersion: typeof LANGUAGE_PUNCTUATION_POLICY_VERSION;
   readonly operation: "analyze-language-punctuation";
   readonly status: "rejected";
@@ -101,6 +116,13 @@ const COMMON_OPEN = ["(", "[", "{", "«", "“", "‘"];
 const COMMON_CLOSE = [")", "]", "}", "»", "”", "’"];
 /** Straight quotation marks recognized only as suffixes after sentence terminals. */
 export const SENTENCE_BOUNDARY_QUOTE_CLOSERS: readonly string[] = Object.freeze(["\u0022", "\u0027"]);
+const DECLARED_PAIRED_DELIMITERS = Object.freeze([
+  ["(", ")"], ["[", "]"], ["{", "}"],
+  ["«", "»"], ["“", "”"], ["‘", "’"],
+  ["（", "）"], ["【", "】"], ["《", "》"],
+  ["「", "」"], ["『", "』"], ["〈", "〉"],
+  ["¿", "?"], ["¡", "!"]
+] as const);
 const COMMON_END = [".", "!", "?", "…", "‼", "⁇", "⁈", "⁉"];
 const COMMON_CLAUSE = [",", ";", ":"];
 const COMMON_EXCLAMATION = ["!"];
@@ -325,6 +347,7 @@ const LIMITATIONS = Object.freeze([
   "Una señal de terminación es evidencia de puntuación, no una decisión completa de límite de oración.",
   "Los separadores numéricos se clasifican como candidatos por locale y contexto de dígitos; no se analiza el valor ni su semántica.",
   "No se reescribe, normaliza, inserta ni elimina ningún signo del texto original.",
+  "La auditoría de delimitadores solo empareja pares direccionales declarados por la política; no resuelve comillas simétricas, citas ambiguas ni el algoritmo bidi visual completo.",
   "La política no cubre toda la puntuación histórica, tipográfica, literaria ni especializada de cada lengua.",
   "La equivalencia canónica de abreviaturas usa una búsqueda acotada a 64 unidades UTF-16 y solo se activa ante marcas combinantes; no implica cobertura exhaustiva de abreviaturas.",
   "Seis variantes regionales tienen candidatos propios para separadores numéricos; no se han validado por hablantes nativos ni cubren las 97 variantes."
@@ -345,8 +368,9 @@ const onlyKeys = (value: Record<string, unknown>, allowed: readonly string[]): b
   Object.keys(value).every((key) => allowed.includes(key));
 
 function fail(code: string, message: string, offsetUtf16?: number): LanguagePunctuationAnalysisFailure {
+  const delimiterAudit = auditPairedDelimiters(text, startUtf16, signals, selected);
   return Object.freeze({
-    schemaVersion: "1.0.0",
+    schemaVersion: LANGUAGE_PUNCTUATION_ANALYSIS_SCHEMA_VERSION,
     policyVersion: LANGUAGE_PUNCTUATION_POLICY_VERSION,
     operation: "analyze-language-punctuation",
     status: "rejected",
@@ -538,6 +562,74 @@ function sentenceBoundaryAllowed(
   return selected.sentenceBoundaryWithoutWhitespace;
 }
 
+function auditPairedDelimiters(
+  text: string,
+  startUtf16: number,
+  signals: readonly LanguagePunctuationSignal[],
+  selected: LanguagePunctuationPolicy
+): LanguagePunctuationDelimiterAudit {
+  const pairs = DECLARED_PAIRED_DELIMITERS.filter(([opening, closing]) =>
+    selected.openingDelimiters.includes(opening) &&
+    (selected.closingDelimiters.includes(closing) ||
+      (opening === "¿" && selected.questionMarks.includes(closing)) ||
+      (opening === "¡" && selected.exclamationMarks.includes(closing)))
+  );
+  const expectedCloseByOpen = new Map<string, string>(pairs);
+  const expectedOpenByClose = new Map<string, string>(pairs.map(([opening, closing]) => [closing, opening]));
+  const stack: Array<{ readonly expectedClose: string; readonly opening: LanguagePunctuationDelimiterSpan }> = [];
+  const unmatchedClosing: LanguagePunctuationDelimiterSpan[] = [];
+  let matchedPairCount = 0;
+
+  const span = (signal: LanguagePunctuationSignal): LanguagePunctuationDelimiterSpan =>
+    Object.freeze({ text: signal.text, startUtf16: signal.startUtf16, endUtf16: signal.endUtf16 });
+  const isWordCodePoint = (value: string): boolean =>
+    value.length > 0 && /^[\\p{Letter}\\p{Mark}\\p{Number}]$/u.test(value);
+
+  for (const signal of signals) {
+    const expectedClose = expectedCloseByOpen.get(signal.text);
+    if (signal.kind === "opening-delimiter" && expectedClose !== undefined) {
+      stack.push({ expectedClose, opening: span(signal) });
+      continue;
+    }
+
+    const expectedOpen = expectedOpenByClose.get(signal.text);
+    if (expectedOpen === undefined) continue;
+    const top = stack[stack.length - 1];
+
+    // U+2019 is also an orthographic apostrophe in several languages.
+    // Do not treat it as a quote closer inside a word or after a word unless
+    // a single curly quote is currently open.
+    if (signal.text === "’") {
+      const localOffset = signal.startUtf16 - startUtf16;
+      const previous = localOffset > 0
+        ? text.slice(previousCodePointStart(text, localOffset), localOffset)
+        : "";
+      const nextOffset = localOffset + signal.text.length;
+      const next = nextOffset < text.length ? codePointAt(text, nextOffset) : "";
+      if ((isWordCodePoint(previous) && isWordCodePoint(next)) ||
+          (isWordCodePoint(previous) && top?.expectedClose !== "’")) continue;
+    }
+
+    if (top?.expectedClose === signal.text) {
+      stack.pop();
+      matchedPairCount++;
+    } else if (signal.kind === "closing-delimiter") {
+      unmatchedClosing.push(span(signal));
+    }
+    // Bare ? and ! are terminals, not unmatched closers. They close inverted
+    // Spanish/Portuguese openers only when that opener is the current stack top.
+  }
+
+  const unmatchedOpenings = stack.map(item => item.opening);
+  return Object.freeze({
+    supportedPairTypes: pairs.length,
+    matchedPairCount,
+    unmatchedOpeningDelimiters: Object.freeze(unmatchedOpenings),
+    unmatchedClosingDelimiters: Object.freeze(unmatchedClosing),
+    balanced: unmatchedOpenings.length === 0 && unmatchedClosing.length === 0
+  });
+}
+
 /** Analyzes locale-bound punctuation candidates without modifying the source. */
 function analyzeLanguagePunctuationUnchecked(input: unknown): LanguagePunctuationAnalysisResult {
   if (!isRecord(input) || !onlyKeys(input, [
@@ -605,7 +697,7 @@ function analyzeLanguagePunctuationUnchecked(input: unknown): LanguagePunctuatio
     offset += char.length;
   }
   return Object.freeze({
-    schemaVersion: "1.0.0",
+    schemaVersion: LANGUAGE_PUNCTUATION_ANALYSIS_SCHEMA_VERSION,
     policyVersion: LANGUAGE_PUNCTUATION_POLICY_VERSION,
     operation: "analyze-language-punctuation",
     status: "complete",
@@ -624,6 +716,7 @@ function analyzeLanguagePunctuationUnchecked(input: unknown): LanguagePunctuatio
     regionalVariantRulesApplied: variantSpecific !== undefined,
     signals: Object.freeze(signals),
     counts: Object.freeze(counts),
+    delimiterAudit,
     limitations: LIMITATIONS
   });
 }

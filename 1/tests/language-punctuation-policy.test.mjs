@@ -548,3 +548,67 @@ test("el analizador de puntuación contiene getters y proxies hostiles", () => {
   assert.equal(proxyResult.status, "rejected");
   assert.equal(proxyResult.error.code, "invalid-input");
 });
+
+
+test("audits declared paired delimiters for all 30 base-language policies", () => {
+  assert.equal(LANGUAGE_PUNCTUATION_POLICIES.length, 30);
+  for (const policy of LANGUAGE_PUNCTUATION_POLICIES) {
+    const opening = policy.openingDelimiters[0];
+    const closing = policy.closingDelimiters[0];
+    assert.ok(opening && closing, policy.baseLanguage + ": declared pair");
+    const startUtf16 = 73;
+    const text = "Before " + opening + "inside" + closing + " after.";
+    const result = analyze(policy.baseLanguage, text, startUtf16);
+    assert.equal(result.status, "complete", policy.baseLanguage);
+    assert.equal(result.schemaVersion, "1.1.0", policy.baseLanguage);
+    assert.equal(result.policyVersion, "0.2.7", policy.baseLanguage);
+    assert.ok(result.delimiterAudit.supportedPairTypes > 0, policy.baseLanguage);
+    assert.equal(result.delimiterAudit.balanced, true, policy.baseLanguage);
+    assert.equal(result.delimiterAudit.matchedPairCount, 1, policy.baseLanguage);
+    assert.equal(result.delimiterAudit.unmatchedOpeningDelimiters.length, 0, policy.baseLanguage);
+    assert.equal(result.delimiterAudit.unmatchedClosingDelimiters.length, 0, policy.baseLanguage);
+    for (const signal of result.signals) {
+      assert.equal(signal.text, text.slice(signal.startUtf16 - startUtf16, signal.endUtf16 - startUtf16),
+        policy.baseLanguage + ": exact source span");
+    }
+
+    const unbalancedText = "Before " + opening + "inside";
+    const unbalanced = analyze(policy.baseLanguage, unbalancedText, startUtf16);
+    assert.equal(unbalanced.status, "complete", policy.baseLanguage);
+    assert.equal(unbalanced.delimiterAudit.balanced, false, policy.baseLanguage);
+    assert.equal(unbalanced.delimiterAudit.unmatchedOpeningDelimiters.length, 1, policy.baseLanguage);
+    assert.equal(unbalanced.delimiterAudit.unmatchedClosingDelimiters.length, 0, policy.baseLanguage);
+    assert.equal(unbalanced.delimiterAudit.unmatchedOpeningDelimiters[0].text, opening, policy.baseLanguage);
+    assert.equal(unbalanced.delimiterAudit.unmatchedOpeningDelimiters[0].startUtf16,
+      startUtf16 + "Before ".length, policy.baseLanguage);
+  }
+});
+
+test("audits nested pairs, crossed delimiters and apostrophes without losing source spans", () => {
+  const nestedText = "Outer «inner “quoted” text» end.";
+  const nested = analyze("en", nestedText, 41);
+  assert.equal(nested.status, "complete");
+  assert.equal(nested.delimiterAudit.balanced, true);
+  assert.equal(nested.delimiterAudit.matchedPairCount, 2);
+
+  const mismatchedText = "([)]";
+  const mismatched = analyze("en", mismatchedText, 90);
+  assert.equal(mismatched.status, "complete");
+  assert.equal(mismatched.delimiterAudit.balanced, false);
+  assert.equal(mismatched.delimiterAudit.matchedPairCount, 1);
+  assert.equal(mismatched.delimiterAudit.unmatchedClosingDelimiters.length, 1);
+  assert.equal(mismatched.delimiterAudit.unmatchedOpeningDelimiters.length, 1);
+  assert.equal(mismatched.delimiterAudit.unmatchedClosingDelimiters[0].startUtf16, 92);
+  assert.equal(mismatched.delimiterAudit.unmatchedOpeningDelimiters[0].startUtf16, 90);
+
+  for (const sample of [
+    { tag: "fr", text: "L’homme garde le carnet." },
+    { tag: "fr", text: "“L’homme garde le carnet.”" },
+    { tag: "es", text: "¿Vienes? ¡Sí!" },
+    { tag: "ar", text: "النص (بين قوسين) ثم انتهى." }
+  ]) {
+    const result = analyze(sample.tag, sample.text, 113);
+    assert.equal(result.status, "complete", sample.tag);
+    assert.equal(result.delimiterAudit.balanced, true, sample.tag);
+  }
+});

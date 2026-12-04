@@ -10,7 +10,7 @@ import { LANGUAGE_CATALOG } from '../dist/language-catalog.js';
 
 test('publica un perfil versionado por cada uno de los 30 idiomas base', () => {
   const profiles = listLanguageRuntimeProfiles();
-  assert.equal(LANGUAGE_RUNTIME_PROFILE_VERSION, '1.3.0');
+  assert.equal(LANGUAGE_RUNTIME_PROFILE_VERSION, '1.3.1');
   assert.equal(LANGUAGE_RUNTIME_PROFILE_EXPECTED_COUNT, 30);
   assert.equal(profiles.length, 30);
   assert.equal(new Set(profiles.map((profile) => profile.baseLanguage)).size, 30);
@@ -89,13 +89,31 @@ test('marca el requisito de orden lógico bidi para idiomas RTL', () => {
 });
 
 
-test('puntuación se preserva sin reescritura por locale', () => {
+test('puntuación se preserva y declara solo los seis overrides regionales candidatos', () => {
+  const expectedVariantTags = {
+    de: ['de-CH', 'de-AT'],
+    es: ['es-419'],
+    fr: ['fr-CA'],
+    it: ['it-CH'],
+    pt: ['pt-PT']
+  };
+  let explicitVariantCount = 0;
   for (const profile of listLanguageRuntimeProfiles()) {
+    const expected = expectedVariantTags[profile.baseLanguage] ?? [];
     assert.equal(profile.punctuation.state, 'candidate-rules-preserve-source');
     assert.equal(profile.punctuation.sourceMutation, 'never');
-    assert.equal(profile.punctuation.localeRules, 'base-language-candidate-rules');
+    assert.deepEqual(profile.punctuation.variantSpecificCandidateTags, expected, profile.baseLanguage);
+    assert.equal(
+      profile.punctuation.localeRules,
+      expected.length > 0
+        ? 'base-language-plus-selected-variant-candidate-rules'
+        : 'base-language-candidate-rules',
+      profile.baseLanguage
+    );
     assert.equal(profile.punctuation.normalization, 'no-substitution');
+    explicitVariantCount += profile.punctuation.variantSpecificCandidateTags.length;
   }
+  assert.equal(explicitVariantCount, 6);
 });
 
 
@@ -139,6 +157,7 @@ test('perfiles y estructuras anidadas son inmutables', () => {
     assert.ok(Object.isFrozen(profile.segmentation));
     assert.ok(Object.isFrozen(profile.segmentation.requiredValidation));
     assert.ok(Object.isFrozen(profile.punctuation));
+    assert.ok(Object.isFrozen(profile.punctuation.variantSpecificCandidateTags));
     assert.ok(Object.isFrozen(profile.transliteration));
     assert.ok(Object.isFrozen(profile.typography));
     assert.ok(Object.isFrozen(profile.resources));

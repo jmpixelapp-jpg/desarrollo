@@ -119,7 +119,7 @@ test("rejects overlapping sentence evidence before assigning character mentions"
   const signalReport = analyzeNarrativeSignals({ requestId: "overlap", snapshot });
   const first = signalReport.sentences[0];
   const second = signalReport.sentences[1];
-  if (!first || !second) return;
+  assert.ok(first && second, "el fixture debe producir al menos dos oraciones");
   const overlapping = {
     ...signalReport,
     sentences: signalReport.sentences.map(sentence => sentence.index === second.index

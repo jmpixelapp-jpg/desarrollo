@@ -3258,3 +3258,7 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [ ] Cuando se abra la Fase 3, ejecutar interpretación reproducible sobre los escritos persistidos y reportar resultados reales por idioma, no solo tests o módulos.
 
 **Restricción vigente:** la Fase 2 cuenta con 3.076 escritos originales asistidos por IA según inventario, pero estos no son datos humanos ni gold y no sustituyen la puerta de Fase 1. La existencia de código en 3/ no autoriza a declarar las fases previas cerradas.
+
+
+- [x] Recuperar type-check global de Área 3 tras corregir TS2322 de dimensiones de revisión en el módulo de análisis léxico contextual; workflow #47448664442 SUCCESS, 2.679/2.679.
+- [ ] No ampliar Fase 3 hasta que Fase 1 esté cerrada según la prioridad maestra; la puerta de datos propios permanece 0/30 READY_OFFLINE.

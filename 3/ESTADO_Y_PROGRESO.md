@@ -1947,3 +1947,13 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - **Validación:** primer type-check falló por un error de tipo al resolver personaje de una relación; corregido en `297ce9c8831517abd66281bd9601d9a89165f74f`. CI posterior aún pendiente de resultado. Consultar la ejecución vinculada al HEAD antes de marcar como aprobado.
 - **Próximos pasos:** (1) cerrar CI y suite completa; (2) conectar trayectorias con conocimiento/memoria; (3) enlazar consecuencias con causalidad interdocumental auditada; (4) mejorar continuidad referencial con candidatos no confirmados; (5) consolidar expedientes globales revisables por obra.
 - **Regla documental permanente:** cada avance debe quedar en bitácora, documentación funcional y este estado cuando corresponda; registrar commits, pruebas, CI exacto, limitaciones y siguientes pasos. Ver también la sección final de `INSTRUCCIONES_IA.md`.
+
+
+## 2026-12-04 — COMPRENSIÓN-30: conocimiento y memoria dentro de expedientes de acontecimiento
+
+- **Implementación en curso:** `narrative-event-interpretation-synthesis.ts` acepta `characterKnowledgeContext` y proyecta observaciones de conocimiento/memoria en el expediente de un acontecimiento únicamente si coinciden proyecto (validación del informe), documento, revisión y contención íntegra del span de evidencia.
+- **Trazabilidad:** conserva ID de entrada, dominio (knowledge/memory), grupo de continuidad, personaje acotado, item, timeline, orden editorial/cronológico, tipo anotado, estado de fuente y estado de secuencia. Conserva `sourceEventId` y `sourceRelation` como procedencia declarada, sin convertirlos en causalidad.
+- **Revisión:** las observaciones ambiguas y los empates de orden generan señales separadas. Se añaden contadores de expedientes con observaciones, ambigüedad y empate.
+- **Pruebas:** casos positivos para conocimiento/memoria y negativos para otra revisión/documento, además de aislamiento de proyecto; se verifica que sourceEventId no crea enlaces causales.
+- **Validación:** cambio nuevo; CI type-check/build/suite completa pendiente de ejecución y revisión.
+- **Límite:** evidencia contenida establece asociación de span, no que el conocimiento/memoria cause o explique el acontecimiento, ni que el personaje haya comprendido, aceptado o recordado realmente el contenido.

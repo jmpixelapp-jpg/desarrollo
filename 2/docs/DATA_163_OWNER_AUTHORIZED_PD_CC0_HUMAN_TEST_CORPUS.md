@@ -142,3 +142,12 @@ El auditor procesa los textos con el observador propio de Área 2. Comprueba int
 - El reporte representó 1/30 idiomas base y 1/97 tags; solo familia literaria (1), sin diálogo. `coverageStatus=incomplete` y `allBaseLanguagesRepresented=false`.
 - El texto fuente solo existió en el directorio privado temporal de GitHub Actions y el último paso lo eliminó. No se guardó el texto, HTML ni OCR en Git; el resumen de CI excluye contenido, nombres, URLs, IDs privados, hashes y rutas.
 - DATA-163 sigue siendo prueba auxiliar externa y no suma a DATA-30 ni a escritos propios, no entrenamiento, no gold, no producto/runtime y sin efectos en G-DATA-30/G-EXTRACT-30. COMPRENSIÓN-30 continúa bloqueada.
+
+
+## DATA-167 — diagnóstico de advertencias por capa sin exponer la fuente (4 de diciembre de 2026)
+
+- Se amplió `SourceSurfaceObservationResult` con `warningLayerCounts`, un desglose agregado por capa del observador. El auditor privado incorpora esos conteos y categorías estables, sin copiar el texto de las advertencias al informe.
+- Workflow de regresión y nueva adquisición privada: [47304809493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47304809493), **success**. Build, pruebas, adquisición, auditoría, publicación agregada y limpieza terminaron correctamente.
+- En el mismo documento tamil, las 33 advertencias se distribuyeron así: superficie 7; segmentación de grafemas 3; estructura 4; unidades de texto 5; límites de citas 4; secuencias numéricas 4; puntuación 3; marcas ortográficas índicas 3; marcas RTL 0. La suma concilia exactamente con `warningCount=33`.
+- Categorías textuales estables reconocidas: 7 advertencias base/candidatas y 26 advertencias de capas especializadas agrupadas como `other-layer-warning`; el segundo nivel de desglose identifica esas capas sin incluir mensajes o spans.
+- El informe conserva `languageFit=mixed`; el desglose permite priorizar investigación, pero no resuelve ni valida la mezcla. No cambia la clasificación del documento ni los gates.

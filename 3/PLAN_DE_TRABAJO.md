@@ -1,3 +1,10 @@
+## 2026-12-04 — precisión cronológica en trayectorias epistemológicas
+
+- Se detectó pérdida de precisión en los puntos de comparación: cada checkpoint conservaba el orden editorial del documento, pero omitía el orden cronológico dentro de ese documento.
+- Los checkpoints ahora exponen `chronologyOrder`, `leftChronologyOrder` y `rightChronologyOrder`, además de las evidencias e IDs de entrada que ya se conservaban.
+- Esto permite distinguir cambios sucesivos dentro de un mismo capítulo y rastrear el último estado anotado de cada personaje en el punto comparado. No se altera la regla que excluye empates y anotaciones ambiguas de comparaciones concluyentes.
+- Prueba específica y CI pendientes.
+
 ## 2026-12-04 — CI aprobada: preguntas ambiguas en auditoría de diálogo
 
 - Área 3 CI #47445180759 terminó `success` sobre el commit de implementación `f5a2bdd88c822f332bd9b7bc6973ba404ecb0960` y prueba `96e4f912111f2d9c09af240a0419bcc9a2d2959f`.

@@ -8,3 +8,8 @@ La familia `eojeol-candidate` se cuenta por documento y variante desde `textUnit
 Cuando la extracción de unidades queda parcial por agotamiento de presupuesto, tanto `text-unit` como `eojeol-candidate` se marcan parciales. Un cero en idiomas distintos de `ko` es una ausencia de esta clase específica, no un fallo ni una prueba de cobertura integral.
 
 La nueva familia no permite aprobar automáticamente una variante. Evidencia de origen, derechos, autoría humana, privacidad y revisión siguen siendo requisitos independientes. `gateEffect` permanece `none`.
+
+
+## Integridad de fechas de revisión — 2026-12-04
+
+El validador de `reviewedAt` ahora compara la fecha UTC declarada con su representación canónica, normalizando únicamente la precisión fraccionaria permitida (sin fracción, 1, 2 o 3 dígitos). Rechaza fechas de calendario imposibles que `Date.parse` podría normalizar, como el 31 de febrero, el 31 de abril o el mes 13. Las regresiones cubren fechas imposibles y las tres formas de precisión válida. La fecha válida sigue siendo una declaración del aportante; esta comprobación no autentica revisores ni evidencia de derechos.

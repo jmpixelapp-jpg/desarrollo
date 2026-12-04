@@ -895,7 +895,7 @@ test("RUNTIME-30 tokeniza dígitos decimales Unicode y no confunde Nl/No en las 
   ];
   for (const [index, sample] of samples.entries()) {
     const decimal = decimalRuns[index % decimalRuns.length];
-    const text = decimal + " Ⅳ ² ½ ①";
+    const text = sample.text + " " + decimal + " Ⅳ ² ½ ①";
     const result = run({ ...sample, text });
     assert.equal(
       result.status,

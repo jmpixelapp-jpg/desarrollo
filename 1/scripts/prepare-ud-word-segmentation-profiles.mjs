@@ -223,10 +223,11 @@ async function* sentenceStream(filePath) {
 function sourceTrainingError(source, error) {
   const code = typeof error?.code === "string" ? error.code : "invalid-conllu";
   const line = Number.isSafeInteger(error?.lineNumber) ? " línea " + error.lineNumber : "";
+  const detail = typeof error?.formProblem === "string" ? " forma=" + error.formProblem : "";
   return fail(
     "ud-train-source-invalid",
     "La fuente " + source.sourceId + " (" + source.trainFile + ") no superó el preflight:" +
-      line + " [" + code + "]. No se escribieron perfiles."
+      line + " [" + code + detail + "]. No se escribieron perfiles."
   );
 }
 

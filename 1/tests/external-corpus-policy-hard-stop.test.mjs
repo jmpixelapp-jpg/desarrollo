@@ -125,6 +125,7 @@ test("legacy external corpus CLI entrypoints call the central policy assertion",
   const scripts = [
     "../scripts/acquire-tatoeba-corpus.mjs",
     "../scripts/acquire-cc0-test-corpus.mjs",
+    "../scripts/acquire-cldr-reference-data.mjs",
     "../scripts/prepare-private-external-training-data.mjs",
     "../scripts/train-character-ngram-profiles.mjs",
     "../scripts/import-common-voice-transcripts.mjs",
@@ -206,4 +207,19 @@ test("Area 1 index, directive and owner acquisition plan cannot reactivate super
   assert.match(directive, /Las órdenes de adquirir Tatoeba\/Common Voice\/UD, guardar corpus, ejecutar DATA-179 o entrenar perfiles ya no están vigentes/iu);
   assert.match(acquisitionPlan, /ADENDA DE CORPUS EXTERNOS REVOCADA — 2026-12-03/u);
   assert.match(acquisitionPlan, /Adenda histórica del propietario — REVOCADA el 2026-12-03/u);
+});
+
+
+test("CLDR reference snapshot verification is offline and direct acquisition is blocked", async () => {
+  const verifier = await read("../scripts/acquire-cldr-reference-data.mjs");
+  const area1 = JSON.parse(await read("../package.json"));
+  const guardPosition = verifier.indexOf("assertExternalCorpusOperationDisabled(\"acquire-cldr-reference-data.mjs\")");
+  const manifestPosition = verifier.indexOf("const manifest = JSON.parse");
+  assert.ok(guardPosition >= 0, "la CLI debe aplicar la política de referencia-only");
+  assert.ok(guardPosition < manifestPosition, "el bloqueo debe ocurrir antes de leer o adquirir recursos");
+  assert.match(verifier, /args\.length !== 1 \|\| args\[0\] !== "--check"/u);
+  assert.doesNotMatch(verifier, /\bfetch\s*\(/u, "el verificador no puede abrir conexiones externas");
+  assert.doesNotMatch(verifier, /\b(?:mkdir|rename|rm|writeFile)\s*\(/u, "el verificador no puede persistir material externo");
+  assert.match(area1.scripts["acquire:cldr-reference"], /external-corpus-policy-block\.mjs/u);
+  assert.match(area1.scripts["verify:cldr-reference"], /--check/u);
 });

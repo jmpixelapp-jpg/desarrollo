@@ -1,6 +1,6 @@
 # Desarrollo — Motor Literario y creador de mundos
 
-**Entrega objetivo:** 3 de diciembre de 2026.
+**Corte de estado:** 4 de diciembre de 2026. La fecha objetivo histórica del 3 de diciembre ya venció; no se declara el producto terminado.
 
 ## Permiso vigente para material externo
 
@@ -14,14 +14,22 @@ Documentación prevalente: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Ins
 
 El orden solicitado por el propietario es:
 1. **Carpeta 1:** conseguir que los 30 idiomas funcionen realmente en el runtime.
-2. **Carpeta 2:** adquirir, preparar y almacenar datos de escritos en esos 30 idiomas, con procedencia y permisos verificables.
+2. **Carpeta 2:** crear y preparar recursos originales de escritos en esos 30 idiomas, con procedencia, revisión y trazabilidad verificables; cualquier consulta externa permanece fuera de los datasets del producto.
 3. **Carpeta 3:** comprender lingüística y narrativamente esos escritos en los 30 idiomas.
 
 La especificación vigente y la lista inmutable están en [ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
-## Estado inicial verificable
+## Estado actual verificable — 4 de diciembre de 2026
 
-[Consultar estado de las tres fases](ESTADO_INICIAL_FASES_30_IDIOMAS.md). Línea base: RUNTIME-30 0/30; DATA-30 0/30; COMPRENSIÓN-30 0/30. Los recursos presentes 30/30 y los 90 borradores sintéticos no se confunden con esas puertas.
+El contador **0/30** de RUNTIME-30 es la aceptación lingüística integral pendiente, no ausencia de implementación. El estado se divide así:
+
+- **Runtime técnico:** rutas de prueba para las 30 bases y las 97 etiquetas de locale catalogadas; build y suite de Área 1 aprobados en [workflow #47276435671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276435671). Matriz Node.js 26 Linux/Windows/macOS: success. La validación no equivale a revisión lingüística gold.
+- **Integración:** los workflows [Cross-area #47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [Área 2-3 #47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451) pasaron en el HEAD observado `8d478a3d15e000c7de30bb1d745ee43c25b4bba0`.
+- **Aceptación lingüística integral:** RUNTIME-30 0/30 bases y 0/97 variantes; DATA-30 0/30; COMPRENSIÓN-30 0/30. No se promueve cobertura por catálogos, fixtures, borradores ni muestras sintéticas.
+- **Datos:** los recursos originales en borrador (incluidos los 90 ejemplos iniciales y el staging de puntuación) no son corpus humano ni gold y siguen pendientes de revisión. La política vigente no autoriza descargar, importar, usar como fixtures, entrenar con ni integrar corpus externos. Los materiales externos solo pueden consultarse lícitamente como referencia para desarrollo independiente.
+- **Brechas técnicas conocidas:** léxicos propios aprobados para zh/ja/th/vi; revisión nativa/gold por idioma/variante; detección calibrada; morfología/sintaxis y diálogo profundos; validación bidi visual y paridad de hosts.
+
+El estado detallado, los criterios y los pendientes están en [1/ESTADO_FASE_1_30_IDIOMAS.md](1/ESTADO_FASE_1_30_IDIOMAS.md) y [ESTADO_INICIAL_FASES_30_IDIOMAS.md](ESTADO_INICIAL_FASES_30_IDIOMAS.md).
 
 ## Carpetas y responsables
 

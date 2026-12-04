@@ -142,3 +142,14 @@ El workflow [#47292572340](https://github.com/jmpixelapp-jpg/desarrollo/actions/
 **Huecos finales observados:** `ru`, `nl`, `fa` y `ro` agotaron el timeout; `ur` continúa pendiente porque la fuente de transcripción localizada no declara licencia de reutilización. Los candidatos chino (`匆匆`), sueco (capítulo de *Jerusalem*, 1902), turco (página de *Mai ve Siyah*, 1897) e indonesio (*Student Hidjo*, edición en libro 1919) sí superaron descarga exacta, licencia API y observador real.
 
 No hay certificación de los derechos sustantivos de cada obra/edición ni revisión humana nativa. La cifra **25/30** se refiere exclusivamente al lote privado de prueba DATA-162: no cubre tags regionales, no convierte los textos en corpus propio/humano/gold, no altera G-DATA-30/G-EXTRACT-30 ni habilita COMPRENSIÓN-30.
+
+## DATA-166 — sustituciones breves de los cuatro endpoints con timeout
+
+Para reducir la carga de respuesta se sustituyeron los cuatro candidatos que agotaron timeout en el último lote. Los cambios se mantienen como candidatos, no como cobertura:
+
+- `ru`: «Воды глубокие» de Pushkin, poema de cuatro versos; primera publicación 1930 a partir del autógrafo; autor fallecido en 1837. [Página](https://ru.wikisource.org/wiki/Воды_глубокие_(Пушкин)).
+- `nl`: «Een liedje aan een jong student», en *De dichtwerken van P.A. de Génestet* (1877, Amsterdam, Gebroeders Kraay); De Génestet murió en 1861. [Página de edición](https://nl.wikisource.org/wiki/De_G%C3%A9nestet/Een_liedje_aan_een_jong_student), [KB](https://www.kb.nl/themas/nederlandse-poezie/dichters-uit-het-verleden/pa-de-genestet-1829-1861/pa-de-genestet-biografie).
+- `fa`: subpágina persa `منطق‌الطیر/فی نعت سیدالمرسلین`, dentro del testimonio de París de 1857; licencia de la API aún por comprobar. [Subpágina](https://fa.wikisource.org/wiki/منطق‌الطیر/فی_نعت_سیدالمرسلین).
+- `ro`: «Somnoroase păsărele», incluida por primera vez en *Poesii* (diciembre 1883; portada 1884), de Eminescu (1850–1889). [Texto](https://ro.wikisource.org/wiki/Somnoroase_păsărele...), [evidencia de la primera edición](https://agerpres.ro/documentare/2024/06/15/documentar-135-de-ani-de-la-moarte-a-poetului-national-al-romanilor-15-iunie--1313381).
+
+El objetivo de la siguiente ejecución es reintentar estos cuatro idiomas en el mismo pipeline DATA-162; solo se cuentan los que descarguen revisión exacta, pasen la licencia API y completen el observador.

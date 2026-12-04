@@ -52,7 +52,7 @@ export function segmentMultilingualSentenceUnits(snapshot:DocumentSnapshot):Mult
  };
  for(let i=0;i<text.length;){
   const ch=text[i]!;
-  if(ch==="\\\""){inSymmetricDoubleQuote=!inSymmetricDoubleQuote;i++;continue;}
+  if(ch==='"'){inSymmetricDoubleQuote=!inSymmetricDoubleQuote;i++;continue;}
   // Close an already-open pair before interpreting the same glyph as a
   // possible opener (e.g. German „...“ where “ is also an opener elsewhere).
   if(quoteStack.length>0&&ch===quoteStack[quoteStack.length-1]){quoteStack.pop();i++;continue;}

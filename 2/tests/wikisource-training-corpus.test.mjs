@@ -243,3 +243,29 @@ test("DATA-148 bloquea una licencia de transcripción ausente o no reconocida po
   );
   assert.equal(calls.length, 1);
 });
+
+test("DATA-148 reconoce CC BY-SA 3.0 y normaliza la URL relativa devuelta por MediaWiki", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-cc-by-sa-3-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await manifestFile(root, [pageSpec({
+    workLicense: "cc-by-sa-3.0",
+    workLicenseEvidenceUrl: "https://en.wikisource.org/wiki/A_sample_work"
+  })]);
+  const { fetchImpl } = createFetch({
+    metadataLicense: {
+      title: "Creative Commons Attribution-Share Alike 3.0",
+      url: "//creativecommons.org/licenses/by-sa/3.0/"
+    }
+  });
+  const report = await prepareWikisourceTrainingCorpus({
+    manifestPath, datasetVersion: "2026-12-03", outputRoot: join(root, "private"),
+    catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+  });
+  assert.equal(report.pagesPrepared, 1);
+  const path = join(root, "private", "wikimedia-wikisource", "2026-12-03", "prepared-training.jsonl");
+  const record = JSON.parse((await readFile(path, "utf8")).trim());
+  assert.equal(record.license, "cc-by-sa-3.0");
+  assert.equal(record.attributionRequired, true);
+  assert.equal(record.wikisource.workLicense, "cc-by-sa-3.0");
+  assert.equal(record.wikisource.platformLicenseUrl, "https://creativecommons.org/licenses/by-sa/3.0/");
+});

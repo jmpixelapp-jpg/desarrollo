@@ -85,7 +85,7 @@ export function auditNarrativeCrossDocumentIdentityReviews(input: {
    leftDocumentId:left.documentId,rightDocumentId:right.documentId,status:d.status,reviewerId:d.reviewerId,reviewReference:d.reviewReference,
    evidence:Object.freeze([d.leftEvidence,d.rightEvidence]) as readonly [TextEvidence,TextEvidence],reviewStatus:"human-review-declared" as const}));
  }
- links.sort((a,b)=>a.decisionId.localeCompare(b.decisionId));
+ links.sort((a,b)=>compareCanonicalIds(a.decisionId,b.decisionId));
  return Object.freeze({version:NARRATIVE_CROSS_DOCUMENT_IDENTITY_REVIEW_VERSION,projectId,links:Object.freeze(links),
   counts:Object.freeze({sameEntity:links.filter(x=>x.status==="same-entity").length,differentEntities:links.filter(x=>x.status==="different-entities").length,undetermined:links.filter(x=>x.status==="undetermined").length}),
   limitations:Object.freeze(["El módulo registra decisiones declaradas como humanas por el productor; no autentica al revisor ni genera decisiones.",
@@ -278,8 +278,8 @@ export function auditNarrativeCrossDocumentIdentityReviewConsensus(input: {
    });
   })
   .sort((a,b)=>
-   a.leftScopedCharacterId.localeCompare(b.leftScopedCharacterId)||
-   a.rightScopedCharacterId.localeCompare(b.rightScopedCharacterId)
+   compareCanonicalIds(a.leftScopedCharacterId,b.leftScopedCharacterId)||
+   compareCanonicalIds(a.rightScopedCharacterId,b.rightScopedCharacterId)
   );
 
  const countStatus=(status:NarrativeCrossDocumentIdentityConsensusStatus)=>pairs.filter(pair=>pair.status===status).length;

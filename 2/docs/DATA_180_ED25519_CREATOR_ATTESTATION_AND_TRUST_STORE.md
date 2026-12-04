@@ -47,6 +47,19 @@ El registro admite entradas de clave pública con `keyId`, `role=creator`, `algo
 
 El registro no incluye claves privadas. El responsable del proyecto debe incorporar las claves públicas solo tras comprobar por un canal independiente que la clave corresponde al creador interno indicado. No se confía automáticamente en una clave presentada por el mismo recurso que se intenta admitir.
 
+### Alta manual de una clave de creador
+
+En el equipo privado del autor, fuera del repositorio y del workspace, se puede crear un par Ed25519 con OpenSSL:
+
+```bash
+openssl genpkey -algorithm Ed25519 -out creator-ed25519-private.pem
+openssl pkey -in creator-ed25519-private.pem -pubout -out creator-ed25519-public.pem
+```
+
+La clave privada se conserva bajo control exclusivo del autor y nunca se envía al proyecto. El autor comparte únicamente la clave pública. El responsable comprueba la asociación con el creador mediante un canal independiente y añade al arreglo `keys` una entrada con `keyId`, `role=creator`, `algorithm=Ed25519`, `creatorReference`, `status=active`, `validFrom`, `validUntil` y `publicKeyPem`. La clave debe estar vigente en la fecha declarada y en el momento de auditoría; los IDs deben ser únicos.
+
+El trust store inicial vacío es deliberado: **hasta que el responsable inscriba una clave pública verificada, la recepción privada rechazará todas las declaraciones**, incluso si tienen una firma matemáticamente correcta. El alta no se hace automáticamente ni a partir de una clave enviada con el mismo manuscrito. El trust store debe tratarse como información de autoridad protegida localmente, con cambios limitados al responsable del proyecto.
+
 ## Firma local por el autor
 
 Primero, el autor prepara `resource.json` con los campos de la declaración y conserva su clave privada fuera del repositorio y del workspace. Luego ejecuta:
@@ -79,7 +92,9 @@ El estado emitido por la utilidad es `signature-created-not-verified`: la verifi
 
 También prueba la herramienta local de firma: la clave privada se usa solo localmente, la salida nueva verifica con la clave pública de prueba, no contiene el PEM privado y no sobrescribe un archivo existente.
 
-`2/tests/original-source-intake-workspace.test.mjs` prueba la verificación dentro del auditor y los bloqueos de firma alterada/no confiada. `2/tests/ingest-source-corpus-jsonl-cli.test.mjs` prueba que el comando de persistencia exige y verifica la firma antes de escribir el recurso.
+`2/tests/original-source-intake-workspace.test.mjs` prueba la verificación dentro del auditor y los bloqueos de firma alterada/no confiada. Incluye una prueba end-to-end que modifica los bytes del JSONL después de firmar: la auditoría detecta el SHA-256 distinto y bloquea el slot.
+
+`2/tests/ingest-source-corpus-jsonl-cli.test.mjs` prueba que el comando de persistencia exige y verifica la firma antes de escribir el recurso. En el corte actual hay 10 pruebas unitarias del módulo de atestación, 27 de workspace/intake y 10 de CLI de ingesta; el conjunto completo de Área 2 es más amplio.
 
 Todos los pares de claves de las pruebas son temporales y sintéticos; ninguna clave de autor real se ha creado, incorporado o inscrito.
 
@@ -95,10 +110,16 @@ Todos los pares de claves de las pruebas son temporales y sintéticos; ninguna c
 - `2/tests/original-source-intake-workspace.test.mjs`
 - `2/tests/ingest-source-corpus-jsonl-cli.test.mjs`
 
+## Validación y límites del corte
+
+El preflight y el importador verifican la firma antes y después de persistir, pero la validación CI del paquete DATA-180 todavía no se declara PASS. Hubo ejecuciones de integración canceladas por cambios concurrentes en `main`; debe confirmarse una ejecución completa con build, preparación, auditoría de los 194 slots y suite de Área 2. Durante la revisión de los primeros intentos se corrigió también la importación de `realpath` requerida por el cargador seguro del trust store. El defecto se corrigió en `5d5e8d90f89bbf51e83da134cfb30b5e91b1bd62`; la prueba de cambio de bytes del JSONL quedó en `14554c94594325c94040e032c59797903777c675`.
+
+El código no acredita que haya un corpus humano recibido. La matriz sigue teniendo que demostrar 30 idiomas base y 97 tags, cada uno con los dos tipos/familias de entrada correspondientes. El estado actual conocido es 0/194 slots humanos recibidos; las muestras sintéticas de tests no cuentan como escritos de DATA-30.
+
 ## Próximos pasos
 
-1. Confirmar CI para este cambio y corregir los defectos que aparezcan.
-2. El responsable del proyecto debe verificar la asociación del primer creador y añadir su clave pública al trust store privado.
-3. Recibir un primer escrito original firmado en un solo idioma/tag/familia y comprobar el circuito completo, sin promoverlo.
-4. Completar revisión independiente, derechos, privacidad y firmas de revisores antes de cualquier admisión.
-5. Mantener la cobertura 30/97 y las puertas DATA-30/EXTRACT-30 cerradas hasta contar con evidencia real suficiente.
+1. Confirmar CI sobre el último código consolidado y corregir cualquier fallo.
+2. El responsable del proyecto debe comprobar independientemente la asociación del primer creador e inscribir su clave pública en el trust store privado.
+3. Firmar un primer escrito original y probar un idioma/tag/familia de extremo a extremo, sin promoverlo.
+4. Completar dos revisiones independientes, adjudicación, derechos y privacidad antes de cualquier admisión.
+5. Repetir por los 97 tags y mantener las puertas DATA-30/EXTRACT-30 y COMPRENSIÓN-30 cerradas hasta contar con evidencia real suficiente.

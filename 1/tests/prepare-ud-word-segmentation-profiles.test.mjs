@@ -126,9 +126,9 @@ test("descarga solo train y prepara cinco perfiles privados con hashes de tokens
   const japaneseProfile = result.training.profiles.find(profile => profile.variantTag === "ja-JP");
   assert.equal(japaneseProfile.unavailableFormTokenCount, 1);
   assert.equal(japaneseProfile.unavailableSurfaceFormTokenCount, 1);
-  assert.equal(result.training.totalUnavailableSurfaceFormTokenCount, 0);
-  assert.equal(japaneseProfile.literalUnderscoreTokenCount, 1);
-  assert.equal(result.training.totalLiteralUnderscoreTokenCount, 1);
+  assert.equal(result.training.totalUnavailableSurfaceFormTokenCount, 1);
+  assert.equal(japaneseProfile.literalUnderscoreTokenCount, 0);
+  assert.equal(result.training.totalLiteralUnderscoreTokenCount, 0);
   assert.equal(calls.length, 5);
   assert.ok(calls.every(url => /-train\.conllu$/u.test(url)));
   assert.ok(calls.every(url => !/-dev\.conllu$|-test\.conllu$/u.test(url)));

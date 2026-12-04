@@ -168,7 +168,7 @@ test("resuelve FORM '_' como guion bajo literal cuando # text lo exige", () => {
   const result = parseConlluSentence([
     "# sent_id = literal-underscore",
     "# text = _ word",
-    token(1, "_", "SpaceAfter=No"),
+    token(1, "_"),
     token(2, "word")
   ]);
   assert.equal(result.reconstructionExact, true);

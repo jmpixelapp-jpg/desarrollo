@@ -16,6 +16,7 @@ import { segmentTextDocument } from "./structural-segmenter.js";
 import { buildCanonicalTextDocumentModel, type CanonicalTextDocumentModel } from "./canonical-document-model.js";
 import { profileUnicodeScriptAndDirection, type UnicodeScriptProfileResult } from "./unicode-script-profile.js";
 import { resolveLanguageRuntimeProfile, type LanguageRuntimeProfileResolution } from "./language-runtime-profile.js";
+import { LANGUAGE_CATALOG } from "./language-catalog.js";
 import { analyzeLanguagePunctuation, type LanguagePunctuationAnalysisResult } from "./language-punctuation-policy.js";
 import { collectLanguageEvidenceCandidatesWithScriptProfile, type LanguageEvidenceResult } from "./language-evidence-candidates.js";
 import { selectProvisionalLanguageCandidate, type LanguageCandidateSelectionResult } from "./language-candidate-selection.js";
@@ -792,6 +793,207 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
       "runtime-processing-failed",
       "El runtime no pudo leer o procesar de forma segura la entrada proporcionada.",
       "internal"
+    );
+  }
+}
+
+
+/**
+ * Bounded multi-document entry point for running the 30-language runtime in
+ * one ordered call. Each document is still validated and processed through
+ * processLanguageDocument; one bad document never prevents later documents
+ * from receiving an independent result.
+ */
+export const LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION = "1.0.0" as const;
+export const MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS = 30;
+
+export interface LanguageDocumentRuntimeBatchCounts {
+  readonly submittedDocuments: number;
+  readonly processedDocuments: number;
+  readonly completeDocuments: number;
+  readonly partialDocuments: number;
+  readonly rejectedDocuments: number;
+  readonly unavailableDocuments: number;
+}
+
+export interface LanguageDocumentRuntimeBatchCoverage {
+  /** Base-language tags whose documents returned a structured complete/partial result. */
+  readonly processedBaseLanguages: readonly string[];
+  readonly missingBaseLanguages: readonly string[];
+  readonly processedBaseLanguageCount: number;
+  readonly cataloguedBaseLanguageCount: number;
+  readonly allBaseLanguagesRepresented: boolean;
+}
+
+export interface LanguageDocumentRuntimeBatchItem {
+  readonly index: number;
+  readonly result: LanguageDocumentRuntimeResult;
+}
+
+export interface LanguageDocumentRuntimeBatchSuccess {
+  readonly schemaVersion: typeof LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION;
+  readonly engineVersion: typeof LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION;
+  readonly operation: "process-language-document-batch";
+  readonly status: "complete" | "partial";
+  readonly counts: LanguageDocumentRuntimeBatchCounts;
+  readonly coverage: LanguageDocumentRuntimeBatchCoverage;
+  readonly results: readonly LanguageDocumentRuntimeBatchItem[];
+  readonly limitations: readonly string[];
+}
+
+export interface LanguageDocumentRuntimeBatchFailure {
+  readonly schemaVersion: typeof LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION;
+  readonly engineVersion: typeof LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION;
+  readonly operation: "process-language-document-batch";
+  readonly status: "rejected";
+  readonly counts: LanguageDocumentRuntimeBatchCounts;
+  readonly coverage: LanguageDocumentRuntimeBatchCoverage;
+  readonly results: readonly [];
+  readonly error: {
+    readonly code: string;
+    readonly message: string;
+  };
+  readonly limitations: readonly string[];
+}
+
+export type LanguageDocumentRuntimeBatchResult =
+  | LanguageDocumentRuntimeBatchSuccess
+  | LanguageDocumentRuntimeBatchFailure;
+
+const LANGUAGE_DOCUMENT_RUNTIME_BATCH_LIMITATIONS = Object.freeze([
+  "Los documentos se procesan en orden y de forma secuencial para mantener límites de memoria y resultados deterministas.",
+  "La cobertura 30/30 significa que los 30 idiomas devolvieron un resultado estructurado; no equivale a aceptación lingüística nativa/gold.",
+  "El lote no detecta ni reasigna idiomas: cada documento conserva su locale explícito y sus límites de procesamiento.",
+  "Un documento parcial, rechazado o no disponible no invalida los resultados independientes de los demás documentos."
+]);
+
+function rejectedLanguageDocumentBatch(
+  code: string,
+  message: string,
+  submittedDocuments: number
+): LanguageDocumentRuntimeBatchFailure {
+  const missingBaseLanguages = Object.freeze(LANGUAGE_CATALOG.map(language => language.tag));
+  return Object.freeze({
+    schemaVersion: LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION,
+    engineVersion: LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
+    operation: "process-language-document-batch",
+    status: "rejected",
+    counts: Object.freeze({
+      submittedDocuments,
+      processedDocuments: 0,
+      completeDocuments: 0,
+      partialDocuments: 0,
+      rejectedDocuments: 0,
+      unavailableDocuments: 0
+    }),
+    coverage: Object.freeze({
+      processedBaseLanguages: Object.freeze([] as string[]),
+      missingBaseLanguages,
+      processedBaseLanguageCount: 0,
+      cataloguedBaseLanguageCount: LANGUAGE_CATALOG.length,
+      allBaseLanguagesRepresented: false
+    }),
+    results: Object.freeze([] as const),
+    error: Object.freeze({ code, message }),
+    limitations: LANGUAGE_DOCUMENT_RUNTIME_BATCH_LIMITATIONS
+  });
+}
+
+/**
+ * Executes up to one document per catalogued base language in a single call.
+ * Input order is preserved. The batch reports technical language coverage but
+ * deliberately does not claim native-speaker or gold-standard acceptance.
+ */
+export function processLanguageDocumentBatch(input: unknown): LanguageDocumentRuntimeBatchResult {
+  try {
+    if (!Array.isArray(input)) {
+      return rejectedLanguageDocumentBatch(
+        "invalid-batch-input",
+        "El lote debe ser una lista de documentos.",
+        0
+      );
+    }
+    const documents: unknown[] = Array.from(input);
+    if (documents.length === 0) {
+      return rejectedLanguageDocumentBatch(
+        "empty-batch",
+        "El lote debe contener al menos un documento.",
+        0
+      );
+    }
+    if (documents.length > MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS) {
+      return rejectedLanguageDocumentBatch(
+        "batch-document-limit-exceeded",
+        "El lote supera el máximo de " + MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS + " documentos.",
+        documents.length
+      );
+    }
+
+    const results: LanguageDocumentRuntimeBatchItem[] = [];
+    const processedLanguages = new Set<string>();
+    let completeDocuments = 0;
+    let partialDocuments = 0;
+    let rejectedDocuments = 0;
+    let unavailableDocuments = 0;
+
+    for (let index = 0; index < documents.length; index++) {
+      const result = processLanguageDocument(documents[index]);
+      results.push(Object.freeze({ index, result }));
+      if (result.status === "complete") {
+        completeDocuments++;
+        processedLanguages.add(result.language.baseLanguage);
+      } else if (result.status === "partial") {
+        partialDocuments++;
+        processedLanguages.add(result.language.baseLanguage);
+      } else if (result.status === "rejected") {
+        rejectedDocuments++;
+      } else {
+        unavailableDocuments++;
+      }
+    }
+
+    const processedBaseLanguages = Object.freeze(
+      LANGUAGE_CATALOG.filter(language => processedLanguages.has(language.tag))
+        .map(language => language.tag)
+    );
+    const missingBaseLanguages = Object.freeze(
+      LANGUAGE_CATALOG.filter(language => !processedLanguages.has(language.tag))
+        .map(language => language.tag)
+    );
+    const allBaseLanguagesRepresented = missingBaseLanguages.length === 0;
+    const counts = Object.freeze({
+      submittedDocuments: documents.length,
+      processedDocuments: documents.length,
+      completeDocuments,
+      partialDocuments,
+      rejectedDocuments,
+      unavailableDocuments
+    });
+    const status = partialDocuments + rejectedDocuments + unavailableDocuments > 0
+      ? "partial" as const
+      : "complete" as const;
+
+    return Object.freeze({
+      schemaVersion: LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION,
+      engineVersion: LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
+      operation: "process-language-document-batch",
+      status,
+      counts,
+      coverage: Object.freeze({
+        processedBaseLanguages,
+        missingBaseLanguages,
+        processedBaseLanguageCount: processedBaseLanguages.length,
+        cataloguedBaseLanguageCount: LANGUAGE_CATALOG.length,
+        allBaseLanguagesRepresented
+      }),
+      results: Object.freeze(results),
+      limitations: LANGUAGE_DOCUMENT_RUNTIME_BATCH_LIMITATIONS
+    });
+  } catch {
+    return rejectedLanguageDocumentBatch(
+      "runtime-batch-processing-failed",
+      "El runtime no pudo leer o ejecutar de forma segura el lote proporcionado.",
+      0
     );
   }
 }

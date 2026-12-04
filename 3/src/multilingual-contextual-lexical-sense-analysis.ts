@@ -482,11 +482,13 @@ export function analyzeMultilingualContextualLexicalSenses(input: {
       byOccurrence.set(key, list);
     }
     for (const candidates of byOccurrence.values()) {
-      const ranked = [...candidates].sort((a, b) => b.matchedContextFeatures.length - a.matchedContextFeatures.length);
+      const normalizedScore = (candidate: PolysemySenseCandidate): number =>
+        candidate.normalizedContextScore ?? 0;
+      const ranked = [...candidates].sort((a, b) => normalizedScore(b) - normalizedScore(a));
       const top = ranked[0]!;
       const runner = ranked[1];
-      const maxScore = top.matchedContextFeatures.length;
-      const hasTie = runner !== undefined && runner.matchedContextFeatures.length === maxScore;
+      const maxScore = normalizedScore(top);
+      const hasTie = runner !== undefined && Math.abs(normalizedScore(runner) - maxScore) < 1e-9;
       const selectionStatus: ContextualPolysemyGroup["selectionStatus"] =
         maxScore === 0
           ? "insufficient-context-evidence"

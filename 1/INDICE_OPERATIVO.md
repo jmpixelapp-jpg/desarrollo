@@ -4,6 +4,7 @@
 - [AGENTS.md](../AGENTS.md): instrucciones obligatorias para agentes; no reducir el permiso general a pruebas.
 - [EXTERNAL_TEST_CORPUS_POLICY.md](docs/EXTERNAL_TEST_CORPUS_POLICY.md): alcance estrecho del adaptador CC0 de pruebas y distinción frente al permiso global.
 - [ENTRENAR_30_IDIOMAS.bat](ENTRENAR_30_IDIOMAS.bat): adquisición/auditoría/entrenamiento privado Tatoeba CC0 + CC BY con atribución.
+- [Catálogo Common Voice 27.0](data/external-corpus/common-voice-v27-availability.json): 27 paquetes locales exactos bajo CC0-1.0; importar solo después de descargar el paquete oficial y confirmar su ficha de licencia.
 - [ADQUIRIR_30_IDIOMAS.bat](ADQUIRIR_30_IDIOMAS.bat): solo pruebas CC0 en memoria; no es el lanzador de entrenamiento.
 - [Informe de corpus externo](INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md): estado real, brechas y resultados de workflow.
 

@@ -1,6 +1,6 @@
 # Índice operativo — Carpeta 1
 
-> **ÍNDICE VIGENTE — 2026-12-04:** prevalecen /AGENTS.md, PROJECT_PERMISSIONS.md y la prioridad RUNTIME-30. Este índice conserva entradas históricas de Tatoeba, Common Voice y UD redactadas bajo permisos anteriores. Esas entradas sirven solo como trazabilidad: no autorizan descargas, importación, persistencia, evaluación, holdouts ni entrenamiento. No ejecutar launchers, comandos ni workflows descritos en ellas. El material externo se consulta únicamente como referencia lícita para desarrollo independiente; pruebas y fixtures solo con material original o sintético del proyecto.
+> **ÍNDICE VIGENTE — 2026-12-03:** prevalecen /AGENTS.md, PROJECT_PERMISSIONS.md y la prioridad RUNTIME-30. Este índice conserva entradas históricas de Tatoeba, Common Voice y UD redactadas bajo permisos anteriores. Esas entradas sirven solo como trazabilidad: no autorizan descargas, importación, persistencia, evaluación, holdouts ni entrenamiento. No ejecutar launchers, comandos ni workflows descritos en ellas. El material externo se consulta únicamente como referencia lícita para desarrollo independiente; pruebas y fixtures solo con material original o sintético del proyecto.
 
 
 ## Permiso vigente para fuentes externas

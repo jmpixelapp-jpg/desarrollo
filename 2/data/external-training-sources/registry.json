@@ -15,6 +15,7 @@
         "cc0-1.0"
       ],
       "optionalAttributionLicenses": [
+        "cc-by-4.0",
         "cc-by-sa-4.0"
       ],
       "requires": [
@@ -23,14 +24,16 @@
         "human rights review by jurisdiction",
         "reviewer reference and review date",
         "MediaWiki page ID and revision ID",
-        "source URL and SHA-256 of extracted text"
+        "source URL and SHA-256 of extracted text",
+        "transcription license reported by the MediaWiki page API"
       ],
       "restrictions": [
         "no variant inference from a base-language edition",
         "no work is admitted without per-work rights review",
         "site-wide contribution terms do not substitute for underlying work rights",
         "the importer preserves only local private training candidates",
-        "review attestations are operator-declared and are not independently authenticated"
+        "review attestations are operator-declared and are not independently authenticated",
+        "the license of the underlying work is recorded separately from the license of the Wikisource transcription"
       ],
       "rightsReviewPolicy": "per-work-and-jurisdiction-not-site-wide",
       "privacyPolicy": "no speaker identities or demographic metadata are collected",

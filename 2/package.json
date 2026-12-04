@@ -53,6 +53,7 @@
     "review:cjk-residual-decisions": "node scripts/ingest-cjk-residual-review-decisions.mjs",
     "prepare:original-community-service-stories-30": "npm run build && node scripts/prepare-original-community-service-stories-30.mjs",
     "prepare:wikisource-training-corpus": "node scripts/prepare-wikisource-training-corpus.mjs",
+    "prepare:wikisource-test-corpus": "node scripts/prepare-wikisource-test-corpus.mjs",
     "report:human-acquisition-queue": "npm run build && node scripts/report-human-acquisition-queue.mjs"
   },
   "devDependencies": {

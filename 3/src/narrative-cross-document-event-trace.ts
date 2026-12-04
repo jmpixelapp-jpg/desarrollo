@@ -84,22 +84,31 @@ export function traceNarrativeReferenceRelationsAcrossEvents(input:{
    const bucket=impactsByEntity.get(entityId)??[];bucket.push(i);impactsByEntity.set(entityId,bucket);
   }
  }
+ const contextCache=new Map<string,NarrativeCrossDocumentEntityEventContext>();
+ const getContext=(entityId:string):NarrativeCrossDocumentEntityEventContext=>{
+  const cached=contextCache.get(entityId);
+  if(cached)return cached;
+  const context=contextFor(entityId,eventsByEntity,impactsByEntity);
+  contextCache.set(entityId,context);
+  return context;
+ };
  const relationTraces:NarrativeCrossDocumentRelationEventTrace[]=relations.comparisons.map((item,index)=>{
   if(!item||!Array.isArray(item.entityPair)||item.entityPair.length!==2||!item.entityPair.every(canonicalId)||item.entityPair[0]===item.entityPair[1]||!canonicalList(item.claimIds)||!canonicalList(item.documentIds)||!canonicalList(item.signals))throw new TypeError("Comparación de relación mal formada.");
-  const leftContext=contextFor(item.entityPair[0],eventsByEntity,impactsByEntity),rightContext=contextFor(item.entityPair[1],eventsByEntity,impactsByEntity);
-  const sharedEventIds=leftContext.eventIds.filter(id=>rightContext.eventIds.includes(id));
+  const leftContext=getContext(item.entityPair[0]),rightContext=getContext(item.entityPair[1]);
+  const rightEventIds=new Set(rightContext.eventIds);
+  const sharedEventIds=leftContext.eventIds.filter(id=>rightEventIds.has(id));
   const hasContext=leftContext.eventIds.length+rightContext.eventIds.length>0;
   return Object.freeze({traceId:"cross-event:relation:"+index+":"+item.entityPair.join("::"),entityPair:Object.freeze([...item.entityPair]) as readonly [string,string],claimIds:Object.freeze([...item.claimIds]),sourceDocumentIds:Object.freeze([...item.documentIds]),signals:Object.freeze([...item.signals]),leftContext,rightContext,sharedEventIds:Object.freeze(sharedEventIds),interpretation:hasContext?"cross-document-context-linked-review-required" as const:"no-event-context-found" as const});
  });
  const cycleTraces:NarrativeCrossDocumentCycleEventTrace[]=cycles.cycles.map((cycle:NarrativeReferenceChainCycleAuditReport["cycles"][number],index:number)=>{
   if(!cycle||!canonicalList(cycle.entityIds)||!canonicalList(cycle.claimIds))throw new TypeError("Ciclo de referencias mal formado.");
-  const contexts=cycle.entityIds.map((id:string)=>contextFor(id,eventsByEntity,impactsByEntity));
+  const contexts=cycle.entityIds.map((id:string)=>getContext(id));
   const eventIdsForCycle=[...new Set(contexts.flatMap((c:NarrativeCrossDocumentEntityEventContext)=>c.eventIds))].sort();
   const evidence=story.events.filter(e=>eventIdsForCycle.includes(e.eventId)).map(e=>Object.freeze({...e.evidence}));
   return Object.freeze({traceId:"cross-event:cycle:"+index+":"+cycle.entityIds.join("::"),entityIds:Object.freeze([...cycle.entityIds]),claimIds:Object.freeze([...cycle.claimIds]),eventIds:Object.freeze(eventIdsForCycle),evidence:Object.freeze(evidence),interpretation:eventIdsForCycle.length?"structural-cycle-with-event-context-review-required" as const:"structural-cycle-without-event-context" as const});
  });
  const allEventIds=new Set([...relationTraces.flatMap(t=>[...t.leftContext.eventIds,...t.rightContext.eventIds]),...cycleTraces.flatMap(t=>t.eventIds)]);
  const allClaims=new Set([...relationTraces.flatMap(t=>t.claimIds),...cycleTraces.flatMap(t=>t.claimIds)]);
- const allImpacts=new Set([...relationTraces.flatMap(t=>[...t.leftContext.impactIds,...t.rightContext.impactIds]),...cycleTraces.flatMap(t=>t.entityIds.flatMap(id=>contextFor(id,eventsByEntity,impactsByEntity).impactIds))]);
+ const allImpacts=new Set([...relationTraces.flatMap(t=>[...t.leftContext.impactIds,...t.rightContext.impactIds]),...cycleTraces.flatMap(t=>t.entityIds.flatMap(id=>getContext(id).impactIds))]);
  return Object.freeze({version:NARRATIVE_CROSS_DOCUMENT_EVENT_TRACE_VERSION,projectId:story.projectId,relationTraces:Object.freeze(relationTraces),cycleTraces:Object.freeze(cycleTraces),counts:Object.freeze({relationTraces:relationTraces.length,relationTracesWithEventContext:relationTraces.filter(t=>t.interpretation==="cross-document-context-linked-review-required").length,cycleTraces:cycleTraces.length,cyclesWithEventContext:cycleTraces.filter(t=>t.interpretation==="structural-cycle-with-event-context-review-required").length,uniqueEvents:allEventIds.size,uniqueClaims:allClaims.size,uniqueImpacts:allImpacts.size}),limitations:Object.freeze(["El enlace utiliza coincidencia exacta de IDs upstream entre anotaciones de referencia, participantes de acontecimientos e impactos; no confirma identidad real.", "La coaparición de una entidad en un acontecimiento no asigna papel semántico ni demuestra participación causal.", "Los impactos conservan la dirección source/target anotada, pero esta integración no demuestra que el acontecimiento los haya causado.", "Un evento compartido por ambos extremos solo indica que ambos IDs aparecen asociados al mismo nodo de evento; no prueba relación entre ellos.", "Los ciclos siguen siendo patrones estructurales y no contradicciones semánticas.", "La ausencia de un evento o impacto en los informes de entrada no demuestra ausencia en el texto.", "La integración no infiere cronología, causalidad, correferencia ni resolución de entidades y requiere revisión humana."])});
 }

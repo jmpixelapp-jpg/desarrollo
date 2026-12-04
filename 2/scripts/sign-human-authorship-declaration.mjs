@@ -15,17 +15,6 @@ function canonicalTimestamp(value){
   const parsed=new Date(value);
   return Number.isFinite(parsed.getTime())&&parsed.toISOString()===value;
 }
-function payloadOf(declaration){
-  return {
-    schemaVersion:declaration.schemaVersion,
-    classification:declaration.classification,
-    humanAuthored:declaration.humanAuthored,
-    aiAssistance:declaration.aiAssistance,
-    creatorReference:declaration.creatorReference,
-    declarationReference:declaration.declarationReference,
-    declaredAt:declaration.declaredAt
-  };
-}
 async function readRegularLocalFile(path,label,maxBytes){
   const absolute=resolve(path);
   const info=await lstat(absolute);
@@ -43,7 +32,7 @@ export async function signHumanAuthorshipDeclaration({
   outputPath
 }={}){
   if(!resourcePath||!documentsPath||!privateKeyPath||!outputPath||!KEY_ID.test(keyId??"")){
-    throw new TypeError("Se requieren --resource, --private-key, --key-id y --output válidos.");
+    throw new TypeError("Se requieren --resource, --documents, --private-key, --key-id y --output válidos.");
   }
   const resourceBytes=await readRegularLocalFile(resourcePath,"resource.json",MAX_RESOURCE_BYTES);
   let resource;

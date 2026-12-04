@@ -1933,3 +1933,19 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Regla semántica:** es un índice de síntesis de anotaciones verificadas, no una paráfrasis generativa ni una resolución automática de verdad. La secuencia temporal no se convierte en causalidad.
 - **CI de auditoría de perspectivas:** corregido error sintáctico del test; run `47305919718` completó con Type-check, build y tests exitosos.
 - **Validación de esta nueva síntesis:** pendiente en CI.
+
+
+## 2026-12-04 — síntesis de trayectorias de personajes y control permanente de documentación
+
+- **Implementación:** nuevo `src/narrative-character-arc-synthesis.ts`. Construye expedientes por personaje con anotaciones explícitas de `state-change`, `decision` y `consequence`, enlazadas a acontecimientos, cronología declarada, línea temporal y evidencia textual exacta.
+- **Integración:** `understandMultilingualProject` acepta `characterArcAnnotations` y devuelve `characterArcSynthesis`; incluye contadores de expedientes, anotaciones, decisiones, consecuencias y relaciones sin resolver. Exportado desde `src/index.ts`.
+- **Pruebas sintéticas:** `tests/narrative-character-arc-synthesis.test.mjs` cubre orden de trayectoria, enlaces explícitos, enlaces ambiguos/ausentes, evidencia que no coincide y eventos inexistentes.
+- **Incidencia de validación:** el primer CI de Área 3 detectó un error TypeScript al consultar `characterId` en una entrada normalizada que no lo exponía. Corregido en el commit `297ce9c8831517abd66281bd9601d9a89165f74f`, manteniendo el ID de personaje en un índice auxiliar interno. También se corrigió el offset del fixture antes de esa ejecución.
+- **Estado de CI:** la ejecución inicial falló en Type-check; la validación del commit correctivo queda pendiente. No declarar esta capa aprobada hasta revisar type-check, build y suite completa.
+- **Límites:** una relación entre decisión y consecuencia anotada no demuestra causalidad; para eso se exige un vínculo causal independiente. No se infieren motivaciones, emociones, intención, aprendizaje, aceptación, estados mentales ni identidad entre capítulos.
+- **Próximos pasos priorizados:**
+  1. Verificar CI del commit correctivo y resolver cualquier fallo restante.
+  2. Añadir integración de trayectorias con conocimiento/memoria del personaje y causalidad interdocumental, preservando fuentes y timelines.
+  3. Reforzar resolución de referencias entre capítulos con candidatos, evidencia y estado no confirmado; no fusionar identidades automáticamente.
+  4. Construir una lectura global de obra que conecte cambios de personaje, decisiones, diálogos, acontecimientos y consecuencias con expedientes revisables.
+  5. Mantener pruebas sintéticas originales, documentación de uso, limitaciones y métricas en cada incremento.

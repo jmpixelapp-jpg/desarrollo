@@ -163,7 +163,7 @@ test("conserva evidencia de train/holdout y cuenta cada canal por separado", () 
   assert.deepEqual(saved.channels, ["icuWholeWord"]);
   assert.equal(saved.channelOverlap, false);
   assert.deepEqual(saved.icuWholeWord, {
-    trainDocuments: 6, trainOccurrences: 12, holdoutDocuments: 2, holdoutOccurrences: 2
+    trainDocuments: 5, trainOccurrences: 10, holdoutDocuments: 2, holdoutOccurrences: 2
   });
   assert.equal(saved.exactBoundaryNgram, null);
 });

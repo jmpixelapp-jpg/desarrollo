@@ -184,7 +184,10 @@
     "verify:lexicon-review-intake": "npm run build && node --test tests/lexicon-review-intake.test.mjs",
     "create:orthography-review-kit": "npm run build && node scripts/orthography-review-intake.mjs --create-template",
     "audit:orthography-reviews": "npm run build && node scripts/orthography-review-intake.mjs --audit",
-    "verify:orthography-review-intake": "npm run build && node --test tests/orthography-review-intake.test.mjs"
+    "verify:orthography-review-intake": "npm run build && node --test tests/orthography-review-intake.test.mjs",
+    "create:punctuation-review-kit": "npm run build && node scripts/punctuation-review-intake.mjs --create-template",
+    "audit:punctuation-reviews": "npm run build && node scripts/punctuation-review-intake.mjs --audit",
+    "verify:punctuation-review-intake": "npm run build && node --test tests/punctuation-review-intake.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

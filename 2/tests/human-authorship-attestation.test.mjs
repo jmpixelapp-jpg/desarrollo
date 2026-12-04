@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,6 +16,12 @@ const keyId="creator-attestation-test-2026";
 const keyPair=generateKeyPairSync("ed25519");
 const privateKeyPem=keyPair.privateKey.export({type:"pkcs8",format:"pem"});
 const publicKeyPem=keyPair.publicKey.export({type:"spki",format:"pem"});
+const RESOURCE_BINDING={
+  resourceId:"resource-attestation-test-en-literary",
+  family:"literary-corpus",
+  languageTag:"en",
+  sha256:"a".repeat(64)
+};
 function unsignedDeclaration(overrides={}){
   return {
     schemaVersion:"1.0.0",
@@ -32,7 +38,7 @@ function signedDeclaration(overrides={}){
   const value=unsignedDeclaration(overrides);
   const signature=sign(
     null,
-    Buffer.from(JSON.stringify(buildHumanAuthorshipSigningPayload(value)),"utf8"),
+    Buffer.from(JSON.stringify(buildHumanAuthorshipSigningPayload(value,RESOURCE_BINDING)),"utf8"),
     keyPair.privateKey
   ).toString("base64");
   return {
@@ -65,7 +71,7 @@ async function fixture(t){
 }
 
 test("verifica una declaración Ed25519 contra una clave pública de creador confiada",()=>{
-  const result=verifyHumanAuthorshipDeclaration(signedDeclaration(),creatorReference,trustStore());
+  const result=verifyHumanAuthorshipDeclaration(signedDeclaration(),creatorReference,trustStore(),RESOURCE_BINDING);
   assert.equal(result.status,"signature-verified-by-trusted-key");
   assert.equal(result.declaration.signature.algorithm,"Ed25519");
   assert.equal(result.declaration.creatorReference,creatorReference);
@@ -75,7 +81,7 @@ test("rechaza una declaración cuyo contenido cambió después de firmarse",()=>
   const declaration=signedDeclaration({declarationReference:"internal-authorship-declaration:original"});
   declaration.declarationReference="internal-authorship-declaration:altered";
   assert.throws(
-    ()=>verifyHumanAuthorshipDeclaration(declaration,creatorReference,trustStore()),
+    ()=>verifyHumanAuthorshipDeclaration(declaration,creatorReference,trustStore(),RESOURCE_BINDING),
     /firma Ed25519.*no es válida/u
   );
 });
@@ -84,7 +90,7 @@ test("rechaza una firma de clave no inscrita",()=>{
   const declaration=signedDeclaration();
   declaration.signature.keyId="creator-not-trusted";
   assert.throws(
-    ()=>verifyHumanAuthorshipDeclaration(declaration,creatorReference,trustStore()),
+    ()=>verifyHumanAuthorshipDeclaration(declaration,creatorReference,trustStore(),RESOURCE_BINDING),
     /previamente confiada/u
   );
 });
@@ -92,11 +98,11 @@ test("rechaza una firma de clave no inscrita",()=>{
 test("rechaza una clave inscrita para otro creador o fuera de vigencia",()=>{
   const declaration=signedDeclaration();
   assert.throws(
-    ()=>verifyHumanAuthorshipDeclaration(declaration,creatorReference,trustStore({creatorReference:"internal-creator:someone-else"})),
+    ()=>verifyHumanAuthorshipDeclaration(declaration,creatorReference,trustStore({creatorReference:"internal-creator:someone-else"}),RESOURCE_BINDING),
     /previamente confiada/u
   );
   assert.throws(
-    ()=>verifyHumanAuthorshipDeclaration(declaration,creatorReference,trustStore({validUntil:"2026-11-30T00:00:00.000Z"})),
+    ()=>verifyHumanAuthorshipDeclaration(declaration,creatorReference,trustStore({validUntil:"2026-11-30T00:00:00.000Z"}),RESOURCE_BINDING),
     /no está vigente/u
   );
 });
@@ -104,16 +110,16 @@ test("rechaza una clave inscrita para otro creador o fuera de vigencia",()=>{
 test("rechaza firmas Base64 truncadas y algoritmos distintos de Ed25519",()=>{
   const broken=signedDeclaration();
   broken.signature.valueBase64="AAAA";
-  assert.throws(()=>verifyHumanAuthorshipDeclaration(broken,creatorReference,trustStore()),/codificación Base64 inválida/u);
+  assert.throws(()=>verifyHumanAuthorshipDeclaration(broken,creatorReference,trustStore(),RESOURCE_BINDING),/codificación Base64 inválida/u);
   const other=signedDeclaration();
   other.signature.algorithm="RSA";
-  assert.throws(()=>verifyHumanAuthorshipDeclaration(other,creatorReference,trustStore()),/firma Ed25519 completa/u);
+  assert.throws(()=>verifyHumanAuthorshipDeclaration(other,creatorReference,trustStore(),RESOURCE_BINDING),/firma Ed25519 completa/u);
 });
 
 test("rechaza un trust store con claves duplicadas o claves públicas que no son Ed25519",()=>{
   const duplicate=trustStore();
   duplicate.keys.push({...duplicate.keys[0]});
-  assert.throws(()=>verifyHumanAuthorshipDeclaration(signedDeclaration(),creatorReference,duplicate),/inválida o duplicada/u);
+  assert.throws(()=>verifyHumanAuthorshipDeclaration(signedDeclaration(),creatorReference,duplicate,RESOURCE_BINDING),/inválida o duplicada/u);
   assert.throws(
     ()=>verifyHumanAuthorshipDeclaration(signedDeclaration(),creatorReference,trustStore({
       publicKeyPem:generateKeyPairSync("rsa",{modulusLength:2048}).publicKey.export({type:"spki",format:"pem"})
@@ -135,14 +141,24 @@ test("la utilidad firma resource.json local sin guardar ni incluir la clave priv
   const resourcePath=join(root,"resource.json");
   const privateKeyPath=join(root,"creator-private.pem");
   const outputPath=join(root,"resource.signed.json");
+  const documentsPath=join(root,"documents.jsonl");
+  const documentBytes=Buffer.from('{"documentId":"test-1","text":"An original test passage."}\n',"utf8");
+  const resourceBinding={
+    resourceId:"resource-signing-tool-test",
+    family:"literary-corpus",
+    languageTag:"en",
+    sha256:createHash("sha256").update(documentBytes).digest("hex")
+  };
   const resource={
+    ...resourceBinding,
     creatorReference,
     authorshipDeclaration:unsignedDeclaration()
   };
   await writeFile(resourcePath,JSON.stringify(resource,null,2),"utf8");
+  await writeFile(documentsPath,documentBytes);
   await writeFile(privateKeyPath,privateKeyPem,{mode:0o600});
   const report=await signHumanAuthorshipDeclaration({
-    resourcePath,privateKeyPath,keyId,outputPath
+    resourcePath,documentsPath,privateKeyPath,keyId,outputPath
   });
   assert.equal(report.status,"signature-created-not-verified");
   assert.equal(report.privateKeyPersisted,false);
@@ -152,7 +168,7 @@ test("la utilidad firma resource.json local sin guardar ni incluir la clave priv
   assert.equal(output.authorshipDeclaration.signature.algorithm,"Ed25519");
   const loaded=trustStore();
   assert.equal(
-    verifyHumanAuthorshipDeclaration(output.authorshipDeclaration,creatorReference,loaded).status,
+    verifyHumanAuthorshipDeclaration(output.authorshipDeclaration,creatorReference,loaded,resourceBinding).status,
     "signature-verified-by-trusted-key"
   );
   assert.equal(JSON.stringify(output).includes(privateKeyPem),false);
@@ -164,12 +180,19 @@ test("la utilidad no sobreescribe salidas ni firma una declaración ya firmada",
   const privateKeyPath=join(root,"creator-private.pem");
   const outputPath=join(root,"resource.signed.json");
   await writeFile(privateKeyPath,privateKeyPem,{mode:0o600});
+  const documentsPath=join(root,"documents.jsonl");
+  const documentBytes=Buffer.from('{"documentId":"test-1","text":"An original test passage."}\n',"utf8");
+  await writeFile(documentsPath,documentBytes);
   await writeFile(resourcePath,JSON.stringify({
-    creatorReference,authorshipDeclaration:unsignedDeclaration()
+    resourceId:"resource-signing-tool-test",
+    family:"literary-corpus",
+    languageTag:"en",
+    creatorReference,
+    authorshipDeclaration:unsignedDeclaration()
   }),"utf8");
   await writeFile(outputPath,"keep");
   await assert.rejects(
-    signHumanAuthorshipDeclaration({resourcePath,privateKeyPath,keyId,outputPath}),
+    signHumanAuthorshipDeclaration({resourcePath,documentsPath,privateKeyPath,keyId,outputPath}),
     {code:"EEXIST"}
   );
   const signed=await signHumanAuthorshipDeclaration({
@@ -178,7 +201,7 @@ test("la utilidad no sobreescribe salidas ni firma una declaración ya firmada",
   const signedResource=JSON.parse(await readFile(signed.output,"utf8"));
   await writeFile(resourcePath,JSON.stringify(signedResource),"utf8");
   await assert.rejects(
-    signHumanAuthorshipDeclaration({resourcePath,privateKeyPath,keyId,outputPath:join(root,"second.signed.json")}),
+    signHumanAuthorshipDeclaration({resourcePath,documentsPath,privateKeyPath,keyId,outputPath:join(root,"second.signed.json")}),
     /ya contiene una firma/u
   );
 });

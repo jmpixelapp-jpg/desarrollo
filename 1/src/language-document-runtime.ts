@@ -918,20 +918,9 @@ interface MutableBatchLexicalCoverage {
   approvedLexiconEntryCount: number;
 }
 
-const BATCH_LEXICAL_STATUS_PRIORITY = [
-  "unclassified",
-  "partial",
-  "candidate-only",
-  "covered",
-  "no-lexical-content"
-] as const;
-
 function summarizeBatchLexicalStatus(statuses: ReadonlySet<string>): LanguageDocumentRuntimeBatchLexicalStatus {
   if (statuses.size === 0) return "not-applicable";
   if (statuses.size === 1) return [...statuses][0] as LanguageDocumentRuntimeBatchLexicalStatus;
-  for (const candidate of BATCH_LEXICAL_STATUS_PRIORITY) {
-    if (statuses.has(candidate)) return candidate;
-  }
   return "mixed";
 }
 

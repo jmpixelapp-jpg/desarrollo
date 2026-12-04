@@ -118,3 +118,8 @@ La inspección de otros registros del mismo manifiesto identificó recursos en `
 ## DATA-173 — ampliación a portugués, italiano, checo y ucraniano
 
 Se revisaron y añadieron al allowlist privado cuatro recursos adicionales, fijados al mismo commit upstream: primera edición de `A Escrava Isaura` (1875), edición Bemporad de `Pinocchio` (1902), séptima impresión de `Babička` (1924) y primera edición de `Кобзарь` (1840). La tabla de derechos BR, evidencias de edición, calidad y límites está en [DATA-173](DATA_173_FOUR_MORE_PD_CC0_LANGUAGES.md). Los cuatro pasan al estado **registrados, pendientes de adquisición** hasta que CI termine; la muestra ucraniana es poesía y no se contabiliza como prosa/dialogo.
+
+
+## DATA-174 — fuente noruega registrada
+
+Se añade `no-markens-grode-1917-pd-cc0`: *Markens grøde*, primera edición noruega de 1917, dos partes completas y 31 capítulos. La fuente upstream identifica la edición y declara la conservación de 181 NBSP; Hamsun falleció en 1952 y el plazo patrimonial BR terminó en 2022. La ficha completa está en [DATA-174](DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md). El registro está en allowlist, pero la adquisición no se cuenta hasta CI.

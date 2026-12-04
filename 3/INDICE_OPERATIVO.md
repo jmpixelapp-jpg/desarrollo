@@ -1,6 +1,6 @@
-## Permiso global de datos externos
+## Permiso vigente para material externo
 
-Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): se permite utilizar corpus lingüísticos externos compatibles con sus licencias para evaluación y desarrollo de comprensión. No atribuir textos externos al proyecto ni eliminar la procedencia.
+Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo como referencia lícita para desarrollo independiente. No copiar, entrenar, distribuir ni incorporar a COMPRENSIÓN-30/producto. Los documentos de autorización externa de 2026-12-02 se conservan como historial y quedan supersedidos.
 
 # Índice operativo — Carpeta 3
 

@@ -94,6 +94,22 @@ test("exige autor y al menos dos revisores distintos, válidos e independientes"
   }
 });
 
+test("rechaza campos no permitidos que podrían filtrar texto o datos personales", async t => {
+  const extraPayload = admission();
+  extraPayload.payload.responseText = "texto privado que no debe entrar al ledger";
+  extraPayload.eventHash = computeAdmissionLedgerEventHash(extraPayload);
+  const payloadReport = await audit(t, [extraPayload]);
+  assert.equal(payloadReport.status, "ledger-invalid");
+  assert.ok(payloadReport.findings.some(x => x.code === "payload-fields-not-allowlisted"));
+
+  const extraEvent = admission();
+  extraEvent.authorEmail = "persona@example.invalid";
+  extraEvent.eventHash = computeAdmissionLedgerEventHash(extraEvent);
+  const eventReport = await audit(t, [extraEvent]);
+  assert.equal(eventReport.status, "ledger-invalid");
+  assert.ok(eventReport.findings.some(x => x.code === "event-fields-not-allowlisted"));
+});
+
 test("ledger vacío es válido pero no acredita corpus", async t => {
   const report = await audit(t, []);
   assert.equal(report.status, "ledger-chain-valid");

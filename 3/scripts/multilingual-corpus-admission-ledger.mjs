@@ -7,6 +7,26 @@ const SHA256 = /^[a-f0-9]{64}$/u;
 const UTC = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?Z$/u;
 const GENESIS = "0".repeat(64);
 const EVENTS = new Set(["admission-authorized", "consent-revoked", "admission-revoked"]);
+function hasExactKeys(value, expected) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const actual = Object.keys(value).sort();
+  const allowed = [...expected].sort();
+  return actual.length === allowed.length && actual.every((key, index) => key === allowed[index]);
+}
+const EVENT_FIELDS = [
+  "eventId", "sequence", "previousEventHash", "eventType",
+  "responseId", "occurredAt", "payload", "eventHash"
+];
+const PAYLOAD_FIELDS = Object.freeze({
+  "admission-authorized": [
+    "authorizationId", "authorizedByReference", "authorReference",
+    "reviewerReferences", "rationaleReference", "policyVersion",
+    "prerequisitesSatisfied", "decision", "authorizedAt"
+  ],
+  "consent-revoked": ["reasonReference"],
+  "admission-revoked": ["reasonReference"]
+});
+
 
 function canonicalize(value) {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
@@ -58,6 +78,7 @@ export async function auditMultilingualCorpusAdmissionLedger(ledgerPath, anchorP
       findings.push({ line: index + 1, code: "event-object-required" }); continue;
     }
     const rowFindings = [];
+    if (!hasExactKeys(event, EVENT_FIELDS)) rowFindings.push("event-fields-not-allowlisted");
     if (!validRef(event.eventId)) rowFindings.push("valid-event-id-required");
     if (ids.has(event.eventId)) rowFindings.push("duplicate-event-id");
     if (validRef(event.eventId)) ids.add(event.eventId);
@@ -66,6 +87,9 @@ export async function auditMultilingualCorpusAdmissionLedger(ledgerPath, anchorP
     if (!validRef(event.responseId)) rowFindings.push("valid-response-id-required");
     if (!validUtc(event.occurredAt)) rowFindings.push("valid-utc-timestamp-required");
     if (!EVENTS.has(event.eventType)) rowFindings.push("unsupported-event-type");
+    else if (!hasExactKeys(event.payload, PAYLOAD_FIELDS[event.eventType])) {
+      rowFindings.push("payload-fields-not-allowlisted");
+    }
     if (!event.payload || typeof event.payload !== "object" || Array.isArray(event.payload)) rowFindings.push("payload-object-required");
     if (!SHA256.test(event.eventHash ?? "")) rowFindings.push("valid-event-hash-required");
     else if (computeAdmissionLedgerEventHash(event) !== event.eventHash) rowFindings.push("event-hash-mismatch");

@@ -194,6 +194,9 @@ export function buildCjkResidualCandidateReviewQueue(minerReport) {
     ...byLanguage.get(language)
   }));
 
+  if(!Array.isArray(minerReport.byTag)||minerReport.byTag.length===0){
+    fail("el informe v5 requiere evidencia separada por tag (byTag).");
+  }
   let byTag = [];
   let tagPartitionTotals=new Map();
   if (minerReport.byTag !== undefined) {

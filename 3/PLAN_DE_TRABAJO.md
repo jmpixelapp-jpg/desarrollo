@@ -1,3 +1,12 @@
+# Corte de cierre técnico — 2026-12-04 (fuente de estado vigente)
+
+- [x] Área 3: type-check, build y suite completa aprobados en [CI #47283566131](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283566131).
+- [x] Integración Área 2→3: compilaciones de productores/consumidores, preparación de intake, auditorías, suite de ambas áreas y pruebas reales de integración aprobadas en [CI #47283566048](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283566048). El job terminó **success**; el paso de auditoría de solapamiento externo figura omitido por política y no era requisito de integración.
+- [x] Integración transversal 1→2→3: el job ejecutó y completó satisfactoriamente cada paso de compilación, auditoría de recursos propios, interpretación sintética de 30 idiomas y pruebas de las tres áreas y de integración real. El workflow [#47283566205](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283566205) quedó con conclusión global `cancelled` durante el cierre, pese a que todos los pasos sustantivos aparecen `success`; se solicitó repetir el job para obtener conclusión global limpia y la repetición seguía pendiente al corte. **No contabilizar ese workflow como SUCCESS global** hasta verificar la repetición.
+- [x] Sin issues abiertos registrados en el repositorio al corte.
+- [ ] Aguardar conclusión global `success` de la repetición transversal.
+- [ ] Validación lingüística humana: sigue pendiente; 0/97 variantes aceptadas, 0/194 revisiones ciegas acreditadas, 0/97 adjudicaciones acreditadas y 0 gold aceptado. No presentar pruebas sintéticas como validación humana.
+
 ## 2026-12-04 — resultado de validación del endurecimiento de spans
 
 - [x] Type-check y build aprobados en CI.

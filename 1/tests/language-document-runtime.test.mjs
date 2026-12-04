@@ -9,7 +9,9 @@ import {
 import {
   LANGUAGE_CATALOG,
   LANGUAGE_PUNCTUATION_POLICIES,
-  processLanguageDocument
+  processLanguageDocument,
+  processLanguageDocumentBatch,
+  MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS
 } from "../dist/index.js";
 import { segmentExtendedGraphemes } from "../dist/unicode-grapheme-segmentation.js";
 
@@ -1866,4 +1868,104 @@ test("RUNTIME-30 public pipeline preserves emoji symbols outside lexical word ca
   for (const piece of words) {
     assert.equal(piece.text, sample.text.slice(piece.startUtf16, piece.endUtf16));
   }
+});
+
+
+test("RUNTIME-30 ejecuta los 30 idiomas base en un lote ordenado y expone cobertura honesta", () => {
+  const documents = samples.map(sample => ({
+    projectId: "runtime-30-batch",
+    documentId: "document-" + sample.tag,
+    revision: 1,
+    fileName: sample.tag + ".txt",
+    bytes: new TextEncoder().encode(sample.text),
+    languageTag: sample.tag
+  }));
+  const result = processLanguageDocumentBatch(documents);
+
+  assert.equal(result.status, "partial");
+  assert.equal(result.operation, "process-language-document-batch");
+  assert.equal(result.counts.submittedDocuments, 30);
+  assert.equal(result.counts.processedDocuments, 30);
+  assert.equal(result.counts.completeDocuments + result.counts.partialDocuments, 30);
+  assert.equal(result.counts.rejectedDocuments, 0);
+  assert.equal(result.counts.unavailableDocuments, 0);
+  assert.equal(result.results.length, 30);
+  assert.equal(result.coverage.cataloguedBaseLanguageCount, 30);
+  assert.equal(result.coverage.allBaseLanguagesRepresented, true);
+  assert.deepEqual([...result.coverage.processedBaseLanguages].sort(),
+    LANGUAGE_CATALOG.map(language => language.tag).sort());
+  assert.deepEqual(result.coverage.missingBaseLanguages, []);
+  assert.equal(result.counts.partialDocuments, 4,
+    "zh, ja, th and vi remain partial without approved locale lexicons");
+
+  for (let index = 0; index < documents.length; index++) {
+    const item = result.results[index];
+    assert.equal(item.index, index);
+    assert.equal(item.result.status, expectedDocumentStatus(documents[index].languageTag));
+    assert.equal(item.result.source.reconstructionExact, true);
+    assert.equal(item.result.document.text, samples[index].text);
+    assert.equal(item.result.language.baseLanguage, samples[index].tag);
+  }
+});
+
+test("RUNTIME-30 un documento inválido no detiene los otros idiomas del lote", () => {
+  const validEnglish = samples.find(sample => sample.tag === "en");
+  const validSpanish = samples.find(sample => sample.tag === "es");
+  assert.ok(validEnglish && validSpanish);
+  const invalid = {
+    projectId: "runtime-30-batch-isolation",
+    documentId: "invalid-locale",
+    revision: 1,
+    fileName: "invalid.txt",
+    bytes: new TextEncoder().encode("This locale is deliberately unsupported."),
+    languageTag: "xx"
+  };
+  const result = processLanguageDocumentBatch([
+    {
+      projectId: "runtime-30-batch-isolation",
+      documentId: "english",
+      revision: 1,
+      fileName: "english.txt",
+      bytes: new TextEncoder().encode(validEnglish.text),
+      languageTag: "en"
+    },
+    invalid,
+    {
+      projectId: "runtime-30-batch-isolation",
+      documentId: "spanish",
+      revision: 1,
+      fileName: "spanish.txt",
+      bytes: new TextEncoder().encode(validSpanish.text),
+      languageTag: "es"
+    }
+  ]);
+
+  assert.equal(result.status, "partial");
+  assert.equal(result.results.length, 3);
+  assert.equal(result.results[1].index, 1);
+  assert.equal(result.results[1].result.status, "rejected");
+  assert.equal(result.results[0].result.status, "complete");
+  assert.equal(result.results[2].result.status, "complete");
+  assert.equal(result.counts.completeDocuments, 2);
+  assert.equal(result.counts.rejectedDocuments, 1);
+  assert.deepEqual(result.coverage.processedBaseLanguages, ["en", "es"]);
+  assert.equal(result.coverage.processedBaseLanguageCount, 2);
+  assert.equal(result.coverage.allBaseLanguagesRepresented, false);
+});
+
+test("RUNTIME-30 limita el tamaño del lote y rechaza entradas vacías o no-listas", () => {
+  const empty = processLanguageDocumentBatch([]);
+  assert.equal(empty.status, "rejected");
+  assert.equal(empty.error.code, "empty-batch");
+
+  const nonList = processLanguageDocumentBatch({ documents: [] });
+  assert.equal(nonList.status, "rejected");
+  assert.equal(nonList.error.code, "invalid-batch-input");
+
+  const oversized = processLanguageDocumentBatch(
+    Array.from({ length: MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS + 1 }, () => ({}))
+  );
+  assert.equal(oversized.status, "rejected");
+  assert.equal(oversized.error.code, "batch-document-limit-exceeded");
+  assert.equal(oversized.counts.submittedDocuments, 31);
 });

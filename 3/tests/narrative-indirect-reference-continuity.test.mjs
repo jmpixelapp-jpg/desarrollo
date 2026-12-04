@@ -29,3 +29,11 @@ test("rejects a relation kind outside the upstream evidence contract",()=>{
  const i=input({...claim,relationKind:"invented-relation"});
  assert.throws(()=>buildNarrativeIndirectReferenceContinuity(i),/Afirmación indirecta inválida/u);
 });
+
+ 
+test("rejects missing or null relation kinds instead of defaulting them",()=>{
+ for(const relationKind of [undefined,null,""]) {
+  const c={...claim,relationKind};
+  assert.throws(()=>buildNarrativeIndirectReferenceContinuity(input(c)),/Afirmación indirecta inválida/u);
+ }
+});

@@ -1,3 +1,12 @@
+## 2026-12-04 — resultado CI: expedientes con entidades coocurrentes
+
+- [x] Área 3 CI #47443302779 terminó `success` sobre el commit de pruebas `2235a6691febb190b1c2786217e7c61bd903c2f6`.
+- [x] Type-check y build aprobados.
+- [x] Suite completa: **2.663 passed / 0 failed / 0 skipped**.
+- [x] Incluye prueba unitaria de `cooccurringEntityIds` y prueba de propagación por `understandMultilingualProject`.
+- [ ] Workflows de integración Área 2→3 y transversal asociados a esta ráfaga quedaron `cancelled`; no se contabilizan como aprobados. Requieren ejecución limpia posterior.
+- [ ] Validación lingüística humana por idioma/fenómeno sigue pendiente; los fixtures son sintéticos y no acreditan comprensión humana ni cobertura real de 30 idiomas.
+
 ## 2026-12-04 — COMPRENSIÓN-30: entidades coocurrentes en expedientes de acontecimiento
 
 - Se amplía `NarrativeEventInterpretationDossier` para exponer `cooccurringEntityIds` del acontecimiento, ordenados y congelados.

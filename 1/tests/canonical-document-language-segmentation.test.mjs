@@ -142,7 +142,14 @@ test("segmenta palabras y oraciones bloque a bloque con locale declarado", () =>
         assert.ok(block.lexicalCoverage.wordCandidateCount > 0);
         assert.equal(block.lexicalCoverage.unclassifiedLexicalRunCount, 0);
       } else {
-        assert.equal(block.lexicalCoverage, undefined);
+        assert.deepEqual(block.lexicalCoverage, {
+          strategy: "not-applicable",
+          status: "not-applicable",
+          wordCandidateCount: 0,
+          unclassifiedLexicalRunCount: 0,
+          approvedLexiconEntryCount: 0,
+          byLocale: []
+        });
       }
     }
   }

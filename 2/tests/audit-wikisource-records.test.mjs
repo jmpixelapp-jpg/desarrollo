@@ -150,7 +150,7 @@ test("DATA-152 overlap audit rejects a regional tag without its exact-tag varian
   await writeJsonl(join(privateRoot, "wikimedia-wikisource", "2026-12-03", "prepared-training.jsonl"), [regional]);
   await assert.rejects(
     auditCrossSourceOwnedOverlap({ dataRoot, privateTrainingRoot: privateRoot, writeReport: false }),
-    /edición exacta, licencia o revisión de derechos\/variante trazables/
+    /revisión humana independiente del tag regional/
   );
 });
 

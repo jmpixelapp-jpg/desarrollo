@@ -30,14 +30,14 @@
       "languageTag": "zh",
       "status": "candidate",
       "sourceEdition": "zh",
-      "pageTitle": "阿Q正传",
-      "title": "阿Q正传",
+      "pageTitle": "故乡",
+      "title": "故乡",
       "author": "Lu Xun",
       "authorDeathYear": 1936,
       "firstPublicationYear": 1921,
       "sourceEditionYear": 1921,
-      "authorEvidenceUrl": "https://zh.wikipedia.org/wiki/鲁迅",
-      "workEvidenceUrl": "https://zh.wikisource.org/zh-hans/阿Q正传"
+      "authorEvidenceUrl": "https://zh.wikisource.org/zh-hans/Author:鲁迅",
+      "workEvidenceUrl": "https://zh.wikisource.org/zh-hans/故乡"
     },
     {
       "baseLanguage": "es",
@@ -270,14 +270,14 @@
       "languageTag": "el",
       "status": "candidate",
       "sourceEdition": "el",
-      "pageTitle": "Ύμνος εις την Ελευθερίαν",
-      "title": "Ύμνος εις την Ελευθερίαν",
-      "author": "Dionysios Solomos",
+      "pageTitle": "Η καταστροφή των Ψαρών",
+      "title": "Η καταστροφή των Ψαρών",
+      "author": "Διονύσιος Σολωμός",
       "authorDeathYear": 1857,
-      "firstPublicationYear": 1823,
-      "sourceEditionYear": 1823,
+      "firstPublicationYear": 1824,
+      "sourceEditionYear": 1824,
       "authorEvidenceUrl": "https://el.wikisource.org/wiki/Συγγραφέας:Διονύσιος_Σολωμός",
-      "workEvidenceUrl": "https://el.wikisource.org/wiki/Ύμνος_εις_την_Ελευθερίαν"
+      "workEvidenceUrl": "https://el.wikisource.org/wiki/Η_καταστροφή_των_Ψαρών"
     },
     {
       "baseLanguage": "he",
@@ -354,14 +354,14 @@
       "languageTag": "da",
       "status": "candidate",
       "sourceEdition": "da",
-      "pageTitle": "Den lille Havfrue",
-      "title": "Den lille Havfrue",
+      "pageTitle": "Nattergalen",
+      "title": "Nattergalen",
       "author": "Hans Christian Andersen",
       "authorDeathYear": 1875,
-      "firstPublicationYear": 1837,
-      "sourceEditionYear": 1837,
+      "firstPublicationYear": 1843,
+      "sourceEditionYear": 1843,
       "authorEvidenceUrl": "https://da.wikisource.org/wiki/Forfatter:Hans_Christian_Andersen",
-      "workEvidenceUrl": "https://da.wikisource.org/wiki/Den_lille_Havfrue"
+      "workEvidenceUrl": "https://da.wikisource.org/wiki/Nattergalen"
     },
     {
       "baseLanguage": "no",

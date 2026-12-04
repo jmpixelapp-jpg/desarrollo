@@ -143,3 +143,15 @@ test("legacy external-corpus workflows are disabled and Windows CI only tests po
   assert.match(runtime, /One-time live Tatoeba sample[^\n]*\s*\n\s+if: false/u);
   assert.match(runtime, /One-time live private external-data preparation[^\n]*\s*\n\s+if: false/u);
 });
+
+test("Area 1 AI instructions supersede the revoked 2026-12-02 corpus-training authorization", async () => {
+  const instructions = await read("../INSTRUCCIONES_IA.md");
+  const ownerPolicy = await read("../../AGENTS.md");
+  const currentPolicyPosition = instructions.indexOf("POLÍTICA VIGENTE — 2026-12-04");
+  const historicalPolicyPosition = instructions.indexOf("Política histórica revocada — autorización externa del 2026-12-02");
+  assert.ok(currentPolicyPosition >= 0, "the current reference-only notice must be present");
+  assert.ok(historicalPolicyPosition > currentPolicyPosition, "the current notice must precede the historical authorization");
+  assert.match(instructions, /La autorización descrita en esta sección quedó \*\*revocada el 4 de diciembre de 2026\*\*/u);
+  assert.match(ownerPolicy, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
+  assert.match(ownerPolicy, /no se descargan\/importan ni se usan como fixture/u);
+});

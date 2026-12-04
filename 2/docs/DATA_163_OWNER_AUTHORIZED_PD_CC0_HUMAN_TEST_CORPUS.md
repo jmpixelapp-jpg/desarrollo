@@ -89,7 +89,7 @@ El catálogo siguiente es una lista de **fuentes candidatas**, no una lista de o
 5. Calcular SHA-256 y bytes sobre el archivo realmente recibido.
 6. Ejecutar:
 
-   npm --prefix 2 run audit:human-test-corpus -- --workspace 2/.private-human-test-corpus
+   npm --prefix 2 run audit:human-test-corpus
 
 7. Revisar el informe agregado por idioma, tag, familia, integridad, extracción, escritura/dirección y advertencias. El informe no incluye texto, autor, URL, IDs privados ni hashes individuales.
 

@@ -103,3 +103,33 @@ test("el digest real recalculado prevalece sobre la declaración del emisor", as
   assert.equal(report.status, "bytes-verified-awaiting-independent-review");
   assert.deepEqual(report.records[0].findings, []);
 });
+
+
+test("bloquea campos extra en la fila del manifiesto sin exponerlos", async t => {
+  const { manifest, row } = await fixture(t);
+  row.responseText = "contenido privado no permitido";
+  await writeFile(manifest, JSON.stringify(row) + "\n", "utf8");
+  const report = await auditMultilingualHumanResponseManifest(manifest);
+  assert.equal(report.status, "blocked");
+  assert.ok(report.records[0].findings.includes("unexpected-manifest-fields"));
+  assert.equal(JSON.stringify(report).includes("contenido privado"), false);
+});
+
+test("bloquea campos extra dentro del recibo sin exponerlos", async t => {
+  const { manifest, row } = await fixture(t);
+  row.receipt.authorEmail = "private@example.invalid";
+  await writeFile(manifest, JSON.stringify(row) + "\n", "utf8");
+  const report = await auditMultilingualHumanResponseManifest(manifest);
+  assert.equal(report.status, "blocked");
+  assert.ok(report.records[0].findings.includes("unexpected-receipt-fields"));
+  assert.equal(JSON.stringify(report).includes("private@example"), false);
+});
+
+test("rechaza recibos representados como arrays", async t => {
+  const { manifest, row } = await fixture(t);
+  row.receipt = [];
+  await writeFile(manifest, JSON.stringify(row) + "\n", "utf8");
+  const report = await auditMultilingualHumanResponseManifest(manifest);
+  assert.equal(report.status, "blocked");
+  assert.deepEqual(report.records[0].findings, ["receipt-object-required"]);
+});

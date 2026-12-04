@@ -1,5 +1,8 @@
 # Revisión de candidatos externos — 2026-12-02
 
+> **HISTÓRICO / SUPLANTADO — CONSULTA DE REFERENCIA SOLAMENTE:** este informe enumera datasets y metadatos externos revisados bajo instrucciones anteriores. La política vigente no autoriza descargarlos, copiarlos, importarlos, procesarlos, entrenar con ellos ni integrarlos al producto. No convertir el listado en allowlist ni ejecutar los candidatos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Estado general:** metadatos localizados; no se han descargado ni importado estos candidatos.
 
 ## Resultado operativo

@@ -312,3 +312,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - La observación de superficie publica conteos agregados por capa y el auditor DATA-163 los incorpora sin copiar texto de advertencias. La regresión y adquisición privada [47304809493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47304809493) terminó SUCCESS.
 - En la obra tamil, las 33 advertencias se desglosan en superficie 7, grafemas 3, estructura 4, unidades 5, citas 4, números 4, puntuación 3, marcas índicas 3 y RTL 0. `languageFit=mixed` continúa pendiente de revisión lingüística.
 - No añade corpus ni afecta G-DATA-30/G-EXTRACT-30; staging externo se elimina tras la prueba.
+
+
+## DATA-168 — muestras privadas de prueba tamil + español; extracción larga pendiente
+- Workflow combinado [47307014465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47307014465) SUCCESS: pruebas, dos adquisiciones privadas, auditoría y limpieza del runner.
+- Tamil: 90.253 puntos/unidades; 1 documento completo técnicamente; SHA-256 y CC0 verificados; languageFit=mixed.
+- Español es: *Tomóchic* (1893), edición de 1911, transcripción CC0. Recibidos 398.336 bytes / 387.660 puntos de código; hash y derechos verificados; observados 250.000/387.660; 1 parcial, 1 omisión, 28 advertencias y languageFit=mixed. Conteos en el tramo: 197.342 latinos, 6 árabes, 1 hebreo y 52.651 comunes. OCR ruidoso; no gold, no nativo, no es-MX acreditado.
+- Ambos textos solo existieron en staging privado temporal y se eliminaron; no hay contenido fuente en Git.
+- Límite nuevo registrado: procesar libros mayores que 250.000 puntos por segmentos sin perder offsets ni continuidad; las dos pruebas no cambian G-DATA-30/G-EXTRACT-30 (siguen 0/30) ni desbloquean COMPRENSIÓN-30.

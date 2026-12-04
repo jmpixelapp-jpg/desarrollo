@@ -88,3 +88,14 @@ Esta nota registra la observación y el aviso; la corrección solo se considerar
 ## 7. Regla de aceptación
 
 El objetivo de este flujo es disponer de pruebas escritas reales, con licencia y procedencia comprobadas, útiles para ejercitar el recorrido de DATA-30. No se declarará “30/30” hasta que existan 30 adquisiciones reales y verificadas bajo este contrato. Aun así, el conjunto externo de pruebas seguirá separado del corpus original DATA-30 y no habilitará COMPRENSIÓN-30 por sí solo.
+
+
+## 7. Aclaración de alcance posterior — autorización permanente de incorporación al producto (2026-12-04)
+
+Esta ficha documenta el alcance de **una ejecución histórica concreta de pruebas** (DATA-154). La expresión «solo para pruebas» de sus secciones 1–3 describe exclusivamente ese lote y su destino en aquella ejecución; no constituye una prohibición general ni limita autorizaciones posteriores del propietario.
+
+El propietario confirmó expresamente el 2026-12-04 que el permiso permanente de [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) incluye utilizar e incorporar al producto final textos, corpus, diccionarios, traducciones, anotaciones, transcripciones, modelos/pesos y otros recursos lingüísticos de terceros, siempre que la licencia exacta permita el uso, transformación y forma de distribución previstos. Por tanto, queda supersedida cualquier lectura de esta ficha que prohíba globalmente la incorporación de recursos externos al producto.
+
+Los 19 documentos históricos de DATA-154 no cambian de clasificación por esta aclaración: siguen siendo material de prueba y no pasan automáticamente a entrenamiento, gold o producto. Para nuevas adquisiciones, declarar la finalidad autorizada real y aplicar la revisión de derechos por obra y transcripción, licencia, atribución, privacidad, integridad, idioma/variante y SHA-256. CC0/dominio público verificable y CC BY con atribución pueden utilizarse conforme a sus términos; CC BY-SA requiere revisión documentada; NC/ND, licencias desconocidas o restricciones incompatibles permanecen bloqueadas para el uso afectado. No se requiere volver a pedir autorización general al propietario.
+
+Esta aclaración no autoriza copiar código fuente, software, bibliotecas, runtimes o servicios de terceros sin una licencia/permiso propio, ni permite ignorar condiciones de acceso, privacidad o redistribución.

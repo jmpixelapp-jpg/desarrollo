@@ -30,14 +30,14 @@
       "languageTag": "zh",
       "status": "candidate",
       "sourceEdition": "zh",
-      "pageTitle": "阿Ｑ正傳",
+      "pageTitle": "阿Q正传",
       "title": "阿Q正传",
       "author": "Lu Xun",
       "authorDeathYear": 1936,
       "firstPublicationYear": 1921,
       "sourceEditionYear": 1921,
       "authorEvidenceUrl": "https://zh.wikipedia.org/wiki/鲁迅",
-      "workEvidenceUrl": "https://zh.wikisource.org/zh-hans/阿Ｑ正傳"
+      "workEvidenceUrl": "https://zh.wikisource.org/zh-hans/阿Q正传"
     },
     {
       "baseLanguage": "es",
@@ -84,8 +84,16 @@
     {
       "baseLanguage": "ru",
       "languageTag": "ru",
-      "status": "pending-source-verification",
-      "reason": "The readily confirmed Wikisource full-text page points to a 1940 edition; find and verify a text page tied to a pre-1931 edition before downloading."
+      "status": "candidate",
+      "sourceEdition": "ru",
+      "pageTitle": "Евгений Онегин (Пушкин)/1837 (ДО)/Глава 1",
+      "title": "Евгений Онегин — глава 1 (редакция 1837)",
+      "author": "Александр Сергеевич Пушкин",
+      "authorDeathYear": 1837,
+      "firstPublicationYear": 1825,
+      "sourceEditionYear": 1837,
+      "authorEvidenceUrl": "https://ru.wikisource.org/wiki/Евгений_Онегин_(Пушкин)/1837_(ДО)/Глава_1",
+      "workEvidenceUrl": "https://ru.wikisource.org/wiki/Евгений_Онегин_(Пушкин)/1837_(ДО)/Глава_1"
     },
     {
       "baseLanguage": "ja",
@@ -162,14 +170,14 @@
       "languageTag": "nl",
       "status": "candidate",
       "sourceEdition": "nl",
-      "pageTitle": "Max Havelaar",
-      "title": "Max Havelaar",
+      "pageTitle": "Max Havelaar/Manuscriptindeling/Deel 29",
+      "title": "Max Havelaar — manuscriptindeling, deel 29",
       "author": "Multatuli (Eduard Douwes Dekker)",
       "authorDeathYear": 1887,
       "firstPublicationYear": 1860,
       "sourceEditionYear": 1881,
       "authorEvidenceUrl": "https://nl.wikisource.org/wiki/Multatuli",
-      "workEvidenceUrl": "https://nl.wikisource.org/wiki/Max_Havelaar"
+      "workEvidenceUrl": "https://nl.wikisource.org/wiki/Max_Havelaar/Manuscriptindeling/Deel_29"
     },
     {
       "baseLanguage": "hi",
@@ -330,8 +338,16 @@
     {
       "baseLanguage": "th",
       "languageTag": "th",
-      "status": "pending-source-verification",
-      "reason": "A Thai biographical page discusses Phra Aphai Mani, but a stable text page plus source-edition date and transcription licence still need verification."
+      "status": "candidate",
+      "sourceEdition": "th",
+      "pageTitle": "นิราศเมืองเพชร",
+      "title": "นิราศเมืองเพชร",
+      "author": "สุนทรภู่ (Sunthon Phu)",
+      "authorDeathYear": 1855,
+      "firstPublicationYear": 1923,
+      "sourceEditionYear": 1923,
+      "authorEvidenceUrl": "https://th.wikisource.org/wiki/ผู้สร้างสรรค์:สุนทรภู่",
+      "workEvidenceUrl": "https://th.wikisource.org/wiki/ไฟล์:ประชุมนิราศ_(๒)_-_๒๔๖๖.pdf"
     },
     {
       "baseLanguage": "da",

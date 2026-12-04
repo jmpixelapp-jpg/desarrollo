@@ -113,3 +113,28 @@ En particular, `VERIFICAR_TATOEBA_30.bat` transmite `--reuse-existing-tatoeba --
 ### Estado de aceptación
 
 La ejecución técnica Node.js 26 para los 30 idiomas y 97 tags catalogados está verificada. Siguen sin acreditarse: corpus persistido en el PC del propietario, revisión humana nativa, recursos gold y segmentación léxica aprobada para zh/ja/th/vi. No se promueven los borradores ni los perfiles UD hash-only a recursos funcionales aprobados.
+
+
+## DATA-181 — adquisición UD train-only y Common Voice v27 — 2026-12-04
+
+La ejecución [Área 1 #47257786377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257786377), job principal 144789373946, terminó correctamente los pasos de adquisición UD y descubrimiento Common Voice:
+
+- Universal Dependencies: cinco particiones train fijadas, para zh-Hant, zh-Hans, ja-JP, vi-VN y th-TH. Se verificaron cinco SHA-256 de fuente y cinco SHA-256 de perfiles. Resultado: 19.346 sentencias, 388.068 tokens léxicos, 61.777 hashes únicos, cero reconstrucciones inexactas. Perfiles hash-only en runner temporal; sin formas literales, sin texto fuente, sin dev/test, sin distribución pública y sin integración runtime.
+- Common Voice v27: lectura de 410 entradas de catálogo, 27 coincidencias exactas de idioma base y cuatro candidatos regionales (sv-SE, zh-CN, zh-HK, zh-TW). No coincidencia base exacta para no, sv y zh; status discovery-only, archiveDownloaded=false. No se descargaron paquetes ni transcripciones.
+- Pruebas de importadores Common Voice [#47257786407](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257786407): success; 46 pruebas y 9 comprobaciones de CLI, cero fallos.
+- Integración cruzada [#47257786411](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257786411): success.
+
+El workflow UD aún esperaba la matriz Node.js 26 macOS al corte de este registro; sus trabajos principales de adquisición, Windows y Ubuntu ya habían terminado con éxito. No se etiqueta como success el workflow completo hasta que macOS termine.
+
+Detalle técnico, conteos por variante y hashes: [DATA-181 / expediente UD](UD_WORD_SEGMENTATION_PRIVATE_ACQUISITION.md).
+
+## DATA-153 — Tatoeba CC0 auxiliar — 2026-12-04
+
+La adquisición CC0 [Área 2 #47256618418](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47256618418) terminó success: 86.952 documentos admitidos, 20/30 idiomas con documentos, cinco perfiles de n-gramas de caracteres entrenables, 15 idiomas por debajo del volumen operativo y diez sin documentos en ese export. El holdout interno del mismo export dio top-1 98,3586% sobre 8.651 registros puntuados; no es gold ni validación independiente. El artefacto #15805571372 retiene durante 90 días solo informe agregado y perfil derivado, nunca el export ni el JSONL fuente. El lote no altera gates ni inventario de producto.
+
+Detalle: [DATA-153](../../2/docs/DATA_153_TATOEBA_CC0_AUXILIARY_ACQUISITION_2026-12-04.md).
+
+## RUNTIME-30 — ejecución ampliada pendiente de cierre
+
+La ejecución [Área 1 #47257425787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257425787) completó build, auditorías Unicode, suite de Área 1 (2.212/2.212) y matriz Node.js 26 en Ubuntu, macOS y Windows. La adquisición ampliada Tatoeba (hasta 4.000 por idioma), evaluación runtime sobre corpus y generación del perfil derivado seguían en proceso; el paso de publicación de artefacto 90 días todavía no había empezado. No se sumarán esos registros a la cobertura confirmada hasta que el job acabe y el artefacto pase la verificación de hash.
+

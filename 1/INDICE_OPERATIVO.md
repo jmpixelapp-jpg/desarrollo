@@ -2,6 +2,10 @@
 
 [VERIFICAR_TATOEBA_30.bat](VERIFICAR_TATOEBA_30.bat) ejecuta el preflight de solo lectura de Tatoeba 30/30: manifiesto, auditoría, conteos y SHA-256; no descarga ni reentrena. Guía: [DATA-153 / DATA-182](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md).
 
+## Corte operativo actualizado — 2026-12-04
+
+[Expediente de cierre RUNTIME-30, adquisiciones reales y gates pendientes](docs/RUNTIME30_CIERRE_OPERATIVO_2026-12-03.md). Nuevos resultados: UD train-only con cinco perfiles hash-only (19.346 sentencias, 388.068 tokens, 5/5 hashes verificados; no integrados al runtime); catálogo Common Voice v27 con 27 coincidencias exactas y 4 candidatos regionales, sin descarga de paquetes; importadores Common Voice 55/55 controles pasaron. Tatoeba CC0 adquirió 86.952 documentos en 20 idiomas, pero solo 5 perfiles fueron entrenables. La adquisición 30/30 ampliada de hasta 4.000 por idioma continúa en verificación; no contarla hasta que publique su artefacto de perfil. Los gates de revisión nativa, gold, paquetes propios READY_OFFLINE y persistencia en PC siguen abiertos.
+
 # Índice operativo — Carpeta 1
 
 **Prioridad operativa vigente: RUNTIME-30 (instrucción directa del propietario, 2026-12-03).** Trabajar en procesamiento funcional integrado de los 30 idiomas: entrada real TXT/Markdown, pipeline público, estructura canónica, escritura, segmentación, offsets, resultados y límites. No continuar lotes de contenido salvo que el propietario vuelva a cambiar explícitamente la prioridad. Los corpus externos/entrenamiento y CONTENIDO-30 no aumentan el contador RUNTIME-30.

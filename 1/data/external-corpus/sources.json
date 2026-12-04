@@ -260,13 +260,13 @@
           "preserve source sentence URL and license URL",
           "exclude unknown/problem licenses"
         ],
-        "adapterStatus": "SUSPENDED: historical importer retained for tests only; not authorized for real source acquisition, corpus persistence, model training or product integration under current reference-only owner permission.",
+        "adapterStatus": "SUSPENDED: no download, import, in-memory external-text tests, corpus persistence, training, adaptation, publication, redistribution or product integration. Tests must use project-owned synthetic fixtures.",
         "projectOwnerTrainingAllowed": false
       },
       "productIncorporationAuthorized": false,
       "trainingAuthorized": false,
       "redistributionAuthorized": false,
-      "status": "reference-catalog-only; acquisition/import/training disabled under current project-owner permission",
+      "status": "reference-catalog-only; no external text acquisition/import, including in-memory test use; no training, adaptation or product integration",
       "projectOwnerTrainingAllowed": false
     },
     {
@@ -277,7 +277,7 @@
       "purpose": "lawful reference consultation only for independent original development; no persistence of external corpus, model training or product integration",
       "license": "CC0-1.0",
       "acquisitionMode": "owner-downloaded-local-train-tsv",
-      "status": "reference-catalog-only; acquisition/import/training disabled under current project-owner permission",
+      "status": "reference-catalog-only; no external text acquisition/import, including in-memory test use; no training, adaptation or product integration",
       "audioIncluded": false,
       "notes": [
         "Common Voice datasets are accessed through Mozilla Data Collective; the operator must verify the exact package locale, release and CC0-1.0 license in the platform before importing.",
@@ -334,7 +334,7 @@
           "store imported transcripts, receipts and manifests only in private gitignored storage",
           "keep package-level provenance and SHA-256 digests"
         ],
-        "adapterStatus": "SUSPENDED: historical importer retained for tests only; not authorized for real source acquisition, corpus persistence, model training or product integration under current reference-only owner permission.",
+        "adapterStatus": "SUSPENDED: no download, import, in-memory external-text tests, corpus persistence, training, adaptation, publication, redistribution or product integration. Tests must use project-owned synthetic fixtures.",
         "projectOwnerTrainingAllowed": false
       },
       "productIncorporationAuthorized": false,

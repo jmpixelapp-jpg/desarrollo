@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { auditOriginalSourceIntake } from "./audit-original-source-intake.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const DEFAULT_WORKSPACE = resolve(HERE, "../.private-source-intake");
+const DEFAULT_WORKSPACE = resolve(HERE, "../.private-source-intake-v2");
 const FAMILIES = Object.freeze(["literary-corpus", "dialogue-corpus"]);
 const PARTITIONS = Object.freeze(["development", "validation", "test"]);
 

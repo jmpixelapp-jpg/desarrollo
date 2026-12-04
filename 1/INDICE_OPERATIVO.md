@@ -15,6 +15,11 @@
 > **Validación terminal en main — 2026-12-04:** [Área 1 #47278461730](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461730) `success`, 2.005/2.005; matriz Node.js 26 Linux/Windows/macOS `success`. [Integración transversal #47278461668](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461668) `success`: Área 1 2.005/2.005, Área 2 1.204/1.204, Área 3 2.583/2.583, integración real 23/23. Guards [#47278461805](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461805), [#47278461678](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461678) y [#47278461629](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461629) `success`; adquisición/entrenamiento externo [#47278461768](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461768) `skipped`. Aceptación gold: 0/30 y 0/97; ver [estado detallado](ESTADO_FASE_1_30_IDIOMAS.md).
 
 
+
+## RUNTIME-30 — cinco frentes lingüísticos (directiva 2026-12-04)
+
+La especificación [RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md](docs/RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md) fija el trabajo activo en: morfología/sintaxis; significado contextual; relaciones gramaticales/semánticas; ambigüedad, idioms, pragmática y matices culturales; validación independiente por hablantes competentes. Distingue código integrado de borradores candidatos y revisión gold. Estado de aceptación del último corte: 0/30 idiomas y 0/97 variantes. No marcar el frente como completo por CI técnica.
+
 ## Permiso vigente para fuentes externas
 
 - [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md): material externo únicamente como referencia lícita para desarrollo independiente.

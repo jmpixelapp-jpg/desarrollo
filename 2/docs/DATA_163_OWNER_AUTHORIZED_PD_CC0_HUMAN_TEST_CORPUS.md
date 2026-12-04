@@ -185,3 +185,74 @@ Cada muestra se audita en su propio workspace separado. Por tanto, la tabla docu
 - Resultado de extracción completa no equivale a naturalidad o fidelidad semántica. El registro upstream sigue clasificando el OCR como ruidoso, con divergencias conocidas en 244 líneas; no se admite en gold ni en evaluación nativa.
 - SHA-256 y evidencia CC0 se comprobaron de nuevo; fuente exacta fijada a commit y archivo; staging temporal borrado al finalizar el workflow. No se guardan textos en Git ni se admiten a DATA-30.
 - El idioma contabilizado sigue siendo el español base `es`; no existe aprobación para el tag regional `es-MX`. La muestra tamil sigue siendo otra adquisición independiente. G-DATA-30/G-EXTRACT-30 y COMPRENSIÓN-30 no cambian.
+
+
+## DATA-170 — catálogo genérico y cuatro adquisiciones base verificadas (4 de diciembre de 2026)
+
+**Workflow:** [47308674943 — SUCCESS](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47308674943). El adaptador GitHub pasó a ser data-driven: solo acepta sampleId del catálogo verified-github-source-catalog.json, valida commit SHA fijo, ubicación, metadatos bibliográficos, frontmatter, idioma original, etiquetas base y evidencia CC0; genera manifiesto y SHA-256 por recurso. Cada muestra tuvo un workspace privado independiente y el workflow eliminó los cuatro al terminar.
+
+### Fuentes y alcance de los derechos
+
+| Código base | Obra / edición | Autor y otras contribuciones | Base de revisión documentada |
+|---|---|---|---|
+| ta | Tamil Wikisource, அறிஞன் | Autor humano identificado en su registro | CC0 1.0, con ficha de derechos y revisión exacta de páginas fijadas a oldid=1960136 / 1960143 |
+| es | Tomóchic, edición Bouret de 1911 (obra original 1893) | Heriberto Frías (1925); prólogo de José Ferrel y Félix (1954) | PD de obra y edición revisadas por separado bajo la regla brasileña de 70 años; transcripción Markdown CC0 1.0 |
+| en | Leaves of Grass, primera edición de Brooklyn, 1855 | Walt Whitman (1892) | PD de obra/edición por plazo de autor; transcripción Markdown CC0 1.0 |
+| fr | Candide, Oeuvres de Voltaire, t. XXXIII, Lefèvre, 1829 | Voltaire (1778); prólogo/notas de Adrien-Jean-Quentin Beuchot (1851) | PD de obra y capa editorial 1829 revisadas separadamente; transcripción Markdown CC0 1.0 |
+
+Referencias primarias de la revisión:
+- Brasil, Lei 9.610/1998, art. 41: 70 años contados desde el 1 de enero del año siguiente al fallecimiento: https://www.planalto.gov.br/ccivil_03/leis/l9610.htm
+- Whitman: National Park Service, fecha de fallecimiento y primera edición 1855: https://home.nps.gov/people/walt-whitman.htm ; Library of Congress, identidad bibliográfica y diferencia entre ediciones: https://wwws.loc.gov/exhibits/whitman/leavesofgrass.html
+- Página de la edición escaneada de 1855: https://en.wikisource.org/wiki/Leaves_of_Grass_%281855%29 ; registro del archivo facsimilar: https://en.wikisource.org/wiki/File:Leaves_of_Grass_%281855%29.djvu
+- Voltaire, fechas vitales: BnF https://catalogue.bnf.fr/ark:/12148/cb11928669t.public
+- Beuchot, fechas vitales: BnF https://catalogue.bnf.fr/ark:/12148/cb133220856
+- Edición Beuchot: https://fr.wikisource.org/wiki/Candide,_ou_l’Optimisme/Beuchot_1829 ; Project Gutenberg, ficha y fuente de la transcripción enlazada: https://www.gutenberg.org/ebooks/4650
+
+El análisis brasileño aplica el artículo 41 a cada autor y a la contribución editorial identificada; no presupone que una etiqueta general del sitio o de la colección acredite todos los derechos. La dedicación CC0 de LICENSE-CONTENT.md se utiliza únicamente para la rendición Markdown de la colección; no se utiliza para sustituir la revisión del texto subyacente, su edición ni los autores de capas editoriales. Esta ficha de trabajo no es un dictamen jurídico.
+
+**Contabilidad de idioma:** las fuentes de origen declaran los locales es-MX, en-US y fr-FR, pero el proyecto solo las contó como idiomas base es, en y fr. No se afirma revisión regional de es-MX, en-US ni fr-FR.
+
+### Resultados técnicos del workflow conjunto
+
+Cada obra se auditó en su propio workspace, por lo que los valores 1/30 y 1/97 de cada informe no se suman como si existiera ya un corpus unificado.
+
+| Muestra | Bytes UTF-8 preparados | Puntos observados / unidades | Completo / parcial | Advertencias | Omisiones | Ajuste de idioma |
+|---|---:|---:|---:|---:|---:|---|
+| Tamil ta | 242.149 | 90.253 / 90.253 | 1 / 0 | 33 | 0 | mixed |
+| Español es | 398.336 | 387.660 / 387.660 | 1 / 0 | 54 | 0 | mixed |
+| Inglés en | 169.479 | 169.137 / 169.137 | 1 / 0 | 26 | 0 | consistent |
+| Francés fr | 207.502 | 198.439 / 198.439 | 1 / 0 | 27 | 0 | consistent |
+
+El auditor dividió Tomóchic en dos segmentos que respetan límites de grafema: 2 tramos, 1 frontera, 0 pérdida de puntos. Las otras tres obras se procesaron en un solo tramo cada una.
+
+#### Evidencia ortográfica agregada
+
+| Idioma | Latino | Tamil | Árabe | Hebreo | Tailandés | Comunes | Heredados |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ta | 4 | 40.010 | 0 | 0 | 0 | 18.764 | 31.475 |
+| es | 305.652 | 0 | 7 | 3 | 1 | 81.997 | 0 |
+| en | 129.805 | 0 | 0 | 0 | 0 | 39.332 | 0 |
+| fr | 155.517 | 0 | 0 | 0 | 0 | 42.922 | 0 |
+
+common agrupa espacios, signos, números y otros puntos de código comunes; inherited recoge marcas Unicode que heredan la escritura base. Los conteos por escritura suman los puntos observados del documento. Los 7 caracteres árabes, 3 hebreos y 1 tailandeses de Tomóchic mantienen la alerta mixed; requieren revisar su contexto y posible ruido OCR, no eliminarlos automáticamente.
+
+#### Advertencias por capa
+
+| Capa | Tamil | Español | Inglés | Francés |
+|---|---:|---:|---:|---:|
+| Segmentación de grafemas | 3 | 6 | 3 | 3 |
+| Marcas índicas | 3 | 0 | 0 | 0 |
+| Secuencias numéricas | 4 | 8 | 4 | 4 |
+| Puntuación | 3 | 6 | 3 | 3 |
+| Límites de citas | 4 | 8 | 4 | 4 |
+| Marcas RTL | 0 | 0 | 0 | 0 |
+| Estructura | 4 | 8 | 4 | 4 |
+| Superficie | 7 | 10 | 4 | 5 |
+| Unidades de texto | 5 | 8 | 4 | 4 |
+| **Total** | **33** | **54** | **26** | **27** |
+
+El informe publica solo conteos y categorías estables; no incluye texto fuente, título, autor, URL, hash individual ni rutas privadas.
+
+**Límites de calidad:** complete significa que el observador recorrió todo el texto según sus presupuestos y reglas técnicas. No significa revisión humana, naturalidad, fidelidad de transcripción, comprensión narrativa ni validación dialectal. Tomóchic sigue marcado como OCR ruidoso con divergencias conocidas; Leaves of Grass y Candide siguen siendo transcripciones de ediciones históricas sin revisión nativa independiente realizada por esta ejecución. No se designa ninguna muestra como gold.
+
+**Límites de DATA-30:** estas cuatro obras son muestras externas para pruebas privadas. No son corpus original propiedad del proyecto, no se incorporan al intake author-owned, no se entrenan, no se distribuyen y no afectan G-DATA-30, G-EXTRACT-30 ni COMPRENSIÓN-30.

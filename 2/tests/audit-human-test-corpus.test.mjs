@@ -188,7 +188,9 @@ test("DATA-163 rejects path traversal before reading a source file", async t => 
 test("DATA-163 rejects corrupted bytes and source hash mismatches", async t => {
   const workspace = await createWorkspace(t);
   const item = resource();
-  await writeSource(workspace, item, EN_TEXT + " changed");
+  const corruptedText = EN_TEXT + " changed";
+  item.retrieval.byteLength = Buffer.byteLength(corruptedText, "utf8");
+  await writeSource(workspace, item, corruptedText);
   await writeManifest(workspace, manifest([item]));
   await assert.rejects(auditHumanTestCorpus({ workspace }), /SHA-256 no coincide/u);
 });

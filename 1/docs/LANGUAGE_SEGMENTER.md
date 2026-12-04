@@ -2,8 +2,8 @@
 
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
-Versión de esquema: 1.0.0  
-Motor LNG-004A 0.4.11: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; zh/ja/th exigen léxico propio aprobado para emitir palabras. Si no se aporta, el motor conserva las secuencias sin clasificar como other y devuelve partial, sin invocar Intl.Segmenter ni ICU/CLDR. Sin dependencias de ejecución externas. Las claves de léxico aprobado usan NFC propio y Unicode Full Case Folding 18.0.0 (C/F y overrides Turkic T), sin normalizar el texto fuente ni desplazar offsets.
+Versión de esquema: 1.1.0  
+Motor LNG-004A 0.4.12: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; zh/ja/th exigen léxico propio aprobado para emitir palabras. Si no se aporta, el motor conserva las secuencias sin clasificar como other y devuelve partial, sin invocar Intl.Segmenter ni ICU/CLDR. Sin dependencias de ejecución externas. Las claves de léxico aprobado usan NFC propio y Unicode Full Case Folding 18.0.0 (C/F y overrides Turkic T), sin normalizar el texto fuente ni desplazar offsets.
 
 ## Unicode Full Case Folding 18.0.0 — LNG-004B 0.4.6
 La comparación del trie se basa en las tablas UCD `CaseFolding.txt` fijadas en `data/reference/ucd/18.0.0`. El generador `scripts/generate-unicode-case-fold-data.mjs` reproduce `src/unicode-case-fold-data.ts` y ofrece `--check`. Usa mapeos completos C/F y los dos overrides T de turco; no delega la equivalencia de claves a `toLocaleLowerCase` ni a ICU/CLDR.

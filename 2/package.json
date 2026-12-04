@@ -56,7 +56,8 @@
     "report:human-acquisition-queue": "npm run build && node scripts/report-human-acquisition-queue.mjs",
     "verify:reference-only-policy": "npm --prefix ../1 run verify:reference-only-policy",
     "audit:human-test-corpus": "npm run build && node scripts/audit-human-test-corpus.mjs",
-    "prepare:human-test-workspace": "npm run build && node scripts/prepare-human-test-corpus-workspace.mjs"
+    "prepare:human-test-workspace": "npm run build && node scripts/prepare-human-test-corpus-workspace.mjs",
+    "acquire:human-test-sample": "npm run build && node scripts/acquire-human-pd-cc0-test-corpus.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

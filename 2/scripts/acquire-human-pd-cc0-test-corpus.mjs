@@ -194,7 +194,7 @@ async function fetchRenderedSourcePage(sourceUrl, expectedDomain, expectedRevisi
   const lowerContentType = contentType.toLocaleLowerCase("en");
   const htmlMime = lowerContentType.includes("text/html") ||
     lowerContentType.includes("application/xhtml+xml");
-  const hasMarkup = /<(?:!doctype|html|body|div|main|p)\\b/iu.test(html);
+  const hasMarkup = /<[a-z!/][^>]*>/iu.test(html);
   if (!htmlMime || !hasMarkup) {
     throw new Error("La respuesta de evidencia no es HTML renderizado verificable (tipo=" +
       contentType.slice(0, 120) + ", bytes=" + bytes.byteLength + ").");

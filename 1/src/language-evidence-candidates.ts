@@ -563,7 +563,7 @@ function collectLanguageEvidenceCandidatesInternal(
       break;
     }
     tokensExamined++;
-    const literalToken = match[0];
+    const literalToken = match.text;
     const normalizedToken = normalizeMarker(literalToken);
     const matchedLanguages = MARKER_INDEX.get(normalizedToken);
     if (matchedLanguages) {

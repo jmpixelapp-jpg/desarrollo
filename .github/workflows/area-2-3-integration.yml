@@ -65,6 +65,53 @@ jobs:
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: npm run prepare:original-community-service-stories-30 --prefix 2
 
+      - name: Prepare the private original-source intake workspace (30 languages / 97 tags / 194 slots)
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        run: npm run prepare:original-intake --prefix 2 -- --workspace 2/.private-source-intake
+
+      - name: Audit source-intake availability, integrity and pending review state
+        id: original_intake
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        run: |
+          set +e
+          npm run audit:original-intake --prefix 2 -- --project-id motor-literario --workspace 2/.private-source-intake --output "$RUNNER_TEMP/area2-original-source-intake.json" > "$RUNNER_TEMP/area2-original-source-intake-cli.json"
+          audit_code=$?
+          set -e
+          cat "$RUNNER_TEMP/area2-original-source-intake-cli.json"
+          if [ "$audit_code" -eq 2 ] || [ "$audit_code" -gt 4 ]; then
+            echo "Original-source intake has an integrity or execution blocker (exit $audit_code)." >&2
+            exit "$audit_code"
+          fi
+          echo "Expected non-admission state accepted for diagnostics only (exit $audit_code); no slot is promoted."
+
+      - name: Audit original-written corpus quality and same-language near-duplicates
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        run: |
+          npm run audit:original-writing-quality --prefix 2 -- --write-report --report "$RUNNER_TEMP/area2-original-writing-quality.json" > "$RUNNER_TEMP/area2-original-writing-quality-cli.json"
+          node --input-type=module - "$RUNNER_TEMP/area2-original-writing-quality-cli.json" <<'NODE'
+          import { readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          console.log(JSON.stringify({
+            status: report.status,
+            documents: report.inventory.documentCount,
+            baseLanguages: report.inventory.representedBaseLanguageCount,
+            tags: report.inventory.representedTagCount,
+            shortDocuments: report.qualityFindings.shortDocuments,
+            lowLexicalDiversityDocuments: report.qualityFindings.lowLexicalDiversityDocuments,
+            repeatedParagraphDocuments: report.qualityFindings.repeatedParagraphDocuments,
+            pairComparisons: report.similarity.pairComparisons,
+            nearDuplicatePairs: report.similarity.nearDuplicatePairs,
+            strongSimilarityPairs: report.similarity.strongSimilarityPairs,
+            crossVariantNearDuplicatePairs: report.similarity.crossVariantNearDuplicatePairs,
+            interpretation: report.interpretation,
+            gateEffect: report.gateEffect
+          }));
+          NODE
+
+      - name: Audit exact overlaps against available private external-training data
+        if: ${{ always() && steps.build_area2.outcome == 'success' }}
+        run: npm run audit:cross-source-owned-overlap --prefix 2 -- --no-report
+
       - name: Run Folder 2 unit suite
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: npm test --prefix 2

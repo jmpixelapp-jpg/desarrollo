@@ -36,3 +36,18 @@ El informe solo incluye agregados; no publica contenido fuente, IDs, hashes de t
 - Ambas capas: 0 parciales, 0 no disponibles; `orthographicMarkCoverage=complete`.
 
 Las métricas son observaciones técnicas de grafemas y marcas, no gold, revisión nativa ni evaluación de naturalidad. Los escritos permanecen clasificados como asistidos por IA, no humanos y no gold. G-DATA-30/G-EXTRACT-30 no se declaran cerradas.
+
+## DATA-147 — CI diagnóstica de recepción, calidad y separación de fuentes
+
+**Fecha:** 4 de diciembre de 2026  
+**Workflow:** `.github/workflows/area-2-3-integration.yml`
+
+La CI dedicada a Área 2→3 ejecuta ahora tres comprobaciones independientes además de la adquisición DATA-110:
+
+1. Prepara el workspace privado vacío a partir del catálogo 30/97, con 194 slots (dos familias por tag). No genera documentos ni modifica paquetes de Área 1.
+2. Audita recepción, estructura, duplicados de sourceId/texto/resourceId y estado de revisión/firmas. Los estados `empty`, `partial` y `pending` se conservan como diagnóstico no admisible; solo una colisión/integridad bloqueante o un error de ejecución hace fallar el job. La salida agrega slots recibidos, no recibidos, completos, bloqueados y pendientes de revisión/firma.
+3. Ejecuta DATA-119 sobre los escritos propios activos, por idioma base y variantes regionales, con forma, diversidad léxica aproximada, párrafos repetidos y similitud Jaccard de shingles de cuatro tokens. El informe se guarda fuera del repositorio y no incluye texto, IDs ni hashes individuales.
+
+Una cuarta comprobación ejecuta DATA-134 para solapamientos con corpus externos privados que estén realmente disponibles en el runner. Sin corpus privado preparado el resultado es `not-run`, no una afirmación de ausencia de solapamientos.
+
+Estas comprobaciones son diagnósticas, no gates de admisión. No marcan recursos humanos, no autentican firmas, no insertan candidatos léxicos y no modifican G-DATA-30/G-EXTRACT-30. DATA-30 y la interpretación siguen bloqueados hasta recibir originales propios y completar revisión humana verificable.

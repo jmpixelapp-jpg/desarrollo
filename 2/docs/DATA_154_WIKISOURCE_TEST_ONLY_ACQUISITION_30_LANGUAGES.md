@@ -58,6 +58,17 @@ node --test 2/tests/wikisource-test-corpus.test.mjs
 
 El workflow `.github/workflows/area2-wikisource-test-acquisition.yml` realiza el mismo recorrido en GitHub Actions, ejecuta la suite de Área 2 y publica solo el informe agregado durante 30 días. El texto preparado permanece en el runner privado y no se incluye en el artefacto.
 
+## DATA-154.1 — diagnóstico MediaWiki y política de peticiones
+
+La primera ejecución real de CI confirmó que el build y las pruebas pasaron, pero no admitió páginas: la validación agrupada no identificaba qué campo de los metadatos no coincidía y Wikimedia empezó a responder HTTP 429. Esta corrección añade:
+
+- Errores de metadatos separados: objeto de página, ID, título, última revisión, timestamp y licencia de transcripción no permitida. Si falla la licencia, el diagnóstico muestra solo su URL/título (metadatos públicos), nunca el texto.
+- `fetchWikisourceWithRetry()` aplica un mínimo global entre peticiones sucesivas, también entre la petición `/bare` y la descarga HTML de revisión; no solo entre páginas.
+- Para HTTP 429 y 503 respeta `Retry-After` (segundos o fecha HTTP) y, cuando falta, usa backoff exponencial acotado. La política por defecto es 2.000 ms entre peticiones y hasta tres reintentos.
+- La suite comprueba la normalización de licencias con barra final, el reintento ante 429 y el intervalo compartido entre endpoints.
+- El workflow fija explícitamente `--request-delay-ms 2000 --max-retries 3`; una respuesta con licencia ausente/no reconocida sigue bloqueada. No se rebaja el filtro de licencias para aumentar artificialmente la cobertura.
+
+**Interpretación de resultados:** HTTP 429 significa límite temporal del servicio, no falta de obra. Una licencia ausente o fuera de la lista significa `not-prepared` hasta que se compruebe por una vía oficial; nunca se considera dominio público por deducción.
 ## Criterios de aceptación DATA-154
 
 1. Descarga real de al menos una página con pageId/revisionId y licencia de transcripción reconocida.

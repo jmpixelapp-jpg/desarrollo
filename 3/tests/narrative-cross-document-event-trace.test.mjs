@@ -51,3 +51,16 @@ test("rejects evidence excerpts split across Unicode surrogate pairs",()=>{
  const badEvent={...storyline,events:[{...storyline.events[0],evidence:{...storyline.events[0].evidence,excerpt:"\uDE00",end:1}}]};
  assert.throws(()=>run({storyline:badEvent}),/Evento storyline inválido/u);
 });
+
+test("intersects large event contexts with stable exact-ID ordering",()=>{
+ const events=[
+  ...Array.from({length:3000},(_,i)=>ev("left-"+String(i).padStart(4,"0"),["a"],"left-doc-"+i)),
+  ...Array.from({length:3000},(_,i)=>ev("right-"+String(i).padStart(4,"0"),["b"],"right-doc-"+i)),
+  ...Array.from({length:3000},(_,i)=>ev("shared-"+String(i).padStart(4,"0"),["a","b"],"shared-doc-"+i))
+ ];
+ const report=run({storyline:{...storyline,events,characterImpacts:[]}});
+ assert.equal(report.relationTraces[0].leftContext.eventIds.length,6000);
+ assert.equal(report.relationTraces[0].rightContext.eventIds.length,6000);
+ assert.deepEqual(report.relationTraces[0].sharedEventIds,
+  Array.from({length:3000},(_,i)=>"shared-"+String(i).padStart(4,"0")));
+});

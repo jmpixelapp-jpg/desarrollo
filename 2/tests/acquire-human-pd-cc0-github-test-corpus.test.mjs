@@ -6,7 +6,8 @@ import test from "node:test";
 import {
   acquireHumanGithubPdCc0Sample,
   parseSimpleBookFrontmatter,
-  prepareMarkdownBody
+  prepareMarkdownBody,
+  hasExpectedWritingSystem
 } from "../scripts/acquire-human-pd-cc0-github-test-corpus.mjs";
 
 const CATALOG = JSON.parse(await readFile(
@@ -33,6 +34,14 @@ const SAMPLE_BODIES = {
   "fr-candide-beuchot-1829-pd-cc0": (
     "Les habitants se réunirent près du jardin et parlèrent du travail, de la pluie et des saisons. " +
     "Chacun décrivit les chemins, les maisons et les changements observés dans la communauté. "
+  ).repeat(180),
+  "bn-kapalkundala-1870-pd-cc0": (
+    "নদীর ধারে গ্রামের মানুষ প্রতিদিন সকালে মিলিত হয়। তারা জল, ফসল, পথ এবং পরিবারের কাজ নিয়ে আলোচনা করে। " +
+    "প্রতিটি পরিবার তাদের অভিজ্ঞতা এবং গ্রামের পরিবর্তনের কথা লিখে রাখে। "
+  ).repeat(180),
+  "pl-pan-tadeusz-1834-pd-cc0": (
+    "Mieszkańcy spotkali się nad rzeką i rozmawiali o pracy, deszczu oraz zmianach w okolicy. " +
+    "Każda rodzina opisała swoje doświadczenia i wspólne działania. "
   ).repeat(180)
 };
 
@@ -95,6 +104,15 @@ function installFetchFixture(t, { license = CC0_LICENSE } = {}) {
   return requests;
 }
 
+test("DATA-163 checks expected Unicode writing system for each catalogued sample", () => {
+  for (const record of CATALOG.sources) {
+    assert.equal(hasExpectedWritingSystem(SAMPLE_BODIES[record.sampleId], record.baseLanguage), true);
+  }
+  assert.equal(hasExpectedWritingSystem("Muestra de texto latino.", "bn"), false);
+  assert.equal(hasExpectedWritingSystem("বাংলা ভাষার নমুনা", "pl"), false);
+  assert.equal(hasExpectedWritingSystem("sample", "xx"), false);
+});
+
 test("DATA-163 GitHub adapter parses only frontmatter and preserves original-language body", () => {
   for (const { record, markdown } of SAMPLES.values()) {
     const parsed = parseSimpleBookFrontmatter(markdown);
@@ -107,11 +125,7 @@ test("DATA-163 GitHub adapter parses only frontmatter and preserves original-lan
   }
 });
 
-for (const sampleId of [
-  "es-tomochic-1911-pd-cc0",
-  "en-leaves-grass-1855-pd-cc0",
-  "fr-candide-beuchot-1829-pd-cc0"
-]) {
+for (const { sampleId } of CATALOG.sources) {
   test("DATA-163 acquires pinned " + sampleId + " into private staging and emits aggregates only", async t => {
     const requests = installFetchFixture(t);
     const workspace = await mkdtemp(join(tmpdir(), "data163-github-" + sampleId + "-"));

@@ -454,3 +454,12 @@ La muestra se cuenta únicamente como código base `es`; el locale de origen `es
 **Contabilidad:** hay dos muestras humanas de prueba externa ejecutadas (ta y es) en dos workspaces separados. No hay todavía un inventario integrado de corpus humano propio 2/30, no se modifican los gates y no se habilita la Fase 3.
 
 **Limitación pendiente concreta:** la muestra española supera el máximo de observación de 250.000 puntos; hace falta diseñar procesamiento por segmentos con continuidad de spans, reconciliación de estructura y contabilidad por unidad para cubrir textos largos sin declararlos completos por un prefijo.
+
+
+## DATA-169 — procesamiento completo por chunks en la muestra española (4 de diciembre de 2026)
+
+El auditor privado ahora divide textos extensos con `Intl.Segmenter` en límites de grafema y procesa cada tramo bajo el límite de 250.000 puntos; después reconcilia los resultados en un único documento. La prueba sintética verifica una entrada mayor que 250.000 puntos y la conservación exacta del total.
+
+CI de extremo a extremo [47307579219](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47307579219) **success**. La muestra española de *Tomóchic* se observó íntegramente: 387.660 puntos / 387.660 unidades, 2 tramos, 1 frontera, 1 documento completo técnicamente, 0 parciales y 0 omisiones. Conteos por escritura: 305.652 latinos, 7 árabes, 3 hebreos, 1 tailandés y 81.997 comunes. Warning count 54; por capa: grafemas 6, índices 0, números 8, puntuación 6, citas 8, RTL 0, estructura 8, superficie 10, unidades 8. `languageFit=mixed` persiste y exige revisión humana competente; OCR está marcado como ruidoso, sin calidad gold/native.
+
+El informe concilia todos los puntos del texto y mantiene una sola fila documental; no publica texto ni spans. Se eliminaron los workspaces privados temporales. El tag contabilizado sigue siendo español base `es`, no se acredita `es-MX`. No se alteran gates: G-DATA-30=0/30, G-EXTRACT-30=0/30; COMPRENSIÓN-30 continúa bloqueada.

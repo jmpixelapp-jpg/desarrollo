@@ -395,3 +395,18 @@ test("DATA-166 pins the transcribed Turkish page to the exact 1897 Mai ve Siyah 
   assert.equal(row.authorDeathYear, 1945);
   assert.equal(row.workEvidenceUrl, "https://tr.wikisource.org/wiki/Dizin:Mai_ve_Siyah_(1897).pdf");
 });
+
+test("DATA-166 pins the Indonesian Student Hidjo serial and 1919 book edition", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/external-training-sources/wikisource-test-candidates-30.json", import.meta.url), "utf8"));
+  const row = manifest.candidates.find(item => item.baseLanguage === "id");
+  assert.ok(row, "Indonesian base language row must exist");
+  assert.equal(row.status, "candidate");
+  assert.equal(row.sourceEdition, "id");
+  assert.equal(row.languageTag, "id");
+  assert.equal(row.pageTitle, "Student Hidjo");
+  assert.equal(row.firstPublicationYear, 1918);
+  assert.equal(row.sourceEditionYear, 1919);
+  assert.equal(row.author, "Marco Kartodikromo");
+  assert.equal(row.authorDeathYear, 1932);
+  assert.equal(row.workEvidenceUrl, "https://ensiklopedia.kemendikdasmen.go.id/sastra/artikel/Student_Hidjo");
+});

@@ -19,7 +19,7 @@ Los lanzadores `ENTRENAR_30_IDIOMAS.bat`, `ADQUIRIR_30_IDIOMAS.bat`, los importa
 
 ## DATA-181 — recuperación de adquisición — REGISTRO HISTÓRICO; NO EJECUTAR
 
-El procedimiento anterior para reutilizar Tatoeba y reintentar UD quedó revocado el 4 de diciembre de 2026. `REINTENTAR_UD_30_IDIOMAS.bat` es un launcher bloqueado que devuelve el código 9. La guía [DATA-153 / DATA-181](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md) se conserva solo como historial; no ejecutar sus instrucciones ni reactivar la adquisición.
+El procedimiento anterior para reutilizar Tatoeba y reintentar UD quedó revocado el 3 de diciembre de 2026. `REINTENTAR_UD_30_IDIOMAS.bat` es un launcher bloqueado que devuelve el código 9. La guía [DATA-153 / DATA-181](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md) se conserva solo como historial; no ejecutar sus instrucciones ni reactivar la adquisición.
 
 ## Corte operativo verificado — 2026-12-03
 

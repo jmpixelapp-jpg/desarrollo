@@ -49,6 +49,24 @@ function validEvidence(value: TextEvidence, snapshot: DocumentSnapshot): boolean
     snapshot.text.slice(value.start, value.end) === value.excerpt;
 }
 function copyEvidence(value: TextEvidence): TextEvidence { return Object.freeze({ ...value }); }
+function findContainingSentence<T extends { readonly index: number; readonly evidence: TextEvidence }>(
+  sentences: readonly T[], start: number, end: number
+): T | undefined {
+  let low = 0, high = sentences.length - 1;
+  let candidate = -1;
+  while (low <= high) {
+    const middle = low + Math.floor((high - low) / 2);
+    if (sentences[middle]!.evidence.start <= start) {
+      candidate = middle;
+      low = middle + 1;
+    } else {
+      high = middle - 1;
+    }
+  }
+  if (candidate < 0) return undefined;
+  const sentence = sentences[candidate]!;
+  return end <= sentence.evidence.end ? sentence : undefined;
+}
 function pattern(mention: TextEvidence, speech: TextEvidence, utterance: TextEvidence):
   DialogueSpeakerCandidate["linearPattern"] | undefined {
   if (mention.end <= speech.start && speech.end <= utterance.start) return "character-before-reporting-verb";
@@ -90,6 +108,14 @@ export function proposeNarrativeDialogueSpeakers(input: {
     }
     sentenceByIndex.set(sentence.index, sentence);
   }
+  const orderedSentences = [...sentenceByIndex.values()].sort((left, right) =>
+    left.evidence.start - right.evidence.start || left.evidence.end - right.evidence.end
+  );
+  for (let index = 1; index < orderedSentences.length; index += 1) {
+    if (orderedSentences[index - 1]!.evidence.end > orderedSentences[index]!.evidence.start) {
+      throw new RangeError("El informe contiene spans de oración solapados; no se puede asignar una mención sin ambigüedad.");
+    }
+  }
 
   const mentionsBySentence = new Map<number, DialogueSpeakerEntityMention[]>();
   const seenMentions = new Set<string>();
@@ -105,8 +131,9 @@ export function proposeNarrativeDialogueSpeakers(input: {
     if (seenMentions.has(mentionKey)) throw new RangeError("La misma mención de personaje está duplicada.");
     seenMentions.add(mentionKey);
     if (mention.entityKind !== "character") continue;
-    const sentence = report.sentences.find(item =>
-      mention.evidence.start >= item.evidence.start && mention.evidence.end <= item.evidence.end);
+    const sentence = findContainingSentence(
+      orderedSentences, mention.evidence.start, mention.evidence.end
+    );
     if (!sentence) throw new RangeError("La mención de personaje no pertenece a una oración del informe.");
     const local = s.text.slice(sentence.evidence.start, sentence.evidence.end);
     const start = mention.evidence.start - sentence.evidence.start;

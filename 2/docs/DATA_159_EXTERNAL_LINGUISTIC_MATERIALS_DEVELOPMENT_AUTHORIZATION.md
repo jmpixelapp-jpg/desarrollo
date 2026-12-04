@@ -5,6 +5,9 @@
 **Estado:** autorización del propietario documentada; no sustituye la verificación de derechos de cada recurso.  
 **Norma principal:** [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR COMO AUTORIZACIÓN VIGENTE.** Esta ficha fue creada el 4 de diciembre de 2026 (commit `f737a83f5c988a44e4b73bdd1ea3fa01ff3b5cb9`) y describió una autorización general de incorporación/entrenamiento. Las revisiones posteriores del propietario en `PROJECT_PERMISSIONS.md` y `AGENTS.md` establecieron la regla general de consulta de referencia y revocaron ese alcance amplio. La única excepción actual para descargar y usar escritos externos como datos es la autorización específica y limitada de [DATA-162](DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md): pruebas técnicas de DATA-30 y validación posterior de COMPRENSIÓN-30, con derechos por recurso verificados, trazabilidad y almacenamiento privado temporal. **No autoriza entrenamiento, perfiles derivados, producto/runtime, redistribución ni usos fuera de esas pruebas.** En caso de conflicto, prevalecen `PROJECT_PERMISSIONS.md`, `AGENTS.md` y DATA-162 para su alcance limitado.
+>
+
 ## 1. Decisión inequívoca
 
 **Sí: el proyecto está autorizado a utilizar materiales lingüísticos reales externos para desarrollar el programa.** El permiso no se limita a pruebas, experimentos, investigación preliminar ni entrenamiento interno. Comprende su uso en el trabajo real de DATA-30 y en el desarrollo de los componentes lingüísticos del Motor Literario para los 30 idiomas y 97 tags.

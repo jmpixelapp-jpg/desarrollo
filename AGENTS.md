@@ -1,14 +1,21 @@
-# Mandatory project-owner instruction: external copyrighted material
+# Mandatory project-owner instruction: external material reference-only, with DATA-162 test exception
 
 # Política vigente de derechos de autor, referencias externas y desarrollo independiente
 
 **ID:** OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03  
-**Estado:** vigente; prevalece sobre toda autorización, nota, script, registro o documentación anterior que la contradiga.  
-**Instrucción del propietario:** utilizar material de terceros protegido por derechos de autor únicamente como material de referencia para desarrollar nuestro propio trabajo original e independiente.
+**Estado:** vigente como regla general; la autorización específica posterior DATA-162 prevalece solo para las pruebas descritas en esa ficha.  
+**Instrucción general del propietario:** utilizar materiales de terceros como referencia para desarrollo independiente, salvo los escritos expresamente autorizados por DATA-162 para pruebas privadas DATA-30 y validación COMPRENSIÓN-30.
 
 ## Guía operativa DATA-30
 
 Para aplicar esta política a textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos, recursos derivados y perfiles en la Carpeta 2, consultar [DATA-159 — referencias externas y desarrollo independiente](2/docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
+
+
+## Excepción específica DATA-162 — corpus privado para pruebas y validación
+
+Hay una autorización posterior y específica del propietario para buscar, descargar, preparar y usar escritos de dominio público verificable o bajo licencias compatibles **solo** en pruebas técnicas de DATA-30 y en la validación posterior de COMPRENSIÓN-30 de los 30 idiomas objetivo. Registrar fuente, autoría, edición/revisión, derechos/licencias separados, atribución, idioma/tag exacto y trazabilidad. Mantener copias en workspace privado temporal, excluido de Git y de artefactos/logs públicos. No contar esos escritos como originales, humanos, gold ni como inventario propio.
+
+La excepción no autoriza entrenamiento, ajuste, perfiles derivados, producto/runtime, distribución ni finalidades distintas. Revisar y seguir íntegramente [DATA-162](2/docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md). Esta excepción acota únicamente las prohibiciones que afecten a esas operaciones de prueba/validación; todos los demás usos externos continúan reference-only.
 
 ## 1. Regla principal — leer antes de adquirir o desarrollar
 

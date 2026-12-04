@@ -1,15 +1,27 @@
-# Permiso del propietario — material externo solo como referencia para desarrollo independiente
+# Permiso del propietario — material externo, desarrollo independiente y excepción de pruebas DATA-162
 
 **Decisión original:** `OWNER-AUTH-EXT-CORPUS-2026-12-02`  
 **Política vigente:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`  
-**Estado:** vigente; esta versión recoge la aclaración más reciente del propietario.  
+**Estado:** vigente como regla general reference-only, con la excepción específica DATA-162 documentada abajo.  
 **Ámbito:** Motor Literario, Áreas 1, 2 y 3; los 30 idiomas prioritarios.
 
-> **Regla única:** el material de terceros, incluso cuando esté protegido por derechos de autor, puede consultarse lícitamente como referencia para estudiar y desarrollar nuestros propios componentes de forma independiente. No se copia ni se incorpora al producto. No se usa para entrenar o ajustar modelos del proyecto.
+> **Regla general:** el material de terceros puede consultarse lícitamente como referencia para desarrollo independiente. Las únicas copias/descargas para prueba permitidas son las expresamente cubiertas por DATA-162; no se incorpora material externo al producto ni se usa para entrenar o ajustar modelos. No se usa para entrenar o ajustar modelos.
+
+No se usa para entrenar o ajustar modelos del proyecto con material cubierto por el permiso general ni por la excepción DATA-162.
 
 Guía operativa de DATA-30: [DATA-159 — referencias externas y desarrollo independiente](2/docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
 
-Esta regla **sustituye todas las autorizaciones anteriores más amplias** que pudieran interpretarse como permiso para copiar, adaptar, entrenar con, redistribuir o integrar directamente material de terceros. Cuando otros documentos o scripts contradigan esta política, prevalece este archivo.
+Esta regla general **sustituye las autorizaciones anteriores más amplias** que pudieran interpretarse como permiso para copiar, adaptar, entrenar con, redistribuir o integrar directamente material de terceros. La excepción posterior DATA-162 prevalece únicamente para la descarga, preparación y uso privado de escritos en las pruebas DATA-30 y validación COMPRENSIÓN-30 que cumplan esa ficha. En cualquier otro caso, prevalece la regla general de este archivo.
+
+
+## Excepción específica DATA-162 — corpus externo para pruebas (3 de diciembre de 2026)
+
+El propietario concedió una autorización **posterior y específica** para buscar, descargar, preparar y utilizar escritos de dominio público verificable o con licencias que permitan las operaciones concretas, exclusivamente en pruebas técnicas de DATA-30 y en la validación posterior de COMPRENSIÓN-30 para los 30 idiomas objetivo. Se deben conservar fuente, autor, edición/revisión, licencia o evidencia de dominio público, idioma/tag exacto, atribución y trazabilidad.
+
+Esta excepción **sí permite la descarga y preparación privadas para esas pruebas**, aunque el permiso general de referencia-only no lo permita. No permite entrenamiento/ajuste de modelos, perfiles derivados, incorporación a DATA-30 propio, runtime, producto, publicación, redistribución ni ningún uso fuera de esas pruebas/validaciones. Los textos permanecen aislados, privados, fuera de Git y de artefactos públicos. Una adquisición solo cuenta tras descarga real y observación verificable; los derechos de obra, traducción, edición y transcripción se comprueban por separado.
+
+La ficha operativa vinculante, con controles de admisión, trazabilidad, retención y prevalencia, es [DATA-162](2/docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md). Fuera de este alcance estrecho sigue vigente la regla general de referencia-only. 
+
 
 ## 1. Material que se puede consultar como referencia
 
@@ -111,16 +123,17 @@ Los siguientes pipelines se mantienen en el repositorio como código histórico 
 - Entrenamiento de perfiles n-grama a partir de corpus externos.
 - Cualquier pipeline de Área 2 o Área 3 que convierta material externo en corpus de trabajo, muestras de entrenamiento, perfiles o datasets del producto.
 
-Los ejecutores deben bloquearse por defecto. La excepción anterior del adaptador CC0 de pruebas en memoria queda revocada: tampoco se permite adquirir ni importar texto externo bajo esa excepción. Las pruebas de código deben utilizar fixtures originales o sintéticos, sin descargar ni importar material de terceros.
+Los ejecutores deben bloquearse por defecto. La excepción anterior del adaptador CC0 de pruebas en memoria queda revocada: no permite adquirir ni importar texto externo. Esta revocación histórica **no anula la autorización posterior y específica DATA-162**, que es independiente y solo permite los escritos admitidos individualmente para pruebas privadas DATA-30 y validación COMPRENSIÓN-30. Fuera de DATA-162, las pruebas de código deben utilizar fixtures originales o sintéticos, sin descargar ni importar material de terceros.
 
 ## 9. Historial y precedencia
 
 - **2026-12-02 — OWNER-AUTH-EXT-CORPUS-2026-12-02:** se documentó inicialmente una autorización más amplia para corpus externos.
-- **Aclaración vigente del propietario:** el material externo —incluidos textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos preentrenados, recursos derivados y perfiles lingüísticos— es solo material de referencia lícitamente consultado para nuestro desarrollo independiente. No copiar, entrenar, publicar ni incorporar al producto.
-- Esta aclaración sustituye las secciones antiguas que autorizaban incorporación al producto, entrenamiento con material de terceros o redistribución condicionada a licencias. No pedir de nuevo permiso general para consulta de referencia; sí bloquear usos fuera de ese alcance.
+- **Regla general vigente del propietario:** el material externo —incluidos textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos preentrenados, recursos derivados y perfiles lingüísticos— es solo material de referencia lícitamente consultado para nuestro desarrollo independiente. Bajo esta regla general no se copia, entrena, publica ni incorpora al producto.
+- **Precedencia de DATA-162:** la autorización posterior y específica DATA-162 prevalece únicamente para la descarga, preparación y uso privado de escritos que superen su revisión individual de derechos/licencia, exclusivamente en pruebas técnicas DATA-30 y validación COMPRENSIÓN-30. No autoriza entrenamiento, ajuste, perfiles, producto/runtime, distribución ni otros fines.
+- La regla general sustituye las autorizaciones históricas más amplias; DATA-162 es la única excepción vigente para copias externas de escritos de prueba. Fuera de su alcance, bloquear cualquier descarga o reutilización y mantener el uso como referencia lícita.
 
 ## 10. Instrucción permanente al agente
 
 Antes de cada tarea relacionada con datos, fuentes lingüísticas, modelos, traducciones o corpus, leer este archivo y `AGENTS.md`.
 
-**Pregunta de control obligatoria:** ¿estoy usando la fuente solo para comprender y desarrollar una solución original, o estoy copiando, transformando, entrenando, publicando o incorporando material ajeno? Si es lo segundo, detener ese flujo. El permiso vigente es de referencia y desarrollo independiente, no de reutilización de material de terceros.
+**Pregunta de control obligatoria:** ¿estoy usando la fuente solo como referencia para desarrollar una solución original, o estoy copiando, transformando, entrenando, publicando o incorporando material ajeno? Si es lo segundo, detener el flujo salvo que la operación concreta esté expresamente cubierta por DATA-162 y cumpla todas sus puertas de derechos, trazabilidad, aislamiento y finalidad. DATA-162 no autoriza entrenamiento, ajuste, perfiles, producto/runtime ni distribución.

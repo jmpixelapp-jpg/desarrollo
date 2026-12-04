@@ -1,8 +1,17 @@
-## Permiso vigente para material externo
+## Permiso vigente y excepción DATA-162 para corpus de pruebas
 
-Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo se consultan lícitamente como referencia para desarrollo independiente. No se descargan/importan a DATA-30, no se entrenan modelos con ellos y no se incorporan al producto. Los apartados DATA-78 y los comandos de entrenamiento externos son históricos y quedan suspendidos.
+La regla general de `PROJECT_PERMISSIONS.md` y `AGENTS.md` sigue limitando terceros a consulta de referencia, **salvo** la autorización específica del propietario DATA-162: buscar, descargar, preparar y usar escritos de dominio público verificable o licenciados para pruebas técnicas de DATA-30 y validación posterior de COMPRENSIÓN-30 en los 30 idiomas objetivo. Copias privadas, temporales y trazables; fuera de Git, producto y entrenamiento. No mezclar con inventario propio ni contar como escritos humanos/gold.
 
-La guía operativa completa es [DATA-159 — referencias externas y desarrollo independiente](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
+- [DATA-162 — autorización, criterios de derechos, trazabilidad y aislamiento](docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md)
+- [DATA-163 — diagnóstico de los 11 idiomas ausentes y candidatos de investigación](docs/DATA_163_DATA154_MISSING_LANGUAGE_TRIAGE_2026-12-04.md)
+- [DATA-164 — recepción humana real: 194 espacios, 0 documentos recibidos](docs/DATA_164_ORIGINAL_HUMAN_INTAKE_ZERO_RECEIPTS_2026-12-04.md)
+- [DATA-154 — adquisición Wikisource solo para pruebas](https://github.com/jmpixelapp-jpg/desarrollo/pull/322) (PR abierta; no integrada en main al redactar esta nota).
+- Los históricos DATA-78/Tatoeba/Common Voice siguen suspendidos salvo que el recurso/operación concreta quede cubierto por DATA-162 y tenga derechos verificados; no ejecutar sus antiguos comandos de entrenamiento.
+
+
+## Regla general de referencia externa
+
+Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [DATA-159](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md). La regla general sigue siendo reference-only. La excepción específica DATA-162 sí permite descargar, preparar y usar escritos aprobados en pruebas técnicas DATA-30 y validación posterior COMPRENSIÓN-30, bajo aislamiento privado y todos los requisitos de derechos/trazabilidad. No permite entrenamiento, producto, redistribución ni mezcla con el corpus propio. Los históricos y comandos de entrenamiento externos continúan suspendidos salvo las operaciones estrictamente cubiertas por DATA-162.
 
 La priorización de candidatos CJK está documentada en [DATA-160 — cola de revisión por evidencia](docs/DATA_160_CJK_REVIEW_QUEUE_EVIDENCE_PRIORITY.md).
 

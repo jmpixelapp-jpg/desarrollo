@@ -1920,5 +1920,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Implementación:** nuevo `src/narrative-claim-perspective-audit.ts`. Compara afirmaciones con `propositionId` y `eventId` explícitos, conservando polaridad, perspectiva, timeline, fuente, orden declarado y evidencia.
 - **Regla de conflicto:** solo se señala oposición de polaridades afirmada/negada dentro de la misma perspectiva y timeline, con anotaciones respaldadas. No determina verdad ni intención.
 - **Integración:** opción `perspectiveClaims` e informe `claimPerspectiveAudit` en `understandMultilingualProject`; contadores por conflicto, variación de perspectiva, variación temporal y ambigüedad. Exportación pública.
-- **Pruebas sintéticas originales:** conflicto en contexto idéntico; perspectiva distinta; timeline distinta; fuente distinta; afirmación ambigua/incierta; acontecimiento sin anclaje; evidencia de revisión incorrecta; proposición enlazada a varios eventos.
+- **Pruebas sintéticas originales:** prueba directa del auditor y prueba de integración en `understandMultilingualProject`; conflicto en contexto idéntico; perspectiva distinta; timeline distinta; fuente distinta; afirmación ambigua/incierta; acontecimiento sin anclaje; evidencia de revisión incorrecta; proposición enlazada a varios eventos.
 - **Validación:** CI pendiente para esta fase.

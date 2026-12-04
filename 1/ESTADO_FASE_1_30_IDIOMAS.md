@@ -1,6 +1,3 @@
-## DATA-179 — Área 2: recepción humana v2 y validación del circuito privado (4 de diciembre de 2026)
-
-
 ## 2026-12-04 — RUNTIME-30: cinco frentes lingüísticos formalizados
 
 **Rama:** `main`. **Naturaleza de esta tanda:** documentación y definición de alcance; no se modificó código TypeScript ni se ejecutó CI.
@@ -60,6 +57,8 @@ El job integral se canceló por concurrencia de commits posteriores y el build d
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
 **Runtime documental:** `0.6.18` · **Segmentador:** `0.4.12` / schema `1.1.0` · **Adaptador canónico:** `0.2.7` / schema `1.1.0` · **Lote documental:** schema `1.2.0` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
+
+## DATA-179 — Área 2: recepción humana v2 y validación del circuito privado (4 de diciembre de 2026)
 
 
 ## RUNTIME-30 — benchmark de coste del adaptador de paquetes léxicos (2026-12-04)

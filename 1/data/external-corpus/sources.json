@@ -429,7 +429,7 @@
     "originalDecisionId": "OWNER-AUTH-EXT-CORPUS-2026-12-02",
     "currentPolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
   },
-  "legacyAuthorizationStatus": "All previous broad external-corpus training/product-integration authorizations and allowlists are historical and superseded by OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04.",
+  "legacyAuthorizationStatus": "All previous broad external-corpus training/product-integration authorizations and allowlists are historical and superseded by OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03.",
   "policyVersion": "reference-only-independent-development/1.0.0",
   "policyUpdatedAt": "2026-12-03",
   "policySource": "PROJECT_PERMISSIONS.md"

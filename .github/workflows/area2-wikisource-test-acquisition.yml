@@ -52,7 +52,7 @@ jobs:
           --min-code-points 120
           --delay-ms 250
           --request-delay-ms 1500
-          --max-retries 3
+          --max-retries 2
 
       - name: Verify real acquisition and write privacy-safe run summary
         run: |

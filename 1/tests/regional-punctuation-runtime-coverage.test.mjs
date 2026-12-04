@@ -99,3 +99,29 @@ test("el segmentador de palabras aplica los separadores numéricos de cada varia
     }
   }
 });
+
+test("numeric punctuation keeps Unicode supplementary-plane digits intact in UTF-16 spans", () => {
+  const text = "𝟙,𝟚.𝟛";
+  const result = analyzeLanguagePunctuation({
+    projectId: "supplementary-number-punctuation",
+    documentId: "mathematical-digits",
+    revision: 1,
+    blockId: "numeric-block",
+    startUtf16: 7,
+    text,
+    languageTag: "en"
+  });
+  assert.equal(result.status, "complete");
+  assert.deepEqual(result.signals.map(signal => ({
+    text: signal.text,
+    kind: signal.kind,
+    startUtf16: signal.startUtf16,
+    endUtf16: signal.endUtf16
+  })), [
+    { text: ",", kind: "numeric-group-separator", startUtf16: 9, endUtf16: 10 },
+    { text: ".", kind: "decimal-separator", startUtf16: 11, endUtf16: 12 }
+  ]);
+  for (const signal of result.signals) {
+    assert.equal(signal.text, text.slice(signal.startUtf16 - 7, signal.endUtf16 - 7));
+  }
+});

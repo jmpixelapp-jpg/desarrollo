@@ -133,3 +133,7 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - El ledger ahora distingue cobertura parcial y no etiqueta marco + una sola familia de anotación como integración completa. Regresiones en `tests/multilingual-document-interpretation-ledger.test.mjs`; diseño `docs/ESTADOS_COBERTURA_LEDGER_PROPOSICIONAL.md`. CI pendiente.
 
 - CI de estados fieles del ledger: #47299149002 SUCCESS; TypeScript y build aprobados, 2.611/2.611 pruebas.
+
+## COMPRENSIÓN-30 — indexación del contexto global de historia (2026-12-04)
+
+- `narrative-storyline-context.ts` construye índices de relaciones temporales/causales e impactos por evento; regresión de escala con 1.400 eventos en `tests/narrative-storyline-context.test.mjs`. Diseño `docs/INDICE_RELACIONES_CONTEXTO_HISTORIA.md`. Workflow Área 2–3 actualizado para mantener deshabilitados pasos de adquisición/exportación de corpus. CI pendiente.

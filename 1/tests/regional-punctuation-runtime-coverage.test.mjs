@@ -112,6 +112,9 @@ test("numeric punctuation keeps Unicode supplementary-plane digits intact in UTF
     languageTag: "en"
   });
   assert.equal(result.status, "complete");
+  assert.equal(result.source.startUtf16, 7);
+  assert.equal(result.source.endUtf16, 15);
+  assert.equal(result.source.textLengthUtf16, 8);
   assert.deepEqual(result.signals.map(signal => ({
     text: signal.text,
     kind: signal.kind,

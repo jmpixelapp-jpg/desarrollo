@@ -44,7 +44,7 @@ function hasExactSurface(text, surface, language) {
     if (at < 0) return false;
     const before = Array.from(normalizedText.slice(0, at)).at(-1);
     const after = Array.from(normalizedText.slice(at + normalizedSurface.length))[0];
-    const isWord = value => value !== undefined && /[\\p{L}\\p{M}\\p{N}]/u.test(value);
+    const isWord = value => value !== undefined && /[\p{L}\p{M}\p{N}]/u.test(value);
     if (!isWord(before) && !isWord(after)) return true;
     cursor = at + normalizedSurface.length;
   }

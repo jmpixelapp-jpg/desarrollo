@@ -305,7 +305,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import path from "node:path";
-          import { readFile } from "node:fs/promises";
+          import { readFile, writeFile } from "node:fs/promises";
           import { createHash } from "node:crypto";
           import { parsePreparationOptions } from "./1/scripts/prepare-private-external-training-data.mjs";
           import { prepareAndTrainExternalCorpusProfiles } from "./1/scripts/prepare-and-train-external-corpus-profiles.mjs";
@@ -374,10 +374,21 @@ jobs:
               runnerTemporaryStorageOnly: true,
               localRootIsRunnerTemp: preparation.storage?.root === root,
               storedInRepository: false,
-              uploadedAsArtifact: false
+              uploadedAsArtifact: "derived-profile-and-aggregate-report-only",
+              rawCorpusIncludedInArtifact: false,
+              artifactRetentionDays: 90
             },
             trainingExecuted: result.trainingExecuted
           };
+          if (!modelText || !training.outputPath || modelSha256 !== training.modelSha256) {
+            throw new Error("El perfil derivado no está íntegro; no se publicará ningún artefacto.");
+          }
+          await writeFile(path.join(root, "training-report.json"), JSON.stringify(report, null, 2) + "\n", {
+            encoding: "utf8", flag: "wx", mode: 0o600
+          });
+          await writeFile(path.join(root, "character-ngram-profiles.json"), modelText, {
+            encoding: "utf8", flag: "wx", mode: 0o600
+          });
           console.log(JSON.stringify(report, null, 2));
 
           const modelRelativePath = training.outputPath
@@ -435,6 +446,18 @@ jobs:
             process.exitCode = 1;
           }
           NODE
+
+
+      - name: Publish verified 30-language profile and aggregate report only (no source corpus)
+        if: success() && github.event_name == 'push' && contains(github.event.head_commit.message, '[live-private-external-training-data-4000]')
+        uses: actions/upload-artifact@v4
+        with:
+          name: tatoeba-30-language-character-ngram-profile-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/private-external-training-data-4000/training-report.json
+            ${{ runner.temp }}/private-external-training-data-4000/character-ngram-profiles.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: One-time live UD annotated word segmentation acquisition and private profile training (zh-Hant zh-Hans ja-JP vi-VN th-TH)
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-ud-word-segmentation]')

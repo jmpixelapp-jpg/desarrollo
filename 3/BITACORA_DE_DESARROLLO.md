@@ -1922,3 +1922,14 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Integración:** opción `perspectiveClaims` e informe `claimPerspectiveAudit` en `understandMultilingualProject`; contadores por conflicto, variación de perspectiva, variación temporal y ambigüedad. Exportación pública.
 - **Pruebas sintéticas originales:** prueba directa del auditor y prueba de integración en `understandMultilingualProject`; conflicto en contexto idéntico; perspectiva distinta; timeline distinta; fuente distinta; afirmación ambigua/incierta; acontecimiento sin anclaje; evidencia de revisión incorrecta; proposición enlazada a varios eventos.
 - **Validación:** CI pendiente para esta fase.
+
+
+## 2026-12-04 — expedientes integrados de interpretación por acontecimiento
+
+- **Objetivo:** reunir contexto de una obra sin perder la trazabilidad entre documentos, acontecimientos, personajes, diálogos y afirmaciones.
+- **Implementación:** `src/narrative-event-interpretation-synthesis.ts` produce un expediente por evento con evidencia exacta, enlaces temporales/causales, impactos, turnos de diálogo, grupos de afirmaciones por perspectiva y revisiones retrospectivas.
+- **Integración:** `understandMultilingualProject` publica `eventInterpretationSynthesis` y contadores de cobertura/contexto/revisión; módulo exportado desde `src/index.ts`.
+- **Pruebas:** módulo `tests/narrative-event-interpretation-synthesis.test.mjs` verifica trazabilidad causal/temporal, impactos, contexto de diálogo ambiguo, conflictos por perspectiva, revisiones y rechazos de proyecto/evento no coincidente.
+- **Regla semántica:** es un índice de síntesis de anotaciones verificadas, no una paráfrasis generativa ni una resolución automática de verdad. La secuencia temporal no se convierte en causalidad.
+- **CI de auditoría de perspectivas:** corregido error sintáctico del test; run `47305919718` completó con Type-check, build y tests exitosos.
+- **Validación de esta nueva síntesis:** pendiente en CI.

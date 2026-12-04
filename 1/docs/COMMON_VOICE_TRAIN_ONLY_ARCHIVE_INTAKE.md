@@ -1,5 +1,8 @@
 # Common Voice 27.0 — ingreso de solo transcripciones desde TAR.GZ
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** este documento describe una adquisición, importación o entrenamiento externo anterior. La política vigente permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza descarga/copia, importación, entrenamiento, redistribución ni incorporación al producto. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 ## Qué resuelve
 
 El lector admite paquetes comprimidos de hasta **120 GiB**, una expansión TAR total de hasta **256 GiB**, `train.tsv` de hasta **2 GiB** y hasta **1.000.000** de textos admitidos. Los límites se dimensionaron para poder manejar paquetes grandes del release (incluido el paquete inglés indicado en el catálogo) sin cargar el archivo completo en memoria.

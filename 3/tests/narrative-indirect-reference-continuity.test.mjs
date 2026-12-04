@@ -19,7 +19,7 @@ test("rejects a relation whose two endpoint IDs collapse to the same character",
 
 test("retains both exact endpoint excerpts and their document revisions",()=>{const r=buildNarrativeIndirectReferenceContinuity(input());assert.equal(r.items[0].sourceEvidence.excerpt,"Ana");assert.equal(r.items[0].sourceEvidence.documentId,"a");assert.equal(r.items[0].targetEvidence.excerpt,"Luis");assert.equal(r.items[0].targetEvidence.documentId,"b");assert.equal(r.items[0].targetEvidence.revision,1);});
 
-
+ 
 test("rejects an evidence report with an unsupported contract version",()=>{
  const i=input();i.evidence={...i.evidence,version:"9.9.9"};
  assert.throws(()=>buildNarrativeIndirectReferenceContinuity(i),/version|compatibles/u);

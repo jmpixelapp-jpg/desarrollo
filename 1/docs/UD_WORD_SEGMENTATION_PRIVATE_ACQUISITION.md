@@ -93,3 +93,8 @@ La regresión nueva coloca la discrepancia en la quinta y última fuente (`th-TH
 El preflight no promueve los perfiles a diccionarios ni habilita la segmentación automática. Los hashes de frecuencia continúan siendo evidencia estadística privada; `processLanguageDocument` no los consume como límites de palabra.
 
 No acredita que los perfiles constituyan segmentación gold ni que las fronteras de palabra tengan validación lingüística independiente.
+
+
+## Límite explícito de runtime
+
+No acredita integración en `processLanguageDocument`; la adquisición privada y los perfiles estadísticos no habilitan por sí solos segmentación productiva.

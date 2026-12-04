@@ -32,6 +32,10 @@ export interface NarrativeCrossDocumentIdentityReviewReport {
  readonly counts: Readonly<{sameEntity:number; differentEntities:number; undetermined:number}>;
  readonly limitations: readonly string[];
 }
+/** Locale-independent UTF-16 ordering for reproducible reports across runtimes. */
+function compareCanonicalIds(left: string, right: string): number {
+ return left < right ? -1 : left > right ? 1 : 0;
+}
 function requireId(value: unknown, field: string): asserts value is string {
  if(typeof value!=="string"||!value.trim()||value!==value.trim()||value.length>512) throw new TypeError(field+" debe ser un identificador canónico.");
 }
@@ -203,7 +207,7 @@ export function auditNarrativeCrossDocumentIdentityReviewConsensus(input: {
   validateEvidence(d.leftEvidence,leftSnapshot,"leftEvidence");
   validateEvidence(d.rightEvidence,rightSnapshot,"rightEvidence");
 
-  const orderedIds=[d.leftScopedCharacterId,d.rightScopedCharacterId].sort((a,b)=>a.localeCompare(b));
+  const orderedIds=[d.leftScopedCharacterId,d.rightScopedCharacterId].sort(compareCanonicalIds);
   const pairKey=JSON.stringify(orderedIds);
   let group=groups.get(pairKey);
   if(!group) {
@@ -248,7 +252,7 @@ export function auditNarrativeCrossDocumentIdentityReviewConsensus(input: {
  const pairs:NarrativeCrossDocumentIdentityConsensusPair[]=[...groups.values()]
   .map(group=>{
    const decisions=[...group.decisions].sort((a,b)=>
-    a.reviewerId.localeCompare(b.reviewerId)||a.decisionId.localeCompare(b.decisionId)
+    compareCanonicalIds(a.reviewerId,b.reviewerId)||compareCanonicalIds(a.decisionId,b.decisionId)
    );
    let status:NarrativeCrossDocumentIdentityConsensusStatus;
    if(group.reviewerIds.size<NARRATIVE_CROSS_DOCUMENT_IDENTITY_REQUIRED_REVIEWERS) {

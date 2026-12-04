@@ -46,13 +46,13 @@ npm run verify:runtime-30
 
 Este comando compila TypeScript y ejecuta las pruebas integradas de los 30 idiomas, puntuación y runtime de documentos. El commit que incorpora el alias es `54877cbb57d1b65b2db379142b2d7a980c9f2e34`. La ejecución de ese nuevo alias queda pendiente de su CI posterior al commit; no se afirma que ya haya corrido localmente.
 
-## Siguiente secuencia de cierre
+## Secuencia anterior — archivada y no ejecutable
 
-1. Esperar el resultado final del workflow completo de Área 1 y corregir cualquier fallo real antes de marcar el cierre.
-2. Ejecutar `1/ADQUIRIR_30_IDIOMAS.bat` en el Windows del proyecto para conservar Tatoeba y UD fuera del repositorio, en `%USERPROFILE%\\MotorLiterario-Corpus`. Requiere Node.js 22.13.0 o superior e Internet. El resultado solo se considerará persistido tras comprobar localmente manifiestos, hashes, lectores y recibos; no subir transcripciones ni perfiles privados a Git.
-3. Mantener explícitas las brechas de segmentación léxica y revisión gold de zh/ja/th/vi hasta disponer de recursos propios aprobados por variante.
+Las instrucciones de esta sección que recomendaban ejecutar ADQUIRIR_30_IDIOMAS.bat, guardar corpus Tatoeba/UD o repetir adquisiciones externas quedaron revocadas el 4 de diciembre de 2026 por la política OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03 de /AGENTS.md. No ejecutar esos pasos ni reactivar workflows antiguos. Las métricas y perfiles externos citados en las secciones históricas de este documento se conservan solo como registro; no autorizan su persistencia, evaluación, entrenamiento ni integración actual.
 
-**Criterio de cierre:** no marcar RUNTIME-30 como completamente terminado mientras falten la persistencia local solicitada o los criterios lingüísticos de aceptación que el propietario defina. El éxito de una prueba de CI no convierte datos temporales en datos guardados en el PC.
+El desarrollo vigente de Área 1 continúa mediante código, reglas y recursos originales; pruebas con fixtures propios o sintéticos; y consulta externa lícita únicamente como referencia de estudio. Los resultados de CI prueban contratos y ejecución técnica, pero no equivalen a validación lingüística gold ni a aprobación por hablantes nativos.
+
+**Criterio de cierre vigente (2026-12-04):** informar por separado (1) integración técnica del runtime, (2) cobertura lingüística demostrada por idioma y variante, y (3) validación humana/gold. No declarar RUNTIME-30 completo solo por catálogo, fixtures, perfiles estadísticos o compilación. La segmentación de palabras de chino, japonés, tailandés y vietnamita permanece parcial mientras no existan recursos léxicos propios aprobados y pruebas suficientes; el motor debe abstenerse de inventar límites.
 
 
 ## Nueva validación integral confirmada — 2026-12-04 UTC
@@ -138,3 +138,9 @@ Detalle: [DATA-153](../../2/docs/DATA_153_TATOEBA_CC0_AUXILIARY_ACQUISITION_2026
 
 La ejecución [Área 1 #47257425787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257425787) completó build, auditorías Unicode, suite de Área 1 (2.212/2.212) y matriz Node.js 26 en Ubuntu, macOS y Windows. La adquisición ampliada Tatoeba (hasta 4.000 por idioma), evaluación runtime sobre corpus y generación del perfil derivado seguían en proceso; el paso de publicación de artefacto 90 días todavía no había empezado. No se sumarán esos registros a la cobertura confirmada hasta que el job acabe y el artefacto pase la verificación de hash.
 
+
+## Política vigente sobre materiales externos — 2026-12-04
+
+Este documento conserva cifras de adquisiciones y entrenamientos anteriores únicamente como historial. Según /AGENTS.md, el material de terceros puede consultarse lícitamente como referencia de estudio, pero no descargarse, almacenarse, reutilizarse como fixture/holdout/evaluación, entrenarse ni incorporarse al producto bajo el permiso general actual. No usar los workflows ni los launchers históricos. Toda prueba nueva debe usar contenido original o sintético del proyecto. Cualquier excepción necesita aprobación específica documentada del propietario y revisión independiente de derechos/licencia.
+
+Los puntos de acceso heredados de adquisición y entrenamiento están bloqueados. La prioridad técnica vigente es fortalecer el runtime propio y conservar explícitas las limitaciones de cobertura hasta contar con revisión adecuada.

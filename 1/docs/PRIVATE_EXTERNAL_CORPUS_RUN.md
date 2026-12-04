@@ -1,3 +1,12 @@
+> **ARCHIVADO — NO EJECUTAR (2026-12-04).**
+>
+> Este documento describe un flujo histórico de adquisición y entrenamiento de corpus externos. Queda supersedido por la política vigente en /AGENTS.md y por DATA-159 en Área 2. No utilizar el antiguo tag de activación ni ejecutar los pasos históricos. No descargar, importar, almacenar, preparar, evaluar, separar holdouts ni entrenar con corpus externos.
+>
+> El permiso actual para material externo es exclusivamente consulta lícita como referencia para desarrollar de forma independiente código, reglas y recursos originales. No se permite copiar ni reutilizar el texto consultado, tampoco en pruebas, fixtures o memoria. Las pruebas usan únicamente ejemplos originales o sintéticos del proyecto. CC0 o dominio público no autorizan automáticamente incorporación, evaluación ni entrenamiento: cualquier excepción necesita aprobación específica documentada y verificación de derechos.
+>
+> Los resultados históricos que siguen se conservan únicamente para trazabilidad. No acreditan autorización vigente, recursos aprobados del producto ni una adquisición que deba repetirse.
+
+## Protocolo histórico conservado solo como registro — no ejecutar
 # Adquisición y perfilado privado de corpus externos
 
 **Alcance:** una ejecución de hasta 4.000 registros Tatoeba por cada uno de los 30 idiomas base.  

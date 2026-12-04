@@ -1,7 +1,19 @@
-# Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 02:38 UTC (23:38 BRT)
+# Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 08:23 UTC (05:23 BRT)
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
-**Runtime documental:** `0.6.10` · **Segmentador:** `0.4.8` · **UD profile schema:** `1.1.0`.
+**Runtime documental:** `0.6.11` · **Segmentador:** `0.4.8` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.7` · **UD profile schema:** `1.1.0`.
+
+
+
+## RUNTIME-30 0.6.11 — auditoría de delimitadores por locale (2026-12-04)
+
+- El analizador de puntuación expone `delimiterAudit`: tipos de pares declarados por la política del idioma, pares coincidentes, aperturas sin cierre, cierres sin apertura y `balanced`. El runtime publica la capacidad `pairedDelimiterAudit: implemented-policy-declared-pairs` y una advertencia `unbalanced-punctuation-delimiters:<blockId>` por bloque cuando corresponde.
+- La auditoría es conservadora: solo reconoce pares direccionales declarados por la política; no adivina comillas simétricas, no interpreta el diálogo ni implementa UAX #9. Los spans siguen siendo slices UTF-16 de la fuente y el documento no se modifica.
+- Se añadió una regresión por cada uno de los 30 idiomas base para los casos equilibrado, apertura sin cierre y cierre sin apertura. También se cubren pares anidados/cruzados, signos invertidos españoles y apóstrofos franceses U+2019.
+- Se corrigió el reconocimiento de letras Unicode en la regla que evita confundir apóstrofos con cierres de comillas. La muestra francesa `d’un` ahora se procesa sin un falso desequilibrio.
+- **CI Área 1:** [workflow #47296960397](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47296960397), commit de los tests `7af285acb15534e2d9552bdf6c1cf30898089abe`: build/type-check PASS, suite **2.066/2.066 PASS**, auditoría de referencia-only **22/22 PASS**, benchmark, auditoría de los 30 paquetes y verificación de muestras originales terminados con éxito. Los pasos de corpus externo permanecieron omitidos.
+- **Matriz Node.js 26:** Ubuntu y Windows PASS. macOS permanecía en cola al registrar este corte; no se declara todavía validación terminal de los tres hosts.
+- **Alcance no cerrado:** el resultado acredita integridad estructural de delimitadores y ejecución técnica; no certifica puntuación gold, morfología, sintaxis, comprensión de citas ni aceptación integral RUNTIME-30. Los idiomas zh/ja/th/vi siguen pudiendo devolver `partial` sin léxico propio aprobado.
 
 ## Estado técnico y datos reales
 

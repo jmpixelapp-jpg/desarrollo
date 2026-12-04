@@ -12,7 +12,15 @@ El resultado debe ser original e independiente: código propio, contenido redact
 
 **Leer obligatoriamente antes de actuar:** [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [DATA-159 — política detallada](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md). La política vigente prevalece sobre registros históricos, scripts antiguos y workflows heredados. No ejecutar pipelines externos de descarga/entrenamiento hasta que exista aprobación específica y guardas técnicas verificadas.
 
+## DATA-161 — validar conservación de evidencia CJK antes de revisar candidatos
+
+- La cola `scripts/build-cjk-residual-review-queue.mjs` exige el bloque `byTag` y que documentos, train, holdout y parciales sumados por tags coincidan exactamente con cada idioma base.
+- Para superficies visibles en ambos niveles, cada canal y métrica de evidencia por tag debe ser menor o igual que el agregado del mismo idioma/canal.
+- No completar datos ausentes ni reconstruir candidatos truncados por top-N. La revisión humana nativa sigue pendiente; no hay inserción automática al léxico.
+- Pruebas: `tests/cjk-residual-candidate-review-queue.test.mjs`; ficha: [DATA-161](docs/DATA_161_CJK_TAG_PARTITION_CONSERVATION.md).
+
 ---
+
 
 ## DATA-153 — adquisición Tatoeba CC0 y perfil auxiliar provisional (4 de diciembre de 2026)
 

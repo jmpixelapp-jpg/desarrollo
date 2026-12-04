@@ -39,9 +39,9 @@ function fixtureReport() {
     languages: [
       {
         language: "zh", documents: 20, trainDocuments: 10, holdoutDocuments: 10, partialDocuments: 0,
-        eligibleCandidateCount: 1, candidates: [evidence("圖書館")],
+        eligibleCandidateCount: 1, candidates: [evidence("圖書館", 7, 14, 5, 7)],
         eligibleWholeWordCandidateCount: 2, wholeWordCandidates: [
-          evidence("圖書館", 5, 10, 3, 4), evidence("保存", 5, 10, 2, 2)
+          evidence("圖書館", 9, 18, 5, 7), evidence("保存", 5, 10, 2, 2)
         ]
       },
       {
@@ -59,7 +59,9 @@ function fixtureReport() {
       {
         tag: "zh-Hans", baseLanguage: "zh", documents: 10, trainDocuments: 5, holdoutDocuments: 5, partialDocuments: 0,
         eligibleCandidateCount: 1, candidates: [evidence("圖書館", 4, 8, 2, 3)],
-        eligibleWholeWordCandidateCount: 1, wholeWordCandidates: [evidence("圖書館", 5, 10, 3, 4)]
+        eligibleWholeWordCandidateCount: 2, wholeWordCandidates: [
+          evidence("圖書館", 5, 10, 3, 4), evidence("保存", 4, 8, 2, 2)
+        ]
       },
       {
         tag: "zh-Hant", baseLanguage: "zh", documents: 10, trainDocuments: 5, holdoutDocuments: 5, partialDocuments: 0,
@@ -99,10 +101,10 @@ test("une dos canales por superficie y marca los candidatos que coinciden", () =
   assert.deepEqual(zhOverlap.channels, ["exactBoundaryNgram", "icuWholeWord"]);
   assert.equal(zhOverlap.channelOverlap, true);
   assert.deepEqual(zhOverlap.exactBoundaryNgram, {
-    trainDocuments: 4, trainOccurrences: 8, holdoutDocuments: 2, holdoutOccurrences: 3
+    trainDocuments: 7, trainOccurrences: 14, holdoutDocuments: 5, holdoutOccurrences: 7
   });
   assert.deepEqual(zhOverlap.icuWholeWord, {
-    trainDocuments: 5, trainOccurrences: 10, holdoutDocuments: 3, holdoutOccurrences: 4
+    trainDocuments: 9, trainOccurrences: 18, holdoutDocuments: 5, holdoutOccurrences: 7
   });
   assert.equal(queue.summary.crossChannelOverlaps, 2);
 
@@ -112,10 +114,10 @@ test("une dos canales por superficie y marca los candidatos que coinciden", () =
   assert.equal(zh[0].reviewPriority, "cross-channel-corroboration");
   assert.deepEqual(zh[0].reviewEvidence, {
     supportingChannelCount: 2,
-    minimumTrainDocuments: 4,
-    minimumHoldoutDocuments: 2,
-    minimumTrainOccurrences: 8,
-    minimumHoldoutOccurrences: 3
+    minimumTrainDocuments: 7,
+    minimumHoldoutDocuments: 5,
+    minimumTrainOccurrences: 14,
+    minimumHoldoutOccurrences: 7
   });
   assert.equal(zh[1].surface, "保存");
   assert.equal(zh[1].reviewPriority, "single-channel-evidence");
@@ -164,6 +166,41 @@ test("conserva evidencia de train/holdout y cuenta cada canal por separado", () 
     trainDocuments: 5, trainOccurrences: 10, holdoutDocuments: 2, holdoutOccurrences: 2
   });
   assert.equal(saved.exactBoundaryNgram, null);
+});
+
+test("reconcilia las particiones por tag con cada idioma y rechaza evidencia inflada", () => {
+  const valid = buildCjkResidualCandidateReviewQueue(fixtureReport());
+  assert.equal(valid.summary.tagPartitionConservationVerified, true);
+  assert.equal(valid.summary.tagCandidateEvidenceComparisons, 8);
+  assert.deepEqual(valid.partitionConservation.find(item => item.language === "zh"), {
+    language: "zh", documents: 20, trainDocuments: 10, holdoutDocuments: 10,
+    partialDocuments: 0, reconciled: true
+  });
+
+  const partitionMismatch = fixtureReport();
+  partitionMismatch.byTag[0].trainDocuments = 6;
+  partitionMismatch.byTag[0].holdoutDocuments = 4;
+  assert.throws(
+    () => buildCjkResidualCandidateReviewQueue(partitionMismatch),
+    /particiones train\/holdout\/parciales.*zh/u
+  );
+
+  const inflatedTagEvidence = fixtureReport();
+  inflatedTagEvidence.languages[0].candidates[0].trainDocuments = 3;
+  inflatedTagEvidence.languages[0].candidates[0].trainOccurrences = 6;
+  assert.throws(
+    () => buildCjkResidualCandidateReviewQueue(inflatedTagEvidence),
+    /evidencia por tag excede el agregado/u
+  );
+});
+
+test("rechaza informes CJK v5 que omiten toda la evidencia por tag", () => {
+  const missingTags = fixtureReport();
+  delete missingTags.byTag;
+  assert.throws(
+    () => buildCjkResidualCandidateReviewQueue(missingTags),
+    /requiere evidencia separada por tag/u
+  );
 });
 
 test("excluye rutas de corpus, IDs, texto fuente y hashes del informe derivado", () => {

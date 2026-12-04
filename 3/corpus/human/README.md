@@ -4,10 +4,10 @@ Este directorio contiene muestras de literatura original escrita por personas, l
 
 ## Estado exacto al 2026-12-03
 
-- **27/30 idiomas** tienen una muestra humana fuente incorporada.
-- **27 archivos** registrados en `manifest.json`.
+- **28/30 idiomas** tienen una muestra humana fuente incorporada.
+- **28 archivos** registrados en `manifest.json`.
 - **0 muestras gold**: ninguna está anotada ni validada por revisores humanos independientes.
-- **3 idiomas pendientes**: `id`, `ro`, `da`. Las rutas candidatas se documentan, pero se excluyen del corpus activo por problemas de correspondencia lingüística o de licencia/condiciones aún no resueltas.
+- **2 idiomas pendientes**: `id`, `da`. Las rutas candidatas se documentan; el idioma rumano ya se incorporó desde RoDraCor bajo CC0.
 - Los archivos son muestras de literatura histórica; no representan conversación moderna, todos los dialectos ni toda la variación regional.
 
 ## Fuente y licencia
@@ -21,6 +21,8 @@ La declaración CC0 corresponde al contenido incorporado desde ese repositorio; 
 El usuario autorizó expresamente (2026-12-03) la búsqueda y adquisición proactiva por Internet de textos humanos de dominio público/CC0 para desarrollo y evaluación interna. **No volver a pedir este permiso** dentro del alcance y condiciones documentados en [AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md](AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md). La autorización no cubre material protegido, redistribución externa ni entrenamiento.
 
 ## Documentos de referencia
+
+- Muestra rumana incorporada: `ro/001-ro.md`, obra teatral de Vasile Alecsandri publicada en 1854, extraída de RoDraCor con licencia CC0 declarada por corpus y TEI. Comparar conversión con XML antes de gold.
 
 - [Informe de análisis inicial por idioma](ANALISIS_INICIAL_2026-12-03.md): resultados del análisis completo de las 27 muestras y tratamiento de los 320 avisos Unicode.
 - [Guía de anotación y validación humana](GUIA_ANOTACION_VALIDACION.md): protocolo para convertir fuentes en gold revisado de forma independiente.

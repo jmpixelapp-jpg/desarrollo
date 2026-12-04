@@ -173,6 +173,34 @@ function validateResource(value, index, targetCatalog, identities) {
     expectedSha256: retrieval.sha256.toLowerCase()
   });
 }
+const WARNING_CATEGORIES = Object.freeze([
+  ["script-observation-limits", /^La escritura se clasifica/u],
+  ["point-unit-vs-word-limit", /^Cada observación es un punto de código/u],
+  ["direction-heuristic-limit", /^La dirección fuerte es una señal aproximada/u],
+  ["language-profile-limit", /^El ajuste de escritura contrasta/u],
+  ["indic-orthographic-marks", /^Se observaron .* marcas ortográficas índicas/u],
+  ["indic-unattached-marks", /^Hay marcas índicas sin letra base/u],
+  ["rtl-orthographic-marks", /^Se observaron .* marcas ortográficas candidatas RTL/u],
+  ["rtl-unattached-marks", /^Hay marcas ortográficas RTL sin letra base/u],
+  ["mixed-script-units", /^Se detectaron .* unidades ortográficas con letras de varias escrituras/u],
+  ["orthographic-evidence-partial", /^La evidencia ortográfica solo cubre el prefijo/u],
+  ["orthographic-mark-not-observed", /^No se observaron marcadores ortográficos candidatos/u],
+  ["language-fit-mismatch", /^La escritura o dirección observada no coincide/u],
+  ["language-fit-mixed", /^Se observan escrituras o direcciones mixtas/u],
+  ["language-fit-unverifiable", /^El texto no contiene letras suficientes/u],
+  ["language-fit-partial", /^El perfil de escritura no pudo contrastarse/u],
+  ["malformed-utf16", /^Se encontraron unidades sustitutas UTF-16 aisladas/u],
+  ["unclassified-script-ranges", /^Hay puntos de código fuera de los rangos de escritura/u]
+]);
+
+function classifyObservationWarning(warning) {
+  if (typeof warning !== "string") return "other-layer-warning";
+  for (const [category, pattern] of WARNING_CATEGORIES) {
+    if (pattern.test(warning)) return category;
+  }
+  return "other-layer-warning";
+}
+
 function createLanguageAccumulator(language) {
   return {
     baseLanguage: language, documentCount: 0, literaryDocumentCount: 0,
@@ -223,6 +251,7 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
   let totalTextUnits = 0;
   let totalCodePoints = 0;
   let totalWarnings = 0;
+  const warningCategoryCounts = Object.create(null);
   let totalOmissions = 0;
   let completeDocumentCount = 0;
   let partialDocumentCount = 0;
@@ -277,6 +306,10 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
     totalTextUnits += observation.processedTextUnits;
     totalCodePoints += observation.counts.codePoints;
     totalWarnings += observation.warnings.length;
+    for (const warning of observation.warnings) {
+      const category = classifyObservationWarning(warning);
+      warningCategoryCounts[category] = (warningCategoryCounts[category] ?? 0) + 1;
+    }
     totalOmissions += observation.omissions.length;
   }
 
@@ -306,6 +339,10 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
     processedTextUnits: totalTextUnits,
     observedCodePoints: totalCodePoints,
     warningCount: totalWarnings,
+    warningCategoryCounts: Object.freeze(Object.fromEntries(
+      Object.entries(warningCategoryCounts).sort(([a], [b]) => a.localeCompare(b))
+    )),
+    warningCategoryPolicy: "stable-categories-no-source-warning-text",
     omissionCount: totalOmissions,
     totalPrivateBytes: totalBytes,
     byFamily,

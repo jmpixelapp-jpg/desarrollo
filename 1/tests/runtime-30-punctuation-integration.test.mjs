@@ -167,5 +167,25 @@ test("RUNTIME-30 exposes paired-delimiter balance and block warnings for all 30 
     assert.equal(unbalancedProfile.analysis.delimiterAudit.unmatchedOpeningDelimiters.length, 1, sample.tag);
     assert.ok(unbalanced.warnings.includes("unbalanced-punctuation-delimiters:" + unbalancedProfile.nodeId),
       sample.tag + ": runtime block warning");
+
+    const unmatchedClosingText = closing + sample.text;
+    const unmatchedClosing = processLanguageDocument({
+      projectId: "runtime-30-delimiter-audit",
+      documentId: "unmatched-closing-" + sample.tag,
+      revision: 1,
+      fileName: "unmatched-closing.txt",
+      bytes: new TextEncoder().encode(unmatchedClosingText),
+      languageTag: sample.tag
+    });
+    assert.equal(unmatchedClosing.status, expectedDocumentStatus(sample.tag), sample.tag);
+    assert.equal(unmatchedClosing.source.reconstructionExact, true, sample.tag);
+    const closingProfile = unmatchedClosing.punctuationProfiles[0];
+    assert.ok(closingProfile, sample.tag + ": punctuation profile for unmatched closer");
+    assert.equal(closingProfile.analysis.delimiterAudit.balanced, false, sample.tag);
+    assert.equal(closingProfile.analysis.delimiterAudit.unmatchedOpeningDelimiters.length, 0, sample.tag);
+    assert.equal(closingProfile.analysis.delimiterAudit.unmatchedClosingDelimiters.length, 1, sample.tag);
+    assert.equal(closingProfile.analysis.delimiterAudit.unmatchedClosingDelimiters[0].startUtf16, 0, sample.tag);
+    assert.ok(unmatchedClosing.warnings.includes("unbalanced-punctuation-delimiters:" + closingProfile.nodeId),
+      sample.tag + ": runtime reports unmatched closing delimiter");
   }
 });

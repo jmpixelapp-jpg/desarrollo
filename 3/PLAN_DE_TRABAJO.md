@@ -1,3 +1,9 @@
+## 2026-12-04 — corrección de contrato de integración de intercambios
+
+- CI #47444417264 detectó que el cuerpo de síntesis ya consumía `dialogueExchanges`, pero la propiedad opcional no había quedado declarada en la firma pública de entrada.
+- Se añade la propiedad al contrato de `synthesizeNarrativeEventInterpretation`; se conserva el tipado estricto y no se usa `any` ni se debilita TypeScript.
+- Type-check previo: falló por esta omisión de interfaz; build/tests no se ejecutaron. Nueva CI pendiente.
+
 ## 2026-12-04 — integración de intercambios pregunta-respuesta en expedientes de acontecimiento
 
 - La síntesis narrativa acepta el informe del auditor de intercambios explícitos pregunta-respuesta y proyecta cada hallazgo al expediente del acontecimiento cuando la evidencia de la pregunta o de la respuesta queda completamente contenida en el span exacto del evento (mismo documento y revisión).

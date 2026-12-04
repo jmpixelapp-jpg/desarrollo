@@ -67,3 +67,36 @@ El plazo se calcula conforme al art. 41: 70 años a partir del 1 de enero del a�
 6. **P2:** mantener separadas las medidas de prosa, poesía, diálogo y variantes regionales; no afirmar cobertura narrativa por la sola presencia de poemas.
 
 **Estado:** propuesta en rama; el workflow y las pruebas deben completar antes de contar estos cuatro idiomas como adquiridos.
+
+
+## DATA-173 — resultados de ejecución real de diez muestras (4 de diciembre de 2026)
+
+**Workflow:** [DATA-163 #47439732690](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439732690) · **commit ejecutado:** `20397b0b949132380bbbfedfa7deb1dde67b968a`.
+
+- Resultado: **success**, todos los pasos completados. Build de Área 2 PASS; suite DATA-163 **30/30 PASS**; diez adquisiciones aisladas PASS; resumen agregado PASS; limpieza de los diez workspaces temporales PASS.
+- Las diez fuentes verificaron SHA-256. Las auditorías individuales reportaron `auditStatus=passed`, un documento completo, cero documentos parciales y `coverageStatus=incomplete` (cada ejecución contiene un recurso/base, no toda la matriz).
+- Cobertura representada: **10/30 bases y 10/97 tags** (ta, es, en, fr, bn, pl, pt, it, cs, uk). Ucraniano es poesía; no equivale a prosa ni diálogo.
+
+| Base | Muestra | Bytes de fuente | Code points | Warnings | Señal `language-fit-mixed` |
+|---|---|---:|---:|---:|---|
+| ta | `ta-arignan-cc0` | 242.149 | 90.253 | 33 | sí |
+| es | `es-tomochic-1911-pd-cc0` | 398.336 | 387.660 | 54 | sí |
+| en | `en-leaves-grass-1855-pd-cc0` | 169.479 | 169.137 | 26 | no observada |
+| fr | `fr-candide-beuchot-1829-pd-cc0` | 207.502 | 198.439 | 27 | no observada |
+| bn | `bn-kapalkundala-1870-pd-cc0` | 403.287 | 151.920 | 32 | sí |
+| pl | `pl-pan-tadeusz-1834-pd-cc0` | 89.700 | 83.181 | 26 | no observada |
+| pt | `pt-escrava-isaura-1875-pd-cc0` | 319.501 | 313.237 | 54 | sí |
+| it | `it-pinocchio-bemporad-1902-pd-cc0` | 246.628 | 240.304 | 26 | no observada |
+| cs | `cs-babicka-1924-pd-cc0` | 477.114 | 424.530 | 52 | no observada |
+| uk | `uk-kobzar-1840-pd-cc0` | 61.382 | 35.737 | 27 | sí |
+| **Total** | **10** | **2.615.078** | **2.094.398** | **357** | **5 para revisar** |
+
+Los estados de mezcla son señales del analizador, no veredictos de idioma. Tamil, español, bengalí, portugués y ucraniano deben quedar abiertos para revisión. La falta de la señal en las otras cinco muestras no certifica calidad nativa. Ninguna se convierte en gold.
+
+### Privacidad y gates
+
+En los diez informes: `sourceTextIncluded=false`, `trainingUse=false`, `goldUse=false`, `redistribution=false` y `data30Admission=false`. La limpieza de los diez workspaces terminó success. Los textos externos continúan fuera de DATA-30, runtime, producto, entrenamiento, gold y distribución. Los tres gates no cambian; `COMPRENSIÓN-30` sigue BLOCKED.
+
+### Fixtures
+
+Los cuatro cuerpos sintéticos añadidos para pt/it/cs/uk se compactaron con `.repeat(180)`, manteniendo la cobertura de escritura y reduciendo el archivo de pruebas de 121.950 a 9.376 bytes. DATA-174 añade un undécimo candidato noruego; su adquisición está pendiente.

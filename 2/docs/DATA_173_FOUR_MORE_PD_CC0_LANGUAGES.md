@@ -107,3 +107,8 @@ Los cuatro cuerpos sintéticos añadidos para pt/it/cs/uk se compactaron con `.r
 [Workflow #47440264745](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440264745): success; build Área 2 y suite 31/31 PASS; el noruego `no-markens-grode-1917-pd-cc0` se adquirió y auditó en workspace efímero, con hash SHA-256 y evidencia CC0 verificados, resumen agregado y limpieza PASS. Métricas: 653.238 bytes, 643.966 code points, 78 advertencias, `auditStatus=passed`, `coverageStatus=incomplete`; sin alerta automática `language-fit-mixed` (esto no certifica calidad nativa). Detalle: [DATA-174](DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md).
 
 **Cobertura acumulada:** once bases de treinta y once tags de noventa y siete (ta/es/en/fr/bn/pl/pt/it/cs/uk/no). Total de los once informes: 3.268.316 bytes de fuentes, 2.738.364 code points y 435 advertencias. Cinco señales mixtas ta/es/bn/pt/uk siguen abiertas. Ningún material externo se incorpora a DATA-30/gold/producto/runtime/entrenamiento/distribución.
+
+
+## DATA-175 — siguiente fuente sueca en allowlist
+
+Se registra `sv-bannlyst-1918-pd-cc0`, novela sueca de Selma Lagerlöf, primera edición Albert Bonniers, Stockholm, 1918. La ficha Litteraturbanken identifica la edición, da CC0 para su propia e-text y su estudio bibliográfico documenta la primera edición; el archivo upstream preserva dos líneas del imprint que DATA-163 verificará directamente contra el fichero. La autora falleció en 1940; el plazo BR terminó en 2010. La revisión, los controles y los límites están en [DATA-175](DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md). El recurso aún está pendiente de adquisición.

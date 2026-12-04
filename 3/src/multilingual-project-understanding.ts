@@ -20,6 +20,7 @@ import { bridgeNarrativeEventsToDialogue, type NarrativeEventDialogueBridgeRepor
 import type { CharacterDialogueEventInput } from "./character-dialogue-audit.js";
 import { alignNarrativeDialogueWithKnowledge, type NarrativeDialogueKnowledgeAlignmentReport } from "./narrative-dialogue-knowledge-alignment.js";
 import { auditNarrativeProjectDialogueExchanges, type NarrativeProjectDialogueExchangeAuditReport } from "./narrative-project-dialogue-exchange-audit.js";
+import { auditNarrativeRetrospectiveReframing, type NarrativeInterpretationRevisionInput, type NarrativeRetrospectiveReframingReport } from "./narrative-retrospective-reframing-audit.js";
 
 export const MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_PROJECT_DOCUMENTS = 1_000;
@@ -53,6 +54,7 @@ export interface MultilingualProjectUnderstandingReport {
   readonly eventDialogueBridge?: NarrativeEventDialogueBridgeReport;
   readonly dialogueExchangeAudit?: NarrativeProjectDialogueExchangeAuditReport;
   readonly dialogueKnowledgeAlignment?: NarrativeDialogueKnowledgeAlignmentReport;
+  readonly retrospectiveReframing?: NarrativeRetrospectiveReframingReport;
   readonly languageCounts: Readonly<Partial<Record<SupportedLanguage, number>>>;
   readonly counts: Readonly<{
     documents: number;
@@ -98,6 +100,9 @@ export interface MultilingualProjectUnderstandingReport {
     characterKnowledgeEntries: number;
     characterMemoryEntries: number;
     dialogueDocuments: number;
+    retrospectiveInterpretationRevisions: number;
+    retrospectiveReframingLinks: number;
+    retrospectiveContradictionsForReview: number;
     dialogueKnowledgeAlignments: number;
     dialogueKnowledgeCompatibleAcquisitions: number;
     dialogueKnowledgeUnmatched: number;
@@ -143,6 +148,7 @@ export function understandMultilingualProject(input: {
   readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeOptions;
   readonly dialogueContext?: readonly NarrativeProjectDialogueDocumentInput[];
   readonly dialogueEvents?: readonly CharacterDialogueEventInput[];
+  readonly interpretationRevisions?: readonly NarrativeInterpretationRevisionInput[];
 }): MultilingualProjectUnderstandingReport {
   if (!input || typeof input !== "object") throw new TypeError("Se requiere un proyecto y sus documentos.");
   canonicalId(input.projectId, "projectId");
@@ -219,6 +225,9 @@ export function understandMultilingualProject(input: {
     snapshots: input.documents.map(item => item.snapshot),
     reports: storylineReports
   });
+  const retrospectiveReframing = input.interpretationRevisions
+    ? auditNarrativeRetrospectiveReframing({ projectId: input.projectId, snapshots: input.documents.map(item => item.snapshot), eventAnchors: workContext.events.map(event => ({ eventId: event.eventId, evidence: event.evidence })), revisions: input.interpretationRevisions })
+    : undefined;
   const crossDocumentCausalLinks = buildNarrativeCrossDocumentCausalLinks({
     projectId: input.projectId,
     snapshots: input.documents.map(item => item.snapshot),
@@ -308,6 +317,7 @@ export function understandMultilingualProject(input: {
     ...(eventDialogueBridge ? { eventDialogueBridge } : {}),
     ...(dialogueExchangeAudit ? { dialogueExchangeAudit } : {}),
     ...(dialogueKnowledgeAlignment ? { dialogueKnowledgeAlignment } : {}),
+    ...(retrospectiveReframing ? { retrospectiveReframing } : {}),
     languageCounts: Object.freeze({ ...languageCounts }),
     counts: Object.freeze({
       documents: documents.length,
@@ -353,6 +363,9 @@ export function understandMultilingualProject(input: {
       characterKnowledgeEntries: characterKnowledgeContext?.counts.knowledgeEntries ?? 0,
       characterMemoryEntries: characterKnowledgeContext?.counts.memoryEntries ?? 0,
       dialogueDocuments: dialogueContext?.counts.documents ?? 0,
+      retrospectiveInterpretationRevisions: retrospectiveReframing?.counts.revisions ?? 0,
+      retrospectiveReframingLinks: retrospectiveReframing?.counts.linkedRevisions ?? 0,
+      retrospectiveContradictionsForReview: retrospectiveReframing?.counts.contradictionsForReview ?? 0,
       dialogueKnowledgeAlignments: dialogueKnowledgeAlignment?.counts.candidateUtterances ?? 0,
       dialogueKnowledgeCompatibleAcquisitions: dialogueKnowledgeAlignment?.counts.compatibleTemporalAlignments ?? 0,
       dialogueKnowledgeUnmatched: dialogueKnowledgeAlignment?.counts.unmatched ?? 0,
@@ -394,6 +407,7 @@ export function understandMultilingualProject(input: {
       ...(eventDialogueBridge ? eventDialogueBridge.limitations : []),
       ...(dialogueExchangeAudit ? dialogueExchangeAudit.limitations : []),
       ...(dialogueKnowledgeAlignment ? dialogueKnowledgeAlignment.limitations : []),
+      ...(retrospectiveReframing ? retrospectiveReframing.limitations : []),
       "La ejecución sobre 30 códigos y fixtures sintéticos no acredita precisión lingüística ni comprensión humana validada."
     ])
   });

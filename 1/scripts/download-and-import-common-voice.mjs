@@ -323,7 +323,7 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
       !ownerAuthorization.allowedUses?.includes("training") ||
       source?.license !== LICENSE ||
       !source.trainingLicensePolicy?.allowed?.includes(LICENSE)) {
-    throw new Error("La descarga está bloqueada: no hay autorización activa del propietario para Common Voice CC0-1.0.");
+    throw new Error("BLOQUEADO POR PROJECT_PERMISSIONS.md: Mozilla Data Collective/Common Voice solo puede consultarse como referencia lícita; no está autorizada la descarga, importación ni el entrenamiento con el paquete.");
   }
   const catalog = dependencies.catalog ??
     JSON.parse(await readFile(dependencies.catalogPath ?? DEFAULT_CATALOG_PATH, "utf8"));

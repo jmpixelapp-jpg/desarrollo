@@ -1,5 +1,8 @@
 # Solicitud técnica a Área 1 — ruta aislada de evaluación externa Common Voice 27.0
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta solicitud refleja una decisión anterior sobre adquisición o evaluación con materiales externos. La política vigente permite su consulta lícita únicamente como referencia para desarrollo independiente; no autoriza copiar, descargar/importar, entrenar, publicar, redistribuir ni integrar material de terceros en el producto. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Fecha:** 2026-11-30  
 **Solicitante:** Área 3 (literary-quality)  
 **Destinatario:** Área 1 (ingestion)  

@@ -27,6 +27,54 @@ const SUPPORTED_BASE_LANGUAGES = new Set([
   "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
 ]);
 
+const EXPECTED_WRITING_SYSTEMS = Object.freeze({
+  en: /\p{Script=Latin}/u,
+  zh: /\p{Script=Han}/u,
+  es: /\p{Script=Latin}/u,
+  fr: /\p{Script=Latin}/u,
+  de: /\p{Script=Latin}/u,
+  ru: /\p{Script=Cyrillic}/u,
+  ja: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u,
+  pt: /\p{Script=Latin}/u,
+  it: /\p{Script=Latin}/u,
+  ar: /\p{Script=Arabic}/u,
+  ko: /\p{Script=Hangul}/u,
+  nl: /\p{Script=Latin}/u,
+  hi: /\p{Script=Devanagari}/u,
+  bn: /\p{Script=Bengali}/u,
+  ur: /\p{Script=Arabic}/u,
+  tr: /\p{Script=Latin}/u,
+  pl: /\p{Script=Latin}/u,
+  sv: /\p{Script=Latin}/u,
+  fa: /\p{Script=Arabic}/u,
+  id: /\p{Script=Latin}/u,
+  vi: /\p{Script=Latin}/u,
+  el: /\p{Script=Greek}/u,
+  he: /\p{Script=Hebrew}/u,
+  uk: /\p{Script=Cyrillic}/u,
+  ro: /\p{Script=Latin}/u,
+  cs: /\p{Script=Latin}/u,
+  th: /\p{Script=Thai}/u,
+  da: /\p{Script=Latin}/u,
+  no: /\p{Script=Latin}/u,
+  ta: /\p{Script=Tamil}/u
+});
+
+export function hasExpectedWritingSystem(text, baseLanguage) {
+  if (typeof text !== "string" || typeof baseLanguage !== "string") return false;
+  const expected = EXPECTED_WRITING_SYSTEMS[baseLanguage];
+  return expected instanceof RegExp && expected.test(text);
+}
+
+export function hasSourceTextEvidence(sourceText, requiredPhrases) {
+  if (typeof sourceText !== "string" || !Array.isArray(requiredPhrases) || requiredPhrases.length === 0) {
+    return false;
+  }
+  return requiredPhrases.every(phrase =>
+    typeof phrase === "string" && phrase.length > 0 && sourceText.includes(phrase)
+  );
+}
+
 function fail(message) {
   throw new Error("DATA-163 adquisición CC0 fijada: " + message);
 }
@@ -271,10 +319,21 @@ async function loadApprovedRecord(sampleId) {
       !Number.isSafeInteger(record.authorDeathYear) || record.authorDeathYear < 1) {
     throw new RangeError("Los años de publicación, edición y fallecimiento deben estar explícitos.");
   }
+  const hasManifestNoteEvidence = Array.isArray(record.sourceNoteIncludes) &&
+    record.sourceNoteIncludes.length > 0;
+  const hasPrintedSourceEvidence = Array.isArray(record.sourceTextIncludes) &&
+    record.sourceTextIncludes.length > 0;
   if (!record.manifestBook || typeof record.manifestBook !== "object" ||
       !record.expectedFrontmatter || typeof record.expectedFrontmatter !== "object" ||
-      !Array.isArray(record.sourceNoteIncludes) || record.sourceNoteIncludes.length < 1) {
-    throw new Error("El registro requiere expectativas explícitas para manifiesto y frontmatter.");
+      !Array.isArray(record.sourceNoteIncludes) ||
+      (!hasManifestNoteEvidence && !hasPrintedSourceEvidence)) {
+    throw new Error("El registro requiere evidencia explícita de edición en el manifiesto o en el texto fuente.");
+  }
+  if (record.sourceTextIncludes !== undefined) {
+    if (!Array.isArray(record.sourceTextIncludes) || record.sourceTextIncludes.length === 0) {
+      throw new TypeError("sourceTextIncludes debe ser una lista no vacía de evidencias impresas.");
+    }
+    for (const phrase of record.sourceTextIncludes) requiredString(phrase, "sourceTextIncludes", 1_024);
   }
   return Object.freeze({
     ...record,
@@ -305,10 +364,13 @@ function validateManifestBook(book, record) {
       throw new Error("El manifiesto no coincide con el campo bibliográfico aprobado: " + key + ".");
     }
   }
-  const sourceNote = typeof book.source_note === "string" ? book.source_note : "";
+  // Edition evidence can live in either upstream manifest note field.
+  const sourceNotes = [book.source_note, book.year_note]
+    .filter(value => typeof value === "string")
+    .join("\n");
   for (const phrase of record.sourceNoteIncludes) {
-    if (!sourceNote.includes(phrase)) {
-      throw new Error("La nota de procedencia del manifiesto no coincide con la revisión de la obra.");
+    if (!sourceNotes.includes(phrase)) {
+      throw new Error("Las notas de procedencia/edición del manifiesto no coinciden con la revisión de la obra.");
     }
   }
   if (record.manifestBook.text_quality !== undefined &&
@@ -359,6 +421,10 @@ export async function acquireHumanGithubPdCc0Sample({
   const contentFile = await fetchPinnedRawFile(
     record.pinnedCommit, record.sourcePath, MAX_CONTENT_BYTES, "Transcripción CC0 fijada"
   );
+  if (record.sourceTextIncludes?.length &&
+      !hasSourceTextEvidence(contentFile.text, record.sourceTextIncludes)) {
+    fail("el archivo no conserva las evidencias impresas exactas de edición aprobadas.");
+  }
   const parsed = parseSimpleBookFrontmatter(contentFile.text);
   const frontmatter = parsed.fields;
   for (const [key, expected] of Object.entries(record.expectedFrontmatter)) {
@@ -369,7 +435,9 @@ export async function acquireHumanGithubPdCc0Sample({
   const text = prepareMarkdownBody(parsed.body);
   const codePoints = Array.from(text).length;
   if (codePoints < MIN_TEXT_CODE_POINTS) fail("la extracción Markdown contiene menos texto útil que el mínimo.");
-  if (!/\p{Script=Latin}/u.test(text)) fail("el cuerpo no contiene evidencia de escritura latina.");
+  if (!hasExpectedWritingSystem(text, record.baseLanguage)) {
+    fail("el cuerpo no contiene evidencia de la escritura esperada para el idioma base declarado.");
+  }
 
   const workspaceRoot = await createPrivateWorkspace(workspacePath);
   const relativeTextPath = "texts/" + record.languageTag + "/" + record.sampleId + ".txt";
@@ -462,7 +530,7 @@ export async function acquireHumanGithubPdCc0Sample({
         sourceEditionYear: record.sourceEditionYear,
         sourceQuality: record.sourceQuality,
         sourceQualityNote: record.sourceQualityNote,
-        scriptPolicy: "expected-script-required; other-scripts-measured-by-observer",
+        scriptPolicy: "expected-script-by-base-language-v1; other-scripts-measured-by-observer",
         cc0EvidencePhrasesMatched: record.cc0EvidencePhrases.length,
         cc0EvidenceLinksMatched: record.cc0EvidenceLinks.length,
         markdownPreparation: "frontmatter-removed-and-limited-markdown-markup-cleanup-v1",

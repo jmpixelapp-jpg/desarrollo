@@ -14,9 +14,18 @@ on:
           - es-tomochic-1911-pd-cc0
           - en-leaves-grass-1855-pd-cc0
           - fr-candide-beuchot-1829-pd-cc0
+          - bn-kapalkundala-1870-pd-cc0
+          - pl-pan-tadeusz-1834-pd-cc0
+          - pt-escrava-isaura-1875-pd-cc0
+          - it-pinocchio-bemporad-1902-pd-cc0
+          - cs-babicka-1924-pd-cc0
+          - uk-kobzar-1840-pd-cc0
+          - no-markens-grode-1917-pd-cc0
+          - sv-bannlyst-1918-pd-cc0
   push:
     branches:
       - main
+      - data163-multiscript-bn-pl-20261204
     paths:
       - "2/scripts/audit-human-test-corpus.mjs"
       - "2/scripts/acquire-human-pd-cc0-test-corpus.mjs"
@@ -114,6 +123,94 @@ jobs:
             --workspace "$DATA163_PRIVATE_WORKSPACE" \
             | tee "$RUNNER_TEMP/data163-french-aggregate-report.json"
 
+      - name: Acquire Bengali PD/CC0 human work from pinned 1870 edition into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'bn-kapalkundala-1870-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-bn
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample bn-kapalkundala-1870-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data163-bengali-aggregate-report.json"
+
+      - name: Acquire Polish PD/CC0 human work from pinned 1834 first edition into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'pl-pan-tadeusz-1834-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-pl
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample pl-pan-tadeusz-1834-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data163-polish-aggregate-report.json"
+
+      - name: Acquire Portuguese PD/CC0 human work from the 1875 first edition into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'pt-escrava-isaura-1875-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-pt
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample pt-escrava-isaura-1875-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data163-portuguese-aggregate-report.json"
+
+      - name: Acquire Italian PD/CC0 human work from the 1902 Bemporad edition into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'it-pinocchio-bemporad-1902-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-it
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample it-pinocchio-bemporad-1902-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data163-italian-aggregate-report.json"
+
+      - name: Acquire Czech PD/CC0 human work from the 1924 seventh printing into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'cs-babicka-1924-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-cs
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample cs-babicka-1924-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data163-czech-aggregate-report.json"
+
+      - name: Acquire Ukrainian PD/CC0 human poetry from the 1840 first edition into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'uk-kobzar-1840-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-uk
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample uk-kobzar-1840-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data163-ukrainian-aggregate-report.json"
+
+      - name: Acquire Norwegian PD/CC0 human work from the complete 1917 first edition into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'no-markens-grode-1917-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-no
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample no-markens-grode-1917-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data163-norwegian-aggregate-report.json"
+
+      - name: Acquire Swedish PD/CC0 human work from the 1918 first edition into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'sv-bannlyst-1918-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-sv
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample sv-bannlyst-1918-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data163-swedish-aggregate-report.json"
+
       - name: Publish privacy-safe aggregate results to job summary
         if: always()
         run: |
@@ -122,7 +219,15 @@ jobs:
             "$RUNNER_TEMP/data163-tamil-aggregate-report.json" \
             "$RUNNER_TEMP/data163-spanish-aggregate-report.json" \
             "$RUNNER_TEMP/data163-english-aggregate-report.json" \
-            "$RUNNER_TEMP/data163-french-aggregate-report.json"; do
+            "$RUNNER_TEMP/data163-french-aggregate-report.json" \
+            "$RUNNER_TEMP/data163-bengali-aggregate-report.json" \
+            "$RUNNER_TEMP/data163-polish-aggregate-report.json" \
+            "$RUNNER_TEMP/data163-portuguese-aggregate-report.json" \
+            "$RUNNER_TEMP/data163-italian-aggregate-report.json" \
+            "$RUNNER_TEMP/data163-czech-aggregate-report.json" \
+            "$RUNNER_TEMP/data163-ukrainian-aggregate-report.json" \
+            "$RUNNER_TEMP/data163-norwegian-aggregate-report.json" \
+            "$RUNNER_TEMP/data163-swedish-aggregate-report.json"; do
             if [ -f "$report" ]; then
               echo "" >> "$GITHUB_STEP_SUMMARY"
               echo "### $(basename "$report")" >> "$GITHUB_STEP_SUMMARY"
@@ -137,6 +242,19 @@ jobs:
           DATA163_PRIVATE_WORKSPACE_ES: ${{ runner.temp }}/data163-human-test-corpus-es
           DATA163_PRIVATE_WORKSPACE_EN: ${{ runner.temp }}/data163-human-test-corpus-en
           DATA163_PRIVATE_WORKSPACE_FR: ${{ runner.temp }}/data163-human-test-corpus-fr
+          DATA163_PRIVATE_WORKSPACE_BN: ${{ runner.temp }}/data163-human-test-corpus-bn
+          DATA163_PRIVATE_WORKSPACE_PL: ${{ runner.temp }}/data163-human-test-corpus-pl
+          DATA163_PRIVATE_WORKSPACE_PT: ${{ runner.temp }}/data163-human-test-corpus-pt
+          DATA163_PRIVATE_WORKSPACE_IT: ${{ runner.temp }}/data163-human-test-corpus-it
+          DATA163_PRIVATE_WORKSPACE_CS: ${{ runner.temp }}/data163-human-test-corpus-cs
+          DATA163_PRIVATE_WORKSPACE_UK: ${{ runner.temp }}/data163-human-test-corpus-uk
+          DATA163_PRIVATE_WORKSPACE_NO: ${{ runner.temp }}/data163-human-test-corpus-no
+          DATA163_PRIVATE_WORKSPACE_SV: ${{ runner.temp }}/data163-human-test-corpus-sv
         run: |
           rm -rf -- "$DATA163_PRIVATE_WORKSPACE_TA" "$DATA163_PRIVATE_WORKSPACE_ES" \
-            "$DATA163_PRIVATE_WORKSPACE_EN" "$DATA163_PRIVATE_WORKSPACE_FR"
+            "$DATA163_PRIVATE_WORKSPACE_EN" "$DATA163_PRIVATE_WORKSPACE_FR" \
+            "$DATA163_PRIVATE_WORKSPACE_BN" "$DATA163_PRIVATE_WORKSPACE_PL" \
+            "$DATA163_PRIVATE_WORKSPACE_PT" "$DATA163_PRIVATE_WORKSPACE_IT" \
+            "$DATA163_PRIVATE_WORKSPACE_CS" "$DATA163_PRIVATE_WORKSPACE_UK" \
+            "$DATA163_PRIVATE_WORKSPACE_NO" \
+            "$DATA163_PRIVATE_WORKSPACE_SV"

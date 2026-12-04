@@ -256,3 +256,51 @@ El informe publica solo conteos y categorías estables; no incluye texto fuente,
 **Límites de calidad:** complete significa que el observador recorrió todo el texto según sus presupuestos y reglas técnicas. No significa revisión humana, naturalidad, fidelidad de transcripción, comprensión narrativa ni validación dialectal. Tomóchic sigue marcado como OCR ruidoso con divergencias conocidas; Leaves of Grass y Candide siguen siendo transcripciones de ediciones históricas sin revisión nativa independiente realizada por esta ejecución. No se designa ninguna muestra como gold.
 
 **Límites de DATA-30:** estas cuatro obras son muestras externas para pruebas privadas. No son corpus original propiedad del proyecto, no se incorporan al intake author-owned, no se entrenan, no se distribuyen y no afectan G-DATA-30, G-EXTRACT-30 ni COMPRENSIÓN-30.
+
+
+## DATA-171 — soporte multiescritura y adquisición privada de bengalí/polaco (4 de diciembre de 2026)
+
+Se amplió el adaptador para validar la escritura esperada por idioma base; el fixture conserva las notas editoriales fijadas del manifiesto. El allowlist añade `bn-kapalkundala-1870-pd-cc0` y `pl-pan-tadeusz-1834-pd-cc0`, con revisión individual de obra, edición, autor, transcripción y jurisdicción BR.
+
+**Ejecución real:** [DATA-163 run #47438103584](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47438103584) terminó success (17/17 pasos): build Área 2, suite 26/26, adquisición separada de seis fuentes (ta, es, en, fr, bn, pl), publicación agregada y limpieza de workspaces. Bengali: 151.920 code points, 32 advertencias; Polish: 83.181, 26 advertencias. Todos los SHA-256 se verificaron y todas las auditorías individuales pasaron, con cobertura incompleta.
+
+**Calidad:** el auditor marcó señal `language-fit-mixed` para ta/es/bn; deben pasar revisión lingüística. La falta de esa alerta en en/fr/pl no certifica naturalidad nativa. La muestra polaca es excerpto de los libros I–II; la bengalí no cuenta con corrección independiente. Ninguna muestra es gold.
+
+**Privacidad y gates:** `sourceTextIncluded=false`, `trainingUse=false`, `goldUse=false`, `redistribution=false`, `data30Admission=false`; workspaces temporales eliminados. No cambia DATA-30, G-DATA-30, G-EXTRACT-30 ni COMPRENSIÓN-30. La garantía de derechos queda como revisión por recurso declarada, no autenticada criptográficamente. Detalle y métricas en [DATA-171](DATA_171_MULTISCRIPT_PD_CC0_ACQUISITION.md).
+
+La primera ejecución falló por un fixture que sustituía `source_note` y por continuaciones de shell escapadas incorrectamente; ambos defectos se corrigieron antes de la ejecución satisfactoria citada.
+
+
+## DATA-173 — cuatro fuentes adicionales registradas para prueba privada (4 de diciembre de 2026)
+
+Se añaden al allowlist `pt-escrava-isaura-1875-pd-cc0`, `it-pinocchio-bemporad-1902-pd-cc0`, `cs-babicka-1924-pd-cc0` y `uk-kobzar-1840-pd-cc0`. Cada ficha separa derechos de obra, edición y transcripción, incluye evidencia bibliográfica y calcula el plazo del autor bajo la jurisdicción BR. La muestra uk es una colección de ocho poemas en ortografía histórica; no cuenta como prosa/dialogo. Detalles: [DATA-173](DATA_173_FOUR_MORE_PD_CC0_LANGUAGES.md).
+
+**Permiso:** las cuatro fuentes se limitan a workspaces efímeros DATA-163. No se admiten en DATA-30, producto, runtime, entrenamiento, gold ni distribución. La ejecución y la revisión de warnings siguen pendientes hasta que CI concluya.
+
+
+## DATA-174 — fuente humana noruega para pruebas privadas (4 de diciembre de 2026)
+
+Se registra `no-markens-grode-1917-pd-cc0`, con evidencia de la primera edición de 1917, dos partes y 31 capítulos. La revisión BR aplica el art. 41 de la Ley 9.610/1998 a la muerte del autor en 1952. La transcripción conserva 181 NBSP y omite el aparato `Trykkfeil`; se medirán estos elementos sin limpiarlos automáticamente. Ficha: [DATA-174](DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md).
+
+**Pendiente:** adquisición DATA-163 en workspace efímero, SHA-256/auditoría, resumen agregado y limpieza. No contar `no` como adquirido hasta finalizar ese workflow.
+
+
+## Resultado consolidado de DATA-163 — once idiomas (4 de diciembre de 2026)
+
+El workflow [#47440264745](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440264745) terminó success: build Área 2, suite 31/31, once adquisiciones por separado, resumen agregado y limpieza de once workspaces temporales. El lote representa ta/es/en/fr/bn/pl/pt/it/cs/uk/no, 11/30 bases y 11/97 tags. Totales: 3.268.316 bytes de fuentes; 2.738.364 code points; 435 warnings. Cinco informes (ta/es/bn/pt/uk) mantienen señal `language-fit-mixed` y requieren revisión humana. El noruego `Markens grøde` dio 643.966 code points, 78 warnings, SHA-256 y CC0 correctos y auditoría individual PASS. La ausencia de alerta no constituye certificación nativa.
+
+Todos los informes mantienen `sourceTextIncluded=false`, `trainingUse=false`, `goldUse=false`, `redistribution=false` y `data30Admission=false`. Nada se incorpora a DATA-30/gold/runtime/entrenamiento/producto ni se distribuye. Las once muestras son pruebas técnicas privadas, no corpus gold. Gates sin cambios; comprensión bloqueada.
+
+
+## DATA-175 — control de imprint dentro del archivo fuente
+
+Se incorpora `sourceTextIncludes` para casos en los que el manifiesto fijado no contiene `source_note` ni `year_note`. El adaptador exige al menos una fuente de evidencia de edición: notas bibliográficas del manifiesto o frases impresas exactas en el propio Markdown. Si se declaran las frases del archivo, las valida contra los bytes fijados antes de extraer el cuerpo. La muestra sueca `sv-bannlyst-1918-pd-cc0` usa este control con las líneas de imprint «Copyright. Albert Bonnier 1918.» y «ALB BONNIERS BOKTRYCKERI 1918». Los tests cubren presencia y ausencia de las frases; el workflow añade staging y limpieza independientes. Ficha: [DATA-175](DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md).
+
+
+## DATA-175 — evidencia de edición desde el propio texto y doce adquisiciones (4 de diciembre de 2026)
+
+Se amplía DATA-163 con `sourceTextIncludes`: para un registro sin `source_note` ni `year_note`, el allowlist puede exigir frases impresas exactas en la transcripción fijada. El adaptador las compara contra los bytes antes de preparar el texto; ausencia de cualquier frase bloquea la adquisición. La muestra sueca `sv-bannlyst-1918-pd-cc0` verifica el copyright y colofón de 1918 antes de staging. Fixtures sintéticos no literarios, test positivo/negativo y workflow independiente con cleanup.
+
+[DATA-163 #47440935071](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440935071): success, build Área 2, suite **33/33 PASS**, doce adquisiciones separadas, informes agregados y limpieza PASS. Cobertura privada: **12/30 bases**, 12/97 tags; 3.158.685 code points, 487 warnings. Cinco informes tienen `language-fit-mixed` (ta/es/bn/pt/uk) y requieren revisión humana; las otras siete no se certifican como nativas por ausencia de la alerta.
+
+Todos los informes conservan `sourceTextIncluded=false`, `data30Admission=false`, `trainingUse=false`, `goldUse=false`, `redistribution=false`. No se introduce ningún material externo en DATA-30, runtime, entrenamiento, gold, producto o distribución. Gates sin cambios y COMPRENSIÓN-30 bloqueado.

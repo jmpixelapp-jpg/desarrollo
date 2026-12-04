@@ -1,3 +1,86 @@
+## DATA-175 — sueco adquirido con evidencia de imprenta; doce bases en CI (4 de diciembre de 2026)
+
+**Rama:** `data163-multiscript-bn-pl-20261204` · **PR:** #343 abierta, sin fusionar.
+
+- La ficha `sv-bannlyst-1918-pd-cc0` identifica la primera edición Albert Bonniers, Stockholm 1918. Como el manifiesto no contiene `source_note`/`year_note`, el adaptador exige y comprueba contra los bytes dos líneas del imprint: copyright de Albert Bonnier 1918 y colofón de la imprenta de 1918. Ficha y evidencias: [DATA-175](docs/DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md).
+- [Workflow DATA-163 #47440935071](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440935071): **success**. Build Área 2 PASS; suite **33/33 PASS**; doce adquisiciones separadas PASS; resumen agregado y limpieza de doce workspaces PASS.
+- Cobertura empírica: **12/30 bases y 12/97 tags** (ta/es/en/fr/bn/pl/pt/it/cs/uk/no/sv). Total agregado: **3.711.139 bytes**, **3.158.685 code points**, **487 warnings**. Cinco señales `language-fit-mixed` (ta/es/bn/pt/uk) permanecen abiertas para revisión nativa; no son gold.
+- Sueco: 442.823 bytes, 420.321 code points, 52 warnings; SHA-256, CC0 y auditoría PASS, sin alerta automática de mezcla. La ausencia de alerta no certifica naturalidad.
+- Los doce informes excluyen textos (`sourceTextIncluded=false`), entrenamiento/producto/gold/distribución y DATA-30 (`data30Admission=false`). Gates sin cambios; COMPRENSIÓN-30 bloqueado.
+
+### Próximos pasos
+
+1. Revisión humana prioritaria ta/es/bn/pt/uk y revisión de control de las demás siete muestras.
+2. Adquirir nuevas fuentes con edición identificada para de/nl/el/he y buscar fuentes independientes para id/ro/da.
+3. Medir prosa, poesía y diálogo como familias distintas; uk sigue siendo poesía.
+4. No desbloquear interpretación hasta demostrar adquisición y calidad suficiente en las 30 bases.
+
+
+## DATA-174 — noruego adquirido; DATA-163 alcanza once bases de prueba (4 de diciembre de 2026)
+
+**Rama:** `data163-multiscript-bn-pl-20261204` · **PR:** #343 abierta, sin fusionar.
+
+- El recurso noruego `no-markens-grode-1917-pd-cc0` pasó adquisición privada: primera edición 1917, dos partes completas, 31 capítulos; Hamsun murió en 1952 y el plazo patrimonial BR terminó en 2022. Se midieron y conservaron los 181 NBSP declarados, relevantes para tokenización. [DATA-174](docs/DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md).
+- [Workflow DATA-163 #47440264745](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440264745): **success**. Build de Área 2 PASS, suite **31/31 PASS**, once adquisiciones aisladas PASS, resumen agregado PASS y cleanup de once workspaces PASS.
+- Cobertura empírica privada: **11/30 bases y 11/97 tags** (ta, es, en, fr, bn, pl, pt, it, cs, uk, no). Acumulado de informes: **3.268.316 bytes**, **2.738.364 code points**, **435 advertencias**. Cinco muestras (ta/es/bn/pt/uk) mantienen `language-fit-mixed` y requieren revisión humana. No es calidad nativa ni gold.
+- Noruego: 653.238 bytes, 643.966 code points, 78 warnings, SHA-256/CC0 verificados, auditStatus=passed, coverageStatus=incomplete; sin alerta automática mixta, lo que no certifica naturalidad.
+- Todos los informes conservan `sourceTextIncluded=false`, `trainingUse=false`, `goldUse=false`, `redistribution=false` y `data30Admission=false`. Nada se incorpora a DATA-30/producto/runtime/entrenamiento/gold. Gates sin cambios; COMPRENSIÓN-30 sigue bloqueado.
+
+### Próximos pasos
+1. Revisión humana de ta/es/bn/pt/uk y lectura de control de en/fr/pl/cs/no; no corregir automáticamente el texto.
+2. Ampliar con fuentes verificables de de/nl/sv/el/he y seguir buscando id/ro/da fuera del manifiesto actual.
+3. Separar explícitamente prosa, poesía y diálogo; la muestra uk es poesía y no puede cubrir prosa.
+4. Después de cubrir las treinta bases, abrir gates de calidad; no adelantar la interpretación.
+
+
+## DATA-173 — cuatro bases adicionales en cola privada (4 de diciembre de 2026)
+
+**Rama:** `data163-multiscript-bn-pl-20261204` · **PR:** #343 abierta y no integrada.
+
+- Se amplía el catálogo privado fijado al mismo commit upstream con pt (`A Escrava Isaura`, 1875), it (`Le avventure di Pinocchio`, edición Bemporad 1902), cs (`Babička`, séptima impresión 1924) y uk (`Кобзарь`, primera edición 1840).
+- La revisión individual separa obra/edición/transcripción y comprueba el plazo de derechos BR: Bernardo Guimarães falleció en 1884 (plazo hasta 1954); Carlo Collodi en 1890 (hasta 1960); Božena Němcová en 1862 (hasta 1932); Taras Shevchenko en 1861 (hasta 1931). Evidencias y caveats editoriales en [DATA-173](docs/DATA_173_FOUR_MORE_PD_CC0_LANGUAGES.md).
+- Las cuatro muestras están **registradas, pero no aún adquiridas**. El workflow privado se amplía con workspaces separados, informes agregados y limpieza. Fixtures sintéticos sin textos externos.
+- Alcance empírico objetivo tras el workflow: 10/30 bases (ta, es, en, fr, bn, pl, pt, it, cs, uk). Cobertura de tags 10/97. La muestra uk contiene poesía y no equivale a prosa narrativa o diálogo.
+- No se mueven textos externos a DATA-30, entrenamiento, producto, runtime, gold ni distribución; gates sin efecto.
+
+### Próximos pasos
+
+1. Build y suite DATA-163; adquisición privada de pt/it/cs/uk y auditoría de cada informe.
+2. Revisar `languageFit` y warnings de las 10 muestras; priorizar estados `mixed`, sin borrar caracteres ni corregir automáticamente.
+3. Buscar nuevas fuentes en idiomas base restantes, priorizando ediciones facsimilares pre-1929; encontrar opciones separadas para id/ro/da.
+4. Medir prosa, poesía y diálogo por separado. No declarar representatividad narrativa por una colección poética.
+
+---
+
+## DATA-172 — cola bibliográfica de fuentes para bases restantes (4 de diciembre de 2026)
+
+- Inspeccionado el manifiesto externo fijado: 144 recursos/53 códigos de locale; no contiene muestras para `id`, `ro` ni `da`.
+- Evaluación de candidatos: ruso `Пиковая дама` bloqueado porque la fuente declara una edición crítica de 1978; hindi `नमक का दारोगा` bloqueado hasta cotejar la primera edición de 1917 frente al facsímil de la reimpresión de 1938 actualmente vinculada; árabe `حي بن يقظان` bloqueado por edición base no identificada; japonés `坊っちゃん` no se habilita porque Aozora declara una base moderna de 1992/1987, aunque la obra se serializó en 1906 y se publicó en libro en 1907.
+- Ninguno de estos candidatos se añade al allowlist ni se adquiere. El detalle de evidencias, estados y reglas de aprobación está en [DATA-172](docs/DATA_172_SOURCE_REVIEW_QUEUE_2026-12-04.md).
+- Próximos pasos: buscar fuentes distintas para id/ro/da, localizar primeras ediciones verificables en ru/hi/ar/ja y mantener revisión lingüística ta/es/bn. No cambian DATA-30 ni sus gates.
+
+---
+
+## DATA-171 — adquisición privada multiescritura y calidad (4 de diciembre de 2026)
+
+**Rama:** `data163-multiscript-bn-pl-20261204` · **PR:** [#343](https://github.com/jmpixelapp-jpg/desarrollo/pull/343), abierta y aún no integrada en `main`.
+
+- El adaptador DATA-163 sustituye la condición exclusiva de escritura latina por una validación de la escritura esperada para las 30 bases. Esta condición comprueba escritura Unicode, no identifica idioma ni demuestra naturalidad.
+- El catálogo privado incorpora dos recursos revisados individualmente: bengalí, segunda edición de 1870; polaco, primera edición de 1834 (excerpto de los libros I–II). Su licencia, edición, autoría y límites están descritos en [DATA-171](docs/DATA_171_MULTISCRIPT_PD_CC0_ACQUISITION.md).
+- [Workflow DATA-163 #47438103584](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47438103584): **success, 17/17 pasos**. Build Área 2 y **26/26 tests PASS**; seis adquisiciones separadas correctas; SHA-256/evidencia de derechos verificados; resumen agregado publicado y workspaces temporales eliminados.
+- Muestras procesadas: ta 90.253 cp; es 387.660; en 169.137; fr 198.439; bn 151.920; pl 83.181. Total: **1.080.590 code points**, 198 advertencias. El auditor marca `language-fit-mixed` para ta, es y bn. Los informes individuales mantienen `coverageStatus=incomplete`; falta revisión lingüística humana.
+- Solo seis bases y seis tags representados (6/30 y 6/97). Los escritos externos permanecen fuera de DATA-30, entrenamiento, producto, runtime, gold y distribución; todos los informes fijan `data30Admission=false` y gates sin efecto.
+- Se corrigieron dos defectos encontrados en la primera ejecución: el fixture polaco ahora preserva `source_note`; los comandos del workflow usan continuaciones de shell válidas. La segunda ejecución pasó completa.
+- La CI específica DATA-163 está verde; al corte, las integraciones de Área 2→3 y transversal aún se procesaban. No se declara integración general aprobada ni se modifica `main`.
+
+### Próximos pasos
+
+- Revisión prioritaria de las señales mixtas ta/es/bn y revisión competente del resto de las muestras.
+- Buscar recursos lícitos para las 24 bases restantes; revisión individual de obra, edición, transcripción, autoría y jurisdicción.
+- Esperar la validación de integración de la PR #343 antes de integrarla.
+- Mantener bloqueada la interpretación COMPRENSIÓN-30 hasta demostrar adquisición y calidad suficiente en los 30 idiomas.
+
+
 
 ## DATA-107 — 30 notas originales base adquiridas en main (3 de diciembre de 2026)
 

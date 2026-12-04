@@ -18,3 +18,14 @@ test("allows multiple explicitly declared upstream IDs for one character",()=>{c
 test("rejects a relation whose two endpoint IDs collapse to the same character",()=>{const c={...claim,targetEntityId:"ana-alias"};const bindings=[{entityId:"entity-ana",scopedCharacterId:"a@1::ana"},{entityId:"ana-alias",scopedCharacterId:"a@1::ana"}];assert.throws(()=>buildNarrativeIndirectReferenceContinuity(input(c,bindings)),/mismo personaje/u);});
 
 test("retains both exact endpoint excerpts and their document revisions",()=>{const r=buildNarrativeIndirectReferenceContinuity(input());assert.equal(r.items[0].sourceEvidence.excerpt,"Ana");assert.equal(r.items[0].sourceEvidence.documentId,"a");assert.equal(r.items[0].targetEvidence.excerpt,"Luis");assert.equal(r.items[0].targetEvidence.documentId,"b");assert.equal(r.items[0].targetEvidence.revision,1);});
+
+
+test("rejects an evidence report with an unsupported contract version",()=>{
+ const i=input();i.evidence={...i.evidence,version:"9.9.9"};
+ assert.throws(()=>buildNarrativeIndirectReferenceContinuity(i),/version|compatibles/u);
+});
+
+test("rejects a relation kind outside the upstream evidence contract",()=>{
+ const i=input({...claim,relationKind:"invented-relation"});
+ assert.throws(()=>buildNarrativeIndirectReferenceContinuity(i),/Afirmación indirecta inválida/u);
+});

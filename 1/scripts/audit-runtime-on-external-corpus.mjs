@@ -99,10 +99,9 @@ function summarizeCounters(counters) {
     });
   });
   const sampledLanguages = languages.filter(item => item.recordsSampled > 0).length;
-  const dictionaryLanguagesObserved = languages.filter(item =>
-    RUNTIME_EXTERNAL_CORPUS_AUDIT_DICTIONARY_LANGUAGES.includes(item.languageBase) &&
-    item.wordPartial > 0
-  ).map(item => item.languageBase);
+  const dictionaryLanguagesObserved = RUNTIME_EXTERNAL_CORPUS_AUDIT_DICTIONARY_LANGUAGES.filter(language =>
+    languages.some(item => item.languageBase === language && item.wordPartial > 0)
+  );
   const unexpectedPartialWordLanguages = languages.filter(item =>
     item.wordPartial > 0 &&
     !RUNTIME_EXTERNAL_CORPUS_AUDIT_DICTIONARY_LANGUAGES.includes(item.languageBase)

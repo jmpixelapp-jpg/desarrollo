@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 /**
  * Owner-authorized, training-only Tatoeba intake.
  * Uses Node built-ins only. It does not run inside the product runtime.

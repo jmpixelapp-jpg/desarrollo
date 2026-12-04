@@ -1,3 +1,11 @@
+## 2026-12-04 — cierre de verificación técnica por áreas
+
+- Área 3 CI [#47283566131](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283566131): **SUCCESS**, type-check, build y suite.
+- Área 2→3 CI [#47283566048](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283566048): **SUCCESS**. Compilación de ambas áreas, preparación y auditoría de intake, suite y pruebas reales de integración completadas.
+- Integración transversal 1→2→3 [#47283566205](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283566205): todos los pasos sustantivos del job terminaron `success`, incluidas las compilaciones de las tres áreas y las pruebas unitarias/E2E; la conclusión del workflow fue `cancelled` durante el cierre. Se solicitó rerun del job; hasta verificar su conclusión, no se registra como CI global verde.
+- Issues abiertos: ninguno devuelto por la consulta al repositorio.
+- Estado de aceptación humana sin cambios: 0/97 variantes READY_OFFLINE, 0/194 revisiones ciegas, 0/97 adjudicaciones y 0 gold aceptado. Las pruebas técnicas con muestras sintéticas no sustituyen esta validación.
+
 ## 2026-12-04 — CI confirmado para integridad de spans de oración
 
 - Workflow Área 3 [#47283450722](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283450722): **SUCCESS** para el snapshot con implementación, regresiones y documentación.

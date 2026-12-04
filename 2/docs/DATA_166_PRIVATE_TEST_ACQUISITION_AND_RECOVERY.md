@@ -4,7 +4,7 @@
 **Rama:** `area2/data166-data162-stacked-private-test-pipeline-20261204`, apilada sobre la integración DATA-162  
 **Propósito:** pruebas privadas de adquisición, extracción, observación y trazabilidad DATA-30; validación posterior COMPRENSIÓN-30  
 **Autorización:** `OWNER-APPROVED-TEST-CORPUS-2026-12-03`  
-**Estado:** implementación creada; CI y nueva adquisición pendientes. No es aceptación jurídica ni lingüística.
+**Estado:** CI y adquisición real DATA-166 completadas en verde; 24/30 idiomas representados en el lote de prueba. La revisión sustantiva de derechos y la aceptación lingüística humana siguen pendientes.
 
 ## 1. Evidencia de partida
 
@@ -62,3 +62,14 @@ npm run prepare:wikisource-test-corpus -- --dataset-version 2026-12-04
 ```
 
 El staging permanece en el workspace privado temporal del runner y se elimina al terminar la campaña. Ningún JSONL/texto fuente se incorpora a Git o a artefactos públicos.
+
+
+## 6. Resultado real DATA-166 — workflow #47288704894
+
+La validación ejecutó typecheck/build de Área 2, la suite completa (**1.221/1.221 pruebas**) y la descarga real secuencial dentro del runner privado. Resultado agregado: **24 escritos descargados realmente en 24/30 idiomas base**; observador real **22 completos y 2 parciales**; **1.054.384 puntos de código** procesados. La API entregó pageId/revisionId para cada registro adquirido, las licencias de transcripción pasaron la allowlist y la atribución se conservó. El informe declara `rightsCertified=false` y `humanRightsReview=pending`: eso no equivale a certificación jurídica ni de naturalidad nativa.
+
+Faltaron seis idiomas base: `zh`, `ur`, `tr`, `sv`, `fa` e `id`. Causas verificadas: `zh` no alcanzó el mínimo de extracción HTML; `sv` agotó el timeout; `ur` no tiene licencia de reutilización de transcripción identificada y falta emparejar la edición exacta; `tr` solo tiene un escaneo 1900 sin página de transcripción verificable; `fa` requiere un proceso PDF independiente; `id` aún no enlaza la transcripción con la edición histórica exacta. Estos huecos no se sustituyeron por candidatos o textos sintéticos.
+
+**Evidencia:** workflow [#47288704894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47288704894); artefacto agregado [#15819481069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47288704894/artifacts/15819481069) (2.725 bytes). El artefacto solo contiene métricas y estados; el JSONL con textos permaneció en el workspace privado temporal del runner y no se publicó.
+
+**Separación confirmada:** efecto `none` en inventario DATA-30, G-DATA-30, G-EXTRACT-30, runtime, cobertura de entrenamiento externo y COMPRENSIÓN-30. La adquisición de prueba no habilita interpretación ni entrenamiento.

@@ -49,3 +49,20 @@ test("central hard stop clearly identifies the governing policy", async () => {
   assert.match(guard, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04/u);
   assert.match(guard, /process\.exitCode = 9/u);
 });
+
+test("legacy external corpus CLI entrypoints call the central policy assertion", async () => {
+  const scripts = [
+    "../scripts/acquire-tatoeba-corpus.mjs",
+    "../scripts/acquire-cc0-test-corpus.mjs",
+    "../scripts/prepare-private-external-training-data.mjs",
+    "../scripts/train-character-ngram-profiles.mjs",
+    "../scripts/import-common-voice-transcripts.mjs",
+    "../scripts/import-common-voice-batch.mjs",
+    "../scripts/prepare-and-train-external-corpus-profiles.mjs",
+    "../../2/scripts/prepare-wikisource-training-corpus.mjs"
+  ];
+  for (const path of scripts) {
+    const source = await read(path);
+    assert.match(source, /assertExternalCorpusOperationDisabled/u, path);
+  }
+});

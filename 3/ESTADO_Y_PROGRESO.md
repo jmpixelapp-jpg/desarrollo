@@ -1789,3 +1789,11 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 
 - Área 3 [workflow #47297314102](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47297314102): **SUCCESS**; type-check y build aprobados; suite completa **2.607/2.607 pruebas**, 0 fallos. Incluye la regresión de 1.200 oraciones independientes.
 - Esta validación corresponde al commit de implementación y prueba `b0699eee`; las modificaciones documentales posteriores tienen su propia ejecución de CI pendiente.
+
+## 2026-12-04 — procedencia auditable en fusión de referencias pronominales
+
+- `src/narrative-pronoun-context-fusion.ts` conserva la evidencia exacta del pronombre y de cada mención candidata en la salida fusionada.
+- Por candidato, retiene formas observadas y cantidad de documentos de continuidad, IDs de acontecimientos co-localizados e IDs de utterances de diálogo cuando la señal coincide con ese mismo candidato.
+- No propaga IDs de evento/diálogo a candidatos que no coinciden; no puntúa probabilidades, no reordena candidatos y mantiene `resolutionStatus: not-confirmed`.
+- `tests/narrative-pronoun-context-fusion.test.mjs` verifica spans exactos, procedencia de evento/diálogo/continuidad y aislamiento de IDs por candidato.
+- Contrato y límites: `docs/PROCEDENCIA_FUSION_CONTEXTO_PRONOMINAL.md`. CI de esta revisión pendiente.

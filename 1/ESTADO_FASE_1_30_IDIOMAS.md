@@ -1,10 +1,14 @@
-## DATA-179 — Área 2: declaración explícita de autoría humana en intake v2 (4 de diciembre de 2026)
+## DATA-179 — Área 2: recepción humana v2 y validación del circuito privado (4 de diciembre de 2026)
 
-Se registra la actualización del contrato de recepción DATA-30 en Área 2. El workspace v2 exige declaración de original humano sin asistencia de IA, referencia interna del creador, referencia de declaración y fecha ISO-8601. La declaración es caller-attested, no autenticada; el auditor conserva `humanAuthorshipAuthenticated=false` y bloquea entradas ausentes/inválidas. La guía de seis pasos está en [DATA-178](../2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md); especificación en [DATA-179](../2/docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md).
+Se documentó el procedimiento DATA-30 en seis pasos en [DATA-178](../2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md) y la actualización del contrato en [DATA-179](../2/docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md). El intake v2 (schema 0.2.0) separa una declaración humana del hecho de autenticar autoría: exige original humano, ausencia de asistencia de IA, referencia interna coincidente del creador, referencia de declaración y timestamp ISO-8601; la afirmación sigue sin autenticar hasta revisión y firmas.
 
-Commits de código revisados: `6eb6e53`, `6de2821`, `e31b90d`, `b738b74`, `a910c57`, `811e3ef`. Los workflows previos de la secuencia fueron pendientes/cancelados por commits consecutivos; la validación del commit consolidado queda pendiente, sin declarar PASS. No hay cambio de corpus, cobertura gold ni puertas de interpretación.
+Se conectaron el auditor, el CLI de persistencia, la cola de adquisición y el workflow para usar `2/.private-source-intake-v2`. La recepción con `--store-private-intake` ahora exige la declaración antes de escribir datos; el modo de análisis no persistente no queda forzado a fingir autoría humana.
 
-**Próximos pasos:** comprobar CI sobre el código consolidado; corregir regresiones; validar el intake privado v2 con fixtures sintéticos; recibir solo originales humanos internos con evidencias; completar revisión independiente y firmas antes de cualquier promoción.
+**Verificación de Área 2 en CI:** el run [47448574069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47448574069) registró build/typecheck de Área 2 success, preparación del workspace 30/97/194 success, auditoría de disponibilidad/integridad success, auditoría de calidad success, suite de Área 2 **1.239 passed / 0 failed** y auditoría del corpus de QA asistido por IA 30/97 success. El preflight informó **0 slots recibidos, 194 no recibidos, 0 completos y 0 bloqueados**; por tanto, no hay adquisición humana completa acreditada.
+
+El job integral se canceló por concurrencia de commits posteriores y el build de Área 3 falló en esa ejecución; sus pasos posteriores se omitieron. Los checks de Área 2 descritos sí quedaron completados como success, pero no se declara success de integración interáreas. El trabajo externo quedó sujeto a la política vigente de referencia-only y no se reanudaron descargas de terceros.
+
+**Próximos pasos:** recibir escritos originales humanos internos por los 97 tags y dos familias; auditar cada lote; resolver derechos, privacidad, integridad, Unicode y duplicaciones; reunir dos revisiones independientes y firmas Ed25519; mantener DATA-30/EXTRACT-30 y COMPRENSIÓN-30 sin promoción hasta cumplir los gates.
 
 ---
 

@@ -20,10 +20,12 @@ Hallazgos críticos:
 
 1. Deshabilitar el job de entrenamiento externo de Área 1.
 2. Deshabilitar los pasos de descarga de corpus CC0 en CI; conservar compilación y pruebas locales/sintéticas.
-3. Añadir un único hard-stop ejecutable para comandos npm que antes iniciaban adquisición/importación/preparación/entrenamiento externo.
-4. Redirigir los alias peligrosos de los paquetes 1 y 2 al hard-stop.
-5. Convertir los dos lanzadores Windows de adquisición/entrenamiento en avisos bloqueados que terminan sin ejecutar comandos.
-6. Mantener habilitadas auditorías, typecheck, build, pruebas sintéticas, normalización Unicode, runtime y generación de recursos originales propios.
+3. Añadir un hard-stop común para los comandos npm que antes iniciaban adquisición/importación/preparación/entrenamiento externo.
+4. Añadir aserciones de política en los puntos de entrada CLI de Tatoeba, CC0, Common Voice, manifiestos/lectores de entrenamiento, UD y Wikisource; importar módulos para pruebas unitarias no ejecuta el bloqueo.
+5. Añadir pruebas de regresión que verifican los alias npm, los workflows, los lanzadores Windows y los puntos de entrada CLI.
+6. Redirigir los alias peligrosos de los paquetes 1 y 2 al hard-stop.
+7. Convertir los dos lanzadores Windows de adquisición/entrenamiento en avisos bloqueados que terminan sin ejecutar comandos.
+8. Mantener habilitadas auditorías, typecheck, build, pruebas sintéticas, normalización Unicode, runtime y generación de recursos originales propios.
 
 ## Restricciones
 
@@ -34,6 +36,7 @@ Hallazgos críticos:
 
 ## Pendiente de cierre
 
-- Ejecutar CI completo para los paquetes 1, 2 y 3 tras los cambios.
+- CI de validación iniciado tras los cambios: Area 1 runtime, Area 2-3 integration y pruebas CC0 sin adquisición. Los resultados finales aún están pendientes de los runners.
+- Ejecutar/confirmar el CI completo para los paquetes 1, 2 y 3 tras los cambios.
 - Revisar scripts invocados directamente desde rutas no cubiertas por npm.
 - Clasificar los artefactos históricos de corpus y sus manifests sin reutilizarlos.

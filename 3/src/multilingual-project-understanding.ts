@@ -94,6 +94,9 @@ export interface MultilingualProjectUnderstandingReport {
     characterKnowledgeEntries: number;
     characterMemoryEntries: number;
     dialogueDocuments: number;
+    dialogueUtterancesLocated: number;
+    dialogueUtterancesAmbiguous: number;
+    dialogueUtterancesUnmatched: number;
     dialogueSpeakerCandidates: number;
     dialoguePronounMatches: number;
     dialogueAmbiguousMatches: number;

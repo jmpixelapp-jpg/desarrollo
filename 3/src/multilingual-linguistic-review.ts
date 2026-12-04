@@ -50,6 +50,11 @@ const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
 const ROLES = new Set<MultilingualLinguisticReviewerRole>(["reviewer-1", "reviewer-2", "adjudicator"]);
 const DECISIONS = new Set<MultilingualLinguisticDecision>(["accept", "revise", "reject", "abstain"]);
 const QUALITY_RESULTS = new Set<MultilingualReviewQualityResult>(["pass", "fail", "uncertain"]);
+const REVIEW_RECORD_KEYS = new Set([
+  "reviewId", "responseId", "language", "variantTag", "reviewerReference", "role",
+  "decision", "reviewedAt", "guidelineVersion", "evidenceReference",
+  "conflictOfInterest", "independentReviewAttestation", "qualityDimensions"
+]);
 
 function validRef(value: unknown): value is string {
   return typeof value === "string" && REF.test(value);
@@ -61,6 +66,7 @@ function validUtc(value: unknown): value is string {
 function recordShape(value: unknown): value is MultilingualLinguisticReviewRecord {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
   const row = value as Partial<MultilingualLinguisticReviewRecord>;
+  if (!Object.keys(row).every(key => REVIEW_RECORD_KEYS.has(key))) return false;
   return validRef(row.reviewId) && validRef(row.responseId) &&
     typeof row.language === "string" && Object.hasOwn(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE, row.language) &&
     typeof row.variantTag === "string" &&

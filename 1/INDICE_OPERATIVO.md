@@ -1,5 +1,7 @@
 # Índice operativo — Carpeta 1
 
+- **RUNTIME-30 — aplicación automática de paquetes léxicos:** `processLanguageDocumentWithApprovedLexiconPackages` carga únicamente paquetes aprobados para variantes que aparecen en los bloques, informa los estados por locale y mantiene `partial` cuando una variante carece de léxico aprobado. Especificación: [APPROVED_LEXICON_PACKAGE_RUNTIME.md](docs/APPROVED_LEXICON_PACKAGE_RUNTIME.md); prueba: `tests/language-document-lexicon-package-runtime.test.mjs`. Validación CI pendiente para esta tanda.
+
 - **RUNTIME-30 0.6.18 — puerta estricta de cobertura 30/30:** `processLanguageDocumentBatch(documents, { coveragePolicy: "all-30-base-languages-exactly-once" })` exige exactamente un documento procesado por idioma base, informa duplicados y faltantes y mantiene la separación entre cobertura de ejecución y calidad gold. Versión: motor `0.6.18`, schema de lote `1.2.0`. Especificación: [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md); estado y evidencia CI: [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOMAS.md). Validación en commit `c671f6a`: suite Área 1 `2.088/2.088`, regresiones `151/151`, integración transversal `23/23`; Node.js 26 Ubuntu/Windows `316/316`; macOS `queued`.
 
 - **RUNTIME-30 — segmentación numérica regional:** `src/language-segmenter.ts` aplica primero el override numérico exacto del tag regional y hereda la política base solo cuando no hay override. Regresión integrada para los 67 tags: `tests/regional-punctuation-runtime-coverage.test.mjs`; detalle en `docs/LANGUAGE_SEGMENTER.md`.

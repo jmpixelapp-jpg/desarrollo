@@ -717,6 +717,10 @@ export type {
 export {
   processLanguageDocument,
   processLanguageDocumentBatch,
+  processLanguageDocumentWithApprovedLexiconPackages,
+  LANGUAGE_DOCUMENT_LEXICON_PACKAGE_RUNTIME_SCHEMA_VERSION,
+  MAX_LANGUAGE_DOCUMENT_LEXICON_PACKAGE_VARIANTS,
+  MAX_LANGUAGE_DOCUMENT_LEXICON_PACKAGE_ASSETS,
   LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION,
   MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS,
   LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
@@ -731,6 +735,12 @@ export {
   MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS
 } from "./language-document-runtime.js";
 export type {
+  LanguageDocumentLexiconPackageSource,
+  ProcessLanguageDocumentWithApprovedLexiconPackagesInput,
+  LanguageDocumentLexiconPackageStatus,
+  LanguageDocumentLexiconPackageVariantCoverage,
+  LanguageDocumentLexiconPackageCoverage,
+  LanguageDocumentLexiconPackageRuntimeResult,
   LanguageDocumentRuntimeBatchCoveragePolicy,
   LanguageDocumentRuntimeBatchOptions,
   LanguageDocumentRuntimeBatchLexicalStrategy,

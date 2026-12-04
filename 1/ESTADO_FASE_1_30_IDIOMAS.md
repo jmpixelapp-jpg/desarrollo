@@ -3,6 +3,27 @@
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
 **Runtime documental:** `0.6.18` · **Segmentador:** `0.4.12` / schema `1.1.0` · **Adaptador canónico:** `0.2.7` / schema `1.1.0` · **Lote documental:** schema `1.2.0` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
 
+## RUNTIME-30 — adaptador de paquetes léxicos verificados 1.0.0 (2026-12-04)
+
+**Implementación:** pendiente de CI. Esta entrada se actualizará con el commit y los conteos definitivos después de compilar y ejecutar las suites activadas.
+
+- Se añade `processLanguageDocumentWithApprovedLexiconPackages`, un adaptador asíncrono entre el cargador de paquetes léxicos verificados y el runtime documental.
+- El adaptador resuelve primero las variantes canónicas que aparecen realmente en los bloques, exige paquetes exactos y rechaza duplicados o paquetes de locales no declarados.
+- Solo incorpora `entries` cuando `loadApprovedLanguageLexiconFromPackage` devuelve `loaded`; los estados pending/unavailable/rejected quedan visibles en `lexiconCoverage.byVariant` y nunca entregan lemas al motor.
+- Los documentos mixtos pueden usar el léxico aprobado de los bloques cubiertos y mantener `partial` en los bloques sin paquete aprobado. No se fuerza fallback regional.
+- Límites: 97 variantes/paquetes, 256 assets por paquete, 32 MiB de bytes capturados por operación y 50.000 entradas combinadas. Carga secuencial para acotar memoria.
+- Archivos: `src/language-document-lexicon-package-runtime.ts`, `src/index.ts`, `tests/language-document-lexicon-package-runtime.test.mjs`, `docs/APPROVED_LEXICON_PACKAGE_RUNTIME.md`, `README.md`.
+- La operación hace un preflight para conocer los tags efectivos de los bloques; cuando carga léxicos aprobados vuelve a ejecutar el runtime para aplicar las entradas. Ese coste queda declarado y se medirá antes de optimizar.
+- No se añadieron lemas ni se modificaron manifiestos existentes; los paquetes pendientes continúan sin activarse.
+
+### Próximos pasos de aceptación
+
+1. Ejecutar type-check/build y las pruebas del adaptador en CI.
+2. Medir la sobrecarga de la doble pasada con documentos multilingües medianos y grandes.
+3. Añadir pruebas con manifiestos reales de los 30 paquetes para confirmar que sus estados pending se conservan sin filtrar entradas.
+4. Cuando existan recibos humanos completos, probar la ruta de paquetes aprobados por cada variante exacta.
+5. Continuar morfología, sintaxis y aceptación nativa sin elevar el contador gold por cobertura técnica.
+
 ## RUNTIME-30 0.6.18 — puerta estricta de cobertura de los 30 idiomas (2026-12-04)
 
 **Commits de implementación:** `3c2d7d7e4fb96fd88e229487de6a13701a9ce356` (API, pruebas y especificación) y `c671f6ae057ae2d4b73bc34e0997c82cb7514ab8` (corrección de dos expectativas de versión antiguas). Las validaciones de este corte ejecutaron `c671f6ae057ae2d4b73bc34e0997c82cb7514ab8`.

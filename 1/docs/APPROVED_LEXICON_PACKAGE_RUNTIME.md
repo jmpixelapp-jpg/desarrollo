@@ -51,6 +51,36 @@ const document = processLanguageDocument({
 });
 \`\`\`
 
+## Integración automática con el procesamiento documental mixto — adaptador 1.0.0
+
+La API pública `processLanguageDocumentWithApprovedLexiconPackages({ document, lexiconPackages })` conecta la carga verificada con el procesamiento en una sola operación. El adaptador obtiene primero los tags canónicos realmente presentes en los bloques, exige que cada paquete corresponda a una variante declarada y carga los paquetes mediante `loadApprovedLanguageLexiconFromPackage`. Después entrega al runtime únicamente las entradas cuyo cargador devolvió estado `loaded`.
+
+```ts
+const result = await processLanguageDocumentWithApprovedLexiconPackages({
+  document: {
+    projectId: "project-1",
+    documentId: "chapter-1",
+    revision: 1,
+    fileName: "chapter.txt",
+    bytes: sourceBytes,
+    languageTag: "de-DE",
+    blockLanguageOverrides: [
+      { blockIndex: 1, languageTag: "zh-Hans" }
+    ]
+  },
+  lexiconPackages: [
+    { languageTag: "de-DE", manifest: germanManifest, assets: germanAssets },
+    { languageTag: "zh-Hans", manifest: chineseManifest, assets: chineseAssets }
+  ]
+});
+```
+
+El resultado conserva el procesamiento del documento y añade `lexiconCoverage.byVariant`, con estados `loaded`, `pending`, `unavailable`, `rejected` o `not-supplied`. Un bloque sin paquete aprobado sigue usando el fallback normal y puede permanecer `partial`; los paquetes de otras variantes siguen aislados. No se permite pasar `approvedLexiconEntries` manualmente por este adaptador, duplicar paquetes de un locale ni entregar paquetes que no correspondan a un bloque declarado.
+
+El adaptador limita a 97 los tags/paquetes por documento, a 256 los assets por paquete, a 32 MiB la suma de bytes capturados en la operación y a 50.000 las entradas combinadas. La carga de paquetes se realiza en secuencia para mantener acotada la memoria temporal. La operación realiza un preflight documental para conocer los tags canónicos reales de los bloques y una segunda pasada del runtime cuando hay entradas aprobadas que aplicar; esta doble pasada es deliberada para no cargar el léxico de una variante que no aparece realmente en el documento.
+
+**Importante:** el estado `loaded` sigue dependiendo de revisiones humanas y derechos válidos en el manifiesto y en cada fila. Los paquetes propios actuales cuyos recibos siguen `pending` no se activan; el adaptador los informa sin promoverlos. La carga aprobada tampoco equivale automáticamente a aceptación gold integral del idioma.
+
 ## Estados públicos
 
 | Estado | Significado | Acción del llamador |

@@ -963,7 +963,7 @@ export function processLanguageDocumentBatch(input: unknown): LanguageDocumentRu
     const allBaseLanguagesRepresented = missingBaseLanguages.length === 0;
     const counts = Object.freeze({
       submittedDocuments: documents.length,
-      processedDocuments: documents.length,
+      processedDocuments: completeDocuments + partialDocuments,
       completeDocuments,
       partialDocuments,
       rejectedDocuments,

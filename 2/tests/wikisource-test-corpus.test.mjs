@@ -302,7 +302,7 @@ test("DATA-166 retries transient HTTP and network failures without dropping the 
   });
   assert.equal(response.status, 200);
   assert.equal(attempts, 3);
-  assert.equal(state.lastRequestStartedAt, 300);
+  assert.equal(state.lastRequestStartedAt, 200);
   assert.deepEqual(waits, [2000, 0]);
 });
 

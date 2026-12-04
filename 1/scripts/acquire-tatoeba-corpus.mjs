@@ -39,7 +39,7 @@ export async function loadSourceRegistry(filePath = REGISTRY_PATH) {
       ownerAuthorization.provenanceRequired !== true ||
       !Array.isArray(ownerAuthorization.allowedUses) ||
       !ownerAuthorization.allowedUses.includes("training")) {
-    throw new Error("Adquisición bloqueada: el registro no contiene el permiso permanente y verificable del propietario para entrenamiento lingüístico externo.");
+    throw new Error("BLOQUEADO POR PROJECT_PERMISSIONS.md: el permiso vigente permite solo consulta lícita como referencia y desarrollo independiente; no autoriza adquisición persistente, importación de corpus ni entrenamiento externo.");
   }
   const tatoeba = registry.sources?.find((source) => source.id === "tatoeba");
   if (!tatoeba || !Array.isArray(tatoeba.languageCodes) || tatoeba.languageCodes.length !== 30) {
@@ -154,7 +154,7 @@ export function normalizeTatoebaSentence(raw, language, capturedAt, queryUrl) {
       : raw.owner + ", Tatoeba sentence " + raw.id + ", " + sentenceUrl + " (CC0 1.0)",
     capturedAt,
     textSha256: createHash("sha256").update(raw.text, "utf8").digest("hex"),
-    trainingPurpose: "model-training-only",
+    usagePurpose: "reference-only; record generation disabled by owner policy",
     split: "train",
     reviewStatus: "external-source-not-human-adjudicated",
     privacyScreen: "contact-pattern-filter-passed; full privacy review pending"
@@ -918,7 +918,7 @@ export async function runAcquisition(options, dependencies = {}) {
     sourceApi: tatoeba.apiEndpoint,
     sourceApiStability: tatoeba.apiStability,
     sourceRegistry: registry.registryId,
-    purpose: "model-training-only",
+    purpose: "reference-only; external acquisition/training disabled by owner policy",
     split: "train-only",
     acquiredAt: capturedAt,
     licensesRequested: options.licenses,

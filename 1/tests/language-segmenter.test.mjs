@@ -28,6 +28,12 @@ test("inglés conserva texto y offsets absolutos",()=>{
   assert.equal(r.source.endUtf16,40+text.length); assert.equal(r.segments.map((p)=>p.text).join(""),text);
   assert.ok(r.segments.some((p)=>p.kind==="word"&&p.isWordLike===true));
   assert.ok(r.segments.some((p)=>p.kind==="whitespace")); assert.ok(r.segments.some((p)=>p.kind==="punctuation"));
+  assert.equal(r.lexicalCoverage.strategy,"orthographic-candidate");
+  assert.equal(r.lexicalCoverage.status,"candidate-only");
+  assert.equal(r.lexicalCoverage.wordCandidateCount,4);
+  assert.equal(r.lexicalCoverage.unclassifiedLexicalRunCount,0);
+  assert.equal(r.lexicalCoverage.approvedLexiconEntryCount,0);
+  assert.deepEqual(r.lexicalCoverage.byLocale.map(item=>item.languageTag),["en"]);
   for(const p of r.segments) assert.equal(p.text,text.slice(p.startUtf16-40,p.endUtf16-40));
 });
 test("CJK y tailandés requieren diccionario propio y no delegan en ICU/CLDR", () => {
@@ -44,6 +50,12 @@ test("CJK y tailandés requieren diccionario propio y no delegan en ICU/CLDR", (
       granularity: "word"
     }));
     assert.equal(result.status, "partial", sample.languageTag + ": no lexical boundaries guessed");
+    assert.equal(result.lexicalCoverage.strategy, "no-approved-lexicon", sample.languageTag);
+    assert.equal(result.lexicalCoverage.status, "unclassified", sample.languageTag);
+    assert.equal(result.lexicalCoverage.wordCandidateCount, 0, sample.languageTag);
+    assert.ok(result.lexicalCoverage.unclassifiedLexicalRunCount > 0, sample.languageTag);
+    assert.equal(result.lexicalCoverage.approvedLexiconEntryCount, 0, sample.languageTag);
+    assert.equal(result.lexicalCoverage.byLocale[0]?.languageTag, sample.languageTag);
     assert.equal(result.segmenter, "project-owned", sample.languageTag + ": no host segmenter");
     assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")),
       sample.languageTag + ": explicit first-party dictionary gate");
@@ -71,8 +83,9 @@ test("sin léxico aprobado, zh/ja/th conservan secuencias como other y devuelven
         granularity: "word"
       }));
       assert.equal(result.engineVersion, LANGUAGE_SEGMENTATION_ENGINE_VERSION);
-      assert.equal(result.engineVersion, "0.4.11");
+      assert.equal(result.engineVersion, "0.4.12");
       assert.equal(result.status, "partial", sample.languageTag + ": no lexical boundaries guessed");
+      assert.equal(result.lexicalCoverage.status, "unclassified", sample.languageTag);
       assert.equal(result.segmenter, "project-owned", sample.languageTag + ": host segmenter not used");
       assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")),
         sample.languageTag + ": explicit limitation warning");
@@ -921,6 +934,12 @@ test("léxico propio aprobado se aplica en los 30 idiomas base con locale exacto
     );
     assert.ok(result.segments.some(piece => piece.kind === "other" && piece.text === "beta"),
       language.tag + ": unknown word is not guessed");
+    assert.equal(result.lexicalCoverage.strategy, "approved-first-party-lexicon", language.tag);
+    assert.equal(result.lexicalCoverage.status, "partial", language.tag);
+    assert.equal(result.lexicalCoverage.wordCandidateCount, 1, language.tag);
+    assert.equal(result.lexicalCoverage.unclassifiedLexicalRunCount, 1, language.tag);
+    assert.equal(result.lexicalCoverage.approvedLexiconEntryCount, 1, language.tag);
+    assert.equal(result.lexicalCoverage.byLocale[0]?.languageTag, language.tag);
     assert.equal(result.segments.map(piece => piece.text).join(""), text, language.tag);
   }
 });
@@ -1023,6 +1042,11 @@ test("CJK, tailandés y vietnamita usan léxicos aprobados sin ICU y preservan d
       }));
       assert.equal(result.status, "complete", sample.languageTag);
       assert.equal(result.segmenter, "project-owned", sample.languageTag);
+      assert.equal(result.lexicalCoverage.strategy, "approved-first-party-lexicon", sample.languageTag);
+      assert.equal(result.lexicalCoverage.status, sample.unknown.length === 0 ? "covered" : "partial", sample.languageTag);
+      assert.equal(result.lexicalCoverage.wordCandidateCount, sample.words.length, sample.languageTag);
+      assert.equal(result.lexicalCoverage.unclassifiedLexicalRunCount, sample.unknown.length === 0 ? 0 : 1, sample.languageTag);
+      assert.equal(result.lexicalCoverage.approvedLexiconEntryCount, sample.entries.length, sample.languageTag);
       assert.deepEqual(
         result.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
         sample.words,

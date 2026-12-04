@@ -44,7 +44,7 @@ test("composes event reading dossiers with dialogue, references and adjacent tex
 });
 
 test("keeps source reading order distinct from temporal relations and exposes abstention limits", () => {
-  const report = understandMultilingualDocument(snapshot("en", "Mara left. Later, Ivo arrived."));
+  const report = understandMultilingualDocument(snapshot("en", "Mara left. Later, Ivo went."));
   const dossiers = report.readingContext.dossiers;
   assert.ok(dossiers.length >= 2);
   assert.equal(dossiers[0].previousReadingEventId, null);

@@ -1,3 +1,11 @@
+## Corrección de fixture de prueba — 4 de diciembre de 2026
+
+- El workflow Área 3 del commit `e8467a0c85d2f789498a64e82902d0992851285c` pasó Type-check pero falló 1 prueba nueva: el fixture usaba `arrived`, no incluido en el lexicón de eventos inglés, así que no podía exigir un segundo candidato.
+- Se sustituye por `went`, ya presente en el lexicón del proyecto. La aserción conserva su intención (dos eventos observados, orden de lectura explícito).
+- CI del nuevo commit pendiente. Se conserva el fallo anterior para trazabilidad.
+
+---
+
 ## Corrección de validación — 4 de diciembre de 2026
 
 - Primera CI del incremento `16b86623488d9905d698f022f32285217f7c4d95` falló en Type-check (TS2345): el reporte de relaciones temporales no expone cabecera `projectId/documentId/revision`.

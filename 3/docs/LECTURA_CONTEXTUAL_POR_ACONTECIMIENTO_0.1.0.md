@@ -49,3 +49,8 @@ La nueva capa compone señales previas; no reemplaza el análisis morfológico/s
 ## Incidencia y corrección de la primera CI
 
 La primera ejecución del workflow Área 3 (#47438607539) falló por una incompatibilidad tipada: el informe de relaciones temporales no declara metadatos de snapshot en su cabecera. La corrección valida cada relación mediante sus evidencias de cue, evento de referencia y evento actual, todas cotejadas con el snapshot. No se relaja el contrato ni se infiere identidad documental desde el informe. La nueva ejecución del commit correctivo queda pendiente.
+
+
+## Incidencia de fixture de prueba
+
+La primera suite posterior a la corrección tipada pasó Type-check, pero falló una prueba porque el segundo verbo del fixture (“arrived”) no estaba declarado en el lexicón propio de acciones inglesas. El fixture ahora usa “went”, que sí está configurado. La prueba continúa exigiendo dos eventos candidatos observables y mantiene separadas la secuencia de lectura y las relaciones temporales. La nueva ejecución queda pendiente.

@@ -1975,3 +1975,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Causa:** la nueva capa intentó validar metadatos de snapshot a nivel de informe para un tipo que solo lleva identidad dentro de la evidencia de cada relación.
 - **Corrección:** se elimina esa suposición y se mantienen validaciones estrictas de cada `cueEvidence`, `referenceEventEvidence` y `currentEventEvidence` contra el snapshot exacto. No se debilita la validación ni se acepta un vínculo sin spans válidos.
 - **Estado:** commit correctivo; type-check/build/tests y workflows transversales deben volver a consultarse. La primera ejecución se conserva como fallo documentado.
+
+
+### Corrección del fixture de orden de lectura — 2026-12-04
+
+- **Primera suite tras corregir TS2345:** Área 3 workflow #47438724879 llegó a Type-check success y falló en 1 prueba nueva; 2.657 pruebas pasaron y 1 falló.
+- **Causa:** el fixture inglés usaba `arrived`, que no figura en el vocabulario original de acciones configurado para el detector; el segundo acontecimiento no se emitió y la prueba estaba exigiendo una detección no soportada por el catálogo.
+- **Corrección:** se reemplaza el verbo del fixture por `went`, que sí está en el lexicón propio existente. No se amplía artificialmente la cobertura ni se debilita la aserción de dos acontecimientos.
+- **Estado:** nueva suite pendiente en el commit correctivo.

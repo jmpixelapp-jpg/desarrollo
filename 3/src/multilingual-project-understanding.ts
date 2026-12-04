@@ -107,6 +107,11 @@ export interface MultilingualProjectUnderstandingReport {
     characterMemoryEntries: number;
     dialogueDocuments: number;
     interpretedEventDossiers: number;
+    characterArcDossiers: number;
+    characterArcAnnotations: number;
+    characterArcDecisions: number;
+    characterArcConsequences: number;
+    characterArcUnresolvedRelations: number;
     eventsWithCausalContext: number;
     eventsWithDialogueContext: number;
     eventsWithPerspectiveContext: number;

@@ -508,3 +508,19 @@ El lanzador ahora admite `-ReuseExistingTatoeba`: exige auditoría completa del 
 ## DATA-160 — top-up sin repetir Tatoeba
 
 `-ReuseExistingTatoeba` verifica y reutiliza la copia Tatoeba local 30/30, evita nuevas llamadas de red y reconstruye el manifiesto/perfil con Common Voice. Requiere el mismo `-OutputRoot`; `-Resume`, `-Cc0Only` y `-DryRun` son incompatibles. [Guía DATA-160](docs/DATA_160_TATOEBA_REUSE_FOR_LOCAL_TOPUPS.md).
+
+---
+
+## Estado vigente comprobado — 4 de diciembre de 2026
+
+La referencia operativa es [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOMAS.md). La evidencia más reciente consultada muestra:
+
+- [CI Área 1 #47276435671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276435671): build, pruebas completas, benchmarks, auditoría de paquetes propios y verificación de muestras originales en `success`.
+- Matriz Node.js 26 del mismo workflow: Linux, Windows y macOS en `success`.
+- [Integración transversal #47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [Área 2-3 #47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451): `success` en `main`.
+- Los pasos de adquisición, importación y entrenamiento externos se omitieron en la CI vigente. Los workflows y launchers históricos continúan bloqueados por la política del propietario.
+
+**Lectura correcta de la cobertura:** hay rutas técnicas de prueba para las 30 bases y 97 tags catalogados, pero la aceptación lingüística sigue en 0/30 bases y 0/97 variantes. Chino, japonés, tailandés y vietnamita siguen requiriendo léxicos originales aprobados por variante para completar la segmentación de palabras. Las pruebas con entradas sintéticas no sustituyen las revisiones nativas/gold.
+
+**No cerrar RUNTIME-30** hasta completar revisión independiente por idioma/variante, léxicos propios aprobados, evaluación de detección, los análisis lingüísticos faltantes y pruebas visuales/multiplataforma. No usar corpus externos históricos ni sus perfiles temporales como datos del producto.
+

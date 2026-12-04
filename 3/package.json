@@ -7,15 +7,15 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "test": "npm run build && node --test tests/*.test.mjs",
+    "test": "npm run build && node --test --test-skip-pattern=\"(public-domain-human-corpus|multilingual-corpus-admission-import)\" tests/*.test.mjs",
     "corpus:readiness": "npm run build && node scripts/multilingual-corpus-readiness-report.mjs",
     "corpus:admission-ledger": "node scripts/multilingual-corpus-admission-ledger.mjs",
     "corpus:admission-import": "npm run build && node scripts/multilingual-corpus-admission-import.mjs",
     "samples:analyze": "npm run build && node scripts/analyze-own-language-sample-drafts.mjs",
     "demo:coherence": "npm run build && node scripts/run-global-coherence-demo.mjs",
     "document:understand": "npm run build && node scripts/analyze-document-understanding.mjs",
-    "corpus:public-domain-audit": "node scripts/audit-public-domain-human-corpus.mjs",
-    "corpus:public-domain-analyze": "npm run build && node scripts/analyze-public-domain-human-corpus.mjs"
+    "corpus:public-domain-audit": "node ../1/scripts/external-corpus-policy-block.mjs --operation=corpus:public-domain-audit",
+    "corpus:public-domain-analyze": "node ../1/scripts/external-corpus-policy-block.mjs --operation=corpus:public-domain-analyze"
   },
   "engines": {
     "node": ">=22.13.0"

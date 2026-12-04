@@ -236,7 +236,8 @@ jobs:
             "prepare:external-training-data",
             "--reuse-existing-tatoeba",
             "--preflight-reuse-only",
-            "--output-root=$outputRoot"
+            "--output-root=",
+            $outputRoot
           )) {
             if (-not $allCalls.Contains($required)) {
               throw "Tatoeba verification launcher did not forward expected argument: $required"

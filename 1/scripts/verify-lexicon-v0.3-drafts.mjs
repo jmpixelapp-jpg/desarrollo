@@ -34,8 +34,12 @@ export async function verifyLexiconV030Drafts({packageRoot=DEFAULT_ROOT}={}){
   const concepts=new Set();
   for(const row of rows){if(row.schemaVersion!=="1.0.0"||row.languageTag!==code||row.variantTag!==code)fail(code+": tag o esquema incorrecto.");if(!CONCEPTS.includes(row.conceptId)||concepts.has(row.conceptId))fail(code+": concepto inválido/duplicado.");concepts.add(row.conceptId);if(row.entryId!==code+"-"+row.conceptId.toLowerCase()+"-003")fail(code+": entryId incorrecto.");if(typeof row.lemma!=="string"||!row.lemma||typeof row.glossEs!=="string"||!row.glossEs||typeof row.definitionEs!=="string"||!row.definitionEs)fail(code+": contenido léxico incompleto.");if(row.authorship!=="assistant-generated-original-draft"||row.sourcePolicy!=="no-third-party-dataset-used"||row.reviewStatus!=="pending-native-speaker-review")fail(code+": marcas del borrador incorrectas.");}
   if(concepts.size!==32||CONCEPTS.some(x=>!concepts.has(x)))fail(code+": faltan conceptos.");drafts+=rows.length;
-  const manifest=json(await readFile(join(root,"packages",code,"manifest.json"),"utf8"),code+"/manifest");if(manifest.packageVersion!=="0.0.3"||!Array.isArray(manifest.resources)||manifest.resources.length!==3)fail(code+": manifiesto activo incorrecto.");
+  const manifest=json(await readFile(join(root,"packages",code,"manifest.json"),"utf8"),code+"/manifest");if(manifest.packageVersion!=="0.0.4"||!Array.isArray(manifest.resources)||manifest.resources.length!==4)fail(code+": manifiesto activo incorrecto.");
   if(manifest.resources.some(x=>x.resourceId==="own-"+code+"-lexicon-expanded-0.3.0"||x.relativePath==="drafts/own-expanded-lexicon-0.3.0.jsonl"))fail(code+": borrador registrado por error.");
+  const punctuation=manifest.resources.filter(x=>x.family==="punctuation-typography");
+  if(punctuation.length!==1||punctuation[0].review?.status!=="pending"||
+     punctuation[0].languageTag!==code||JSON.stringify(punctuation[0].variantTags)!==JSON.stringify([code])||
+     punctuation[0].runtimeIntegrated===true)fail(code+": recurso tipográfico pendiente incorrecto.");
   const lexicons=manifest.resources.filter(x=>x.family==="lexicon");if(lexicons.length!==2)fail(code+": cantidad de recursos léxicos activos incorrecta.");let activeForCode=0;
   const activeGroups=[];
   for(const resource of lexicons){
@@ -54,7 +58,7 @@ export async function verifyLexiconV030Drafts({packageRoot=DEFAULT_ROOT}={}){
   if(activeForCode!==48)fail(code+": se esperaban 48 filas activas; observadas "+activeForCode+".");active+=activeForCode;activeResources+=lexicons.length;
  }
  if(drafts!==960||active!==1440||activeResources!==60)fail("Totales agregados incorrectos.");
- return {status:"verified-unregistered-draft",languageCount:30,draftFileCount:30,draftEntryCount:drafts,activeLexiconResourceCount:activeResources,activeLexiconEntryCount:active,activeDraftConceptOverlapCount,packageManifestVersion:"0.0.3",packageIntegration:false};
+ return {status:"verified-unregistered-draft",languageCount:30,draftFileCount:30,draftEntryCount:drafts,activeLexiconResourceCount:activeResources,activeLexiconEntryCount:active,activeDraftConceptOverlapCount,packageManifestVersion:"0.0.4",packageIntegration:false,punctuationResourceCount:30,punctuationReviewStatus:"pending"};
 }
 async function main(){const result=await verifyLexiconV030Drafts();if(process.argv.includes("--json"))console.log(JSON.stringify(result,null,2));else console.log("Verificados 30 borradores / 960 filas; activos: 1.440 filas en 60 recursos.");}
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)main().catch(error=>{console.error(error instanceof Error?error.message:String(error));process.exitCode=1;});

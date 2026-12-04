@@ -12,6 +12,23 @@ El resultado debe ser original e independiente: código propio, contenido redact
 
 **Leer obligatoriamente antes de actuar:** [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [DATA-159 — política detallada](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md). La política vigente prevalece sobre registros históricos, scripts antiguos y workflows heredados. No ejecutar pipelines externos de descarga/entrenamiento hasta que exista aprobación específica y guardas técnicas verificadas.
 
+## DATA-163 — excepción limitada para pruebas humanas PD/CC0 (4 de diciembre de 2026)
+
+El propietario autorizó buscar, descargar y utilizar textos humanos reales de dominio público o CC0 **solo para pruebas técnicas privadas** de adquisición y observación en Área 2. Esta es una excepción limitada para obras cuya situación jurídica se verifique individualmente en la obra, edición y transcripción/OCR, además de la jurisdicción y los términos de acceso.
+
+- Staging exclusivo: `2/.private-human-test-corpus/`, ignorado por Git.
+- Auditor aislado: `npm --prefix 2 run audit:human-test-corpus -- --workspace 2/.private-human-test-corpus`.
+- No usar en entrenamiento, ajuste, producto, runtime, corpus gold, distribución, redistribución ni intake `author-owned`.
+- No desactivar hard-stops ni ejecutar pipelines históricos de Tatoeba, Common Voice o entrenamiento/ingesta externa.
+- No contar obras externas como escritos del proyecto ni como corpus humano propio para DATA-30.
+- La excepción no cambia G-DATA-30, G-EXTRACT-30 ni desbloquea COMPRENSIÓN-30.
+- Leer `docs/DATA_163_OWNER_AUTHORIZED_PD_CC0_HUMAN_TEST_CORPUS.md` antes de adquirir o procesar cada obra.
+
+El manifiesto documenta autoría humana, derechos separados de obra/edición/transcripción, jurisdicción, idioma original y revisión exacta de variante cuando corresponda. El auditor comprueba declaraciones, bytes, SHA-256 y extracción, pero no autentica identidad ni competencia jurídica o lingüística del revisor.
+
+Esta autorización solo cubre el recorrido privado DATA-163. Toda otra operación con material de terceros permanece bajo el permiso general reference-only de PROJECT_PERMISSIONS.md, AGENTS.md y DATA-159.
+
+---
 ## DATA-161 — validar conservación de evidencia CJK antes de revisar candidatos
 
 - La cola `scripts/build-cjk-residual-review-queue.mjs` exige el bloque `byTag` y que documentos, train, holdout y parciales sumados por tags coincidan exactamente con cada idioma base.

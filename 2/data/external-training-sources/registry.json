@@ -15,7 +15,9 @@
         "cc0-1.0"
       ],
       "optionalAttributionLicenses": [
+        "cc-by-3.0",
         "cc-by-4.0",
+        "cc-by-sa-3.0",
         "cc-by-sa-4.0"
       ],
       "requires": [

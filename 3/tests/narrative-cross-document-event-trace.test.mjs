@@ -28,3 +28,26 @@ test("preserves large cross-document event contexts through the entity index",()
  assert.equal(report.relationTraces[0].leftContext.eventIds.length,1202);
  assert.equal(report.relationTraces[0].leftContext.eventEvidence.length,1202);
 });
+
+test("rejects malformed character impacts before indexing them",()=>{
+ for(const badImpact of [null,{...impact("bad","e1","a","b"),sourceCharacterId:" a "},{...impact("bad","e1","a","b"),parentImpactIds:["x","x"]},{...impact("bad","e1","a","b"),status:"unknown"}]) {
+  const bad={...storyline,characterImpacts:[badImpact]};
+  assert.throws(()=>run({storyline:bad}),/Impacto storyline inválido/u);
+ }
+});
+test("rejects malformed entity pairs and duplicate claim IDs",()=>{
+ const malformed={...relations,comparisons:[{...relations.comparisons[0],entityPair:["a"," a "]}]};
+ assert.throws(()=>run({relationComparison:malformed}),/Comparación de relación mal formada/u);
+ const duplicate={...relations,comparisons:[{...relations.comparisons[0],claimIds:["c1","c1"]}]};
+ assert.throws(()=>run({relationComparison:duplicate}),/Comparación de relación mal formada/u);
+});
+test("rejects invalid event entity IDs and cycle members",()=>{
+ const badEvent={...storyline,events:[{...storyline.events[0],cooccurringEntityIds:["a"," a "]}]};
+ assert.throws(()=>run({storyline:badEvent}),/Evento storyline inválido/u);
+ const badCycle={...cycles,cycles:[{...cycles.cycles[0],entityIds:["a"," a "]}]};
+ assert.throws(()=>run({cycleAudit:badCycle}),/Ciclo de referencias mal formado/u);
+});
+test("rejects evidence excerpts split across Unicode surrogate pairs",()=>{
+ const badEvent={...storyline,events:[{...storyline.events[0],evidence:{...storyline.events[0].evidence,excerpt:"\uDE00",end:1}}]};
+ assert.throws(()=>run({storyline:badEvent}),/Evento storyline inválido/u);
+});

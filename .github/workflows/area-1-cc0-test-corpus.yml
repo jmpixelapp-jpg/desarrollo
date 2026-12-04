@@ -61,14 +61,14 @@ jobs:
         run: npm test --prefix 1
 
       - name: Acquire CC0 text and exercise public RUNTIME-30 API (no training)
-        if: (github.event_name == 'workflow_dispatch' && inputs.acquire_real_cc0_test_corpus) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[live-cc0-test-corpus-30]'))
+        if: false # External text acquisition is not authorized; retain synthetic/local functional tests only.
         env:
           CC0_TEST_OUTPUT: ${{ runner.temp }}/runtime-30-cc0-test-corpus
         run: |
           node 1/scripts/acquire-cc0-test-corpus.mjs --output-dir="$CC0_TEST_OUTPUT" --max-per-language=30 --page-size=250 --delay-ms=150
 
       - name: Publish aggregate metrics to the run summary (never raw text)
-        if: always() && ((github.event_name == 'workflow_dispatch' && inputs.acquire_real_cc0_test_corpus) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[live-cc0-test-corpus-30]')))
+        if: false # No external corpus report is produced because acquisition is disabled.
         env:
           CC0_TEST_OUTPUT: ${{ runner.temp }}/runtime-30-cc0-test-corpus
         run: |

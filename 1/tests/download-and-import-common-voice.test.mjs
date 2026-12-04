@@ -126,10 +126,24 @@ test("reutiliza archivos locales verificados sin pedir API key ni volver a desca
   const root = await mkdtemp(path.join(os.tmpdir(), "mdc-reuse-"));
   const packageDirectory = path.join(root, "common-voice-packages");
   const archiveBytes = "official local archive fixture";
+  const archiveSha256 = createHash("sha256").update(archiveBytes).digest("hex");
   await import("node:fs/promises").then(({ mkdir, writeFile }) =>
-    mkdir(packageDirectory, { recursive: true }).then(() =>
-      writeFile(path.join(packageDirectory, "ta.tar.gz"), archiveBytes)
-    )
+    mkdir(packageDirectory, { recursive: true }).then(async () => {
+      await writeFile(path.join(packageDirectory, "ta.tar.gz"), archiveBytes);
+      await writeFile(
+        path.join(root, "common-voice-download-import-report.json"),
+        JSON.stringify({
+          schemaVersion: "common-voice-v27-authenticated-download-import/1.0.0",
+          languages: [{
+            languageBase: "ta",
+            datasetId: catalog.packages[0].datasetId,
+            sourceFileName: "common-voice-scripted-speech-27-0-tamil.tar.gz",
+            archiveBytesProcessed: Buffer.byteLength(archiveBytes),
+            archiveSha256
+          }]
+        })
+      );
+    })
   );
   try {
     const options = parseOptions(["--output-root=" + root, "--languages=ta", "--reuse-existing"], {});
@@ -160,7 +174,7 @@ test("reutiliza archivos locales verificados sin pedir API key ni volver a desca
     assert.equal(result.totalArchiveBytesProcessed, Buffer.byteLength(archiveBytes));
     assert.equal(result.languages[0].downloadedBytes, 0);
     assert.equal(result.languages[0].reusedExistingArchive, true);
-    assert.equal(result.languages[0].archiveSha256, createHash("sha256").update(archiveBytes).digest("hex"));
+    assert.equal(result.languages[0].archiveSha256, archiveSha256);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

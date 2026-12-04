@@ -1,6 +1,6 @@
 # DATA-159 — referencias lingüísticas externas y desarrollo independiente
 
-**Fecha:** 4 de diciembre de 2026  
+**Fecha:** 3 de diciembre de 2026  
 **Responsable:** Carpeta 2 — DATA-30  
 **Ámbito:** Motor Literario, 30 idiomas y 97 tags  
 **Norma vigente:** [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md)

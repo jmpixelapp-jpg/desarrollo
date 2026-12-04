@@ -70,6 +70,12 @@ export function synthesizeNarrativeCharacterArcs(input: {
     const event = events.get(a.eventId), snapshot = event && snapshots.get(event.evidence.documentId);
     if (!event || !snapshot || event.evidence.revision !== snapshot.revision) throw new RangeError("La anotación apunta a un acontecimiento o revisión ausente.");
     if (!evidenceMatches(a.evidence, snapshot)) throw new RangeError("La evidencia de arco no coincide exactamente con el snapshot.");
+    if (a.evidence.start < event.evidence.start || a.evidence.end > event.evidence.end) {
+      throw new RangeError("La evidencia de arco debe quedar contenida en la evidencia del acontecimiento asociado.");
+    }
+    if (!event.cooccurringEntityIds.includes(a.characterId)) {
+      throw new RangeError("El personaje del arco no está vinculado al acontecimiento mediante el índice de entidades coocurrentes.");
+    }
     const related = a.relatedAnnotationIds ?? [];
     if (!Array.isArray(related) || related.some(x => typeof x !== "string" || !x.trim())) throw new TypeError("relatedAnnotationIds inválido.");
     normalized.push(Object.freeze({ annotationId: a.annotationId, kind: a.kind, eventId: a.eventId, chronologyOrder: a.chronologyOrder,
@@ -105,5 +111,5 @@ export function synthesizeNarrativeCharacterArcs(input: {
   return Object.freeze({ version: NARRATIVE_CHARACTER_ARC_SYNTHESIS_VERSION, projectId, dossiers: Object.freeze(dossiers),
     counts: Object.freeze({ characters: dossiers.length, annotations: entries.length, stateChanges: count("state-change"), decisions: count("decision"), consequences: count("consequence"),
       unresolvedRelations: entries.filter(a=>a.relationStatus!=="linked").length, chronologyConflicts }),
-    limitations: Object.freeze(["Solo se sintetizan cambios, decisiones y consecuencias anotados explícitamente con evidencia textual exacta.", "Una relación declarada no demuestra por sí sola causalidad; la causalidad requiere un vínculo causal independiente y auditado.", "No se infieren motivaciones, emociones, aprendizaje, intención, aceptación ni estados mentales.", "Los IDs de personaje y las líneas temporales deben estar fundamentados externamente; no se fusionan identidades entre documentos.", "Los empates cronológicos, relaciones ausentes y anotaciones ambiguas se conservan para revisión humana."]) });
+    limitations: Object.freeze(["Solo se sintetizan cambios, decisiones y consecuencias anotados explícitamente con evidencia textual exacta.", "Cada anotación debe quedar contenida en la evidencia de su acontecimiento y el personaje debe figurar entre sus entidades coocurrentes; esto acredita anclaje estructural, no rol semántico.", "Una relación declarada no demuestra por sí sola causalidad; la causalidad requiere un vínculo causal independiente y auditado.", "No se infieren motivaciones, emociones, aprendizaje, intención, aceptación ni estados mentales.", "Los IDs de personaje y las líneas temporales deben estar fundamentados externamente; no se fusionan identidades entre documentos.", "Los empates cronológicos, relaciones ausentes y anotaciones ambiguas se conservan para revisión humana."]) });
 }

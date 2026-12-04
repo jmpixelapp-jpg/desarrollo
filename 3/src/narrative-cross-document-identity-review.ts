@@ -38,12 +38,14 @@ function requireId(value: unknown, field: string): asserts value is string {
 function validateEvidence(e: TextEvidence, snapshot: DocumentSnapshot, field: string): void {
  if(!e||e.projectId!==snapshot.projectId||e.documentId!==snapshot.documentId||e.revision!==snapshot.revision||
  !Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||e.end>snapshot.text.length||
- typeof e.excerpt!=="string"||snapshot.text.slice(e.start,e.end)!==e.excerpt) throw new RangeError(field+" no coincide con el texto y revisión del documento.");
+ typeof e.excerpt!=="string") throw new RangeError(field+" no coincide con el texto y revisión del documento.");
  const splitsSurrogatePair=(offset:number)=>offset>0&&offset<snapshot.text.length&&
   snapshot.text.charCodeAt(offset-1)>=0xd800&&snapshot.text.charCodeAt(offset-1)<=0xdbff&&
   snapshot.text.charCodeAt(offset)>=0xdc00&&snapshot.text.charCodeAt(offset)<=0xdfff;
  if(splitsSurrogatePair(e.start)||splitsSurrogatePair(e.end))
   throw new RangeError(field+" divide un par sustituto UTF-16.");
+ if(snapshot.text.slice(e.start,e.end)!==e.excerpt)
+  throw new RangeError(field+" no coincide con el texto y revisión del documento.");
 }
 /** Registra decisiones humanas interdocumentales; nunca crea una fusión de entidades. */
 export function auditNarrativeCrossDocumentIdentityReviews(input: {

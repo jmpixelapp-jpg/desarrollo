@@ -1,3 +1,4 @@
+- [Descarga autenticada de Mozilla Data Collective](scripts/download-and-import-common-voice.mjs): consulta la ficha oficial, usa `MDC_API_KEY` solo desde el entorno, descarga/verifica el archivo CC0 y lo importa privadamente. Requiere clave y aceptación de términos; nunca sube ni imprime la clave/URL firmada.
 ## Permiso permanente del propietario: corpus externo para entrenamiento y pruebas
 
 - [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md): autorización global OWNER-AUTH-EXT-CORPUS-2026-12-02. Incluye adquisición, preparación, entrenamiento, evaluación y pruebas; no autoriza código fuente de terceros.

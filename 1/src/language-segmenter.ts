@@ -11,6 +11,7 @@ import type { LanguageLexiconJsonlEntry } from "./language-lexicon-jsonl.js";
 import {
   analyzeLanguagePunctuation,
   LANGUAGE_PUNCTUATION_POLICIES,
+  LANGUAGE_PUNCTUATION_VARIANT_POLICIES,
   MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS,
   SENTENCE_BOUNDARY_QUOTE_CLOSERS
 } from "./language-punctuation-policy.js";
@@ -993,7 +994,9 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
           return fail("unavailable", "language-policy-unavailable",
             "No se pudo resolver la política del locale declarado.", parsed.granularity, scope.languageTag);
         }
-        const punctuationPolicy = LANGUAGE_PUNCTUATION_POLICIES.find(
+        const punctuationPolicy = LANGUAGE_PUNCTUATION_VARIANT_POLICIES.find(
+          (item) => item.variantTag?.toLowerCase() === scope.languageTag.toLowerCase()
+        ) ?? LANGUAGE_PUNCTUATION_POLICIES.find(
           (item) => item.baseLanguage === resolvedBaseLanguage
         );
         if (!punctuationPolicy) {

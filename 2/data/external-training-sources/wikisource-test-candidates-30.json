@@ -182,8 +182,16 @@
     {
       "baseLanguage": "hi",
       "languageTag": "hi",
-      "status": "pending-source-verification",
-      "reason": "The available Bharatendu-Natakavali transcription is tied to a 1935 scanned edition; its internal Samvat 1937 date does not prove that the digital edition itself is pre-1931. Keep blocked pending exact-edition rights/source verification."
+      "status": "candidate",
+      "sourceEdition": "hi",
+      "pageTitle": "निर्मला/१",
+      "title": "निर्मला — पहला परिच्छेद",
+      "author": "Premchand",
+      "authorDeathYear": 1936,
+      "firstPublicationYear": 1928,
+      "sourceEditionYear": 1928,
+      "authorEvidenceUrl": "https://hi.wikisource.org/wiki/चित्र:निर्मला.djvu",
+      "workEvidenceUrl": "https://hi.wikisource.org/wiki/निर्मला/१"
     },
     {
       "baseLanguage": "bn",

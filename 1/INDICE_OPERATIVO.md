@@ -1,5 +1,8 @@
 # Índice operativo — Carpeta 1
 
+> **ÍNDICE VIGENTE — 2026-12-04:** prevalecen /AGENTS.md, PROJECT_PERMISSIONS.md y la prioridad RUNTIME-30. Este índice conserva entradas históricas de Tatoeba, Common Voice y UD redactadas bajo permisos anteriores. Esas entradas sirven solo como trazabilidad: no autorizan descargas, importación, persistencia, evaluación, holdouts ni entrenamiento. No ejecutar launchers, comandos ni workflows descritos en ellas. El material externo se consulta únicamente como referencia lícita para desarrollo independiente; pruebas y fixtures solo con material original o sintético del proyecto.
+
+
 ## Permiso vigente para fuentes externas
 
 - [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md): material externo únicamente como referencia lícita para desarrollo independiente.
@@ -9,14 +12,14 @@
 
 ## Herramientas externas históricas — no ejecutar para adquisición o entrenamiento
 
-Los lanzadores `ENTRENAR_30_IDIOMAS.bat`, los importadores Tatoeba/Common Voice y el descargador Mozilla Data Collective se conservan como historial/código sujeto a revisión, pero están bloqueados por la autorización vigente. `ADQUIRIR_30_IDIOMAS.bat` está bloqueado junto con los demás descargadores; las pruebas usan fixtures originales/sintéticos y no descargan ni importan texto externo.
+Los lanzadores `ENTRENAR_30_IDIOMAS.bat`, `ADQUIRIR_30_IDIOMAS.bat`, los importadores Tatoeba/Common Voice y el descargador Mozilla Data Collective se conservan únicamente como historial/código bloqueado por la política vigente. No ejecutar ni rehabilitar estos puntos de entrada; las pruebas usan fixtures originales/sintéticos.
 
 
 **Prioridad operativa vigente: RUNTIME-30 (instrucción directa del propietario, 2026-12-03).** Trabajar en procesamiento funcional integrado de los 30 idiomas: entrada real TXT/Markdown, pipeline público, estructura canónica, escritura, segmentación, offsets, resultados y límites. No continuar lotes de contenido salvo que el propietario vuelva a cambiar explícitamente la prioridad. Los corpus externos/entrenamiento y CONTENIDO-30 no aumentan el contador RUNTIME-30.
 
-## Recuperación de adquisición privada — DATA-181
+## DATA-181 — recuperación de adquisición — REGISTRO HISTÓRICO; NO EJECUTAR
 
-Si Tatoeba ya terminó correctamente en tu PC pero el paso UD falló, utiliza [REINTENTAR_UD_30_IDIOMAS.bat](REINTENTAR_UD_30_IDIOMAS.bat). Verifica la adquisición Tatoeba existente y sus hashes antes de reintentar UD; no vuelve a descargar Tatoeba. Guía: [DATA-153 / DATA-181](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md).
+El procedimiento anterior para reutilizar Tatoeba y reintentar UD quedó revocado el 4 de diciembre de 2026. `REINTENTAR_UD_30_IDIOMAS.bat` es un launcher bloqueado que devuelve el código 9. La guía [DATA-153 / DATA-181](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md) se conserva solo como historial; no ejecutar sus instrucciones ni reactivar la adquisición.
 
 ## Corte operativo verificado — 2026-12-03
 
@@ -89,7 +92,7 @@ Corte 2026-12-02: [matriz Tatoeba + Common Voice para los 30 idiomas](docs/EXTER
 
 [Guía del entrenador](docs/CHARACTER_NGRAM_PROFILE_TRAINING.md). Consume únicamente manifiestos privados verificados; genera frecuencias de caracteres hasheadas por idioma. No equivale a LLM ni comprensión narrativa.
 
-## Corpus externo autorizado para entrenamiento
+## Corpus externo — historial de autorizaciones revocadas; no ejecutar ni entrenar
 
 La disponibilidad de Common Voice 27.0 se mantiene separada de la adquisición real; revisar [política](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md) y [auditoría del catálogo](docs/COMMON_VOICE_V27_PACKAGE_CATALOG_AUDIT.md). No contar paquetes listados como descargados/importados/entrenados.
 

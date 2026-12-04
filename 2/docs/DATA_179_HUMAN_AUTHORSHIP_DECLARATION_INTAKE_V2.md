@@ -2,17 +2,17 @@
 
 **Fecha:** 4 de diciembre de 2026  
 **Área:** 2 — DATA-30  
-**Estado de implementación:** código y pruebas añadidos a `main`; validación CI del último commit pendiente de confirmación en el corte documental.
+**Estado:** implementación en `main`; validaciones específicas de Área 2 completadas en CI, con resultado global del workflow condicionado por un fallo externo a Área 2 en Área 3.
 
 ## Problema que se corrige
 
-El intake privado ya recogía creador, obra original, referencias de derechos, privacidad y revisión. No exigía, sin embargo, una declaración estructurada separada para distinguir una obra humana original sin asistencia de IA de un escrito asistido por IA. Esto podía dejar una afirmación implícita sin una etiqueta auditable.
+El intake privado ya recogía creador, obra original, referencias de derechos, privacidad y revisión. No exigía, sin embargo, una declaración estructurada separada para distinguir una obra humana original sin asistencia de IA de un escrito asistido por IA. Además, el preparador, auditor y CLI de ingesta no compartían el mismo identificador de versión/ruta del workspace, lo que rompía la auditoría y la persistencia privada al migrar a v2.
 
-## Cambio de contrato
+## Contrato y workspace v2
 
-El generador `prepare-original-source-intake.mjs` ahora prepara workspace **0.2.0** en `2/.private-source-intake-v2`, que se añade al `.gitignore`. El workspace v1 se conserva: no se migra ni sobrescribe automáticamente.
+El generador `prepare-original-source-intake.mjs` prepara workspace **0.2.0** en `2/.private-source-intake-v2`. El workspace v1 se conserva intacto; no se migra ni sobrescribe automáticamente. La carpeta v2 se incluye en `2/.gitignore`, no se versionan manuscritos ni expedientes.
 
-Cada `resource.template.json` incluye `authorshipDeclaration` con valores vacíos para que el creador complete:
+Cada `resource.template.json` contiene `authorshipDeclaration` con campos iniciales vacíos:
 
 | Campo | Valor exigido |
 |---|---|
@@ -26,9 +26,9 @@ Cada `resource.template.json` incluye `authorshipDeclaration` con valores vacío
 
 La recepción no incluye identificación civil ni datos personales. Las referencias internas sirven para relacionar el expediente dentro del entorno autorizado.
 
-## Comportamiento del auditor
+## Validación y comportamiento
 
-`audit-original-source-intake.mjs` valida la declaración antes de enviar el recurso al importador. La extensión `authorshipDeclaration` se retira del objeto que se entrega al importador principal, para no alterar su contrato de datos.
+`audit-original-source-intake.mjs` usa el mismo workspace predeterminado y exige `schemaVersion=0.2.0`. Valida la declaración antes de enviar el recurso al importador principal, y elimina esa extensión del objeto que se pasa al importador para no cambiar su contrato de corpus.
 
 - Declaración válida: `authorshipDeclarationStatus=creator-declared-not-authenticated`.
 - Declaración ausente o inválida: slot `blocked`, cero documentos ingeridos y estado `invalid-or-missing`.
@@ -36,43 +36,89 @@ La recepción no incluye identificación civil ni datos personales. Las referenc
 - El informe añade `humanAuthorshipDeclarationCount` y `humanAuthorshipDeclarationAssurance`.
 - `humanAuthorshipAuthenticated` permanece siempre `false`; también permanecen `productIntakeEligible=false`, `gateEffect=none` e interpretación bloqueada.
 
-La declaración firmada después y la revisión humana son etapas diferentes. La firma Ed25519 pendiente no se suplanta ni se genera automáticamente.
+La declaración es una afirmación del creador, no prueba autenticada. La revisión humana, adjudicación y firma Ed25519 son etapas posteriores e independientes.
+
+## Puente de ingesta privada
+
+`ingest-source-corpus-jsonl.mjs` se actualizó para que el camino persistente use el workspace 0.2.0:
+
+- El manifiesto puede incluir `resource.authorshipDeclaration`; el análisis ordinario sin persistencia no se ve obligado a clasificar sus recursos como humanos.
+- Al ejecutar `--store-private-intake`, la declaración es obligatoria y se valida antes de almacenar cualquier archivo.
+- El recurso guardado incluye la declaración, y el preflight vuelve a comprobarla.
+- Sin declaración válida, la recepción privada falla antes de escribir `documents.jsonl` o `resource.json`.
+- El workspace predeterminado del CLI y de la cola de adquisición es `2/.private-source-intake-v2`.
+- El workflow `area-2-3-integration.yml` prepara, audita y referencia `2/.private-source-intake-v2`.
+
+Esto mantiene separadas las tareas de análisis de datos de proyecto y el circuito de recepción humana. El importador general no convierte por sí solo un texto asistido por IA en un original humano.
 
 ## Pruebas incorporadas
 
-`original-source-intake-workspace.test.mjs` ahora cubre:
+`original-source-intake-workspace.test.mjs` cubre:
 
-1. La plantilla v2 expone los siete campos de declaración como vacíos y el plan señala la versión 0.2.0.
+1. La plantilla v2 expone los siete campos de declaración vacíos y el plan señala la versión 0.2.0.
 2. Un original con declaración completa se procesa estructuralmente, pero sigue pendiente de revisión; el informe no expone texto, IDs internos ni la referencia de declaración.
 3. La ausencia de declaración bloquea el slot sin ingerir documentos.
 4. Una declaración que marca asistencia de IA bloquea el slot.
 
-También se actualiza la versión del informe de preflight a 1.0.0. El conjunto de fixtures de prueba es texto sintético escrito para las pruebas, no una obra externa ni corpus humano certificado.
+`ingest-source-corpus-jsonl-cli.test.mjs` cubre también:
+
+1. El almacenamiento privado rechaza un manifiesto sin declaración.
+2. Una declaración completa permite persistir el JSONL y el recurso en el slot privado, manteniendo la revisión pendiente.
+3. La declaración almacenada conserva los valores `human-original`, `humanAuthored=true` y `aiAssistance=none`.
+
+El informe de preflight se versiona como 1.0.0. Los fixtures usados por estas pruebas son sintéticos y escritos para pruebas; no son obras de terceros ni corpus humano certificado.
 
 ## Archivos modificados
 
 - `2/scripts/prepare-original-source-intake.mjs`
 - `2/scripts/audit-original-source-intake.mjs`
+- `2/scripts/ingest-source-corpus-jsonl.mjs`
+- `2/scripts/report-human-acquisition-queue.mjs`
 - `2/tests/original-source-intake-workspace.test.mjs`
+- `2/tests/ingest-source-corpus-jsonl-cli.test.mjs`
 - `2/.gitignore`
+- `.github/workflows/area-2-3-integration.yml`
 
-## Validación y límites
+## Validación CI y resultados observados
 
-Commits de implementación:
+En el workflow Área 2–3 [run 47448574069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47448574069), con commit de ejecución `26174975427987cbafab680ae04f99708caebd73`, se registraron los siguientes resultados específicos de Área 2:
+
+| Comprobación | Resultado |
+|---|---:|
+| Type-check + build de Área 2 | success |
+| Preparación del workspace 30 idiomas / 97 tags / 194 slots | success |
+| Auditoría de disponibilidad e integridad del intake | success, estado esperado `empty` |
+| Auditoría de calidad del corpus original escrito | success |
+| Suite completa de Área 2 | **1.239 passed / 0 failed** |
+| Auditoría del corpus original asistido por IA 30/97 | success |
+
+El informe de preflight informó `receivedSlotCount=0`, `notReceivedSlotCount=194`, `structurallyCompleteSlotCount=0` y `blockedSlotCount=0`; por tanto, el estado `empty` con código 3 es el resultado esperado de un espacio recién preparado, no una falsa cobertura ni un bloqueo de integridad.
+
+**Límite del resultado global:** el job fue cancelado por la concurrencia de commits posteriores. En el mismo workflow falló el type-check/build de Área 3 y se omitieron los pasos posteriores de esa área. Por eso no se afirma que la integración Área 2–3 completa haya terminado success. Las comprobaciones de Área 2 enumeradas arriba sí aparecen completadas con success en el log del job.
+
+## Commits de implementación relevantes
+
 - `6eb6e53bca36cfbfeb51a51245fc058272569a90` — workspace v2 y plantilla de declaración.
 - `6de2821815296505b3adf6c76697a705aecb04d1` — validación de declaración en el preflight.
 - `e31b90dded77989bb13800db4b2e4a9dc590b99b` — pruebas positivas y negativas.
-- `b738b7424b4851a88545c3cfed4f4dc1b605847a` — comprobaciones de plantilla y versión.
+- `b738b7424b4851a88545c3cfed4f4dc1b605847a` — pruebas de plantilla y versión.
 - `a910c57b5e27ddccb9b4cca0da61649ec9a3d827` — exclusión del workspace v2 de Git.
-- `811e3ef74a8c74d391bad2405d1837ecaeaa3bc5` — asegura que el estado de declaración ausente se informe como `none`.
+- `811e3ef74a8c74d391bad2405d1837ecaeaa3bc5` — estado de declaración ausente.
+- `e9e85f2b99fc7712da4affac2a56bbe12b38167f` — auditor predeterminado alineado con v2.
+- `f10d247af2c63163299550e50d5c79e12be43aff` — importador CLI alineado con v2 y validación obligatoria al persistir.
+- `e189985475d20df99297fb6e36ac7623fac3494c` — pruebas CLI de declaración obligatoria y persistencia.
+- `4f8aac2de187ca65a3defcafe4bf6e6987eb0ffe` — cola de adquisición alineada con v2.
+- `80cc9af10a44a503b642071d48ed9282432cadbb` — pipeline de integración alineado con workspace v2.
+- `26174975427987cbafab680ae04f99708caebd73` — ruta CI con staging bajo `2/`.
 
-Los workflows de integración detectados al registrar el cambio estaban pendientes/en ejecución o fueron cancelados por commits consecutivos; no se atribuye todavía un resultado PASS a DATA-179. La prueba definitiva debe ejecutarse sobre el commit consolidado de código y quedar registrada con su SHA y estado real.
+## Límites de aceptación y próximos pasos
 
-El código no demuestra que un escrito sea realmente humano por sí solo. La declaración del creador es un dato reclamado; la autenticación requiere el proceso humano y criptográfico independiente. Tampoco se ha recibido ni certificado aquí un corpus humano de 30 idiomas / 97 tags.
+El código no demuestra por sí solo que un escrito sea realmente humano; la declaración es una afirmación del creador. Tampoco se ha recibido ni certificado aquí un corpus humano de 30 idiomas / 97 tags. El contenido original asistido por IA sigue en un inventario distinto y no se cuenta como material humano.
 
-## Siguientes pasos
+Próximos pasos priorizados:
 
-1. Confirmar CI sobre el commit consolidado y corregir cualquier regresión.
-2. Añadir una regresión que compruebe que el preflight no filtra referencias de autoría en el informe agregado.
-3. Recibir un primer expediente humano interno en staging; validar el circuito completo sin promoverlo.
-4. Diseñar una adjudicación de autoría y consentimiento con revisores independientes, manteniendo las claves privadas fuera del repositorio.
+1. Mantener el intake v2 y recibir contribuciones originales humanas internas, por idioma, tag y familia.
+2. Auditar cada tanda y resolver procedencia, derechos, privacidad, duplicación, Unicode y mínimos documentales.
+3. Obtener dos revisiones independientes, evidencia de adjudicación y firmas Ed25519 verificables.
+4. Acreditar cobertura y calidad pertinente para 30 idiomas / 97 tags antes de modificar G-DATA-30 o G-EXTRACT-30.
+5. Mantener COMPRENSIÓN-30 bloqueado hasta completar la fase de adquisición/preparación y sus puertas.

@@ -89,6 +89,19 @@ El adaptador limita a 97 los tags/paquetes por documento, a 256 los assets por p
 - Los ocho casos de este adaptador se ejecutan dentro de la suite completa de Área 1: carga exacta aprobada, documento mixto con variante sin paquete, estado pending, duplicados, tag no declarado, entrada manual, tag no catalogado y presupuesto agregado de bytes.
 - No se activaron los paquetes reales pendientes ni se incorporaron corpus de terceros. La suite de muestras originales mantiene revisiones nativas pendientes.
 
+## Regresión de no fuga sobre los 30 paquetes propios reales
+
+La suite `tests/own-language-lexicon-real-packages.test.mjs` recorre los 30 manifiestos registrados y, además de comprobar integridad y estructura de sus recursos léxicos, ejecuta el adaptador RUNTIME-30 una vez por idioma base.
+
+Para esa ejecución usa únicamente un texto sintético del proyecto y el manifiesto real correspondiente. Suministra `assets: []` deliberadamente: los recursos actuales siguen con revisión pendiente y el cargador debe detenerse por esa condición antes de solicitar bytes. La prueba exige, para cada uno de los 30 idiomas:
+
+- documento procesado con reconstrucción exacta;
+- una sola variante declarada y un paquete suministrado para el tag exacto;
+- estado de paquete `pending`, con cero paquetes y cero entradas cargadas;
+- cobertura por variante con `entryCount: 0` y resultado general `partial`.
+
+Esta regresión comprueba el límite entre los borradores almacenados y el motor ejecutable; **no aprueba los paquetes, no valida calidad nativa/gold y no demuestra que los 30 léxicos estén activos**. Se ejecuta dentro de la suite de pruebas propias de Área 1. Commit de incorporación: `d6548ef4669f8e8f39e90087057f9d5045ecb7cb`.
+
 ## Estados públicos
 
 | Estado | Significado | Acción del llamador |

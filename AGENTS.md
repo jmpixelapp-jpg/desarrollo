@@ -1,10 +1,10 @@
-# Mandatory project-owner instruction: external copyrighted material
+# Mandatory project-owner instruction: external material reference-only, with DATA-162 test exception
 
 # Política vigente de derechos de autor, referencias externas y desarrollo independiente
 
 **ID:** OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03  
-**Estado:** vigente; prevalece sobre toda autorización, nota, script, registro o documentación anterior que la contradiga.  
-**Instrucción del propietario:** utilizar material de terceros protegido por derechos de autor únicamente como material de referencia para desarrollar nuestro propio trabajo original e independiente.
+**Estado:** vigente como regla general; la autorización específica posterior DATA-162 prevalece solo para las pruebas descritas en esa ficha.  
+**Instrucción general del propietario:** utilizar materiales de terceros como referencia para desarrollo independiente, salvo los escritos expresamente autorizados por DATA-162 para pruebas privadas DATA-30 y validación COMPRENSIÓN-30.
 
 ## Guía operativa DATA-30
 

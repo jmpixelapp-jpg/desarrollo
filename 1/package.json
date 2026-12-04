@@ -178,7 +178,10 @@
     "verify:common-voice-archive-batch": "node scripts/external-corpus-policy-block.mjs --operation=verify:common-voice-archive-batch",
     "download:import:common-voice": "node scripts/external-corpus-policy-block.mjs --operation=download:import:common-voice",
     "verify:common-voice-mdc-download": "node scripts/external-corpus-policy-block.mjs --operation=verify:common-voice-mdc-download",
-    "verify:reference-only-policy": "npm run build && node --test tests/external-corpus-policy-hard-stop.test.mjs tests/project-external-corpus-authorization.test.mjs"
+    "verify:reference-only-policy": "npm run build && node --test tests/external-corpus-policy-hard-stop.test.mjs tests/project-external-corpus-authorization.test.mjs",
+    "create:lexicon-review-kit": "npm run build && node scripts/lexicon-review-intake.mjs --create-template",
+    "audit:lexicon-reviews": "npm run build && node scripts/lexicon-review-intake.mjs --audit",
+    "verify:lexicon-review-intake": "npm run build && node --test tests/lexicon-review-intake.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

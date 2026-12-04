@@ -41,7 +41,7 @@ function fixtureReport() {
         language: "zh", documents: 20, trainDocuments: 10, holdoutDocuments: 10, partialDocuments: 0,
         eligibleCandidateCount: 1, candidates: [evidence("圖書館")],
         eligibleWholeWordCandidateCount: 2, wholeWordCandidates: [
-          evidence("圖書館", 5, 10, 3, 4), evidence("保存", 6, 12, 2, 2)
+          evidence("圖書館", 5, 10, 3, 4), evidence("保存", 5, 10, 2, 2)
         ]
       },
       {

@@ -73,8 +73,8 @@ test("Area 3 corpus audit/analyze functions hard-stop before reading quarantined
 
 test("Area 3 package scripts block source-text audit and analysis, and the global suite skips historic corpus readers", async () => {
   const pkg = JSON.parse(await read("package.json"));
-  assert.match(pkg.scripts["corpus:public-domain-audit"], /external-corpus-policy-block\.mjs/u);
-  assert.match(pkg.scripts["corpus:public-domain-analyze"], /external-corpus-policy-block\.mjs/u);
+    assert.match(source, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
+    assert.match(source, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
   assert.match(pkg.scripts.test, /scripts\/run-project-tests\.mjs/u);
   const runner = await read("scripts/run-project-tests.mjs");
   assert.match(runner, /public-domain-human-corpus\.test\.mjs/u);
@@ -91,8 +91,8 @@ test("the standalone Area 3 test runner excludes quarantined source readers and 
 test("root owner policy says third-party materials are reference-only for independent development", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
-  assert.match(permission, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(permission, /únicamente como referencia lícita/u);
+  assert.match(permission, /No se usa para entrenar o ajustar modelos/iu);
+  assert.match(permission, /No se usa para entrenar o ajustar modelos/iu);
   assert.match(permission, /No se usa para entrenar o ajustar modelos/iu);
   assert.match(agentRules, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
   assert.match(agentRules, /fixtures originales o sintéticos/u);

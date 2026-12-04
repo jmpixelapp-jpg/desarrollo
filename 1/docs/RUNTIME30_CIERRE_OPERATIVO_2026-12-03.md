@@ -82,3 +82,34 @@ El workflow Windows [47255434451](https://github.com/jmpixelapp-jpg/desarrollo/a
 ## DATA-182 — comprobación local de Tatoeba sin mutación
 
 Se añadió `1/VERIFICAR_TATOEBA_30.bat` para comprobar una adquisición existente sin descargar, reentrenar ni modificar corpus. Ejecuta `--reuse-existing-tatoeba --preflight-reuse-only` sobre la carpeta privada elegida y requiere 30/30, auditoría, manifiesto, conteos y SHA-256 íntegros. La prueba de CI usa npm simulado; solo acredita el forwarding del iniciador. La persistencia real y el resultado `reuse-preflight-passed` requieren ejecución en el PC propietario.
+
+
+## Revalidación completa y DATA-182 — 2026-12-04 UTC
+
+### Área 1 / RUNTIME-30
+
+Workflow [47255923270](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47255923270), commit `f9b78f0deb6dc30edce5b06f7969a1b0e88d8c06`: **success**. Pasaron type-check/build, la suite completa de Área 1 (**2.212 pruebas, 2.212 pass, 0 fail**), auditoría de paquetes propios, muestras originales y preflight de consultas. Las matrices Node.js 26 terminaron en `success` para Windows, macOS y Ubuntu.
+
+El paso de adquisición live quedó omitido en este workflow; no se usó para afirmar descarga ni persistencia. La adquisición Tatoeba temporal previamente reportada en DATA-138 sigue separada de esta ejecución.
+
+### Integración real de Áreas 1–3
+
+En el job de [Cross-area contract integration 47255926271](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47255926271), todos los 19 pasos reportados terminaron `success`, incluidos:
+
+- Área 1: **2.212/2.212**.
+- Área 2: **1.255/1.255**.
+- Área 3: **2.564/2.564**.
+- Integración real entre áreas: **23/23**.
+- Auditoría de corpus QA original: 30 idiomas / 97 variantes.
+
+**Caveat de CI:** GitHub informó el estado global del workflow como `cancelled` aunque el job y sus pasos finalizaron con conclusión `success`. Por rigor, esta evidencia se describe por resultados de cada paso y no se etiqueta el workflow entero como `success`. La integración cruzada previa [47254553743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47254553743) sí había terminado con conclusión global `success`.
+
+### DATA-182 — verificador local de Tatoeba
+
+Workflow Windows [47256007790](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47256007790), commit `df8586c5169d1c5377d00db66985c228db70889c`: **success, 15/15 pasos**. Se comprobaron los tres accesos de un clic: adquisición inicial, reintento UD con preflight de Tatoeba y verificación de Tatoeba solo lectura. También pasaron las protecciones de rutas privadas, rechazo del repositorio como OutputRoot y detención de Common Voice cuando falla el preflight.
+
+En particular, `VERIFICAR_TATOEBA_30.bat` transmite `--reuse-existing-tatoeba --preflight-reuse-only`, el parámetro OutputRoot completo y no solicita adquisición, entrenamiento, overwrite ni resume. La prueba reemplazó npm por un stub; por tanto, valida el forwarding y el contrato de solo lectura, **no** que exista un corpus privado en el PC.
+
+### Estado de aceptación
+
+La ejecución técnica Node.js 26 para los 30 idiomas y 97 tags catalogados está verificada. Siguen sin acreditarse: corpus persistido en el PC del propietario, revisión humana nativa, recursos gold y segmentación léxica aprobada para zh/ja/th/vi. No se promueven los borradores ni los perfiles UD hash-only a recursos funcionales aprobados.

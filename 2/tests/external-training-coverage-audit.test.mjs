@@ -48,10 +48,10 @@ function createWikisourceRecord({datasetVersion,languageTag,sourceRecordId,pageI
   };
 }
 
-async function writeWikisourcePreparedCorpus(privateRoot,records,datasetVersion="2026-12-04"){
-  const preparedPath=resolve(privateRoot,"wikimedia-wikisource",datasetVersion,"prepared-training.jsonl");
-  await mkdir(dirname(preparedPath),{recursive:true});
-  await writeFile(preparedPath,records.map(record=>JSON.stringify(record)).join("\\n")+"\\n","utf8");
+async function writeWikisourcePreparedCorpus(privateRoot, records, datasetVersion = "2026-12-04") {
+  const preparedPath = resolve(privateRoot, "wikimedia-wikisource", datasetVersion, "prepared-training.jsonl");
+  await mkdir(dirname(preparedPath), { recursive: true });
+  await writeFile(preparedPath, records.map(record => JSON.stringify(record)).join("\n") + "\n", "utf8");
   return preparedPath;
 }
 
@@ -207,7 +207,7 @@ test("mide la brecha Tatoeba, Common Voice y Common Corpus para catálogo 30/97"
   assert.equal(report.sources.some(item => item.datasetId === "mc4-multilingual-c4"), false);
   assert.equal(report.combinedCoverage.missingBaseLanguages.includes("el"), true);
   assert.equal(report.combinedCoverage.missingTargetTags.length, 77);
-  assert.equal(report.summary.approvedExternalSources, 3);
+  assert.equal(report.summary.approvedExternalSources, 4);
   assert.equal(report.summary.all97TargetTagExternalCoverage, false);
   assert.equal(report.summary.all30LanguageExternalCoverage, false);
   assert.equal(report.summary.readinessStatus, "incomplete");

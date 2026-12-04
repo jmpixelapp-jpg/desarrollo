@@ -463,3 +463,22 @@ El auditor privado ahora divide textos extensos con `Intl.Segmenter` en límites
 CI de extremo a extremo [47307579219](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47307579219) **success**. La muestra española de *Tomóchic* se observó íntegramente: 387.660 puntos / 387.660 unidades, 2 tramos, 1 frontera, 1 documento completo técnicamente, 0 parciales y 0 omisiones. Conteos por escritura: 305.652 latinos, 7 árabes, 3 hebreos, 1 tailandés y 81.997 comunes. Warning count 54; por capa: grafemas 6, índices 0, números 8, puntuación 6, citas 8, RTL 0, estructura 8, superficie 10, unidades 8. `languageFit=mixed` persiste y exige revisión humana competente; OCR está marcado como ruidoso, sin calidad gold/native.
 
 El informe concilia todos los puntos del texto y mantiene una sola fila documental; no publica texto ni spans. Se eliminaron los workspaces privados temporales. El tag contabilizado sigue siendo español base `es`, no se acredita `es-MX`. No se alteran gates: G-DATA-30=0/30, G-EXTRACT-30=0/30; COMPRENSIÓN-30 continúa bloqueada.
+
+
+## DATA-170 — adquisición privada ampliada a cuatro idiomas base (4 de diciembre de 2026)
+
+El workflow [47308674943](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47308674943) terminó **success**: instalación, build de Área 2, las pruebas unitarias de los tres adaptadores, cuatro adquisiciones reales, cuatro auditorías agregadas, publicación de resultados y limpieza de los workspaces privados.
+
+Se verificaron por separado cuatro obras humanas y sus derechos:
+- ta: obra CC0 de Tamil Wikisource, 90.253 puntos, 90.253 unidades; SHA-256 y evidencia CC0 verificados; 1 documento completo, 33 advertencias, 0 omisiones; languageFit=mixed.
+- es: Tomóchic (1893), edición 1911, con el prólogo de José Ferrel revisado como contribución separada; 387.660 puntos/unidades; SHA-256 y CC0 verificados; 1 documento completo tras segmentación grapheme-safe en 2 tramos; 54 advertencias, 0 omisiones; languageFit=mixed.
+- en: Leaves of Grass, primera edición de 1855; 169.137 puntos/unidades; SHA-256 y CC0 verificados; 1 documento completo; 26 advertencias, 0 omisiones; languageFit=consistent.
+- fr: Candide, edición Beuchot 1829, con sus notas/editorial revisadas separadamente; 198.439 puntos/unidades; SHA-256 y CC0 verificados; 1 documento completo; 27 advertencias, 0 omisiones; languageFit=consistent.
+
+Los resultados de script-count y advertencias por capa están detallados en DATA-170 de docs/DATA_163_OWNER_AUTHORIZED_PD_CC0_HUMAN_TEST_CORPUS.md. En español se mantienen 7 caracteres árabes, 3 hebreos y 1 tailandés; requiere revisión de contexto/OCR. Tamil y español no alcanzaron estado consistent. Ningún resultado es gold o aprobación de hablante nativo.
+
+La clasificación de idioma de origen se limita a los tags base ta, es, en y fr. Los locales de origen es-MX, en-US y fr-FR no acreditan los tags regionales correspondientes del catálogo de Área 2.
+
+**Importante:** las cuatro obras se auditaron en cuatro workspaces privados independientes. El workflow demuestra cuatro recorridos exitosos de adquisición, no una integración persistente en un único corpus 4/30. Los contenidos fueron eliminados de los runners y no se incorporaron al repo, a DATA-30, entrenamiento, gold, runtime o producto.
+
+G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.

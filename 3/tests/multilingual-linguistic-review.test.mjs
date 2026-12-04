@@ -127,3 +127,19 @@ test("acepta revisiones con fecha UTC válida en día bisiesto",()=>{
  const result=assessMultilingualLinguisticReviews(pair().map(row=>({...row,reviewedAt:"2024-02-29T13:00:00Z"})));
  assert.equal(result.status,"two-reviewer-agreement-awaiting-admission");
 });
+
+
+test("rechaza campos privados o no declarados en registros de revisión", () => {
+  for (const extra of [
+    { reviewerEmail: "private@example.invalid" },
+    { responseText: "texto privado fuera del contrato" }
+  ]) {
+    const reviews = pair();
+    reviews[0] = { ...reviews[0], ...extra };
+    const result = assessMultilingualLinguisticReviews(reviews);
+    assert.equal(result.status, "blocked");
+    assert.ok(result.reasons.includes("invalid-review-record"));
+    assert.equal(JSON.stringify(result).includes("private@example"), false);
+    assert.equal(JSON.stringify(result).includes("texto privado"), false);
+  }
+});

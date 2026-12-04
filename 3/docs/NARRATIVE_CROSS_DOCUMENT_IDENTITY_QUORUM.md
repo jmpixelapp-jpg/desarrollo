@@ -64,3 +64,7 @@ El éxito de estas pruebas demuestra el contrato técnico; no sustituye la auten
 ## Inmutabilidad del resultado
 
 El auditor copia y congela las evidencias textuales y también las colecciones de decisiones del consenso. Las mutaciones posteriores del objeto de entrada no reescriben el informe, y los consumidores no pueden insertar, quitar o alterar decisiones mediante mutación ordinaria. Esta garantía protege la integridad de la instantánea en memoria; no autentica revisores ni valida la calidad editorial de sus decisiones.
+
+## Presupuesto compartido de decisiones
+
+Tanto el auditor de decisiones individuales como el agregador de consenso rechazan lotes superiores a 10.000 decisiones antes de recorrerlos o construir mapas y evidencias. El mismo límite evita que la API de auditoría simple quede expuesta a un volumen sin presupuesto mientras el agregador sí está limitado. La prueba cubre ambos puntos de entrada.

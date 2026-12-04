@@ -186,3 +186,6 @@ El tokenizador propio conserva el U+200C (ZERO WIDTH NON-JOINER) como conector o
 El segmentador de palabras resuelve ahora primero una política numérica candidata exacta para el tag regional declarado y solo hereda la política base cuando no existe override. Esto alinea la tokenización de números con el analizador de puntuación para de-CH, de-AT, es-419, fr-CA, it-CH y pt-PT; no modifica el texto fuente ni altera offsets UTF-16.
 
 La regresión integrada recorre los 67 tags regionales catalogados y exige que el número construido con los separadores seleccionados se conserve como una sola unidad number, con texto y rango exactos. Son reglas candidatas del proyecto, no una certificación lingüística de todas las variantes.
+
+
+**CI de la corrección regional:** Área 1 #47290501465 `success` (matriz Node.js 26 en Ubuntu, Windows y macOS, build y suite de runtime). Guard de referencia-only #47290501464 `success`; el workflow de entrenamiento externo #47290501462 quedó `skipped`. La integración transversal posterior sigue en ejecución y se reportará por separado.

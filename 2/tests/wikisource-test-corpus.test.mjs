@@ -446,15 +446,13 @@ test("DATA-166 uses shorter documented replacements for the four timeout languag
   }
 });
 
-test("DATA-166 outcome diagnostics end each language record with a real newline", async () => {
+test("DATA-166 emits only structured per-language outcome diagnostics", async () => {
   const { readFile } = await import("node:fs/promises");
   const { dirname, resolve } = await import("node:path");
   const { fileURLToPath } = await import("node:url");
   const source = await readFile(resolve(dirname(fileURLToPath(import.meta.url)), "../scripts/prepare-wikisource-test-corpus.mjs"), "utf8");
-  const lines = source.split("\\n").filter(line => line.includes("DATA-166_OUTCOME"));
-  assert.equal(lines.length, 3);
-  for (const line of lines) {
-    assert.ok(line.endsWith(String.raw`"\n");`));
-    assert.equal(line.endsWith(String.raw`"\\n");`), false);
-  }
-});
+  const count = [...source.matchAll(/process\\.stdout\\.write\\("DATA-166_OUTCOME "/gu)].length;
+  assert.equal(count, 3, "the two pending/block paths and one terminal outcome path must emit a diagnostic");
+  assert.equal([...source.matchAll(/JSON\\.stringify\\(outcomes\\.at\\(-1\\)\\)/gu)].length, 3);
+  assert.doesNotMatch(source, /DATA-166_OUTCOME[^\\n]*\\.text(?:Sha256)?/u);
+});;

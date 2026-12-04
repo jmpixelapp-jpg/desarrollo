@@ -1648,3 +1648,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Área 2→3: **SUCCESS**, workflow [47260216358](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47260216358), Área 2 **1.262/1.262**, Área 3 **2.580/2.580**, integración **16/16**.
 - Integración transversal 1→2→3: no aprobada; la ejecución [47260216273](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47260216273) quedó cancelada. No inferir éxito transversal a partir de la compilación individual ni de la integración 2→3.
 - **Gold humano validado: 0.** Las fuentes son humanas; las anotaciones aún no tienen doble revisión independiente ni adjudicación. Los conteos del motor son candidatos, no aciertos.
+
+
+## 2026-12-03 — autorización permanente de adquisición pública documentada
+
+- Se registró la autorización expresa del usuario para buscar y adquirir proactivamente por Internet textos humanos de dominio público/CC0 para desarrollo y evaluación interna, sin volver a pedir permiso por cada fuente o idioma.
+- Documento vinculante de trabajo: `3/corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md`; referencia también incorporada en README y `manifest.json`.
+- Condiciones: verificar por separado obra y transcripción/edición; conservar licencia, procedencia y SHA-256; excluir derechos inciertos, CC BY-SA y traducciones protegidas; no redistribuir externamente ni usar para entrenamiento; separar fuentes, sintéticos, anotaciones y gold.
+- Nuevos candidatos localizados para completar idiomas: RoDraCor (rumano, CC0 explícito en corpus.xml y TEI) y el dataset Archive of Danish Literature (danés, Public Domain Mark 1.0, descarga institucional). Gapura/Leiden Libraries presenta registros indonesios con CC0, pero se debe verificar texto digital y variedad antes de incorporarlos.
+- Los candidatos no se cuentan como incorporados hasta completar descarga, verificación de texto/licencia y auditoría del Área 3.

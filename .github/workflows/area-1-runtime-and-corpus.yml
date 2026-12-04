@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "1/src/**"
+      - "1/src/language-document-runtime.ts"
       - "1/tests/**"
       - "1/scripts/**"
       - "1/data/**"
@@ -32,6 +33,7 @@ on:
 permissions:
   contents: read
 
+# Runtime entry-point edits and the UD acquisition protocol must both trigger this workflow.
 # Tatoeba live acquisition is serialized per ref. Each UD run uses its own commit-scoped group
 # and isolated RUNNER_TEMP directory so stale queued UD runs cannot block the current validation.
 # Ordinary validation runs are coalesced per ref.

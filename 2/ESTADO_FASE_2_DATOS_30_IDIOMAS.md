@@ -1,3 +1,21 @@
+## DATA-175 — sueco registrado con evidencia de imprenta; adquisición pendiente (4 de diciembre de 2026)
+
+**Rama:** `data163-multiscript-bn-pl-20261204` · **PR:** #343 abierta, sin fusionar.
+
+- Nuevo registro `sv-bannlyst-1918-pd-cc0`, novela sueca de Selma Lagerlöf, primera edición Albert Bonniers, Stockholm, 1918. La autora murió en 1940; el plazo BR expiró al finalizar 2010. Litteraturbanken identifica la edición de 1918, su e-text propia CC0 y ausencia de restricciones conocidas. [DATA-175](docs/DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md).
+- La ficha upstream no tiene `source_note`/`year_note`; en su lugar se exige la presencia de dos frases exactas del imprint dentro del archivo fijado. DATA-163 comprueba esas frases antes de la extracción. No relaja el gate de derechos ni de procedencia.
+- Se amplía el adaptador con `sourceTextIncludes`, fixtures sintéticos, test positivo/negativo y workflow sueco con workspace efímero separado y cleanup. Build/tests/adquisición de esta versión están pendientes.
+- Cobertura ejecutada más reciente: 11/30 bases y 11/97 tags; no sumar sueco hasta que CI lo adquiera y termine cleanup.
+- Sin admisión en DATA-30, entrenamiento, producto, runtime, gold ni distribución. Gates sin cambios.
+
+### Próximos pasos
+1. Ejecutar build y suite DATA-163 (33 tests previstos).
+2. Comprobar adquisicion de sueco, SHA-256, dos frases del imprint, estructura, warnings y limpieza.
+3. Revisar lingüísticamente ta/es/bn/pt/uk y la calidad de los otros idiomas adquiridos.
+4. Seguir con de/nl/el/he y localizar id/ro/da en fuentes independientes.
+
+---
+
 ## DATA-174 — noruego adquirido; DATA-163 alcanza once bases de prueba (4 de diciembre de 2026)
 
 **Rama:** `data163-multiscript-bn-pl-20261204` · **PR:** #343 abierta, sin fusionar.

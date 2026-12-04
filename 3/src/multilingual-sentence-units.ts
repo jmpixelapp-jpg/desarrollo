@@ -39,6 +39,7 @@ export function segmentMultilingualSentenceUnits(snapshot:DocumentSnapshot):Mult
  const text=snapshot.text,units:MultilingualSentenceUnit[]=[];
  let cursor=0,ordinal=0,terminalCount=0,lineCount=0,endCount=0;
  const quoteStack:string[]=[];
+ let inSymmetricDoubleQuote=false;
  const emit=(rawStart:number,rawEnd:number,boundaryStart:number,boundaryEnd:number,kind:MultilingualSentenceUnit["boundaryKind"])=>{
   let start=rawStart,end=rawEnd;
   while(start<end&&/\s/u.test(text[start]!))start++;

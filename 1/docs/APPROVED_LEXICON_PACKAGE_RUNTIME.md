@@ -102,6 +102,12 @@ Para esa ejecución usa únicamente un texto sintético del proyecto y el manifi
 
 Esta regresión comprueba el límite entre los borradores almacenados y el motor ejecutable; **no aprueba los paquetes, no valida calidad nativa/gold y no demuestra que los 30 léxicos estén activos**. Se ejecuta dentro de la suite de pruebas propias de Área 1. Commit de incorporación: `d6548ef4669f8e8f39e90087057f9d5045ecb7cb`.
 
+## Benchmark de coste del adaptador
+
+El comando `npm run bench` incluye `bench/language-document-lexicon-package-runtime-benchmark.mjs`. El benchmark compara la ejecución documental directa con el recorrido completo del adaptador, usando un paquete alemán sintético con aprobación de prueba, sin usar recursos de producción ni contenido de terceros. Corre tres tamaños (aprox. 2 KiB, 16 KiB y 64 KiB), siete iteraciones, y reporta medianas, p95 y relación de sobrecoste.
+
+Línea base CI (Node.js 22.23.5, Linux): medianas directas/adaptador de 18,628/36,986 ms, 97,140/217,993 ms y 414,041/919,435 ms. El adaptador quedó entre 1,985× y 2,244× el runtime directo en esta ejecución. La medición confirma que el preflight actual ejecuta demasiado trabajo duplicado; la siguiente mejora debe descubrir locales de forma ligera, preservando la validación exacta de bloques y el paso final con entradas aprobadas. Las cifras son de referencia, no un SLA ni una aprobación lingüística.
+
 ## Estados públicos
 
 | Estado | Significado | Acción del llamador |

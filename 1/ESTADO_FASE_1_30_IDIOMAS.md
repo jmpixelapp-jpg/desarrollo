@@ -5,6 +5,37 @@
 **Runtime documental:** `0.6.18` · **Segmentador:** `0.4.12` / schema `1.1.0` · **Adaptador canónico:** `0.2.7` / schema `1.1.0` · **Lote documental:** schema `1.2.0` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
 
 
+## RUNTIME-30 — benchmark de coste del adaptador de paquetes léxicos (2026-12-04)
+
+**Implementación:** `1/bench/language-document-lexicon-package-runtime-benchmark.mjs`; `1/package.json` añade este benchmark a `npm run bench`. Commits de implementación: `e0ca2a1` (benchmark), `97f3779` (integración con npm bench), `d860a7c` (conteo de entradas por locale exacto) y `ac8f7fb` (marca de autoría sintética válida para el esquema).
+
+### Método y resultados medidos
+
+- Solo contenido sintético original del proyecto; fixture léxica alemana aprobada con 16 entradas para el tag exacto `de-DE`; sin corpus externo, red, ni persistencia de texto.
+- Entorno de CI: Node.js `v22.23.5`, Linux; 7 iteraciones por tamaño. Se compara `processLanguageDocument` con la ruta completa del adaptador: preflight + validación del paquete y sus bytes + segunda pasada con entradas aprobadas.
+- Resultados medidos en milisegundos:
+
+| Documento (bytes) | Runtime directo mediana / p95 | Adaptador mediana / p95 | Sobrecoste mediano | Cociente / incremento |
+|---:|---:|---:|---:|---:|
+| 2.128 | 18,628 / 26,556 | 36,986 / 43,136 | +18,358 ms | 1,985× / +98,55 % |
+| 16.416 | 97,140 / 102,520 | 217,993 / 229,116 | +120,853 ms | 2,244× / +124,41 % |
+| 65.664 | 414,041 / 431,823 | 919,435 / 942,551 | +505,394 ms | 2,221× / +122,06 % |
+
+La fixture aprobada cargó 16/16 entradas en los tres tamaños. Estas cifras son una línea base de un runner/ejecución, no una promesa de latencia de producción ni un umbral de aceptación. El resultado muestra que el preflight completo duplica aproximadamente el coste, por lo que la prioridad técnica siguiente es sustituirlo por una inspección ligera de estructura/locales y conservar una sola pasada lingüística completa.
+
+### Validación CI de la tanda
+
+- Workflow Área 1 [#47443171731](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47443171731), commit `ac8f7fb`: job principal completado `success`; `typecheck`, `build`, Unicode, suite y benchmarks aprobados.
+- Suite de propiedad del proyecto: 201 suites; **2.096/2.096 PASS** (0 fallos, canceladas o omitidas). Guardas de política reference-only: **22/22 PASS**.
+- Auditoría de paquetes propios y verificación de muestras originales de los 30 idiomas: `success`.
+- Matriz Node.js 26: Ubuntu y Windows `success`; macOS seguía `queued` al corte documental. No declarar aún la matriz completa 3/3.
+- Los pasos de adquisición/entrenamiento externo quedaron `skipped`, conforme a la política vigente.
+- La integración transversal 1/2/3 no se declara aprobada: las ejecuciones disponibles fueron canceladas por commits concurrentes posteriores y deben volver a validarse en una ejecución no cancelada.
+
+### Próximo paso
+
+Optimizar el preflight del adaptador para no ejecutar la segmentación, las evidencias lingüísticas y el análisis de puntuación dos veces. Añadir pruebas de paridad de tags en documentos simples y mixtos, y repetir exactamente este benchmark antes/después. No reducir límites de bytes, checksums, doble revisión, aislamiento de locale ni estados `pending/unavailable/rejected`.
+
 ## RUNTIME-30 — regresión de no fuga con los 30 paquetes léxicos propios (2026-12-04)
 
 **Implementación:** commit de código `d6548ef4669f8e8f39e90087057f9d5045ecb7cb` en `main`. Documentación actualizada en commits consecutivos `80e0dae` (especificación del adaptador), `dd16c18` (índice operativo) y `ce3e8fc` (README).

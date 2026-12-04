@@ -131,3 +131,8 @@ Se añade `no-markens-grode-1917-pd-cc0`: *Markens grøde*, primera edición nor
 - Once bases/tag en pruebas privadas: ta/es/en/fr/bn/pl/pt/it/cs/uk/no (11/30 bases, 11/97 tags). Total medido: 2.738.364 code points, 435 warnings. Cinco señales `language-fit-mixed` (ta/es/bn/pt/uk); revisión competente pendiente.
 - Noruego: 643.966 code points, 78 warnings, SHA-256/CC0 PASS y auditoría individual PASS. La ficha editorial y los NBSP están en [DATA-174](DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md).
 - Sin admisión DATA-30 ni cambio en gates; todos los informes privados conservan sourceTextIncluded=false y data30Admission=false.
+
+
+## DATA-175 — evidencia impresa de edición en el adaptador
+
+Se habilita `sourceTextIncludes` como alternativa a `sourceNoteIncludes` cuando el manifiesto no declara `source_note`/ `year_note`. El adaptador valida cada frase exacta contra los bytes del archivo fijado antes de preparar el texto; las ausencias bloquean la adquisición. Esto permite revisar el Swedish `Bannlyst` (1918) por sus dos líneas impresas de imprenta, sin relajar la exigencia de evidencia de edición. Tests de positivo/negativo y muestra sintética incorporados; el workflow añade staging separado y cleanup. [DATA-175](DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md). Adquisición sueca pendiente de CI.

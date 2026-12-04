@@ -2,6 +2,8 @@
 
 **Fase 3 · Se abre tras RUNTIME-30 y DATA-30.** Esta carpeta comprende lenguaje, contexto, diálogos, entidades, acciones, relaciones, tramas, subtramas, cronologías y continuidad. Los textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo pueden consultarse lícitamente como referencia para construir análisis propios e independientes. No se copian, entrenan ni incorporan al producto. Véase [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
 
+> **Corpus histórico en cuarentena:** `3/corpus/human/` contiene 29 textos de terceros incorporados bajo una autorización anterior, ahora supersedida. Se conservan físicamente como historial, pero los 29 registros están marcados `quarantined-historical-not-for-use`; no leer, analizar, auditar, usar en tests/evaluación/entrenamiento ni integrar al producto. Los únicos tests activos usan textos propios originales o sintéticos. Véase [README de cuarentena](corpus/human/README.md) y [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md).
+
 ## Punto de entrada
 
 - [Índice operativo](INDICE_OPERATIVO.md)

@@ -67,6 +67,31 @@ test("converges three contextual signals on one candidate without resolving iden
   assert.deepEqual(result.items[0].candidates[1].eventIds, []);
 });
 
+test("does not attribute flattened event IDs when multiple events or candidates make provenance ambiguous", () => {
+  const multipleEvents = {
+    ...events,
+    items: [{ ...events.items[0], eventIds: ["e-1", "e-2"] }]
+  };
+  const byMultipleEvents = fuseNarrativePronounContexts({
+    references: [reference], continuity, events: multipleEvents, dialogue
+  });
+  assert.equal(byMultipleEvents.items[0].candidates[0].eventCoLocation, true);
+  assert.deepEqual(byMultipleEvents.items[0].candidates[0].eventIds, []);
+
+  const multipleCandidates = {
+    ...events,
+    items: [{
+      ...events.items[0],
+      coLocatedCandidateEntityIds: ["ana", "bea"]
+    }]
+  };
+  const byMultipleCandidates = fuseNarrativePronounContexts({
+    references: [reference], continuity, events: multipleCandidates, dialogue
+  });
+  assert.deepEqual(byMultipleCandidates.items[0].candidates[0].eventIds, []);
+  assert.deepEqual(byMultipleCandidates.items[0].candidates[1].eventIds, []);
+});
+
 test("does not label a context ambiguous as resolved when signals converge", () => {
   const ambiguousEvents = {
     ...events, items: [{ ...events.items[0], status: "ambiguous" }]

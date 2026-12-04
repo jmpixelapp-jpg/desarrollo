@@ -175,7 +175,9 @@
     "verify:external-corpus-authorization": "npm run build && node --test tests/project-external-corpus-authorization.test.mjs",
     "train:authorized-external-corpus": "npm run build && node scripts/prepare-and-train-external-corpus-profiles.mjs",
     "import:common-voice-archives": "node scripts/import-common-voice-archives.mjs",
-    "verify:common-voice-archive-batch": "node --test tests/common-voice-archive-batch-import.test.mjs"
+    "verify:common-voice-archive-batch": "node --test tests/common-voice-archive-batch-import.test.mjs",
+    "download:import:common-voice": "node scripts/download-and-import-common-voice.mjs",
+    "verify:common-voice-mdc-download": "npm run build && node --test tests/download-and-import-common-voice.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

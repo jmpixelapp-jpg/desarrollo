@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { collectProjectTestFiles, RETIRED_EXTERNAL_CORPUS_TEST_FILES } from "../scripts/run-project-tests.mjs";
 
@@ -94,7 +94,7 @@ test("la suite global excluye de forma explícita las pruebas de pipelines exter
   const manifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
   assert.equal(manifest.scripts.test, "npm run build && node scripts/run-project-tests.mjs");
   const files = await collectProjectTestFiles();
-  const names = new Set(files.map(file => file.split(/[\\\\/]/u).at(-1)));
+  const names = new Set(files.map(file => basename(file)));
   assert.ok(names.has("own-development-policy.test.mjs"));
   for (const retiredFile of RETIRED_EXTERNAL_CORPUS_TEST_FILES) {
     assert.equal(names.has(retiredFile), false, retiredFile + " no debe ejecutarse en la suite global");

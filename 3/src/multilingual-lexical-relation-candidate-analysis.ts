@@ -258,7 +258,8 @@ export function analyzeMultilingualLexicalRelationCandidates(input: {
           throw new RangeError("La expresión de sinonimia no coincide con su forma superficial.");
         }
         return {
-          role: row.expressionRoles?.[index] ?? variant.variantId ?? (index === 0 ? "near-synonym-a" : "near-synonym-b"),
+          role: (Array.isArray(row.expressionRoles) ? row.expressionRoles[index] : undefined) ??
+            variant.variantId ?? (index === 0 ? "near-synonym-a" : "near-synonym-b"),
           surfaceForm: variant.surfaceForm,
           referenceSpans: [variant.surfaceSpan]
         };

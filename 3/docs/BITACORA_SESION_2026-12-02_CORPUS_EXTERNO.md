@@ -1,5 +1,8 @@
 # Bitácora de sesión — 2026-12-02 — autorización de corpus externo
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** este documento describe una adquisición, importación o entrenamiento externo anterior. La política vigente permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza descarga/copia, importación, entrenamiento, redistribución ni incorporación al producto. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 ## Objetivo
 Registrar y operacionalizar la autorización expresa del propietario para usar corpus externos como datos en COMPRENSIÓN-30, sin introducir código ni capacidades funcionales de terceros.
 

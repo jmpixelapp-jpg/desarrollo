@@ -12,6 +12,9 @@ El punto de entrada público `processLanguageDocument` está en la versión **0.
 
 El perfil n-grama es evidencia ortográfica no calibrada; no asigna idioma. Para chino, japonés, tailandés y vietnamita, el segmentador conserva `partial` cuando no existe léxico propio aprobado para la variante. Las muestras sintéticas y los perfiles de corpus externos no equivalen a revisión lingüística nativa/gold. El estado de aceptación integral continúa en 0/30 idiomas y 0/97 variantes.
 
+
+**Revisión humana de segmentación por variante:** el kit auditable cubre 194 muestras originales sintéticas, 97 variantes y 388 espacios de revisión; el informe ahora resume recepción, pendientes y adjudicación por cada idioma/variante. Ninguna revisión equivale automáticamente a gold. Guía: [WORD_SEGMENTATION_REVIEW_INTAKE.md](docs/WORD_SEGMENTATION_REVIEW_INTAKE.md). Verificador: `npm run verify:word-segmentation-review-intake --prefix 1`.
+
 El segmentador de palabras actual (motor 0.4.7) genera claves léxicas mediante **Unicode Full Case Folding 18.0.0 propio del proyecto**, después de normalización canónica NFC. Aplica los mapeos Turkic específicos a turco (tr) y mantiene intactos el texto fuente, la grafía original y los offsets UTF-16. La comparación léxica ya no depende de toLocaleLowerCase, ICU ni CLDR del host.
 
 Las regresiones verifican la equivalencia de ß y ss en ambas direcciones, expansiones de ligaduras, equivalencia canónica, I/ı e İ/i en turco, sigma griega, rechazo de lemas duplicados y muestras con léxico de prueba para los 30 idiomas sin Intl.Segmenter. Esas muestras sintéticas comprueban la ruta técnica, **no** equivalen a vocabularios completos, gold lingüístico ni aceptación por hablantes nativos.

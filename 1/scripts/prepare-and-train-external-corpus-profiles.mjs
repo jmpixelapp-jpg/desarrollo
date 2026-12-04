@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * Complete private workflow: acquire, audit, manifest, verify, then train
@@ -187,6 +188,7 @@ async function main() {
     process.stdout.write(usageText() + "\n");
     return;
   }
+  assertExternalCorpusOperationDisabled("prepare-and-train-external-corpus-profiles.mjs");
   const result = await prepareAndTrainExternalCorpusProfiles(options, {
     onLanguageStart: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
     onPageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),

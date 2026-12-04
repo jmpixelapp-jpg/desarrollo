@@ -39,6 +39,10 @@ const MAPPINGS: Readonly<Record<CharacterDialogueReviewItem["reason"], Mapping>>
     domain: "omission", category: "missing-information", severity: "minor",
     explanation: "La respuesta enlaza una pregunta que no aparece en este conjunto de intervenciones; puede estar en otro fragmento, capítulo o documento."
   },
+  "answer-linked-question-ambiguous": {
+    domain: "continuity", category: "character-continuity", severity: "info",
+    explanation: "La respuesta apunta a una pregunta cuya atribución es ambigua; ambos fragmentos deben revisarse sin aceptar automáticamente el enlace."
+  },
   "answer-precedes-question": {
     domain: "continuity", category: "temporal-continuity", severity: "moderate",
     explanation: "El orden narrativo anotado sitúa la respuesta antes de la pregunta enlazada; puede existir una cronología no lineal o una anotación incompleta."
@@ -100,7 +104,8 @@ export function adaptCharacterDialogueReportToEditorialFindings(
       skippedReviewItemCount += 1;
       continue;
     }
-    const pairedReason = reason === "answer-precedes-question" ||
+    const pairedReason = reason === "answer-linked-question-ambiguous" ||
+      reason === "answer-precedes-question" ||
       reason === "answer-question-order-unresolved" ||
       reason === "answer-participants-do-not-match";
     if (pairedReason !== Boolean(item.relatedUtteranceId && item.relatedEvidence)) {

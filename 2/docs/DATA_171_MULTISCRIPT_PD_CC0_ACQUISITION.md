@@ -113,3 +113,8 @@ La primera ejecución, [#47437985199](https://github.com/jmpixelapp-jpg/desarrol
 ## DATA-172 — resultado de la siguiente criba bibliográfica
 
 La inspección de otros registros del mismo manifiesto identificó recursos en `ru`, `hi`, `ar` y `ja`, pero ninguno queda autorizado todavía: el ruso apunta a una edición crítica de 1978; el hindi requiere resolver una reimpresión de 1938 frente a la primera de 1917; el árabe no declara ejemplar base; y el Aozora japonés deriva de una base editorial de 1992/1987. Además, el manifiesto no presenta `id`, `ro` ni `da`. No se descargaron ni añadieron estas obras. Evidencias y plan: [DATA-172](DATA_172_SOURCE_REVIEW_QUEUE_2026-12-04.md).
+
+
+## DATA-173 — ampliación a portugués, italiano, checo y ucraniano
+
+Se revisaron y añadieron al allowlist privado cuatro recursos adicionales, fijados al mismo commit upstream: primera edición de `A Escrava Isaura` (1875), edición Bemporad de `Pinocchio` (1902), séptima impresión de `Babička` (1924) y primera edición de `Кобзарь` (1840). La tabla de derechos BR, evidencias de edición, calidad y límites está en [DATA-173](DATA_173_FOUR_MORE_PD_CC0_LANGUAGES.md). Los cuatro pasan al estado **registrados, pendientes de adquisición** hasta que CI termine; la muestra ucraniana es poesía y no se contabiliza como prosa/dialogo.

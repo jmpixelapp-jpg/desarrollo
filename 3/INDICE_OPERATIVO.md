@@ -131,3 +131,5 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 ## COMPRENSIÓN-30 — clasificación fiel de cobertura del ledger (2026-12-04)
 
 - El ledger ahora distingue cobertura parcial y no etiqueta marco + una sola familia de anotación como integración completa. Regresiones en `tests/multilingual-document-interpretation-ledger.test.mjs`; diseño `docs/ESTADOS_COBERTURA_LEDGER_PROPOSICIONAL.md`. CI pendiente.
+
+- CI de estados fieles del ledger: #47299149002 SUCCESS; TypeScript y build aprobados, 2.611/2.611 pruebas.

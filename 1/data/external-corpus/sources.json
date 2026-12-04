@@ -5,7 +5,19 @@
   "authorization": {
     "authorizedAt": "2026-12-02",
     "authorizedBy": "project-owner",
-    "scope": "external linguistic corpora for model training; no third-party source code, runtime libraries, pretrained model weights, or external runtime services"
+    "scope": "external linguistic content and resources (texts, corpora, dictionaries, translations, annotations, transcripts, models/weights and derived resources) for acquisition, audit, preparation, training, evaluation, testing and incorporation into the final product, subject to exact per-resource license and intended distribution terms; third-party source code, software libraries, runtimes and hosted services require separate compatible licenses/authorization",
+    "productIncorporationAuthorized": true,
+    "conditions": [
+      "verify exact license and rights for the specific work, dataset, package, model and version",
+      "confirm license permits intended commercial/non-commercial use, modification/derivatives, model training/inference and product distribution/access modality",
+      "preserve required attribution, notices, license texts/URLs and modification notices",
+      "review ShareAlike obligations before integrating or distributing adaptations",
+      "exclude NC/ND, unknown, contradictory or incompatible terms for affected uses",
+      "keep provenance, source identifiers, capture date, transformations and SHA-256",
+      "do not misrepresent third-party resources as project-original or exclusively owned"
+    ],
+    "noRepeatOwnerApprovalForCompatibleResources": true,
+    "codeAndServicesExcludedFromGeneralPermission": "Third-party source code, scripts, libraries, runtimes, software and hosted services require their own compatible license or separate authorization."
   },
   "sources": [
     {

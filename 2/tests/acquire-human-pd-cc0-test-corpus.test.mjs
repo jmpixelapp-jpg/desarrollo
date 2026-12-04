@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  assertExplicitCc0Evidence,
+  wikisourceHtmlToText
+} from "../scripts/acquire-human-pd-cc0-test-corpus.mjs";
+
+test("DATA-163 extracts literal Tamil text and preserves line boundaries", () => {
+  const html = [
+    '<div class="mw-parser-output">',
+    "<h2>அறிஞன்</h2>",
+    "<p>தமிழ் மொழியில் மனிதர் எழுதிய வரிகள்.</p>",
+    "<p>நீரினில் கமழப் பூத்த நிகரிலாக் கமலம்.</p>",
+    "</div>"
+  ].join("");
+  const text = wikisourceHtmlToText(html);
+  assert.match(text, /அறிஞன்/u);
+  assert.match(text, /தமிழ் மொழியில்/u);
+  assert.match(text, /நீரினில்/u);
+  assert.match(text, /\n/u);
+  assert.equal(text.includes("<p>"), false);
+});
+
+test("DATA-163 decodes entities but removes scripts and references", () => {
+  const text = wikisourceHtmlToText(
+    '<p>CC0&nbsp;1.0 &amp; No Copyright</p><script>secret text</script>' +
+    '<sup class="reference">[1]</sup><p>இது உரை.</p>'
+  );
+  assert.match(text, /CC0 1\.0 & No Copyright/u);
+  assert.match(text, /இது உரை/u);
+  assert.equal(text.includes("secret text"), false);
+  assert.equal(text.includes("[1]"), false);
+});
+
+test("DATA-163 accepts only the complete source-specific CC0 evidence set", () => {
+  assert.equal(assertExplicitCc0Evidence(
+    "Universal (CC0 1.0) Public Domain Dedication. No Copyright. Tamil Virtual Academy collaboration.",
+    ["CC0 1.0", "No Copyright", "Tamil Virtual Academy"]
+  ), true);
+  assert.throws(
+    () => assertExplicitCc0Evidence(
+      "Public Domain. Free to read. No Copyright.",
+      ["CC0 1.0", "No Copyright", "Tamil Virtual Academy"]
+    ),
+    /no contiene todas las declaraciones CC0/u
+  );
+});
+
+test("DATA-163 refuses empty or unbounded HTML responses", () => {
+  assert.throws(() => wikisourceHtmlToText(""), /vacío/u);
+  assert.throws(() => wikisourceHtmlToText("<p>x</p>".repeat(3_000_000)), /supera el límite/u);
+});

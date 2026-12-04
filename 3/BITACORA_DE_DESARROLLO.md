@@ -2174,3 +2174,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Validación observada:** workflow Área 3 #47448088383 SUCCESS en commit 626cd99c52e1729d4da37848c932bd8bd978e8d0; type-check y build correctos; suite 2.679 PASS, 0 FAIL. Los dos tests nuevos terminaron PASS.
 - **Correcciones durante CI:** se corrigió el cierre de tipo de la lista Readonly en el expediente; un error inicial de type-check quedó resuelto. La corrección del narrowing de metadatos de revisión en multilingual-pragmatic-figurative-candidate-analysis.ts fue incorporada en commit concurrente 626cd99... y quedó cubierta por la CI exitosa.
 - **Restricción de fase:** conforme a 3/docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md, Fase 1 precede a Fases 2 y 3. 1/data/own-language-packs/README.md registra 0/30 paquetes READY_OFFLINE, 60/1.358 pares familia-variante íntegros y cero aprobados. El inventario de Carpeta 2 registra 3.076 escritos originales asistidos por IA, no humanos ni gold. Por tanto, este avance es una mejora de componente aislada; no se seguirá ampliando la ejecución de Fase 3 ni se declarará interpretación 30/30 hasta cerrar las puertas previas.
+
+
+### Recuperación de CI Área 3 — 2026-12-04
+
+- Una ejecución posterior detectó TS2322 en `multilingual-contextual-lexical-sense-analysis.ts`: el array de dimensiones de revisión se infería como `string[]` y no satisfacía la unión literal del contrato.
+- Corrección: se conserva la lista como tupla literal mediante `as const`. Commit `5bb5b04b14df0e7ff57d95b488a7224d95aa4727`.
+- **Validación:** workflow Área 3 #47448664442 SUCCESS; type-check, build y **2.679/2.679 PASS**, 0 fallos. El cambio de continuidad referencial y sus dos pruebas permanecen incluidos y pasan.
+- La integración Área 2→3 y la transversal deben revisarse por separado; no inferir aprobación a partir de Área 3.

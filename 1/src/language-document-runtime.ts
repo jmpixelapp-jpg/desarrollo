@@ -6,6 +6,11 @@
  * caller; this operation does not guess a language or silently translate it.
  */
 import type { LanguageLexiconJsonlEntry } from "./language-lexicon-jsonl.js";
+import {
+  createCharacterNgramProfileJsonScorer,
+  type CharacterNgramProfileEvidenceOutcome,
+  type CharacterNgramProfileScorerSession
+} from "./character-ngram-profile-evidence.js";
 import { readTextDocument } from "./text-document-reader.js";
 import { segmentTextDocument } from "./structural-segmenter.js";
 import { buildCanonicalTextDocumentModel, type CanonicalTextDocumentModel } from "./canonical-document-model.js";
@@ -32,6 +37,8 @@ export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS = 25_000;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCKS = 100_000;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS = 1024 * 1024;
+export const MAX_LANGUAGE_DOCUMENT_RUNTIME_NGRAM_EVIDENCE_BLOCKS = 128;
+export const LANGUAGE_DOCUMENT_RUNTIME_NGRAM_WINDOWS_PER_ORDER = 2048;
 
 export interface LanguageDocumentRuntimeLimits {
   readonly maxBytes?: number;
@@ -52,6 +59,9 @@ export interface LanguageDocumentRuntimeInput {
   readonly blockLanguageOverrides?: readonly LanguageDocumentRuntimeBlockLanguageOverride[];
   readonly limits?: LanguageDocumentRuntimeLimits;
   readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
+  /** Optional exact private profile JSON plus SHA-256 from the training receipt. */
+  readonly characterNgramProfileJson?: string;
+  readonly characterNgramProfileSha256?: string;
 }
 export interface LanguageDocumentRuntimeBlockLanguageOverride {
   readonly blockIndex: number;
@@ -83,6 +93,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly wordSegmentation: "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi";
   readonly sentenceSegmentation: "project-owned-punctuation-candidate-boundaries";
   readonly languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated";
+  readonly characterNgramProfileEvidence: "optional-private-orthographic-log-likelihood-not-calibrated";
   readonly automaticLanguageDetection: "not-implemented";
   readonly morphology: "not-implemented";
   readonly syntax: "not-implemented";
@@ -102,6 +113,14 @@ export interface LanguageDocumentRuntimeBlockLanguageEvidence {
   readonly evidence: LanguageEvidenceResult;
   /** Review hint or explicit abstention; this never assigns the document/block language. */
   readonly selection: LanguageCandidateSelectionResult;
+}
+
+export interface LanguageDocumentRuntimeBlockCharacterNgramEvidence {
+  readonly nodeId: string;
+  readonly kind: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly evidence: CharacterNgramProfileEvidenceOutcome;
 }
 
 export interface LanguageDocumentRuntimeBlockPunctuationProfile {
@@ -159,6 +178,7 @@ export interface LanguageDocumentRuntimeComplete {
   readonly languageEvidenceProfiles: readonly LanguageDocumentRuntimeBlockLanguageEvidence[];
   readonly scriptProfiles: readonly LanguageDocumentRuntimeBlockScriptProfile[];
   readonly punctuationProfiles: readonly LanguageDocumentRuntimeBlockPunctuationProfile[];
+  readonly characterNgramEvidenceProfiles: readonly LanguageDocumentRuntimeBlockCharacterNgramEvidence[];
   readonly segmentation: {
     readonly grapheme: CanonicalDocumentLanguageSegmentationResult;
     readonly word: CanonicalDocumentLanguageSegmentationResult;
@@ -195,6 +215,7 @@ interface ParsedRuntimeInput {
   readonly languageTag: string;
   readonly blockLanguageOverrides?: readonly LanguageDocumentRuntimeBlockLanguageOverride[];
   readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
+  readonly characterNgramProfileScorer?: CharacterNgramProfileScorerSession;
   readonly limits: {
     readonly maxBytes: number;
     readonly maxTextUnits: number;
@@ -215,6 +236,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   wordSegmentation: "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi",
   sentenceSegmentation: "project-owned-punctuation-candidate-boundaries",
   languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated",
+  characterNgramProfileEvidence: "optional-private-orthographic-log-likelihood-not-calibrated",
   automaticLanguageDetection: "not-implemented",
   morphology: "not-implemented",
   syntax: "not-implemented",
@@ -232,6 +254,7 @@ const LIMITATIONS = Object.freeze([
   "En chino, japonés y tailandés la coincidencia máxima resuelve texto sin espacios; en vietnamita el léxico puede unir términos multisilábicos con espacios internos. En las demás lenguas solo se clasifican tokens ortográficos completos, no fragmentos de palabras. Sin léxico aprobado se conserva el motor base; vietnamita divide por espacios ortográficos, que no siempre representan palabras léxicas compuestas. No se infieren morfología, clíticos ni lemas.",
   "El perfil de escritura usa propiedades Unicode genéricas; una escritura inesperada se informa como mezcla y no cambia la identidad lingüística declarada.",
   "La auditoría bidi es estructural y no implementa UAX #9 ni reordena visualmente el texto.",
+  "El perfil opcional de n-gramas solo aporta log-verosimilitudes ortográficas privadas por bloque; exige JSON canónico y SHA-256 válidos, nunca asigna idioma ni reemplaza validación gold independiente."
   "No se ejecutan análisis morfológico, sintáctico, semántico, literario, traducción ni transliteración."
 ]);
 
@@ -270,7 +293,7 @@ function failure(
 
 function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntimeFailure {
   if (!isRecord(value) || !onlyKeys(value, [
-    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "blockLanguageOverrides", "limits", "approvedLexiconEntries"
+    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "blockLanguageOverrides", "limits", "approvedLexiconEntries", "characterNgramProfileJson", "characterNgramProfileSha256"
   ])) {
     return failure("rejected", "invalid-input", "La solicitud contiene campos no admitidos o no es un objeto.", "input");
   }
@@ -331,6 +354,33 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
       maxTextUnitsPerBlock > MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS) {
     return failure("rejected", "invalid-limits", "Uno o más límites exceden los máximos seguros del runtime.", "input", languageTag);
   }
+  const hasNgramProfileJson = value.characterNgramProfileJson !== undefined;
+  const hasNgramProfileSha256 = value.characterNgramProfileSha256 !== undefined;
+  if (hasNgramProfileJson !== hasNgramProfileSha256) {
+    return failure("rejected", "incomplete-character-ngram-profile",
+      "El perfil estadístico requiere JSON privado y SHA-256 de entrenamiento juntos.", "input", languageTag);
+  }
+  let characterNgramProfileScorer: CharacterNgramProfileScorerSession | undefined;
+  if (hasNgramProfileJson) {
+    if (typeof value.characterNgramProfileJson !== "string" ||
+        typeof value.characterNgramProfileSha256 !== "string") {
+      return failure("rejected", "invalid-character-ngram-profile",
+        "El perfil estadístico privado debe ser texto JSON canónico y una huella SHA-256.", "input", languageTag);
+    }
+    const scorer = createCharacterNgramProfileJsonScorer({
+      profileJson: value.characterNgramProfileJson,
+      profileSha256: value.characterNgramProfileSha256,
+      limits: {
+        maxTextUnits: maxTextUnitsPerBlock as number,
+        maxWindowsPerOrder: LANGUAGE_DOCUMENT_RUNTIME_NGRAM_WINDOWS_PER_ORDER
+      }
+    });
+    if (scorer.status !== "ready") {
+      return failure("rejected", "invalid-character-ngram-profile",
+        "El perfil estadístico privado no superó la validación de integridad y contrato.", "input", languageTag);
+    }
+    characterNgramProfileScorer = scorer;
+  }
   if (bytes.byteLength > maxBytes) {
     return failure("rejected", "source-byte-budget-exceeded", "El archivo supera el presupuesto de bytes configurado.", "input", languageTag);
   }
@@ -343,6 +393,7 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
     }),
     ...(value.approvedLexiconEntries === undefined ? {} :
       { approvedLexiconEntries: value.approvedLexiconEntries as readonly LanguageLexiconJsonlEntry[] }),
+    ...(characterNgramProfileScorer === undefined ? {} : { characterNgramProfileScorer }),
     limits: {
       maxBytes: maxBytes as number,
       maxTextUnits: maxTextUnits as number,
@@ -491,7 +542,9 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
   const languageEvidenceProfiles: LanguageDocumentRuntimeBlockLanguageEvidence[] = [];
   const scriptProfiles: LanguageDocumentRuntimeBlockScriptProfile[] = [];
   const punctuationProfiles: LanguageDocumentRuntimeBlockPunctuationProfile[] = [];
-  for (const { node, resolution: blockLanguageResolution } of blockDeclarations) {
+  const characterNgramEvidenceProfiles: LanguageDocumentRuntimeBlockCharacterNgramEvidence[] = [];
+  let characterNgramOmittedBlocks = 0;
+  for (const { blockIndex, node, resolution: blockLanguageResolution } of blockDeclarations) {
     const startUtf16 = node.sourceRange.startUtf16;
     const endUtf16 = node.sourceRange.endUtf16;
     const blockText = document.text.slice(startUtf16, endUtf16);
@@ -566,6 +619,33 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
       selection: languageSelection
     }));
 
+    if (parsed.characterNgramProfileScorer !== undefined) {
+      if (characterNgramEvidenceProfiles.length >= MAX_LANGUAGE_DOCUMENT_RUNTIME_NGRAM_EVIDENCE_BLOCKS) {
+        characterNgramOmittedBlocks++;
+      } else {
+        const evidence = parsed.characterNgramProfileScorer.scoreBlock({
+          projectId: parsed.projectId,
+          documentId: parsed.documentId,
+          revision: parsed.revision,
+          blockId: node.id,
+          startUtf16,
+          text: blockText
+        });
+        if (evidence.status === "rejected") {
+          warnings.add("character-ngram-profile-evidence-unavailable:" + node.id + ":" + evidence.error.code);
+        } else if (evidence.status === "partial") {
+          warnings.add("character-ngram-profile-evidence-partial:" + node.id);
+        }
+        characterNgramEvidenceProfiles.push(Object.freeze({
+          nodeId: node.id,
+          kind: node.kind,
+          startUtf16,
+          endUtf16,
+          evidence
+        }));
+      }
+    }
+
     const punctuation = analyzeLanguagePunctuation({
       projectId: parsed.projectId,
       documentId: parsed.documentId,
@@ -585,6 +665,11 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
       endUtf16,
       analysis: punctuation
     }));
+  }
+
+  if (characterNgramOmittedBlocks > 0) {
+    warnings.add("character-ngram-profile-block-limit-reached:" +
+      MAX_LANGUAGE_DOCUMENT_RUNTIME_NGRAM_EVIDENCE_BLOCKS + ":" + characterNgramOmittedBlocks);
   }
 
   const segmentationLimits: CanonicalDocumentLanguageSegmentationLimits = {
@@ -624,7 +709,9 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     languageEvidenceProfiles.some((item) =>
       item.evidence.status !== "complete" || item.selection.status === "rejected"
     ) ||
-    punctuationProfiles.some((item) => item.analysis.status !== "complete");
+    punctuationProfiles.some((item) => item.analysis.status !== "complete") ||
+    characterNgramOmittedBlocks > 0 ||
+    characterNgramEvidenceProfiles.some((item) => item.evidence.status !== "complete");
   return Object.freeze({
     schemaVersion: LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
     engineVersion: LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
@@ -672,6 +759,7 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     languageEvidenceProfiles: Object.freeze(languageEvidenceProfiles),
     scriptProfiles: Object.freeze(scriptProfiles),
     punctuationProfiles: Object.freeze(punctuationProfiles),
+    characterNgramEvidenceProfiles: Object.freeze(characterNgramEvidenceProfiles),
     segmentation: Object.freeze({
       grapheme: grapheme as CanonicalDocumentLanguageSegmentationResult,
       word: word as CanonicalDocumentLanguageSegmentationResult,

@@ -298,3 +298,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 ## DATA-150 — inmutabilidad de informes de recepción humana
 - [Ficha DATA-150](docs/DATA_150_IMMUTABLE_QUEUE_REPORTS.md): congela también colecciones y agregados anidados de la cola para impedir que un consumidor altere después de la auditoría particiones requeridas, progreso por tag/idioma, estados o gates. No autentica recepción ni abre gates.
+
+## DATA-162 / DATA-166 — excepción limitada y adquisición privada
+- Autorización vigente: DATA-162 permite escritos externos individualmente admitidos solo para pruebas privadas DATA-30 y validación posterior COMPRENSIÓN-30; no entrenamiento/producto/distribución. Ver [DATA-162](docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md).
+- Última adquisición real confirmada: workflow [#47292572340](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340), **25/30 idiomas**, 25 documentos, 23 observaciones completas y 2 parciales, 1.000.328 puntos de código. Artefacto agregado [#15820806523](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340/artifacts/15820806523).
+- Pendientes en esa ejecución: ruso, neerlandés, persa y rumano por timeout; urdu por falta de licencia de reutilización de la transcripción digital. Reemplazos breves de esos cuatro timeouts preparados para revalidación; no cuentan antes del workflow.
+- Recepción humana DATA-164: 0 documentos/194 espacios. G-DATA-30 y G-EXTRACT-30 siguen 0/30; COMPRENSIÓN-30 permanece bloqueada.

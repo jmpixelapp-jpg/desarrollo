@@ -209,7 +209,7 @@ test("señala LRO/RLO como sobreescrituras direccionales aunque los pares estén
   const source = "archivo.txt " + String.fromCodePoint(0x202e) + "gpj" + String.fromCodePoint(0x202c);
   const result = run(source, { startUtf16: 700 });
   assert.equal(result.status, "complete");
-  assert.equal(result.engineVersion, "0.2.1");
+  assert.equal(result.engineVersion, "0.2.2");
   const audit = result.direction.controlAudit;
   const overrideOffset = 700 + source.indexOf(String.fromCodePoint(0x202e));
   assert.equal(audit.balanced, true, "pair balance and directional safety are separate");

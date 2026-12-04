@@ -15,13 +15,14 @@ const LEMMAS = Object.freeze([
 
 function createPackage({ languageTag = "de-DE", baseLanguage = "de", pending = false } = {}) {
   const resourceId = "own-" + baseLanguage + "-lexicon-" + languageTag;
-  const rows = LEMMAS.map((lemma, index) => ({
+  const variants = languageTag === baseLanguage ? [baseLanguage] : [baseLanguage, languageTag];
+  const rows = variants.flatMap(variantTag => LEMMAS.map((lemma, index) => ({
     schemaVersion: "1.0.0",
-    entryId: resourceId + "-" + String(index + 1).padStart(3, "0"),
+    entryId: resourceId + "-" + variantTag + "-" + String(index + 1).padStart(3, "0"),
     conceptId: baseLanguage.toUpperCase() + "_TERM_" + String(index + 1).padStart(3, "0"),
     languageTag: baseLanguage,
-    variantTag: languageTag,
-    lemma,
+    variantTag,
+    lemma: variantTag === languageTag ? lemma : (index === 0 ? "Basiswort" : lemma),
     partOfSpeech: "noun",
     glossEs: "término " + (index + 1),
     definitionEs: "Entrada original de prueba " + (index + 1),
@@ -29,9 +30,9 @@ function createPackage({ languageTag = "de-DE", baseLanguage = "de", pending = f
     sourcePolicy: "no-third-party-dataset-used",
     reviewStatus: "approved-native-speaker-review",
     reviewerReferences: ["reviewer:independent-a", "reviewer:independent-b"],
-    reviewEvidenceReference: "fixture-review:" + resourceId,
+    reviewEvidenceReference: "fixture-review:" + resourceId + ":" + variantTag,
     reviewedAt: timestamp
-  }));
+  })));
   const bytes = utf8(rows.map(row => JSON.stringify(row)).join("\n") + "\n");
   const resource = {
     resourceId,

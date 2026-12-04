@@ -1,6 +1,6 @@
-## Permiso global de corpus externo
+## Permiso vigente para material externo
 
-Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): está autorizado el uso de corpus externos licenciados para adquisición, preparación, entrenamiento, evaluación y pruebas. Mantener datos externos separados de escritos propios y gold sets.
+Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo se consultan lícitamente como referencia para desarrollo independiente. No se descargan/importan a DATA-30, no se entrenan modelos con ellos y no se incorporan al producto. Los apartados DATA-78 y los comandos de entrenamiento externos son históricos y quedan suspendidos.
 
 ## Entrega verificada DATA-105 — 3 de diciembre de 2026
 

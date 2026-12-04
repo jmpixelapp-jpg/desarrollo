@@ -53,20 +53,19 @@ Esto mantiene separadas las tareas de análisis de datos de proyecto y el circui
 
 ## Pruebas incorporadas
 
-`original-source-intake-workspace.test.mjs` cubre:
+`original-source-intake-workspace.test.mjs` incluye 27 casos en el corte actual. Entre ellos:
 
-1. La plantilla v2 expone los siete campos de declaración vacíos y el plan señala la versión 0.2.0.
-2. Un original con declaración completa se procesa estructuralmente, pero sigue pendiente de revisión; el informe no expone texto, IDs internos ni la referencia de declaración.
-3. La ausencia de declaración bloquea el slot sin ingerir documentos.
-4. Una declaración que marca asistencia de IA bloquea el slot.
+1. La plantilla v2 expone la declaración y el trust store vacío.
+2. Una declaración con firma Ed25519 válida se procesa estructuralmente, pero el recurso sigue pendiente de revisión.
+3. Declaraciones o firmas ausentes, alteradas y claves públicas no confiadas bloquean el slot.
+4. Modificar los bytes de `documents.jsonl` después de firmar provoca bloqueo por SHA-256 distinto.
+5. El informe no expone textos, hashes ni identificadores privados.
 
-`ingest-source-corpus-jsonl-cli.test.mjs` cubre también:
+`human-authorship-attestation.test.mjs` incluye 10 casos para validación de clave pública Ed25519, vigencia, asociación al creador, manipulación del payload, reutilización de firma en otro recurso/archivo, trust store inválido y firma local sin guardar la clave privada.
 
-1. El almacenamiento privado rechaza un manifiesto sin declaración.
-2. Una declaración completa permite persistir el JSONL y el recurso en el slot privado, manteniendo la revisión pendiente.
-3. La declaración almacenada conserva los valores `human-original`, `humanAuthored=true` y `aiAssistance=none`.
+`ingest-source-corpus-jsonl-cli.test.mjs` incluye 10 casos; el almacenamiento privado rechaza firmas ausentes o manipuladas y acepta solo la firma confiable ligada al hash exacto del JSONL. La auditoría vuelve a verificar la firma tras la escritura.
 
-El informe de preflight se versiona como 1.0.0. Los fixtures usados por estas pruebas son sintéticos y escritos para pruebas; no son obras de terceros ni corpus humano certificado.
+El informe de preflight se versiona como 1.0.0. Los pares de claves de los fixtures son efímeros y sintéticos; no se ha inscrito una clave de creador real ni se ha recibido un manuscrito humano real.
 
 ## Archivos modificados
 

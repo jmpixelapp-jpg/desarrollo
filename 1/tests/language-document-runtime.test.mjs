@@ -1,5 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import {
+  addCharacterNgramRecord,
+  createCharacterNgramAccumulator,
+  finalizeCharacterNgramModel
+} from "../scripts/train-character-ngram-profiles.mjs";
 import {
   LANGUAGE_CATALOG,
   LANGUAGE_PUNCTUATION_POLICIES,
@@ -51,6 +57,28 @@ function run(sample, overrides = {}) {
     ...overrides
   });
 }
+
+function makeFullCoverageCharacterNgramProfile() {
+  const accumulator = createCharacterNgramAccumulator();
+  for (const sample of samples) {
+    addCharacterNgramRecord(accumulator, {
+      languageBase: sample.tag,
+      sourceLanguageCode: "eng",
+      text: sample.text,
+      source: "synthetic-contract-fixture",
+      license: "CC0 1.0"
+    });
+  }
+  const profile = finalizeCharacterNgramModel(accumulator, {
+    alpha: 0.1,
+    manifestSha256: "c".repeat(64)
+  });
+  const profileJson = JSON.stringify(profile, null, 2) + "\n";
+  const profileSha256 = createHash("sha256").update(profileJson, "utf8").digest("hex");
+  return { profileJson, profileSha256 };
+}
+
+const FULL_CHARACTER_NGRAM_PROFILE = makeFullCoverageCharacterNgramProfile();
 
 const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th", "vi"]);
 function expectedDocumentStatus(...tags) {
@@ -1593,3 +1621,100 @@ test("RUNTIME-30 public API contains throwing nested limits accessors", () => {
   assert.equal(result.error.code, "runtime-processing-failed");
   assert.equal(result.error.stage, "internal");
 });
+
+
+test("RUNTIME-30 conecta perfil n-grama privado verificado sin asignar idioma", () => {
+  const sample = samples.find(item => item.tag === "en");
+  assert.ok(sample);
+  const result = run(sample, {
+    characterNgramProfileJson: FULL_CHARACTER_NGRAM_PROFILE.profileJson,
+    characterNgramProfileSha256: FULL_CHARACTER_NGRAM_PROFILE.profileSha256
+  });
+
+  assert.equal(result.status, "complete", result.error?.message);
+  assert.equal(result.language.canonicalTag, "en");
+  assert.equal(result.language.detection, "not-performed");
+  assert.equal(result.characterNgramEvidenceProfiles.length, 1);
+  const block = result.characterNgramEvidenceProfiles[0];
+  assert.equal(block.startUtf16, 0);
+  assert.equal(block.endUtf16, sample.text.length);
+  assert.equal(block.evidence.status, "complete");
+  assert.equal(block.evidence.language.tag, "und");
+  assert.equal(block.evidence.profile.languageCount, 30);
+  assert.equal(block.evidence.scoring.profileCoversAllCataloguedLanguages, true);
+  assert.equal(block.evidence.scoring.calibrated, false);
+  assert.equal(block.evidence.scoring.independentGoldValidation, false);
+  assert.equal(block.evidence.scoring.probabilitiesProduced, false);
+  assert.equal(block.evidence.scoring.languageAssignmentProduced, false);
+  assert.equal(block.evidence.candidates.length, 30);
+  assert.equal(block.evidence.source.startUtf16, 0);
+  assert.equal(block.evidence.source.endUtf16, sample.text.length);
+  assert.equal(block.evidence.privacy.sourceTextStored, false);
+  assert.equal(JSON.stringify(block.evidence).includes(sample.text), false);
+  assert.equal(result.capabilities.characterNgramProfileEvidence,
+    "optional-private-orthographic-log-likelihood-not-calibrated");
+});
+
+test("RUNTIME-30 rechaza perfiles n-grama incompletos o con SHA-256 incorrecto", () => {
+  const sample = samples.find(item => item.tag === "ta");
+  assert.ok(sample);
+  const missingDigest = run(sample, {
+    characterNgramProfileJson: FULL_CHARACTER_NGRAM_PROFILE.profileJson
+  });
+  assert.equal(missingDigest.status, "rejected");
+  assert.equal(missingDigest.error.code, "incomplete-character-ngram-profile");
+  assert.equal(missingDigest.error.stage, "input");
+
+  const alteredDigest = run(sample, {
+    characterNgramProfileJson: FULL_CHARACTER_NGRAM_PROFILE.profileJson,
+    characterNgramProfileSha256: "0".repeat(64)
+  });
+  assert.equal(alteredDigest.status, "rejected");
+  assert.equal(alteredDigest.error.code, "invalid-character-ngram-profile");
+  assert.equal(alteredDigest.error.stage, "input");
+});
+
+test("RUNTIME-30 informa evidencia n-grama por bloque con offsets absolutos en Markdown", () => {
+  const text = "# Chapter\n\nThe first paragraph carries a quiet memory.\n\nThe second paragraph preserves the detail.";
+  const result = processLanguageDocument({
+    projectId: "runtime-ngram-markdown",
+    documentId: "ngram-multiple-blocks",
+    revision: 3,
+    fileName: "chapter.md",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "en",
+    characterNgramProfileJson: FULL_CHARACTER_NGRAM_PROFILE.profileJson,
+    characterNgramProfileSha256: FULL_CHARACTER_NGRAM_PROFILE.profileSha256
+  });
+
+  assert.equal(result.status, "complete", result.error?.message);
+  assert.ok(result.characterNgramEvidenceProfiles.length >= 2);
+  for (const item of result.characterNgramEvidenceProfiles) {
+    assert.equal(item.evidence.source.startUtf16, item.startUtf16);
+    assert.equal(item.evidence.source.endUtf16, item.endUtf16);
+    assert.equal(text.slice(item.startUtf16, item.endUtf16).length, item.evidence.source.textLengthUtf16);
+    assert.equal(item.evidence.language.tag, "und");
+  }
+});
+
+test("RUNTIME-30 limita la puntuación n-grama a 128 bloques y marca el documento partial", () => {
+  const paragraphs = Array.from({ length: 130 }, (_, index) =>
+    "Paragraph " + index + " keeps a private orthographic signal."
+  );
+  const text = paragraphs.join("\n\n");
+  const result = processLanguageDocument({
+    projectId: "runtime-ngram-block-limit",
+    documentId: "ngram-block-limit",
+    revision: 1,
+    fileName: "many-blocks.md",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "en",
+    characterNgramProfileJson: FULL_CHARACTER_NGRAM_PROFILE.profileJson,
+    characterNgramProfileSha256: FULL_CHARACTER_NGRAM_PROFILE.profileSha256
+  });
+
+  assert.equal(result.status, "partial", result.error?.message);
+  assert.equal(result.characterNgramEvidenceProfiles.length, 128);
+  assert.ok(result.warnings.some(item => item.includes("character-ngram-profile-block-limit-reached:128:")));
+});
+

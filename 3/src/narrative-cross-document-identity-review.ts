@@ -94,3 +94,211 @@ export function auditNarrativeCrossDocumentIdentityReviews(input: {
    "La ausencia de una decisión no significa que dos personajes sean distintos.",
    "La calidad de la decisión humana no se evalúa aquí; el resultado requiere gobierno editorial y auditoría externa."])});
 }
+
+export const NARRATIVE_CROSS_DOCUMENT_IDENTITY_CONSENSUS_VERSION = "0.1.0" as const;
+export const NARRATIVE_CROSS_DOCUMENT_IDENTITY_REQUIRED_REVIEWERS = 2 as const;
+export const MAX_NARRATIVE_CROSS_DOCUMENT_IDENTITY_DECISIONS = 10_000;
+
+export type NarrativeCrossDocumentIdentityConsensusStatus =
+ | "pending-independent-review"
+ | "consensus-same-entity"
+ | "consensus-different-entities"
+ | "consensus-undetermined"
+ | "requires-adjudication";
+
+export interface NarrativeCrossDocumentIdentityConsensusPair {
+ readonly leftScopedCharacterId: string;
+ readonly rightScopedCharacterId: string;
+ readonly status: NarrativeCrossDocumentIdentityConsensusStatus;
+ readonly reviewerCount: number;
+ readonly requiredReviewerCount: typeof NARRATIVE_CROSS_DOCUMENT_IDENTITY_REQUIRED_REVIEWERS;
+ readonly decisions: readonly NarrativeCrossDocumentIdentityLink[];
+ /** Consensus is editorial evidence only; the product must never merge IDs automatically. */
+ readonly entityMergeAllowed: false;
+}
+
+export interface NarrativeCrossDocumentIdentityConsensusReport {
+ readonly version: typeof NARRATIVE_CROSS_DOCUMENT_IDENTITY_CONSENSUS_VERSION;
+ readonly projectId: string;
+ readonly pairs: readonly NarrativeCrossDocumentIdentityConsensusPair[];
+ readonly counts: Readonly<{
+  pairCount: number;
+  pendingIndependentReview: number;
+  consensusSameEntity: number;
+  consensusDifferentEntities: number;
+  consensusUndetermined: number;
+  requiresAdjudication: number;
+ }>;
+ readonly limitations: readonly string[];
+}
+
+/**
+ * Aggregates independent human declarations for cross-document character identity.
+ * A single review remains pending; two or more distinct reviewers must agree.
+ * Disagreement is never resolved by majority vote and never triggers an entity merge.
+ */
+export function auditNarrativeCrossDocumentIdentityReviewConsensus(input: {
+ readonly work: NarrativeWorkContextReport;
+ readonly snapshots: readonly DocumentSnapshot[];
+ readonly decisions: readonly NarrativeCrossDocumentIdentityDecision[];
+}): NarrativeCrossDocumentIdentityConsensusReport {
+ if(!input?.work||!Array.isArray(input.snapshots)||!Array.isArray(input.decisions)) {
+  throw new TypeError("Se requieren contexto de obra, snapshots y decisiones.");
+ }
+ if(input.decisions.length>MAX_NARRATIVE_CROSS_DOCUMENT_IDENTITY_DECISIONS) {
+  throw new RangeError("La cantidad de decisiones excede el presupuesto del informe.");
+ }
+ const projectId=input.work.projectId;
+ requireId(projectId,"projectId");
+ const snapshots=new Map<string,DocumentSnapshot>();
+ for(const snapshot of input.snapshots) {
+  if(!snapshot||snapshot.projectId!==projectId||typeof snapshot.documentId!=="string"||
+     snapshots.has(snapshot.documentId)) {
+   throw new RangeError("Snapshots incompatibles o duplicados.");
+  }
+  snapshots.set(snapshot.documentId,snapshot);
+ }
+ if(!Array.isArray(input.work.characters)) throw new TypeError("El contexto de obra debe contener una lista de personajes.");
+ const characters=new Map(input.work.characters.map(character=>[character.scopedCharacterId,character]));
+ if(characters.size!==input.work.characters.length) {
+  throw new RangeError("El contexto de obra contiene IDs de personaje aislados duplicados.");
+ }
+
+ const decisionIds=new Set<string>();
+ const groups=new Map<string,{
+  leftScopedCharacterId:string;
+  rightScopedCharacterId:string;
+  reviewerIds:Set<string>;
+  decisions:NarrativeCrossDocumentIdentityLink[];
+ }>();
+
+ for(const [index,d] of input.decisions.entries()) {
+  if(!d||typeof d!=="object") throw new TypeError("Decisión inválida en índice "+index+".");
+  requireId(d.decisionId,"decisionId");
+  requireId(d.leftScopedCharacterId,"leftScopedCharacterId");
+  requireId(d.rightScopedCharacterId,"rightScopedCharacterId");
+  requireId(d.reviewerId,"reviewerId");
+  requireId(d.reviewReference,"reviewReference");
+  if(d.decisionSource!=="human") throw new TypeError("decisionSource debe declarar explícitamente human.");
+  if(decisionIds.has(d.decisionId)) throw new RangeError("decisionId duplicado.");
+  decisionIds.add(d.decisionId);
+  if(d.leftScopedCharacterId===d.rightScopedCharacterId) {
+   throw new RangeError("La revisión debe comparar dos personajes documentales distintos.");
+  }
+  if(!["same-entity","different-entities","undetermined"].includes(d.status)) {
+   throw new TypeError("Estado de decisión no admitido.");
+  }
+  const left=characters.get(d.leftScopedCharacterId);
+  const right=characters.get(d.rightScopedCharacterId);
+  if(!left||!right) throw new RangeError("La decisión referencia un personaje que no está en el contexto de obra.");
+  if(left.documentId===right.documentId) {
+   throw new RangeError("La revisión interdocumental requiere documentos distintos.");
+  }
+  const leftSnapshot=snapshots.get(left.documentId);
+  const rightSnapshot=snapshots.get(right.documentId);
+  if(!leftSnapshot||!rightSnapshot||leftSnapshot.revision!==left.revision||
+     rightSnapshot.revision!==right.revision) {
+   throw new RangeError("Falta el snapshot exacto de uno de los personajes.");
+  }
+  validateEvidence(d.leftEvidence,leftSnapshot,"leftEvidence");
+  validateEvidence(d.rightEvidence,rightSnapshot,"rightEvidence");
+
+  const orderedIds=[d.leftScopedCharacterId,d.rightScopedCharacterId].sort((a,b)=>a.localeCompare(b));
+  const pairKey=JSON.stringify(orderedIds);
+  let group=groups.get(pairKey);
+  if(!group) {
+   group={
+    leftScopedCharacterId:orderedIds[0]!,
+    rightScopedCharacterId:orderedIds[1]!,
+    reviewerIds:new Set<string>(),
+    decisions:[]
+   };
+   groups.set(pairKey,group);
+  }
+  if(group.reviewerIds.has(d.reviewerId)) {
+   throw new RangeError("Un mismo revisor no puede emitir dos decisiones para el mismo par, aunque invierta el orden.");
+  }
+  group.reviewerIds.add(d.reviewerId);
+
+  const originalLink:NarrativeCrossDocumentIdentityLink=Object.freeze({
+   decisionId:d.decisionId,
+   leftScopedCharacterId:left.scopedCharacterId,
+   rightScopedCharacterId:right.scopedCharacterId,
+   leftDocumentId:left.documentId,
+   rightDocumentId:right.documentId,
+   status:d.status,
+   reviewerId:d.reviewerId,
+   reviewReference:d.reviewReference,
+   evidence:Object.freeze([d.leftEvidence,d.rightEvidence]) as readonly [TextEvidence,TextEvidence],
+   reviewStatus:"human-review-declared" as const
+  });
+  const normalizedLink=originalLink.leftScopedCharacterId===group.leftScopedCharacterId
+   ? originalLink
+   : Object.freeze({
+      ...originalLink,
+      leftScopedCharacterId:originalLink.rightScopedCharacterId,
+      rightScopedCharacterId:originalLink.leftScopedCharacterId,
+      leftDocumentId:originalLink.rightDocumentId,
+      rightDocumentId:originalLink.leftDocumentId,
+      evidence:Object.freeze([originalLink.evidence[1],originalLink.evidence[0]]) as readonly [TextEvidence,TextEvidence]
+     });
+  group.decisions.push(normalizedLink);
+ }
+
+ const pairs:NarrativeCrossDocumentIdentityConsensusPair[]=[...groups.values()]
+  .map(group=>{
+   const decisions=[...group.decisions].sort((a,b)=>
+    a.reviewerId.localeCompare(b.reviewerId)||a.decisionId.localeCompare(b.decisionId)
+   );
+   let status:NarrativeCrossDocumentIdentityConsensusStatus;
+   if(group.reviewerIds.size<NARRATIVE_CROSS_DOCUMENT_IDENTITY_REQUIRED_REVIEWERS) {
+    status="pending-independent-review";
+   } else {
+    const declaredStatuses=new Set(decisions.map(decision=>decision.status));
+    if(declaredStatuses.size!==1) status="requires-adjudication";
+    else {
+     const onlyStatus=decisions[0]!.status;
+     status=onlyStatus==="same-entity"?"consensus-same-entity"
+      :onlyStatus==="different-entities"?"consensus-different-entities"
+      :"consensus-undetermined";
+    }
+   }
+   return Object.freeze({
+    leftScopedCharacterId:group.leftScopedCharacterId,
+    rightScopedCharacterId:group.rightScopedCharacterId,
+    status,
+    reviewerCount:group.reviewerIds.size,
+    requiredReviewerCount:NARRATIVE_CROSS_DOCUMENT_IDENTITY_REQUIRED_REVIEWERS,
+    decisions:Object.freeze(decisions),
+    entityMergeAllowed:false as const
+   });
+  })
+  .sort((a,b)=>
+   a.leftScopedCharacterId.localeCompare(b.leftScopedCharacterId)||
+   a.rightScopedCharacterId.localeCompare(b.rightScopedCharacterId)
+  );
+
+ const countStatus=(status:NarrativeCrossDocumentIdentityConsensusStatus)=>pairs.filter(pair=>pair.status===status).length;
+ return Object.freeze({
+  version:NARRATIVE_CROSS_DOCUMENT_IDENTITY_CONSENSUS_VERSION,
+  projectId,
+  pairs:Object.freeze(pairs),
+  counts:Object.freeze({
+   pairCount:pairs.length,
+   pendingIndependentReview:countStatus("pending-independent-review"),
+   consensusSameEntity:countStatus("consensus-same-entity"),
+   consensusDifferentEntities:countStatus("consensus-different-entities"),
+   consensusUndetermined:countStatus("consensus-undetermined"),
+   requiresAdjudication:countStatus("requires-adjudication")
+  }),
+  limitations:Object.freeze([
+   "El quorum requiere dos IDs de revisor distintos por par; sus identidades y competencias siguen siendo declaraciones no autenticadas.",
+   "Una única decisión nunca se presenta como consenso; queda pendiente de revisión independiente.",
+   "El desacuerdo no se resuelve por mayoría. El par queda en requires-adjudication hasta recibir una adjudicación externa al módulo.",
+   "El consenso undetermined conserva explícitamente la incertidumbre y no equivale a different-entities.",
+   "Ningún consenso permite fusionar personajes, reescribir IDs, unir cronologías ni alterar el contexto de obra.",
+   "Cada decisión conserva dos evidencias exactas, ligadas a los snapshots y revisiones indicados.",
+   "La calidad editorial de las decisiones requiere revisión humana competente y gobierno del proyecto."
+  ])
+ });
+}

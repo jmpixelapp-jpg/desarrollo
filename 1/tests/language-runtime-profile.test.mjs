@@ -199,6 +199,22 @@ test('todas las variantes catalogadas apuntan al mismo perfil base sin mutarlo',
 });
 
 
+test('declara correctamente los cuatro idiomas que requieren léxico segmentador aprobado', () => {
+  for (const tag of ['zh', 'ja', 'th', 'vi']) {
+    const resolved = resolveLanguageRuntimeProfile(tag);
+    assert.equal(resolved.status, 'resolved');
+    assert.ok(resolved.profile.limitations.some(item =>
+      item.includes('26 idiomas') && item.includes('zh, ja, th y vi')
+    ));
+  }
+  for (const tag of ['en', 'ko']) {
+    const resolved = resolveLanguageRuntimeProfile(tag);
+    assert.equal(resolved.status, 'resolved');
+    assert.ok(resolved.profile.limitations.every(item => !item.includes('depende de Intl.Segmenter')));
+  }
+});
+
+
 test('ningún perfil se marca como capacidad lingüística completa', () => {
   for (const profile of listLanguageRuntimeProfiles()) {
     assert.equal(profile.readiness, 'technical-candidate-runtime-unvalidated');

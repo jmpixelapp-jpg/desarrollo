@@ -1,5 +1,8 @@
 # DATA-136 — preflight de Common Voice por locale exacto y licencia
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe una antigua búsqueda, descarga, preflight, importación o preparación de material de terceros. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza adquisición/copia, importación, procesamiento, entrenamiento, evaluación, redistribución ni incorporación al producto. No reutilizar archivos, transcripciones, corpus, perfiles ni recibos aquí descritos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Área:** 2 — adquisición y preparación de fuentes auxiliares.  
 **Fecha:** 3 de diciembre de 2026.  
 **Estado:** implementado en rama; pendiente de CI sobre este HEAD y de ejecución con paquetes reales de Mozilla Data Collective.  

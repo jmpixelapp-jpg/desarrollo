@@ -117,7 +117,7 @@ Los siguientes pipelines se mantienen en el repositorio como código histórico 
 - Entrenamiento de perfiles n-grama a partir de corpus externos.
 - Cualquier pipeline de Área 2 o Área 3 que convierta material externo en corpus de trabajo, muestras de entrenamiento, perfiles o datasets del producto.
 
-Los ejecutores deben bloquearse por defecto. La excepción anterior del adaptador CC0 de pruebas en memoria queda revocada: tampoco se permite adquirir ni importar texto externo bajo esa excepción. Las pruebas de código deben utilizar fixtures originales o sintéticos, sin descargar ni importar material de terceros.
+Los ejecutores deben bloquearse por defecto. La excepción anterior del adaptador CC0 de pruebas en memoria queda revocada: tampoco se permite adquirir ni importar texto externo bajo esa excepción antigua. Esta prohibición no revoca la autorización posterior y específica DATA-162, que es la única excepción vigente para obtener escritos externos y usarlos en pruebas técnicas privadas DATA-30 y validación posterior COMPRENSIÓN-30; se debe aplicar exclusivamente dentro del alcance y guardas de DATA-162. Las pruebas de código deben utilizar fixtures originales o sintéticos, sin descargar ni importar material de terceros.
 
 ## 9. Historial y precedencia
 

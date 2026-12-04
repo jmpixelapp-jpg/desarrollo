@@ -1788,3 +1788,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Diseño:** `docs/INDICE_VINCULOS_CAUSALES_POR_EVENTO.md`.
 
 - CI Área 3 [#47298579891](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47298579891): **SUCCESS**; type-check y build correctos; suite completa **2.608/2.608 pruebas**, 0 fallos. La prueba de grafo causal de 1.200 eventos quedó incluida.
+
+## 2026-12-04 — corrección de clasificación de cobertura del ledger
+
+- Se detectó una clasificación engañosa: combinaciones parciales (por ejemplo, marco + entidad sin participantes de evento) se publicaban como anotaciones integradas. También había estados inalcanzables porque el marco proposicional es obligatorio.
+- Se sustituyó por estados explícitos que describen el número/tipo de canales adicionales presentes. La cobertura individual por canal sigue siendo autoritativa.
+- Pruebas añadidas para marco-only, entidad-only sobre marco, participantes sobre marco, canales estructurales y combinaciones parciales.
+- No se infiere rol semántico ni se completan huecos. CI pendiente de ejecución.
+- Diseño: `docs/ESTADOS_COBERTURA_LEDGER_PROPOSICIONAL.md`.

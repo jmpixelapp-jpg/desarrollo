@@ -1,7 +1,59 @@
-# Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 09:26 UTC (06:26 BRT)
+# Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 22:24 UTC (19:24 BRT)
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
-**Runtime documental:** `0.6.17` · **Segmentador:** `0.4.12` / schema `1.1.0` · **Adaptador canónico:** `0.2.7` / schema `1.1.0` · **Lote documental:** schema `1.1.0` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
+**Runtime documental:** `0.6.18` · **Segmentador:** `0.4.12` / schema `1.1.0` · **Adaptador canónico:** `0.2.7` / schema `1.1.0` · **Lote documental:** schema `1.2.0` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
+
+## RUNTIME-30 0.6.18 — puerta estricta de cobertura de los 30 idiomas (2026-12-04)
+
+**Commits de implementación:** `3c2d7d7e4fb96fd88e229487de6a13701a9ce356` (API, pruebas y especificación) y `c671f6ae057ae2d4b73bc34e0997c82cb7514ab8` (corrección de dos expectativas de versión antiguas). Las validaciones de este corte ejecutaron `c671f6ae057ae2d4b73bc34e0997c82cb7514ab8`.
+
+### Cambios ejecutados
+
+- `language-document-runtime.ts` pasa a motor **0.6.18** y schema de lote **1.2.0**.
+- `processLanguageDocumentBatch(documents, options?)` incorpora `coveragePolicy`:
+  - `submitted-documents` (predeterminada): mantiene compatibilidad con lotes parciales y permite repetir idiomas. `coveragePolicySatisfied` es true si ningún documento fue rechazado ni quedó no disponible.
+  - `all-30-base-languages-exactly-once`: exige 30 documentos procesados y exactamente una representación exitosa/parcial de cada uno de los 30 idiomas base.
+- La cobertura de lote expone `duplicateBaseLanguages` además de los idiomas procesados y faltantes. Las opciones desconocidas y políticas no admitidas se rechazan, no se ignoran.
+- La puerta estricta preserva los resultados individuales si la matriz está incompleta; informa `coveragePolicySatisfied: false` y `status: partial` sin descartar los documentos que sí se procesaron.
+- `coveragePolicySatisfied` mide **cobertura de ejecución**, no calidad lingüística. La matriz puede estar satisfecha y el lote permanecer `partial` cuando un idioma conserva limitaciones léxicas, como zh/ja/th/vi sin léxico propio aprobado.
+- Se exportan los nuevos tipos de política/opciones desde `src/index.ts`. Se añadieron regresiones de matriz completa, duplicados/faltantes, lote de un idioma por defecto y rechazo de opciones inválidas.
+- No se agregaron corpus, léxicos, perfiles ni modelos externos; tampoco se elevaron estados de aprobación nativa.
+
+### Archivos actualizados
+
+- `src/language-document-runtime.ts`
+- `src/index.ts`
+- `tests/language-document-runtime.test.mjs`
+- `docs/LANGUAGE_DOCUMENT_RUNTIME.md`
+- `README.md`
+- Este registro maestro y el índice operativo.
+
+### Validación observada
+
+- **Regresiones focalizadas:** workflow [#47437237886](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47437237886), commit `c671f6ae057ae2d4b73bc34e0997c82cb7514ab8`, `success`: build/type-check y guards reference-only **22/22 PASS**; regresiones sintéticas RUNTIME-30 **151/151 PASS**.
+- **Área 1:** workflow [#47437237939](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47437237939), mismo commit. El job principal finalizó `success`: build/type-check, suite completa **2.088/2.088 PASS**, benchmarks, auditoría de los 30 paquetes propios y verificación de muestras propias **30 idiomas / 90 muestras (3 por idioma) PASS**.
+- **Node.js 26:** Ubuntu **316/316 PASS** y Windows **316/316 PASS**, incluidos build/type-check y conformidad Unicode. macOS permanece `queued`; el workflow Área 1 agregado sigue `queued` por ese job. No se cuenta macOS como aprobado.
+- **Integración transversal:** workflow [#47437238110](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47437238110), mismo commit, `success`: Área 1 **2.088/2.088**, Área 2 **1.235/1.235**, Área 3 **2.655/2.655** y contratos reales **23/23 PASS**. Compilaciones de las tres áreas, análisis sintético multilingüe, auditoría de los paquetes propios y verificación de recursos QA originales completados.
+- **Entrenamiento/adquisición externa:** workflow de entrenamiento autorizado [#47437237909](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47437237909) quedó `skipped`. Los pasos de adquisición, descarga, importación y entrenamiento del workflow de Área 1 también quedaron `skipped`. Se mantuvo la política vigente reference-only.
+
+### Límites que siguen vigentes
+
+- **30/30** en la política estricta significa una ejecución estructurada por cada idioma base declarado; no equivale a precisión nativa, aceptación gold ni cobertura regional 97/97.
+- La cobertura de palabras en 26 bases sigue siendo `orthographic-candidate / candidate-only`; no se afirma morfología ni cobertura exhaustiva de compuestos.
+- **zh, ja, th y vi** continúan `no-approved-lexicon / unclassified` sin léxico propio aprobado para la variante exacta; sus documentos pueden quedar `partial`.
+- Aceptación lingüística gold permanece en **0/30 idiomas y 0/97 variantes**; no se inventan revisiones nativas ni aprobaciones.
+- La detección automática de idioma/variante no está implementada/calibrada; los documentos deben declarar su `languageTag`. Morfología, sintaxis, cláusulas, diálogo y paridad Android WebView/Electron siguen pendientes.
+- La matriz macOS Node.js 26 continúa en cola en el último corte y no se cuenta como PASS.
+
+### Próximos pasos priorizados
+
+1. **Cerrar la matriz macOS:** obtener un resultado Node.js 26 y registrar su conteo; la aceptación de Linux/Windows no sustituye ese job.
+2. **Léxicos propios zh/ja/th/vi:** ampliar cobertura por variante exacta; exigir dos revisiones independientes y evidencia antes de promover cualquier entrada.
+3. **Calidad de las otras 26 bases:** medir candidatos, compuestos y errores con muestras originales; preparar revisión nativa antes de convertir candidatos en léxico aprobado.
+4. **Variantes 97/97:** ampliar políticas y pruebas por tag BCP 47 exacto sin confundir herencia de base con reglas regionales revisadas.
+5. **Capas lingüísticas superiores:** diseñar/implementar detección calibrada con abstención, morfología, cláusulas, sintaxis, citas y diálogo mediante pruebas propias.
+6. **Paridad de ejecución:** ejecutar los mismos fixtures originales/sintéticos en Node.js, navegador, Android WebView y Electron.
+7. Mantener el registro maestro actualizado después de cada tanda; no elevar porcentajes ni estados gold por compilación o cobertura técnica.
 
 ## Registro obligatorio y avance RUNTIME-30 — cobertura léxica por locale y lote (2026-12-04)
 

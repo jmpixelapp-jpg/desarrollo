@@ -164,6 +164,23 @@ test("legacy external-corpus workflows are disabled and Windows CI only tests po
   assert.match(runtime, /Preflight external corpus queries \(no download\)\s*\n\s+if: false/u);
   assert.match(runtime, /One-time live Tatoeba sample[^\n]*\s*\n\s+if: false/u);
   assert.match(runtime, /One-time live private external-data preparation[^\n]*\s*\n\s+if: false/u);
+  const runtimeSteps = runtime.split(/(?=^      - name: )/mu)
+    .filter(step => step.startsWith("      - name: "));
+  const externalOperationSteps = runtimeSteps.filter(step =>
+    /1\/scripts\/(?:acquire-tatoeba-corpus|audit-tatoeba-corpus|prepare-private-external-training-data|prepare-and-train-external-corpus-profiles|prepare-ud-word-segmentation-profiles|import-common-voice|download-and-import-common-voice)\.mjs/u.test(step)
+  );
+  assert.ok(externalOperationSteps.length >= 6, "all external acquisition/import/training steps must be located");
+  for (const step of externalOperationSteps) {
+    const name = step.match(/^      - name: ([^\n]+)/mu)?.[1] ?? "unknown";
+    assert.match(step, /^        if: false\b/mu, name + " must remain disabled");
+  }
+  const catalogReferenceStep = runtimeSteps.find(step =>
+    step.includes("One-time live Common Voice catalog metadata discovery (no archive download)")
+  );
+  assert.ok(catalogReferenceStep, "metadata-only catalogue reference discovery must remain explicit");
+  assert.match(catalogReferenceStep, /discoverCommonVoiceV27/u);
+  assert.match(catalogReferenceStep, /result\.downloadPerformed !== false/u);
+  assert.doesNotMatch(catalogReferenceStep, /importCommonVoice|download-and-import-common-voice|\.tsv|transcriptText/u);
 });
 
 test("Area 1 AI instructions supersede the revoked 2026-12-02 corpus-training authorization", async () => {

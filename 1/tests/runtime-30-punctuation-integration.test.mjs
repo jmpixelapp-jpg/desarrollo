@@ -144,7 +144,8 @@ test("RUNTIME-30 exposes paired-delimiter balance and block warnings for all 30 
     assert.equal(balanced.source.reconstructionExact, true, sample.tag);
     const balancedProfile = balanced.punctuationProfiles[0];
     assert.ok(balancedProfile, sample.tag + ": punctuation profile");
-    assert.equal(balancedProfile.analysis.delimiterAudit.balanced, true, sample.tag);
+    assert.equal(balancedProfile.analysis.delimiterAudit.balanced, true,
+      sample.tag + ": " + JSON.stringify(balancedProfile.analysis.delimiterAudit));
     assert.equal(balancedProfile.analysis.delimiterAudit.matchedPairCount, 1, sample.tag);
     assert.equal(balanced.warnings.includes("unbalanced-punctuation-delimiters:" + balancedProfile.nodeId), false,
       sample.tag + ": no warning for balanced pair");

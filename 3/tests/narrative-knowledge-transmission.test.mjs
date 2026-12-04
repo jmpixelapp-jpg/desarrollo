@@ -35,3 +35,16 @@ test("una adquisición confirmada posterior resuelve una observación ambigua an
  assert.equal(report.findings[0].status,"source-prior-acquisition-observed");
  assert.equal(report.findings[0].sourceAcquisitionEventId,"luis-confirmed-later");
 });
+
+test("mantiene la adquisición correcta con miles de eventos ajenos en el proyecto",()=>{
+ const unrelated=Array.from({length:1500},(_,index)=>({
+  ...sourceEvent,
+  eventId:"unrelated-"+index,
+  knowledgeId:"other-knowledge-"+index,
+  chronologyOrder:index+10
+ }));
+ const report=run([sourceEvent,...unrelated,transfer]);
+ assert.equal(report.findings.length,1);
+ assert.equal(report.findings[0].status,"source-prior-acquisition-observed");
+ assert.equal(report.findings[0].sourceAcquisitionEventId,"luis-learned");
+});

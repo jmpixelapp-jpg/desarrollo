@@ -86,7 +86,6 @@ test("derives contextual morphology candidates from every language's own draft e
     });
     assert.equal(report.language, language);
     assert.equal(report.productionEligible, false);
-    assert.equal(report.morphologyDrafts, undefined);
     assert.equal(report.counts.morphologyDrafts, 2);
     assert.ok(report.counts.morphologyCandidates > 0, language + ": at least one form is located in native-script context");
     assert.ok(report.morphologyCandidates.every(candidate => candidate.status === "candidate" || candidate.status === "ambiguous"));

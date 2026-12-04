@@ -81,9 +81,9 @@ La excepción no autoriza pesos/modelos de terceros, código de terceros, recurs
 
 ## 7. Estado de integración y siguiente paso
 
-La implementación de adquisición de prueba Wikisource DATA-154 está en PR #322 y no debe confundirse con una entrega integrada en `main`. Su workflow real #47261903682 informó 19 documentos adquiridos en 19/30 idiomas base, 17 observaciones completas y 2 parciales; faltaron 11 idiomas (`zh`, `ru`, `nl`, `hi`, `ur`, `tr`, `fa`, `id`, `he`, `th`, `ta`). Los derechos de las obras permanecen sin certificar y el informe indica efecto cero sobre DATA-30, los gates, el runtime y COMPRENSIÓN-30. Este resultado es una línea base de pruebas, no la cobertura completa del proyecto.
+DATA-154 queda como antecedente. La última ejecución DATA-165, workflow #47281313962, informó 20 documentos realmente descargados en 20/30 idiomas base, 18 observaciones completas y 2 parciales; faltaron diez (`zh`, `ru`, `nl`, `hi`, `ur`, `tr`, `fa`, `id`, `he`, `no`). DATA-166 corrige el limitador compartido entre metadatos/HTML, añade reintentos de red/transitorios y exige la ID ejecutable de autorización. Los derechos de las obras permanecen sin certificar y el informe indica efecto cero sobre DATA-30, los gates, el runtime y COMPRENSIÓN-30. Este resultado es una línea base de pruebas, no la cobertura completa del proyecto.
 
-Siguiente paso: resolver individualmente los 11 huecos, validar la trazabilidad y la política de derechos por edición, volver a ejecutar el observador y publicar únicamente métricas agregadas. Los materiales admitidos quedan en el workspace temporal y aislado previsto por el pipeline.
+Siguiente paso: ejecutar DATA-166 sobre el manifiesto reconciliado, resolver individualmente los huecos, validar la trazabilidad y derechos por edición/transcripción y publicar solo métricas agregadas. No promover candidatos pendientes. Los materiales admitidos quedan en el workspace temporal y aislado previsto por el pipeline.
 
 ## 8. Prevalencia
 

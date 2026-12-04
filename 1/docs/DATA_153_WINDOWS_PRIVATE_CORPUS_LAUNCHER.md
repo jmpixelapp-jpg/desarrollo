@@ -147,3 +147,18 @@ powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-da
 El lanzador deja los archivos UD en `D:\MotorLiterario-Corpus\ud-word-segmentation\<UTC-run>\source\` y los cinco perfiles en el subdirectorio `profiles\`. La carpeta de cada ejecución tiene un timestamp UTC para no sobrescribir una adquisición anterior. El lock incluye la procedencia y SHA-256 de las cinco fuentes. La opción no descarga `dev` ni `test`, y no sube nada a GitHub. Si UD falla, el script devuelve error, pero conserva el resultado Tatoeba ya auditado.
 
 `-DryRun` es incompatible con `-IncludeUdWordSegmentation` porque el segundo activa descargas reales; el lanzador rechaza esa combinación antes de instalar dependencias o ejecutar npm. La CI Windows comprueba el forwarding usando un stub de npm, sin descargar corpus.
+
+
+## DATA-180 — iniciador de doble clic para Windows
+
+Para usuarios que no quieran abrir PowerShell, hay un archivo `1/ADQUIRIR_30_IDIOMAS.bat`. Abra la carpeta `1` y haga doble clic en el archivo. El iniciador ejecuta Tatoeba para los 30 idiomas y, después, la adquisición UD de cinco fuentes `train` y sus perfiles Unicode 18.0.0.
+
+Por defecto, los datos quedan en:
+
+```text
+%USERPROFILE%\MotorLiterario-Corpus
+```
+
+Ejemplo típico: `C:\Users\<usuario>\MotorLiterario-Corpus`. Para cambiar la carpeta sin editar el archivo, defina la variable de entorno `MOTOR_LITERARIO_CORPUS_ROOT` antes de ejecutarlo. Requisitos: Node.js 22.13.0 o superior y acceso a Internet. No descarga Common Voice, porque los paquetes oficiales se obtienen por separado desde Mozilla Data Collective.
+
+La CI Windows ejecuta el archivo `.bat` con npm simulado y comprueba que los pasos Tatoeba/UD y las rutas con espacios se transmiten correctamente; esa prueba no descarga datos.

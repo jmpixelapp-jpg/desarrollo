@@ -110,6 +110,45 @@ jobs:
           Write-Host "DryRun correctly rejects UD acquisition before npm installation."
           $global:LASTEXITCODE = 0
 
+      - name: Verify one-click Windows acquisition launcher without downloading corpora
+        shell: pwsh
+        run: |
+          $stubDirectory = Join-Path $env:RUNNER_TEMP "npm-stub-one-click"
+          $outputRoot = Join-Path $env:RUNNER_TEMP "Motor Literario private output"
+          $logPath = Join-Path $env:RUNNER_TEMP "npm-one-click.log"
+
+          New-Item -ItemType Directory -Force -Path $stubDirectory | Out-Null
+          @'
+          @echo off
+          echo %*>>"%NPM_LOG%"
+          exit /b 0
+          '@ | Set-Content -LiteralPath (Join-Path $stubDirectory "npm.cmd") -Encoding ascii
+
+          $env:NPM_LOG = $logPath
+          $env:MOTOR_LITERARIO_CORPUS_ROOT = $outputRoot
+          $env:MOTOR_LITERARIO_NO_PAUSE = "1"
+          $env:PATH = $stubDirectory + ";" + $env:PATH
+          & cmd.exe /d /c ".\1\ADQUIRIR_30_IDIOMAS.bat"
+          if ($LASTEXITCODE -ne 0) {
+            throw "The double-click acquisition launcher returned $LASTEXITCODE."
+          }
+
+          $calls = @(Get-Content -LiteralPath $logPath)
+          if ($calls.Count -ne 3) {
+            throw "Expected npm install, Tatoeba acquisition/training and UD acquisition/training; observed $($calls.Count)."
+          }
+          if (-not $calls[1].Contains("prepare:and-train:external-profiles") -or
+              -not $calls[2].Contains("prepare:ud-word-segmentation-profiles")) {
+            throw "One-click launcher did not run Tatoeba then UD in order."
+          }
+          $allCalls = $calls -join [Environment]::NewLine
+          foreach ($required in @($outputRoot, "ud-word-segmentation", "\source", "\profiles")) {
+            if (-not $allCalls.Contains($required)) {
+              throw "One-click launcher did not preserve output path: $required"
+            }
+          }
+          Write-Host "Double-click launcher passed; npm was stubbed and no dataset was downloaded."
+
       - name: Verify Common Voice Tamil Urdu arguments without downloading packages
         shell: pwsh
         run: |

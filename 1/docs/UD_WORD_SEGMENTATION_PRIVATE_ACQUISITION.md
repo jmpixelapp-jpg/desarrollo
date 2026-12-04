@@ -237,3 +237,7 @@ powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-da
 ```
 
 Cuando Tatoeba ya está completo y auditado en esa raíz, añadir `-ReuseExistingTatoeba` para evitar una nueva descarga. Los perfiles se crean en `<OutputRoot>\ud-word-segmentation\<UTC-run>\profiles\` y las fuentes train/lock en el subdirectorio `source\`. Cada ejecución tiene una carpeta fechada que evita sobrescribir adquisiciones previas. La opción es real y descarga cinco archivos train; no es parte de `-DryRun`.
+
+### Ejecución sin consola — iniciador de doble clic
+
+En Windows, abra la carpeta `1` y ejecute `ADQUIRIR_30_IDIOMAS.bat`. El iniciador guarda Tatoeba + UD en `%USERPROFILE%\MotorLiterario-Corpus`, separado del repositorio. No requiere editar código ni escribir el comando PowerShell. Requiere Node.js 22.13.0 o superior e Internet. Si la adquisición UD falla después de Tatoeba, conserve la carpeta de salida y revise el mensaje; el lanzador no borra el corpus ya validado.

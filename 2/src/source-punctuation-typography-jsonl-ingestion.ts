@@ -171,7 +171,7 @@ export function ingestSourcePunctuationTypographyJsonlResource(input: SourcePunc
   }
   const sampleIds = new Set<string>();
   const sampleTypes = new Set<string>();
-  const sampleTypeCounts: Record<string, number> = Object.create(null);
+  const sampleTypeCounts: Record<string, number> = {};
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index]!;
     if (!line.trim()) throw new Error("El JSONL contiene una línea vacía.");

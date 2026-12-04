@@ -303,7 +303,7 @@ test("ingesta punctuation-typography original como muestras pending sin exponer 
       reviewStatus:"pending-native-speaker-review",rightsReviewStatus:"pending-formal-human-confirmation"
     };
   });
-  const jsonlText=rows.map(row=>JSON.stringify(row)).join("\\n")+"\\n";
+  const jsonlText=rows.map(row=>JSON.stringify(row)).join("\n")+"\n";
   const rawBytes=Buffer.from(jsonlText,"utf8");
   const resource={
     resourceId:"own-es-punctuation-fixture",family:"punctuation-typography",
@@ -324,12 +324,13 @@ test("ingesta punctuation-typography original como muestras pending sin exponer 
   await writeFile(manifestPath,JSON.stringify(manifest,null,2));
   const report=await scanArea1Packages({area1Root:fixture.root,projectId:PROJECT_ID});
   assert.equal(report.punctuationResourceCount,1);
-  assert.equal(report.punctuationSampleCount,6);
-  assert.equal(report.pendingPunctuationResourceCount,1);
   assert.equal(report.unhandledResourceCount,0);
   const summary=report.resources.find(item=>item.resourceId===resource.resourceId);
-  assert.equal(summary.status,"pending-review");
+  assert.ok(summary,JSON.stringify(report.resources));
+  assert.equal(summary.status,"pending-review",JSON.stringify(summary));
   assert.equal(summary.resourceReviewStatus,"pending");
+  assert.equal(report.punctuationSampleCount,6,JSON.stringify(summary));
+  assert.equal(report.pendingPunctuationResourceCount,1);
   assert.deepEqual(summary.sampleTypeCounts,Object.fromEntries(types.map(type=>[type,1])));
   const serialized=JSON.stringify(report);
   assert.equal(serialized.includes(texts[0]),false);

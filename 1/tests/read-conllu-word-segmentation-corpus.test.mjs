@@ -90,6 +90,9 @@ test("omite filas de rango multiword y nodos vacíos sin alterar los IDs de toke
     ["2.1", "extra", "_", "X", "_", "_", "_", "_", "_", "_"].join("\t")
   ]);
   assert.deepEqual(result.tokens.map(item => item.form), ["chủ", "tịch"]);
+  assert.equal(result.tokenCount, 2);
+  assert.equal(result.surfaceTokenCount, 1);
+  assert.equal(result.multiwordTokenCount, 1);
   assert.equal(result.reconstructionExact, true);
 });
 
@@ -156,4 +159,19 @@ test("rechaza sentencias con metadatos, columnas, IDs o límites inválidos", ()
     }),
     error => error.code === "sentence-line-budget-exceeded"
   );
+});
+
+test("reconstruye con la forma del token superficial y conserva las palabras internas para entrenar", () => {
+  const result = parseConlluSentence([
+    "# sent_id = es-mwt-1",
+    "# text = al",
+    ["1-2", "al", "_", "_", "_", "_", "_", "_", "_", "_"].join("\\t"),
+    token(1, "a"),
+    token(2, "el")
+  ]);
+  assert.deepEqual(result.tokens.map(item => item.form), ["a", "el"]);
+  assert.equal(result.tokenCount, 2);
+  assert.equal(result.surfaceTokenCount, 1);
+  assert.equal(result.reconstructedText, "al");
+  assert.equal(result.reconstructionExact, true);
 });

@@ -252,11 +252,13 @@ async function validateTrainSourceBeforeAnyProfileWrite(source, inputDirectory, 
   let lexicalTokenCount = 0;
   let reconstructionMismatchCount = 0;
   let unavailableFormTokenCount = 0;
+  let unavailableSurfaceFormTokenCount = 0;
   let firstMismatchSentenceIdHash = null;
   try {
     for await (const sentence of sentenceStream(filePath)) {
       sentenceCount++;
       unavailableFormTokenCount += sentence.unavailableFormTokenCount ?? 0;
+      unavailableSurfaceFormTokenCount += sentence.unavailableSurfaceFormTokenCount ?? 0;
       if (!sentence.reconstructionExact) {
         reconstructionMismatchCount++;
         if (firstMismatchSentenceIdHash === null) {
@@ -307,6 +309,7 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
   let lexicalTokenCount = 0;
   let skippedTokenCount = 0;
   let unavailableFormTokenCount = 0;
+  let unavailableSurfaceFormTokenCount = 0;
   let maxTokenCodePoints = 0;
   let reconstructionMismatchCount = 0;
 
@@ -315,6 +318,7 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
       sentenceCount++;
       syntacticTokenCount += sentence.tokenCount;
       unavailableFormTokenCount += sentence.unavailableFormTokenCount ?? 0;
+      unavailableSurfaceFormTokenCount += sentence.unavailableSurfaceFormTokenCount ?? 0;
       if (!sentence.reconstructionExact) reconstructionMismatchCount++;
       for (const token of sentence.tokens) {
         const normalized = normalizeWordToken(token.form, source.languageBase);
@@ -374,6 +378,7 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
       lexicalTokenCount,
       skippedTokenCount,
       unavailableFormTokenCount,
+      unavailableSurfaceFormTokenCount,
       uniqueTokenCount: counts.size,
       maxTokenCodePoints,
       reconstructionMismatchCount
@@ -411,6 +416,7 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
     lexicalTokenCount,
     skippedTokenCount,
     unavailableFormTokenCount,
+    unavailableSurfaceFormTokenCount,
     uniqueTokenCount: counts.size,
     reconstructionMismatchCount,
     trainFileSha256: digest.sha256,
@@ -474,6 +480,9 @@ export async function trainUdWordSegmentationProfiles(options) {
     totalUniqueTokenHashes: summaries.reduce((sum, item) => sum + item.uniqueTokenCount, 0),
     totalUnavailableFormTokenCount: summaries.reduce(
       (sum, item) => sum + item.unavailableFormTokenCount, 0
+    ),
+    totalUnavailableSurfaceFormTokenCount: summaries.reduce(
+      (sum, item) => sum + item.unavailableSurfaceFormTokenCount, 0
     ),
     rawTokenFormsStored: false,
     rawSentenceTextStored: false,

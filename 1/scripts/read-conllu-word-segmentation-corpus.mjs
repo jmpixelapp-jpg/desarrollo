@@ -50,40 +50,56 @@ function parseMetadata(lines) {
   return { sentenceId, text };
 }
 
-function parseTokenLine(line, lineNumber) {
-  const columns = line.split("\t");
-  if (columns.length !== 10) {
-    throw inputError("invalid-column-count", "Cada línea CoNLL-U debe tener exactamente 10 columnas.", lineNumber);
-  }
-  const id = columns[0];
-  if (/^\d+-\d+$/u.test(id) || /^\d+\.\d+$/u.test(id)) return null;
-  if (!/^\d+$/u.test(id)) {
-    throw inputError("invalid-token-id", "El ID del token debe ser entero, rango multiword o nodo vacío.", lineNumber);
-  }
-  const form = columns[1];
-  // CoNLL-U permits "_" when a syntactic word has no available surface form.
-  // Count it, but never turn the placeholder into a literal vocabulary item.
-  if (form === "_") {
-    return Object.freeze({
-      id: Number(id),
-      form: null,
-      spaceAfterNo: false,
-      missingForm: true
-    });
-  }
+function parseFormValue(form, lineNumber) {
+  // CoNLL-U reserves a standalone underscore for an unspecified FORM. A literal
+  // underscore is application-dependent; treating it as missing is safe because
+  // the sentence-level surface reconstruction below must still match # text exactly.
+  if (form === "_") return null;
   let formProblem = null;
   if (form.length === 0) formProblem = "empty-form";
   else if (form.length > MAX_CONLLU_FORM_UTF16) formProblem = "form-too-long";
   else if (form.trim() !== form) formProblem = "leading-or-trailing-whitespace";
-  else if (/[\u0000-\u001f\u007f]/u.test(form)) formProblem = "control-character";
+  else if (/[\\u0000-\\u001f\\u007f]/u.test(form)) formProblem = "control-character";
   if (formProblem !== null) {
     const error = inputError("invalid-token-form", "FORM debe ser texto no vacío, acotado y sin controles.", lineNumber);
     error.formProblem = formProblem;
     throw error;
   }
+  return form;
+}
+
+function parseTokenLine(line, lineNumber) {
+  const columns = line.split("\\t");
+  if (columns.length !== 10) {
+    throw inputError("invalid-column-count", "Cada línea CoNLL-U debe tener exactamente 10 columnas.", lineNumber);
+  }
+  const id = columns[0];
+  const rangeMatch = /^(\\d+)-(\\d+)$/u.exec(id);
+  const multiwordToken = rangeMatch !== null;
+  if (!multiwordToken && /^\\d+\\.\\d+$/u.test(id)) return null;
+  if (!multiwordToken && !/^\\d+$/u.test(id)) {
+    throw inputError("invalid-token-id", "El ID del token debe ser entero, rango multiword o nodo vacío.", lineNumber);
+  }
+  const form = parseFormValue(columns[1], lineNumber);
   const misc = columns[9];
   const features = misc === "_" || misc.length === 0 ? [] : misc.split("|");
+  if (multiwordToken) {
+    const startId = Number(rangeMatch[1]);
+    const endId = Number(rangeMatch[2]);
+    if (!Number.isSafeInteger(startId) || !Number.isSafeInteger(endId) ||
+        startId < 1 || endId <= startId) {
+      throw inputError("invalid-multiword-range", "El rango multiword debe cubrir al menos dos IDs positivos y ordenados.", lineNumber);
+    }
+    return Object.freeze({
+      kind: "multiword",
+      id: startId,
+      endId,
+      form,
+      spaceAfterNo: features.includes("SpaceAfter=No")
+    });
+  }
   return Object.freeze({
+    kind: "word",
     id: Number(id),
     form,
     spaceAfterNo: features.includes("SpaceAfter=No")
@@ -111,7 +127,9 @@ export function parseConlluSentence(lines, options = {}) {
     throw inputError("sentence-line-budget-exceeded", "La oración CoNLL-U supera el máximo de líneas.");
   }
   const metadata = parseMetadata(lines);
+  const wordRows = [];
   const tokens = [];
+  const multiwordTokens = [];
   let previousId = 0;
   let syntacticTokenCount = 0;
   let unavailableFormTokenCount = 0;
@@ -120,28 +138,62 @@ export function parseConlluSentence(lines, options = {}) {
     if (line.length === 0 || line.startsWith("#")) continue;
     const token = parseTokenLine(line, index + 1);
     if (token === null) continue;
+    if (token.kind === "multiword") {
+      multiwordTokens.push(token);
+      continue;
+    }
     if (token.id <= previousId) {
       throw inputError("non-monotonic-token-id", "Los IDs de tokens deben crecer estrictamente.", index + 1);
     }
     previousId = token.id;
     syntacticTokenCount++;
-    if (token.form === null) {
-      unavailableFormTokenCount++;
-      continue;
-    }
-    tokens.push(token);
+    wordRows.push(token);
+    if (token.form === null) unavailableFormTokenCount++;
+    else tokens.push(token);
     if (syntacticTokenCount > maxTokens) {
       throw inputError("token-budget-exceeded", "La oración CoNLL-U supera el máximo de tokens.");
     }
   }
-  if (tokens.length === 0) {
-    throw inputError("empty-token-list", "La oración CoNLL-U no contiene tokens sintácticos.");
+  if (syntacticTokenCount === 0) {
+    throw inputError("empty-token-list", "La oración CoNLL-U no contiene palabras sintácticas.");
   }
 
+  // CoNLL-U range rows describe the surface token; the integer rows inside
+  // the range remain the syntactic words used for word-level training.
+  const wordIds = new Set(wordRows.map(token => token.id));
+  const sortedRanges = [...multiwordTokens].sort((a, b) => a.id - b.id);
+  const coveredWordIds = new Set();
+  let previousRangeEnd = 0;
+  for (const range of sortedRanges) {
+    if (range.id <= previousRangeEnd || range.endId - range.id + 1 > maxTokens) {
+      throw inputError("overlapping-multiword-range", "Los rangos multiword no pueden solaparse ni superar el presupuesto de tokens.");
+    }
+    for (let id = range.id; id <= range.endId; id++) {
+      if (!wordIds.has(id)) {
+        throw inputError("multiword-range-missing-word", "Cada ID de un rango multiword debe tener su fila de palabra.");
+      }
+      coveredWordIds.add(id);
+    }
+    previousRangeEnd = range.endId;
+  }
+
+  const surfaceRows = [];
+  let unavailableSurfaceFormTokenCount = 0;
+  for (const range of sortedRanges) {
+    if (range.form === null) unavailableSurfaceFormTokenCount++;
+    else surfaceRows.push(range);
+  }
+  for (const word of wordRows) {
+    if (coveredWordIds.has(word.id)) continue;
+    if (word.form === null) unavailableSurfaceFormTokenCount++;
+    else surfaceRows.push(word);
+  }
+  surfaceRows.sort((a, b) => a.id - b.id);
+
   let reconstructedText = "";
-  for (let index = 0; index < tokens.length; index++) {
-    if (index > 0 && !tokens[index - 1].spaceAfterNo) reconstructedText += " ";
-    reconstructedText += tokens[index].form;
+  for (let index = 0; index < surfaceRows.length; index++) {
+    if (index > 0 && !surfaceRows[index - 1].spaceAfterNo) reconstructedText += " ";
+    reconstructedText += surfaceRows[index].form;
   }
   return Object.freeze({
     schemaVersion: CONLLU_WORD_READER_SCHEMA_VERSION,
@@ -149,8 +201,10 @@ export function parseConlluSentence(lines, options = {}) {
     text: metadata.text,
     tokens: Object.freeze(tokens),
     tokenCount: syntacticTokenCount,
-    surfaceTokenCount: tokens.length,
+    surfaceTokenCount: surfaceRows.length,
+    multiwordTokenCount: multiwordTokens.length,
     unavailableFormTokenCount,
+    unavailableSurfaceFormTokenCount,
     reconstructedText,
     reconstructionExact: reconstructedText === metadata.text
   });

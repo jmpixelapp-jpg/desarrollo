@@ -113,3 +113,10 @@ Este cambio no rebaja la licencia, la privacidad, el criterio train-only, la exi
 ### Diagnóstico de reconstrucción sin revelar corpus — DATA-177
 
 Cuando un archivo no reconstruye exactamente sus comentarios `# text`, el preflight identifica la fuente, el número de sentencias discrepantes, el total de filas con `FORM` no disponible y el SHA-256 truncado del primer `sent_id` discrepante. No imprime `# text`, formas de tokens, IDs originales ni fragmentos de corpus. La discrepancia sigue bloqueando la generación de todos los perfiles; el diagnóstico no la convierte en una advertencia aceptable.
+
+
+### Reconstrucción de texto con rangos multiword
+
+El lector separa dos secuencias que CoNLL-U no permite confundir: las filas de ID entero conservan las palabras sintácticas para el perfil de segmentación; las filas de rango (por ejemplo, `1-2`) representan el token superficial que aparece en `# text`. Para reconstruir el texto se utiliza la fila de rango y se excluyen de esa secuencia sus palabras internas; para entrenar el perfil se conservan las filas enteras. `SpaceAfter=No` se aplica a la secuencia superficial, no se infiere a partir de las partes internas de un multiword token.
+
+El preflight también valida que los rangos no se solapen y que todos los IDs comprendidos tengan su fila de palabra. Informa por separado las formas no disponibles en palabras sintácticas y en tokens superficiales. La reconstrucción exacta de `# text` sigue siendo obligatoria antes de generar cualquier perfil.

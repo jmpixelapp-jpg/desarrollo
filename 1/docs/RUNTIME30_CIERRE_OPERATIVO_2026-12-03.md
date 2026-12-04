@@ -77,3 +77,8 @@ Esta evidencia demuestra consistencia técnica de las APIs y contratos probados;
 Se añadió `1/REINTENTAR_UD_30_IDIOMAS.bat` para el caso específico en que Tatoeba ya quedó preparado en el PC, pero UD falló. El iniciador ejecuta `-ReuseExistingTatoeba -IncludeUdWordSegmentation`; el PowerShell realiza el preflight de 30/30, resumen, conteos y SHA-256 antes de reutilizar Tatoeba y volver a intentar únicamente los cinco paquetes UD train-only. Si el corpus Tatoeba no está completo o no pasa integridad, se detiene sin seguir.
 
 El workflow Windows [47255434451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47255434451), commit `3fbf38a1c39f0d617ab90db62cb54583ad14a3d3`, terminó en `success`. La prueba confirma con npm simulado el orden instalación → preflight Tatoeba → reutilización → UD train-only, conserva la ruta privada con espacios y no descarga corpus reales. La persistencia local continúa pendiente de ejecución en el PC del propietario.
+
+
+## DATA-182 — comprobación local de Tatoeba sin mutación
+
+Se añadió `1/VERIFICAR_TATOEBA_30.bat` para comprobar una adquisición existente sin descargar, reentrenar ni modificar corpus. Ejecuta `--reuse-existing-tatoeba --preflight-reuse-only` sobre la carpeta privada elegida y requiere 30/30, auditoría, manifiesto, conteos y SHA-256 íntegros. La prueba de CI usa npm simulado; solo acredita el forwarding del iniciador. La persistencia real y el resultado `reuse-preflight-passed` requieren ejecución en el PC propietario.

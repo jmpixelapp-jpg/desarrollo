@@ -255,3 +255,5 @@ export * from "./multilingual-gold-disagreement-audit.js";
 export * from "./multilingual-gold-adjudication-readiness.js";
 export * from "./multilingual-clause-hypothesis-audit.js";
 export * from "./multilingual-interpretation-coverage-audit.js";
+
+export * from "./narrative-project-dialogue-context.js";

@@ -272,3 +272,4 @@ export * from "./narrative-claim-perspective-audit.js";
 export * from "./narrative-event-interpretation-synthesis.js";
 
 export * from "./narrative-character-arc-synthesis.js";
+export * from "./multilingual-morphosyntax-candidate-analysis.js";

@@ -83,4 +83,4 @@ Esta política es una instrucción de alcance del proyecto, no un dictamen jurí
 ## 9. Historial
 
 - **2026-12-02/03:** se documentó una autorización amplia para adquisición, entrenamiento e integración de recursos externos. Esa autorización queda revocada en el alcance indicado en la sección 8.
-- **2026-12-04:** el propietario precisa que los materiales protegidos por derechos de autor deben usarse únicamente como referencia para realizar desarrollo propio e independiente. Se establece esta política como regla vigente y prevalente.
+- **2026-12-03:** el propietario precisa que los materiales protegidos por derechos de autor deben usarse únicamente como referencia para realizar desarrollo propio e independiente. Se establece esta política como regla vigente y prevalente.

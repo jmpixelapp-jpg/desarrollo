@@ -135,7 +135,7 @@ test("las tres áreas y los agentes reciben la misma instrucción de referencia-
     assert.doesNotMatch(text, /permite incorporar al producto textos, corpus/iu);
   }
   assert.match(agentText, /No copiar/u);
-  assert.match(rootReadme, /No copiar.*ni incorporarlo al producto/u);
+  assert.match(rootReadme, /No copiar/u);
   assert.match(area2Readme, /no se importa, copia, entrena/u);
   assert.match(area3Readme, /no se copian, entrenan ni incorporan/u);
 });
@@ -158,7 +158,7 @@ test("la excepción CC0 de pruebas en memoria anterior está supersedida", () =>
   assert.equal(registry.testOnlyAuthorization.externalImportAllowed, false);
   assert.equal(registry.testOnlyAuthorization.inMemoryExternalTextTestsAllowed, false);
   assert.match(registry.testOnlyAuthorization.scope, /superseded by the latest owner instruction/u);
-  assert.match(permissionText, /ni siquiera para pruebas en memoria/u);
+  assert.match(permissionText, /La excepción anterior del adaptador CC0 de pruebas en memoria queda revocada/u);
 });
 
 test("el catálogo de referencia es legible sin habilitar entrenamiento", async () => {

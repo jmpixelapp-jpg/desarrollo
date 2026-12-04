@@ -1,3 +1,10 @@
+## 2026-12-04 — auditoría y corrección de fixture de turnos
+
+- CI #47443754821: type-check aprobado; suite falló en una prueba de síntesis porque el fixture del puente de diálogo omitía `utteranceEvidence`, campo requerido por el contrato de `NarrativeEventDialogueMatch`.
+- El código de producción ordenaba correctamente los turnos por el inicio de la evidencia; el fixture incompleto provocó `Cannot read properties of undefined (reading 'start')`.
+- Se completa el fixture con evidencia exacta, hablante, destinatario, timeline, tipo, estado de fuente y resolución no confirmada. No se relaja el código ni el contrato.
+- Nueva CI pendiente.
+
 ## 2026-12-04 — COMPRENSIÓN-30: preservar estructura comunicativa en expedientes de evento
 
 - La síntesis de acontecimientos ahora conserva por turno el ID de hablante y destinatario, timeline, tipo de intervención (pregunta/respuesta/declaración/etc.), estado de localización, estado de fuente, resolución no confirmada y evidencia textual.

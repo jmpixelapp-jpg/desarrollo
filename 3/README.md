@@ -26,6 +26,20 @@ No son capacidades terminadas. Ya existe una primera capa ejecutable de análisi
 
 Plan rector y estado honesto: [desarrollo real de comprensión lingüística](DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md).
 
+## Procesamiento lingüístico real en desarrollo
+
+Las cinco capacidades prioritarias son morfología/sintaxis completa, significado contextual, relaciones gramaticales/semánticas, ambigüedad/modismos/pragmática/cultura y validación lingüística independiente.
+
+Implementaciones candidatas en ejecución:
+- `src/multilingual-morphosyntax-candidate-analysis.ts` (120 borradores).
+- `src/multilingual-pragmatic-figurative-candidate-analysis.ts` (240 borradores y patrones aplicables a textos objetivo distintos).
+- `src/multilingual-contextual-lexical-sense-analysis.ts` (180 sentidos contextuales y 60 pares de polisemia).
+- `tests/integration/runtime-30-contextual-lexical-senses.integration.test.mjs` enlaza RUNTIME-30 y el análisis contextual.
+
+CI Área 3: 2.686/2.686 PASS en SHA `aba93e13` (type-check/build aprobados). La integración de extremo a extremo sobre 90 ejemplos está en ejecución al corte. **No es comprensión completa:** modismos revisados y validación humana independiente siguen pendientes; aceptación 0/30 idiomas y 0/97 variantes.
+
+Plan rector: [DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md](DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md).
+
 ## Estado conocido
 
 Hay análisis descriptivo y reglas experimentales con pruebas sintéticas. Eso no acredita comprensión lingüística o narrativa completa en los 30 idiomas. COMPRENSIÓN-30 exige resultados integrados, trazables y evaluados por idioma/fenómeno.

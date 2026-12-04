@@ -190,7 +190,10 @@
     "verify:punctuation-review-intake": "npm run build && node --test tests/punctuation-review-intake.test.mjs",
     "create:morphology-syntax-review-kit": "npm run build && node scripts/morphology-syntax-review-intake.mjs --create-template",
     "audit:morphology-syntax-reviews": "npm run build && node scripts/morphology-syntax-review-intake.mjs --audit",
-    "verify:morphology-syntax-review-intake": "npm run build && node --test tests/morphology-syntax-review-intake.test.mjs"
+    "verify:morphology-syntax-review-intake": "npm run build && node --test tests/morphology-syntax-review-intake.test.mjs",
+    "create:punctuation-variant-review-kit": "npm run build && node scripts/punctuation-variant-review-intake.mjs --create-template",
+    "audit:punctuation-variant-reviews": "npm run build && node scripts/punctuation-variant-review-intake.mjs --audit",
+    "verify:punctuation-variant-review-intake": "npm run build && node --test tests/punctuation-variant-review-intake.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

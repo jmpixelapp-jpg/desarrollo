@@ -35,6 +35,13 @@ function csvCell(value) {
   const text = String(value ?? "");
   return /[",\r\n]/u.test(text) ? '"' + text.replace(/"/gu, '""') + '"' : text;
 }
+function percent(numerator, denominator) {
+  if (!Number.isSafeInteger(numerator) || numerator < 0 ||
+      !Number.isSafeInteger(denominator) || denominator <= 0 || numerator > denominator) {
+    fail("no se puede calcular un porcentaje con contadores inconsistentes.");
+  }
+  return Number(((numerator / denominator) * 100).toFixed(2));
+}
 
 export function createHumanAcquisitionQueue(auditReport) {
   if (!auditReport || auditReport.audit !== "motor-literario/original-source-intake-preflight" ||
@@ -153,6 +160,10 @@ export function createHumanAcquisitionQueue(auditReport) {
       blockedFamilyCount: statusCounts.blocked,
       pendingHumanReviewFamilyCount: statusCounts["pending-human-review"],
       pendingSignatureFamilyCount: statusCounts["pending-signature-verification"],
+      slotReceiptPercent: percent(familyRows.filter(row => row.documentsReceived > 0).length, familyRows.length),
+      structuralCompletionPercent: percent(familyRows.filter(row => row.meetsStructuralMinimum).length, familyRows.length),
+      humanReviewPendingPercent: percent(statusCounts["pending-human-review"], familyRows.length),
+      signaturePendingPercent: percent(statusCounts["pending-signature-verification"], familyRows.length),
       status: tagStatus,
       nextAction: ACTIONS[nextActionStatus],
       byStatus: statusCounts,
@@ -190,7 +201,11 @@ export function createHumanAcquisitionQueue(auditReport) {
       pendingHumanReviewCount: items.reduce((sum, item) => sum + item.pendingHumanReviewFamilyCount, 0),
       pendingSignatureCount: items.reduce((sum, item) => sum + item.pendingSignatureFamilyCount, 0),
       partialSlotCount: items.reduce((sum, item) => sum + item.partialFamilyCount, 0),
-      documentCount: items.reduce((sum, item) => sum + item.documentsReceived, 0)
+      documentCount: items.reduce((sum, item) => sum + item.documentsReceived, 0),
+      slotReceiptPercent: percent(items.reduce((sum, item) => sum + item.receivedSlotCount, 0), items.length * 2),
+      structuralCompletionPercent: percent(items.reduce((sum, item) => sum + item.structurallyCompleteFamilyCount, 0), items.length * 2),
+      humanReviewPendingPercent: percent(items.reduce((sum, item) => sum + item.pendingHumanReviewFamilyCount, 0), items.length * 2),
+      signaturePendingPercent: percent(items.reduce((sum, item) => sum + item.pendingSignatureFamilyCount, 0), items.length * 2)
     });
   });
   const missing = rows.filter(row => row.status === "not-received");
@@ -211,6 +226,13 @@ export function createHumanAcquisitionQueue(auditReport) {
     pendingHumanReviewSlotCount: auditReport.pendingHumanReviewSlotCount,
     pendingSignatureSlotCount: auditReport.pendingSignatureSlotCount,
     documentCount: auditReport.documentCount,
+    progress: Object.freeze({
+      slotReceiptPercent: percent(aggregate.receivedSlotCount, 194),
+      structuralCompletionPercent: percent(aggregate.structurallyCompleteSlotCount, 194),
+      humanReviewPendingPercent: percent(aggregate.pendingHumanReviewSlotCount, 194),
+      signaturePendingPercent: percent(aggregate.pendingSignatureSlotCount, 194),
+      denominatorSlotCount: 194
+    }),
     byStatus,
     byFamily,
     languageProgress,
@@ -256,15 +278,18 @@ export function renderHumanAcquisitionQueueCsv(queue) {
 export function renderHumanAcquisitionTagProgressCsv(queue) {
   const header = [
     "baseLanguage", "languageTag", "status", "familySlotCount", "receivedSlotCount",
-    "documentsReceived", "structurallyCompleteFamilyCount", "notReceivedFamilyCount",
-    "partialFamilyCount", "blockedFamilyCount", "pendingHumanReviewFamilyCount",
-    "pendingSignatureFamilyCount", "nextAction"
+    "documentsReceived", "structurallyCompleteFamilyCount", "slotReceiptPercent",
+    "structuralCompletionPercent", "humanReviewPendingPercent", "signaturePendingPercent",
+    "notReceivedFamilyCount", "partialFamilyCount", "blockedFamilyCount",
+    "pendingHumanReviewFamilyCount", "pendingSignatureFamilyCount", "nextAction"
   ];
   const rows = queue.tagProgress.map(item => [
     item.baseLanguage, item.languageTag, item.status, item.familySlotCount,
     item.receivedSlotCount, item.documentsReceived, item.structurallyCompleteFamilyCount,
-    item.notReceivedFamilyCount, item.partialFamilyCount, item.blockedFamilyCount,
-    item.pendingHumanReviewFamilyCount, item.pendingSignatureFamilyCount, item.nextAction
+    item.slotReceiptPercent, item.structuralCompletionPercent, item.humanReviewPendingPercent,
+    item.signaturePendingPercent, item.notReceivedFamilyCount, item.partialFamilyCount,
+    item.blockedFamilyCount, item.pendingHumanReviewFamilyCount,
+    item.pendingSignatureFamilyCount, item.nextAction
   ]);
   return [header, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
@@ -329,6 +354,7 @@ export async function main(argv = process.argv.slice(2)) {
       receivedSlotCount: queue.receivedSlotCount,
       notReceivedSlotCount: queue.notReceivedSlotCount,
       blockedSlotCount: queue.blockedSlotCount,
+      progress: queue.progress,
       productIntakeEligible: false
     }) + "\n");
   } else {

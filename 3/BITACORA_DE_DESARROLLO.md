@@ -1704,3 +1704,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Las integraciones 2→3 y 1→2→3 de esta revisión se cancelaron antes de completar sus suites debido a nuevos pushes concurrentes. No declarar esas integraciones aprobadas. Una ejecución anterior sí completó 23/23 pruebas contractuales, pero el workflow global quedó cancelado y Área 1 registró 7 fallos de 2.175.
 - **Gold humano: 0**. No se calcularon precisión, recall, F1 ni acuerdo interanotador; los candidatos del motor no son hechos validados.
 - Informe completo: `3/corpus/human/ANALISIS_29_IDIOMAS_2026-12-03.md`.
+
+
+## 2026-12-04 — corrección de precedencia epistémica en transmisión de conocimiento
+
+- **Archivo:** `src/narrative-knowledge-transmission.ts`.
+- **Problema:** el análisis anterior seleccionaba la adquisición previa más reciente solo entre observaciones `supported`. Una observación `ambiguous` posterior quedaba ignorada y podía producir una confirmación excesiva.
+- **Cambio:** ahora se selecciona primero el checkpoint previo más reciente, sin filtrar por estado. Si ese checkpoint es ambiguo, el hallazgo queda `ambiguous-source-acquisition`; una adquisición confirmada posterior puede resolver una ambigüedad anterior.
+- **Regresiones:** se añadieron pruebas para ambos órdenes temporales y para verificar que no se cuenta como adquisición confirmada una observación ambigua más reciente.
+- **Límites:** el módulo sigue comparando anotaciones explícitas con evidencia exacta; no interpreta diálogo, no infiere estados mentales y no acredita comprensión humana ni cobertura lingüística.
+- **CI:** el workflow de Área 3 y la integración 2→3 se encuentran en ejecución para el commit de pruebas; no declarar validación hasta que terminen.

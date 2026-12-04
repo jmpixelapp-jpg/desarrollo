@@ -123,3 +123,10 @@ La salida contiene `mode: "project"`, los informes por documento, continuidad, c
 El orquestador acepta opcionalmente `dialogueEvents`, con turnos anotados que incluyen hablante, destinatario, cronología declarada, tipo de intervención y evidencia textual. El puente `bridgeNarrativeEventsToDialogue` busca acontecimientos del mismo documento y revisión cuyo tramo de evidencia contenga por completo el turno.
 
 El resultado distingue evento contenedor único, varios eventos candidatos y turno sin evento contenedor. Una coincidencia única localiza el turno en el texto, pero no demuestra causalidad, comprensión del destinatario ni identidad verificada. No se deducen enlaces de pregunta-respuesta ni transferencia de conocimiento a partir de la cercanía.
+
+
+## Auditoría de intercambios entre capítulos
+
+Cuando `dialogueEvents` incluye respuestas con `linkedQuestionId` explícito, el orquestador ejecuta `auditNarrativeProjectDialogueExchanges` sobre todos los snapshots del proyecto. Esto permite localizar preguntas en capítulos distintos y revisar orden declarado, línea temporal y correspondencia de hablante/destinatario.
+
+Los enlaces se clasifican como válidos, ambiguos, no encontrados, con línea temporal distinta, orden invertido/no resuelto o participantes incompatibles. La ausencia de una pregunta en el lote no demuestra que no exista en la obra. Un enlace estructural válido tampoco demuestra que la respuesta sea semánticamente adecuada ni que el destinatario haya comprendido la información.

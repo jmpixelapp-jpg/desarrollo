@@ -506,3 +506,73 @@ test("RUNTIME-30 integrado: informa overrides direccionales sin confundirlos con
   assert.equal(profile.source.endUtf16, 90 + source.length);
   assert.equal(profile.direction.limitation, "not-full-unicode-bidi-resolution");
 });
+
+test("RUNTIME-30 determinismo: la segmentación no delega en Intl.Segmenter del host", () => {
+  const documents = samples.map(sample => ({
+    sample,
+    document: buildCanonicalDocument(sample)
+  }));
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor?.configurable, "Intl.Segmenter debe poder aislarse durante esta regresión");
+
+  Object.defineProperty(Intl, "Segmenter", {
+    configurable: true,
+    get() {
+      throw new Error("El runtime no debe depender del ICU del host");
+    }
+  });
+
+  try {
+    for (const { sample, document } of documents) {
+      for (const granularity of ["grapheme", "word", "sentence"]) {
+        const result = segmentCanonicalDocumentLanguage({
+          document,
+          granularity,
+          ...(granularity === "grapheme" ? {} : { languageTag: sample.tag })
+        });
+        assert.equal(
+          result.status,
+          expectedSegmentationStatus(sample.tag, granularity),
+          sample.tag + ": " + granularity + " debe ejecutarse sin Intl.Segmenter"
+        );
+        assert.equal(result.segmenter, "project-owned", sample.tag + ": motor propio");
+        assert.equal(
+          result.segments.map(segment => segment.text).join(""),
+          sample.text,
+          sample.tag + ": reconstrucción íntegra sin ICU"
+        );
+      }
+    }
+  } finally {
+    Object.defineProperty(Intl, "Segmenter", descriptor);
+  }
+});
+
+test("RUNTIME-30 abstención léxica: zh/ja/th/vi no inventan palabras sin léxico aprobado", () => {
+  const dictionaryRequired = samples.filter(sample =>
+    ["zh", "ja", "th", "vi"].includes(sample.tag)
+  );
+  assert.equal(dictionaryRequired.length, 4);
+
+  for (const sample of dictionaryRequired) {
+    const document = buildCanonicalDocument(sample);
+    const result = segmentCanonicalDocumentLanguage({
+      document,
+      granularity: "word",
+      languageTag: sample.tag
+    });
+
+    assert.equal(result.status, "partial", sample.tag + ": brecha léxica explícita");
+    assert.equal(result.segmenter, "project-owned", sample.tag + ": motor propio");
+    assert.equal(result.segments.map(segment => segment.text).join(""), sample.text,
+      sample.tag + ": conserva el texto original");
+    const lexicalSegments = result.segments.filter(segment => /[\\p{Letter}\\p{Mark}]/u.test(segment.text));
+    assert.ok(lexicalSegments.length > 0, sample.tag + ": hay secuencias léxicas que evaluar");
+    assert.ok(lexicalSegments.every(segment =>
+      segment.kind === "other" && segment.isWordLike === false
+    ), sample.tag + ": no convierte secuencias desconocidas en palabras");
+    assert.ok(result.warnings.some(warning =>
+      warning.includes("no hay léxico propio aprobado")
+    ), sample.tag + ": explica por qué se abstiene");
+  }
+});

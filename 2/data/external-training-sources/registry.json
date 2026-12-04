@@ -21,21 +21,25 @@
         "cc-by-sa-4.0"
       ],
       "requires": [
-        "exact base-language edition",
+        "exact Wikisource edition declared per page and mapped to the target base language",
         "per-work license evidence URL",
         "human rights review by jurisdiction",
         "reviewer reference and review date",
         "MediaWiki page ID and revision ID",
         "source URL and SHA-256 of extracted text",
-        "transcription license reported by the MediaWiki page API"
+        "transcription license reported by the MediaWiki page API",
+        "one exact 30/97 target languageTag for every prepared page",
+        "for regional tags, a separate per-work human native-language variant review with reviewer reference, method, date and HTTPS evidence"
       ],
       "restrictions": [
-        "no variant inference from a base-language edition",
+        "no variant inference from a base-language edition; regional tag records require independent human per-work review",
         "no work is admitted without per-work rights review",
         "site-wide contribution terms do not substitute for underlying work rights",
         "the importer preserves only local private training candidates",
         "review attestations are operator-declared and are not independently authenticated",
-        "the license of the underlying work is recorded separately from the license of the Wikisource transcription"
+        "the license of the underlying work is recorded separately from the license of the Wikisource transcription",
+        "a page imported for a regional tag must declare its exact sourceEdition and a matching variantReview; a missing attestation blocks import",
+        "the coverage auditor counts each target tag only from an exact-tag prepared record with a valid rights review and, for regional tags, a valid variant review"
       ],
       "rightsReviewPolicy": "per-work-and-jurisdiction-not-site-wide",
       "privacyPolicy": "no speaker identities or demographic metadata are collected",

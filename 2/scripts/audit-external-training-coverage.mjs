@@ -3,7 +3,8 @@
  * Resume recibos de corpus externo aprobado y mide brechas frente a 30/97.
  * No lee ni conserva texto fuente, identificadores de frases o hashes exportados.
  */
-import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
@@ -13,6 +14,13 @@ export const DEFAULT_EXTERNAL_REGISTRY=resolve(HERE,"../data/external-training-s
 export const DEFAULT_EXTERNAL_COVERAGE_REPORT=resolve(HERE,"../reports/external-training-coverage-readiness.json");
 export const DEFAULT_TATOEBA_LANGUAGE_DISTRIBUTION_REPORT=resolve(HERE,"../reports/tatoeba-cc0-language-distribution-2026-12-03.json");
 export const DEFAULT_PRIVATE_TRAINING_ROOT=resolve(HERE,"../.private-training-corpus");
+const MAX_WIKISOURCE_PRIVATE_FILE_BYTES=512*1024*1024;
+const MAX_WIKISOURCE_RECORDS=100_000;
+const ALLOWED_WIKISOURCE_WORK_LICENSES=new Set(["public-domain","cc0-1.0"]);
+const ALLOWED_WIKISOURCE_TRANSCRIPTION_LICENSES=new Set([
+ "cc0-1.0","cc-by-3.0","cc-by-4.0","cc-by-sa-3.0","cc-by-sa-4.0"
+]);
+const WIKISOURCE_EDITION_BASE_ALIASES=Object.freeze({nb:"no",nn:"no"});
 
 function fail(message){throw new Error("Auditor de cobertura externa: "+message);}
 function within(root,candidate){const path=relative(root,candidate);return path===""||(path!==".."&&!path.startsWith(".."+sep)&&!isAbsolute(path));}
@@ -514,7 +522,259 @@ function verifyCommonVoice(source,expectedLanguages,targetTags,targetCatalog){
  };
 }
 
-function buildExternalSourceCoverageMatrix(targetCatalog,tatoeba,commonVoice,commonCorpus) {
+function sha256Text(value){
+ return createHash("sha256").update(value,"utf8").digest("hex");
+}
+function isHttps(value){
+ try{return new URL(value).protocol==="https:";}catch{return false;}
+}
+function validDate(value){
+ if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/u.test(value))return false;
+ const parsed=new Date(value+"T00:00:00.000Z");
+ return Number.isFinite(parsed.valueOf())&&parsed.toISOString().slice(0,10)===value;
+}
+function isWellFormedWikisourceText(value){
+ for(let index=0;index<value.length;index+=1){
+  const code=value.charCodeAt(index);
+  if(code>=0xd800&&code<=0xdbff){
+   if(index+1>=value.length)return false;
+   const next=value.charCodeAt(index+1);
+   if(next<0xdc00||next>0xdfff)return false;
+   index+=1;
+  }else if(code>=0xdc00&&code<=0xdfff)return false;
+ }
+ return true;
+}
+function validSafeReference(value){
+ return typeof value==="string"&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value);
+}
+function validateWikisourcePrivateRecord(record,datasetVersion,targetByTag,lineNumber){
+ if(!isPlainRecord(record)||record.schemaVersion!=="1.0.0"||
+    record.datasetId!=="wikimedia-wikisource"||record.datasetVersion!==datasetVersion||
+    record.textType!=="document"||record.collection!=="wikisource-page-html-extract"||
+    record.languageTagWasExplicit!==true||record.speakerMetadataIncluded!==false||
+    record.audioIncluded!==false||record.attributionRequired!==(
+      ["cc-by-3.0","cc-by-4.0","cc-by-sa-3.0","cc-by-sa-4.0"].includes(record.license)
+    )){
+  fail("Wikisource contiene un registro fuera del esquema de preparación privada (línea "+lineNumber+").");
+ }
+ const target=targetByTag.get(record.languageTag);
+ if(!target||target.baseLanguage!==record.baseLanguage||
+    record.sourceLanguageCode!==target.baseLanguage){
+  fail("Wikisource no declara un tag exacto del catálogo 30/97 (línea "+lineNumber+").");
+ }
+ if(!validSafeReference(record.documentId)||!validSafeReference(record.sourceRecordId)||
+    typeof record.title!=="string"||!record.title.trim()||
+    typeof record.creator!=="string"||!record.creator.trim()||
+    typeof record.text!=="string"||!record.text.trim()||
+    Array.from(record.text).length>2_000_000||
+    typeof record.textSha256!=="string"||!/^[a-f0-9]{64}$/u.test(record.textSha256)||
+    sha256Text(record.text)!==record.textSha256){
+  fail("Wikisource tiene texto, identidad o SHA-256 inconsistentes (línea "+lineNumber+").");
+ }
+ if(!ALLOWED_WIKISOURCE_TRANSCRIPTION_LICENSES.has(record.license)||
+    !ALLOWED_WIKISOURCE_WORK_LICENSES.has(record.wikisource?.workLicense)){
+  fail("Wikisource contiene una licencia de transcripción u obra no admitida (línea "+lineNumber+").");
+ }
+ const transcriptionLicensePaths={
+  "cc0-1.0":"/publicdomain/zero/1.0/",
+  "cc-by-3.0":"/licenses/by/3.0/",
+  "cc-by-4.0":"/licenses/by/4.0/",
+  "cc-by-sa-3.0":"/licenses/by-sa/3.0/",
+  "cc-by-sa-4.0":"/licenses/by-sa/4.0/"
+ };
+ let sourceUrl,platformLicenseUrl;
+ try{sourceUrl=new URL(record.sourceUrl);}catch{fail("Wikisource sourceUrl no es HTTPS válida (línea "+lineNumber+").");}
+ const metadata=record.wikisource;
+ try{platformLicenseUrl=new URL(metadata?.platformLicenseUrl);}catch{fail("Wikisource platformLicenseUrl no es HTTPS válida (línea "+lineNumber+").");}
+ if(sourceUrl.protocol!=="https:"||sourceUrl.search||sourceUrl.hash||sourceUrl.username||sourceUrl.password||
+    !sourceUrl.pathname.startsWith("/wiki/")||
+    platformLicenseUrl.protocol!=="https:"||platformLicenseUrl.hostname!=="creativecommons.org"||
+    platformLicenseUrl.pathname!==transcriptionLicensePaths[record.license]||
+    platformLicenseUrl.search||platformLicenseUrl.hash||platformLicenseUrl.username||platformLicenseUrl.password){
+  fail("Wikisource URL de obra o licencia de transcripción no coincide con los metadatos canónicos (línea "+lineNumber+").");
+ }
+ if(record.attributionRequired){
+  const attribution=record.attribution;
+  if(!isPlainRecord(attribution)||attribution.creator!==record.creator||
+     attribution.title!==record.title||attribution.sourceUrl!==record.sourceUrl||
+     attribution.license!==record.license){
+   fail("Wikisource requiere atribución completa y coincidente para CC BY/CC BY-SA (línea "+lineNumber+").");
+  }
+ }else if(record.attribution!==null){
+  fail("Wikisource no debe adjuntar una atribución incompleta o inesperada (línea "+lineNumber+").");
+ }
+ if(typeof record.text!=="string"||!record.text.trim()||
+    !isWellFormedWikisourceText(record.text)){
+  fail("Wikisource contiene texto Unicode mal formado (línea "+lineNumber+").");
+ }
+ if(record.sourceRecordId!=="ws-"+metadata?.sourceEdition+"-"+metadata?.pageId+"-"+metadata?.revisionId||
+    record.documentId!=="wikimedia-wikisource-"+datasetVersion+"-"+record.sourceRecordId){
+  fail("Wikisource IDs no concilian con la edición y revisión de origen (línea "+lineNumber+").");
+ }
+ if(!isPlainRecord(metadata)||!Number.isSafeInteger(metadata.pageId)||metadata.pageId<1||
+    !Number.isSafeInteger(metadata.revisionId)||metadata.revisionId<1||
+    typeof metadata.revisionTimestamp!=="string"||!Number.isFinite(Date.parse(metadata.revisionTimestamp))||
+    metadata.platformLicenseId!==record.license||metadata.transcriptionLicense!==record.license||
+    !isHttps(metadata.workLicenseEvidenceUrl)||
+    metadata.rightsReview?.status!=="approved"||
+    typeof metadata.rightsReview?.jurisdiction!=="string"||!metadata.rightsReview.jurisdiction.trim()||
+    !validSafeReference(metadata.rightsReview?.reviewerReference)||
+    !validDate(metadata.rightsReview?.reviewedAt)||!isHttps(metadata.rightsReview?.evidenceUrl)||
+    typeof metadata.rightsReview?.evidenceReference!=="string"||!metadata.rightsReview.evidenceReference.trim()){
+  fail("Wikisource carece de page/revision o revisión de derechos por obra (línea "+lineNumber+").");
+ }
+ const sourceEdition=metadata.sourceEdition??(record.languageTag===record.baseLanguage?record.baseLanguage:null);
+ if(typeof sourceEdition!=="string"||!/^[a-z][a-z0-9-]{0,24}$/u.test(sourceEdition)||
+    sourceUrl.protocol!=="https:"||sourceUrl.hostname!==sourceEdition+".wikisource.org"||
+    sourceUrl.username||sourceUrl.password){
+  fail("Wikisource sourceEdition y URL de origen no concilian (línea "+lineNumber+").");
+ }
+ const editionPrimary=sourceEdition.split("-")[0];
+ const editionBase=WIKISOURCE_EDITION_BASE_ALIASES[editionPrimary]??editionPrimary;
+ if(editionBase!==record.baseLanguage){
+  fail("Wikisource sourceEdition no pertenece al idioma base del tag (línea "+lineNumber+").");
+ }
+ if(record.languageTag!==record.baseLanguage){
+  const review=metadata.variantReview;
+  if(!isPlainRecord(review)||review.status!=="approved"||
+     review.languageTag!==record.languageTag||
+     review.method!=="human-native-language-review"||
+     !validSafeReference(review.reviewerReference)||!validDate(review.reviewedAt)||
+     !isHttps(review.evidenceUrl)||typeof review.evidenceReference!=="string"||
+     !review.evidenceReference.trim()||
+     metadata.variantReviewAssurance!=="operator-attested-not-authenticated"){
+   fail("Wikisource requiere revisión humana independiente del tag regional exacto (línea "+lineNumber+").");
+  }
+ }else if(metadata.variantReview!==null&&metadata.variantReview!==undefined){
+  fail("Wikisource no debe aplicar una atestación regional a un tag base (línea "+lineNumber+").");
+ }
+ return {baseLanguage:target.baseLanguage,languageTag:target.languageTag,sourceEdition,pageId:metadata.pageId,
+  revisionId:metadata.revisionId,sourceRecordId:record.sourceRecordId,textSha256:record.textSha256};
+}
+function emptyWikisourceCoverage(targetCatalog){
+ const languages=[...targetCatalog.packages.keys()].sort();
+ const tags=targetCatalog.targets.map(item=>item.languageTag).sort();
+ return {
+  datasetId:"wikimedia-wikisource",importStatus:"awaiting-local-rights-reviewed-preparations",
+  acceptedDocuments:0,representedLanguages:[],representedLanguageCount:0,
+  missingBaseLanguages:languages,missingLanguageCount:languages.length,
+  documentsByBaseLanguage:Object.fromEntries(languages.map(language=>[language,0])),
+  representedTargetTags:[],representedTagCount:0,missingTargetTags:tags,missingTagCount:tags.length,
+  documentsByTargetTag:Object.fromEntries(tags.map(tag=>[tag,0])),
+  regionalVariantAttestedDocuments:0,preparedDatasetVersions:[],
+  sourceTextIncludedInReport:false,sourceRecordIdsIncluded:false,sourceHashesIncluded:false,
+  data30InventoryEffect:"none",productCorpusEffect:"none",trainingStatus:"auxiliary-only"
+ };
+}
+async function readWikisourcePrivateCoverage(source,targetCatalog,privateTrainingRoot){
+ if(source?.datasetId!=="wikimedia-wikisource"||
+    source.status!=="approved-with-per-work-license-review"||
+    source.data30InventoryEffect!=="none"||source.productRuntimeIntake!==false||
+    !Array.isArray(source.defaultAllowedLicenses)||
+    [...source.defaultAllowedLicenses].sort().join("|")!=="cc0-1.0|public-domain"){
+  fail("Wikisource debe permanecer aprobado solo para entrenamiento auxiliar y revisión por obra.");
+ }
+ const rootPath=resolve(privateTrainingRoot);
+ let rootInfo;
+ try{rootInfo=await lstat(rootPath);}catch(error){
+  if(error?.code==="ENOENT")return emptyWikisourceCoverage(targetCatalog);
+  throw error;
+ }
+ if(rootInfo.isSymbolicLink()||!rootInfo.isDirectory())fail("la raíz privada Wikisource debe ser un directorio regular.");
+ const root=await realpath(rootPath);
+ const datasetPath=resolve(root,"wikimedia-wikisource");
+ let datasetInfo;
+ try{datasetInfo=await lstat(datasetPath);}catch(error){
+  if(error?.code==="ENOENT")return emptyWikisourceCoverage(targetCatalog);
+  throw error;
+ }
+ if(datasetInfo.isSymbolicLink()||!datasetInfo.isDirectory()||
+    !within(root,await realpath(datasetPath)))fail("la carpeta Wikisource privada no es segura.");
+ const languages=[...targetCatalog.packages.keys()].sort();
+ const targetTags=targetCatalog.targets.map(item=>item.languageTag).sort();
+ const targetByTag=new Map(targetCatalog.targets.map(item=>[item.languageTag,item]));
+ const documentsByBaseLanguage=Object.fromEntries(languages.map(language=>[language,0]));
+ const documentsByTargetTag=Object.fromEntries(targetTags.map(tag=>[tag,0]));
+ const seenDocumentIds=new Set(),seenSourceRecordIds=new Set(),seenPageRevisions=new Map(),seenTextHashes=new Map();
+ const preparedDatasetVersions=[];
+ let acceptedDocuments=0,regionalVariantAttestedDocuments=0;
+ const versionEntries=await readdir(datasetPath,{withFileTypes:true});
+ for(const entry of versionEntries.sort((a,b)=>a.name.localeCompare(b.name))){
+  if(entry.isSymbolicLink())fail("no se admiten enlaces simbólicos en snapshots Wikisource.");
+  if(!entry.isDirectory())continue;
+  if(!/^[A-Za-z0-9][A-Za-z0-9._-]{0,100}$/u.test(entry.name))fail("versión Wikisource privada con nombre no seguro.");
+  const versionDirectory=resolve(datasetPath,entry.name);
+  if(!within(datasetPath,await realpath(versionDirectory)))fail("un snapshot Wikisource sale del workspace privado.");
+  const preparedPath=resolve(versionDirectory,"prepared-training.jsonl");
+  let preparedInfo;
+  try{preparedInfo=await lstat(preparedPath);}catch(error){
+   if(error?.code==="ENOENT")continue;
+   throw error;
+  }
+  if(preparedInfo.isSymbolicLink()||!preparedInfo.isFile()||
+     preparedInfo.size<=0||preparedInfo.size>MAX_WIKISOURCE_PRIVATE_FILE_BYTES||
+     !within(versionDirectory,await realpath(preparedPath))){
+   fail("prepared-training.jsonl Wikisource debe ser archivo regular privado de hasta 512 MiB.");
+  }
+  const bytes=await readFile(preparedPath);
+  let content;
+  try{content=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{fail("un preparado Wikisource no es UTF-8 válido.");}
+  if(content.startsWith("\uFEFF"))fail("un preparado Wikisource no admite BOM.");
+  let lineNumber=0,versionAccepted=0;
+  for(const line of content.split(/\r?\n/u)){
+   if(!line)continue;
+   lineNumber+=1;
+   if(line.length>8*1024*1024)fail("una línea Wikisource supera el máximo permitido.");
+   if(acceptedDocuments+1>MAX_WIKISOURCE_RECORDS)fail("el corpus Wikisource supera el máximo de registros auditables.");
+   let record;
+   try{record=JSON.parse(line);}catch{fail("JSONL Wikisource inválido en "+entry.name+":"+lineNumber+".");}
+   const validated=validateWikisourcePrivateRecord(record,entry.name,targetByTag,lineNumber);
+   const pageKey=validated.sourceEdition+":"+validated.pageId+":"+validated.revisionId;
+   const priorTag=seenPageRevisions.get(pageKey);
+   if(priorTag&&priorTag!==validated.languageTag){
+    fail("una misma página/revisión Wikisource no puede cubrir dos tags regionales diferentes.");
+   }
+   if(priorTag===validated.languageTag)continue;
+   if(seenDocumentIds.has(record.documentId)||seenSourceRecordIds.has(validated.sourceRecordId)){
+    fail("Wikisource repite documentId o sourceRecordId entre snapshots.");
+   }
+   const textKey=validated.baseLanguage+":"+validated.textSha256;
+   if(seenTextHashes.has(textKey)){
+    fail("Wikisource reutiliza el mismo texto entre tags o snapshots del mismo idioma base.");
+   }
+   seenPageRevisions.set(pageKey,validated.languageTag);
+   seenDocumentIds.add(record.documentId);
+   seenSourceRecordIds.add(validated.sourceRecordId);
+   seenTextHashes.set(textKey,validated.languageTag);
+   documentsByBaseLanguage[validated.baseLanguage]+=1;
+   documentsByTargetTag[validated.languageTag]+=1;
+   acceptedDocuments+=1;
+   versionAccepted+=1;
+   if(validated.languageTag!==validated.baseLanguage)regionalVariantAttestedDocuments+=1;
+  }
+  if(versionAccepted>0)preparedDatasetVersions.push({datasetVersion:entry.name,acceptedDocuments:versionAccepted});
+ }
+ const representedLanguages=languages.filter(language=>documentsByBaseLanguage[language]>0);
+ const missingBaseLanguages=languages.filter(language=>documentsByBaseLanguage[language]===0);
+ const representedTargetTags=targetTags.filter(tag=>documentsByTargetTag[tag]>0);
+ const missingTargetTags=targetTags.filter(tag=>documentsByTargetTag[tag]===0);
+ return {
+  datasetId:"wikimedia-wikisource",
+  importStatus:acceptedDocuments>0?"imported":"awaiting-local-rights-reviewed-preparations",
+  acceptedDocuments,representedLanguages,representedLanguageCount:representedLanguages.length,
+  missingBaseLanguages,missingLanguageCount:missingBaseLanguages.length,
+  documentsByBaseLanguage,
+  representedTargetTags,representedTagCount:representedTargetTags.length,
+  missingTargetTags,missingTagCount:missingTargetTags.length,
+  documentsByTargetTag,regionalVariantAttestedDocuments,
+  preparedDatasetVersions,
+  sourceTextIncludedInReport:false,sourceRecordIdsIncluded:false,sourceHashesIncluded:false,
+  data30InventoryEffect:"none",productCorpusEffect:"none",trainingStatus:"auxiliary-only"
+ };
+}
+
+function buildExternalSourceCoverageMatrix(targetCatalog,tatoeba,commonVoice,commonCorpus,wikisource) {
  const localeEvidence=commonVoice.releaseDiscovery?.localeEvidence??[];
  const localeByTag=new Map(localeEvidence.map(item=>[item.languageTag,item]));
  const excludedCandidates=commonVoice.releaseDiscovery?.excludedNonEquivalentCandidates??[];
@@ -523,12 +783,14 @@ function buildExternalSourceCoverageMatrix(targetCatalog,tatoeba,commonVoice,com
  const byBaseLanguage=[...targetCatalog.packages.keys()].sort().map(baseLanguage=>{
   const tatoebaDocuments=tatoeba.sentencesByBaseLanguage[baseLanguage]??0;
   const commonCorpusDocuments=commonCorpus.documentsByBaseLanguage[baseLanguage]??0;
+  const wikisourceDocuments=wikisource.documentsByBaseLanguage[baseLanguage]??0;
   const publishedLocales=localeEvidence.filter(item=>item.baseLanguage===baseLanguage);
   const detailTags=publishedLocales.filter(item=>item.evidenceKind==="dataset-detail").map(item=>item.languageTag).sort();
   const listingTags=publishedLocales.filter(item=>item.evidenceKind==="catalog-listing").map(item=>item.languageTag).sort();
   const importedDocumentSources=[];
   if(tatoebaDocuments>0)importedDocumentSources.push("tatoeba-cc0");
   if(commonCorpusDocuments>0)importedDocumentSources.push("pleias-common-corpus");
+  if(wikisourceDocuments>0)importedDocumentSources.push("wikimedia-wikisource");
   return {
    baseLanguage,
    tatoeba:{
@@ -548,11 +810,17 @@ function buildExternalSourceCoverageMatrix(targetCatalog,tatoeba,commonVoice,com
     localImportStatus:commonCorpus.importStatus,
     acceptedDocuments:commonCorpusDocuments
    },
+   wikimediaWikisource:{
+    localImportStatus:wikisource.importStatus,
+    acceptedDocuments:wikisourceDocuments,
+    exactTagReviewRequired:true
+   },
    importedDocumentSources,
    importedBaseLanguageMembershipSources:[
     ...(tatoebaDocuments>0?["tatoeba-cc0"]:[]),
     ...(cvImportedLanguages.has(baseLanguage)?["mozilla-common-voice"]:[]),
-    ...(commonCorpusDocuments>0?["pleias-common-corpus"]:[])
+    ...(commonCorpusDocuments>0?["pleias-common-corpus"]:[]),
+    ...(wikisourceDocuments>0?["wikimedia-wikisource"]:[])
    ]
   };
  });
@@ -561,6 +829,7 @@ function buildExternalSourceCoverageMatrix(targetCatalog,tatoeba,commonVoice,com
   const pleiasDocuments=commonCorpus.documentsByTargetTag[target.languageTag]??0;
   const tatoebaBaseDocuments=tatoeba.sentencesByBaseLanguage[target.baseLanguage]??0;
   const cvReceiptIncludesTag=cvImportedTags.has(target.languageTag);
+  const wikisourceDocuments=wikisource.documentsByTargetTag[target.languageTag]??0;
   return {
    languageTag:target.languageTag,
    baseLanguage:target.baseLanguage,
@@ -580,15 +849,25 @@ function buildExternalSourceCoverageMatrix(targetCatalog,tatoeba,commonVoice,com
     localImportStatus:commonCorpus.importStatus,
     acceptedDocumentsForExactTag:pleiasDocuments
    },
+   wikimediaWikisource:{
+    localImportStatus:wikisource.importStatus,
+    acceptedDocumentsForExactTag:wikisourceDocuments,
+    tagReviewStatus:wikisourceDocuments>0?"explicit-human-variant-review-present":"not-received"
+   },
    exactTagDocumentCounts:{
     tatoeba:null,
     commonVoice:null,
-    pleiasCommonCorpus:pleiasDocuments
+    pleiasCommonCorpus:pleiasDocuments,
+    wikimediaWikisource:wikisourceDocuments
    },
-   exactTagDocumentCountSources:pleiasDocuments>0?["pleias-common-corpus"]:[],
+   exactTagDocumentCountSources:[
+    ...(pleiasDocuments>0?["pleias-common-corpus"]:[]),
+    ...(wikisourceDocuments>0?["wikimedia-wikisource"]:[])
+   ],
    importedTagMembershipSources:[
     ...(cvReceiptIncludesTag?["mozilla-common-voice"]:[]),
-    ...(pleiasDocuments>0?["pleias-common-corpus"]:[])
+    ...(pleiasDocuments>0?["pleias-common-corpus"]:[]),
+    ...(wikisourceDocuments>0?["wikimedia-wikisource"]:[])
    ],
    excludedNonEquivalentCandidates:excludedCandidates
     .filter(item=>item.languageTag===target.languageTag)
@@ -603,6 +882,7 @@ function buildExternalSourceCoverageMatrix(targetCatalog,tatoeba,commonVoice,com
    tatoebaCountsAreBaseLanguageOnly:true,
    commonVoiceCatalogueEvidenceDoesNotMeanDownloadedOrImported:true,
    pleiasTagCountsRequireAnAttestedPrivatePreparationReport:true,
+   wikisourceRegionalTagsRequirePerWorkHumanVariantReview:true,
    absentMeansAbsentFromThisSourceSnapshotOnly:true
   },
   summary:{
@@ -615,7 +895,9 @@ function buildExternalSourceCoverageMatrix(targetCatalog,tatoeba,commonVoice,com
    commonVoiceIndividualDatasetPageTags:commonVoiceDetailTags.sort(),
    commonVoiceCatalogueListingOnlyTags:commonVoiceListingTags.sort(),
    commonVoiceLocallyImportedTags:[...cvImportedTags].sort(),
-   pleiasExactTagDocumentCount:byTargetTag.reduce((sum,item)=>sum+item.pleiasCommonCorpus.acceptedDocumentsForExactTag,0)
+   pleiasExactTagDocumentCount:byTargetTag.reduce((sum,item)=>sum+item.pleiasCommonCorpus.acceptedDocumentsForExactTag,0),
+   wikisourceExactTagDocumentCount:byTargetTag.reduce((sum,item)=>sum+item.wikimediaWikisource.acceptedDocumentsForExactTag,0),
+   wikisourceRegionalVariantAttestedDocuments:wikisource.regionalVariantAttestedDocuments
   },
   byBaseLanguage,
   byTargetTag
@@ -761,24 +1043,28 @@ export async function auditExternalTrainingCoverage({
  const byId=new Map(registry.sources.map(source=>[source.datasetId,source]));
  if(byId.size!==registry.sources.length)fail("el registro contiene datasetId duplicados.");
  const tatoeba=byId.get("tatoeba-cc0"),commonVoice=byId.get("mozilla-common-voice"),
-  pleias=byId.get("pleias-common-corpus");
- if(!tatoeba||!commonVoice||!pleias)fail("faltan las fuentes aprobadas Tatoeba CC0, Mozilla Common Voice o PleIAs Common Corpus.");
+  pleias=byId.get("pleias-common-corpus"),wikisource=byId.get("wikimedia-wikisource");
+ if(!tatoeba||!commonVoice||!pleias||!wikisource)fail("faltan las fuentes registradas Tatoeba CC0, Mozilla Common Voice, PleIAs Common Corpus o Wikisource.");
  const tatoebaCoverage=verifyTatoeba(tatoeba,expectedLanguages,tatoebaDistributionReport);
  const commonVoiceCoverage=verifyCommonVoice(commonVoice,expectedLanguages,targetTags,targetCatalog);
  const commonCorpusReport=commonCorpusPreparationReportPath
   ?await readPrivateCommonCorpusPreparationReport(commonCorpusPreparationReportPath,privateTrainingRoot):null;
  const commonCorpusCoverage=verifyCommonCorpus(pleias,targetCatalog,commonCorpusReport);
- const sourceCoverageMatrix=buildExternalSourceCoverageMatrix(targetCatalog,tatoebaCoverage,commonVoiceCoverage,commonCorpusCoverage);
- const externalReceiptDocuments=tatoebaCoverage.acceptedDocuments+commonVoiceCoverage.acceptedDocuments+commonCorpusCoverage.acceptedDocuments;
+ const wikisourceCoverage=await readWikisourcePrivateCoverage(wikisource,targetCatalog,privateTrainingRoot);
+ const sourceCoverageMatrix=buildExternalSourceCoverageMatrix(targetCatalog,tatoebaCoverage,commonVoiceCoverage,commonCorpusCoverage,wikisourceCoverage);
+ const externalReceiptDocuments=tatoebaCoverage.acceptedDocuments+commonVoiceCoverage.acceptedDocuments+
+  commonCorpusCoverage.acceptedDocuments+wikisourceCoverage.acceptedDocuments;
  const representedBaseLanguages=new Set([
   ...Object.entries(tatoebaCoverage.sentencesByBaseLanguage??{}).filter(([,count])=>count>0).map(([language])=>language),
   ...expectedLanguages.filter(language=>!commonVoiceCoverage.missingBaseLanguages.includes(language)),
-  ...(commonCorpusCoverage.representedLanguages??[])
+  ...(commonCorpusCoverage.representedLanguages??[]),
+  ...(wikisourceCoverage.representedLanguages??[])
  ]);
  const representedTargetTags=new Set([
   ...expectedLanguages.filter(language=>(tatoebaCoverage.sentencesByBaseLanguage?.[language]??0)>0),
   ...targetTags.filter(tag=>!commonVoiceCoverage.missingTargetTags.includes(tag)),
-  ...(commonCorpusCoverage.representedTargetTags??[])
+  ...(commonCorpusCoverage.representedTargetTags??[]),
+  ...(wikisourceCoverage.representedTargetTags??[])
  ]);
  const missingCombinedLanguages=expectedLanguages.filter(language=>!representedBaseLanguages.has(language));
  const missingCombinedTags=targetTags.filter(tag=>!representedTargetTags.has(tag));
@@ -789,14 +1075,15 @@ export async function auditExternalTrainingCoverage({
  const sourcesNeedingCoverage=[
   ...(tatoebaCoverage.representedLanguages<expectedLanguages.length?[tatoebaCoverage.datasetId]:[]),
   ...(!commonVoiceComplete?[commonVoiceCoverage.datasetId]:[]),
-  ...(commonCorpusCoverage.missingLanguageCount>0||commonCorpusCoverage.missingTagCount>0?[commonCorpusCoverage.datasetId]:[])
+  ...(commonCorpusCoverage.missingLanguageCount>0||commonCorpusCoverage.missingTagCount>0?[commonCorpusCoverage.datasetId]:[]),
+  ...(wikisourceCoverage.missingLanguageCount>0||wikisourceCoverage.missingTagCount>0?[wikisourceCoverage.datasetId]:[])
  ];
  const report={
   schemaVersion:"1.0.0",
   reportId:"AREA2-EXTERNAL-TRAINING-COVERAGE-READINESS",
   generatedAt:new Date().toISOString(),
   target:{baseLanguageCount:expectedLanguages.length,targetVariantCount:targetTags.length},
-  sources:[tatoebaCoverage,commonVoiceCoverage,commonCorpusCoverage],
+  sources:[tatoebaCoverage,commonVoiceCoverage,commonCorpusCoverage,wikisourceCoverage],
   heldCandidateSources,
   sourceCoverageMatrix,
   combinedCoverage:{
@@ -805,9 +1092,9 @@ export async function auditExternalTrainingCoverage({
    representedBaseLanguageCount:representedBaseLanguages.size,representedTargetTagCount:representedTargetTags.size
   },
   summary:{
-   approvedExternalSources:3,
-   importedSources:[tatoebaCoverage.datasetId,...(commonVoiceCoverage.importStatus==="imported"?[commonVoiceCoverage.datasetId]:[]),...(commonCorpusCoverage.importStatus==="imported"?[commonCorpusCoverage.datasetId]:[])],
-   awaitingSources:[...(commonVoiceCoverage.importStatus==="awaiting-local-data-collective-download"?[commonVoiceCoverage.datasetId]:[]),...(commonCorpusCoverage.importStatus!=="imported"?[commonCorpusCoverage.datasetId]:[])],
+   approvedExternalSources:4,
+   importedSources:[tatoebaCoverage.datasetId,...(commonVoiceCoverage.importStatus==="imported"?[commonVoiceCoverage.datasetId]:[]),...(commonCorpusCoverage.importStatus==="imported"?[commonCorpusCoverage.datasetId]:[]),...(wikisourceCoverage.importStatus==="imported"?[wikisourceCoverage.datasetId]:[])],
+   awaitingSources:[...(commonVoiceCoverage.importStatus==="awaiting-local-data-collective-download"?[commonVoiceCoverage.datasetId]:[]),...(commonCorpusCoverage.importStatus!=="imported"?[commonCorpusCoverage.datasetId]:[]),...(wikisourceCoverage.importStatus!=="imported"?[wikisourceCoverage.datasetId]:[])],
    sourcesNeedingCoverage,
    reportedExternalSentenceDocuments:tatoebaCoverage.acceptedDocuments+commonVoiceCoverage.acceptedDocuments,
    reportedExternalDocumentCount:externalReceiptDocuments,

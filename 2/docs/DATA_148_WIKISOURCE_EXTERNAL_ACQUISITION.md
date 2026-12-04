@@ -2,7 +2,7 @@
 
 **Fecha:** 3 de diciembre de 2026 (America/Sao_Paulo)  
 **Área:** 2 — DATA-30, adquisición externa auxiliar y trazabilidad  
-**Estado del código:** integrado en `main` mediante PR #308; CI Área 2→3 e integración transversal en `success`  
+**Estado del código:** base DATA-148 integrada en `main` mediante PR #308; ampliación DATA-151 en revisión separada  
 **Naturaleza:** fuente externa para entrenamiento auxiliar; nunca corpus original propio
 
 ## Qué incorpora
@@ -82,6 +82,7 @@ El resultado queda en \`2/.private-training-corpus/wikimedia-wikisource/{dataset
 - Una revisión registrada es una atestación del operador, no una verificación externa automática.
 - Los textos obtenidos son obras externas; nunca se reetiquetan como originales del proyecto, humanos internos ni gold.
 - No se incorporan al inventario \`original-written-*\`, no elevan G-DATA-30/G-EXTRACT-30, no sustituyen los 194 espacios de intake de autores internos y no habilitan COMPRENSIÓN-30.
+- La cobertura regional solo se cuenta cuando cada registro preparado conserva `variantReview` y la auditoría privada valida página/revisión, licencia, SHA-256 y coincidencia de tag. El auditor DATA-152 agrega documentos exactos por 30 idiomas y 97 tags sin exponer texto, IDs ni hashes individuales.
 - La descarga real queda pendiente hasta que exista un manifiesto válido con obras revisadas y se ejecute el comando en un entorno con red. La implementación y sus fixtures no demuestran que ya se haya importado ninguna obra.
 
 ## Validación CI e integración

@@ -1,0 +1,83 @@
+# Ejecución de comprensión de una obra o proyecto completo
+
+## Objetivo
+
+El CLI de comprensión documental acepta ahora tres niveles de entrada:
+
+1. Un snapshot individual: análisis documental.
+2. Un array de snapshots o `{ "snapshots": [...] }`: lote de documentos independientes, agregado por idioma.
+3. Un manifiesto de proyecto: composición de análisis documental por capítulo, continuidad de personajes por anotaciones explícitas y contexto de acontecimientos de la obra.
+
+El tercer modo ejecuta `understandMultilingualProject`; no es una simple suma de contadores.
+
+## Manifiesto de proyecto
+
+La forma mínima es:
+
+```json
+{
+  "projectId": "obra-001",
+  "documents": [
+    {
+      "snapshot": {
+        "projectId": "obra-001",
+        "documentId": "capitulo-01",
+        "revision": 1,
+        "language": "es",
+        "sourceFormat": "txt",
+        "text": "Ana llegó al puerto. Después, habló con Luis."
+      }
+    },
+    {
+      "snapshot": {
+        "projectId": "obra-001",
+        "documentId": "capitulo-02",
+        "revision": 1,
+        "language": "es",
+        "sourceFormat": "txt",
+        "text": "Al día siguiente, Ana regresó."
+      }
+    }
+  ]
+}
+```
+
+Cada entrada de `documents` envuelve el snapshot en la propiedad `snapshot`. Opcionalmente puede incluir:
+
+- `entityMentions`: menciones de entidad con ID, tipo, estado, origen de anotación y evidencia exacta del snapshot.
+- `pronounAntecedents`: referencias pronominales adaptadas con evidencia.
+- `semanticAnnotations`: los cinco informes semánticos auditados que alimentan el ledger documental.
+  
+En el nivel del proyecto también se pueden suministrar `storylineReports`, `referenceRelationComparison` y `referenceChainCycleAudit`, respetando sus contratos y la validación de procedencia.
+
+## Ejecución
+
+Desde `3/`:
+
+```sh
+npm run document:understand -- --input ./obra.json --pretty
+```
+
+También se admite stdin:
+
+```sh
+cat ./obra.json | npm run document:understand
+```
+
+La salida contiene `mode: "project"`, los informes por documento, continuidad, contexto global de acontecimientos, auditoría de cadenas de eventos y métricas agregadas.
+
+## Reglas de interpretación y límites
+
+- La continuidad entre capítulos usa IDs de entidad suministrados; no reconcilia identidades por sí sola.
+- Cada evidencia conserva su documento y revisión; nunca se concatenan capítulos para fabricar offsets.
+- La posición de un capítulo en el array no demuestra cronología diegética.
+- No se inventan vínculos temporales o causales entre capítulos.
+- Causalidad y correlación permanecen separadas.
+- La ausencia de un informe narrativo para un capítulo no demuestra que ese capítulo carezca de acontecimientos.
+- Las comillas no determinan automáticamente al hablante.
+- Las salidas de detección superficial permanecen como candidatos. La interpretación semántica requiere anotaciones válidas y revisión.
+- Ejecutar los 30 códigos de idioma objetivo no equivale a validar precisión humana en los 30 idiomas.
+
+## Prueba de regresión
+
+`tests/analyze-document-understanding-cli.test.mjs` cubre el modo de proyecto, el paso de continuidad entre documentos, la salida CLI y el rechazo de evidencia perteneciente a otro proyecto.

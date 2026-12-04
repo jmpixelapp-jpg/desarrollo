@@ -2235,3 +2235,34 @@ Run [46863466377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4686
 ## Resultado DATA-76 (2026-12-02)
 
 DATA-76 incorpora 97 actas de reunión en los 97 tags y amplía el corpus a 1.843 escritos, diecinueve por tag. CI: runs [46864626341](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626341) y [46864626417](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46864626417), ambos success. Typecheck/build de Áreas 2 y 3, suite Área 2, auditoría QA 30/97, suite Área 3 e integración real 2→3: success. La prueba integrada comprueba 1.843 documentos completos, 0 parciales y 0 discrepancias de escritura/dirección. Los datos permanecen sintéticos asistidos por IA, no humanos/no gold.
+
+---
+
+## Corte operativo — hard-stops de corpus externo y cola de revisión humana (2026-12-04)
+
+### Bloqueo a nivel de función
+
+- `2/scripts/prepare-external-training-corpus.mjs` aplica `assertExternalCorpusOperationDisabled` antes de normalizar, parsear, validar, preparar, entrenar, puntuar o evaluar datos procedentes de Common Corpus, Common Voice o Tatoeba. La función exportada `main` también queda bloqueada aunque se invoque con `--help`.
+- `2/scripts/audit-common-voice-locale-intake.mjs` bloquea tanto `auditCommonVoiceLocaleIntake` como `runCommonVoiceLocaleIntakeCli` antes de leer archivos.
+- `2/tests/own-development-policy.test.mjs` invoca directamente los puntos de entrada síncronos y asíncronos y comprueba el código `EXTERNAL_CORPUS_OPERATION_DISABLED` y el identificador de la política vigente.
+- Los comandos de paquete y workflows históricos siguen bloqueados; la adquisición/importación/entrenamiento externo permanece `skipped`. No se habilitó ningún bypass.
+
+### Validación de la corrección
+
+- [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47279963026), commit `e6d2f6c98665eaa1a1910a2299461e68ec2e84a4`: `success`; build de Áreas 2/3, DATA-101 CJK con holdout por documento, workspace de intake, auditoría de disponibilidad/estado pendiente, exportación/publicación de cola, control de duplicados, suite Área 2 **1.205/1.205**, auditoría QA 30/97, suite Área 3 **2.583/2.583** e integración real 2→3 **16/16**. La auditoría de solapamiento con corpus externos quedó `skipped`.
+- [Área 1 #47280335034](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335034), commit `3bda5a07de43d73f31c85a5ec7437a009bd3f435`: `success`; type-check/build, suite completa, benchmark y matriz Node.js 26 Ubuntu/Windows/macOS.
+- [Integración transversal #47280335187](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335187), mismo commit: `success`; builds 1/2/3, suites de las tres áreas, auditorías de paquetes/muestras originales y pruebas reales de integración entre áreas.
+- [Regresión sintética y hard-stop #47280335240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335240): adquisición/entrenamiento externo `skipped`, conforme a la política vigente.
+
+### Cola de revisión humana
+
+El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47279963026) publicó el artefacto `area2-human-acquisition-queue` (1.175 bytes, metadatos/cola sin textos fuente). El workspace distingue 30 idiomas base, 97 tags y 194 espacios de revisión. **Un espacio de revisión no es una respuesta humana ni una aprobación**: las revisiones competentes, los derechos/consentimientos y la adjudicación siguen pendientes.
+
+### Gates que no cambian
+
+- `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`; aceptación humana/gold permanece en cero.
+- Los escritos asistidos por IA siguen clasificados como borradores originales, no como corpus humano certificado ni gold.
+- Los candidatos de segmentación CJK no se insertan automáticamente en producción; requieren revisión por variante y evidencia aprobada.
+- No se incorpora, descarga para reutilización, importa, prueba, evalúa ni entrena con material externo bajo la autorización general de referencia-only.
+
+**Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.

@@ -1,0 +1,455 @@
+#!/usr/bin/env node
+/**
+ * Authenticated Mozilla Data Collective downloader + private Common Voice 27.0
+ * transcript importer. The API key is read only from MDC_API_KEY and is never
+ * written to a file, stdout, stderr, manifest, or GitHub Actions artifact.
+ *
+ * Dataset downloads require the user to complete Mozilla Data Collective
+ * profile, terms and any access approval in the web UI. Only exact catalogued
+ * CC0-1.0 Common Voice Scripted Speech 27.0 packages are accepted.
+ */
+import { createHash } from "node:crypto";
+import { createWriteStream } from "node:fs";
+import { access, lstat, mkdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import {
+  assertPrivateOutputDirectoryPhysical,
+  ensurePrivateOutputDirectory,
+  loadSourceRegistry
+} from "./acquire-tatoeba-corpus.mjs";
+import { extractAndImportCommonVoiceArchive } from "./extract-common-voice-train-from-archive.mjs";
+
+const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
+const REPOSITORY_ROOT = path.resolve(PROJECT_DIRECTORY, "..");
+const DEFAULT_CATALOG_PATH = path.join(PROJECT_DIRECTORY, "data", "external-corpus", "common-voice-v27-availability.json");
+const API_BASE = "https://mozilladatacollective.com/api";
+const RELEASE = "27.0";
+const LICENSE = "CC0-1.0";
+const DEFAULT_LANGUAGES = Object.freeze(["ta"]);
+const MAX_ARCHIVE_BYTES_DEFAULT = 12 * 1024 ** 3;
+const SHA256_PATTERN = /^[a-f0-9]{64}$/u;
+
+function isWithin(parentPath, candidatePath) {
+  const relative = path.relative(path.resolve(parentPath), path.resolve(candidatePath));
+  return relative === "" ||
+    (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(".." + path.sep));
+}
+
+function sha256(value) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function positiveInteger(value, name, maximum) {
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > maximum) {
+    throw new TypeError(name + " debe ser un entero entre 1 y " + maximum + ".");
+  }
+  return parsed;
+}
+
+export function parseOptions(args, environment = process.env) {
+  const values = new Map();
+  let dryRun = false;
+  let overwrite = false;
+  let help = false;
+  for (const arg of args) {
+    if (arg === "--dry-run") {
+      if (dryRun) throw new TypeError("Opción duplicada: --dry-run");
+      dryRun = true;
+      continue;
+    }
+    if (arg === "--overwrite") {
+      if (overwrite) throw new TypeError("Opción duplicada: --overwrite");
+      overwrite = true;
+      continue;
+    }
+    if (arg === "--help") {
+      if (help) throw new TypeError("Opción duplicada: --help");
+      help = true;
+      continue;
+    }
+    const match = /^--([a-z-]+)=(.*)$/u.exec(arg);
+    if (!match) throw new TypeError("Argumento no reconocido: " + arg);
+    if (values.has(match[1])) throw new TypeError("Opción duplicada: --" + match[1]);
+    values.set(match[1], match[2]);
+  }
+  const allowed = new Set(["languages", "output-root", "max-records", "max-archive-gib", "delay-ms"]);
+  for (const key of values.keys()) if (!allowed.has(key)) throw new TypeError("Opción no reconocida: --" + key);
+
+  const languagesValue = values.get("languages") ?? DEFAULT_LANGUAGES.join(",");
+  const languages = languagesValue === "all"
+    ? "all"
+    : languagesValue.split(",").map((item) => item.trim());
+  if (Array.isArray(languages) &&
+      (languages.length === 0 || languages.some((item) => !/^[a-z]{2,3}$/u.test(item)))) {
+    throw new TypeError("--languages debe ser all o una lista de códigos base válidos.");
+  }
+  if (Array.isArray(languages) && new Set(languages).size !== languages.length) {
+    throw new TypeError("--languages no puede repetir códigos.");
+  }
+  const outputRootValue = values.get("output-root");
+  if (!help && !outputRootValue?.trim()) {
+    throw new TypeError("Se requiere --output-root=RUTA_PRIVADA fuera del repositorio.");
+  }
+  const maxRecords = positiveInteger(values.get("max-records") ?? "50000", "max-records", 1_000_000);
+  const maxArchiveGiB = Number(values.get("max-archive-gib") ?? "12");
+  if (!Number.isFinite(maxArchiveGiB) || maxArchiveGiB < 0.1 || maxArchiveGiB > 200) {
+    throw new TypeError("max-archive-gib debe estar entre 0.1 y 200.");
+  }
+  const delayMs = Number(values.get("delay-ms") ?? "1000");
+  if (!Number.isInteger(delayMs) || delayMs < 0 || delayMs > 60_000) {
+    throw new TypeError("delay-ms debe estar entre 0 y 60000.");
+  }
+  return Object.freeze({
+    help,
+    dryRun,
+    overwrite,
+    languages: Array.isArray(languages) ? Object.freeze(languages) : languages,
+    outputRoot: outputRootValue ? path.resolve(outputRootValue) : null,
+    packageDirectory: outputRootValue ? path.join(path.resolve(outputRootValue), "common-voice-packages") : null,
+    transcriptDirectory: outputRootValue ? path.join(path.resolve(outputRootValue), "common-voice") : null,
+    reportPath: outputRootValue ? path.join(path.resolve(outputRootValue), "common-voice-download-import-report.json") : null,
+    maxRecords,
+    maxArchiveBytes: Math.floor(maxArchiveGiB * 1024 ** 3),
+    delayMs,
+    apiKey: typeof environment.MDC_API_KEY === "string" ? environment.MDC_API_KEY.trim() : ""
+  });
+}
+
+async function assertPrivateRoot(candidatePath) {
+  const resolved = path.resolve(candidatePath);
+  if (isWithin(REPOSITORY_ROOT, resolved)) {
+    throw new TypeError("La salida debe estar fuera del repositorio; no se permite guardar paquetes Common Voice en Git.");
+  }
+  await assertPrivateOutputDirectoryPhysical(resolved);
+  await ensurePrivateOutputDirectory(resolved);
+  await assertPrivateOutputDirectoryPhysical(resolved);
+  return resolved;
+}
+
+function validateCatalog(catalog) {
+  if (!catalog || catalog.schemaVersion !== "common-voice-package-availability/1.0.0" ||
+      catalog.release !== RELEASE || catalog.license !== LICENSE ||
+      !Array.isArray(catalog.packages) ||
+      catalog.verifiedPackageMatchCount !== catalog.packages.length) {
+    throw new Error("El catálogo Common Voice local no cumple release 27.0 / CC0-1.0.");
+  }
+  const seen = new Set();
+  const result = new Map();
+  for (const item of catalog.packages) {
+    if (!item || !/^[a-z]{2,3}$/u.test(item.languageBase ?? "") ||
+        item.locale !== item.languageBase ||
+        !/^[a-z0-9]{25}$/u.test(item.datasetId ?? "") ||
+        item.datasetUrl !== "https://mozilladatacollective.com/datasets/" + item.datasetId ||
+        seen.has(item.languageBase)) {
+      throw new Error("El catálogo contiene paquetes Common Voice inválidos o duplicados.");
+    }
+    seen.add(item.languageBase);
+    result.set(item.languageBase, item);
+  }
+  return result;
+}
+
+async function requestJson(fetchImpl, url, init, label) {
+  let response;
+  try {
+    response = await fetchImpl(url, init);
+  } catch {
+    throw new Error(label + ": error de red; no se registraron credenciales ni URL firmadas.");
+  }
+  if (!response.ok) {
+    const status = response.status;
+    if (status === 401) throw new Error(label + ": API key ausente o inválida (HTTP 401).");
+    if (status === 402) throw new Error(label + ": el paquete requiere pago (HTTP 402); no se descargó.");
+    if (status === 403) throw new Error(label + ": perfil, términos o aprobación de acceso pendientes en Mozilla Data Collective (HTTP 403).");
+    if (status === 404) throw new Error(label + ": paquete no encontrado (HTTP 404).");
+    if (status === 410) throw new Error(label + ": paquete retirado (HTTP 410).");
+    if (status === 429) throw new Error(label + ": límite de API/descarga alcanzado (HTTP 429).");
+    throw new Error(label + ": respuesta HTTP " + status + ".");
+  }
+  try {
+    return await response.json();
+  } catch {
+    throw new Error(label + ": la API no devolvió JSON válido.");
+  }
+}
+
+function validateDatasetDetails(details, pkg, languageBase) {
+  if (!details || details.id !== pkg.datasetId ||
+      details.locale !== pkg.locale ||
+      details.licenseAbbreviation !== LICENSE ||
+      typeof details.name !== "string" ||
+      !details.name.includes("Common Voice Scripted Speech 27.0") ||
+      !details.datasetUrl?.startsWith("https://mozilladatacollective.com/datasets/")) {
+    throw new Error("Los detalles públicos no coinciden con el paquete CC0 27.0 del catálogo para " + languageBase + ".");
+  }
+  if (details.datasetUrl !== pkg.datasetUrl) {
+    throw new Error("La URL oficial del paquete no coincide con el catálogo para " + languageBase + ".");
+  }
+  return details;
+}
+
+async function downloadArchive(downloadUrl, destinationPath, metadata, options, dependencies = {}) {
+  const fetchImpl = dependencies.fetchImpl ?? globalThis.fetch;
+  const url = new URL(downloadUrl);
+  if (url.protocol !== "https:") throw new Error("La URL firmada del paquete no usa HTTPS.");
+  const expectedBytes = Number(metadata.sizeBytes);
+  if (Number.isSafeInteger(expectedBytes) && expectedBytes > options.maxArchiveBytes) {
+    throw new Error("El paquete supera --max-archive-gib; se detiene antes de descargar.");
+  }
+  if (metadata.checksum && !SHA256_PATTERN.test(String(metadata.checksum))) {
+    throw new Error("El checksum anunciado por Mozilla no tiene formato SHA-256.");
+  }
+  const temporaryPath = destinationPath + ".part";
+  await rm(temporaryPath, { force: true });
+  let response;
+  try {
+    response = await fetchImpl(downloadUrl, {
+      method: "GET",
+      redirect: "follow",
+      signal: AbortSignal.timeout(6 * 60 * 60 * 1000)
+    });
+  } catch {
+    throw new Error("No se pudo abrir la URL firmada del paquete; no se guardó la URL ni el token.");
+  }
+  if (!response.ok || !response.body) {
+    throw new Error("La descarga del archivo Common Voice devolvió HTTP " + response.status + ".");
+  }
+  const digest = createHash("sha256");
+  let bytesWritten = 0;
+  const meter = new Transform({
+    transform(chunk, encoding, callback) {
+      bytesWritten += chunk.length;
+      if (bytesWritten > options.maxArchiveBytes) {
+        callback(new Error("La descarga superó el límite local --max-archive-gib."));
+        return;
+      }
+      digest.update(chunk);
+      callback(null, chunk);
+    }
+  });
+  try {
+    await pipeline(
+      Readable.fromWeb(response.body),
+      meter,
+      createWriteStream(temporaryPath, { flags: "wx", mode: 0o600 })
+    );
+    const info = await stat(temporaryPath);
+    const archiveSha256 = digest.digest("hex");
+    if (info.size !== bytesWritten ||
+        (Number.isSafeInteger(expectedBytes) && expectedBytes > 0 && info.size !== expectedBytes) ||
+        (metadata.checksum && archiveSha256 !== metadata.checksum.toLowerCase())) {
+      throw new Error("Tamaño o SHA-256 del paquete descargado no coincide con los metadatos oficiales.");
+    }
+    await rename(temporaryPath, destinationPath);
+    return { bytes: info.size, sha256: archiveSha256 };
+  } catch (error) {
+    await rm(temporaryPath, { force: true }).catch(() => {});
+    throw error;
+  }
+}
+
+export async function downloadAndImportCommonVoice(options, dependencies = {}) {
+  if (!options || options.help || !options.outputRoot) throw new TypeError("Use parseOptions() para crear opciones válidas.");
+  const fetchImpl = dependencies.fetchImpl ?? globalThis.fetch;
+  const { registry } = await (dependencies.loadSourceRegistry ?? loadSourceRegistry)(dependencies.registryPath);
+  const ownerAuthorization = registry.projectOwnerAuthorization;
+  const source = registry.sources?.find((item) => item.id === "mozilla-common-voice");
+  if (ownerAuthorization?.status !== "active" ||
+      !ownerAuthorization.allowedUses?.includes("training") ||
+      source?.license !== LICENSE ||
+      !source.trainingLicensePolicy?.allowed?.includes(LICENSE)) {
+    throw new Error("La descarga está bloqueada: no hay autorización activa del propietario para Common Voice CC0-1.0.");
+  }
+  const catalog = dependencies.catalog ??
+    JSON.parse(await readFile(dependencies.catalogPath ?? DEFAULT_CATALOG_PATH, "utf8"));
+  const packages = validateCatalog(catalog);
+  const selectedLanguages = options.languages === "all"
+    ? [...packages.keys()].sort()
+    : [...options.languages];
+  for (const lang of selectedLanguages) {
+    if (!packages.has(lang)) throw new Error("No hay paquete exacto CC0-1.0 en el catálogo para " + lang + ".");
+  }
+  if (options.dryRun) {
+    return {
+      status: "dry-run",
+      languages: selectedLanguages,
+      packageCount: selectedLanguages.length,
+      downloadsPerformed: false,
+      importsPerformed: false,
+      apiKeyRequiredForLiveDownload: true
+    };
+  }
+  if (!options.apiKey) throw new Error("Falta MDC_API_KEY. Créala en Profile > API de Mozilla Data Collective; nunca la escribas en el repositorio.");
+  const outputRoot = await assertPrivateRoot(options.outputRoot);
+  const packageDirectory = await assertPrivateRoot(options.packageDirectory);
+  const transcriptDirectory = await assertPrivateRoot(options.transcriptDirectory);
+  const reportPath = path.join(outputRoot, path.basename(options.reportPath));
+  const importArchive = dependencies.extractAndImportCommonVoiceArchive ?? extractAndImportCommonVoiceArchive;
+  const results = [];
+  let totalBytes = 0;
+  let totalRecords = 0;
+  let importedCount = 0;
+
+  for (const languageBase of selectedLanguages) {
+    const pkg = packages.get(languageBase);
+    const targetPath = path.join(packageDirectory, languageBase + ".tar.gz");
+    try {
+      try {
+        await access(targetPath);
+        if (!options.overwrite) {
+          throw new Error("El archivo ya existe; use --overwrite para descargarlo de nuevo.");
+        }
+      } catch (error) {
+        if (error?.code !== "ENOENT") throw error;
+      }
+      if (options.overwrite) await rm(targetPath, { force: true });
+
+      const details = validateDatasetDetails(
+        await requestJson(
+          fetchImpl,
+          API_BASE + "/datasets/" + encodeURIComponent(pkg.datasetId),
+          { method: "GET", headers: { Accept: "application/json" } },
+          "Consulta pública de " + languageBase
+        ),
+        pkg,
+        languageBase
+      );
+      const downloadMetadata = await requestJson(
+        fetchImpl,
+        API_BASE + "/datasets/" + encodeURIComponent(pkg.datasetId) + "/download",
+        {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + options.apiKey,
+            Accept: "application/json"
+          }
+        },
+        "Solicitud de descarga de " + languageBase
+      );
+      if (typeof downloadMetadata.downloadUrl !== "string" ||
+          typeof downloadMetadata.filename !== "string" ||
+          !downloadMetadata.filename.toLowerCase().endsWith(".tar.gz")) {
+        throw new Error("La API no devolvió una URL firmada/archivo tar.gz válido para " + languageBase + ".");
+      }
+      const download = await downloadArchive(
+        downloadMetadata.downloadUrl,
+        targetPath,
+        downloadMetadata,
+        options,
+        { fetchImpl }
+      );
+      totalBytes += download.bytes;
+      const imported = await importArchive({
+        archivePath: targetPath,
+        languageBase,
+        locale: pkg.locale,
+        release: RELEASE,
+        license: LICENSE,
+        datasetId: pkg.datasetId,
+        maxRecords: options.maxRecords,
+        outputDirectory: transcriptDirectory,
+        capturedAt: new Date().toISOString()
+      }, dependencies);
+      const acceptedRecords = imported.importedTraining?.acceptedRecords ?? imported.acceptedRecords ?? 0;
+      if (imported.status === "acquired") {
+        importedCount++;
+        totalRecords += acceptedRecords;
+      }
+      results.push({
+        languageBase,
+        locale: pkg.locale,
+        datasetId: pkg.datasetId,
+        status: imported.status,
+        sourceFileName: downloadMetadata.filename,
+        downloadedBytes: download.bytes,
+        archiveSha256: download.sha256,
+        acceptedRecords,
+        outputFileSha256: imported.importedTraining?.outputFileSha256 ?? imported.outputFileSha256 ?? null,
+        speakerIdentifiersRetained: false,
+        audioImported: false
+      });
+    } catch (error) {
+      results.push({
+        languageBase,
+        locale: pkg.locale,
+        datasetId: pkg.datasetId,
+        status: "failed",
+        error: String(error?.message ?? "download-import-failed")
+      });
+    }
+    if (options.delayMs > 0 && languageBase !== selectedLanguages.at(-1)) {
+      await new Promise((resolve) => setTimeout(resolve, options.delayMs));
+    }
+  }
+
+  const status = importedCount === selectedLanguages.length
+    ? "acquired"
+    : importedCount > 0 ? "partial" : "blocked";
+  const report = {
+    schemaVersion: "common-voice-v27-authenticated-download-import/1.0.0",
+    status,
+    source: "mozilla-common-voice",
+    release: RELEASE,
+    license: LICENSE,
+    ownerAuthorizationId: ownerAuthorization.decisionId,
+    targetPackages: selectedLanguages.length,
+    packagesImported: importedCount,
+    packagesFailed: results.filter((item) => item.status === "failed").map((item) => item.languageBase),
+    totalDownloadedBytes: totalBytes,
+    totalRecords,
+    outputRoot,
+    apiKeyPersisted: false,
+    downloadUrlsPersisted: false,
+    apiKeyPrinted: false,
+    rawTranscriptTextPrinted: false,
+    audioImported: false,
+    speakerIdentifiersRetained: false,
+    clipPathsRetained: false,
+    demographicsRetained: false,
+    dataUploadedAsArtifact: false,
+    languages: results,
+    capturedAt: new Date().toISOString()
+  };
+  const reportText = JSON.stringify(report, null, 2) + "\n";
+  report.reportSha256 = sha256(reportText);
+  await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n", {
+    encoding: "utf8",
+    flag: options.overwrite ? "w" : "wx",
+    mode: 0o600
+  });
+  return Object.freeze({ ...report, reportPath });
+}
+
+export function usageText() {
+  return [
+    "Descarga autenticada y privada de Common Voice Scripted Speech 27.0 (CC0-1.0).",
+    "  MDC_API_KEY=... npm run download:import:common-voice --prefix 1 -- --output-root=RUTA_PRIVADA --languages=ta",
+    "  --languages=ko,ur,tr,fa,id,vi,el,ro,th,ta --max-archive-gib=12 --max-records=50000",
+    "Crea la API key en Mozilla Data Collective > Profile > API y acepta términos/accesos en el portal.",
+    "La clave y las URLs firmadas nunca se escriben ni se muestran. No se suben corpus ni modelos."
+  ].join("\n");
+}
+
+async function main() {
+  const options = parseOptions(process.argv.slice(2));
+  if (options.help) {
+    process.stdout.write(usageText() + "\n");
+    return;
+  }
+  const result = await downloadAndImportCommonVoice(options);
+  process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+  if (!["dry-run", "acquired", "partial"].includes(result.status)) process.exitCode = 1;
+}
+
+const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+if (isMain) {
+  main().catch((error) => {
+    process.stderr.write(String(error?.message ?? "Mozilla Data Collective download/import failed.") + "\n");
+    process.exitCode = 2;
+  });
+}

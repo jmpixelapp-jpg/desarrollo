@@ -9,7 +9,8 @@
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import {
-  processLanguageDocument
+  processLanguageDocumentimport { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
+
 } from "../dist/index.js";
 import {
   consumeExternalTrainingRecords
@@ -133,6 +134,7 @@ function summarizeCounters(counters) {
 }
 
 export async function auditRuntimeOnExternalCorpus(options, dependencies = {}) {
+  assertExternalCorpusOperationDisabled("audit-runtime-on-external-corpus.mjs");
   if (!options || typeof options.manifestPath !== "string" || options.manifestPath.length === 0) {
     throw fail("manifest-required", "Se requiere la ruta del manifiesto de entrenamiento.");
   }

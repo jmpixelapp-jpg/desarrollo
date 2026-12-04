@@ -23,7 +23,7 @@ const MAX_METADATA_BYTES = 1024 * 1024;
 const MAX_HTML_BYTES = 32 * 1024 * 1024;
 const MAX_PAGES = 2_000;
 const MAX_TEXT_CODE_POINTS = 2_000_000;
-const ALLOWED_WORK_LICENSES = new Set(["public-domain", "cc0-1.0", "cc-by-sa-4.0"]);
+const ALLOWED_WORK_LICENSES = new Set(["public-domain", "cc0-1.0", "cc-by-3.0", "cc-by-4.0", "cc-by-sa-3.0", "cc-by-sa-4.0"]);
 const NAMED_ENTITIES = Object.freeze({
   amp: "&", apos: "'", gt: ">", lt: "<", quot: '"', nbsp: " ",
   ndash: "–", mdash: "—", hellip: "…", lsquo: "‘", rsquo: "’",
@@ -165,37 +165,48 @@ function sourcePageUrl(languageTag, pageTitle) {
   const encoded = encodeURIComponent(pageTitle.replace(/ /gu, "_"));
   return "https://" + languageTag + ".wikisource.org/wiki/" + encoded;
 }
-function identifyPlatformLicense(metadataLicense) {
+function platformLicenseInfo(metadataLicense) {
   if (!isPlainRecord(metadataLicense) || typeof metadataLicense.title !== "string" ||
-      !metadataLicense.title.trim() || !isHttps(metadataLicense.url)) return null;
+      !metadataLicense.title.trim() || typeof metadataLicense.url !== "string") return null;
   let url;
-  try { url = new URL(metadataLicense.url); } catch { return null; }
-  if (url.hostname !== "creativecommons.org") return null;
+  try { url = new URL(metadataLicense.url, "https://creativecommons.org"); } catch { return null; }
+  if (url.protocol !== "https:" || url.hostname !== "creativecommons.org") return null;
   const path = url.pathname.replace(/\/+$/u, "");
-  if (path === "/licenses/by-sa/4.0") return "cc-by-sa-4.0";
-  if (path === "/licenses/by/4.0") return "cc-by-4.0";
-  if (path === "/publicdomain/zero/1.0") return "cc0-1.0";
-  return null;
+  const licenses = new Map([
+    ["/licenses/by-sa/4.0", "cc-by-sa-4.0"],
+    ["/licenses/by-sa/3.0", "cc-by-sa-3.0"],
+    ["/licenses/by/4.0", "cc-by-4.0"],
+    ["/licenses/by/3.0", "cc-by-3.0"],
+    ["/publicdomain/zero/1.0", "cc0-1.0"]
+  ]);
+  const id = licenses.get(path);
+  return id ? { id, url: url.origin + url.pathname } : null;
 }
 
 function validatePageMetadata(metadata, spec, index) {
+  const license = platformLicenseInfo(metadata?.license);
+  let htmlUrl;
+  try { htmlUrl = new URL(metadata?.html_url); } catch { htmlUrl = null; }
+  const expectedHost = spec.languageTag + ".wikisource.org";
   if (!isPlainRecord(metadata) || !Number.isSafeInteger(metadata.id) || metadata.id <= 0 ||
       typeof metadata.title !== "string" || !metadata.title.trim() ||
       !isPlainRecord(metadata.latest) || !Number.isSafeInteger(metadata.latest.id) ||
       metadata.latest.id <= 0 || typeof metadata.latest.timestamp !== "string" ||
       !Number.isFinite(Date.parse(metadata.latest.timestamp)) ||
-      (metadata.content_model !== undefined && typeof metadata.content_model !== "string") ||
-      !identifyPlatformLicense(metadata.license)) {
-    fail("la API no entregó pageId/revisionId/timestamp y licencia de transcripción admitida para la entrada " + index + ".");
+      typeof metadata.content_model !== "string" ||
+      !license || !htmlUrl || htmlUrl.protocol !== "https:" || htmlUrl.hostname !== expectedHost ||
+      !htmlUrl.pathname.startsWith("/w/rest.php/v1/page/") || !htmlUrl.pathname.endsWith("/html")) {
+    fail("la API no entregó pageId/revisionId/timestamp, html_url del mismo host y licencia de transcripción admitida para la entrada " + index + ".");
   }
   return {
     pageId: metadata.id,
     revisionId: metadata.latest.id,
     revisionTimestamp: metadata.latest.timestamp,
-    contentModel: typeof metadata.content_model === "string" ? metadata.content_model : "unknown",
+    contentModel: metadata.content_model,
     platformLicenseTitle: metadata.license.title,
-    platformLicenseUrl: metadata.license.url,
-    platformLicenseId: identifyPlatformLicense(metadata.license),
+    platformLicenseUrl: license.url,
+    platformLicenseId: license.id,
+    htmlUrl: htmlUrl.toString(),
     canonicalTitle: metadata.title
   };
 }
@@ -265,7 +276,7 @@ export async function prepareWikisourceTrainingCorpus({
     if (pageRevisionKeys.has(pageRevisionKey)) fail("la misma página/revisión aparece más de una vez en el manifiesto.");
     pageRevisionKeys.add(pageRevisionKey);
 
-    const htmlResponse = await fetchImpl(apiUrl(spec.languageTag, spec.pageTitle, "html"), {
+    const htmlResponse = await fetchImpl(pageMeta.htmlUrl, {
       method: "GET",
       headers: { accept: "text/html", "user-agent": "MotorLiterario-DATA-148/0.1 (Wikisource source acquisition)" },
       signal: AbortSignal.timeout(30_000)
@@ -283,7 +294,7 @@ export async function prepareWikisourceTrainingCorpus({
 
     const sourceRecordId = "ws-" + spec.baseLanguage + "-" + pageMeta.pageId + "-" + pageMeta.revisionId;
     const transcriptionLicense = pageMeta.platformLicenseId;
-    const attributionRequired = ["cc-by-sa-4.0", "cc-by-4.0"].includes(transcriptionLicense);
+    const attributionRequired = ["cc-by-sa-3.0", "cc-by-sa-4.0", "cc-by-3.0", "cc-by-4.0"].includes(transcriptionLicense);
     accepted.push({
       schemaVersion: "1.0.0",
       documentId: WIKISOURCE_DATASET_ID + "-" + datasetVersion + "-" + sourceRecordId,

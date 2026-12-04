@@ -1,20 +1,19 @@
-function assertExternalCorpusOperationDisabled(operation) {
-  throw new Error(
-    "BLOCKED BY PROJECT POLICY: " + operation + ". " +
-    "External corpus material is quarantined and cannot be read, analyzed, tested, trained on, or integrated. " +
-    "See PROJECT_PERMISSIONS.md (OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03)."
-  );
-}
+import { evaluateLitBankSample } from "./evaluate-litbank-sample.mjs";
 
+/**
+ * Legacy public-domain corpus audit entry point. It now delegates to the
+ * pinned, license-attributed LitBank sample evaluator; it does not claim
+ * multilingual coverage or COMPRENSIÓN-30 prediction accuracy.
+ */
 export async function auditPublicDomainHumanCorpus() {
-  assertExternalCorpusOperationDisabled("audit-public-domain-human-corpus.mjs");
+  return await evaluateLitBankSample();
 }
 
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file://").href) {
   try {
-    await auditPublicDomainHumanCorpus();
+    process.stdout.write(JSON.stringify(await auditPublicDomainHumanCorpus(), null, 2) + "\n");
   } catch (error) {
-    process.stderr.write(String(error?.message ?? error) + "\\n");
-    process.exitCode = 9;
+    process.stderr.write(String(error?.message ?? error) + "\n");
+    process.exitCode = 1;
   }
 }

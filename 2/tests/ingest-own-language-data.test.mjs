@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -278,4 +278,60 @@ test("el registro real de Área 1 contiene los 30 idiomas y las 97 variantes dec
     assert.equal(row.orthographyResourceCount,1,row.language);
     assert.equal(row.orthographySampleCount,6,row.language);
   }
+});
+
+test("ingesta punctuation-typography original como muestras pending sin exponer los textos",async t=>{
+  const fixture=await createFixture(t);
+  const resourceDirectory=join(fixture.root,"data","own-language-packs","packages","es","resources");
+  const types=["statement","question","quotation","dialogue","number-date","ellipsis"];
+  const texts=[
+    "La puerta quedó cerrada.",
+    "¿Has visto la llave de latón?",
+    "Inez escribió: «La puerta oriental está abierta».",
+    "—Volveré al amanecer —dijo Mara.",
+    "La fecha anotada fue 04/12/2026.",
+    "Esperó junto al umbral..."
+  ];
+  const rows=types.map((sampleType,index)=>{
+    const text=texts[index];
+    const codePoints=[...text].map(char=>"U+"+char.codePointAt(0).toString(16).toUpperCase().padStart(4,"0"));
+    return {
+      schemaVersion:"1.0.0",sampleId:"es-punct-"+String(index+1).padStart(3,"0"),
+      languageTag:"es",variantTag:"es",observedScripts:["Latn"],direction:"ltr",sampleType,text,
+      noteEs:"Borrador propio pendiente de revisión.",codePointCount:codePoints.length,codePoints,
+      authorship:"assistant-generated-original-sample",sourcePolicy:"no-third-party-dataset-used",
+      reviewStatus:"pending-native-speaker-review",rightsReviewStatus:"pending-formal-human-confirmation"
+    };
+  });
+  const jsonlText=rows.map(row=>JSON.stringify(row)).join("\\n")+"\\n";
+  const rawBytes=Buffer.from(jsonlText,"utf8");
+  const resource={
+    resourceId:"own-es-punctuation-fixture",family:"punctuation-typography",
+    relativePath:"resources/es-punctuation.jsonl",format:"jsonl",
+    byteLength:rawBytes.byteLength,sha256:sha256Bytes(rawBytes),
+    languageTag:"es",variantTags:["es"],observedScripts:["Latn"],direction:"ltr",
+    origin:"project-authored",rightsHolderReference:"project",
+    rightsGrantReference:"owner-instruction:punctuation-test",
+    creatorReference:"assistant-authored:punctuation-test",
+    sourceReference:"project-original:punctuation-test",createdAt:"2026-12-04T00:00:00.000Z",
+    privacyStatus:"non-personal",
+    review:{status:"pending",reviewerReferences:[],evidenceReference:"pending:native-and-rights-review"}
+  };
+  await writeFile(join(resourceDirectory,"es-punctuation.jsonl"),rawBytes);
+  const manifestPath=join(fixture.root,"data","own-language-packs","packages","es","manifest.json");
+  const manifest=JSON.parse(await readFile(manifestPath,"utf8"));
+  manifest.resources.push(resource);
+  await writeFile(manifestPath,JSON.stringify(manifest,null,2));
+  const report=await scanArea1Packages({area1Root:fixture.root,projectId:PROJECT_ID});
+  assert.equal(report.punctuationResourceCount,1);
+  assert.equal(report.punctuationSampleCount,6);
+  assert.equal(report.pendingPunctuationResourceCount,1);
+  assert.equal(report.unhandledResourceCount,0);
+  const summary=report.resources.find(item=>item.resourceId===resource.resourceId);
+  assert.equal(summary.status,"pending-review");
+  assert.equal(summary.resourceReviewStatus,"pending");
+  assert.deepEqual(summary.sampleTypeCounts,Object.fromEntries(types.map(type=>[type,1])));
+  const serialized=JSON.stringify(report);
+  assert.equal(serialized.includes(texts[0]),false);
+  assert.equal(serialized.includes("Borrador propio pendiente"),false);
 });

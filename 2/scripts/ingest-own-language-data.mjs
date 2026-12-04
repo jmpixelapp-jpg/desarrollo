@@ -7,7 +7,7 @@
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { auditUnregisteredSourceLexiconDraftRegistry, ingestSourceRegionalLexicalDraftResource, ingestSourceCorpusJsonlResource, ingestVerifiedSourceCorpusJsonlResource, ingestSourceLexiconJsonlResource, ingestSourceOrthographyUnicodeJsonlResource, sha256Utf8 } from "../dist/index.js";
+import { auditUnregisteredSourceLexiconDraftRegistry, ingestSourceRegionalLexicalDraftResource, ingestSourceCorpusJsonlResource, ingestVerifiedSourceCorpusJsonlResource, ingestSourceLexiconJsonlResource, ingestSourceOrthographyUnicodeJsonlResource, ingestSourcePunctuationTypographyJsonlResource, sha256Utf8 } from "../dist/index.js";
 
 const LANGUAGE_CODES = Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
@@ -188,6 +188,9 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
   let orthographySampleCount=0;
   let approvedOrthographyResourceCount=0;
   let pendingOrthographyResourceCount=0;
+  let punctuationResourceCount=0;
+  let punctuationSampleCount=0;
+  let pendingPunctuationResourceCount=0;
 
   for(const entry of registry.packages) {
     const code=entry.baseLanguage;
@@ -230,7 +233,8 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
         pendingResourceCount:0,documentCount:0,families:{},status:"not-received",
         unhandledResourceCount:0,unhandledResourceFamilies:Object.create(null),
         lexiconEntryCount:0,lexiconResourceCount:0,lexiconReviewStatus:"not-received",
-        orthographySampleCount:0,orthographyResourceCount:0,orthographyReviewStatus:"not-received",orthographySampleTypeCounts:{}
+        orthographySampleCount:0,orthographyResourceCount:0,orthographyReviewStatus:"not-received",orthographySampleTypeCounts:{},
+        punctuationSampleCount:0,punctuationResourceCount:0,punctuationReviewStatus:"not-received",punctuationSampleTypeCounts:{}
       });
     }
 
@@ -241,6 +245,8 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     let languageLexiconResources=0;
     let languageOrthographySamples=0;
     let languageOrthographyResources=0;
+    let languagePunctuationSamples=0;
+    let languagePunctuationResources=0;
     const packageRoot=resolve(areaRoot,"data/own-language-packs/packages",code);
     const packageInfo=await lstat(packageRoot,{bigint:true});
     if(packageInfo.isSymbolicLink() || !packageInfo.isDirectory()) {
@@ -324,6 +330,44 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
           row.orthographyReviewStatus="pending";
           for(const [type,count] of Object.entries(result.sampleTypeCounts)) {
             row.orthographySampleTypeCounts[type]=(row.orthographySampleTypeCounts[type]??0)+count;
+          }
+        } catch(error) {
+          summary.error=error instanceof Error?error.message:String(error);
+        }
+        resourceRows.push(safeReportResource(summary));
+        continue;
+      }
+      if(resource.family==="punctuation-typography") {
+        punctuationResourceCount+=1;
+        languagePunctuationResources+=1;
+        const summary={baseLanguage:code,resourceId:resource.resourceId,family:"punctuation-typography",status:"blocked",
+          resourceReviewStatus:resource.review?.status??"unknown",documentCount:0,entryCount:0,variants:[],
+          observedScripts:resource.observedScripts??[],direction:resource.direction??null,
+          sampleTypeCounts:null,error:null};
+        try {
+          const file=await readRegularFile(packageRoot,resource.relativePath,
+            "recurso punctuation-typography "+String(resource.resourceId),MAX_RESOURCE_BYTES);
+          const jsonlText=new TextDecoder("utf-8",{fatal:true}).decode(file.bytes);
+          const result=ingestSourcePunctuationTypographyJsonlResource({
+            baseLanguage:code,targetVariantTags:manifest.targetVariantTags,resource,rawBytes:file.bytes,jsonlText
+          });
+          summary.status=result.status;
+          summary.resourceReviewStatus=result.resourceReviewStatus;
+          summary.entryCount=result.sampleCount;
+          summary.observedScripts=result.observedScripts;
+          summary.direction=result.direction;
+          summary.sampleTypeCounts=result.sampleTypeCounts;
+          summary.variants=[result.languageTag];
+          punctuationSampleCount+=result.sampleCount;
+          languagePunctuationSamples+=result.sampleCount;
+          pendingPunctuationResourceCount+=1;
+          const row=variantRows.get(result.languageTag);
+          if(!row) throw new Error("El recurso punctuation-typography produjo una variante no presente en el manifiesto.");
+          row.punctuationSampleCount+=result.sampleCount;
+          row.punctuationResourceCount+=1;
+          row.punctuationReviewStatus="pending";
+          for(const [type,count] of Object.entries(result.sampleTypeCounts)) {
+            row.punctuationSampleTypeCounts[type]=(row.punctuationSampleTypeCounts[type]??0)+count;
           }
         } catch(error) {
           summary.error=error instanceof Error?error.message:String(error);
@@ -472,6 +516,9 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
       orthographySampleCount:languageOrthographySamples,
       orthographyResourceCount:languageOrthographyResources,
       orthographyStatus:languageOrthographyResources===0?"not-received":"pending-review",
+      punctuationSampleCount:languagePunctuationSamples,
+      punctuationResourceCount:languagePunctuationResources,
+      punctuationStatus:languagePunctuationResources===0?"not-received":"pending-review",
       unhandledResourceCount:languageUnhandledResourceCount,
       unhandledResourceFamilies:Object.freeze({...languageUnhandledResourceFamilies}),
       corpusStatus:received.length===0?"not-received":missing.length>0||hasPartial?"partial":"observed",
@@ -595,6 +642,8 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     lexiconEntryCount:row.lexiconEntryCount,
     orthographyResourceCount:row.orthographyResourceCount,
     orthographySampleCount:row.orthographySampleCount,
+    punctuationResourceCount:row.punctuationResourceCount,
+    punctuationSampleCount:row.punctuationSampleCount,
     status:row.lexiconResourceCount>0&&row.orthographyResourceCount>0
       ?"base-resources-present-pending-review":"base-resources-incomplete"
   }));
@@ -622,6 +671,9 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     orthographySampleCount,
     approvedOrthographyResourceCount,
     pendingOrthographyResourceCount,
+    punctuationResourceCount,
+    punctuationSampleCount,
+    pendingPunctuationResourceCount,
     approvedLexiconResourceCount,
     pendingLexiconResourceCount,
     approvedCorpusResourceCount,
@@ -636,7 +688,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     status:manifestCount===0?"blocked":anyManifestError?"partial":
       (corpusResourceCount+lexiconResourceCount+orthographyResourceCount)===0&&unhandledResourceRows.length===0?"empty":
       unhandledResourceRows.length>0||anyMissing||resourceRows.some(item=>item.status==="blocked")||
-      pendingCorpusResourceCount>0||pendingLexiconResourceCount>0||pendingOrthographyResourceCount>0||
+      pendingCorpusResourceCount>0||pendingLexiconResourceCount>0||pendingOrthographyResourceCount>0||pendingPunctuationResourceCount>0||
       unregisteredLexiconDraftAudit.status==="blocked"||
       unregisteredLexiconDraftAudit.status==="partial-unregistered-draft"||
       regionalLexicalDraftAudit.status==="blocked"||
@@ -665,6 +717,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
             : "No se encontró un lote de léxico regional no registrado.",
       "El lote regional contiene " + regionalLexicalDraftAudit.candidateEntryCount + " candidatos retenidos y " + regionalLexicalDraftAudit.blockedEntryCount + " bloqueados; todo permanece pendiente de revisión nativa y regional.",
       "Los recursos orthography-unicode se validan por DATA-13 como muestras originales AI-assisted separadas; su estructura no certifica cobertura lingüística completa.",
+      "Los recursos punctuation-typography se validan como muestras originales pendientes de revisión nativa y de derechos; no se convierten en reglas normativas ni se exponen al runtime.",
       "Los recursos literary-corpus, dialogue-corpus y gold-evaluation pasan por el extractor de corpus.",
       unhandledResourceRows.length>0
         ? "Hay familias de recursos no implementadas: se enumeran por identificador, idioma y variante, no se leen ni se cuentan como corpus y fuerzan estado partial."
@@ -697,7 +750,7 @@ function printHelp() {
     "  npm --prefix 2 run ingest:own-data -- --project-id ID [--area1-root RUTA] [--output RUTA] [--trust-store JSON --attestations-dir RUTA]",
     "",
     "Por defecto se lee ../1/data/own-language-packs desde el repositorio.",
-    "Se recorren los 30 manifiestos: lexicon y orthography-unicode se validan por separado;",
+    "Se recorren los 30 manifiestos: lexicon, orthography-unicode y punctuation-typography se validan por separado;",
     "Los borradores léxicos regionales se inspeccionan fuera de los manifiestos; no se promueven a recursos activos.",
     "literary/dialogue/gold JSONL pasa al extractor de corpus. Solo se leen recursos locales de Área 1.",
     "Sin firmas verificables, las aprobaciones declaradas permanecen pendientes para cobertura empírica.",
@@ -737,6 +790,8 @@ export async function main(argv=process.argv.slice(2)) {
       pendingLexiconResourceCount:report.pendingLexiconResourceCount,
       orthographyResourceCount:report.orthographyResourceCount,orthographySampleCount:report.orthographySampleCount,
       pendingOrthographyResourceCount:report.pendingOrthographyResourceCount,
+      punctuationResourceCount:report.punctuationResourceCount,punctuationSampleCount:report.punctuationSampleCount,
+      pendingPunctuationResourceCount:report.pendingPunctuationResourceCount,
       approvedCorpusResourceCount:report.approvedCorpusResourceCount,
       declaredApprovedCorpusResourceCount:report.declaredApprovedCorpusResourceCount,
       pendingCorpusResourceCount:report.pendingCorpusResourceCount,

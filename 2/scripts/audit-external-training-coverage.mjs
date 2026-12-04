@@ -533,6 +533,18 @@ function validDate(value){
  const parsed=new Date(value+"T00:00:00.000Z");
  return Number.isFinite(parsed.valueOf())&&parsed.toISOString().slice(0,10)===value;
 }
+function isWellFormedWikisourceText(value){
+ for(let index=0;index<value.length;index+=1){
+  const code=value.charCodeAt(index);
+  if(code>=0xd800&&code<=0xdbff){
+   if(index+1>=value.length)return false;
+   const next=value.charCodeAt(index+1);
+   if(next<0xdc00||next>0xdfff)return false;
+   index+=1;
+  }else if(code>=0xdc00&&code<=0xdfff)return false;
+ }
+ return true;
+}
 function validSafeReference(value){
  return typeof value==="string"&&/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(value);
 }
@@ -575,7 +587,7 @@ function validateWikisourcePrivateRecord(record,datasetVersion,targetByTag,lineN
  try{sourceUrl=new URL(record.sourceUrl);}catch{fail("Wikisource sourceUrl no es HTTPS válida (línea "+lineNumber+").");}
  const metadata=record.wikisource;
  try{platformLicenseUrl=new URL(metadata?.platformLicenseUrl);}catch{fail("Wikisource platformLicenseUrl no es HTTPS válida (línea "+lineNumber+").");}
- if(sourceUrl.search||sourceUrl.hash||sourceUrl.username||sourceUrl.password||
+ if(sourceUrl.protocol!=="https:"||sourceUrl.search||sourceUrl.hash||sourceUrl.username||sourceUrl.password||
     !sourceUrl.pathname.startsWith("/wiki/")||
     platformLicenseUrl.protocol!=="https:"||platformLicenseUrl.hostname!=="creativecommons.org"||
     platformLicenseUrl.pathname!==transcriptionLicensePaths[record.license]||
@@ -593,9 +605,7 @@ function validateWikisourcePrivateRecord(record,datasetVersion,targetByTag,lineN
   fail("Wikisource no debe adjuntar una atribución incompleta o inesperada (línea "+lineNumber+").");
  }
  if(typeof record.text!=="string"||!record.text.trim()||
-    !Array.from(record.text).every(char=>char.length===1||char.length===2)||
-    /[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])/u.test(record.text)||
-    /(?<![\\uD800-\\uDBFF])[\\uDC00-\\uDFFF]/u.test(record.text)){
+    !isWellFormedWikisourceText(record.text)){
   fail("Wikisource contiene texto Unicode mal formado (línea "+lineNumber+").");
  }
  if(record.sourceRecordId!=="ws-"+metadata?.sourceEdition+"-"+metadata?.pageId+"-"+metadata?.revisionId||

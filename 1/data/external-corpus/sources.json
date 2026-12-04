@@ -252,7 +252,9 @@
         "Mozilla's usage conditions prohibit attempting to identify Common Voice speakers; no linking, profiling, or re-identification is performed.",
         "Transcripts are spoken-language data and must not be represented as literary prose or as complete coverage of any project language.",
         "The 27.0 clip TSV schema includes locale; the importer requires it and rejects rows whose locale differs from the explicitly confirmed package locale.",
-        "The published archive size includes MP3 audio; the importer only reads the local train TSV and never uses audio as a model input."
+        "The published archive size includes MP3 audio; the importer only reads the local train TSV and never uses audio as a model input.",
+        "Owner authorization permits licensed corpus data for linguistic training; this local adapter is restricted to the exact Common Voice Scripted Speech 27.0 package and CC0-1.0 license.",
+        "Check the license displayed for each locale package: a domain-specific package can carry a different license."
       ],
       "release": "Scripted Speech 27.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -293,9 +295,14 @@
           "CC0-1.0"
         ],
         "requirements": [
-          "verify exact downloaded package release, locale and CC0-1.0 before import"
+          "verify the exact downloaded package release, locale and CC0-1.0 license",
+          "verify exact package ID and official Mozilla Data Collective URL against the checked-in catalog",
+          "import only the train.tsv partition",
+          "never retain audio, speaker identifiers, demographic metadata, or raw TSV rows",
+          "store imported transcripts, receipts and manifests only in private gitignored storage",
+          "keep package-level provenance and SHA-256 digests"
         ],
-        "adapterStatus": "legacy transcript-to-disk importer currently disabled pending controlled reactivation under the owner authorization"
+        "adapterStatus": "active: owner-authorized local import; exact CC0-1.0, release 27.0, locale and official package ID are checked before private transcript import"
       }
     }
   ],

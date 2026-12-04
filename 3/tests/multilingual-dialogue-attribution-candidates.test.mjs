@@ -104,3 +104,26 @@ test("reuses only a sentence report from the exact source revision",()=>{
   snapshot,quotes,sentenceUnits:{...good,revision:4}
  }),/snapshot exacto/u);
 });
+
+
+test("rejects quote candidates whose language or status disagrees with the snapshot", () => {
+  const snapshot = snap("en", '“Hello,” she said.');
+  const quotes = quoteCandidates("en", snapshot.text);
+  assert.throws(() => scanMultilingualDialogueAttributionCandidates({
+    snapshot, quotes: quotes.map(item => ({...item, language:"es"}))
+  }), /idioma y el estado/u);
+  assert.throws(() => scanMultilingualDialogueAttributionCandidates({
+    snapshot, quotes: quotes.map(item => ({...item, status:"speaker-confirmed"}))
+  }), /idioma y el estado/u);
+});
+
+test("rejects malformed or out-of-quote content evidence", () => {
+  const snapshot = snap("en", '“Hello,” she said.');
+  const quotes = quoteCandidates("en", snapshot.text);
+  assert.throws(() => scanMultilingualDialogueAttributionCandidates({
+    snapshot, quotes: quotes.map(item => ({...item, contentEvidence:{...item.contentEvidence, excerpt:"tampered"}}))
+  }), /contenido citado/u);
+  assert.throws(() => scanMultilingualDialogueAttributionCandidates({
+    snapshot, quotes: quotes.map(item => ({...item, contentEvidence:{...item.contentEvidence, start:item.quoteEvidence.start}}))
+  }), /contenido citado/u);
+});

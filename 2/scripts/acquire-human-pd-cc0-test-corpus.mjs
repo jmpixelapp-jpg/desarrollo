@@ -463,7 +463,7 @@ export async function acquireHumanPdCc0TestSample({
       authorDeathYear: record.authorDeathYear,
       sourcePageUrl: record.sourcePageUrl,
       sourceWorkUrl: record.sourceWorkUrl,
-      authorshipEvidenceUrl: record.authorshipEvidenceUrl,
+      authorshipEvidenceUrl: record.evidence.authorshipEvidenceUrl,
       rights: {
         status: "approved",
         workBasis: "CC0-1.0",

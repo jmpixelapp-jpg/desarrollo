@@ -405,6 +405,19 @@ test("expone el motor propio determinista por bloque", () => {
 });
 
 
+test("publica limitaciones coherentes con el backend propio y el léxico requerido", () => {
+  const result = segmentCanonicalDocumentLanguage({
+    document: buildDocument("你好，世界。"),
+    granularity: "word",
+    languageTag: "zh-Hans"
+  });
+  assert.equal(result.segmenter, "project-owned");
+  assert.ok(result.limitations.some(item => item.includes("UAX #29") && item.includes("Unicode 18.0.0")));
+  assert.ok(result.limitations.some(item => item.includes("vietnamita") && item.includes("partial")));
+  assert.ok(!result.limitations.some(item => /Intl\\.Segmenter|ICU-CLDR/u.test(item)));
+});
+
+
 function approvedLexiconEntry({ languageTag, variantTag, lemma, id }) {
   return {
     schemaVersion: "1.0.0",

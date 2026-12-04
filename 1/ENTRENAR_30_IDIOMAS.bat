@@ -37,6 +37,7 @@ echo Common Voice: Scripted Speech 27.0, CC0-1.0 por paquete verificado.
 echo No incluye codigo de terceros, audio, speaker IDs ni datos demograficos.
 echo Los datos y perfiles quedan privados fuera de Git:
 echo %OUTPUT_ROOT%
+echo Para reutilizar Tatoeba ya auditado: set MOTOR_LITERARIO_REUSE_TATOEBA=1
 echo.
 
 call npm install --prefix "%AREA_DIR%" --no-audit --no-fund
@@ -96,7 +97,12 @@ if /I "%MOTOR_LITERARIO_DOWNLOAD_COMMON_VOICE%"=="1" (
   echo Para importar archivos locales use MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR.
 )
 
-call npm run prepare:and-train:external-profiles --prefix "%AREA_DIR%" -- --languages=all --max-per-language=%MAX_PER_LANGUAGE% --page-size=500 --delay-ms=120 --output-root="%OUTPUT_ROOT%" --overwrite
+set "TATOEBA_REUSE_ARG="
+if /I "%MOTOR_LITERARIO_REUSE_TATOEBA%"=="1" (
+  set "TATOEBA_REUSE_ARG=--reuse-existing-tatoeba"
+  echo Reutilizando lote Tatoeba privado existente; validara manifest, auditoria e integridad.
+)
+call npm run prepare:and-train:external-profiles --prefix "%AREA_DIR%" -- --languages=all --max-per-language=%MAX_PER_LANGUAGE% --page-size=500 --delay-ms=120 --output-root="%OUTPUT_ROOT%" %TATOEBA_REUSE_ARG% --overwrite
 set "EXIT_CODE=%ERRORLEVEL%"
 
 echo.

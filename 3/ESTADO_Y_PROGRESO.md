@@ -1994,3 +1994,13 @@ La prioridad maestra de 3/docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md 
 - Se añadieron contadores de expedientes con arcos, decisiones, consecuencias y entradas ambiguas; pruebas positivas y negativas de proyección.
 - Investigación de fuentes: LitBank declara CC BY 4.0 y cubre entidades, eventos, correferencia y atribución de diálogo en inglés; usar solo con atribución y verificaciones de derechos de los textos fuente. GLUCOSE declara CC BY-NC 4.0 y queda excluido hasta confirmar compatibilidad no comercial.
 - CI del nuevo cambio: pendiente de resultado final al registrar esta entrada. No declarar el incremento aprobado hasta observar la ejecución de Área 3.
+
+
+## 2026-12-04 — primer conjunto externo licenciado integrado para evaluación narrativa
+
+- Se incorporó una muestra de LitBank en `3/data/external-litbank/alice/`, fijada al commit fuente `3e50db0ffc033d7ccbb94f4d88f6b99210328ed8`, con README de atribución CC BY 4.0 y manifiesto de procedencia/licencia.
+- Capas incorporadas: texto, correferencia, entidades, eventos y atribución de citas. Conteos comprobados: 452 menciones en la capa de correferencia, 75 entidades, 93 eventos, 19 turnos de cita y 19 atribuciones de hablante. Las 620 spans anotadas de las tres capas textuales se alinean con el texto fuente (452 + 75 + 93; no sumar como menciones únicas entre capas).
+- Nuevo evaluador: `3/scripts/evaluate-litbank-sample.mjs`; comando `npm run eval:litbank`. La prueba `3/tests/litbank-external-evaluation.test.mjs` valida formato, offsets, atribuciones y límites de uso.
+- CI Área 3 #47450744032 SUCCESS: type-check, build y 2.695/2.695 pruebas PASS, 0 fallos; incluye el evaluador LitBank y su prueba.
+- CI posterior del HEAD que incorpora la actualización de permisos y el manifiesto (#47450830986) seguía ejecutando tests al registrar este estado; no declararlo aún aprobado. Integración Área 2→3 #47450830954 seguía en ejecución; transversal #47450831010 cancelada.
+- Límite: este primer gold externo es una muestra inglesa; verifica importación y alineación de anotaciones, no precisión predictiva del motor ni cobertura de 30 idiomas. El mapeo de las etiquetas LitBank a contratos internos y la evaluación de precisión/recobrado siguen pendientes.

@@ -441,3 +441,16 @@ El observador de superficie ahora expone contadores agregados de advertencias po
 Desglose de las 33 advertencias del documento tamil de prueba: superficie 7; segmentación de grafemas 3; estructura 4; unidades de texto 5; citas 4; números 4; puntuación 3; marcas índicas 3; marcas RTL 0. Los contadores suman 33 exactamente. La señal `languageFit=mixed` persiste; esto no acredita dominio lingüístico nativo y requiere análisis/revisión posterior.
 
 La mejora es de observabilidad de QA, no de corpus: no añade documentos, no modifica derechos, no eleva gates ni altera DATA-30.
+
+
+## DATA-168 — segundo idioma incorporado al recorrido privado de prueba (4 de diciembre de 2026)
+
+El workflow [47307014465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47307014465) terminó **success** y ejecutó en staging temporal separado la muestra tamil CC0 existente y una segunda muestra española PD/CC0: *Tomóchic*, obra de Heriberto Frías (1893), edición Bouret de 1911, transcripción CC0 del repositorio fijado al commit `9b46e42725b2a7409d057eed93498682a3801099`.
+
+**Resultado español:** 398.336 bytes recibidos, 387.660 puntos de código del texto preparado, SHA-256 y evidencia CC0 verificados. El observador se elevó al máximo permitido de 250.000 puntos de código por documento; procesó 249.999 unidades / 250.000 puntos y registró 1 omisión. La extracción queda correctamente marcada **1 documento parcial, 0 completos**. `languageFit=mixed` persiste; el tramo observado contiene 197.342 puntos latinos, 6 árabes, 1 hebreo y 52.651 comunes. El informe no incluye texto ni spans. La fuente se identifica como OCR ruidoso con 244 líneas divergentes en la nota de procedencia; no es gold ni texto revisado por hablante nativo.
+
+La muestra se cuenta únicamente como código base `es`; el locale de origen `es-MX` no se interpreta como certificación de la variante. En el mismo workflow, la obra tamil produjo 1 documento técnico completo de 90.253 puntos, con `languageFit=mixed` y 33 advertencias. Los dos workspaces se borraron al finalizar la ejecución.
+
+**Contabilidad:** hay dos muestras humanas de prueba externa ejecutadas (ta y es) en dos workspaces separados. No hay todavía un inventario integrado de corpus humano propio 2/30, no se modifican los gates y no se habilita la Fase 3.
+
+**Limitación pendiente concreta:** la muestra española supera el máximo de observación de 250.000 puntos; hace falta diseñar procesamiento por segmentos con continuidad de spans, reconciliación de estructura y contabilidad por unidad para cubrir textos largos sin declararlos completos por un prefijo.

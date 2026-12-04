@@ -90,3 +90,13 @@ Antes de convertir una obra en caso de evaluación:
 - Licencia declarada por la colección upstream: CC0 1.0 para el contenido del directorio `books/`; se conserva el blob SHA de origen por archivo.
 - La primera hipótesis de cobertura 30/30 se corrige: el enlace indonesio era un artículo moderno sobre la obra y el texto original está en Malay/Jawi, no es una muestra válida de indonesio moderno. Los candidatos rumano y danés tampoco cumplen aún el filtro CC0 de este lote.
 - Este documento no afirma que las 103 obras candidatas estén descargadas o aprobadas, ni que las 27 muestras ya sean corpus gold.
+
+
+## Análisis completo del primer lote (2026-12-04)
+
+- El motor procesó los 27 documentos completos: **2.704.266 unidades UTF-16**, **64.298 unidades de oración**, **82.457 candidatos pronominales**, **48.327 señales narrativas**, **2.735 candidatos de eventos**, **98 candidatos temporales** y **2.346 fragmentos causales candidatos**.
+- El análisis se completó en 27/27 documentos sin errores. No es una medición de precisión ni de comprensión validada.
+- Los 320 avisos Unicode se concentran en `bn` (84) y `fa` (236), y todos son `invisible-format-character`: bengalí 66 U+200C + 18 U+200D; persa 236 U+200C. No hay sustitutos UTF-16 sin pareja, controles prohibidos, controles bidireccionales ni U+FFFD. Estos join controls pueden ser ortográficamente necesarios; no eliminarlos automáticamente.
+- Informe detallado y tabla por idioma: `3/corpus/human/ANALISIS_INICIAL_2026-12-03.md`. Protocolo gold: `3/corpus/human/GUIA_ANOTACION_VALIDACION.md`.
+- CI Área 3: [47260216316](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47260216316), **2.580/2.580**. Integración Área 2→3: [47260216358](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47260216358), **1.262/1.262 + 2.580/2.580 + 16/16**.
+- El estado gold permanece en cero; no se han creado anotaciones humanas adjudicadas.

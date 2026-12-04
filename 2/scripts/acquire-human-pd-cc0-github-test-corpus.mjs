@@ -1,26 +1,31 @@
 #!/usr/bin/env node
 /**
- * DATA-163 — pinned CC0 collection adapter for a per-work public-domain test.
- * The only allowed catalog record in this adapter is the reviewed Tomochic
- * Spanish base-language sample. Text is stored only in private staging.
+ * DATA-163 — generic, pinned-commit CC0 adapter for reviewed public-domain works.
+ * The executable catalog is the allowlist: it cannot fetch arbitrary repositories,
+ * branches, files, languages, rights states or use cases. Text bytes remain private.
  */
 import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { auditHumanTestCorpus, DEFAULT_HUMAN_TEST_WORKSPACE } from "./audit-human-test-corpus.mjs";
+import { auditHumanTestCorpus } from "./audit-human-test-corpus.mjs";
 import { assertExplicitCc0Evidence } from "./acquire-human-pd-cc0-test-corpus.mjs";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_CATALOG = resolve(SCRIPT_DIR, "../data/human-test-corpus/verified-github-source-catalog.json");
-const DEFAULT_WORKSPACE = resolve(SCRIPT_DIR, "../.private-human-test-corpus/github-classics-es");
+const PRIVATE_WORKSPACE_ROOT = resolve(SCRIPT_DIR, "../.private-human-test-corpus");
 const REPOSITORY = "tideswellgroup/multilingual-classics-markdown";
 const MAX_MANIFEST_BYTES = 12 * 1024 * 1024;
 const MAX_LICENSE_BYTES = 256 * 1024;
 const MAX_CONTENT_BYTES = 8 * 1024 * 1024;
 const MIN_TEXT_CODE_POINTS = 10_000;
 const USER_AGENT = "MotorLiterario-DATA163-private-test-acquisition/1.0 (https://github.com/jmpixelapp-jpg/desarrollo)";
+const SUPPORTED_BASE_LANGUAGES = new Set([
+  "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar",
+  "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id",
+  "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
+]);
 
 function fail(message) {
   throw new Error("DATA-163 adquisición CC0 fijada: " + message);
@@ -44,8 +49,28 @@ function safeRepoPath(value, label) {
   return value;
 }
 
+function requiredString(value, label, maxLength = 4_096) {
+  if (typeof value !== "string" || value.trim() !== value || value.length === 0 ||
+      value.length > maxLength || /[\u0000-\u001f\u007f]/u.test(value)) {
+    throw new TypeError(label + " no es una cadena válida.");
+  }
+  return value;
+}
+
+function requireHttpsUrl(value, label) {
+  const urlText = requiredString(value, label);
+  let url;
+  try { url = new URL(urlText); } catch { throw new TypeError(label + " no es una URL válida."); }
+  if (url.protocol !== "https:" || !url.hostname) {
+    throw new TypeError(label + " debe usar HTTPS.");
+  }
+  return urlText;
+}
+
 function rawUrl(commit, path) {
-  if (!/^[a-f0-9]{40}$/iu.test(commit)) throw new TypeError("El commit fijado no es SHA-1 hexadecimal.");
+  if (!/^[a-f0-9]{40}$/iu.test(commit)) {
+    throw new TypeError("El commit fijado no es SHA-1 hexadecimal.");
+  }
   const safePath = safeRepoPath(path, "path");
   const encodedPath = safePath.split("/").map(encodeURIComponent).join("/");
   return "https://raw.githubusercontent.com/" + REPOSITORY + "/" + commit + "/" + encodedPath;
@@ -57,15 +82,15 @@ function githubBlobUrl(commit, path) {
 }
 
 async function fetchPinnedRawFile(commit, path, maxBytes, label) {
-  const url = rawUrl(commit, path);
-  const requested = new URL(url);
+  const requested = new URL(rawUrl(commit, path));
   const response = await fetch(requested, {
-    headers: { "accept": "text/plain, application/json;q=0.9, */*;q=0.1", "user-agent": USER_AGENT },
+    headers: {
+      "accept": "text/plain, application/json;q=0.9, */*;q=0.1",
+      "user-agent": USER_AGENT
+    },
     signal: AbortSignal.timeout(30_000)
   });
-  if (!response.ok) {
-    throw new Error(label + " devolvió HTTP " + response.status + ".");
-  }
+  if (!response.ok) throw new Error(label + " devolvió HTTP " + response.status + ".");
   const finalUrl = new URL(response.url || requested.href);
   if (finalUrl.protocol !== "https:" || finalUrl.hostname !== "raw.githubusercontent.com" ||
       finalUrl.pathname !== requested.pathname) {
@@ -76,11 +101,8 @@ async function fetchPinnedRawFile(commit, path, maxBytes, label) {
     throw new Error(label + " está vacío o supera el límite permitido.");
   }
   let text;
-  try {
-    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    throw new Error(label + " no contiene UTF-8 válido.");
-  }
+  try { text = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+  catch { throw new Error(label + " no contiene UTF-8 válido."); }
   if (text.startsWith("\uFEFF")) throw new Error(label + " no admite BOM UTF-8.");
   return Object.freeze({ bytes, text, url: requested.href, sha256: sha256(bytes) });
 }
@@ -88,7 +110,8 @@ async function fetchPinnedRawFile(commit, path, maxBytes, label) {
 function decodeYamlScalar(value) {
   const text = value.trim();
   if (text.startsWith('"') && text.endsWith('"')) {
-    try { return JSON.parse(text); } catch { throw new Error("El frontmatter contiene una cadena YAML doble mal formada."); }
+    try { return JSON.parse(text); }
+    catch { throw new Error("El frontmatter contiene una cadena YAML doble mal formada."); }
   }
   if (text.startsWith("'") && text.endsWith("'")) {
     return text.slice(1, -1).replace(/''/gu, "'");
@@ -131,7 +154,7 @@ export function prepareMarkdownBody(body) {
 }
 
 function parseArguments(argv) {
-  const args = { sampleId: null, workspace: DEFAULT_WORKSPACE, help: false };
+  const args = { sampleId: null, workspace: null, help: false };
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
     if (flag === "--help" || flag === "-h") {
@@ -151,16 +174,11 @@ function parseArguments(argv) {
 }
 
 async function loadApprovedRecord(sampleId) {
-  if (typeof sampleId !== "string" || sampleId !== "es-tomochic-1911-pd-cc0") {
-    throw new Error("Solo está habilitado el sampleId específico es-tomochic-1911-pd-cc0.");
-  }
+  requiredString(sampleId, "sampleId", 256);
   const catalogBytes = await readFile(DEFAULT_CATALOG);
   let catalog;
-  try {
-    catalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(catalogBytes));
-  } catch {
-    throw new Error("El catálogo DATA-163 GitHub CC0 no contiene JSON UTF-8 válido.");
-  }
+  try { catalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(catalogBytes)); }
+  catch { throw new Error("El catálogo DATA-163 GitHub CC0 no contiene JSON UTF-8 válido."); }
   if (catalog?.schemaVersion !== "1.0.0" ||
       catalog?.catalogId !== "AREA2-DATA163-VERIFIED-PD-CC0-GITHUB-TEST-SOURCES" ||
       catalog?.purpose !== "private-technical-tests-only" ||
@@ -170,26 +188,61 @@ async function loadApprovedRecord(sampleId) {
   const matches = catalog.sources.filter(item => item.sampleId === sampleId);
   if (matches.length !== 1) throw new Error("El sampleId no tiene un registro único en el catálogo aprobado.");
   const record = matches[0];
-  if (record.repository !== REPOSITORY || !/^[a-f0-9]{40}$/iu.test(record.pinnedCommit) ||
-      record.baseLanguage !== "es" || record.languageTag !== "es" ||
-      record.originalLanguageTag !== "es" || record.sourceLocale !== "es-MX" ||
-      record.family !== "literary-corpus" || record.rightsBases?.work !== "public-domain" ||
-      record.rightsBases?.edition !== "public-domain" ||
-      record.rightsBases?.transcription !== "CC0-1.0" ||
-      record.jurisdictionCode !== "BR" || !Array.isArray(record.cc0EvidencePhrases) ||
-      !Array.isArray(record.cc0EvidenceLinks)) {
-    throw new Error("El registro GitHub CC0 no cumple la revisión específica de idioma, derechos y uso.");
+
+  if (record.repository !== REPOSITORY || !/^[a-f0-9]{40}$/iu.test(record.pinnedCommit)) {
+    throw new Error("El registro no apunta al repositorio y commit explícitamente permitidos.");
   }
-  for (const field of ["sourcePath", "manifestPath", "licensePath"]) {
-    safeRepoPath(record[field], field);
+  if (!SUPPORTED_BASE_LANGUAGES.has(record.baseLanguage) ||
+      record.languageTag !== record.baseLanguage ||
+      record.originalLanguageTag !== record.baseLanguage ||
+      typeof record.sourceLocale !== "string" ||
+      record.sourceLocale.split("-")[0] !== record.baseLanguage) {
+    throw new Error("El registro debe declarar el idioma original y la cobertura base exacta, sin inferir una variante regional.");
+  }
+  if (record.family !== "literary-corpus" && record.family !== "dialogue-corpus") {
+    throw new Error("La familia de datos no está permitida para esta prueba.");
+  }
+  if (record.rightsBases?.work !== "public-domain" ||
+      record.rightsBases?.edition !== "public-domain" ||
+      record.rightsBases?.transcription !== "CC0-1.0") {
+    throw new Error("La obra, edición y transcripción deben tener bases de derechos aprobadas por separado.");
+  }
+  if (record.jurisdictionCode !== "BR" ||
+      !Array.isArray(record.cc0EvidencePhrases) || record.cc0EvidencePhrases.length < 2 ||
+      !Array.isArray(record.cc0EvidenceLinks) || record.cc0EvidenceLinks.length < 1) {
+    throw new Error("Falta la revisión jurisdiccional o la evidencia CC0 por obra.");
   }
   for (const field of [
-    "sourceWorkUrl", "sourceEditionEvidenceUrl", "bibliographicEvidenceUrl",
-    "authorshipEvidenceUrl", "additionalContributorEvidenceUrl", "workEvidenceUrl",
-    "legalEvidenceUrl"
-  ]) {
-    const url = new URL(record[field]);
-    if (url.protocol !== "https:") throw new Error(field + " debe ser HTTPS.");
+    "documentId", "sourceWorkId", "provider", "manifestPath", "licensePath", "sourcePath",
+    "title", "author", "sourceWorkUrl", "sourceEditionEvidenceUrl", "authorshipEvidenceUrl",
+    "workEvidenceUrl", "legalEvidenceUrl", "rightsReviewReference", "rightsLegalBasis",
+    "sourceQuality", "sourceQualityNote"
+  ]) requiredString(record[field], field, 8_000);
+  for (const field of ["manifestPath", "licensePath", "sourcePath"]) safeRepoPath(record[field], field);
+  for (const field of [
+    "sourceWorkUrl", "sourceEditionEvidenceUrl", "authorshipEvidenceUrl", "workEvidenceUrl",
+    "legalEvidenceUrl", ...(record.additionalHumanContributors ?? []).flatMap(item =>
+      item.evidenceUrl ? [] : []
+    )
+  ]) requireHttpsUrl(record[field], field);
+  for (const contributor of record.additionalHumanContributors ?? []) {
+    if (!contributor || typeof contributor !== "object" ||
+        !Number.isSafeInteger(contributor.deathYear) || contributor.deathYear < 1 ||
+        !requiredString(contributor.author, "additionalHumanContributors.author", 512) ||
+        !requiredString(contributor.contribution, "additionalHumanContributors.contribution", 512)) {
+      throw new TypeError("La contribución humana adicional carece de autor, tipo o año de fallecimiento verificables.");
+    }
+    if (contributor.evidenceUrl) requireHttpsUrl(contributor.evidenceUrl, "additionalHumanContributors.evidenceUrl");
+  }
+  if (!Number.isSafeInteger(record.publicationYear) || record.publicationYear < 1 ||
+      !Number.isSafeInteger(record.sourceEditionYear) || record.sourceEditionYear < 1 ||
+      !Number.isSafeInteger(record.authorDeathYear) || record.authorDeathYear < 1) {
+    throw new RangeError("Los años de publicación, edición y fallecimiento deben estar explícitos.");
+  }
+  if (!record.manifestBook || typeof record.manifestBook !== "object" ||
+      !record.expectedFrontmatter || typeof record.expectedFrontmatter !== "object" ||
+      !Array.isArray(record.sourceNoteIncludes) || record.sourceNoteIncludes.length < 1) {
+    throw new Error("El registro requiere expectativas explícitas para manifiesto y frontmatter.");
   }
   return record;
 }
@@ -206,58 +259,57 @@ async function createPrivateWorkspace(workspacePath) {
 }
 
 function validateManifestBook(book, record) {
-  if (!book || book.path !== record.sourcePath ||
-      book.locale !== record.sourceLocale ||
-      book.title !== record.title ||
-      book.author !== record.author ||
-      String(book.year) !== String(record.publicationYear) ||
-      book.language !== record.sourceLocale ||
-      book.source !== "Internet Archive" ||
-      book.source_url !== record.sourceWorkUrl ||
-      book.license !== "Public domain in the United States" ||
-      book.text_quality !== "noisy" ||
-      typeof book.source_note !== "string" ||
-      !book.source_note.startsWith("Machine OCR")) {
-    throw new Error("El registro del manifiesto no coincide con la obra, edición, locale o nota de calidad revisados.");
+  if (!book || typeof book !== "object" || Array.isArray(book)) {
+    throw new Error("La entrada de libro no es un registro válido.");
   }
-  if (!Number.isSafeInteger(record.sourceEditionYear) || record.sourceEditionYear !== 1911 ||
-      !Number.isSafeInteger(record.authorDeathYear) || record.authorDeathYear !== 1925 ||
-      !Array.isArray(record.additionalHumanContributors) ||
-      !record.additionalHumanContributors.some(item =>
-        item.author === "José Ferrel y Félix" && item.contribution === "prologue" && item.deathYear === 1954
-      )) {
-    throw new Error("El registro de derechos no incluye todas las contribuciones humanas identificadas de la edición.");
+  for (const [key, expected] of Object.entries(record.manifestBook)) {
+    if (String(book[key] ?? "") !== String(expected)) {
+      throw new Error("El manifiesto no coincide con el campo bibliográfico aprobado: " + key + ".");
+    }
+  }
+  const sourceNote = typeof book.source_note === "string" ? book.source_note : "";
+  for (const phrase of record.sourceNoteIncludes) {
+    if (!sourceNote.includes(phrase)) {
+      throw new Error("La nota de procedencia del manifiesto no coincide con la revisión de la obra.");
+    }
+  }
+  if (record.manifestBook.text_quality !== undefined &&
+      String(book.text_quality ?? "") !== String(record.manifestBook.text_quality)) {
+    throw new Error("La clasificación de calidad de la fuente no coincide con el manifiesto fijado.");
+  }
+  if (record.additionalHumanContributors !== undefined &&
+      !Array.isArray(record.additionalHumanContributors)) {
+    throw new Error("La lista de contribuciones humanas adicionales debe ser un array.");
   }
   return book;
 }
 
 export async function acquireHumanGithubPdCc0Sample({
   sampleId,
-  workspace = DEFAULT_WORKSPACE
+  workspace = null
 } = {}) {
   const record = await loadApprovedRecord(sampleId);
   const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
   const target = targetCatalog.targets.find(item =>
     item.baseLanguage === record.baseLanguage && item.languageTag === record.languageTag);
-  if (!target) fail("el tag base de español no pertenece al catálogo vigente 30/97.");
+  if (!target) fail("el idioma base no pertenece al catálogo vigente 30/97.");
 
+  const workspacePath = workspace ??
+    resolve(PRIVATE_WORKSPACE_ROOT, "github-" + record.sampleId);
   const [manifestFile, licenseFile] = await Promise.all([
     fetchPinnedRawFile(record.pinnedCommit, record.manifestPath, MAX_MANIFEST_BYTES, "Manifiesto del corpus CC0"),
     fetchPinnedRawFile(record.pinnedCommit, record.licensePath, MAX_LICENSE_BYTES, "Licencia CC0 del corpus")
   ]);
   let sourceManifest;
-  try {
-    sourceManifest = JSON.parse(manifestFile.text);
-  } catch {
-    fail("el manifiesto fijado no contiene JSON válido.");
-  }
+  try { sourceManifest = JSON.parse(manifestFile.text); }
+  catch { fail("el manifiesto fijado no contiene JSON válido."); }
   if (sourceManifest?.corpus !== "multilingual-classics-markdown" ||
       sourceManifest?.localeCount !== 66 || !Array.isArray(sourceManifest.books)) {
     fail("el manifiesto remoto no corresponde al inventario de la colección revisada.");
   }
   const books = sourceManifest.books.filter(item => item.path === record.sourcePath);
   if (books.length !== 1) fail("la obra no aparece exactamente una vez en el manifiesto fijado.");
-  const book = validateManifestBook(books[0], record);
+  validateManifestBook(books[0], record);
 
   assertExplicitCc0Evidence(
     licenseFile.text,
@@ -271,16 +323,8 @@ export async function acquireHumanGithubPdCc0Sample({
   );
   const parsed = parseSimpleBookFrontmatter(contentFile.text);
   const frontmatter = parsed.fields;
-  for (const [key, expected] of Object.entries({
-    title: record.title,
-    author: record.author,
-    language: record.sourceLocale,
-    year: String(record.publicationYear),
-    source: "Internet Archive",
-    source_url: record.sourceWorkUrl,
-    license: "Public domain in the United States"
-  })) {
-    if (String(frontmatter[key] ?? "") !== expected) {
+  for (const [key, expected] of Object.entries(record.expectedFrontmatter)) {
+    if (String(frontmatter[key] ?? "") !== String(expected)) {
       throw new Error("El frontmatter no coincide con el metadato aprobado: " + key + ".");
     }
   }
@@ -288,11 +332,9 @@ export async function acquireHumanGithubPdCc0Sample({
   const codePoints = Array.from(text).length;
   if (codePoints < MIN_TEXT_CODE_POINTS) fail("la extracción Markdown contiene menos texto útil que el mínimo.");
   if (!/\p{Script=Latin}/u.test(text)) fail("el cuerpo no contiene evidencia de escritura latina.");
-  // Other scripts are measured by the shared observer and must remain visible
-  // as quality signals; they are not silently dropped or used as an acquisition bypass.
 
-  const workspaceRoot = await createPrivateWorkspace(workspace);
-  const relativeTextPath = "texts/es/tomochic-1893-1911.txt";
+  const workspaceRoot = await createPrivateWorkspace(workspacePath);
+  const relativeTextPath = "texts/" + record.languageTag + "/" + record.sampleId + ".txt";
   const absoluteTextPath = resolve(workspaceRoot, relativeTextPath);
   if (!isWithin(workspaceRoot, absoluteTextPath)) fail("la ruta de staging sale del workspace privado.");
   await mkdir(dirname(absoluteTextPath), { recursive: true, mode: 0o700 });
@@ -314,8 +356,8 @@ export async function acquireHumanGithubPdCc0Sample({
       redistribution: false
     },
     resources: [{
-      documentId: "DATA163-ES-TOMOCHIC-1893-1911",
-      sourceWorkId: "HERIBERTO-FRIAS-TOMOCHIC-1893",
+      documentId: record.documentId,
+      sourceWorkId: record.sourceWorkId,
       author: record.author,
       title: record.title,
       sourceProvider: record.provider,
@@ -342,7 +384,7 @@ export async function acquireHumanGithubPdCc0Sample({
         evidenceUrl: record.legalEvidenceUrl,
         reviewedAt: record.rightsReviewedAt,
         sourceEditionYear: record.sourceEditionYear,
-        additionalHumanContributors: record.additionalHumanContributors,
+        additionalHumanContributors: record.additionalHumanContributors ?? [],
         additionalContributorEvidenceUrl: record.additionalContributorEvidenceUrl,
         workEvidenceUrl: record.workEvidenceUrl,
         editionEvidenceUrl: record.sourceEditionEvidenceUrl,
@@ -381,10 +423,11 @@ export async function acquireHumanGithubPdCc0Sample({
         sourceEditionYear: record.sourceEditionYear,
         sourceQuality: record.sourceQuality,
         sourceQualityNote: record.sourceQualityNote,
-        sourceScriptPolicy: "latin-required; other-scripts-measured-by-observer-not-rejected",
+        scriptPolicy: "expected-script-required; other-scripts-measured-by-observer",
         cc0EvidencePhrasesMatched: record.cc0EvidencePhrases.length,
         cc0EvidenceLinksMatched: record.cc0EvidenceLinks.length,
-        markdownPreparation: "frontmatter-removed-and-limited-markdown-markup-cleanup-v1"
+        markdownPreparation: "frontmatter-removed-and-limited-markdown-markup-cleanup-v1",
+        targetCoverageNote: record.targetCoverageNote ?? null
       }
     }]
   };
@@ -396,6 +439,7 @@ export async function acquireHumanGithubPdCc0Sample({
   const report = await auditHumanTestCorpus({ workspace: workspaceRoot });
   return Object.freeze({
     sampleId,
+    baseLanguage: record.baseLanguage,
     sourceLocale: record.sourceLocale,
     targetLanguageTag: record.languageTag,
     sourceEditionYear: record.sourceEditionYear,
@@ -412,8 +456,8 @@ export async function main(argv = process.argv.slice(2)) {
   const args = parseArguments(argv);
   if (args.help) {
     process.stdout.write(
-      "DATA-163 — adquiere una muestra humana PD/CC0 de commit fijado para pruebas privadas.\n" +
-      "npm --prefix 2 run acquire:human-test-github-sample -- --sample es-tomochic-1911-pd-cc0 [--workspace PATH]\n"
+      "DATA-163 — adquiere una obra humana PD/CC0 aprobada en commit fijado, para pruebas privadas.\n" +
+      "npm --prefix 2 run acquire:human-test-github-sample -- --sample <sampleId> [--workspace PATH]\n"
     );
     return 0;
   }
@@ -421,6 +465,7 @@ export async function main(argv = process.argv.slice(2)) {
   const result = await acquireHumanGithubPdCc0Sample(args);
   process.stdout.write(JSON.stringify({
     sampleId: result.sampleId,
+    baseLanguage: result.baseLanguage,
     sourceLocale: result.sourceLocale,
     targetLanguageTag: result.targetLanguageTag,
     sourceEditionYear: result.sourceEditionYear,

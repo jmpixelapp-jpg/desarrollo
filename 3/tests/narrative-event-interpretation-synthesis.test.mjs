@@ -64,6 +64,34 @@ test("attaches dialogue, perspective and retrospective context without promoting
  assert.ok(dossier.reviewSignals.includes("retrospective-contradiction-review"));
 });
 
+test("projects character decisions, state changes and consequences into their exact event dossiers",()=>{
+ const characterArcs={projectId:"synthesis-project",dossiers:[
+  {characterId:"ana",entries:[
+   {annotationId:"decision-1",kind:"decision",eventId:"e1",chronologyOrder:1,timelineId:"main",status:"supported",relationStatus:"linked",relatedAnnotationIds:["change-1"],evidence:evidence("chapter-1","Ana abrió la puerta.")},
+   {annotationId:"change-1",kind:"state-change",eventId:"e1",chronologyOrder:2,timelineId:"main",status:"supported",relationStatus:"linked",relatedAnnotationIds:["decision-1"],evidence:evidence("chapter-1","Ana abrió la puerta.")},
+   {annotationId:"consequence-1",kind:"consequence",eventId:"e2",chronologyOrder:3,timelineId:"main",status:"ambiguous",relationStatus:"ambiguous",relatedAnnotationIds:[],evidence:evidence("chapter-2","La alarma sonó.")}
+  ]}
+ ]};
+ const report=synthesizeNarrativeEventInterpretation({work,characterArcs});
+ const first=report.dossiers.find(x=>x.eventId==="e1");
+ const second=report.dossiers.find(x=>x.eventId==="e2");
+ assert.deepEqual(first.characterArcEntries.map(x=>[x.annotationId,x.characterId,x.kind]),[
+  ["decision-1","ana","decision"],["change-1","ana","state-change"]
+ ]);
+ assert.equal(second.characterArcEntries[0].status,"ambiguous");
+ assert.equal(report.counts.eventsWithCharacterArcEntries,2);
+ assert.equal(report.counts.eventsWithCharacterDecisions,1);
+ assert.equal(report.counts.eventsWithCharacterConsequences,1);
+ assert.equal(report.counts.eventsWithAmbiguousCharacterArcEntries,1);
+});
+test("does not project character arc annotations with mismatched project, document, revision or out-of-event evidence",()=>{
+ const invalid={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"wrong-doc",kind:"decision",eventId:"e1",chronologyOrder:1,timelineId:"main",status:"supported",relationStatus:"linked",relatedAnnotationIds:[],evidence:evidence("chapter-2","La alarma sonó.")},
+  {annotationId:"outside-span",kind:"consequence",eventId:"e1",chronologyOrder:2,timelineId:"main",status:"supported",relationStatus:"linked",relatedAnnotationIds:[],evidence:evidence("chapter-1","fragmento ajeno")}
+ ]}]};
+ const report=synthesizeNarrativeEventInterpretation({work,characterArcs:invalid});
+ assert.deepEqual(report.dossiers.find(x=>x.eventId==="e1").characterArcEntries,[]);
+});
 test("rejects reports from another project and causal links to missing events",()=>{
  assert.throws(()=>synthesizeNarrativeEventInterpretation({work,dialogueExchanges:{projectId:"other",findings:[]}}),/mismo proyecto/u);
  assert.throws(()=>synthesizeNarrativeEventInterpretation({work,dialogueBridge:{projectId:"other",matches:[]}}),/mismo proyecto/u);

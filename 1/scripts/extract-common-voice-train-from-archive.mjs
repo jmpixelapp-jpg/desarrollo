@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 /**
  * Extracts only Common Voice Scripted Speech 27.0 train.tsv from a local
  * Mozilla Data Collective .tar.gz archive, imports transcript text, and

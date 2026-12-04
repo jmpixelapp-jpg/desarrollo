@@ -7,10 +7,14 @@ on:
       - "1/scripts/prepare-private-training-data.ps1"
       - "1/scripts/prepare-and-train-external-corpus-profiles.mjs"
       - "1/scripts/prepare-private-external-training-data.mjs"
+      - "1/ADQUIRIR_30_IDIOMAS.bat"
+      - "1/REINTENTAR_UD_30_IDIOMAS.bat"
       - ".github/workflows/windows-private-corpus-launcher.yml"
   pull_request:
     paths:
       - "1/scripts/prepare-private-training-data.ps1"
+      - "1/ADQUIRIR_30_IDIOMAS.bat"
+      - "1/REINTENTAR_UD_30_IDIOMAS.bat"
       - ".github/workflows/windows-private-corpus-launcher.yml"
   workflow_dispatch:
 
@@ -148,6 +152,55 @@ jobs:
             }
           }
           Write-Host "Double-click launcher passed; npm was stubbed and no dataset was downloaded."
+
+      - name: Verify one-click UD retry reuses the audited Tatoeba corpus
+        shell: pwsh
+        run: |
+          $stubDirectory = Join-Path $env:RUNNER_TEMP "npm-stub-ud-retry"
+          $outputRoot = Join-Path $env:RUNNER_TEMP "Motor Literario private output"
+          $logPath = Join-Path $env:RUNNER_TEMP "npm-ud-retry.log"
+
+          New-Item -ItemType Directory -Force -Path $stubDirectory | Out-Null
+          @'
+          @echo off
+          echo %*>>"%NPM_LOG%"
+          exit /b 0
+          '@ | Set-Content -LiteralPath (Join-Path $stubDirectory "npm.cmd") -Encoding ascii
+
+          $env:NPM_LOG = $logPath
+          $env:MOTOR_LITERARIO_CORPUS_ROOT = $outputRoot
+          $env:MOTOR_LITERARIO_NO_PAUSE = "1"
+          $env:PATH = $stubDirectory + ";" + $env:PATH
+          & cmd.exe /d /c ".\1\REINTENTAR_UD_30_IDIOMAS.bat"
+          if ($LASTEXITCODE -ne 0) {
+            throw "The UD retry launcher returned $LASTEXITCODE."
+          }
+
+          $calls = @(Get-Content -LiteralPath $logPath)
+          if ($calls.Count -ne 4) {
+            throw "Expected npm install, audited Tatoeba reuse preflight, Tatoeba profile reuse, and UD train-only retry; observed $($calls.Count)."
+          }
+          $allCalls = $calls -join [Environment]::NewLine
+          foreach ($required in @(
+            "--reuse-existing-tatoeba",
+            "--preflight-reuse-only",
+            "run prepare:and-train:external-profiles",
+            "run prepare:ud-word-segmentation-profiles",
+            $outputRoot,
+            "ud-word-segmentation",
+            "\\source",
+            "\\profiles"
+          )) {
+            if (-not $allCalls.Contains($required)) {
+              throw "UD retry did not preserve the audited reuse contract or private output path: $required"
+            }
+          }
+          if (-not $calls[1].Contains("--preflight-reuse-only") -or
+              -not $calls[2].Contains("--reuse-existing-tatoeba") -or
+              -not $calls[3].Contains("prepare:ud-word-segmentation-profiles")) {
+            throw "UD retry must audit and reuse Tatoeba before acquiring UD train data."
+          }
+          Write-Host "UD retry passed; Tatoeba reuse was preflighted before the train-only UD retry. npm was stubbed; no corpus was downloaded."
 
       - name: Verify Common Voice Tamil Urdu arguments without downloading packages
         shell: pwsh

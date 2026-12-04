@@ -241,3 +241,15 @@ Cuando Tatoeba ya está completo y auditado en esa raíz, añadir `-ReuseExistin
 ### Ejecución sin consola — iniciador de doble clic
 
 En Windows, abra la carpeta `1` y ejecute `ADQUIRIR_30_IDIOMAS.bat`. El iniciador guarda Tatoeba + UD en `%USERPROFILE%\MotorLiterario-Corpus`, separado del repositorio. No requiere editar código ni escribir el comando PowerShell. Requiere Node.js 22.13.0 o superior e Internet. Si la adquisición UD falla después de Tatoeba, conserve la carpeta de salida y revise el mensaje; el lanzador no borra el corpus ya validado.
+
+
+## Activación paralela real — 4 de diciembre de 2026
+
+Se solicita una nueva ejecución de adquisición UD y descubrimiento Common Voice en paralelo al lote ampliado Tatoeba de 30 idiomas:
+
+- Mensaje de commit: `[live-ud-word-segmentation]` y `[live-cv-catalog]`.
+- UD descarga solo los cinco archivos `train` fijados para `zh-Hant`, `zh-Hans`, `ja-JP`, `vi-VN` y `th-TH`; vuelve a validar SHA-256 y reconstrucción de todas las sentencias. `dev` y `test` quedan fuera.
+- Common Voice v27 devuelve coincidencias exactas por idioma y candidatos regionales, sin descargar archivos. La salida se registra como metadatos de catálogo y nunca como documentos ya adquiridos.
+- Los perfiles UD son privados y hash-only, sin formas literales ni oraciones; no se suben como artefactos y permanecen sin aprobación de distribución pública/integración runtime.
+
+No cambiar el estado de adquisición hasta comprobar el workflow disparado por este commit y leer sus resultados reales.

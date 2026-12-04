@@ -35,7 +35,7 @@ function getTitle(html) {
 
 function collectRelevantClasses(html) {
   const found = new Set();
-  for (const match of html.matchAll(/\bclass=["\']([^"\']+)["\']/giu)) {
+  for (const match of html.matchAll(/\bclass=(["\'])([^"\']+)\1/giu)) {
     for (const token of match[1].split(/\s+/u)) {
       if (/(text|page|book|etext|content|work|body|reader)/iu.test(token)) found.add(token);
     }

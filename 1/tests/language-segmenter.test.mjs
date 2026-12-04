@@ -309,6 +309,10 @@ test("motor propio conserva escrituras complejas, marcas y ZWNJ sin cortar grafe
     assert.equal(result.segmenter, "project-owned", sample.tag);
     assert.equal(result.segments.map(piece => piece.text).join(""), sample.text, sample.tag);
     assert.ok(result.segments.filter(piece => piece.kind === "word").length >= 2, sample.tag);
+    if (sample.tag === "fa-IR") {
+      assert.ok(result.segments.some(piece => piece.kind === "word" && piece.text === "می‌خوانم"),
+        "fa-IR: ZWNJ must remain inside the orthographic word");
+    }
     for (const piece of result.segments) {
       assert.equal(piece.text, sample.text.slice(piece.startUtf16 - 41, piece.endUtf16 - 41), sample.tag);
     }

@@ -231,7 +231,7 @@ function safeReason(error) {
   const location = typeof error.stack === "string"
     ? error.stack.split("\n")[1]?.trim().replace(/^at\s+/u, "") ?? "unknown-location"
     : "unknown-location";
-  return (error.name + ":" + error.message + "@" + location)
+  return (error.name + ":" + error.message)
     .replace(/[^a-zA-Z0-9_./:-]/gu, "-").slice(0, 180);
 }
 async function readManifest(path, catalog) {
@@ -286,7 +286,9 @@ export async function prepareWikisourceTestCorpus({
   minCodePoints = 120,
   delayMs = 250,
   requestDelayMs = 2_000,
-  maxRetries = 3
+  maxRetries = 3,
+  clock = Date.now,
+  wait = waitMilliseconds
 } = {}) {
   if (!catalog || !Array.isArray(catalog.targets) || !(catalog.packages instanceof Map)) {
     throw new TypeError("The live 30/97 target catalog is required.");
@@ -335,7 +337,7 @@ export async function prepareWikisourceTestCorpus({
           },
           signal: AbortSignal.timeout(45_000)
         },
-        { requestDelayMs, maxRetries, state: requestPacingState }
+        { requestDelayMs, maxRetries, state: requestPacingState, clock, wait }
       );
       checkResponse(metadataResponse, origin, "metadata");
       const metadataText = await readText(metadataResponse, 1024 * 1024, "metadata");
@@ -351,7 +353,7 @@ export async function prepareWikisourceTestCorpus({
           },
           signal: AbortSignal.timeout(45_000)
         },
-        { requestDelayMs, maxRetries, state: requestPacingState }
+        { requestDelayMs, maxRetries, state: requestPacingState, clock, wait }
       );
       checkResponse(htmlResponse, origin, "revision-html");
       const contentType = htmlResponse.headers?.get?.("content-type") ?? "";
@@ -458,6 +460,7 @@ export async function prepareWikisourceTestCorpus({
   const report = {
     schemaVersion: "1.0.0",
     datasetId: "wikimedia-wikisource-test-only",
+    ownerAuthorization: "OWNER-APPROVED-TEST-CORPUS-2026-12-03",
     datasetVersion,
     status: "completed-with-real-test-candidates-pending-rights-review",
     purpose: "test-only-not-training-not-data30",

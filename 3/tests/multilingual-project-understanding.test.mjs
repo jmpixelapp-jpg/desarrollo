@@ -318,3 +318,20 @@ test("surfaces temporal and causal cycle-review metrics in the project report",(
  assert.equal(result.counts.eventChainCausalCycleComponents,1);
  assert.equal(result.counts.eventChainEventsInCausalCycles,2);
 });
+
+
+test("integrates perspective-aware claim auditing into complete project understanding",()=>{
+ const s=snap("chapter-perspective","La lámpara estaba encendida. Ana afirmó que estaba apagada.");
+ const report=understandMultilingualProject({
+  projectId:"project-a",
+  documents:[{snapshot:s}],
+  storylineReports:[storyline(s,"lamp-event","ana")],
+  perspectiveClaims:[
+   {claimId:"claim-narrator",propositionId:"lamp-state",eventId:"lamp-event",perspectiveId:"narrator",timelineId:"present",polarity:"affirmed",status:"supported",evidence:ev(s,0,27)},
+   {claimId:"claim-ana",propositionId:"lamp-state",eventId:"lamp-event",perspectiveId:"ana",timelineId:"present",polarity:"negated",status:"supported",evidence:ev(s,29,68)}
+  ]
+ });
+ assert.equal(report.claimPerspectiveAudit.groups[0].status,"perspective-variation");
+ assert.equal(report.counts.perspectiveClaimGroups,1);
+ assert.equal(report.counts.sameContextClaimConflicts,0);
+});

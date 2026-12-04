@@ -35,6 +35,24 @@ test("reports an explicitly supported dependency cycle with exact link evidence 
   ]);
   assert.equal(r.clusters[0].unresolvedDependencyCount,3);
 });
+test("keeps acyclic branches outside the strongly connected dependency cycle",()=>{
+  const observations=[
+    obs("o1","a","character","A: Ana ocultó la carta."),
+    obs("o2","b","goal","B: Bruno descubrió la verdad."),
+    obs("o3","c","subplot","C: La alianza terminó.")
+  ];
+  const links=[
+    link("l1","o1","o2","D: El objetivo cambió.","depends-on"),
+    link("l2","o2","o1","E: El conflicto siguió abierto.","depends-on"),
+    link("l3","o2","o3","F: La promesa fue cumplida.","depends-on")
+  ];
+  const r=audit(observations,links);
+  const cycles=r.signals.filter(x=>x.reason==="dependency-cycle");
+  assert.equal(cycles.length,1);
+  assert.deepEqual(cycles[0].observationIds,["o1","o2"]);
+  assert.deepEqual(cycles[0].linkIds,["l1","l2"]);
+  assert.equal(cycles[0].evidence.length,2);
+});
 test("does not form a dependency cycle from ambiguous links or acyclic chains",()=>{
   const observations=[
     obs("o1","a","character","A: Ana ocultó la carta."),

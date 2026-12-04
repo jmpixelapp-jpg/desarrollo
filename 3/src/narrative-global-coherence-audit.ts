@@ -264,9 +264,8 @@ function findDependencyCycleSignals(
   for (const start of vertices) {
     if (visited.has(start)) continue;
     visited.add(start);
-    const firstNeighbours = [...(outgoing.get(start) ?? [])].sort();
     const stack: { node: string; neighbours: string[]; nextIndex: number }[] = [
-      { node: start, neighbours: firstNeighbours, nextIndex: 0 }
+      { node: start, neighbours: [...(outgoing.get(start) ?? [])].sort(), nextIndex: 0 }
     ];
     while (stack.length > 0) {
       const frame = stack[stack.length - 1]!;
@@ -287,7 +286,8 @@ function findDependencyCycleSignals(
   }
 
   const assigned = new Set<string>();
-  const signals: NarrativeGlobalCoherenceSignal[] = [];
+  const cyclicComponents: string[][] = [];
+  const componentByObservation = new Map<string, number>();
   for (let index = finishingOrder.length - 1; index >= 0; index--) {
     const start = finishingOrder[index]!;
     if (assigned.has(start)) continue;
@@ -306,18 +306,34 @@ function findDependencyCycleSignals(
     }
     if (component.length < 2) continue;
     component.sort();
-    const componentIds = new Set(component);
-    const componentLinks = dependencyLinks.filter(link =>
-      componentIds.has(link.sourceObservationId) && componentIds.has(link.targetObservationId));
-    if (componentLinks.length === 0) continue;
-    signals.push(makeSignal(
+    const componentIndex = cyclicComponents.length;
+    cyclicComponents.push(component);
+    for (const observationId of component) {
+      componentByObservation.set(observationId, componentIndex);
+    }
+  }
+
+  // Bucket edges once: many small cycles must not rescan the entire link list.
+  const linksByComponent = new Map<number, NarrativeGlobalCoherenceLinkInput[]>();
+  for (const link of dependencyLinks) {
+    const componentIndex = componentByObservation.get(link.sourceObservationId);
+    if (componentIndex === undefined ||
+        componentByObservation.get(link.targetObservationId) !== componentIndex) continue;
+    const bucket = linksByComponent.get(componentIndex) ?? [];
+    bucket.push(link);
+    linksByComponent.set(componentIndex, bucket);
+  }
+
+  return cyclicComponents.flatMap((component, index) => {
+    const componentLinks = linksByComponent.get(index) ?? [];
+    if (componentLinks.length === 0) return [];
+    return [makeSignal(
       "dependency-cycle",
       component.map(id => observations.get(id)!),
       componentLinks,
       false
-    ));
-  }
-  return signals;
+    )];
+  });
 }
 
 /**

@@ -1,3 +1,10 @@
+## 2026-12-04 — CI confirmado para integridad de spans de oración
+
+- Workflow Área 3 [#47283450722](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283450722): **SUCCESS** para el snapshot con implementación, regresiones y documentación.
+- Type-check: **success**. Build y suite: **2.589/2.589 pruebas aprobadas**, 0 fallos, 0 canceladas, 0 omitidas.
+- Las dos regresiones nuevas están incluidas en la suite aprobada.
+- Las ejecuciones de integración Área 2→3 y transversal del mismo snapshot seguían pendientes/en cola al consultar este estado; no se declaran aprobadas por inferencia.
+
 ## 2026-12-04 — endurecimiento de integridad de segmentos para enlaces evento-entidad
 
 - `narrative-event-entity-linking.ts` valida ahora todos los registros de oración antes de ordenarlos, de modo que una entrada nula/mal formada produce un error de dominio controlado y no una excepción accidental dentro del comparador.

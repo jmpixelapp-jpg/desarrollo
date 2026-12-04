@@ -5,8 +5,13 @@ const LANGUAGES=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi
 test("valida las 180 muestras de puntuación originales de los 30 idiomas",async()=>{
  const registry=JSON.parse(await readFile(resolve(ROOT,"registry.json"),"utf8"));
  const bytes=await readFile(resolve(ROOT,registry.dataFile));
- assert.equal(registry.status,"unregistered-draft");
- assert.equal(registry.packageIntegration,false);
+ assert.equal(registry.status,"staged-pending-review");
+ assert.equal(registry.packageIntegration,true);
+ assert.equal(registry.runtimeIntegration,false);
+ assert.equal(registry.registeredFamilyResourceCount,30);
+ assert.equal(registry.registeredSampleCount,180);
+ assert.equal(registry.approvedSampleCount,0);
+ assert.equal(registry.readyOfflinePackageCount,0);
  assert.equal(registry.candidateFamily,"punctuation-typography");
  assert.equal(registry.sourcePolicy,"no-third-party-dataset-used");
  assert.equal(registry.languageCount,30);

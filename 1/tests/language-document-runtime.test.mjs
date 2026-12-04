@@ -310,6 +310,54 @@ test("RUNTIME-30 catalog order and public runtime cover precisely all 30 base la
   assert.equal(new Set(samples.map(s=>s.tag)).size,30);
 });
 
+test("RUNTIME-30 public document processor resolves all 97 catalogued locale tags", () => {
+  const targets = LANGUAGE_CATALOG.flatMap(entry =>
+    [entry.tag, ...entry.variants].map(tag => ({ entry, tag }))
+  );
+  assert.equal(targets.length, 97);
+  assert.equal(new Set(targets.map(item => item.tag.toLowerCase())).size, 97);
+
+  for (const { entry, tag } of targets) {
+    const sample = samples.find(item => item.tag === entry.tag);
+    assert.ok(sample, entry.tag + ": base-language fixture");
+
+    const result = run({ ...sample, tag });
+    assert.equal(
+      result.status,
+      expectedDocumentStatus(tag),
+      tag + ": " + (result.error?.message ?? result.warnings?.join("; "))
+    );
+    assert.equal(result.operation, "process-language-document", tag + ": public operation");
+    assert.equal(result.language.requestedTag, tag, tag + ": requested locale");
+    assert.equal(result.language.canonicalTag, tag, tag + ": canonical locale");
+    assert.equal(result.language.baseLanguage, entry.tag, tag + ": base language");
+    assert.equal(result.language.isVariant, tag !== entry.tag, tag + ": variant flag");
+    assert.equal(result.language.declaration, "caller-explicit", tag + ": explicit declaration");
+    assert.equal(result.language.detection, "not-performed", tag + ": no guessed language");
+    assert.equal(result.source.reconstructionExact, true, tag + ": source reconstruction");
+    assert.equal(result.document.integrity.reconstructionExact, true, tag + ": canonical reconstruction");
+    assert.equal(result.document.text, sample.text, tag + ": source text preserved");
+    assert.equal(result.language.blockLanguages.length, 1, tag + ": declared block count");
+    assert.equal(result.language.blockLanguages[0].canonicalTag, tag, tag + ": block locale");
+
+    for (const granularity of ["grapheme", "word", "sentence"]) {
+      const segmentation = result.segmentation[granularity];
+      assert.equal(
+        segmentation.status,
+        expectedSegmentationStatus(granularity, tag),
+        tag + ": " + granularity + " status"
+      );
+      assert.equal(segmentation.coverage.uncoveredTextUnitsUtf16, 0, tag + ": " + granularity + " gap-free");
+      assert.equal(segmentation.coverage.omittedBlocks, 0, tag + ": " + granularity + " no omitted blocks");
+      assert.equal(
+        segmentation.segments.map(part => part.text).join(""),
+        sample.text,
+        tag + ": " + granularity + " exact reconstruction"
+      );
+    }
+  }
+});
+
 test("rejects missing, ambiguous and unsupported locale tags instead of guessing", () => {
   const base={projectId:"p",documentId:"d",revision:1,fileName:"sample.txt",bytes:new TextEncoder().encode("Hello.")};
   for (const languageTag of [undefined,"und","mul","en-XX","x-private","i-klingon"]) {

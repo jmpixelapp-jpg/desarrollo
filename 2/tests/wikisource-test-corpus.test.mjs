@@ -285,8 +285,8 @@ test("DATA-165 registra candidatos HTML recuperados con edición y evidencia ant
 
   const expected = [
     {
-      language: "zh", pageTitle: "阿Q正传", edition: 1921,
-      evidence: "https://zh.wikisource.org/zh-hans/阿Q正传"
+      language: "zh", pageTitle: "故乡", edition: 1921,
+      evidence: "https://zh.wikisource.org/zh-hans/故乡"
     },
     {
       language: "ru", pageTitle: "Евгений Онегин (Пушкин)/1837 (ДО)/Глава 1", edition: 1837,
@@ -299,6 +299,14 @@ test("DATA-165 registra candidatos HTML recuperados con edición y evidencia ant
     {
       language: "th", pageTitle: "นิราศเมืองเพชร", edition: 1923,
       evidence: "https://th.wikisource.org/wiki/ไฟล์:ประชุมนิราศ_(๒)_-_๒๔๖๖.pdf"
+    },
+    {
+      language: "el", pageTitle: "Η καταστροφή των Ψαρών", edition: 1824,
+      evidence: "https://el.wikisource.org/wiki/Η_καταστροφή_των_Ψαρών"
+    },
+    {
+      language: "da", pageTitle: "Nattergalen", edition: 1843,
+      evidence: "https://da.wikisource.org/wiki/Nattergalen"
     }
   ];
 

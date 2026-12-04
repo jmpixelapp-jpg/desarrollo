@@ -19,3 +19,42 @@ test("indexes characters separately as co-occurrences and impact endpoints",()=>
 test("preserves ambiguous temporal edges and character impacts",()=>{const x=fixture();x.eventGraph.events[0].outgoingTemporalRelations[0]={...x.eventGraph.events[0].outgoingTemporalRelations[0],status:"ambiguous",referenceSelectionStatus:"ambiguous",referenceEventCandidateIds:["ne-1","ne-0"]};x.consequences.events[1].characterImpacts[0]={...x.consequences.events[1].characterImpacts[0],status:"ambiguous"};const r=buildNarrativeStorylineContext(x);assert.equal(r.counts.ambiguousTemporalEdges,1);assert.equal(r.counts.ambiguousCharacterImpacts,1);assert.equal(r.temporalEdges[0].status,"ambiguous");assert.equal(r.characterImpacts[0].status,"ambiguous");});
 test("rejects missing event references and evidence mismatches",()=>{const x=fixture();x.consequences.events[0].causalEdgesAsCause[0]={...x.consequences.events[0].causalEdgesAsCause[0],effectEventId:"absent"};assert.throws(()=>buildNarrativeStorylineContext(x),/Extremos causales/u);const y=fixture();y.consequences.events[1].evidence={...y.consequences.events[1].evidence,excerpt:"altered"};assert.throws(()=>buildNarrativeStorylineContext(y),/evidencia distinta/u);});
 test("rejects duplicate causal link and impact identifiers",()=>{const x=fixture();x.consequences.events[1].causalEdgesAsCause=[{...x.consequences.events[0].causalEdgesAsCause[0]}];assert.throws(()=>buildNarrativeStorylineContext(x),/linkId causal duplicado/u);const y=fixture();y.consequences.events[0].characterImpacts=[{...y.consequences.events[1].characterImpacts[0]}];assert.throws(()=>buildNarrativeStorylineContext(y),/impactId duplicado/u);});
+
+test("indexes storyline adjacency for a large manuscript without repeated global scans",()=>{
+ const count=1400;
+ const evidence=i=>ev("long-document","x",i*2);
+ const events=Array.from({length:count},(_,i)=>({
+  eventId:"event-"+i,evidence:evidence(i),participants:[],
+  incomingTemporalRelations:[],outgoingTemporalRelations:[],temporalStatus:"no-temporal-link"
+ }));
+ const bridgeEvents=Array.from({length:count},(_,i)=>({
+  eventId:"event-"+i,evidence:evidence(i),
+  causalEdgesAsCause:i<count-1?[{
+   linkId:"cause-"+i,causeEventId:"event-"+i,effectEventId:"event-"+(i+1),
+   relation:"causes",status:"supported",evidence:evidence(i)
+  }]:[],
+  causalEdgesAsEffect:[],
+  characterImpacts:[{
+   impactId:"impact-"+i,sourceCharacterId:"character-"+(i%20),
+   targetCharacterId:"character-"+((i+1)%20),impactKind:"changes",
+   relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence(i)
+  }]
+ }));
+ const report=buildNarrativeStorylineContext({
+  eventGraph:{projectId:"p",events},
+  consequences:{projectId:"p",events:bridgeEvents}
+ });
+ assert.equal(report.events.length,count);
+ assert.equal(report.causalEdges.length,count-1);
+ assert.equal(report.characterImpacts.length,count);
+ const first=report.events.find(x=>x.eventId==="event-0");
+ const middle=report.events.find(x=>x.eventId==="event-700");
+ const last=report.events.find(x=>x.eventId==="event-1399");
+ assert.equal(first.outgoingCausalLinkIds[0],"cause-0");
+ assert.equal(first.incomingCausalLinkIds.length,0);
+ assert.equal(middle.incomingCausalLinkIds[0],"cause-699");
+ assert.equal(middle.outgoingCausalLinkIds[0],"cause-700");
+ assert.equal(middle.impactIds[0],"impact-700");
+ assert.equal(last.incomingCausalLinkIds[0],"cause-1398");
+ assert.equal(last.outgoingCausalLinkIds.length,0);
+});

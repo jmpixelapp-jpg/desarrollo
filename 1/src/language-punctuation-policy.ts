@@ -282,7 +282,7 @@ const POLICY_BY_BASE = new Map(LANGUAGE_PUNCTUATION_POLICIES.map((item) => [item
 
 /**
  * Independently authored candidate overrides for a small set of catalogued
- * regional locales. The values were checked against Unicode CLDR 48 number
+ * regional locales. The values were checked against Unicode CLDR 49 number
  * symbol tables as reference; the project stores no CLDR dataset or code.
  * These are still candidates and require native/regional review before use as
  * normative localization rules.

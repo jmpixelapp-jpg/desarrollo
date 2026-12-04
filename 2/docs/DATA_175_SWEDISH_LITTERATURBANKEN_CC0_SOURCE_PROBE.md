@@ -3,7 +3,7 @@
 **Fecha:** 4 de diciembre de 2026  
 **Idioma objetivo:** sueco (`sv`)  
 **Fuente candidata:** Litteraturbanken, *Bannlyst. En berättelse* (Albert Bonniers förlag, Stockholm, 1918)  
-**Estado:** derechos preliminares documentados; endpoint técnico en prueba; no adquirido todavía  
+**Estado:** bloqueada para adquisición automatizada; el runner recibe el shell genérico, no el e-text  
 **Uso propuesto:** pruebas privadas DATA-163 exclusivamente
 
 ## 1. Identificación y procedencia
@@ -55,3 +55,9 @@ Este primer probe no es un adaptador DATA-163 ni una adquisición. Su función e
 - Lei 9.610/1998, art. 41: https://www.planalto.gov.br/ccivil_03/leis/l9610.htm
 
 **Resultado del probe:** pendiente al crear esta ficha. Se actualizará aquí y en la bitácora con el resultado real del workflow, sin publicar texto fuente.
+
+## Resultado del probe DATA-175
+
+El runner devolvió HTTP 200 para los endpoints de página ensayados, pero el HTML visible correspondía al shell genérico de inicio de Litteraturbanken, no a la obra. La página de metadatos es visible en el índice de búsqueda pública y declara CC0, pero eso no entrega un archivo fuente al adaptador. Además, la ficha de *Bannlyst* lista tres pares de correcciones/lecturas editoriales que requieren explicación antes de preparar un corpus fiable. No se descargó ni guardó texto de *Bannlyst*, no se creó una entrada en los catálogos de adquisición y el idioma sueco no se contabiliza con esta candidata.
+
+DATA-176 seleccionó una alternativa con enlace EPUB oficial explícito: *Jerusalem I. I Dalarne* (1901).

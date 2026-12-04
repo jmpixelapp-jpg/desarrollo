@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   assertExplicitCc0Evidence,
+  assertWikisourcePageUrlMatchesTitle,
   wikisourceHtmlToText
 } from "../scripts/acquire-human-pd-cc0-test-corpus.mjs";
 
@@ -70,4 +71,46 @@ test("DATA-163 verifies the official CC0 legal-code URL in the rendered source H
 test("DATA-163 refuses empty or unbounded HTML responses", () => {
   assert.throws(() => wikisourceHtmlToText(""), /vacío/u);
   assert.throws(() => wikisourceHtmlToText("<p>x</p>".repeat(3_000_000)), /supera el límite/u);
+});
+
+
+test("DATA-164 pins source URLs to the exact reviewed Wikisource page titles", () => {
+  assert.equal(
+    assertWikisourcePageUrlMatchesTitle(
+      "https://ta.wikisource.org/wiki/%E0%AE%85%E0%AE%B1%E0%AE%BF%E0%AE%9E%E0%AE%A9%E0%AF%8D",
+      "அறிஞன்"
+    ),
+    true
+  );
+  assert.equal(
+    assertWikisourcePageUrlMatchesTitle(
+      "https://ta.wikisource.org/wiki/அறிஞன்/அறிஞன்",
+      "அறிஞன்/அறிஞன்"
+    ),
+    true
+  );
+  assert.throws(
+    () => assertWikisourcePageUrlMatchesTitle(
+      "https://ta.wikisource.org/wiki/மற்றொரு_நூல்",
+      "அறிஞன்"
+    ),
+    /título exacto revisado/u
+  );
+  assert.throws(
+    () => assertWikisourcePageUrlMatchesTitle(
+      "http://ta.wikisource.org/wiki/அறிஞன்",
+      "அறிஞன்"
+    ),
+    /HTTPS canónica/u
+  );
+});
+
+test("DATA-164 rejects source URLs with unreviewed revision/query overrides", () => {
+  assert.throws(
+    () => assertWikisourcePageUrlMatchesTitle(
+      "https://ta.wikisource.org/wiki/அறிஞன்?oldid=1",
+      "அறிஞன்"
+    ),
+    /sin parámetros/u
+  );
 });

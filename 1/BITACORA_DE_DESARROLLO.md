@@ -1,6 +1,3 @@
-## 2026-12-03 — LNG-004A 0.3.9: fallos del host ICU/CLDR acotados
-
-
 ## 2026-12-04 — RUNTIME-30: formalización de los cinco frentes lingüísticos
 
 - Se creó [RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md](docs/RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md) como especificación consolidada para los cinco frentes solicitados: (1) morfología y sintaxis; (2) significado contextual; (3) relaciones gramaticales y semánticas; (4) ambigüedad, expresiones idiomáticas, pragmática y matices culturales; y (5) validación independiente por hablantes competentes.
@@ -18,6 +15,9 @@
 - La iteración de segmentos ya tenía manejo de excepciones; este cambio completa la protección de las fases previas del fallback zh/ja/th.
 - Commit funcional: `8359e1fba0bc869f06046323455c63b6d47c8d09`. Versión del segmentador: **0.3.9**.
 - La dependencia ICU/CLDR para palabra zh/ja/th permanece; no se afirma sustitución léxica ni cierre de RUNTIME-30. CI terminal aprobada: Área 1 [#47175937314](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175937314), **2.047/2.047 PASS**; integración [#47175937443](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175937443): Área 1 **2.047/2.047**, Área 2 **1.146/1.146**, Área 3 **2.303/2.303**, contratos reales **23/23**, todos success.
+
+## 2026-12-03 — LNG-004A 0.3.9: fallos del host ICU/CLDR acotados
+
 
 ## 2026-12-03 — LNG-004C 0.1.1: grafemas propios UAX #29 / Unicode 18.0.0
 

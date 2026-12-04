@@ -72,7 +72,20 @@ La integración demuestra que los paquetes intercambian hallazgos/evidencias rea
 
 El flujo Wikisource DATA-154 se mantiene separado del corpus original DATA-30 y de la recepción humana. Su ejecución anterior registró 19 documentos de 19 idiomas, con 17 observaciones completas y 2 parciales; 11 idiomas no quedaron representados. Los derechos de las transcripciones seguían pendientes de revisión humana.
 
-La corrección DATA-156 (PR [#324](https://github.com/jmpixelapp-jpg/desarrollo/pull/324)) comparte el estado de limitación de solicitudes entre metadatos y HTML y añade una regresión que mide el intervalo real. La nueva ejecución [47264106861](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47264106861) pasó build y toda la suite de Área 2 antes de iniciar otra descarga privada; al elaborar esta nota, el paso de descarga todavía estaba en ejecución y no había informe final nuevo. Por tanto, no se asigna aquí una cifra posterior a 19/30.
+La corrección DATA-156 (PR [#324](https://github.com/jmpixelapp-jpg/desarrollo/pull/324)) comparte el estado de limitación de solicitudes entre metadatos y HTML y añade una regresión que mide el intervalo real. La ejecución [47264106861](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47264106861) completó correctamente build, suite de Área 2, descarga, auditoría y publicación del informe agregado privado.
+
+Resultado exacto del segundo intento:
+
+| Métrica | Resultado |
+|---|---:|
+| Documentos reales en staging privado | 21 |
+| Idiomas base representados | 21/30 |
+| Observaciones completas | 19 |
+| Observaciones parciales | 2 |
+| Puntos de código descargados | 1.038.176 |
+| Idiomas ausentes | 9 |
+
+Idiomas ausentes: `zh`, `it`, `hi`, `ur`, `tr`, `sv`, `fa`, `id`, `cs`. La fila china falló por extracción inferior al mínimo de 120 puntos de código; italiano, sueco y checo finalizaron con timeout; hindi, urdu, turco, persa e indonesio continúan pendientes de fuente/edición/licencia comprobables. Todos los textos aceptados capturaron pageId, revisión exacta y licencia declarada CC BY-SA 4.0; la certificación de derechos permanece **false** y la revisión humana pendiente.
 
 Los textos de Wikisource de este flujo están autorizados por el propietario **solo para pruebas**, y deben seguir siendo privados, separados, atribuibles y pendientes de revisión independiente de la obra y de la transcripción. No alimentan entrenamiento, gold, corpus original ni cierre de las puertas DATA-30.
 
@@ -80,7 +93,7 @@ Los textos de Wikisource de este flujo están autorizados por el propietario **s
 
 - **DATA-110 (escritos originales sintéticos):** lote técnico 30/30 adquirido, procesado y trazable; quedan 900 unidades no resueltas, concentradas en `zh`, `ja`, `th`.
 - **DATA-149 (corpus humano):** 0 de 194 slots recibidos; intake preparado, pero la recepción real continúa pendiente.
-- **DATA-154 (obras externas de prueba):** adquisición inicial de 19/30 idiomas; nueva repetición aún sin resumen final al momento de esta evidencia; derechos no certificados.
+- **DATA-154 (obras externas de prueba):** segunda ejecución completada con 21/30 idiomas, 19 observaciones completas y 2 parciales; 9 idiomas ausentes; derechos no certificados.
 - **DATA-30 global:** no cerrar la puerta ni declarar corpus humano 30/30. Mantener contadores separados por tipo de dato, idioma, variante y estado de revisión.
 
 ## 6. Evidencia fuente

@@ -174,3 +174,9 @@ Se restauraron las CLI verificadas de Tatoeba, preparación privada y entrenamie
 
 
 Inicio de la primera campaña autorizada por el propietario: se solicita ejecutar [live-authorized-linguistic-training-30] con Tatoeba CC0 + CC BY 2.0 FR, conservando atribución, auditoría y resultados privados. Cuota inicial: hasta 1.000 registros por idioma; el workflow debe validar el proyecto antes de descargar o entrenar.
+
+### Verificación de la autorización permanente — 2026-12-04
+
+La ejecución GitHub Actions [47261738515](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47261738515) terminó en **success** después de incluir la nueva regresión de permiso. Pasaron type-check, build, toda la suite de pruebas y benchmarks. La prueba verifica el ID OWNER-AUTH-EXT-CORPUS-2026-12-02, los usos de entrenamiento autorizados, las restricciones de licencias, que Tatoeba conserva atribución CC BY y que el adaptador de pruebas CC0 no revoca el permiso global.
+
+La campaña de adquisición y entrenamiento Tatoeba CC0 + CC BY se inició con el workflow [47261480137](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47261480137). En el momento de esta actualización sigue ejecutándose el paso de adquisición/auditoría/entrenamiento; por eso aún no se cuentan perfiles ni cobertura entrenada. El job no publica corpus ni modelos como artefactos.

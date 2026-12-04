@@ -7,20 +7,23 @@
 
 ## 1. Permiso concedido
 
-El propietario autoriza utilizar **corpus lingüísticos externos reales** para acelerar el trabajo de los 30 idiomas del Motor Literario. El permiso incluye, cuando lo permita la licencia exacta de cada fuente:
+El propietario autoriza utilizar **material lingüístico y modelos externos reales** para el desarrollo integral de los 30 idiomas del Motor Literario: textos, corpus, diccionarios, léxicos, glosarios, terminologías, traducciones, transcripciones, anotaciones, modelos y pesos preentrenados, además de recursos derivados y perfiles lingüísticos. El permiso incluye, cuando lo permita la licencia/condición exacta de cada fuente o modelo:
 
 - búsqueda, descarga y adquisición de datos lingüísticos;
 - lectura, limpieza, normalización, deduplicación, segmentación y clasificación;
 - auditoría de calidad, cobertura, procedencia e integridad;
 - preparación de conjuntos de entrenamiento, validación y evaluación;
 - entrenamiento o ajuste de recursos estadísticos y componentes lingüísticos del proyecto;
-- pruebas funcionales y de regresión con texto real.
+- pruebas funcionales y de regresión con material real;
+- uso de transcripciones y textos transcritos, conservando derechos de la obra, grabación y transcripción y respetando consentimiento/privacidad cuando corresponda;
+- uso de modelos y pesos preentrenados de terceros para inferencia, evaluación, adaptación/fine-tuning o integración, cuando los términos específicos de modelo y pesos lo permitan;
+- creación, validación, almacenamiento e integración de recursos derivados y perfiles lingüísticos propios: perfiles n-grama, frecuencias, léxicos, diccionarios de trabajo, alineaciones, embeddings, tablas morfológicas, terminologías y recursos por variante.
 
 **No hace falta volver a pedir autorización general al propietario para cada corpus.** El agente debe consultar el registro de fuentes, comprobar la licencia concreta y documentar la procedencia antes de usar una fuente. Una fuente que no supere esas verificaciones se excluye sin detener el trabajo con las demás fuentes válidas.
 
 ## 2. Autorización de incorporación al producto: datos y recursos lingüísticos externos
 
-**Corrección expresa del alcance:** la autorización del propietario NO se limita a investigación, pruebas, evaluación ni entrenamiento interno. También permite **incorporar al producto final** textos, corpus, diccionarios, traducciones, anotaciones, transcripciones, recursos lingüísticos y modelos/pesos de terceros, siempre que la licencia o permiso exacto de cada recurso permita el uso previsto, la modificación/derivación necesaria y la forma concreta de distribución o acceso del producto.
+**Corrección expresa del alcance:** la autorización del propietario NO se limita a investigación, pruebas, evaluación ni entrenamiento interno. También permite **incorporar al desarrollo real y al producto final** textos, corpus, diccionarios, traducciones, transcripciones, modelos y pesos preentrenados, recursos lingüísticos derivados y perfiles lingüísticos, siempre que la licencia o permiso exacto de cada recurso permita el uso previsto, la modificación/derivación necesaria y la forma concreta de distribución o acceso del producto.
 
 No debe volver a aplicarse como regla general la frase «no incorporar textos, corpus, diccionarios, traducciones, modelos ni recursos de terceros al producto». Esa prohibición queda expresamente sustituida por esta autorización condicionada a derechos y licencias. Tampoco debe pedirse otra autorización general al propietario para cada recurso que cumpla esta política.
 
@@ -30,8 +33,8 @@ La autorización incluye, según las condiciones del recurso: adquisición, alma
 |---|---|
 | Textos, corpus, ejemplos, transcripciones y anotaciones | Permitidos si la obra y la copia/transcripción concreta tienen derechos y licencia compatibles con el uso y distribución previstos. |
 | Diccionarios, léxicos, terminologías y traducciones | Permitidos bajo la licencia exacta del recurso y sus condiciones de atribución, modificación y redistribución. |
-| Modelos, checkpoints y pesos preentrenados | Permitidos solo tras verificar la licencia/terms específicos del modelo y de sus pesos, incluyendo uso comercial, derivados, restricciones de campo/usuario y redistribución o servicio. No asumir que «open weights» significa licencia libre. |
-| Recursos derivados, índices, embeddings y perfiles entrenados | Permitidos cuando el análisis documentado de las fuentes y sus licencias autorice el uso y la forma de distribución prevista; conservar trazabilidad y restricciones aplicables. |
+| Modelos, checkpoints y pesos preentrenados de terceros | **Incluidos expresamente en la autorización del propietario** para evaluación, inferencia, adaptación/fine-tuning e integración, siempre que la licencia o términos específicos del modelo y de sus pesos permitan la operación prevista, uso comercial/no comercial, derivados, redistribución o servicio alojado. No asumir que «open weights» significa licencia libre. |
+| Recursos derivados y perfiles lingüísticos | **Incluidos expresamente en la autorización del propietario**: diccionarios derivados, léxicos, índices, alineaciones, embeddings, estadísticas, perfiles lingüísticos, perfiles n-grama y recursos por idioma/variante. Su uso e integración dependen de las obligaciones que sigan aplicándose a las fuentes de origen y al tipo de derivación. |
 | CC0 y dominio público verificable | Permitidos; conservar registro de procedencia y hash aunque no se exija atribución. |
 | CC BY | Permitidos con atribución, avisos, licencia y modificaciones preservados de forma visible y recuperable. |
 | CC BY-SA | No se excluyen de forma absoluta: incorporación condicionada a una revisión documentada de ShareAlike, compatibilidad del producto y obligaciones sobre adaptaciones/redistribución. Mantener bloqueados hasta completar esa revisión. |
@@ -51,7 +54,7 @@ Esta autorización es para **contenido y recursos lingüísticos/modelos**; no c
 | Datos CC BY-SA | No se activan automáticamente. Requieren revisión documentada de obligaciones ShareAlike y de cualquier distribución o integración derivada |
 | Datos CC BY-NC o CC BY-ND | Excluidos por defecto; requieren autorización específica y revisión de compatibilidad |
 | Datos con licencia desconocida, contradictoria o no verificable | No usar hasta resolver la licencia |
-| Código fuente, scripts, bibliotecas, runtime, software, pesos de modelos o servicios funcionales de terceros | **No autorizados por esta decisión**. Deben ser propios o contar con permiso separado |
+| Código fuente, scripts, bibliotecas, runtimes, software y servicios funcionales de terceros | No autorizados por esta decisión; requieren una licencia de software/servicio compatible o autorización separada. Los modelos y pesos preentrenados son una categoría distinta y sí están incluidos, sujetos a sus licencias específicas. |
 
 No se debe rechazar un corpus por el mero hecho de ser externo. Tampoco se debe aceptar un corpus porque sea gratuito o descargable: manda la licencia individual y su compatibilidad con el uso previsto.
 
@@ -60,7 +63,7 @@ No se debe rechazar un corpus por el mero hecho de ser externo. Tampoco se debe 
 1. **CC0 1.0:** permitido; registrar la fuente, versión, URL y hash.
 2. **Dominio público:** permitido solo con evidencia verificable de la situación de dominio público, considerando jurisdicción y tipo de obra.
 3. **CC BY:** permitido con atribución mantenida de forma recuperable. Guardar autor o colaborador cuando la fuente lo requiera, URL del elemento, URL y versión de la licencia, fecha de captura, modificaciones y referencia del conjunto de entrenamiento.
-4. **CC BY-SA:** mantener fuera de los pipelines automáticos hasta que se documente si el uso, los materiales derivados y la distribución prevista cumplen ShareAlike. No inferir que un modelo derivado queda automáticamente libre de obligaciones.
+4. **CC BY-SA:** puede utilizarse para las operaciones de desarrollo que permita la licencia. Antes de automatizar transformaciones, combinarlo con otros datos, entrenar o integrar/distribuir materiales derivados, documentar la compatibilidad ShareAlike y las obligaciones aplicables. No inferir que un modelo o recurso derivado queda automáticamente libre de obligaciones.
 5. **NC, ND, restricciones incompatibles o licencia desconocida:** excluir de forma predeterminada. No cambiar su etiqueta ni mezclarlos con fuentes aprobadas para alcanzar cuotas.
 
 Este documento no reemplaza la licencia de una fuente ni constituye dictamen jurídico. Cuando haya incertidumbre material sobre derechos, el registro debe dejar la fuente en estado bloqueado.
@@ -89,15 +92,16 @@ Del mismo modo, que un importador antiguo esté bloqueado significa que ese punt
 
 ## 7. Instrucciones obligatorias para agentes y desarrolladores
 
-Antes de adquirir o entrenar con datos externos:
+Antes de adquirir, utilizar, adaptar, entrenar, integrar o distribuir material/modelos externos:
 
 1. Leer este archivo y `AGENTS.md`.
-2. Consultar `1/data/external-corpus/sources.json` y la ficha de la fuente.
-3. Verificar licencia y condiciones del recurso o paquete exacto; registrar evidencia.
-4. Mantener atribución y procedencia antes de transformar o entrenar.
-5. Separar datos externos, datos propios, fixtures sintéticos y conjuntos gold.
-6. Ejecutar auditorías, pruebas y validaciones; reportar brechas reales.
-7. No afirmar que datos externos son originales o propiedad plena del proyecto.
+2. Consultar `1/data/external-corpus/sources.json` y la ficha del texto, transcripción, corpus, diccionario, traducción, modelo/pesos o recurso derivado.
+3. Verificar la licencia/condiciones exactas para la operación concreta; registrar evidencia.
+4. Mantener atribución, avisos, procedencia, versión y hashes antes de transformar, entrenar o integrar.
+5. Separar datos externos, datos propios, recursos derivados, fixtures sintéticos y conjuntos gold.
+6. Para modelos/pesos, revisar por separado inferencia, evaluación, fine-tuning, uso comercial, redistribución y servicio alojado.
+7. Ejecutar auditorías, pruebas y validaciones; reportar brechas reales.
+8. No afirmar que recursos externos son originales o propiedad plena del proyecto.
 
 **No volver a interpretar el permiso como “solo pruebas” ni como “solo entrenamiento interno”: el uso e incorporación al producto están autorizados bajo las condiciones anteriores. No volver a preguntar al propietario por una autorización general ya concedida.** Si una fuente particular no es compatible, bloquear esa fuente concreta y continuar con las demás autorizadas.
 
@@ -106,7 +110,7 @@ Antes de adquirir o entrenar con datos externos:
 - **2026-12-02 — OWNER-AUTH-EXT-CORPUS-2026-12-02:** el propietario autoriza expresamente usar corpus externos para acelerar la adquisición y el entrenamiento lingüístico de los 30 idiomas, diferenciando datos de código fuente y exigiendo procedencia/licencias.
 - **2026-12-03 — precisión operativa:** se implementa un adaptador Tatoeba CC0 dedicado a pruebas RUNTIME-30. Sus restricciones de no entrenamiento se limitan a ese adaptador, no al permiso general.
 - **2026-12-03/04 — corrección documental:** las notas que afirmaban que el entrenamiento externo estaba globalmente prohibido quedan supersedidas por esta autorización permanente.
-- **2026-12-04 — aclaración expresa de incorporación al producto:** el propietario confirma que el permiso incluye incorporar al producto textos, corpus, diccionarios, traducciones, modelos y otros recursos lingüísticos de terceros, condicionado a que la licencia exacta permita el uso y la modalidad de distribución previstos. Queda supersedida cualquier prohibición general de incorporación; se mantienen las verificaciones por recurso y las exclusiones por licencia incompatible.
+- **2026-12-03 — aclaración expresa de categorías al agente de desarrollo:** el propietario confirma y enumera explícitamente transcripciones, modelos y pesos preentrenados, recursos derivados y perfiles lingüísticos, además de textos, corpus, diccionarios y traducciones. Todo ello está autorizado para desarrollo real e integración en el producto bajo las licencias/términos exactos de cada fuente. No se requiere otra autorización general por categoría, idioma o recurso compatible.
 
 ---
 

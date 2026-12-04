@@ -17,6 +17,11 @@ on:
 permissions:
   contents: read
 
+# Coalesce stale integration runs on the same ref; preserve parallel work across branches.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   integration:
     name: Verify Folder 2 producers and Folder 3 consumers

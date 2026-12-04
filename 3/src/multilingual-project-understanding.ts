@@ -16,6 +16,8 @@ import {
   type NarrativeProjectCharacterKnowledgeContextReport
 } from "./narrative-project-character-knowledge-context.js";
 import { buildNarrativeProjectDialogueContext, type NarrativeProjectDialogueDocumentInput, type NarrativeProjectDialogueContextReport } from "./narrative-project-dialogue-context.js";
+import { bridgeNarrativeEventsToDialogue, type NarrativeEventDialogueBridgeReport } from "./narrative-event-dialogue-bridge.js";
+import type { CharacterDialogueEventInput } from "./character-dialogue-audit.js";
 
 export const MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_PROJECT_DOCUMENTS = 1_000;
@@ -46,6 +48,7 @@ export interface MultilingualProjectUnderstandingReport {
   readonly crossDocumentCausalLinks: NarrativeCrossDocumentCausalLinksReport;
   readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeContextReport;
   readonly dialogueContext?: NarrativeProjectDialogueContextReport;
+  readonly eventDialogueBridge?: NarrativeEventDialogueBridgeReport;
   readonly languageCounts: Readonly<Partial<Record<SupportedLanguage, number>>>;
   readonly counts: Readonly<{
     documents: number;
@@ -126,6 +129,7 @@ export function understandMultilingualProject(input: {
   readonly crossDocumentCausalLinks?: readonly NarrativeCrossDocumentCausalLinkInput[];
   readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeOptions;
   readonly dialogueContext?: readonly NarrativeProjectDialogueDocumentInput[];
+  readonly dialogueEvents?: readonly CharacterDialogueEventInput[];
 }): MultilingualProjectUnderstandingReport {
   if (!input || typeof input !== "object") throw new TypeError("Se requiere un proyecto y sus documentos.");
   canonicalId(input.projectId, "projectId");
@@ -208,6 +212,9 @@ export function understandMultilingualProject(input: {
     events: workContext.events,
     ...(input.crossDocumentCausalLinks !== undefined ? { links: input.crossDocumentCausalLinks } : {})
   });
+  const eventDialogueBridge = input.dialogueEvents
+    ? bridgeNarrativeEventsToDialogue({ work: workContext, snapshots: input.documents.map(item => item.snapshot), dialogueEvents: input.dialogueEvents })
+    : undefined;
   const dialogueContext = input.dialogueContext
     ? buildNarrativeProjectDialogueContext({ projectId: input.projectId, snapshots: input.documents.map(item => item.snapshot), documents: input.dialogueContext })
     : undefined;
@@ -279,6 +286,7 @@ export function understandMultilingualProject(input: {
     crossDocumentCausalLinks,
     ...(characterKnowledgeContext ? { characterKnowledgeContext } : {}),
     ...(dialogueContext ? { dialogueContext } : {}),
+    ...(eventDialogueBridge ? { eventDialogueBridge } : {}),
     languageCounts: Object.freeze({ ...languageCounts }),
     counts: Object.freeze({
       documents: documents.length,
@@ -324,6 +332,9 @@ export function understandMultilingualProject(input: {
       characterKnowledgeEntries: characterKnowledgeContext?.counts.knowledgeEntries ?? 0,
       characterMemoryEntries: characterKnowledgeContext?.counts.memoryEntries ?? 0,
       dialogueDocuments: dialogueContext?.counts.documents ?? 0,
+      dialogueUtterancesLocated: eventDialogueBridge?.counts.uniquelyLocated ?? 0,
+      dialogueUtterancesAmbiguous: eventDialogueBridge?.counts.ambiguousLocations ?? 0,
+      dialogueUtterancesUnmatched: eventDialogueBridge?.counts.unmatched ?? 0,
       dialogueSpeakerCandidates: dialogueContext?.counts.speakerCandidates ?? 0,
       dialoguePronounMatches: dialogueContext?.counts.matchedPronounReferences ?? 0,
       dialogueAmbiguousMatches: dialogueContext?.counts.ambiguousContextMatches ?? 0,
@@ -353,6 +364,7 @@ export function understandMultilingualProject(input: {
       ...crossDocumentCausalLinks.limitations,
       ...(characterKnowledgeContext ? characterKnowledgeContext.limitations : []),
       ...(dialogueContext ? dialogueContext.limitations : []),
+      ...(eventDialogueBridge ? eventDialogueBridge.limitations : []),
       "La ejecución sobre 30 códigos y fixtures sintéticos no acredita precisión lingüística ni comprensión humana validada."
     ])
   });

@@ -56,3 +56,28 @@ test("recognizes CJK angle quotation pairs without splitting quoted punctuation"
  assert.equal(report.units.length,1);
  assert.equal(report.units[0].evidence.excerpt,text.slice(0,-1));
 });
+
+test("keeps terminal punctuation inside straight symmetric double quotes",()=>{
+ const text='He said "Wait. Stay." Then left.';
+ const report=segmentMultilingualSentenceUnits(snap("en",text));
+ assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),['He said "Wait. Stay." Then left']);
+ assert.equal(text.slice(report.units[0].evidence.start,report.units[0].evidence.end),report.units[0].evidence.excerpt);
+});
+
+test("does not split at punctuation before a straight quote closes",()=>{
+ const text='"First. Still quoted.". Next.';
+ const report=segmentMultilingualSentenceUnits(snap("en",text));
+ assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),['"First. Still quoted."','Next']);
+});
+
+test("does not split line breaks inside straight symmetric double quotes",()=>{
+ const text='He said "Wait.\nStay." Then left.';
+ const report=segmentMultilingualSentenceUnits(snap("en",text));
+ assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),['He said "Wait.\nStay." Then left']);
+});
+
+test("does not open a symmetric quote when the quote mark is escaped",()=>{
+ const text=String.raw`He wrote \"Wait. Still text.`;
+ const report=segmentMultilingualSentenceUnits(snap("en",text));
+ assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),[String.raw`He wrote \"Wait`,"Still text"]);
+});

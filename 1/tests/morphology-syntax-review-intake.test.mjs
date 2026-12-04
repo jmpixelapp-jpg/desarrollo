@@ -83,3 +83,33 @@ test("rechaza alteración de procedencia, filas y conteo",async()=>{
  assert.throws(()=>buildMorphologySyntaxReviewKit({...input,baseText:input.baseText+input.baseText.split("\n")[0]+"\n"}),/120 entradas base/u);
  assert.throws(()=>buildMorphologySyntaxReviewKit({...input,regionalText:input.regionalText.split("\n").slice(0,-2).join("\n")+"\n"}),/134 regionales/u);
 });
+
+
+test("informa el progreso real por idioma y no mezcla los tres carriles",async()=>{
+ const input=await sources(),items=buildMorphologySyntaxReviewKit(input).templates;
+ const base=items.find(x=>x.sourceFileId==="base"&&x.languageCode==="en");
+ const regionalItem=items.find(x=>x.sourceFileId==="regional"&&x.languageCode==="en");
+ const report=auditMorphologySyntaxReviews({...input,
+  nativeReviewsText:jsonl([native(base,"native:one"),native(base,"native:two")]),
+  regionalReviewsText:jsonl([regional(regionalItem,"regional:one"),regional(regionalItem,"regional:two")]),
+  rightsReviewsText:jsonl([rights(base,"rights:one"),rights(base,"rights:two")])
+ });
+ const english=report.coverageByLanguage.find(x=>x.languageCode==="en");
+ assert.equal(english.nativeSlotsFilled,2);
+ assert.equal(english.regionalSlotsFilled,2);
+ assert.equal(english.rightsSlotsFilled,2);
+ assert.equal(report.native.slotsFilled,2);
+ assert.equal(report.regional.slotsFilled,2);
+ assert.equal(report.rights.slotsFilled,2);
+ assert.equal(report.projectAcceptedEntryCount,0);
+});
+
+test("consenso de revisión correctiva no convierte la entrada en gold",async()=>{
+ const input=await sources(),item=buildMorphologySyntaxReviewKit(input).templates[0];
+ const corrected=native(item,"native:one","revise"),second=native(item,"native:two","revise");
+ const report=auditMorphologySyntaxReviews({...input,nativeReviewsText:jsonl([corrected,second])});
+ assert.equal(report.native.revisionConsensus,1);
+ assert.equal(report.native.acceptedConsensus,0);
+ assert.equal(report.projectAcceptedEntryCount,0);
+ assert.equal(report.packageIntegration,false);
+});

@@ -1,3 +1,15 @@
+# Directiva obligatoria DATA-30 — materiales lingüísticos externos autorizados para desarrollo
+
+**Permiso expreso del propietario, vigente:** Carpeta 2/DATA-30 puede buscar, consultar, descargar, adquirir, preparar y utilizar materiales lingüísticos reales externos para desarrollar el programa en los 30 idiomas y 97 tags. La autorización incluye **textos y escritos, corpus, diccionarios, léxicos, glosarios, terminologías, gramáticas, traducciones humanas o automáticas, corpus paralelos, memorias de traducción, transcripciones y anotaciones**.
+
+Su uso no está limitado a pruebas: puede apoyar investigación, implementación y mejora de componentes, extracción léxica, segmentación, normalización, entrenamiento/ajuste cuando proceda, pruebas, evaluación, validación e incorporación al producto, dentro de las condiciones de la licencia/permiso exactos de cada recurso. **No vuelvas a pedir una autorización general al propietario ni rechaces estos materiales por ser externos.** Revisa la fuente concreta; bloquea solo el uso incompatible de esa fuente y continúa con alternativas legales compatibles.
+
+La obra subyacente y la edición, traducción, transcripción, diccionario o base de datos pueden tener derechos/licencias distintos; registra cada capa, atribución, transformaciones y restricciones. La autorización del propietario del proyecto no sustituye derechos de terceros. Mantén los materiales externos separados de los escritos originales propios, los fixtures sintéticos y los conjuntos gold; nunca los presentes como autoría del proyecto o como revisión humana si no lo son. No copies código fuente, software, scripts, bibliotecas o servicios de terceros sin licencia propia.
+
+**Fuente normativa:** [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), decisión OWNER-AUTH-EXT-CORPUS-2026-12-02, con aclaración expresa de desarrollo del 2026-12-04.
+
+---
+
 ## DATA-153 — adquisición Tatoeba CC0 y perfil auxiliar provisional (4 de diciembre de 2026)
 
 - Informe reproducible: `docs/DATA_153_TATOEBA_CC0_AUXILIARY_ACQUISITION_2026-12-04.md`.

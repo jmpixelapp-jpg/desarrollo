@@ -125,7 +125,11 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(report.status, "prepared-external-candidates-not-independent-rights-certification");
   assert.equal(report.pagesPrepared, 1);
   assert.equal(report.languageCount, 1);
-  assert.deepEqual(report.byLanguage, { en: 1 });
+  assert.deepEqual(report.byLanguage, { en: 1, es: 0 });
+  assert.deepEqual(report.byTargetTag, { en: 1, "en-US": 0, es: 0 });
+  assert.deepEqual(report.regionalVariantCoverage.representedTargetTags, ["en"]);
+  assert.deepEqual(report.regionalVariantCoverage.missingTargetTags, ["en-US", "es"]);
+  assert.equal(report.regionalVariantCoverage.regionalVariantPageCount, 0);
   assert.equal(report.completeBaseLanguageCoverage, false);
   assert.deepEqual(report.missingBaseLanguages, ["es"]);
   assert.equal(report.gates.data30InventoryEffect, "none");
@@ -147,6 +151,8 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(record.wikisource.revisionId, 914);
   assert.equal(record.wikisource.rightsReview.reviewerReference, "reviewer-001");
   assert.equal(record.wikisource.extractorVersion, "0.1.0");
+  assert.equal(record.wikisource.sourceEdition, "en");
+  assert.equal(record.wikisource.variantReview, null);
   assert.equal(record.textSha256.length, 64);
   assert.equal(record.text.includes("Navigation"), false);
   assert.equal(record.text.includes("Sidebar"), false);
@@ -158,17 +164,93 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(report.privacy.sourceTextIncluded, false);
 });
 
-test("DATA-148 no acepta páginas regionales cuando el manifiesto solo declara un idioma base", async t => {
-  const root = await mkdtemp(join(tmpdir(), "data148-region-"));
+test("DATA-151 bloquea una variante regional sin revisión humana explícita del tag", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data151-region-hold-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const manifestPath = await manifestFile(root, [pageSpec({ languageTag: "en-US" })]);
+  const manifestPath = await manifestFile(root, [pageSpec({
+    languageTag: "en-US",
+    sourceEdition: "en"
+  })]);
   const { fetchImpl, calls } = createFetch();
   await assert.rejects(
     prepareWikisourceTrainingCorpus({
-      manifestPath, datasetVersion: "2026-12-03", outputRoot: join(root, "private"),
+      manifestPath, datasetVersion: "2026-12-04", outputRoot: join(root, "private"),
       catalog, fetchImpl, minCodePoints: 20, delayMs: 0
     }),
-    /tag base exact/
+    /atestación humana independiente/
+  );
+  assert.equal(calls.length, 0);
+});
+
+test("DATA-151 adquiere un tag regional solo con edición y atestación explícitas por obra", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data151-region-approved-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await manifestFile(root, [pageSpec({
+    languageTag: "en-US",
+    sourceEdition: "en",
+    variantReview: {
+      status: "approved",
+      languageTag: "en-US",
+      method: "human-native-language-review",
+      reviewerReference: "native-reviewer-001",
+      reviewedAt: "2026-12-04",
+      evidenceUrl: "https://en.wikisource.org/wiki/A_sample_work",
+      evidenceReference: "regional-language-review-001"
+    }
+  })]);
+  const { fetchImpl, calls } = createFetch();
+  const report = await prepareWikisourceTrainingCorpus({
+    manifestPath,
+    datasetVersion: "2026-12-04",
+    outputRoot: join(root, "private"),
+    catalog,
+    fetchImpl,
+    minCodePoints: 20,
+    delayMs: 0
+  });
+  assert.equal(report.pagesPrepared, 1);
+  assert.equal(report.regionalVariantCoverage.status, "exact-tag-per-work-human-attestation");
+  assert.deepEqual(report.byTargetTag, { en: 0, "en-US": 1, es: 0 });
+  assert.deepEqual(report.regionalVariantCoverage.representedTargetTags, ["en-US"]);
+  assert.deepEqual(report.regionalVariantCoverage.missingTargetTags, ["en", "es"]);
+  assert.equal(report.regionalVariantCoverage.regionalVariantPageCount, 1);
+  assert.equal(new URL(calls[0].url).hostname, "en.wikisource.org");
+  const outputPath = join(root, "private", "wikimedia-wikisource", "2026-12-04", "prepared-training.jsonl");
+  const record = JSON.parse((await readFile(outputPath, "utf8")).trim());
+  assert.equal(record.baseLanguage, "en");
+  assert.equal(record.languageTag, "en-US");
+  assert.equal(record.languageTagWasExplicit, true);
+  assert.equal(record.sourceLanguageCode, "en");
+  assert.equal(record.sourceUrl, "https://en.wikisource.org/wiki/A_sample_work");
+  assert.equal(record.wikisource.sourceEdition, "en");
+  assert.equal(record.wikisource.variantReview.languageTag, "en-US");
+  assert.equal(record.wikisource.variantReview.reviewerReference, "native-reviewer-001");
+  assert.equal(record.wikisource.variantReviewAssurance, "operator-attested-not-authenticated");
+});
+
+test("DATA-151 impide asignar a una variante regional una edición Wikisource de otro idioma base", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data151-edition-mismatch-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await manifestFile(root, [pageSpec({
+    languageTag: "en-US",
+    sourceEdition: "es",
+    variantReview: {
+      status: "approved",
+      languageTag: "en-US",
+      method: "human-native-language-review",
+      reviewerReference: "native-reviewer-001",
+      reviewedAt: "2026-12-04",
+      evidenceUrl: "https://es.wikisource.org/wiki/A_sample_work",
+      evidenceReference: "regional-language-review-001"
+    }
+  })]);
+  const { fetchImpl, calls } = createFetch();
+  await assert.rejects(
+    prepareWikisourceTrainingCorpus({
+      manifestPath, datasetVersion: "2026-12-04", outputRoot: join(root, "private"),
+      catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+    }),
+    /no pertenece al idioma base declarado/
   );
   assert.equal(calls.length, 0);
 });

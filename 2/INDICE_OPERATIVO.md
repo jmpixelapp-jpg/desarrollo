@@ -298,3 +298,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 ## DATA-150 — inmutabilidad de informes de recepción humana
 - [Ficha DATA-150](docs/DATA_150_IMMUTABLE_QUEUE_REPORTS.md): congela también colecciones y agregados anidados de la cola para impedir que un consumidor altere después de la auditoría particiones requeridas, progreso por tag/idioma, estados o gates. No autentica recepción ni abre gates.
+
+## DATA-162 / DATA-166 — pruebas privadas de adquisición multilingüe
+- [DATA-162 — autorización específica y salvaguardas](docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md): excepción limitada a pruebas técnicas DATA-30 y validación posterior COMPRENSIÓN-30; no entrenamiento ni producto.
+- [DATA-163 — diagnóstico y recuperación por idioma](docs/DATA_163_DATA154_MISSING_LANGUAGE_TRIAGE_2026-12-04.md).
+- [DATA-164 — recepción humana original](docs/DATA_164_ORIGINAL_HUMAN_INTAKE_ZERO_RECEIPTS_2026-12-04.md): 0 documentos recibidos en 194 espacios.
+- [DATA-166 — adquisición privada y calidad](docs/DATA_166_PRIVATE_TEST_ACQUISITION_AND_RECOVERY.md): última adquisición confirmada 25/30 idiomas; 23 observaciones completas y 2 parciales; cinco idiomas pendientes en esa ejecución, sin certificación de derechos.

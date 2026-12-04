@@ -254,7 +254,7 @@ const LIMITATIONS = Object.freeze([
   "En chino, japonés y tailandés la coincidencia máxima resuelve texto sin espacios; en vietnamita el léxico puede unir términos multisilábicos con espacios internos. En las demás lenguas solo se clasifican tokens ortográficos completos, no fragmentos de palabras. Sin léxico aprobado se conserva el motor base; vietnamita divide por espacios ortográficos, que no siempre representan palabras léxicas compuestas. No se infieren morfología, clíticos ni lemas.",
   "El perfil de escritura usa propiedades Unicode genéricas; una escritura inesperada se informa como mezcla y no cambia la identidad lingüística declarada.",
   "La auditoría bidi es estructural y no implementa UAX #9 ni reordena visualmente el texto.",
-  "El perfil opcional de n-gramas solo aporta log-verosimilitudes ortográficas privadas por bloque; exige JSON canónico y SHA-256 válidos, nunca asigna idioma ni reemplaza validación gold independiente."
+  "El perfil opcional de n-gramas solo aporta log-verosimilitudes ortográficas privadas por bloque; exige JSON canónico y SHA-256 válidos, nunca asigna idioma ni reemplaza validación gold independiente.",
   "No se ejecutan análisis morfológico, sintáctico, semántico, literario, traducción ni transliteración."
 ]);
 

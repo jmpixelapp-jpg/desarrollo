@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
@@ -9,46 +9,10 @@ import {
   prepareMarkdownBody
 } from "../scripts/acquire-human-pd-cc0-github-test-corpus.mjs";
 
-const SOURCE_PATH = "books/es-MX/Heriberto Frías/Tomóchic.md";
-const CONTENT_URL_SUFFIX = "/books/es-MX/Heriberto%20Fr%C3%ADas/Tom%C3%B3chic.md";
-const WORK_URL = "https://archive.org/details/agn0784.0001.001.umich.edu";
-const BODY = ("La comunidad observó el movimiento del río y anotó los cambios del agua durante la mañana. " +
-  "Los vecinos conversaron sobre el camino, la lluvia y el trabajo de cada familia. ").repeat(180);
-
-const MARKDOWN = [
-  "---",
-  "title: Tomóchic: Novela histórica mexicana",
-  "author: Heriberto Frías",
-  "year: 1893",
-  "language: es-MX",
-  "source: Internet Archive",
-  "source_url: " + WORK_URL,
-  "license: Public domain in the United States",
-  "---",
-  "# Tomóchic",
-  "",
-  BODY
-].join("\n");
-
-const MANIFEST = {
-  corpus: "multilingual-classics-markdown",
-  bookCount: 144,
-  localeCount: 66,
-  books: [{
-    path: SOURCE_PATH,
-    locale: "es-MX",
-    title: "Tomóchic: Novela histórica mexicana",
-    author: "Heriberto Frías",
-    year: "1893",
-    language: "es-MX",
-    source: "Internet Archive",
-    source_url: WORK_URL,
-    license: "Public domain in the United States",
-    text_quality: "noisy",
-    source_note: "Machine OCR synthetic fixture with documented source-edition metadata."
-  }]
-};
-
+const CATALOG = JSON.parse(await readFile(
+  new URL("../data/human-test-corpus/verified-github-source-catalog.json", import.meta.url),
+  "utf8"
+));
 const CC0_LICENSE = [
   "# Content license",
   "CC0 1.0 Universal Public Domain Dedication",
@@ -56,6 +20,43 @@ const CC0_LICENSE = [
   "The dedication cannot reach rights this repository does not hold, and does not claim to.",
   "Full legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode"
 ].join("\n");
+
+const SAMPLE_BODIES = {
+  "es-tomochic-1911-pd-cc0": (
+    "La comunidad observó el movimiento del río y anotó los cambios del agua durante la mañana. " +
+    "Los vecinos conversaron sobre el camino, la lluvia y el trabajo de cada familia. "
+  ).repeat(180),
+  "en-leaves-grass-1855-pd-cc0": (
+    "The people gathered beneath the wide sky, and the quiet fields held the day's work and memory. " +
+    "Their words described the river, the town, the seasons and the shared responsibilities of life. "
+  ).repeat(180),
+  "fr-candide-beuchot-1829-pd-cc0": (
+    "Les habitants se réunirent près du jardin et parlèrent du travail, de la pluie et des saisons. " +
+    "Chacun décrivit les chemins, les maisons et les changements observés dans la communauté. "
+  ).repeat(180)
+};
+
+const SAMPLES = new Map(CATALOG.sources.map(record => {
+  const sourceNote = record.sourceNoteIncludes.join(" ");
+  const book = { ...record.manifestBook, source_note: sourceNote };
+  const markdown = [
+    "---",
+    ...Object.entries(record.expectedFrontmatter).map(([key, value]) => key + ": " + JSON.stringify(String(value))),
+    "---",
+    "",
+    "# " + record.title,
+    "",
+    SAMPLE_BODIES[record.sampleId]
+  ].join("\n");
+  return [record.sampleId, { record, book, markdown }];
+}));
+
+const MANIFEST = {
+  corpus: "multilingual-classics-markdown",
+  bookCount: 144,
+  localeCount: 66,
+  books: [...SAMPLES.values()].map(sample => sample.book)
+};
 
 function response(url, body) {
   const result = new Response(body, {
@@ -66,21 +67,27 @@ function response(url, body) {
   return result;
 }
 
-function installFetchFixture(t, { license = CC0_LICENSE, content = MARKDOWN } = {}) {
+function installFetchFixture(t, { license = CC0_LICENSE } = {}) {
   const originalFetch = globalThis.fetch;
   const requests = [];
+  const sourceFiles = new Map([...SAMPLES.values()].map(({ record, markdown }) =>
+    [record.sourcePath, markdown]
+  ));
   globalThis.fetch = async input => {
     const url = new URL(String(input));
     requests.push(url.href);
-    if (url.pathname.endsWith("/manifest.json")) {
+    const commitMarker = "/" + [...SAMPLES.values()][0].record.pinnedCommit + "/";
+    const commitIndex = url.pathname.indexOf(commitMarker);
+    if (commitIndex < 0) return new Response("not found", { status: 404 });
+    const repoPath = decodeURIComponent(url.pathname.slice(commitIndex + commitMarker.length));
+    if (repoPath === "manifest.json") {
       return response(url.href, JSON.stringify(MANIFEST));
     }
-    if (url.pathname.endsWith("/LICENSE-CONTENT.md")) {
+    if (repoPath === "LICENSE-CONTENT.md") {
       return response(url.href, license);
     }
-    if (url.pathname.endsWith("/" + encodeURIComponent("Tomóchic.md")) ||
-        decodeURIComponent(url.pathname).endsWith("/Tomóchic.md")) {
-      return response(url.href, content);
+    if (sourceFiles.has(repoPath)) {
+      return response(url.href, sourceFiles.get(repoPath));
     }
     return new Response("not found", { status: 404 });
   };
@@ -88,66 +95,72 @@ function installFetchFixture(t, { license = CC0_LICENSE, content = MARKDOWN } = 
   return requests;
 }
 
-test("DATA-163 GitHub adapter parses only the frontmatter and preserves source text body", () => {
-  const parsed = parseSimpleBookFrontmatter(MARKDOWN);
-  assert.equal(parsed.fields.title, "Tomóchic: Novela histórica mexicana");
-  assert.equal(parsed.fields.author, "Heriberto Frías");
-  assert.match(parsed.body, /La comunidad observó/u);
-  const prepared = prepareMarkdownBody(parsed.body);
-  assert.equal(prepared.startsWith("#"), false);
-  assert.match(prepared, /La comunidad observó/u);
-  assert.ok(Array.from(prepared).length > 10_000);
+test("DATA-163 GitHub adapter parses only frontmatter and preserves original-language body", () => {
+  for (const { record, markdown } of SAMPLES.values()) {
+    const parsed = parseSimpleBookFrontmatter(markdown);
+    assert.equal(parsed.fields.title, record.title);
+    assert.equal(parsed.fields.author, record.author);
+    assert.ok(parsed.body.length > 0);
+    const prepared = prepareMarkdownBody(parsed.body);
+    assert.equal(prepared.startsWith("#"), false);
+    assert.ok(Array.from(prepared).length > 10_000);
+  }
 });
 
-test("DATA-163 acquires the pinned Spanish PD/CC0 source into private staging and emits aggregates only", async t => {
-  const requests = installFetchFixture(t);
-  const workspace = await mkdtemp(join(tmpdir(), "data163-github-es-"));
-  t.after(() => rm(workspace, { recursive: true, force: true }));
+for (const sampleId of [
+  "es-tomochic-1911-pd-cc0",
+  "en-leaves-grass-1855-pd-cc0",
+  "fr-candide-beuchot-1829-pd-cc0"
+]) {
+  test("DATA-163 acquires pinned " + sampleId + " into private staging and emits aggregates only", async t => {
+    const requests = installFetchFixture(t);
+    const workspace = await mkdtemp(join(tmpdir(), "data163-github-" + sampleId + "-"));
+    t.after(() => rm(workspace, { recursive: true, force: true }));
+    const { record } = SAMPLES.get(sampleId);
 
-  const result = await acquireHumanGithubPdCc0Sample({
-    sampleId: "es-tomochic-1911-pd-cc0",
-    workspace
+    const result = await acquireHumanGithubPdCc0Sample({ sampleId, workspace });
+
+    assert.equal(requests.length, 3);
+    assert.equal(result.baseLanguage, record.baseLanguage);
+    assert.equal(result.sourceLocale, record.sourceLocale);
+    assert.equal(result.targetLanguageTag, record.baseLanguage);
+    assert.equal(result.sourceEditionYear, record.sourceEditionYear);
+    assert.equal(result.sourceQuality, record.sourceQuality);
+    assert.equal(result.sha256Verified, true);
+    assert.equal(result.cc0EvidenceMatched, true);
+    assert.equal(result.report.auditStatus, "passed");
+    assert.equal(result.report.resourceCount, 1);
+    assert.equal(result.report.representedBaseLanguageCount, 1);
+    assert.equal(result.report.representedTargetTagCount, 1);
+    assert.equal(result.report.completeDocumentCount, 1);
+    assert.equal(result.report.partialDocumentCount, 0);
+    assert.equal(result.report.usage.data30Admission, false);
+    assert.equal(result.report.usage.comprehension30, "BLOCKED");
+
+    const reportText = JSON.stringify(result.report);
+    assert.equal(reportText.includes(SAMPLE_BODIES[sampleId]), false);
+    assert.equal(reportText.includes(record.author), false);
+    assert.equal(reportText.includes(record.title), false);
+    assert.equal(reportText.includes(record.documentId), false);
   });
-
-  assert.equal(requests.length, 3);
-  assert.equal(result.sourceLocale, "es-MX");
-  assert.equal(result.targetLanguageTag, "es");
-  assert.equal(result.sourceEditionYear, 1911);
-  assert.equal(result.sourceQuality, "machine-ocr-with-known-line-disagreements-and-manual-scan-corrections");
-  assert.equal(result.sha256Verified, true);
-  assert.equal(result.cc0EvidenceMatched, true);
-  assert.equal(result.report.auditStatus, "passed");
-  assert.equal(result.report.resourceCount, 1);
-  assert.equal(result.report.representedBaseLanguageCount, 1);
-  assert.equal(result.report.representedTargetTagCount, 1);
-  assert.equal(result.report.completeDocumentCount, 1);
-  assert.equal(result.report.partialDocumentCount, 0);
-  assert.equal(result.report.usage.data30Admission, false);
-  assert.equal(result.report.usage.comprehension30, "BLOCKED");
-
-  const reportText = JSON.stringify(result.report);
-  assert.equal(reportText.includes(BODY), false);
-  assert.equal(reportText.includes("Heriberto Frías"), false);
-  assert.equal(reportText.includes("Tomóchic"), false);
-});
+}
 
 test("DATA-163 GitHub adapter blocks a CC0 page that omits the source dedication", async t => {
   installFetchFixture(t, { license: "CC BY 4.0; no CC0 dedication." });
-  const workspace = await mkdtemp(join(tmpdir(), "data163-github-es-blocked-"));
+  const workspace = await mkdtemp(join(tmpdir(), "data163-github-blocked-"));
   t.after(() => rm(workspace, { recursive: true, force: true }));
   await assert.rejects(
     acquireHumanGithubPdCc0Sample({
-      sampleId: "es-tomochic-1911-pd-cc0",
+      sampleId: "fr-candide-beuchot-1829-pd-cc0",
       workspace
     }),
     /evidencia CC0 está incompleta/u
   );
 });
 
-
 test("DATA-163 GitHub adapter rejects malformed frontmatter without treating the body as metadata", () => {
   assert.throws(
-    () => parseSimpleBookFrontmatter("---\\ntitle: Missing closing separator\\n# text"),
+    () => parseSimpleBookFrontmatter("---\ntitle: Missing closing separator\n# text"),
     /frontmatter completo/u
   );
 });

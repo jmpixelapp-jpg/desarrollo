@@ -82,12 +82,13 @@ El catálogo siguiente es una lista de **fuentes candidatas**, no una lista de o
 
 ## 4. Procedimiento práctico de adquisición y prueba
 
-1. Seleccionar una obra humana original desde una fuente candidata.
+1. Preparar el workspace local ignorado por Git: `npm --prefix 2 run prepare:human-test-workspace`. Este comando crea `2/.private-human-test-corpus/`, una plantilla vacía y sus instrucciones; no descarga ni crea textos.
+2. Seleccionar una obra humana original desde una fuente candidata.
 2. Confirmar los derechos de obra, edición y transcripción/OCR en la jurisdicción aplicable.
 3. Descargar solo la obra aprobada, respetando términos de acceso, cuotas y reglas del proveedor.
-4. Guardar el texto UTF-8 y el manifiesto en 2/.private-human-test-corpus/; nunca en Git.
+4. Copiar `manifest.template.json` como `manifest.json`, completar los campos de derechos/autoría y guardar el texto UTF-8 en una ruta relativa dentro de `texts/`; nunca subirlo a Git.
 5. Calcular SHA-256 y bytes sobre el archivo realmente recibido.
-6. Ejecutar:
+6. Ejecutar el auditor, que está fijado al workspace privado y no acepta otra ruta:
 
    npm --prefix 2 run audit:human-test-corpus
 

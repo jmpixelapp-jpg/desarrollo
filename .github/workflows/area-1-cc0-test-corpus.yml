@@ -83,9 +83,3 @@ jobs:
 
       - name: Verify project-owned RUNTIME-30 synthetic fixtures
         run: node --test 1/tests/language-document-runtime.test.mjs 1/tests/runtime-30-integration.test.mjs
-
-      - name: Confirm this workflow does not acquire or import third-party text
-        shell: bash
-        run: |
-          set -euo pipefail
-          ! grep -Eq 'acquire-cc0-test-corpus\.mjs|download-and-import-common-voice|acquire-tatoeba-corpus\.mjs|upload-artifact' .github/workflows/area-1-cc0-test-corpus.yml

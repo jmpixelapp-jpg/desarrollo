@@ -3262,3 +3262,17 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 
 - [x] Recuperar type-check global de Área 3 tras corregir TS2322 de dimensiones de revisión en el módulo de análisis léxico contextual; workflow #47448664442 SUCCESS, 2.679/2.679.
 - [ ] No ampliar Fase 3 hasta que Fase 1 esté cerrada según la prioridad maestra; la puerta de datos propios permanece 0/30 READY_OFFLINE.
+
+
+## COMPRENSIÓN-30 — decisiones y consecuencias de personajes en expedientes (2026-12-04)
+
+- [x] Añadir entrada opcional `characterArcs` a la síntesis de acontecimientos.
+- [x] Proyectar decisiones, cambios de estado y consecuencias únicamente con coincidencia de evento y evidencia contenida exactamente en el acontecimiento.
+- [x] Preservar personaje, anotación, cronología, timeline, estado y relaciones; mantener ambigüedad/no enlace sin promoverlos a hechos confirmados.
+- [x] Añadir métricas por acontecimiento y pruebas positivas/negativas.
+- [ ] Confirmar CI Área 3 sobre el commit de pruebas; resolver cualquier fallo de type-check/build/tests.
+- [ ] Añadir comparaciones de decisiones y consecuencias entre capítulos, con evidencia explícita y causalidad separada de la sucesión temporal.
+- [ ] Usar LitBank CC BY 4.0 para entrenamiento/evaluación en inglés tras validar formato, atribución, splits y derechos de cada texto fuente; no usarlo como evidencia multilingüe.
+- [ ] No incorporar GLUCOSE CC BY-NC 4.0 hasta confirmar compatibilidad no comercial.
+
+**Ejecución paralela:** mantener trabajo independiente en áreas 1, 2 y 3 al mismo tiempo. Los gates de cierre son controles de evidencia y métricas, no una orden de esperar para desarrollar.

@@ -255,7 +255,7 @@ export async function acquireAndTestCC0Corpus(options, dependencies = {}) {
 
   const capturedAt = dependencies.capturedAt ?? new Date().toISOString();
   const languageReports = [];
-  const manifestFiles = [];
+  const manifestLanguages = [];
   let totalRecords = 0;
   let totalRuntimeComplete = 0;
   let totalRuntimePartial = 0;
@@ -276,19 +276,21 @@ export async function acquireAndTestCC0Corpus(options, dependencies = {}) {
         if (!runtime.reconstructed) totalReconstructionFailures++;
       }
 
-      const fileName = "tatoeba-cc0-test-" + language.base + ".jsonl";
-      if (acquired.records.length > 0) {
-        const serialized = acquired.records.map((record) => JSON.stringify(record)).join("\n") + "\n";
-        await writePrivateFile(path.join(outputDirectory, fileName), serialized);
-        manifestFiles.push({
-          languageBase: language.base,
-          fileName,
-          recordCount: acquired.records.length,
-          license: LICENSE,
-          sha256: sha256(serialized),
-          usagePurpose: "runtime-functional-tests-only"
-        });
-      }
+      const recordProvenance = acquired.records.map((record) => ({
+        recordId: record.recordId,
+        sourceSentenceUrl: record.sourceSentenceUrl,
+        languageBase: record.languageBase,
+        sourceLanguageCode: record.sourceLanguageCode,
+        license: record.license,
+        textSha256: record.textSha256
+      }));
+      manifestLanguages.push({
+        languageBase: language.base,
+        recordsAcquired: acquired.records.length,
+        license: LICENSE,
+        recordSetSha256: sha256(JSON.stringify(recordProvenance)),
+        records: recordProvenance
+      });
 
       totalPages += acquired.pages;
       totalRecords += acquired.records.length;
@@ -348,8 +350,9 @@ export async function acquireAndTestCC0Corpus(options, dependencies = {}) {
     productContentPermitted: false,
     redistributionPermitted: false,
     rawTextIncludedInManifest: false,
-    files: manifestFiles,
-    fileCount: manifestFiles.length
+    rawTextWrittenToDisk: false,
+    languages: manifestLanguages,
+    languageCount: manifestLanguages.length
   };
   const report = {
     schemaVersion: "runtime-30-cc0-test-report/1.0.0",
@@ -370,9 +373,11 @@ export async function acquireAndTestCC0Corpus(options, dependencies = {}) {
     modelArtifactsCreated: false,
     productContentCreated: false,
     rawTextPrinted: false,
+    rawTextPersistedToDisk: false,
     rawTextUploadedAsArtifact: false,
     rawTextStoredInRepository: false,
-    runnerOrLocalPrivateDirectoryOnly: true,
+    trainingExecuted: false,
+    runnerOrLocalPrivateDirectoryContainsMetadataOnly: true,
     manifestSha256: sha256(JSON.stringify(manifest, null, 2) + "\n"),
     languages: languageReports
   };

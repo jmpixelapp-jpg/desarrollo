@@ -33,8 +33,13 @@ Completar `resource.json` a partir de `resource.template.json`. La versión 0.2.
 - `creatorReference` igual al `creatorReference` del recurso
 - `declarationReference` interna y no vacía
 - `declaredAt` como timestamp ISO-8601 válido
+- `signature.algorithm=Ed25519`, `signature.keyId` de una clave pública previamente confiada y `signature.valueBase64` con firma de 64 bytes
 
-La declaración es una afirmación del creador, no una autenticación. El preflight la registra como `creator-declared-not-authenticated`. No debe introducir nombres civiles, correos, documentos de identidad ni datos personales innecesarios en el workspace.
+El autor firma localmente una vez cerrados los bytes del archivo:
+```bash
+npm --prefix 2 run sign:original-intake-author -- --resource ./resource.json --documents ./documents.jsonl --private-key ./creator-ed25519-private.pem --key-id CREATOR_KEY_ID --output ./resource.signed.json
+```
+La firma liga los siete campos de declaración al `resourceId`, familia, idioma/tag y SHA-256 exacto del JSONL. La clave privada permanece fuera del repositorio y del workspace. El responsable inscribe por separado la clave pública tras comprobar su asociación con el creador. El preflight registra `signature-verified-by-trusted-key` solo al verificar la firma frente a una clave activa y vigente. Esto acredita integridad y posesión de una clave confiada, no identidad civil ni humanidad del autor. No deben incluirse datos personales innecesarios en el workspace.
 
 **Salida:** declaración estructurada y trazable; aún no hay aprobación humana ni admisión al producto.
 
@@ -65,7 +70,7 @@ npm --prefix 2 run audit:original-intake -- --project-id DATA30-INTAKE-LOCAL --w
 npm --prefix 2 run test
 ```
 
-Para usar `--store-private-intake`, el manifiesto debe incluir `resource.authorshipDeclaration` con los siete campos descritos en el paso 2. El CLI rechaza la persistencia si falta la declaración o indica asistencia de IA; el análisis sin persistencia no exige declarar autoría humana. Las rutas de ejemplo deben existir y el manifiesto debe corresponder al idioma, tag y familia que se reciben.
+Para usar `--store-private-intake`, el manifiesto debe incluir `resource.authorshipDeclaration` con firma Ed25519 válida y vinculada a los bytes exactos. La utilidad de firma necesita `resource.json` con `resourceId`, `family`, `languageTag` y la declaración sin firmar, además del archivo `documents.jsonl` ya terminado. Copia la declaración firmada al manifiesto de recepción. El CLI rechaza la persistencia si falta la firma, si la clave no está confiada o si cambia el JSONL después de firmar; el análisis sin persistencia sigue sin exigir declaración humana. Las rutas de ejemplo deben existir y corresponder al idioma, tag y familia recibidos.
 
 Los nombres de proyecto y salida anteriores son ejemplos locales, no identificadores de validación ya ejecutada. El estado `passed` del preflight solo acredita integridad y mínimos estructurales; no prueba naturalidad, exactitud dialectal, autoría real ni comprensión semántica.
 
@@ -73,7 +78,7 @@ Los nombres de proyecto y salida anteriores son ejemplos locales, no identificad
 
 ### Paso 6 — revisión independiente, firmas y puertas de aceptación
 
-Cada recurso completo necesita dos revisores humanos independientes, evidencia de revisión y adjudicación. Luego, el creador y todos los revisores autorizados firman el payload con Ed25519 mediante claves ya inscritas en el trust store privado. Las firmas verifican posesión de claves, no identidad civil ni competencia nativa.
+Cada recurso completo necesita dos revisores humanos independientes, evidencia de revisión y adjudicación. La firma de autoría del creador se verifica contra `authority/creator-trust-store.json`; las firmas de revisión de los dos revisores autorizados constituyen controles posteriores y separados. La firma del autor comprueba posesión de la clave inscrita y la integridad de su declaración ligada al hash del documento, no identidad civil, humanidad ni competencia nativa.
 
 Solo después de acreditar los requisitos de derechos, privacidad, revisión y firmas puede solicitarse la integración correspondiente. La cobertura técnica 30/97 no es aceptación lingüística gold. `G-DATA-30` y `G-EXTRACT-30` no se elevan por compilar, por pasar fixtures sintéticos ni por completar solo el inventario asistido por IA.
 
@@ -103,3 +108,4 @@ Solo después de acreditar los requisitos de derechos, privacidad, revisión y f
 - [DATA-159 — material externo solo como referencia](DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md)
 - [Matriz de cobertura 30 idiomas / 97 tags](MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [DATA-179 — declaración de autoría humana e intake v2](DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md)
+- [DATA-180 — firma de autoría Ed25519 y trust store](DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)

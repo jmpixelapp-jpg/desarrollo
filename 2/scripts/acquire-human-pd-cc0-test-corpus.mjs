@@ -32,6 +32,33 @@ function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
+function normalizeWikiTitle(value) {
+  return String(value).normalize("NFC").replace(/_/gu, " ").replace(/\\s+/gu, " ").trim();
+}
+
+/**
+ * Reject catalog URLs whose exact MediaWiki title does not match the reviewed title.
+ * A URL to a neighboring page, redirect target, or different title must not be
+ * silently treated as the source that received the rights review.
+ */
+export function assertWikisourcePageUrlMatchesTitle(sourceUrl, pageTitle, label = "source URL") {
+  const url = new URL(sourceUrl);
+  if (url.protocol !== "https:" || !url.hostname.endsWith("wikisource.org") ||
+      !url.pathname.startsWith("/wiki/") || url.search || url.hash) {
+    throw new TypeError(label + " debe ser una URL HTTPS canónica de una página Wikisource sin parámetros ni fragmentos.");
+  }
+  let urlTitle;
+  try {
+    urlTitle = decodeURIComponent(url.pathname.slice("/wiki/".length));
+  } catch {
+    throw new TypeError(label + " contiene una codificación de título inválida.");
+  }
+  if (normalizeWikiTitle(urlTitle) !== normalizeWikiTitle(pageTitle)) {
+    throw new Error(label + " no corresponde al título exacto revisado.");
+  }
+  return true;
+}
+
 function decodeHtmlEntities(value) {
   return value
     .replace(/&nbsp;/giu, " ")
@@ -130,11 +157,17 @@ export function assertExplicitCc0Evidence(evidenceText, requiredPhrases, evidenc
   return true;
 }
 
-async function fetchRenderedSourcePage(sourceUrl, expectedDomain) {
+async function fetchRenderedSourcePage(sourceUrl, expectedDomain, expectedRevisionId) {
   const requested = new URL(sourceUrl);
-  if (requested.protocol !== "https:" || requested.hostname !== expectedDomain) {
-    throw new TypeError("La página renderizada de evidencia debe permanecer en el dominio HTTPS declarado.");
+  if (requested.protocol !== "https:" || requested.hostname !== expectedDomain ||
+      !Number.isSafeInteger(expectedRevisionId) || expectedRevisionId < 1) {
+    throw new TypeError("La página de evidencia debe usar HTTPS, dominio permitido y revisión fija.");
   }
+  const suppliedOldid = requested.searchParams.get("oldid");
+  if (suppliedOldid !== null && suppliedOldid !== String(expectedRevisionId)) {
+    throw new Error("La URL de evidencia declara un oldid distinto de la revisión aprobada.");
+  }
+  requested.searchParams.set("oldid", String(expectedRevisionId));
   const response = await fetch(requested, {
     headers: { "accept": "text/html", "user-agent": USER_AGENT },
     signal: AbortSignal.timeout(30_000)
@@ -143,8 +176,9 @@ async function fetchRenderedSourcePage(sourceUrl, expectedDomain) {
     throw new Error("Wikisource devolvió HTTP " + response.status + " al consultar la ficha renderizada de la obra.");
   }
   const finalUrl = new URL(response.url);
-  if (finalUrl.protocol !== "https:" || finalUrl.hostname !== expectedDomain) {
-    throw new Error("La redirección de la ficha de licencia salió del dominio HTTPS permitido.");
+  if (finalUrl.protocol !== "https:" || finalUrl.hostname !== expectedDomain ||
+      finalUrl.searchParams.get("oldid") !== String(expectedRevisionId)) {
+    throw new Error("La redirección de la ficha de licencia salió del dominio aprobado o perdió la revisión fijada.");
   }
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.byteLength === 0 || bytes.byteLength > MAX_PAGE_HTML_BYTES) {
@@ -160,7 +194,7 @@ async function fetchRenderedSourcePage(sourceUrl, expectedDomain) {
   const lowerContentType = contentType.toLocaleLowerCase("en");
   const htmlMime = lowerContentType.includes("text/html") ||
     lowerContentType.includes("application/xhtml+xml");
-  const hasMarkup = /<(?:!doctype|html|body|div|main|p)\b/iu.test(html);
+  const hasMarkup = /<(?:!doctype|html|body|div|main|p)\\b/iu.test(html);
   if (!htmlMime || !hasMarkup) {
     throw new Error("La respuesta de evidencia no es HTML renderizado verificable (tipo=" +
       contentType.slice(0, 120) + ", bytes=" + bytes.byteLength + ").");
@@ -170,15 +204,20 @@ async function fetchRenderedSourcePage(sourceUrl, expectedDomain) {
     finalUrl: response.url,
     contentType,
     byteLength: bytes.byteLength,
-    retrievedAt: new Date().toISOString()
+    retrievedAt: new Date().toISOString(),
+    revisionId: expectedRevisionId
   });
 }
 
-async function fetchParsedPage(pageTitle, domain) {
+async function fetchParsedPage(pageTitle, domain, expectedRevisionId) {
+  if (!Number.isSafeInteger(expectedRevisionId) || expectedRevisionId < 1) {
+    throw new TypeError("Cada página de origen necesita un revisionId aprobado e inmutable.");
+  }
   const endpoint = new URL("/w/api.php", "https://" + domain);
   endpoint.search = new URLSearchParams({
     action: "parse",
     page: pageTitle,
+    oldid: String(expectedRevisionId),
     prop: "text|wikitext",
     format: "json",
     formatversion: "2"
@@ -193,6 +232,10 @@ async function fetchParsedPage(pageTitle, domain) {
   if (!response.ok) {
     throw new Error("Wikisource devolvió HTTP " + response.status + " para una página de origen.");
   }
+  const finalUrl = new URL(response.url);
+  if (finalUrl.protocol !== "https:" || finalUrl.hostname !== domain) {
+    throw new Error("La respuesta API de Wikisource se redirigió fuera del dominio aprobado.");
+  }
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.byteLength === 0 || bytes.byteLength > MAX_PAGE_HTML_BYTES) {
     throw new Error("La respuesta de Wikisource está vacía o supera el límite de seguridad.");
@@ -204,11 +247,17 @@ async function fetchParsedPage(pageTitle, domain) {
     throw new Error("Wikisource no devolvió JSON UTF-8 válido.");
   }
   if (payload?.error || !payload?.parse || typeof payload.parse.text !== "string") {
-    throw new Error("Wikisource no pudo resolver el título exacto de la obra.");
+    throw new Error("Wikisource no pudo resolver la revisión exacta de la obra.");
+  }
+  if (Number(payload.parse.revid) !== expectedRevisionId) {
+    throw new Error("Wikisource devolvió una revisión diferente de la aprobada.");
+  }
+  if (normalizeWikiTitle(payload.parse.title) !== normalizeWikiTitle(pageTitle)) {
+    throw new Error("Wikisource resolvió un título distinto del declarado en el catálogo.");
   }
   return Object.freeze({
     pageId: payload.parse.pageid,
-    revisionId: payload.parse.revid,
+    revisionId: Number(payload.parse.revid),
     title: payload.parse.title,
     html: payload.parse.text,
     wikitext: typeof payload.parse.wikitext === "string" ? payload.parse.wikitext : "",
@@ -226,8 +275,10 @@ function validateSourceRecord(record) {
       typeof record.parentPageTitle !== "string" ||
       typeof record.contentPageTitle !== "string" ||
       typeof record.baseLanguage !== "string" ||
-      typeof record.languageTag !== "string") {
-    throw new TypeError("El registro de origen no es un candidato CC0 previamente revisado.");
+      typeof record.languageTag !== "string" ||
+      !Number.isSafeInteger(record.expectedParentRevisionId) || record.expectedParentRevisionId < 1 ||
+      !Number.isSafeInteger(record.expectedContentRevisionId) || record.expectedContentRevisionId < 1) {
+    throw new TypeError("El registro de origen necesita metadatos CC0 y revisiones exactas previamente revisadas.");
   }
   const page = new URL(record.sourcePageUrl);
   const work = new URL(record.sourceWorkUrl);
@@ -235,6 +286,8 @@ function validateSourceRecord(record) {
       page.hostname !== work.hostname || !page.hostname.endsWith("wikisource.org")) {
     throw new TypeError("Las páginas de origen deben pertenecer al mismo dominio HTTPS de Wikisource.");
   }
+  assertWikisourcePageUrlMatchesTitle(record.sourcePageUrl, record.parentPageTitle, "sourcePageUrl");
+  assertWikisourcePageUrlMatchesTitle(record.sourceWorkUrl, record.contentPageTitle, "sourceWorkUrl");
   return record;
 }
 
@@ -280,8 +333,12 @@ export async function acquireHumanPdCc0TestSample({
   if (!target) fail("la lengua/variante no pertenece al catálogo vigente de 30/97.");
 
   const parentDomain = new URL(record.sourcePageUrl).hostname;
-  const parent = await fetchParsedPage(record.parentPageTitle, parentDomain);
-  const renderedParent = await fetchRenderedSourcePage(record.sourcePageUrl, parentDomain);
+  const parent = await fetchParsedPage(
+    record.parentPageTitle, parentDomain, record.expectedParentRevisionId
+  );
+  const renderedParent = await fetchRenderedSourcePage(
+    record.sourcePageUrl, parentDomain, record.expectedParentRevisionId
+  );
   const renderedLicenseText = wikisourceHtmlToText(renderedParent.html);
   const parsedLicenseText = wikisourceHtmlToText(parent.html);
   const combinedLicenseEvidence = renderedLicenseText + "\n" + parsedLicenseText + "\n" + parent.wikitext;
@@ -292,7 +349,9 @@ export async function acquireHumanPdCc0TestSample({
     record.evidence.requiredLinks
   );
 
-  const child = await fetchParsedPage(record.contentPageTitle, parentDomain);
+  const child = await fetchParsedPage(
+    record.contentPageTitle, parentDomain, record.expectedContentRevisionId
+  );
   const text = wikisourceHtmlToText(child.html);
   const codePoints = Array.from(text).length;
   const languageScript = record.baseLanguage === "ta" ? /\p{Script=Tamil}/u : null;
@@ -376,8 +435,10 @@ export async function acquireHumanPdCc0TestSample({
       acquisitionTrace: {
         providerPageId: parent.pageId,
         providerRevisionId: parent.revisionId,
+        expectedProviderRevisionId: record.expectedParentRevisionId,
         contentPageId: child.pageId,
         contentRevisionId: child.revisionId,
+        expectedContentRevisionId: record.expectedContentRevisionId,
         retrievedAt: child.retrievedAt,
         extraction: "MediaWiki-action-parse-html-to-UTF8-text-v1",
         licenseEvidencePhrases: record.evidence.requiredPhrases,

@@ -24,7 +24,7 @@ Hallazgos críticos:
 4. Añadir aserciones de política en los puntos de entrada CLI de Tatoeba, CC0, Common Voice, manifiestos/lectores de entrenamiento, UD y Wikisource; importar módulos para pruebas unitarias no ejecuta el bloqueo.
 5. Añadir pruebas de regresión que verifican los alias npm, los workflows, los lanzadores BAT/PowerShell y los puntos de entrada CLI.
 6. Redirigir los alias peligrosos de los paquetes 1 y 2 al hard-stop.
-7. Convertir los tres lanzadores BAT y el lanzador PowerShell heredados en avisos bloqueados que terminan sin ejecutar comandos.
+7. Convertir los cuatro lanzadores BAT y el lanzador PowerShell heredados en avisos bloqueados que terminan sin ejecutar comandos.
 8. Mantener habilitadas auditorías, typecheck, build, pruebas sintéticas, normalización Unicode, runtime y generación de recursos originales propios.
 
 ## Restricciones

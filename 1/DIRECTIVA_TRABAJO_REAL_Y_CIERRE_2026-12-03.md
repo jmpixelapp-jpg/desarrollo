@@ -525,3 +525,9 @@ El entrenador UD ahora usa `foldUnicodeCase` / `UNICODE_CASE_FOLD_DATA_VERSION` 
 Hashes exactos, bytes de corpus, métricas y estado de retención se registran en `docs/UD_WORD_SEGMENTATION_PRIVATE_ACQUISITION.md`, sección DATA-178. Todo el corpus y los perfiles vivieron en `RUNNER_TEMP`, sin artifact, sin Git; el propietario aún debe ejecutar el comando PowerShell para persistir en una carpeta privada local.
 
 No se habilitó consumo en `processLanguageDocument`, ni distribución, ni estado gold. Permanecen pendientes validación lingüística nativa/gold, persistencia local y cobertura real de todas las 97 variantes.
+
+## DATA-179 — revalidación live Tatoeba 30 idiomas sobre Unicode 18.0.0 — 2026-12-04
+
+Se activa una nueva ejecución del paso live existente `[live-private-external-training-data-4000]` sobre el estado actual de `main`. El objetivo es adquirir hasta 4.000 registros por cada uno de los 30 idiomas, auditar licencia/procedencia/duplicados y hashes, preparar el perfil privado con el normalizador Unicode propio actualizado, reservar el 20 % para evaluación holdout y ejecutar la auditoría del runtime con muestras reales de los 30 idiomas. El paso está limitado a almacenamiento temporal del runner y no publica corpus ni modelos.
+
+**Estado al crear esta directiva:** ejecución solicitada; no declarar adquisición, entrenamiento ni auditoría aprobados hasta comprobar el resultado y los hashes de salida. Cualquier hueco de cobertura y la diferencia entre muestras técnicas y aprobación gold deben conservarse en el informe final.

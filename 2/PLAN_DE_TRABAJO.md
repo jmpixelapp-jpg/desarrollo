@@ -1,3 +1,14 @@
+# DATA-154.2 — corrección de licencia CC con deed localizado (4 de diciembre de 2026)
+
+**Diagnóstico confirmado:** MediaWiki devuelve URLs de licencia como `/licenses/by-sa/4.0/deed.en`, `/deed.es` o `/deed.zh`; la regla anterior rechazaba esos sufijos aunque la licencia base fuera CC BY-SA 4.0.
+
+- Normalizador ahora reconoce únicamente sufijos terminales de deed de idioma sobre una ruta CC exacta admitida.
+- Se conserva la URL exacta declarada por la API y se registra también la URL canónica; atribución/licencia original permanecen trazables.
+- Regresión para cuatro locales y rechazo de dominios no autorizados.
+- La descarga real previa terminó con 0 páginas admitidas; la corrección necesita nueva CI para medir resultados. No contar filas del manifiesto como corpus.
+- Las pausas globales/reintentos 429/503 permanecen activos. No hay efecto en DATA-30, entrenamiento o runtime.
+
+---
 # DATA-154.1 — diagnóstico de metadatos y control de frecuencia Wikisource (4 de diciembre de 2026)
 
 **Estado:** corrección de código y regresiones añadidas en PR #322; CI de nueva revisión pendiente.

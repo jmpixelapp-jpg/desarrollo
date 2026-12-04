@@ -86,8 +86,8 @@ test("audita el runtime público con muestras de 30 idiomas sin emitir texto de 
     [...RUNTIME_EXTERNAL_CORPUS_AUDIT_DICTIONARY_LANGUAGES]
   );
   assert.deepEqual(
-    result.languages.filter(item => item.wordPartial > 0).map(item => item.languageBase),
-    [...RUNTIME_EXTERNAL_CORPUS_AUDIT_DICTIONARY_LANGUAGES]
+    result.languages.filter(item => item.wordPartial > 0).map(item => item.languageBase).sort(),
+    [...RUNTIME_EXTERNAL_CORPUS_AUDIT_DICTIONARY_LANGUAGES].sort()
   );
   assert.equal(result.totals.rejectedDocuments, 0);
   assert.equal(result.totals.reconstructionFailures, 0);

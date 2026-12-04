@@ -212,6 +212,13 @@ export function createHumanAcquisitionQueue(auditReport) {
       signaturePendingPercent: percent(items.reduce((sum, item) => sum + item.pendingSignatureFamilyCount, 0), items.length * 2)
     });
   });
+  for (const family of FAMILIES) Object.freeze(byFamily[family]);
+  Object.freeze(byFamily);
+  Object.freeze(byStatus);
+  Object.freeze(rows);
+  Object.freeze(tagProgress);
+  Object.freeze(languageProgress);
+
   const missing = rows.filter(row => row.status === "not-received");
   return Object.freeze({
     schemaVersion: "1.1.0",

@@ -1611,3 +1611,11 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - La validación conserva el cotejo exacto con snapshot, documento, proyecto y revisión.
 - Se añadieron regresiones para cortes en el inicio y el final del fragmento (emoji fuera del BMP).
 - **Validación:** implementación y prueba publicadas; CI pendiente. No se normaliza ni modifica el texto fuente.
+
+
+### CI de la segunda pasada de trazas y validación Unicode
+
+- Área 3 aislada: **SUCCESS**, workflow [47257342076](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257342076), type-check, build y suite **2575/2575**, 0 fallos.
+- La prueba de offsets UTF-16 se corrigió para construir unidades sustitutas aisladas reales con `String.fromCharCode`; la primera ejecución había detectado un fixture con escapes literales, no un fallo del validador.
+- La extracción indexada de evidencias de ciclo y la caché de conjuntos por entidad quedaron cubiertas en la suite aprobada.
+- Integración Área 2→3 [47257342194](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257342194) y transversal 1→2→3 [47257342022](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257342022): en cola/pendientes; no se declaran aprobadas.

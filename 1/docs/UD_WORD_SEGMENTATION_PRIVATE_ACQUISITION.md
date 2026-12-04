@@ -1,3 +1,5 @@
+> **HISTÓRICO / NO EJECUTAR:** este protocolo documenta una adquisición externa anterior con Universal Dependencies CC BY-SA. La regla vigente del propietario permite consultar esos materiales solo como referencia lícita para desarrollo independiente; no autoriza copiar, descargar/importar, entrenar, generar perfiles a partir de ellos ni integrar derivados. No usar el marcador `[live-ud-word-segmentation]` ni reactivar el procedimiento. Fuente vigente: [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
 # Adquisición privada de límites de palabra UD — 2026-12-03
 
 ## Propósito

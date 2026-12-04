@@ -1777,3 +1777,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Contrato:** `docs/PROCEDENCIA_FUSION_CONTEXTO_PRONOMINAL.md`.
 
 - La primera ejecución de CI (#47298148443) detectó un error de inferencia TypeScript en el mapa de continuidad; se corrigió tipando explícitamente el mapa en el commit `491cec1519fc57420919e0a1541346548bbd46ee`. La validación del commit correctivo queda pendiente de workflow.
+
+## 2026-12-04 — índice de vínculos causales por acontecimiento
+
+- **Problema:** el puente evento-consecuencia recorría todas las aristas dos veces por cada evento para separar vínculos entrantes y salientes (O(E × C)).
+- **Cambio:** dos mapas por eventId, origen y destino; cada arista se indexa una vez en cada dirección. La construcción total pasa a O(E + C), más ordenaciones locales de impactos.
+- **Prueba:** grafo sintético con 1.200 acontecimientos y 1.199 vínculos; valida grados entrantes y salientes en varios nodos.
+- **Semántica:** correlación permanece distinta de causalidad; anotaciones ambiguas se preservan; no se deduce causalidad del orden temporal.
+- **CI:** workflow #47298579891 en curso.
+- **Diseño:** `docs/INDICE_VINCULOS_CAUSALES_POR_EVENTO.md`.

@@ -13,6 +13,13 @@ test("external corpus operations are hard-gated in package scripts", async () =>
     "prepare:external-training-data", "train:character-ngram-profiles",
     "prepare:and-train:external-profiles", "import:common-voice-batch",
     "prepare:ud-word-segmentation-profiles", "import:common-voice-archive",
+    "audit:tatoeba", "audit:external-corpus-quality", "audit:common-voice",
+    "audit:runtime-external-corpus", "template:common-voice-manifest",
+    "verify:tatoeba-intake", "verify:tatoeba-regression", "verify:common-voice-import",
+    "verify:external-training-manifest", "verify:external-training-reader",
+    "verify:ud-word-segmentation-profiles", "verify:common-voice-archive",
+    "verify:common-voice-archive-and-import", "verify:common-voice-archive-batch",
+    "verify:common-voice-mdc-download",
     "acquire:test-corpus:cc0", "train:authorized-external-corpus",
     "import:common-voice-archives", "download:import:common-voice"
   ];
@@ -22,7 +29,8 @@ test("external corpus operations are hard-gated in package scripts", async () =>
   for (const name of [
     "prepare:external-training-corpus", "train:external-language-profiles",
     "download:tatoeba-cc0-training", "prepare:common-voice-30",
-    "prepare:wikisource-training-corpus"
+    "prepare:wikisource-training-corpus", "audit:external-training-coverage",
+    "audit:cross-source-owned-overlap"
   ]) {
     assert.match(area2.scripts[name], /external-corpus-policy-block\.mjs/u, name);
   }
@@ -52,6 +60,23 @@ test("legacy Windows launchers stop without invoking npm or node", async () => {
     const launcher = await read(path);
     assert.match(launcher, /exit \/b 9/u);
     assert.doesNotMatch(launcher, /npm |node /iu);
+  }
+});
+
+
+test("legacy corpus audit and manifest commands hard-stop at function boundaries", async () => {
+  const paths = [
+    "../scripts/audit-tatoeba-corpus.mjs",
+    "../scripts/audit-common-voice-corpus.mjs",
+    "../scripts/audit-external-corpus-quality.mjs",
+    "../scripts/audit-runtime-on-external-corpus.mjs",
+    "../scripts/create-common-voice-batch-manifest.mjs",
+    "../../2/scripts/audit-external-training-coverage.mjs",
+    "../../2/scripts/audit-cross-source-owned-overlap.mjs"
+  ];
+  for (const path of paths) {
+    const source = await read(path);
+    assert.match(source, /assertExternalCorpusOperationDisabled/u, path);
   }
 });
 

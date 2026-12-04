@@ -201,11 +201,18 @@ function classifyObservationWarning(warning) {
   return "other-layer-warning";
 }
 
+const SCRIPT_COUNT_KEYS = Object.freeze([
+  "latin", "greek", "cyrillic", "han", "hiragana", "katakana", "hangul",
+  "arabic", "hebrew", "devanagari", "bengali", "thai", "tamil",
+  "common", "inherited", "other"
+]);
+
 function createLanguageAccumulator(language) {
   return {
     baseLanguage: language, documentCount: 0, literaryDocumentCount: 0,
     dialogueDocumentCount: 0, completeDocumentCount: 0, partialDocumentCount: 0,
     processedTextUnits: 0, codePoints: 0,
+    scriptCodePointCounts: Object.fromEntries(SCRIPT_COUNT_KEYS.map(key => [key, 0])),
     languageFitStatusCounts: { consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, partial: 0 }
   };
 }
@@ -303,6 +310,13 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
     }
     language.processedTextUnits += observation.processedTextUnits;
     language.codePoints += observation.counts.codePoints;
+    for (const key of SCRIPT_COUNT_KEYS) {
+      const count = observation.counts.scripts[key] ?? 0;
+      if (!Number.isSafeInteger(count) || count < 0) {
+        throw new Error("El observador devolvió un conteo de escritura inválido.");
+      }
+      language.scriptCodePointCounts[key] += count;
+    }
     language.languageFitStatusCounts[observation.languageFit.status] += 1;
     totalTextUnits += observation.processedTextUnits;
     totalCodePoints += observation.counts.codePoints;
@@ -320,7 +334,11 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
     totalOmissions += observation.omissions.length;
   }
 
-  const languageProgress = [...languages.values()];
+  const languageProgress = [...languages.values()].map(item => Object.freeze({
+    ...item,
+    scriptCodePointCounts: Object.freeze({ ...item.scriptCodePointCounts }),
+    languageFitStatusCounts: Object.freeze({ ...item.languageFitStatusCounts })
+  }));
   const tagProgress = [...tags.values()];
   const representedLanguages = languageProgress.filter(item => item.documentCount > 0).length;
   const representedTags = tagProgress.filter(item => item.documentCount > 0).length;
@@ -354,6 +372,7 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
       Object.entries(warningLayerCounts).sort(([a], [b]) => a.localeCompare(b))
     )),
     warningLayerPolicy: "per-observation-layer-counts-no-warning-text",
+    scriptCountPolicy: "per-codepoint-script-counts-no-source-text",
     omissionCount: totalOmissions,
     totalPrivateBytes: totalBytes,
     byFamily,

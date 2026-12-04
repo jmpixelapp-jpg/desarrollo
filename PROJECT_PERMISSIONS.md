@@ -1,3 +1,15 @@
+## CORRECCIÓN VIGENTE DEL PROPIETARIO — REFERENCIA Y DESARROLLO INDEPENDIENTE (2026-12-04)
+
+Esta instrucción **sustituye y revoca cualquier autorización anterior más amplia** que pudiera interpretarse como permiso para incorporar material de terceros al producto o entrenar modelos con él.
+
+El propietario permite consultar material de terceros, incluido material protegido por derechos de autor, **únicamente como referencia lícita para estudiar y desarrollar de manera independiente recursos y contenido originales del proyecto**. No se autoriza copiar, reproducir, traducir, adaptar, redistribuir, publicar ni incluir obras, corpus, diccionarios, traducciones, transcripciones, anotaciones, modelos/pesos o recursos derivados de terceros en el producto, sus paquetes o sus datasets. Tampoco se autoriza utilizarlos para entrenar o ajustar modelos del proyecto. Esta autorización no sustituye permisos de titulares ni excepciones legales aplicables.
+
+Se pueden estudiar características generales no protegibles (patrones lingüísticos, reglas, estructuras gramaticales, frecuencias agregadas y técnicas) e implementarlas con código propio y contenido redactado desde cero, sin reproducir expresión protegida ni conjuntos sustanciales de las fuentes. Una paráfrasis, traducción, embedding o transformación no elimina automáticamente derechos de autor. Mantener procedencia y notas de auditoría.
+
+**CC0 y dominio público verificado:** no quedan automáticamente autorizados para incorporación o entrenamiento; requieren aprobación específica documentada para el recurso y la operación concreta. Código, bibliotecas, runtimes y servicios de terceros conservan sus licencias propias. No volver a pedir autorización general para consulta lícita como referencia y desarrollo independiente; sí bloquear cualquier incorporación/entrenamiento que no tenga aprobación específica documentada.
+
+---
+
 # Autorización permanente del propietario: corpus lingüístico externo
 
 **ID de decisión:** OWNER-AUTH-EXT-CORPUS-2026-12-02  
@@ -164,3 +176,8 @@ El lanzador `1/ENTRENAR_30_IDIOMAS.bat` permite definir `MOTOR_LITERARIO_REUSE_T
 
 
 **Límite del proveedor:** la documentación oficial de Mozilla Data Collective indica un límite predeterminado de siete descargas de datasets por organización y día, con reinicio a medianoche UTC. El descargador se detiene al primer HTTP 429, conserva el SHA-256/tamaño/ID de los paquetes ya descargados y aplaza los paquetes restantes. Después del reinicio, vuelve a ejecutarse con `--reuse-existing`: reutiliza solo archivos con recibo previo y hash coincidente, y descarga únicamente los paquetes faltantes. No se intentan eludir las cuotas del proveedor.
+
+
+## Prevalencia de la corrección del 2026-12-04
+
+Las secciones históricas que describen entrenamiento, adaptación o incorporación de recursos externos deben leerse como antecedentes revocados en todo lo que contradigan la corrección vigente al inicio de este documento. El permiso actual es solo referencia lícita y desarrollo independiente; no autoriza copiar, integrar o entrenar con material de terceros. CC0/dominio público también requieren aprobación específica documentada antes de incorporación o entrenamiento.

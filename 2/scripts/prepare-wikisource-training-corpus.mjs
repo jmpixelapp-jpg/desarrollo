@@ -285,7 +285,7 @@ export async function prepareWikisourceTrainingCorpus({
     });
     assertResponseOrigin(htmlResponse, origin, "HTML Wikisource");
     const htmlContentType = htmlResponse.headers?.get?.("content-type") ?? "";
-    if (!/^text\\/html(?:\\s*;|$)|^application\\/xhtml\\+xml(?:\\s*;|$)/iu.test(htmlContentType)) {
+    if (!/^text\/html(?:\s*;|$)|^application\/xhtml\+xml(?:\s*;|$)/iu.test(htmlContentType)) {
       fail("la API no devolvió una representación HTML en la entrada " + (index + 1) + ".");
     }
     const html = await readResponseText(htmlResponse, MAX_HTML_BYTES, "HTML Wikisource");

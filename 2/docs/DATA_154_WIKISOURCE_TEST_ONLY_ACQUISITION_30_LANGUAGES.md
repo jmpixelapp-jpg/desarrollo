@@ -58,6 +58,17 @@ node --test 2/tests/wikisource-test-corpus.test.mjs
 
 El workflow `.github/workflows/area2-wikisource-test-acquisition.yml` realiza el mismo recorrido en GitHub Actions, ejecuta la suite de Área 2 y publica solo el informe agregado durante 30 días. El texto preparado permanece en el runner privado y no se incluye en el artefacto.
 
+## DATA-154.2 — URL de licencia Creative Commons localizada
+
+La ejecución real mostró que MediaWiki informa licencias con URLs de deed localizado (por ejemplo `https://creativecommons.org/licenses/by-sa/4.0/deed.en`, `deed.es` o `deed.zh`). La licencia era válida; el parser anterior solo reconocía la ruta base y la rechazaba por exceso de restricción.
+
+Corrección aplicada:
+- El normalizador elimina únicamente el sufijo terminal `/deed` o `/deed.<locale>` cuando el resto de la ruta coincide exactamente con una licencia CC0/CC BY/CC BY-SA admitida.
+- El JSONL privado conserva ambos campos: `transcriptionLicenseUrl` (URL canónica) y `transcriptionLicenseDeclaredUrl` (URL exacta devuelta por MediaWiki). Se conserva también el título original.
+- Se añadieron regresiones para `deed.en`, `deed.es`, `deed.zh` y `deed.pt-br`; las URL de otro dominio siguen rechazadas.
+- No se admite una licencia desconocida ni se cambia la regla de derechos de la obra subyacente. La revisión independiente sigue pendiente.
+
+El siguiente workflow debe verificar adquisición real y observador; los tests unitarios por sí solos no cuentan como páginas obtenidas.
 ## DATA-154.1 — diagnóstico MediaWiki y política de peticiones
 
 La primera ejecución real de CI confirmó que el build y las pruebas pasaron, pero no admitió páginas: la validación agrupada no identificaba qué campo de los metadatos no coincidía y Wikimedia empezó a responder HTTP 429. Esta corrección añade:

@@ -233,6 +233,34 @@ test("rechaza hashes inválidos, textos vacíos e IDs documentales duplicados", 
   ])), /documentIds duplicados/);
 });
 
+test("rechaza fechas UTC imposibles que Date.parse normalizaría", () => {
+  for (const reviewedAt of [
+    "2026-02-31T12:00:00.000Z",
+    "2026-04-31T12:00:00Z",
+    "2026-13-01T12:00:00.000Z"
+  ]) {
+    assert.throws(() => observeSourceAcquisitionBatch(batch([
+      makeDocument("de", "de-DE", "doc-invalid-date-" + reviewedAt, "Ein Originaltext.", {
+        evidence: { reviewedAt }
+      })
+    ])), /fecha y hora UTC reales/u);
+  }
+});
+
+test("acepta precisión UTC ISO válida con y sin fracción de segundo", () => {
+  for (const reviewedAt of [
+    "2026-12-01T12:00:00Z",
+    "2026-12-01T12:00:00.1Z",
+    "2026-12-01T12:00:00.123Z"
+  ]) {
+    assert.doesNotThrow(() => observeSourceAcquisitionBatch(batch([
+      makeDocument("de", "de-DE", "doc-valid-date-" + reviewedAt, "Ein Originaltext.", {
+        evidence: { reviewedAt }
+      })
+    ])));
+  }
+});
+
 test("propaga límites de extracción por familia, documento y variante", () => {
   const doc = makeDocument("en", "en-US", "doc-partial", "1 and 2");
   const result = observeSourceAcquisitionBatch(batch([doc]), { maxNumericCandidates: 1 });

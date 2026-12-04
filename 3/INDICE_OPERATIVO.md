@@ -48,8 +48,10 @@ Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../A
 - `src/multilingual-morphosyntax-candidate-analysis.ts`: 120 borradores morfosintácticos.
 - `src/multilingual-pragmatic-figurative-candidate-analysis.ts`: 240 borradores de actos de habla, registro y figuras; patrones trasladables a otros textos.
 - `src/multilingual-contextual-lexical-sense-analysis.ts`: 180 sentidos contextuales y 60 ejemplos polisémicos, con desambiguación candidata y abstención.
-- `tests/integration/runtime-30-contextual-lexical-senses.integration.test.mjs`: 90 ejemplos enlazados con RUNTIME-30; workflow en curso al corte.
-- CI Área 3 SHA `aba93e13`: 2.686/2.686 PASS.
+- `src/multilingual-lexical-relation-candidate-analysis.ts`: 60 pares de sinonimia aproximada y 60 de antonimia/conversión; ambos miembros deben aparecer antes de emitir un candidato.
+- `tests/integration/runtime-30-lexical-relations.integration.test.mjs`: 120 pares semánticos por RUNTIME-30.
+- `tests/integration/runtime-30-contextual-lexical-senses.integration.test.mjs`: 90 ejemplos léxicos/polisémicos más 120 pares semánticos en los tests de integración RUNTIME-30; los workflows más recientes se cancelaron por commits simultáneos y aún requieren un run completo.
+- CI Área 3 SHA `d83054e9`: **2.694/2.694 PASS** (type-check y build incluidos).
 - Aceptación 0/30 idiomas y 0/97 variantes; no hay inventario idiomático revisado ni validación humana completada.
 
 Documento rector: [DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md](DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md).

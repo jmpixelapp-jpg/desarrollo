@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 /**
  * Verified streaming reader for metadata-only external training manifests.
  *

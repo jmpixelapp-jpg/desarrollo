@@ -203,7 +203,7 @@
       "baseLanguage": "ur",
       "languageTag": "ur",
       "status": "pending-source-verification",
-      "reason": "The located Urdu text page is a modern volunteer-compiled preface/selection; find a clearly dated historic edition before staging the poems."
+      "reason": "A page-by-page Urdu transcription of a section of Ab-i hayat is linked to a specific Lucknow/Ihsan Book Depot 1900 scan (Internet Archive/Toronto), but the transcription site's reuse licence is not stated. The work was first published 1880 and the common 1907 reprint derives from the revised 1883 edition; keep pending until the exact digitized source edition and transcription licence are independently established."
     },
     {
       "baseLanguage": "tr",
@@ -243,7 +243,7 @@
       "baseLanguage": "fa",
       "languageTag": "fa",
       "status": "pending-source-verification",
-      "reason": "The located Bostan transcription cites a 1937 edition with a reserved-rights notice; do not download it until an older edition and its transcription licence are verified."
+      "reason": "An alternative Persian public-domain-marked scan was located: The Gulistan of Shaik Saday (Calcutta, 1861, Wellcome Collection), but it is a 592-page bilingual Persian/English scan and needs a separate PDF workflow, title-page/rights review for the English translation layer, Persian extraction validation and transcription/licence checks. Keep pending in the HTML importer."
     },
     {
       "baseLanguage": "id",

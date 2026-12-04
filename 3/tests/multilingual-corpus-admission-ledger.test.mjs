@@ -106,3 +106,31 @@ test("contrasta el hash final con un anclaje externo independiente", async t => 
   assert.equal(invalid.anchorStatus, "anchor-mismatch");
   assert.equal(invalid.activeAdmissionCount, 0);
 });
+
+ 
+test("rechaza fechas UTC imposibles aunque Date.parse las normalice", async t => {
+  const invalidTime = "2026-02-30T14:00:00Z";
+  const row = admission();
+  row.occurredAt = invalidTime;
+  row.payload.authorizedAt = invalidTime;
+  row.eventHash = computeAdmissionLedgerEventHash(row);
+  const report = await audit(t, [row]);
+  assert.equal(report.status, "ledger-invalid");
+  assert.ok(report.findings.some(x => x.code === "valid-utc-timestamp-required"));
+});
+
+test("acepta precisión UTC fraccionaria real y rechaza horas fuera de rango", async t => {
+  const valid = admission();
+  valid.occurredAt = "2026-12-01T14:00:00.12Z";
+  valid.payload.authorizedAt = valid.occurredAt;
+  valid.eventHash = computeAdmissionLedgerEventHash(valid);
+  const accepted = await audit(t, [valid]);
+  assert.equal(accepted.status, "ledger-chain-valid");
+  const invalid = admission();
+  invalid.occurredAt = "2026-12-01T25:00:00Z";
+  invalid.payload.authorizedAt = invalid.occurredAt;
+  invalid.eventHash = computeAdmissionLedgerEventHash(invalid);
+  const rejected = await audit(t, [invalid]);
+  assert.equal(rejected.status, "ledger-invalid");
+  assert.ok(rejected.findings.some(x => x.code === "valid-utc-timestamp-required"));
+});

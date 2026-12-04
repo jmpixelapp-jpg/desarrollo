@@ -278,7 +278,7 @@ function requireSha256(value: unknown, label: string): string {
 
 function requireUtcDate(value: unknown, label: string): string {
   const date = requireString(value, label, 40);
-  const match = /^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2})(?:\\.(\\d{1,3}))?Z$/u.exec(date);
+  const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?Z$/u.exec(date);
   if (!match) {
     throw new TypeError(label + " debe ser una fecha ISO 8601 UTC terminada en Z.");
   }

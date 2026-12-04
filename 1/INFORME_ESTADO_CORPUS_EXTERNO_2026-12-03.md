@@ -188,8 +188,8 @@ El workflow [47261480137](https://github.com/jmpixelapp-jpg/desarrollo/actions/r
 **Cifras verificadas en el log:**
 - 30/30 idiomas pasaron por la etapa de adquisición; 0 errores de adquisición y 0 registros descartados por el filtro en el resumen por idioma.
 - 29.574 registros aceptados en total: 1.000 en 29 idiomas y 574 en Tamil (`ta`).
-- Se observaron 29 grupos de progreso de entrenamiento, cada uno con 1.000 registros; Tamil no alcanzó la cuota configurada y no aparece entre los perfiles entrenados.
-- Resultado correcto con brecha: **29/30 perfiles entrenados**; no declarar entrenamiento completo 30/30.
+- Se observaron 29 eventos de progreso de entrenamiento, cada uno al alcanzar múltiplos globales de 1.000 registros. El callback solo emite eventos en esos múltiplos; por eso los 574 registros finales de Tamil no generan un evento propio.
+- **Corrección de evidencia:** esos 29 eventos no prueban que se hayan entrenado solo 29 idiomas. El entrenador incorpora cada registro recibido en `recordsByLanguage` y no aplica un umbral mínimo de 1.000; por tanto, los 574 registros de Tamil son elegibles para un perfil. La ejecución anterior no imprimió el mapa final `recordsByLanguage` ni `languagesTrained`; se retira la afirmación no sustentada de 29/30 y queda pendiente una lectura explícita del resultado de entrenamiento.
 - El flujo utilizó CC0 1.0 y CC BY 2.0 FR; los registros CC BY conservan autor/colaborador, URL de oración, URL de licencia y texto de atribución.
 - Tipo de recurso: perfil estadístico hash-only de n-gramas de caracteres. No es un LLM ni demuestra comprensión semántica, gramática completa o segmentación gold.
 

@@ -105,6 +105,22 @@ test("une dos canales por superficie y marca los candidatos que coinciden", () =
     trainDocuments: 5, trainOccurrences: 10, holdoutDocuments: 3, holdoutOccurrences: 4
   });
   assert.equal(queue.summary.crossChannelOverlaps, 2);
+
+  const zh = queue.languages.find(item => item.language === "zh").candidates;
+  assert.equal(zh[0].surface, "圖書館");
+  assert.equal(zh[0].reviewOrder, 1);
+  assert.equal(zh[0].reviewPriority, "cross-channel-corroboration");
+  assert.deepEqual(zh[0].reviewEvidence, {
+    supportingChannelCount: 2,
+    minimumTrainDocuments: 4,
+    minimumHoldoutDocuments: 2,
+    minimumTrainOccurrences: 8,
+    minimumHoldoutOccurrences: 3
+  });
+  assert.equal(zh[1].surface, "保存");
+  assert.equal(zh[1].reviewPriority, "single-channel-evidence");
+  assert.equal(zh[1].reviewOrder, 2);
+  assert.equal(queue.policy.automaticLexiconInsertion, false);
 });
 
 test("mantiene la cola de revisión separada por tag regional y no mezcla evidencia entre variantes", () => {

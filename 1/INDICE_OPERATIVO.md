@@ -1,3 +1,12 @@
+## Permiso permanente del propietario: corpus externo para entrenamiento y pruebas
+
+- [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md): autorización global OWNER-AUTH-EXT-CORPUS-2026-12-02. Incluye adquisición, preparación, entrenamiento, evaluación y pruebas; no autoriza código fuente de terceros.
+- [AGENTS.md](../AGENTS.md): instrucciones obligatorias para agentes; no reducir el permiso general a pruebas.
+- [EXTERNAL_TEST_CORPUS_POLICY.md](docs/EXTERNAL_TEST_CORPUS_POLICY.md): alcance estrecho del adaptador CC0 de pruebas y distinción frente al permiso global.
+- [ENTRENAR_30_IDIOMAS.bat](ENTRENAR_30_IDIOMAS.bat): adquisición/auditoría/entrenamiento privado Tatoeba CC0 + CC BY con atribución.
+- [ADQUIRIR_30_IDIOMAS.bat](ADQUIRIR_30_IDIOMAS.bat): solo pruebas CC0 en memoria; no es el lanzador de entrenamiento.
+- [Informe de corpus externo](INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md): estado real, brechas y resultados de workflow.
+
 ## Política de corpus externo para pruebas RUNTIME-30
 
 - [EXTERNAL_TEST_CORPUS_POLICY.md](docs/EXTERNAL_TEST_CORPUS_POLICY.md): licencias admitidas, límites de uso, privacidad, ejecución real CC0 y criterios de aceptación.

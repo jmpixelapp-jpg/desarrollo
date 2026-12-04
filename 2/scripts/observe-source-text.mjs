@@ -218,6 +218,28 @@ function summarizeObservation(observation) {
       status: punctuation.status,
       markCount: punctuation.markCount,
       unprocessedRange: punctuation.unprocessedRange
+    }),
+    rtlOrthographicMarks: Object.freeze({
+      status: observation.rtlOrthographicMarks.status,
+      version: observation.rtlOrthographicMarks.version,
+      processedTextUnits: observation.rtlOrthographicMarks.processedTextUnits,
+      markCount: observation.rtlOrthographicMarks.markCount,
+      clusterCount: observation.rtlOrthographicMarks.clusterCount,
+      attachedMarkCount: observation.rtlOrthographicMarks.attachedMarkCount,
+      unattachedMarkCount: observation.rtlOrthographicMarks.unattachedMarkCount,
+      familyCounts: observation.rtlOrthographicMarks.familyCounts,
+      unprocessedRange: observation.rtlOrthographicMarks.unprocessedRange
+    }),
+    indicOrthographicMarks: Object.freeze({
+      status: observation.indicOrthographicMarks.status,
+      version: observation.indicOrthographicMarks.version,
+      processedTextUnits: observation.indicOrthographicMarks.processedTextUnits,
+      markCount: observation.indicOrthographicMarks.markCount,
+      clusterCount: observation.indicOrthographicMarks.clusterCount,
+      attachedMarkCount: observation.indicOrthographicMarks.attachedMarkCount,
+      unattachedMarkCount: observation.indicOrthographicMarks.unattachedMarkCount,
+      familyCounts: observation.indicOrthographicMarks.familyCounts,
+      unprocessedRange: observation.indicOrthographicMarks.unprocessedRange
     })
   });
 }

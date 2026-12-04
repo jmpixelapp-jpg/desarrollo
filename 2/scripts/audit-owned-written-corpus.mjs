@@ -27,6 +27,17 @@ const PROVENANCE = Object.freeze({
   productIntakeEligible: false
 });
 const DIRECTIONS = new Set(["ltr", "rtl", "mixed", "neutral", "partially-determined", "unclassified"]);
+const RTL_MARK_FAMILIES = Object.freeze([
+  "arabic-vocalization-candidate", "arabic-letter-modifier-candidate",
+  "arabic-phonetic-mark-candidate", "arabic-quranic-annotation-candidate",
+  "hebrew-vocalization-candidate", "hebrew-cantillation-candidate",
+  "hebrew-consonantal-point-candidate", "hebrew-other-mark-candidate"
+]);
+const INDIC_MARK_FAMILIES = Object.freeze([
+  "indic-vowel-sign-candidate", "indic-virama-linker-candidate",
+  "indic-nasalization-candidate", "indic-visarga-candidate",
+  "indic-nukta-modifier-candidate", "indic-vocalic-or-accent-mark-candidate"
+]);
 
 function fail(message) {
   throw new Error("Auditor global de escritos originales: " + message);
@@ -142,12 +153,52 @@ function emptyOrthographicEvidenceMetric() {
   };
 }
 
+function emptyOrthographicMarkMetric(families) {
+  return {
+    byStatus: { complete: 0, partial: 0, notApplicable: 0, unavailable: 0 },
+    markCount: 0,
+    clusterCount: 0,
+    attachedMarkCount: 0,
+    unattachedMarkCount: 0,
+    familyCounts: Object.fromEntries(families.map(name => [name, 0]))
+  };
+}
+
+function addOrthographicMarkMetrics(metric, signals, property, families) {
+  const counters = metric[property];
+  const layer = signals?.[property];
+  if (!layer || typeof layer !== "object" ||
+      !["complete", "partial", "not-applicable"].includes(layer.status)) {
+    counters.byStatus.unavailable += 1;
+    return;
+  }
+  const numericFields = ["markCount", "clusterCount", "attachedMarkCount", "unattachedMarkCount"];
+  if (numericFields.some(key => !Number.isSafeInteger(layer[key]) || layer[key] < 0) ||
+      !layer.familyCounts || typeof layer.familyCounts !== "object" ||
+      families.some(key => !Number.isSafeInteger(layer.familyCounts[key]) || layer.familyCounts[key] < 0)) {
+    counters.byStatus.unavailable += 1;
+    return;
+  }
+  if (layer.status === "not-applicable" &&
+      (layer.markCount !== 0 || layer.clusterCount !== 0 || layer.attachedMarkCount !== 0 ||
+       layer.unattachedMarkCount !== 0 || families.some(key => layer.familyCounts[key] !== 0))) {
+    counters.byStatus.unavailable += 1;
+    return;
+  }
+  const statusKey = layer.status === "not-applicable" ? "notApplicable" : layer.status;
+  counters.byStatus[statusKey] += 1;
+  for (const key of numericFields) counters[key] += layer[key];
+  for (const family of families) counters.familyCounts[family] += layer.familyCounts[family];
+}
+
 function emptyLanguageMetric(language) {
   return {
     language, documents: 0, completeDocuments: 0, partialDocuments: 0,
     codePoints: 0, graphemes: 0, textUnits: 0, unresolvedGraphemes: 0,
     scriptMismatches: 0, directionMismatches: 0,
-    orthographicEvidence: emptyOrthographicEvidenceMetric()
+    orthographicEvidence: emptyOrthographicEvidenceMetric(),
+    rtlOrthographicMarks: emptyOrthographicMarkMetric(RTL_MARK_FAMILIES),
+    indicOrthographicMarks: emptyOrthographicMarkMetric(INDIC_MARK_FAMILIES)
   };
 }
 
@@ -157,6 +208,8 @@ function emptyTagMetric(tag) {
     codePoints: 0, graphemes: 0, textUnits: 0, unresolvedGraphemes: 0,
     scriptMismatches: 0, directionMismatches: 0,
     orthographicEvidence: emptyOrthographicEvidenceMetric(),
+    rtlOrthographicMarks: emptyOrthographicMarkMetric(RTL_MARK_FAMILIES),
+    indicOrthographicMarks: emptyOrthographicMarkMetric(INDIC_MARK_FAMILIES),
     variantRuleCoverage: {
       projectAuthoredScriptSpecificRules: 0,
       baseLanguageRulesOnly: 0,
@@ -256,6 +309,10 @@ export async function auditOwnedWrittenCorpus({
   let graphemes = 0;
   let textUnits = 0;
   let unresolvedGraphemes = 0;
+  const orthographicMarkTotals = {
+    rtlOrthographicMarks: emptyOrthographicMarkMetric(RTL_MARK_FAMILIES),
+    indicOrthographicMarks: emptyOrthographicMarkMetric(INDIC_MARK_FAMILIES)
+  };
 
   for (const filePath of discovered.files) {
     const input = await readJsonl(filePath, discovered.root);
@@ -331,11 +388,17 @@ export async function auditOwnedWrittenCorpus({
         metric.documents += 1;
         addAcquisitionMetrics(metric, observation);
         addOrthographicEvidenceMetrics(metric, observation);
+        addOrthographicMarkMetrics(metric, observation.signals, "rtlOrthographicMarks", RTL_MARK_FAMILIES);
+        addOrthographicMarkMetrics(metric, observation.signals, "indicOrthographicMarks", INDIC_MARK_FAMILIES);
+        addOrthographicMarkMetrics(orthographicMarkTotals, observation.signals, "rtlOrthographicMarks", RTL_MARK_FAMILIES);
+        addOrthographicMarkMetrics(orthographicMarkTotals, observation.signals, "indicOrthographicMarks", INDIC_MARK_FAMILIES);
         const tagMetric = tagMetrics.get(record.variantTag);
         if (!tagMetric) fail("el tag no tiene una fila de métricas registrada: " + record.variantTag);
         tagMetric.documents += 1;
         addAcquisitionMetrics(tagMetric, observation);
         addOrthographicEvidenceMetrics(tagMetric, observation);
+        addOrthographicMarkMetrics(tagMetric, observation.signals, "rtlOrthographicMarks", RTL_MARK_FAMILIES);
+        addOrthographicMarkMetrics(tagMetric, observation.signals, "indicOrthographicMarks", INDIC_MARK_FAMILIES);
         const variantAssessment = observation.variantAssessment;
         const variantProfile = variantAssessment?.profile;
         if (variantProfile?.ruleCoverage === "project-authored-script-specific-rules") {
@@ -417,6 +480,7 @@ export async function auditOwnedWrittenCorpus({
     acquisition: acquireDocuments ? {
       completeDocuments, partialDocuments, scriptMismatches, directionMismatches,
       codePoints, graphemes, textUnits, unresolvedGraphemes,
+      orthographicMarks: orthographicMarkTotals,
       languages: [...languageMetrics.values()].filter(item => item.documents > 0)
         .sort((a, b) => a.language.localeCompare(b.language)),
       byTag: [...tagMetrics.values()].sort((a, b) => a.tag.localeCompare(b.tag))

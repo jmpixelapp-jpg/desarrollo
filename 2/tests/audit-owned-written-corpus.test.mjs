@@ -76,6 +76,25 @@ const fakeAcquire = async ({ language, variantTag, text }) => ({
         observedMarkerCount: 0,
         distinctObservedMarkerCount: 0
       }
+    },
+    rtlOrthographicMarks: {
+      status: "not-applicable", version: "0.1.0", processedTextUnits: 0,
+      markCount: 0, clusterCount: 0, attachedMarkCount: 0, unattachedMarkCount: 0,
+      familyCounts: {
+        "arabic-vocalization-candidate": 0, "arabic-letter-modifier-candidate": 0,
+        "arabic-phonetic-mark-candidate": 0, "arabic-quranic-annotation-candidate": 0,
+        "hebrew-vocalization-candidate": 0, "hebrew-cantillation-candidate": 0,
+        "hebrew-consonantal-point-candidate": 0, "hebrew-other-mark-candidate": 0
+      }
+    },
+    indicOrthographicMarks: {
+      status: "not-applicable", version: "0.1.0", processedTextUnits: 0,
+      markCount: 0, clusterCount: 0, attachedMarkCount: 0, unattachedMarkCount: 0,
+      familyCounts: {
+        "indic-vowel-sign-candidate": 0, "indic-virama-linker-candidate": 0,
+        "indic-nasalization-candidate": 0, "indic-visarga-candidate": 0,
+        "indic-nukta-modifier-candidate": 0, "indic-vocalic-or-accent-mark-candidate": 0
+      }
     }
   },
   languageFit: {
@@ -195,6 +214,14 @@ test("adquiere los 2.989 escritos del inventario integrado en los 30 idiomas y 9
     item.orthographicEvidence.byEvidenceMode.unavailable === 0 &&
     item.orthographicEvidence.byAssessmentStatus.unavailable === 0
   ));
+  for (const key of ["rtlOrthographicMarks", "indicOrthographicMarks"]) {
+    assert.ok(report.acquisition.byTag.every(item =>
+      Object.values(item[key].byStatus).reduce((sum, value) => sum + value, 0) === item.documents
+    ), key);
+    assert.equal(report.acquisition[key].byStatus.notApplicable, report.totalDocuments);
+    assert.equal(report.acquisition[key].byStatus.unavailable, 0);
+    assert.equal(report.acquisition[key].markCount, 0);
+  }
   assert.ok(report.acquisition.codePoints > 0);
   assert.ok(report.acquisition.graphemes > 0);
   assert.ok(report.acquisition.textUnits > 0);
@@ -246,6 +273,10 @@ test("ejecuta acquireSourceText en modo global y agrega métricas sin texto ni I
     assert.equal(report.acquisition.byTag[0].orthographicEvidence.byEvidenceMode.scriptProfileOnly, 2);
     assert.equal(report.acquisition.byTag[0].orthographicEvidence.byAssessmentStatus.scriptProfileOnly, 2);
     assert.equal(report.acquisition.byTag[0].orthographicEvidence.observedMarkerCount, 0);
+    assert.equal(report.acquisition.byTag[0].rtlOrthographicMarks.byStatus.notApplicable, 2);
+    assert.equal(report.acquisition.byTag[0].indicOrthographicMarks.byStatus.notApplicable, 2);
+    assert.equal(report.acquisition.orthographicMarks.rtlOrthographicMarks.byStatus.notApplicable, 2);
+    assert.equal(report.acquisition.orthographicMarks.indicOrthographicMarks.byStatus.notApplicable, 2);
     assert.equal(report.acquisition.codePoints,
       Array.from(first.text).length + Array.from(secondText).length);
     const serialized = JSON.stringify(report);

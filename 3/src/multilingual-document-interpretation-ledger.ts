@@ -13,7 +13,7 @@ export interface DocumentInterpretationProposition {
  readonly eventParticipants:MultilingualEventParticipantBridgeReport["links"];
  readonly clauseRelations:MultilingualClauseGraphReport["relations"];
  readonly participantConcordances:MultilingualEventFrameConcordanceReport["concordances"];
- readonly annotationState:"integrated-annotations-present"|"frame-only"|"entity-only"|"event-only";
+ readonly annotationState:"frame-only"|"frame-plus-entity-mentions"|"frame-plus-event-participants"|"frame-plus-structural-channels"|"frame-plus-multiple-channels";
  readonly annotationCoverage:Readonly<{predicateFrame:true;entityMentions:boolean;eventParticipants:boolean;clauseRelations:boolean;participantConcordances:boolean;operatorPairs:boolean;operatorCues:boolean}>;
  readonly missingAnnotationChannels:readonly ("entity-mentions"|"event-participants"|"clause-relations"|"participant-concordances"|"operator-pairs"|"operator-cues")[];
 }
@@ -256,7 +256,9 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
   const links=Object.freeze([...(concordanceBy.get(id)??[])].sort((a,b)=>a.mentionEvidence.start-b.mentionEvidence.start));
   const hasFrame=!!frame.frame,hasEntity=entityMentions.length>0,hasEvent=eventLinks.length>0;
   const clauseRelations=Object.freeze([...(relationsBy.get(id)??[])].sort((a,b)=>a.relationId.localeCompare(b.relationId)));
-  const annotationState=hasFrame&&hasEntity&&hasEvent?"integrated-annotations-present":hasFrame&&!hasEntity&&!hasEvent?"frame-only":hasEntity&&!hasFrame?"entity-only":hasEvent&&!hasFrame?"event-only":"integrated-annotations-present";
+  const hasStructuralChannels=clauseRelations.length>0||links.length>0||annotationCoverage.operatorPairs||annotationCoverage.operatorCues;
+  const additionalChannelCount=Number(hasEntity)+Number(hasEvent)+Number(clauseRelations.length>0)+Number(links.length>0)+Number(annotationCoverage.operatorPairs)+Number(annotationCoverage.operatorCues);
+  const annotationState=additionalChannelCount===0?"frame-only":additionalChannelCount>1?"frame-plus-multiple-channels":hasEntity?"frame-plus-entity-mentions":hasEvent?"frame-plus-event-participants":hasStructuralChannels?"frame-plus-structural-channels":"frame-only";
   const annotationCoverage=Object.freeze({predicateFrame:true as const,entityMentions:hasEntity,eventParticipants:hasEvent,
    clauseRelations:clauseRelations.length>0,participantConcordances:links.length>0,operatorPairs:Array.isArray(frame.operatorPairs)&&frame.operatorPairs.length>0,
    operatorCues:Array.isArray(frame.operatorCues)&&frame.operatorCues.length>0});

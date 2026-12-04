@@ -22,7 +22,7 @@ export const DEFAULT_OVERLAP_REPORT = resolve(HERE, "../reports/cross-source-own
 const MAX_OWNED_JSONL_BYTES = 32 * 1024 * 1024;
 const MAX_PRIVATE_JSONL_BYTES = 512 * 1024 * 1024;
 const MAX_RECORDS_PER_FILE = 1_500_000;
-const ALLOWED_LICENSES = new Set(["public-domain", "cc0-1.0", "cc-by-4.0", "cc-by-sa-4.0", "odc-by-1.0"]);
+const ALLOWED_LICENSES = new Set(["public-domain", "cc0-1.0", "cc-by-3.0", "cc-by-4.0", "cc-by-sa-3.0", "cc-by-sa-4.0", "odc-by-1.0"]);
 
 function fail(message) {
   throw new Error("Auditor de solapamiento entre corpus: " + message);
@@ -244,7 +244,7 @@ function validateExternalRecord(record, file, catalog, sourceRegistry, context) 
     ? source.optionalAttributionLicenses.map(value => String(value).toLowerCase()) : [];
   const licenseAllowed = defaultLicenses.includes(record.license) ||
     attributionLicenses.includes(record.license);
-  const attributionRequired = record.license === "cc-by-4.0" || record.license === "cc-by-sa-4.0" || record.license === "odc-by-1.0";
+  const attributionRequired = ["cc-by-3.0", "cc-by-4.0", "cc-by-sa-3.0", "cc-by-sa-4.0", "odc-by-1.0"].includes(record.license);
   const attributionValid = attributionRequired
     ? isPlainRecord(record.attribution) &&
       typeof record.creator === "string" && !!record.creator.trim() &&
@@ -284,7 +284,7 @@ function validateExternalRecord(record, file, catalog, sourceRegistry, context) 
         !isPlainRecord(work) || !Number.isSafeInteger(work.pageId) || work.pageId <= 0 ||
         !Number.isSafeInteger(work.revisionId) || work.revisionId <= 0 ||
         typeof work.revisionTimestamp !== "string" || !Number.isFinite(Date.parse(work.revisionTimestamp)) ||
-        !["public-domain", "cc0-1.0", "cc-by-4.0", "cc-by-sa-4.0"].includes(work.workLicense) ||
+        !["public-domain", "cc0-1.0", "cc-by-3.0", "cc-by-4.0", "cc-by-sa-3.0", "cc-by-sa-4.0"].includes(work.workLicense) ||
         work.transcriptionLicense !== record.license ||
         typeof work.platformLicenseTitle !== "string" || !work.platformLicenseTitle.trim() ||
         typeof work.platformLicenseUrl !== "string" || !isHttps(work.platformLicenseUrl) ||

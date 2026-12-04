@@ -91,6 +91,21 @@ test("marks a linked question outside the current input without calling it missi
   assert.equal(result.reviewItems[0].reason, "answer-linked-question-not-in-input");
 });
 
+test("distinguishes an ambiguous linked question from a question absent in the input", () => {
+  const result = audit([
+    event("question", "Ana pregunta a Luis.", { status: "ambiguous", chronologyOrder: 1 }),
+    event("answer", "Luis responde a Ana.", {
+      speakerId: "luis", recipientId: "ana", eventKind: "answer",
+      linkedQuestionId: "question", chronologyOrder: 2
+    }, 67)
+  ]);
+  assert.equal(result.excludedAmbiguousUtterances, 1);
+  assert.equal(result.reviewItems.length, 1);
+  assert.equal(result.reviewItems[0].reason, "answer-linked-question-ambiguous");
+  assert.equal(result.reviewItems[0].relatedUtteranceId, "question");
+  assert.equal(result.reviewItems[0].relatedEvidence.excerpt, "Ana pregunta a Luis.");
+});
+
 test("does not infer question-answer pairs from proximity", () => {
   const result = audit([
     event("question", "Ana pregunta a Luis.", { chronologyOrder: 1 }),

@@ -134,7 +134,10 @@ export function identifyNarrativeTemporalRelationCandidates(
       throw new RangeError("Las evidencias de oración se solapan o no respetan el orden de sus offsets en el documento.");
     }
   }
-  const sentencesTextLength = Math.max(0, ...[...sentences.values()].map(s => s.evidence.end));
+  let sentencesTextLength = 0;
+  for (const sentence of sentences.values()) {
+    if (sentence.evidence.end > sentencesTextLength) sentencesTextLength = sentence.evidence.end;
+  }
   const sameSnapshot = (a: NarrativeEventCandidate["evidence"], b: NarrativeEventCandidate["evidence"]) =>
     a.projectId === b.projectId && a.documentId === b.documentId &&
     a.revision === b.revision;

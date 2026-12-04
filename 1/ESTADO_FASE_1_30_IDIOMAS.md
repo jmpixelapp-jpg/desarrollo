@@ -1,3 +1,13 @@
+## DATA-179 — Área 2: declaración explícita de autoría humana en intake v2 (4 de diciembre de 2026)
+
+Se registra la actualización del contrato de recepción DATA-30 en Área 2. El workspace v2 exige declaración de original humano sin asistencia de IA, referencia interna del creador, referencia de declaración y fecha ISO-8601. La declaración es caller-attested, no autenticada; el auditor conserva `humanAuthorshipAuthenticated=false` y bloquea entradas ausentes/inválidas. La guía de seis pasos está en [DATA-178](../2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md); especificación en [DATA-179](../2/docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md).
+
+Commits de código revisados: `6eb6e53`, `6de2821`, `e31b90d`, `b738b74`, `a910c57`, `811e3ef`. Los workflows previos de la secuencia fueron pendientes/cancelados por commits consecutivos; la validación del commit consolidado queda pendiente, sin declarar PASS. No hay cambio de corpus, cobertura gold ni puertas de interpretación.
+
+**Próximos pasos:** comprobar CI sobre el código consolidado; corregir regresiones; validar el intake privado v2 con fixtures sintéticos; recibir solo originales humanos internos con evidencias; completar revisión independiente y firmas antes de cualquier promoción.
+
+---
+
 # Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 · tanda de regresión 30/30
 
 

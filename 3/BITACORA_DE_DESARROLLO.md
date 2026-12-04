@@ -1798,3 +1798,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Diseño: `docs/ESTADOS_COBERTURA_LEDGER_PROPOSICIONAL.md`.
 
 - Validación final: CI Área 3 #47299149002 SUCCESS; type-check/build aprobados, 2.611 pruebas aprobadas y 0 fallos.
+
+## 2026-12-04 — ensamblaje escalable del contexto global de historia
+
+- Problema: el constructor del contexto narrativo filtraba relaciones temporales, causales e impactos globales por cada acontecimiento.
+- Solución: índices de adyacencia por origen/destino y por evento de impacto; cada enlace se indexa una vez por extremo y cada impacto una vez.
+- Prueba: 1.400 eventos, 1.399 enlaces causales, 1.400 impactos; comprueba grados de entrada/salida y asociación local.
+- No se añaden inferencias ni se confunde tiempo, coaparición, correlación o causalidad.
+- Se corrigieron los pasos de CI de adquisición/exportación para mantener la política reference-only.
+- Diseño: `docs/INDICE_RELACIONES_CONTEXTO_HISTORIA.md`.

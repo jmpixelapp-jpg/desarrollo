@@ -112,3 +112,10 @@ Los cuatro cuerpos sintéticos añadidos para pt/it/cs/uk se compactaron con `.r
 ## DATA-175 — siguiente fuente sueca en allowlist
 
 Se registra `sv-bannlyst-1918-pd-cc0`, novela sueca de Selma Lagerlöf, primera edición Albert Bonniers, Stockholm, 1918. La ficha Litteraturbanken identifica la edición, da CC0 para su propia e-text y su estudio bibliográfico documenta la primera edición; el archivo upstream preserva dos líneas del imprint que DATA-163 verificará directamente contra el fichero. La autora falleció en 1940; el plazo BR terminó en 2010. La revisión, los controles y los límites están en [DATA-175](DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md). El recurso aún está pendiente de adquisición.
+
+
+## DATA-175 — adquisición sueca y acumulado de doce bases
+
+[Workflow #47440935071](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440935071): success, build Área 2 y suite 33/33 PASS; doce adquisiciones separadas, SHA-256/CC0, informes agregados y limpieza de workspaces PASS. La fuente sueca obtuvo 442.823 bytes, 420.321 code points, 52 warnings, `auditStatus=passed` y sin señal automática `language-fit-mixed`. El adaptador verificó las dos frases del imprint en los bytes de la fuente antes de extraer. Ficha: [DATA-175](DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md).
+
+Cobertura acumulada: **12/30 bases**, 12/97 tags; **3.711.139 bytes**, **3.158.685 code points**, **487 warnings**. Cinco señales mixtas anteriores (ta/es/bn/pt/uk) siguen abiertas. Ninguna de las muestras se vuelve gold.

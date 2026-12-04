@@ -1,5 +1,8 @@
 # DATA-78.4 — descarga real Tatoeba CC0 y evaluación auxiliar
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** este documento describe una adquisición, importación o entrenamiento externo anterior. La política vigente permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza descarga/copia, importación, entrenamiento, redistribución ni incorporación al producto. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Fecha:** 3 de diciembre de 2026.  
 **Ejecución inicial:** [workflow #47043436964](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47043436964).  
 **Reejecución controlada:** [workflow #47084507789](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47084507789), concluido en `success`.  

@@ -209,7 +209,7 @@ test("señala LRO/RLO como sobreescrituras direccionales aunque los pares estén
   const source = "archivo.txt " + String.fromCodePoint(0x202e) + "gpj" + String.fromCodePoint(0x202c);
   const result = run(source, { startUtf16: 700 });
   assert.equal(result.status, "complete");
-  assert.equal(result.engineVersion, "0.2.2");
+  assert.equal(result.engineVersion, "0.2.3");
   const audit = result.direction.controlAudit;
   const overrideOffset = 700 + source.indexOf(String.fromCodePoint(0x202e));
   assert.equal(audit.balanced, true, "pair balance and directional safety are separate");
@@ -301,9 +301,10 @@ test("Bidi_Control de Unicode 18 se cuenta y audita sin depender del regex del h
  assert.equal(audit.overrideControlCount,2);
  assert.equal(audit.matchedPairCount,2);
  assert.equal(audit.unmatchedPdfCount,0);
- assert.equal(audit.unmatchedPdiCount,1);
- assert.equal(audit.unclosedEmbeddingCount,2);
+ assert.equal(audit.unmatchedPdiCount,0);
+ assert.equal(audit.unclosedEmbeddingCount,3);
  assert.equal(audit.unclosedIsolateCount,1);
  assert.equal(audit.balanced,false);
- assert.equal(audit.issueCount,3);
+ assert.equal(audit.matchedPairCount,3);
+ assert.equal(audit.issueCount,4);
 });

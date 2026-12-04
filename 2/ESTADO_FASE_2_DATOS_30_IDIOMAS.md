@@ -1,3 +1,22 @@
+## DATA-171 — adaptación multiescritura y ampliación de fuentes de prueba (4 de diciembre de 2026)
+
+**Rama:** `data163-multiscript-bn-pl-20261204` · **Estado:** propuesta pendiente de CI/PR; aún no integrada en `main`.
+
+- Se corrige el adaptador GitHub DATA-163: ya no exige escritura latina para todos los idiomas. Incorpora una tabla Unicode de escritura esperada para las 30 bases. Esta validación confirma caracteres de escritura, no identifica idioma ni certifica calidad nativa.
+- Se añaden dos registros PD/CC0 para pruebas privadas: bengalí `bn-kapalkundala-1870-pd-cc0` (segunda edición 1870; autor fallecido 1894) y polaco `pl-pan-tadeusz-1834-pd-cc0` (primera edición 1834; libros I–II de XII; autor fallecido 1855). La trazabilidad y la revisión individual están en [DATA-171](docs/DATA_171_MULTISCRIPT_PD_CC0_ACQUISITION.md).
+- Se agregan fixtures sintéticos bengalí/polaco, pruebas positivas/negativas de escritura y adquisición iterada sobre el allowlist completo. Los textos externos reales no se insertan en las pruebas.
+- **Contabilidad:** DATA-170 en `main` mantiene cuatro adquisiciones realizadas (`ta`, `es`, `en`, `fr`). Los dos registros nuevos aún no han sido adquiridos por CI.
+- **Límite:** solo pruebas privadas DATA-163; sin DATA-30, entrenamiento, producto, runtime, gold ni distribución. No cambia `G-DATA-30`, `G-EXTRACT-30` ni `COMPRENSIÓN-30`.
+
+### Validación y próximos pasos
+
+- Typecheck/build/suite de Área 2: pendientes de CI en esta rama.
+- Ejecutar `bn` y `pl` por separado en workspaces privados efímeros; verificar SHA-256, manifiesto, idioma base, conteos y auditoría.
+- Revisar `languageFit`, advertencias por capa y escrituras ajenas; conservar los estados mixtos para revisión, sin borrar caracteres.
+- Ampliar otras bases tras revisión individual de obra, edición, autoría, transcripción y jurisdicción.
+
+---
+
 
 ## DATA-107 — 30 notas originales base adquiridas en main (3 de diciembre de 2026)
 

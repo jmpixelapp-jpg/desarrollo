@@ -1,3 +1,19 @@
+# DIRECTIVA VIGENTE DATA-30 — referencias externas y desarrollo independiente
+
+**Decisión vigente del propietario:** se pueden consultar lícitamente materiales lingüísticos externos para desarrollar nuestro propio Motor Literario de forma independiente. Incluye **textos y escritos, corpus, diccionarios, léxicos, glosarios, gramáticas, traducciones, corpus paralelos, memorias de traducción, transcripciones, anotaciones, modelos y pesos preentrenados, recursos derivados y perfiles lingüísticos**.
+
+**Uso permitido:** estudiar fenómenos generales, comparar explicaciones, identificar requisitos, tomar notas propias y crear desde cero nuestro código, algoritmos, reglas, segmentadores, analizadores, diccionarios de trabajo, perfiles, escritos originales y pruebas.
+
+**No autorizado bajo el permiso general:** copiar o reproducir material de terceros; descargar/importar textos o corpus para reutilizarlos como fixtures, datasets o contenido; traducir/adaptar/parafrasear para crear sustitutos; extraer partes sustanciales; usar materiales externos en datasets de entrenamiento, validación o evaluación; entrenar/ajustar/destilar modelos con ellos; copiar pesos o recursos de terceros; publicar, compartir, redistribuir o incorporarlos al producto. No crear excepciones “en memoria” para procesar textos externos como datos de prueba. CC0/dominio público tampoco autorizan automáticamente operaciones más amplias.
+
+La consulta debe ser lícita y respetar paywalls, autenticación, DRM, cuotas, controles técnicos, licencias y condiciones de proveedores. Distinguir consulta de descarga, copia, adaptación, entrenamiento y redistribución. Si no están claros los términos, no copiar ni procesar el material.
+
+El resultado debe ser original e independiente: código propio, contenido redactado desde cero y reglas/estructuras desarrolladas por el proyecto sin reproducir expresión protegida ni partes sustanciales de las fuentes.
+
+**Leer obligatoriamente antes de actuar:** [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [DATA-159 — política detallada](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md). La política vigente prevalece sobre registros históricos, scripts antiguos y workflows heredados. No ejecutar pipelines externos de descarga/entrenamiento hasta que exista aprobación específica y guardas técnicas verificadas.
+
+---
+
 ## DATA-153 — adquisición Tatoeba CC0 y perfil auxiliar provisional (4 de diciembre de 2026)
 
 - Informe reproducible: `docs/DATA_153_TATOEBA_CC0_AUXILIARY_ACQUISITION_2026-12-04.md`.

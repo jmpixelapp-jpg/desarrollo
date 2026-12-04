@@ -9,7 +9,7 @@
 
 ## Herramientas externas históricas — no ejecutar para adquisición o entrenamiento
 
-Los lanzadores `ENTRENAR_30_IDIOMAS.bat`, los importadores Tatoeba/Common Voice y el descargador Mozilla Data Collective se conservan como historial/código sujeto a revisión, pero están bloqueados por la autorización vigente. `ADQUIRIR_30_IDIOMAS.bat` mantiene exclusivamente su prueba CC0 en memoria; no habilita almacenamiento persistente, entrenamiento ni producto.
+Los lanzadores `ENTRENAR_30_IDIOMAS.bat`, los importadores Tatoeba/Common Voice y el descargador Mozilla Data Collective se conservan como historial/código sujeto a revisión, pero están bloqueados por la autorización vigente. `ADQUIRIR_30_IDIOMAS.bat` está bloqueado junto con los demás descargadores; las pruebas usan fixtures originales/sintéticos y no descargan ni importan texto externo.
 
 
 **Prioridad operativa vigente: RUNTIME-30 (instrucción directa del propietario, 2026-12-03).** Trabajar en procesamiento funcional integrado de los 30 idiomas: entrada real TXT/Markdown, pipeline público, estructura canónica, escritura, segmentación, offsets, resultados y límites. No continuar lotes de contenido salvo que el propietario vuelva a cambiar explícitamente la prioridad. Los corpus externos/entrenamiento y CONTENIDO-30 no aumentan el contador RUNTIME-30.

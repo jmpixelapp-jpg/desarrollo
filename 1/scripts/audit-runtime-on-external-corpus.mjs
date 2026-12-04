@@ -271,7 +271,7 @@ export function usageText() {
   return [
     "Audita RUNTIME-30 sobre una muestra acotada del corpus privado ya verificado.",
     "  node scripts/audit-runtime-on-external-corpus.mjs --manifest=RUTA/manifest.json",
-    "  --max-per-language=20 (predeterminado; máximo 500)",
+    "  --max-per-language=20 (predeterminado; máximo 500; smoke técnico, no evaluación gold)",
     "Solo imprime métricas agregadas; nunca imprime ni persiste frases."
   ].join("\n");
 }

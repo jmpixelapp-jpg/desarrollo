@@ -112,13 +112,48 @@ export function auditWordSegmentationReviews({sourceText,sourceRegistryText,revi
   if(group.length<2){if(adj)fail("No se adjudica sin dos revisiones: "+sample.sampleId);status="awaiting-two-independent-reviews";awaiting++;}
   else if(!disagreement){if(adj)fail("No se adjudica un consenso: "+sample.sampleId);status="two-reviewer-consensus-awaiting-project-acceptance";consensus++;}
   else if(!adj){status="adjudication-required";needs++;}
-  else{const value=validateAdjudication(adj,sample,group);status="adjudicated-awaiting-project-acceptance";done++;details.push({sampleId:sample.sampleId,variantTag:sample.variantTag,reviewCount:2,status,adjudicationOutcome:value.outcome});continue;}
-  details.push({sampleId:sample.sampleId,variantTag:sample.variantTag,reviewCount:group.length,status});
+  else{const value=validateAdjudication(adj,sample,group);status="adjudicated-awaiting-project-acceptance";done++;details.push({sampleId:sample.sampleId,languageCode:sample.languageCode,variantTag:sample.variantTag,reviewCount:2,status,adjudicationOutcome:value.outcome});continue;}
+  details.push({sampleId:sample.sampleId,languageCode:sample.languageCode,variantTag:sample.variantTag,reviewCount:group.length,status});
  }
+ const summarize=(key)=>{
+  const groups=new Map();
+  for(const item of details){
+   const id=item[key],group=groups.get(id)||{
+    ...(key==="variantTag"?{variantTag:id,languageCode:item.languageCode}:{languageCode:id}),
+    sampleCount:0,reviewSlotsRequired:0,reviewSlotsFilled:0,independentlyReviewedSampleCount:0,
+    awaitingTwoIndependentReviews:0,consensusCount:0,adjudicationRequired:0,
+    adjudicatedAwaitingProjectAcceptance:0
+   };
+   group.sampleCount++;
+   group.reviewSlotsRequired+=2;
+   group.reviewSlotsFilled+=item.reviewCount;
+   if(item.reviewCount===2)group.independentlyReviewedSampleCount++;
+   if(item.status==="awaiting-two-independent-reviews")group.awaitingTwoIndependentReviews++;
+   else if(item.status==="two-reviewer-consensus-awaiting-project-acceptance")group.consensusCount++;
+   else if(item.status==="adjudication-required")group.adjudicationRequired++;
+   else if(item.status==="adjudicated-awaiting-project-acceptance")group.adjudicatedAwaitingProjectAcceptance++;
+   groups.set(id,group);
+  }
+  return [...groups.values()].map(group=>({
+   ...group,
+   reviewSlotsRemaining:group.reviewSlotsRequired-group.reviewSlotsFilled,
+   reviewCoverageStatus:group.reviewSlotsFilled===0?"not-started":
+    group.reviewSlotsFilled===group.reviewSlotsRequired?"two-independent-reviews-complete":"in-progress",
+   projectAcceptancePendingSampleCount:group.consensusCount+group.adjudicationRequired+group.adjudicatedAwaitingProjectAcceptance,
+   approvedGoldCount:0
+  })).sort((a,b)=>{
+   const left=key==="variantTag"?a.variantTag:a.languageCode;
+   const right=key==="variantTag"?b.variantTag:b.languageCode;
+   return left<right?-1:left>right?1:0;
+  });
+ };
+ const coverageByVariant=summarize("variantTag");
+ const coverageByLanguage=summarize("languageCode");
+ if(coverageByVariant.length!==97||coverageByLanguage.length!==30)fail("La cobertura debe materializar exactamente 97 variantes y 30 idiomas.");
  return {schemaVersion:"1.0.0",status:"human-review-pending-project-acceptance",languageCount:30,variantCount:97,sampleCount:194,
   receivedReviewCount:jsonl(reviewsText,"reviews.jsonl").length,independentlyReviewedSampleCount:[...reviews.values()].filter(x=>x.length===2).length,
   consensusCount:consensus,awaitingTwoIndependentReviews:awaiting,adjudicationRequired:needs,adjudicatedAwaitingProjectAcceptance:done,
-  approvedGoldCount:0,packageIntegration:false,gData30Effect:"none",details};
+  coverageByLanguage,coverageByVariant,approvedGoldCount:0,packageIntegration:false,gData30Effect:"none",details};
 }
 async function safeInput(path){
  if(!path)fail("Falta ruta de entrada.");const abs=resolve(ROOT,path),rel=relative(ROOT,abs);

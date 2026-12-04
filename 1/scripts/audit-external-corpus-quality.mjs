@@ -9,6 +9,7 @@ import { link, mkdir, realpath, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { consumeExternalTrainingRecords } from "./read-external-training-manifest.mjs";
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -380,6 +381,7 @@ async function writeReportAtomically(targetPath, serialized, overwrite) {
 }
 
 export async function auditExternalCorpusQuality(options, dependencies = {}) {
+  assertExternalCorpusOperationDisabled("audit-external-corpus-quality.mjs");
   if (!options?.manifestPath || !options?.outputPath) {
     throw new TypeError("Las opciones deben proceder de parseExternalCorpusQualityOptions().");
   }

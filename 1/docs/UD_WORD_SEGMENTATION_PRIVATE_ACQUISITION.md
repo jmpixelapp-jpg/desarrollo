@@ -130,3 +130,18 @@ Aclaración del marcador `_`: la especificación CoNLL-U lo reserva como valor n
 El lector no interpreta globalmente `FORM = _` como ausente ni como carácter literal. Para cada oración evalúa ambas posibilidades contra el comentario `# text`, respetando el orden superficial y `SpaceAfter=No`. Solo acepta una reconstrucción única y exacta. Si el guion bajo no está presente en el texto, la fila puede omitirse como forma no disponible; si aparece literalmente y esa es la única lectura exacta, se conserva como forma superficial; si hay más de una lectura válida o ninguna, la oración queda bloqueada. El número de alternativas simultáneas tiene un límite fijo de 256 estados por oración para evitar consumo no acotado.
 
 Los perfiles y el resumen distinguen formas no disponibles, formas superficiales no disponibles y guiones bajos literales seleccionados. Esta resolución no infiere ni inventa contenido: `# text` es el único criterio de desambiguación y la reconstrucción exacta sigue siendo obligatoria.
+
+
+## Persistir el corpus UD y los perfiles en Windows del propietario
+
+La adquisición de CI es temporal. Para conservar los cinco archivos CoNLL-U `train` y los cinco perfiles hash-only en el equipo del propietario, usar Node.js 22.13.0 o superior y ejecutar desde la raíz del repositorio en PowerShell:
+
+```powershell
+npm --prefix .\1 run prepare:ud-word-segmentation-profiles -- --input-dir="D:\MotorLiterario-Corpus\ud-word-segmentation\source" --output-dir="D:\MotorLiterario-Corpus\ud-word-segmentation\profiles"
+```
+
+El comando descarga únicamente las cinco particiones `train` fijadas por commit, valida sus SHA-256, prevalida todas las fuentes y después guarda los perfiles privados. Mantiene el corpus bruto fuera del repositorio y no consume `dev` ni `test`. El script rechaza destinos físicos inseguros; no cambies las carpetas por rutas versionadas. Si la salida no indica `prepared-and-trained`, no usar los perfiles.
+
+Los cinco treebanks declaran CC BY-SA 4.0. La copia local y el perfil quedan para uso privado del proyecto; antes de distribuir cualquier perfil derivado se requiere una revisión separada de atribución, ShareAlike y derechos del texto subyacente. Ninguno de estos perfiles se integra automáticamente a RUNTIME-30.
+
+Después de la ejecución local, conserva el manifiesto/lock y los hashes devueltos junto al expediente privado. No adjuntes los `.conllu`, perfiles, manifiestos privados ni texto de origen a GitHub ni a issues públicos.

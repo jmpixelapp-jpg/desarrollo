@@ -31,7 +31,8 @@ echo.
 echo Licencia admitida: CC0 1.0 exacta, verificada por registro.
 echo Uso: pruebas funcionales; NO entrenamiento ni contenido del producto.
 echo Sin traducciones, audio, corpus CC BY ni Universal Dependencies.
-echo Los textos se guardaran solo en una carpeta privada temporal:
+echo El texto se procesa solo en memoria; no se guarda en archivos.
+echo Solo se guardan el informe agregado y los hashes en una carpeta temporal:
 echo %OUTPUT_ROOT%
 echo.
 
@@ -54,7 +55,7 @@ echo.
 if "%EXIT_CODE%"=="0" (
   echo PRUEBAS CC0 COMPLETADAS. Revise el informe agregado en:
   echo %OUTPUT_ROOT%\cc0-test-report.json
-  echo Elimine la carpeta temporal al terminar las pruebas.
+  echo El informe no contiene las frases; puede eliminar la carpeta temporal.
 ) else (
   echo EJECUCION INCOMPLETA O CON ERRORES. Codigo: %EXIT_CODE%
   echo Revise los codigos de error y las brechas de cobertura del informe.

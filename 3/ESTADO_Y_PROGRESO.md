@@ -1636,3 +1636,10 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Se estableció exclusión provisional de OCR `noisy`/`alpha`, defectos abiertos relevantes y capas editoriales con licencia distinta; la capa CC-BY 4.0 identificada en Old Tibetan Chronicle no se trata como CC0.
 - Cada muestra que pase el filtro deberá conservar fuente primaria, autor/edición, etiqueta de derechos y SHA-256. Los textos humanos se etiquetarán aparte de `synthetic_test`; anotaciones gold requerirán revisión humana competente.
 - No se declara validación gold ni comprensión multilingüe completa por el mero hallazgo del catálogo. Los estados de derechos se revisarán por obra y jurisdicción antes de cualquier uso más amplio.
+
+
+### Ampliación de búsqueda de idiomas sin cobertura (2026-12-03)
+
+- Se localizaron candidatos primarios para completar los tres perfiles ausentes del primer índice: `Hikayat Abdullah` (id), `Amintiri din copilărie` de Ion Creangă (ro) y `Et Juledigt` de H. C. Frederiksen (da).
+- Se registraron los enlaces y las comprobaciones pendientes en `3/CORPUS_HUMANO_FUENTES_PUBLICAS.md`. No se admiten aún como muestras gold: falta confirmar el texto primario, la edición/transcripción y la etiqueta de derechos de cada copia.
+- Cobertura localizada: 30/30 perfiles con al menos una ruta de fuente candidata; el catálogo principal cubre 27/30 y los tres restantes tienen candidatos externos individuales. La cobertura de fuente no es todavía cobertura de corpus descargado, revisado o gold.

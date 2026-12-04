@@ -115,3 +115,7 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - Área 3 [workflow #47297314102](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47297314102): **SUCCESS**; type-check y build aprobados; suite completa **2.607/2.607 pruebas**, 0 fallos. Incluye la regresión de 1.200 oraciones independientes.
 - Esta validación corresponde al commit de implementación y prueba `b0699eee`; las modificaciones documentales posteriores tienen su propia ejecución de CI pendiente.
+
+## COMPRENSIÓN-30 — procedencia en fusión de contexto pronominal (2026-12-04)
+
+- `src/narrative-pronoun-context-fusion.ts` preserva evidencia literal del pronombre y menciones, IDs de eventos y utterances por candidato coincidente y datos de recurrencia documental. No resuelve correferencia. Regresión en `tests/narrative-pronoun-context-fusion.test.mjs`; contrato en `docs/PROCEDENCIA_FUSION_CONTEXTO_PRONOMINAL.md`.

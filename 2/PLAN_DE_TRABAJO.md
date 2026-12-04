@@ -1,3 +1,28 @@
+# DATA-154 — adquisición Wikisource privada para pruebas (4 de diciembre de 2026)
+
+**Estado:** implementación propuesta en rama basada en main; validación CI y primera descarga real pendientes.
+
+## Cambio ejecutable
+- Descargador `scripts/prepare-wikisource-test-corpus.mjs`: obtiene metadatos MediaWiki y HTML de la revisión exacta; extrae texto y ejecuta `observeNarrativeSourceSurface()`.
+- Manifiesto: 30 idiomas y 30 tags base, 23 obras candidatas con metadatos iniciales y 7 idiomas pendientes de fuente/evidencia. Nunca deriva tags regionales ni inventa obras para cubrir un hueco.
+- Conserva pageId, revisionId, timestamp, URL fuente, licencia de transcripción, atribución y SHA-256 por documento dentro de staging privado.
+- Ejecuta el observador real; el informe público muestra solo métricas agregadas.
+- Workspace: `.private-training-corpus/wikisource-test-only/`; la Actions artifact incluye solo `preparation-report.json`, nunca el JSONL con los escritos.
+- Tests: `tests/wikisource-test-corpus.test.mjs`; workflow: `.github/workflows/area2-wikisource-test-acquisition.yml`; ficha: `docs/DATA_154_WIKISOURCE_TEST_ONLY_ACQUISITION_30_LANGUAGES.md`.
+
+## Reglas de aceptación
+1. CI debe ejecutar build, suite completa de Área 2, descarga real, extracción y observador.
+2. Al menos una obra debe descargarse con pageId/revisionId exactos y licencia de transcripción reconocida, o la ejecución se marca fallida y no se publica éxito.
+3. Se informa cobertura por idioma/tag base según descargas reales; candidatos, páginas no disponibles y obras rechazadas se mantienen separados.
+4. Ningún texto, ID individual o hash individual se publica como artefacto.
+5. El filtro por fechas es solo un pre-filtro conservador, no dictamen legal. Las obras permanecen pendientes de revisión independiente.
+6. No promover estos textos al entrenamiento auxiliar ni al producto sin una revisión de derechos y licencia independiente.
+
+## Efecto
+Solo pruebas técnicas temporales. Cero efecto en DATA-30, inventario `original-written-*`, slots humanos 194, perfil de entrenamiento, G-DATA-30/G-EXTRACT-30, runtime o COMPRENSIÓN-30. Se mantiene el orden obligatorio: adquisición DATA-30 antes de interpretación.
+
+---
+
 # Área 2 — estado de adquisición y siguientes brechas (4 de diciembre de 2026)
 
 ## DATA-153 — Tatoeba CC0 auxiliar, ejecución real

@@ -50,6 +50,15 @@ Cada entrada de `documents` envuelve el snapshot en la propiedad `snapshot`. Opc
   
 En el nivel del proyecto también se pueden suministrar `storylineReports`, `referenceRelationComparison` y `referenceChainCycleAudit`, respetando sus contratos y la validación de procedencia.
 
+También se admite `crossDocumentCausalLinks` para relaciones causales anotadas explícitamente entre acontecimientos de capítulos distintos. Cada vínculo incluye:
+
+- `linkId`, `causeEventId`, `effectEventId`, `relation` y `status`.
+- `annotationOrigin`: `human-authored` o `synthetic-test`.
+- `causeEventEvidence` y `effectEventEvidence`: spans exactos que deben coincidir con la evidencia de cada acontecimiento.
+- `relationEvidence`: span exacto del pasaje que justifica la relación, perteneciente a uno de los dos documentos extremos.
+
+El informe `crossDocumentCausalLinks` conserva vínculos apoyados y ambiguos, cuenta `correlates-with` por separado y no modifica las relaciones causales locales. No se generan vínculos automáticamente por orden de capítulos, recurrencia de personajes o coaparición.
+
 ## Ejecución
 
 Desde `3/`:
@@ -71,7 +80,7 @@ La salida contiene `mode: "project"`, los informes por documento, continuidad, c
 - La continuidad entre capítulos usa IDs de entidad suministrados; no reconcilia identidades por sí sola.
 - Cada evidencia conserva su documento y revisión; nunca se concatenan capítulos para fabricar offsets.
 - La posición de un capítulo en el array no demuestra cronología diegética.
-- No se inventan vínculos temporales o causales entre capítulos.
+- Los vínculos causales entre capítulos solo se aceptan mediante anotaciones explícitas con evidencia verificable de ambos acontecimientos y del pasaje relacional; nunca se deducen del orden de capítulos.
 - Causalidad y correlación permanecen separadas.
 - La ausencia de un informe narrativo para un capítulo no demuestra que ese capítulo carezca de acontecimientos.
 - Las comillas no determinan automáticamente al hablante.

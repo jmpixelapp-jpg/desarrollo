@@ -1,4 +1,4 @@
-export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04";
+export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03";
 
 export function assertExternalCorpusOperationDisabled(operation = "external corpus operation") {
   const error = new Error(

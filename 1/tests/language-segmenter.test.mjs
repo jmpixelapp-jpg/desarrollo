@@ -1089,3 +1089,18 @@ test("RUNTIME-30: los selectores de variación emoji no convierten símbolos en 
     assert.equal(piece.text,text.slice(piece.startUtf16,piece.endUtf16));
   }
 });
+
+test("RUNTIME-30 mantiene dígitos numéricos suplementarios en un único token y offsets UTF-16 absolutos",()=>{
+  const text="𝟙,𝟚.𝟛";
+  const startUtf16=7;
+  const result=segmentLanguageText(base({text,startUtf16,languageTag:"en"}));
+  assert.equal(result.status,"complete");
+  const numbers=result.segments.filter(piece=>piece.kind==="number");
+  assert.equal(numbers.length,1);
+  assert.equal(numbers[0].text,text);
+  assert.equal(numbers[0].startUtf16,startUtf16);
+  assert.equal(numbers[0].endUtf16,startUtf16+text.length);
+  for(const piece of result.segments) {
+    assert.equal(piece.text,text.slice(piece.startUtf16-startUtf16,piece.endUtf16-startUtf16));
+  }
+});

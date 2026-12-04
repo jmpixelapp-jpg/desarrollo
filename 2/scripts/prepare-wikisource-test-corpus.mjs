@@ -150,8 +150,12 @@ async function readText(response, limit, label) {
   return body;
 }
 function safeReason(error) {
-  const message = error instanceof Error ? error.message : "unknown-error";
-  return message.replace(/[^a-zA-Z0-9_-]/gu, "-").slice(0, 96);
+  if (!(error instanceof Error)) return "unknown-error";
+  const location = typeof error.stack === "string"
+    ? error.stack.split("\n")[1]?.trim().replace(/^at\s+/u, "") ?? "unknown-location"
+    : "unknown-location";
+  return (error.name + ":" + error.message + "@" + location)
+    .replace(/[^a-zA-Z0-9_./:-]/gu, "-").slice(0, 180);
 }
 async function readManifest(path, catalog) {
   const info = await lstat(path);

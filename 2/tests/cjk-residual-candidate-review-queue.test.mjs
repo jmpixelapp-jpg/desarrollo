@@ -178,8 +178,8 @@ test("reconcilia las particiones por tag con cada idioma y rechaza evidencia inf
   });
 
   const partitionMismatch = fixtureReport();
-  partitionMismatch.byTag[0].trainDocuments = 4;
-  partitionMismatch.byTag[0].holdoutDocuments = 6;
+  partitionMismatch.byTag[0].trainDocuments = 6;
+  partitionMismatch.byTag[0].holdoutDocuments = 4;
   assert.throws(
     () => buildCjkResidualCandidateReviewQueue(partitionMismatch),
     /particiones train\/holdout\/parciales.*zh/u

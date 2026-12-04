@@ -1746,3 +1746,7 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Prueba:** 1.500 eventos ajenos no alteran la identificación de la adquisición previa correcta. Se mantienen las pruebas de ambigüedad, cronología, identidad y evidencia exacta.
 - **Alcance:** optimiza el contraste de anotaciones explícitas; no infiere lo que el personaje sabe, ni transforma diálogo en transferencia confirmada.
 - **CI:** pendiente de resultado remoto.
+
+### Resultado CI — índice de continuidad de conocimiento
+
+- Área 3 [#47296657906](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47296657906): **SUCCESS**; type-check/build correctos; **2.606/2.606 pruebas**, 0 fallos.

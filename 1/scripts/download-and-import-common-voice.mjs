@@ -201,7 +201,7 @@ function validateDatasetDetails(details, pkg, languageBase) {
   return details;
 }
 
-async function hashExistingArchive(candidatePath, packageDirectory, maxArchiveBytes) {
+async function hashExistingArchive(candidatePath, packageDirectory, maxArchiveBytes, receipt, packageInfo) {
   const declared = path.resolve(candidatePath);
   const info = await lstat(declared);
   if (!info.isFile() || info.isSymbolicLink()) {
@@ -217,8 +217,36 @@ async function hashExistingArchive(candidatePath, packageDirectory, maxArchiveBy
   }
   const digest = createHash("sha256");
   for await (const chunk of createReadStream(physical)) digest.update(chunk);
-  return { bytes: fileInfo.size, sha256: digest.digest("hex"), reused: true };
+  const actualSha256 = digest.digest("hex");
+  if (!receipt ||
+      receipt.datasetId !== packageInfo.datasetId ||
+      receipt.languageBase !== packageInfo.languageBase ||
+      receipt.archiveSha256 !== actualSha256 ||
+      receipt.archiveBytesProcessed !== fileInfo.size) {
+    throw new Error("El paquete local no coincide con el recibo privado anterior (dataset ID, tamaño o SHA-256); no se reutiliza.");
+  }
+  return {
+    bytes: fileInfo.size,
+    sha256: actualSha256,
+    reused: true,
+    sourceFileName: receipt.sourceFileName ?? path.basename(physical)
+  };
 }
+
+async function readPreviousReport(reportPath) {
+  try {
+    const report = JSON.parse(await readFile(reportPath, "utf8"));
+    if (report?.schemaVersion !== "common-voice-v27-authenticated-download-import/1.0.0" ||
+        !Array.isArray(report.languages)) {
+      throw new Error("El recibo anterior de Common Voice no cumple el esquema esperado.");
+    }
+    return report;
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
 
 async function downloadArchive(downloadUrl, destinationPath, metadata, options, dependencies = {}) {
   const fetchImpl = dependencies.fetchImpl ?? globalThis.fetch;
@@ -316,6 +344,7 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
   const packageDirectory = await assertPrivateRoot(options.packageDirectory);
   const transcriptDirectory = await assertPrivateRoot(options.transcriptDirectory);
   const reportPath = path.join(outputRoot, path.basename(options.reportPath));
+  const previousReport = options.reuseExisting ? await readPreviousReport(reportPath) : null;
   const importArchive = dependencies.extractAndImportCommonVoiceArchive ?? extractAndImportCommonVoiceArchive;
   const results = [];
   let totalBytes = 0;
@@ -325,8 +354,10 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
   for (const languageBase of selectedLanguages) {
     const pkg = packages.get(languageBase);
     const targetPath = path.join(packageDirectory, languageBase + ".tar.gz");
+    let download = null;
+    let sourceFileName = languageBase + ".tar.gz";
     try {
-      const details = validateDatasetDetails(
+      validateDatasetDetails(
         await requestJson(
           fetchImpl,
           API_BASE + "/datasets/" + encodeURIComponent(pkg.datasetId),
@@ -337,11 +368,19 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
         languageBase
       );
 
-      let download;
-      let sourceFileName = languageBase + ".tar.gz";
       if (options.reuseExisting) {
+        const previousPackageReceipt = previousReport?.languages?.find((item) =>
+          item.languageBase === languageBase && item.datasetId === pkg.datasetId
+        );
         try {
-          download = await hashExistingArchive(targetPath, packageDirectory, options.maxArchiveBytes);
+          download = await hashExistingArchive(
+            targetPath,
+            packageDirectory,
+            options.maxArchiveBytes,
+            previousPackageReceipt,
+            { languageBase, datasetId: pkg.datasetId }
+          );
+          sourceFileName = download.sourceFileName;
         } catch (error) {
           if (error?.code !== "ENOENT") throw error;
         }
@@ -349,13 +388,13 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
 
       if (!download) {
         if (!options.apiKey) {
-          throw new Error("Falta MDC_API_KEY para descargar " + languageBase + "; defina una clave o use --reuse-existing con un archivo local.");
+          throw new Error("Falta MDC_API_KEY para descargar " + languageBase + "; defina una clave o importe un paquete local con recibo verificado.");
         }
         if (options.overwrite) await rm(targetPath, { force: true });
         if (!options.overwrite && !options.reuseExisting) {
           try {
             await access(targetPath);
-            throw new Error("El archivo ya existe; use --reuse-existing para importarlo sin volver a descargar o --overwrite para reemplazarlo.");
+            throw new Error("El archivo ya existe; use --reuse-existing con recibo verificado o --overwrite para reemplazarlo.");
           } catch (error) {
             if (error?.code !== "ENOENT") throw error;
           }
@@ -386,6 +425,7 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
           { fetchImpl }
         );
         download.reused = false;
+        download.sourceFileName = sourceFileName;
         totalBytes += download.bytes;
       }
       const imported = await importArchive({
@@ -426,6 +466,13 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
         locale: pkg.locale,
         datasetId: pkg.datasetId,
         status: "failed",
+        ...(download ? {
+          sourceFileName,
+          downloadedBytes: download.reused ? 0 : download.bytes,
+          archiveBytesProcessed: download.bytes,
+          archiveSha256: download.sha256,
+          reusedExistingArchive: download.reused === true
+        } : {}),
         error: String(error?.message ?? "download-import-failed")
       });
     }

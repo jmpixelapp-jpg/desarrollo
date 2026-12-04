@@ -169,6 +169,22 @@ for (const sample of samples) {
         assert.equal(segmentation.blocks[0].locales[0].resolvedTag,sample.tag);
       }
     }
+    const documentWordBlock = result.segmentation.word.blocks[0];
+    assert.ok(documentWordBlock.lexicalCoverage, sample.tag + ": lexical coverage reaches the document runtime");
+    assert.equal(documentWordBlock.lexicalCoverage.byLocale.length, 1, sample.tag);
+    assert.equal(documentWordBlock.lexicalCoverage.byLocale[0].languageTag, sample.tag);
+    if (DICTIONARY_REQUIRED_WORD_BASES.has(sample.tag)) {
+      assert.equal(documentWordBlock.lexicalCoverage.strategy, "no-approved-lexicon", sample.tag);
+      assert.equal(documentWordBlock.lexicalCoverage.status, "unclassified", sample.tag);
+      assert.equal(documentWordBlock.lexicalCoverage.wordCandidateCount, 0, sample.tag);
+      assert.ok(documentWordBlock.lexicalCoverage.unclassifiedLexicalRunCount > 0, sample.tag);
+    } else {
+      assert.equal(documentWordBlock.lexicalCoverage.strategy, "orthographic-candidate", sample.tag);
+      assert.equal(documentWordBlock.lexicalCoverage.status, "candidate-only", sample.tag);
+      assert.ok(documentWordBlock.lexicalCoverage.wordCandidateCount > 0, sample.tag);
+      assert.equal(documentWordBlock.lexicalCoverage.unclassifiedLexicalRunCount, 0, sample.tag);
+    }
+
     assert.equal(result.capabilities.sourceReading,"implemented");
     assert.equal(result.capabilities.graphemeSegmentation,"project-owned-uax29-unicode-18.0.0");
     assert.equal(result.capabilities.wordSegmentation,"project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi");

@@ -1601,3 +1601,10 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Workflow Área 3 [47257342076](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257342076): **SUCCESS**, type-check/build y **2575/2575** pruebas, 0 fallos.
 - Se corrigió el fixture de regresión para representar low/high surrogates aislados reales; la suite final valida ambos límites de evidencia.
 - Área 2→3 y 1→2→3 siguen pendientes de resultado en workflows [47257342194](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257342194) y [47257342022](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257342022).
+
+
+### CI final de Área 3 con cobertura positiva de Unicode
+
+- Commit [134b83fa](https://github.com/jmpixelapp-jpg/desarrollo/commit/134b83fa3b6e9356f579a3350aa4e700597e5284): añade aceptación explícita de evidencia con el par sustituto completo.
+- Workflow [47257507575](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257507575): **SUCCESS**, type-check/build, **2576/2576**, 0 fallos.
+- Integración 2→3 y transversal 1→2→3 fueron canceladas antes de ejecutar; quedan fuera de la validación de esta tanda.

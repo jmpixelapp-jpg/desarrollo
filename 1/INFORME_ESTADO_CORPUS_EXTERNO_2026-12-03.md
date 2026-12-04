@@ -140,3 +140,9 @@ Los imports y funciones de los módulos continúan disponibles para sus suites d
 
 
 La siguiente ejecución de CI queda solicitada con el marcador [live-cc0-test-corpus-30]. Debe compilar y ejecutar las suites completas de Área 1 antes de adquirir hasta 30 oraciones CC0 originales por idioma. Solo los resultados agregados del informe decidirán si hay cobertura real; las brechas de idioma no se rellenarán con otra licencia ni datos sintéticos.
+
+### Reejecución de validación técnica — 2026-12-04
+
+La ejecución GitHub Actions [47260730992](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47260730992) terminó en **success**. Los pasos de instalación, comprobación de tipos, compilación, suite completa de pruebas y benchmarks pasaron. La adquisición live se omitió deliberadamente en esa ejecución: solo validó el código y las regresiones.
+
+El siguiente commit solicita la ejecución live mediante [live-cc0-test-corpus-30]. El resultado de la adquisición se registrará por separado con el número real de oraciones por idioma, estados de runtime, errores de consulta y hashes. No se declarará cobertura 30/30 hasta que el workflow la reporte expresamente.

@@ -1,3 +1,5 @@
+- **Quorum de identidad interdocumental:** `src/narrative-cross-document-identity-review.ts` exige dos revisores declarados, mantiene desacuerdos para adjudicación y nunca fusiona personajes. Orden determinista independiente del locale del host; pruebas en `tests/narrative-cross-document-identity-review.test.mjs`; contrato en `docs/NARRATIVE_CROSS_DOCUMENT_IDENTITY_QUORUM.md`.
+
 ## Coherencia global — optimización de componentes (2026-12-04)
 
 - `src/narrative-global-coherence-audit.ts` asigna vínculos validados a componentes conectados en una sola pasada, evitando volver a escanear toda la lista de vínculos por cada componente. Regresión con 1.500 componentes; Área 3 CI #47290585946 `success`.

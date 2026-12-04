@@ -1,5 +1,12 @@
 # Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 09:26 UTC (06:26 BRT)
 
+## Registro cruzado — DATA-171 / Área 2 (4 de diciembre de 2026)
+
+Esta tanda modifica únicamente el adaptador privado de pruebas DATA-163 de Área 2. No cambia runtime, segmentador, perfiles ni pruebas de Área 1, y no promueve aceptación lingüística RUNTIME-30. El alcance, las dos fuentes, los límites y la validación pendiente están documentados en [DATA-171 de Área 2](../2/docs/DATA_171_MULTISCRIPT_PD_CC0_ACQUISITION.md). La excepción DATA-163 es solo para pruebas privadas PD/CC0 y no modifica la política de referencia externa de Área 1.
+
+---
+
+
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
 **Runtime documental:** `0.6.17` · **Segmentador:** `0.4.12` / schema `1.1.0` · **Adaptador canónico:** `0.2.7` / schema `1.1.0` · **Lote documental:** schema `1.1.0` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
 

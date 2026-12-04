@@ -66,6 +66,15 @@ export function hasExpectedWritingSystem(text, baseLanguage) {
   return expected instanceof RegExp && expected.test(text);
 }
 
+export function hasSourceTextEvidence(sourceText, requiredPhrases) {
+  if (typeof sourceText !== "string" || !Array.isArray(requiredPhrases) || requiredPhrases.length === 0) {
+    return false;
+  }
+  return requiredPhrases.every(phrase =>
+    typeof phrase === "string" && phrase.length > 0 && sourceText.includes(phrase)
+  );
+}
+
 function fail(message) {
   throw new Error("DATA-163 adquisición CC0 fijada: " + message);
 }
@@ -310,10 +319,21 @@ async function loadApprovedRecord(sampleId) {
       !Number.isSafeInteger(record.authorDeathYear) || record.authorDeathYear < 1) {
     throw new RangeError("Los años de publicación, edición y fallecimiento deben estar explícitos.");
   }
+  const hasManifestNoteEvidence = Array.isArray(record.sourceNoteIncludes) &&
+    record.sourceNoteIncludes.length > 0;
+  const hasPrintedSourceEvidence = Array.isArray(record.sourceTextIncludes) &&
+    record.sourceTextIncludes.length > 0;
   if (!record.manifestBook || typeof record.manifestBook !== "object" ||
       !record.expectedFrontmatter || typeof record.expectedFrontmatter !== "object" ||
-      !Array.isArray(record.sourceNoteIncludes) || record.sourceNoteIncludes.length < 1) {
-    throw new Error("El registro requiere expectativas explícitas para manifiesto y frontmatter.");
+      !Array.isArray(record.sourceNoteIncludes) ||
+      (!hasManifestNoteEvidence && !hasPrintedSourceEvidence)) {
+    throw new Error("El registro requiere evidencia explícita de edición en el manifiesto o en el texto fuente.");
+  }
+  if (record.sourceTextIncludes !== undefined) {
+    if (!Array.isArray(record.sourceTextIncludes) || record.sourceTextIncludes.length === 0) {
+      throw new TypeError("sourceTextIncludes debe ser una lista no vacía de evidencias impresas.");
+    }
+    for (const phrase of record.sourceTextIncludes) requiredString(phrase, "sourceTextIncludes", 1_024);
   }
   return Object.freeze({
     ...record,
@@ -401,6 +421,10 @@ export async function acquireHumanGithubPdCc0Sample({
   const contentFile = await fetchPinnedRawFile(
     record.pinnedCommit, record.sourcePath, MAX_CONTENT_BYTES, "Transcripción CC0 fijada"
   );
+  if (record.sourceTextIncludes?.length &&
+      !hasSourceTextEvidence(contentFile.text, record.sourceTextIncludes)) {
+    fail("el archivo no conserva las evidencias impresas exactas de edición aprobadas.");
+  }
   const parsed = parseSimpleBookFrontmatter(contentFile.text);
   const frontmatter = parsed.fields;
   for (const [key, expected] of Object.entries(record.expectedFrontmatter)) {

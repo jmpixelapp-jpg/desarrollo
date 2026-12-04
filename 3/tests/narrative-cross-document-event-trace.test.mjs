@@ -66,3 +66,16 @@ test("intersects large event contexts with stable exact-ID ordering",()=>{
  assert.equal(report.cycleTraces[0].eventIds.length,9000);
  assert.equal(report.cycleTraces[0].evidence.length,9000);
 });
+
+test("preserves original storyline order when cycle evidence is retrieved by indexed event IDs",()=>{
+ const ordered={...storyline,events:[ev("z-event",["a"],"doc-z"),ev("a-event",["b"],"doc-a"),ev("m-event",["a","b"],"doc-m")],characterImpacts:[]};
+ const report=run({storyline:ordered});
+ assert.deepEqual(report.cycleTraces[0].eventIds,["a-event","m-event","z-event"]);
+ assert.deepEqual(report.cycleTraces[0].evidence.map(item=>item.documentId),["doc-z","doc-a","doc-m"]);
+});
+test("reuses endpoint event indexes across repeated relation comparisons",()=>{
+ const repeated={...relations,comparisons:Array.from({length:100},(_,index)=>({...relations.comparisons[0],claimIds:["claim-"+index]}))};
+ const report=run({relationComparison:repeated});
+ assert.equal(report.relationTraces.length,100);
+ for(const trace of report.relationTraces) assert.deepEqual(trace.sharedEventIds,["e3"]);
+});

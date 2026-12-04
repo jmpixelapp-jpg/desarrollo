@@ -146,6 +146,43 @@ test("DATA-154 respeta Retry-After y limita la frecuencia de peticiones entre en
   assert.equal(waits.at(-1), 2_000);
 });
 
+test("DATA-154 reintenta timeouts transitorios con una señal nueva y conserva el limitador", async () => {
+  let calls = 0;
+  const signals = [];
+  const waits = [];
+  const state = { lastRequestStartedAt: null };
+  const fakeClock = { value: 0 };
+  const fetchImpl = async (_url, options) => {
+    calls += 1;
+    signals.push(options.signal);
+    if (calls === 1) throw new DOMException("The operation timed out", "TimeoutError");
+    return { ok: true, status: 200 };
+  };
+
+  const result = await fetchWikisourceWithRetry(
+    fetchImpl,
+    "https://en.wikisource.org/test",
+    {},
+    {
+      requestDelayMs: 0,
+      maxRetries: 1,
+      timeoutMs: 5_000,
+      state,
+      clock: () => fakeClock.value,
+      wait: async milliseconds => {
+        waits.push(milliseconds);
+        fakeClock.value += milliseconds;
+      }
+    }
+  );
+
+  assert.equal(result.status, 200);
+  assert.equal(calls, 2);
+  assert.notEqual(signals[0], signals[1], "each retry must receive a fresh timeout signal");
+  assert.deepEqual(waits, [1_000]);
+  assert.equal(state.lastRequestStartedAt, 1_000);
+});
+
 test("DATA-154 comparte el limitador de frecuencia entre metadatos y HTML de la misma revisión", async t => {
   const root = await mkdtemp(join(tmpdir(), "data154-shared-pacing-"));
   t.after(() => rm(root, { recursive: true, force: true }));

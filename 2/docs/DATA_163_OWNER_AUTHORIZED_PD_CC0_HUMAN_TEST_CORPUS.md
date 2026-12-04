@@ -151,3 +151,25 @@ El auditor procesa los textos con el observador propio de Área 2. Comprueba int
 - En el mismo documento tamil, las 33 advertencias se distribuyeron así: superficie 7; segmentación de grafemas 3; estructura 4; unidades de texto 5; límites de citas 4; secuencias numéricas 4; puntuación 3; marcas ortográficas índicas 3; marcas RTL 0. La suma concilia exactamente con `warningCount=33`.
 - Categorías textuales estables reconocidas: 7 advertencias base/candidatas y 26 advertencias de capas especializadas agrupadas como `other-layer-warning`; el segundo nivel de desglose identifica esas capas sin incluir mensajes o spans.
 - El informe conserva `languageFit=mixed`; el desglose permite priorizar investigación, pero no resuelve ni valida la mezcla. No cambia la clasificación del documento ni los gates.
+
+
+## DATA-168 — segunda adquisición real: español, edición 1911 (4 de diciembre de 2026)
+
+- Workflow conjunto Tamil + español: [47307014465](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47307014465), **success**. Compilación, pruebas de ambos adaptadores y del auditor, dos adquisiciones privadas, auditorías agregadas y limpieza de ambos workspaces completadas.
+- Obra española: `Tomóchic: Novela histórica mexicana`, de Heriberto Frías; obra publicada originalmente en 1893; texto de la quinta edición Bouret de 1911. La transcripción pertenece a la colección Markdown CC0 fijada al commit `9b46e42725b2a7409d057eed93498682a3801099`; no se usa su HTML/OCR de otras fuentes ni se hace scraping abierto. La licencia se cotejó con el texto de `LICENSE-CONTENT.md` de ese commit y el manifiesto fijado.
+- Revisión de derechos documentada para la jurisdicción brasileña: Heriberto Frías falleció en 1925 y el prólogo de José Ferrel y Félix tiene autoría separada (falleció en 1954). Se revisaron por separado obra, edición y transcripción CC0. La regla de plazo de Brasil se basa en el art. 41 de Lei 9.610/1998; el análisis registrado es una base de trabajo para pruebas, no un dictamen jurídico. Evidencias y URLs constan en el catálogo privado del proyecto.
+- Clasificación del proyecto: el texto se contabiliza solo como idioma base `es`, no como variante revisada `es-MX`. El locale de origen de la colección es `es-MX`; no se presume validación dialectal.
+- Bytes recibidos en staging: 398.336; puntos de código del texto preparado: 387.660; SHA-256 verificado; evidencia CC0 coincidente. El staging temporal se eliminó al finalizar el workflow.
+- El auditor, inicialmente limitado a 100.000 puntos de código por documento, se amplió a **250.000**, máximo permitido por el observador actual. En este run procesó 249.999 unidades / 250.000 puntos de código, con 1 omisión; el documento quedó **parcial** (0 completos, 1 parcial), por lo que el libro entero todavía no está extraído en una sola observación.
+- Señal lingüística del tramo procesado: `languageFit=mixed`. Conteos de escritura del tramo: 197.342 latinos, 6 árabes, 1 hebreo y 52.651 comunes (espacios, puntuación, números y otros caracteres no asociados a una escritura). No hay conteo de otras escrituras mayores en el tramo. Esta señal no equivale a clasificación del idioma ni a revisión nativa; los caracteres árabes/hebreos requieren comprobar su contexto en el manuscrito/OCR, pero el reporte no divulga el texto.
+- Calidad de fuente: el manifiesto upstream etiqueta la transcripción como OCR ruidoso; su nota refiere acuerdo de 97% en 8.339 líneas de cuerpo y 244 líneas divergentes. Esto sirve como prueba de robustez/OCR, **no como gold, edición corregida, texto lingüísticamente certificado ni muestra de comprensión**.
+- Auditor DATA-163: `auditStatus=passed`, 28 advertencias, 1 omisión, familia literaria 1 / diálogo 0, 1/30 idiomas y 1/97 tags en este workspace aislado. G-DATA-30/G-EXTRACT-30 y COMPRENSIÓN-30 no cambian.
+
+### Datos de ejecución conjunta
+
+| Muestra privada | Código base contabilizado | Puntos de código del texto | Puntos observados | Estado de extracción | SHA-256 / derechos | 
+|---|---:|---:|---:|---|---|
+| Obra tamil CC0 | ta | 90.253 | 90.253 | Completo técnicamente; `languageFit=mixed` | Verificados |
+| Tomóchic, edición 1911 | es | 387.660 | 250.000 | Parcial por límite del observador; `languageFit=mixed` | Verificados |
+
+Cada muestra se audita en su propio workspace separado. Por tanto, la tabla documenta dos muestras privadas de prueba en dos idiomas, no un corpus integrado de 2/30 documentos ni un avance de los gates DATA-30. Los textos se borran del runner efímero; solo se retienen los metadatos de catálogo, el código y los informes agregados sin contenido fuente.

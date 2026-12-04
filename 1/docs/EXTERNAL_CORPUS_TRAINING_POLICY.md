@@ -1,19 +1,49 @@
-## Política vigente de corpus lingüístico externo — autorización específica del propietario (2026-12-02)
+# Área 1 — política de material lingüístico externo como referencia
 
-Se autoriza expresamente el uso de corpus textuales/lingüísticos externos **solo para entrenamiento de perfiles/modelos lingüísticos del proyecto**. Esta excepción queda limitada a datos; no autoriza copiar código fuente, bibliotecas de runtime, pesos de modelos preentrenados, software, servicios externos ni integrarlos en el producto.
+<badge>Vigente: referencia y desarrollo independiente</badge>
 
-Reglas obligatorias:
-- Verificar fuente oficial, versión exacta, locale, licencia y condiciones de uso antes de cada adquisición.
-- Mantener procedencia por registro, URL/ID de origen cuando esté permitido, licencia, fecha de captura y SHA-256.
-- Mantener los datasets descargados, los registros preparados y los modelos de entrenamiento fuera de Git, en almacenamiento privado local.
-- No redistribuir ni re-alojar paquetes Common Voice; no intentar identificar, vincular, perfilar ni reidentificar hablantes. Excluir IDs de hablante, rutas de audio, audio y demografía del material persistido por este importador.
-- Common Voice se usa aquí solo como transcripción de habla para entrenamiento lingüístico superficial; no equivale a prosa literaria, corpus equilibrado ni gold lingüístico.
-- Tatoeba requiere decisión por licencia y atribución registro a registro; excluir licencias desconocidas/no autorizadas, oraciones no aprobadas y huérfanas.
-- No mezclar corpus externo con textos sintéticos originales, muestras de QA, gold, datos de producto o manuscritos. No incrementar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por catálogo, preparación o entrenamiento provisional.
-- Informar por separado: paquetes identificados, descargados, importados, registros aceptados, cobertura por idioma, calidad/privacidad pendiente y entrenamiento efectivamente ejecutado.
+Esta política sustituye las instrucciones anteriores que permitían adquirir corpus externos para entrenamiento. La fuente de verdad es [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md), junto con [AGENTS.md](../../AGENTS.md).
 
-La autorización actualiza únicamente la prohibición general anterior en el alcance delimitado aquí. Si una fuente o paquete no supera la verificación, se conserva como no verificado y no se importa.
+## Material que puede consultarse
 
-## Acceso al portal de datasets
+Textos, corpus, diccionarios, léxicos, glosarios, traducciones, corpus paralelos, transcripciones, anotaciones, documentación de modelos/pesos preentrenados y recursos/perfiles lingüísticos publicados por terceros. La consulta debe ser lícita y respetar derechos, licencias, condiciones de acceso y privacidad.
 
-La consulta de metadatos del catálogo Mozilla Data Collective es pública; la descarga exige autenticación Bearer y que el titular de la cuenta haya aceptado los términos y completado los requisitos del dataset en la interfaz web. No guardar tokens/API keys en Git, manifiestos, registros ni conversaciones. El comando `discover:common-voice-v27` solo consulta metadatos y no descarga.
+## Uso permitido
+
+- Estudiar reglas, fenómenos lingüísticos, gramática, morfología, sintaxis, ortografía y patrones generales.
+- Comparar descripciones y explicaciones para definir requisitos técnicos.
+- Registrar notas propias, referencias y conclusiones sin copiar pasajes protegidos.
+- Implementar desde cero nuestro runtime, segmentadores, reglas, diccionarios de trabajo, perfiles y pruebas con material original o sintético.
+- Consultar documentación y evaluar comportamiento observable de modelos externos solo cuando los términos permitan esa evaluación; no incorporar sus pesos ni depender de ellos en producción.
+
+## No permitido bajo el permiso general vigente
+
+- Descargar o persistir corpus, diccionarios o transcripciones protegidos para convertirlos en datasets del proyecto.
+- Importar Tatoeba/Common Voice/Universal Dependencies u otros corpus externos en pipelines de entrenamiento.
+- Entrenar o ajustar modelos, pesos, parámetros, perfiles estadísticos o embeddings del proyecto con material de terceros.
+- Copiar, traducir, adaptar o parafrasear contenido protegido para incorporarlo a nuestros diccionarios, pruebas, ejemplos, paquetes o producto.
+- Incorporar pesos, checkpoints, embeddings, índices o perfiles de terceros al runtime o a paquetes entregados a usuarios.
+- Publicar o redistribuir material consultado.
+
+Una paráfrasis, traducción, vectorización o transformación no elimina automáticamente derechos de autor. Los conocimientos generales y reglas no protegibles deben implementarse de manera independiente, sin reproducir la expresión o estructura sustancial de la fuente.
+
+## Derechos y fuentes
+
+La autorización interna del propietario no sustituye la licencia del titular ni crea una excepción legal. Distinguir entre leer una página y tener derecho a descargarla, copiarla, transformarla, entrenar con ella o redistribuirla. No eludir paywalls, autenticación, límites de API o medidas técnicas. Cuando la licencia/condición sea desconocida o no permita la operación concreta, no adquirir ni procesar el recurso.
+
+CC0 y dominio público tampoco habilitan automáticamente entrenamiento o incorporación al producto: para esos usos se requiere aprobación específica y documentada del propietario, además de confirmar los derechos.
+
+## Estado de los ejecutores antiguos
+
+Los importadores/entrenadores Tatoeba y Common Voice, el descargador Mozilla Data Collective y los workflows de adquisición/entrenamiento se consideran **históricos y bloqueados para uso real** bajo el permiso actual. Se conservan para pruebas de código y documentación; los mocks/fixtures de CI no cuentan como adquisición real.
+
+El adaptador CC0 de pruebas en memoria conserva únicamente el alcance específico de su prueba funcional. No autoriza copias persistentes, entrenamiento ni integración en el producto.
+
+## Resultado que debe producir Área 1
+
+Código propio, reglas propias, ejemplos originales y perfiles/estructuras desarrollados independientemente. Los materiales externos solo informan el análisis; nunca se convierten directamente en corpus, diccionarios, pesos o recursos del producto.
+
+### Historial
+
+- Permisos previos de adquisición/entrenamiento externo: supersedidos.
+- Aclaración vigente del propietario: material externo solo como referencia lícita para desarrollo independiente.

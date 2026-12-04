@@ -2,9 +2,10 @@
 
 ## Registro cruzado — DATA-171 / Área 2 (4 de diciembre de 2026)
 
-Esta tanda modifica únicamente el adaptador privado de pruebas DATA-163 de Área 2. No cambia runtime, segmentador, perfiles ni pruebas de Área 1, y no promueve aceptación lingüística RUNTIME-30. El alcance, las dos fuentes, los límites y la validación pendiente están documentados en [DATA-171 de Área 2](../2/docs/DATA_171_MULTISCRIPT_PD_CC0_ACQUISITION.md). La excepción DATA-163 es solo para pruebas privadas PD/CC0 y no modifica la política de referencia externa de Área 1.
+DATA-171 corrigió y amplió únicamente el adaptador privado DATA-163 de Área 2. El workflow [#47438103584](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47438103584) pasó: build Área 2, suite 26/26, seis adquisiciones de prueba, resumen agregado y limpieza privada. La cobertura empírica del lote es seis bases de treinta; ta/es/bn tienen señal automática `language-fit-mixed` y requieren revisión. No cambia runtime, segmentador, perfiles, pruebas ni gates de Área 1; tampoco promueve RUNTIME-30. No se ha integrado en `main`. Detalle: [DATA-171 de Área 2](../2/docs/DATA_171_MULTISCRIPT_PD_CC0_ACQUISITION.md).
 
----
+La excepción DATA-163 sigue limitada a pruebas privadas PD/CC0; no cambia la política general de referencia externa de Área 1.
+
 
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  

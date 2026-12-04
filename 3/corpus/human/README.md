@@ -16,6 +16,11 @@ Fuente principal: [tideswellgroup/multilingual-classics-markdown](https://github
 
 La declaración CC0 corresponde al contenido incorporado desde ese repositorio; no debe extenderse a imágenes, cubiertas, ilustraciones, marcas ni materiales ajenos a `books/`. El estado de derechos por país y la edición exacta debe comprobarse antes de cualquier redistribución o uso fuera del ámbito interno autorizado.
 
+## Documentos de referencia
+
+- [Informe de análisis inicial por idioma](ANALISIS_INICIAL_2026-12-03.md): resultados del análisis completo de las 27 muestras y tratamiento de los 320 avisos Unicode.
+- [Guía de anotación y validación humana](GUIA_ANOTACION_VALIDACION.md): protocolo para convertir fuentes en gold revisado de forma independiente.
+
 ## Estructura
 
 - `manifest.json`: registro canónico de procedencia, derechos, calidad y estado de cada muestra.
@@ -53,4 +58,4 @@ node --test tests/public-domain-human-corpus.test.mjs
 El auditor valida UTF-8, unicidad, frontmatter, idioma, longitud mínima, rutas contenidas en este directorio y calcula SHA-256 de cada archivo. Su resultado es una auditoría de integridad del corpus incorporado, no una certificación legal, lingüística ni gold.
 
 
-El análisis completo ejecuta `understandMultilingualDocument` sobre el texto completo de cada muestra y genera conteos de candidatos por idioma. Para una prueba rápida limitada a una ventana inicial, usar `--max-text-units-per-document 1800`. Los conteos son diagnósticos de superficie y no métricas de exactitud ni gold.
+El análisis completo ejecuta `understandMultilingualDocument` sobre el texto completo de cada muestra y genera conteos de candidatos por idioma. Para una prueba rápida limitada a una ventana inicial, usar `--max-text-units-per-document 1800`. La ejecución completa de 27/27 documentos quedó aprobada en CI; los resultados están en `ANALISIS_INICIAL_2026-12-03.md`. Los conteos son diagnósticos de superficie y no métricas de exactitud ni gold.

@@ -59,6 +59,12 @@ test("legacy external corpus CLI entrypoints call the central policy assertion",
     "../scripts/import-common-voice-transcripts.mjs",
     "../scripts/import-common-voice-batch.mjs",
     "../scripts/prepare-and-train-external-corpus-profiles.mjs",
+    "../scripts/prepare-external-training-manifest.mjs",
+    "../scripts/read-external-training-manifest.mjs",
+    "../scripts/prepare-ud-word-segmentation-profiles.mjs",
+    "../scripts/extract-common-voice-train-from-archive.mjs",
+    "../scripts/import-common-voice-archives.mjs",
+    "../scripts/download-and-import-common-voice.mjs",
     "../../2/scripts/prepare-wikisource-training-corpus.mjs"
   ];
   for (const path of scripts) {

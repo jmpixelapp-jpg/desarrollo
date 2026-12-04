@@ -84,12 +84,17 @@
       "dataset": "DATA-107",
       "documents": 30,
       "scope": "one per base language; 30/30 acquired in CI; PR #100 open, not merged"
+    },
+    {
+      "dataset": "DATA-115",
+      "documents": 27,
+      "scope": "one per base non-CJK language; 3 zh/ja/th documents remain staged and excluded from original-written inventory"
     }
   ],
   "totals": {
     "mainCorpusDocuments": 1940,
-    "separatelyVersionedOriginalSupplements": 1049,
-    "totalUniqueProjectAuthoredWritings": 2989,
+    "separatelyVersionedOriginalSupplements": 1076,
+    "totalUniqueProjectAuthoredWritings": 3016,
     "tagCount": 97,
     "baseLanguageCount": 30,
     "regionalVariantCount": 67,
@@ -99,8 +104,8 @@
   "distribution": {
     "baseNonCjkTags": {
       "tagCount": 27,
-      "documentsPerTag": 32,
-      "totalDocuments": 864
+      "documentsPerTag": 33,
+      "totalDocuments": 891
     },
     "baseCjkTags": {
       "tags": [
@@ -136,13 +141,17 @@
     "externalTrainingIncluded": false,
     "productIntakeEligible": false,
     "gateEffect": "none",
-    "DATA107Status": "acquisition-complete-in-CI-on-PR-100; not merged into main"
+    "DATA107Status": "merged-to-main via PR #100; commit 6317569c9e2dd56da1946b52e31d6c7cf7594dff",
+    "DATA115Status": "PR #263 pending; 27 non-CJK documents integrated in branch, 3 CJK documents staged and excluded from this inventory",
+    "DATA115StagedCjkDocuments": 3
   },
   "limitations": [
     "Los escritos son originales del proyecto asistidos por IA, no textos humanos certificados ni gold.",
     "Los tags regionales son unidades de adquisición objetivo; el volumen de muestras no certifica naturalidad dialectal.",
     "La suma cuenta los documentos únicos y separados del main corpus y de DATA-92 a DATA-105; no combina los datos externos CC0.",
-    "DATA-107: 30/30 base-language documents complete through acquireSourceText; 0 partial; 656 unresolved grapheme signals (zh 163, ja 172, th 321) remain for manual analysis.",
-    "DATA-107 is on open PR #100; main still contains 2,959 owned writings until the PR is reviewed and merged. AI-assisted, not human/native-speaker certified."
+    "DATA-107 is on open PR #100; main still contains 2,959 owned writings until the PR is reviewed and merged. AI-assisted, not human/native-speaker certified.",
+    "DATA-107: merged to main via PR #100; 30/30 base-language documents completed acquireSourceText in CI; 656 unresolved grapheme signals (zh 163, ja 172, th 321) remain for manual analysis.",
+    "DATA-115: 27 base non-CJK documents are included in the PR inventory snapshot; three zh/ja/th documents remain in separate staging until the shared CJK miner/holdout/report pipeline is registered. The 27 documents are AI-assisted original project writing, not human-certified or gold.",
+    "Inventory totals exclude external Tatoeba/Common Voice training records and DATA-115's three staged CJK documents; only receipts under original-written-* are counted."
   ]
 }

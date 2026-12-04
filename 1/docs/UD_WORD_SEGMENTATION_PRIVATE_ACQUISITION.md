@@ -1,0 +1,54 @@
+# Adquisición privada de límites de palabra UD — 2026-12-03
+
+## Propósito
+
+Ejecutar una adquisición real, reproducible y temporal de anotaciones de límites de palabra para cubrir una carencia concreta de RUNTIME-30 en chino, japonés, vietnamita y tailandés. Este flujo no sustituye la revisión lingüística ni incorpora datos externos a los paquetes lingüísticos propios.
+
+## Fuentes fijadas
+
+El catálogo ejecutable es `data/external-corpus/word-segmentation-candidates.json`. Cada fuente queda fijada a un commit Git y a un archivo CoNLL-U `train`:
+
+| Base | Variante cubierta | Treebank | Alcance |
+|---|---|---|---|
+| `zh` | `zh-Hant` | Chinese GSD | Chino tradicional; no representa automáticamente `zh-Hans` |
+| `ja` | `ja-JP` | Japanese GSD | Convención de segmentación propia del treebank |
+| `vi` | `vi-VN` | Vietnamese VTB | Conserva tokens léxicos que pueden contener espacios internos |
+| `th` | `th-TH` | Thai TUD | Límites procedentes de anotaciones, no de espacios |
+
+Licencia declarada para las cuatro fuentes: **CC BY-SA 4.0**. Se debe preservar atribución y revisar las condiciones ShareAlike y los derechos de los textos subyacentes antes de distribuir cualquier perfil derivado. El catálogo bloquea la aprobación de distribución pública y mantiene la integración de runtime en `false`.
+
+## Límites de adquisición y privacidad
+
+- Solo se descarga la partición `train`; `dev` y `test` permanecen fuera de la adquisición y del entrenamiento.
+- El importador fija repositorio, commit, nombre de archivo, idioma, variante y licencia. Verifica tamaño e integridad SHA-256.
+- Los archivos CoNLL-U y los perfiles se escriben fuera del repositorio, en directorios privados del runner.
+- El perfil conserva conteos de hashes SHA-256 de tokens, no las formas literales ni las oraciones.
+- No se guardan corpus, perfiles ni artefactos de entrenamiento en Git; el workflow no sube artefactos.
+- La política de privacidad del proyecto no permite mezclar filas externas con paquetes propios ni fixtures gold.
+
+## Ejecución y verificación
+
+La prueba de integración con fuentes simuladas es:
+
+```sh
+npm run build --prefix 1
+npm run verify:ud-word-segmentation-profiles --prefix 1
+```
+
+La adquisición real de una sola ejecución de CI se activa mediante un commit cuyo mensaje contiene:
+
+```text
+[live-ud-word-segmentation]
+```
+
+El workflow `.github/workflows/area-1-runtime-and-corpus.yml` ejecuta `prepareUdWordSegmentationProfiles`, recalcula de forma independiente el SHA-256 de cada perfil y comprueba que los datos permanecen en `RUNNER_TEMP`, sin subirlos como artefactos.
+
+## Criterio para informar el resultado
+
+La adquisición solo se considerará ejecutada cuando el workflow termine en `success` y reporte cuatro perfiles con hashes verificados, reconstrucción exacta en todos los registros `train`, cero texto literal retenido y cero artefactos subidos. Un fallo o una ejecución cancelada no cuenta como adquisición.
+
+Incluso con éxito, el resultado solo acredita adquisición y preparación de perfiles estadísticos privados para cuatro variantes. **No** acredita integración en `processLanguageDocument`, segmentación gold, cobertura de las 30 variantes, paridad entre Node/browser/Android WebView/Electron, aprobación de hablantes nativos ni permiso para distribuir modelos derivados.
+
+## Estado al redactar
+
+Protocolo y pruebas automatizadas existentes; adquisición real pendiente de completar en CI. Se actualizará el estado con el ID del workflow, las cifras efectivamente reportadas y cualquier incidencia, sin inferir datos que no estén en los logs.

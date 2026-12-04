@@ -39,7 +39,7 @@ const samples = [
 ];
 
 const policies = new Map(LANGUAGE_PUNCTUATION_POLICIES.map(policy => [policy.baseLanguage, policy]));
-const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th"]);
+const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th", "vi"]);
 function expectedDocumentStatus(tag) {
   return DICTIONARY_REQUIRED_WORD_BASES.has(String(tag).split("-")[0]) ? "partial" : "complete";
 }

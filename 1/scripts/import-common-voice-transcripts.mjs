@@ -549,8 +549,11 @@ async function main() {
 
 const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 if (isMain) {
-  main().catch((error) => {
-    process.stderr.write(String(error?.stack ?? error) + "\n");
-    process.exitCode = 1;
-  });
+  const args = process.argv.slice(2);
+  if (args.length === 1 && args[0] === "--help") {
+    process.stdout.write("DESACTIVADO: la importación de transcripciones externas para entrenamiento no está autorizada. El corpus real solo se usa en memoria para pruebas RUNTIME-30.\n");
+  } else {
+    process.stderr.write("DESACTIVADO: no se permite importar corpus externo a almacenamiento ni prepararlo para entrenamiento. Use scripts/acquire-cc0-test-corpus.mjs para pruebas funcionales CC0.\n");
+    process.exitCode = 2;
+  }
 }

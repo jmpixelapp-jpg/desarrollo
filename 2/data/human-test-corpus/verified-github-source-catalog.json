@@ -685,6 +685,82 @@
         "source_url": "https://uk.wikisource.org/wiki/%D0%9A%D0%BE%D0%B1%D0%B7%D0%B0%D1%80%D1%8C_(1840)",
         "license": "Public domain in the United States"
       }
+    },
+    {
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "additionalHumanContributors": [],
+      "sampleId": "no-markens-grode-1917-pd-cc0",
+      "documentId": "DATA163-NO-MARKENS-GRODE-1917-COMPLETE-TWO-PARTS",
+      "sourceWorkId": "KNUT-HAMSUN-MARKENS-GRODE-1917",
+      "sourcePath": "books/no/Knut Hamsun/Markens grøde.md",
+      "baseLanguage": "no",
+      "languageTag": "no",
+      "originalLanguageTag": "no",
+      "sourceLocale": "no",
+      "family": "literary-corpus",
+      "title": "Markens grøde",
+      "author": "Knut Hamsun",
+      "publicationYear": 1917,
+      "sourceEditionYear": 1917,
+      "authorDeathYear": 1952,
+      "sourceWorkUrl": "https://www.gutenberg.org/ebooks/43724",
+      "sourceEditionEvidenceUrl": "https://www.gutenberg.org/files/43724/43724-h/43724-h.htm",
+      "bibliographicEvidenceUrl": "https://danskforfatterleksikon.dk/1850tit/0081/sknr81329.htm",
+      "authorshipEvidenceUrl": "https://www.hamsun.dk/the-history-of-hamsun/",
+      "workEvidenceUrl": "https://www.gutenberg.org/ebooks/43724",
+      "rightsReviewReference": "DATA174-NO-HAMSUN-MARKENS-GRODE-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Knut Hamsun died on 19 February 1952. Under Brazil Lei 9.610/1998 art. 41, the author's patrimonial term ended on 31 December 2022 and the work entered public domain on 1 January 2023. The Danish Literary Catalogue records the exact first edition as Kristiania and København: Gyldendalske Boghandel, 1917, First and Second Parts, 278 + 229 pages; the Project Gutenberg scans reproduce the 1917 title page and the original text is Norwegian, not a Danish translation. Both volumes are assembled in the upstream Markdown rendition, whose source note records the 31 chapters and the removal of transcription apparatus. The upstream CC0 1.0 dedication applies to its own Markdown rendition; the underlying work and 1917 edition are separately reviewed as public domain for Brazil. This is a private-test rights review, not a legal opinion.",
+      "sourceQuality": "complete-two-part-1917-first-edition-text-with-disclosed-transcriber-apparatus-removal",
+      "sourceQualityNote": "The upstream Markdown contains both parts and all 31 chapters, with counts 19 and 12 explicitly asserted by its conversion tool. It omits the two Gutenberg headers/footers, transcriber encoding note, title pages and each volume's Trykkfeil apparatus; it keeps source line wrapping and 181 non-breaking spaces that may affect tokenisation. No words are changed according to the upstream source note. Use this as long-form Norwegian prose for private technical tests, not as a manually proofread gold transcription.",
+      "targetCoverageNote": "Count only as Norwegian base tag no. The upstream language is no, not a separately reviewed regional or Nynorsk variant.",
+      "manifestBook": {
+        "path": "books/no/Knut Hamsun/Markens grøde.md",
+        "locale": "no",
+        "title": "Markens grøde",
+        "author": "Knut Hamsun",
+        "year": "1917",
+        "language": "no",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/ebooks/43724",
+        "license": "Public domain in the United States",
+        "year_note": "First published 1917 by Gyldendalske Boghandel, Kristiania and København, the edition whose title page both volumes reproduce (14. Tusinde). Hamsun was awarded the Nobel Prize in Literature for this novel in 1920.",
+        "source_note": "Complete in two parts and thirty-one chapters, nineteen in Første del and twelve in Anden del, assembled from Gutenberg 43724 and 43725. The converter asserts those counts and refuses to write if either is short. Removed as apparatus: Gutenberg's header and footer, the transcriber's note on character encoding, and the title-page block. Each Gutenberg volume ends with a Trykkfeil list recording where the transcription corrects the print and where it leaves a reading unchanged; that list is apparatus rather than text and is not reproduced here, but it is worth consulting at the ebooks themselves. Source line wrapping is kept, as are the 181 non-breaking spaces the transcriber uses to bind short words such as 'i den' and 'Mening i'. They are invisible in a reader and will show up in tokenisation. No word of the text is changed."
+      },
+      "sourceNoteIncludes": [
+        "First published 1917 by Gyldendalske Boghandel, Kristiania and København",
+        "Complete in two parts and thirty-one chapters",
+        "181 non-breaking spaces"
+      ],
+      "expectedFrontmatter": {
+        "title": "Markens grøde",
+        "author": "Knut Hamsun",
+        "language": "no",
+        "year": "1917",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/ebooks/43724",
+        "license": "Public domain in the United States"
+      }
     }
   ]
 }

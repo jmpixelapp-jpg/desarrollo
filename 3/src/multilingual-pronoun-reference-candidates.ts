@@ -71,7 +71,19 @@ const LEXICON: Readonly<Record<Language, readonly {kind:PronounReferenceKind;for
   ta: profile("நான்,என்னை,நாம்,நாங்கள்,நீ,நீங்கள்,அவன்,அவள்,அவர்,அது,அவர்கள்,இவர்,இவர்கள்","இது,அது,இவை,அவை,இந்த,அந்த","யார்,எது,எவை,எந்த","என்,எனது,உன்,உனது,அவனது,அவளது,எங்கள்,உங்கள்","தான்,தன்னை,தமக்கு","யார்,என்ன,எது,எந்த,எவ்வளவு","யாரோ,ஏதோ,எல்லோரும்,ஒவ்வொருவரும்")
 });
 
-const NO_SPACE_BOUNDARIES = new Set<Language>(["zh","ja","ko","th"]);
+const NO_SPACE_BOUNDARIES = new Set<Language>(["zh","ja","th"]);
+const KOREAN_PARTICLE_SUFFIXES = Object.freeze([
+  "에게서","한테서","으로","에게","한테","께서","부터","까지","처럼",
+  "마저","조차","밖에","보다","에서","와","과","은","는","이","가",
+  "을","를","의","도","만","로","랑","께"
+].sort((a,b)=>b.length-a.length));
+function hasKoreanParticleSuffix(text:string,end:number):boolean {
+  for (const suffix of KOREAN_PARTICLE_SUFFIXES) {
+    if (!text.startsWith(suffix,end)) continue;
+    if (!wordLike(codePointAt(text,end+suffix.length))) return true;
+  }
+  return false;
+}
 const LETTER_MARK_NUMBER = /[\p{L}\p{M}\p{N}]/u;
 function escapeRegex(value:string):string {
   let out="";
@@ -114,7 +126,7 @@ export function scanMultilingualPronounReferenceCandidates(
   }
   const language=snapshot.language;
   const allowSubword=NO_SPACE_BOUNDARIES.has(language);
-  const raw:Array<{kind:PronounReferenceKind;form:string;start:number;end:number}>=[];
+  const raw:Array<{kind:PronounReferenceKind;form:string;start:number;end:number;attachedKoreanParticle:boolean}>=[];
   const distinctForms=new Set<string>();
   for(const entry of LEXICON[language]) {
     for(const form of new Set(entry.forms)) {
@@ -123,8 +135,12 @@ export function scanMultilingualPronounReferenceCandidates(
       let match:RegExpExecArray|null;
       while((match=regex.exec(snapshot.text))!==null) {
         const start=match.index,end=start+match[0].length;
-        if(!allowSubword&&(wordLike(codePointBefore(snapshot.text,start))||wordLike(codePointAt(snapshot.text,end))))continue;
-        raw.push({kind:entry.kind,form,start,end});
+        const leftWordLike=wordLike(codePointBefore(snapshot.text,start));
+        const rightWordLike=wordLike(codePointAt(snapshot.text,end));
+        const attachedKoreanParticle=language==="ko"&&!leftWordLike&&rightWordLike&&
+          hasKoreanParticleSuffix(snapshot.text,end);
+        if(!allowSubword&&(leftWordLike||rightWordLike)&&!attachedKoreanParticle)continue;
+        raw.push({kind:entry.kind,form,start,end,attachedKoreanParticle});
         if(raw.length>MAX_PRONOUN_REFERENCE_CANDIDATES)throw new RangeError("Se superó el límite de candidatos pronominales.");
       }
     }
@@ -143,7 +159,7 @@ export function scanMultilingualPronounReferenceCandidates(
       language,kind:item.kind,lexeme:snapshot.text.slice(item.start,item.end),
       evidence:evidence(snapshot,item.start,item.end),
       contextEvidence:Object.freeze({...unit.evidence}),
-      matchContext:allowSubword?"word-internal-context-required":"word-boundary",
+      matchContext:allowSubword||item.attachedKoreanParticle?"word-internal-context-required":"word-boundary",
       status:"reference-form-candidate-antecedent-unresolved"
     }));
   }

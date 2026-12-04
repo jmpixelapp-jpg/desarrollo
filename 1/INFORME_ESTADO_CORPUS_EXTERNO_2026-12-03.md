@@ -137,3 +137,6 @@ Se ampliaron los bloqueos para impedir que una ejecución manual accidental cont
 Los imports y funciones de los módulos continúan disponibles para sus suites de pruebas con fixtures sintéticos. Esto no equivale a autorización para importar corpus real. El nuevo flujo CC0 de RUNTIME-30 tampoco persiste el texto descargado: solo registra procedencia, SHA-256 y métricas.
 
 **Estado de verificación:** la primera ejecución de CI detectó dos expectativas obsoletas en pruebas que aún esperaban la CLI Tatoeba --dry-run y el disparador live UD. Se actualizaron para verificar el bloqueo de la ruta antigua. La siguiente ejecución completa determinará si la suite queda verde; hasta que termine, no se declara validación final ni adquisición 30/30.
+
+
+La siguiente ejecución de CI queda solicitada con el marcador [live-cc0-test-corpus-30]. Debe compilar y ejecutar las suites completas de Área 1 antes de adquirir hasta 30 oraciones CC0 originales por idioma. Solo los resultados agregados del informe decidirán si hay cobertura real; las brechas de idioma no se rellenarán con otra licencia ni datos sintéticos.

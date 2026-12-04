@@ -143,6 +143,14 @@ test("DATA-163 processes private PD/CC0 test fixtures and emits aggregate signal
     report.warningCount
   );
   assert.equal(report.warningCategoryPolicy, "stable-categories-no-source-warning-text");
+  assert.equal(report.scriptCountPolicy, "per-codepoint-script-counts-no-source-text");
+  const englishProgress = report.languageProgress.find(item => item.baseLanguage === "en");
+  assert.ok(englishProgress.scriptCodePointCounts.latin > 0);
+  assert.ok(englishProgress.scriptCodePointCounts.han > 0);
+  assert.equal(
+    Object.values(englishProgress.scriptCodePointCounts).reduce((sum, value) => sum + value, 0),
+    englishProgress.codePoints
+  );
   assert.equal(report.warningLayerPolicy, "per-observation-layer-counts-no-warning-text");
   assert.equal(
     Object.values(report.warningLayerCounts).reduce((sum, value) => sum + value, 0),

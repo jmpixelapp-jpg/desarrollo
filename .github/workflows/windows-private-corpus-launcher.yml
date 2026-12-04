@@ -9,6 +9,7 @@ on:
       - "1/scripts/prepare-private-external-training-data.mjs"
       - "1/ADQUIRIR_30_IDIOMAS.bat"
       - "1/REINTENTAR_UD_30_IDIOMAS.bat"
+      - "1/VERIFICAR_TATOEBA_30.bat"
       - ".github/workflows/windows-private-corpus-launcher.yml"
   pull_request:
     paths:
@@ -201,6 +202,52 @@ jobs:
             throw "UD retry must audit and reuse Tatoeba before acquiring UD train data."
           }
           Write-Host "UD retry passed; Tatoeba reuse was preflighted before the train-only UD retry. npm was stubbed; no corpus was downloaded."
+
+      - name: Verify read-only Tatoeba 30-language integrity launcher
+        shell: pwsh
+        run: |
+          $stubDirectory = Join-Path $env:RUNNER_TEMP "npm-stub-tatoeba-verify"
+          $outputRoot = Join-Path $env:RUNNER_TEMP "Motor Literario verified corpus"
+          $logPath = Join-Path $env:RUNNER_TEMP "npm-tatoeba-verify.log"
+
+          New-Item -ItemType Directory -Force -Path $stubDirectory | Out-Null
+          @'
+          @echo off
+          echo %*>>"%NPM_LOG%"
+          exit /b 0
+          '@ | Set-Content -LiteralPath (Join-Path $stubDirectory "npm.cmd") -Encoding ascii
+
+          $env:NPM_LOG = $logPath
+          $env:MOTOR_LITERARIO_CORPUS_ROOT = $outputRoot
+          $env:MOTOR_LITERARIO_NO_PAUSE = "1"
+          $env:PATH = $stubDirectory + ";" + $env:PATH
+          & cmd.exe /d /c ".\1\VERIFICAR_TATOEBA_30.bat"
+          if ($LASTEXITCODE -ne 0) {
+            throw "The read-only Tatoeba verification launcher returned $LASTEXITCODE."
+          }
+
+          $calls = @(Get-Content -LiteralPath $logPath)
+          if ($calls.Count -ne 2) {
+            throw "Expected npm install and one read-only Tatoeba preflight; observed $($calls.Count)."
+          }
+          $allCalls = $calls -join [Environment]::NewLine
+          foreach ($required in @(
+            "install --prefix",
+            "prepare:external-training-data",
+            "--reuse-existing-tatoeba",
+            "--preflight-reuse-only",
+            "--output-root=$outputRoot"
+          )) {
+            if (-not $allCalls.Contains($required)) {
+              throw "Tatoeba verification launcher did not forward expected argument: $required"
+            }
+          }
+          if ($allCalls.Contains("acquire:tatoeba") -or
+              $allCalls.Contains("prepare:and-train:external-profiles") -or
+              $calls[1].Contains("--overwrite") -or $calls[1].Contains("--resume")) {
+            throw "Read-only Tatoeba verification must not acquire, train, overwrite, or resume."
+          }
+          Write-Host "Read-only Tatoeba preflight forwarding passed; npm was stubbed and no corpus was downloaded or modified."
 
       - name: Verify Common Voice Tamil Urdu arguments without downloading packages
         shell: pwsh

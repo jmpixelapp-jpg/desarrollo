@@ -1,3 +1,13 @@
+## 2026-12-04 — verificación por áreas y relanzamiento limpio de integración transversal
+
+- Área 1: runtime Node.js 26 y conformidad Unicode aprobados en macOS, Ubuntu y Windows en [CI #47284360868](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47284360868); guardas de referencia y sintaxis aprobadas en [#47284360846](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47284360846).
+- Regresiones sintéticas RUNTIME-30 y guardas de política aprobadas en [#47284366911](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47284366911).
+- Área 3: suite y compilación aprobadas en [#47284770182](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47284770182).
+- Integración Área 2→3: preparación de DATA-101/DATA-110/DATA-149, auditoría de calidad, suites de Área 2 y Área 3 e integración real aprobadas en [#47284770113](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47284770113).
+- Integración transversal anterior [#47283566205](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283566205) terminó CANCELLED: el paso de compilación del Área 3 quedó cancelado y los pasos dependientes se omitieron. No se contabiliza como aprobado. Este commit documental solicita una ejecución transversal limpia sobre el HEAD actual, sin otros cambios de código.
+- Issues abiertos devueltos por GitHub: ninguno.
+- Validación humana de las 97 variantes sigue pendiente; las pruebas automatizadas y sintéticas no equivalen a aceptación humana.
+
 # Corte de cierre técnico — 2026-12-04 (fuente de estado vigente)
 
 - [x] Área 3: type-check, build y suite completa aprobados en [CI #47283566131](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283566131).

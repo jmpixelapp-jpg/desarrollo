@@ -1,3 +1,14 @@
+## DATA-176 / DATA-177 — nueva adquisición humana sueca privada (2026-12-04)
+
+- Fuente: Litteraturbanken, *Jerusalem I. I Dalarne* (Selma Lagerlöf, Albert Bonniers, Stockholm, 1901); e-book CC0.
+- CI [47446580511](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47446580511): build Area 2, auditor DATA-163, descarga EPUB, extracción y auditoría, resumen y limpieza, todo success.
+- `sv`: EPUB 537.412 bytes; 20 documentos spine; TXT preparado 428.103 bytes; 404.527 puntos de código; 1 documento completo, 0 parciales, 52 advertencias y 0 omisiones; SHA-256 verificado en staging; `auditStatus=passed` / `coverageStatus=incomplete`.
+- El TXT/manifest/hashes vivieron sólo en staging privado y se borraron al acabar el job. No se publica texto ni hash. La fuente sueca se registra como una muestra técnica base `sv`, sin afirmar cobertura regional.
+- La primera candidata `Bannlyst` sigue bloqueada: el runner recibe el shell genérico, no el e-text; no se registra como adquisición.
+- La secuencia de muestras privadas pasa a 7 idiomas base (`ta`, `es`, `en`, `fr`, `pt`, `it`, `sv`) con 7 documentos completos y 0 parciales. El acumulado entre los dos workflows es 2.074.052 bytes, 1.761.409 puntos de código y 271 advertencias. Es adquisición de prueba, no cobertura integral, no gold ni revisión nativa.
+- No cambia DATA-30 principal, RUNTIME-30, G-DATA-30 ni G-EXTRACT-30; COMPRENSIÓN-30 permanece bloqueado.
+
+Ficha: `docs/DATA_176_SWEDISH_JERUSALEM_I_CC0_EPUB_PRIVATE_SOURCE.md`; informe: `docs/DATA_177_SEVEN_LANGUAGE_PRIVATE_HUMAN_ACQUISITION_2026-12-04.md`.
 ## DATA-121 / DATA-122 — mejoras de adquisición integradas (2026-12-03)
 
 - **DATA-122 — Hanja numérico coreano:** PR #151, integrada en `main` mediante `3cb3a568a59008467d8062cf119501de3e2face5`. El observador numérico incluye `ko` en la señal literal de numerales ideográficos ya existente para `zh`/`ja`. Regresión con mezcla Hangul/Hanja y control negativo para `en`. No convierte a valores ni interpreta fechas/cantidades. Validación previa a la fusión: Área 2→3 #47187619756 y transversal #47187619710, ambos success.

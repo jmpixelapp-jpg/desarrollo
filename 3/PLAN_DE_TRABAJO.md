@@ -3276,3 +3276,13 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [ ] No incorporar GLUCOSE CC BY-NC 4.0 hasta confirmar compatibilidad no comercial.
 
 **Ejecución paralela:** mantener trabajo independiente en áreas 1, 2 y 3 al mismo tiempo. Los gates de cierre son controles de evidencia y métricas, no una orden de esperar para desarrollar.
+
+
+### LitBank — importación y evaluación de alineación
+
+- [x] Incorporar una muestra de Alice's Adventures in Wonderland con capas de correferencia, entidades, eventos y citas/atribución; fuente fijada y licencia CC BY 4.0 documentada.
+- [x] Añadir manifiesto de procedencia y atribución.
+- [x] Implementar evaluador de integridad de spans y cobertura de atribución; prueba CI 2.695/2.695 PASS en #47450744032.
+- [ ] Mapear anotaciones LitBank a contratos internos y medir precision/recall/F1 por tarea; separar gold externo de datos sintéticos y humanos propios.
+- [ ] Ampliar evaluación a otros idiomas con fuentes que permitan expresamente almacenamiento y entrenamiento/evaluación.
+- [ ] Ejecutar y registrar el comando `npm run eval:litbank` en CI del HEAD final después de completar los cambios de política.

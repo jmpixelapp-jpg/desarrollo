@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0.0",
+  "catalogId": "AREA2-DATA163-VERIFIED-PD-CC0-GITHUB-TEST-SOURCES",
+  "purpose": "private-technical-tests-only",
+  "authorizationDocument": "docs/DATA_163_OWNER_AUTHORIZED_PD_CC0_HUMAN_TEST_CORPUS.md",
+  "sources": [
+    {
+      "sampleId": "es-tomochic-1911-pd-cc0",
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "sourcePath": "books/es-MX/Heriberto Frías/Tomóchic.md",
+      "baseLanguage": "es",
+      "languageTag": "es",
+      "originalLanguageTag": "es",
+      "sourceLocale": "es-MX",
+      "family": "literary-corpus",
+      "title": "Tomóchic: Novela histórica mexicana",
+      "author": "Heriberto Frías",
+      "publicationYear": 1893,
+      "sourceEditionYear": 1911,
+      "authorDeathYear": 1925,
+      "additionalHumanContributors": [
+        {
+          "author": "José Ferrel y Félix",
+          "contribution": "prologue",
+          "deathYear": 1954
+        }
+      ],
+      "sourceProvider": "Internet Archive / University of Michigan scan, converted independently in the CC0 collection",
+      "sourceWorkUrl": "https://archive.org/details/agn0784.0001.001.umich.edu",
+      "sourceEditionEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Tomochic;_novela_hist%C3%B3rica_mexicana_(IA_agn0784.0001.001.umich.edu).pdf",
+      "bibliographicEvidenceUrl": "https://publicaciones.iib.unam.mx/index.php/boletin/article/download/221/212#page=5",
+      "authorshipEvidenceUrl": "https://www.elem.mx/autor/datos/377",
+      "additionalContributorEvidenceUrl": "https://www.elem.mx/autor/datos/3005",
+      "workEvidenceUrl": "https://www.elem.mx/obra/datos/2491",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsReviewReference": "DATA163-ES-TOMOCHIC-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Brazil Lei 9.610/1998 art. 41: 70 years counted from 1 January after death. Heriberto Frías died 12 November 1925, so his term ended 31 December 1995; José Ferrel y Félix died 28 May 1954, so his prologue term ended 31 December 2024. The 1911 fifth edition predates the review by more than a century. The repository's content license dedicates its own Markdown rendition to CC0 1.0; the underlying work and preface are treated separately as public domain under the Brazilian term described above.",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "sourceQuality": "machine-ocr-with-known-line-disagreements-and-manual-scan-corrections",
+      "sourceQualityNote": "The pinned manifest labels the text noisy and reports 97% agreement across 8,339 primary-language body lines, with 244 divergent lines. Use only as an extraction/noise stress test; it is not a proofread gold text or native-reviewed evaluation sample.",
+      "targetCoverageNote": "Count only as the base Spanish tag es. The source collection labels the book es-MX, but no project es-MX native-variant attestation is claimed."
+    }
+  ]
+}

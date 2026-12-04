@@ -1,5 +1,48 @@
 ## DATA-179 — Área 2: recepción humana v2 y validación del circuito privado (4 de diciembre de 2026)
 
+
+## 2026-12-04 — RUNTIME-30: cinco frentes lingüísticos formalizados
+
+**Rama:** `main`. **Naturaleza de esta tanda:** documentación y definición de alcance; no se modificó código TypeScript ni se ejecutó CI.
+
+### Avance documental ejecutado
+
+- Se creó [RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md](docs/RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md), commit `d1c9d6448128d620893bd9c803c9e3aab4994c69`.
+- Se actualizaron [RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md](RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md), [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md), [índice operativo](INDICE_OPERATIVO.md) y [bitácora](BITACORA_DE_DESARROLLO.md). Commits documentales de esta tanda:
+  - `d9e48cd855061366e144e46015a39abf17d491a8` — `1/RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md`
+  - `9d3d8cf344a12155aae343ad316701a984817bb5` — `ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md`
+  - `ca2d21cfc04af064ebf6aa1ab8c64322624c788d` — `1/INDICE_OPERATIVO.md`
+  - `b28b7a8af7115f28a85961af8906301cec18be28` — `1/BITACORA_DE_DESARROLLO.md`
+
+### Cinco frentes establecidos
+
+1. Comprensión morfológica y sintáctica completa.
+2. Interpretación de significados según el contexto.
+3. Relaciones gramaticales y semánticas.
+4. Ambigüedad, expresiones idiomáticas, pragmática y matices culturales.
+5. Validación lingüística independiente por hablantes competentes.
+
+### Estado real: candidatos frente a capacidades integradas
+
+- Ya existen 120 borradores morfosintácticos para las 30 bases, 134 borradores para los 67 tags regionales y un kit de intake/auditoría que contempla 1.284 espacios de revisión. Son artefactos candidatos; no acreditan un analizador morfosintáctico integrado ni revisiones humanas recibidas.
+- Ya existen 180 entradas contextuales originales y lotes candidatos de pragmática. Permanecen fuera de los manifiestos activos; no acreditan desambiguación contextual ni interpretación pragmática integrada.
+- La auditoría de `src/` no identificó todavía un recorrido público end-to-end que ejecute las cinco capas. Deben conectarse a `processLanguageDocument(input)` y probarse mediante integración, no solo con generadores o scripts.
+- La aceptación lingüística gold del último corte verificado permanece en **0/30 idiomas y 0/97 variantes**. No inventar revisores, credenciales, consensos ni porcentajes.
+
+### Límites, permisos y validación
+
+- RUNTIME-30 cubre el análisis lingüístico local y contextual; la comprensión narrativa profunda (personajes, eventos, causalidad, cronologías, tramas y continuidad) permanece en COMPRENSIÓN-30.
+- La política externa vigente es reference-only: no descargar ni persistir corpus, no usar textos externos como fixtures, no entrenar/ajustar con ellos y no incorporarlos. Las pruebas deben usar material original o sintético del proyecto.
+- Este cambio es documental. Typecheck/build/tests/CI quedan **no ejecutados** para esta tanda; no hay PASS nuevo que atribuir.
+
+### Próximos pasos priorizados
+
+1. Diseñar contratos TypeScript versionados para las cinco capas y la abstención.
+2. Implementar un recorrido integrado mínimo en la API pública, con evidencia y offsets UTF-16.
+3. Probar afirmativos, negativos, ambigüedad y abstención en los 30 idiomas; mantener las variantes sin evidencia como parciales.
+4. Completar intake, revisiones independientes y adjudicación por idioma/variante.
+5. Registrar cada implementación con commit, suites, plataformas y límites reales antes de elevar cualquier estado.
+
 Se documentó el procedimiento DATA-30 en seis pasos en [DATA-178](../2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md) y la actualización del contrato en [DATA-179](../2/docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md). El intake v2 (schema 0.2.0) separa una declaración humana del hecho de autenticar autoría: exige original humano, ausencia de asistencia de IA, referencia interna coincidente del creador, referencia de declaración y timestamp ISO-8601; la afirmación sigue sin autenticar hasta revisión y firmas.
 
 Se conectaron el auditor, el CLI de persistencia, la cola de adquisición y el workflow para usar `2/.private-source-intake-v2`. La recepción con `--store-private-intake` ahora exige la declaración antes de escribir datos; el modo de análisis no persistente no queda forzado a fingir autoría humana.

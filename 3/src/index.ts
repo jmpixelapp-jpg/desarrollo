@@ -161,6 +161,8 @@ export * from "./narrative-event-context-graph.js";
 export * from "./narrative-event-consequence-bridge.js";
 export * from "./narrative-storyline-context.js";
 export * from "./narrative-work-context.js";
+
+export * from "./narrative-cross-document-causal-links.js";
 export * from "./narrative-cross-document-identity-review.js";
 export * from "./narrative-identity-continuity.js";
 export * from "./narrative-cross-document-character-dossiers.js";

@@ -1,0 +1,26 @@
+# DATA-143 — observación de marcas ortográficas índicas
+
+**Fecha:** 3 de diciembre de 2026  
+**Área:** 2 — adquisición de señales de texto  
+**Estado:** implementación conectada; CI del paquete pendiente  
+**Idiomas:** hindi (hi), bengalí (bn) y tamil (ta)
+
+## Capacidad incorporada
+
+Se incorpora \`source-indic-orthographic-marks.ts\` en el observador común de Área 2. Sobre los grafemas que devuelve el segmentador propio, captura rangos internos específicos para:
+
+- Devanagari/hindi: signos vocálicos, virama, anusvara/candrabindu, visarga, nukta y ciertos signos vocálicos/accentuales.
+- Bengalí: signos vocálicos, virama, nasalización, visarga, nukta y signos vocálicos adicionales.
+- Tamil: signos vocálicos dependientes, virama, anusvara y visarga.
+
+Cada señal conserva punto de código, superficie literal, offsets UTF-16, grafema contenedor y una asociación cautelosa a la letra base. Un signo inicial o sin base reconocible se mantiene independiente. La salida contiene contadores por familia, grafemas con marcas, asociaciones y omisiones.
+
+## Integración y pruebas
+
+La entrada es idioma declarado, texto fuente y segmentación propia de grafemas. La salida queda en \`indicOrthographicMarks\` dentro de \`SourceSurfaceObservationResult\`. No modifica, normaliza, translitera ni interpreta el manuscrito. La salida parcial solo cubre el prefijo realmente segmentado.
+
+Pruebas en \`tests/source-indic-orthographic-marks.test.mjs\`: hindi, bengalí, tamil, nukta, marca sin base, idioma no aplicable y presupuesto parcial.
+
+## Límites
+
+Los rangos son una selección interna y no un inventario Unicode completo. Las familias no son lemas, análisis morfológicos ni anotaciones gold. No acreditan naturalidad nativa ni cobertura regional completa. No cambian G-DATA-30 o G-EXTRACT-30 y no habilitan COMPRENSIÓN-30.

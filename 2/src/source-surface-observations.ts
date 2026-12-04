@@ -11,6 +11,7 @@ import { observeNarrativePunctuation, DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS,
 import { assessDeclaredSourceLanguageFit, SOURCE_LANGUAGE_ACQUISITION_PROFILES_VERSION, type SourceLanguageFitResult } from "./source-language-acquisition-profiles.js";
 import { assessDeclaredSourceLanguageOrthographicEvidence } from "./source-language-orthographic-evidence.js";
 import { observeNarrativeRtlOrthographicMarks } from "./source-rtl-orthographic-marks.js";
+import { observeNarrativeIndicOrthographicMarks } from "./source-indic-orthographic-marks.js";
 
 /** Language labels supplied by the source; this module does not detect language. */
 export type NarrativeLanguageCode = typeof DOCUMENT_LANGUAGE_CODES[number];
@@ -97,6 +98,7 @@ export interface SourceSurfaceObservationResult {
   readonly languageFit: SourceLanguageFitResult;
   readonly orthographicEvidence: SourceSurfaceOrthographicEvidence;
   readonly rtlOrthographicMarks: ReturnType<typeof observeNarrativeRtlOrthographicMarks>;
+  readonly indicOrthographicMarks: ReturnType<typeof observeNarrativeIndicOrthographicMarks>;
   readonly status: "complete" | "partial";
   readonly processedTextUnits: number;
   readonly observations: readonly SourceScalarObservation[];
@@ -549,6 +551,9 @@ export function observeNarrativeSourceSurface(
   const rtlOrthographicMarks = observeNarrativeRtlOrthographicMarks(
     snapshot.language, snapshot.text, graphemeSegmentation
   );
+  const indicOrthographicMarks = observeNarrativeIndicOrthographicMarks(
+    snapshot.language, snapshot.text, graphemeSegmentation
+  );
   const sourceStructure = observeNarrativeSourceStructure(snapshot, {
     maxTextUnits: MAX_SOURCE_SURFACE_TEXT_UNITS,
     maxItems: requestedMax
@@ -608,6 +613,14 @@ export function observeNarrativeSourceSurface(
     "La dirección fuerte es una señal aproximada por escritura; no implementa el algoritmo bidireccional Unicode completo.",
     "El ajuste de escritura contrasta el idioma declarado con las escrituras observadas; no detecta idioma ni valida dialecto."
   ];
+  if (indicOrthographicMarks.markCount > 0) {
+    warnings.push("Se observaron " + indicOrthographicMarks.markCount +
+      " marcas ortográficas índicas candidatas en " + indicOrthographicMarks.clusterCount +
+      " grafemas; consulte la capa especializada sin inferir lemas ni morfología.");
+  }
+  if (indicOrthographicMarks.unattachedMarkCount > 0) {
+    warnings.push("Hay marcas índicas sin letra base identificable; se preservaron como spans independientes.");
+  }
   if (rtlOrthographicMarks.markCount > 0) {
     warnings.push("Se observaron " + rtlOrthographicMarks.markCount +
       " marcas ortográficas candidatas RTL en " + rtlOrthographicMarks.clusterCount +
@@ -653,6 +666,7 @@ export function observeNarrativeSourceSurface(
     languageFit,
     orthographicEvidence,
     rtlOrthographicMarks,
+    indicOrthographicMarks,
     status: partial ? "partial" : "complete",
     processedTextUnits: fullyProcessedUnits,
     observations: Object.freeze(observations),
@@ -675,7 +689,7 @@ export function observeNarrativeSourceSurface(
     unprocessedRange,
     warnings: Object.freeze([...warnings, ...graphemeSegmentation.warnings, ...sourceStructure.warnings,
       ...textUnits.warnings, ...quoteBoundaries.warnings, ...numericSequences.warnings,
-      ...punctuation.warnings, ...rtlOrthographicMarks.warnings]),
+      ...punctuation.warnings, ...rtlOrthographicMarks.warnings, ...indicOrthographicMarks.warnings]),
     omissions: Object.freeze(partial
       ? ["El procesamiento conjunto no completó el texto desde el offset UTF-16 " +
           String(unprocessedStart) + "; consulte las omisiones específicas de cada capa."]

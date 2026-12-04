@@ -4,7 +4,8 @@ import {
   LANGUAGE_CATALOG,
   LANGUAGE_PUNCTUATION_POLICIES,
   LANGUAGE_PUNCTUATION_VARIANT_POLICIES,
-  analyzeLanguagePunctuation
+  analyzeLanguagePunctuation,
+  segmentLanguageText
 } from "../dist/index.js";
 
 const policies = new Map(LANGUAGE_PUNCTUATION_POLICIES.map(policy => [policy.baseLanguage, policy]));
@@ -66,4 +67,35 @@ test("all registered regional tags declare inherited or variant-specific punctua
   }
 
   assert.equal(testedVariants, 67);
+});
+
+
+test("el segmentador de palabras aplica los separadores numéricos de cada variante regional", () => {
+  for (const entry of LANGUAGE_CATALOG) {
+    const basePolicy = policies.get(entry.tag);
+    assert.ok(basePolicy, entry.tag + ": política base disponible");
+    for (const tag of entry.variants) {
+      const variantPolicy = variantPolicies.get(tag.toLowerCase());
+      const selectedPolicy = variantPolicy ?? basePolicy;
+      const grouping = selectedPolicy.groupingSeparators[0];
+      const decimal = selectedPolicy.decimalSeparators[0];
+      const numeric = "1" + grouping + "234" + decimal + "56";
+      const result = segmentLanguageText({
+        projectId: "regional-number-segmentation",
+        documentId: "variant-" + tag,
+        revision: 1,
+        blockId: "block-" + tag,
+        startUtf16: 0,
+        text: numeric,
+        granularity: "word",
+        languageTag: tag
+      });
+      assert.ok(result.status === "complete" || result.status === "partial", tag + ": resultado de segmentación");
+      const numberPieces = result.segments.filter(piece => piece.kind === "number");
+      assert.equal(numberPieces.length, 1, tag + ": el número regional se mantiene en una unidad");
+      assert.equal(numberPieces[0].text, numeric, tag + ": separadores regionales preservados");
+      assert.equal(numberPieces[0].startUtf16, 0, tag + ": inicio UTF-16");
+      assert.equal(numberPieces[0].endUtf16, numeric.length, tag + ": fin UTF-16");
+    }
+  }
 });

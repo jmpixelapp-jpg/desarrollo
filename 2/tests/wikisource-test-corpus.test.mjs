@@ -64,6 +64,7 @@ async function writeManifest(root, candidates) {
   await writeFile(path, JSON.stringify({
     schemaVersion: "1.0.0",
     datasetId: "wikimedia-wikisource-test-only",
+    ownerAuthorization: "OWNER-APPROVED-TEST-CORPUS-2026-12-03",
     purpose: "test-only-not-training-not-data30",
     candidates
   }), "utf8");
@@ -195,6 +196,8 @@ test("DATA-154 acquires one real revision into private test staging and runs the
   t.after(() => rm(root, { recursive: true, force: true }));
   const manifestPath = await writeManifest(root, manifestRows());
   const { fetchImpl, calls } = fakeFetch();
+  const fakeClock = { value: 0 };
+  const requestWaits = [];
   const report = await prepareWikisourceTestCorpus({
     manifestPath,
     datasetVersion: "test-snapshot",
@@ -203,7 +206,9 @@ test("DATA-154 acquires one real revision into private test staging and runs the
     fetchImpl,
     minCodePoints: 30,
     delayMs: 0,
-    requestDelayMs: 0
+    requestDelayMs: 2_000,
+    clock: () => fakeClock.value,
+    wait: async milliseconds => { requestWaits.push(milliseconds); fakeClock.value += milliseconds; }
   });
 
   assert.equal(report.status, "completed-with-real-test-candidates-pending-rights-review");
@@ -216,6 +221,8 @@ test("DATA-154 acquires one real revision into private test staging and runs the
   assert.equal(report.separation.gData30Effect, "none");
   assert.equal(report.separation.comprehension30Enabled, false);
   assert.equal(calls.length, 2);
+  assert.deepEqual(requestWaits, [2_000], "the HTML revision request must share pacing with the preceding metadata request");
+  assert.equal(report.ownerAuthorization, "OWNER-APPROVED-TEST-CORPUS-2026-12-03");
   assert.equal(calls[0].options.redirect, "error");
   assert.equal(calls[1].options.redirect, "error");
   assert.match(calls[1].url, /revision\/99\/html$/u);
@@ -308,4 +315,23 @@ test("DATA-166 requires the exact owner authorization ID before any external pag
   assert.match(script, /state: requestPacingState/u);
   assert.match(script, /privateOutput/u);
   assert.match(script, /rightsCertified: false/u);
+});
+
+
+test("DATA-166 rejects a manifest without the exact owner approval before making network calls", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data166-owner-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await writeManifest(root, manifestRows());
+  const body = JSON.parse(await readFile(manifestPath, "utf8"));
+  body.ownerAuthorization = "OWNER-APPROVED-TEST-CORPUS-OTHER";
+  await writeFile(manifestPath, JSON.stringify(body), "utf8");
+  const { fetchImpl, calls } = fakeFetch();
+  await assert.rejects(
+    prepareWikisourceTestCorpus({
+      manifestPath, datasetVersion: "wrong-approval", outputRoot: join(root, "private"),
+      catalog, fetchImpl, delayMs: 0
+    }),
+    /manifest must declare the 30-language test-only contract/
+  );
+  assert.equal(calls.length, 0);
 });

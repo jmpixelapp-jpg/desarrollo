@@ -415,7 +415,6 @@ function parseArguments(argv) {
     if (!value || value.startsWith("--")) fail("falta valor para " + arg + ".");
     if (arg === "--manifest") args.manifestPath = resolve(value);
     else if (arg === "--dataset-version") args.datasetVersion = value;
-    else if (arg === "--output-root") args.outputRoot = resolve(value);
     else if (arg === "--min-code-points") args.minCodePoints = Number(value);
     else if (arg === "--delay-ms") args.delayMs = Number(value);
     else if (arg === "--max-pages") args.maxPages = Number(value);

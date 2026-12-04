@@ -33,6 +33,8 @@ export interface NarrativeKnowledgeTransmissionReport {
 }
 function id(v:unknown,n:string):asserts v is string {if(typeof v!=="string"||!v.trim()||v!==v.trim()||v.length>256)throw new TypeError(n+" inválido.");}
 function cmp(a:{documentOrder:number;chronologyOrder?:number;event?:{chronologyOrder:number}},b:{documentOrder:number;chronologyOrder?:number;event?:{chronologyOrder:number}}):number{return a.documentOrder-b.documentOrder||(a.event?.chronologyOrder??a.chronologyOrder??0)-(b.event?.chronologyOrder??b.chronologyOrder??0);}
+function compareOrdinal(a:string,b:string):number{return a<b?-1:a>b?1:0;}
+function knowledgeIndexKey(groupId:string,knowledgeId:string,timelineId:string):string{return JSON.stringify([groupId,knowledgeId,timelineId]);}
 function evidenceOK(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&e.excerpt===s.text.slice(e.start,e.end);}
 
 /**
@@ -59,6 +61,16 @@ export function auditNarrativeKnowledgeTransmissions(input:{
  for(const b of input.sourceBindings){id(b.documentId,"sourceBinding.documentId");id(b.sourceId,"sourceId");id(b.scopedCharacterId,"source scopedCharacterId");const s=snapshots.get(b.documentId),c=characters.get(b.scopedCharacterId);if(!s||s.revision!==b.revision||!c||c.documentId!==b.documentId||c.revision!==b.revision||c.sourceCharacterId!==b.sourceId)throw new RangeError("El binding de emisor no coincide con el inventario documental.");const k=JSON.stringify([b.documentId,b.revision,b.sourceId]);if(sourceMap.has(k))throw new RangeError("Binding de emisor duplicado.");sourceMap.set(k,b.scopedCharacterId);}
  const normalized=input.events.map((e,i)=>{id(e.eventId,"eventId");id(e.characterId,"characterId");id(e.knowledgeId,"knowledgeId");id(e.timelineId,"timelineId");if(!Number.isSafeInteger(e.chronologyOrder)||e.chronologyOrder<0||!["supported","ambiguous"].includes(e.status))throw new TypeError("Evento de conocimiento inválido.");const s=snapshots.get(e.evidence?.documentId);if(!s||!evidenceOK(e.evidence,s))throw new RangeError("Evidencia no coincide con snapshot.");const scoped=s.documentId+"@"+s.revision+"::"+e.characterId;if(!characters.has(scoped)||!charGroup.has(scoped))throw new RangeError("Personaje del evento sin binding de continuidad.");if(e.sourceId!==undefined)id(e.sourceId,"sourceId");return {event:e,scoped,documentId:s.documentId,revision:s.revision,documentOrder:orders.get(s.documentId)!};});
  const eventIds=new Set<string>();for(const x of normalized){if(eventIds.has(x.event.eventId))throw new RangeError("eventId duplicado.");eventIds.add(x.event.eventId);}
+ const acquisitionsByKnowledge=new Map<string,typeof normalized>();
+ for(const item of normalized){
+  if(item.event.eventKind!=="acquired")continue;
+  const groupId=charGroup.get(item.scoped);
+  if(groupId===undefined)continue;
+  const key=knowledgeIndexKey(groupId,item.event.knowledgeId,item.event.timelineId);
+  const bucket=acquisitionsByKnowledge.get(key);
+  if(bucket)bucket.push(item);else acquisitionsByKnowledge.set(key,[item]);
+ }
+ for(const bucket of acquisitionsByKnowledge.values())bucket.sort((a,b)=>cmp(a,b)||compareOrdinal(a.event.eventId,b.event.eventId));
  const findings:KnowledgeTransmissionFinding[]=[];
  for(const transfer of normalized.filter(x=>x.event.eventKind==="acquired"&&x.event.sourceId!==undefined)){
   const e=transfer.event,sourceScoped=sourceMap.get(JSON.stringify([transfer.documentId,transfer.revision,e.sourceId]));
@@ -67,20 +79,25 @@ export function auditNarrativeKnowledgeTransmissions(input:{
   if(e.status==="ambiguous")status="ambiguous-transfer";
   else if(!sourceScoped||!charGroup.has(sourceScoped))status="source-identity-unresolved";
   else {
-   const sourceGroup=charGroup.get(sourceScoped);const candidates=normalized.filter(x=>sourceGroup!==undefined&&charGroup.get(x.scoped)===sourceGroup&&x.event.knowledgeId===e.knowledgeId&&x.event.timelineId===e.timelineId&&x.event.eventKind==="acquired");
-   const before=candidates.filter(x=>cmp(x,transfer)<0);
+   const sourceGroup=charGroup.get(sourceScoped);
+   const candidates=sourceGroup===undefined?undefined:acquisitionsByKnowledge.get(knowledgeIndexKey(sourceGroup,e.knowledgeId,e.timelineId));
+   // Binary lower-bound: candidates are already ordered by editorial document
+   // order and chronology, so unrelated project events are never rescanned.
+   let low=0,high=candidates?.length??0;
+   while(low<high){const middle=low+Math.floor((high-low)/2);if(cmp(candidates![middle]!,transfer)<0)low=middle+1;else high=middle;}
+   const insertion=low;
    // The most recent prior observation governs: an ambiguous later checkpoint
    // must not be hidden by an older supported acquisition.
-   prior=before.sort((a,b)=>cmp(b,a))[0];
+   prior=insertion>0?candidates![insertion-1]:undefined;
    if(prior){
     status=prior.event.status==="ambiguous"?"ambiguous-source-acquisition":"source-prior-acquisition-observed";
-   } else if(candidates.some(x=>cmp(x,transfer)===0)){status="source-and-transfer-order-tied";prior=candidates.find(x=>cmp(x,transfer)===0);}
-   else if(candidates.length){status="source-acquisition-after-transfer";prior=candidates.sort((a,b)=>cmp(a,b))[0];}
+   } else if(candidates?.[insertion]&&cmp(candidates[insertion]!,transfer)===0){status="source-and-transfer-order-tied";prior=candidates[insertion];}
+   else if(candidates?.[insertion]){status="source-acquisition-after-transfer";prior=candidates[insertion];}
    else status="source-prior-acquisition-not-observed";
   }
   findings.push(Object.freeze({findingId:"knowledge-transfer:"+e.eventId,status,...base,...(prior?{sourceAcquisitionEventId:prior.event.eventId,sourceEvidence:Object.freeze({...prior.event.evidence})}:{})}));
  }
- findings.sort((a,b)=>a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||a.findingId.localeCompare(b.findingId));
+ findings.sort((a,b)=>a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||compareOrdinal(a.findingId,b.findingId));
  return Object.freeze({version:NARRATIVE_KNOWLEDGE_TRANSMISSION_VERSION,projectId,findings:Object.freeze(findings),counts:Object.freeze({
   transfers:findings.length,priorAcquisitions:findings.filter(f=>f.status==="source-prior-acquisition-observed").length,
   missingPriorAcquisitions:findings.filter(f=>f.status==="source-prior-acquisition-not-observed"||f.status==="source-acquisition-after-transfer").length,

@@ -1,3 +1,21 @@
+# DIRECTIVA VIGENTE DATA-30 — referencias externas y desarrollo independiente
+
+**Decisión vigente del propietario:** se pueden consultar lícitamente materiales lingüísticos externos para desarrollar nuestro propio Motor Literario de forma independiente. La autorización incluye **textos y escritos, corpus, diccionarios, léxicos, glosarios, gramáticas, traducciones, corpus paralelos, memorias de traducción, transcripciones, anotaciones, modelos y pesos preentrenados, recursos derivados y perfiles lingüísticos**.
+
+**Finalidad permitida:** estudiar características generales de los idiomas, comparar explicaciones, identificar requisitos, tomar notas propias y construir desde cero nuestro código, algoritmos, reglas, segmentadores, analizadores, diccionarios de trabajo, perfiles, escritos originales y pruebas. El material de referencia no se convierte en contenido del proyecto.
+
+**No está autorizado bajo el permiso general:** copiar o reproducir material de terceros; descargar/almacenar corpus completos para reutilizarlos; traducir, adaptar o parafrasear para crear sustitutos; extraer partes sustanciales; usar material externo en datasets de entrenamiento/validación/evaluación; entrenar, ajustar o destilar modelos propios; copiar o integrar pesos/recursos externos; publicar, compartir, redistribuir o incorporar contenido de terceros al producto. Una transformación, paráfrasis, vectorización, embedding o cambio de formato no elimina por sí solo los derechos.
+
+**Incluso CC0 o dominio público:** se pueden consultar como referencia, pero no se consideran automáticamente autorizados para importación persistente, entrenamiento o incorporación al producto; esas operaciones requieren aprobación específica documentada para el recurso y la actividad concreta.
+
+La consulta debe ser lícita: no eludir paywalls, autenticación, DRM, cuotas, controles técnicos ni términos de proveedores. Distinguir lectura/consulta de descarga, copia, adaptación, entrenamiento y redistribución. Si los términos no están claros, no copiar ni procesar el material.
+
+El resultado debe ser original e independiente: contenido redactado desde cero, código propio y reglas/estructuras desarrolladas por el proyecto sin reproducir expresión protegida ni partes sustanciales de una fuente. Mantener notas y referencias breves, atribuidas y sin copiar pasajes. No presentar materiales externos como escritos propios o como corpus humano validado.
+
+**Leer obligatoriamente antes de actuar:** [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [DATA-159 — política operativa](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md). La política vigente prevalece sobre registros históricos, instrucciones de pipelines antiguos y workflows de corpus externo. No ejecutar scripts históricos de descarga/entrenamiento de terceros hasta que sus guardas y su autorización específica estén verificadas.
+
+---
+
 ## DATA-153 — adquisición Tatoeba CC0 y perfil auxiliar provisional (4 de diciembre de 2026)
 
 - Informe reproducible: `docs/DATA_153_TATOEBA_CC0_AUXILIARY_ACQUISITION_2026-12-04.md`.

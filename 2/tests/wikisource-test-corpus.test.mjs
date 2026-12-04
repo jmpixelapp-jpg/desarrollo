@@ -311,7 +311,7 @@ test("DATA-166 requires the exact owner authorization ID before any external pag
   const { dirname, resolve } = await import("node:path");
   const { fileURLToPath } = await import("node:url");
   const script = await readFile(resolve(dirname(fileURLToPath(import.meta.url)), "../scripts/prepare-wikisource-test-corpus.mjs"), "utf8");
-  assert.match(script, /ownerAuthorization !== \"OWNER-APPROVED-TEST-CORPUS-2026-12-03\"/u);
+  assert.ok(script.includes('ownerAuthorization !== "OWNER-APPROVED-TEST-CORPUS-2026-12-03"'));
   assert.match(script, /state: requestPacingState/u);
   assert.match(script, /privateOutput/u);
   assert.match(script, /rightsCertified: false/u);

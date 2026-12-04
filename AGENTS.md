@@ -1,20 +1,22 @@
 # Instrucciones para agentes — Motor Literario
 
 ## Lectura obligatoria
-Antes de trabajar con datos lingüísticos externos, leer [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Su decisión OWNER-AUTH-EXT-CORPUS-2026-12-02 es la fuente de verdad y prevalece sobre documentos antiguos contradictorios.
+Antes de adquirir, descargar o procesar textos de terceros, leer [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) y [DATA-154](2/docs/DATA_154_OWNER_AUTH_TEST_ONLY_PUBLIC_DOMAIN_CORPUS.md).
 
-## Permiso permanente de corpus externo
-El propietario autorizó corpus lingüísticos externos reales para adquisición, auditoría, preparación, entrenamiento, evaluación y pruebas de los 30 idiomas, siempre dentro de las licencias verificadas. No limitar el permiso general a pruebas ni pedir de nuevo una autorización general.
+## Regla vigente e invariable
+El propietario autorizó obtener escritos reales de Internet **exclusivamente para pruebas**. Solo se admiten obras cuyo dominio público esté verificado para la jurisdicción aplicable o transcripciones digitales CC0 1.0 verificables. Esta regla restringe y sustituye la política anterior de uso externo más amplio. No volver a solicitar el permiso general para este mismo alcance.
 
-Esta autorización es para **datos**, no para copiar código fuente, scripts, bibliotecas, runtimes, software, pesos de modelos ni servicios de terceros. Los datos externos nunca deben presentarse como originales o propiedad exclusiva del proyecto.
+Está permitido buscar, descargar, preparar y ejecutar pruebas unitarias, de integración, extremo a extremo y regresión con esos escritos.
 
-## Reglas de aplicación
-- Comprobar la licencia del dataset/elemento exacto y registrar proveedor, release, URL/commit, licencia, atribución, idioma/variante, partición, fecha, transformaciones y SHA-256.
-- CC0 y dominio público verificable: permitidos. CC BY: permitido con atribución preservada. CC BY-SA: bloqueado hasta revisión documentada de ShareAlike. NC, ND y desconocidas: excluidas por defecto.
-- Mantener datasets externos separados de datos originales del proyecto, fixtures sintéticos y gold sets.
-- Guardar corpus completos en ubicación privada fuera de Git, salvo autorización de redistribución explícita en la licencia y revisión documentada.
-- No rebajar filtros de calidad, privacidad, idioma ni reconstrucción para alcanzar cifras o cuotas.
-- Si una fuente concreta está bloqueada, continuar con otras fuentes compatibles; no detener todo el trabajo.
+Está prohibido entrenar o ajustar modelos/perfiles/recursos aprendidos, crear benchmarks/holdouts/gold, incorporar estos textos a runtime/producción/COMPRENSIÓN-30 o presentarlos como corpus original propio.
 
-## No confundir alcances
-`1/scripts/acquire-cc0-test-corpus.mjs` es solo para pruebas en memoria y no entrena. Esa limitación de implementación no cancela el permiso general de entrenamiento externo. La ruta Tatoeba CC0/CC BY y la ruta Common Voice 27.0 CC0 de importación privada están activas con auditoría de licencia y procedencia. Universal Dependencies CC BY-SA permanece bloqueado hasta revisión específica; ese bloqueo por fuente no revoca el permiso general.
+## Controles obligatorios
+- Verificar por separado los derechos de la obra y de la transcripción digital exacta. No admitir CC BY, CC BY-SA, ODC-BY, NC, ND ni licencias desconocidas bajo esta autorización.
+- Registrar proveedor, edición/versión, URL HTTPS, título/creador, idioma y tag exactos, licencia y evidencia, jurisdicción cuando aplique, fecha, transformaciones y SHA-256.
+- No inferir un tag regional desde el idioma base ni contar textos externos como cobertura DATA-30 propio.
+- Mantener los textos completos en almacenamiento privado fuera de Git. Publicar solo métricas agregadas sin texto, datos personales, IDs ni rutas privadas.
+- Mantener deshabilitados todos los workflows y comandos de entrenamiento externo. Los importadores de prueba deben rechazar licencias no admitidas y no generar modelos.
+- Si una fuente queda bloqueada, continuar con otras fuentes compatibles sin debilitar validaciones.
+
+## Secuencia de entrega
+Primero completar y demostrar adquisición/preparación de escritos propios en 30/30 idiomas y 97/97 tags según sus puertas de calidad. Solo después puede comenzar COMPRENSIÓN-30. El corpus externo de pruebas no satisface ninguna de esas puertas.

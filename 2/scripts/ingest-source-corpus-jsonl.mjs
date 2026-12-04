@@ -427,7 +427,17 @@ export async function persistOriginalSourceCorpusToIntake(validated, workspacePa
   }
   const root = await realpath(unresolvedWorkspace);
   const creatorTrustStore = await loadCreatorTrustStore(root);
-  verifyHumanAuthorshipDeclaration(authorshipDeclaration, resource.creatorReference, creatorTrustStore);
+  verifyHumanAuthorshipDeclaration(
+    authorshipDeclaration,
+    resource.creatorReference,
+    creatorTrustStore,
+    {
+      resourceId:resource.resourceId,
+      family:resource.family,
+      languageTag:resource.languageTag,
+      sha256:resource.sha256
+    }
+  );
   const planFile = await inspectWorkspacePath(root, "intake-plan.json", "intake-plan.json");
   if (planFile.info.size <= 0 || planFile.info.size > 4 * 1024 * 1024) {
     throw new RangeError("intake-plan.json está vacío o supera el límite permitido.");

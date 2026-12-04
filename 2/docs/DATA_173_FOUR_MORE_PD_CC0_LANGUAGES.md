@@ -100,3 +100,10 @@ En los diez informes: `sourceTextIncluded=false`, `trainingUse=false`, `goldUse=
 ### Fixtures
 
 Los cuatro cuerpos sintéticos añadidos para pt/it/cs/uk se compactaron con `.repeat(180)`, manteniendo la cobertura de escritura y reduciendo el archivo de pruebas de 121.950 a 9.376 bytes. DATA-174 añade un undécimo candidato noruego; su adquisición está pendiente.
+
+
+## DATA-174 — ejecución noruega verificada (4 de diciembre de 2026)
+
+[Workflow #47440264745](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440264745): success; build Área 2 y suite 31/31 PASS; el noruego `no-markens-grode-1917-pd-cc0` se adquirió y auditó en workspace efímero, con hash SHA-256 y evidencia CC0 verificados, resumen agregado y limpieza PASS. Métricas: 653.238 bytes, 643.966 code points, 78 advertencias, `auditStatus=passed`, `coverageStatus=incomplete`; sin alerta automática `language-fit-mixed` (esto no certifica calidad nativa). Detalle: [DATA-174](DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md).
+
+**Cobertura acumulada:** once bases de treinta y once tags de noventa y siete (ta/es/en/fr/bn/pl/pt/it/cs/uk/no). Total de los once informes: 3.268.316 bytes de fuentes, 2.738.364 code points y 435 advertencias. Cinco señales mixtas ta/es/bn/pt/uk siguen abiertas. Ningún material externo se incorpora a DATA-30/gold/producto/runtime/entrenamiento/distribución.

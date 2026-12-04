@@ -271,7 +271,6 @@ async function fetchParsedPage(pageTitle, domain, expectedRevisionId) {
   const endpoint = new URL("/w/api.php", "https://" + domain);
   endpoint.search = new URLSearchParams({
     action: "parse",
-    page: pageTitle,
     oldid: String(expectedRevisionId),
     prop: "text|wikitext",
     format: "json",
@@ -299,8 +298,16 @@ async function fetchParsedPage(pageTitle, domain, expectedRevisionId) {
   } catch {
     throw new Error("Wikisource no devolvió JSON UTF-8 válido.");
   }
-  if (payload?.error || !payload?.parse || typeof payload.parse.text !== "string") {
-    throw new Error("Wikisource no pudo resolver la revisión exacta de la obra.");
+  if (payload?.error) {
+    const code = typeof payload.error.code === "string" ? payload.error.code : "api-error";
+    const info = typeof payload.error.info === "string" ? payload.error.info.slice(0, 240) : "sin detalle";
+    throw new Error("Wikisource rechazó la revisión exacta (" + code + "): " + info);
+  }
+  if (!payload?.parse || typeof payload.parse.text !== "string") {
+    const keys = payload?.parse && typeof payload.parse === "object"
+      ? Object.keys(payload.parse).slice(0, 12).join(",")
+      : "parse ausente";
+    throw new Error("Wikisource no devolvió texto HTML para la revisión exacta (" + keys + ").");
   }
   if (Number(payload.parse.pageid) !== revision.pageId ||
       normalizeWikiTitle(payload.parse.title) !== normalizeWikiTitle(pageTitle)) {

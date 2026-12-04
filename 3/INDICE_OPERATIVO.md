@@ -1,3 +1,7 @@
+## Permiso global de datos externos
+
+Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): se permite utilizar corpus lingüísticos externos compatibles con sus licencias para evaluación y desarrollo de comprensión. No atribuir textos externos al proyecto ni eliminar la procedencia.
+
 # Índice operativo — Carpeta 3
 
 **Fase 3: COMPRENSIÓN-30.** Desarrollo en paralelo desde ahora; integración y aceptación con datos reales tras RUNTIME-30 y DATA-30.

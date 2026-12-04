@@ -1,21 +1,37 @@
-# DATA-151/152 — ampliación Wikisource 30/97 (4 de diciembre de 2026)
+# Área 2 — estado de adquisición y siguientes brechas (4 de diciembre de 2026)
 
-## Cambios de código
-- El importador DATA-148 ahora acepta un `languageTag` de los 97 tags solo con `sourceEdition` explícita.
-- Un tag regional solo se acepta con `variantReview` por obra/tag: método de revisión humana nativa, revisor, fecha y evidencia HTTPS.
-- El auditor externo verifica los recibos privados de Wikisource: integridad UTF-8/JSONL, SHA-256, licencia de obra, licencia de transcripción, pageId/revisionId, origen HTTPS, revisión de derechos, y revisión regional coincidente.
-- La matriz 30/97 incorpora recuentos exactos Wikisource por base y por tag, sin heredar cobertura Tatoeba base hacia regiones.
+## DATA-153 — Tatoeba CC0 auxiliar, ejecución real
 
-## Validación pendiente
-1. Typecheck/build de Área 2.
-2. Tests del importador Wikisource y del auditor de cobertura externa.
-3. Suite completa de Área 2.
-4. Integración Área 2→3 y transversal.
-5. Una adquisición real requiere un manifiesto de obras con derechos y variantes revisadas; no se fabrican manifiestos, autores, revisores o recibos. Hasta recibirlo, los contadores privados Wikisource deben permanecer en 0/97.
+- Workflow #47256618418 terminó `success`; descargó el export oficial CC0, admitió 86.952 documentos de 20/30 idiomas y rechazó 475.361 por idioma fuera del catálogo, posible correo/teléfono o texto demasiado corto.
+- Solo cinco idiomas alcanzaron perfil entrenable (`bn`, `en`, `fr`, `ru`, `uk`). Quince quedaron por debajo de volumen y diez no tuvieron documentos.
+- Evaluación del holdout del mismo export: top-1 provisional 98,3586% sobre 8.651 documentos. No es gold ni validación independiente.
+- El artefacto #15805571372 retiene durante 90 días solo el informe agregado y el perfil derivado; no contiene el export, texto fuente ni JSONL preparado.
+- Evidencia y desglose: [DATA-153](docs/DATA_153_TATOEBA_CC0_AUXILIARY_ACQUISITION_2026-12-04.md).
 
-## Límites
-Los recibos privados son corpus externo auxiliar; no entran a `original-written-*`, DATA-30 o runtime. Una atestación del operador no autentica identidad, competencia o validez jurídica. La adquisición por tag exacto no certifica comprensión, naturalidad o gold. Los gates siguen bloqueados.
+## DATA-150 — cola humana por variante exacta, INTEGRADA
 
+- PR #314 integrada en `main`, commit `a9bb4297948d2b5eb3d3028e408d8e88195905b9`.
+- La cola verifica 97 tags exactos y 194 slots separados (literatura y diálogo); expone `tagProgress` y `languageProgress`, además de CSV agregado de 97 filas.
+- Estado real del workspace auditado: 0/194 documentos humanos recibidos y 194/194 pendientes. La cola no inventa textos, autores, revisiones ni firmas.
+- Ficha: [DATA-150](docs/DATA_150_EXACT_TAG_HUMAN_INTAKE_PROGRESS.md).
+
+## DATA-151/152 — Wikisource por tag exacto 30/97, INTEGRADO
+
+- PR #319 integrada en `main`, commit `964189e3190e14a8f3ad44beacd9508094fed7c4`.
+- Importador y auditor admiten los 97 tags exactos; cada tag regional exige revisión humana por obra/tag, y los recibos separan derechos de obra y licencia de transcripción.
+- Antes de integrar, Área 2→3 #47256099023 e integración transversal #47256098937 aprobaron build, suites e integración. La ejecución posterior de main #47256618343 terminó globalmente cancelada por un push concurrente, aunque sus 16 pasos de trabajo concluyeron correctamente.
+- No se han recibido obras Wikisource con manifiesto de derechos y revisión regional válidos; la cobertura real de esa fuente permanece en 0. No se cuenta un test de fixtures como adquisición.
+- Ficha: [DATA-151/152](docs/DATA_151_152_WIKISOURCE_EXACT_TAG_COVERAGE.md).
+
+## Próximas prioridades ejecutables
+
+1. Aumentar volumen en los 15 idiomas de Tatoeba CC0 insuficientes y encontrar fuentes compatibles para los diez idiomas sin documentos; mantener licencias y atribución por fuente.
+2. Obtener datos regionales explícitos y recibos auditables para no inferir cobertura de variantes desde el idioma base.
+3. Operativizar la recepción de literatura y diálogo humanos en los 194 slots; mantener revisiones, firmas y mínimos por familia.
+4. Ejecutar evaluación independiente por idioma/variante y revisión nativa; no promover perfiles provisionales a runtime aprobado.
+5. No abrir G-DATA-30, G-EXTRACT-30 o COMPRENSIÓN-30 a partir de corpus auxiliar, fixtures sintéticas o contadores de catálogo.
+
+---
 ---
 
 # DATA-131 — auditoría de integridad literal de unidades del texto fuente

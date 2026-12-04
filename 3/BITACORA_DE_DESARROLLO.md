@@ -1892,3 +1892,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Pruebas:** nuevo `tests/narrative-project-dialogue-exchange-audit.test.mjs`: intercambio válido entre capítulos, respuesta anterior a pregunta, extremos ambiguos, pregunta no incluida, participantes incompatibles y revisión documental incorrecta.
 - **Límites:** no se emparejan turnos por proximidad; pregunta ausente del lote no se declara inexistente; no se juzga adecuación semántica de la respuesta ni comprensión del destinatario.
 - **Validación:** pendiente de CI para el commit de esta fase.
+
+
+## 2026-12-04 — alineación de intervenciones y adquisición de conocimiento
+
+- **Brecha:** la obra ya podía auditar trayectorias de conocimiento y, por separado, intercambios de diálogo; faltaba contrastar una revelación/respuesta con una adquisición explícita posterior del destinatario a escala de proyecto.
+- **Implementación:** nuevo `src/narrative-dialogue-knowledge-alignment.ts`. Exige coincidencia exacta de `informationId`/`knowledgeId`, destinatario/personaje y evento de adquisición declarado. Compara línea temporal, orden y fuente cuando está anotada.
+- **Integración:** `understandMultilingualProject` expone `dialogueKnowledgeAlignment` cuando se entregan diálogos y `characterKnowledgeContext`; añade métricas de alineaciones compatibles y adquisiciones no encontradas. Exportado desde `src/index.ts`.
+- **Pruebas sintéticas originales:** alineación posterior compatible, adquisición previa, línea temporal distinta, fuente distinta, adquisición ausente, candidatos múltiples y evidencia de revisión incorrecta.
+- **Límites:** una coincidencia temporal no demuestra causalidad, comprensión, aceptación ni recuerdo. No se infiere transmisión desde preguntas, secretos, negaciones, correcciones ni proximidad textual.
+- **Validación:** pendiente de CI para esta fase.

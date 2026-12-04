@@ -31,9 +31,29 @@ export async function loadSourceRegistry(filePath = REGISTRY_PATH) {
   if (registry?.schemaVersion !== "1.0.0" || registry?.registryId !== "EXTERNAL-CORPUS-SOURCES-30") {
     throw new Error("El registro de fuentes externas tiene una versión o ID no admitidos.");
   }
+  const ownerAuthorization = registry?.projectOwnerAuthorization;
+  if (ownerAuthorization?.decisionId !== "OWNER-AUTH-EXT-CORPUS-2026-12-02" ||
+      ownerAuthorization.status !== "active" ||
+      ownerAuthorization.dataOnly !== true ||
+      ownerAuthorization.provenanceRequired !== true ||
+      !Array.isArray(ownerAuthorization.allowedUses) ||
+      !ownerAuthorization.allowedUses.includes("training")) {
+    throw new Error("Adquisición bloqueada: el registro no contiene el permiso permanente y verificable del propietario para entrenamiento lingüístico externo.");
+  }
   const tatoeba = registry.sources?.find((source) => source.id === "tatoeba");
   if (!tatoeba || !Array.isArray(tatoeba.languageCodes) || tatoeba.languageCodes.length !== 30) {
     throw new Error("El registro Tatoeba debe contener exactamente los 30 idiomas del proyecto.");
+  }
+  if (!Array.isArray(tatoeba.licensesAllowed) ||
+      ALLOWED_LICENSES.some((license) => !tatoeba.licensesAllowed.includes(license)) ||
+      !Array.isArray(tatoeba.trainingLicensePolicy?.allowed) ||
+      ALLOWED_LICENSES.some((license) => !tatoeba.trainingLicensePolicy.allowed.includes(license))) {
+    throw new Error("Adquisición bloqueada: las licencias del ejecutor no coinciden con el registro de procedencia y el permiso del propietario.");
+  }
+  if (!tatoeba.trainingLicensePolicy.requirements?.includes(
+    "preserve contributor attribution for CC BY 2.0 FR"
+  )) {
+    throw new Error("Adquisición bloqueada: falta la obligación de preservar atribución para CC BY 2.0 FR.");
   }
   const bases = new Set();
   const isoCodes = new Set();

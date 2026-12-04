@@ -1,15 +1,15 @@
 /**
- * Central hard stop for external corpus ingestion and training.
- * Current owner policy: external materials may be consulted as references for
- * independent development only. No external corpus ingestion, model training,
- * product incorporation, or redistribution is authorized by the general policy.
+ * Legacy generic corpus commands remain blocked because they do not validate
+ * per-dataset licenses, source-work rights, allowed operations or provenance.
+ * This is not a project-wide ban: use a license-aware importer/evaluator whose
+ * manifest explicitly authorizes the intended operation.
  */
 const message = [
-  "BLOCKED BY PROJECT POLICY.",
-  "External corpus acquisition, import, preparation, and training are disabled.",
-  "External sources may be consulted lawfully as references for independent original development only.",
-  "See PROJECT_PERMISSIONS.md (OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03).",
-  "Do not bypass this guard by invoking a legacy workflow or script directly."
+  "LEGACY PIPELINE BLOCKED: no license-aware source manifest was supplied.",
+  "The owner authorizes lawful external datasets for training and evaluation when the source license/public-domain status permits the exact operation.",
+  "Do not bypass this guard. Use a dataset-specific importer with attribution, per-file provenance, hashes, language/task scope and separate training/evaluation permissions.",
+  "Current validated evaluation entry point: npm run eval:litbank (Area 3).",
+  "See PROJECT_PERMISSIONS.md (OWNER-LICENSED-EXTERNAL-DATA-2026-12-04)."
 ].join("\n");
 process.stderr.write(message + "\n");
 process.exitCode = 9;

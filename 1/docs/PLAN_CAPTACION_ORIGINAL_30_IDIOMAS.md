@@ -1,5 +1,7 @@
 # LNG-011B.22 — Plan operativo de captación de datos originales para 30 idiomas
 
+> **ADENDA DE CORPUS EXTERNOS REVOCADA — 2026-12-04:** la sección 9 registra una autorización anterior para importar y entrenar con corpus externos, ahora revocada por /AGENTS.md y PROJECT_PERMISSIONS.md. No ejecutar comandos, importadores, rutas o instrucciones de la sección 9, ni usar datos de terceros en fixtures, evaluación, holdout, entrenamiento o producto. Las secciones 1–8 se conservan como procedimiento de captación de material escrito originalmente para el proyecto o encargado con derechos expresos.
+
 **Fecha:** 2026-12-01  
 **Área:** 1 — Ingesta  
 **Rama:** main  
@@ -141,15 +143,15 @@ La automatización puede validar formato, rutas, tamaños, hashes, conteos y par
 
 La recepción de corpus humano descrita aquí se realiza cuando existan documentos auténticos con sus derechos y expedientes. No es un bloqueo para seguir creando contenido lingüístico original asistido. El trabajo inmediato de Área 1 sigue siendo añadir datos sustantivos a los idiomas: lote de 120 textos nuevos (4 × 30 idiomas base), después las variantes regionales y los datos de morfología, sintaxis, léxico y nombres/transliteración. Ese contenido se cuenta como producción propia, no como corpus empírico humano. La instrucción operativa está en docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md.
 
-## 9. Adenda del propietario — corpus externos de entrenamiento (2026-12-02)
+## 9. Adenda histórica del propietario — REVOCADA el 2026-12-04; no ejecutar
 
-La prohibición de usar corpus externos contenida en la versión original de este plan queda modificada por autorización expresa del propietario, exclusivamente para datos destinados al entrenamiento del modelo multilingüe. Se mantiene la captación de contenido propio y encargado como una vía separada y necesaria.
+La autorización descrita en esta adenda quedó revocada el 4 de diciembre de 2026. Este apartado es un registro histórico, no una autorización ni un procedimiento ejecutable. Prevalecen /AGENTS.md y PROJECT_PERMISSIONS.md: consulta externa solo como referencia lícita para desarrollo original e independiente.
 
-Los corpus externos deben ingresar por el registro y el importador definidos en:
+Las siguientes rutas se conservan únicamente como referencias históricas de implementación; no ejecutarlas ni rehabilitarlas:
 - docs/AUTORIZACION_CORPUS_EXTERNOS_2026-12-02.md
 - data/external-corpus/sources.json
 - scripts/acquire-tatoeba-corpus.mjs
 
-La primera fuente habilitada es Tatoeba, con licencias CC0 1.0 y CC BY 2.0 FR y conservación de atribución. La descarga inicial es train-only, excluye audio y no se almacena en Git. Las otras fuentes requieren revisión individual de versión, licencia, uso permitido y procedencia antes de descargarse.
+La selección de Tatoeba y las referencias a licencias CC0/CC BY describen decisiones de una autorización anterior. No se descarga, importa, almacena, evalúa ni entrena con esas fuentes bajo la política vigente.
 
 Los recuentos externos se publican por separado. No alteran los contadores de contenido propio, corpus empírico revisado, gold, DATA-30, RUNTIME-30 ni COMPRENSIÓN-30. La autorización no permite copiar código ni introducir software, modelos o servicios de terceros en el producto.

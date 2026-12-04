@@ -135,15 +135,32 @@ export function scanMultilingualDialogueAttributionCandidates(input: {
   const units = unitReport.units;
   const quoteIds = new Set<string>();
   for (const quote of quotes) {
-    if (!quote || typeof quote.candidateId !== "string" || !quote.candidateId.trim() || quoteIds.has(quote.candidateId)) {
-      throw new TypeError("Los candidatos de cita deben tener IDs únicos.");
+    if (!quote || typeof quote.candidateId !== "string" || !quote.candidateId.trim() ||
+        quote.candidateId !== quote.candidateId.trim() || quoteIds.has(quote.candidateId)) {
+      throw new TypeError("Los candidatos de cita deben tener IDs únicos y canónicos.");
+    }
+    if (quote.language !== snapshot.language ||
+        (quote.quoteKind !== "paired" && quote.quoteKind !== "symmetric") ||
+        quote.status !== "quoted-speech-candidate-speaker-unresolved") {
+      throw new TypeError("El candidato de cita debe respetar el idioma y el estado de origen del snapshot.");
     }
     quoteIds.add(quote.candidateId);
+    const validEvidence = (value: unknown): value is TextEvidence => {
+      if (!value || typeof value !== "object") return false;
+      const evidence = value as TextEvidence;
+      return evidence.projectId === snapshot.projectId && evidence.documentId === snapshot.documentId &&
+        evidence.revision === snapshot.revision && Number.isSafeInteger(evidence.start) &&
+        Number.isSafeInteger(evidence.end) && evidence.start >= 0 && evidence.end > evidence.start &&
+        evidence.end <= snapshot.text.length && typeof evidence.excerpt === "string" &&
+        snapshot.text.slice(evidence.start, evidence.end) === evidence.excerpt;
+    };
     const item = quote.quoteEvidence;
-    if (!item || item.projectId !== snapshot.projectId || item.documentId !== snapshot.documentId ||
-      item.revision !== snapshot.revision || item.start < 0 || item.end <= item.start ||
-      item.end > snapshot.text.length || snapshot.text.slice(item.start, item.end) !== item.excerpt) {
+    const content = quote.contentEvidence;
+    if (!validEvidence(item)) {
       throw new RangeError("La evidencia de cita no coincide con el snapshot.");
+    }
+    if (!validEvidence(content) || content.start <= item.start || content.end >= item.end) {
+      throw new RangeError("La evidencia del contenido citado debe estar contenida en la cita del snapshot.");
     }
   }
 

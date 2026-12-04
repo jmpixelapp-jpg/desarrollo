@@ -1,0 +1,120 @@
+import type { NarrativeWorkContextReport } from "./narrative-work-context.js";
+import type { NarrativeCrossDocumentCausalLinksReport } from "./narrative-cross-document-causal-links.js";
+import type { NarrativeEventDialogueBridgeReport } from "./narrative-event-dialogue-bridge.js";
+import type { NarrativeClaimPerspectiveAuditReport } from "./narrative-claim-perspective-audit.js";
+import type { NarrativeRetrospectiveReframingReport } from "./narrative-retrospective-reframing-audit.js";
+
+export const NARRATIVE_EVENT_INTERPRETATION_SYNTHESIS_VERSION = "0.1.0" as const;
+export interface NarrativeEventInterpretationDossier {
+  readonly eventId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly evidence: NarrativeWorkContextReport["events"][number]["evidence"];
+  readonly previousSourceEventId: string | null;
+  readonly nextSourceEventId: string | null;
+  readonly incomingTemporalRelations: readonly string[];
+  readonly outgoingTemporalRelations: readonly string[];
+  readonly incomingCausalLinks: readonly string[];
+  readonly outgoingCausalLinks: readonly string[];
+  readonly characterImpacts: readonly string[];
+  readonly dialogueUtterances: readonly string[];
+  readonly ambiguousDialogueUtterances: readonly string[];
+  readonly propositionGroups: readonly string[];
+  readonly retrospectiveInterpretations: readonly string[];
+  readonly reviewSignals: readonly string[];
+}
+export interface NarrativeEventInterpretationSynthesisReport {
+  readonly version: typeof NARRATIVE_EVENT_INTERPRETATION_SYNTHESIS_VERSION;
+  readonly projectId: string;
+  readonly dossiers: readonly NarrativeEventInterpretationDossier[];
+  readonly counts: Readonly<{
+    events: number;
+    eventsWithCausalContext: number;
+    eventsWithCharacterImpacts: number;
+    eventsWithDialogue: number;
+    eventsWithPerspectiveClaims: number;
+    eventsWithRetrospectiveInterpretation: number;
+    eventsRequiringReview: number;
+  }>;
+  readonly limitations: readonly string[];
+}
+/**
+ * Builds event-centred interpretation dossiers from validated upstream annotations.
+ * This is a traceable synthesis index, not an automatic narrative paraphrase or truth engine.
+ */
+export function synthesizeNarrativeEventInterpretation(input: {
+  readonly work: NarrativeWorkContextReport;
+  readonly crossDocumentCausalLinks?: NarrativeCrossDocumentCausalLinksReport;
+  readonly dialogueBridge?: NarrativeEventDialogueBridgeReport;
+  readonly perspectiveClaims?: NarrativeClaimPerspectiveAuditReport;
+  readonly retrospectiveReframing?: NarrativeRetrospectiveReframingReport;
+}): NarrativeEventInterpretationSynthesisReport {
+  const work=input?.work;
+  if(!work||work.version!=="0.1.0"||!Array.isArray(work.events)||!Array.isArray(work.temporalEdges)||
+    !Array.isArray(work.causalEdges)||!Array.isArray(work.characterImpacts)) {
+    throw new TypeError("Se requiere un contexto de obra narrativo válido.");
+  }
+  const projectId=work.projectId;
+  const optional=[input.crossDocumentCausalLinks,input.dialogueBridge,input.perspectiveClaims,input.retrospectiveReframing].filter(Boolean) as Array<{projectId:string}>;
+  if(optional.some(report=>report.projectId!==projectId)) throw new RangeError("Los informes de síntesis deben pertenecer al mismo proyecto.");
+  const eventIds=new Set(work.events.map(event=>event.eventId));
+  if(eventIds.size!==work.events.length) throw new RangeError("El contexto de obra contiene eventId duplicados.");
+  const externalCausal=input.crossDocumentCausalLinks?.links??[];
+  for(const link of externalCausal) if(!eventIds.has(link.causeEventId)||!eventIds.has(link.effectEventId)) throw new RangeError("Un vínculo causal externo apunta a un acontecimiento ausente.");
+  const dossiers=NarrativeEventInterpretationDossier[];
+  for(const event of work.events) {
+    const incomingTemporal=work.temporalEdges.filter(edge=>edge.toEventId===event.eventId).map(edge=>edge.relationId);
+    const outgoingTemporal=work.temporalEdges.filter(edge=>edge.fromEventId===event.eventId).map(edge=>edge.relationId);
+    const incomingCausal=[...work.causalEdges.filter(edge=>edge.effectEventId===event.eventId).map(edge=>edge.linkId),
+      ...externalCausal.filter(edge=>edge.effectEventId===event.eventId).map(edge=>edge.linkId)];
+    const outgoingCausal=[...work.causalEdges.filter(edge=>edge.causeEventId===event.eventId).map(edge=>edge.linkId),
+      ...externalCausal.filter(edge=>edge.causeEventId===event.eventId).map(edge=>edge.linkId)];
+    const impacts=work.characterImpacts.filter(impact=>impact.eventId===event.eventId).map(impact=>impact.impactId);
+    const dialogue=(input.dialogueBridge?.matches??[]).filter(match=>match.eventCandidateIds.includes(event.eventId));
+    const claims=(input.perspectiveClaims?.groups??[]).filter(group=>group.eventIds.includes(event.eventId));
+    const revisions=(input.retrospectiveReframing?.findings??[]).filter(finding=>finding.targetEventId===event.eventId);
+    const signals:string[]=[];
+    if(event.reviewStatus==="requires-human-review") signals.push("event-source-review-required");
+    if(dialogue.some(match=>match.matchStatus==="ambiguous-containing-events")) signals.push("dialogue-event-location-ambiguous");
+    if(dialogue.some(match=>match.matchStatus==="unmatched")) signals.push("dialogue-event-location-unmatched");
+    if(claims.some(group=>group.status==="same-context-polarity-conflict")) signals.push("same-context-claim-conflict");
+    if(claims.some(group=>["ambiguous-claims","insufficient-context","event-binding-mismatch"].includes(group.status))) signals.push("claim-context-unresolved");
+    if(revisions.some(finding=>finding.status!=="linked-revision"&&finding.status!=="contradiction-requires-review")) signals.push("retrospective-revision-unresolved");
+    if(revisions.some(finding=>finding.status==="contradiction-requires-review")) signals.push("retrospective-contradiction-review");
+    if(externalCausal.some(edge=>(edge.causeEventId===event.eventId||edge.effectEventId===event.eventId)&&edge.status==="ambiguous")) signals.push("cross-document-causality-ambiguous");
+    dossiers.push(Object.freeze({
+      eventId:event.eventId,documentId:event.evidence.documentId,revision:event.evidence.revision,evidence:event.evidence,
+      previousSourceEventId:event.previousSourceEventId,nextSourceEventId:event.nextSourceEventId,
+      incomingTemporalRelations:Object.freeze(incomingTemporal.sort()),outgoingTemporalRelations:Object.freeze(outgoingTemporal.sort()),
+      incomingCausalLinks:Object.freeze(incomingCausal.sort()),outgoingCausalLinks:Object.freeze(outgoingCausal.sort()),
+      characterImpacts:Object.freeze(impacts.sort()),
+      dialogueUtterances:Object.freeze(dialogue.filter(match=>match.matchStatus==="unique-containing-event").map(match=>match.utteranceId).sort()),
+      ambiguousDialogueUtterances:Object.freeze(dialogue.filter(match=>match.matchStatus!=="unique-containing-event").map(match=>match.utteranceId).sort()),
+      propositionGroups:Object.freeze(claims.map(group=>group.propositionId).sort()),
+      retrospectiveInterpretations:Object.freeze(revisions.map(finding=>finding.interpretationId).sort()),
+      reviewSignals:Object.freeze([...new Set(signals)].sort())
+    }));
+  }
+  dossiers.sort((a,b)=>a.documentId.localeCompare(b.documentId)||a.evidence.start-b.evidence.start||a.eventId.localeCompare(b.eventId));
+  const count=(predicate:(d:NarrativeEventInterpretationDossier)=>boolean)=>dossiers.filter(predicate).length;
+  return Object.freeze({
+    version:NARRATIVE_EVENT_INTERPRETATION_SYNTHESIS_VERSION,projectId,dossiers:Object.freeze(dossiers),
+    counts:Object.freeze({
+      events:dossiers.length,
+      eventsWithCausalContext:count(d=>d.incomingCausalLinks.length+d.outgoingCausalLinks.length>0),
+      eventsWithCharacterImpacts:count(d=>d.characterImpacts.length>0),
+      eventsWithDialogue:count(d=>d.dialogueUtterances.length+d.ambiguousDialogueUtterances.length>0),
+      eventsWithPerspectiveClaims:count(d=>d.propositionGroups.length>0),
+      eventsWithRetrospectiveInterpretation:count(d=>d.retrospectiveInterpretations.length>0),
+      eventsRequiringReview:count(d=>d.reviewSignals.length>0)
+    }),
+    limitations:Object.freeze([
+      "Los expedientes organizan relaciones ya anotadas; no generan un resumen semántico libre del acontecimiento.",
+      "Los enlaces temporales y causales conservan el tipo y estado originales; sucesión no equivale a causalidad.",
+      "Los participantes e impactos no prueban identidad estable entre capítulos ni estados mentales.",
+      "Los turnos ambiguos no se atribuyen a un acontecimiento único.",
+      "Los conflictos de afirmaciones y las relecturas retrospectivas permanecen sujetos a revisión humana.",
+      "La síntesis no decide verdad, intención, fiabilidad narrativa ni comprensión efectiva del lector o personaje."
+    ])
+  });
+}

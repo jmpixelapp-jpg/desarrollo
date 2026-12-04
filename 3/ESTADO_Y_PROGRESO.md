@@ -1754,3 +1754,9 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Se preservan offsets UTF-16, excerpts exactos, incertidumbre y estado `not-confirmed`; no se incorpora atribución sintáctica ni se confirma quién habla.
 - Typecheck/build/suite CI de estos commits: pendiente de resultado.
 - Diseño y límites: `docs/ASIGNACION_CONTEXTUAL_DIALOGO_ESCALA.md`.
+
+### Verificación CI — diálogo contextual (2026-12-04)
+
+- Área 3 [workflow #47295535156](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47295535156): **SUCCESS**.
+- Type-check y build: `success`; suite: **2.605/2.605 pruebas**, 0 fallos.
+- Incluye las dos regresiones de esta tanda (500 turnos y spans solapados).

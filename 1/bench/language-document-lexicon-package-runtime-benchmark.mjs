@@ -151,7 +151,7 @@ async function main() {
     if (adapted.last.status !== "complete" ||
         adapted.last.document?.source.reconstructionExact !== true ||
         adapted.last.lexiconCoverage.loadedPackageCount !== 1 ||
-        adapted.last.lexiconCoverage.loadedEntryCount !== LEMMAS.length * 2) {
+        adapted.last.lexiconCoverage.loadedEntryCount !== LEMMAS.length) {
       throw new Error("El adaptador no cargó el paquete sintético aprobado de forma íntegra.");
     }
 

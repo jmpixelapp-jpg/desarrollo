@@ -102,3 +102,5 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 ### COMPRENSIÓN-30 — continuidad de conocimiento indexada (2026-12-04)
 
 - `src/narrative-knowledge-transmission.ts` indexa adquisiciones por grupo de continuidad, conocimiento y timeline; búsqueda binaria para cada transferencia y desempate ordinal estable. Regresión con 1.500 eventos ajenos. Ver `docs/INDICE_ADQUISICIONES_CONTINUIDAD_CONOCIMIENTO.md`. CI pendiente.
+
+- CI Área 3 [#47296657906](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47296657906): type-check/build success y **2.606/2.606 pruebas**, incluye regresión con 1.500 eventos ajenos.

@@ -3,7 +3,7 @@
 - Ficha técnica: `docs/DATA_148_WIKISOURCE_EXTERNAL_ACQUISITION.md`.
 - Importador: `scripts/prepare-wikisource-training-corpus.mjs`; comando `npm run prepare:wikisource-training-corpus`.
 - Descarga por API REST de MediaWiki, conserva pageId/revisionId/timestamp, extrae HTML a texto y calcula SHA-256.
-- El manifiesto exige licencia por obra, evidencia HTTPS, revisión humana por jurisdicción, fecha y referencias internas. El software no autentica al revisor ni certifica la situación jurídica.
+- El manifiesto exige licencia de la obra, evidencia HTTPS, revisión humana por jurisdicción, fecha y referencias internas. La licencia de la transcripción se toma aparte de los metadatos de la API; CC BY/CC BY-SA exige atribución. El software no autentica al revisor ni certifica la situación jurídica.
 - Los datos se escriben solo en `.private-training-corpus/wikimedia-wikisource/`; nunca en `original-written-*`, DATA-30 propio o producto.
 - Solo tags base exactos; una fuente `en` no prueba `en-US` ni variantes regionales. El informe lista idiomas faltantes.
 - El comparador externo valida la revisión de derechos y atribución CC-BY-SA por registro. La fuente sigue siendo externa y de entrenamiento auxiliar.

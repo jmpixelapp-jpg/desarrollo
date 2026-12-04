@@ -4,11 +4,25 @@ on:
   push:
     branches: [main]
     paths:
-      - "1/**"
+      - "1/src/**"
+      - "1/tests/**"
+      - "1/scripts/**"
+      - "1/data/**"
+      - "1/bench/**"
+      - "1/package.json"
+      - "1/package-lock.json"
+      - "1/tsconfig.json"
       - ".github/workflows/area-1-runtime-and-corpus.yml"
   pull_request:
     paths:
-      - "1/**"
+      - "1/src/**"
+      - "1/tests/**"
+      - "1/scripts/**"
+      - "1/data/**"
+      - "1/bench/**"
+      - "1/package.json"
+      - "1/package-lock.json"
+      - "1/tsconfig.json"
       - ".github/workflows/area-1-runtime-and-corpus.yml"
   workflow_dispatch:
 
@@ -16,7 +30,7 @@ permissions:
   contents: read
 
 # A live external-corpus acquisition must never overlap another live acquisition.
-# Ordinary validation runs keep per-commit groups and do not cancel one another.
+# Validation runs are coalesced per ref so the newest commit replaces stale queued runs.
 concurrency:
   group: ${{ contains(github.event.head_commit.message || '', '[live-private-external-training-data-4000]') && format('area-1-live-corpus-{0}', github.ref) || format('area-1-validation-{0}', github.ref) }}
   cancel-in-progress: true

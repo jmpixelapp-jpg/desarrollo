@@ -65,9 +65,22 @@ test("rejects unsupported language and oversized documents",()=>{
 });
 
 
-test("marks Korean pronoun+particle matches as context-dependent",()=>{
+test("recognizes Korean pronoun forms attached to grammatical particles",()=>{
+ const report=scanMultilingualPronounReferenceCandidates(snap("ko","그녀가 돌아왔다. 그는 집에 갔다."));
+ const woman=report.candidates.find(candidate=>candidate.lexeme==="그녀");
+ const man=report.candidates.find(candidate=>candidate.lexeme==="그");
+ assert.ok(woman);
+ assert.ok(man);
+ assert.equal(woman.matchContext,"word-internal-context-required");
+ assert.equal(man.matchContext,"word-internal-context-required");
+});
+
+test("does not treat Korean syllables inside ordinary words as pronouns",()=>{
+ const report=scanMultilingualPronounReferenceCandidates(snap("ko","이야기 그리고 그림."));
+ assert.equal(report.candidates.length,0);
+});
+
+test("does not extract a shorter Korean pronoun from a longer pronoun form",()=>{
  const report=scanMultilingualPronounReferenceCandidates(snap("ko","그녀가 돌아왔다."));
- const item=report.candidates.find(candidate=>candidate.lexeme==="그녀");
- assert.ok(item);
- assert.equal(item.matchContext,"word-internal-context-required");
+ assert.deepEqual(report.candidates.map(candidate=>candidate.lexeme),["그녀"]);
 });

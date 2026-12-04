@@ -1577,3 +1577,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Validación:** commits publicados secuencialmente en `main`; no se ejecutaron pruebas locales. Resultado CI pendiente de observación.
 
 - **Ajuste de estrés:** el mismo escenario verifica también 9.000 IDs y 9.000 evidencias de ciclo; se indexó la pertenencia de eventos mediante `Set` para evitar un segundo recorrido cuadrático.
+
+
+## 2026-12-03 — segunda pasada de índices en trazas interdocumentales
+
+- Se añadió índice `eventId → evento/posición original` para materializar evidencias de ciclos sin volver a escanear todos los acontecimientos por cada ciclo.
+- Se añadió caché de conjuntos de IDs por entidad para reutilizar endpoints en comparaciones múltiples.
+- Se preserva el orden de evidencia de entrada aunque el listado público de IDs del ciclo permanezca ordenado lexicográficamente.
+- Regresiones: orden original de evidencias y 100 comparaciones repetidas con el mismo endpoint.
+- Validación CI pendiente; cambios limitados a `3/`.

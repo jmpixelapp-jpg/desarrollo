@@ -3,7 +3,7 @@
   "registryId": "EXTERNAL-CORPUS-SOURCES-30",
   "purpose": "lawful-reference-only-and-independent-original-development",
   "authorization": {
-    "authorizedAt": "2026-12-02",
+    "authorizedAt": "2026-12-03",
     "reaffirmedAt": "2026-12-03",
     "authorizedBy": "project-owner",
     "scope": "lawful reference consultation of texts, corpora, dictionaries, lexicons, translations, transcriptions, annotations, pretrained models/weights and third-party derived resources/profiles for independent original development only",
@@ -33,7 +33,8 @@
       "preserve source citation, license/terms evidence and internal reference notes without copying the source material",
       "a broader use requires separate documented approval from the owner and verification of third-party rights"
     ],
-    "codeAndServicesExcludedFromGeneralPermission": "Third-party source code, scripts, libraries, runtimes, software and hosted services require separate compatible licensing and permission."
+    "codeAndServicesExcludedFromGeneralPermission": "Third-party source code, scripts, libraries, runtimes, software and hosted services require separate compatible licensing and permission.",
+    "currentPolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
   },
   "sources": [
     {
@@ -359,8 +360,8 @@
     "scope": "The previous CC0-only in-memory testing exception is superseded by the latest owner instruction. No live external text acquisition/import is authorized under the general reference-only permission."
   },
   "projectOwnerAuthorization": {
-    "decisionId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04",
-    "authorizedAt": "2026-12-04",
+    "decisionId": "OWNER-AUTH-EXT-CORPUS-2026-12-02",
+    "authorizedAt": "2026-12-03",
     "authorizedBy": "project-owner",
     "status": "active",
     "purpose": "lawful consultation of third-party material strictly as reference for independent original development; no reproduction, adaptation, bulk acquisition, project-model training/fine-tuning, product integration, publication or redistribution under the general authorization",
@@ -424,7 +425,9 @@
       "CC-BY-NC": "reference-only if the license permits the consultation; no other use",
       "CC-BY-ND": "reference-only if the license permits the consultation; no adaptation",
       "unknown-or-unverified": "blocked until lawful access/consultation can be established"
-    }
+    },
+    "originalDecisionId": "OWNER-AUTH-EXT-CORPUS-2026-12-02",
+    "currentPolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
   },
   "legacyAuthorizationStatus": "All previous broad external-corpus training/product-integration authorizations and allowlists are historical and superseded by OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04.",
   "policyVersion": "reference-only-independent-development/1.0.0",

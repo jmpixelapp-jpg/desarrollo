@@ -58,3 +58,40 @@ test("indexes storyline adjacency for a large manuscript without repeated global
  assert.equal(last.incomingCausalLinkIds[0],"cause-1398");
  assert.equal(last.outgoingCausalLinkIds.length,0);
 });
+
+
+test("exposes source reading order separately from temporal and causal relations",()=>{
+ const x=fixture();
+ const later=ev("d1","LATER EVENT",60),secondDocument=ev("d2","NEW DOCUMENT",0);
+ x.eventGraph.events.push({
+  eventId:"ne-3",evidence:later,participants:[],incomingTemporalRelations:[],
+  outgoingTemporalRelations:[],temporalStatus:"no-temporal-link"
+ },{
+  eventId:"ne-4",evidence:secondDocument,participants:[],incomingTemporalRelations:[],
+  outgoingTemporalRelations:[],temporalStatus:"no-temporal-link"
+ });
+ x.consequences.events.push({
+  eventId:"ne-3",evidence:later,causalEdgesAsCause:[],causalEdgesAsEffect:[],
+  characterImpacts:[]
+ },{
+  eventId:"ne-4",evidence:secondDocument,causalEdgesAsCause:[],causalEdgesAsEffect:[],
+  characterImpacts:[]
+ });
+ x.eventGraph.events.reverse();
+ const r=buildNarrativeStorylineContext(x);
+ const byId=id=>r.events.find(event=>event.eventId===id);
+ assert.deepEqual(r.events.map(event=>event.eventId),["ne-1","ne-2","ne-3","ne-4"]);
+ assert.equal(byId("ne-1").sourceOrder,1);
+ assert.equal(byId("ne-2").sourceOrder,2);
+ assert.equal(byId("ne-3").sourceOrder,3);
+ assert.equal(byId("ne-4").sourceOrder,4);
+ assert.equal(byId("ne-1").sourceDocumentOrder,1);
+ assert.equal(byId("ne-3").sourceDocumentOrder,3);
+ assert.equal(byId("ne-4").sourceDocumentOrder,1);
+ assert.equal(byId("ne-2").previousSourceEventId,"ne-1");
+ assert.equal(byId("ne-2").nextSourceEventId,"ne-3");
+ assert.equal(byId("ne-3").nextSourceEventId,null);
+ assert.equal(byId("ne-4").previousSourceEventId,null);
+ assert.equal(byId("ne-2").incomingTemporalRelationIds[0],"tr1");
+ assert.equal(byId("ne-2").incomingCausalLinkIds[0],"c1");
+});

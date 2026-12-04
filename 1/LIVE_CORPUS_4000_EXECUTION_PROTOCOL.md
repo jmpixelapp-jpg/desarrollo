@@ -36,3 +36,14 @@ Un fallo o una lengua sin registros debe dejarse como brecha explícita; no se c
 ## Disparador
 
 La ejecución de una sola vez está asociada al paso «One-time live expanded private external-data preparation and profile training» de `.github/workflows/area-1-runtime-and-corpus.yml`, que se activa mediante el marcador `[live-private-external-training-data-4000]` en el mensaje del commit. Los resultados deben revisarse desde los logs de ese workflow antes de actualizar cualquier contador de cobertura.
+
+
+## Ejecución paralela de segmentación CJK y descubrimiento Common Voice — 4 de diciembre de 2026
+
+Además del lote Tatoeba de 30 idiomas, se lanza una ejecución aislada para:
+
+- Descargar exclusivamente particiones `train` de Universal Dependencies fijadas por commit para `zh-Hans`, `zh-Hant`, `ja-JP`, `vi-VN` y `th-TH`. Las particiones `dev` y `test` no se descargan ni se usan.
+- Validar UTF-8, reconstrucción exacta de las oraciones, licencia CC BY-SA 4.0, commit fijado y SHA-256 antes de generar perfiles de frecuencias con tokens hash; no se guardan formas literales de tokens ni frases.
+- Consultar el catálogo Common Voice v27 para comparar los 30 idiomas y candidatos regionales. Esta etapa es solo descubrimiento de metadatos; no descarga archivos de audio ni transcripciones.
+
+Los pasos se activan con `[live-ud-word-segmentation]` y `[live-cv-catalog]`. Los perfiles UD permanecen en el runner temporal, no se aprueban para distribución pública y no se integran automáticamente en runtime. El hallazgo del catálogo Common Voice tampoco cuenta como documento adquirido. La evidencia debe leerse de los logs del workflow antes de cambiar cualquier contador de cobertura.

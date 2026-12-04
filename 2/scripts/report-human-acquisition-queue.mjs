@@ -15,6 +15,11 @@ const DEFAULT_WORKSPACE = resolve(HERE, "../.private-source-intake");
 const FAMILIES = Object.freeze(["literary-corpus", "dialogue-corpus"]);
 const PARTITIONS = Object.freeze(["development", "validation", "test"]);
 
+const STATUS_ORDER = Object.freeze(Object.keys(ACTIONS));
+const STATUS_PRIORITY = Object.freeze([
+  "blocked", "partial", "not-received", "pending-human-review", "pending-signature-verification"
+]);
+
 const ACTIONS = Object.freeze({
   "not-received": "receive-three-original-human-authored-documents",
   partial: "complete-document-source-and-structural-minimum",
@@ -40,10 +45,11 @@ export function createHumanAcquisitionQueue(auditReport) {
   }
 
   const rows = auditReport.slots.map(slot => {
-    if (!slot || typeof slot.baseLanguage !== "string" ||
-        typeof slot.languageTag !== "string" || !FAMILIES.includes(slot.family) ||
-        !Object.hasOwn(ACTIONS, slot.status) || !Number.isSafeInteger(slot.documentCount) ||
-        slot.documentCount < 0) {
+    if (!slot || typeof slot.baseLanguage !== "string" || !slot.baseLanguage.trim() ||
+        typeof slot.languageTag !== "string" || !slot.languageTag.trim() ||
+        !FAMILIES.includes(slot.family) || !Object.hasOwn(ACTIONS, slot.status) ||
+        !Number.isSafeInteger(slot.documentCount) || slot.documentCount < 0 ||
+        typeof slot.meetsStructuralMinimum !== "boolean") {
       fail("el preflight contiene un slot fuera del esquema esperado.");
     }
     return Object.freeze({
@@ -58,7 +64,7 @@ export function createHumanAcquisitionQueue(auditReport) {
       minimumGenres: 2,
       requiredPartitions: [...PARTITIONS],
       nextAction: ACTIONS[slot.status],
-      meetsStructuralMinimum: slot.meetsStructuralMinimum === true
+      meetsStructuralMinimum: slot.meetsStructuralMinimum
     });
   }).sort((a, b) =>
     a.baseLanguage.localeCompare(b.baseLanguage) ||
@@ -66,11 +72,45 @@ export function createHumanAcquisitionQueue(auditReport) {
     a.family.localeCompare(b.family)
   );
 
-  const byStatus = {};
+  // Reconcilia el inventario exacto antes de publicar métricas agregadas:
+  // 97 tags únicos, cada uno con una ranura por familia, sin huecos/duplicados.
+  const slotKeys = new Set();
+  const tags = new Map();
+  for (const row of rows) {
+    const slotKey = row.languageTag + "\\u0000" + row.family;
+    if (slotKeys.has(slotKey)) fail("el preflight duplica una combinación tag/familia.");
+    slotKeys.add(slotKey);
+    const tag = tags.get(row.languageTag) ?? { baseLanguage: row.baseLanguage, rows: [] };
+    if (tag.baseLanguage !== row.baseLanguage) fail("un tag está asociado a más de un idioma base.");
+    tag.rows.push(row);
+    tags.set(row.languageTag, tag);
+  }
+  if (tags.size !== 97 || slotKeys.size !== 194) {
+    fail("el preflight no cubre exactamente los 97 tags y 194 ranuras.");
+  }
+  for (const [languageTag, tag] of tags) {
+    const families = new Set(tag.rows.map(row => row.family));
+    if (tag.rows.length !== 2 || families.size !== 2 ||
+        !FAMILIES.every(family => families.has(family))) {
+      fail("el tag " + languageTag + " no contiene exactamente las dos familias requeridas.");
+    }
+  }
+
+  const languageCodes = auditReport.languages.map(item => item?.language);
+  if (languageCodes.length !== 30 || new Set(languageCodes).size !== 30 ||
+      languageCodes.some(code => typeof code !== "string" || !code.trim())) {
+    fail("el preflight no declara exactamente los 30 idiomas base únicos.");
+  }
+  const tagBaseLanguages = new Set([...tags.values()].map(item => item.baseLanguage));
+  if (tagBaseLanguages.size !== 30 || languageCodes.some(code => !tagBaseLanguages.has(code))) {
+    fail("los idiomas base del resumen no coinciden con las 97 variantes recibidas.");
+  }
+
+  const byStatus = Object.fromEntries(STATUS_ORDER.map(status => [status, 0]));
   const byFamily = {};
   for (const family of FAMILIES) byFamily[family] = { slots: 0, received: 0, notReceived: 0, blocked: 0, pendingHumanReview: 0, pendingSignature: 0, partial: 0 };
   for (const row of rows) {
-    byStatus[row.status] = (byStatus[row.status] ?? 0) + 1;
+    byStatus[row.status] += 1;
     const item = byFamily[row.family];
     item.slots += 1;
     if (row.documentsReceived > 0) item.received += 1;
@@ -80,10 +120,79 @@ export function createHumanAcquisitionQueue(auditReport) {
     if (row.status === "pending-signature-verification") item.pendingSignature += 1;
     if (row.status === "partial") item.partial += 1;
   }
+
+  const tagProgress = [...tags.entries()].map(([languageTag, tag]) => {
+    const familyRows = tag.rows;
+    const statusCounts = Object.fromEntries(STATUS_ORDER.map(status => [status, 0]));
+    for (const row of familyRows) statusCounts[row.status] += 1;
+    const nextStatus = STATUS_PRIORITY.find(status => statusCounts[status] > 0);
+    const families = FAMILIES.map(family => {
+      const row = familyRows.find(item => item.family === family);
+      return Object.freeze({
+        family,
+        status: row.status,
+        documentsReceived: row.documentsReceived,
+        meetsStructuralMinimum: row.meetsStructuralMinimum,
+        nextAction: row.nextAction
+      });
+    });
+    return Object.freeze({
+      baseLanguage: tag.baseLanguage,
+      languageTag,
+      familySlotCount: 2,
+      receivedSlotCount: familyRows.filter(row => row.documentsReceived > 0).length,
+      documentsReceived: familyRows.reduce((sum, row) => sum + row.documentsReceived, 0),
+      structurallyCompleteFamilyCount: familyRows.filter(row => row.meetsStructuralMinimum).length,
+      notReceivedFamilyCount: statusCounts["not-received"],
+      partialFamilyCount: statusCounts.partial,
+      blockedFamilyCount: statusCounts.blocked,
+      pendingHumanReviewFamilyCount: statusCounts["pending-human-review"],
+      pendingSignatureFamilyCount: statusCounts["pending-signature-verification"],
+      status: nextStatus,
+      nextAction: ACTIONS[nextStatus],
+      byStatus: statusCounts,
+      families
+    });
+  }).sort((a, b) =>
+    a.baseLanguage.localeCompare(b.baseLanguage) ||
+    a.languageTag.localeCompare(b.languageTag)
+  );
+
+  const aggregate = {
+    receivedSlotCount: rows.filter(row => row.documentsReceived > 0).length,
+    notReceivedSlotCount: byStatus["not-received"],
+    blockedSlotCount: byStatus.blocked,
+    partialSlotCount: byStatus.partial,
+    pendingHumanReviewSlotCount: byStatus["pending-human-review"],
+    pendingSignatureSlotCount: byStatus["pending-signature-verification"],
+    structurallyCompleteSlotCount: rows.filter(row => row.meetsStructuralMinimum).length,
+    documentCount: rows.reduce((sum, row) => sum + row.documentsReceived, 0)
+  };
+  for (const [field, actual] of Object.entries(aggregate)) {
+    if (auditReport[field] !== actual) {
+      fail("el contador agregado " + field + " no concilia con las 194 ranuras.");
+    }
+  }
+
+  const languageProgress = languageCodes.map(language => {
+    const items = tagProgress.filter(item => item.baseLanguage === language);
+    return Object.freeze({
+      baseLanguage: language,
+      targetVariantCount: items.length,
+      receivedSlotCount: items.reduce((sum, item) => sum + item.receivedSlotCount, 0),
+      notReceivedSlotCount: items.reduce((sum, item) => sum + item.notReceivedFamilyCount, 0),
+      blockedSlotCount: items.reduce((sum, item) => sum + item.blockedFamilyCount, 0),
+      pendingHumanReviewCount: items.reduce((sum, item) => sum + item.pendingHumanReviewFamilyCount, 0),
+      pendingSignatureCount: items.reduce((sum, item) => sum + item.pendingSignatureFamilyCount, 0),
+      partialSlotCount: items.reduce((sum, item) => sum + item.partialFamilyCount, 0),
+      documentCount: items.reduce((sum, item) => sum + item.documentsReceived, 0)
+    });
+  });
   const missing = rows.filter(row => row.status === "not-received");
   return Object.freeze({
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     reportId: "AREA2-DATA149-HUMAN-ACQUISITION-ACTION-QUEUE",
+    reportRevision: "DATA-150-exact-tag-progress",
     sourceAuditVersion: auditReport.version,
     projectId: auditReport.projectId,
     status: auditReport.status,
@@ -99,17 +208,8 @@ export function createHumanAcquisitionQueue(auditReport) {
     documentCount: auditReport.documentCount,
     byStatus,
     byFamily,
-    languageProgress: auditReport.languages.map(item => ({
-      baseLanguage: item.language,
-      targetVariantCount: item.targetVariantCount,
-      receivedSlotCount: item.receivedSlotCount,
-      notReceivedSlotCount: item.notReceivedSlotCount,
-      blockedSlotCount: item.blockedSlotCount,
-      pendingHumanReviewCount: item.pendingHumanReviewCount,
-      pendingSignatureCount: item.pendingSignatureCount,
-      partialSlotCount: item.partialSlotCount,
-      documentCount: item.documentCount
-    })),
+    languageProgress,
+    tagProgress,
     rows,
     privacy: {
       sourceTextIncluded: false,
@@ -148,6 +248,22 @@ export function renderHumanAcquisitionQueueCsv(queue) {
   return [header, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
+export function renderHumanAcquisitionTagProgressCsv(queue) {
+  const header = [
+    "baseLanguage", "languageTag", "status", "familySlotCount", "receivedSlotCount",
+    "documentsReceived", "structurallyCompleteFamilyCount", "notReceivedFamilyCount",
+    "partialFamilyCount", "blockedFamilyCount", "pendingHumanReviewFamilyCount",
+    "pendingSignatureFamilyCount", "nextAction"
+  ];
+  const rows = queue.tagProgress.map(item => [
+    item.baseLanguage, item.languageTag, item.status, item.familySlotCount,
+    item.receivedSlotCount, item.documentsReceived, item.structurallyCompleteFamilyCount,
+    item.notReceivedFamilyCount, item.partialFamilyCount, item.blockedFamilyCount,
+    item.pendingHumanReviewFamilyCount, item.pendingSignatureFamilyCount, item.nextAction
+  ]);
+  return [header, ...rows].map(row => row.map(csvCell).join(",")).join("\\r\\n") + "\\r\\n";
+}
+
 function parseArguments(argv) {
   const args = {
     workspace: DEFAULT_WORKSPACE,
@@ -172,7 +288,7 @@ function parseArguments(argv) {
   if (typeof args.projectId !== "string" || !args.projectId.trim() || args.projectId.length > 256) {
     fail("--project-id es obligatorio.");
   }
-  if (!["json", "csv"].includes(args.format)) fail("--format debe ser json o csv.");
+  if (!["json", "csv", "tag-csv"].includes(args.format)) fail("--format debe ser json, csv o tag-csv.");
   return args;
 }
 

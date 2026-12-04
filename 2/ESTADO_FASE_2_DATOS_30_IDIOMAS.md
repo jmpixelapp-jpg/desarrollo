@@ -1,5 +1,26 @@
 
 
+## DATA-173 — muestra italiana humana PD/CC0, edición Hoepli 1920 (4 de diciembre de 2026)
+
+Se añade al catálogo privado DATA-163 *I Canti* de Giacomo Leopardi, con el texto de la cuarta edición Hoepli de Milán de 1920, editada por Michele Scherillo. La entrada upstream declara expresamente la edición, el editor y una corrección OCR puntual en el verso de *Il tramonto della luna*, además de retirar la lista de contenidos del front matter. La autoría original y la contribución editorial se revisan por separado: Leopardi murió en 1837 y Scherillo en 1930; bajo el art. 41 de la Lei 9.610/1998, ambos plazos de vida + 70 han expirado en Brasil. El repositorio externo dedica bajo CC0 1.0 su propia contribución Markdown; no se usa fuera de las pruebas privadas.
+
+- Registro: `it-i-canti-leopardi-1920-pd-cc0`; idioma base `it`; edición fuente 1920; obra publicada originalmente en 1835.
+- Autor de la obra: Giacomo Leopardi, fallecido en 1837; evidencia: https://www.treccani.it/enciclopedia/giacomo-leopardi/.
+- Editor y autor de la introducción biográfica de la edición: Michele Scherillo, fallecido en 1930; evidencia: https://www.treccani.it/enciclopedia/michele-scherillo_%28Enciclopedia-Dantesca%29/.
+- Edición: cuarta Hoepli, Milán 1920; corroboración bibliográfica: https://www.gadda.ed.ac.uk/Pages/journal/monographs/cecche/Ceccherleop3.php y catálogo de biblioteca https://www.unisob.na.it/universita/biblioteca/materiali/2022_3_bollettino.pdf.
+- Calidad: transcripción OCR; el upstream documenta un error corregido y limpieza del índice del front matter. No es gold, no tiene cotejo integral certificado con escaneos ni revisión nativa acreditada.
+- Uso: staging privado, pruebas técnicas y observación. No DATA-30, entrenamiento, producto, runtime, gold, publicación ni redistribución.
+- CI: pendiente hasta que el workflow DATA-163 ejecute build, pruebas y las seis adquisiciones independientes. No se contabiliza como adquirido antes del informe confirmado.
+
+## Próximos pasos de adquisición
+
+1. Revisar las 52 advertencias de la muestra `pt` y las 192 advertencias del lote previo, conservando el texto fuente inalterado.
+2. Ejecutar el nuevo recorrido italiano y revisar sus señales de OCR/estructura; no relajar la comprobación de manifiesto, edición, derechos ni CC0.
+3. Priorizar la siguiente tanda por calidad documental y evidencia de licencia. No admitir automáticamente transcripciones modernas de Wikisource, PGDP o ediciones digitalizadas sin identificar la capa de contribución y sus derechos.
+4. Ampliar el registro de fuentes bloqueadas con la causa concreta: variante sin revisión, edición moderna, transcriptor/editor sin fecha de fallecimiento, o licencia que no autoriza la reutilización prevista.
+5. Mantener los gates G-DATA-30 y G-EXTRACT-30 sin cambios hasta la cobertura humana y de extracción integral en los 30 idiomas.
+
+
 ## DATA-171 — muestra humana portuguesa PD/CC0 registrada para prueba privada (4 de diciembre de 2026)
 
 Se amplía de cuatro a cinco muestras humanas candidatas para el recorrido privado DATA-163, añadiendo *Memorias Posthumas de Braz Cubas* de Machado de Assis, edición de 1881. La ficha de la Biblioteca Brasiliana Guita e José Mindlin (USP) identifica el ejemplar de Rio de Janeiro, Typographia Nacional, 1881, en portugués y con derechos en dominio público. La Academia Brasileira de Letras registra el fallecimiento del autor el 29 de septiembre de 1908. Conforme al art. 41 de la Lei 9.610/1998, el plazo patrimonial expiró el 31 de diciembre de 1978 y la obra entró en dominio público en Brasil el 1 de enero de 1979. La transcripción Markdown del repositorio externo está cubierta por la dedicación CC0 1.0 únicamente en lo que el repositorio contribuye; la obra y la edición se revisan por separado.

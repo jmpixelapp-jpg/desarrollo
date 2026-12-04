@@ -123,9 +123,9 @@ jobs:
           DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-bn
         run: |
           set -o pipefail
-          npm --prefix 2 run acquire:human-test-github-sample -- \\
-            --sample bn-kapalkundala-1870-pd-cc0 \\
-            --workspace "$DATA163_PRIVATE_WORKSPACE" \\
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample bn-kapalkundala-1870-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
             | tee "$RUNNER_TEMP/data163-bengali-aggregate-report.json"
 
       - name: Acquire Polish PD/CC0 human work from pinned 1834 first edition into separate private staging
@@ -134,9 +134,9 @@ jobs:
           DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-pl
         run: |
           set -o pipefail
-          npm --prefix 2 run acquire:human-test-github-sample -- \\
-            --sample pl-pan-tadeusz-1834-pd-cc0 \\
-            --workspace "$DATA163_PRIVATE_WORKSPACE" \\
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample pl-pan-tadeusz-1834-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
             | tee "$RUNNER_TEMP/data163-polish-aggregate-report.json"
 
       - name: Publish privacy-safe aggregate results to job summary
@@ -147,8 +147,8 @@ jobs:
             "$RUNNER_TEMP/data163-tamil-aggregate-report.json" \
             "$RUNNER_TEMP/data163-spanish-aggregate-report.json" \
             "$RUNNER_TEMP/data163-english-aggregate-report.json" \
-            "$RUNNER_TEMP/data163-french-aggregate-report.json" \\
-            "$RUNNER_TEMP/data163-bengali-aggregate-report.json" \\
+            "$RUNNER_TEMP/data163-french-aggregate-report.json" \
+            "$RUNNER_TEMP/data163-bengali-aggregate-report.json" \
             "$RUNNER_TEMP/data163-polish-aggregate-report.json"; do
             if [ -f "$report" ]; then
               echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -168,5 +168,5 @@ jobs:
           DATA163_PRIVATE_WORKSPACE_PL: ${{ runner.temp }}/data163-human-test-corpus-pl
         run: |
           rm -rf -- "$DATA163_PRIVATE_WORKSPACE_TA" "$DATA163_PRIVATE_WORKSPACE_ES" \
-            "$DATA163_PRIVATE_WORKSPACE_EN" "$DATA163_PRIVATE_WORKSPACE_FR" \\
+            "$DATA163_PRIVATE_WORKSPACE_EN" "$DATA163_PRIVATE_WORKSPACE_FR" \
             "$DATA163_PRIVATE_WORKSPACE_BN" "$DATA163_PRIVATE_WORKSPACE_PL"

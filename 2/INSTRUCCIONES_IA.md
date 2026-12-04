@@ -6,6 +6,10 @@ No autoriza entrenamiento, ajuste, perfiles derivados, corpus propio/humano/gold
 
 ## DATA-166 — adquisición privada, recuperación y observabilidad
 
+### Último resultado real DATA-166 — 4 de diciembre de 2026
+
+La ejecución [#47292572340](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340) adquirió 25/30 idiomas base: 25 documentos reales, 23 observaciones completas, 2 parciales, 1.000.328 puntos de código y 1.226/1.226 pruebas de Área 2. Artefacto agregado: [#15820806523](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340/artifacts/15820806523). Pendientes: `ru`, `nl`, `fa`, `ro` (timeouts) y `ur` (licencia de transcripción no verificada). Derechos sustantivos y revisión humana siguen pendientes; no se altera DATA-30, los gates ni COMPRENSIÓN-30.
+
 - Descargador: `scripts/prepare-wikisource-test-corpus.mjs`; manifiesto: `data/external-training-sources/wikisource-test-candidates-30.json`; staging privado: `.private-training-corpus/wikisource-test-only/`.
 - La CLI exige la ID de autorización DATA-162, pageId/revisionId y licencia MediaWiki admitida. Comparte el limitador entre metadatos y HTML y reintenta fallos transitorios HTTP/red. Los informes no contienen texto, IDs ni hashes por documento.
 - Comando: `npm run prepare:wikisource-test-corpus -- --dataset-version 2026-12-04`.

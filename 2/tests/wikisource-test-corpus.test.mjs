@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
 import {
+  normalizeTranscriptionLicense,
   prepareWikisourceTestCorpus,
   screenCandidateForTesting
 } from "../scripts/prepare-wikisource-test-corpus.mjs";
@@ -100,6 +101,27 @@ function fakeFetch() {
   };
   return { fetchImpl, calls };
 }
+
+test("DATA-154 normaliza la licencia de transcripción CC BY-SA aunque la URL termine en barra", () => {
+  assert.deepEqual(
+    normalizeTranscriptionLicense({
+      title: "Creative Commons Attribution-ShareAlike 4.0",
+      url: "https://creativecommons.org/licenses/by-sa/4.0/"
+    }),
+    {
+      id: "cc-by-sa-4.0",
+      url: "https://creativecommons.org/licenses/by-sa/4.0",
+      title: "Creative Commons Attribution-ShareAlike 4.0"
+    }
+  );
+  assert.equal(
+    normalizeTranscriptionLicense({
+      title: "Not an allowed licence",
+      url: "https://example.org/licenses/by-sa/4.0"
+    }),
+    null
+  );
+});
 
 test("DATA-154 keeps the Brazilian life-plus-70 and US pre-1931 screen conservative", () => {
   assert.equal(screenCandidateForTesting(candidate()).eligibleForTestDownload, true);

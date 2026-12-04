@@ -125,7 +125,12 @@ export function createHumanAcquisitionQueue(auditReport) {
     const familyRows = tag.rows;
     const statusCounts = Object.fromEntries(STATUS_ORDER.map(status => [status, 0]));
     for (const row of familyRows) statusCounts[row.status] += 1;
-    const nextStatus = STATUS_PRIORITY.find(status => statusCounts[status] > 0);
+    const nextActionStatus = STATUS_PRIORITY.find(status => statusCounts[status] > 0);
+    const tagStatus = statusCounts.blocked > 0 ? "blocked"
+      : statusCounts.partial > 0 || statusCounts["not-received"] === 1 ? "partial"
+      : statusCounts["not-received"] === 2 ? "not-received"
+      : statusCounts["pending-human-review"] > 0 ? "pending-human-review"
+      : "pending-signature-verification";
     const families = FAMILIES.map(family => {
       const row = familyRows.find(item => item.family === family);
       return Object.freeze({
@@ -148,8 +153,8 @@ export function createHumanAcquisitionQueue(auditReport) {
       blockedFamilyCount: statusCounts.blocked,
       pendingHumanReviewFamilyCount: statusCounts["pending-human-review"],
       pendingSignatureFamilyCount: statusCounts["pending-signature-verification"],
-      status: nextStatus,
-      nextAction: ACTIONS[nextStatus],
+      status: tagStatus,
+      nextAction: ACTIONS[nextActionStatus],
       byStatus: statusCounts,
       families
     });

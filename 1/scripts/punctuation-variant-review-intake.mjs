@@ -120,7 +120,7 @@ function validateReview(row,sample,track){
  if(!row||typeof row!=="object"||Array.isArray(row)||Object.keys(row).some(k=>!keys.has(k)))fail("Revisión "+track+" con campos inesperados.");
  identity(row,sample,"Revisión "+track);
  const type=track==="native"?"native-review":track==="variant"?"variant-review":"rights-review";
- if(row.recordType!==type||row.schemaVersion!=="1.0.0"||!validRef(row.reviewerReference)||!validRef(row.reviewEvidenceReference)||!validUtc(row.reviewedAt)||row.independenceDeclaration!==true)fail("Faltan referencias, evidencia, fecha o independencia en "+track);
+ if(row.recordType!==type||row.schemaVersion!=="1.0.0"||!validRef(row.reviewerReference)||(track!=="rights"&&!validRef(row.reviewEvidenceReference))||!validUtc(row.reviewedAt)||row.independenceDeclaration!==true)fail("Faltan referencias, evidencia, fecha o independencia en "+track);
  if(track==="native"&&!validRef(row.competenceEvidenceReference))fail("Revisión nativa sin evidencia de competencia.");
  if(track==="variant"&&(!validRef(row.competenceEvidenceReference)||!validRef(row.variantExpertiseEvidenceReference)))fail("Revisión de variante sin evidencia de competencia local.");
  if(track==="rights"&&(!validRef(row.authorityEvidenceReference)||!validRef(row.rightsEvidenceReference)))fail("Revisión formal de derechos incompleta.");

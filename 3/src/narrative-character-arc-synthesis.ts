@@ -77,15 +77,23 @@ export function synthesizeNarrativeCharacterArcs(input: {
       ...(a.description !== undefined ? { description: a.description } : {}), relatedAnnotationIds: Object.freeze([...new Set(related)].sort()), relationStatus: "unlinked" }));
   }
   const byId = new Map(normalized.map(a => [a.annotationId, a]));
+  const characterByAnnotationId = new Map(input.annotations.map(a => [a.annotationId, a.characterId]));
   const entries = normalized.map(a => {
     const related = a.relatedAnnotationIds.map(x => byId.get(x));
-    const valid = related.filter((x): x is NarrativeCharacterArcEntry => !!x && x.characterId === input.annotations.find(y => y.annotationId === a.annotationId)!.characterId && x.timelineId === a.timelineId);
-    const missingOrMismatch = related.length !== valid.length;
-    const status = related.length === 0 ? "unlinked" : missingOrMismatch || valid.some(x => x.status === "ambiguous") ? "ambiguous" : "linked";
+    const valid = a.relatedAnnotationIds.filter(x => {
+      const target = byId.get(x);
+      return !!target && characterByAnnotationId.get(x) === characterByAnnotationId.get(a.annotationId) && target.timelineId === a.timelineId;
+    });
+    const status = related.length === 0 ? "unlinked" : valid.length !== related.length || related.some(x => !!x && x.status === "ambiguous") ? "ambiguous" : "linked";
     return Object.freeze({ ...a, relationStatus: status as "linked" | "ambiguous" | "unlinked" });
   });
   const grouped = new Map<string, NarrativeCharacterArcEntry[]>();
-  for (const entry of entries) { const bucket = grouped.get(input.annotations.find(a => a.annotationId === entry.annotationId)!.characterId) ?? []; bucket.push(entry); grouped.set(input.annotations.find(a => a.annotationId === entry.annotationId)!.characterId, bucket); }
+  for (const entry of entries) {
+    const characterId = characterByAnnotationId.get(entry.annotationId)!;
+    const bucket = grouped.get(characterId) ?? [];
+    bucket.push(entry);
+    grouped.set(characterId, bucket);
+  }
   const dossiers = [...grouped.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([characterId, list]) => {
     list.sort((a,b) => a.chronologyOrder-b.chronologyOrder || a.evidence.documentId.localeCompare(b.evidence.documentId) || a.evidence.start-b.evidence.start || a.annotationId.localeCompare(b.annotationId));
     const unresolvedRelations = list.filter(a => a.relationStatus !== "linked").length;

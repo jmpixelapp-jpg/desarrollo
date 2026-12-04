@@ -299,6 +299,7 @@ jobs:
           }
           NODE
 
+      # DATA-179: this live profile training consumes the project-owned Unicode 18.0.0 normalizer; retain train/holdout separation and runner-temporary retention.
       - name: One-time live expanded private external-data preparation and profile training (up to 4,000 records per language; runner temporary only)
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-private-external-training-data-4000]')
         run: |

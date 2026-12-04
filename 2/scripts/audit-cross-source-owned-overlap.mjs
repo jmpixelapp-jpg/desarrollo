@@ -284,8 +284,13 @@ function validateExternalRecord(record, file, catalog, sourceRegistry, context) 
         !isPlainRecord(work) || !Number.isSafeInteger(work.pageId) || work.pageId <= 0 ||
         !Number.isSafeInteger(work.revisionId) || work.revisionId <= 0 ||
         typeof work.revisionTimestamp !== "string" || !Number.isFinite(Date.parse(work.revisionTimestamp)) ||
-        work.workLicense !== record.license || typeof work.workLicenseEvidenceUrl !== "string" ||
-        !isHttps(work.workLicenseEvidenceUrl) || !isPlainRecord(review) ||
+        !["public-domain", "cc0-1.0", "cc-by-4.0", "cc-by-sa-4.0"].includes(work.workLicense) ||
+        work.transcriptionLicense !== record.license ||
+        typeof work.platformLicenseTitle !== "string" || !work.platformLicenseTitle.trim() ||
+        typeof work.platformLicenseUrl !== "string" || !isHttps(work.platformLicenseUrl) ||
+        typeof work.transcriptionLicenseEvidence !== "string" || !work.transcriptionLicenseEvidence.trim() ||
+        typeof work.workLicenseEvidenceUrl !== "string" || !isHttps(work.workLicenseEvidenceUrl) ||
+        !isPlainRecord(review) ||
         review.status !== "approved" || typeof review.jurisdiction !== "string" || !review.jurisdiction.trim() ||
         typeof review.reviewerReference !== "string" || !review.reviewerReference.trim() ||
         !isIsoCalendarDate(review.reviewedAt) ||

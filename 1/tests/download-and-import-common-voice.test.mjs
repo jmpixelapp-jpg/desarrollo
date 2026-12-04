@@ -180,6 +180,65 @@ test("reutiliza archivos locales verificados sin pedir API key ni volver a desca
   }
 });
 
+test("detiene nuevas descargas al primer 429 y conserva el recibo para continuar al día siguiente", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "mdc-rate-limit-"));
+  const twoPackages = structuredClone(catalog);
+  twoPackages.verifiedPackageMatchCount = 2;
+  twoPackages.packages.push({
+    languageBase: "ur",
+    locale: "ur",
+    datasetId: "cmu5x1w3400cyo107st8cgsoq",
+    datasetUrl: "https://mozilladatacollective.com/datasets/cmu5x1w3400cyo107st8cgsoq"
+  });
+  const options = parseOptions(
+    ["--output-root=" + root, "--languages=ta,ur", "--delay-ms=0"],
+    { MDC_API_KEY: "secret-test-key" }
+  );
+  const calls = [];
+  try {
+    const result = await downloadAndImportCommonVoice(options, {
+      catalog: twoPackages,
+      loadSourceRegistry: async () => ({ registry }),
+      fetchImpl: async (url, init = {}) => {
+        calls.push({ url, method: init.method });
+        if (url.endsWith("/api/datasets/" + catalog.packages[0].datasetId)) {
+          return mockResponse({
+            id: catalog.packages[0].datasetId,
+            name: "Common Voice Scripted Speech 27.0 - Tamil",
+            locale: "ta",
+            licenseAbbreviation: "CC0-1.0",
+            datasetUrl: catalog.packages[0].datasetUrl
+          });
+        }
+        if (url.endsWith("/api/datasets/" + catalog.packages[0].datasetId + "/download")) {
+          return {
+            ok: false,
+            status: 429,
+            headers: { get: (name) => name === "Retry-After" ? "86400" : null },
+            body: null,
+            json: async () => ({ error: "Too many requests" })
+          };
+        }
+        throw new Error("unexpected request after rate limit");
+      }
+    });
+    assert.equal(result.status, "blocked");
+    assert.equal(result.rateLimitReached, true);
+    assert.equal(result.rateLimitRetryAfter, "86400");
+    assert.deepEqual(result.packagesDeferredByRateLimit, ["ur"]);
+    assert.equal(calls.length, 2);
+    assert.equal(calls.some(item => item.url.includes(twoPackages.packages[1].datasetId)), false);
+    assert.equal(result.languages.find(item => item.languageBase === "ur").status, "deferred-rate-limit");
+    const saved = JSON.parse(await readFile(result.reportPath, "utf8"));
+    assert.equal(saved.languages.length, 2);
+    assert.equal(saved.languages.find(item => item.languageBase === "ta").status, "failed");
+    assert.equal(saved.languages.find(item => item.languageBase === "ur").status, "deferred-rate-limit");
+    assert.equal(JSON.stringify(saved).includes("secret-test-key"), false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test("bloquea claves ausentes y registra denegaciones de acceso sin exponer secretos", async () => {
   const noKeyRoot = await mkdtemp(path.join(os.tmpdir(), "mdc-no-key-"));
   try {

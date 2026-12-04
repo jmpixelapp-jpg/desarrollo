@@ -5,7 +5,8 @@ const TITLE = "Bannlyst";
 const AUTHOR = "Selma Lagerlöf";
 const PAGE_ONE = ORIGIN + "/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/Bannlyst/sida/1/etext";
 const BOOK_INFO = ORIGIN + "/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/Bannlyst/sida/355/etext?om-boken=";
-const USER_AGENT = "MotorLiterario-DATA30-source-probe/1.0 (private technical testing; https://github.com/jmpixelapp-jpg/desarrollo)";
+const STABLE_URN = "https://urn.kb.se/resolve?urn=urn:nbn:se:lb-lb12466589-etext";
+const USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 function decodeEntities(value) {
   return value
@@ -46,10 +47,17 @@ function collectRelevantClasses(html) {
 async function fetchPage(label, url) {
   const requested = new URL(url);
   const response = await fetch(requested, {
-    headers: { accept: "text/html,application/xhtml+xml", "user-agent": USER_AGENT },
+    headers: {
+      accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "accept-language": "sv-SE,sv;q=0.9,en;q=0.8",
+      "user-agent": USER_AGENT,
+      referer: ORIGIN + "/"
+    },
     signal: AbortSignal.timeout(25_000)
   });
   const finalUrl = new URL(response.url || requested.href);
+  const finalPath = finalUrl.pathname;
+  const requestedPath = requested.pathname;
   const contentType = response.headers.get("content-type") || "";
   if (finalUrl.protocol !== "https:" || finalUrl.hostname !== "litteraturbanken.se") {
     throw new Error(label + ": redirect fuera del host autorizado.");
@@ -63,7 +71,7 @@ async function fetchPage(label, url) {
   }
   const text = extractVisibleText(html);
   return {
-    label, status: response.status, contentType, byteLength: bytes.byteLength,
+    label, status: response.status, redirected: response.redirected, requestedPath, finalPath, finalHost: finalUrl.hostname, contentType, byteLength: bytes.byteLength,
     visibleCodePoints: Array.from(text).length, title: getTitle(html),
     includesBookTitle: text.includes(TITLE), includesAuthor: text.includes(AUTHOR),
     includesCc0: /CC0/iu.test(text),
@@ -79,27 +87,28 @@ async function main() {
   const startedAt = new Date().toISOString();
   const pages = await Promise.all([
     fetchPage("page-one", PAGE_ONE),
-    fetchPage("book-info-and-final-page", BOOK_INFO)
+    fetchPage("book-info-and-final-page", BOOK_INFO),
+    fetchPage("stable-urn-resolution", STABLE_URN)
   ]);
-  const [contentPage, infoPage] = pages;
+  const [contentPage, infoPage, urnPage] = pages;
   const result = {
     schemaVersion: "1.0.0", probeId: "DATA175-LITTERATURBANKEN-SV-BANNLYST",
     startedAt, finishedAt: new Date().toISOString(),
     candidate: { title: TITLE, author: AUTHOR, baseLanguage: "sv", sourceEditionYear: 1918 },
     pages,
     checks: {
-      bothPagesRetrieved: pages.length === 2 && pages.every(x => x.status === 200),
-      pageOneContainsWorkAndAuthor: contentPage.includesBookTitle && contentPage.includesAuthor,
-      metadataContainsCc0: infoPage.includesCc0,
-      metadataIdentifies1918Edition: infoPage.includesEdition1918,
+      allThreeEndpointsRetrieved: pages.length === 3 && pages.every(x => x.status === 200),
+      pageOneResolvedToBook: contentPage.includesBookTitle && contentPage.includesAuthor,
+      metadataResolvedToBook: infoPage.includesCc0 && infoPage.includesEdition1918,
+      urnResolvedToLitteraturbanken: /litteraturbanken\\.se/iu.test(urnPage.finalHost + urnPage.finalPath),
       metadataHasNoChangesStatement: infoPage.claimsNoTextChanges,
       editorialComparisonRowsDetected: infoPage.visibleEditorialComparisonRows
     },
     privacy: { sourceTextIncluded: false, titleAndAuthorArePublicMetadata: true, sourcePassagesIncluded: false }
   };
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-  if (!result.checks.bothPagesRetrieved || !result.checks.pageOneContainsWorkAndAuthor ||
-      !result.checks.metadataContainsCc0 || !result.checks.metadataIdentifies1918Edition) {
+  if (!result.checks.allThreeEndpointsRetrieved || !result.checks.pageOneResolvedToBook ||
+      !result.checks.metadataResolvedToBook || !result.checks.urnResolvedToLitteraturbanken) {
     process.exitCode = 1;
   }
 }

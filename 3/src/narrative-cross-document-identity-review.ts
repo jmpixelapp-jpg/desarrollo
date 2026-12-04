@@ -39,6 +39,19 @@ function compareCanonicalIds(left: string, right: string): number {
 function requireId(value: unknown, field: string): asserts value is string {
  if(typeof value!=="string"||!value.trim()||value!==value.trim()||value.length>512) throw new TypeError(field+" debe ser un identificador canónico.");
 }
+function freezeEvidence(e: TextEvidence): TextEvidence {
+ return Object.freeze({
+  projectId:e.projectId,
+  documentId:e.documentId,
+  revision:e.revision,
+  start:e.start,
+  end:e.end,
+  excerpt:e.excerpt,
+  ...(e.page===undefined?{}:{page:e.page}),
+  ...(e.chapterId===undefined?{}:{chapterId:e.chapterId}),
+  ...(e.blockId===undefined?{}:{blockId:e.blockId})
+ });
+}
 function validateEvidence(e: TextEvidence, snapshot: DocumentSnapshot, field: string): void {
  if(!e||e.projectId!==snapshot.projectId||e.documentId!==snapshot.documentId||e.revision!==snapshot.revision||
  !Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||e.end>snapshot.text.length||
@@ -83,7 +96,7 @@ export function auditNarrativeCrossDocumentIdentityReviews(input: {
   validateEvidence(d.leftEvidence,leftSnapshot,"leftEvidence"); validateEvidence(d.rightEvidence,rightSnapshot,"rightEvidence");
   links.push(Object.freeze({decisionId:d.decisionId,leftScopedCharacterId:left.scopedCharacterId,rightScopedCharacterId:right.scopedCharacterId,
    leftDocumentId:left.documentId,rightDocumentId:right.documentId,status:d.status,reviewerId:d.reviewerId,reviewReference:d.reviewReference,
-   evidence:Object.freeze([d.leftEvidence,d.rightEvidence]) as readonly [TextEvidence,TextEvidence],reviewStatus:"human-review-declared" as const}));
+   evidence:Object.freeze([freezeEvidence(d.leftEvidence),freezeEvidence(d.rightEvidence)]) as readonly [TextEvidence,TextEvidence],reviewStatus:"human-review-declared" as const}));
  }
  links.sort((a,b)=>compareCanonicalIds(a.decisionId,b.decisionId));
  return Object.freeze({version:NARRATIVE_CROSS_DOCUMENT_IDENTITY_REVIEW_VERSION,projectId,links:Object.freeze(links),
@@ -233,7 +246,7 @@ export function auditNarrativeCrossDocumentIdentityReviewConsensus(input: {
    status:d.status,
    reviewerId:d.reviewerId,
    reviewReference:d.reviewReference,
-   evidence:Object.freeze([d.leftEvidence,d.rightEvidence]) as readonly [TextEvidence,TextEvidence],
+   evidence:Object.freeze([freezeEvidence(d.leftEvidence),freezeEvidence(d.rightEvidence)]) as readonly [TextEvidence,TextEvidence],
    reviewStatus:"human-review-declared" as const
   });
   const normalizedLink=originalLink.leftScopedCharacterId===group.leftScopedCharacterId

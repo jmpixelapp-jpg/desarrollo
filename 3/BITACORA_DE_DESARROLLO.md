@@ -2153,3 +2153,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Commits de implementación/prueba:** `ef3737d6b8a8cdf8f4773a682dec5fa7287a2e74`, `fea2b5033cfdd27e7482aba8bd619be2fb2ca587`, correcciones `d7c2fcc5642b709a8ba7244de1a901b0d638d6f5`, `aa176cfff1075139f117a442beb663fde52a644a` y `e7ce077a60ae662a7ccd1f2db8bb2c19e9519ac2`.
 - **Integración Área 2→3:** workflow [#47446481633](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47446481633) `in_progress` en la última consulta; no declarado aprobado. Workflow transversal #47446481697 cancelado, no aprobado.
 - **Alcance de la validación:** la CI confirma contratos y pruebas sintéticas; no acredita calidad interpretativa humana ni aceptación lingüística de COMPRENSIÓN-30.
+
+
+### Incidencia de CI en HEAD posterior — 2026-12-04
+
+- Después de validar el incremento de COMPRENSIÓN-30 en `e7ce077a60ae662a7ccd1f2db8bb2c19e9519ac2`, el HEAD compartido recibió otros cambios en `3/src/multilingual-morphosyntax-candidate-analysis.ts` y `3/src/index.ts`.
+- La CI de Área 3 sobre `9e8f440246fb44f76753a11809e4d77d74c34f14`, workflow #47446746139, falló en `npm run typecheck` con TS2339: `DialogueAttributionCandidate` no expone `evidence` en líneas 510–511 del nuevo módulo. No se atribuye este fallo a la síntesis de conocimiento/memoria, cuyo commit de prueba previo pasó type-check, build y 2.667 tests.
+- Integración Área 2→3 #47446746084 y transversal #47446746079 fueron canceladas por pushes posteriores; no declarar aprobaciones.
+- **Acción pendiente:** corregir/validar el nuevo módulo de morfosintaxis y ejecutar nuevamente CI sobre el HEAD final; después repetir integraciones canceladas.

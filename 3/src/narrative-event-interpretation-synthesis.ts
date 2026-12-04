@@ -10,6 +10,7 @@ export interface NarrativeEventInterpretationDossier {
   readonly documentId: string;
   readonly revision: number;
   readonly evidence: NarrativeWorkContextReport["events"][number]["evidence"];
+  readonly cooccurringEntityIds: readonly string[];
   readonly previousSourceEventId: string | null;
   readonly nextSourceEventId: string | null;
   readonly incomingTemporalRelations: readonly string[];
@@ -84,6 +85,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
     if(externalCausal.some(edge=>(edge.causeEventId===event.eventId||edge.effectEventId===event.eventId)&&edge.status==="ambiguous")) signals.push("cross-document-causality-ambiguous");
     dossiers.push(Object.freeze({
       eventId:event.eventId,documentId:event.evidence.documentId,revision:event.evidence.revision,evidence:event.evidence,
+      cooccurringEntityIds:Object.freeze([...event.cooccurringEntityIds].sort()),
       previousSourceEventId:event.previousSourceEventId,nextSourceEventId:event.nextSourceEventId,
       incomingTemporalRelations:Object.freeze(incomingTemporal.sort()),outgoingTemporalRelations:Object.freeze(outgoingTemporal.sort()),
       incomingCausalLinks:Object.freeze(incomingCausal.sort()),outgoingCausalLinks:Object.freeze(outgoingCausal.sort()),
@@ -111,7 +113,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
     limitations:Object.freeze([
       "Los expedientes organizan relaciones ya anotadas; no generan un resumen semántico libre del acontecimiento.",
       "Los enlaces temporales y causales conservan el tipo y estado originales; sucesión no equivale a causalidad.",
-      "Los participantes e impactos no prueban identidad estable entre capítulos ni estados mentales.",
+      "Las entidades coocurrentes solo indican presencia vinculada al evento; no asignan rol semántico, identidad estable entre capítulos ni estados mentales.",
       "Los turnos ambiguos no se atribuyen a un acontecimiento único.",
       "Los conflictos de afirmaciones y las relecturas retrospectivas permanecen sujetos a revisión humana.",
       "La síntesis no decide verdad, intención, fiabilidad narrativa ni comprensión efectiva del lector o personaje."

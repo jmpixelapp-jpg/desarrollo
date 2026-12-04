@@ -220,6 +220,43 @@ async function* sentenceStream(filePath) {
   yield* iterateConlluSentences(lines);
 }
 
+async function validateTrainSourceBeforeAnyProfileWrite(source, inputDirectory, lockEntry) {
+  const filePath = path.join(inputDirectory, source.trainFile);
+  const resolved = await realpath(filePath);
+  const root = await realpath(inputDirectory);
+  const relative = path.relative(root, resolved);
+  if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
+    throw fail("ud-file-outside-private-root", "El archivo train está fuera de la carpeta privada.");
+  }
+  const stat = await lstat(filePath);
+  if (!stat.isFile() || stat.isSymbolicLink()) {
+    throw fail("ud-train-not-regular-file", "La partición train debe ser un archivo regular sin symlink.");
+  }
+  const digest = await hashFile(filePath);
+  if (digest.sha256 !== lockEntry.fileSha256 || digest.byteLength !== lockEntry.byteLength) {
+    throw fail("ud-train-integrity-mismatch", "La partición train no coincide con su manifiesto privado.");
+  }
+
+  let sentenceCount = 0;
+  let lexicalTokenCount = 0;
+  let reconstructionMismatchCount = 0;
+  for await (const sentence of sentenceStream(filePath)) {
+    sentenceCount++;
+    if (!sentence.reconstructionExact) reconstructionMismatchCount++;
+    for (const token of sentence.tokens) {
+      if (normalizeWordToken(token.form, source.languageBase) !== null) lexicalTokenCount++;
+    }
+  }
+  if (reconstructionMismatchCount > 0) {
+    throw fail(
+      "ud-train-reconstruction-mismatch",
+      "La partición train contiene sentencias cuya reconstrucción no coincide exactamente con # text; se bloquea la generación de todos los perfiles."
+    );
+  }
+  if (sentenceCount === 0 || lexicalTokenCount === 0) {
+    throw fail("ud-train-no-lexical-data", "La partición train no produjo tokens léxicos para " + source.languageBase + ".");
+  }
+}
 async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry) {
   const filePath = path.join(inputDirectory, source.trainFile);
   const resolved = await realpath(filePath);

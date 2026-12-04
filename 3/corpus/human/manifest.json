@@ -9,7 +9,38 @@
     "goldRequiresIndependentNativeSpeakerAnnotation": true,
     "noAutomaticPromotionToGold": true,
     "rightsReviewRequiredBeforeExternalRedistribution": true,
-    "sourceRepositoryContentLicense": "CC0-1.0"
+    "sourceRepositoryContentLicense": "CC0-1.0",
+    "standingUserAuthorization": {
+      "authorized": true,
+      "authorizedOn": "2026-12-03",
+      "scope": "Area 3 / COMPRENSION-30 / 3/corpus/human/",
+      "purpose": [
+        "internal development",
+        "internal testing",
+        "evaluation dataset preparation",
+        "human annotation and validation"
+      ],
+      "acquisition": "Proactively search the public internet and acquire original human-authored texts without requiring the user to repeat permission, provided the work and the exact digital transcription/edition are public domain or explicitly CC0 and source provenance is retained.",
+      "excluded": [
+        "copyright-protected or uncertain material",
+        "CC BY-SA or other share-alike material unless separately authorized and compatible",
+        "modern translations or editorial layers with unclear rights",
+        "synthetic or AI-generated text represented as human-authored"
+      ],
+      "safeguards": [
+        "verify rights for the underlying work and exact digital transcription/edition separately",
+        "record author, title, language/locale, publication/death data when available, source URL, license evidence, retrieval date and SHA-256",
+        "preserve source text and orthography; do not silently normalize or alter Unicode",
+        "keep synthetic_test, human source, human annotations and adjudicated gold separate",
+        "no external redistribution, product inclusion or model training without separate review/authorization",
+        "flag uncertainty and exclude rather than assume permission"
+      ],
+      "repeatPermissionRequired": false,
+      "userInstruction": "User explicitly requested that public-domain, no-copyright material be searched for online and acquired for development, and asked that this permission be permanently documented so it is not forgotten."
+    },
+    "acquisitionScope": "Standing authorization documented in 3/corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md",
+    "authorizedForExternalRedistribution": false,
+    "authorizedForModelTraining": false
   },
   "summary": {
     "targetLanguageCount": 30,

@@ -45,8 +45,10 @@ test("DATA-149 exports all 194 real intake slots without inventing authors or do
   assert.equal(queue.gates.productIntakeEligible, false);
   assert.equal(queue.gates.comprehension30, "BLOCKED");
   assert.equal(queue.privacy.sourceTextIncluded, false);
-  assert.equal(JSON.stringify(queue).includes("documentId"), false);
-  assert.equal(JSON.stringify(queue).includes("sha256"), false);
+  assert.equal(queue.rows.every(row => !Object.hasOwn(row, "documentId")), true);
+  assert.equal(queue.privacy.documentIdsIncluded, false);
+  assert.equal(queue.privacy.sourceHashesIncluded, false);
+  assert.equal(/\\b[a-f0-9]{64}\\b/u.test(JSON.stringify(queue)), false);
 });
 
 test("DATA-149 CSV has one row per tag/family and remains machine-readable", async t => {

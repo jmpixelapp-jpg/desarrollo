@@ -3,6 +3,7 @@ import type { NarrativeCrossDocumentCausalLinksReport } from "./narrative-cross-
 import type { NarrativeEventDialogueBridgeReport } from "./narrative-event-dialogue-bridge.js";
 import type { NarrativeClaimPerspectiveAuditReport } from "./narrative-claim-perspective-audit.js";
 import type { NarrativeRetrospectiveReframingReport } from "./narrative-retrospective-reframing-audit.js";
+import type { NarrativeProjectDialogueExchangeAuditReport } from "./narrative-project-dialogue-exchange-audit.js";
 
 export const NARRATIVE_EVENT_INTERPRETATION_SYNTHESIS_VERSION = "0.1.0" as const;
 export interface NarrativeEventInterpretationDossier {
@@ -19,6 +20,14 @@ export interface NarrativeEventInterpretationDossier {
   readonly outgoingCausalLinks: readonly string[];
   readonly characterImpacts: readonly string[];
   readonly dialogueUtterances: readonly string[];
+  readonly dialogueExchangeFindings: readonly Readonly<{
+    answerUtteranceId: string;
+    questionUtteranceId: string;
+    status: NarrativeProjectDialogueExchangeAuditReport["findings"][number]["status"];
+    roleInExchange: "answer" | "question";
+    relatedDocumentId?: string;
+    explanation: string;
+  }>[];
   readonly dialogueTurns: readonly Readonly<{
     utteranceId: string;
     speakerId: string;
@@ -67,7 +76,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
     throw new TypeError("Se requiere un contexto de obra narrativo válido.");
   }
   const projectId=work.projectId;
-  const optional=[input.crossDocumentCausalLinks,input.dialogueBridge,input.perspectiveClaims,input.retrospectiveReframing].filter(Boolean) as Array<{projectId:string}>;
+  const optional=[input.crossDocumentCausalLinks,input.dialogueBridge,input.perspectiveClaims,input.retrospectiveReframing,input.dialogueExchanges].filter(Boolean) as Array<{projectId:string}>;
   if(optional.some(report=>report.projectId!==projectId)) throw new RangeError("Los informes de síntesis deben pertenecer al mismo proyecto.");
   const eventIds=new Set(work.events.map(event=>event.eventId));
   if(eventIds.size!==work.events.length) throw new RangeError("El contexto de obra contiene eventId duplicados.");
@@ -84,11 +93,23 @@ export function synthesizeNarrativeEventInterpretation(input: {
     const impacts=work.characterImpacts.filter(impact=>impact.eventId===event.eventId).map(impact=>impact.impactId);
     const dialogue=(input.dialogueBridge?.matches??[]).filter(match=>match.eventCandidateIds.includes(event.eventId));
     const claims=(input.perspectiveClaims?.groups??[]).filter(group=>group.eventIds.includes(event.eventId));
+    const exchanges=(input.dialogueExchanges?.findings??[]).flatMap(finding=>{
+      const contains=(evidence:{documentId:string;revision:number;start:number;end:number})=>
+        evidence.documentId===event.evidence.documentId&&evidence.revision===event.evidence.revision&&
+        event.evidence.start<=evidence.start&&event.evidence.end>=evidence.end;
+      const matchesAnswer=contains(finding.answerEvidence);
+      const matchesQuestion=!!finding.questionEvidence&&contains(finding.questionEvidence);
+      return [
+        ...(matchesAnswer?[{answerUtteranceId:finding.answerUtteranceId,questionUtteranceId:finding.questionUtteranceId,status:finding.status,roleInExchange:"answer" as const,relatedDocumentId:finding.questionDocumentId,explanation:finding.explanation}]:[]),
+        ...(matchesQuestion?[{answerUtteranceId:finding.answerUtteranceId,questionUtteranceId:finding.questionUtteranceId,status:finding.status,roleInExchange:"question" as const,relatedDocumentId:finding.answerDocumentId,explanation:finding.explanation}]:[])
+      ];
+    });
     const revisions=(input.retrospectiveReframing?.findings??[]).filter(finding=>finding.targetEventId===event.eventId);
     const signals:string[]=[];
     if(event.reviewStatus==="requires-human-review") signals.push("event-source-review-required");
     if(dialogue.some(match=>match.matchStatus==="ambiguous-containing-events")) signals.push("dialogue-event-location-ambiguous");
     if(dialogue.some(match=>match.matchStatus==="unmatched")) signals.push("dialogue-event-location-unmatched");
+    if(exchanges.some(exchange=>exchange.status!=="linked-question-valid")) signals.push("dialogue-exchange-review-required");
     if(claims.some(group=>group.status==="same-context-polarity-conflict")) signals.push("same-context-claim-conflict");
     if(claims.some(group=>["ambiguous-claims","insufficient-context","event-binding-mismatch"].includes(group.status))) signals.push("claim-context-unresolved");
     if(revisions.some(finding=>finding.status!=="linked-revision"&&finding.status!=="contradiction-requires-review")) signals.push("retrospective-revision-unresolved");
@@ -102,6 +123,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       incomingCausalLinks:Object.freeze(incomingCausal.sort()),outgoingCausalLinks:Object.freeze(outgoingCausal.sort()),
       characterImpacts:Object.freeze(impacts.sort()),
       dialogueUtterances:Object.freeze(dialogue.filter(match=>match.matchStatus==="unique-containing-event").map(match=>match.utteranceId).sort()),
+      dialogueExchangeFindings:Object.freeze(exchanges.map(exchange=>Object.freeze(exchange)).sort((a,b)=>a.answerUtteranceId.localeCompare(b.answerUtteranceId)||a.roleInExchange.localeCompare(b.roleInExchange))),
       dialogueTurns:Object.freeze(dialogue.map(match=>Object.freeze({
         utteranceId:match.utteranceId,speakerId:match.speakerId,recipientId:match.recipientId,
         timelineId:match.timelineId,eventKind:match.eventKind,matchStatus:match.matchStatus,
@@ -133,6 +155,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       "Las entidades coocurrentes solo indican presencia vinculada al evento; no asignan rol semántico, identidad estable entre capítulos ni estados mentales.",
       "Los turnos ambiguos no se atribuyen a un acontecimiento único.",
       "El expediente conserva hablante, destinatario, tipo de intervención y evidencia; estos IDs son anotaciones, no identidades ni actos comunicativos verificados.",
+      "Los enlaces explícitos pregunta-respuesta se proyectan a cada acontecimiento solo cuando la evidencia de ese extremo queda contenida en su span; la validez estructural no acredita pertinencia semántica de la respuesta.",
       "Los conflictos de afirmaciones y las relecturas retrospectivas permanecen sujetos a revisión humana.",
       "La síntesis no decide verdad, intención, fiabilidad narrativa ni comprensión efectiva del lector o personaje."
     ])

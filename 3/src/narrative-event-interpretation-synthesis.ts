@@ -72,6 +72,9 @@ export interface NarrativeEventInterpretationSynthesisReport {
     eventsWithDialogue: number;
     eventsWithPerspectiveClaims: number;
     eventsWithRetrospectiveInterpretation: number;
+    eventsWithKnowledgeObservations: number;
+    eventsWithAmbiguousKnowledgeObservations: number;
+    eventsWithTiedKnowledgeObservations: number;
     eventsRequiringReview: number;
   }>;
   readonly limitations: readonly string[];
@@ -87,6 +90,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
   readonly perspectiveClaims?: NarrativeClaimPerspectiveAuditReport;
   readonly retrospectiveReframing?: NarrativeRetrospectiveReframingReport;
   readonly dialogueExchanges?: NarrativeProjectDialogueExchangeAuditReport;
+  readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeContextReport;
 }): NarrativeEventInterpretationSynthesisReport {
   const work=input?.work;
   if(!work||work.version!=="0.1.0"||!Array.isArray(work.events)||!Array.isArray(work.temporalEdges)||
@@ -178,6 +182,9 @@ export function synthesizeNarrativeEventInterpretation(input: {
       eventsWithDialogue:count(d=>d.dialogueUtterances.length+d.ambiguousDialogueUtterances.length>0),
       eventsWithPerspectiveClaims:count(d=>d.propositionGroups.length>0),
       eventsWithRetrospectiveInterpretation:count(d=>d.retrospectiveInterpretations.length>0),
+      eventsWithKnowledgeObservations:count(d=>d.knowledgeObservations.length>0),
+      eventsWithAmbiguousKnowledgeObservations:count(d=>d.knowledgeObservations.some(entry=>entry.sourceStatus==="ambiguous")),
+      eventsWithTiedKnowledgeObservations:count(d=>d.knowledgeObservations.some(entry=>entry.sequenceStatus==="order-tie")),
       eventsRequiringReview:count(d=>d.reviewSignals.length>0)
     }),
     limitations:Object.freeze([

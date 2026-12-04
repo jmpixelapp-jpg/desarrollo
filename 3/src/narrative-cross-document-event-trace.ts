@@ -40,8 +40,10 @@ export interface NarrativeCrossDocumentEventTraceReport {
  readonly counts:Readonly<{relationTraces:number;relationTracesWithEventContext:number;cycleTraces:number;cyclesWithEventContext:number;uniqueEvents:number;uniqueClaims:number;uniqueImpacts:number}>;
  readonly limitations:readonly string[];
 }
+function canonicalId(value:unknown):value is string{return typeof value==="string"&&value.length>0&&value.length<=256&&value.trim()===value;}
+function canonicalList(values:unknown):values is readonly string[]{return Array.isArray(values)&&values.every(canonicalId)&&new Set(values).size===values.length;}
 function validEvidence(e:TextEvidence,projectId:string):boolean {
- return !!e&&e.projectId===projectId&&typeof e.documentId==="string"&&!!e.documentId.trim()&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start;
+ return !!e&&e.projectId===projectId&&canonicalId(e.documentId)&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start&&!(e.excerpt.length>0&&e.excerpt.charCodeAt(0)>=0xdc00&&e.excerpt.charCodeAt(0)<=0xdfff)&&!(e.excerpt.length>0&&e.excerpt.charCodeAt(e.excerpt.length-1)>=0xd800&&e.excerpt.charCodeAt(e.excerpt.length-1)<=0xdbff);
 }
 function contextFor(entityId:string,eventIndex:ReadonlyMap<string,readonly StorylineEventNode[]>,impactIndex:ReadonlyMap<string,readonly StorylineCharacterImpact[]>):NarrativeCrossDocumentEntityEventContext {
  const matchingEvents=eventIndex.get(entityId)??[];
@@ -64,24 +66,33 @@ export function traceNarrativeReferenceRelationsAcrossEvents(input:{
 }):NarrativeCrossDocumentEventTraceReport {
  const story=input?.storyline,relations=input?.relationComparison,cycles=input?.cycleAudit;
  if(!story||!relations||!cycles||story.version!=="0.1.0"||relations.version!=="0.1.0"||cycles.version!=="0.1.0"||!Array.isArray(story.events)||!Array.isArray(story.characterImpacts)||!Array.isArray(relations.comparisons)||!Array.isArray(cycles.cycles))throw new TypeError("Se requieren informes compatibles de storyline, relaciones y ciclos.");
- if(!story.projectId||story.projectId!==relations.projectId||story.projectId!==cycles.projectId)throw new RangeError("Los informes deben pertenecer al mismo proyecto.");
+ if(!canonicalId(story.projectId)||story.projectId!==relations.projectId||story.projectId!==cycles.projectId)throw new RangeError("Los informes deben pertenecer al mismo proyecto.");
  const eventIds=new Set<string>();
- for(const e of story.events){if(!e||!e.eventId||eventIds.has(e.eventId)||!validEvidence(e.evidence,story.projectId)||!Array.isArray(e.cooccurringEntityIds))throw new TypeError("Evento storyline inválido o duplicado.");eventIds.add(e.eventId);}
+ for(const e of story.events){if(!e||!canonicalId(e.eventId)||eventIds.has(e.eventId)||!validEvidence(e.evidence,story.projectId)||!canonicalList(e.cooccurringEntityIds))throw new TypeError("Evento storyline inválido o duplicado.");eventIds.add(e.eventId);}
  const impactIds=new Set<string>();
  const eventsByEntity=new Map<string,StorylineEventNode[]>();
  for(const event of story.events)for(const entityId of new Set<string>(event.cooccurringEntityIds)){const bucket=eventsByEntity.get(entityId)??[];bucket.push(event);eventsByEntity.set(entityId,bucket);}
  const impactsByEntity=new Map<string,StorylineCharacterImpact[]>();
- for(const impact of story.characterImpacts)for(const entityId of new Set<string>([impact.sourceCharacterId,impact.targetCharacterId])){const bucket=impactsByEntity.get(entityId)??[];bucket.push(impact);impactsByEntity.set(entityId,bucket);}
- for(const i of story.characterImpacts){if(!i||!i.impactId||impactIds.has(i.impactId)||!eventIds.has(i.eventId)||!validEvidence(i.evidence,story.projectId))throw new TypeError("Impacto storyline inválido o duplicado.");impactIds.add(i.impactId);}
+ for(const i of story.characterImpacts){
+  if(!i||!canonicalId(i.impactId)||impactIds.has(i.impactId)||!eventIds.has(i.eventId)||
+   !canonicalId(i.sourceCharacterId)||!canonicalId(i.targetCharacterId)||!canonicalId(i.impactKind)||
+   !canonicalId(i.relation)||!canonicalList(i.parentImpactIds)||
+   !(i.status==="supported"||i.status==="ambiguous")||!validEvidence(i.evidence,story.projectId))
+   throw new TypeError("Impacto storyline inválido o duplicado.");
+  impactIds.add(i.impactId);
+  for(const entityId of new Set([i.sourceCharacterId,i.targetCharacterId])){
+   const bucket=impactsByEntity.get(entityId)??[];bucket.push(i);impactsByEntity.set(entityId,bucket);
+  }
+ }
  const relationTraces:NarrativeCrossDocumentRelationEventTrace[]=relations.comparisons.map((item,index)=>{
-  if(!item||!Array.isArray(item.entityPair)||item.entityPair.length!==2||!Array.isArray(item.claimIds)||!Array.isArray(item.documentIds)||!Array.isArray(item.signals))throw new TypeError("Comparación de relación mal formada.");
+  if(!item||!Array.isArray(item.entityPair)||item.entityPair.length!==2||!item.entityPair.every(canonicalId)||item.entityPair[0]===item.entityPair[1]||!canonicalList(item.claimIds)||!canonicalList(item.documentIds)||!canonicalList(item.signals))throw new TypeError("Comparación de relación mal formada.");
   const leftContext=contextFor(item.entityPair[0],eventsByEntity,impactsByEntity),rightContext=contextFor(item.entityPair[1],eventsByEntity,impactsByEntity);
   const sharedEventIds=leftContext.eventIds.filter(id=>rightContext.eventIds.includes(id));
   const hasContext=leftContext.eventIds.length+rightContext.eventIds.length>0;
   return Object.freeze({traceId:"cross-event:relation:"+index+":"+item.entityPair.join("::"),entityPair:Object.freeze([...item.entityPair]) as readonly [string,string],claimIds:Object.freeze([...item.claimIds]),sourceDocumentIds:Object.freeze([...item.documentIds]),signals:Object.freeze([...item.signals]),leftContext,rightContext,sharedEventIds:Object.freeze(sharedEventIds),interpretation:hasContext?"cross-document-context-linked-review-required" as const:"no-event-context-found" as const});
  });
  const cycleTraces:NarrativeCrossDocumentCycleEventTrace[]=cycles.cycles.map((cycle:NarrativeReferenceChainCycleAuditReport["cycles"][number],index:number)=>{
-  if(!cycle||!Array.isArray(cycle.entityIds)||!Array.isArray(cycle.claimIds))throw new TypeError("Ciclo de referencias mal formado.");
+  if(!cycle||!canonicalList(cycle.entityIds)||!canonicalList(cycle.claimIds))throw new TypeError("Ciclo de referencias mal formado.");
   const contexts=cycle.entityIds.map((id:string)=>contextFor(id,eventsByEntity,impactsByEntity));
   const eventIdsForCycle=[...new Set(contexts.flatMap((c:NarrativeCrossDocumentEntityEventContext)=>c.eventIds))].sort();
   const evidence=story.events.filter(e=>eventIdsForCycle.includes(e.eventId)).map(e=>Object.freeze({...e.evidence}));

@@ -1,15 +1,15 @@
-# Permiso del propietario — material externo solo como referencia para desarrollo independiente
+# Permiso del propietario — material externo, desarrollo independiente y excepción de pruebas DATA-162
 
 **Decisión original:** `OWNER-AUTH-EXT-CORPUS-2026-12-02`  
 **Política vigente:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`  
-**Estado:** vigente; esta versión recoge la aclaración más reciente del propietario.  
+**Estado:** vigente como regla general reference-only, con la excepción específica DATA-162 documentada abajo.  
 **Ámbito:** Motor Literario, Áreas 1, 2 y 3; los 30 idiomas prioritarios.
 
-> **Regla única:** el material de terceros, incluso cuando esté protegido por derechos de autor, puede consultarse lícitamente como referencia para estudiar y desarrollar nuestros propios componentes de forma independiente. No se copia ni se incorpora al producto. No se usa para entrenar o ajustar modelos del proyecto.
+ > **Regla general:** el material de terceros puede consultarse lícitamente como referencia para desarrollo independiente. Las únicas copias/descargas para prueba permitidas son las expresamente cubiertas por DATA-162; no se incorpora material externo al producto ni se usa para entrenar o ajustar modelos.
 
 Guía operativa de DATA-30: [DATA-159 — referencias externas y desarrollo independiente](2/docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
 
-Esta regla **sustituye todas las autorizaciones anteriores más amplias** que pudieran interpretarse como permiso para copiar, adaptar, entrenar con, redistribuir o integrar directamente material de terceros. Cuando otros documentos o scripts contradigan esta política, prevalece este archivo.
+Esta regla general **sustituye las autorizaciones anteriores más amplias** que pudieran interpretarse como permiso para copiar, adaptar, entrenar con, redistribuir o integrar directamente material de terceros. La excepción posterior DATA-162 prevalece únicamente para la descarga, preparación y uso privado de escritos en las pruebas DATA-30 y validación COMPRENSIÓN-30 que cumplan esa ficha. En cualquier otro caso, prevalece la regla general de este archivo.
 
 
 ## Excepción específica DATA-162 — corpus externo para pruebas (3 de diciembre de 2026)

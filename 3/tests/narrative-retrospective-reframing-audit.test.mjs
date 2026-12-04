@@ -32,8 +32,11 @@ test("keeps contradictions for human review and preserves ambiguity",()=>{
 test("detects missing links, wrong target and invalid declared order",()=>{
  const missing=auditNarrativeRetrospectiveReframing({projectId:"reframing-project",snapshots,eventAnchors:[],revisions:[later]});
  assert.equal(missing.findings[0].status,"target-event-not-found");
- const wrong=auditNarrativeRetrospectiveReframing({projectId:"reframing-project",snapshots,eventAnchors:[anchor],revisions:[initial,{...later,priorInterpretationId:"initial-reading",targetEventId:"another-event"}]});
- assert.equal(wrong.findings.find(x=>x.interpretationId==="later-discovery").status,"target-event-not-found");
+ const otherAnchor={eventId:"other-event",evidence:evidence(snapshots[0],"La puerta estaba abierta.")};
+ const wrong=auditNarrativeRetrospectiveReframing({projectId:"reframing-project",snapshots,eventAnchors:[anchor,otherAnchor],revisions:[initial,{...later,priorInterpretationId:"initial-reading",targetEventId:"other-event"}]});
+ assert.equal(wrong.findings.find(x=>x.interpretationId==="later-discovery").status,"target-event-mismatch");
+ const missingPrior=auditNarrativeRetrospectiveReframing({projectId:"reframing-project",snapshots,eventAnchors:[anchor],revisions:[later]});
+ assert.equal(missingPrior.findings[0].status,"prior-interpretation-not-found");
  const order=auditNarrativeRetrospectiveReframing({projectId:"reframing-project",snapshots,eventAnchors:[anchor],revisions:[initial,{...later,chronologyOrder:5}]});
  assert.equal(order.findings.find(x=>x.interpretationId==="later-discovery").status,"revision-order-invalid");
 });

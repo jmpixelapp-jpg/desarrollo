@@ -50,7 +50,7 @@ export interface CanonicalInputIssue {
 
 export interface CanonicalInputOffsetMap {
   readonly version: 1;
-  readonly encoding: "utf-8" | "utf-16le" | "utf-16be" | "windows-1252";
+  readonly encoding: "utf-8" | "utf-16le" | "utf-16be" | "utf-32le" | "utf-32be" | "windows-1252";
   readonly bomLength: number;
   readonly byteLength: number;
   readonly textLengthUtf16: number;
@@ -65,7 +65,7 @@ export interface CanonicalInputSource {
   readonly fileName: string;
   readonly sourceFormat: "txt" | "md";
   readonly encoding: CanonicalInputOffsetMap["encoding"];
-  readonly bom: "none" | "utf-8" | "utf-16le" | "utf-16be";
+  readonly bom: "none" | "utf-8" | "utf-16le" | "utf-16be" | "utf-32le" | "utf-32be";
   readonly byteLength: number;
   readonly textLengthUtf16: number;
   readonly lineCount: number;
@@ -303,9 +303,12 @@ function validateOffsetMap(source: RecordValue, text: string): CanonicalInputOff
   const encoding = source.encoding;
   const bom = source.bom;
   const byteLength = source.byteLength;
-  const bomLength = bom === "none" ? 0 : bom === "utf-8" ? 3 : 2;
-  if (!(encoding === "utf-8" || encoding === "utf-16le" || encoding === "utf-16be" || encoding === "windows-1252") ||
-      !(bom === "none" || bom === "utf-8" || bom === "utf-16le" || bom === "utf-16be") ||
+  const bomLength = bom === "none" ? 0 : bom === "utf-8" ? 3 :
+    bom === "utf-32le" || bom === "utf-32be" ? 4 : 2;
+  if (!(encoding === "utf-8" || encoding === "utf-16le" || encoding === "utf-16be" ||
+        encoding === "utf-32le" || encoding === "utf-32be" || encoding === "windows-1252") ||
+      !(bom === "none" || bom === "utf-8" || bom === "utf-16le" || bom === "utf-16be" ||
+        bom === "utf-32le" || bom === "utf-32be") ||
       (bom !== "none" && bom !== encoding) ||
       !isSafeInteger(byteLength) || byteLength < 0 || byteLength > 64 * 1024 * 1024 ||
       source.textLengthUtf16 !== text.length ||

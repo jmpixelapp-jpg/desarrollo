@@ -1,0 +1,40 @@
+name: DATA-175 — Swedish Litteraturbanken CC0 source probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "2/scripts/probe-litteraturbanken-swedish-cc0.mjs"
+      - ".github/workflows/area2-litteraturbanken-swedish-probe.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data175-litteraturbanken-swedish-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    name: Probe CC0 Swedish e-text source without retaining its text
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+
+      - name: Inspect Litteraturbanken first-page and book-info endpoints
+        run: node 2/scripts/probe-litteraturbanken-swedish-cc0.mjs
+
+      - name: Confirm no source text or local files were retained
+        if: always()
+        run: |
+          echo "The probe emits counts and metadata only; it does not write downloaded source text."
+          test ! -e 2/.private-human-test-corpus/litteraturbanken-sv

@@ -22,7 +22,7 @@ export const DEFAULT_OVERLAP_REPORT = resolve(HERE, "../reports/cross-source-own
 const MAX_OWNED_JSONL_BYTES = 32 * 1024 * 1024;
 const MAX_PRIVATE_JSONL_BYTES = 512 * 1024 * 1024;
 const MAX_RECORDS_PER_FILE = 1_500_000;
-const ALLOWED_LICENSES = new Set(["public-domain", "cc0-1.0", "cc-by-4.0", "odc-by-1.0"]);
+const ALLOWED_LICENSES = new Set(["public-domain", "cc0-1.0", "cc-by-3.0", "cc-by-4.0", "cc-by-sa-3.0", "cc-by-sa-4.0", "odc-by-1.0"]);
 
 function fail(message) {
   throw new Error("Auditor de solapamiento entre corpus: " + message);
@@ -102,7 +102,8 @@ async function readRegistry(path) {
     const expectedStatuses = {
       "pleias-common-corpus": "approved-with-row-level-license-filter",
       "mozilla-common-voice": "approved-text-only-bulk-directory-import",
-      "tatoeba-cc0": "imported-and-trained-provisional-2026-12-03"
+      "tatoeba-cc0": "imported-and-trained-provisional-2026-12-03",
+      "wikimedia-wikisource": "approved-with-per-work-license-review"
     };
     if (expectedStatuses[source.datasetId] && source.status === expectedStatuses[source.datasetId]) {
       approved.set(source.datasetId, source);
@@ -222,6 +223,12 @@ function validateOwnedRecord(record, context, catalog) {
   }
 }
 
+function isIsoCalendarDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 function isHttps(value) {
   try { return new URL(value).protocol === "https:"; } catch { return false; }
 }
@@ -237,7 +244,7 @@ function validateExternalRecord(record, file, catalog, sourceRegistry, context) 
     ? source.optionalAttributionLicenses.map(value => String(value).toLowerCase()) : [];
   const licenseAllowed = defaultLicenses.includes(record.license) ||
     attributionLicenses.includes(record.license);
-  const attributionRequired = record.license === "cc-by-4.0" || record.license === "odc-by-1.0";
+  const attributionRequired = ["cc-by-3.0", "cc-by-4.0", "cc-by-sa-3.0", "cc-by-sa-4.0", "odc-by-1.0"].includes(record.license);
   const attributionValid = attributionRequired
     ? isPlainRecord(record.attribution) &&
       typeof record.creator === "string" && !!record.creator.trim() &&
@@ -267,7 +274,34 @@ function validateExternalRecord(record, file, catalog, sourceRegistry, context) 
   if (["mozilla-common-voice", "tatoeba-cc0"].includes(file.datasetId) && record.license !== "cc0-1.0") {
     fail("Common Voice y Tatoeba solo pueden entrar al comparador con licencia CC0-1.0.");
   }
-}
+
+  if (file.datasetId === "wikimedia-wikisource") {
+    const work = record.wikisource;
+    const review = work?.rightsReview;
+    let sourceUrl;
+    try { sourceUrl = new URL(record.sourceUrl); } catch { sourceUrl = null; }
+    const expectedHost = record.baseLanguage + ".wikisource.org";
+    if (record.languageTag !== record.baseLanguage || record.languageTagWasExplicit !== true ||
+        !isPlainRecord(work) || !Number.isSafeInteger(work.pageId) || work.pageId <= 0 ||
+        !Number.isSafeInteger(work.revisionId) || work.revisionId <= 0 ||
+        typeof work.revisionTimestamp !== "string" || !Number.isFinite(Date.parse(work.revisionTimestamp)) ||
+        !["public-domain", "cc0-1.0"].includes(work.workLicense) ||
+        work.transcriptionLicense !== record.license ||
+        typeof work.platformLicenseTitle !== "string" || !work.platformLicenseTitle.trim() ||
+        typeof work.platformLicenseUrl !== "string" || !isHttps(work.platformLicenseUrl) ||
+        typeof work.transcriptionLicenseEvidence !== "string" || !work.transcriptionLicenseEvidence.trim() ||
+        typeof work.workLicenseEvidenceUrl !== "string" || !isHttps(work.workLicenseEvidenceUrl) ||
+        !isPlainRecord(review) ||
+        review.status !== "approved" || typeof review.jurisdiction !== "string" || !review.jurisdiction.trim() ||
+        typeof review.reviewerReference !== "string" || !review.reviewerReference.trim() ||
+        !isIsoCalendarDate(review.reviewedAt) ||
+        !isHttps(review.evidenceUrl) || typeof review.evidenceReference !== "string" || !review.evidenceReference.trim() ||
+        !sourceUrl || sourceUrl.protocol !== "https:" || sourceUrl.hostname !== expectedHost ||
+        typeof record.title !== "string" || !record.title.trim() ||
+        typeof record.creator !== "string" || !record.creator.trim()) {
+      fail("una obra Wikisource carece de licencia y revisión de derechos trazables por página/jurisdicción en " + context + ".");
+    }
+  }}
 
 function emptyBaseMetric(language) {
   return {

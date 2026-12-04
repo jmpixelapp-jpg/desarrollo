@@ -267,6 +267,7 @@ export function understandMultilingualProject(input: {
     eventChainAudit,
     ...(crossDocumentEventTrace ? { crossDocumentEventTrace } : {}),
     crossDocumentCausalLinks,
+    ...(characterKnowledgeContext ? { characterKnowledgeContext } : {}),
     languageCounts: Object.freeze({ ...languageCounts }),
     counts: Object.freeze({
       documents: documents.length,

@@ -84,3 +84,17 @@ Esta política es una instrucción de alcance del proyecto, no un dictamen jurí
 
 - **2026-12-02/03:** se documentó una autorización amplia para adquisición, entrenamiento e integración de recursos externos. Esa autorización queda revocada en el alcance indicado en la sección 8.
 - **2026-12-03:** el propietario precisa que los materiales protegidos por derechos de autor deben usarse únicamente como referencia para realizar desarrollo propio e independiente. Se establece esta política como regla vigente y prevalente.
+
+
+## Permanent owner instruction — document every advance and next step
+
+After every implementation batch, update the persistent Área 1 state record before closing the work. This applies to partial work, fixes, tests, integrations and blocked work—not only completed features.
+
+- Follow [the mandatory progress-recording standard](1/docs/PROGRESS_RECORDING_STANDARD.md).
+- Add the newest dated entry at the top of [`1/ESTADO_FASE_1_30_IDIOMAS.md`](1/ESTADO_FASE_1_30_IDIOMAS.md). Record exact versions, commit/workflow IDs, files changed, verified test counts and platforms, limitations, blockers and prioritized next steps.
+- Update the affected component specification and tests whenever behavior, API contracts, schema versions or limitations change. Keep the README's current version and links aligned with the actual source.
+- Distinguish `success`, `failure`, `cancelled`, `queued/in_progress` and `skipped`. Never call queued/cancelled/skipped work passed; never attribute a result to code that was not in the validated commit.
+- Do not invent percentages or claim native/gold linguistic acceptance from synthetic fixtures, locale catalog coverage, compilation or routing tests.
+- Re-read the latest file SHA before concurrent edits and preserve other collaborators' changes.
+
+The current external-material rule above remains controlling: third-party material is reference-only under the general permission. Do not download or persist corpora, use external text as fixtures (including in-memory/temporary tests), train/adjust with it, or incorporate third-party resources into the product. Tests must use project-original or synthetic content.

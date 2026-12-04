@@ -81,9 +81,9 @@ La excepción no autoriza pesos/modelos de terceros, código de terceros, recurs
 
 ## 7. Estado de integración y siguiente paso
 
-DATA-154 queda como antecedente. La última ejecución DATA-165, workflow #47281313962, informó 20 documentos realmente descargados en 20/30 idiomas base, 18 observaciones completas y 2 parciales; faltaron diez (`zh`, `ru`, `nl`, `hi`, `ur`, `tr`, `fa`, `id`, `he`, `no`). DATA-166 corrige el limitador compartido entre metadatos/HTML, añade reintentos de red/transitorios y exige la ID ejecutable de autorización. Los derechos de las obras permanecen sin certificar y el informe indica efecto cero sobre DATA-30, los gates, el runtime y COMPRENSIÓN-30. Este resultado es una línea base de pruebas, no la cobertura completa del proyecto.
+DATA-154 y DATA-165 quedan como líneas de base históricas. La ejecución real DATA-166, workflow [#47288704894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47288704894), informó **24 documentos realmente descargados en 24/30 idiomas base**, 22 observaciones completas y 2 parciales, con 1.054.384 puntos de código procesados. El artefacto agregado [#15819481069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47288704894/artifacts/15819481069) no expone textos, IDs ni hashes por documento. Las licencias de transcripción pasaron la allowlist y la atribución fue conservada; los derechos de las obras/ediciones siguen sin certificar y la revisión humana está pendiente. Faltaron seis idiomas (`zh`, `ur`, `tr`, `sv`, `fa`, `id`). El pipeline no modificó DATA-30, los gates, runtime ni COMPRENSIÓN-30.
 
-Siguiente paso: ejecutar DATA-166 sobre el manifiesto reconciliado, resolver individualmente los huecos, validar la trazabilidad y derechos por edición/transcripción y publicar solo métricas agregadas. No promover candidatos pendientes. Los materiales admitidos quedan en el workspace temporal y aislado previsto por el pipeline.
+Siguiente paso: resolver individualmente esos seis huecos, manteniendo urdu/turco/persa en rutas de revisión independientes cuando corresponda; verificar edición, transcripción, licencias y calidad antes de contarlos. No promover candidatos pendientes, parciales ni fuentes no revisadas. Los materiales adquiridos siguen en el workspace privado temporal. DATA-166 no cubre variantes regionales ni sustituye la recepción humana.
 
 ## 8. Prevalencia
 

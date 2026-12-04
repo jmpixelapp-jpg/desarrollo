@@ -79,6 +79,13 @@ test("Area 3 package scripts block source-text audit and analysis, and the globa
   assert.match(runner, /public-domain-human-corpus-full-analysis\.test\.mjs/u);
 });
 
+test("the standalone Area 3 test runner excludes quarantined source readers and cross-area integration", async () => {
+  const runner = await read("scripts/run-project-tests.mjs");
+  assert.match(runner, /public-domain-human-corpus\.test\.mjs/u);
+  assert.match(runner, /entry\.name === "integration"/u);
+  assert.match(runner, /if \(entry\.isDirectory\(\)\)/u);
+});
+
 test("root owner policy says third-party materials are reference-only for independent development", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");

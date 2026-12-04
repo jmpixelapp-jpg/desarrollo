@@ -4,6 +4,10 @@
 
 > **Corpus histórico en cuarentena:** `3/corpus/human/` contiene 29 textos de terceros incorporados bajo una autorización anterior, ahora supersedida. Se conservan físicamente como historial, pero los 29 registros están marcados `quarantined-historical-not-for-use`; no leer, analizar, auditar, usar en tests/evaluación/entrenamiento ni integrar al producto. Los únicos tests activos usan textos propios originales o sintéticos. Véase [README de cuarentena](corpus/human/README.md) y [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md).
 
+
+**Identidad narrativa entre documentos:** el agregador `auditNarrativeCrossDocumentIdentityReviewConsensus` exige dos revisores distintos, conserva desacuerdos para adjudicación y nunca fusiona personajes automáticamente. Contrato: [quorum de identidad interdocumental](docs/NARRATIVE_CROSS_DOCUMENT_IDENTITY_QUORUM.md).
+
+
 ## Punto de entrada
 
 - [Índice operativo](INDICE_OPERATIVO.md)

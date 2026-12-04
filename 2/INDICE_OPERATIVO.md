@@ -1,3 +1,12 @@
+## Permiso vigente y excepción DATA-162 para corpus de pruebas
+
+La regla general de `PROJECT_PERMISSIONS.md` y `AGENTS.md` sigue limitando terceros a consulta de referencia, **salvo** la autorización específica del propietario DATA-162: buscar, descargar, preparar y usar escritos de dominio público verificable o licenciados para pruebas técnicas de DATA-30 y validación posterior de COMPRENSIÓN-30 en los 30 idiomas objetivo. Copias privadas, temporales y trazables; fuera de Git, producto y entrenamiento. No mezclar con inventario propio ni contar como escritos humanos/gold.
+
+- [DATA-162 — autorización, criterios de derechos, trazabilidad y aislamiento](docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md)
+- [DATA-154 — adquisición Wikisource solo para pruebas](docs/DATA_154_WIKISOURCE_TEST_ONLY_ACQUISITION_30_LANGUAGES.md) (en PR #322; no integrada en main al redactar esta nota).
+- Los históricos DATA-78/Tatoeba/Common Voice siguen suspendidos salvo que el recurso/operación concreta quede cubierto por DATA-162 y tenga derechos verificados; no ejecutar sus antiguos comandos de entrenamiento.
+
+
 ## Permiso vigente para material externo
 
 Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo se consultan lícitamente como referencia para desarrollo independiente. No se descargan/importan a DATA-30, no se entrenan modelos con ellos y no se incorporan al producto. Los apartados DATA-78 y los comandos de entrenamiento externos son históricos y quedan suspendidos.

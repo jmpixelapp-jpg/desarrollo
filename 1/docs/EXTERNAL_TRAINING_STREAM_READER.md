@@ -1,5 +1,8 @@
 # Lector verificado de entradas externas de entrenamiento
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** guía de lectura de corpus externo de entrenamiento bajo autorización anterior. El lector queda bloqueado para material de terceros; no utilizarlo para procesar, auditar o entrenar con corpus externos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
+
+
 **Componente:** DATA-125  
 **Estado:** lector en streaming implementado; compilación y suite de Área 1 aprobadas en GitHub Actions el 2 de diciembre de 2026 (1.728 pruebas, 0 fallos).  
 **Entradas:** manifiestos externos que ya pasaron las auditorías independientes de Tatoeba y Common Voice.

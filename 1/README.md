@@ -1,5 +1,8 @@
 # RUNTIME-30 0.6.9 — motor documental Unicode y estado multilingüe — 3 de diciembre de 2026
 
+> **Corpus externo para pruebas:** la única adquisición externa activa para RUNTIME-30 es Tatoeba CC0 1.0, con uso exclusivo de prueba y sin entrenamiento ni incorporación al producto. Consulte [la política obligatoria](docs/EXTERNAL_TEST_CORPUS_POLICY.md) y [el informe de estado](INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md). El lanzador ADQUIRIR_30_IDIOMAS.bat ejecuta esta ruta CC0.
+
+
 El punto de entrada público `processLanguageDocument` está en la versión **0.6.9**; el segmentador de palabras es **0.4.7** y usa **Unicode Full Case Folding 18.0.0** propio después de normalización canónica NFC. Los perfiles estadísticos UD de cinco variantes ya se reentrenaron con el mismo Full Case Folding (esquema 1.1.0), y su ejecución live verificó los cinco hashes. El texto original, su grafía y sus offsets UTF-16 se conservan.
 
 La adquisición real UD quedó verificada en el workflow [#47252750307](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47252750307): cinco fuentes `train`, cinco perfiles privados para cuatro bases y variantes `zh-Hant`, `zh-Hans`, `ja-JP`, `vi-VN` y `th-TH`; 19.346 oraciones, 388.068 tokens léxicos, 61.777 hashes únicos, cinco SHA-256 de perfiles verificados y cero discrepancias de reconstrucción. Los archivos permanecieron en almacenamiento temporal de CI, no en Git ni en el PC del propietario. El detalle reproducible y el procedimiento de persistencia privada están en [UD_WORD_SEGMENTATION_PRIVATE_ACQUISITION.md](docs/UD_WORD_SEGMENTATION_PRIVATE_ACQUISITION.md).

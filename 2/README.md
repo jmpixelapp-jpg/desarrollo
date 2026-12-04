@@ -110,7 +110,7 @@ Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descri
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
-El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. La autorización externa vigente solo permite consulta lícita como referencia y desarrollo independiente; no autoriza importar corpus de terceros, entrenar con ellos ni integrarlos en DATA-30 o el producto.
+El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. El permiso general para material externo sigue siendo reference-only. La excepción posterior y específica DATA-162 permite descargar y preparar escritos externos únicamente para pruebas técnicas privadas DATA-30 y validación posterior COMPRENSIÓN-30, con revisión por obra/edición/transcripción, trazabilidad y staging temporal privado; no permite entrenamiento, perfiles derivados, runtime/producto, corpus humano/gold ni distribución. Gates y aceptación humana no cambian.
 
 ## Historial de entregas y métricas anteriores
 

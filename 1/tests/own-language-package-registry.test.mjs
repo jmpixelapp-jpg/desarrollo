@@ -76,6 +76,8 @@ test("el informe de auditoría detalla los 97 tags y cada par familia × variant
   assert.equal(report.schemaVersion, "1.1.0");
   assert.equal(report.packageCount, 30);
   assert.equal(report.scopedPackageCount, 30);
+  assert.equal(report.unscopedPackageCount, 0);
+  assert.equal(report.manifestCoverageScopeComplete, true);
   assert.equal(report.targetVariantCount, 97);
   assert.equal(report.requiredFamilyCountPerVariant, LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES.length);
   assert.equal(report.requiredFamilyVariantPairCount, 97 * LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES.length);

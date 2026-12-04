@@ -308,6 +308,87 @@
       "sourceQuality": "historical-edition-transcription-with-structural-heading-corrections",
       "sourceQualityNote": "The upstream source note reports chapter heading promotion and removal of two stray page-number lines during Markdown conversion, while stating that the text was otherwise unchanged. Treat the sample as a historical-text acquisition and structural-processing test, not a proofread gold text or native-reviewed evaluation sample.",
       "targetCoverageNote": "Count only as Portuguese base tag pt. The source locale pt-BR does not confer independent review, dialectal validation or coverage of the project's separate pt-BR regional tag."
+    },
+    {
+      "sampleId": "it-i-canti-leopardi-1920-pd-cc0",
+      "documentId": "DATA163-IT-LEOPARDI-I-CANTI-HOEPLI-1920",
+      "sourceWorkId": "GIACOMO-LEOPARDI-I-CANTI-1835",
+      "provider": "tideswellgroup/multilingual-classics-markdown (pinned commit)",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "sourcePath": "books/it/Giacomo Leopardi/I Canti.md",
+      "baseLanguage": "it",
+      "languageTag": "it",
+      "originalLanguageTag": "it",
+      "sourceLocale": "it",
+      "family": "literary-corpus",
+      "title": "I Canti",
+      "author": "Giacomo Leopardi",
+      "publicationYear": 1835,
+      "sourceEditionYear": 1920,
+      "authorDeathYear": 1837,
+      "additionalHumanContributors": [
+        {
+          "author": "Michele Scherillo",
+          "contribution": "editorial edition and biographical introduction to the 1920 Hoepli edition",
+          "deathYear": 1930,
+          "evidenceUrl": "https://www.treccani.it/enciclopedia/michele-scherillo_%28Enciclopedia-Dantesca%29/"
+        }
+      ],
+      "additionalContributorEvidenceUrl": "https://www.treccani.it/enciclopedia/michele-scherillo_%28Enciclopedia-Dantesca%29/",
+      "manifestBook": {
+        "path": "books/it/Giacomo Leopardi/I Canti.md",
+        "locale": "it",
+        "title": "I Canti",
+        "author": "Giacomo Leopardi",
+        "language": "it",
+        "year": "1835",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/55236/pg55236.txt",
+        "source_note": "Text of the fourth Hoepli edition (Milan, 1920), edited by Michele Scherillo. Correction 2026-07-25: in Il tramonto della luna the OCR misreading 'Taltre' restored to the printed \"l'altre\" (ed alla notte / che l'altre etadi oscura). Correction 2026-07-26: front-matter contents list removed as navigation duplication."
+      },
+      "sourceNoteIncludes": [
+        "Text of the fourth Hoepli edition (Milan, 1920), edited by Michele Scherillo. Correction 2026-07-25: in Il tramonto della luna the OCR misreading 'Taltre' restored to the printed \"l'altre\" (ed alla notte / che l'altre etadi oscura). Correction 2026-07-26: front-matter contents list removed as navigation duplication."
+      ],
+      "expectedFrontmatter": {
+        "title": "I Canti",
+        "author": "Giacomo Leopardi",
+        "language": "it",
+        "year": "1835",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/55236/pg55236.txt",
+        "license": "Public domain in the United States",
+        "source_note": "Text of the fourth Hoepli edition (Milan, 1920), edited by Michele Scherillo. Correction 2026-07-25: in Il tramonto della luna the OCR misreading 'Taltre' restored to the printed \"l'altre\" (ed alla notte / che l'altre etadi oscura). Correction 2026-07-26: front-matter contents list removed as navigation duplication."
+      },
+      "sourceWorkUrl": "https://www.gutenberg.org/ebooks/55236",
+      "sourceEditionEvidenceUrl": "https://www.gadda.ed.ac.uk/Pages/journal/monographs/cecche/Ceccherleop3.php",
+      "bibliographicEvidenceUrl": "https://www.unisob.na.it/universita/biblioteca/materiali/2022_3_bollettino.pdf",
+      "authorshipEvidenceUrl": "https://www.treccani.it/enciclopedia/giacomo-leopardi/",
+      "workEvidenceUrl": "https://www.treccani.it/enciclopedia/giacomo-leopardi/",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsReviewReference": "DATA173-IT-LEOPARDI-SCHERILLO-1920-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T23:12:06.073Z",
+      "rightsLegalBasis": "Brazil Lei 9.610/1998 art. 41: the 70-year patrimonial term runs from 1 January after each author's death. Giacomo Leopardi died in 1837 (term ended 1907); the 1920 Hoepli edition and its biographical introduction are attributed to Michele Scherillo, who died in 1930 (term ended 2000). Both life-plus-70 terms are expired in Brazil. The 1920 fourth-edition bibliographic identity is cross-checked against the Edinburgh Journal of Gadda Studies and the University of Suor Orsola Benincasa library accession bulletin. The upstream collection dedicates only its own Markdown curation/rendition under CC0 1.0 and explicitly disclaims rights it does not own. This is a documented screening for private technical tests, not legal advice.",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "sourceQuality": "historical-edition-OCR-transcription-with-known-correction-and-contents-cleanup",
+      "sourceQualityNote": "The upstream note identifies the fourth Hoepli edition (Milan, 1920), edited by Michele Scherillo. It records one OCR misreading corrected to the printed reading and removal of a front-matter contents list as navigation duplication. The OCR correction is documented, but the whole transcription has not been independently proofread against scans or reviewed by a native specialist; do not treat it as gold.",
+      "targetCoverageNote": "Count only as Italian base tag it. This record does not attest any independent regional variant or dialect tag."
     }
   ]
 }

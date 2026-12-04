@@ -20,6 +20,10 @@ import {
 import {
   iterateConlluSentences
 } from "./read-conllu-word-segmentation-corpus.mjs";
+import {
+  foldUnicodeCase,
+  UNICODE_CASE_FOLD_DATA_VERSION
+} from "../dist/unicode-case-fold.js";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -28,8 +32,9 @@ const DEFAULT_CATALOG_PATH = path.join(
 );
 const MAX_TRAIN_FILE_BYTES = 128 * 1024 * 1024;
 const SOURCE_LOCK_SCHEMA = "ud-word-segmentation-source-lock/1.0.0";
-const PROFILE_SCHEMA = "hashed-ud-word-segmentation-frequency-profile/1.0.0";
-const DOMAIN_SEPARATOR = "ud-word-token-v1\u0000";
+const PROFILE_SCHEMA = "hashed-ud-word-segmentation-frequency-profile/1.1.0";
+const HASH_DOMAIN_SEPARATOR = "ud-word-token-v2-unicode-18.0.0";
+const DOMAIN_SEPARATOR = HASH_DOMAIN_SEPARATOR + "\u0000";
 
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const fail = (code, message) => {
@@ -191,8 +196,11 @@ export async function acquireUdWordSegmentationTrainSources(options, dependencie
   });
 }
 
-function normalizeWordToken(value, languageBase) {
-  const normalized = value.normalize("NFC").toLowerCase();
+export function normalizeWordToken(value, languageBase) {
+  const normalized = foldUnicodeCase(
+    value,
+    languageBase === "tr" || languageBase === "az" ? "turkic" : "default"
+  );
   if (normalized.length === 0 || normalized.trim() !== normalized) return null;
   if (!/[\p{Letter}\p{Mark}]/u.test(normalized)) return null;
   if (languageBase === "vi") return normalized.replace(/\s+/gu, " ");
@@ -365,9 +373,12 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
     status: "private-training-profile",
     languageBase: source.languageBase,
     variantTag: source.variantTag,
-    normalization: "Unicode NFC then default lowercase",
+    normalization: "Unicode " + UNICODE_CASE_FOLD_DATA_VERSION +
+      " NFC followed by Full Case Folding C/F; Turkic T overrides for tr/az",
+    normalizationMode: source.languageBase === "tr" || source.languageBase === "az" ? "turkic" : "default",
+    unicodeVersion: UNICODE_CASE_FOLD_DATA_VERSION,
     hashAlgorithm: "SHA-256",
-    hashDomainSeparator: "ud-word-token-v1",
+    hashDomainSeparator: HASH_DOMAIN_SEPARATOR,
     tokenizationSource: "Universal Dependencies CoNLL-U integer-ID FORM fields",
     source: {
       sourceId: source.sourceId,

@@ -189,3 +189,14 @@ El workflow recalculó independientemente cada digest de perfil y los cinco coin
 - `publicDistributionApproved=false` y `runtimeIntegrationComplete=false`.
 
 Esta ejecución acredita adquisición y preparación estadística privada para cinco variantes y cuatro bases lingüísticas; no acredita segmentación gold ni aprobación nativa. Tampoco conecta estos perfiles con `processLanguageDocument`: para ello sigue siendo necesario un paso separado de evaluación lingüística y adaptación con reglas/lexicones revisados. Los perfiles deben persistirse en el equipo del propietario mediante el comando PowerShell de la sección anterior; CI no deja una copia local persistente.
+
+
+## DATA-178 — normalización reproducible de perfiles UD con Unicode propio — 2026-12-03 BRT
+
+Los perfiles anteriores `1.0.0` normalizaban token forms con NFC y `toLowerCase()` del runtime de Node. Para evitar que la versión Unicode del host cambie las claves entre equipos, el entrenador ahora importa `foldUnicodeCase` y `UNICODE_CASE_FOLD_DATA_VERSION` desde el build del proyecto. Usa las tablas propias Unicode 18.0.0 (NFC + Full Case Folding C/F, y overrides Turkic T para tr/az).
+
+El formato se incrementa a `hashed-ud-word-segmentation-frequency-profile/1.1.0` y el dominio SHA-256 a `ud-word-token-v2-unicode-18.0.0`. **Los perfiles 1.0.0 y 1.1.0 son incompatibles y sus hashes no deben mezclarse.** Los perfiles anteriores siguen siendo evidencia histórica de adquisición; deben regenerarse antes de cualquier consumidor que exija normalización determinista.
+
+La prueba nueva cubre `Straße → strasse`, `ẞ → ss`, equivalencia NFC/descompuesta y contracción de espacios internos vietnamitas. Los comandos `prepare:ud-word-segmentation-profiles` y `verify:ud-word-segmentation-profiles` compilan antes de ejecutar, ya que el entrenador consume la implementación Unicode compilada del propio proyecto.
+
+Este ajuste no activa integración automática en RUNTIME-30. Mantiene perfiles privados/hash-only y requiere volver a ejecutar el entrenamiento live para emitir y verificar cinco nuevos SHA-256 del esquema 1.1.0.

@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  normalizeWordToken,
   prepareUdWordSegmentationProfiles
 } from "../scripts/prepare-ud-word-segmentation-profiles.mjs";
 
@@ -68,6 +69,15 @@ const fixtures = new Map([
     ""
   ].join("\n")]
 ]);
+
+test("normaliza tokens con Full Case Folding Unicode 18.0.0 propio", () => {
+  assert.equal(normalizeWordToken("Straße", "ja"), "strasse");
+  assert.equal(normalizeWordToken("ẞ", "vi"), "ss");
+  assert.equal(normalizeWordToken("E\\u0301", "vi"), "é");
+  assert.equal(normalizeWordToken("ĐẠI   HỌC", "vi"), "đại học");
+  assert.equal(normalizeWordToken("  शब्द  ", "hi"), null);
+  assert.equal(normalizeWordToken("12345", "ja"), null);
+});
 
 async function makeFixture() {
   const root = await mkdtemp(path.join(os.tmpdir(), "ud-word-profile-"));
@@ -148,6 +158,11 @@ test("descarga solo train y prepara cinco perfiles privados con hashes de tokens
   );
   for (const modelText of profileFiles) {
     const model = JSON.parse(modelText);
+    assert.equal(model.schemaVersion, "hashed-ud-word-segmentation-frequency-profile/1.1.0");
+    assert.equal(model.unicodeVersion, "18.0.0");
+    assert.equal(model.normalizationMode, "default");
+    assert.equal(model.hashDomainSeparator, "ud-word-token-v2-unicode-18.0.0");
+    assert.match(model.normalization, /Full Case Folding C\\/F/u);
     assert.equal(model.privacy.literalTokenFormsStored, false);
     assert.equal(model.privacy.rawSentenceTextStored, false);
     assert.equal(model.distribution.publicDistributionApproved, false);

@@ -107,32 +107,6 @@ test("el código de producto no delega trabajo a procesos, ejecutables o red", a
 });
 
 test("la suite global excluye de forma explícita las pruebas de pipelines externos retirados", async () => {
-test("los módulos legacy de adquisición, importación y entrenamiento bloquean el acceso directo a nivel de función", async () => {
-  const expectBlocked = error =>
-    error?.code === "EXTERNAL_CORPUS_OPERATION_DISABLED" &&
-    /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u.test(error.message);
-
-  const operations = [
-    () => normalizeCommonCorpusRows([], "v1"),
-    () => parseCommonVoiceValidatedSentencesTsv("", { language: "en", datasetVersion: "v1" }),
-    () => validateCommonVoiceLicenseManifest({}, { datasetVersion: "v1" }),
-    () => findCommonVoiceValidatedSentencesTsvFiles(".", { targets: [] }),
-    () => parseTatoebaCc0Tsv("", { datasetVersion: "v1" }),
-    () => prepareExternalTrainingRecords([], {}),
-    () => trainCharacterNgramProfiles([]),
-    () => scoreTextAgainstNgramProfile("original text", {}),
-    () => evaluateCharacterNgramHoldout([], {}),
-    () => prepareExternalTrainingMain(["--help"])
-  ];
-  for (const operation of operations) {
-    assert.throws(operation, expectBlocked);
-  }
-
-  await assert.rejects(auditCommonVoiceLocaleIntake({}), expectBlocked);
-  await assert.rejects(runCommonVoiceLocaleIntakeCli(["--help"]), expectBlocked);
-});
-
-
   const manifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
   assert.equal(manifest.scripts.test, "npm run build && node scripts/run-project-tests.mjs");
   const files = await collectProjectTestFiles();
@@ -141,4 +115,32 @@ test("los módulos legacy de adquisición, importación y entrenamiento bloquean
   for (const retiredFile of RETIRED_EXTERNAL_CORPUS_TEST_FILES) {
     assert.equal(names.has(retiredFile), false, retiredFile + " no debe ejecutarse en la suite global");
   }
+});
+
+test("los módulos legacy de adquisición, importación y entrenamiento bloquean el acceso directo a nivel de función", async () => {
+  const expectBlocked = error =>
+    error?.code === "EXTERNAL_CORPUS_OPERATION_DISABLED" &&
+    /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u.test(error.message);
+
+  const synchronousOperations = [
+    () => normalizeCommonCorpusRows([], "v1"),
+    () => parseCommonVoiceValidatedSentencesTsv("", { language: "en", datasetVersion: "v1" }),
+    () => validateCommonVoiceLicenseManifest({}, { datasetVersion: "v1" }),
+    () => parseTatoebaCc0Tsv("", { datasetVersion: "v1" }),
+    () => prepareExternalTrainingRecords([], {}),
+    () => trainCharacterNgramProfiles([]),
+    () => scoreTextAgainstNgramProfile("original text", {}),
+    () => evaluateCharacterNgramHoldout([], {})
+  ];
+  for (const operation of synchronousOperations) {
+    assert.throws(operation, expectBlocked);
+  }
+
+  await assert.rejects(
+    findCommonVoiceValidatedSentencesTsvFiles(".", { targets: [] }),
+    expectBlocked
+  );
+  await assert.rejects(prepareExternalTrainingMain(["--help"]), expectBlocked);
+  await assert.rejects(auditCommonVoiceLocaleIntake({}), expectBlocked);
+  await assert.rejects(runCommonVoiceLocaleIntakeCli(["--help"]), expectBlocked);
 });

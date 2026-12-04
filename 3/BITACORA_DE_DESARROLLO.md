@@ -1809,3 +1809,14 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Diseño: `docs/INDICE_RELACIONES_CONTEXTO_HISTORIA.md`.
 
 - CI validada sobre el código de esta ronda: Área 3 #47299775570 SUCCESS (2.612/2.612); Área 2–3 #47299775569 SUCCESS, build de Áreas 2/3, suites y 16/16 pruebas de integración. Los pasos de adquisición/exportación y auditoría de corpus externo aparecen skipped.
+
+
+## 2026-12-04 — atribución conservadora de IDs de acontecimientos en fusión pronominal
+
+- **Brecha detectada:** el informe de contexto de acontecimientos expone por separado la lista de eventos que contienen el pronombre y la lista de candidatos co-localizados. La fusión anterior copiaba todos los IDs de evento a cada candidato coincidente, aunque el informe aplanado no permitía reconstruir qué evento correspondía a qué candidato.
+- **Corrección:** mantener la señal booleana de co-localización por candidato, pero atribuir IDs de evento únicamente cuando hay exactamente un evento contenedor y un candidato co-localizado. Ante varios eventos o candidatos, omitir IDs en vez de inventar asociaciones.
+- **Regresión añadida:** escenarios con múltiples eventos y múltiples candidatos; comprueba que no se atribuyen IDs ambiguos y que la señal de co-localización se conserva.
+- **Límites:** no cambia la resolución de correferencia, no crea relaciones evento-personaje nuevas y no confirma identidades. Es una mejora de procedencia y abstención.
+- **Dependencias:** ninguna nueva; implementación propia en TypeScript y pruebas Node.js ya existentes.
+- **CI:** pendiente de ejecución para los commits de esta corrección.
+- **Contrato:** `docs/PROCEDENCIA_FUSION_CONTEXTO_PRONOMINAL.md`.

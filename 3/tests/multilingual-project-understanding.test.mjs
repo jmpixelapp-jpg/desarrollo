@@ -108,6 +108,75 @@ test("keeps all project documents when no precomputed storyline report is suppli
 });
 
 
+test("accepts explicitly annotated cross-document causality with exact evidence for both events and the relation",()=>{
+ const a=snap("chapter-1","Ana tomó la llave.");
+ const b=snap("chapter-2","La puerta se abrió.");
+ const first=storyline(a,"event-cause","ana");
+ const second=storyline(b,"event-effect","ana");
+ const result=understandMultilingualProject({
+  projectId:"project-a",
+  documents:[{snapshot:a},{snapshot:b}],
+  storylineReports:[first,second],
+  crossDocumentCausalLinks:[{
+   linkId:"cause-across-chapters",
+   causeEventId:"event-cause",
+   effectEventId:"event-effect",
+   relation:"causes",
+   status:"supported",
+   annotationOrigin:"human-authored",
+   causeEventEvidence:ev(a,0,a.text.length),
+   effectEventEvidence:ev(b,0,b.text.length),
+   relationEvidence:ev(a,0,18)
+  }]
+ });
+ assert.equal(result.crossDocumentCausalLinks.counts.links,1);
+ assert.equal(result.crossDocumentCausalLinks.counts.supported,1);
+ assert.equal(result.counts.crossDocumentCausalLinks,1);
+ assert.equal(result.counts.crossDocumentCausalLinksSupported,1);
+ assert.equal(result.crossDocumentCausalLinks.links[0].causeEventEvidence.documentId,"chapter-1");
+ assert.equal(result.crossDocumentCausalLinks.links[0].effectEventEvidence.documentId,"chapter-2");
+ assert.ok(result.crossDocumentCausalLinks.limitations.some(x=>x.includes("anotaciones explícitas")));
+});
+
+test("preserves ambiguous cross-document causal annotations and separates correlations",()=>{
+ const a=snap("chapter-1","La tormenta comenzó.");
+ const b=snap("chapter-2","El río creció.");
+ const first=storyline(a,"event-a","ana");
+ const second=storyline(b,"event-b","ana");
+ const result=understandMultilingualProject({
+  projectId:"project-a",documents:[{snapshot:a},{snapshot:b}],storylineReports:[first,second],
+  crossDocumentCausalLinks:[
+   {linkId:"ambiguous-link",causeEventId:"event-a",effectEventId:"event-b",relation:"contributes-to",
+    status:"ambiguous",annotationOrigin:"human-authored",causeEventEvidence:ev(a,0,a.text.length),
+    effectEventEvidence:ev(b,0,b.text.length),relationEvidence:ev(b,0,12)},
+   {linkId:"correlation-link",causeEventId:"event-a",effectEventId:"event-b",relation:"correlates-with",
+    status:"supported",annotationOrigin:"synthetic-test",causeEventEvidence:ev(a,0,a.text.length),
+    effectEventEvidence:ev(b,0,b.text.length),relationEvidence:ev(a,0,8)}
+  ]
+ });
+ assert.equal(result.crossDocumentCausalLinks.counts.ambiguous,1);
+ assert.equal(result.crossDocumentCausalLinks.counts.correlations,1);
+ assert.equal(result.counts.crossDocumentCausalLinksAmbiguous,1);
+ assert.equal(result.counts.crossDocumentCausalCorrelations,1);
+});
+
+test("rejects cross-document causal links with stale, mismatched, or same-document evidence",()=>{
+ const a=snap("chapter-1","Ana abrió la puerta.");
+ const b=snap("chapter-2","La puerta se abrió.");
+ const first=storyline(a,"event-a","ana");
+ const second=storyline(b,"event-b","ana");
+ const base={linkId:"link",causeEventId:"event-a",effectEventId:"event-b",relation:"causes",
+  status:"supported",annotationOrigin:"human-authored",causeEventEvidence:ev(a,0,a.text.length),
+  effectEventEvidence:ev(b,0,b.text.length),relationEvidence:ev(a,0,3)};
+ const docs=[{snapshot:a},{snapshot:b}];
+ assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:docs,
+  storylineReports:[first,second],crossDocumentCausalLinks:[{...base,effectEventEvidence:{...base.effectEventEvidence,revision:99}}]}),/snapshot inventariado/u);
+ assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:docs,
+  storylineReports:[first,second],crossDocumentCausalLinks:[{...base,relationEvidence:ev(snap("other","texto"),0,5)}]}),/uno de los dos documentos/u);
+ assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:[{snapshot:a}],
+  storylineReports:[first],crossDocumentCausalLinks:[{...base,causeEventId:"event-a",effectEventId:"event-a"}]}),/documentos diferentes/u);
+});
+
 test("derives event-chain topology while keeping causality and correlation separate",()=>{
  const a=snap("chapter-graph","Ana llegó y la sala cambió.");
  const report=storyline(a,"event-a","ana");

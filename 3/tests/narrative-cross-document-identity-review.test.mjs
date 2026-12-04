@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auditNarrativeCrossDocumentIdentityReviews, auditNarrativeCrossDocumentIdentityReviewConsensus } from "../dist/index.js";
+import { MAX_NARRATIVE_CROSS_DOCUMENT_IDENTITY_DECISIONS, auditNarrativeCrossDocumentIdentityReviews, auditNarrativeCrossDocumentIdentityReviewConsensus } from "../dist/index.js";
 const snap=(documentId,text,revision=1)=>({projectId:"p",documentId,revision,language:"es",text,sourceFormat:"txt"});
 const ev=(documentId,text,revision=1)=>({projectId:"p",documentId,revision,start:0,end:text.length,excerpt:text});
 const work={projectId:"p",characters:[
@@ -179,4 +179,14 @@ test("freezes the complete cross-document consensus collection graph",()=>{
  assert.equal(Object.isFrozen(pair.decisions[0].evidence[0]),true);
  assert.throws(()=>pair.decisions.push(pair.decisions[0]),TypeError);
  assert.throws(()=>{pair.decisions[0].reviewerId="forged-reviewer";},TypeError);
+});
+
+test("applies the same explicit decision budget to both identity audit entry points",()=>{
+ const oversized=Array.from({length:MAX_NARRATIVE_CROSS_DOCUMENT_IDENTITY_DECISIONS+1},()=>decision());
+ assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({
+  work,snapshots:[],decisions:oversized
+ }),/excede el presupuesto/u);
+ assert.throws(()=>auditNarrativeCrossDocumentIdentityReviewConsensus({
+  work,snapshots:[],decisions:oversized
+ }),/excede el presupuesto/u);
 });

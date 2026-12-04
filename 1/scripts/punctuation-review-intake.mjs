@@ -216,7 +216,7 @@ export function auditPunctuationReviews({packages,expectedLanguageCount=LANGUAGE
     linguisticRevisionConsensus:linguistic.revisionConsensus,linguisticConsensusRejected:linguistic.consensusRejected,linguisticDisagreement:linguistic.disagreement,
     rightsAwaitingTwoReviewers:rights.awaitingTwo,rightsConsensusConfirmed:rights.consensusAccepted,rightsConsensusRejected:rights.consensusRejected,rightsDisagreement:rights.disagreement,
     projectAcceptedSampleCount:0,projectRightsConfirmedSampleCount:0,packageIntegration:false,gData30Effect:"none",
-    coverageByLanguage:kit.coverageByLanguage,details:Object.freeze(details)
+    coverageByLanguage:Object.freeze(coverageByLanguage),details:Object.freeze(details)
   });
 }
 

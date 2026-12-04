@@ -211,7 +211,7 @@ test("rechaza la expansión TAR que supera el presupuesto y no deja TSV parcial"
   t.after(() => rm(root, { recursive: true, force: true }));
   const archivePath = path.join(root, "oversized.tar.gz");
   const outputPath = path.join(root, "stage", "train.tsv");
-  await writeFile(archivePath, makeArchive([{ name: "train.tsv", value: HEADER + "\\n" + "x".repeat(2048) }]));
+  await writeFile(archivePath, makeArchive([{ name: "train.tsv", value: HEADER + "\n" + "x".repeat(2048) }]));
   const { ensurePrivateOutputDirectory } = await import("../scripts/acquire-tatoeba-corpus.mjs");
   await ensurePrivateOutputDirectory(path.dirname(outputPath));
   await assert.rejects(

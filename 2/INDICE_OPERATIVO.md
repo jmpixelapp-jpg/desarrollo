@@ -6,6 +6,8 @@ La guía operativa completa es [DATA-159 — referencias externas y desarrollo i
 
 La priorización de candidatos CJK está documentada en [DATA-160 — cola de revisión por evidencia](docs/DATA_160_CJK_REVIEW_QUEUE_EVIDENCE_PRIORITY.md).
 
+La conservación train/holdout por idioma base y tag exacto está documentada en [DATA-161 — conservación de particiones y evidencia CJK por tag](docs/DATA_161_CJK_TAG_PARTITION_CONSERVATION.md).
+
 ## Entrega verificada DATA-105 — 3 de diciembre de 2026
 
 - 97/97 escritos procesados por `acquireSourceText`; 0 parciales y 0 discrepancias de script/dirección.

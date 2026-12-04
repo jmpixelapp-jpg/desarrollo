@@ -1,0 +1,91 @@
+name: RUNTIME-30 — CC0 test corpus
+
+on:
+  workflow_dispatch:
+    inputs:
+      acquire_real_cc0_test_corpus:
+        description: "Descargar material real CC0 1.0 exclusivamente para pruebas funcionales"
+        required: true
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - "1/src/**"
+      - "1/scripts/acquire-cc0-test-corpus.mjs"
+      - "1/tests/cc0-test-corpus.test.mjs"
+      - "1/docs/EXTERNAL_TEST_CORPUS_POLICY.md"
+      - "1/data/external-corpus/sources.json"
+      - "1/package.json"
+      - "1/ADQUIRIR_30_IDIOMAS.bat"
+      - ".github/workflows/area-1-cc0-test-corpus.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-30-cc0-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cc0-functional-test:
+    name: RUNTIME-30 functional checks with CC0-only text
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install Area 1 dependencies
+        run: npm install --prefix 1 --no-audit --no-fund
+
+      - name: Run Area 1 type-check, build, tests and benchmarks
+        run: npm test --prefix 1
+
+      - name: Acquire CC0 text and exercise public RUNTIME-30 API (no training)
+        if: (github.event_name == 'workflow_dispatch' && inputs.acquire_real_cc0_test_corpus) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[live-cc0-test-corpus-30]'))
+        env:
+          CC0_TEST_OUTPUT: ${{ runner.temp }}/runtime-30-cc0-test-corpus
+        run: |
+          node 1/scripts/acquire-cc0-test-corpus.mjs --output-dir="$CC0_TEST_OUTPUT" --max-per-language=30 --page-size=250 --delay-ms=150
+
+      - name: Publish aggregate metrics to the run summary (never raw text)
+        if: always() && ((github.event_name == 'workflow_dispatch' && inputs.acquire_real_cc0_test_corpus) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[live-cc0-test-corpus-30]'))
+        env:
+          CC0_TEST_OUTPUT: ${{ runner.temp }}/runtime-30-cc0-test-corpus
+        run: |
+          node --input-type=module <<'NODE'
+          import { access, readFile, appendFile } from "node:fs/promises";
+          import path from "node:path";
+          const reportPath = path.join(process.env.CC0_TEST_OUTPUT, "cc0-test-report.json");
+          try {
+            await access(reportPath);
+            const report = JSON.parse(await readFile(reportPath, "utf8"));
+            const lines = [
+              "## RUNTIME-30 — corpus real CC0 para pruebas",
+              "",
+              "- Estado: **" + report.status + "**",
+              "- Fuente/licencia: Tatoeba / CC0 1.0",
+              "- Cobertura: " + report.languagesWithData + "/30 idiomas",
+              "- Registros adquiridos y probados: " + report.totalRecords,
+              "- Runtime complete/partial: " + report.runtimeComplete + " / " + report.runtimePartial,
+              "- Rechazados o con reconstrucción fallida: " + (report.runtimeRejected + report.reconstructionFailures),
+              "- Entrenamiento ejecutado: " + report.trainingExecuted,
+              "- Artefactos de modelo creados: " + report.modelArtifactsCreated,
+              "- Texto crudo impreso/subido/versionado: no / no / no",
+              "",
+              "| Idioma | Registros | Complete | Partial | Error adquisición |",
+              "|---|---:|---:|---:|---|",
+              ...report.languages.map((item) => "| " + item.languageBase + " | " + item.recordsAcquired + " | " + item.runtimeComplete + " | " + item.runtimePartial + " | " + (item.acquisitionError ?? "no") + " |")
+            ];
+            await appendFile(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n", "utf8");
+          } catch {
+            await appendFile(process.env.GITHUB_STEP_SUMMARY, "\nNo se generó un informe CC0; revisar el paso de adquisición. No se publica texto de origen.\n", "utf8");
+          }
+          NODE

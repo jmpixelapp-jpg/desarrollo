@@ -1,3 +1,22 @@
+## Excepción específica vigente DATA-162 — escritos externos solo para pruebas privadas
+
+El propietario autorizó expresamente buscar, descargar y preparar escritos externos de dominio público verificable o con licencias compatibles únicamente para pruebas técnicas de adquisición/preparación/extracción/observación/segmentación de DATA-30 y validación posterior de COMPRENSIÓN-30. Aplicar [DATA-162](docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md): comprobar por separado obra, autoría, edición, traducción/transcripción, licencia, jurisdicción, idioma/tag exacto y atribución; mantener copias temporales en workspace privado, fuera de Git y de artefactos públicos.
+
+No autoriza entrenamiento, ajuste, perfiles derivados, corpus propio/humano/gold, runtime/producto, distribución ni otros usos. Una página/candidato no se cuenta como adquisición: solo una revisión realmente descargada, con licencia de transcripción admitida y observación real. Ante evidencia insuficiente por obra/edición/transcripción, mantener estado pendiente y no descargar. Esta excepción prevalece sobre reference-only únicamente dentro de su alcance. ID de autorización: OWNER-APPROVED-TEST-CORPUS-2026-12-03.
+
+## DATA-166 — adquisición privada, recuperación y observabilidad
+
+### Último resultado real DATA-166 — 4 de diciembre de 2026
+
+La ejecución [#47292572340](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340) adquirió 25/30 idiomas base: 25 documentos reales, 23 observaciones completas, 2 parciales, 1.000.328 puntos de código y 1.226/1.226 pruebas de Área 2. Artefacto agregado: [#15820806523](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340/artifacts/15820806523). Pendientes: `ru`, `nl`, `fa`, `ro` (timeouts) y `ur` (licencia de transcripción no verificada). Derechos sustantivos y revisión humana siguen pendientes; no se altera DATA-30, los gates ni COMPRENSIÓN-30.
+
+- Descargador: `scripts/prepare-wikisource-test-corpus.mjs`; manifiesto: `data/external-training-sources/wikisource-test-candidates-30.json`; staging privado: `.private-training-corpus/wikisource-test-only/`.
+- La CLI exige la ID de autorización DATA-162, pageId/revisionId y licencia MediaWiki admitida. Comparte el limitador entre metadatos y HTML y reintenta fallos transitorios HTTP/red. Los informes no contienen texto, IDs ni hashes por documento.
+- Comando: `npm run prepare:wikisource-test-corpus -- --dataset-version 2026-12-04`.
+- CI realiza build y suite completa antes de adquisición; publica solo el informe agregado, nunca el JSONL privado.
+
+---
+
 # DIRECTIVA VIGENTE DATA-30 — referencias externas y desarrollo independiente
 
 **Decisión vigente del propietario:** se pueden consultar lícitamente materiales lingüísticos externos para desarrollar nuestro propio Motor Literario de forma independiente. Incluye **textos y escritos, corpus, diccionarios, léxicos, glosarios, gramáticas, traducciones, corpus paralelos, memorias de traducción, transcripciones, anotaciones, modelos y pesos preentrenados, recursos derivados y perfiles lingüísticos**.

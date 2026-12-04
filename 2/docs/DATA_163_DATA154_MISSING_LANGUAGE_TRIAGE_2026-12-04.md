@@ -91,3 +91,65 @@ La secuencia obligatoria sigue siendo: candidato → verificación de obra/edici
 ## 5. Regla de conteo
 
 Un idioma solo pasa a `acquired` cuando el archivo fuente se obtiene realmente, la revisión/edición y licencias quedan trazadas, el texto supera la extracción, y el observador produce un resultado registrado. Un candidato, un escaneo sin procesar, un catálogo, una ficha de derechos o una página de otro idioma no incrementan cobertura. Ninguno de los hallazgos anteriores demuestra cobertura regional; los tags regionales continúan pendientes de evidencia específica.
+
+
+## DATA-166 — corte actualizado de adquisición (4 de diciembre de 2026)
+
+La ejecución más reciente de la iteración DATA-165, workflow [#47281313962](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47281313962), descargó 20 escritos en 20/30 idiomas; el observador procesó 18 completos y 2 parciales (936.052 puntos de código). El informe agregado [#15815443107](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47281313962/artifacts/15815443107) no incluyó texto, IDs ni hashes individuales. Derechos no certificados; efecto cero en DATA-30, gates, runtime y COMPRENSIÓN-30.
+
+Faltaron diez idiomas base: `zh`, `ru`, `nl`, `hi`, `ur`, `tr`, `fa`, `id`, `he` y `no`. DATA-166 añade reintentos de errores transitorios, el mismo reloj/limitador para metadatos y HTML, y diagnóstico por idioma. Hindi e indonesio permanecen pendientes por falta de correspondencia demostrada entre transcripción y edición exacta. Urdu, turco y persa requieren revisión PDF/edición separada. Noruego necesita reintento y licencia de transcripción verificada.
+
+### Hindi — candidato con edición exacta de 1928 recuperado en DATA-166
+
+Se sustituye el candidato ambiguo de Bharatendu por `निर्मला/१` (capítulo 1 de *Nirmala*). El índice Wikisource del ejemplar identifica a Premchand (1880–1936), publicación 1928, lengua hindi y copia digital de 302 páginas; la propia ficha marca Public Domain para el escaneo. El capítulo HTML asociado contiene texto hindi sustancial, refiere oldid `498488` y declara Creative Commons BY-SA para la transcripción. Cumple el filtro de fecha BR/US previo, pero todavía no se cuenta: la descarga real debe confirmar pageId/revisionId, licencia API exacta, extracción y observador completo. Fuentes: [ficha del ejemplar](https://hi.wikisource.org/wiki/चित्र:निर्मला.djvu), [capítulo](https://hi.wikisource.org/wiki/निर्मला/१).
+
+## DATA-166 — ejecución real del pipeline recuperado (4 de diciembre de 2026)
+
+El workflow [#47288704894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47288704894) confirmó **24/30 idiomas base** con 24 páginas descargadas por revisión exacta, licencia de transcripción allowlisted y observador real. Calidad: **22 observaciones completas, 2 parciales y 1.054.384 puntos de código**. Informe agregado: artefacto [#15819481069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47288704894/artifacts/15819481069); no incluye textos, IDs ni hashes individuales. Derechos de obra/edición/transcripción no están certificados; revisión humana pendiente.
+
+Ausentes: `zh`, `ur`, `tr`, `sv`, `fa`, `id`. `zh` falló por extracción bajo el mínimo; `sv` agotó timeout; `ur` necesita comprobar la licencia de la transcripción y edición exacta; `tr` sigue como escaneo sin transcripción HTML verificada; `fa` requiere pipeline PDF/manuscrito independiente; `id` necesita asociar la transcripción a una edición histórica exacta. No sumar catálogo ni candidatos a la cobertura.
+
+Esta métrica es **solo de pruebas técnicas privadas DATA-162**, no cubre 97 tags regionales, no convierte los textos en corpus propio/humano/gold y no modifica G-DATA-30/G-EXTRACT-30 ni habilita COMPRENSIÓN-30.
+
+
+## DATA-166 — recuperación de candidato sueco (4 de diciembre de 2026)
+
+Tras el timeout de `Gösta Berlings saga` en el workflow #47288704894, se reemplazó el candidato sueco por `Jerusalem/Kapitel 18`, capítulo del segundo volumen de *Jerusalem* (1902) de Selma Lagerlöf (1858–1940). La página contiene texto sueco real y declara CC BY-SA; el índice de la autora fecha la obra en 1901–1902 y la ficha de Litteraturbanken identifica el volumen II como edición de 1902. Supera el filtro de fechas conservador, pero no se contabiliza hasta confirmar descarga exacta, licencia API y observador.
+
+Fuentes: [capítulo Wikisource](https://sv.wikisource.org/wiki/Jerusalem/Kapitel_18), [autor/fechas](https://sv.wikisource.org/wiki/F%C3%B6rfattare:Selma_Lagerl%C3%B6f), [edición 1902](https://litteraturbanken.se/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/JerusalemII/sida/III/etext).
+
+## DATA-166 — recuperación del candidato chino y sueco (4 de diciembre de 2026)
+
+**Chino (`zh`):** se sustituye el candidato que produjo extracción bajo el mínimo por `匆匆` de Zhu Ziqing. Wikisource declara autor, escritura el 28 de marzo de 1922, publicación original el 11 de abril de 1922 en *Shishi Xinbao · Wenxue Xunkan*, número 3, y texto que termina con la fecha/lugar de escritura. La obra aparece como dominio público y la transcripción CC BY-SA 4.0. El autor murió en 1948; 1922/1922 pasa el filtro conservador. Pendiente de descarga API exacta/licencia/observador. [Fuente](https://zh.wikisource.org/zh-hans/匆匆).
+
+**Sueco (`sv`):** se sustituye `Gösta Berlings saga` (timeout) por `Jerusalem/Kapitel 18`, capítulo del volumen II de *Jerusalem* (1902), de Selma Lagerlöf (1858–1940). La página contiene texto sueco y licencia CC BY-SA. Litteraturbanken identifica el volumen II y su edición de 1902. Pendiente de descarga API exacta/licencia/observador. [Capítulo](https://sv.wikisource.org/wiki/Jerusalem/Kapitel_18), [edición](https://litteraturbanken.se/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/JerusalemII/sida/III/etext).
+
+Estos dos candidatos reemplazan los dos fallos técnicos previos; no se añaden al contador hasta que el workflow los descargue y procese realmente.
+## DATA-166 — recuperación persa por edición HTML fechada
+
+Se sustituye el candidato de escaneo PDF por `منطق‌الطیر` (*Mantiq al-Tayr*), ejemplar de París de 1857. Wikisource identifica en la misma página al autor Farid al-Din Attar, al editor Garcin de Tassy, fecha 1857, dominio público en Irán/EE. UU., revisión oldid 172085 y licencia CC BY-SA de la transcripción. Encyclopaedia Iranica registra que Attar murió en 1221 (reconociendo la escasez de datos biográficos). El manifiesto conserva 1857 como fecha de la edición impresa concreta; no afirma que la obra se compusiera ese año. La descarga real debe confirmar pageId/revisionId, allowlist y observador antes de contarla. Fuentes: [ejemplar 1857](https://fa.wikisource.org/wiki/منطق‌الطیر), [Encyclopaedia Iranica](https://www.iranicaonline.org/articles/attar-farid-al-din-poet/).
+## DATA-166 — recuperación turca por página transcrita de la edición 1897
+
+Se sustituye el escaneo de *İntibah* sin capa de transcripción por `Sayfa:Mai ve Siyah (1897).pdf/7`, página transcrita de *Mai ve Siyah*. El índice Wikisource identifica la edición exacta (1897, 'Âlem Matbaası, Estambul); la página 7 contiene texto turco y marca que fue transcrita, revision oldid 160363, con licencia CC BY-SA. La biografía TDV fecha a Halit Ziya Uşaklıgil en 1865–1945; la ficha de la edición otomana marca dominio público. Fecha de obra/edición 1897 pasa el filtro conservador. Pendiente de descarga API, licencia efectiva y observador real: [página 7](https://tr.wikisource.org/wiki/Sayfa:Mai_ve_Siyah_(1897).pdf/7), [índice 1897](https://tr.wikisource.org/wiki/Dizin:Mai_ve_Siyah_(1897).pdf), [biografía TDV](https://islamansiklopedisi.org.tr/usakligil-halit-ziya).
+## DATA-166 — recuperación de la fuente indonesia *Student Hidjo*
+
+Se reemplaza la alternativa de escaneo *Mata Gelap* por la transcripción HTML de *Student Hidjo*. La Enciclopedia de Literatura del Ministerio de Educación indonesio confirma serialización en *Sinar Hindia* en 1918 y edición en libro en Semarang, 1919, por N.V. Boekhandel en Drukkerij Masman & Stroink. La ficha de Marco Kartodikromo en Wikisumber informa muerte el 18 de marzo de 1932 y estado de dominio público de sus obras en Indonesia; la página de *Student Hidjo* contiene texto y CC BY-SA. Esto permite marcar un candidato de edición base, pero solo se cuenta tras descargar la revisión exacta, validar licencia API y procesar el texto con el observador: [texto](https://id.wikisource.org/wiki/Student_Hidjo), [ficha bibliográfica oficial](https://ensiklopedia.kemendikdasmen.go.id/sastra/artikel/Student_Hidjo), [autor y derechos](https://id.wikisource.org/wiki/Pengarang:Marco_Kartodikromo).
+
+## DATA-166 — revalidación real posterior a la recuperación del manifiesto
+
+El workflow [#47292572340](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340) terminó `success` el 4 de diciembre de 2026. Descargó **25 páginas/revisiones reales en 25/30 idiomas base**; el observador registró **23 completas, 2 parciales y 1.000.328 puntos de código**. Las licencias de transcripción fueron validadas contra la allowlist y se preservó atribución cuando correspondía. El artefacto agregado [#15820806523](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340/artifacts/15820806523) no contiene texto, IDs ni hashes individuales. La suite Área 2 pasó **1.226/1.226 pruebas** antes de habilitar la descarga.
+
+**Huecos finales observados:** `ru`, `nl`, `fa` y `ro` agotaron el timeout; `ur` continúa pendiente porque la fuente de transcripción localizada no declara licencia de reutilización. Los candidatos chino (`匆匆`), sueco (capítulo de *Jerusalem*, 1902), turco (página de *Mai ve Siyah*, 1897) e indonesio (*Student Hidjo*, edición en libro 1919) sí superaron descarga exacta, licencia API y observador real.
+
+No hay certificación de los derechos sustantivos de cada obra/edición ni revisión humana nativa. La cifra **25/30** se refiere exclusivamente al lote privado de prueba DATA-162: no cubre tags regionales, no convierte los textos en corpus propio/humano/gold, no altera G-DATA-30/G-EXTRACT-30 ni habilita COMPRENSIÓN-30.
+
+## DATA-166 — sustituciones breves de los cuatro endpoints con timeout
+
+Para reducir la carga de respuesta se sustituyeron los cuatro candidatos que agotaron timeout en el último lote. Los cambios se mantienen como candidatos, no como cobertura:
+
+- `ru`: «Воды глубокие» de Pushkin, poema de cuatro versos; primera publicación 1930 a partir del autógrafo; autor fallecido en 1837. [Página](https://ru.wikisource.org/wiki/Воды_глубокие_(Пушкин)).
+- `nl`: «Een liedje aan een jong student», en *De dichtwerken van P.A. de Génestet* (1877, Amsterdam, Gebroeders Kraay); De Génestet murió en 1861. [Página de edición](https://nl.wikisource.org/wiki/De_G%C3%A9nestet/Een_liedje_aan_een_jong_student), [KB](https://www.kb.nl/themas/nederlandse-poezie/dichters-uit-het-verleden/pa-de-genestet-1829-1861/pa-de-genestet-biografie).
+- `fa`: subpágina persa `منطق‌الطیر/فی نعت سیدالمرسلین`, dentro del testimonio de París de 1857; licencia de la API aún por comprobar. [Subpágina](https://fa.wikisource.org/wiki/منطق‌الطیر/فی_نعت_سیدالمرسلین).
+- `ro`: «Somnoroase păsărele», incluida por primera vez en *Poesii* (diciembre 1883; portada 1884), de Eminescu (1850–1889). [Texto](https://ro.wikisource.org/wiki/Somnoroase_păsărele...), [evidencia de la primera edición](https://agerpres.ro/documentare/2024/06/15/documentar-135-de-ani-de-la-moarte-a-poetului-national-al-romanilor-15-iunie--1313381).
+
+El objetivo de la siguiente ejecución es reintentar estos cuatro idiomas en el mismo pipeline DATA-162; solo se cuentan los que descarguen revisión exacta, pasen la licencia API y completen el observador.

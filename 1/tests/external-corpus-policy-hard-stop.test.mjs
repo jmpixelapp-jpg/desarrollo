@@ -46,7 +46,7 @@ test("legacy Windows launchers stop without invoking npm or node", async () => {
 
 test("central hard stop clearly identifies the governing policy", async () => {
   const guard = await read("../scripts/external-corpus-policy-block.mjs");
-  assert.match(guard, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04/u);
+  assert.match(guard, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
   assert.match(guard, /process\.exitCode = 9/u);
 });
 

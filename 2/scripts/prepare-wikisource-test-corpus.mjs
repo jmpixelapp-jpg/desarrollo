@@ -344,7 +344,7 @@ export async function prepareWikisourceTestCorpus({
           },
           signal: AbortSignal.timeout(30_000)
         },
-        { requestDelayMs, maxRetries }
+        { requestDelayMs, maxRetries, state: requestPacingState }
       );
       checkResponse(htmlResponse, origin, "revision-html");
       const contentType = htmlResponse.headers?.get?.("content-type") ?? "";

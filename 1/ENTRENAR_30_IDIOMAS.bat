@@ -1,10 +1,12 @@
 @echo off
 setlocal EnableExtensions
-title Motor Literario - entrenamiento lingüístico autorizado de 30 idiomas
+title Motor Literario - corpus externo autorizado para 30 idiomas
 
 set "AREA_DIR=%~dp0"
-set "OUTPUT_ROOT=%TEMP%\MotorLiterario-Authorized-Corpus-Training-%RANDOM%-%RANDOM%"
+if not defined MOTOR_LITERARIO_CORPUS_ROOT set "MOTOR_LITERARIO_CORPUS_ROOT=%USERPROFILE%\MotorLiterario-Corpus"
+set "OUTPUT_ROOT=%MOTOR_LITERARIO_CORPUS_ROOT%"
 set "MAX_PER_LANGUAGE=1000"
+if not defined MOTOR_LITERARIO_COMMON_VOICE_LANGUAGES set "MOTOR_LITERARIO_COMMON_VOICE_LANGUAGES=ko,ur,tr,fa,id,vi,el,ro,th,ta"
 
 where node >nul 2>nul
 if errorlevel 1 (
@@ -26,16 +28,15 @@ if errorlevel 1 (
 
 echo.
 echo ============================================================
-echo  ENTRENAMIENTO LINGUISTICO AUTORIZADO - RUNTIME/DATA 30
+echo  ENTRENAMIENTO LINGUISTICO EXTERNO AUTORIZADO - 30 IDIOMAS
 echo ============================================================
 echo.
-echo Permiso: PROJECT_PERMISSIONS.md
-echo Fuente: Tatoeba; licencias registradas CC0 1.0 y CC BY 2.0 FR.
-echo CC BY conserva colaborador, URL y atribucion en el manifiesto.
-echo No se admite CC BY-SA, NC, ND ni licencia desconocida.
-echo Uso de salida: privado y fuera de Git.
-echo Cuota: %MAX_PER_LANGUAGE% registros maximos por idioma.
-echo Salida: %OUTPUT_ROOT%
+echo Permiso permanente: PROJECT_PERMISSIONS.md
+echo Tatoeba: CC0 1.0 + CC BY 2.0 FR con atribucion preservada.
+echo Common Voice: Scripted Speech 27.0, CC0-1.0 por paquete verificado.
+echo No incluye codigo de terceros, audio, speaker IDs ni datos demograficos.
+echo Los datos y perfiles quedan privados fuera de Git:
+echo %OUTPUT_ROOT%
 echo.
 
 call npm install --prefix "%AREA_DIR%" --no-audit --no-fund
@@ -50,18 +51,35 @@ if errorlevel 1 (
   exit /b 4
 )
 
-call npm run prepare:and-train:external-profiles --prefix "%AREA_DIR%" -- --languages=all --max-per-language=%MAX_PER_LANGUAGE% --page-size=500 --delay-ms=120 --output-root="%OUTPUT_ROOT%"
+if defined MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR (
+  if exist "%MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR%" (
+    echo Importando paquetes Common Voice locales: %MOTOR_LITERARIO_COMMON_VOICE_LANGUAGES%
+    node "%AREA_DIR%scripts\import-common-voice-archives.mjs" --package-dir="%MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR%" --output-dir="%OUTPUT_ROOT%\common-voice" --languages=%MOTOR_LITERARIO_COMMON_VOICE_LANGUAGES% --max-records=50000 --allow-partial --overwrite
+    if errorlevel 1 (
+      echo ERROR: no se pudo importar ningun paquete Common Voice.
+      echo Revise informe de paquetes y licencia. No se inicia entrenamiento.
+      exit /b 5
+    )
+  ) else (
+    echo AVISO: MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR no existe; se omite Common Voice.
+  )
+) else (
+  echo No se indico carpeta de paquetes Common Voice; se usara Tatoeba.
+  echo Para complementar los idiomas con menor volumen, descargue los paquetes
+  echo CC0 27.0 desde Mozilla Data Collective y defina MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR.
+)
+
+call npm run prepare:and-train:external-profiles --prefix "%AREA_DIR%" -- --languages=all --max-per-language=%MAX_PER_LANGUAGE% --page-size=500 --delay-ms=120 --output-root="%OUTPUT_ROOT%" --overwrite
 set "EXIT_CODE=%ERRORLEVEL%"
 
 echo.
 if "%EXIT_CODE%"=="0" (
-  echo ENTRENAMIENTO TERMINADO. Revise cobertura y quality audit en el informe mostrado.
-  echo No distribuya los perfiles sin revisar sus licencias de origen.
-  echo Elimine la carpeta privada cuando ya no sea necesaria.
+  echo ENTRENAMIENTO TERMINADO. Revise la cobertura real de los 30 idiomas.
+  echo Los perfiles son estadisticos n-grama, no un LLM ni comprension semantica.
+  echo La carpeta privada puede conservarse para reanudar/mejorar el entrenamiento.
 ) else (
   echo PROCESO INCOMPLETO O BLOQUEADO. Codigo: %EXIT_CODE%
-  echo Revise brechas de idioma, licencias, auditoria o entrenamiento.
-  echo No cuente resultados parciales como 30/30.
+  echo Revise idiomas faltantes, licencias, auditoria o calidad antes de repetir.
 )
 echo.
 exit /b %EXIT_CODE%

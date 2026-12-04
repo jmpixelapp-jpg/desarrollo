@@ -543,3 +543,6 @@ La referencia operativa es [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOMA
 
 **Interpretación:** la compilación, las suites técnicas y la integración entre áreas están verificadas. La aceptación lingüística gold sigue en **0/30 idiomas y 0/97 variantes**; estos PASS no equivalen a certificación de hablantes nativos, cobertura completa de variantes ni comprensión narrativa aprobada.
 
+
+
+**Recepción de revisión de morfología y sintaxis:** se incorporó un kit para 120 borradores base (30 idiomas) y 134 regionales (67 variantes), con 1.284 espacios distribuidos en revisión nativa, especialización regional y derechos. Los hashes se fijan por archivo y por fila; las correcciones no alteran las fuentes ni activan paquetes. Guía: [MORPHOLOGY_SYNTAX_REVIEW_INTAKE.md](docs/MORPHOLOGY_SYNTAX_REVIEW_INTAKE.md). Comandos: `npm run create:morphology-syntax-review-kit --prefix 1`, `npm run audit:morphology-syntax-reviews --prefix 1` y `npm run verify:morphology-syntax-review-intake --prefix 1`.

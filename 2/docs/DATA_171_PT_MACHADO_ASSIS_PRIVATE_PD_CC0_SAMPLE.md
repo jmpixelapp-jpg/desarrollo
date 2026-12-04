@@ -2,7 +2,7 @@
 
 **Fecha de revisión:** 4 de diciembre de 2026  
 **Área:** 2 — DATA-30 / DATA-163  
-**Estado:** fuente revisada y añadida al catálogo; ejecución automatizada pendiente  
+**Estado:** adquisición privada confirmada por CI; auditoría técnica aprobada, sin admisión a DATA-30  
 **Uso:** pruebas técnicas privadas exclusivamente
 
 ## 1. Identificación de la obra
@@ -67,3 +67,22 @@ No inferir que un único texto de Brasil representa todas las variantes del port
 - Presidência da República, Lei 9.610/1998, art. 41: https://www.planalto.gov.br/ccivil_03/leis/l9610.htm
 - Project Gutenberg, eBook 54829: https://www.gutenberg.org/ebooks/54829
 - Repositorio upstream, licencia de la contribución Markdown fijada: https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md
+
+## 7. Resultado de adquisición y calidad (DATA-172, 4 de diciembre de 2026)
+
+La ejecución del workflow DATA-163 terminó **success**: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47443343299. El build de Área 2, las pruebas del auditor y sus guardas, la descarga de la fuente portuguesa fijada al commit upstream, la validación SHA-256, el emparejamiento de evidencia CC0, el informe privado de observación y la limpieza del workspace terminaron correctamente.
+
+| Métrica de esta muestra | Resultado CI |
+|---|---:|
+| Bytes de fuente | 371.322 |
+| Puntos de código observados | 364.716 |
+| Documento completo / parcial | 1 / 0 |
+| Auditoría | `passed` |
+| SHA-256 | verificado |
+| Evidencia CC0 de la contribución | coincidencia confirmada |
+| Advertencias de observación | 52 |
+| Estado de cobertura del informe | `incomplete` (muestra aislada) |
+
+Las 52 advertencias no hicieron fallar la adquisición: son señales de las capas de observación de escritura, superficie, estructura, unidades, citas, puntuación y secuencias numéricas que quedan para examen de calidad. La transcripción conserva correcciones estructurales conocidas del repositorio upstream. **No** se ha certificado corrección independiente, revisión por hablante nativo, calidad semántica ni gold.
+
+El trabajo se ejecutó en un workspace privado y separado, dentro de la autorización de pruebas técnicas DATA-163. La limpieza automatizada terminó correctamente; la ejecución no incorporó el texto a DATA-30, entrenamiento, runtime, producto, gold o distribución. El tag contabilizable es `pt`; `pt-BR` sigue pendiente de una revisión regional propia.

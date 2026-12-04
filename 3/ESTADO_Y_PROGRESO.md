@@ -1,3 +1,9 @@
+## 2026-12-04 — ajuste de opcionalidad estricta en hallazgos de intercambio
+
+- CI #47444540389: TypeScript detectó que `relatedDocumentId` se asignaba como `string | undefined` en vez de omitirse cuando el documento relacionado no está disponible (`exactOptionalPropertyTypes`).
+- Se corrige la construcción del extremo de respuesta usando inclusión condicional de la propiedad; se mantiene la opcionalidad estricta del contrato.
+- Type-check anterior falló; build/tests no ejecutados. CI correctiva pendiente.
+
 ## 2026-12-04 — corrección de contrato de integración de intercambios
 
 - CI #47444417264 detectó que el cuerpo de síntesis ya consumía `dialogueExchanges`, pero la propiedad opcional no había quedado declarada en la firma pública de entrada.

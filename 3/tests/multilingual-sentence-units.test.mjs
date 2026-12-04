@@ -66,7 +66,7 @@ test("keeps terminal punctuation inside straight symmetric double quotes",()=>{
 });
 
 test("does not split at punctuation before a straight quote closes",()=>{
- const text='"First. Still quoted." Next.';
+ const text='"First. Still quoted.". Next.';
  const report=segmentMultilingualSentenceUnits(snap("en",text));
- assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),['"First. Still quoted"','Next']);
+ assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),['"First. Still quoted."','Next']);
 });

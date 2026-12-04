@@ -2,7 +2,7 @@
 
 **Fecha:** 3 de diciembre de 2026 (America/Sao_Paulo)  
 **Área:** 2 — DATA-30, adquisición externa auxiliar y trazabilidad  
-**Estado del código:** implementado en rama; validación CI pendiente  
+**Estado del código:** integrado en `main` mediante PR #308; CI Área 2→3 e integración transversal en `success`  
 **Naturaleza:** fuente externa para entrenamiento auxiliar; nunca corpus original propio
 
 ## Qué incorpora

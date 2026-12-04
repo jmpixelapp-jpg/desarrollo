@@ -236,6 +236,15 @@ export async function acquireAndTestCC0Corpus(options, dependencies = {}) {
     throw new TypeError("Debe indicar un directorio privado --output-dir=RUTA.");
   }
   const { registry, tatoeba } = await loadSourceRegistry(dependencies.registryPath);
+  const testAuthorization = registry.testOnlyAuthorization;
+  if (testAuthorization?.purpose !== "runtime-functional-tests-only" ||
+      JSON.stringify(testAuthorization.acceptedLicenses) !== JSON.stringify([LICENSE]) ||
+      testAuthorization.modelTrainingAllowed !== false ||
+      testAuthorization.productContentAllowed !== false ||
+      testAuthorization.redistributionAllowed !== false ||
+      JSON.stringify(tatoeba.testOnlyLicensesAllowed) !== JSON.stringify([LICENSE])) {
+    throw new Error("El registro de fuentes no autoriza exactamente CC0 1.0 para pruebas funcionales; adquisición bloqueada.");
+  }
   if (tatoeba.languageCodes.length !== 30) {
     throw new Error("El registro de idiomas no contiene exactamente las 30 lenguas objetivo.");
   }

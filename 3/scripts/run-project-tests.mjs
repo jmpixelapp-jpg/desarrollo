@@ -6,7 +6,10 @@ import { fileURLToPath } from "node:url";
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const RETIRED_QUARANTINED_CORPUS_TEST_FILES = Object.freeze([
   "public-domain-human-corpus.test.mjs",
-  "public-domain-human-corpus-full-analysis.test.mjs"
+  "public-domain-human-corpus-full-analysis.test.mjs",
+  // Cross-area integration tests are executed by the dedicated integration workflow after building all areas.
+  "integration/areas-1-2-3.entity-mentions.integration.test.mjs",
+  "integration/areas-2-3.entity-mentions.integration.test.mjs"
 ]);
 const retired = new Set(RETIRED_QUARANTINED_CORPUS_TEST_FILES);
 

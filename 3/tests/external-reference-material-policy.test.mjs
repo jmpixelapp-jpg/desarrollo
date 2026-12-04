@@ -65,7 +65,7 @@ test("Area 3 corpus audit/analyze functions hard-stop before reading quarantined
   const audit = await read("scripts/audit-public-domain-human-corpus.mjs");
   for (const source of [analyze, audit]) {
     assert.match(source, /assertExternalCorpusOperationDisabled/u);
-    assert.match(source, /external-corpus-policy\.mjs/u);
+    assert.match(source, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
   }
 });
 
@@ -84,7 +84,7 @@ test("root owner policy says third-party materials are reference-only for indepe
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
   assert.match(permission, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
   assert.match(permission, /únicamente como referencia lícita/u);
-  assert.match(permission, /(?:prohibido|no se autoriza|no se permite)[\\s\\S]{0,100}entrenar/iu);
+  assert.match(permission, /No se usa para entrenar o ajustar modelos/iu);
   assert.match(agentRules, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
   assert.match(agentRules, /fixtures originales o sintéticos/u);
 });

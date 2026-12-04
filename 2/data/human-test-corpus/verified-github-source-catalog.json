@@ -385,6 +385,306 @@
         "source_url": "https://pl.wikisource.org/wiki/Pan_Tadeusz_(wyd._1834)",
         "license": "Public domain in the United States"
       }
+    },
+    {
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "additionalHumanContributors": [],
+      "sampleId": "pt-escrava-isaura-1875-pd-cc0",
+      "documentId": "DATA163-PT-ESCRAVA-ISAURA-1875",
+      "sourceWorkId": "BERNARDO-GUIMARAES-ESCRAVA-ISAURA-1875",
+      "sourcePath": "books/pt-BR/Bernardo Guimarães/A Escrava Isaura.md",
+      "baseLanguage": "pt",
+      "languageTag": "pt",
+      "originalLanguageTag": "pt",
+      "sourceLocale": "pt-BR",
+      "family": "literary-corpus",
+      "title": "A Escrava Isaura",
+      "author": "Bernardo Guimarães",
+      "publicationYear": 1875,
+      "sourceEditionYear": 1875,
+      "authorDeathYear": 1884,
+      "sourceWorkUrl": "https://pt.wikisource.org/wiki/A_escrava_Isaura",
+      "sourceEditionEvidenceUrl": "https://digital.bbm.usp.br/handle/bbm/7584",
+      "bibliographicEvidenceUrl": "https://www.gutenberg.org/cache/epub/74475/pg74475-images.html",
+      "authorshipEvidenceUrl": "https://digital.bbm.usp.br/handle/bbm/7584",
+      "workEvidenceUrl": "https://www.gutenberg.org/ebooks/74475",
+      "rightsReviewReference": "DATA173-PT-GUIMARAES-ESCRAVA-ISAURA-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Bernardo Guimarães died in 1884; under Brazil Lei 9.610/1998 art. 41 the author's patrimonial term ended on 31 December 1954 and the work entered the public domain on 1 January 1955. The 1875 first edition is identified as Rio de Janeiro: B. L. Garnier / Paris: E. Belhatte by the University of São Paulo Brasiliana Digital record and by the Project Gutenberg eBook metadata. The source text states a 1875 publication imprint. The upstream collection's CC0 1.0 dedication applies to its own Markdown rendition; work and source edition are reviewed separately as public domain for Brazil. This is a private-test rights review, not a legal opinion.",
+      "sourceQuality": "1875-first-edition-transcription-with-abbreviation-flattening-and-layout-normalisation",
+      "sourceQualityNote": "The Gutenberg/CC0 collection rendition identifies the 1875 Garnier/Belhatte first edition and is supported by the USP Brasiliana Digital scan record. The upstream source note discloses flattened printed superscript abbreviations, omission of transcriber notes, promotion of the 22 chapter lines to headings, and removal of a duplicate front-matter index. Use for technical acquisition/extraction tests only; not a clean gold transcription.",
+      "targetCoverageNote": "Count only as Portuguese base tag pt. The sourceLocale pt-BR identifies the edition's locale but no additional pt-BR variant review is claimed.",
+      "manifestBook": {
+        "path": "books/pt-BR/Bernardo Guimarães/A Escrava Isaura.md",
+        "locale": "pt-BR",
+        "title": "A Escrava Isaura",
+        "author": "Bernardo Guimarães",
+        "year": "1875",
+        "language": "pt-BR",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/74475/pg74475.txt",
+        "license": "Public domain in the United States",
+        "source_note": "Gutenberg transcription; the printed superscript abbreviations (D-r, S-r, vm-ce and similar) are flattened to plain letters, and the upstream transcriber notes are omitted. Correction 2026-07-25: the twenty-two chapter lines, left as plain text at conversion, promoted to headings; text unchanged. Correction 2026-07-26: front-matter índice removed as navigation duplication."
+      },
+      "sourceNoteIncludes": [
+        "Gutenberg transcription",
+        "printed superscript abbreviations",
+        "twenty-two chapter lines"
+      ],
+      "expectedFrontmatter": {
+        "title": "A Escrava Isaura",
+        "author": "Bernardo Guimarães",
+        "language": "pt-BR",
+        "year": "1875",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/74475/pg74475.txt",
+        "license": "Public domain in the United States"
+      }
+    },
+    {
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "additionalHumanContributors": [],
+      "sampleId": "it-pinocchio-bemporad-1902-pd-cc0",
+      "documentId": "DATA163-IT-PINOCCHIO-BEMPORAD-1902",
+      "sourceWorkId": "CARLO-COLLODI-LE-AVVENTURE-DI-PINOCCHIO-1883",
+      "sourcePath": "books/it/Carlo Collodi/Le avventure di Pinocchio.md",
+      "baseLanguage": "it",
+      "languageTag": "it",
+      "originalLanguageTag": "it",
+      "sourceLocale": "it",
+      "family": "literary-corpus",
+      "title": "Le avventure di Pinocchio",
+      "author": "Carlo Collodi",
+      "publicationYear": 1883,
+      "sourceEditionYear": 1902,
+      "authorDeathYear": 1890,
+      "sourceWorkUrl": "https://it.wikisource.org/wiki/Le_avventure_di_Pinocchio",
+      "sourceEditionEvidenceUrl": "https://it.wikisource.org/wiki/File:Le_avventure_di_Pinocchio.djvu",
+      "bibliographicEvidenceUrl": "https://libridominiopubblico.it/fonti/",
+      "authorshipEvidenceUrl": "https://archivi-italiani.cultura.gov.it/it/-/portale-antenati-%7C-carlo-collodi-200-anni-dalla-nascita",
+      "workEvidenceUrl": "https://www.treccani.it/enciclopedia/carlo-lorenzini/",
+      "rightsReviewReference": "DATA173-IT-COLLODI-PINOCCHIO-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Carlo Lorenzini (Carlo Collodi) died on 26 October 1890; under Brazil Lei 9.610/1998 art. 41 the author's patrimonial term ended on 31 December 1960 and the work entered the public domain on 1 January 1961. The source collection identifies the exact text basis as the illustrated R. Bemporad & Figlio, Firenze 1902 edition; Wikisource's file record identifies the same edition and a scanned DjVu, and Libri di Dominio Pubblico records comparison against the scan. The illustrations by Carlo Chiostri and their caption markers are not reproduced in the collection text. The upstream collection's CC0 1.0 dedication applies to its own Markdown rendition; work and edition are separately reviewed for Brazil. This is a private-test rights review, not a legal opinion.",
+      "sourceQuality": "1902-bemporad-edition-scan-backed-transcription-illustrations-excluded",
+      "sourceQualityNote": "The source note records that the transcription follows the 1902 Bemporad edition; the source edition is represented by a scan-backed Wikisource file. Illustration-caption markers are omitted and no images are included. Use as a long-form Italian narrative acquisition/extraction sample; the technical audit does not certify native editorial fidelity.",
+      "targetCoverageNote": "Count only as Italian base tag it.",
+      "manifestBook": {
+        "path": "books/it/Carlo Collodi/Le avventure di Pinocchio.md",
+        "locale": "it",
+        "title": "Le avventure di Pinocchio",
+        "author": "Carlo Collodi",
+        "year": "1883",
+        "language": "it",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/52484/pg52484.txt",
+        "license": "Public domain in the United States",
+        "year_note": "First book edition 1883; the Gutenberg text follows the illustrated 1902 Bemporad edition (Chiostri illustrations). Illustration caption markers are omitted."
+      },
+      "sourceNoteIncludes": [
+        "First book edition 1883",
+        "Gutenberg text follows the illustrated 1902 Bemporad edition",
+        "Illustration caption markers are omitted"
+      ],
+      "expectedFrontmatter": {
+        "title": "Le avventure di Pinocchio",
+        "author": "Carlo Collodi",
+        "language": "it",
+        "year": "1883",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/52484/pg52484.txt",
+        "license": "Public domain in the United States"
+      }
+    },
+    {
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "additionalHumanContributors": [],
+      "sampleId": "cs-babicka-1924-pd-cc0",
+      "documentId": "DATA163-CS-BABICKA-1924-7TH-PRINTING",
+      "sourceWorkId": "BOZENA-NEMCOVA-BABICKA-1855",
+      "sourcePath": "books/cs/Božena Němcová/Babička.md",
+      "baseLanguage": "cs",
+      "languageTag": "cs",
+      "originalLanguageTag": "cs",
+      "sourceLocale": "cs",
+      "family": "literary-corpus",
+      "title": "Babička",
+      "author": "Božena Němcová",
+      "publicationYear": 1855,
+      "sourceEditionYear": 1924,
+      "authorDeathYear": 1862,
+      "sourceWorkUrl": "https://cs.wikisource.org/wiki/Babi%C4%8Dka",
+      "sourceEditionEvidenceUrl": "https://cs.wikisource.org/wiki/Babi%C4%8Dka",
+      "bibliographicEvidenceUrl": "https://cs.wikisource.org/wiki/Babi%C4%8Dka",
+      "authorshipEvidenceUrl": "https://arl.pamatniknarodnihopisemnictvi.cz/arl-pnp/cs/detail-pnp_us_auth-0000416-Nemcova-Bozena-18201862/",
+      "workEvidenceUrl": "https://cs.wikisource.org/wiki/Babi%C4%8Dka",
+      "rightsReviewReference": "DATA173-CS-NEMCOVA-BABICKA-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Božena Němcová died on 21 January 1862; under Brazil Lei 9.610/1998 art. 41 the author's patrimonial term ended on 31 December 1932 and the work entered the public domain on 1 January 1933. The exact transcription source is declared by Czech Wikisource as the 7th printing, Praha: Česká grafická unie, 1924; first publication was 1855. The author and death year are corroborated by the Czech National Literature Memorial authority record. No separate modern editor or translation is declared for this text-only transcription. This is a private-test rights review, not a legal opinion.",
+      "sourceQuality": "1924-seventh-printing-proofreadpage-transcription-with-front-leaf-note",
+      "sourceQualityNote": "The file identifies a proofread transcription of the 1924 seventh printing and original publication in 1855. The Wikisource page separately labels an introductory leaf as from a 1913 edition and notes its own editorial segmentation of the opening paragraphs; retain this caveat for comparison rather than treating it as a pristine facsimile. No native-speaker proofreading is established by this DATA-163 run.",
+      "targetCoverageNote": "Count only as Czech base tag cs.",
+      "manifestBook": {
+        "path": "books/cs/Božena Němcová/Babička.md",
+        "locale": "cs",
+        "title": "Babička",
+        "author": "Božena Němcová",
+        "year": "1855",
+        "language": "cs",
+        "source": "Wikisource (cs)",
+        "source_url": "https://cs.wikisource.org/wiki/Babi%C4%8Dka",
+        "license": "Public domain in the United States",
+        "source_note": "cs.wikisource proofread transcription of the 1924 Ceska graficka unie edition (7th printing); first published 1855."
+      },
+      "sourceNoteIncludes": [
+        "1924 Ceska graficka unie edition (7th printing)",
+        "first published 1855"
+      ],
+      "expectedFrontmatter": {
+        "title": "Babička",
+        "author": "Božena Němcová",
+        "language": "cs",
+        "year": "1855",
+        "source": "Wikisource (cs)",
+        "source_url": "https://cs.wikisource.org/wiki/Babi%C4%8Dka",
+        "license": "Public domain in the United States"
+      }
+    },
+    {
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "additionalHumanContributors": [],
+      "sampleId": "uk-kobzar-1840-pd-cc0",
+      "documentId": "DATA163-UK-KOBZAR-1840-FIRST-EDITION-8-WORKS",
+      "sourceWorkId": "TARAS-SHEVCHENKO-KOBZAR-1840",
+      "sourcePath": "books/uk/Тарас Шевченко/Кобзарь.md",
+      "baseLanguage": "uk",
+      "languageTag": "uk",
+      "originalLanguageTag": "uk",
+      "sourceLocale": "uk",
+      "family": "literary-corpus",
+      "title": "Кобзарь",
+      "author": "Тарас Шевченко",
+      "publicationYear": 1840,
+      "sourceEditionYear": 1840,
+      "authorDeathYear": 1861,
+      "sourceWorkUrl": "https://uk.wikisource.org/wiki/%D0%9A%D0%BE%D0%B1%D0%B7%D0%B0%D1%80%D1%8C_(1840)",
+      "sourceEditionEvidenceUrl": "https://www.loc.gov/item/2021666579/",
+      "bibliographicEvidenceUrl": "https://searcharchives.bl.uk/catalog/040-002753432",
+      "authorshipEvidenceUrl": "https://www.loc.gov/item/2021666579/",
+      "workEvidenceUrl": "https://www.loc.gov/item/2021666579/",
+      "rightsReviewReference": "DATA173-UK-SHEVCHENKO-KOBZAR-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Taras Shevchenko died in 1861; under Brazil Lei 9.610/1998 art. 41 the author's patrimonial term ended on 31 December 1931 and the work entered the public domain on 1 January 1932. The Library of Congress identifies the 1840 Saint Petersburg first edition, its author dates (1814–1861), Ukrainian language and eight poems; the British Library archives catalogue records a 1914 facsimile of the same 1840 first edition. The upstream source note identifies a scan-backed ProofreadPage transcription and states that pre-reform yaryzhka orthography and printed censorship dot rows are preserved. This is a private-test rights review, not a legal opinion.",
+      "sourceQuality": "scan-backed-first-edition-yaryzhka-orthography-poetry-only",
+      "sourceQualityNote": "A scan-backed transcription of the 1840 first edition preserving historical yaryzhka orthography and printed censorship elisions. The work comprises eight poems/ballads, not prose narrative; it is useful for Ukrainian Unicode, orthography and literary-format acquisition testing but must not be claimed as dialogue/prose coverage.",
+      "targetCoverageNote": "Count only as Ukrainian base tag uk. Historical yaryzhka is retained as the source edition's orthography; this does not attest to modern regional variants.",
+      "manifestBook": {
+        "path": "books/uk/Тарас Шевченко/Кобзарь.md",
+        "locale": "uk",
+        "title": "Кобзарь",
+        "author": "Тарас Шевченко",
+        "year": "1840",
+        "language": "uk",
+        "source": "Wikisource (uk)",
+        "source_url": "https://uk.wikisource.org/wiki/%D0%9A%D0%BE%D0%B1%D0%B7%D0%B0%D1%80%D1%8C_(1840)",
+        "license": "Public domain in the United States",
+        "year_note": "First edition, Saint Petersburg 1840: the original eight works (Думы мои, Перебендя, Катерына, Тополя, Думка, До Основьяненка, Иванъ Пидкова, Тарасова ничъ).",
+        "source_note": "Scan-backed ProofreadPage transcription of the 1840 first edition, which is printed in yaryzhka (the Russian-alphabet orthography of pre-reform Ukrainian publishing); the orthography is preserved verbatim. The edition's rows of dots (censorship elisions) are reproduced as printed. Ornamental rules are dropped; stanza breaks follow the transcription's paragraphing, and page-turn joins are continuous."
+      },
+      "sourceNoteIncludes": [
+        "Scan-backed ProofreadPage transcription of the 1840 first edition",
+        "printed in yaryzhka",
+        "original eight works"
+      ],
+      "expectedFrontmatter": {
+        "title": "Кобзарь",
+        "author": "Тарас Шевченко",
+        "language": "uk",
+        "year": "1840",
+        "source": "Wikisource (uk)",
+        "source_url": "https://uk.wikisource.org/wiki/%D0%9A%D0%BE%D0%B1%D0%B7%D0%B0%D1%80%D1%8C_(1840)",
+        "license": "Public domain in the United States"
+      }
     }
   ]
 }

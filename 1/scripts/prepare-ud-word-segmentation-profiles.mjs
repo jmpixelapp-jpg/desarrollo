@@ -251,10 +251,18 @@ async function validateTrainSourceBeforeAnyProfileWrite(source, inputDirectory, 
   let sentenceCount = 0;
   let lexicalTokenCount = 0;
   let reconstructionMismatchCount = 0;
+  let unavailableFormTokenCount = 0;
+  let firstMismatchSentenceIdHash = null;
   try {
     for await (const sentence of sentenceStream(filePath)) {
       sentenceCount++;
-      if (!sentence.reconstructionExact) reconstructionMismatchCount++;
+      unavailableFormTokenCount += sentence.unavailableFormTokenCount ?? 0;
+      if (!sentence.reconstructionExact) {
+        reconstructionMismatchCount++;
+        if (firstMismatchSentenceIdHash === null) {
+          firstMismatchSentenceIdHash = sha256(sentence.sentenceId).slice(0, 16);
+        }
+      }
       for (const token of sentence.tokens) {
         if (normalizeWordToken(token.form, source.languageBase) !== null) lexicalTokenCount++;
       }
@@ -265,7 +273,11 @@ async function validateTrainSourceBeforeAnyProfileWrite(source, inputDirectory, 
   if (reconstructionMismatchCount > 0) {
     throw fail(
       "ud-train-reconstruction-mismatch",
-      "La partición train contiene sentencias cuya reconstrucción no coincide exactamente con # text; se bloquea la generación de todos los perfiles."
+      "La fuente " + source.sourceId +
+        " contiene mismatchCount=" + reconstructionMismatchCount +
+        " de reconstrucción; unavailableFormTokenCount=" + unavailableFormTokenCount +
+        "; firstSentenceIdSha256=" + firstMismatchSentenceIdHash +
+        ". No se escribieron perfiles y no se imprimió texto fuente."
     );
   }
   if (sentenceCount === 0 || lexicalTokenCount === 0) {

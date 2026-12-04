@@ -207,7 +207,11 @@ test("bloquea el perfil UD cuando una sentencia no reconstruye exactamente # tex
       fetchImpl,
       acquiredAt: "2026-12-04T00:00:00.000Z"
     }),
-    error => error.code === "ud-train-reconstruction-mismatch"
+    error => error.code === "ud-train-reconstruction-mismatch" &&
+      error.message.includes("ud-zh-gsd") &&
+      error.message.includes("mismatchCount=1") &&
+      error.message.includes("firstSentenceIdSha256=") &&
+      !error.message.includes("我喜歡新書")
   );
 
   assert.equal(calls.length, 5, "la comprobación recorre las cinco fuentes train fijadas");

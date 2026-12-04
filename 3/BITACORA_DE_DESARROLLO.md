@@ -2132,3 +2132,15 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
   3. Añadir contexto de escena y referencia interdocumental mediante IDs explícitos y revisión de identidad; no inferir uniones por nombre o cercanía.
   4. Recibir originales propios con derechos/procedencia y revisores nativos por variante; ejecutar doble anotación y adjudicación.
   5. Mantener 0/30 y 0/97 hasta superar todas las puertas gold.
+
+
+## 2026-12-04 — COMPRENSIÓN-30: integración de conocimiento/memoria en expedientes de acontecimiento
+
+- **Brecha:** las trayectorias longitudinales de conocimiento y memoria ya se consolidaban a nivel de proyecto, pero los expedientes individuales de acontecimiento no exponían las observaciones anotadas en su propio span documental.
+- **Implementación:** `narrative-event-interpretation-synthesis.ts` acepta opcionalmente `characterKnowledgeContext`. Para cada acontecimiento selecciona entradas de `evolution.tracks` solo si `documentId`, `revision` coinciden y el span de evidencia de la entrada queda íntegramente contenido en la evidencia del acontecimiento.
+- **Campos conservados:** `entryId`, dominio knowledge/memory, grupo de continuidad, personaje, item, timeline, orden documental y cronológico, clase de evento, clase epistemológica/origen, estado de fuente, estado de secuencia y procedencia `sourceEventId/sourceRelation` cuando existen.
+- **Controles:** proyecto distinto rechazado; evidencia de otra revisión/documento excluida; ambigüedad y empate producen señales explícitas; `sourceEventId` no se añade a enlaces causales.
+- **Pruebas sintéticas:** asociación positiva de conocimiento/memoria, exclusión por documento/revisión, no creación de causalidad y rechazo de proyecto ajeno.
+- **Límite interpretativo:** compartir span no demuestra que el personaje conozca, comprenda, acepte o recuerde realmente la información; la síntesis refleja únicamente anotaciones de origen. Tampoco establece causalidad del conocimiento sobre el acontecimiento.
+- **Validación:** pendiente de CI del commit de este incremento; no declarar aprobación hasta revisar TypeScript, build y suite completa.
+- **Siguiente paso:** enlazar referencias indirectas y decisiones posteriores con IDs explícitos de acontecimiento/personaje, conservando candidatos múltiples y sin inferir causalidad por proximidad.

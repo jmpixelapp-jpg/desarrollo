@@ -135,7 +135,7 @@ test("las tres áreas y los agentes reciben la misma instrucción de referencia-
     assert.doesNotMatch(text, /permite incorporar al producto textos, corpus/iu);
   }
   assert.match(agentText, /No copiar/u);
-  assert.match(rootReadme, /No se copia ni se incorpora al producto/u);
+  assert.match(rootReadme, /No copiar.*ni incorporarlo al producto/u);
   assert.match(area2Readme, /no se importa, copia, entrena/u);
   assert.match(area3Readme, /no se copian, entrenan ni incorporan/u);
 });

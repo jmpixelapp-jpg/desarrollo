@@ -134,3 +134,30 @@ test("rejects global link evidence offsets that split a UTF-16 surrogate pair",(
 });
 
 test("does not mistake a same-audit relation for cross-audit context",()=>{const r=audit([obs("o1","same-audit","character","A: Ana ocultó la carta."),obs("o2","same-audit","goal","B: Bruno descubrió la verdad.")],[link("l1","o1","o2","C: La alianza terminó.")]);assert.equal(r.indexedClusters,1);assert.equal(r.signals.filter(x=>x.reason==="observation-has-no-cross-audit-context").length,2);});
+
+
+test("agrupa miles de componentes pequeños asignando cada vínculo una sola vez", () => {
+  const pairCount = 1500;
+  const observations = [];
+  const links = [];
+  for (let index = 0; index < pairCount; index++) {
+    const left = "component-left-" + index;
+    const right = "component-right-" + index;
+    observations.push(
+      obs(left, "audit-left-" + index, "character", "A: Ana ocultó la carta."),
+      obs(right, "audit-right-" + index, "goal", "B: Bruno descubrió la verdad.")
+    );
+    links.push(link(
+      "component-link-" + index,
+      left,
+      right,
+      "C: La alianza terminó.",
+      "supports"
+    ));
+  }
+  const result = audit(observations, links);
+  assert.equal(result.indexedObservations, pairCount * 2);
+  assert.equal(result.indexedLinks, pairCount);
+  assert.equal(result.indexedClusters, pairCount);
+  assert.ok(result.clusters.every(cluster => cluster.relationCount === 1));
+});

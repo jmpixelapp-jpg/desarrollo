@@ -209,10 +209,65 @@ async function fetchRenderedSourcePage(sourceUrl, expectedDomain, expectedRevisi
   });
 }
 
-async function fetchParsedPage(pageTitle, domain, expectedRevisionId) {
+async function fetchPageRevision(pageTitle, domain, expectedRevisionId) {
   if (!Number.isSafeInteger(expectedRevisionId) || expectedRevisionId < 1) {
     throw new TypeError("Cada página de origen necesita un revisionId aprobado e inmutable.");
   }
+  const endpoint = new URL("/w/api.php", "https://" + domain);
+  endpoint.search = new URLSearchParams({
+    action: "query",
+    prop: "revisions",
+    revids: String(expectedRevisionId),
+    rvprop: "ids|timestamp",
+    format: "json",
+    formatversion: "2"
+  }).toString();
+  const response = await fetch(endpoint, {
+    headers: { "accept": "application/json", "user-agent": USER_AGENT },
+    signal: AbortSignal.timeout(30_000)
+  });
+  if (!response.ok) {
+    throw new Error("Wikisource devolvió HTTP " + response.status + " al verificar una revisión.");
+  }
+  const finalUrl = new URL(response.url);
+  if (finalUrl.protocol !== "https:" || finalUrl.hostname !== domain) {
+    throw new Error("La verificación de revisión se redirigió fuera del dominio aprobado.");
+  }
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.byteLength === 0 || bytes.byteLength > MAX_PAGE_HTML_BYTES) {
+    throw new Error("La verificación de revisión está vacía o supera el límite de seguridad.");
+  }
+  let payload;
+  try {
+    payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    throw new Error("Wikisource no devolvió JSON UTF-8 válido al verificar la revisión.");
+  }
+  const pages = payload?.query?.pages;
+  const page = Array.isArray(pages) ? pages.find(item =>
+    Array.isArray(item.revisions) && item.revisions.some(revision =>
+      Number(revision.revid) === expectedRevisionId
+    )
+  ) : null;
+  if (!page || normalizeWikiTitle(page.title) !== normalizeWikiTitle(pageTitle)) {
+    throw new Error("Wikisource no confirmó la revisión exacta y el título aprobado.");
+  }
+  const revision = page.revisions.find(item =>
+    Number(item.revid) === expectedRevisionId
+  );
+  if (!Number.isSafeInteger(Number(page.pageid)) || !revision?.timestamp ||
+      !Number.isFinite(Date.parse(revision.timestamp))) {
+    throw new Error("Wikisource devolvió metadatos incompletos para la revisión aprobada.");
+  }
+  return Object.freeze({
+    pageId: Number(page.pageid),
+    revisionId: Number(revision.revid),
+    timestamp: revision.timestamp
+  });
+}
+
+async function fetchParsedPage(pageTitle, domain, expectedRevisionId) {
+  const revision = await fetchPageRevision(pageTitle, domain, expectedRevisionId);
   const endpoint = new URL("/w/api.php", "https://" + domain);
   endpoint.search = new URLSearchParams({
     action: "parse",
@@ -223,18 +278,16 @@ async function fetchParsedPage(pageTitle, domain, expectedRevisionId) {
     formatversion: "2"
   }).toString();
   const response = await fetch(endpoint, {
-    headers: {
-      "accept": "application/json",
-      "user-agent": USER_AGENT
-    },
+    headers: { "accept": "application/json", "user-agent": USER_AGENT },
     signal: AbortSignal.timeout(30_000)
   });
   if (!response.ok) {
     throw new Error("Wikisource devolvió HTTP " + response.status + " para una página de origen.");
   }
   const finalUrl = new URL(response.url);
-  if (finalUrl.protocol !== "https:" || finalUrl.hostname !== domain) {
-    throw new Error("La respuesta API de Wikisource se redirigió fuera del dominio aprobado.");
+  if (finalUrl.protocol !== "https:" || finalUrl.hostname !== domain ||
+      finalUrl.searchParams.get("oldid") !== String(expectedRevisionId)) {
+    throw new Error("La extracción no conservó el dominio y la revisión fija de origen.");
   }
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.byteLength === 0 || bytes.byteLength > MAX_PAGE_HTML_BYTES) {
@@ -249,15 +302,18 @@ async function fetchParsedPage(pageTitle, domain, expectedRevisionId) {
   if (payload?.error || !payload?.parse || typeof payload.parse.text !== "string") {
     throw new Error("Wikisource no pudo resolver la revisión exacta de la obra.");
   }
-  if (Number(payload.parse.revid) !== expectedRevisionId) {
+  if (Number(payload.parse.pageid) !== revision.pageId ||
+      normalizeWikiTitle(payload.parse.title) !== normalizeWikiTitle(pageTitle)) {
+    throw new Error("La extracción no corresponde a la página/revisión aprobada.");
+  }
+  if (payload.parse.revid !== undefined &&
+      Number(payload.parse.revid) !== expectedRevisionId) {
     throw new Error("Wikisource devolvió una revisión diferente de la aprobada.");
   }
-  if (normalizeWikiTitle(payload.parse.title) !== normalizeWikiTitle(pageTitle)) {
-    throw new Error("Wikisource resolvió un título distinto del declarado en el catálogo.");
-  }
   return Object.freeze({
-    pageId: payload.parse.pageid,
-    revisionId: Number(payload.parse.revid),
+    pageId: revision.pageId,
+    revisionId: revision.revisionId,
+    revisionTimestamp: revision.timestamp,
     title: payload.parse.title,
     html: payload.parse.text,
     wikitext: typeof payload.parse.wikitext === "string" ? payload.parse.wikitext : "",
@@ -436,9 +492,11 @@ export async function acquireHumanPdCc0TestSample({
         providerPageId: parent.pageId,
         providerRevisionId: parent.revisionId,
         expectedProviderRevisionId: record.expectedParentRevisionId,
+        providerRevisionTimestamp: parent.revisionTimestamp,
         contentPageId: child.pageId,
         contentRevisionId: child.revisionId,
         expectedContentRevisionId: record.expectedContentRevisionId,
+        contentRevisionTimestamp: child.revisionTimestamp,
         retrievedAt: child.retrievedAt,
         extraction: "MediaWiki-action-parse-html-to-UTF8-text-v1",
         licenseEvidencePhrases: record.evidence.requiredPhrases,

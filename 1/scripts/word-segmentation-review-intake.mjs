@@ -39,10 +39,20 @@ function sourceSamples(sourceText,sourceRegistryText){
  let registry;try{registry=JSON.parse(sourceRegistryText);}catch{fail("Registro fuente JSON inválido.");}
  if(registry.registryId!=="own-word-segmentation-drafts-v0.1.0-97"||registry.languageCount!==30||registry.variantCount!==97||registry.totalSamples!==194||registry.goldStatus!=="not-gold"||registry.empiricalCorpusStatus!=="not-empirical-corpus"||registry.packageIntegration!==false)fail("El registro no describe el borrador esperado 30/97/194.");
  if(Buffer.byteLength(sourceText,"utf8")!==registry.dataFileByteLength||sha(sourceText)!==registry.dataFileSha256)fail("El JSONL fuente no coincide con byteLength/SHA-256.");
+ if(!Array.isArray(registry.variants)||registry.variants.length!==97)fail("El registro fuente debe enumerar las 97 variantes exactas.");
+ const variantSpecs=new Map();
+ for(const item of registry.variants){
+  if(!item||typeof item.variantTag!=="string"||typeof item.baseLanguage!=="string"||item.sampleCount!==2||typeof item.tokenizationMode!=="string"||variantSpecs.has(item.variantTag))fail("El registro contiene una variante duplicada o incompleta.");
+  variantSpecs.set(item.variantTag,item);
+ }
+ const registryLanguages=new Set([...variantSpecs.values()].map(item=>item.baseLanguage));
+ if(registryLanguages.size!==30)fail("El registro fuente no cubre exactamente 30 idiomas base.");
  const rows=jsonl(sourceText,"samples.jsonl"),map=new Map(),tags=new Map(),languages=new Set();
  if(rows.length!==194)fail("Se requieren 194 muestras fuente.");
  for(const row of rows){
-  if(row.schemaVersion!=="0.1.0"||typeof row.sampleId!=="string"||typeof row.languageCode!=="string"||typeof row.variantTag!=="string"||typeof row.text!=="string")fail("Muestra fuente incompleta.");
+  if(row.schemaVersion!=="0.1.0"||typeof row.sampleId!=="string"||typeof row.languageCode!=="string"||typeof row.variantTag!=="string"||typeof row.text!=="string"||typeof row.tokenizationMode!=="string")fail("Muestra fuente incompleta.");
+  const variantSpec=variantSpecs.get(row.variantTag);
+  if(!variantSpec||variantSpec.baseLanguage!==row.languageCode||variantSpec.tokenizationMode!==row.tokenizationMode)fail("La muestra no coincide con el idioma/variante/tokenización declarados en el registro: "+row.sampleId);
   if(map.has(row.sampleId))fail("sampleId duplicado: "+row.sampleId);
   if(row.authorship!=="assistant-generated-original-draft"||row.sourcePolicy!=="no-third-party-dataset-used"||row.reviewStatus!=="pending-native-speaker-review"||row.goldStatus!=="not-gold"||row.empiricalCorpusStatus!=="not-empirical-corpus"||row.humanAdjudicationRequired!==true||row.packageIntegration!==false||row.regionalDifferenceClaimed!==false)fail("Procedencia/estado incorrecto en "+row.sampleId);
   const candidate=spans(row.text,row.candidateWordSpans,"Candidato "+row.sampleId);
@@ -50,7 +60,7 @@ function sourceSamples(sourceText,sourceRegistryText){
   const sample={sampleId:row.sampleId,languageCode:row.languageCode,variantTag:row.variantTag,text:row.text,textSha256:sha(row.text),textUtf8ByteLength:Buffer.byteLength(row.text,"utf8"),textLengthUtf16:row.text.length,tokenizationMode:row.tokenizationMode,candidateWordSpans:candidate};
   map.set(sample.sampleId,sample);languages.add(sample.languageCode);tags.set(sample.variantTag,(tags.get(sample.variantTag)||0)+1);
  }
- if(languages.size!==30||tags.size!==97||[...tags.values()].some(n=>n!==2))fail("No hay exactamente 30 idiomas, 97 variantes y dos muestras por variante.");
+ if(languages.size!==30||tags.size!==97||variantSpecs.size!==97||[...tags].some(([tag,n])=>n!==2||!variantSpecs.has(tag))||[...variantSpecs.keys()].some(tag=>!tags.has(tag))||[...languages].some(code=>!registryLanguages.has(code))||[...registryLanguages].some(code=>!languages.has(code)))fail("No hay correspondencia exacta entre los 30 idiomas, las 97 variantes y sus dos muestras por variante.");
  return {map};
 }
 export function buildWordSegmentationReviewKit({sourceText,sourceRegistryText}){

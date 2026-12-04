@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { understandMultilingualDocument } from "../dist/multilingual-document-understanding.js";
+import { understandMultilingualProject } from "../dist/multilingual-project-understanding.js";
 
 export function analyzeDocumentSnapshotJSON(source) {
   if (typeof source !== "string") throw new TypeError("La entrada JSON debe ser texto UTF-8.");
@@ -18,6 +19,21 @@ export function analyzeDocumentSnapshotJSON(source) {
 }
 
 
+export function analyzeProjectJSON(source) {
+  if (typeof source !== "string") throw new TypeError("La entrada JSON debe ser texto UTF-8.");
+  let project;
+  try {
+    project = JSON.parse(source);
+  } catch (error) {
+    throw new SyntaxError("La entrada de proyecto no contiene JSON válido: " +
+      (error instanceof Error ? error.message : String(error)));
+  }
+  if (!project || typeof project !== "object" || Array.isArray(project)) {
+    throw new TypeError("El manifiesto de proyecto debe ser un objeto JSON.");
+  }
+  return understandMultilingualProject(project);
+}
+
 export function analyzeDocumentBatchJSON(source) {
   if (typeof source !== "string") throw new TypeError("La entrada JSON debe ser texto UTF-8.");
   let parsed;
@@ -26,6 +42,12 @@ export function analyzeDocumentBatchJSON(source) {
   } catch (error) {
     throw new SyntaxError("La entrada no contiene JSON válido: " +
       (error instanceof Error ? error.message : String(error)));
+  }
+  if (parsed && typeof parsed === "object" && !Array.isArray(parsed) &&
+      typeof parsed.projectId === "string" && Array.isArray(parsed.documents) &&
+      (parsed.documents.length === 0 || parsed.documents.some(item =>
+        item && typeof item === "object" && Object.hasOwn(item, "snapshot")))) {
+    return Object.freeze({ mode: "project", ...analyzeProjectJSON(source) });
   }
   const isArray = Array.isArray(parsed);
   const snapshots = isArray ? parsed :
@@ -135,7 +157,7 @@ export async function runDocumentUnderstandingCli(args = process.argv.slice(2), 
         "Uso: npm run document:understand -- [--input] <snapshot.json> [--pretty]",
         "     cat snapshot.json | npm run document:understand  # lectura desde stdin",
         "",
-        "Acepta un snapshot, un array JSON o un objeto con snapshots/documents para capítulos.",
+        "Acepta un snapshot, un array JSON, un lote snapshots o un manifiesto de proyecto {projectId, documents:[{snapshot,...}]}.",
         "Cada snapshot debe contener projectId, documentId, revision, language, text y sourceFormat.",
         "La salida es un informe JSON; nunca modifica el escrito original."
       ].join("\n") + "\n");

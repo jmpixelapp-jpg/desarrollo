@@ -17,3 +17,7 @@ Este registro pertenece al commit de ejecución solicitado en `main`.
 - No marcar RUNTIME-30 aceptado o completo solo por aprobar pruebas técnicas; la revisión gold humana y la paridad multiplataforma siguen siendo puertas separadas.
 
 Este archivo es registro documental y disparador de verificación. No contiene corpus, perfiles ni información sensible.
+
+### Verificación de Common Voice TAR.GZ
+
+El commit de integración de CI añadió la prueba de rutas PAX extendidas al comando `verify:common-voice-archive` y al lote `verify:common-voice-import`. Los filtros de Área 1 Common Voice incluyen ahora `1/docs/**`, el extractor TAR.GZ y ambas pruebas de extracción. Esta revisión debe comprobarse en el workflow posterior a este commit; la documentación por sí sola no cuenta como resultado aprobado.

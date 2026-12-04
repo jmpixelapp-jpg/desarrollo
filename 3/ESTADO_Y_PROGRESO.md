@@ -1965,3 +1965,19 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 
 
 - **Seguimiento de HEAD posterior:** la CI de Área 3 para `9e8f440246fb44f76753a11809e4d77d74c34f14` (#47446746139) falló en type-check por errores `TS2339` en `src/multilingual-morphosyntax-candidate-analysis.ts` (líneas 510–511), módulo añadido después del commit funcional validado. El error indica acceso a `evidence` en `DialogueAttributionCandidate`; no corresponde al cambio de expedientes de conocimiento/memoria. El commit funcional/pruebas `e7ce077a60ae662a7ccd1f2db8bb2c19e9519ac2` sí pasó Área 3 (#47446481662), 2.667/2.667. Integraciones transversales posteriores canceladas; no aprobadas.
+
+
+
+## 2026-12-04 — COMPRENSIÓN-30: cadenas de referencia indirecta en expedientes de acontecimiento
+
+- **Implementación:** narrative-event-interpretation-synthesis.ts acepta referenceChainContext y proyecta relaciones indirectas anotadas al expediente de un acontecimiento únicamente cuando la evidencia del extremo coincidente pertenece al mismo proyecto, documento y revisión, y queda íntegramente contenida en el span del acontecimiento.
+- **Trazabilidad preservada:** finding, entidad candidata, claim y anotación, clase de relación, extremo coincidente, entidad y documento, estado de continuidad, extremo relacionado, evidencia fuente/destino, estado de ambigüedad y estado de resolución not-confirmed.
+- **Revisión:** se emiten señales diferenciadas para anotaciones ambiguas y conflictos de identidad. Se agregan contadores para expedientes con cadenas referenciales, ambigüedad y conflicto. No se resuelve correferencia, identidad ni causalidad.
+- **Pruebas nuevas:** proyección de evidencia exacta, exclusión de otro acontecimiento/documento, conservación de ambigüedad y conflicto de identidad, y rechazo de informe de otro proyecto.
+- **CI Área 3:** workflow #47448088383 SUCCESS sobre commit 626cd99c52e1729d4da37848c932bd8bd978e8d0; type-check, build y suite completa 2.679/2.679 PASS, 0 fallos. Incluye las dos pruebas nuevas de continuidad referencial.
+- **Incidencias corregidas:** cierre del tipo Readonly en la interfaz y narrowing de metadatos de revisión en el módulo pragmático/figurativo; type-check posterior aprobado.
+- **Límite:** la CI valida código y fixtures sintéticos; no acredita comprensión humana ni evaluación de los 30 idiomas sobre datos reales.
+
+## Puerta operativa obligatoria antes de continuar ampliando Fase 3
+
+La prioridad maestra de 3/docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md establece que solo debe trabajarse en la primera fase incompleta. La inspección de 1/data/own-language-packs/README.md muestra 30 manifiestos, pero 0/30 paquetes READY_OFFLINE, 60/1.358 pares familia-variante declarados/íntegros, cero aprobados y recursos pendientes de revisión. La Fase 1 no está cerrada. Carpeta 2 registra 3.076 escritos originales del proyecto, pero son sintéticos asistidos por IA, no humanos ni gold; el inventario por sí solo no abre la Fase 3. Por tanto, este incremento queda validado como componente técnico aislado, pero no se debe ampliar la interpretación de corpus ni declarar COMPRENSIÓN-30 ejecutada sobre los datos de los 30 idiomas hasta que se cierre la puerta previa y la Fase 2 se valide según su criterio.

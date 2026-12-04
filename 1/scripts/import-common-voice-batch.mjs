@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * Batch intake for official Common Voice Scripted Speech 27.0 packages.
@@ -370,6 +371,7 @@ async function main() {
     process.stdout.write(usageText() + "\n");
     return;
   }
+  assertExternalCorpusOperationDisabled("import-common-voice-batch.mjs");
   const result = await importCommonVoiceBatch(options);
   const { receiptPath, ...publicResult } = result;
   process.stdout.write(JSON.stringify({ ...publicResult, receiptFile: path.basename(receiptPath) }, null, 2) + "\n");

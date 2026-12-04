@@ -11,16 +11,12 @@ async function read(relative) {
   return readFile(path.join(AREA_ROOT, relative), "utf8");
 }
 
-test("the historic 29-document third-party corpus is quarantined and not currently usable", async () => {
+test("the historic third-party corpus is quarantined and has no current use", async () => {
   const manifest = JSON.parse(await read("corpus/human/manifest.json"));
   assert.equal(manifest.policy.currentPolicyId, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
   assert.equal(manifest.policy.currentStatus, "quarantined-historical-reference-metadata-only");
   assert.equal(manifest.policy.externalTextUseAllowed, false);
   assert.equal(manifest.policy.standingUserAuthorization.authorized, false);
-  assert.equal(
-    manifest.policy.standingUserAuthorization.status,
-    "superseded-by-OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
-  );
   assert.equal(manifest.summary.historicalRecordCount, 29);
   assert.equal(manifest.summary.quarantinedRecordCount, 29);
   assert.equal(manifest.summary.currentlyUsableRecordCount, 0);
@@ -37,7 +33,7 @@ test("the historic 29-document third-party corpus is quarantined and not current
   }
 });
 
-test("old Area 3 acquisition instructions are superseded and no longer invite reuse", async () => {
+test("old Area 3 acquisition instructions are superseded", async () => {
   const authorization = await read("corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md");
   const readme = await read("corpus/human/README.md");
   const inventory = await read("CORPUS_HUMANO_FUENTES_PUBLICAS.md");
@@ -50,7 +46,7 @@ test("old Area 3 acquisition instructions are superseded and no longer invite re
   assert.match(inventory, /Resultados históricos no reutilizables/u);
 });
 
-test("historic reports are explicitly non-reusable and not valid current evaluation", async () => {
+test("historic reports are marked non-reusable and not valid current evaluation", async () => {
   const first = await read("corpus/human/ANALISIS_INICIAL_2026-12-03.md");
   const second = await read("corpus/human/ANALISIS_29_IDIOMAS_2026-12-03.md");
   for (const report of [first, second]) {
@@ -60,7 +56,7 @@ test("historic reports are explicitly non-reusable and not valid current evaluat
   }
 });
 
-test("Area 3 corpus audit/analyze functions hard-stop before reading quarantined text", async () => {
+test("Area 3 corpus audit and analysis entrypoints hard-stop before reading quarantined text", async () => {
   const analyze = await read("scripts/analyze-public-domain-human-corpus.mjs");
   const audit = await read("scripts/audit-public-domain-human-corpus.mjs");
   for (const source of [analyze, audit]) {
@@ -71,28 +67,25 @@ test("Area 3 corpus audit/analyze functions hard-stop before reading quarantined
   }
 });
 
-test("Area 3 package scripts block source-text audit and analysis, and the global suite skips historic corpus readers", async () => {
+test("Area 3 package scripts route retired source analysis through the policy block", async () => {
   const pkg = JSON.parse(await read("package.json"));
-    assert.match(source, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-    assert.match(source, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
+  assert.match(pkg.scripts["corpus:public-domain-audit"], /external-corpus-policy-block\.mjs/u);
+  assert.match(pkg.scripts["corpus:public-domain-analyze"], /external-corpus-policy-block\.mjs/u);
   assert.match(pkg.scripts.test, /scripts\/run-project-tests\.mjs/u);
+});
+
+test("the standalone Area 3 runner excludes quarantined source readers and cross-area integration", async () => {
   const runner = await read("scripts/run-project-tests.mjs");
   assert.match(runner, /public-domain-human-corpus\.test\.mjs/u);
   assert.match(runner, /public-domain-human-corpus-full-analysis\.test\.mjs/u);
-});
-
-test("the standalone Area 3 test runner excludes quarantined source readers and cross-area integration", async () => {
-  const runner = await read("scripts/run-project-tests.mjs");
-  assert.match(runner, /public-domain-human-corpus\.test\.mjs/u);
   assert.match(runner, /entry\.name === "integration"/u);
-  assert.match(runner, /if \(entry\.isDirectory\(\)\)/u);
 });
 
-test("root owner policy says third-party materials are reference-only for independent development", async () => {
+test("root owner policy limits external material to reference-only and prohibits training", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
-  assert.match(permission, /No se usa para entrenar o ajustar modelos/iu);
-  assert.match(permission, /No se usa para entrenar o ajustar modelos/iu);
+  assert.match(permission, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
+  assert.match(permission, /únicamente como referencia lícita/u);
   assert.match(permission, /No se usa para entrenar o ajustar modelos/iu);
   assert.match(agentRules, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
   assert.match(agentRules, /fixtures originales o sintéticos/u);

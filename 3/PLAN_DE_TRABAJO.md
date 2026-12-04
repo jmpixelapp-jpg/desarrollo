@@ -3244,3 +3244,17 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] El incremento de expedientes de conocimiento/memoria superó Área 3 en commit `e7ce077a60ae662a7ccd1f2db8bb2c19e9519ac2` (#47446481662, 2.667/2.667).
 - [ ] Resolver el error TypeScript `TS2339` en el módulo `multilingual-morphosyntax-candidate-analysis.ts` añadido posteriormente, o validar el HEAD corregido antes de declarar CI global vigente.
 - [ ] Reejecutar integración Área 2→3 y transversal; las ejecuciones posteriores fueron canceladas y no cuentan como aprobadas.
+
+
+
+## COMPRENSIÓN-30 — proyección de continuidad referencial en expedientes
+
+- [x] Aceptar el informe NarrativeReferenceChainContextReport en la síntesis centrada en acontecimientos.
+- [x] Proyectar claims indirectos solo con evidencia exacta del extremo coincidente contenida en el acontecimiento (proyecto/documento/revisión/span).
+- [x] Preservar endpoint, claim, anotación, relación, estado ambiguo, continuidad, evidencia de ambos extremos y not-confirmed.
+- [x] Señalar ambigüedad y conflicto de identidad; añadir contadores por acontecimiento.
+- [x] Pruebas positivas/negativas y CI Área 3 #47448088383: 2.679/2.679 PASS.
+- [ ] No ampliar trabajo de Fase 3 hasta que la prioridad maestra permita avanzar: Fase 1 sigue incompleta según el inventario de paquetes propios (0/30 READY_OFFLINE; 60/1.358 pares familia-variante íntegros; cero aprobados).
+- [ ] Cuando se abra la Fase 3, ejecutar interpretación reproducible sobre los escritos persistidos y reportar resultados reales por idioma, no solo tests o módulos.
+
+**Restricción vigente:** la Fase 2 cuenta con 3.076 escritos originales asistidos por IA según inventario, pero estos no son datos humanos ni gold y no sustituyen la puerta de Fase 1. La existencia de código en 3/ no autoriza a declarar las fases previas cerradas.

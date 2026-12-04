@@ -149,3 +149,19 @@ test("DATA-149 refuses incomplete or altered target inventories", () => {
 test("DATA-149 CLI cannot create a queue without an explicit project identifier", async () => {
   await assert.rejects(main(["--format", "csv"]), /--project-id es obligatorio/);
 });
+
+
+test("DATA-150 report ordering is deterministic when preflight slots and language rows are permuted",async t=>{
+ const fixture=await createEmptyQueueFixture(t);
+ const forward=createHumanAcquisitionQueue(fixture.audit);
+ const reversed=createHumanAcquisitionQueue({
+  ...fixture.audit,
+  slots:[...fixture.audit.slots].reverse(),
+  languages:[...fixture.audit.languages].reverse()
+ });
+ assert.deepEqual(reversed.rows,forward.rows);
+ assert.deepEqual(reversed.tagProgress,forward.tagProgress);
+ assert.deepEqual(reversed.languageProgress,forward.languageProgress);
+ assert.equal(renderHumanAcquisitionQueueCsv(reversed),renderHumanAcquisitionQueueCsv(forward));
+ assert.equal(renderHumanAcquisitionTagProgressCsv(reversed),renderHumanAcquisitionTagProgressCsv(forward));
+});

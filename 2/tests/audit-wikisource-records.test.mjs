@@ -54,8 +54,10 @@ function externalRecord(overrides = {}) {
       contentModel: "wikitext",
       platformLicenseTitle: "CC BY-SA 4.0",
       platformLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
-      workLicense: "cc-by-sa-4.0",
+      workLicense: "public-domain",
       workLicenseEvidenceUrl: sourceUrl,
+      transcriptionLicense: "cc-by-sa-4.0",
+      transcriptionLicenseEvidence: "mediawiki-rest-page-license-metadata",
       rightsReview: {
         status: "approved",
         jurisdiction: "United States",

@@ -1896,10 +1896,16 @@ test("RUNTIME-30 ejecuta los 30 idiomas base en un lote ordenado y expone cobert
     bytes: new TextEncoder().encode(sample.text),
     languageTag: sample.tag
   }));
-  const result = processLanguageDocumentBatch(documents);
+  const result = processLanguageDocumentBatch(documents, {
+    coveragePolicy: "all-30-base-languages-exactly-once"
+  });
 
   assert.equal(result.status, "partial");
   assert.equal(result.operation, "process-language-document-batch");
+  assert.equal(result.coveragePolicy, "all-30-base-languages-exactly-once");
+  assert.equal(result.coveragePolicySatisfied, true,
+    "all 30 base languages satisfy the execution matrix even when four lexical paths are partial");
+  assert.deepEqual(result.coverage.duplicateBaseLanguages, []);
   assert.equal(result.counts.submittedDocuments, 30);
   assert.equal(result.counts.processedDocuments, 30);
   assert.equal(result.counts.completeDocuments + result.counts.partialDocuments, 30);
@@ -1948,6 +1954,88 @@ test("RUNTIME-30 ejecuta los 30 idiomas base en un lote ordenado y expone cobert
     assert.equal(item.result.document.text, samples[index].text);
     assert.equal(item.result.language.baseLanguage, samples[index].tag);
   }
+});
+
+test("RUNTIME-30 strict gate detects a duplicated base language and names the missing language", () => {
+  const documents = samples.map(sample => ({
+    projectId: "runtime-30-strict-duplicate",
+    documentId: "document-" + sample.tag,
+    revision: 1,
+    fileName: sample.tag + ".txt",
+    bytes: new TextEncoder().encode(sample.text),
+    languageTag: sample.tag
+  }));
+  const omittedLanguage = documents.at(-1).languageTag;
+  documents[documents.length - 1] = { ...documents.at(-1), languageTag: "en" };
+
+  const result = processLanguageDocumentBatch(documents, {
+    coveragePolicy: "all-30-base-languages-exactly-once"
+  });
+
+  assert.equal(result.status, "partial");
+  assert.equal(result.coveragePolicySatisfied, false);
+  assert.equal(result.counts.submittedDocuments, 30);
+  assert.equal(result.counts.processedDocuments, 30);
+  assert.equal(result.coverage.processedBaseLanguageCount, 29);
+  assert.deepEqual(result.coverage.duplicateBaseLanguages, ["en"]);
+  assert.ok(result.coverage.missingBaseLanguages.includes(omittedLanguage));
+  assert.equal(result.results.length, 30,
+    "strict coverage failure must not discard independently processed documents");
+});
+
+test("RUNTIME-30 strict gate requires 30 distinct base languages while the default accepts a valid subset", () => {
+  const sample = samples.find(item => item.tag === "es");
+  assert.ok(sample);
+  const document = {
+    projectId: "runtime-30-strict-subset",
+    documentId: "spanish-only",
+    revision: 1,
+    fileName: "spanish.txt",
+    bytes: new TextEncoder().encode(sample.text),
+    languageTag: sample.tag
+  };
+
+  const defaultResult = processLanguageDocumentBatch([document]);
+  assert.equal(defaultResult.status, "complete");
+  assert.equal(defaultResult.coveragePolicy, "submitted-documents");
+  assert.equal(defaultResult.coveragePolicySatisfied, true);
+  assert.equal(defaultResult.coverage.allBaseLanguagesRepresented, false);
+
+  const strictResult = processLanguageDocumentBatch([document], {
+    coveragePolicy: "all-30-base-languages-exactly-once"
+  });
+  assert.equal(strictResult.status, "partial");
+  assert.equal(strictResult.coveragePolicySatisfied, false);
+  assert.equal(strictResult.coverage.missingBaseLanguages.length, 29);
+  assert.equal(strictResult.counts.processedDocuments, 1);
+  assert.equal(strictResult.results.length, 1);
+});
+
+test("RUNTIME-30 rejects unsupported batch coverage policies and unknown option keys", () => {
+  const sample = samples.find(item => item.tag === "en");
+  assert.ok(sample);
+  const document = {
+    projectId: "runtime-30-invalid-options",
+    documentId: "english",
+    revision: 1,
+    fileName: "english.txt",
+    bytes: new TextEncoder().encode(sample.text),
+    languageTag: sample.tag
+  };
+
+  const invalidPolicy = processLanguageDocumentBatch([document], {
+    coveragePolicy: "all-languages"
+  });
+  assert.equal(invalidPolicy.status, "rejected");
+  assert.equal(invalidPolicy.error.code, "invalid-batch-options");
+  assert.equal(invalidPolicy.coveragePolicySatisfied, false);
+
+  const unknownKey = processLanguageDocumentBatch([document], {
+    coveragePolicy: "submitted-documents",
+    skipValidation: true
+  });
+  assert.equal(unknownKey.status, "rejected");
+  assert.equal(unknownKey.error.code, "invalid-batch-options");
 });
 
 test("RUNTIME-30 un documento inválido no detiene los otros idiomas del lote", () => {

@@ -29,7 +29,7 @@ import {
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.17" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.18" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -804,8 +804,17 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
  * processLanguageDocument; one bad document never prevents later documents
  * from receiving an independent result.
  */
-export const LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION = "1.1.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION = "1.2.0" as const;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS = 30;
+
+export type LanguageDocumentRuntimeBatchCoveragePolicy =
+  | "submitted-documents"
+  | "all-30-base-languages-exactly-once";
+
+export interface LanguageDocumentRuntimeBatchOptions {
+  /** Default: submitted-documents. Strict mode requires exactly one processed document per base language. */
+  readonly coveragePolicy?: LanguageDocumentRuntimeBatchCoveragePolicy;
+}
 
 export type LanguageDocumentRuntimeBatchLexicalStrategy =
   | "orthographic-candidate"
@@ -860,6 +869,8 @@ export interface LanguageDocumentRuntimeBatchCoverage {
   readonly processedBaseLanguageCount: number;
   readonly cataloguedBaseLanguageCount: number;
   readonly allBaseLanguagesRepresented: boolean;
+  /** Base languages represented by more than one successfully processed document. */
+  readonly duplicateBaseLanguages: readonly string[];
 }
 
 export interface LanguageDocumentRuntimeBatchItem {
@@ -874,6 +885,9 @@ export interface LanguageDocumentRuntimeBatchSuccess {
   readonly status: "complete" | "partial";
   readonly counts: LanguageDocumentRuntimeBatchCounts;
   readonly coverage: LanguageDocumentRuntimeBatchCoverage;
+  readonly coveragePolicy: LanguageDocumentRuntimeBatchCoveragePolicy;
+  /** True when the selected execution-coverage policy is satisfied; independent of linguistic gold acceptance. */
+  readonly coveragePolicySatisfied: boolean;
   readonly lexicalCoverage: LanguageDocumentRuntimeBatchLexicalCoverage;
   readonly results: readonly LanguageDocumentRuntimeBatchItem[];
   readonly limitations: readonly string[];
@@ -886,6 +900,8 @@ export interface LanguageDocumentRuntimeBatchFailure {
   readonly status: "rejected";
   readonly counts: LanguageDocumentRuntimeBatchCounts;
   readonly coverage: LanguageDocumentRuntimeBatchCoverage;
+  readonly coveragePolicy: LanguageDocumentRuntimeBatchCoveragePolicy;
+  readonly coveragePolicySatisfied: boolean;
   readonly lexicalCoverage: LanguageDocumentRuntimeBatchLexicalCoverage;
   readonly results: readonly [];
   readonly error: {
@@ -902,10 +918,23 @@ export type LanguageDocumentRuntimeBatchResult =
 const LANGUAGE_DOCUMENT_RUNTIME_BATCH_LIMITATIONS = Object.freeze([
   "Los documentos se procesan en orden y de forma secuencial para mantener límites de memoria y resultados deterministas.",
   "La cobertura 30/30 significa que los 30 idiomas devolvieron un resultado estructurado; no equivale a aceptación lingüística nativa/gold.",
+  "La política all-30-base-languages-exactly-once exige 30 documentos procesados, uno por cada idioma base distinto; coveragePolicySatisfied puede ser true aunque el estado lingüístico siga siendo partial.",
   "La cobertura léxica agrega estrategias y resultados por idioma base: candidate-only no equivale a validación nativa; unclassified significa que el texto se conserva sin fronteras léxicas adivinadas.",
   "El lote no detecta ni reasigna idiomas: cada documento conserva su locale explícito y sus límites de procesamiento.",
   "Un documento parcial, rechazado o no disponible no invalida los resultados independientes de los demás documentos."
 ]);
+
+function resolveLanguageDocumentBatchCoveragePolicy(
+  value: unknown
+): LanguageDocumentRuntimeBatchCoveragePolicy | null {
+  if (!isRecord(value) || !onlyKeys(value, ["coveragePolicy"])) return null;
+  const policy = value.coveragePolicy === undefined
+    ? "submitted-documents"
+    : value.coveragePolicy;
+  return policy === "submitted-documents" || policy === "all-30-base-languages-exactly-once"
+    ? policy
+    : null;
+}
 
 interface MutableBatchLexicalCoverage {
   readonly baseLanguage: string;
@@ -999,7 +1028,8 @@ function summarizeLanguageDocumentBatchLexicalCoverage(
 function rejectedLanguageDocumentBatch(
   code: string,
   message: string,
-  submittedDocuments: number
+  submittedDocuments: number,
+  coveragePolicy: LanguageDocumentRuntimeBatchCoveragePolicy = "submitted-documents"
 ): LanguageDocumentRuntimeBatchFailure {
   const missingBaseLanguages = Object.freeze(LANGUAGE_CATALOG.map(language => language.tag));
   return Object.freeze({
@@ -1007,6 +1037,8 @@ function rejectedLanguageDocumentBatch(
     engineVersion: LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
     operation: "process-language-document-batch",
     status: "rejected",
+    coveragePolicy,
+    coveragePolicySatisfied: false,
     counts: Object.freeze({
       submittedDocuments,
       processedDocuments: 0,
@@ -1020,7 +1052,8 @@ function rejectedLanguageDocumentBatch(
       missingBaseLanguages,
       processedBaseLanguageCount: 0,
       cataloguedBaseLanguageCount: LANGUAGE_CATALOG.length,
-      allBaseLanguagesRepresented: false
+      allBaseLanguagesRepresented: false,
+      duplicateBaseLanguages: Object.freeze([] as string[])
     }),
     lexicalCoverage: Object.freeze({
       strategy: "not-applicable",
@@ -1043,13 +1076,25 @@ function rejectedLanguageDocumentBatch(
  * Input order is preserved. The batch reports technical language coverage but
  * deliberately does not claim native-speaker or gold-standard acceptance.
  */
-export function processLanguageDocumentBatch(input: unknown): LanguageDocumentRuntimeBatchResult {
+export function processLanguageDocumentBatch(
+  input: unknown,
+  options: LanguageDocumentRuntimeBatchOptions = {}
+): LanguageDocumentRuntimeBatchResult {
   try {
+    const coveragePolicy = resolveLanguageDocumentBatchCoveragePolicy(options);
+    if (coveragePolicy === null) {
+      return rejectedLanguageDocumentBatch(
+        "invalid-batch-options",
+        "La política de cobertura del lote es inválida o contiene propiedades no admitidas.",
+        Array.isArray(input) ? input.length : 0
+      );
+    }
     if (!Array.isArray(input)) {
       return rejectedLanguageDocumentBatch(
         "invalid-batch-input",
         "El lote debe ser una lista de documentos.",
-        0
+        0,
+        coveragePolicy
       );
     }
     const documents: unknown[] = Array.from(input);
@@ -1057,19 +1102,22 @@ export function processLanguageDocumentBatch(input: unknown): LanguageDocumentRu
       return rejectedLanguageDocumentBatch(
         "empty-batch",
         "El lote debe contener al menos un documento.",
-        0
+        0,
+        coveragePolicy
       );
     }
     if (documents.length > MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS) {
       return rejectedLanguageDocumentBatch(
         "batch-document-limit-exceeded",
         "El lote supera el máximo de " + MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS + " documentos.",
-        documents.length
+        documents.length,
+        coveragePolicy
       );
     }
 
     const results: LanguageDocumentRuntimeBatchItem[] = [];
     const processedLanguages = new Set<string>();
+    const processedLanguageCounts = new Map<string, number>();
     let completeDocuments = 0;
     let partialDocuments = 0;
     let rejectedDocuments = 0;
@@ -1081,9 +1129,17 @@ export function processLanguageDocumentBatch(input: unknown): LanguageDocumentRu
       if (result.status === "complete") {
         completeDocuments++;
         processedLanguages.add(result.language.baseLanguage);
+        processedLanguageCounts.set(
+          result.language.baseLanguage,
+          (processedLanguageCounts.get(result.language.baseLanguage) ?? 0) + 1
+        );
       } else if (result.status === "partial") {
         partialDocuments++;
         processedLanguages.add(result.language.baseLanguage);
+        processedLanguageCounts.set(
+          result.language.baseLanguage,
+          (processedLanguageCounts.get(result.language.baseLanguage) ?? 0) + 1
+        );
       } else if (result.status === "rejected") {
         rejectedDocuments++;
       } else {
@@ -1100,6 +1156,10 @@ export function processLanguageDocumentBatch(input: unknown): LanguageDocumentRu
         .map(language => language.tag)
     );
     const allBaseLanguagesRepresented = missingBaseLanguages.length === 0;
+    const duplicateBaseLanguages = Object.freeze(
+      LANGUAGE_CATALOG.filter(language => (processedLanguageCounts.get(language.tag) ?? 0) > 1)
+        .map(language => language.tag)
+    );
     const counts = Object.freeze({
       submittedDocuments: documents.length,
       processedDocuments: completeDocuments + partialDocuments,
@@ -1108,7 +1168,15 @@ export function processLanguageDocumentBatch(input: unknown): LanguageDocumentRu
       rejectedDocuments,
       unavailableDocuments
     });
-    const status = partialDocuments + rejectedDocuments + unavailableDocuments > 0
+    const coveragePolicySatisfied = coveragePolicy === "submitted-documents"
+      ? rejectedDocuments === 0 && unavailableDocuments === 0
+      : documents.length === LANGUAGE_CATALOG.length &&
+        processedBaseLanguages.length === LANGUAGE_CATALOG.length &&
+        duplicateBaseLanguages.length === 0 &&
+        rejectedDocuments === 0 &&
+        unavailableDocuments === 0;
+    const status = partialDocuments + rejectedDocuments + unavailableDocuments > 0 ||
+      !coveragePolicySatisfied
       ? "partial" as const
       : "complete" as const;
     const lexicalCoverage = summarizeLanguageDocumentBatchLexicalCoverage(results);
@@ -1119,12 +1187,15 @@ export function processLanguageDocumentBatch(input: unknown): LanguageDocumentRu
       operation: "process-language-document-batch",
       status,
       counts,
+      coveragePolicy,
+      coveragePolicySatisfied,
       coverage: Object.freeze({
         processedBaseLanguages,
         missingBaseLanguages,
         processedBaseLanguageCount: processedBaseLanguages.length,
         cataloguedBaseLanguageCount: LANGUAGE_CATALOG.length,
-        allBaseLanguagesRepresented
+        allBaseLanguagesRepresented,
+        duplicateBaseLanguages
       }),
       lexicalCoverage,
       results: Object.freeze(results),
@@ -1134,7 +1205,8 @@ export function processLanguageDocumentBatch(input: unknown): LanguageDocumentRu
     return rejectedLanguageDocumentBatch(
       "runtime-batch-processing-failed",
       "El runtime no pudo leer o ejecutar de forma segura el lote proporcionado.",
-      0
+      0,
+      "submitted-documents"
     );
   }
 }

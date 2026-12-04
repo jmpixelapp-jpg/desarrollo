@@ -1,8 +1,8 @@
 # RUNTIME-30 — punto de entrada de procesamiento de documentos
 
 **Módulo:** `src/language-document-runtime.ts`  
-**API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.17
+**API pública:** `processLanguageDocument(input)` · `processLanguageDocumentBatch(documents, options?)`  
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.18 · **Schema del lote:** 1.2.0
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
@@ -13,6 +13,25 @@ La API acepta opcionalmente `approvedLexiconEntries` para cualquiera de los 30 i
 ## Objetivo
 
 Ofrecer una sola operación pública que procese un archivo TXT/Markdown para cualquiera de los 30 idiomas base o un tag BCP 47 expresamente admitido. Hasta este cambio existían lector, segmentador estructural, modelo canónico, perfil de escritura y segmentador lingüístico como APIs separadas; la aplicación debía ensamblarlas manualmente.
+
+## Puerta de cobertura estricta del lote 30/30 — RUNTIME-30 0.6.18
+
+`processLanguageDocumentBatch(documents, options?)` admite dos políticas:
+
+- `submitted-documents` (predeterminada): permite lotes parciales y repetición de idiomas. `coveragePolicySatisfied` es true cuando ningún documento fue rechazado o quedó no disponible.
+- `all-30-base-languages-exactly-once`: exige exactamente 30 documentos procesados, con un documento por cada uno de los 30 idiomas base. El resultado expone `coverage.duplicateBaseLanguages` y `coverage.missingBaseLanguages` para explicar una matriz incompleta.
+
+La puerta verifica **cobertura de ejecución**, no calidad lingüística. Puede devolver `coveragePolicySatisfied: true` y, al mismo tiempo, `status: "partial"` cuando algún documento —por ejemplo, zh/ja/th/vi sin léxico propio aprobado— ha sido procesado con limitaciones lingüísticas explícitas. La política estricta tampoco detecta el idioma: cada documento debe declarar `languageTag`.
+
+```ts
+const batch = processLanguageDocumentBatch(thirtyDocuments, {
+  coveragePolicy: "all-30-base-languages-exactly-once"
+});
+// coveragePolicySatisfied: true means one processed document per base language.
+// batch.status can still be "partial" because lexical coverage is not gold-approved.
+```
+
+Las opciones desconocidas, políticas no admitidas o claves adicionales se rechazan; no se ignoran silenciosamente.
 
 ## Evidencia estadística opcional por bloque
 
@@ -92,6 +111,7 @@ Un resultado `partial` conserva las salidas disponibles y las advertencias de l�
 | Palabras | Tokenizador ortográfico por espacios en 26/30 bases; zh/ja/th/vi exigen léxico propio aprobado para clasificar palabras y, sin él, conservan secuencias como other y devuelven partial; léxico revisado opcional en las 30 bases, con términos multisilábicos para vi |
 | Oraciones | Límites candidatos propios basados en las 30 políticas de puntuación |
 | Documento con varios idiomas | Overrides explícitos por bloque, perfiles/puntuación por locale y franjas lingüísticas completas para palabra/oración |
+| Lote de ejecución | Política predeterminada de documentos enviados o puerta estricta de 30 idiomas base exactamente una vez; no equivale a aceptación gold |
 | Morfología, clíticos y compuestos | No implementados por el tokenizador ortográfico |
 | Señales candidatas de puntuación por idioma base | Implementadas; aún pendientes de revisión competente por variante |
 | Indicios de idioma por bloque (léxico + escritura, 30 bases) | Implementados como candidatos no calibrados; siempre conservan `und` |

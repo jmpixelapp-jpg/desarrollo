@@ -1,4 +1,12 @@
-# RUNTIME-30 0.6.2 — estado actualizado del motor Unicode — 3 de diciembre de 2026
+# RUNTIME-30 0.6.9 — motor documental Unicode y estado multilingüe — 3 de diciembre de 2026
+
+El punto de entrada público `processLanguageDocument` está en la versión **0.6.9**; el segmentador de palabras es **0.4.7** y usa **Unicode Full Case Folding 18.0.0** propio después de normalización canónica NFC. El texto original, su grafía y sus offsets UTF-16 se conservan.
+
+La adquisición real UD quedó verificada en el workflow [#47251882792](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47251882792): cinco fuentes `train`, cinco perfiles privados para cuatro bases y variantes `zh-Hant`, `zh-Hans`, `ja-JP`, `vi-VN` y `th-TH`; 19.346 oraciones, 388.068 tokens léxicos, 61.777 hashes únicos, cinco SHA-256 de perfiles verificados y cero discrepancias de reconstrucción. Los archivos permanecieron en almacenamiento temporal de CI, no en Git ni en el PC del propietario. El detalle reproducible y el procedimiento de persistencia privada están en [UD_WORD_SEGMENTATION_PRIVATE_ACQUISITION.md](docs/UD_WORD_SEGMENTATION_PRIVATE_ACQUISITION.md).
+
+Área 1 [workflow #47251882792](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47251882792): **2.210/2.210 pruebas PASS**, cero fallos; type-check/build, auditorías Unicode, verificación de 30 paquetes, muestras y preflight correctos. Common Voice [#47252185716](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47252185716): **55/55 pruebas PASS** de importación, procedencia, privacidad y lector; no hubo descarga de paquetes/TSV, así que Common Voice real sigue en cero.
+
+El perfil n-grama es evidencia ortográfica no calibrada; no asigna idioma. Para chino, japonés, tailandés y vietnamita, el segmentador conserva `partial` cuando no existe léxico propio aprobado para la variante. Las muestras sintéticas y los perfiles de corpus externos no equivalen a revisión lingüística nativa/gold. El estado de aceptación integral continúa en 0/30 idiomas y 0/97 variantes.
 
 El segmentador de palabras actual (motor 0.4.7) genera claves léxicas mediante **Unicode Full Case Folding 18.0.0 propio del proyecto**, después de normalización canónica NFC. Aplica los mapeos Turkic específicos a turco (tr) y mantiene intactos el texto fuente, la grafía original y los offsets UTF-16. La comparación léxica ya no depende de toLocaleLowerCase, ICU ni CLDR del host.
 

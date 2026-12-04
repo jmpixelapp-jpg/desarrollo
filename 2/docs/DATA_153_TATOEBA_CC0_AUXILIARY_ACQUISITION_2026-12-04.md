@@ -1,5 +1,8 @@
 # DATA-153 — adquisición Tatoeba CC0 y perfil auxiliar provisional
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** este documento describe una adquisición, importación o entrenamiento externo anterior. La política vigente permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza descarga/copia, importación, entrenamiento, redistribución ni incorporación al producto. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Fecha de ejecución:** 4 de diciembre de 2026 (UTC)  
 **Área:** 2 — adquisición externa y entrenamiento auxiliar  
 **Versión del conjunto:** `2026-12-03`  

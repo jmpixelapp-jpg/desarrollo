@@ -1,3 +1,24 @@
+# DATA-154 — adquisición Wikisource privada para pruebas (4 de diciembre de 2026)
+
+**Estado:** implementación en rama `area2/data154-wikisource-test-acquisition-mainline`; primera ejecución CI pendiente.
+
+## Trabajo incorporado
+- Descargador `scripts/prepare-wikisource-test-corpus.mjs`: consulta metadatos de página, descarga HTML de revisión exacta, extrae texto y ejecuta `observeNarrativeSourceSurface()`.
+- Manifiesto 30 idiomas/30 tags base: 23 candidatos iniciales; 7 pendientes de fuente o evidencia. Los casos dudosos quedan pendientes/bloqueados, no se reemplazan por datos inventados.
+- Privacidad: JSONL solo en `.private-training-corpus/wikisource-test-only/`; el workflow sube exclusivamente `preparation-report.json` agregado.
+- Pruebas `tests/wikisource-test-corpus.test.mjs` y documentación `docs/DATA_154_WIKISOURCE_TEST_ONLY_ACQUISITION_30_LANGUAGES.md`.
+
+## Verificación pendiente
+1. CI Área 2: build, suite completa y adquisición real de al menos una página.
+2. Revisar por idioma los estados `prepared-test-candidate`, `not-prepared`, `blocked-by-conservative-date-screen` y `awaiting-source-and-rights-evidence`.
+3. No declarar cobertura 30/30 hasta que el informe cuente páginas reales descargadas y observadas en cada idioma.
+4. No promover ningún candidato al entrenamiento ni a DATA-30 sin revisión de derechos independiente y validación de licencia/atribución.
+
+## Efecto
+Solo pruebas técnicas en workspace temporal. Cero efecto en DATA-30, corpus original, entrenamiento auxiliar, runtime, gates o COMPRENSIÓN-30. La prioridad de adquisición DATA-30 y la prohibición de comenzar interpretación antes de superar sus gates siguen vigentes.
+
+---
+
 # Área 2 — estado de adquisición y siguientes brechas (4 de diciembre de 2026)
 
 ## DATA-153 — Tatoeba CC0 auxiliar, ejecución real

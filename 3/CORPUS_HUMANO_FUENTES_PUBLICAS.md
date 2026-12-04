@@ -100,3 +100,13 @@ Antes de convertir una obra en caso de evaluación:
 - Informe detallado y tabla por idioma: `3/corpus/human/ANALISIS_INICIAL_2026-12-03.md`. Protocolo gold: `3/corpus/human/GUIA_ANOTACION_VALIDACION.md`.
 - CI Área 3: [47260216316](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47260216316), **2.580/2.580**. Integración Área 2→3: [47260216358](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47260216358), **1.262/1.262 + 2.580/2.580 + 16/16**.
 - El estado gold permanece en cero; no se han creado anotaciones humanas adjudicadas.
+
+
+## 2026-12-03 — ampliación rumana bajo CC0 y autorización permanente
+
+- Se incorporó `corpus/human/ro/001-ro.md`: **Barbu Lăutariul**, Vasile Alecsandri (1854), convertido desde el TEI de [RoDraCor](https://github.com/dracor-org/rodracor/blob/main/tei/alecsandri-barbu-lautariul.xml). El corpus declara CC0 y el archivo TEI declara CC0 tanto para la transcripción digital como para la fuente original. La muestra conserva hablantes, acotaciones y estructura de diálogo.
+- Cobertura provisional: **28/30 idiomas**; pendientes `id` y `da`. La conversión rumana aún requiere comparación manual con el TEI; no es gold.
+- Se amplió el auditor/pruebas para aceptar repositorios CC0 distintos y actualizar cobertura de 27 a 28 sin debilitar los controles de procedencia, derechos pendientes y no-gold.
+- Autorización permanente de búsqueda/adquisición ya documentada en `3/corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md`; no volver a pedir permiso dentro de ese alcance.
+- Nuevas pistas: [Gapura / Leiden Libraries](https://www.gapura.org/buku/detail/36) declara CC0 para un libro indonesio de 1930; falta verificar OCR/texto descargable y variedad. [Royal Danish Library LOAR](https://loar.kb.dk/handle/1902/49121) declara Public Domain Mark 1.0 para 156 obras danesas; falta recuperar e inspeccionar el archivo de 34,59 MB.
+- Aún no hay gold humano: las 28 muestras siguen sin anotación doble independiente ni adjudicación.

@@ -9,7 +9,7 @@
 
 Esta operación conecta el perfil estadístico privado generado por `train-character-ngram-profiles.mjs` con una consulta explícita de un bloque de manuscrito. Calcula puntuaciones log-verosímiles de n-gramas de caracteres para cada idioma incluido en el artefacto. Es evidencia ortográfica adicional, no un modelo neuronal ni un detector calibrado.
 
-No está integrada como paso obligatorio de `processLanguageDocument`: el consumidor decide cuándo cargar un perfil privado y qué bloque puntuar. El runtime principal conserva sus límites y su latencia normales cuando no se solicita esta evidencia.
+La API independiente de sesión sigue disponible para consumidores incrementales. Además, `processLanguageDocument` acepta ahora el perfil como opción por documento y devuelve evidencia por cada bloque terminal puntuado. La integración no es obligatoria: sin `characterNgramProfileJson` y `characterNgramProfileSha256` el runtime conserva exactamente su recorrido habitual, sin cargar el perfil ni añadir latencia de scoring.
 
 ## Contrato de entrada
 
@@ -177,3 +177,27 @@ if (scorer.status !== "ready") return scorer;
 ```
 
 En navegador, el consumidor puede aceptar un `File` local y usar `await file.text()`; la fábrica recibe esa cadena y el digest guardado con el recibo. El módulo de runtime no necesita `node:fs`, no consulta servicios externos ni modifica el artefacto. No exponer el perfil, el recibo, las puntuaciones ni los n-gramas derivados en telemetría pública; mantenerlos privados y liberar la sesión cuando se descarte el manuscrito.
+
+## Integración opcional en RUNTIME-30 — motor 0.6.9
+
+La entrada pública `processLanguageDocument` admite dos campos opcionales, que deben suministrarse juntos:
+
+- `characterNgramProfileJson`: el JSON canónico exacto del perfil privado.
+- `characterNgramProfileSha256`: el SHA-256 comunicado por el recibo de entrenamiento.
+
+El runtime comprueba el digest sobre el JSON UTF-8 exacto, la canonicalidad, el esquema, el contrato de privacidad y los conteos. Si falta uno de los dos campos o la validación falla, rechaza la solicitud con un error de entrada genérico. Nunca registra ni devuelve el JSON del perfil.
+
+Cuando el perfil es válido, crea una sesión reutilizable durante el procesamiento del documento y puntúa el texto literal de cada bloque terminal en sus offsets UTF-16 absolutos. La salida adicional es `characterNgramEvidenceProfiles[]`, con el ID del bloque, rango y resultado agregado. El campo `language.tag` dentro de esta evidencia permanece `und`; la declaración del documento sigue siendo la del llamador y `language.detection` continúa como `not-performed`.
+
+Para proteger la latencia:
+- Se procesan como máximo 128 bloques terminales por documento.
+- Se limitan a 2.048 ventanas por orden de n-grama en cada bloque.
+- El resultado indica `partial` y agrega advertencias si se muestrean ventanas, el perfil no cubre 30/30 idiomas, un bloque no se puede puntuar o se supera el límite de bloques.
+- Los límites existentes de tamaño de bloque se mantienen; el JSON privado debe seguir en almacenamiento privado excluido de Git.
+
+Esta integración es solo evidencia ortográfica de log-verosimilitud. No genera probabilidades, porcentajes de confianza, asignación automática de idioma, traducción, morfología ni sintaxis. El runtime nunca cambia el idioma explícitamente declarado a partir del ranking estadístico.
+
+### Pruebas de integración
+
+`tests/language-document-runtime.test.mjs` valida un perfil de contrato con 30 idiomas, digest correcto, respuesta sin texto fuente/n-gramas literales, rechazo de digest incorrecto y par de campos incompleto, varios bloques Markdown con offsets absolutos y el límite de 128 bloques. Los perfiles sintéticos solo prueban el contrato de software; no son datos lingüísticos gold ni evaluación de precisión.
+

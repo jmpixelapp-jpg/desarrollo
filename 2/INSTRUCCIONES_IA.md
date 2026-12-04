@@ -1,3 +1,15 @@
+## DATA-151/152 — Wikisource exacto por tag y matriz externa 30/97 (4 de diciembre de 2026)
+
+- Importador: `scripts/prepare-wikisource-training-corpus.mjs` (extractor 0.2.0). Admite los 97 tags del catálogo, con `sourceEdition` explícita.
+- Cualquier tag regional requiere `variantReview` por obra con tag coincidente, método `human-native-language-review`, revisor, fecha y evidencia HTTPS. El sistema conserva la atestación, pero no autentica al revisor ni su competencia.
+- La revisión de derechos por obra/jurisdicción y las licencias separadas de obra/transcripción de DATA-148 siguen siendo obligatorias.
+- El auditor `scripts/audit-external-training-coverage.mjs` consume solo JSONL privado de Wikisource y valida SHA-256 real, fuente/edición, pageId/revisionId, derechos/licencias, tags exactos y atestación regional; añade métricas por idioma y por tag en la matriz 30/97.
+- El informe solo muestra conteos y estados; no revela texto, IDs, hashes ni rutas privadas. Wikisource sigue siendo entrenamiento auxiliar y nunca modifica DATA-30, G-DATA-30, G-EXTRACT-30 o COMPRENSIÓN-30.
+- Pruebas de fixtures no prueban adquisición real. Sin manifiesto legítimo de obras revisadas y ejecución en un equipo conectado, la cobertura Wikisource real debe seguir en 0 documentos y 97 tags pendientes.
+- Ficha: `docs/DATA_151_152_WIKISOURCE_EXACT_TAG_COVERAGE.md`; ficha base DATA-148 actualizada.
+
+---
+
 ## DATA-149 — cola accionable de recepción humana (4 de diciembre de 2026)
 
 - Exportador: `scripts/report-human-acquisition-queue.mjs`; comando `npm run report:human-acquisition-queue`.
@@ -18,7 +30,7 @@
 - Separa los derechos de la obra subyacente (solo `public-domain` o `cc0-1.0`) de la licencia de transcripción declarada por la API (CC0/CC BY/CC BY-SA reconocidas).
 - Exige evidencia HTTPS de la obra, revisión humana por jurisdicción y referencias; el programa no autentica al revisor ni certifica la situación jurídica.
 - Escribe solo en `.private-training-corpus/wikimedia-wikisource/`; la CLI no acepta rutas de salida arbitrarias.
-- Solo tags base exactos: no infiere variantes regionales ni cobertura completa por idioma.
+- Admite los 97 tags exactos solo cuando el manifiesto declara `languageTag` y `sourceEdition`. Cada tag regional exige `variantReview` humana independiente por obra/tag; no se infiere una variante desde el texto base.
 - El corpus sigue siendo externo y auxiliar; no altera `original-written-*`, DATA-30, G-DATA-30 o G-EXTRACT-30. COMPRENSIÓN-30 permanece bloqueada.
 - La descarga de obras reales requiere manifiesto con revisión de derechos y ejecución en un entorno conectado; las pruebas de fixture no equivalen a importación real.
 

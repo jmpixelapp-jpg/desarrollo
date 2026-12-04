@@ -111,6 +111,7 @@ export function createHumanAcquisitionQueue(auditReport) {
       languageCodes.some(code => typeof code !== "string" || !code.trim())) {
     fail("el preflight no declara exactamente los 30 idiomas base únicos.");
   }
+  languageCodes.sort(compareCanonicalText);
   const tagBaseLanguages = new Set([...tags.values()].map(item => item.baseLanguage));
   if (tagBaseLanguages.size !== 30 || languageCodes.some(code => !tagBaseLanguages.has(code))) {
     fail("los idiomas base del resumen no coinciden con las 97 variantes recibidas.");

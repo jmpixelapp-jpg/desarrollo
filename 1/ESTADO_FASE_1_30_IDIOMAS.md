@@ -2,6 +2,7 @@
 
 **Versiones reales observadas en el código de `main`:** segmentador público **0.4.7** (`src/language-segmenter.ts`), runtime de documento **0.6.8** (`src/language-document-runtime.ts`) y perfiles declarativos **1.3.0** (`src/language-runtime-profile.ts`). Estas versiones identifican la implementación presente; no certifican por sí solas aceptación lingüística.
 
+- **Consistencia de contratos (código/test en `main`):** se alineó el adaptador canónico con el backend propio UAX #29/Unicode 18.0.0 y se documentó la puerta léxica exacta para zh/ja/th/vi. Las pruebas ahora rechazan declaraciones heredadas de dependencia en `Intl.Segmenter`/ICU y validan el conjunto de cuatro idiomas que requieren léxico aprobado. El último ajuste de matcher está en `cd498e66095440e00f43a833b3cb728462d3e7bc`; CI de ese commit pendiente.
 - **Catálogo y paquetes:** hay 30 manifiestos de idioma base en `data/own-language-packs/packages`. La presencia de los 30 paquetes acredita estructura y cobertura de catálogo, no la calidad ni la suficiencia de sus recursos.
 - **Backend:** la segmentación es propia del proyecto. Las fronteras de grafema usan las tablas Unicode 18.0.0 versionadas; no hay fallback oculto a `Intl.Segmenter`/ICU/CLDR.
 - **Palabras:** se usan reglas ortográficas genéricas o un léxico propio que debe estar aprobado para la etiqueta exacta. Para zh/ja/th y vietnamita, las secuencias sin cobertura léxica aprobada se conservan como `other` y el resultado se marca `partial`; no se inventan límites.

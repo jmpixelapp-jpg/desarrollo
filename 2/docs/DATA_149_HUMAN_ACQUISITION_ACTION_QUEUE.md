@@ -1,0 +1,61 @@
+# DATA-149 — cola accionable para recepción de originales humanos
+
+**Fecha:** 4 de diciembre de 2026  
+**Área:** 2 — DATA-30, adquisición humana y trazabilidad  
+**Estado del código:** implementado en rama; CI pendiente  
+**Finalidad:** facilitar que autores y coordinadores conviertan los 194 espacios pendientes en solicitudes de contribución verificables.
+
+## Salida
+
+El programa llama al preflight real de Área 2 y exporta una fila por tag BCP 47 y familia:
+- 30 idiomas base;
+- 97 tags objetivo;
+- 2 familias por tag (literary-corpus y dialogue-corpus);
+- 194 slots totales.
+
+Cada fila contiene idioma base, tag, familia, estado, número de documentos recibidos, mínimo estructural y siguiente acción. Cada idioma también dispone de un resumen de progreso.
+
+## Requisitos por slot
+
+El preflight actual exige como mínimo:
+- 3 documentos originales independientes;
+- 3 sourceId distintos;
+- 2 sourceOwnerId distintos (titulares internos);
+- 2 géneros;
+- particiones development, validation y test;
+- declaración de recurso, hash, bytes, metadatos de derechos y privacidad;
+- revisión humana independiente y, tras aprobación, firmas Ed25519 del creador y de los revisores.
+
+El exportador no relaja ni sustituye esos requisitos.
+
+## Uso
+
+Desde la raíz del repositorio, con un workspace privado preparado:
+
+\`\`\`bash
+npm --prefix 2 run prepare:original-intake
+npm --prefix 2 run report:human-acquisition-queue -- \
+  --project-id motor-literario \
+  --format csv \
+  --output 2/.private-source-intake/human-acquisition-queue.csv
+\`\`\`
+
+JSON se obtiene cambiando \`--format csv\` por \`--format json\`. El programa no sobrescribe el archivo de salida; elige un nombre nuevo para cada exportación.
+
+El workspace debe conservarse en un equipo de trabajo privado. El informe exportado puede compartirse con coordinadores/autores porque no incluye manuscritos, IDs, hashes, rutas, identidades ni referencias privadas.
+
+## Estados y acciones
+
+- \`not-received\`: solicitar originales humanos para el slot.
+- \`partial\`: completar documentos, fuentes, titulares, géneros o particiones faltantes.
+- \`blocked\`: resolver integridad, procedencia, derechos o conflicto de identidad.
+- \`pending-human-review\`: completar revisión humana independiente de idioma, derechos y privacidad.
+- \`pending-signature-verification\`: verificar firmas Ed25519 del creador y revisores.
+
+La cola no asigna autores ni revisores, no crea escritos y no acredita ninguna identidad o firma.
+
+## Privacidad y puertas
+
+La salida excluye texto fuente, documentId, hashes individuales, rutas privadas e identidades de autores/revisores. Los contadores son agregados por idioma, tag y familia.
+
+No modifica DATA-30, no cuenta Tatoeba/Wikisource/Common Voice ni escritos asistidos por IA como originales humanos, no cambia G-DATA-30/G-EXTRACT-30 y no desbloquea COMPRENSIÓN-30.

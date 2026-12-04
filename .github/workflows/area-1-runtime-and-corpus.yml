@@ -84,7 +84,7 @@ jobs:
         run: npm run acquire:tatoeba --prefix 1 -- --dry-run
 
       - name: One-time live Tatoeba sample and integrity audit (temporary runner storage)
-        if: false # Disabled: legacy mixed-license/training intake is not part of CC0-only testing.
+        if: false # Disabled: current owner policy permits lawful reference consultation only; external acquisition, import, persistence and training are not authorized.
         run: |
           node --input-type=module <<'NODE'
           import path from "node:path";
@@ -135,7 +135,7 @@ jobs:
           NODE
 
       - name: End-to-end external training input smoke test (private temporary runner; no model training)
-        if: false # Disabled: legacy mixed-license/training intake is not part of CC0-only testing.
+        if: false # Disabled: current owner policy permits lawful reference consultation only; external acquisition, import, persistence and training are not authorized.
         run: |
           node --input-type=module <<'NODE'
           import path from "node:path";
@@ -248,7 +248,7 @@ jobs:
           NODE
 
       - name: One-time live private external-data preparation (up to 2,000 records per language; runner temporary only)
-        if: false # Disabled: legacy mixed-license/training intake is not part of CC0-only testing.
+        if: false # Disabled: current owner policy permits lawful reference consultation only; external acquisition, import, persistence and training are not authorized.
         run: |
           node --input-type=module <<'NODE'
           import path from "node:path";
@@ -302,7 +302,7 @@ jobs:
 
       # DATA-179: this live profile training consumes the project-owned Unicode 18.0.0 normalizer; retain train/holdout separation and runner-temporary retention.
       - name: One-time live expanded private external-data preparation and profile training (up to 4,000 records per language; runner temporary only)
-        if: false # Disabled: legacy mixed-license/training intake is not part of CC0-only testing.
+        if: false # Disabled: current owner policy permits lawful reference consultation only; external acquisition, import, persistence and training are not authorized.
         run: |
           node --input-type=module <<'NODE'
           import path from "node:path";
@@ -450,7 +450,7 @@ jobs:
 
 
       - name: Publish verified 30-language profile and aggregate report only (no source corpus)
-        if: false # Disabled: legacy mixed-license/training intake is not part of CC0-only testing.
+        if: false # Disabled: current owner policy permits lawful reference consultation only; external acquisition, import, persistence and training are not authorized.
         uses: actions/upload-artifact@v4
         with:
           name: tatoeba-30-language-character-ngram-profile-${{ github.sha }}
@@ -461,7 +461,7 @@ jobs:
           retention-days: 90
 
       - name: One-time live UD annotated word segmentation acquisition and private profile training (zh-Hant zh-Hans ja-JP vi-VN th-TH)
-        if: false # Disabled: legacy mixed-license/training intake is not part of CC0-only testing.
+        if: false # Disabled: current owner policy permits lawful reference consultation only; external acquisition, import, persistence and training are not authorized.
         run: |
           node --input-type=module <<'NODE'
           import path from "node:path";
@@ -598,7 +598,7 @@ jobs:
           NODE
 
       - name: One-time focused live Tamil and Urdu acquisition, audit and profile training (temporary runner storage)
-        if: false # Disabled: legacy mixed-license/training intake is not part of CC0-only testing.
+        if: false # Disabled: current owner policy permits lawful reference consultation only; external acquisition, import, persistence and training are not authorized.
         run: |
           node --input-type=module <<'NODE'
           import path from "node:path";

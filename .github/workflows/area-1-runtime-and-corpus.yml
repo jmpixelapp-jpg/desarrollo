@@ -13,6 +13,7 @@ on:
       - "1/package.json"
       - "1/package-lock.json"
       - "1/tsconfig.json"
+      - "1/docs/UD_WORD_SEGMENTATION_PRIVATE_ACQUISITION.md"
       - ".github/workflows/area-1-runtime-and-corpus.yml"
   pull_request:
     paths:
@@ -24,6 +25,7 @@ on:
       - "1/package.json"
       - "1/package-lock.json"
       - "1/tsconfig.json"
+      - "1/docs/UD_WORD_SEGMENTATION_PRIVATE_ACQUISITION.md"
       - ".github/workflows/area-1-runtime-and-corpus.yml"
   workflow_dispatch:
 

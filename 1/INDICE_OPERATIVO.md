@@ -2,6 +2,10 @@
 
 **Prioridad operativa vigente: RUNTIME-30 (instrucción directa del propietario, 2026-12-03).** Trabajar en procesamiento funcional integrado de los 30 idiomas: entrada real TXT/Markdown, pipeline público, estructura canónica, escritura, segmentación, offsets, resultados y límites. No continuar lotes de contenido salvo que el propietario vuelva a cambiar explícitamente la prioridad. Los corpus externos/entrenamiento y CONTENIDO-30 no aumentan el contador RUNTIME-30.
 
+## Recuperación de adquisición privada — DATA-181
+
+Si Tatoeba ya terminó correctamente en tu PC pero el paso UD falló, utiliza [REINTENTAR_UD_30_IDIOMAS.bat](REINTENTAR_UD_30_IDIOMAS.bat). Verifica la adquisición Tatoeba existente y sus hashes antes de reintentar UD; no vuelve a descargar Tatoeba. Guía: [DATA-153 / DATA-181](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md).
+
 ## Corte operativo verificado — 2026-12-03
 
 [Informe de cierre y gates pendientes de RUNTIME-30](docs/RUNTIME30_CIERRE_OPERATIVO_2026-12-03.md). La matriz Node.js 26 en Windows, macOS y Linux pasó; el lanzador Windows pasó en dry-run (sin descargar corpus). La adquisición Tatoeba de 115.414 registros y el perfil estadístico 30/30 están acreditados solo en runner temporal, no persistidos en el PC. Para ejecutar los checks específicos: `npm run verify:runtime-30`. No declarar completa la segmentación léxica gold de zh/ja/th/vi ni la revisión por hablantes nativos.

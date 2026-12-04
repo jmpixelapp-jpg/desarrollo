@@ -20,6 +20,7 @@ export interface ContextualLexicalSenseCandidate {
   readonly contextDefinition: string;
   readonly evidence: TextEvidence;
   readonly contextEvidence: TextEvidence;
+  readonly boundaryStatus: LiteralMatch["boundaryStatus"];
   readonly exampleContextMatchCount: number;
   readonly exampleContextMatches: readonly string[];
   readonly status: CandidateStatus;
@@ -41,6 +42,7 @@ export interface PolysemySenseCandidate {
   readonly contextualCueLabel: string;
   readonly evidence: TextEvidence;
   readonly contextEvidence: TextEvidence;
+  readonly boundaryStatus: LiteralMatch["boundaryStatus"];
   readonly discriminativeFeatures: readonly string[];
   readonly matchedContextFeatures: readonly string[];
   readonly normalizedContextScore: number | null;
@@ -110,6 +112,7 @@ interface RecordValue {
 interface LiteralMatch {
   readonly start: number;
   readonly end: number;
+  readonly boundaryStatus: "whole-token-boundary-observed" | "unsegmented-substring-context-required";
 }
 
 function isRecord(value: unknown): value is RecordValue {
@@ -147,6 +150,9 @@ function wordCharacter(value: string | undefined): boolean {
 }
 
 const UNSEGMENTED_LANGUAGES = new Set<Language>(["zh", "ja", "th"]);
+const ATTACHED_MORPHEME_LANGUAGES = new Set<Language>([
+  "ar", "bn", "fa", "hi", "id", "ko", "ta", "tr", "ur"
+]);
 
 function findLiteralMatches(text: string, form: string, language: Language): readonly LiteralMatch[] {
   if (!form) return Object.freeze([]);
@@ -157,8 +163,16 @@ function findLiteralMatches(text: string, form: string, language: Language): rea
     const start = match.index;
     const end = start + match[0].length;
     const wholeToken = !wordCharacter(codePointBefore(text, start)) && !wordCharacter(codePointAt(text, end));
-    if (wholeToken || UNSEGMENTED_LANGUAGES.has(language)) {
-      matches.push(Object.freeze({ start, end }));
+    const unsegmentedSubstring = UNSEGMENTED_LANGUAGES.has(language);
+    const attachedMorpheme = ATTACHED_MORPHEME_LANGUAGES.has(language);
+    if (wholeToken || unsegmentedSubstring || attachedMorpheme) {
+      matches.push(Object.freeze({
+        start,
+        end,
+        boundaryStatus: wholeToken
+          ? "whole-token-boundary-observed"
+          : "unsegmented-substring-context-required"
+      }));
       if (matches.length > MAX_CONTEXTUAL_SENSE_MATCHES) {
         throw new RangeError("El análisis supera el máximo de 50.000 coincidencias contextuales.");
       }
@@ -345,6 +359,7 @@ export function analyzeMultilingualContextualLexicalSenses(input: {
         contextDefinition: draft.contextDefinition as string,
         evidence,
         contextEvidence,
+        boundaryStatus: match.boundaryStatus,
         exampleContextMatchCount: matchedContextFeatures.length,
         exampleContextMatches: Object.freeze(matchedContextFeatures),
         status: matchedContextFeatures.length > 0 ? "candidate" as const : "insufficient-evidence" as const,
@@ -447,6 +462,7 @@ export function analyzeMultilingualContextualLexicalSenses(input: {
           contextualCueLabel: row.contextEvidence as string,
           evidence,
           contextEvidence,
+          boundaryStatus: match.boundaryStatus,
           discriminativeFeatures: Object.freeze(discriminativeFeatures.slice(0, 30)),
           matchedContextFeatures: Object.freeze(matchedContextFeatures.slice(0, 30)),
           normalizedContextScore: discriminativeFeatures.length === 0

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "ud-word-segmentation-source-catalog/1.0.0",
+  "catalogId": "UD-WORD-SEGMENTATION-CANDIDATES-4",
+  "purpose": "external-training-only",
+  "authorization": {
+    "projectOwnerAuthorizedExternalTraining": true,
+    "authorizedAt": "2026-12-02",
+    "scope": "External linguistic corpora may be used as training data; no third-party source code, runtime libraries, pretrained model weights, or external runtime services."
+  },
+  "policy": {
+    "trainingPartition": "train",
+    "developmentPartition": "dev",
+    "testPartition": "test",
+    "devAndTestMayEnterTraining": false,
+    "rawCorpusTextMayBeStoredInRepository": false,
+    "externalRowsMayBeMergedIntoOwnLanguagePackages": false,
+    "attributionRequired": true,
+    "shareAlikeRequired": true,
+    "modelDistributionRequiresLicenseReview": true,
+    "underlyingTextRightsReviewRequired": true,
+    "status": "catalogued-not-acquired"
+  },
+  "sources": [
+    {
+      "sourceId": "ud-zh-gsd",
+      "name": "Universal Dependencies Chinese GSD",
+      "languageBase": "zh",
+      "variantTag": "zh-Hant",
+      "script": "Hani",
+      "repository": "UniversalDependencies/UD_Chinese-GSD",
+      "repositoryUrl": "https://github.com/UniversalDependencies/UD_Chinese-GSD",
+      "treebankPageUrl": "https://universaldependencies.org/treebanks/zh_gsd/",
+      "repositoryCommit": "d01c0c04c7de341c85212f30c184d9b16a516ccc",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseFilePath": "LICENSE.txt",
+      "trainFile": "zh_gsd-ud-train.conllu",
+      "devFile": "zh_gsd-ud-dev.conllu",
+      "testFile": "zh_gsd-ud-test.conllu",
+      "tokenizationProfile": "CoNLL-U token FORM values with SpaceAfter metadata; Traditional Chinese GSD sample",
+      "knownLimitations": [
+        "The checked treebank page and sample contain Traditional Chinese; do not silently relabel it as Simplified Chinese.",
+        "The corpus is a wiki genre source and its word units follow the treebank annotation convention.",
+        "The CC BY-SA license and rights in underlying source text require separate review before distributing a derived model."
+      ]
+    },
+    {
+      "sourceId": "ud-ja-gsd",
+      "name": "Universal Dependencies Japanese GSD",
+      "languageBase": "ja",
+      "variantTag": "ja-JP",
+      "script": "Jpan",
+      "repository": "UniversalDependencies/UD_Japanese-GSD",
+      "repositoryUrl": "https://github.com/UniversalDependencies/UD_Japanese-GSD",
+      "treebankPageUrl": "https://universaldependencies.org/treebanks/ja_gsd/",
+      "repositoryCommit": "c662dc96ed5ee5ac0fc8b5e44261557e431f50e6",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseFilePath": "LICENSE.txt",
+      "trainFile": "ja_gsd-ud-train.conllu",
+      "devFile": "ja_gsd-ud-dev.conllu",
+      "testFile": "ja_gsd-ud-test.conllu",
+      "tokenizationProfile": "CoNLL-U token FORM values with SpaceAfter metadata",
+      "knownLimitations": [
+        "The GSD word units follow the treebank's Japanese segmentation convention; the treebank documentation notes differences among Japanese word-unit standards.",
+        "Most tokens are not followed by a space, so token boundaries must come from annotations rather than whitespace.",
+        "The corpus contains news and blog genres; no broad literary-domain gold claim follows from it."
+      ]
+    },
+    {
+      "sourceId": "ud-vi-vtb",
+      "name": "Universal Dependencies Vietnamese VTB",
+      "languageBase": "vi",
+      "variantTag": "vi-VN",
+      "script": "Latn",
+      "repository": "UniversalDependencies/UD_Vietnamese-VTB",
+      "repositoryUrl": "https://github.com/UniversalDependencies/UD_Vietnamese-VTB",
+      "treebankPageUrl": "https://universaldependencies.org/treebanks/vi_vtb/",
+      "repositoryCommit": "fa7130860b65db9db342542c51dc57badd30fa9e",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseFilePath": "LICENSE.txt",
+      "trainFile": "vi_vtb-ud-train.conllu",
+      "devFile": "vi_vtb-ud-dev.conllu",
+      "testFile": "vi_vtb-ud-test.conllu",
+      "tokenizationProfile": "CoNLL-U token FORM values may contain internal spaces for multi-syllabic lexical words",
+      "knownLimitations": [
+        "A CoNLL-U token may contain internal spaces such as a multi-syllabic Vietnamese lexical word; preserve the full FORM as one token.",
+        "The treebank is a news-domain conversion from the VLSP constituent treebank.",
+        "The underlying text source rights must be reviewed separately from the treebank annotation license."
+      ]
+    },
+    {
+      "sourceId": "ud-th-tud",
+      "name": "Universal Dependencies Thai TUD",
+      "languageBase": "th",
+      "variantTag": "th-TH",
+      "script": "Thai",
+      "repository": "UniversalDependencies/UD_Thai-TUD",
+      "repositoryUrl": "https://github.com/UniversalDependencies/UD_Thai-TUD",
+      "treebankPageUrl": "https://universaldependencies.org/treebanks/th_tud/",
+      "repositoryCommit": "27b1e23697703e2f06adf5ee564b712efe7a8297",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseFilePath": "LICENSE.txt",
+      "trainFile": "th_tud-ud-train.conllu",
+      "devFile": "th_tud-ud-dev.conllu",
+      "testFile": "th_tud-ud-test.conllu",
+      "tokenizationProfile": "Manually annotated CoNLL-U token FORM values with SpaceAfter=No metadata",
+      "knownLimitations": [
+        "The current TUD release contains 3,627 syntactically annotated trees sampled from Thai National Corpus and Wikipedia sources.",
+        "The documented train/dev/test split is 8:1:1; dev and test must remain held out.",
+        "Treebank word boundaries are annotations, not whitespace boundaries; the treebank's source sampling is not a complete-document corpus."
+      ]
+    }
+  ]
+}

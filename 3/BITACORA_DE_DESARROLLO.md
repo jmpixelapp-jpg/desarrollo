@@ -1586,3 +1586,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Se preserva el orden de evidencia de entrada aunque el listado público de IDs del ciclo permanezca ordenado lexicográficamente.
 - Regresiones: orden original de evidencias y 100 comparaciones repetidas con el mismo endpoint.
 - Validación CI pendiente; cambios limitados a `3/`.
+
+
+## 2026-12-03 — límites UTF-16 en evidencias de identidad
+
+- Se endureció la validación de offsets de evidencia para impedir que inicio o fin dividan un par sustituto UTF-16.
+- Se mantiene la comparación exacta entre excerpt y snapshot; el cambio solo rechaza spans mal delimitados.
+- Regresiones con ambos límites de un emoji suplementario.
+- Validación CI pendiente; alcance exclusivo de `3/`.

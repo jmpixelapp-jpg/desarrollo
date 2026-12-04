@@ -1565,3 +1565,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Área 3 aislada, commit `ab571583ec856d80e70ad73505e6ce0dc6bfbd14`: **SUCCESS**, workflow [46874342635](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874342635), **2243/2243**, 0 fallos.
 - Type-check, build y prueba de estrés de 1.200 uniones evento-participante aprobados.
 - La integración Área 2→3 para este commit continúa ejecutándose. La integración 1→2→3 también sigue pendiente; la compilación de las tres áreas se ha completado, pero hay una incidencia de tests en Área 1 fuera del alcance de esta carpeta.
+
+
+## 2026-12-03 — indexación de intersecciones en trazas interdocumentales
+
+- **Objetivo:** eliminar el cruce cuadrático al detectar eventos compartidos por los dos extremos de una relación narrativa y evitar reconstruir varias veces el contexto de una misma entidad.
+- **Archivos:** `3/src/narrative-cross-document-event-trace.ts`, `3/tests/narrative-cross-document-event-trace.test.mjs`, `3/ESTADO_Y_PROGRESO.md`.
+- **Implementación:** intersección mediante `Set` y caché local por `entityId`; conserva IDs exactos, orden de salida, evidencia y estados de revisión.
+- **Prueba añadida:** 9.000 eventos (6.000 por extremo, 3.000 compartidos), con comprobación de cardinalidad y orden determinista.
+- **Seguridad semántica:** no añade inferencias de identidad, relación, causalidad ni cronología.
+- **Validación:** commits publicados secuencialmente en `main`; no se ejecutaron pruebas locales. Resultado CI pendiente de observación.

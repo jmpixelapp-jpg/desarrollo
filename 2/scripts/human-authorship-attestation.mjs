@@ -27,7 +27,15 @@ function requirePlainObject(value, label) {
   }
 }
 
-export function buildHumanAuthorshipSigningPayload(declaration) {
+export function buildHumanAuthorshipSigningPayload(declaration, resourceBinding) {
+  requirePlainObject(resourceBinding, "resourceBinding");
+  if (typeof resourceBinding.resourceId !== "string" || !resourceBinding.resourceId ||
+      typeof resourceBinding.family !== "string" ||
+      !["literary-corpus","dialogue-corpus"].includes(resourceBinding.family) ||
+      typeof resourceBinding.languageTag !== "string" || !resourceBinding.languageTag ||
+      typeof resourceBinding.sha256 !== "string" || !/^[a-f0-9]{64}$/u.test(resourceBinding.sha256)) {
+    throw new Error("La firma debe quedar vinculada a resourceId, familia, tag e SHA-256 exactos.");
+  }
   return Object.freeze({
     schemaVersion: declaration.schemaVersion,
     classification: declaration.classification,
@@ -35,7 +43,13 @@ export function buildHumanAuthorshipSigningPayload(declaration) {
     aiAssistance: declaration.aiAssistance,
     creatorReference: declaration.creatorReference,
     declarationReference: declaration.declarationReference,
-    declaredAt: declaration.declaredAt
+    declaredAt: declaration.declaredAt,
+    resourceBinding: Object.freeze({
+      resourceId: resourceBinding.resourceId,
+      family: resourceBinding.family,
+      languageTag: resourceBinding.languageTag,
+      sha256: resourceBinding.sha256
+    })
   });
 }
 
@@ -119,7 +133,9 @@ export function validateCreatorTrustStore(trustStore) {
   return Object.freeze({ keys: Object.freeze(normalized) });
 }
 
-export function verifyHumanAuthorshipDeclaration(declaration, creatorReference, trustStore, now = new Date()) {
+export function verifyHumanAuthorshipDeclaration(
+  declaration, creatorReference, trustStore, resourceBinding, now = new Date()
+) {
   const normalized = validateHumanAuthorshipDeclaration(declaration, creatorReference);
   const trusted = validateCreatorTrustStore(trustStore);
   const key = trusted.keys.find(item =>
@@ -137,7 +153,7 @@ export function verifyHumanAuthorshipDeclaration(declaration, creatorReference, 
       declaredAt < validFrom || declaredAt > validUntil) {
     throw new Error("La clave de creador no está vigente en la fecha de declaración/auditoría.");
   }
-  const payload = Buffer.from(JSON.stringify(buildHumanAuthorshipSigningPayload(normalized)), "utf8");
+  const payload = Buffer.from(JSON.stringify(buildHumanAuthorshipSigningPayload(normalized, resourceBinding)), "utf8");
   const signatureBytes = Buffer.from(normalized.signature.valueBase64, "base64");
   if (!verifySignature(null, payload, key.publicKey, signatureBytes)) {
     throw new Error("La firma Ed25519 de la declaración de autoría no es válida.");

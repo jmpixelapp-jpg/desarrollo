@@ -1,3 +1,10 @@
+## 2026-12-04 — integridad de segmentos en enlace evento-entidad
+
+- [x] Validar registros de oración antes de ordenarlos y producir errores controlados ante entradas mal formadas.
+- [x] Rechazar spans de oración solapados antes de ubicar menciones, evitando asignación ambigua silenciosa.
+- [x] Añadir pruebas negativas para ambos casos.
+- [ ] Confirmar typecheck/build/tests e integración mediante CI del commit `72797d699c2e83a4da6a320cd7a374314adaac0d`.
+
 # Corrección operativa — desarrollo de COMPRENSIÓN-30 en paralelo (2026-12-01)
 
 La secuencia RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena la aceptación integrada, **no prohíbe desarrollar en paralelo el motor de Área 3**. Carpeta 3 debe construir ahora sus analizadores propios sobre contratos locales y snapshots de prueba originales. La validación con datos adquiridos reales y la integración final quedan pendientes hasta que Áreas 1 y 2 entreguen sus productos. No duplicar runtime ni adquisición.

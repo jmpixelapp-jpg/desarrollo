@@ -56,7 +56,7 @@ Colocar los ficheros JSONL bajo `1/` y ejecutar desde la raíz:
 npm run audit:word-segmentation-reviews --prefix 1 -- --reviews data/own-language-packs/drafts/word-segmentation-review-kit-v0.1.0/reviews.jsonl --adjudications data/own-language-packs/drafts/word-segmentation-review-kit-v0.1.0/adjudications.jsonl
 ```
 
-Si todavía no hay adjudicaciones, se puede omitir `--adjudications`. El auditor verifica el hash de la fuente, variante y muestra, identidad opaca, fechas, independencia, duplicados, spans, offsets y adjudicación.
+Si todavía no hay adjudicaciones, se puede omitir `--adjudications`. El auditor verifica el hash de la fuente, variante y muestra, identidad opaca, fechas, independencia, duplicados, spans, offsets y adjudicación. Además, contrasta cada muestra con el registro maestro: idioma base, etiqueta BCP 47 exacta, cantidad por variante y modo de tokenización. No deriva el idioma base cortando la etiqueta (por ejemplo, `nb`/`nn` se vinculan a la base `no` mediante el registro explícito).
 
 El JSON resultante incluye:
 

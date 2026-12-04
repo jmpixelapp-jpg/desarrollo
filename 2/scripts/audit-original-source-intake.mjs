@@ -449,7 +449,9 @@ export async function auditOriginalSourceIntake({
     pendingSignatureSlotCount:pendingSignature,
     humanAuthorshipDeclarationCount:assessedSlots.filter(item=>
       item.authorshipDeclarationStatus==="creator-declared-not-authenticated").length,
-    humanAuthorshipDeclarationAssurance:"creator-declared-not-authenticated",
+    humanAuthorshipDeclarationAssurance:assessedSlots.some(item=>
+      item.authorshipDeclarationStatus==="creator-declared-not-authenticated")
+      ?"creator-declared-not-authenticated":"none",
     documentCount:received.reduce((sum,item)=>sum+item.documentCount,0),
     totalTextUnits:received.reduce((sum,item)=>sum+item.totalTextUnits,0),
     totalResourceBytes:received.reduce((sum,item)=>sum+item.resourceByteLength,0),

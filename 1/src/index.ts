@@ -766,8 +766,10 @@ export {
 export type {
   LanguageSegmentationGranularity, LanguageSegmentKind, LanguageSegmentationSpan,
   LanguageSegmentationLimits, LanguageSegmentationInput, LanguageSegmentationPiece,
-  LanguageSegmentationLocale, LanguageSegmentationOmission, LanguageSegmentationComplete,
-  LanguageSegmentationFailure, LanguageSegmentationResult
+  LanguageSegmentationLocale, LanguageSegmentationOmission,
+  LanguageLexicalCoverageStrategy, LanguageLexicalCoverageStatus,
+  LanguageLexicalCoverageLocale, LanguageLexicalCoverage,
+  LanguageSegmentationComplete, LanguageSegmentationFailure, LanguageSegmentationResult
 } from "./language-segmenter.js";
 
 export {

@@ -2,6 +2,11 @@
 
 **Entrega objetivo:** 3 de diciembre de 2026.
 
+
+## Permisos permanentes del proyecto
+
+El propietario autorizó el uso de corpus lingüísticos externos reales para acelerar la adquisición y el entrenamiento de los 30 idiomas, con licencias y procedencia verificadas. Esta autorización cubre datos, no código de terceros. Su fuente permanente es [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md); todo agente debe leer [AGENTS.md](AGENTS.md). No reinterpretar el permiso general como limitado a pruebas.
+
 ## Prioridad de desarrollo obligatoria
 
 El orden solicitado por el propietario es:
@@ -33,7 +38,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 - No ampliar ni cambiar la lista oficial de 30 idiomas sin autorización.
 - No sumar un idioma por catálogo, perfil, fixture, muestra aislada o métrica superficial.
 - No presentar textos sintéticos de IA como escritos humanos o corpus empírico.
-- No incorporar material, código, programas o recursos funcionales de terceros.
+- No incorporar código fuente, programas, bibliotecas, runtimes, pesos o servicios funcionales de terceros sin permiso separado. **El uso de corpus lingüísticos externos sí está autorizado** por el propietario para adquisición, auditoría, preparación, entrenamiento y evaluación de los 30 idiomas, siempre sujeto a licencias verificadas y procedencia documentada ([permiso permanente](PROJECT_PERMISSIONS.md), [instrucciones de agentes](AGENTS.md)).
 - No alterar manuscritos ni canon automáticamente.
 - Cada avance se cierra con código/datos, pruebas, integración y evidencia.
 - Documentación acompaña el trabajo; no sustituye implementación.

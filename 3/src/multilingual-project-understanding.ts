@@ -292,7 +292,7 @@ export function understandMultilingualProject(input: {
     limitations: Object.freeze([
       "La continuidad entre documentos depende de entityId previamente suministrados; el agregador no descubre ni reconcilia identidades.",
       "El orden de entrada solo conserva el orden de presentación del lote; no demuestra cronología de la historia.",
-      "Las coapariciones y relaciones temporales siguen siendo candidatos por documento; no se inventan enlaces causales entre capítulos.",
+      "Las coapariciones y relaciones temporales siguen siendo candidatos por documento; no se inventan enlaces entre capítulos: los causales solo aparecen en crossDocumentCausalLinks cuando se suministran anotaciones explícitas con evidencia de ambos extremos y del pasaje relacional.",
       "Cada evidencia mantiene documentId y revision propios; no se concatenan capítulos ni se fabrican offsets globales.",
       "Las menciones ambiguas se excluyen de la recurrencia y no se usan para unir personajes.",
       "Los ledgers semánticos se incluyen solo para documentos con los cinco informes auditados suministrados; los documentos sin bundle permanecen sin interpretación semántica agregada.",

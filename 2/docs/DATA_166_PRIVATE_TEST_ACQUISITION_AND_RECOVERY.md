@@ -1,7 +1,7 @@
 # DATA-166 — adquisición privada y recuperación de escritos en 30 idiomas
 
 **Fecha:** 4 de diciembre de 2026  
-**Rama:** `area2/data166-data162-stacked-private-test-pipeline-20261204`, apilada sobre la integración DATA-162  
+**Rama:** `integration/data166-clean-mainline-20261204`, rama limpia basada en main que incorpora DATA-162 y DATA-166  
 **Propósito:** pruebas privadas de adquisición, extracción, observación y trazabilidad DATA-30; validación posterior COMPRENSIÓN-30  
 **Autorización:** `OWNER-APPROVED-TEST-CORPUS-2026-12-03`  
 **Estado:** CI y adquisición real DATA-166 completadas en verde; 25/30 idiomas representados en el último lote de prueba. La revisión sustantiva de derechos y la aceptación lingüística humana siguen pendientes.

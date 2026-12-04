@@ -233,6 +233,7 @@ export function analyzeMultilingualPragmaticFigurativeCandidates(input: {
   for (const draft of input.drafts) {
     validateDraft(draft, snapshot, seenIds);
     const row = draft;
+    const review = row.review as RecordValue;
     const sourceText = textSource(row);
     if (sourceText === null || sourceText !== snapshot.text) {
       throw new RangeError("El texto de la fuente debe coincidir exactamente con el snapshot.");
@@ -312,8 +313,8 @@ export function analyzeMultilingualPragmaticFigurativeCandidates(input: {
       sourceEvidence,
       markedSpans: Object.freeze(markedSpans),
       dialogueContext: context,
-      regionalReviewRequired: isRegister || row.review.regionalRegisterStatus === "pending" ||
-        row.review.culturalReviewStatus === "pending",
+      regionalReviewRequired: isRegister || review.regionalRegisterStatus === "pending" ||
+        review.culturalReviewStatus === "pending",
       status: "pragmatic-reading-candidate-not-confirmed" as const,
       reviewStatus: "awaiting-two-independent-competent-native-reviews" as const
     });

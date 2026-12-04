@@ -220,6 +220,16 @@ async function* sentenceStream(filePath) {
   yield* iterateConlluSentences(lines);
 }
 
+function sourceTrainingError(source, error) {
+  const code = typeof error?.code === "string" ? error.code : "invalid-conllu";
+  const line = Number.isSafeInteger(error?.lineNumber) ? " línea " + error.lineNumber : "";
+  return fail(
+    "ud-train-source-invalid",
+    "La fuente " + source.sourceId + " (" + source.trainFile + ") no superó el preflight:" +
+      line + " [" + code + "]. No se escribieron perfiles."
+  );
+}
+
 async function validateTrainSourceBeforeAnyProfileWrite(source, inputDirectory, lockEntry) {
   const filePath = path.join(inputDirectory, source.trainFile);
   const resolved = await realpath(filePath);
@@ -240,12 +250,16 @@ async function validateTrainSourceBeforeAnyProfileWrite(source, inputDirectory, 
   let sentenceCount = 0;
   let lexicalTokenCount = 0;
   let reconstructionMismatchCount = 0;
-  for await (const sentence of sentenceStream(filePath)) {
-    sentenceCount++;
-    if (!sentence.reconstructionExact) reconstructionMismatchCount++;
-    for (const token of sentence.tokens) {
-      if (normalizeWordToken(token.form, source.languageBase) !== null) lexicalTokenCount++;
+  try {
+    for await (const sentence of sentenceStream(filePath)) {
+      sentenceCount++;
+      if (!sentence.reconstructionExact) reconstructionMismatchCount++;
+      for (const token of sentence.tokens) {
+        if (normalizeWordToken(token.form, source.languageBase) !== null) lexicalTokenCount++;
+      }
     }
+  } catch (error) {
+    throw sourceTrainingError(source, error);
   }
   if (reconstructionMismatchCount > 0) {
     throw fail(
@@ -282,22 +296,26 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
   let maxTokenCodePoints = 0;
   let reconstructionMismatchCount = 0;
 
-  for await (const sentence of sentenceStream(filePath)) {
-    sentenceCount++;
-    syntacticTokenCount += sentence.tokenCount;
-    if (!sentence.reconstructionExact) reconstructionMismatchCount++;
-    for (const token of sentence.tokens) {
-      const normalized = normalizeWordToken(token.form, source.languageBase);
-      if (normalized === null) {
-        skippedTokenCount++;
-        continue;
+  try {
+    for await (const sentence of sentenceStream(filePath)) {
+      sentenceCount++;
+      syntacticTokenCount += sentence.tokenCount;
+      if (!sentence.reconstructionExact) reconstructionMismatchCount++;
+      for (const token of sentence.tokens) {
+        const normalized = normalizeWordToken(token.form, source.languageBase);
+        if (normalized === null) {
+          skippedTokenCount++;
+          continue;
+        }
+        const codePointLength = [...normalized].length;
+        maxTokenCodePoints = Math.max(maxTokenCodePoints, codePointLength);
+        const hash = wordTokenHash(normalized, source.languageBase, source.variantTag);
+        counts.set(hash, (counts.get(hash) ?? 0) + 1);
+        lexicalTokenCount++;
       }
-      const codePointLength = [...normalized].length;
-      maxTokenCodePoints = Math.max(maxTokenCodePoints, codePointLength);
-      const hash = wordTokenHash(normalized, source.languageBase, source.variantTag);
-      counts.set(hash, (counts.get(hash) ?? 0) + 1);
-      lexicalTokenCount++;
     }
+  } catch (error) {
+    throw sourceTrainingError(source, error);
   }
   if (reconstructionMismatchCount > 0) {
     throw fail(

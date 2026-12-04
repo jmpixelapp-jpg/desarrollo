@@ -1766,3 +1766,18 @@ test("RUNTIME-30 limita la puntuación n-grama a 128 bloques y marca el document
   assert.ok(result.warnings.some(item => item.includes("character-ngram-profile-block-limit-reached:128:")));
 });
 
+
+
+test("RUNTIME-30 public pipeline preserves emoji symbols outside lexical word candidates", () => {
+  const sample = { tag: "en", text: "A note ❤️ e\\u0301lan." };
+  const result = run(sample);
+  assert.equal(result.status, "complete");
+  const words = result.segmentation.word.segments;
+  assert.ok(words.some(piece => piece.text === "note" && piece.kind === "word"));
+  assert.ok(words.some(piece => piece.text === "❤️" && piece.kind === "other"));
+  assert.ok(words.some(piece => piece.text === "e\\u0301lan" && piece.kind === "word"));
+  assert.equal(words.map(piece => piece.text).join(""), sample.text);
+  for (const piece of words) {
+    assert.equal(piece.text, sample.text.slice(piece.startUtf16, piece.endUtf16));
+  }
+});

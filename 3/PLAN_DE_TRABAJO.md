@@ -1,3 +1,9 @@
+## 2026-12-04 — adaptación editorial de enlaces a preguntas ambiguas
+
+- La primera CI de esta mejora detectó que el adaptador editorial mantenía un mapa exhaustivo de razones y no conocía el nuevo estado `answer-linked-question-ambiguous`.
+- Se incorpora una conversión explícita a hallazgo candidato de continuidad, exige ID y evidencia de la pregunta relacionada y mantiene la salida como `candidate/unreviewed`.
+- Type-check de la primera ejecución falló por contrato exhaustivo; build/tests no se ejecutaron. Corrección integrada; CI pendiente.
+
 ## 2026-12-04 — distinguir preguntas ambiguas de preguntas ausentes
 
 - El auditor de diálogo conserva ahora un índice separado de intervenciones ambiguas, sin incorporarlas al índice de atribuciones seguras.

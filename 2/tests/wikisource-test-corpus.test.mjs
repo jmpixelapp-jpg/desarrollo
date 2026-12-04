@@ -373,7 +373,7 @@ test("DATA-166 pins the Persian 1857 Paris edition of Mantiq al-Tayr", async () 
   assert.equal(row.status, "candidate");
   assert.equal(row.sourceEdition, "fa");
   assert.equal(row.languageTag, "fa");
-  assert.equal(row.pageTitle, "منطق‌الطیر");
+  assert.equal(row.pageTitle, "منطق‌الطیر/فی نعت سیدالمرسلین");
   assert.equal(row.sourceEditionYear, 1857);
   assert.equal(row.firstPublicationYear, 1857);
   assert.equal(row.author, "Farid al-Din Attar");

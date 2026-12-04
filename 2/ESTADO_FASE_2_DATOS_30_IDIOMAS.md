@@ -10,12 +10,12 @@ Se añade al catálogo privado DATA-163 *I Canti* de Giacomo Leopardi, con el te
 - Edición: cuarta Hoepli, Milán 1920; corroboración bibliográfica: https://www.gadda.ed.ac.uk/Pages/journal/monographs/cecche/Ceccherleop3.php y catálogo de biblioteca https://www.unisob.na.it/universita/biblioteca/materiali/2022_3_bollettino.pdf.
 - Calidad: transcripción OCR; el upstream documenta un error corregido y limpieza del índice del front matter. No es gold, no tiene cotejo integral certificado con escaneos ni revisión nativa acreditada.
 - Uso: staging privado, pruebas técnicas y observación. No DATA-30, entrenamiento, producto, runtime, gold, publicación ni redistribución.
-- CI: pendiente hasta que el workflow DATA-163 ejecute build, pruebas y las seis adquisiciones independientes. No se contabiliza como adquirido antes del informe confirmado.
+- CI confirmado: workflow DATA-163 **success** [47444954850](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47444954850), ejecutado sobre el commit `de6a7a07c1842df3f64b54563fbb29034b060c4d`. Build Área 2 y suite de auditoría/guardas: success; seis adquisiciones independientes (ta, es, en, fr, pt, it): success; 6/6 informes `auditStatus=passed`, seis documentos completos y 0 parciales; SHA-256 verificado en las seis muestras y evidencia CC0/derechos coincidente; limpieza de seis workspaces privados: success. La muestra `it` registra 147.852 bytes, 146.677 puntos de código y 27 advertencias.
 
 ## Próximos pasos de adquisición
 
 1. Revisar las 52 advertencias de la muestra `pt` y las 192 advertencias del lote previo, conservando el texto fuente inalterado.
-2. Ejecutar el nuevo recorrido italiano y revisar sus señales de OCR/estructura; no relajar la comprobación de manifiesto, edición, derechos ni CC0.
+2. Revisar las 27 advertencias de la muestra italiana, incluida la señal `language-fit-mixed`, y separar en la evaluación posterior el prefacio/nota editorial y la capa autoral; no relajar la comprobación de manifiesto, edición, derechos ni CC0.
 3. Priorizar la siguiente tanda por calidad documental y evidencia de licencia. No admitir automáticamente transcripciones modernas de Wikisource, PGDP o ediciones digitalizadas sin identificar la capa de contribución y sus derechos.
 4. Ampliar el registro de fuentes bloqueadas con la causa concreta: variante sin revisión, edición moderna, transcriptor/editor sin fecha de fallecimiento, o licencia que no autoriza la reutilización prevista.
 5. Mantener los gates G-DATA-30 y G-EXTRACT-30 sin cambios hasta la cobertura humana y de extracción integral en los 30 idiomas.

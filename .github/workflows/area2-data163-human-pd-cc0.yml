@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       sample:
-        description: Select an approved private test sample or run both
+        description: Select an approved private test sample or run all configured samples
         required: true
         default: all
         type: choice
@@ -12,6 +12,8 @@ on:
           - all
           - ta-arignan-cc0
           - es-tomochic-1911-pd-cc0
+          - en-leaves-grass-1855-pd-cc0
+          - fr-candide-beuchot-1829-pd-cc0
   push:
     branches:
       - main
@@ -90,11 +92,37 @@ jobs:
             --workspace "$DATA163_PRIVATE_WORKSPACE" \
             | tee "$RUNNER_TEMP/data163-spanish-aggregate-report.json"
 
+      - name: Acquire English PD/CC0 work from pinned first edition into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'en-leaves-grass-1855-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-en
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample en-leaves-grass-1855-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data163-english-aggregate-report.json"
+
+      - name: Acquire French PD/CC0 work from pinned Beuchot edition into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'fr-candide-beuchot-1829-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-fr
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample fr-candide-beuchot-1829-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data163-french-aggregate-report.json"
+
       - name: Publish privacy-safe aggregate results to job summary
         if: always()
         run: |
           echo "## DATA-163 — private PD/CC0 human-source tests" >> "$GITHUB_STEP_SUMMARY"
-          for report in "$RUNNER_TEMP/data163-tamil-aggregate-report.json" "$RUNNER_TEMP/data163-spanish-aggregate-report.json"; do
+          for report in \
+            "$RUNNER_TEMP/data163-tamil-aggregate-report.json" \
+            "$RUNNER_TEMP/data163-spanish-aggregate-report.json" \
+            "$RUNNER_TEMP/data163-english-aggregate-report.json" \
+            "$RUNNER_TEMP/data163-french-aggregate-report.json"; do
             if [ -f "$report" ]; then
               echo "" >> "$GITHUB_STEP_SUMMARY"
               echo "### $(basename "$report")" >> "$GITHUB_STEP_SUMMARY"
@@ -107,5 +135,8 @@ jobs:
         env:
           DATA163_PRIVATE_WORKSPACE_TA: ${{ runner.temp }}/data163-human-test-corpus-ta
           DATA163_PRIVATE_WORKSPACE_ES: ${{ runner.temp }}/data163-human-test-corpus-es
+          DATA163_PRIVATE_WORKSPACE_EN: ${{ runner.temp }}/data163-human-test-corpus-en
+          DATA163_PRIVATE_WORKSPACE_FR: ${{ runner.temp }}/data163-human-test-corpus-fr
         run: |
-          rm -rf -- "$DATA163_PRIVATE_WORKSPACE_TA" "$DATA163_PRIVATE_WORKSPACE_ES"
+          rm -rf -- "$DATA163_PRIVATE_WORKSPACE_TA" "$DATA163_PRIVATE_WORKSPACE_ES" \
+            "$DATA163_PRIVATE_WORKSPACE_EN" "$DATA163_PRIVATE_WORKSPACE_FR"

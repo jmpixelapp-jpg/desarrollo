@@ -13,6 +13,60 @@ test("does not flag supported links as contradictions",()=>{const r=audit([obs("
 test("detects a dependency that points forward in the same timeline",()=>{const r=audit([obs("o1","a","goal","A: Ana ocultó la carta.",{chronologyOrder:1}),obs("o2","b","decision","B: Bruno descubrió la verdad.",{chronologyOrder:2})],[link("l1","o1","o2","C: La alianza terminó.","depends-on")]);assert.ok(r.signals.some(x=>x.reason==="dependency-points-forward-in-time"));assert.equal(r.clusters[0].unresolvedDependencyCount,1);});
 test("detects dependencies across incompatible timelines",()=>{const r=audit([obs("o1","a","goal","A: Ana ocultó la carta.",{timelineId:"main"}),obs("o2","b","action","B: Bruno descubrió la verdad.",{timelineId:"alternate"})],[link("l1","o1","o2","C: La alianza terminó.","depends-on")]);assert.ok(r.signals.some(x=>x.reason==="dependency-crosses-timelines"));});
 test("accepts a dependency whose prerequisite is chronologically earlier",()=>{const r=audit([obs("o1","a","goal","A: Ana ocultó la carta.",{chronologyOrder:3}),obs("o2","b","decision","B: Bruno descubrió la verdad.",{chronologyOrder:1})],[link("l1","o1","o2","C: La alianza terminó.","depends-on")]);assert.ok(!r.signals.some(x=>x.reason==="dependency-points-forward-in-time"));});
+test("reports an explicitly supported dependency cycle with exact link evidence only",()=>{
+  const observations=[
+    obs("o1","character-audit","character","A: Ana ocultó la carta.",{chronologyOrder:1}),
+    obs("o2","goal-audit","goal","B: Bruno descubrió la verdad.",{chronologyOrder:2}),
+    obs("o3","plot-audit","subplot","C: La alianza terminó.",{chronologyOrder:3})
+  ];
+  const links=[
+    link("l1","o1","o2","D: El objetivo cambió.","depends-on"),
+    link("l2","o2","o3","E: El conflicto siguió abierto.","depends-on"),
+    link("l3","o3","o1","F: La promesa fue cumplida.","depends-on")
+  ];
+  const r=audit(observations,links);
+  const cycles=r.signals.filter(x=>x.reason==="dependency-cycle");
+  assert.equal(cycles.length,1);
+  assert.deepEqual(cycles[0].observationIds,["o1","o2","o3"]);
+  assert.deepEqual(cycles[0].auditIds,["character-audit","goal-audit","plot-audit"]);
+  assert.deepEqual(cycles[0].linkIds,["l1","l2","l3"]);
+  assert.deepEqual(cycles[0].evidence.map(x=>x.excerpt).sort(),[
+    "D: El objetivo cambió.","E: El conflicto siguió abierto.","F: La promesa fue cumplida."
+  ]);
+  assert.equal(r.clusters[0].unresolvedDependencyCount,3);
+});
+test("does not form a dependency cycle from ambiguous links or acyclic chains",()=>{
+  const observations=[
+    obs("o1","a","character","A: Ana ocultó la carta."),
+    obs("o2","b","goal","B: Bruno descubrió la verdad."),
+    obs("o3","c","subplot","C: La alianza terminó.")
+  ];
+  const links=[
+    link("l1","o1","o2","D: El objetivo cambió.","depends-on"),
+    link("l2","o2","o3","E: El conflicto siguió abierto.","depends-on"),
+    link("l3","o3","o1","F: La promesa fue cumplida.","depends-on",{status:"ambiguous"})
+  ];
+  const r=audit(observations,links);
+  assert.equal(r.excludedAmbiguousItems,1);
+  assert.equal(r.signals.filter(x=>x.reason==="dependency-cycle").length,0);
+  assert.equal(r.indexedLinks,2);
+});
+test("finds dependency cycles iteratively on a long chain without call-stack recursion",()=>{
+  const count=1200;
+  const observations=Array.from({length:count},(_,i)=>
+    obs("o"+String(i).padStart(4,"0"),"audit-"+i,"other","A: Ana ocultó la carta."));
+  const links=Array.from({length:count},(_,i)=>
+    link("l"+String(i).padStart(4,"0"),
+      "o"+String(i).padStart(4,"0"),
+      "o"+String((i+1)%count).padStart(4,"0"),
+      "C: La alianza terminó.","depends-on"));
+  const r=audit(observations,links);
+  const cycles=r.signals.filter(x=>x.reason==="dependency-cycle");
+  assert.equal(cycles.length,1);
+  assert.equal(cycles[0].observationIds.length,count);
+  assert.equal(cycles[0].linkIds.length,count);
+  assert.equal(cycles[0].evidence.length,count);
+});
 test("reports unknown observation references",()=>{const r=audit([obs("o1","a","character","A: Ana ocultó la carta.")],[link("l1","o1","absent","B: Bruno descubrió la verdad.")]);assert.ok(r.signals.some(x=>x.reason==="link-references-unknown-observation"));assert.equal(r.indexedLinks,0);});
 test("does not misreport an ambiguous observation as unknown",()=>{const r=audit([obs("o1","a","character","A: Ana ocultó la carta."),obs("o2","b","goal","B: Bruno descubrió la verdad.",{status:"ambiguous"})],[link("l1","o1","o2","C: La alianza terminó.")]);assert.equal(r.excludedAmbiguousItems,1);assert.ok(!r.signals.some(x=>x.reason==="link-references-unknown-observation"));});
 test("flags unknown relation classifications",()=>{const r=audit([obs("o1","a","character","A: Ana ocultó la carta."),obs("o2","b","goal","B: Bruno descubrió la verdad.")],[link("l1","o1","o2","C: La alianza terminó.","unknown")]);assert.ok(r.signals.some(x=>x.reason==="link-relation-unclassified"));});

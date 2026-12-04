@@ -21,3 +21,9 @@ Hay análisis descriptivo y reglas experimentales con pruebas sintéticas. Eso n
 ## Responsabilidad
 
 Comprensión lingüística y literaria de los datos adquiridos. La extracción de menciones y relaciones que aún reside físicamente en 2/src está documentada para migración segura en [REUBICACION_RESPONSABILIDADES.md](../2/docs/REUBICACION_RESPONSABILIDADES.md). No se duplicará código ni se romperán dependencias con movimientos improvisados.
+
+## Coherencia narrativa — ciclos en dependencias explícitas
+
+El auditor global de coherencia detecta ahora componentes cíclicos en vínculos explícitos `depends-on` con estado `supported`. Emite un candidato `dependency-cycle` por componente fuertemente conexo, conserva los IDs y la evidencia literal de los vínculos, y excluye los enlaces ambiguos. El recorrido es iterativo y respeta los límites de observaciones y vínculos, incluso en grafos largos.
+
+Un ciclo en las anotaciones requiere revisión editorial: no demuestra por sí solo que la historia sea incoherente ni que exista una relación causal. El auditor consolida relaciones explícitas; no infiere dependencias directamente del texto.

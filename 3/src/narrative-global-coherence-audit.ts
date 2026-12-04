@@ -1,7 +1,7 @@
 import type { DocumentSnapshot, EngineFinding, TextEvidence } from "./contracts.js";
 import type { EditorialFindingValue } from "./finding-taxonomy.js";
 
-export const NARRATIVE_GLOBAL_COHERENCE_AUDIT_VERSION = "0.1.0" as const;
+export const NARRATIVE_GLOBAL_COHERENCE_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_GLOBAL_COHERENCE_OBSERVATIONS = 10_000;
 export const MAX_GLOBAL_COHERENCE_LINKS = 20_000;
 export const MAX_GLOBAL_COHERENCE_TEXT_UNITS = 2_000_000;
@@ -55,6 +55,7 @@ export interface NarrativeGlobalCoherenceSignal {
     | "explicit-observation-contradiction"
     | "dependency-points-forward-in-time"
     | "dependency-crosses-timelines"
+    | "dependency-cycle"
     | "link-references-unknown-observation"
     | "link-relation-unclassified"
     | "observation-has-no-cross-audit-context";
@@ -227,7 +228,8 @@ function frozenEvidence(evidence: TextEvidence): TextEvidence {
 function makeSignal(
   reason: NarrativeGlobalCoherenceSignal["reason"],
   observations: readonly NarrativeGlobalCoherenceObservationInput[],
-  links: readonly NarrativeGlobalCoherenceLinkInput[]
+  links: readonly NarrativeGlobalCoherenceLinkInput[],
+  includeObservationEvidence = true
 ): NarrativeGlobalCoherenceSignal {
   return Object.freeze({
     reason,
@@ -236,8 +238,86 @@ function makeSignal(
     domains: Object.freeze([...new Set(observations.map(x => x.domain))].sort()),
     subjectIds: Object.freeze([...new Set(observations.flatMap(x => x.subjectIds))].sort()),
     linkIds: Object.freeze(links.map(x => x.linkId).sort()),
-    evidence: Object.freeze([...observations.flatMap(x => x.evidence), ...links.map(x => x.evidence)].map(frozenEvidence))
+    evidence: Object.freeze([
+      ...(includeObservationEvidence ? observations.flatMap(x => x.evidence) : []),
+      ...links.map(x => x.evidence)
+    ].map(frozenEvidence))
   });
+}
+
+/**
+ * Detects strongly connected components in the explicitly supported dependency
+ * graph. Iterative Kosaraju traversal avoids call-stack growth on long manuscripts.
+ * One signal is emitted per cyclic component; only the dependency-link evidence
+ * is included so the output remains bounded by the validated link budget.
+ */
+function findDependencyCycleSignals(
+  outgoing: ReadonlyMap<string, ReadonlySet<string>>,
+  incoming: ReadonlyMap<string, ReadonlySet<string>>,
+  dependencyLinks: readonly NarrativeGlobalCoherenceLinkInput[],
+  observations: ReadonlyMap<string, NarrativeGlobalCoherenceObservationInput>
+): NarrativeGlobalCoherenceSignal[] {
+  const vertices = [...new Set([...outgoing.keys(), ...incoming.keys()])].sort();
+  const visited = new Set<string>();
+  const finishingOrder: string[] = [];
+
+  for (const start of vertices) {
+    if (visited.has(start)) continue;
+    visited.add(start);
+    const firstNeighbours = [...(outgoing.get(start) ?? [])].sort();
+    const stack: { node: string; neighbours: string[]; nextIndex: number }[] = [
+      { node: start, neighbours: firstNeighbours, nextIndex: 0 }
+    ];
+    while (stack.length > 0) {
+      const frame = stack[stack.length - 1]!;
+      if (frame.nextIndex < frame.neighbours.length) {
+        const next = frame.neighbours[frame.nextIndex++]!;
+        if (visited.has(next)) continue;
+        visited.add(next);
+        stack.push({
+          node: next,
+          neighbours: [...(outgoing.get(next) ?? [])].sort(),
+          nextIndex: 0
+        });
+      } else {
+        finishingOrder.push(frame.node);
+        stack.pop();
+      }
+    }
+  }
+
+  const assigned = new Set<string>();
+  const signals: NarrativeGlobalCoherenceSignal[] = [];
+  for (let index = finishingOrder.length - 1; index >= 0; index--) {
+    const start = finishingOrder[index]!;
+    if (assigned.has(start)) continue;
+    assigned.add(start);
+    const stack = [start];
+    const component: string[] = [];
+    while (stack.length > 0) {
+      const current = stack.pop()!;
+      component.push(current);
+      const neighbours = [...(incoming.get(current) ?? [])].sort().reverse();
+      for (const next of neighbours) {
+        if (assigned.has(next)) continue;
+        assigned.add(next);
+        stack.push(next);
+      }
+    }
+    if (component.length < 2) continue;
+    component.sort();
+    const componentIds = new Set(component);
+    const componentLinks = dependencyLinks.filter(link =>
+      componentIds.has(link.sourceObservationId) && componentIds.has(link.targetObservationId));
+    if (componentLinks.length === 0) continue;
+    signals.push(makeSignal(
+      "dependency-cycle",
+      component.map(id => observations.get(id)!),
+      componentLinks,
+      false
+    ));
+  }
+  return signals;
 }
 
 /**
@@ -329,6 +409,9 @@ export function auditNarrativeGlobalCoherence(
   const validLinks: NarrativeGlobalCoherenceLinkInput[] = [];
   const crossAuditContextIds = new Set<string>();
   const adjacency = new Map<string, Set<string>>();
+  const dependencyOutgoing = new Map<string, Set<string>>();
+  const dependencyIncoming = new Map<string, Set<string>>();
+  const dependencyLinks: NarrativeGlobalCoherenceLinkInput[] = [];
   const addEdge = (a: string, b: string) => {
     const set = adjacency.get(a) ?? new Set<string>(); set.add(b); adjacency.set(a, set);
     const reverse = adjacency.get(b) ?? new Set<string>(); reverse.add(a); adjacency.set(b, reverse);
@@ -355,6 +438,13 @@ export function auditNarrativeGlobalCoherence(
     if (link.relation === "contradicts") {
       signals.push(makeSignal("explicit-observation-contradiction", [source, target], [link]));
     } else if (link.relation === "depends-on") {
+      dependencyLinks.push(link);
+      const outgoing = dependencyOutgoing.get(source.observationId) ?? new Set<string>();
+      outgoing.add(target.observationId);
+      dependencyOutgoing.set(source.observationId, outgoing);
+      const incoming = dependencyIncoming.get(target.observationId) ?? new Set<string>();
+      incoming.add(source.observationId);
+      dependencyIncoming.set(target.observationId, incoming);
       if (source.timelineId && target.timelineId && source.timelineId !== target.timelineId) {
         signals.push(makeSignal("dependency-crosses-timelines", [source, target], [link]));
       } else if (source.chronologyOrder !== undefined && target.chronologyOrder !== undefined &&
@@ -365,6 +455,10 @@ export function auditNarrativeGlobalCoherence(
       signals.push(makeSignal("link-relation-unclassified", [source, target], [link]));
     }
   }
+
+  signals.push(...findDependencyCycleSignals(
+    dependencyOutgoing, dependencyIncoming, dependencyLinks, observations
+  ));
 
   const clusters: NarrativeGlobalCoherenceCluster[] = [];
   const visited = new Set<string>();
@@ -414,6 +508,7 @@ export function auditNarrativeGlobalCoherence(
       "Una contradicción solo se informa cuando existe un vínculo explícito de tipo contradicts entre observaciones supported.",
       "La relación depends-on expresa una dependencia anotada; no prueba causalidad.",
       "Las dependencias se validan temporalmente solo cuando ambas observaciones comparten una línea temporal identificada y órdenes comparables.",
+      "Un ciclo en vínculos supported depends-on señala un ciclo en las anotaciones y requiere revisión; no demuestra por sí solo un error narrativo ni causalidad.",
       "La falta de enlaces entre auditorías no demuestra incoherencia ni ausencia de contexto narrativo.",
       "Los elementos ambiguos se excluyen; la evidencia se valida contra el snapshot exacto.",
       "No modifica el manuscrito y solo se ejecuta por petición explícita del usuario."

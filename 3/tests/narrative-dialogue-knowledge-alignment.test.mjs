@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { alignNarrativeDialogueWithKnowledge } from "../dist/index.js";
+
+const snapshot={projectId:"dialogue-knowledge-project",documentId:"chapter-1",revision:4,language:"es",sourceFormat:"txt",text:"Ana reveló la clave. Bruno comprendió la pista."};
+const evidence=(excerpt)=>{
+ const start=snapshot.text.indexOf(excerpt);
+ return {projectId:snapshot.projectId,documentId:snapshot.documentId,revision:snapshot.revision,start,end:start+excerpt.length,excerpt};
+};
+const dialogue={utteranceId:"reveal-1",speakerId:"ana",recipientId:"bruno",timelineId:"main",chronologyOrder:10,status:"supported",eventKind:"disclosure",informationId:"clave-secreta",evidence:evidence("Ana reveló la clave.")};
+const acquired={eventId:"knowledge-1",characterId:"bruno",knowledgeId:"clave-secreta",timelineId:"main",chronologyOrder:20,status:"supported",eventKind:"acquired",epistemicKind:"fact",sourceId:"ana",evidence:evidence("Bruno comprendió la pista.")};
+
+test("aligns explicit disclosure and later acquisition without asserting causality",()=>{
+ const report=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[acquired]});
+ assert.equal(report.counts.compatibleTemporalAlignments,1);
+ assert.equal(report.findings[0].status,"compatible-acquisition-after-utterance");
+ assert.match(report.findings[0].explanation,/no demuestra causalidad/u);
+});
+
+test("flags prior acquisition, timeline mismatch and source mismatch",()=>{
+ const prior=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[{...acquired,chronologyOrder:5}]});
+ assert.equal(prior.findings[0].status,"acquisition-before-utterance");
+ const timeline=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[{...acquired,timelineId:"alternate"}]});
+ assert.equal(timeline.findings[0].status,"timeline-mismatch");
+ const source=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[{...acquired,sourceId:"carla"}]});
+ assert.equal(source.findings[0].status,"source-mismatch");
+});
+
+test("keeps missing and multiple acquisition candidates unresolved",()=>{
+ const missing=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[]});
+ assert.equal(missing.findings[0].status,"no-matching-acquisition");
+ const multiple=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[acquired,{...acquired,eventId:"knowledge-2",chronologyOrder:30}]});
+ assert.equal(multiple.findings[0].status,"multiple-acquisition-candidates");
+});
+
+test("rejects evidence not matching the exact snapshot",()=>{
+ assert.throws(()=>alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[{...dialogue,evidence:{...dialogue.evidence,revision:3}}],knowledgeEvents:[acquired]}),/snapshot exacto/u);
+});

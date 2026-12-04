@@ -22,7 +22,6 @@
       "license": "CC0-1.0",
       "evidence": {
         "requiredPhrases": [
-          "CC0 1.0",
           "No Copyright",
           "Tamil Virtual Academy"
         ],
@@ -30,7 +29,10 @@
         "authorshipEvidenceUrl": "https://ta.wikisource.org/wiki/அறிஞன்",
         "reviewReference": "DATA163-TA-ARIGNAN-SOURCE-SPECIFIC-CC0-CHECK",
         "reviewDate": "2026-12-04T00:00:00Z",
-        "jurisdiction": "Worldwide-CC0"
+        "jurisdiction": "Worldwide-CC0",
+        "requiredLinks": [
+          "creativecommons.org/publicdomain/zero/1.0/legalcode"
+        ]
       },
       "notes": "The title page identifies the author, first publication date, CC0 1.0 dedication and Tamil Virtual Academy collaboration. The content subpage is linked as a component of the same title page. This entry is limited to private technical testing and does not admit the work to DATA-30."
     }

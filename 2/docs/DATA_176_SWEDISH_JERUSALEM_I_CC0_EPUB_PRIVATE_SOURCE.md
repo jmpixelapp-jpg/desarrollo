@@ -2,7 +2,7 @@
 
 **Fecha:** 4 de diciembre de 2026  
 **Idioma base objetivo:** `sv`  
-**Estado:** candidata con URL EPUB oficial verificada; prueba binaria automatizada pendiente  
+**Estado:** adquisición privada confirmada por CI DATA-163; auditoría aprobada; sin admisión a DATA-30  
 **Uso propuesto:** pruebas técnicas privadas DATA-163 exclusivamente
 
 ## 1. Identificación documental
@@ -56,3 +56,49 @@ El informe no incluye pasajes, digest SHA-256, rutas privadas ni contenido fuent
 - Lei 9.610/1998, art. 41: https://www.planalto.gov.br/ccivil_03/leis/l9610.htm
 
 **Resultado de CI:** pendiente al crear la ficha. Se actualizará con el resultado medido y sin contenido fuente.
+
+## 7. Resultado de adquisición privada y auditoría (DATA-176, 4 de diciembre de 2026)
+
+Workflow DATA-176 **success**: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47446580511. Build Área 2 y pruebas del auditor DATA-163: success; descarga oficial del EPUB, extracción y preparación, manifiesto, auditoría y limpieza del workspace privado: success.
+
+| Métrica | Resultado medido |
+|---|---:|
+| Tamaño del EPUB descargado | 537.412 bytes |
+| Documentos XHTML del spine | 20 |
+| Texto preparado UTF-8 | 428.103 bytes |
+| Puntos de código observados | 404.527 |
+| Documento del corpus de prueba | 1 completo / 0 parciales |
+| Auditoría DATA-163 | `passed` |
+| SHA-256 del EPUB y TXT | calculados y verificados en staging |
+| Advertencias de observación | 52 |
+| Omitidos | 0 |
+| Estado de cobertura del informe | `incomplete` (una muestra / un idioma) |
+
+El preparador sigue el orden del EPUB spine, conserva los límites de párrafo y los saltos semánticos, y convierte las 20 partes de lectura en un único TXT UTF-8 para la auditoría por documento. El texto, manifiesto y hashes sólo existieron en el workspace efímero; la limpieza del directorio terminó success. No se publicó el EPUB, su SHA-256, el texto ni rutas temporales.
+
+Las 52 advertencias se distribuyen en 2 límites de heurística de dirección, 2 límites de perfil de idioma, 2 límites punto/unidad frente a palabra, 2 límites de observación de escritura y 44 advertencias agrupadas de otras capas. No hay omisiones y el auditor no declaró documentos parciales. Estas señales necesitan revisión; `passed` indica que adquisición, integridad y contrato del auditor se cumplieron, no que el sueco esté aprobado semánticamente ni revisado por hablante nativo.
+
+El tag contabilizado es `sv`. El reporte mantiene `coverageStatus=incomplete`; una obra no representa todos los géneros, registros ni variantes regionales suecas. La muestra queda limitada a pruebas privadas y no se admite a DATA-30 ni a gold.
+
+## 7. Resultado de adquisición privada y auditoría (DATA-176, 4 de diciembre de 2026)
+
+Workflow DATA-176 **success**: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47446580511. Build de Área 2, suite de auditoría/guardas (10/10), descarga del EPUB oficial, preparación, manifiesto, auditoría, publicación agregada y limpieza del workspace: success.
+
+| Métrica | Resultado medido |
+|---|---:|
+| EPUB original | 537.412 bytes |
+| Documentos XHTML del spine | 20 |
+| TXT preparado | 428.103 bytes |
+| Puntos de código observados | 404.527 |
+| Documento de corpus | 1 completo / 0 parciales |
+| Auditoría DATA-163 | `passed` |
+| SHA-256 EPUB/TXT | calculados y verificados en staging |
+| Advertencias | 52 |
+| Omitidos | 0 |
+| Cobertura del informe | `incomplete` (muestra aislada) |
+
+La extracción sigue el orden del spine, conserva límites de párrafo y prepara un único TXT UTF-8. La auditoría dividió el texto en dos chunks en límites de grafema, sin omisiones. El TXT, el manifiesto y los hashes existieron sólo en el staging temporal; la limpieza terminó success. El informe público no contiene pasajes, hashes ni paths privados.
+
+Las 52 advertencias son: 2 límites heurísticos de dirección, 2 límites de perfil lingüístico, 2 límites punto/unidad frente a palabra, 2 límites de observación de escritura y 44 advertencias de otras capas. No son fallos de adquisición, pero requieren revisión. No se certifica revisión nativa ni calidad semántica gold.
+
+El tag acreditado es únicamente `sv`. No se infieren variantes regionales; la muestra no se añade a DATA-30 de producción, entrenamiento, producto ni runtime.

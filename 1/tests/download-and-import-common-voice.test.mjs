@@ -122,19 +122,26 @@ test("descarga, verifica licencia/locale y llama importador; nunca guarda clave 
   }
 });
 
-test("bloquea claves ausentes y denegaciones de acceso sin exponer secretos", async () => {
-  const options = parseOptions(["--output-root=/tmp/private", "--languages=ta"], {});
-  await assert.rejects(
-    () => downloadAndImportCommonVoice(options, {
-      catalog,
-      loadSourceRegistry: async () => ({ registry }),
-      fetchImpl: async () => { throw new Error("no debe usarse"); }
-    }),
-    /MDC_API_KEY/u
-  );
-  const live = parseOptions(["--output-root=/tmp/private", "--languages=ta"], { MDC_API_KEY: "secret" });
-  await assert.rejects(
-    () => downloadAndImportCommonVoice(live, {
+test("bloquea claves ausentes y registra denegaciones de acceso sin exponer secretos", async () => {
+  const noKeyRoot = await mkdtemp(path.join(os.tmpdir(), "mdc-no-key-"));
+  try {
+    const options = parseOptions(["--output-root=" + noKeyRoot, "--languages=ta"], {});
+    await assert.rejects(
+      () => downloadAndImportCommonVoice(options, {
+        catalog,
+        loadSourceRegistry: async () => ({ registry }),
+        fetchImpl: async () => { throw new Error("no debe usarse"); }
+      }),
+      /MDC_API_KEY/u
+    );
+  } finally {
+    await rm(noKeyRoot, { recursive: true, force: true });
+  }
+
+  const root = await mkdtemp(path.join(os.tmpdir(), "mdc-denied-"));
+  try {
+    const live = parseOptions(["--output-root=" + root, "--languages=ta"], { MDC_API_KEY: "secret-test-key" });
+    const result = await downloadAndImportCommonVoice(live, {
       catalog,
       loadSourceRegistry: async () => ({ registry }),
       fetchImpl: async (url) => {
@@ -149,7 +156,13 @@ test("bloquea claves ausentes y denegaciones de acceso sin exponer secretos", as
         }
         return mockResponse({}, 403);
       }
-    }),
-    /términos o aprobación de acceso/u
-  );
+    });
+    assert.equal(result.status, "blocked");
+    assert.match(result.languages[0].error, /términos o aprobación de acceso/u);
+    const saved = await readFile(result.reportPath, "utf8");
+    assert.equal(saved.includes("secret-test-key"), false);
+    assert.equal(saved.includes("downloadUrl"), false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });

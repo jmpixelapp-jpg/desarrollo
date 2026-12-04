@@ -262,6 +262,12 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
       lexicalTokenCount++;
     }
   }
+  if (reconstructionMismatchCount > 0) {
+    throw fail(
+      "ud-train-reconstruction-mismatch",
+      "La partición train contiene sentencias cuya reconstrucción no coincide exactamente con # text; se bloquea la generación del perfil."
+    );
+  }
   if (sentenceCount === 0 || lexicalTokenCount === 0 || counts.size === 0) {
     throw fail("ud-train-no-lexical-data", "La partición train no produjo tokens léxicos para " + source.languageBase + ".");
   }

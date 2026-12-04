@@ -29,16 +29,17 @@ La autorización comprende únicamente recursos cuya licencia y alcance puedan v
 
 La fuente activa para pruebas escritas es la API oficial de Tatoeba. El flujo:
 
-1. Envía el filtro license=CC0 1.0 en cada consulta.
+1. Envía el filtro license=CC0 1.0 y origin=original en cada consulta.
 2. Comprueba otra vez que cada resultado recibido declara exactamente CC0 1.0.
-3. Solo acepta oraciones originales; solicita showtrans=none y no descarga audio.
-4. Descarta elementos no aprobados, huérfanos, con idioma incorrecto, texto inválido, duplicados o patrones evidentes de correo, URL o teléfono.
-5. Guarda el enlace de la oración, la consulta API exacta, fecha de captura, idioma, licencia y SHA-256. No necesita guardar el nombre del colaborador para este propósito.
+3. Si la API incluye el campo base, exige que sea 0; valores mayores que cero representan traducciones y se rechazan. La consulta también exige origin=original.
+4. Solicita showtrans=none y no descarga audio.
+5. Descarta elementos no aprobados, huérfanos, con idioma incorrecto, texto inválido, duplicados o patrones evidentes de correo, URL o teléfono.
 6. Envía cada texto, en memoria, a processLanguageDocument para comprobar aceptación del documento y reconstrucción exacta del contenido.
+7. Conserva solo la URL de origen, la consulta API, fecha de captura, idioma, licencia y SHA-256 en el manifiesto; nunca persiste el texto ni necesita guardar el nombre del colaborador.
 
 Tatoeba diferencia las oraciones originales de las traducciones: la indicación CC0 no debe extrapolarse a traducciones ni a audio. Por eso esta integración no solicita ninguno de esos materiales. La licencia CC0 tampoco elimina automáticamente derechos de privacidad, imagen, publicidad u otros derechos que puedan afectar a una persona; los filtros automáticos de contacto son preventivos, no una garantía de revisión legal o humana.
 
-Referencias oficiales: https://tatoeba.org/en/terms_of_use y https://api.tatoeba.org/
+Referencias oficiales: https://tatoeba.org/en/terms_of_use, https://en.wiki.tatoeba.org/articles/show/using-the-tatoeba-corpus, https://api.tatoeba.org/ y el filtro API de oraciones originales (origin=original).
 Referencia CC0: https://creativecommons.org/publicdomain/zero/1.0/
 
 ## 4. Separación obligatoria de usos
@@ -109,7 +110,7 @@ La ruta de salida debe estar fuera de los directorios versionados. El proceso se
 
 Los resultados históricos de Tatoeba que mezclaron CC0 y CC BY no se reutilizan como corpus válido bajo esta política. En particular, el lote histórico de 115.414 registros no es una ejecución CC0 de pruebas: 49.617 registros estaban marcados CC BY 2.0 FR. Tampoco se vuelven a contar las ejecuciones temporales como datos presentes en el repositorio o en el equipo del propietario.
 
-Los datos Universal Dependencies adquiridos bajo CC BY-SA 4.0 quedan excluidos de esta campaña. Los antiguos scripts y workflows que preparan model-training-only se consideran legacy de entrenamiento, no forman parte del lanzador ni del flujo de prueba autorizado aquí. No deben ejecutarse para esta finalidad.
+Los datos Universal Dependencies adquiridos bajo CC BY-SA 4.0 quedan excluidos de esta campaña. Los antiguos scripts y workflows que preparan model-training-only se consideran legacy de entrenamiento y quedan desactivados como entradas ejecutables: se bloqueó la CLI de adquisición mixta, la preparación externa para entrenamiento, el script PowerShell antiguo, el reintento UD, el workflow de Área 2 y el workflow Windows de lanzamiento antiguo. El preflight legacy de solo lectura permanece disponible para auditoría, no para consumir ni adquirir corpus. No deben ejecutarse para esta finalidad.
 
 ## 9. Registro y cambios de política
 

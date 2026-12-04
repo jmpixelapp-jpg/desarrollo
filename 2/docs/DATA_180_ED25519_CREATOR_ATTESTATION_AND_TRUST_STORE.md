@@ -25,7 +25,7 @@ Ahora, la persistencia privada y la auditoría exigen una firma Ed25519 verifica
 - `signature.keyId`, identificador exacto de una clave pública confiada
 - `signature.valueBase64`, firma Ed25519 Base64 de 64 bytes
 
-Los siete campos de contenido se serializan en orden fijo como JSON UTF-8. La firma excluye el propio campo `signature` para evitar recursión. Cualquier alteración de la declaración invalida la firma.
+Los siete campos de declaración y un bloque `resourceBinding` se serializan en orden fijo como JSON UTF-8. El bloque vincula `resourceId`, familia, idioma/tag y SHA-256 exacto de `documents.jsonl`. La firma excluye el propio campo `signature` para evitar recursión. Cualquier alteración de la declaración, del recurso o de los bytes del JSONL invalida la firma.
 
 ## Registro local de confianza
 
@@ -52,14 +52,14 @@ El registro no incluye claves privadas. El responsable del proyecto debe incorpo
 Primero, el autor prepara `resource.json` con los campos de la declaración y conserva su clave privada fuera del repositorio y del workspace. Luego ejecuta:
 
 ```bash
-npm --prefix 2 run sign:original-intake-author -- --resource ./resource.json --private-key ./creator-ed25519-private.pem --key-id CREATOR_KEY_ID --output ./resource.signed.json
+npm --prefix 2 run sign:original-intake-author -- --resource ./resource.json --documents ./documents.jsonl --private-key ./creator-ed25519-private.pem --key-id CREATOR_KEY_ID --output ./resource.signed.json
 ```
 
 El script `2/scripts/sign-human-authorship-declaration.mjs`:
 
-1. Lee un archivo de recurso y una clave privada local Ed25519.
+1. Lee `resource.json`, los bytes exactos de `documents.jsonl` y una clave privada local Ed25519.
 2. Valida los campos de declaración y que la clave sea Ed25519.
-3. Firma la serialización canónica de los siete campos.
+3. Firma la serialización canónica de los siete campos y el binding del recurso con el SHA-256 de los bytes exactos.
 4. Escribe un archivo de salida nuevo, con permisos locales restrictivos, sin sobrescribir archivos existentes.
 5. No imprime, copia ni persiste la clave privada.
 

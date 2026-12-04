@@ -60,7 +60,7 @@ test("the integrated 30-language engine accepts bounded source-text windows for 
     assert.equal(row.counts.utf16Units, row.analyzedTextUtf16Units);
     assert.ok(row.counts.sentences >= 0);
     assert.match(row.analyzedTextSha256, /^[a-f0-9]{64}$/u);
-    assert.equal(row.analysisWindow, "bounded-prefix");
+    assert.equal(row.analysisWindow, row.analyzedTextUtf16Units <= 1800 ? "full-document" : "bounded-prefix");
     assert.equal(row.interpretationStatus, "surface-evidence-collected-semantic-resolution-pending");
   }
 });

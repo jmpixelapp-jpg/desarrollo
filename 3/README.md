@@ -18,6 +18,14 @@
 - [Contrato DTO desde Área 2](docs/CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md)
 - [Auditoría del motor existente](docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md)
 
+## Desarrollo activo: comprensión lingüística real de los 30 idiomas
+
+El objetivo práctico y prioritario es desarrollar las cinco capacidades: **(1)** comprensión morfológica y sintáctica completa, **(2)** interpretación contextual del significado, **(3)** relaciones gramaticales y semánticas, **(4)** ambigüedad, modismos, pragmática y matices culturales, y **(5)** validación lingüística independiente por hablantes competentes.
+
+No son capacidades terminadas. Ya existe una primera capa ejecutable de análisis candidato morfosintáctico/contextual en `src/multilingual-morphosyntax-candidate-analysis.ts`, con pruebas para los 120 borradores propios de los 30 idiomas y cola de revisión independiente. Sigue sin ser análisis completo; todos los datos de partida permanecen pendientes/no gold. La aceptación continúa 0/30 y 0/97.
+
+Plan rector y estado honesto: [desarrollo real de comprensión lingüística](DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md).
+
 ## Estado conocido
 
 Hay análisis descriptivo y reglas experimentales con pruebas sintéticas. Eso no acredita comprensión lingüística o narrativa completa en los 30 idiomas. COMPRENSIÓN-30 exige resultados integrados, trazables y evaluados por idioma/fenómeno.

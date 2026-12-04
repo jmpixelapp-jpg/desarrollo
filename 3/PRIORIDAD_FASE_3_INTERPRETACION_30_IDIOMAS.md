@@ -1,15 +1,29 @@
-# Carpeta 3 — Interpretación de datos originales de los 30 idiomas
+# Carpeta 3 — Desarrollo real de comprensión lingüística en los 30 idiomas
 
-Esta carpeta es responsable de la **Fase 3**. Su prioridad es interpretar datos existentes y almacenados por la Carpeta 2, no limitarse a añadir analizadores desconectados o fixtures sintéticos.
+Esta carpeta desarrolla de forma práctica y verificable las cinco capacidades obligatorias:
 
-La lista oficial y las puertas de salida están en [la prioridad maestra](../PRIORIDAD_MAESTRA_30_IDIOMAS.md).
+1. **Comprensión morfológica y sintáctica completa.**
+2. **Interpretación de significados según el contexto.**
+3. **Relaciones gramaticales y semánticas.**
+4. **Ambigüedad, expresiones idiomáticas, pragmática y matices culturales.**
+5. **Validación lingüística independiente por hablantes competentes.**
 
-## Trabajo obligatorio
-1. Leer los lotes persistidos de Carpeta 2, conservando su idioma e identificador de origen.
-2. Ejecutar procesamiento Unicode y lingüístico adecuado a cada idioma.
-3. Producir resultados persistidos y reproducibles: métricas, rasgos, hallazgos, evidencia, versión del analizador y errores.
-4. Mostrar resultados por idioma; no ocultar idiomas sin datos detrás de totales.
-5. Probar el pipeline de extremo a extremo desde el archivo original hasta el resultado interpretado.
+Estas capacidades son el trabajo prioritario activo, no una descripción de capacidades ya terminadas. El estado actual es parcial: existen analizadores de indicios y una primera ruta candidata morfosintáctica/contextual; no existe todavía comprensión completa validada en los 30 idiomas. La aceptación permanece en 0/30 idiomas y 0/97 variantes.
 
-## Criterio de cierre
-Hay resultados de interpretación ejecutados y trazables para los 30 idiomas. Un módulo compilado, un fixture de prueba o una documentación no equivalen a datos interpretados.
+## Implementación práctica actual
+
+- `src/multilingual-morphosyntax-candidate-analysis.ts`: candidatos morfológicos, anotaciones sintácticas exactas, indicios contextuales, ambigüedades y tareas para revisión nativa doble.
+- `tests/multilingual-morphosyntax-candidate-analysis.test.mjs`: pruebas del registro propio de 120 borradores, dos morfológicos y dos sintácticos por idioma.
+- Los borradores están `pending`, `not-gold` y `packageIntegration: false`; no se habilitan como conocimiento del producto.
+
+## Orden obligatorio
+
+1. Implementar morfología productiva y sintaxis contextual de cada lengua.
+2. Resolver significado, alcance y relaciones gramaticales/semánticas con evidencia.
+3. Desarrollar ambigüedad, modismos, fraseología, pragmática y variantes culturales.
+4. Ejecutar revisión por dos hablantes competentes independientes y adjudicar todo desacuerdo.
+5. Medir por idioma y fenómeno con gold reservado; abstenerse cuando falte evidencia.
+
+El plan detallado, límites, pruebas y criterios de aceptación están en [DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md](DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md).
+
+**Criterio de cierre:** no marcar una lengua como comprendida por un catálogo, scanner, paquete léxico, traducción, fixture o compilación. Se requiere calidad lingüística demostrada y validación humana independiente por variante.

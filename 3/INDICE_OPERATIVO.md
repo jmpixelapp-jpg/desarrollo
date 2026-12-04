@@ -34,6 +34,14 @@ Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../A
 - Contrato y límites: [LECTURA_CONTEXTUAL_POR_ACONTECIMIENTO_0.1.0.md](docs/LECTURA_CONTEXTUAL_POR_ACONTECIMIENTO_0.1.0.md).
 - Suite añadida; CI del commit de implementación pendiente de resultado.
 
+## Desarrollo real de comprensión lingüística — prioridad activa
+
+- Mandato: **comprensión morfológica y sintáctica completa; interpretación contextual del significado; relaciones gramaticales y semánticas; ambigüedad, modismos, pragmática y matices culturales; validación lingüística independiente por hablantes competentes.**
+- Implementación inicial: `src/multilingual-morphosyntax-candidate-analysis.ts`; evidencia/contexto por span, hipótesis sintácticas, ambigüedades y tareas de revisión doble.
+- Prueba por idioma: `tests/multilingual-morphosyntax-candidate-analysis.test.mjs` sobre los 120 borradores propios (4 por idioma; todos pending/not-gold).
+- No declarar comprensión terminada: análisis completo y revisión humana aún pendientes; aceptación 0/30 y 0/97.
+- Plan y estado: [DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md](DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md).
+
 # Índice operativo — Carpeta 3
 
 - **Transmisión de conocimiento:** `src/narrative-knowledge-transmission.ts` ahora prioriza el checkpoint previo más reciente aunque sea ambiguo; una observación ambigua posterior no puede quedar oculta por una adquisición confirmada más antigua. Regresiones añadidas; ver [bitácora de desarrollo](BITACORA_DE_DESARROLLO.md).

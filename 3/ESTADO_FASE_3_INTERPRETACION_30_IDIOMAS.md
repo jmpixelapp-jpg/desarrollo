@@ -1,3 +1,23 @@
+# Desarrollo activo — comprensión lingüística real de los 30 idiomas (4 de diciembre de 2026)
+
+**Mandato de trabajo prioritario:** desarrollar de forma práctica las cinco capacidades, no sustituirlas por cobertura de infraestructura:
+
+1. Comprensión morfológica y sintáctica completa.
+2. Interpretación de significados según el contexto.
+3. Relaciones gramaticales y semánticas.
+4. Ambigüedad, expresiones idiomáticas, pragmática y matices culturales.
+5. Validación lingüística independiente por hablantes competentes.
+
+La implementación inicial está en `src/multilingual-morphosyntax-candidate-analysis.ts`: analiza borradores morfológicos/sintácticos propios, conserva spans exactos, agrupa ambigüedades, compone indicios de negación/modalidad/conectores/verbos/diálogo/referencias y genera una cola de revisión. No es todavía una gramática completa ni un resolvedor de significado. Los modismos no tienen inventario revisado y la validación humana sigue pendiente.
+
+**Prueba de alcance:** `tests/multilingual-morphosyntax-candidate-analysis.test.mjs` cubre el registro propio de 120 borradores (2 morfológicos + 2 sintácticos por cada idioma). Todos los borradores siguen pendientes, no gold y no integrados al producto. El resultado de CI para esta tanda se registrará después de que finalice la ejecución.
+
+**Criterio de honestidad:** la aceptación se mantiene 0/30 idiomas y 0/97 variantes hasta revisión doble independiente, adjudicación y evaluación gold. No afirmar comprensión completa por contar muestras, coincidencias léxicas, compilaciones o pruebas sintéticas.
+
+Documento rector: [DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md](DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md), con estado real y backlog para las cinco capacidades.
+
+---
+
 # Actualización integrada — validación contextual y bloques estructurales (4 de diciembre de 2026)
 
 ## Desarrollo técnico en main

@@ -45,19 +45,15 @@ test("la documentación declara variante, licencia, límites y retención tempor
   assert.match(protocol, /RUNTIME-30.*no.*cerrado|No acredita integración/is);
 });
 
-test("el disparador live verifica cuatro perfiles y prohíbe persistencia pública", () => {
+test("la adquisición UD CC BY-SA queda desactivada por la autorización de pruebas solamente", () => {
   const start = workflow.indexOf("- name: One-time live UD annotated word segmentation acquisition");
   const end = workflow.indexOf("- name: One-time live Common Voice catalog metadata discovery", start);
-  assert.ok(start >= 0, "falta el paso de adquisición UD");
+  assert.ok(start >= 0, "falta el paso legacy UD que debe quedar retirado");
   assert.ok(end > start, "no se pudo delimitar el paso UD del workflow");
   const step = workflow.slice(start, end);
-  assert.ok(step.includes("[live-ud-word-segmentation]"));
-  assert.ok(step.includes("RUNNER_TEMP"));
-  assert.ok(step.includes("prepareUdWordSegmentationProfiles"));
-  assert.ok(step.includes("recomputedSha256"));
-  assert.ok(step.includes("storedInRepository: false"));
-  assert.ok(step.includes("uploadedAsArtifact: false"));
-  assert.ok(step.includes("devFilesDownloaded: false"));
-  assert.ok(step.includes("testFilesDownloaded: false"));
-  assert.ok(step.includes("result.training?.languagesTrained !== 4"));
+  assert.match(step, /if: false/u);
+  assert.match(step, /Disabled: legacy mixed-license\/training intake/u);
+  assert.ok(!step.includes("[live-ud-word-segmentation]"));
+  assert.match(protocol, /CC BY-SA 4\.0.*quedan fuera|datos Universal Dependencies.*excluidos/isu);
+  assert.match(protocol, /reintento UD.*desactivado|workflow.*Área 2.*desactivado/isu);
 });

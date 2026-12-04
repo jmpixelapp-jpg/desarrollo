@@ -38,6 +38,10 @@ const SAMPLE_BODIES = {
     "A comunidade reuniu os seus registos e descreveu com atenção as mudanças observadas ao longo do caminho. " +
     "Cada pessoa apresentou os factos, distinguiu as dúvidas das certezas e propôs uma forma responsável de continuar o trabalho. "
   ).repeat(180),
+  "it-i-canti-leopardi-1920-pd-cc0": (
+    "La memoria del viaggio rimase nei quaderni, dove ogni osservazione era registrata con precisione e cura. " +
+    "I compagni confrontarono le testimonianze, distinsero i fatti dalle ipotesi e conservarono le differenze tra le voci. "
+  ).repeat(180),
 };
 
 const SAMPLES = new Map(CATALOG.sources.map(record => {
@@ -115,7 +119,8 @@ for (const sampleId of [
   "es-tomochic-1911-pd-cc0",
   "en-leaves-grass-1855-pd-cc0",
   "fr-candide-beuchot-1829-pd-cc0",
-  "pt-memorias-posthumas-1881-pd-cc0"
+  "pt-memorias-posthumas-1881-pd-cc0",
+  "it-i-canti-leopardi-1920-pd-cc0"
 ]) {
   test("DATA-163 acquires pinned " + sampleId + " into private staging and emits aggregates only", async t => {
     const requests = installFetchFixture(t);

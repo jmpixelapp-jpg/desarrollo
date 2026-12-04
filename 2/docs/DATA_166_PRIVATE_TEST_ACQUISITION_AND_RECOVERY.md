@@ -81,3 +81,15 @@ Faltaron seis idiomas base: `zh`, `ur`, `tr`, `sv`, `fa` e `id`. Causas verifica
 Se conserva el dato histórico del workflow #47288704894 (sv timeout), pero la fila de prueba se reemplazó por `Jerusalem/Kapitel 18`, capítulo del volumen II de *Jerusalem* (1902), de Selma Lagerlöf (1858–1940). La página contiene texto sueco y declara CC BY-SA; la autora lista *Jerusalem* como obra de 1901–1902 y Litteraturbanken identifica el volumen II de 1902. El candidato supera el filtro conservador, pero no se cuenta aún: la siguiente adquisición debe comprobar pageId/revisionId, allowlist y observador real.
 
 Fuentes: [capítulo Wikisource](https://sv.wikisource.org/wiki/Jerusalem/Kapitel_18), [autor y años de las obras](https://sv.wikisource.org/wiki/F%C3%B6rfattare:Selma_Lagerl%C3%B6f), [ejemplar de 1902](https://litteraturbanken.se/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/JerusalemII/sida/III/etext).
+
+### Chino (zh) — reemplazo por fuente original de 1922
+
+Se reemplaza el candidato chino anterior (extracción HTML menor al mínimo) por `匆匆` de Zhu Ziqing. La página de Wikisource identifica al autor, la fecha de creación (28 de marzo de 1922) y la publicación original del 11 de abril de 1922 en el número 3 del suplemento literario de *Shishi Xinbao*; describe que el texto cierra con la fecha/lugar de escritura. La ficha declara dominio público y la transcripción CC BY-SA 4.0. El autor murió en 1948; publicación y edición se registran en 1922 y pasan el filtro BR/US conservador. La nueva ejecución debe confirmar pageId/revisionId, licencia API y observador real antes de contarlo.
+
+Fuentes: [texto original y atribución de publicación](https://zh.wikisource.org/zh-hans/匆匆), [ficha biográfica de Zhu Ziqing](https://zh.wikisource.org/zh-hans/Author:朱自清).
+
+### Sueco (sv) — capítulo acotado para evitar el timeout
+
+Se reemplaza la página completa de `Gösta Berlings saga` por `Jerusalem/Kapitel 18`, capítulo del volumen II de *Jerusalem* (1902) de Selma Lagerlöf (1858–1940). La página contiene texto sueco real y declara CC BY-SA; el índice de autora fecha *Jerusalem* en 1901–1902 y el ejemplar de Litteraturbanken identifica el volumen II como edición de 1902. La nueva ejecución debe confirmar pageId/revisionId, licencia API y observador real.
+
+Fuentes: [capítulo Wikisource](https://sv.wikisource.org/wiki/Jerusalem/Kapitel_18), [autor/fechas](https://sv.wikisource.org/wiki/F%C3%B6rfattare:Selma_Lagerl%C3%B6f), [edición de 1902](https://litteraturbanken.se/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/JerusalemII/sida/III/etext).

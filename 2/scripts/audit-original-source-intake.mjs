@@ -13,14 +13,14 @@ import { DEFAULT_SOURCE_CORPUS_TARGET_CATALOG, loadArea2SourceCorpusTargetCatalo
 const SCRIPT_DIRECTORY=dirname(fileURLToPath(import.meta.url));
 const DEFAULT_AREA1_ROOT=resolve(SCRIPT_DIRECTORY,"../../1");
 const DEFAULT_TARGET_CATALOG=DEFAULT_SOURCE_CORPUS_TARGET_CATALOG;
-const DEFAULT_WORKSPACE=resolve(SCRIPT_DIRECTORY,"../.private-source-intake");
+const DEFAULT_WORKSPACE=resolve(SCRIPT_DIRECTORY,"../.private-source-intake-v2");
 const LANGUAGE_CODES=Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
   "tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"
 ]);
 const FAMILIES=Object.freeze(["literary-corpus","dialogue-corpus"]);
 const WORKSPACE_ID="motor-literario/original-source-intake-workspace";
-const WORKSPACE_VERSION="0.1.0";
+const WORKSPACE_VERSION="0.2.0";
 const MAX_METADATA_BYTES=1024*1024;
 const MAX_RESOURCE_BYTES=256*1024*1024;
 

@@ -135,3 +135,6 @@ Los paquetes, transcripciones y recibos quedan privados fuera de Git. La clave, 
 ### Reutilización de Tatoeba en el lanzador Windows
 
 El lanzador `1/ENTRENAR_30_IDIOMAS.bat` permite definir `MOTOR_LITERARIO_REUSE_TATOEBA=1` para reutilizar el lote Tatoeba privado ya adquirido. El preparador comprueba resumen completo, auditoría y hashes; si falta, está incompleto o no coincide, se detiene y no trata el lote como válido. Sin esa variable, el lanzador ejecuta una adquisición nueva. Esta opción reduce descargas repetidas y no cambia la procedencia ni el alcance de licencias.
+
+
+**Límite del proveedor:** la documentación oficial de Mozilla Data Collective indica un límite predeterminado de siete descargas de datasets por organización y día, con reinicio a medianoche UTC. El descargador se detiene al primer HTTP 429, conserva el SHA-256/tamaño/ID de los paquetes ya descargados y aplaza los paquetes restantes. Después del reinicio, vuelve a ejecutarse con `--reuse-existing`: reutiliza solo archivos con recibo previo y hash coincidente, y descarga únicamente los paquetes faltantes. No se intentan eludir las cuotas del proveedor.

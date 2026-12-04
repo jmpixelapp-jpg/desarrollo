@@ -1946,6 +1946,8 @@ test("RUNTIME-30 un documento inválido no detiene los otros idiomas del lote", 
   assert.equal(result.results[1].result.status, "rejected");
   assert.equal(result.results[0].result.status, "complete");
   assert.equal(result.results[2].result.status, "complete");
+  assert.equal(result.counts.processedDocuments, 2,
+    "only complete/partial results count as processed documents");
   assert.equal(result.counts.completeDocuments, 2);
   assert.equal(result.counts.rejectedDocuments, 1);
   assert.deepEqual(result.coverage.processedBaseLanguages, ["en", "es"]);

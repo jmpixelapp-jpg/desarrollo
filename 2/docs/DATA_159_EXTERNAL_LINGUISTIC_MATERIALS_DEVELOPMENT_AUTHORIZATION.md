@@ -1,3 +1,5 @@
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR COMO AUTORIZACIÓN VIGENTE.** Esta ficha describió una autorización general de incorporación y entrenamiento de materiales externos el 4 de diciembre de 2026. La política raíz posterior mantiene la regla general reference-only y revoca ese alcance amplio. La única excepción actual para descargar y utilizar escritos como datos es la autorización limitada de [DATA-162](DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md): pruebas técnicas DATA-30 y validación posterior COMPRENSIÓN-30, con derechos por recurso verificados, trazabilidad y almacenamiento privado temporal. **No autoriza entrenamiento, perfiles derivados, producto/runtime, redistribución ni otros usos.** En caso de conflicto, prevalecen `PROJECT_PERMISSIONS.md`, `AGENTS.md` y DATA-162 para su alcance limitado.
+>
 # DATA-159 — autorización expresa para utilizar materiales lingüísticos externos en el desarrollo
 
 **Fecha de aclaración del propietario:** 4 de diciembre de 2026  

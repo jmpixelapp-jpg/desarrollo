@@ -81,9 +81,8 @@ export function buildNarrativeProjectDialogueContext(input: {
     documents: Object.freeze(reports),
     counts: Object.freeze({
       documents: reports.length,
-      speakerCandidates: reports.reduce((n, r) => n + r.items.reduce((m, item) =>
-        m + (item.speakerCandidateId ? 1 : 0), 0), 0),
-      ambiguousSpeakerCandidates: reports.reduce((n, r) => n + r.ambiguousContextCount, 0),
+      speakerCandidates: input.documents.reduce((n, d) => n + d.speakerReport.candidateCount + d.speakerReport.ambiguousCount, 0),
+      ambiguousSpeakerCandidates: input.documents.reduce((n, d) => n + d.speakerReport.ambiguousCount, 0),
       matchedPronounReferences: sum("matchedReferenceCount"),
       agreeingSpeakerReferences: sum("agreeingContextCount"),
       disagreeingSpeakerReferences: sum("disagreeingContextCount"),

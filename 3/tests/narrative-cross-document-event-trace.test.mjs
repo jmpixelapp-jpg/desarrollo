@@ -48,6 +48,6 @@ test("rejects invalid event entity IDs and cycle members",()=>{
  assert.throws(()=>run({cycleAudit:badCycle}),/Ciclo de referencias mal formado/u);
 });
 test("rejects evidence excerpts split across Unicode surrogate pairs",()=>{
- const badEvent={...storyline,events:[{...storyline.events[0],evidence:{...storyline.events[0].evidence,excerpt:"\\uDE00",end:1}}]};
+ const badEvent={...storyline,events:[{...storyline.events[0],evidence:{...storyline.events[0].evidence,excerpt:"\uDE00",end:1}}]};
  assert.throws(()=>run({storyline:badEvent}),/Evento storyline inválido/u);
 });

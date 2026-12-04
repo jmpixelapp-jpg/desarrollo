@@ -124,10 +124,10 @@ test("rechaza una muestra cuyo idioma base contradice el mapeo BCP47 del registr
  const sample=JSON.parse(input.sourceText.split("\n")[0]);
  const variant=registry.variants.find(item=>item.variantTag===sample.variantTag);
  assert.ok(variant);
- variant.baseLanguage="zz";
+ variant.baseLanguage=registry.variants.find(item=>item.baseLanguage!==variant.baseLanguage).baseLanguage;
  assert.throws(
   ()=>buildWordSegmentationReviewKit({...input,sourceRegistryText:JSON.stringify(registry)}),
-  /no cubre exactamente 30 idiomas base/u
+  /no coincide con el idioma\/variante\/tokenización declarados/u
  );
 });
 

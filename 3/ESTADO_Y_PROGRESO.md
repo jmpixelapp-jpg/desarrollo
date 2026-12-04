@@ -1799,3 +1799,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Contrato y límites: `docs/PROCEDENCIA_FUSION_CONTEXTO_PRONOMINAL.md`. CI de esta revisión pendiente.
 
 - La primera ejecución de CI (#47298148443) detectó un error de inferencia TypeScript en el mapa de continuidad; se corrigió tipando explícitamente el mapa en el commit `491cec1519fc57420919e0a1541346548bbd46ee`. La validación del commit correctivo queda pendiente de workflow.
+
+## 2026-12-04 — índice de vínculos causales por acontecimiento
+
+- `src/narrative-event-consequence-bridge.ts` ahora indexa aristas causales por evento de origen y destino, eliminando el filtrado global repetido para cada nodo.
+- Conserva separadas las aristas salientes/entrantes, correlaciones, causalidad y ambigüedad; la evidencia y validaciones previas no cambian.
+- Desempates de impactos/cadenas usan comparación ordinal estable.
+- `tests/narrative-event-consequence-bridge.test.mjs` añade grafo sintético de 1.200 acontecimientos y 1.199 vínculos, verificando aristas entrantes/salientes en extremos y nodo intermedio.
+- Diseño y complejidad: `docs/INDICE_VINCULOS_CAUSALES_POR_EVENTO.md`.
+- CI Área 3 para el commit de prueba `fda2364bafd7dcd312ee4df2332a25de1def68b1`: workflow #47298579891 en ejecución; no se declara aprobado todavía.

@@ -27,3 +27,16 @@ Cada candidato conserva punto de código, superficie literal, offsets UTF-16 abs
 Los rangos son una selección interna, no un inventario Unicode completo. Las etiquetas de familia son nombres de candidatos, no diagnósticos lingüísticos. La presencia o ausencia de vocalización no permite inferir pronunciación, corrección gramatical, idioma, variante regional ni calidad nativa. No se elevan G-DATA-30, G-EXTRACT-30 ni corpus humano/gold. No se habilita COMPRENSIÓN-30.
 
 **Siguiente brecha:** ampliar cobertura de marcas y controles por escritura mediante tablas propias versionadas; medir precisión y falsos positivos con revisión competente, sin reemplazar spans literales.
+
+## Reproducibilidad de validación
+
+Desde la raíz del repositorio, la comprobación integral se ejecuta con:
+
+```bash
+npm install --prefix 2 --no-audit --no-fund
+npm run typecheck --prefix 2
+npm run build --prefix 2
+npm test --prefix 2
+```
+
+La prueba automatizada del módulo está en tests/source-rtl-orthographic-marks.test.mjs. El resultado local aislado no sustituye estos controles del paquete ni la integración 2→3.

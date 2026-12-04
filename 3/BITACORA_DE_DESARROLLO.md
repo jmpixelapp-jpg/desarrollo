@@ -1872,3 +1872,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Criterio interpretativo:** la concordancia de un hablante candidato con los antecedentes de un pronombre es corroboración, nunca resolución confirmada. No se deduce comprensión, creencia, escucha, memoria ni transmisión de conocimiento a partir del diálogo.
 - **Pruebas:** nuevo `tests/narrative-project-dialogue-context.test.mjs` con concordancia, discrepancia y rechazo de evidencia ajena al proyecto/snapshot.
 - **Validación:** CI Área 3 #47303458498 SUCCESS sobre commit `0a3292f6668189f1c03b7d1c129ae5c2dcf3d23c`; type-check y build correctos; suite completa **2.628/2.628 pruebas aprobadas, 0 fallos**. La integración cruzada general #47303458455 se detuvo antes de llegar al Área 3 por un error de type-check preexistente en Área 1 (`src/language-evidence-candidates.ts:566`), independiente de esta implementación.
+
+
+## 2026-12-04 — puente de intervenciones de diálogo y acontecimientos de obra
+
+- **Brecha:** los turnos de diálogo anotados tenían hablante/destinatario y evidencia, mientras que la cadena narrativa tenía eventos con evidencia; faltaba una unión trazable entre ambos niveles.
+- **Implementación:** nuevo `src/narrative-event-dialogue-bridge.ts`. Vincula un turno únicamente a eventos de la misma revisión documental cuyo span contenga el span completo de la intervención. Devuelve IDs candidatos y distingue localización única, ambigua y sin vínculo.
+- **Integración:** `understandMultilingualProject` acepta opcionalmente `dialogueEvents`, devuelve `eventDialogueBridge` y expone métricas agregadas. Módulo exportado en `src/index.ts`.
+- **Seguridad interpretativa:** no se deduce causalidad, comprensión, escucha, creencia, respuesta, adquisición de conocimiento ni identidad verificada. Múltiples eventos contenedores permanecen ambiguos; turnos sin contenedor permanecen sin vincular.
+- **Pruebas añadidas:** localización ambigua en dos eventos anidados, localización única y rechazo de evidencia de otro documento/revisión.
+- **Validación:** pendiente de CI para el commit de esta fase.

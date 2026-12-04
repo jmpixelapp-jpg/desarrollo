@@ -10,7 +10,7 @@ const testsDirectory = join(projectRoot, "tests");
 // training workflows that are now retired by OWNER-COPYRIGHT-REFERENCE-ONLY.
 // Keep policy guards and all project-owned/synthetic runtime tests in the suite.
 const retiredExternalCorpusTestPattern =
-  /^(?:cc0-test-corpus|common-voice-.*|download-and-import-common-voice|external-corpus-(?:language-source-signals|quality-audit)|external-training-.*|language-corpus-.*|prepare-and-train-external-corpus-profiles|prepare-ud-word-segmentation-profiles|private-external-training-preparation|read-conllu-word-segmentation-corpus|runtime-on-external-corpus-audit|tatoeba-corpus-.*|ud-five-variant-profile-output|ud-word-segmentation-(?:catalog|private-acquisition-doc))\\.test\\.mjs$/u;
+  /^(?:cc0-test-corpus|common-voice-.*|download-and-import-common-voice|external-corpus-(?:language-source-signals|quality-audit)|external-training-.*|language-corpus-.*|prepare-and-train-external-corpus-profiles|prepare-ud-word-segmentation-profiles|private-external-training-preparation|read-conllu-word-segmentation-corpus|runtime-on-external-corpus-audit|tatoeba-corpus-.*|ud-five-variant-profile-output|ud-word-segmentation-(?:catalog|private-acquisition-doc))\.test\.mjs$/u;
 
 export function isProjectOwnedTestFile(fileName) {
   return (

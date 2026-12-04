@@ -1,0 +1,359 @@
+#!/usr/bin/env node
+/**
+ * DATA-163 — obtains one pre-reviewed, explicit PD/CC0 Wikisource work for
+ * private technical acquisition tests. It never updates DATA-30 or product data.
+ *
+ * Text bytes remain only in the private workspace; stdout contains aggregate
+ * observations and privacy-safe counts, never title, author, URLs, IDs or text.
+ */
+import { createHash } from "node:crypto";
+import { lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { auditHumanTestCorpus, DEFAULT_HUMAN_TEST_WORKSPACE } from "./audit-human-test-corpus.mjs";
+import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+const DEFAULT_CATALOG = resolve(SCRIPT_DIR, "../data/human-test-corpus/verified-source-catalog.json");
+const USER_AGENT = "MotorLiterario-DATA163-private-test-acquisition/1.0 (https://github.com/jmpixelapp-jpg/desarrollo)";
+const MIN_TEXT_CODE_POINTS = 1_000;
+const MAX_PAGE_HTML_BYTES = 12 * 1024 * 1024;
+
+function fail(message) {
+  throw new Error("DATA-163 adquisición PD/CC0: " + message);
+}
+
+function isWithin(root, candidate) {
+  const path = relative(root, candidate);
+  return path === "" || (path !== ".." && !path.startsWith(".." + sep) && !isAbsolute(path));
+}
+
+function sha256(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+function decodeHtmlEntities(value) {
+  return value
+    .replace(/&nbsp;/giu, " ")
+    .replace(/&amp;/giu, "&")
+    .replace(/&lt;/giu, "<")
+    .replace(/&gt;/giu, ">")
+    .replace(/&quot;/giu, '"')
+    .replace(/&apos;/giu, "'")
+    .replace(/&#39;/giu, "'")
+    .replace(/&#x([0-9a-f]{1,6});/giu, (_match, hex) => {
+      const point = Number.parseInt(hex, 16);
+      return point <= 0x10ffff ? String.fromCodePoint(point) : "";
+    })
+    .replace(/&#([0-9]{1,7});/gu, (_match, decimal) => {
+      const point = Number.parseInt(decimal, 10);
+      return point <= 0x10ffff ? String.fromCodePoint(point) : "";
+    });
+}
+
+/**
+ * MediaWiki action=parse returns page-content HTML, not the full site frame.
+ * Keep line boundaries and literal Unicode while dropping markup/footnotes.
+ */
+export function wikisourceHtmlToText(html) {
+  if (typeof html !== "string" || html.length === 0 || html.length > MAX_PAGE_HTML_BYTES) {
+    throw new TypeError("El contenido HTML de Wikisource está vacío o supera el límite.");
+  }
+  let text = html
+    .replace(/<!--[\s\S]*?-->/gu, " ")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/giu, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/giu, " ")
+    .replace(/<sup\b[^>]*class="[^"]*(?:reference|mw-ref)[^"]*"[^>]*>[\s\S]*?<\/sup>/giu, " ")
+    .replace(/<br\s*\/?>/giu, "\n")
+    .replace(/<\/(?:p|div|h[1-6]|li|tr|blockquote|section|article)>/giu, "\n")
+    .replace(/<hr\b[^>]*>/giu, "\n")
+    .replace(/<[^>]*>/gu, " ");
+  text = decodeHtmlEntities(text)
+    .replace(/\u00a0/gu, " ")
+    .replace(/[\t ]+/gu, " ")
+    .replace(/ *\n */gu, "\n")
+    .replace(/\n{3,}/gu, "\n\n")
+    .trim();
+  return text;
+}
+
+export function assertExplicitCc0Evidence(evidenceText, requiredPhrases) {
+  if (typeof evidenceText !== "string" || !Array.isArray(requiredPhrases) ||
+      requiredPhrases.length < 3 || requiredPhrases.some(item =>
+        typeof item !== "string" || !item.trim())) {
+    throw new TypeError("La evidencia CC0 no cumple el contrato.");
+  }
+  const normalized = evidenceText.normalize("NFC").toLocaleLowerCase("en");
+  const missing = requiredPhrases.filter(phrase =>
+    !normalized.includes(phrase.normalize("NFC").toLocaleLowerCase("en")));
+  if (missing.length > 0) {
+    throw new Error("La página de la obra no contiene todas las declaraciones CC0 requeridas.");
+  }
+  return true;
+}
+
+async function fetchParsedPage(pageTitle, domain) {
+  const endpoint = new URL("/w/api.php", "https://" + domain);
+  endpoint.search = new URLSearchParams({
+    action: "parse",
+    page: pageTitle,
+    prop: "text",
+    format: "json",
+    formatversion: "2"
+  }).toString();
+  const response = await fetch(endpoint, {
+    headers: {
+      "accept": "application/json",
+      "user-agent": USER_AGENT
+    },
+    signal: AbortSignal.timeout(30_000)
+  });
+  if (!response.ok) {
+    throw new Error("Wikisource devolvió HTTP " + response.status + " para una página de origen.");
+  }
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.byteLength === 0 || bytes.byteLength > MAX_PAGE_HTML_BYTES) {
+    throw new Error("La respuesta de Wikisource está vacía o supera el límite de seguridad.");
+  }
+  let payload;
+  try {
+    payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    throw new Error("Wikisource no devolvió JSON UTF-8 válido.");
+  }
+  if (payload?.error || !payload?.parse || typeof payload.parse.text !== "string") {
+    throw new Error("Wikisource no pudo resolver el título exacto de la obra.");
+  }
+  return Object.freeze({
+    pageId: payload.parse.pageid,
+    revisionId: payload.parse.revid,
+    title: payload.parse.title,
+    html: payload.parse.text,
+    retrievedAt: new Date().toISOString()
+  });
+}
+
+function validateSourceRecord(record) {
+  if (!record || typeof record !== "object" || Array.isArray(record) ||
+      typeof record.sampleId !== "string" || !record.sampleId.trim() ||
+      record.license !== "CC0-1.0" ||
+      record.evidence?.requiredPhrases?.length < 3 ||
+      typeof record.parentPageTitle !== "string" ||
+      typeof record.contentPageTitle !== "string" ||
+      typeof record.baseLanguage !== "string" ||
+      typeof record.languageTag !== "string") {
+    throw new TypeError("El registro de origen no es un candidato CC0 previamente revisado.");
+  }
+  const page = new URL(record.sourcePageUrl);
+  const work = new URL(record.sourceWorkUrl);
+  if (page.protocol !== "https:" || work.protocol !== "https:" ||
+      page.hostname !== work.hostname || !page.hostname.endsWith("wikisource.org")) {
+    throw new TypeError("Las páginas de origen deben pertenecer al mismo dominio HTTPS de Wikisource.");
+  }
+  return record;
+}
+
+async function createPrivateWorkspace(workspacePath) {
+  const absolute = resolve(workspacePath);
+  await mkdir(absolute, { recursive: true, mode: 0o700 });
+  const info = await lstat(absolute, { bigint: true });
+  if (info.isSymbolicLink() || !info.isDirectory()) {
+    fail("el staging debe ser un directorio real, no un enlace simbólico.");
+  }
+  const root = await realpath(absolute);
+  const entries = await readdir(root);
+  if (entries.length > 0) {
+    fail("el workspace ya contiene archivos; no se sobrescribió nada. Utiliza una ruta privada vacía.");
+  }
+  return root;
+}
+
+export async function acquireHumanPdCc0TestSample({
+  sampleId,
+  workspace = DEFAULT_HUMAN_TEST_WORKSPACE,
+  catalogPath = DEFAULT_CATALOG
+} = {}) {
+  if (typeof sampleId !== "string" || !sampleId.trim()) {
+    throw new TypeError("Debe indicarse un sampleId concreto del catálogo verificado.");
+  }
+
+  const catalogBytes = await readFile(resolve(catalogPath));
+  const catalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(catalogBytes));
+  if (catalog?.schemaVersion !== "1.0.0" ||
+      catalog?.catalogId !== "AREA2-DATA163-VERIFIED-PD-CC0-HUMAN-TEST-SOURCES" ||
+      !Array.isArray(catalog.sources)) {
+    fail("el catálogo de fuentes no cumple el esquema registrado.");
+  }
+  const record = validateSourceRecord(catalog.sources.find(item => item.sampleId === sampleId));
+  if (record.baseLanguage !== record.languageTag.split("-")[0]) {
+    fail("el tag del registro no coincide con el idioma original declarado.");
+  }
+
+  const targetCatalog = await loadArea2SourceCorpusTargetCatalog();
+  const target = targetCatalog.targets.find(item =>
+    item.baseLanguage === record.baseLanguage && item.languageTag === record.languageTag);
+  if (!target) fail("la lengua/variante no pertenece al catálogo vigente de 30/97.");
+
+  const parentDomain = new URL(record.sourcePageUrl).hostname;
+  const parent = await fetchParsedPage(record.parentPageTitle, parentDomain);
+  const licenseText = wikisourceHtmlToText(parent.html);
+  assertExplicitCc0Evidence(licenseText, record.evidence.requiredPhrases);
+
+  const child = await fetchParsedPage(record.contentPageTitle, parentDomain);
+  const text = wikisourceHtmlToText(child.html);
+  const codePoints = Array.from(text).length;
+  const languageScript = record.baseLanguage === "ta" ? /\p{Script=Tamil}/u : null;
+  if (codePoints < MIN_TEXT_CODE_POINTS) {
+    fail("la página contiene menos texto útil que el mínimo de prueba.");
+  }
+  if (languageScript && !languageScript.test(text)) {
+    fail("la página de contenido no contiene evidencia de escritura tamil.");
+  }
+  if (text.includes("CC0 1.0") && codePoints < MIN_TEXT_CODE_POINTS * 2) {
+    fail("la extracción parece haber capturado solo el aviso de licencia.");
+  }
+
+  const workspaceRoot = await createPrivateWorkspace(workspace);
+  const relativeTextPath = "texts/" + record.languageTag + "/" + record.sampleId + ".txt";
+  const absoluteTextPath = resolve(workspaceRoot, relativeTextPath);
+  if (!isWithin(workspaceRoot, absoluteTextPath)) fail("la ruta de salida sale del workspace.");
+  await mkdir(dirname(absoluteTextPath), { recursive: true, mode: 0o700 });
+  const textBytes = Buffer.from(text, "utf8");
+  const digest = sha256(textBytes);
+  await writeFile(absoluteTextPath, textBytes, { flag: "wx", mode: 0o600 });
+
+  const manifest = {
+    schemaVersion: "1.0.0",
+    corpusId: "AREA2-HUMAN-PD-CC0-TEST-CORPUS",
+    purpose: "internal-tests-only",
+    rightsScope: "per-work-edition-transcription-and-jurisdiction",
+    usage: {
+      testOnly: true,
+      product: false,
+      training: false,
+      gold: false,
+      redistribution: false
+    },
+    resources: [{
+      documentId: "DATA163-" + record.sampleId.toUpperCase(),
+      sourceWorkId: record.sampleId.toUpperCase(),
+      author: record.author,
+      title: record.title,
+      sourceProvider: record.provider,
+      baseLanguage: record.baseLanguage,
+      languageTag: record.languageTag,
+      originalLanguageTag: record.originalLanguageTag,
+      family: record.family,
+      publicationYear: record.publicationYear,
+      authorDeathYear: record.authorDeathYear,
+      sourcePageUrl: record.sourcePageUrl,
+      sourceWorkUrl: record.sourceWorkUrl,
+      authorshipEvidenceUrl: record.authorshipEvidenceUrl,
+      rights: {
+        status: "approved",
+        workBasis: "CC0-1.0",
+        editionBasis: "CC0-1.0",
+        transcriptionBasis: "CC0-1.0",
+        workStatus: "approved",
+        editionStatus: "approved",
+        transcriptionStatus: "approved",
+        reviewerReference: record.evidence.reviewReference,
+        jurisdictionCode: record.evidence.jurisdiction,
+        legalBasis: record.notes,
+        evidenceUrl: record.evidence.evidenceUrl,
+        reviewedAt: record.evidence.reviewDate
+      },
+      authorship: {
+        status: "human-authored",
+        evidenceUrl: record.authorshipEvidenceUrl
+      },
+      usage: {
+        testOnly: true,
+        product: false,
+        training: false,
+        gold: false,
+        redistribution: false
+      },
+      retrieval: {
+        retrievedAt: new Date().toISOString(),
+        relativePath: relativeTextPath,
+        byteLength: textBytes.byteLength,
+        sha256: digest
+      },
+      acquisitionTrace: {
+        providerPageId: parent.pageId,
+        providerRevisionId: parent.revisionId,
+        contentPageId: child.pageId,
+        contentRevisionId: child.revisionId,
+        retrievedAt: child.retrievedAt,
+        extraction: "MediaWiki-action-parse-html-to-UTF8-text-v1",
+        licenseEvidencePhrases: record.evidence.requiredPhrases
+      }
+    }]
+  };
+  await writeFile(resolve(workspaceRoot, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", {
+    flag: "wx",
+    mode: 0o600
+  });
+
+  const report = await auditHumanTestCorpus({ workspace: workspaceRoot });
+  return Object.freeze({
+    sampleId: record.sampleId,
+    workspace: workspaceRoot,
+    retrievedPageCount: 2,
+    observedCodePoints: codePoints,
+    sourceBytes: textBytes.byteLength,
+    sha256Verified: true,
+    rightsEvidenceMatched: true,
+    report
+  });
+}
+
+function parseArguments(argv) {
+  const args = { sampleId: null, workspace: DEFAULT_HUMAN_TEST_WORKSPACE, catalogPath: DEFAULT_CATALOG, help: false };
+  for (let index = 0; index < argv.length; index += 1) {
+    const flag = argv[index];
+    if (flag === "--help" || flag === "-h") { args.help = true; continue; }
+    const value = argv[index + 1];
+    if (typeof value !== "string" || !value.trim() || value.startsWith("--")) {
+      throw new Error("Falta el valor de " + flag + ".");
+    }
+    if (flag === "--sample") args.sampleId = value;
+    else if (flag === "--workspace") args.workspace = resolve(value);
+    else if (flag === "--catalog") args.catalogPath = resolve(value);
+    else throw new Error("Opción no reconocida: " + flag + ".");
+    index += 1;
+  }
+  return args;
+}
+
+export async function main(argv = process.argv.slice(2)) {
+  const args = parseArguments(argv);
+  if (args.help) {
+    process.stdout.write(
+      "DATA-163 — adquiere una obra PD/CC0 previamente revisada para pruebas privadas.\\n" +
+      "npm --prefix 2 run acquire:human-test-sample -- --sample ta-arignan-cc0 [--workspace PATH]\\n" +
+      "El texto se guarda solo en el workspace privado; stdout contiene métricas agregadas.\\n"
+    );
+    return 0;
+  }
+  if (!args.sampleId) throw new Error("--sample es obligatorio.");
+  const result = await acquireHumanPdCc0TestSample(args);
+  process.stdout.write(JSON.stringify({
+    sampleId: result.sampleId,
+    retrievedPageCount: result.retrievedPageCount,
+    observedCodePoints: result.observedCodePoints,
+    sourceBytes: result.sourceBytes,
+    sha256Verified: result.sha256Verified,
+    rightsEvidenceMatched: result.rightsEvidenceMatched,
+    report: result.report
+  }, null, 2) + "\\n");
+  return 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().then(code => { process.exitCode = code; }).catch(error => {
+    process.stderr.write((error instanceof Error ? error.message : "Error desconocido.") + "\\n");
+    process.exitCode = 1;
+  });
+}

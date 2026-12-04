@@ -410,3 +410,14 @@ test("DATA-166 pins the Indonesian Student Hidjo serial and 1919 book edition", 
   assert.equal(row.authorDeathYear, 1932);
   assert.equal(row.workEvidenceUrl, "https://ensiklopedia.kemendikdasmen.go.id/sastra/artikel/Student_Hidjo");
 });
+
+test("DATA-166 publishes only safe per-language outcomes and caps both HTTP endpoint timeouts", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { dirname, resolve } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const script = await readFile(resolve(dirname(fileURLToPath(import.meta.url)), "../scripts/prepare-wikisource-test-corpus.mjs"), "utf8");
+  assert.equal((script.match(/AbortSignal\.timeout\(20_000\)/gu) ?? []).length, 2);
+  assert.match(script, /DATA-166_OUTCOME/u);
+  assert.match(script, /JSON\.stringify\(outcomes\.at\(-1\)\)/u);
+  assert.doesNotMatch(script, /console\.log\(.*\btext\b.*\)/u);
+});

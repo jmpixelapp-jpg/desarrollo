@@ -1,3 +1,22 @@
+## DATA-173 — cuatro bases adicionales en cola privada (4 de diciembre de 2026)
+
+**Rama:** `data163-multiscript-bn-pl-20261204` · **PR:** #343 abierta y no integrada.
+
+- Se amplía el catálogo privado fijado al mismo commit upstream con pt (`A Escrava Isaura`, 1875), it (`Le avventure di Pinocchio`, edición Bemporad 1902), cs (`Babička`, séptima impresión 1924) y uk (`Кобзарь`, primera edición 1840).
+- La revisión individual separa obra/edición/transcripción y comprueba el plazo de derechos BR: Bernardo Guimarães falleció en 1884 (plazo hasta 1954); Carlo Collodi en 1890 (hasta 1960); Božena Němcová en 1862 (hasta 1932); Taras Shevchenko en 1861 (hasta 1931). Evidencias y caveats editoriales en [DATA-173](docs/DATA_173_FOUR_MORE_PD_CC0_LANGUAGES.md).
+- Las cuatro muestras están **registradas, pero no aún adquiridas**. El workflow privado se amplía con workspaces separados, informes agregados y limpieza. Fixtures sintéticos sin textos externos.
+- Alcance empírico objetivo tras el workflow: 10/30 bases (ta, es, en, fr, bn, pl, pt, it, cs, uk). Cobertura de tags 10/97. La muestra uk contiene poesía y no equivale a prosa narrativa o diálogo.
+- No se mueven textos externos a DATA-30, entrenamiento, producto, runtime, gold ni distribución; gates sin efecto.
+
+### Próximos pasos
+
+1. Build y suite DATA-163; adquisición privada de pt/it/cs/uk y auditoría de cada informe.
+2. Revisar `languageFit` y warnings de las 10 muestras; priorizar estados `mixed`, sin borrar caracteres ni corregir automáticamente.
+3. Buscar nuevas fuentes en idiomas base restantes, priorizando ediciones facsimilares pre-1929; encontrar opciones separadas para id/ro/da.
+4. Medir prosa, poesía y diálogo por separado. No declarar representatividad narrativa por una colección poética.
+
+---
+
 ## DATA-172 — cola bibliográfica de fuentes para bases restantes (4 de diciembre de 2026)
 
 - Inspeccionado el manifiesto externo fijado: 144 recursos/53 códigos de locale; no contiene muestras para `id`, `ro` ni `da`.

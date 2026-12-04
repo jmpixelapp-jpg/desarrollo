@@ -148,6 +148,19 @@ test("requires two distinct gold reviewers and adjudication", () => {
   assert.ok(spanish.rejectedRecords[0].reasons.includes("gold-review-not-adjudicated"));
 });
 
+test("rejects invalid or duplicate gold reviewer references even when two valid references are present", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { goldReviewerReferences: ["reviewer-a", "reviewer-b", ""] }),
+      record("pt", 1, { goldReviewerReferences: ["reviewer-a", "reviewer-a", "reviewer-b"] })
+    ]
+  });
+  for (const languageCode of ["es", "pt"]) {
+    const language = report.languages.find(item => item.language === languageCode);
+    assert.ok(language.rejectedRecords[0].reasons.includes("two-independent-gold-reviewers-required"), languageCode);
+  }
+});
+
 test("rejects invalid hashes, absent snapshots and unverified extraction digests", () => {
   const report = assessMultilingualCorpusReadiness({
     records: [record("zh", 0, {

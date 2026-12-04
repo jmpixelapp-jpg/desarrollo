@@ -1714,3 +1714,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Regresiones:** se añadieron pruebas para ambos órdenes temporales y para verificar que no se cuenta como adquisición confirmada una observación ambigua más reciente.
 - **Límites:** el módulo sigue comparando anotaciones explícitas con evidencia exacta; no interpreta diálogo, no infiere estados mentales y no acredita comprensión humana ni cobertura lingüística.
 - **CI:** el workflow de Área 3 y la integración 2→3 se encuentran en ejecución para el commit de pruebas; no declarar validación hasta que terminen.
+
+
+## 2026-12-04 — optimización de agrupación de coherencia global
+
+- **Archivo:** `src/narrative-global-coherence-audit.ts`.
+- **Problema:** cada componente conectado volvía a recorrer la lista completa de vínculos para calcular sus relaciones; con muchos componentes pequeños, el coste crecía como `O(C × E)`.
+- **Cambio:** los componentes se indexan una vez y cada vínculo validado se asigna a su componente en una sola pasada. La salida conserva el orden estable y los mismos conteos de relaciones.
+- **Regresión:** 1.500 componentes desconectados (3.000 observaciones y 1.500 vínculos) verifican agrupación y conteos.
+- **Límites:** solo se agrupan observaciones y relaciones explícitas con evidencia exacta; no se infiere coherencia desde el manuscrito. La suite CI de este commit debe confirmar el cambio.

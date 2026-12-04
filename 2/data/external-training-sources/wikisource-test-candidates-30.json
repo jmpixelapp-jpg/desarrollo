@@ -272,8 +272,16 @@
     {
       "baseLanguage": "id",
       "languageTag": "id",
-      "status": "pending-source-verification",
-      "reason": "Azab dan Sengsara is bibliographically dated 1920/1921 and the author died in 1940/1941, but the current Wikisumber transcription is not yet tied to a verified exact historic edition. Keep blocked pending a source-edition match."
+      "status": "candidate",
+      "sourceEdition": "id",
+      "pageTitle": "Student Hidjo",
+      "title": "Student Hidjo — edición en libro de 1919",
+      "author": "Marco Kartodikromo",
+      "authorDeathYear": 1932,
+      "firstPublicationYear": 1918,
+      "sourceEditionYear": 1919,
+      "authorEvidenceUrl": "https://id.wikisource.org/wiki/Pengarang:Marco_Kartodikromo",
+      "workEvidenceUrl": "https://ensiklopedia.kemendikdasmen.go.id/sastra/artikel/Student_Hidjo"
     },
     {
       "baseLanguage": "vi",

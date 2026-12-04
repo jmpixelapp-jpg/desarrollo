@@ -1,3 +1,11 @@
+## 2026-12-04 — distinguir preguntas ambiguas de preguntas ausentes
+
+- El auditor de diálogo conserva ahora un índice separado de intervenciones ambiguas, sin incorporarlas al índice de atribuciones seguras.
+- Cuando una respuesta enlaza explícitamente una pregunta ambigua del mismo documento y línea temporal, informa `answer-linked-question-ambiguous` y conserva evidencia de ambos extremos; ya no la confunde con una pregunta ausente.
+- Los enlaces a preguntas no incluidas en el lote continúan con su estado previo. No se adivina la pregunta ni se valida el intercambio ambiguo.
+- Prueba de regresión añadida para distinguir ambos escenarios y comprobar la evidencia de la pregunta ambigua.
+- Sin corpus externo, dependencias nuevas ni cambios fuera de `3/`. CI pendiente.
+
 ## 2026-12-04 — CI aprobada: integración de intercambios pregunta-respuesta
 
 - Área 3 CI #47444657426 terminó `success` sobre el commit `002b1b9377f553205df4098d1982b49a58a7fbb6`.

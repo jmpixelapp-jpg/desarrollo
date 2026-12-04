@@ -128,6 +128,29 @@ test("importa solo train.tsv del TAR.GZ y no conserva audio, speaker, rutas ni d
   assert.equal(trainingManifest.totalRecords, 1);
   assert.equal(trainingManifest.fileCount, 1);
   assert.equal(trainingManifest.recordsBySource["mozilla-common-voice"], 1);
+  assert.equal(
+    trainingManifest.audits.find(item => item.source === "mozilla-common-voice").status,
+    "pass-with-coverage-gaps"
+  );
+
+  const { prepareExternalTrainingManifest } = await import("../scripts/prepare-external-training-manifest.mjs");
+  const trainingManifest = await prepareExternalTrainingManifest({
+    tatoebaDirectory: path.join(root, "empty-tatoeba"),
+    commonVoiceDirectory: outputDirectory,
+    outputDirectory: path.join(root, "private-training-manifests"),
+    createdAt: CAPTURED_AT,
+    write: false
+  }, {
+    auditTatoeba: async () => ({
+      status: "no-corpus-found",
+      totalRecords: 0,
+      issueCount: 0
+    })
+  });
+  assert.equal(trainingManifest.status, "ready-with-coverage-gaps");
+  assert.equal(trainingManifest.totalRecords, 1);
+  assert.equal(trainingManifest.fileCount, 1);
+  assert.equal(trainingManifest.recordsBySource["mozilla-common-voice"], 1);
   assert.equal(trainingManifest.audits.find(item => item.source === "mozilla-common-voice").status,
     "pass-with-coverage-gaps");
   assert.ok(outputDirectory.includes(path.join("data", "external-corpus", "acquired")) ||

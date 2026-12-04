@@ -546,3 +546,6 @@ La referencia operativa es [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOMA
 
 
 **Recepción de revisión de morfología y sintaxis:** se incorporó un kit para 120 borradores base (30 idiomas) y 134 regionales (67 variantes), con 1.284 espacios distribuidos en revisión nativa, especialización regional y derechos. Los hashes se fijan por archivo y por fila; las correcciones no alteran las fuentes ni activan paquetes. Guía: [MORPHOLOGY_SYNTAX_REVIEW_INTAKE.md](docs/MORPHOLOGY_SYNTAX_REVIEW_INTAKE.md). Comandos: `npm run create:morphology-syntax-review-kit --prefix 1`, `npm run audit:morphology-syntax-reviews --prefix 1` y `npm run verify:morphology-syntax-review-intake --prefix 1`.
+
+
+**Puntuación en variantes adicionales:** se añadió recepción independiente para 372 muestras de 62 variantes regionales y 30 muestras tradicionales chinas de cinco tags Hant. Son 402 muestras y 2.412 espacios de revisión en carriles nativo, variante y derechos. El inventario advierte que las líneas base compartidas no prueban diferencias regionales; las muestras Hant son independientes de Hans. Guía: [PUNCTUATION_VARIANT_REVIEW_INTAKE.md](docs/PUNCTUATION_VARIANT_REVIEW_INTAKE.md). Comandos: `npm run create:punctuation-variant-review-kit --prefix 1`, `npm run audit:punctuation-variant-reviews --prefix 1` y `npm run verify:punctuation-variant-review-intake --prefix 1`.

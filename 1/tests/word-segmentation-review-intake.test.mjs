@@ -36,6 +36,46 @@ test("sin respuestas reales todas las muestras esperan dos revisores y gold sigu
  assert.equal(report.approvedGoldCount,0);
 });
 
+test("publica cobertura independiente por 30 idiomas y 97 variantes sin inventar avances",async()=>{
+ const report=auditWordSegmentationReviews(await source());
+ assert.equal(report.coverageByLanguage.length,30);
+ assert.equal(report.coverageByVariant.length,97);
+ assert.ok(report.coverageByLanguage.every(item=>
+  item.sampleCount>0&&item.reviewSlotsRequired===item.sampleCount*2&&
+  item.reviewSlotsFilled===0&&item.reviewSlotsRemaining===item.reviewSlotsRequired&&
+  item.reviewCoverageStatus==="not-started"&&item.approvedGoldCount===0
+ ));
+ assert.ok(report.coverageByVariant.every(item=>
+  item.sampleCount===2&&item.reviewSlotsRequired===4&&item.reviewSlotsFilled===0&&
+  item.reviewSlotsRemaining===4&&item.awaitingTwoIndependentReviews===2&&
+  item.reviewCoverageStatus==="not-started"&&item.approvedGoldCount===0
+ ));
+ assert.deepEqual(report.coverageByVariant.map(x=>x.variantTag),
+  [...report.coverageByVariant.map(x=>x.variantTag)].sort());
+});
+
+test("la cobertura por variante distingue dos revisiones recibidas de una muestra aún pendiente",async()=>{
+ const input=await source(),kit=buildWordSegmentationReviewKit(input),sample=kit.samples.get("en-word-001");
+ const report=auditWordSegmentationReviews({
+  ...input,
+  reviewsText:toJsonl([review(sample,"reviewer:one"),review(sample,"reviewer:two")])
+ });
+ const variant=report.coverageByVariant.find(x=>x.variantTag===sample.variantTag);
+ const language=report.coverageByLanguage.find(x=>x.languageCode===sample.languageCode);
+ assert.equal(variant.sampleCount,2);
+ assert.equal(variant.reviewSlotsRequired,4);
+ assert.equal(variant.reviewSlotsFilled,2);
+ assert.equal(variant.reviewSlotsRemaining,2);
+ assert.equal(variant.independentlyReviewedSampleCount,1);
+ assert.equal(variant.consensusCount,1);
+ assert.equal(variant.awaitingTwoIndependentReviews,1);
+ assert.equal(variant.reviewCoverageStatus,"in-progress");
+ assert.equal(variant.approvedGoldCount,0);
+ assert.ok(language.reviewSlotsFilled>=2);
+ assert.equal(report.approvedGoldCount,0);
+});
+
+
 test("el consenso de dos revisores queda pendiente de aceptación del proyecto",async()=>{
  const input=await source(),kit=buildWordSegmentationReviewKit(input),sample=kit.samples.get("en-word-001");
  const result=auditWordSegmentationReviews({...input,reviewsText:toJsonl([review(sample,"reviewer:one"),review(sample,"reviewer:two")])});

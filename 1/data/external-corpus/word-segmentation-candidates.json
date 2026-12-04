@@ -1,6 +1,6 @@
 {
   "schemaVersion": "ud-word-segmentation-source-catalog/1.0.0",
-  "catalogId": "UD-WORD-SEGMENTATION-CANDIDATES-4",
+  "catalogId": "UD-WORD-SEGMENTATION-CANDIDATES-5",
   "purpose": "external-training-only",
   "authorization": {
     "projectOwnerAuthorizedExternalTraining": true,
@@ -42,6 +42,29 @@
         "The checked treebank page and sample contain Traditional Chinese; do not silently relabel it as Simplified Chinese.",
         "The corpus is a wiki genre source and its word units follow the treebank annotation convention.",
         "The CC BY-SA license and rights in underlying source text require separate review before distributing a derived model."
+      ]
+    },
+    {
+      "sourceId": "ud-zh-gsdsimp",
+      "name": "Universal Dependencies Chinese GSDSimp",
+      "languageBase": "zh",
+      "variantTag": "zh-Hans",
+      "script": "Hani",
+      "repository": "UniversalDependencies/UD_Chinese-GSDSimp",
+      "repositoryUrl": "https://github.com/UniversalDependencies/UD_Chinese-GSDSimp",
+      "treebankPageUrl": "https://universaldependencies.org/treebanks/zh_gsdsimp/",
+      "repositoryCommit": "b79a1c2f7ba7f9b264808d91c6886a67b7f847a3",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseFilePath": "LICENSE.txt",
+      "trainFile": "zh_gsdsimp-ud-train.conllu",
+      "devFile": "zh_gsdsimp-ud-dev.conllu",
+      "testFile": "zh_gsdsimp-ud-test.conllu",
+      "tokenizationProfile": "CoNLL-U word boundaries for Simplified Chinese, converted from Traditional Chinese GSD with OpenCC and manually corrected",
+      "knownLimitations": [
+        "This is a Simplified Chinese conversion of the Traditional Chinese GSD treebank, not an independent source corpus; keep zh-Hans and zh-Hant profiles separate and do not count them as independent evidence.",
+        "The source is wiki genre and treebank tokenization conventions; it is not a literary-domain gold set.",
+        "The annotation license is CC BY-SA 4.0; underlying source-text rights must be reviewed separately before distributing any derived model."
       ]
     },
     {

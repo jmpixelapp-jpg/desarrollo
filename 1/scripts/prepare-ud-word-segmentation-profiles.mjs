@@ -61,7 +61,7 @@ export function parseUdWordProfileOptions(args) {
 async function loadCatalog(catalogPath) {
   const raw = JSON.parse(await readFile(catalogPath, "utf8"));
   if (raw?.schemaVersion !== "ud-word-segmentation-source-catalog/1.0.0" ||
-      raw?.catalogId !== "UD-WORD-SEGMENTATION-CANDIDATES-4" ||
+      raw?.catalogId !== "UD-WORD-SEGMENTATION-CANDIDATES-5" ||
       raw?.purpose !== "external-training-only" ||
       raw?.policy?.trainingPartition !== "train" ||
       raw?.policy?.developmentPartition !== "dev" ||
@@ -71,15 +71,18 @@ async function loadCatalog(catalogPath) {
       raw?.policy?.externalRowsMayBeMergedIntoOwnLanguagePackages !== false ||
       raw?.policy?.attributionRequired !== true ||
       raw?.policy?.shareAlikeRequired !== true ||
-      !Array.isArray(raw.sources) || raw.sources.length !== 4) {
+      !Array.isArray(raw.sources) || raw.sources.length !== 5) {
     throw fail("invalid-source-catalog", "El catálogo de word segmentation no cumple la política de entrenamiento.");
   }
-  const languages = new Set();
+  const variants = new Set();
   const ids = new Set();
+  const allowedVariants = ["zh-Hant", "zh-Hans", "ja-JP", "vi-VN", "th-TH"];
+  const expectedBaseByVariant = { "zh-Hant": "zh", "zh-Hans": "zh", "ja-JP": "ja", "vi-VN": "vi", "th-TH": "th" };
   for (const source of raw.sources) {
     if (!source || typeof source.sourceId !== "string" || ids.has(source.sourceId) ||
-        !["zh", "ja", "vi", "th"].includes(source.languageBase) ||
-        languages.has(source.languageBase) ||
+        !allowedVariants.includes(source.variantTag) ||
+        source.languageBase !== expectedBaseByVariant[source.variantTag] ||
+        variants.has(source.variantTag) ||
         source.license !== "CC BY-SA 4.0" ||
         source.licenseUrl !== "https://creativecommons.org/licenses/by-sa/4.0/" ||
         typeof source.repository !== "string" ||
@@ -92,7 +95,7 @@ async function loadCatalog(catalogPath) {
       throw fail("invalid-source-entry", "Una fuente UD tiene metadatos, licencia, commit o partición inválidos.");
     }
     ids.add(source.sourceId);
-    languages.add(source.languageBase);
+    variants.add(source.variantTag);
   }
   return raw;
 }
@@ -316,7 +319,8 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
   };
   const canonicalProfile = JSON.stringify(profile);
   const profileSha256 = sha256(canonicalProfile);
-  const outputFile = "ud-word-segmentation-profile-" + source.languageBase + ".json";
+  const variantSlug = source.variantTag.toLowerCase().replace(/[^a-z0-9]+/gu, "-");
+  const outputFile = "ud-word-segmentation-profile-" + variantSlug + ".json";
   const outputPath = path.join(outputDirectory, outputFile);
   await writePrivateNewFile(outputPath, Buffer.from(JSON.stringify({
     ...profile,
@@ -376,7 +380,7 @@ export async function trainUdWordSegmentationProfiles(options) {
     schemaVersion: "ud-word-segmentation-profile-training-summary/1.0.0",
     status: "prepared-private-profiles",
     sourceCount: summaries.length,
-    languagesTrained: summaries.length,
+    languagesTrained: new Set(summaries.map(item => item.languageBase)).size,
     totalSentences: summaries.reduce((sum, item) => sum + item.sentenceCount, 0),
     totalLexicalTokens: summaries.reduce((sum, item) => sum + item.lexicalTokenCount, 0),
     totalUniqueTokenHashes: summaries.reduce((sum, item) => sum + item.uniqueTokenCount, 0),
@@ -392,7 +396,7 @@ export async function prepareUdWordSegmentationProfiles(options, dependencies = 
   const acquisition = await acquireUdWordSegmentationTrainSources(options, dependencies);
   const training = await trainUdWordSegmentationProfiles(options);
   return Object.freeze({
-    status: training.languagesTrained === 4 ? "prepared-and-trained" : "partial",
+    status: training.sourceCount === 5 && training.languagesTrained === 4 ? "prepared-and-trained" : "partial",
     acquisition,
     training
   });

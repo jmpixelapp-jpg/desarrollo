@@ -430,7 +430,7 @@ jobs:
           }
           NODE
 
-      - name: One-time live UD annotated word segmentation acquisition and private profile training (zh ja vi th)
+      - name: One-time live UD annotated word segmentation acquisition and private profile training (zh-Hant zh-Hans ja-JP vi-VN th-TH)
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-ud-word-segmentation]')
         run: |
           node --input-type=module <<'NODE'
@@ -439,7 +439,7 @@ jobs:
           import { createHash } from "node:crypto";
           import { prepareUdWordSegmentationProfiles } from "./1/scripts/prepare-ud-word-segmentation-profiles.mjs";
 
-          const root = path.join(process.env.RUNNER_TEMP, "ud-word-segmentation-four-languages");
+          const root = path.join(process.env.RUNNER_TEMP, "ud-word-segmentation-five-variants");
           const inputDirectory = path.join(root, "source");
           const outputDirectory = path.join(root, "private-profiles");
           const catalogPath = path.resolve("1/data/external-corpus/word-segmentation-candidates.json");
@@ -507,7 +507,8 @@ jobs:
 
           if (result.status !== "prepared-and-trained" ||
               result.training?.languagesTrained !== 4 ||
-              result.training?.profiles?.length !== 4 ||
+              result.training?.sourceCount !== 5 ||
+              result.training?.profiles?.length !== 5 ||
               result.training?.rawTokenFormsStored !== false ||
               result.training?.rawSentenceTextStored !== false ||
               result.training?.publicDistributionApproved !== false ||

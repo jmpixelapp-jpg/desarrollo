@@ -28,6 +28,15 @@ const fixtures = new Map([
     token(4, "。"),
     ""
   ].join("\n")],
+  ["zh_gsdsimp-ud-train.conllu", [
+    "# sent_id = zh-hans-1",
+    "# text = 我喜欢书。",
+    token(1, "我", "SpaceAfter=No"),
+    token(2, "喜欢", "SpaceAfter=No"),
+    token(3, "书", "SpaceAfter=No"),
+    token(4, "。"),
+    ""
+  ].join("\n")],
   ["ja_gsd-ud-train.conllu", [
     "# sent_id = ja-1",
     "# text = 猫が窓辺にいる。",
@@ -85,7 +94,7 @@ function mockFetch(calls) {
   };
 }
 
-test("descarga solo train y prepara cuatro perfiles privados con hashes de tokens", async t => {
+test("descarga solo train y prepara cinco perfiles privados con hashes de tokens", async t => {
   const fixture = await makeFixture();
   t.after(() => rm(fixture.root, { recursive: true, force: true }));
   const calls = [];
@@ -99,14 +108,20 @@ test("descarga solo train y prepara cuatro perfiles privados con hashes de token
 
   assert.equal(result.status, "prepared-and-trained");
   assert.equal(result.acquisition.status, "acquired");
-  assert.equal(result.acquisition.sourceCount, 4);
+  assert.equal(result.acquisition.sourceCount, 5);
   assert.equal(result.training.status, "prepared-private-profiles");
   assert.equal(result.training.languagesTrained, 4);
+  assert.equal(result.training.profiles.length, 5);
+  assert.equal(new Set(result.training.profiles.map(profile => profile.outputFile)).size, 5);
+  assert.deepEqual(
+    result.training.profiles.map(profile => profile.variantTag).sort(),
+    ["ja-JP", "th-TH", "vi-VN", "zh-Hans", "zh-Hant"]
+  );
   assert.equal(result.training.rawTokenFormsStored, false);
   assert.equal(result.training.rawSentenceTextStored, false);
   assert.equal(result.training.publicDistributionApproved, false);
   assert.equal(result.training.runtimeIntegrationComplete, false);
-  assert.equal(calls.length, 4);
+  assert.equal(calls.length, 5);
   assert.ok(calls.every(url => /-train\.conllu$/u.test(url)));
   assert.ok(calls.every(url => !/-dev\.conllu$|-test\.conllu$/u.test(url)));
 

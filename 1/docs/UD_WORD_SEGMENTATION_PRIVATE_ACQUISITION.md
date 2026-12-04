@@ -10,7 +10,8 @@ El catálogo ejecutable es `data/external-corpus/word-segmentation-candidates.js
 
 | Base | Variante cubierta | Treebank | Alcance |
 |---|---|---|---|
-| `zh` | `zh-Hant` | Chinese GSD | Chino tradicional; no representa automáticamente `zh-Hans` |
+| `zh` | `zh-Hant` | Chinese GSD | Chino tradicional |
+| `zh` | `zh-Hans` | Chinese GSDSimp | Chino simplificado; conversión del GSD tradicional, no corpus independiente |
 | `ja` | `ja-JP` | Japanese GSD | Convención de segmentación propia del treebank |
 | `vi` | `vi-VN` | Vietnamese VTB | Conserva tokens léxicos que pueden contener espacios internos |
 | `th` | `th-TH` | Thai TUD | Límites procedentes de anotaciones, no de espacios |
@@ -45,10 +46,16 @@ El workflow `.github/workflows/area-1-runtime-and-corpus.yml` ejecuta `prepareUd
 
 ## Criterio para informar el resultado
 
-La adquisición solo se considerará ejecutada cuando el workflow termine en `success` y reporte cuatro perfiles con hashes verificados, reconstrucción exacta en todos los registros `train`, cero texto literal retenido y cero artefactos subidos. Un fallo o una ejecución cancelada no cuenta como adquisición.
+La adquisición solo se considerará ejecutada cuando el workflow termine en `success` y reporte cinco perfiles con hashes verificados, reconstrucción exacta en todos los registros `train`, cero texto literal retenido y cero artefactos subidos. Un fallo o una ejecución cancelada no cuenta como adquisición.
 
-Incluso con éxito, el resultado solo acredita adquisición y preparación de perfiles estadísticos privados para cuatro variantes. **No** acredita integración en `processLanguageDocument`, segmentación gold, cobertura de las 30 variantes, paridad entre Node/browser/Android WebView/Electron, aprobación de hablantes nativos ni permiso para distribuir modelos derivados.
+Incluso con éxito, el resultado solo acredita adquisición y preparación de perfiles estadísticos privados para cinco variantes regionales en cuatro bases de idioma. **No** acredita integración en `processLanguageDocument`, segmentación gold, cobertura de las 30 variantes, paridad entre Node/browser/Android WebView/Electron, aprobación de hablantes nativos ni permiso para distribuir modelos derivados.
 
 ## Estado al redactar
 
 Protocolo y pruebas automatizadas existentes; adquisición real pendiente de completar en CI. Se actualizará el estado con el ID del workflow, las cifras efectivamente reportadas y cualquier incidencia, sin inferir datos que no estén en los logs.
+
+### Nueva variante incorporada al catálogo — zh-Hans
+
+Se verificó el repositorio oficial `UniversalDependencies/UD_Chinese-GSDSimp`, su archivo `LICENSE.txt` (CC BY-SA 4.0), el archivo `zh_gsdsimp-ud-train.conllu` y el commit fijado `b79a1c2f7ba7f9b264808d91c6886a67b7f847a3`. El treebank declara que es una conversión a chino simplificado del GSD tradicional con OpenCC y correcciones manuales; comparte el grupo paralelo `zhgsd` con GSD. Por ello, se crea un perfil de variante `zh-Hans` independiente del perfil `zh-Hant`, pero no se contarán como dos corpus independientes ni se mezclarán sus filas. La licencia del corpus no resuelve por sí sola los derechos del texto subyacente.
+
+El catálogo y el importador distinguen ahora **cinco variantes**: `zh-Hant`, `zh-Hans`, `ja-JP`, `vi-VN` y `th-TH`, correspondientes a cuatro bases lingüísticas. El nombre de cada perfil incorpora la variante para evitar la colisión de los dos perfiles `zh`. La adquisición real sigue pendiente de que el workflow live termine satisfactoriamente.

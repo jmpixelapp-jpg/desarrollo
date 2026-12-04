@@ -11,16 +11,16 @@ const catalogPath = path.resolve(
 );
 const catalog = JSON.parse(await readFile(catalogPath, "utf8"));
 
-test("registra cuatro fuentes con límites de variante explícitos y commits fijados", () => {
+test("registra cinco fuentes con límites de variante explícitos y commits fijados", () => {
   assert.equal(catalog.schemaVersion, "ud-word-segmentation-source-catalog/1.0.0");
-  assert.equal(catalog.sources.length, 4);
+  assert.equal(catalog.sources.length, 5);
   assert.deepEqual(
     catalog.sources.map(item => item.languageBase),
-    ["zh", "ja", "vi", "th"]
+    ["zh", "zh", "ja", "vi", "th"]
   );
   assert.deepEqual(
     catalog.sources.map(item => item.variantTag),
-    ["zh-Hant", "ja-JP", "vi-VN", "th-TH"]
+    ["zh-Hant", "zh-Hans", "ja-JP", "vi-VN", "th-TH"]
   );
   for (const item of catalog.sources) {
     assert.match(item.repositoryCommit, /^[a-f0-9]{40}$/u);

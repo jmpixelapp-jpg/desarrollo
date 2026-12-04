@@ -32,7 +32,7 @@ test("el protocolo privado UD coincide con las cuatro fuentes y variantes fijada
 });
 
 test("la documentación declara variante, licencia, límites y retención temporal sin sobreafirmar", () => {
-  for (const variant of ["zh-Hant", "ja-JP", "vi-VN", "th-TH"]) {
+  for (const variant of ["zh-Hant", "zh-Hans", "ja-JP", "vi-VN", "th-TH"]) {
     assert.ok(protocol.includes(variant), "falta documentar " + variant);
   }
   assert.ok(protocol.includes("CC BY-SA 4.0"));

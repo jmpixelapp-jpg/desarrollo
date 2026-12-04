@@ -15,6 +15,11 @@ import {
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { auditOriginalSourceIntake } from "./audit-original-source-intake.mjs";
 import { assessSourceLanguageVariant } from "../dist/index.js";
+import {
+  loadCreatorTrustStore,
+  validateHumanAuthorshipDeclaration,
+  verifyHumanAuthorshipDeclaration
+} from "./human-authorship-attestation.mjs";
 
 export const SOURCE_CORPUS_JSONL_CLI_VERSION = "0.1.0";
 export const MAX_SOURCE_CORPUS_JSONL_BYTES = 64 * 1024 * 1024;
@@ -32,34 +37,6 @@ const REVIEW_KEYS = Object.freeze([
   "status", "reviewerReferences", "evidenceReference", "reviewedAt",
   "adjudicationReference"
 ]);
-function validateHumanAuthorshipDeclaration(declaration, creatorReference) {
-  const internalReference=value=>typeof value==="string"&&
-    /^internal-[A-Za-z0-9._:-]{3,200}$/u.test(value);
-  const timestamp=declaration?.declaredAt;
-  const parsedTimestamp=typeof timestamp==="string"?new Date(timestamp):null;
-  const validTimestamp=parsedTimestamp!==null&&Number.isFinite(parsedTimestamp.getTime())&&
-    parsedTimestamp.toISOString()===timestamp;
-  if(!declaration||declaration.schemaVersion!=="1.0.0"||
-     declaration.classification!=="human-original"||
-     declaration.humanAuthored!==true||
-     declaration.aiAssistance!=="none"||
-     !internalReference(creatorReference)||
-     declaration.creatorReference!==creatorReference||
-     !internalReference(declaration.declarationReference)||
-     !validTimestamp){
-    throw new Error("El almacenamiento privado exige authorshipDeclaration válida: human-original, humanAuthored=true, aiAssistance=none, creador coincidente, referencia interna y fecha ISO-8601.");
-  }
-  return Object.freeze({
-    schemaVersion:"1.0.0",
-    classification:"human-original",
-    humanAuthored:true,
-    aiAssistance:"none",
-    creatorReference,
-    declarationReference:declaration.declarationReference,
-    declaredAt:timestamp
-  });
-}
-
 const ALLOWED_DIRECTIONS = new Set([
   "ltr", "rtl", "mixed", "neutral", "partially-determined", "unclassified"
 ]);
@@ -449,6 +426,8 @@ export async function persistOriginalSourceCorpusToIntake(validated, workspacePa
     throw new Error("El workspace privado debe ser un directorio real, no simbólico.");
   }
   const root = await realpath(unresolvedWorkspace);
+  const creatorTrustStore = await loadCreatorTrustStore(root);
+  verifyHumanAuthorshipDeclaration(authorshipDeclaration, resource.creatorReference, creatorTrustStore);
   const planFile = await inspectWorkspacePath(root, "intake-plan.json", "intake-plan.json");
   if (planFile.info.size <= 0 || planFile.info.size > 4 * 1024 * 1024) {
     throw new RangeError("intake-plan.json está vacío o supera el límite permitido.");

@@ -17,9 +17,9 @@ test("requires the decision source to be explicitly declared human",()=>{const d
 test("rejects identity evidence offsets that split UTF-16 surrogate pairs",()=>{
  const snapshots=[snap("c1","A😀B"),snap("c2","A😀B")];
  const splitAtStart=decision();
- splitAtStart.leftEvidence={...ev("c1","A😀B"),start:2,end:3,excerpt:"\\uDE00"};
+ splitAtStart.leftEvidence={...ev("c1","A😀B"),start:2,end:3,excerpt:String.fromCharCode(0xde00)};
  assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots,decisions:[splitAtStart]}),/par sustituto UTF-16/u);
  const splitAtEnd=decision();
- splitAtEnd.leftEvidence={...ev("c1","A😀B"),start:1,end:2,excerpt:"\\uD83D"};
+ splitAtEnd.leftEvidence={...ev("c1","A😀B"),start:1,end:2,excerpt:String.fromCharCode(0xd83d)};
  assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots,decisions:[splitAtEnd]}),/par sustituto UTF-16/u);
 });

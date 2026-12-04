@@ -895,7 +895,7 @@ test("RUNTIME-30 no etiqueta sílabas vietnamitas como palabras sin léxico apro
     Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
     const result = run({ tag: "vi", text });
     assert.equal(result.status, "partial");
-    assert.equal(result.engineVersion, "0.6.8");
+    assert.equal(result.engineVersion, "0.6.9");
     assert.equal(result.segmentation.word.status, "partial");
     assert.equal(result.segmentation.word.segmenter, "project-owned");
     assert.equal(result.segmentation.word.segments.some(piece => piece.kind === "word"), false);

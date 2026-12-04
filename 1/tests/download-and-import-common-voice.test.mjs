@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import {
   downloadAndImportCommonVoice,
   parseOptions
@@ -88,7 +89,7 @@ test("descarga, verifica licencia/locale y llama importador; nunca guarda clave 
         downloadUrl: "https://storage.example.test/archive.tar.gz?signature=secret",
         filename: "common-voice-scripted-speech-27-0-tamil.tar.gz",
         sizeBytes: String(Buffer.byteLength("test archive bytes")),
-        checksum: undefined
+        checksum: createHash("sha256").update("test archive bytes").digest("hex")
       });
     }
     if (url.startsWith("https://storage.example.test/")) {

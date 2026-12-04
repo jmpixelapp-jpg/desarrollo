@@ -145,7 +145,7 @@ La recepción de corpus humano descrita aquí se realiza cuando existan document
 
 ## 9. Adenda histórica del propietario — REVOCADA el 2026-12-03; no ejecutar
 
-La autorización descrita en esta adenda quedó revocada el 4 de diciembre de 2026. Este apartado es un registro histórico, no una autorización ni un procedimiento ejecutable. Prevalecen /AGENTS.md y PROJECT_PERMISSIONS.md: consulta externa solo como referencia lícita para desarrollo original e independiente.
+La autorización descrita en esta adenda quedó revocada el 3 de diciembre de 2026. Este apartado es un registro histórico, no una autorización ni un procedimiento ejecutable. Prevalecen /AGENTS.md y PROJECT_PERMISSIONS.md: consulta externa solo como referencia lícita para desarrollo original e independiente.
 
 Las siguientes rutas se conservan únicamente como referencias históricas de implementación; no ejecutarlas ni rehabilitarlas:
 - docs/AUTORIZACION_CORPUS_EXTERNOS_2026-12-02.md

@@ -15,14 +15,15 @@ import {
   segmentLanguageText,
   type LanguageSegmentationGranularity,
   type LanguageSegmentationLocale,
+  type LanguageLexicalCoverage,
   type LanguageSegmentKind,
   type LanguageSegmentationSpan
 } from "./language-segmenter.js";
 import { resolveLanguageTag } from "./language-catalog.js";
 import type { LanguageLexiconJsonlEntry } from "./language-lexicon-jsonl.js";
 
-export const CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.2.6" as const;
+export const CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.1.0" as const;
+export const CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.2.7" as const;
 export const MAX_CANONICAL_APPROVED_LEXICON_ENTRIES = 50_000;
 export const DEFAULT_CANONICAL_LANGUAGE_SEGMENTATION_BLOCKS = 25_000;
 export const MAX_CANONICAL_LANGUAGE_SEGMENTATION_BLOCKS = 100_000;
@@ -77,6 +78,7 @@ export interface CanonicalDocumentLanguageBlock {
   readonly segmentCount: number;
   readonly locales: readonly LanguageSegmentationLocale[];
   readonly nextStartUtf16: number | null;
+  readonly lexicalCoverage?: LanguageLexicalCoverage;
   readonly warnings: readonly string[];
   readonly omissionReason?: CanonicalDocumentLanguageOmissionReason;
   readonly errorCode?: string;
@@ -836,6 +838,7 @@ export function segmentCanonicalDocumentLanguage(input: unknown): CanonicalDocum
       segmentCount: result.segments.length,
       locales: result.locales,
       nextStartUtf16: result.nextStartUtf16,
+      lexicalCoverage: result.lexicalCoverage,
       warnings: Object.freeze(blockWarnings),
       ...(result.omissions.length > 0 ? { omissionReason: "segment-budget-exceeded" as const } : {})
     }));

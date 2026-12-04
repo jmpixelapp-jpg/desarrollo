@@ -4,7 +4,7 @@
 **Rama:** `area2/data166-data162-stacked-private-test-pipeline-20261204`, apilada sobre la integración DATA-162  
 **Propósito:** pruebas privadas de adquisición, extracción, observación y trazabilidad DATA-30; validación posterior COMPRENSIÓN-30  
 **Autorización:** `OWNER-APPROVED-TEST-CORPUS-2026-12-03`  
-**Estado:** CI y adquisición real DATA-166 completadas en verde; 24/30 idiomas representados en el lote de prueba. La revisión sustantiva de derechos y la aceptación lingüística humana siguen pendientes.
+**Estado:** CI y adquisición real DATA-166 completadas en verde; 25/30 idiomas representados en el último lote de prueba. La revisión sustantiva de derechos y la aceptación lingüística humana siguen pendientes.
 
 ## 1. Evidencia de partida
 
@@ -66,7 +66,7 @@ El staging permanece en el workspace privado temporal del runner y se elimina al
 
 ## 6. Resultado real DATA-166 — workflow #47288704894
 
-La validación ejecutó typecheck/build de Área 2, la suite completa (**1.221/1.221 pruebas**) y la descarga real secuencial dentro del runner privado. Resultado agregado: **24 escritos descargados realmente en 24/30 idiomas base**; observador real **22 completos y 2 parciales**; **1.054.384 puntos de código** procesados. La API entregó pageId/revisionId para cada registro adquirido, las licencias de transcripción pasaron la allowlist y la atribución se conservó. El informe declara `rightsCertified=false` y `humanRightsReview=pending`: eso no equivale a certificación jurídica ni de naturalidad nativa.
+La validación ejecutó typecheck/build de Área 2, la suite completa (**1.221/1.221 pruebas**) y la descarga real secuencial dentro del runner privado. Resultado agregado de esa primera ejecución: **24 escritos descargados realmente en 24/30 idiomas base**; observador real **22 completos y 2 parciales**; **1.054.384 puntos de código** procesados. La API entregó pageId/revisionId para cada registro adquirido, las licencias de transcripción pasaron la allowlist y la atribución se conservó. El informe declara `rightsCertified=false` y `humanRightsReview=pending`: eso no equivale a certificación jurídica ni de naturalidad nativa.
 
 Faltaron seis idiomas base: `zh`, `ur`, `tr`, `sv`, `fa` e `id`. Causas verificadas: `zh` no alcanzó el mínimo de extracción HTML; `sv` agotó el timeout; `ur` no tiene licencia de reutilización de transcripción identificada y falta emparejar la edición exacta; `tr` solo tiene un escaneo 1900 sin página de transcripción verificable; `fa` requiere un proceso PDF independiente; `id` aún no enlaza la transcripción con la edición histórica exacta. Estos huecos no se sustituyeron por candidatos o textos sintéticos.
 
@@ -102,3 +102,15 @@ Se reemplaza el candidato PDF no transcrito de *İntibah* por la página HTML ya
 ### Indonesio (id) — *Student Hidjo*, serial 1918 y edición en libro de 1919
 
 Se sustituye la alternativa de escaneo *Mata Gelap* por la transcripción HTML completa de `Student Hidjo`. La Enciclopedia de Literatura del Ministerio de Educación de Indonesia declara que la novela apareció primero como serial en el diario *Sinar Hindia* en 1918 y se publicó en libro en Semarang en 1919 por N.V. Boekhandel en Drukkerij Masman & Stroink. La página de Wikisumber ofrece capítulos con texto indonesio/malayo histórico y licencia CC BY-SA; su ficha de autor fecha a Marco Kartodikromo (1890–1932) y señala que la obra está en dominio público en Indonesia. El manifiesto conserva 1918 como primera publicación y 1919 como edición impresa concreta. La adquisición real debe confirmar pageId/revisionId, la licencia exacta de la transcripción y la extracción completa antes de contarla: [texto Wikisumber](https://id.wikisource.org/wiki/Student_Hidjo), [evidencia bibliográfica oficial](https://ensiklopedia.kemendikdasmen.go.id/sastra/artikel/Student_Hidjo), [autor y estado de derechos](https://id.wikisource.org/wiki/Pengarang:Marco_Kartodikromo).
+
+## 7. Revalidación final DATA-166 — workflow #47292572340
+
+La repetición posterior a la ampliación del manifiesto terminó en **success** en el workflow [#47292572340](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340). El build/typecheck de Área 2 pasó; la suite completa pasó **1.226/1.226 pruebas**; la adquisición real descargó y procesó **25 documentos en 25/30 idiomas base**, con **23 observaciones completas y 2 parciales** y **1.000.328 puntos de código**. Para los 25 registros se capturaron pageId/revisionId y la licencia de transcripción pasó la allowlist; la atribución se conservó cuando era requerida.
+
+El informe agregado [#15820806523](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340/artifacts/15820806523) (2.335 bytes) contiene métricas y estados solamente. Los textos permanecieron en staging privado temporal; no se publicaron JSONL, manuscritos, IDs ni hashes individuales. `rightsCertified=false` y `humanRightsReview=pending`: la licencia de transcripción técnica no sustituye la revisión de derechos de obra/edición ni la revisión lingüística nativa.
+
+**Cinco idiomas sin adquisición en esta revalidación:**
+- `ru`, `nl`, `fa` y `ro`: timeout de los endpoints de Wikisource tras el presupuesto de reintentos.
+- `ur`: se mantiene pendiente de fuente y derechos porque la licencia de reutilización de la transcripción digital no está declarada.
+
+Los candidatos chino (`zh`), sueco (`sv`), turco (`tr`) e indonesio (`id`) sí se adquirieron con revisión exacta y licencia allowlisted en esta ejecución. La adquisición técnica permanece aislada: efecto `none` en DATA-30, G-DATA-30, G-EXTRACT-30, runtime/producto, cobertura de entrenamiento externo y COMPRENSIÓN-30.

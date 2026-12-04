@@ -61,9 +61,16 @@ function parseTokenLine(line, lineNumber) {
     throw inputError("invalid-token-id", "El ID del token debe ser entero, rango multiword o nodo vacío.", lineNumber);
   }
   const form = columns[1];
-  if (form === "_" || form.length === 0 || form.length > MAX_CONLLU_FORM_UTF16 ||
-      form.trim() !== form || /[\u0000-\u001f\u007f]/u.test(form)) {
-    throw inputError("invalid-token-form", "FORM debe ser texto no vacío, acotado y sin controles.", lineNumber);
+  let formProblem = null;
+  if (form === "_") formProblem = "placeholder-underscore";
+  else if (form.length === 0) formProblem = "empty-form";
+  else if (form.length > MAX_CONLLU_FORM_UTF16) formProblem = "form-too-long";
+  else if (form.trim() !== form) formProblem = "leading-or-trailing-whitespace";
+  else if (/[\u0000-\u001f\u007f]/u.test(form)) formProblem = "control-character";
+  if (formProblem !== null) {
+    const error = inputError("invalid-token-form", "FORM debe ser texto no vacío, acotado y sin controles.", lineNumber);
+    error.formProblem = formProblem;
+    throw error;
   }
   const misc = columns[9];
   const features = misc === "_" || misc.length === 0 ? [] : misc.split("|");

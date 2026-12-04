@@ -1,3 +1,15 @@
+## DATA-154 — adquisición Wikisource real solo para pruebas aisladas (4 de diciembre de 2026)
+
+- Implementación: `scripts/prepare-wikisource-test-corpus.mjs`; manifiesto: `data/external-training-sources/wikisource-test-candidates-30.json`; comando: `npm run prepare:wikisource-test-corpus -- --dataset-version 2026-12-04`.
+- Alcance: 30 idiomas base/30 tags base; manifiesto con 23 candidatos iniciales y 7 idiomas pendientes de fuente/evidencia. Cada texto se descarga de su edición Wikisource por `pageId` y `revisionId`, con licencia de transcripción comprobada y atribución cuando aplica.
+- Un filtro de fechas conservador BR/US se usa únicamente para decidir qué candidatos se pueden descargar para la prueba. **No certifica** derechos ni sustituye revisión jurídica. Todos los documentos quedan como candidatos pendientes de revisión independiente.
+- El observador real `observeNarrativeSourceSurface()` procesa cada texto. El JSONL solo queda en `.private-training-corpus/wikisource-test-only/`; el workflow publica únicamente el informe agregado, nunca el texto ni los hashes/IDs individuales.
+- Pruebas: `tests/wikisource-test-corpus.test.mjs`. Ficha: `docs/DATA_154_WIKISOURCE_TEST_ONLY_ACQUISITION_30_LANGUAGES.md`.
+- **Separación obligatoria:** exclusivo pruebas técnicas; no alimenta entrenamiento, DATA-30, cobertura de entrenamiento externo, runtime ni COMPRENSIÓN-30; no modifica G-DATA-30/G-EXTRACT-30 y no rellena los 194 slots humanos.
+- Estado al abrir PR: implementación preparada; adquisición real y CI pendientes. No contar entradas del manifiesto como páginas descargadas; los totales válidos son solo los del informe de ejecución real.
+
+---
+
 ## DATA-153 — adquisición Tatoeba CC0 y perfil auxiliar provisional (4 de diciembre de 2026)
 
 - Informe reproducible: `docs/DATA_153_TATOEBA_CC0_AUXILIARY_ACQUISITION_2026-12-04.md`.

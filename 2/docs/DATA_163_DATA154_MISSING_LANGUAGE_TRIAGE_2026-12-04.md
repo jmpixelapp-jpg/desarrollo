@@ -117,3 +117,11 @@ Esta métrica es **solo de pruebas técnicas privadas DATA-162**, no cubre 97 ta
 Tras el timeout de `Gösta Berlings saga` en el workflow #47288704894, se reemplazó el candidato sueco por `Jerusalem/Kapitel 18`, capítulo del segundo volumen de *Jerusalem* (1902) de Selma Lagerlöf (1858–1940). La página contiene texto sueco real y declara CC BY-SA; el índice de la autora fecha la obra en 1901–1902 y la ficha de Litteraturbanken identifica el volumen II como edición de 1902. Supera el filtro de fechas conservador, pero no se contabiliza hasta confirmar descarga exacta, licencia API y observador.
 
 Fuentes: [capítulo Wikisource](https://sv.wikisource.org/wiki/Jerusalem/Kapitel_18), [autor/fechas](https://sv.wikisource.org/wiki/F%C3%B6rfattare:Selma_Lagerl%C3%B6f), [edición 1902](https://litteraturbanken.se/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/JerusalemII/sida/III/etext).
+
+## DATA-166 — recuperación del candidato chino y sueco (4 de diciembre de 2026)
+
+**Chino (`zh`):** se sustituye el candidato que produjo extracción bajo el mínimo por `匆匆` de Zhu Ziqing. Wikisource declara autor, escritura el 28 de marzo de 1922, publicación original el 11 de abril de 1922 en *Shishi Xinbao · Wenxue Xunkan*, número 3, y texto que termina con la fecha/lugar de escritura. La obra aparece como dominio público y la transcripción CC BY-SA 4.0. El autor murió en 1948; 1922/1922 pasa el filtro conservador. Pendiente de descarga API exacta/licencia/observador. [Fuente](https://zh.wikisource.org/zh-hans/匆匆).
+
+**Sueco (`sv`):** se sustituye `Gösta Berlings saga` (timeout) por `Jerusalem/Kapitel 18`, capítulo del volumen II de *Jerusalem* (1902), de Selma Lagerlöf (1858–1940). La página contiene texto sueco y licencia CC BY-SA. Litteraturbanken identifica el volumen II y su edición de 1902. Pendiente de descarga API exacta/licencia/observador. [Capítulo](https://sv.wikisource.org/wiki/Jerusalem/Kapitel_18), [edición](https://litteraturbanken.se/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/JerusalemII/sida/III/etext).
+
+Estos dos candidatos reemplazan los dos fallos técnicos previos; no se añaden al contador hasta que el workflow los descargue y procese realmente.

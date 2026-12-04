@@ -500,11 +500,6 @@ async function main() {
 
 const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 if (isMain) {
-  main().catch((error) => {
-    process.stderr.write(JSON.stringify({
-      code: error?.code ?? "private-external-training-preparation-error",
-      message: String(error?.message ?? error)
-    }) + "\n");
-    process.exitCode = 1;
-  });
+  process.stderr.write("DESACTIVADO: la preparación de corpus externo para entrenamiento no está autorizada. Use la ruta CC0 solo para pruebas.\n");
+  process.exitCode = 2;
 }

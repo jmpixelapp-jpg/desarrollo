@@ -13,11 +13,11 @@ async function read(relative) {
 
 test("the historic 29-document third-party corpus is quarantined and not currently usable", async () => {
   const manifest = JSON.parse(await read("corpus/human/manifest.json"));
-  assert.equal(manifest.policy.currentPolicyId, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
+  assert.equal(manifest.policy.currentPolicyId, "OWNER-LICENSED-EXTERNAL-DATA-2026-12-04");
   assert.equal(manifest.policy.currentStatus, "quarantined-historical-reference-metadata-only");
   assert.equal(manifest.policy.externalTextUseAllowed, false);
-  assert.equal(manifest.policy.standingUserAuthorization.authorized, false);
-  assert.equal(manifest.policy.standingUserAuthorization.status, "superseded-by-OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
+  assert.equal(manifest.policy.sourceSpecificAuthorization.authorized, false);
+  assert.equal(manifest.policy.sourceSpecificAuthorization.status, "pending-per-record-license-and-jurisdiction-review");
   assert.equal(manifest.summary.historicalRecordCount, 29);
   assert.equal(manifest.summary.quarantinedRecordCount, 29);
   assert.equal(manifest.summary.currentlyUsableRecordCount, 0);
@@ -57,7 +57,7 @@ test("historic reports are explicitly non-reusable and not valid current evaluat
   }
 });
 
-test("Area 3 corpus audit/analyze functions hard-stop before reading quarantined text", async () => {
+test("Area 3 corpus audit/analyze functions route only through the license-aware LitBank evaluator", async () => {
   const analyze = await read("scripts/analyze-public-domain-human-corpus.mjs");
   const audit = await read("scripts/audit-public-domain-human-corpus.mjs");
   for (const source of [analyze, audit]) {
@@ -81,12 +81,12 @@ test("standalone Area 3 test runner excludes quarantined source readers and cros
   assert.match(runner, /entry\.name === "integration"/u);
 });
 
-test("root owner policy says third-party materials are reference-only for independent development", async () => {
+test("root owner policy permits licensed external material for training and evaluation with source-specific controls", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
-  assert.match(permission, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(permission, /únicamente como referencia lícita/u);
-  assert.match(permission, /No se usa para entrenar o ajustar modelos/iu);
-  assert.match(agentRules, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(agentRules, /fixtures originales o sintéticos/u);
+  assert.match(permission, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
+  assert.match(permission, /entrenamiento y\\/o evaluación/u);
+  assert.match(permission, /Revisión obligatoria por fuente/u);
+  assert.match(agentRules, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
+  assert.match(agentRules, /entrenamiento y evaluación/u);
 });

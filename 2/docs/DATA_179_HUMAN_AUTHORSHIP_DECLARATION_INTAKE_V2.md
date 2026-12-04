@@ -28,24 +28,24 @@ La recepción no incluye identificación civil ni datos personales. Las referenc
 
 ## Validación y comportamiento
 
-`audit-original-source-intake.mjs` usa el mismo workspace predeterminado y exige `schemaVersion=0.2.0`. Valida la declaración antes de enviar el recurso al importador principal, y elimina esa extensión del objeto que se pasa al importador para no cambiar su contrato de corpus.
+`audit-original-source-intake.mjs` usa el mismo workspace predeterminado y exige `schemaVersion=0.2.0`. Desde DATA-180 verifica la firma Ed25519 de la declaración contra `authority/creator-trust-store.json` y elimina esa extensión del objeto que se pasa al importador de corpus para preservar su contrato.
 
-- Declaración válida: `authorshipDeclarationStatus=creator-declared-not-authenticated`.
-- Declaración ausente o inválida: slot `blocked`, cero documentos ingeridos y estado `invalid-or-missing`.
+- Declaración con firma de clave previamente confiada: `authorshipDeclarationStatus=signature-verified-by-trusted-key`.
+- Declaración ausente, alterada, con clave no confiada o expirada: slot `blocked`, cero documentos ingeridos y estado `invalid-or-untrusted`.
 - La asistencia de IA distinta de `none` se rechaza en el circuito exclusivo de originales humanos.
-- El informe añade `humanAuthorshipDeclarationCount` y `humanAuthorshipDeclarationAssurance`.
-- `humanAuthorshipAuthenticated` permanece siempre `false`; también permanecen `productIntakeEligible=false`, `gateEffect=none` e interpretación bloqueada.
+- El informe añade conteos agregados de atestaciones verificadas; no expone claves, firmas ni identificadores internos.
+- `humanAuthorshipAuthenticated` permanece siempre `false`: la firma prueba posesión de una clave previamente confiada e integridad de la declaración, no identidad humana ni competencia lingüística. También permanecen `productIntakeEligible=false`, `gateEffect=none` e interpretación bloqueada.
 
-La declaración es una afirmación del creador, no prueba autenticada. La revisión humana, adjudicación y firma Ed25519 son etapas posteriores e independientes.
+El CLI verifica la firma antes de persistir bytes; el auditor vuelve a verificarla después de la recepción. Revisión lingüística, adjudicación, derechos, privacidad y firmas de revisores son controles independientes. Véase [DATA-180 — firma Ed25519 y trust store](DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md).
 
 ## Puente de ingesta privada
 
 `ingest-source-corpus-jsonl.mjs` se actualizó para que el camino persistente use el workspace 0.2.0:
 
 - El manifiesto puede incluir `resource.authorshipDeclaration`; el análisis ordinario sin persistencia no se ve obligado a clasificar sus recursos como humanos.
-- Al ejecutar `--store-private-intake`, la declaración es obligatoria y se valida antes de almacenar cualquier archivo.
-- El recurso guardado incluye la declaración, y el preflight vuelve a comprobarla.
-- Sin declaración válida, la recepción privada falla antes de escribir `documents.jsonl` o `resource.json`.
+- Al ejecutar `--store-private-intake`, la declaración firmada es obligatoria y se verifica contra el trust store antes de almacenar cualquier archivo.
+- El recurso guardado incluye la declaración y su firma; el preflight vuelve a comprobar ambas.
+- Sin firma válida o clave previamente confiada, la recepción privada falla antes de escribir `documents.jsonl` o `resource.json`.
 - El workspace predeterminado del CLI y de la cola de adquisición es `2/.private-source-intake-v2`.
 - El workflow `area-2-3-integration.yml` prepara, audita y referencia `2/.private-source-intake-v2`.
 
@@ -73,9 +73,13 @@ El informe de preflight se versiona como 1.0.0. Los fixtures usados por estas pr
 - `2/scripts/prepare-original-source-intake.mjs`
 - `2/scripts/audit-original-source-intake.mjs`
 - `2/scripts/ingest-source-corpus-jsonl.mjs`
+- `2/scripts/human-authorship-attestation.mjs`
+- `2/scripts/sign-human-authorship-declaration.mjs`
 - `2/scripts/report-human-acquisition-queue.mjs`
 - `2/tests/original-source-intake-workspace.test.mjs`
 - `2/tests/ingest-source-corpus-jsonl-cli.test.mjs`
+- `2/tests/human-authorship-attestation.test.mjs`
+- `2/package.json`
 - `2/.gitignore`
 - `.github/workflows/area-2-3-integration.yml`
 
@@ -110,6 +114,10 @@ El informe de preflight informó `receivedSlotCount=0`, `notReceivedSlotCount=19
 - `4f8aac2de187ca65a3defcafe4bf6e6987eb0ffe` — cola de adquisición alineada con v2.
 - `80cc9af10a44a503b642071d48ed9282432cadbb` — pipeline de integración alineado con workspace v2.
 - `26174975427987cbafab680ae04f99708caebd73` — ruta CI con staging bajo `2/`.
+
+## DATA-180 — firma Ed25519 y registro de claves públicas
+
+La plantilla privada incluye un registro vacío `authority/creator-trust-store.json`. El creador firma localmente con `npm --prefix 2 run sign:original-intake-author -- --resource ./resource.json --private-key ./creator-ed25519-private.pem --key-id CREATOR_KEY_ID --output ./resource.signed.json`. La herramienta nunca copia ni almacena la clave privada. Solo el responsable del proyecto inscribe la clave pública tras verificar independientemente su asociación con `creatorReference`. Los casos de firma alterada y clave no confiada bloquean la recepción. El resultado criptográfico sigue sin equivaler a identidad humana autenticada. Detalle y esquema: [DATA-180](DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md).
 
 ## Límites de aceptación y próximos pasos
 

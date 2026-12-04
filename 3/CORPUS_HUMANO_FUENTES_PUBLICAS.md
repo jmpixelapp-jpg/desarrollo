@@ -53,7 +53,7 @@ El cruce se calculó a partir de los 30 códigos de idioma declarados por el mot
 | no | no | 1 |
 | ta | ta | 3 |
 
-**Resultado de cobertura inicial:** 27/30 perfiles con al menos una obra candidata (90 %); 103 obras candidatas en esos perfiles. Faltan fuentes específicas para indonesio (id), rumano (ro) y danés (da). La cobertura se refiere a disponibilidad en el índice, no a suficiencia de muestras ni a validación.
+**Resultado de cobertura inicial del catálogo:** 27/30 perfiles con al menos una obra candidata (90 %); 103 obras candidatas en esos perfiles. El cruce del catálogo no significa que todas se hayan descargado. La incorporación efectiva a `3/corpus/human/` es de **27/30 idiomas**, con una muestra por idioma; faltan `id`, `ro` y `da`. Las muestras incorporadas no están todavía revisadas por hablantes ni anotadas como gold.
 
 ## Política de admisión al corpus de evaluación
 
@@ -72,9 +72,9 @@ Antes de convertir una obra en caso de evaluación:
 
 ## Fuentes para cerrar los tres idiomas ausentes
 
-- **Indonesio (id):** candidato localizado: [Hikayat Abdullah](https://id.wikisource.org/wiki/Hikayat_Abdullah), atribuido a Abdullah bin Abdul Kadir Munsyi y concluido a mediados de la década de 1840. La página visible requiere comprobar que el cuerpo descargable sea el texto primario íntegro y no una presentación editorial moderna; verificar además la etiqueta de derechos de la edición exacta. La [política de Wikisource Indonesia](https://id.wikisource.org/wiki/Bantuan:Domain_publik) distingue dominio público de licencia libre.
-- **Rumano (ro):** candidato localizado: [Amintiri din copilărie](https://ro.wikisource.org/wiki/Amintiri_din_copil%C4%83rie), de Ion Creangă (fallecido en 1889), en [Wikisource rumano](https://ro.wikisource.org/). La política local indica como regla general vida del autor + 70 años; revisar la edición/transcripción y los países de publicación antes de admitirla.
-- **Danés (da):** candidato localizado: [Et Juledigt](https://www.gutenberg.org/ebooks/60982), de H. C. Frederiksen (1840–1921). Project Gutenberg identifica el idioma como danés y declara dominio público en EE. UU.; la fecha de fallecimiento supera también el plazo ordinario de vida + 70 años. Aun así, revisar el aviso incluido en el archivo y la edición exacta.
+- **Indonesio (id):** no admitido. La página de Wikisource [Hikayat Abdullah](https://id.wikisource.org/wiki/Hikayat_Abdullah) encontrada en la primera búsqueda es un comentario moderno sobre la obra, no el texto original. El escaneo de 1880 localizado en Wikimedia es Malay/Jawi y no una muestra verificada de indonesio moderno; además, no hay una transcripción CC0 revisada lista para importar. Se excluye para evitar etiquetado lingüístico incorrecto.
+- **Rumano (ro):** [Amintiri din copilărie](https://ro.wikisource.org/wiki/Amintiri_din_copil%C4%83rie), de Ion Creangă (fallecido en 1889), es una obra subyacente de dominio público, pero la transcripción de Wikisource muestra licencia CC BY-SA. No se incorpora al lote CC0-only sin una edición/transcripción con derechos despejados para el uso autorizado.
+- **Danés (da):** [Et Juledigt](https://www.gutenberg.org/ebooks/60982), de H. C. Frederiksen, publicado en 1912; Project Gutenberg declara dominio público en EE. UU. La obra puede ser de dominio público, pero el eBook no es CC0 y sus condiciones de uso/marca y el estado territorial deben revisarse antes de incorporarlo. Se mantiene fuera del lote CC0-only.
 
 ## Limitaciones conocidas
 
@@ -86,7 +86,7 @@ Antes de convertir una obra en caso de evaluación:
 ## Trazabilidad de esta búsqueda
 
 - Manifiesto externo consultado y analizado: 144 entradas / 66 locales.
-- Licencia externa consultada: CC0 1.0 para la colección, con excepciones de capas editoriales descritas en su documentación.
-- Fuentes de derechos consultadas: Project Gutenberg License/Terms, Standard Ebooks collections policy, Wikisource copyright policy y políticas locales de Wikisource para Indonesia y Rumania.
-- Se localizaron candidatos concretos para los tres idiomas ausentes (id/ro/da); siguen pendientes de comprobación de texto primario, edición y etiqueta legal.
-- Este documento registra fuentes y plan de admisión; no afirma que las 103 obras candidatas ya estén descargadas o aprobadas.
+- Incorporación material verificada por registro: 27 archivos originales, 27 idiomas, una muestra por idioma; `id`, `ro`, `da` permanecen sin muestra admitida.
+- Licencia declarada por la colección upstream: CC0 1.0 para el contenido del directorio `books/`; se conserva el blob SHA de origen por archivo.
+- La primera hipótesis de cobertura 30/30 se corrige: el enlace indonesio era un artículo moderno sobre la obra y el texto original está en Malay/Jawi, no es una muestra válida de indonesio moderno. Los candidatos rumano y danés tampoco cumplen aún el filtro CC0 de este lote.
+- Este documento no afirma que las 103 obras candidatas estén descargadas o aprobadas, ni que las 27 muestras ya sean corpus gold.

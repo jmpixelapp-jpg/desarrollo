@@ -306,3 +306,15 @@ Quedaron sin coincidencia exacta base no, sv y zh. Se detectaron cuatro candidat
 2. Revisar derechos y requisitos CC BY-SA antes de distribuir perfiles UD derivados.
 3. Diseñar evaluación held-out independiente de UD para cada variante, sin consumir dev/test durante entrenamiento.
 4. No conectar perfiles hash-only al runtime ni cambiar estados de léxicos hasta obtener material literal permitido, revisión lingüística nativa y pruebas por variante.
+
+---
+
+## Estado actual — desactivado por la política de corpus externo (2026-12-03)
+
+**Este protocolo está archivado y no autoriza una nueva adquisición.** Las fuentes descritas aquí usan CC BY-SA 4.0; esa licencia no satisface la regla actual del proyecto, que limita el corpus externo a material CC0 1.0 o de dominio público verificable y, en todos los casos, solo para pruebas funcionales en memoria.
+
+La adquisición UD real, el entrenamiento de perfiles a partir de esos archivos, el reintento Windows y su disparador live quedan desactivados como entradas ejecutables. Los archivos descargados en ejecuciones anteriores no se consideran corpus autorizado para el flujo actual y no deben reutilizarse, copiarse ni contarse como cobertura vigente.
+
+La ficha y su catálogo se conservan únicamente como registro histórico y como material de pruebas unitarias sintéticas. No deben utilizarse para justificar una descarga, un entrenamiento ni una integración de segmentación en RUNTIME-30.
+
+Para la vía vigente, consultar [EXTERNAL_TEST_CORPUS_POLICY.md](EXTERNAL_TEST_CORPUS_POLICY.md) y ejecutar [ADQUIRIR_30_IDIOMAS.bat](../ADQUIRIR_30_IDIOMAS.bat), que usa solo el adaptador CC0 de pruebas y no persiste texto crudo.

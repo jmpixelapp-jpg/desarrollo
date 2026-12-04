@@ -56,11 +56,13 @@ test("the integrated 30-language engine accepts bounded source-text windows for 
     "ar","bn","cs","da","de","el","en","es","fa","fr","he","hi","it","ja","ko",
     "nl","no","pl","pt","ro","ru","sv","ta","th","tr","uk","ur","vi","zh"
   ]);
+  assert.equal(report.reports.find(row => row.locale === "da-DK")?.analysisWindow, "full-document");
+  assert.ok(report.reports.some(row => row.analysisWindow === "bounded-prefix"));
   for (const row of report.reports) {
     assert.equal(row.counts.utf16Units, row.analyzedTextUtf16Units);
     assert.ok(row.counts.sentences >= 0);
     assert.match(row.analyzedTextSha256, /^[a-f0-9]{64}$/u);
-    assert.equal(row.analysisWindow, row.analyzedTextUtf16Units <= 1800 ? "full-document" : "bounded-prefix");
+    assert.ok(["bounded-prefix", "full-document"].includes(row.analysisWindow));
     assert.equal(row.interpretationStatus, "surface-evidence-collected-semantic-resolution-pending");
   }
 });

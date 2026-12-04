@@ -13,3 +13,13 @@ test("rejects evidence that does not match the exact revision text",()=>{const d
 test("rejects same-document and unknown-character decisions",()=>{const sameWork={projectId:"p",characters:[work.characters[0],{...work.characters[1],documentId:"c1"}]};assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work:sameWork,snapshots:[snap("c1","Ana llega.")],decisions:[decision()]}),/documentos distintos/u);const d=decision();d.rightScopedCharacterId="missing";assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[d]}),/no está/u);});
 test("rejects reversed duplicate pairs, duplicate decision identifiers and missing exact snapshots",()=>{const d=decision();assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[d,{...d,decisionId:"d2",leftScopedCharacterId:d.rightScopedCharacterId,rightScopedCharacterId:d.leftScopedCharacterId}]}),/par de personajes ya tiene/u);assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[d,{...d,decisionId:"d1",leftScopedCharacterId:d.rightScopedCharacterId,rightScopedCharacterId:"c3@1::ana"}]}),/decisionId duplicado/u);assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots:[snap("c1","Ana llega.")],decisions:[decision()]}),/Falta el snapshot/u);});
 test("requires the decision source to be explicitly declared human",()=>{const d={...decision(),decisionSource:"automatic"};assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[d]}),/debe declarar/u);});
+
+test("rejects identity evidence offsets that split UTF-16 surrogate pairs",()=>{
+ const snapshots=[snap("c1","A😀B"),snap("c2","A😀B")];
+ const splitAtStart=decision();
+ splitAtStart.leftEvidence={...ev("c1","A😀B"),start:2,end:3,excerpt:"\\uDE00"};
+ assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots,decisions:[splitAtStart]}),/par sustituto UTF-16/u);
+ const splitAtEnd=decision();
+ splitAtEnd.leftEvidence={...ev("c1","A😀B"),start:1,end:2,excerpt:"\\uD83D"};
+ assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots,decisions:[splitAtEnd]}),/par sustituto UTF-16/u);
+});

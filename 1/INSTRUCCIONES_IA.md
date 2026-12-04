@@ -9,7 +9,7 @@ Esta carpeta debe trabajarse mediante **cambios reales sobre el repositorio**, n
 - Consultar [la directiva de trabajo real y cierre](DIRECTIVA_TRABAJO_REAL_Y_CIERRE_2026-12-03.md) antes de retomar la ejecución.
 
 
-> **POLÍTICA VIGENTE — 2026-12-04 (PREVALECE SOBRE ESTE HISTORIAL):**
+> **POLÍTICA VIGENTE — 2026-12-03 (PREVALECE SOBRE ESTE HISTORIAL):**
 >
 > Leer primero /AGENTS.md. El permiso del 2026-12-02 para descargar, importar, usar, evaluar o entrenar con corpus externos quedó revocado. El material externo solo puede consultarse de forma lícita como referencia para desarrollar código y recursos originales independientes. No copiar ni reutilizar textos, corpus, diccionarios, traducciones, transcripciones, anotaciones, modelos, pesos ni derivados; no usarlos como fixtures, datos de prueba, validación, holdout, entrenamiento, producto o distribución. Las pruebas deben usar únicamente material original o sintético del proyecto. Una licencia CC0 o dominio público no constituye una excepción automática; cualquier excepción requiere aprobación específica documentada y verificación de derechos.
 >
@@ -18,7 +18,7 @@ Esta carpeta debe trabajarse mediante **cambios reales sobre el repositorio**, n
 
 ## Política histórica revocada — autorización externa del 2026-12-02 (solo trazabilidad; no ejecutar)
 
-La autorización descrita en esta sección quedó **revocada el 4 de diciembre de 2026** por OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03, definido en /AGENTS.md. No ejecutar ni interpretar las reglas históricas siguientes como permiso vigente para descargar, importar, almacenar, preparar, evaluar, separar holdouts o entrenar con corpus externos. Se conservan únicamente para explicar decisiones antiguas. El permiso actual es consulta lícita como referencia de estudio para desarrollo independiente y original; no se copia ni reutiliza material consultado, tampoco en memoria, fixtures, pruebas, validación o producto. CC0 y dominio público tampoco habilitan automáticamente reutilización o entrenamiento.
+La autorización descrita en esta sección quedó **revocada el 3 de diciembre de 2026** por OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03, definido en /AGENTS.md. No ejecutar ni interpretar las reglas históricas siguientes como permiso vigente para descargar, importar, almacenar, preparar, evaluar, separar holdouts o entrenar con corpus externos. Se conservan únicamente para explicar decisiones antiguas. El permiso actual es consulta lícita como referencia de estudio para desarrollo independiente y original; no se copia ni reutiliza material consultado, tampoco en memoria, fixtures, pruebas, validación o producto. CC0 y dominio público tampoco habilitan automáticamente reutilización o entrenamiento.
 
 Reglas obligatorias:
 - Verificar fuente oficial, versión exacta, locale, licencia y condiciones de uso antes de cada adquisición.
@@ -30,7 +30,7 @@ Reglas obligatorias:
 - No mezclar corpus externo con textos sintéticos originales, muestras de QA, gold, datos de producto o manuscritos. No incrementar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por catálogo, preparación o entrenamiento provisional.
 - Informar por separado: paquetes identificados, descargados, importados, registros aceptados, cobertura por idioma, calidad/privacidad pendiente y entrenamiento efectivamente ejecutado.
 
-Esta sección es un registro histórico de una autorización que ya no está vigente. Prevalece siempre /AGENTS.md y la política de referencia-only del 4 de diciembre de 2026. Si la referencia legal de una fuente no se puede confirmar, no debe consultarse bajo condiciones dudosas.
+Esta sección es un registro histórico de una autorización que ya no está vigente. Prevalece siempre /AGENTS.md y la política de referencia-only del 3 de diciembre de 2026. Si la referencia legal de una fuente no se puede confirmar, no debe consultarse bajo condiciones dudosas.
 
 ---
 

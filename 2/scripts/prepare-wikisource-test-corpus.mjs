@@ -329,7 +329,10 @@ export async function prepareWikisourceTestCorpus({
     }
   }
 
-  if (accepted.length === 0) fail("zero real pages were acquired; refusing a false-success report.");
+  if (accepted.length === 0) {
+    const diagnostics = outcomes.map(item => item.language + ":" + item.status + (item.reason ? ":" + item.reason : "")).join("; ");
+    fail("zero real pages were acquired; refusing a false-success report. Candidate diagnostics: " + diagnostics);
+  }
   const root = await ensurePrivateDirectory(outputRoot);
   const versionDirectory = resolve(root, datasetVersion);
   if (!within(root, versionDirectory)) fail("private output escaped its root.");

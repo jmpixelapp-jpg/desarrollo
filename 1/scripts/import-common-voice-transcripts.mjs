@@ -345,6 +345,14 @@ export async function importCommonVoice(options, dependencies = {}) {
   const commonVoiceSource = registry.sources?.find((source) => source.id === SOURCE_ID);
   if (ownerAuthorization?.status !== "active" ||
       !ownerAuthorization.allowedUses?.includes("training") ||
+      commonVoiceSource?.license !== LICENSE ||
+      !commonVoiceSource.trainingLicensePolicy?.allowed?.includes(LICENSE)) {
+    throw new Error("Importación Common Voice bloqueada: no hay permiso global de entrenamiento o licencia CC0-1.0 autorizada en el registro.");
+  }
+  const ownerAuthorization = registry.projectOwnerAuthorization;
+  const commonVoiceSource = registry.sources?.find((source) => source.id === SOURCE_ID);
+  if (ownerAuthorization?.status !== "active" ||
+      !ownerAuthorization.allowedUses?.includes("training") ||
       commonVoiceSource?.status === "disabled" ||
       !commonVoiceSource?.trainingLicensePolicy?.allowed?.includes(LICENSE)) {
     throw new Error("Importación Common Voice bloqueada: falta autorización global activa o licencia CC0-1.0 en el registro de fuentes.");

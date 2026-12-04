@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { generateKeyPairSync, sign } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,9 +15,49 @@ import {
   decodeStrictUtf8,
   validateSourceCorpusJsonlManifest
 } from "../scripts/ingest-source-corpus-jsonl.mjs";
+import { buildHumanAuthorshipSigningPayload } from "../scripts/human-authorship-attestation.mjs";
 
 const execFile = promisify(execFileCallback);
 const SCRIPT_PATH = fileURLToPath(new URL("../scripts/ingest-source-corpus-jsonl.mjs", import.meta.url));
+const CLI_CREATOR_KEY_PAIR = generateKeyPairSync("ed25519");
+const CLI_CREATOR_KEY_ID = "cli-creator-es-2026";
+function cliAuthorshipDeclaration(creatorReference){
+  const declaration={
+    schemaVersion:"1.0.0",
+    classification:"human-original",
+    humanAuthored:true,
+    aiAssistance:"none",
+    creatorReference,
+    declarationReference:"internal-human-authorship-declaration:cli-es-v1",
+    declaredAt:"2026-12-01T00:00:00.000Z"
+  };
+  const payload=Buffer.from(JSON.stringify(buildHumanAuthorshipSigningPayload(declaration)),"utf8");
+  return {
+    ...declaration,
+    signature:{
+      algorithm:"Ed25519",
+      keyId:CLI_CREATOR_KEY_ID,
+      valueBase64:sign(null,payload,CLI_CREATOR_KEY_PAIR.privateKey).toString("base64")
+    }
+  };
+}
+async function installCliCreatorTrustStore(workspace,creatorReference){
+  const store={
+    schemaVersion:"1.0.0",
+    storeId:"motor-literario/data30-creator-trust-store",
+    keys:[{
+      keyId:CLI_CREATOR_KEY_ID,
+      role:"creator",
+      algorithm:"Ed25519",
+      creatorReference,
+      status:"active",
+      validFrom:"2026-01-01T00:00:00.000Z",
+      validUntil:"2030-01-01T00:00:00.000Z",
+      publicKeyPem:CLI_CREATOR_KEY_PAIR.publicKey.export({type:"spki",format:"pem"})
+    }]
+  };
+  await writeFile(join(workspace,"authority","creator-trust-store.json"),JSON.stringify(store,null,2)+"\n","utf8");
+}
 
 const LANGUAGE_SAMPLES = [
   ["en", "The cat waits.", "Latn", "ltr"],
@@ -293,6 +334,7 @@ test("el CLI recibe bytes originales en el workspace privado y ejecuta el prefli
   t.after(() => rm(directory, { recursive: true, force: true }));
   const workspace = join(directory, "private-intake");
   const prep = await prepareOriginalSourceIntake({ workspace });
+  await installCliCreatorTrustStore(workspace,"internal-creator:qa-es");
   assert.equal(prep.baseLanguageCount, 30);
   assert.equal(prep.targetVariantCount, 97);
   assert.equal(prep.slotCount, 194);
@@ -321,15 +363,25 @@ test("el CLI recibe bytes originales en el workspace privado y ejecuta el prefli
       /declaración explícita de autoría humana/u.test(error.stderr)
   );
 
+  manifest.resource.authorshipDeclaration = cliAuthorshipDeclaration(manifest.resource.creatorReference);
+  const signedDeclaration = manifest.resource.authorshipDeclaration;
   manifest.resource.authorshipDeclaration = {
-    schemaVersion: "1.0.0",
-    classification: "human-original",
-    humanAuthored: true,
-    aiAssistance: "none",
-    creatorReference: manifest.resource.creatorReference,
-    declarationReference: "internal-human-authorship-declaration:qa-es-v1",
-    declaredAt: "2026-12-04T00:00:00.000Z"
+    ...signedDeclaration,
+    signature: {
+      ...signedDeclaration.signature,
+      valueBase64: (signedDeclaration.signature.valueBase64[0] === "A" ? "B" : "A") +
+        signedDeclaration.signature.valueBase64.slice(1)
+    }
   };
+  await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+  await assert.rejects(
+    execFile(process.execPath, [
+      SCRIPT_PATH, "--manifest", manifestPath, "--input", inputPath,
+      "--store-private-intake", "--workspace", workspace
+    ]),
+    error => error && error.code === 2 && /firma Ed25519/u.test(error.stderr)
+  );
+  manifest.resource.authorshipDeclaration = signedDeclaration;
   await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
 
   const { stdout, stderr } = await execFile(process.execPath, [
@@ -367,6 +419,8 @@ test("el CLI recibe bytes originales en el workspace privado y ejecuta el prefli
   assert.equal(storedResource.authorshipDeclaration.classification, "human-original");
   assert.equal(storedResource.authorshipDeclaration.humanAuthored, true);
   assert.equal(storedResource.authorshipDeclaration.aiAssistance, "none");
+  assert.equal(storedResource.authorshipDeclaration.signature.algorithm, "Ed25519");
+  assert.equal(storedResource.authorshipDeclaration.signature.keyId, CLI_CREATOR_KEY_ID);
   assert.equal(storedResource.byteLength, bytes.byteLength);
   assert.equal(storedResource.sha256, report.sourceFingerprintSha256);
 

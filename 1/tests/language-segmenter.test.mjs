@@ -1074,13 +1074,13 @@ test("el segmentador contiene getters y proxies que lanzan al leer el locale", (
 
 
 test("RUNTIME-30: los selectores de variación emoji no convierten símbolos en palabras",()=>{
-  const text="love ❤️ e\\u0301lan";
+  const text="love ❤️ e\u0301lan";
   const result=segmentLanguageText(base({text,granularity:"word",languageTag:"en"}));
   assert.equal(result.status,"complete");
   assert.equal(result.segments.map(piece=>piece.text).join(""),text);
   assert.ok(result.segments.some(piece=>piece.text==="love"&&piece.kind==="word"&&piece.isWordLike===true));
   assert.ok(result.segments.some(piece=>piece.text==="❤️"&&piece.kind==="other"&&piece.isWordLike===false));
-  assert.ok(result.segments.some(piece=>piece.text==="e\\u0301lan"&&piece.kind==="word"&&piece.isWordLike===true));
+  assert.ok(result.segments.some(piece=>piece.text==="e\u0301lan"&&piece.kind==="word"&&piece.isWordLike===true));
   for(const piece of result.segments) {
     assert.equal(piece.text,text.slice(piece.startUtf16,piece.endUtf16));
   }

@@ -40,9 +40,9 @@ CI Area 2-3 [47074912358](https://github.com/jmpixelapp-jpg/desarrollo/actions/r
 | ja | 2.340 | 6.574 | 610,97 | 2.054 (87,8 %) | 894 | 286 |
 | th | 1.402 | 12.889 | 772,54 | 1.177 (84,0 %) | 859 | 225 |
 
-Las métricas de la tabla anterior corresponden al lote histórico de 412 documentos, anterior a DATA-107. La nueva ejecución de CI sobre main confirmó 415 documentos CJK; los resultados actuales se muestran a continuación.
+Las métricas de la tabla anterior corresponden al lote histórico de 412 documentos, anterior a DATA-107. Este resultado fue superado tras integrar DATA-136 restauración y DATA-110; se conserva solo como histórico.
 
-## Resultado actual medido en 415 escritos
+## Resultado histórico medido en 415 escritos (anterior a DATA-136 y DATA-110)
 
 CI [Área 2→3 47128926440](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47128926440), success. Inventario: zh 283 (233 train / 50 holdout), ja 66 (58 / 8), th 66 (46 / 20). Split por documento, con hash estable.
 
@@ -64,3 +64,10 @@ Distribución de longitudes:
 - th: 49 de 1; 132 de 2; 224 de 3–4; 384 de 5–8; 434 de 9–16; 179 de 17 o más.
 
 Los informes y diagnósticos excluyen superficies fuente, IDs y hashes. Las cantidades anteriores son reproducibles en la suite del repositorio.
+
+
+## Cohorte sincronizada — DATA-136 restauración + DATA-110 (4 de diciembre de 2026)
+
+La allowlist explícita del minero se alineó con el descubrimiento dinámico del auditor. Ambos consumidores deben recorrer ahora 421 documentos CJK: 285 zh, 68 ja y 68 th, distribuidos en 13 tags. Se incluyen tres documentos CJK de DATA-136 restauración y tres de DATA-110. DATA-115 aporta 27 escritos no CJK activos; sus tres documentos CJK siguen en staging y quedan excluidos. Las métricas train/holdout, residuos y candidatos se tomarán del CI actual, no de los históricos de 418.
+
+No hay inserción léxica automática. El material es escritura original del proyecto asistida por IA, no humana certificada ni gold. G-DATA-30/G-EXTRACT-30 permanecen cerradas y COMPRENSIÓN-30 sigue bloqueada.

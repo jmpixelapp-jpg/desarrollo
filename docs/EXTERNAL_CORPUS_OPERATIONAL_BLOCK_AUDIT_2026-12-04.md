@@ -1,0 +1,39 @@
+# Auditoría de bloqueo operativo de corpus externo
+
+Fecha: 2026-12-04
+Política vinculante: `PROJECT_PERMISSIONS.md`, ID `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04`.
+
+## Resultado de inspección
+
+Se inspeccionó el árbol completo de `main` (2.817 archivos) y se revisaron workflows, lanzadores y manifiestos de paquetes relacionados con adquisición, importación y entrenamiento.
+
+Hallazgos críticos:
+- `.github/workflows/area-1-authorized-corpus-training.yml` contenía un job manual/push que adquiría Tatoeba y entrenaba perfiles externos.
+- `.github/workflows/area-1-cc0-test-corpus.yml` podía descargar texto CC0 al runner para pruebas.
+- `1/package.json` exponía comandos directos de adquisición, importación y entrenamiento.
+- `1/ENTRENAR_30_IDIOMAS.bat` y `1/ADQUIRIR_30_IDIOMAS.bat` permitían iniciar esas rutas.
+- `2/package.json` exponía preparación, descarga e importación para entrenamiento externo.
+- Los workflows de recepción externa de Área 2 y el launcher Windows ya tenían gates históricos `if: false`; se mantienen así.
+- El workflow Common Voice de Área 1 ejecuta pruebas de importadores/ayuda, no descarga corpora en sus pasos actuales; se conserva como validación de código sin datos externos.
+
+## Mitigaciones aplicadas
+
+1. Deshabilitar el job de entrenamiento externo de Área 1.
+2. Deshabilitar los pasos de descarga de corpus CC0 en CI; conservar compilación y pruebas locales/sintéticas.
+3. Añadir un único hard-stop ejecutable para comandos npm que antes iniciaban adquisición/importación/preparación/entrenamiento externo.
+4. Redirigir los alias peligrosos de los paquetes 1 y 2 al hard-stop.
+5. Convertir los dos lanzadores Windows de adquisición/entrenamiento en avisos bloqueados que terminan sin ejecutar comandos.
+6. Mantener habilitadas auditorías, typecheck, build, pruebas sintéticas, normalización Unicode, runtime y generación de recursos originales propios.
+
+## Restricciones
+
+- No ejecutar workflows antiguos con etiquetas de disparo histórico.
+- No considerar que CC0 o dominio público conceden por sí solos autorización de incorporación o entrenamiento.
+- No promover datos externos a corpus, recursos del producto, índices, modelos ni artefactos descargables.
+- Los tests unitarios que ejercitan lógica pura con fixtures sintéticos pueden permanecer; los tests que dependen de corpus externos solo deben ejecutarse con fixtures propios/sintéticos.
+
+## Pendiente de cierre
+
+- Ejecutar CI completo para los paquetes 1, 2 y 3 tras los cambios.
+- Revisar scripts invocados directamente desde rutas no cubiertas por npm.
+- Clasificar los artefactos históricos de corpus y sus manifests sin reutilizarlos.

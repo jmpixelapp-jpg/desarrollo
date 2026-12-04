@@ -127,3 +127,12 @@ test("rejects malformed or out-of-quote content evidence", () => {
     snapshot, quotes: quotes.map(item => ({...item, contentEvidence:{...item.contentEvidence, start:item.quoteEvidence.start}}))
   }), /contenido citado/u);
 });
+
+
+test("rejects absent quote evidence without throwing an incidental property error", () => {
+  const snapshot = snap("en", '“Hello,” she said.');
+  const quotes = quoteCandidates("en", snapshot.text);
+  assert.throws(() => scanMultilingualDialogueAttributionCandidates({
+    snapshot, quotes: quotes.map(item => ({...item, contentEvidence:null}))
+  }), /contenido citado/u);
+});

@@ -61,13 +61,13 @@ test("DATA-163 reports the actual 19-of-30 baseline and never promotes candidate
     assert.match(triage, new RegExp(`\\| ${language} \\|`, "u"), `${language} must have a triage row`);
   }
   assert.match(triage, /no incrementan el contador de adquisición/u);
-  assert.match(triage, /candidato.*no adquirido/u);
+  assert.match(triage, /candidato.*no adquirido/iu);
 });
 
 test("external candidate files and raw test texts stay outside Git-tracked production corpus", async () => {
-  const ignore = await read(".gitignore");
+  const rootIgnore = await read("../.gitignore");
   const areaIgnore = await read(".gitignore");
   assert.match(areaIgnore, /\.private-training-corpus\//u);
   assert.match(areaIgnore, /\.private-source-intake\//u);
-  assert.ok(ignore.length > 0);
+  assert.ok(rootIgnore.length > 0);
 });

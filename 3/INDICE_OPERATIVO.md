@@ -14,6 +14,10 @@ Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../A
 
 **Fase 3: COMPRENSIÓN-30.** Desarrollo en paralelo desde ahora; integración y aceptación con datos reales tras RUNTIME-30 y DATA-30.
 
+## Cierre de validación humana
+
+- [Plan operativo de cierre: 30 idiomas / 97 variantes](docs/PLAN_CIERRE_VALIDACION_HUMANA_30_IDIOMAS_97_VARIANTES.md) — doble revisión ciega, adjudicación, derechos, puertas de aceptación y tablero de evidencia. Protocolo preparado; la ejecución humana no se presume.
+
 ## Orden de lectura
 1. [Mandato operativo](INSTRUCCIONES_IA.md)
 2. [Responsabilidad y criterios de aceptación](RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md)

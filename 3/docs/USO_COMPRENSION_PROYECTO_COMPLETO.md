@@ -116,3 +116,10 @@ La salida contiene `mode: "project"`, los informes por documento, continuidad, c
 ## Prueba de regresión
 
 `tests/analyze-document-understanding-cli.test.mjs` cubre el modo de proyecto, el paso de continuidad entre documentos, la salida CLI y el rechazo de evidencia perteneciente a otro proyecto.
+
+
+## Vinculación de turnos de diálogo con acontecimientos
+
+El orquestador acepta opcionalmente `dialogueEvents`, con turnos anotados que incluyen hablante, destinatario, cronología declarada, tipo de intervención y evidencia textual. El puente `bridgeNarrativeEventsToDialogue` busca acontecimientos del mismo documento y revisión cuyo tramo de evidencia contenga por completo el turno.
+
+El resultado distingue evento contenedor único, varios eventos candidatos y turno sin evento contenedor. Una coincidencia única localiza el turno en el texto, pero no demuestra causalidad, comprensión del destinatario ni identidad verificada. No se deducen enlaces de pregunta-respuesta ni transferencia de conocimiento a partir de la cercanía.

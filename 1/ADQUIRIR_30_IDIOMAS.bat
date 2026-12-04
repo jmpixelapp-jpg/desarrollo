@@ -1,42 +1,64 @@
 @echo off
 setlocal EnableExtensions
-title Motor Literario - adquisicion privada de 30 idiomas
+title Motor Literario - pruebas RUNTIME-30 con corpus CC0
 
-if not defined MOTOR_LITERARIO_CORPUS_ROOT set "MOTOR_LITERARIO_CORPUS_ROOT=%USERPROFILE%\MotorLiterario-Corpus"
-set "LAUNCHER=%~dp0scripts\prepare-private-training-data.ps1"
+set "AREA_DIR=%~dp0"
+set "OUTPUT_ROOT=%TEMP%\MotorLiterario-CC0-TestCorpus-%RANDOM%-%RANDOM%"
 
-if not exist "%LAUNCHER%" (
-    echo ERROR: no se encuentra scripts\prepare-private-training-data.ps1.
-    echo Abra este iniciador desde la carpeta 1 de una copia completa del repositorio.
-    if not "%MOTOR_LITERARIO_NO_PAUSE%"=="1" pause
-    exit /b 2
+where node >nul 2>nul
+if errorlevel 1 (
+  echo ERROR: Node.js no esta instalado o no esta disponible en PATH.
+  exit /b 2
+)
+where npm >nul 2>nul
+if errorlevel 1 (
+  echo ERROR: npm no esta instalado o no esta disponible en PATH.
+  exit /b 2
+)
+
+for /f "delims=" %%V in ('node -p "process.versions.node"') do set "NODE_VERSION=%%V"
+node -e "const v=process.versions.node.split('.').map(Number); if(v[0]<22||(v[0]===22&&v[1]<13)) process.exit(1)"
+if errorlevel 1 (
+  echo ERROR: se requiere Node.js 22.13.0 o superior. Detectado: %NODE_VERSION%
+  exit /b 2
 )
 
 echo.
 echo ============================================================
-echo  MOTOR LITERARIO - ADQUISICION PRIVADA
+echo  CORPUS REAL CC0 - SOLO PRUEBAS FUNCIONALES RUNTIME-30
 echo ============================================================
 echo.
-echo Se prepararan los corpus Tatoeba para los 30 idiomas y los
-echo cinco corpus UD train-only para segmentacion.
-echo La salida privada sera:
-echo %MOTOR_LITERARIO_CORPUS_ROOT%
-echo.
-echo Se requiere Node.js 22.13.0 o superior y conexion a Internet.
-echo No se descargan paquetes Common Voice en esta ejecucion.
-echo No se suben corpus ni perfiles al repositorio.
+echo Licencia admitida: CC0 1.0 exacta, verificada por registro.
+echo Uso: pruebas funcionales; NO entrenamiento ni contenido del producto.
+echo Sin traducciones, audio, corpus CC BY ni Universal Dependencies.
+echo Los textos se guardaran solo en una carpeta privada temporal:
+echo %OUTPUT_ROOT%
 echo.
 
-powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%LAUNCHER%" -IncludeUdWordSegmentation -OutputRoot "%MOTOR_LITERARIO_CORPUS_ROOT%"
+call npm install --prefix "%AREA_DIR%" --no-audit --no-fund
+if errorlevel 1 (
+  echo ERROR: no se pudieron instalar las dependencias.
+  exit /b 3
+)
+
+call npm run build --prefix "%AREA_DIR%"
+if errorlevel 1 (
+  echo ERROR: no se pudo compilar RUNTIME-30.
+  exit /b 4
+)
+
+node "%AREA_DIR%scripts\acquire-cc0-test-corpus.mjs" --output-dir="%OUTPUT_ROOT%" --max-per-language=30
 set "EXIT_CODE=%ERRORLEVEL%"
 
 echo.
 if "%EXIT_CODE%"=="0" (
-    echo ADQUISICION TERMINADA. Conserve la carpeta privada indicada arriba.
+  echo PRUEBAS CC0 COMPLETADAS. Revise el informe agregado en:
+  echo %OUTPUT_ROOT%\cc0-test-report.json
+  echo Elimine la carpeta temporal al terminar las pruebas.
 ) else (
-    echo LA ADQUISICION NO TERMINO CORRECTAMENTE. Codigo: %EXIT_CODE%
-    echo Conserve la carpeta de salida para diagnostico; no la suba a Git.
+  echo EJECUCION INCOMPLETA O CON ERRORES. Codigo: %EXIT_CODE%
+  echo Revise los codigos de error y las brechas de cobertura del informe.
+  echo No use resultados parciales como aceptacion 30/30.
 )
 echo.
-if not "%MOTOR_LITERARIO_NO_PAUSE%"=="1" pause
 exit /b %EXIT_CODE%

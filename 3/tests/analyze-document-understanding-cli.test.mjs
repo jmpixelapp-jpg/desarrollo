@@ -58,6 +58,54 @@ test("invalid payload returns a nonzero result and a readable error", async () =
 });
 
 
+test("runs a project manifest through cross-document continuity and work-context integration", () => {
+  const second = {...snapshot, documentId:"chapter-2", revision:5,
+    language:"en", text:"Ana returned."};
+  const project = {
+    projectId:"cli-project",
+    documents:[
+      {snapshot, entityMentions:[{
+        entityId:"ana", entityKind:"character", status:"supported",
+        annotationOrigin:"human-authored",
+        evidence:{projectId:snapshot.projectId,documentId:snapshot.documentId,
+          revision:snapshot.revision,start:0,end:3,excerpt:"Ana"}
+      }]},
+      {snapshot:second, entityMentions:[{
+        entityId:"ana", entityKind:"character", status:"supported",
+        annotationOrigin:"human-authored",
+        evidence:{projectId:second.projectId,documentId:second.documentId,
+          revision:second.revision,start:0,end:3,excerpt:"Ana"}
+      }]}
+    ]
+  };
+  const result = analyzeDocumentBatchJSON(JSON.stringify(project));
+  assert.equal(result.mode,"project");
+  assert.equal(result.projectId,"cli-project");
+  assert.equal(result.counts.documents,2);
+  assert.equal(result.counts.languages,2);
+  assert.equal(result.counts.recurringCharacters,1);
+  assert.equal(result.continuity.recurringCharacters[0].documentCount,2);
+  assert.ok(result.documents.every(item => item.interpretationStatus ===
+    "surface-evidence-collected-semantic-resolution-pending"));
+});
+
+test("project CLI mode preserves a machine-readable report and validates malformed project manifests", async () => {
+  const output = {value:"",write(chunk){this.value+=chunk;}};
+  const errors = {value:"",write(chunk){this.value+=chunk;}};
+  const project = {projectId:"cli-project",documents:[{snapshot}]};
+  const code = await runDocumentUnderstandingCli([], {
+    stdinText:JSON.stringify(project),stdout:output,stderr:errors
+  });
+  assert.equal(code,0);
+  assert.equal(errors.value,"");
+  const report = JSON.parse(output.value);
+  assert.equal(report.mode,"project");
+  assert.equal(report.counts.documents,1);
+  assert.throws(() => analyzeDocumentBatchJSON(JSON.stringify({
+    projectId:"cli-project",documents:[{snapshot:{...snapshot,projectId:"other"}}]
+  })),/projectId/u);
+});
+
 test("runs chapter snapshots as an isolated batch and aggregates by language", () => {
   const second = {...snapshot, documentId:"chapter-2", language:"en", text:"Mara opened the door. Later, Mara left."};
   const result = analyzeDocumentBatchJSON(JSON.stringify({snapshots:[snapshot,second]}));

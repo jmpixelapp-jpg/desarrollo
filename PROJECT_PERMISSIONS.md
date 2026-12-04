@@ -1,80 +1,123 @@
-# Política vigente de derechos de autor, referencias externas y desarrollo independiente
+# Permiso del propietario — material externo solo como referencia para desarrollo independiente
 
-**ID:** OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04  
-**Estado:** vigente; prevalece sobre toda autorización, nota, script, registro o documentación anterior que la contradiga.  
-**Instrucción del propietario:** utilizar material de terceros protegido por derechos de autor únicamente como material de referencia para desarrollar nuestro propio trabajo original e independiente.
+**Decisión:** `OWNER-AUTH-EXT-CORPUS-2026-12-02`  
+**Estado:** vigente; esta versión recoge la aclaración más reciente del propietario.  
+**Ámbito:** Motor Literario, Áreas 1, 2 y 3; los 30 idiomas prioritarios.
 
-## 1. Regla principal — leer antes de adquirir o desarrollar
+> **Regla única:** el material de terceros, incluso cuando esté protegido por derechos de autor, puede consultarse lícitamente como referencia para estudiar y desarrollar nuestros propios componentes de forma independiente. No se copia ni se incorpora al producto. No se usa para entrenar o ajustar modelos del proyecto.
 
-Se permite consultar material de terceros cuando el acceso y la consulta sean lícitos. Puede incluir textos, libros, corpus, diccionarios, traducciones, transcripciones, anotaciones, documentación lingüística, artículos, modelos y otros recursos. Su función es servir de **referencia de estudio**, no convertirse en contenido, datos o componentes del producto.
+Esta regla **sustituye todas las autorizaciones anteriores más amplias** que pudieran interpretarse como permiso para copiar, adaptar, entrenar con, redistribuir o integrar directamente material de terceros. Cuando otros documentos o scripts contradigan esta política, prevalece este archivo.
 
-A partir del estudio, el equipo desarrollará independientemente código, algoritmos, reglas, estructuras lingüísticas, explicaciones, ejemplos, textos, léxicos y demás recursos originales. El resultado debe ser redactado e implementado desde cero y no reproducir la expresión protegida ni partes sustanciales de la fuente.
+## 1. Material que se puede consultar como referencia
 
-## 2. Prohibiciones bajo el permiso general actual
+El permiso del propietario incluye expresamente estas categorías:
 
-No se autoriza:
+- **Textos y corpus:** prosa, artículos, ejemplos, corpus generales, especializados o paralelos.
+- **Diccionarios y recursos léxicos:** diccionarios monolingües y bilingües, léxicos, glosarios, terminologías y bases de vocabulario.
+- **Traducciones:** ejemplos traducidos, corpus paralelos y memorias de traducción.
+- **Transcripciones:** texto transcrito de audio o vídeo, cuando el acceso y la consulta estén permitidos.
+- **Anotaciones y recursos lingüísticos:** etiquetas, análisis, segmentaciones, árboles, metadatos lingüísticos y documentación.
+- **Modelos y pesos preentrenados:** documentación, tarjetas de modelo, arquitectura y comportamiento observable; se pueden consultar o evaluar en privado solo cuando la licencia y los términos del proveedor permitan ese acceso y esa evaluación. Esta autorización no permite copiar sus pesos al producto, ajustarlos ni entrenar con ellos.
+- **Recursos derivados y perfiles lingüísticos de terceros:** perfiles estadísticos, léxicos derivados, embeddings, índices, recursos por idioma/variante y otros materiales publicados por terceros, únicamente como referencia lícita.
 
-- copiar, descargar para reutilización, almacenar como corpus de trabajo del producto o reproducir material protegido, salvo copias técnicas temporales estrictamente necesarias y lícitas para su consulta;
-- copiar o adaptar textos, traducciones, diccionarios, transcripciones, anotaciones o ejemplos de terceros;
-- incorporar material de terceros al código, repositorio, paquetes, base de datos, índices, recursos descargables o contenido distribuido del producto;
-- incluir material protegido en datasets de entrenamiento, validación o evaluación propios;
-- entrenar, ajustar o destilar modelos propios con material protegido consultado bajo este permiso;
-- integrar, redistribuir o desplegar modelos, checkpoints o pesos de terceros como parte del producto bajo este permiso;
-- presentar material externo o derivaciones sustanciales como creación original o propiedad exclusiva del proyecto.
+No hace falta volver a pedir al propietario una autorización general para consultar estas categorías como referencia lícita. Eso no elimina la obligación de respetar los derechos del autor, la licencia de la fuente ni las condiciones del proveedor.
 
-Una paráfrasis, traducción, resumen, embedding, vectorización, extracción estadística o transformación no elimina automáticamente los derechos de autor ni convierte por sí sola el resultado en independiente. No utilizar esos procedimientos para reconstruir o sustituir una obra o corpus protegido.
+## 2. Finalidad permitida: desarrollar nuestro propio trabajo
 
-## 3. Qué sí se puede hacer para el desarrollo independiente
+El material externo se utiliza para comprender el problema y construir una implementación independiente. Está permitido:
 
-- estudiar conceptos, gramática, morfología, sintaxis, semántica, pragmática, convenciones y patrones lingüísticos generales;
-- comparar explicaciones y descripciones para identificar problemas o requisitos técnicos;
-- registrar notas propias y citas breves cuando sean lícitas y necesarias para análisis, con fuente y contexto;
-- implementar algoritmos, reglas y estructuras propias sin copiar la expresión ni la organización protegida de una fuente;
-- redactar desde cero ejemplos, textos, explicaciones, diálogos y datos sintéticos;
-- crear pruebas con ejemplos originales o sintéticos, o con recursos cuyo uso para esa prueba esté específicamente autorizado;
-- mantener una bitácora de fuentes consultadas y decisiones de diseño para acreditar la independencia del desarrollo.
+1. Consultar y estudiar una fuente a la que se tenga acceso legítimo.
+2. Observar características generales del idioma: reglas, patrones gramaticales, ortografía, morfología, orden, segmentación, usos y fenómenos lingüísticos.
+3. Comparar explicaciones y enfoques de distintas fuentes para entender diferencias entre idiomas y variantes.
+4. Registrar notas de investigación breves, referencias bibliográficas, licencias, versiones y conclusiones propias sin copiar pasajes protegidos.
+5. Diseñar y escribir desde cero nuestro código, algoritmos, reglas, pruebas, ejemplos, diccionarios de trabajo, estructuras, perfiles y componentes.
+6. Evaluar nuestros componentes originales contra criterios y fenómenos conocidos, sin convertir el contenido protegido de referencia en datos de entrenamiento o en contenido del producto.
 
-No copiar la selección, coordinación o disposición sustancial de un corpus o diccionario. No convertir una fuente de referencia en un sustituto funcional de una base protegida.
+El resultado debe ser **desarrollo propio e independiente**: código propio, reglas implementadas por nosotros y contenido original redactado desde cero. Se pueden estudiar hechos, ideas, métodos y patrones lingüísticos generales cuando no se copie expresión protegida ni se extraigan partes sustanciales de una base de datos.
 
-## 4. Licencias, dominio público y excepciones
+## 3. Lo que esta autorización NO permite
 
-La autorización del propietario del proyecto no sustituye los derechos de los autores, titulares, proveedores ni las condiciones de acceso. El hecho de que un recurso sea gratuito, accesible en Internet, de código abierto, descargable o etiquetado como “open” no concede automáticamente derechos de reutilización.
+Salvo que exista una autorización adicional, específica y documentada del titular de los derechos —y revisión de compatibilidad legal—, queda prohibido:
 
-- **Copyright / todos los derechos reservados:** solo consulta lícita como referencia; no copia, entrenamiento ni incorporación.
-- **CC BY / CC BY-SA / CC BY-NC / CC BY-ND:** no se incorporan ni se usan para entrenar bajo el permiso general actual. Las condiciones de atribución o ShareAlike no equivalen a una aprobación del propietario para integrarlos.
-- **CC0 / dominio público:** pueden evaluarse como candidatos, pero no quedan aprobados automáticamente para producto o entrenamiento. Se requiere una aprobación específica documentada para la fuente, versión, operación y destino concretos, además de verificar el estatus y la licencia.
-- **Licencia desconocida, contradictoria o no verificable:** no adquirir ni reutilizar; limitarse a una consulta pública lícita que no infrinja condiciones.
-- **Modelos y pesos:** no usar para entrenamiento, ajuste, redistribución ni integración del producto bajo el permiso general. Evaluar solo documentación pública como referencia; cualquier uso técnico requiere aprobación específica y revisión de los términos del modelo, pesos, proveedor y servicio.
-- **Código, bibliotecas, runtimes, APIs y servicios:** siempre requieren su propia licencia/permiso. Esta política no concede permiso de copia ni de uso funcional.
+- Copiar o reproducir obras, páginas, corpus, entradas de diccionario, traducciones, transcripciones o anotaciones de terceros.
+- Descargar o conservar corpus completos o colecciones protegidas solo porque estén públicamente accesibles. La descarga y la copia local también pueden constituir actos sujetos a derechos o términos.
+- Traducir, adaptar, parafrasear o transformar material protegido para producir una versión sustitutiva. Una traducción, paráfrasis, embedding, vectorización o conversión de formato no elimina por sí sola los derechos de la fuente.
+- Extraer o reconstruir una parte sustancial de una obra, diccionario, corpus o base de datos.
+- Usar material de terceros para entrenar o ajustar modelos, perfiles estadísticos o parámetros del proyecto. Tampoco se permite usarlo para crear conjuntos de entrenamiento, validación o evaluación del producto.
+- Incorporar textos, corpus, diccionarios, traducciones, transcripciones, anotaciones, pesos, checkpoints, embeddings, índices, perfiles o recursos derivados de terceros en el producto, sus paquetes, repositorios, datasets, bibliotecas internas de producción o contenido entregado a usuarios.
+- Publicar, compartir, redistribuir, re-alojar o entregar material de referencia a otros usuarios.
+- Presentar material externo como escrito, creado, recopilado o propiedad original del proyecto.
+- Usar un modelo/peso preentrenado de terceros como dependencia del runtime o servicio de producción, o incluirlo en la distribución del producto.
 
-## 5. Proceso obligatorio de trabajo
+**Importante:** que un recurso sea gratuito, CC0, de dominio público o descargable no amplía por sí solo el permiso interno del proyecto. CC0 y dominio público se pueden consultar como referencia; cualquier uso más amplio (copia local persistente, entrenamiento, modificación, publicación o integración) requiere autorización específica documentada para ese recurso y esa operación.
 
-1. Antes de consultar una fuente, registrar título, autor/proveedor, URL oficial, fecha, idioma/variante y licencia/condiciones visibles.
-2. Confirmar que la consulta es lícita y respeta términos de acceso, privacidad, restricciones técnicas y derechos aplicables.
-3. Extraer únicamente ideas, hechos, reglas generales o requisitos que puedan implementarse independientemente; no copiar fragmentos extensos ni estructuras sustanciales.
-4. Crear una especificación propia en lenguaje del proyecto y desarrollar código/contenido desde cero.
-5. Mantener ejemplos y pruebas originales o sintéticos; excluir el material de referencia de los datasets y artefactos del producto.
-6. Registrar la fuente y cómo influyó en el requisito, sin adjuntar ni replicar la obra protegida.
-7. Revisar similitudes antes de integrar entregables: si hay coincidencia expresiva sustancial o dudas, detener, reescribir independientemente y escalar.
-8. Si se propone una excepción de incorporación o entrenamiento, detener esa operación hasta contar con aprobación específica documentada del propietario y verificación de los derechos/licencias.
+## 4. Respeto de derechos de autor, licencias y acceso
 
-## 6. Aprobación específica para una excepción
+La autorización del propietario regula lo que puede hacer el equipo dentro del proyecto; **no sustituye el permiso del titular de derechos ni crea una excepción legal**.
 
-Una excepción no se presume ni se deriva de autorizaciones anteriores. Debe documentar, como mínimo: recurso exacto y versión; titular/proveedor; licencia y evidencia; uso solicitado (consulta, copia, transformación, entrenamiento, evaluación, integración, redistribución o servicio alojado); finalidad comercial; territorio/jurisdicción si es relevante; obligaciones de atribución; destino y almacenamiento; tratamiento de derivados; y aprobación expresa del propietario para esa operación concreta. Si falta un elemento, el recurso permanece solo como referencia.
+Antes de consultar o utilizar una fuente:
 
-## 7. Separación de datos y afirmaciones de propiedad
+- Comprobar la autoría, el origen, la licencia y los términos de acceso disponibles.
+- Consultar solo contenido al que se tenga acceso legítimo; respetar paywalls, autenticación, límites de API, términos de servicio y restricciones de uso.
+- No eludir controles técnicos, restricciones de descarga o medidas de protección.
+- Distinguir el derecho a leer/consultar del derecho a descargar, almacenar, copiar, transformar, entrenar o redistribuir.
+- Si los términos son desconocidos, contradictorios o no permiten concluir que la consulta prevista es lícita, no adquirir la copia ni procesar el material; registrar la fuente como pendiente y continuar con otra fuente válida.
+- No recopilar datos personales, identificadores de hablantes ni datos sensibles innecesarios. En transcripciones, considerar por separado los derechos sobre la obra, la grabación y la transcripción, además de privacidad y consentimiento.
+- En modelos, revisar por separado la licencia de los pesos, el model card, la política de uso y los términos del proveedor/API. No asumir que "open weights" significa libre de restricciones.
 
-Mantener separados: (a) material externo consultado como referencia; (b) notas de investigación propias; (c) código y contenido creados independientemente; (d) datos sintéticos; y (e) cualquier recurso que haya recibido una excepción específica. Nunca etiquetar el material externo como original, propio o de titularidad exclusiva del proyecto.
+Esta política no es dictamen jurídico. Cuando una fuente plantea una duda material sobre derechos, se bloquea esa operación concreta hasta contar con una base legal o permiso verificable.
 
-## 8. Prevalencia y limpieza de documentación histórica
+## 5. Desarrollo independiente y recursos propios
 
-Esta política **revoca y sustituye** las decisiones anteriores OWNER-AUTH-EXT-CORPUS-2026-12-02 y sus reafirmaciones en la medida en que autorizaban entrenamiento, fine-tuning, incorporación o distribución de material externo de forma general. Cualquier instrucción histórica como “training”, “product-integration”, “product incorporation authorized”, “no repeat owner approval”, o una allowlist de licencias para entrenamiento, queda obsoleta salvo que exista una excepción específica posterior que identifique el recurso y la operación.
+Los recursos que creemos deben tener procedencia propia y no reproducir material protegido:
 
-Los adaptadores, scripts, workflows y comandos históricos que descarguen o entrenen con corpus externos no se deben ejecutar para entrenamiento ni incorporación. Deben permanecer deshabilitados o limitados a pruebas con material original/sintético hasta que se revisen y adecuen a esta política. La existencia de una autorización anterior o un registro de fuente no habilita la operación.
+- Redactar ejemplos y textos nuevos; no traducir frases de referencia ni hacer paráfrasis cercanas.
+- Diseñar algoritmos, tokenizadores, segmentadores y analizadores a partir de especificaciones y observaciones generales, no copiando implementaciones de terceros.
+- Crear diccionarios propios con definiciones y ejemplos originales. No copiar entradas, selección, orden, explicaciones o estructura protegida de otros diccionarios.
+- Crear perfiles y métricas propios desde datos originalmente creados por el proyecto o desde observaciones generales no protegibles; no generar perfiles a partir de corpus protegidos bajo esta autorización.
+- Si un recurso derivado procede de material de terceros y conserva expresión protegida, estructura sustancial o permite reconstruir la fuente, sigue tratándose como material de terceros y no se integra.
+- Mantener revisión de similitud, trazabilidad y notas de diseño para demostrar el desarrollo independiente.
 
-Esta política es una instrucción de alcance del proyecto, no un dictamen jurídico. Ante duda sobre licitud, derechos o similitud sustancial, detener el uso y solicitar revisión.
+Un recurso no se vuelve propio por normalizarlo, resumirlo, vectorizarlo, traducirlo, cambiarle el formato o generar un hash.
 
-## 9. Historial
+## 6. Aplicación a las tres áreas
 
-- **2026-12-02/03:** se documentó una autorización amplia para adquisición, entrenamiento e integración de recursos externos. Esa autorización queda revocada en el alcance indicado en la sección 8.
-- **2026-12-04:** el propietario precisa que los materiales protegidos por derechos de autor deben usarse únicamente como referencia para realizar desarrollo propio e independiente. Se establece esta política como regla vigente y prevalente.
+| Área | Uso de referencia permitido | Resultado que debe desarrollar el proyecto |
+|---|---|---|
+| **1 — RUNTIME-30** | Consultar gramáticas, diccionarios, documentación y ejemplos lícitamente accesibles para entender cada idioma. | Runtime, reglas, segmentadores, tokenizadores, perfiles y pruebas desarrollados independientemente. No copiar bibliotecas, léxicos o pesos de terceros. |
+| **2 — DATA-30** | Estudiar fuentes y catálogos para definir requisitos, formatos, cobertura y criterios de calidad. | Corpus original redactado/creado por el proyecto, con procedencia propia. No importar corpus protegidos como dataset del producto. |
+| **3 — COMPRENSIÓN-30** | Estudiar descripciones lingüísticas, narrativas y ejemplos para comprender fenómenos generales. | Analizadores, estructuras de conocimiento, relaciones, continuidad y ejemplos originales desarrollados por nosotros. |
+
+## 7. Registro, almacenamiento y auditoría
+
+Cuando se consulte una fuente para el desarrollo, conservar una ficha de referencia mínima: proveedor/autor, título, URL, fecha de consulta, idioma/variante, licencia o términos observados, finalidad de consulta y notas propias. No copiar el texto de la fuente en la ficha.
+
+- Mantener las notas y referencias separadas del corpus original del proyecto.
+- No guardar corpus completos, archivos de diccionario, transcripciones, pesos ni paquetes de terceros en Git.
+- No almacenar más contenido del necesario para documentar la referencia.
+- No convertir un catálogo de disponibilidad en una afirmación de adquisición o cobertura.
+- Distinguir recursos propios, material sintético, material externo consultado y resultados de pruebas.
+- Las auditorías pueden registrar métricas agregadas y hashes de recursos propios; no conservar fragmentos protegidos como "evidencia" salvo que exista permiso específico.
+
+## 8. Estado de los antiguos pipelines de corpus
+
+Los siguientes pipelines se mantienen en el repositorio como código histórico o herramientas que requieren revisión, pero **no están autorizados para adquirir material de terceros para entrenamiento ni para producto bajo la regla vigente**:
+
+- Tatoeba: adquisición masiva, preparación de corpus privado y entrenamiento de perfiles externos.
+- Common Voice: descarga autenticada, importación de transcripciones y extracción de paquetes para entrenamiento.
+- Entrenamiento de perfiles n-grama a partir de corpus externos.
+- Cualquier pipeline de Área 2 o Área 3 que convierta material externo en corpus de trabajo, muestras de entrenamiento, perfiles o datasets del producto.
+
+Los ejecutores deben bloquearse por defecto. La excepción específica del adaptador CC0 de pruebas en memoria continúa teniendo el alcance definido por su propio test: no habilita adquisición persistente, entrenamiento ni integración.
+
+## 9. Historial y precedencia
+
+- **2026-12-02 — OWNER-AUTH-EXT-CORPUS-2026-12-02:** se documentó inicialmente una autorización más amplia para corpus externos.
+- **Aclaración vigente del propietario:** el material externo —incluidos textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos preentrenados, recursos derivados y perfiles lingüísticos— es solo material de referencia lícitamente consultado para nuestro desarrollo independiente. No copiar, entrenar, publicar ni incorporar al producto.
+- Esta aclaración sustituye las secciones antiguas que autorizaban incorporación al producto, entrenamiento con material de terceros o redistribución condicionada a licencias. No pedir de nuevo permiso general para consulta de referencia; sí bloquear usos fuera de ese alcance.
+
+## 10. Instrucción permanente al agente
+
+Antes de cada tarea relacionada con datos, fuentes lingüísticas, modelos, traducciones o corpus, leer este archivo y `AGENTS.md`.
+
+**Pregunta de control obligatoria:** ¿estoy usando la fuente solo para comprender y desarrollar una solución original, o estoy copiando, transformando, entrenando, publicando o incorporando material ajeno? Si es lo segundo, detener ese flujo. El permiso vigente es de referencia y desarrollo independiente, no de reutilización de material de terceros.

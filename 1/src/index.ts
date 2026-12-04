@@ -731,6 +731,10 @@ export {
   MAX_LANGUAGE_DOCUMENT_RUNTIME_BLOCK_TEXT_UNITS
 } from "./language-document-runtime.js";
 export type {
+  LanguageDocumentRuntimeBatchLexicalStrategy,
+  LanguageDocumentRuntimeBatchLexicalStatus,
+  LanguageDocumentRuntimeBatchLexicalCoverageByLanguage,
+  LanguageDocumentRuntimeBatchLexicalCoverage,
   LanguageDocumentRuntimeBatchCounts,
   LanguageDocumentRuntimeBatchCoverage,
   LanguageDocumentRuntimeBatchItem,

@@ -41,7 +41,7 @@ test("preserves ambiguous and uncertain claims without forcing a verdict",()=>{
 
 test("requires event anchors and exact evidence for every claim",()=>{
  assert.throws(()=>audit([claim("a")],[]),/acontecimiento no anclado/u);
- assert.throws(()=>audit([claim("a",{evidence:{...evidence("La lámpara estaba encendida."),revision:8}}]),[anchor]),/snapshot exacto/u);
+ assert.throws(()=>audit([claim("a",{evidence:{...evidence("La lámpara estaba encendida."),revision:8}})],[anchor]),/snapshot exacto/u);
 });
 
 test("detects a proposition incorrectly bound to multiple events",()=>{

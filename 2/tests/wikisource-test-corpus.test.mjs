@@ -445,3 +445,16 @@ test("DATA-166 uses shorter documented replacements for the four timeout languag
     assert.ok(row.authorEvidenceUrl.startsWith("https://"));
   }
 });
+
+test("DATA-166 outcome diagnostics end each language record with a real newline", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { dirname, resolve } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const source = await readFile(resolve(dirname(fileURLToPath(import.meta.url)), "../scripts/prepare-wikisource-test-corpus.mjs"), "utf8");
+  const lines = source.split("\\n").filter(line => line.includes("DATA-166_OUTCOME"));
+  assert.equal(lines.length, 3);
+  for (const line of lines) {
+    assert.ok(line.includes(' + "\\n");'));
+    assert.equal(line.includes(' + "\\\\n");'), false);
+  }
+});

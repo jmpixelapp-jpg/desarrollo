@@ -60,7 +60,7 @@ function fixtureReport() {
         tag: "zh-Hans", baseLanguage: "zh", documents: 10, trainDocuments: 5, holdoutDocuments: 5, partialDocuments: 0,
         eligibleCandidateCount: 1, candidates: [evidence("圖書館", 4, 8, 2, 3)],
         eligibleWholeWordCandidateCount: 2, wholeWordCandidates: [
-          evidence("圖書館", 5, 10, 3, 4), evidence("保存", 6, 12, 2, 2)
+          evidence("圖書館", 5, 10, 3, 4), evidence("保存", 4, 8, 2, 2)
         ]
       },
       {

@@ -23,6 +23,12 @@ La aceptación de COMPRENSIÓN-30 permanece **BLOQUEADA POR EVIDENCIA HUMANA** h
 
 Los 30 prompts originales existentes son instrumentos de elicitación pendientes de revisión. No cubren por sí solos las 97 variantes ni constituyen respuestas humanas.
 
+### Mínimo estructural por variante (alineado con el registro operativo vigente)
+
+El registro `3/docs/REGISTRO_OPERATIVO_97_VARIANTES_ADQUISICION_REAL.md` establece, para **cada una** de las 97 variantes: al menos 3 documentos originales distintos, 3 fuentes independientes, 2 titulares/creadores, 2 géneros y representación en las particiones development, validation y test. Por tanto, el mínimo agregado es 291 documentos originales y 291 relaciones documento/fuente independientes distribuidas por variante; no se puede completar una variante con excedentes de otra. Los dos creadores son un mínimo por variante, no necesariamente 194 personas únicas en todo el proyecto. La revisión lingüística y la adjudicación se registran separadamente de la autoría.
+
+El estado publicado en el catálogo operativo al corte es **0/97 variantes READY_OFFLINE**. La existencia de recursos propios o fixtures técnicos no modifica ese estado sin pasar el flujo de derechos, privacidad, revisión e integridad.
+
 ## 3. Política de contenido y derechos (bloqueante)
 
 Aplicar siempre `PROJECT_PERMISSIONS.md` y `AGENTS.md`:

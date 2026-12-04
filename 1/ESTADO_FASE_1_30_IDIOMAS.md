@@ -1,7 +1,48 @@
-# Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 22:40 UTC (19:40 BRT)
+# Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 · tanda de regresión 30/30
+
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
 **Runtime documental:** `0.6.18` · **Segmentador:** `0.4.12` / schema `1.1.0` · **Adaptador canónico:** `0.2.7` / schema `1.1.0` · **Lote documental:** schema `1.2.0` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
+
+
+## RUNTIME-30 — regresión de no fuga con los 30 paquetes léxicos propios (2026-12-04)
+
+**Implementación:** commit de código `d6548ef4669f8e8f39e90087057f9d5045ecb7cb` en `main`. Documentación actualizada en commits consecutivos `80e0dae` (especificación del adaptador), `dd16c18` (índice operativo) y `ce3e8fc` (README).
+
+### Cambio realizado
+
+- Se amplía `tests/own-language-lexicon-real-packages.test.mjs`: después de comprobar los manifiestos y recursos JSONL propios, el test ejecuta `processLanguageDocumentWithApprovedLexiconPackages` una vez para cada uno de los 30 idiomas base del registro.
+- Cada ejecución usa únicamente un texto sintético del proyecto y el manifiesto real de ese idioma. Los paquetes tienen revisión léxica `pending`; se envían deliberadamente `assets: []` para comprobar que el cargador detiene la operación en la puerta de revisión, antes de requerir o exponer bytes.
+- Las 30 iteraciones exigen documento existente con reconstrucción exacta, locale declarado exacto, un paquete suministrado, estado `pending`, cero paquetes cargados, `loadedEntryCount: 0`, cero entradas por variante y estado general `partial`.
+- La prueba recorre los 30 manifiestos reales; no altera sus bytes, hashes, manifiestos ni recibos y no promueve borradores.
+- Es una regresión de aislamiento/seguridad de la integración, **no** una validación de corrección lingüística nativa, no habilita los 30 léxicos y no cambia la aceptación gold (continúa 0/30 idiomas y 0/97 variantes).
+
+### Archivos documentados
+
+- `1/tests/own-language-lexicon-real-packages.test.mjs`
+- `1/docs/APPROVED_LEXICON_PACKAGE_RUNTIME.md`
+- `1/INDICE_OPERATIVO.md`
+- `1/README.md`
+- Este registro maestro.
+
+### Validación observada en el commit de código
+
+- Área 1 workflow [#47442471325](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47442471325), commit `d6548ef`, terminó `success`.
+- Pasaron `typecheck`, `build`, auditoría de normalización Unicode, verificación de tablas Unicode, suite completa de Área 1 más benchmarks, auditoría de los 30 paquetes propios y verificación de muestras originales (30 idiomas).
+- Matriz Node.js 26: Linux, macOS y Windows terminaron `success` en sus pasos de compilación, auditoría Unicode y conformidad multilingüe.
+- La suite completa de Área 1 terminó `success`; el resumen de jobs consultado no expuso el conteo total de subtests de esa ejecución, por lo que no se atribuye un nuevo total numérico aquí.
+- El workflow de adquisición/entrenamiento externo [#47442471471](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47442471471) terminó `skipped`. Los pasos heredados de adquisición/entrenamiento del workflow Área 1 también fueron `skipped`, como exige la política vigente reference-only.
+- La integración transversal [#47442471281](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47442471281) se inició con el commit de código, pero los cambios documentales posteriores dispararon nuevas ejecuciones y pudieron cancelar la anterior. No se atribuye un resultado `success` a ese workflow; consultar la ejecución más reciente en Actions antes de declarar integración transversal aprobada.
+
+### Límites y próximos pasos priorizados
+
+1. Medir la sobrecarga de la doble pasada del adaptador con documentos sintéticos pequeños, medianos y grandes; informar medianas/percentiles y bytes procesados, sin fijar un umbral sin línea base.
+2. Ejecutar la integración transversal actual y registrar el estado final real de build/suites/contratos.
+3. Mantener cerrados los paquetes `pending`; esperar dos revisiones nativas independientes y evidencia por variante antes de activar entradas.
+4. Mantener zh/ja/th/vi en `unclassified/partial` cuando no exista paquete léxico aprobado para la variante exacta.
+5. Continuar morfología, sintaxis, cláusulas, diálogo y detección calibrada con abstención, usando solo recursos originales/sintéticos y manteniendo la aceptación gold separada de la cobertura técnica.
+
+**Permisos y procedencia:** no se descargó, importó ni usó corpus externo. La prueba utiliza manifiestos propios preexistentes y texto sintético creado para el proyecto. La política `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permanece vigente.
 
 ## RUNTIME-30 — adaptador de paquetes léxicos verificados 1.0.0 — VALIDADO (2026-12-04)
 

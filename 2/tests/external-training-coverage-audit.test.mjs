@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { auditExternalTrainingCoverage } from "../scripts/audit-external-training-coverage.mjs";
@@ -6,6 +7,53 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 
+
+function createWikisourceRecord({datasetVersion,languageTag,sourceRecordId,pageId,revisionId,text,variant=false}){
+  const baseLanguage=languageTag.split("-")[0]==="nb"||languageTag.split("-")[0]==="nn"
+    ?"no":languageTag.split("-")[0];
+  const sourceEdition=baseLanguage==="no"&&languageTag.startsWith("nb")?"nb":baseLanguage;
+  const sourceUrl="https://"+sourceEdition+".wikisource.org/wiki/"+sourceRecordId.replaceAll("-","_");
+  const workLicenseEvidenceUrl=sourceUrl;
+  const textSha256=createHash("sha256").update(text,"utf8").digest("hex");
+  const variantReview=variant?{
+    status:"approved",languageTag,method:"human-native-language-review",
+    reviewerReference:"native-reviewer-001",reviewedAt:"2026-12-04",
+    evidenceUrl:sourceUrl,evidenceReference:"variant-review-001"
+  }:null;
+  return {
+    schemaVersion:"1.0.0",
+    documentId:"wikimedia-wikisource-"+datasetVersion+"-"+sourceRecordId,
+    datasetId:"wikimedia-wikisource",datasetVersion,baseLanguage,languageTag,
+    languageTagWasExplicit:true,sourceLanguageCode:baseLanguage,
+    sourceDateModified:"2026-12-03T10:00:00Z",textType:"document",
+    collection:"wikisource-page-html-extract",
+    title:"Reviewed Work "+sourceRecordId,creator:"Example Author",
+    sourceRecordId,sourceUrl,license:"cc0-1.0",attributionRequired:false,
+    attribution:null,textSha256,speakerMetadataIncluded:false,audioIncluded:false,text,
+    wikisource:{
+      pageId,revisionId,revisionTimestamp:"2026-12-03T10:00:00Z",
+      canonicalTitle:"Reviewed Work "+sourceRecordId,contentModel:"wikitext",
+      platformLicenseTitle:"CC0 1.0",platformLicenseUrl:"https://creativecommons.org/publicdomain/zero/1.0/",
+      platformLicenseId:"cc0-1.0",workLicense:"public-domain",workLicenseEvidenceUrl,
+      transcriptionLicense:"cc0-1.0",transcriptionLicenseEvidence:"mediawiki-rest-page-license-metadata",
+      rightsReview:{
+        status:"approved",jurisdiction:"United States",reviewerReference:"rights-reviewer-001",
+        reviewedAt:"2026-12-04",evidenceUrl:sourceUrl,evidenceReference:"rights-evidence-001"
+      },
+      sourceEdition,variantReview,
+      variantReviewAssurance:variant?"operator-attested-not-authenticated":"not-applicable-base-tag",
+      extractionMethod:"mediawiki-rest-html-to-plain-text",
+      extractorVersion:"0.2.0",codePointCount:Array.from(text).length
+    }
+  };
+}
+
+async function writeWikisourcePreparedCorpus(privateRoot,records,datasetVersion="2026-12-04"){
+  const preparedPath=resolve(privateRoot,"wikimedia-wikisource",datasetVersion,"prepared-training.jsonl");
+  await mkdir(dirname(preparedPath),{recursive:true});
+  await writeFile(preparedPath,records.map(record=>JSON.stringify(record)).join("\\n")+"\\n","utf8");
+  return preparedPath;
+}
 
 async function writeCommonCorpusReceipt(folder){
   const catalog=await loadArea2SourceCorpusTargetCatalog();
@@ -94,6 +142,10 @@ test("mide la brecha Tatoeba, Common Voice y Common Corpus para catálogo 30/97"
   assert.equal(commonVoice.missingBaseLanguages.length, 30);
   assert.equal(commonVoice.missingTargetTags.length, 97);
   const commonCorpus = report.sources.find(item => item.datasetId === "pleias-common-corpus");
+  const wikisource = report.sources.find(item => item.datasetId === "wikimedia-wikisource");
+  assert.equal(wikisource.importStatus, "awaiting-local-rights-reviewed-preparations");
+  assert.equal(wikisource.acceptedDocuments, 0);
+  assert.equal(wikisource.missingTagCount, 97);
   assert.equal(commonCorpus.importStatus, "awaiting-private-preparation-report");
   assert.equal(commonCorpus.acceptedDocuments, 0);
   assert.equal(commonCorpus.representedLanguageCount, 0);
@@ -149,7 +201,7 @@ test("mide la brecha Tatoeba, Common Voice y Common Corpus para catálogo 30/97"
   assert.equal(mc4.trainingEligible, false);
   assert.equal(mc4.productEligible, false);
   assert.equal(mc4.importedDocuments, 0);
-  assert.equal(report.summary.approvedExternalSources, 3);
+  assert.equal(report.summary.approvedExternalSources, 4);
   assert.equal(report.summary.reportedExternalDocumentCount, 86952);
   assert.equal(report.summary.importedSources.includes("mc4-multilingual-c4"), false);
   assert.equal(report.sources.some(item => item.datasetId === "mc4-multilingual-c4"), false);
@@ -166,6 +218,77 @@ test("mide la brecha Tatoeba, Common Voice y Common Corpus para catálogo 30/97"
   assert.equal(report.privacy.sourceTextIncluded, false);
   assert.equal(report.privacy.sourceRecordIdsIncluded, false);
   assert.equal(report.privacy.sourceHashesIncluded, false);
+});
+
+test("Wikisource exact-tag receipts enter the private 30/97 matrix only after per-work rights and variant review", async () => {
+  const folder=await mkdtemp(resolve(tmpdir(),"area2-wikisource-private-"));
+  try{
+    const privateRoot=resolve(folder,".private-training-corpus");
+    const version="2026-12-04";
+    const records=[
+      createWikisourceRecord({
+        datasetVersion:version,languageTag:"en",sourceRecordId:"ws-en-100-200",
+        pageId:100,revisionId:200,text:"An English base edition work with independently reviewed public domain content."
+      }),
+      createWikisourceRecord({
+        datasetVersion:version,languageTag:"en-US",sourceRecordId:"ws-en-101-201",
+        pageId:101,revisionId:201,text:"A distinct United States English work with independently reviewed regional lexical and orthographic evidence.",variant:true
+      })
+    ];
+    await writeWikisourcePreparedCorpus(privateRoot,records,version);
+    const report=await auditExternalTrainingCoverage({
+      privateTrainingRoot:privateRoot,writeReport:false
+    });
+    const wikisource=report.sources.find(item=>item.datasetId==="wikimedia-wikisource");
+    assert.equal(wikisource.importStatus,"imported");
+    assert.equal(wikisource.acceptedDocuments,2);
+    assert.deepEqual(wikisource.representedLanguages,["en"]);
+    assert.equal(wikisource.documentsByBaseLanguage.en,2);
+    assert.equal(wikisource.documentsByTargetTag.en,1);
+    assert.equal(wikisource.documentsByTargetTag["en-US"],1);
+    assert.equal(wikisource.regionalVariantAttestedDocuments,1);
+    assert.deepEqual(wikisource.representedTargetTags,["en","en-US"]);
+    assert.equal(wikisource.sourceTextIncludedInReport,false);
+    assert.equal(wikisource.sourceRecordIdsIncluded,false);
+    assert.equal(wikisource.sourceHashesIncluded,false);
+    const matrix=report.sourceCoverageMatrix;
+    assert.equal(matrix.semantics.wikisourceRegionalTagsRequirePerWorkHumanVariantReview,true);
+    assert.equal(matrix.summary.wikisourceExactTagDocumentCount,2);
+    assert.equal(matrix.summary.wikisourceRegionalVariantAttestedDocuments,1);
+    const englishUS=matrix.byTargetTag.find(item=>item.languageTag==="en-US");
+    assert.equal(englishUS.wikimediaWikisource.acceptedDocumentsForExactTag,1);
+    assert.equal(englishUS.wikimediaWikisource.tagReviewStatus,"explicit-human-variant-review-present");
+    assert.equal(englishUS.exactTagDocumentCounts.wikimediaWikisource,1);
+    assert.ok(englishUS.exactTagDocumentCountSources.includes("wikimedia-wikisource"));
+    assert.ok(englishUS.importedTagMembershipSources.includes("wikimedia-wikisource"));
+    assert.equal(report.summary.approvedExternalSources,4);
+    assert.equal(report.summary.reportedExternalDocumentCount,86954);
+    assert.equal(report.policy.externalTextMergedIntoOriginalWrittenCorpus,false);
+    assert.equal(report.policy.externalTextEnabledForProductRuntime,false);
+  }finally{
+    await rm(folder,{recursive:true,force:true});
+  }
+});
+
+test("Wikisource external coverage auditor rejects regional records without exact-tag human attestation", async () => {
+  const folder=await mkdtemp(resolve(tmpdir(),"area2-wikisource-no-variant-review-"));
+  try{
+    const privateRoot=resolve(folder,".private-training-corpus");
+    const version="2026-12-04";
+    const record=createWikisourceRecord({
+      datasetVersion:version,languageTag:"en-US",sourceRecordId:"ws-en-101-201",
+      pageId:101,revisionId:201,text:"A regional English work without a valid human variant review."
+    });
+    record.wikisource.variantReview=null;
+    record.wikisource.variantReviewAssurance="not-applicable-base-tag";
+    await writeWikisourcePreparedCorpus(privateRoot,[record],version);
+    await assert.rejects(
+      auditExternalTrainingCoverage({privateTrainingRoot:privateRoot,writeReport:false}),
+      /revisión humana independiente del tag regional exacto/
+    );
+  }finally{
+    await rm(folder,{recursive:true,force:true});
+  }
 });
 
 test("the Tatoeba receipt partitions all 30 base languages without overlap", async () => {

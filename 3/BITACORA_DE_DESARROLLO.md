@@ -1820,3 +1820,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Dependencias:** ninguna nueva; implementación propia en TypeScript y pruebas Node.js ya existentes.
 - **CI:** pendiente de ejecución para los commits de esta corrección.
 - **Contrato:** `docs/PROCEDENCIA_FUSION_CONTEXTO_PRONOMINAL.md`.
+
+
+## 2026-12-04 — ejecución práctica de comprensión a nivel de obra/proyecto
+
+- **Brecha detectada:** existía el orquestador `understandMultilingualProject`, pero el CLI `document:understand` solo exponía snapshot individual o lotes independientes. No había una ruta CLI explícita para ejecutar la composición de capítulos, continuidad y contexto de obra.
+- **Implementación:** `analyzeProjectJSON` delega en el orquestador de proyecto; el parser del CLI detecta manifiestos `{projectId, documents:[{snapshot,...}]}` y devuelve `mode: "project"`. Se mantienen intactos los modos de snapshot y batch existentes.
+- **Pruebas:** se añadieron regresiones para continuidad de una entidad anotada en dos capítulos, agregación multilingüe, salida CLI de proyecto y rechazo de evidencia de otro proyecto.
+- **Documentación:** `docs/USO_COMPRENSION_PROYECTO_COMPLETO.md` especifica manifiesto, ejecución, entradas opcionales y límites interpretativos.
+- **Límites:** el CLI no inventa entidades, antecedentes, hablantes, causalidad ni cronología; la continuidad requiere IDs upstream y la evidencia mantiene offsets por documento.
+- **CI:** ejecución automática pendiente para este commit.

@@ -62,6 +62,7 @@ test("el índice y la bitácora señalan la fuente vigente del estado", async ()
   assert.match(index, /ÍNDICE VIGENTE — 2026-12-04/u);
   assert.match(progress, /Estado operativo vigente — 2026-12-04/u);
   assert.match(progress, /ESTADO_FASE_1_30_IDIOMAS\.md/u);
-  assert.match(index, /Área 1 #47276435671/u);
+  assert.match(index, /Área 1 #47278461730/u);
+  assert.match(index, /Integración transversal #47278461668/u);
   assert.match(phaseStatus, /CI en main/u);
 });

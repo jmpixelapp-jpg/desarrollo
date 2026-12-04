@@ -5,7 +5,7 @@
 **Estado:** vigente como regla general reference-only, con la excepción específica DATA-162 documentada abajo.  
 **Ámbito:** Motor Literario, Áreas 1, 2 y 3; los 30 idiomas prioritarios.
 
- > **Regla general:** el material de terceros puede consultarse lícitamente como referencia para desarrollo independiente. Las únicas copias/descargas para prueba permitidas son las expresamente cubiertas por DATA-162; no se incorpora material externo al producto ni se usa para entrenar o ajustar modelos.
+> **Regla general:** el material de terceros puede consultarse lícitamente como referencia para desarrollo independiente. Las únicas copias/descargas para prueba permitidas son las expresamente cubiertas por DATA-162; no se incorpora material externo al producto ni se usa para entrenar o ajustar modelos.
 
 Guía operativa de DATA-30: [DATA-159 — referencias externas y desarrollo independiente](2/docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
 

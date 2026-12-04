@@ -7,6 +7,7 @@ import { lstat, mkdir, readFile, readdir, realpath, writeFile } from "node:fs/pr
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { DEFAULT_SOURCE_CORPUS_TARGET_CATALOG, loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
+import { EMPTY_CREATOR_TRUST_STORE, CREATOR_TRUST_STORE_RELATIVE_PATH } from "./human-authorship-attestation.mjs";
 
 const SCRIPT_DIRECTORY = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_AREA1_ROOT = resolve(SCRIPT_DIRECTORY, "../../1");
@@ -123,7 +124,12 @@ function createResourceTemplate(target,family) {
       aiAssistance:null,
       creatorReference:null,
       declarationReference:null,
-      declaredAt:null
+      declaredAt:null,
+      signature:{
+        algorithm:"Ed25519",
+        keyId:null,
+        valueBase64:null
+      }
     },
     review:{
       status:"pending",
@@ -164,17 +170,20 @@ function createReadme() {
     "",
     "Valores de origen: sourceOrigin=original, recordKind=single-language, rightsBasis=author-owned, sourceAvailable=true, rightsStatus=approved, privacyStatus=approved, goldReviewStatus=pending y goldAdjudicated=false.",
     "",
-    "## Revisión y firma",
+    "## Firma de autoría y registro local de confianza",
     "",
-    "La declaración authorshipDeclaration es una afirmación del creador, no una autenticación: el preflight la registra como creator-declared-not-authenticated.",
-    "resource.review inicia en pending. La aprobación exige dos revisores independientes y evidencia de revisión. Después, el creador y todos los revisores firman el payload Ed25519 con claves inscritas en el trust store privado del proyecto.",
-    "La firma prueba posesión de una clave inscrita, no identidad civil ni competencia lingüística. No se crean claves ni firmas automáticas.",
+    "La declaración authorshipDeclaration debe incluir una firma Ed25519 del payload exacto de sus siete campos, con signature.algorithm=Ed25519, signature.keyId y signature.valueBase64.",
+    "El registro authority/creator-trust-store.json contiene únicamente claves públicas aprobadas por el responsable del proyecto. Su plantilla comienza vacía; el responsable incorpora cada clave tras verificar la asociación keyId/creatorReference por un canal independiente.",
+    "Nunca introducir claves privadas en el workspace, repositorio o informe. El autor firma localmente fuera del proyecto y comparte solo su clave pública y la declaración firmada.",
+    "La firma prueba posesión de una clave previamente confiada y la integridad de la declaración; por sí sola no prueba identidad civil, humanidad del autor ni competencia lingüística.",
+    "",
+    "resource.review inicia en pending. La aprobación exige dos revisores independientes y evidencia de revisión. Las firmas de revisión son una etapa adicional separada de la firma de autoría.",
     "",
     "## Auditoría previa",
     "",
     "Desde la raíz del repositorio: npm --prefix 2 run audit:original-intake -- --project-id ID --workspace 2/.private-source-intake-v2",
     "",
-    "El preflight comprueba UTF-8, bytes, SHA-256, esquema, cobertura y extracción mecánica, pero nunca autentica revisiones ni admite recursos al producto.",
+    "El preflight comprueba UTF-8, bytes, SHA-256, esquema, cobertura, extracción y firma de autoría contra el registro local de claves públicas; no autentica identidad humana ni revisiones ni admite recursos al producto.",
     "Área 2 puede preparar y auditar originales sin leer ni modificar Área 1. La aprobación y las firmas siguen siendo controles separados; no se crean autores, revisores, permisos ni firmas automáticamente.",
     "",
     "## Prohibiciones y privacidad",
@@ -282,7 +291,7 @@ export async function prepareOriginalSourceIntake({area1Root=null,catalogPath=DE
     if(contents.length>0) throw new Error("El workspace ya contiene archivos y no tiene intake-plan.json; se preservó sin cambios.");
     await writeFile(planPath,JSON.stringify(plan,null,2)+"\n",{encoding:"utf8",flag:"wx",mode:0o600});
   }
-  const counts={slotDirectoriesCreated:0,documentFilesCreated:0,metadataTemplatesCreated:0,filesPreserved:0};
+  const counts={slotDirectoriesCreated:0,documentFilesCreated:0,metadataTemplatesCreated:0,authorityFilesCreated:0,filesPreserved:0};
   for(const target of catalog.targets) {
     for(const family of FAMILIES) {
       const prefix="targets/"+target.languageTag+"/"+family;
@@ -295,6 +304,15 @@ export async function prepareOriginalSourceIntake({area1Root=null,catalogPath=DE
       if(templateStatus==="created") counts.metadataTemplatesCreated+=1; else counts.filesPreserved+=1;
     }
   }
+  const authorityStatus=await ensureDirectory(workspaceReal,"authority");
+  if(authorityStatus==="created")counts.authorityFilesCreated+=0;
+  const trustStoreStatus=await ensureNewFile(
+    workspaceReal,
+    CREATOR_TRUST_STORE_RELATIVE_PATH,
+    JSON.stringify(EMPTY_CREATOR_TRUST_STORE,null,2)+"\n"
+  );
+  if(trustStoreStatus==="created")counts.authorityFilesCreated+=1;
+  else counts.filesPreserved+=1;
   const readmeStatus=await ensureNewFile(workspaceReal,"README.md",createReadme());
   if(readmeStatus==="preserved") counts.filesPreserved+=1;
   return Object.freeze({

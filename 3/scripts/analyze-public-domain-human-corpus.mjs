@@ -42,6 +42,7 @@ function parseArgs(args) {
 }
 
 export async function analyzePublicDomainHumanCorpus({
+  assertExternalCorpusOperationDisabled("analyze-public-domain-human-corpus.mjs");
   root = AREA_ROOT,
   maxTextUnitsPerDocument = null
 } = {}) {

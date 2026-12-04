@@ -48,8 +48,8 @@ El catálogo de Mozilla Data Collective identifica paquetes Common Voice 27.0 co
 
 **No se debe contar Common Voice como corpus adquirido por RUNTIME-30** hasta que exista un adaptador de pruebas separado que lea exclusivamente la licencia del paquete exacto, procese transcripciones solo en memoria, descarte audio e identificadores de hablante, no conserve el texto y reporte procedencia/hashes/métricas. La disponibilidad de un registro de catálogo CC0 no equivale a que sus archivos hayan sido descargados o probados.
 
-Fuente oficial de distribución y licencia: https://datacollective.mozillafoundation.org/datasets/cmumaster-common-voice
-Documentación de Common Voice: https://commonvoice.mozilla.org/en/datasets
+Fuente oficial de distribución y licencia: https://mozilladatacollective.com/datasets?q=Common+Voice
+Documentación de Common Voice: https://common-voice.github.io/common-voice-docs/en/datasets/
 
 ## 4. Separación obligatoria de usos
 

@@ -49,6 +49,12 @@ test("attaches dialogue, perspective and retrospective context without promoting
  const dossier=report.dossiers.find(x=>x.eventId==="e1");
  assert.deepEqual(dossier.dialogueUtterances,["u1"]);
  assert.deepEqual(dossier.ambiguousDialogueUtterances,["u2"]);
+ assert.deepEqual(dossier.dialogueTurns.map(turn=>({id:turn.utteranceId,speaker:turn.speakerId,recipient:turn.recipientId,kind:turn.eventKind,status:turn.matchStatus})),[
+  {id:"u1",speaker:"ana",recipient:"guard",kind:"question",status:"unique-containing-event"},
+  {id:"u2",speaker:"guard",recipient:"ana",kind:"answer",status:"ambiguous-containing-events"}
+ ]);
+ assert.ok(Object.isFrozen(dossier.dialogueTurns));
+ assert.equal(dossier.dialogueTurns[1].resolutionStatus,"not-confirmed");
  assert.deepEqual(dossier.propositionGroups,["door"]);
  assert.deepEqual(dossier.retrospectiveInterpretations,["rev1"]);
  assert.ok(dossier.reviewSignals.includes("same-context-claim-conflict"));

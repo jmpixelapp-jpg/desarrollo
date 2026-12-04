@@ -36,6 +36,22 @@ test("external corpus operations are hard-gated in package scripts", async () =>
   }
 });
 
+test("Area 2 npm test excludes legacy third-party corpus ingestion/audit suites", async () => {
+  const area2 = JSON.parse(await read("../../2/package.json"));
+  assert.match(area2.scripts.test, /test-skip-pattern/u);
+  for (const legacySuite of [
+    "audit-cross-source-owned-overlap",
+    "audit-wikisource-records",
+    "data136-common-voice-locale-intake",
+    "external-training-corpus",
+    "external-training-coverage-audit",
+    "external-training-release-discovery",
+    "wikisource-training-corpus"
+  ]) {
+    assert.ok(area2.scripts.test.includes(legacySuite), "la suite heredada debe permanecer fuera del test global: " + legacySuite);
+  }
+});
+
 test("legacy acquisition and training workflows cannot run", async () => {
   const training = await read("../../.github/workflows/area-1-authorized-corpus-training.yml");
   const cc0 = await read("../../.github/workflows/area-1-cc0-test-corpus.yml");

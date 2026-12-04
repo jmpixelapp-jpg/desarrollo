@@ -1,0 +1,84 @@
+name: DATA-163 — private human PD/CC0 acquisition smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: Previously reviewed sample ID from the private test-source catalog
+        required: true
+        type: choice
+        options:
+          - ta-arignan-cc0
+  push:
+    branches:
+      - main
+    paths:
+      - "2/scripts/audit-human-test-corpus.mjs"
+      - "2/scripts/acquire-human-pd-cc0-test-corpus.mjs"
+      - "2/data/human-test-corpus/verified-source-catalog.json"
+      - "2/tests/audit-human-test-corpus.test.mjs"
+      - "2/tests/acquire-human-pd-cc0-test-corpus.test.mjs"
+      - "2/src/source-surface-observations.ts"
+      - "2/src/source-text-units.ts"
+      - "2/src/grapheme-segmentation.ts"
+      - "2/package.json"
+      - ".github/workflows/area2-data163-human-pd-cc0.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data163-human-pd-cc0-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acquire-and-test:
+    name: Acquire one CC0 human work privately and test Area 2
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+          cache: npm
+          cache-dependency-path: 2/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --prefix 2
+
+      - name: Build Area 2
+        run: npm --prefix 2 run build
+
+      - name: Test the private-corpus auditor and acquisition guards
+        run: |
+          node --test \
+            2/tests/audit-human-test-corpus.test.mjs \
+            2/tests/acquire-human-pd-cc0-test-corpus.test.mjs
+
+      - name: Acquire CC0 Tamil human work into runner-private staging and run extraction
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus
+        run: |
+          npm --prefix 2 run acquire:human-test-sample -- \
+            --sample ta-arignan-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data163-aggregate-report.json"
+
+      - name: Publish privacy-safe aggregate result to job summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/data163-aggregate-report.json" ]; then
+            echo "## DATA-163 — private PD/CC0 human-source test" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            cat "$RUNNER_TEMP/data163-aggregate-report.json" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Remove private source text from the ephemeral runner
+        if: always()
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus
+        run: rm -rf -- "$DATA163_PRIVATE_WORKSPACE"

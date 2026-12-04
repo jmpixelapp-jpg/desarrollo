@@ -136,3 +136,11 @@ Se añade `no-markens-grode-1917-pd-cc0`: *Markens grøde*, primera edición nor
 ## DATA-175 — evidencia impresa de edición en el adaptador
 
 Se habilita `sourceTextIncludes` como alternativa a `sourceNoteIncludes` cuando el manifiesto no declara `source_note`/ `year_note`. El adaptador valida cada frase exacta contra los bytes del archivo fijado antes de preparar el texto; las ausencias bloquean la adquisición. Esto permite revisar el Swedish `Bannlyst` (1918) por sus dos líneas impresas de imprenta, sin relajar la exigencia de evidencia de edición. Tests de positivo/negativo y muestra sintética incorporados; el workflow añade staging separado y cleanup. [DATA-175](DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md). Adquisición sueca pendiente de CI.
+
+
+## Resultado consolidado DATA-175
+
+- [DATA-163 #47440935071](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440935071): success; build Área 2 y suite 33/33; doce adquisiciones; resumen agregado y cleanup de workspaces PASS.
+- Se representa 12/30 bases y 12/97 tags (ta/es/en/fr/bn/pl/pt/it/cs/uk/no/sv). Totales: 3.158.685 code points, 487 warnings. Cinco señales `language-fit-mixed` (ta/es/bn/pt/uk) requieren revisión competente.
+- Sueco `Bannlyst`: 420.321 code points, 52 warnings, SHA-256/CC0/auditoría PASS. El adapter comprobó las dos frases de imprint declaradas en `sourceTextIncludes` contra los bytes fijados; tests positivos/negativos en la suite.
+- Las doce adquisiciones siguen siendo exclusivamente pruebas técnicas privadas; no entran en DATA-30/gold/runtime/entrenamiento/producto/distribución. [DATA-175](DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md).

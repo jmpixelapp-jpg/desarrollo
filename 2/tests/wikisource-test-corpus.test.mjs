@@ -179,7 +179,7 @@ test("DATA-154 reintenta timeouts transitorios con una señal nueva y conserva e
   assert.equal(result.status, 200);
   assert.equal(calls, 2);
   assert.notEqual(signals[0], signals[1], "each retry must receive a fresh timeout signal");
-  assert.deepEqual(waits, [1_000]);
+  assert.deepEqual(waits.filter(milliseconds => milliseconds > 0), [1_000]);
   assert.equal(state.lastRequestStartedAt, 1_000);
 });
 

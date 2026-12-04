@@ -173,3 +173,15 @@ El auditor procesa los textos con el observador propio de Área 2. Comprueba int
 | Tomóchic, edición 1911 | es | 387.660 | 250.000 | Parcial por límite del observador; `languageFit=mixed` | Verificados |
 
 Cada muestra se audita en su propio workspace separado. Por tanto, la tabla documenta dos muestras privadas de prueba en dos idiomas, no un corpus integrado de 2/30 documentos ni un avance de los gates DATA-30. Los textos se borran del runner efímero; solo se retienen los metadatos de catálogo, el código y los informes agregados sin contenido fuente.
+
+
+## DATA-169 — extracción completa de obra larga por segmentos grapheme-safe (4 de diciembre de 2026)
+
+- Workflow Tamil + español + prueba de documentos largos: [47307579219](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47307579219), **success**. Pasaron build, suite del auditor/adquisidor, prueba sintética mayor a 250.000 puntos, las dos adquisiciones privadas y la limpieza de ambos workspaces.
+- El auditor ahora divide documentos largos mediante `Intl.Segmenter` con granularidad `grapheme`; cada tramo respeta límites de grafema y queda por debajo de 250.000 puntos. Los resultados se concilian en un único documento: bytes/puntos, unidades, conteos de escritura, advertencias y estado lingüístico. El reporte registra número de tramos y fronteras; no exporta contenido ni spans.
+- La obra *Tomóchic* se procesó en **2 tramos / 1 frontera**. Total de fuente preparada: 387.660 puntos; total observado: 387.660; 387.660 unidades procesadas; 1 documento completo técnicamente, 0 parciales, 0 omisiones; 54 advertencias agregadas. La suma de conteos por escritura coincide con 387.660.
+- Escrituras del texto completo: 305.652 puntos latinos; 7 árabes; 3 hebreos; 1 tailandés; 81.997 comunes (espacios, signos, números y otros caracteres comunes). Los restantes grupos de escritura observados fueron 0. El detector de ajuste mantiene `languageFit=mixed`; se debe revisar el contexto/OCR de esos caracteres y obtener revisión lingüística competente.
+- Advertencias por capa: segmentación de grafemas 6; marcas índicas 0; números 8; puntuación 6; citas 8; RTL 0; estructura 8; superficie 10; unidades 8 (total 54). El informe muestra solo conteos agregados.
+- Resultado de extracción completa no equivale a naturalidad o fidelidad semántica. El registro upstream sigue clasificando el OCR como ruidoso, con divergencias conocidas en 244 líneas; no se admite en gold ni en evaluación nativa.
+- SHA-256 y evidencia CC0 se comprobaron de nuevo; fuente exacta fijada a commit y archivo; staging temporal borrado al finalizar el workflow. No se guardan textos en Git ni se admiten a DATA-30.
+- El idioma contabilizado sigue siendo el español base `es`; no existe aprobación para el tag regional `es-MX`. La muestra tamil sigue siendo otra adquisición independiente. G-DATA-30/G-EXTRACT-30 y COMPRENSIÓN-30 no cambian.

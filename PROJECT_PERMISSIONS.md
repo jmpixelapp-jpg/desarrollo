@@ -7,6 +7,8 @@
 
 > **Regla general:** el material de terceros puede consultarse lícitamente como referencia para desarrollo independiente. Las únicas copias/descargas para prueba permitidas son las expresamente cubiertas por DATA-162; no se incorpora material externo al producto ni se usa para entrenar o ajustar modelos. No se usa para entrenar o ajustar modelos.
 
+No se usa para entrenar o ajustar modelos del proyecto con material cubierto por el permiso general ni por la excepción DATA-162.
+
 Guía operativa de DATA-30: [DATA-159 — referencias externas y desarrollo independiente](2/docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
 
 Esta regla general **sustituye las autorizaciones anteriores más amplias** que pudieran interpretarse como permiso para copiar, adaptar, entrenar con, redistribuir o integrar directamente material de terceros. La excepción posterior DATA-162 prevalece únicamente para la descarga, preparación y uso privado de escritos en las pruebas DATA-30 y validación COMPRENSIÓN-30 que cumplan esa ficha. En cualquier otro caso, prevalece la regla general de este archivo.

@@ -53,6 +53,8 @@ test("legacy acquisition and training workflows cannot run", async () => {
   assert.match(commonVoice, /external-corpus-policy-hard-stop\.test\.mjs/u);
   assert.doesNotMatch(commonVoice, /npm run verify:common-voice-import/u);
   assert.doesNotMatch(commonVoice, /node scripts\/(?:import|download)-common-voice/u);
+  const area23 = await read("../../.github/workflows/area-2-3-integration.yml");
+  assert.match(area23, /External corpus overlap audit \(retired by reference-only owner policy\)\s*\n\s+if: false/u);
 });
 
 test("legacy Windows launchers stop without invoking npm or node", async () => {
@@ -64,6 +66,13 @@ test("legacy Windows launchers stop without invoking npm or node", async () => {
 });
 
 
+test("Area 2 external-data coverage and overlap audit commands are blocked", async () => {
+  const area2 = JSON.parse(await read("../../2/package.json"));
+  for (const name of ["audit:external-training-coverage", "audit:cross-source-owned-overlap"]) {
+    assert.match(area2.scripts[name], /external-corpus-policy-block\.mjs/u, name);
+  }
+});
+
 test("legacy corpus audit and manifest commands hard-stop at function boundaries", async () => {
   const paths = [
     "../scripts/audit-tatoeba-corpus.mjs",
@@ -71,6 +80,10 @@ test("legacy corpus audit and manifest commands hard-stop at function boundaries
     "../scripts/audit-external-corpus-quality.mjs",
     "../scripts/audit-runtime-on-external-corpus.mjs",
     "../scripts/create-common-voice-batch-manifest.mjs",
+    "../scripts/audit-tatoeba-corpus.mjs",
+    "../scripts/audit-common-voice-corpus.mjs",
+    "../scripts/audit-external-corpus-quality.mjs",
+    "../scripts/audit-runtime-on-external-corpus.mjs",
     "../../2/scripts/audit-external-training-coverage.mjs",
     "../../2/scripts/audit-cross-source-owned-overlap.mjs"
   ];

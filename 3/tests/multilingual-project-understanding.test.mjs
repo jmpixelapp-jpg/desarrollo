@@ -83,6 +83,35 @@ test("consolidates chapter storyline events and edges into the project work cont
  assert.ok(report.limitations.some(x=>x.includes("no se inventan enlaces entre capítulos")));
 });
 
+
+test("integrates audited character knowledge and memory into complete project understanding",()=>{
+ const a=snap("chapter-1","Ana descubre la clave.");
+ const b=snap("chapter-2","Ana usa la clave.","es",2);
+ const report=understandMultilingualProject({
+  projectId:"project-a",
+  documents:[{snapshot:a},{snapshot:b}],
+  storylineReports:[storyline(a,"event-a","ana"),storyline(b,"event-b","ana")],
+  characterKnowledgeContext:{
+   identityContinuity:{version:"0.1.0",projectId:"project-a",groups:[{
+    groupId:"ana",memberScopedCharacterIds:["chapter-1@1::ana","chapter-2@2::ana"],
+    acceptedDecisionIds:["review-ana"],conflictingDecisionIds:[],status:"reviewed-continuity"
+   }],unresolvedDecisionIds:[],counts:{groups:1,linkedCharacters:2,unlinkedCharacters:0,conflictingGroups:0,unresolvedDecisions:0},limitations:[]},
+   documentOrders:[{documentId:"chapter-1",revision:1,documentOrder:1},{documentId:"chapter-2",revision:2,documentOrder:2}],
+   bindings:[{scopedCharacterId:"chapter-1@1::ana",continuityGroupId:"ana"},{scopedCharacterId:"chapter-2@2::ana",continuityGroupId:"ana"}],
+   knowledgeEvents:[
+    {eventId:"learn",characterId:"ana",knowledgeId:"key",timelineId:"main",chronologyOrder:1,status:"supported",eventKind:"acquired",epistemicKind:"fact",evidence:ev(a,0,a.text.length)},
+    {eventId:"use",characterId:"ana",knowledgeId:"key",timelineId:"main",chronologyOrder:1,status:"supported",eventKind:"used",epistemicKind:"fact",evidence:ev(b,0,b.text.length)}
+   ],
+   memoryEvents:[],
+   sourceBindings:[]
+  }
+ });
+ assert.equal(report.characterKnowledgeContext.counts.knowledgeTracks,1);
+ assert.equal(report.characterKnowledgeContext.counts.knowledgeEntries,2);
+ assert.equal(report.counts.characterKnowledgeTracks,1);
+ assert.equal(report.counts.characterKnowledgeEntries,2);
+});
+
 test("rejects storyline evidence from a different document revision",()=>{
  const a=snap("chapter-1","Ana llegó.");
  const stale=storyline(a,"event-a","ana");

@@ -289,3 +289,6 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - [Ficha DATA-118](docs/DATA_118_PLEIAS_COMMON_CORPUS_COVERAGE_AUDIT.md): incorpora recibos de preparación de Common Corpus al auditor 30/97 sin exponer textos/IDs, validar licencias por registro y medir tags regionales declarados.
 - Sin recibo local, la fuente permanece en `awaiting-private-preparation-report`; no se contabiliza como importada.
+
+## DATA-166 — adquisición privada y observabilidad de los 30 idiomas
+- [DATA-166](docs/DATA_166_PRIVATE_TEST_ACQUISITION_AND_RECOVERY.md): pipeline privado DATA-162, sincronización del limitador entre endpoints, reintentos de fallos transitorios, evidencia por idioma y límites de derechos.

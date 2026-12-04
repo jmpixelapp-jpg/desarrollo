@@ -1831,3 +1831,5 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Diseño: `docs/INDICE_RELACIONES_CONTEXTO_HISTORIA.md`.
 - Política CI: `.github/workflows/area-2-3-integration.yml` ahora mantiene deshabilitados minería/adquisición CJK, DATA-110, exportación/publicación DATA-149 y auditoría de corpus externo; continúan typecheck, build y pruebas de materiales propios.
 - CI de esta ronda pendiente.
+
+- Validación completada para el código y la prueba de esta ronda (HEAD `0e267ab7335e0c8c90ba6a12dcaa31bbe9d5abc8`): Área 3 CI [#47299775570](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47299775570) SUCCESS, type-check/build y **2.612/2.612 pruebas**; integración Área 2–3 [#47299775569](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47299775569) SUCCESS, build independiente de Áreas 2 y 3, suites de ambas áreas y **16/16 pruebas de integración**. En ese run los pasos DATA-101/CJK, DATA-110, DATA-149 y auditoría de corpus externo constan como skipped.

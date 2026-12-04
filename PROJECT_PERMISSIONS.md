@@ -1,6 +1,7 @@
 # Permiso del propietario — material externo solo como referencia para desarrollo independiente
 
-**Decisión:** `OWNER-AUTH-EXT-CORPUS-2026-12-02`  
+**Decisión original:** `OWNER-AUTH-EXT-CORPUS-2026-12-02`  
+**Política vigente:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`  
 **Estado:** vigente; esta versión recoge la aclaración más reciente del propietario.  
 **Ámbito:** Motor Literario, Áreas 1, 2 y 3; los 30 idiomas prioritarios.
 

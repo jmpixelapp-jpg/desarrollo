@@ -102,7 +102,8 @@ async function readRegistry(path) {
     const expectedStatuses = {
       "pleias-common-corpus": "approved-with-row-level-license-filter",
       "mozilla-common-voice": "approved-text-only-bulk-directory-import",
-      "tatoeba-cc0": "imported-and-trained-provisional-2026-12-03"
+      "tatoeba-cc0": "imported-and-trained-provisional-2026-12-03",
+      "wikimedia-wikisource": "approved-with-per-work-license-review"
     };
     if (expectedStatuses[source.datasetId] && source.status === expectedStatuses[source.datasetId]) {
       approved.set(source.datasetId, source);

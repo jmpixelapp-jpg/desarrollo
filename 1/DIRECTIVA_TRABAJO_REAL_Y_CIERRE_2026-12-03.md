@@ -1,4 +1,10 @@
-# Directiva de trabajo real y cierre — 3 de diciembre de 2026
+# Directiva histórica de trabajo real y cierre — 3 de diciembre de 2026
+
+> **SUPERSEDIDA EL 2026-12-04 — NO EJECUTAR LAS INSTRUCCIONES DE ESTA DIRECTIVA.**
+>
+> Esta directiva fue redactada bajo una autorización de corpus externos que quedó revocada. Las órdenes de adquirir Tatoeba/Common Voice/UD, guardar corpus, ejecutar DATA-179 o entrenar perfiles ya no están vigentes. Prevalecen /AGENTS.md, PROJECT_PERMISSIONS.md y la política reference-only actual. El material externo se consulta únicamente como referencia lícita para desarrollo original e independiente; no se descarga, copia, importa, reutiliza como fixture/validación/holdout ni se usa para entrenamiento o producto.
+>
+> La prioridad vigente de Área 1 es el runtime propio RUNTIME-30, con cobertura y brechas reportadas honestamente por idioma y variante. Esta directiva se conserva solo como historial de decisiones y cambios anteriores.
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo`  
 **Directorio de trabajo:** `1/`  

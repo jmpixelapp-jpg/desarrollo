@@ -103,6 +103,55 @@ test("DATA-148 overlap audit admits Wikisource only with exact tag and per-work 
   assert.equal(JSON.stringify(report).includes(text), false);
 });
 
+test("DATA-152 overlap audit admits regional Wikisource only with exact-tag human variant review", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data152-overlap-regional-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const dataRoot = join(root, "data");
+  const privateRoot = join(root, "private-training");
+  await writeJsonl(join(dataRoot, "original-written-fixture", "owned.jsonl"), [ownedRecord()]);
+  const regional = externalRecord();
+  regional.documentId = "wikimedia-wikisource-2026-12-03-ws-en-74-915";
+  regional.sourceRecordId = "ws-en-74-915";
+  regional.languageTag = "en-US";
+  regional.wikisource.sourceEdition = "en";
+  regional.wikisource.variantReview = {
+    status: "approved",
+    languageTag: "en-US",
+    method: "human-native-language-review",
+    reviewerReference: "native-reviewer-001",
+    reviewedAt: "2026-12-04",
+    evidenceUrl: "https://en.wikisource.org/wiki/Example_work",
+    evidenceReference: "regional-review-001"
+  };
+  regional.wikisource.variantReviewAssurance = "operator-attested-not-authenticated";
+  await writeJsonl(join(privateRoot, "wikimedia-wikisource", "2026-12-03", "prepared-training.jsonl"), [regional]);
+  const report = await auditCrossSourceOwnedOverlap({
+    dataRoot, privateTrainingRoot: privateRoot, writeReport: false
+  });
+  assert.equal(report.inventory.externalRecordCount, 1);
+  const source = report.byExternalDataset.find(item => item.datasetId === "wikimedia-wikisource");
+  assert.equal(source.records, 1);
+  assert.equal(report.policy.externalCorpusMergedIntoOwnedCorpus, false);
+});
+
+test("DATA-152 overlap audit rejects a regional tag without its exact-tag variant review", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data152-overlap-missing-regional-review-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const dataRoot = join(root, "data");
+  const privateRoot = join(root, "private-training");
+  await writeJsonl(join(dataRoot, "original-written-fixture", "owned.jsonl"), [ownedRecord()]);
+  const regional = externalRecord();
+  regional.documentId = "wikimedia-wikisource-2026-12-03-ws-en-74-915";
+  regional.sourceRecordId = "ws-en-74-915";
+  regional.languageTag = "en-US";
+  regional.wikisource.sourceEdition = "en";
+  await writeJsonl(join(privateRoot, "wikimedia-wikisource", "2026-12-03", "prepared-training.jsonl"), [regional]);
+  await assert.rejects(
+    auditCrossSourceOwnedOverlap({ dataRoot, privateTrainingRoot: privateRoot, writeReport: false }),
+    /edición exacta, licencia o revisión de derechos\/variante trazables/
+  );
+});
+
 test("DATA-148 overlap audit rejects missing or unreviewed work rights", async t => {
   const root = await mkdtemp(join(tmpdir(), "data148-rights-audit-"));
   t.after(() => rm(root, { recursive: true, force: true }));

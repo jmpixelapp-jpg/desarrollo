@@ -39,6 +39,7 @@ export function segmentMultilingualSentenceUnits(snapshot:DocumentSnapshot):Mult
  const text=snapshot.text,units:MultilingualSentenceUnit[]=[];
  let cursor=0,ordinal=0,terminalCount=0,lineCount=0,endCount=0;
  const quoteStack:string[]=[];
+ let inSymmetricDoubleQuote=false;
  const emit=(rawStart:number,rawEnd:number,boundaryStart:number,boundaryEnd:number,kind:MultilingualSentenceUnit["boundaryKind"])=>{
   let start=rawStart,end=rawEnd;
   while(start<end&&/\s/u.test(text[start]!))start++;
@@ -51,6 +52,7 @@ export function segmentMultilingualSentenceUnits(snapshot:DocumentSnapshot):Mult
  };
  for(let i=0;i<text.length;){
   const ch=text[i]!;
+  if(ch==="\\\""){inSymmetricDoubleQuote=!inSymmetricDoubleQuote;i++;continue;}
   // Close an already-open pair before interpreting the same glyph as a
   // possible opener (e.g. German „...“ where “ is also an opener elsewhere).
   if(quoteStack.length>0&&ch===quoteStack[quoteStack.length-1]){quoteStack.pop();i++;continue;}
@@ -60,7 +62,7 @@ export function segmentMultilingualSentenceUnits(snapshot:DocumentSnapshot):Mult
    let breakEnd=i+1;if(ch==="\r"&&text[breakEnd]==="\n")breakEnd++;
    emit(cursor,i,i,breakEnd,"line-break");cursor=breakEnd;i=breakEnd;continue;
   }
-  if(TERMINAL.has(ch)&&quoteStack.length===0&&!isDecimalPoint(text,i)){
+  if(TERMINAL.has(ch)&&quoteStack.length===0&&!inSymmetricDoubleQuote&&!isDecimalPoint(text,i)){
    let boundaryEnd=i+1;
    while(boundaryEnd<text.length&&TERMINAL.has(text[boundaryEnd]!))boundaryEnd++;
    while(boundaryEnd<text.length&&CLOSERS.has(text[boundaryEnd]!))boundaryEnd++;

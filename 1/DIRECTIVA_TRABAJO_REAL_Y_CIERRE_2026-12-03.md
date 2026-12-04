@@ -1,6 +1,6 @@
 # Directiva histórica de trabajo real y cierre — 3 de diciembre de 2026
 
-> **SUPERSEDIDA EL 2026-12-04 — NO EJECUTAR LAS INSTRUCCIONES DE ESTA DIRECTIVA.**
+> **SUPERSEDIDA EL 2026-12-03 — NO EJECUTAR LAS INSTRUCCIONES DE ESTA DIRECTIVA.**
 >
 > Esta directiva fue redactada bajo una autorización de corpus externos que quedó revocada. Las órdenes de adquirir Tatoeba/Common Voice/UD, guardar corpus, ejecutar DATA-179 o entrenar perfiles ya no están vigentes. Prevalecen /AGENTS.md, PROJECT_PERMISSIONS.md y la política reference-only actual. El material externo se consulta únicamente como referencia lícita para desarrollo original e independiente; no se descarga, copia, importa, reutiliza como fixture/validación/holdout ni se usa para entrenamiento o producto.
 >
@@ -520,7 +520,7 @@ Se añadió el comando PowerShell para ejecutar la adquisición UD privada desde
 La preparación UD produce perfiles estadísticos hash-only; no constituye segmentación gold ni se carga automáticamente en `processLanguageDocument`. La revisión de licencias CC BY-SA 4.0 y derechos subyacentes precede cualquier distribución. Se mantienen pendientes la persistencia en el equipo del propietario, la revisión lingüística nativa/gold para las 30 lenguas y 97 variantes, y la paridad multiplataforma completa. No se declara RUNTIME-30 lingüísticamente aceptado por esta entrega técnica.
 
 
-## DATA-178 — reentrenamiento UD con normalización Unicode 18.0.0, validado live — 2026-12-04
+## DATA-178 — reentrenamiento UD con normalización Unicode 18.0.0, validado live — 2026-12-03
 
 Commit de código: `dbfd7d5fd8ea590effd14bfb2948d11b14720d24`; ajuste de regresión: `83c0609445d3b76f589a8ac8e992cc721df4dadc`.  
 Workflow: [Área 1 #47252750307](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47252750307).  
@@ -532,7 +532,7 @@ Hashes exactos, bytes de corpus, métricas y estado de retención se registran e
 
 No se habilitó consumo en `processLanguageDocument`, ni distribución, ni estado gold. Permanecen pendientes validación lingüística nativa/gold, persistencia local y cobertura real de todas las 97 variantes.
 
-## DATA-179 — revalidación live Tatoeba 30 idiomas sobre Unicode 18.0.0 — 2026-12-04
+## DATA-179 — revalidación live Tatoeba 30 idiomas sobre Unicode 18.0.0 — 2026-12-03
 
 Se activa una nueva ejecución del paso live existente `[live-private-external-training-data-4000]` sobre el estado actual de `main`. El objetivo es adquirir hasta 4.000 registros por cada uno de los 30 idiomas, auditar licencia/procedencia/duplicados y hashes, preparar el perfil privado con el normalizador Unicode propio actualizado, reservar el 20 % para evaluación holdout y ejecutar la auditoría del runtime con muestras reales de los 30 idiomas. El paso está limitado a almacenamiento temporal del runner y no publica corpus ni modelos.
 

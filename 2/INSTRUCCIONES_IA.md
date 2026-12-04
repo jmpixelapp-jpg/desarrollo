@@ -1,3 +1,13 @@
+## DATA-140 — límites de puntuación griega y hebrea (3 de diciembre de 2026)
+
+- `src/source-text-units.ts` reconoce ano teleia griega (`U+0387`) y paseq/sof pasuq hebreos (`U+05C0`, `U+05C3`) como puntuación en sus idiomas.
+- El maqaf hebreo (`U+05BE`) se conserva dentro del candidato ortográfico compuesto; niqqud y superficies literales no se normalizan en la salida.
+- Se añaden regresiones integradas para `el`, `he`, `ar`, `ur` y `fa`, con reconstrucción y spans UTF-16 exactos.
+- Código y pruebas: `src/source-text-units.ts`, `tests/source-text-units.test.mjs`; ficha: `docs/DATA_140_GREEK_HEBREW_SCRIPT_PUNCTUATION.md`.
+- Build, suite y CI sobre la rama DATA-140 quedan pendientes de ejecución; no se elevan PROFILE-30 ni G-EXTRACT-30 y la interpretación sigue bloqueada.
+
+---
+
 ## DATA-137 — candidatos de segmentación ICU en adquisición CJK (3 de diciembre de 2026)
 
 - `src/source-text-units.ts` expone `icuWordSegments` e `icuWordCandidates` en un canal auxiliar separado, con estado `not-applicable/complete/partial/unavailable` y locale resuelto.

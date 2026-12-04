@@ -72,7 +72,7 @@ export function createHumanAcquisitionQueue(auditReport) {
       minimumDistinctSources: 3,
       minimumDistinctSourceOwners: 2,
       minimumGenres: 2,
-      requiredPartitions: [...PARTITIONS],
+      requiredPartitions: Object.freeze([...PARTITIONS]),
       nextAction: ACTIONS[slot.status],
       meetsStructuralMinimum: slot.meetsStructuralMinimum
     });
@@ -170,8 +170,8 @@ export function createHumanAcquisitionQueue(auditReport) {
       signaturePendingPercent: percent(statusCounts["pending-signature-verification"], familyRows.length),
       status: tagStatus,
       nextAction: ACTIONS[nextActionStatus],
-      byStatus: statusCounts,
-      families
+      byStatus: Object.freeze(statusCounts),
+      families: Object.freeze(families),
     });
   }).sort((a, b) =>
     compareCanonicalText(a.baseLanguage, b.baseLanguage) ||
@@ -242,15 +242,15 @@ export function createHumanAcquisitionQueue(auditReport) {
     languageProgress,
     tagProgress,
     rows,
-    privacy: {
+    privacy: Object.freeze({
       sourceTextIncluded: false,
       documentIdsIncluded: false,
       sourceHashesIncluded: false,
       sourcePathsIncluded: false,
       authorIdentitiesIncluded: false,
       reviewerIdentitiesIncluded: false
-    },
-    gates: {
+    }),
+    gates: Object.freeze({
       humanAuthorshipAuthenticated: false,
       rightsReviewAuthenticated: false,
       signatureVerificationPerformed: false,
@@ -258,7 +258,7 @@ export function createHumanAcquisitionQueue(auditReport) {
       gData30Effect: "none",
       gExtract30Effect: "none",
       comprehension30: "BLOCKED"
-    },
+    }),
     nextMilestone: missing.length === 194
       ? "obtain and stage the first independently authored submissions; prioritize base-language tags then regional tags"
       : "advance each received slot through independent review and Ed25519 verification"

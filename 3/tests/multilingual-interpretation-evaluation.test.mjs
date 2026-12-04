@@ -321,3 +321,21 @@ test("accepts gold annotations reviewed by members of the declared unit panel",(
  const report=evaluateMultilingualInterpretation({records:[record("es-reviewer-match")],goldAnnotations:[gold("gold-reviewer-match","es-reviewer-match")],systemFindings:[],units:[{recordId:"es-reviewer-match",language:"es",phenomenon:"pronoun-reference",status:"analyzed",goldReviewerReferences:["gold-reviewer-a","gold-reviewer-b"],goldReviewStatus:"adjudicated",goldAdjudicated:true}]});
  assert.equal(report.metrics[0].goldReviewedUnitCount,1);
 });
+
+
+test("rejects predictions on units whose human gold review is pending", () => {
+  assert.throws(() => evaluateMultilingualInterpretation({
+    records: [record("es-pending-prediction")],
+    goldAnnotations: [],
+    systemFindings: [finding("finding-pending", "es-pending-prediction")],
+    units: [{
+      recordId: "es-pending-prediction",
+      language: "es",
+      phenomenon: "pronoun-reference",
+      status: "analyzed",
+      goldReviewerReferences: ["gold-reviewer-a", "gold-reviewer-b"],
+      goldReviewStatus: "pending",
+      goldAdjudicated: false
+    }]
+  }), /gold sigue pendiente de adjudicación/u);
+});

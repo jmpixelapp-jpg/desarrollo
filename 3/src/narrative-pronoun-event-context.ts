@@ -84,13 +84,13 @@ export function connectNarrativePronounsToEvents(input: {
   if (!Array.isArray(signalReport.sentences)) {
     throw new TypeError("El informe narrativo no contiene oraciones verificables.");
   }
-  const sentenceIndexes = new Set<number>();
+  const sentenceByIndex = new Map<number, NarrativeSignalReport["sentences"][number]>();
   for (const sentence of signalReport.sentences) {
     if (!sentence || !Number.isSafeInteger(sentence.index) || sentence.index < 0 ||
-        sentenceIndexes.has(sentence.index) || !validEvidence(sentence.evidence, snapshot)) {
+        sentenceByIndex.has(sentence.index) || !validEvidence(sentence.evidence, snapshot)) {
       throw new RangeError("El informe contiene una oración duplicada o ajena al snapshot exacto.");
     }
-    sentenceIndexes.add(sentence.index);
+    sentenceByIndex.set(sentence.index, sentence);
   }
   const eventById = new Map<string, typeof signalReport.eventCandidates[number]>();
   for (const event of signalReport.eventCandidates) {
@@ -100,13 +100,40 @@ export function connectNarrativePronounsToEvents(input: {
       throw new RangeError("Acontecimiento mal formado, duplicado o ajeno al snapshot exacto.");
     }
     requireCanonicalId(event.id, "event.id");
-    const sentence = signalReport.sentences.find(s => s && s.index === event.sentenceIndex);
+    const sentence = sentenceByIndex.get(event.sentenceIndex);
     if (!sentence || !sameEvidence(sentence.evidence, event.evidence)) {
       throw new RangeError("La evidencia del acontecimiento no coincide con su oración fuente.");
     }
     eventById.set(event.id, event);
   }
-  const linksByEvent = new Map<string, typeof entityLinkReport.links[number][]>();
+  // Interval index: pronoun lookups visit only events whose source span can
+  // contain the pronoun, instead of filtering every event for every reference.
+  const indexedEvents = signalReport.eventCandidates
+    .map((event, ordinal) => ({ event, ordinal }))
+    .sort((a, b) => a.event.evidence.start - b.event.evidence.start ||
+      b.event.evidence.end - a.event.evidence.end || a.ordinal - b.ordinal);
+  let maximumEnd = -1;
+  const eventIntervals = indexedEvents.map(item => {
+    maximumEnd = Math.max(maximumEnd, item.event.evidence.end);
+    return Object.freeze({ ...item, prefixMaximumEnd: maximumEnd });
+  });
+  const findContainingEvents = (start: number, end: number) => {
+    let low = 0, high = eventIntervals.length;
+    while (low < high) {
+      const middle = (low + high) >>> 1;
+      if (eventIntervals[middle]!.event.evidence.start <= start) low = middle + 1;
+      else high = middle;
+    }
+    const found: typeof indexedEvents = [];
+    for (let index = low - 1; index >= 0; index -= 1) {
+      const item = eventIntervals[index]!;
+      if (item.prefixMaximumEnd < end) break;
+      if (item.event.evidence.end >= end) found.push({ event: item.event, ordinal: item.ordinal });
+    }
+    found.sort((a, b) => a.ordinal - b.ordinal);
+    return found.map(item => item.event);
+  };
+  const linksByEvent = new Map<string, { entityIds: Set<string>; ambiguousEntityIds: Set<string> }>();
   const linkKeys = new Set<string>();
   for (const link of entityLinkReport.links) {
     if (!link || link.linkBasis !== "same-sentence-cooccurrence" || typeof link.eventId !== "string" || typeof link.entityId !== "string" ||
@@ -134,8 +161,11 @@ export function connectNarrativePronounsToEvents(input: {
         snapshot.text.slice(link.mentionEvidence.start, link.mentionEvidence.end) !== link.mentionEvidence.excerpt) {
       throw new RangeError("Un enlace evento-entidad no coincide con su acontecimiento o snapshot.");
     }
-    const bucket = linksByEvent.get(link.eventId) ?? [];
-    bucket.push(link);
+    const bucket = linksByEvent.get(link.eventId) ?? {
+      entityIds: new Set<string>(), ambiguousEntityIds: new Set<string>()
+    };
+    bucket.entityIds.add(link.entityId);
+    if (link.status === "ambiguous") bucket.ambiguousEntityIds.add(link.entityId);
     linksByEvent.set(link.eventId, bucket);
   }
   const findingIds = new Set<string>();
@@ -178,9 +208,7 @@ export function connectNarrativePronounsToEvents(input: {
         semanticRole: "not-assessed" as const });
     }
     const p = reference.pronounEvidence;
-    const containing = signalReport.eventCandidates.filter((event: NarrativeSignalReport["eventCandidates"][number]) =>
-      p.start >= event.evidence.start && p.end <= event.evidence.end
-    );
+    const containing = findContainingEvents(p.start, p.end);
     if (containing.length === 0) {
       unmatchedCount += 1;
       return Object.freeze({ findingId: reference.findingId, contextBasis: "same-sentence-cooccurrence" as const, eventIds: Object.freeze([]),
@@ -188,15 +216,15 @@ export function connectNarrativePronounsToEvents(input: {
         coLocatedAmbiguousCandidateEntityIds: Object.freeze([]), status: "unmatched" as const, resolutionStatus: "not-confirmed" as const,
         semanticRole: "not-assessed" as const });
     }
-    const linkedIds = new Set(containing.flatMap((event: NarrativeSignalReport["eventCandidates"][number]) =>
-      (linksByEvent.get(event.id) ?? []).map((link: NarrativeEventEntityLinkReport["links"][number]) => link.entityId)
-    ));
+    const linkedIds = new Set<string>();
+    const ambiguousLinkedIds = new Set<string>();
+    for (const event of containing) {
+      const links = linksByEvent.get(event.id);
+      if (!links) continue;
+      for (const id of links.entityIds) linkedIds.add(id);
+      for (const id of links.ambiguousEntityIds) ambiguousLinkedIds.add(id);
+    }
     const coLocated = candidateEntityIds.filter((id: string) => linkedIds.has(id));
-    const ambiguousLinkedIds = new Set(containing.flatMap((event: NarrativeSignalReport["eventCandidates"][number]) =>
-      (linksByEvent.get(event.id) ?? [])
-        .filter((link: NarrativeEventEntityLinkReport["links"][number]) => link.status === "ambiguous")
-        .map((link: NarrativeEventEntityLinkReport["links"][number]) => link.entityId)
-    ));
     const coLocatedAmbiguous = coLocated.filter((id: string) => ambiguousLinkedIds.has(id));
     const status = containing.length !== 1 || reference.candidateStatus === "ambiguous" ||
       containing.some(event => event.status === "ambiguous") ||

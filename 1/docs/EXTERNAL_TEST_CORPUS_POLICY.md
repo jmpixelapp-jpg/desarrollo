@@ -58,15 +58,15 @@ Los campos usagePurpose, split, notForModelTraining, notForProductContent y notF
 
 ## 5. Almacenamiento, privacidad y retención
 
-- GitHub Actions: los archivos de texto se guardan solo bajo RUNNER_TEMP; no se suben como artefactos, no se guardan en Git y desaparecen con el runner.
-- Windows/local: el lanzador usa una carpeta privada bajo %TEMP%, nunca dentro del repositorio.
+- El texto crudo nunca se escribe en archivos: se conserva solo en memoria mientras se ejecuta la prueba funcional y se descarta al terminar.
+- GitHub Actions y Windows/local guardan únicamente manifiesto de procedencia sin texto, hashes y métricas bajo una carpeta privada temporal (RUNNER_TEMP o %TEMP%), fuera del repositorio.
 - Las carpetas se crean con permisos restrictivos cuando el sistema operativo lo permite; los archivos usan modo 0600 y las carpetas modo 0700 en sistemas POSIX.
 - No imprimir frases en consola, logs, resumen de Actions ni informe.
 - No guardar datos externos en src, fixtures, data/own-language-packs, docs ni directorios de distribución.
-- El resumen conserva conteos por idioma, estados del runtime, códigos de error no sensibles y hashes de archivos. No conserva el texto de cada oración.
+- El resumen conserva conteos por idioma, estados del runtime, códigos de error no sensibles y hashes de conjuntos de registros. No conserva frases ni archivos de corpus.
 - No crear artefactos de Actions que incluyan corpus, transcripciones, perfiles o pesos.
 
-Un directorio local de pruebas se considera temporal y se elimina al terminar la campaña de pruebas. Nunca lo sincronices ni lo añadas a Git.
+El directorio local temporal contiene solo metadatos e informes; puede eliminarse al terminar la campaña de pruebas. Nunca lo sincronices ni lo añadas a Git.
 
 ## 6. Criterios de aceptación de una ejecución
 

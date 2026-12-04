@@ -347,10 +347,10 @@
         "year": "1835",
         "source": "Project Gutenberg",
         "source_url": "https://www.gutenberg.org/cache/epub/55236/pg55236.txt",
-        "source_note": "Text of the fourth Hoepli edition (Milan, 1920), edited by Michele Scherillo. Correction 2026-07-25: in Il tramonto della luna the OCR misreading 'Taltre' restored to the printed \"l'altre\" (ed alla notte / che l'altre etadi oscura). Correction 2026-07-26: front-matter contents list removed as navigation duplication."
+        "source_note": "Text of the fourth Hoepli edition (Milan, 1920), edited by Michele Scherillo. Correction 2026-07-25: in Il tramonto della luna the OCR misreading 'Taltre' restored to the printed \\\"l'altre\\\" (ed alla notte / che l'altre etadi oscura). Correction 2026-07-26: front-matter contents list removed as navigation duplication."
       },
       "sourceNoteIncludes": [
-        "Text of the fourth Hoepli edition (Milan, 1920), edited by Michele Scherillo. Correction 2026-07-25: in Il tramonto della luna the OCR misreading 'Taltre' restored to the printed \"l'altre\" (ed alla notte / che l'altre etadi oscura). Correction 2026-07-26: front-matter contents list removed as navigation duplication."
+        "Text of the fourth Hoepli edition (Milan, 1920), edited by Michele Scherillo. Correction 2026-07-25: in Il tramonto della luna the OCR misreading 'Taltre' restored to the printed \\\"l'altre\\\" (ed alla notte / che l'altre etadi oscura). Correction 2026-07-26: front-matter contents list removed as navigation duplication."
       ],
       "expectedFrontmatter": {
         "title": "I Canti",

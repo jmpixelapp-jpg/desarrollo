@@ -36,3 +36,7 @@ Se añadió un escenario sintético de 1.400 acontecimientos, 1.399 vínculos ca
 ## Política de CI
 
 El workflow de integración Área 2–3 se ajustó para que no ejecute preparación/minería de corpus CJK, adquisición DATA-110, exportación de la cola DATA-149 ni publicación de artefactos de adquisición. Las pruebas y auditorías de materiales propios siguen separadas de cualquier adquisición externa. La auditoría de solapamiento de corpus externo permanece deshabilitada.
+
+## Orden de lectura independiente de cronología
+
+El nodo de acontecimiento expone además `sourceOrder`, `sourceDocumentOrder`, `previousSourceEventId` y `nextSourceEventId`. Se calculan exclusivamente a partir del documento y los offsets de evidencia. Este orden representa la posición de las anotaciones en el texto, no el orden en que suceden los hechos dentro de la historia. No sustituye ni modifica las relaciones temporales/causales. La regresión invierte el orden de entrada del grafo y verifica un resultado determinista, además de comprobar que los vínculos temporales y causales permanecen separados.

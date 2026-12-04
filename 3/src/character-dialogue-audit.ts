@@ -29,6 +29,7 @@ export interface CharacterDialogueReviewItem {
   readonly reason:
     | "recipient-did-not-yet-know-information"
     | "answer-linked-question-not-in-input"
+    | "answer-linked-question-ambiguous"
     | "answer-precedes-question"
     | "answer-question-order-unresolved"
     | "answer-participants-do-not-match";
@@ -89,6 +90,7 @@ export function auditCharacterDialogue(
   }
 
   const indexed = new Map<string, CharacterDialogueEventInput>();
+  const ambiguousUtterances = new Map<string, CharacterDialogueEventInput>();
   const ranges = new Set<string>();
   const seenUtteranceIds = new Set<string>();
   const characters = new Set<string>();
@@ -137,6 +139,7 @@ export function auditCharacterDialogue(
     seenUtteranceIds.add(event.utteranceId);
     if (event.status === "ambiguous") {
       excludedAmbiguousUtterances += 1;
+      ambiguousUtterances.set(event.utteranceId, event);
       continue;
     }
     const rangeKey = JSON.stringify([event.speakerId, event.recipientId, event.timelineId,
@@ -163,6 +166,20 @@ export function auditCharacterDialogue(
     }
     if (event.eventKind !== "answer" || !event.linkedQuestionId) continue;
     const question = indexed.get(event.linkedQuestionId);
+    const ambiguousQuestion = ambiguousUtterances.get(event.linkedQuestionId);
+    if (ambiguousQuestion?.eventKind === "question" && ambiguousQuestion.timelineId === event.timelineId) {
+      reviewItems.push(Object.freeze({
+        reason: "answer-linked-question-ambiguous",
+        utteranceId: event.utteranceId,
+        relatedUtteranceId: ambiguousQuestion.utteranceId,
+        speakerId: event.speakerId,
+        recipientId: event.recipientId,
+        ...(event.informationId ? { informationId: event.informationId } : {}),
+        evidence: Object.freeze({ ...event.evidence }),
+        relatedEvidence: Object.freeze({ ...ambiguousQuestion.evidence })
+      }));
+      continue;
+    }
     if (!question || question.eventKind !== "question" || question.timelineId !== event.timelineId) {
       reviewItems.push(Object.freeze({
         reason: "answer-linked-question-not-in-input",

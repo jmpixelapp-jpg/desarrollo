@@ -217,6 +217,44 @@ function createLanguageAccumulator(language) {
     languageFitStatusCounts: { consistent: 0, mixed: 0, mismatch: 0, unverifiable: 0, partial: 0 }
   };
 }
+function splitTextAtGraphemeBoundaries(text, maxCodePoints = MAX_HUMAN_TEST_OBSERVED_CODE_POINTS) {
+  if (typeof text !== "string" || !Number.isSafeInteger(maxCodePoints) ||
+      maxCodePoints < 1 || maxCodePoints > MAX_HUMAN_TEST_OBSERVED_CODE_POINTS) {
+    throw new TypeError("El texto y el presupuesto de segmentación deben ser válidos.");
+  }
+  if (typeof Intl.Segmenter !== "function") {
+    throw new Error("El runtime no dispone de Intl.Segmenter para preservar límites de grafema.");
+  }
+  const segmenter = new Intl.Segmenter("und", { granularity: "grapheme" });
+  const chunks = [];
+  let chunkStart = 0;
+  let chunkCodePoints = 0;
+  for (const segment of segmenter.segment(text)) {
+    const segmentCodePoints = Array.from(segment.segment).length;
+    if (segmentCodePoints > maxCodePoints) {
+      throw new RangeError("Una unidad de grafema supera el presupuesto máximo de observación.");
+    }
+    if (chunkCodePoints > 0 && chunkCodePoints + segmentCodePoints > maxCodePoints) {
+      chunks.push(text.slice(chunkStart, segment.index));
+      chunkStart = segment.index;
+      chunkCodePoints = 0;
+    }
+    chunkCodePoints += segmentCodePoints;
+  }
+  if (chunkStart < text.length || chunks.length === 0) {
+    chunks.push(text.slice(chunkStart));
+  }
+  return Object.freeze(chunks);
+}
+
+function combineLanguageFitStatuses(statuses) {
+  if (statuses.includes("mismatch")) return "mismatch";
+  if (statuses.includes("mixed")) return "mixed";
+  if (statuses.includes("partial")) return "partial";
+  if (statuses.includes("unverifiable")) return "unverifiable";
+  return "consistent";
+}
+
 function createTagAccumulator(baseLanguage, languageTag) {
   return {
     baseLanguage, languageTag, documentCount: 0, literaryDocumentCount: 0,
@@ -264,6 +302,9 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
   let totalOmissions = 0;
   let completeDocumentCount = 0;
   let partialDocumentCount = 0;
+  let chunkedDocumentCount = 0;
+  let observationChunkCount = 0;
+  let chunkBoundaryCount = 0;
 
   for (const resource of resources) {
     const file = await readRegularFile(workspaceReal, resource.relativePath, resource.documentId,
@@ -280,14 +321,13 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
     catch { throw new Error("Un documento no contiene UTF-8 válido."); }
     if (text.startsWith("\uFEFF") || text.trim().length === 0) throw new Error("Un documento contiene BOM o está vacío.");
 
-    const observation = observeNarrativeSourceSurface({
-      projectId: "area2-human-test-corpus",
-      documentId: resource.documentId,
-      revision: 0,
-      language: resource.baseLanguage,
-      text,
-      sourceFormat: "txt"
-    }, { maxCodePoints: 250_000 });
+    const chunks = splitTextAtGraphemeBoundaries(text);
+    if (chunks.length > 1) {
+      chunkedDocumentCount += 1;
+      chunkBoundaryCount += chunks.length - 1;
+    }
+    observationChunkCount += chunks.length;
+
     const language = languages.get(resource.baseLanguage);
     const tag = tags.get(resource.languageTag);
     if (!language || !tag) throw new Error("El catálogo cambió durante la auditoría.");
@@ -300,7 +340,49 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
       language.dialogueDocumentCount += 1;
       tag.dialogueDocumentCount += 1;
     }
-    if (observation.status === "complete") {
+
+    let documentComplete = true;
+    const documentLanguageFitStatuses = [];
+    for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex += 1) {
+      const observation = observeNarrativeSourceSurface({
+        projectId: "area2-human-test-corpus",
+        documentId: resource.documentId + ":part-" + String(chunkIndex + 1),
+        revision: 0,
+        language: resource.baseLanguage,
+        text: chunks[chunkIndex],
+        sourceFormat: "txt"
+      }, { maxCodePoints: MAX_HUMAN_TEST_OBSERVED_CODE_POINTS });
+      if (observation.status !== "complete") documentComplete = false;
+      documentLanguageFitStatuses.push(observation.languageFit.status);
+
+      language.processedTextUnits += observation.processedTextUnits;
+      language.codePoints += observation.counts.codePoints;
+      for (const key of SCRIPT_COUNT_KEYS) {
+        const count = observation.counts.scripts[key] ?? 0;
+        if (!Number.isSafeInteger(count) || count < 0) {
+          throw new Error("El observador devolvió un conteo de escritura inválido.");
+        }
+        language.scriptCodePointCounts[key] += count;
+      }
+      totalTextUnits += observation.processedTextUnits;
+      totalCodePoints += observation.counts.codePoints;
+      totalWarnings += observation.warnings.length;
+      for (const warning of observation.warnings) {
+        const category = classifyObservationWarning(warning);
+        warningCategoryCounts[category] = (warningCategoryCounts[category] ?? 0) + 1;
+      }
+      for (const [layer, count] of Object.entries(observation.warningLayerCounts)) {
+        if (!Number.isSafeInteger(count) || count < 0) {
+          throw new Error("El observador devolvió un contador de advertencias por capa inválido.");
+        }
+        warningLayerCounts[layer] = (warningLayerCounts[layer] ?? 0) + count;
+      }
+      totalOmissions += observation.omissions.length;
+    }
+
+    const combinedLanguageFit = combineLanguageFitStatuses(documentLanguageFitStatuses);
+    language.languageFitStatusCounts[combinedLanguageFit] += 1;
+    if (documentComplete) {
       language.completeDocumentCount += 1;
       tag.completeDocumentCount += 1;
       completeDocumentCount += 1;
@@ -309,31 +391,7 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
       tag.partialDocumentCount += 1;
       partialDocumentCount += 1;
     }
-    language.processedTextUnits += observation.processedTextUnits;
-    language.codePoints += observation.counts.codePoints;
-    for (const key of SCRIPT_COUNT_KEYS) {
-      const count = observation.counts.scripts[key] ?? 0;
-      if (!Number.isSafeInteger(count) || count < 0) {
-        throw new Error("El observador devolvió un conteo de escritura inválido.");
-      }
-      language.scriptCodePointCounts[key] += count;
-    }
-    language.languageFitStatusCounts[observation.languageFit.status] += 1;
-    totalTextUnits += observation.processedTextUnits;
-    totalCodePoints += observation.counts.codePoints;
-    totalWarnings += observation.warnings.length;
-    for (const warning of observation.warnings) {
-      const category = classifyObservationWarning(warning);
-      warningCategoryCounts[category] = (warningCategoryCounts[category] ?? 0) + 1;
-    }
-    for (const [layer, count] of Object.entries(observation.warningLayerCounts)) {
-      if (!Number.isSafeInteger(count) || count < 0) {
-        throw new Error("El observador devolvió un contador de advertencias por capa inválido.");
-      }
-      warningLayerCounts[layer] = (warningLayerCounts[layer] ?? 0) + count;
-    }
-    totalOmissions += observation.omissions.length;
-  }
+
 
   const languageProgress = [...languages.values()].map(item => Object.freeze({
     ...item,
@@ -374,7 +432,11 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
     )),
     warningLayerPolicy: "per-observation-layer-counts-no-warning-text",
     scriptCountPolicy: "per-codepoint-script-counts-no-source-text",
-    maxObservedCodePointsPerDocument: MAX_HUMAN_TEST_OBSERVED_CODE_POINTS,
+    maxObservedCodePointsPerChunk: MAX_HUMAN_TEST_OBSERVED_CODE_POINTS,
+    chunkedDocumentCount,
+    observationChunkCount,
+    chunkBoundaryCount,
+    documentChunkingPolicy: "Intl.Segmenter-grapheme-boundaries; aggregate-observations-per-source-document",
     omissionCount: totalOmissions,
     totalPrivateBytes: totalBytes,
     byFamily,

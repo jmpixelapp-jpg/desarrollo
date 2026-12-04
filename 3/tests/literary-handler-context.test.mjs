@@ -164,3 +164,19 @@ test("rejects non-canonical contract versions",()=>{
   assert.throws(()=>createLiteraryHandlerContext(execution(),"project-a",[document("doc-a")],narrative({contractVersion})),/versión de contrato/u);
  }
 });
+
+test("accepts plain null-prototype DTO records and freezes the copied payload", () => {
+  const payload = Object.create(null);
+  payload.evidence = { text: "literal" };
+  const context = createLiteraryHandlerContext(
+    execution(),
+    "project-a",
+    [document("doc-a")],
+    narrative({ payload })
+  );
+  assert.notEqual(context.narrative.payload, payload);
+  assert.equal(context.narrative.payload.evidence.text, "literal");
+  assert.ok(Object.isFrozen(context.narrative.payload));
+  assert.ok(Object.isFrozen(context.narrative.payload.evidence));
+  assert.equal(Object.isFrozen(payload), false);
+});

@@ -131,3 +131,20 @@ test("rejects temporal relation evidence from an obsolete endpoint revision",()=
  }]};
  assert.throws(()=>run(stale),/Arista temporal inválida/u);
 });
+
+test("rejects event evidence excerpts that split a Unicode surrogate pair",()=>{
+ for(const excerpt of ["\\uDE00","\\uD83D"]) {
+  const bad={...storyline,events:[{...storyline.events[0],evidence:{...evidence("doc-1",excerpt)}}],temporalEdges:[],causalEdges:[]};
+  assert.throws(()=>run(bad),/Nodo de acontecimiento inválido/u);
+ }
+});
+test("rejects non-canonical and duplicate co-occurring entity identifiers",()=>{
+ for(const cooccurringEntityIds of [["entity"," entity"],["entity","entity"],[""]]) {
+  const bad={...storyline,events:[{...storyline.events[0],cooccurringEntityIds}],temporalEdges:[],causalEdges:[]};
+  assert.throws(()=>run(bad),/Nodo de acontecimiento inválido/u);
+ }
+});
+test("rejects document identifiers with surrounding whitespace in event evidence",()=>{
+ const bad={...storyline,events:[{...storyline.events[0],evidence:{...evidence("doc-1"),documentId:" doc-1 "}}],temporalEdges:[],causalEdges:[]};
+ assert.throws(()=>run(bad),/Nodo de acontecimiento inválido/u);
+});

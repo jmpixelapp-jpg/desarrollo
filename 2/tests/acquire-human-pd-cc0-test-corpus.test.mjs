@@ -46,6 +46,27 @@ test("DATA-163 accepts only the complete source-specific CC0 evidence set", () =
   );
 });
 
+test("DATA-163 verifies the official CC0 legal-code URL in the rendered source HTML", () => {
+  const evidenceText = "No Copyright. Tamil Virtual Academy collaboration.";
+  const evidenceHtml =
+    '<a href="https://creativecommons.org/publicdomain/zero/1.0/legalcode">Legal code</a>';
+  assert.equal(assertExplicitCc0Evidence(
+    evidenceText,
+    ["No Copyright", "Tamil Virtual Academy"],
+    evidenceHtml,
+    ["creativecommons.org/publicdomain/zero/1.0/legalcode"]
+  ), true);
+  assert.throws(
+    () => assertExplicitCc0Evidence(
+      evidenceText,
+      ["No Copyright", "Tamil Virtual Academy"],
+      "<a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY</a>",
+      ["creativecommons.org/publicdomain/zero/1.0/legalcode"]
+    ),
+    /evidencia CC0 está incompleta/u
+  );
+});
+
 test("DATA-163 refuses empty or unbounded HTML responses", () => {
   assert.throws(() => wikisourceHtmlToText(""), /vacío/u);
   assert.throws(() => wikisourceHtmlToText("<p>x</p>".repeat(3_000_000)), /supera el límite/u);

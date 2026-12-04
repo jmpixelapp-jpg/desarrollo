@@ -1,5 +1,7 @@
 # DATA-118 — auditoría de recibos privados de PleIAs Common Corpus
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe preparación, auditoría o evaluación de corpus externos bajo instrucciones anteriores. La política vigente permite solo consulta lícita como referencia para desarrollo independiente; no autoriza descargar, copiar, importar, auditar contenido, entrenar, redistribuir ni integrar material de terceros. No reutilizar datos o perfiles descritos aquí. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
 **Área:** 2 — adquisición y preparación.  
 **Estado:** implementación y suites de CI aprobadas en PR #125; el recibo Common Corpus real sigue pendiente de adquisición local.  
 **Uso:** exclusivamente entrenamiento auxiliar privado. No es DATA-30 ni entrada de producto.

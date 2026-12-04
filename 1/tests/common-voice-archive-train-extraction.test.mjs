@@ -93,7 +93,7 @@ test("importa solo train.tsv del TAR.GZ y no conserva audio, speaker, rutas ni d
   assert.equal(receipt.source.archiveSha256, result.archive.sha256);
   assert.equal(receipt.source.archiveBytes, result.archive.compressedBytes);
   assert.equal(receipt.extractedTrainingInput.sha256, result.trainTsv.sha256);
-  assert.equal(receipt.imported.outputFileSha256, result.import.outputSha256);
+  assert.equal(receipt.importedTraining.outputFileSha256, result.import.outputSha256);
   assert.equal(receipt.privacy.audioExtracted, false);
   assert.equal(receipt.privacy.originalArchiveCopiedOrRehosted, false);
   assert.ok(!JSON.stringify(receipt).includes("speaker-private-1"));

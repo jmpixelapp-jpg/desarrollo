@@ -593,20 +593,10 @@ export function usageText() {
 
 async function main() {
   try {
-    const options = parseArchiveOptions(process.argv.slice(2));
-    if (options.help) {
-      process.stdout.write(usageText() + "\n");
-      return;
-    }
-    const result = await extractAndImportCommonVoiceArchive(options);
-    process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-  }
-  assertExternalCorpusOperationDisabled("extract-common-voice-train-from-archive.mjs"); catch (error) {
-    process.stderr.write(JSON.stringify({
-      status: "failed",
-      errorCode: typeof error?.code === "string" ? error.code : "common-voice-archive-import-failed"
-    }) + "\n");
-    process.exitCode = 1;
+    assertExternalCorpusOperationDisabled("extract-common-voice-train-from-archive.mjs");
+  } catch (error) {
+    process.stderr.write(String(error?.message ?? error) + "\n");
+    process.exitCode = 9;
   }
 }
 

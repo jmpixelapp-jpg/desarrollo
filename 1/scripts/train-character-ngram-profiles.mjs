@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * Private statistical training of hashed Unicode character n-gram profiles.
@@ -631,6 +632,7 @@ async function main() {
     process.stdout.write(characterNgramTrainingUsage() + "\n");
     return;
   }
+  assertExternalCorpusOperationDisabled("train-character-ngram-profiles.mjs");
   const result = await trainCharacterNgramProfiles(options);
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
 }

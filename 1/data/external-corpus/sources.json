@@ -243,7 +243,7 @@
       "purpose": "spoken-language-transcript-model-training-only",
       "license": "CC0-1.0",
       "acquisitionMode": "owner-downloaded-local-train-tsv",
-      "status": "importer-implemented; release-and-locale-package-must-be-verified-at-download",
+      "status": "active: local import of verified Common Voice Scripted Speech 27.0 packages under CC0-1.0; each exact locale/package license is checked before import",
       "audioIncluded": false,
       "notes": [
         "Common Voice datasets are accessed through Mozilla Data Collective; the operator must verify the exact package locale, release and CC0-1.0 license in the platform before importing.",

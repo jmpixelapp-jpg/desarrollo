@@ -109,3 +109,9 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - `src/narrative-pronoun-event-context.ts` usa índice de intervalos, búsqueda binaria, mapa de oraciones y conjuntos de entidades enlazadas por evento.
 - Regresión con 1.200 oraciones independientes para evitar cruces de contexto entre personajes/eventos. La co-localización no confirma correferencia ni roles. Diseño y límites: `docs/INDICE_INTERVALOS_CONTEXTO_PRONOMINAL_EVENTOS.md`.
+
+
+### CI — contexto pronominal de acontecimientos
+
+- Área 3 [workflow #47297314102](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47297314102): **SUCCESS**; type-check y build aprobados; suite completa **2.607/2.607 pruebas**, 0 fallos. Incluye la regresión de 1.200 oraciones independientes.
+- Esta validación corresponde al commit de implementación y prueba `b0699eee`; las modificaciones documentales posteriores tienen su propia ejecución de CI pendiente.

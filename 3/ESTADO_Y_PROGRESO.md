@@ -1594,3 +1594,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - **Validación:** código y prueba publicados; typecheck/build/suite aún pendientes de CI. No se declara mejora validada ni comprensión humana.
 
 - Ajuste adicional: la evidencia de ciclos también usa pertenencia indexada; la prueba de estrés comprueba 9.000 evidencias sin pérdidas. CI pendiente.
+
+
+### Segunda pasada de rendimiento en trazas interdocumentales
+
+- Se indexaron los acontecimientos por `eventId` para recuperar evidencias de ciclos directamente, evitando recorrer el conjunto completo de acontecimientos por cada ciclo.
+- La recuperación conserva el orden original del storyline mediante la posición de origen almacenada en el índice.
+- Se cachean también los conjuntos de IDs por entidad, evitando reconstruirlos para comparaciones repetidas.
+- Se añadieron regresiones para preservar el orden original de evidencias y repetir 100 comparaciones sin cambiar los IDs compartidos.
+- **Validación:** commits publicados; CI de esta tanda pendiente. No se altera el significado de las anotaciones ni se infiere causalidad o identidad.

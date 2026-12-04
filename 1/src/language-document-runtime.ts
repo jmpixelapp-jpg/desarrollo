@@ -954,7 +954,7 @@ function summarizeLanguageDocumentBatchLexicalCoverage(
         current.blocks.add(item.index + ":" + block.nodeId);
         current.wordCandidateCount += locale.wordCandidateCount;
         current.unclassifiedLexicalRunCount += locale.unclassifiedLexicalRunCount;
-        current.approvedLexiconEntryUses += locale.approvedLexiconEntryUses;
+        current.approvedLexiconEntryUses += locale.approvedLexiconEntryCount;
       }
     }
   }

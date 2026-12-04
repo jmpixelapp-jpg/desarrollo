@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import {
+  loadSourceRegistry,
   normalizeTatoebaSentence,
   parseOptions
 } from "../scripts/acquire-tatoeba-corpus.mjs";
@@ -107,3 +109,30 @@ test("los puntos de entrada de adquisición, preparación y entrenamiento están
 function buildQueryUrlForTest() {
   return "https://api.tatoeba.org/v1/sentences?lang=eng&license=CC%20BY%202.0%20FR";
 }
+
+test("el ejecutor bloquea registros sin permiso global o sin licencia y atribución registradas", async () => {
+  const loaded = await loadSourceRegistry();
+  const directory = await mkdtemp(path.join(os.tmpdir(), "owner-corpus-authorization-"));
+  try {
+    const missingPermission = structuredClone(loaded.registry);
+    delete missingPermission.projectOwnerAuthorization;
+    const missingPermissionPath = path.join(directory, "missing-permission.json");
+    await writeFile(missingPermissionPath, JSON.stringify(missingPermission), "utf8");
+    await assert.rejects(
+      () => loadSourceRegistry(missingPermissionPath),
+      /permiso permanente y verificable del propietario/u
+    );
+
+    const missingAttribution = structuredClone(loaded.registry);
+    missingAttribution.sources.find((source) => source.id === "tatoeba")
+      .trainingLicensePolicy.requirements = [];
+    const missingAttributionPath = path.join(directory, "missing-attribution.json");
+    await writeFile(missingAttributionPath, JSON.stringify(missingAttribution), "utf8");
+    await assert.rejects(
+      () => loadSourceRegistry(missingAttributionPath),
+      /falta la obligación de preservar atribución/u
+    );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

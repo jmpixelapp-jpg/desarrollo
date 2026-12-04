@@ -32,6 +32,59 @@ test("has one explicit first-party candidate punctuation policy for each of the 
   }
 });
 
+
+test("applies six regional number-format candidates without changing source offsets", () => {
+  const cases = [
+    { tag: "de-CH", text: "Betrag: 1'234.56 CHF. Ende.", decimal: ".", grouping: "'" },
+    { tag: "de-AT", text: "Betrag: 1\u00a0234,56 €. Ende.", decimal: ",", grouping: "\u00a0" },
+    { tag: "es-419", text: "Total: 1,234.56. Fin.", decimal: ".", grouping: "," },
+    { tag: "fr-CA", text: "Total : 1\u00a0234,56 $. Fin.", decimal: ",", grouping: "\u00a0" },
+    { tag: "it-CH", text: "Importo: 1'234.56 CHF. Fine.", decimal: ".", grouping: "'" },
+    { tag: "pt-PT", text: "Total: 1\u00a0234,56 €. Fim.", decimal: ",", grouping: "\u00a0" }
+  ];
+
+  for (const sample of cases) {
+    const startUtf16 = 41;
+    const result = analyze(sample.tag, sample.text, startUtf16);
+    assert.equal(result.status, "complete", sample.tag);
+    assert.equal(result.localePolicyScope, "variant-specific-candidate", sample.tag);
+    assert.equal(result.regionalVariantRulesApplied, true, sample.tag);
+
+    const decimalSignals = result.signals.filter(signal => signal.kind === "decimal-separator");
+    const groupingSignals = result.signals.filter(signal => signal.kind === "numeric-group-separator");
+    assert.equal(decimalSignals.length, 1, sample.tag + ": decimal");
+    assert.equal(groupingSignals.length, 1, sample.tag + ": grouping");
+    assert.equal(decimalSignals[0].text, sample.decimal, sample.tag);
+    assert.equal(groupingSignals[0].text, sample.grouping, sample.tag);
+    assert.equal(decimalSignals[0].sentenceBoundaryCandidate, false, sample.tag);
+    assert.equal(groupingSignals[0].sentenceBoundaryCandidate, false, sample.tag);
+    assert.equal(decimalSignals[0].suppressionReason, "decimal-number", sample.tag);
+    assert.equal(groupingSignals[0].suppressionReason, "numeric-number-format", sample.tag);
+
+    for (const signal of result.signals) {
+      assert.equal(signal.text, sample.text.slice(signal.startUtf16 - startUtf16, signal.endUtf16 - startUtf16),
+        sample.tag + ": each signal must preserve the exact source slice");
+    }
+  }
+});
+
+test("unoverridden regional variants continue to inherit the base-language candidate policy", () => {
+  const cases = [
+    { tag: "de-DE", text: "Betrag: 1.234,56 €. Ende." },
+    { tag: "es-ES", text: "Total: 1.234,56 €. Fin." },
+    { tag: "fr-FR", text: "Total : 1\u202f234,56 €. Fin." },
+    { tag: "pt-BR", text: "Total: 1.234,56 €. Fim." }
+  ];
+  for (const sample of cases) {
+    const result = analyze(sample.tag, sample.text, 13);
+    assert.equal(result.status, "complete", sample.tag);
+    assert.equal(result.localePolicyScope, "base-language-inherited", sample.tag);
+    assert.equal(result.regionalVariantRulesApplied, false, sample.tag);
+    assert.equal(result.signals.filter(signal => signal.kind === "decimal-separator").length, 1, sample.tag);
+    assert.equal(result.signals.filter(signal => signal.kind === "numeric-group-separator").length, 1, sample.tag);
+  }
+});
+
 test("Chinese and Japanese use ideographic terminal and clause separators", () => {
   const chinese=analyze("zh-Hans","你好，世界。你好吗？");
   assert.equal(chinese.status,"complete");

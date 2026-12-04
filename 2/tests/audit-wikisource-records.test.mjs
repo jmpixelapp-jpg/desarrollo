@@ -114,6 +114,8 @@ test("DATA-152 overlap audit admits regional Wikisource only with exact-tag huma
   regional.sourceRecordId = "ws-en-74-915";
   regional.languageTag = "en-US";
   regional.wikisource.sourceEdition = "en";
+  regional.wikisource.pageId = 74;
+  regional.wikisource.revisionId = 915;
   regional.wikisource.variantReview = {
     status: "approved",
     languageTag: "en-US",

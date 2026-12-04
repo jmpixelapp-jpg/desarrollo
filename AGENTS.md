@@ -10,6 +10,13 @@
 
 Para aplicar esta política a textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos, recursos derivados y perfiles en la Carpeta 2, consultar [DATA-159 — referencias externas y desarrollo independiente](2/docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
 
+
+## Excepción específica DATA-162 — corpus privado para pruebas y validación
+
+Hay una autorización posterior y específica del propietario para buscar, descargar, preparar y usar escritos de dominio público verificable o bajo licencias compatibles **solo** en pruebas técnicas de DATA-30 y en la validación posterior de COMPRENSIÓN-30 de los 30 idiomas objetivo. Registrar fuente, autoría, edición/revisión, derechos/licencias separados, atribución, idioma/tag exacto y trazabilidad. Mantener copias en workspace privado temporal, excluido de Git y de artefactos/logs públicos. No contar esos escritos como originales, humanos, gold ni como inventario propio.
+
+La excepción no autoriza entrenamiento, ajuste, perfiles derivados, producto/runtime, distribución ni finalidades distintas. Revisar y seguir íntegramente [DATA-162](2/docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md). Esta excepción acota únicamente las prohibiciones que afecten a esas operaciones de prueba/validación; todos los demás usos externos continúan reference-only.
+
 ## 1. Regla principal — leer antes de adquirir o desarrollar
 
 Se permite consultar material de terceros cuando el acceso y la consulta sean lícitos. Puede incluir textos, libros, corpus, diccionarios, traducciones, transcripciones, anotaciones, documentación lingüística, artículos, modelos y otros recursos. Su función es servir de **referencia de estudio**, no convertirse en contenido, datos o componentes del producto.

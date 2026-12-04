@@ -1575,3 +1575,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Prueba añadida:** 9.000 eventos (6.000 por extremo, 3.000 compartidos), con comprobación de cardinalidad y orden determinista.
 - **Seguridad semántica:** no añade inferencias de identidad, relación, causalidad ni cronología.
 - **Validación:** commits publicados secuencialmente en `main`; no se ejecutaron pruebas locales. Resultado CI pendiente de observación.
+
+- **Ajuste de estrés:** el mismo escenario verifica también 9.000 IDs y 9.000 evidencias de ciclo; se indexó la pertenencia de eventos mediante `Set` para evitar un segundo recorrido cuadrático.

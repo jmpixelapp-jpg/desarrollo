@@ -90,3 +90,45 @@ test("accepts the full-document text budget of two million UTF-16 units",()=>{
  const result=proposeNarrativeDialogueSpeakers({snapshot:s,signalReport,entityMentions:[]});
  assert.equal(result.candidates.length,0);
 });
+
+test("indexes sentence spans for long complete writings without losing speaker candidates", () => {
+  let text = "";
+  const mentions = [];
+  const sentenceCount = 500;
+  for (let index = 0; index < sentenceCount; index += 1) {
+    const start = text.length;
+    text += "Ana dijo: “Hola”. ";
+    mentions.push({
+      entityId: "ana",
+      entityKind: "character",
+      status: "supported",
+      evidence: ev(snap(text), start, start + 3)
+    });
+  }
+  const snapshot = snap(text);
+  const result = run(snapshot, mentions);
+  assert.equal(result.candidateCount, sentenceCount);
+  assert.equal(result.ambiguousCount, 0);
+  assert.ok(result.candidates.every(candidate =>
+    snapshot.text.slice(candidate.speakerMentionEvidence.start, candidate.speakerMentionEvidence.end) === "Ana"
+  ));
+});
+
+test("rejects overlapping sentence evidence before assigning character mentions", () => {
+  const snapshot = snap("Ana dijo: “Hola”. Luis dijo: “Adiós”.");
+  const signalReport = analyzeNarrativeSignals({ requestId: "overlap", snapshot });
+  const first = signalReport.sentences[0];
+  const second = signalReport.sentences[1];
+  if (!first || !second) return;
+  const overlapping = {
+    ...signalReport,
+    sentences: signalReport.sentences.map(sentence => sentence.index === second.index
+      ? { ...sentence, evidence: ev(snapshot, first.evidence.start, first.evidence.end) }
+      : sentence)
+  };
+  assert.throws(() => proposeNarrativeDialogueSpeakers({
+    snapshot,
+    signalReport: overlapping,
+    entityMentions: [{ entityId: "ana", entityKind: "character", status: "supported", evidence: ev(snapshot, 0, 3) }]
+  }), /solapados/u);
+});

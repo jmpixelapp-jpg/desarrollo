@@ -520,14 +520,23 @@ export async function extractAndImportCommonVoiceArchive(options, dependencies =
     const receiptPath = path.join(
       outputDirectory,
       "common-voice-archive-intake-" + options.languageBase + "-" +
-        approved.datasetId + "-" + importerOptions.capturedAt.slice(0, 10) + ".intake.json"
+        approved.datasetId + "-" + importerOptions.capturedAt.slice(0, 10) + "-" +
+        extracted.archiveSha256.slice(0, 12) + ".intake.json"
     );
-    const receiptHandle = await open(receiptPath, options.overwrite === true ? "w" : "wx", 0o600);
+    let receiptHandle;
     try {
+      receiptHandle = await open(receiptPath, options.overwrite === true ? "w" : "wx", 0o600);
       await receiptHandle.writeFile(JSON.stringify(receipt, null, 2) + "\n", "utf8");
       await receiptHandle.sync();
+    } catch (error) {
+      if (receiptHandle) {
+        await receiptHandle.close().catch(() => {});
+        receiptHandle = undefined;
+        await rm(receiptPath, { force: true }).catch(() => {});
+      }
+      throw error;
     } finally {
-      await receiptHandle.close();
+      if (receiptHandle) await receiptHandle.close().catch(() => {});
     }
     return Object.freeze({
       schemaVersion: "common-voice-archive-train-intake/1.0.0",

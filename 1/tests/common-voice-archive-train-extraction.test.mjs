@@ -106,7 +106,7 @@ test("importa solo train.tsv del TAR.GZ y no conserva audio, speaker, rutas ni d
   assert.ok(!outputText.includes("SENTENCE-DEV-SECRET"));
   assert.ok(!outputText.includes("AUDIO-BINARY-SECRET"));
   const manifest = JSON.parse(await readFile(result.import.manifestPath, "utf8"));
-  assert.equal(manifest.audioImported, false);
+  assert.equal(manifest.mediaImported, false);
   assert.equal(manifest.speakerIdentifiersRetained, false);
   assert.equal(manifest.demographicsImported, false);
   assert.ok(outputDirectory.includes(path.join("data", "external-corpus", "acquired")) ||

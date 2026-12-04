@@ -296,7 +296,10 @@ export async function extractTrainTsvFromTarGz(archivePath, targetPath, dependen
   if (!sourceStat.isFile() || sourceStat.isSymbolicLink()) {
     throw fail("archive-not-regular-file", "El archivo TAR.GZ debe ser regular y no ser un symlink.");
   }
-  const tempPath = outputPath + ".partial";
+  if (sourceStat.size < 1 || sourceStat.size > MAX_ARCHIVE_BYTES) {
+    throw fail("archive-size-invalid", "El archivo comprimido está vacío o excede el límite de 30 GiB.");
+  }
+  const tempPath = outputPath;
   let output;
   let outputCreated = false;
   const archiveHash = createHash("sha256");
@@ -476,7 +479,7 @@ export async function extractAndImportCommonVoiceArchive(options, dependencies =
         inputRows: imported.inputRows,
         outputPath: imported.outputPath,
         manifestPath: imported.manifestPath,
-        outputSha256: imported.outputSha256
+        outputSha256: imported.outputFileSha256
       }),
       privacy: Object.freeze({
         audioExtracted: false,

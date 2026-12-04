@@ -2,12 +2,12 @@
 
 **Fecha:** 3 de diciembre de 2026 (America/Sao_Paulo)  
 **Área:** 2 — DATA-30, adquisición externa auxiliar y trazabilidad  
-**Estado del código:** implementado en rama; validación CI pendiente  
+**Estado del código:** integrado en `main` mediante PR #308; CI Área 2→3 e integración transversal en `success`  
 **Naturaleza:** fuente externa para entrenamiento auxiliar; nunca corpus original propio
 
 ## Qué incorpora
 
-- \`scripts/prepare-wikisource-training-corpus.mjs\` consulta la API REST de cada edición Wikisource indicada en un manifiesto explícito: metadatos \`/page/{title}/bare\` y HTML \`/page/{title}/html\`.
+- `scripts/prepare-wikisource-training-corpus.mjs` consulta la API REST de cada edición Wikisource indicada en un manifiesto explícito: obtiene metadatos `/page/{title}/bare` y después descarga el HTML de la revisión exacta mediante `/revision/{revisionId}/html`. No usa la vista HTML de la página más reciente, evitando desajustes entre texto y `revisionId`.
 - Conserva el identificador de página, revisión más reciente, timestamp, modelo de contenido y cualquier licencia técnica que exponga la API. El identificador de revisión permite reconstruir qué versión de la página se procesó.
 - Extrae texto de HTML, elimina elementos de navegación/edición/scripts, conserva párrafos, decodifica entidades Unicode y calcula SHA-256 del texto resultante.
 - Procesa páginas secuencialmente (1 segundo entre páginas por defecto), limita tamaños, tiempo de petición y páginas por manifiesto, no sigue redirecciones y exige `text/html`/XHTML desde el mismo host de la edición.
@@ -16,7 +16,7 @@
 
 ## Licencias y revisión de derechos
 
-El registro auxiliar acepta \`public-domain\` y \`cc0-1.0\` como licencias por obra. También admite \`cc-by-sa-4.0\` únicamente con atribución completa (creador, título, página fuente y licencia) y queda sujeto a sus obligaciones de atribución/compartir-igual.
+El importador conserva **dos licencias separadas**. `workLicense` describe los derechos de la obra subyacente y solo admite `public-domain` o `cc0-1.0`, con evidencia y revisión humana por obra/jurisdicción. La licencia de transcripción se deriva de `license.title`/`license.url` de la API MediaWiki; se admiten CC0 1.0, CC BY 3.0/4.0 y CC BY-SA 3.0/4.0 reconocibles por URL canónica. Si no se devuelve una licencia compatible, la importación se bloquea. CC BY/CC BY-SA requieren atribución completa; se preserva la atribución correspondiente.
 
 No se deduce que una obra sea de dominio público por estar alojada en Wikisource ni por la licencia de contribuciones de la plataforma. La situación jurídica puede variar por país y por obra. El revisor debe acreditar la base legal en la jurisdicción objetivo y guardar un enlace/referencia de evidencia. El manifiesto registra una declaración del operador; el software no autentica la identidad del revisor, no verifica su competencia jurídica ni sustituye asesoramiento legal.
 
@@ -77,13 +77,19 @@ El resultado queda en \`2/.private-training-corpus/wikimedia-wikisource/{dataset
 
 ## Contratos y límites de admisión
 
-- \`audit-cross-source-owned-overlap.mjs\` acepta esta fuente solo con licencia admitida, hash correcto, tag exacto, metadatos de página/revisión y revisión de derechos completa por obra.
+- `audit-cross-source-owned-overlap.mjs` admite esta fuente solo si el registro de fuentes la marca como aprobada con revisión por obra; valida licencia de transcripción, atribución, hash, tag exacto, IDs de página/revisión y revisión de derechos.
 - \`cc-by-sa-4.0\` exige atribución en el registro. Common Voice y Tatoeba mantienen su restricción independiente a CC0.
 - Una revisión registrada es una atestación del operador, no una verificación externa automática.
 - Los textos obtenidos son obras externas; nunca se reetiquetan como originales del proyecto, humanos internos ni gold.
 - No se incorporan al inventario \`original-written-*\`, no elevan G-DATA-30/G-EXTRACT-30, no sustituyen los 194 espacios de intake de autores internos y no habilitan COMPRENSIÓN-30.
 - La descarga real queda pendiente hasta que exista un manifiesto válido con obras revisadas y se ejecute el comando en un entorno con red. La implementación y sus fixtures no demuestran que ya se haya importado ninguna obra.
 
-## Pruebas previstas
+## Validación CI e integración
 
-\`tests/wikisource-training-corpus.test.mjs\` cubre extracción HTML, entidades Unicode, revisión obligatoria, tags regionales, redirecciones, deduplicación, revisión y hash. La suite completa debe pasar antes de integrar el cambio.
+- PR #308 integrada en `main` mediante commit `1e3bfa3faef39fb6851ae06e2444781292142479`.
+- Área 2→3: [workflow 47250769443](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47250769443) — `success`.
+- Integración transversal: [workflow 47250769454](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47250769454) — `success`.
+- `tests/wikisource-training-corpus.test.mjs` cubre extracción HTML, entidades Unicode, revisión obligatoria, tags regionales, redirecciones, deduplicación, revisión, licencia de transcripción y hash.
+- `tests/audit-wikisource-records.test.mjs` verifica admisión al comparador y rechazo de derechos no revisados.
+
+**Límite operativo:** los tests usan fixtures; todavía no se ha descargado ninguna obra Wikisource real. Para ello hace falta un manifiesto con obras seleccionadas y revisiones de derechos reales por obra.

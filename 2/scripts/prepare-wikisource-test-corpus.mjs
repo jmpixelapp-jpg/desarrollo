@@ -209,7 +209,8 @@ export async function fetchWikisourceWithRetry(fetchImpl, url, options, {
   }
   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
     if (state.lastRequestStartedAt !== null) {
-      await wait(Math.max(0, requestDelayMs - (clock() - state.lastRequestStartedAt)));
+      const pacingWaitMs = Math.max(0, requestDelayMs - (clock() - state.lastRequestStartedAt));
+      if (pacingWaitMs > 0) await wait(pacingWaitMs);
     }
     state.lastRequestStartedAt = clock();
     try {
@@ -217,11 +218,12 @@ export async function fetchWikisourceWithRetry(fetchImpl, url, options, {
       if (![408, 429, 500, 502, 503, 504].includes(response?.status) || attempt === maxRetries) return response;
       const retryAfter = getRetryAfterMilliseconds(response, clock());
       const backoff = Math.min(30_000, 2_000 * (2 ** attempt));
-      await wait(retryAfter ?? backoff);
+      const retryWaitMs = retryAfter ?? backoff;
+      if (retryWaitMs > 0) await wait(retryWaitMs);
     } catch (error) {
       if (attempt === maxRetries) throw error;
       const backoff = Math.min(30_000, 2_000 * (2 ** attempt));
-      await wait(backoff);
+      if (backoff > 0) await wait(backoff);
     }
   }
   throw new Error("wikisource-request-retry-loop-exhausted");

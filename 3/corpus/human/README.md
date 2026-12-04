@@ -46,7 +46,11 @@ Desde `3/`:
 
 ```sh
 node scripts/audit-public-domain-human-corpus.mjs
+node scripts/analyze-public-domain-human-corpus.mjs --output reports/public-domain-human-analysis.json
 node --test tests/public-domain-human-corpus.test.mjs
 ```
 
 El auditor valida UTF-8, unicidad, frontmatter, idioma, longitud mínima, rutas contenidas en este directorio y calcula SHA-256 de cada archivo. Su resultado es una auditoría de integridad del corpus incorporado, no una certificación legal, lingüística ni gold.
+
+
+El análisis completo ejecuta `understandMultilingualDocument` sobre el texto completo de cada muestra y genera conteos de candidatos por idioma. Para una prueba rápida limitada a una ventana inicial, usar `--max-text-units-per-document 1800`. Los conteos son diagnósticos de superficie y no métricas de exactitud ni gold.

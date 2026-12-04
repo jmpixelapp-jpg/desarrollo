@@ -236,7 +236,7 @@ test("detects a cycle inside a larger acyclic causal graph without merging unrel
   assert.equal(cycle?.eventIds.includes("arrival"), false);
 });
 
-
+ 
 test("audits a long acyclic causal chain without overflowing the JavaScript call stack",()=>{
  const count=6000;
  const parts=Array.from({length:count},(_,i)=>"E"+i);

@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * DATA-148 — adquisición auxiliar de obras Wikisource con licencia por obra.
@@ -496,6 +497,7 @@ export async function main(argv = process.argv.slice(2)) {
     );
     return null;
   }
+  assertExternalCorpusOperationDisabled("prepare-wikisource-training-corpus");
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   const result = await prepareWikisourceTrainingCorpus({ ...args, catalog });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");

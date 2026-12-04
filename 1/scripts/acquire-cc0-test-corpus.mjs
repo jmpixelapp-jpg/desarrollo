@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * Real-world CC0 text corpus acquisition for RUNTIME-30 functional tests ONLY.
@@ -408,6 +409,7 @@ async function main() {
     process.stdout.write(usageText() + "\n");
     return;
   }
+  assertExternalCorpusOperationDisabled("acquire-cc0-test-corpus.mjs");
   if (!options.outputDirectory) {
     throw new TypeError("Debe indicar --output-dir=RUTA; no se permite una ruta de salida implícita.");
   }

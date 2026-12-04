@@ -165,22 +165,37 @@ function sourcePageUrl(languageTag, pageTitle) {
   const encoded = encodeURIComponent(pageTitle.replace(/ /gu, "_"));
   return "https://" + languageTag + ".wikisource.org/wiki/" + encoded;
 }
+function identifyPlatformLicense(metadataLicense) {
+  if (!isPlainRecord(metadataLicense) || typeof metadataLicense.title !== "string" ||
+      !metadataLicense.title.trim() || !isHttps(metadataLicense.url)) return null;
+  let url;
+  try { url = new URL(metadataLicense.url); } catch { return null; }
+  if (url.hostname !== "creativecommons.org") return null;
+  const path = url.pathname.replace(/\\/+$/u, "");
+  if (path === "/licenses/by-sa/4.0") return "cc-by-sa-4.0";
+  if (path === "/licenses/by/4.0") return "cc-by-4.0";
+  if (path === "/publicdomain/zero/1.0") return "cc0-1.0";
+  return null;
+}
+
 function validatePageMetadata(metadata, spec, index) {
   if (!isPlainRecord(metadata) || !Number.isSafeInteger(metadata.id) || metadata.id <= 0 ||
       typeof metadata.title !== "string" || !metadata.title.trim() ||
       !isPlainRecord(metadata.latest) || !Number.isSafeInteger(metadata.latest.id) ||
       metadata.latest.id <= 0 || typeof metadata.latest.timestamp !== "string" ||
       !Number.isFinite(Date.parse(metadata.latest.timestamp)) ||
-      (metadata.content_model !== undefined && typeof metadata.content_model !== "string")) {
-    fail("la API no entregó pageId/revisionId/timestamp válidos para la entrada " + index + ".");
+      (metadata.content_model !== undefined && typeof metadata.content_model !== "string") ||
+      !identifyPlatformLicense(metadata.license)) {
+    fail("la API no entregó pageId/revisionId/timestamp y licencia de transcripción admitida para la entrada " + index + ".");
   }
   return {
     pageId: metadata.id,
     revisionId: metadata.latest.id,
     revisionTimestamp: metadata.latest.timestamp,
     contentModel: typeof metadata.content_model === "string" ? metadata.content_model : "unknown",
-    platformLicenseTitle: typeof metadata.license?.title === "string" ? metadata.license.title : null,
-    platformLicenseUrl: isHttps(metadata.license?.url) ? metadata.license.url : null,
+    platformLicenseTitle: metadata.license.title,
+    platformLicenseUrl: metadata.license.url,
+    platformLicenseId: identifyPlatformLicense(metadata.license),
     canonicalTitle: metadata.title
   };
 }
@@ -267,7 +282,8 @@ export async function prepareWikisourceTrainingCorpus({
     hashesByLanguage.add(languageTextKey);
 
     const sourceRecordId = "ws-" + spec.baseLanguage + "-" + pageMeta.pageId + "-" + pageMeta.revisionId;
-    const attributionRequired = spec.workLicense === "cc-by-sa-4.0";
+    const transcriptionLicense = pageMeta.platformLicenseId;
+    const attributionRequired = ["cc-by-sa-4.0", "cc-by-4.0"].includes(transcriptionLicense);
     accepted.push({
       schemaVersion: "1.0.0",
       documentId: WIKISOURCE_DATASET_ID + "-" + datasetVersion + "-" + sourceRecordId,
@@ -284,12 +300,12 @@ export async function prepareWikisourceTrainingCorpus({
       creator: spec.creator,
       sourceRecordId,
       sourceUrl: sourcePageUrl(spec.languageTag, spec.pageTitle),
-      license: spec.workLicense,
+      license: transcriptionLicense,
       attributionRequired,
       attribution: attributionRequired ? {
         creator: spec.creator, title: spec.title,
         sourceUrl: sourcePageUrl(spec.languageTag, spec.pageTitle),
-        license: spec.workLicense
+        license: transcriptionLicense
       } : null,
       textSha256,
       speakerMetadataIncluded: false,
@@ -305,6 +321,8 @@ export async function prepareWikisourceTrainingCorpus({
         platformLicenseUrl: pageMeta.platformLicenseUrl,
         workLicense: spec.workLicense,
         workLicenseEvidenceUrl: spec.workLicenseEvidenceUrl,
+        transcriptionLicense,
+        transcriptionLicenseEvidence: "mediawiki-rest-page-license-metadata",
         rightsReview: spec.rightsReview,
         extractionMethod: "mediawiki-rest-html-to-plain-text",
         extractorVersion: WIKISOURCE_EXTRACTOR_VERSION,

@@ -85,3 +85,6 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - `src/multilingual-project-understanding.ts`: continuidad de personajes entre documentos con IDs upstream.
 - `src/multilingual-causal-fragment-bridge.ts`: hipótesis causales trazables sin afirmar causa-efecto.
 - `src/narrative-dialogue-speaker-candidates.ts` y `src/narrative-dialogue-reference-context.ts`: hablantes candidatos y contexto pronominal.
+
+### Consenso de identidad interdocumental — instantánea inmutable
+- `docs/NARRATIVE_CROSS_DOCUMENT_IDENTITY_QUORUM.md`: las evidencias y colecciones de decisiones se copian/congelan; una mutación posterior de entradas o del consumidor no altera el resultado. No autentica revisores ni sustituye adjudicación editorial.

@@ -365,3 +365,18 @@ test("DATA-166 pins the Chinese 1922 periodical publication of 匆匆", async ()
   assert.equal(row.authorDeathYear, 1948);
   assert.equal(row.workEvidenceUrl, "https://zh.wikisource.org/zh-hans/匆匆");
 });
+
+test("DATA-166 pins the Persian 1857 Paris edition of Mantiq al-Tayr", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/external-training-sources/wikisource-test-candidates-30.json", import.meta.url), "utf8"));
+  const row = manifest.candidates.find(item => item.baseLanguage === "fa");
+  assert.ok(row, "Persian base language row must exist");
+  assert.equal(row.status, "candidate");
+  assert.equal(row.sourceEdition, "fa");
+  assert.equal(row.languageTag, "fa");
+  assert.equal(row.pageTitle, "منطق‌الطیر");
+  assert.equal(row.sourceEditionYear, 1857);
+  assert.equal(row.firstPublicationYear, 1857);
+  assert.equal(row.author, "Farid al-Din Attar");
+  assert.equal(row.authorDeathYear, 1221);
+  assert.equal(row.workEvidenceUrl, "https://fa.wikisource.org/wiki/منطق‌الطیر");
+});

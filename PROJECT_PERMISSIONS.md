@@ -9,7 +9,13 @@
 
 Guía operativa de DATA-30: [DATA-159 — referencias externas y desarrollo independiente](2/docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
 
-Esta regla **sustituye todas las autorizaciones anteriores más amplias** que pudieran interpretarse como permiso para copiar, adaptar, entrenar con, redistribuir o integrar directamente material de terceros. Cuando otros documentos o scripts contradigan esta política, prevalece este archivo.
+Esta regla general **sustituye todas las autorizaciones anteriores más amplias**, salvo la excepción posterior y estrictamente delimitada DATA-162 descrita a continuación. Cuando otros documentos o scripts contradigan esta política, prevalece este archivo fuera del alcance específico de DATA-162.
+
+## Excepción específica DATA-162 — pruebas privadas DATA-30 y validación COMPRENSIÓN-30
+
+El propietario autorizó buscar, descargar, preparar y utilizar escritos de terceros de dominio público verificable o con licencias compatibles únicamente para pruebas técnicas privadas de adquisición/preparación/extracción/observación/segmentación/trazabilidad DATA-30 y validación posterior COMPRENSIÓN-30. Identificador exacto: `OWNER-APPROVED-TEST-CORPUS-2026-12-03`. Se aplican los controles de [DATA-162](2/docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md): revisión separada de obra, edición, traducción/transcripción, derechos, licencia, jurisdicción, idioma/tag, atribución y trazabilidad. Almacenar únicamente en `.private-training-corpus/wikisource-test-only/`, fuera de Git/paquetes/artefactos públicos; publicar solo métricas agregadas sin textos, IDs ni hashes individuales.
+
+La excepción **no** autoriza entrenamiento, perfiles derivados, producto/runtime, corpus propio/humano/gold, publicación, distribución, redistribución ni otros usos. Los candidatos no cuentan como adquisición hasta que exista descarga real por revisión exacta, licencia de transcripción allowlisted y observación verificable. Los derechos sustantivos y la naturalidad/variante requieren revisión humana independiente. DATA-162 prevalece solo para sus dos finalidades y operaciones; todo lo demás permanece reference-only.
 
 ## 1. Material que se puede consultar como referencia
 

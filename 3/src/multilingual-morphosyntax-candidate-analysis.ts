@@ -77,6 +77,7 @@ export interface ContextualMeaningCandidate {
   readonly connectiveCues: readonly Readonly<{ kind: string; evidence: TextEvidence }>[];
   readonly verbalFormCues: readonly Readonly<{ formClass: string; evidence: TextEvidence }>[];
   readonly dialogueCues: readonly TextEvidence[];
+  readonly referenceCues: readonly TextEvidence[];
   readonly ambiguityStatus: "no-overlap-detected" | "competing-cues-review-required";
   readonly status: "contextual-hypothesis-not-resolved-meaning";
 }
@@ -231,6 +232,7 @@ function validateDraft(
   if (!isRecord(value) || !nonEmpty(value.entryId) || seenIds.has(value.entryId) ||
       value.schemaVersion !== "0.1.0" || value.languageCode !== snapshot.language ||
       value.languageTag !== variantTag || value.variantTag !== variantTag ||
+      !nonEmpty(value.sampleKind) ||
       (value.family !== "morphology" && value.family !== "syntax") ||
       value.annotationStatus !== "candidate" || value.sourcePolicy !== "no-third-party-dataset-used" ||
       value.packageIntegration !== false ||
@@ -507,8 +509,9 @@ export function analyzeMultilingualMorphosyntaxCandidates(input: {
       );
       const verbalForms = within(understanding.verbalForms.candidates);
       const dialogues = understanding.dialogueAttribution.candidates
-        .filter(item => item.evidence.start >= unit.evidence.start && item.evidence.end <= unit.evidence.end)
-        .map(item => item.evidence);
+        .filter(item => item.cueEvidence.start >= unit.evidence.start && item.cueEvidence.end <= unit.evidence.end)
+        .map(item => item.cueEvidence);
+      const referenceCues = within(understanding.pronounReferences.candidates).map(item => item.evidence);
       const connectiveKinds = new Set(connectives.map(item => item.kind));
       const overlappingConnectiveSpans = new Map<string, Set<string>>();
       for (const item of connectives) {
@@ -526,6 +529,7 @@ export function analyzeMultilingualMorphosyntaxCandidates(input: {
         connectiveCues: Object.freeze(connectives.map(item => Object.freeze({ kind: item.kind, evidence: item.evidence }))),
         verbalFormCues: Object.freeze(verbalForms.map(item => Object.freeze({ formClass: item.formClass, evidence: item.evidence }))),
         dialogueCues: Object.freeze(dialogues),
+        referenceCues: Object.freeze(referenceCues),
         ambiguityStatus: hasConnectiveAmbiguity || connectiveKinds.size > 1
           ? "competing-cues-review-required"
           : "no-overlap-detected",
@@ -572,7 +576,8 @@ export function analyzeMultilingualMorphosyntaxCandidates(input: {
       ...candidate.modalityCues,
       ...candidate.connectiveCues.map(item => item.evidence),
       ...candidate.verbalFormCues.map(item => item.evidence),
-      ...candidate.dialogueCues
+      ...candidate.dialogueCues,
+      ...candidate.referenceCues
     ];
     if (cues.length === 0) continue;
     tasks.push(buildReviewTask({
@@ -584,14 +589,16 @@ export function analyzeMultilingualMorphosyntaxCandidates(input: {
       dimensions: ["grammar", "lexicalFit", "pragmatics", "regionalFit", "naturalness"]
     }));
   }
-  for (const candidate of syntacticRelationCandidates) {
+  for (const candidate of contextualMeaningCandidates) {
+    if (candidate.connectiveCues.length === 0 && candidate.modalityCues.length === 0 &&
+        candidate.dialogueCues.length === 0 && candidate.referenceCues.length === 0) continue;
     tasks.push(buildReviewTask({
-      id: candidate.candidateId + ":pragmatics",
+      id: candidate.candidateId + ":pragmatics-cultural-nuance",
       language: snapshot.language,
       variantTag,
       phenomenon: "pragmatics-cultural-nuance",
-      evidence: candidate.connectiveEvidence,
-      dimensions: ["pragmatics", "regionalFit", "naturalness"]
+      evidence: candidate.sentenceEvidence,
+      dimensions: ["pragmatics", "regionalFit", "naturalness", "lexicalFit"]
     }));
   }
 
@@ -622,7 +629,7 @@ export function analyzeMultilingualMorphosyntaxCandidates(input: {
       syntacticDraftAnnotations: syntacticDraftAnnotations.length,
       contextualMeaningCandidates: contextualMeaningCandidates.filter(item =>
         item.negationCues.length + item.modalityCues.length + item.connectiveCues.length +
-        item.verbalFormCues.length + item.dialogueCues.length > 0
+        item.verbalFormCues.length + item.dialogueCues.length + item.referenceCues.length > 0
       ).length,
       humanReviewTasks: tasks.length
     }),

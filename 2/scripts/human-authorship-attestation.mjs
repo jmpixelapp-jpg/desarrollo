@@ -80,7 +80,13 @@ export function validateHumanAuthorshipDeclaration(declaration, creatorReference
     throw new Error("La firma Ed25519 tiene una codificación Base64 inválida.");
   }
   return Object.freeze({
-    ...buildHumanAuthorshipSigningPayload(declaration),
+    schemaVersion: declaration.schemaVersion,
+    classification: declaration.classification,
+    humanAuthored: declaration.humanAuthored,
+    aiAssistance: declaration.aiAssistance,
+    creatorReference: declaration.creatorReference,
+    declarationReference: declaration.declarationReference,
+    declaredAt: declaration.declaredAt,
     signature: Object.freeze({
       algorithm: "Ed25519",
       keyId: signature.keyId,

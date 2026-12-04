@@ -298,3 +298,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 ## DATA-150 — inmutabilidad de informes de recepción humana
 - [Ficha DATA-150](docs/DATA_150_IMMUTABLE_QUEUE_REPORTS.md): congela también colecciones y agregados anidados de la cola para impedir que un consumidor altere después de la auditoría particiones requeridas, progreso por tag/idioma, estados o gates. No autentica recepción ni abre gates.
+
+
+## DATA-163 / DATA-164 / DATA-166 — primer recorrido privado PD/CC0 completado
+- Política y permisos: [DATA-163](docs/DATA_163_OWNER_AUTHORIZED_PD_CC0_HUMAN_TEST_CORPUS.md). El staging conserva textos humanos PD/CC0 solo para prueba técnica privada; no es DATA-30 ni entrenamiento/producto/gold/runtime.
+- Adquisición: [workflow 47303806665](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47303806665) SUCCESS. 1 texto tamil CC0, 90.253 puntos de código/unidades, 1 documento completo técnico, 33 advertencias, 0 omisiones; SHA-256 y evidencia CC0 verificados. `languageFit=mixed` requiere revisión nativa; no declarar calidad lingüística aprobada.
+- El pipeline fija revisiones exactas de obra y contenido (`oldid=1960136` / `oldid=1960143`) y valida títulos, dominio, revisión, manifiesto y hash. El staging temporal se elimina al finalizar.
+- [DATA-165 — candidatos y brechas 30 idiomas](docs/DATA_165_MULTILINGUAL_CLASSICS_CANDIDATE_COVERAGE_AND_GAPS.md): 97 registros agrupados en 27/30 familias base de una colección CC0 candidata; no son adquisiciones aprobadas. No descargar ni importar automáticamente.
+- Gates mantienen `G-DATA-30=0/30`, `G-EXTRACT-30=0/30`; COMPRENSIÓN-30 bloqueada.

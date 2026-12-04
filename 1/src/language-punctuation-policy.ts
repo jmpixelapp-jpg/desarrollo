@@ -368,7 +368,6 @@ const onlyKeys = (value: Record<string, unknown>, allowed: readonly string[]): b
   Object.keys(value).every((key) => allowed.includes(key));
 
 function fail(code: string, message: string, offsetUtf16?: number): LanguagePunctuationAnalysisFailure {
-  const delimiterAudit = auditPairedDelimiters(text, startUtf16, signals, selected);
   return Object.freeze({
     schemaVersion: LANGUAGE_PUNCTUATION_ANALYSIS_SCHEMA_VERSION,
     policyVersion: LANGUAGE_PUNCTUATION_POLICY_VERSION,
@@ -696,6 +695,7 @@ function analyzeLanguagePunctuationUnchecked(input: unknown): LanguagePunctuatio
     }
     offset += char.length;
   }
+  const delimiterAudit = auditPairedDelimiters(text, startUtf16, signals, selected);
   return Object.freeze({
     schemaVersion: LANGUAGE_PUNCTUATION_ANALYSIS_SCHEMA_VERSION,
     policyVersion: LANGUAGE_PUNCTUATION_POLICY_VERSION,

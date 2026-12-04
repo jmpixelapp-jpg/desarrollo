@@ -1,3 +1,9 @@
+## Política de corpus externo para pruebas RUNTIME-30
+
+- [EXTERNAL_TEST_CORPUS_POLICY.md](docs/EXTERNAL_TEST_CORPUS_POLICY.md): licencias admitidas, límites de uso, privacidad, ejecución real CC0 y criterios de aceptación.
+- [Informe de corpus externo](INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md): evidencia histórica y addendum de activación CC0 exclusivo para pruebas.
+- [ADQUIRIR_30_IDIOMAS.bat](ADQUIRIR_30_IDIOMAS.bat): lanzador Windows del flujo CC0 de pruebas; no ejecuta entrenamiento.
+
 ## Verificación local del corpus privado — DATA-182
 
 [VERIFICAR_TATOEBA_30.bat](VERIFICAR_TATOEBA_30.bat) ejecuta el preflight de solo lectura de Tatoeba 30/30: manifiesto, auditoría, conteos y SHA-256; no descarga ni reentrena. Guía: [DATA-153 / DATA-182](docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md).

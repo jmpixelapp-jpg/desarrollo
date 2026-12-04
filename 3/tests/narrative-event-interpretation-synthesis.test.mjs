@@ -39,6 +39,7 @@ test("attaches dialogue, perspective and retrospective context without promoting
    {utteranceId:"u1",utteranceEvidence:evidence("chapter-1","Ana abrió la puerta."),speakerId:"ana",recipientId:"guard",timelineId:"main",eventKind:"question",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e1"],matchStatus:"unique-containing-event"},
    {utteranceId:"u2",utteranceEvidence:evidence("chapter-1","Ana abrió la puerta."),speakerId:"guard",recipientId:"ana",timelineId:"main",eventKind:"answer",sourceStatus:"ambiguous",resolutionStatus:"not-confirmed",eventCandidateIds:["e1","e2"],matchStatus:"ambiguous-containing-events"}
   ]},
+  dialogueExchanges:{projectId:"synthesis-project",findings:[{answerUtteranceId:"u2",questionUtteranceId:"u1",answerDocumentId:"chapter-1",questionDocumentId:"chapter-1",status:"participants-mismatch",answerEvidence:evidence("chapter-1","Ana abrió la puerta."),questionEvidence:evidence("chapter-1","Ana abrió la puerta."),explanation:"Participantes no coinciden"}]},
   perspectiveClaims:{projectId:"synthesis-project",groups:[
    {propositionId:"door",eventIds:["e1"],status:"same-context-polarity-conflict"}
   ]},
@@ -54,6 +55,8 @@ test("attaches dialogue, perspective and retrospective context without promoting
   {id:"u2",speaker:"guard",recipient:"ana",kind:"answer",status:"ambiguous-containing-events"}
  ]);
  assert.ok(Object.isFrozen(dossier.dialogueTurns));
+ assert.deepEqual(dossier.dialogueExchangeFindings.map(x=>x.roleInExchange),["answer","question"]);
+ assert.ok(dossier.reviewSignals.includes("dialogue-exchange-review-required"));
  assert.equal(dossier.dialogueTurns[1].resolutionStatus,"not-confirmed");
  assert.deepEqual(dossier.propositionGroups,["door"]);
  assert.deepEqual(dossier.retrospectiveInterpretations,["rev1"]);
@@ -62,6 +65,7 @@ test("attaches dialogue, perspective and retrospective context without promoting
 });
 
 test("rejects reports from another project and causal links to missing events",()=>{
+ assert.throws(()=>synthesizeNarrativeEventInterpretation({work,dialogueExchanges:{projectId:"other",findings:[]}}),/mismo proyecto/u);
  assert.throws(()=>synthesizeNarrativeEventInterpretation({work,dialogueBridge:{projectId:"other",matches:[]}}),/mismo proyecto/u);
  assert.throws(()=>synthesizeNarrativeEventInterpretation({work,crossDocumentCausalLinks:{projectId:"synthesis-project",links:[{causeEventId:"missing",effectEventId:"e1"}]}}),/acontecimiento ausente/u);
 });

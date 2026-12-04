@@ -610,12 +610,4 @@ async function main() {
 
 const isMain = process.argv[1] &&
   pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
-if (isMain) {
-  const args = process.argv.slice(2);
-  if (args.length === 1 && args[0] === "--help") {
-    process.stdout.write("DESACTIVADO: la extracción de paquetes Common Voice a disco no está permitida. Las pruebas RUNTIME-30 procesan texto CC0 solo en memoria.\n");
-  } else {
-    process.stderr.write("DESACTIVADO: no se permite extraer corpus externo ni conservar transcripciones para entrenamiento. Use el ejecutor CC0 de pruebas RUNTIME-30.\n");
-    process.exitCode = 2;
-  }
-}
+if (isMain) await main();

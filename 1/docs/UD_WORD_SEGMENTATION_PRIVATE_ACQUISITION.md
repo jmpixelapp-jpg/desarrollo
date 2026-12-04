@@ -93,3 +93,7 @@ La regresión nueva coloca la discrepancia en la quinta y última fuente (`th-TH
 El preflight no promueve los perfiles a diccionarios ni habilita la segmentación automática. Los hashes de frecuencia continúan siendo evidencia estadística privada; `processLanguageDocument` no los consume como límites de palabra.
 
 No acredita que los perfiles constituyan segmentación gold ni que las fronteras de palabra tengan validación lingüística independiente.
+
+## DATA-177 — reintento live sobre el entrenador con preflight conjunto — 2026-12-03
+
+Este commit vuelve a activar el paso `[live-ud-word-segmentation]` después de corregir las puertas documentales de CI y añadir la prevalidación atómica de las cinco fuentes. La ejecución debe usar un grupo de concurrencia propio del SHA del commit y una carpeta privada independiente en `RUNNER_TEMP`. El criterio de aceptación no cambia: cinco fuentes verificadas, cuatro bases lingüísticas, cero discrepancias `# text`/FORM, hashes recomputados y ningún dato en Git ni artefactos públicos. Un workflow `success` será requisito antes de contar perfiles como preparados.

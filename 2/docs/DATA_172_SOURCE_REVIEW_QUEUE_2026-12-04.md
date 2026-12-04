@@ -71,3 +71,8 @@ De los recursos del manifiesto se aprobaron para pruebas privadas, tras revisió
 - **uk:** `Кобзарь`, primera edición de 1840; Shevchenko falleció en 1861; Library of Congress cataloga el original y British Library un facsímil. Es poesía, no prosa narrativa.
 
 El registro y sus cautelas se detallan en [DATA-173](DATA_173_FOUR_MORE_PD_CC0_LANGUAGES.md). Estas cuatro muestras pasan a allowlist para pruebas privadas, pero solo se contarán como adquiridas tras CI.
+
+
+## DATA-174 — candidato noruego revisado
+
+Se añade al allowlist el texto completo noruego *Markens grøde*, primera edición de 1917 en dos partes. La bibliografía identifica la edición de Gyldendalske Boghandel, Kristiania/København; la nota upstream declara 31 capítulos completos y 181 NBSP. Derechos BR verificados por autor fallecido en 1952. Detalle en [DATA-174](DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md). La adquisición sigue pendiente.

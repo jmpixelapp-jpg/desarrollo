@@ -130,10 +130,26 @@ test("rechaza sentencias con metadatos, columnas, IDs o límites inválidos", ()
     () => parseConlluSentence(["# sent_id = x", "# text = word", token("1-2x", "word")]),
     error => error.code === "invalid-token-id"
   );
-  assert.throws(
-    () => parseConlluSentence(["# sent_id = x", "# text = _", token(1, "_")]),
-    error => error.code === "invalid-token-form"
-  );
+  const unavailable = parseConlluSentence([
+    "# sent_id = x",
+    "# text = word",
+    token(1, "_"),
+    token(2, "word")
+  ]);
+  assert.equal(unavailable.tokenCount, 2);
+  assert.equal(unavailable.surfaceTokenCount, 1);
+  assert.equal(unavailable.unavailableFormTokenCount, 1);
+  assert.equal(unavailable.reconstructionExact, true);
+
+  const unresolved = parseConlluSentence([
+    "# sent_id = x",
+    "# text = extra word",
+    token(1, "_"),
+    token(2, "word")
+  ]);
+  assert.equal(unresolved.unavailableFormTokenCount, 1);
+  assert.equal(unresolved.reconstructionExact, false,
+    "el marcador ausente no debe ocultar texto que no pueda reconstruirse");
   assert.throws(
     () => parseConlluSentence(["# sent_id = x", "# text = a", token(1, "a")], {
       maxSentenceLines: 1

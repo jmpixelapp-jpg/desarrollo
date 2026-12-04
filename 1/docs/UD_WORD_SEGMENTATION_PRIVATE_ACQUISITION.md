@@ -97,3 +97,14 @@ No acredita que los perfiles constituyan segmentación gold ni que las fronteras
 ## DATA-177 — reintento live sobre el entrenador con preflight conjunto — 2026-12-03
 
 Este commit vuelve a activar el paso `[live-ud-word-segmentation]` después de corregir las puertas documentales de CI y añadir la prevalidación atómica de las cinco fuentes. La ejecución debe usar un grupo de concurrencia propio del SHA del commit y una carpeta privada independiente en `RUNNER_TEMP`. El criterio de aceptación no cambia: cinco fuentes verificadas, cuatro bases lingüísticas, cero discrepancias `# text`/FORM, hashes recomputados y ningún dato en Git ni artefactos públicos. Un workflow `success` será requisito antes de contar perfiles como preparados.
+
+
+## DATA-177 — tratamiento trazable de CoNLL-U FORM no disponible — 2026-12-03
+
+La ejecución real encontró filas de palabra sintáctica cuyo campo `FORM` contiene `_`. Según el formato CoNLL-U, ese marcador significa que la forma superficial no está disponible; no es una palabra literal ni debe contaminar el vocabulario. El lector ahora cuenta esas filas por separado, conserva el número de tokens sintácticos y las excluye del perfil hash-only. Nunca genera una palabra a partir del marcador.
+
+La puerta de calidad permanece estricta: el texto `# text` debe reconstruirse exactamente usando las formas superficiales disponibles y `SpaceAfter=No`. Si el marcador oculta texto necesario, la reconstrucción falla y el preflight bloquea las cinco fuentes antes de escribir perfiles. El resumen y cada perfil informan `unavailableFormTokenCount` para que la omisión no quede invisible.
+
+La regresión de lector cubre tanto una forma ausente compatible con la reconstrucción como una reconstrucción imposible. La prueba integrada de perfiles introduce una fila `FORM = _` en japonés y exige que su conteo se conserve sin almacenar texto ni formas literales.
+
+Este cambio no rebaja la licencia, la privacidad, el criterio train-only, la exigencia SHA-256 ni la prohibición de integrar automáticamente estos perfiles en el segmentador. El nuevo workflow live debe volver a confirmar las cinco fuentes, reconstrucción exacta y hashes de salida antes de contar la adquisición como preparada.

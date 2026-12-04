@@ -61,9 +61,18 @@ function parseTokenLine(line, lineNumber) {
     throw inputError("invalid-token-id", "El ID del token debe ser entero, rango multiword o nodo vacío.", lineNumber);
   }
   const form = columns[1];
+  // CoNLL-U permits "_" when a syntactic word has no available surface form.
+  // Count it, but never turn the placeholder into a literal vocabulary item.
+  if (form === "_") {
+    return Object.freeze({
+      id: Number(id),
+      form: null,
+      spaceAfterNo: false,
+      missingForm: true
+    });
+  }
   let formProblem = null;
-  if (form === "_") formProblem = "placeholder-underscore";
-  else if (form.length === 0) formProblem = "empty-form";
+  if (form.length === 0) formProblem = "empty-form";
   else if (form.length > MAX_CONLLU_FORM_UTF16) formProblem = "form-too-long";
   else if (form.trim() !== form) formProblem = "leading-or-trailing-whitespace";
   else if (/[\u0000-\u001f\u007f]/u.test(form)) formProblem = "control-character";
@@ -104,6 +113,8 @@ export function parseConlluSentence(lines, options = {}) {
   const metadata = parseMetadata(lines);
   const tokens = [];
   let previousId = 0;
+  let syntacticTokenCount = 0;
+  let unavailableFormTokenCount = 0;
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
     if (line.length === 0 || line.startsWith("#")) continue;
@@ -113,8 +124,13 @@ export function parseConlluSentence(lines, options = {}) {
       throw inputError("non-monotonic-token-id", "Los IDs de tokens deben crecer estrictamente.", index + 1);
     }
     previousId = token.id;
+    syntacticTokenCount++;
+    if (token.form === null) {
+      unavailableFormTokenCount++;
+      continue;
+    }
     tokens.push(token);
-    if (tokens.length > maxTokens) {
+    if (syntacticTokenCount > maxTokens) {
       throw inputError("token-budget-exceeded", "La oración CoNLL-U supera el máximo de tokens.");
     }
   }
@@ -132,7 +148,9 @@ export function parseConlluSentence(lines, options = {}) {
     sentenceId: metadata.sentenceId,
     text: metadata.text,
     tokens: Object.freeze(tokens),
-    tokenCount: tokens.length,
+    tokenCount: syntacticTokenCount,
+    surfaceTokenCount: tokens.length,
+    unavailableFormTokenCount,
     reconstructedText,
     reconstructionExact: reconstructedText === metadata.text
   });

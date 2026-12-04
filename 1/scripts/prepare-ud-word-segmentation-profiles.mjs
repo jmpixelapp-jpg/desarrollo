@@ -294,6 +294,7 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
   let syntacticTokenCount = 0;
   let lexicalTokenCount = 0;
   let skippedTokenCount = 0;
+  let unavailableFormTokenCount = 0;
   let maxTokenCodePoints = 0;
   let reconstructionMismatchCount = 0;
 
@@ -301,6 +302,7 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
     for await (const sentence of sentenceStream(filePath)) {
       sentenceCount++;
       syntacticTokenCount += sentence.tokenCount;
+      unavailableFormTokenCount += sentence.unavailableFormTokenCount ?? 0;
       if (!sentence.reconstructionExact) reconstructionMismatchCount++;
       for (const token of sentence.tokens) {
         const normalized = normalizeWordToken(token.form, source.languageBase);
@@ -359,6 +361,7 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
       syntacticTokenCount,
       lexicalTokenCount,
       skippedTokenCount,
+      unavailableFormTokenCount,
       uniqueTokenCount: counts.size,
       maxTokenCodePoints,
       reconstructionMismatchCount
@@ -395,6 +398,7 @@ async function trainOneSource(source, inputDirectory, outputDirectory, lockEntry
     syntacticTokenCount,
     lexicalTokenCount,
     skippedTokenCount,
+    unavailableFormTokenCount,
     uniqueTokenCount: counts.size,
     reconstructionMismatchCount,
     trainFileSha256: digest.sha256,
@@ -456,6 +460,9 @@ export async function trainUdWordSegmentationProfiles(options) {
     totalSentences: summaries.reduce((sum, item) => sum + item.sentenceCount, 0),
     totalLexicalTokens: summaries.reduce((sum, item) => sum + item.lexicalTokenCount, 0),
     totalUniqueTokenHashes: summaries.reduce((sum, item) => sum + item.uniqueTokenCount, 0),
+    totalUnavailableFormTokenCount: summaries.reduce(
+      (sum, item) => sum + item.unavailableFormTokenCount, 0
+    ),
     rawTokenFormsStored: false,
     rawSentenceTextStored: false,
     publicDistributionApproved: false,

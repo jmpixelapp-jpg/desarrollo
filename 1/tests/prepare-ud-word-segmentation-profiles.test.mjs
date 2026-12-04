@@ -41,11 +41,12 @@ const fixtures = new Map([
     "# sent_id = ja-1",
     "# text = 猫が窓辺にいる。",
     token(1, "猫", "SpaceAfter=No"),
-    token(2, "が", "SpaceAfter=No"),
-    token(3, "窓辺", "SpaceAfter=No"),
-    token(4, "に", "SpaceAfter=No"),
-    token(5, "いる", "SpaceAfter=No"),
-    token(6, "。"),
+    token(2, "_", "SpaceAfter=No"),
+    token(3, "が", "SpaceAfter=No"),
+    token(4, "窓辺", "SpaceAfter=No"),
+    token(5, "に", "SpaceAfter=No"),
+    token(6, "いる", "SpaceAfter=No"),
+    token(7, "。"),
     ""
   ].join("\n")],
   ["vi_vtb-ud-train.conllu", [
@@ -121,6 +122,9 @@ test("descarga solo train y prepara cinco perfiles privados con hashes de tokens
   assert.equal(result.training.rawSentenceTextStored, false);
   assert.equal(result.training.publicDistributionApproved, false);
   assert.equal(result.training.runtimeIntegrationComplete, false);
+  assert.equal(result.training.totalUnavailableFormTokenCount, 1);
+  const japaneseProfile = result.training.profiles.find(profile => profile.variantTag === "ja-JP");
+  assert.equal(japaneseProfile.unavailableFormTokenCount, 1);
   assert.equal(calls.length, 5);
   assert.ok(calls.every(url => /-train\.conllu$/u.test(url)));
   assert.ok(calls.every(url => !/-dev\.conllu$|-test\.conllu$/u.test(url)));
@@ -143,6 +147,9 @@ test("descarga solo train y prepara cinco perfiles privados con hashes de tokens
     assert.equal(model.privacy.literalTokenFormsStored, false);
     assert.equal(model.privacy.rawSentenceTextStored, false);
     assert.equal(model.distribution.publicDistributionApproved, false);
+    if (model.languageBase === "ja") {
+      assert.equal(model.statistics.unavailableFormTokenCount, 1);
+    }
     assert.ok(model.countsBySha256);
     assert.ok(Object.keys(model.countsBySha256).every(hash => /^[a-f0-9]{64}$/u.test(hash)));
     assert.ok(!modelText.includes("chủ tịch"));

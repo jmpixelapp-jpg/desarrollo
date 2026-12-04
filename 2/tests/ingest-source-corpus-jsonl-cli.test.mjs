@@ -104,7 +104,7 @@ function buildManifest(language, variantTag, bytes, tags, resourceVariantTags = 
       origin: "project-authored",
       rightsHolderReference: "project",
       rightsGrantReference: "qa-rights:" + language,
-      creatorReference: "qa-creator:" + language,
+      creatorReference: "internal-creator:qa-" + language,
       sourceReference: "qa-source-record:" + language,
       createdAt: "2026-12-02T00:00:00.000Z",
       privacyStatus: "non-personal",
@@ -312,6 +312,26 @@ test("el CLI recibe bytes originales en el workspace privado y ejecuta el prefli
   await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
   await writeFile(inputPath, bytes);
 
+  await assert.rejects(
+    execFile(process.execPath, [
+      SCRIPT_PATH, "--manifest", manifestPath, "--input", inputPath,
+      "--store-private-intake", "--workspace", workspace
+    ]),
+    error => error && error.code === 2 &&
+      /declaración explícita de autoría humana/u.test(error.stderr)
+  );
+
+  manifest.resource.authorshipDeclaration = {
+    schemaVersion: "1.0.0",
+    classification: "human-original",
+    humanAuthored: true,
+    aiAssistance: "none",
+    creatorReference: manifest.resource.creatorReference,
+    declarationReference: "internal-human-authorship-declaration:qa-es-v1",
+    declaredAt: "2026-12-04T00:00:00.000Z"
+  };
+  await writeFile(manifestPath, JSON.stringify(manifest), "utf8");
+
   const { stdout, stderr } = await execFile(process.execPath, [
     SCRIPT_PATH,
     "--manifest", manifestPath,
@@ -344,6 +364,9 @@ test("el CLI recibe bytes originales en el workspace privado y ejecuta el prefli
   assert.equal(storedResource.languageTag, variantTag);
   assert.equal(storedResource.family, "literary-corpus");
   assert.equal(storedResource.review.status, "pending");
+  assert.equal(storedResource.authorshipDeclaration.classification, "human-original");
+  assert.equal(storedResource.authorshipDeclaration.humanAuthored, true);
+  assert.equal(storedResource.authorshipDeclaration.aiAssistance, "none");
   assert.equal(storedResource.byteLength, bytes.byteLength);
   assert.equal(storedResource.sha256, report.sourceFingerprintSha256);
 

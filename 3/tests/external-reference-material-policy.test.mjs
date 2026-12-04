@@ -65,7 +65,7 @@ test("Area 3 corpus audit/analyze functions hard-stop before reading quarantined
   const audit = await read("scripts/audit-public-domain-human-corpus.mjs");
   for (const source of [analyze, audit]) {
     assert.match(source, /assertExternalCorpusOperationDisabled/u);
-    assert.match(source, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
+    assert.match(source, /external-corpus-policy\.mjs/u);
   }
 });
 

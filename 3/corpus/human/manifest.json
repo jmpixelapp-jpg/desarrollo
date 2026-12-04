@@ -44,11 +44,10 @@
   },
   "summary": {
     "targetLanguageCount": 30,
-    "acquiredLanguageCount": 28,
-    "acquiredRecordCount": 28,
+    "acquiredLanguageCount": 29,
+    "acquiredRecordCount": 29,
     "missingLanguages": [
-      "id",
-      "da"
+      "id"
     ],
     "humanGoldValidated": false
   },
@@ -60,22 +59,28 @@
       "reason": "Historical low-Malay register rather than confirmed modern Indonesian profile; Wikisource transcription is CC BY-SA, so not admitted into the CC0-only staged corpus."
     },
     {
-      "language": "da",
-      "url": "https://www.gutenberg.org/ebooks/60982",
-      "title": "Et Juledigt",
-      "reason": "Project Gutenberg identifies US public-domain status; full item terms and local-law posture must be reviewed before admission. Not CC0, so not staged here."
-    },
-    {
       "language": "id",
       "url": "https://www.gapura.org/buku/detail/36",
       "title": "Katjintahan Dan Kawadjiban",
       "reason": "Gapura/Leiden Libraries record identifies full access, public domain and CC0 for the 1930 item; verify that the actual OCR/transcription is downloadable, linguistically appropriate and not merely page images before admission."
     },
     {
-      "language": "da",
-      "url": "https://loar.kb.dk/handle/1902/49121",
-      "title": "Arkiv for Dansk Litteratur: tekster uden for ophavsret",
-      "reason": "Royal Danish Library dataset is marked Public Domain Mark 1.0 and described as 156 copyright-free Danish works; retrieve archive, inspect OCR/metadata and select a suitable complete work before admission."
+      "language": "id",
+      "url": "https://huggingface.co/datasets/indonesian-nlp/librivox-indonesia",
+      "title": "LibriVox Indonesia 1.0",
+      "reason": "Dataset declares Public Domain / CC0 and includes Indonesian (`ind`) sentence transcripts from public-domain audiobooks. Its viewer is disabled and the 322 MB archive must be retrieved and separated by book; translation-level rights and source-edition provenance still need verification before admission."
+    },
+    {
+      "language": "id",
+      "url": "https://www.gapura.org/majalah/detail/4",
+      "title": "Gelanggan Pemoeda (1946)",
+      "reason": "Leiden Libraries declares Public Domain and CC0 1.0, but the 60-page item is exposed as page images without a verified machine-readable transcription. Do not treat the scan as an acquired text."
+    },
+    {
+      "language": "id",
+      "url": "https://id.wikisource.org/wiki/Azab_dan_Sengsara",
+      "title": "Azab dan Sengsara",
+      "reason": "The underlying work is declared public domain in Indonesia, but the available Wikisource transcription is CC BY-SA; it is excluded from this stricter PD/CC0-only Area 3 intake until an independently rights-cleared transcription is available."
     }
   ],
   "records": [
@@ -747,6 +752,30 @@
       "classification": "human_authored_public_domain",
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_manual_comparison_with_TEI",
+      "humanGoldStatus": "not_annotated_not_validated",
+      "countsAsHumanGold": false
+    },
+    {
+      "recordId": "human-pd-da-001",
+      "language": "da",
+      "locale": "da-DK",
+      "title": "Et Særsyn i det nittende Aarhundrede",
+      "author": "Nicolai Frederik Severin Grundtvig",
+      "authorDeathYear": 1872,
+      "publicationYear": 1804,
+      "sourceName": "Grundtvig's Works / Center for Humanities Computing, Aarhus University",
+      "sourceUrl": "https://huggingface.co/datasets/chcaa/grundtvigs-works/raw/f1e5b382e70d927191d3c714fd69c6fc604db2a4/source-data/1804_28_txt.md",
+      "sourcePath": "source-data/1804_28_txt.md",
+      "targetFile": "corpus/human/da/001-da.md",
+      "upstreamRepository": "chcaa/grundtvigs-works",
+      "upstreamRevision": "f1e5b382e70d927191d3c714fd69c6fc604db2a4",
+      "upstreamContentLicense": "CC0-1.0",
+      "upstreamRightsStatement": "The exact upstream dataset and source-data file declare CC0-1.0; the underlying Danish work dates to 1804 and the author died in 1872. Local-jurisdiction and edition review remains pending.",
+      "sourceNote": "Complete short prose essay preserved from the upstream Markdown file; the signature dates it 5 December 1804. Historical Danish spelling and punctuation are retained. The source metadata identifies Faculty of Arts, Aarhus University as publisher of the digital edition.",
+      "selectionNote": "Selected as a complete original Danish prose text with a clear date and author; no modern translation is involved. Manual comparison with the source edition remains pending.",
+      "classification": "human_authored_public_domain",
+      "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
+      "qualityReviewStatus": "pending_manual_comparison_with_upstream_and_printed_edition",
       "humanGoldStatus": "not_annotated_not_validated",
       "countsAsHumanGold": false
     }

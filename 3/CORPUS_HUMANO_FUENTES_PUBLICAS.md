@@ -110,3 +110,14 @@ Antes de convertir una obra en caso de evaluación:
 - Autorización permanente de búsqueda/adquisición ya documentada en `3/corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md`; no volver a pedir permiso dentro de ese alcance.
 - Nuevas pistas: [Gapura / Leiden Libraries](https://www.gapura.org/buku/detail/36) declara CC0 para un libro indonesio de 1930; falta verificar OCR/texto descargable y variedad. [Royal Danish Library LOAR](https://loar.kb.dk/handle/1902/49121) declara Public Domain Mark 1.0 para 156 obras danesas; falta recuperar e inspeccionar el archivo de 34,59 MB.
 - Aún no hay gold humano: las 28 muestras siguen sin anotación doble independiente ni adjudicación.
+
+
+## 2026-12-03 — nueva muestra danesa y cobertura 29/30
+
+- Se incorporó `da/001-da.md`: **Et Særsyn i det nittende Aarhundrede**, de Nicolai Frederik Severin Grundtvig, texto fechado el 5 de diciembre de 1804. El autor falleció el 2 de septiembre de 1872. Fuente: [chcaa/grundtvigs-works](https://huggingface.co/datasets/chcaa/grundtvigs-works), archivo `source-data/1804_28_txt.md`, commit upstream fijado `f1e5b382e70d927191d3c714fd69c6fc604db2a4`, licencia CC0-1.0 declarada por el dataset.
+- La ortografía histórica danesa se conserva. La muestra es un ensayo breve completo; comparación manual con la edición impresa pendiente.
+- Cobertura provisional: **29/30 idiomas**; queda pendiente `id`.
+- Para indonesio se encontró [LibriVox Indonesia](https://huggingface.co/datasets/indonesian-nlp/librivox-indonesia), declarado Public Domain/CC0 y con transcripciones de libros públicos, pero el visor está deshabilitado y el archivo de 322 MB debe recuperarse y separarse por libro; los derechos de la traducción concreta requieren comprobación. [Gelanggan Pemoeda](https://www.gapura.org/majalah/detail/4) está marcado CC0 pero solo ofrece escaneos de páginas, no transcripción textual. [Azab dan Sengsara](https://id.wikisource.org/wiki/Azab_dan_Sengsara) tiene obra subyacente en dominio público, pero la transcripción Wikisource está bajo CC BY-SA y se excluye de esta admisión PD/CC0.
+- Se rechazó además la obra TEI individual de `SKS_tei` aunque el repositorio declare CC0, porque el encabezado de ese archivo concreto marca copyright/restricción. La licencia de repositorio no reemplaza la comprobación del archivo exacto.
+- El auditor y las pruebas ahora exigen que la autorización permanente siga presente en el manifiesto y el documento; si desaparece o vuelve a requerir permiso por fuente, la CI falla.
+- Gold humano: **0**; las 29 muestras no tienen doble anotación independiente ni adjudicación.

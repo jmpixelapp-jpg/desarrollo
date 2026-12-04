@@ -71,4 +71,6 @@ Al trabajar en este proyecto:
 5. Si una fuente no supera el filtro, documentar por qué y continuar con otra.
 6. Actualizar `ESTADO_Y_PROGRESO.md`, `BITACORA_DE_DESARROLLO.md`, el README y el manifiesto cuando haya cambios materiales.
 
+**Control de regresión:** el auditor `audit-public-domain-human-corpus.mjs` y la prueba `public-domain-human-corpus.test.mjs` verifican que `manifest.policy.standingUserAuthorization.authorized` sea `true`, que `repeatPermissionRequired` sea `false` y que este documento siga presente. Si se elimina o se pierde la instrucción, la CI del Área 3 falla.
+
 **Resumen inequívoco:** el usuario ya autorizó la búsqueda y adquisición por Internet de textos humanos de dominio público/CC0 para el desarrollo interno de COMPRENSIÓN-30. Esta instrucción debe considerarse activa para las tareas futuras del proyecto hasta que el usuario la revoque.

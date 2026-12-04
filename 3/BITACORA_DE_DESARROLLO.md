@@ -1667,3 +1667,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Autorización permanente de búsqueda/adquisición ya documentada en `3/corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md`; no volver a pedir permiso dentro de ese alcance.
 - Nuevas pistas: [Gapura / Leiden Libraries](https://www.gapura.org/buku/detail/36) declara CC0 para un libro indonesio de 1930; falta verificar OCR/texto descargable y variedad. [Royal Danish Library LOAR](https://loar.kb.dk/handle/1902/49121) declara Public Domain Mark 1.0 para 156 obras danesas; falta recuperar e inspeccionar el archivo de 34,59 MB.
 - Aún no hay gold humano: las 28 muestras siguen sin anotación doble independiente ni adjudicación.
+
+
+## 2026-12-03 — corpus humano ampliado a 29 idiomas y permiso protegido por CI
+
+- Se mantiene el permiso expreso y permanente para buscar e incorporar textos humanos de dominio público/CC0 sin volver a solicitar autorización por cada fuente. Referencia: `3/corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md`; manifiesto: `policy.standingUserAuthorization`.
+- Cobertura incorporada: **29/30 idiomas** (27 de Tideswell, 1 rumano de RoDraCor, 1 danés de Grundtvig's Works). Solo falta `id`.
+- El danés `Et Særsyn i det nittende Aarhundrede` (1804) se incorporó desde un archivo CC0 de Grundtvig's Works con commit upstream fijado. Se añadió soporte para referencias upstream inmutables por blob o commit.
+- El auditor y la suite de pruebas ahora verifican automáticamente que el permiso no se pierda del manifiesto ni del documento. Estado de CI para esta ampliación: pendiente de ejecución.
+- Para indonesio se registraron candidatos CC0 y motivos de no admisión: LibriVox Indonesia requiere recuperar el archivo y revisar derechos de la traducción; Gapura solo presenta imágenes; la transcripción de Azab dan Sengsara en Wikisource es CC BY-SA; por tanto, ninguno se cuenta como corpus adquirido.
+- El documento de anotación gold sigue vigente. **Gold humano: 0**; las muestras no equivalen a validación humana.

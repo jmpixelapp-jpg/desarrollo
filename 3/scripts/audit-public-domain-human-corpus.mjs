@@ -16,6 +16,15 @@ export async function auditPublicDomainHumanCorpus({ root } = {}) {
   const manifestBytes = await readFile(manifestPath);
   const manifest = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(manifestBytes));
   const errors = [];
+  const authorization = manifest.policy?.standingUserAuthorization;
+  let authorizationDocument = "";
+  try { authorizationDocument = await readFile(path.join(areaRoot, "corpus", "human", "AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md"), "utf8"); } catch {}
+  const standingAuthorizationRecorded =
+    authorization?.authorized === true &&
+    authorization?.repeatPermissionRequired === false &&
+    authorization?.scope === "Area 3 / COMPRENSION-30 / 3/corpus/human/" &&
+    authorizationDocument.includes("no es necesario volver a pedir permiso");
+  if (!standingAuthorizationRecorded) errors.push("standing-user-acquisition-authorization-required");
   const seenLanguages = new Set();
   const seenIds = new Set();
   const seenFiles = new Set();
@@ -33,7 +42,8 @@ export async function auditPublicDomainHumanCorpus({ root } = {}) {
     seenFiles.add(record.targetFile);
     if (record.classification !== "human_authored_public_domain") errors.push(prefix + ":wrong-classification");
     if (record.upstreamContentLicense !== "CC0-1.0") errors.push(prefix + ":unapproved-upstream-license");
-    if (!SHA1.test(record.upstreamBlobSha ?? "")) errors.push(prefix + ":invalid-upstream-blob-sha");
+    const upstreamReference = record.upstreamBlobSha ?? record.upstreamRevision;
+    if (!SHA1.test(upstreamReference ?? "")) errors.push(prefix + ":invalid-upstream-reference");
     if (record.countsAsHumanGold !== false || record.humanGoldStatus !== "not_annotated_not_validated") errors.push(prefix + ":must-not-count-as-human-gold");
     if (record.rightsReviewStatus !== "pending_local_jurisdiction_and_edition_check") errors.push(prefix + ":unexpected-rights-state");
     if (typeof record.targetFile !== "string" || record.targetFile.startsWith("/") || record.targetFile.includes("\\") || record.targetFile.split("/").includes("..")) {
@@ -56,11 +66,13 @@ export async function auditPublicDomainHumanCorpus({ root } = {}) {
     if (!content.startsWith("---\n") || fmEnd < 0) errors.push(prefix + ":yaml-frontmatter-required");
     else {
       const fm = content.slice(0, fmEnd);
+      const upstreamReferenceKey = record.upstreamBlobSha ? "upstream_blob_sha" : "upstream_revision";
+      const upstreamReferenceValue = record.upstreamBlobSha ?? record.upstreamRevision;
       for (const [key, expected] of [
         ["corpus_id", record.recordId],
         ["corpus_classification", "human_authored_public_domain"],
         ["corpus_license", "CC0-1.0 (upstream corpus content declaration)"],
-        ["upstream_blob_sha", record.upstreamBlobSha]
+        [upstreamReferenceKey, upstreamReferenceValue]
       ]) {
         if (!fm.split(/\r?\n/u).some(line => line === key + ": " + expected)) errors.push(prefix + ":frontmatter-" + key + "-mismatch");
       }
@@ -72,7 +84,7 @@ export async function auditPublicDomainHumanCorpus({ root } = {}) {
     audited.push({
       recordId: record.recordId, language: record.language, locale: record.locale,
       file: record.targetFile, byteLength: bytes.byteLength, codePointLength: codePoints,
-      contentSha256, upstreamBlobSha: record.upstreamBlobSha
+      contentSha256, upstreamReference: record.upstreamBlobSha ?? record.upstreamRevision
     });
   }
   const missingLanguages = TARGET_LANGUAGES.filter(language => !seenLanguages.has(language));
@@ -90,11 +102,12 @@ export async function auditPublicDomainHumanCorpus({ root } = {}) {
     fileCount: audited.length,
     humanGoldValidated: false,
     countsAsHumanGold: false,
+    standingAuthorizationRecorded,
     errors: Object.freeze(errors),
     files: Object.freeze(audited),
     limitations: Object.freeze([
       "La auditoría verifica integridad local y procedencia declarada; no autentica al autor ni emite una opinión legal.",
-      "El estado CC0 procede de la declaración del repositorio upstream para su contenido books/; verificar la edición y jurisdicción antes de redistribuir.",
+      "El estado CC0 se registra por repositorio y archivo/edición exactos; verificar derechos y jurisdicción antes de cualquier redistribución.",
       "Los textos no están anotados ni validados por revisores nativos; no constituyen corpus gold ni certifican comprensión."
     ])
   });

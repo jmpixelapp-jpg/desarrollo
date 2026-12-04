@@ -1,20 +1,20 @@
 # Corpus humano público — Área 3
 
-Este directorio contiene muestras de literatura original escrita por personas, localizadas en un corpus externo cuyo contenido bajo `books/` se declara CC0 1.0 Universal. Se incorporan exclusivamente para desarrollo y evaluación interna de COMPRENSIÓN-30.
+Este directorio contiene muestras de textos originales escritos por personas, incorporadas desde tres fuentes cuyos archivos/contenidos se declaran CC0 1.0: Tideswell Multilingual Classics, RoDraCor y Grundtvig's Works. Se incorporan exclusivamente para desarrollo y evaluación interna de COMPRENSIÓN-30.
 
 ## Estado exacto al 2026-12-03
 
-- **28/30 idiomas** tienen una muestra humana fuente incorporada.
-- **28 archivos** registrados en `manifest.json`.
+- **29/30 idiomas** tienen una muestra humana fuente incorporada.
+- **29 archivos** registrados en `manifest.json`.
 - **0 muestras gold**: ninguna está anotada ni validada por revisores humanos independientes.
-- **2 idiomas pendientes**: `id`, `da`. Las rutas candidatas se documentan; el idioma rumano ya se incorporó desde RoDraCor bajo CC0.
+- **1 idioma pendiente**: `id`. El rumano se incorporó desde RoDraCor y el danés desde Grundtvig's Works; las fuentes se registran individualmente.
 - Los archivos son muestras de literatura histórica; no representan conversación moderna, todos los dialectos ni toda la variación regional.
 
 ## Fuente y licencia
 
-Fuente principal: [tideswellgroup/multilingual-classics-markdown](https://github.com/tideswellgroup/multilingual-classics-markdown). El proyecto declara que el contenido del directorio `books/` se publica bajo CC0 1.0 Universal y conserva metadatos por obra. Cada registro de nuestro manifiesto conserva la URL de la fuente primaria, el local BCP-47, autor, año, licencia declarada y Git blob SHA de origen.
+Fuentes: [tideswellgroup/multilingual-classics-markdown](https://github.com/tideswellgroup/multilingual-classics-markdown), [dracor-org/rodracor](https://github.com/dracor-org/rodracor) y [chcaa/grundtvigs-works](https://huggingface.co/datasets/chcaa/grundtvigs-works). Cada registro conserva la URL exacta, locale BCP-47, autor, fecha, licencia declarada y referencia inmutable upstream (Git blob SHA o commit SHA).
 
-La declaración CC0 corresponde al contenido incorporado desde ese repositorio; no debe extenderse a imágenes, cubiertas, ilustraciones, marcas ni materiales ajenos a `books/`. El estado de derechos por país y la edición exacta debe comprobarse antes de cualquier redistribución o uso fuera del ámbito interno autorizado.
+La declaración CC0 se comprueba para cada fuente y archivo incorporado; no se extiende a materiales externos, cubiertas, ilustraciones, marcas ni capas editoriales ajenas. El estado de derechos por país y la edición exacta debe comprobarse antes de cualquier redistribución o uso fuera del ámbito interno autorizado.
 
 ## Autorización permanente de adquisición
 
@@ -22,9 +22,9 @@ El usuario autorizó expresamente (2026-12-03) la búsqueda y adquisición proac
 
 ## Documentos de referencia
 
-- Muestra rumana incorporada: `ro/001-ro.md`, obra teatral de Vasile Alecsandri publicada en 1854, extraída de RoDraCor con licencia CC0 declarada por corpus y TEI. Comparar conversión con XML antes de gold.
+- Muestra rumana: `ro/001-ro.md`, obra teatral de Vasile Alecsandri (1854), extraída de RoDraCor CC0. Muestra danesa: `da/001-da.md`, ensayo de Grundtvig (1804; fallecido en 1872), extraído de Grundtvig's Works CC0 con commit upstream fijado. Ambas requieren comparación editorial y revisión de derechos local antes de gold.
 
-- [Informe de análisis inicial por idioma](ANALISIS_INICIAL_2026-12-03.md): resultados del análisis completo de las 27 muestras y tratamiento de los 320 avisos Unicode.
+- [Informe de análisis inicial por idioma](ANALISIS_INICIAL_2026-12-03.md): resultados históricos del análisis completo del primer lote de 27 muestras y tratamiento de los 320 avisos Unicode.
 - [Guía de anotación y validación humana](GUIA_ANOTACION_VALIDACION.md): protocolo para convertir fuentes en gold revisado de forma independiente.
 
 ## Estructura

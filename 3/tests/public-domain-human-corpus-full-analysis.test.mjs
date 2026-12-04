@@ -9,13 +9,13 @@ test("runs the integrated engine over every complete staged human text and repor
   assert.equal(report.classification.syntheticTextIncluded, false);
   assert.equal(report.classification.humanGoldValidated, false);
   assert.equal(report.classification.countsAsHumanGold, false);
-  assert.equal(report.summary.analyzedLanguageCount, 28);
+  assert.equal(report.summary.analyzedLanguageCount, 29);
   assert.equal(report.summary.failedLanguageCount, 0);
-  assert.equal(report.summary.analyzedDocuments, 28);
+  assert.equal(report.summary.analyzedDocuments, 29);
   assert.deepEqual(report.failures, []);
-  assert.equal(report.reports.length, 28);
+  assert.equal(report.reports.length, 29);
   assert.ok(report.summary.total.sentences > 0);
-  assert.ok(report.summary.total.utf16Units > 28 * 500);
+  assert.ok(report.summary.total.utf16Units > 29 * 500);
   assert.equal(report.summary.total.integrityFindings, 320);
   assert.equal(report.byLanguage.bn.integrityFindingCounts["invisible-format-character"], 84);
   assert.equal(report.byLanguage.fa.integrityFindingCounts["invisible-format-character"], 236);

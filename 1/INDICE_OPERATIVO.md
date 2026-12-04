@@ -353,3 +353,6 @@ El lanzador ahora admite `-ReuseExistingTatoeba`: exige auditoría completa del 
 ## DATA-160 — reutilización auditada del corpus Tatoeba local
 
 [DATA-160](docs/DATA_160_TATOEBA_REUSE_FOR_LOCAL_TOPUPS.md). `-ReuseExistingTatoeba` evita repetir la adquisición y revalida resumen, 30 archivos, conteos y SHA-256 antes de regenerar manifiesto y perfil combinado.
+
+## RUNTIME-30 — dígitos Unicode suplementarios y spans numéricos
+- [Regresión de dígitos suplementarios](docs/UNICODE_SUPPLEMENTARY_NUMERIC_PUNCTUATION.md): comprueba separadores decimal/de agrupación junto a dígitos fuera del BMP y offsets absolutos UTF-16 exactos; es cobertura sintética de runtime, no validación nativa de formatos regionales.

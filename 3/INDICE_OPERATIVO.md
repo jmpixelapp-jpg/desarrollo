@@ -91,3 +91,8 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 ### COMPRENSIÓN-30 — presupuesto común de revisión de identidad
 - `src/narrative-cross-document-identity-review.ts`: auditor de decisiones individuales y agregador de consenso comparten un máximo de 10.000 decisiones por lote; ambos rechazan el exceso antes del procesamiento. Regresión y contrato en `docs/NARRATIVE_CROSS_DOCUMENT_IDENTITY_QUORUM.md`.
+
+## Diálogo contextual en documentos extensos — 2026-12-04
+
+- `src/narrative-dialogue-speaker-candidates.ts` asigna menciones de personajes a spans de oración con índice ordenado y búsqueda binaria, y rechaza segmentos solapados. Mantiene los candidatos de hablante sin confirmar.
+- Regresiones: 500 turnos y solapamiento adversarial; contrato y límites en `docs/ASIGNACION_CONTEXTUAL_DIALOGO_ESCALA.md`. CI pendiente hasta completar el workflow asociado.

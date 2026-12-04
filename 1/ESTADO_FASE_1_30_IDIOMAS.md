@@ -1,34 +1,23 @@
-# Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-03 22:35 BRT
+# Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 02:38 UTC (23:38 BRT)
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
-**Versiones observadas en código:** segmentador `0.4.7`; runtime documental `0.6.9`; perfiles declarativos `1.3.0`.
+**Runtime documental:** `0.6.9` · **Segmentador:** `0.4.7` · **UD profile schema:** `1.1.0`.
 
-## Resultado técnico verificado
+## Estado técnico y datos reales
 
-- **Unicode:** segmentación de grafemas propia basada en UAX #29 / Unicode 18.0.0; comparación léxica con Full Case Folding 18.0.0 propio, normalización NFC y reglas Turkic. No depende de `Intl.Segmenter` para estas rutas.
-- **Lectura documental:** el runtime procesa documentos de texto/Markdown, mantiene offsets UTF-16 y modelo estructural. El locale se declara explícitamente por documento/bloque; no se detecta automáticamente.
-- **Palabras:** reglas ortográficas genéricas o léxico propio aprobado para la variante exacta. Chino, japonés, tailandés y vietnamita mantienen estado `partial` cuando falta cobertura de léxico aprobado; no se inventan límites.
-- **Oraciones y puntuación:** se producen límites candidatos con reglas por idioma; requieren validación lingüística por variante.
-- **No implementado:** detección automática calibrada, morfología, sintaxis profunda, traducción/transliteración general y reordenación visual bidi. El scorer n-grama es evidencia ortográfica opcional, no asigna idioma ni produce probabilidades calibradas.
+- Unicode propio 18.0.0: normalización canónica, Full Case Folding y segmentación de grafemas UAX #29. El auditor de normalización confirma que producción no usa APIs de normalización del host.
+- CI Área 1 [#47252750307](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47252750307): type-check/build, auditoría Unicode, verificación de tablas, muestras y paquetes; **2.211/2.211 pruebas PASS**, 0 fallos. El job principal terminó `success`.
+- Node.js 26 en Windows y Ubuntu: success. macOS estaba en cola al registrar el corte; la matriz de tres hosts sigue pendiente para este commit.
+- Adquisición UD live train-only: cinco fuentes / cinco perfiles para `zh-Hant`, `zh-Hans`, `ja-JP`, `vi-VN`, `th-TH`; esquema 1.1.0 con normalización propia Unicode 18.0.0. 19.346 oraciones, 388.068 tokens léxicos y 61.777 hashes únicos; 5/5 SHA-256 verificados, 0 discrepancias de reconstrucción y 2 guiones bajos japoneses literales desambiguados. Perfil y corpus permanecieron en runner temporal, no en PC/Git/artifacts. Detalle: [expediente UD](docs/UD_WORD_SEGMENTATION_PRIVATE_ACQUISITION.md).
+- Tatoeba: adquisición histórica live de 115.414 registros en 30/30, pero almacenada temporalmente; Urdu 2.840 y Tamil 574. No se confunde con corpus persistente ni gold.
+- Common Voice 27.0: importador con pruebas 55/55 en ejecución anterior; paquetes/TSV reales todavía no descargados/importados: contador real 0.
+- Catálogo propio: 30 paquetes base, 97 variantes y 14 familias por variante. El último registro estructural indica 60/1.358 pares familia-variante declarados, 0 aprobados por revisores y 0 paquetes `READY_OFFLINE`.
 
-## Adquisición y preparación de datos real
+## Límites lingüísticos que siguen abiertos
 
-- **Tatoeba:** una ejecución live obtuvo y auditó **115.414 registros en 30/30 idiomas**; 28 idiomas alcanzaron el tope de 4.000, Urdu obtuvo 2.840 y Tamil 574. La ejecución y sus perfiles estuvieron en almacenamiento temporal de GitHub Actions; **no** son una copia persistente del propietario.
-- **UD — segmentación anotada:** workflow [#47251882792](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47251882792), commit probado `550df809ec573ae57f63cbc34c5831cb9b0a4367`. Adquirió las cinco fuentes `train` para `zh-Hant`, `zh-Hans`, `ja-JP`, `vi-VN`, `th-TH` y preparó **5 perfiles / 4 bases**: 19.346 oraciones, 388.068 tokens léxicos y 61.777 hashes únicos. Los cinco SHA-256 de perfiles se recalcularon y verificaron; hubo cero discrepancias de reconstrucción `# text`. Se resolvieron dos guiones bajos japoneses literales. No se conservaron texto de oraciones ni formas de tokens en los perfiles. Archivos y perfiles quedaron en `RUNNER_TEMP`, no en Git ni como artefactos; no cuentan como persistencia local.
-- **Common Voice 27.0:** catálogo exacto con 27/30 locales base; workflow de intake [#47252185716](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47252185716) pasó **46/46 pruebas de importación/auditoría y 9/9 del lector**. Es una validación del importador: no se descargaron paquetes ni TSV, y el total de registros Common Voice reales sigue en **0**.
-- **Paquetes propios:** 30 paquetes base y 97 variantes catalogadas; 14 familias exigidas por variante (1.358 pares familia-variante esperados). En el último informe estructural registrado: 60 pares declarados/verificados, 0 con aprobación de revisores y 0 paquetes `READY_OFFLINE`. La existencia del paquete no equivale a completar ni aprobar sus variantes.
+Las pruebas de ruta en 30 idiomas no demuestran revisión nativa ni comprensión completa. El locale continúa siendo explícito; no hay detección automática calibrada, morfología, sintaxis profunda, traducción/transliteración general ni reordenación visual bidi. Chino, japonés, tailandés y vietnamita pueden permanecer `partial` sin léxico aprobado para la variante. Los perfiles UD son hash-only y no están integrados automáticamente en `processLanguageDocument`. Aceptación gold integral registrada: **0/30 idiomas y 0/97 variantes**.
 
-## Validación de código
-
-- Área 1 [#47251882792](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47251882792): type-check/build, auditorías Unicode, pruebas completas y benchmark: success; **2.210/2.210 pruebas PASS**, 0 fallos.
-- RUNTIME-30 Node.js 26 en Windows y Ubuntu: success en esa ejecución. El job macOS seguía pendiente al registrar el corte; no se afirma todavía la matriz completa de esa misma ejecución.
-- La ejecución previa que activó UD terminó su tarea principal correctamente; el workflow global se mantuvo pendiente por la matriz macOS.
-
-## Puertas abiertas — no declarar cierre lingüístico
-
-La cobertura técnica, los corpus de entrenamiento, los ejemplos originales asistidos por IA y las pruebas sintéticas no sustituyen revisión de hablantes nativos, anotación gold doble/adjudicada, métricas independientes por idioma/variante ni validación de todas las plataformas. El estado publicado de aceptación integral continúa en **0/30 idiomas y 0/97 variantes**. Los perfiles UD no están integrados en `processLanguageDocument` ni autorizados para distribución. La persistencia de corpus y perfiles en el equipo del propietario requiere ejecutar los comandos locales privados documentados en `docs/UD_WORD_SEGMENTATION_PRIVATE_ACQUISITION.md` y `docs/DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md`.
-
-**Conclusión:** se cerraron técnicamente la adquisición live UD train-only, el parser/entrenador privado y sus pruebas; se dispone de una adquisición Tatoeba 30/30 temporal. RUNTIME-30 aún no está lingüísticamente aceptado ni listo para producción gold o paridad multiplataforma.
+**Conclusión:** la adquisición/entrenamiento privado de cinco variantes UD y su normalización reproducible 1.1.0 están implementados y verificados en CI; la persistencia en el equipo del propietario y la aceptación lingüística de las 30 lenguas aún no están completas.
 ---
 
 ## Validación CI Área 1 — 2026-12-03

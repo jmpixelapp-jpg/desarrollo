@@ -199,4 +199,30 @@ El formato se incrementa a `hashed-ud-word-segmentation-frequency-profile/1.1.0`
 
 La prueba nueva cubre `Straße → strasse`, `ẞ → ss`, equivalencia NFC/descompuesta y contracción de espacios internos vietnamitas. Los comandos `prepare:ud-word-segmentation-profiles` y `verify:ud-word-segmentation-profiles` compilan antes de ejecutar, ya que el entrenador consume la implementación Unicode compilada del propio proyecto.
 
-Este ajuste no activa integración automática en RUNTIME-30. Mantiene perfiles privados/hash-only y requiere volver a ejecutar el entrenamiento live para emitir y verificar cinco nuevos SHA-256 del esquema 1.1.0.
+Este ajuste no activa integración automática en RUNTIME-30. Mantiene perfiles privados/hash-only. La reejecución live y la verificación de los cinco hashes del esquema 1.1.0 se registran a continuación.
+
+
+## DATA-178 — reentrenamiento live Unicode 18.0.0 verificado — 2026-12-04
+
+**Commit:** `83c0609445d3b76f589a8ac8e992cc721df4dadc`  
+**Workflow:** [Area 1 runtime and corpus preparation #47252750307](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47252750307)  
+**Resultado del job principal:** success. Type-check/build y auditoría de normalización sin API del host correctos; suite Área 1 **2.211/2.211 PASS**, 0 fallos; auditoría de paquetes propios y muestras correctas. Node.js 26: Windows y Ubuntu success. macOS seguía en cola al registrar esta actualización; no se declara aún matriz de tres plataformas para este commit.
+
+### Esquema 1.1.0 y perfiles nuevos
+
+El ensayo live importó de nuevo las cinco particiones `train` fijadas y emitió cinco perfiles `hashed-ud-word-segmentation-frequency-profile/1.1.0`. Cada modelo declara `unicodeVersion=18.0.0`, `hashDomainSeparator=ud-word-token-v2-unicode-18.0.0` y Full Case Folding C/F; aplica overrides Turkic solo a tr/az.
+
+| Variante | Oraciones | Tokens léxicos | Hashes únicos | SHA-256 del perfil 1.1.0 |
+|---|---:|---:|---:|---|
+| zh-Hant | 3.997 | 82.061 | 16.786 | `f1e0e9715119b8c4c143549ca0d98e01e102d4ff1984d6ba7c5f4c3c887960cb` |
+| zh-Hans | 3.997 | 82.061 | 16.706 | `7b482d43290c04ccde89e308e49c5223a2d2ffa8201be3b4fb1eb5242f4bb4f2` |
+| ja-JP | 7.050 | 146.279 | 19.576 | `b2a940850f546a2b8b325dddba3ec3bd8745b2d64366da873aa4dc77569b5c02` |
+| vi-VN | 1.400 | 17.028 | 3.280 | `eeb1aa24615d8267884db3385be9c40266a04138b72f945b2a6e494d0838429d` |
+| th-TH | 2.902 | 60.639 | 5.429 | `6c4ad84c66754a91a2ba698b2b6c5a98fe7e499650a11015b92617098d219d76` |
+| **Total** | **19.346** | **388.068** | **61.777** | **5/5 verificados** |
+
+El workflow recalculó cada digest a partir del modelo serializado y confirmó cinco coincidencias `hashVerified=true`. En todas las fuentes hubo cero discrepancias de reconstrucción, cero formas ausentes en palabras/superficie y dos guiones bajos japoneses literales resueltos unívocamente frente a `# text`. No se escribieron texto de oración ni formas literales en los perfiles.
+
+Los hashes de perfiles `1.0.0` de la sección DATA-177 quedan **históricos y obsoletos** para el entrenador actual. El hash de los archivos de entrada `train` no cambió; lo que cambió fue la normalización determinista y el dominio de hash del perfil.
+
+Retención: `RUNNER_TEMP` exclusivamente; los archivos fuente y perfiles no se guardaron en Git ni como artifacts. La marca de integración de runtime permanece `false` y la distribución pública permanece `false`. Antes de consumir los perfiles, el propietario aún debe ejecutar el comando local privado de la sección inicial; los perfiles del runner no son una copia persistente en su PC.

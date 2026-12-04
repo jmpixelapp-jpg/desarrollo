@@ -512,3 +512,16 @@ Se añadió el comando PowerShell para ejecutar la adquisición UD privada desde
 ### Límites que permanecen
 
 La preparación UD produce perfiles estadísticos hash-only; no constituye segmentación gold ni se carga automáticamente en `processLanguageDocument`. La revisión de licencias CC BY-SA 4.0 y derechos subyacentes precede cualquier distribución. Se mantienen pendientes la persistencia en el equipo del propietario, la revisión lingüística nativa/gold para las 30 lenguas y 97 variantes, y la paridad multiplataforma completa. No se declara RUNTIME-30 lingüísticamente aceptado por esta entrega técnica.
+
+
+## DATA-178 — reentrenamiento UD con normalización Unicode 18.0.0, validado live — 2026-12-04
+
+Commit de código: `dbfd7d5fd8ea590effd14bfb2948d11b14720d24`; ajuste de regresión: `83c0609445d3b76f589a8ac8e992cc721df4dadc`.  
+Workflow: [Área 1 #47252750307](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47252750307).  
+Resultado job principal success; type-check/build, auditor de normalización host-independent, generación de tablas, suite y benchmark correctos: **2.211/2.211 PASS**, 0 fallos. Windows/Ubuntu Node 26 success; macOS queued al corte.
+
+El entrenador UD ahora usa `foldUnicodeCase` / `UNICODE_CASE_FOLD_DATA_VERSION` propios. Formato 1.1.0 y dominio SHA `ud-word-token-v2-unicode-18.0.0`, incompatibles con perfiles 1.0.0. El live job regeneró 5 perfiles de 5 particiones train, 4 bases; 19.346 oraciones, 388.068 tokens léxicos, 61.777 hashes; los 5 nuevos hashes se recalcularon de forma independiente y todos coincidieron. Cero discrepancias `# text`, cero formas ausentes y 2 `FORM = _` japoneses literales reconstruidos de forma única. Texto bruto y formas literales no quedan en perfiles.
+
+Hashes exactos, bytes de corpus, métricas y estado de retención se registran en `docs/UD_WORD_SEGMENTATION_PRIVATE_ACQUISITION.md`, sección DATA-178. Todo el corpus y los perfiles vivieron en `RUNNER_TEMP`, sin artifact, sin Git; el propietario aún debe ejecutar el comando PowerShell para persistir en una carpeta privada local.
+
+No se habilitó consumo en `processLanguageDocument`, ni distribución, ni estado gold. Permanecen pendientes validación lingüística nativa/gold, persistencia local y cobertura real de todas las 97 variantes.

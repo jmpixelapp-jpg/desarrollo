@@ -123,16 +123,17 @@ Los siguientes pipelines se mantienen en el repositorio como código histórico 
 - Entrenamiento de perfiles n-grama a partir de corpus externos.
 - Cualquier pipeline de Área 2 o Área 3 que convierta material externo en corpus de trabajo, muestras de entrenamiento, perfiles o datasets del producto.
 
-Los ejecutores deben bloquearse por defecto. La excepción anterior del adaptador CC0 de pruebas en memoria queda revocada: tampoco se permite adquirir ni importar texto externo bajo esa excepción. Las pruebas de código deben utilizar fixtures originales o sintéticos, sin descargar ni importar material de terceros.
+Los ejecutores deben bloquearse por defecto. La excepción anterior del adaptador CC0 de pruebas en memoria queda revocada: no permite adquirir ni importar texto externo. Esta revocación histórica **no anula la autorización posterior y específica DATA-162**, que es independiente y solo permite los escritos admitidos individualmente para pruebas privadas DATA-30 y validación COMPRENSIÓN-30. Fuera de DATA-162, las pruebas de código deben utilizar fixtures originales o sintéticos, sin descargar ni importar material de terceros.
 
 ## 9. Historial y precedencia
 
 - **2026-12-02 — OWNER-AUTH-EXT-CORPUS-2026-12-02:** se documentó inicialmente una autorización más amplia para corpus externos.
-- **Aclaración vigente del propietario:** el material externo —incluidos textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos preentrenados, recursos derivados y perfiles lingüísticos— es solo material de referencia lícitamente consultado para nuestro desarrollo independiente. No copiar, entrenar, publicar ni incorporar al producto.
-- Esta aclaración sustituye las secciones antiguas que autorizaban incorporación al producto, entrenamiento con material de terceros o redistribución condicionada a licencias. No pedir de nuevo permiso general para consulta de referencia; sí bloquear usos fuera de ese alcance.
+- **Regla general vigente del propietario:** el material externo —incluidos textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos preentrenados, recursos derivados y perfiles lingüísticos— es solo material de referencia lícitamente consultado para nuestro desarrollo independiente. Bajo esta regla general no se copia, entrena, publica ni incorpora al producto.
+- **Precedencia de DATA-162:** la autorización posterior y específica DATA-162 prevalece únicamente para la descarga, preparación y uso privado de escritos que superen su revisión individual de derechos/licencia, exclusivamente en pruebas técnicas DATA-30 y validación COMPRENSIÓN-30. No autoriza entrenamiento, ajuste, perfiles, producto/runtime, distribución ni otros fines.
+- La regla general sustituye las autorizaciones históricas más amplias; DATA-162 es la única excepción vigente para copias externas de escritos de prueba. Fuera de su alcance, bloquear cualquier descarga o reutilización y mantener el uso como referencia lícita.
 
 ## 10. Instrucción permanente al agente
 
 Antes de cada tarea relacionada con datos, fuentes lingüísticas, modelos, traducciones o corpus, leer este archivo y `AGENTS.md`.
 
-**Pregunta de control obligatoria:** ¿estoy usando la fuente solo para comprender y desarrollar una solución original, o estoy copiando, transformando, entrenando, publicando o incorporando material ajeno? Si es lo segundo, detener ese flujo. El permiso vigente es de referencia y desarrollo independiente, no de reutilización de material de terceros.
+**Pregunta de control obligatoria:** ¿estoy usando la fuente solo como referencia para desarrollar una solución original, o estoy copiando, transformando, entrenando, publicando o incorporando material ajeno? Si es lo segundo, detener el flujo salvo que la operación concreta esté expresamente cubierta por DATA-162 y cumpla todas sus puertas de derechos, trazabilidad, aislamiento y finalidad. DATA-162 no autoriza entrenamiento, ajuste, perfiles, producto/runtime ni distribución.

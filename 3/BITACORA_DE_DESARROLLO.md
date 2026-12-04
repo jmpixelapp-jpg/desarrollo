@@ -1760,3 +1760,9 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Complejidad:** preparación O(E log E); consulta O(log E + K) para intervalos contenedores visitados/devueltos, más cruce de entidades asociadas. Intervalos muy anidados pueden exigir visitar múltiples candidatos, lo cual preserva la ambigüedad.
 - **CI:** pendiente de verificación remota.
 - **Diseño:** `docs/INDICE_INTERVALOS_CONTEXTO_PRONOMINAL_EVENTOS.md`.
+
+
+### CI — contexto pronominal de acontecimientos
+
+- Área 3 [workflow #47297314102](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47297314102): **SUCCESS**; type-check y build aprobados; suite completa **2.607/2.607 pruebas**, 0 fallos. Incluye la regresión de 1.200 oraciones independientes.
+- Esta validación corresponde al commit de implementación y prueba `b0699eee`; las modificaciones documentales posteriores tienen su propia ejecución de CI pendiente.

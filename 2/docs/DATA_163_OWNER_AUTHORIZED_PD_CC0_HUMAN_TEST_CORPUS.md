@@ -256,3 +256,10 @@ El informe publica solo conteos y categorías estables; no incluye texto fuente,
 **Límites de calidad:** complete significa que el observador recorrió todo el texto según sus presupuestos y reglas técnicas. No significa revisión humana, naturalidad, fidelidad de transcripción, comprensión narrativa ni validación dialectal. Tomóchic sigue marcado como OCR ruidoso con divergencias conocidas; Leaves of Grass y Candide siguen siendo transcripciones de ediciones históricas sin revisión nativa independiente realizada por esta ejecución. No se designa ninguna muestra como gold.
 
 **Límites de DATA-30:** estas cuatro obras son muestras externas para pruebas privadas. No son corpus original propiedad del proyecto, no se incorporan al intake author-owned, no se entrenan, no se distribuyen y no afectan G-DATA-30, G-EXTRACT-30 ni COMPRENSIÓN-30.
+
+
+## DATA-171 — revisión bengalí/polaca y soporte multiescritura (4 de diciembre de 2026)
+
+Se incorporan al allowlist privado `bn-kapalkundala-1870-pd-cc0` y `pl-pan-tadeusz-1834-pd-cc0`, con revisión de autor, edición, jurisdicción BR y licencia CC0 de la rendición Markdown. El adaptador valida la escritura esperada por los 30 idiomas base y coteja notas de edición tanto en `source_note` como en `year_note`. Detalle: [DATA-171](DATA_171_MULTISCRIPT_PD_CC0_ACQUISITION.md).
+
+**Pendiente:** adquisición real y auditoría privada de las dos nuevas muestras por CI; no contarlas como adquiridas ni cambiar los gates. DATA-170 sigue siendo la última ejecución completada de cuatro muestras.

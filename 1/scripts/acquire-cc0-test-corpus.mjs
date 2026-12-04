@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 /**
  * Real-world CC0 text corpus acquisition for RUNTIME-30 functional tests ONLY.
  * This is separate from legacy model-training ingestion. It accepts only original

@@ -57,7 +57,8 @@
     "verify:reference-only-policy": "npm --prefix ../1 run verify:reference-only-policy",
     "audit:human-test-corpus": "npm run build && node scripts/audit-human-test-corpus.mjs",
     "prepare:human-test-workspace": "npm run build && node scripts/prepare-human-test-corpus-workspace.mjs",
-    "acquire:human-test-sample": "npm run build && node scripts/acquire-human-pd-cc0-test-corpus.mjs"
+    "acquire:human-test-sample": "npm run build && node scripts/acquire-human-pd-cc0-test-corpus.mjs",
+    "prepare:wikisource-test-corpus": "npm run build && node scripts/prepare-wikisource-test-corpus.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -2026,3 +2026,16 @@ test("narrative-causality-audit dispatches explicit causal events and links", as
   const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-causality-audit", options: { coverage: "complete-document", events: [], links: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
   assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
 });
+
+test("reports implemented and pending handlers against the canonical operation catalog",()=>{
+ const report=getSnapshotLiteraryHandlerCoverage();
+ const registry=createSnapshotLiteraryHandlerRegistry();
+ assert.equal(report.totalOperationCount,LITERARY_OPERATION_IDS.length);
+ assert.equal(report.implementedOperationCount,Object.keys(registry).length);
+ assert.equal(report.pendingOperationCount,report.totalOperationCount-report.implementedOperationCount);
+ assert.deepEqual(report.implementedOperationIds,Object.keys(registry));
+ assert.deepEqual([...report.implementedOperationIds,...report.pendingOperationIds].sort(),[...LITERARY_OPERATION_IDS].sort());
+ assert.ok(Object.isFrozen(report));
+ assert.ok(Object.isFrozen(report.implementedOperationIds));
+ assert.ok(Object.isFrozen(report.pendingOperationIds));
+});

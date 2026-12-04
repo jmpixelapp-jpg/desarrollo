@@ -34,6 +34,7 @@ export interface PolysemySenseCandidate {
   readonly variantTag: string;
   readonly lemma: string;
   readonly surfaceForm: string;
+  readonly exampleSurfaceForm: string;
   readonly senseId: string;
   readonly senseType: string;
   readonly senseLabelEs: string;
@@ -407,18 +408,28 @@ export function analyzeMultilingualContextualLexicalSenses(input: {
       return new Set([...set].filter(feature => !other.has(feature)));
     });
     const senseRows: PolysemySenseCandidate[] = [];
+    // Collect observed surface occurrences from any member of the sense group.
+    // Some languages inflect the same lemma differently across contexts (e.g. gender).
+    const observedOccurrences = new Map<string, LiteralMatch>();
     for (const row of rows) {
-      const surfaceForm = row.surfaceForm as string;
-      for (const match of findLiteralMatches(snapshot.text, surfaceForm, snapshot.language as Language)) {
-        const evidence = makeEvidence(snapshot, match.start, match.end);
-        const contextEvidence = contextUnit(units, match.start, match.end, evidence);
-        const localContext = contextWithoutSpan(
-          snapshot.text.slice(contextEvidence.start, contextEvidence.end),
-          match.start - contextEvidence.start,
-          match.end - contextEvidence.start
-        );
-        const localFeatures = textFeatures(localContext, snapshot.language as Language);
-        const senseIndex = rows.indexOf(row);
+      for (const match of findLiteralMatches(
+        snapshot.text, row.surfaceForm as string, snapshot.language as Language
+      )) {
+        const key = match.start + ":" + match.end;
+        if (!observedOccurrences.has(key)) observedOccurrences.set(key, match);
+      }
+    }
+    for (const match of observedOccurrences.values()) {
+      const evidence = makeEvidence(snapshot, match.start, match.end);
+      const contextEvidence = contextUnit(units, match.start, match.end, evidence);
+      const localContext = contextWithoutSpan(
+        snapshot.text.slice(contextEvidence.start, contextEvidence.end),
+        match.start - contextEvidence.start,
+        match.end - contextEvidence.start
+      );
+      const localFeatures = textFeatures(localContext, snapshot.language as Language);
+      for (let senseIndex = 0; senseIndex < rows.length; senseIndex++) {
+        const row = rows[senseIndex]!;
         const discriminativeFeatures = [...(discriminative[senseIndex] ?? [])];
         const matchedContextFeatures = discriminativeFeatures.filter(feature => localFeatures.has(feature));
         const candidate = Object.freeze({
@@ -428,7 +439,8 @@ export function analyzeMultilingualContextualLexicalSenses(input: {
           language: snapshot.language as Language,
           variantTag: row.variantTag as string,
           lemma: row.lemma as string,
-          surfaceForm,
+          surfaceForm: evidence.excerpt,
+          exampleSurfaceForm: row.surfaceForm as string,
           senseId: row.senseId as string,
           senseType: row.senseType as string,
           senseLabelEs: row.senseLabelEs as string,

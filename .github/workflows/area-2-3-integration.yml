@@ -67,14 +67,14 @@ jobs:
 
       - name: Prepare the private original-source intake workspace (30 languages / 97 tags / 194 slots)
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
-        run: npm run prepare:original-intake --prefix 2 -- --workspace .private-source-intake
+        run: npm run prepare:original-intake --prefix 2 -- --workspace .private-source-intake-v2
 
       - name: Audit source-intake availability, integrity and pending review state
         id: original_intake
         if: ${{ always() && steps.build_area2.outcome == 'success' }}
         run: |
           set +e
-          npm run audit:original-intake --prefix 2 -- --project-id motor-literario --workspace .private-source-intake --output "$RUNNER_TEMP/area2-original-source-intake.json" > "$RUNNER_TEMP/area2-original-source-intake-cli.json"
+          npm run audit:original-intake --prefix 2 -- --project-id motor-literario --workspace .private-source-intake-v2 --output "$RUNNER_TEMP/area2-original-source-intake.json" > "$RUNNER_TEMP/area2-original-source-intake-cli.json"
           audit_code=$?
           set -e
           cat "$RUNNER_TEMP/area2-original-source-intake-cli.json"
@@ -88,7 +88,7 @@ jobs:
         id: human_acquisition_queue
         if: false # Human acquisition queue export is not part of reference-only development.
         run: |
-          npm run report:human-acquisition-queue --prefix 2 -- --project-id motor-literario --workspace .private-source-intake --format csv --output "$RUNNER_TEMP/area2-human-acquisition-queue.csv"
+          npm run report:human-acquisition-queue --prefix 2 -- --project-id motor-literario --workspace .private-source-intake-v2 --format csv --output "$RUNNER_TEMP/area2-human-acquisition-queue.csv"
 
       - name: Publish privacy-safe DATA-149 acquisition queue artifact
         if: false # Do not publish human acquisition artifacts from CI.

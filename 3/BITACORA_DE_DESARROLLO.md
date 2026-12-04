@@ -1738,3 +1738,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 
 - Área 3 [#47295535156](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47295535156): **SUCCESS**; type-check y build correctos; **2.605/2.605 pruebas**, 0 fallos.
 - La regresión de 500 turnos y el rechazo de spans solapados quedaron ejecutados dentro de la suite aprobada.
+
+## 2026-12-04 — búsqueda indexada en transmisión de conocimiento
+
+- **Problema:** cada transferencia recorría todos los eventos para localizar adquisiciones del emisor, generando trabajo repetido en proyectos extensos.
+- **Cambio:** índice por grupo de continuidad, conocimiento y timeline; buckets ordenados una sola vez y búsqueda binaria del checkpoint anterior/empatado/posterior. Orden final estable por comparación ordinal.
+- **Prueba:** 1.500 eventos ajenos no alteran la identificación de la adquisición previa correcta. Se mantienen las pruebas de ambigüedad, cronología, identidad y evidencia exacta.
+- **Alcance:** optimiza el contraste de anotaciones explícitas; no infiere lo que el personaje sabe, ni transforma diálogo en transferencia confirmada.
+- **CI:** pendiente de resultado remoto.

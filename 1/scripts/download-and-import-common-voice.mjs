@@ -9,7 +9,7 @@
  * CC0-1.0 Common Voice Scripted Speech 27.0 packages are accepted.
  */
 import { createHash } from "node:crypto";
-import { createWriteStream } from "node:fs";
+import { createReadStream, createWriteStream } from "node:fs";
 import { access, lstat, mkdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -55,6 +55,7 @@ export function parseOptions(args, environment = process.env) {
   const values = new Map();
   let dryRun = false;
   let overwrite = false;
+  let reuseExisting = false;
   let help = false;
   for (const arg of args) {
     if (arg === "--dry-run") {
@@ -65,6 +66,11 @@ export function parseOptions(args, environment = process.env) {
     if (arg === "--overwrite") {
       if (overwrite) throw new TypeError("Opción duplicada: --overwrite");
       overwrite = true;
+      continue;
+    }
+    if (arg === "--reuse-existing") {
+      if (reuseExisting) throw new TypeError("Opción duplicada: --reuse-existing");
+      reuseExisting = true;
       continue;
     }
     if (arg === "--help") {
@@ -91,6 +97,7 @@ export function parseOptions(args, environment = process.env) {
   if (Array.isArray(languages) && new Set(languages).size !== languages.length) {
     throw new TypeError("--languages no puede repetir códigos.");
   }
+  if (overwrite && reuseExisting) throw new TypeError("--overwrite y --reuse-existing son incompatibles.");
   const outputRootValue = values.get("output-root");
   if (!help && !outputRootValue?.trim()) {
     throw new TypeError("Se requiere --output-root=RUTA_PRIVADA fuera del repositorio.");
@@ -108,6 +115,7 @@ export function parseOptions(args, environment = process.env) {
     help,
     dryRun,
     overwrite,
+    reuseExisting,
     languages: Array.isArray(languages) ? Object.freeze(languages) : languages,
     outputRoot: outputRootValue ? path.resolve(outputRootValue) : null,
     packageDirectory: outputRootValue ? path.join(path.resolve(outputRootValue), "common-voice-packages") : null,
@@ -191,6 +199,25 @@ function validateDatasetDetails(details, pkg, languageBase) {
     throw new Error("La URL oficial del paquete no coincide con el catálogo para " + languageBase + ".");
   }
   return details;
+}
+
+async function hashExistingArchive(candidatePath, packageDirectory, maxArchiveBytes) {
+  const declared = path.resolve(candidatePath);
+  const info = await lstat(declared);
+  if (!info.isFile() || info.isSymbolicLink()) {
+    throw new TypeError("El paquete local existente debe ser un archivo regular sin symlink.");
+  }
+  const physical = await realpath(declared);
+  if (!isWithin(packageDirectory, physical)) {
+    throw new TypeError("El paquete local existente apunta fuera de la carpeta privada Common Voice.");
+  }
+  const fileInfo = await stat(physical);
+  if (!Number.isSafeInteger(fileInfo.size) || fileInfo.size < 1 || fileInfo.size > maxArchiveBytes) {
+    throw new Error("El paquete local existente está vacío o supera --max-archive-gib.");
+  }
+  const digest = createHash("sha256");
+  for await (const chunk of createReadStream(physical)) digest.update(chunk);
+  return { bytes: fileInfo.size, sha256: digest.digest("hex"), reused: true };
 }
 
 async function downloadArchive(downloadUrl, destinationPath, metadata, options, dependencies = {}) {
@@ -284,7 +311,7 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
       apiKeyRequiredForLiveDownload: true
     };
   }
-  if (!options.apiKey) throw new Error("Falta MDC_API_KEY. Créala en Profile > API de Mozilla Data Collective; nunca la escribas en el repositorio.");
+  if (!options.apiKey && !options.reuseExisting) throw new Error("Falta MDC_API_KEY. Créala en Profile > API de Mozilla Data Collective; nunca la escribas en el repositorio.");
   const outputRoot = await assertPrivateRoot(options.outputRoot);
   const packageDirectory = await assertPrivateRoot(options.packageDirectory);
   const transcriptDirectory = await assertPrivateRoot(options.transcriptDirectory);
@@ -299,16 +326,6 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
     const pkg = packages.get(languageBase);
     const targetPath = path.join(packageDirectory, languageBase + ".tar.gz");
     try {
-      try {
-        await access(targetPath);
-        if (!options.overwrite) {
-          throw new Error("El archivo ya existe; use --overwrite para descargarlo de nuevo.");
-        }
-      } catch (error) {
-        if (error?.code !== "ENOENT") throw error;
-      }
-      if (options.overwrite) await rm(targetPath, { force: true });
-
       const details = validateDatasetDetails(
         await requestJson(
           fetchImpl,
@@ -319,31 +336,58 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
         pkg,
         languageBase
       );
-      const downloadMetadata = await requestJson(
-        fetchImpl,
-        API_BASE + "/datasets/" + encodeURIComponent(pkg.datasetId) + "/download",
-        {
-          method: "POST",
-          headers: {
-            Authorization: "Bearer " + options.apiKey,
-            Accept: "application/json"
-          }
-        },
-        "Solicitud de descarga de " + languageBase
-      );
-      if (typeof downloadMetadata.downloadUrl !== "string" ||
-          typeof downloadMetadata.filename !== "string" ||
-          !downloadMetadata.filename.toLowerCase().endsWith(".tar.gz")) {
-        throw new Error("La API no devolvió una URL firmada/archivo tar.gz válido para " + languageBase + ".");
+
+      let download;
+      let sourceFileName = languageBase + ".tar.gz";
+      if (options.reuseExisting) {
+        try {
+          download = await hashExistingArchive(targetPath, packageDirectory, options.maxArchiveBytes);
+        } catch (error) {
+          if (error?.code !== "ENOENT") throw error;
+        }
       }
-      const download = await downloadArchive(
-        downloadMetadata.downloadUrl,
-        targetPath,
-        downloadMetadata,
-        options,
-        { fetchImpl }
-      );
-      totalBytes += download.bytes;
+
+      if (!download) {
+        if (!options.apiKey) {
+          throw new Error("Falta MDC_API_KEY para descargar " + languageBase + "; defina una clave o use --reuse-existing con un archivo local.");
+        }
+        if (options.overwrite) await rm(targetPath, { force: true });
+        if (!options.overwrite && !options.reuseExisting) {
+          try {
+            await access(targetPath);
+            throw new Error("El archivo ya existe; use --reuse-existing para importarlo sin volver a descargar o --overwrite para reemplazarlo.");
+          } catch (error) {
+            if (error?.code !== "ENOENT") throw error;
+          }
+        }
+        const downloadMetadata = await requestJson(
+          fetchImpl,
+          API_BASE + "/datasets/" + encodeURIComponent(pkg.datasetId) + "/download",
+          {
+            method: "POST",
+            headers: {
+              Authorization: "Bearer " + options.apiKey,
+              Accept: "application/json"
+            }
+          },
+          "Solicitud de descarga de " + languageBase
+        );
+        if (typeof downloadMetadata.downloadUrl !== "string" ||
+            typeof downloadMetadata.filename !== "string" ||
+            !downloadMetadata.filename.toLowerCase().endsWith(".tar.gz")) {
+          throw new Error("La API no devolvió una URL firmada/archivo tar.gz válido para " + languageBase + ".");
+        }
+        sourceFileName = downloadMetadata.filename;
+        download = await downloadArchive(
+          downloadMetadata.downloadUrl,
+          targetPath,
+          downloadMetadata,
+          options,
+          { fetchImpl }
+        );
+        download.reused = false;
+        totalBytes += download.bytes;
+      }
       const imported = await importArchive({
         archivePath: targetPath,
         languageBase,
@@ -353,7 +397,8 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
         datasetId: pkg.datasetId,
         maxRecords: options.maxRecords,
         outputDirectory: transcriptDirectory,
-        capturedAt: new Date().toISOString()
+        capturedAt: new Date().toISOString(),
+        overwrite: options.overwrite || options.reuseExisting
       }, dependencies);
       const acceptedRecords = imported.importedTraining?.acceptedRecords ?? imported.acceptedRecords ?? 0;
       if (imported.status === "acquired") {
@@ -365,9 +410,11 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
         locale: pkg.locale,
         datasetId: pkg.datasetId,
         status: imported.status,
-        sourceFileName: downloadMetadata.filename,
-        downloadedBytes: download.bytes,
+        sourceFileName,
+        downloadedBytes: download.reused ? 0 : download.bytes,
+        archiveBytesProcessed: download.bytes,
         archiveSha256: download.sha256,
+        reusedExistingArchive: download.reused === true,
         acceptedRecords,
         outputFileSha256: imported.importedTraining?.outputFileSha256 ?? imported.outputFileSha256 ?? null,
         speakerIdentifiersRetained: false,
@@ -401,6 +448,7 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
     packagesImported: importedCount,
     packagesFailed: results.filter((item) => item.status === "failed").map((item) => item.languageBase),
     totalDownloadedBytes: totalBytes,
+    totalArchiveBytesProcessed: results.reduce((sum, item) => sum + (item.archiveBytesProcessed ?? 0), 0),
     totalRecords,
     outputRoot,
     apiKeyPersisted: false,
@@ -419,7 +467,7 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
   report.reportSha256 = sha256(reportText);
   await writeFile(reportPath, JSON.stringify(report, null, 2) + "\n", {
     encoding: "utf8",
-    flag: options.overwrite ? "w" : "wx",
+    flag: options.overwrite || options.reuseExisting ? "w" : "wx",
     mode: 0o600
   });
   return Object.freeze({ ...report, reportPath });
@@ -430,6 +478,7 @@ export function usageText() {
     "Descarga autenticada y privada de Common Voice Scripted Speech 27.0 (CC0-1.0).",
     "  MDC_API_KEY=... npm run download:import:common-voice --prefix 1 -- --output-root=RUTA_PRIVADA --languages=ta",
     "  --languages=ko,ur,tr,fa,id,vi,el,ro,th,ta --max-archive-gib=12 --max-records=50000",
+    "  Agregue --reuse-existing para reutilizar archivos privados ya descargados sin gastar cuota ni ancho de banda.",
     "Crea la API key en Mozilla Data Collective > Profile > API y acepta términos/accesos en el portal.",
     "La clave y las URLs firmadas nunca se escriben ni se muestran. No se suben corpus ni modelos."
   ].join("\n");

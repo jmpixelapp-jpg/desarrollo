@@ -295,3 +295,12 @@ Todos los informes mantienen `sourceTextIncluded=false`, `trainingUse=false`, `g
 ## DATA-175 — control de imprint dentro del archivo fuente
 
 Se incorpora `sourceTextIncludes` para casos en los que el manifiesto fijado no contiene `source_note` ni `year_note`. El adaptador exige al menos una fuente de evidencia de edición: notas bibliográficas del manifiesto o frases impresas exactas en el propio Markdown. Si se declaran las frases del archivo, las valida contra los bytes fijados antes de extraer el cuerpo. La muestra sueca `sv-bannlyst-1918-pd-cc0` usa este control con las líneas de imprint «Copyright. Albert Bonnier 1918.» y «ALB BONNIERS BOKTRYCKERI 1918». Los tests cubren presencia y ausencia de las frases; el workflow añade staging y limpieza independientes. Ficha: [DATA-175](DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md).
+
+
+## DATA-175 — evidencia de edición desde el propio texto y doce adquisiciones (4 de diciembre de 2026)
+
+Se amplía DATA-163 con `sourceTextIncludes`: para un registro sin `source_note` ni `year_note`, el allowlist puede exigir frases impresas exactas en la transcripción fijada. El adaptador las compara contra los bytes antes de preparar el texto; ausencia de cualquier frase bloquea la adquisición. La muestra sueca `sv-bannlyst-1918-pd-cc0` verifica el copyright y colofón de 1918 antes de staging. Fixtures sintéticos no literarios, test positivo/negativo y workflow independiente con cleanup.
+
+[DATA-163 #47440935071](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440935071): success, build Área 2, suite **33/33 PASS**, doce adquisiciones separadas, informes agregados y limpieza PASS. Cobertura privada: **12/30 bases**, 12/97 tags; 3.158.685 code points, 487 warnings. Cinco informes tienen `language-fit-mixed` (ta/es/bn/pt/uk) y requieren revisión humana; las otras siete no se certifican como nativas por ausencia de la alerta.
+
+Todos los informes conservan `sourceTextIncluded=false`, `data30Admission=false`, `trainingUse=false`, `goldUse=false`, `redistribution=false`. No se introduce ningún material externo en DATA-30, runtime, entrenamiento, gold, producto o distribución. Gates sin cambios y COMPRENSIÓN-30 bloqueado.

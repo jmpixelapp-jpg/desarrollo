@@ -30,14 +30,14 @@
       "languageTag": "zh",
       "status": "candidate",
       "sourceEdition": "zh",
-      "pageTitle": "阿Ｑ正傳",
+      "pageTitle": "阿Q正传",
       "title": "阿Q正传",
       "author": "Lu Xun",
       "authorDeathYear": 1936,
       "firstPublicationYear": 1921,
       "sourceEditionYear": 1921,
       "authorEvidenceUrl": "https://zh.wikipedia.org/wiki/鲁迅",
-      "workEvidenceUrl": "https://zh.wikisource.org/zh-hans/阿Ｑ正傳"
+      "workEvidenceUrl": "https://zh.wikisource.org/zh-hans/阿Q正传"
     },
     {
       "baseLanguage": "es",
@@ -84,8 +84,16 @@
     {
       "baseLanguage": "ru",
       "languageTag": "ru",
-      "status": "pending-source-verification",
-      "reason": "The readily confirmed Wikisource full-text page points to a 1940 edition; find and verify a text page tied to a pre-1931 edition before downloading."
+      "status": "candidate",
+      "sourceEdition": "ru",
+      "pageTitle": "Евгений Онегин (Пушкин)/1837 (ДО)",
+      "title": "Евгений Онегин — издание 1837 года",
+      "author": "Alexander Pushkin",
+      "authorDeathYear": 1837,
+      "firstPublicationYear": 1833,
+      "sourceEditionYear": 1837,
+      "authorEvidenceUrl": "https://ru.wikisource.org/wiki/Автор:Александр_Сергеевич_Пушкин",
+      "workEvidenceUrl": "https://ru.wikisource.org/wiki/Евгений_Онегин_(Пушкин)/1837_(ДО)"
     },
     {
       "baseLanguage": "ja",

@@ -69,11 +69,12 @@ export function auditNarrativeKnowledgeTransmissions(input:{
   else {
    const sourceGroup=charGroup.get(sourceScoped);const candidates=normalized.filter(x=>sourceGroup!==undefined&&charGroup.get(x.scoped)===sourceGroup&&x.event.knowledgeId===e.knowledgeId&&x.event.timelineId===e.timelineId&&x.event.eventKind==="acquired");
    const before=candidates.filter(x=>cmp(x,transfer)<0);
-   const ambiguousBefore=before.filter(x=>x.event.status==="ambiguous");
-   prior=before.filter(x=>x.event.status==="supported").sort((a,b)=>cmp(b,a))[0];
-   if(prior){status="source-prior-acquisition-observed";}
-   else if(ambiguousBefore.length){status="ambiguous-source-acquisition";prior=ambiguousBefore.sort((a,b)=>cmp(b,a))[0];}
-   else if(candidates.some(x=>cmp(x,transfer)===0)){status="source-and-transfer-order-tied";prior=candidates.find(x=>cmp(x,transfer)===0);}
+   // The most recent prior observation governs: an ambiguous later checkpoint
+   // must not be hidden by an older supported acquisition.
+   prior=before.sort((a,b)=>cmp(b,a))[0];
+   if(prior){
+    status=prior.event.status==="ambiguous"?"ambiguous-source-acquisition":"source-prior-acquisition-observed";
+   } else if(candidates.some(x=>cmp(x,transfer)===0)){status="source-and-transfer-order-tied";prior=candidates.find(x=>cmp(x,transfer)===0);}
    else if(candidates.length){status="source-acquisition-after-transfer";prior=candidates.sort((a,b)=>cmp(a,b))[0];}
    else status="source-prior-acquisition-not-observed";
   }

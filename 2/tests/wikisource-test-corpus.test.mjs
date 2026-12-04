@@ -170,8 +170,8 @@ test("DATA-154 comparte el limitador de frecuencia entre metadatos y HTML de la 
   });
 
   assert.equal(fixture.calls.length, 2);
-  assert.match(fixture.calls[0].url, /\\/bare$/u);
-  assert.match(fixture.calls[1].url, /\\/revision\\/99\\/html$/u);
+  assert.equal(new URL(fixture.calls[0].url).pathname.endsWith("/bare"), true);
+  assert.equal(new URL(fixture.calls[1].url).pathname.endsWith("/revision/99/html"), true);
   assert.equal(requestStartTimes.length, 2);
   const intervalMs = requestStartTimes[1] - requestStartTimes[0];
   assert.ok(

@@ -1,4 +1,4 @@
-> **ARCHIVADO — NO EJECUTAR (2026-12-04).**
+> **ARCHIVADO — NO EJECUTAR (2026-12-03).**
 >
 > Este documento describe un flujo histórico de adquisición y entrenamiento de corpus externos. Queda supersedido por la política vigente en /AGENTS.md y por DATA-159 en Área 2. No utilizar el antiguo tag de activación ni ejecutar los pasos históricos. No descargar, importar, almacenar, preparar, evaluar, separar holdouts ni entrenar con corpus externos.
 >

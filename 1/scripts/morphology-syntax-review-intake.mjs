@@ -113,7 +113,8 @@ export function buildMorphologySyntaxReviewKit({baseText,regionalText}){
   regionalSyntax:regionalCounts.get(languageCode).syntax
  }));
  const coverageByVariant=[...variants].sort(([a],[b])=>a.localeCompare(b)).map(([variantTag,c])=>Object.freeze({variantTag,...c}));
- return Object.freeze({templates:Object.freeze(templates),text,registry,coverageByLanguage:Object.freeze(coverageByLanguage),coverageByVariant:Object.freeze(coverageByVariant)});
+ const coverageByFamily=["morphology","syntax"].map(family=>Object.freeze({family,entryCount:templates.filter(item=>item.family===family).length}));
+ return Object.freeze({templates:Object.freeze(templates),text,registry,coverageByLanguage:Object.freeze(coverageByLanguage),coverageByVariant:Object.freeze(coverageByVariant),coverageByFamily:Object.freeze(coverageByFamily)});
 }
 function validateIdentity(row,sample,label){for(const k of ID_KEYS)if(row[k]!==sample[k])fail(label+" no coincide con la fuente/hash: "+k);}
 function validateReview(row,sample,track){
@@ -121,7 +122,7 @@ function validateReview(row,sample,track){
  if(!row||typeof row!=="object"||Array.isArray(row)||Object.keys(row).some(k=>!keys.has(k)))fail("La revisión "+track+" contiene campos inesperados.");
  validateIdentity(row,sample,"La revisión "+track);
  const type=track==="native"?"native-review":track==="regional"?"regional-review":"rights-review";
- if(row.recordType!==type||row.schemaVersion!=="1.0.0"||!validRef(row.reviewerReference)||!validRef(row.reviewEvidenceReference)||!validUtc(row.reviewedAt)||row.independenceDeclaration!==true)fail("Faltan identidad, evidencia, fecha o independencia en "+track);
+ if(row.recordType!==type||row.schemaVersion!=="1.0.0"||!validRef(row.reviewerReference)||(track!=="rights"&&!validRef(row.reviewEvidenceReference))||!validUtc(row.reviewedAt)||row.independenceDeclaration!==true)fail("Faltan identidad, evidencia, fecha o independencia en "+track);
  if(track==="native"&&!validRef(row.competenceEvidenceReference))fail("La revisión nativa requiere evidencia de competencia.");
  if(track==="regional"&&(!validRef(row.competenceEvidenceReference)||!validRef(row.regionalExpertiseEvidenceReference)))fail("La revisión regional requiere competencia y especialización regional.");
  if(track==="rights"&&(!validRef(row.authorityEvidenceReference)||!validRef(row.rightsEvidenceReference)))fail("La revisión de derechos requiere autoridad y evidencia formal.");

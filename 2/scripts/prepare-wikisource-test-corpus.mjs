@@ -48,9 +48,21 @@ export function normalizeTranscriptionLicense(value) {
   let url;
   try { url = new URL(value.url, "https://creativecommons.org"); } catch { return null; }
   if (url.protocol !== "https:" || url.hostname !== "creativecommons.org") return null;
-  const canonicalPath = url.pathname.replace(/\/+$/u, "");
+  const sourcePath = url.pathname.replace(/\/+$/u, "");
+  // MediaWiki/Wikisource may return a localized Creative Commons deed URL,
+  // e.g. /licenses/by-sa/4.0/deed.en or /deed.zh. Resolve it to the canonical
+  // licence identifier while preserving the exact declared URL for provenance.
+  const canonicalPath = sourcePath.replace(
+    /\/deed(?:\.[a-z]{2,3}(?:-[a-z0-9]{2,8})*)?$/iu,
+    ""
+  );
   const id = ALLOWED_TRANSCRIPTION_LICENSES.get(canonicalPath);
-  return id ? { id, url: url.origin + canonicalPath, title: value.title } : null;
+  return id ? {
+    id,
+    url: url.origin + canonicalPath + "/",
+    declaredUrl: url.href,
+    title: value.title
+  } : null;
 }
 function validateCandidate(item, catalog, index) {
   if (!isRecord(item)) fail("candidate " + index + " is not an object.");
@@ -373,6 +385,7 @@ export async function prepareWikisourceTestCorpus({
         revisionId: metadata.revisionId,
         transcriptionLicense: metadata.platformLicense.id,
         transcriptionLicenseUrl: metadata.platformLicense.url,
+        transcriptionLicenseDeclaredUrl: metadata.platformLicense.declaredUrl,
         transcriptionLicenseTitle: metadata.platformLicense.title,
         attributionRequired,
         attribution: attributionRequired ? {

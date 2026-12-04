@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 /**
  * Authenticated Mozilla Data Collective downloader + private Common Voice 27.0
  * transcript importer. The API key is read only from MDC_API_KEY and is never

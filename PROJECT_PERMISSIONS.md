@@ -97,4 +97,4 @@ Desde la raíz del repositorio, en `1/`:
 - En Windows, usar `1/ENTRENAR_30_IDIOMAS.bat`.
 - En GitHub Actions, usar el workflow `RUNTIME-30 — authorized external corpus linguistic training`; el marcador de push es `[live-authorized-linguistic-training-30]`.
 
-El pipeline Tatoeba usa CC0 1.0 y CC BY 2.0 FR con atribución, a menos que se seleccione `--cc0-only`. Los informes deben registrar el estado real por idioma. Un perfil estadístico n-grama no debe describirse como LLM, comprensión semántica ni prueba de dominio lingüístico completo.
+El pipeline Tatoeba usa CC0 1.0 y CC BY 2.0 FR con atribución, a menos que se seleccione `--cc0-only`. Common Voice Scripted Speech 27.0 puede importarse desde paquetes locales del catálogo oficial solo cuando su ficha exacta confirme CC0-1.0; actualmente el catálogo del proyecto verifica 27 locales. El importador conserva solo la partición train y descarta audio, IDs de hablante y metadatos demográficos. No se permite rehost/reshare de Common Voice. Los informes deben registrar el estado real por idioma. Un perfil estadístico n-grama no debe describirse como LLM, comprensión semántica ni prueba de dominio lingüístico completo.

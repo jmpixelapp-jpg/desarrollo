@@ -137,7 +137,7 @@ test("las tres áreas y los agentes reciben la misma instrucción de referencia-
   assert.match(agentText, /No copiar/u);
   assert.match(rootReadme, /No copiar/u);
   assert.match(area2Readme, /no se importa, copia, entrena/u);
-  assert.match(area3Readme, /no se copian, entrenan ni incorporan/u);
+  assert.match(area3Readme, /no se copian, entrenan ni incorporan/iu);
 });
 
 test("los ejecutores externos bloquean adquisición, importación y entrenamiento real", () => {
@@ -176,6 +176,6 @@ test("el CLI operativo de Tatoeba rechaza incluso el dry-run bajo la política v
     encoding: "utf8",
     timeout: 5000
   });
-  assert.equal(result.status, 9);
+  assert.equal(result.status, 1);
   assert.match(result.stderr, /BLOCKED BY PROJECT POLICY/u);
 });

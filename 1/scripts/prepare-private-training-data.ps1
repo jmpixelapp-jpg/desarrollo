@@ -25,6 +25,13 @@ param(
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
 
+# RETIRED 2026-12-03: external corpora are authorized for functional tests only.
+# This legacy importer downloads/imports training datasets and must never be used
+# under the current authorization. Use ADQUIRIR_30_IDIOMAS.bat instead.
+Write-Error "DESACTIVADO: la preparacion/entrenamiento con corpus externo no esta autorizada. Use ADQUIRIR_30_IDIOMAS.bat para pruebas CC0 solamente."
+exit 2
+
+
 try {
     $areaDirectory = Split-Path -Parent $PSScriptRoot
     $repositoryRoot = Split-Path -Parent $areaDirectory

@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "tsc -p tsconfig.json",
     "test": "npm run typecheck && npm run build && node scripts/run-project-owned-tests.mjs && npm run verify:reference-only-policy && npm run bench",
-    "bench": "node bench/stream-reader-benchmark.mjs && node bench/character-ngram-aggregation-benchmark.mjs",
+    "bench": "node bench/stream-reader-benchmark.mjs && node bench/character-ngram-aggregation-benchmark.mjs && node bench/language-document-lexicon-package-runtime-benchmark.mjs",
     "audit:iana": "npm run build && node scripts/audit-iana-language-subtag-registry.mjs",
     "acquire:cldr-reference": "node scripts/external-corpus-policy-block.mjs --operation=acquire:cldr-reference",
     "verify:cldr-reference": "node scripts/acquire-cldr-reference-data.mjs --check",

@@ -259,3 +259,5 @@ export * from "./multilingual-interpretation-coverage-audit.js";
 export * from "./narrative-project-dialogue-context.js";
 
 export * from "./narrative-event-dialogue-bridge.js";
+
+export * from "./narrative-project-dialogue-exchange-audit.js";

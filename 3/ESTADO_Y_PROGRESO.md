@@ -1984,3 +1984,13 @@ La prioridad maestra de 3/docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md 
 
 
 - **CI de HEAD posterior:** workflow Área 3 #47448664442 SUCCESS sobre commit `5bb5b04b14df0e7ff57d95b488a7224d95aa4727`; type-check, build y suite completa **2.679/2.679 PASS**, 0 fallos. Se corrigió además un TS2322 en `multilingual-contextual-lexical-sense-analysis.ts` haciendo literal la tupla de dimensiones de revisión (`as const`). Esta corrección no altera la lógica de COMPRENSIÓN-30.
+
+
+## 2026-12-04 — ejecución paralela y proyección de arcos de personaje
+
+- Se corrigió la regla operativa para reflejar la decisión del propietario: las áreas 1, 2 y 3 avanzan simultáneamente; los gates determinan qué cobertura o validación puede declararse, pero no bloquean tareas independientes.
+- Se integró `NarrativeCharacterArcSynthesisReport` en `synthesizeNarrativeEventInterpretation`. Los expedientes de acontecimiento ahora pueden incluir decisiones, cambios de estado y consecuencias de personajes con ID, personaje, timeline, orden cronológico, estado de anotación, estado de relación, referencias relacionadas y evidencia.
+- La proyección exige coincidencia de proyecto, evento, documento, revisión y contención textual exacta dentro de la evidencia del acontecimiento. Los datos ambiguos/no enlazados se preservan y cuentan para revisión; no se infieren motivos, causalidad ni evolución psicológica.
+- Se añadieron contadores de expedientes con arcos, decisiones, consecuencias y entradas ambiguas; pruebas positivas y negativas de proyección.
+- Investigación de fuentes: LitBank declara CC BY 4.0 y cubre entidades, eventos, correferencia y atribución de diálogo en inglés; usar solo con atribución y verificaciones de derechos de los textos fuente. GLUCOSE declara CC BY-NC 4.0 y queda excluido hasta confirmar compatibilidad no comercial.
+- CI del nuevo cambio: pendiente de resultado final al registrar esta entrada. No declarar el incremento aprobado hasta observar la ejecución de Área 3.

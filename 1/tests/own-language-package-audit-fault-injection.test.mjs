@@ -59,7 +59,7 @@ test("OWN-DATA audit preserves all manifest scope when an asset is missing", asy
     assert.ok(blocked);
     assert.equal(blocked.status, "BLOCKED");
     assert.equal(blocked.integrityStatus, "blocked");
-    assert.equal(blocked.targetVariantCount, english.targetVariantTags?.length ?? 5);
+    assert.equal(blocked.targetVariantCount, manifest.targetVariantTags.length);
     assert.equal(blocked.unverifiedFamilyVariantPairCount, blocked.requiredFamilyVariantPairCount);
   } finally {
     await rm(temporaryRoot, { recursive: true, force: true });

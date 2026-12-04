@@ -30,6 +30,7 @@ on:
       - "1/scripts/prepare-private-external-training-data.mjs"
       - "1/scripts/prepare-and-train-external-corpus-profiles.mjs"
       - "1/tests/tatoeba-corpus-regression.test.mjs"
+      - "1/INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md"
 
 permissions:
   contents: read

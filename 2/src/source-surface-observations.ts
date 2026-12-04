@@ -112,6 +112,18 @@ export interface SourceSurfaceObservationResult {
   readonly punctuation: import("./source-punctuation-observations.js").SourcePunctuationObservationResult;
   readonly counts: SourceSurfaceCounts;
   readonly unprocessedRange: { readonly start: number; readonly end: number } | null;
+  /** Privacy-safe warning counts by internal observation layer; warning text is never copied here. */
+  readonly warningLayerCounts: Readonly<{
+    sourceSurface: number;
+    graphemeSegmentation: number;
+    sourceStructure: number;
+    textUnits: number;
+    quoteBoundaries: number;
+    numericSequences: number;
+    punctuation: number;
+    rtlOrthographicMarks: number;
+    indicOrthographicMarks: number;
+  }>;
   readonly warnings: readonly string[];
   readonly omissions: readonly string[];
 }
@@ -687,6 +699,17 @@ export function observeNarrativeSourceSurface(
       strongDirections: Object.freeze({ ...directionCounts })
     }),
     unprocessedRange,
+    warningLayerCounts: Object.freeze({
+      sourceSurface: warnings.length,
+      graphemeSegmentation: graphemeSegmentation.warnings.length,
+      sourceStructure: sourceStructure.warnings.length,
+      textUnits: textUnits.warnings.length,
+      quoteBoundaries: quoteBoundaries.warnings.length,
+      numericSequences: numericSequences.warnings.length,
+      punctuation: punctuation.warnings.length,
+      rtlOrthographicMarks: rtlOrthographicMarks.warnings.length,
+      indicOrthographicMarks: indicOrthographicMarks.warnings.length
+    }),
     warnings: Object.freeze([...warnings, ...graphemeSegmentation.warnings, ...sourceStructure.warnings,
       ...textUnits.warnings, ...quoteBoundaries.warnings, ...numericSequences.warnings,
       ...punctuation.warnings, ...rtlOrthographicMarks.warnings, ...indicOrthographicMarks.warnings]),

@@ -73,3 +73,11 @@ Fuentes oficiales: [Tamil TTB](https://github.com/UniversalDependencies/UD_Tamil
 ## Activación de adquisición sobre el catálogo de cinco variantes — 2026-12-03
 
 La configuración del importador, las pruebas y el workflow se actualizó para procesar cinco fuentes fijadas (dos variantes chinas y una fuente cada una para japonés, vietnamita y tailandés). Este commit solicita una nueva ejecución live con el marcador `[live-ud-word-segmentation]`. El workflow debe descargar solo `train`, generar cinco perfiles privados con nombres por variante, verificar de nuevo sus hashes y terminar con cuatro bases de idioma. El resultado solo se reportará como completado después de leer los logs del workflow; el texto de esta nota no es evidencia de adquisición.
+
+## DATA-175 — bloqueo estricto por reconstrucción inexacta — 2026-12-03
+
+El entrenador ahora rechaza una fuente `train` si alguna sentencia CoNLL-U no reconstruye exactamente su comentario `# text` a partir de los campos `FORM` y `SpaceAfter=No`. Devuelve `ud-train-reconstruction-mismatch` y no escribe el perfil de esa fuente. El conteo de discrepancias ya no queda como una advertencia informativa que permita producir un perfil aparentemente utilizable.
+
+La regresión modifica deliberadamente el texto de una sentencia manteniendo los tokens originales y comprueba que el entrenamiento se rechaza y que no se crea ningún perfil. Las fuentes correctas siguen exigiendo reconstrucción exacta, hashes verificados y separación estricta entre `train`, `dev` y `test`.
+
+La revisión activa una nueva adquisición real con `[live-ud-word-segmentation]`. El resultado no se considerará adquirido hasta que el workflow termine en `success`, verifique los cinco hashes de perfil y confirme cero discrepancias de reconstrucción. Los datos continúan en almacenamiento temporal privado del runner y no se suben como artefactos ni se incorporan a Git.

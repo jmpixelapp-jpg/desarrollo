@@ -177,8 +177,8 @@ test("does not mutate text and tags candidates as non-normative", () => {
 
 test("declara explícitamente cuando los tags regionales heredan reglas del idioma base", () => {
   for (const [tag, base] of [
-    ["de-CH", "de"],
-    ["fr-CA", "fr"],
+    ["de-DE", "de"],
+    ["fr-FR", "fr"],
     ["es-MX", "es"],
     ["en-GB", "en"],
     ["pt-BR", "pt"],

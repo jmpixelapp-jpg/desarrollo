@@ -143,6 +143,12 @@ test("DATA-163 processes private PD/CC0 test fixtures and emits aggregate signal
     report.warningCount
   );
   assert.equal(report.warningCategoryPolicy, "stable-categories-no-source-warning-text");
+  assert.equal(report.warningLayerPolicy, "per-observation-layer-counts-no-warning-text");
+  assert.equal(
+    Object.values(report.warningLayerCounts).reduce((sum, value) => sum + value, 0),
+    report.warningCount
+  );
+  assert.ok(Object.hasOwn(report.warningLayerCounts, "textUnits"));
   assert.equal(report.languageProgress.find(item => item.baseLanguage === "en")
     .languageFitStatusCounts.mixed, 1);
   assert.equal(report.privacy.sourceTextIncluded, false);

@@ -1,3 +1,23 @@
+# DATA-151/152 — ampliación Wikisource 30/97 (4 de diciembre de 2026)
+
+## Cambios de código
+- El importador DATA-148 ahora acepta un `languageTag` de los 97 tags solo con `sourceEdition` explícita.
+- Un tag regional solo se acepta con `variantReview` por obra/tag: método de revisión humana nativa, revisor, fecha y evidencia HTTPS.
+- El auditor externo verifica los recibos privados de Wikisource: integridad UTF-8/JSONL, SHA-256, licencia de obra, licencia de transcripción, pageId/revisionId, origen HTTPS, revisión de derechos, y revisión regional coincidente.
+- La matriz 30/97 incorpora recuentos exactos Wikisource por base y por tag, sin heredar cobertura Tatoeba base hacia regiones.
+
+## Validación pendiente
+1. Typecheck/build de Área 2.
+2. Tests del importador Wikisource y del auditor de cobertura externa.
+3. Suite completa de Área 2.
+4. Integración Área 2→3 y transversal.
+5. Una adquisición real requiere un manifiesto de obras con derechos y variantes revisadas; no se fabrican manifiestos, autores, revisores o recibos. Hasta recibirlo, los contadores privados Wikisource deben permanecer en 0/97.
+
+## Límites
+Los recibos privados son corpus externo auxiliar; no entran a `original-written-*`, DATA-30 o runtime. Una atestación del operador no autentica identidad, competencia o validez jurídica. La adquisición por tag exacto no certifica comprensión, naturalidad o gold. Los gates siguen bloqueados.
+
+---
+
 # DATA-131 — auditoría de integridad literal de unidades del texto fuente
 
 **Fecha:** 3 de diciembre de 2026  

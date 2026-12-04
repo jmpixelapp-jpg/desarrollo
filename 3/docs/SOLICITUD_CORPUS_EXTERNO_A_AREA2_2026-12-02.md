@@ -1,5 +1,8 @@
 # Solicitud de paquetes de corpus externos a Área 2 — COMPRENSIÓN-30
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta solicitud refleja una decisión anterior sobre adquisición o evaluación con materiales externos. La política vigente permite su consulta lícita únicamente como referencia para desarrollo independiente; no autoriza copiar, descargar/importar, entrenar, publicar, redistribuir ni integrar material de terceros en el producto. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Fecha:** 2026-12-02  
 **Solicitante:** Área 3 (COMPRENSIÓN-30)  
 **Autorización del propietario:** uso de corpus externos como datos de referencia, entrenamiento propio cuando proceda y evaluación.  

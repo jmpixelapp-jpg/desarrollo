@@ -35,9 +35,9 @@ CC0 y dominio público tampoco habilitan automáticamente entrenamiento o incorp
 
 ## Estado de los ejecutores antiguos
 
-Los importadores/entrenadores Tatoeba y Common Voice, el descargador Mozilla Data Collective y los workflows de adquisición/entrenamiento se consideran **históricos y bloqueados para uso real** bajo el permiso actual. Se conservan para pruebas de código y documentación; los mocks/fixtures de CI no cuentan como adquisición real.
+Los importadores/entrenadores Tatoeba y Common Voice, el descargador Mozilla Data Collective y los workflows de adquisición/entrenamiento se consideran **históricos y bloqueados** bajo el permiso actual. No se deben ejecutar para pruebas en memoria ni para uso real. Solo pueden revisarse estáticamente como código histórico y documentación.
 
-El adaptador CC0 de pruebas en memoria conserva únicamente el alcance específico de su prueba funcional. No autoriza copias persistentes, entrenamiento ni integración en el producto.
+El antiguo adaptador CC0 de pruebas en memoria también está completamente bloqueado. No hay excepción para descargar o importar texto externo en tests. Toda prueba debe usar fixtures originales o sintéticos escritos por el proyecto, nunca texto, oraciones o transcripciones de terceros.
 
 ## Resultado que debe producir Área 1
 

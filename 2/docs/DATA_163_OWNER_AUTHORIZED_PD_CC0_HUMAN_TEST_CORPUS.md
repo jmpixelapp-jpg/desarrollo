@@ -258,8 +258,14 @@ El informe publica solo conteos y categorías estables; no incluye texto fuente,
 **Límites de DATA-30:** estas cuatro obras son muestras externas para pruebas privadas. No son corpus original propiedad del proyecto, no se incorporan al intake author-owned, no se entrenan, no se distribuyen y no afectan G-DATA-30, G-EXTRACT-30 ni COMPRENSIÓN-30.
 
 
-## DATA-171 — revisión bengalí/polaca y soporte multiescritura (4 de diciembre de 2026)
+## DATA-171 — soporte multiescritura y adquisición privada de bengalí/polaco (4 de diciembre de 2026)
 
-Se incorporan al allowlist privado `bn-kapalkundala-1870-pd-cc0` y `pl-pan-tadeusz-1834-pd-cc0`, con revisión de autor, edición, jurisdicción BR y licencia CC0 de la rendición Markdown. El adaptador valida la escritura esperada por los 30 idiomas base y coteja notas de edición tanto en `source_note` como en `year_note`. Detalle: [DATA-171](DATA_171_MULTISCRIPT_PD_CC0_ACQUISITION.md).
+Se amplió el adaptador para validar la escritura esperada por idioma base; el fixture conserva las notas editoriales fijadas del manifiesto. El allowlist añade `bn-kapalkundala-1870-pd-cc0` y `pl-pan-tadeusz-1834-pd-cc0`, con revisión individual de obra, edición, autor, transcripción y jurisdicción BR.
 
-**Pendiente:** adquisición real y auditoría privada de las dos nuevas muestras por CI; no contarlas como adquiridas ni cambiar los gates. DATA-170 sigue siendo la última ejecución completada de cuatro muestras.
+**Ejecución real:** [DATA-163 run #47438103584](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47438103584) terminó success (17/17 pasos): build Área 2, suite 26/26, adquisición separada de seis fuentes (ta, es, en, fr, bn, pl), publicación agregada y limpieza de workspaces. Bengali: 151.920 code points, 32 advertencias; Polish: 83.181, 26 advertencias. Todos los SHA-256 se verificaron y todas las auditorías individuales pasaron, con cobertura incompleta.
+
+**Calidad:** el auditor marcó señal `language-fit-mixed` para ta/es/bn; deben pasar revisión lingüística. La falta de esa alerta en en/fr/pl no certifica naturalidad nativa. La muestra polaca es excerpto de los libros I–II; la bengalí no cuenta con corrección independiente. Ninguna muestra es gold.
+
+**Privacidad y gates:** `sourceTextIncluded=false`, `trainingUse=false`, `goldUse=false`, `redistribution=false`, `data30Admission=false`; workspaces temporales eliminados. No cambia DATA-30, G-DATA-30, G-EXTRACT-30 ni COMPRENSIÓN-30. La garantía de derechos queda como revisión por recurso declarada, no autenticada criptográficamente. Detalle y métricas en [DATA-171](DATA_171_MULTISCRIPT_PD_CC0_ACQUISITION.md).
+
+La primera ejecución falló por un fixture que sustituía `source_note` y por continuaciones de shell escapadas incorrectamente; ambos defectos se corrigieron antes de la ejecución satisfactoria citada.

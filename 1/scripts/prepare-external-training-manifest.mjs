@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * Builds a private, metadata-only index of audited external train corpora.
@@ -283,6 +284,7 @@ async function main() {
     process.stdout.write(usageText() + "\n");
     return;
   }
+  assertExternalCorpusOperationDisabled("prepare-external-training-manifest.mjs");
   const result = await prepareExternalTrainingManifest(options);
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
   if (result.status !== "ready" && result.status !== "ready-with-coverage-gaps") {

@@ -925,8 +925,6 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().then(code => { process.exitCode = code; }).catch(error => {
-    process.stderr.write((error instanceof Error ? error.message : String(error)) + "\n");
-    process.exitCode = 1;
-  });
+  process.stderr.write("DISABLED: external corpus training is not authorized. The current project authorization permits external material for functional tests only.\n");
+  process.exitCode = 2;
 }

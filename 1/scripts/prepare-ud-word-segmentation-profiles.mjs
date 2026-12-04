@@ -405,8 +405,7 @@ export async function trainUdWordSegmentationProfiles(options) {
       !Array.isArray(lock.files) || lock.files.length !== catalog.sources.length) {
     throw fail("ud-source-lock-invalid", "El lock privado no coincide con la política de train-only.");
   }
-  const summaries = [];
-  for (const source of catalog.sources) {
+  const lockedSources = catalog.sources.map(source => {
     const lockEntry = lock.files.find(item =>
       item.sourceId === source.sourceId &&
       item.languageBase === source.languageBase &&
@@ -417,6 +416,17 @@ export async function trainUdWordSegmentationProfiles(options) {
       item.license === source.license
     );
     if (!lockEntry) throw fail("ud-source-lock-entry-missing", "Falta el lock train para " + source.languageBase + ".");
+    return Object.freeze({ source, lockEntry });
+  });
+
+  // Validate every source before the first profile is written. A late malformed source
+  // must never leave earlier variants looking like a successful partial training run.
+  for (const { source, lockEntry } of lockedSources) {
+    await validateTrainSourceBeforeAnyProfileWrite(source, options.inputDirectory, lockEntry);
+  }
+
+  const summaries = [];
+  for (const { source, lockEntry } of lockedSources) {
     summaries.push(await trainOneSource(source, options.inputDirectory, options.outputDirectory, lockEntry));
   }
   return Object.freeze({

@@ -131,11 +131,23 @@ export function bridgeNarrativeEventsAndConsequences(input: {
   for (const chain of consequenceAudit.chains) for (const impactId of chain.impactIds) {
     const list = chainByImpact.get(impactId) ?? []; list.push(chain.rootImpactId); chainByImpact.set(impactId, list);
   }
+  const causalEdgesByCause = new Map<string, NarrativeEventCausalEdge[]>();
+  const causalEdgesByEffect = new Map<string, NarrativeEventCausalEdge[]>();
+  for (const edge of causalEdges) {
+    const outgoing = causalEdgesByCause.get(edge.causeEventId) ?? [];
+    outgoing.push(edge);
+    causalEdgesByCause.set(edge.causeEventId, outgoing);
+    const incoming = causalEdgesByEffect.get(edge.effectEventId) ?? [];
+    incoming.push(edge);
+    causalEdgesByEffect.set(edge.effectEventId, incoming);
+  }
+  const compareOrdinal = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
   const events = input.eventGraph.events.map(event => {
-    const causalEdgesAsCause = causalEdges.filter(edge => edge.causeEventId === event.eventId);
-    const causalEdgesAsEffect = causalEdges.filter(edge => edge.effectEventId === event.eventId);
-    const characterImpacts = (impactsByEvent.get(event.eventId) ?? []).sort((a, b) => a.chronologyOrder - b.chronologyOrder || a.impactId.localeCompare(b.impactId));
-    const impactChainIds = [...new Set(characterImpacts.flatMap(impact => chainByImpact.get(impact.impactId) ?? []))].sort();
+    const causalEdgesAsCause = causalEdgesByCause.get(event.eventId) ?? [];
+    const causalEdgesAsEffect = causalEdgesByEffect.get(event.eventId) ?? [];
+    const characterImpacts = (impactsByEvent.get(event.eventId) ?? []).sort((a, b) =>
+      a.chronologyOrder - b.chronologyOrder || compareOrdinal(a.impactId, b.impactId));
+    const impactChainIds = [...new Set(characterImpacts.flatMap(impact => chainByImpact.get(impact.impactId) ?? []))].sort(compareOrdinal);
     return Object.freeze({ eventId: event.eventId, evidence: event.evidence,
       participants: Object.freeze([...event.participants]),
       causalEdgesAsCause: Object.freeze(causalEdgesAsCause), causalEdgesAsEffect: Object.freeze(causalEdgesAsEffect),

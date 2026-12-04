@@ -1,5 +1,8 @@
 # DATA-126 — evidencia de disponibilidad de Common Voice v27.0
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe una antigua búsqueda, descarga, preflight, importación o preparación de material de terceros. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza adquisición/copia, importación, procesamiento, entrenamiento, evaluación, redistribución ni incorporación al producto. No reutilizar archivos, transcripciones, corpus, perfiles ni recibos aquí descritos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Área:** 2 — adquisición de datos auxiliares.  
 **Verificación:** 3 de diciembre de 2026.  
 **Estado:** evidencia parcial del catálogo; ningún archivo nuevo descargado ni importado.  

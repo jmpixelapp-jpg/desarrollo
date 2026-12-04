@@ -1,7 +1,7 @@
 ## DATA-141 — recorrido UTF-32LE/BE hacia el modelo canónico (3 de diciembre de 2026)
 
 - Se corrige el bloqueo de Área 2: `canonical-document-adapter.ts` ya admite `utf-32le` y `utf-32be` en los metadatos y mapas byte↔UTF-16.
-- El adaptador valida BOM UTF-32 de cuatro bytes (y conserva los controles anteriores de UTF-8/16, checkpoints y pares sustitutos).
+- El adaptador valida BOM UTF-32 de cuatro bytes y cada checkpoint contra cuatro bytes por scalar Unicode, incluso cuando el scalar ocupa dos unidades UTF-16; conserva los controles anteriores de UTF-8/16 y pares sustitutos.
 - Pruebas integradas con UTF-32LE/BE con y sin BOM, incluido `A😀ñ` (3 puntos de código y 4 unidades UTF-16); también se rechaza un BOM UTF-32 mal declarado de 2 bytes.
 - Código/pruebas/ficha: `src/canonical-document-adapter.ts`, `tests/canonical-document-adapter.test.mjs`, `docs/DATA_141_UTF32_CANONICAL_DOCUMENT_ADAPTER.md`.
 - La validación de CI sobre esta rama está pendiente. Esto cubre el adaptador TXT/Markdown, no EPUB/DOCX/PDF, ni cambia G-DATA-30/G-EXTRACT-30 o desbloquea COMPRENSIÓN-30.

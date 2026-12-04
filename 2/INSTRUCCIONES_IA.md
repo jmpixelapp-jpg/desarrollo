@@ -14,7 +14,7 @@ El resultado debe ser original e independiente: código propio, contenido redact
 
 ## DATA-161 — validar conservación de evidencia CJK antes de revisar candidatos
 
-- La cola `scripts/build-cjk-residual-review-queue.mjs` ahora exige que documentos, train, holdout y parciales sumados por tags coincidan exactamente con cada idioma base.
+- La cola `scripts/build-cjk-residual-review-queue.mjs` exige el bloque `byTag` y que documentos, train, holdout y parciales sumados por tags coincidan exactamente con cada idioma base.
 - Para superficies visibles en ambos niveles, cada canal y métrica de evidencia por tag debe ser menor o igual que el agregado del mismo idioma/canal.
 - No completar datos ausentes ni reconstruir candidatos truncados por top-N. La revisión humana nativa sigue pendiente; no hay inserción automática al léxico.
 - Pruebas: `tests/cjk-residual-candidate-review-queue.test.mjs`; ficha: [DATA-161](docs/DATA_161_CJK_TAG_PARTITION_CONSERVATION.md).

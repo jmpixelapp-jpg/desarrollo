@@ -566,7 +566,7 @@ test("RUNTIME-30 abstención léxica: zh/ja/th/vi no inventan palabras sin léxi
     assert.equal(result.segmenter, "project-owned", sample.tag + ": motor propio");
     assert.equal(result.segments.map(segment => segment.text).join(""), sample.text,
       sample.tag + ": conserva el texto original");
-    const lexicalSegments = result.segments.filter(segment => /[\\p{Letter}\\p{Mark}]/u.test(segment.text));
+    const lexicalSegments = result.segments.filter(segment => /[\p{Letter}\p{Mark}]/u.test(segment.text));
     assert.ok(lexicalSegments.length > 0, sample.tag + ": hay secuencias léxicas que evaluar");
     assert.ok(lexicalSegments.every(segment =>
       segment.kind === "other" && segment.isWordLike === false

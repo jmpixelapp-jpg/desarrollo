@@ -1796,3 +1796,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Pruebas añadidas para marco-only, entidad-only sobre marco, participantes sobre marco, canales estructurales y combinaciones parciales.
 - No se infiere rol semántico ni se completan huecos. CI pendiente de ejecución.
 - Diseño: `docs/ESTADOS_COBERTURA_LEDGER_PROPOSICIONAL.md`.
+
+- Validación final: CI Área 3 #47299149002 SUCCESS; type-check/build aprobados, 2.611 pruebas aprobadas y 0 fallos.

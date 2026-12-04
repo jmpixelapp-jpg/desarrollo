@@ -18,8 +18,8 @@ import {
   SENTENCE_BOUNDARY_QUOTE_CLOSERS
 } from "./language-punctuation-policy.js";
 
-export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.11" as const;
+export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.1.0" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.12" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -61,8 +61,38 @@ export interface LanguageSegmentationComplete {
   readonly segmenter: "project-owned";
   readonly locales: readonly LanguageSegmentationLocale[]; readonly segments: readonly LanguageSegmentationPiece[];
   readonly omissions: readonly LanguageSegmentationOmission[]; readonly nextStartUtf16: number | null;
+  readonly lexicalCoverage: LanguageLexicalCoverage;
   readonly warnings: readonly string[]; readonly limitations: readonly string[];
 }
+export type LanguageLexicalCoverageStrategy =
+  | "orthographic-candidate"
+  | "approved-first-party-lexicon"
+  | "no-approved-lexicon";
+export type LanguageLexicalCoverageStatus =
+  | "not-applicable"
+  | "no-lexical-content"
+  | "candidate-only"
+  | "covered"
+  | "partial"
+  | "unclassified"
+  | "mixed";
+export interface LanguageLexicalCoverageLocale {
+  readonly languageTag: string;
+  readonly strategy: LanguageLexicalCoverageStrategy;
+  readonly status: Exclude<LanguageLexicalCoverageStatus, "not-applicable" | "mixed">;
+  readonly wordCandidateCount: number;
+  readonly unclassifiedLexicalRunCount: number;
+  readonly approvedLexiconEntryCount: number;
+}
+export interface LanguageLexicalCoverage {
+  readonly strategy: LanguageLexicalCoverageStrategy | "mixed" | "not-applicable";
+  readonly status: LanguageLexicalCoverageStatus;
+  readonly wordCandidateCount: number;
+  readonly unclassifiedLexicalRunCount: number;
+  readonly approvedLexiconEntryCount: number;
+  readonly byLocale: readonly LanguageLexicalCoverageLocale[];
+}
+
 export interface LanguageSegmentationFailure {
   readonly schemaVersion: typeof LANGUAGE_SEGMENTATION_SCHEMA_VERSION;
   readonly engineVersion: typeof LANGUAGE_SEGMENTATION_ENGINE_VERSION;
@@ -673,7 +703,7 @@ function projectApprovedLexiconWordCandidates(
   entries: readonly LanguageLexiconJsonlEntry[],
   variantTag: string,
   baseLanguage: string
-): { readonly candidates: readonly LocalSegmentCandidate[]; readonly hasUnclassifiedLexicalRuns: boolean } {
+): { readonly candidates: readonly LocalSegmentCandidate[]; readonly hasUnclassifiedLexicalRuns: boolean; readonly unclassifiedLexicalRunCount: number } {
   const clusters: string[] = [];
   for (let index = 0; index + 1 < graphemeBoundaries.length; index++) {
     clusters.push(text.slice(graphemeBoundaries[index]!, graphemeBoundaries[index + 1]!));
@@ -762,6 +792,7 @@ function projectApprovedLexiconWordCandidates(
   const vietnamesePhraseMode = baseLanguage === "vi";
   const output: LocalSegmentCandidate[] = [];
   let hasUnclassifiedLexicalRuns = false;
+  let unclassifiedLexicalRunCount = 0;
   let cursor = 0;
   while (cursor < clusters.length) {
     const currentClass = graphemeClass(clusters[cursor] ?? "");
@@ -824,6 +855,8 @@ function projectApprovedLexiconWordCandidates(
         cursor++;
       }
       hasUnclassifiedLexicalRuns = true;
+
+      unclassifiedLexicalRunCount++;
       continue;
     }
 
@@ -841,10 +874,13 @@ function projectApprovedLexiconWordCandidates(
       isWordLike: false
     }));
     hasUnclassifiedLexicalRuns = true;
+
+    unclassifiedLexicalRunCount++;
   }
   return Object.freeze({
     candidates: Object.freeze(output),
-    hasUnclassifiedLexicalRuns
+    hasUnclassifiedLexicalRuns,
+    unclassifiedLexicalRunCount
   });
 }
 
@@ -953,7 +989,8 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
   const localeMap = new Map<string, LanguageSegmentationLocale>();
   const warnings: string[] = [];
   const omissions: LanguageSegmentationOmission[] = [];
-    let partial = false;
+  const lexicalCoverageByLocale: LanguageLexicalCoverageLocale[] = [];
+  let partial = false;
   let nextStartUtf16: number | null = null;
   let stop = false;
 
@@ -1003,6 +1040,9 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
         warnings.push("sentence:" + scope.languageTag + ": límites propios mediante candidatos de puntuación; reglas candidatas pendientes de revisión competente.");
       }
       let candidates: readonly LocalSegmentCandidate[] | LanguageSegmentationFailure;
+      let lexicalStrategy: LanguageLexicalCoverageStrategy | null = null;
+      let unclassifiedLexicalRunCount = 0;
+      let approvedLexiconEntryCount = 0;
       if (usesProjectGraphemeEngine) {
         const localGraphemeBoundaries = audit.boundariesUtf16
           .filter((boundary) => boundary >= scope.localStart && boundary <= scope.localEnd)
@@ -1032,11 +1072,18 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
           .filter((boundary) => boundary >= scope.localStart && boundary <= scope.localEnd)
           .map((boundary) => boundary - scope.localStart);
         if (usesProjectLexiconWordEngine || usesProjectUnclassifiedDictionaryWordEngine) {
+          const scopeLexiconEntries = (parsed.approvedLexiconEntries ?? [])
+            .filter(entry => entry.variantTag === scope.languageTag);
+          approvedLexiconEntryCount = scopeLexiconEntries.length;
+          lexicalStrategy = usesProjectLexiconWordEngine
+            ? "approved-first-party-lexicon"
+            : "no-approved-lexicon";
           const dictionaryResult = projectApprovedLexiconWordCandidates(
             slice, localGraphemeBoundaries, numericSeparators,
             parsed.approvedLexiconEntries ?? [], scope.languageTag, resolvedBaseLanguage
           );
           candidates = dictionaryResult.candidates;
+          unclassifiedLexicalRunCount = dictionaryResult.unclassifiedLexicalRunCount;
           if (dictionaryResult.hasUnclassifiedLexicalRuns) {
             if (usesProjectUnclassifiedDictionaryWordEngine) {
               partial = true;
@@ -1046,6 +1093,7 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
             }
           }
         } else {
+          lexicalStrategy = "orthographic-candidate";
           candidates = projectWhitespaceWordCandidates(slice, localGraphemeBoundaries, numericSeparators);
         }
       } else {
@@ -1062,6 +1110,25 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
       if (!Array.isArray(candidates)) {
         const error = candidates as LanguageSegmentationFailure;
         return error;
+      }
+      if (parsed.granularity === "word" && lexicalStrategy !== null) {
+        const wordCandidateCount = candidates.filter(candidate => candidate.kind === "word").length;
+        const status: Exclude<LanguageLexicalCoverageStatus, "not-applicable" | "mixed"> =
+          wordCandidateCount === 0 && unclassifiedLexicalRunCount === 0
+            ? "no-lexical-content"
+            : lexicalStrategy === "orthographic-candidate"
+              ? "candidate-only"
+              : lexicalStrategy === "no-approved-lexicon"
+                ? "unclassified"
+                : unclassifiedLexicalRunCount > 0 ? "partial" : "covered";
+        lexicalCoverageByLocale.push(Object.freeze({
+          languageTag: scope.languageTag,
+          strategy: lexicalStrategy,
+          status,
+          wordCandidateCount,
+          unclassifiedLexicalRunCount,
+          approvedLexiconEntryCount
+        }));
       }
       for (const candidate of candidates) {
         const absoluteStart = scope.startUtf16 + candidate.start;
@@ -1099,6 +1166,18 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
       scope.languageTag
     );
   }
+  const uniqueLexicalStrategies = new Set(lexicalCoverageByLocale.map(item => item.strategy));
+  const uniqueLexicalStatuses = new Set(lexicalCoverageByLocale.map(item => item.status));
+  const lexicalCoverage: LanguageLexicalCoverage = Object.freeze({
+    strategy: lexicalCoverageByLocale.length === 0 ? "not-applicable" :
+      uniqueLexicalStrategies.size === 1 ? lexicalCoverageByLocale[0]!.strategy : "mixed",
+    status: lexicalCoverageByLocale.length === 0 ? "not-applicable" :
+      uniqueLexicalStatuses.size === 1 ? lexicalCoverageByLocale[0]!.status : "mixed",
+    wordCandidateCount: lexicalCoverageByLocale.reduce((total, item) => total + item.wordCandidateCount, 0),
+    unclassifiedLexicalRunCount: lexicalCoverageByLocale.reduce((total, item) => total + item.unclassifiedLexicalRunCount, 0),
+    approvedLexiconEntryCount: lexicalCoverageByLocale.reduce((total, item) => total + item.approvedLexiconEntryCount, 0),
+    byLocale: Object.freeze(lexicalCoverageByLocale)
+  });
   const uniqueTags = new Set(parsed.scopes.map((s) => s.languageTag));
   const languageScope = uniqueTags.size > 1 ? "multiple-locales" :
     parsed.granularity === "grapheme" && parsed.languageTag === "und" ? "language-neutral" : "single-locale";
@@ -1115,6 +1194,7 @@ function segmentLanguageTextUnchecked(input: unknown): LanguageSegmentationResul
     segmenter: "project-owned",
     locales: Object.freeze([...localeMap.values()]), segments: Object.freeze(pieces),
     omissions: Object.freeze(omissions), nextStartUtf16,
+    lexicalCoverage,
     warnings: Object.freeze(warnings), limitations: LIMITATIONS
   });
 }

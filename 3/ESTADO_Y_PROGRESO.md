@@ -1820,3 +1820,5 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - CI para commit de prueba `5480ed9e85c208f69c931131ea699c5e376f6b7c`: todavía no se ha devuelto una ejecución; validación pendiente.
 
 - Primera CI de la corrección detectó un error de orden de declaración TypeScript en `annotationCoverage`; se reordenó el cálculo en `8b38ec7869755d9e44082f2c0c0ea7b2cacee590`. La nueva validación está pendiente.
+
+- CI final para la corrección y el estado documental: [Área 3 #47299149002](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47299149002) **SUCCESS**; TypeScript type-check y build aprobados; suite completa **2.611/2.611 pruebas**, 0 fallos.

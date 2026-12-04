@@ -77,17 +77,37 @@ export function wikisourceHtmlToText(html) {
   return text;
 }
 
-export function assertExplicitCc0Evidence(evidenceText, requiredPhrases) {
+export function getCc0EvidenceDiagnostics(evidenceText, requiredPhrases) {
   if (typeof evidenceText !== "string" || !Array.isArray(requiredPhrases) ||
       requiredPhrases.length < 3 || requiredPhrases.some(item =>
         typeof item !== "string" || !item.trim())) {
     throw new TypeError("La evidencia CC0 no cumple el contrato.");
   }
-  const normalized = evidenceText.normalize("NFC").toLocaleLowerCase("en");
-  const missing = requiredPhrases.filter(phrase =>
-    !normalized.includes(phrase.normalize("NFC").toLocaleLowerCase("en")));
-  if (missing.length > 0) {
-    throw new Error("La página de la obra no contiene todas las declaraciones CC0 requeridas.");
+  const normalized = evidenceText
+    .normalize("NFC")
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/gu, "")
+    .replace(/\s+/gu, " ")
+    .toLocaleLowerCase("en");
+  const phrasePresence = requiredPhrases.map(phrase => ({
+    phrase,
+    present: normalized.includes(
+      phrase.normalize("NFC").replace(/[\u200B-\u200D\u2060\uFEFF]/gu, "")
+        .replace(/\s+/gu, " ").toLocaleLowerCase("en")
+    )
+  }));
+  return Object.freeze({
+    evidenceTextCodePoints: Array.from(evidenceText).length,
+    phrasePresence: Object.freeze(phrasePresence),
+    allRequiredPhrasesPresent: phrasePresence.every(item => item.present)
+  });
+}
+
+export function assertExplicitCc0Evidence(evidenceText, requiredPhrases) {
+  const diagnostics = getCc0EvidenceDiagnostics(evidenceText, requiredPhrases);
+  if (!diagnostics.allRequiredPhrasesPresent) {
+    const missing = diagnostics.phrasePresence.filter(item => !item.present).map(item => item.phrase);
+    throw new Error("La evidencia CC0 está incompleta; faltan: " + missing.join(" | ") +
+      "; caracteres de evidencia: " + diagnostics.evidenceTextCodePoints + ".");
   }
   return true;
 }
@@ -97,7 +117,7 @@ async function fetchParsedPage(pageTitle, domain) {
   endpoint.search = new URLSearchParams({
     action: "parse",
     page: pageTitle,
-    prop: "text",
+    prop: "text|wikitext",
     format: "json",
     formatversion: "2"
   }).toString();
@@ -129,6 +149,7 @@ async function fetchParsedPage(pageTitle, domain) {
     revisionId: payload.parse.revid,
     title: payload.parse.title,
     html: payload.parse.text,
+    wikitext: typeof payload.parse.wikitext === "string" ? payload.parse.wikitext : "",
     retrievedAt: new Date().toISOString()
   });
 }
@@ -197,7 +218,8 @@ export async function acquireHumanPdCc0TestSample({
   const parentDomain = new URL(record.sourcePageUrl).hostname;
   const parent = await fetchParsedPage(record.parentPageTitle, parentDomain);
   const licenseText = wikisourceHtmlToText(parent.html);
-  assertExplicitCc0Evidence(licenseText, record.evidence.requiredPhrases);
+  const combinedLicenseEvidence = licenseText + "\n" + parent.wikitext;
+  assertExplicitCc0Evidence(combinedLicenseEvidence, record.evidence.requiredPhrases);
 
   const child = await fetchParsedPage(record.contentPageTitle, parentDomain);
   const text = wikisourceHtmlToText(child.html);
@@ -287,7 +309,11 @@ export async function acquireHumanPdCc0TestSample({
         contentRevisionId: child.revisionId,
         retrievedAt: child.retrievedAt,
         extraction: "MediaWiki-action-parse-html-to-UTF8-text-v1",
-        licenseEvidencePhrases: record.evidence.requiredPhrases
+        licenseEvidencePhrases: record.evidence.requiredPhrases,
+        licenseEvidenceChecks: getCc0EvidenceDiagnostics(
+          combinedLicenseEvidence,
+          record.evidence.requiredPhrases
+        ).phrasePresence
       }
     }]
   };

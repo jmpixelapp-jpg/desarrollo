@@ -1,6 +1,6 @@
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Prioridad DATA-30:** crear escritos originales directamente en los 30 idiomas y 97 tags, incorporarlos como datos propios, prepararlos y ejecutar sobre ellos el observador del programa. Además, el propietario autorizó corpus lingüísticos externos licenciados para adquisición, auditoría, entrenamiento y evaluación; esos datos deben permanecer separados y atribuidos, nunca etiquetarse como escritos propios. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md).
+**Prioridad DATA-30:** crear escritos originales directamente en los 30 idiomas y 97 tags, incorporarlos como datos propios, prepararlos y ejecutar sobre ellos el observador del programa. Además, el propietario autorizó expresamente utilizar materiales lingüísticos externos reales para el desarrollo integral del programa —no solo pruebas—: **textos/escritos, corpus, diccionarios, léxicos, traducciones, corpus paralelos, memorias de traducción, transcripciones y anotaciones**. Pueden apoyar adquisición, preparación, extracción léxica, mejora de componentes, entrenamiento cuando proceda, evaluación, pruebas e incorporación al producto, siempre dentro de la licencia exacta. Mantenerlos separados y atribuidos; nunca etiquetarlos como escritos propios ni como revisión humana si no lo son. No volver a pedir permiso general al propietario. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md).
 
 ## Punto de entrada
 

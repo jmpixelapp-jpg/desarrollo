@@ -1797,3 +1797,5 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - No propaga IDs de evento/diálogo a candidatos que no coinciden; no puntúa probabilidades, no reordena candidatos y mantiene `resolutionStatus: not-confirmed`.
 - `tests/narrative-pronoun-context-fusion.test.mjs` verifica spans exactos, procedencia de evento/diálogo/continuidad y aislamiento de IDs por candidato.
 - Contrato y límites: `docs/PROCEDENCIA_FUSION_CONTEXTO_PRONOMINAL.md`. CI de esta revisión pendiente.
+
+- La primera ejecución de CI (#47298148443) detectó un error de inferencia TypeScript en el mapa de continuidad; se corrigió tipando explícitamente el mapa en el commit `491cec1519fc57420919e0a1541346548bbd46ee`. La validación del commit correctivo queda pendiente de workflow.

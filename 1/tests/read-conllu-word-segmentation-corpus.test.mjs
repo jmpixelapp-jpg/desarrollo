@@ -97,12 +97,12 @@ test("transmite oraciones completas desde un flujo y procesa la última sin salt
   async function* lines() {
     yield "# sent_id = one";
     yield "# text = A.";
-    yield token(1, "A");
+    yield token(1, "A", "SpaceAfter=No");
     yield token(2, ".", "SpaceAfter=No");
     yield "";
     yield "# sent_id = two";
     yield "# text = B.";
-    yield token(1, "B");
+    yield token(1, "B", "SpaceAfter=No");
     yield token(2, ".");
   }
 

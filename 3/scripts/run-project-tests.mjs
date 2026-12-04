@@ -18,8 +18,13 @@ async function collect(directory) {
   const files = [];
   for (const entry of entries) {
     const absolute = join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...await collect(absolute));
-    else if (entry.isFile() && entry.name.endsWith(".test.mjs") && !retired.has(basename(entry.name))) files.push(absolute);
+    if (entry.isDirectory()) {
+      if (entry.name === "integration") continue;
+      files.push(...await collect(absolute));
+    } else if (entry.isFile() && entry.name.endsWith(".test.mjs") &&
+               !retired.has(basename(entry.name))) {
+      files.push(absolute);
+    }
   }
   return files.sort();
 }

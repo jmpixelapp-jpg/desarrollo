@@ -529,7 +529,7 @@ function isHttps(value){
  try{return new URL(value).protocol==="https:";}catch{return false;}
 }
 function validDate(value){
- if(typeof value!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/u.test(value))return false;
+ if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/u.test(value))return false;
  const parsed=new Date(value+"T00:00:00.000Z");
  return Number.isFinite(parsed.valueOf())&&parsed.toISOString().slice(0,10)===value;
 }
@@ -675,9 +675,9 @@ async function readWikisourcePrivateCoverage(source,targetCatalog,privateTrainin
   const bytes=await readFile(preparedPath);
   let content;
   try{content=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{fail("un preparado Wikisource no es UTF-8 válido.");}
-  if(content.startsWith("\\uFEFF"))fail("un preparado Wikisource no admite BOM.");
+  if(content.startsWith("\uFEFF"))fail("un preparado Wikisource no admite BOM.");
   let lineNumber=0,versionAccepted=0;
-  for(const line of content.split(/\\r?\\n/u)){
+  for(const line of content.split(/\r?\n/u)){
    if(!line)continue;
    lineNumber+=1;
    if(line.length>8*1024*1024)fail("una línea Wikisource supera el máximo permitido.");

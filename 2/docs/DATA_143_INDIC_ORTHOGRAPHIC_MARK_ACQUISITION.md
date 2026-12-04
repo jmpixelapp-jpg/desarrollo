@@ -37,3 +37,7 @@ npm test --prefix 2
 ```
 
 Las nuevas observaciones RTL e índicas forman parte del resultado versionado del observador de superficie `0.10.0`. No se marca la suite completa como aprobada hasta que el workflow correspondiente termine en `success`.
+
+## Comprobación de enrutamiento 30/30
+
+La prueba `tests/source-script-orthographic-mark-coverage-30.test.mjs` recorre un escrito base de cada uno de los 30 códigos del proyecto. Comprueba que el observador no interrumpe la adquisición, que las superficies originales se reconstruyen literalmente y que las capas especializadas se activan solo para los cuatro perfiles RTL y los tres perfiles índicos correspondientes. Esta prueba de enrutamiento no certifica cobertura integral de Unicode ni calidad nativa.

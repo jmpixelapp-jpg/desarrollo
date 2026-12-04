@@ -7,7 +7,8 @@ import {
   acquireHumanGithubPdCc0Sample,
   parseSimpleBookFrontmatter,
   prepareMarkdownBody,
-  hasExpectedWritingSystem
+  hasExpectedWritingSystem,
+  hasSourceTextEvidence
 } from "../scripts/acquire-human-pd-cc0-github-test-corpus.mjs";
 
 const CATALOG = JSON.parse(await readFile(
@@ -63,6 +64,10 @@ const SAMPLE_BODIES = {
   "no-markens-grode-1917-pd-cc0": (
     "Folket samlet seg ved elven og snakket om arbeidet, været og forandringene i bygda. " +
     "Hver familie fortalte om dagens oppgaver og minnene fra livet på gården. "
+  ).repeat(180),
+  "sv-bannlyst-1918-pd-cc0": (
+    "Människorna samlades vid havet och talade om gården, familjen och förändringarna som följde med årstiderna. " +
+    "Varje berättelse beskrev arbete, minnen och vardagsliv i samhället. "
   ).repeat(180)
 };
 
@@ -78,6 +83,8 @@ const SAMPLES = new Map(CATALOG.sources.map(record => {
     "---",
     "",
     "# " + record.title,
+    "",
+    ...(record.sourceTextIncludes ?? []),
     "",
     SAMPLE_BODIES[record.sampleId]
   ].join("\n");
@@ -140,6 +147,22 @@ test("DATA-163 checks expected Unicode writing system for each catalogued sample
   assert.equal(hasExpectedWritingSystem(SAMPLE_BODIES["cs-babicka-1924-pd-cc0"], "cs"), true);
   assert.equal(hasExpectedWritingSystem(SAMPLE_BODIES["uk-kobzar-1840-pd-cc0"], "uk"), true);
   assert.equal(hasExpectedWritingSystem(SAMPLE_BODIES["no-markens-grode-1917-pd-cc0"], "no"), true);
+  assert.equal(hasExpectedWritingSystem(SAMPLE_BODIES["sv-bannlyst-1918-pd-cc0"], "sv"), true);
+});
+
+test("DATA-163 requires exact source-text imprint evidence when the manifest has no edition note", () => {
+  assert.equal(
+    hasSourceTextEvidence(
+      "BANNLYST\\nALBERT BONNIERS FÖRLAG\\nCopyright. Albert Bonnier 1918.\\nSTOCKHOLM\\nALB BONNIERS BOKTRYCKERI 1918",
+      ["Copyright. Albert Bonnier 1918.", "ALB BONNIERS BOKTRYCKERI 1918"]
+    ),
+    true
+  );
+  assert.equal(
+    hasSourceTextEvidence("BANNLYST\\nALBERT BONNIERS FÖRLAG", ["Copyright. Albert Bonnier 1918."]),
+    false
+  );
+  assert.equal(hasSourceTextEvidence("BANNLYST", []), false);
 });
 
 test("DATA-163 GitHub adapter parses only frontmatter and preserves original-language body", () => {

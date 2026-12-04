@@ -1786,3 +1786,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Semántica:** correlación permanece distinta de causalidad; anotaciones ambiguas se preservan; no se deduce causalidad del orden temporal.
 - **CI:** workflow #47298579891 en curso.
 - **Diseño:** `docs/INDICE_VINCULOS_CAUSALES_POR_EVENTO.md`.
+
+- CI Área 3 [#47298579891](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47298579891): **SUCCESS**; type-check y build correctos; suite completa **2.608/2.608 pruebas**, 0 fallos. La prueba de grafo causal de 1.200 eventos quedó incluida.

@@ -102,3 +102,11 @@ Faltaron diez idiomas base: `zh`, `ru`, `nl`, `hi`, `ur`, `tr`, `fa`, `id`, `he`
 ### Hindi — candidato con edición exacta de 1928 recuperado en DATA-166
 
 Se sustituye el candidato ambiguo de Bharatendu por `निर्मला/१` (capítulo 1 de *Nirmala*). El índice Wikisource del ejemplar identifica a Premchand (1880–1936), publicación 1928, lengua hindi y copia digital de 302 páginas; la propia ficha marca Public Domain para el escaneo. El capítulo HTML asociado contiene texto hindi sustancial, refiere oldid `498488` y declara Creative Commons BY-SA para la transcripción. Cumple el filtro de fecha BR/US previo, pero todavía no se cuenta: la descarga real debe confirmar pageId/revisionId, licencia API exacta, extracción y observador completo. Fuentes: [ficha del ejemplar](https://hi.wikisource.org/wiki/चित्र:निर्मला.djvu), [capítulo](https://hi.wikisource.org/wiki/निर्मला/१).
+
+## DATA-166 — ejecución real del pipeline recuperado (4 de diciembre de 2026)
+
+El workflow [#47288704894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47288704894) confirmó **24/30 idiomas base** con 24 páginas descargadas por revisión exacta, licencia de transcripción allowlisted y observador real. Calidad: **22 observaciones completas, 2 parciales y 1.054.384 puntos de código**. Informe agregado: artefacto [#15819481069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47288704894/artifacts/15819481069); no incluye textos, IDs ni hashes individuales. Derechos de obra/edición/transcripción no están certificados; revisión humana pendiente.
+
+Ausentes: `zh`, `ur`, `tr`, `sv`, `fa`, `id`. `zh` falló por extracción bajo el mínimo; `sv` agotó timeout; `ur` necesita comprobar la licencia de la transcripción y edición exacta; `tr` sigue como escaneo sin transcripción HTML verificada; `fa` requiere pipeline PDF/manuscrito independiente; `id` necesita asociar la transcripción a una edición histórica exacta. No sumar catálogo ni candidatos a la cobertura.
+
+Esta métrica es **solo de pruebas técnicas privadas DATA-162**, no cubre 97 tags regionales, no convierte los textos en corpus propio/humano/gold y no modifica G-DATA-30/G-EXTRACT-30 ni habilita COMPRENSIÓN-30.

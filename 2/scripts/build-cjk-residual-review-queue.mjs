@@ -195,6 +195,7 @@ export function buildCjkResidualCandidateReviewQueue(minerReport) {
   }));
 
   let byTag = [];
+  let tagPartitionTotals=new Map();
   if (minerReport.byTag !== undefined) {
     if (!Array.isArray(minerReport.byTag) || minerReport.byTag.length === 0) {
       fail("byTag debe ser una lista no vacía cuando el minero la incluye.");
@@ -217,7 +218,7 @@ export function buildCjkResidualCandidateReviewQueue(minerReport) {
     const tagDocumentCount = byTag.reduce((sum,item)=>sum+item.documents,0);
     if(tagDocumentCount!==sourceDocumentCount)fail("byTag no concilia con sourceDocumentCount.");
     const languageDocuments=new Map(LANGUAGES.map(language=>[language,0]));
-    const tagPartitionTotals=new Map(LANGUAGES.map(language=>[language,{
+    tagPartitionTotals=new Map(LANGUAGES.map(language=>[language,{
       documents:0,trainDocuments:0,holdoutDocuments:0,partialDocuments:0
     }]));
     for(const item of byTag){

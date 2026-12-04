@@ -10,7 +10,7 @@ import { auditHumanTestCorpus } from "../scripts/audit-human-test-corpus.mjs";
 
 // Fixture strings are synthetic test inputs for the validator, not human corpus.
 const EN_TEXT = "The river moved slowly beneath the old stone bridge. A keeper recorded the changing water level.";
-const EN_CA_TEXT = "At the harbour, the neighbours gathered to repair the small wooden boat.";
+const EN_CA_TEXT = "At the harbour東京, the neighbours gathered to repair the small wooden boat.";
 
 function sha256(text) {
   return createHash("sha256").update(Buffer.from(text, "utf8")).digest("hex");
@@ -137,6 +137,14 @@ test("DATA-163 processes private PD/CC0 test fixtures and emits aggregate signal
   assert.equal(report.partialDocumentCount, 0);
   assert.equal(report.byFamily["literary-corpus"], 1);
   assert.equal(report.byFamily["dialogue-corpus"], 1);
+  assert.ok((report.warningCategoryCounts["mixed-script-units"] ?? 0) >= 1);
+  assert.equal(
+    Object.values(report.warningCategoryCounts).reduce((sum, value) => sum + value, 0),
+    report.warningCount
+  );
+  assert.equal(report.warningCategoryPolicy, "stable-categories-no-source-warning-text");
+  assert.equal(report.languageProgress.find(item => item.baseLanguage === "en")
+    .languageFitStatusCounts.mixed, 1);
   assert.equal(report.privacy.sourceTextIncluded, false);
   assert.equal(report.privacy.authorNamesIncluded, false);
   assert.equal(report.usage.data30Admission, false);
@@ -144,6 +152,7 @@ test("DATA-163 processes private PD/CC0 test fixtures and emits aggregate signal
   assert.equal(report.usage.comprehension30, "BLOCKED");
   const serialized = JSON.stringify(report);
   assert.equal(serialized.includes(EN_TEXT), false);
+  assert.equal(serialized.includes(EN_CA_TEXT), false);
   assert.equal(serialized.includes("Example Human Author"), false);
   assert.equal(serialized.includes("doc-en-1"), false);
 });

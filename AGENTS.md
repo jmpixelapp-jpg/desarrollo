@@ -10,6 +10,18 @@
 
 Para aplicar esta política a textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos, recursos derivados y perfiles en la Carpeta 2, consultar [DATA-159 — referencias externas y desarrollo independiente](2/docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
 
+## Excepción específica posterior DATA-162 — escritos externos solo para pruebas privadas
+
+El propietario autorizó expresamente buscar, descargar, preparar y utilizar escritos de terceros que sean de dominio público verificable o estén bajo licencias que permitan las operaciones previstas, exclusivamente para (1) pruebas técnicas privadas de adquisición, preparación, extracción, observación, segmentación y trazabilidad de DATA-30 y (2) validación posterior de COMPRENSIÓN-30 sobre esos mismos 30 idiomas objetivo. Esta excepción se identifica con `OWNER-APPROVED-TEST-CORPUS-2026-12-03` y se rige íntegramente por [DATA-162](2/docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md).
+
+Antes de descargar cada elemento deben verificarse por separado obra/autor, edición, traducción o transcripción, derechos y licencia de cada capa, jurisdicción, idioma/tag exacto, condiciones de acceso y atribución. Una licencia del sitio/transcripción no certifica los derechos de la obra subyacente. Si la evidencia es incompleta o dudosa, mantener el elemento pendiente y no descargarlo ni procesarlo.
+
+Los archivos fuente se guardan solo temporalmente en el workspace privado `.private-training-corpus/wikisource-test-only/`, excluido de Git y de artefactos públicos. CI puede publicar únicamente informes agregados sin texto, fragmentos sustanciales, IDs ni hashes por documento.
+
+**No autoriza** entrenamiento, fine-tuning, destilación, perfiles derivados, corpus propio/humano/gold, runtime/producto, distribución, redistribución ni ningún otro uso distinto de esas dos campañas de prueba/validación. No sustituye la revisión humana de derechos o calidad lingüística, no cubre automáticamente variantes regionales y no modifica G-DATA-30/G-EXTRACT-30 ni desbloquea COMPRENSIÓN-30.
+
+Esta excepción prevalece sobre la regla general reference-only únicamente para los materiales, operaciones y fines descritos en DATA-162. Todo material o finalidad no cubiertos sigue sujeto a las restricciones generales de referencia y desarrollo independiente.
+
 ## 1. Regla principal — leer antes de adquirir o desarrollar
 
 Se permite consultar material de terceros cuando el acceso y la consulta sean lícitos. Puede incluir textos, libros, corpus, diccionarios, traducciones, transcripciones, anotaciones, documentación lingüística, artículos, modelos y otros recursos. Su función es servir de **referencia de estudio**, no convertirse en contenido, datos o componentes del producto.

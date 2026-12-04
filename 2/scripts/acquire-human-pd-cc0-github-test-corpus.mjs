@@ -245,17 +245,17 @@ export async function acquireHumanGithubPdCc0Sample({
     fetchPinnedRawFile(record.pinnedCommit, record.manifestPath, MAX_MANIFEST_BYTES, "Manifiesto del corpus CC0"),
     fetchPinnedRawFile(record.pinnedCommit, record.licensePath, MAX_LICENSE_BYTES, "Licencia CC0 del corpus")
   ]);
-  let manifest;
+  let sourceManifest;
   try {
-    manifest = JSON.parse(manifestFile.text);
+    sourceManifest = JSON.parse(manifestFile.text);
   } catch {
     fail("el manifiesto fijado no contiene JSON válido.");
   }
-  if (manifest?.corpus !== "multilingual-classics-markdown" ||
-      manifest?.localeCount !== 66 || !Array.isArray(manifest.books)) {
+  if (sourceManifest?.corpus !== "multilingual-classics-markdown" ||
+      sourceManifest?.localeCount !== 66 || !Array.isArray(sourceManifest.books)) {
     fail("el manifiesto remoto no corresponde al inventario de la colección revisada.");
   }
-  const books = manifest.books.filter(item => item.path === record.sourcePath);
+  const books = sourceManifest.books.filter(item => item.path === record.sourcePath);
   if (books.length !== 1) fail("la obra no aparece exactamente una vez en el manifiesto fijado.");
   const book = validateManifestBook(books[0], record);
 

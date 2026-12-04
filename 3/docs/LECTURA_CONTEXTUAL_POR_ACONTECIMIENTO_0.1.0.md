@@ -59,3 +59,8 @@ La primera suite posterior a la corrección tipada pasó Type-check, pero falló
 ## Indexación de escala — 4 de diciembre de 2026
 
 Los candidatos de pronombre, cita y fragmento causal se indexan una sola vez por las oraciones fuente que intersectan; los hablantes se agrupan por índice de oración; entidades y relaciones temporales se indexan por ID de acontecimiento. La localización de spans usa búsqueda binaria en la lista ordenada de oraciones. Se rechazan spans narrativos solapados y candidatos de hablante cuya oración no coincide exactamente. La regresión añade un documento sintético con 300 eventos en orden fuente. La CI para este incremento está pendiente.
+
+
+## Bloques estructurales del escrito — 2026-12-04
+
+El resultado documental ahora incluye bloques conservadores delimitados por líneas en blanco o separadores Unicode U+2029. Cada expediente por acontecimiento conserva blockId y evidencia completa de su bloque. Los saltos de línea simples no dividen bloques: pueden representar formato, poesía o ajuste de línea. El estado de cada bloque es candidato estructural y no equivale a párrafo, escena o capítulo confirmado. Dos nuevas pruebas verifican ambas reglas. CI del incremento pendiente.

@@ -1,3 +1,13 @@
+## Contexto por bloques estructurales — 4 de diciembre de 2026
+
+- Añadido agrupamiento conservador de bloques delimitados por líneas en blanco o U+2029. Los saltos simples permanecen dentro del bloque.
+- Cada expediente de acontecimiento conserva blockId y evidencia del bloque; el informe incluye ordinal, eventos/oraciones vinculados y contadores.
+- No se etiqueta el bloque como párrafo, escena o capítulo confirmado.
+- Dos regresiones nuevas: documento con dos bloques y saltos simples internos; documento sin líneas en blanco que queda en un solo bloque.
+- CI para este incremento: pendiente.
+
+---
+
 ## Incremento de escalabilidad — lectura contextual por acontecimiento (4 de diciembre de 2026)
 
 - Se añaden índices por oración para pronombres, citas, hablantes y fragmentos causales; índices por ID para eventos y menciones de entidad; posiciones de oración precomputadas. La asignación por intervalo usa búsqueda binaria.

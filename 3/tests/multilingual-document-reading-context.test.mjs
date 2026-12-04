@@ -76,3 +76,27 @@ test("builds large source-ordered event dossiers without losing neighboring cont
       report.readingContext.dossiers[index - 1].eventId);
   }
 });
+
+
+test("groups written documents by explicit blank-line blocks without treating every newline as a paragraph", () => {
+  const text = "Mara went.\\nMara left.\\n\\nIvo ran.\\nAna went.";
+  const report = understandMultilingualDocument(snapshot("en", text));
+  assert.equal(report.readingContext.blocks.length, 2);
+  assert.equal(report.readingContext.blocks[0].separatorBefore, "document-start");
+  assert.equal(report.readingContext.blocks[1].separatorBefore, "blank-line");
+  assert.equal(report.readingContext.blocks[0].evidence.excerpt, "Mara went.\\nMara left.");
+  assert.equal(report.readingContext.blocks[1].evidence.excerpt, "Ivo ran.\\nAna went.");
+  assert.ok(report.readingContext.dossiers.length >= 4);
+  for (const dossier of report.readingContext.dossiers) {
+    assert.ok(dossier.blockId);
+    assert.equal(text.slice(dossier.blockEvidence.start, dossier.blockEvidence.end), dossier.blockEvidence.excerpt);
+  }
+});
+
+test("uses the document boundary as one conservative block when no blank line exists", () => {
+  const text = "Mara went.\\nIvo left.";
+  const report = understandMultilingualDocument(snapshot("en", text));
+  assert.equal(report.readingContext.blocks.length, 1);
+  assert.equal(report.readingContext.blocks[0].separatorBefore, "document-start");
+  assert.equal(report.readingContext.blocks[0].status, "structural-block-candidate-not-paragraph-confirmed");
+});

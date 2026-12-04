@@ -1992,3 +1992,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Regresión añadida:** documento sintético original con 300 acontecimientos y comprobación de orden/encadenamiento de lectura.
 - **Validación previa del diseño:** el commit `2432a8ba11c2c115638ecdc5d09a13e2f15f5e7a` pasó Área 3 CI #47438924458 con Type-check/build y 2.658/2.658 pruebas; esta optimización es un incremento nuevo y requiere su propia CI.
 - **Próximos pasos:** validar type-check/build/suite, comprobar las dos integraciones cross-area y registrar sus estados terminales; después continuar con párrafos/escenas y referencias de discurso indirecto.
+
+
+## 2026-12-04 — bloques estructurales del documento
+
+- **Implementación:** la lectura contextual conserva bloques delimitados por líneas en blanco o separadores Unicode U+2029; los saltos simples permanecen dentro del bloque.
+- **Integración:** cada expediente de acontecimiento incorpora blockId y evidencia literal del bloque. El informe documental publica bloques con IDs, ordinal, offsets, separación de origen, acontecimientos y oraciones asociados.
+- **Cautela:** el estado es candidato estructural; no se afirma que el bloque sea un párrafo semántico, capítulo o escena. No se deduce estructura solo de un salto simple de línea.
+- **Pruebas:** dos separaciones explícitas con saltos simples internos; y documento sin separador vacío que permanece en un único bloque.
+- **Validación:** pendiente de CI del commit de esta fase.

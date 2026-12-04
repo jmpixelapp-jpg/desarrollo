@@ -17,6 +17,16 @@ export interface ReadingContextQuote {
   readonly status: "quoted-speech-candidate-speaker-unresolved";
 }
 
+export interface DocumentReadingBlockCandidate {
+  readonly blockId: string;
+  readonly ordinal: number;
+  readonly evidence: TextEvidence;
+  readonly separatorBefore: "document-start" | "blank-line";
+  readonly status: "structural-block-candidate-not-paragraph-confirmed";
+  readonly eventIds: readonly string[];
+  readonly sentenceIndices: readonly number[];
+}
+
 export interface ReadingContextTemporalLink {
   readonly relationId: string;
   readonly role: "reference-event" | "current-event";
@@ -32,6 +42,8 @@ export interface DocumentEventReadingDossier {
   readonly sentenceIndex: number;
   readonly readingOrder: number;
   readonly evidence: TextEvidence;
+  readonly blockId: string;
+  readonly blockEvidence: TextEvidence;
   readonly contextBefore?: TextEvidence;
   readonly contextAfter?: TextEvidence;
   readonly eventKind: NarrativeEventCandidate["kind"];
@@ -59,8 +71,12 @@ export interface MultilingualDocumentReadingContextReport {
   readonly documentId: string;
   readonly revision: number;
   readonly language: Exclude<DocumentSnapshot["language"], "und">;
+  readonly blocks: readonly DocumentReadingBlockCandidate[];
   readonly dossiers: readonly DocumentEventReadingDossier[];
   readonly counts: Readonly<{
+    blocks: number;
+    blocksWithEvents: number;
+    multiEventBlocks: number;
     events: number;
     eventsWithPronouns: number;
     eventsWithDialogue: number;
@@ -281,6 +297,86 @@ export function buildMultilingualDocumentReadingContext(input: {
     for (const sentenceIndex of sentenceIndexes) addToIndex(causalBySentence, sentenceIndex, candidate);
   }
 
+  // Only blank-line and Unicode paragraph separators delimit structural blocks.
+  // A single line break remains inside its current block (e.g. poetry or wrapped text).
+  const blockDelimiter = /(?:\r\n?|\n)[\t ]*(?:\r\n?|\n)+|\u2029+/gu;
+  const mutableBlocks: Array<{
+    blockId: string;
+    ordinal: number;
+    evidence: TextEvidence;
+    separatorBefore: "document-start" | "blank-line";
+    eventIds: string[];
+    sentenceIndices: Set<number>;
+  }> = [];
+  const addBlock = (rawStart: number, rawEnd: number, separatorBefore: "document-start" | "blank-line") => {
+    let start = rawStart, end = rawEnd;
+    while (start < end && /\s/u.test(snapshot.text[start]!)) start += 1;
+    while (end > start && /\s/u.test(snapshot.text[end - 1]!)) end -= 1;
+    if (start >= end) return;
+    const blockEvidence = Object.freeze({
+      projectId: snapshot.projectId,
+      documentId: snapshot.documentId,
+      revision: snapshot.revision,
+      start,
+      end,
+      excerpt: snapshot.text.slice(start, end)
+    });
+    mutableBlocks.push({
+      blockId: "block:" + snapshot.documentId + ":" + snapshot.revision + ":" + start + ":" + end,
+      ordinal: mutableBlocks.length + 1,
+      evidence: blockEvidence,
+      separatorBefore,
+      eventIds: [],
+      sentenceIndices: new Set<number>()
+    });
+  };
+  let blockCursor = 0;
+  let hasBlankLineSeparator = false;
+  for (const match of snapshot.text.matchAll(blockDelimiter)) {
+    const boundaryStart = match.index ?? blockCursor;
+    addBlock(blockCursor, boundaryStart, hasBlankLineSeparator ? "blank-line" : "document-start");
+    blockCursor = boundaryStart + match[0].length;
+    hasBlankLineSeparator = true;
+  }
+  addBlock(blockCursor, snapshot.text.length, hasBlankLineSeparator ? "blank-line" : "document-start");
+
+  const blockPositionForEvidence = (value: TextEvidence): number => {
+    let low = 0, high = mutableBlocks.length - 1, candidate = -1;
+    while (low <= high) {
+      const middle = low + Math.floor((high - low) / 2);
+      if (mutableBlocks[middle]!.evidence.start <= value.start) {
+        candidate = middle;
+        low = middle + 1;
+      } else {
+        high = middle - 1;
+      }
+    }
+    if (candidate < 0 || value.end > mutableBlocks[candidate]!.evidence.end) {
+      throw new RangeError("El acontecimiento no pertenece a un bloque estructural del documento.");
+    }
+    return candidate;
+  };
+  const blockByEventId = new Map<string, DocumentReadingBlockCandidate>();
+  for (const event of events) {
+    const block = mutableBlocks[blockPositionForEvidence(event.evidence)]!;
+    block.eventIds.push(event.id);
+    block.sentenceIndices.add(event.sentenceIndex);
+  }
+  const readingBlocks: readonly DocumentReadingBlockCandidate[] = Object.freeze(mutableBlocks.map(block =>
+    Object.freeze({
+      blockId: block.blockId,
+      ordinal: block.ordinal,
+      evidence: block.evidence,
+      separatorBefore: block.separatorBefore,
+      status: "structural-block-candidate-not-paragraph-confirmed" as const,
+      eventIds: Object.freeze([...block.eventIds]),
+      sentenceIndices: Object.freeze([...block.sentenceIndices].sort((a, b) => a - b))
+    })
+  ));
+  for (const block of readingBlocks) {
+    for (const eventId of block.eventIds) blockByEventId.set(eventId, block);
+  }
+
   const entityLinksByEvent = new Map<string, NarrativeEventEntityLink[]>();
   for (const link of entityLinks.links) {
     const event = eventById.get(link.eventId);
@@ -367,6 +463,8 @@ export function buildMultilingualDocumentReadingContext(input: {
       sentenceIndex: event.sentenceIndex,
       readingOrder: index + 1,
       evidence: Object.freeze({ ...event.evidence }),
+      blockId: blockByEventId.get(event.id)!.blockId,
+      blockEvidence: Object.freeze({ ...blockByEventId.get(event.id)!.evidence }),
       ...(previousSentence ? { contextBefore: Object.freeze({ ...previousSentence.evidence }) } : {}),
       ...(nextSentence ? { contextAfter: Object.freeze({ ...nextSentence.evidence }) } : {}),
       eventKind: event.kind,
@@ -402,8 +500,12 @@ export function buildMultilingualDocumentReadingContext(input: {
     documentId: snapshot.documentId,
     revision: snapshot.revision,
     language,
+    blocks: readingBlocks,
     dossiers: Object.freeze(dossierList),
     counts: Object.freeze({
+      blocks: readingBlocks.length,
+      blocksWithEvents: readingBlocks.filter(block => block.eventIds.length > 0).length,
+      multiEventBlocks: readingBlocks.filter(block => block.eventIds.length > 1).length,
       events: dossierList.length,
       eventsWithPronouns: count(item => item.pronounReferences.length > 0),
       eventsWithDialogue: count(item => item.quotedDialogue.length > 0 || item.dialogueSignals.length > 0),
@@ -427,6 +529,7 @@ export function buildMultilingualDocumentReadingContext(input: {
       "La coaparición de entidad y acontecimiento no establece agente, paciente, papel semántico ni identidad interdocumental.",
       "Los conectores y fragmentos causales no demuestran causa-efecto; requieren análisis semántico y revisión.",
       "Las relaciones temporales conservan su estado candidato/ambiguo y no crean fechas absolutas.",
+      "Los bloques se delimitan solo por líneas en blanco o separadores Unicode explícitos; no se declaran párrafos semánticos ni escenas confirmadas.",
       "Offsets y extractos usan unidades UTF-16 y se validan contra el snapshot y revisión exactos."
     ])
   });

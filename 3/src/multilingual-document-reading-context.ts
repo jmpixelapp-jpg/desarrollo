@@ -158,19 +158,54 @@ export function buildMultilingualDocumentReadingContext(input: {
     a.evidence.start - b.evidence.start || a.evidence.end - b.evidence.end
   );
   const sentenceByIndex = new Map<number, (typeof sentences)[number]>();
-  for (const sentence of sentences) {
+  const sentencePositionByIndex = new Map<number, number>();
+  for (let position = 0; position < sentences.length; position += 1) {
+    const sentence = sentences[position]!;
     if (!Number.isSafeInteger(sentence.index) || sentence.index < 0 || sentenceByIndex.has(sentence.index)) {
       throw new RangeError("Los índices de oración deben ser enteros únicos.");
     }
     validateEvidence(snapshot, sentence.evidence, "narrative sentence");
+    if (position > 0 && sentences[position - 1]!.evidence.end > sentence.evidence.start) {
+      throw new RangeError("Los spans de oración narrativa no pueden solaparse.");
+    }
     sentenceByIndex.set(sentence.index, sentence);
+    sentencePositionByIndex.set(sentence.index, position);
   }
 
+  // Interval lookup over source-ordered sentences. This lets local context reports
+  // be indexed once rather than rescanned for every event dossier.
+  const sentenceIndexesOverlapping = (value: TextEvidence): number[] => {
+    let low = 0, high = sentences.length;
+    while (low < high) {
+      const middle = low + Math.floor((high - low) / 2);
+      if (sentences[middle]!.evidence.end <= value.start) low = middle + 1;
+      else high = middle;
+    }
+    const indexes: number[] = [];
+    for (let position = low; position < sentences.length &&
+        sentences[position]!.evidence.start < value.end; position += 1) {
+      indexes.push(sentences[position]!.index);
+    }
+    return indexes;
+  };
+  const addToIndex = <T>(index: Map<number, T[]>, key: number, value: T): void => {
+    const bucket = index.get(key) ?? [];
+    bucket.push(value);
+    index.set(key, bucket);
+  };
+
   for (const unit of sentenceUnits.units) validateEvidence(snapshot, unit.evidence, "sentence unit");
+
+  const pronounsBySentence = new Map<number, PronounReferenceCandidate[]>();
   for (const candidate of pronouns.candidates) {
     validateEvidence(snapshot, candidate.evidence, "pronoun evidence");
     validateEvidence(snapshot, candidate.contextEvidence, "pronoun context");
+    for (const sentenceIndex of sentenceIndexesOverlapping(candidate.contextEvidence)) {
+      addToIndex(pronounsBySentence, sentenceIndex, candidate);
+    }
   }
+
+  const quotesBySentence = new Map<number, ReadingContextQuote[]>();
   for (const quote of quotes) {
     validateEvidence(snapshot, quote.quoteEvidence, "quoted dialogue");
     validateEvidence(snapshot, quote.contentEvidence, "quoted dialogue content");
@@ -178,12 +213,22 @@ export function buildMultilingualDocumentReadingContext(input: {
         quote.contentEvidence.end > quote.quoteEvidence.end) {
       throw new RangeError("El contenido citado debe estar dentro del span de cita.");
     }
+    for (const sentenceIndex of sentenceIndexesOverlapping(quote.quoteEvidence)) {
+      addToIndex(quotesBySentence, sentenceIndex, quote);
+    }
   }
+
+  const speakersBySentence = new Map<number, DialogueSpeakerCandidate[]>();
   for (const candidate of speakers.candidates) {
     validateEvidence(snapshot, candidate.speakerMentionEvidence, "speaker mention");
     validateEvidence(snapshot, candidate.reportingVerbEvidence, "reporting verb");
     validateEvidence(snapshot, candidate.utteranceEvidence, "speaker utterance");
     validateEvidence(snapshot, candidate.sentenceEvidence, "speaker sentence");
+    const sourceSentence = sentenceByIndex.get(candidate.sentenceIndex);
+    if (!sourceSentence || !sameEvidence(sourceSentence.evidence, candidate.sentenceEvidence)) {
+      throw new RangeError("El candidato de hablante debe conservar la oración exacta del análisis narrativo.");
+    }
+    addToIndex(speakersBySentence, candidate.sentenceIndex, candidate);
   }
   for (const link of entityLinks.links) {
     validateEvidence(snapshot, link.eventEvidence, "entity-link event");
@@ -207,27 +252,38 @@ export function buildMultilingualDocumentReadingContext(input: {
     a.evidence.start - b.evidence.start || a.evidence.end - b.evidence.end || a.id.localeCompare(b.id)
   );
   const eventIds = new Set<string>();
-  const eventSentencePositions = new Map<string, number>();
+  const eventById = new Map<string, NarrativeEventCandidate>();
   for (const event of events) {
     if (!event || typeof event.id !== "string" || !event.id.trim() || eventIds.has(event.id)) {
       throw new RangeError("Los acontecimientos deben tener IDs únicos y no vacíos.");
     }
     eventIds.add(event.id);
+    eventById.set(event.id, event);
     validateEvidence(snapshot, event.evidence, "event candidate");
     const sentence = sentenceByIndex.get(event.sentenceIndex);
     if (!sentence || event.evidence.start < sentence.evidence.start || event.evidence.end > sentence.evidence.end) {
       throw new RangeError("El acontecimiento debe pertenecer a la oración narrativa declarada.");
     }
-    eventSentencePositions.set(event.id, sentence.evidence.start);
     for (const signal of [
       ...event.predicateSignals, ...event.temporalSignals, ...event.negationSignals,
       ...event.modalitySignals, ...event.participantReferenceSignals, ...event.dialogueSignals
     ]) validateEvidence(snapshot, signal.evidence, "event signal");
   }
 
+  const causalBySentence = new Map<number, CausalFragmentBridgeCandidate[]>();
+  for (const candidate of causal.candidates) {
+    const spans = [
+      candidate.connectiveEvidence,
+      ...(candidate.leftFragmentEvidence ? [candidate.leftFragmentEvidence] : []),
+      ...(candidate.rightFragmentEvidence ? [candidate.rightFragmentEvidence] : [])
+    ];
+    const sentenceIndexes = new Set(spans.flatMap(sentenceIndexesOverlapping));
+    for (const sentenceIndex of sentenceIndexes) addToIndex(causalBySentence, sentenceIndex, candidate);
+  }
+
   const entityLinksByEvent = new Map<string, NarrativeEventEntityLink[]>();
   for (const link of entityLinks.links) {
-    const event = events.find(item => item.id === link.eventId);
+    const event = eventById.get(link.eventId);
     if (!event || !sameEvidence(event.evidence, link.eventEvidence)) {
       throw new RangeError("El enlace de entidad debe apuntar al acontecimiento y evidencia exactos.");
     }
@@ -247,8 +303,8 @@ export function buildMultilingualDocumentReadingContext(input: {
   for (const relation of temporal.relations) {
     if (temporalIds.has(relation.id)) throw new RangeError("ID temporal duplicado.");
     temporalIds.add(relation.id);
-    const referenceEvent = events.find(item => item.id === relation.referenceEventId);
-    const currentEvent = events.find(item => item.id === relation.currentEventId);
+    const referenceEvent = eventById.get(relation.referenceEventId);
+    const currentEvent = eventById.get(relation.currentEventId);
     if (!referenceEvent || !currentEvent ||
         !sameEvidence(referenceEvent.evidence, relation.referenceEventEvidence) ||
         !sameEvidence(currentEvent.evidence, relation.currentEventEvidence)) {
@@ -273,17 +329,19 @@ export function buildMultilingualDocumentReadingContext(input: {
   const dossierList: DocumentEventReadingDossier[] = [];
   for (let index = 0; index < events.length; index += 1) {
     const event = events[index]!;
-    const sentencePosition = sentences.findIndex(item => item.index === event.sentenceIndex);
-    const sentence = sentences[sentencePosition]!;
+    const sentencePosition = sentencePositionByIndex.get(event.sentenceIndex);
+    if (sentencePosition === undefined) throw new RangeError("No se pudo localizar la oración del acontecimiento.");
     const previousSentence = sentencePosition > 0 ? sentences[sentencePosition - 1] : undefined;
     const nextSentence = sentencePosition + 1 < sentences.length ? sentences[sentencePosition + 1] : undefined;
-    const pronounItems = pronouns.candidates.filter(item => overlaps(item.contextEvidence, event.evidence));
-    const quoteItems = quotes.filter(item => overlaps(item.quoteEvidence, event.evidence));
-    const speakerItems = speakers.candidates.filter(item => item.sentenceIndex === event.sentenceIndex);
+    const pronounItems = (pronounsBySentence.get(event.sentenceIndex) ?? [])
+      .filter(item => overlaps(item.contextEvidence, event.evidence));
+    const quoteItems = (quotesBySentence.get(event.sentenceIndex) ?? [])
+      .filter(item => overlaps(item.quoteEvidence, event.evidence));
+    const speakerItems = speakersBySentence.get(event.sentenceIndex) ?? [];
     const temporalItems = (temporalByEvent.get(event.id) ?? []).sort((a, b) =>
       a.cueEvidence.start - b.cueEvidence.start || a.relationId.localeCompare(b.relationId)
     );
-    const causalItems = causal.candidates.filter(item =>
+    const causalItems = (causalBySentence.get(event.sentenceIndex) ?? []).filter(item =>
       overlaps(item.connectiveEvidence, event.evidence) ||
       (item.leftFragmentEvidence !== undefined && overlaps(item.leftFragmentEvidence, event.evidence)) ||
       (item.rightFragmentEvidence !== undefined && overlaps(item.rightFragmentEvidence, event.evidence))

@@ -54,3 +54,8 @@ La primera ejecución del workflow Área 3 (#47438607539) falló por una incompa
 ## Incidencia de fixture de prueba
 
 La primera suite posterior a la corrección tipada pasó Type-check, pero falló una prueba porque el segundo verbo del fixture (“arrived”) no estaba declarado en el lexicón propio de acciones inglesas. El fixture ahora usa “went”, que sí está configurado. La prueba continúa exigiendo dos eventos candidatos observables y mantiene separadas la secuencia de lectura y las relaciones temporales. La nueva ejecución queda pendiente.
+
+
+## Indexación de escala — 4 de diciembre de 2026
+
+Los candidatos de pronombre, cita y fragmento causal se indexan una sola vez por las oraciones fuente que intersectan; los hablantes se agrupan por índice de oración; entidades y relaciones temporales se indexan por ID de acontecimiento. La localización de spans usa búsqueda binaria en la lista ordenada de oraciones. Se rechazan spans narrativos solapados y candidatos de hablante cuya oración no coincide exactamente. La regresión añade un documento sintético con 300 eventos en orden fuente. La CI para este incremento está pendiente.

@@ -1,3 +1,12 @@
+## Incremento de escalabilidad — lectura contextual por acontecimiento (4 de diciembre de 2026)
+
+- Se añaden índices por oración para pronombres, citas, hablantes y fragmentos causales; índices por ID para eventos y menciones de entidad; posiciones de oración precomputadas. La asignación por intervalo usa búsqueda binaria.
+- Se añade regresión sintética de 300 acontecimientos y se valida que el orden de lectura conserve el encadenamiento anterior/siguiente.
+- Base validada antes de esta optimización: commit `2432a8ba11c2c115638ecdc5d09a13e2f15f5e7a`, Área 3 workflow #47438924458 success, 2.658/2.658 tests.
+- CI de la optimización actual: pendiente. No atribuirle todavía el resultado del commit base.
+
+---
+
 ## Corrección de fixture de prueba — 4 de diciembre de 2026
 
 - El workflow Área 3 del commit `e8467a0c85d2f789498a64e82902d0992851285c` pasó Type-check pero falló 1 prueba nueva: el fixture usaba `arrived`, no incluido en el lexicón de eventos inglés, así que no podía exigir un segundo candidato.

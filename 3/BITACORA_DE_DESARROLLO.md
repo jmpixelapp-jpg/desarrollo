@@ -1983,3 +1983,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Causa:** el fixture inglés usaba `arrived`, que no figura en el vocabulario original de acciones configurado para el detector; el segundo acontecimiento no se emitió y la prueba estaba exigiendo una detección no soportada por el catálogo.
 - **Corrección:** se reemplaza el verbo del fixture por `went`, que sí está en el lexicón propio existente. No se amplía artificialmente la cobertura ni se debilita la aserción de dos acontecimientos.
 - **Estado:** nueva suite pendiente en el commit correctivo.
+
+
+## 2026-12-04 — indexación de lectura contextual y regresión de escala
+
+- **Mejora:** se reemplazaron búsquedas globales repetidas por índices por oración y por ID de acontecimiento para pronombres, citas, hablantes, fragmentos causales, menciones y relaciones temporales.
+- **Complejidad:** asignación de evidencias a oraciones mediante búsqueda binaria sobre spans ordenados; consulta de los expedientes mediante mapas por oración/evento. Se conserva orden fuente estable y se rechazan spans de oración solapados.
+- **Regresión añadida:** documento sintético original con 300 acontecimientos y comprobación de orden/encadenamiento de lectura.
+- **Validación previa del diseño:** el commit `2432a8ba11c2c115638ecdc5d09a13e2f15f5e7a` pasó Área 3 CI #47438924458 con Type-check/build y 2.658/2.658 pruebas; esta optimización es un incremento nuevo y requiere su propia CI.
+- **Próximos pasos:** validar type-check/build/suite, comprobar las dos integraciones cross-area y registrar sus estados terminales; después continuar con párrafos/escenas y referencias de discurso indirecto.

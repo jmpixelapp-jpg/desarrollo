@@ -63,3 +63,16 @@ test("retains a complete document-level report for all 30 configured language ID
     assert.equal(report.readingContext.counts.events, report.readingContext.dossiers.length);
   }
 });
+
+
+test("builds large source-ordered event dossiers without losing neighboring context", () => {
+  const text = Array.from({ length: 300 }, () => "Mara went.").join(" ");
+  const report = understandMultilingualDocument(snapshot("en", text));
+  assert.equal(report.readingContext.dossiers.length, 300);
+  assert.equal(report.readingContext.dossiers[0].readingOrder, 1);
+  assert.equal(report.readingContext.dossiers[299].readingOrder, 300);
+  for (let index = 1; index < report.readingContext.dossiers.length; index += 1) {
+    assert.equal(report.readingContext.dossiers[index].previousReadingEventId,
+      report.readingContext.dossiers[index - 1].eventId);
+  }
+});

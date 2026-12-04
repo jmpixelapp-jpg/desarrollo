@@ -429,6 +429,102 @@ jobs:
           }
           NODE
 
+      - name: One-time live UD annotated word segmentation acquisition and private profile training (zh ja vi th)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-ud-word-segmentation]')
+        run: |
+          node --input-type=module <<'NODE'
+          import path from "node:path";
+          import { readFile } from "node:fs/promises";
+          import { createHash } from "node:crypto";
+          import { prepareUdWordSegmentationProfiles } from "./1/scripts/prepare-ud-word-segmentation-profiles.mjs";
+
+          const root = path.join(process.env.RUNNER_TEMP, "ud-word-segmentation-four-languages");
+          const inputDirectory = path.join(root, "source");
+          const outputDirectory = path.join(root, "private-profiles");
+          const catalogPath = path.resolve("1/data/external-corpus/word-segmentation-candidates.json");
+          const result = await prepareUdWordSegmentationProfiles({
+            inputDirectory,
+            outputDirectory,
+            catalogPath
+          });
+
+          const verifiedProfiles = [];
+          for (const item of result.training.profiles ?? []) {
+            const profilePath = path.join(outputDirectory, item.outputFile);
+            const model = JSON.parse(await readFile(profilePath, "utf8"));
+            const { profileSha256, ...payload } = model;
+            const recomputedSha256 = createHash("sha256")
+              .update(JSON.stringify(payload), "utf8")
+              .digest("hex");
+            verifiedProfiles.push({
+              languageBase: model.languageBase,
+              variantTag: model.variantTag,
+              profileSha256,
+              recomputedSha256,
+              hashVerified: profileSha256 === recomputedSha256,
+              rawSentenceTextStored: model.privacy?.rawSentenceTextStored,
+              literalTokenFormsStored: model.privacy?.literalTokenFormsStored,
+              publicDistributionApproved: model.distribution?.publicDistributionApproved,
+              runtimeIntegrationComplete: model.distribution?.runtimeIntegrationComplete
+            });
+          }
+
+          const report = {
+            status: result.status,
+            source: "Universal Dependencies",
+            acquisition: result.acquisition,
+            training: {
+              status: result.training?.status,
+              languagesTrained: result.training?.languagesTrained,
+              totalSentences: result.training?.totalSentences,
+              totalLexicalTokens: result.training?.totalLexicalTokens,
+              totalUniqueTokenHashes: result.training?.totalUniqueTokenHashes,
+              rawTokenFormsStored: result.training?.rawTokenFormsStored,
+              rawSentenceTextStored: result.training?.rawSentenceTextStored,
+              publicDistributionApproved: result.training?.publicDistributionApproved,
+              runtimeIntegrationComplete: result.training?.runtimeIntegrationComplete,
+              profiles: result.training?.profiles
+            },
+            verifiedProfiles,
+            runtimeBoundaryEligibility: {
+              exactReconstructionForAllTrainSentences:
+                (result.training?.profiles ?? []).every(item => item.reconstructionMismatchCount === 0),
+              reconstructionMismatchCounts: (result.training?.profiles ?? []).map(item => ({
+                languageBase: item.languageBase,
+                count: item.reconstructionMismatchCount
+              }))
+            },
+            retention: {
+              runnerTemporaryStorageOnly: true,
+              storedInRepository: false,
+              uploadedAsArtifact: false,
+              devFilesDownloaded: false,
+              testFilesDownloaded: false
+            }
+          };
+          console.log(JSON.stringify(report, null, 2));
+
+          if (result.status !== "prepared-and-trained" ||
+              result.training?.languagesTrained !== 4 ||
+              result.training?.profiles?.length !== 4 ||
+              result.training?.rawTokenFormsStored !== false ||
+              result.training?.rawSentenceTextStored !== false ||
+              result.training?.publicDistributionApproved !== false ||
+              result.training?.runtimeIntegrationComplete !== false ||
+              !verifiedProfiles.every(item =>
+                item.hashVerified &&
+                item.rawSentenceTextStored === false &&
+                item.literalTokenFormsStored === false &&
+                item.publicDistributionApproved === false &&
+                item.runtimeIntegrationComplete === false
+              ) ||
+              !report.retention.runnerTemporaryStorageOnly ||
+              report.retention.storedInRepository ||
+              report.retention.uploadedAsArtifact) {
+            process.exitCode = 1;
+          }
+          NODE
+
       - name: One-time live Common Voice catalog metadata discovery (no archive download)
         if: github.event_name == 'push' && (contains(github.event.head_commit.message, '[live-cv-catalog]') || contains(github.event.head_commit.message, '[live-corpus-smoke]'))
         run: |

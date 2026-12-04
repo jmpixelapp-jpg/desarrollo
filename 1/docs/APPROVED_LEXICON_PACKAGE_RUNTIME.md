@@ -81,6 +81,14 @@ El adaptador limita a 97 los tags/paquetes por documento, a 256 los assets por p
 
 **Importante:** el estado `loaded` sigue dependiendo de revisiones humanas y derechos válidos en el manifiesto y en cada fila. Los paquetes propios actuales cuyos recibos siguen `pending` no se activan; el adaptador los informa sin promoverlos. La carga aprobada tampoco equivale automáticamente a aceptación gold integral del idioma.
 
+## Validación observada — 4 de diciembre de 2026
+
+- Área 1 [workflow #47439629467](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439629467), commit `a6851a7`: build/type-check, **2.096/2.096 PASS**, benchmarks y guards **22/22 PASS**.
+- Matriz Node.js 26: Ubuntu, Windows y macOS **316/316 PASS** cada uno.
+- Integración transversal [workflow #47439817538](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439817538), commit `11d5247`: todos los pasos sustantivos finalizaron `success` —Área 1 **2.096/2.096**, Área 2 **1.235/1.235**, Área 3 **2.661/2.661**, auditoría QA 30/97 e integración real **23/23**—, pero el workflow global quedó `cancelled` por una actualización concurrente de `main`. No se etiqueta el workflow como aprobado.
+- Los ocho casos de este adaptador se ejecutan dentro de la suite completa de Área 1: carga exacta aprobada, documento mixto con variante sin paquete, estado pending, duplicados, tag no declarado, entrada manual, tag no catalogado y presupuesto agregado de bytes.
+- No se activaron los paquetes reales pendientes ni se incorporaron corpus de terceros. La suite de muestras originales mantiene revisiones nativas pendientes.
+
 ## Estados públicos
 
 | Estado | Significado | Acción del llamador |

@@ -1,28 +1,40 @@
-# Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 22:24 UTC (19:24 BRT)
+# Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 22:40 UTC (19:40 BRT)
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
 **Runtime documental:** `0.6.18` · **Segmentador:** `0.4.12` / schema `1.1.0` · **Adaptador canónico:** `0.2.7` / schema `1.1.0` · **Lote documental:** schema `1.2.0` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
 
-## RUNTIME-30 — adaptador de paquetes léxicos verificados 1.0.0 (2026-12-04)
+## RUNTIME-30 — adaptador de paquetes léxicos verificados 1.0.0 — VALIDADO (2026-12-04)
 
-**Implementación:** pendiente de CI. Esta entrada se actualizará con el commit y los conteos definitivos después de compilar y ejecutar las suites activadas.
+**Commits:** adaptador inicial `56f3ab8dd05bfed56b23fbf71057a0fbcc751d35`; corrección de exportaciones y narrowing TypeScript `b902c39f304a7a542235f16c972c9e2c65f75c1f`; fixture de variantes corregido `a6851a715b985a652a83e1ee23b76dc1dfd88228`. El `main` actual también conserva los cambios concurrentes de lectura contextual de Área 3.
 
-- Se añade `processLanguageDocumentWithApprovedLexiconPackages`, un adaptador asíncrono entre el cargador de paquetes léxicos verificados y el runtime documental.
-- El adaptador resuelve primero las variantes canónicas que aparecen realmente en los bloques, exige paquetes exactos y rechaza duplicados o paquetes de locales no declarados.
-- Solo incorpora `entries` cuando `loadApprovedLanguageLexiconFromPackage` devuelve `loaded`; los estados pending/unavailable/rejected quedan visibles en `lexiconCoverage.byVariant` y nunca entregan lemas al motor.
-- Los documentos mixtos pueden usar el léxico aprobado de los bloques cubiertos y mantener `partial` en los bloques sin paquete aprobado. No se fuerza fallback regional.
+### Cambios funcionales
+
+- Se añade `processLanguageDocumentWithApprovedLexiconPackages`, adaptador asíncrono entre el cargador verificado de paquetes léxicos y el runtime documental.
+- El preflight obtiene los tags canónicos que aparecen realmente en los bloques; solo admite un paquete por variante declarada y rechaza tags desconocidos, duplicados o no presentes.
+- Solo incorpora `entries` si `loadApprovedLanguageLexiconFromPackage` devuelve `loaded`. Los estados `pending/unavailable/rejected/not-supplied` se conservan en `lexiconCoverage.byVariant` y nunca entregan lemas al segmentador.
+- Los documentos mixtos pueden aplicar un paquete aprobado a una variante y mantener `partial` en los bloques sin léxico aprobado; no hay fallback silencioso entre variantes.
 - Límites: 97 variantes/paquetes, 256 assets por paquete, 32 MiB de bytes capturados por operación y 50.000 entradas combinadas. Carga secuencial para acotar memoria.
 - Archivos: `src/language-document-lexicon-package-runtime.ts`, `src/index.ts`, `tests/language-document-lexicon-package-runtime.test.mjs`, `docs/APPROVED_LEXICON_PACKAGE_RUNTIME.md`, `README.md`.
-- La operación hace un preflight para conocer los tags efectivos de los bloques; cuando carga léxicos aprobados vuelve a ejecutar el runtime para aplicar las entradas. Ese coste queda declarado y se medirá antes de optimizar.
-- No se añadieron lemas ni se modificaron manifiestos existentes; los paquetes pendientes continúan sin activarse.
+- La operación realiza preflight y una segunda pasada cuando hay entradas aprobadas que aplicar. La sobrecarga de esta doble pasada queda pendiente de medición con benchmarks multilingües específicos.
+- No se agregaron lemas ni se modificaron manifiestos reales; los paquetes existentes con revisión pendiente continúan sin activarse.
 
-### Próximos pasos de aceptación
+### Validación observada
 
-1. Ejecutar type-check/build y las pruebas del adaptador en CI.
-2. Medir la sobrecarga de la doble pasada con documentos multilingües medianos y grandes.
-3. Añadir pruebas con manifiestos reales de los 30 paquetes para confirmar que sus estados pending se conservan sin filtrar entradas.
-4. Cuando existan recibos humanos completos, probar la ruta de paquetes aprobados por cada variante exacta.
-5. Continuar morfología, sintaxis y aceptación nativa sin elevar el contador gold por cobertura técnica.
+- **Área 1:** workflow [#47439629467](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439629467), commit `a6851a715b985a652a83e1ee23b76dc1dfd88228`, `success`: type-check/build, suite completa **2.096/2.096 PASS**, benchmark de lector/agrupación PASS, guard de política reference-only **22/22 PASS**, auditoría de paquetes propios y verificación de muestras originales **30 idiomas / 90 muestras PASS**.
+- En esa suite pasaron los casos del adaptador: paquete aprobado, documento mixto con locale CJK sin paquete, paquete pendiente sin fuga de entradas, duplicados, variante no declarada, entradas manuales prohibidas, tag no catalogado y presupuesto de bytes.
+- **Node.js 26:** Ubuntu **316/316**, Windows **316/316** y macOS **316/316 PASS**, incluidos type-check/build, auditoría Unicode y conformidad multilingüe.
+- **Integración transversal:** workflow [#47439817538](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439817538), commit `11d52474fc9fca7277a5decbfaefaeca18b1f570`, quedó `cancelled` por concurrencia de cambios después de ejecutar los pasos sustantivos. Todos esos pasos terminaron `success`: build de Áreas 1/2/3; auditoría de 30 paquetes; verificación de muestras originales; ingestión de recursos propios en Área 2; análisis de borradores sintéticos de 30 idiomas; Área 1 **2.096/2.096**; Área 2 **1.235/1.235**; auditoría QA **30/97**; Área 3 **2.661/2.661**; contratos reales **23/23 PASS**. El workflow global cancelado no se presenta como `success`.
+- La integración específica Área 2–3 [#47439817511](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439817511) terminó `success`.
+- El workflow focalizado de regresiones y política [#47439353889](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439353889), commit `b902c39f304a7a542235f16c972c9e2c65f75c1f`, terminó `success`: regresiones sintéticas **151/151 PASS** y guards **22/22 PASS**.
+- Adquisición/entrenamiento externo [#47439629455](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439629455) quedó `skipped`; no se descargaron ni entrenaron corpus externos. La auditoría de muestras informó `allNativeReviewsPending: true` y `empiricalCorpusCount: 0`.
+
+### Límites y próximos pasos
+
+1. Medir la sobrecarga de la doble pasada con documentos mixtos pequeños, medianos y grandes; optimizar sin compartir evidencia entre revisiones ni variantes.
+2. Añadir una regresión que recorra los 30 manifiestos propios reales y compruebe que cada paquete pendiente permanece `pending`, sin filtrar entradas.
+3. Esperar dos revisiones humanas independientes y evidencia por variante antes de activar cualquier léxico real. Los recibos actuales no se modificaron.
+4. Mantener la segmentación zh/ja/th/vi como `unclassified/partial` cuando no exista paquete exacto aprobado.
+5. Continuar con morfología, sintaxis y detección calibrada con abstención. La aceptación gold sigue separada de la cobertura técnica; no se incrementa por estas pruebas.
 
 ## RUNTIME-30 0.6.18 — puerta estricta de cobertura de los 30 idiomas (2026-12-04)
 

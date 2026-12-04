@@ -70,3 +70,9 @@ test("does not split at punctuation before a straight quote closes",()=>{
  const report=segmentMultilingualSentenceUnits(snap("en",text));
  assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),['"First. Still quoted."','Next']);
 });
+
+test("does not split line breaks inside straight symmetric double quotes",()=>{
+ const text='He said "Wait.\nStay." Then left.';
+ const report=segmentMultilingualSentenceUnits(snap("en",text));
+ assert.deepEqual(report.units.map(unit=>unit.evidence.excerpt),['He said "Wait.\nStay." Then left']);
+});

@@ -127,7 +127,7 @@ La ruta de salida debe estar fuera de los directorios versionados. El proceso se
 
 Los resultados históricos de Tatoeba que mezclaron CC0 y CC BY no se reutilizan como corpus válido bajo esta política. En particular, el lote histórico de 115.414 registros no es una ejecución CC0 de pruebas: 49.617 registros estaban marcados CC BY 2.0 FR. Tampoco se vuelven a contar las ejecuciones temporales como datos presentes en el repositorio o en el equipo del propietario.
 
-Los datos Universal Dependencies adquiridos bajo CC BY-SA 4.0 quedan excluidos de esta campaña. Los ejecutores antiguos quedaron bloqueados temporalmente porque mezclaban licencias, no tenían aún los controles y la integración requeridos por esta política, o utilizaban fuentes CC BY-SA pendientes de revisión. **Ese bloqueo técnico no significa que el propietario haya prohibido el entrenamiento con corpus externos.** Deben reactivarse o sustituirse mediante adaptadores compatibles con `PROJECT_PERMISSIONS.md`, manteniendo CC0 y CC BY con atribución cuando corresponda; las fuentes CC BY-SA, NC, ND o desconocidas continúan bloqueadas hasta su revisión específica.
+Los datos Universal Dependencies adquiridos bajo CC BY-SA 4.0 quedan excluidos de esta campaña. Los ejecutores antiguos se bloquearon temporalmente mientras se formalizaba la autorización y se aclaraban las licencias. Tras registrar el permiso permanente en `PROJECT_PERMISSIONS.md`, se reactivaron las CLI de adquisición Tatoeba, preparación privada y entrenamiento estadístico con su auditoría de licencia, procedencia y atribución. El nuevo workflow `.github/workflows/area-1-authorized-corpus-training.yml` usa Tatoeba CC0 y CC BY 2.0 FR por defecto, o CC0 únicamente cuando se selecciona `cc0_only`. Common Voice permanece desactivado hasta conectar su paquete exacto con el adaptador autorizado; Universal Dependencies CC BY-SA, NC, ND y licencias desconocidas siguen bloqueadas hasta revisión específica.
 
 ## 9. Registro y cambios de política
 
@@ -146,3 +146,16 @@ Ningún desarrollador o agente puede ampliar las licencias admitidas editando so
 
 ---
 **Decisión del propietario — 2026-12-03/04 (precisión de alcance):** la autorización general para usar corpus lingüísticos externos en entrenamiento y desarrollo fue concedida el 2026-12-02 y está registrada de forma permanente en `PROJECT_PERMISSIONS.md`. La integración que esta página documenta sigue siendo únicamente CC0 para pruebas en memoria. No interpretar sus restricciones locales como prohibición global. El código fuente de terceros sigue fuera de la autorización.
+
+
+## 10. Reactivación controlada del entrenamiento Tatoeba — 2026-12-04
+
+La autorización permanente del propietario se materializa ahora en una ruta real de adquisición y entrenamiento con Tatoeba:
+
+- `scripts/acquire-tatoeba-corpus.mjs`: descarga texto por los 30 idiomas, solo con licencias registradas CC0 1.0 y CC BY 2.0 FR; los registros CC BY conservan colaborador, URL de origen y aviso de atribución.
+- `scripts/prepare-private-external-training-data.mjs`: mantiene corpus, auditoría, manifiesto y lectura verificada en almacenamiento privado fuera de Git.
+- `scripts/prepare-and-train-external-corpus-profiles.mjs`: ejecuta auditoría de calidad y entrena perfiles estadísticos de n-gramas de caracteres; **no es un LLM** ni equivale a comprensión semántica.
+- `1/ENTRENAR_30_IDIOMAS.bat`: ejecutor local Windows, con 1.000 registros máximos por idioma como primera campaña.
+- `.github/workflows/area-1-authorized-corpus-training.yml`: ejecución manual o activada por el marcador `[live-authorized-linguistic-training-30]`, con corpus y modelos solo en `RUNNER_TEMP`, sin subirlos como artefactos.
+
+La primera campaña usa CC0 y CC BY con atribución, porque ambas licencias están en la lista autorizada de Tatoeba y el lector/manifest conserva la procedencia. CC BY-SA no se incluye automáticamente. El informe debe distinguir registros adquiridos, registros aceptados por auditoría, registros usados para entrenamiento y cobertura realmente entrenada por idioma. Tener una muestra no significa que la lengua esté terminada.

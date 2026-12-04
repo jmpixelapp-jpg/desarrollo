@@ -141,11 +141,11 @@ test("las tres áreas y los agentes reciben la misma instrucción de referencia-
 });
 
 test("los ejecutores externos bloquean adquisición, importación y entrenamiento real", () => {
-  assert.match(tatoebaImporter, /allowedUses\.includes\("training"\)/u);
-  assert.match(tatoebaImporter, /BLOQUEADO POR PROJECT_PERMISSIONS\.md/u);
-  assert.match(commonVoiceImporter, /allowedUses\?\.includes\("training"\)/u);
-  assert.match(commonVoiceArchiveImporter, /allowedUses\?\.includes\("training"\)/u);
-  assert.match(commonVoiceDownloader, /allowedUses\?\.includes\("training"\)/u);
+  assert.match(tatoebaImporter, /assertExternalCorpusOperationDisabled\("acquire-tatoeba-corpus\.mjs"\)/u);
+  assert.match(tatoebaImporter, /assertExternalCorpusOperationDisabled\("acquire-tatoeba-corpus\.mjs"\)/u);
+  assert.match(commonVoiceImporter, /assertExternalCorpusOperationDisabled\("import-common-voice-transcripts\.mjs"\)/u);
+  assert.match(commonVoiceArchiveImporter, /assertExternalCorpusOperationDisabled\("import-common-voice-archives\.mjs"\)/u);
+  assert.match(commonVoiceDownloader, /assertExternalCorpusOperationDisabled\("download-and-import-common-voice"\)/u);
   assert.match(area2ExternalImporter, /DISABLED: the current owner permission allows lawful reference consultation/u);
   assert.match(trainingWorkflow, /if: false/u);
   assert.match(windowsLauncher, /OPERACION BLOQUEADA POR LA POLITICA VIGENTE/u);

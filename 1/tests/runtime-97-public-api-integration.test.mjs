@@ -61,9 +61,9 @@ function assertPublicRuntimeResult(row, granularity, result) {
   assert.equal(result.language.baseLanguage, row.baseLanguage ?? row.languageCode,
     label + ": idioma base conservado");
   assert.equal(result.language.runtimeProfile.profileId,
-    "language-runtime:" + (row.baseLanguage ?? row.languageCode) + ":1.3.0",
+    "language-runtime:" + (row.baseLanguage ?? row.languageCode) + ":1.3.1",
     label + ": perfil runtime identificable");
-  assert.equal(result.language.runtimeProfile.schemaVersion, "1.3.0",
+  assert.equal(result.language.runtimeProfile.schemaVersion, "1.3.1",
     label + ": versión de perfil");
   assert.equal(result.language.runtimeProfile.policyInheritance,
     tag === (row.baseLanguage ?? row.languageCode)

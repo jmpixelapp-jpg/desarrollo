@@ -11,14 +11,14 @@ import { DEFAULT_SOURCE_CORPUS_TARGET_CATALOG, loadArea2SourceCorpusTargetCatalo
 const SCRIPT_DIRECTORY = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_AREA1_ROOT = resolve(SCRIPT_DIRECTORY, "../../1");
 const DEFAULT_TARGET_CATALOG = DEFAULT_SOURCE_CORPUS_TARGET_CATALOG;
-const DEFAULT_WORKSPACE = resolve(SCRIPT_DIRECTORY, "../.private-source-intake");
+const DEFAULT_WORKSPACE = resolve(SCRIPT_DIRECTORY, "../.private-source-intake-v2");
 const LANGUAGE_CODES = Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
   "tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"
 ]);
 const FAMILIES = Object.freeze(["literary-corpus","dialogue-corpus"]);
 const WORKSPACE_ID = "motor-literario/original-source-intake-workspace";
-const WORKSPACE_VERSION = "0.1.0";
+const WORKSPACE_VERSION = "0.2.0";
 
 function isWithin(root,candidate) {
   const path=relative(root,candidate);
@@ -116,6 +116,15 @@ function createResourceTemplate(target,family) {
     sourceReference:null,
     createdAt:null,
     privacyStatus:null,
+    authorshipDeclaration:{
+      schemaVersion:"1.0.0",
+      classification:null,
+      humanAuthored:null,
+      aiAssistance:null,
+      creatorReference:null,
+      declarationReference:null,
+      declaredAt:null
+    },
     review:{
       status:"pending",
       reviewerReferences:[],
@@ -140,11 +149,12 @@ function createReadme() {
     "",
     "1. Un autor interno crea un documento original en el idioma y variante indicados; no se acepta traducción de obras ajenas ni texto de terceros.",
     "2. Edita resource.json copiando resource.template.json y completa bytes, SHA-256, escritura, dirección, creador, obra original, derechos, privacidad y revisión.",
-    "3. Añade una línea JSON por documento original a documents.jsonl, sin normalizar ni traducir el texto.",
-    "4. El documento declara sourceOrigin=original, recordKind=single-language y goldBaseLanguages=[idioma base].",
-    "5. Cada fila debe acreditar rightsBasis=author-owned, rightsStatus=approved, privacyStatus=approved y sus referencias internas.",
-    "6. Para cada tag/familia se exigen como mínimo tres documentos, tres fuentes, dos titulares internos, dos géneros y las particiones development, validation y test.",
-    "7. Una misma sourceId no puede cruzar particiones. No se permite duplicar el texto dentro del mismo tag.",
+    "3. Completa authorshipDeclaration con schemaVersion=1.0.0, classification=human-original, humanAuthored=true, aiAssistance=none, creatorReference coincidente con el recurso, declarationReference interno y declaredAt ISO-8601.",
+    "4. Añade una línea JSON por documento original a documents.jsonl, sin normalizar ni traducir el texto.",
+    "5. El documento declara sourceOrigin=original, recordKind=single-language y goldBaseLanguages=[idioma base].",
+    "6. Cada fila debe acreditar rightsBasis=author-owned, rightsStatus=approved, privacyStatus=approved y sus referencias internas.",
+    "7. Para cada tag/familia se exigen como mínimo tres documentos, tres fuentes, dos titulares internos, dos géneros y las particiones development, validation y test.",
+    "8. Una misma sourceId no puede cruzar particiones. No se permite duplicar el texto dentro del mismo tag.",
     "",
     "## Campos JSONL comunes",
     "",
@@ -156,12 +166,13 @@ function createReadme() {
     "",
     "## Revisión y firma",
     "",
+    "La declaración authorshipDeclaration es una afirmación del creador, no una autenticación: el preflight la registra como creator-declared-not-authenticated.",
     "resource.review inicia en pending. La aprobación exige dos revisores independientes y evidencia de revisión. Después, el creador y todos los revisores firman el payload Ed25519 con claves inscritas en el trust store privado del proyecto.",
     "La firma prueba posesión de una clave inscrita, no identidad civil ni competencia lingüística. No se crean claves ni firmas automáticas.",
     "",
     "## Auditoría previa",
     "",
-    "Desde la raíz del repositorio: npm --prefix 2 run audit:original-intake -- --project-id ID --workspace 2/.private-source-intake",
+    "Desde la raíz del repositorio: npm --prefix 2 run audit:original-intake -- --project-id ID --workspace 2/.private-source-intake-v2",
     "",
     "El preflight comprueba UTF-8, bytes, SHA-256, esquema, cobertura y extracción mecánica, pero nunca autentica revisiones ni admite recursos al producto.",
     "Área 2 puede preparar y auditar originales sin leer ni modificar Área 1. La aprobación y las firmas siguen siendo controles separados; no se crean autores, revisores, permisos ni firmas automáticamente.",
@@ -326,7 +337,7 @@ function helpText() {
     "Usa por defecto el catálogo propio de Área 2; crea 30 idiomas, 97 tags y 194 slots vacíos.",
     "No requiere Área 1. --area1-root se conserva como compatibilidad con workspaces anteriores.",
     "Nunca crea texto ni sobrescribe archivos.",
-    "Workspace por defecto: 2/.private-source-intake (ignorado por Git)."
+    "Workspace por defecto: 2/.private-source-intake-v2 (ignorado por Git). El workspace v1 se conserva sin sobrescribir."
   ].join("\n");
 }
 export async function main(argv=process.argv.slice(2)) {

@@ -9,7 +9,15 @@
 
 Guía operativa de DATA-30: [DATA-159 — referencias externas y desarrollo independiente](2/docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
 
-Esta regla **sustituye todas las autorizaciones anteriores más amplias** que pudieran interpretarse como permiso para copiar, adaptar, entrenar con, redistribuir o integrar directamente material de terceros. Cuando otros documentos o scripts contradigan esta política, prevalece este archivo.
+Esta regla general **sustituye todas las autorizaciones anteriores más amplias** que pudieran interpretarse como permiso para copiar, adaptar, entrenar con, redistribuir o integrar directamente material de terceros. La excepción específica DATA-162 prevalece únicamente para la descarga, preparación y uso privado de escritos en pruebas técnicas DATA-30 y validación posterior COMPRENSIÓN-30, si cada recurso cumple los controles de esa ficha. En cualquier otro caso, prevalece esta política general.
+
+## Excepción específica DATA-162 — corpus externo privado para pruebas (3 de diciembre de 2026)
+
+El propietario concedió una autorización posterior y específica para buscar, descargar, preparar y utilizar escritos de terceros de **dominio público verificable** o bajo **licencias que permitan las operaciones concretas**, exclusivamente en pruebas técnicas de adquisición/preparación de DATA-30 y en la validación posterior de COMPRENSIÓN-30 para los 30 idiomas objetivo. Esta excepción permite las copias privadas temporales estrictamente necesarias para esas pruebas, siempre que se comprueben los derechos de cada obra, edición, traducción y transcripción por separado y se conserven autoría, fuente, URL/revisión, licencia/atribución, jurisdicción, idioma/tag exacto y trazabilidad.
+
+El material se mantiene en workspace privado temporal, excluido de Git y de artefactos/logs públicos. No se incorpora al corpus propio, no se etiqueta como autoría humana/gold, no se publica ni redistribuye y no se utiliza para entrenamiento, ajuste, destilación, perfiles derivados, runtime/producto o finalidades diferentes. Si los derechos o la licencia de la operación concreta no son claros, el elemento queda bloqueado y no se descarga ni procesa. La ficha vinculante es [DATA-162](2/docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md).
+
+Esta excepción prevalece sobre la regla general reference-only **solo** para las operaciones privadas de prueba/validación descritas. Cualquier otro material externo, finalidad o modalidad de uso continúa sujeto a la prohibición general y requiere autorización específica independiente.
 
 ## 1. Material que se puede consultar como referencia
 

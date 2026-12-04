@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * Acquire only pinned Universal Dependencies TRAIN splits and build private,
@@ -538,6 +539,7 @@ export function usageText() {
 async function main() {
   try {
     const options = parseUdWordProfileOptions(process.argv.slice(2));
+    assertExternalCorpusOperationDisabled("prepare-ud-word-segmentation-profiles");
     const result = await prepareUdWordSegmentationProfiles(options);
     process.stdout.write(JSON.stringify(result, null, 2) + "\n");
     if (result.status !== "prepared-and-trained") process.exitCode = 1;

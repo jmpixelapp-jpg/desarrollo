@@ -77,7 +77,7 @@ El resultado queda en \`2/.private-training-corpus/wikimedia-wikisource/{dataset
 
 ## Contratos y límites de admisión
 
-- \`audit-cross-source-owned-overlap.mjs\` acepta esta fuente solo con licencia admitida, hash correcto, tag exacto, metadatos de página/revisión y revisión de derechos completa por obra.
+- `audit-cross-source-owned-overlap.mjs` admite esta fuente solo si el registro de fuentes la marca como aprobada con revisión por obra; valida licencia de transcripción, atribución, hash, tag exacto, IDs de página/revisión y revisión de derechos.
 - \`cc-by-sa-4.0\` exige atribución en el registro. Common Voice y Tatoeba mantienen su restricción independiente a CC0.
 - Una revisión registrada es una atestación del operador, no una verificación externa automática.
 - Los textos obtenidos son obras externas; nunca se reetiquetan como originales del proyecto, humanos internos ni gold.

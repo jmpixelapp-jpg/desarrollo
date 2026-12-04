@@ -10,7 +10,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "test": "npm run build && node --test --test-skip-pattern=\"(audit-cross-source-owned-overlap|audit-wikisource-records|data136-common-voice-locale-intake|external-training-corpus|external-training-coverage-audit|external-training-release-discovery|wikisource-training-corpus)\" tests/*.test.mjs",
+    "test": "npm run build && node scripts/run-project-tests.mjs",
     "ingest:own-data": "node scripts/ingest-own-language-data.mjs",
     "audit:assistant-corpus": "npm run build && node scripts/audit-assistant-generated-corpus.mjs",
     "audit:own-punctuation-drafts": "npm run build && node scripts/audit-own-punctuation-drafts.mjs",

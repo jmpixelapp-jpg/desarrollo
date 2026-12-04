@@ -36,8 +36,8 @@ test("attaches dialogue, perspective and retrospective context without promoting
  const report=synthesizeNarrativeEventInterpretation({
   work,
   dialogueBridge:{projectId:"synthesis-project",matches:[
-   {utteranceId:"u1",eventCandidateIds:["e1"],matchStatus:"unique-containing-event"},
-   {utteranceId:"u2",eventCandidateIds:["e1","e2"],matchStatus:"ambiguous-containing-events"}
+   {utteranceId:"u1",utteranceEvidence:evidence("chapter-1","Ana abrió la puerta."),speakerId:"ana",recipientId:"guard",timelineId:"main",eventKind:"question",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e1"],matchStatus:"unique-containing-event"},
+   {utteranceId:"u2",utteranceEvidence:evidence("chapter-1","Ana abrió la puerta."),speakerId:"guard",recipientId:"ana",timelineId:"main",eventKind:"answer",sourceStatus:"ambiguous",resolutionStatus:"not-confirmed",eventCandidateIds:["e1","e2"],matchStatus:"ambiguous-containing-events"}
   ]},
   perspectiveClaims:{projectId:"synthesis-project",groups:[
    {propositionId:"door",eventIds:["e1"],status:"same-context-polarity-conflict"}

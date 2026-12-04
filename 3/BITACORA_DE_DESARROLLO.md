@@ -1858,3 +1858,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Regresión:** nuevo `tests/narrative-project-character-knowledge-context.test.mjs` y ampliación de `tests/multilingual-project-understanding.test.mjs` para integración del orquestador. Casos de identidad incompatible, fuente no resuelta, ambigüedad y orden/revisión documental.
 - **Documentación:** ampliada `docs/USO_COMPRENSION_PROYECTO_COMPLETO.md`.
 - **CI:** pendiente para esta ronda.
+
+- **Ajuste de integración tras CI:** la primera ejecución confirmó type-check correcto, pero la prueba del orquestador detectó que el informe compuesto se calculaba y contabilizaba sin incluirse en el objeto de retorno. Se corrigió la proyección del campo `characterKnowledgeContext`; se vuelve a ejecutar CI sobre el commit corregido.

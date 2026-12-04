@@ -76,3 +76,8 @@ El registro y sus cautelas se detallan en [DATA-173](DATA_173_FOUR_MORE_PD_CC0_L
 ## DATA-174 — candidato noruego revisado
 
 Se añade al allowlist el texto completo noruego *Markens grøde*, primera edición de 1917 en dos partes. La bibliografía identifica la edición de Gyldendalske Boghandel, Kristiania/København; la nota upstream declara 31 capítulos completos y 181 NBSP. Derechos BR verificados por autor fallecido en 1952. Detalle en [DATA-174](DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md). La adquisición sigue pendiente.
+
+
+## DATA-175 — candidato sueco incorporado tras anclar la edición
+
+`Bannlyst` de Selma Lagerlöf se admite al allowlist privado como primera edición de 1918. Litteraturbanken identifica la edición Albert Bonniers, la declara libre de restricciones conocidas y licencia CC0 su propia e-text; la fuente upstream fija la presencia de dos líneas del imprint. DATA-163 verificará esas líneas contra el archivo antes de preparar el texto. La autora falleció en 1940; el plazo BR terminó en 2010. La ficha y las evidencias están en [DATA-175](DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md). La adquisición aún no se cuenta.

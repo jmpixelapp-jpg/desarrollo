@@ -69,6 +69,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
   readonly dialogueBridge?: NarrativeEventDialogueBridgeReport;
   readonly perspectiveClaims?: NarrativeClaimPerspectiveAuditReport;
   readonly retrospectiveReframing?: NarrativeRetrospectiveReframingReport;
+  readonly dialogueExchanges?: NarrativeProjectDialogueExchangeAuditReport;
 }): NarrativeEventInterpretationSynthesisReport {
   const work=input?.work;
   if(!work||work.version!=="0.1.0"||!Array.isArray(work.events)||!Array.isArray(work.temporalEdges)||

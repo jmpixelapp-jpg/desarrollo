@@ -48,14 +48,21 @@ Tatoeba diferencia las oraciones originales de las traducciones: la indicación 
 Referencias oficiales: https://tatoeba.org/en/terms_of_use, https://en.wiki.tatoeba.org/articles/show/using-the-tatoeba-corpus, https://api.tatoeba.org/ y el filtro API de oraciones originales (origin=original).
 Referencia CC0: https://creativecommons.org/publicdomain/zero/1.0/
 
-### Common Voice 27.0: fuente CC0 reconocida, pero no conectada a la vía activa
+### Common Voice Scripted Speech 27.0: importación privada CC0 activa
 
-El catálogo de Mozilla Data Collective identifica paquetes Common Voice 27.0 con licencia CC0-1.0 para idiomas concretos. Sin embargo, el importador histórico de Área 1 extrae transcripciones a disco y las etiqueta para entrenamiento; eso no cumple la autorización actual. Por esta razón, los puntos de entrada de importación individual, importación por lote y extracción de archivos Common Voice quedan retirados para adquisición real. Su lógica interna y los fixtures sintéticos siguen disponibles para pruebas unitarias; las opciones `--help` solo informan de la retirada.
+El propietario autoriza usar Common Voice para adquisición, entrenamiento y evaluación cuando la licencia del paquete exacto sea compatible. La versión Scripted Speech 27.0 fue anunciada como disponible en Mozilla Data Collective el 18 de septiembre de 2026; la documentación oficial indica que los datasets se descargan desde Data Collective y que las colecciones de idioma suelen publicarse bajo CC0. La documentación advierte que un dataset específico puede tener otra licencia, por lo que **no se debe asumir CC0 sin comprobar la ficha del paquete exacto**. En el catálogo local de Área 1 hay 27 paquetes exactos, con release 27.0, locale base y licencia CC0-1.0 verificados.
 
-**No se debe contar Common Voice como corpus adquirido por RUNTIME-30** hasta que exista un adaptador de pruebas separado que lea exclusivamente la licencia del paquete exacto, procese transcripciones solo en memoria, descarte audio e identificadores de hablante, no conserve el texto y reporte procedencia/hashes/métricas. La disponibilidad de un registro de catálogo CC0 no equivale a que sus archivos hayan sido descargados o probados.
+Los importadores de Área 1 están activos bajo el permiso general:
+- `scripts/import-common-voice-transcripts.mjs`: importa un train.tsv local y valida release, license, locale e ID oficial.
+- `scripts/import-common-voice-batch.mjs`: importa varios paquetes desde un manifiesto local verificado.
+- `scripts/extract-common-voice-train-from-archive.mjs`: extrae únicamente train.tsv del archivo local, omite los archivos de audio y los splits no train, e importa las transcripciones.
+- Los registros conservan proveedor, dataset ID/URL, release, locale, nombre y SHA-256 del archivo, licencia CC0-1.0 y hash del texto; no conservan identificadores de hablantes, rutas de clips, audio ni metadatos demográficos.
 
-Fuente oficial de distribución y licencia: https://mozilladatacollective.com/datasets?q=Common+Voice
-Documentación de Common Voice: https://common-voice.github.io/common-voice-docs/en/datasets/
+El texto de entrenamiento se guarda en el área privada excluida de Git, no se sube como artefacto ni se redistribuye. La interfaz oficial puede exigir iniciar sesión o solicitar acceso a paquetes; el operador debe descargar cada paquete directamente de Data Collective y comprobar que su ficha indique CC0-1.0 antes de importarlo. El ejecutor no elimina la restricción de no reidentificar hablantes ni la prohibición de rehost/reshare.
+
+**Cobertura relevante:** el catálogo local cubre los 10 idiomas que no obtuvieron muestras en la primera consulta Tatoeba CC0 (ko, ur, tr, fa, id, vi, el, ro, th y ta). La existencia de un paquete no prueba que haya sido descargado o importado; la cobertura solo se cuenta después de que el importador genere un recibo válido y el auditor/lector confirme sus registros.
+
+Fuentes oficiales: [anuncio de Common Voice 27.0 (18-09-2026)](https://discourse.mozilla.org/t/common-voice-scripted-speech-v27-0-and-spontaneous-speech-v5-0-released/149490), [documentación de datasets](https://common-voice.github.io/common-voice-docs/en/datasets/), [derechos y licencia CC0](https://common-voice.github.io/common-voice-docs/en/datasets/data-rights/) y [Mozilla Data Collective](https://mozilladatacollective.com/datasets?q=Common+Voice).
 
 ## 4. Separación obligatoria de usos de este adaptador
 

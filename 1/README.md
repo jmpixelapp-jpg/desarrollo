@@ -2,7 +2,7 @@
 
 > **Política vigente de material externo:** consultar textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos, recursos derivados y perfiles de terceros únicamente como referencia lícita para desarrollar componentes propios e independientes. No descargar/importar corpus protegidos para entrenamiento, no ajustar modelos con ellos y no copiar ni integrar material externo en el producto. Ver [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y la [política de Área 1](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md).
 
-> **Pipelines antiguos:** Tatoeba/Common Voice de adquisición persistente y entrenamiento quedan archivados/bloqueados bajo la política actual. El código y sus pruebas se conservan como historial; el catálogo Common Voice no equivale a material autorizado para importar. El adaptador CC0 en memoria conserva su alcance limitado de prueba.
+> **Pipelines antiguos:** Tatoeba/Common Voice de adquisición persistente y entrenamiento quedan archivados/bloqueados bajo la política actual. El código y sus pruebas se conservan como historial; el catálogo Common Voice no equivale a material autorizado para importar. El antiguo adaptador CC0 en memoria también está bloqueado; las pruebas usan fixtures propios/sintéticos y no descargan ni importan textos externos.
 
 El punto de entrada público `processLanguageDocument` está en la versión **0.6.9**; el segmentador de palabras es **0.4.7** y usa **Unicode Full Case Folding 18.0.0** propio después de normalización canónica NFC. Los perfiles estadísticos UD de cinco variantes ya se reentrenaron con el mismo Full Case Folding (esquema 1.1.0), y su ejecución live verificó los cinco hashes. El texto original, su grafía y sus offsets UTF-16 se conservan.
 

@@ -320,3 +320,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Español es: *Tomóchic* (1893), edición de 1911, transcripción CC0. Recibidos 398.336 bytes / 387.660 puntos de código; hash y derechos verificados; observados 250.000/387.660; 1 parcial, 1 omisión, 28 advertencias y languageFit=mixed. Conteos en el tramo: 197.342 latinos, 6 árabes, 1 hebreo y 52.651 comunes. OCR ruidoso; no gold, no nativo, no es-MX acreditado.
 - Ambos textos solo existieron en staging privado temporal y se eliminaron; no hay contenido fuente en Git.
 - Límite nuevo registrado: procesar libros mayores que 250.000 puntos por segmentos sin perder offsets ni continuidad; las dos pruebas no cambian G-DATA-30/G-EXTRACT-30 (siguen 0/30) ni desbloquean COMPRENSIÓN-30.
+
+
+## DATA-169 — auditoría de libros largos por segmentos
+- CI de adquisición y regresión: [47307579219](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47307579219) SUCCESS.
+- El auditor divide textos mayores a 250.000 puntos en límites grapheme-safe con Intl.Segmenter y reconcilia conteos como un documento único.
+- Tomóchic: texto completo 387.660 puntos/unidades, 2 tramos, 1 frontera, 1 documento completo técnico, 0 parciales, 0 omisiones; 54 advertencias; languageFit=mixed.
+- Conteos de escritura: latino 305.652, árabe 7, hebreo 3, tailandés 1, comunes 81.997. Fuente OCR ruidosa, no gold ni revisión nativa.
+- Muestra base es; no acredita es-MX ni modifica G-DATA-30/G-EXTRACT-30; COMPRENSIÓN-30 sigue bloqueada. Staging temporal eliminado.

@@ -6,6 +6,7 @@ import type { NarrativeRetrospectiveReframingReport } from "./narrative-retrospe
 import type { NarrativeProjectDialogueExchangeAuditReport } from "./narrative-project-dialogue-exchange-audit.js";
 import type { NarrativeProjectCharacterKnowledgeContextReport } from "./narrative-project-character-knowledge-context.js";
 import type { NarrativeReferenceChainContextReport } from "./narrative-reference-chain-context.js";
+import type { NarrativeCharacterArcSynthesisReport } from "./narrative-character-arc-synthesis.js";
 
 export const NARRATIVE_EVENT_INTERPRETATION_SYNTHESIS_VERSION = "0.1.0" as const;
 export interface NarrativeEventInterpretationDossier {
@@ -36,6 +37,18 @@ export interface NarrativeEventInterpretationDossier {
     sequenceStatus: "ordered" | "order-tie";
     sourceEventId?: string;
     sourceRelation?: "transmitted" | "corroborated" | "contradicted" | "unknown";
+  }>[];
+  readonly characterArcEntries: readonly Readonly<{
+    annotationId: string;
+    characterId: string;
+    kind: "state-change" | "decision" | "consequence";
+    chronologyOrder: number;
+    timelineId: string;
+    status: "supported" | "ambiguous";
+    relationStatus: "linked" | "ambiguous" | "unlinked";
+    relatedAnnotationIds: readonly string[];
+    description?: string;
+    evidence: NarrativeCharacterArcSynthesisReport["dossiers"][number]["entries"][number]["evidence"];
   }>[];
   readonly referenceChainFindings: readonly Readonly<{
     findingId: string;
@@ -94,6 +107,10 @@ export interface NarrativeEventInterpretationSynthesisReport {
     eventsWithReferenceChainContext: number;
     eventsWithAmbiguousReferenceChainClaims: number;
     eventsWithIdentityConflictReferenceChains: number;
+    eventsWithCharacterArcEntries: number;
+    eventsWithCharacterDecisions: number;
+    eventsWithCharacterConsequences: number;
+    eventsWithAmbiguousCharacterArcEntries: number;
     eventsWithKnowledgeObservations: number;
     eventsWithAmbiguousKnowledgeObservations: number;
     eventsWithTiedKnowledgeObservations: number;
@@ -114,6 +131,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
   readonly dialogueExchanges?: NarrativeProjectDialogueExchangeAuditReport;
   readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeContextReport;
   readonly referenceChainContext?: NarrativeReferenceChainContextReport;
+  readonly characterArcs?: NarrativeCharacterArcSynthesisReport;
 }): NarrativeEventInterpretationSynthesisReport {
   const work=input?.work;
   if(!work||work.version!=="0.1.0"||!Array.isArray(work.events)||!Array.isArray(work.temporalEdges)||
@@ -121,7 +139,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
     throw new TypeError("Se requiere un contexto de obra narrativo válido.");
   }
   const projectId=work.projectId;
-  const optional=[input.crossDocumentCausalLinks,input.dialogueBridge,input.perspectiveClaims,input.retrospectiveReframing,input.dialogueExchanges,input.characterKnowledgeContext,input.referenceChainContext].filter(Boolean) as Array<{projectId:string}>;
+  const optional=[input.crossDocumentCausalLinks,input.dialogueBridge,input.perspectiveClaims,input.retrospectiveReframing,input.dialogueExchanges,input.characterKnowledgeContext,input.referenceChainContext,input.characterArcs].filter(Boolean) as Array<{projectId:string}>;
   if(optional.some(report=>report.projectId!==projectId)) throw new RangeError("Los informes de síntesis deben pertenecer al mismo proyecto.");
   const eventIds=new Set(work.events.map(event=>event.eventId));
   if(eventIds.size!==work.events.length) throw new RangeError("El contexto de obra contiene eventId duplicados.");
@@ -150,6 +168,23 @@ export function synthesizeNarrativeEventInterpretation(input: {
       ];
     });
     const revisions=(input.retrospectiveReframing?.findings??[]).filter(finding=>finding.targetEventId===event.eventId);
+    const characterArcEntries=(input.characterArcs?.dossiers??[]).flatMap(character=>character.entries
+      .filter(entry=>entry.eventId===event.eventId)
+      .filter(entry=>{
+        const evidence=entry.evidence;
+        const relativeStart=evidence.start-event.evidence.start;
+        const relativeEnd=evidence.end-event.evidence.start;
+        return evidence.projectId===projectId&&evidence.documentId===event.evidence.documentId&&
+          evidence.revision===event.evidence.revision&&relativeStart>=0&&relativeEnd<=event.evidence.excerpt.length&&
+          event.evidence.excerpt.slice(relativeStart,relativeEnd)===evidence.excerpt;
+      })
+      .map(entry=>Object.freeze({
+        annotationId:entry.annotationId,characterId:character.characterId,kind:entry.kind,
+        chronologyOrder:entry.chronologyOrder,timelineId:entry.timelineId,status:entry.status,
+        relationStatus:entry.relationStatus,relatedAnnotationIds:Object.freeze([...entry.relatedAnnotationIds]),
+        ...(entry.description!==undefined?{description:entry.description}:{}),evidence:entry.evidence
+      })))
+      .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.characterId.localeCompare(b.characterId)||a.annotationId.localeCompare(b.annotationId));
     const referenceChainFindings=(input.referenceChainContext?.items??[]).flatMap(context=>context.linkedIndirectClaims.flatMap(claim=>{
       const contains=(evidence:{projectId:string;documentId:string;revision:number;start:number;end:number})=>
         evidence.projectId===projectId&&evidence.documentId===event.evidence.documentId&&
@@ -198,6 +233,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       characterImpacts:Object.freeze(impacts.sort()),
       knowledgeObservations:Object.freeze(knowledgeObservations),
       referenceChainFindings:Object.freeze(referenceChainFindings),
+      characterArcEntries:Object.freeze(characterArcEntries),
       dialogueUtterances:Object.freeze(dialogue.filter(match=>match.matchStatus==="unique-containing-event").map(match=>match.utteranceId).sort()),
       dialogueExchangeFindings:Object.freeze(exchanges.map(exchange=>Object.freeze(exchange)).sort((a,b)=>a.answerUtteranceId.localeCompare(b.answerUtteranceId)||a.roleInExchange.localeCompare(b.roleInExchange))),
       dialogueTurns:Object.freeze(dialogue.map(match=>Object.freeze({
@@ -226,6 +262,10 @@ export function synthesizeNarrativeEventInterpretation(input: {
       eventsWithReferenceChainContext:count(d=>d.referenceChainFindings.length>0),
       eventsWithAmbiguousReferenceChainClaims:count(d=>d.referenceChainFindings.some(entry=>entry.annotationStatus==="ambiguous")),
       eventsWithIdentityConflictReferenceChains:count(d=>d.referenceChainFindings.some(entry=>entry.chainContextStatus==="identity-conflict-context"||entry.matchedContinuityStatus==="identity-conflict"||entry.relatedEndpoint.continuityStatus==="identity-conflict")),
+      eventsWithCharacterArcEntries:count(d=>d.characterArcEntries.length>0),
+      eventsWithCharacterDecisions:count(d=>d.characterArcEntries.some(entry=>entry.kind==="decision")),
+      eventsWithCharacterConsequences:count(d=>d.characterArcEntries.some(entry=>entry.kind==="consequence")),
+      eventsWithAmbiguousCharacterArcEntries:count(d=>d.characterArcEntries.some(entry=>entry.status==="ambiguous"||entry.relationStatus==="ambiguous"||entry.relationStatus==="unlinked")),
       eventsWithKnowledgeObservations:count(d=>d.knowledgeObservations.length>0),
       eventsWithAmbiguousKnowledgeObservations:count(d=>d.knowledgeObservations.some(entry=>entry.sourceStatus==="ambiguous")),
       eventsWithTiedKnowledgeObservations:count(d=>d.knowledgeObservations.some(entry=>entry.sequenceStatus==="order-tie")),
@@ -240,6 +280,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       "Los enlaces explícitos pregunta-respuesta se proyectan a cada acontecimiento solo cuando la evidencia de ese extremo queda contenida en su span; la validez estructural no acredita pertinencia semántica de la respuesta.",
       "Las observaciones de conocimiento y memoria se proyectan solo cuando su evidencia queda contenida en el span del acontecimiento y coincide documento/revisión; el vínculo no implica causalidad ni atribuye por sí solo un estado mental.",
       "Las cadenas de referencia indirecta se proyectan solo si la evidencia del extremo coincidente queda contenida en el acontecimiento con proyecto, documento y revisión exactos; se conservan candidatos, estado ambiguo y conflictos de identidad sin resolver correferencia ni causalidad.",
+      "Las decisiones, cambios de estado y consecuencias de arcos de personaje se proyectan solo con evento, personaje y evidencia ya anotados; no se infieren motivos, causalidad ni evolución psicológica a partir de la secuencia.",
       "sourceEventId se conserva como procedencia declarada, no como vínculo causal; las observaciones ambiguas o con empate de orden activan revisión.",
       "Los conflictos de afirmaciones y las relecturas retrospectivas permanecen sujetos a revisión humana.",
       "La síntesis no decide verdad, intención, fiabilidad narrativa ni comprensión efectiva del lector o personaje."

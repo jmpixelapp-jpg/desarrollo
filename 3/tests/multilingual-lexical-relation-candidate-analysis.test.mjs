@@ -110,7 +110,7 @@ test("detects gradable and converse relations in each target language with both 
         for (const evidence of expression.sentenceContexts) assertEvidence(row.sentence, evidence, row.entryId);
       }
       assert.equal(report.humanReviewQueue.length, 1);
-      assert.equal(report.humanReviewQueue[0].phenomenon, candidate.relation);
+      assert.equal(report.humanReviewQueue[0].relation, candidate.relation);
     }
   }
 });

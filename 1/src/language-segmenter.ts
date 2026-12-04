@@ -8,6 +8,7 @@ import { auditGraphemeBoundaries } from "./unicode-grapheme-audit.js";
 import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
 import { foldUnicodeCase } from "./unicode-case-fold.js";
 import { isUnicodeDecimalDigitSequence } from "./unicode-decimal-digit.js";
+import { isUnicodeCurrencySymbolSequence, isUnicodeLetterMarkCluster, isUnicodeLetterMarkCodePoint, isUnicodeLetterMarkSequence, isUnicodePunctuationSequence, isUnicodeSymbolSequence, isUnicodeWhiteSpaceSequence, isUnicodeClosingPunctuationCodePoint } from "./unicode-text-properties.js";
 import type { LanguageLexiconJsonlEntry } from "./language-lexicon-jsonl.js";
 import {
   analyzeLanguagePunctuation,
@@ -18,7 +19,7 @@ import {
 } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.10" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.11" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -150,8 +151,7 @@ const APPROVED_LEXICON_AUTHORS = new Set([
   "project-original-human-authored",
   "project-commissioned-human-authored"
 ]);
-const APPROVED_LEXICON_LEMMA = /^[\p{Letter}\p{Mark}]+(?:[-'’ʼ\u200c\u2010-\u2015][\p{Letter}\p{Mark}]+)*$/u;
-const APPROVED_VIETNAMESE_LEXICON_PHRASE = /^[\p{Letter}\p{Mark}]+(?: [\p{Letter}\p{Mark}]+)+$/u;
+const APPROVED_LEXICON_CONNECTORS = new Set(["-", "'", "’", "ʼ", "\u200c", "\u2010", "\u2011", "\u2012", "\u2013", "\u2014", "\u2015"]);
 const APPROVED_LEXICON_WORD_BASES = new Set(LANGUAGE_CATALOG.map(entry => entry.tag));
 const APPROVED_LEXICON_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u;
 
@@ -160,9 +160,33 @@ function validLexiconLabel(value: unknown, maximum: number): value is string {
     value.trim() === value && invalidUtf16(value) === null &&
     !/[\u0000-\u001f\u007f]/u.test(value);
 }
+function consumeApprovedLetterMarkRun(value: string, start: number): number {
+  let cursor = start;
+  while (cursor < value.length) {
+    const point = value.codePointAt(cursor);
+    if (point === undefined || !isUnicodeLetterMarkCodePoint(point)) break;
+    cursor += point > 0xffff ? 2 : 1;
+  }
+  return cursor;
+}
 function isApprovedLexiconLemma(value: string, baseLanguage: unknown): boolean {
-  return APPROVED_LEXICON_LEMMA.test(value) ||
-    (baseLanguage === "vi" && APPROVED_VIETNAMESE_LEXICON_PHRASE.test(value));
+  if (baseLanguage === "vi" && value.includes(" ")) {
+    const parts = value.split(" ");
+    return parts.length >= 2 && parts.every(isUnicodeLetterMarkSequence);
+  }
+  let cursor = consumeApprovedLetterMarkRun(value, 0);
+  if (cursor === 0) return false;
+  while (cursor < value.length) {
+    const point = value.codePointAt(cursor);
+    if (point === undefined) return false;
+    const connector = String.fromCodePoint(point);
+    if (!APPROVED_LEXICON_CONNECTORS.has(connector)) return false;
+    cursor += connector.length;
+    const next = consumeApprovedLetterMarkRun(value, cursor);
+    if (next === cursor) return false;
+    cursor = next;
+  }
+  return true;
 }
 
 /**
@@ -432,11 +456,8 @@ interface LocalSegmentCandidate {
 }
 
 type GraphemeClass = "letter" | "number" | "whitespace" | "punctuation" | "symbol" | "other";
-const LETTER_OR_MARK = /^[\p{Letter}\p{Mark}]+\u200c?$/u;
+// Text categories are pinned to project Unicode 18.0.0 property tables.
 // Numeric tokens accept Unicode Nd only; Nl/No stay visible but unclassified.
-const WHITESPACE_ONLY = /^\p{White_Space}+$/u;
-const PUNCTUATION_ONLY = /^\p{Punctuation}+$/u;
-const SYMBOL_ONLY = /^\p{Symbol}+$/u;
 const WORD_CONNECTORS = new Set(["'", "’", "ʼ", "-", "‐", "‑", "\u200c"]);
 const HEBREW_ABBREVIATION_MARKS = new Set(["׳", "״"]);
 const HEBREW_ABBREVIATION_FORMS = new Set(
@@ -446,11 +467,11 @@ const HEBREW_ABBREVIATION_FORMS = new Set(
 const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th", "vi"]);
 
 function graphemeClass(value: string): GraphemeClass {
-  if (WHITESPACE_ONLY.test(value)) return "whitespace";
+  if (isUnicodeWhiteSpaceSequence(value)) return "whitespace";
   if (isUnicodeDecimalDigitSequence(value)) return "number";
-  if (LETTER_OR_MARK.test(value)) return "letter";
-  if (PUNCTUATION_ONLY.test(value)) return "punctuation";
-  if (SYMBOL_ONLY.test(value)) return "symbol";
+  if (isUnicodeLetterMarkCluster(value)) return "letter";
+  if (isUnicodePunctuationSequence(value)) return "punctuation";
+  if (isUnicodeSymbolSequence(value)) return "symbol";
   return "other";
 }
 
@@ -494,12 +515,11 @@ function isNumericConnectorBetween(
     graphemeClass(clusters[index + 1] ?? "") === "number";
 }
 
-const CURRENCY_SYMBOL_ONLY = /^\p{Sc}+$/u;
 const NUMERIC_SIGN_PREFIXES = new Set(["+", "-", "−", "＋", "－"]);
 const NUMERIC_PERCENT_SUFFIXES = new Set(["%", "٪", "‰", "؉"]);
 const CURRENCY_SPACING_SEPARATORS = new Set([" ", " ", " "]);
 function isNumericSuffix(cluster: string): boolean {
-  return NUMERIC_PERCENT_SUFFIXES.has(cluster) || CURRENCY_SYMBOL_ONLY.test(cluster);
+  return NUMERIC_PERCENT_SUFFIXES.has(cluster) || isUnicodeCurrencySymbolSequence(cluster);
 }
 
 
@@ -531,7 +551,7 @@ function findNumericTokenStart(
       cursor++;
       continue;
     }
-    if (CURRENCY_SYMBOL_ONLY.test(cluster) && !hasCurrency) {
+    if (isUnicodeCurrencySymbolSequence(cluster) && !hasCurrency) {
       hasCurrency = true;
       cursor++;
       continue;
@@ -890,7 +910,7 @@ function projectSentenceCandidates(input: {
     // attached to the terminal. A quote after whitespace opens the next sentence.
     while (end < input.text.length) {
       const next = codePointAtOffset(input.text, end);
-      if (/[\p{Pe}\p{Pf}]/u.test(next) || SENTENCE_BOUNDARY_QUOTE_CLOSERS.includes(next)) {
+      if (isUnicodeClosingPunctuationCodePoint(next.codePointAt(0) ?? -1) || SENTENCE_BOUNDARY_QUOTE_CLOSERS.includes(next)) {
         end += next.length;
         continue;
       }
@@ -898,7 +918,7 @@ function projectSentenceCandidates(input: {
     }
     while (end < input.text.length) {
       const next = codePointAtOffset(input.text, end);
-      if (/^\p{White_Space}$/u.test(next)) {
+      if (isUnicodeWhiteSpaceSequence(next)) {
         end += next.length;
         continue;
       }

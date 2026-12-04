@@ -71,7 +71,7 @@ test("sin léxico aprobado, zh/ja/th conservan secuencias como other y devuelven
         granularity: "word"
       }));
       assert.equal(result.engineVersion, LANGUAGE_SEGMENTATION_ENGINE_VERSION);
-      assert.equal(result.engineVersion, "0.4.10");
+      assert.equal(result.engineVersion, "0.4.11");
       assert.equal(result.status, "partial", sample.languageTag + ": no lexical boundaries guessed");
       assert.equal(result.segmenter, "project-owned", sample.languageTag + ": host segmenter not used");
       assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")),
@@ -848,7 +848,7 @@ test("sin léxico aprobado, vietnamita conserva sílabas como other y devuelve p
     const text = "Tôi là sinh viên.";
     const result = segmentLanguageText(base({ text, languageTag: "vi-VN" }));
     assert.equal(result.status, "partial");
-    assert.equal(result.engineVersion, "0.4.10");
+    assert.equal(result.engineVersion, "0.4.11");
     assert.equal(result.segmenter, "project-owned");
     assert.equal(result.segments.some(piece => piece.kind === "word"), false);
     assert.ok(result.segments.some(piece => piece.kind === "other"));
@@ -1170,4 +1170,12 @@ test("RUNTIME-30 mantiene dígitos numéricos suplementarios en un único token 
   for(const piece of result.segments) {
     assert.equal(piece.text,text.slice(piece.startUtf16-startUtf16,piece.endUtf16-startUtf16));
   }
+});
+
+
+test("RUNTIME-30 conserva Nl y No fuera de los tokens decimales",()=>{
+ const text="Ⅳ.Ⅴ ²,³ ١٢٣ 1,234.56";const result=segmentLanguageText(base({text,languageTag:"en"}));
+ assert.equal(result.status,"complete");assert.equal(result.segments.map(s=>s.text).join(""),text);
+ assert.deepEqual(result.segments.filter(s=>s.kind==="number").map(s=>s.text),["١٢٣","1,234.56"]);
+ assert.ok(result.segments.some(s=>s.text.includes("Ⅳ")));assert.ok(result.segments.some(s=>s.text.includes("²")));
 });

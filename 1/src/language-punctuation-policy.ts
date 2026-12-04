@@ -1,4 +1,6 @@
 import { foldUnicodeCase } from "./unicode-case-fold.js";
+import { isUnicodeDecimalDigitCodePoint } from "./unicode-decimal-digit.js";
+import { containsUnicodeMark, isUnicodeLetterMarkNumberCodePoint, isUnicodePunctuationCodePoint, isUnicodeWhiteSpaceCodePoint } from "./unicode-text-properties.js";
 /**
  * First-party, locale-scoped punctuation signals for the 30 project languages.
  *
@@ -8,7 +10,7 @@ import { foldUnicodeCase } from "./unicode-case-fold.js";
 import { resolveLanguageTag } from "./language-catalog.js";
 
 export const LANGUAGE_PUNCTUATION_ANALYSIS_SCHEMA_VERSION = "1.1.0" as const;
-export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.7" as const;
+export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.8" as const;
 export const MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS = 1024 * 1024;
 export const MAX_LANGUAGE_PUNCTUATION_SIGNALS = 50_000;
 
@@ -328,7 +330,6 @@ for (const item of LANGUAGE_PUNCTUATION_VARIANT_POLICIES) {
   }
   POLICY_BY_VARIANT.set(resolution.canonicalTag, item);
 }
-const PUNCTUATION = /\p{Punctuation}/u;
 const ABBREVIATION_PUNCTUATION_BY_BASE = new Map<string, ReadonlySet<string>>(
   Object.entries(ABBREVIATIONS_BY_BASE).map(([baseLanguage, abbreviations]) => {
     // Include the optional trailing ASCII period; only inspect punctuation that
@@ -336,7 +337,7 @@ const ABBREVIATION_PUNCTUATION_BY_BASE = new Map<string, ReadonlySet<string>>(
     const markers = new Set<string>(["."]);
     for (const abbreviation of abbreviations) {
       for (const character of abbreviation) {
-        if (PUNCTUATION.test(character)) markers.add(character);
+        if (isUnicodePunctuationCodePoint(character.codePointAt(0) ?? -1)) markers.add(character);
       }
     }
     return [baseLanguage, markers] as const;
@@ -389,7 +390,7 @@ function firstIllFormedUtf16(text: string): number | null {
   return null;
 }
 function isAbbreviationWordCodePoint(char: string): boolean {
-  return /^[\p{Letter}\p{Mark}\p{Number}]$/u.test(char);
+  return char.length > 0 && isUnicodeLetterMarkNumberCodePoint(char.codePointAt(0) ?? -1);
 }
 function hasAbbreviationBoundaryBefore(text: string, start: number): boolean {
   if (start === 0) return true;
@@ -426,7 +427,8 @@ function isBetweenNumbers(text: string, offset: number): boolean {
   const beforeStart = previousCodePointStart(text, offset);
   const before = text.slice(beforeStart, offset);
   const after = codePointAt(text, offset + 1);
-  return /^\p{Number}$/u.test(before) && /^\p{Number}$/u.test(after);
+  return isUnicodeDecimalDigitCodePoint(before.codePointAt(0) ?? -1) &&
+    isUnicodeDecimalDigitCodePoint(after.codePointAt(0) ?? -1);
 }
 function isDecimalPoint(text: string, offset: number, selected: LanguagePunctuationPolicy): boolean {
   const char = codePointAt(text, offset);
@@ -437,7 +439,6 @@ function isGroupingSeparator(text: string, offset: number, selected: LanguagePun
   return selected.groupingSeparators.includes(char) && isBetweenNumbers(text, offset);
 }
 const MAX_ABBREVIATION_CANONICAL_SCAN_UTF16 = 64;
-const CANONICAL_COMBINING_MARK = /\p{Mark}/u;
 
 function canonicalAbbreviationForm(value: string): string {
   return foldUnicodeCase(value);
@@ -497,7 +498,7 @@ function abbreviationAt(text: string, offset: number, selected: LanguagePunctuat
   if (selected.abbreviations.length === 0) return null;
   const fallbackStart = Math.max(0, offset - MAX_ABBREVIATION_CANONICAL_SCAN_UTF16);
   const fallbackEnd = Math.min(text.length, offset + 1 + MAX_ABBREVIATION_CANONICAL_SCAN_UTF16);
-  const canonicalFallbackPossible = CANONICAL_COMBINING_MARK.test(text.slice(fallbackStart, fallbackEnd));
+  const canonicalFallbackPossible = containsUnicodeMark(text.slice(fallbackStart, fallbackEnd));
 
   // Match only declared abbreviation shapes. This keeps the scan bounded and
   // supports internal punctuation (e.g. Hebrew gershayim) and numeral markers
@@ -509,7 +510,7 @@ function abbreviationAt(text: string, offset: number, selected: LanguagePunctuat
     const punctuationOffsets: number[] = [];
     for (let index = 0; index < normalized.length; index++) {
       const candidate = codePointAt(normalized, index);
-      if (PUNCTUATION.test(candidate)) punctuationOffsets.push(index);
+      if (isUnicodePunctuationCodePoint(candidate.codePointAt(0) ?? -1)) punctuationOffsets.push(index);
       index += Math.max(0, candidate.length - 1);
     }
     // A final ASCII period may terminate an abbreviation that has no final dot.
@@ -543,7 +544,7 @@ function classify(text: string, offset: number, char: string, selected: Language
   if (selected.closingDelimiters.includes(char)) return "closing-delimiter";
   if (selected.clauseSeparators.includes(char)) return "clause-separator";
   if (selected.pauseOrAbbreviation.includes(char)) return "pause-or-abbreviation";
-  return PUNCTUATION.test(char) ? "other-punctuation" : null;
+  return isUnicodePunctuationCodePoint(char.codePointAt(0) ?? -1) ? "other-punctuation" : null;
 }
 function sentenceBoundaryAllowed(
   text: string,
@@ -557,7 +558,7 @@ function sentenceBoundaryAllowed(
     if (!selected.closingDelimiters.includes(next) && !SENTENCE_BOUNDARY_QUOTE_CLOSERS.includes(next)) break;
     nextOffset += next.length;
   }
-  if (nextOffset >= text.length || /^\p{White_Space}$/u.test(codePointAt(text, nextOffset))) return true;
+  if (nextOffset >= text.length || isUnicodeWhiteSpaceCodePoint(codePointAt(text, nextOffset).codePointAt(0) ?? -1)) return true;
   return selected.sentenceBoundaryWithoutWhitespace;
 }
 
@@ -582,7 +583,7 @@ function auditPairedDelimiters(
   const span = (signal: LanguagePunctuationSignal): LanguagePunctuationDelimiterSpan =>
     Object.freeze({ text: signal.text, startUtf16: signal.startUtf16, endUtf16: signal.endUtf16 });
   const isWordCodePoint = (value: string): boolean =>
-    value.length > 0 && /^[\p{Letter}\p{Mark}\p{Number}]$/u.test(value);
+    value.length > 0 && isUnicodeLetterMarkNumberCodePoint(value.codePointAt(0) ?? -1);
 
   for (const signal of signals) {
     const expectedClose = expectedCloseByOpen.get(signal.text);

@@ -561,7 +561,7 @@ test("audits declared paired delimiters for all 30 base-language policies", () =
     const result = analyze(policy.baseLanguage, text, startUtf16);
     assert.equal(result.status, "complete", policy.baseLanguage);
     assert.equal(result.schemaVersion, "1.1.0", policy.baseLanguage);
-    assert.equal(result.policyVersion, "0.2.7", policy.baseLanguage);
+    assert.equal(result.policyVersion, "0.2.8", policy.baseLanguage);
     assert.ok(result.delimiterAudit.supportedPairTypes > 0, policy.baseLanguage);
     assert.equal(result.delimiterAudit.balanced, true, policy.baseLanguage);
     assert.equal(result.delimiterAudit.matchedPairCount, 1, policy.baseLanguage);
@@ -611,4 +611,16 @@ test("audits nested pairs, crossed delimiters and apostrophes without losing sou
     assert.equal(result.status, "complete", sample.tag);
     assert.equal(result.delimiterAudit.balanced, true, sample.tag);
   }
+});
+
+
+test("los separadores numéricos solo se activan entre dígitos decimales Unicode Nd",()=>{
+ const text="Ⅳ.Ⅴ ²,³ y 1,234.56";const result=analyze("en",text);
+ assert.equal(result.status,"complete");
+ const romanDot=result.signals.find(s=>s.startUtf16===text.indexOf("."));
+ assert.equal(romanDot?.kind,"sentence-terminal");assert.equal(romanDot?.sentenceBoundaryCandidate,false);
+ const superscriptComma=result.signals.find(s=>s.startUtf16===text.indexOf(","));
+ assert.equal(superscriptComma?.kind,"clause-separator");
+ assert.ok(result.signals.some(s=>s.kind==="numeric-group-separator"&&s.startUtf16===text.indexOf(",",text.indexOf("1,234"))));
+ assert.ok(result.signals.some(s=>s.kind==="decimal-separator"&&s.startUtf16===text.lastIndexOf(".")));
 });

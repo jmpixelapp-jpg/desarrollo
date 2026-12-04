@@ -1,7 +1,13 @@
 # Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 08:52 UTC (05:52 BRT)
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
-**Runtime documental:** `0.6.14` · **Segmentador:** `0.4.10` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.7` · **UD profile schema:** `1.1.0`.
+**Runtime documental:** `0.6.15` · **Segmentador:** `0.4.11` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
+
+## RUNTIME-30 0.6.15 — propiedades ortográficas propias, Unicode 18.0.0 (2026-12-04)
+
+- Se sustituyen clasificadores Unicode del host en tokenización, validación de léxico, puntuación y evidencia lingüística por tablas UCD 18.0.0: marcas **2.580/333**, números **2.247/148**, puntuación **860/200**, símbolos **8.760/245**, divisas **67/21**, cierres Pe/Pf **88/87** y White_Space **25/10** (code points/rangos).
+- Los separadores decimal/agrupación requieren dígitos Unicode Nd en ambos lados. Los caracteres Nl/No no activan separadores numéricos. Texto fuente y offsets UTF-16 se conservan.
+- Generador reproducible y pruebas de cobertura exacta desde UnicodeData/PropList; fixtures propios. **CI 0.6.15 pendiente.**
 
 ## RUNTIME-30 0.6.14 — letras y escrituras propias, Unicode 18.0.0 (2026-12-04)
 

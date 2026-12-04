@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.14
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.15
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
@@ -595,3 +595,8 @@ La salida contiene contadores separados para resultados `complete`, `partial`, `
 El límite de 30 documentos permite una pasada de validación de las 30 bases sin convertir el número de fixtures en aceptación lingüística. La ejecución es secuencial y determinista; los límites de bytes, texto, bloques y segmentos de `processLanguageDocument` continúan aplicándose a cada documento. La API no detecta automáticamente el idioma, no traduce, no entrena modelos y no convierte las salidas en gold.
 
 Exportaciones: `processLanguageDocumentBatch`, `LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION` y `MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS`. La suite añade una ejecución 30/30 en una sola llamada, reconstrucción y orden por documento, aislamiento de un locale rechazado y límites de lote.
+
+
+## RUNTIME-30 0.6.15 — clasificación ortográfica y de puntuación Unicode 18.0.0
+
+Se fijan a UCD 18.0.0 las categorías Unicode que utiliza el segmentador y el extractor de indicios: Letter/Mark, Number, Punctuation, Symbol, Currency Symbol, Pe/Pf y White_Space. Las marcas, números, puntuación, símbolos y divisas se resuelven desde rangos propios; White_Space procede de `PropList.txt`. La extracción de palabras candidatas usa el mismo clasificador y conserva los rangos literales del original. El comportamiento ya no depende de la versión Unicode del host para estas categorías.

@@ -3,7 +3,7 @@
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
 Versión de esquema: 1.0.0  
-Motor LNG-004A 0.4.10: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; zh/ja/th exigen léxico propio aprobado para emitir palabras. Si no se aporta, el motor conserva las secuencias sin clasificar como other y devuelve partial, sin invocar Intl.Segmenter ni ICU/CLDR. Sin dependencias de ejecución externas. Las claves de léxico aprobado usan NFC propio y Unicode Full Case Folding 18.0.0 (C/F y overrides Turkic T), sin normalizar el texto fuente ni desplazar offsets.
+Motor LNG-004A 0.4.11: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; zh/ja/th exigen léxico propio aprobado para emitir palabras. Si no se aporta, el motor conserva las secuencias sin clasificar como other y devuelve partial, sin invocar Intl.Segmenter ni ICU/CLDR. Sin dependencias de ejecución externas. Las claves de léxico aprobado usan NFC propio y Unicode Full Case Folding 18.0.0 (C/F y overrides Turkic T), sin normalizar el texto fuente ni desplazar offsets.
 
 ## Unicode Full Case Folding 18.0.0 — LNG-004B 0.4.6
 La comparación del trie se basa en las tablas UCD `CaseFolding.txt` fijadas en `data/reference/ucd/18.0.0`. El generador `scripts/generate-unicode-case-fold-data.mjs` reproduce `src/unicode-case-fold-data.ts` y ofrece `--check`. Usa mapeos completos C/F y los dos overrides T de turco; no delega la equivalencia de claves a `toLocaleLowerCase` ni a ICU/CLDR.
@@ -212,3 +212,10 @@ Referencias de diseño consultadas (solo estudio, no incorporadas como datos ni 
 La clasificación decimal ya no consulta la versión de propiedades Unicode del motor JavaScript. El proyecto genera una tabla compacta de **72 rangos / 770 code points** desde su propio `data/reference/ucd/18.0.0/UnicodeData.txt`; el runtime hace búsqueda binaria sobre esa tabla. El generador ofrece `--check` para demostrar que la salida coincide exactamente con el UCD fijado.
 
 Las pruebas verifican los 770 puntos de código, los límites de cada rango, diez escrituras decimales y cifras suplementarias, y rechazan Nl/No (numerales romanos, superíndices, fracciones y números encerrados) y secuencias mezcladas. El runtime ya no depende de `\\p{Nd}` ni de la versión Unicode del host para reconocer cifras decimales.
+
+
+## LNG-004A 0.4.11 — clasificación de texto fijada al UCD Unicode 18.0.0
+
+Los clasificadores de marcas, números, puntuación, símbolos, símbolos monetarios, cierres tipográficos y espacios dejan de depender de expresiones Unicode del motor JavaScript. Las tablas generadas usan **333 rangos de marcas, 148 de números, 200 de puntuación, 245 de símbolos, 21 de divisas, 87 de cierres y 10 de White_Space**, contrastados con `UnicodeData.txt` y `PropList.txt` de Unicode 18.0.0. Las letras reutilizan el perfil Letter ya fijado a UCD 18.0.0.
+
+Los validadores de léxico, la tokenización ortográfica y la extracción de indicios lingüísticos usan búsquedas binarias project-owned. Los separadores decimales y de agrupación solo se activan entre dígitos decimales `Nd`; los caracteres `Nl` y `No` no activan separadores numéricos. Se mantienen intactos texto fuente y offsets UTF-16.

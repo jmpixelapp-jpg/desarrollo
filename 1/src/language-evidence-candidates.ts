@@ -1,4 +1,5 @@
 import { foldUnicodeCase } from "./unicode-case-fold.js";
+import { isUnicodeLetterMarkCodePoint, isUnicodeMarkCodePoint, stripUnicodeMarks } from "./unicode-text-properties.js";
 /**
  * LNG-003A: conservative, evidence-only language candidate preclassification.
  * This module never assigns a language or a confidence value.
@@ -216,7 +217,21 @@ const isSafeInteger = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value);
 const validLimit = (value: unknown, maximum: number): value is number =>
   isSafeInteger(value) && value >= 0 && value <= maximum;
-const WORD_PATTERN = /[\p{Letter}\p{Mark}]+/gu;
+function* iterateUnicodeWordRuns(text: string): IterableIterator<{ readonly text: string; readonly index: number }> {
+  let runStart = -1;
+  let offset = 0;
+  for (const scalar of text) {
+    const point = scalar.codePointAt(0);
+    const isLetterOrMark = point !== undefined && isUnicodeLetterMarkCodePoint(point);
+    if (isLetterOrMark && runStart < 0) runStart = offset;
+    else if (!isLetterOrMark && runStart >= 0) {
+      yield Object.freeze({ text: text.slice(runStart, offset), index: runStart });
+      runStart = -1;
+    }
+    offset += scalar.length;
+  }
+  if (runStart >= 0) yield Object.freeze({ text: text.slice(runStart), index: runStart });
+}
 const UNDETERMINED = Object.freeze({
   tag: "und" as const,
   status: "undetermined" as const,
@@ -264,7 +279,7 @@ function normalizeTokenWithSourceMap(value: string): NormalizedTokenWithSourceMa
       const point = value.codePointAt(cursor);
       if (point === undefined) break;
       const next = String.fromCodePoint(point);
-      if (!/^\p{Mark}$/u.test(next)) break;
+      if (!isUnicodeMarkCodePoint(point)) break;
       cursor += point > 0xffff ? 2 : 1;
     }
 
@@ -305,7 +320,7 @@ const MARKER_INDEX = buildMarkerIndex(ALL_LANGUAGE_MARKERS);
 // literal source span. Do not fold marks for Vietnamese or Indic languages.
 const OPTIONAL_DIACRITIC_LANGUAGES = new Set<CataloguedLanguageCode>(["ar", "ur", "fa", "he"]);
 function normalizeWithoutOptionalMarks(value: string): string {
-  return foldUnicodeCase(value).replace(/\p{Mark}/gu, "");
+  return stripUnicodeMarks(foldUnicodeCase(value));
 }
 function buildOptionalDiacriticMarkerIndex(): Map<string, readonly CataloguedLanguageCode[]> {
   const mutable = new Map<string, CataloguedLanguageCode[]>();
@@ -524,7 +539,6 @@ function collectLanguageEvidenceCandidatesInternal(
     }
   }
 
-  const wordPattern = new RegExp(WORD_PATTERN.source, "gu");
   let tokensExamined = 0;
   let lexicalMarkerOccurrences = 0;
   let substringMarkerOccurrences = 0;
@@ -543,8 +557,7 @@ function collectLanguageEvidenceCandidatesInternal(
     if (candidate.evidence.length < maxEvidenceSpans) candidate.evidence.push(span);
     else candidate.omittedDistinctMarkers++;
   };
-  let match: RegExpExecArray | null;
-  while ((match = wordPattern.exec(text)) !== null) {
+  for (const match of iterateUnicodeWordRuns(text)) {
     if (tokensExamined >= maxTokens) {
       tokenBudgetReached = true;
       break;

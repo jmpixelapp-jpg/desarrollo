@@ -1040,3 +1040,13 @@ export {
   isUnicodeLetterCodePoint,
   getUnicodeScriptForCodePoint
 } from "./unicode-script-properties.js";
+
+
+export {
+ UNICODE_TEXT_PROPERTIES_VERSION,isUnicodeMarkCodePoint,isUnicodeNumberCodePoint,
+ isUnicodePunctuationCodePoint,isUnicodeSymbolCodePoint,isUnicodeCurrencySymbolCodePoint,
+ isUnicodeClosingPunctuationCodePoint,isUnicodeWhiteSpaceCodePoint,isUnicodeLetterMarkCodePoint,
+ isUnicodeLetterMarkNumberCodePoint,isUnicodeLetterMarkSequence,isUnicodeLetterMarkCluster,
+ isUnicodeWhiteSpaceSequence,isUnicodePunctuationSequence,isUnicodeSymbolSequence,
+ isUnicodeCurrencySymbolSequence,containsUnicodeMark,stripUnicodeMarks
+} from "./unicode-text-properties.js";

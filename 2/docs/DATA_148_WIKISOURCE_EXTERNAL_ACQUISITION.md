@@ -25,7 +25,7 @@ Referencias operativas que deben revisarse por edición y obra:
 - Catálogo de ediciones: https://wikisource.org/wiki/Main_Page
 - Política de derechos de autor: https://en.wikisource.org/wiki/Wikisource:Copyright_policy
 - Política de reutilización: https://en.wikisource.org/wiki/Wikisource:Reusing_Wikisource_content
-- API REST de metadatos de página: https://www.mediawiki.org/wiki/API:REST_API/Reference
+- API REST de metadatos de página y descarga HTML por ID de revisión: https://www.mediawiki.org/wiki/API:REST_API/Reference
 - Documentación de acceso de Wikimedia: https://www.mediawiki.org/wiki/API:REST_API
 
 La política global del sitio no reemplaza el examen de los derechos de la obra fuente ni las leyes locales. La ficha de la página, su historial y la evidencia específica de derechos deben archivarse junto con la revisión.

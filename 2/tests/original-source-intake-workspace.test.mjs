@@ -83,6 +83,15 @@ function resourceFor(text,{variantTag="en",family="literary-corpus",...overrides
     rightsGrantReference:"internal-project-rights:"+variantTag,
     creatorReference:"internal-creator:team-a",sourceReference:"internal-original-work:"+variantTag+"-001",
     createdAt:"2026-12-01T00:00:00.000Z",privacyStatus:"non-personal",
+    authorshipDeclaration:{
+      schemaVersion:"1.0.0",
+      classification:"human-original",
+      humanAuthored:true,
+      aiAssistance:"none",
+      creatorReference:"internal-creator:team-a",
+      declarationReference:"internal-human-authorship-declaration:"+variantTag+"-"+family+"-v1",
+      declaredAt:"2026-12-01T00:00:00.000Z"
+    },
     review:{status:"pending",reviewerReferences:[],evidenceReference:"awaiting-independent-review"},
     ...overrides
   };
@@ -197,6 +206,10 @@ test("extrae métricas de un original staged pero lo deja pending hasta revisió
   assert.deepEqual([...slot.partitions].sort(),["development","test","validation"]);
   assert.equal(slot.resourceReviewStatus,"pending");
   assert.equal(slot.reviewAssurance,"caller-attested-not-authenticated");
+  assert.equal(slot.authorshipDeclarationStatus,"creator-declared-not-authenticated");
+  assert.equal(report.humanAuthorshipDeclarationCount,1);
+  assert.equal(report.humanAuthorshipDeclarationAssurance,"creator-declared-not-authenticated");
+  assert.equal(report.humanAuthorshipAuthenticated,false);
   assert.equal(report.documentCount,3);
   assert.equal(report.productIntakeEligible,false);
   assert.equal(report.gateEffect,"none");
@@ -205,6 +218,48 @@ test("extrae métricas de un original staged pero lo deja pending hasta revisió
   for(const row of staged.rows) assert.equal(serialized.includes(row.text),false);
   assert.equal(serialized.includes(staged.text),false);
   assert.equal(serialized.includes("original-en-source-1"),false);
+  assert.equal(serialized.includes("internal-human-authorship-declaration:en-literary-corpus-v1"),false);
+});
+
+test("bloquea un recurso sin declaración explícita de autoría humana",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  await stageEnglishLiterary(f.workspace,{authorshipDeclaration:null});
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"blocked");
+  assert.equal(slot.authorshipDeclarationStatus,"invalid-or-missing");
+  assert.equal(slot.documentCount,0);
+  assert.match(slot.error,/authorshipDeclaration válida/u);
+  assert.equal(report.humanAuthorshipDeclarationCount,0);
+  assert.equal(report.humanAuthorshipAuthenticated,false);
+  assert.equal(report.productIntakeEligible,false);
+  assert.equal(auditExitCode(report),2);
+});
+
+test("rechaza un escrito asistido por IA en la recepción exclusiva de originales humanos",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  await stageEnglishLiterary(f.workspace,{
+    authorshipDeclaration:{
+      schemaVersion:"1.0.0",classification:"human-original",humanAuthored:true,
+      aiAssistance:"assisted",creatorReference:"internal-creator:team-a",
+      declarationReference:"internal-human-authorship-declaration:en-assisted",
+      declaredAt:"2026-12-01T00:00:00.000Z"
+    }
+  });
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"blocked");
+  assert.equal(slot.authorshipDeclarationStatus,"invalid-or-missing");
+  assert.equal(slot.documentCount,0);
+  assert.match(slot.error,/aiAssistance=none/u);
+  assert.equal(report.humanAuthorshipAuthenticated,false);
+  assert.equal(report.productIntakeEligible,false);
 });
 
 test("un recurso con revisión declarada approved queda pendiente de firma Ed25519",async t=>{
@@ -264,7 +319,7 @@ test("bloquea sourceId reutilizado entre tags y señala todos los slots implicad
   });
   const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
-  assert.equal(report.version,"0.9.0");
+  assert.equal(report.version,"1.0.0");
   assert.equal(report.crossVariantDuplicateSourceGroupCount,1);
   assert.equal(report.crossVariantDuplicateTextGroupCount,0);
   assert.equal(report.crossVariantConflictSlotCount,2);
@@ -318,7 +373,7 @@ test("bloquea resourceId reutilizado entre tags aunque sourceId y textos sean di
   });
   const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
-  assert.equal(report.version,"0.9.0");
+  assert.equal(report.version,"1.0.0");
   assert.equal(report.crossVariantDuplicateSourceGroupCount,0);
   assert.equal(report.crossVariantDuplicateTextGroupCount,0);
   assert.equal(report.crossVariantDuplicateResourceGroupCount,1);
@@ -390,7 +445,7 @@ test("bloquea resourceId compartido entre literatura y diálogo del mismo idioma
   });
   const literarySlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const dialogueSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="dialogue-corpus");
-  assert.equal(report.version,"0.9.0");
+  assert.equal(report.version,"1.0.0");
   assert.equal(report.duplicateResourceIdGroupCount,1);
   assert.equal(report.crossVariantDuplicateSourceGroupCount,0);
   assert.equal(report.crossVariantDuplicateTextGroupCount,0);
@@ -450,7 +505,7 @@ test("una declaración resourceId sin payload impide clasificar el lote como vac
     area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
   });
   const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
-  assert.equal(report.version,"0.9.0");
+  assert.equal(report.version,"1.0.0");
   assert.equal(report.status,"blocked");
   assert.equal(slot.status,"blocked");
   assert.equal(report.blockedSlotCount,1);
@@ -479,7 +534,7 @@ test("un resourceId declarado con documents.jsonl ausente también bloquea su re
   });
   const missingSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const regionalSlot=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
-  assert.equal(report.version,"0.9.0");
+  assert.equal(report.version,"1.0.0");
   assert.equal(missingSlot.status,"blocked");
   assert.match(missingSlot.error,/documents.jsonl está ausente/u);
   assert.equal(regionalSlot.status,"blocked");

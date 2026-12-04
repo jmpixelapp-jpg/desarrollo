@@ -3219,3 +3219,13 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [ ] Mantener el flujo de recepción humana auténtica separado: consentimiento, derechos, custodia, privacidad, hashes verificados y revisión independiente. Nunca rellenar este contador con textos del asistente.
 
 **Criterio para cerrar cada lote:** contenido no vacío y nuevo para los 30 idiomas, pruebas correspondientes, documentación de rutas/cantidades y resultado CI observado.
+
+
+## COMPRENSIÓN-30 — integración longitudinal de conocimiento en expedientes
+
+- [x] Proyectar observaciones explícitas de conocimiento/memoria a expedientes de acontecimientos solo con coincidencia exacta de documento, revisión y evidencia contenida.
+- [x] Preservar timeline, orden editorial/cronológico, estado ambiguo/empate, dominio y procedencia declarada sin inferir causalidad.
+- [x] Añadir señales y métricas de revisión para observaciones ambiguas y empates.
+- [x] Añadir pruebas sintéticas positivas/negativas para spans, documento, revisión y proyecto.
+- [ ] Verificar type-check, build y suite completa en CI para este incremento.
+- [ ] Integrar en siguiente fase referencias indirectas y decisiones posteriores mediante IDs/eventos explícitos, sin inferir causalidad desde proximidad temporal.

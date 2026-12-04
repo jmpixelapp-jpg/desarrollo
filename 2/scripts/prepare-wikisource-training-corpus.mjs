@@ -23,7 +23,7 @@ const MAX_METADATA_BYTES = 1024 * 1024;
 const MAX_HTML_BYTES = 32 * 1024 * 1024;
 const MAX_PAGES = 2_000;
 const MAX_TEXT_CODE_POINTS = 2_000_000;
-const ALLOWED_WORK_LICENSES = new Set(["public-domain", "cc0-1.0", "cc-by-3.0", "cc-by-4.0", "cc-by-sa-3.0", "cc-by-sa-4.0"]);
+const ALLOWED_WORK_LICENSES = new Set(["public-domain", "cc0-1.0"]);
 const NAMED_ENTITIES = Object.freeze({
   amp: "&", apos: "'", gt: ">", lt: "<", quot: '"', nbsp: " ",
   ndash: "–", mdash: "—", hellip: "…", lsquo: "‘", rsquo: "’",
@@ -265,6 +265,7 @@ export async function prepareWikisourceTrainingCorpus({
     const metadataResponse = await fetchImpl(apiUrl(spec.languageTag, spec.pageTitle, "bare"), {
       method: "GET",
       headers: { accept: "application/json", "user-agent": "MotorLiterario-DATA-148/0.1 (Wikisource source acquisition)" },
+      redirect: "error",
       signal: AbortSignal.timeout(30_000)
     });
     assertResponseOrigin(metadataResponse, origin, "metadatos Wikisource");
@@ -279,9 +280,14 @@ export async function prepareWikisourceTrainingCorpus({
     const htmlResponse = await fetchImpl(pageMeta.htmlUrl, {
       method: "GET",
       headers: { accept: "text/html", "user-agent": "MotorLiterario-DATA-148/0.1 (Wikisource source acquisition)" },
+      redirect: "error",
       signal: AbortSignal.timeout(30_000)
     });
     assertResponseOrigin(htmlResponse, origin, "HTML Wikisource");
+    const htmlContentType = htmlResponse.headers?.get?.("content-type") ?? "";
+    if (!/^text\\/html(?:\\s*;|$)|^application\\/xhtml\\+xml(?:\\s*;|$)/iu.test(htmlContentType)) {
+      fail("la API no devolvió una representación HTML en la entrada " + (index + 1) + ".");
+    }
     const html = await readResponseText(htmlResponse, MAX_HTML_BYTES, "HTML Wikisource");
     const text = extractWikisourceText(html);
     const codePoints = Array.from(text).length;

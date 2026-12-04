@@ -1959,6 +1959,56 @@ test("narrative-relationship-audit dispatches explicit reference annotations", a
   assert.equal(result.status, "completed"); assert.equal(result.data.status, "complete"); assert.deepEqual(result.data.findings, []);
 });
 
+test("narrative-relationship-audit resolves a supported relationship through the snapshot handler", async () => {
+  const text = "La puerta estaba abierta. Después, la puerta quedó cerrada.";
+  const document = snapshot({ text });
+  const evidence = (excerpt) => {
+    const start = text.indexOf(excerpt);
+    assert.notEqual(start, -1);
+    return {
+      projectId: document.projectId,
+      documentId: document.documentId,
+      revision: document.revision,
+      start,
+      end: start + excerpt.length,
+      excerpt
+    };
+  };
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "narrative-relationship-audit",
+      options: {
+        references: [
+          {
+            assertionId: "door-open",
+            assertionKind: "event",
+            status: "supported",
+            relation: "initial",
+            evidence: evidence("La puerta estaba abierta.")
+          },
+          {
+            assertionId: "door-closed",
+            assertionKind: "event",
+            status: "supported",
+            relation: "development",
+            relatedAssertionId: "door-open",
+            evidence: evidence("Después, la puerta quedó cerrada.")
+          }
+        ]
+      }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.equal(result.data.report.resolvedInInput.length, 1);
+  assert.equal(result.data.report.resolvedInInput[0].sourceAssertionId, "door-closed");
+  assert.equal(result.data.report.resolvedInInput[0].targetAssertionId, "door-open");
+  assert.equal(result.data.report.resolvedInInput[0].relation, "development");
+  assert.deepEqual(result.data.findings, []);
+});
+
 test("narrative-timeline-audit dispatches explicit temporal events", async () => {
   const document = snapshot({ text: "Ana llegó." });
   const result = await createLiteraryOperationExecutor().execute(request({ operation: "narrative-timeline-audit", options: { events: [] } }), createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });

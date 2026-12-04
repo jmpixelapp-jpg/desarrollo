@@ -172,7 +172,7 @@ function getRetryAfterMilliseconds(response, now = Date.now()) {
   const header = response?.headers?.get?.("retry-after");
   if (typeof header !== "string" || !header.trim()) return null;
   const value = header.trim();
-  if (/^\\d+(?:\\.\\d+)?$/u.test(value)) {
+  if (/^\d+(?:\.\d+)?$/u.test(value)) {
     return Math.min(60_000, Math.max(0, Math.round(Number(value) * 1_000)));
   }
   const parsed = Date.parse(value);
@@ -507,8 +507,9 @@ export async function main(argv = process.argv.slice(2)) {
   if (args.help) {
     process.stdout.write(
       "DATA-154 — Wikisource real acquisition for isolated tests only\n" +
-      "node scripts/prepare-wikisource-test-corpus.mjs --dataset-version 2026-12-04\n" +
+      "node scripts/prepare-wikisource-test-corpus.mjs --dataset-version 2026-12-04 --request-delay-ms 2000 --max-retries 3\n" +
       "Downloads exact revisions, checks source-page license and runs Area 2 observer.\n" +
+      "Uses per-request pacing and Retry-After/exponential backoff for HTTP 429/503.\n" +
       "No training, DATA-30, runtime or gate effect; rights review remains pending.\n"
     );
     return null;

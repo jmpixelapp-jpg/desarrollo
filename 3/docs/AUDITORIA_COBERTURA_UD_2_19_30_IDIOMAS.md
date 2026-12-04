@@ -1,5 +1,8 @@
 # Auditoría de cobertura de Universal Dependencies 2.19 frente a los 30 idiomas objetivo
 
+> **HISTÓRICO / REFERENCIA-ONLY — NO EJECUTAR:** este documento conserva una búsqueda o solicitud anterior sobre recursos lingüísticos externos. Bajo `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` solo se permite consulta lícita como referencia para desarrollo independiente; no autoriza descargar, importar, copiar, analizar corpus/obras, preparar datasets, entrenar, evaluar, redistribuir ni integrar material de terceros. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Fecha de verificación:** 2026-11-30  
 **Recurso:** Universal Dependencies (UD) 2.19, catálogo de treebanks y ficha de familia CLARIN.  
 **Estado:** auditoría de índice y candidatos; no es adquisición, aprobación legal ni certificación de cobertura lingüística completa.

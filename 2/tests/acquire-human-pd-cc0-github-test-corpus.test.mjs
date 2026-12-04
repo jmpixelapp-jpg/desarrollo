@@ -47,7 +47,10 @@ const SAMPLE_BODIES = {
 
 const SAMPLES = new Map(CATALOG.sources.map(record => {
   const sourceNote = record.sourceNoteIncludes.join(" ");
-  const book = { ...record.manifestBook, source_note: sourceNote };
+  const book = {
+    ...record.manifestBook,
+    source_note: record.manifestBook.source_note ?? sourceNote
+  };
   const markdown = [
     "---",
     ...Object.entries(record.expectedFrontmatter).map(([key, value]) => key + ": " + JSON.stringify(String(value))),

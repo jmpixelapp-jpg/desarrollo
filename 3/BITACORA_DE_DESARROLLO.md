@@ -1,3 +1,11 @@
+## 2026-12-04 — COMPRENSIÓN-30: endurecimiento de anclaje de arcos de personaje
+
+- `narrative-character-arc-synthesis.ts` exige que la evidencia literal de cada cambio, decisión o consecuencia quede contenida en la evidencia del acontecimiento asociado.
+- Exige además que el ID del personaje figure entre las entidades coocurrentes del acontecimiento; impide atribuir un arco a un personaje sin vínculo estructural registrado.
+- Se añaden regresiones para evidencia exacta pero ajena al acontecimiento y para personaje no vinculado. La coocurrencia no demuestra rol semántico, identidad global, causalidad ni estado mental.
+- Implementación y fixtures son propios; no se añaden dependencias ni se utilizan corpus externos.
+- Validación CI de este cambio: pendiente de ejecución tras los commits.
+
 ## 2026-12-04 — CI verde: spans de oración en enlace evento-entidad
 
 - CI Área 3 [#47283450722](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283450722): **SUCCESS**.

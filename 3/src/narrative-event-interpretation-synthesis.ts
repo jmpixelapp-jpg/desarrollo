@@ -54,7 +54,7 @@ export interface NarrativeEventInterpretationDossier {
     sourceEvidence: NarrativeReferenceChainContextReport["items"][number]["linkedIndirectClaims"][number]["sourceEvidence"];
     targetEvidence: NarrativeReferenceChainContextReport["items"][number]["linkedIndirectClaims"][number]["targetEvidence"];
     evidenceDocumentRelation: "same-document" | "cross-document";
-  }>[]>;
+  }>[];
   readonly dialogueUtterances: readonly string[];
   readonly dialogueExchangeFindings: readonly Readonly<{
     answerUtteranceId: string;

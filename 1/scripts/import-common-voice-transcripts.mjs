@@ -340,7 +340,15 @@ async function atomicWrite(targetPath, content, overwrite) {
 export async function importCommonVoice(options, dependencies = {}) {
   await assertPrivateOutputDirectoryPhysical(options.outputDirectory);
   const privateInput = await resolvePrivateInputFile(options.inputPath);
-  const { tatoeba } = await loadSourceRegistry(dependencies.registryPath);
+  const { registry, tatoeba } = await loadSourceRegistry(dependencies.registryPath);
+  const ownerAuthorization = registry.projectOwnerAuthorization;
+  const commonVoiceSource = registry.sources?.find((source) => source.id === SOURCE_ID);
+  if (ownerAuthorization?.status !== "active" ||
+      !ownerAuthorization.allowedUses?.includes("training") ||
+      commonVoiceSource?.status === "disabled" ||
+      !commonVoiceSource?.trainingLicensePolicy?.allowed?.includes(LICENSE)) {
+    throw new Error("Importación Common Voice bloqueada: falta autorización global activa o licencia CC0-1.0 en el registro de fuentes.");
+  }
   const language = tatoeba.languageCodes.find((item) => item.base === options.languageBase);
   if (!language) throw new Error("Idioma base no incluido en el catálogo de 30 idiomas.");
 
@@ -549,11 +557,8 @@ async function main() {
 
 const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 if (isMain) {
-  const args = process.argv.slice(2);
-  if (args.length === 1 && args[0] === "--help") {
-    process.stdout.write("DESACTIVADO: la importación de transcripciones externas para entrenamiento no está autorizada. El corpus real solo se usa en memoria para pruebas RUNTIME-30.\n");
-  } else {
-    process.stderr.write("DESACTIVADO: no se permite importar corpus externo a almacenamiento ni prepararlo para entrenamiento. Use scripts/acquire-cc0-test-corpus.mjs para pruebas funcionales CC0.\n");
-    process.exitCode = 2;
-  }
+  main().catch((error) => {
+    process.stderr.write(String(error?.stack ?? error) + "\n");
+    process.exitCode = 1;
+  });
 }

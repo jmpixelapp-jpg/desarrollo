@@ -32,6 +32,8 @@ Valida:
 - unicidad de documentos, revisiones y textos por idioma base;
 - SHA-256 real de cada texto privado.
 
+El comparador `scripts/audit-cross-source-owned-overlap.mjs` también aplica las mismas reglas de edición exacta y `variantReview` regional antes de computar solapamientos, de modo que no hay un segundo consumidor con política más permisiva.
+
 Solo después agrega las cantidades exactas por idioma/tag en `sourceCoverageMatrix`. Los informes externos no publican texto, IDs, hashes ni rutas privadas. La cobertura base de Tatoeba sigue siendo solo base; evidencia de catálogo Common Voice no equivale a descarga/importación. Wikisource suma cobertura exacta únicamente desde registros privados preparados y revisados.
 
 ## Ejecución

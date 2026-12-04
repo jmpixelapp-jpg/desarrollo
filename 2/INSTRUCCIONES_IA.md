@@ -3,7 +3,7 @@
 - Importador: `scripts/prepare-wikisource-training-corpus.mjs` (extractor 0.2.0). Admite los 97 tags del catálogo, con `sourceEdition` explícita.
 - Cualquier tag regional requiere `variantReview` por obra con tag coincidente, método `human-native-language-review`, revisor, fecha y evidencia HTTPS. El sistema conserva la atestación, pero no autentica al revisor ni su competencia.
 - La revisión de derechos por obra/jurisdicción y las licencias separadas de obra/transcripción de DATA-148 siguen siendo obligatorias.
-- El auditor `scripts/audit-external-training-coverage.mjs` consume solo JSONL privado de Wikisource y valida SHA-256 real, fuente/edición, pageId/revisionId, derechos/licencias, tags exactos y atestación regional; añade métricas por idioma y por tag en la matriz 30/97.
+- Los auditores `scripts/audit-external-training-coverage.mjs` y `scripts/audit-cross-source-owned-overlap.mjs` consumen solo JSONL privado de Wikisource; ambos exigen edición/tag exactos y atestación regional antes de contar cobertura o solapamientos. El primero valida SHA-256 real, licencias y page/revision y añade métricas por idioma y tag a la matriz 30/97.
 - El informe solo muestra conteos y estados; no revela texto, IDs, hashes ni rutas privadas. Wikisource sigue siendo entrenamiento auxiliar y nunca modifica DATA-30, G-DATA-30, G-EXTRACT-30 o COMPRENSIÓN-30.
 - Pruebas de fixtures no prueban adquisición real. Sin manifiesto legítimo de obras revisadas y ejecución en un equipo conectado, la cobertura Wikisource real debe seguir en 0 documentos y 97 tags pendientes.
 - Ficha: `docs/DATA_151_152_WIKISOURCE_EXACT_TAG_COVERAGE.md`; ficha base DATA-148 actualizada.

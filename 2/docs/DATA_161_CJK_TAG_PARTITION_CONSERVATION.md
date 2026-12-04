@@ -1,0 +1,34 @@
+# DATA-161 — conservación de particiones y evidencia CJK por tag
+
+**Fecha:** 4 de diciembre de 2026  
+**Área:** 2 — DATA-30  
+**Estado:** implementación propuesta en PR; pendiente de CI y revisión.
+
+## Objetivo
+
+Evitar que una cola de revisión CJK acepte informes cuyos totales por tag regional contradigan el agregado del idioma base o cuya evidencia train/holdout parezca más fuerte en un tag que en el agregado que lo contiene.
+
+## Cambios
+
+- `build-cjk-residual-review-queue.mjs` suma por idioma los documentos, `trainDocuments`, `holdoutDocuments` y `partialDocuments` de todos sus tags y exige igualdad exacta con el estado agregado del idioma.
+- Cuando una candidata por tag también está presente en la lista agregada visible del idioma, cada canal se compara por separado (`exactBoundaryNgram` e `icuWholeWord`). Ninguna de sus cuatro métricas de evidencia puede exceder el agregado del mismo canal.
+- Los candidatos omitidos por los límites top-N no se inventan ni se reconstruyen; por eso la comparación de candidatos se limita a superficies presentes en ambos niveles.
+- La cola incorpora `partitionConservation`, `tagPartitionConservationVerified` y el contador de comparaciones para que el resultado sea inspeccionable.
+- La política no cambia: revisión lingüística nativa pendiente, cero inserciones automáticas en el léxico, datos externos no se incorporan y las puertas DATA-30/EXTRACT-30 permanecen bloqueadas.
+
+## Pruebas añadidas
+
+- Conservación exacta de particiones en zh/ja/th.
+- Rechazo de un informe que redistribuye train/holdout dentro de un tag aunque conserve el total de documentos.
+- Rechazo de evidencia por tag que excede la evidencia agregada del mismo idioma/canal.
+- Aserciones de que la salida registra la conciliación sin filtrar pasajes, IDs, rutas ni hashes.
+
+## Validación
+
+Ejecutar desde la raíz:
+
+```bash
+npm --prefix 2 test -- --test-name-pattern="CJK"
+```
+
+La prueba de fixture verifica las invariantes de forma reproducible; no reemplaza la ejecución sobre todos los escritos propios ni certifica corrección lingüística. El informe agregado no promueve términos al léxico y no desbloquea COMPRENSIÓN-30.

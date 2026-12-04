@@ -183,7 +183,7 @@ export function understandMultilingualProject(input: {
     projectId: input.projectId,
     snapshots: input.documents.map(item => item.snapshot),
     events: workContext.events,
-    links: input.crossDocumentCausalLinks
+    ...(input.crossDocumentCausalLinks !== undefined ? { links: input.crossDocumentCausalLinks } : {})
   });
   // Adapt the validated project work context to the storyline contract consumed
   // by the existing event-chain audit. The work builder has already verified

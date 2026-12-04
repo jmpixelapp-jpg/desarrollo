@@ -19,6 +19,11 @@ on:
 permissions:
   contents: read
 
+# Coalesce stale integration runs on the same ref; preserve parallel work across branches.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   integration:
     name: Build areas 1-2-3 and verify shared contracts

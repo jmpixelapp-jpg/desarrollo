@@ -165,3 +165,23 @@ test("DATA-150 report ordering is deterministic when preflight slots and languag
  assert.equal(renderHumanAcquisitionQueueCsv(reversed),renderHumanAcquisitionQueueCsv(forward));
  assert.equal(renderHumanAcquisitionTagProgressCsv(reversed),renderHumanAcquisitionTagProgressCsv(forward));
 });
+
+test("DATA-150 freezes nested queue collections so callers cannot rewrite audited progress", async t => {
+  const fixture = await createEmptyQueueFixture(t);
+  const queue = createHumanAcquisitionQueue(fixture.audit);
+  assert.equal(Object.isFrozen(queue.rows), true);
+  assert.equal(Object.isFrozen(queue.rows[0]), true);
+  assert.equal(Object.isFrozen(queue.rows[0].requiredPartitions), true);
+  assert.equal(Object.isFrozen(queue.tagProgress), true);
+  assert.equal(Object.isFrozen(queue.tagProgress[0].families), true);
+  assert.equal(Object.isFrozen(queue.tagProgress[0].byStatus), true);
+  assert.equal(Object.isFrozen(queue.languageProgress), true);
+  assert.equal(Object.isFrozen(queue.byStatus), true);
+  assert.equal(Object.isFrozen(queue.byFamily), true);
+  assert.equal(Object.isFrozen(queue.byFamily["literary-corpus"]), true);
+  assert.equal(Object.isFrozen(queue.privacy), true);
+  assert.equal(Object.isFrozen(queue.gates), true);
+  assert.throws(() => queue.rows[0].requiredPartitions.push("production"), TypeError);
+  assert.throws(() => queue.tagProgress[0].families.push({ family: "injected" }), TypeError);
+  assert.throws(() => { queue.byFamily["literary-corpus"].slots = 0; }, TypeError);
+});

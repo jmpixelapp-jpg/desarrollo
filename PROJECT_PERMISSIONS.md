@@ -5,41 +5,50 @@
 **Autoridad:** autorización expresa del propietario del proyecto.  
 **Prioridad:** esta decisión prevalece sobre borradores, notas antiguas y restricciones documentales anteriores que digan que todo corpus externo está prohibido o que solo puede utilizarse para pruebas.
 
-## 1. Permiso concedido
+## 1. Permiso concedido: materiales lingüísticos para desarrollo interno
 
-## Aclaración explícita del propietario — uso de materiales durante el desarrollo (4 de diciembre de 2026)
+### Aclaración expresa del propietario (4 de diciembre de 2026)
 
-El propietario confirma expresamente que **sí está autorizado utilizar materiales lingüísticos reales para desarrollar el programa**, no solamente para realizar pruebas. Esta autorización incluye textos/escritos, corpus, diccionarios, léxicos, glosarios, terminologías, gramáticas, traducciones humanas o automáticas, corpus paralelos, memorias de traducción, transcripciones, anotaciones y recursos lingüísticos equivalentes.
+El propietario autoriza utilizar materiales lingüísticos externos reales para desarrollar nuestro propio Motor Literario en los 30 idiomas y 97 tags. La autorización **no se limita a pruebas, investigación preliminar ni entrenamiento interno**. Incluye:
 
-Se permite buscarlos, consultarlos, descargarlos, adquirirlos, prepararlos, transformarlos y utilizarlos para investigación, implementación y mejora de componentes lingüísticos, extracción y ampliación léxica, segmentación, normalización, entrenamiento/ajuste cuando la licencia lo permita, evaluación, validación, pruebas e incorporación al producto. No debe interpretarse como una autorización limitada a fixtures, test-only, investigación o entrenamiento interno. No volver a pedir al propietario una autorización general para esos materiales.
+- textos y escritos, obras, fragmentos y ejemplos lingüísticos;
+- corpus monolingües, multilingües, paralelos, comparables, conversacionales, literarios y anotados;
+- diccionarios, léxicos, glosarios, tesauros, terminologías, gramáticas y recursos morfológicos;
+- traducciones humanas o automáticas, corpus paralelos, memorias de traducción, alineaciones y glosas;
+- transcripciones, subtítulos, anotaciones y textos digitalizados;
+- modelos y pesos preentrenados, checkpoints, tokenizadores y vocabularios asociados;
+- recursos derivados y perfiles lingüísticos: índices, embeddings, reglas, estadísticas, vocabularios derivados y perfiles por idioma/variante.
 
-La autorización del propietario resuelve el permiso interno del proyecto para realizar ese trabajo, pero **no reemplaza la licencia ni los derechos del titular de cada material de terceros**. Debe verificarse por separado la obra, traducción, edición, transcripción, diccionario/base de datos y paquete exacto, porque cada capa puede tener titular o licencia distinta. Si una licencia impide una transformación, entrenamiento, uso comercial o distribución concretos, se bloquea únicamente ese uso/recurso y se continúa con una alternativa compatible; no se convierte ese bloqueo particular en prohibición general de usar materiales lingüísticos externos.
+Se permite buscarlos, consultarlos, adquirirlos o descargarlos cuando esté permitido, prepararlos, analizarlos, limpiarlos, normalizarlos, segmentarlos, deduplicarlos, alinearlos, anotarlos y utilizarlos para investigación, implementación y mejora de componentes, extracción léxica, evaluación, pruebas y entrenamiento/ajuste cuando los derechos y términos cubran esa actividad. **No volver a pedir al propietario una autorización general para utilizar estos tipos de material en el desarrollo.**
 
-El propietario autoriza utilizar **corpus lingüísticos externos reales** para acelerar el trabajo de los 30 idiomas del Motor Literario. El permiso incluye, cuando lo permita la licencia exacta de cada fuente:
+### Material protegido por derechos de autor: alcance interno y confidencial
 
-- búsqueda, descarga y adquisición de datos lingüísticos;
-- lectura, limpieza, normalización, deduplicación, segmentación y clasificación;
-- auditoría de calidad, cobertura, procedencia e integridad;
-- preparación de conjuntos de entrenamiento, validación y evaluación;
-- entrenamiento o ajuste de recursos estadísticos y componentes lingüísticos del proyecto;
-- pruebas funcionales y de regresión con texto real.
+Para materiales protegidos por derechos de autor o sujetos a términos restrictivos, el propietario autoriza únicamente su utilización como **insumo confidencial para nuestro propio desarrollo interno e individual del Motor Literario**. Este permiso interno solo puede ejercerse cuando exista una licencia, autorización del titular, contrato o excepción legal aplicable que cubra la actividad específica (consulta, descarga, análisis, transformación o entrenamiento, según corresponda).
 
-**No hace falta volver a pedir autorización general al propietario para cada corpus.** El agente debe consultar el registro de fuentes, comprobar la licencia concreta y documentar la procedencia antes de usar una fuente. Una fuente que no supere esas verificaciones se excluye sin detener el trabajo con las demás fuentes válidas.
+“Uso personal”, “privado” o “interno” no constituye por sí solo una excepción universal. La autorización del propietario del proyecto no sustituye los derechos de autores, editores, traductores, proveedores ni titulares de corpus o bases de datos. No descargar ni utilizar material protegido si no se puede identificar una base legítima para la actividad pretendida; buscar una alternativa compatible o solicitar autorización al titular.
 
-## 2. Autorización de incorporación al producto: datos y recursos lingüísticos externos
+El material protegido utilizado bajo este alcance debe permanecer en almacenamiento privado, con acceso limitado y fuera de Git. No publicarlo, compartirlo, entregarlo a terceros, re-alojarlo, redistribuirlo, revenderlo ni incluirlo en paquetes, demos, APIs públicas, repositorios públicos o entregables externos. No publicar extractos sustanciales ni derivados que puedan reconstruir el material o sigan sujetos a restricciones.
 
-**Corrección expresa del alcance:** la autorización del propietario NO se limita a investigación, pruebas, evaluación ni entrenamiento interno. También permite **incorporar al producto final** textos, corpus, diccionarios, traducciones, anotaciones, transcripciones, recursos lingüísticos y modelos/pesos de terceros, siempre que la licencia o permiso exacto de cada recurso permita el uso previsto, la modificación/derivación necesaria y la forma concreta de distribución o acceso del producto.
+### Modelos, pesos y recursos derivados
 
-No debe volver a aplicarse como regla general la frase «no incorporar textos, corpus, diccionarios, traducciones, modelos ni recursos de terceros al producto». Esa prohibición queda expresamente sustituida por esta autorización condicionada a derechos y licencias. Tampoco debe pedirse otra autorización general al propietario para cada recurso que cumpla esta política.
+La licencia de un modelo/peso es independiente de los derechos de los textos de entrenamiento y de sus términos de servicio. Revisar la licencia exacta del modelo y de los pesos, incluyendo descarga, uso interno, ajuste, uso comercial, restricciones de usuario/campo, inferencia alojada y redistribución. “Open weights” no equivale automáticamente a licencia libre.
 
-La autorización incluye, según las condiciones del recurso: adquisición, almacenamiento, limpieza, transformación, traducción, anotación, combinación, indexación, entrenamiento/ajuste, inferencia, evaluación, integración en paquetes del producto y distribución o puesta a disposición junto con el producto. Antes de integrar o distribuir, verificar que la licencia cubre la modalidad real (por ejemplo, redistribución del archivo, descarga por el usuario, acceso alojado, uso comercial, obras derivadas y atribución).
+Los recursos derivados y perfiles lingüísticos pueden desarrollarse y utilizarse internamente cuando el uso de las fuentes sea legítimo. Si contienen, memorizan, permiten reconstruir o siguen sujetos a restricciones de material protegido, mantenerlos privados y no compartirlos ni distribuirlos sin autorización/licencia expresa. No asumir automáticamente que un derivado está libre de obligaciones ni que todo modelo derivado contiene material protegible: evaluar y documentar cada caso.
+
+## 2. Autorización de incorporación al producto: solo cuando los derechos la permitan
+
+Para materiales de dominio público o con licencia/permiso compatible, se permite incorporar al producto final textos, corpus, diccionarios, traducciones, transcripciones, modelos y recursos derivados **solo en la medida en que los derechos y términos exactos permitan el uso, las transformaciones y la modalidad real de distribución o servicio**.
+
+**Excepción obligatoria para material protegido usado únicamente bajo el permiso interno de desarrollo de la sección 1:** no incorporarlo al producto público ni a paquetes, demos, APIs, servicios o entregables para terceros; tampoco redistribuir sus archivos ni derivados sujetos a restricciones. Para ampliar ese alcance se necesita una licencia o autorización adicional del titular que cubra expresamente dicha incorporación/distribución. La autorización del propietario del proyecto, por sí sola, no concede ese derecho.
+
+Antes de incorporar cualquier recurso, comprobar por separado derechos de obra, edición, traducción, transcripción, diccionario/base de datos, modelo/pesos y derivados. Mantener atribuciones, avisos, licencias y restricciones recuperables.
 
 | Tipo de recurso externo | Regla de incorporación |
 |---|---|
-| Textos, corpus, ejemplos, transcripciones y anotaciones | Permitidos si la obra y la copia/transcripción concreta tienen derechos y licencia compatibles con el uso y distribución previstos. |
-| Diccionarios, léxicos, terminologías y traducciones | Permitidos bajo la licencia exacta del recurso y sus condiciones de atribución, modificación y redistribución. |
-| Modelos, checkpoints y pesos preentrenados | Permitidos solo tras verificar la licencia/terms específicos del modelo y de sus pesos, incluyendo uso comercial, derivados, restricciones de campo/usuario y redistribución o servicio. No asumir que «open weights» significa licencia libre. |
-| Recursos derivados, índices, embeddings y perfiles entrenados | Permitidos cuando el análisis documentado de las fuentes y sus licencias autorice el uso y la forma de distribución prevista; conservar trazabilidad y restricciones aplicables. |
+| Textos, corpus, ejemplos, transcripciones y anotaciones | Recursos libres/licenciados: conforme a sus términos. Material protegido bajo permiso interno: solo desarrollo interno confidencial con base legal aplicable; nunca redistribuir ni publicar. |
+| Diccionarios, léxicos, terminologías y traducciones | Recursos libres/licenciados: según licencia. Material protegido: uso interno propio solo con base legal aplicable; no copiar ni distribuir definiciones, traducciones o extractos protegidos. |
+| Modelos, checkpoints y pesos preentrenados | Verificar licencia/términos del modelo y pesos, datos de entrenamiento declarados, descarga, uso interno, ajuste, uso comercial, restricciones y redistribución/servicio. Los modelos/pesos protegidos o restrictivos se usan solo internamente cuando sus términos lo permitan; no distribuirlos sin permiso. |
+| Recursos derivados, índices, embeddings y perfiles lingüísticos | Crear y utilizar internamente cuando la fuente se haya usado legítimamente. Si contienen, reconstruyen o siguen sujetos a restricciones de material protegido, mantener privados y no distribuir sin autorización expresa. |
 | CC0 y dominio público verificable | Permitidos; conservar registro de procedencia y hash aunque no se exija atribución. |
 | CC BY | Permitidos con atribución, avisos, licencia y modificaciones preservados de forma visible y recuperable. |
 | CC BY-SA | No se excluyen de forma absoluta: incorporación condicionada a una revisión documentada de ShareAlike, compatibilidad del producto y obligaciones sobre adaptaciones/redistribución. Mantener bloqueados hasta completar esa revisión. |
@@ -72,6 +81,12 @@ No se debe rechazar un corpus por el mero hecho de ser externo. Tampoco se debe 
 5. **NC, ND, restricciones incompatibles o licencia desconocida:** excluir de forma predeterminada. No cambiar su etiqueta ni mezclarlos con fuentes aprobadas para alcanzar cuotas.
 
 Este documento no reemplaza la licencia de una fuente ni constituye dictamen jurídico. Cuando haya incertidumbre material sobre derechos, el registro debe dejar la fuente en estado bloqueado.
+
+## 3 bis. Prohibiciones de uso fuera del alcance autorizado
+
+No eludir paywalls, DRM, controles de acceso, autenticación, cuotas, restricciones técnicas ni términos de proveedores. No adquirir datos personales innecesarios, datos sensibles o audio/identificadores de hablantes cuando no sean necesarios y no exista base legítima. No subir material protegido a servicios de terceros, asistentes externos, logs, CI o artefactos que no estén autorizados a procesarlo. No copiar código fuente, scripts, bibliotecas, runtimes, software ni servicios de terceros bajo esta autorización de contenido lingüístico; dichos elementos requieren licencia/permiso propio.
+
+Los informes públicos o de CI deben limitarse a métricas agregadas y trazabilidad no sensible. El material protegido y los archivos completos de corpus permanecen privados fuera de Git, salvo permiso de redistribución expreso y verificado.
 
 ## 4. Procedencia, separación y almacenamiento
 

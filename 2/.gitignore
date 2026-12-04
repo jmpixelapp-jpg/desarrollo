@@ -3,3 +3,6 @@
 
 # Corpus externo y modelos auxiliares; solo uso privado local, nunca versionar.
 .private-training-corpus/
+
+# Corpus humano PD/CC0 privado de pruebas; nunca versionar contenido fuente.
+.private-human-test-corpus/

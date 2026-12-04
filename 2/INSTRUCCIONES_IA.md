@@ -1,3 +1,23 @@
+## DATA-153 — adquisición Tatoeba CC0 y perfil auxiliar provisional (4 de diciembre de 2026)
+
+- Informe reproducible: `docs/DATA_153_TATOEBA_CC0_AUXILIARY_ACQUISITION_2026-12-04.md`.
+- Workflow real #47256618418 completado: export oficial Tatoeba CC0, 86.952 documentos aceptados / 475.361 rechazados, 20/30 idiomas base representados y cero documentos con tag regional explícito.
+- Solo se generaron 5 perfiles puntuables (`bn`, `en`, `fr`, `ru`, `uk`); 15 idiomas quedaron con volumen insuficiente y 10 no tuvieron documentos. El holdout interno provisional (98,3586% top-1) procede del mismo export y no es gold ni validación independiente.
+- Artefacto #15805571372: informe agregado y perfil derivado, SHA-256 verificado, retención 90 días hasta el 4 de marzo de 2027. No contiene frases fuente ni el JSONL preparado.
+- Tatoeba sigue siendo corpus externo auxiliar; no se mezcla con originales, no entra al runtime y no altera DATA-30/G-DATA-30/G-EXTRACT-30 o COMPRENSIÓN-30.
+
+---
+
+## DATA-150 — seguimiento exacto de recepción humana por 97 tags (4 de diciembre de 2026)
+
+- PR #314 integrada en `main` mediante commit `a9bb4297948d2b5eb3d3028e408d8e88195905b9`.
+- La cola `scripts/report-human-acquisition-queue.mjs` valida 97 tags únicos × 2 familias (literatura y diálogo) = 194 slots, sin duplicados y con conciliación obligatoria de métricas.
+- `tagProgress` informa cada tag exacto; `languageProgress` resume los 30 idiomas base. `--format tag-csv` genera 97 filas agregadas y conserva el CSV anterior de 194 filas.
+- Estado de la ejecución auditada: 0/194 documentos humanos recibidos; 194/194 pendientes. El informe no crea documentos, titulares, revisores o firmas ni expone manuscritos, IDs, hashes, rutas o identidades.
+- Ficha: `docs/DATA_150_EXACT_TAG_HUMAN_INTAKE_PROGRESS.md`. No modifica DATA-30 ni habilita gates.
+
+---
+
 ## DATA-151/152 — Wikisource exacto por tag y matriz externa 30/97 (4 de diciembre de 2026)
 
 - Importador: `scripts/prepare-wikisource-training-corpus.mjs` (extractor 0.2.0). Admite los 97 tags del catálogo, con `sourceEdition` explícita.

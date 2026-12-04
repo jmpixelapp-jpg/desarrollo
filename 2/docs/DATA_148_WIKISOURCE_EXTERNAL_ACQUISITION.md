@@ -10,7 +10,7 @@
 - \`scripts/prepare-wikisource-training-corpus.mjs\` consulta la API REST de cada edición Wikisource indicada en un manifiesto explícito: metadatos \`/page/{title}/bare\` y HTML \`/page/{title}/html\`.
 - Conserva el identificador de página, revisión más reciente, timestamp, modelo de contenido y cualquier licencia técnica que exponga la API. El identificador de revisión permite reconstruir qué versión de la página se procesó.
 - Extrae texto de HTML, elimina elementos de navegación/edición/scripts, conserva párrafos, decodifica entidades Unicode y calcula SHA-256 del texto resultante.
-- Procesa páginas secuencialmente (1 segundo entre páginas por defecto), limita tamaños, tiempo de petición y páginas por manifiesto, y rechaza redirecciones fuera de la edición de idioma.
+- Procesa páginas secuencialmente (1 segundo entre páginas por defecto), limita tamaños, tiempo de petición y páginas por manifiesto, no sigue redirecciones y exige `text/html`/XHTML desde el mismo host de la edición.
 - Solo admite tags base exactos del catálogo. Una edición \`en\` no se registra como \`en-US\` y no se inventa cobertura regional.
 - Rechaza una obra que no incluya licencia declarada, evidencia HTTPS específica de esa obra, revisor humano de referencia, jurisdicción, fecha y referencia de evidencia.
 

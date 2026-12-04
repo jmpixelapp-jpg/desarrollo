@@ -3,6 +3,7 @@
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, basename, resolve, relative, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 import {
   findCommonVoiceValidatedSentencesTsvFiles, parseCommonVoiceValidatedSentencesTsv,
   prepareExternalTrainingRecords, validateCommonVoiceLicenseManifest, MAX_RECORDS
@@ -33,6 +34,7 @@ function reasonCounts(items){
 export async function auditCommonVoiceLocaleIntake({
  inputDirectory,manifestPath,datasetVersion="v27.0",catalog=null,writeReport=false,reportPath=DEFAULT_REPORT
 }={}){
+ assertExternalCorpusOperationDisabled("auditCommonVoiceLocaleIntake");
  if(typeof inputDirectory!=="string"||!inputDirectory.trim())throw new TypeError("inputDirectory es obligatorio.");
  if(typeof manifestPath!=="string"||!manifestPath.trim())throw new TypeError("manifestPath es obligatorio.");
  const targetCatalog=catalog??await loadArea2SourceCorpusTargetCatalog();
@@ -150,6 +152,7 @@ function parseArguments(argv){
  return options;
 }
 export async function runCommonVoiceLocaleIntakeCli(argv=process.argv.slice(2),io=process){
+ assertExternalCorpusOperationDisabled("runCommonVoiceLocaleIntakeCli");
  const options=parseArguments(argv);
  if(options.help){io.stdout.write("DATA-136 — preflight Common Voice por locale exacto\nUso: node 2/scripts/audit-common-voice-locale-intake.mjs --input DIRECTORY --manifest PRIVATE_JSON [--release v27.0] [--output PATH] [--no-report]\n");return 0;}
  const report=await auditCommonVoiceLocaleIntake(options);io.stdout.write(JSON.stringify(report,null,2)+"\n");return 0;

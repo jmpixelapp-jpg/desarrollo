@@ -584,3 +584,14 @@ El segmentador aplica una tabla generada desde el UCD Unicode 18.0.0 del reposit
 El perfil de escritura deja de depender de las expresiones regulares Unicode de Node/ICU para reconocer letras y escrituras. El proyecto genera y versiona rangos desde `UnicodeData.txt` y `Scripts.txt` de Unicode 18.0.0: **158.172 code points Letter en 694 rangos** y **249 rangos Script** para las 13 escrituras usadas en el catálogo (latina, cirílica, griega, árabe, hebrea, han, hiragana, katakana, hangul, devanagari, bengalí, tailandesa y tamil). Las tablas expanden correctamente los pares `First`/`Last` de UnicodeData y el generador valida orden y ausencia de solapamientos.
 
 La clasificación usa búsqueda binaria project-owned. Las letras de scripts no incluidos no se pierden: cuentan como letras no clasificadas, y el idioma permanece `und`. El cambio elimina la dependencia de la versión Unicode del host para este perfil de escritura; no es detección automática de idioma ni resolución visual UAX #9.
+
+
+## Ejecución multilingüe por lotes — API pública
+
+La función `processLanguageDocumentBatch(documents)` ejecuta entre 1 y 30 documentos mediante el mismo pipeline público `processLanguageDocument`. Conserva el orden de entrada, procesa cada documento de forma aislada y devuelve un resultado independiente por índice; un locale no admitido o un documento parcial no cancela el resto del lote.
+
+La salida contiene contadores separados para resultados `complete`, `partial`, `rejected` y `unavailable`, además de `coverage.processedBaseLanguages` y `coverage.missingBaseLanguages`. La cobertura se calcula solo a partir de documentos que devolvieron una estructura completa o parcial. Un lote puede demostrar que sus 30 rutas base se ejecutaron y aun así quedar `partial` cuando un idioma necesita recursos propios pendientes de aprobación (actualmente, sin léxico revisado, zh/ja/th/vi siguen parciales).
+
+El límite de 30 documentos permite una pasada de validación de las 30 bases sin convertir el número de fixtures en aceptación lingüística. La ejecución es secuencial y determinista; los límites de bytes, texto, bloques y segmentos de `processLanguageDocument` continúan aplicándose a cada documento. La API no detecta automáticamente el idioma, no traduce, no entrena modelos y no convierte las salidas en gold.
+
+Exportaciones: `processLanguageDocumentBatch`, `LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION` y `MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS`. La suite añade una ejecución 30/30 en una sola llamada, reconstrucción y orden por documento, aislamiento de un locale rechazado y límites de lote.

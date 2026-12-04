@@ -69,3 +69,30 @@ test("rejects reports from another project and causal links to missing events",(
  assert.throws(()=>synthesizeNarrativeEventInterpretation({work,dialogueBridge:{projectId:"other",matches:[]}}),/mismo proyecto/u);
  assert.throws(()=>synthesizeNarrativeEventInterpretation({work,crossDocumentCausalLinks:{projectId:"synthesis-project",links:[{causeEventId:"missing",effectEventId:"e1"}]}}),/acontecimiento ausente/u);
 });
+
+
+test("projects knowledge and memory observations only into exact containing event evidence",()=>{
+ const characterKnowledgeContext={projectId:"synthesis-project",evolution:{tracks:[{entries:[
+  {entryId:"knowledge:k1",domain:"knowledge",continuityGroupId:"continuity-ana",sourceCharacterId:"ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:2,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {entryId:"memory:m1",domain:"memory",continuityGroupId:"continuity-ana",sourceCharacterId:"ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:3,eventKind:"recalled",epistemicOrOriginKind:"remembered",sourceStatus:"ambiguous",sequenceStatus:"order-tie",sourceEventId:"k1",sourceRelation:"transmitted",evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {entryId:"knowledge:other-revision",domain:"knowledge",continuityGroupId:"continuity-ana",sourceCharacterId:"ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:2,documentOrder:1,chronologyOrder:4,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:{...evidence("chapter-1","Ana abrió la puerta."),revision:2}},
+  {entryId:"knowledge:other-document",domain:"knowledge",continuityGroupId:"continuity-ana",sourceCharacterId:"ana",itemId:"secret",timelineId:"main",documentId:"chapter-2",revision:1,documentOrder:2,chronologyOrder:1,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-2","La alarma sonó.")}
+ ]}] }};
+ const report=synthesizeNarrativeEventInterpretation({work,characterKnowledgeContext});
+ const first=report.dossiers.find(x=>x.eventId==="e1");
+ const second=report.dossiers.find(x=>x.eventId==="e2");
+ assert.deepEqual(first.knowledgeObservations.map(x=>x.entryId),["knowledge:k1","memory:m1"]);
+ assert.equal(first.knowledgeObservations[1].sourceEventId,"k1");
+ assert.equal(first.incomingCausalLinks.length,0);
+ assert.ok(first.reviewSignals.includes("character-knowledge-observation-ambiguous"));
+ assert.ok(first.reviewSignals.includes("character-knowledge-observation-order-tie"));
+ assert.deepEqual(second.knowledgeObservations,[]);
+ assert.equal(report.counts.eventsWithKnowledgeObservations,1);
+ assert.equal(report.counts.eventsWithAmbiguousKnowledgeObservations,1);
+ assert.equal(report.counts.eventsWithTiedKnowledgeObservations,1);
+ assert.ok(Object.isFrozen(first.knowledgeObservations));
+});
+
+test("rejects character knowledge context from another project",()=>{
+ assert.throws(()=>synthesizeNarrativeEventInterpretation({work,characterKnowledgeContext:{projectId:"other",evolution:{tracks:[]}}}),/mismo proyecto/u);
+});

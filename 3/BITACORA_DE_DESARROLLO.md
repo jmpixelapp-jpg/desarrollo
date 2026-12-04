@@ -1912,3 +1912,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Pruebas sintéticas originales:** relectura entre capítulos, contradicción pendiente de revisión, extremo ambiguo, acontecimiento no encontrado, orden declarado inválido y evidencia con revisión incorrecta.
 - **Límites:** no se infiere equivalencia semántica, contradicción factual, verdad de una lectura, causalidad ni identidad. La revisión no modifica el acontecimiento de origen; conserva la evidencia de cada documento.
 - **Validación:** CI pendiente para el commit de esta fase.
+
+
+## 2026-12-04 — comparación de afirmaciones por perspectiva
+
+- **Brecha:** las variaciones entre afirmaciones podían aparecer como contradicciones aunque pertenecieran a perspectivas, fuentes o líneas temporales distintas.
+- **Implementación:** nuevo `src/narrative-claim-perspective-audit.ts`. Compara afirmaciones con `propositionId` y `eventId` explícitos, conservando polaridad, perspectiva, timeline, fuente, orden declarado y evidencia.
+- **Regla de conflicto:** solo se señala oposición de polaridades afirmada/negada dentro de la misma perspectiva y timeline, con anotaciones respaldadas. No determina verdad ni intención.
+- **Integración:** opción `perspectiveClaims` e informe `claimPerspectiveAudit` en `understandMultilingualProject`; contadores por conflicto, variación de perspectiva, variación temporal y ambigüedad. Exportación pública.
+- **Pruebas sintéticas originales:** conflicto en contexto idéntico; perspectiva distinta; timeline distinta; fuente distinta; afirmación ambigua/incierta; acontecimiento sin anclaje; evidencia de revisión incorrecta; proposición enlazada a varios eventos.
+- **Validación:** CI pendiente para esta fase.

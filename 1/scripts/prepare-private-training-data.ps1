@@ -10,6 +10,7 @@ param(
     [switch]$Overwrite,
     [switch]$DryRun,
     [switch]$ReuseExistingTatoeba,
+    [switch]$IncludeUdWordSegmentation,
 
     [string]$OutputRoot = "",
 
@@ -132,6 +133,9 @@ try {
     $nodeVersion = [version]$nodeVersionText
     if ($nodeVersion -lt [version]"22.13.0") {
         throw "Se requiere Node.js 22.13.0 o superior. Versión detectada: $nodeVersionText"
+    }
+    if ($DryRun -and $IncludeUdWordSegmentation) {
+        throw "-DryRun no descarga corpus UD; quite -IncludeUdWordSegmentation o ejecute la preparación UD en modo privado normal."
     }
 
     if ($Resume -and $Overwrite) {
@@ -292,6 +296,34 @@ try {
     $pipelineExitCode = $LASTEXITCODE
     if ($pipelineExitCode -ne 0) {
         throw "El pipeline terminó con código $pipelineExitCode. Revise el estado parcial y reanude con -Resume usando los mismos parámetros."
+    }
+
+    if ($IncludeUdWordSegmentation) {
+        $udTimestamp = [DateTime]::UtcNow.ToString(
+            "yyyyMMdd'T'HHmmss'Z'",
+            [Globalization.CultureInfo]::InvariantCulture
+        )
+        $udRunRoot = Join-Path $resolvedOutputRoot (Join-Path "ud-word-segmentation" $udTimestamp)
+        $udInputDirectory = Join-Path $udRunRoot "source"
+        $udProfileDirectory = Join-Path $udRunRoot "profiles"
+        $udArguments = @(
+            "run",
+            "prepare:ud-word-segmentation-profiles",
+            "--prefix",
+            "1",
+            "--",
+            "--input-dir=$udInputDirectory",
+            "--output-dir=$udProfileDirectory"
+        )
+
+        Write-Host "Adquiriendo solo particiones UD train y entrenando perfiles hash-only Unicode 18.0.0..."
+        Write-Host "La fuente y los perfiles se guardarán fuera de Git en: $udRunRoot"
+        & npm @udArguments
+        $udExitCode = $LASTEXITCODE
+        if ($udExitCode -ne 0) {
+            throw "La adquisición/preparación UD terminó con código $udExitCode. El corpus Tatoeba ya quedó preparado; revise el lock privado UD y repita en una nueva carpeta OutputRoot."
+        }
+        Write-Host "UD finalizado: source/train, lock y perfiles hash-only verificados en $udRunRoot."
     }
 
     exit 0

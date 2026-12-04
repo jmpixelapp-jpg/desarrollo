@@ -226,3 +226,14 @@ El workflow recalculó cada digest a partir del modelo serializado y confirmó c
 Los hashes de perfiles `1.0.0` de la sección DATA-177 quedan **históricos y obsoletos** para el entrenador actual. El hash de los archivos de entrada `train` no cambió; lo que cambió fue la normalización determinista y el dominio de hash del perfil.
 
 Retención: `RUNNER_TEMP` exclusivamente; los archivos fuente y perfiles no se guardaron en Git ni como artifacts. La marca de integración de runtime permanece `false` y la distribución pública permanece `false`. Antes de consumir los perfiles, el propietario aún debe ejecutar el comando local privado de la sección inicial; los perfiles del runner no son una copia persistente en su PC.
+
+
+### Lanzador único Windows con DATA-178
+
+Para adquirir/persistir Tatoeba y las cinco particiones UD en una misma ejecución del propietario, usar el lanzador de [DATA-153](DATA_153_WINDOWS_PRIVATE_CORPUS_LAUNCHER.md) con `-IncludeUdWordSegmentation`. Ejemplo para una raíz privada externa:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-data.ps1 -IncludeUdWordSegmentation -OutputRoot "D:\MotorLiterario-Corpus"
+```
+
+Cuando Tatoeba ya está completo y auditado en esa raíz, añadir `-ReuseExistingTatoeba` para evitar una nueva descarga. Los perfiles se crean en `<OutputRoot>\ud-word-segmentation\<UTC-run>\profiles\` y las fuentes train/lock en el subdirectorio `source\`. Cada ejecución tiene una carpeta fechada que evita sobrescribir adquisiciones previas. La opción es real y descarga cinco archivos train; no es parte de `-DryRun`.

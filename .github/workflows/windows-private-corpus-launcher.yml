@@ -39,6 +39,77 @@ jobs:
             throw "PowerShell launcher dry-run failed with exit code $LASTEXITCODE."
           }
 
+      - name: Verify optional UD train-only acquisition forwarding without downloading corpora
+        shell: pwsh
+        run: |
+          $stubDirectory = Join-Path $env:RUNNER_TEMP "npm-stub-ud"
+          $outputRoot = Join-Path $env:RUNNER_TEMP "private multilingual corpus with spaces"
+          $logPath = Join-Path $env:RUNNER_TEMP "npm-ud-arguments.log"
+
+          New-Item -ItemType Directory -Force -Path $stubDirectory | Out-Null
+          @'
+          @echo off
+          echo %*>>"%NPM_LOG%"
+          exit /b 0
+          '@ | Set-Content -LiteralPath (Join-Path $stubDirectory "npm.cmd") -Encoding ascii
+
+          $env:NPM_LOG = $logPath
+          $env:PATH = $stubDirectory + ";" + $env:PATH
+          $launcherArgs = @(
+            "-NoProfile",
+            "-ExecutionPolicy", "Bypass",
+            "-File", ".\1\scripts\prepare-private-training-data.ps1",
+            "-ReuseExistingTatoeba",
+            "-IncludeUdWordSegmentation",
+            "-OutputRoot", $outputRoot
+          )
+          & pwsh @launcherArgs
+          if ($LASTEXITCODE -ne 0) {
+            throw "PowerShell UD option forwarding failed with exit code $LASTEXITCODE."
+          }
+
+          $calls = @(Get-Content -LiteralPath $logPath)
+          if ($calls.Count -ne 4) {
+            throw "Expected npm install, Tatoeba reuse preflight, Tatoeba reuse pipeline and one UD train-only pipeline call; observed $($calls.Count)."
+          }
+          $allCalls = $calls -join [Environment]::NewLine
+          foreach ($required in @(
+            "--reuse-existing-tatoeba",
+            "--preflight-reuse-only",
+            "run prepare:and-train:external-profiles",
+            "run prepare:ud-word-segmentation-profiles",
+            "ud-word-segmentation",
+            "\source",
+            "\profiles"
+          )) {
+            if (-not $allCalls.Contains($required)) {
+              throw "PowerShell launcher did not forward the UD acquisition path/flag: $required"
+            }
+          }
+          if (-not $calls[1].Contains("--preflight-reuse-only") -or
+              -not $calls[2].Contains("prepare:and-train:external-profiles") -or
+              -not $calls[3].Contains("prepare:ud-word-segmentation-profiles")) {
+            throw "UD acquisition must run only after Tatoeba preflight and successful preparation."
+          }
+          if (-not $allCalls.Contains($outputRoot)) {
+            throw "PowerShell launcher truncated an OutputRoot containing spaces."
+          }
+          Write-Host "Optional UD train-only download and profile paths passed with npm stubbed; no corpus was downloaded."
+
+          Remove-Item -LiteralPath $logPath -Force
+          & pwsh -NoProfile -ExecutionPolicy Bypass -File ".\1\scripts\prepare-private-training-data.ps1" -DryRun -IncludeUdWordSegmentation -OutputRoot $outputRoot
+          if ($LASTEXITCODE -eq 0) {
+            throw "PowerShell launcher unexpectedly accepted -DryRun together with -IncludeUdWordSegmentation."
+          }
+          if (Test-Path -LiteralPath $logPath) {
+            $unexpectedCalls = @(Get-Content -LiteralPath $logPath)
+            if ($unexpectedCalls.Count -gt 0) {
+              throw "DryRun/UD conflict must fail before npm or any network-capable command."
+            }
+          }
+          Write-Host "DryRun correctly rejects UD acquisition before npm installation."
+          $global:LASTEXITCODE = 0
+
       - name: Verify Common Voice Tamil Urdu arguments without downloading packages
         shell: pwsh
         run: |

@@ -126,3 +126,24 @@ El workflow Windows [#47078528684](https://github.com/jmpixelapp-jpg/desarrollo/
 Después de completar la adquisición/entrenamiento privado en el equipo local, el perfil estadístico puede cargarse en el scorer incremental de RUNTIME-30 sin introducir librerías ni servicios externos. La ruta predeterminada del JSON y la forma de validarlo por SHA-256 están documentadas en [LNG-003B — evidencia estadística opcional](CHARACTER_NGRAM_PROFILE_EVIDENCE.md). Allí también se describe cómo mantener una sesión reutilizable por manuscrito y puntuar fragmentos sin parsear repetidamente el modelo.
 
 Esta conexión es opcional: no activa asignación automática de idioma ni convierte el perfil en gold. La validación del perfil y sus resultados siguen siendo privados.
+
+
+## DATA-178 — Tatoeba + UD en una sola ejecución privada
+
+El lanzador admite ahora la opción explícita `-IncludeUdWordSegmentation`. Ejecuta el pipeline Tatoeba/Common Voice solicitado y, solo después de que Tatoeba termine correctamente, descarga las cinco particiones UD `train`, verifica hashes y reconstruye los perfiles privados con Unicode propio 18.0.0.
+
+Primera adquisición conjunta, guardando todo fuera del repositorio:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-data.ps1 -IncludeUdWordSegmentation -OutputRoot "D:\MotorLiterario-Corpus"
+```
+
+Si Tatoeba 30/30 ya existe y fue auditado en esa misma raíz, evitar otra descarga:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\1\scripts\prepare-private-training-data.ps1 -ReuseExistingTatoeba -IncludeUdWordSegmentation -OutputRoot "D:\MotorLiterario-Corpus"
+```
+
+El lanzador deja los archivos UD en `D:\MotorLiterario-Corpus\ud-word-segmentation\<UTC-run>\source\` y los cinco perfiles en el subdirectorio `profiles\`. La carpeta de cada ejecución tiene un timestamp UTC para no sobrescribir una adquisición anterior. El lock incluye la procedencia y SHA-256 de las cinco fuentes. La opción no descarga `dev` ni `test`, y no sube nada a GitHub. Si UD falla, el script devuelve error, pero conserva el resultado Tatoeba ya auditado.
+
+`-DryRun` es incompatible con `-IncludeUdWordSegmentation` porque el segundo activa descargas reales; el lanzador rechaza esa combinación antes de instalar dependencias o ejecutar npm. La CI Windows comprueba el forwarding usando un stub de npm, sin descargar corpus.

@@ -104,7 +104,8 @@ export function traceNarrativeReferenceRelationsAcrossEvents(input:{
   if(!cycle||!canonicalList(cycle.entityIds)||!canonicalList(cycle.claimIds))throw new TypeError("Ciclo de referencias mal formado.");
   const contexts=cycle.entityIds.map((id:string)=>getContext(id));
   const eventIdsForCycle=[...new Set(contexts.flatMap((c:NarrativeCrossDocumentEntityEventContext)=>c.eventIds))].sort();
-  const evidence=story.events.filter(e=>eventIdsForCycle.includes(e.eventId)).map(e=>Object.freeze({...e.evidence}));
+  const cycleEventIdSet=new Set(eventIdsForCycle);
+  const evidence=story.events.filter(e=>cycleEventIdSet.has(e.eventId)).map(e=>Object.freeze({...e.evidence}));
   return Object.freeze({traceId:"cross-event:cycle:"+index+":"+cycle.entityIds.join("::"),entityIds:Object.freeze([...cycle.entityIds]),claimIds:Object.freeze([...cycle.claimIds]),eventIds:Object.freeze(eventIdsForCycle),evidence:Object.freeze(evidence),interpretation:eventIdsForCycle.length?"structural-cycle-with-event-context-review-required" as const:"structural-cycle-without-event-context" as const});
  });
  const allEventIds=new Set([...relationTraces.flatMap(t=>[...t.leftContext.eventIds,...t.rightContext.eventIds]),...cycleTraces.flatMap(t=>t.eventIds)]);

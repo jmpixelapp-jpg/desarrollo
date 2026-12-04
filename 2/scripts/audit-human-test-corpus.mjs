@@ -391,7 +391,7 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
       tag.partialDocumentCount += 1;
       partialDocumentCount += 1;
     }
-
+  }
 
   const languageProgress = [...languages.values()].map(item => Object.freeze({
     ...item,

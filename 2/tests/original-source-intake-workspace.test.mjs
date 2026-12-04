@@ -29,7 +29,7 @@ const CREATOR_TRUST_STORE = {
     publicKeyPem:CREATOR_KEY_PAIR.publicKey.export({type:"spki",format:"pem"})
   }]
 };
-function signedAuthorshipDeclaration({creatorReference=CREATOR_REFERENCE, declarationReference="internal-human-authorship-declaration:team-a-v1", aiAssistance="none"}={}){
+function signedAuthorshipDeclaration({creatorReference=CREATOR_REFERENCE, declarationReference="internal-human-authorship-declaration:team-a-v1", aiAssistance="none", resourceBinding}={}){
   const declaration={
     schemaVersion:"1.0.0",
     classification:"human-original",
@@ -39,7 +39,7 @@ function signedAuthorshipDeclaration({creatorReference=CREATOR_REFERENCE, declar
     declarationReference,
     declaredAt:"2026-12-01T00:00:00.000Z"
   };
-  const payload=Buffer.from(JSON.stringify(buildHumanAuthorshipSigningPayload(declaration)),"utf8");
+  const payload=Buffer.from(JSON.stringify(buildHumanAuthorshipSigningPayload(declaration,resourceBinding)),"utf8");
   return {
     ...declaration,
     signature:{
@@ -120,8 +120,12 @@ function sourceRows({
 function jsonl(rows){return rows.map(row=>JSON.stringify(row)).join("\n")+"\n";}
 function resourceFor(text,{variantTag="en",family="literary-corpus",...overrides}={}){
   const bytes=Buffer.from(text,"utf8");
+  const resourceId="project-owned-"+variantTag+"-"+family+"-v1";
+  const resourceBinding={
+    resourceId,family,languageTag:variantTag,sha256:sha256BytesNode(bytes)
+  };
   return {
-    resourceId:"project-owned-"+variantTag+"-"+family+"-v1",family,
+    resourceId,family,
     relativePath:"corpora/"+variantTag+"/"+family+".jsonl",format:"jsonl",
     byteLength:bytes.byteLength,sha256:sha256BytesNode(bytes),
     languageTag:variantTag,variantTags:[variantTag],observedScripts:["Latn"],direction:"ltr",
@@ -130,7 +134,8 @@ function resourceFor(text,{variantTag="en",family="literary-corpus",...overrides
     creatorReference:"internal-creator:team-a",sourceReference:"internal-original-work:"+variantTag+"-001",
     createdAt:"2026-12-01T00:00:00.000Z",privacyStatus:"non-personal",
     authorshipDeclaration:signedAuthorshipDeclaration({
-      declarationReference:"internal-human-authorship-declaration:"+variantTag+"-"+family+"-v1"
+      declarationReference:"internal-human-authorship-declaration:"+variantTag+"-"+family+"-v1",
+      resourceBinding
     }),
     review:{status:"pending",reviewerReferences:[],evidenceReference:"awaiting-independent-review"},
     ...overrides

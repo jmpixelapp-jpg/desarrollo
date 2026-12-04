@@ -288,9 +288,8 @@ export async function acquireHumanGithubPdCc0Sample({
   const codePoints = Array.from(text).length;
   if (codePoints < MIN_TEXT_CODE_POINTS) fail("la extracción Markdown contiene menos texto útil que el mínimo.");
   if (!/\p{Script=Latin}/u.test(text)) fail("el cuerpo no contiene evidencia de escritura latina.");
-  if (/\p{Script=Han}/u.test(text) || /\p{Script=Arabic}/u.test(text)) {
-    fail("la obra incorpora escrituras ajenas que requieren revisión antes de este lote base.");
-  }
+  // Other scripts are measured by the shared observer and must remain visible
+  // as quality signals; they are not silently dropped or used as an acquisition bypass.
 
   const workspaceRoot = await createPrivateWorkspace(workspace);
   const relativeTextPath = "texts/es/tomochic-1893-1911.txt";
@@ -382,6 +381,7 @@ export async function acquireHumanGithubPdCc0Sample({
         sourceEditionYear: record.sourceEditionYear,
         sourceQuality: record.sourceQuality,
         sourceQualityNote: record.sourceQualityNote,
+        sourceScriptPolicy: "latin-required; other-scripts-measured-by-observer-not-rejected",
         cc0EvidencePhrasesMatched: record.cc0EvidencePhrases.length,
         cc0EvidenceLinksMatched: record.cc0EvidenceLinks.length,
         markdownPreparation: "frontmatter-removed-and-limited-markdown-markup-cleanup-v1"

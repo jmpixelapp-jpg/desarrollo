@@ -153,7 +153,7 @@ function parseEpub(entries) {
       });
     }
   }
-  const spineIds = [...opf.matchAll(/<itemref\b[^>]*\bidref\s*=s*("([^"]+)"|'([^']+)')[^>]*\/?\s*>/giu)].map(m => m[2] ?? m[3]);
+  const spineIds = [...opf.matchAll(/<itemref\b[^>]*\bidref\s*=\s*("([^"]+)"|'([^']+)')[^>]*\/?\s*>/giu)].map(m => m[2] ?? m[3]);
   const spinePaths = spineIds
     .map(id => items.get(id))
     .filter(item => item && !item.properties.split(/\s+/u).includes("nav"))

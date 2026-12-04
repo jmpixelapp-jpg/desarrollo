@@ -171,3 +171,6 @@ La insuficiencia CC0 de esos 10 idiomas no demuestra que no existan datos extern
 Se restauraron las CLI verificadas de Tatoeba, preparación privada y entrenamiento estadístico. Se añadió `1/ENTRENAR_30_IDIOMAS.bat` y el workflow `.github/workflows/area-1-authorized-corpus-training.yml`. La ruta utiliza el catálogo exacto de Tatoeba, acepta CC0 1.0 y CC BY 2.0 FR con atribución, ejecuta auditoría y lector verificado antes de entrenar, y mantiene datos/perfiles fuera de Git y sin publicarlos como artefactos.
 
 **Estado del entrenamiento:** ruta preparada; la adquisición y entrenamiento real de la nueva campaña aún deben confirmarse mediante el resultado del workflow. No marcar ningún idioma como entrenado hasta leer los registros por idioma y el hash del perfil resultante.
+
+
+Inicio de la primera campaña autorizada por el propietario: se solicita ejecutar [live-authorized-linguistic-training-30] con Tatoeba CC0 + CC BY 2.0 FR, conservando atribución, auditoría y resultados privados. Cuota inicial: hasta 1.000 registros por idioma; el workflow debe validar el proyecto antes de descargar o entrenar.

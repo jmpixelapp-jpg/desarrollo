@@ -5,7 +5,7 @@
   "authorization": {
     "authorizedAt": "2026-12-02",
     "authorizedBy": "project-owner",
-    "scope": "external linguistic content and resources (texts, corpora, dictionaries, translations, annotations, transcripts, models/weights and derived resources) for acquisition, audit, preparation, training, evaluation, testing and incorporation into the final product, subject to exact per-resource license and intended distribution terms; third-party source code, software libraries, runtimes and hosted services require separate compatible licenses/authorization",
+    "scope": "externally licensed texts, corpora, dictionaries, lexicons, glossaries, terminology resources, translations, transcripts/transcriptions, annotations, pretrained models and weights, derived resources and linguistic profiles for acquisition, reading, analysis, preparation, transformation, training, evaluation, inference, fine-tuning and product integration, subject to exact resource/model license and intended distribution terms; third-party source code, software libraries, runtimes and hosted services require separate compatible licenses/authorization",
     "productIncorporationAuthorized": true,
     "conditions": [
       "verify exact license and rights for the specific work, dataset, package, model and version",
@@ -17,7 +17,9 @@
       "do not misrepresent third-party resources as project-original or exclusively owned"
     ],
     "noRepeatOwnerApprovalForCompatibleResources": true,
-    "codeAndServicesExcludedFromGeneralPermission": "Third-party source code, scripts, libraries, runtimes, software and hosted services require their own compatible license or separate authorization."
+    "codeAndServicesExcludedFromGeneralPermission": "Third-party source code, scripts, libraries, runtimes, software and hosted services require their own compatible license or separate authorization.",
+    "pretrainedModelsAndWeightsIncluded": true,
+    "derivedResourcesAndLinguisticProfilesIncluded": true
   },
   "sources": [
     {
@@ -340,19 +342,32 @@
     "reaffirmedAt": "2026-12-03",
     "authorizedBy": "project-owner",
     "status": "active",
-    "purpose": "accelerate acquisition, preparation, linguistic training, evaluation and functional testing across the project's 30 target languages",
+    "purpose": "real product development across the 30 target languages using externally licensed texts, corpora, dictionaries, lexicons, glossaries, translations, transcripts, pretrained models and weights, derived resources and linguistic profiles for acquisition, reading, analysis, preparation, transformation, training, evaluation, inference, fine-tuning, testing and product integration",
     "allowedUses": [
       "acquisition",
       "quality-audit",
       "cleaning-and-normalization",
       "training",
       "evaluation",
-      "functional-testing"
+      "functional-testing",
+      "development",
+      "reading-and-analysis",
+      "dictionary-and-lexicon-use",
+      "translation-and-alignment",
+      "transcription",
+      "annotation",
+      "resource-transformation",
+      "product-integration",
+      "pretrained-model-inference",
+      "pretrained-model-evaluation",
+      "pretrained-model-fine-tuning",
+      "derived-resource-creation",
+      "linguistic-profile-generation"
     ],
-    "dataOnly": true,
+    "dataOnly": false,
     "thirdPartySourceCodeAllowed": false,
     "thirdPartySoftwareOrRuntimeAllowed": false,
-    "thirdPartyPretrainedWeightsAllowed": false,
+    "thirdPartyPretrainedWeightsAllowed": true,
     "ownershipClaimAllowed": false,
     "provenanceRequired": true,
     "privateStorageDefault": true,
@@ -366,6 +381,29 @@
       "CC-BY-ND": "excluded-by-default",
       "unknown-or-unverified": "blocked"
     },
-    "instruction": "This project-level authorization supersedes any test-adapter-only restriction in individual scripts. A test-only adapter remains test-only; it does not revoke project-level permission to train with other compatible external corpora."
+    "instruction": "The owner explicitly authorizes the development agent to use external texts, corpora, dictionaries, translations, transcriptions, pretrained models and weights, derived resources and linguistic profiles for active product development and product integration, subject to exact source/model license and terms. This is not test-only or training-only. Do not copy third-party source code/software without separate compatible license. No repeat owner approval is required for compatible resources.",
+    "authorizedResourceKinds": [
+      "texts",
+      "written-corpora",
+      "dictionaries",
+      "lexicons",
+      "glossaries",
+      "terminologies",
+      "translations",
+      "parallel-texts",
+      "transcripts",
+      "transcriptions",
+      "annotations",
+      "pretrained-models",
+      "pretrained-model-weights",
+      "derived-resources",
+      "linguistic-profiles"
+    ],
+    "contentAndModelResourcesAllowed": true,
+    "productIntegrationAllowed": true,
+    "pretrainedModelsAndWeightsOwnerPermission": true,
+    "pretrainedModelsAndWeightsCondition": "Allowed by project owner for inference, evaluation, fine-tuning and integration only when the exact model and weights license/terms permit the intended use, commercial status, derivatives, redistribution or hosted service.",
+    "thirdPartyPretrainedWeightsCondition": "Owner permission is granted; external rights remain governed by exact model and weights license/terms. Check model card, license, usage policy, and provider/API terms separately.",
+    "derivedResourcesAndLinguisticProfilesAllowed": true
   }
 }

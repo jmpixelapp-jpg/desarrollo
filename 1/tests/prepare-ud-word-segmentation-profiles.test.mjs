@@ -73,6 +73,11 @@ const fixtures = new Map([
 test("normaliza tokens con Full Case Folding Unicode 18.0.0 propio", () => {
   assert.equal(normalizeWordToken("Straße", "ja"), "strasse");
   assert.equal(normalizeWordToken("ẞ", "vi"), "ss");
+  assert.equal(normalizeWordToken("I", "tr"), "ı");
+  assert.equal(normalizeWordToken("İ", "tr"), "i");
+  assert.equal(normalizeWordToken("I", "az"), "ı");
+  assert.equal(normalizeWordToken("İ", "az"), "i");
+  assert.equal(normalizeWordToken("I", "en"), "i");
   assert.equal(normalizeWordToken("E\u0301", "vi"), "é");
   assert.equal(normalizeWordToken("ĐẠI   HỌC", "vi"), "đại học");
   assert.equal(normalizeWordToken("  शब्द  ", "hi"), null);

@@ -26,8 +26,10 @@ test("builds event-centred dossiers with temporal, causal and character impact t
  assert.deepEqual(first.outgoingTemporalRelations,["t1"]);
  assert.deepEqual(first.outgoingCausalLinks,["c1"]);
  assert.deepEqual(first.characterImpacts,["i1"]);
+ assert.deepEqual(first.cooccurringEntityIds,["ana"]);
  assert.deepEqual(second.incomingCausalLinks,["c1"]);
  assert.equal(report.counts.eventsWithCausalContext,2);
+ assert.ok(Object.isFrozen(first.cooccurringEntityIds));
 });
 
 test("attaches dialogue, perspective and retrospective context without promoting ambiguity",()=>{

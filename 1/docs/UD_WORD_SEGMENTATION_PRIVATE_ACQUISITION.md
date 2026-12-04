@@ -253,3 +253,56 @@ Se solicita una nueva ejecución de adquisición UD y descubrimiento Common Voic
 - Los perfiles UD son privados y hash-only, sin formas literales ni oraciones; no se suben como artefactos y permanecen sin aprobación de distribución pública/integración runtime.
 
 No cambiar el estado de adquisición hasta comprobar el workflow disparado por este commit y leer sus resultados reales.
+
+## DATA-181 — resultado real de adquisición UD y descubrimiento Common Voice — 4 de diciembre de 2026
+
+**Ejecución:** [Área 1 #47257786377](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257786377)  
+**Job de adquisición/descubrimiento:** 144789373946 — terminó success. El workflow completo seguía esperando el runner macOS Node.js 26 al registrar este informe; los jobs Node.js 26 Windows y Ubuntu y el job principal de adquisición concluyeron correctamente.  
+**Pruebas de importación Common Voice:** [#47257786407](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257786407) — success, 46 + 9 pruebas, cero fallos.
+
+### Universal Dependencies — adquisición real completada
+
+Se descargaron cinco fuentes fijadas (solo particiones train, licencia declarada CC BY-SA 4.0), se verificaron los SHA-256 de los archivos y se generaron cinco perfiles hash-only:
+
+| Variante | Sentencias | Tokens léxicos | Tokens únicos |
+|---|---:|---:|---:|
+| zh-Hant | 3.997 | 82.061 | 16.786 |
+| zh-Hans | 3.997 | 82.061 | 16.706 |
+| ja-JP | 7.050 | 146.279 | 19.576 |
+| vi-VN | 1.400 | 17.028 | 3.280 |
+| th-TH | 2.902 | 60.639 | 5.429 |
+| **Total** | **19.346** | **388.068** | **61.777** |
+
+- Fuentes: 5; idiomas base: 4 (zh, ja, vi, th); variantes exactas: 5.
+- Reconstrucciones inexactas de sentencias: 0/5 perfiles.
+- Formas de tokens no disponibles: 0; formas de superficie no disponibles: 0.
+- Hash SHA-256 de los cinco perfiles recalculado de forma independiente: 5/5 coinciden.
+- Dos tokens contienen guion bajo literal en el conteo diagnóstico (Japanese GSD); no generaron discrepancias de reconstrucción.
+- rawTokenFormsStored=false, rawSentenceTextStored=false; publicDistributionApproved=false y runtimeIntegrationComplete=false.
+- dev y test no fueron descargados. Los perfiles y fuentes solo existieron en RUNNER_TEMP; no se subieron artefactos ni se guardaron en Git.
+
+Los perfiles son estadísticas privadas derivadas de anotaciones UD; no son diccionarios revisados, segmentación gold, ni una aprobación para cambiar el runtime. El par chino usa dos treebanks relacionados (el simplificado es una conversión del GSD tradicional), por lo que no deben contarse como corpus independientes.
+
+Hashes de perfiles calculados y verificados:
+- zh-Hant: f1e0e9715119b8c4c143549ca0d98e01e102d4ff1984d6ba7c5f4c3c887960cb
+- zh-Hans: 7b482d43290c04ccde89e308e49c5223a2d2ffa8201be3b4fb1eb5242f4bb4f2
+- ja-JP: b2a940850f546a2b8b325dddba3ec3bd8745b2d64366da873aa4dc77569b5c02
+- vi-VN: eeb1aa24615d8267884db3385be9c40266a04138b72f945b2a6e494d0838429d
+- th-TH: 6c4ad84c66754a91a2ba698b2b6c5a98fe7e499650a11015b92617098d219d76
+
+### Common Voice v27 — descubrimiento real del catálogo
+
+La consulta del catálogo público obtuvo 410 entradas (410 leídas) y 27 coincidencias exactas para 30 idiomas objetivo. Los idiomas base exactos encontrados fueron:
+
+ar, bn, cs, da, de, el, en, es, fa, fr, he, hi, id, it, ja, ko, nl, pl, pt, ro, ru, ta, th, tr, uk, ur, vi.
+
+Quedaron sin coincidencia exacta base no, sv y zh. Se detectaron cuatro candidatos regionales que requieren evaluación antes de usarse: sv-SE, zh-CN, zh-HK y zh-TW.
+
+**Límite:** status=discovery-only y archiveDownloaded=false. No se descargaron paquetes, archivos de audio ni transcripciones; los 27 paquetes son coincidencias de catálogo, no importaciones ni documentos adquiridos. La prueba separada de importadores valida la cadena de importación sobre fixtures y CLI, pero no sustituye una recepción real de los archivos train.tsv.
+
+### Próximos pasos
+
+1. Conseguir y auditar paquetes Common Voice con licencia/dataset ID exactos, empezando por las coincidencias y manteniendo separados los candidatos regionales.
+2. Revisar derechos y requisitos CC BY-SA antes de distribuir perfiles UD derivados.
+3. Diseñar evaluación held-out independiente de UD para cada variante, sin consumir dev/test durante entrenamiento.
+4. No conectar perfiles hash-only al runtime ni cambiar estados de léxicos hasta obtener material literal permitido, revisión lingüística nativa y pruebas por variante.

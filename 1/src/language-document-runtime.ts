@@ -16,7 +16,7 @@ import { segmentTextDocument } from "./structural-segmenter.js";
 import { buildCanonicalTextDocumentModel, type CanonicalTextDocumentModel } from "./canonical-document-model.js";
 import { profileUnicodeScriptAndDirection, type UnicodeScriptProfileResult } from "./unicode-script-profile.js";
 import { resolveLanguageRuntimeProfile, type LanguageRuntimeProfileResolution } from "./language-runtime-profile.js";
-import { LANGUAGE_CATALOG } from "./language-catalog.js";
+import { LANGUAGE_CATALOG, resolveLanguageTag } from "./language-catalog.js";
 import { analyzeLanguagePunctuation, type LanguagePunctuationAnalysisResult } from "./language-punctuation-policy.js";
 import { collectLanguageEvidenceCandidatesWithScriptProfile, type LanguageEvidenceResult } from "./language-evidence-candidates.js";
 import { selectProvisionalLanguageCandidate, type LanguageCandidateSelectionResult } from "./language-candidate-selection.js";
@@ -804,8 +804,45 @@ export function processLanguageDocument(input: unknown): LanguageDocumentRuntime
  * processLanguageDocument; one bad document never prevents later documents
  * from receiving an independent result.
  */
-export const LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION = "1.0.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION = "1.1.0" as const;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS = 30;
+
+export type LanguageDocumentRuntimeBatchLexicalStrategy =
+  | "orthographic-candidate"
+  | "approved-first-party-lexicon"
+  | "no-approved-lexicon"
+  | "mixed"
+  | "not-applicable";
+export type LanguageDocumentRuntimeBatchLexicalStatus =
+  | "not-applicable"
+  | "no-lexical-content"
+  | "candidate-only"
+  | "covered"
+  | "partial"
+  | "unclassified"
+  | "mixed";
+
+export interface LanguageDocumentRuntimeBatchLexicalCoverageByLanguage {
+  readonly baseLanguage: string;
+  readonly strategy: Exclude<LanguageDocumentRuntimeBatchLexicalStrategy, "not-applicable">;
+  readonly status: Exclude<LanguageDocumentRuntimeBatchLexicalStatus, "not-applicable">;
+  readonly documentCount: number;
+  readonly blockCount: number;
+  readonly wordCandidateCount: number;
+  readonly unclassifiedLexicalRunCount: number;
+  readonly approvedLexiconEntryCount: number;
+}
+
+export interface LanguageDocumentRuntimeBatchLexicalCoverage {
+  readonly strategy: LanguageDocumentRuntimeBatchLexicalStrategy;
+  readonly status: LanguageDocumentRuntimeBatchLexicalStatus;
+  readonly documentCount: number;
+  readonly blockCount: number;
+  readonly wordCandidateCount: number;
+  readonly unclassifiedLexicalRunCount: number;
+  readonly approvedLexiconEntryCount: number;
+  readonly byBaseLanguage: readonly LanguageDocumentRuntimeBatchLexicalCoverageByLanguage[];
+}
 
 export interface LanguageDocumentRuntimeBatchCounts {
   readonly submittedDocuments: number;
@@ -837,6 +874,7 @@ export interface LanguageDocumentRuntimeBatchSuccess {
   readonly status: "complete" | "partial";
   readonly counts: LanguageDocumentRuntimeBatchCounts;
   readonly coverage: LanguageDocumentRuntimeBatchCoverage;
+  readonly lexicalCoverage: LanguageDocumentRuntimeBatchLexicalCoverage;
   readonly results: readonly LanguageDocumentRuntimeBatchItem[];
   readonly limitations: readonly string[];
 }
@@ -848,6 +886,7 @@ export interface LanguageDocumentRuntimeBatchFailure {
   readonly status: "rejected";
   readonly counts: LanguageDocumentRuntimeBatchCounts;
   readonly coverage: LanguageDocumentRuntimeBatchCoverage;
+  readonly lexicalCoverage: LanguageDocumentRuntimeBatchLexicalCoverage;
   readonly results: readonly [];
   readonly error: {
     readonly code: string;
@@ -863,9 +902,110 @@ export type LanguageDocumentRuntimeBatchResult =
 const LANGUAGE_DOCUMENT_RUNTIME_BATCH_LIMITATIONS = Object.freeze([
   "Los documentos se procesan en orden y de forma secuencial para mantener límites de memoria y resultados deterministas.",
   "La cobertura 30/30 significa que los 30 idiomas devolvieron un resultado estructurado; no equivale a aceptación lingüística nativa/gold.",
+  "La cobertura léxica agrega estrategias y resultados por idioma base: candidate-only no equivale a validación nativa; unclassified significa que el texto se conserva sin fronteras léxicas adivinadas.",
   "El lote no detecta ni reasigna idiomas: cada documento conserva su locale explícito y sus límites de procesamiento.",
   "Un documento parcial, rechazado o no disponible no invalida los resultados independientes de los demás documentos."
 ]);
+
+interface MutableBatchLexicalCoverage {
+  readonly baseLanguage: string;
+  readonly strategies: Set<string>;
+  readonly statuses: Set<string>;
+  readonly documents: Set<number>;
+  readonly blocks: Set<string>;
+  wordCandidateCount: number;
+  unclassifiedLexicalRunCount: number;
+  approvedLexiconEntryCount: number;
+}
+
+const BATCH_LEXICAL_STATUS_PRIORITY = [
+  "unclassified",
+  "partial",
+  "candidate-only",
+  "covered",
+  "no-lexical-content"
+] as const;
+
+function summarizeBatchLexicalStatus(statuses: ReadonlySet<string>): LanguageDocumentRuntimeBatchLexicalStatus {
+  if (statuses.size === 0) return "not-applicable";
+  if (statuses.size === 1) return [...statuses][0] as LanguageDocumentRuntimeBatchLexicalStatus;
+  for (const candidate of BATCH_LEXICAL_STATUS_PRIORITY) {
+    if (statuses.has(candidate)) return candidate;
+  }
+  return "mixed";
+}
+
+function summarizeLanguageDocumentBatchLexicalCoverage(
+  items: readonly LanguageDocumentRuntimeBatchItem[]
+): LanguageDocumentRuntimeBatchLexicalCoverage {
+  const byBase = new Map<string, MutableBatchLexicalCoverage>();
+  for (const item of items) {
+    if (item.result.status !== "complete" && item.result.status !== "partial") continue;
+    for (const block of item.result.segmentation.word.blocks) {
+      for (const locale of block.lexicalCoverage?.byLocale ?? []) {
+        const resolution = resolveLanguageTag(locale.languageTag);
+        if (resolution.status !== "catalogued") continue;
+        let current = byBase.get(resolution.baseLanguage);
+        if (current === undefined) {
+          current = {
+            baseLanguage: resolution.baseLanguage,
+            strategies: new Set<string>(),
+            statuses: new Set<string>(),
+            documents: new Set<number>(),
+            blocks: new Set<string>(),
+            wordCandidateCount: 0,
+            unclassifiedLexicalRunCount: 0,
+            approvedLexiconEntryCount: 0
+          };
+          byBase.set(resolution.baseLanguage, current);
+        }
+        current.strategies.add(locale.strategy);
+        current.statuses.add(locale.status);
+        current.documents.add(item.index);
+        current.blocks.add(item.index + ":" + block.nodeId);
+        current.wordCandidateCount += locale.wordCandidateCount;
+        current.unclassifiedLexicalRunCount += locale.unclassifiedLexicalRunCount;
+        current.approvedLexiconEntryCount += locale.approvedLexiconEntryCount;
+      }
+    }
+  }
+
+  const byBaseLanguage = Object.freeze(
+    LANGUAGE_CATALOG.flatMap(language => {
+      const current = byBase.get(language.tag);
+      if (current === undefined) return [];
+      const strategy = current.strategies.size === 1
+        ? [...current.strategies][0] as Exclude<LanguageDocumentRuntimeBatchLexicalStrategy, "not-applicable" | "mixed">
+        : "mixed" as const;
+      return [Object.freeze({
+        baseLanguage: language.tag,
+        strategy,
+        status: summarizeBatchLexicalStatus(current.statuses) as Exclude<LanguageDocumentRuntimeBatchLexicalStatus, "not-applicable">,
+        documentCount: current.documents.size,
+        blockCount: current.blocks.size,
+        wordCandidateCount: current.wordCandidateCount,
+        unclassifiedLexicalRunCount: current.unclassifiedLexicalRunCount,
+        approvedLexiconEntryCount: current.approvedLexiconEntryCount
+      })];
+    })
+  );
+  const strategies = new Set(byBaseLanguage.map(item => item.strategy));
+  const statuses = new Set(byBaseLanguage.map(item => item.status));
+  return Object.freeze({
+    strategy: byBaseLanguage.length === 0 ? "not-applicable" :
+      strategies.size === 1 ? byBaseLanguage[0]!.strategy : "mixed",
+    status: summarizeBatchLexicalStatus(statuses),
+    documentCount: new Set(byBaseLanguage.flatMap(item => {
+      const current = byBase.get(item.baseLanguage);
+      return current === undefined ? [] : [...current.documents];
+    })).size,
+    blockCount: byBaseLanguage.reduce((total, item) => total + item.blockCount, 0),
+    wordCandidateCount: byBaseLanguage.reduce((total, item) => total + item.wordCandidateCount, 0),
+    unclassifiedLexicalRunCount: byBaseLanguage.reduce((total, item) => total + item.unclassifiedLexicalRunCount, 0),
+    approvedLexiconEntryCount: byBaseLanguage.reduce((total, item) => total + item.approvedLexiconEntryCount, 0),
+    byBaseLanguage
+  });
+}
 
 function rejectedLanguageDocumentBatch(
   code: string,
@@ -892,6 +1032,16 @@ function rejectedLanguageDocumentBatch(
       processedBaseLanguageCount: 0,
       cataloguedBaseLanguageCount: LANGUAGE_CATALOG.length,
       allBaseLanguagesRepresented: false
+    }),
+    lexicalCoverage: Object.freeze({
+      strategy: "not-applicable",
+      status: "not-applicable",
+      documentCount: 0,
+      blockCount: 0,
+      wordCandidateCount: 0,
+      unclassifiedLexicalRunCount: 0,
+      approvedLexiconEntryCount: 0,
+      byBaseLanguage: Object.freeze([])
     }),
     results: Object.freeze([] as const),
     error: Object.freeze({ code, message }),
@@ -972,6 +1122,7 @@ export function processLanguageDocumentBatch(input: unknown): LanguageDocumentRu
     const status = partialDocuments + rejectedDocuments + unavailableDocuments > 0
       ? "partial" as const
       : "complete" as const;
+    const lexicalCoverage = summarizeLanguageDocumentBatchLexicalCoverage(results);
 
     return Object.freeze({
       schemaVersion: LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION,
@@ -986,6 +1137,7 @@ export function processLanguageDocumentBatch(input: unknown): LanguageDocumentRu
         cataloguedBaseLanguageCount: LANGUAGE_CATALOG.length,
         allBaseLanguagesRepresented
       }),
+      lexicalCoverage,
       results: Object.freeze(results),
       limitations: LANGUAGE_DOCUMENT_RUNTIME_BATCH_LIMITATIONS
     });

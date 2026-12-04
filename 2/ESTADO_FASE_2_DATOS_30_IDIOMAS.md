@@ -1,20 +1,20 @@
-## DATA-175 — sueco registrado con evidencia de imprenta; adquisición pendiente (4 de diciembre de 2026)
+## DATA-175 — sueco adquirido con evidencia de imprenta; doce bases en CI (4 de diciembre de 2026)
 
 **Rama:** `data163-multiscript-bn-pl-20261204` · **PR:** #343 abierta, sin fusionar.
 
-- Nuevo registro `sv-bannlyst-1918-pd-cc0`, novela sueca de Selma Lagerlöf, primera edición Albert Bonniers, Stockholm, 1918. La autora murió en 1940; el plazo BR expiró al finalizar 2010. Litteraturbanken identifica la edición de 1918, su e-text propia CC0 y ausencia de restricciones conocidas. [DATA-175](docs/DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md).
-- La ficha upstream no tiene `source_note`/`year_note`; en su lugar se exige la presencia de dos frases exactas del imprint dentro del archivo fijado. DATA-163 comprueba esas frases antes de la extracción. No relaja el gate de derechos ni de procedencia.
-- Se amplía el adaptador con `sourceTextIncludes`, fixtures sintéticos, test positivo/negativo y workflow sueco con workspace efímero separado y cleanup. Build/tests/adquisición de esta versión están pendientes.
-- Cobertura ejecutada más reciente: 11/30 bases y 11/97 tags; no sumar sueco hasta que CI lo adquiera y termine cleanup.
-- Sin admisión en DATA-30, entrenamiento, producto, runtime, gold ni distribución. Gates sin cambios.
+- La ficha `sv-bannlyst-1918-pd-cc0` identifica la primera edición Albert Bonniers, Stockholm 1918. Como el manifiesto no contiene `source_note`/`year_note`, el adaptador exige y comprueba contra los bytes dos líneas del imprint: copyright de Albert Bonnier 1918 y colofón de la imprenta de 1918. Ficha y evidencias: [DATA-175](docs/DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md).
+- [Workflow DATA-163 #47440935071](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440935071): **success**. Build Área 2 PASS; suite **33/33 PASS**; doce adquisiciones separadas PASS; resumen agregado y limpieza de doce workspaces PASS.
+- Cobertura empírica: **12/30 bases y 12/97 tags** (ta/es/en/fr/bn/pl/pt/it/cs/uk/no/sv). Total agregado: **3.711.139 bytes**, **3.158.685 code points**, **487 warnings**. Cinco señales `language-fit-mixed` (ta/es/bn/pt/uk) permanecen abiertas para revisión nativa; no son gold.
+- Sueco: 442.823 bytes, 420.321 code points, 52 warnings; SHA-256, CC0 y auditoría PASS, sin alerta automática de mezcla. La ausencia de alerta no certifica naturalidad.
+- Los doce informes excluyen textos (`sourceTextIncluded=false`), entrenamiento/producto/gold/distribución y DATA-30 (`data30Admission=false`). Gates sin cambios; COMPRENSIÓN-30 bloqueado.
 
 ### Próximos pasos
-1. Ejecutar build y suite DATA-163 (33 tests previstos).
-2. Comprobar adquisicion de sueco, SHA-256, dos frases del imprint, estructura, warnings y limpieza.
-3. Revisar lingüísticamente ta/es/bn/pt/uk y la calidad de los otros idiomas adquiridos.
-4. Seguir con de/nl/el/he y localizar id/ro/da en fuentes independientes.
 
----
+1. Revisión humana prioritaria ta/es/bn/pt/uk y revisión de control de las demás siete muestras.
+2. Adquirir nuevas fuentes con edición identificada para de/nl/el/he y buscar fuentes independientes para id/ro/da.
+3. Medir prosa, poesía y diálogo como familias distintas; uk sigue siendo poesía.
+4. No desbloquear interpretación hasta demostrar adquisición y calidad suficiente en las 30 bases.
+
 
 ## DATA-174 — noruego adquirido; DATA-163 alcanza once bases de prueba (4 de diciembre de 2026)
 

@@ -127,3 +127,17 @@ test("consensus audit validates exact snapshot revisions and evidence offsets",(
   work,snapshots:[snap("c1","Ana llega."),wrongRevision],decisions:[first,second]
  }),/Falta el snapshot exacto/u);
 });
+
+
+test("orders identity consensus deterministically without host locale collation",()=>{
+ const first={...decision(),reviewerId:"reviewer-Z"};
+ const second={...decision(),decisionId:"d2",reviewerId:"reviewer-a",reviewReference:"ticket-43"};
+ const third={...decision(),decisionId:"d3",reviewerId:"reviewer-Á",reviewReference:"ticket-44"};
+ const snapshots=[snap("c1","Ana llega."),snap("c2","Ana regresa.")];
+ const forward=auditNarrativeCrossDocumentIdentityReviewConsensus({work,snapshots,decisions:[first,second,third]});
+ const reverse=auditNarrativeCrossDocumentIdentityReviewConsensus({work,snapshots,decisions:[third,second,first]});
+ assert.deepEqual(forward.pairs,reverse.pairs);
+ assert.deepEqual(forward.pairs[0].decisions.map(item=>item.reviewerId),[
+  "reviewer-Z","reviewer-a","reviewer-Á"
+ ]);
+});

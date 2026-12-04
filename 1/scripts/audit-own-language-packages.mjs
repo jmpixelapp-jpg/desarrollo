@@ -157,6 +157,12 @@ async function main() {
   const packages = [];
   for (const entry of registry.packages) {
     const language = entry.baseLanguage;
+    // Preserve valid manifest scope even when a referenced asset is missing,
+    // corrupt, or escapes the package directory. Integrity failures must not
+    // silently remove declared language/variant pairs from the global report.
+    let coverageManifest;
+    let coverageCompleteness;
+    let coverageResourceCount = 0;
     try {
       const manifestPath = safeResolve(dataRoot, entry.manifestPath);
       const manifestStat = await lstat(manifestPath);
@@ -179,6 +185,9 @@ async function main() {
       if (validation.manifest.baseLanguage !== language) {
         throw new Error("El idioma del manifiesto no coincide con el registro maestro.");
       }
+      coverageManifest = validation.manifest;
+      coverageCompleteness = validation.completeness;
+      coverageResourceCount = validation.manifest.resources.length;
       if (validation.manifest.resources.length === 0) {
         packages.push({
           baseLanguage: language,
@@ -264,10 +273,14 @@ async function main() {
         ...coverageSummary(validation.manifest, validation.completeness, "verified")
       });
     } catch (error) {
+      const blockedCoverage = coverageManifest !== undefined && coverageCompleteness !== undefined
+        ? coverageSummary(coverageManifest, coverageCompleteness, "blocked")
+        : {};
       packages.push({
         baseLanguage: language,
         status: "BLOCKED",
-        resourceCount: 0,
+        resourceCount: coverageResourceCount,
+        ...blockedCoverage,
         error: { message: error instanceof Error ? error.message : String(error) }
       });
     }
@@ -308,6 +321,8 @@ async function main() {
     registryId: registry.registryId,
     packageCount: packages.length,
     scopedPackageCount: scopedPackages.length,
+    unscopedPackageCount: packages.length - scopedPackages.length,
+    manifestCoverageScopeComplete: scopedPackages.length === registry.requiredLanguageCount,
     targetVariantCount,
     requiredFamilyCountPerVariant: LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES.length,
     requiredFamilyVariantPairCount,

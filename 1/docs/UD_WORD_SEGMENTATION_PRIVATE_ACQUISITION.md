@@ -83,3 +83,11 @@ La regresión modifica deliberadamente el texto de una sentencia manteniendo los
 La revisión activa una nueva adquisición real con `[live-ud-word-segmentation]`. El resultado no se considerará adquirido hasta que el workflow termine en `success`, verifique los cinco hashes de perfil y confirme cero discrepancias de reconstrucción. Los datos continúan en almacenamiento temporal privado del runner y no se suben como artefactos ni se incorporan a Git.
 
 **Límite de integración:** No acredita integración en `processLanguageDocument`. Los perfiles UD son evidencia estadística privada de tokens observados; no se cargan como diccionarios del runtime, no generan palabras ni autorizan segmentación completa.
+
+## DATA-177 — preflight conjunto de las cinco fuentes UD — 2026-12-03
+
+El entrenador valida ahora los cinco archivos `train` completos antes de escribir el primer perfil: ruta física privada, archivo regular sin symlink, tamaño y SHA-256 del lock, sintaxis CoNLL-U, presencia de oraciones/tokens léxicos y reconstrucción exacta de cada comentario `# text` desde `FORM` y `SpaceAfter=No`. Una discrepancia en cualquier variante bloquea el lote antes de que se escriba un perfil; la segunda lectura durante el entrenamiento conserva la comprobación de integridad frente a cambios entre preflight y escritura.
+
+La regresión nueva coloca la discrepancia en la quinta y última fuente (`th-TH`) y exige que el directorio de salida permanezca vacío. Esto evita que un fallo tardío deje perfiles de las cuatro variantes anteriores aparentando una preparación parcial válida. La prueba de la primera fuente sigue cubriendo el rechazo temprano.
+
+El preflight no promueve los perfiles a diccionarios ni habilita la segmentación automática. Los hashes de frecuencia continúan siendo evidencia estadística privada; `processLanguageDocument` no los consume como límites de palabra.

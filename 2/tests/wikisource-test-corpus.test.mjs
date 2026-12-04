@@ -128,7 +128,7 @@ test("DATA-154 respeta Retry-After y limita la frecuencia de peticiones entre en
   });
   assert.equal(retryResult.status, 200);
   assert.equal(calls, 2);
-  assert.deepEqual(waits, [0, 0]);
+  assert.deepEqual(waits, [], "zero-delay retry and pacing must not create timers");
 
   const pacingState = { lastRequestStartedAt: null };
   let pacedCalls = 0;

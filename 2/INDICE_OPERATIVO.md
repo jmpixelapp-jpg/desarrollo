@@ -4,6 +4,7 @@ La regla general de `PROJECT_PERMISSIONS.md` y `AGENTS.md` sigue limitando terce
 
 - [DATA-162 — autorización, criterios de derechos, trazabilidad y aislamiento](docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md)
 - [DATA-163 — diagnóstico de los 11 idiomas ausentes y candidatos de investigación](docs/DATA_163_DATA154_MISSING_LANGUAGE_TRIAGE_2026-12-04.md)
+- [DATA-164 — recepción humana real: 194 espacios, 0 documentos recibidos](docs/DATA_164_ORIGINAL_HUMAN_INTAKE_ZERO_RECEIPTS_2026-12-04.md)
 - [DATA-154 — adquisición Wikisource solo para pruebas](https://github.com/jmpixelapp-jpg/desarrollo/pull/322) (PR abierta; no integrada en main al redactar esta nota).
 - Los históricos DATA-78/Tatoeba/Common Voice siguen suspendidos salvo que el recurso/operación concreta quede cubierto por DATA-162 y tenga derechos verificados; no ejecutar sus antiguos comandos de entrenamiento.
 

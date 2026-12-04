@@ -187,6 +187,10 @@ const ATTACHED_MORPHEME_LANGUAGES = new Set<SupportedLanguage>([
   "ar", "bn", "fa", "hi", "ja", "ko", "ta", "th", "tr", "ur", "zh"
 ]);
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
+}
+
 function findLiteralOccurrences(
   text: string,
   needle: string,
@@ -194,39 +198,8 @@ function findLiteralOccurrences(
 ): readonly Readonly<{ start: number; end: number; boundaryStatus: MorphologyFormCandidate["boundaryStatus"] }>[] {
   if (!needle) return Object.freeze([]);
   const attachedMorphemesPossible = ATTACHED_MORPHEME_LANGUAGES.has(language);
-  // Unicode case-insensitive matching preserves offsets on the original text;
-  // unlike transforming the whole text, regex indices remain UTF-16 source offsets.
-  const expression = new RegExp(needle.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\function findLiteralOccurrences(
-  text: string,
-  needle: string,
-  language: SupportedLanguage
-): readonly Readonly<{ start: number; end: number; boundaryStatus: MorphologyFormCandidate["boundaryStatus"] }>[] {
-  if (!needle) return Object.freeze([]);
-  const unsegmented = language === "zh" || language === "ja" || language === "th";
-  const output: Array<{ start: number; end: number; boundaryStatus: MorphologyFormCandidate["boundaryStatus"] }> = [];
-  let cursor = 0;
-  while (cursor <= text.length - needle.length) {
-    const start = text.indexOf(needle, cursor);
-    if (start < 0) break;
-    const end = start + needle.length;
-    const leftIsBoundary = !isWordLike(codePointBefore(text, start));
-    const rightIsBoundary = !isWordLike(codePointAt(text, end));
-    if (unsegmented || (leftIsBoundary && rightIsBoundary)) {
-      output.push({
-        start,
-        end,
-        boundaryStatus: unsegmented
-          ? "unsegmented-substring-context-required"
-          : "whole-token-boundary-observed"
-      });
-      if (output.length > MAX_MORPHOLOGY_FORM_HITS) {
-        throw new RangeError("El análisis morfológico supera el máximo de 50.000 coincidencias.");
-      }
-    }
-    cursor = end > start ? end : start + 1;
-  }
-  return Object.freeze(output.map(item => Object.freeze(item)));
-}"), "giu");
+  // Unicode case-insensitive regex preserves UTF-16 indices on the original source.
+  const expression = new RegExp(escapeRegExp(needle), "giu");
   const output: Array<{ start: number; end: number; boundaryStatus: MorphologyFormCandidate["boundaryStatus"] }> = [];
   let match: RegExpExecArray | null;
   while ((match = expression.exec(text)) !== null) {

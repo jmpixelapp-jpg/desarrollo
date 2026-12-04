@@ -1,5 +1,6 @@
-# Workspace local para fuentes originales; nunca versionar manuscritos ni expedientes
+# Workspaces locales para fuentes originales; nunca versionar manuscritos ni expedientes
 .private-source-intake/
+.private-source-intake-v2/
 
 # Corpus externo y modelos auxiliares; solo uso privado local, nunca versionar.
 .private-training-corpus/

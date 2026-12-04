@@ -255,12 +255,14 @@ async function processLanguageDocumentWithApprovedLexiconPackagesUnchecked(
   // Preflight obtains the actual canonical locales of terminal text blocks.
   // The final pass applies only package entries for variants really present.
   const preflight = processLanguageDocument(documentInput);
-  if (preflight.status === "rejected" || preflight.status === "unavailable") {
+  if (!("language" in preflight)) {
     return buildResult(preflight.status, preflight, emptyCoverage());
   }
-  const declaredTags = Object.freeze([...new Set(
-    preflight.language.blockLanguages.map(block => block.canonicalTag)
-  )]);
+  const declaredTags: readonly string[] = Object.freeze(
+    Array.from(new Set<string>(
+      preflight.language.blockLanguages.map(block => block.canonicalTag)
+    ))
+  );
   const declaredSet = new Set(declaredTags);
   const packagesByTag = new Map<string, RecordValue>();
 

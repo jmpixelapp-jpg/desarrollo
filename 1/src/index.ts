@@ -715,12 +715,15 @@ export type {
 } from "./character-ngram-profile-evidence.js";
 
 export {
-  processLanguageDocument,
-  processLanguageDocumentBatch,
   processLanguageDocumentWithApprovedLexiconPackages,
   LANGUAGE_DOCUMENT_LEXICON_PACKAGE_RUNTIME_SCHEMA_VERSION,
   MAX_LANGUAGE_DOCUMENT_LEXICON_PACKAGE_VARIANTS,
-  MAX_LANGUAGE_DOCUMENT_LEXICON_PACKAGE_ASSETS,
+  MAX_LANGUAGE_DOCUMENT_LEXICON_PACKAGE_ASSETS
+} from "./language-document-lexicon-package-runtime.js";
+
+export {
+  processLanguageDocument,
+  processLanguageDocumentBatch,
   LANGUAGE_DOCUMENT_RUNTIME_BATCH_SCHEMA_VERSION,
   MAX_LANGUAGE_DOCUMENT_RUNTIME_BATCH_DOCUMENTS,
   LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
@@ -740,7 +743,10 @@ export type {
   LanguageDocumentLexiconPackageStatus,
   LanguageDocumentLexiconPackageVariantCoverage,
   LanguageDocumentLexiconPackageCoverage,
-  LanguageDocumentLexiconPackageRuntimeResult,
+  LanguageDocumentLexiconPackageRuntimeResult
+} from "./language-document-lexicon-package-runtime.js";
+
+export type {
   LanguageDocumentRuntimeBatchCoveragePolicy,
   LanguageDocumentRuntimeBatchOptions,
   LanguageDocumentRuntimeBatchLexicalStrategy,

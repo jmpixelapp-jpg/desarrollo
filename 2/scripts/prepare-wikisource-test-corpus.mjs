@@ -181,6 +181,7 @@ function getRetryAfterMilliseconds(response, now = Date.now()) {
 export async function fetchWikisourceWithRetry(fetchImpl, url, options, {
   requestDelayMs = 2_000,
   maxRetries = 3,
+  state = { lastRequestStartedAt: null },
   clock = Date.now,
   wait = waitMilliseconds
 } = {}) {
@@ -191,12 +192,14 @@ export async function fetchWikisourceWithRetry(fetchImpl, url, options, {
   if (!Number.isSafeInteger(maxRetries) || maxRetries < 0 || maxRetries > 5) {
     throw new RangeError("maxRetries must be an integer between 0 and 5.");
   }
-  let previousRequestAt = null;
+  if (!isRecord(state) || !Object.hasOwn(state, "lastRequestStartedAt")) {
+    throw new TypeError("state must be a mutable request-pacing record.");
+  }
   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-    if (previousRequestAt !== null) {
-      await wait(Math.max(0, requestDelayMs - (clock() - previousRequestAt)));
+    if (state.lastRequestStartedAt !== null) {
+      await wait(Math.max(0, requestDelayMs - (clock() - state.lastRequestStartedAt)));
     }
-    previousRequestAt = clock();
+    state.lastRequestStartedAt = clock();
     const response = await fetchImpl(url, options);
     if (![429, 503].includes(response?.status) || attempt === maxRetries) return response;
     const retryAfter = getRetryAfterMilliseconds(response, clock());
@@ -281,6 +284,7 @@ export async function prepareWikisourceTestCorpus({
   const candidates = await readManifest(manifestPath, catalog);
   const accepted = [];
   const outcomes = [];
+  const requestPacingState = { lastRequestStartedAt: null };
   for (let index = 0; index < candidates.length; index += 1) {
     const item = candidates[index];
     if (item.status === "pending-source-verification") {
@@ -312,7 +316,7 @@ export async function prepareWikisourceTestCorpus({
           },
           signal: AbortSignal.timeout(30_000)
         },
-        { requestDelayMs, maxRetries }
+        { requestDelayMs, maxRetries, state: requestPacingState }
       );
       checkResponse(metadataResponse, origin, "metadata");
       const metadataText = await readText(metadataResponse, 1024 * 1024, "metadata");

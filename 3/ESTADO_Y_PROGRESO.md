@@ -1643,3 +1643,14 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Se localizaron candidatos primarios para completar los tres perfiles ausentes del primer índice: `Hikayat Abdullah` (id), `Amintiri din copilărie` de Ion Creangă (ro) y `Et Juledigt` de H. C. Frederiksen (da).
 - Se registraron los enlaces y las comprobaciones pendientes en `3/CORPUS_HUMANO_FUENTES_PUBLICAS.md`. No se admiten aún como muestras gold: falta confirmar el texto primario, la edición/transcripción y la etiqueta de derechos de cada copia.
 - Cobertura localizada: 30/30 perfiles con al menos una ruta de fuente candidata; el catálogo principal cubre 27/30 y los tres restantes tienen candidatos externos individuales. La cobertura de fuente no es todavía cobertura de corpus descargado, revisado o gold.
+
+
+## Corrección de cobertura y estado de adquisición (2026-12-03)
+
+- Se incorporaron 27 archivos de texto fuente CC0, uno por idioma: `en`, `zh`, `es`, `fr`, `de`, `ru`, `ja`, `pt`, `it`, `ar`, `ko`, `nl`, `hi`, `bn`, `ur`, `tr`, `pl`, `sv`, `fa`, `vi`, `el`, `he`, `uk`, `cs`, `th`, `no`, `ta`.
+- Se creó `3/corpus/human/manifest.json` con 27 registros, URL de fuente primaria, metadatos de autor/obra, locale, licencia declarada, Git blob SHA upstream y estados separados de derechos/calidad/gold.
+- Se añadió `3/corpus/human/README.md`, con política de uso interno, límites de licencia, exclusiones y separación explícita entre texto humano, texto sintético y corpus gold.
+- Se añadió auditor reproducible `3/scripts/audit-public-domain-human-corpus.mjs` y prueba `3/tests/public-domain-human-corpus.test.mjs`. El auditor verifica rutas, UTF-8 estricto, unicidad, metadatos de frontmatter, longitudes y calcula SHA-256 de los archivos locales.
+- Corrección importante: la cobertura 30/30 indicada en la nota anterior no era válida. La página indonesia localizada era un comentario moderno sobre `Hikayat Abdullah`; el scan de la obra original es Malay/Jawi y no un texto indonesio moderno verificado. El candidato rumano disponible usa una transcripción CC BY-SA, y el danés de Project Gutenberg requiere revisar términos/territorio y no es CC0. Se excluyen los tres.
+- Estado correcto: **27/30 idiomas con muestra fuente incorporada; 0/27 anotadas como gold; 3 idiomas pendientes (`id`, `ro`, `da`)**. Ninguna muestra se declara validación humana de la comprensión del motor.
+- Los cambios de código/datos requieren CI verde antes de declarar la auditoría técnica aprobada.

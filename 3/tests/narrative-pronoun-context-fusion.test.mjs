@@ -4,10 +4,13 @@ import { fuseNarrativePronounContexts } from "../dist/index.js";
 
 const reference = {
   findingId: "f-1", pronoun: "she", role: "speaker",
+  pronounEvidence: { projectId: "p", documentId: "d", revision: 1, start: 20, end: 23, excerpt: "she" },
   candidateStatus: "ambiguous", resolutionStatus: "not-confirmed",
   candidates: [
-    { entityId: "ana", entityKind: "character" },
-    { entityId: "bea", entityKind: "character" }
+    { entityId: "ana", entityKind: "character", matchedForm: "Ana",
+      mentionEvidence: { projectId: "p", documentId: "d", revision: 1, start: 0, end: 3, excerpt: "Ana" } },
+    { entityId: "bea", entityKind: "character", matchedForm: "Bea",
+      mentionEvidence: { projectId: "p", documentId: "d", revision: 1, start: 10, end: 13, excerpt: "Bea" } }
   ]
 };
 const continuity = {
@@ -54,6 +57,14 @@ test("converges three contextual signals on one candidate without resolving iden
   assert.equal(result.items[0].contextAgreement, "convergent");
   assert.deepEqual(result.items[0].candidates.map(item => item.independentContextCount), [3, 0]);
   assert.equal(result.items[0].resolutionStatus, "not-confirmed");
+  assert.equal(result.items[0].pronoun, "she");
+  assert.deepEqual(result.items[0].pronounEvidence, reference.pronounEvidence);
+  assert.equal(result.items[0].candidates[0].matchedForm, "Ana");
+  assert.deepEqual(result.items[0].candidates[0].mentionEvidence, reference.candidates[0].mentionEvidence);
+  assert.deepEqual(result.items[0].candidates[0].eventIds, ["e-1"]);
+  assert.deepEqual(result.items[0].candidates[0].dialogueUtteranceIds, ["u-1"]);
+  assert.equal(result.items[0].candidates[0].continuityDocumentCount, 2);
+  assert.deepEqual(result.items[0].candidates[1].eventIds, []);
 });
 
 test("does not label a context ambiguous as resolved when signals converge", () => {

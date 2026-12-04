@@ -1,5 +1,8 @@
 # Puerta CI del extractor Common Voice — 3 de diciembre de 2026
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe un pipeline, adquisición, auditoría o importación anterior de material lingüístico externo. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite solo consulta lícita como referencia para desarrollo independiente; no autoriza copiar/descargar, importar, procesar, probar con texto externo, entrenar, redistribuir ni integrar esos materiales. No reutilizar corpus, perfiles o resultados históricos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 El flujo de ingreso Common Voice 27.0 debe validar el extractor TAR.GZ junto al importador TSV existente. La puerta dedicada `npm run verify:common-voice-archive` ejecuta las pruebas del extractor ordinario y de rutas PAX extendidas; `npm run verify:common-voice-import` incorpora ambas además de las regresiones de importación por lote, procedencia y lector externo.
 
 ## Casos exigidos

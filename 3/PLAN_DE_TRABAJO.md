@@ -3229,3 +3229,11 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Añadir pruebas sintéticas positivas/negativas para spans, documento, revisión y proyecto.
 - [ ] Verificar type-check, build y suite completa en CI para este incremento.
 - [ ] Integrar en siguiente fase referencias indirectas y decisiones posteriores mediante IDs/eventos explícitos, sin inferir causalidad desde proximidad temporal.
+
+
+### Estado de validación — integración longitudinal de conocimiento
+
+- [x] Área 3 type-check/build y suite: workflow #47446481662 SUCCESS, 2.667/2.667.
+- [ ] Verificar CI del commit final del fixture negativo `e7ce077a60ae662a7ccd1f2db8bb2c19e9519ac2`.
+- [ ] Esperar y revisar integración Área 2→3 #47446481633; no declararla aprobada mientras siga ejecutándose.
+- [ ] Continuar con referencias indirectas y decisiones posteriores mediante enlaces explícitos y evidencia exacta.

@@ -211,6 +211,15 @@ test("excluye rutas de corpus, IDs, texto fuente y hashes del informe derivado",
   assert.deepEqual(queue.policy.gates, { gData30: "0/30", gExtract30: "0/30" });
 });
 
+test("rechaza informes CJK v5 que omiten toda la evidencia por tag", () => {
+  const missingTags = fixtureReport();
+  delete missingTags.byTag;
+  assert.throws(
+    () => buildCjkResidualCandidateReviewQueue(missingTags),
+    /requiere evidencia separada por tag/u
+  );
+});
+
 test("rechaza una versión que no sea v5 o que permita inserción automática", () => {
   const oldVersion = fixtureReport();
   oldVersion.algorithm = "document-partitioned-v4";

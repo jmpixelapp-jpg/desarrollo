@@ -10,7 +10,8 @@ const TARGET_LANGUAGES = Object.freeze([
 const SHA1 = /^[a-f0-9]{40}$/u;
 const SHA256 = /^[a-f0-9]{64}$/u;
 
-export async function auditPublicDomainHumanCorpus({ root } = {}) {
+export async function auditPublicDomainHumanCorpus({
+  assertExternalCorpusOperationDisabled("audit-public-domain-human-corpus.mjs"); root } = {}) {
   const areaRoot = path.resolve(root ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."));
   const manifestPath = path.join(areaRoot, "corpus", "human", "manifest.json");
   const manifestBytes = await readFile(manifestPath);

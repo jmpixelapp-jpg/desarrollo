@@ -1,5 +1,8 @@
 # Manifiesto privado de entradas de entrenamiento externo
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** este manifiesto describía entradas de entrenamiento externo. El lector, manifiesto y preparación de corpus externos están bloqueados bajo la política reference-only vigente. No crear ni consumir manifiestos de terceros; usar referencias y fixtures propios/sintéticos. Política: [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
+
+
 **Área:** 1 — adquisición de datos de 30 idiomas  
 **Componente:** DATA-124  
 **Estado:** constructor y pruebas implementados; el manifiesto solo se genera cuando hay archivos locales que pasan las auditorías.

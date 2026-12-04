@@ -141,3 +141,25 @@ test("orders identity consensus deterministically without host locale collation"
   "reviewer-Z","reviewer-a","reviewer-Á"
  ]);
 });
+
+
+test("copies and freezes identity evidence so later caller mutation cannot rewrite an audit report",()=>{
+ const singleDecision=decision();
+ const single=auditNarrativeCrossDocumentIdentityReviews({
+  work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[singleDecision]
+ });
+ singleDecision.leftEvidence.excerpt="Texto alterado después de la auditoría.";
+ singleDecision.leftEvidence.start=5;
+ assert.equal(single.links[0].evidence[0].excerpt,"Ana llega.");
+ assert.equal(single.links[0].evidence[0].start,0);
+ assert.equal(Object.isFrozen(single.links[0].evidence[0]),true);
+
+ const first=decision();
+ const second={...decision(),decisionId:"d2",reviewerId:"reviewer-2",reviewReference:"ticket-43"};
+ const consensus=auditNarrativeCrossDocumentIdentityReviewConsensus({
+  work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[first,second]
+ });
+ second.rightEvidence.excerpt="También alterado después de la auditoría.";
+ assert.equal(consensus.pairs[0].decisions[1].evidence[1].excerpt,"Ana regresa.");
+ assert.equal(Object.isFrozen(consensus.pairs[0].decisions[1].evidence[1]),true);
+});

@@ -101,7 +101,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       const matchesAnswer=contains(finding.answerEvidence);
       const matchesQuestion=!!finding.questionEvidence&&contains(finding.questionEvidence);
       return [
-        ...(matchesAnswer?[{answerUtteranceId:finding.answerUtteranceId,questionUtteranceId:finding.questionUtteranceId,status:finding.status,roleInExchange:"answer" as const,relatedDocumentId:finding.questionDocumentId,explanation:finding.explanation}]:[]),
+        ...(matchesAnswer?[{answerUtteranceId:finding.answerUtteranceId,questionUtteranceId:finding.questionUtteranceId,status:finding.status,roleInExchange:"answer" as const,...(finding.questionDocumentId?{relatedDocumentId:finding.questionDocumentId}:{}),explanation:finding.explanation}]:[]),
         ...(matchesQuestion?[{answerUtteranceId:finding.answerUtteranceId,questionUtteranceId:finding.questionUtteranceId,status:finding.status,roleInExchange:"question" as const,relatedDocumentId:finding.answerDocumentId,explanation:finding.explanation}]:[])
       ];
     });

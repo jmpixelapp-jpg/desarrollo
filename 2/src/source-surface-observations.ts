@@ -10,6 +10,7 @@ import { observeNarrativePunctuation, DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS,
   MAX_SOURCE_PUNCTUATION_MARKS } from "./source-punctuation-observations.js";
 import { assessDeclaredSourceLanguageFit, SOURCE_LANGUAGE_ACQUISITION_PROFILES_VERSION, type SourceLanguageFitResult } from "./source-language-acquisition-profiles.js";
 import { assessDeclaredSourceLanguageOrthographicEvidence } from "./source-language-orthographic-evidence.js";
+import { observeNarrativeRtlOrthographicMarks } from "./source-rtl-orthographic-marks.js";
 
 /** Language labels supplied by the source; this module does not detect language. */
 export type NarrativeLanguageCode = typeof DOCUMENT_LANGUAGE_CODES[number];
@@ -85,7 +86,7 @@ export interface SourceSurfaceOrthographicEvidence {
 
 export interface SourceSurfaceObservationResult {
   readonly extractor: "narrative-intelligence/source-surface-observations";
-  readonly version: "0.8.0";
+  readonly version: "0.9.0";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -95,6 +96,7 @@ export interface SourceSurfaceObservationResult {
   readonly languageProfileVersion: typeof SOURCE_LANGUAGE_ACQUISITION_PROFILES_VERSION;
   readonly languageFit: SourceLanguageFitResult;
   readonly orthographicEvidence: SourceSurfaceOrthographicEvidence;
+  readonly rtlOrthographicMarks: ReturnType<typeof observeNarrativeRtlOrthographicMarks>;
   readonly status: "complete" | "partial";
   readonly processedTextUnits: number;
   readonly observations: readonly SourceScalarObservation[];
@@ -121,7 +123,7 @@ export interface SourceSurfaceObservationOptions {
   readonly maxPunctuationMarks?: number;
 }
 
-export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.8.0" as const;
+export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.9.0" as const;
 export const DEFAULT_MAX_SOURCE_SURFACE_CODE_POINTS = 100_000;
 export const MAX_SOURCE_SURFACE_CODE_POINTS = 250_000;
 export const MAX_SOURCE_SURFACE_TEXT_UNITS = 2_000_000;
@@ -544,6 +546,9 @@ export function observeNarrativeSourceSurface(
     maxGraphemes: requestedMax,
     maxCodePoints: requestedMax
   });
+  const rtlOrthographicMarks = observeNarrativeRtlOrthographicMarks(
+    snapshot.language, snapshot.text, graphemeSegmentation
+  );
   const sourceStructure = observeNarrativeSourceStructure(snapshot, {
     maxTextUnits: MAX_SOURCE_SURFACE_TEXT_UNITS,
     maxItems: requestedMax
@@ -603,6 +608,14 @@ export function observeNarrativeSourceSurface(
     "La dirección fuerte es una señal aproximada por escritura; no implementa el algoritmo bidireccional Unicode completo.",
     "El ajuste de escritura contrasta el idioma declarado con las escrituras observadas; no detecta idioma ni valida dialecto."
   ];
+  if (rtlOrthographicMarks.markCount > 0) {
+    warnings.push("Se observaron " + rtlOrthographicMarks.markCount +
+      " marcas ortográficas candidatas RTL en " + rtlOrthographicMarks.clusterCount +
+      " grafemas; consulte la capa especializada sin inferir pronunciación ni morfología.");
+  }
+  if (rtlOrthographicMarks.unattachedMarkCount > 0) {
+    warnings.push("Hay marcas ortográficas RTL sin letra base identificable; se preservaron como spans independientes.");
+  }
   if (mixedScriptUnits.length > 0) {
     warnings.push("Se detectaron " + mixedScriptUnits.length +
       " unidades ortográficas con letras de varias escrituras; la señal no decide si son préstamos, transliteraciones, citas o cambios de idioma.");
@@ -639,6 +652,7 @@ export function observeNarrativeSourceSurface(
     languageProfileVersion: SOURCE_LANGUAGE_ACQUISITION_PROFILES_VERSION,
     languageFit,
     orthographicEvidence,
+    rtlOrthographicMarks,
     status: partial ? "partial" : "complete",
     processedTextUnits: fullyProcessedUnits,
     observations: Object.freeze(observations),
@@ -661,7 +675,7 @@ export function observeNarrativeSourceSurface(
     unprocessedRange,
     warnings: Object.freeze([...warnings, ...graphemeSegmentation.warnings, ...sourceStructure.warnings,
       ...textUnits.warnings, ...quoteBoundaries.warnings, ...numericSequences.warnings,
-      ...punctuation.warnings]),
+      ...punctuation.warnings, ...rtlOrthographicMarks.warnings]),
     omissions: Object.freeze(partial
       ? ["El procesamiento conjunto no completó el texto desde el offset UTF-16 " +
           String(unprocessedStart) + "; consulte las omisiones específicas de cada capa."]

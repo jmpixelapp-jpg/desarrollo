@@ -35,6 +35,7 @@ export * from "./narrative-object-event-graph.js";
 
 export * from "./narrative-graph-envelope.js";
 export * from "./source-surface-observations.js";
+export * from "./source-rtl-orthographic-marks.js";
 export * from "./source-language-acquisition-profiles.js";
 export * from "./source-language-variant-acquisition.js";
 export * from "./source-language-orthographic-evidence.js";

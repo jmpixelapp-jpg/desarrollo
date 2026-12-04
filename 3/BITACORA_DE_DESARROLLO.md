@@ -1723,3 +1723,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Cambio:** los componentes se indexan una vez y cada vínculo validado se asigna a su componente en una sola pasada. La salida conserva el orden estable y los mismos conteos de relaciones.
 - **Regresión:** 1.500 componentes desconectados (3.000 observaciones y 1.500 vínculos) verifican agrupación y conteos.
 - **Límites:** solo se agrupan observaciones y relaciones explícitas con evidencia exacta; no se infiere coherencia desde el manuscrito. La suite CI de este commit debe confirmar el cambio.
+
+## 2026-12-04 — asignación contextual de diálogo en escritos largos
+
+- **Objetivo:** eliminar una búsqueda lineal repetida al asociar menciones de personajes con oraciones durante la propuesta de hablantes.
+- **Archivos:** `src/narrative-dialogue-speaker-candidates.ts`, `tests/narrative-dialogue-speaker-candidates.test.mjs`, `docs/ASIGNACION_CONTEXTUAL_DIALOGO_ESCALA.md`, `ESTADO_Y_PROGRESO.md`, `INDICE_OPERATIVO.md`.
+- **Implementación:** spans ordenados una sola vez, detección explícita de solapamientos y búsqueda binaria de la oración contenedora. La entrada original no se reordena ni muta.
+- **Regresiones:** 500 turnos con evidencia exacta y rechazo de spans solapados. Las pruebas existentes conservan ambigüedad y no confirmación.
+- **Complejidad:** asignación O(S log S + M log S), más validación y recorrido de datos.
+- **Límites:** no añade análisis sintáctico ni identifica definitivamente al hablante; todos los resultados siguen siendo candidatos dependientes de anotaciones y señales upstream.
+- **Validación:** commits publicados; CI pendiente. No declarar typecheck, build o suite aprobados hasta consultar el workflow.

@@ -269,3 +269,10 @@ Se amplió el adaptador para validar la escritura esperada por idioma base; el f
 **Privacidad y gates:** `sourceTextIncluded=false`, `trainingUse=false`, `goldUse=false`, `redistribution=false`, `data30Admission=false`; workspaces temporales eliminados. No cambia DATA-30, G-DATA-30, G-EXTRACT-30 ni COMPRENSIÓN-30. La garantía de derechos queda como revisión por recurso declarada, no autenticada criptográficamente. Detalle y métricas en [DATA-171](DATA_171_MULTISCRIPT_PD_CC0_ACQUISITION.md).
 
 La primera ejecución falló por un fixture que sustituía `source_note` y por continuaciones de shell escapadas incorrectamente; ambos defectos se corrigieron antes de la ejecución satisfactoria citada.
+
+
+## DATA-173 — cuatro fuentes adicionales registradas para prueba privada (4 de diciembre de 2026)
+
+Se añaden al allowlist `pt-escrava-isaura-1875-pd-cc0`, `it-pinocchio-bemporad-1902-pd-cc0`, `cs-babicka-1924-pd-cc0` y `uk-kobzar-1840-pd-cc0`. Cada ficha separa derechos de obra, edición y transcripción, incluye evidencia bibliográfica y calcula el plazo del autor bajo la jurisdicción BR. La muestra uk es una colección de ocho poemas en ortografía histórica; no cuenta como prosa/dialogo. Detalles: [DATA-173](DATA_173_FOUR_MORE_PD_CC0_LANGUAGES.md).
+
+**Permiso:** las cuatro fuentes se limitan a workspaces efímeros DATA-163. No se admiten en DATA-30, producto, runtime, entrenamiento, gold ni distribución. La ejecución y la revisión de warnings siguen pendientes hasta que CI concluya.

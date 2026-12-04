@@ -171,7 +171,7 @@ function identifyPlatformLicense(metadataLicense) {
   let url;
   try { url = new URL(metadataLicense.url); } catch { return null; }
   if (url.hostname !== "creativecommons.org") return null;
-  const path = url.pathname.replace(/\\/+$/u, "");
+  const path = url.pathname.replace(/\/+$/u, "");
   if (path === "/licenses/by-sa/4.0") return "cc-by-sa-4.0";
   if (path === "/licenses/by/4.0") return "cc-by-4.0";
   if (path === "/publicdomain/zero/1.0") return "cc0-1.0";

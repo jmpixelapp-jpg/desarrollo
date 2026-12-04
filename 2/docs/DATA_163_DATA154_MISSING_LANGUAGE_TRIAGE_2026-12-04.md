@@ -91,3 +91,10 @@ La secuencia obligatoria sigue siendo: candidato → verificación de obra/edici
 ## 5. Regla de conteo
 
 Un idioma solo pasa a `acquired` cuando el archivo fuente se obtiene realmente, la revisión/edición y licencias quedan trazadas, el texto supera la extracción, y el observador produce un resultado registrado. Un candidato, un escaneo sin procesar, un catálogo, una ficha de derechos o una página de otro idioma no incrementan cobertura. Ninguno de los hallazgos anteriores demuestra cobertura regional; los tags regionales continúan pendientes de evidencia específica.
+
+
+## DATA-166 — corte actualizado de adquisición (4 de diciembre de 2026)
+
+La ejecución más reciente de la iteración DATA-165, workflow [#47281313962](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47281313962), descargó 20 escritos en 20/30 idiomas; el observador procesó 18 completos y 2 parciales (936.052 puntos de código). El informe agregado [#15815443107](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47281313962/artifacts/15815443107) no incluyó texto, IDs ni hashes individuales. Derechos no certificados; efecto cero en DATA-30, gates, runtime y COMPRENSIÓN-30.
+
+Faltaron diez idiomas base: `zh`, `ru`, `nl`, `hi`, `ur`, `tr`, `fa`, `id`, `he` y `no`. DATA-166 añade reintentos de errores transitorios, el mismo reloj/limitador para metadatos y HTML, y diagnóstico por idioma. Hindi e indonesio permanecen pendientes por falta de correspondencia demostrada entre transcripción y edición exacta. Urdu, turco y persa requieren revisión PDF/edición separada. Noruego necesita reintento y licencia de transcripción verificada.

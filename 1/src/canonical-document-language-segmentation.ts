@@ -200,8 +200,9 @@ const NODE_KINDS = new Set<CanonicalDocumentNodeKind>([
 ]);
 const LIMITATIONS = Object.freeze([
   "El idioma y las franjas mixtas deben ser declarados por el llamador; esta operación no detecta idioma ni variante.",
-  "Grafemas y el fallback de palabras para chino, japonés y tailandés dependen de Intl.Segmenter/ICU-CLDR del runtime anfitrión.",
-  "El tokenizador propio solo identifica unidades ortográficas por espacios/signos; las oraciones usan puntuación candidata. Ninguna capa equivale a morfología, sintaxis, cláusulas, diálogo o calidad gold.",
+  "Los grafemas usan el motor propio UAX #29 con tablas Unicode 18.0.0; no se delega en Intl.Segmenter, ICU ni CLDR.",
+  "Las palabras usan límites ortográficos propios por espacios/signos en 26 idiomas. Chino, japonés, tailandés y vietnamita requieren léxico propio aprobado para la variante exacta; las secuencias no cubiertas se conservan como other y el resultado es partial, sin inventar límites.",
+  "Las oraciones usan límites candidatos propios derivados de puntuación y requieren validación por idioma y variante. Ninguna capa equivale a morfología, sintaxis, cláusulas, diálogo o calidad gold.",
   "Los separadores estructurales se informan por separado y no se segmentan como bloques de contenido."
 ]);
 

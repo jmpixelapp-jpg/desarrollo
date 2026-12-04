@@ -17,7 +17,9 @@ Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../A
 8. [Evaluación multilingüe gold](docs/EVALUACION_INTERPRETACION_MULTILINGUE_GOLD.md)
 9. Revisar analizadores, adaptadores, exports y pruebas por dominio.
 
-## Autorización y corpus externo
+## Historial de autorizaciones externas — supersedidas
+
+Los documentos siguientes registran conversaciones y solicitudes anteriores. No conceden permiso para adquirir, almacenar, entrenar o incorporar material externo bajo la política vigente. Consultar exclusivamente [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md) para el alcance actual.
 - [Autorización de uso de corpus externos](docs/AUTORIZACION_USO_CORPUS_EXTERNO_2026-12-02.md)
 - [Solicitud de paquetes de corpus a Área 2](docs/SOLICITUD_CORPUS_EXTERNO_A_AREA2_2026-12-02.md)
 - [Bitácora de autorización](docs/BITACORA_SESION_2026-12-02_CORPUS_EXTERNO.md)

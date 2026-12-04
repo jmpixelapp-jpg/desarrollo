@@ -112,6 +112,43 @@ export function assertExplicitCc0Evidence(evidenceText, requiredPhrases) {
   return true;
 }
 
+async function fetchRenderedSourcePage(sourceUrl, expectedDomain) {
+  const requested = new URL(sourceUrl);
+  if (requested.protocol !== "https:" || requested.hostname !== expectedDomain) {
+    throw new TypeError("La página renderizada de evidencia debe permanecer en el dominio HTTPS declarado.");
+  }
+  const response = await fetch(requested, {
+    headers: { "accept": "text/html", "user-agent": USER_AGENT },
+    signal: AbortSignal.timeout(30_000)
+  });
+  if (!response.ok) {
+    throw new Error("Wikisource devolvió HTTP " + response.status + " al consultar la ficha renderizada de la obra.");
+  }
+  const finalUrl = new URL(response.url);
+  if (finalUrl.protocol !== "https:" || finalUrl.hostname !== expectedDomain) {
+    throw new Error("La redirección de la ficha de licencia salió del dominio HTTPS permitido.");
+  }
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.byteLength === 0 || bytes.byteLength > MAX_PAGE_HTML_BYTES) {
+    throw new Error("La ficha renderizada está vacía o supera el límite de seguridad.");
+  }
+  let html;
+  try {
+    html = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    throw new Error("La ficha renderizada no contiene HTML UTF-8 válido.");
+  }
+  if (!/<html\\b/iu.test(html) || !/<body\\b/iu.test(html)) {
+    throw new Error("La respuesta de evidencia no parece ser una página HTML renderizada.");
+  }
+  return Object.freeze({
+    html,
+    finalUrl: response.url,
+    byteLength: bytes.byteLength,
+    retrievedAt: new Date().toISOString()
+  });
+}
+
 async function fetchParsedPage(pageTitle, domain) {
   const endpoint = new URL("/w/api.php", "https://" + domain);
   endpoint.search = new URLSearchParams({
@@ -217,8 +254,10 @@ export async function acquireHumanPdCc0TestSample({
 
   const parentDomain = new URL(record.sourcePageUrl).hostname;
   const parent = await fetchParsedPage(record.parentPageTitle, parentDomain);
-  const licenseText = wikisourceHtmlToText(parent.html);
-  const combinedLicenseEvidence = licenseText + "\n" + parent.wikitext;
+  const renderedParent = await fetchRenderedSourcePage(record.sourcePageUrl, parentDomain);
+  const renderedLicenseText = wikisourceHtmlToText(renderedParent.html);
+  const parsedLicenseText = wikisourceHtmlToText(parent.html);
+  const combinedLicenseEvidence = renderedLicenseText + "\n" + parsedLicenseText + "\n" + parent.wikitext;
   assertExplicitCc0Evidence(combinedLicenseEvidence, record.evidence.requiredPhrases);
 
   const child = await fetchParsedPage(record.contentPageTitle, parentDomain);
@@ -310,6 +349,9 @@ export async function acquireHumanPdCc0TestSample({
         retrievedAt: child.retrievedAt,
         extraction: "MediaWiki-action-parse-html-to-UTF8-text-v1",
         licenseEvidencePhrases: record.evidence.requiredPhrases,
+        licenseEvidenceCapture: "rendered-source-page-html-plus-mediawiki-parse-wikitext",
+        licenseEvidencePageBytes: renderedParent.byteLength,
+        licenseEvidenceRetrievedAt: renderedParent.retrievedAt,
         licenseEvidenceChecks: getCc0EvidenceDiagnostics(
           combinedLicenseEvidence,
           record.evidence.requiredPhrases

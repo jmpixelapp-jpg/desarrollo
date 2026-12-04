@@ -16,6 +16,11 @@ test("runs the integrated engine over every complete staged human text and repor
   assert.equal(report.reports.length, 27);
   assert.ok(report.summary.total.sentences > 0);
   assert.ok(report.summary.total.utf16Units > 27 * 500);
+  assert.equal(report.summary.total.integrityFindings, 320);
+  assert.equal(report.byLanguage.bn.integrityFindingCounts["invisible-format-character"], 84);
+  assert.equal(report.byLanguage.fa.integrityFindingCounts["invisible-format-character"], 236);
+  assert.equal(report.byLanguage.bn.integrityFindingCounts["unpaired-surrogate"], 0);
+  assert.equal(report.byLanguage.fa.integrityFindingCounts["replacement-character"], 0);
   for (const row of report.reports) {
     assert.equal(row.analysisWindow, "full-document");
     assert.equal(row.counts.utf16Units, row.analyzedTextUtf16Units);

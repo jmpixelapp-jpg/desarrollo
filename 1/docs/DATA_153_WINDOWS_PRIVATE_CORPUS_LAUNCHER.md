@@ -179,3 +179,10 @@ El iniciador usa la misma carpeta privada (`%USERPROFILE%\\MotorLiterario-Corpus
 Este reintento es válido solo cuando Tatoeba ya terminó correctamente. Si la adquisición Tatoeba se interrumpió o no está completa, utiliza el modo de reanudación `-Resume` con los mismos parámetros originales; no uses el reintento UD.
 
 La CI Windows comprueba el orden de instalación, preflight de reutilización, reutilización del perfil Tatoeba y ejecución UD con npm simulado y una ruta de salida con espacios. Esa prueba verifica el forwarding, no descarga corpus reales.
+
+
+### CI de DATA-181 — reintento seguro validado
+
+Workflow Windows [#47255434451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47255434451), commit probado `3fbf38a1c39f0d617ab90db62cb54583ad14a3d3`: **success**. La nueva prueba ejecutó `REINTENTAR_UD_30_IDIOMAS.bat` con npm simulado y comprobó las cuatro llamadas esperadas: instalación, preflight Tatoeba de solo lectura, pipeline con `--reuse-existing-tatoeba` y adquisición UD train-only. También verificó que el OutputRoot con espacios y las rutas `source\\` / `profiles\\` se conservaran.
+
+La prueba no descargó datos reales. Acredita el comportamiento del lanzador; la persistencia real sigue dependiendo de ejecutarlo en el PC del propietario.

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-import { createPrivateKey, sign } from "node:crypto";
+import { createHash, createPrivateKey, sign } from "node:crypto";
 import { lstat, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { buildHumanAuthorshipSigningPayload } from "./human-authorship-attestation.mjs";
 
 const INTERNAL_REFERENCE=/^internal-[A-Za-z0-9._:-]{3,200}$/u;
 const KEY_ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$/u;
@@ -36,11 +37,12 @@ async function readRegularLocalFile(path,label,maxBytes){
 
 export async function signHumanAuthorshipDeclaration({
   resourcePath,
+  documentsPath,
   privateKeyPath,
   keyId,
   outputPath
 }={}){
-  if(!resourcePath||!privateKeyPath||!outputPath||!KEY_ID.test(keyId??"")){
+  if(!resourcePath||!documentsPath||!privateKeyPath||!outputPath||!KEY_ID.test(keyId??"")){
     throw new TypeError("Se requieren --resource, --private-key, --key-id y --output válidos.");
   }
   const resourceBytes=await readRegularLocalFile(resourcePath,"resource.json",MAX_RESOURCE_BYTES);
@@ -63,6 +65,13 @@ export async function signHumanAuthorshipDeclaration({
   if(declaration.signature?.valueBase64){
     throw new Error("La declaración ya contiene una firma; no se sobrescribe ni se vuelve a firmar.");
   }
+  const documentBytes=await readRegularLocalFile(documentsPath,"documents.jsonl",64*1024*1024);
+  const resourceBinding={
+    resourceId:resource.resourceId,
+    family:resource.family,
+    languageTag:resource.languageTag,
+    sha256:createHash("sha256").update(documentBytes).digest("hex")
+  };
   const keyBytes=await readRegularLocalFile(privateKeyPath,"La clave privada Ed25519",MAX_PRIVATE_KEY_BYTES);
   let privateKey;
   try{privateKey=createPrivateKey(keyBytes);}
@@ -70,7 +79,7 @@ export async function signHumanAuthorshipDeclaration({
   if(privateKey.type!=="private"||privateKey.asymmetricKeyType!=="ed25519"){
     throw new Error("La clave privada debe ser Ed25519.");
   }
-  const payload=Buffer.from(JSON.stringify(payloadOf(declaration)),"utf8");
+  const payload=Buffer.from(JSON.stringify(buildHumanAuthorshipSigningPayload(declaration,resourceBinding)),"utf8");
   const signature=sign(null,payload,privateKey).toString("base64");
   const signedResource={
     ...resource,
@@ -94,7 +103,7 @@ export async function signHumanAuthorshipDeclaration({
 
 function parseArguments(argv){
   const values=Object.create(null);
-  const names=new Set(["--resource","--private-key","--key-id","--output"]);
+  const names=new Set(["--resource","--documents","--private-key","--key-id","--output"]);
   for(let index=0;index<argv.length;index+=1){
     const token=argv[index];
     if(token==="--help"||token==="-h")return {help:true};
@@ -108,6 +117,7 @@ function parseArguments(argv){
   return {
     help:false,
     resourcePath:values["--resource"],
+    documentsPath:values["--documents"],
     privateKeyPath:values["--private-key"],
     keyId:values["--key-id"],
     outputPath:values["--output"]
@@ -118,7 +128,7 @@ export async function main(argv=process.argv.slice(2)){
   if(args.help){
     process.stdout.write([
       "Firma local de una declaración de autoría DATA-30 con Ed25519.",
-      "Uso: node 2/scripts/sign-human-authorship-declaration.mjs --resource resource.json --private-key autor-ed25519.pem --key-id CREATOR_KEY_ID --output resource.signed.json",
+      "Uso: node 2/scripts/sign-human-authorship-declaration.mjs --resource resource.json --documents documents.jsonl --private-key autor-ed25519.pem --key-id CREATOR_KEY_ID --output resource.signed.json",
       "La clave privada se lee localmente y no se copia al workspace ni al repositorio.",
       "El resultado solo confirma creación de la firma; el preflight la verifica contra authority/creator-trust-store.json."
     ].join("\n")+"\n");

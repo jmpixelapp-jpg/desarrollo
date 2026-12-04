@@ -4,20 +4,30 @@ on:
   workflow_dispatch:
     inputs:
       sample:
-        description: Previously reviewed sample ID from the private test-source catalog
+        description: Select an approved private test sample or run both
         required: true
+        default: all
         type: choice
         options:
+          - all
           - ta-arignan-cc0
+          - es-tomochic-1911-pd-cc0
   push:
     branches:
       - main
     paths:
       - "2/scripts/audit-human-test-corpus.mjs"
       - "2/scripts/acquire-human-pd-cc0-test-corpus.mjs"
+      - "2/scripts/acquire-human-pd-cc0-github-test-corpus.mjs"
       - "2/data/human-test-corpus/verified-source-catalog.json"
+      - "2/data/human-test-corpus/verified-github-source-catalog.json"
       - "2/tests/audit-human-test-corpus.test.mjs"
       - "2/tests/acquire-human-pd-cc0-test-corpus.test.mjs"
+      - "2/tests/acquire-human-pd-cc0-github-test-corpus.test.mjs"
+      - "2/scripts/source-corpus-target-catalog.mjs"
+      - "2/scripts/run-project-tests.mjs"
+      - "2/src/source-surface-observations.ts"
+      - "2/scripts/audit-human-test-corpus.mjs"
       - "2/src/source-surface-observations.ts"
       - "2/src/source-text-units.ts"
       - "2/src/grapheme-segmentation.ts"
@@ -55,29 +65,47 @@ jobs:
         run: |
           node --test \
             2/tests/audit-human-test-corpus.test.mjs \
-            2/tests/acquire-human-pd-cc0-test-corpus.test.mjs
+            2/tests/acquire-human-pd-cc0-test-corpus.test.mjs \
+            2/tests/acquire-human-pd-cc0-github-test-corpus.test.mjs
 
-      - name: Acquire CC0 Tamil human work into runner-private staging and run extraction
+      - name: Acquire Tamil CC0 human work into runner-private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'ta-arignan-cc0' }}
         env:
-          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-ta
         run: |
           set -o pipefail
           npm --prefix 2 run acquire:human-test-sample -- \
             --sample ta-arignan-cc0 \
             --workspace "$DATA163_PRIVATE_WORKSPACE" \
-            | tee "$RUNNER_TEMP/data163-aggregate-report.json"
+            | tee "$RUNNER_TEMP/data163-tamil-aggregate-report.json"
 
-      - name: Publish privacy-safe aggregate result to job summary
+      - name: Acquire Spanish PD/CC0 work from a pinned edition into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'es-tomochic-1911-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-es
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample es-tomochic-1911-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data163-spanish-aggregate-report.json"
+
+      - name: Publish privacy-safe aggregate results to job summary
         if: always()
         run: |
-          if [ -f "$RUNNER_TEMP/data163-aggregate-report.json" ]; then
-            echo "## DATA-163 — private PD/CC0 human-source test" >> "$GITHUB_STEP_SUMMARY"
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            cat "$RUNNER_TEMP/data163-aggregate-report.json" >> "$GITHUB_STEP_SUMMARY"
-          fi
+          echo "## DATA-163 — private PD/CC0 human-source tests" >> "$GITHUB_STEP_SUMMARY"
+          for report in "$RUNNER_TEMP/data163-tamil-aggregate-report.json" "$RUNNER_TEMP/data163-spanish-aggregate-report.json"; do
+            if [ -f "$report" ]; then
+              echo "" >> "$GITHUB_STEP_SUMMARY"
+              echo "### $(basename "$report")" >> "$GITHUB_STEP_SUMMARY"
+              cat "$report" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
 
-      - name: Remove private source text from the ephemeral runner
+      - name: Remove private source texts from the ephemeral runner
         if: always()
         env:
-          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus
-        run: rm -rf -- "$DATA163_PRIVATE_WORKSPACE"
+          DATA163_PRIVATE_WORKSPACE_TA: ${{ runner.temp }}/data163-human-test-corpus-ta
+          DATA163_PRIVATE_WORKSPACE_ES: ${{ runner.temp }}/data163-human-test-corpus-es
+        run: |
+          rm -rf -- "$DATA163_PRIVATE_WORKSPACE_TA" "$DATA163_PRIVATE_WORKSPACE_ES"

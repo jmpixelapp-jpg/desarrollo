@@ -283,3 +283,10 @@ Se añaden al allowlist `pt-escrava-isaura-1875-pd-cc0`, `it-pinocchio-bemporad-
 Se registra `no-markens-grode-1917-pd-cc0`, con evidencia de la primera edición de 1917, dos partes y 31 capítulos. La revisión BR aplica el art. 41 de la Ley 9.610/1998 a la muerte del autor en 1952. La transcripción conserva 181 NBSP y omite el aparato `Trykkfeil`; se medirán estos elementos sin limpiarlos automáticamente. Ficha: [DATA-174](DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md).
 
 **Pendiente:** adquisición DATA-163 en workspace efímero, SHA-256/auditoría, resumen agregado y limpieza. No contar `no` como adquirido hasta finalizar ese workflow.
+
+
+## Resultado consolidado de DATA-163 — once idiomas (4 de diciembre de 2026)
+
+El workflow [#47440264745](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440264745) terminó success: build Área 2, suite 31/31, once adquisiciones por separado, resumen agregado y limpieza de once workspaces temporales. El lote representa ta/es/en/fr/bn/pl/pt/it/cs/uk/no, 11/30 bases y 11/97 tags. Totales: 3.268.316 bytes de fuentes; 2.738.364 code points; 435 warnings. Cinco informes (ta/es/bn/pt/uk) mantienen señal `language-fit-mixed` y requieren revisión humana. El noruego `Markens grøde` dio 643.966 code points, 78 warnings, SHA-256 y CC0 correctos y auditoría individual PASS. La ausencia de alerta no constituye certificación nativa.
+
+Todos los informes mantienen `sourceTextIncluded=false`, `trainingUse=false`, `goldUse=false`, `redistribution=false` y `data30Admission=false`. Nada se incorpora a DATA-30/gold/runtime/entrenamiento/producto ni se distribuye. Las once muestras son pruebas técnicas privadas, no corpus gold. Gates sin cambios; comprensión bloqueada.

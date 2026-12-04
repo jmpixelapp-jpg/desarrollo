@@ -1,5 +1,8 @@
 # DATA-148 — importación privada de escritos Wikisource con revisión por obra
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe una antigua búsqueda, descarga, preflight, importación o preparación de material de terceros. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite únicamente consulta lícita como referencia para desarrollo independiente; no autoriza adquisición/copia, importación, procesamiento, entrenamiento, evaluación, redistribución ni incorporación al producto. No reutilizar archivos, transcripciones, corpus, perfiles ni recibos aquí descritos. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Fecha:** 3 de diciembre de 2026 (America/Sao_Paulo)  
 **Área:** 2 — DATA-30, adquisición externa auxiliar y trazabilidad  
 **Estado del código:** base DATA-148 integrada en `main` mediante PR #308; ampliación DATA-151 en revisión separada  

@@ -212,3 +212,12 @@ La CI dedicada [47262963293](https://github.com/jmpixelapp-jpg/desarrollo/action
 La ejecución amplia [47262805340](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47262805340) completó con success el job de type-check/build, benchmarks, suite completa, auditoría de los 30 paquetes propios, validación de muestras y preflight. Las matrices Ubuntu y Windows de Node 26 finalizaron success; el runner macOS seguía en cola al redactar esta nota. El anterior fallo de la prueba de idiomas duplicados fue una expectativa de texto incorrecta y quedó corregido; la suite posterior pasó.
 
 **Acción de datos pendiente:** descargar los paquetes CC0-1.0 deseados desde Mozilla Data Collective, guardarlos fuera del repositorio como `ko.tar.gz`, `ur.tar.gz`, etc. y ejecutar el nuevo importador por lotes o el lanzador Windows. No contar los paquetes del catálogo como registros adquiridos hasta tener su recibo y auditoría.
+
+
+### Auditoría final de conteos por idioma — campaña live solicitada 2026-12-04
+
+Se solicita una nueva ejecución de [RUNTIME-30 — authorized external corpus linguistic training](../.github/workflows/area-1-authorized-corpus-training.yml) en `main`, con el marcador de commit `[live-authorized-linguistic-training-30]`. Esta ejecución debe dejar en el log una línea JSON `authorized-external-corpus-training-result` con los campos finales `training.languagesTrained`, `training.recordsByLanguage`, `training.recordsBySource`, `coverage.full30LanguageCoverage`, auditoría y SHA-256 del perfil. Así se verifica de forma directa la presencia de Tamil y los 30 códigos; no se usa el número de eventos de progreso como sustituto de la cobertura final.
+
+Se incorporó al flujo Common Voice el modo `--reuse-existing`. Solo reutiliza un archivo privado si coincide con el recibo previo guardado, el dataset ID, tamaño y SHA-256. Si el archivo no tiene recibo o fue alterado, no se reutiliza; si falta, se requiere MDC_API_KEY para una nueva descarga. El lanzador Windows puede reutilizarlo sin volver a descargarlo.
+
+**Estado externo:** Tatoeba ya cuenta con una campaña real de 29.574 registros; Common Voice tiene descargador y pruebas CI aprobadas, pero todavía no se ha obtenido una clave MDC del propietario ni descargado un paquete real en esta ejecución.

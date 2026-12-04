@@ -235,3 +235,33 @@ test("detects a cycle inside a larger acyclic causal graph without merging unrel
   assert.deepEqual(cycle?.eventIds, ["isolation", "storm"]);
   assert.equal(cycle?.eventIds.includes("arrival"), false);
 });
+
+ 
+test("audits a long acyclic causal chain without overflowing the JavaScript call stack",()=>{
+ const count=6000;
+ const parts=Array.from({length:count},(_,i)=>"E"+i);
+ const longText=parts.join(" ");
+ const longSnapshot={projectId:"p",documentId:"long",revision:1,language:"en",sourceFormat:"txt",text:longText};
+ const longEvidence=(i)=>{const excerpt="E"+i;const start=longText.indexOf(excerpt);return {projectId:"p",documentId:"long",revision:1,start,end:start+excerpt.length,excerpt};};
+ const events=parts.map((_,i)=>({eventId:"event-"+i,timelineId:"main",status:"supported",chronologyOrder:i,causeAssessment:"unknown",evidence:longEvidence(i)}));
+ const links=Array.from({length:count-1},(_,i)=>({linkId:"link-"+i,causeEventId:"event-"+i,effectEventId:"event-"+(i+1),relation:"causes",status:"supported",evidence:longEvidence(i)}));
+ const result=auditNarrativeCausality({requestId:"long-chain",snapshot:longSnapshot,coverage:"partial",events,links});
+ assert.equal(result.indexedEvents,count);
+ assert.equal(result.indexedLinks,count-1);
+ assert.equal(result.signals.length,0);
+});
+
+ 
+test("detects a deep causal cycle without recursive stack growth",()=>{
+ const count=6000;
+ const parts=Array.from({length:count},(_,i)=>"C"+i);
+ const longText=parts.join(" ");
+ const snapshot={projectId:"p",documentId:"deep-cycle",revision:1,language:"en",sourceFormat:"txt",text:longText};
+ const evidenceAt=i=>{const excerpt="C"+i;const start=longText.indexOf(excerpt);return {projectId:"p",documentId:"deep-cycle",revision:1,start,end:start+excerpt.length,excerpt};};
+ const events=parts.map((_,i)=>({eventId:"cycle-"+i,timelineId:"main",status:"supported",chronologyOrder:i,causeAssessment:"unknown",evidence:evidenceAt(i)}));
+ const links=Array.from({length:count},(_,i)=>({linkId:"cycle-link-"+i,causeEventId:"cycle-"+i,effectEventId:"cycle-"+((i+1)%count),relation:"causes",status:"supported",evidence:evidenceAt(i)}));
+ const result=auditNarrativeCausality({requestId:"deep-cycle",snapshot,coverage:"partial",events,links});
+ const cycle=result.signals.find(signal=>signal.reason==="causal-cycle-detected");
+ assert.ok(cycle);
+ assert.equal(cycle.eventIds.length,count);
+});

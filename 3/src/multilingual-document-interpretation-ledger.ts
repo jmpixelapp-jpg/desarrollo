@@ -256,12 +256,12 @@ export function buildMultilingualDocumentInterpretationLedger(input:{
   const links=Object.freeze([...(concordanceBy.get(id)??[])].sort((a,b)=>a.mentionEvidence.start-b.mentionEvidence.start));
   const hasFrame=!!frame.frame,hasEntity=entityMentions.length>0,hasEvent=eventLinks.length>0;
   const clauseRelations=Object.freeze([...(relationsBy.get(id)??[])].sort((a,b)=>a.relationId.localeCompare(b.relationId)));
-  const hasStructuralChannels=clauseRelations.length>0||links.length>0||annotationCoverage.operatorPairs||annotationCoverage.operatorCues;
-  const additionalChannelCount=Number(hasEntity)+Number(hasEvent)+Number(clauseRelations.length>0)+Number(links.length>0)+Number(annotationCoverage.operatorPairs)+Number(annotationCoverage.operatorCues);
-  const annotationState=additionalChannelCount===0?"frame-only":additionalChannelCount>1?"frame-plus-multiple-channels":hasEntity?"frame-plus-entity-mentions":hasEvent?"frame-plus-event-participants":hasStructuralChannels?"frame-plus-structural-channels":"frame-only";
   const annotationCoverage=Object.freeze({predicateFrame:true as const,entityMentions:hasEntity,eventParticipants:hasEvent,
    clauseRelations:clauseRelations.length>0,participantConcordances:links.length>0,operatorPairs:Array.isArray(frame.operatorPairs)&&frame.operatorPairs.length>0,
    operatorCues:Array.isArray(frame.operatorCues)&&frame.operatorCues.length>0});
+  const hasStructuralChannels=annotationCoverage.clauseRelations||annotationCoverage.participantConcordances||annotationCoverage.operatorPairs||annotationCoverage.operatorCues;
+  const additionalChannelCount=Number(hasEntity)+Number(hasEvent)+Number(annotationCoverage.clauseRelations)+Number(annotationCoverage.participantConcordances)+Number(annotationCoverage.operatorPairs)+Number(annotationCoverage.operatorCues);
+  const annotationState=additionalChannelCount===0?"frame-only":additionalChannelCount>1?"frame-plus-multiple-channels":hasEntity?"frame-plus-entity-mentions":hasEvent?"frame-plus-event-participants":hasStructuralChannels?"frame-plus-structural-channels":"frame-only";
   const missingAnnotationChannels=Object.freeze(([
    ["entityMentions","entity-mentions"],["eventParticipants","event-participants"],["clauseRelations","clause-relations"],
    ["participantConcordances","participant-concordances"],["operatorPairs","operator-pairs"],["operatorCues","operator-cues"]

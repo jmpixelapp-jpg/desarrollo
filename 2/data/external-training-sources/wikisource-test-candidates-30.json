@@ -338,8 +338,16 @@
     {
       "baseLanguage": "th",
       "languageTag": "th",
-      "status": "pending-source-verification",
-      "reason": "A Thai biographical page discusses Phra Aphai Mani, but a stable text page plus source-edition date and transcription licence still need verification."
+      "status": "candidate",
+      "sourceEdition": "th",
+      "pageTitle": "นิราศเมืองเพชร",
+      "title": "นิราศเมืองเพชร",
+      "author": "Sunthorn Phu",
+      "authorDeathYear": 1855,
+      "firstPublicationYear": 1923,
+      "sourceEditionYear": 1923,
+      "authorEvidenceUrl": "https://th.wikisource.org/wiki/ผู้สร้างสรรค์:สุนทรภู่",
+      "workEvidenceUrl": "https://th.wikisource.org/wiki/นิราศเมืองเพชร"
     },
     {
       "baseLanguage": "da",

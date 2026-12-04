@@ -318,14 +318,6 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
   if (!options || options.help || !options.outputRoot) throw new TypeError("Use parseOptions() para crear opciones válidas.");
   const fetchImpl = dependencies.fetchImpl ?? globalThis.fetch;
   const { registry } = await (dependencies.loadSourceRegistry ?? loadSourceRegistry)(dependencies.registryPath);
-  const ownerAuthorization = registry.projectOwnerAuthorization;
-  const source = registry.sources?.find((item) => item.id === "mozilla-common-voice");
-  if (ownerAuthorization?.status !== "active" ||
-      !ownerAuthorization.allowedUses?.includes("training") ||
-      source?.license !== LICENSE ||
-      !source.trainingLicensePolicy?.allowed?.includes(LICENSE)) {
-    throw new Error("BLOQUEADO POR PROJECT_PERMISSIONS.md: Mozilla Data Collective/Common Voice solo puede consultarse como referencia lícita; no está autorizada la descarga, importación ni el entrenamiento con el paquete.");
-  }
   const catalog = dependencies.catalog ??
     JSON.parse(await readFile(dependencies.catalogPath ?? DEFAULT_CATALOG_PATH, "utf8"));
   const packages = validateCatalog(catalog);

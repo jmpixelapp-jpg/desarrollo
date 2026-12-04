@@ -24,6 +24,7 @@ echo Antes de continuar se verificaran los 30 idiomas, manifiestos,
 echo conteos y SHA-256. Si falta algo o hay cambios, se detendra.
 echo Solo despues de esa validacion se intentara UD train-only.
 echo No se descargara Tatoeba de nuevo.
+echo El preflight debe aprobar los 30 idiomas y todos los SHA-256.
 echo.
 
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%LAUNCHER%" -ReuseExistingTatoeba -IncludeUdWordSegmentation -OutputRoot "%MOTOR_LITERARIO_CORPUS_ROOT%"

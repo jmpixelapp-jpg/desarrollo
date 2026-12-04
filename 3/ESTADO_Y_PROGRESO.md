@@ -1769,3 +1769,8 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Se preserva la regla de que el checkpoint previo más reciente gobierna; no se interpreta automáticamente el diálogo ni se afirma conocimiento real del personaje.
 - CI del cambio: pendiente de workflow.
 - Diseño y límites: `docs/INDICE_ADQUISICIONES_CONTINUIDAD_CONOCIMIENTO.md`.
+
+### CI — índice de continuidad de conocimiento (2026-12-04)
+
+- Área 3 [workflow #47296657906](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47296657906): **SUCCESS**.
+- Type-check y build aprobados; suite completa: **2.606/2.606 pruebas**, 0 fallos. Incluye la regresión de 1.500 eventos ajenos.

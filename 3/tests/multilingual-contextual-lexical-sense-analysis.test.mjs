@@ -37,7 +37,7 @@ function assertEvidence(text, evidence, name) {
 function hasExactSurface(text, surface, language) {
   const normalizedText = text.normalize("NFC").toLocaleLowerCase("und");
   const normalizedSurface = surface.normalize("NFC").toLocaleLowerCase("und");
-  if (["zh", "ja", "th"].includes(language)) return normalizedText.includes(normalizedSurface);
+  if (["ar", "bn", "fa", "hi", "id", "ja", "ko", "ta", "th", "tr", "ur", "zh"].includes(language)) return normalizedText.includes(normalizedSurface);
   let cursor = 0;
   while (cursor <= normalizedText.length - normalizedSurface.length) {
     const at = normalizedText.indexOf(normalizedSurface, cursor);
@@ -84,6 +84,12 @@ test("finds exact lemma occurrences and compares contextual examples for every l
     assert.equal(candidate.lemma, row.lemma);
     assert.equal(candidate.status, "candidate", language + ": exact source example supplies contextual overlap");
     assert.ok(candidate.exampleContextMatchCount > 0, language);
+    assert.ok(candidate.boundaryStatus === "whole-token-boundary-observed" ||
+      candidate.boundaryStatus === "unsegmented-substring-context-required", language);
+    if (language === "ko") {
+      assert.equal(candidate.boundaryStatus, "unsegmented-substring-context-required",
+        "Korean particles remain attached and must not be labelled whole-token boundaries");
+    }
     assertEvidence(row.exampleText, candidate.evidence, language + ": lemma");
     assertEvidence(row.exampleText, candidate.contextEvidence, language + ": sentence context");
     assert.equal(report.humanReviewQueue[0].requiredReviewers, 2);

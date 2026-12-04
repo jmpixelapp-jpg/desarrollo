@@ -24,6 +24,16 @@ Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../A
 - Los scripts `audit-public-domain-human-corpus.mjs` y `analyze-public-domain-human-corpus.mjs` y sus comandos npm están bloqueados.
 - Las pruebas `public-domain-human-corpus*.test.mjs` se omiten en el test global porque procesaban archivos externos. La admisión de documentos originales encargados/propios y sus pruebas siguen activas.
 
+
+
+## Lectura contextual por acontecimiento — 2026-12-04
+
+- `src/multilingual-document-reading-context.ts`: reúne contexto inmediato, señales narrativas, pronombres, diálogo/candidatos de hablante, coapariciones de entidades y relaciones temporales/fragmentos causales por acontecimiento.
+- Se expone como `readingContext` en el resultado de `understandMultilingualDocument`.
+- Mantiene el orden de lectura separado de la cronología; coaparición separada de identidad/roles; marcadores causales separados de relaciones causa-efecto confirmadas.
+- Contrato y límites: [LECTURA_CONTEXTUAL_POR_ACONTECIMIENTO_0.1.0.md](docs/LECTURA_CONTEXTUAL_POR_ACONTECIMIENTO_0.1.0.md).
+- Suite añadida; CI del commit de implementación pendiente de resultado.
+
 # Índice operativo — Carpeta 3
 
 - **Transmisión de conocimiento:** `src/narrative-knowledge-transmission.ts` ahora prioriza el checkpoint previo más reciente aunque sea ambiguo; una observación ambigua posterior no puede quedar oculta por una adquisición confirmada más antigua. Regresiones añadidas; ver [bitácora de desarrollo](BITACORA_DE_DESARROLLO.md).

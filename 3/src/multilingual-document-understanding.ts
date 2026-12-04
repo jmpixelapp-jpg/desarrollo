@@ -22,6 +22,7 @@ import type { PropositionEntityBridgeReport } from "./multilingual-proposition-e
 import type { MultilingualPropositionFrameIntegrationReport } from "./multilingual-proposition-frame-integration.js";
 import type { MultilingualEventParticipantBridgeReport } from "./multilingual-event-participant-bridge.js";
 import type { MultilingualEventFrameConcordanceReport } from "./multilingual-event-frame-concordance.js";
+import { buildMultilingualDocumentReadingContext, type MultilingualDocumentReadingContextReport } from "./multilingual-document-reading-context.js";
 
 export const MULTILINGUAL_DOCUMENT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_DOCUMENT_UNDERSTANDING_UNITS = 2_000_000;
@@ -83,6 +84,7 @@ export interface MultilingualDocumentUnderstandingReport {
   readonly temporalRelations: NarrativeTemporalRelationCandidateReport;
   readonly eventEntityLinks: NarrativeEventEntityLinkReport;
   readonly eventContextGraph: NarrativeEventContextGraphReport;
+  readonly readingContext: MultilingualDocumentReadingContextReport;
   readonly causalFragments: MultilingualCausalFragmentBridgeReport;
   readonly dialogueSpeakers: NarrativeDialogueSpeakerCandidateReport;
   readonly dialogueReferenceContext: NarrativeDialogueReferenceContextReport;
@@ -338,6 +340,18 @@ export function understandMultilingualDocument(
     }
   }
 
+  const readingContext = buildMultilingualDocumentReadingContext({
+    snapshot,
+    narrative: narrativeSignals,
+    sentenceUnits,
+    pronouns: pronounReferences,
+    quotes: dialogues.candidates,
+    speakers: dialogueSpeakers,
+    entityLinks: eventEntityLinks,
+    temporal: temporalRelations,
+    causal: causalFragments
+  });
+
   const countCue = (kind: "causal" | "temporal" | "conditional" | "concessive" | "purpose" | "coordination") =>
     connectives.candidates.filter(candidate => candidate.kind === kind).length;
 
@@ -362,6 +376,7 @@ export function understandMultilingualDocument(
     temporalRelations,
     eventEntityLinks,
     eventContextGraph,
+    readingContext,
     causalFragments,
     dialogueSpeakers,
     dialogueReferenceContext,
@@ -430,6 +445,7 @@ export function understandMultilingualDocument(
       "Los marcos narrativos y candidatos de evento de narrativeSignals son indicios léxicos; no confirman hechos, agentes, cronología ni causalidad.",
       "Las relaciones temporales se proponen a partir de marcadores explícitos y eventos candidatos previos; no constituyen una cronología absoluta y conservan referentes ambiguos.",
       "Los offsets y fragmentos corresponden al snapshot original y usan unidades UTF-16; el texto nunca se modifica.",
+      ...readingContext.limitations,
       "La cobertura de 30 códigos y las pruebas sintéticas no acreditan precisión lingüística o comprensión humana en los 30 idiomas."
     ])
   });

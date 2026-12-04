@@ -1,3 +1,30 @@
+# Actualización COMPRENSIÓN-30 — lectura contextual por acontecimiento (4 de diciembre de 2026)
+
+## Implementación integrada en el paquete
+
+- Se añadió `3/src/multilingual-document-reading-context.ts` v0.1.0 con `buildMultilingualDocumentReadingContext`.
+- `understandMultilingualDocument(snapshot)` devuelve ahora `readingContext`, con expedientes por acontecimiento y contexto anterior/posterior, indicios pronominales, citas/hablantes candidatos, coapariciones de entidades, relaciones temporales y fragmentos causales.
+- Nuevo export público desde `3/src/index.ts`.
+- Pruebas: `3/tests/multilingual-document-reading-context.test.mjs`, con fixtures sintéticos originales.
+- Contrato detallado: [3/docs/LECTURA_CONTEXTUAL_POR_ACONTECIMIENTO_0.1.0.md](docs/LECTURA_CONTEXTUAL_POR_ACONTECIMIENTO_0.1.0.md).
+
+## Estado de evidencia y aceptación
+
+- Type-check/build/tests: ejecución CI pendiente para el commit que integra esta capa; no se atribuye resultado antes de consultar el workflow.
+- Los tests de esta capa prueban composición técnica y conservación de evidencia, no calidad lingüística humana.
+- COMPRENSIÓN-30: permanece **0/30 idiomas y 0/97 variantes aceptados lingüísticamente** mientras falten corpus originales admitidos, revisión nativa, anotación doble y adjudicación.
+- No se modifica la política de referencia externa ni se procesan corpus de terceros. Los 29 textos históricos permanecen en cuarentena.
+
+## Próximos pasos priorizados
+
+1. Verificar el workflow asociado al nuevo commit (type-check, build y suite completa); corregir y volver a validar si aparece algún fallo.
+2. Añadir revisión de anáforas/catáforas, deixis, discurso indirecto y referencias interdocumentales solo con evidencia/DTOs explícitos.
+3. Completar estructura de párrafos/escenas y ventanas contextuales sin fabricar offsets ni concatenar documentos.
+4. Conectar los informes con el producto anfitrión y probar el flujo real Área 1 → Área 2 → Área 3 cuando se disponga de snapshots admitidos.
+5. Mantener separados implementación técnica, cobertura sintética y aceptación lingüística humana.
+
+---
+
 # Actualización integrada — contexto de obra y cadenas de acontecimientos (3 de diciembre de 2026)
 
 ## Desarrollo incorporado a main

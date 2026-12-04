@@ -1949,3 +1949,21 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
   3. Reforzar resolución de referencias entre capítulos con candidatos, evidencia y estado no confirmado; no fusionar identidades automáticamente.
   4. Construir una lectura global de obra que conecte cambios de personaje, decisiones, diálogos, acontecimientos y consecuencias con expedientes revisables.
   5. Mantener pruebas sintéticas originales, documentación de uso, limitaciones y métricas en cada incremento.
+
+
+## 2026-12-04 — lectura contextual integrada por acontecimiento (COMPRENSIÓN-30)
+
+- **Brecha atendida:** los análisis de acontecimiento, referencia pronominal, diálogo, entidad, tiempo y causalidad se exponían en informes separados. La salida documental no ofrecía un expediente común de contexto para revisar cada acontecimiento dentro del escrito completo.
+- **Implementación:** nuevo `src/multilingual-document-reading-context.ts`, función `buildMultilingualDocumentReadingContext` (v0.1.0). Se integra en `understandMultilingualDocument` como `readingContext`.
+- **Composición:** evidencia de predicados, tiempo, negación, modalidad, referencias de participantes, citas, pronombres, hablantes candidatos, menciones de entidad, relaciones temporales y fragmentos causales; incorpora las oraciones narrativa anterior/posterior y navegación por orden de lectura.
+- **Controles:** exige identidad exacta de snapshot/revisión/idioma, spans UTF-16 literales, extremos temporales coincidentes con acontecimientos, entidades enlazadas al evento y citas con contenido dentro de sus delimitadores. Mantiene separados orden de lectura/cronología, coaparición/identidad, conector/causa y cita/hablante.
+- **Pruebas añadidas:** `tests/multilingual-document-reading-context.test.mjs`; composición de contexto con diálogo, pronombres y personaje, orden de lectura frente a cronología y ejecución por los 30 códigos base.
+- **Datos/derechos:** solo fixtures originales sintéticos; no se consultó, descargó, importó ni procesó corpus externo. La cuarentena de 29 textos históricos permanece intacta.
+- **Validación:** commit nuevo; type-check, build y suite completa deben consultarse en el workflow asociado. No atribuir éxito ni contador de pruebas antes del resultado terminal.
+- **Aceptación lingüística:** sin cambios; 0/30 idiomas y 0/97 variantes hasta evidencia humana original, doble revisión y adjudicación.
+- **Próximos pasos priorizados:**
+  1. Verificar type-check/build/suite completa y corregir fallos en el commit siguiente.
+  2. Añadir revisión específica de resolución de referencias y papeles semánticos con DTOs aprobados de Área 2, sin inferirlos desde cercanía.
+  3. Completar contexto de párrafo/escena y discurso indirecto conservando spans y abstenciones.
+  4. Integrar ejecución con snapshots/documentos originales autorizados cuando RUNTIME-30 y DATA-30 entreguen evidencia admitida.
+  5. No elevar cobertura gold ni aceptación por los tests sintéticos de esta capa.

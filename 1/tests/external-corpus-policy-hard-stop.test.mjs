@@ -48,7 +48,7 @@ test("legacy acquisition and training workflows cannot run", async () => {
 });
 
 test("legacy Windows launchers stop without invoking npm or node", async () => {
-  for (const path of ["../ENTRENAR_30_IDIOMAS.bat", "../ADQUIRIR_30_IDIOMAS.bat"]) {
+  for (const path of ["../ENTRENAR_30_IDIOMAS.bat", "../ADQUIRIR_30_IDIOMAS.bat", "../REINTENTAR_UD_30_IDIOMAS.bat", "../VERIFICAR_TATOEBA_30.bat"]) {
     const launcher = await read(path);
     assert.match(launcher, /exit \/b 9/u);
     assert.doesNotMatch(launcher, /npm |node /iu);

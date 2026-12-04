@@ -150,7 +150,7 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(record.wikisource.pageId, 73);
   assert.equal(record.wikisource.revisionId, 914);
   assert.equal(record.wikisource.rightsReview.reviewerReference, "reviewer-001");
-  assert.equal(record.wikisource.extractorVersion, "0.1.0");
+  assert.equal(record.wikisource.extractorVersion, "0.2.0");
   assert.equal(record.wikisource.sourceEdition, "en");
   assert.equal(record.wikisource.variantReview, null);
   assert.equal(record.textSha256.length, 64);

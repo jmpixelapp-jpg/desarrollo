@@ -125,3 +125,5 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 ## COMPRENSIÓN-30 — indexación de vínculos causales por acontecimiento (2026-12-04)
 
 - `src/narrative-event-consequence-bridge.ts` construye aristas entrantes y salientes con mapas por eventId. Regresión con 1.200 eventos y 1.199 enlaces en `tests/narrative-event-consequence-bridge.test.mjs`. No altera semántica causal; documentación `docs/INDICE_VINCULOS_CAUSALES_POR_EVENTO.md`. CI #47298579891 pendiente.
+
+- CI Área 3 [#47298579891](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47298579891): **SUCCESS**; type-check y build correctos; suite completa **2.608/2.608 pruebas**, 0 fallos. La prueba de grafo causal de 1.200 eventos quedó incluida.

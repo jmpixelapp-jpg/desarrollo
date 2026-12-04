@@ -238,7 +238,7 @@ function isPunctuationCodePoint(codePoint: number, language: NarrativeLanguageCo
   // Language-specific punctuation omitted by the broad shared ranges:
   // Greek ano teleia; Hebrew paseq and sof pasuq.
   if (language === "el" && codePoint === 0x0387) return true;
-  if (language === "he" && (codePoint === 0x05c0 || codePoint === 0x05c3)) return true;
+  if (language === "he" && (codePoint === 0x05be || codePoint === 0x05c0 || codePoint === 0x05c3)) return true;
 
   return (codePoint >= 0x0021 && codePoint <= 0x002f) ||
     (codePoint >= 0x003a && codePoint <= 0x0040) ||

@@ -315,7 +315,7 @@ export async function prepareWikisourceTestCorpus({
         language: item.baseLanguage, languageTag: item.languageTag,
         status: "awaiting-source-and-rights-evidence", reason: item.reason
       });
-      process.stdout.write("DATA-166_OUTCOME " + JSON.stringify(outcomes.at(-1)) + "\\n");
+      process.stdout.write("DATA-166_OUTCOME " + JSON.stringify(outcomes.at(-1)) + "\n");
       continue;
     }
     const screen = screenCandidateForTesting(item);
@@ -324,7 +324,7 @@ export async function prepareWikisourceTestCorpus({
         language: item.baseLanguage, languageTag: item.languageTag,
         status: screen.status, reasons: screen.reasons
       });
-      process.stdout.write("DATA-166_OUTCOME " + JSON.stringify(outcomes.at(-1)) + "\\n");
+      process.stdout.write("DATA-166_OUTCOME " + JSON.stringify(outcomes.at(-1)) + "\n");
       continue;
     }
     const host = item.sourceEdition + ".wikisource.org";
@@ -434,7 +434,7 @@ export async function prepareWikisourceTestCorpus({
         status: "not-prepared", reason: safeReason(error)
       });
     }
-    process.stdout.write("DATA-166_OUTCOME " + JSON.stringify(outcomes.at(-1)) + "\\n");
+    process.stdout.write("DATA-166_OUTCOME " + JSON.stringify(outcomes.at(-1)) + "\n");
     if (delayMs > 0 && index < candidates.length - 1) {
       await waitMilliseconds(delayMs);
     }

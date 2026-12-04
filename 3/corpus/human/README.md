@@ -16,6 +16,10 @@ Fuente principal: [tideswellgroup/multilingual-classics-markdown](https://github
 
 La declaración CC0 corresponde al contenido incorporado desde ese repositorio; no debe extenderse a imágenes, cubiertas, ilustraciones, marcas ni materiales ajenos a `books/`. El estado de derechos por país y la edición exacta debe comprobarse antes de cualquier redistribución o uso fuera del ámbito interno autorizado.
 
+## Autorización permanente de adquisición
+
+El usuario autorizó expresamente (2026-12-03) la búsqueda y adquisición proactiva por Internet de textos humanos de dominio público/CC0 para desarrollo y evaluación interna. **No volver a pedir este permiso** dentro del alcance y condiciones documentados en [AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md](AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md). La autorización no cubre material protegido, redistribución externa ni entrenamiento.
+
 ## Documentos de referencia
 
 - [Informe de análisis inicial por idioma](ANALISIS_INICIAL_2026-12-03.md): resultados del análisis completo de las 27 muestras y tratamiento de los 320 avisos Unicode.

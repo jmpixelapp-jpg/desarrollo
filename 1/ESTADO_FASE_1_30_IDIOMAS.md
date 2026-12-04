@@ -1071,3 +1071,13 @@ Se detectó que `acquire-cldr-reference-data.mjs` todavía podía descargarse y 
 - La CI no ejecutó adquisición de corpus, importación de textos ni entrenamiento externo: esos pasos quedaron omitidos conforme a `PROJECT_PERMISSIONS.md` y `AGENTS.md`.
 
 Este cierre demuestra la seguridad del verificador local y la validez técnica de la suite de Área 1. **No constituye aceptación lingüística gold ni revisión nativa**: se mantienen pendientes la adjudicación humana por idioma/variante y los límites descritos en esta especificación.
+
+
+## Staging de puntuación/tipografía — 2026-12-04
+
+- Se registró la familia `punctuation-typography` en los 30 paquetes base mediante los commits `cd804b6249d11484f848132aadcb3c4990173321` (primeros 15 idiomas) y `8b73aa31eff26880fdf04863e6eb571e252fab49` (restantes 15).
+- Total incorporado: **30 recursos / 180 muestras**, seis por idioma, con SHA-256 por subflujo y variante exacta del tag base.
+- Versiones de paquete: `0.0.4`. Revisión de manifiesto y de filas: pending; derechos: pending.
+- Actualización estructural: **90/1.358** pares declarados; 0 aprobados; 1.268 faltantes; 0/30 READY_OFFLINE.
+- No se cuenta como corpus humano, gold o regla normativa. No se conecta al runtime. Las 67 variantes regionales no reciben cobertura.
+- Verificador ampliado: compara el archivo maestro contra cada manifiesto y copia de paquete; `STAGED_PENDING_REVIEW` acredita solamente integridad técnica.

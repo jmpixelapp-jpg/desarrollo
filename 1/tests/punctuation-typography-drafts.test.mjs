@@ -10,17 +10,19 @@ const areaRoot = fileURLToPath(new URL("..",import.meta.url));
 
 test("verifica 180 muestras tipográficas originales distribuidas en 30 idiomas",async()=>{
  const report=await verifyPunctuationTypographyDrafts();
- assert.equal(report.status,"DRAFT_INTEGRITY_VERIFIED");
+ assert.equal(report.status,"STAGED_PENDING_REVIEW");
  assert.equal(report.languageCount,30);
  assert.equal(report.sampleCount,180);
  assert.equal(report.samplesPerLanguage,6);
- assert.equal(report.packageRegisteredCount,0);
+ assert.equal(report.packageRegisteredCount,30);
+ assert.equal(report.registeredSampleCount,180);
  assert.equal(report.approvedSampleCount,0);
+ assert.equal(report.runtimeIntegratedSampleCount,0);
  assert.equal(report.empiricalCorpusContribution,0);
  assert.equal(report.readyOfflinePackageCount,0);
  assert.equal(report.gData30,"BLOCKED");
  assert.equal(report.gateEffect,"none");
- assert.ok(report.languages.every(x=>x.status==="draft-integrity-verified"));
+ assert.ok(report.languages.every(x=>x.status==="package-integrity-verified-pending-review"&&x.runtimeIntegrated===false));
 });
 
 test("rechaza alteración de bytes aunque el JSONL continúe siendo texto válido",async()=>{

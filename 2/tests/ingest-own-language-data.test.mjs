@@ -268,6 +268,9 @@ test("el registro real de Área 1 contiene los 30 idiomas y las 97 variantes dec
   assert.equal(JSON.stringify(report).includes("The café has two benches"),false);
 
   assert.equal(report.languages.reduce((sum,item)=>sum+(item.unregisteredLexiconDraftEntryCount??0),0),960);
+  assert.equal(report.punctuationResourceCount,30);
+  assert.equal(report.punctuationSampleCount,180);
+  assert.equal(report.pendingPunctuationResourceCount,30);
   assert.equal(report.lexiconEntryCount,1440);
   assert.equal(report.baseLanguageResourceCoverageCount,30);
   assert.equal(report.baseLanguageResourceCoverage.length,30);
@@ -277,6 +280,9 @@ test("el registro real de Área 1 contiene los 30 idiomas y las 97 variantes dec
     assert.equal(row.lexiconEntryCount,48,row.language);
     assert.equal(row.orthographyResourceCount,1,row.language);
     assert.equal(row.orthographySampleCount,6,row.language);
+    assert.equal(row.punctuationResourceCount,1,row.language);
+    assert.equal(row.punctuationSampleCount,6,row.language);
+    assert.equal(row.punctuationStatus,"pending-review",row.language);
   }
 });
 

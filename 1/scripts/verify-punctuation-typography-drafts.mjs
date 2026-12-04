@@ -20,7 +20,12 @@ export async function verifyPunctuationTypographyDrafts({areaRoot=AREA_ROOT}={})
  if(!isInside(root,draftRoot))fail("La ruta de borradores sale de Área 1.");
  const registry=parseJson(await readFile(resolve(draftRoot,"registry.json"),"utf8"),"registry.json");
  if(registry.schemaVersion!=="1.0.0"||registry.registryId!=="own-punctuation-typography-draft-v0.1.0-30-languages")fail("Versión o ID de registro incorrectos.");
- if(registry.status!=="unregistered-draft"||registry.candidateFamily!=="punctuation-typography"||registry.packageIntegration!==false)fail("El lote debe permanecer fuera de los paquetes funcionales.");
+ if(registry.status!=="staged-pending-review"||registry.candidateFamily!=="punctuation-typography"||
+    registry.packageIntegration!==true||registry.runtimeIntegration!==false||
+    registry.registeredFamilyResourceCount!==30||registry.registeredSampleCount!==180||
+    registry.approvedSampleCount!==0||registry.readyOfflinePackageCount!==0) {
+  fail("El lote debe estar registrado únicamente como recurso pendiente y fuera del runtime.");
+ }
  if(registry.sourcePolicy!=="no-third-party-dataset-used"||registry.authorship!=="assistant-generated-original-sample"||registry.reviewStatus!=="pending-native-speaker-review"||registry.rightsReviewStatus!=="pending-formal-human-confirmation")fail("Procedencia, revisión o estado de derechos incorrectos.");
  if(registry.languageCount!==30||registry.samplesPerLanguage!==6||registry.totalSamples!==180||registry.totalFiles!==1||registry.gateGData30Effect!=="none")fail("Contadores o efecto sobre G-DATA-30 incorrectos.");
  if(JSON.stringify(registry.languageOrder)!==JSON.stringify(EXPECTED_LANGUAGES)||JSON.stringify(registry.sampleTypes)!==JSON.stringify(EXPECTED_SAMPLE_TYPES))fail("Lista oficial o tipos de muestra alterados.");
@@ -37,7 +42,7 @@ export async function verifyPunctuationTypographyDrafts({areaRoot=AREA_ROOT}={})
  if(!source.endsWith("\n"))fail("samples.jsonl debe terminar en salto de línea.");
  const lines=source.slice(0,-1).split("\n");
  if(lines.length!==180||lines.some(line=>line.length===0))fail("Se esperaban exactamente 180 líneas JSONL no vacías.");
- let total=0,offset=0;const perLanguage=[];
+ let total=0,offset=0,packageRegisteredCount=0,registeredSampleCount=0;const perLanguage=[];
  for(const meta of registry.languages){
   const code=meta.languageTag;
   if(meta.variantTag!==code||meta.sampleCount!==6||meta.reviewStatus!=="pending-native-speaker-review"||meta.rightsReviewStatus!=="pending-formal-human-confirmation")fail(code+": estado/tag incorrecto.");
@@ -65,10 +70,57 @@ export async function verifyPunctuationTypographyDrafts({areaRoot=AREA_ROOT}={})
   const languageBytes=Buffer.from(languageLines.join("\n")+"\n","utf8");
   const languageSha=createHash("sha256").update(languageBytes).digest("hex");
   if(languageBytes.byteLength!==meta.byteLength||languageSha!==meta.sha256)fail(code+": SHA-256 o byteLength del subflujo no coincide.");
-  perLanguage.push({language:code,sampleCount:6,byteLength:languageBytes.byteLength,sha256:languageSha,status:"draft-integrity-verified",reviewStatus:meta.reviewStatus,rightsReviewStatus:meta.rightsReviewStatus});
+
+  const packageRoot=resolve(root,"data/own-language-packs/packages",code);
+  if(!isInside(root,packageRoot))fail(code+": ruta del paquete fuera de Área 1.");
+  const packageManifest=parseJson(await readFile(resolve(packageRoot,"manifest.json"),"utf8"),code+" manifest.json");
+  if(packageManifest.schemaVersion!=="1.0.0"||packageManifest.baseLanguage!==code||
+     packageManifest.ownerReference!=="project"||packageManifest.packageVersion!=="0.0.4"||
+     !Array.isArray(packageManifest.resources))fail(code+": manifiesto activo incompatible con el staging v0.1.0.");
+  const registered=packageManifest.resources.filter(resource=>resource&&resource.family===registry.candidateFamily);
+  if(registered.length!==1)fail(code+": debe existir exactamente un recurso punctuation-typography registrado.");
+  const resource=registered[0];
+  const expectedResourceId="own-"+code+"-punctuation-typography-0.1.0";
+  const expectedRelativePath="resources/"+expectedResourceId+".jsonl";
+  if(resource.resourceId!==expectedResourceId||resource.relativePath!==expectedRelativePath||
+     resource.format!=="jsonl"||resource.languageTag!==code||
+     JSON.stringify(resource.variantTags)!==JSON.stringify([code])||
+     JSON.stringify(resource.observedScripts)!==JSON.stringify(meta.observedScripts)||
+     resource.direction!==meta.direction||resource.byteLength!==meta.byteLength||
+     resource.sha256!==meta.sha256||resource.origin!=="project-authored"||
+     resource.rightsHolderReference!=="project"||resource.privacyStatus!=="non-personal"||
+     resource.review?.status!=="pending"||
+     !Array.isArray(resource.review.reviewerReferences)||resource.review.reviewerReferences.length!==0||
+     typeof resource.review.evidenceReference!=="string"||!resource.review.evidenceReference.startsWith("pending:")) {
+    fail(code+": metadata del recurso registrado no coincide o no conserva revisión pendiente.");
+  }
+  const packageAssetPath=resolve(packageRoot,resource.relativePath);
+  if(!isInside(packageRoot,packageAssetPath))fail(code+": recurso registrado fuera de la carpeta del paquete.");
+  const packageAssetBytes=await readFile(packageAssetPath);
+  const packageAssetSha=createHash("sha256").update(packageAssetBytes).digest("hex");
+  if(packageAssetBytes.byteLength!==languageBytes.byteLength||packageAssetSha!==languageSha||
+     !packageAssetBytes.equals(languageBytes)) {
+    fail(code+": copia del paquete difiere del lote original o su SHA-256 no coincide.");
+  }
+
+  packageRegisteredCount+=1;
+  registeredSampleCount+=parsed.length;
+  perLanguage.push({
+    language:code,sampleCount:6,byteLength:languageBytes.byteLength,sha256:languageSha,
+    status:"package-integrity-verified-pending-review",
+    packageVersion:packageManifest.packageVersion,resourceId:resource.resourceId,
+    reviewStatus:meta.reviewStatus,rightsReviewStatus:meta.rightsReviewStatus,
+    runtimeIntegrated:false
+  });
   total+=parsed.length;offset+=6;
  }
  if(offset!==lines.length||total!==registry.totalSamples)fail("El total no coincide.");
- return {status:"DRAFT_INTEGRITY_VERIFIED",languageCount:30,sampleCount:180,samplesPerLanguage:6,packageRegisteredCount:0,approvedSampleCount:0,empiricalCorpusContribution:0,readyOfflinePackageCount:0,gData30:"BLOCKED",gateEffect:"none",dataFileSha256:digest,gitBlobSha1:blobSha,languages:perLanguage};
+ return {
+  status:"STAGED_PENDING_REVIEW",languageCount:30,sampleCount:180,samplesPerLanguage:6,
+  packageRegisteredCount,registeredSampleCount,approvedSampleCount:0,
+  runtimeIntegratedSampleCount:0,empiricalCorpusContribution:0,readyOfflinePackageCount:0,
+  gData30:"BLOCKED",gateEffect:"none",runtimeEffect:"none",
+  dataFileSha256:digest,gitBlobSha1:blobSha,languages:perLanguage
+ };
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){verifyPunctuationTypographyDrafts().then(result=>process.stdout.write(JSON.stringify(result,null,2)+"\n")).catch(error=>{process.stderr.write((error instanceof Error?error.message:String(error))+"\n");process.exitCode=1;});}

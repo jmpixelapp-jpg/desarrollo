@@ -2,9 +2,9 @@
   "schemaVersion": "1.0.0",
   "registryId": "own-punctuation-typography-draft-v0.1.0-30-languages",
   "createdAt": "2026-12-01",
-  "status": "unregistered-draft",
+  "status": "staged-pending-review",
   "candidateFamily": "punctuation-typography",
-  "packageIntegration": false,
+  "packageIntegration": true,
   "sourcePolicy": "no-third-party-dataset-used",
   "authorship": "assistant-generated-original-sample",
   "reviewStatus": "pending-native-speaker-review",
@@ -722,10 +722,16 @@
   ],
   "gateGData30Effect": "none",
   "notes": [
-    "Muestras redactadas para el proyecto; no se copiaron datos externos.",
-    "Son ejemplos tipográficos candidatos, no una norma ni gold aprobados.",
-    "Cada idioma cubre únicamente su etiqueta base.",
-    "No se integran en manifiestos funcionales ni en el runtime."
+    "Muestras originales asistidas por IA, creadas para el proyecto; no se copiaron datos externos.",
+    "Cada idioma tiene seis ejemplos base registrados en su paquete funcional como punctuation-typography v0.1.0 con revisión pending.",
+    "Solo cubren los 30 tags base; no se infiere cobertura de ninguna variante regional.",
+    "La revisión lingüística nativa y la confirmación formal de derechos permanecen pendientes.",
+    "No son gold, corpus humano ni normativa editorial. No se conectan al runtime y no elevan G-DATA-30."
   ],
-  "gitBlobSha1": "f4abfd5350218f2fc62f7890a458d48544e3b679"
+  "gitBlobSha1": "f4abfd5350218f2fc62f7890a458d48544e3b679",
+  "runtimeIntegration": false,
+  "registeredFamilyResourceCount": 30,
+  "registeredSampleCount": 180,
+  "approvedSampleCount": 0,
+  "readyOfflinePackageCount": 0
 }

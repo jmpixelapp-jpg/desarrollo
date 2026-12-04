@@ -88,7 +88,7 @@ Todos son borradores asistidos por IA, pendientes de revisión humana; no son co
 
 ## Borrador tipográfico propio v0.1.0 — 2026-12-01
 
-Se conservan 180 muestras originales (6 × 30 tags base) para `punctuation-typography` bajo `drafts/punctuation-typography-v0.1.0/`. Están fuera de los manifiestos funcionales; revisión nativa y derechos pendientes. No se cuentan como cobertura aprobada. Ver `docs/OWN_ORIGINAL_PUNCTUATION_TYPOGRAPHY_SAMPLES_30.md` y `npm run verify:punctuation-drafts`.
+Las 180 muestras originales (6 × 30 tags base) de `punctuation-typography` se conservan en `drafts/punctuation-typography-v0.1.0/` y se registraron como copias exactas en los 30 manifiestos (recursos v0.1.0, paquetes v0.0.4). Todos permanecen `pending`, sin revisión nativa ni confirmación formal de derechos; no se conectan al runtime ni cuentan como pares aprobados. Las 67 variantes regionales siguen pendientes. Ver `docs/OWN_ORIGINAL_PUNCTUATION_TYPOGRAPHY_SAMPLES_30.md` y `npm run verify:punctuation-drafts`.
 
  
 ## Muestras textuales originales preliminares — 2026-12-01
@@ -102,7 +102,7 @@ La prioridad de cada sesión es producir contenido nuevo en los idiomas, no ampl
 
 Un texto asistido por IA es contenido original candidato del proyecto y se contabiliza en el inventario de producción propia. No es por ello corpus humano, gold o recurso aprobado. Revisión lingüística, derechos, privacidad e integridad se mantienen como estados separados. Las herramientas de staging/auditoría protegen el lote; no sustituyen su creación.
 
-Corte vigente: 30 idiomas, 97 variantes; 60/1.358 pares declarados e íntegros, 0 aprobados, 1.298 faltantes, 0/30 READY_OFFLINE. No describir los manifiestos actuales como vacíos ni borrar los recursos activos existentes.
+Corte estructural posterior al staging tipográfico: 30 idiomas, 97 variantes; 90/1.358 pares declarados (30 lexicon, 30 orthography-unicode, 30 punctuation-typography en los tags base), 0 aprobados y 1.268 pares sin recurso declarado. Los 90 recursos declarados tienen revisión pending; 0/30 READY_OFFLINE. No describir los manifiestos como vacíos ni borrar los recursos activos existentes.
 
 
 ## Segundo lote de textos originales — v0.2.0 (2026-12-01)

@@ -187,3 +187,24 @@ Se verificaron además **30 archivos de borrador v0.3.0, 32 términos por idioma
 Estos 960 términos siguen fuera de los manifiestos y no cuentan como adquisición aceptada. Son borradores originales asistidos por IA con revisión nativa pendiente. La integración permanece bloqueada hasta actualizar y probar el contrato/consumidor de Área 2; esta auditoría no cambia los 60 pares activos, los 1.298 pares faltantes ni el estado 0/30 READY_OFFLINE.
 
 Ejecución de CI de la validación cruzada: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46583625793. Type-check/build correctos; nuevas pruebas aprobadas. Workflow global no verde por los tres fallos CLDR/UCD previos de Área 1 y cinco fallos del catálogo de variantes de Área 3.
+
+
+## Actualización verificada — staging de puntuación/tipografía en 30 idiomas (2026-12-04)
+
+Se incorporó `punctuation-typography` como tercera familia declarada en el tag base de cada paquete. El lote original contiene 180 muestras (6 × 30); cada una de las 30 copias registradas tiene byteLength y SHA-256 del subflujo maestro correspondiente. Los paquetes pasan a versión `0.0.4`.
+
+| Indicador | Resultado tras el staging |
+|---|---:|
+| Paquetes | 30/30 |
+| Variantes del catálogo | 97 |
+| Pares familia × variante requeridos | 1.358 |
+| Pares declarados | 90 |
+| Pares declarados con revisión aprobada | 0 |
+| Pares sin recurso declarado | 1.268 |
+| Pares no aprobados (faltantes o pendientes) | 1.358 |
+| Recursos tipográficos registrados | 30 |
+| Muestras tipográficas registradas | 180 |
+| Muestras gold / humanas aprobadas | 0 |
+| READY_OFFLINE | 0/30 |
+
+Los 90 pares declarados corresponden a tres familias base por idioma: `lexicon`, `orthography-unicode` y `punctuation-typography`. No se añade cobertura a ninguna variante regional. Los recursos tipográficos se conservan con `review=pending`, revisión nativa pendiente y confirmación de derechos pendiente. El runtime no los consume. Este staging mejora la custodia y la cobertura estructural declarada; no certifica comprensión, norma editorial ni aceptación lingüística.

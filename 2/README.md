@@ -214,3 +214,8 @@ El entrenador auxiliar deduplica por idioma base y huella del texto normalizado 
 ## DATA-118 — auditoría de cobertura Common Corpus
 
 El auditor de cobertura externa ahora admite un recibo agregado de PleIAs Common Corpus en `2/.private-training-corpus/`. Verifica la conciliación por idioma, tag y licencia, incluido el recuento de atribución para CC-BY/ODC, y combina cobertura exacta 30/97 sin convertir fallback base en variantes. Uso y límites: [DATA-118](docs/DATA_118_PLEIAS_COMMON_CORPUS_COVERAGE_AUDIT.md). No se descargó ni importó el dataset como parte de esta entrega.
+
+
+## Ingesta local de puntuación y tipografía — revisión pendiente
+
+Área 2 incorpora ahora un lector específico para la familia `punctuation-typography`. Comprueba exactamente seis tipos de muestra por tag base, variante, dirección, escritura, puntos de código, byteLength y SHA-256. El informe solo emite metadatos agregados, mantiene la revisión en `pending` y no devuelve los textos ni activa reglas de runtime. Las 30 familias registradas equivalen a 180 muestras propias pendientes de revisión nativa y de derechos; no son corpus humano ni gold.

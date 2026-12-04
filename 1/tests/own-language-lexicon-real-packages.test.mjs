@@ -5,6 +5,7 @@ import {lstat,readFile,realpath} from "node:fs/promises";
 import {dirname,relative,resolve,isAbsolute} from "node:path";
 import {fileURLToPath} from "node:url";
 import {validateLanguageDataPackageManifest} from "../dist/language-data-package.js";
+import {processLanguageDocumentWithApprovedLexiconPackages} from "../dist/index.js";
 import {validateLanguageLexiconJsonl,validateLanguageLexiconCollection} from "../dist/language-lexicon-jsonl.js";
 
 const AREA_ROOT=resolve(dirname(fileURLToPath(import.meta.url)),"..");
@@ -18,7 +19,7 @@ test("valida los recursos lexicon reales de los 30 paquetes y no expone sus entr
  assert.equal(registry.requiredLanguageCount,30);
  assert.equal(registry.packages.length,30);
  assert.deepEqual(registry.packages.map(x=>x.baseLanguage),LANGUAGES);
- let packageCount=0,resourceCount=0,entryCount=0,pendingResourceCount=0;
+ let packageCount=0,resourceCount=0,entryCount=0,pendingResourceCount=0,runtimePackageCount=0;
  for(const item of registry.packages){
   const manifestPath=resolve(DATA_ROOT,item.manifestPath);
   assert.ok(inside(DATA_ROOT,manifestPath));
@@ -51,9 +52,37 @@ test("valida los recursos lexicon reales de los 30 paquetes y no expone sus entr
    entryCount+=result.entryCount;
   }
   assert.equal(validateLanguageLexiconCollection(groups).status,"valid","duplicate entries in "+item.baseLanguage);
+
+  // Exercise the actual RUNTIME-30 package adapter against every repository
+  // manifest. The current resources are drafts: omit asset bytes deliberately
+  // and verify that review-pending packages expose no lexicon rows.
+  const runtimeResult=await processLanguageDocumentWithApprovedLexiconPackages({
+   document:{
+    projectId:"own-language-packages-runtime-30",
+    documentId:"pending-"+item.baseLanguage,
+    revision:1,
+    fileName:item.baseLanguage+".txt",
+    bytes:new TextEncoder().encode("Prueba sintética RUNTIME-30 "+item.baseLanguage),
+    languageTag:item.baseLanguage
+   },
+   lexiconPackages:[{languageTag:item.baseLanguage,manifest,assets:[]}]
+  });
+  assert.ok(runtimeResult.document,"runtime document "+item.baseLanguage);
+  assert.equal(runtimeResult.document.source.reconstructionExact,true,"exact reconstruction "+item.baseLanguage);
+  assert.equal(runtimeResult.lexiconCoverage.declaredVariantCount,1,"declared locale "+item.baseLanguage);
+  assert.equal(runtimeResult.lexiconCoverage.suppliedPackageCount,1,"supplied package "+item.baseLanguage);
+  assert.equal(runtimeResult.lexiconCoverage.loadedPackageCount,0,"no pending package loaded "+item.baseLanguage);
+  assert.equal(runtimeResult.lexiconCoverage.loadedEntryCount,0,"no pending entry leaked "+item.baseLanguage);
+  assert.equal(runtimeResult.lexiconCoverage.allSuppliedPackagesLoaded,false,"pending package remains blocked "+item.baseLanguage);
+  assert.equal(runtimeResult.lexiconCoverage.byVariant[0]?.languageTag,item.baseLanguage,"exact locale isolation "+item.baseLanguage);
+  assert.equal(runtimeResult.lexiconCoverage.byVariant[0]?.status,"pending","review gate "+item.baseLanguage);
+  assert.equal(runtimeResult.lexiconCoverage.byVariant[0]?.entryCount,0,"zero rows "+item.baseLanguage);
+  assert.equal(runtimeResult.status,"partial","runtime reports blocked lexicon "+item.baseLanguage);
+  runtimePackageCount++;
   packageCount++;
  }
  assert.equal(packageCount,30);
+ assert.equal(runtimePackageCount,30,"all 30 real packages exercised through RUNTIME-30");
  assert.equal(resourceCount>=60,true);
  assert.equal(entryCount>=1440,true);
  assert.equal(pendingResourceCount>0,true);

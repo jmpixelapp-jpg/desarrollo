@@ -73,7 +73,7 @@ const fixtures = new Map([
 test("normaliza tokens con Full Case Folding Unicode 18.0.0 propio", () => {
   assert.equal(normalizeWordToken("Straße", "ja"), "strasse");
   assert.equal(normalizeWordToken("ẞ", "vi"), "ss");
-  assert.equal(normalizeWordToken("E\\u0301", "vi"), "é");
+  assert.equal(normalizeWordToken("E\u0301", "vi"), "é");
   assert.equal(normalizeWordToken("ĐẠI   HỌC", "vi"), "đại học");
   assert.equal(normalizeWordToken("  शब्द  ", "hi"), null);
   assert.equal(normalizeWordToken("12345", "ja"), null);
@@ -162,7 +162,7 @@ test("descarga solo train y prepara cinco perfiles privados con hashes de tokens
     assert.equal(model.unicodeVersion, "18.0.0");
     assert.equal(model.normalizationMode, "default");
     assert.equal(model.hashDomainSeparator, "ud-word-token-v2-unicode-18.0.0");
-    assert.match(model.normalization, /Full Case Folding C\\/F/u);
+    assert.ok(model.normalization.includes("Full Case Folding C/F"));
     assert.equal(model.privacy.literalTokenFormsStored, false);
     assert.equal(model.privacy.rawSentenceTextStored, false);
     assert.equal(model.distribution.publicDistributionApproved, false);

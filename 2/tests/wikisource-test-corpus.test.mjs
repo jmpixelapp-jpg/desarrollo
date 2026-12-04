@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
 import {
+  fetchWikisourceWithRetry,
   normalizeTranscriptionLicense,
   prepareWikisourceTestCorpus,
   screenCandidateForTesting
@@ -102,6 +103,49 @@ function fakeFetch() {
   return { fetchImpl, calls };
 }
 
+test("DATA-154 respeta Retry-After y limita la frecuencia de peticiones entre endpoints", async () => {
+  let calls = 0;
+  const waits = [];
+  const fakeClock = { value: 0 };
+  const retryFetch = async () => {
+    calls += 1;
+    if (calls === 1) {
+      return {
+        ok: false,
+        status: 429,
+        headers: { get(name) { return name.toLowerCase() === "retry-after" ? "0" : null; } }
+      };
+    }
+    return { ok: true, status: 200 };
+  };
+  const retryResult = await fetchWikisourceWithRetry(retryFetch, "https://en.wikisource.org/test", {}, {
+    requestDelayMs: 0,
+    maxRetries: 1,
+    state: { lastRequestStartedAt: null },
+    clock: () => fakeClock.value,
+    wait: async milliseconds => { waits.push(milliseconds); fakeClock.value += milliseconds; }
+  });
+  assert.equal(retryResult.status, 200);
+  assert.equal(calls, 2);
+  assert.deepEqual(waits, [0]);
+
+  const pacingState = { lastRequestStartedAt: null };
+  let pacedCalls = 0;
+  const okFetch = async () => ({ ok: true, status: 200, call: ++pacedCalls });
+  await fetchWikisourceWithRetry(okFetch, "https://en.wikisource.org/one", {}, {
+    requestDelayMs: 2_000, maxRetries: 0, state: pacingState,
+    clock: () => fakeClock.value,
+    wait: async milliseconds => { waits.push(milliseconds); fakeClock.value += milliseconds; }
+  });
+  await fetchWikisourceWithRetry(okFetch, "https://en.wikisource.org/two", {}, {
+    requestDelayMs: 2_000, maxRetries: 0, state: pacingState,
+    clock: () => fakeClock.value,
+    wait: async milliseconds => { waits.push(milliseconds); fakeClock.value += milliseconds; }
+  });
+  assert.equal(pacedCalls, 2);
+  assert.equal(waits.at(-1), 2_000);
+});
+
 test("DATA-154 normaliza la licencia de transcripción CC BY-SA aunque la URL termine en barra", () => {
   assert.deepEqual(
     normalizeTranscriptionLicense({
@@ -148,7 +192,8 @@ test("DATA-154 acquires one real revision into private test staging and runs the
     catalog,
     fetchImpl,
     minCodePoints: 30,
-    delayMs: 0
+    delayMs: 0,
+    requestDelayMs: 0
   });
 
   assert.equal(report.status, "completed-with-real-test-candidates-pending-rights-review");
@@ -196,7 +241,7 @@ test("DATA-154 does not download pending rows or infer regional tags", async t =
   await assert.rejects(
     prepareWikisourceTestCorpus({
       manifestPath, datasetVersion: "pending-only", outputRoot: join(root, "private"),
-      catalog, fetchImpl, delayMs: 0
+      catalog, fetchImpl, delayMs: 0, requestDelayMs: 0
     }),
     /zero real pages were acquired/
   );

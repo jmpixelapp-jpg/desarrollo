@@ -35,3 +35,14 @@ test("rejects references to missing events",()=>{
  const invalid=[{...annotations[0],eventId:"missing"}];
  assert.throws(()=>synthesizeNarrativeCharacterArcs({work,snapshots:[snapshot],annotations:invalid}),/acontecimiento/u);
 });
+
+test("rejects arc evidence outside its linked event even when the snapshot span is exact",()=>{
+ const invalid=[{...annotations[0],evidence:evidence("opinión.",48)}];
+ assert.throws(()=>synthesizeNarrativeCharacterArcs({work,snapshots:[snapshot],annotations:invalid}),/contenida en la evidencia/u);
+});
+
+test("rejects a character that is not linked to the annotated event",()=>{
+ const unrelatedWork={...work,events:work.events.map(event=>event.eventId==="decision-event"
+  ? {...event,cooccurringEntityIds:["guard"]} : event)};
+ assert.throws(()=>synthesizeNarrativeCharacterArcs({work:unrelatedWork,snapshots:[snapshot],annotations:[annotations[0]]}),/no está vinculado/u);
+});

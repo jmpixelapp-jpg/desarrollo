@@ -1,0 +1,89 @@
+# Autorización permanente del propietario: corpus lingüístico externo
+
+**ID de decisión:** OWNER-AUTH-EXT-CORPUS-2026-12-02  
+**Vigencia:** activa desde el 2 de diciembre de 2026; reafirmada el 3 de diciembre de 2026.  
+**Autoridad:** autorización expresa del propietario del proyecto.  
+**Prioridad:** esta decisión prevalece sobre borradores, notas antiguas y restricciones documentales anteriores que digan que todo corpus externo está prohibido o que solo puede utilizarse para pruebas.
+
+## 1. Permiso concedido
+
+El propietario autoriza utilizar **corpus lingüísticos externos reales** para acelerar el trabajo de los 30 idiomas del Motor Literario. El permiso incluye, cuando lo permita la licencia exacta de cada fuente:
+
+- búsqueda, descarga y adquisición de datos lingüísticos;
+- lectura, limpieza, normalización, deduplicación, segmentación y clasificación;
+- auditoría de calidad, cobertura, procedencia e integridad;
+- preparación de conjuntos de entrenamiento, validación y evaluación;
+- entrenamiento o ajuste de recursos estadísticos y componentes lingüísticos del proyecto;
+- pruebas funcionales y de regresión con texto real.
+
+**No hace falta volver a pedir autorización general al propietario para cada corpus.** El agente debe consultar el registro de fuentes, comprobar la licencia concreta y documentar la procedencia antes de usar una fuente. Una fuente que no supere esas verificaciones se excluye sin detener el trabajo con las demás fuentes válidas.
+
+## 2. Separación obligatoria: datos externos sí; código externo no
+
+Esta autorización se refiere a **datos lingüísticos**, no a apropiarse de implementaciones ajenas.
+
+| Recurso | Autorización |
+|---|---|
+| Corpus de texto, anotaciones lingüísticas, ejemplos y transcripciones | Sí, bajo la licencia verificada y el alcance descrito en esta política |
+| Datos CC0 o de dominio público verificable | Sí |
+| Datos CC BY | Sí, si se preservan la atribución, los avisos, la fuente y las demás condiciones aplicables |
+| Datos CC BY-SA | No se activan automáticamente. Requieren revisión documentada de obligaciones ShareAlike y de cualquier distribución o integración derivada |
+| Datos CC BY-NC o CC BY-ND | Excluidos por defecto; requieren autorización específica y revisión de compatibilidad |
+| Datos con licencia desconocida, contradictoria o no verificable | No usar hasta resolver la licencia |
+| Código fuente, scripts, bibliotecas, runtime, software, pesos de modelos o servicios funcionales de terceros | **No autorizados por esta decisión**. Deben ser propios o contar con permiso separado |
+
+No se debe rechazar un corpus por el mero hecho de ser externo. Tampoco se debe aceptar un corpus porque sea gratuito o descargable: manda la licencia individual y su compatibilidad con el uso previsto.
+
+## 3. Licencias y tratamiento mínimo
+
+1. **CC0 1.0:** permitido; registrar la fuente, versión, URL y hash.
+2. **Dominio público:** permitido solo con evidencia verificable de la situación de dominio público, considerando jurisdicción y tipo de obra.
+3. **CC BY:** permitido con atribución mantenida de forma recuperable. Guardar autor o colaborador cuando la fuente lo requiera, URL del elemento, URL y versión de la licencia, fecha de captura, modificaciones y referencia del conjunto de entrenamiento.
+4. **CC BY-SA:** mantener fuera de los pipelines automáticos hasta que se documente si el uso, los materiales derivados y la distribución prevista cumplen ShareAlike. No inferir que un modelo derivado queda automáticamente libre de obligaciones.
+5. **NC, ND, restricciones incompatibles o licencia desconocida:** excluir de forma predeterminada. No cambiar su etiqueta ni mezclarlos con fuentes aprobadas para alcanzar cuotas.
+
+Este documento no reemplaza la licencia de una fuente ni constituye dictamen jurídico. Cuando haya incertidumbre material sobre derechos, el registro debe dejar la fuente en estado bloqueado.
+
+## 4. Procedencia, separación y almacenamiento
+
+Cada fuente debe tener una ficha con: proveedor, nombre e identificador del corpus, versión/release, URL oficial, URL o commit exacto de descarga, licencia textual exacta, URL de licencia, atribución exigida, idioma y variante, partición, fecha de captura, transformaciones aplicadas, hash SHA-256, finalidad autorizada y restricciones de redistribución.
+
+Los datos externos deben permanecer identificados como externos durante todo el pipeline. No se pueden presentar como escritos originales del propietario, contenido creado por el proyecto, datos totalmente propios ni material del cual el proyecto sea titular exclusivo. Los paquetes lingüísticos propios deben separar los datos originales del proyecto de los datos de terceros y de los recursos derivados.
+
+Por defecto, los corpus completos se almacenan de forma privada y fuera de Git. No se publican ni se redistribuyen salvo que la licencia lo permita y exista una decisión específica documentada. Minimizar datos personales, identificadores de hablantes y audio; no adquirirlos cuando no sean necesarios para el objetivo lingüístico.
+
+## 5. Alcance de la autorización por área
+
+- **Área 1 — RUNTIME-30:** corpus externos permitidos para pruebas funcionales, evaluación y entrenamiento de recursos lingüísticos compatibles; mantener los perfiles y evidencias por idioma/variante y no confundir una muestra con cobertura completa.
+- **Área 2 — DATA-30:** adquirir, auditar, preparar y almacenar datos externos bajo licencia, con procedencia, particiones y separación de permisos.
+- **Área 3 — COMPRENSIÓN-30:** utilizar corpus compatibles para evaluación y desarrollo de capacidades lingüísticas/narrativas, sin atribuir los textos externos al proyecto.
+
+La autorización abarca los 30 idiomas prioritarios del proyecto. No modifica la lista oficial de idiomas ni los criterios de calidad para declarar que un idioma está funcionalmente terminado.
+
+## 6. Excepción específica: adaptador de pruebas CC0
+
+El ejecutor `1/scripts/acquire-cc0-test-corpus.mjs` es deliberadamente un **adaptador de pruebas funcionales**. Sus muestras están marcadas `runtime-functional-tests-only`, se procesan en memoria y no se usan para entrenar. Esa restricción pertenece a ese adaptador y a sus resultados; **no revoca ni reduce la autorización general de entrenamiento de corpus externos** concedida arriba.
+
+Del mismo modo, que un importador antiguo esté bloqueado significa que ese punto de entrada todavía necesita adecuación técnica, de procedencia o de CI. No significa que el propietario haya retirado el permiso para entrenar con corpus externos legalmente compatibles.
+
+## 7. Instrucciones obligatorias para agentes y desarrolladores
+
+Antes de adquirir o entrenar con datos externos:
+
+1. Leer este archivo y `AGENTS.md`.
+2. Consultar `1/data/external-corpus/sources.json` y la ficha de la fuente.
+3. Verificar licencia y condiciones del recurso o paquete exacto; registrar evidencia.
+4. Mantener atribución y procedencia antes de transformar o entrenar.
+5. Separar datos externos, datos propios, fixtures sintéticos y conjuntos gold.
+6. Ejecutar auditorías, pruebas y validaciones; reportar brechas reales.
+7. No afirmar que datos externos son originales o propiedad plena del proyecto.
+
+**No volver a interpretar el permiso como “solo pruebas”. No volver a preguntar al propietario por una autorización general ya concedida.** Si una fuente particular no es compatible, bloquear esa fuente concreta y continuar con las demás autorizadas.
+
+## 8. Historial de decisiones
+
+- **2026-12-02 — OWNER-AUTH-EXT-CORPUS-2026-12-02:** el propietario autoriza expresamente usar corpus externos para acelerar la adquisición y el entrenamiento lingüístico de los 30 idiomas, diferenciando datos de código fuente y exigiendo procedencia/licencias.
+- **2026-12-03 — precisión operativa:** se implementa un adaptador Tatoeba CC0 dedicado a pruebas RUNTIME-30. Sus restricciones de no entrenamiento se limitan a ese adaptador, no al permiso general.
+- **2026-12-03/04 — corrección documental:** las notas que afirmaban que el entrenamiento externo estaba globalmente prohibido quedan supersedidas por esta autorización permanente.
+
+---

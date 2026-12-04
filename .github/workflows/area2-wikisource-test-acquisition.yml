@@ -49,6 +49,8 @@ jobs:
           --dataset-version 2026-12-04
           --min-code-points 120
           --delay-ms 250
+          --request-delay-ms 2000
+          --max-retries 3
 
       - name: Verify real acquisition and write privacy-safe run summary
         run: |

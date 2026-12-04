@@ -34,7 +34,7 @@ test("valida flags y selección de paquetes", () => {
   const options = parseOptions(["--package-dir=/tmp/cv", "--output-dir=/tmp/out"]);
   assert.deepEqual(options.languages, ["ko", "ur", "tr", "fa", "id", "vi", "el", "ro", "th", "ta"]);
   assert.throws(() => parseOptions(["--package-dir=/tmp/cv"]), /output-dir/u);
-  assert.throws(() => parseOptions(["--package-dir=/tmp/cv", "--output-dir=/tmp/out", "--languages=ta,ta"]), /duplicados/u);
+  assert.throws(() => parseOptions(["--package-dir=/tmp/cv", "--output-dir=/tmp/out", "--languages=ta,ta"]), /repetir códigos/u);
   assert.throws(() => parseOptions(["--package-dir=/tmp/cv", "--output-dir=/tmp/out", "--bad=1"]), /no reconocida/u);
 });
 

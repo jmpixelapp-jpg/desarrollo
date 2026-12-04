@@ -49,4 +49,4 @@ La CI de GitHub debe confirmar el commit final antes de considerar validada la i
 
 ## Alcance y pendientes
 
-El catálogo contiene 30 idiomas base y 97 tags objetivo (67 variantes regionales). Este cambio cubre seis variantes; no completa las 97. No añade evidencia humana, revisión nativa, datos gold, reglas morfológicas ni soporte integral de idioma. Las otras variantes continúan heredando el perfil base hasta que exista evidencia suficiente y un cambio revisado y probado.
+El catálogo contiene 30 idiomas base y 97 tags objetivo (67 variantes regionales). Este cambio cubre seis variantes; no completa las 97. El perfil sigue en estado `technical-candidate-runtime-unvalidated`. No añade evidencia humana, revisión nativa, datos gold, reglas morfológicas ni soporte integral de idioma. Las otras variantes continúan heredando el perfil base hasta que exista evidencia suficiente y un cambio revisado y probado.

@@ -2001,3 +2001,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Cautela:** el estado es candidato estructural; no se afirma que el bloque sea un párrafo semántico, capítulo o escena. No se deduce estructura solo de un salto simple de línea.
 - **Pruebas:** dos separaciones explícitas con saltos simples internos; y documento sin separador vacío que permanece en un único bloque.
 - **Validación:** pendiente de CI del commit de esta fase.
+
+
+### Corrección del fixture de bloques estructurales — 2026-12-04
+
+- Primera ejecución: Área 3 workflow #47439594955 pasó Type-check y 2.660/2.661 pruebas; falló únicamente la prueba de dos bloques.
+- Causa demostrada: el fixture codificó las dos barras invertidas y la letra n (\\\\n) dentro del texto de prueba; no insertó saltos de línea reales. El analizador recibió un solo bloque, de acuerdo con su entrada.
+- Corrección: los fixtures y expectativas ahora usan escapes JavaScript de salto real (\\n) para materializar líneas nuevas al ejecutarse. La regla del analizador no se cambia.
+- Segunda prueba: el caso sin línea en blanco ya había pasado y permanece igual en intención; se ajusta su entrada para contener un único salto simple real.
+- Estado: commit correctivo; nueva CI pendiente.

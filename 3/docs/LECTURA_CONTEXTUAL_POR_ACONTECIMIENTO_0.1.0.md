@@ -64,3 +64,8 @@ Los candidatos de pronombre, cita y fragmento causal se indexan una sola vez por
 ## Bloques estructurales del escrito — 2026-12-04
 
 El resultado documental ahora incluye bloques conservadores delimitados por líneas en blanco o separadores Unicode U+2029. Cada expediente por acontecimiento conserva blockId y evidencia completa de su bloque. Los saltos de línea simples no dividen bloques: pueden representar formato, poesía o ajuste de línea. El estado de cada bloque es candidato estructural y no equivale a párrafo, escena o capítulo confirmado. Dos nuevas pruebas verifican ambas reglas. CI del incremento pendiente.
+
+
+## Corrección del fixture de prueba de bloques
+
+La primera suite del incremento estructural falló porque los textos de prueba contenían los caracteres literales barra invertida+n, no saltos de línea. La implementación de bloques no debe dividir esas secuencias, así que el resultado de un bloque era correcto para la entrada suministrada. Se corrigen los fixtures y sus expectativas para utilizar saltos reales, manteniendo el requisito de que solo una línea en blanco divide bloques. CI del commit correctivo pendiente.

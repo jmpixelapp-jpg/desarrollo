@@ -1,3 +1,11 @@
+## Corrección del fixture estructural — 4 de diciembre de 2026
+
+- El workflow Área 3 del commit bb440583ee7396bc328f22d939ae7a26cd63f1db pasó Type-check y falló 1 de 2.661 pruebas.
+- El fixture tenía doble escape de nueva línea en lugar de saltos de línea reales; por eso el motor correctamente devolvió un único bloque. Se corrigen entradas/expectativas a saltos reales.
+- La implementación permanece igual; se conserva la regla conservadora de separar solo por línea en blanco/U+2029. Nueva CI pendiente.
+
+---
+
 ## Contexto por bloques estructurales — 4 de diciembre de 2026
 
 - Añadido agrupamiento conservador de bloques delimitados por líneas en blanco o U+2029. Los saltos simples permanecen dentro del bloque.

@@ -2,7 +2,7 @@
 
 **Fecha:** 4 de diciembre de 2026  
 **Área:** 2 — DATA-30  
-**Estado:** implementación propuesta en PR; pendiente de CI y revisión.
+**Estado:** integrado en `main` mediante PR #337 (commit `e7555949192bf62c5df99a72d4be7f1e10be458b`). CI aprobó Área 2 (1.198/1.198), Área 3 (2.583/2.583), integración 2→3 (16/16) y el workflow transversal.
 
 ## Objetivo
 

@@ -168,3 +168,11 @@ Cada expediente conserva IDs y evidencia de origen; no concatena spans de capít
 Contadores: `interpretedEventDossiers`, `eventsWithCausalContext`, `eventsWithDialogueContext`, `eventsWithPerspectiveContext` y `eventsRequiringInterpretiveReview`.
 
 Este producto es una síntesis trazable de anotaciones existentes, no una decisión automática de verdad, causalidad no anotada, identidad entre capítulos ni estado mental de personajes.
+
+## Trayectorias de personajes: cambios, decisiones y consecuencias
+
+La entrada opcional `characterArcAnnotations` activa `characterArcSynthesis`. Cada anotación declara un personaje, un tipo (`state-change`, `decision` o `consequence`), un acontecimiento anclado, un orden cronológico y una línea temporal, además de evidencia exacta del snapshot. `relatedAnnotationIds` permite enlazar explícitamente una decisión con un cambio o una consecuencia.
+
+El expediente ordena las anotaciones por cronología declarada y conserva los vínculos enlazados, ambiguos o ausentes. No completa relaciones por proximidad textual ni convierte una decisión seguida de una consecuencia en causalidad automática. Para afirmar causalidad debe existir además un vínculo causal independiente, auditado en el contexto de obra. Los IDs de personaje entre documentos requieren continuidad de identidad declarada y verificada fuera de esta síntesis.
+
+Contadores: `characterArcDossiers`, `characterArcAnnotations`, `characterArcDecisions`, `characterArcConsequences` y `characterArcUnresolvedRelations`. La capa no deduce motivaciones, emociones, aprendizaje, intención o estados mentales.

@@ -1745,3 +1745,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Las integraciones 2→3 y 1→2→3 de esta revisión se cancelaron antes de completar sus suites debido a nuevos pushes concurrentes. No declarar esas integraciones aprobadas. Una ejecución anterior sí completó 23/23 pruebas contractuales, pero el workflow global quedó cancelado y Área 1 registró 7 fallos de 2.175.
 - **Gold humano: 0**. No se calcularon precisión, recall, F1 ni acuerdo interanotador; los candidatos del motor no son hechos validados.
 - Informe completo: `3/corpus/human/ANALISIS_29_IDIOMAS_2026-12-03.md`.
+
+## 2026-12-04 — asignación contextual de personajes a oraciones
+
+- `src/narrative-dialogue-speaker-candidates.ts` ordena spans de oración una vez y asigna menciones de personaje por búsqueda binaria; rechaza spans solapados en lugar de escoger una oración arbitraria.
+- Complejidad de asignación: de O(M × S) a O(S log S + M log S), con M menciones y S oraciones, además de validación/procesamiento lineal.
+- `tests/narrative-dialogue-speaker-candidates.test.mjs` añade una regresión con 500 turnos y otra para evidencia de oraciones solapadas.
+- Se preservan offsets UTF-16, excerpts exactos, incertidumbre y estado `not-confirmed`; no se incorpora atribución sintáctica ni se confirma quién habla.
+- Typecheck/build/suite CI de estos commits: pendiente de resultado.
+- Diseño y límites: `docs/ASIGNACION_CONTEXTUAL_DIALOGO_ESCALA.md`.

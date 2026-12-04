@@ -147,12 +147,15 @@ export function scanMultilingualDialogueAttributionCandidates(input: {
     quoteIds.add(quote.candidateId);
     const item = quote.quoteEvidence;
     const content = quote.contentEvidence;
-    const validEvidence = (e) => !!e &&
-      e.projectId === snapshot.projectId && e.documentId === snapshot.documentId &&
-      e.revision === snapshot.revision && Number.isSafeInteger(e.start) &&
-      Number.isSafeInteger(e.end) && e.start >= 0 && e.end > e.start &&
-      e.end <= snapshot.text.length && typeof e.excerpt === "string" &&
-      snapshot.text.slice(e.start, e.end) === e.excerpt;
+    const validEvidence = (value: unknown): value is TextEvidence => {
+      if (!value || typeof value !== "object") return false;
+      const e = value as TextEvidence;
+      return e.projectId === snapshot.projectId && e.documentId === snapshot.documentId &&
+        e.revision === snapshot.revision && Number.isSafeInteger(e.start) &&
+        Number.isSafeInteger(e.end) && e.start >= 0 && e.end > e.start &&
+        e.end <= snapshot.text.length && typeof e.excerpt === "string" &&
+        snapshot.text.slice(e.start, e.end) === e.excerpt;
+    };
     if (!validEvidence(item)) {
       throw new RangeError("La evidencia de cita no coincide con el snapshot.");
     }

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import test from "node:test";
 import { auditHumanTestCorpus } from "../scripts/audit-human-test-corpus.mjs";
@@ -233,4 +235,27 @@ test("DATA-163 rejects duplicate document text even when document identifiers di
     auditHumanTestCorpus({ workspace }),
     /repite contenido exacto/u
   );
+});
+
+
+test("DATA-163 production CLI is pinned to the ignored private workspace", async () => {
+  const scriptPath = fileURLToPath(new URL("../scripts/audit-human-test-corpus.mjs", import.meta.url));
+  const help = spawnSync(process.execPath, [scriptPath, "--help"], {
+    encoding: "utf8",
+    timeout: 10_000
+  });
+  assert.equal(help.error, undefined, help.error?.message);
+  assert.equal(help.status, 0, help.stderr);
+  assert.match(help.stdout, /npm --prefix 2 run audit:human-test-corpus/u);
+
+  const override = spawnSync(process.execPath, [scriptPath, "--workspace", tmpdir()], {
+    encoding: "utf8",
+    timeout: 10_000
+  });
+  assert.equal(override.error, undefined, override.error?.message);
+  assert.equal(override.status, 1);
+  assert.match(override.stderr, /solo puede leer 2\/\.private-human-test-corpus/u);
+
+  const ignore = await readFile(new URL("../.gitignore", import.meta.url), "utf8");
+  assert.match(ignore, /^\.private-human-test-corpus\/$/mu);
 });

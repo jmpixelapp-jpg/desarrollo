@@ -81,3 +81,8 @@ El entrenador ahora rechaza una fuente `train` si alguna sentencia CoNLL-U no re
 La regresión modifica deliberadamente el texto de una sentencia manteniendo los tokens originales y comprueba que el entrenamiento se rechaza y que no se crea ningún perfil. Las fuentes correctas siguen exigiendo reconstrucción exacta, hashes verificados y separación estricta entre `train`, `dev` y `test`.
 
 La revisión activa una nueva adquisición real con `[live-ud-word-segmentation]`. El resultado no se considerará adquirido hasta que el workflow termine en `success`, verifique los cinco hashes de perfil y confirme cero discrepancias de reconstrucción. Los datos continúan en almacenamiento temporal privado del runner y no se suben como artefactos ni se incorporan a Git.
+
+
+## Límite explícito de runtime
+
+No acredita integración en `processLanguageDocument`; la adquisición privada y los perfiles estadísticos no habilitan por sí solos segmentación productiva.

@@ -1,4 +1,5 @@
 import type { DocumentSnapshot, EngineLanguage, TextEvidence } from "./contracts.js";
+import { segmentMultilingualSentenceUnits } from "./multilingual-sentence-units.js";
 
 export const MULTILINGUAL_PRAGMATIC_FIGURATIVE_ANALYSIS_VERSION = "0.1.0" as const;
 export const MAX_PRAGMATIC_FIGURATIVE_DRAFTS = 1_000;
@@ -21,6 +22,7 @@ export interface PragmaticInterpretationCandidate {
   readonly sampleKind: string;
   readonly readingLabel: string;
   readonly sourceEvidence: TextEvidence;
+  readonly referenceSampleText: string;
   readonly markedSpans: readonly PragmaticFigurativeSpanEvidence[];
   readonly dialogueContext: string | null;
   readonly regionalReviewRequired: boolean;
@@ -36,6 +38,7 @@ export interface FigurativeInterpretationCandidate {
   readonly figureKind: "simile" | "metaphor";
   readonly readingLabel: "non-literal-candidate";
   readonly sourceEvidence: TextEvidence;
+  readonly referenceSampleText: string;
   readonly figurativeEvidence: TextEvidence;
   readonly comparisonMarkerEvidence: TextEvidence | null;
   readonly tenorEvidence: TextEvidence;
@@ -130,27 +133,91 @@ function makeEvidence(snapshot: DocumentSnapshot, start: number, end: number): T
   });
 }
 
-function validateSpan(
-  snapshot: DocumentSnapshot,
+interface DraftSpanRecord {
+  readonly spanName: string;
+  readonly text: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+}
+
+function validateDraftSpan(
+  sampleText: string,
   value: unknown,
   spanName: string
-): PragmaticFigurativeSpanEvidence {
+): DraftSpanRecord {
   if (!isRecord(value) ||
       !Number.isSafeInteger(value.startUtf16) ||
       !Number.isSafeInteger(value.endUtf16) ||
       (value.startUtf16 as number) < 0 ||
       (value.endUtf16 as number) <= (value.startUtf16 as number) ||
-      (value.endUtf16 as number) > snapshot.text.length ||
+      (value.endUtf16 as number) > sampleText.length ||
       typeof value.text !== "string" ||
       (value.endUtf16 as number) - (value.startUtf16 as number) !== value.text.length ||
-      snapshot.text.slice(value.startUtf16 as number, value.endUtf16 as number) !== value.text) {
-    throw new RangeError("El span " + spanName + " no coincide con el texto fuente UTF-16.");
+      sampleText.slice(value.startUtf16 as number, value.endUtf16 as number) !== value.text) {
+    throw new RangeError("El span de referencia " + spanName + " no coincide con el texto de muestra UTF-16.");
   }
   return Object.freeze({
     spanName,
-    evidence: makeEvidence(snapshot, value.startUtf16 as number, value.endUtf16 as number)
+    text: value.text,
+    startUtf16: value.startUtf16 as number,
+    endUtf16: value.endUtf16 as number
   });
 }
+
+const UNSEGMENTED_LANGUAGES = new Set<Language>(["zh", "ja", "th"]);
+const ATTACHED_MORPHEME_LANGUAGES = new Set<Language>([
+  "ar", "bn", "fa", "hi", "id", "ko", "ta", "tr", "ur"
+]);
+const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
+}
+
+function targetLiteralMatches(snapshot: DocumentSnapshot, form: string): readonly Readonly<{start:number;end:number}>[] {
+  if (!form) return Object.freeze([]);
+  const language = snapshot.language as Language;
+  const expression = new RegExp(escapeRegExp(form.normalize("NFC")), "giu");
+  const matches: Array<{start:number;end:number}> = [];
+  let match: RegExpExecArray | null;
+  while ((match = expression.exec(snapshot.text)) !== null) {
+    const start = match.index;
+    const end = start + match[0].length;
+    const before = start > 0 ? Array.from(snapshot.text.slice(0, start)).at(-1) : undefined;
+    const after = end < snapshot.text.length ? Array.from(snapshot.text.slice(end))[0] : undefined;
+    const wholeToken = !(before && WORD_CHARACTER.test(before)) && !(after && WORD_CHARACTER.test(after));
+    if (wholeToken || UNSEGMENTED_LANGUAGES.has(language) || ATTACHED_MORPHEME_LANGUAGES.has(language)) {
+      matches.push(Object.freeze({start,end}));
+    }
+    if (matches.length > 20_000) throw new RangeError("Demasiadas coincidencias de marcadores pragmáticos/figurativos.");
+    if (match[0].length === 0) expression.lastIndex++;
+  }
+  return Object.freeze(matches);
+}
+
+function targetSpansInUnit(
+  snapshot: DocumentSnapshot,
+  unit: TextEvidence,
+  sourceSpans: readonly DraftSpanRecord[],
+  requiredNames: readonly string[]
+): readonly PragmaticFigurativeSpanEvidence[] | null {
+  const output: PragmaticFigurativeSpanEvidence[] = [];
+  for (const sourceSpan of sourceSpans) {
+    const matches = targetLiteralMatches(snapshot, sourceSpan.text)
+      .filter(match => match.start >= unit.start && match.end <= unit.end);
+    const match = matches[0];
+    if (!match) {
+      if (requiredNames.includes(sourceSpan.spanName)) return null;
+      continue;
+    }
+    output.push(Object.freeze({
+      spanName: sourceSpan.spanName,
+      evidence: makeEvidence(snapshot, match.start, match.end)
+    }));
+  }
+  return Object.freeze(output);
+}
+
 
 function validateDraft(
   row: unknown,

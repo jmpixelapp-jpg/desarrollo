@@ -1,3 +1,16 @@
+## DATA-149 — cola accionable de recepción humana (4 de diciembre de 2026)
+
+- Exportador: `scripts/report-human-acquisition-queue.mjs`; comando `npm run report:human-acquisition-queue`.
+- Deriva una cola JSON/CSV del preflight privado con 194 slots (97 tags × literatura/diálogo), estado por slot, avance por idioma y siguiente acción.
+- Cada slot conserva el mínimo estructural vigente: tres originales, tres fuentes independientes, dos titulares internos, dos géneros y particiones development/validation/test.
+- La salida omite texto, IDs, hashes, rutas privadas, identidades de autores y revisores.
+- No fabrica asignaciones, autores, obras, revisiones ni firmas. No convierte suplementos IA o textos externos en originales humanos.
+- Estados `not-received`, `partial`, `blocked`, `pending-human-review` y `pending-signature-verification` conservan acciones diferentes; la exportación no cambia ningún estado.
+- El workflow de Área 2→3 publica un CSV agregado como artefacto de CI con retención de 30 días después de un preflight válido; no se suben manuscritos.
+- G-DATA-30/G-EXTRACT-30 siguen bloqueados; COMPRENSIÓN-30 no se habilita.
+
+---
+
 ## DATA-148 — adquisición externa auxiliar Wikisource con revisión por obra (4 de diciembre de 2026)
 
 - Ficha: `docs/DATA_148_WIKISOURCE_EXTERNAL_ACQUISITION.md`; importador: `scripts/prepare-wikisource-training-corpus.mjs`.

@@ -223,6 +223,12 @@ function validateOwnedRecord(record, context, catalog) {
   }
 }
 
+function isIsoCalendarDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 function isHttps(value) {
   try { return new URL(value).protocol === "https:"; } catch { return false; }
 }

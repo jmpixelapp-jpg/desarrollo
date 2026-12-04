@@ -144,7 +144,7 @@ test("DATA-163 processes private PD/CC0 test fixtures and emits aggregate signal
   );
   assert.equal(report.warningCategoryPolicy, "stable-categories-no-source-warning-text");
   assert.equal(report.scriptCountPolicy, "per-codepoint-script-counts-no-source-text");
-  assert.equal(report.maxObservedCodePointsPerDocument, 250_000);
+  assert.equal(report.maxObservedCodePointsPerChunk, 250_000);
   const englishProgress = report.languageProgress.find(item => item.baseLanguage === "en");
   assert.ok(englishProgress.scriptCodePointCounts.latin > 0);
   assert.ok(englishProgress.scriptCodePointCounts.han > 0);
@@ -282,4 +282,43 @@ test("DATA-163 production CLI is pinned to the ignored private workspace", async
 
   const ignore = await readFile(new URL("../.gitignore", import.meta.url), "utf8");
   assert.match(ignore, /^\.private-human-test-corpus\/$/mu);
+});
+
+
+test("DATA-163 chunks long works at grapheme boundaries and accounts for every code point", async t => {
+  const workspace = await createWorkspace(t);
+  const longText = EN_TEXT.repeat(3_000) + "A\u0301😀東京";
+  const totalCodePoints = Array.from(longText).length;
+  assert.ok(totalCodePoints > 250_000);
+  assert.ok(totalCodePoints < 500_000);
+  const item = resource({
+    documentId: "doc-en-long-1",
+    sourceWorkId: "work-en-long-1",
+    text: longText
+  });
+  await writeSource(workspace, item, longText);
+  await writeManifest(workspace, manifest([item]));
+
+  const report = await auditHumanTestCorpus({ workspace });
+  assert.equal(report.auditStatus, "passed");
+  assert.equal(report.resourceCount, 1);
+  assert.equal(report.completeDocumentCount, 1);
+  assert.equal(report.partialDocumentCount, 0);
+  assert.equal(report.chunkedDocumentCount, 1);
+  assert.equal(report.observationChunkCount, 2);
+  assert.equal(report.chunkBoundaryCount, 1);
+  assert.equal(report.documentChunkingPolicy,
+    "Intl.Segmenter-grapheme-boundaries; aggregate-observations-per-source-document");
+  assert.equal(report.observedCodePoints, totalCodePoints);
+  assert.equal(report.omissionCount, 0);
+  const progress = report.languageProgress.find(item => item.baseLanguage === "en");
+  assert.equal(progress.documentCount, 1);
+  assert.equal(progress.completeDocumentCount, 1);
+  assert.equal(
+    Object.values(progress.scriptCodePointCounts).reduce((sum, value) => sum + value, 0),
+    totalCodePoints
+  );
+  const serialized = JSON.stringify(report);
+  assert.equal(serialized.includes(longText), false);
+  assert.equal(serialized.includes("doc-en-long-1"), false);
 });

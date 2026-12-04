@@ -104,6 +104,30 @@ jobs:
               "Este resumen no contiene transcripciones ni atribuciones individuales. Los datos y perfiles permanecen en RUNNER_TEMP y se eliminan al terminar el job."
             ];
             await appendFile(summary, lines.join("\n") + "\n", "utf8");
+            const safeLog = {
+              event: "authorized-external-corpus-training-result",
+              status: r.status,
+              trainingExecuted: r.trainingExecuted,
+              modelKind: r.modelKind ?? null,
+              coverage: r.coverage ?? null,
+              training: {
+                languagesTrained: r.training?.languagesTrained ?? null,
+                recordsUsedForTraining: r.training?.recordsUsedForTraining ?? null,
+                recordsByLanguage: r.training?.recordsByLanguage ?? {},
+                recordsBySource: r.training?.recordsBySource ?? {},
+                modelSha256: r.training?.modelSha256 ?? null,
+                neuralModelTrained: r.training?.neuralModelTrained ?? false
+              },
+              quality: {
+                status: r.quality?.status ?? null,
+                recordsAnalyzed: r.quality?.recordsAnalyzed ?? 0,
+                issueCount: r.quality?.issueCount ?? 0
+              },
+              rawSentencesPrinted: false,
+              rawSentencesStored: false,
+              corpusUploadedAsArtifact: false
+            };
+            process.stdout.write(JSON.stringify(safeLog) + "\\n");
           } catch {
             await appendFile(summary, "\nNo se generó un resultado de entrenamiento válido. Revisar el log del paso de adquisición/auditoría; no se publicaron datos de corpus.\n", "utf8");
           }

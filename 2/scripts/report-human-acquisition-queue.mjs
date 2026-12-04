@@ -314,7 +314,9 @@ export async function main(argv = process.argv.slice(2)) {
   const queue = createHumanAcquisitionQueue(audit);
   const output = args.format === "csv"
     ? renderHumanAcquisitionQueueCsv(queue)
-    : JSON.stringify(queue, null, 2) + "\n";
+    : args.format === "tag-csv"
+      ? renderHumanAcquisitionTagProgressCsv(queue)
+      : JSON.stringify(queue, null, 2) + "\n";
   if (args.output) {
     await mkdir(dirname(args.output), { recursive: true, mode: 0o700 });
     await writeFile(args.output, output, { encoding: "utf8", flag: "wx", mode: 0o600 });

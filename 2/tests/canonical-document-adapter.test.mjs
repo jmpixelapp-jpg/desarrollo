@@ -766,3 +766,82 @@ test("exposes the reviewed action-relation graph projection as a runner operatio
     operation: "narrative-action-relation-graph-aggregation"
   }));
 });
+
+
+test("DATA-141 adapts UTF-32LE/BE source maps with and without a four-byte BOM", () => {
+  const utf32Cases = [
+    ["utf-32le", "utf-32le", 4],
+    ["utf-32be", "utf-32be", 4],
+    ["utf-32le", "none", 0],
+    ["utf-32be", "none", 0]
+  ];
+  const unicodeText = "A😀ñ";
+  const codePointCount = Array.from(unicodeText).length;
+  const textLengthUtf16 = unicodeText.length;
+
+  for (const [encoding, bom, bomLength] of utf32Cases) {
+    const model = fixture();
+    model.text = unicodeText;
+    model.structure.nodes[0].sourceRange = {
+      startUtf16: 0,
+      endUtf16: textLengthUtf16
+    };
+    model.structure.nodes[1].sourceRange = {
+      startUtf16: 0,
+      endUtf16: textLengthUtf16,
+      excerpt: unicodeText
+    };
+    model.integrity.coveredUnitsUtf16 = textLengthUtf16;
+    model.integrity.uncoveredUnitsUtf16 = 0;
+
+    const byteLength = bomLength + codePointCount * 4;
+    model.source.encoding = encoding;
+    model.source.bom = bom;
+    model.source.byteLength = byteLength;
+    model.source.textLengthUtf16 = textLengthUtf16;
+    model.source.offsetMap = {
+      version: 1,
+      encoding,
+      bomLength,
+      byteLength,
+      textLengthUtf16,
+      checkpointIntervalBytes: 4096,
+      checkpoints: [
+        { byteOffset: bomLength, utf16Offset: 0 },
+        { byteOffset: byteLength, utf16Offset: textLengthUtf16 }
+      ]
+    };
+
+    const result = adapt(model, { language: "es" });
+    assert.equal(result.status, "complete", encoding + " / " + bom);
+    assert.equal(result.source.encoding, encoding);
+    assert.equal(result.source.bom, bom);
+    assert.equal(result.source.offsetMap.bomLength, bomLength);
+    assert.equal(result.source.byteLength, byteLength);
+    assert.equal(result.snapshot.text, unicodeText);
+    assert.equal(result.snapshot.text.length, 4);
+  }
+});
+
+test("DATA-141 rejects a UTF-32 BOM length that is incorrectly reported as two bytes", () => {
+  const model = fixture();
+  const byteLength = 4 + Array.from(text).length * 4;
+  model.source.encoding = "utf-32le";
+  model.source.bom = "utf-32le";
+  model.source.byteLength = byteLength;
+  model.source.offsetMap = {
+    version: 1,
+    encoding: "utf-32le",
+    bomLength: 2,
+    byteLength,
+    textLengthUtf16: text.length,
+    checkpointIntervalBytes: 4096,
+    checkpoints: [
+      { byteOffset: 2, utf16Offset: 0 },
+      { byteOffset: byteLength, utf16Offset: text.length }
+    ]
+  };
+  const result = adapt(model, { language: "es" });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "invalid-offset-map");
+});

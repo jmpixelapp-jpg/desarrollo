@@ -417,3 +417,17 @@ Se implementó `src/multilingual-locale-guideline-coverage.ts`, exportado desde 
 Se añadieron seis pruebas para estado inicial 873/873 pendiente, aprobación de alcance único, discordancias, roles repetidos, duplicados y cobertura de 30 idiomas/9 tareas. La etiqueta `approved-structure` solo significa que los campos declarados superan controles estructurales: los identificadores de revisores no autentican personas ni demuestran independencia real. No existe aún ninguna aprobación humana cargada; el resultado real debe permanecer en 0 aprobaciones y 873 pendientes.
 
 La suite debe verificarse en CI antes de marcar esta etapa como validada. No cambia la adquisición: 0 documentos humanos acreditados, 0 admitidos, 0/97 variantes empíricas validadas y 0/97 anexos gold aprobados.
+
+
+## Regla permanente de documentación de avances y próximos pasos
+
+En cada sesión y en cada incremento de desarrollo de esta área:
+
+1. Registrar en `BITACORA_DE_DESARROLLO.md` la fecha, problema/brecha, archivos y APIs modificados, integración, pruebas añadidas/ejecutadas, commits relevantes, resultado exacto de CI y limitaciones conocidas.
+2. Actualizar la documentación funcional correspondiente en `docs/` y el estado/resumen del proyecto cuando el cambio afecte capacidades, métricas, riesgos o prioridades.
+3. Cerrar cada entrada de bitácora con próximos pasos concretos, ordenados por prioridad y dependencias. Separar trabajo realizado, trabajo pendiente y validación pendiente.
+4. Nunca declarar una prueba o CI exitosa sin consultar el resultado del workflow asociado al commit exacto. Si está en cola o ejecución, registrarlo como pendiente; si falla, anotar el error y el commit correctivo.
+5. Mantener trazabilidad entre commit, prueba, documento y workflow. No borrar fallos previos: registrar su corrección y el resultado posterior.
+6. No presentar como comprensión lingüística validada lo que solo es implementación, prueba sintética o estructura de anotación. Documentar explícitamente límites, datos faltantes y necesidad de revisión humana.
+
+Esta regla es permanente para el trabajo asistido en el repositorio: ningún avance se considera cerrado documentalmente si no deja también su estado y los siguientes pasos.

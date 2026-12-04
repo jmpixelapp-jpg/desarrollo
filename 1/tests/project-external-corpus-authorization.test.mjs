@@ -1,167 +1,167 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile, mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import {
-  loadSourceRegistry,
-  normalizeTatoebaSentence,
-  parseOptions
-} from "../scripts/acquire-tatoeba-corpus.mjs";
+import { loadSourceRegistry } from "../scripts/acquire-tatoeba-corpus.mjs";
 
 const AREA_DIRECTORY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT_DIRECTORY = path.resolve(AREA_DIRECTORY, "..");
 
-const [permissionText, agentText, registryText, readmeText, acquisitionCli, preparationCli, trainingCli, trainingWorkflow, commonVoiceImport, commonVoiceBatch, commonVoiceArchive, commonVoiceCatalogText] =
-  await Promise.all([
-    readFile(path.join(ROOT_DIRECTORY, "PROJECT_PERMISSIONS.md"), "utf8"),
-    readFile(path.join(ROOT_DIRECTORY, "AGENTS.md"), "utf8"),
-    readFile(path.join(AREA_DIRECTORY, "data/external-corpus/sources.json"), "utf8"),
-    readFile(path.join(ROOT_DIRECTORY, "README.md"), "utf8"),
-    readFile(path.join(AREA_DIRECTORY, "scripts/acquire-tatoeba-corpus.mjs"), "utf8"),
-    readFile(path.join(AREA_DIRECTORY, "scripts/prepare-private-external-training-data.mjs"), "utf8"),
-    readFile(path.join(AREA_DIRECTORY, "scripts/prepare-and-train-external-corpus-profiles.mjs"), "utf8"),
-    readFile(path.join(ROOT_DIRECTORY, ".github/workflows/area-1-authorized-corpus-training.yml"), "utf8"),
-    readFile(path.join(AREA_DIRECTORY, "scripts/import-common-voice-transcripts.mjs"), "utf8"),
-    readFile(path.join(AREA_DIRECTORY, "scripts/import-common-voice-batch.mjs"), "utf8"),
-    readFile(path.join(AREA_DIRECTORY, "scripts/extract-common-voice-train-from-archive.mjs"), "utf8"),
-    readFile(path.join(AREA_DIRECTORY, "data/external-corpus/common-voice-v27-availability.json"), "utf8")
-  ]);
+const [
+  permissionText,
+  agentText,
+  registryText,
+  rootReadme,
+  area1Readme,
+  area2Readme,
+  area3Readme,
+  area1Policy,
+  tatoebaImporter,
+  commonVoiceImporter,
+  commonVoiceArchiveImporter,
+  commonVoiceDownloader,
+  area2ExternalImporter,
+  trainingWorkflow,
+  windowsLauncher
+] = await Promise.all([
+  readFile(path.join(ROOT_DIRECTORY, "PROJECT_PERMISSIONS.md"), "utf8"),
+  readFile(path.join(ROOT_DIRECTORY, "AGENTS.md"), "utf8"),
+  readFile(path.join(AREA_DIRECTORY, "data/external-corpus/sources.json"), "utf8"),
+  readFile(path.join(ROOT_DIRECTORY, "README.md"), "utf8"),
+  readFile(path.join(AREA_DIRECTORY, "README.md"), "utf8"),
+  readFile(path.join(ROOT_DIRECTORY, "2/README.md"), "utf8"),
+  readFile(path.join(ROOT_DIRECTORY, "3/README.md"), "utf8"),
+  readFile(path.join(AREA_DIRECTORY, "docs/EXTERNAL_CORPUS_TRAINING_POLICY.md"), "utf8"),
+  readFile(path.join(AREA_DIRECTORY, "scripts/acquire-tatoeba-corpus.mjs"), "utf8"),
+  readFile(path.join(AREA_DIRECTORY, "scripts/import-common-voice-transcripts.mjs"), "utf8"),
+  readFile(path.join(AREA_DIRECTORY, "scripts/import-common-voice-archives.mjs"), "utf8"),
+  readFile(path.join(AREA_DIRECTORY, "scripts/download-and-import-common-voice.mjs"), "utf8"),
+  readFile(path.join(ROOT_DIRECTORY, "2/scripts/prepare-external-training-corpus.mjs"), "utf8"),
+  readFile(path.join(ROOT_DIRECTORY, ".github/workflows/area-1-authorized-corpus-training.yml"), "utf8"),
+  readFile(path.join(AREA_DIRECTORY, "ENTRENAR_30_IDIOMAS.bat"), "utf8")
+]);
 
 const registry = JSON.parse(registryText);
-const authorization = registry.projectOwnerAuthorization;
-const tatoeba = registry.sources.find((source) => source.id === "tatoeba");
+const permission = registry.projectOwnerAuthorization;
+const sources = new Map(registry.sources.map((source) => [source.id, source]));
 
-test("el permiso permanente del propietario autoriza entrenamiento lingüístico externo para los 30 idiomas", () => {
-  assert.equal(authorization.decisionId, "OWNER-AUTH-EXT-CORPUS-2026-12-02");
-  assert.equal(authorization.status, "active");
-  for (const use of ["acquisition", "quality-audit", "cleaning-and-normalization", "training", "evaluation", "functional-testing"]) {
-    assert.ok(authorization.allowedUses.includes(use), "falta uso autorizado: " + use);
+test("el permiso del propietario incluye todas las categorías solicitadas como referencia", () => {
+  const expected = [
+    "texts",
+    "written-corpora",
+    "dictionaries",
+    "lexicons",
+    "glossaries",
+    "terminologies",
+    "translations",
+    "parallel-texts",
+    "transcripts",
+    "transcriptions",
+    "annotations",
+    "pretrained-model-documentation",
+    "pretrained-model-weights-for-reference-only",
+    "third-party-derived-resources-for-reference-only",
+    "linguistic-profiles-for-reference-only"
+  ];
+  assert.equal(permission.status, "active");
+  assert.equal(permission.decisionId, "OWNER-AUTH-EXT-CORPUS-2026-12-02");
+  for (const resource of expected) {
+    assert.ok(permission.authorizedResourceKinds.includes(resource), "falta categoría autorizada como referencia: " + resource);
   }
-  assert.equal(authorization.dataOnly, true);
-  assert.equal(authorization.thirdPartySourceCodeAllowed, false);
-  assert.equal(authorization.thirdPartySoftwareOrRuntimeAllowed, false);
-  assert.equal(authorization.thirdPartyPretrainedWeightsAllowed, false);
-  assert.equal(authorization.ownershipClaimAllowed, false);
-  assert.equal(authorization.provenanceRequired, true);
+  assert.match(permissionText, /únicamente como referencia lícita/u);
+  assert.match(permissionText, /desarrollo independiente/u);
+  assert.match(permissionText, /Transcripciones/u);
+  assert.match(permissionText, /Modelos y pesos preentrenados/u);
+  assert.match(permissionText, /Recursos derivados y perfiles lingüísticos de terceros/u);
 });
 
-test("CC0 y CC BY están habilitadas; las restricciones incompatibles siguen bloqueadas", () => {
-  assert.equal(authorization.licenseRules["CC0 1.0"], "allowed");
-  assert.equal(authorization.licenseRules["public-domain-verified"], "allowed-with-evidence");
-  assert.match(authorization.licenseRules["CC-BY"], /attribution/u);
-  assert.match(authorization.licenseRules["CC-BY-SA"], /blocked/u);
-  assert.match(authorization.licenseRules["CC-BY-NC"], /excluded/u);
-  assert.match(authorization.licenseRules["CC-BY-ND"], /excluded/u);
-  assert.match(authorization.licenseRules["unknown-or-unverified"], /blocked/u);
+test("la autorización no permite copiar, entrenar, ajustar, redistribuir ni integrar materiales de terceros", () => {
+  assert.deepEqual(permission.allowedUses, [
+    "lawful-reference-consultation",
+    "reading-and-study",
+    "general-linguistic-pattern-observation",
+    "source-comparison",
+    "independent-original-development",
+    "internal-evaluation-of-project-owned-components"
+  ]);
+  assert.equal(permission.internalReferenceAllowed, true);
+  assert.equal(permission.copyingAllowed, false);
+  assert.equal(permission.reproductionAllowed, false);
+  assert.equal(permission.adaptationAllowed, false);
+  assert.equal(permission.trainingAllowed, false);
+  assert.equal(permission.fineTuningAllowed, false);
+  assert.equal(permission.productIntegrationAllowed, false);
+  assert.equal(permission.redistributionAllowed, false);
+  assert.equal(permission.publicationAllowed, false);
+  assert.equal(permission.thirdPartyPretrainedWeightsAllowed, false);
+  assert.equal(permission.thirdPartyPretrainedWeightsReferenceAllowed, true);
+  assert.equal(permission.derivedResourcesAndLinguisticProfilesAllowed, false);
+  assert.equal(permission.derivedResourcesAndLinguisticProfilesReferenceOnly, true);
+  assert.equal(permission.independentlyDevelopedResourcesAllowed, true);
+  assert.equal(permission.ownershipClaimAllowed, false);
+  assert.equal(permission.provenanceRequired, true);
+  assert.equal(permission.noRepeatOwnerApprovalForCompatibleResources, true);
+  assert.doesNotMatch(JSON.stringify(permission.allowedUses), /training|fine.?tuning|product-integration|redistribution/u);
 });
 
-test("el permiso general no se reduce al adaptador local de pruebas CC0", () => {
+test("CC0, dominio público y licencias Creative Commons no amplían el permiso interno", () => {
+  for (const key of ["CC0-1.0", "CC0 1.0", "public-domain-verified", "CC-BY", "CC-BY-SA", "CC-BY-NC", "CC-BY-ND"]) {
+    assert.match(permission.licenseRules[key], /reference-only/u);
+  }
+  assert.match(permissionText, /CC0 y dominio público se pueden consultar como referencia/u);
+  assert.match(permissionText, /no sustituye el permiso del titular/u);
+  assert.match(permissionText, /No eludir controles técnicos/u);
+});
+
+test("el registro identifica Tatoeba y Common Voice como catálogos de referencia, no como pipelines autorizados", () => {
+  for (const id of ["tatoeba", "mozilla-common-voice"]) {
+    const source = sources.get(id);
+    assert.ok(source, "falta fuente " + id);
+    assert.match(source.status, /reference-catalog-only/u);
+    assert.equal(source.projectOwnerTrainingAllowed, false);
+    assert.equal(source.trainingLicensePolicy.projectOwnerTrainingAllowed, false);
+    assert.ok(source.projectOwnerAuthorizedUses.includes("lawful-reference-consultation"));
+    assert.ok(!source.projectOwnerAuthorizedUses.includes("training"));
+    assert.match(source.trainingLicensePolicy.adapterStatus, /SUSPENDED/u);
+  }
+});
+
+test("las tres áreas y los agentes reciben la misma instrucción de referencia-only", () => {
+  for (const text of [agentText, rootReadme, area1Readme, area2Readme, area3Readme, area1Policy]) {
+    assert.match(text, /referencia/u);
+    assert.match(text, /independiente/u);
+    assert.doesNotMatch(text, /permite incorporar al producto textos, corpus/iu);
+  }
+  assert.match(agentText, /No copiar/u);
+  assert.match(rootReadme, /No se copia ni se incorpora al producto/u);
+  assert.match(area2Readme, /no se importa, copia, entrena/u);
+  assert.match(area3Readme, /no se copian, entrenan ni incorporan/u);
+});
+
+test("los ejecutores externos bloquean adquisición, importación y entrenamiento real", () => {
+  assert.match(tatoebaImporter, /allowedUses\.includes\("training"\)/u);
+  assert.match(tatoebaImporter, /BLOQUEADO POR PROJECT_PERMISSIONS\.md/u);
+  assert.match(commonVoiceImporter, /allowedUses\?\.includes\("training"\)/u);
+  assert.match(commonVoiceArchiveImporter, /allowedUses\?\.includes\("training"\)/u);
+  assert.match(commonVoiceDownloader, /allowedUses\?\.includes\("training"\)/u);
+  assert.match(area2ExternalImporter, /DISABLED: the current owner permission allows lawful reference consultation/u);
+  assert.match(trainingWorkflow, /if: false/u);
+  assert.match(windowsLauncher, /OPERACION BLOQUEADA POR LA POLITICA VIGENTE/u);
+});
+
+test("el adaptador CC0 en memoria conserva su permiso de prueba limitado", () => {
   assert.equal(registry.testOnlyAuthorization.purpose, "runtime-functional-tests-only");
   assert.equal(registry.testOnlyAuthorization.modelTrainingAllowed, false);
-  assert.match(registry.testOnlyAuthorization.scope, /no restringe el permiso general|does not restrict project-level training/iu);
-  assert.match(permissionText, /No volver a interpretar el permiso como “solo pruebas”/u);
-  assert.match(agentText, /No limitar el permiso general a pruebas/u);
-  assert.match(readmeText, /El uso de corpus lingüísticos externos sí está autorizado/u);
+  assert.equal(registry.testOnlyAuthorization.productContentAllowed, false);
+  assert.equal(registry.testOnlyAuthorization.redistributionAllowed, false);
+  assert.match(registry.testOnlyAuthorization.scope, /Separate, narrow exception/u);
+  assert.match(permissionText, /adaptador CC0 de pruebas en memoria/u);
 });
 
-test("Tatoeba registra CC0 y CC BY para usos lingüísticos con atribución", () => {
-  assert.ok(tatoeba.licensesAllowed.includes("CC0 1.0"));
-  assert.ok(tatoeba.licensesAllowed.includes("CC BY 2.0 FR"));
-  assert.ok(tatoeba.projectOwnerAuthorizedUses.includes("training"));
-  assert.ok(tatoeba.trainingLicensePolicy.requirements.includes("preserve contributor attribution for CC BY 2.0 FR"));
-});
-
-test("Common Voice 27.0 aporta CC0 verificado para cubrir las brechas de Tatoeba", () => {
-  const commonVoice = registry.sources.find((source) => source.id === "mozilla-common-voice");
-  const catalog = JSON.parse(commonVoiceCatalogText);
-  assert.equal(commonVoice.license, "CC0-1.0");
-  assert.ok(commonVoice.projectOwnerAuthorizedUses.includes("training"));
-  assert.ok(commonVoice.trainingLicensePolicy.allowed.includes("CC0-1.0"));
-  assert.equal(catalog.release, "27.0");
-  assert.equal(catalog.license, "CC0-1.0");
-  assert.equal(catalog.verifiedPackageMatchCount, 27);
-  assert.equal(catalog.packages.length, 27);
-  for (const language of ["ko", "ur", "tr", "fa", "id", "vi", "el", "ro", "th", "ta"]) {
-    assert.ok(catalog.packages.some((item) => item.languageBase === language), "falta paquete de " + language);
-  }
-  assert.match(commonVoiceImport, /Solo se admite CC0-1\.0/u);
-  assert.match(commonVoiceImport, /ownerAuthorization\.allowedUses.*training|allowedUses\?\.includes\("training"\)/u);
-  assert.equal((commonVoiceImport.match(/const ownerAuthorization =/gu) ?? []).length, 1);
-  assert.match(commonVoiceImport, /speaker identifiers intentionally discarded/u);
-  assert.match(commonVoiceBatch, /common-voice-v27-intake-manifest/u);
-  assert.match(commonVoiceArchive, /train\.tsv/u);
-  for (const cli of [commonVoiceImport, commonVoiceBatch, commonVoiceArchive]) {
-    assert.doesNotMatch(cli, /DESACTIVADO: .*Common Voice/u);
-    assert.match(cli, /main\(\)/u);
-  }
-});
-
-test("la CLI conserva y emite atribución para cada registro CC BY", () => {
-  const language = { base: "en", name: "English", iso639_3: "eng" };
-  const queryUrl = buildQueryUrlForTest();
-  const result = normalizeTatoebaSentence({
-    id: 9384756,
-    text: "A sentence used for a licensing regression test.",
-    lang: "eng",
-    license: "CC BY 2.0 FR",
-    is_unapproved: false,
-    owner: "Example Contributor"
-  }, language, "2026-12-04T00:00:00.000Z", queryUrl);
-  assert.equal(result.reason, null);
-  assert.equal(result.record.license, "CC BY 2.0 FR");
-  assert.equal(result.record.attributionRequired, true);
-  assert.match(result.record.attributionText, /Example Contributor/u);
-  assert.match(result.record.attributionText, /https:\/\/tatoeba\.org/u);
-  assert.match(result.record.attributionText, /creativecommons\.org/u);
-  assert.equal(result.record.trainingPurpose, "model-training-only");
-});
-
-test("la CLI Tatoeba habilita CC0 y CC BY por defecto y permite restringir a CC0", () => {
-  assert.deepEqual(parseOptions(["--dry-run"]).licenses, ["CC0 1.0", "CC BY 2.0 FR"]);
-  assert.deepEqual(parseOptions(["--dry-run", "--cc0-only"]).licenses, ["CC0 1.0"]);
-});
-
-test("los puntos de entrada de adquisición, preparación y entrenamiento están operativos", () => {
-  assert.match(acquisitionCli, /main\(\)\.catch/u);
-  assert.match(preparationCli, /main\(\)\.catch/u);
-  assert.match(trainingCli, /main\(\)\.catch/u);
-  assert.doesNotMatch(acquisitionCli, /DESACTIVADO: esta CLI histórica/u);
-  assert.doesNotMatch(preparationCli, /solo se permite el preflight de lectura existente/u);
-  assert.doesNotMatch(trainingCli, /DESACTIVADO: el entrenamiento con corpus externo/u);
-  assert.match(trainingWorkflow, /prepare-and-train-external-corpus-profiles\.mjs/u);
-  assert.match(trainingWorkflow, /live-authorized-linguistic-training-30/u);
-  assert.doesNotMatch(trainingWorkflow, /upload-artifact/u);
-});
-
-function buildQueryUrlForTest() {
-  return "https://api.tatoeba.org/v1/sentences?lang=eng&license=CC%20BY%202.0%20FR";
-}
-
-test("el ejecutor bloquea registros sin permiso global o sin licencia y atribución registradas", async () => {
-  const loaded = await loadSourceRegistry();
-  const directory = await mkdtemp(path.join(os.tmpdir(), "owner-corpus-authorization-"));
-  try {
-    const missingPermission = structuredClone(loaded.registry);
-    delete missingPermission.projectOwnerAuthorization;
-    const missingPermissionPath = path.join(directory, "missing-permission.json");
-    await writeFile(missingPermissionPath, JSON.stringify(missingPermission), "utf8");
-    await assert.rejects(
-      () => loadSourceRegistry(missingPermissionPath),
-      /permiso permanente y verificable del propietario/u
-    );
-
-    const missingAttribution = structuredClone(loaded.registry);
-    missingAttribution.sources.find((source) => source.id === "tatoeba")
-      .trainingLicensePolicy.requirements = [];
-    const missingAttributionPath = path.join(directory, "missing-attribution.json");
-    await writeFile(missingAttributionPath, JSON.stringify(missingAttribution), "utf8");
-    await assert.rejects(
-      () => loadSourceRegistry(missingAttributionPath),
-      /falta la obligación de preservar atribución/u
-    );
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
+test("el loader de adquisición no acepta la autorización vigente reference-only para entrenamiento", async () => {
+  await assert.rejects(
+    () => loadSourceRegistry(),
+    /BLOQUEADO POR PROJECT_PERMISSIONS\.md/u
+  );
 });

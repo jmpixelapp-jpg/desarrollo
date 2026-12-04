@@ -451,8 +451,8 @@ test("DATA-166 emits only structured per-language outcome diagnostics", async ()
   const { dirname, resolve } = await import("node:path");
   const { fileURLToPath } = await import("node:url");
   const source = await readFile(resolve(dirname(fileURLToPath(import.meta.url)), "../scripts/prepare-wikisource-test-corpus.mjs"), "utf8");
-  const count = [...source.matchAll(/process\\.stdout\\.write\\("DATA-166_OUTCOME "/gu)].length;
+  const count = [...source.matchAll(/process\.stdout\.write\("DATA-166_OUTCOME "/gu)].length;
   assert.equal(count, 3, "the two pending/block paths and one terminal outcome path must emit a diagnostic");
-  assert.equal([...source.matchAll(/JSON\\.stringify\\(outcomes\\.at\\(-1\\)\\)/gu)].length, 3);
-  assert.doesNotMatch(source, /DATA-166_OUTCOME[^\\n]*\\.text(?:Sha256)?/u);
+  assert.equal([...source.matchAll(/JSON\.stringify\(outcomes\.at\(-1\)\)/gu)].length, 3);
+  assert.doesNotMatch(source, /DATA-166_OUTCOME[^\n]*\.text(?:Sha256)?/u);
 });;

@@ -644,6 +644,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     orthographySampleCount:row.orthographySampleCount,
     punctuationResourceCount:row.punctuationResourceCount,
     punctuationSampleCount:row.punctuationSampleCount,
+    punctuationStatus:row.punctuationStatus,
     status:row.lexiconResourceCount>0&&row.orthographyResourceCount>0
       ?"base-resources-present-pending-review":"base-resources-incomplete"
   }));

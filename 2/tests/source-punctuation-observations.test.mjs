@@ -162,7 +162,13 @@ test("audita 30 idiomas, 97 variantes y 582 muestras propias sin convertirlas en
   assert.equal(report.humanAuthored, false);
   assert.equal(report.empiricalStatus, "non-empirical");
   assert.equal(report.productIntakeEligible, false);
-  assert.equal(report.packageIntegration, false);
+  assert.equal(report.packageIntegration, true);
+  assert.equal(report.runtimeIntegration, false);
+  assert.equal(report.registeredBaseResourceCount,30);
+  assert.equal(report.registeredBaseSampleCount,180);
+  assert.equal(report.approvedBaseSampleCount,0);
+  assert.equal(report.collections.find(item=>item.collectionId==="punctuation-typography-v0.1.0").status,"staged-pending-review");
+  assert.equal(report.collections.find(item=>item.collectionId==="punctuation-regional-variants-67-v0.1.0").status,"unregistered-draft");
   assert.equal(report.gateEffect, "none");
   assert.equal(report.officialGData30, "unchanged");
   assert.equal(report.officialGExtract30, "unchanged");

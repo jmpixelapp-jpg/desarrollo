@@ -94,15 +94,19 @@ function languageBaseForTag(tag) {
 
 function assertDraftStatus(registry,label) {
   assertPlainObject(registry,label);
-  if(registry.schemaVersion!=="1.0.0"||
-     registry.status!=="unregistered-draft"||
+  const staged=registry.status==="staged-pending-review";
+  const statusConsistent=staged
+    ? registry.packageIntegration===true&&registry.runtimeIntegration===false&&
+      registry.registeredFamilyResourceCount===30&&registry.registeredSampleCount===180&&
+      registry.approvedSampleCount===0&&registry.readyOfflinePackageCount===0
+    : registry.status==="unregistered-draft"&&registry.packageIntegration===false;
+  if(registry.schemaVersion!=="1.0.0"||!statusConsistent||
      registry.candidateFamily!=="punctuation-typography"||
      registry.sourcePolicy!==EXPECTED_SOURCE_POLICY||
      registry.authorship!==EXPECTED_AUTHORSHIP||
      registry.reviewStatus!==EXPECTED_REVIEW||
      registry.rightsReviewStatus!==EXPECTED_RIGHTS_REVIEW||
-     (registry.empiricalStatus!==undefined&&registry.empiricalStatus!=="not-empirical-corpus")||
-     registry.packageIntegration!==false) {
+     (registry.empiricalStatus!==undefined&&registry.empiricalStatus!=="not-empirical-corpus")) {
     throw new Error(label+" perdió su clasificación de borrador propio pendiente o intenta promoverse a recurso empírico.");
   }
 }
@@ -284,12 +288,13 @@ function summarizeSamples(samples,projectId) {
   });
 }
 
-function verifyBaseCollection(registry,rawFile,expectedLanguages) {
+async function verifyBaseCollection(registry,rawFile,expectedLanguages,areaRoot,packageManifests) {
   assertDraftStatus(registry,"punctuation base registry");
   if(registry.registryId!=="own-punctuation-typography-draft-v0.1.0-30-languages"||
      registry.languageCount!==30||registry.samplesPerLanguage!==6||registry.totalSamples!==180||
      registry.totalFiles!==1||registry.dataFile!=="samples.jsonl"||
-     registry.packageIntegration!==false||
+     registry.runtimeIntegration!==false||registry.registeredFamilyResourceCount!==30||
+     registry.registeredSampleCount!==180||registry.approvedSampleCount!==0||registry.readyOfflinePackageCount!==0||
      JSON.stringify(registry.languageOrder)!==JSON.stringify(expectedLanguages)) {
     throw new Error("El registro base no contiene las 30 fichas/180 muestras esperadas.");
   }
@@ -329,6 +334,28 @@ function verifyBaseCollection(registry,rawFile,expectedLanguages) {
     }).join("\n")+"\n";
     if(utf8ByteLength(subsetText)!==item.byteLength||sha256Utf8(subsetText)!==item.sha256) {
       throw new Error("Digest o byteLength por idioma no coincide en la colección base: "+language+".");
+    }
+
+    const manifest=packageManifests.get(language);
+    if(!manifest||manifest.packageVersion!=="0.0.4"||!Array.isArray(manifest.resources)) {
+      throw new Error("Manifiesto de paquete base ausente o incompatible: "+language+".");
+    }
+    const resources=manifest.resources.filter(resource=>resource?.family==="punctuation-typography");
+    if(resources.length!==1)throw new Error("Debe existir exactamente un recurso punctuation-typography para "+language+".");
+    const resource=resources[0];
+    const expectedId="own-"+language+"-punctuation-typography-0.1.0";
+    if(resource.resourceId!==expectedId||resource.languageTag!==language||
+       JSON.stringify(resource.variantTags)!==JSON.stringify([language])||
+       resource.byteLength!==item.byteLength||resource.sha256!==item.sha256||
+       resource.review?.status!=="pending"||resource.review.reviewerReferences?.length!==0||
+       resource.rightsHolderReference!=="project"||resource.origin!=="project-authored") {
+      throw new Error("El recurso tipográfico registrado no conserva el estado pending en "+language+".");
+    }
+    const packageRoot=resolve(areaRoot,"data/own-language-packs/packages",language);
+    const staged=await readRegularFile(packageRoot,resource.relativePath,
+      "copia punctuation-typography "+language,MAX_JSONL_BYTES);
+    if(staged.byteLength!==item.byteLength||staged.sha256!==item.sha256||staged.text!==subsetText) {
+      throw new Error("La copia registrada no coincide byte-a-byte con el lote maestro en "+language+".");
     }
   }
   return rows;
@@ -499,7 +526,7 @@ export async function runOwnPunctuationDraftAudit({
   const baseRegistry=parseJson(baseRegistryFile.text,"registro de puntuación base");
   const traditionalRegistry=parseJson(traditionalRegistryFile.text,"registro de puntuación tradicional");
   const baseLanguageMetadata=Object.fromEntries(baseRegistry.languages.map(item=>[item.languageTag,item]));
-  const baseRows=verifyBaseCollection(baseRegistry,baseDataFile,LANGUAGE_CODES);
+  const baseRows=await verifyBaseCollection(baseRegistry,baseDataFile,LANGUAGE_CODES,areaRoot,manifests);
   const regionalRows=verifyRegionalCollection(regionalRegistry,regionalFiles,baseLanguageMetadata);
   const traditionalRows=verifyTraditionalChineseCollection(traditionalRegistry,traditionalDataFile);
   const allRows=[...baseRows,...regionalRows,...traditionalRows];
@@ -530,7 +557,7 @@ export async function runOwnPunctuationDraftAudit({
   const collections=[
     {
       collectionId:"punctuation-typography-v0.1.0",
-      status:"unregistered-draft",
+      status:"staged-pending-review",
       languageCount:30,
       variantCount:baseVariants.size,
       sampleCount:baseRows.length,
@@ -591,7 +618,11 @@ export async function runOwnPunctuationDraftAudit({
     rightsReviewStatus:EXPECTED_RIGHTS_REVIEW,
     empiricalStatus:"non-empirical",
     productIntakeEligible:false,
-    packageIntegration:false,
+    packageIntegration:true,
+    runtimeIntegration:false,
+    registeredBaseResourceCount:30,
+    registeredBaseSampleCount:180,
+    approvedBaseSampleCount:0,
     gateEffect:"none",
     officialGData30:"unchanged",
     officialGExtract30:"unchanged",
@@ -600,10 +631,10 @@ export async function runOwnPunctuationDraftAudit({
       "Las 582 muestras fueron compuestas con asistencia de IA como material original de QA; no son escritura humana observada ni corpus empírico.",
       "Las 62 variantes regionales reutilizan el texto base del idioma y declaran no afirmar diferencias léxicas/editoriales; no son validación dialectal.",
       "Las cinco variantes Hant tienen muestras propias separadas y no reutilizan el lote Hans/simplificado.",
-      "Las tres colecciones continúan fuera de los manifiestos funcionales, con revisión lingüística nativa y confirmación formal de derechos pendientes.",
+      "La colección base está registrada en 30 paquetes como recurso candidato pending; las colecciones regional y Hant permanecen fuera de los manifiestos. La revisión nativa y la confirmación formal de derechos siguen pendientes.",
       "El observador usa una tabla tipográfica interna explícita y parcial; no implementa una clasificación Unicode completa ni certifica reglas normativas.",
       "La auditoría verifica integridad y señales de signos; no interpreta la corrección, naturalidad ni significado de las muestras.",
-      "No copiar estos documentos a recursos literary-corpus/dialogue-corpus/gold-evaluation ni al intake productivo."
+      "El registro en paquetes es solo custodia de candidatos; no convierte los ejemplos en corpus, norma editorial ni recurso de runtime. No copiar a literary-corpus/dialogue-corpus/gold-evaluation ni al intake productivo."
     ]),
     omissions:Object.freeze([
       "Revisión nativa independiente pendiente para los 97 tags.",

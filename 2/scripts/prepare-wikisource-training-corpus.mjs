@@ -78,15 +78,56 @@ function validateRightsReview(review, index) {
     fail("la obra " + index + " carece de revisión humana de derechos por jurisdicción, fecha y evidencia HTTPS.");
   }
 }
+const SOURCE_EDITION_BASE_ALIASES = Object.freeze({ nb: "no", nn: "no" });
+
+function validateVariantReview(review, languageTag, index) {
+  if (!isPlainRecord(review) || review.status !== "approved" ||
+      review.languageTag !== languageTag ||
+      review.method !== "human-native-language-review" ||
+      !safeId(review.reviewerReference) || !validIsoDate(review.reviewedAt) ||
+      !isHttps(review.evidenceUrl) || typeof review.evidenceReference !== "string" ||
+      !review.evidenceReference.trim()) {
+    fail("la entrada " + index + " requiere una atestación humana independiente para el tag regional exacto, con revisor, método, fecha y evidencia HTTPS.");
+  }
+  return {
+    status: "approved",
+    languageTag,
+    method: "human-native-language-review",
+    reviewerReference: review.reviewerReference,
+    reviewedAt: review.reviewedAt,
+    evidenceUrl: review.evidenceUrl,
+    evidenceReference: review.evidenceReference.trim(),
+    assurance: "operator-attested-not-authenticated"
+  };
+}
+
 function validatePageSpec(page, index, catalog) {
   if (!isPlainRecord(page)) fail("la entrada " + index + " no es un objeto plano.");
   const { baseLanguage, languageTag, pageTitle, title, creator, workLicense,
     workLicenseEvidenceUrl, rightsReview } = page;
   if (typeof baseLanguage !== "string" || !catalog.packages.has(baseLanguage) ||
-      typeof languageTag !== "string" || languageTag !== baseLanguage ||
+      typeof languageTag !== "string" ||
       !catalog.packages.get(baseLanguage).targetVariantTags.includes(languageTag)) {
-    fail("la entrada " + index + " debe declarar un tag base exacto del catálogo; no se infieren variantes regionales.");
+    fail("la entrada " + index + " debe declarar uno de los 97 tags exactos del catálogo.");
   }
+  const sourceEdition = page.sourceEdition ?? (languageTag === baseLanguage ? baseLanguage : null);
+  if (typeof sourceEdition !== "string" ||
+      !/^[a-z][a-z0-9-]{0,24}$/u.test(sourceEdition) ||
+      sourceEdition.startsWith("-") || sourceEdition.endsWith("-")) {
+    fail("la entrada " + index + " debe declarar sourceEdition explícito para el tag; no se infiere una edición regional.");
+  }
+  const editionPrimary = sourceEdition.split("-")[0];
+  const editionBase = SOURCE_EDITION_BASE_ALIASES[editionPrimary] ?? editionPrimary;
+  if (editionBase !== baseLanguage) {
+    fail("sourceEdition de la entrada " + index + " no pertenece al idioma base declarado.");
+  }
+  const regionalTag = languageTag !== baseLanguage;
+  if (regionalTag && !Object.hasOwn(page, "sourceEdition")) {
+    fail("la entrada " + index + " de variante regional debe declarar explícitamente sourceEdition.");
+  }
+  const variantReview = regionalTag
+    ? validateVariantReview(page.variantReview, languageTag, index)
+    : null;
   if (typeof pageTitle !== "string" || !pageTitle.trim() || pageTitle.length > 512 ||
       /[\u0000-\u001f\u007f]/u.test(pageTitle) ||
       typeof title !== "string" || !title.trim() || title.length > 1_000 ||
@@ -98,8 +139,9 @@ function validatePageSpec(page, index, catalog) {
   }
   validateRightsReview(rightsReview, index);
   return {
-    baseLanguage, languageTag, pageTitle, title: title.trim(), creator: creator.trim(),
-    workLicense, workLicenseEvidenceUrl, rightsReview: {
+    baseLanguage, languageTag, sourceEdition, variantReview, pageTitle,
+    title: title.trim(), creator: creator.trim(), workLicense, workLicenseEvidenceUrl,
+    rightsReview: {
       status: "approved",
       jurisdiction: rightsReview.jurisdiction.trim(),
       reviewerReference: rightsReview.reviewerReference,
@@ -259,8 +301,8 @@ export async function prepareWikisourceTrainingCorpus({
   const pageRevisionKeys = new Set();
   for (let index = 0; index < specs.length; index += 1) {
     const spec = specs[index];
-    const origin = "https://" + spec.languageTag + ".wikisource.org";
-    const metadataResponse = await fetchImpl(apiUrl(spec.languageTag, spec.pageTitle, "bare"), {
+    const origin = "https://" + spec.sourceEdition + ".wikisource.org";
+    const metadataResponse = await fetchImpl(apiUrl(spec.sourceEdition, spec.pageTitle, "bare"), {
       method: "GET",
       headers: { accept: "application/json", "user-agent": "MotorLiterario-DATA-148/0.1 (Wikisource source acquisition)" },
       redirect: "error",
@@ -271,11 +313,11 @@ export async function prepareWikisourceTrainingCorpus({
     let metadata;
     try { metadata = JSON.parse(metadataText); } catch { fail("la API devolvió metadatos JSON inválidos."); }
     const pageMeta = validatePageMetadata(metadata, spec, index + 1);
-    const pageRevisionKey = spec.languageTag + ":" + pageMeta.pageId + ":" + pageMeta.revisionId;
+    const pageRevisionKey = spec.sourceEdition + ":" + pageMeta.pageId + ":" + pageMeta.revisionId;
     if (pageRevisionKeys.has(pageRevisionKey)) fail("la misma página/revisión aparece más de una vez en el manifiesto.");
     pageRevisionKeys.add(pageRevisionKey);
 
-    const htmlResponse = await fetchImpl(revisionHtmlUrl(spec.languageTag, pageMeta.revisionId), {
+    const htmlResponse = await fetchImpl(revisionHtmlUrl(spec.sourceEdition, pageMeta.revisionId), {
       method: "GET",
       headers: { accept: "text/html", "user-agent": "MotorLiterario-DATA-148/0.1 (Wikisource source acquisition)" },
       redirect: "error",
@@ -292,11 +334,11 @@ export async function prepareWikisourceTrainingCorpus({
     if (codePoints < minCodePoints) fail("la página " + (index + 1) + " no alcanza el mínimo de texto útil.");
 
     const textSha256 = sha256(text);
-    const languageTextKey = spec.languageTag + ":" + textSha256;
+    const languageTextKey = spec.baseLanguage + ":" + textSha256;
     if (hashesByLanguage.has(languageTextKey)) fail("hay texto duplicado dentro del mismo idioma/tag.");
     hashesByLanguage.add(languageTextKey);
 
-    const sourceRecordId = "ws-" + spec.baseLanguage + "-" + pageMeta.pageId + "-" + pageMeta.revisionId;
+    const sourceRecordId = "ws-" + spec.sourceEdition + "-" + pageMeta.pageId + "-" + pageMeta.revisionId;
     const transcriptionLicense = pageMeta.platformLicenseId;
     const attributionRequired = ["cc-by-sa-3.0", "cc-by-sa-4.0", "cc-by-3.0", "cc-by-4.0"].includes(transcriptionLicense);
     accepted.push({
@@ -314,12 +356,12 @@ export async function prepareWikisourceTrainingCorpus({
       title: spec.title,
       creator: spec.creator,
       sourceRecordId,
-      sourceUrl: sourcePageUrl(spec.languageTag, spec.pageTitle),
+      sourceUrl: sourcePageUrl(spec.sourceEdition, spec.pageTitle),
       license: transcriptionLicense,
       attributionRequired,
       attribution: attributionRequired ? {
         creator: spec.creator, title: spec.title,
-        sourceUrl: sourcePageUrl(spec.languageTag, spec.pageTitle),
+        sourceUrl: sourcePageUrl(spec.sourceEdition, spec.pageTitle),
         license: transcriptionLicense
       } : null,
       textSha256,
@@ -339,6 +381,9 @@ export async function prepareWikisourceTrainingCorpus({
         transcriptionLicense,
         transcriptionLicenseEvidence: "mediawiki-rest-page-license-metadata",
         rightsReview: spec.rightsReview,
+        sourceEdition: spec.sourceEdition,
+        variantReview: spec.variantReview,
+        variantReviewAssurance: spec.variantReview ? "operator-attested-not-authenticated" : "not-applicable-base-tag",
         extractionMethod: "mediawiki-rest-html-to-plain-text",
         extractorVersion: WIKISOURCE_EXTRACTOR_VERSION,
         codePointCount: codePoints
@@ -379,10 +424,17 @@ export async function prepareWikisourceTrainingCorpus({
   const payload = accepted.map(record => JSON.stringify(record)).join("\n") + "\n";
   await writeFile(targetFile, payload, { encoding: "utf8", flag: "wx", mode: 0o600 });
 
-  const byLanguage = {};
-  for (const record of accepted) byLanguage[record.baseLanguage] = (byLanguage[record.baseLanguage] ?? 0) + 1;
-  const representedLanguages = new Set(Object.keys(byLanguage));
+  const byLanguage = Object.fromEntries([...catalog.packages.keys()].map(language => [language, 0]));
+  const byTargetTag = Object.fromEntries(catalog.targets.map(target => [target.languageTag, 0]));
+  for (const record of accepted) {
+    byLanguage[record.baseLanguage] += 1;
+    byTargetTag[record.languageTag] += 1;
+  }
+  const representedLanguages = new Set(Object.entries(byLanguage).filter(([, count]) => count > 0).map(([language]) => language));
   const missingBaseLanguages = [...catalog.packages.keys()].filter(language => !representedLanguages.has(language));
+  const representedTargetTags = Object.entries(byTargetTag).filter(([, count]) => count > 0).map(([tag]) => tag);
+  const missingTargetTags = catalog.targets.map(target => target.languageTag).filter(tag => byTargetTag[tag] === 0);
+  const regionalVariantPageCount = accepted.filter(record => record.languageTag !== record.baseLanguage).length;
   return {
     status: "prepared-external-candidates-not-independent-rights-certification",
     datasetId: WIKISOURCE_DATASET_ID,
@@ -394,6 +446,16 @@ export async function prepareWikisourceTrainingCorpus({
     missingBaseLanguages,
     regionalVariantCoverage: "not-claimed",
     byLanguage,
+    byTargetTag,
+    regionalVariantCoverage: {
+      status: "exact-tag-per-work-human-attestation",
+      targetTagCount: catalog.targets.length,
+      representedTargetTagCount: representedTargetTags.length,
+      representedTargetTags: representedTargetTags.sort(),
+      missingTargetTags: missingTargetTags.sort(),
+      regionalVariantPageCount,
+      completeTargetTagCoverage: missingTargetTags.length === 0
+    },
     licenseCounts: accepted.reduce((counts, record) => {
       counts[record.license] = (counts[record.license] ?? 0) + 1;
       return counts;

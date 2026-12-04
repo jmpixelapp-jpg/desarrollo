@@ -2182,3 +2182,15 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Corrección: se conserva la lista como tupla literal mediante `as const`. Commit `5bb5b04b14df0e7ff57d95b488a7224d95aa4727`.
 - **Validación:** workflow Área 3 #47448664442 SUCCESS; type-check, build y **2.679/2.679 PASS**, 0 fallos. El cambio de continuidad referencial y sus dos pruebas permanecen incluidos y pasan.
 - La integración Área 2→3 y la transversal deben revisarse por separado; no inferir aprobación a partir de Área 3.
+
+
+### 2026-12-04 — COMPRENSIÓN-30: arcos de personaje integrados en expedientes de acontecimiento
+
+- Código: `3/src/narrative-event-interpretation-synthesis.ts` acepta `characterArcs` y proyecta entradas `decision`, `state-change` y `consequence` al expediente de su `eventId`.
+- Integridad: además de proyecto, documento y revisión, se verifica que el fragmento de evidencia de la anotación esté dentro del fragmento del acontecimiento y que ambos textos coincidan exactamente en el desplazamiento relativo. Los eventos ajenos, documentos/revisiones distintos y fragmentos fuera de span se excluyen.
+- Trazabilidad: se conservan annotationId, characterId, kind, chronologyOrder, timelineId, status, relationStatus, relatedAnnotationIds, descripción opcional y evidencia. Se añaden contadores de cobertura y ambigüedad.
+- Pruebas: casos positivos para decisión/cambio/consecuencia en dos acontecimientos y negativos para documento distinto y evidencia ajena al span.
+- Commits de implementación/prueba: `bb3d51d4c22ea22764d61c990ddff4fe70e51e10` y `c5413e888aede978fb714f92e6bb20b6f73b4135`.
+- Investigación externa: LitBank (`dbamman/litbank`) declara CC BY 4.0 y aporta anotaciones literarias de entidades, eventos, correferencia y atribución de diálogo (~210.532 tokens, inglés). Su uso requiere atribución y auditoría de los derechos de los textos fuente por elemento/jurisdicción. GLUCOSE declara CC BY-NC 4.0; queda en cuarentena hasta verificar compatibilidad no comercial.
+- Decisión de flujo: las tres áreas se desarrollan simultáneamente; los gates no deben paralizar tareas independientes. Se actualizó la prioridad operativa para reflejar esta instrucción.
+- CI Área 3: run `47450452788` en ejecución al iniciar la documentación; resultado pendiente. Integración Área 2→3 #47450452796 pendiente y transversal #47450452787 en ejecución; no declararlas aprobadas.

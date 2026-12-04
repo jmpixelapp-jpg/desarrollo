@@ -1775,3 +1775,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Límites:** convergencia sigue siendo acuerdo contextual, no correferencia; fuentes upstream no quedan verificadas; estado no confirmado.
 - **CI:** pendiente.
 - **Contrato:** `docs/PROCEDENCIA_FUSION_CONTEXTO_PRONOMINAL.md`.
+
+- La primera ejecución de CI (#47298148443) detectó un error de inferencia TypeScript en el mapa de continuidad; se corrigió tipando explícitamente el mapa en el commit `491cec1519fc57420919e0a1541346548bbd46ee`. La validación del commit correctivo queda pendiente de workflow.

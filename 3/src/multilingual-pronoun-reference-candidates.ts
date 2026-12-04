@@ -128,7 +128,7 @@ export function scanMultilingualPronounReferenceCandidates(
   }
   const language=snapshot.language;
   const allowSubword=NO_SPACE_BOUNDARIES.has(language);
-  const raw:Array<{kind:PronounReferenceKind;form:string;start:number;end:number}>=[];
+  const raw:Array<{kind:PronounReferenceKind;form:string;start:number;end:number;attachedKoreanParticle:boolean}>=[];
   const distinctForms=new Set<string>();
   for(const entry of LEXICON[language]) {
     for(const form of new Set(entry.forms)) {

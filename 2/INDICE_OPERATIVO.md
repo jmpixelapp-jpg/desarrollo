@@ -68,6 +68,8 @@ DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro d
 ---
 # Índice operativo — Carpeta 2
 
+- **DATA-30 — fechas UTC:** las regresiones cubren el 29 de febrero válido en año bisiesto y el 29 de febrero inválido en año no bisiesto. No autentica la declaración del revisor.
+
 **P0 de Carpeta 2: adquisición propia en 30 idiomas.** El desarrollo y la validación técnica de esta carpeta no esperan a otras áreas.
 
 ## Orden de lectura

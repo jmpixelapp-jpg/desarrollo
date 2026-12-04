@@ -23,3 +23,13 @@ test("rejects identity evidence offsets that split UTF-16 surrogate pairs",()=>{
  splitAtEnd.leftEvidence={...ev("c1","A😀B"),start:1,end:2,excerpt:String.fromCharCode(0xd83d)};
  assert.throws(()=>auditNarrativeCrossDocumentIdentityReviews({work,snapshots,decisions:[splitAtEnd]}),/par sustituto UTF-16/u);
 });
+
+test("accepts identity evidence spanning a complete UTF-16 surrogate pair",()=>{
+ const snapshots=[snap("c1","A😀B"),snap("c2","A😀B")];
+ const d=decision();
+ d.leftEvidence={projectId:"p",documentId:"c1",revision:1,start:1,end:3,excerpt:"😀"};
+ d.rightEvidence={projectId:"p",documentId:"c2",revision:1,start:1,end:3,excerpt:"😀"};
+ const report=auditNarrativeCrossDocumentIdentityReviews({work,snapshots,decisions:[d]});
+ assert.equal(report.counts.sameEntity,1);
+ assert.equal(report.links[0].evidence[0].excerpt,"😀");
+});

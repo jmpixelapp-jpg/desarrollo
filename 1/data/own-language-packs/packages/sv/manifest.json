@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-sv-linguistic-data",
-  "packageVersion": "0.0.3",
+  "packageVersion": "0.0.4",
   "baseLanguage": "sv",
   "displayName": "Sueco — paquete de datos propios",
   "targetVariantTags": [
@@ -94,6 +94,34 @@
         "status": "pending",
         "reviewerReferences": [],
         "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    },
+    {
+      "resourceId": "own-sv-punctuation-typography-0.1.0",
+      "family": "punctuation-typography",
+      "relativePath": "resources/own-sv-punctuation-typography-0.1.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 5979,
+      "sha256": "4220654af96b3dc0c1ce5f82b434f8c89ec37b521c581d4d59c717f6d8a24852",
+      "languageTag": "sv",
+      "variantTags": [
+        "sv"
+      ],
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-12-01",
+      "sourceReference": "project-original:punctuation-typography-samples:0.1.0",
+      "createdAt": "2026-12-01T00:00:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-and-rights-review"
       }
     }
   ]

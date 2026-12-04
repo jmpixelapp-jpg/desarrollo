@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-he-linguistic-data",
-  "packageVersion": "0.0.3",
+  "packageVersion": "0.0.4",
   "baseLanguage": "he",
   "displayName": "Hebreo — paquete de datos propios",
   "targetVariantTags": [
@@ -93,6 +93,34 @@
         "status": "pending",
         "reviewerReferences": [],
         "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    },
+    {
+      "resourceId": "own-he-punctuation-typography-0.1.0",
+      "family": "punctuation-typography",
+      "relativePath": "resources/own-he-punctuation-typography-0.1.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 5225,
+      "sha256": "a38380def75aeb9658eeb4f1b214fd6ef0219b062220032f13293466e1a9bce5",
+      "languageTag": "he",
+      "variantTags": [
+        "he"
+      ],
+      "observedScripts": [
+        "Hebr"
+      ],
+      "direction": "rtl",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-12-01",
+      "sourceReference": "project-original:punctuation-typography-samples:0.1.0",
+      "createdAt": "2026-12-01T00:00:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-and-rights-review"
       }
     }
   ]

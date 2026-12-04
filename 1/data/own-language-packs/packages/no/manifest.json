@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-no-linguistic-data",
-  "packageVersion": "0.0.3",
+  "packageVersion": "0.0.4",
   "baseLanguage": "no",
   "displayName": "Noruego — paquete de datos propios",
   "targetVariantTags": [
@@ -97,6 +97,34 @@
         "status": "pending",
         "reviewerReferences": [],
         "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    },
+    {
+      "resourceId": "own-no-punctuation-typography-0.1.0",
+      "family": "punctuation-typography",
+      "relativePath": "resources/own-no-punctuation-typography-0.1.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 5784,
+      "sha256": "5bfefb2c33a825c89f4e1c4e4d4ee0725ad7dc2308ebbc0cca0d1962b7bf667b",
+      "languageTag": "no",
+      "variantTags": [
+        "no"
+      ],
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-12-01",
+      "sourceReference": "project-original:punctuation-typography-samples:0.1.0",
+      "createdAt": "2026-12-01T00:00:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-and-rights-review"
       }
     }
   ]

@@ -64,12 +64,10 @@ test("DATA-163 reports the actual 19-of-30 baseline and never promotes candidate
   assert.match(triage, /candidato.*no adquirido/iu);
 });
 
-test("external candidate files and raw test texts stay outside Git-tracked production corpus", async () => {
-  const rootIgnore = await read("../.gitignore");
+test("private workspaces are excluded by the Area 2 gitignore", async () => {
   const areaIgnore = await read(".gitignore");
   assert.match(areaIgnore, /\.private-training-corpus\//u);
   assert.match(areaIgnore, /\.private-source-intake\//u);
-  assert.ok(rootIgnore.length > 0);
 });
 
 

@@ -1,0 +1,220 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import test from "node:test";
+import {
+  decodeHtmlEntities,
+  extractWikisourceText,
+  prepareWikisourceTrainingCorpus
+} from "../scripts/prepare-wikisource-training-corpus.mjs";
+
+const catalog = Object.freeze({
+  targets: Object.freeze([
+    { baseLanguage: "en", languageTag: "en" },
+    { baseLanguage: "en", languageTag: "en-US" },
+    { baseLanguage: "es", languageTag: "es" }
+  ]),
+  packages: new Map([
+    ["en", { baseLanguage: "en", targetVariantTags: ["en", "en-US"] }],
+    ["es", { baseLanguage: "es", targetVariantTags: ["es"] }]
+  ])
+});
+
+const html = [
+  "<html><body>",
+  "<nav>Navigation must not be retained</nav>",
+  "<aside>Sidebar must not be retained</aside>",
+  "<h1>Title</h1>",
+  "<p>This is an original public-domain text prepared as a realistic test passage.</p>",
+  "<p>It contains a second paragraph with enough material to verify extraction and metadata.</p>",
+  "<span class='mw-editsection'>edit</span>",
+  "<script>secret javascript must not be retained</script>",
+  "</body></html>"
+].join("");
+
+function pageSpec(overrides = {}) {
+  return {
+    baseLanguage: "en",
+    languageTag: "en",
+    pageTitle: "A sample work",
+    title: "A Sample Work",
+    creator: "Example Author",
+    workLicense: "public-domain",
+    workLicenseEvidenceUrl: "https://en.wikisource.org/wiki/A_sample_work",
+    rightsReview: {
+      status: "approved",
+      jurisdiction: "United States",
+      reviewerReference: "reviewer-001",
+      reviewedAt: "2026-12-03",
+      evidenceUrl: "https://en.wikisource.org/wiki/A_sample_work",
+      evidenceReference: "rights-review-ticket-001"
+    },
+    ...overrides
+  };
+}
+
+async function manifestFile(root, pages) {
+  const path = join(root, "manifest.json");
+  const manifest = {
+    schemaVersion: "1.0.0",
+    datasetId: "wikimedia-wikisource",
+    pages
+  };
+  const { writeFile } = await import("node:fs/promises");
+  await writeFile(path, JSON.stringify(manifest), "utf8");
+  return path;
+}
+
+function response(url, body, { status = 200, contentType = "application/json" } = {}) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    url,
+    headers: { get(name) { return name.toLowerCase() === "content-type" ? contentType : null; } },
+    async text() { return body; }
+  };
+}
+
+function createFetch({ htmlText = html, redirectOrigin = null } = {}) {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    const parsed = new URL(url);
+    const canonicalOrigin = redirectOrigin ?? parsed.origin;
+    if (parsed.pathname.endsWith("/bare")) {
+      const metadata = {
+        id: 73,
+        title: "A sample work",
+        latest: { id: 914, timestamp: "2026-12-02T18:22:00Z" },
+        content_model: "wikitext",
+        license: {
+          title: "CC BY-SA 4.0",
+          url: "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      };
+      return response(canonicalOrigin + parsed.pathname, JSON.stringify(metadata));
+    }
+    if (parsed.pathname.endsWith("/html")) {
+      return response(canonicalOrigin + parsed.pathname, htmlText, { contentType: "text/html" });
+    }
+    return response(canonicalOrigin + parsed.pathname, "not found", { status: 404 });
+  };
+  return { fetchImpl, calls };
+}
+
+test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SHA-256", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-wikisource-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await manifestFile(root, [pageSpec()]);
+  const { fetchImpl, calls } = createFetch();
+  const report = await prepareWikisourceTrainingCorpus({
+    manifestPath,
+    datasetVersion: "2026-12-03",
+    outputRoot: join(root, "private"),
+    catalog,
+    fetchImpl,
+    minCodePoints: 40,
+    delayMs: 0
+  });
+
+  assert.equal(report.status, "prepared-external-candidates-not-independent-rights-certification");
+  assert.equal(report.pagesPrepared, 1);
+  assert.equal(report.languageCount, 1);
+  assert.deepEqual(report.byLanguage, { en: 1 });
+  assert.equal(report.gates.data30InventoryEffect, "none");
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].options.headers["user-agent"].includes("DATA-148"), true);
+
+  const outputPath = join(root, "private", "wikimedia-wikisource", "2026-12-03", "prepared-training.jsonl");
+  const rows = (await readFile(outputPath, "utf8")).trim().split("\n").map(line => JSON.parse(line));
+  assert.equal(rows.length, 1);
+  const record = rows[0];
+  assert.equal(record.datasetId, "wikimedia-wikisource");
+  assert.equal(record.baseLanguage, "en");
+  assert.equal(record.languageTag, "en");
+  assert.equal(record.languageTagWasExplicit, true);
+  assert.equal(record.wikisource.pageId, 73);
+  assert.equal(record.wikisource.revisionId, 914);
+  assert.equal(record.wikisource.rightsReview.reviewerReference, "reviewer-001");
+  assert.equal(record.wikisource.extractorVersion, "0.1.0");
+  assert.equal(record.textSha256.length, 64);
+  assert.equal(record.text.includes("Navigation"), false);
+  assert.equal(record.text.includes("Sidebar"), false);
+  assert.equal(record.text.includes("javascript"), false);
+  assert.equal(record.attributionRequired, false);
+  assert.equal(report.privacy.sourceTextIncluded, false);
+});
+
+test("DATA-148 no acepta páginas regionales cuando el manifiesto solo declara un idioma base", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-region-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await manifestFile(root, [pageSpec({ languageTag: "en-US" })]);
+  const { fetchImpl, calls } = createFetch();
+  await assert.rejects(
+    prepareWikisourceTrainingCorpus({
+      manifestPath, datasetVersion: "2026-12-03", outputRoot: join(root, "private"),
+      catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+    }),
+    /tag base exact/
+  );
+  assert.equal(calls.length, 0);
+});
+
+test("DATA-148 requiere revisión humana por obra y evidencia de derechos HTTPS", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-rights-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const incomplete = pageSpec({
+    rightsReview: { status: "pending" },
+    workLicenseEvidenceUrl: "not-a-url"
+  });
+  const manifestPath = await manifestFile(root, [incomplete]);
+  const { fetchImpl, calls } = createFetch();
+  await assert.rejects(
+    prepareWikisourceTrainingCorpus({
+      manifestPath, datasetVersion: "2026-12-03", outputRoot: join(root, "private"),
+      catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+    }),
+    /licencia admitida y evidencia HTTPS/
+  );
+  assert.equal(calls.length, 0);
+});
+
+test("DATA-148 aborta si la API redirige fuera del host de la edición", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-redirect-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await manifestFile(root, [pageSpec()]);
+  const { fetchImpl } = createFetch({ redirectOrigin: "https://example.org" });
+  await assert.rejects(
+    prepareWikisourceTrainingCorpus({
+      manifestPath, datasetVersion: "2026-12-03", outputRoot: join(root, "private"),
+      catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+    }),
+    /redirigió fuera/
+  );
+});
+
+test("DATA-148 rechaza obras repetidas dentro del mismo idioma por hash de texto", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data148-duplicate-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await manifestFile(root, [
+    pageSpec({ pageTitle: "Work One", title: "Work One" }),
+    pageSpec({ pageTitle: "Work Two", title: "Work Two" })
+  ]);
+  const { fetchImpl } = createFetch();
+  await assert.rejects(
+    prepareWikisourceTrainingCorpus({
+      manifestPath, datasetVersion: "2026-12-03", outputRoot: join(root, "private"),
+      catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+    }),
+    /texto duplicado/
+  );
+});
+
+test("DATA-148 decodifica entidades numéricas y comunes sin corromper Unicode", () => {
+  assert.equal(decodeHtmlEntities("&amp; &nbsp; &#x1F600; &#233;"), "&   😀 é");
+  assert.equal(
+    extractWikisourceText("<p>Uno &amp; dos.</p><p>Tres &#x1F600;.</p>"),
+    "Uno & dos.\n\nTres 😀."
+  );
+});

@@ -81,3 +81,14 @@ test("legacy verification and PowerShell launchers stop under the current policy
   assert.match(powershell, /exit 9/u);
   assert.doesNotMatch(powershell, /npm |Invoke-WebRequest|Invoke-RestMethod/u);
 });
+
+test("all legacy external-corpus workflows are disabled", async () => {
+  const area2 = await read("../../.github/workflows/area2-external-corpus-intake.yml");
+  const windows = await read("../../.github/workflows/windows-private-corpus-launcher.yml");
+  const runtime = await read("../../.github/workflows/area-1-runtime-and-corpus.yml");
+  assert.match(area2, /acquire-tatoeba-cc0:\s*\n\s+name:[^\n]*\n\s+if: false/u);
+  assert.match(windows, /launcher-dry-run:\s*\n\s+name:[^\n]*\n\s+if: false/u);
+  assert.match(runtime, /Preflight external corpus queries \(no download\)\s*\n\s+if: false/u);
+  assert.match(runtime, /One-time live Tatoeba sample[^\n]*\s*\n\s+if: false/u);
+  assert.match(runtime, /One-time live private external-data preparation[^\n]*\s*\n\s+if: false/u);
+});

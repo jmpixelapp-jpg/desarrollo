@@ -1,4 +1,5 @@
 import test from "node:test";
+import { analyzePublicDomainHumanCorpus } from "../scripts/analyze-public-domain-human-corpus.mjs";
 import assert from "node:assert/strict";
 import { auditPublicDomainHumanCorpus } from "../scripts/audit-public-domain-human-corpus.mjs";
 
@@ -39,9 +40,6 @@ test("every staged sample has a source URL, author, locale, and immutable upstre
   }
 });
 
-import test from "node:test";
-import assert from "node:assert/strict";
-import { analyzePublicDomainHumanCorpus } from "../scripts/analyze-public-domain-human-corpus.mjs";
 
 test("the integrated 30-language engine accepts bounded source-text windows for all 27 acquired languages", async () => {
   const report = await analyzePublicDomainHumanCorpus({ maxTextUnitsPerDocument: 1800 });

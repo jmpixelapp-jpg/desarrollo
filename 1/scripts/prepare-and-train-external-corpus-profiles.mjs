@@ -202,11 +202,6 @@ async function main() {
 const isMain = process.argv[1] &&
   pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 if (isMain) {
-  main().catch((error) => {
-    process.stderr.write(JSON.stringify({
-      code: error?.code ?? "external-corpus-profile-training-error",
-      message: String(error?.message ?? error)
-    }) + "\n");
-    process.exitCode = 1;
-  });
+  process.stderr.write("DESACTIVADO: el entrenamiento con corpus externo no está autorizado. Solo se permite la adquisición CC0 para pruebas funcionales.\n");
+  process.exitCode = 2;
 }

@@ -1,3 +1,5 @@
+> **Current owner rule (2026-12-04):** third-party copyrighted/licensed materials may be consulted only where lawful as reference for independent original development. Do not copy, adapt, redistribute, incorporate them into the product/datasets, or train project models with them. CC0/public-domain materials also require specific documented approval before incorporation or training. See [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md), which prevails over historical notes.
+
 ## CORRECCIÓN VIGENTE DEL PROPIETARIO — REFERENCIA Y DESARROLLO INDEPENDIENTE (2026-12-04)
 
 Esta instrucción **sustituye y revoca cualquier autorización anterior más amplia** que pudiera interpretarse como permiso para incorporar material de terceros al producto o entrenar modelos con él.

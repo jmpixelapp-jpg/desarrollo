@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * Verified streaming reader for metadata-only external training manifests.
@@ -373,6 +374,7 @@ async function main() {
     process.stdout.write(usageText() + "\n");
     return;
   }
+  assertExternalCorpusOperationDisabled("read-external-training-manifest.mjs");
   const inspection = await inspectExternalTrainingManifest(options);
   process.stdout.write(JSON.stringify({
     status: inspection.status,

@@ -1,21 +1,19 @@
-## DATA-174 — fuente noruega registrada; adquisición pendiente (4 de diciembre de 2026)
+## DATA-174 — noruego adquirido; DATA-163 alcanza once bases de prueba (4 de diciembre de 2026)
 
 **Rama:** `data163-multiscript-bn-pl-20261204` · **PR:** #343 abierta, sin fusionar.
 
-- Se incorpora `no-markens-grode-1917-pd-cc0`: *Markens grøde*, primera edición noruega de 1917 de Gyldendalske Boghandel, dos partes completas y 31 capítulos. Hamsun falleció en 1952; el plazo patrimonial BR terminó el 31-12-2022. Procedencia y derechos: [DATA-174](docs/DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md).
-- El archivo conserva 181 espacios no separables (NBSP), relevantes para tokenización; omite el aparato Trykkfeil y así se declara. La prueba debe medirlos sin borrarlos automáticamente.
-- El registro está en catálogo, pero `no` **no se cuenta aún como adquirido**. Requiere build, suite ampliada a 31 tests, adquisición aislada, auditoría, resumen y limpieza.
-- Última ejecución completa: [#47439732690](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439732690), build Área 2, 30/30 tests, diez adquisiciones, resumen y diez workspaces limpiados.
-- Resultado: 10/30 bases, 10/97 tags; 2.094.398 code points, 357 warnings. Señal `language-fit-mixed` en ta/es/bn/pt/uk; revisión humana pendiente. La muestra uk es poesía, no prosa/dialogo. La ausencia de la alerta no prueba calidad nativa.
-- Sin admisión en DATA-30, entrenamiento, producto, runtime, gold ni distribución. Gates sin cambios.
+- El recurso noruego `no-markens-grode-1917-pd-cc0` pasó adquisición privada: primera edición 1917, dos partes completas, 31 capítulos; Hamsun murió en 1952 y el plazo patrimonial BR terminó en 2022. Se midieron y conservaron los 181 NBSP declarados, relevantes para tokenización. [DATA-174](docs/DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md).
+- [Workflow DATA-163 #47440264745](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440264745): **success**. Build de Área 2 PASS, suite **31/31 PASS**, once adquisiciones aisladas PASS, resumen agregado PASS y cleanup de once workspaces PASS.
+- Cobertura empírica privada: **11/30 bases y 11/97 tags** (ta, es, en, fr, bn, pl, pt, it, cs, uk, no). Acumulado de informes: **3.268.316 bytes**, **2.738.364 code points**, **435 advertencias**. Cinco muestras (ta/es/bn/pt/uk) mantienen `language-fit-mixed` y requieren revisión humana. No es calidad nativa ni gold.
+- Noruego: 653.238 bytes, 643.966 code points, 78 warnings, SHA-256/CC0 verificados, auditStatus=passed, coverageStatus=incomplete; sin alerta automática mixta, lo que no certifica naturalidad.
+- Todos los informes conservan `sourceTextIncluded=false`, `trainingUse=false`, `goldUse=false`, `redistribution=false` y `data30Admission=false`. Nada se incorpora a DATA-30/producto/runtime/entrenamiento/gold. Gates sin cambios; COMPRENSIÓN-30 sigue bloqueado.
 
 ### Próximos pasos
-1. Ejecutar la adquisición noruega y revisar SHA-256, code points, warnings, estructura y NBSP; confirmar limpieza.
-2. Revisar lingüísticamente ta/es/bn/pt/uk sin eliminar caracteres automáticamente.
-3. Seguir con alemán/neerlandés/sueco/griego/hebreo e identificar fuentes para id/ro/da.
-4. Separar prosa, poesía y diálogo y no declarar aceptación gold por una auditoría técnica.
+1. Revisión humana de ta/es/bn/pt/uk y lectura de control de en/fr/pl/cs/no; no corregir automáticamente el texto.
+2. Ampliar con fuentes verificables de de/nl/sv/el/he y seguir buscando id/ro/da fuera del manifiesto actual.
+3. Separar explícitamente prosa, poesía y diálogo; la muestra uk es poesía y no puede cubrir prosa.
+4. Después de cubrir las treinta bases, abrir gates de calidad; no adelantar la interpretación.
 
----
 
 ## DATA-173 — cuatro bases adicionales en cola privada (4 de diciembre de 2026)
 

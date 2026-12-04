@@ -1,0 +1,65 @@
+name: DATA-176 — Swedish Jerusalem I private CC0 acquisition and audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "2/scripts/acquire-litteraturbanken-jerusalem-i-private-corpus.mjs"
+      - "2/scripts/audit-human-test-corpus.mjs"
+      - "2/src/source-surface-observations.ts"
+      - "2/package.json"
+      - ".github/workflows/area2-data176-swedish-jerusalem-private-acquisition.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data176-swedish-jerusalem-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acquire-and-audit:
+    name: Acquire Swedish CC0 EPUB into private staging and audit with DATA-163
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+
+      - name: Install dependencies
+        run: npm install --prefix 2 --ignore-scripts
+
+      - name: Build Area 2
+        run: npm --prefix 2 run build
+
+      - name: Test DATA-163 privacy, rights and manifest auditor
+        run: node --test 2/tests/audit-human-test-corpus.test.mjs
+
+      - name: Acquire and audit the official Swedish EPUB in private staging
+        env:
+          DATA176_PRIVATE_WORKSPACE: ${{ runner.temp }}/data176-human-test-corpus-sv
+        run: |
+          set -o pipefail
+          node 2/scripts/acquire-litteraturbanken-jerusalem-i-private-corpus.mjs \
+            --workspace "$DATA176_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data176-swedish-aggregate-report.json"
+
+      - name: Publish privacy-safe aggregate results
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/data176-swedish-aggregate-report.json" ]; then
+            cat "$RUNNER_TEMP/data176-swedish-aggregate-report.json" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Remove private Swedish source text and manifest
+        if: always()
+        env:
+          DATA176_PRIVATE_WORKSPACE: ${{ runner.temp }}/data176-human-test-corpus-sv
+        run: rm -rf -- "$DATA176_PRIVATE_WORKSPACE"

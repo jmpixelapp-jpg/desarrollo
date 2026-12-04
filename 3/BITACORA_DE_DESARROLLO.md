@@ -1,3 +1,10 @@
+## 2026-12-04 — CI verde: spans de oración en enlace evento-entidad
+
+- CI Área 3 [#47283450722](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47283450722): **SUCCESS**.
+- Type-check aprobado; build y suite completa: **2.589 passed / 0 failed / 0 skipped**.
+- Incluye las pruebas de rechazo de segmentos solapados y registros de oración mal formados.
+- Integraciones Área 2→3 y transversal: pendientes al momento de esta verificación.
+
 ## 2026-12-04 — integridad de spans de oración en enlaces evento-entidad
 
 - Se encontró que `linkNarrativeEventEntities` ordenaba los segmentos antes de validar sus registros y no comprobaba que los spans de oración fueran disjuntos.

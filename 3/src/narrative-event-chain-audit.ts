@@ -28,7 +28,7 @@ export interface NarrativeEventChainAuditReport {
  readonly limitations:readonly string[];
 }
 function canonicalId(value:unknown):value is string{return typeof value==="string"&&value.length>0&&value.length<=256&&value.trim()===value;}
-function validEvidence(e:TextEvidence,p:string):boolean{return !!e&&e.projectId===p&&typeof e.documentId==="string"&&!!e.documentId.trim()&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start;}
+function validEvidence(e:TextEvidence,p:string):boolean{return !!e&&e.projectId===p&&typeof e.documentId==="string"&&!!e.documentId.trim()&&e.documentId===e.documentId.trim()&&Number.isSafeInteger(e.revision)&&e.revision>=0&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&typeof e.excerpt==="string"&&e.excerpt.length===e.end-e.start&&!(e.excerpt.length>0&&e.excerpt.charCodeAt(0)>=0xdc00&&e.excerpt.charCodeAt(0)<=0xdfff)&&!(e.excerpt.length>0&&e.excerpt.charCodeAt(e.excerpt.length-1)>=0xd800&&e.excerpt.charCodeAt(e.excerpt.length-1)<=0xdbff);}
 function sameEvidence(a:TextEvidence,b:TextEvidence):boolean{return a.projectId===b.projectId&&a.documentId===b.documentId&&a.revision===b.revision&&a.start===b.start&&a.end===b.end&&a.excerpt===b.excerpt;}
 function validEdgeEvidence(e:TextEvidence,p:string,source:StorylineEventNode,target:StorylineEventNode):boolean{return validEvidence(e,p)&&((e.documentId===source.evidence.documentId&&e.revision===source.evidence.revision)||(e.documentId===target.evidence.documentId&&e.revision===target.evidence.revision));}
 function findCycleComponents(eventIds:readonly string[],edges:readonly NarrativeEventChainEdge[]):readonly NarrativeEventCycleComponent[]{
@@ -69,7 +69,7 @@ export function auditNarrativeEventChains(input:{readonly storyline:NarrativeSto
  const s=input?.storyline;if(!s||s.version!=="0.1.0"||!Array.isArray(s.events)||!Array.isArray(s.temporalEdges)||!Array.isArray(s.causalEdges))throw new TypeError("Se requiere un informe storyline compatible.");
  if(!s.projectId||!s.projectId.trim())throw new TypeError("projectId inválido.");
  const events=new Map<string,StorylineEventNode>();
- for(const e of s.events){if(!e||!canonicalId(e.eventId)||events.has(e.eventId)||!validEvidence(e.evidence,s.projectId))throw new TypeError("Nodo de acontecimiento inválido o duplicado.");events.set(e.eventId,e);}
+ for(const e of s.events){if(!e||!canonicalId(e.eventId)||events.has(e.eventId)||!validEvidence(e.evidence,s.projectId)||!Array.isArray(e.cooccurringEntityIds)||e.cooccurringEntityIds.some((id:unknown)=>!canonicalId(id))||new Set(e.cooccurringEntityIds).size!==e.cooccurringEntityIds.length)throw new TypeError("Nodo de acontecimiento inválido o duplicado.");events.set(e.eventId,e);}
  const temporal:NarrativeEventChainEdge[]=[],causal:NarrativeEventChainEdge[]=[],correlation:NarrativeEventChainEdge[]=[];
  const temporalIds=new Set<string>(),causalIds=new Set<string>();
  for(const e of s.temporalEdges){

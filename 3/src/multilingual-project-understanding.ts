@@ -90,6 +90,10 @@ export interface MultilingualProjectUnderstandingReport {
     characterMemoryTracks: number;
     characterKnowledgeEntries: number;
     characterMemoryEntries: number;
+    dialogueDocuments: number;
+    dialogueSpeakerCandidates: number;
+    dialoguePronounMatches: number;
+    dialogueAmbiguousMatches: number;
     knowledgeTransfers: number;
     knowledgeTransfersWithPriorSource: number;
     unresolvedKnowledgeTransferSources: number;

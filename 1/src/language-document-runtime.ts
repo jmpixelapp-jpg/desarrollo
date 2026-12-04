@@ -900,7 +900,7 @@ function rejectedLanguageDocumentBatch(
 }
 
 /**
- * Executes up to one document per catalogued base language in a single call.
+ * Executes up to 30 documents in a single call; repeated base languages are allowed.
  * Input order is preserved. The batch reports technical language coverage but
  * deliberately does not claim native-speaker or gold-standard acceptance.
  */

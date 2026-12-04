@@ -22,7 +22,7 @@ test("el estado público separa cobertura técnica de aceptación lingüística"
   assert.match(phaseStatus, /Cobertura técnica de etiquetas catalogadas \| 97\/97 probadas/u);
   assert.match(phaseStatus, /Aceptación lingüística integral \| 0\/30 bases; 0\/97 variantes/u);
   assert.match(phaseStatus, /zh, ja, th y vi/u);
-  assert.match(phaseStatus, /sin ese léxico, el runtime conserva las secuencias no clasificadas como `other` y declara `partial`/u);
+  assert.match(phaseStatus, /[Ss]in ese léxico, el runtime conserva las secuencias no clasificadas como `other` y declara `partial`/u);
 
   assert.match(
     areaReadme,

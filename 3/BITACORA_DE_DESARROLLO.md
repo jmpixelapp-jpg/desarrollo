@@ -1862,3 +1862,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Ajuste de integración tras CI:** la primera ejecución confirmó type-check correcto, pero la prueba del orquestador detectó que el informe compuesto se calculaba y contabilizaba sin incluirse en el objeto de retorno. Se corrigió la proyección del campo `characterKnowledgeContext`; se vuelve a ejecutar CI sobre el commit corregido.
 
 - **Validación final de la fase:** CI Área 3 #47302724241 SUCCESS sobre commit `e09d3ca8d38103ce35b35127f94e94f16f89509c`; type-check, build y **2.625/2.625 pruebas aprobadas, 0 fallos**. La revisión de CI detectó y permitió corregir la omisión del informe compuesto en la respuesta del orquestador.
+
+
+## 2026-12-04 — integración de diálogos y referencias pronominales en comprensión de obra
+
+- **Brecha:** la atribución candidata de hablantes y la comparación de pronombres dentro de una cita existían a nivel documental, pero faltaba una composición por proyecto y su integración opcional en el orquestador multilingüe.
+- **Implementación:** nuevo `src/narrative-project-dialogue-context.ts`, que valida snapshots exactos, compone informes por documento y agrega concordancias, discrepancias, ambigüedades y referencias sin emparejar.
+- **Integración:** `understandMultilingualProject` acepta `dialogueContext`, devuelve el informe agregado y expone métricas de candidatos, coincidencias y ambigüedades. Exportación pública desde `src/index.ts`.
+- **Criterio interpretativo:** la concordancia de un hablante candidato con los antecedentes de un pronombre es corroboración, nunca resolución confirmada. No se deduce comprensión, creencia, escucha, memoria ni transmisión de conocimiento a partir del diálogo.
+- **Pruebas:** nuevo `tests/narrative-project-dialogue-context.test.mjs` con concordancia, discrepancia y rechazo de evidencia ajena al proyecto/snapshot.
+- **Validación:** pendiente de CI sobre el commit de esta fase.

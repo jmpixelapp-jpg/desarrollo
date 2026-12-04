@@ -163,3 +163,20 @@ test("copies and freezes identity evidence so later caller mutation cannot rewri
  assert.equal(consensus.pairs[0].decisions[1].evidence[1].excerpt,"Ana regresa.");
  assert.equal(Object.isFrozen(consensus.pairs[0].decisions[1].evidence[1]),true);
 });
+
+test("freezes the complete cross-document consensus collection graph",()=>{
+ const first=decision();
+ const second={...decision(),decisionId:"d2",reviewerId:"reviewer-2",reviewReference:"ticket-43"};
+ const report=auditNarrativeCrossDocumentIdentityReviewConsensus({
+  work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[first,second]
+ });
+ const pair=report.pairs[0];
+ assert.equal(Object.isFrozen(report.pairs),true);
+ assert.equal(Object.isFrozen(pair),true);
+ assert.equal(Object.isFrozen(pair.decisions),true);
+ assert.equal(Object.isFrozen(pair.decisions[0]),true);
+ assert.equal(Object.isFrozen(pair.decisions[0].evidence),true);
+ assert.equal(Object.isFrozen(pair.decisions[0].evidence[0]),true);
+ assert.throws(()=>pair.decisions.push(pair.decisions[0]),TypeError);
+ assert.throws(()=>{pair.decisions[0].reviewerId="forged-reviewer";},TypeError);
+});

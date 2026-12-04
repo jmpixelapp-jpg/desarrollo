@@ -1,12 +1,12 @@
 ## Permiso vigente para material externo
 
-Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo se consultan lícitamente como referencia para desarrollo independiente. No se descargan/importan a DATA-30, no se entrenan modelos con ellos y no se incorporan al producto. Los apartados DATA-78 y los comandos de entrenamiento externos son históricos y quedan suspendidos.
+Regla general: consultar fuentes de terceros lícitamente como referencia para desarrollo independiente; no reutilizarlas fuera de una autorización específica. La excepción posterior DATA-162 permite solo escritos admitidos individualmente para pruebas privadas DATA-30 y validación COMPRENSIÓN-30, con derechos/licencia, procedencia y variante documentados. No autoriza entrenamiento, ajuste, perfiles, runtime/producto, distribución ni corpus humano/gold. Leer [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [DATA-162](docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md) antes de cualquier adquisición. La autorización amplia histórica DATA-159 está marcada **SUPLANTADA — NO EJECUTAR**.
 
-La guía operativa completa es [DATA-159 — referencias externas y desarrollo independiente](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
-
-La priorización de candidatos CJK está documentada en [DATA-160 — cola de revisión por evidencia](docs/DATA_160_CJK_REVIEW_QUEUE_EVIDENCE_PRIORITY.md).
-
-La conservación train/holdout por idioma base y tag exacto está documentada en [DATA-161 — conservación de particiones y evidencia CJK por tag](docs/DATA_161_CJK_TAG_PARTITION_CONSERVATION.md).
+- [DATA-163 — triage de los 11 idiomas ausentes](docs/DATA_163_DATA154_MISSING_LANGUAGE_TRIAGE_2026-12-04.md): diagnóstico y candidatos, sin contarlos como adquisiciones.
+- [DATA-164 — recepción humana original](docs/DATA_164_ORIGINAL_HUMAN_INTAKE_ZERO_RECEIPTS_2026-12-04.md): evidencia agregada de 0 documentos recibidos en 194 espacios.
+- [DATA-159 — guía reference-only](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
+- [DATA-160 — cola CJK](docs/DATA_160_CJK_REVIEW_QUEUE_EVIDENCE_PRIORITY.md).
+- [DATA-161 — conservación de particiones](docs/DATA_161_CJK_TAG_PARTITION_CONSERVATION.md).
 
 ## Entrega verificada DATA-105 — 3 de diciembre de 2026
 

@@ -236,6 +236,155 @@
       "sourceQuality": "historical-edition-transcription-with-editorial-preface-and-notes",
       "sourceQualityNote": "The upstream source note explicitly identifies the 1829 Beuchot edition and its editorial preface/notes. The work and the editor's contribution are rights-reviewed separately. This private test does not establish independent proofreading or native linguistic review.",
       "targetCoverageNote": "Count only as French base tag fr. The source locale fr-FR does not confer review or coverage of the project-specific fr-FR regional tag."
+    },
+    {
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "additionalHumanContributors": [],
+      "sampleId": "bn-kapalkundala-1870-pd-cc0",
+      "documentId": "DATA163-BN-KAPALKUNDALA-1866-1870",
+      "sourceWorkId": "BANKIM-CHANDRA-KAPALKUNDALA-1866",
+      "sourcePath": "books/bn/বঙ্কিমচন্দ্র চট্টোপাধ্যায়/কপালকুণ্ডলা.md",
+      "baseLanguage": "bn",
+      "languageTag": "bn",
+      "originalLanguageTag": "bn",
+      "sourceLocale": "bn",
+      "family": "literary-corpus",
+      "title": "কপালকুণ্ডলা",
+      "author": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+      "publicationYear": 1866,
+      "sourceEditionYear": 1870,
+      "authorDeathYear": 1894,
+      "sourceWorkUrl": "https://bn.wikisource.org/wiki/কপালকুণ্ডলা_(বঙ্কিমচন্দ্র_চট্টোপাধ্যায়,_১৮৭০)",
+      "sourceEditionEvidenceUrl": "https://commons.wikimedia.org/wiki/File:কপালকুণ্ডলা_(দ্বিতীয়_সংস্করণ).pdf",
+      "bibliographicEvidenceUrl": "https://commons.wikimedia.org/wiki/File:কপালকুণ্ডলা_(দ্বিতীয়_সংস্করণ).pdf",
+      "authorshipEvidenceUrl": "https://museumsofindia.gov.in/repository/record/vmh_kol-R2824-17621",
+      "workEvidenceUrl": "https://commons.wikimedia.org/wiki/File:কপালকুণ্ডলা_(দ্বিতীয়_সংস্করণ).pdf",
+      "rightsReviewReference": "DATA163-BN-BANKIM-KAPALKUNDALA-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Bankim Chandra Chattopadhyay died in 1894; under Brazil Lei 9.610/1998 art. 41 the author's patrimonial term ended on 31 December 1964. The reviewed source is the second Bengali edition published in Kolkata in 1870 (the work first appeared in 1866), identified as a British Library digitised copy. The upstream collection's CC0 1.0 dedication applies to its own Markdown rendition; the underlying work and 1870 edition are reviewed separately as public domain for the Brazilian term. This is a private-test rights review, not a legal opinion.",
+      "sourceQuality": "second-bengali-edition-transcription-not-independently-reviewed",
+      "sourceQualityNote": "The upstream manifest identifies the 1870 second Bengali edition, while Commons records the British Library digitised copy. The private acquisition run does not perform independent proofreading or native Bengali review; use only as an acquisition, Unicode and extraction stress test.",
+      "targetCoverageNote": "Count only as Bengali base tag bn. No regional variant attestation is claimed.",
+      "manifestBook": {
+        "path": "books/bn/বঙ্কিমচন্দ্র চট্টোপাধ্যায়/কপালকুণ্ডলা.md",
+        "locale": "bn",
+        "title": "কপালকুণ্ডলা",
+        "author": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+        "year": "1870",
+        "language": "bn",
+        "source": "Wikisource (bn)",
+        "source_url": "https://bn.wikisource.org/wiki/কপালকুণ্ডলা_(বঙ্কিমচন্দ্র_চট্টোপাধ্যায়,_১৮৭০)",
+        "license": "Public domain in the United States",
+        "year_note": "First published in 1866; this is the 1870 second Bengali edition, titled দ্বিতীয় সংস্করণ in the source scan."
+      },
+      "sourceNoteIncludes": [
+        "1870 second Bengali edition",
+        "titled দ্বিতীয় সংস্করণ"
+      ],
+      "expectedFrontmatter": {
+        "title": "কপালকুণ্ডলা",
+        "author": "বঙ্কিমচন্দ্র চট্টোপাধ্যায়",
+        "language": "bn",
+        "year": "1870",
+        "source": "Wikisource (bn)",
+        "source_url": "https://bn.wikisource.org/wiki/কপালকুণ্ডলা_(বঙ্কিমচন্দ্র_চট্টোপাধ্যায়,_১৮৭০)",
+        "license": "Public domain in the United States"
+      }
+    },
+    {
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "additionalHumanContributors": [],
+      "sampleId": "pl-pan-tadeusz-1834-pd-cc0",
+      "documentId": "DATA163-PL-PAN-TADEUSZ-1834-BOOKS-I-II",
+      "sourceWorkId": "ADAM-MICKIEWICZ-PAN-TADEUSZ-1834",
+      "sourcePath": "books/pl/Adam Mickiewicz/Pan Tadeusz.md",
+      "baseLanguage": "pl",
+      "languageTag": "pl",
+      "originalLanguageTag": "pl",
+      "sourceLocale": "pl",
+      "family": "literary-corpus",
+      "title": "Pan Tadeusz",
+      "author": "Adam Mickiewicz",
+      "publicationYear": 1834,
+      "sourceEditionYear": 1834,
+      "authorDeathYear": 1855,
+      "sourceWorkUrl": "https://pl.wikisource.org/wiki/Pan_Tadeusz_(wyd._1834)",
+      "sourceEditionEvidenceUrl": "https://platforma.bk.pan.pl/en/search_results/210670",
+      "bibliographicEvidenceUrl": "https://www.bcul.lib.uni.lodz.pl/dlibra/publication/83802",
+      "authorshipEvidenceUrl": "https://platforma.bk.pan.pl/en/search_results/210670",
+      "workEvidenceUrl": "https://pl.wikisource.org/wiki/Pan_Tadeusz_(wyd._1834)",
+      "rightsReviewReference": "DATA163-PL-MICKIEWICZ-PAN-TADEUSZ-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Adam Mickiewicz died in 1855; under Brazil Lei 9.610/1998 art. 41 the author's patrimonial term ended on 31 December 1925. The Kórnik Library and University of Łódź catalogue records identify the 1834 Paris edition; the upstream source note identifies it as the first edition and describes the transcription's historical orthography. The upstream collection's CC0 1.0 dedication applies to its own Markdown rendition; the underlying work and 1834 edition are reviewed separately as public domain for the Brazilian term. This is a private-test rights review, not a legal opinion.",
+      "sourceQuality": "first-edition-excerpt-historical-orthography",
+      "sourceQualityNote": "The upstream source note identifies the first edition, Paris 1834, and preserves author-era orthography. This file contains the first two complete books of the twelve-book epic, not the whole work. The private run does not perform independent proofreading or native Polish review.",
+      "targetCoverageNote": "Count only as Polish base tag pl. No regional variant attestation is claimed.",
+      "manifestBook": {
+        "path": "books/pl/Adam Mickiewicz/Pan Tadeusz.md",
+        "locale": "pl",
+        "title": "Pan Tadeusz",
+        "author": "Adam Mickiewicz",
+        "year": "1834",
+        "language": "pl",
+        "source": "Wikisource (pl)",
+        "source_url": "https://pl.wikisource.org/wiki/Pan_Tadeusz_(wyd._1834)",
+        "license": "Public domain in the United States",
+        "selection_note": "Excerpt. The complete epic runs twelve books (księgi) and exceeds the corpus size guidance, so this file includes the first two books, Księga pierwsza (Gospodarstwo) and Księga druga (Zamek), each complete and unabridged. Verse lines are set one per paragraph.",
+        "source_note": "First edition, Paris 1834 (Aleksander Jełowicki); verbatim author-era orthography preserved (for example PIÉRWSZA, całéj, jasnéj with the acute e). Book texts fetched from the ProofreadPage transclusions Pan_Tadeusz_(wyd._1834)/Księga_pierwsza and /Księga_druga. Where the edition carried a Wikisource correction template, the displayed corrected reading is reproduced."
+      },
+      "sourceNoteIncludes": [
+        "First edition, Paris 1834",
+        "verbatim author-era orthography preserved"
+      ],
+      "expectedFrontmatter": {
+        "title": "Pan Tadeusz",
+        "author": "Adam Mickiewicz",
+        "language": "pl",
+        "year": "1834",
+        "source": "Wikisource (pl)",
+        "source_url": "https://pl.wikisource.org/wiki/Pan_Tadeusz_(wyd._1834)",
+        "license": "Public domain in the United States"
+      }
     }
   ]
 }

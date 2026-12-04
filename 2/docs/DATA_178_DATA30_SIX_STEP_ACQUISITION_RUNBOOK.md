@@ -60,9 +60,12 @@ Comandos operativos:
 
 ```bash
 npm --prefix 2 run prepare:original-intake
+npm --prefix 2 run ingest:source-corpus-jsonl -- --manifest ./mi-recurso.json --input ./mis-originales.jsonl --store-private-intake --workspace 2/.private-source-intake-v2
 npm --prefix 2 run audit:original-intake -- --project-id DATA30-INTAKE-LOCAL --workspace 2/.private-source-intake-v2 --output 2/reports/original-intake-preflight.json
 npm --prefix 2 run test
 ```
+
+Para usar `--store-private-intake`, el manifiesto debe incluir `resource.authorshipDeclaration` con los siete campos descritos en el paso 2. El CLI rechaza la persistencia si falta la declaración o indica asistencia de IA; el análisis sin persistencia no exige declarar autoría humana. Las rutas de ejemplo deben existir y el manifiesto debe corresponder al idioma, tag y familia que se reciben.
 
 Los nombres de proyecto y salida anteriores son ejemplos locales, no identificadores de validación ya ejecutada. El estado `passed` del preflight solo acredita integridad y mínimos estructurales; no prueba naturalidad, exactitud dialectal, autoría real ni comprensión semántica.
 
@@ -82,7 +85,9 @@ Solo después de acreditar los requisitos de derechos, privacidad, revisión y f
 - DATA-179 añade declaración de autoría humana al contrato de recepción v2 y pruebas para ausencia de declaración y asistencia de IA.
 - La afirmación humana se distingue explícitamente de la autoría autenticada; el preflight mantiene `humanAuthorshipAuthenticated=false` y `productIntakeEligible=false`.
 - El corpus de escritos asistidos por IA, las muestras humanas de referencia históricas y la recepción de originales humanos permanecen separados. No se contabilizan muestras externas históricas como corpus DATA-30.
-- En este corte no se acredita que se hayan recibido 194 slots humanos. La cobertura humana real sigue pendiente de contribuciones originales y revisión independiente.
+- La ejecución del workflow Área 2–3 [47448574069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47448574069) confirmó build de Área 2, preparación 30/97/194, auditoría del intake, auditoría de calidad y suite de Área 2 (1.239 pruebas, 1.239 aprobadas, 0 fallidas); también terminó correctamente la auditoría del inventario de QA asistido por IA 30/97.
+- El preflight del workspace recién generado devolvió `status=empty`, `receivedSlotCount=0`, `notReceivedSlotCount=194`, `structurallyCompleteSlotCount=0` y `blockedSlotCount=0`. Es el resultado esperado sin documentos recibidos: **no se acredita cobertura humana**.
+- El workflow completo no terminó en success: el job fue cancelado por concurrencia de commits posteriores y el build de Área 3 falló en esa ejecución. Los checks citados de Área 2 sí constan como success; la validación global interáreas sigue pendiente.
 
 ## Próximos pasos priorizados
 

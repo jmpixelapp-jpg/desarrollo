@@ -111,7 +111,7 @@ Los siguientes pipelines se mantienen en el repositorio como código histórico 
 - Entrenamiento de perfiles n-grama a partir de corpus externos.
 - Cualquier pipeline de Área 2 o Área 3 que convierta material externo en corpus de trabajo, muestras de entrenamiento, perfiles o datasets del producto.
 
-Los ejecutores deben bloquearse por defecto. La excepción específica del adaptador CC0 de pruebas en memoria continúa teniendo el alcance definido por su propio test: no habilita adquisición persistente, entrenamiento ni integración.
+Los ejecutores deben bloquearse por defecto. La excepción anterior del adaptador CC0 de pruebas en memoria queda revocada: tampoco se permite adquirir ni importar texto externo bajo esa excepción. Las pruebas de código deben utilizar fixtures originales o sintéticos, sin descargar ni importar material de terceros.
 
 ## 9. Historial y precedencia
 

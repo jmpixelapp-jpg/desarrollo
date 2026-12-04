@@ -34,12 +34,14 @@ const DEFAULT_CATALOG_PATH = path.join(PROJECT_DIRECTORY, "data", "external-corp
 const DEFAULT_OUTPUT_DIRECTORY = path.join(PRIVATE_ACQUIRED_DIRECTORY, "common-voice");
 const RELEASE = "27.0";
 const LICENSE = "CC0-1.0";
-const MAX_ARCHIVE_BYTES = 30 * 1024 ** 3;
-const MAX_TRAIN_TSV_BYTES = 1024 * 1024 * 1024;
-const MAX_TAR_MEMBER_BYTES = 16 * 1024 ** 3;
+const MAX_ARCHIVE_BYTES = 120 * 1024 ** 3;
+const MAX_TAR_EXPANDED_BYTES = 256 * 1024 ** 3;
+const MAX_TRAIN_TSV_BYTES = 2 * 1024 ** 3;
+const MAX_TAR_MEMBER_BYTES = 32 * 1024 ** 3;
+const MAX_TAR_MEMBERS = 2_000_000;
 const MAX_PAX_BYTES = 128 * 1024;
-const DEFAULT_MAX_RECORDS = 250_000;
-const MAX_RECORDS = 250_000;
+const DEFAULT_MAX_RECORDS = 1_000_000;
+const MAX_RECORDS = 1_000_000;
 const SHA256 = /^[a-f0-9]{64}$/u;
 
 function fail(code, message) {
@@ -138,7 +140,7 @@ async function resolvePrivateArchive(candidatePath) {
   }
   const info = await stat(physicalPath);
   if (info.size < 1 || info.size > MAX_ARCHIVE_BYTES) {
-    throw fail("archive-size-invalid", "El archivo comprimido está vacío o excede el límite de 30 GiB.");
+    throw fail("archive-size-invalid", "El archivo comprimido está vacío o excede el límite de 120 GiB.");
   }
   return Object.freeze({ path: physicalPath, sizeBytes: info.size });
 }
@@ -223,11 +225,15 @@ function parsePaxRecords(buffer) {
   return records;
 }
 
-function createByteReader(stream) {
+function createByteReader(stream, maxTotalBytes = MAX_TAR_EXPANDED_BYTES) {
+  if (!Number.isSafeInteger(maxTotalBytes) || maxTotalBytes < 512) {
+    throw fail("tar-expanded-size-limit-invalid", "El límite de expansión TAR debe ser un entero seguro de al menos 512 bytes.");
+  }
   const iterator = stream[Symbol.asyncIterator]();
   let chunk = Buffer.alloc(0);
   let offset = 0;
   let ended = false;
+  let totalBytesRead = 0;
 
   async function ensureChunk() {
     while (!ended && offset >= chunk.length) {
@@ -237,6 +243,11 @@ function createByteReader(stream) {
         chunk = Buffer.alloc(0);
         offset = 0;
         break;
+      }
+      totalBytesRead += next.value.byteLength;
+      if (totalBytesRead > maxTotalBytes) {
+        throw fail("tar-expanded-size-exceeded", "El TAR expandido supera el límite de " +
+          Math.round(maxTotalBytes / 1024 ** 3) + " GiB.");
       }
       chunk = Buffer.from(next.value);
       offset = 0;
@@ -280,6 +291,9 @@ function createByteReader(stream) {
         await ensureChunk();
         if (!ended) offset = chunk.length;
       }
+    },
+    get bytesRead() {
+      return totalBytesRead;
     }
   });
 }
@@ -297,7 +311,7 @@ export async function extractTrainTsvFromTarGz(archivePath, targetPath, dependen
     throw fail("archive-not-regular-file", "El archivo TAR.GZ debe ser regular y no ser un symlink.");
   }
   if (sourceStat.size < 1 || sourceStat.size > MAX_ARCHIVE_BYTES) {
-    throw fail("archive-size-invalid", "El archivo comprimido está vacío o excede el límite de 30 GiB.");
+    throw fail("archive-size-invalid", "El archivo comprimido está vacío o excede el límite de 120 GiB.");
   }
   const tempPath = outputPath;
   let output;
@@ -310,6 +324,7 @@ export async function extractTrainTsvFromTarGz(archivePath, targetPath, dependen
   let longName = null;
   let localPaxPath = null;
   let globalPaxPath = null;
+  let membersScanned = 0;
 
   const source = (dependencies.createReadStream ?? createReadStream)(sourcePath);
   const digestTransform = new Transform({
@@ -321,7 +336,7 @@ export async function extractTrainTsvFromTarGz(archivePath, targetPath, dependen
   });
   const gunzip = createGunzip();
   const decompression = pipeline(source, digestTransform, gunzip);
-  const reader = createByteReader(gunzip);
+  const reader = createByteReader(gunzip, dependencies.maxExpandedBytes ?? MAX_TAR_EXPANDED_BYTES);
 
   try {
     while (true) {
@@ -330,6 +345,10 @@ export async function extractTrainTsvFromTarGz(archivePath, targetPath, dependen
       if (header.every(value => value === 0)) {
         await reader.drain();
         break;
+      }
+      membersScanned++;
+      if (membersScanned > MAX_TAR_MEMBERS) {
+        throw fail("tar-member-count-exceeded", "El archivo TAR supera el límite de 2.000.000 miembros.");
       }
       verifyTarHeaderChecksum(header);
 
@@ -370,7 +389,7 @@ export async function extractTrainTsvFromTarGz(archivePath, targetPath, dependen
         if (!isRegularFile) throw fail("train-tsv-not-regular-file", "train.tsv debe ser un miembro TAR regular, no un enlace.");
         if (foundTrain) throw fail("duplicate-train-tsv", "El paquete contiene más de un archivo train.tsv.");
         if (memberSize < 1 || memberSize > MAX_TRAIN_TSV_BYTES) {
-          throw fail("train-tsv-size-invalid", "train.tsv está vacío o supera el límite de 1 GiB.");
+          throw fail("train-tsv-size-invalid", "train.tsv está vacío o supera el límite de 2 GiB.");
         }
         const outputHandle = await open(tempPath, "wx", 0o600);
         outputCreated = true;
@@ -404,6 +423,8 @@ export async function extractTrainTsvFromTarGz(archivePath, targetPath, dependen
       compressedBytes,
       archiveSha256: compressedDigest,
       trainTsvBytes: extractedBytes,
+      decompressedArchiveBytes: reader.bytesRead,
+      membersScanned,
       trainTsvSha256: digest,
       onlyTrainTsvWritten: true,
       audioMembersWritten: 0,
@@ -502,6 +523,7 @@ export function usageText() {
     "Importa únicamente transcripciones train desde un archivo Common Voice Scripted Speech 27.0 (.tar.gz).",
     "  node scripts/extract-common-voice-train-from-archive.mjs --archive=ARCHIVO.tar.gz --language=ta --locale=ta",
     "    --release=27.0 --license=CC0-1.0 --dataset-id=ID --output-dir=RUTA_PRIVADA",
+    "Límites actuales: archivo TAR.GZ 120 GiB, expansión 256 GiB, train.tsv 2 GiB y hasta 1.000.000 transcripciones.",
     "Solo extrae train.tsv en un directorio temporal; omite audio y splits no train y elimina el TSV al terminar."
   ].join("\n");
 }

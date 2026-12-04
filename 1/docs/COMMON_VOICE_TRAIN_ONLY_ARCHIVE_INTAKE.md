@@ -2,6 +2,8 @@
 
 ## Qué resuelve
 
+El lector admite paquetes comprimidos de hasta **120 GiB**, una expansión TAR total de hasta **256 GiB**, `train.tsv` de hasta **2 GiB** y hasta **1.000.000** de textos admitidos. Los límites se dimensionaron para poder manejar paquetes grandes del release (incluido el paquete inglés indicado en el catálogo) sin cargar el archivo completo en memoria.
+
 Los paquetes oficiales de Mozilla Data Collective se publican como archivos de dataset; el importador local existente recibía `train.tsv` o `train.tsv.gz`, no el paquete `.tar.gz` completo. Este adaptador acepta el archivo oficial descargado por el propietario, transmite el TAR.GZ en streaming, extrae únicamente el miembro `train.tsv`, importa las transcripciones mediante el importador ya auditado y elimina el TSV temporal en un bloque `finally`.
 
 ## Política aplicada
@@ -30,7 +32,7 @@ Para Urdu:
 npm run import:common-voice-archive -- --archive="RUTA\common_voice_ur_27.0.tar.gz" --language=ur --locale=ur --release=27.0 --license=CC0-1.0 --dataset-id=cmu5x1w3400cyo107st8cgsoq --output-dir="RUTA_PRIVADA"
 ```
 
-Se pueden limitar las filas importadas con `--max-records=250000` (valor predeterminado y máximo actual). La salida muestra conteos, hashes y rutas de salida; nunca imprime textos de las transcripciones. El archivo de entrenamiento JSONL y su recibo se escriben en la carpeta privada `data/external-corpus/acquired/common-voice` o en otra ruta privada aprobada por el importador.
+Se pueden limitar las filas importadas con `--max-records=1000000` (valor predeterminado y máximo actual). La salida muestra conteos, hashes y rutas de salida; nunca imprime textos de las transcripciones. El archivo de entrenamiento JSONL y su recibo se escriben en la carpeta privada `data/external-corpus/acquired/common-voice` o en otra ruta privada aprobada por el importador.
 
 ## Pruebas
 
@@ -44,3 +46,7 @@ Las pruebas generan TAR.GZ sintéticos y verifican extracción exclusiva de trai
 ## Lo que no demuestra
 
 Tener este adaptador no significa que los archivos Tamil/Urdu estén descargados. El contador Common Voice incorporado sigue siendo cero hasta que el propietario facilite las descargas legales y se complete el importador. Tampoco certifica el corpus como gold literario, ni prueba aceptación lingüística, ni entrena un modelo neuronal. Common Voice es material de voz/ASR; sus transcripciones son evidencia de lenguaje hablado y deben conservar esa etiqueta de dominio.
+
+## Límites de entrada y expansión
+
+El lector mantiene un flujo de memoria acotado: no carga el archivo completo, solo conserva los búferes de lectura y el TSV privado de entrenamiento. Rechaza miembros individuales mayores de 32 GiB, más de 2.000.000 de miembros y cualquier expansión por encima de 256 GiB. El importador retiene como máximo 1.000.000 de textos deduplicados por ejecución; el resumen debe revisarse para saber si `rowsBeyondLimit` es mayor que cero.

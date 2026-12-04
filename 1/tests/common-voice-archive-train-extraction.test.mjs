@@ -206,6 +206,37 @@ test("rechaza archivos sin train.tsv, train.tsv duplicado y rutas traversal sin 
   await assert.rejects(stat(outputPath), { code: "ENOENT" });
 });
 
+test("rechaza la expansión TAR que supera el presupuesto y no deja TSV parcial", async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "common-voice-expanded-limit-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const archivePath = path.join(root, "oversized.tar.gz");
+  const outputPath = path.join(root, "stage", "train.tsv");
+  await writeFile(archivePath, makeArchive([{ name: "train.tsv", value: HEADER + "\\n" + "x".repeat(2048) }]));
+  const { ensurePrivateOutputDirectory } = await import("../scripts/acquire-tatoeba-corpus.mjs");
+  await ensurePrivateOutputDirectory(path.dirname(outputPath));
+  await assert.rejects(
+    extractTrainTsvFromTarGz(archivePath, outputPath, { maxExpandedBytes: 512 }),
+    error => error.code === "tar-expanded-size-exceeded"
+  );
+  await assert.rejects(stat(outputPath), { code: "ENOENT" });
+});
+
+test("permite configurar hasta un millón de transcripciones y rechaza exceder el límite", () => {
+  const valid = [
+    "--archive=/tmp/common_voice_ta.tar.gz",
+    "--language=ta",
+    "--locale=ta",
+    "--release=27.0",
+    "--license=CC0-1.0",
+    "--dataset-id=" + DATASET_ID
+  ];
+  assert.equal(parseArchiveOptions([...valid, "--max-records=1000000"]).maxRecords, 1_000_000);
+  assert.throws(
+    () => parseArchiveOptions([...valid, "--max-records=1000001"]),
+    /max-records debe estar entre/u
+  );
+});
+
 test("el parser exige un paquete exacto y la licencia CC0 del catálogo", () => {
   const valid = [
     "--archive=/tmp/common_voice_ta.tar.gz",

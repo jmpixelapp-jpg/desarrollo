@@ -33,7 +33,7 @@ const CONTACT_PATTERN = /(?:[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|https?:\/\/\S+
 const CONTROL_PATTERN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/u;
 const MAX_LINE_LENGTH = 100_000;
 const MAX_TEXT_LENGTH = 10_000;
-const MAX_RECORDS = 250_000;
+const MAX_RECORDS = 1_000_000;
 
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 

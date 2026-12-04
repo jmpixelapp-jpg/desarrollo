@@ -71,3 +71,28 @@ test("external candidate files and raw test texts stay outside Git-tracked produ
   assert.match(areaIgnore, /\.private-source-intake\//u);
   assert.ok(rootIgnore.length > 0);
 });
+
+
+
+test("DATA-162 does not reactivate legacy external downloads or profile training in CI", async () => {
+  const runtimeWorkflow = await read("../.github/workflows/area-1-runtime-and-corpus.yml");
+  const trainingWorkflow = await read("../.github/workflows/area-1-authorized-corpus-training.yml");
+  const lines = runtimeWorkflow.split("\n");
+  const disabledSteps = [
+    "Preflight external corpus queries (no download)",
+    "One-time live Tatoeba sample and integrity audit (temporary runner storage)",
+    "End-to-end external training input smoke test (private temporary runner; no model training)",
+    "One-time live private external-data preparation (up to 2,000 records per language; runner temporary only)",
+    "One-time live expanded private external-data preparation and profile training (up to 4,000 records per language; runner temporary only)",
+    "One-time live UD annotated word segmentation acquisition and private profile training (zh-Hant zh-Hans ja-JP vi-VN th-TH)",
+    "Publish verified 30-language profile and aggregate report only (no source corpus)",
+    "One-time focused live Tamil and Urdu acquisition, audit and profile training (temporary runner storage)"
+  ];
+  for (const name of disabledSteps) {
+    const index = lines.findIndex(line => line.trim() === "- name: " + name);
+    assert.notEqual(index, -1, "Expected legacy workflow step: " + name);
+    assert.match(lines[index + 1] ?? "", /^\s*if: false\b/u, name + " must remain disabled");
+  }
+  assert.match(runtimeWorkflow, /if: github\.event_name == 'push' && \(contains\(github\.event\.head_commit\.message, '\[live-cv-catalog\]'\) \|\| contains\(github\.event\.head_commit\.message, '\[live-corpus-smoke\]'\)\)/u);
+  assert.match(trainingWorkflow, /train-linguistic-profiles:\s*\n\s*if: false/u);
+});

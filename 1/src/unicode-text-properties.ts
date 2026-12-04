@@ -6,7 +6,6 @@ import {
 } from "./unicode-text-property-data.js";
 import { isUnicodeLetterCodePoint } from "./unicode-script-properties.js";
 import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
-import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
 export const UNICODE_TEXT_PROPERTIES_VERSION=UNICODE_TEXT_PROPERTY_DATA_VERSION;
 type Range=readonly [number,number];
 function contains(ranges:readonly Range[],point:number):boolean{

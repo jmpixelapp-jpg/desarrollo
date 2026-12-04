@@ -1017,3 +1017,10 @@ export type {
   LanguagePunctuationCollectionGroup,
   LanguagePunctuationCollectionResult
 } from "./language-punctuation-jsonl.js";
+
+
+export {
+  isUnicodeDecimalDigitCodePoint,
+  isUnicodeDecimalDigitSequence,
+  UNICODE_DECIMAL_DIGIT_UNICODE_VERSION
+} from "./unicode-decimal-digit.js";

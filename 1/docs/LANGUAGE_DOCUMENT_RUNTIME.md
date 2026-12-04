@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.12
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.13
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
@@ -572,3 +572,8 @@ La integración pública ejecuta un caso equilibrado y otro desequilibrado para 
 ## RUNTIME-30 0.6.12 — tokens numéricos basados en Unicode Nd
 
 El runtime hereda de LNG-004A 0.4.9 una clasificación más estricta: solo los dígitos decimales Unicode `Nd` forman tokens `number`. Las categorías `Nl` y `No` ya no entran por error en esos tokens; siguen en el documento original y se representan conservadoramente como `other`. Se validó el recorrido público en las 30 lenguas base con dígitos de nueve escrituras y con numerales romanos, superíndices, fracciones y números encerrados. El ajuste preserva la reconstrucción exacta y los offsets UTF-16; no implementa conversión de numerales, parsing de fórmulas, morfología ni semántica numérica.
+
+
+## RUNTIME-30 0.6.13 — cifras decimales con tabla Unicode propia y fijada
+
+El segmentador aplica una tabla generada desde el UCD Unicode 18.0.0 del repositorio: 770 code points `Nd` en 72 rangos, con búsqueda binaria project-owned y sin dependencia de la versión Unicode de Node, navegador, WebView o Electron para esta propiedad. Se verifican todos los puntos de código y la salida reproducible del generador; la prueba end-to-end recorre las 30 lenguas base. No supone parsing de numerales escritos, fórmulas, morfología ni certificación gold.

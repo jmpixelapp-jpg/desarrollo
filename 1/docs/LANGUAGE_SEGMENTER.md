@@ -3,7 +3,7 @@
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
 Versión de esquema: 1.0.0  
-Motor LNG-004A 0.4.9: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; zh/ja/th exigen léxico propio aprobado para emitir palabras. Si no se aporta, el motor conserva las secuencias sin clasificar como other y devuelve partial, sin invocar Intl.Segmenter ni ICU/CLDR. Sin dependencias de ejecución externas. Las claves de léxico aprobado usan NFC propio y Unicode Full Case Folding 18.0.0 (C/F y overrides Turkic T), sin normalizar el texto fuente ni desplazar offsets.
+Motor LNG-004A 0.4.10: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; zh/ja/th exigen léxico propio aprobado para emitir palabras. Si no se aporta, el motor conserva las secuencias sin clasificar como other y devuelve partial, sin invocar Intl.Segmenter ni ICU/CLDR. Sin dependencias de ejecución externas. Las claves de léxico aprobado usan NFC propio y Unicode Full Case Folding 18.0.0 (C/F y overrides Turkic T), sin normalizar el texto fuente ni desplazar offsets.
 
 ## Unicode Full Case Folding 18.0.0 — LNG-004B 0.4.6
 La comparación del trie se basa en las tablas UCD `CaseFolding.txt` fijadas en `data/reference/ucd/18.0.0`. El generador `scripts/generate-unicode-case-fold-data.mjs` reproduce `src/unicode-case-fold-data.ts` y ofrece `--check`. Usa mapeos completos C/F y los dos overrides T de turco; no delega la equivalencia de claves a `toLocaleLowerCase` ni a ICU/CLDR.
@@ -205,3 +205,10 @@ El tokenizador numérico usa ahora la categoría Unicode `Nd` (`Decimal_Number`)
 La cobertura incluye pruebas unitarias y end-to-end con 30 idiomas base, nueve series de dígitos decimales (latinos, arábigo-índicos, persas, devanagari, bengalí, tailandeses, tamiles, fullwidth y matemáticos suplementarios), numerales romanos, superíndices, fracciones y números encerrados. Los offsets UTF-16 y la reconstrucción literal se verifican. Esto no añade conversión de números escritos con palabras ni análisis de fórmulas.
 
 Referencias de diseño consultadas (solo estudio, no incorporadas como datos ni fixtures): [Unicode UAX #44, categorías General_Category](https://www.unicode.org/reports/tr44/) y [Unicode CLDR v49, UTS #35 Part 3 — Parsing Numbers](https://www.unicode.org/reports/tr35/tr35-79/tr35-numbers.html). Las pruebas usan únicamente ejemplos sintéticos originales del proyecto.
+
+
+## LNG-004A 0.4.10 — propiedad Nd fijada a Unicode 18.0.0
+
+La clasificación decimal ya no consulta la versión de propiedades Unicode del motor JavaScript. El proyecto genera una tabla compacta de **72 rangos / 770 code points** desde su propio `data/reference/ucd/18.0.0/UnicodeData.txt`; el runtime hace búsqueda binaria sobre esa tabla. El generador ofrece `--check` para demostrar que la salida coincide exactamente con el UCD fijado.
+
+Las pruebas verifican los 770 puntos de código, los límites de cada rango, diez escrituras decimales y cifras suplementarias, y rechazan Nl/No (numerales romanos, superíndices, fracciones y números encerrados) y secuencias mezcladas. El runtime ya no depende de `\\p{Nd}` ni de la versión Unicode del host para reconocer cifras decimales.

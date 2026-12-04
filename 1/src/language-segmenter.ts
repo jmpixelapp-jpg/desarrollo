@@ -7,6 +7,7 @@ import { LANGUAGE_CATALOG, resolveLanguageTag } from "./language-catalog.js";
 import { auditGraphemeBoundaries } from "./unicode-grapheme-audit.js";
 import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
 import { foldUnicodeCase } from "./unicode-case-fold.js";
+import { isUnicodeDecimalDigitSequence } from "./unicode-decimal-digit.js";
 import type { LanguageLexiconJsonlEntry } from "./language-lexicon-jsonl.js";
 import {
   analyzeLanguagePunctuation,
@@ -17,7 +18,7 @@ import {
 } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.9" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.10" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -433,7 +434,6 @@ interface LocalSegmentCandidate {
 type GraphemeClass = "letter" | "number" | "whitespace" | "punctuation" | "symbol" | "other";
 const LETTER_OR_MARK = /^[\p{Letter}\p{Mark}]+\u200c?$/u;
 // Numeric tokens accept Unicode Nd only; Nl/No stay visible but unclassified.
-const NUMBER_ONLY = /^\p{Nd}+$/u;
 const WHITESPACE_ONLY = /^\p{White_Space}+$/u;
 const PUNCTUATION_ONLY = /^\p{Punctuation}+$/u;
 const SYMBOL_ONLY = /^\p{Symbol}+$/u;
@@ -447,7 +447,7 @@ const DICTIONARY_REQUIRED_WORD_BASES = new Set(["zh", "ja", "th", "vi"]);
 
 function graphemeClass(value: string): GraphemeClass {
   if (WHITESPACE_ONLY.test(value)) return "whitespace";
-  if (NUMBER_ONLY.test(value)) return "number";
+  if (isUnicodeDecimalDigitSequence(value)) return "number";
   if (LETTER_OR_MARK.test(value)) return "letter";
   if (PUNCTUATION_ONLY.test(value)) return "punctuation";
   if (SYMBOL_ONLY.test(value)) return "symbol";

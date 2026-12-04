@@ -1,7 +1,16 @@
 # Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 08:23 UTC (05:23 BRT)
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
-**Runtime documental:** `0.6.12` · **Segmentador:** `0.4.9` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.7` · **UD profile schema:** `1.1.0`.
+**Runtime documental:** `0.6.13` · **Segmentador:** `0.4.10` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.7` · **UD profile schema:** `1.1.0`.
+
+## RUNTIME-30 0.6.13 — clasificación Nd project-owned, Unicode 18.0.0 (2026-12-04)
+
+- Se reemplaza el regex `\\p{Nd}` del host por una tabla propia de **72 rangos y 770 code points**, reproducida desde `UnicodeData.txt` Unicode 18.0.0 ya fijado en el repositorio. La búsqueda de pertenencia es binaria y no depende de la versión Unicode del runtime del sistema.
+- Nuevo generador reproducible y pruebas para toda la propiedad Nd de Unicode 18.0.0, incluidas cifras suplementarias. Los tests excluyen Nl/No como tokens numéricos y verifican diez grupos de escritura y el pipeline de las 30 lenguas.
+- Fixtures propios/sintéticos; no se incorporan textos, diccionarios ni corpus externos.
+- **CI focalizada 0.6.12:** las regresiones sintéticas terminaron **145/145 PASS**, guard de referencia **22/22 PASS**, build correcto; matriz Node.js 26 con Ubuntu y Windows PASS, macOS pendiente. Esta validación precede al cambio de tabla Unicode 0.6.13 y no lo certifica.
+- **CI 0.6.13:** pendiente para este commit.
+
 
 ## RUNTIME-30 0.6.12 — clasificación numérica Unicode Nd (2026-12-04)
 

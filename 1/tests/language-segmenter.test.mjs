@@ -71,7 +71,7 @@ test("sin léxico aprobado, zh/ja/th conservan secuencias como other y devuelven
         granularity: "word"
       }));
       assert.equal(result.engineVersion, LANGUAGE_SEGMENTATION_ENGINE_VERSION);
-      assert.equal(result.engineVersion, "0.4.9");
+      assert.equal(result.engineVersion, "0.4.10");
       assert.equal(result.status, "partial", sample.languageTag + ": no lexical boundaries guessed");
       assert.equal(result.segmenter, "project-owned", sample.languageTag + ": host segmenter not used");
       assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")),
@@ -848,7 +848,7 @@ test("sin léxico aprobado, vietnamita conserva sílabas como other y devuelve p
     const text = "Tôi là sinh viên.";
     const result = segmentLanguageText(base({ text, languageTag: "vi-VN" }));
     assert.equal(result.status, "partial");
-    assert.equal(result.engineVersion, "0.4.9");
+    assert.equal(result.engineVersion, "0.4.10");
     assert.equal(result.segmenter, "project-owned");
     assert.equal(result.segments.some(piece => piece.kind === "word"), false);
     assert.ok(result.segments.some(piece => piece.kind === "other"));

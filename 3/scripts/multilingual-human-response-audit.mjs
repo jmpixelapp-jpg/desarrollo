@@ -5,6 +5,17 @@ import { pathToFileURL } from "node:url";
 import { assessMultilingualHumanResponseReceipt } from "../dist/multilingual-human-response-receipt.js";
 
 const SHA256 = /^[a-f0-9]{64}$/u;
+const MANIFEST_ROW_KEYS = new Set(["receipt", "responseFile"]);
+const RECEIPT_KEYS = new Set([
+  "responseId", "intakeId", "language", "variantTag", "responseArtifactReference",
+  "privateCustodyReference", "responseSha256", "responseByteLength", "authorReference",
+  "consentRecordReference", "consentScope", "consentStatus", "consentRecordedAt",
+  "originalityAttestationReference", "receivedAt", "digestIndependentlyVerified",
+  "sourceIsThirdPartyMaterial", "translatedFromSharedSeed", "privatePayloadIncluded"
+]);
+function hasOnlyKeys(value, allowed) {
+  return Object.keys(value).every(key => allowed.has(key));
+}
 function inside(root, candidate) {
   const relative = path.relative(root, candidate);
   return relative === "" || (!relative.startsWith(".." + path.sep) && relative !== ".." && !path.isAbsolute(relative));
@@ -53,8 +64,17 @@ export async function auditMultilingualHumanResponseManifest(manifestPath) {
       results.push({ line: index + 1, responseId: null, status: "blocked", findings: ["invalid-json"] });
       continue;
     }
-    if (!row || typeof row !== "object" || Array.isArray(row) || !row.receipt || typeof row.receipt !== "object") {
+    if (!row || typeof row !== "object" || Array.isArray(row) ||
+        !row.receipt || typeof row.receipt !== "object" || Array.isArray(row.receipt)) {
       results.push({ line: index + 1, responseId: null, status: "blocked", findings: ["receipt-object-required"] });
+      continue;
+    }
+    const unexpectedFields = [];
+    if (!hasOnlyKeys(row, MANIFEST_ROW_KEYS)) unexpectedFields.push("unexpected-manifest-fields");
+    if (!hasOnlyKeys(row.receipt, RECEIPT_KEYS)) unexpectedFields.push("unexpected-receipt-fields");
+    if (unexpectedFields.length) {
+      const responseId = typeof row.receipt.responseId === "string" ? row.receipt.responseId : null;
+      results.push({ line: index + 1, responseId, status: "blocked", findings: unexpectedFields });
       continue;
     }
     const receipt = row.receipt;

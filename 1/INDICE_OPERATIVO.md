@@ -2,6 +2,10 @@
 
 **Prioridad operativa vigente: RUNTIME-30 (instrucción directa del propietario, 2026-12-03).** Trabajar en procesamiento funcional integrado de los 30 idiomas: entrada real TXT/Markdown, pipeline público, estructura canónica, escritura, segmentación, offsets, resultados y límites. No continuar lotes de contenido salvo que el propietario vuelva a cambiar explícitamente la prioridad. Los corpus externos/entrenamiento y CONTENIDO-30 no aumentan el contador RUNTIME-30.
 
+## Corte operativo verificado — 2026-12-03
+
+[Informe de cierre y gates pendientes de RUNTIME-30](docs/RUNTIME30_CIERRE_OPERATIVO_2026-12-03.md). La matriz Node.js 26 en Windows, macOS y Linux pasó; el lanzador Windows pasó en dry-run (sin descargar corpus). La adquisición Tatoeba de 115.414 registros y el perfil estadístico 30/30 están acreditados solo en runner temporal, no persistidos en el PC. Para ejecutar los checks específicos: `npm run verify:runtime-30`. No declarar completa la segmentación léxica gold de zh/ja/th/vi ni la revisión por hablantes nativos.
+
 ## Orden de lectura
 1. [Mandato operativo](INSTRUCCIONES_IA.md)
 2. [Responsabilidad y criterios de aceptación](RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md)
@@ -19,11 +23,11 @@
 
 ## Matriz externa por idioma
 
-[`language-source-signals-2026-12-02.json`](data/external-corpus/language-source-signals-2026-12-02.json): evidencia Tatoeba/Common Voice, licencia, locale exacto/variante y estado de persistencia para los 30 objetivos. Test: `tests/external-corpus-language-source-signals.test.mjs`.
+[`language-source-signals-2026-12-03.json`](data/external-corpus/language-source-signals-2026-12-02.json): evidencia Tatoeba/Common Voice, licencia, locale exacto/variante y estado de persistencia para los 30 objetivos. Test: `tests/external-corpus-language-source-signals.test.mjs`.
 
 ## DATA-138 — adquisición ampliada en validación
 
-Ficha operativa: [DATA-138, Tatoeba hasta 4.000 registros por idioma](docs/DATA_138_TATOEBA_4000_PER_LANGUAGE_E2E.md). Segundo intento: 115.414 filas temporales, 30/30, pero lector bloqueado por un texto árabe con espacios periféricos; no persistido ni entrenado. Filtro y pruebas DATA-146 en curso.
+Ficha operativa: [DATA-138, Tatoeba hasta 4.000 registros por idioma](docs/DATA_138_TATOEBA_4000_PER_LANGUAGE_E2E.md). El intento anterior quedó bloqueado por whitespace periférico y se corrigió en DATA-146. El informe `INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md` registra luego el workflow 47147924209: 115.414 filas, auditoría y lector PASS, y perfil estadístico 30/30. La retención fue runner temporal: no hubo persistencia local.
 
 ## Cobertura integrada de corpus externos
 

@@ -1,3 +1,9 @@
+## 2026-12-04 — corrección de fixtures de arcos de personaje
+
+- La primera CI tras endurecer `narrative-character-arc-synthesis` aprobó type-check pero falló 2 pruebas por fixtures que no incluían `cooccurringEntityIds` en sus eventos y por un offset de evidencia de 1 unidad.
+- Se corrigieron los datos de prueba para ajustarlos al contrato y al índice UTF-16 exacto. No se relajaron las validaciones del módulo.
+- Nueva ejecución de CI pendiente; la ejecución fallida queda registrada como tal.
+
 ## 2026-12-04 — COMPRENSIÓN-30: endurecimiento de anclaje de arcos de personaje
 
 - `narrative-character-arc-synthesis.ts` exige que la evidencia literal de cada cambio, decisión o consecuencia quede contenida en la evidencia del acontecimiento asociado.

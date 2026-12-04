@@ -72,3 +72,12 @@ test("legacy external corpus CLI entrypoints call the central policy assertion",
     assert.match(source, /assertExternalCorpusOperationDisabled/u, path);
   }
 });
+
+test("legacy verification and PowerShell launchers stop under the current policy", async () => {
+  const verifyBatch = await read("../VERIFICAR_TATOEBA_30.bat");
+  const powershell = await read("../scripts/prepare-private-training-data.ps1");
+  assert.match(verifyBatch, /exit \/b 9/u);
+  assert.match(powershell, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
+  assert.match(powershell, /exit 9/u);
+  assert.doesNotMatch(powershell, /npm |Invoke-WebRequest|Invoke-RestMethod/u);
+});

@@ -142,6 +142,7 @@ test("rechaza sentencias con metadatos, columnas, IDs o límites inválidos", ()
   assert.equal(unavailable.tokenCount, 2);
   assert.equal(unavailable.surfaceTokenCount, 1);
   assert.equal(unavailable.unavailableFormTokenCount, 1);
+  assert.equal(unavailable.unavailableSurfaceFormTokenCount, 1);
   assert.equal(unavailable.reconstructionExact, true);
 
   const unresolved = parseConlluSentence([
@@ -151,6 +152,7 @@ test("rechaza sentencias con metadatos, columnas, IDs o límites inválidos", ()
     token(2, "word")
   ]);
   assert.equal(unresolved.unavailableFormTokenCount, 1);
+  assert.equal(unresolved.unavailableSurfaceFormTokenCount, 1);
   assert.equal(unresolved.reconstructionExact, false,
     "el marcador ausente no debe ocultar texto que no pueda reconstruirse");
   assert.throws(
@@ -165,7 +167,7 @@ test("reconstruye con la forma del token superficial y conserva las palabras int
   const result = parseConlluSentence([
     "# sent_id = es-mwt-1",
     "# text = al",
-    ["1-2", "al", "_", "_", "_", "_", "_", "_", "_", "_"].join("\\t"),
+    ["1-2", "al", "_", "_", "_", "_", "_", "_", "_", "_"].join("\t"),
     token(1, "a"),
     token(2, "el")
   ]);

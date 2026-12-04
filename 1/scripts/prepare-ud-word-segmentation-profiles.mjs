@@ -278,6 +278,7 @@ async function validateTrainSourceBeforeAnyProfileWrite(source, inputDirectory, 
       "La fuente " + source.sourceId +
         " contiene mismatchCount=" + reconstructionMismatchCount +
         " de reconstrucción; unavailableFormTokenCount=" + unavailableFormTokenCount +
+        "; unavailableSurfaceFormTokenCount=" + unavailableSurfaceFormTokenCount +
         "; firstSentenceIdSha256=" + firstMismatchSentenceIdHash +
         ". No se escribieron perfiles y no se imprimió texto fuente."
     );

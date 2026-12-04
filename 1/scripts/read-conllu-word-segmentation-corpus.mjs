@@ -59,7 +59,7 @@ function parseFormValue(form, lineNumber) {
   if (form.length === 0) formProblem = "empty-form";
   else if (form.length > MAX_CONLLU_FORM_UTF16) formProblem = "form-too-long";
   else if (form.trim() !== form) formProblem = "leading-or-trailing-whitespace";
-  else if (/[\\u0000-\\u001f\\u007f]/u.test(form)) formProblem = "control-character";
+  else if (/[\u0000-\u001f\u007f]/u.test(form)) formProblem = "control-character";
   if (formProblem !== null) {
     const error = inputError("invalid-token-form", "FORM debe ser texto no vacío, acotado y sin controles.", lineNumber);
     error.formProblem = formProblem;
@@ -69,15 +69,15 @@ function parseFormValue(form, lineNumber) {
 }
 
 function parseTokenLine(line, lineNumber) {
-  const columns = line.split("\\t");
+  const columns = line.split("\t");
   if (columns.length !== 10) {
     throw inputError("invalid-column-count", "Cada línea CoNLL-U debe tener exactamente 10 columnas.", lineNumber);
   }
   const id = columns[0];
-  const rangeMatch = /^(\\d+)-(\\d+)$/u.exec(id);
+  const rangeMatch = /^(\d+)-(\d+)$/u.exec(id);
   const multiwordToken = rangeMatch !== null;
-  if (!multiwordToken && /^\\d+\\.\\d+$/u.test(id)) return null;
-  if (!multiwordToken && !/^\\d+$/u.test(id)) {
+  if (!multiwordToken && /^\d+\.\d+$/u.test(id)) return null;
+  if (!multiwordToken && !/^\d+$/u.test(id)) {
     throw inputError("invalid-token-id", "El ID del token debe ser entero, rango multiword o nodo vacío.", lineNumber);
   }
   const form = parseFormValue(columns[1], lineNumber);

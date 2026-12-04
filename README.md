@@ -5,7 +5,7 @@
 
 ## Permisos permanentes del proyecto
 
-El propietario autorizó el uso de corpus lingüísticos externos reales para acelerar la adquisición y el entrenamiento de los 30 idiomas, con licencias y procedencia verificadas. Esta autorización cubre datos, no código de terceros. Su fuente permanente es [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md); todo agente debe leer [AGENTS.md](AGENTS.md). No reinterpretar el permiso general como limitado a pruebas.
+El propietario autorizó el uso de corpus y recursos lingüísticos externos reales —incluidos textos, diccionarios, traducciones, anotaciones, transcripciones y modelos/pesos— para adquisición, preparación, entrenamiento, evaluación e **incorporación al producto final**, siempre que la licencia exacta permita el uso y la modalidad de distribución previstos. No existe una prohibición general de incorporar recursos externos. El código fuente, bibliotecas, runtimes y servicios de terceros requieren licencias/permiso propios. Su fuente permanente es [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md); todo agente debe leer [AGENTS.md](AGENTS.md). No reinterpretar el permiso general como limitado a pruebas.
 
 ## Prioridad de desarrollo obligatoria
 
@@ -38,7 +38,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 - No ampliar ni cambiar la lista oficial de 30 idiomas sin autorización.
 - No sumar un idioma por catálogo, perfil, fixture, muestra aislada o métrica superficial.
 - No presentar textos sintéticos de IA como escritos humanos o corpus empírico.
-- No incorporar código fuente, programas, bibliotecas, runtimes, pesos o servicios funcionales de terceros sin permiso separado. **El uso de corpus lingüísticos externos sí está autorizado** por el propietario para adquisición, auditoría, preparación, entrenamiento y evaluación de los 30 idiomas, siempre sujeto a licencias verificadas y procedencia documentada ([permiso permanente](PROJECT_PERMISSIONS.md), [instrucciones de agentes](AGENTS.md)).
+- Se permite incorporar al producto textos, corpus, diccionarios, traducciones, anotaciones, transcripciones, modelos/pesos y recursos lingüísticos de terceros cuando la licencia exacta permita el uso, las modificaciones y la modalidad de distribución previstos. Mantener atribución, avisos, trazabilidad y separación de recursos externos. No incorporar recursos con licencias incompatibles o desconocidas. El código fuente, bibliotecas, runtimes y servicios de terceros requieren licencias/permiso propios ([permiso permanente](PROJECT_PERMISSIONS.md), [instrucciones de agentes](AGENTS.md)).
 - No alterar manuscritos ni canon automáticamente.
 - Cada avance se cierra con código/datos, pruebas, integración y evidencia.
 - Documentación acompaña el trabajo; no sustituye implementación.

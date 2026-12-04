@@ -512,6 +512,7 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     }
     blockDeclarations.push(Object.freeze({ blockIndex, node, resolution: resolved }));
   }
+  // Only reviewed literal lexicon entries may create word boundaries; private UD hash profiles intentionally retain no token forms and are never a dictionary substitute.
   const declaredBlockResolutions = new Map(blockDeclarations.map(item => [item.resolution.canonicalTag, item.resolution]));
   if (parsed.approvedLexiconEntries !== undefined) {
     for (const entry of parsed.approvedLexiconEntries) {

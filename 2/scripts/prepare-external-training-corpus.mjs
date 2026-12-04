@@ -925,6 +925,6 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.stderr.write("DISABLED: external corpus training is not authorized. The current project authorization permits external material for functional tests only.\n");
+  process.stderr.write("DISABLED: the current owner permission allows lawful reference consultation for independent development only; external corpus acquisition, copying, training/fine-tuning and product integration are not authorized.\n");
   process.exitCode = 2;
 }

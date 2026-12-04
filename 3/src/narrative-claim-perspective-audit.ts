@@ -68,9 +68,10 @@ function validEvidence(e: TextEvidence, s: DocumentSnapshot): boolean {
 export function auditNarrativeClaimsByPerspective(input: {
   readonly projectId: string;
   readonly snapshots: readonly DocumentSnapshot[];
+  readonly eventAnchors: readonly { readonly eventId: string; readonly evidence: TextEvidence }[];
   readonly claims: readonly NarrativeClaimPerspectiveInput[];
 }): NarrativeClaimPerspectiveAuditReport {
-  if (!input || !validId(input.projectId) || !Array.isArray(input.snapshots) ||
+  if (!input || !validId(input.projectId) || !Array.isArray(input.snapshots) || !Array.isArray(input.eventAnchors) ||
       !Array.isArray(input.claims) || input.claims.length > 20000) {
     throw new TypeError("Se requieren proyecto, snapshots y afirmaciones anotadas.");
   }
@@ -83,18 +84,29 @@ export function auditNarrativeClaimsByPerspective(input: {
     }
     snapshots.set(snapshot.documentId, snapshot);
   }
+  const eventIds = new Set<string>();
+  for (const anchor of input.eventAnchors) {
+    if (!anchor || !validId(anchor.eventId) || eventIds.has(anchor.eventId)) {
+      throw new TypeError("Anclaje de acontecimiento inválido o duplicado.");
+    }
+    const snapshot = snapshots.get(anchor.evidence?.documentId);
+    if (!snapshot || !validEvidence(anchor.evidence, snapshot)) {
+      throw new RangeError("La evidencia del acontecimiento no coincide con el snapshot exacto.");
+    }
+    eventIds.add(anchor.eventId);
+  }
   const claimIds = new Set<string>();
   const groups = new Map<string, NarrativeClaimPerspectiveInput[]>();
   for (const claim of input.claims) {
     if (!claim || !validId(claim.claimId) || claimIds.has(claim.claimId) ||
-        !validId(claim.propositionId) || !validId(claim.eventId) ||
+        !validId(claim.propositionId) || !validId(claim.eventId) || !eventIds.has(claim.eventId) ||
         (claim.perspectiveId !== undefined && !validId(claim.perspectiveId)) ||
         (claim.timelineId !== undefined && !validId(claim.timelineId)) ||
         (claim.sourceId !== undefined && !validId(claim.sourceId)) ||
         (claim.chronologyOrder !== undefined && (!Number.isSafeInteger(claim.chronologyOrder) || claim.chronologyOrder < 0)) ||
         !["affirmed", "negated", "uncertain"].includes(claim.polarity) ||
         !["supported", "ambiguous"].includes(claim.status)) {
-      throw new TypeError("Afirmación inválida o claimId duplicado.");
+      throw new TypeError("Afirmación inválida, acontecimiento no anclado o claimId duplicado.");
     }
     const snapshot = snapshots.get(claim.evidence?.documentId);
     if (!snapshot || !validEvidence(claim.evidence, snapshot)) {

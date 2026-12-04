@@ -24,8 +24,12 @@ on:
       - "1/scripts/prepare-external-training-manifest.mjs"
       - "1/tests/common-voice-transcript-import.test.mjs"
       - "1/tests/common-voice-archive-train-extraction.test.mjs"
+      - "1/tests/common-voice-archive-pax-path.test.mjs"
+      - "1/tests/common-voice-archive-pax-path.test.mjs"
       - "1/tests/common-voice-batch-import.test.mjs"
       - "1/tests/common-voice-manifest-template.test.mjs"
+      - "1/docs/**"
+      - "1/docs/**"
       - ".github/workflows/area-1-common-voice-batch.yml"
   pull_request:
     paths:

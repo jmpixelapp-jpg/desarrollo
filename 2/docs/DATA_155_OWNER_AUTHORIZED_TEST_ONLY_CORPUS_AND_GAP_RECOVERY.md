@@ -116,3 +116,8 @@ Esta aclaración no autoriza copiar código fuente, software, bibliotecas, runti
 ## Corrección vigente del alcance (2026-12-04)
 
 La autorización amplia citada en versiones anteriores queda revocada. Los materiales protegidos por derechos de autor se consultan únicamente como referencia lícita para desarrollar recursos originales e independientes. No copiar, incorporar al producto, redistribuir ni entrenar/ajustar modelos con esos materiales. Los 19 documentos históricos DATA-154 siguen siendo solo material de prueba y no se reclasifican. CC0/dominio público requieren aprobación específica documentada antes de incorporación o entrenamiento.
+
+
+## Binding correction — owner rule dated 2026-12-04
+
+This historical DATA-154 test record does not authorize future copying, training, product integration, or redistribution. The current policy is [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md): third-party copyrighted material may be consulted only as lawful reference for independent original development. The 19 historical documents remain classified as test material for that past execution and must not be promoted into training, gold, or product datasets. CC0/public-domain resources also require specific documented approval before training or product incorporation. Any earlier wording in this file that appears to grant broader permission is superseded.

@@ -16,6 +16,12 @@ La fusión de continuidad documental, contexto de acontecimientos y contexto de 
 
 Los IDs de eventos y turnos solo se adjuntan al candidato que coincide con la señal respectiva. La información no coincidente no se atribuye a otro personaje.
 
+## Precisión de atribución de IDs de acontecimientos
+
+El informe de contexto upstream entrega dos listas agregadas: acontecimientos que contienen el pronombre y candidatos co-localizados en el conjunto de esos acontecimientos. No proporciona una matriz evento→candidato. Por tanto, no es válido asignar todos los IDs de evento a cada candidato co-localizado cuando hay varios eventos o varios candidatos.
+
+La fusión conserva el indicador booleano de co-localización por candidato, pero adjunta el ID únicamente cuando existe un único acontecimiento contenedor y un único candidato co-localizado. Si la relación está aplanada y no puede reconstruirse sin inventar una asociación, devuelve una lista de IDs vacía. Esta abstención pierde detalle, no altera el candidato ni confirma correferencia.
+
 ## Semántica
 
 - `convergent` describe acuerdo entre señales contextuales; no demuestra correferencia.

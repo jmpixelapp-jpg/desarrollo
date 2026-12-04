@@ -154,7 +154,8 @@ test("DATA-154 normaliza la licencia de transcripción CC BY-SA aunque la URL te
     }),
     {
       id: "cc-by-sa-4.0",
-      url: "https://creativecommons.org/licenses/by-sa/4.0",
+      url: "https://creativecommons.org/licenses/by-sa/4.0/",
+      declaredUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
       title: "Creative Commons Attribution-ShareAlike 4.0"
     }
   );
@@ -165,6 +166,15 @@ test("DATA-154 normaliza la licencia de transcripción CC BY-SA aunque la URL te
     }),
     null
   );
+  for (const locale of ["en", "es", "zh", "pt-br"]) {
+    const localized = normalizeTranscriptionLicense({
+      title: "Creative Commons Attribution-ShareAlike 4.0",
+      url: "https://creativecommons.org/licenses/by-sa/4.0/deed." + locale
+    });
+    assert.equal(localized.id, "cc-by-sa-4.0");
+    assert.equal(localized.url, "https://creativecommons.org/licenses/by-sa/4.0/");
+    assert.equal(localized.declaredUrl, "https://creativecommons.org/licenses/by-sa/4.0/deed." + locale);
+  }
 });
 
 test("DATA-154 keeps the Brazilian life-plus-70 and US pre-1931 screen conservative", () => {

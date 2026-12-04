@@ -1619,3 +1619,10 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - La prueba de offsets UTF-16 se corrigió para construir unidades sustitutas aisladas reales con `String.fromCharCode`; la primera ejecución había detectado un fixture con escapes literales, no un fallo del validador.
 - La extracción indexada de evidencias de ciclo y la caché de conjuntos por entidad quedaron cubiertas en la suite aprobada.
 - Integración Área 2→3 [47257342194](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257342194) y transversal 1→2→3 [47257342022](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257342022): en cola/pendientes; no se declaran aprobadas.
+
+
+### Confirmación final de Área 3 tras ampliar la prueba Unicode positiva
+
+- Commit de prueba [134b83fa](https://github.com/jmpixelapp-jpg/desarrollo/commit/134b83fa3b6e9356f579a3350aa4e700597e5284): acepta evidencia cuyo span contiene el par sustituto completo y conserva el excerpt original.
+- Área 3 aislada: **SUCCESS**, workflow [47257507575](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47257507575), type-check/build y suite **2576/2576**, 0 fallos.
+- Los workflows de integración 2→3 y 1→2→3 de este push quedaron cancelados antes de ejecutar sus jobs; por tanto no se contabilizan como aprobados.

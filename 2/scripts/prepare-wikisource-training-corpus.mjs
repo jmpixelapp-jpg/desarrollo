@@ -165,6 +165,10 @@ function sourcePageUrl(languageTag, pageTitle) {
   const encoded = encodeURIComponent(pageTitle.replace(/ /gu, "_"));
   return "https://" + languageTag + ".wikisource.org/wiki/" + encoded;
 }
+function revisionHtmlUrl(languageTag, revisionId) {
+  const host = languageTag + ".wikisource.org";
+  return new URL("/w/rest.php/v1/revision/" + encodeURIComponent(String(revisionId)) + "/html", "https://" + host).toString();
+}
 function platformLicenseInfo(metadataLicense) {
   if (!isPlainRecord(metadataLicense) || typeof metadataLicense.title !== "string" ||
       !metadataLicense.title.trim() || typeof metadataLicense.url !== "string") return null;
@@ -185,18 +189,13 @@ function platformLicenseInfo(metadataLicense) {
 
 function validatePageMetadata(metadata, spec, index) {
   const license = platformLicenseInfo(metadata?.license);
-  let htmlUrl;
-  try { htmlUrl = new URL(metadata?.html_url); } catch { htmlUrl = null; }
-  const expectedHost = spec.languageTag + ".wikisource.org";
   if (!isPlainRecord(metadata) || !Number.isSafeInteger(metadata.id) || metadata.id <= 0 ||
       typeof metadata.title !== "string" || !metadata.title.trim() ||
       !isPlainRecord(metadata.latest) || !Number.isSafeInteger(metadata.latest.id) ||
       metadata.latest.id <= 0 || typeof metadata.latest.timestamp !== "string" ||
       !Number.isFinite(Date.parse(metadata.latest.timestamp)) ||
-      typeof metadata.content_model !== "string" ||
-      !license || !htmlUrl || htmlUrl.protocol !== "https:" || htmlUrl.hostname !== expectedHost ||
-      !htmlUrl.pathname.startsWith("/w/rest.php/v1/page/") || !htmlUrl.pathname.endsWith("/html")) {
-    fail("la API no entregó pageId/revisionId/timestamp, html_url del mismo host y licencia de transcripción admitida para la entrada " + index + ".");
+      typeof metadata.content_model !== "string" || !license) {
+    fail("la API no entregó pageId/revisionId/timestamp y licencia de transcripción admitida para la entrada " + index + ".");
   }
   return {
     pageId: metadata.id,
@@ -206,7 +205,6 @@ function validatePageMetadata(metadata, spec, index) {
     platformLicenseTitle: metadata.license.title,
     platformLicenseUrl: license.url,
     platformLicenseId: license.id,
-    htmlUrl: htmlUrl.toString(),
     canonicalTitle: metadata.title
   };
 }
@@ -277,7 +275,7 @@ export async function prepareWikisourceTrainingCorpus({
     if (pageRevisionKeys.has(pageRevisionKey)) fail("la misma página/revisión aparece más de una vez en el manifiesto.");
     pageRevisionKeys.add(pageRevisionKey);
 
-    const htmlResponse = await fetchImpl(pageMeta.htmlUrl, {
+    const htmlResponse = await fetchImpl(revisionHtmlUrl(spec.languageTag, pageMeta.revisionId), {
       method: "GET",
       headers: { accept: "text/html", "user-agent": "MotorLiterario-DATA-148/0.1 (Wikisource source acquisition)" },
       redirect: "error",

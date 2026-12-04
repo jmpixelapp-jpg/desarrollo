@@ -8,6 +8,7 @@ on:
       - "1/tests/**"
       - "1/scripts/**"
       - "1/data/**"
+      - "1/docs/**"
       - "1/bench/**"
       - "1/package.json"
       - "1/package-lock.json"

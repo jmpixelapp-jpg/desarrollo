@@ -288,7 +288,7 @@ function validateExternalRecord(record, file, catalog, sourceRegistry, context) 
         !isHttps(work.workLicenseEvidenceUrl) || !isPlainRecord(review) ||
         review.status !== "approved" || typeof review.jurisdiction !== "string" || !review.jurisdiction.trim() ||
         typeof review.reviewerReference !== "string" || !review.reviewerReference.trim() ||
-        typeof review.reviewedAt !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/u.test(review.reviewedAt) ||
+        !isIsoCalendarDate(review.reviewedAt) ||
         !isHttps(review.evidenceUrl) || typeof review.evidenceReference !== "string" || !review.evidenceReference.trim() ||
         !sourceUrl || sourceUrl.protocol !== "https:" || sourceUrl.hostname !== expectedHost ||
         typeof record.title !== "string" || !record.title.trim() ||

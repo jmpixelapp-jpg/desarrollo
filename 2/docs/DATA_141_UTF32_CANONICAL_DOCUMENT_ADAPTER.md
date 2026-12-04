@@ -43,3 +43,8 @@ npm --prefix 2 test
 - No declara compatibilidad UTF-32 para EPUB, DOCX o PDF; esta PR cubre la ruta de modelo canónico TXT/Markdown recibida por Área 2.
 - Una entrada UTF-32 sin BOM requiere que la capa lectora haya recibido la codificación explícitamente; Área 2 no intenta adivinarla.
 - El éxito de estas pruebas técnicas no valida corpus gold ni adquisición integral por idioma. No cambia G-DATA-30, G-EXTRACT-30 ni el bloqueo de COMPRENSIÓN-30.
+
+
+## Estado de integración CI
+
+La rama incorpora el snapshot actualizado de `main` como ancestro, manteniendo la modificación limitada a Área 2. El build, la suite y la integración transversal deben evaluarse sobre el HEAD actual de esta rama; una ejecución iniciada antes de incorporar el snapshot no se considera prueba del commit integrado.

@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { ensurePrivateOutputDirectory } from "./acquire-tatoeba-corpus.mjs";
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 
 const SCRIPT_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIRECTORY = path.resolve(SCRIPT_DIRECTORY, "..");
@@ -102,6 +103,7 @@ async function atomicWrite(targetPath, content, overwrite) {
 }
 
 export async function createCommonVoiceBatchManifest(options, dependencies = {}) {
+  assertExternalCorpusOperationDisabled("create-common-voice-batch-manifest.mjs");
   if (!options || options.help || !options.outputPath) {
     throw new TypeError("Se requieren opciones válidas para crear el manifiesto privado.");
   }

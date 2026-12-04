@@ -64,6 +64,30 @@ test("rechaza hash obsoleto y campos con datos personales",()=>{
  const pii=rightsReview(item,"rights:one","confirm",{reviewerEmail:"person@example.invalid"});
  assert.throws(()=>auditPunctuationReviews({packages,expectedLanguageCount:1,rightsReviewsText:jsonl([pii])}),/campos inesperados/u);
 });
+test("informa cobertura viva por idioma y mantiene separados los dos carriles",()=>{
+  const packages=[makePackage("en"),makePackage("zh")];
+  const templates=buildPunctuationReviewKit({packages,expectedLanguageCount:2}).templates;
+  const english=templates.find(item=>item.baseLanguage==="en");
+  const report=auditPunctuationReviews({
+    packages,expectedLanguageCount:2,
+    reviewsText:jsonl([linguisticReview(english,"linguist:one"),linguisticReview(english,"linguist:two")]),
+    rightsReviewsText:jsonl([rightsReview(english,"rights:one")])
+  });
+  const en=report.coverageByLanguage.find(item=>item.baseLanguage==="en");
+  const zh=report.coverageByLanguage.find(item=>item.baseLanguage==="zh");
+  assert.equal(en.linguisticSlotsFilled,2);
+  assert.equal(en.linguisticSlotsRemaining,10);
+  assert.equal(en.linguisticSamplesIncomplete,5);
+  assert.equal(en.linguisticConsensusAccepted,1);
+  assert.equal(en.linguisticDisagreement,0);
+  assert.equal(en.rightsSlotsFilled,1);
+  assert.equal(en.rightsSlotsRemaining,11);
+  assert.equal(en.rightsSamplesIncomplete,6);
+  assert.equal(zh.linguisticSlotsFilled,0);
+  assert.equal(zh.rightsSlotsFilled,0);
+  assert.equal(report.projectAcceptedSampleCount,0);
+  assert.equal(report.projectRightsConfirmedSampleCount,0);
+});
 test("rechaza recursos de puntuación alterados",()=>{
  const pkg=makePackage("en");
  assert.throws(()=>buildPunctuationReviewKit({packages:[{...pkg,resources:[{...pkg.resources[0],content:pkg.resources[0].content+" "}]}],expectedLanguageCount:1}),/ByteLength o SHA-256/u);

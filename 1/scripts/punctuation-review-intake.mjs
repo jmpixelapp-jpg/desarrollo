@@ -172,6 +172,39 @@ export function auditPunctuationReviews({packages,expectedLanguageCount=LANGUAGE
     linguisticStatus:sample.linguisticReviewRequired?(linguistic.statuses.get(sample.reviewItemId)??"awaiting-two-independent-reviews"):"already-approved",
     rightsStatus:sample.rightsReviewRequired?(rights.statuses.get(sample.reviewItemId)??"awaiting-two-independent-reviews"):"already-confirmed"
   }));
+  // Per-language figures come from actual submitted reviewer rows, never from the empty template.
+  const coverageByLanguage=kit.coverageByLanguage.map(language=>{
+    const samples=kit.templates.filter(sample=>sample.baseLanguage===language.baseLanguage);
+    const summarize=(prefix,requiredField,track)=>{
+      let slotsFilled=0,samplesIncomplete=0,consensusAccepted=0,revisionConsensus=0,consensusRejected=0,disagreement=0;
+      for(const sample of samples){
+        if(!sample[requiredField])continue;
+        const group=track.groups.get(sample.reviewItemId)??[];
+        const status=track.statuses.get(sample.reviewItemId)??"awaiting-two-independent-reviews";
+        slotsFilled+=group.length;
+        if(group.length<2)samplesIncomplete++;
+        if(status==="two-reviewer-consensus-awaiting-project-acceptance")consensusAccepted++;
+        else if(status==="two-reviewer-revision-consensus-awaiting-project-acceptance")revisionConsensus++;
+        else if(status==="two-reviewer-rejection-consensus-awaiting-project-action")consensusRejected++;
+        else if(status==="reviewer-disagreement")disagreement++;
+      }
+      const slotsRequired=language[prefix+"SlotsRequired"];
+      return {
+        [prefix+"SlotsFilled"]:slotsFilled,
+        [prefix+"SlotsRemaining"]:slotsRequired-slotsFilled,
+        [prefix+"SamplesIncomplete"]:samplesIncomplete,
+        [prefix+"ConsensusAccepted"]:consensusAccepted,
+        [prefix+"RevisionConsensus"]:revisionConsensus,
+        [prefix+"ConsensusRejected"]:consensusRejected,
+        [prefix+"Disagreement"]:disagreement
+      };
+    };
+    return Object.freeze({
+      ...language,
+      ...summarize("linguistic","linguisticReviewRequired",linguistic),
+      ...summarize("rights","rightsReviewRequired",rights)
+    });
+  });
   return Object.freeze({
     schemaVersion:"1.0.0",kitId:kit.registry.kitId,status:"review-intake-only",
     sourceLanguageCount:expectedLanguageCount,sourceResourceCount:kit.registry.sourceResourceCount,pendingSampleCount:kit.registry.pendingSampleCount,

@@ -26,6 +26,10 @@ npm run audit:punctuation-reviews --prefix 1 -- --reviews data/own-language-pack
 
 Un desacuerdo en cualquiera de los dos carriles queda marcado para adjudicación; no se convierte en aprobación. La herramienta no actualiza \`reviewStatus\`, \`rightsReviewStatus\`, los manifiestos ni el runtime.
 
+## Cobertura dinámica por idioma
+
+El informe de auditoría devuelve `coverageByLanguage` con los espacios de revisión realmente recibidos para cada idioma. La pista lingüística y la confirmación de derechos muestran por separado espacios cubiertos, espacios pendientes, muestras incompletas, consensos, revisiones correctivas, rechazos y desacuerdos. Esto evita que un kit de plantillas vacío se confunda con revisiones recibidas. Un consenso sigue esperando la aceptación expresa del proyecto.
+
 ## Puertas que permanecen cerradas
 
 - Los consensos requieren aceptación explícita posterior del proyecto.

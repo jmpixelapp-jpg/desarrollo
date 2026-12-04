@@ -808,6 +808,8 @@ test("DATA-141 adapts UTF-32LE/BE source maps with and without a four-byte BOM",
       checkpointIntervalBytes: 4096,
       checkpoints: [
         { byteOffset: bomLength, utf16Offset: 0 },
+        { byteOffset: bomLength + 4, utf16Offset: 1 },
+        { byteOffset: bomLength + 8, utf16Offset: 3 },
         { byteOffset: byteLength, utf16Offset: textLengthUtf16 }
       ]
     };
@@ -838,6 +840,32 @@ test("DATA-141 rejects a UTF-32 BOM length that is incorrectly reported as two b
     checkpointIntervalBytes: 4096,
     checkpoints: [
       { byteOffset: 2, utf16Offset: 0 },
+      { byteOffset: byteLength, utf16Offset: text.length }
+    ]
+  };
+  const result = adapt(model, { language: "es" });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "invalid-offset-map");
+});
+
+
+test("DATA-141 rejects UTF-32 checkpoints that do not map scalar boundaries to four-byte offsets", () => {
+  const model = fixture();
+  const bomLength = 4;
+  const byteLength = bomLength + Array.from(text).length * 4;
+  model.source.encoding = "utf-32le";
+  model.source.bom = "utf-32le";
+  model.source.byteLength = byteLength;
+  model.source.offsetMap = {
+    version: 1,
+    encoding: "utf-32le",
+    bomLength,
+    byteLength,
+    textLengthUtf16: text.length,
+    checkpointIntervalBytes: 4096,
+    checkpoints: [
+      { byteOffset: bomLength, utf16Offset: 0 },
+      { byteOffset: bomLength + 5, utf16Offset: 1 },
       { byteOffset: byteLength, utf16Offset: text.length }
     ]
   };

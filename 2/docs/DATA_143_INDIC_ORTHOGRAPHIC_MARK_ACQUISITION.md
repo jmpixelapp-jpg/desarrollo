@@ -24,3 +24,16 @@ Pruebas en \`tests/source-indic-orthographic-marks.test.mjs\`: hindi, bengalí, 
 ## Límites
 
 Los rangos son una selección interna y no un inventario Unicode completo. Las familias no son lemas, análisis morfológicos ni anotaciones gold. No acreditan naturalidad nativa ni cobertura regional completa. No cambian G-DATA-30 o G-EXTRACT-30 y no habilitan COMPRENSIÓN-30.
+
+## Ejecución reproducible del paquete
+
+Desde la raíz del repositorio:
+
+```bash
+npm install --prefix 2 --no-audit --no-fund
+npm run typecheck --prefix 2
+npm run build --prefix 2
+npm test --prefix 2
+```
+
+Las nuevas observaciones RTL e índicas forman parte del resultado versionado del observador de superficie `0.10.0`. No se marca la suite completa como aprobada hasta que el workflow correspondiente termine en `success`.

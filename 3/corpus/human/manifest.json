@@ -2,45 +2,47 @@
   "schemaVersion": "public-domain-human-corpus-manifest-1.0.0",
   "generatedAt": "2026-12-03",
   "projectArea": "3/COMPRENSION-30",
-  "purpose": "Internal development and evaluation only",
+  "purpose": "Historical provenance inventory only; all third-party text files are quarantined and not authorized for current processing, testing, evaluation, training, redistribution or product integration.",
   "policy": {
-    "corpusClassification": "human_authored_public_domain",
+    "corpusClassification": "historical-third-party-source-material-quarantined",
     "syntheticDataExcluded": true,
     "goldRequiresIndependentNativeSpeakerAnnotation": true,
     "noAutomaticPromotionToGold": true,
     "rightsReviewRequiredBeforeExternalRedistribution": true,
     "sourceRepositoryContentLicense": "CC0-1.0",
     "standingUserAuthorization": {
-      "authorized": true,
-      "authorizedOn": "2026-12-03",
-      "scope": "Area 3 / COMPRENSION-30 / 3/corpus/human/",
-      "purpose": [
-        "internal development",
-        "internal testing",
-        "evaluation dataset preparation",
-        "human annotation and validation"
-      ],
-      "acquisition": "Proactively search the public internet and acquire original human-authored texts without requiring the user to repeat permission, provided the work and the exact digital transcription/edition are public domain or explicitly CC0 and source provenance is retained.",
-      "excluded": [
-        "copyright-protected or uncertain material",
-        "CC BY-SA or other share-alike material unless separately authorized and compatible",
-        "modern translations or editorial layers with unclear rights",
-        "synthetic or AI-generated text represented as human-authored"
-      ],
-      "safeguards": [
-        "verify rights for the underlying work and exact digital transcription/edition separately",
-        "record author, title, language/locale, publication/death data when available, source URL, license evidence, retrieval date and SHA-256",
-        "preserve source text and orthography; do not silently normalize or alter Unicode",
-        "keep synthetic_test, human source, human annotations and adjudicated gold separate",
-        "no external redistribution, product inclusion or model training without separate review/authorization",
-        "flag uncertainty and exclude rather than assume permission"
-      ],
-      "repeatPermissionRequired": false,
-      "userInstruction": "User explicitly requested that public-domain, no-copyright material be searched for online and acquired for development, and asked that this permission be permanently documented so it is not forgotten."
+      "authorized": false,
+      "status": "superseded-by-OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03",
+      "previousAuthorizationDate": "2026-12-03",
+      "previousScope": "Area 3 / COMPRENSION-30 / 3/corpus/human/",
+      "currentPolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03",
+      "lawfulReferenceConsultationOnly": true,
+      "repeatPermissionRequiredForReferenceConsultation": false,
+      "externalDownloadAllowed": false,
+      "externalImportAllowed": false,
+      "sourceTextProcessingAllowed": false,
+      "internalTestingAllowed": false,
+      "evaluationDatasetUseAllowed": false,
+      "modelTrainingAllowed": false,
+      "productIntegrationAllowed": false,
+      "redistributionAllowed": false,
+      "note": "The earlier standing permission to download and store public-domain/CC0 human texts is superseded. These 29 files are historical quarantined material and must not be processed or used."
     },
     "acquisitionScope": "Standing authorization documented in 3/corpus/human/AUTORIZACION_PERMANENTE_FUENTES_PUBLICAS.md",
     "authorizedForExternalRedistribution": false,
-    "authorizedForModelTraining": false
+    "authorizedForModelTraining": false,
+    "currentPolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03",
+    "currentStatus": "quarantined-historical-reference-metadata-only",
+    "externalTextUseAllowed": false,
+    "copyingAllowed": false,
+    "processingAllowed": false,
+    "testingAllowed": false,
+    "evaluationAllowed": false,
+    "trainingAllowed": false,
+    "productIntegrationAllowed": false,
+    "redistributionAllowed": false,
+    "historicalClassification": "human_authored_public_domain_claimed_by_upstream; not a current approval",
+    "currentUse": "provenance metadata only; do not read/analyze/process the source files"
   },
   "summary": {
     "targetLanguageCount": 30,
@@ -49,7 +51,14 @@
     "missingLanguages": [
       "id"
     ],
-    "humanGoldValidated": false
+    "humanGoldValidated": false,
+    "historicalAcquiredLanguageCount": 29,
+    "historicalRecordCount": 29,
+    "currentlyUsableLanguageCount": 0,
+    "currentlyUsableRecordCount": 0,
+    "productEligibleRecordCount": 0,
+    "quarantinedRecordCount": 29,
+    "quarantineStatus": "do-not-read-analyze-test-evaluate-train-or-integrate"
   },
   "pendingSources": [
     {
@@ -106,7 +115,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-zh-001",
@@ -130,7 +149,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-es-001",
@@ -154,7 +183,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-fr-001",
@@ -178,7 +217,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-de-001",
@@ -202,7 +251,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-ru-001",
@@ -226,7 +285,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-pt-001",
@@ -250,7 +319,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-it-001",
@@ -274,7 +353,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-ar-001",
@@ -298,7 +387,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-ko-001",
@@ -322,7 +421,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-nl-001",
@@ -346,7 +455,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-hi-001",
@@ -370,7 +489,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-bn-001",
@@ -394,7 +523,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-ur-001",
@@ -418,7 +557,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-tr-001",
@@ -442,7 +591,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-pl-001",
@@ -466,7 +625,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-sv-001",
@@ -490,7 +659,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-fa-001",
@@ -514,7 +693,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-vi-001",
@@ -538,7 +727,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-el-001",
@@ -562,7 +761,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-he-001",
@@ -586,7 +795,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-uk-001",
@@ -610,7 +829,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-cs-001",
@@ -634,7 +863,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-th-001",
@@ -658,7 +897,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-no-001",
@@ -682,7 +931,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-ta-001",
@@ -706,7 +965,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-ja-001",
@@ -730,7 +999,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-ro-001",
@@ -753,7 +1032,17 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_manual_comparison_with_TEI",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     },
     {
       "recordId": "human-pd-da-001",
@@ -777,7 +1066,32 @@
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_manual_comparison_with_upstream_and_printed_edition",
       "humanGoldStatus": "not_annotated_not_validated",
-      "countsAsHumanGold": false
+      "countsAsHumanGold": false,
+      "historicalStatus": "acquired-under-previous-standing-authorization",
+      "currentStatus": "quarantined-historical-not-for-use",
+      "currentUseAllowed": false,
+      "authorizedForProcessing": false,
+      "authorizedForTesting": false,
+      "authorizedForEvaluation": false,
+      "authorizedForTraining": false,
+      "authorizedForProduct": false,
+      "authorizedForRedistribution": false,
+      "quarantinePolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
     }
-  ]
+  ],
+  "currentInstructions": {
+    "policyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03",
+    "use": "lawful reference consultation only; this historic local text corpus is quarantined and must not be processed",
+    "doNotUseScripts": [
+      "scripts/audit-public-domain-human-corpus.mjs",
+      "scripts/analyze-public-domain-human-corpus.mjs"
+    ],
+    "doNotExecuteCommands": [
+      "corpus:public-domain-audit",
+      "corpus:public-domain-analyze"
+    ],
+    "testsUseOnly": "project-owned original or synthetic fixtures",
+    "filesDeleted": false,
+    "filesRetainedAs": "historical quarantine pending owner disposition"
+  }
 }

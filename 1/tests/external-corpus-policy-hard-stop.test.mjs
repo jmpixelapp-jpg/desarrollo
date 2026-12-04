@@ -180,7 +180,7 @@ test("Area 1 index, directive and owner acquisition plan cannot reactivate super
   assert.match(index, /REGISTRO HISTÓRICO; NO EJECUTAR/u);
   assert.match(index, /REINTENTAR_UD_30_IDIOMAS\.bat` es un launcher bloqueado/u);
   assert.match(directive, /SUPERSEDIDA EL 2026-12-04 — NO EJECUTAR/u);
-  assert.match(directive, /las órdenes de adquirir Tatoeba\/Common Voice\/UD, guardar corpus, ejecutar DATA-179 o entrenar perfiles ya no están vigentes/u);
+  assert.match(directive, /órdenes de adquirir Tatoeba\/Common Voice\/UD, guardar corpus, ejecutar DATA-179 o entrenar perfiles ya no están vigentes/u);
   assert.match(acquisitionPlan, /ADENDA DE CORPUS EXTERNOS REVOCADA — 2026-12-04/u);
   assert.match(acquisitionPlan, /Adenda histórica del propietario — REVOCADA el 2026-12-04/u);
 });

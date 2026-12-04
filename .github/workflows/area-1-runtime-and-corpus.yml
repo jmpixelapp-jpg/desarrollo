@@ -80,6 +80,7 @@ jobs:
         run: npm run verify:original-language-samples --prefix 1
 
       - name: Preflight external corpus queries (no download)
+        if: false # Disabled with all external corpus CLI entrypoints by current owner policy.
         run: npm run acquire:tatoeba --prefix 1 -- --dry-run
 
       - name: One-time live Tatoeba sample and integrity audit (temporary runner storage)

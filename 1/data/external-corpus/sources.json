@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "registryId": "EXTERNAL-CORPUS-SOURCES-30",
-  "purpose": "training-only",
+  "purpose": "training-evaluation-and-product-integration",
   "authorization": {
     "authorizedAt": "2026-12-02",
     "authorizedBy": "project-owner",
@@ -28,7 +28,7 @@
       "apiEndpoint": "https://api.tatoeba.org/v1/sentences",
       "apiStability": "stable-v1",
       "acquisitionMode": "official-read-only-api",
-      "purpose": "training-only",
+      "purpose": "training-evaluation-and-product-integration",
       "licensesAllowed": [
         "CC0 1.0",
         "CC BY 2.0 FR"
@@ -217,7 +217,8 @@
         "Language-code mappings must be confirmed by live API responses; unsupported codes are reported, never silently remapped.",
         "The initial importer retrieves sentence text only, not translations or audio.",
         "Every acquired record remains attributable to its source sentence and license.",
-        "Source-specific Tatoeba language codes may differ from the project's ISO 639-3 macrolanguage code; use tatoebaCode when present and retain the project base separately."
+        "Source-specific Tatoeba language codes may differ from the project's ISO 639-3 macrolanguage code; use tatoebaCode when present and retain the project base separately.",
+        "Owner authorization permits incorporation into the final product only when the exact package license permits the intended use and distribution; retain attribution and provenance."
       ],
       "testOnlyLicensesAllowed": [
         "CC0 1.0"
@@ -231,7 +232,8 @@
         "quality-audit",
         "training",
         "evaluation",
-        "functional-testing"
+        "functional-testing",
+        "product-integration"
       ],
       "trainingLicensePolicy": {
         "allowed": [
@@ -252,7 +254,7 @@
       "name": "Mozilla Common Voice",
       "kind": "validated-speech-transcript-corpus",
       "officialWebsite": "https://commonvoice.mozilla.org",
-      "purpose": "spoken-language-transcript-model-training-only",
+      "purpose": "spoken-language-transcript-training-evaluation-and-product-integration",
       "license": "CC0-1.0",
       "acquisitionMode": "owner-downloaded-local-train-tsv",
       "status": "active: local import of verified Common Voice Scripted Speech 27.0 packages under CC0-1.0; each exact locale/package license is checked before import",
@@ -266,7 +268,8 @@
         "The 27.0 clip TSV schema includes locale; the importer requires it and rejects rows whose locale differs from the explicitly confirmed package locale.",
         "The published archive size includes MP3 audio; the importer only reads the local train TSV and never uses audio as a model input.",
         "Owner authorization permits licensed corpus data for linguistic training; this local adapter is restricted to the exact Common Voice Scripted Speech 27.0 package and CC0-1.0 license.",
-        "Check the license displayed for each locale package: a domain-specific package can carry a different license."
+        "Check the license displayed for each locale package: a domain-specific package can carry a different license.",
+        "Owner authorization permits incorporation into the final product only when the exact package license permits the intended use and distribution; retain attribution and provenance."
       ],
       "release": "Scripted Speech 27.0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -300,7 +303,8 @@
         "quality-audit",
         "training",
         "evaluation",
-        "functional-testing"
+        "functional-testing",
+        "product-integration"
       ],
       "trainingLicensePolicy": {
         "allowed": [

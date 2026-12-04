@@ -289,11 +289,11 @@ const POLICY_BY_BASE = new Map(LANGUAGE_PUNCTUATION_POLICIES.map((item) => [item
  */
 export const LANGUAGE_PUNCTUATION_VARIANT_POLICIES: readonly LanguagePunctuationPolicy[] = Object.freeze([
   policy("de", { variantTag: "de-CH", decimalSeparators: ["."], groupingSeparators: ["'"] }),
-  policy("de", { variantTag: "de-AT", decimalSeparators: [","], groupingSeparators: ["\\u00a0"] }),
+  policy("de", { variantTag: "de-AT", decimalSeparators: [","], groupingSeparators: ["\u00a0"] }),
   policy("es", { variantTag: "es-419", decimalSeparators: ["."], groupingSeparators: [","] }),
-  policy("fr", { variantTag: "fr-CA", decimalSeparators: [","], groupingSeparators: ["\\u00a0"] }),
+  policy("fr", { variantTag: "fr-CA", decimalSeparators: [","], groupingSeparators: ["\u00a0"] }),
   policy("it", { variantTag: "it-CH", decimalSeparators: ["."], groupingSeparators: ["'"] }),
-  policy("pt", { variantTag: "pt-PT", decimalSeparators: [","], groupingSeparators: ["\\u00a0"] })
+  policy("pt", { variantTag: "pt-PT", decimalSeparators: [","], groupingSeparators: ["\u00a0"] })
 ]);
 
 const POLICY_BY_VARIANT = new Map<string, LanguagePunctuationPolicy>();

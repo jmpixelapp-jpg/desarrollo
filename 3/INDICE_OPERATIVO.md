@@ -149,3 +149,12 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - `narrative-storyline-context.ts` construye índices de relaciones temporales/causales e impactos por evento; regresión de escala con 1.400 eventos en `tests/narrative-storyline-context.test.mjs`. Diseño `docs/INDICE_RELACIONES_CONTEXTO_HISTORIA.md`. Workflow Área 2–3 actualizado para mantener deshabilitados pasos de adquisición/exportación de corpus. CI pendiente.
 
 - Validación de indexación narrativa: Área 3 #47299775570 SUCCESS (2.612/2.612); Área 2–3 #47299775569 SUCCESS (builds, suites y 16/16 integración). Adquisición CJK/DATA-110, exportación DATA-149 y auditoría de corpus externo: skipped.
+
+
+## COMPRENSIÓN-30 — lectura contextual validada (2026-12-04)
+
+- `src/multilingual-document-reading-context.ts`: expedientes por acontecimiento con contexto de oración, referencias, diálogo, coapariciones, tiempo y fragmentos causales candidatos.
+- Bloques estructurales delimitados solo por línea vacía/U+2029; saltos simples permanecen dentro del bloque. IDs y evidencia conservados.
+- CI Área 3 #47439817460: 2.661/2.661 PASS. Integración Área 2→3 #47439817511: 1.235/1.235 Área 2, 2.661/2.661 Área 3 y 16/16 E2E.
+- Transversal #47439817538 en ejecución al corte; no declarar completa. La aceptación lingüística sigue 0/30 y 0/97.
+- Especificación: [lectura contextual por acontecimiento](docs/LECTURA_CONTEXTUAL_POR_ACONTECIMIENTO_0.1.0.md).

@@ -69,3 +69,12 @@ El resultado documental ahora incluye bloques conservadores delimitados por lín
 ## Corrección del fixture de prueba de bloques
 
 La primera suite del incremento estructural falló porque los textos de prueba contenían los caracteres literales barra invertida+n, no saltos de línea. La implementación de bloques no debe dividir esas secuencias, así que el resultado de un bloque era correcto para la entrada suministrada. Se corrigen los fixtures y sus expectativas para utilizar saltos reales, manteniendo el requisito de que solo una línea en blanco divide bloques. CI del commit correctivo pendiente.
+
+
+## Validación CI de la versión integrada — 4 de diciembre de 2026
+
+- Commit `11d52474fc9fca7277a5decbfaefaeca18b1f570`.
+- Área 3 workflow #47439817460: Type-check/build y 2.661/2.661 pruebas exitosas.
+- Área 2→3 workflow #47439817511: suites de Área 2 1.235/1.235, Área 3 2.661/2.661 y 16/16 pruebas reales productor/consumidor, todas sin fallos ni omisiones.
+- La integración transversal #47439817538 seguía en ejecución al registrar este documento; no se le atribuye éxito terminal.
+- Estos resultados validan contratos, evidencia, ejecución técnica y fixtures del proyecto; no prueban comprensión humana ni aceptación lingüística de 30 idiomas/97 variantes.

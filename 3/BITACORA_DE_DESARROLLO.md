@@ -2010,3 +2010,20 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Corrección: los fixtures y expectativas ahora usan escapes JavaScript de salto real (\\n) para materializar líneas nuevas al ejecutarse. La regla del analizador no se cambia.
 - Segunda prueba: el caso sin línea en blanco ya había pasado y permanece igual en intención; se ajusta su entrada para contener un único salto simple real.
 - Estado: commit correctivo; nueva CI pendiente.
+
+
+## 2026-12-04 — validación técnica de lectura contextual y bloques estructurales
+
+- **HEAD validado:** `11d52474fc9fca7277a5decbfaefaeca18b1f570`.
+- **Área 3 CI:** workflow [#47439817460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439817460) SUCCESS; TypeScript type-check, build y **2.661/2.661 pruebas PASS**, 0 fallos, 0 omitidas. Incluye regresión de 300 acontecimientos, bloques separados por línea en blanco/U+2029 y texto con saltos simples.
+- **Integración Área 2→3:** workflow [#47439817511](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439817511) SUCCESS. Área 2: **1.235/1.235 pruebas**; Área 3: **2.661/2.661**; integración real productor/consumidor: **16/16**. Todas con 0 fallos y 0 omitidas.
+- **Integración transversal 1→2→3:** workflow [#47439817538](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439817538) todavía `in_progress` en la última consulta. Ya completó con success las compilaciones independientes de Áreas 1, 2 y 3, auditoría de 30 paquetes lingüísticos propios, muestras base de 30 idiomas, ingesta de recursos originales locales y análisis de borradores sintéticos en 30 idiomas. La suite de Área 1 está success; la suite de Área 2 seguía `in_progress`. No declarar el workflow transversal terminado.
+- **Controles de política:** DATA-101, DATA-110, exportación/publicación DATA-149 y auditoría de solapamiento de corpus externo figuran `skipped`; no se descargó ni incorporó material externo. El intake privado propio, la auditoría de disponibilidad/integridad y la auditoría de calidad/duplicados de originales locales terminaron en success.
+- **Alcance de la entrega:** el motor genera expedientes contextuales por acontecimiento con evidencia UTF-16, cita/hablante candidato, referencias pronominales, coapariciones, relaciones temporales y fragmentos causales; además asigna bloque estructural candidato. La separación de orden textual/tiempo narrativo, coaparición/identidad y conector/causalidad permanece explícita.
+- **Aceptación lingüística:** sin cambios; COMPRENSIÓN-30 permanece en **0/30 idiomas base y 0/97 variantes aceptados lingüísticamente**. Las 2.661 pruebas, el análisis sintético de 30 códigos y las 16 integraciones no sustituyen documentos humanos originales, revisión nativa, doble anotación ni adjudicación.
+- **Próximos pasos priorizados:**
+  1. Consultar el resultado terminal de la integración transversal #47439817538; registrar su resultado y posibles fallos.
+  2. Conectar los DTOs semánticos revisados de Área 2 para anáforas/catáforas, discurso indirecto, participantes y papeles de predicado, preservando estados ambiguos.
+  3. Añadir contexto de escena y referencia interdocumental mediante IDs explícitos y revisión de identidad; no inferir uniones por nombre o cercanía.
+  4. Recibir originales propios con derechos/procedencia y revisores nativos por variante; ejecutar doble anotación y adjudicación.
+  5. Mantener 0/30 y 0/97 hasta superar todas las puertas gold.

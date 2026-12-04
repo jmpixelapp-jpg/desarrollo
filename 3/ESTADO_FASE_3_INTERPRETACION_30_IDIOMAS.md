@@ -1,3 +1,35 @@
+# Actualización integrada — validación contextual y bloques estructurales (4 de diciembre de 2026)
+
+## Desarrollo técnico en main
+
+- HEAD: `11d52474fc9fca7277a5decbfaefaeca18b1f570`.
+- `understandMultilingualDocument(snapshot)` expone `readingContext`: expedientes por acontecimiento con evidencia exacta, oración anterior/posterior, referencias pronominales, citas, hablantes candidatos, entidades coaparecidas, relaciones temporales y fragmentos causales.
+- Se añadieron índices por oración/acontecimiento para escalar documentos con 300 eventos en regresión sintética.
+- Se añadieron bloques estructurales delimitados por líneas en blanco o U+2029. Los saltos simples permanecen dentro del bloque. Cada expediente conserva `blockId` y evidencia del bloque; el estado es candidato, no párrafo/escena confirmado.
+- Contrato y límites: [lectura contextual por acontecimiento](docs/LECTURA_CONTEXTUAL_POR_ACONTECIMIENTO_0.1.0.md).
+
+## CI verificado
+
+- Área 3 [#47439817460](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439817460): SUCCESS; type-check/build y **2.661/2.661 pruebas**, 0 fallos, 0 omitidas.
+- Área 2→3 [#47439817511](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439817511): SUCCESS; Área 2 **1.235/1.235**, Área 3 **2.661/2.661**, integración E2E real **16/16**, sin fallos ni omisiones.
+- Transversal 1→2→3 [#47439817538](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47439817538): en ejecución en la última consulta. Builds y auditorías iniciales completados; pruebas de Área 2 en curso. No declarar success hasta conclusión terminal.
+
+## Política y aceptación
+
+- Adquisición/minería externa DATA-101/DATA-110, publicación de cola DATA-149 y auditoría de solapamiento externo: `skipped`, como exige la política vigente. No se incorporó corpus externo.
+- Intake privado de originales propios, auditoría de disponibilidad/integridad y de calidad/duplicados de recursos locales: success.
+- La aceptación lingüística permanece **0/30 idiomas y 0/97 variantes**. Los tests de código, muestras sintéticas y E2E no sustituyen corpus humano original, revisión nativa, anotación doble y adjudicación.
+
+## Próximos pasos priorizados
+
+1. Cerrar y documentar la integración transversal #47439817538 cuando termine.
+2. Conectar DTOs semánticos aprobados de Área 2 para anáforas/catáforas, discurso indirecto, participantes y papeles de predicado, conservando ambigüedad.
+3. Ampliar escena y continuidad interdocumental mediante referencias explícitas y consenso de identidad.
+4. Recibir originales propios con derechos/procedencia y revisores nativos por variante; ejecutar doble anotación y adjudicación.
+5. Mantener 0/30 y 0/97 hasta satisfacer las puertas gold.
+
+---
+
 ## Corrección del fixture estructural — 4 de diciembre de 2026
 
 - El workflow Área 3 del commit bb440583ee7396bc328f22d939ae7a26cd63f1db pasó Type-check y falló 1 de 2.661 pruebas.

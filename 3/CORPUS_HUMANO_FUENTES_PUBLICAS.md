@@ -72,9 +72,9 @@ Antes de convertir una obra en caso de evaluación:
 
 ## Fuentes para cerrar los tres idiomas ausentes
 
-- **Indonesio (id):** comenzar por [Wikisource Indonesia](https://id.wikisource.org/), verificando en cada obra el estado de dominio público tanto de la obra como de la edición. La política local distingue expresamente dominio público de licencias libres.
-- **Rumano (ro):** comenzar por [Wikisource rumano](https://ro.wikisource.org/) y el catálogo rumano de [Project Gutenberg](https://www.gutenberg.org/ebooks/). La política de Wikisource rumano indica como regla general vida del autor + 70 años; comprobar también el estado en el país de publicación y la edición.
-- **Danés (da):** comenzar por el catálogo danés de [Project Gutenberg](https://www.gutenberg.org/ebooks/) y Wikisource en danés. Project Gutenberg enumera danés entre sus idiomas con más de 50 libros; revisar el aviso legal de cada libro y las restricciones territoriales.
+- **Indonesio (id):** candidato localizado: [Hikayat Abdullah](https://id.wikisource.org/wiki/Hikayat_Abdullah), atribuido a Abdullah bin Abdul Kadir Munsyi y concluido a mediados de la década de 1840. La página visible requiere comprobar que el cuerpo descargable sea el texto primario íntegro y no una presentación editorial moderna; verificar además la etiqueta de derechos de la edición exacta. La [política de Wikisource Indonesia](https://id.wikisource.org/wiki/Bantuan:Domain_publik) distingue dominio público de licencia libre.
+- **Rumano (ro):** candidato localizado: [Amintiri din copilărie](https://ro.wikisource.org/wiki/Amintiri_din_copil%C4%83rie), de Ion Creangă (fallecido en 1889), en [Wikisource rumano](https://ro.wikisource.org/). La política local indica como regla general vida del autor + 70 años; revisar la edición/transcripción y los países de publicación antes de admitirla.
+- **Danés (da):** candidato localizado: [Et Juledigt](https://www.gutenberg.org/ebooks/60982), de H. C. Frederiksen (1840–1921). Project Gutenberg identifica el idioma como danés y declara dominio público en EE. UU.; la fecha de fallecimiento supera también el plazo ordinario de vida + 70 años. Aun así, revisar el aviso incluido en el archivo y la edición exacta.
 
 ## Limitaciones conocidas
 
@@ -88,4 +88,5 @@ Antes de convertir una obra en caso de evaluación:
 - Manifiesto externo consultado y analizado: 144 entradas / 66 locales.
 - Licencia externa consultada: CC0 1.0 para la colección, con excepciones de capas editoriales descritas en su documentación.
 - Fuentes de derechos consultadas: Project Gutenberg License/Terms, Standard Ebooks collections policy, Wikisource copyright policy y políticas locales de Wikisource para Indonesia y Rumania.
-- Este documento registra la fuente y el plan de admisión; no afirma que las 103 obras candidatas ya estén descargadas o aprobadas.
+- Se localizaron candidatos concretos para los tres idiomas ausentes (id/ro/da); siguen pendientes de comprobación de texto primario, edición y etiqueta legal.
+- Este documento registra fuentes y plan de admisión; no afirma que las 103 obras candidatas ya estén descargadas o aprobadas.

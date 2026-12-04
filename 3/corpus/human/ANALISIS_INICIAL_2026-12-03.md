@@ -1,7 +1,7 @@
 # Informe inicial de análisis del corpus humano público
 
 **Área:** 3 / COMPRENSIÓN-30  
-**Fecha de ejecución:** 2026-12-04  
+**Fecha de ejecución:** 2026-12-03 (hora local; el registro CI usa 2026-12-04 UTC)  
 **Motor:** `understandMultilingualDocument`  
 **Modo:** documentos completos, sin truncamiento  
 **Workflow:** [Área 3 CI 47260216316](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47260216316)  
@@ -72,6 +72,27 @@ Todos los 320 hallazgos son `invisible-format-character`:
 - En los 27 textos: 0 sustitutos UTF-16 sin pareja, 0 controles prohibidos, 0 controles bidireccionales y 0 caracteres de reemplazo U+FFFD.
 
 U+200C y U+200D son controles Unicode de unión. El estándar Unicode documenta que son necesarios en algunas ortografías y que retirarlos puede cambiar la forma o el significado del texto; por ello, estos 320 casos se clasifican como **revisión contextual**, no como corrupción confirmada. No eliminar, normalizar ni sustituir estos caracteres. Consultar [Unicode UTS #39](https://www.unicode.org/reports/tr39/tr39-33.html) y [Unicode, capítulo 9](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-9/).
+
+## Advertencias de edición y selección conservadas de la fuente
+
+El manifiesto conserva `sourceNote` y `selectionNote` por obra. Algunos casos que afectan la interpretación de métricas o la revisión manual:
+
+- **zh-Hans:** el archivo incluye los 81 capítulos con comentario Wang Bi y también aparato editorial, posfacios y glosas fonológicas; una parte importante del texto no es prosa narrativa principal.
+- **ko:** se incluye solo la primera parte de `한중록`; conserva ortografía antigua y jamo arcaicos. La fuente justifica su dominio público mediante la excepción de obra manuscrita/autor fallecido antes de 1855; revisar la edición exacta antes de redistribución.
+- **vi:** solo se incluye el tramo inicial, aproximadamente 500 de las 3.254 líneas poéticas.
+- **it:** el `Decameron` es una selección parcial; el prólogo y algunos pasajes aparecen en párrafos largos porque así se conserva la estructura de la transcripción fuente.
+- **fr:** el archivo agrupa tres relatos del volumen de Gutenberg, no únicamente el relato titular.
+- **tr:** la fuente es una transliteración en alfabeto latino de originales otomanos en escritura árabe; no es una edición en alfabeto otomano.
+- **no:** se conservan 181 espacios no separables de la transcripción fuente; pueden afectar tokenización.
+- **bn:** el ledger de calidad registra números de canción duplicados en algunas líneas bajo su encabezado; es una advertencia de formato editorial menor, no una corrección automática.
+- **ar:** el ledger documenta que dos bloques duplicados fueron eliminados en la fuente en 2026-07-25; una lectura sospechosa se conserva pendiente de cotejo con edición impresa.
+- **hi** y **ur:** la fuente declara dos emendaciones de lectura respecto de errores heredados de la transcripción; están descritas en sus `sourceNote`.
+- **el:** se conservó la acentuación politónica y se seleccionaron seis relatos, no toda la obra del autor.
+- **ja:** la política de conversión del corpus elimina ruby/furigana; no se debe interpretar la ausencia de esas lecturas auxiliares como error del motor.
+- **ta:** se retiró residuo de marcado HTML; la línea de notación se mantuvo.
+- **uk:** se conserva la ortografía yaryzhka de la primera edición de 1840.
+
+Estas advertencias no invalidan automáticamente las muestras. Sí impiden tratar las 27 obras como textos homogéneos o como referencia gold sin revisión de hablantes. La fuente canónica de estas advertencias es el [ledger de calidad upstream](https://github.com/tideswellgroup/multilingual-classics-markdown/blob/main/QUALITY.md), además de los campos por obra en `manifest.json`.
 
 ## Qué no ha demostrado este análisis
 

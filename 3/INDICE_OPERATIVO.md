@@ -96,3 +96,5 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - `src/narrative-dialogue-speaker-candidates.ts` asigna menciones de personajes a spans de oración con índice ordenado y búsqueda binaria, y rechaza segmentos solapados. Mantiene los candidatos de hablante sin confirmar.
 - Regresiones: 500 turnos y solapamiento adversarial; contrato y límites en `docs/ASIGNACION_CONTEXTUAL_DIALOGO_ESCALA.md`. CI pendiente hasta completar el workflow asociado.
+
+- CI Área 3 [#47295535156](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47295535156): type-check/build success y **2.605/2.605 pruebas**; incluye las regresiones de 500 turnos y solapamientos.

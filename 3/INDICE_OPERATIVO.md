@@ -1,3 +1,7 @@
+## Coherencia global — optimización de componentes (2026-12-04)
+
+- `src/narrative-global-coherence-audit.ts` asigna vínculos validados a componentes conectados en una sola pasada, evitando volver a escanear toda la lista de vínculos por cada componente. Regresión con 1.500 componentes; Área 3 CI #47290585946 `success`.
+
 ## Auditoría de continuidad — 2026-12-04
 
 - [Auditoría técnica y de permisos](docs/AUDITORIA_CONTINUIDAD_TECNICA_Y_PERMISOS_2026-12-04.md): verifica la política de referencia-only, los hard stops de Área 1/2, los workflows históricos deshabilitados y los contadores de aceptación pendientes. No declara nuevas pruebas de CI.

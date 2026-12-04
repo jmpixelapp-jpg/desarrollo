@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.15
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.16
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
@@ -600,3 +600,8 @@ Exportaciones: `processLanguageDocumentBatch`, `LANGUAGE_DOCUMENT_RUNTIME_BATCH_
 ## RUNTIME-30 0.6.15 — clasificación ortográfica y de puntuación Unicode 18.0.0
 
 Se fijan a UCD 18.0.0 las categorías Unicode que utiliza el segmentador y el extractor de indicios: Letter/Mark, Number, Punctuation, Symbol, Currency Symbol, Pe/Pf y White_Space. Las marcas, números, puntuación, símbolos y divisas se resuelven desde rangos propios; White_Space procede de `PropList.txt`. La extracción de palabras candidatas usa el mismo clasificador y conserva los rangos literales del original. El comportamiento ya no depende de la versión Unicode del host para estas categorías.
+
+
+## RUNTIME-30 0.6.16 — controles bidi versionados con Unicode 18.0.0
+
+El perfil estructural bidi consulta la propiedad `Bidi_Control` desde la tabla propia UCD 18.0.0 (12 puntos de código en 4 rangos), no desde propiedades Unicode del host. Se mantienen la auditoría estructural de embeddings/overrides/isolates, los offsets UTF-16 y la limitación explícita: no implementa UAX #9 ni reordenamiento visual.

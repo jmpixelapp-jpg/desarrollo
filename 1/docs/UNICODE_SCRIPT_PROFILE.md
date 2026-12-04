@@ -166,3 +166,10 @@ CI: [Área 1 #47207828215](https://github.com/jmpixelapp-jpg/desarrollo/actions/
 
 
 CI de la ampliación 0.2.1 y API pública 0.6.4: [Área 1 #47208706712](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47208706712) y [Cross-area #47208706693](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47208706693), revisión `68e359c0f7c31654a8812d828943b81b0a71f05e`, ambas en **success**. Área 1 2.120/2.120, Área 2 1.172/1.172, Área 3 2.499/2.499 e integración real 23/23, cero fallos.
+
+
+### Propiedad Bidi_Control fijada a UCD Unicode 18.0.0 — motor 0.2.3
+
+La auditoría ya no consulta `\\p{Bidi_Control}` del motor JavaScript. Usa cuatro rangos propios generados desde `PropList.txt` versionado: U+061C, U+200E–U+200F, U+202A–U+202E y U+2066–U+2069 (**12 code points**). La función `isUnicodeBidiControlCodePoint` y la auditoría estructural comparten esa tabla exacta. Los offsets absolutos UTF-16 y los contadores de embedding/isolate se conservan.
+
+Esta fijación asegura la misma identificación de controles en Node, navegador, WebView y Electron; no añade UAX #9, niveles bidi ni reordenamiento visual.

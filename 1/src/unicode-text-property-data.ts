@@ -1076,3 +1076,11 @@ export const UNICODE_WHITE_SPACE_CODE_POINT_RANGES: readonly (readonly [number, 
   Object.freeze([0x205F, 0x205F] as const),
   Object.freeze([0x3000, 0x3000] as const)
 ]);
+
+export const UNICODE_BIDI_CONTROL_CODE_POINT_COUNT = 12 as const;
+export const UNICODE_BIDI_CONTROL_CODE_POINT_RANGES: readonly (readonly [number, number])[] = Object.freeze([
+  Object.freeze([0x61C, 0x61C] as const),
+  Object.freeze([0x200E, 0x200F] as const),
+  Object.freeze([0x202A, 0x202E] as const),
+  Object.freeze([0x2066, 0x2069] as const)
+]);

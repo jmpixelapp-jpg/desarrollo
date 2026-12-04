@@ -1,7 +1,13 @@
 # Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 09:12 UTC (06:12 BRT)
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
-**Runtime documental:** `0.6.15` · **Segmentador:** `0.4.11` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
+**Runtime documental:** `0.6.16` · **Segmentador:** `0.4.11` · **Análisis de puntuación:** schema `1.1.0` / política `0.2.8` · **UD profile schema:** `1.1.0`.
+
+## RUNTIME-30 0.6.16 — auditoría bidi con propiedad UCD 18.0.0 (2026-12-04)
+
+- Se elimina la expresión `\\p{Bidi_Control}` del host y se usa la propiedad versionada en `PropList.txt`: **12 code points en 4 rangos** (U+061C, U+200E–U+200F, U+202A–U+202E, U+2066–U+2069).
+- `unicode-text-properties.ts` expone `isUnicodeBidiControlCodePoint`; el perfil por bloque consulta la tabla antes de contabilizar los controles explícitos. Se conservan el análisis structural-only, offsets UTF-16 y la limitación no-UAX #9/no-rendering.
+- Generador y pruebas comparan la propiedad completa contra el PropList versionado, y cubren los 12 controles y controles cercanos que no pertenecen al conjunto. **CI 0.6.16 pendiente.**
 
 ## RUNTIME-30 0.6.15 — propiedades ortográficas propias, Unicode 18.0.0 (2026-12-04)
 

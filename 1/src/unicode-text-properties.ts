@@ -2,7 +2,7 @@ import {
   UNICODE_MARK_CODE_POINT_RANGES,UNICODE_NUMBER_CODE_POINT_RANGES,
   UNICODE_PUNCTUATION_CODE_POINT_RANGES,UNICODE_SYMBOL_CODE_POINT_RANGES,
   UNICODE_CURRENCY_SYMBOL_CODE_POINT_RANGES,UNICODE_CLOSING_PUNCTUATION_CODE_POINT_RANGES,
-  UNICODE_WHITE_SPACE_CODE_POINT_RANGES,UNICODE_TEXT_PROPERTY_DATA_VERSION
+  UNICODE_WHITE_SPACE_CODE_POINT_RANGES,UNICODE_BIDI_CONTROL_CODE_POINT_RANGES,UNICODE_TEXT_PROPERTY_DATA_VERSION
 } from "./unicode-text-property-data.js";
 import { isUnicodeLetterCodePoint } from "./unicode-script-properties.js";
 import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
@@ -42,3 +42,5 @@ export function isUnicodeSymbolSequence(s:string):boolean{return everyScalar(s,i
 export function isUnicodeCurrencySymbolSequence(s:string):boolean{return everyScalar(s,isUnicodeCurrencySymbolCodePoint);}
 export function containsUnicodeMark(s:string):boolean{if(typeof s!=="string")return false;for(const c of s){const p=c.codePointAt(0);if(p!==undefined&&isUnicodeMarkCodePoint(p))return true;}return false;}
 export function stripUnicodeMarks(s:string):string{const decomposed=normalizeUnicodeCanonical(s,"NFD");let out="";for(const c of decomposed){const p=c.codePointAt(0);if(p===undefined||!isUnicodeMarkCodePoint(p))out+=c;}return out;}
+
+export function isUnicodeBidiControlCodePoint(p:number):boolean{return contains(UNICODE_BIDI_CONTROL_CODE_POINT_RANGES,p);}

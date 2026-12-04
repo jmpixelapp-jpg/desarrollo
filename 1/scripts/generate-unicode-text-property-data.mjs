@@ -20,18 +20,19 @@ function parseUnicode(source){
  }
  if(first)throw new Error("First sin Last");return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,mergeRanges(v)]));
 }
-function parseWhiteSpace(source){
+function parsePropListProperty(source, propertyName){
  if(!source.startsWith("# PropList-18.0.0.txt"))throw new Error("PropList Unicode version mismatch");
- const ranges=[];for(const [i,line] of source.split(/\r?\n/u).entries()){const body=line.split("#",1)[0].trim();if(!body)continue;const f=body.split(";").map(x=>x.trim());if(f.length<2)throw new Error("PropList row "+(i+1));if(f[1]!=="White_Space")continue;const [x,y=x]=f[0].split("..");ranges.push([parseInt(x,16),parseInt(y,16)]);}return mergeRanges(ranges);
+ const ranges=[];for(const [i,line] of source.split(/\r?\n/u).entries()){const body=line.split("#",1)[0].trim();if(!body)continue;const f=body.split(";").map(x=>x.trim());if(f.length<2)throw new Error("PropList row "+(i+1));if(f[1]!==propertyName)continue;const [x,y=x]=f[0].split("..");ranges.push([parseInt(x,16),parseInt(y,16)]);}return mergeRanges(ranges);
 }
 export function buildUnicodeTextPropertyDataModule({unicodeData,propList}){
- const p=parseUnicode(unicodeData),w=parseWhiteSpace(propList);
+ const p=parseUnicode(unicodeData),w=parsePropListProperty(propList,"White_Space"),bidi=parsePropListProperty(propList,"Bidi_Control");
  const expected={mark:[2580,333],number:[2247,148],punctuation:[860,200],symbol:[8760,245],currency:[67,21],closing:[88,87]};
  for(const [key,[points,rangeCount]] of Object.entries(expected)){const rs=p[key];if(rs.length!==rangeCount||rs.reduce((n,[a,b])=>n+b-a+1,0)!==points)throw new Error("Unicode category count mismatch: "+key);}
  if(w.length!==10||w.reduce((n,[a,b])=>n+b-a+1,0)!==25)throw new Error("White_Space count mismatch");
+ if(bidi.length!==4||bidi.reduce((n,[a,b])=>n+b-a+1,0)!==12)throw new Error("Bidi_Control count mismatch");
  const rows=rs=>rs.map(([a,b])=>"  Object.freeze([0x"+a.toString(16).toUpperCase()+", 0x"+b.toString(16).toUpperCase()+"] as const)").join(",\n");
  return [
-  "/**"," * Generated Unicode 18.0.0 General_Category and White_Space ranges.",
+  "/**"," * Generated Unicode 18.0.0 General_Category, White_Space and Bidi_Control ranges.",
   " * Sources: UnicodeData.txt and PropList.txt under data/reference/ucd/18.0.0.",
   " * Generator: scripts/generate-unicode-text-property-data.mjs."," */",
   'export const UNICODE_TEXT_PROPERTY_DATA_VERSION = "18.0.0" as const;',"",
@@ -48,7 +49,9 @@ export function buildUnicodeTextPropertyDataModule({unicodeData,propList}){
   "export const UNICODE_CLOSING_PUNCTUATION_CODE_POINT_COUNT = 88 as const;",
   "export const UNICODE_CLOSING_PUNCTUATION_CODE_POINT_RANGES: readonly (readonly [number, number])[] = Object.freeze([",rows(p.closing),"]);","",
   "export const UNICODE_WHITE_SPACE_CODE_POINT_COUNT = 25 as const;",
-  "export const UNICODE_WHITE_SPACE_CODE_POINT_RANGES: readonly (readonly [number, number])[] = Object.freeze([",rows(w),"]);",""
+  "export const UNICODE_WHITE_SPACE_CODE_POINT_RANGES: readonly (readonly [number, number])[] = Object.freeze([",rows(w),"]);","",
+  "export const UNICODE_BIDI_CONTROL_CODE_POINT_COUNT = 12 as const;",
+  "export const UNICODE_BIDI_CONTROL_CODE_POINT_RANGES: readonly (readonly [number, number])[] = Object.freeze([",rows(bidi),"]);",""
  ].join("\n");
 }
 async function main(){

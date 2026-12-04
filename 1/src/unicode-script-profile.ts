@@ -6,6 +6,7 @@
  * All source offsets are absolute UTF-16 offsets in the canonical document.
  */
 import { getUnicodeScriptForCodePoint, isUnicodeLetterCodePoint } from "./unicode-script-properties.js";
+import { isUnicodeBidiControlCodePoint } from "./unicode-text-properties.js";
 import type { UnicodeSupportedScriptCode } from "./unicode-script-profile-data.js";
 
 export const MAX_SCRIPT_PROFILE_TEXT_UNITS = 1024 * 1024;
@@ -84,7 +85,7 @@ export interface ScriptProfileInput {
 
 export interface ScriptProfileComplete {
   readonly contractVersion: "1.0.0";
-  readonly engineVersion: "0.2.2";
+  readonly engineVersion: "0.2.3";
   readonly operation: "profile-unicode-script-and-direction";
   readonly status: "complete";
   readonly source: {
@@ -123,7 +124,7 @@ export interface ScriptProfileComplete {
 
 export interface ScriptProfileFailure {
   readonly contractVersion: "1.0.0";
-  readonly engineVersion: "0.2.2";
+  readonly engineVersion: "0.2.3";
   readonly operation: "profile-unicode-script-and-direction";
   readonly status: "rejected" | "unavailable";
   readonly source: null;
@@ -158,7 +159,6 @@ const SCRIPT_RULES: readonly ScriptRule[] = Object.freeze([
 ]);
 const SCRIPT_RULE_BY_CODE: ReadonlyMap<string, ScriptRule> =
   new Map(SCRIPT_RULES.map(rule => [rule.code, rule]));
-const BIDI_CONTROL = /\p{Bidi_Control}/u;
 const safeInteger = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value);
 const validId = (value: unknown, maxUnits = 512): value is string =>
@@ -174,7 +174,7 @@ function failure(
 ): ScriptProfileFailure {
   return {
     contractVersion: "1.0.0",
-    engineVersion: "0.2.2",
+    engineVersion: "0.2.3",
     operation: "profile-unicode-script-and-direction",
     status,
     source: null,
@@ -239,6 +239,11 @@ function auditBidiControls(text: string, absoluteStartUtf16: number): UnicodeBid
     const codePoint = character.codePointAt(0);
     const startUtf16 = absoluteStartUtf16 + offsetUtf16;
     const endUtf16 = startUtf16 + character.length;
+
+    if (codePoint === undefined || !isUnicodeBidiControlCodePoint(codePoint)) {
+      offsetUtf16 += character.length;
+      continue;
+    }
 
     if (codePoint === 0x061c || codePoint === 0x200e || codePoint === 0x200f) {
       controlCount++;
@@ -424,7 +429,7 @@ export function profileUnicodeScriptAndDirection(input: unknown): UnicodeScriptP
 
   return Object.freeze({
     contractVersion: "1.0.0",
-    engineVersion: "0.2.2",
+    engineVersion: "0.2.3",
     operation: "profile-unicode-script-and-direction",
     status: "complete",
     source: Object.freeze({

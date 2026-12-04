@@ -1045,7 +1045,7 @@ export {
 
 
 export {
- UNICODE_TEXT_PROPERTIES_VERSION,isUnicodeMarkCodePoint,isUnicodeNumberCodePoint,
+ UNICODE_TEXT_PROPERTIES_VERSION,isUnicodeBidiControlCodePoint,isUnicodeMarkCodePoint,isUnicodeNumberCodePoint,
  isUnicodePunctuationCodePoint,isUnicodeSymbolCodePoint,isUnicodeCurrencySymbolCodePoint,
  isUnicodeClosingPunctuationCodePoint,isUnicodeWhiteSpaceCodePoint,isUnicodeLetterMarkCodePoint,
  isUnicodeLetterMarkNumberCodePoint,isUnicodeLetterMarkSequence,isUnicodeLetterMarkCluster,

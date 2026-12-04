@@ -288,3 +288,22 @@ test('conserva el anidamiento de isolates y embeddings al cerrar con PDI', () =>
   assert.equal(audit.unclosedIsolateCount, 0);
   assert.deepEqual(audit.issues, []);
 });
+
+
+test("Bidi_Control de Unicode 18 se cuenta y audita sin depender del regex del host",()=>{
+ const controls=String.fromCodePoint(
+  0x061c,0x200e,0x200f,0x202a,0x202b,0x202c,0x202d,0x202e,0x2066,0x2067,0x2068,0x2069
+ );
+ const result=run("A"+controls+"B");
+ const audit=result.direction.controlAudit;
+ assert.equal(audit.controlCount,12);
+ assert.equal(audit.directionalMarkCount,3);
+ assert.equal(audit.overrideControlCount,2);
+ assert.equal(audit.matchedPairCount,2);
+ assert.equal(audit.unmatchedPdfCount,0);
+ assert.equal(audit.unmatchedPdiCount,1);
+ assert.equal(audit.unclosedEmbeddingCount,2);
+ assert.equal(audit.unclosedIsolateCount,1);
+ assert.equal(audit.balanced,false);
+ assert.equal(audit.issueCount,3);
+});

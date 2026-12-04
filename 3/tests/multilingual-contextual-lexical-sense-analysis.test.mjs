@@ -35,16 +35,20 @@ function assertEvidence(text, evidence, name) {
 }
 
 function hasExactSurface(text, surface, language) {
-  if (["zh", "ja", "th"].includes(language)) {
-    return text.normalize("NFC").includes(surface.normalize("NFC"));
+  const normalizedText = text.normalize("NFC").toLocaleLowerCase("und");
+  const normalizedSurface = surface.normalize("NFC").toLocaleLowerCase("und");
+  if (["zh", "ja", "th"].includes(language)) return normalizedText.includes(normalizedSurface);
+  let cursor = 0;
+  while (cursor <= normalizedText.length - normalizedSurface.length) {
+    const at = normalizedText.indexOf(normalizedSurface, cursor);
+    if (at < 0) return false;
+    const before = Array.from(normalizedText.slice(0, at)).at(-1);
+    const after = Array.from(normalizedText.slice(at + normalizedSurface.length))[0];
+    const isWord = value => value !== undefined && /[\\p{L}\\p{M}\\p{N}]/u.test(value);
+    if (!isWord(before) && !isWord(after)) return true;
+    cursor = at + normalizedSurface.length;
   }
-  const escaped = surface.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\function assertEvidence(text, evidence, name) {
-  assert.equal(text.slice(evidence.start, evidence.end), evidence.excerpt, name);
-}
-");
-  const pattern = new RegExp("(^|[^\\\\p{L}\\\\p{M}\\\\p{N}])" + escaped +
-    "(?=$|[^\\\\p{L}\\\\p{M}\\\\p{N}])", "iu");
-  return pattern.test(text);
+  return false;
 }
 
 test("the contextual lexicon contains 180 project-authored drafts, six in each of the 30 languages", async () => {

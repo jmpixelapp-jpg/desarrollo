@@ -15,7 +15,7 @@ Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../A
 ## Coherencia global narrativa — actualización 2026-12-04
 
 - `src/narrative-global-coherence-audit.ts` versión 0.2.0: detecta ciclos en relaciones explícitas `depends-on` con estado `supported`.
-- El recorrido es iterativo y lineal respecto del grafo; conserva IDs/evidencia literal, excluye enlaces ambiguos y separa ramas acíclicas.
+- El recorrido y la asignación de aristas son iterativos y `O(V + E)`; la ordenación final de la salida conserva IDs estables. Conserva evidencia literal, excluye enlaces ambiguos y separa ramas acíclicas.
 - Un ciclo es un candidato para revisión, no una afirmación automática de incoherencia ni de causalidad. No se infieren vínculos desde el texto.
 - CI: [Área 3 #47281861068](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47281861068) y [transversal #47281861041](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47281861041), ambos `success`; 2.587/2.587 pruebas de Área 3 y 23/23 contratos/integración transversal.
 - La aceptación gold sigue en 0/30 idiomas y 0/97 variantes.

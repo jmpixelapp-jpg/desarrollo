@@ -24,6 +24,6 @@ Comprensión lingüística y literaria de los datos adquiridos. La extracción d
 
 ## Coherencia narrativa — ciclos en dependencias explícitas
 
-El auditor global de coherencia detecta ahora componentes cíclicos en vínculos explícitos `depends-on` con estado `supported`. Emite un candidato `dependency-cycle` por componente fuertemente conexo, conserva los IDs y la evidencia literal de los vínculos, y excluye los enlaces ambiguos. El recorrido es iterativo y respeta los límites de observaciones y vínculos, incluso en grafos largos.
+El auditor global de coherencia detecta ahora componentes cíclicos en vínculos explícitos `depends-on` con estado `supported`. Emite un candidato `dependency-cycle` por componente fuertemente conexo, conserva los IDs y la evidencia literal de los vínculos, y excluye los enlaces ambiguos. El recorrido es iterativo y respeta los límites de observaciones y vínculos, incluso en grafos largos. El recorrido y la agrupación de aristas usan `O(V + E)`; la ordenación final de IDs/señales añade el coste de presentación estable.
 
 Un ciclo en las anotaciones requiere revisión editorial: no demuestra por sí solo que la historia sea incoherente ni que exista una relación causal. El auditor consolida relaciones explícitas; no infiere dependencias directamente del texto.

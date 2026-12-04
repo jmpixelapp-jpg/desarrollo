@@ -257,7 +257,7 @@ function findDependencyCycleSignals(
   dependencyLinks: readonly NarrativeGlobalCoherenceLinkInput[],
   observations: ReadonlyMap<string, NarrativeGlobalCoherenceObservationInput>
 ): NarrativeGlobalCoherenceSignal[] {
-  const vertices = [...new Set([...outgoing.keys(), ...incoming.keys()])].sort();
+  const vertices = [...new Set([...outgoing.keys(), ...incoming.keys()])];
   const visited = new Set<string>();
   const finishingOrder: string[] = [];
 
@@ -265,7 +265,7 @@ function findDependencyCycleSignals(
     if (visited.has(start)) continue;
     visited.add(start);
     const stack: { node: string; neighbours: string[]; nextIndex: number }[] = [
-      { node: start, neighbours: [...(outgoing.get(start) ?? [])].sort(), nextIndex: 0 }
+      { node: start, neighbours: [...(outgoing.get(start) ?? [])], nextIndex: 0 }
     ];
     while (stack.length > 0) {
       const frame = stack[stack.length - 1]!;
@@ -275,7 +275,7 @@ function findDependencyCycleSignals(
         visited.add(next);
         stack.push({
           node: next,
-          neighbours: [...(outgoing.get(next) ?? [])].sort(),
+          neighbours: [...(outgoing.get(next) ?? [])],
           nextIndex: 0
         });
       } else {
@@ -297,7 +297,7 @@ function findDependencyCycleSignals(
     while (stack.length > 0) {
       const current = stack.pop()!;
       component.push(current);
-      const neighbours = [...(incoming.get(current) ?? [])].sort().reverse();
+      const neighbours = [...(incoming.get(current) ?? [])].reverse();
       for (const next of neighbours) {
         if (assigned.has(next)) continue;
         assigned.add(next);

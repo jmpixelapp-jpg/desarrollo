@@ -1,7 +1,7 @@
 ## 2026-12-04 — coherencia global: ciclos en dependencias narrativas explícitas
 
 - `NARRATIVE_GLOBAL_COHERENCE_AUDIT_VERSION = 0.2.0` añade la señal `dependency-cycle` para componentes fuertemente conexos formados únicamente por vínculos `depends-on` con estado `supported`.
-- El detector usa Kosaraju iterativo, sin recursión, con coste lineal en nodos y vínculos (`O(V + E)`). Emite un candidato por componente cíclico, conserva IDs y evidencia literal de los vínculos que forman el ciclo y excluye entradas ambiguas.
+- El detector usa Kosaraju iterativo, sin recursión; el recorrido y la asignación de aristas cuestan `O(V + E)`. La ordenación final de IDs/señales añade el coste habitual de presentación ordenada. Emite un candidato por componente cíclico, conserva IDs y evidencia literal de los vínculos que forman el ciclo y excluye entradas ambiguas.
 - Se añadió una prueba para un ciclo de 1.200 observaciones, otra para ramas acíclicas conectadas y regresiones para enlaces ambiguos/cadenas acíclicas. La evidencia del candidato incluye los vínculos, no copia la evidencia completa de cada observación.
 - **Límite de interpretación:** un ciclo solo en anotaciones `depends-on` requiere revisión editorial; no demuestra un error narrativo ni causalidad. El módulo no vuelve a analizar el manuscrito, no infiere relaciones y no modifica el texto.
 

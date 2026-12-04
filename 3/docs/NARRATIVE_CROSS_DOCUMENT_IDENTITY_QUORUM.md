@@ -60,3 +60,7 @@ npm test --prefix 3
 
 El éxito de estas pruebas demuestra el contrato técnico; no sustituye la autenticación de revisores ni una decisión editorial real.
 \n\n## Orden determinista\n\nLos identificadores de pares, revisores y decisiones se ordenan por comparación ordinal UTF-16, no por colación dependiente del locale del host. El mismo conjunto de decisiones produce el mismo orden en Windows, macOS y Linux. La prueba invierte el orden de entrada e incluye IDs con mayúsculas y acentos.\n
+
+## Inmutabilidad del resultado
+
+El auditor copia y congela las evidencias textuales y también las colecciones de decisiones del consenso. Las mutaciones posteriores del objeto de entrada no reescriben el informe, y los consumidores no pueden insertar, quitar o alterar decisiones mediante mutación ordinaria. Esta garantía protege la integridad de la instantánea en memoria; no autentica revisores ni valida la calidad editorial de sus decisiones.

@@ -43,13 +43,14 @@ function sha256(value) { return createHash("sha256").update(value, "utf8").diges
 function isHttps(value) {
   try { return new URL(value).protocol === "https:"; } catch { return false; }
 }
-function normalizeTranscriptionLicense(value) {
+export function normalizeTranscriptionLicense(value) {
   if (!isRecord(value) || typeof value.url !== "string" || typeof value.title !== "string") return null;
   let url;
   try { url = new URL(value.url, "https://creativecommons.org"); } catch { return null; }
   if (url.protocol !== "https:" || url.hostname !== "creativecommons.org") return null;
-  const id = ALLOWED_TRANSCRIPTION_LICENSES.get(url.pathname.replace(/\\/+$/u, ""));
-  return id ? { id, url: url.origin + url.pathname, title: value.title } : null;
+  const canonicalPath = url.pathname.replace(/\/+$/u, "");
+  const id = ALLOWED_TRANSCRIPTION_LICENSES.get(canonicalPath);
+  return id ? { id, url: url.origin + canonicalPath, title: value.title } : null;
 }
 function validateCandidate(item, catalog, index) {
   if (!isRecord(item)) fail("candidate " + index + " is not an object.");

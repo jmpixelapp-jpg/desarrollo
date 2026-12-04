@@ -13,7 +13,7 @@ test("los candidatos de fuentes externas permanecen separados de los corpus apro
   assert.equal(registry.schemaVersion, "external-corpus-candidate-review/1.0.0");
   assert.equal(registry.purpose, "training-only");
   assert.equal(registry.status, "candidate-metadata-only-no-acquisition");
-  assert.equal(registry.candidates.length, 15);
+  assert.equal(registry.candidates.length, 19);
 
   const ids = registry.candidates.map((candidate) => candidate.candidateId);
   assert.equal(new Set(ids).size, ids.length);
@@ -131,3 +131,42 @@ test("HPLT v3 amplía los idiomas sin paquete Common Voice exacto y mantiene var
   assert.match(byId.get("hplt-v3-zh-hans").matchType, /script-mapping/u);
   assert.match(byId.get("hplt-v3-zh-hant").matchType, /script-mapping/u);
 });
+
+test("registra alternativas adicionales Tamil/Urdu sin aprobarlas por la licencia del contenedor", async () => {
+  const { candidates } = await loadCandidates();
+  const byId = new Map(candidates.map(candidate => [candidate.candidateId, candidate]));
+
+  for (const [id, language, locale, size, digest] of [
+    ["indiccorp-v2-ta", "ta", "tam_Taml", 11800000000, "1097ca76c20bcf76403176f56240a962c7f4165f81c3b7dd71985b1f6e89d0fa"],
+    ["indiccorp-v2-ur", "ur", "urd_Arab", 5590000000, "d284688d372412f1bb0a918af192d395a436bd57e6b0b2a5de16c66ceedc2389"]
+  ]) {
+    const candidate = byId.get(id);
+    assert.ok(candidate, id);
+    assert.equal(candidate.projectLanguageBase, language);
+    assert.equal(candidate.sourceLocale, locale);
+    assert.equal(candidate.fileBytes, size);
+    assert.equal(candidate.fileSha256, digest);
+    assert.match(candidate.packageLicense, /CC0-1\.0/u);
+    assert.match(candidate.underlyingTextRights, /not yet established per source document/iu);
+    assert.match(candidate.status, /^blocked-/u);
+  }
+
+  const tamil = byId.get("mozhi-ai-tamil-corpus");
+  assert.equal(tamil.packageLicense, "CC-BY-SA-4.0 aggregate; per-row license field reported");
+  assert.equal(tamil.documents, "8,682");
+  assert.equal(tamil.approximateRows, "547K");
+  assert.equal(tamil.sourceLicenseDistribution["CC-0"], "8,155 documents");
+  assert.equal(tamil.sourceLicenseDistribution["CC-BY-SA-4.0"], "488 documents");
+  assert.equal(tamil.sourceLicenseDistribution["public-domain"], "39 documents");
+  assert.ok(tamil.sourceFields.includes("url"));
+  assert.match(tamil.status, /^blocked-/u);
+
+  const urdu = byId.get("alif-urdu-preview");
+  assert.equal(urdu.rows, 5000);
+  assert.equal(urdu.packageLicense, "CC-BY-SA-4.0");
+  assert.deepEqual(urdu.fields, ["Data", "Category", "Source"]);
+  assert.ok(urdu.contentSources.includes("Common Crawl"));
+  assert.match(urdu.underlyingTextRights, /does not establish a complete per-row/iu);
+  assert.match(urdu.status, /^blocked-/u);
+});
+

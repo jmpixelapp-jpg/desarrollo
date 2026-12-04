@@ -302,7 +302,8 @@ export async function main(argv = process.argv.slice(2)) {
   if (args.help) {
     process.stdout.write(
       "DATA-149 — exporta la cola de recepción humana real desde el workspace privado.\n" +
-      "npm --prefix 2 run report:human-acquisition-queue -- --project-id ID [--workspace PATH] [--format json|csv] [--output PATH]\n" +
+      "npm --prefix 2 run report:human-acquisition-queue -- --project-id ID [--workspace PATH] [--format json|csv|tag-csv] [--output PATH]\n" +
+      "tag-csv produce una fila agregada por cada uno de los 97 tags exactos.\n" +
       "La cola no incluye manuscritos, IDs, hashes, autores ni revisores. No crea contenido ni abre gates.\n"
     );
     return 0;

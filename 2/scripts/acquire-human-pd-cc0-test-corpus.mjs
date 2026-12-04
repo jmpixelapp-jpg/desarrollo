@@ -77,10 +77,13 @@ export function wikisourceHtmlToText(html) {
   return text;
 }
 
-export function getCc0EvidenceDiagnostics(evidenceText, requiredPhrases) {
+export function getCc0EvidenceDiagnostics(evidenceText, requiredPhrases, evidenceHtml = "", requiredLinks = []) {
   if (typeof evidenceText !== "string" || !Array.isArray(requiredPhrases) ||
-      requiredPhrases.length < 3 || requiredPhrases.some(item =>
-        typeof item !== "string" || !item.trim())) {
+      !Array.isArray(requiredLinks) || requiredPhrases.some(item =>
+        typeof item !== "string" || !item.trim()) ||
+      requiredLinks.some(item => typeof item !== "string" || !item.trim()) ||
+      requiredPhrases.length + requiredLinks.length < 3 ||
+      typeof evidenceHtml !== "string") {
     throw new TypeError("La evidencia CC0 no cumple el contrato.");
   }
   const normalized = evidenceText
@@ -95,17 +98,32 @@ export function getCc0EvidenceDiagnostics(evidenceText, requiredPhrases) {
         .replace(/\s+/gu, " ").toLocaleLowerCase("en")
     )
   }));
+  const htmlForLinkCheck = evidenceHtml
+    .replace(/&amp;/giu, "&")
+    .replace(/&#x2f;/giu, "/")
+    .replace(/&#47;/gu, "/")
+    .toLocaleLowerCase("en");
+  const linkPresence = requiredLinks.map(url => ({
+    url,
+    present: htmlForLinkCheck.includes(url.toLocaleLowerCase("en"))
+  }));
   return Object.freeze({
     evidenceTextCodePoints: Array.from(evidenceText).length,
     phrasePresence: Object.freeze(phrasePresence),
-    allRequiredPhrasesPresent: phrasePresence.every(item => item.present)
+    linkPresence: Object.freeze(linkPresence),
+    allRequiredPhrasesPresent: phrasePresence.every(item => item.present),
+    allRequiredLinksPresent: linkPresence.every(item => item.present),
+    allRequiredEvidencePresent:
+      phrasePresence.every(item => item.present) && linkPresence.every(item => item.present)
   });
 }
 
-export function assertExplicitCc0Evidence(evidenceText, requiredPhrases) {
-  const diagnostics = getCc0EvidenceDiagnostics(evidenceText, requiredPhrases);
-  if (!diagnostics.allRequiredPhrasesPresent) {
-    const missing = diagnostics.phrasePresence.filter(item => !item.present).map(item => item.phrase);
+export function assertExplicitCc0Evidence(evidenceText, requiredPhrases, evidenceHtml = "", requiredLinks = []) {
+  const diagnostics = getCc0EvidenceDiagnostics(evidenceText, requiredPhrases, evidenceHtml, requiredLinks);
+  if (!diagnostics.allRequiredEvidencePresent) {
+    const missingPhrases = diagnostics.phrasePresence.filter(item => !item.present).map(item => item.phrase);
+    const missingLinks = diagnostics.linkPresence.filter(item => !item.present).map(item => item.url);
+    const missing = [...missingPhrases, ...missingLinks];
     throw new Error("La evidencia CC0 está incompleta; faltan: " + missing.join(" | ") +
       "; caracteres de evidencia: " + diagnostics.evidenceTextCodePoints + ".");
   }
@@ -202,7 +220,9 @@ function validateSourceRecord(record) {
   if (!record || typeof record !== "object" || Array.isArray(record) ||
       typeof record.sampleId !== "string" || !record.sampleId.trim() ||
       record.license !== "CC0-1.0" ||
-      record.evidence?.requiredPhrases?.length < 3 ||
+      !Array.isArray(record.evidence?.requiredPhrases) ||
+      !Array.isArray(record.evidence?.requiredLinks) ||
+      record.evidence.requiredPhrases.length + record.evidence.requiredLinks.length < 3 ||
       typeof record.parentPageTitle !== "string" ||
       typeof record.contentPageTitle !== "string" ||
       typeof record.baseLanguage !== "string" ||
@@ -265,7 +285,12 @@ export async function acquireHumanPdCc0TestSample({
   const renderedLicenseText = wikisourceHtmlToText(renderedParent.html);
   const parsedLicenseText = wikisourceHtmlToText(parent.html);
   const combinedLicenseEvidence = renderedLicenseText + "\n" + parsedLicenseText + "\n" + parent.wikitext;
-  assertExplicitCc0Evidence(combinedLicenseEvidence, record.evidence.requiredPhrases);
+  assertExplicitCc0Evidence(
+    combinedLicenseEvidence,
+    record.evidence.requiredPhrases,
+    renderedParent.html,
+    record.evidence.requiredLinks
+  );
 
   const child = await fetchParsedPage(record.contentPageTitle, parentDomain);
   const text = wikisourceHtmlToText(child.html);
@@ -362,8 +387,10 @@ export async function acquireHumanPdCc0TestSample({
         licenseEvidenceRetrievedAt: renderedParent.retrievedAt,
         licenseEvidenceChecks: getCc0EvidenceDiagnostics(
           combinedLicenseEvidence,
-          record.evidence.requiredPhrases
-        ).phrasePresence
+          record.evidence.requiredPhrases,
+          renderedParent.html,
+          record.evidence.requiredLinks
+        )
       }
     }]
   };

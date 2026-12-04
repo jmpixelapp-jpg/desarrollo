@@ -477,6 +477,58 @@ export async function extractAndImportCommonVoiceArchive(options, dependencies =
     if (options.overwrite === true) importerArgs.push("--overwrite");
     const importerOptions = parseTranscriptImportOptions(importerArgs);
     const imported = await importCommonVoice(importerOptions);
+    const outputDirectory = path.resolve(options.outputDirectory ?? DEFAULT_OUTPUT_DIRECTORY);
+    const receipt = {
+      schemaVersion: "common-voice-archive-intake-manifest/1.0.0",
+      status: imported.status,
+      createdAt: importerOptions.capturedAt,
+      source: {
+        dataset: "Common Voice Scripted Speech",
+        datasetId: approved.datasetId,
+        datasetUrl: "https://mozilladatacollective.com/datasets/" + approved.datasetId,
+        languageBase: options.languageBase,
+        locale: options.locale,
+        release: RELEASE,
+        license: LICENSE,
+        archiveFileName: path.basename(archive.path),
+        archiveBytes: extracted.compressedBytes,
+        archiveSha256: extracted.archiveSha256
+      },
+      extractedTrainingInput: {
+        memberName: "train.tsv",
+        split: "train",
+        bytes: extracted.trainTsvBytes,
+        sha256: extracted.trainTsvSha256
+      },
+      importedTraining: {
+        acceptedRecords: imported.acceptedRecords,
+        inputRows: imported.inputRows,
+        outputFile: path.basename(imported.outputPath),
+        outputFileSha256: imported.outputFileSha256,
+        summaryFile: path.basename(imported.manifestPath)
+      },
+      privacy: {
+        audioExtracted: false,
+        nonTrainSplitsExtracted: false,
+        speakerIdentifiersRetained: false,
+        clipPathsRetained: false,
+        demographicsRetained: false,
+        rawTrainTsvRetained: false,
+        originalArchiveCopiedOrRehosted: false
+      }
+    };
+    const receiptPath = path.join(
+      outputDirectory,
+      "common-voice-archive-intake-" + options.languageBase + "-" +
+        approved.datasetId + "-" + importerOptions.capturedAt.slice(0, 10) + ".intake.json"
+    );
+    const receiptHandle = await open(receiptPath, options.overwrite === true ? "w" : "wx", 0o600);
+    try {
+      await receiptHandle.writeFile(JSON.stringify(receipt, null, 2) + "\n", "utf8");
+      await receiptHandle.sync();
+    } finally {
+      await receiptHandle.close();
+    }
     return Object.freeze({
       schemaVersion: "common-voice-archive-train-intake/1.0.0",
       status: imported.status,
@@ -485,6 +537,7 @@ export async function extractAndImportCommonVoiceArchive(options, dependencies =
       locale: options.locale,
       release: RELEASE,
       license: LICENSE,
+      receiptPath,
       archive: Object.freeze({
         compressedBytes: extracted.compressedBytes,
         sha256: extracted.archiveSha256

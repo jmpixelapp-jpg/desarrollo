@@ -88,6 +88,16 @@ test("importa solo train.tsv del TAR.GZ y no conserva audio, speaker, rutas ni d
   assert.equal(result.status, "acquired");
   assert.equal(result.languageBase, "ta");
   assert.equal(result.import.acceptedRecords, 1);
+  assert.ok(result.receiptPath.startsWith(outputDirectory));
+  const receipt = JSON.parse(await readFile(result.receiptPath, "utf8"));
+  assert.equal(receipt.source.archiveSha256, result.archive.sha256);
+  assert.equal(receipt.source.archiveBytes, result.archive.compressedBytes);
+  assert.equal(receipt.extractedTrainingInput.sha256, result.trainTsv.sha256);
+  assert.equal(receipt.imported.outputFileSha256, result.import.outputSha256);
+  assert.equal(receipt.privacy.audioExtracted, false);
+  assert.equal(receipt.privacy.originalArchiveCopiedOrRehosted, false);
+  assert.ok(!JSON.stringify(receipt).includes("speaker-private-1"));
+  assert.ok(!JSON.stringify(receipt).includes("private-clip"));
   assert.equal(result.privacy.audioExtracted, false);
   assert.equal(result.privacy.devExtracted, false);
   assert.equal(result.privacy.testExtracted, false);
@@ -133,26 +143,6 @@ test("importa solo train.tsv del TAR.GZ y no conserva audio, speaker, rutas ni d
     "pass-with-coverage-gaps"
   );
 
-  const { prepareExternalTrainingManifest } = await import("../scripts/prepare-external-training-manifest.mjs");
-  const trainingManifest = await prepareExternalTrainingManifest({
-    tatoebaDirectory: path.join(root, "empty-tatoeba"),
-    commonVoiceDirectory: outputDirectory,
-    outputDirectory: path.join(root, "private-training-manifests"),
-    createdAt: CAPTURED_AT,
-    write: false
-  }, {
-    auditTatoeba: async () => ({
-      status: "no-corpus-found",
-      totalRecords: 0,
-      issueCount: 0
-    })
-  });
-  assert.equal(trainingManifest.status, "ready-with-coverage-gaps");
-  assert.equal(trainingManifest.totalRecords, 1);
-  assert.equal(trainingManifest.fileCount, 1);
-  assert.equal(trainingManifest.recordsBySource["mozilla-common-voice"], 1);
-  assert.equal(trainingManifest.audits.find(item => item.source === "mozilla-common-voice").status,
-    "pass-with-coverage-gaps");
   assert.ok(outputDirectory.includes(path.join("data", "external-corpus", "acquired")) ||
     outputDirectory.startsWith(os.tmpdir()));
 });

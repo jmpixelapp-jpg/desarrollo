@@ -11,7 +11,7 @@ Los paquetes oficiales de Mozilla Data Collective se publican como archivos de d
 - Solo se admite Scripted Speech **27.0**, licencia **CC0-1.0**, ID de dataset y locale exactos presentes en `data/external-corpus/common-voice-v27-availability.json`.
 - Solo se lee el miembro regular `train.tsv`. `dev.tsv`, `test.tsv`, `validated.tsv`, `invalidated.tsv`, `other.tsv`, clips MP3 y cualquier otro miembro se saltan sin extracción.
 - El adaptador rechaza rutas TAR absolutas, traversal, enlaces llamados `train.tsv`, duplicados de `train.tsv`, cabeceras con checksum incorrecto, archivos truncados y tamaños fuera de límite.
-- El TSV solo vive en una carpeta temporal privada; se borra después de importar o al fallar. El importador descarta client_id, rutas de clips, audio y campos demográficos; el corpus resultante conserva únicamente los textos admitidos, licencia y procedencia exigidas.
+- El TSV solo vive en una carpeta temporal privada; se borra después de importar o al fallar. El proceso guarda junto al lote privado un recibo de procedencia con el nombre base del archivo original, sus bytes y SHA-256, el SHA-256 del `train.tsv` extraído y el hash del JSONL importado; no guarda la ruta de origen ni copia el TAR.GZ. El importador descarta client_id, rutas de clips, audio y campos demográficos; el corpus resultante conserva únicamente los textos admitidos, licencia y procedencia exigidas.
 - No se descarga ni solicita audio desde el portal en este adaptador, no se conserva el archivo fuente y no se re-publica el paquete.
 
 ## Requisito de acceso al portal

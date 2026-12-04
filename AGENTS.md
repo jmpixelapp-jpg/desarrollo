@@ -20,7 +20,7 @@ A partir del estudio, el equipo desarrollará independientemente código, algori
 
 No se autoriza:
 
-- copiar, descargar para reutilización, almacenar como corpus de trabajo del producto o reproducir material protegido, salvo copias técnicas temporales estrictamente necesarias y lícitas para su consulta;
+- copiar, descargar para reutilización, hacer scraping/bulk capture, almacenar como corpus, reproducir o usar material protegido en pruebas; cualquier copia técnica temporal estrictamente necesaria para visualizar la fuente debe estar permitida por la ley/condiciones, limitarse a la consulta y no conservarse como dataset;
 - copiar o adaptar textos, traducciones, diccionarios, transcripciones, anotaciones o ejemplos de terceros;
 - incorporar material de terceros al código, repositorio, paquetes, base de datos, índices, recursos descargables o contenido distribuido del producto;
 - incluir material protegido en datasets de entrenamiento, validación o evaluación propios;
@@ -37,7 +37,7 @@ Una paráfrasis, traducción, resumen, embedding, vectorización, extracción es
 - registrar notas propias y citas breves cuando sean lícitas y necesarias para análisis, con fuente y contexto;
 - implementar algoritmos, reglas y estructuras propias sin copiar la expresión ni la organización protegida de una fuente;
 - redactar desde cero ejemplos, textos, explicaciones, diálogos y datos sintéticos;
-- crear pruebas con ejemplos originales o sintéticos, o con recursos cuyo uso para esa prueba esté específicamente autorizado;
+- crear pruebas únicamente con ejemplos originales o sintéticos del proyecto; el material externo consultado no se descarga/importa ni se usa como fixture, ni siquiera en memoria;
 - mantener una bitácora de fuentes consultadas y decisiones de diseño para acreditar la independencia del desarrollo.
 
 No copiar la selección, coordinación o disposición sustancial de un corpus o diccionario. No convertir una fuente de referencia en un sustituto funcional de una base protegida.
@@ -76,7 +76,7 @@ Mantener separados: (a) material externo consultado como referencia; (b) notas d
 
 Esta política **revoca y sustituye** las decisiones anteriores OWNER-AUTH-EXT-CORPUS-2026-12-02 y sus reafirmaciones en la medida en que autorizaban entrenamiento, fine-tuning, incorporación o distribución de material externo de forma general. Cualquier instrucción histórica como “training”, “product-integration”, “product incorporation authorized”, “no repeat owner approval”, o una allowlist de licencias para entrenamiento, queda obsoleta salvo que exista una excepción específica posterior que identifique el recurso y la operación.
 
-Los adaptadores, scripts, workflows y comandos históricos que descarguen o entrenen con corpus externos no se deben ejecutar para entrenamiento ni incorporación. Deben permanecer deshabilitados o limitados a pruebas con material original/sintético hasta que se revisen y adecuen a esta política. La existencia de una autorización anterior o un registro de fuente no habilita la operación.
+Los adaptadores, scripts, workflows y comandos históricos que descarguen, importen, almacenen, transformen o entrenen con corpus externos no se deben ejecutar, ni siquiera para pruebas en memoria con texto de terceros. Deben permanecer deshabilitados. Todas las pruebas usan fixtures originales o sintéticos creados por el proyecto. Una licencia CC0, un catálogo o un permiso anterior no habilitan descargas ni importaciones.
 
 Esta política es una instrucción de alcance del proyecto, no un dictamen jurídico. Ante duda sobre licitud, derechos o similitud sustancial, detener el uso y solicitar revisión.
 

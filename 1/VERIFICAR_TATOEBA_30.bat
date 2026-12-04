@@ -32,9 +32,10 @@ echo.
 echo Carpeta privada:
 echo %MOTOR_LITERARIO_CORPUS_ROOT%
 echo.
-echo Esta operacion es de solo lectura: verifica corpus 30/30,
-echo resumen, auditoria, conteos y SHA-256.
-echo No descarga, no modifica JSONL y no entrena perfiles.
+echo El preflight Tatoeba es de solo lectura: verifica 30/30, resumen,
+echo auditoria, conteos y SHA-256.
+echo npm puede instalar dependencias; el corpus no se descarga ni modifica.
+echo No entrena ni sobrescribe perfiles.
 echo.
 
 call npm install --prefix "%~dp0." --no-audit --no-fund

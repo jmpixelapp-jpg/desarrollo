@@ -115,3 +115,8 @@ Una autorización de consulta no autoriza copiar, entrenar o redistribuir. Una a
 ## 10. Relación con DATA-154/DATA-155
 
 DATA-154/DATA-155 describen una ejecución histórica de pruebas; sus cifras no crean una autorización permanente para importar o entrenar con corpus externos. La corrección vigente del propietario, antepuesta a DATA-155, prevalece sobre el texto histórico. No repetir descargas ni procesamiento a partir de los workflows o candidatos de DATA-154.
+
+
+## 11. Excepción específica posterior DATA-162
+
+La regla general reference-only no impide la excepción expresa y posterior registrada en [DATA-162 — corpus de prueba DATA-30/COMPRENSIÓN-30](DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md). Esa excepción autoriza únicamente escritos externos admitidos individualmente por derechos/licencia, para descarga/preparación y uso privado en pruebas técnicas DATA-30 y validación posterior COMPRENSIÓN-30. Requiere aislamiento fuera de Git, trazabilidad por obra/edición/transcripción e idioma/tag. No autoriza entrenamiento, ajuste, perfiles, runtime/producto, distribución, corpus humano propio ni material gold. Todo lo no cubierto por DATA-162 continúa bajo esta guía reference-only.

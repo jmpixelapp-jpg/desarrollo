@@ -133,7 +133,7 @@ test("rejects temporal relation evidence from an obsolete endpoint revision",()=
 });
 
 test("rejects event evidence excerpts that split a Unicode surrogate pair",()=>{
- for(const excerpt of ["\\uDE00","\\uD83D"]) {
+ for(const excerpt of ["\uDE00","\uD83D"]) {
   const bad={...storyline,events:[{...storyline.events[0],evidence:{...evidence("doc-1",excerpt)}}],temporalEdges:[],causalEdges:[]};
   assert.throws(()=>run(bad),/Nodo de acontecimiento inválido/u);
  }

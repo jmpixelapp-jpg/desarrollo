@@ -2,14 +2,21 @@
 
 Registro acumulativo. No borrar entradas anteriores.
 
-## Prioridad activa — RUNTIME-30: procesamiento integrado de los 30 idiomas
+## Estado operativo vigente — 2026-12-04
 
-- La Fase 1 exige procesamiento real en el runtime principal; no basta catálogo, perfil, manifiesto, fixture aislado ni recursos declarados.
-- La adquisición/producción de escritos pasa a DATA-30 / Carpeta 2 después de cerrar RUNTIME-30; la comprensión corresponde a Carpeta 3.
-- Última evidencia: `tests/runtime-30-integration.test.mjs`, 30 idiomas base × grafema/palabra/oración, sobre el documento canónico.
-- CI #4279 terminó en `success`: typecheck/build de Área 1, suite `npm test --prefix 1` e integración cruzada de las tres áreas.
-- La ejecución prueba una ruta técnica con muestras sintéticas originales; no certifica calidad lingüística, detección automática, variantes, corpus humano, gold ni comprensión.
-- Contadores: catálogo 30/30; recorrido smoke 30/30; aceptación integral RUNTIME-30 sigue pendiente.
+- **Prioridad activa:** RUNTIME-30 propio, con foco en ejecución integrada, revisión de brechas por idioma/variante y validación sin promover datos sintéticos a producción.
+- **HEAD de main observado en el último corte de integración:** `8d478a3d15e000c7de30bb1d745ee43c25b4bba0`. Las actualizaciones de estado de este corte se publicaron después en `main`; comprobar siempre el HEAD antes de tocar código para evitar sobrescribir trabajo concurrente.
+- **CI Área 1:** [#47276435671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276435671), commit `e016656690`: build/typecheck, suite completa, benchmark, auditoría de paquetes originales y muestras originales en `success`. Matriz Node.js 26 Linux, Windows y macOS: `success`.
+- **Integración transversal en el HEAD observado:** [#47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [#47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451): `success`.
+- **Cobertura técnica:** casos de runtime para las 30 bases y 97 tags catalogados. No equivale a 30 idiomas aceptados ni a cobertura lingüística gold.
+- **Aceptación integral:** RUNTIME-30 0/30 bases y 0/97 variantes; DATA-30 0/30; COMPRENSIÓN-30 0/30. Los borradores, catálogos, perfiles históricos y fixtures no se contabilizan como aceptación.
+- **Límite concreto:** zh, ja, th y vi requieren un léxico original aprobado para la variante exacta; sin él, la segmentación de palabras permanece `partial` de forma deliberada. También siguen pendientes la revisión nativa/gold, la detección calibrada, la morfosintaxis profunda y la validación bidi visual/multiplataforma.
+- **Política vigente:** los materiales de terceros solo pueden consultarse lícitamente como referencia para desarrollo independiente. No descargar, importar, usar como fixtures/evaluación/holdout, entrenar con ni integrar corpus o perfiles externos. Los scripts/workflows históricos están bloqueados y no deben rehabilitarse.
+- **Procedimiento:** antes de cambiar código, inspeccionar el estado actual de `main`, identificar ownership de cada archivo, modificar solo el área asignada, añadir regresiones propias y validar mediante el workflow activo. Registrar SHA, workflow y límites observados.
+
+Fuente detallada del corte: [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOMAS.md). La política prevalente está en `/AGENTS.md` y `/PROJECT_PERMISSIONS.md`.
+
+---
 
 ## Estado inicial histórico — 2026-11-29 (no es el estado actual)
 
@@ -2600,3 +2607,10 @@ Workflow [#46843890130](https://github.com/jmpixelapp-jpg/desarrollo/actions/run
 - Auditoría de paquetes lingüísticos, validación de muestras base 30/30, ingesta local y auditoría QA 30/97: **PASS**.
 - Workflow global: **FAILURE** por errores TypeScript del build independiente de Carpeta 3 y los tres tests DATA-70 de Carpeta 2. La interpretación de borradores, suite F3 e integración cruzada quedaron omitidas.
 - Corrección aplicada en DATA-78: cinco tests negativos de span esperaban el mensaje de subcadena, pero la validación detecta antes la longitud UTF-16 incorrecta. Se corrigieron las expectativas; el JSONL y sus 60 oraciones permanecen sin cambios.
+
+
+---
+
+## Corte operativo actualizado — 2026-12-04
+
+Se armonizó este registro con la CI más reciente que se inspeccionó en `main`. Los workflows de Área 1 y de integración aprobaron sus pasos técnicos; la adquisición/importación/entrenamiento externo quedó omitida. El estado no autoriza reutilizar artefactos de campañas anteriores. Los lanzadores históricos permanecen bloqueados. Véase [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOMAS.md) para los contadores, URLs de CI y gates de aceptación.

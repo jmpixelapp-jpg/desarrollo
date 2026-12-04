@@ -107,13 +107,28 @@ export function screenCandidateForTesting(item) {
   });
 }
 function validatePageMetadata(metadata) {
-  const license = normalizeTranscriptionLicense(metadata?.license);
-  if (!isRecord(metadata) || !Number.isSafeInteger(metadata.id) || metadata.id <= 0 ||
-      typeof metadata.title !== "string" || !metadata.title.trim() ||
-      !isRecord(metadata.latest) || !Number.isSafeInteger(metadata.latest.id) ||
-      metadata.latest.id <= 0 || typeof metadata.latest.timestamp !== "string" ||
-      !Number.isFinite(Date.parse(metadata.latest.timestamp)) || !license) {
-    throw new Error("page-metadata-or-allowed-transcription-license-missing");
+  if (!isRecord(metadata)) throw new Error("page-metadata-not-an-object");
+  if (!Number.isSafeInteger(metadata.id) || metadata.id <= 0) throw new Error("page-id-invalid");
+  if (typeof metadata.title !== "string" || !metadata.title.trim()) throw new Error("page-title-missing");
+  if (!isRecord(metadata.latest)) throw new Error("latest-revision-object-missing");
+  if (!Number.isSafeInteger(metadata.latest.id) || metadata.latest.id <= 0) {
+    throw new Error("latest-revision-id-invalid");
+  }
+  if (typeof metadata.latest.timestamp !== "string" ||
+      !Number.isFinite(Date.parse(metadata.latest.timestamp))) {
+    throw new Error("latest-revision-timestamp-invalid");
+  }
+  const license = normalizeTranscriptionLicense(metadata.license);
+  if (!license) {
+    const rawLicense = isRecord(metadata.license) ? metadata.license : null;
+    const licenseUrl = rawLicense && typeof rawLicense.url === "string"
+      ? rawLicense.url.slice(0, 240) : "missing";
+    const licenseTitle = rawLicense && typeof rawLicense.title === "string"
+      ? rawLicense.title.slice(0, 120) : "missing";
+    const licenseType = metadata.license === null ? "null"
+      : Array.isArray(metadata.license) ? "array" : typeof metadata.license;
+    throw new Error("transcription-license-not-allowlisted:type=" + licenseType +
+      ";url=" + licenseUrl + ";title=" + licenseTitle);
   }
   return {
     pageId: metadata.id,
@@ -149,6 +164,46 @@ async function readText(response, limit, label) {
   const body = await response.text();
   if (Buffer.byteLength(body, "utf8") > limit) throw new Error(label + "-too-large");
   return body;
+}
+async function waitMilliseconds(milliseconds) {
+  if (milliseconds > 0) await new Promise(resolveDelay => setTimeout(resolveDelay, milliseconds));
+}
+function getRetryAfterMilliseconds(response, now = Date.now()) {
+  const header = response?.headers?.get?.("retry-after");
+  if (typeof header !== "string" || !header.trim()) return null;
+  const value = header.trim();
+  if (/^\\d+(?:\\.\\d+)?$/u.test(value)) {
+    return Math.min(60_000, Math.max(0, Math.round(Number(value) * 1_000)));
+  }
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? Math.min(60_000, Math.max(0, parsed - now)) : null;
+}
+export async function fetchWikisourceWithRetry(fetchImpl, url, options, {
+  requestDelayMs = 2_000,
+  maxRetries = 3,
+  clock = Date.now,
+  wait = waitMilliseconds
+} = {}) {
+  if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl must be a function.");
+  if (!Number.isSafeInteger(requestDelayMs) || requestDelayMs < 0 || requestDelayMs > 60_000) {
+    throw new RangeError("requestDelayMs must be an integer between 0 and 60000.");
+  }
+  if (!Number.isSafeInteger(maxRetries) || maxRetries < 0 || maxRetries > 5) {
+    throw new RangeError("maxRetries must be an integer between 0 and 5.");
+  }
+  let previousRequestAt = null;
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    if (previousRequestAt !== null) {
+      await wait(Math.max(0, requestDelayMs - (clock() - previousRequestAt)));
+    }
+    previousRequestAt = clock();
+    const response = await fetchImpl(url, options);
+    if (![429, 503].includes(response?.status) || attempt === maxRetries) return response;
+    const retryAfter = getRetryAfterMilliseconds(response, clock());
+    const backoff = Math.min(30_000, 2_000 * (2 ** attempt));
+    await wait(retryAfter ?? backoff);
+  }
+  throw new Error("wikisource-request-retry-loop-exhausted");
 }
 function safeReason(error) {
   if (!(error instanceof Error)) return "unknown-error";
@@ -207,7 +262,9 @@ export async function prepareWikisourceTestCorpus({
   catalog,
   fetchImpl = globalThis.fetch,
   minCodePoints = 120,
-  delayMs = 250
+  delayMs = 250,
+  requestDelayMs = 2_000,
+  maxRetries = 3
 } = {}) {
   if (!catalog || !Array.isArray(catalog.targets) || !(catalog.packages instanceof Map)) {
     throw new TypeError("The live 30/97 target catalog is required.");
@@ -215,8 +272,10 @@ export async function prepareWikisourceTestCorpus({
   if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl must be a function.");
   if (!safeId(datasetVersion)) throw new TypeError("datasetVersion must be a safe identifier.");
   if (!Number.isSafeInteger(minCodePoints) || minCodePoints < 1 ||
-      !Number.isSafeInteger(delayMs) || delayMs < 0 || delayMs > 60_000) {
-    throw new RangeError("Invalid download limits.");
+      !Number.isSafeInteger(delayMs) || delayMs < 0 || delayMs > 60_000 ||
+      !Number.isSafeInteger(requestDelayMs) || requestDelayMs < 0 || requestDelayMs > 60_000 ||
+      !Number.isSafeInteger(maxRetries) || maxRetries < 0 || maxRetries > 5) {
+    throw new RangeError("Invalid download limits or request pacing.");
   }
 
   const candidates = await readManifest(manifestPath, catalog);
@@ -242,19 +301,35 @@ export async function prepareWikisourceTestCorpus({
     const host = item.sourceEdition + ".wikisource.org";
     const origin = "https://" + host;
     try {
-      const metadataResponse = await fetchImpl(apiUrl(item.sourceEdition, item.pageTitle), {
-        method: "GET", redirect: "error",
-        headers: { accept: "application/json", "user-agent": "MotorLiterario-DATA-154/1.0 (test-only acquisition)" },
-        signal: AbortSignal.timeout(30_000)
-      });
+      const metadataResponse = await fetchWikisourceWithRetry(
+        fetchImpl,
+        apiUrl(item.sourceEdition, item.pageTitle),
+        {
+          method: "GET", redirect: "error",
+          headers: {
+            accept: "application/json",
+            "user-agent": "MotorLiterario-DATA-154/1.0 (test-only acquisition)"
+          },
+          signal: AbortSignal.timeout(30_000)
+        },
+        { requestDelayMs, maxRetries }
+      );
       checkResponse(metadataResponse, origin, "metadata");
       const metadataText = await readText(metadataResponse, 1024 * 1024, "metadata");
       const metadata = validatePageMetadata(JSON.parse(metadataText));
-      const htmlResponse = await fetchImpl(revisionHtmlUrl(item.sourceEdition, metadata.revisionId), {
-        method: "GET", redirect: "error",
-        headers: { accept: "text/html", "user-agent": "MotorLiterario-DATA-154/1.0 (test-only acquisition)" },
-        signal: AbortSignal.timeout(30_000)
-      });
+      const htmlResponse = await fetchWikisourceWithRetry(
+        fetchImpl,
+        revisionHtmlUrl(item.sourceEdition, metadata.revisionId),
+        {
+          method: "GET", redirect: "error",
+          headers: {
+            accept: "text/html",
+            "user-agent": "MotorLiterario-DATA-154/1.0 (test-only acquisition)"
+          },
+          signal: AbortSignal.timeout(30_000)
+        },
+        { requestDelayMs, maxRetries }
+      );
       checkResponse(htmlResponse, origin, "revision-html");
       const contentType = htmlResponse.headers?.get?.("content-type") ?? "";
       if (!/^text\/html(?:\s*;|$)|^application\/xhtml\+xml(?:\s*;|$)/iu.test(contentType)) {
@@ -330,7 +405,7 @@ export async function prepareWikisourceTestCorpus({
       });
     }
     if (delayMs > 0 && index < candidates.length - 1) {
-      await new Promise(resolveDelay => setTimeout(resolveDelay, delayMs));
+      await waitMilliseconds(delayMs);
     }
   }
 
@@ -415,6 +490,8 @@ function parseArgs(argv) {
     else if (arg === "--dataset-version") values.datasetVersion = value;
     else if (arg === "--min-code-points") values.minCodePoints = Number(value);
     else if (arg === "--delay-ms") values.delayMs = Number(value);
+    else if (arg === "--request-delay-ms") values.requestDelayMs = Number(value);
+    else if (arg === "--max-retries") values.maxRetries = Number(value);
     else fail("unknown option " + arg + ".");
     i += 1;
   }

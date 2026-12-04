@@ -118,3 +118,16 @@ test("rechaza digest de origen alterado y campos extra de identificación person
  personal.reviewerEmail="user@example.invalid";
  assert.throws(()=>auditWordSegmentationReviews({...input,reviewsText:toJsonl([personal])}),/campos inesperados/u);
 });
+
+test("rechaza una muestra cuyo idioma base contradice el mapeo BCP47 del registro",async()=>{
+ const input=await source(),registry=JSON.parse(input.sourceRegistryText);
+ const sample=JSON.parse(input.sourceText.split("\\n")[0]);
+ const variant=registry.variants.find(item=>item.variantTag===sample.variantTag);
+ assert.ok(variant);
+ variant.baseLanguage="zz";
+ assert.throws(
+  ()=>buildWordSegmentationReviewKit({...input,sourceRegistryText:JSON.stringify(registry)}),
+  /no coincide con el idioma\\/variante\\/tokenización declarados/u
+ );
+});
+

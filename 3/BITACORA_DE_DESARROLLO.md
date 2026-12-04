@@ -1,3 +1,12 @@
+## 2026-12-04 — CI aprobada: integración de intercambios pregunta-respuesta
+
+- Área 3 CI #47444657426 terminó `success` sobre el commit `002b1b9377f553205df4098d1982b49a58a7fbb6`.
+- Type-check aprobado; build y suite completa aprobados: **2.663 passed / 0 failed / 0 skipped**.
+- La prueba de síntesis confirma la proyección de ambos extremos de un intercambio al expediente correspondiente y la emisión de señal de revisión ante discrepancia de participantes.
+- Las ejecuciones anteriores #47444417264 y #47444540389 fallaron en el contrato de entrada y opcionalidad estricta respectivamente; ambas causas se corrigieron y no se ocultan.
+- Integración Área 2→3 y transversal asociadas a esta ráfaga terminaron `cancelled`; no se contabilizan como aprobadas. Deben verificarse en ejecuciones limpias independientes.
+- La validación humana multilingüe continúa pendiente; la suite sintética no demuestra comprensión humana ni cobertura real 30/30.
+
 ## 2026-12-04 — ajuste de opcionalidad estricta en hallazgos de intercambio
 
 - CI #47444540389: TypeScript detectó que `relatedDocumentId` se asignaba como `string | undefined` en vez de omitirse cuando el documento relacionado no está disponible (`exactOptionalPropertyTypes`).

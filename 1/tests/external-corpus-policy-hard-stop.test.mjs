@@ -36,9 +36,12 @@ test("external corpus operations are hard-gated in package scripts", async () =>
   }
 });
 
-test("Area 2 npm test excludes legacy third-party corpus ingestion/audit suites", async () => {
+test("Area 2 project test runner excludes legacy third-party corpus ingestion/audit suites", async () => {
   const area2 = JSON.parse(await read("../../2/package.json"));
-  assert.match(area2.scripts.test, /test-skip-pattern/u);
+  const runner = await read("../../2/scripts/run-project-tests.mjs");
+  assert.match(area2.scripts.test, /scripts\/run-project-tests\.mjs/u);
+  assert.match(runner, /RETIRED_EXTERNAL_CORPUS_TEST_FILES/u);
+  assert.match(runner, /!retiredFiles\.has\(basename\(entry\.name\)\)/u);
   for (const legacySuite of [
     "audit-cross-source-owned-overlap",
     "audit-wikisource-records",
@@ -48,7 +51,10 @@ test("Area 2 npm test excludes legacy third-party corpus ingestion/audit suites"
     "external-training-release-discovery",
     "wikisource-training-corpus"
   ]) {
-    assert.ok(area2.scripts.test.includes(legacySuite), "la suite heredada debe permanecer fuera del test global: " + legacySuite);
+    assert.ok(
+      runner.includes(legacySuite + ".test.mjs"),
+      "la suite heredada debe permanecer fuera del test global: " + legacySuite
+    );
   }
 });
 

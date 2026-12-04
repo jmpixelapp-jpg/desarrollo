@@ -52,6 +52,7 @@
 - [DATA-130: matriz de cobertura de fuentes por idioma y tag](docs/DATA_130_EXTERNAL_SOURCE_COVERAGE_MATRIX_30_97.md)
 - [DATA-160: priorización de la cola de revisión CJK por evidencia](docs/DATA_160_CJK_REVIEW_QUEUE_EVIDENCE_PRIORITY.md)
 - [DATA-161: conservación de particiones y evidencia CJK por tag](docs/DATA_161_CJK_TAG_PARTITION_CONSERVATION.md)
+- [DATA-162: catálogo de fuentes de referencia para los 30 idiomas](docs/DATA_162_REFERENCE_SOURCE_CATALOG_30_LANGUAGES.md)
 - [DATA-132: candidato mC4 en hold por derechos y privacidad](docs/DATA_132_MC4_CANDIDATE_HOLD_RIGHTS_REVIEW.md)
 - [DATA-128: informe JSON agregado de adquisición](reports/data30-acquisition-ci-2026-12-03.json)
 

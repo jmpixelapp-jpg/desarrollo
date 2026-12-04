@@ -52,13 +52,19 @@ export function segmentMultilingualSentenceUnits(snapshot:DocumentSnapshot):Mult
  };
  for(let i=0;i<text.length;){
   const ch=text[i]!;
-  if(ch==='"'){inSymmetricDoubleQuote=!inSymmetricDoubleQuote;i++;continue;}
+  if(ch==='\\"'){
+   let precedingBackslashes=0;
+   for(let j=i-1;j>=0&&text[j]==="\\";j--)precedingBackslashes++;
+   if(precedingBackslashes%2===0)inSymmetricDoubleQuote=!inSymmetricDoubleQuote;
+   i++;continue;
+  }
   // Close an already-open pair before interpreting the same glyph as a
   // possible opener (e.g. German „...“ where “ is also an opener elsewhere).
   if(quoteStack.length>0&&ch===quoteStack[quoteStack.length-1]){quoteStack.pop();i++;continue;}
   const pairedCloser=QUOTE_PAIRS.get(ch);
   if(pairedCloser){quoteStack.push(pairedCloser);i++;continue;}
   if(ch==="\r"||ch==="\n"){
+   if(inSymmetricDoubleQuote){i++;continue;}
    let breakEnd=i+1;if(ch==="\r"&&text[breakEnd]==="\n")breakEnd++;
    emit(cursor,i,i,breakEnd,"line-break");cursor=breakEnd;i=breakEnd;continue;
   }

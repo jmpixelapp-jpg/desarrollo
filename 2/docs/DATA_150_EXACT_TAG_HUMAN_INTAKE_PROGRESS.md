@@ -1,4 +1,4 @@
-# DATA-150 — progreso exacto de recepción por tag (97/97)
+# DATA-150 — seguimiento de recepción por los 97 tags
 
 ## Objetivo
 

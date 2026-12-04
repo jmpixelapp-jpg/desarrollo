@@ -121,3 +121,12 @@ El auditor procesa los textos con el observador propio de Área 2. Comprueba int
 - [Urdu Wikisource — registro de edición](https://ur.wikisource.org/)
 
 **Corte de investigación:** 4 de diciembre de 2026. Los hallazgos son candidatos documentados; no se afirma que se hayan descargado textos ni que el corpus privado tenga ya documentos.
+
+
+## DATA-164 — fijación de revisiones y correspondencia de páginas (4 de diciembre de 2026)
+
+- El adquisidor deja de resolver “la última versión” de una obra: el catálogo debe incluir `expectedParentRevisionId` y `expectedContentRevisionId` aprobados para la ficha de derechos y la página de texto.
+- La petición MediaWiki usa `oldid` explícito, comprueba que la respuesta no haya cambiado de dominio, título ni revisión y conserva ambos identificadores esperados y observados en `acquisitionTrace`.
+- Las URLs se validan contra el título exacto revisado; una URL vecina, un redirect implícito, un parámetro de revisión alternativo o una mezcla entre ficha de derechos y página de contenido bloquea la adquisición.
+- El registro tamil aprobado queda fijado a la revisión 1960136 de la ficha de derechos y 1960143 del texto `அறிஞன்/அறிஞன்`. Si la fuente cambia, la adquisición no adopta automáticamente el cambio: requiere revisar y actualizar el catálogo.
+- Este endurecimiento mejora reproducibilidad y trazabilidad. No incrementa cobertura de idiomas, no transforma el texto en original del proyecto y no cambia G-DATA-30/G-EXTRACT-30 ni COMPRENSIÓN-30.

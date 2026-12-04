@@ -273,7 +273,7 @@ async function processLanguageDocumentWithApprovedLexiconPackagesUnchecked(
       return wrapperRejected(
         "invalid-lexicon-package-source",
         "Cada paquete requiere languageTag, manifest y assets, sin propiedades adicionales.",
-        preflight,
+        processLanguageDocument(documentInput),
         emptyCoverage(declaredTags, rawPackages.length)
       );
     }
@@ -282,7 +282,7 @@ async function processLanguageDocumentWithApprovedLexiconPackagesUnchecked(
       return wrapperRejected(
         "unsupported-lexicon-package-language-tag",
         "El tag del paquete no pertenece al catálogo explícito de RUNTIME-30.",
-        preflight,
+        processLanguageDocument(documentInput),
         emptyCoverage(declaredTags, rawPackages.length)
       );
     }
@@ -290,7 +290,7 @@ async function processLanguageDocumentWithApprovedLexiconPackagesUnchecked(
       return wrapperRejected(
         "lexicon-package-locale-not-declared",
         "No se puede cargar un paquete para un locale que no aparece en los bloques del documento.",
-        preflight,
+        processLanguageDocument(documentInput),
         emptyCoverage(declaredTags, rawPackages.length)
       );
     }
@@ -298,7 +298,7 @@ async function processLanguageDocumentWithApprovedLexiconPackagesUnchecked(
       return wrapperRejected(
         "duplicate-lexicon-package-language-tag",
         "Solo se admite un paquete agregado por variante exacta en cada operación.",
-        preflight,
+        processLanguageDocument(documentInput),
         emptyCoverage(declaredTags, rawPackages.length)
       );
     }
@@ -396,12 +396,15 @@ async function processLanguageDocumentWithApprovedLexiconPackagesUnchecked(
     byVariant: Object.freeze(coverageByTag)
   });
 
-  const finalDocument = approvedEntries.length === 0
-    ? preflight
-    : processLanguageDocument({
-      ...documentInput,
-      approvedLexiconEntries: Object.freeze(approvedEntries)
-    });
+  // Run the full linguistic runtime exactly once, after package resolution.
+  // When nothing is approved, omit the optional property rather than passing
+  // an invalid empty lexicon array.
+  const finalDocument = processLanguageDocument({
+    ...documentInput,
+    ...(approvedEntries.length === 0
+      ? {}
+      : { approvedLexiconEntries: Object.freeze(approvedEntries) })
+  });
   if (finalDocument.status === "rejected" || finalDocument.status === "unavailable") {
     return buildResult(finalDocument.status, finalDocument, lexiconCoverage, warnings);
   }

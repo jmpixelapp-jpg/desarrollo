@@ -88,3 +88,6 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 ### Consenso de identidad interdocumental — instantánea inmutable
 - `docs/NARRATIVE_CROSS_DOCUMENT_IDENTITY_QUORUM.md`: las evidencias y colecciones de decisiones se copian/congelan; una mutación posterior de entradas o del consumidor no altera el resultado. No autentica revisores ni sustituye adjudicación editorial.
+
+### COMPRENSIÓN-30 — presupuesto común de revisión de identidad
+- `src/narrative-cross-document-identity-review.ts`: auditor de decisiones individuales y agregador de consenso comparten un máximo de 10.000 decisiones por lote; ambos rechazan el exceso antes del procesamiento. Regresión y contrato en `docs/NARRATIVE_CROSS_DOCUMENT_IDENTITY_QUORUM.md`.

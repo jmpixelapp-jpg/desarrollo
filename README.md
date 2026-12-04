@@ -2,6 +2,10 @@
 
 **Corte de estado:** 4 de diciembre de 2026. La fecha objetivo histórica del 3 de diciembre ya venció; no se declara el producto terminado.
 
+## Continuidad del proyecto y evidencia humana
+
+Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md); deja claro que la consulta externa está autorizada como referencia lícita, pero no la descarga/importación o incorporación de material de terceros bajo el permiso general vigente.
+
 ## Permiso vigente para material externo
 
 El propietario autoriza al agente a consultar lícitamente material externo —incluidos textos, corpus, diccionarios, traducciones, transcripciones, anotaciones, modelos/pesos preentrenados, recursos derivados y perfiles lingüísticos— **solo como referencia para desarrollar nuestros propios componentes de manera independiente**.

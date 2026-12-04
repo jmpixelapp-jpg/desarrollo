@@ -59,6 +59,26 @@ También se admite `crossDocumentCausalLinks` para relaciones causales anotadas 
 
 El informe `crossDocumentCausalLinks` conserva vínculos apoyados y ambiguos, cuenta `correlates-with` por separado y no modifica las relaciones causales locales. No se generan vínculos automáticamente por orden de capítulos, recurrencia de personajes o coaparición.
 
+### Conocimiento, memoria y perspectiva de los personajes
+
+El orquestador de proyecto acepta además `characterKnowledgeContext` para conectar anotaciones epistemológicas entre capítulos. Este objeto requiere:
+
+- `identityContinuity`: informe de continuidad de identidad revisado; cada personaje documental conserva su ID acotado por documento y revisión.
+- `documentOrders`: orden editorial explícito para cada snapshot y revisión. No se deduce del orden del array ni del nombre del archivo.
+- `bindings`: asignación explícita de cada personaje documental a un grupo de continuidad revisado.
+- `knowledgeEvents`: adquisiciones, usos, dudas, rechazos y correcciones anotados con evidencia exacta, cronología y clasificación epistemológica.
+- `memoryEvents`: formación, recuerdo, uso, olvido y corrección de recuerdos, como dimensión separada del conocimiento.
+- `sourceBindings`: asociación explícita entre identificadores de fuente y personajes documentales para auditar transferencias.
+
+El informe `characterKnowledgeContext` reúne cuatro análisis:
+
+1. `evolution`: pistas de conocimiento y memoria por personaje, tema y línea temporal.
+2. `trajectories`: cambios, convergencias y divergencias de estados anotados.
+3. `transmissions`: comprueba si una fuente tenía una adquisición previa documentada antes de una transferencia anotada.
+4. `divergences`: compara perspectivas epistemológicas y deja las diferencias como señales para revisión.
+
+Una transferencia en diálogo no prueba que el receptor comprenda o crea lo comunicado. La clasificación `fact`, `rumor`, `suspicion`, `deception` o `unknown` procede de la anotación, no de una inferencia automática. Una diferencia entre personajes tampoco demuestra que uno mienta: puede reflejar información parcial, cronología distinta, memoria o una anotación incompleta.
+
 ## Ejecución
 
 Desde `3/`:

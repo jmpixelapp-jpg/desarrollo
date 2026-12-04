@@ -1,0 +1,31 @@
+# Procedencia explícita en la fusión del contexto pronominal
+
+## Problema
+
+La fusión de continuidad documental, contexto de acontecimientos y contexto de diálogo producía indicadores por candidato, pero descartaba parte de la procedencia que permitía revisar por qué aparecía cada señal. Un informe agregado podía indicar convergencia sin devolver junto al resultado los spans exactos del pronombre y de la mención candidata, los IDs de acontecimientos y los IDs de turnos de diálogo asociados.
+
+## Cambio
+
+`fuseNarrativePronounContexts` conserva ahora, por referencia:
+
+- Pronombre, rol y evidencia exacta del pronombre.
+- Forma literal del candidato y evidencia exacta de su mención.
+- Para continuidad: recurrencia verificada, número de documentos y formas observadas upstream.
+- Para acontecimientos: indicador de co-localización y los IDs de eventos asociados al candidato.
+- Para diálogo: indicador de coincidencia de participante y los IDs de utterances asociados al candidato.
+
+Los IDs de eventos y turnos solo se adjuntan al candidato que coincide con la señal respectiva. La información no coincidente no se atribuye a otro personaje.
+
+## Semántica
+
+- `convergent` describe acuerdo entre señales contextuales; no demuestra correferencia.
+- Los IDs upstream siguen sin verificación de identidad por esta función.
+- Las señales pueden compartir una fuente de anotación y no son estadísticamente independientes por defecto.
+- No se calcula probabilidad, no se reordena ni se elige un antecedente.
+- El resultado conserva `resolutionStatus: not-confirmed`.
+
+## Regresión
+
+La prueba de fusión comprueba que se conservan los spans exactos del pronombre y de la mención, dos documentos de recurrencia, el ID del evento y el ID de utterance para el candidato coincidente, y que los IDs no se copian a candidatos sin esa señal.
+
+Esta ampliación mejora auditabilidad y revisión humana del contexto; no demuestra precisión de correferencia en textos reales ni en los 30 idiomas.

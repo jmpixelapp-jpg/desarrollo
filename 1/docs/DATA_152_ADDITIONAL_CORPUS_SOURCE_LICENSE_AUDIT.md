@@ -1,5 +1,8 @@
 # DATA-152 — auditoría de fuentes lingüísticas adicionales y bloqueo por licencia
 
+> **HISTÓRICO / REFERENCIA-ONLY — NO EJECUTAR:** revisión anterior de fuentes y licencias. Los candidatos y decisiones registradas no constituyen una allowlist actual ni permiso para adquirirlos, copiarlos, importarlos, analizarlos, entrenar con ellos o integrarlos al producto. Solo sirven como metadatos de referencia consultados lícitamente. Política vigente: [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
+
+
 **Área:** Carpeta 1  
 **Rama:** `main`  
 **Fecha de revisión:** 2026-12-02  

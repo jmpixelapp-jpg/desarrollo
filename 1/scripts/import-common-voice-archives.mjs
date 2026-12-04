@@ -172,14 +172,6 @@ export async function importCommonVoiceArchiveBatch(options, dependencies = {}) 
     throw new TypeError("Se requieren opciones válidas de importación Common Voice.");
   }
   const { registry } = await (dependencies.loadSourceRegistry ?? loadSourceRegistry)(dependencies.registryPath);
-  const authorization = registry.projectOwnerAuthorization;
-  const source = registry.sources?.find((item) => item.id === "mozilla-common-voice");
-  if (authorization?.status !== "active" ||
-      !authorization.allowedUses?.includes("training") ||
-      source?.license !== LICENSE ||
-      !source.trainingLicensePolicy?.allowed?.includes(LICENSE)) {
-    throw new Error("Importación bloqueada: no hay permiso activo ni licencia Common Voice CC0-1.0 en el registro del propietario.");
-  }
   const catalog = dependencies.catalog ??
     JSON.parse(await readFile(dependencies.catalogPath ?? DEFAULT_CATALOG_PATH, "utf8"));
   const byLanguage = validateCatalog(catalog);

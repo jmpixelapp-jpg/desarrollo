@@ -42,6 +42,18 @@ Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../A
 - No declarar comprensión terminada: análisis completo y revisión humana aún pendientes; aceptación 0/30 y 0/97.
 - Plan y estado: [DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md](DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md).
 
+## Incremento de comprensión lingüística — 4 de diciembre de 2026
+
+- Prioridad activa: morfología/sintaxis completa; significado contextual; relaciones gramaticales/semánticas; ambigüedad, modismos, pragmática y cultura; validación independiente por hablantes competentes.
+- `src/multilingual-morphosyntax-candidate-analysis.ts`: 120 borradores morfosintácticos.
+- `src/multilingual-pragmatic-figurative-candidate-analysis.ts`: 240 borradores de actos de habla, registro y figuras; patrones trasladables a otros textos.
+- `src/multilingual-contextual-lexical-sense-analysis.ts`: 180 sentidos contextuales y 60 ejemplos polisémicos, con desambiguación candidata y abstención.
+- `tests/integration/runtime-30-contextual-lexical-senses.integration.test.mjs`: 90 ejemplos enlazados con RUNTIME-30; workflow en curso al corte.
+- CI Área 3 SHA `aba93e13`: 2.686/2.686 PASS.
+- Aceptación 0/30 idiomas y 0/97 variantes; no hay inventario idiomático revisado ni validación humana completada.
+
+Documento rector: [DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md](DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md).
+
 # Índice operativo — Carpeta 3
 
 - **Transmisión de conocimiento:** `src/narrative-knowledge-transmission.ts` ahora prioriza el checkpoint previo más reciente aunque sea ambiguo; una observación ambigua posterior no puede quedar oculta por una adquisición confirmada más antigua. Regresiones añadidas; ver [bitácora de desarrollo](BITACORA_DE_DESARROLLO.md).

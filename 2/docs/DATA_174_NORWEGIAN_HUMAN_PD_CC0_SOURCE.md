@@ -63,3 +63,8 @@ El test de adquisición no certifica revisión nativa ni calidad gold.
 - El informe no contiene el texto fuente (`sourceTextIncluded=false`) y mantiene `trainingUse=false`, `goldUse=false`, `redistribution=false` y `data30Admission=false`.
 
 Con esta ejecución quedan **once idiomas base adquiridos** en las pruebas privadas DATA-163: ta, es, en, fr, bn, pl, pt, it, cs, uk y no (11/30 bases, 11/97 tags). Sumando los once informes: **3.268.316 bytes de fuentes, 2.738.364 code points procesados y 435 advertencias**. Cinco muestras conservan señal `language-fit-mixed` (ta/es/bn/pt/uk) para revisión lingüística; no se elevan a gold. Ningún gate cambia y COMPRENSIÓN-30 sigue BLOCKED.
+
+
+## DATA-175 — siguiente fuente sueca registrada
+
+Se añade `sv-bannlyst-1918-pd-cc0`, con evidencia de la primera edición de 1918 y control literal de dos frases del imprint impresas en el archivo. Como el manifiesto no contiene `source_note` ni `year_note`, DATA-163 verifica ahora `sourceTextIncludes` contra los bytes del Markdown fijado y bloquea la extracción si falta alguna frase. Detalle: [DATA-175](DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md). La adquisición sueca está pendiente de CI; no se cuenta todavía en cobertura ejecutada.

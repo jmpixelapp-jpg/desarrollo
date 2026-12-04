@@ -130,3 +130,15 @@ El auditor procesa los textos con el observador propio de Área 2. Comprueba int
 - Las URLs se validan contra el título exacto revisado; una URL vecina, un redirect implícito, un parámetro de revisión alternativo o una mezcla entre ficha de derechos y página de contenido bloquea la adquisición.
 - El registro tamil aprobado queda fijado a la revisión 1960136 de la ficha de derechos y 1960143 del texto `அறிஞன்/அறிஞன்`. Si la fuente cambia, la adquisición no adopta automáticamente el cambio: requiere revisar y actualizar el catálogo.
 - Este endurecimiento mejora reproducibilidad y trazabilidad. No incrementa cobertura de idiomas, no transforma el texto en original del proyecto y no cambia G-DATA-30/G-EXTRACT-30 ni COMPRENSIÓN-30.
+
+
+## DATA-166 — primera adquisición humana CC0 ejecutada de extremo a extremo (4 de diciembre de 2026)
+
+- Workflow privado DATA-163: [47303806665](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47303806665), **success**. Pasaron instalación, build de Área 2, pruebas de auditoría/guardas, adquisición y extracción, publicación de resumen agregado y limpieza del staging temporal.
+- Fuente: una obra humana original en tamil declarada CC0, con ficha de derechos fijada a `oldid=1960136` y página de texto fijada a `oldid=1960143`. Se verificaron ambas revisiones exactas, dominio HTTPS, título y coincidencia de evidencia de licencia.
+- El proceso confirmó `rightsEvidenceMatched=true` y `sha256Verified=true`. Auditoría privada: `auditStatus=passed`; `resourceCount=1`, `distinctTextCount=1`, `completeDocumentCount=1`, `partialDocumentCount=0`.
+- Extracción observada: 90.253 puntos de código y 90.253 unidades procesadas; 33 advertencias, 0 omisiones. El archivo y manifiesto ocuparon 246.117 bytes en el staging privado del runner.
+- **Hallazgo de calidad que permanece abierto:** `languageFit.status=mixed` para el documento tamil; el estado no fue `consistent`. El registro demuestra que el adaptador adquiere, verifica bytes y ejecuta el observador, pero aún requiere revisar por qué la superficie mezcla escrituras/idiomas y necesita evaluación lingüística competente. No se declara naturalidad nativa ni calidad semántica aprobada.
+- El reporte representó 1/30 idiomas base y 1/97 tags; solo familia literaria (1), sin diálogo. `coverageStatus=incomplete` y `allBaseLanguagesRepresented=false`.
+- El texto fuente solo existió en el directorio privado temporal de GitHub Actions y el último paso lo eliminó. No se guardó el texto, HTML ni OCR en Git; el resumen de CI excluye contenido, nombres, URLs, IDs privados, hashes y rutas.
+- DATA-163 sigue siendo prueba auxiliar externa y no suma a DATA-30 ni a escritos propios, no entrenamiento, no gold, no producto/runtime y sin efectos en G-DATA-30/G-EXTRACT-30. COMPRENSIÓN-30 continúa bloqueada.

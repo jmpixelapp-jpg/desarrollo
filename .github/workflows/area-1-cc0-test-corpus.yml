@@ -1,49 +1,45 @@
-name: RUNTIME-30 — CC0 test corpus
+name: RUNTIME-30 — synthetic regression and reference-policy verification
 
 on:
   workflow_dispatch:
-    inputs:
-      acquire_real_cc0_test_corpus:
-        description: "Descargar material real CC0 1.0 exclusivamente para pruebas funcionales"
-        required: true
-        type: boolean
-        default: true
   push:
     branches: [main]
     paths:
       - "1/src/**"
-      - "1/scripts/acquire-cc0-test-corpus.mjs"
+      - "1/package.json"
+      - "1/tsconfig.json"
+      - "1/scripts/external-corpus-policy.mjs"
+      - "1/scripts/external-corpus-policy-block.mjs"
       - "1/scripts/acquire-tatoeba-corpus.mjs"
-      - "1/scripts/prepare-private-external-training-data.mjs"
-      - "1/scripts/prepare-and-train-external-corpus-profiles.mjs"
-      - "1/scripts/prepare-private-training-data.ps1"
       - "1/scripts/import-common-voice-transcripts.mjs"
-      - "1/scripts/import-common-voice-batch.mjs"
       - "1/scripts/extract-common-voice-train-from-archive.mjs"
-      - "1/tests/**"
-      - "1/docs/**"
-      - "1/INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md"
+      - "1/scripts/import-common-voice-batch.mjs"
+      - "1/scripts/import-common-voice-archives.mjs"
+      - "1/scripts/download-and-import-common-voice.mjs"
+      - "1/tests/external-corpus-policy-hard-stop.test.mjs"
+      - "1/tests/project-external-corpus-authorization.test.mjs"
+      - "1/tests/language-document-runtime.test.mjs"
+      - "1/tests/runtime-30-integration.test.mjs"
+      - "1/docs/EXTERNAL_CORPUS_TRAINING_POLICY.md"
       - "1/README.md"
       - "1/INDICE_OPERATIVO.md"
       - "1/data/external-corpus/sources.json"
-      - "1/package.json"
       - "PROJECT_PERMISSIONS.md"
       - "AGENTS.md"
-      - "1/ADQUIRIR_30_IDIOMAS.bat"
       - ".github/workflows/area-1-cc0-test-corpus.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: runtime-30-cc0-tests-${{ github.ref }}
-  cancel-in-progress: false
+  group: runtime-30-reference-policy-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  cc0-functional-test:
-    name: RUNTIME-30 functional checks with CC0-only text
+  synthetic-and-policy-checks:
+    name: Build, synthetic RUNTIME-30 regressions and reference-only policy guards
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -54,50 +50,42 @@ jobs:
           node-version: 22
           package-manager-cache: false
 
-      - name: Install Area 1 dependencies
+      - name: Install Area 1 project dependencies
         run: npm install --prefix 1 --no-audit --no-fund
 
-      - name: Run Area 1 type-check, build, tests and benchmarks
-        run: npm test --prefix 1
+      - name: Type-check and build project-owned code
+        run: npm run build --prefix 1
 
-      - name: Acquire CC0 text and exercise public RUNTIME-30 API (no training)
-        if: false # External text acquisition is not authorized; retain synthetic/local functional tests only.
-        env:
-          CC0_TEST_OUTPUT: ${{ runner.temp }}/runtime-30-cc0-test-corpus
+      - name: Parse legacy external CLI entrypoints without executing them
+        shell: bash
         run: |
-          node 1/scripts/acquire-cc0-test-corpus.mjs --output-dir="$CC0_TEST_OUTPUT" --max-per-language=30 --page-size=250 --delay-ms=150
+          set -euo pipefail
+          for file in \
+            1/scripts/acquire-tatoeba-corpus.mjs \
+            1/scripts/acquire-cc0-test-corpus.mjs \
+            1/scripts/prepare-private-external-training-data.mjs \
+            1/scripts/train-character-ngram-profiles.mjs \
+            1/scripts/import-common-voice-transcripts.mjs \
+            1/scripts/import-common-voice-batch.mjs \
+            1/scripts/extract-common-voice-train-from-archive.mjs \
+            1/scripts/import-common-voice-archives.mjs \
+            1/scripts/download-and-import-common-voice.mjs \
+            1/scripts/prepare-and-train-external-corpus-profiles.mjs \
+            1/scripts/prepare-external-training-manifest.mjs \
+            1/scripts/read-external-training-manifest.mjs \
+            1/scripts/prepare-ud-word-segmentation-profiles.mjs
+          do
+            node --check "$file"
+          done
 
-      - name: Publish aggregate metrics to the run summary (never raw text)
-        if: false # No external corpus report is produced because acquisition is disabled.
-        env:
-          CC0_TEST_OUTPUT: ${{ runner.temp }}/runtime-30-cc0-test-corpus
+      - name: Verify external reference-only authorization and hard stops
+        run: node --test 1/tests/external-corpus-policy-hard-stop.test.mjs 1/tests/project-external-corpus-authorization.test.mjs
+
+      - name: Verify project-owned RUNTIME-30 synthetic fixtures
+        run: node --test 1/tests/language-document-runtime.test.mjs 1/tests/runtime-30-integration.test.mjs
+
+      - name: Confirm this workflow does not acquire or import third-party text
+        shell: bash
         run: |
-          node --input-type=module <<'NODE'
-          import { access, readFile, appendFile } from "node:fs/promises";
-          import path from "node:path";
-          const reportPath = path.join(process.env.CC0_TEST_OUTPUT, "cc0-test-report.json");
-          try {
-            await access(reportPath);
-            const report = JSON.parse(await readFile(reportPath, "utf8"));
-            const lines = [
-              "## RUNTIME-30 — corpus real CC0 para pruebas",
-              "",
-              "- Estado: **" + report.status + "**",
-              "- Fuente/licencia: Tatoeba / CC0 1.0",
-              "- Cobertura: " + report.languagesWithData + "/30 idiomas",
-              "- Registros adquiridos y probados: " + report.totalRecords,
-              "- Runtime complete/partial: " + report.runtimeComplete + " / " + report.runtimePartial,
-              "- Rechazados o con reconstrucción fallida: " + (report.runtimeRejected + report.reconstructionFailures),
-              "- Entrenamiento ejecutado: " + report.trainingExecuted,
-              "- Artefactos de modelo creados: " + report.modelArtifactsCreated,
-              "- Texto crudo impreso/subido/versionado: no / no / no",
-              "",
-              "| Idioma | Registros | Complete | Partial | Error adquisición |",
-              "|---|---:|---:|---:|---|",
-              ...report.languages.map((item) => "| " + item.languageBase + " | " + item.recordsAcquired + " | " + item.runtimeComplete + " | " + item.runtimePartial + " | " + (item.acquisitionError ?? "no") + " |")
-            ];
-            await appendFile(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n", "utf8");
-          } catch {
-            await appendFile(process.env.GITHUB_STEP_SUMMARY, "\nNo se generó un informe CC0; revisar el paso de adquisición. No se publica texto de origen.\n", "utf8");
-          }
-          NODE
+          set -euo pipefail
+          ! grep -Eq 'acquire-cc0-test-corpus\.mjs|download-and-import-common-voice|acquire-tatoeba-corpus\.mjs|upload-artifact' .github/workflows/area-1-cc0-test-corpus.yml

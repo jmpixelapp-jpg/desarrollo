@@ -35,11 +35,16 @@ test("legacy acquisition and training workflows cannot run", async () => {
   assert.match(training, /train-linguistic-profiles:\s*\n\s+if: false/u);
   assert.match(area2, /acquire-tatoeba-cc0:\s*\n\s+[^\n]*\n\s+if: false/u);
   assert.match(cc0, /synthetic regression and reference-policy verification/u);
-  assert.doesNotMatch(cc0, /acquire-cc0-test-corpus\.mjs/u);
-  assert.doesNotMatch(cc0, /download-and-import-common-voice\.mjs/u);
-  assert.doesNotMatch(cc0, /acquire-tatoeba-corpus\.mjs/u);
+  assert.match(cc0, /node --check "\$file"/u);
+  assert.doesNotMatch(cc0, /run:.*(?:acquire-cc0-test-corpus|download-and-import-common-voice|acquire-tatoeba-corpus)/u);
   assert.match(cc0, /tests\/external-corpus-policy-hard-stop\.test\.mjs/u);
   assert.doesNotMatch(cc0, /upload-artifact/u);
+
+  const commonVoice = await read("../../.github/workflows/area-1-common-voice-batch.yml");
+  assert.match(commonVoice, /reference-only guard checks/u);
+  assert.match(commonVoice, /external-corpus-policy-hard-stop\.test\.mjs/u);
+  assert.doesNotMatch(commonVoice, /npm run verify:common-voice-import/u);
+  assert.doesNotMatch(commonVoice, /node scripts\/(?:import|download)-common-voice/u);
 });
 
 test("legacy Windows launchers stop without invoking npm or node", async () => {

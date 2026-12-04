@@ -1,3 +1,11 @@
+## 2026-12-04 — endurecimiento de integridad de segmentos para enlaces evento-entidad
+
+- `narrative-event-entity-linking.ts` valida ahora todos los registros de oración antes de ordenarlos, de modo que una entrada nula/mal formada produce un error de dominio controlado y no una excepción accidental dentro del comparador.
+- Tras validar, ordena los spans por offset y rechaza segmentos de oración solapados antes de asignar menciones. Esto evita que una mención situada en dos segmentos ambiguos se adjudique silenciosamente al último segmento.
+- Pruebas añadidas: rechazo de spans de oración solapados y rechazo controlado de registros de oración mal formados.
+- Commits: implementación `1d34d730f74cfbd5ad794d7bfa9a8a783e8143af`; pruebas `72797d699c2e83a4da6a320cd7a374314adaac0d`.
+- CI Área 3 e integraciones iniciadas para el commit de pruebas; resultados pendientes al registrar esta nota. No se declara validado hasta consultar los workflows.
+
 ## 2026-12-04 — coherencia global: ciclos en dependencias narrativas explícitas
 
 - `NARRATIVE_GLOBAL_COHERENCE_AUDIT_VERSION = 0.2.0` añade la señal `dependency-cycle` para componentes fuertemente conexos formados únicamente por vínculos `depends-on` con estado `supported`.

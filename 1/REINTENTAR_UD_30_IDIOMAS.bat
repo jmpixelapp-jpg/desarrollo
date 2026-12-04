@@ -1,17 +1,11 @@
 @echo off
 setlocal
-title Motor Literario - UD externo desactivado
+title Motor Literario - operaciones externas bloqueadas
 echo.
-echo ============================================================
-echo  REINTENTO UD EXTERNO DESACTIVADO
-echo ============================================================
+echo OPERACION BLOQUEADA POR LA POLITICA VIGENTE DEL PROYECTO.
+echo Los materiales externos solo pueden consultarse legalmente como referencia
+echo para desarrollar componentes y recursos originales independientes.
+echo No se autoriza adquirir, importar, preparar, incorporar ni entrenar con corpus externos.
+echo Consulte PROJECT_PERMISSIONS.md.
 echo.
-echo Este iniciador pertenecia al flujo antiguo de datos UD CC BY-SA
-echo y preparacion de perfiles de entrenamiento.
-echo La autorizacion vigente permite material externo solo para pruebas.
-echo No se descargara material ni se ejecutara entrenamiento.
-echo.
-echo Para las pruebas reales RUNTIME-30 use:
-echo  ADQUIRIR_30_IDIOMAS.bat
-echo.
-exit /b 2
+exit /b 9

@@ -15,6 +15,7 @@ En `src/canonical-document-adapter.ts`:
 - Se incorporan `utf-32le` y `utf-32be` al tipo de codificación del mapa y a los metadatos de origen.
 - Se aceptan sus etiquetas BOM correspondientes.
 - Se valida longitud BOM de cuatro bytes para UTF-32; UTF-8 sigue usando tres, UTF-16 dos y `none` cero.
+- Para cada checkpoint UTF-32 se valida el offset exacto esperado (cuatro bytes por scalar Unicode), contando el tramo UTF-16 nuevo de forma lineal y respetando pares sustitutos.
 - Se mantienen las validaciones existentes de longitudes, monotonicidad de checkpoints, cobertura byte↔UTF-16, límites de intervalo y prohibición de dividir pares sustitutos.
 - El adaptador conserva el texto y los metadatos; no vuelve a decodificar ni modifica los bytes/texto recibidos.
 
@@ -27,6 +28,7 @@ En `src/canonical-document-adapter.ts`:
 - Texto `A😀ñ`: tres puntos de código, cuatro unidades UTF-16, longitud binaria calculada a cuatro bytes por scalar.
 - Comprobación de conservación literal del texto, encoding, BOM y longitud.
 - Rechazo de un mapa UTF-32 que declara incorrectamente un BOM de dos bytes.
+- Rechazo de un checkpoint UTF-32 desalineado (un byte extra respecto al scalar correspondiente).
 
 Comandos para CI/local:
 

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0.0",
+  "catalogId": "AREA2-DATA163-VERIFIED-EXTERNAL-PD-CC0-TEST-SOURCES",
+  "purpose": "private-technical-tests-only",
+  "note": "External-source records with official artifact URLs. Source texts are not stored in this repository. Private staging is ephemeral and removed by CI. The catalog records provenance/rights and aggregate acquisition status only.",
+  "sources": [
+    {
+      "sampleId": "sv-jerusalem-i-lagerlof-1901-cc0",
+      "documentId": "DATA176-SV-LAGERLOF-JERUSALEM-I-1901",
+      "sourceWorkId": "LAGERLOF-JERUSALEM-I-DALARNE-1901",
+      "provider": "Litteraturbanken",
+      "title": "Jerusalem I. I Dalarne",
+      "author": "Selma Lagerlöf",
+      "baseLanguage": "sv",
+      "languageTag": "sv",
+      "originalLanguageTag": "sv",
+      "sourceLocale": "sv",
+      "family": "literary-corpus",
+      "publicationYear": 1901,
+      "sourceEditionYear": 1901,
+      "authorDeathYear": 1940,
+      "sourceEdition": "Albert Bonniers förlag, Stockholm 1901",
+      "sourceArtifactFormat": "EPUB",
+      "sourceArtifactUrl": "https://litteraturbanken.se/txt/epub/Lagerl%C3%B6fS_JerusalemI.epub",
+      "sourcePageUrl": "https://litteraturbanken.se/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/JerusalemI/",
+      "sourceWorkUrl": "https://urn.kb.se/resolve?urn=urn:nbn:se:lb-lb53884-etext",
+      "licenseEvidenceUrl": "https://litteraturbanken.se/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/JerusalemI/sida/III/etext?om-boken",
+      "authorshipEvidenceUrl": "https://www.svenskaakademien.se/svenska-akademien/ledamotsregister/selma-lagerl%C3%B6f",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "jurisdictionCode": "BR",
+      "rightsReviewReference": "DATA176-SV-LAGERLOF-JERUSALEM-I-1901-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "rightsStatus": "approved-for-private-technical-tests-only",
+      "rightsLegalBasis": "Selma Lagerlöf died on 16 March 1940. Under Brazil Lei 9.610/1998 art. 41, the 70-year term begins 1 January after death and ended 31 December 2010; the underlying work entered the public domain in Brazil on 1 January 2011. Litteraturbanken identifies its 1901 Stockholm edition as free from known copyright restrictions and declares CC0 1.0 for the specific e-book. This is a documented project screening, not a legal opinion.",
+      "sourceQuality": "curated-e-text-based-on-1901-printed-edition",
+      "sourceQualityNote": "Litteraturbanken's general description states that its e-texts are based on printed first editions or later scholarly editions and carefully proofread. This project has not performed an independent native-speaker review, and the 52 observer warnings remain open. Not gold or semantically certified.",
+      "acquisition": {
+        "workflowUrl": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47446580511",
+        "retrievedAt": "2026-12-04T23:25:29Z",
+        "archiveBytes": 537412,
+        "preparedTextBytes": 428103,
+        "observedCodePoints": 404527,
+        "spineDocumentCount": 20,
+        "auditedResourceCount": 1,
+        "completeDocumentCount": 1,
+        "partialDocumentCount": 0,
+        "auditStatus": "passed",
+        "coverageStatus": "incomplete",
+        "warningCount": 52,
+        "omissionCount": 0,
+        "sha256VerifiedInPrivateStaging": true,
+        "privateWorkspaceCleanup": "success",
+        "sourceTextPublished": false,
+        "hashesPublished": false
+      },
+      "usage": {
+        "testOnly": true,
+        "product": false,
+        "training": false,
+        "gold": false,
+        "redistribution": false,
+        "data30Admission": false
+      },
+      "targetCoverageNote": "Counts only as base tag sv. No independent Swedish regional variant is accredited."
+    }
+  ]
+}

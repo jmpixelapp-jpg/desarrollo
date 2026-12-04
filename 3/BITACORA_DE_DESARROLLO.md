@@ -1967,3 +1967,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
   3. Completar contexto de párrafo/escena y discurso indirecto conservando spans y abstenciones.
   4. Integrar ejecución con snapshots/documentos originales autorizados cuando RUNTIME-30 y DATA-30 entreguen evidencia admitida.
   5. No elevar cobertura gold ni aceptación por los tests sintéticos de esta capa.
+
+
+### Corrección de CI — lectura contextual por acontecimiento (2026-12-04)
+
+- **Primera ejecución:** Área 3 workflow [#47438607539](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47438607539) falló en TypeScript `TS2345`: el DTO temporal no expone cabecera `projectId/documentId/revision`.
+- **Causa:** la nueva capa intentó validar metadatos de snapshot a nivel de informe para un tipo que solo lleva identidad dentro de la evidencia de cada relación.
+- **Corrección:** se elimina esa suposición y se mantienen validaciones estrictas de cada `cueEvidence`, `referenceEventEvidence` y `currentEventEvidence` contra el snapshot exacto. No se debilita la validación ni se acepta un vínculo sin spans válidos.
+- **Estado:** commit correctivo; type-check/build/tests y workflows transversales deben volver a consultarse. La primera ejecución se conserva como fallo documentado.

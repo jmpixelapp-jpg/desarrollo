@@ -44,3 +44,8 @@ La nueva capa compone señales previas; no reemplaza el análisis morfológico/s
 ## Pruebas
 
 `3/tests/multilingual-document-reading-context.test.mjs` cubre composición de expedientes con diálogo/referencias/entidades, separación entre orden de lectura y tiempo narrativo y exposición de la ruta en los 30 códigos base. La ejecución de CI del commit correspondiente debe registrarse en esta ficha y en la bitácora antes de declarar validación técnica completada.
+
+
+## Incidencia y corrección de la primera CI
+
+La primera ejecución del workflow Área 3 (#47438607539) falló por una incompatibilidad tipada: el informe de relaciones temporales no declara metadatos de snapshot en su cabecera. La corrección valida cada relación mediante sus evidencias de cue, evento de referencia y evento actual, todas cotejadas con el snapshot. No se relaja el contrato ni se infiere identidad documental desde el informe. La nueva ejecución del commit correctivo queda pendiente.

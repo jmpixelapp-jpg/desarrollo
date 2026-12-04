@@ -141,7 +141,8 @@ export function buildMultilingualDocumentReadingContext(input: {
   belongsToSnapshot(pronouns, snapshot, "pronouns");
   belongsToSnapshot(speakers, snapshot, "speakers");
   belongsToSnapshot(entityLinks, snapshot, "entityLinks");
-  belongsToSnapshot(temporal, snapshot, "temporal");
+  // El informe temporal no incluye cabecera de snapshot; cada relación y sus tres spans
+  // se validan individualmente contra este snapshot inmediatamente debajo.
   belongsToSnapshot(causal, snapshot, "causal");
   if (narrative.language !== language || sentenceUnits.language !== language ||
       pronouns.language !== language || speakers.language !== language ||

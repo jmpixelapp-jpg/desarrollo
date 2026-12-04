@@ -1,3 +1,11 @@
+## Corrección de validación — 4 de diciembre de 2026
+
+- Primera CI del incremento `16b86623488d9905d698f022f32285217f7c4d95` falló en Type-check (TS2345): el reporte de relaciones temporales no expone cabecera `projectId/documentId/revision`.
+- Corrección aplicada en la capa nueva: cada evidencia temporal se valida individualmente contra el snapshot exacto; no se confía en metadatos inexistentes.
+- Se conserva el fallo histórico y se dispara nueva CI para el commit correctivo. Aún no hay aprobación técnica terminal de esta capacidad.
+
+---
+
 # Actualización COMPRENSIÓN-30 — lectura contextual por acontecimiento (4 de diciembre de 2026)
 
 ## Implementación integrada en el paquete

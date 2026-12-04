@@ -8,8 +8,8 @@
  * streamed past without extraction or persistence.
  */
 import { createHash } from "node:crypto";
-import { createReadStream, createWriteStream } from "node:fs";
-import { lstat, mkdtemp, readFile, realpath, rm, stat } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { lstat, mkdtemp, open, readFile, realpath, rm, stat } from "node:fs/promises";
 import { once } from "node:events";
 import { finished, pipeline } from "node:stream/promises";
 import { Transform } from "node:stream";
@@ -372,11 +372,9 @@ export async function extractTrainTsvFromTarGz(archivePath, targetPath, dependen
         if (memberSize < 1 || memberSize > MAX_TRAIN_TSV_BYTES) {
           throw fail("train-tsv-size-invalid", "train.tsv está vacío o supera el límite de 1 GiB.");
         }
-        output = (dependencies.createWriteStream ?? createWriteStream)(tempPath, {
-          flags: "wx",
-          mode: 0o600
-        });
+        const outputHandle = await open(tempPath, "wx", 0o600);
         outputCreated = true;
+        output = outputHandle.createWriteStream();
         await reader.consumeExact(memberSize, async part => {
           extractedBytes += part.byteLength;
           trainHash.update(part);

@@ -114,3 +114,19 @@ Para importar archivos descargados localmente:
 En Windows, define `MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR` con la carpeta de descargas y opcionalmente `MOTOR_LITERARIO_COMMON_VOICE_LANGUAGES`; después ejecuta `1/ENTRENAR_30_IDIOMAS.bat`. El valor predeterminado de idiomas es la lista anterior. El lanzador utiliza `%USERPROFILE%\MotorLiterario-Corpus` como almacenamiento persistente privado fuera de Git; Tatoeba y Common Voice se quedan bajo ese mismo directorio para que el manifiesto los combine.
 
 El importador verifica los 27 IDs/locale/licencia contra el catálogo, acepta solo CC0-1.0 y extrae únicamente `train.tsv`. El informe enumera paquetes presentes, ausentes y fallidos. Un paquete ausente no se contabiliza como adquirido; el entrenamiento debe informar huecos y no inventar muestras.
+
+### Descarga automática Common Voice mediante Mozilla Data Collective API
+
+El repositorio incluye `1/scripts/download-and-import-common-voice.mjs`. Usa la API oficial de Mozilla Data Collective para consultar la ficha pública, solicitar una URL de descarga autenticada y descargar/validar el paquete exacto, antes de invocar el importador privado de archivos. Solo acepta los paquetes exactos de Common Voice Scripted Speech 27.0 incluidos en el catálogo CC0-1.0 de Área 1.
+
+**Requisitos del operador:**
+1. Crear una clave API en Mozilla Data Collective: Profile → API.
+2. Iniciar sesión en la web de Mozilla Data Collective y completar el perfil, aceptar los términos y solicitar/obtener cualquier aprobación de acceso que exija el dataset.
+3. Proporcionar la clave solo como variable de entorno `MDC_API_KEY`; no escribirla en archivos del proyecto, no incluirla en argumentos, logs, issues ni commits.
+4. Ejecutar, por ejemplo:
+   `MDC_API_KEY=CLAVE npm run download:import:common-voice --prefix 1 -- --output-root=RUTA_PRIVADA --languages=ta --max-archive-gib=20`
+   En Windows, definir `MDC_API_KEY` y `MOTOR_LITERARIO_DOWNLOAD_COMMON_VOICE=1`, y después ejecutar `1/ENTRENAR_30_IDIOMAS.bat`.
+
+La API de descargas requiere autenticación y una aceptación previa de condiciones en su portal. Un HTTP 401 indica clave ausente/inválida; un HTTP 403 indica perfil/términos/aprobación pendiente; un HTTP 402 indica paquete de pago. El script no intenta eludir esos requisitos. El catálogo y la ficha pública se comprueban antes de solicitar la descarga.
+
+Los paquetes, transcripciones y recibos quedan privados fuera de Git. La clave, las URLs firmadas y el texto de oraciones no se guardan ni se imprimen. Se valida tamaño y SHA-256 cuando el servicio los publica. La descarga se detiene si supera `--max-archive-gib`. El script procesa solo `train.tsv`, elimina IDs de hablante/rutas/audio/demografía y deja un informe agregado seguro.

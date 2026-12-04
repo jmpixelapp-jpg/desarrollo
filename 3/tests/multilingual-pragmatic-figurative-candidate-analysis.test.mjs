@@ -148,6 +148,33 @@ test("validates every original speech-act, register and figurative span for all 
   assert.equal(figurativeCases, 60);
 });
 
+test("applies reference annotations to a different target document without requiring identical sample text", async () => {
+  const speechRows = await loadSource(SOURCES[0]);
+  const speech = speechRows.find(row => row.languageCode === "en" && row.sampleKind === "acceptance-commitment");
+  const target = "At the archive door, she replied, “Yes, I can help with that.”";
+  const speechReport = analyzeMultilingualPragmaticFigurativeCandidates({
+    snapshot: snapshot(speech, target, "independent-speech-target"),
+    drafts: [speech]
+  });
+  assert.equal(speechReport.pragmaticCandidates.length, 1);
+  assert.equal(speechReport.pragmaticCandidates[0].referenceSampleText, getText(speech));
+  assert.equal(speechReport.pragmaticCandidates[0].sourceEvidence.excerpt, target);
+  assert.ok(speechReport.pragmaticCandidates[0].markedSpans.some(item => item.spanName === "actMarkerSpan" && item.evidence.excerpt === "Yes"));
+
+  const figureRows = await loadSource(SOURCES[3]);
+  const figure = figureRows.find(row => row.languageCode === "en" && row.sampleKind === "simile");
+  const figurativeTarget = "The silence lingered like fresh snow.";
+  const figureReport = analyzeMultilingualPragmaticFigurativeCandidates({
+    snapshot: snapshot(figure, figurativeTarget, "independent-figurative-target"),
+    drafts: [figure]
+  });
+  assert.equal(figureReport.figurativeCandidates.length, 1);
+  assert.equal(figureReport.figurativeCandidates[0].sourceEvidence.excerpt, figurativeTarget);
+  assert.equal(figureReport.figurativeCandidates[0].figurativeEvidence.excerpt, "like fresh snow");
+  assert.equal(figureReport.figurativeCandidates[0].tenorEvidence.excerpt, "The silence");
+  assert.equal(figureReport.figurativeCandidates[0].vehicleEvidence.excerpt, "fresh snow");
+});
+
 test("does not mislabel simile/metaphor resources as reviewed idioms", async () => {
   const rows = await loadSource(SOURCES[3]);
   const row = rows.find(item => item.languageCode === "es" && item.sampleKind === "metaphor");

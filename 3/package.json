@@ -13,7 +13,8 @@
     "corpus:admission-import": "npm run build && node scripts/multilingual-corpus-admission-import.mjs",
     "samples:analyze": "npm run build && node scripts/analyze-own-language-sample-drafts.mjs",
     "demo:coherence": "npm run build && node scripts/run-global-coherence-demo.mjs",
-    "document:understand": "npm run build && node scripts/analyze-document-understanding.mjs"
+    "document:understand": "npm run build && node scripts/analyze-document-understanding.mjs",
+    "corpus:public-domain-audit": "node scripts/audit-public-domain-human-corpus.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

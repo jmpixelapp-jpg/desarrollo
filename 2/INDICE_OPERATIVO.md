@@ -1,12 +1,11 @@
-## Permiso vigente para material externo
+## Permiso general y excepción DATA-162 para corpus externo de pruebas
 
-Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo se consultan lícitamente como referencia para desarrollo independiente. No se descargan/importan a DATA-30, no se entrenan modelos con ellos y no se incorporan al producto. Los apartados DATA-78 y los comandos de entrenamiento externos son históricos y quedan suspendidos.
+La regla general de [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md) sigue siendo reference-only. La excepción específica DATA-162 permite buscar, descargar, preparar y utilizar escritos de dominio público verificable o con licencias compatibles **solo** para pruebas técnicas DATA-30 y validación posterior COMPRENSIÓN-30, bajo comprobación de derechos por obra/edición/transcripción, trazabilidad e aislamiento privado temporal. No permite entrenamiento, perfiles derivados, corpus propio, runtime/producto, redistribución ni usos diferentes. Los históricos y pipelines externos de entrenamiento siguen suspendidos.
 
-La guía operativa completa es [DATA-159 — referencias externas y desarrollo independiente](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
-
-La priorización de candidatos CJK está documentada en [DATA-160 — cola de revisión por evidencia](docs/DATA_160_CJK_REVIEW_QUEUE_EVIDENCE_PRIORITY.md).
-
-La conservación train/holdout por idioma base y tag exacto está documentada en [DATA-161 — conservación de particiones y evidencia CJK por tag](docs/DATA_161_CJK_TAG_PARTITION_CONSERVATION.md).
+- [DATA-162 — autorización específica, derechos, trazabilidad y aislamiento](docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md)
+- [DATA-163 — triage de los 11 idiomas ausentes y fuentes candidatas](docs/DATA_163_DATA154_MISSING_LANGUAGE_TRIAGE_2026-12-04.md)
+- [DATA-164 — recepción humana original: 194 espacios y 0 documentos](docs/DATA_164_ORIGINAL_HUMAN_INTAKE_ZERO_RECEIPTS_2026-12-04.md)
+- [DATA-159 — referencia externa y desarrollo independiente](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md)
 
 ## Entrega verificada DATA-105 — 3 de diciembre de 2026
 

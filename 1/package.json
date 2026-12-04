@@ -169,7 +169,9 @@
     "import:common-voice-archive": "node scripts/extract-common-voice-train-from-archive.mjs",
     "verify:common-voice-archive": "node --test tests/common-voice-archive-pax-path.test.mjs tests/common-voice-archive-train-extraction.test.mjs",
     "verify:common-voice-archive-and-import": "npm run verify:common-voice-archive && npm run verify:common-voice-import",
-    "verify:runtime-30": "npm run build && node --test tests/runtime-30-integration.test.mjs tests/runtime-30-punctuation-integration.test.mjs tests/language-document-runtime.test.mjs"
+    "verify:runtime-30": "npm run build && node --test tests/runtime-30-integration.test.mjs tests/runtime-30-punctuation-integration.test.mjs tests/language-document-runtime.test.mjs",
+    "acquire:test-corpus:cc0": "node scripts/acquire-cc0-test-corpus.mjs",
+    "verify:cc0-test-corpus": "npm run build && node --test tests/cc0-test-corpus.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -96,21 +96,40 @@ function parseCandidateState(report, label, language, thresholds) {
     ...channels.exactBoundaryNgram.keys(),
     ...channels.icuWholeWord.keys()
   ]);
-  const candidates = [...surfaces].sort((a,b)=>a<b?-1:a>b?1:0).map(surface=>{
+  const candidates = [...surfaces].map(surface=>{
     const ngram=channels.exactBoundaryNgram.get(surface)??null;
     const wholeWord=channels.icuWholeWord.get(surface)??null;
     const usedChannels=[];
     if(ngram)usedChannels.push("exactBoundaryNgram");
     if(wholeWord)usedChannels.push("icuWholeWord");
+    const channelEvidence=[ngram,wholeWord].filter(Boolean);
+    const reviewEvidence={
+      supportingChannelCount:channelEvidence.length,
+      minimumTrainDocuments:Math.min(...channelEvidence.map(item=>item.trainDocuments)),
+      minimumHoldoutDocuments:Math.min(...channelEvidence.map(item=>item.holdoutDocuments)),
+      minimumTrainOccurrences:Math.min(...channelEvidence.map(item=>item.trainOccurrences)),
+      minimumHoldoutOccurrences:Math.min(...channelEvidence.map(item=>item.holdoutOccurrences))
+    };
     return {
       surface,
       channels:usedChannels,
       channelOverlap:usedChannels.length===2,
+      reviewPriority:usedChannels.length===2
+        ? "cross-channel-corroboration"
+        : "single-channel-evidence",
+      reviewEvidence,
       exactBoundaryNgram:ngram,
       icuWholeWord:wholeWord,
       reviewStatus:"pending-native-linguistic-review"
     };
-  });
+  }).sort((a,b)=>
+    Number(b.channelOverlap)-Number(a.channelOverlap) ||
+    b.reviewEvidence.minimumHoldoutDocuments-a.reviewEvidence.minimumHoldoutDocuments ||
+    b.reviewEvidence.minimumTrainDocuments-a.reviewEvidence.minimumTrainDocuments ||
+    b.reviewEvidence.minimumHoldoutOccurrences-a.reviewEvidence.minimumHoldoutOccurrences ||
+    b.reviewEvidence.minimumTrainOccurrences-a.reviewEvidence.minimumTrainOccurrences ||
+    (a.surface<b.surface?-1:a.surface>b.surface?1:0)
+  ).map((item,index)=>({...item,reviewOrder:index+1}));
   return {
     documents,trainDocuments,holdoutDocuments,partialDocuments,
     eligibleCandidateCounts:eligibleCounts,

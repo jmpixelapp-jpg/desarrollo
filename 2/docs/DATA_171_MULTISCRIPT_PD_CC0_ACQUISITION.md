@@ -108,3 +108,8 @@ La primera ejecución, [#47437985199](https://github.com/jmpixelapp-jpg/desarrol
 5. **P2 — aceptación:** solo después de demostrar adquisición suficiente en las 30 bases, diseñar el gate de calidad por idioma/tag y continuar con la validación de COMPRENSIÓN-30. Ninguna de estas muestras privadas es gold ni entra en DATA-30.
 
 **Estado de integración:** PR [#343](https://github.com/jmpixelapp-jpg/desarrollo/pull/343) abierta en la rama `data163-multiscript-bn-pl-20261204`; `main` no se modificó. La CI específica DATA-163 está verde. Las integraciones de Área 2→3 y transversal se registran por separado y no se presumen aprobadas por el éxito del workflow privado.
+
+
+## DATA-172 — resultado de la siguiente criba bibliográfica
+
+La inspección de otros registros del mismo manifiesto identificó recursos en `ru`, `hi`, `ar` y `ja`, pero ninguno queda autorizado todavía: el ruso apunta a una edición crítica de 1978; el hindi requiere resolver una reimpresión de 1938 frente a la primera de 1917; el árabe no declara ejemplar base; y el Aozora japonés deriva de una base editorial de 1992/1987. Además, el manifiesto no presenta `id`, `ro` ni `da`. No se descargaron ni añadieron estas obras. Evidencias y plan: [DATA-172](DATA_172_SOURCE_REVIEW_QUEUE_2026-12-04.md).

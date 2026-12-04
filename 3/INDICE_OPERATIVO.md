@@ -1,3 +1,7 @@
+## Auditoría de continuidad — 2026-12-04
+
+- [Auditoría técnica y de permisos](docs/AUDITORIA_CONTINUIDAD_TECNICA_Y_PERMISOS_2026-12-04.md): verifica la política de referencia-only, los hard stops de Área 1/2, los workflows históricos deshabilitados y los contadores de aceptación pendientes. No declara nuevas pruebas de CI.
+
 ## Permiso vigente para material externo
 
 Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo como referencia lícita para desarrollo independiente. No copiar, entrenar, distribuir ni incorporar a COMPRENSIÓN-30/producto. Los documentos de autorización externa de 2026-12-02 se conservan como historial y quedan supersedidos.

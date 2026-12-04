@@ -162,3 +162,20 @@ Por defecto, los datos quedan en:
 Ejemplo típico: `C:\Users\<usuario>\MotorLiterario-Corpus`. Para cambiar la carpeta sin editar el archivo, defina la variable de entorno `MOTOR_LITERARIO_CORPUS_ROOT` antes de ejecutarlo. Requisitos: Node.js 22.13.0 o superior y acceso a Internet. No descarga Common Voice, porque los paquetes oficiales se obtienen por separado desde Mozilla Data Collective.
 
 La CI Windows ejecuta el archivo `.bat` con npm simulado y comprueba que los pasos Tatoeba/UD y las rutas con espacios se transmiten correctamente; esa prueba no descarga datos.
+
+
+## DATA-181 — reintento de UD sin volver a descargar Tatoeba
+
+Si la primera ejecución de `ADQUIRIR_30_IDIOMAS.bat` terminó la adquisición/entrenamiento Tatoeba pero falló después durante UD, no repitas el iniciador inicial: volvería a ejecutar el flujo completo de Tatoeba.
+
+En ese caso, abre la carpeta `1` y haz doble clic en:
+
+```text
+REINTENTAR_UD_30_IDIOMAS.bat
+```
+
+El iniciador usa la misma carpeta privada (`%USERPROFILE%\\MotorLiterario-Corpus`, salvo que `MOTOR_LITERARIO_CORPUS_ROOT` se haya personalizado) y ejecuta el modo `-ReuseExistingTatoeba -IncludeUdWordSegmentation`. Antes de tocar UD, el lanzador realiza el preflight solo lectura del corpus ya guardado: exige 30/30 idiomas, resumen completo, conteos y SHA-256 correctos. Si falta Tatoeba, hay checkpoints parciales o falla un hash, se detiene sin descargar UD ni sustituir archivos. Si la auditoría pasa, vuelve a crear una carpeta UD con timestamp y descarga únicamente las cinco particiones `train`; no descarga `dev`, `test` ni vuelve a adquirir Tatoeba.
+
+Este reintento es válido solo cuando Tatoeba ya terminó correctamente. Si la adquisición Tatoeba se interrumpió o no está completa, utiliza el modo de reanudación `-Resume` con los mismos parámetros originales; no uses el reintento UD.
+
+La CI Windows comprueba el orden de instalación, preflight de reutilización, reutilización del perfil Tatoeba y ejecución UD con npm simulado y una ruta de salida con espacios. Esa prueba verifica el forwarding, no descarga corpus reales.

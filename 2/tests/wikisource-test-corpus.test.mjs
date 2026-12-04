@@ -454,7 +454,7 @@ test("DATA-166 outcome diagnostics end each language record with a real newline"
   const lines = source.split("\\n").filter(line => line.includes("DATA-166_OUTCOME"));
   assert.equal(lines.length, 3);
   for (const line of lines) {
-    assert.match(line, /DATA-166_OUTCOME.*\\+\\s*"\\\\n"\\);\\s*$/u);
-    assert.equal(line.includes(' + "\\\\n");'), false);
+    assert.ok(line.endsWith(String.raw`"\n");`));
+    assert.equal(line.endsWith(String.raw`"\\n");`), false);
   }
 });

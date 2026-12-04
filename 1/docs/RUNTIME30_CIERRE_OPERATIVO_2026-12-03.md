@@ -53,3 +53,27 @@ Este comando compila TypeScript y ejecuta las pruebas integradas de los 30 idiom
 3. Mantener explícitas las brechas de segmentación léxica y revisión gold de zh/ja/th/vi hasta disponer de recursos propios aprobados por variante.
 
 **Criterio de cierre:** no marcar RUNTIME-30 como completamente terminado mientras falten la persistencia local solicitada o los criterios lingüísticos de aceptación que el propietario defina. El éxito de una prueba de CI no convierte datos temporales en datos guardados en el PC.
+
+
+## Nueva validación integral confirmada — 2026-12-04 UTC
+
+El workflow de Área 1 `47254553693`, sobre el commit `6a4038094ae8fc15d00d52d1a86abfcfda18c8d2`, completó su trabajo de TypeScript/QA con **2.212 pruebas aprobadas y cero fallos**. El log registra explícitamente:
+
+- `# tests 2212`
+- `# pass 2212`
+- `# fail 0`
+- Prueba pública `RUNTIME-30 public document processor resolves all 97 catalogued locale tags`: aprobada.
+- Prueba de segmentación de bajo nivel para las 97 etiquetas sin fallback silencioso: aprobada.
+- Auditoría de los 30 paquetes de idioma y verificación de muestras originales: aprobadas.
+
+En la misma ejecución, las matrices Node.js 26 de `windows-latest` y `ubuntu-latest` finalizaron en `success`. En la última consulta de estado, el trabajo `macos-latest` seguía en cola; por ello, esta nueva ejecución no se registra como matriz completa de tres sistemas.
+
+La integración cruzada de Áreas 1–3 `47254553743`, sobre el mismo commit, finalizó en `success`: compilación de las tres áreas, ingestión de recursos propios originales de Área 1 hacia Área 2, interpretación de borradores sintéticos en los 30 idiomas por Área 3, suites unitarias y pruebas de integración real entre áreas.
+
+Esta evidencia demuestra consistencia técnica de las APIs y contratos probados; no reemplaza revisión humana nativa, corpus gold, detección automática ni aprobación de recursos léxicos pendientes.
+
+## DATA-181 — recuperación de UD sin repetir Tatoeba
+
+Se añadió `1/REINTENTAR_UD_30_IDIOMAS.bat` para el caso específico en que Tatoeba ya quedó preparado en el PC, pero UD falló. El iniciador ejecuta `-ReuseExistingTatoeba -IncludeUdWordSegmentation`; el PowerShell realiza el preflight de 30/30, resumen, conteos y SHA-256 antes de reutilizar Tatoeba y volver a intentar únicamente los cinco paquetes UD train-only. Si el corpus Tatoeba no está completo o no pasa integridad, se detiene sin seguir.
+
+El workflow Windows se amplió para probar el orden del reintento con npm simulado, sin descargar corpus. Esa nueva comprobación queda pendiente del resultado del workflow posterior al commit DATA-181; no se afirma todavía que haya pasado.

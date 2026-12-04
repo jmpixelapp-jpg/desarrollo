@@ -6,6 +6,10 @@
 **Estado:** vigente; prevalece sobre toda autorización, nota, script, registro o documentación anterior que la contradiga.  
 **Instrucción del propietario:** utilizar material de terceros protegido por derechos de autor únicamente como material de referencia para desarrollar nuestro propio trabajo original e independiente.
 
+## Guía operativa DATA-30
+
+La aplicación concreta para textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos, recursos derivados y perfiles externos está desarrollada en [DATA-159 — referencias externas y desarrollo independiente](2/docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md). Leerla junto con esta política antes de ejecutar herramientas de Área 2.
+
 ## 1. Regla principal — leer antes de adquirir o desarrollar
 
 Se permite consultar material de terceros cuando el acceso y la consulta sean lícitos. Puede incluir textos, libros, corpus, diccionarios, traducciones, transcripciones, anotaciones, documentación lingüística, artículos, modelos y otros recursos. Su función es servir de **referencia de estudio**, no convertirse en contenido, datos o componentes del producto.

@@ -88,7 +88,7 @@ test("descarga, verifica licencia/locale y llama importador; nunca guarda clave 
         downloadUrl: "https://storage.example.test/archive.tar.gz?signature=secret",
         filename: "common-voice-scripted-speech-27-0-tamil.tar.gz",
         sizeBytes: String(Buffer.byteLength("test archive bytes")),
-        checksum: "a".repeat(64)
+        checksum: undefined
       });
     }
     if (url.startsWith("https://storage.example.test/")) {

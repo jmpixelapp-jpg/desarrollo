@@ -11,6 +11,16 @@ Guía operativa de DATA-30: [DATA-159 — referencias externas y desarrollo inde
 
 Esta regla **sustituye todas las autorizaciones anteriores más amplias** que pudieran interpretarse como permiso para copiar, adaptar, entrenar con, redistribuir o integrar directamente material de terceros. Cuando otros documentos o scripts contradigan esta política, prevalece este archivo.
 
+
+## Excepción específica DATA-162 — corpus externo para pruebas (3 de diciembre de 2026)
+
+El propietario concedió una autorización **posterior y específica** para buscar, descargar, preparar y utilizar escritos de dominio público verificable o con licencias que permitan las operaciones concretas, exclusivamente en pruebas técnicas de DATA-30 y en la validación posterior de COMPRENSIÓN-30 para los 30 idiomas objetivo. Se deben conservar fuente, autor, edición/revisión, licencia o evidencia de dominio público, idioma/tag exacto, atribución y trazabilidad.
+
+Esta excepción **sí permite la descarga y preparación privadas para esas pruebas**, aunque el permiso general de referencia-only no lo permita. No permite entrenamiento/ajuste de modelos, perfiles derivados, incorporación a DATA-30 propio, runtime, producto, publicación, redistribución ni ningún uso fuera de esas pruebas/validaciones. Los textos permanecen aislados, privados, fuera de Git y de artefactos públicos. Una adquisición solo cuenta tras descarga real y observación verificable; los derechos de obra, traducción, edición y transcripción se comprueban por separado.
+
+La ficha operativa vinculante, con controles de admisión, trazabilidad, retención y prevalencia, es [DATA-162](2/docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md). Fuera de este alcance estrecho sigue vigente la regla general de referencia-only. 
+
+
 ## 1. Material que se puede consultar como referencia
 
 El permiso del propietario incluye expresamente estas categorías:

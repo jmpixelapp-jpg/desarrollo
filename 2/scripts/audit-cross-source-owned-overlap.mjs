@@ -298,7 +298,7 @@ function validateExternalRecord(record, file, catalog, sourceRegistry, context) 
     if (record.languageTagWasExplicit !== true ||
         typeof sourceEdition !== "string" || !/^[a-z][a-z0-9-]{0,24}$/u.test(sourceEdition) ||
         editionBase !== record.baseLanguage ||
-        (record.languageTag !== record.baseLanguage && !Object.hasOwn(work, "sourceEdition")) ||
+        (record.languageTag !== record.baseLanguage && (!isPlainRecord(work) || !Object.hasOwn(work, "sourceEdition"))) ||
         !regionalVariantValid ||
         !isPlainRecord(work) || !Number.isSafeInteger(work.pageId) || work.pageId <= 0 ||
         !Number.isSafeInteger(work.revisionId) || work.revisionId <= 0 ||

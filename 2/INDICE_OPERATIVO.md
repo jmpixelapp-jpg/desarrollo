@@ -295,3 +295,6 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - [Ficha DATA-118](docs/DATA_118_PLEIAS_COMMON_CORPUS_COVERAGE_AUDIT.md): incorpora recibos de preparación de Common Corpus al auditor 30/97 sin exponer textos/IDs, validar licencias por registro y medir tags regionales declarados.
 - Sin recibo local, la fuente permanece en `awaiting-private-preparation-report`; no se contabiliza como importada.
+
+## DATA-150 — inmutabilidad de informes de recepción humana
+- [Ficha DATA-150](docs/DATA_150_IMMUTABLE_QUEUE_REPORTS.md): congela también colecciones y agregados anidados de la cola para impedir que un consumidor altere después de la auditoría particiones requeridas, progreso por tag/idioma, estados o gates. No autentica recepción ni abre gates.

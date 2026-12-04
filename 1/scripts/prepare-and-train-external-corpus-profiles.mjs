@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 /**
  * Complete private workflow: acquire, audit, manifest, verify, then train
  * a hashed Unicode character n-gram profile. This is not a neural LM.

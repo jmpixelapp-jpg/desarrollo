@@ -42,7 +42,7 @@ test("DATA-163 accepts only the complete source-specific CC0 evidence set", () =
       "Public Domain. Free to read. No Copyright.",
       ["CC0 1.0", "No Copyright", "Tamil Virtual Academy"]
     ),
-    /\/evidencia CC0 está incompleta\/u/
+    /evidencia CC0 está incompleta/u
   );
 });
 

@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 /**
  * Private statistical training of hashed Unicode character n-gram profiles.
  * This is a reproducible orthographic baseline, not a neural language model.

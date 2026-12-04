@@ -16,3 +16,6 @@ El validador de `reviewedAt` ahora compara la fecha UTC declarada con su represe
 
 
 La regresión calendario incluye además `2024-02-29T23:59:59.999Z` como fecha válida y `2025-02-29T12:00:00.000Z` como fecha imposible. Esto comprueba años bisiestos sin ampliar el contrato ni autenticar la identidad del revisor.
+
+
+La regresión de calendario cubre también los años seculares: `1900-02-29` se rechaza y `2000-02-29` se acepta, conforme a la regla gregoriana de años divisibles por 400.

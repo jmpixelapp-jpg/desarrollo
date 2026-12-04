@@ -61,7 +61,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
   if(eventIds.size!==work.events.length) throw new RangeError("El contexto de obra contiene eventId duplicados.");
   const externalCausal=input.crossDocumentCausalLinks?.links??[];
   for(const link of externalCausal) if(!eventIds.has(link.causeEventId)||!eventIds.has(link.effectEventId)) throw new RangeError("Un vínculo causal externo apunta a un acontecimiento ausente.");
-  const dossiers=NarrativeEventInterpretationDossier[];
+  const dossiers: NarrativeEventInterpretationDossier[] = [];
   for(const event of work.events) {
     const incomingTemporal=work.temporalEdges.filter(edge=>edge.toEventId===event.eventId).map(edge=>edge.relationId);
     const outgoingTemporal=work.temporalEdges.filter(edge=>edge.fromEventId===event.eventId).map(edge=>edge.relationId);

@@ -4,6 +4,9 @@ import { createHash } from "node:crypto";
 import {
   processLanguageDocumentWithApprovedLexiconPackages
 } from "../dist/index.js";
+import {
+  inspectLanguageDocumentDeclaredLocales
+} from "../dist/language-document-runtime.js";
 
 const timestamp = "2026-12-04T12:00:00.000Z";
 const utf8 = value => new TextEncoder().encode(value);
@@ -94,6 +97,33 @@ function documentInput({ text = "Straße", languageTag = "de-DE", overrides } = 
     ...(overrides === undefined ? {} : { blockLanguageOverrides: overrides })
   };
 }
+
+test("preflight ligero detecta locales canónicos de cada bloque sin ejecutar la segmentación lingüística", () => {
+  const single = inspectLanguageDocumentDeclaredLocales(documentInput());
+  assert.equal(single.status, "resolved");
+  assert.deepEqual(single.declaredTags, ["de-DE"]);
+
+  const mixed = inspectLanguageDocumentDeclaredLocales(documentInput({
+    text: "Straße\n\n窗边的陶杯盛着半杯温茶。",
+    overrides: [{ blockIndex: 1, languageTag: "zh-Hans" }]
+  }));
+  assert.equal(mixed.status, "resolved");
+  assert.deepEqual(mixed.declaredTags, ["de-DE", "zh-Hans"]);
+});
+
+test("preflight ligero conserva los rechazos de índice y locale de bloque", () => {
+  const badIndex = inspectLanguageDocumentDeclaredLocales(documentInput({
+    overrides: [{ blockIndex: 9, languageTag: "zh-Hans" }]
+  }));
+  assert.equal(badIndex.status, "rejected");
+  assert.equal(badIndex.failure.error.code, "unknown-block-language-override-index");
+
+  const badLocale = inspectLanguageDocumentDeclaredLocales(documentInput({
+    overrides: [{ blockIndex: 0, languageTag: "xx" }]
+  }));
+  assert.equal(badLocale.status, "rejected");
+  assert.equal(badLocale.failure.error.code, "unsupported-block-language-tag");
+});
 
 test("integra un paquete propio aprobado en una sola llamada y procesa el documento", async () => {
   const lexiconPackage = createPackage();

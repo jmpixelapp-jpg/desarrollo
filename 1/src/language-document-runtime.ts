@@ -437,6 +437,170 @@ function terminalTextNodes(document: CanonicalTextDocumentModel) {
 }
 
 /**
+ * Lightweight preflight used by the approved-lexicon adapter. It performs the
+ * same input, decoding, structural, canonical-model and exact-locale checks as
+ * the full runtime, but deliberately skips language evidence, script analysis,
+ * punctuation and all three segmentation passes.
+ */
+export type LanguageDocumentDeclaredLocaleInspection =
+  | {
+      readonly status: "resolved";
+      readonly declaredTags: readonly string[];
+    }
+  | {
+      readonly status: "rejected" | "unavailable";
+      readonly failure: LanguageDocumentRuntimeFailure;
+    };
+
+function inspectLanguageDocumentDeclaredLocalesUnchecked(
+  input: unknown
+): LanguageDocumentDeclaredLocaleInspection {
+  const parsed = parseInput(input);
+  if ("status" in parsed) {
+    return { status: parsed.status, failure: parsed };
+  }
+
+  const languageResolution = resolveLanguageRuntimeProfile(parsed.languageTag);
+  if (languageResolution.status !== "resolved") {
+    return {
+      status: "rejected",
+      failure: failure(
+        "rejected",
+        "unsupported-language-tag",
+        "El idioma o variante no está en el catálogo explícito de los 30 idiomas.",
+        "language",
+        parsed.languageTag
+      )
+    };
+  }
+
+  const read = readTextDocument({
+    fileName: parsed.fileName,
+    bytes: parsed.bytes,
+    ...(parsed.encoding === undefined ? {} : { encoding: parsed.encoding }),
+    maxBytes: parsed.limits.maxBytes,
+    maxTextUnits: parsed.limits.maxTextUnits
+  });
+  if (read.status !== "complete") {
+    const failed = failure(
+      "rejected",
+      read.error.code,
+      read.error.message,
+      "reader",
+      languageResolution.canonicalTag
+    );
+    return { status: failed.status, failure: failed };
+  }
+
+  const structural = segmentTextDocument({
+    projectId: parsed.projectId,
+    documentId: parsed.documentId,
+    revision: parsed.revision,
+    document: {
+      fileName: read.document.fileName,
+      sourceFormat: read.document.sourceFormat,
+      text: read.document.text,
+      encoding: read.document.encoding,
+      bom: read.document.bom
+    },
+    limits: {
+      maxTextUnits: parsed.limits.maxTextUnits,
+      maxBlocks: parsed.limits.maxBlocks
+    }
+  });
+  if (structural.status === "rejected" || structural.source === null) {
+    const failed = failure(
+      "rejected",
+      "structural-segmentation-rejected",
+      structural.issues[0]?.message ?? "No se pudo estructurar el documento.",
+      "structure",
+      languageResolution.canonicalTag
+    );
+    return { status: failed.status, failure: failed };
+  }
+
+  const built = buildCanonicalTextDocumentModel({
+    projectId: parsed.projectId,
+    documentId: parsed.documentId,
+    revision: parsed.revision,
+    document: read.document,
+    segmentation: structural
+  });
+  if (built.status === "rejected") {
+    const failed = failure(
+      "rejected",
+      built.error.code,
+      built.error.message,
+      "canonical-model",
+      languageResolution.canonicalTag
+    );
+    return { status: failed.status, failure: failed };
+  }
+
+  const textNodes = terminalTextNodes(built.model);
+  const overridesByIndex = new Map(
+    (parsed.blockLanguageOverrides ?? []).map(item => [item.blockIndex, item.languageTag])
+  );
+  for (const override of parsed.blockLanguageOverrides ?? []) {
+    if (override.blockIndex >= textNodes.length) {
+      const failed = failure(
+        "rejected",
+        "unknown-block-language-override-index",
+        "blockIndex no corresponde a un bloque terminal de texto del documento.",
+        "language",
+        override.languageTag
+      );
+      return { status: failed.status, failure: failed };
+    }
+  }
+
+  const declaredTags = new Set<string>();
+  for (const [blockIndex] of textNodes.entries()) {
+    const requestedTag = overridesByIndex.get(blockIndex) ?? languageResolution.canonicalTag;
+    const resolved = resolveLanguageRuntimeProfile(requestedTag);
+    if (resolved.status !== "resolved") {
+      const failed = failure(
+        "rejected",
+        "unsupported-block-language-tag",
+        "El locale del bloque no está en el catálogo de los 30 idiomas ni en sus variantes admitidas.",
+        "language",
+        requestedTag
+      );
+      return { status: failed.status, failure: failed };
+    }
+    declaredTags.add(resolved.canonicalTag);
+  }
+
+  return {
+    status: "resolved",
+    declaredTags: Object.freeze([...declaredTags])
+  };
+}
+
+/**
+ * Inspects exact declared locales without running the expensive linguistic
+ * evidence and segmentation pipeline. Failures preserve the runtime result
+ * contract and are safe for untrusted inputs.
+ */
+export function inspectLanguageDocumentDeclaredLocales(
+  input: unknown
+): LanguageDocumentDeclaredLocaleInspection {
+  try {
+    return inspectLanguageDocumentDeclaredLocalesUnchecked(input);
+  } catch {
+    return {
+      status: "rejected",
+      failure: failure(
+        "rejected",
+        "runtime-processing-failed",
+        "El runtime no pudo leer o procesar de forma segura la entrada proporcionada.",
+        "internal"
+      )
+    };
+  }
+}
+
+/**
  * Processes one real TXT/Markdown document end-to-end for an explicitly declared
  * base language or accepted BCP 47 variant. Returns canonical text, block-level
  * writing-system evidence and three segmentation granularities.

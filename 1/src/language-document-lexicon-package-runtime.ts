@@ -11,6 +11,7 @@ import {
   type ApprovedLanguageLexiconPackageResult
 } from "./language-approved-lexicon-package.js";
 import {
+  inspectLanguageDocumentDeclaredLocales,
   processLanguageDocument,
   LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
   type LanguageDocumentRuntimeInput,
@@ -252,17 +253,14 @@ async function processLanguageDocumentWithApprovedLexiconPackagesUnchecked(
     );
   }
 
-  // Preflight obtains the actual canonical locales of terminal text blocks.
-  // The final pass applies only package entries for variants really present.
-  const preflight = processLanguageDocument(documentInput);
-  if (!("language" in preflight)) {
-    return buildResult(preflight.status, preflight, emptyCoverage());
+  // Lightweight preflight resolves only the actual exact locales of terminal
+  // text blocks. It skips all linguistic evidence and segmentation work; the
+  // final pass remains the single full runtime execution.
+  const preflight = inspectLanguageDocumentDeclaredLocales(documentInput);
+  if (preflight.status !== "resolved") {
+    return buildResult(preflight.failure.status, preflight.failure, emptyCoverage());
   }
-  const declaredTags: readonly string[] = Object.freeze(
-    Array.from(new Set<string>(
-      preflight.language.blockLanguages.map(block => block.canonicalTag)
-    ))
-  );
+  const declaredTags = preflight.declaredTags;
   const declaredSet = new Set(declaredTags);
   const packagesByTag = new Map<string, RecordValue>();
 

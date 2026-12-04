@@ -180,3 +180,9 @@ La regresión añadida en `tests/language-segmenter.test.mjs` comprueba simultá
 ## RUNTIME-30 — preservación ortográfica de ZWNJ persa (2026-12-04)
 
 El tokenizador propio conserva el U+200C (ZERO WIDTH NON-JOINER) como conector ortográfico entre segmentos de letras. La regresión de `fa-IR` comprueba no solo que la reconstrucción del texto y los offsets sean exactos, sino que `می‌خوانم` se emita como una única unidad `word`. Esto acredita el comportamiento del tokenizador para ese caso de prueba; no certifica todas las reglas morfológicas del persa ni sustituye revisión nativa.
+
+## RUNTIME-30 — separadores numéricos por variante regional (2026-12-04)
+
+El segmentador de palabras resuelve ahora primero una política numérica candidata exacta para el tag regional declarado y solo hereda la política base cuando no existe override. Esto alinea la tokenización de números con el analizador de puntuación para de-CH, de-AT, es-419, fr-CA, it-CH y pt-PT; no modifica el texto fuente ni altera offsets UTF-16.
+
+La regresión integrada recorre los 67 tags regionales catalogados y exige que el número construido con los separadores seleccionados se conserve como una sola unidad number, con texto y rango exactos. Son reglas candidatas del proyecto, no una certificación lingüística de todas las variantes.

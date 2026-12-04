@@ -1,6 +1,6 @@
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Prioridad DATA-30:** crear escritos originales directamente en los 30 idiomas y 97 tags, incorporarlos como datos propios, prepararlos y ejecutar sobre ellos el observador del programa. Además, el propietario autorizó corpus lingüísticos externos licenciados para adquisición, auditoría, entrenamiento y evaluación; esos datos deben permanecer separados y atribuidos, nunca etiquetarse como escritos propios. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md).
+**Prioridad DATA-30:** crear escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. El material lingüístico externo —textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles— solo puede consultarse lícitamente como referencia para diseñar nuestros propios componentes; no se importa, copia, entrena ni incorpora al producto bajo el permiso general vigente. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md).
 
 ## Punto de entrada
 
@@ -103,7 +103,7 @@ Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descri
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
-El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. Por autorización expresa del propietario (2026-12-02), se admite además corpus externo exclusivamente para entrenamiento auxiliar en un workspace separado, con licencias por documento verificadas; no se mezcla con DATA-30 ni se versiona en Git.
+El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. La autorización externa vigente solo permite consulta lícita como referencia y desarrollo independiente; no autoriza importar corpus de terceros, entrenar con ellos ni integrarlos en DATA-30 o el producto.
 
 ## Historial de entregas y métricas anteriores
 
@@ -142,9 +142,9 @@ El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97
 - [DATA-87 — candidatos léxicos chinos del corpus propio](docs/DATA_87_CHINESE_PROVISIONAL_LEXICON_CANDIDATES.md)
 
 
-## Entrenamiento auxiliar con corpus externo (autorización 2026-12-02)
+## Historial de pipelines externos — suspendidos por la política vigente
 
-El código de importación y entrenamiento es propio. Los textos externos se limitan a licencias permitidas, se conservan fuera de Git en `2/.private-training-corpus/` y no se suman al corpus original DATA-30. Comandos nuevos: `npm --prefix 2 run prepare:external-training-corpus -- --help` y `npm --prefix 2 run train:external-language-profiles -- --help`.
+Los comandos DATA-78 para preparar/entrenar corpus externos, descargar Tatoeba CC0 e importar Common Voice v27 se conservan como historial técnico, pero no deben ejecutarse para descargar, copiar, transformar, entrenar o generar perfiles con material de terceros. Las métricas que aparecen a continuación describen pruebas y ejecuciones anteriores; no constituyen permiso actual ni contenido autorizado de DATA-30/producto. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
 
 DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), SHA probado `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección, Área 2 1.037/1.037 pass e integración 2→3 16/16 pass.
 

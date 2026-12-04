@@ -267,10 +267,10 @@
         "year": "1881",
         "source": "Project Gutenberg",
         "source_url": "https://www.gutenberg.org/cache/epub/54829/pg54829.txt",
-        "source_note": "Correction 2026-07-25: the 158 chapter lines (CAPITULO I through CLX as printed), left as plain text at conversion, promoted to headings; text otherwise unchanged."
+        "source_note": "Correction 2026-07-25: the 158 chapter lines (CAPITULO I through CLX as printed), left as plain text at conversion, promoted to headings, and two stray page-number lines after the chapter markers LXXXIII and CX removed; text otherwise unchanged."
       },
       "sourceNoteIncludes": [
-        "Correction 2026-07-25: the 158 chapter lines (CAPITULO I through CLX as printed), left as plain text at conversion, promoted to headings"
+        "Correction 2026-07-25: the 158 chapter lines (CAPITULO I through CLX as printed), left as plain text at conversion, promoted to headings, and two stray page-number lines after the chapter markers LXXXIII and CX removed; text otherwise unchanged."
       ],
       "expectedFrontmatter": {
         "title": "Memorias Posthumas de Braz Cubas",

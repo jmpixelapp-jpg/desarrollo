@@ -12,6 +12,13 @@ El resultado debe ser original e independiente: código propio, contenido redact
 
 **Leer obligatoriamente antes de actuar:** [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [DATA-159 — política detallada](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md). La política vigente prevalece sobre registros históricos, scripts antiguos y workflows heredados. No ejecutar pipelines externos de descarga/entrenamiento hasta que exista aprobación específica y guardas técnicas verificadas.
 
+
+## DATA-162 — autorización específica para escritos externos de prueba (3 de diciembre de 2026)
+
+El propietario autorizó buscar, descargar, preparar y usar escritos de dominio público verificable o con licencias compatibles **exclusivamente** en pruebas técnicas de DATA-30 y en la validación posterior de COMPRENSIÓN-30 en los 30 idiomas objetivo. Esta excepción específica permite las copias necesarias para esas operaciones; no es una autorización para entrenar, generar perfiles, alimentar el runtime/producto, mezclar el material con el corpus original, publicarlo o reutilizarlo fuera de las pruebas. Aplicar los controles de derechos por obra, edición, traducción y transcripción; conservar procedencia, idioma/tag exacto, licencia/atribución y trazabilidad; usar workspace privado temporal, excluido de Git y artefactos públicos.
+
+Ficha obligatoria: [DATA-162](docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md). Si los derechos o la licencia no permiten claramente la operación concreta, bloquear ese registro y continuar con otra fuente. No inferir tags regionales ni calidad nativa.
+
 ## DATA-161 — validar conservación de evidencia CJK antes de revisar candidatos
 
 - La cola `scripts/build-cjk-residual-review-queue.mjs` exige el bloque `byTag` y que documentos, train, holdout y parciales sumados por tags coincidan exactamente con cada idioma base.

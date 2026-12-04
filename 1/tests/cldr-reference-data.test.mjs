@@ -54,13 +54,15 @@ test("root fallback and complete Unicode license are present and verified", asyn
   assert.ok(licenseText.includes("SPDX-License-Identifier: Unicode-3.0"));
 });
 
-test("the own acquisition utility imports built-in Node modules only", async () => {
+test("the local CLDR verifier imports only the project policy module and built-in Node modules", async () => {
   const script = await readFile(resolve(areaRoot, "scripts/acquire-cldr-reference-data.mjs"), "utf8");
   const imports = [...script.matchAll(/from\s+["']([^"']+)["']/g)].map((match) => match[1]);
   assert.deepEqual(
     imports.sort(),
-    ["node:crypto", "node:fs/promises", "node:path", "node:url"].sort()
+    ["./external-corpus-policy.mjs", "node:crypto", "node:fs/promises", "node:path", "node:url"].sort()
   );
+  assert.match(script, /assertExternalCorpusOperationDisabled\("acquire-cldr-reference-data\.mjs"\)/u);
+  assert.doesNotMatch(script, /\bfetch\s*\(/u);
 });
 
 test("the local-only CLI verifier passes without network access", () => {
@@ -73,5 +75,5 @@ test("the local-only CLI verifier passes without network access", () => {
   assert.equal(result.error, undefined, result.error?.message);
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /30\/30 locales/);
-  assert.match(result.stdout, /referencia externa, no runtime/);
+  assert.match(result.stdout, /verificación offline local, sin descarga ni escritura/);
 });

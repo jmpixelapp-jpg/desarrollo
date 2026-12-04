@@ -1,0 +1,55 @@
+# DATA-166 — adquisición privada y recuperación de escritos en 30 idiomas
+
+**Fecha:** 4 de diciembre de 2026  
+**Rama:** `area2/data166-data162-stacked-private-test-pipeline-20261204`, apilada sobre la integración DATA-162  
+**Propósito:** pruebas privadas de adquisición, extracción, observación y trazabilidad DATA-30; validación posterior COMPRENSIÓN-30  
+**Autorización:** `OWNER-APPROVED-TEST-CORPUS-2026-12-03`  
+**Estado:** implementación creada; CI y nueva adquisición pendientes. No es aceptación jurídica ni lingüística.
+
+## 1. Evidencia de partida
+
+La ejecución real más reciente de DATA-165 fue el workflow [#47281313962](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47281313962). Descargó **20 documentos** para 20/30 idiomas base; el observador real completó 18 y marcó 2 parciales, sobre 936.052 puntos de código. Los diez ausentes fueron `zh`, `ru`, `nl`, `hi`, `ur`, `tr`, `fa`, `id`, `he` y `no`. El artefacto agregado [#15815443107](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47281313962/artifacts/15815443107) excluyó textos fuente, IDs y hashes por documento. La ejecución comprobó la licencia de transcripción contra una allowlist, pero dejó pendientes los derechos sustantivos de las obras.
+
+## 2. Correcciones funcionales
+
+- Metadatos y HTML de la revisión exacta comparten un único estado del limitador; se evita reiniciar la frecuencia entre endpoints.
+- Se reintentan 408/429/500/502/503/504 y errores transitorios de red con backoff acotado y respeto de `Retry-After`.
+- Reloj y espera inyectables permiten probar la coordinación real sin depender de tiempos de pared.
+- El manifiesto exige el identificador exacto de autorización DATA-162 antes de consultar la red.
+- Los resultados conservan estado y motivo por idioma; los logs públicos no imprimen texto, IDs ni hashes por documento.
+- Los escritos se guardan solo en `.private-training-corpus/wikisource-test-only/`, ignorado por Git. CI publica exclusivamente el informe agregado.
+
+## 3. Recuperación y revisión de fuentes
+
+- `zh`: vuelve al título canónico simplificado `阿Q正传` de Lu Xun (publicación 1921), para comprobar de nuevo la extracción del texto.
+- `ru`: capítulo 1 de la edición 1837 de `Евгений Онегин`; la página identifica a Pushkin (1799–1837) y la publicación inicial de 1825. Se requiere validar licencia y revisión exacta vía API.
+- `nl`: `Max Havelaar/Manuscriptindeling/Deel 29`, texto según la quinta impresión de 1881; segmento acotado para evitar el timeout del libro completo.
+- `he`: `הכניסיני תחת כנפך`, página hebrea fechada en 1905; falta validar la licencia de transcripción por API.
+- `no`: `Et Dukkehjem`, Wikisource declara publicación en 1879 y atribuye el texto a Henrik Ibsen; la propia página advierte que requiere limpieza y que la versión electrónica procede de Projekt Runeberg. Solo cuenta si la licencia de transcripción pasa la allowlist y el observador completa.
+- `th`: `นิราศเมืองเพชร`, candidato vinculado a una compilación de 1923; la correspondencia de la transcripción con esa edición sigue en revisión.
+
+### Candidatos que se mantienen bloqueados
+
+- `hi`: la página `भारतेंदु-नाटकावली/६–भारत दुर्दशा` contiene texto y fecha interna Samvat 1937, pero el índice del volumen transcrito identifica la edición `भारतेंदु-नाटकावली.djvu` como 1935. La fecha interna no prueba que la edición digital sea anterior a 1931; por eso permanece pendiente.
+- `id`: Wikisumber muestra capítulos de `Azab dan Sengsara`; la bibliografía oficial identifica primera publicación en 1921 y al autor fallecido en 1940, pero todavía no se demostró que la transcripción concreta corresponda a esa edición.
+- `ur`, `tr` y `fa`: los candidatos actuales requieren un flujo PDF/manuscrito separado, comprobación del ejemplar y revisión de derechos; no se fuerzan en el importador HTML ni se ejecuta OCR indiscriminado.
+
+Referencias de verificación por idioma: [página hindi](https://hi.wikisource.org/wiki/भारतेंदु-नाटकावली/६–भारत_दुर्दशा), [índice de autor Bharatendu (1850–1885)](https://hi.wikisource.org/wiki/लेखक:भारतेन्दु_हरिश्चंद्र), [ficha de volumen de 1935](https://hi.wikisource.org/wiki/विषयसूची:भारतेंदु_नाटकावली.djvu), [Wikisumber — Azab dan Sengsara](https://id.wikisource.org/wiki/Azab_dan_Sengsara), [base bibliográfica oficial indonesia — obra (1921)](https://dapobas.kemendikdasmen.go.id/home?id=838&show=isidata), [Badan Bahasa — autor (1940)](https://dapobas.kemendikdasmen.go.id/home?id=1181&show=isidata), [hebreo — fecha de 1905](https://he.wikisource.org/wiki/הכניסיני_תחת_כנפך), [noruego — fecha y origen de la transcripción](https://no.wikisource.org/wiki/Et_Dukkehjem), [neerlandés — quinta impresión de 1881](https://nl.wikisource.org/wiki/Max_Havelaar/Manuscriptindeling/Deel_29), [ruso — capítulo de la edición 1837](https://ru.wikisource.org/wiki/Евгений_Онегин_(Пушкин)/1837_(ДО)/Глава_1).
+
+## 4. Criterios de aceptación
+
+1. Typecheck/build y suite completa de Área 2 en verde.
+2. Prueba de orquestación que demuestre el intervalo compartido entre metadatos y HTML.
+3. Pruebas de reintento de red/HTTP transitorio y de rechazo del manifiesto sin autorización exacta.
+4. Adquisición real con pageId/revisionId, licencia de transcripción admitida y observador real.
+5. Recuento por idioma basado solo en descargas reales y observaciones completas/parciales; el manifiesto no es cobertura.
+6. Informe agregado sin manuscritos, identificadores privados ni hashes individuales.
+7. Derechos de obra, edición y transcripción sujetos a revisión independiente; DATA-30, G-DATA-30, G-EXTRACT-30, runtime y COMPRENSIÓN-30 no cambian.
+
+## 5. Comando
+
+```sh
+npm run prepare:wikisource-test-corpus -- --dataset-version 2026-12-04
+```
+
+El staging permanece en el workspace privado temporal del runner y se elimina al terminar la campaña. Ningún JSONL/texto fuente se incorpora a Git o a artefactos públicos.

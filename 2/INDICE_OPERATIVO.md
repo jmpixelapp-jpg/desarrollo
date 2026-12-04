@@ -1,5 +1,7 @@
 > **Corte vigente — 2026-12-04:** los módulos heredados de importación/entrenamiento externo en Área 2 están bloqueados también a nivel de función. Integración transversal [#47280335187](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335187) y Área 1 [#47280335034](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335034): success. Cola de revisión humana publicada sin textos fuente; 194 slots no equivalen a revisiones/aprobaciones. Gates G-DATA-30/G-EXTRACT-30: 0/30. Detalle: [ESTADO_FASE_2_DATOS_30_IDIOMAS.md](ESTADO_FASE_2_DATOS_30_IDIOMAS.md).
 
+- **DATA-30 — fechas de revisión:** `src/source-acquisition-batch.ts` exige ahora fecha UTC calendario-real y rechaza fechas imposibles normalizadas por `Date.parse`; regresiones en `tests/source-acquisition-batch.test.mjs`. Es una validación estructural, no autenticación de revisores. Especificación: [SOURCE_ACQUISITION_BATCH_0.5.0](docs/SOURCE_ACQUISITION_BATCH_0.5.0.md).
+
 ## Permiso vigente para material externo
 
 Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo se consultan lícitamente como referencia para desarrollo independiente. No se descargan/importan a DATA-30, no se entrenan modelos con ellos y no se incorporan al producto. Los apartados DATA-78 y los comandos de entrenamiento externos son históricos y quedan suspendidos.

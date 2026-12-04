@@ -12,7 +12,8 @@ test("OWN-DATA audit preserves all manifest scope when an asset is missing", asy
   const temporaryRoot = await mkdtemp(join(tmpdir(), "motor-literario-own-data-audit-"));
   const copiedAreaRoot = join(temporaryRoot, "area1");
   try {
-    await mkdir(copiedAreaRoot, { recursive: true });
+    await mkdir(join(copiedAreaRoot, "scripts"), { recursive: true });
+    await mkdir(join(copiedAreaRoot, "data"), { recursive: true });
     await Promise.all([
       cp(resolve(areaRoot, "dist"), join(copiedAreaRoot, "dist"), { recursive: true }),
       cp(resolve(areaRoot, "data/own-language-packs"), join(copiedAreaRoot, "data/own-language-packs"), { recursive: true }),

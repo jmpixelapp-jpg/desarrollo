@@ -313,7 +313,7 @@ test("DATA-165 registra candidatos HTML recuperados con edición y evidencia ant
     assert.ok(candidateRow.firstPublicationYear <= 1930);
     assert.ok(candidateRow.authorDeathYear <= 1955);
     assert.equal(candidateRow.workEvidenceUrl, item.evidence);
-    assert.match(candidateRow.authorEvidenceUrl, /^https:\\/\\//u);
+    assert.ok(candidateRow.authorEvidenceUrl.startsWith("https://"));
     assert.equal(screenCandidateForTesting(candidateRow).eligibleForTestDownload, true);
   }
 });

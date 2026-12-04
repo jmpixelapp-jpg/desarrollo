@@ -68,3 +68,8 @@ Con esta ejecución quedan **once idiomas base adquiridos** en las pruebas priva
 ## DATA-175 — siguiente fuente sueca registrada
 
 Se añade `sv-bannlyst-1918-pd-cc0`, con evidencia de la primera edición de 1918 y control literal de dos frases del imprint impresas en el archivo. Como el manifiesto no contiene `source_note` ni `year_note`, DATA-163 verifica ahora `sourceTextIncludes` contra los bytes del Markdown fijado y bloquea la extracción si falta alguna frase. Detalle: [DATA-175](DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md). La adquisición sueca está pendiente de CI; no se cuenta todavía en cobertura ejecutada.
+
+
+## Resultado acumulado después de DATA-175
+
+La muestra sueca `Bannlyst` quedó adquirida en [DATA-163 #47440935071](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440935071). La ejecución terminó success: build Área 2, 33/33 tests, doce muestras, resumen y cleanup PASS. El lote representa 12/30 bases y 12/97 tags, con 3.158.685 code points y 487 warnings. Detalle del control sueco de imprint: [DATA-175](DATA_175_SWEDISH_HUMAN_PD_CC0_SOURCE.md).

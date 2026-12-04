@@ -1,3 +1,7 @@
+## Permiso global de corpus externo
+
+Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): está autorizado el uso de corpus externos licenciados para adquisición, preparación, entrenamiento, evaluación y pruebas. Mantener datos externos separados de escritos propios y gold sets.
+
 ## Entrega verificada DATA-105 — 3 de diciembre de 2026
 
 - 97/97 escritos procesados por `acquireSourceText`; 0 parciales y 0 discrepancias de script/dirección.

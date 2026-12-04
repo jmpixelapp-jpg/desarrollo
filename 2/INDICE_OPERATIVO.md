@@ -304,3 +304,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - [DATA-163 — diagnóstico y recuperación por idioma](docs/DATA_163_DATA154_MISSING_LANGUAGE_TRIAGE_2026-12-04.md).
 - [DATA-164 — recepción humana original](docs/DATA_164_ORIGINAL_HUMAN_INTAKE_ZERO_RECEIPTS_2026-12-04.md): 0 documentos recibidos en 194 espacios.
 - [DATA-166 — adquisición privada y calidad](docs/DATA_166_PRIVATE_TEST_ACQUISITION_AND_RECOVERY.md): última adquisición confirmada 25/30 idiomas; 23 observaciones completas y 2 parciales; cinco idiomas pendientes en esa ejecución, sin certificación de derechos.
+
+## DATA-162 / DATA-166 — excepción limitada y adquisición privada
+- Autorización vigente: DATA-162 permite escritos externos individualmente admitidos solo para pruebas privadas DATA-30 y validación posterior COMPRENSIÓN-30; no entrenamiento/producto/distribución. Ver [DATA-162](docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md).
+- Última adquisición real confirmada: workflow [#47292572340](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340), **25/30 idiomas**, 25 documentos, 23 observaciones completas y 2 parciales, 1.000.328 puntos de código. Artefacto agregado [#15820806523](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340/artifacts/15820806523).
+- Pendientes en esa ejecución: ruso, neerlandés, persa y rumano por timeout; urdu por falta de licencia de reutilización de la transcripción digital. Reemplazos breves de los cuatro timeouts están preparados para revalidación; no cuentan antes del workflow.
+- Recepción humana DATA-164: 0 documentos/194 espacios. G-DATA-30 y G-EXTRACT-30 siguen 0/30; COMPRENSIÓN-30 permanece bloqueada.

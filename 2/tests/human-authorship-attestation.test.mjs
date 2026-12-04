@@ -123,7 +123,7 @@ test("rechaza un trust store con claves duplicadas o claves públicas que no son
   assert.throws(
     ()=>verifyHumanAuthorshipDeclaration(signedDeclaration(),creatorReference,trustStore({
       publicKeyPem:generateKeyPairSync("rsa",{modulusLength:2048}).publicKey.export({type:"spki",format:"pem"})
-    })),
+    }),RESOURCE_BINDING),
     /solo acepta claves públicas Ed25519/u
   );
 });
@@ -133,7 +133,7 @@ test("carga el trust store solo desde archivo privado regular del workspace",asy
   const path=join(root,"authority","creator-trust-store.json");
   await writeFile(path,JSON.stringify(trustStore()),"utf8");
   const loaded=await loadCreatorTrustStore(root);
-  assert.equal(verifyHumanAuthorshipDeclaration(signedDeclaration(),creatorReference,loaded).status,"signature-verified-by-trusted-key");
+  assert.equal(verifyHumanAuthorshipDeclaration(signedDeclaration(),creatorReference,loaded,RESOURCE_BINDING).status,"signature-verified-by-trusted-key");
 });
 
 test("la utilidad firma resource.json local sin guardar ni incluir la clave privada",async t=>{
@@ -196,7 +196,7 @@ test("la utilidad no sobreescribe salidas ni firma una declaración ya firmada",
     {code:"EEXIST"}
   );
   const signed=await signHumanAuthorshipDeclaration({
-    resourcePath,privateKeyPath,keyId,outputPath:join(root,"new.signed.json")
+    resourcePath,documentsPath,privateKeyPath,keyId,outputPath:join(root,"new.signed.json")
   });
   const signedResource=JSON.parse(await readFile(signed.output,"utf8"));
   await writeFile(resourcePath,JSON.stringify(signedResource),"utf8");

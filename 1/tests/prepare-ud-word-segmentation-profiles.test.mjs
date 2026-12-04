@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -168,6 +168,44 @@ test("rechaza respuestas ausentes sin crear un perfil parcial", async t => {
     }),
     error => error.code === "ud-train-download-failed"
   );
+});
+
+test("bloquea el perfil UD cuando una sentencia no reconstruye exactamente # text", async t => {
+  const fixture = await makeFixture();
+  t.after(() => rm(fixture.root, { recursive: true, force: true }));
+  const calls = [];
+  const fetchImpl = async url => {
+    calls.push(String(url));
+    const filename = new URL(url).pathname.split("/").at(-1);
+    let source = fixtures.get(filename);
+    if (source === undefined) return { status: 404, ok: false };
+    if (filename === "zh_gsd-ud-train.conllu") {
+      source = source.replace("# text = 我喜歡書。", "# text = 我喜歡新書。");
+    }
+    const bytes = new TextEncoder().encode(source);
+    const copy = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    return {
+      status: 200,
+      ok: true,
+      headers: { get: name => name.toLowerCase() === "content-length" ? String(bytes.byteLength) : null },
+      arrayBuffer: async () => copy
+    };
+  };
+
+  await assert.rejects(
+    prepareUdWordSegmentationProfiles({
+      ...fixture,
+      catalogPath: CATALOG_PATH
+    }, {
+      fetchImpl,
+      acquiredAt: "2026-12-04T00:00:00.000Z"
+    }),
+    error => error.code === "ud-train-reconstruction-mismatch"
+  );
+
+  assert.equal(calls.length, 5, "la comprobación recorre las cinco fuentes train fijadas");
+  assert.deepEqual(await readdir(fixture.outputDirectory), [],
+    "una fuente inexacta no debe producir ningún perfil");
 });
 
 test("no descarga splits dev ni test aunque estén declarados en el catálogo", async t => {

@@ -487,19 +487,18 @@ async function main() {
     process.stdout.write(usageText() + "\n");
     return;
   }
-  const result = await preparePrivateExternalTrainingData(options, {
-    onLanguageStart: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
-    onPageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n"),
-    onLanguageComplete: (progress) => process.stderr.write(JSON.stringify(progress) + "\n")
-  });
-  process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-  if (!["dry-run", "reuse-preflight-passed", "prepared-and-reader-verified"].includes(result.status)) {
-    process.exitCode = 1;
+  if (!options.preflightReuseOnly || !options.reuseExistingTatoeba) {
+    throw new Error("DESACTIVADO: solo se permite el preflight de lectura existente; no se autoriza adquisición ni preparación de corpus externo para entrenamiento.");
   }
+  const result = await preparePrivateExternalTrainingData(options);
+  process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+  if (result.status !== "reuse-preflight-passed") process.exitCode = 1;
 }
 
 const isMain = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 if (isMain) {
-  process.stderr.write("DESACTIVADO: la preparación de corpus externo para entrenamiento no está autorizada. Use la ruta CC0 solo para pruebas.\n");
-  process.exitCode = 2;
+  main().catch((error) => {
+    process.stderr.write(String(error?.message ?? "Legacy corpus preparation blocked.") + "\n");
+    process.exitCode = 2;
+  });
 }

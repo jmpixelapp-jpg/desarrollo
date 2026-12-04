@@ -1,12 +1,32 @@
-# Directiva obligatoria DATA-30 — materiales lingüísticos externos autorizados para desarrollo
+# Directiva obligatoria DATA-30 — autorización de materiales lingüísticos externos
 
-**Permiso expreso del propietario, vigente:** Carpeta 2/DATA-30 puede buscar, consultar, descargar, adquirir, preparar y utilizar materiales lingüísticos reales externos para desarrollar el programa en los 30 idiomas y 97 tags. La autorización incluye **textos y escritos, corpus, diccionarios, léxicos, glosarios, terminologías, gramáticas, traducciones humanas o automáticas, corpus paralelos, memorias de traducción, transcripciones y anotaciones**.
+<escape>**Permiso expreso del propietario, vigente:**</escape> Carpeta 2/DATA-30 puede buscar, consultar, adquirir o descargar legítimamente, preparar y utilizar materiales lingüísticos reales externos para desarrollar nuestro propio Motor Literario en los 30 idiomas y 97 tags. La autorización incluye expresamente:
 
-Su uso no está limitado a pruebas: puede apoyar investigación, implementación y mejora de componentes, extracción léxica, segmentación, normalización, entrenamiento/ajuste cuando proceda, pruebas, evaluación, validación e incorporación al producto, dentro de las condiciones de la licencia/permiso exactos de cada recurso. **No vuelvas a pedir una autorización general al propietario ni rechaces estos materiales por ser externos.** Revisa la fuente concreta; bloquea solo el uso incompatible de esa fuente y continúa con alternativas legales compatibles.
+- **Textos y escritos**, obras completas, fragmentos, ejemplos, narraciones y diálogos.
+- **Corpus** monolingües, multilingües, paralelos, comparables, literarios, conversacionales y anotados.
+- **Diccionarios y recursos léxicos:** léxicos, glosarios, terminologías, tesauros, gramáticas y recursos morfológicos.
+- **Traducciones:** humanas o automáticas, memorias de traducción, alineaciones y corpus paralelos.
+- **Transcripciones**, subtítulos, anotaciones y textos digitalizados.
+- **Modelos y pesos preentrenados**, checkpoints, tokenizadores y vocabularios asociados.
+- **Recursos derivados y perfiles lingüísticos:** embeddings, índices, estadísticas, reglas, perfiles por idioma/variante y vocabularios derivados.
 
-La obra subyacente y la edición, traducción, transcripción, diccionario o base de datos pueden tener derechos/licencias distintos; registra cada capa, atribución, transformaciones y restricciones. La autorización del propietario del proyecto no sustituye derechos de terceros. Mantén los materiales externos separados de los escritos originales propios, los fixtures sintéticos y los conjuntos gold; nunca los presentes como autoría del proyecto o como revisión humana si no lo son. No copies código fuente, software, scripts, bibliotecas o servicios de terceros sin licencia propia.
+**No limitar el permiso a pruebas.** Estos materiales pueden apoyar investigación, consulta, análisis, preparación, limpieza, segmentación, normalización, extracción léxica, mejora de componentes, evaluación, pruebas y entrenamiento/ajuste cuando el derecho o licencia del recurso cubra esa actividad. No volver a pedir al propietario una autorización general para estos tipos de materiales.
 
-**Fuente normativa:** [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), decisión OWNER-AUTH-EXT-CORPUS-2026-12-02, con aclaración expresa de desarrollo del 2026-12-04.
+## Regla especial: material protegido por derechos de autor
+
+El propietario autoriza material protegido únicamente como **insumo confidencial para nuestro desarrollo interno propio e individual**. Ese uso solo se permite cuando una licencia, permiso del titular, contrato o excepción legal aplicable cubra la actividad concreta (consulta, descarga, análisis, transformación o entrenamiento). “Uso personal”, “privado” o “interno” no es por sí solo una excepción universal.
+
+El material protegido no se publica, comparte, entrega a terceros, re-alberga, redistribuye ni incorpora a paquetes, demos, APIs públicas, repositorios públicos o entregables externos. La misma cautela alcanza transcripciones, traducciones, pesos, modelos ajustados, embeddings, índices y perfiles derivados que sigan sujetos a restricciones o permitan reconstruir el material. Mantenerlos privados, con acceso limitado y fuera de Git. No subirlos a logs, issues, pull requests, CI o servicios externos no autorizados.
+
+## Verificación obligatoria por recurso
+
+La autorización del propietario no sustituye derechos de autores, editores, traductores, proveedores ni titulares de bases de datos. Revisar por separado obra original, edición, traducción, transcripción, diccionario/corpus, modelo/pesos y derivados. Registrar proveedor, URL exacta, release/edición, titular, licencia y URL de licencia, idioma/tag, finalidad, atribución, restricciones, transformaciones, fecha y SHA-256. Si no existe base legítima verificable para el uso concreto, no descargar ni usar ese recurso; buscar una alternativa compatible.
+
+Los recursos de dominio público o con licencias compatibles pueden incorporarse al producto únicamente en la medida exacta en que sus términos permitan las transformaciones y modalidad de distribución previstas. **El permiso para el uso interno de material protegido no autoriza su publicación ni su incorporación al producto público.**
+
+No eludir paywalls, DRM, autenticación, cuotas, controles de acceso ni términos de proveedores. Esta autorización de contenido lingüístico no permite copiar código fuente, bibliotecas, runtimes, software ni servicios de terceros sin licencia propia.
+
+**Fuente normativa:** [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [DATA-159 — materiales externos y uso interno de material protegido](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md).
 
 ---
 

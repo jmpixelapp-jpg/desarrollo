@@ -215,7 +215,7 @@ test("adquiere todos los escritos integrados y agrega las dos capas especializad
     item.orthographicEvidence.byAssessmentStatus.unavailable === 0
   ));
   for (const key of ["rtlOrthographicMarks", "indicOrthographicMarks"]) {
-    const layer = report.acquisition[key];
+    const layer = report.acquisition.orthographicMarks[key];
     assert.equal(Object.values(layer.byStatus).reduce((sum, value) => sum + value, 0), report.totalDocuments, key);
     assert.ok(layer.byStatus.complete > 0, key);
     assert.ok(layer.byStatus.notApplicable > 0, key);

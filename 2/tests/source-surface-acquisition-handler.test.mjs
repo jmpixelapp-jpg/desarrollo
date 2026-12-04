@@ -152,7 +152,7 @@ test("DATA-52 ejecuta desde el DAG los siete observadores para los 30 idiomas ba
     assert.equal(document.observation.observations.map(item => item.surface).join(""), source.text);
     assert.equal(document.observation.textUnits.units.map(item => item.surface).join(""), source.text);
     assert.equal(document.observation.processedTextUnits, source.text.length);
-    assert.equal(document.observation.version, "0.8.0");
+    assert.equal(document.observation.version, "0.10.0");
     assert.equal(document.observation.orthographicEvidence.processingStatus, "complete");
     assert.equal(document.observation.orthographicEvidence.processedTextUnits, source.text.length);
     assert.equal(document.observation.orthographicEvidence.assessment.language, source.language);
@@ -263,7 +263,7 @@ test("DATA-92 procesa los 97 escritos originales de los 30 idiomas por el DAG re
       assert.notEqual(document.observation.languageFit.directionStatus, "mismatch", document.languageTag);
       const observation = document.observation;
       assert.ok(observation.languageFit.profileId.length > 0, document.languageTag);
-      assert.equal(observation.version, "0.8.0", document.languageTag);
+      assert.equal(observation.version, "0.10.0", document.languageTag);
       assert.equal(observation.orthographicEvidence.processingStatus, "complete", document.languageTag);
       assert.equal(
         observation.orthographicEvidence.processedTextUnits,

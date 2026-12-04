@@ -79,6 +79,7 @@ test("consolidates chapter storyline events and edges into the project work cont
  assert.ok(report.workContext.characters.every(x=>x.identityStatus==="not-cross-document-verified"));
  assert.equal(report.counts.storylineReports,2);
  assert.equal(report.counts.narrativeEvents,2);
+ assert.deepEqual(report.eventInterpretationSynthesis.dossiers.find(x=>x.eventId==="event-a").cooccurringEntityIds,["ana"]);
  assert.equal(report.crossDocumentCausalLinks.counts.links,0);
  assert.ok(report.limitations.some(x=>x.includes("no se inventan enlaces entre capítulos")));
 });

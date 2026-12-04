@@ -1,5 +1,25 @@
 
 
+## DATA-176 / DATA-177 — adquisición privada sueca confirmada y cobertura humana de prueba (4 de diciembre de 2026)
+
+Se incorporó una fuente alternativa sueca mejor resoluble que la candidata inicial *Bannlyst*: *Jerusalem I. I Dalarne* de Selma Lagerlöf, edición de Albert Bonniers, Stockholm, 1901, ofrecida por Litteraturbanken en EPUB CC0. El workflow [DATA-176 run 47446580511](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47446580511) terminó **success**: build de Área 2, 10 pruebas del auditor DATA-163, descarga oficial, extracción estructural del EPUB, creación del manifiesto, auditoría, resumen agregado y limpieza del staging privado, todos success.
+
+- Idioma base `sv`; 537.412 bytes de EPUB; 20 documentos XHTML en el spine; extracción preparada 428.103 bytes / 404.527 puntos de código.
+- DATA-163: 1 recurso/1 texto distinto, 1 documento completo, 0 parciales, `auditStatus=passed`, `coverageStatus=incomplete`, SHA-256 de artefacto y texto preparado verificados en staging; 52 advertencias de observación, 0 omisiones.
+- La extracción respeta el orden del spine y conserva límites de párrafo/estructura en TXT UTF-8. El texto y los manifiestos vivieron sólo en un workspace temporal privado; la limpieza final terminó success. No hay un corpus sueco persistente en el repositorio.
+- Derechos: Litteraturbanken identifica la edición de 1901, declara que la edición subyacente carece de restricciones conocidas y licencia CC0 para el e-book. Svenska Akademien registra que Selma Lagerlöf murió el 16-03-1940; el cómputo del art. 41 de la Lei 9.610/1998 termina el 31-12-2010 y sitúa la entrada en dominio público en Brasil el 01-01-2011. Esta es una revisión documental del proyecto, no un dictamen jurídico.
+- Calidad: Litteraturbanken describe sus e-texts como cuidadosamente revisados y basados en primeras ediciones o ediciones académicas; esta muestra todavía no tiene revisión nativa independiente del proyecto. Las 52 advertencias son límites/señales de observación, no fallos de adquisición ni aprobación semántica.
+- Estado agregado de pruebas privadas: siete idiomas base con una muestra técnica adquirida y auditada (`ta`, `es`, `en`, `fr`, `pt`, `it`, `sv`), siete documentos completos, cero parciales; totales acumulados entre los dos lotes: **2.074.052 bytes de fuente, 1.761.409 puntos de código observados y 271 advertencias**. No es cobertura de todos los subgéneros, dialectos ni 97 tags.
+- La antigua candidata sueca *Bannlyst* (1918) queda en estado bloqueado para adquisición: los endpoints de página probados desde runner devolvieron el shell genérico de Litteraturbanken en vez del e-text. Aunque la ficha pública declara CC0, las notas editoriales visibles requieren aclaración y no se recibió texto para preparar. No se cuenta como fuente adquirida.
+- Límites: ningún escrito entra a DATA-30 de producción, entrenamiento, producto, runtime o gold; las muestras son privadas y se eliminan al final de CI. `G-DATA-30`, `G-EXTRACT-30` y COMPRENSIÓN-30 no cambian.
+
+Próximos pasos inmediatos:
+1. Revisar y clasificar las 52 advertencias de `sv` y las 271 del inventario agregado de muestras privadas, empezando por las señales de ajuste de perfil, dirección, segmentación y superficie; no corregir el texto fuente sin una capa de cambios trazable.
+2. Añadir nuevas fuentes humanas para los 23 idiomas base aún sin una muestra de esta serie privada, con separación explícita de obra, edición y transcripción.
+3. Crear una matriz empírica por idioma, género, edición y fuente; mantener el registro de tags regionales independiente de la cobertura base.
+4. Repetir auditoría de adquisición por muestra; sólo después de la cobertura 30/30 y los gates vigentes se habilitará el trabajo de interpretación/comprensión.
+
+
 ## DATA-173 — muestra italiana humana PD/CC0, edición Hoepli 1920 (4 de diciembre de 2026)
 
 Se añade al catálogo privado DATA-163 *I Canti* de Giacomo Leopardi, con el texto de la cuarta edición Hoepli de Milán de 1920, editada por Michele Scherillo. La entrada upstream declara expresamente la edición, el editor y una corrección OCR puntual en el verso de *Il tramonto della luna*, además de retirar la lista de contenidos del front matter. La autoría original y la contribución editorial se revisan por separado: Leopardi murió en 1837 y Scherillo en 1930; bajo el art. 41 de la Lei 9.610/1998, ambos plazos de vida + 70 han expirado en Brasil. El repositorio externo dedica bajo CC0 1.0 su propia contribución Markdown; no se usa fuera de las pruebas privadas.

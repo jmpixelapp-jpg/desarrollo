@@ -414,7 +414,7 @@ test("publica limitaciones coherentes con el backend propio y el léxico requeri
   assert.equal(result.segmenter, "project-owned");
   assert.ok(result.limitations.some(item => item.includes("UAX #29") && item.includes("Unicode 18.0.0")));
   assert.ok(result.limitations.some(item => item.includes("vietnamita") && item.includes("partial")));
-  assert.ok(!result.limitations.some(item => /Intl\\.Segmenter|ICU-CLDR/u.test(item)));
+  assert.ok(!result.limitations.some(item => /Intl\.Segmenter|ICU-CLDR/u.test(item)));
 });
 
 

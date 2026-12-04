@@ -114,3 +114,14 @@ El informe agregado [#15820806523](https://github.com/jmpixelapp-jpg/desarrollo/
 - `ur`: se mantiene pendiente de fuente y derechos porque la licencia de reutilización de la transcripción digital no está declarada.
 
 Los candidatos chino (`zh`), sueco (`sv`), turco (`tr`) e indonesio (`id`) sí se adquirieron con revisión exacta y licencia allowlisted en esta ejecución. La adquisición técnica permanece aislada: efecto `none` en DATA-30, G-DATA-30, G-EXTRACT-30, runtime/producto, cobertura de entrenamiento externo y COMPRENSIÓN-30.
+
+## 8. Reemplazos de timeout para la siguiente adquisición DATA-166
+
+Los cuatro timeouts de la revalidación 25/30 se sustituyen por páginas o fragmentos de menor tamaño y con edición concreta mejor documentada:
+
+- **Ruso (ru):** reemplaza el capítulo largo de *Eugene Onegin* por «Воды глубокие» de Pushkin, cuatro versos; creación 1833–1835 y primera publicación 1930 en la edición de «Красная Нива», vol. II, p. 222. El texto se imprime a partir del autógrafo. Autor fallecido en 1837. Evidencia: [Wikisource](https://ru.wikisource.org/wiki/Воды_глубокие_(Пушкин)).
+- **Neerlandés (nl):** sustituye el segmento de *Max Havelaar* por «Een liedje aan een jong student», poema breve del volumen *De dichtwerken van P.A. de Génestet* (Amsterdam, Gebroeders Kraay, 1877). P.A. de Génestet vivió 1829–1861. Evidencia: [página del poema](https://nl.wikisource.org/wiki/De_G%C3%A9nestet/Een_liedje_aan_een_jong_student); [biografía KB](https://www.kb.nl/themas/nederlandse-poezie/dichters-uit-het-verleden/pa-de-genestet-1829-1861/pa-de-genestet-biografie).
+- **Persa (fa):** sustituye la página completa de *Mantiq al-Tayr* por el capítulo `منطق‌الطیر/فی نعت سیدالمرسلین`, dentro del testimonio impreso en París en 1857. Mantiene autor, año de edición y licencia del testimonio; la API debe comprobar la licencia efectiva en esta subpágina. Evidencia: [capítulo](https://fa.wikisource.org/wiki/منطق‌الطیر/فی_نعت_سیدالمرسلین), [ejemplar y derechos](https://fa.wikisource.org/wiki/منطق‌الطیر).
+- **Rumano (ro):** sustituye *Luceafărul* por «Somnoroase păsărele», poema breve de Eminescu incluido por primera vez en el volumen *Poesii* aparecido en diciembre de 1883, con 1884 en la portada. Eminescu murió en 1889. Evidencia: [texto Wikisource](https://ro.wikisource.org/wiki/Somnoroase_păsărele...), [registro bibliográfico de la primera edición](https://agerpres.ro/documentare/2024/06/15/documentar-135-de-ani-de-la-moarte-a-poetului-national-al-romanilor-15-iunie--1313381), [biografía/cronología](https://eminescuipotesti.ro/posts/date-diografice-).
+
+Son nuevos candidatos de reintento, no adquisiciones. La siguiente ejecución debe confirmar pageId/revisionId, licencia de transcripción allowlisted, atribución y observador real antes de incrementar el contador.

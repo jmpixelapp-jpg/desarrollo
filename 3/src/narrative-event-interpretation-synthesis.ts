@@ -19,6 +19,17 @@ export interface NarrativeEventInterpretationDossier {
   readonly outgoingCausalLinks: readonly string[];
   readonly characterImpacts: readonly string[];
   readonly dialogueUtterances: readonly string[];
+  readonly dialogueTurns: readonly Readonly<{
+    utteranceId: string;
+    speakerId: string;
+    recipientId: string;
+    timelineId: string;
+    eventKind: string;
+    matchStatus: string;
+    sourceStatus: string;
+    resolutionStatus: "not-confirmed";
+    utteranceEvidence: NarrativeEventDialogueBridgeReport["matches"][number]["utteranceEvidence"];
+  }>[];
   readonly ambiguousDialogueUtterances: readonly string[];
   readonly propositionGroups: readonly string[];
   readonly retrospectiveInterpretations: readonly string[];
@@ -91,6 +102,12 @@ export function synthesizeNarrativeEventInterpretation(input: {
       incomingCausalLinks:Object.freeze(incomingCausal.sort()),outgoingCausalLinks:Object.freeze(outgoingCausal.sort()),
       characterImpacts:Object.freeze(impacts.sort()),
       dialogueUtterances:Object.freeze(dialogue.filter(match=>match.matchStatus==="unique-containing-event").map(match=>match.utteranceId).sort()),
+      dialogueTurns:Object.freeze(dialogue.map(match=>Object.freeze({
+        utteranceId:match.utteranceId,speakerId:match.speakerId,recipientId:match.recipientId,
+        timelineId:match.timelineId,eventKind:match.eventKind,matchStatus:match.matchStatus,
+        sourceStatus:match.sourceStatus,resolutionStatus:match.resolutionStatus,
+        utteranceEvidence:match.utteranceEvidence
+      })).sort((a,b)=>a.utteranceEvidence.start-b.utteranceEvidence.start||a.utteranceId.localeCompare(b.utteranceId))),
       ambiguousDialogueUtterances:Object.freeze(dialogue.filter(match=>match.matchStatus!=="unique-containing-event").map(match=>match.utteranceId).sort()),
       propositionGroups:Object.freeze(claims.map(group=>group.propositionId).sort()),
       retrospectiveInterpretations:Object.freeze(revisions.map(finding=>finding.interpretationId).sort()),
@@ -115,6 +132,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       "Los enlaces temporales y causales conservan el tipo y estado originales; sucesión no equivale a causalidad.",
       "Las entidades coocurrentes solo indican presencia vinculada al evento; no asignan rol semántico, identidad estable entre capítulos ni estados mentales.",
       "Los turnos ambiguos no se atribuyen a un acontecimiento único.",
+      "El expediente conserva hablante, destinatario, tipo de intervención y evidencia; estos IDs son anotaciones, no identidades ni actos comunicativos verificados.",
       "Los conflictos de afirmaciones y las relecturas retrospectivas permanecen sujetos a revisión humana.",
       "La síntesis no decide verdad, intención, fiabilidad narrativa ni comprensión efectiva del lector o personaje."
     ])

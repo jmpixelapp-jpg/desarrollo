@@ -110,3 +110,10 @@ El workflow [#47288704894](https://github.com/jmpixelapp-jpg/desarrollo/actions/
 Ausentes: `zh`, `ur`, `tr`, `sv`, `fa`, `id`. `zh` falló por extracción bajo el mínimo; `sv` agotó timeout; `ur` necesita comprobar la licencia de la transcripción y edición exacta; `tr` sigue como escaneo sin transcripción HTML verificada; `fa` requiere pipeline PDF/manuscrito independiente; `id` necesita asociar la transcripción a una edición histórica exacta. No sumar catálogo ni candidatos a la cobertura.
 
 Esta métrica es **solo de pruebas técnicas privadas DATA-162**, no cubre 97 tags regionales, no convierte los textos en corpus propio/humano/gold y no modifica G-DATA-30/G-EXTRACT-30 ni habilita COMPRENSIÓN-30.
+
+
+## DATA-166 — recuperación de candidato sueco (4 de diciembre de 2026)
+
+Tras el timeout de `Gösta Berlings saga` en el workflow #47288704894, se reemplazó el candidato sueco por `Jerusalem/Kapitel 18`, capítulo del segundo volumen de *Jerusalem* (1902) de Selma Lagerlöf (1858–1940). La página contiene texto sueco real y declara CC BY-SA; el índice de la autora fecha la obra en 1901–1902 y la ficha de Litteraturbanken identifica el volumen II como edición de 1902. Supera el filtro de fechas conservador, pero no se contabiliza hasta confirmar descarga exacta, licencia API y observador.
+
+Fuentes: [capítulo Wikisource](https://sv.wikisource.org/wiki/Jerusalem/Kapitel_18), [autor/fechas](https://sv.wikisource.org/wiki/F%C3%B6rfattare:Selma_Lagerl%C3%B6f), [edición 1902](https://litteraturbanken.se/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/JerusalemII/sida/III/etext).

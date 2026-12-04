@@ -354,7 +354,7 @@ export function analyzeMultilingualPragmaticFigurativeCandidates(input: {
       registerCandidates,
       figurativeCandidates: figurative.length,
       markedSpanCount: pragmatics.reduce((count, item) => count + item.markedSpans.length, 0) +
-        figurative.length * 4,
+        figurative.length * 3 + figurative.filter(item => item.comparisonMarkerEvidence !== null).length,
       humanReviewTasks: tasks.length
     }),
     limitations: Object.freeze([

@@ -799,7 +799,7 @@ test("RUNTIME-30 preserva documentos zh/ja/th/vi como partial sin depender del I
     Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
     for (const sample of samplesWithoutWhitespace) {
       const result = run(sample);
-      assert.equal(result.engineVersion, "0.6.8", sample.tag + ": runtime engine version");
+      assert.equal(result.engineVersion, "0.6.9", sample.tag + ": runtime engine version");
       assert.equal(result.status, "partial", sample.tag + ": explicit partial, not invented words");
       assert.equal(result.capabilities.wordSegmentation, "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi",
         sample.tag + ": declared no-host-fallback capability");

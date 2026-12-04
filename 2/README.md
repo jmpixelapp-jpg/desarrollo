@@ -80,8 +80,8 @@ La prueba inicial #47051966096 terminó `failure` en la suite general de Área 2
 
 **Frentes que siguen abiertos:**
 - Minería CJK: CI confirmado sobre 415 documentos (zh 283, ja 66, th 66): 43 candidatos n-grama y 179 palabras completas ICU por canales separados, con holdout documental y sin inserción automática. Véase `reports/data109-cjk-whole-word-mining-ci.json`.
-- Common Voice v27: el catálogo confirma 27/30 idiomas base y 29 tags objetivo; faltan por confirmar `ko`, `no` y `th`. Aún hay 0 paquetes, 0 archivos locales, 0 frases y 0 modelos. Descarga oficial exclusivamente desde Mozilla Data Collective; verificar CC0-1.0 por locale. Ingestar solo `sentence` desde `validated_sentences.tsv` con `is_used=true` y `clips_count>=1`; excluir audio y metadatos. No intentar identificar hablantes ni re-alojar datos.
-- Tatoeba CC0: 86.952 registros aceptados en 20/30 idiomas y cinco perfiles auxiliares; datos externos privados, separados de DATA-30 y del producto.
+- Common Voice v27: el catálogo de disponibilidad (27/30 idiomas base en la captura histórica) se conserva **solo como referencia de metadatos**. La política vigente no autoriza descargar paquetes, importar transcripciones, extraer audio ni procesar esos datos en pipelines. No ejecutar instrucciones de DATA-78/126/127. Para desarrollo, consultar las fichas como referencia lícita y crear ejemplos/datos propios desde cero.
+- Tatoeba CC0: 86.952 registros y cinco perfiles fueron cifras de una ejecución anterior. **Resultado histórico/no reutilizable:** no usar esos archivos, registros ni perfiles; no se consideran recursos propios, material de producto ni permiso para repetir descargas o entrenamiento.
 - PR #97 (DATA-106) y PR #94 (intake externo) siguen siendo propuestas separadas; no contar sus datos como integrados en main hasta que se fusionen.
 
 ## DATA-106 — lote real en PR #97, todavía no integrado (3 de diciembre de 2026)
@@ -91,7 +91,7 @@ En la rama `area2/data106-cjk-and-commonvoice-intake` hay 97 registros originale
 - **Adquisición:** #47055885876 success sobre `daac5b54ccce7ed3b0751f3cfcab4cd4f21eef95`: 97/97 completos, 0 parciales, 0 discrepancias de escritura/dirección, deduplicación frente a 2.959 documentos; Área 2 1.117/1.117, Área 3 2.303/2.303 e integración 2→3 16/16. Integración transversal #47055885927 success en el mismo SHA.
 - **Revisión posterior de PR #97:** Área 2→3 #47056386936 success; transversal #47056386920 failure únicamente en el paso de suite independiente de Área 1. En el mismo job, build de Áreas 1/2/3, suite Área 2, auditoría QA, suite Área 3 e integración 2→3 pasaron. PR #97 sigue abierta y no fusionada.
 - **Señales DATA-106:** 46.337 puntos de código, 44.254 grafemas, 14.854 unidades y 2.011 grafemas no resueltos (zh 1.214, ja 244, th 553). Son métricas de adquisición/segmentación, no comprensión semántica ni naturalidad dialectal.
-- **Common Voice v27:** el catálogo confirma 27/30 idiomas base y 29 tags objetivo; faltan por confirmar `ko`, `no` y `th`. Estado: 0 paquetes descargados, 0 archivos locales, 0 frases importadas y 0 modelos. Los conjuntos oficiales se descargan exclusivamente desde Mozilla Data Collective; verificar CC0-1.0 para cada locale. Importar solo `validated_sentences.tsv`, columna `sentence`, de filas `is_used=true` con `clips_count>=1`; excluir audio y metadatos de participantes. Mozilla prohíbe intentar identificar hablantes o re-alojar los datos. Fuentes: https://commonvoice.mozilla.org/en/datasets y https://common-voice.github.io/common-voice-docs/en/datasets/.
+- **Common Voice v27 — registro histórico de catálogo:** las notas de versiones anteriores describen qué campos contenía cada paquete y qué filtros de privacidad se habían propuesto. No son instrucciones de descarga/importación bajo la política actual. Solo se permiten consultas lícitas de metadatos como referencia; no descargar, importar `validated_sentences.tsv`, transcripciones o audio. Fuentes de referencia: https://commonvoice.mozilla.org/en/datasets y https://common-voice.github.io/common-voice-docs/en/datasets/.
 - **CJK v3:** la PR propone ampliar la minería con partición documental y sin auto-inserción léxica. No reemplazar el estado de DATA-105 integrado en `main` hasta fusionar la PR #97 y validar su HEAD completo.
 
 DATA-106 es trabajo real medido en una rama paralela, pero no se cuenta dentro del inventario integrado de `main` hasta la fusión. No modificar la rama de PR #97 ni duplicar sus textos desde esta línea de trabajo.
@@ -150,19 +150,19 @@ Los comandos DATA-78 para preparar/entrenar corpus externos, descargar Tatoeba C
 DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), SHA probado `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección, Área 2 1.037/1.037 pass e integración 2→3 16/16 pass.
 
 
-CI DATA-78 — run Área 2→3 [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075), SHA `133d08f751b170036e3c71bcc934db3ca2f13648`: Área 2 **1.047/1.047**, Área 3 **2.235/2.235**, integración **16/16**, typecheck/build y QA success. El código del importador/entrenador queda validado; el entrenamiento con fuentes externas reales aún requiere importar archivos licenciados al workspace privado.
+**Registro histórico DATA-78:** la CI [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075) validó código antiguo de importador/entrenador. No habilita su ejecución hoy; el pipeline fue retirado por la política de referencia-only.
 
 
-Fuente externa adicional DATA-78: export oficial Tatoeba CC0, con descarga y entrenamiento privado mediante `npm --prefix 2 run download:tatoeba-cc0-training -- --dataset-version 2026-11-28`. Solo `sentences_CC0.csv`, nunca el export general CC-BY.
+**Histórico/no ejecutar:** DATA-78 probó anteriormente una exportación Tatoeba CC0 y un comando de descarga/entrenamiento. El comando `download:tatoeba-cc0-training` está bloqueado por la política vigente; el archivo CC0 no se descarga ni se reutiliza bajo la autorización general actual.
 
 
-DATA-78.1 CI Área 2→3 [46873251214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873251214): Área 2 1.049/1.049, Área 3 2.241/2.241, integración 16/16, typecheck/build y QA success. Parser Tatoeba CC0 probado; descarga y entrenamiento del archivo real pendientes de ejecutar con acceso de red.
+**Registro histórico DATA-78.1:** la CI [46873251214](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46873251214) validó parser/pruebas antiguas de Tatoeba. No ejecutar la descarga ni el entrenamiento real que se mencionaban como paso futuro.
 
 
-Para preparar Common Voice en varios idiomas de una sola vez, descarga los paquetes CC0 Scripted Speech v27.0 desde Mozilla Data Collective, extrae las carpetas de locale y ejecuta `npm --prefix 2 run prepare:common-voice-30 -- --dataset-version v27.0 --input-dir ./cv-corpus-root`. El informe mide los locales que realmente existen y lista los idiomas/tags faltantes.
+**Guía histórica DATA-78:** las instrucciones anteriores para descargar Common Voice v27.0, extraer locales y ejecutar `prepare:common-voice-30` están supersedidas y no deben ejecutarse. El comando permanece bloqueado. El catálogo puede leerse lícitamente como referencia, pero no se admiten descargas ni importaciones de transcripciones.
 
 
-DATA-78.2 CI Área 2→3 [46874863456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874863456): Área 2 1.051/1.051, Área 3 2.243/2.243, integración 16/16, typecheck/build y QA success. Código de importación multi-locale validado; datos externos reales pendientes de descarga a la carpeta local indicada.
+**Registro histórico DATA-78.2:** la CI [46874863456](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46874863456) probó código de importación multi-locale con fixtures. No representa paquetes reales importados ni autoriza descargarlos ahora.
 
 
 ## DATA-101 — escritos CJK y minería conservadora
@@ -207,7 +207,7 @@ Informes medidos: `reports/data109-owned-written-corpus-acquisition-ci.json` y `
 El entrenador auxiliar deduplica por idioma base y huella del texto normalizado antes de formar train/holdout, evitando duplicados entre fuentes y fugas de la misma frase entre particiones. Los recibos de preparación separan conteos por tag exacto, fallback al idioma base y tags objetivo faltantes. No se infieren variantes ni se incorpora material externo a DATA-30 o al runtime. Ficha: [DATA-117](docs/DATA_117_EXTERNAL_CROSS_SOURCE_QUALITY.md).
 
 
-Validación de adquisición real Tatoeba CC0 para DATA-117: [recibo agregado](reports/data117-tatoeba-cross-source-dedup-ci.json). 86.952 frases aceptadas; 11 duplicados normalizados excluidos antes del entrenamiento; 20/30 idiomas base y 20/97 tags objetivo presentes; 0 variantes regionales exactas en ese export. Los perfiles n-grama siguen siendo auxiliares y provisionales.
+**Registro histórico DATA-117 — no reutilizar:** el recibo [data117-tatoeba-cross-source-dedup-ci.json](reports/data117-tatoeba-cross-source-dedup-ci.json) registra una adquisición anterior. Los recuentos, frases y perfiles allí descritos no pueden reutilizarse para entrenar, evaluar o alimentar el producto bajo la autorización vigente.
 
 
 ## DATA-118 — auditoría de cobertura Common Corpus

@@ -165,3 +165,24 @@ test("indexes supplied mentions by sentence for large multi-sentence documents",
  assert.ok(result.links.length>=500);
  assert.ok(result.links.every(link=>link.entityId==="mara"&&link.status==="candidate"));
 });
+
+test("rejects overlapping sentence spans before assigning entity mentions",()=>{
+ const first=report.sentences[0];
+ const second=report.sentences[1];
+ const overlapStart=first.evidence.start+1;
+ const overlapping={...report,sentences:report.sentences.map(sentence=>sentence.index===second.index?{
+  ...sentence,evidence:{...sentence.evidence,start:overlapStart,excerpt:snapshot.text.slice(overlapStart,second.evidence.end)}
+ }:sentence)};
+ assert.throws(
+  ()=>linkNarrativeEventEntities({report:overlapping,entityMentions:[mention("mara",0,4)]}),
+  /evidencias de oración se solapan/u
+ );
+});
+
+test("reports malformed sentence records before sorting their evidence",()=>{
+ const malformed={...report,sentences:[null,...report.sentences.slice(1)]};
+ assert.throws(
+  ()=>linkNarrativeEventEntities({report:malformed,entityMentions:[]}),
+  /oración mal formada/u
+ );
+});

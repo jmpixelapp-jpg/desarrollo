@@ -10,7 +10,7 @@ const ROOT_DIRECTORY = resolve(TEST_DIRECTORY, "..");
 const [catalogText, protocol, workflow] = await Promise.all([
   readFile(resolve(ROOT_DIRECTORY, "data/external-corpus/word-segmentation-candidates.json"), "utf8"),
   readFile(resolve(ROOT_DIRECTORY, "docs/UD_WORD_SEGMENTATION_PRIVATE_ACQUISITION.md"), "utf8"),
-  readFile(resolve(ROOT_DIRECTORY, "../../.github/workflows/area-1-runtime-and-corpus.yml"), "utf8")
+  readFile(resolve(ROOT_DIRECTORY, "../.github/workflows/area-1-runtime-and-corpus.yml"), "utf8")
 ]);
 const catalog = JSON.parse(catalogText);
 

@@ -17,7 +17,10 @@ on:
       - "1/scripts/extract-common-voice-train-from-archive.mjs"
       - "1/scripts/import-common-voice-batch.mjs"
       - "1/scripts/import-common-voice-archives.mjs"
+      - "1/scripts/download-and-import-common-voice.mjs"
+      - "1/tests/download-and-import-common-voice.test.mjs"
       - "1/tests/common-voice-archive-batch-import.test.mjs"
+      - "1/tests/download-and-import-common-voice.test.mjs"
       - "1/scripts/create-common-voice-batch-manifest.mjs"
       - "1/scripts/audit-common-voice-corpus.mjs"
       - "1/tests/common-voice-batch-training-integration.test.mjs"
@@ -86,7 +89,7 @@ jobs:
 
       - name: Build and run Common Voice import regression suites
         working-directory: 1
-        run: npm run verify:common-voice-import && npm run verify:common-voice-archive-batch
+        run: npm run verify:common-voice-import && npm run verify:common-voice-archive-batch && npm run verify:common-voice-mdc-download
 
       - name: Check both importer CLIs
         working-directory: 1
@@ -94,4 +97,5 @@ jobs:
           node scripts/import-common-voice-transcripts.mjs --help
           node scripts/import-common-voice-batch.mjs --help
           node scripts/import-common-voice-archives.mjs --help
+          node scripts/download-and-import-common-voice.mjs --help
           node scripts/create-common-voice-batch-manifest.mjs --help

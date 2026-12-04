@@ -18,6 +18,25 @@ Documento rector: [DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md](DESARR
 
 ---
 
+# Comprensión lingüística práctica — incremento morfosintáctico, pragmático y semántico (4 de diciembre de 2026)
+
+Se trabaja de forma explícita en las cinco prioridades obligatorias: **comprensión morfológica y sintáctica completa; interpretación de significados según el contexto; relaciones gramaticales y semánticas; ambigüedad, expresiones idiomáticas, pragmática y matices culturales; validación lingüística independiente por hablantes competentes.** Estas capacidades aún no están completas.
+
+### Código y recursos conectados
+
+- `src/multilingual-morphosyntax-candidate-analysis.ts`: análisis candidato de los 120 borradores morfosintácticos (30 idiomas).
+- `src/multilingual-pragmatic-figurative-candidate-analysis.ts`: actos de habla, registro, cortesía y figuras candidatas; 240 borradores en 30 idiomas. El texto objetivo puede ser distinto del ejemplo de referencia.
+- `src/multilingual-contextual-lexical-sense-analysis.ts`: 180 sentidos contextuales y 60 anotaciones polisémicas. Compara características de contexto; mantiene sentidos competidores y se abstiene si no hay evidencia suficiente.
+- `tests/integration/runtime-30-contextual-lexical-senses.integration.test.mjs`: conecta los textos originales con RUNTIME-30 y Área 3.
+
+### Validación
+
+Área 3 [CI #47449488228](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47449488228), SHA `aba93e13`: **2.686/2.686 PASS**, type-check y build exitosos. La ejecución que verifica el puente Runtime30→sentidos contextuales se disparó con SHA `aba93e13` y continúa en curso al corte. No declarar su integración aprobada hasta que el workflow termine en `success`.
+
+Los 120/240/180/60 registros fuente continúan pendientes de revisión y no-gold. Ningún módulo los incorpora al producto. La aceptación sigue **0/30 idiomas y 0/97 variantes**. Modismos revisados: aún no hay inventario; la pragmática/cultura se mantiene como candidata y requiere revisión nativa regional.
+
+---
+
 # Actualización integrada — validación contextual y bloques estructurales (4 de diciembre de 2026)
 
 ## Desarrollo técnico en main

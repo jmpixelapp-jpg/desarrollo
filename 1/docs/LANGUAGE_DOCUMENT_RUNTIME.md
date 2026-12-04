@@ -588,7 +588,7 @@ La clasificación usa búsqueda binaria project-owned. Las letras de scripts no 
 
 ## Ejecución multilingüe por lotes — API pública
 
-La función `processLanguageDocumentBatch(documents)` ejecuta entre 1 y 30 documentos mediante el mismo pipeline público `processLanguageDocument`. Conserva el orden de entrada, procesa cada documento de forma aislada y devuelve un resultado independiente por índice; un locale no admitido o un documento parcial no cancela el resto del lote.
+La función `processLanguageDocumentBatch(documents)` ejecuta entre 1 y 30 documentos (se permiten varios documentos del mismo idioma) mediante el mismo pipeline público `processLanguageDocument`. Conserva el orden de entrada, procesa cada documento de forma aislada y devuelve un resultado independiente por índice; un locale no admitido o un documento parcial no cancela el resto del lote.
 
 La salida contiene contadores separados para resultados `complete`, `partial`, `rejected` y `unavailable`, además de `coverage.processedBaseLanguages` y `coverage.missingBaseLanguages`. La cobertura se calcula solo a partir de documentos que devolvieron una estructura completa o parcial. Un lote puede demostrar que sus 30 rutas base se ejecutaron y aun así quedar `partial` cuando un idioma necesita recursos propios pendientes de aprobación (actualmente, sin léxico revisado, zh/ja/th/vi siguen parciales).
 

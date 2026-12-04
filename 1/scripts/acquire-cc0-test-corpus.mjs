@@ -77,6 +77,10 @@ export function normalizeCC0TestSentence(raw, language, capturedAt, queryUrl) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return skip("invalid-record");
   if (!Number.isSafeInteger(raw.id) || raw.id < 1) return skip("invalid-id");
   if (raw.lang !== sourceLanguageCode(language)) return skip("language-mismatch");
+  let sourceQuery;
+  try { sourceQuery = new URL(String(queryUrl)); } catch { return skip("invalid-source-query"); }
+  if (sourceQuery.searchParams.get("origin") !== "original") return skip("original-filter-missing");
+  if (raw.base !== undefined && raw.base !== null && raw.base !== 0 && raw.base !== "0") return skip("not-original-sentence");
   if (raw.license !== LICENSE) return skip("license-not-cc0");
   if (raw.is_unapproved !== false || raw.is_orphan === true) return skip("unapproved-or-orphan");
   if (typeof raw.text !== "string" || raw.text.length === 0 || raw.text.length > 20000) {
@@ -179,6 +183,7 @@ async function acquireLanguage(language, options, dependencies, capturedAt) {
     license: LICENSE,
     limit: options.pageSize
   });
+  pageUrl.searchParams.set("origin", "original");
   let pages = 0;
   const records = [];
   const seenIds = new Set();
@@ -376,7 +381,6 @@ export async function acquireAndTestCC0Corpus(options, dependencies = {}) {
     rawTextPersistedToDisk: false,
     rawTextUploadedAsArtifact: false,
     rawTextStoredInRepository: false,
-    trainingExecuted: false,
     runnerOrLocalPrivateDirectoryContainsMetadataOnly: true,
     manifestSha256: sha256(JSON.stringify(manifest, null, 2) + "\n"),
     languages: languageReports

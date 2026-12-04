@@ -1,6 +1,6 @@
 # Carpeta 3 — Comprensión de escritos en los 30 idiomas
 
-**Fase 3 · Se abre tras RUNTIME-30 y DATA-30.** Esta carpeta comprende los escritos adquiridos: lenguaje, contexto, diálogos, entidades, acciones, relaciones, tramas, subtramas, cronologías y continuidad.
+**Fase 3 · Se abre tras RUNTIME-30 y DATA-30.** Esta carpeta comprende los escritos adquiridos: lenguaje, contexto, diálogos, entidades, acciones, relaciones, tramas, subtramas, cronologías y continuidad. Los corpus externos pueden utilizarse para entrenamiento y evaluación cuando sus licencias lo permitan; mantener su procedencia y atribución, sin presentarlos como contenido original propio. Véase [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
 
 ## Punto de entrada
 

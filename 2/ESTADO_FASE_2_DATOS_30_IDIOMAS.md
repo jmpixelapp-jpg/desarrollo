@@ -1,3 +1,12 @@
+## DATA-172 — cola bibliográfica de fuentes para bases restantes (4 de diciembre de 2026)
+
+- Inspeccionado el manifiesto externo fijado: 144 recursos/53 códigos de locale; no contiene muestras para `id`, `ro` ni `da`.
+- Evaluación de candidatos: ruso `Пиковая дама` bloqueado porque la fuente declara una edición crítica de 1978; hindi `नमक का दारोगा` bloqueado hasta cotejar la primera edición de 1917 frente al facsímil de la reimpresión de 1938 actualmente vinculada; árabe `حي بن يقظان` bloqueado por edición base no identificada; japonés `坊っちゃん` no se habilita porque Aozora declara una base moderna de 1992/1987, aunque la obra se serializó en 1906 y se publicó en libro en 1907.
+- Ninguno de estos candidatos se añade al allowlist ni se adquiere. El detalle de evidencias, estados y reglas de aprobación está en [DATA-172](docs/DATA_172_SOURCE_REVIEW_QUEUE_2026-12-04.md).
+- Próximos pasos: buscar fuentes distintas para id/ro/da, localizar primeras ediciones verificables en ru/hi/ar/ja y mantener revisión lingüística ta/es/bn. No cambian DATA-30 ni sus gates.
+
+---
+
 ## DATA-171 — adquisición privada multiescritura y calidad (4 de diciembre de 2026)
 
 **Rama:** `data163-multiscript-bn-pl-20261204` · **PR:** [#343](https://github.com/jmpixelapp-jpg/desarrollo/pull/343), abierta y aún no integrada en `main`.

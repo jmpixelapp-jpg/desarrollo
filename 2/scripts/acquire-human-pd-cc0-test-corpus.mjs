@@ -480,7 +480,7 @@ export async function acquireHumanPdCc0TestSample({
       },
       authorship: {
         status: "human-authored",
-        evidenceUrl: record.authorshipEvidenceUrl
+        evidenceUrl: record.evidence.authorshipEvidenceUrl
       },
       usage: {
         testOnly: true,

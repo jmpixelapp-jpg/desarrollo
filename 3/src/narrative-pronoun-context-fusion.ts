@@ -144,7 +144,11 @@ export function fuseNarrativePronounContexts(input: {
         continuityDocumentCount: continuity?.recurringDocumentCount ?? 0,
         continuityObservedForms: Object.freeze([...(continuity?.observedForms ?? [])]),
         eventCoLocation,
-        eventIds: Object.freeze(eventCoLocation ? [...event.eventIds] : []),
+        // The upstream event report flattens event IDs and candidate IDs separately.
+        // Attribute an event ID only when that flattened relation is unambiguous:
+        // exactly one containing event and exactly one co-located candidate.
+        eventIds: Object.freeze(eventCoLocation && event.eventIds.length === 1 &&
+          event.coLocatedCandidateEntityIds.length === 1 ? [...event.eventIds] : []),
         dialogueParticipantMatch,
         dialogueUtteranceIds: Object.freeze(dialogueParticipantMatch ? [...dialogue.utteranceIds] : []),
         independentContextCount,
@@ -186,6 +190,7 @@ export function fuseNarrativePronounContexts(input: {
     limitations: Object.freeze([
       "La convergencia significa coincidencia de señales contextuales preexistentes, no correferencia demostrada.",
       "Continuidad usa IDs upstream no verificados; eventos usan co-localización en una oración; diálogo usa IDs de participantes upstream y contención textual.",
+      "Los IDs de evento solo se atribuyen a un candidato cuando el informe aplanado contiene exactamente un evento y un candidato co-localizado; en relaciones múltiples se conserva el indicador de co-localización pero se omiten IDs no atribuibles.",
       "Las tres señales pueden depender de la misma anotación upstream y no son necesariamente estadísticamente independientes.",
       "No se asignan puntuaciones probabilísticas, no se ordenan candidatos y no se crean candidatos nuevos.",
       "Una fuente ambigua mantiene el resultado ambiguous-source aunque otras señales coincidan.",

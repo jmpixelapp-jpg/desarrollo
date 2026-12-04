@@ -10,6 +10,7 @@ Evitar que una cola de revisión CJK acepte informes cuyos totales por tag regio
 
 ## Cambios
 
+- Exige que los informes CJK v5 incluyan `byTag`; rechaza informes que pierdan la desagregación regional.
 - `build-cjk-residual-review-queue.mjs` suma por idioma los documentos, `trainDocuments`, `holdoutDocuments` y `partialDocuments` de todos sus tags y exige igualdad exacta con el estado agregado del idioma.
 - Cuando una candidata por tag también está presente en la lista agregada visible del idioma, cada canal se compara por separado (`exactBoundaryNgram` e `icuWholeWord`). Ninguna de sus cuatro métricas de evidencia puede exceder el agregado del mismo canal.
 - Los candidatos omitidos por los límites top-N no se inventan ni se reconstruyen; por eso la comparación de candidatos se limita a superficies presentes en ambos niveles.

@@ -117,11 +117,13 @@ export function fuseNarrativePronounContexts(input: {
       throw new RangeError("La referencia contiene candidatos duplicados.");
     }
 
-    const continuityByEntity = new Map(continuity.candidates
-      .filter((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) =>
-        candidate.continuityOccurrenceVerified && candidate.identityStatus === "upstream-id-unverified")
-      .map((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) =>
-        [candidate.entityId, candidate] as const));
+    const continuityByEntity = new Map<string, NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]>(
+      continuity.candidates
+        .filter((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) =>
+          candidate.continuityOccurrenceVerified && candidate.identityStatus === "upstream-id-unverified")
+        .map((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) =>
+          [candidate.entityId, candidate])
+    );
     const eventIds = new Set(event.coLocatedCandidateEntityIds);
     const dialogueIds = new Set(dialogue.participantCandidateMatch && dialogue.participantId
       ? [dialogue.participantId] : []);

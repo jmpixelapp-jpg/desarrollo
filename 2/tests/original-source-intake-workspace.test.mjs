@@ -300,6 +300,25 @@ test("bloquea una declaración con firma Ed25519 alterada",async t=>{
   assert.ok(staged.rows.length===3);
 });
 
+test("bloquea un original si cambian sus bytes después de firmarlo",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  await stageEnglishLiterary(f.workspace);
+  const documentsPath=join(f.workspace,"targets","en","literary-corpus","documents.jsonl");
+  const original=await readFile(documentsPath,"utf8");
+  await writeFile(documentsPath,original.replace("quiet road","changed road"),"utf8");
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"blocked");
+  assert.equal(slot.creatorSignatureStatus,"invalid-or-untrusted");
+  assert.equal(slot.documentCount,0);
+  assert.match(slot.error,/firma Ed25519.*no es válida/u);
+  assert.equal(report.humanAuthorshipAuthenticated,false);
+  assert.equal(report.productIntakeEligible,false);
+});
+
 test("bloquea una firma cuya clave pública no está inscrita en el trust store",async t=>{
   const f=await fixture(t);
   await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});

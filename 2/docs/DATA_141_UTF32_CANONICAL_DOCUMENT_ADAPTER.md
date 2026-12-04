@@ -29,6 +29,7 @@ En `src/canonical-document-adapter.ts`:
 - Comprobación de conservación literal del texto, encoding, BOM y longitud.
 - Rechazo de un mapa UTF-32 que declara incorrectamente un BOM de dos bytes.
 - Rechazo de un checkpoint UTF-32 desalineado (un byte extra respecto al scalar correspondiente).
+- Rechazo de un checkpoint que intente dividir el par sustituto de `😀` entre dos unidades UTF-16.
 
 Comandos para CI/local:
 

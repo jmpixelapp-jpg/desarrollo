@@ -1081,3 +1081,45 @@ Este cierre demuestra la seguridad del verificador local y la validez técnica d
 - Actualización estructural: **90/1.358** pares declarados; 0 aprobados; 1.268 faltantes; 0/30 READY_OFFLINE.
 - No se cuenta como corpus humano, gold o regla normativa. No se conecta al runtime. Las 67 variantes regionales no reciben cobertura.
 - Verificador ampliado: compara el archivo maestro contra cada manifiesto y copia de paquete; `STAGED_PENDING_REVIEW` acredita solamente integridad técnica.
+
+---
+
+## Corte operativo comprobado — 2026-12-04 (política reference-only vigente)
+
+Este corte separa la ejecución técnica del runtime de la aceptación lingüística y de cualquier adquisición de datos. Los porcentajes de aceptación no se elevan por una suite verde, fixtures sintéticas, perfiles históricos ni etiquetas de locale catalogadas.
+
+### Evidencia de integración y CI en main
+
+- HEAD observado al preparar este corte: `8d478a3d15e000c7de30bb1d745ee43c25b4bba0`.
+- Área 1: workflow [#47276435671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276435671), commit `e016656690`: type-check/build, suite completa, benchmarks, auditoría de los 30 paquetes propios y verificación de muestras originales terminaron correctamente.
+- Matriz Node.js 26 del mismo workflow: Linux, Windows y macOS terminaron en `success`.
+- Integración transversal en el HEAD actual: [Cross-area #47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [Área 2-3 #47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451), ambas en `success`.
+- Los pasos de adquisición/importación/entrenamiento externo aparecen omitidos (`skipped`) en la validación vigente. No se adquirieron ni incorporaron datos externos en estas ejecuciones.
+
+### Estado técnico del runtime
+
+- La API pública `processLanguageDocument` tiene regresiones técnicas para las 30 bases del catálogo y para las 97 etiquetas de locale catalogadas; el locale se declara explícitamente y no se presenta como detección automática.
+- La segmentación de grafemas es propia y determinista. Para 26 bases con separación ortográfica por espacios, existe un motor candidato propio; no equivale a análisis morfológico ni sintáctico completo.
+- Para chino, japonés, tailandés y vietnamita, la segmentación de palabras exige un léxico propio aprobado para la variante exacta. Sin ese léxico, el runtime conserva las secuencias no clasificadas como `other` y declara `partial`; no inventa fronteras ni delega silenciosamente en ICU/CLDR.
+- Los fixtures de las pruebas de léxico verifican integración y offsets; no son aprobaciones reales de hablantes nativos ni vocabularios de producción.
+
+### Tres contadores que no deben confundirse
+
+| Indicador | Estado verificable en este corte | Qué significa |
+|---|---:|---|
+| Cobertura técnica de rutas base | 30/30 probadas | La API y sus rutas técnicas se ejercitan con fixtures originales/sintéticos. No es aceptación lingüística. |
+| Cobertura técnica de etiquetas catalogadas | 97/97 probadas | Se prueba el enrutamiento de locale catalogado; no valida cada variante con gold independiente. |
+| Aceptación lingüística integral | 0/30 bases; 0/97 variantes | No se promueve sin revisión independiente/gold y los demás criterios de aceptación. |
+| Léxico de producción aprobado para zh/ja/th/vi | Pendiente | Requiere recursos propios por variante, mínimo de entradas y evidencia de revisión nativa conforme al esquema. |
+| Adquisición externa autorizada por la política vigente | No autorizada | Los corpus externos solo pueden consultarse lícitamente como referencia; no descargarlos, importarlos, usarlos como fixtures, entrenar con ellos ni integrarlos. |
+
+### Bloqueos reales para declarar el cierre
+
+1. Revisión lingüística independiente por hablantes competentes y conjuntos gold originales para cada idioma/variante.
+2. Léxicos propios por variante aprobados para zh, ja, th y vi; no usar los perfiles externos históricos como sustituto.
+3. Implementación y validación específica de morfología, sintaxis, segmentación de cláusulas y diálogo donde el producto lo requiera.
+4. Detección automática calibrada y evaluación de abstención; hoy el locale continúa siendo una entrada explícita.
+5. Verificación visual bidi/UAX #9 y paridad de ejecución en los hosts objetivo (incluidos Android WebView y Electron).
+
+**Regla de cierre:** una prueba técnica aprobada solo cierra el requisito de código que realmente ejercita. No convierte un recurso `pending` en `approved`, no convierte texto sintético en corpus humano y no eleva por sí sola RUNTIME-30 a 30/30 aceptado.
+

@@ -1882,3 +1882,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Seguridad interpretativa:** no se deduce causalidad, comprensión, escucha, creencia, respuesta, adquisición de conocimiento ni identidad verificada. Múltiples eventos contenedores permanecen ambiguos; turnos sin contenedor permanecen sin vincular.
 - **Pruebas añadidas:** localización ambigua en dos eventos anidados, localización única y rechazo de evidencia de otro documento/revisión.
 - **Validación:** pendiente de CI para el commit de esta fase.
+
+
+## 2026-12-04 — auditoría de intercambios de diálogo entre capítulos
+
+- **Brecha:** la auditoría conversacional existente validaba enlaces pregunta-respuesta dentro de un documento; las preguntas explícitamente enlazadas desde otro capítulo quedaban sin resolver en esa vista local.
+- **Implementación:** nuevo `src/narrative-project-dialogue-exchange-audit.ts`. Recorre todos los turnos anotados del proyecto y sigue exclusivamente `linkedQuestionId` explícitos, validando tipo de intervención, línea temporal, orden declarado y reciprocidad de hablante/destinatario.
+- **Integración:** `understandMultilingualProject` devuelve `dialogueExchangeAudit` y métricas de enlaces válidos, enlaces entre documentos y problemas. Exportación pública desde `src/index.ts`.
+- **Pruebas:** nuevo `tests/narrative-project-dialogue-exchange-audit.test.mjs`: intercambio válido entre capítulos, respuesta anterior a pregunta, extremos ambiguos, pregunta no incluida, participantes incompatibles y revisión documental incorrecta.
+- **Límites:** no se emparejan turnos por proximidad; pregunta ausente del lote no se declara inexistente; no se juzga adecuación semántica de la respuesta ni comprensión del destinatario.
+- **Validación:** pendiente de CI para el commit de esta fase.

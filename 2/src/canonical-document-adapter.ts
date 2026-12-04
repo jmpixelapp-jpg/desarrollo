@@ -323,8 +323,11 @@ function validateOffsetMap(source: RecordValue, text: string): CanonicalInputOff
     fail("invalid-offset-map", "La cantidad de puntos de control byte↔UTF-16 supera los límites.");
   }
   const checkpoints: { byteOffset: number; utf16Offset: number }[] = [];
+  const isUtf32 = encoding === "utf-32le" || encoding === "utf-32be";
   let previousByte = -1;
   let previousUtf16 = -1;
+  let previousMappedUtf16 = 0;
+  let expectedUtf32ByteOffset = bomLength;
   for (const raw of rawCheckpoints) {
     const point = requireRecord(raw, "invalid-offset-map", "Un punto de control byte↔UTF-16 está mal formado.");
     if (!isSafeInteger(point.byteOffset) || !isSafeInteger(point.utf16Offset) ||
@@ -334,6 +337,15 @@ function validateOffsetMap(source: RecordValue, text: string): CanonicalInputOff
           point.byteOffset - previousByte > (map.checkpointIntervalBytes as number) + 4)) ||
         !noSplitSurrogate(text, point.utf16Offset)) {
       fail("invalid-offset-map", "Los puntos de control no son monótonos o parten un par sustituto.");
+    }
+    if (isUtf32) {
+      // UTF-32 stores exactly four bytes per Unicode scalar value, not per UTF-16 code unit.
+      // Count only the newly covered text span so validation remains linear across all checkpoints.
+      expectedUtf32ByteOffset += Array.from(text.slice(previousMappedUtf16, point.utf16Offset)).length * 4;
+      if (point.byteOffset !== expectedUtf32ByteOffset) {
+        fail("invalid-offset-map", "Un punto de control UTF-32 no coincide con sus límites de puntos de código UTF-16.");
+      }
+      previousMappedUtf16 = point.utf16Offset;
     }
     checkpoints.push(Object.freeze({ byteOffset: point.byteOffset, utf16Offset: point.utf16Offset }));
     previousByte = point.byteOffset;

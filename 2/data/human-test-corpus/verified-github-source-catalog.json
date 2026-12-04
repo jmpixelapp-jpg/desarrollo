@@ -761,6 +761,80 @@
         "source_url": "https://www.gutenberg.org/ebooks/43724",
         "license": "Public domain in the United States"
       }
+    },
+    {
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "additionalHumanContributors": [],
+      "sampleId": "sv-bannlyst-1918-pd-cc0",
+      "documentId": "DATA163-SV-BANNLYST-1918-FIRST-EDITION",
+      "sourceWorkId": "SELMA-LAGERLOF-BANNLYST-1918",
+      "sourcePath": "books/sv/Selma Lagerlöf/Bannlyst.md",
+      "baseLanguage": "sv",
+      "languageTag": "sv",
+      "originalLanguageTag": "sv",
+      "sourceLocale": "sv",
+      "family": "literary-corpus",
+      "title": "Bannlyst",
+      "author": "Selma Lagerlöf",
+      "publicationYear": 1918,
+      "sourceEditionYear": 1918,
+      "authorDeathYear": 1940,
+      "sourceWorkUrl": "https://www.gutenberg.org/ebooks/39147",
+      "sourceEditionEvidenceUrl": "https://litteraturbanken.se/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/Bannlyst/sida/355/etext?om-boken=",
+      "bibliographicEvidenceUrl": "https://litteraturbanken.se/txt/lb12052399/lb12052399.pdf#page=77",
+      "authorshipEvidenceUrl": "https://www.albertbonniersforlag.se/bocker/198070/bannlyst/",
+      "workEvidenceUrl": "https://www.gutenberg.org/ebooks/39147",
+      "rightsReviewReference": "DATA175-SV-LAGERLOF-BANNLYST-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Selma Lagerlöf died in 1940. Under Brazil Lei 9.610/1998 art. 41, the author's patrimonial term ended on 31 December 2010 and the work entered the public domain on 1 January 2011. The upstream text's printed title page retains the imprint lines 'Copyright. Albert Bonnier 1918.' and 'ALB BONNIERS BOKTRYCKERI 1918', which are required as exact source-text evidence by the private adapter because the manifest contains no source_note or year_note. Litteraturbanken identifies its e-text as based on the 1918 Albert Bonniers edition, states that no known copyright restrictions apply to that edition, and releases its e-text under CC0; its scholarly edition history identifies the first edition in 1918. The upstream collection's CC0 dedication applies to its own Markdown rendition. This is a private-test rights review, not a legal opinion.",
+      "sourceQuality": "1918-first-edition-title-page-imprint-evidence-no-manifest-edition-note",
+      "sourceQualityNote": "The GitHub manifest has no source_note/year_note for this item. The pinned Markdown itself preserves the printed imprint and copyright lines from 1918, which the adapter now checks byte-textually. Litteraturbanken's separate CC0 e-text identifies the 1918 Albert Bonniers edition and says no changes were made against the original. The private run is not a native-speaker proofread, and no gold claim is made.",
+      "targetCoverageNote": "Count only as Swedish base tag sv; no Finland-Swedish or regional variant evidence is claimed.",
+      "sourceTextIncludes": [
+        "Copyright. Albert Bonnier 1918.",
+        "ALB BONNIERS BOKTRYCKERI 1918"
+      ],
+      "sourceNoteIncludes": [],
+      "manifestBook": {
+        "path": "books/sv/Selma Lagerlöf/Bannlyst.md",
+        "locale": "sv",
+        "title": "Bannlyst",
+        "author": "Selma Lagerlöf",
+        "year": "1918",
+        "language": "sv",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/39147/pg39147.txt",
+        "license": "Public domain in the United States"
+      },
+      "expectedFrontmatter": {
+        "title": "Bannlyst",
+        "author": "Selma Lagerlöf",
+        "language": "sv",
+        "year": "1918",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/39147/pg39147.txt",
+        "license": "Public domain in the United States"
+      }
     }
   ]
 }

@@ -58,7 +58,8 @@
     "audit:human-test-corpus": "npm run build && node scripts/audit-human-test-corpus.mjs",
     "prepare:human-test-workspace": "npm run build && node scripts/prepare-human-test-corpus-workspace.mjs",
     "acquire:human-test-sample": "npm run build && node scripts/acquire-human-pd-cc0-test-corpus.mjs",
-    "acquire:human-test-github-sample": "npm run build && node scripts/acquire-human-pd-cc0-github-test-corpus.mjs"
+    "acquire:human-test-github-sample": "npm run build && node scripts/acquire-human-pd-cc0-github-test-corpus.mjs",
+    "sign:original-intake-author": "node scripts/sign-human-authorship-declaration.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

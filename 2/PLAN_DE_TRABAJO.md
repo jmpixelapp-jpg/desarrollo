@@ -1,3 +1,12 @@
+## DATA-166 — último corte real de adquisición privada (4 de diciembre de 2026)
+
+- Workflow [#47292572340](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340): **success**; build/typecheck y suite Área 2 **1.226/1.226** antes de descargar.
+- **25/30 idiomas base** representados por 25 documentos reales; observador **23 completos / 2 parciales**; **1.000.328 puntos de código**.
+- Artefacto agregado [#15820806523](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47292572340/artifacts/15820806523), sin manuscritos ni IDs/hashes individuales; staging de fuente solo temporal y privado.
+- Pendientes en esa ejecución: `ru`, `nl`, `fa`, `ro` por timeout; `ur` por licencia de transcripción no demostrada. Derechos sustantivos y revisión lingüística humana siguen pendientes.
+- Reemplazos breves para esos cuatro timeouts preparados; su siguiente CI debe volver a confirmar licencia y observador. La adquisición de prueba no cambia DATA-30, G-DATA-30, G-EXTRACT-30, runtime, corpus humano/gold ni COMPRENSIÓN-30.
+
+---
 # Área 2 — estado de adquisición y siguientes brechas (4 de diciembre de 2026)
 
 ## DATA-153 — Tatoeba CC0 auxiliar, ejecución real

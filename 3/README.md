@@ -34,9 +34,10 @@ Implementaciones candidatas en ejecución:
 - `src/multilingual-morphosyntax-candidate-analysis.ts` (120 borradores).
 - `src/multilingual-pragmatic-figurative-candidate-analysis.ts` (240 borradores y patrones aplicables a textos objetivo distintos).
 - `src/multilingual-contextual-lexical-sense-analysis.ts` (180 sentidos contextuales y 60 pares de polisemia).
-- `tests/integration/runtime-30-contextual-lexical-senses.integration.test.mjs` enlaza RUNTIME-30 y el análisis contextual.
+- `src/multilingual-lexical-relation-candidate-analysis.ts` (60 pares de sinonimia aproximada y 60 de antonimia/conversión).
+- `tests/integration/runtime-30-contextual-lexical-senses.integration.test.mjs` enlaza RUNTIME-30 y el análisis contextual; `tests/integration/runtime-30-lexical-relations.integration.test.mjs` conecta 120 pares semánticos con el runtime.
 
-CI Área 3: 2.686/2.686 PASS en SHA `aba93e13` (type-check/build aprobados). La integración de extremo a extremo sobre 90 ejemplos está en ejecución al corte. **No es comprensión completa:** modismos revisados y validación humana independiente siguen pendientes; aceptación 0/30 idiomas y 0/97 variantes.
+CI Área 3: **2.694/2.694 PASS** en SHA `d83054e9` (type-check/build aprobados). Se añadieron pruebas RUNTIME-30→Área 3 para 90 ejemplos léxicos/polisémicos y 120 pares semánticos; sus workflows se cancelaron por commits simultáneos, por lo que falta un run de integración no cancelado. **No es comprensión completa:** modismos revisados y validación humana independiente siguen pendientes; aceptación 0/30 idiomas y 0/97 variantes.
 
 Plan rector: [DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md](DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md).
 

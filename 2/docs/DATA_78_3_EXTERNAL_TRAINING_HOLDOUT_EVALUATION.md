@@ -1,5 +1,7 @@
 # DATA-78.3 — evaluación holdout de perfiles n-grama por idioma
 
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe preparación, auditoría o evaluación de corpus externos bajo instrucciones anteriores. La política vigente permite solo consulta lícita como referencia para desarrollo independiente; no autoriza descargar, copiar, importar, auditar contenido, entrenar, redistribuir ni integrar material de terceros. No reutilizar datos o perfiles descritos aquí. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
 **Área:** 2 — entrenamiento auxiliar privado  
 **Estado:** implementación, pruebas y CI de Área 2→3 confirmados. Run [46876705825](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46876705825), commit probado `ed79f54a813f044ebbdcf52ce18c97ea270583c2`: typecheck/build de Áreas 2 y 3, suite de Área 2, auditoría QA 30/97, suite de Área 3 e integración 2→3 en success.  
 **Límite:** esta evaluación no forma parte de DATA-30, QA sintético, gold ni G-EXTRACT-30.

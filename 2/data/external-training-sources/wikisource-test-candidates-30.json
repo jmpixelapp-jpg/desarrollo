@@ -216,8 +216,16 @@
     {
       "baseLanguage": "tr",
       "languageTag": "tr",
-      "status": "pending-source-verification",
-      "reason": "A 1900 public-domain scan of İntibah was located, but a text-transcription page for the source edition has not been verified; keep the PDF out of this HTML-only importer."
+      "status": "candidate",
+      "sourceEdition": "tr",
+      "pageTitle": "Sayfa:Mai ve Siyah (1897).pdf/7",
+      "title": "Mai ve Siyah — página 7 (edición 1897)",
+      "author": "Halit Ziya Uşaklıgil",
+      "authorDeathYear": 1945,
+      "firstPublicationYear": 1897,
+      "sourceEditionYear": 1897,
+      "authorEvidenceUrl": "https://islamansiklopedisi.org.tr/usakligil-halit-ziya",
+      "workEvidenceUrl": "https://tr.wikisource.org/wiki/Dizin:Mai_ve_Siyah_(1897).pdf"
     },
     {
       "baseLanguage": "pl",

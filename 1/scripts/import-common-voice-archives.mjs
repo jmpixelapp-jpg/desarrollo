@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 /**
  * Batch import of locally downloaded Common Voice Scripted Speech 27.0 archives.
  * Only exact catalogued CC0-1.0 packages are accepted. The extractor imports

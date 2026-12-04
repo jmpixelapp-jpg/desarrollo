@@ -40,7 +40,7 @@ function createApprovedSyntheticPackage() {
     partOfSpeech: "noun",
     glossEs: "término sintético " + (index + 1),
     definitionEs: "Definición original creada exclusivamente para el benchmark " + (index + 1),
-    authorship: "project-original-synthetic-benchmark",
+    authorship: "assistant-generated-original-draft",
     sourcePolicy: "no-third-party-dataset-used",
     reviewStatus: "approved-native-speaker-review",
     reviewerReferences: ["benchmark-reviewer-a", "benchmark-reviewer-b"],

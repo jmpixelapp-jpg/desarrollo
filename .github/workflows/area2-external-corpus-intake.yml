@@ -20,7 +20,7 @@ permissions:
 jobs:
   acquire-tatoeba-cc0:
     name: Download and prepare official Tatoeba CC0 text for auxiliary training
-    if: false # Disabled by the 2026-12-03 test-only external corpus authorization.
+    if: false # Disabled by OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04; third-party material is reference-only.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

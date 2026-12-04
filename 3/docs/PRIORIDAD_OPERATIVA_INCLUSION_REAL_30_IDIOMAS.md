@@ -2,7 +2,7 @@
 
 **Vigencia:** 2026-12-01  
 **Alcance cerrado:** exactamente 30 idiomas base.  
-**Orden obligatorio:** 1) inclusión efectiva de los 30 idiomas; 2) obtención y almacenamiento de datos originales en los 30; 3) interpretación de esos datos en los 30.
+**Frentes de trabajo simultáneos:** 1) inclusión efectiva de los 30 idiomas; 2) obtención y almacenamiento de datos originales y conjuntos externos con licencia compatible; 3) desarrollo y ejecución de interpretación. Ningún frente debe esperar a que otro termine para avanzar en tareas independientes. Las puertas de salida siguen controlando las afirmaciones de cobertura y validación, no bloquean el desarrollo paralelo.
 
 ## Catálogo oficial e inmutable
 
@@ -49,19 +49,19 @@ Primero dejar operativos los 30 idiomas: catálogo único, configuración, escri
 **Puerta de salida:** 30/30 idiomas configurados y probados, sin ausencias ocultas por un total global.
 
 ### Fase 2 — Carpeta 2: obtención de datos originales
-Solo después de cerrar la Fase 1, producir y almacenar lotes originales creados por el proyecto, directamente en cada idioma (no traducir una semilla común, no copiar corpus ni incorporar contenido de terceros). Los lotes deben cubrir los 30 idiomas simultáneamente y variar tema, intención, género, longitud, registro y estructura. Cada registro tendrá ID, idioma, tarea, escenario, lote, texto no vacío, fecha, procedencia y estado.
+En paralelo con las Fases 1 y 3, producir y almacenar lotes originales creados por el proyecto, directamente en cada idioma (no traducir una semilla común). También se permite incorporar material externo cuando su licencia o dominio público, verificados por elemento y jurisdicción pertinente, autoricen expresamente descarga, almacenamiento, entrenamiento y/o evaluación; separar cada categoría de uso y conservar atribución, licencia, procedencia, hash y restricciones. No reutilizar material sin permisos suficientes. Los lotes deben cubrir los 30 idiomas simultáneamente y variar tema, intención, género, longitud, registro y estructura. Cada registro tendrá ID, idioma, tarea, escenario, lote, texto no vacío, fecha, procedencia y estado.
 
 Los textos redactados por el asistente son **datos sintéticos originales de prueba**: son activos reales almacenados y utilizables para probar el sistema, pero no deben etiquetarse como respuestas humanas, datos humanos auténticos ni validación por hablantes nativos. No inventar autores humanos, consentimiento, fuentes, revisiones ni certificaciones. Mantener contadores separados para textos creados, textos revisados y datos humanos (si algún día se incorporan con autorización).
 
 **Puerta de salida:** existen archivos con contenido original y no vacío para cada uno de los 30 idiomas; hashes calculados sobre los bytes almacenados; pruebas de cobertura, unicidad, escritura y procedencia; cantidades visibles por idioma.
 
 ### Fase 3 — Carpeta 3: interpretación de los datos obtenidos
-Consumir los registros reales almacenados en la Fase 2. Implementar y ejecutar análisis por idioma: lectura/decodificación, normalización segura, segmentación, extracción de rasgos, métricas, interpretación y evaluación. Cada resultado debe enlazar al registro de origen, versión del analizador, idioma, evidencia y estado. No declarar una interpretación realizada si solo existe el módulo, fixture o test sin ejecución sobre los datos del lote.
+En paralelo con las Fases 1 y 2, desarrollar componentes, integrar anotaciones y ejecutar análisis sobre los datos disponibles que tengan procedencia y permiso de uso válidos. Implementar por idioma: lectura/decodificación, normalización segura, segmentación, extracción de rasgos, métricas, interpretación y evaluación. Cada resultado debe enlazar al registro de origen, licencia/procedencia, versión del analizador, idioma, evidencia y estado. No declarar una interpretación realizada si solo existe el módulo, fixture o test sin ejecución sobre datos reales.
 
 **Puerta de salida:** informes reproducibles de interpretación para los 30 idiomas, con resultados, errores, límites y cobertura por idioma.
 
 ## Reglas de ejecución
-- No trabajar en la Fase 2 mientras la Fase 1 tenga idiomas sin implementar o probar.
+- Trabajar en las tres áreas simultáneamente; las dependencias solo limitan el uso de datos o la declaración de cobertura que todavía no esté validada, nunca el desarrollo independiente.
 - No priorizar variantes regionales, nuevas taxonomías o infraestructura secundaria antes de completar las tres fases base de los 30 idiomas.
 - No contar fixtures antiguos como nuevos datos ni duplicar textos para inflar métricas.
 - No presentar pruebas sintéticas como corpus humano.
@@ -84,8 +84,26 @@ Consumir los registros reales almacenados en la Fase 2. Implementar y ejecutar a
 La documentación previa de Carpeta 3 registra fixtures sintéticos, lotes de evaluación y componentes de readiness, pero también reconoce que el contenido sintético no constituye corpus humano. Esos activos se conservan como pruebas y no se borran ni se reclasifican. El estado de cada fase debe recalcularse desde archivos y ejecuciones verificables; no se heredan declaraciones de finalización de la antigua planificación de 97 variantes.
 
 ## Instrucción para continuar
-Leer esta prioridad antes de cualquier tarea. Consultar el estado real de los 30 idiomas. Trabajar exclusivamente en la primera fase incompleta. Producir el siguiente resultado tangible, probarlo y registrar rutas, cantidades y commit. La prioridad es el resultado lingüístico almacenado y ejecutado, no el volumen de documentación.
+Leer esta prioridad antes de cualquier tarea. Consultar el estado real de los 30 idiomas. Trabajar en paralelo en las tres áreas y priorizar el siguiente resultado tangible de cada una; mantener gates de evidencia para cerrar cada fase sin bloquear los demás frentes. Producir el siguiente resultado tangible, probarlo y registrar rutas, cantidades y commit. La prioridad es el resultado lingüístico almacenado y ejecutado, no el volumen de documentación.
 
 
 ## Responsabilidad específica de Carpeta 3
 Carpeta 3 solo lidera la Fase 3: interpretar datos originales persistidos por Carpeta 2. No debe desplazar las Fases 1 y 2 ni confundir módulos, fixtures o datos sintéticos con corpus humano auténtico.
+
+
+## Decisión operativa posterior — desarrollo paralelo y datasets externos autorizados
+
+El propietario del proyecto ha indicado expresamente que las tres áreas deben avanzar simultáneamente y que los recursos externos lícitos pueden utilizarse también para entrenamiento y evaluación, no solo como referencia. Esta decisión sustituye cualquier lectura serial de la prioridad anterior. Mantener gates y contadores independientes: un bloqueo de cobertura en un idioma no detiene mejoras de comprensión en los idiomas/datos disponibles; la ausencia de validación humana no invalida pruebas automáticas, pero impide presentarlas como comprensión humana demostrada.
+
+### Fuente externa candidata revisada: LitBank
+
+- Repositorio oficial: https://github.com/dbamman/litbank
+- Licencia declarada del dataset: Creative Commons Attribution 4.0 International (CC BY 4.0); conservar atribución, enlace de licencia y aviso de cambios.
+- Fenómenos cubiertos: entidades literarias, eventos, correferencia de entidades y atribución de citas/diálogo; aproximadamente 210.532 tokens anotados en muestras de 100 obras en inglés.
+- Uso previsto: referencia estructural y, tras normalizar/validar formato y procedencia, entrenamiento/evaluación de los fenómenos que cubre. No extrapolar cobertura multilingüe: es inglés.
+- Los textos de origen se describen como procedentes de Project Gutenberg. La licencia del dataset no sustituye la comprobación del estado jurídico de cada texto fuente en la jurisdicción aplicable. No redistribuir texto fuente ni artefactos derivados si su licencia/estatus individual no lo permite.
+- No mezclar LitBank con datos humanos propios, datos sintéticos del proyecto ni gold interno; identificar el origen y el split de cada registro.
+
+### Fuente externa revisada con restricción
+
+GLUCOSE declara licencia CC BY-NC 4.0. No incorporarlo a entrenamiento/evaluación hasta verificar que el uso del proyecto es no comercial y compatible con las condiciones; no asumir que NC equivale a permiso comercial.

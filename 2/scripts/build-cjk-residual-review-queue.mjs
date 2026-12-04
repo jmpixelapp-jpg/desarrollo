@@ -194,7 +194,11 @@ export function buildCjkResidualCandidateReviewQueue(minerReport) {
     ...byLanguage.get(language)
   }));
 
+  if(!Array.isArray(minerReport.byTag)||minerReport.byTag.length===0){
+    fail("el informe v5 requiere evidencia separada por tag (byTag).");
+  }
   let byTag = [];
+  let tagPartitionTotals=new Map();
   if (minerReport.byTag !== undefined) {
     if (!Array.isArray(minerReport.byTag) || minerReport.byTag.length === 0) {
       fail("byTag debe ser una lista no vacía cuando el minero la incluye.");
@@ -217,13 +221,57 @@ export function buildCjkResidualCandidateReviewQueue(minerReport) {
     const tagDocumentCount = byTag.reduce((sum,item)=>sum+item.documents,0);
     if(tagDocumentCount!==sourceDocumentCount)fail("byTag no concilia con sourceDocumentCount.");
     const languageDocuments=new Map(LANGUAGES.map(language=>[language,0]));
-    for(const item of byTag)languageDocuments.set(item.baseLanguage,languageDocuments.get(item.baseLanguage)+item.documents);
+    tagPartitionTotals=new Map(LANGUAGES.map(language=>[language,{
+      documents:0,trainDocuments:0,holdoutDocuments:0,partialDocuments:0
+    }]));
+    for(const item of byTag){
+      languageDocuments.set(item.baseLanguage,languageDocuments.get(item.baseLanguage)+item.documents);
+      const totals=tagPartitionTotals.get(item.baseLanguage);
+      for(const field of ["documents","trainDocuments","holdoutDocuments","partialDocuments"]){
+        totals[field]+=item[field];
+      }
+    }
     for(const language of LANGUAGES){
-      if(languageDocuments.get(language)!==byLanguage.get(language).documents){
+      const languageState=byLanguage.get(language);
+      if(languageDocuments.get(language)!==languageState.documents){
         fail("byTag no concilia documentos para "+language+".");
+      }
+      const totals=tagPartitionTotals.get(language);
+      for(const field of ["documents","trainDocuments","holdoutDocuments","partialDocuments"]){
+        if(totals[field]!==languageState[field]){
+          fail("byTag no concilia particiones train/holdout/parciales para "+language+" ("+field+").");
+        }
       }
     }
   }
+
+  // Cuando el agregado por idioma conserva una candidata visible, la evidencia
+  // de cada tag debe ser un subconjunto de su agregado en el mismo canal. Los
+  // candidatos omitidos por límites de top-N no se infieren ni se reconstruyen.
+  let tagCandidateEvidenceComparisons=0;
+  for(const tagState of byTag){
+    const languageCandidates=new Map(byLanguage.get(tagState.baseLanguage).candidates
+      .map(candidate=>[candidate.surface,candidate]));
+    for(const tagCandidate of tagState.candidates){
+      const aggregateCandidate=languageCandidates.get(tagCandidate.surface);
+      if(!aggregateCandidate)continue;
+      for(const [channelName] of CHANNELS){
+        const tagEvidence=tagCandidate[channelName];
+        const aggregateEvidence=aggregateCandidate[channelName];
+        if(!tagEvidence||!aggregateEvidence)continue;
+        for(const field of ["trainDocuments","trainOccurrences","holdoutDocuments","holdoutOccurrences"]){
+          if(tagEvidence[field]>aggregateEvidence[field]){
+            fail("la evidencia por tag excede el agregado del idioma para "+tagState.tag+"/"+channelName+"/"+field+".");
+          }
+        }
+        tagCandidateEvidenceComparisons+=1;
+      }
+    }
+  }
+  const partitionConservation=byTag.length===0?[]:LANGUAGES.map(language=>{
+    const totals=tagPartitionTotals.get(language);
+    return {language,...totals,reconciled:true};
+  });
 
   const totalNgrams = languages.reduce((sum, item) => sum + item.eligibleCandidateCounts.exactBoundaryNgram, 0);
   const totalWholeWords = languages.reduce((sum, item) => sum + item.eligibleCandidateCounts.icuWholeWord, 0);
@@ -253,6 +301,8 @@ export function buildCjkResidualCandidateReviewQueue(minerReport) {
       eligibleIcuWholeWordCandidatesByChannel: totalWholeWords,
       crossChannelOverlaps: overlaps,
       tagCount:byTag.length,
+      tagPartitionConservationVerified:byTag.length>0,
+      tagCandidateEvidenceComparisons,
       candidateMentionsByTag:tagCandidateMentions,
       eligibleNgramCandidatesByTag:tagNgrams,
       eligibleIcuWholeWordCandidatesByTag:tagWholeWords,
@@ -260,6 +310,7 @@ export function buildCjkResidualCandidateReviewQueue(minerReport) {
     },
     languages,
     byTag,
+    partitionConservation,
     privacy: {
       sourcePassagesIncluded: false,
       sourceTextIncluded: false,

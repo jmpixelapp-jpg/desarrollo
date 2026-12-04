@@ -150,13 +150,14 @@ test("los ejecutores externos bloquean adquisición, importación y entrenamient
   assert.match(windowsLauncher, /OPERACION BLOQUEADA POR LA POLITICA VIGENTE/u);
 });
 
-test("el adaptador CC0 en memoria conserva su permiso de prueba limitado", () => {
-  assert.equal(registry.testOnlyAuthorization.purpose, "runtime-functional-tests-only");
-  assert.equal(registry.testOnlyAuthorization.modelTrainingAllowed, false);
-  assert.equal(registry.testOnlyAuthorization.productContentAllowed, false);
-  assert.equal(registry.testOnlyAuthorization.redistributionAllowed, false);
-  assert.match(registry.testOnlyAuthorization.scope, /Separate, narrow exception/u);
-  assert.match(permissionText, /adaptador CC0 de pruebas en memoria/u);
+test("la excepción CC0 de pruebas en memoria anterior está supersedida", () => {
+  assert.equal(registry.testOnlyAuthorization.status, "superseded-by-reference-only-policy");
+  assert.deepEqual(registry.testOnlyAuthorization.acceptedLicenses, []);
+  assert.equal(registry.testOnlyAuthorization.externalDownloadAllowed, false);
+  assert.equal(registry.testOnlyAuthorization.externalImportAllowed, false);
+  assert.equal(registry.testOnlyAuthorization.inMemoryExternalTextTestsAllowed, false);
+  assert.match(registry.testOnlyAuthorization.scope, /superseded by the latest owner instruction/u);
+  assert.match(permissionText, /ni siquiera para pruebas en memoria/u);
 });
 
 test("el loader de adquisición no acepta la autorización vigente reference-only para entrenamiento", async () => {

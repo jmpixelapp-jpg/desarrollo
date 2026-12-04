@@ -1,100 +1,72 @@
-# Autorización permanente del propietario: corpus lingüístico externo
+# Autorización vigente del propietario: escritos externos solo para pruebas
 
-**ID de decisión:** OWNER-AUTH-EXT-CORPUS-2026-12-02  
-**Vigencia:** activa desde el 2 de diciembre de 2026; reafirmada el 3 de diciembre de 2026.  
+**ID de decisión:** OWNER-AUTH-PUBLIC-DOMAIN-TEST-ONLY-2026-12-03  
+**Fecha:** 3 de diciembre de 2026.  
 **Autoridad:** autorización expresa del propietario del proyecto.  
-**Prioridad:** esta decisión prevalece sobre borradores, notas antiguas y restricciones documentales anteriores que digan que todo corpus externo está prohibido o que solo puede utilizarse para pruebas.
+**Estado:** vigente.  
+**Precedencia:** esta decisión limita y sustituye, para todo uso futuro, el alcance más amplio de OWNER-AUTH-EXT-CORPUS-2026-12-02 y cualquier nota histórica incompatible.
 
 ## 1. Permiso concedido
 
-El propietario autoriza utilizar **corpus lingüísticos externos reales** para acelerar el trabajo de los 30 idiomas del Motor Literario. El permiso incluye, cuando lo permita la licencia exacta de cada fuente:
+El propietario autoriza buscar, obtener de Internet, descargar, preparar y utilizar escritos reales **exclusivamente para pruebas del software** del Motor Literario en los 30 idiomas objetivo.
 
-- búsqueda, descarga y adquisición de datos lingüísticos;
-- lectura, limpieza, normalización, deduplicación, segmentación y clasificación;
-- auditoría de calidad, cobertura, procedencia e integridad;
-- preparación de conjuntos de entrenamiento, validación y evaluación;
-- entrenamiento o ajuste de recursos estadísticos y componentes lingüísticos del proyecto;
-- pruebas funcionales y de regresión con texto real.
+Solo se admiten:
+- Obras cuyo dominio público esté verificado para la jurisdicción pertinente, con evidencia documentada.
+- Transcripciones digitales cuyo texto exacto esté marcado CC0 1.0, con metadatos y URL de licencia verificables.
 
-**No hace falta volver a pedir autorización general al propietario para cada corpus.** El agente debe consultar el registro de fuentes, comprobar la licencia concreta y documentar la procedencia antes de usar una fuente. Una fuente que no supere esas verificaciones se excluye sin detener el trabajo con las demás fuentes válidas.
+El permiso comprende pruebas unitarias, de integración, extremo a extremo y de regresión, incluida la verificación real de descarga, extracción, normalización, segmentación, duplicados, hashes, metadatos, cobertura y trazabilidad. No es necesario volver a pedir autorización general para estas mismas actividades dentro de este alcance.
 
-## 2. Separación obligatoria: datos externos sí; código externo no
+## 2. Usos no autorizados
 
-Esta autorización se refiere a **datos lingüísticos**, no a apropiarse de implementaciones ajenas.
+Los escritos externos de esta autorización no pueden utilizarse para:
+- Entrenar, ajustar o afinar modelos, perfiles n-grama, clasificadores, léxicos aprendidos ni ningún otro recurso aprendido.
+- Crear conjuntos de entrenamiento, validación, benchmark, holdout o gold para evaluar capacidades del producto.
+- Incorporarse al runtime, producción, al corpus del producto o a COMPRENSIÓN-30 fuera de pruebas funcionales aisladas.
+- Presentarse como escritos originales del propietario, escritos creados por el proyecto o datos de propiedad exclusiva del proyecto.
+- Redistribuirse como corpus del proyecto.
 
-| Recurso | Autorización |
+El permiso más amplio anterior para entrenamiento externo queda retirado y supersedido para usos futuros. Los informes, modelos y artefactos anteriores son registros históricos y no autorizan entrenamiento nuevo ni su incorporación al producto.
+
+## 3. Licencias y revisión de derechos
+
+| Derechos del recurso exacto | Decisión |
 |---|---|
-| Corpus de texto, anotaciones lingüísticas, ejemplos y transcripciones | Sí, bajo la licencia verificada y el alcance descrito en esta política |
-| Datos CC0 o de dominio público verificable | Sí |
-| Datos CC BY | Sí, si se preservan la atribución, los avisos, la fuente y las demás condiciones aplicables |
-| Datos CC BY-SA | No se activan automáticamente. Requieren revisión documentada de obligaciones ShareAlike y de cualquier distribución o integración derivada |
-| Datos CC BY-NC o CC BY-ND | Excluidos por defecto; requieren autorización específica y revisión de compatibilidad |
-| Datos con licencia desconocida, contradictoria o no verificable | No usar hasta resolver la licencia |
-| Código fuente, scripts, bibliotecas, runtime, software, pesos de modelos o servicios funcionales de terceros | **No autorizados por esta decisión**. Deben ser propios o contar con permiso separado |
+| Dominio público verificable de la obra y del texto digital utilizado | Permitido para pruebas |
+| CC0 1.0 verificable para la transcripción exacta | Permitido para pruebas |
+| CC BY, CC BY-SA, ODC-BY u otra licencia que imponga atribución o condiciones adicionales | Excluido de este permiso |
+| CC BY-NC, CC BY-ND, derechos reservados o restricciones incompatibles | Excluido |
+| Licencia desconocida, contradictoria o no verificable | Excluido hasta resolverla |
 
-No se debe rechazar un corpus por el mero hecho de ser externo. Tampoco se debe aceptar un corpus porque sea gratuito o descargable: manda la licencia individual y su compatibilidad con el uso previsto.
+En repositorios como Wikisource deben verificarse por separado los derechos de la obra subyacente y los de la transcripción digital exacta. Que una obra antigua sea de dominio público no convierte automáticamente su transcripción en dominio público. El importador de prueba debe rechazar la transcripción cuando no haya evidencia de dominio público o CC0 1.0.
 
-## 3. Licencias y tratamiento mínimo
+Este documento no sustituye la licencia de la fuente ni constituye dictamen jurídico. Cuando haya una duda material sobre los derechos, bloquear el recurso concreto y continuar con otras fuentes compatibles.
 
-1. **CC0 1.0:** permitido; registrar la fuente, versión, URL y hash.
-2. **Dominio público:** permitido solo con evidencia verificable de la situación de dominio público, considerando jurisdicción y tipo de obra.
-3. **CC BY:** permitido con atribución mantenida de forma recuperable. Guardar autor o colaborador cuando la fuente lo requiera, URL del elemento, URL y versión de la licencia, fecha de captura, modificaciones y referencia del conjunto de entrenamiento.
-4. **CC BY-SA:** mantener fuera de los pipelines automáticos hasta que se documente si el uso, los materiales derivados y la distribución prevista cumplen ShareAlike. No inferir que un modelo derivado queda automáticamente libre de obligaciones.
-5. **NC, ND, restricciones incompatibles o licencia desconocida:** excluir de forma predeterminada. No cambiar su etiqueta ni mezclarlos con fuentes aprobadas para alcanzar cuotas.
+## 4. Procedencia, integridad y privacidad
 
-Este documento no reemplaza la licencia de una fuente ni constituye dictamen jurídico. Cuando haya incertidumbre material sobre derechos, el registro debe dejar la fuente en estado bloqueado.
+Cada registro de prueba debe conservar, como mínimo: proveedor y corpus; versión o edición; URL HTTPS exacta; título y creador cuando estén disponibles; idioma y tag exactos; licencia y evidencia; jurisdicción para dominio público; fecha de adquisición; transformaciones y versión del extractor; SHA-256 del texto extraído; y resultado de deduplicación.
 
-## 4. Procedencia, separación y almacenamiento
+Marcar los registros como material externo de prueba. No inferir variantes regionales desde una etiqueta base. Mantener los textos completos en un directorio privado fuera de Git, con permisos restrictivos. Los informes y logs públicos solo pueden mostrar conteos y estados agregados: nunca texto fuente, datos personales, identificadores de hablantes ni rutas privadas.
 
-Cada fuente debe tener una ficha con: proveedor, nombre e identificador del corpus, versión/release, URL oficial, URL o commit exacto de descarga, licencia textual exacta, URL de licencia, atribución exigida, idioma y variante, partición, fecha de captura, transformaciones aplicadas, hash SHA-256, finalidad autorizada y restricciones de redistribución.
+## 5. Separación y secuencia del proyecto
 
-Los datos externos deben permanecer identificados como externos durante todo el pipeline. No se pueden presentar como escritos originales del propietario, contenido creado por el proyecto, datos totalmente propios ni material del cual el proyecto sea titular exclusivo. Los paquetes lingüísticos propios deben separar los datos originales del proyecto de los datos de terceros y de los recursos derivados.
+Los textos externos de prueba no cuentan para completar DATA-30, los escritos originales propios, la cobertura 30/30 idiomas, los 97 tags, G-DATA-30 o G-EXTRACT-30. Tampoco habilitan COMPRENSIÓN-30.
 
-Por defecto, los corpus completos se almacenan de forma privada y fuera de Git. No se publican ni se redistribuyen salvo que la licencia lo permita y exista una decisión específica documentada. Minimizar datos personales, identificadores de hablantes y audio; no adquirirlos cuando no sean necesarios para el objetivo lingüístico.
+Secuencia obligatoria:
+1. Obtener, preparar y verificar los escritos originales propios en los 30 idiomas y sus 97 tags objetivo, sin inventar procedencias ni atribuciones.
+2. Demostrar con auditorías y pruebas que la adquisición y preparación funcionan en los 30 idiomas; documentar los faltantes reales.
+3. Solo después de superar esa puerta, iniciar la interpretación y comprensión COMPRENSIÓN-30 sobre el corpus autorizado.
 
-## 5. Alcance de la autorización por área
+El corpus externo de pruebas solo demuestra el comportamiento del software con ejemplos reales; no reemplaza la adquisición propia ni la revisión humana competente.
 
-- **Área 1 — RUNTIME-30:** corpus externos permitidos para pruebas funcionales, evaluación y entrenamiento de recursos lingüísticos compatibles; mantener los perfiles y evidencias por idioma/variante y no confundir una muestra con cobertura completa.
-- **Área 2 — DATA-30:** adquirir, auditar, preparar y almacenar datos externos bajo licencia, con procedencia, particiones y separación de permisos.
-- **Área 3 — COMPRENSIÓN-30:** utilizar corpus compatibles para evaluación y desarrollo de capacidades lingüísticas/narrativas, sin atribuir los textos externos al proyecto.
+## 6. Código y controles de ejecución
 
-La autorización abarca los 30 idiomas prioritarios del proyecto. No modifica la lista oficial de idiomas ni los criterios de calidad para declarar que un idioma está funcionalmente terminado.
+Esta autorización cubre datos de texto, no código, scripts, bibliotecas, modelos, pesos ni servicios funcionales de terceros.
 
-## 6. Excepción específica: adaptador de pruebas CC0
+Todos los workflows y comandos de entrenamiento externo deben permanecer deshabilitados o fallar de forma cerrada. Los importadores dedicados a pruebas solo pueden escribir bajo almacenamiento privado de pruebas, aceptar dominio público verificado o CC0 1.0 y no crear modelos ni perfiles.
 
-El ejecutor `1/scripts/acquire-cc0-test-corpus.mjs` es deliberadamente un **adaptador de pruebas funcionales**. Sus muestras están marcadas `runtime-functional-tests-only`, se procesan en memoria y no se usan para entrenar. Esa restricción pertenece a ese adaptador y a sus resultados; **no revoca ni reduce la autorización general de entrenamiento de corpus externos** concedida arriba.
+## 7. Historial y regla para agentes
 
-Del mismo modo, que un importador antiguo esté bloqueado significa que ese punto de entrada todavía necesita adecuación técnica, de procedencia o de CI. No significa que el propietario haya retirado el permiso para entrenar con corpus externos legalmente compatibles.
+- 2 de diciembre de 2026: se registró inicialmente OWNER-AUTH-EXT-CORPUS-2026-12-02 con un alcance más amplio.
+- 3 de diciembre de 2026: el propietario precisó que los escritos externos se obtienen y usan exclusivamente para pruebas y deben ser de dominio público o CC0. OWNER-AUTH-PUBLIC-DOMAIN-TEST-ONLY-2026-12-03 restringe y reemplaza el alcance anterior para usos futuros.
 
-## 7. Instrucciones obligatorias para agentes y desarrolladores
-
-Antes de adquirir o entrenar con datos externos:
-
-1. Leer este archivo y `AGENTS.md`.
-2. Consultar `1/data/external-corpus/sources.json` y la ficha de la fuente.
-3. Verificar licencia y condiciones del recurso o paquete exacto; registrar evidencia.
-4. Mantener atribución y procedencia antes de transformar o entrenar.
-5. Separar datos externos, datos propios, fixtures sintéticos y conjuntos gold.
-6. Ejecutar auditorías, pruebas y validaciones; reportar brechas reales.
-7. No afirmar que datos externos son originales o propiedad plena del proyecto.
-
-**No volver a interpretar el permiso como “solo pruebas”. No volver a preguntar al propietario por una autorización general ya concedida.** Si una fuente particular no es compatible, bloquear esa fuente concreta y continuar con las demás autorizadas.
-
-## 8. Historial de decisiones
-
-- **2026-12-02 — OWNER-AUTH-EXT-CORPUS-2026-12-02:** el propietario autoriza expresamente usar corpus externos para acelerar la adquisición y el entrenamiento lingüístico de los 30 idiomas, diferenciando datos de código fuente y exigiendo procedencia/licencias.
-- **2026-12-03 — precisión operativa:** se implementa un adaptador Tatoeba CC0 dedicado a pruebas RUNTIME-30. Sus restricciones de no entrenamiento se limitan a ese adaptador, no al permiso general.
-- **2026-12-03/04 — corrección documental:** las notas que afirmaban que el entrenamiento externo estaba globalmente prohibido quedan supersedidas por esta autorización permanente.
-
----
-
-## 9. Comandos operativos de la autorización
-
-Desde la raíz del repositorio, en `1/`:
-
-- Verificar el permiso y sus guardas: `npm run verify:external-corpus-authorization --prefix 1`.
-- Ejecutar adquisición/auditoría/entrenamiento privado Tatoeba: `npm run train:authorized-external-corpus --prefix 1 -- --languages=all --max-per-language=1000 --page-size=500 --delay-ms=120 --output-root=RUTA_PRIVADA`.
-- En Windows, usar `1/ENTRENAR_30_IDIOMAS.bat`.
-- En GitHub Actions, usar el workflow `RUNTIME-30 — authorized external corpus linguistic training`; el marcador de push es `[live-authorized-linguistic-training-30]`.
-
-El pipeline Tatoeba usa CC0 1.0 y CC BY 2.0 FR con atribución, a menos que se seleccione `--cc0-only`. Common Voice Scripted Speech 27.0 puede importarse desde paquetes locales del catálogo oficial solo cuando su ficha exacta confirme CC0-1.0; actualmente el catálogo del proyecto verifica 27 locales. El importador conserva solo la partición train y descarta audio, IDs de hablante y metadatos demográficos. No se permite rehost/reshare de Common Voice. Los informes deben registrar el estado real por idioma. Un perfil estadístico n-grama no debe describirse como LLM, comprensión semántica ni prueba de dominio lingüístico completo.
+Ante cualquier contradicción, aplicar esta decisión vigente. No volver a solicitar el permiso general para pruebas con dominio público/CC0. Solicitar una decisión nueva únicamente si se propone ampliar el propósito o admitir otra categoría de licencia.

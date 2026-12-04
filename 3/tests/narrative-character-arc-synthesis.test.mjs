@@ -6,12 +6,12 @@ const snapshot={projectId:"arc-project",documentId:"chapter-1",revision:1,langua
 const evidence=(excerpt,start)=>({projectId:"arc-project",documentId:"chapter-1",revision:1,start,end:start+excerpt.length,excerpt});
 const work={version:"0.1.0",projectId:"arc-project",events:[
  {eventId:"decision-event",evidence:evidence("Ana decidió abrir la puerta.",0)},
- {eventId:"change-event",evidence:evidence("cambió de opinión.",39)}
+ {eventId:"change-event",evidence:evidence("cambió de opinión.",37)}
 ]};
 const annotations=[
  {annotationId:"decision",characterId:"ana",kind:"decision",eventId:"decision-event",chronologyOrder:1,timelineId:"main",status:"supported",evidence:evidence("decidió abrir",4),relatedAnnotationIds:["change"]},
- {annotationId:"change",characterId:"ana",kind:"state-change",eventId:"change-event",chronologyOrder:2,timelineId:"main",status:"supported",evidence:evidence("cambió de opinión.",39),relatedAnnotationIds:["decision"]},
- {annotationId:"effect",characterId:"ana",kind:"consequence",eventId:"change-event",chronologyOrder:3,timelineId:"main",status:"ambiguous",evidence:evidence("cambió de opinión.",39),relatedAnnotationIds:["missing"]}
+ {annotationId:"change",characterId:"ana",kind:"state-change",eventId:"change-event",chronologyOrder:2,timelineId:"main",status:"supported",evidence:evidence("cambió de opinión.",37),relatedAnnotationIds:["decision"]},
+ {annotationId:"effect",characterId:"ana",kind:"consequence",eventId:"change-event",chronologyOrder:3,timelineId:"main",status:"ambiguous",evidence:evidence("cambió de opinión.",37),relatedAnnotationIds:["missing"]}
 ];
 
 test("synthesizes a character arc from explicit, evidence-anchored annotations",()=>{

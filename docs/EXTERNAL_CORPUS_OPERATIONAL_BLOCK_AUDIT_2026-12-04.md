@@ -1,7 +1,7 @@
 # Auditoría de bloqueo operativo de corpus externo
 
 Fecha: 2026-12-04
-Política vinculante: `PROJECT_PERMISSIONS.md`, ID `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04`.
+Política vinculante: `PROJECT_PERMISSIONS.md`, ID `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
 
 ## Resultado de inspección
 
@@ -33,6 +33,10 @@ Hallazgos críticos:
 - No considerar que CC0 o dominio público conceden por sí solos autorización de incorporación o entrenamiento.
 - No promover datos externos a corpus, recursos del producto, índices, modelos ni artefactos descargables.
 - Los tests unitarios que ejercitan lógica pura con fixtures sintéticos pueden permanecer; los tests que dependen de corpus externos solo deben ejecutarse con fixtures propios/sintéticos.
+
+## Corrección de validación
+
+La primera ejecución de Área 1 detectó que insertar imports antes del shebang `#!/usr/bin/env node` impedía importar varios CLI en las pruebas. Se corrigió el orden de las líneas en los puntos de entrada afectados. El error era sintáctico y no provenía de los analizadores lingüísticos. La reejecución de CI sobre el HEAD actualizado está pendiente; las ejecuciones intermedias fueron canceladas por nuevos commits concurrentes.
 
 ## Pendiente de cierre
 

@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 /**
  * DATA-148 — adquisición auxiliar de obras Wikisource con licencia por obra.
  *

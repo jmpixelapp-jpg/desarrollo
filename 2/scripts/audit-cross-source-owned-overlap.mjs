@@ -278,11 +278,34 @@ function validateExternalRecord(record, file, catalog, sourceRegistry, context) 
   if (file.datasetId === "wikimedia-wikisource") {
     const work = record.wikisource;
     const review = work?.rightsReview;
+    const sourceEdition = work?.sourceEdition ?? (record.languageTag === record.baseLanguage ? record.baseLanguage : null);
+    const editionPrimary = typeof sourceEdition === "string" ? sourceEdition.split("-")[0] : null;
+    const editionBase = editionPrimary === "nb" || editionPrimary === "nn" ? "no" : editionPrimary;
+    const regionalReview = work?.variantReview;
     let sourceUrl;
     try { sourceUrl = new URL(record.sourceUrl); } catch { sourceUrl = null; }
-    const expectedHost = record.baseLanguage + ".wikisource.org";
-    if (record.languageTag !== record.baseLanguage || record.languageTagWasExplicit !== true ||
-        !isPlainRecord(work) || !Number.isSafeInteger(work.pageId) || work.pageId <= 0 ||
+    const regionalVariantValid = record.languageTag === record.baseLanguage
+      ? (regionalReview === null || regionalReview === undefined)
+      : isPlainRecord(regionalReview) &&
+        regionalReview.status === "approved" &&
+        regionalReview.languageTag === record.languageTag &&
+        regionalReview.method === "human-native-language-review" &&
+        typeof regionalReview.reviewerReference === "string" && !!regionalReview.reviewerReference.trim() &&
+        isIsoCalendarDate(regionalReview.reviewedAt) &&
+        isHttps(regionalReview.evidenceUrl) &&
+        typeof regionalReview.evidenceReference === "string" && !!regionalReview.evidenceReference.trim() &&
+        work.variantReviewAssurance === "operator-attested-not-authenticated";
+    if (record.languageTagWasExplicit !== true ||
+        typeof sourceEdition !== "string" || !/^[a-z][a-z0-9-]{0,24}$/u.test(sourceEdition) ||
+        editionBase !== record.baseLanguage ||
+        (record.languageTag !== record.baseLanguage && (!isPlainRecord(work) || !Object.hasOwn(work, "sourceEdition"))) ||
+        !sourceUrl || sourceUrl.protocol !== "https:" || sourceUrl.hostname !== sourceEdition + ".wikisource.org") {
+      fail("una obra Wikisource requiere edición exacta explícita y origen HTTPS de esa edición en " + context + ".");
+    }
+    if (!regionalVariantValid) {
+      fail("una obra Wikisource requiere revisión humana independiente del tag regional en " + context + ".");
+    }
+    if (!isPlainRecord(work) || !Number.isSafeInteger(work.pageId) || work.pageId <= 0 ||
         !Number.isSafeInteger(work.revisionId) || work.revisionId <= 0 ||
         typeof work.revisionTimestamp !== "string" || !Number.isFinite(Date.parse(work.revisionTimestamp)) ||
         !["public-domain", "cc0-1.0"].includes(work.workLicense) ||
@@ -296,12 +319,12 @@ function validateExternalRecord(record, file, catalog, sourceRegistry, context) 
         typeof review.reviewerReference !== "string" || !review.reviewerReference.trim() ||
         !isIsoCalendarDate(review.reviewedAt) ||
         !isHttps(review.evidenceUrl) || typeof review.evidenceReference !== "string" || !review.evidenceReference.trim() ||
-        !sourceUrl || sourceUrl.protocol !== "https:" || sourceUrl.hostname !== expectedHost ||
         typeof record.title !== "string" || !record.title.trim() ||
         typeof record.creator !== "string" || !record.creator.trim()) {
       fail("una obra Wikisource carece de licencia y revisión de derechos trazables por página/jurisdicción en " + context + ".");
     }
-  }}
+  }
+}
 
 function emptyBaseMetric(language) {
   return {

@@ -3237,3 +3237,10 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [ ] Verificar CI del commit final del fixture negativo `e7ce077a60ae662a7ccd1f2db8bb2c19e9519ac2`.
 - [ ] Esperar y revisar integración Área 2→3 #47446481633; no declararla aprobada mientras siga ejecutándose.
 - [ ] Continuar con referencias indirectas y decisiones posteriores mediante enlaces explícitos y evidencia exacta.
+
+
+### Incidencia posterior en HEAD compartido
+
+- [x] El incremento de expedientes de conocimiento/memoria superó Área 3 en commit `e7ce077a60ae662a7ccd1f2db8bb2c19e9519ac2` (#47446481662, 2.667/2.667).
+- [ ] Resolver el error TypeScript `TS2339` en el módulo `multilingual-morphosyntax-candidate-analysis.ts` añadido posteriormente, o validar el HEAD corregido antes de declarar CI global vigente.
+- [ ] Reejecutar integración Área 2→3 y transversal; las ejecuciones posteriores fueron canceladas y no cuentan como aprobadas.

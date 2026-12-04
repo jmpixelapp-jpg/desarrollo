@@ -476,7 +476,8 @@ export function auditNarrativeGlobalCoherence(
     dependencyOutgoing, dependencyIncoming, dependencyLinks, observations
   ));
 
-  const clusters: NarrativeGlobalCoherenceCluster[] = [];
+  const components: string[][] = [];
+  const componentByObservation = new Map<string, number>();
   const visited = new Set<string>();
   for (const observationId of observations.keys()) {
     if (visited.has(observationId) || !adjacency.has(observationId)) continue;
@@ -489,12 +490,31 @@ export function auditNarrativeGlobalCoherence(
         if (!visited.has(next)) { visited.add(next); stack.push(next); }
       }
     }
+    component.sort();
+    const componentIndex = components.length;
+    components.push(component);
+    for (const id of component) componentByObservation.set(id, componentIndex);
+  }
+
+  // Assign every validated edge to its connected component once. Filtering the
+  // full edge list inside the component loop made many small clusters O(C * E).
+  const linksByComponent = new Map<number, NarrativeGlobalCoherenceLinkInput[]>();
+  for (const link of validLinks) {
+    const componentIndex = componentByObservation.get(link.sourceObservationId);
+    if (componentIndex === undefined ||
+        componentByObservation.get(link.targetObservationId) !== componentIndex) continue;
+    const bucket = linksByComponent.get(componentIndex) ?? [];
+    bucket.push(link);
+    linksByComponent.set(componentIndex, bucket);
+  }
+
+  const clusters: NarrativeGlobalCoherenceCluster[] = [];
+  for (let componentIndex = 0; componentIndex < components.length; componentIndex++) {
+    const component = components[componentIndex]!;
     const members = component.map(id => observations.get(id)!);
-    const memberSet = new Set(component);
-    const componentLinks = validLinks.filter(link =>
-      memberSet.has(link.sourceObservationId) && memberSet.has(link.targetObservationId));
+    const componentLinks = linksByComponent.get(componentIndex) ?? [];
     clusters.push(Object.freeze({
-      observationIds: Object.freeze(component.sort()),
+      observationIds: Object.freeze(component),
       auditIds: Object.freeze([...new Set(members.map(x => x.auditId))].sort()),
       domains: Object.freeze([...new Set(members.map(x => x.domain))].sort()),
       subjectIds: Object.freeze([...new Set(members.flatMap(x => x.subjectIds))].sort()),

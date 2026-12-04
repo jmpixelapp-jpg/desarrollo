@@ -20,7 +20,7 @@ export const SOURCE_CORPUS_JSONL_CLI_VERSION = "0.1.0";
 export const MAX_SOURCE_CORPUS_JSONL_BYTES = 64 * 1024 * 1024;
 export const MAX_SOURCE_CORPUS_MANIFEST_BYTES = 1024 * 1024;
 export const DEFAULT_PRIVATE_SOURCE_INTAKE_WORKSPACE =
-  resolve(dirname(fileURLToPath(import.meta.url)), "../.private-source-intake");
+  resolve(dirname(fileURLToPath(import.meta.url)), "../.private-source-intake-v2");
 
 const RESOURCE_TEMPLATE_KEYS = Object.freeze([
   "resourceId", "family", "relativePath", "languageTag", "variantTags",
@@ -32,6 +32,34 @@ const REVIEW_KEYS = Object.freeze([
   "status", "reviewerReferences", "evidenceReference", "reviewedAt",
   "adjudicationReference"
 ]);
+function validateHumanAuthorshipDeclaration(declaration, creatorReference) {
+  const internalReference=value=>typeof value==="string"&&
+    /^internal-[A-Za-z0-9._:-]{3,200}$/u.test(value);
+  const timestamp=declaration?.declaredAt;
+  const parsedTimestamp=typeof timestamp==="string"?new Date(timestamp):null;
+  const validTimestamp=parsedTimestamp!==null&&Number.isFinite(parsedTimestamp.getTime())&&
+    parsedTimestamp.toISOString()===timestamp;
+  if(!declaration||declaration.schemaVersion!=="1.0.0"||
+     declaration.classification!=="human-original"||
+     declaration.humanAuthored!==true||
+     declaration.aiAssistance!=="none"||
+     !internalReference(creatorReference)||
+     declaration.creatorReference!==creatorReference||
+     !internalReference(declaration.declarationReference)||
+     !validTimestamp){
+    throw new Error("El almacenamiento privado exige authorshipDeclaration válida: human-original, humanAuthored=true, aiAssistance=none, creador coincidente, referencia interna y fecha ISO-8601.");
+  }
+  return Object.freeze({
+    schemaVersion:"1.0.0",
+    classification:"human-original",
+    humanAuthored:true,
+    aiAssistance:"none",
+    creatorReference,
+    declarationReference:declaration.declarationReference,
+    declaredAt:timestamp
+  });
+}
+
 const ALLOWED_DIRECTIONS = new Set([
   "ltr", "rtl", "mixed", "neutral", "partially-determined", "unclassified"
 ]);
@@ -54,7 +82,7 @@ const HELP = [
   "",
   "Opcionales:",
   "  --output PATH     Guarda el informe JSON sin sobrescribir archivos existentes.",
-  "  --store-private-intake  Guarda los bytes originales en el slot privado 2/.private-source-intake.",
+  "  --store-private-intake  Guarda originales humanos declarados en el slot privado 2/.private-source-intake-v2.",
   "  --workspace PATH  Workspace privado personalizado (solo con --store-private-intake).",
   "  --pretty          Indenta el informe.",
   "  --help            Muestra esta ayuda.",
@@ -225,8 +253,12 @@ export async function validateSourceCorpusJsonlManifest(value, rawBytes, catalog
     throw new Error("manifest.targetVariantTags debe incluir exactamente los tags del catálogo para el idioma base.");
   }
 
-  assertExactKeys(value.resource, RESOURCE_TEMPLATE_KEYS, "manifest.resource");
-  const resource = value.resource;
+  const resourceDeclaration = { ...value.resource };
+  const authorshipDeclaration = resourceDeclaration.authorshipDeclaration;
+  delete resourceDeclaration.authorshipDeclaration;
+  assertExactKeys(resourceDeclaration, RESOURCE_TEMPLATE_KEYS, "manifest.resource");
+  if (authorshipDeclaration !== undefined) validateHumanAuthorshipDeclaration(authorshipDeclaration, resourceDeclaration.creatorReference);
+  const resource = resourceDeclaration;
   const resourceId = requireString(resource.resourceId, "resource.resourceId", 128);
   if (resource.family !== "literary-corpus" && resource.family !== "dialogue-corpus") {
     throw new Error("resource.family debe ser literary-corpus o dialogue-corpus; gold usa su flujo revisado.");
@@ -285,6 +317,9 @@ export async function validateSourceCorpusJsonlManifest(value, rawBytes, catalog
       privacyStatus: resource.privacyStatus,
       review
     }),
+    authorshipDeclaration: authorshipDeclaration === undefined
+      ? null
+      : validateHumanAuthorshipDeclaration(authorshipDeclaration, resource.creatorReference),
     rawBytes
   });
 }
@@ -389,7 +424,10 @@ export async function persistOriginalSourceCorpusToIntake(validated, workspacePa
   if (!validated || !validated.resource || !(validated.rawBytes instanceof Uint8Array)) {
     throw new TypeError("La entrada validada y sus bytes originales son obligatorios.");
   }
-  const { baseLanguage, projectId, resource } = validated;
+  const { baseLanguage, projectId, resource, authorshipDeclaration } = validated;
+  if (!authorshipDeclaration) {
+    throw new Error("La recepción privada exige una declaración explícita de autoría humana sin asistencia de IA.");
+  }
   const languageTag = resource.languageTag;
   const family = resource.family;
   if (resource.variantTags.length !== 1 || resource.variantTags[0] !== languageTag) {
@@ -418,7 +456,7 @@ export async function persistOriginalSourceCorpusToIntake(validated, workspacePa
   const planText = decodeStrictUtf8(await readFile(planFile.path), "intake-plan.json");
   const plan = parseManifestJson(planText);
   if (plan.workspaceId !== "motor-literario/original-source-intake-workspace" ||
-      plan.schemaVersion !== "0.1.0" || plan.status !== "template-only-not-data" ||
+      plan.schemaVersion !== "0.2.0" || plan.status !== "template-only-not-data" ||
       plan.baseLanguageCount !== 30 || plan.targetVariantCount !== 97 ||
       plan.familyCount !== 2 || plan.slotCount !== 194 || !Array.isArray(plan.targets) ||
       plan.targets.length !== 97) {
@@ -460,7 +498,7 @@ export async function persistOriginalSourceCorpusToIntake(validated, workspacePa
   });
   if (resourceFile.exists) throw new Error("resource.json ya existe; el slot no se sobrescribe.");
 
-  const resourceMetadata = JSON.stringify(resource, null, 2) + "\n";
+  const resourceMetadata = JSON.stringify({ ...resource, authorshipDeclaration }, null, 2) + "\n";
   let documentHandle = null;
   let resourceHandle = null;
   let resourceCreated = false;

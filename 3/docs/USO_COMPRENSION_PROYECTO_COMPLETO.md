@@ -146,3 +146,14 @@ La opción `interpretationRevisions` de `understandMultilingualProject` permite 
 El informe comprueba que el acontecimiento objetivo exista en el contexto de obra, que la interpretación previa esté incluida y apunte al mismo acontecimiento, que la evidencia corresponda a los snapshots y que el orden declarado sea posterior. Las anotaciones de contradicción quedan para revisión humana. No se deduce contradicción por similitud o diferencia léxica, ni se decide automáticamente cuál lectura es verdadera.
 
 Ejemplo conceptual: un capítulo presenta una puerta abierta; un capítulo posterior aporta una revelación que cambia la lectura de ese mismo acontecimiento. El sistema conserva ambos pasajes y su enlace explícito sin reescribir el acontecimiento original ni inferir quién lo causó.
+
+
+## Comparación de afirmaciones por perspectiva y línea temporal
+
+La opción `perspectiveClaims` de `understandMultilingualProject` activa la auditoría `claimPerspectiveAudit`. Cada afirmación incluye un `propositionId` editorial explícito, un `eventId` anclado en el contexto narrativo, perspectiva, línea temporal, fuente, polaridad, estado y evidencia exacta.
+
+La auditoría solo marca `same-context-polarity-conflict` cuando afirmaciones positivas y negativas de la misma proposición y acontecimiento comparten la misma perspectiva y línea temporal declaradas, y ambas están respaldadas. Las diferencias de perspectiva, cronología o fuente se clasifican por separado. Las afirmaciones ambiguas, inciertas o sin contexto suficiente no reciben un veredicto forzado.
+
+Ejemplo: el narrador afirma que la lámpara está encendida y Ana afirma que está apagada. Si ambas afirmaciones pertenecen a perspectivas distintas, se informa variación de perspectiva; no se declara contradicción factual automáticamente. Si la misma perspectiva y línea temporal contienen ambas polaridades, se genera una señal para revisión humana.
+
+Los identificadores de proposición, acontecimiento, perspectiva y línea temporal deben proceder de anotaciones explícitas. El módulo no identifica proposiciones equivalentes por similitud textual ni determina quién dice la verdad.

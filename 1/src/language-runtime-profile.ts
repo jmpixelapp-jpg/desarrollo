@@ -3,10 +3,11 @@
  * Profile metadata makes current policies and gaps explicit; it is not a detector.
  */
 import { LANGUAGE_CATALOG, resolveLanguageTag } from "./language-catalog.js";
+import { LANGUAGE_PUNCTUATION_VARIANT_POLICIES } from "./language-punctuation-policy.js";
 import type { CataloguedLanguageCode, LanguageCatalogEntry, LanguageTagResolution } from "./language-catalog.js";
 import type { UnicodeScriptCode, ScriptDirection } from "./unicode-script-profile.js";
 
-export const LANGUAGE_RUNTIME_PROFILE_VERSION = "1.3.0" as const;
+export const LANGUAGE_RUNTIME_PROFILE_VERSION = "1.3.1" as const;
 export const LANGUAGE_RUNTIME_PROFILE_EXPECTED_COUNT = 30;
 
 export type LanguageSegmentationNeed =
@@ -49,7 +50,8 @@ export interface LanguageRuntimeProfile {
   };
   readonly punctuation: {
     readonly state: "candidate-rules-preserve-source";
-    readonly localeRules: "base-language-candidate-rules";
+    readonly localeRules: "base-language-candidate-rules" | "base-language-plus-selected-variant-candidate-rules";
+    readonly variantSpecificCandidateTags: readonly string[];
     readonly sourceMutation: "never";
     readonly normalization: "no-substitution";
   };
@@ -113,6 +115,11 @@ function requiredSegmentationValidation(entry: LanguageCatalogEntry): readonly L
 
 function buildProfile(entry: LanguageCatalogEntry): LanguageRuntimeProfile {
   const scripts = freezeArray(entry.scripts);
+  const variantSpecificCandidateTags = freezeArray(
+    LANGUAGE_PUNCTUATION_VARIANT_POLICIES
+      .filter((policy) => policy.baseLanguage === entry.tag && policy.variantTag !== undefined)
+      .map((policy) => policy.variantTag as string)
+  );
   return Object.freeze({
     schemaVersion: LANGUAGE_RUNTIME_PROFILE_VERSION,
     profileId: `language-runtime:${entry.tag}:${LANGUAGE_RUNTIME_PROFILE_VERSION}`,
@@ -146,7 +153,10 @@ function buildProfile(entry: LanguageCatalogEntry): LanguageRuntimeProfile {
     }),
     punctuation: Object.freeze({
       state: "candidate-rules-preserve-source",
-      localeRules: "base-language-candidate-rules",
+      localeRules: variantSpecificCandidateTags.length > 0
+        ? "base-language-plus-selected-variant-candidate-rules"
+        : "base-language-candidate-rules",
+      variantSpecificCandidateTags,
       sourceMutation: "never",
       normalization: "no-substitution"
     }),
@@ -175,7 +185,7 @@ function buildProfile(entry: LanguageCatalogEntry): LanguageRuntimeProfile {
       "El perfil registra políticas y brechas; no detecta idioma ni variante a partir del texto.",
       "Las palabras usan reglas ortográficas propias por espacios/signos en 26 idiomas; zh, ja, th y vi requieren léxico propio aprobado para la variante exacta y permanecen parcial/no clasificadas donde falte cobertura. No se delega en ICU/CLDR y no hay análisis morfológico, de clíticos ni de compuestos.",
       "Las oraciones se separan mediante límites candidatos propios derivados de puntuación; las reglas todavía requieren validación lingüística por idioma y variante.",
-      "Las señales de puntuación usan reglas candidatas por idioma base; la variante regional no se aplica ni se infiere.",
+      "Las señales de puntuación usan reglas candidatas por idioma base; los tags de variantSpecificCandidateTags añaden un candidato numérico propio y el resto de las variantes hereda el perfil base.",
       "Las proyecciones NFC/NFD son derivadas y reversibles; nunca se sustituye el texto fuente.",
       "La puntuación se conserva literalmente: analizar señales no reescribe ni normaliza el texto.",
       "No hay recursos léxicos, morfológicos, de transliteración ni tipográficos registrados.",
@@ -197,7 +207,7 @@ export function listLanguageRuntimeProfiles(): readonly LanguageRuntimeProfile[]
   return LANGUAGE_RUNTIME_PROFILES;
 }
 
-/** Resolves a BCP 47 tag through LNG-001; variants reuse base policy until tested separately. */
+/** Resolves a BCP 47 tag through LNG-001; the base profile lists exact regional punctuation candidates. */
 export function resolveLanguageRuntimeProfile(input: unknown): LanguageRuntimeProfileResolution {
   const resolution = resolveLanguageTag(input);
   if (resolution.status !== "catalogued") return { status: "not-resolved", resolution };

@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 /**
  * Acquire only pinned Universal Dependencies TRAIN splits and build private,
  * hash-only word-frequency profiles for zh/ja/vi/th.

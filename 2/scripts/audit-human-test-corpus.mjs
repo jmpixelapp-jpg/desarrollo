@@ -327,31 +327,28 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
 }
 
 function parseArguments(argv) {
-  const args = { workspace: DEFAULT_HUMAN_TEST_WORKSPACE, help: false };
-  for (let index = 0; index < argv.length; index += 1) {
-    const flag = argv[index];
-    if (flag === "--help" || flag === "-h") { args.help = true; continue; }
-    if (flag !== "--workspace") throw new Error("Opción no reconocida: " + flag + ".");
-    const value = argv[index + 1];
-    if (typeof value !== "string" || !value.trim() || value.startsWith("--")) {
-      throw new Error("Falta una ruta para --workspace.");
+  let help = false;
+  for (const flag of argv) {
+    if (flag === "--help" || flag === "-h") {
+      help = true;
+      continue;
     }
-    args.workspace = resolve(value);
-    index += 1;
+    throw new Error("Opción no reconocida: " + flag +
+      ". El comando de producción solo puede leer 2/.private-human-test-corpus/.");
   }
-  return args;
+  return { help };
 }
 export async function main(argv = process.argv.slice(2)) {
   const args = parseArguments(argv);
   if (args.help) {
     process.stdout.write(
       "DATA-163 — auditor de textos humanos PD/CC0 para pruebas privadas.\\n" +
-      "npm --prefix 2 run audit:human-test-corpus -- --workspace 2/.private-human-test-corpus\\n" +
+      "npm --prefix 2 run audit:human-test-corpus\\n" +
       "El informe solo contiene métricas agregadas. No admite DATA-30 ni cambia gates.\\n"
     );
     return 0;
   }
-  const report = await auditHumanTestCorpus({ workspace: args.workspace });
+  const report = await auditHumanTestCorpus({ workspace: DEFAULT_HUMAN_TEST_WORKSPACE });
   process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
   return 0;
 }

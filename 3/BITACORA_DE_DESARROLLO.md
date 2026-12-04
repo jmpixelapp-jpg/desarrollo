@@ -1733,3 +1733,8 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Complejidad:** asignación O(S log S + M log S), más validación y recorrido de datos.
 - **Límites:** no añade análisis sintáctico ni identifica definitivamente al hablante; todos los resultados siguen siendo candidatos dependientes de anotaciones y señales upstream.
 - **Validación:** commits publicados; CI pendiente. No declarar typecheck, build o suite aprobados hasta consultar el workflow.
+
+### Resultado CI — asignación contextual de diálogo
+
+- Área 3 [#47295535156](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47295535156): **SUCCESS**; type-check y build correctos; **2.605/2.605 pruebas**, 0 fallos.
+- La regresión de 500 turnos y el rechazo de spans solapados quedaron ejecutados dentro de la suite aprobada.

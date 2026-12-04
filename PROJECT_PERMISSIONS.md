@@ -130,3 +130,8 @@ El repositorio incluye `1/scripts/download-and-import-common-voice.mjs`. Usa la 
 La API de descargas requiere autenticación y una aceptación previa de condiciones en su portal. Un HTTP 401 indica clave ausente/inválida; un HTTP 403 indica perfil/términos/aprobación pendiente; un HTTP 402 indica paquete de pago. El script no intenta eludir esos requisitos. El catálogo y la ficha pública se comprueban antes de solicitar la descarga.
 
 Los paquetes, transcripciones y recibos quedan privados fuera de Git. La clave, las URLs firmadas y el texto de oraciones no se guardan ni se imprimen. Se valida tamaño y SHA-256 cuando el servicio los publica. La descarga se detiene si supera `--max-archive-gib`. El script procesa solo `train.tsv`, elimina IDs de hablante/rutas/audio/demografía y deja un informe agregado seguro.
+
+
+### Reutilización de Tatoeba en el lanzador Windows
+
+El lanzador `1/ENTRENAR_30_IDIOMAS.bat` permite definir `MOTOR_LITERARIO_REUSE_TATOEBA=1` para reutilizar el lote Tatoeba privado ya adquirido. El preparador comprueba resumen completo, auditoría y hashes; si falta, está incompleto o no coincide, se detiene y no trata el lote como válido. Sin esa variable, el lanzador ejecuta una adquisición nueva. Esta opción reduce descargas repetidas y no cambia la procedencia ni el alcance de licencias.

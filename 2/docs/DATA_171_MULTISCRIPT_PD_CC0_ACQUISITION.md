@@ -3,7 +3,7 @@
 **Corte:** 4 de diciembre de 2026  
 **Área:** 2 — corpus, adquisición, calidad y trazabilidad  
 **Rama:** `data163-multiscript-bn-pl-20261204`  
-**Estado:** los dos registros se añaden al allowlist para pruebas privadas; adquisición real y auditoría de los nuevos IDs pendientes de workflow. No se contabilizan como muestras adquiridas.
+**Estado:** cambios y adquisiciones privadas verificadas en CI; PR #343 abierta, sin integrar en `main`. DATA-171 prueba seis idiomas base (6/30) y seis tags (6/97); no acredita todavía cobertura integral ni aceptación lingüística gold.
 
 ## Corrección del bloqueo multilingüe
 
@@ -58,19 +58,53 @@ Ambos se fijan al commit upstream `9b46e42725b2a7409d057eed93498682a3801099`. La
 - [Licencia de contenido upstream, commit fijado](https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md): la dedicación CC0 se limita a los aportes de esa colección, incluida su rendición Markdown.
 - Revisión de trabajo para pruebas privadas BR; no es dictamen legal ni cubre traducciones, contribuciones o variantes no identificadas.
 
-## Pruebas y estado real
+## Resultados de ejecución real — 4 de diciembre de 2026
 
-- Se agregan fixtures sintéticos originales en bengalí y polaco, prueba de escritura positiva por muestra, y negativos de escritura cruzada/código desconocido.
-- El test de adquisición recorre automáticamente todos los sampleId catalogados; no se copian pasajes externos a fixtures.
-- DATA-170 en `main` tenía cuatro adquisiciones ejecutadas (`ta`, `es`, `en`, `fr`). DATA-171 amplía el allowlist a seis, pero **bn y pl no cuentan como adquiridos** hasta una ejecución privada independiente.
-- Los textos externos se guardan solo en workspaces efímeros privados; no entran en DATA-30, producto, entrenamiento, runtime, gold ni distribución. No cambian `G-DATA-30`, `G-EXTRACT-30` ni `COMPRENSIÓN-30`.
+### CI del adaptador y adquisición privada
+
+- Workflow: [DATA-163 run #47438103584](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47438103584), commit `66e3d75f33957a7bd89c0d9e3671a1ab9537c28b`.
+- Resultado: **success, 17/17 pasos**. Build de Área 2 correcto; suite del auditor y guards **26/26 PASS**; seis adquisiciones individuales correctas; resumen agregado publicado; limpieza de los seis workspaces temporales correcta.
+- Integridad: `sha256Verified=true` en los seis informes; `cc0EvidenceMatched=true` en las cinco muestras GitHub y `rightsEvidenceMatched=true` para Tamil. Cada auditoría individual indica `auditStatus=passed`, un documento completo y cero documentos parciales.
+- Contabilidad del lote: seis idiomas base y seis tags representados (ta, es, en, fr, bn, pl); **seis de treinta bases y seis de noventa y siete tags**, no 30/30 ni 97/97.
+
+| Base | ID de muestra | Bytes de fuente | Code points procesados | Advertencias | Señal automática |
+|---|---|---:|---:|---:|---|
+| ta | `ta-arignan-cc0` | 242.149 | 90.253 | 33 | `language-fit-mixed` |
+| es | `es-tomochic-1911-pd-cc0` | 398.336 | 387.660 | 54 | `language-fit-mixed` |
+| en | `en-leaves-grass-1855-pd-cc0` | 169.479 | 169.137 | 26 | sin señal mixta observada |
+| fr | `fr-candide-beuchot-1829-pd-cc0` | 207.502 | 198.439 | 27 | sin señal mixta observada |
+| bn | `bn-kapalkundala-1870-pd-cc0` | 403.287 | 151.920 | 32 | `language-fit-mixed` |
+| pl | `pl-pan-tadeusz-1834-pd-cc0` | 89.700 | 83.181 | 26 | sin señal mixta observada |
+| **Total** | **6 muestras** | **1.510.453** | **1.080.590** | **198** | **3 requieren revisión prioritaria** |
+
+La ausencia de una alerta `language-fit-mixed` no equivale a validación nativa. Los conteos son telemetría del auditor; no son métricas de precisión, naturalidad, semántica ni fidelidad editorial.
+
+### Calidad y límites detectados
+
+- Tamil, español y bengalí tienen una alerta automática de mezcla de idioma. Deben retenerse para revisión; no se eliminan caracteres ni se corrigen automáticamente.
+- La fuente española declara transcripción OCR con divergencias de línea y correcciones manuales conocidas; por tanto, no debe considerarse texto editorialmente limpio.
+- La muestra bengalí proviene de la segunda edición de 1870; su transcripción no tiene corrección independiente ni revisión nativa acreditada.
+- La muestra polaca conserva ortografía histórica de la primera edición de 1834 y contiene los libros I–II de una obra de doce libros. El documento de muestra es procesable; no representa la obra íntegra.
+- Las seis fuentes se evalúan por separado; `coverageStatus=incomplete` en cada auditoría porque cada ejecución representa un recurso/idioma, no toda la matriz de 30 bases y 97 tags.
+- La garantía de derechos se registra como revisión por recurso declarada, no como autenticación criptográfica independiente. Las evidencias de obra, edición, transcripción, jurisdicción y licencia permanecen referenciadas en el catálogo.
+
+### Privacidad y separación de datos
+
+- En los seis informes: `sourceTextIncluded=false`, `trainingUse=false`, `goldUse=false`, `redistribution=false` y `data30Admission=false`.
+- Los originales se mantuvieron en workspaces temporales separados del runner; el paso final `Remove private source texts from the ephemeral runner` terminó en success.
+- El resumen de CI contiene métricas agregadas, no pasajes, hashes publicados ni archivos de fuente.
+- DATA-30, `G-DATA-30`, `G-EXTRACT-30` y `COMPRENSIÓN-30` no cambian; el informe conserva `COMPRENSIÓN-30=BLOCKED`.
+
+### Corrección de la primera ejecución
+
+La primera ejecución, [#47437985199](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47437985199), pasó el build, pero falló una prueba del fixture polaco porque el test sustituía `source_note` y contradecía el manifiesto fijado. También había continuaciones de shell mal escapadas en resumen y limpieza. Se corrigió el fixture para preservar la nota original y se normalizaron las barras de continuación. La repetición #47438103584 pasó completa.
 
 ## Próximos pasos
 
-1. **P1:** ejecutar typecheck/build y suite completa de Área 2 en CI; revisar todas las pruebas añadidas.
-2. **P1:** ejecutar las adquisiciones `bn` y `pl` por separado en workspaces efímeros y verificar SHA-256, manifiesto y auditoría.
-3. **P1:** revisar `languageFit`, advertencias y escrituras ajenas; no eliminar caracteres automáticamente ni llamar gold a una muestra no revisada.
-4. **P2:** incorporar más idiomas solo con revisión por obra/edición/transcripción/jurisdicción.
-5. **P2:** calificar fuentes dialogales aparte; estas dos muestras son literarias.
+1. **P1 — revisión lingüística:** revisar primero ta/es/bn por las señales `language-fit-mixed`; después comprobar la calidad de en/fr/pl. Registrar revisores, método y decisiones sin publicar los textos externos.
+2. **P1 — cobertura:** localizar y revisar por separado recursos PD/CC0 para las otras 24 bases restantes, sin inferir idioma, dialecto ni variante desde la escritura o la geografía.
+3. **P1 — integración:** cerrar las ejecuciones Área 2→3 y transversal de la PR #343; resolver cualquier fallo antes de integrar.
+4. **P2 — familias de texto:** ampliar narración dialogal, prosa no literaria y textos contemporáneos que estén inequívocamente en dominio público/CC0; no contar excerptos como obras completas.
+5. **P2 — aceptación:** solo después de demostrar adquisición suficiente en las 30 bases, diseñar el gate de calidad por idioma/tag y continuar con la validación de COMPRENSIÓN-30. Ninguna de estas muestras privadas es gold ni entra en DATA-30.
 
-**CI de la rama:** pendiente de ejecución. No se atribuye un resultado verde a cambios todavía no probados.
+**Estado de integración:** PR [#343](https://github.com/jmpixelapp-jpg/desarrollo/pull/343) abierta en la rama `data163-multiscript-bn-pl-20261204`; `main` no se modificó. La CI específica DATA-163 está verde. Las integraciones de Área 2→3 y transversal se registran por separado y no se presumen aprobadas por el éxito del workflow privado.

@@ -299,8 +299,13 @@ function validateExternalRecord(record, file, catalog, sourceRegistry, context) 
         typeof sourceEdition !== "string" || !/^[a-z][a-z0-9-]{0,24}$/u.test(sourceEdition) ||
         editionBase !== record.baseLanguage ||
         (record.languageTag !== record.baseLanguage && (!isPlainRecord(work) || !Object.hasOwn(work, "sourceEdition"))) ||
-        !regionalVariantValid ||
-        !isPlainRecord(work) || !Number.isSafeInteger(work.pageId) || work.pageId <= 0 ||
+        !sourceUrl || sourceUrl.protocol !== "https:" || sourceUrl.hostname !== sourceEdition + ".wikisource.org") {
+      fail("una obra Wikisource requiere edición exacta explícita y origen HTTPS de esa edición en " + context + ".");
+    }
+    if (!regionalVariantValid) {
+      fail("una obra Wikisource requiere revisión humana independiente del tag regional en " + context + ".");
+    }
+    if (!isPlainRecord(work) || !Number.isSafeInteger(work.pageId) || work.pageId <= 0 ||
         !Number.isSafeInteger(work.revisionId) || work.revisionId <= 0 ||
         typeof work.revisionTimestamp !== "string" || !Number.isFinite(Date.parse(work.revisionTimestamp)) ||
         !["public-domain", "cc0-1.0"].includes(work.workLicense) ||
@@ -314,10 +319,9 @@ function validateExternalRecord(record, file, catalog, sourceRegistry, context) 
         typeof review.reviewerReference !== "string" || !review.reviewerReference.trim() ||
         !isIsoCalendarDate(review.reviewedAt) ||
         !isHttps(review.evidenceUrl) || typeof review.evidenceReference !== "string" || !review.evidenceReference.trim() ||
-        !sourceUrl || sourceUrl.protocol !== "https:" || sourceUrl.hostname !== sourceEdition + ".wikisource.org" ||
         typeof record.title !== "string" || !record.title.trim() ||
         typeof record.creator !== "string" || !record.creator.trim()) {
-      fail("una obra Wikisource carece de edición exacta, licencia o revisión de derechos/variante trazables por página/tag en " + context + ".");
+      fail("una obra Wikisource carece de licencia y revisión de derechos trazables por página/jurisdicción en " + context + ".");
     }
   }
 }

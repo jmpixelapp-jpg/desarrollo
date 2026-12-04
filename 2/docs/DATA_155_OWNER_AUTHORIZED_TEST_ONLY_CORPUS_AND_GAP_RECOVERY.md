@@ -7,18 +7,19 @@
 
 ## 1. Alcance histórico de esta autorización de prueba
 
-Esta sección documenta únicamente el alcance del **lote histórico DATA-154** y de la ejecución de prueba descrita en este documento. No es ni debe interpretarse como una prohibición general de utilizar materiales lingüísticos externos para desarrollar DATA-30. La autorización permanente y más amplia del propietario para utilizar textos, corpus, diccionarios, traducciones y otros recursos lingüísticos reales durante el desarrollo —incluido entrenamiento, evaluación e incorporación al producto cuando las licencias lo permitan— está en [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y en la directiva [INSTRUCCIONES_IA.md](../INSTRUCCIONES_IA.md). La aclaración del 4 de diciembre de 2026 prevalece sobre cualquier lectura más estrecha de este registro histórico.
+Este documento registra exclusivamente una ejecución histórica y separada: **DATA-154 adquirió textos externos de Wikisource como material de prueba**, con destino, almacenamiento, derechos pendientes y resultados descritos en esta ficha. La expresión «solo para pruebas» se refiere únicamente a ese lote; no establece una prohibición general sobre el uso de materiales externos en el desarrollo de DATA-30.
 
-El propietario autorizó expresamente buscar en Internet, descargar, preparar y utilizar **textos escritos reales de dominio público verificable o cubiertos por licencias compatibles**, exclusivamente como material de prueba de adquisición, integridad, segmentación, observación y calidad de la ejecución DATA-154 registrada aquí.
+La autorización general y vigente del propietario permite utilizar para el desarrollo del Motor Literario **textos, corpus, diccionarios, léxicos, traducciones, transcripciones, anotaciones, modelos/pesos preentrenados, recursos derivados y perfiles lingüísticos**. Para recursos de dominio público o con licencias compatibles, el uso y la eventual incorporación al producto se rigen por sus términos exactos.
 
-La autorización no permite:
-- incorporar estos textos externos al corpus original creado por el proyecto;
-- etiquetarlos como textos propios, humanos revisados, gold o datos de autoría del propietario;
-- utilizarlos para entrenamiento, ajuste de modelos o evaluación de producto bajo esta autorización específica;
-- redistribuirlos ni publicarlos cuando la licencia no lo permita;
-- ignorar restricciones, privacidad, atribución o condiciones ShareAlike.
+**Material protegido por derechos de autor:** el permiso del propietario es únicamente para utilizarlo como insumo confidencial de nuestro desarrollo interno propio e individual, y solo cuando una licencia, permiso del titular o excepción legal aplicable cubra la actividad concreta. No publicar, compartir, redistribuir, re-alojar ni incorporar ese material o derivados restringidos al producto público. El permiso del propietario no sustituye los derechos de autores, editores, traductores o proveedores; el uso “privado” o “interno” no constituye por sí solo una excepción universal.
 
-Esta autorización específica se aplica a los textos descargados para las pruebas de DATA-30 y es más estrecha que cualquier permiso general que pudiera existir para otros experimentos del repositorio. En caso de duda, mantener el texto externo en el canal de pruebas privadas y no promoverlo a otra colección.
+Por tanto:
+- los documentos descargados en DATA-154 conservan su clasificación histórica test-only y no pasan automáticamente a corpus de entrenamiento, gold ni producto;
+- las nuevas adquisiciones pueden tener como finalidad el desarrollo interno, la evaluación o el entrenamiento cuando exista base legal/licencia para cada uso;
+- cada obra, edición, traducción, transcripción y conjunto de datos debe revisarse por separado;
+- si una fuente concreta no permite el uso previsto, se bloquea esa fuente/uso y se continúa con alternativas compatibles.
+
+La política completa y la lista de materiales autorizados constan en [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md), [INSTRUCCIONES_IA.md](../INSTRUCCIONES_IA.md) y [DATA-159](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md). Esta sección histórica nunca debe prevalecer sobre esa autorización general más amplia ni utilizarse para limitarla.
 
 ## 2. Comprobaciones obligatorias por obra y transcripción
 

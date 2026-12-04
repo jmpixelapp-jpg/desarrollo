@@ -5,9 +5,11 @@
 **Estado:** decisión de alcance documentada; inventario de huecos basado en una ejecución real.  
 **Relacionado:** PR [#322 — DATA-154 Wikisource test-only acquisition](https://github.com/jmpixelapp-jpg/desarrollo/pull/322), ejecución [47261903682](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47261903682).
 
-## 1. Autorización explícita y alcance operativo
+## 1. Alcance histórico de esta autorización de prueba
 
-El propietario autoriza expresamente buscar en Internet, descargar, preparar y utilizar **textos escritos reales de dominio público verificable o cubiertos por licencias compatibles**, exclusivamente como material de prueba de adquisición, integridad, segmentación, observación y calidad de DATA-30.
+Esta sección documenta únicamente el alcance del **lote histórico DATA-154** y de la ejecución de prueba descrita en este documento. No es ni debe interpretarse como una prohibición general de utilizar materiales lingüísticos externos para desarrollar DATA-30. La autorización permanente y más amplia del propietario para utilizar textos, corpus, diccionarios, traducciones y otros recursos lingüísticos reales durante el desarrollo —incluido entrenamiento, evaluación e incorporación al producto cuando las licencias lo permitan— está en [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y en la directiva [INSTRUCCIONES_IA.md](../INSTRUCCIONES_IA.md). La aclaración del 4 de diciembre de 2026 prevalece sobre cualquier lectura más estrecha de este registro histórico.
+
+El propietario autorizó expresamente buscar en Internet, descargar, preparar y utilizar **textos escritos reales de dominio público verificable o cubiertos por licencias compatibles**, exclusivamente como material de prueba de adquisición, integridad, segmentación, observación y calidad de la ejecución DATA-154 registrada aquí.
 
 La autorización no permite:
 - incorporar estos textos externos al corpus original creado por el proyecto;

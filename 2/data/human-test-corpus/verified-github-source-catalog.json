@@ -58,6 +58,158 @@
       "sourceQuality": "machine-ocr-with-known-line-disagreements-and-manual-scan-corrections",
       "sourceQualityNote": "The pinned manifest labels the text noisy and reports 97% agreement across 8,339 primary-language body lines, with 244 divergent lines. Use only as an extraction/noise stress test; it is not a proofread gold text or native-reviewed evaluation sample.",
       "targetCoverageNote": "Count only as the base Spanish tag es. The source collection labels the book es-MX, but no project es-MX native-variant attestation is claimed."
+    },
+    {
+      "sampleId": "en-leaves-grass-1855-pd-cc0",
+      "documentId": "DATA163-EN-LEAVES-GRASS-1855",
+      "sourceWorkId": "WALT-WHITMAN-LEAVES-GRASS-1855",
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "sourcePath": "books/en-US/Walt Whitman/Leaves of Grass (1855).md",
+      "baseLanguage": "en",
+      "languageTag": "en",
+      "originalLanguageTag": "en",
+      "sourceLocale": "en-US",
+      "family": "literary-corpus",
+      "title": "Leaves of Grass",
+      "author": "Walt Whitman",
+      "publicationYear": 1855,
+      "sourceEditionYear": 1855,
+      "authorDeathYear": 1892,
+      "additionalHumanContributors": [],
+      "manifestBook": {
+        "path": "books/en-US/Walt Whitman/Leaves of Grass (1855).md",
+        "locale": "en-US",
+        "title": "Leaves of Grass",
+        "author": "Walt Whitman",
+        "year": "1855",
+        "language": "en-US",
+        "source": "Wikisource (en)",
+        "source_url": "https://en.wikisource.org/wiki/Leaves_of_Grass_%281855%29",
+        "license": "Public domain in the United States"
+      },
+      "sourceNoteIncludes": [
+        "Verbatim 1855 text as transcribed on English Wikisource from the first-edition page scans."
+      ],
+      "expectedFrontmatter": {
+        "title": "Leaves of Grass",
+        "author": "Walt Whitman",
+        "language": "en-US",
+        "year": "1855",
+        "source": "Wikisource (en)",
+        "source_url": "https://en.wikisource.org/wiki/Leaves_of_Grass_%281855%29",
+        "license": "Public domain in the United States"
+      },
+      "sourceWorkUrl": "https://en.wikisource.org/wiki/Leaves_of_Grass_%281855%29",
+      "sourceEditionEvidenceUrl": "https://en.wikisource.org/wiki/File:Leaves_of_Grass_%281855%29.djvu",
+      "bibliographicEvidenceUrl": "https://www.loc.gov/exhibits/whitman/leavesofgrass.html",
+      "authorshipEvidenceUrl": "https://home.nps.gov/people/walt-whitman.htm",
+      "workEvidenceUrl": "https://www.loc.gov/exhibits/whitman/leavesofgrass.html",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsReviewReference": "DATA163-EN-WHITMAN-1855-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Brazil Lei 9.610/1998 art. 41: 70 years counted from 1 January after death. Walt Whitman died on 26 March 1892, so the Brazilian patrimonial term ended on 31 December 1962. The 1855 Brooklyn first edition is the source edition. The repository's CC0 1.0 dedication covers its own Markdown rendition; the underlying work and edition are separately treated as public domain under the Brazilian term.",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "sourceQuality": "scan-backed-transcription-of-1855-first-edition",
+      "sourceQualityNote": "The upstream source note states that the text follows the 1855 first edition from page scans and preserves original wording, capitalization and typography. This private test does not establish independent proofreading or native linguistic review.",
+      "targetCoverageNote": "Count only as English base tag en. The source locale en-US does not confer review or coverage of the project-specific en-US regional tag."
+    },
+    {
+      "sampleId": "fr-candide-beuchot-1829-pd-cc0",
+      "documentId": "DATA163-FR-CANDIDE-BEUCHOT-1829",
+      "sourceWorkId": "VOLTAIRE-CANDIDE-1759",
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "sourcePath": "books/fr-FR/Voltaire/Candide.md",
+      "baseLanguage": "fr",
+      "languageTag": "fr",
+      "originalLanguageTag": "fr",
+      "sourceLocale": "fr-FR",
+      "family": "literary-corpus",
+      "title": "Candide, ou l'optimisme",
+      "author": "Voltaire",
+      "publicationYear": 1759,
+      "sourceEditionYear": 1829,
+      "authorDeathYear": 1778,
+      "additionalHumanContributors": [
+        {
+          "author": "Adrien-Jean-Quentin Beuchot",
+          "contribution": "editorial-preface-and-notes",
+          "deathYear": 1851,
+          "evidenceUrl": "https://catalogue.bnf.fr/ark:/12148/cb133220856"
+        }
+      ],
+      "manifestBook": {
+        "path": "books/fr-FR/Voltaire/Candide.md",
+        "locale": "fr-FR",
+        "title": "Candide, ou l'optimisme",
+        "author": "Voltaire",
+        "year": "1759",
+        "language": "fr-FR",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/4650/pg4650.txt",
+        "license": "Public domain in the United States"
+      },
+      "sourceNoteIncludes": [
+        "Text of the Beuchot edition of the Oeuvres de Voltaire, tome XXXIII (Lefevre, Paris, 1829), including Beuchot's editorial preface and notes."
+      ],
+      "expectedFrontmatter": {
+        "title": "Candide, ou l'optimisme",
+        "author": "Voltaire",
+        "language": "fr-FR",
+        "year": "1759",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/4650/pg4650.txt",
+        "license": "Public domain in the United States"
+      },
+      "sourceWorkUrl": "https://www.gutenberg.org/cache/epub/4650/pg4650.txt",
+      "sourceEditionEvidenceUrl": "https://fr.wikisource.org/wiki/Candide,_ou_l’Optimisme/Beuchot_1829",
+      "bibliographicEvidenceUrl": "https://fr.wikisource.org/wiki/Candide,_ou_l’Optimisme/Beuchot_1829",
+      "authorshipEvidenceUrl": "https://catalogue.bnf.fr/ark:/12148/cb11928669t.public",
+      "additionalContributorEvidenceUrl": "https://catalogue.bnf.fr/ark:/12148/cb133220856",
+      "workEvidenceUrl": "https://catalogue.bnf.fr/ark:/12148/cb11928669t.public",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsReviewReference": "DATA163-FR-VOLTAIRE-BEUCHOT-1829-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Brazil Lei 9.610/1998 art. 41: 70 years counted from 1 January after death. Voltaire died on 30 May 1778 (term ended 31 December 1848); the 1829 edition's editor Adrien-Jean-Quentin Beuchot died on 8 April 1851 (his separately contributed editorial preface and notes expired on 31 December 1921). The exact Beuchot edition is identified as Oeuvres de Voltaire, tome XXXIII, Chez Lefèbvre, 1829. The repository's CC0 1.0 dedication covers its own Markdown rendition; the underlying work, 1829 edition and Beuchot's editorial layer are separately treated as public domain under the Brazilian term.",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "sourceQuality": "historical-edition-transcription-with-editorial-preface-and-notes",
+      "sourceQualityNote": "The upstream source note explicitly identifies the 1829 Beuchot edition and its editorial preface/notes. The work and the editor's contribution are rights-reviewed separately. This private test does not establish independent proofreading or native linguistic review.",
+      "targetCoverageNote": "Count only as French base tag fr. The source locale fr-FR does not confer review or coverage of the project-specific fr-FR regional tag."
     }
   ]
 }

@@ -1,5 +1,8 @@
 # Registro de fuentes candidatas para corpus auténticos — 30 idiomas
 
+> **HISTÓRICO / REFERENCIA-ONLY — NO EJECUTAR:** este documento conserva una búsqueda o solicitud anterior sobre recursos lingüísticos externos. Bajo `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` solo se permite consulta lícita como referencia para desarrollo independiente; no autoriza descargar, importar, copiar, analizar corpus/obras, preparar datasets, entrenar, evaluar, redistribuir ni integrar material de terceros. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+
+
 **Fecha:** 2026-11-30  
 **Estado:** investigación de fuentes; no se declara ninguna colección descargada ni autorizada para incorporación.  
 **Política:** datos externos solo para evaluación cuando la licencia, finalidad y custodia estén verificadas; código y analizadores del producto siguen siendo propios.

@@ -67,7 +67,7 @@ test("rechaza hashes obsoletos, revisores duplicados, PII y fecha inválida",asy
  assert.throws(()=>auditPunctuationVariantReviews({...data,nativeReviewsText:jsonl([stale])}),/muestra\/hash/u);
  const pii=variant(item,"variant:pii",{reviewerEmail:"x@example.invalid"});
  assert.throws(()=>auditPunctuationVariantReviews({...data,variantReviewsText:jsonl([pii])}),/campos inesperados/u);
- const date=native(item,"native:date",{reviewedAt:"yesterday"});
+ const date=native(item,"native:date","accept",{reviewedAt:"yesterday"});
  assert.throws(()=>auditPunctuationVariantReviews({...data,nativeReviewsText:jsonl([date])}),/fecha/u);
 });
 test("rechaza alteración del hash de una de las fuentes originales",async()=>{

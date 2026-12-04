@@ -306,3 +306,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - El pipeline fija revisiones exactas de obra y contenido (`oldid=1960136` / `oldid=1960143`) y valida títulos, dominio, revisión, manifiesto y hash. El staging temporal se elimina al finalizar.
 - [DATA-165 — candidatos y brechas 30 idiomas](docs/DATA_165_MULTILINGUAL_CLASSICS_CANDIDATE_COVERAGE_AND_GAPS.md): 97 registros agrupados en 27/30 familias base de una colección CC0 candidata; no son adquisiciones aprobadas. No descargar ni importar automáticamente.
 - Gates mantienen `G-DATA-30=0/30`, `G-EXTRACT-30=0/30`; COMPRENSIÓN-30 bloqueada.
+
+
+## DATA-167 — diagnóstico de QA por capa sin divulgar contenido
+- La observación de superficie publica conteos agregados por capa y el auditor DATA-163 los incorpora sin copiar texto de advertencias. La regresión y adquisición privada [47304809493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47304809493) terminó SUCCESS.
+- En la obra tamil, las 33 advertencias se desglosan en superficie 7, grafemas 3, estructura 4, unidades 5, citas 4, números 4, puntuación 3, marcas índicas 3 y RTL 0. `languageFit=mixed` continúa pendiente de revisión lingüística.
+- No añade corpus ni afecta G-DATA-30/G-EXTRACT-30; staging externo se elimina tras la prueba.

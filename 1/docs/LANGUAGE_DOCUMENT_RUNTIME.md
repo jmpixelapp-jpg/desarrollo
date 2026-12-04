@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.7
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.10
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
@@ -555,3 +555,8 @@ El cambio alinea el contrato observable con el comportamiento ya implementado, i
 Los espacios vietnamitas separan sílabas ortográficas y no garantizan palabras compuestas. El segmentador **0.4.7** deja de presentar automáticamente cada sílaba como `word`: sin léxico propio aprobado para la variante exacta, preserva la entrada como `other`, conserva todos los offsets y devuelve `partial`. Con términos revisados, como `sinh viên`, el trie propio puede unir las sílabas; el procesamiento solo emite las entradas aprobadas.
 
 El runtime público **0.6.8** y el perfil declarativo **1.3.0** exponen la misma limitación. Las pruebas cubren la ruta parcial sin `Intl.Segmenter`, la reconstrucción exacta y la ruta con léxico aprobado. La cobertura de textos gold y revisión nativa sigue pendiente.
+
+
+## RUNTIME-30 0.6.10 — conectores léxicos ortográficos más conservadores
+
+La API pública aplica el mismo criterio actualizado del segmentador: los conectores internos de palabra admitidos son apóstrofos y los tres guiones ortográficos definidos por el motor. Las rayas U+2012/U+2013 y el guion bajo U+005F quedan como separadores de puntuación, no como parte de una palabra. La prueba de segmentación recorre las 26 bases con espacios; el documento mantiene su grafía original, spans UTF-16 contiguos y reconstrucción exacta.

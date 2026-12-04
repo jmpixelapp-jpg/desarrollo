@@ -3,7 +3,7 @@
 Módulo: src/language-segmenter.ts  
 API pública: segmentLanguageText(input)  
 Versión de esquema: 1.0.0  
-Motor LNG-004A 0.4.6: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; zh/ja/th exigen léxico propio aprobado para emitir palabras. Si no se aporta, el motor conserva las secuencias sin clasificar como other y devuelve partial, sin invocar Intl.Segmenter ni ICU/CLDR. Sin dependencias de ejecución externas. Las claves de léxico aprobado usan NFC propio y Unicode Full Case Folding 18.0.0 (C/F y overrides Turkic T), sin normalizar el texto fuente ni desplazar offsets.
+Motor LNG-004A 0.4.8: grafemas propios UAX #29 / Unicode 18.0.0, tokenizador ortográfico y límites de oración propios; zh/ja/th exigen léxico propio aprobado para emitir palabras. Si no se aporta, el motor conserva las secuencias sin clasificar como other y devuelve partial, sin invocar Intl.Segmenter ni ICU/CLDR. Sin dependencias de ejecución externas. Las claves de léxico aprobado usan NFC propio y Unicode Full Case Folding 18.0.0 (C/F y overrides Turkic T), sin normalizar el texto fuente ni desplazar offsets.
 
 ## Unicode Full Case Folding 18.0.0 — LNG-004B 0.4.6
 La comparación del trie se basa en las tablas UCD `CaseFolding.txt` fijadas en `data/reference/ucd/18.0.0`. El generador `scripts/generate-unicode-case-fold-data.mjs` reproduce `src/unicode-case-fold-data.ts` y ofrece `--check`. Usa mapeos completos C/F y los dos overrides T de turco; no delega la equivalencia de claves a `toLocaleLowerCase` ni a ICU/CLDR.
@@ -189,3 +189,10 @@ La regresión integrada recorre los 67 tags regionales catalogados y exige que e
 
 
 **CI de la corrección regional:** Área 1 #47290501465 `success` (matriz Node.js 26 en Ubuntu, Windows y macOS, build y suite de runtime). Guard de referencia-only #47290501464 `success`; el workflow de entrenamiento externo #47290501462 quedó `skipped`. La integración transversal posterior sigue en ejecución y se reportará por separado.
+
+
+## LNG-004C 0.4.8 — conectores ortográficos sin falsos compuestos
+
+El tokenizador de las 26 bases que usan separación ortográfica por espacios une únicamente apóstrofos internos, guion-menos, guion Unicode (U+2010) y guion no separable (U+2011), cuando aparecen entre grafemas de letras. La raya (U+2012), el guion largo/en dash (U+2013) y el guion bajo (U+005F) se conservan como puntuación y no fusionan palabras. El cambio reduce falsos compuestos y mantiene intactos el texto y los offsets UTF-16.
+
+La regresión recorre los 26 códigos base y comprueba las tres clases de guion admitidas, la separación de rayas/guion bajo, la reconstrucción exacta y la continuidad de todos los spans. No añade análisis morfológico ni certifica reglas de composición.

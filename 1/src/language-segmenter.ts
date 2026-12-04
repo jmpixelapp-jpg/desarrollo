@@ -17,7 +17,7 @@ import {
 } from "./language-punctuation-policy.js";
 
 export const LANGUAGE_SEGMENTATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.7" as const;
+export const LANGUAGE_SEGMENTATION_ENGINE_VERSION = "0.4.8" as const;
 export const DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS = 256 * 1024;
 export const MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS = 1024 * 1024;
 export const DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS = 50_000;
@@ -436,7 +436,7 @@ const NUMBER_ONLY = /^\p{Number}+$/u;
 const WHITESPACE_ONLY = /^\p{White_Space}+$/u;
 const PUNCTUATION_ONLY = /^\p{Punctuation}+$/u;
 const SYMBOL_ONLY = /^\p{Symbol}+$/u;
-const WORD_CONNECTORS = new Set(["'", "’", "ʼ", "-", "‐", "‑", "‒", "–", "_", "\u200c"]);
+const WORD_CONNECTORS = new Set(["'", "’", "ʼ", "-", "‐", "‑", "\u200c"]);
 const HEBREW_ABBREVIATION_MARKS = new Set(["׳", "״"]);
 const HEBREW_ABBREVIATION_FORMS = new Set(
   LANGUAGE_PUNCTUATION_POLICIES.find((policy) => policy.baseLanguage === "he")?.abbreviations

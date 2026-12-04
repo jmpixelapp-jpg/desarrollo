@@ -71,7 +71,7 @@ test("sin léxico aprobado, zh/ja/th conservan secuencias como other y devuelven
         granularity: "word"
       }));
       assert.equal(result.engineVersion, LANGUAGE_SEGMENTATION_ENGINE_VERSION);
-      assert.equal(result.engineVersion, "0.4.7");
+      assert.equal(result.engineVersion, "0.4.8");
       assert.equal(result.status, "partial", sample.languageTag + ": no lexical boundaries guessed");
       assert.equal(result.segmenter, "project-owned", sample.languageTag + ": host segmenter not used");
       assert.ok(result.warnings.some(warning => warning.includes("no hay léxico propio aprobado")),
@@ -230,6 +230,47 @@ test("rechaza tags BCP 47 grandfathered y private-use-only con razones explícit
   assert.match(extension.error.message,/allowlist/i);
 });
 
+
+test("guiones largos, rayas y guion bajo no se unen como palabras en las 26 bases con espacios", () => {
+  const supported = LANGUAGE_CATALOG.filter(entry => !["zh", "ja", "th", "vi"].includes(entry.tag));
+  assert.equal(supported.length, 26);
+  const text = "alpha-beta alpha‐beta alpha‑beta alpha‒beta alpha–beta alpha_beta";
+  const expectedWords = [
+    "alpha-beta",
+    "alpha‐beta",
+    "alpha‑beta",
+    "alpha", "beta",
+    "alpha", "beta",
+    "alpha", "beta"
+  ];
+
+  for (const entry of supported) {
+    const startUtf16 = 89;
+    const result = segmentLanguageText(base({
+      text,
+      languageTag: entry.tag,
+      startUtf16
+    }));
+    assert.equal(result.status, "complete", entry.tag);
+    assert.equal(result.segmenter, "project-owned", entry.tag);
+    assert.deepEqual(
+      result.segments.filter(piece => piece.kind === "word").map(piece => piece.text),
+      expectedWords,
+      entry.tag + ": only orthographic hyphens join word spans"
+    );
+    assert.equal(result.segments.map(piece => piece.text).join(""), text,
+      entry.tag + ": source reconstruction");
+    let expectedStart = startUtf16;
+    for (const piece of result.segments) {
+      assert.equal(piece.startUtf16, expectedStart, entry.tag + ": contiguous UTF-16 spans");
+      assert.equal(piece.endUtf16, piece.startUtf16 + piece.text.length);
+      assert.equal(piece.text, text.slice(piece.startUtf16 - startUtf16, piece.endUtf16 - startUtf16),
+        entry.tag + ": literal source slice");
+      expectedStart = piece.endUtf16;
+    }
+    assert.equal(expectedStart, startUtf16 + text.length, entry.tag + ": complete coverage");
+  }
+});
 
 test("motor propio tokeniza por límites ortográficos en 26 idiomas con espacios", () => {
   const supported = LANGUAGE_CATALOG.filter(entry => !["zh", "ja", "th", "vi"].includes(entry.tag));
@@ -781,7 +822,7 @@ test("sin léxico aprobado, vietnamita conserva sílabas como other y devuelve p
     const text = "Tôi là sinh viên.";
     const result = segmentLanguageText(base({ text, languageTag: "vi-VN" }));
     assert.equal(result.status, "partial");
-    assert.equal(result.engineVersion, "0.4.7");
+    assert.equal(result.engineVersion, "0.4.8");
     assert.equal(result.segmenter, "project-owned");
     assert.equal(result.segments.some(piece => piece.kind === "word"), false);
     assert.ok(result.segments.some(piece => piece.kind === "other"));

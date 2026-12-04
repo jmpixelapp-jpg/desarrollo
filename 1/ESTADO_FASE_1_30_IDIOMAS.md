@@ -1,7 +1,7 @@
 # Estado actualizado Fase 1 / RUNTIME-30 — corte 2026-12-04 02:38 UTC (23:38 BRT)
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo` · **Rama:** `main`  
-**Runtime documental:** `0.6.9` · **Segmentador:** `0.4.7` · **UD profile schema:** `1.1.0`.
+**Runtime documental:** `0.6.10` · **Segmentador:** `0.4.8` · **UD profile schema:** `1.1.0`.
 
 ## Estado técnico y datos reales
 
@@ -1136,3 +1136,4 @@ Este corte separa la ejecución técnica del runtime de la aceptación lingüís
 
 **Interpretación:** la compilación, las suites técnicas y la integración entre áreas están verificadas. La aceptación lingüística gold sigue en **0/30 idiomas y 0/97 variantes**; estos PASS no equivalen a certificación de hablantes nativos, cobertura completa de variantes ni comprensión narrativa aprobada.
 
+NaN

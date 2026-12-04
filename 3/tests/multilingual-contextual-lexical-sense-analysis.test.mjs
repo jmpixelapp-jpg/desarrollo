@@ -34,6 +34,19 @@ function assertEvidence(text, evidence, name) {
   assert.equal(text.slice(evidence.start, evidence.end), evidence.excerpt, name);
 }
 
+function hasExactSurface(text, surface, language) {
+  if (["zh", "ja", "th"].includes(language)) {
+    return text.normalize("NFC").includes(surface.normalize("NFC"));
+  }
+  const escaped = surface.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\function assertEvidence(text, evidence, name) {
+  assert.equal(text.slice(evidence.start, evidence.end), evidence.excerpt, name);
+}
+");
+  const pattern = new RegExp("(^|[^\\\\p{L}\\\\p{M}\\\\p{N}])" + escaped +
+    "(?=$|[^\\\\p{L}\\\\p{M}\\\\p{N}])", "iu");
+  return pattern.test(text);
+}
+
 test("the contextual lexicon contains 180 project-authored drafts, six in each of the 30 languages", async () => {
   const rows = await loadRows(CONTEXT_PATH);
   assert.equal(rows.length, 180);
@@ -52,7 +65,7 @@ test("finds exact lemma occurrences and compares contextual examples for every l
   for (const language of LANGUAGES) {
     const row = rows.find(item =>
       item.languageCode === language &&
-      item.exampleText.normalize("NFC").includes(item.lemma.normalize("NFC"))
+      hasExactSurface(item.exampleText, item.lemma, language)
     );
     assert.ok(row, language + ": at least one explicit lemma surface appears in its own example");
     const report = analyzeMultilingualContextualLexicalSenses({

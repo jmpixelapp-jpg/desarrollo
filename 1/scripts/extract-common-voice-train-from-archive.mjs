@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * Extracts only Common Voice Scripted Speech 27.0 train.tsv from a local
@@ -599,7 +600,8 @@ async function main() {
     }
     const result = await extractAndImportCommonVoiceArchive(options);
     process.stdout.write(JSON.stringify(result, null, 2) + "\n");
-  } catch (error) {
+  }
+  assertExternalCorpusOperationDisabled("extract-common-voice-train-from-archive.mjs"); catch (error) {
     process.stderr.write(JSON.stringify({
       status: "failed",
       errorCode: typeof error?.code === "string" ? error.code : "common-voice-archive-import-failed"

@@ -1,3 +1,11 @@
+## 2026-12-04 — integridad de spans de oración en enlaces evento-entidad
+
+- Se encontró que `linkNarrativeEventEntities` ordenaba los segmentos antes de validar sus registros y no comprobaba que los spans de oración fueran disjuntos.
+- Se corrigió el orden de validación para que datos mal formados fallen con un error explícito; los segmentos solapados ahora se rechazan antes de indexar menciones.
+- Se añadieron dos regresiones con fixtures sintéticos propios: solapamiento de oraciones y registro nulo.
+- Implementación: `1d34d730f74cfbd5ad794d7bfa9a8a783e8143af`. Pruebas: `72797d699c2e83a4da6a320cd7a374314adaac0d`.
+- CI de Área 3, Área 2→3 y transversal en ejecución al momento del registro; sin resultado final aún.
+
 ## 2026-12-01 — CI aprobado para el primer motor COMPRENSIÓN-30
 
 - Workflow Área 3 [46778793681](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46778793681), commit `6f0a120547c6f356c53a235b26f99195cb1eb36d`: **SUCCESS**.

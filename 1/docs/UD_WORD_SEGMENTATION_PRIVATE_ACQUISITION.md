@@ -145,3 +145,47 @@ El comando descarga únicamente las cinco particiones `train` fijadas por commit
 Los cinco treebanks declaran CC BY-SA 4.0. La copia local y el perfil quedan para uso privado del proyecto; antes de distribuir cualquier perfil derivado se requiere una revisión separada de atribución, ShareAlike y derechos del texto subyacente. Ninguno de estos perfiles se integra automáticamente a RUNTIME-30.
 
 Después de la ejecución local, conserva el manifiesto/lock y los hashes devueltos junto al expediente privado. No adjuntes los `.conllu`, perfiles, manifiestos privados ni texto de origen a GitHub ni a issues públicos.
+
+
+## Resultado live DATA-177 — workflow #47251882792 — 2026-12-04
+
+**Commit probado:** `550df809ec573ae57f63cbc34c5831cb9b0a4367`  
+**Workflow:** [Area 1 runtime and corpus preparation #47251882792](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47251882792)  
+**Resultado de la tarea UD live:** `success` — adquisición `acquired`, preparación `prepared-and-trained`.  
+**QA de Área 1 en la misma ejecución:** type-check/build correctos; **2.210/2.210 pruebas PASS**, 0 fallos; auditoría de los 30 paquetes propios y verificación de muestras aprobadas.  
+**RUNTIME-30 Node.js 26:** Windows y Ubuntu terminaron success. El job de macOS permanecía pendiente al registrar esta evidencia; no se usa la ejecución de UD para afirmar paridad completa de hosts.
+
+### Volumen procesado
+
+| Variante | Oraciones train | Palabras sintácticas | Tokens léxicos usados | Hashes únicos |
+|---|---:|---:|---:|---:|
+| zh-Hant — chino tradicional | 3.997 | 98.614 | 82.061 | 16.786 |
+| zh-Hans — chino simplificado | 3.997 | 98.614 | 82.061 | 16.706 |
+| ja-JP — japonés | 7.050 | 168.333 | 146.279 | 19.576 |
+| vi-VN — vietnamita | 1.400 | 20.215 | 17.028 | 3.280 |
+| th-TH — tailandés | 2.902 | 62.011 | 60.639 | 5.429 |
+| **Total** | **19.346** | **447.787** | **388.068** | **61.777** |
+
+Las dos variantes chinas son dos representaciones del mismo grupo de treebank, una convertida desde la otra; sus 7.994 oraciones no deben interpretarse como 7.994 ejemplos independientes.
+
+### Integridad por fuente
+
+| Variante | SHA-256 del archivo train | SHA-256 del perfil hash-only |
+|---|---|---|
+| zh-Hant | `e49c17c615b3492073825a5c2abcd68b5087d58686db0f314553ba103d3c65e9` | `924b37b319a9cc4d28161e0937da70a56cf7b9bf9fb97f15b46b6f5e643737ec` |
+| zh-Hans | `afa9d230acde5173c779d9a1b270a1da0c2174df47fbc74151c4c9958d113d02` | `5705bb8892251938eab5b50a688de89b413ea4994fd6283b5f837c726e804043` |
+| ja-JP | `99f67fd88257e7cfe81d81c4b8ee98aff85fc22bb525d907475a2856c8cfa9f3` | `8e109e3822ab7ef74cd18ad5b19867cf942353df836315fe9664e2e331fb9275` |
+| vi-VN | `1df180722db99b724f7368aca50597133bee28606de3394cd8d12a57da89978d` | `a2e716c265de1175a9e09f6c2a8dc8dc7c1547248f11622cc8004217fe32a9b5` |
+| th-TH | `e0d7d4aef175e4c1427585d66425dfc5ec60114b47b42a2aa0f3b9b17a82382e` | `14d0878e2a2b852ecf9be3de4ffeeb5682702326ad8ace8d6f773bf24b7e50a9` |
+
+El workflow recalculó independientemente cada digest de perfil y los cinco coincidieron (`hashVerified=true`). En las cinco fuentes, `reconstructionMismatchCount=0`; todas las oraciones `train` reconstruyeron exactamente `# text`. Los contadores agregados fueron: `unavailableFormTokenCount=0`, `unavailableSurfaceFormTokenCount=0` y `literalUnderscoreTokenCount=2` (ambos casos japoneses, resueltos de forma única contra `# text`).
+
+### Retención y límites
+
+- `runnerTemporaryStorageOnly=true`; los archivos CoNLL-U, locks y perfiles estuvieron bajo `RUNNER_TEMP`.
+- `storedInRepository=false`, `uploadedAsArtifact=false`; no se publicaron corpus ni perfiles.
+- No se descargaron particiones `dev` ni `test`.
+- `rawTokenFormsStored=false` y `rawSentenceTextStored=false`.
+- `publicDistributionApproved=false` y `runtimeIntegrationComplete=false`.
+
+Esta ejecución acredita adquisición y preparación estadística privada para cinco variantes y cuatro bases lingüísticas; no acredita segmentación gold ni aprobación nativa. Tampoco conecta estos perfiles con `processLanguageDocument`: para ello sigue siendo necesario un paso separado de evaluación lingüística y adaptación con reglas/lexicones revisados. Los perfiles deben persistirse en el equipo del propietario mediante el comando PowerShell de la sección anterior; CI no deja una copia local persistente.

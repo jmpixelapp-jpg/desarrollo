@@ -873,3 +873,46 @@ test("DATA-141 rejects UTF-32 checkpoints that do not map scalar boundaries to f
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "invalid-offset-map");
 });
+
+
+test("DATA-141 rejects a UTF-32 checkpoint that splits a UTF-16 surrogate pair", () => {
+  const unicodeText = "A😀ñ";
+  const model = fixture();
+  model.text = unicodeText;
+  model.structure.nodes[0].sourceRange = {
+    startUtf16: 0,
+    endUtf16: unicodeText.length
+  };
+  model.structure.nodes[1].sourceRange = {
+    startUtf16: 0,
+    endUtf16: unicodeText.length,
+    excerpt: unicodeText
+  };
+  model.integrity.coveredUnitsUtf16 = unicodeText.length;
+  model.integrity.uncoveredUnitsUtf16 = 0;
+
+  const bomLength = 4;
+  const byteLength = bomLength + Array.from(unicodeText).length * 4;
+  model.source.encoding = "utf-32be";
+  model.source.bom = "utf-32be";
+  model.source.byteLength = byteLength;
+  model.source.textLengthUtf16 = unicodeText.length;
+  model.source.offsetMap = {
+    version: 1,
+    encoding: "utf-32be",
+    bomLength,
+    byteLength,
+    textLengthUtf16: unicodeText.length,
+    checkpointIntervalBytes: 4096,
+    checkpoints: [
+      { byteOffset: bomLength, utf16Offset: 0 },
+      { byteOffset: bomLength + 4, utf16Offset: 1 },
+      { byteOffset: bomLength + 8, utf16Offset: 2 },
+      { byteOffset: byteLength, utf16Offset: unicodeText.length }
+    ]
+  };
+
+  const result = adapt(model, { language: "es" });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "invalid-offset-map");
+});

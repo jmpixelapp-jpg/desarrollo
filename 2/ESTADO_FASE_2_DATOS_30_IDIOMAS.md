@@ -1,4 +1,25 @@
 
+
+## DATA-171 — muestra humana portuguesa PD/CC0 registrada para prueba privada (4 de diciembre de 2026)
+
+Se amplía de cuatro a cinco muestras humanas candidatas para el recorrido privado DATA-163, añadiendo *Memorias Posthumas de Braz Cubas* de Machado de Assis, edición de 1881. La ficha de la Biblioteca Brasiliana Guita e José Mindlin (USP) identifica el ejemplar de Rio de Janeiro, Typographia Nacional, 1881, en portugués y con derechos en dominio público. La Academia Brasileira de Letras registra el fallecimiento del autor el 29 de septiembre de 1908. Conforme al art. 41 de la Lei 9.610/1998, el plazo patrimonial expiró el 31 de diciembre de 1978 y la obra entró en dominio público en Brasil el 1 de enero de 1979. La transcripción Markdown del repositorio externo está cubierta por la dedicación CC0 1.0 únicamente en lo que el repositorio contribuye; la obra y la edición se revisan por separado.
+
+- Registro: `pt-memorias-posthumas-1881-pd-cc0`; commit upstream fijado `9b46e42725b2a7409d057eed93498682a3801099`; archivo `books/pt-BR/Machado de Assis/Memorias Posthumas de Braz Cubas.md`.
+- Clasificación: idioma base `pt`; el locale de origen `pt-BR` no acredita cobertura del tag regional `pt-BR` del proyecto.
+- Procedencia: obra de autor humano; obra y edición PD en Brasil; transcripción Markdown CC0 1.0; sin traducción.
+- Calidad conocida: la nota upstream describe ajustes estructurales de encabezados de capítulo y retirada de dos números de página; no es gold, no tiene revisión nativa acreditada y no debe tratarse como texto corregido independientemente.
+- Uso autorizado: prueba técnica privada de adquisición y observación; nada de entrenamiento, producto, runtime, gold, publicación, redistribución o admisión al corpus original del proyecto.
+- Archivos actualizados en este lote: catálogo `data/human-test-corpus/verified-github-source-catalog.json`, pruebas `tests/acquire-human-pd-cc0-github-test-corpus.test.mjs`, workflow `.github/workflows/area2-data163-human-pd-cc0.yml`, ficha `docs/DATA_171_PT_MACHADO_ASSIS_PRIVATE_PD_CC0_SAMPLE.md` y este estado.
+- Validación: el push activa el workflow de DATA-163 para ejecutar los cinco recorridos aislados, las pruebas del auditor y las guardas. **Resultado CI pendiente** al redactar esta entrada; se registrará en una actualización posterior y no se atribuye todavía ningún éxito.
+- Límites: las cifras 30/30 sintéticas y 97/97 tags del inventario original no cambian; la cobertura humana privada candidata pasa a 5/30 idiomas base solo cuando la adquisición automatizada confirme el recibo. No se elevan `G-DATA-30`, `G-EXTRACT-30` ni se desbloquea COMPRENSIÓN-30.
+
+Referencias de revisión:
+- Biblioteca Brasiliana USP — catálogo del ejemplar de 1881: https://digital.bbm.usp.br/handle/bbm/4826
+- Academia Brasileira de Letras — biografía y fecha de fallecimiento: https://www.academia.org.br/academicos/machado-de-assis/biografia
+- Lei 9.610/1998, art. 41: https://www.planalto.gov.br/ccivil_03/leis/l9610.htm
+- Project Gutenberg, registro de la obra: https://www.gutenberg.org/ebooks/54829
+- Licencia de la transcripción Markdown: https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md
+
 ## DATA-107 — 30 notas originales base adquiridas en main (3 de diciembre de 2026)
 
 DATA-107 está integrado en main. Añade 30 notas originales asistidas por IA sobre infraestructura hídrica, una por cada idioma base, tres párrafos por escrito. CI de la PR #100 confirmó 30/30 completos por `acquireSourceText`, 0 parciales, 0 discrepancias de escritura/dirección, 30 documentos/IDs fuente/textos únicos y deduplicación exacta frente a 2.959 documentos anteriores. Métricas del lote: 19.834 puntos de código, 18.906 grafemas, 6.661 unidades y 656 grafemas no resueltos (zh 163, ja 172, th 321). Son escritos sintéticos originales asistidos por IA; no son humanos certificados ni gold y no cubren las 67 variantes regionales. DATA-30 principal y gates permanecen intactos.

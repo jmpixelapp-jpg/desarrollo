@@ -236,6 +236,78 @@
       "sourceQuality": "historical-edition-transcription-with-editorial-preface-and-notes",
       "sourceQualityNote": "The upstream source note explicitly identifies the 1829 Beuchot edition and its editorial preface/notes. The work and the editor's contribution are rights-reviewed separately. This private test does not establish independent proofreading or native linguistic review.",
       "targetCoverageNote": "Count only as French base tag fr. The source locale fr-FR does not confer review or coverage of the project-specific fr-FR regional tag."
+    },
+    {
+      "sampleId": "pt-memorias-posthumas-1881-pd-cc0",
+      "documentId": "DATA163-PT-MACHADO-MEMORIAS-1881",
+      "sourceWorkId": "MACHADO-ASSIS-MEMORIAS-POSTHUMAS-1881",
+      "provider": "tideswellgroup/multilingual-classics-markdown (pinned commit)",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "sourcePath": "books/pt-BR/Machado de Assis/Memorias Posthumas de Braz Cubas.md",
+      "baseLanguage": "pt",
+      "languageTag": "pt",
+      "originalLanguageTag": "pt",
+      "sourceLocale": "pt-BR",
+      "family": "literary-corpus",
+      "title": "Memorias Posthumas de Braz Cubas",
+      "author": "Machado de Assis",
+      "publicationYear": 1881,
+      "sourceEditionYear": 1881,
+      "authorDeathYear": 1908,
+      "additionalHumanContributors": [],
+      "manifestBook": {
+        "path": "books/pt-BR/Machado de Assis/Memorias Posthumas de Braz Cubas.md",
+        "locale": "pt-BR",
+        "title": "Memorias Posthumas de Braz Cubas",
+        "author": "Machado de Assis",
+        "language": "pt-BR",
+        "year": "1881",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/54829/pg54829.txt",
+        "source_note": "Correction 2026-07-25: the 158 chapter lines (CAPITULO I through CLX as printed), left as plain text at conversion, promoted to headings; text otherwise unchanged."
+      },
+      "sourceNoteIncludes": [
+        "Correction 2026-07-25: the 158 chapter lines (CAPITULO I through CLX as printed), left as plain text at conversion, promoted to headings"
+      ],
+      "expectedFrontmatter": {
+        "title": "Memorias Posthumas de Braz Cubas",
+        "author": "Machado de Assis",
+        "language": "pt-BR",
+        "year": "1881",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/54829/pg54829.txt",
+        "license": "Public domain in the United States"
+      },
+      "sourceWorkUrl": "https://www.gutenberg.org/ebooks/54829",
+      "sourceEditionEvidenceUrl": "https://digital.bbm.usp.br/handle/bbm/4826",
+      "bibliographicEvidenceUrl": "https://digital.bbm.usp.br/handle/bbm/4826",
+      "authorshipEvidenceUrl": "https://www.academia.org.br/academicos/machado-de-assis/biografia",
+      "workEvidenceUrl": "https://digital.bbm.usp.br/handle/bbm/4826",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsReviewReference": "DATA171-PT-MACHADO-ASSIS-1881-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T23:00:11.638Z",
+      "rightsLegalBasis": "Brazil Lei 9.610/1998 art. 41: 70 years counted from 1 January after the author's death. The Academia Brasileira de Letras records Machado de Assis as having died on 29 September 1908; the patrimonial term therefore ended on 31 December 1978 and the work entered the public domain on 1 January 1979 in Brazil. Biblioteca Brasiliana USP catalogues the 1881 Rio de Janeiro Typographia Nacional edition in Portuguese as public domain. The upstream repository's CC0 1.0 dedication covers its own Markdown rendition and contribution, not rights it does not hold. This is a documented project screening for private testing, not a legal opinion.",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "sourceQuality": "historical-edition-transcription-with-structural-heading-corrections",
+      "sourceQualityNote": "The upstream source note reports chapter heading promotion and removal of two stray page-number lines during Markdown conversion, while stating that the text was otherwise unchanged. Treat the sample as a historical-text acquisition and structural-processing test, not a proofread gold text or native-reviewed evaluation sample.",
+      "targetCoverageNote": "Count only as Portuguese base tag pt. The source locale pt-BR does not confer independent review, dialectal validation or coverage of the project's separate pt-BR regional tag."
     }
   ]
 }

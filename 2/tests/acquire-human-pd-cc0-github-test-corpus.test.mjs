@@ -34,6 +34,10 @@ const SAMPLE_BODIES = {
     "Les habitants se réunirent près du jardin et parlèrent du travail, de la pluie et des saisons. " +
     "Chacun décrivit les chemins, les maisons et les changements observés dans la communauté. "
   ).repeat(180)
+  "pt-memorias-posthumas-1881-pd-cc0": (
+    "A comunidade reuniu os seus registos e descreveu com atenção as mudanças observadas ao longo do caminho. " +
+    "Cada pessoa apresentou os factos, distinguiu as dúvidas das certezas e propôs uma forma responsável de continuar o trabalho. "
+  ).repeat(180),
 };
 
 const SAMPLES = new Map(CATALOG.sources.map(record => {
@@ -110,7 +114,8 @@ test("DATA-163 GitHub adapter parses only frontmatter and preserves original-lan
 for (const sampleId of [
   "es-tomochic-1911-pd-cc0",
   "en-leaves-grass-1855-pd-cc0",
-  "fr-candide-beuchot-1829-pd-cc0"
+  "fr-candide-beuchot-1829-pd-cc0",
+  "pt-memorias-posthumas-1881-pd-cc0"
 ]) {
   test("DATA-163 acquires pinned " + sampleId + " into private staging and emits aggregates only", async t => {
     const requests = installFetchFixture(t);

@@ -2161,3 +2161,16 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - La CI de Área 3 sobre `9e8f440246fb44f76753a11809e4d77d74c34f14`, workflow #47446746139, falló en `npm run typecheck` con TS2339: `DialogueAttributionCandidate` no expone `evidence` en líneas 510–511 del nuevo módulo. No se atribuye este fallo a la síntesis de conocimiento/memoria, cuyo commit de prueba previo pasó type-check, build y 2.667 tests.
 - Integración Área 2→3 #47446746084 y transversal #47446746079 fueron canceladas por pushes posteriores; no declarar aprobaciones.
 - **Acción pendiente:** corregir/validar el nuevo módulo de morfosintaxis y ejecutar nuevamente CI sobre el HEAD final; después repetir integraciones canceladas.
+
+
+
+### COMPRENSIÓN-30 — integración de cadenas de referencia indirecta (2026-12-04)
+
+- Se amplió narrative-event-interpretation-synthesis.ts con entrada opcional referenceChainContext de tipo NarrativeReferenceChainContextReport.
+- Cada claim enlazado se proyecta únicamente si la evidencia del endpoint que coincide con el contexto referencial tiene proyecto, documento y revisión iguales a los del acontecimiento y su span completo queda dentro del span del acontecimiento. La evidencia del endpoint relacionado se conserva para auditoría, pero no crea otro enlace por proximidad.
+- El expediente conserva finding, entidad candidata, claim/annotation, relationKind, estado upstream, endpoint coincidente, estado de continuidad, endpoint relacionado, evidencia de ambos extremos, relación documental y estado not-confirmed.
+- Las anotaciones ambiguas producen indirect-reference-annotation-ambiguous; los conflictos de identidad producen indirect-reference-identity-conflict. No se infiere correferencia, identidad, causalidad ni veracidad.
+- Se añadieron pruebas sintéticas para asociación exacta, exclusión de otro acontecimiento, ambigüedad, conflicto de identidad y proyecto distinto.
+- **Validación observada:** workflow Área 3 #47448088383 SUCCESS en commit 626cd99c52e1729d4da37848c932bd8bd978e8d0; type-check y build correctos; suite 2.679 PASS, 0 FAIL. Los dos tests nuevos terminaron PASS.
+- **Correcciones durante CI:** se corrigió el cierre de tipo de la lista Readonly en el expediente; un error inicial de type-check quedó resuelto. La corrección del narrowing de metadatos de revisión en multilingual-pragmatic-figurative-candidate-analysis.ts fue incorporada en commit concurrente 626cd99... y quedó cubierta por la CI exitosa.
+- **Restricción de fase:** conforme a 3/docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md, Fase 1 precede a Fases 2 y 3. 1/data/own-language-packs/README.md registra 0/30 paquetes READY_OFFLINE, 60/1.358 pares familia-variante íntegros y cero aprobados. El inventario de Carpeta 2 registra 3.076 escritos originales asistidos por IA, no humanos ni gold. Por tanto, este avance es una mejora de componente aislada; no se seguirá ampliando la ejecución de Fase 3 ni se declarará interpretación 30/30 hasta cerrar las puertas previas.

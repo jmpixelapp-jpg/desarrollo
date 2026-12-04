@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * Authenticated Mozilla Data Collective downloader + private Common Voice 27.0
@@ -586,6 +587,7 @@ async function main() {
     process.stdout.write(usageText() + "\n");
     return;
   }
+  assertExternalCorpusOperationDisabled("download-and-import-common-voice");
   const result = await downloadAndImportCommonVoice(options);
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
   if (!["dry-run", "acquired", "partial"].includes(result.status)) process.exitCode = 1;

@@ -10,6 +10,11 @@ import type { NarrativeStorylineContextReport } from "./narrative-storyline-cont
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
 import type { MultilingualAnnotationChannel } from "./multilingual-document-interpretation-ledger.js";
 import { buildNarrativeCrossDocumentCausalLinks, type NarrativeCrossDocumentCausalLinkInput, type NarrativeCrossDocumentCausalLinksReport } from "./narrative-cross-document-causal-links.js";
+import {
+  buildNarrativeProjectCharacterKnowledgeContext,
+  type NarrativeProjectCharacterKnowledgeOptions,
+  type NarrativeProjectCharacterKnowledgeContextReport
+} from "./narrative-project-character-knowledge-context.js";
 
 export const MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_PROJECT_DOCUMENTS = 1_000;
@@ -38,6 +43,7 @@ export interface MultilingualProjectUnderstandingReport {
   readonly eventChainAudit: NarrativeEventChainAuditReport;
   readonly crossDocumentEventTrace?: NarrativeCrossDocumentEventTraceReport;
   readonly crossDocumentCausalLinks: NarrativeCrossDocumentCausalLinksReport;
+  readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeContextReport;
   readonly languageCounts: Readonly<Partial<Record<SupportedLanguage, number>>>;
   readonly counts: Readonly<{
     documents: number;
@@ -78,6 +84,15 @@ export interface MultilingualProjectUnderstandingReport {
     crossDocumentCausalLinksSupported: number;
     crossDocumentCausalLinksAmbiguous: number;
     crossDocumentCausalCorrelations: number;
+    characterKnowledgeTracks: number;
+    characterMemoryTracks: number;
+    characterKnowledgeEntries: number;
+    characterMemoryEntries: number;
+    knowledgeTransfers: number;
+    knowledgeTransfersWithPriorSource: number;
+    unresolvedKnowledgeTransferSources: number;
+    epistemicDivergences: number;
+    epistemicTrajectories: number;
     crossDocumentRelationTraces: number;
     crossDocumentRelationTracesWithEventContext: number;
     crossDocumentCycleTraces: number;
@@ -103,6 +118,7 @@ export function understandMultilingualProject(input: {
   readonly referenceRelationComparison?: NarrativeReferenceRelationComparisonReport;
   readonly referenceChainCycleAudit?: NarrativeReferenceChainCycleAuditReport;
   readonly crossDocumentCausalLinks?: readonly NarrativeCrossDocumentCausalLinkInput[];
+  readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeOptions;
 }): MultilingualProjectUnderstandingReport {
   if (!input || typeof input !== "object") throw new TypeError("Se requiere un proyecto y sus documentos.");
   canonicalId(input.projectId, "projectId");
@@ -185,6 +201,13 @@ export function understandMultilingualProject(input: {
     events: workContext.events,
     ...(input.crossDocumentCausalLinks !== undefined ? { links: input.crossDocumentCausalLinks } : {})
   });
+  const characterKnowledgeContext = input.characterKnowledgeContext
+    ? buildNarrativeProjectCharacterKnowledgeContext({
+        work: workContext,
+        snapshots: input.documents.map(item => item.snapshot),
+        options: input.characterKnowledgeContext
+      })
+    : undefined;
   // Adapt the validated project work context to the storyline contract consumed
   // by the existing event-chain audit. The work builder has already verified
   // all evidence against exact source snapshots and rejected cross-document edges.
@@ -284,6 +307,15 @@ export function understandMultilingualProject(input: {
       crossDocumentCausalLinksSupported: crossDocumentCausalLinks.counts.supported,
       crossDocumentCausalLinksAmbiguous: crossDocumentCausalLinks.counts.ambiguous,
       crossDocumentCausalCorrelations: crossDocumentCausalLinks.counts.correlations,
+      characterKnowledgeTracks: characterKnowledgeContext?.counts.knowledgeTracks ?? 0,
+      characterMemoryTracks: characterKnowledgeContext?.counts.memoryTracks ?? 0,
+      characterKnowledgeEntries: characterKnowledgeContext?.counts.knowledgeEntries ?? 0,
+      characterMemoryEntries: characterKnowledgeContext?.counts.memoryEntries ?? 0,
+      knowledgeTransfers: characterKnowledgeContext?.counts.transmissions ?? 0,
+      knowledgeTransfersWithPriorSource: characterKnowledgeContext?.counts.priorSourceAcquisitions ?? 0,
+      unresolvedKnowledgeTransferSources: characterKnowledgeContext?.counts.unresolvedTransmissionSources ?? 0,
+      epistemicDivergences: characterKnowledgeContext?.counts.epistemicDivergences ?? 0,
+      epistemicTrajectories: characterKnowledgeContext?.counts.epistemicTrajectories ?? 0,
       crossDocumentRelationTraces: crossDocumentEventTrace?.counts.relationTraces ?? 0,
       crossDocumentRelationTracesWithEventContext: crossDocumentEventTrace?.counts.relationTracesWithEventContext ?? 0,
       crossDocumentCycleTraces: crossDocumentEventTrace?.counts.cycleTraces ?? 0,
@@ -303,6 +335,7 @@ export function understandMultilingualProject(input: {
       "eventChainAudit orienta solo after/before explícitos, mantiene causalidad separada de correlación y describe topología de aristas, no confirma una trama ni una cronología humana.",
       ...(crossDocumentEventTrace ? ["crossDocumentEventTrace enlaza variaciones de anotación y ciclos estructurales con los eventos asociados a los mismos IDs upstream; no confirma identidad, contradicción ni causalidad."] : []),
       ...crossDocumentCausalLinks.limitations,
+      ...(characterKnowledgeContext ? characterKnowledgeContext.limitations : []),
       "La ejecución sobre 30 códigos y fixtures sintéticos no acredita precisión lingüística ni comprensión humana validada."
     ])
   });

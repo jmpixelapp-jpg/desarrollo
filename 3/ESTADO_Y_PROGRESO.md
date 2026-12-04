@@ -1603,3 +1603,11 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Se cachean también los conjuntos de IDs por entidad, evitando reconstruirlos para comparaciones repetidas.
 - Se añadieron regresiones para preservar el orden original de evidencias y repetir 100 comparaciones sin cambiar los IDs compartidos.
 - **Validación:** commits publicados; CI de esta tanda pendiente. No se altera el significado de las anotaciones ni se infiere causalidad o identidad.
+
+
+### Integridad Unicode en revisión de identidad interdocumental
+
+- El validador de evidencia de identidad ahora rechaza offsets UTF-16 que separen los dos code units de un carácter suplementario.
+- La validación conserva el cotejo exacto con snapshot, documento, proyecto y revisión.
+- Se añadieron regresiones para cortes en el inicio y el final del fragmento (emoji fuera del BMP).
+- **Validación:** implementación y prueba publicadas; CI pendiente. No se normaliza ni modifica el texto fuente.

@@ -5,7 +5,7 @@ import type {NarrativeIdentityContinuityReport} from "./narrative-identity-conti
 export const NARRATIVE_EPISTEMIC_TRAJECTORY_VERSION="0.2.0" as const;
 export type EpistemicTrajectoryStatus="annotation-states-remain-different"|"annotation-states-converge"|"annotation-states-diverge"|"insufficient-comparable-history"|"ambiguous-or-tied-history"|"identity-conflict";
 export interface EpistemicTrajectoryCheckpoint {
- readonly documentOrder:number;readonly leftEntryId:string;readonly rightEntryId:string;
+ readonly documentOrder:number;readonly chronologyOrder:number;readonly leftChronologyOrder:number;readonly rightChronologyOrder:number;readonly leftEntryId:string;readonly rightEntryId:string;
  readonly leftEventKind:string;readonly rightEventKind:string;
  readonly leftEpistemicKind:string;readonly rightEpistemicKind:string;
  readonly leftSourceStatus:"supported"|"ambiguous";readonly rightSourceStatus:"supported"|"ambiguous";
@@ -65,7 +65,7 @@ export function auditNarrativeEpistemicTrajectories(input:{
     const tied=previousLeft.sequenceStatus==="order-tie"||previousRight.sequenceStatus==="order-tie";
     const ambiguous=previousLeft.sourceStatus==="ambiguous"||previousRight.sourceStatus==="ambiguous";
     const comparable=!tied&&!ambiguous&&lg.status!=="identity-conflict"&&rg.status!=="identity-conflict";
-    checkpoints.push(Object.freeze({documentOrder,leftEntryId:previousLeft.entryId,rightEntryId:previousRight.entryId,
+    checkpoints.push(Object.freeze({documentOrder,chronologyOrder,leftChronologyOrder:previousLeft.chronologyOrder,rightChronologyOrder:previousRight.chronologyOrder,leftEntryId:previousLeft.entryId,rightEntryId:previousRight.entryId,
      leftEventKind:previousLeft.eventKind,rightEventKind:previousRight.eventKind,leftEpistemicKind:previousLeft.epistemicOrOriginKind,
      rightEpistemicKind:previousRight.epistemicOrOriginKind,leftSourceStatus:previousLeft.sourceStatus,rightSourceStatus:previousRight.sourceStatus,
      leftEvidence:Object.freeze({...previousLeft.evidence}),rightEvidence:Object.freeze({...previousRight.evidence}),

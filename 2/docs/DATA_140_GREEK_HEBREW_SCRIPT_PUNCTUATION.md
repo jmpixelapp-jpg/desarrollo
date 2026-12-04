@@ -40,3 +40,8 @@ La suite y los workflows de CI deben terminar sobre el HEAD de esta rama antes d
 - Los candidatos siguen siendo unidades ortográficas, no palabras gold ni anotaciones lingüísticas revisadas.
 - No cambia el corpus, las fuentes externas, el léxico provisional ni el contenido de otras áreas.
 - No modifica PROFILE-30, G-DATA-30 ni G-EXTRACT-30; no demuestra validación integral de `el` o `he` ni desbloquea COMPRENSIÓN-30.
+
+
+## Estado de integración CI
+
+La rama incorpora el snapshot de `main` actualizado antes de cerrar las regresiones. La ejecución anterior sobre el commit preintegración se detuvo en el typecheck de Área 3 por dos implementaciones duplicadas en `3/src/literary-handler-context.ts`; no alcanzó a validar esta corrección en el nuevo snapshot. Esa incidencia pertenecía a otro frente y se documenta solo para distinguir resultados de CI. La validación de DATA-140 requiere workflows que terminen correctamente sobre el HEAD actual de esta rama.

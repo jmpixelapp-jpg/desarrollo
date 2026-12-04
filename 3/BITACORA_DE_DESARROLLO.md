@@ -1902,3 +1902,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Pruebas sintéticas originales:** alineación posterior compatible, adquisición previa, línea temporal distinta, fuente distinta, adquisición ausente, candidatos múltiples y evidencia de revisión incorrecta.
 - **Límites:** una coincidencia temporal no demuestra causalidad, comprensión, aceptación ni recuerdo. No se infiere transmisión desde preguntas, secretos, negaciones, correcciones ni proximidad textual.
 - **Validación:** pendiente de CI para esta fase.
+
+
+## 2026-12-04 — auditoría de relecturas retrospectivas
+
+- **Brecha:** el contexto de obra ya reunía acontecimientos, causalidad, personajes, diálogo y conocimiento, pero no disponía de una estructura específica para enlazar una interpretación posterior con la lectura anterior del mismo acontecimiento.
+- **Implementación:** nuevo `src/narrative-retrospective-reframing-audit.ts`. Cada anotación enlaza un `targetEventId` con un `priorInterpretationId` y clasifica la relación declarada como relectura, corrección, aclaración, contradicción o confirmación.
+- **Integración:** nueva opción `interpretationRevisions` en `understandMultilingualProject`; informe `retrospectiveReframing` y contadores de revisiones, enlaces y contradicciones para revisión. Exportación pública desde `src/index.ts`.
+- **Pruebas sintéticas originales:** relectura entre capítulos, contradicción pendiente de revisión, extremo ambiguo, acontecimiento no encontrado, orden declarado inválido y evidencia con revisión incorrecta.
+- **Límites:** no se infiere equivalencia semántica, contradicción factual, verdad de una lectura, causalidad ni identidad. La revisión no modifica el acontecimiento de origen; conserva la evidencia de cada documento.
+- **Validación:** CI pendiente para el commit de esta fase.

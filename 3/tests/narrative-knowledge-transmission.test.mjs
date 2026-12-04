@@ -19,3 +19,19 @@ test("exige binding explícito del emisor",()=>{assert.equal(run([transfer],{sou
 test("rechaza evidencia alterada",()=>{assert.throws(()=>run([{...sourceEvent,evidence:{...sourceEvent.evidence,excerpt:"inventado"}},transfer]),/snapshot/u);});
 
 test("no establece precedencia cuando emisor y transferencia tienen el mismo orden",()=>{const tied={...sourceEvent,eventId:"tied",characterId:"luis",chronologyOrder:2,evidence:evidence(b,"Ana recibe la clave.")};assert.equal(run([tied,transfer]).findings[0].status,"source-and-transfer-order-tied");});
+
+test("una adquisición ambigua más reciente impide confirmar una adquisición anterior",()=>{
+ const uncertain={...sourceEvent,eventId:"luis-latest-uncertain",chronologyOrder:2,status:"ambiguous"};
+ const report=run([sourceEvent,uncertain,transfer]);
+ assert.equal(report.findings[0].status,"ambiguous-source-acquisition");
+ assert.equal(report.findings[0].sourceAcquisitionEventId,"luis-latest-uncertain");
+ assert.equal(report.counts.priorAcquisitions,0);
+ assert.equal(report.counts.ambiguous,1);
+});
+test("una adquisición confirmada posterior resuelve una observación ambigua anterior",()=>{
+ const uncertain={...sourceEvent,eventId:"luis-uncertain",chronologyOrder:2,status:"ambiguous"};
+ const confirmed={...sourceEvent,eventId:"luis-confirmed-later",chronologyOrder:3,status:"supported"};
+ const report=run([uncertain,confirmed,transfer]);
+ assert.equal(report.findings[0].status,"source-prior-acquisition-observed");
+ assert.equal(report.findings[0].sourceAcquisitionEventId,"luis-confirmed-later");
+});

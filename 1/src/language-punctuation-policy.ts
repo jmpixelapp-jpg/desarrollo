@@ -7,7 +7,7 @@ import { foldUnicodeCase } from "./unicode-case-fold.js";
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 
-export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.5" as const;
+export const LANGUAGE_PUNCTUATION_POLICY_VERSION = "0.2.6" as const;
 export const MAX_LANGUAGE_PUNCTUATION_TEXT_UNITS = 1024 * 1024;
 export const MAX_LANGUAGE_PUNCTUATION_SIGNALS = 50_000;
 
@@ -63,8 +63,8 @@ export interface LanguagePunctuationAnalysisComplete {
     readonly isVariant: boolean;
   };
   readonly policyStatus: "candidate-project-rules";
-  readonly localePolicyScope: "base-language-native" | "base-language-inherited";
-  readonly regionalVariantRulesApplied: false;
+  readonly localePolicyScope: "base-language-native" | "base-language-inherited" | "variant-specific-candidate";
+  readonly regionalVariantRulesApplied: boolean;
   readonly signals: readonly LanguagePunctuationSignal[];
   readonly counts: Readonly<Record<LanguagePunctuationSignalKind, number>>;
   readonly limitations: readonly string[];
@@ -83,6 +83,8 @@ export type LanguagePunctuationAnalysisResult =
 
 export interface LanguagePunctuationPolicy {
   readonly baseLanguage: string;
+  /** Exact catalogued BCP 47 variant; absent on a base-language policy. */
+  readonly variantTag?: string;
   readonly sentenceTerminators: readonly string[];
   readonly questionMarks: readonly string[];
   readonly exclamationMarks: readonly string[];
@@ -153,6 +155,7 @@ function policy(
 ): LanguagePunctuationPolicy {
   return Object.freeze({
     baseLanguage,
+    ...(extra.variantTag === undefined ? {} : { variantTag: extra.variantTag }),
     sentenceTerminators: Object.freeze([...(extra.sentenceTerminators ?? COMMON_END)]),
     questionMarks: Object.freeze([...(extra.questionMarks ?? COMMON_QUESTION)]),
     exclamationMarks: Object.freeze([...(extra.exclamationMarks ?? COMMON_EXCLAMATION)]),
@@ -276,6 +279,33 @@ export const LANGUAGE_PUNCTUATION_POLICIES: readonly LanguagePunctuationPolicy[]
 ]);
 
 const POLICY_BY_BASE = new Map(LANGUAGE_PUNCTUATION_POLICIES.map((item) => [item.baseLanguage, item]));
+
+/**
+ * Independently authored candidate overrides for a small set of catalogued
+ * regional locales. The values were checked against Unicode CLDR 48 number
+ * symbol tables as reference; the project stores no CLDR dataset or code.
+ * These are still candidates and require native/regional review before use as
+ * normative localization rules.
+ */
+export const LANGUAGE_PUNCTUATION_VARIANT_POLICIES: readonly LanguagePunctuationPolicy[] = Object.freeze([
+  policy("de", { variantTag: "de-CH", decimalSeparators: ["."], groupingSeparators: ["'"] }),
+  policy("de", { variantTag: "de-AT", decimalSeparators: [","], groupingSeparators: ["\\u00a0"] }),
+  policy("es", { variantTag: "es-419", decimalSeparators: ["."], groupingSeparators: [","] }),
+  policy("fr", { variantTag: "fr-CA", decimalSeparators: [","], groupingSeparators: ["\\u00a0"] }),
+  policy("it", { variantTag: "it-CH", decimalSeparators: ["."], groupingSeparators: ["'"] }),
+  policy("pt", { variantTag: "pt-PT", decimalSeparators: [","], groupingSeparators: ["\\u00a0"] })
+]);
+
+const POLICY_BY_VARIANT = new Map<string, LanguagePunctuationPolicy>();
+for (const item of LANGUAGE_PUNCTUATION_VARIANT_POLICIES) {
+  const tag = item.variantTag;
+  const resolution = resolveLanguageTag(tag);
+  if (!tag || POLICY_BY_VARIANT.has(tag) || resolution.status !== "catalogued" ||
+      !resolution.isVariant || resolution.baseLanguage !== item.baseLanguage) {
+    throw new Error("La política de puntuación contiene un locale regional duplicado o fuera del catálogo.");
+  }
+  POLICY_BY_VARIANT.set(resolution.canonicalTag, item);
+}
 const PUNCTUATION = /\p{Punctuation}/u;
 const ABBREVIATION_PUNCTUATION_BY_BASE = new Map<string, ReadonlySet<string>>(
   Object.entries(ABBREVIATIONS_BY_BASE).map(([baseLanguage, abbreviations]) => {
@@ -296,7 +326,8 @@ const LIMITATIONS = Object.freeze([
   "Los separadores numéricos se clasifican como candidatos por locale y contexto de dígitos; no se analiza el valor ni su semántica.",
   "No se reescribe, normaliza, inserta ni elimina ningún signo del texto original.",
   "La política no cubre toda la puntuación histórica, tipográfica, literaria ni especializada de cada lengua.",
-  "La equivalencia canónica de abreviaturas usa una búsqueda acotada a 64 unidades UTF-16 y solo se activa ante marcas combinantes; no implica cobertura exhaustiva de abreviaturas."
+  "La equivalencia canónica de abreviaturas usa una búsqueda acotada a 64 unidades UTF-16 y solo se activa ante marcas combinantes; no implica cobertura exhaustiva de abreviaturas.",
+  "Seis variantes regionales tienen candidatos propios para separadores numéricos; no se han validado por hablantes nativos ni cubren las 97 variantes."
 ]);
 const KINDS: readonly LanguagePunctuationSignalKind[] = Object.freeze([
   "sentence-terminal", "question-mark", "exclamation-mark", "opening-delimiter",
@@ -535,7 +566,8 @@ function analyzeLanguagePunctuationUnchecked(input: unknown): LanguagePunctuatio
   if (malformed !== null) return fail("ill-formed-utf16", "El texto contiene una unidad sustituta aislada.", startUtf16 + malformed);
   const resolution = resolveLanguageTag(languageTag);
   if (resolution.status !== "catalogued") return fail("unsupported-language-tag", "El locale no pertenece al catálogo del proyecto.");
-  const selected = POLICY_BY_BASE.get(resolution.baseLanguage);
+  const variantSpecific = resolution.isVariant ? POLICY_BY_VARIANT.get(resolution.canonicalTag) : undefined;
+  const selected = variantSpecific ?? POLICY_BY_BASE.get(resolution.baseLanguage);
   if (!selected) return fail("missing-language-policy", "No existe política de puntuación para el idioma base.");
 
   const counts = Object.fromEntries(KINDS.map((kind) => [kind, 0])) as Record<LanguagePunctuationSignalKind, number>;
@@ -588,8 +620,8 @@ function analyzeLanguagePunctuationUnchecked(input: unknown): LanguagePunctuatio
       isVariant: resolution.isVariant
     }),
     policyStatus: "candidate-project-rules",
-    localePolicyScope: resolution.isVariant ? "base-language-inherited" : "base-language-native",
-    regionalVariantRulesApplied: false,
+    localePolicyScope: variantSpecific ? "variant-specific-candidate" : resolution.isVariant ? "base-language-inherited" : "base-language-native",
+    regionalVariantRulesApplied: variantSpecific !== undefined,
     signals: Object.freeze(signals),
     counts: Object.freeze(counts),
     limitations: LIMITATIONS

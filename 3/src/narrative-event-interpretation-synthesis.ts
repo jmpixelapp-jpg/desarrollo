@@ -122,9 +122,21 @@ export function synthesizeNarrativeEventInterpretation(input: {
         ...(matchesQuestion?[{answerUtteranceId:finding.answerUtteranceId,questionUtteranceId:finding.questionUtteranceId,status:finding.status,roleInExchange:"question" as const,relatedDocumentId:finding.answerDocumentId,explanation:finding.explanation}]:[])
       ];
     });
-    const revisions=(input.retrospectiveReframing?.findings??[]).filter(finding=>finding.targetEventId===event.eventId);\n    const knowledgeObservations=(input.characterKnowledgeContext?.evolution.tracks??[]).flatMap(track=>track.entries)\n      .filter(entry=>entry.evidence.documentId===event.evidence.documentId&&entry.evidence.revision===event.evidence.revision&&\n        event.evidence.start<=entry.evidence.start&&event.evidence.end>=entry.evidence.end)\n      .map(entry=>Object.freeze({entryId:entry.entryId,domain:entry.domain,continuityGroupId:entry.continuityGroupId,\n        sourceCharacterId:entry.sourceCharacterId,itemId:entry.itemId,timelineId:entry.timelineId,\n        documentOrder:entry.documentOrder,chronologyOrder:entry.chronologyOrder,eventKind:entry.eventKind,\n        epistemicOrOriginKind:entry.epistemicOrOriginKind,sourceStatus:entry.sourceStatus,sequenceStatus:entry.sequenceStatus,\n        ...(entry.sourceEventId!==undefined?{sourceEventId:entry.sourceEventId}:{}),\n        ...(entry.sourceRelation!==undefined?{sourceRelation:entry.sourceRelation}:{})}))\n      .sort((a,b)=>a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId));
+    const revisions=(input.retrospectiveReframing?.findings??[]).filter(finding=>finding.targetEventId===event.eventId);
+    const knowledgeObservations=(input.characterKnowledgeContext?.evolution.tracks??[]).flatMap(track=>track.entries)
+      .filter(entry=>entry.evidence.documentId===event.evidence.documentId&&entry.evidence.revision===event.evidence.revision&&
+        event.evidence.start<=entry.evidence.start&&event.evidence.end>=entry.evidence.end)
+      .map(entry=>Object.freeze({entryId:entry.entryId,domain:entry.domain,continuityGroupId:entry.continuityGroupId,
+        sourceCharacterId:entry.sourceCharacterId,itemId:entry.itemId,timelineId:entry.timelineId,
+        documentOrder:entry.documentOrder,chronologyOrder:entry.chronologyOrder,eventKind:entry.eventKind,
+        epistemicOrOriginKind:entry.epistemicOrOriginKind,sourceStatus:entry.sourceStatus,sequenceStatus:entry.sequenceStatus,
+        ...(entry.sourceEventId!==undefined?{sourceEventId:entry.sourceEventId}:{}),
+        ...(entry.sourceRelation!==undefined?{sourceRelation:entry.sourceRelation}:{})}))
+      .sort((a,b)=>a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId));
     const signals:string[]=[];
-    if(event.reviewStatus==="requires-human-review") signals.push("event-source-review-required");\n    if(knowledgeObservations.some(entry=>entry.sourceStatus==="ambiguous")) signals.push("character-knowledge-observation-ambiguous");\n    if(knowledgeObservations.some(entry=>entry.sequenceStatus==="order-tie")) signals.push("character-knowledge-observation-order-tie");
+    if(event.reviewStatus==="requires-human-review") signals.push("event-source-review-required");
+    if(knowledgeObservations.some(entry=>entry.sourceStatus==="ambiguous")) signals.push("character-knowledge-observation-ambiguous");
+    if(knowledgeObservations.some(entry=>entry.sequenceStatus==="order-tie")) signals.push("character-knowledge-observation-order-tie");
     if(dialogue.some(match=>match.matchStatus==="ambiguous-containing-events")) signals.push("dialogue-event-location-ambiguous");
     if(dialogue.some(match=>match.matchStatus==="unmatched")) signals.push("dialogue-event-location-unmatched");
     if(exchanges.some(exchange=>exchange.status!=="linked-question-valid")) signals.push("dialogue-exchange-review-required");
@@ -139,7 +151,8 @@ export function synthesizeNarrativeEventInterpretation(input: {
       previousSourceEventId:event.previousSourceEventId,nextSourceEventId:event.nextSourceEventId,
       incomingTemporalRelations:Object.freeze(incomingTemporal.sort()),outgoingTemporalRelations:Object.freeze(outgoingTemporal.sort()),
       incomingCausalLinks:Object.freeze(incomingCausal.sort()),outgoingCausalLinks:Object.freeze(outgoingCausal.sort()),
-      characterImpacts:Object.freeze(impacts.sort()),\n      knowledgeObservations:Object.freeze(knowledgeObservations),
+      characterImpacts:Object.freeze(impacts.sort()),
+      knowledgeObservations:Object.freeze(knowledgeObservations),
       dialogueUtterances:Object.freeze(dialogue.filter(match=>match.matchStatus==="unique-containing-event").map(match=>match.utteranceId).sort()),
       dialogueExchangeFindings:Object.freeze(exchanges.map(exchange=>Object.freeze(exchange)).sort((a,b)=>a.answerUtteranceId.localeCompare(b.answerUtteranceId)||a.roleInExchange.localeCompare(b.roleInExchange))),
       dialogueTurns:Object.freeze(dialogue.map(match=>Object.freeze({
@@ -174,7 +187,9 @@ export function synthesizeNarrativeEventInterpretation(input: {
       "Los turnos ambiguos no se atribuyen a un acontecimiento único.",
       "El expediente conserva hablante, destinatario, tipo de intervención y evidencia; estos IDs son anotaciones, no identidades ni actos comunicativos verificados.",
       "Los enlaces explícitos pregunta-respuesta se proyectan a cada acontecimiento solo cuando la evidencia de ese extremo queda contenida en su span; la validez estructural no acredita pertinencia semántica de la respuesta.",
-      "Las observaciones de conocimiento y memoria se proyectan solo cuando su evidencia queda contenida en el span del acontecimiento y coincide documento/revisión; el vínculo no implica causalidad ni atribuye por sí solo un estado mental.",\n      "sourceEventId se conserva como procedencia declarada, no como vínculo causal; las observaciones ambiguas o con empate de orden activan revisión.",\n      "Los conflictos de afirmaciones y las relecturas retrospectivas permanecen sujetos a revisión humana.",
+      "Las observaciones de conocimiento y memoria se proyectan solo cuando su evidencia queda contenida en el span del acontecimiento y coincide documento/revisión; el vínculo no implica causalidad ni atribuye por sí solo un estado mental.",
+      "sourceEventId se conserva como procedencia declarada, no como vínculo causal; las observaciones ambiguas o con empate de orden activan revisión.",
+      "Los conflictos de afirmaciones y las relecturas retrospectivas permanecen sujetos a revisión humana.",
       "La síntesis no decide verdad, intención, fiabilidad narrativa ni comprensión efectiva del lector o personaje."
     ])
   });

@@ -71,6 +71,7 @@ export function auditNarrativeCrossDocumentIdentityReviews(input: {
  readonly decisions: readonly NarrativeCrossDocumentIdentityDecision[];
 }): NarrativeCrossDocumentIdentityReviewReport {
  if(!input?.work||!Array.isArray(input.snapshots)||!Array.isArray(input.decisions)) throw new TypeError("Se requieren contexto de obra, snapshots y decisiones.");
+ if(input.decisions.length>MAX_NARRATIVE_CROSS_DOCUMENT_IDENTITY_DECISIONS) throw new RangeError("La cantidad de decisiones excede el presupuesto del informe.");
  const projectId=input.work.projectId; requireId(projectId,"projectId");
  const snapshots=new Map<string,DocumentSnapshot>();
  for(const snapshot of input.snapshots){if(!snapshot||snapshot.projectId!==projectId||snapshots.has(snapshot.documentId)) throw new RangeError("Snapshots incompatibles o duplicados."); snapshots.set(snapshot.documentId,snapshot);}

@@ -32,7 +32,7 @@ permissions:
 # A live external-corpus acquisition must never overlap another live acquisition.
 # Validation runs are coalesced per ref so the newest commit replaces stale queued runs.
 concurrency:
-  group: ${{ contains(github.event.head_commit.message || '', '[live-private-external-training-data-4000]') && format('area-1-live-corpus-{0}', github.ref) || format('area-1-validation-{0}', github.ref) }}
+  group: ${{ contains(github.event.head_commit.message || '', '[live-private-external-training-data-4000]') && format('area-1-live-tatoeba-{0}', github.ref) || contains(github.event.head_commit.message || '', '[live-ud-word-segmentation]') && format('area-1-live-ud-{0}', github.ref) || format('area-1-validation-{0}', github.ref) }}
   cancel-in-progress: true
 
 jobs:

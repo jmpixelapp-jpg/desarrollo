@@ -2,7 +2,7 @@
 
 # Política vigente de derechos de autor, referencias externas y desarrollo independiente
 
-**ID:** OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04  
+**ID:** OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03  
 **Estado:** vigente; prevalece sobre toda autorización, nota, script, registro o documentación anterior que la contradiga.  
 **Instrucción del propietario:** utilizar material de terceros protegido por derechos de autor únicamente como material de referencia para desarrollar nuestro propio trabajo original e independiente.
 

@@ -10,7 +10,7 @@
 import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -198,7 +198,7 @@ export async function prepareWikisourceTrainingCorpus({
   if (!catalog || !Array.isArray(catalog.targets) || !(catalog.packages instanceof Map)) {
     throw new TypeError("Se requiere el catálogo vigente 30/97.");
   }
-  if (!isHttps("https://example.org") || typeof fetchImpl !== "function") {
+  if (typeof fetchImpl !== "function") {
     throw new TypeError("fetchImpl debe ser una función HTTPS compatible.");
   }
   if (typeof datasetVersion !== "string" || !safeId(datasetVersion)) {
@@ -232,6 +232,7 @@ export async function prepareWikisourceTrainingCorpus({
 
   const accepted = [];
   const hashesByLanguage = new Set();
+  const pageRevisionKeys = new Set();
   for (let index = 0; index < specs.length; index += 1) {
     const spec = specs[index];
     const origin = "https://" + spec.languageTag + ".wikisource.org";
@@ -245,6 +246,9 @@ export async function prepareWikisourceTrainingCorpus({
     let metadata;
     try { metadata = JSON.parse(metadataText); } catch { fail("la API devolvió metadatos JSON inválidos."); }
     const pageMeta = validatePageMetadata(metadata, spec, index + 1);
+    const pageRevisionKey = spec.languageTag + ":" + pageMeta.pageId + ":" + pageMeta.revisionId;
+    if (pageRevisionKeys.has(pageRevisionKey)) fail("la misma página/revisión aparece más de una vez en el manifiesto.");
+    pageRevisionKeys.add(pageRevisionKey);
 
     const htmlResponse = await fetchImpl(apiUrl(spec.languageTag, spec.pageTitle, "html"), {
       method: "GET",
@@ -325,20 +329,37 @@ export async function prepareWikisourceTrainingCorpus({
   const targetDirectory = resolve(rootReal, WIKISOURCE_DATASET_ID, datasetVersion);
   const targetFile = resolve(targetDirectory, "prepared-training.jsonl");
   if (!within(rootReal, targetFile)) fail("la salida intenta escapar del workspace privado.");
-  await mkdir(targetDirectory, { recursive: true, mode: 0o700 });
-  const directoryInfo = await lstat(targetDirectory);
-  if (directoryInfo.isSymbolicLink() || !directoryInfo.isDirectory()) fail("la carpeta de destino no es segura.");
+  const relativeDirectory = relative(rootReal, targetDirectory);
+  let currentDirectory = rootReal;
+  for (const segment of relativeDirectory.split(sep)) {
+    if (!segment || segment === "." || segment === "..") fail("la ruta privada contiene un segmento no seguro.");
+    currentDirectory = resolve(currentDirectory, segment);
+    let directoryInfo;
+    try { directoryInfo = await lstat(currentDirectory); }
+    catch (error) {
+      if (error?.code !== "ENOENT") throw error;
+      await mkdir(currentDirectory, { mode: 0o700 });
+      directoryInfo = await lstat(currentDirectory);
+    }
+    if (directoryInfo.isSymbolicLink() || !directoryInfo.isDirectory()) fail("la carpeta de destino contiene una ruta no segura.");
+  }
   const payload = accepted.map(record => JSON.stringify(record)).join("\n") + "\n";
   await writeFile(targetFile, payload, { encoding: "utf8", flag: "wx", mode: 0o600 });
 
   const byLanguage = {};
   for (const record of accepted) byLanguage[record.baseLanguage] = (byLanguage[record.baseLanguage] ?? 0) + 1;
+  const representedLanguages = new Set(Object.keys(byLanguage));
+  const missingBaseLanguages = [...catalog.packages.keys()].filter(language => !representedLanguages.has(language));
   return {
     status: "prepared-external-candidates-not-independent-rights-certification",
     datasetId: WIKISOURCE_DATASET_ID,
     datasetVersion,
     pagesPrepared: accepted.length,
-    languageCount: Object.keys(byLanguage).length,
+    languageCount: representedLanguages.size,
+    targetBaseLanguageCount: catalog.packages.size,
+    completeBaseLanguageCoverage: missingBaseLanguages.length === 0,
+    missingBaseLanguages,
+    regionalVariantCoverage: "not-claimed",
     byLanguage,
     licenseCounts: accepted.reduce((counts, record) => {
       counts[record.license] = (counts[record.license] ?? 0) + 1;
@@ -387,7 +408,7 @@ export async function main(argv = process.argv.slice(2)) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === new URL("file://" + resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "Error desconocido.") + "\n");
     process.exitCode = 1;

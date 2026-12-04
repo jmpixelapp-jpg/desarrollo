@@ -2144,3 +2144,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Límite interpretativo:** compartir span no demuestra que el personaje conozca, comprenda, acepte o recuerde realmente la información; la síntesis refleja únicamente anotaciones de origen. Tampoco establece causalidad del conocimiento sobre el acontecimiento.
 - **Validación:** pendiente de CI del commit de este incremento; no declarar aprobación hasta revisar TypeScript, build y suite completa.
 - **Siguiente paso:** enlazar referencias indirectas y decisiones posteriores con IDs explícitos de acontecimiento/personaje, conservando candidatos múltiples y sin inferir causalidad por proximidad.
+
+
+### Validación técnica — integración de conocimiento/memoria en expedientes (2026-12-04)
+
+- **CI Área 3:** workflow [#47446481662](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47446481662) SUCCESS. TypeScript type-check y build correctos; suite completa **2.667/2.667 PASS**, 0 fallos. Las pruebas nuevas `projects knowledge and memory observations only into exact containing event evidence` y `rejects character knowledge context from another project` terminaron PASS.
+- **Incidencias corregidas:** la primera ejecución falló por secuencias `\\n` literales introducidas en el fuente; se reemplazaron por saltos de línea reales y se completó el contrato de entrada y los contadores que faltaban. El fixture negativo de documento ajeno se corrigió después para usar `chapter-3` y no compartir el documento del segundo acontecimiento.
+- **Commits de implementación/prueba:** `ef3737d6b8a8cdf8f4773a682dec5fa7287a2e74`, `fea2b5033cfdd27e7482aba8bd619be2fb2ca587`, correcciones `d7c2fcc5642b709a8ba7244de1a901b0d638d6f5`, `aa176cfff1075139f117a442beb663fde52a644a` y `e7ce077a60ae662a7ccd1f2db8bb2c19e9519ac2`.
+- **Integración Área 2→3:** workflow [#47446481633](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47446481633) `in_progress` en la última consulta; no declarado aprobado. Workflow transversal #47446481697 cancelado, no aprobado.
+- **Alcance de la validación:** la CI confirma contratos y pruebas sintéticas; no acredita calidad interpretativa humana ni aceptación lingüística de COMPRENSIÓN-30.

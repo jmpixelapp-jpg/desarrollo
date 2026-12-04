@@ -5,6 +5,10 @@
 **Ámbito:** Motor Literario, 30 idiomas y 97 tags  
 **Norma vigente:** [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md)
 
+## Excepción específica DATA-162 — escritos externos solo para pruebas privadas
+
+La regla general de este documento sigue siendo reference-only. La excepción posterior DATA-162 autoriza descargar/preparar escritos externos de dominio público verificable o con licencia compatible exclusivamente para pruebas privadas DATA-30 y validación posterior COMPRENSIÓN-30, sujeto a revisión por obra/edición/transcripción y trazabilidad. No permite entrenamiento, perfiles, producto/runtime, distribución, corpus humano/gold o reutilización fuera de esas dos campañas. Aplicar [DATA-162](DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md) y el ID `OWNER-APPROVED-TEST-CORPUS-2026-12-03`. El resto de materiales/finalidades permanece bajo reference-only.
+
 ## 1. Decisión del propietario
 
 Se permite consultar lícitamente recursos lingüísticos externos para estudiar y desarrollar nuestro propio Motor Literario de manera original e independiente. El permiso comprende estas categorías **como referencias**, no como contenido que el proyecto pueda copiar o reutilizar:

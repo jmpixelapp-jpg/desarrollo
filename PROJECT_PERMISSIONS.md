@@ -87,3 +87,14 @@ Antes de adquirir o entrenar con datos externos:
 - **2026-12-03/04 — corrección documental:** las notas que afirmaban que el entrenamiento externo estaba globalmente prohibido quedan supersedidas por esta autorización permanente.
 
 ---
+
+## 9. Comandos operativos de la autorización
+
+Desde la raíz del repositorio, en `1/`:
+
+- Verificar el permiso y sus guardas: `npm run verify:external-corpus-authorization --prefix 1`.
+- Ejecutar adquisición/auditoría/entrenamiento privado Tatoeba: `npm run train:authorized-external-corpus --prefix 1 -- --languages=all --max-per-language=1000 --page-size=500 --delay-ms=120 --output-root=RUTA_PRIVADA`.
+- En Windows, usar `1/ENTRENAR_30_IDIOMAS.bat`.
+- En GitHub Actions, usar el workflow `RUNTIME-30 — authorized external corpus linguistic training`; el marcador de push es `[live-authorized-linguistic-training-30]`.
+
+El pipeline Tatoeba usa CC0 1.0 y CC BY 2.0 FR con atribución, a menos que se seleccione `--cc0-only`. Los informes deben registrar el estado real por idioma. Un perfil estadístico n-grama no debe describirse como LLM, comprensión semántica ni prueba de dominio lingüístico completo.

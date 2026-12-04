@@ -1,21 +1,22 @@
-## DATA-171 — adaptación multiescritura y ampliación de fuentes de prueba (4 de diciembre de 2026)
+## DATA-171 — adquisición privada multiescritura y calidad (4 de diciembre de 2026)
 
-**Rama:** `data163-multiscript-bn-pl-20261204` · **Estado:** propuesta pendiente de CI/PR; aún no integrada en `main`.
+**Rama:** `data163-multiscript-bn-pl-20261204` · **PR:** [#343](https://github.com/jmpixelapp-jpg/desarrollo/pull/343), abierta y aún no integrada en `main`.
 
-- Se corrige el adaptador GitHub DATA-163: ya no exige escritura latina para todos los idiomas. Incorpora una tabla Unicode de escritura esperada para las 30 bases. Esta validación confirma caracteres de escritura, no identifica idioma ni certifica calidad nativa.
-- Se añaden dos registros PD/CC0 para pruebas privadas: bengalí `bn-kapalkundala-1870-pd-cc0` (segunda edición 1870; autor fallecido 1894) y polaco `pl-pan-tadeusz-1834-pd-cc0` (primera edición 1834; libros I–II de XII; autor fallecido 1855). La trazabilidad y la revisión individual están en [DATA-171](docs/DATA_171_MULTISCRIPT_PD_CC0_ACQUISITION.md).
-- Se agregan fixtures sintéticos bengalí/polaco, pruebas positivas/negativas de escritura y adquisición iterada sobre el allowlist completo. Los textos externos reales no se insertan en las pruebas.
-- **Contabilidad:** DATA-170 en `main` mantiene cuatro adquisiciones realizadas (`ta`, `es`, `en`, `fr`). Los dos registros nuevos aún no han sido adquiridos por CI.
-- **Límite:** solo pruebas privadas DATA-163; sin DATA-30, entrenamiento, producto, runtime, gold ni distribución. No cambia `G-DATA-30`, `G-EXTRACT-30` ni `COMPRENSIÓN-30`.
+- El adaptador DATA-163 sustituye la condición exclusiva de escritura latina por una validación de la escritura esperada para las 30 bases. Esta condición comprueba escritura Unicode, no identifica idioma ni demuestra naturalidad.
+- El catálogo privado incorpora dos recursos revisados individualmente: bengalí, segunda edición de 1870; polaco, primera edición de 1834 (excerpto de los libros I–II). Su licencia, edición, autoría y límites están descritos en [DATA-171](docs/DATA_171_MULTISCRIPT_PD_CC0_ACQUISITION.md).
+- [Workflow DATA-163 #47438103584](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47438103584): **success, 17/17 pasos**. Build Área 2 y **26/26 tests PASS**; seis adquisiciones separadas correctas; SHA-256/evidencia de derechos verificados; resumen agregado publicado y workspaces temporales eliminados.
+- Muestras procesadas: ta 90.253 cp; es 387.660; en 169.137; fr 198.439; bn 151.920; pl 83.181. Total: **1.080.590 code points**, 198 advertencias. El auditor marca `language-fit-mixed` para ta, es y bn. Los informes individuales mantienen `coverageStatus=incomplete`; falta revisión lingüística humana.
+- Solo seis bases y seis tags representados (6/30 y 6/97). Los escritos externos permanecen fuera de DATA-30, entrenamiento, producto, runtime, gold y distribución; todos los informes fijan `data30Admission=false` y gates sin efecto.
+- Se corrigieron dos defectos encontrados en la primera ejecución: el fixture polaco ahora preserva `source_note`; los comandos del workflow usan continuaciones de shell válidas. La segunda ejecución pasó completa.
+- La CI específica DATA-163 está verde; al corte, las integraciones de Área 2→3 y transversal aún se procesaban. No se declara integración general aprobada ni se modifica `main`.
 
-### Validación y próximos pasos
+### Próximos pasos
 
-- Typecheck/build/suite de Área 2: pendientes de CI en esta rama.
-- Ejecutar `bn` y `pl` por separado en workspaces privados efímeros; verificar SHA-256, manifiesto, idioma base, conteos y auditoría.
-- Revisar `languageFit`, advertencias por capa y escrituras ajenas; conservar los estados mixtos para revisión, sin borrar caracteres.
-- Ampliar otras bases tras revisión individual de obra, edición, autoría, transcripción y jurisdicción.
+- Revisión prioritaria de las señales mixtas ta/es/bn y revisión competente del resto de las muestras.
+- Buscar recursos lícitos para las 24 bases restantes; revisión individual de obra, edición, transcripción, autoría y jurisdicción.
+- Esperar la validación de integración de la PR #343 antes de integrarla.
+- Mantener bloqueada la interpretación COMPRENSIÓN-30 hasta demostrar adquisición y calidad suficiente en los 30 idiomas.
 
----
 
 
 ## DATA-107 — 30 notas originales base adquiridas en main (3 de diciembre de 2026)

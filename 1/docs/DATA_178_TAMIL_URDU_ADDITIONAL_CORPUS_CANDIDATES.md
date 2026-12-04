@@ -1,5 +1,8 @@
 # DATA-178 — fuentes adicionales para Tamil y Urdu: metadatos y puertas de derechos
 
+> **HISTÓRICO / REFERENCIA-ONLY — NO EJECUTAR:** los candidatos Tamil/Urdu enumerados aquí son referencias bibliográficas anteriores, no una lista de fuentes autorizadas para descarga, importación, análisis, entrenamiento o integración. No intentar completar los volúmenes a partir de esos datasets bajo la política vigente. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
+
+
 **Fecha de revisión:** 2026-12-03  
 **Área:** 1 — adquisición lingüística  
 **Estado:** cuatro candidatos registrados; cero descargas, cero importaciones y cero registros añadidos.

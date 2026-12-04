@@ -430,7 +430,7 @@ interface LocalSegmentCandidate {
 }
 
 type GraphemeClass = "letter" | "number" | "whitespace" | "punctuation" | "symbol" | "other";
-const LETTER_OR_MARK = /^[\p{Letter}\p{Mark}]+$/u;
+const LETTER_OR_MARK = /^[\p{Letter}\p{Mark}]+\u200c?$/u;
 const NUMBER_ONLY = /^\p{Number}+$/u;
 const WHITESPACE_ONLY = /^\p{White_Space}+$/u;
 const PUNCTUATION_ONLY = /^\p{Punctuation}+$/u;

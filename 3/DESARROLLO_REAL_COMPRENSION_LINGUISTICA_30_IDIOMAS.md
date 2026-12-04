@@ -12,6 +12,20 @@ El trabajo de esta fase se centra explícitamente en desarrollar y validar, con 
 
 Estas cinco capacidades son el objetivo del desarrollo real. No deben sustituirse por más infraestructura general, conteo de archivos, cobertura de Unicode o simples pruebas de que un idioma aparece en un catálogo. Cada incremento debe modificar el procesamiento lingüístico efectivo, conectarlo con evidencia original y demostrar su comportamiento mediante pruebas.
 
+## Desarrollo práctico incorporado — 4 de diciembre de 2026
+
+El desarrollo está pasando de detectar señales aisladas a unir análisis de forma, sintaxis, significado contextual y uso pragmático. Se añadieron tres módulos ejecutables; todos mantienen salidas candidatas y puertas de revisión:
+
+- **Morfología/sintaxis/contexto:** `src/multilingual-morphosyntax-candidate-analysis.ts`. Trabaja sobre 120 borradores propios: 2 morfológicos y 2 sintácticos por cada idioma. Verifica spans, identifica formas de superficie, preserva competencia de análisis, conecta conectores con relaciones posibles y combina señales de negación, modalidad, verbos, diálogo y referencia. Los casos ligados/no segmentados quedan marcados como subcadena pendiente, no como palabra confirmada.
+- **Actos de habla, registro y lenguaje figurado:** `src/multilingual-pragmatic-figurative-candidate-analysis.ts`. Procesa 240 borradores propios de 30 idiomas: 120 ejemplos de actos de habla, 60 contrastes de registro y 60 símiles/metáforas. Valida los spans del ejemplo de referencia y busca esos marcadores en un texto objetivo distinto. El tenor y el vehículo de una figura deben coincidir en la misma unidad. Esto permite proponer candidatos en escritos reales sin afirmar que la intención o la lectura figurada estén confirmadas.
+- **Sentidos léxicos y polisemia contextual:** `src/multilingual-contextual-lexical-sense-analysis.ts`. Usa 180 borradores léxicos contextuales (6 por idioma) y 60 ejemplos de polisemia (dos sentidos por idioma). Compara rasgos distintivos de los contextos de referencia con la oración del documento. Conserva los sentidos competidores, propone una preferencia contextual solo como candidato y se abstiene cuando faltan señales o hay empate. Las coincidencias internas en coreano, árabe y otras lenguas con morfología ligada se etiquetan como subcadena que necesita análisis morfológico.
+
+Los tres módulos están exportados desde `src/index.ts`. Las pruebas incluyen validación de los 120 borradores morfosintácticos, los 240 pragmáticos/figurativos, los 180 léxicos y los 60 casos polisémicos. La integración nueva `tests/integration/runtime-30-contextual-lexical-senses.integration.test.mjs` pasa 30 ejemplos léxicos y 60 ejemplos polisémicos por RUNTIME-30 antes de su análisis en Área 3; su workflow está en curso al corte de esta actualización.
+
+**CI Área 3:** workflow [#47449488228](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47449488228), SHA `aba93e13`, type-check/build/suite aprobados; **2.686/2.686 pruebas PASS**, cero fallos, cancelaciones u omisiones. La prueba de integración cross-area que usa RUNTIME-30 continúa en validación independiente.
+
+**Límites actuales:** no hay análisis morfológico productivo completo ni parseo sintáctico completo para las 30 lenguas; las relaciones gramaticales/semánticas permanecen en parte como hipótesis; el desambiguador contextual es una heurística candidata basada en rasgos de ejemplos, no comprensión semántica completa; no existe inventario de modismos revisado; pragmática y matices culturales necesitan revisión regional. No se ha ejecutado todavía la revisión humana independiente real. La aceptación se mantiene en **0/30 idiomas y 0/97 variantes**.
+
 ## Estado actual honesto
 
 **El desarrollo está en marcha, pero la comprensión completa aún no está lograda en ninguno de los 30 idiomas.** La aceptación lingüística sigue siendo 0/30 idiomas y 0/97 variantes. Los materiales de prueba propios existentes permanecen en estado candidato; no son corpus gold ni validación humana.

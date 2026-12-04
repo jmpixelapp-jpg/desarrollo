@@ -200,7 +200,7 @@ function reviewTask(
     requiresAdjudicatorOnDisagreement: true,
     requiredQualityDimensions: Object.freeze([
       "grammar", "lexicalFit", "naturalness", "pragmatics", "regionalFit"
-    ]),
+    ] as const),
     status: "awaiting-two-independent-competent-native-reviews",
     goldStatus: "not-gold",
     admittedToProduct: false
@@ -271,18 +271,21 @@ export function analyzeMultilingualLexicalRelationCandidates(input: {
       relation = row.sampleKind === "gradable-antonym-pair" ? "gradable-antonymy" : "converse-relation";
       antonymyDrafts++;
       validateSpan(row.sentence, row.sentenceSpan, "sentenceSpan");
-      expressionInputs = row.relationExpressions.map((surfaceForm: unknown, index: number) => {
-        if (!nonEmpty(surfaceForm) || !isRecord(row.expressionSpans[index])) {
+      const relationExpressions = row.relationExpressions as readonly unknown[];
+      const expressionSpans = row.expressionSpans as readonly unknown[];
+      expressionInputs = relationExpressions.map((surfaceForm: unknown, index: number) => {
+        const expressionSpan = expressionSpans[index];
+        if (!nonEmpty(surfaceForm) || !isRecord(expressionSpan)) {
           throw new TypeError("La pareja de antonimia o conversión contiene una expresión inválida.");
         }
-        validateSpan(row.sentence as string, row.expressionSpans[index], "expressionSpan-" + index);
-        if (row.expressionSpans[index].text !== surfaceForm) {
+        validateSpan(row.sentence as string, expressionSpan, "expressionSpan-" + index);
+        if (expressionSpan.text !== surfaceForm) {
           throw new RangeError("La expresión semántica no coincide con su span.");
         }
         return {
           role: index === 0 ? "relation-member-a" : "relation-member-b",
           surfaceForm,
-          referenceSpans: [row.expressionSpans[index]]
+          referenceSpans: [expressionSpan]
         };
       });
     } else {

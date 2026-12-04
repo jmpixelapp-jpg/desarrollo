@@ -564,9 +564,44 @@ function validateWikisourcePrivateRecord(record,datasetVersion,targetByTag,lineN
     !ALLOWED_WIKISOURCE_WORK_LICENSES.has(record.wikisource?.workLicense)){
   fail("Wikisource contiene una licencia de transcripción u obra no admitida (línea "+lineNumber+").");
  }
- let sourceUrl;
+ const transcriptionLicensePaths={
+  "cc0-1.0":"/publicdomain/zero/1.0/",
+  "cc-by-3.0":"/licenses/by/3.0/",
+  "cc-by-4.0":"/licenses/by/4.0/",
+  "cc-by-sa-3.0":"/licenses/by-sa/3.0/",
+  "cc-by-sa-4.0":"/licenses/by-sa/4.0/"
+ };
+ let sourceUrl,platformLicenseUrl;
  try{sourceUrl=new URL(record.sourceUrl);}catch{fail("Wikisource sourceUrl no es HTTPS válida (línea "+lineNumber+").");}
  const metadata=record.wikisource;
+ try{platformLicenseUrl=new URL(metadata?.platformLicenseUrl);}catch{fail("Wikisource platformLicenseUrl no es HTTPS válida (línea "+lineNumber+").");}
+ if(sourceUrl.search||sourceUrl.hash||sourceUrl.username||sourceUrl.password||
+    !sourceUrl.pathname.startsWith("/wiki/")||
+    platformLicenseUrl.protocol!=="https:"||platformLicenseUrl.hostname!=="creativecommons.org"||
+    platformLicenseUrl.pathname!==transcriptionLicensePaths[record.license]||
+    platformLicenseUrl.search||platformLicenseUrl.hash||platformLicenseUrl.username||platformLicenseUrl.password){
+  fail("Wikisource URL de obra o licencia de transcripción no coincide con los metadatos canónicos (línea "+lineNumber+").");
+ }
+ if(record.attributionRequired){
+  const attribution=record.attribution;
+  if(!isPlainRecord(attribution)||attribution.creator!==record.creator||
+     attribution.title!==record.title||attribution.sourceUrl!==record.sourceUrl||
+     attribution.license!==record.license){
+   fail("Wikisource requiere atribución completa y coincidente para CC BY/CC BY-SA (línea "+lineNumber+").");
+  }
+ }else if(record.attribution!==null){
+  fail("Wikisource no debe adjuntar una atribución incompleta o inesperada (línea "+lineNumber+").");
+ }
+ if(typeof record.text!=="string"||!record.text.trim()||
+    !Array.from(record.text).every(char=>char.length===1||char.length===2)||
+    /[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])/u.test(record.text)||
+    /(?<![\\uD800-\\uDBFF])[\\uDC00-\\uDFFF]/u.test(record.text)){
+  fail("Wikisource contiene texto Unicode mal formado (línea "+lineNumber+").");
+ }
+ if(record.sourceRecordId!=="ws-"+metadata?.sourceEdition+"-"+metadata?.pageId+"-"+metadata?.revisionId||
+    record.documentId!=="wikimedia-wikisource-"+datasetVersion+"-"+record.sourceRecordId){
+  fail("Wikisource IDs no concilian con la edición y revisión de origen (línea "+lineNumber+").");
+ }
  if(!isPlainRecord(metadata)||!Number.isSafeInteger(metadata.pageId)||metadata.pageId<1||
     !Number.isSafeInteger(metadata.revisionId)||metadata.revisionId<1||
     typeof metadata.revisionTimestamp!=="string"||!Number.isFinite(Date.parse(metadata.revisionTimestamp))||

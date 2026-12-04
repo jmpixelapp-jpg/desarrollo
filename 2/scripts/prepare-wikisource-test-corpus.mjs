@@ -59,6 +59,13 @@ function validateCandidate(item, catalog, index) {
       !catalog.packages.get(tag).targetVariantTags.includes(tag)) {
     fail("candidate " + index + " must target one exact base tag; variants are not inferred.");
   }
+  if (item.status === "pending-source-verification") {
+    if (typeof item.reason !== "string" || !item.reason.trim()) {
+      fail("pending language row " + index + " requires a reason.");
+    }
+    return Object.freeze({ ...item });
+  }
+  if (item.status !== "candidate") fail("candidate " + index + " has an unknown status.");
   if (typeof item.sourceEdition !== "string" ||
       !/^[a-z][a-z0-9-]{0,24}$/u.test(item.sourceEdition) ||
       item.sourceEdition.split("-")[0] !== item.baseLanguage) {
@@ -212,6 +219,13 @@ export async function prepareWikisourceTestCorpus({
   const outcomes = [];
   for (let index = 0; index < candidates.length; index += 1) {
     const item = candidates[index];
+    if (item.status === "pending-source-verification") {
+      outcomes.push({
+        language: item.baseLanguage, languageTag: item.languageTag,
+        status: "awaiting-source-and-rights-evidence", reason: item.reason
+      });
+      continue;
+    }
     const screen = screenCandidateForTesting(item);
     if (!screen.eligibleForTestDownload) {
       outcomes.push({

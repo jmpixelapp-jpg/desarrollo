@@ -1957,3 +1957,8 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - **Pruebas:** casos positivos para conocimiento/memoria y negativos para otra revisión/documento, además de aislamiento de proyecto; se verifica que sourceEventId no crea enlaces causales.
 - **Validación:** cambio nuevo; CI type-check/build/suite completa pendiente de ejecución y revisión.
 - **Límite:** evidencia contenida establece asociación de span, no que el conocimiento/memoria cause o explique el acontecimiento, ni que el personaje haya comprendido, aceptado o recordado realmente el contenido.
+
+
+- **CI Área 3:** [workflow #47446481662](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47446481662) SUCCESS para el cambio de síntesis y sus pruebas; TypeScript type-check, build y **2.667/2.667 pruebas PASS**, 0 fallos. Incluye las dos pruebas nuevas de proyección de conocimiento/memoria y rechazo de proyecto ajeno.
+- **Integración Área 2→3:** [workflow #47446481633](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47446481633) seguía `in_progress` en la última consulta; no contar como aprobada.
+- **Corrección de fixture:** el caso de documento ajeno usa ahora `chapter-3`, separado de los dos acontecimientos del fixture; commit `e7ce077a60ae662a7ccd1f2db8bb2c19e9519ac2`. La CI de Área 3 anterior (#47446481662) terminó SUCCESS y ejecutó las dos pruebas nuevas; verificar la CI vinculada al commit del fixture antes de declarar validado el HEAD final.

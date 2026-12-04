@@ -1,3 +1,16 @@
+# Corrección RUNTIME-30 — clasificación de grafemas emoji (2026-12-04)
+
+- [x] Corregido `LETTER_OR_MARK` en `src/language-segmenter.ts`: ahora exige que el grafema completo esté formado por letras/marcas Unicode; ya no basta con que contenga una marca combinante.
+- [x] Añadida regresión de segmentación de bajo nivel: `❤️` queda como `other`, mientras `love` y `e\u0301lan` siguen siendo palabras; se verifican reconstrucción y offsets UTF-16.
+- [x] Añadida regresión adicional en la API pública `processLanguageDocument`, cubriendo el mismo caso de extremo a extremo.
+- [x] Documentada la corrección en `docs/LANGUAGE_SEGMENTER.md`.
+- [x] Verificación local del predicado Unicode: `❤️` y `👩‍🚀` → `other`; `e\u0301` y `love` → `letter`.
+- [ ] CI completa de esta revisión: pendiente. La conexión GitHub disponible no ha devuelto ejecuciones `push` para estos commits; no se declara la suite aprobada.
+
+Commits: `401e4f02` (corrección), `e3f951a8` (prueba de segmentador), `09a59f04` (documentación), `21e393e6` (prueba API pública).
+
+---
+
 # PRIORIDAD REASIGNADA — RUNTIME-30 (PREVALECE SOBRE EL HISTORIAL)
 
 La misión vigente de Carpeta 1 es Fase 1: procesar realmente los 30 idiomas en el runtime principal. La producción/adquisición de escritos corresponde a Carpeta 2 después de cerrar RUNTIME-30. La comprensión pertenece a Carpeta 3. Los párrafos históricos de este plan que asignen producción de corpus a Carpeta 1 quedan como antecedentes, no como tarea vigente. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).

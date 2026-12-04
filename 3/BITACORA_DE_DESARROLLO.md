@@ -1750,3 +1750,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 ### Resultado CI — índice de continuidad de conocimiento
 
 - Área 3 [#47296657906](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47296657906): **SUCCESS**; type-check/build correctos; **2.606/2.606 pruebas**, 0 fallos.
+
+## 2026-12-04 — índice de intervalos para contexto pronominal de acontecimientos
+
+- **Problema:** el contexto pronominal recorría todos los eventos por referencia y buscaba la oración de cada evento mediante búsqueda lineal.
+- **Cambio:** mapa de oraciones por índice; índice de intervalos de eventos ordenado por inicio, máximo fin acumulado y búsqueda binaria; conjuntos de enlaces y ambigüedades por evento.
+- **Regresión:** 1.200 oraciones sintéticas independientes, con verificación de que cada pronombre solo recibe el evento y personaje de su propia oración.
+- **Semántica:** no se confirma antecedente ni identidad; la co-localización sigue siendo contexto; roles semánticos permanecen `not-assessed`.
+- **Complejidad:** preparación O(E log E); consulta O(log E + K) para intervalos contenedores visitados/devueltos, más cruce de entidades asociadas. Intervalos muy anidados pueden exigir visitar múltiples candidatos, lo cual preserva la ambigüedad.
+- **CI:** pendiente de verificación remota.
+- **Diseño:** `docs/INDICE_INTERVALOS_CONTEXTO_PRONOMINAL_EVENTOS.md`.

@@ -3,7 +3,7 @@
 **Corte:** 4 de diciembre de 2026  
 **Área:** 2 — corpus, adquisición, calidad y trazabilidad  
 **Rama:** `data163-multiscript-bn-pl-20261204`  
-**Estado:** registro privado añadido al allowlist; adquisición automatizada pendiente de CI.
+**Estado:** adquisición privada y auditoría verificadas en CI; PR #343 abierta, sin integrar en `main`.
 
 ## 1. Obra, autoría y edición
 
@@ -55,3 +55,14 @@ El archivo upstream empieza con la portada/título y la novela sueca. DATA-163 p
 5. Continuar con de/nl/el/he y buscar fuentes independientes para id/ro/da.
 
 **Contabilidad:** once idiomas ya pasaron el workflow de adquisición; sueco está registrado pero pendiente de la siguiente CI y no se cuenta aún como adquirido.
+
+
+## Ejecución real DATA-163 — 4 de diciembre de 2026
+
+- Workflow: [DATA-163 #47440935071](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440935071), commit `5471e84b7ba1fb2394830ded368333af1473e0ff`.
+- Resultado: **success**. Build Área 2 PASS; suite **33/33 PASS**; doce adquisiciones individuales PASS; resumen agregado PASS y limpieza final de doce workspaces PASS.
+- Métricas de `sv-bannlyst-1918-pd-cc0`: `sourceBytes=442823`, `observedCodePoints=420321`, `warningCount=52`, `sha256Verified=true`, `cc0EvidenceMatched=true`, `auditStatus=passed`, `coverageStatus=incomplete`.
+- Las dos evidencias exactas del imprint se encontraron en los bytes del fichero fuente; el adaptador habría bloqueado la extracción si faltara cualquiera. El informe no incluyó texto fuente (`sourceTextIncluded=false`).
+- No apareció señal automática `language-fit-mixed` para sueco. Esto no sustituye una revisión humana nativa ni acredita naturalidad.
+
+Con DATA-175, el lote contiene **12/30 bases y 12/97 tags** (ta/es/en/fr/bn/pl/pt/it/cs/uk/no/sv): **3.711.139 bytes**, **3.158.685 code points** y **487 warnings** en doce informes. Cinco muestras (ta/es/bn/pt/uk) siguen con alerta de mezcla y requieren revisión. Ninguna se eleva a gold.

@@ -7,7 +7,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "tsc -p tsconfig.json",
-    "test": "npm run typecheck && npm run build && node --test --test-skip-pattern=(common-voice-(archive|batch|transcript|v27)|download-and-import-common-voice|external-training-(manifest|reader)|prepare-and-train-external-corpus-profiles|private-external-training-preparation|tatoeba-corpus-(acquisition|regression)|train-character-ngram-profiles|runtime-on-external-corpus|ud-word-segmentation-private-acquisition|cc0-test-corpus) tests/*.test.mjs && npm run verify:reference-only-policy && npm run bench",
+    "test": "npm run typecheck && npm run build && node --test --test-skip-pattern=\"(common-voice-(archive|batch|transcript|v27)|download-and-import-common-voice|external-training-(manifest|reader)|prepare-and-train-external-corpus-profiles|private-external-training-preparation|tatoeba-corpus-(acquisition|regression)|train-character-ngram-profiles|runtime-on-external-corpus|ud-word-segmentation-private-acquisition|cc0-test-corpus)\" tests/*.test.mjs && npm run verify:reference-only-policy && npm run bench",
     "bench": "node bench/stream-reader-benchmark.mjs && node bench/character-ngram-aggregation-benchmark.mjs",
     "audit:iana": "npm run build && node scripts/audit-iana-language-subtag-registry.mjs",
     "acquire:cldr-reference": "node scripts/external-corpus-policy-block.mjs --operation=acquire:cldr-reference",

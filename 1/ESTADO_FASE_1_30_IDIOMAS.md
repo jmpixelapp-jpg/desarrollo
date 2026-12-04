@@ -1122,4 +1122,17 @@ Este corte separa la ejecución técnica del runtime de la aceptación lingüís
 5. Verificación visual bidi/UAX #9 y paridad de ejecución en los hosts objetivo (incluidos Android WebView y Electron).
 
 **Regla de cierre:** una prueba técnica aprobada solo cierra el requisito de código que realmente ejercita. No convierte un recurso `pending` en `approved`, no convierte texto sintético en corpus humano y no eleva por sí sola RUNTIME-30 a 30/30 aceptado.
+---
+
+## Validación terminal de código e integración — 2026-12-04
+
+**Commit validado:** `d3ef43a2f5668a1024b201357644a1fc9a5cd2be`.
+
+- [Área 1 #47278461730](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461730): `success`; build/type-check, auditorías Unicode, **2.005/2.005 pruebas**, benchmark, auditoría de los 30 paquetes propios y verificación de muestras originales. Node.js 26 en Ubuntu, Windows y macOS: `success`.
+- [Integración transversal #47278461668](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461668): `success`; builds de las tres áreas, ingesta de recursos originales locales en Área 2, interpretación de borradores sintéticos originales en los 30 idiomas, suites: Área 1 **2.005/2.005**, Área 2 **1.204/1.204**, Área 3 **2.583/2.583**, integración real **23/23**.
+- [Regresiones sintéticas y guards de política #47278461805](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461805): `success`.
+- [Guardas de código histórico Common Voice #47278461678](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461678) y [hard-stop de launchers Windows #47278461629](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461629): `success`.
+- La ejecución de adquisición/entrenamiento externo [#47278461768](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461768) quedó `skipped`, conforme a `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`. No se descargaron ni incorporaron corpus externos.
+
+**Interpretación:** la compilación, las suites técnicas y la integración entre áreas están verificadas. La aceptación lingüística gold sigue en **0/30 idiomas y 0/97 variantes**; estos PASS no equivalen a certificación de hablantes nativos, cobertura completa de variantes ni comprensión narrativa aprobada.
 

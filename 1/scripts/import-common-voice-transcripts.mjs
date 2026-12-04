@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * Common Voice v27.0 local transcript intake.
@@ -550,6 +551,7 @@ async function main() {
     process.stdout.write(usageText() + "\n");
     return;
   }
+  assertExternalCorpusOperationDisabled("import-common-voice-transcripts.mjs");
   const result = await importCommonVoice(options);
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
   if (result.status !== "acquired") process.exitCode = 1;

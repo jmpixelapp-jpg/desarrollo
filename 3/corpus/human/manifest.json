@@ -44,11 +44,10 @@
   },
   "summary": {
     "targetLanguageCount": 30,
-    "acquiredLanguageCount": 27,
-    "acquiredRecordCount": 27,
+    "acquiredLanguageCount": 28,
+    "acquiredRecordCount": 28,
     "missingLanguages": [
       "id",
-      "ro",
       "da"
     ],
     "humanGoldValidated": false
@@ -61,16 +60,22 @@
       "reason": "Historical low-Malay register rather than confirmed modern Indonesian profile; Wikisource transcription is CC BY-SA, so not admitted into the CC0-only staged corpus."
     },
     {
-      "language": "ro",
-      "url": "https://ro.wikisource.org/wiki/Amintiri_din_copil%C4%83rie",
-      "title": "Amintiri din copilărie",
-      "reason": "Underlying work is public domain, but the Wikisource transcription is CC BY-SA; not admitted to the CC0-only staged corpus."
-    },
-    {
       "language": "da",
       "url": "https://www.gutenberg.org/ebooks/60982",
       "title": "Et Juledigt",
       "reason": "Project Gutenberg identifies US public-domain status; full item terms and local-law posture must be reviewed before admission. Not CC0, so not staged here."
+    },
+    {
+      "language": "id",
+      "url": "https://www.gapura.org/buku/detail/36",
+      "title": "Katjintahan Dan Kawadjiban",
+      "reason": "Gapura/Leiden Libraries record identifies full access, public domain and CC0 for the 1930 item; verify that the actual OCR/transcription is downloadable, linguistically appropriate and not merely page images before admission."
+    },
+    {
+      "language": "da",
+      "url": "https://loar.kb.dk/handle/1902/49121",
+      "title": "Arkiv for Dansk Litteratur: tekster uden for ophavsret",
+      "reason": "Royal Danish Library dataset is marked Public Domain Mark 1.0 and described as 156 copyright-free Danish works; retrieve archive, inspect OCR/metadata and select a suitable complete work before admission."
     }
   ],
   "records": [
@@ -719,6 +724,29 @@
       "classification": "human_authored_public_domain",
       "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
       "qualityReviewStatus": "pending_entry_level_quality_review",
+      "humanGoldStatus": "not_annotated_not_validated",
+      "countsAsHumanGold": false
+    },
+    {
+      "recordId": "human-pd-ro-001",
+      "language": "ro",
+      "locale": "ro-RO",
+      "title": "Barbu Lăutariul",
+      "author": "Vasile Alecsandri",
+      "publicationYear": "1854",
+      "sourceName": "RoDraCor / DraCor",
+      "sourceUrl": "https://github.com/dracor-org/rodracor/blob/main/tei/alecsandri-barbu-lautariul.xml",
+      "sourceNote": "Full TEI body converted to Markdown; speaker labels, headings and stage directions retained. Original TEI remains upstream. Author died in 1890.",
+      "selectionNote": "One-act Romanian comedy; selected for structured dialogue and speaker/event continuity. Verify conversion against TEI before gold annotation.",
+      "sourcePath": "tei/alecsandri-barbu-lautariul.xml",
+      "targetFile": "corpus/human/ro/001-ro.md",
+      "upstreamBlobSha": "5c05f387080e43bb4fe8ffa419359127c08344cb",
+      "upstreamRepository": "dracor-org/rodracor",
+      "upstreamContentLicense": "CC0-1.0",
+      "upstreamRightsStatement": "RoDraCor corpus.xml and this TEI file declare CC0; underlying work published 1854; legal review remains pending.",
+      "classification": "human_authored_public_domain",
+      "rightsReviewStatus": "pending_local_jurisdiction_and_edition_check",
+      "qualityReviewStatus": "pending_manual_comparison_with_TEI",
       "humanGoldStatus": "not_annotated_not_validated",
       "countsAsHumanGold": false
     }

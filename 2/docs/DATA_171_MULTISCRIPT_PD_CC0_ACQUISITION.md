@@ -123,3 +123,11 @@ Se revisaron y añadieron al allowlist privado cuatro recursos adicionales, fija
 ## DATA-174 — fuente noruega registrada
 
 Se añade `no-markens-grode-1917-pd-cc0`: *Markens grøde*, primera edición noruega de 1917, dos partes completas y 31 capítulos. La fuente upstream identifica la edición y declara la conservación de 181 NBSP; Hamsun falleció en 1952 y el plazo patrimonial BR terminó en 2022. La ficha completa está en [DATA-174](DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md). El registro está en allowlist, pero la adquisición no se cuenta hasta CI.
+
+
+## Ejecución consolidada después de DATA-174
+
+- [DATA-163 #47440264745](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440264745): build Área 2 PASS, suite 31/31 PASS, once adquisiciones privadas, informe agregado y eliminación de workspaces PASS.
+- Once bases/tag en pruebas privadas: ta/es/en/fr/bn/pl/pt/it/cs/uk/no (11/30 bases, 11/97 tags). Total medido: 2.738.364 code points, 435 warnings. Cinco señales `language-fit-mixed` (ta/es/bn/pt/uk); revisión competente pendiente.
+- Noruego: 643.966 code points, 78 warnings, SHA-256/CC0 PASS y auditoría individual PASS. La ficha editorial y los NBSP están en [DATA-174](DATA_174_NORWEGIAN_HUMAN_PD_CC0_SOURCE.md).
+- Sin admisión DATA-30 ni cambio en gates; todos los informes privados conservan sourceTextIncluded=false y data30Admission=false.

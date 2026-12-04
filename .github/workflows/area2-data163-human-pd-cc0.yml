@@ -61,6 +61,7 @@ jobs:
         env:
           DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus
         run: |
+          set -o pipefail
           npm --prefix 2 run acquire:human-test-sample -- \
             --sample ta-arignan-cc0 \
             --workspace "$DATA163_PRIVATE_WORKSPACE" \

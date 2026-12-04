@@ -740,7 +740,7 @@ test("rechaza combinar --resume con --overwrite", () => {
   );
 });
 
-test("la CLI antigua de adquisición Tatoeba queda bloqueada sin iniciar consultas", async () => {
+test("la CLI Tatoeba permite dry-run de las 30 consultas sin descargar corpus", async () => {
   const { spawnSync } = await import("node:child_process");
   const { fileURLToPath } = await import("node:url");
   const scriptPath = fileURLToPath(new URL("../scripts/acquire-tatoeba-corpus.mjs", import.meta.url));
@@ -749,9 +749,10 @@ test("la CLI antigua de adquisición Tatoeba queda bloqueada sin iniciar consult
     timeout: 15000
   });
   assert.equal(result.error, undefined);
-  assert.equal(result.status, 2, result.stderr);
-  assert.match(result.stderr, /DESACTIVADO/u);
-  assert.match(result.stderr, /acquire-cc0-test-corpus/u);
-  assert.equal(result.stdout, "");
+  assert.equal(result.status, 0, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.status, "dry-run");
+  assert.equal(report.selectedLanguageCount, 30);
+  assert.equal(report.queries.length, 30);
 });
 

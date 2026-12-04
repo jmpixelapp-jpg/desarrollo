@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-document-runtime.ts`  
 **API pública:** `processLanguageDocument(input)`  
-**Versión de contrato:** 1.0.0 · **Motor:** 0.6.16
+**Versión de contrato:** 1.0.0 · **Motor:** 0.6.17
 
 El runtime calcula el perfil Unicode de cada bloque una sola vez y reutiliza el resultado al recopilar indicios lingüísticos. La reutilización valida identidad del documento, revisión, bloque, offsets y longitudes UTF-16 para impedir reutilizar evidencia de otro texto.  
 **Rama:** `main`  
@@ -605,3 +605,17 @@ Se fijan a UCD 18.0.0 las categorías Unicode que utiliza el segmentador y el ex
 ## RUNTIME-30 0.6.16 — controles bidi versionados con Unicode 18.0.0
 
 El perfil estructural bidi consulta la propiedad `Bidi_Control` desde la tabla propia UCD 18.0.0 (12 puntos de código en 4 rangos), no desde propiedades Unicode del host. Se mantienen la auditoría estructural de embeddings/overrides/isolates, los offsets UTF-16 y la limitación explícita: no implementa UAX #9 ni reordenamiento visual.
+
+
+## RUNTIME-30 0.6.17 / batch schema 1.1.0 — cobertura léxica agregada por lote
+
+`processLanguageDocumentBatch` devuelve ahora `lexicalCoverage` junto a la cobertura de documentos. El informe ofrece un estado global y un detalle `byBaseLanguage` para todos los idiomas que aportaron métricas léxicas. Cuenta documentos distintos, combinaciones documento-bloque-locale, candidatos de palabra y corridas léxicas no clasificadas.
+
+La estrategia separa:
+- `orthographic-candidate / candidate-only`: 26 bases con división ortográfica propia por espacios y signos. Es un límite candidato, no una validación lexical gold.
+- `no-approved-lexicon / unclassified`: zh, ja, th y vi cuando no hay léxico propio aprobado para la variante declarada. Conserva las secuencias como `other` y no inventa palabras.
+- `approved-first-party-lexicon / covered|partial`: cuando se suministra un inventario aprobado para el locale exacto, informa cuántas entradas se utilizaron y cuántas corridas quedan sin clasificar.
+
+Cuando la mezcla de idiomas o documentos produce estrategias/estados distintos, los agregados globales son `mixed`; el desglose por base evita perder la diferencia. `approvedLexiconEntryUses` suma usos por bloque, no entradas únicas del repositorio. Para lotes vacíos/rechazados, la cobertura léxica es `not-applicable`.
+
+La prueba de integración ejecuta las 30 bases en un lote, espera 26 estados `candidate-only`, cuatro `unclassified` y un agregado `mixed`; también valida que un documento rechazado no detenga los demás. Esta métrica describe la ejecución del runtime, no certifica revisión nativa/gold, ni activa descarga o entrenamiento con corpus externos.

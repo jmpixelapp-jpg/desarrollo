@@ -2,7 +2,7 @@
 
 **Fecha de revisión:** 4 de diciembre de 2026  
 **Idioma base:** `it`  
-**Estado inicial:** fuente revisada y añadida al catálogo; CI pendiente  
+**Estado:** adquisición privada confirmada por CI; auditoría técnica aprobada; sin admisión a DATA-30  
 **Uso:** pruebas técnicas privadas exclusivamente
 
 ## Identificación
@@ -57,3 +57,9 @@ La nota upstream documenta una corrección OCR puntual (`Taltre` restaurado a `l
 ## Estado de validación
 
 A la creación de esta ficha, la adquisición automatizada y el análisis DATA-30 del italiano aún están pendientes. Tras el workflow se añadirá su resultado real, con bytes, puntos de código, advertencias y limpieza del workspace. El estado del registro no se elevará a adquirido hasta que CI confirme el recorrido completo.
+
+## Resultado de adquisición DATA-174 (4 de diciembre de 2026)
+
+Workflow DATA-163 **success**: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47444954850. La muestra italiana se adquirió en staging privado con 147.852 bytes y 146.677 puntos de código; un documento completo, cero parciales, `auditStatus=passed`, SHA-256 verificado y evidencia CC0 coincidente. El informe señala 27 advertencias, incluida una señal `language-fit-mixed`, que debe revisarse antes de cualquier uso lingüístico posterior. La limpieza de su workspace privado terminó `success`.
+
+Esta adquisición no certifica calidad nativa ni gold, no añade el texto al corpus DATA-30, y no acredita variantes regionales.

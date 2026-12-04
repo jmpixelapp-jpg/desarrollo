@@ -303,7 +303,7 @@ test("DATA-166 retries transient HTTP and network failures without dropping the 
   assert.equal(response.status, 200);
   assert.equal(attempts, 3);
   assert.equal(state.lastRequestStartedAt, 200);
-  assert.deepEqual(waits, [2000, 0]);
+  assert.deepEqual(waits, [2000]);
 });
 
 test("DATA-166 requires the exact owner authorization ID before any external page is fetched", async () => {

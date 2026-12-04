@@ -161,7 +161,8 @@ test("bloquea claves ausentes y registra denegaciones de acceso sin exponer secr
     assert.match(result.languages[0].error, /términos o aprobación de acceso/u);
     const saved = await readFile(result.reportPath, "utf8");
     assert.equal(saved.includes("secret-test-key"), false);
-    assert.equal(saved.includes("downloadUrl"), false);
+    assert.equal(saved.includes("https://"), false);
+    assert.equal(saved.includes("signature="), false);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

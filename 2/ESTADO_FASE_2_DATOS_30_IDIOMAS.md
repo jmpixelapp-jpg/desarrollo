@@ -1,3 +1,17 @@
+## DATA-178 / DATA-179 — procedimiento de seis pasos y declaración de autoría humana v2 (4 de diciembre de 2026)
+
+Se documenta el procedimiento DATA-30 en seis pasos: (1) elegibilidad/origen; (2) declaración humana y derechos; (3) recepción por idioma/tag/familia; (4) preparación íntegra de bytes; (5) adquisición técnica y auditoría; (6) revisión independiente, firmas y puertas. Ficha operativa: [DATA-178](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md).
+
+**DATA-179 implementado en main:** el intake privado pasa a workspace 0.2.0 en `2/.private-source-intake-v2`, dejando intacta la carpeta v1. La plantilla incluye `authorshipDeclaration`; el auditor exige original humano, `humanAuthored=true`, `aiAssistance=none`, referencia interna del creador coincidente, referencia de declaración y fecha ISO-8601. Las declaraciones ausentes/inválidas y textos declarados como asistidos por IA bloquean el slot antes de ingerir documentos. La declaración válida se registra como `creator-declared-not-authenticated`; nunca se eleva `humanAuthorshipAuthenticated` ni `productIntakeEligible`. Informe de cambio: [DATA-179](docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md).
+
+**Commits de código:** `6eb6e53bca36cfbfeb51a51245fc058272569a90`, `6de2821815296505b3adf6c76697a705aecb04d1`, `e31b90dded77989bb13800db4b2e4a9dc590b99b`, `b738b7424b4851a88545c3cfed4f4dc1b605847a`, `a910c57b5e27ddccb9b4cca0da61649ec9a3d827`, `811e3ef74a8c74d391bad2405d1837ecaeaa3bc5`.
+
+La prueba de integración final del último commit consolidado aún debe confirmarse; los runs previos se cancelaron o quedaron pendientes por commits consecutivos. **No se declara PASS todavía.** No se recibieron nuevos escritos humanos ni cambió la cobertura 30/97, DATA-30, G-DATA-30, G-EXTRACT-30 o COMPRENSIÓN-30.
+
+Próximos pasos: (1) validar en CI el commit consolidado y registrar conteos reales; (2) ejecutar el workspace v2 y recibir originales humanos internos por tag/familia; (3) resolver bloqueos de integridad/procedencia; (4) obtener dos revisiones independientes y firmas Ed25519; (5) mantener cerradas las puertas hasta demostrar cobertura completa y revisión pertinente.
+
+---
+
 
 
 ## DATA-176 / DATA-177 — adquisición privada sueca confirmada y cobertura humana de prueba (4 de diciembre de 2026)

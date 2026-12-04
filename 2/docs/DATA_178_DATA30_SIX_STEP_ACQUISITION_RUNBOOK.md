@@ -1,0 +1,100 @@
+# DATA-178 — procedimiento operativo de adquisición y preparación en seis pasos
+
+**Fecha:** 4 de diciembre de 2026  
+**Área:** 2 — DATA-30  
+**Repositorio y rama:** `jmpixelapp-jpg/desarrollo` · `main`  
+**Alcance:** escritos originales del proyecto en 30 idiomas base y 97 tags BCP 47.  
+**Prioridad:** adquisición y preparación demostrable antes de cualquier desarrollo de COMPRENSIÓN-30.
+
+## Objetivo y límites
+
+Este procedimiento define una ruta repetible para recibir, preparar, auditar y acreditar escritos originales. El corpus DATA-30 existente creado con asistencia de IA permanece clasificado como contenido original asistido por IA; no se puede contar como escritura humana. El nuevo intake humano es un circuito separado y privado.
+
+La política vigente permite consultar material externo solo como referencia lícita para diseñar trabajo independiente. No permite descargar, copiar, importar ni usar escritos de terceros como fixtures, datos de prueba, entrenamiento, validación o contenido del producto. El circuito descrito aquí recibe originales creados por sus autores internos y con derechos y privacidad revisables. Dominio público o CC0 no cambia por sí solo esta regla interna.
+
+## Los seis pasos obligatorios
+
+### Paso 1 — determinar elegibilidad, origen y alcance
+
+Antes de recibir un escrito, identificar su origen real y el permiso aplicable. Para este intake se admiten obras creadas originalmente por sus autores internos; no se admiten textos externos copiados, traducciones de obras ajenas ni paráfrasis sustitutivas. Las consultas externas, cuando sean lícitas, solo producen notas técnicas propias, nunca material de corpus.
+
+**Evidencia mínima:** idioma base, tag exacto, familia (literaria o diálogo), creador de referencia interna, referencia de obra original, base de derechos, clasificación de datos y estado de privacidad.
+
+**Salida:** recurso elegible para declaración; si su origen o permiso no es claro, se bloquea antes de la preparación.
+
+### Paso 2 — declarar autoría humana y derechos de forma explícita
+
+Completar `resource.json` a partir de `resource.template.json`. La versión 0.2.0 exige `authorshipDeclaration` con:
+
+- `schemaVersion=1.0.0`
+- `classification=human-original`
+- `humanAuthored=true`
+- `aiAssistance=none`
+- `creatorReference` igual al `creatorReference` del recurso
+- `declarationReference` interna y no vacía
+- `declaredAt` como timestamp ISO-8601 válido
+
+La declaración es una afirmación del creador, no una autenticación. El preflight la registra como `creator-declared-not-authenticated`. No debe introducir nombres civiles, correos, documentos de identidad ni datos personales innecesarios en el workspace.
+
+**Salida:** declaración estructurada y trazable; aún no hay aprobación humana ni admisión al producto.
+
+### Paso 3 — recibir escritos en su idioma y variante exactos
+
+Cada archivo `documents.jsonl` contiene una fila JSON por escrito original. Se preservan el texto y sus límites; no se traduce, reescribe ni normaliza silenciosamente. La cobertura del intake contempla 30 idiomas base, 97 tags y dos familias, es decir, 194 slots.
+
+Mínimos estructurales por slot/tag y familia: tres documentos, tres fuentes, dos titulares internos, al menos dos géneros y las particiones `development`, `validation` y `test`. Cada variante debe aportar contenido realmente escrito para ese tag. Una `sourceId`, un texto o un `resourceId` no se puede reutilizar indebidamente entre variantes o slots.
+
+**Salida:** escritos originales en staging privado, todavía pendientes de preflight y revisión.
+
+### Paso 4 — preparar sin alterar la fuente
+
+El flujo valida UTF-8 estricto, rechaza BOM, JSONL vacío/líneas vacías, rutas simbólicas o fuera del workspace, tamaños fuera de límite y Unicode mal formado. Verifica tamaño en bytes y SHA-256 contra el manifiesto. El texto original se conserva; las métricas de normalización, segmentación y grafemas son observaciones, no permiso para sobrescribir la fuente.
+
+**Salida:** paquete preparado reproducible con bytes, hash, tag, familia y estructura comprobables.
+
+### Paso 5 — ejecutar adquisición técnica y auditoría de calidad
+
+Ejecutar el preflight de Área 2. El importador propio analiza cada slot y comprueba estructura, idioma/tag declarado, escritura/dirección, particiones, fuentes, titulares, géneros y mínimos documentales. La auditoría detecta reutilización de `sourceId`, texto duplicado y `resourceId` repetido entre slots. El informe solo contiene estados y métricas agregadas, no textos ni identificadores internos.
+
+Comandos operativos:
+
+```bash
+npm --prefix 2 run prepare:original-intake
+npm --prefix 2 run audit:original-intake -- --project-id DATA30-INTAKE-LOCAL --workspace 2/.private-source-intake-v2 --output 2/reports/original-intake-preflight.json
+npm --prefix 2 run test
+```
+
+Los nombres de proyecto y salida anteriores son ejemplos locales, no identificadores de validación ya ejecutada. El estado `passed` del preflight solo acredita integridad y mínimos estructurales; no prueba naturalidad, exactitud dialectal, autoría real ni comprensión semántica.
+
+**Salida:** informe auditable por idioma, tag y familia, con parciales, bloqueos y pendientes visibles.
+
+### Paso 6 — revisión independiente, firmas y puertas de aceptación
+
+Cada recurso completo necesita dos revisores humanos independientes, evidencia de revisión y adjudicación. Luego, el creador y todos los revisores autorizados firman el payload con Ed25519 mediante claves ya inscritas en el trust store privado. Las firmas verifican posesión de claves, no identidad civil ni competencia nativa.
+
+Solo después de acreditar los requisitos de derechos, privacidad, revisión y firmas puede solicitarse la integración correspondiente. La cobertura técnica 30/97 no es aceptación lingüística gold. `G-DATA-30` y `G-EXTRACT-30` no se elevan por compilar, por pasar fixtures sintéticos ni por completar solo el inventario asistido por IA.
+
+**Salida:** expediente revisado y firmado, o estado explícito pendiente/bloqueado. COMPRENSIÓN-30 permanece bloqueado hasta que la adquisición y preparación requerida estén demostradas.
+
+## Estado de implementación a 4 de diciembre de 2026
+
+- El catálogo de Área 2 prepara 30 idiomas base, 97 tags, dos familias y 194 slots privados.
+- DATA-179 añade declaración de autoría humana al contrato de recepción v2 y pruebas para ausencia de declaración y asistencia de IA.
+- La afirmación humana se distingue explícitamente de la autoría autenticada; el preflight mantiene `humanAuthorshipAuthenticated=false` y `productIntakeEligible=false`.
+- El corpus de escritos asistidos por IA, las muestras humanas de referencia históricas y la recepción de originales humanos permanecen separados. No se contabilizan muestras externas históricas como corpus DATA-30.
+- En este corte no se acredita que se hayan recibido 194 slots humanos. La cobertura humana real sigue pendiente de contribuciones originales y revisión independiente.
+
+## Próximos pasos priorizados
+
+1. Confirmar en CI el build y las regresiones de DATA-179; registrar los conteos reales y no inferir un PASS de ejecuciones canceladas o pendientes.
+2. Recibir originales humanos internos por idioma/tag/familia y ejecutar el preflight por tanda.
+3. Resolver cada bloqueo de procedencia, integridad, duplicación, privacidad o variante antes de contar el slot.
+4. Obtener dos revisiones independientes y firmas válidas para cada recurso que supere el preflight.
+5. Mantener sin cambios las puertas DATA-30/EXTRACT-30 y COMPRENSIÓN-30 hasta que la evidencia requerida cubra los 30 idiomas y 97 tags.
+
+## Referencias internas
+
+- [Política vigente de permisos](../../PROJECT_PERMISSIONS.md)
+- [DATA-159 — material externo solo como referencia](DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md)
+- [Matriz de cobertura 30 idiomas / 97 tags](MATRIZ_COBERTURA_30_IDIOMAS.md)
+- [DATA-179 — declaración de autoría humana e intake v2](DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md)

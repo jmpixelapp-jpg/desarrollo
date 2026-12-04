@@ -63,4 +63,6 @@ test("intersects large event contexts with stable exact-ID ordering",()=>{
  assert.equal(report.relationTraces[0].rightContext.eventIds.length,6000);
  assert.deepEqual(report.relationTraces[0].sharedEventIds,
   Array.from({length:3000},(_,i)=>"shared-"+String(i).padStart(4,"0")));
+ assert.equal(report.cycleTraces[0].eventIds.length,9000);
+ assert.equal(report.cycleTraces[0].evidence.length,9000);
 });

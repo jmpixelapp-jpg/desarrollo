@@ -119,3 +119,5 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 ## COMPRENSIÓN-30 — procedencia en fusión de contexto pronominal (2026-12-04)
 
 - `src/narrative-pronoun-context-fusion.ts` preserva evidencia literal del pronombre y menciones, IDs de eventos y utterances por candidato coincidente y datos de recurrencia documental. No resuelve correferencia. Regresión en `tests/narrative-pronoun-context-fusion.test.mjs`; contrato en `docs/PROCEDENCIA_FUSION_CONTEXTO_PRONOMINAL.md`.
+
+- La primera ejecución de CI (#47298148443) detectó un error de inferencia TypeScript en el mapa de continuidad; se corrigió tipando explícitamente el mapa en el commit `491cec1519fc57420919e0a1541346548bbd46ee`. La validación del commit correctivo queda pendiente de workflow.

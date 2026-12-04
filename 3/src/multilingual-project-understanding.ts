@@ -23,6 +23,7 @@ import { auditNarrativeProjectDialogueExchanges, type NarrativeProjectDialogueEx
 import { auditNarrativeRetrospectiveReframing, type NarrativeInterpretationRevisionInput, type NarrativeRetrospectiveReframingReport } from "./narrative-retrospective-reframing-audit.js";
 import { auditNarrativeClaimsByPerspective, type NarrativeClaimPerspectiveInput, type NarrativeClaimPerspectiveAuditReport } from "./narrative-claim-perspective-audit.js";
 import { synthesizeNarrativeEventInterpretation, type NarrativeEventInterpretationSynthesisReport } from "./narrative-event-interpretation-synthesis.js";
+import { synthesizeNarrativeCharacterArcs, type NarrativeCharacterArcAnnotation, type NarrativeCharacterArcSynthesisReport } from "./narrative-character-arc-synthesis.js";
 
 export const MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_PROJECT_DOCUMENTS = 1_000;
@@ -59,6 +60,7 @@ export interface MultilingualProjectUnderstandingReport {
   readonly retrospectiveReframing?: NarrativeRetrospectiveReframingReport;
   readonly claimPerspectiveAudit?: NarrativeClaimPerspectiveAuditReport;
   readonly eventInterpretationSynthesis: NarrativeEventInterpretationSynthesisReport;
+  readonly characterArcSynthesis?: NarrativeCharacterArcSynthesisReport;
   readonly languageCounts: Readonly<Partial<Record<SupportedLanguage, number>>>;
   readonly counts: Readonly<{
     documents: number;
@@ -164,6 +166,7 @@ export function understandMultilingualProject(input: {
   readonly dialogueEvents?: readonly CharacterDialogueEventInput[];
   readonly interpretationRevisions?: readonly NarrativeInterpretationRevisionInput[];
   readonly perspectiveClaims?: readonly NarrativeClaimPerspectiveInput[];
+  readonly characterArcAnnotations?: readonly NarrativeCharacterArcAnnotation[];
 }): MultilingualProjectUnderstandingReport {
   if (!input || typeof input !== "object") throw new TypeError("Se requiere un proyecto y sus documentos.");
   canonicalId(input.projectId, "projectId");
@@ -321,6 +324,9 @@ export function understandMultilingualProject(input: {
   });
   const annotationCompletionTasks = documents.reduce((sum, item) => sum + (item.annotationCompletionQueue?.counts.total ?? 0), 0);
   const eventInterpretationSynthesis = synthesizeNarrativeEventInterpretation({ work: workContext, crossDocumentCausalLinks, ...(eventDialogueBridge ? { dialogueBridge: eventDialogueBridge } : {}), ...(claimPerspectiveAudit ? { perspectiveClaims: claimPerspectiveAudit } : {}), ...(retrospectiveReframing ? { retrospectiveReframing } : {}) });
+  const characterArcSynthesis = input.characterArcAnnotations
+    ? synthesizeNarrativeCharacterArcs({ work: workContext, snapshots: input.documents.map(item => item.snapshot), annotations: input.characterArcAnnotations })
+    : undefined;
   const languages = Object.keys(languageCounts) as SupportedLanguage[];
   return Object.freeze({
     version: MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION,
@@ -339,6 +345,7 @@ export function understandMultilingualProject(input: {
     ...(retrospectiveReframing ? { retrospectiveReframing } : {}),
     ...(claimPerspectiveAudit ? { claimPerspectiveAudit } : {}),
     eventInterpretationSynthesis,
+    ...(characterArcSynthesis ? { characterArcSynthesis } : {}),
     languageCounts: Object.freeze({ ...languageCounts }),
     counts: Object.freeze({
       documents: documents.length,
@@ -385,6 +392,11 @@ export function understandMultilingualProject(input: {
       characterMemoryEntries: characterKnowledgeContext?.counts.memoryEntries ?? 0,
       dialogueDocuments: dialogueContext?.counts.documents ?? 0,
       interpretedEventDossiers: eventInterpretationSynthesis.counts.events,
+      characterArcDossiers: characterArcSynthesis?.counts.characters ?? 0,
+      characterArcAnnotations: characterArcSynthesis?.counts.annotations ?? 0,
+      characterArcDecisions: characterArcSynthesis?.counts.decisions ?? 0,
+      characterArcConsequences: characterArcSynthesis?.counts.consequences ?? 0,
+      characterArcUnresolvedRelations: characterArcSynthesis?.counts.unresolvedRelations ?? 0,
       eventsWithCausalContext: eventInterpretationSynthesis.counts.eventsWithCausalContext,
       eventsWithDialogueContext: eventInterpretationSynthesis.counts.eventsWithDialogue,
       eventsWithPerspectiveContext: eventInterpretationSynthesis.counts.eventsWithPerspectiveClaims,
@@ -441,6 +453,7 @@ export function understandMultilingualProject(input: {
       ...(retrospectiveReframing ? retrospectiveReframing.limitations : []),
       ...(claimPerspectiveAudit ? claimPerspectiveAudit.limitations : []),
       ...eventInterpretationSynthesis.limitations,
+      ...(characterArcSynthesis ? characterArcSynthesis.limitations : []),
       "La ejecución sobre 30 códigos y fixtures sintéticos no acredita precisión lingüística ni comprensión humana validada."
     ])
   });

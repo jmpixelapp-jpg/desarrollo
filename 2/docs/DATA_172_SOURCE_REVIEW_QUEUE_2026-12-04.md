@@ -59,3 +59,15 @@ Si el registro no demuestra el ejemplar base o si hay una capa editorial moderna
 - **P2:** incorporar diálogo, narración no literaria y prosa contemporánea libre de derechos como familias separadas, sin presentar un único poema o excerpto como cobertura representativa.
 
 **Contabilidad:** DATA-171 mantiene seis muestras técnicas adquiridas (ta, es, en, fr, bn, pl) en pruebas privadas. DATA-172 no añade fuentes al allowlist, no descarga textos, no modifica DATA-30 ni ninguno de sus gates.
+
+
+## Revisión adicional DATA-173 — candidatos que sí superan el gate bibliográfico preliminar
+
+De los recursos del manifiesto se aprobaron para pruebas privadas, tras revisión separada de edición y autor:
+
+- **pt:** `A Escrava Isaura`, primera edición de 1875; Bernardo Guimarães falleció en 1884; el registro de USP identifica Garnier/Belhatte y la fecha; la transcripción upstream declara abreviaturas superíndice aplanadas.
+- **it:** `Le avventure di Pinocchio`, texto de la edición Bemporad 1902, cotejada con scan; Collodi falleció en 1890; las ilustraciones de Chiostri no se reproducen.
+- **cs:** `Babička`, séptima impresión de 1924; Němcová falleció en 1862; Wikisource da la edición concreta e informa de una hoja introductoria de 1913.
+- **uk:** `Кобзарь`, primera edición de 1840; Shevchenko falleció en 1861; Library of Congress cataloga el original y British Library un facsímil. Es poesía, no prosa narrativa.
+
+El registro y sus cautelas se detallan en [DATA-173](DATA_173_FOUR_MORE_PD_CC0_LANGUAGES.md). Estas cuatro muestras pasan a allowlist para pruebas privadas, pero solo se contarán como adquiridas tras CI.

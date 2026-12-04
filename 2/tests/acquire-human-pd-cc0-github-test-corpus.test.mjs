@@ -33,7 +33,7 @@ const SAMPLE_BODIES = {
   "fr-candide-beuchot-1829-pd-cc0": (
     "Les habitants se réunirent près du jardin et parlèrent du travail, de la pluie et des saisons. " +
     "Chacun décrivit les chemins, les maisons et les changements observés dans la communauté. "
-  ).repeat(180)
+  ).repeat(180),
   "pt-memorias-posthumas-1881-pd-cc0": (
     "A comunidade reuniu os seus registos e descreveu com atenção as mudanças observadas ao longo do caminho. " +
     "Cada pessoa apresentou os factos, distinguiu as dúvidas das certezas e propôs uma forma responsável de continuar o trabalho. "

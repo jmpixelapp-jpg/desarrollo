@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -21,7 +21,7 @@ const execFile = promisify(execFileCallback);
 const SCRIPT_PATH = fileURLToPath(new URL("../scripts/ingest-source-corpus-jsonl.mjs", import.meta.url));
 const CLI_CREATOR_KEY_PAIR = generateKeyPairSync("ed25519");
 const CLI_CREATOR_KEY_ID = "cli-creator-es-2026";
-function cliAuthorshipDeclaration(creatorReference){
+function cliAuthorshipDeclaration(creatorReference,resourceBinding){
   const declaration={
     schemaVersion:"1.0.0",
     classification:"human-original",
@@ -31,7 +31,7 @@ function cliAuthorshipDeclaration(creatorReference){
     declarationReference:"internal-human-authorship-declaration:cli-es-v1",
     declaredAt:"2026-12-01T00:00:00.000Z"
   };
-  const payload=Buffer.from(JSON.stringify(buildHumanAuthorshipSigningPayload(declaration)),"utf8");
+  const payload=Buffer.from(JSON.stringify(buildHumanAuthorshipSigningPayload(declaration,resourceBinding)),"utf8");
   return {
     ...declaration,
     signature:{
@@ -363,7 +363,15 @@ test("el CLI recibe bytes originales en el workspace privado y ejecuta el prefli
       /declaración explícita de autoría humana/u.test(error.stderr)
   );
 
-  manifest.resource.authorshipDeclaration = cliAuthorshipDeclaration(manifest.resource.creatorReference);
+  const resourceBinding={
+    resourceId:manifest.resource.resourceId,
+    family:manifest.resource.family,
+    languageTag:manifest.resource.languageTag,
+    sha256:createHash("sha256").update(bytes).digest("hex")
+  };
+  manifest.resource.authorshipDeclaration = cliAuthorshipDeclaration(
+    manifest.resource.creatorReference,resourceBinding
+  );
   const signedDeclaration = manifest.resource.authorshipDeclaration;
   manifest.resource.authorshipDeclaration = {
     ...signedDeclaration,

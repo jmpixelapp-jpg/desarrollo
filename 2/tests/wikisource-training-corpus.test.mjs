@@ -6,6 +6,7 @@ import test from "node:test";
 import {
   decodeHtmlEntities,
   extractWikisourceText,
+  main,
   prepareWikisourceTrainingCorpus
 } from "../scripts/prepare-wikisource-training-corpus.mjs";
 
@@ -268,4 +269,11 @@ test("DATA-148 reconoce CC BY-SA 3.0 y normaliza la URL relativa devuelta por Me
   assert.equal(record.attributionRequired, true);
   assert.equal(record.wikisource.workLicense, "public-domain");
   assert.equal(record.wikisource.platformLicenseUrl, "https://creativecommons.org/licenses/by-sa/3.0/");
+});
+
+test("DATA-148 CLI rejects custom output roots and keeps production output private", async () => {
+  await assert.rejects(
+    main(["--manifest", "/tmp/manifest.json", "--dataset-version", "2026-12-03", "--output-root", "/tmp/public"]),
+    /opción desconocida/
+  );
 });

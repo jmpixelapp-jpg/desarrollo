@@ -88,6 +88,7 @@ test("Common Voice 27.0 aporta CC0 verificado para cubrir las brechas de Tatoeba
   }
   assert.match(commonVoiceImport, /Solo se admite CC0-1\.0/u);
   assert.match(commonVoiceImport, /ownerAuthorization\.allowedUses.*training|allowedUses\?\.includes\("training"\)/u);
+  assert.equal((commonVoiceImport.match(/const ownerAuthorization =/gu) ?? []).length, 1);
   assert.match(commonVoiceImport, /speaker identifiers intentionally discarded/u);
   assert.match(commonVoiceBatch, /common-voice-v27-intake-manifest/u);
   assert.match(commonVoiceArchive, /train\.tsv/u);

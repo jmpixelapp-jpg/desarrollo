@@ -2,6 +2,13 @@
 
 **Prioridad DATA-30:** crear escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. El material lingüístico externo —textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles— solo puede consultarse lícitamente como referencia para diseñar nuestros propios componentes; no se importa, copia, entrena ni incorpora al producto bajo el permiso general vigente. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md). Guía detallada: [DATA-159 — referencias externas y desarrollo independiente](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
 
+## DATA-162 / DATA-166 — escritos externos solo para pruebas privadas
+
+- [DATA-162 — autorización y salvaguardas](docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md)
+- [DATA-163 — triage de idiomas ausentes](docs/DATA_163_DATA154_MISSING_LANGUAGE_TRIAGE_2026-12-04.md)
+- [DATA-164 — recepción humana original](docs/DATA_164_ORIGINAL_HUMAN_INTAKE_ZERO_RECEIPTS_2026-12-04.md)
+- [DATA-166 — adquisición privada y recuperación](docs/DATA_166_PRIVATE_TEST_ACQUISITION_AND_RECOVERY.md)
+
 ## Punto de entrada
 
 - [Índice operativo](INDICE_OPERATIVO.md)

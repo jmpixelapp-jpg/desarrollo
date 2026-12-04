@@ -1,5 +1,8 @@
 # RUNTIME-30 0.6.9 — motor documental Unicode y estado multilingüe — 3 de diciembre de 2026
 
+> **Permiso permanente de corpus externo:** la autorización global para adquisición, auditoría, entrenamiento y evaluación está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). El entrenamiento Tatoeba está activo con CC0 y CC BY con atribución; Common Voice 27.0 CC0 se importa desde paquetes locales verificados con `scripts/import-common-voice-archives.mjs`. El lanzador [ENTRENAR_30_IDIOMAS.bat](ENTRENAR_30_IDIOMAS.bat) puede incorporar los paquetes locales de los diez idiomas con menos muestras Tatoeba y entrenar con un manifiesto combinado. El adaptador [ADQUIRIR_30_IDIOMAS.bat](ADQUIRIR_30_IDIOMAS.bat) sigue siendo solo pruebas CC0 en memoria.
+
+
 > **Permiso permanente de corpus externo:** el propietario autoriza adquisición, auditoría, preparación, entrenamiento lingüístico, evaluación y pruebas con datos externos bajo licencias verificadas. La decisión vinculante está en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y las instrucciones para agentes en [AGENTS.md](../AGENTS.md). El adaptador [ADQUIRIR_30_IDIOMAS.bat](ADQUIRIR_30_IDIOMAS.bat) es solo CC0 en memoria para pruebas; [ENTRENAR_30_IDIOMAS.bat](ENTRENAR_30_IDIOMAS.bat) ejecuta la ruta privada de entrenamiento autorizado con Tatoeba CC0 y CC BY con atribución. No copiar código de terceros ni afirmar que corpus externos son datos propios.
 
 

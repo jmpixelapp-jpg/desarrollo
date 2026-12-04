@@ -78,15 +78,17 @@ function response(url, body, { status = 200, contentType = "application/json" } 
 
 function createFetch({ htmlText = html, redirectOrigin = null } = {}) {
   const calls = [];
+  let pageCounter = 72;
   const fetchImpl = async (url, options) => {
     calls.push({ url, options });
     const parsed = new URL(url);
     const canonicalOrigin = redirectOrigin ?? parsed.origin;
     if (parsed.pathname.endsWith("/bare")) {
+      pageCounter += 1;
       const metadata = {
-        id: 73,
+        id: pageCounter,
         title: "A sample work",
-        latest: { id: 914, timestamp: "2026-12-02T18:22:00Z" },
+        latest: { id: 841 + pageCounter, timestamp: "2026-12-02T18:22:00Z" },
         content_model: "wikitext",
         license: {
           title: "CC BY-SA 4.0",

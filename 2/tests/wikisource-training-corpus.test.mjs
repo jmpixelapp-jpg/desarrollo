@@ -90,6 +90,7 @@ function createFetch({ htmlText = html, redirectOrigin = null, metadataLicense =
         title: "A sample work",
         latest: { id: 841 + pageCounter, timestamp: "2026-12-02T18:22:00Z" },
         content_model: "wikitext",
+        html_url: "https://en.wikisource.org/w/rest.php/v1/page/A_sample_work/html",
         license: {
           title: metadataLicense?.title ?? "CC BY-SA 4.0",
           url: metadataLicense?.url ?? "https://creativecommons.org/licenses/by-sa/4.0/"

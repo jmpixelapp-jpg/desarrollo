@@ -1,6 +1,6 @@
 # LNG-011B.22 — Plan operativo de captación de datos originales para 30 idiomas
 
-> **ADENDA DE CORPUS EXTERNOS REVOCADA — 2026-12-04:** la sección 9 registra una autorización anterior para importar y entrenar con corpus externos, ahora revocada por /AGENTS.md y PROJECT_PERMISSIONS.md. No ejecutar comandos, importadores, rutas o instrucciones de la sección 9, ni usar datos de terceros en fixtures, evaluación, holdout, entrenamiento o producto. Las secciones 1–8 se conservan como procedimiento de captación de material escrito originalmente para el proyecto o encargado con derechos expresos.
+> **ADENDA DE CORPUS EXTERNOS REVOCADA — 2026-12-03:** la sección 9 registra una autorización anterior para importar y entrenar con corpus externos, ahora revocada por /AGENTS.md y PROJECT_PERMISSIONS.md. No ejecutar comandos, importadores, rutas o instrucciones de la sección 9, ni usar datos de terceros en fixtures, evaluación, holdout, entrenamiento o producto. Las secciones 1–8 se conservan como procedimiento de captación de material escrito originalmente para el proyecto o encargado con derechos expresos.
 
 **Fecha:** 2026-12-01  
 **Área:** 1 — Ingesta  
@@ -143,7 +143,7 @@ La automatización puede validar formato, rutas, tamaños, hashes, conteos y par
 
 La recepción de corpus humano descrita aquí se realiza cuando existan documentos auténticos con sus derechos y expedientes. No es un bloqueo para seguir creando contenido lingüístico original asistido. El trabajo inmediato de Área 1 sigue siendo añadir datos sustantivos a los idiomas: lote de 120 textos nuevos (4 × 30 idiomas base), después las variantes regionales y los datos de morfología, sintaxis, léxico y nombres/transliteración. Ese contenido se cuenta como producción propia, no como corpus empírico humano. La instrucción operativa está en docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md.
 
-## 9. Adenda histórica del propietario — REVOCADA el 2026-12-04; no ejecutar
+## 9. Adenda histórica del propietario — REVOCADA el 2026-12-03; no ejecutar
 
 La autorización descrita en esta adenda quedó revocada el 4 de diciembre de 2026. Este apartado es un registro histórico, no una autorización ni un procedimiento ejecutable. Prevalecen /AGENTS.md y PROJECT_PERMISSIONS.md: consulta externa solo como referencia lícita para desarrollo original e independiente.
 

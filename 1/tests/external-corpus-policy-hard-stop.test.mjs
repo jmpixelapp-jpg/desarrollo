@@ -163,7 +163,7 @@ test("legacy external-corpus workflows are disabled and Windows CI only tests po
 test("Area 1 AI instructions supersede the revoked 2026-12-02 corpus-training authorization", async () => {
   const instructions = await read("../INSTRUCCIONES_IA.md");
   const ownerPolicy = await read("../../AGENTS.md");
-  const currentPolicyPosition = instructions.indexOf("POLÍTICA VIGENTE — 2026-12-04");
+  const currentPolicyPosition = instructions.indexOf("POLÍTICA VIGENTE — 2026-12-03");
   const historicalPolicyPosition = instructions.indexOf("Política histórica revocada — autorización externa del 2026-12-02");
   assert.ok(currentPolicyPosition >= 0, "the current reference-only notice must be present");
   assert.ok(historicalPolicyPosition > currentPolicyPosition, "the current notice must precede the historical authorization");
@@ -176,11 +176,11 @@ test("Area 1 index, directive and owner acquisition plan cannot reactivate super
   const index = await read("../INDICE_OPERATIVO.md");
   const directive = await read("../DIRECTIVA_TRABAJO_REAL_Y_CIERRE_2026-12-03.md");
   const acquisitionPlan = await read("../docs/PLAN_CAPTACION_ORIGINAL_30_IDIOMAS.md");
-  assert.match(index, /ÍNDICE VIGENTE — 2026-12-04/u);
+  assert.match(index, /ÍNDICE VIGENTE — 2026-12-03/u);
   assert.match(index, /REGISTRO HISTÓRICO; NO EJECUTAR/u);
   assert.match(index, /REINTENTAR_UD_30_IDIOMAS\.bat` es un launcher bloqueado/u);
-  assert.match(directive, /SUPERSEDIDA EL 2026-12-04 — NO EJECUTAR/u);
+  assert.match(directive, /SUPERSEDIDA EL 2026-12-03 — NO EJECUTAR/u);
   assert.match(directive, /Las órdenes de adquirir Tatoeba\/Common Voice\/UD, guardar corpus, ejecutar DATA-179 o entrenar perfiles ya no están vigentes/iu);
-  assert.match(acquisitionPlan, /ADENDA DE CORPUS EXTERNOS REVOCADA — 2026-12-04/u);
-  assert.match(acquisitionPlan, /Adenda histórica del propietario — REVOCADA el 2026-12-04/u);
+  assert.match(acquisitionPlan, /ADENDA DE CORPUS EXTERNOS REVOCADA — 2026-12-03/u);
+  assert.match(acquisitionPlan, /Adenda histórica del propietario — REVOCADA el 2026-12-03/u);
 });

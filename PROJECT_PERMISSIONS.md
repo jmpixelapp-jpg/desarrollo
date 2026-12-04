@@ -6,6 +6,8 @@
 
 > **Regla única:** el material de terceros, incluso cuando esté protegido por derechos de autor, puede consultarse lícitamente como referencia para estudiar y desarrollar nuestros propios componentes de forma independiente. No se copia ni se incorpora al producto. No se usa para entrenar o ajustar modelos del proyecto.
 
+Guía operativa detallada para DATA-30: [DATA-159 — referencias externas y desarrollo independiente](2/docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
+
 Esta regla **sustituye todas las autorizaciones anteriores más amplias** que pudieran interpretarse como permiso para copiar, adaptar, entrenar con, redistribuir o integrar directamente material de terceros. Cuando otros documentos o scripts contradigan esta política, prevalece este archivo.
 
 ## 1. Material que se puede consultar como referencia

@@ -173,7 +173,7 @@ function buildProfile(entry: LanguageCatalogEntry): LanguageRuntimeProfile {
     readiness: "technical-candidate-runtime-unvalidated",
     limitations: freezeArray([
       "El perfil registra políticas y brechas; no detecta idioma ni variante a partir del texto.",
-      "Las palabras usan reglas ortográficas propias en 27 idiomas; zh, ja y th requieren léxico propio aprobado y permanecen sin clasificar (partial) hasta que se aporte. No se delega en ICU/CLDR y no hay análisis morfológico, de clíticos ni de compuestos.",
+      "Las palabras usan reglas ortográficas propias por espacios/signos en 26 idiomas; zh, ja, th y vi requieren léxico propio aprobado para la variante exacta y permanecen parcial/no clasificadas donde falte cobertura. No se delega en ICU/CLDR y no hay análisis morfológico, de clíticos ni de compuestos.",
       "Las oraciones se separan mediante límites candidatos propios derivados de puntuación; las reglas todavía requieren validación lingüística por idioma y variante.",
       "Las señales de puntuación usan reglas candidatas por idioma base; la variante regional no se aplica ni se infiere.",
       "Las proyecciones NFC/NFD son derivadas y reversibles; nunca se sustituye el texto fuente.",

@@ -3,7 +3,7 @@
 **Corte:** 4 de diciembre de 2026  
 **Área:** 2 — corpus, adquisición, calidad y trazabilidad  
 **Rama:** `data163-multiscript-bn-pl-20261204`  
-**Estado:** registro revisado y añadido al allowlist; adquisición real pendiente de workflow.
+**Estado:** adquisición y auditoría privada verificadas en CI; PR #343 abierta, sin integrar en `main`.
 
 ## Obra y edición
 
@@ -52,3 +52,14 @@ El test de adquisición no certifica revisión nativa ni calidad gold.
 5. Localizar fuentes independientes para indonesio, rumano y danés.
 
 **Contabilidad:** diez idiomas ya adquiridos por CI; noruego está autorizado y registrado, pero sigue pendiente de ejecución.
+
+
+## Ejecución real DATA-163 — 4 de diciembre de 2026
+
+- Workflow: [DATA-163 #47440264745](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47440264745), commit `a4d7fbd5d8bcb6e369ad776c9e329e75c42ad16c`.
+- Resultado: **success**. Build Área 2 PASS; suite **31/31 PASS**; adquisición noruega completada en su propio workspace efímero; resumen agregado y limpieza final PASS.
+- `sourceBytes=653238`; `observedCodePoints=643966`; `sha256Verified=true`; `cc0EvidenceMatched=true`; `auditStatus=passed`; `coverageStatus=incomplete`; `warningCount=78`.
+- El auditor no emitió la categoría `language-fit-mixed` para esta muestra. La ausencia de la señal no demuestra corrección nativa ni naturalidad.
+- El informe no contiene el texto fuente (`sourceTextIncluded=false`) y mantiene `trainingUse=false`, `goldUse=false`, `redistribution=false` y `data30Admission=false`.
+
+Con esta ejecución quedan **once idiomas base adquiridos** en las pruebas privadas DATA-163: ta, es, en, fr, bn, pl, pt, it, cs, uk y no (11/30 bases, 11/97 tags). Sumando los once informes: **3.268.316 bytes de fuentes, 2.738.364 code points procesados y 435 advertencias**. Cinco muestras conservan señal `language-fit-mixed` (ta/es/bn/pt/uk) para revisión lingüística; no se elevan a gold. Ningún gate cambia y COMPRENSIÓN-30 sigue BLOCKED.

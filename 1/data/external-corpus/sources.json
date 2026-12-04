@@ -213,7 +213,27 @@
       "testOnlyNotes": [
         "The test-only pipeline is independent from the legacy model-training license allowlist.",
         "Test-only acquisition accepts only exact CC0 1.0 original sentences; translations and audio are excluded."
-      ]
+      ],
+      "projectOwnerAuthorizedUses": [
+        "acquisition",
+        "quality-audit",
+        "training",
+        "evaluation",
+        "functional-testing"
+      ],
+      "trainingLicensePolicy": {
+        "allowed": [
+          "CC0 1.0",
+          "CC BY 2.0 FR"
+        ],
+        "requirements": [
+          "verify exact per-sentence license",
+          "preserve contributor attribution for CC BY 2.0 FR",
+          "preserve source sentence URL and license URL",
+          "exclude unknown/problem licenses"
+        ],
+        "adapterStatus": "legacy training CLI currently disabled pending controlled reactivation under the owner authorization"
+      }
     },
     {
       "id": "mozilla-common-voice",
@@ -260,7 +280,23 @@
       ],
       "speakerIdentifiersRetained": false,
       "demographicFieldsRetained": false,
-      "releasePublishedAt": "2026-09-17"
+      "releasePublishedAt": "2026-09-17",
+      "projectOwnerAuthorizedUses": [
+        "acquisition",
+        "quality-audit",
+        "training",
+        "evaluation",
+        "functional-testing"
+      ],
+      "trainingLicensePolicy": {
+        "allowed": [
+          "CC0-1.0"
+        ],
+        "requirements": [
+          "verify exact downloaded package release, locale and CC0-1.0 before import"
+        ],
+        "adapterStatus": "legacy transcript-to-disk importer currently disabled pending controlled reactivation under the owner authorization"
+      }
     }
   ],
   "testOnlyAuthorization": {
@@ -273,6 +309,40 @@
     "modelTrainingAllowed": false,
     "productContentAllowed": false,
     "redistributionAllowed": false,
-    "scope": "Real external text may be acquired only for temporary RUNTIME-30 functional and regression tests."
+    "scope": "This permission applies only to the dedicated in-memory RUNTIME-30 test adapter; it does not restrict project-level training with other externally licensed corpora."
+  },
+  "projectOwnerAuthorization": {
+    "decisionId": "OWNER-AUTH-EXT-CORPUS-2026-12-02",
+    "authorizedAt": "2026-12-02",
+    "reaffirmedAt": "2026-12-03",
+    "authorizedBy": "project-owner",
+    "status": "active",
+    "purpose": "accelerate acquisition, preparation, linguistic training, evaluation and functional testing across the project's 30 target languages",
+    "allowedUses": [
+      "acquisition",
+      "quality-audit",
+      "cleaning-and-normalization",
+      "training",
+      "evaluation",
+      "functional-testing"
+    ],
+    "dataOnly": true,
+    "thirdPartySourceCodeAllowed": false,
+    "thirdPartySoftwareOrRuntimeAllowed": false,
+    "thirdPartyPretrainedWeightsAllowed": false,
+    "ownershipClaimAllowed": false,
+    "provenanceRequired": true,
+    "privateStorageDefault": true,
+    "licenseRules": {
+      "CC0-1.0": "allowed",
+      "CC0 1.0": "allowed",
+      "public-domain-verified": "allowed-with-evidence",
+      "CC-BY": "allowed-with-attribution-and-exact-license-check",
+      "CC-BY-SA": "blocked-pending-documented-ShareAlike-compatibility-review",
+      "CC-BY-NC": "excluded-by-default",
+      "CC-BY-ND": "excluded-by-default",
+      "unknown-or-unverified": "blocked"
+    },
+    "instruction": "This project-level authorization supersedes any test-adapter-only restriction in individual scripts. A test-only adapter remains test-only; it does not revoke project-level permission to train with other compatible external corpora."
   }
 }

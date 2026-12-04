@@ -67,6 +67,33 @@ function requireHttpsUrl(value, label) {
   return urlText;
 }
 
+export function brazilAuthorTermEndYear(deathYear) {
+  if (!Number.isSafeInteger(deathYear) || deathYear < 1 || deathYear > 2026) {
+    throw new RangeError("El año de fallecimiento debe ser un entero válido.");
+  }
+  // Lei 9.610/1998 art. 41: 70 years from 1 January after the death year.
+  return deathYear + 70;
+}
+
+export function assertBrazilPublicDomainTerm(deathYear, currentYear = new Date().getUTCFullYear()) {
+  if (!Number.isSafeInteger(currentYear) || currentYear < 1) {
+    throw new RangeError("El año de revisión debe ser válido.");
+  }
+  const termEndYear = brazilAuthorTermEndYear(deathYear);
+  if (termEndYear >= currentYear) {
+    throw new Error("El plazo patrimonial calculado todavía no ha expirado en la jurisdicción BR.");
+  }
+  return Object.freeze({
+    deathYear,
+    termEndYear,
+    publicDomainFromYear: termEndYear + 1,
+    checkedInYear: currentYear,
+    jurisdictionCode: "BR",
+    legalRule: "Lei 9.610/1998 art. 41",
+    status: "date-threshold-passed-not-a-legal-opinion"
+  });
+}
+
 function rawUrl(commit, path) {
   if (!/^[a-f0-9]{40}$/iu.test(commit)) {
     throw new TypeError("El commit fijado no es SHA-1 hexadecimal.");
@@ -221,10 +248,10 @@ async function loadApprovedRecord(sampleId) {
   for (const field of ["manifestPath", "licensePath", "sourcePath"]) safeRepoPath(record[field], field);
   for (const field of [
     "sourceWorkUrl", "sourceEditionEvidenceUrl", "authorshipEvidenceUrl", "workEvidenceUrl",
-    "legalEvidenceUrl", ...(record.additionalHumanContributors ?? []).flatMap(item =>
-      item.evidenceUrl ? [] : []
-    )
+    "bibliographicEvidenceUrl", "legalEvidenceUrl"
   ]) requireHttpsUrl(record[field], field);
+  const authorRightsTerm = assertBrazilPublicDomainTerm(record.authorDeathYear);
+  const contributorRightsTerms = [];
   for (const contributor of record.additionalHumanContributors ?? []) {
     if (!contributor || typeof contributor !== "object" ||
         !Number.isSafeInteger(contributor.deathYear) || contributor.deathYear < 1 ||
@@ -233,6 +260,11 @@ async function loadApprovedRecord(sampleId) {
       throw new TypeError("La contribución humana adicional carece de autor, tipo o año de fallecimiento verificables.");
     }
     if (contributor.evidenceUrl) requireHttpsUrl(contributor.evidenceUrl, "additionalHumanContributors.evidenceUrl");
+    contributorRightsTerms.push(Object.freeze({
+      author: contributor.author,
+      contribution: contributor.contribution,
+      ...assertBrazilPublicDomainTerm(contributor.deathYear)
+    }));
   }
   if (!Number.isSafeInteger(record.publicationYear) || record.publicationYear < 1 ||
       !Number.isSafeInteger(record.sourceEditionYear) || record.sourceEditionYear < 1 ||
@@ -244,7 +276,13 @@ async function loadApprovedRecord(sampleId) {
       !Array.isArray(record.sourceNoteIncludes) || record.sourceNoteIncludes.length < 1) {
     throw new Error("El registro requiere expectativas explícitas para manifiesto y frontmatter.");
   }
-  return record;
+  return Object.freeze({
+    ...record,
+    rightsTermChecks: Object.freeze({
+      author: Object.freeze({ author: record.author, contribution: "underlying-work", ...authorRightsTerm }),
+      additionalContributors: Object.freeze(contributorRightsTerms)
+    })
+  });
 }
 
 async function createPrivateWorkspace(workspacePath) {
@@ -384,6 +422,7 @@ export async function acquireHumanGithubPdCc0Sample({
         evidenceUrl: record.legalEvidenceUrl,
         reviewedAt: record.rightsReviewedAt,
         sourceEditionYear: record.sourceEditionYear,
+        rightsTermChecks: record.rightsTermChecks,
         additionalHumanContributors: record.additionalHumanContributors ?? [],
         additionalContributorEvidenceUrl: record.additionalContributorEvidenceUrl,
         workEvidenceUrl: record.workEvidenceUrl,

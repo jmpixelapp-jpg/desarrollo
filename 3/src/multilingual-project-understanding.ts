@@ -18,6 +18,7 @@ import {
 import { buildNarrativeProjectDialogueContext, type NarrativeProjectDialogueDocumentInput, type NarrativeProjectDialogueContextReport } from "./narrative-project-dialogue-context.js";
 import { bridgeNarrativeEventsToDialogue, type NarrativeEventDialogueBridgeReport } from "./narrative-event-dialogue-bridge.js";
 import type { CharacterDialogueEventInput } from "./character-dialogue-audit.js";
+import { auditNarrativeProjectDialogueExchanges, type NarrativeProjectDialogueExchangeAuditReport } from "./narrative-project-dialogue-exchange-audit.js";
 
 export const MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION = "0.1.0" as const;
 export const MAX_MULTILINGUAL_PROJECT_DOCUMENTS = 1_000;
@@ -49,6 +50,7 @@ export interface MultilingualProjectUnderstandingReport {
   readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeContextReport;
   readonly dialogueContext?: NarrativeProjectDialogueContextReport;
   readonly eventDialogueBridge?: NarrativeEventDialogueBridgeReport;
+  readonly dialogueExchangeAudit?: NarrativeProjectDialogueExchangeAuditReport;
   readonly languageCounts: Readonly<Partial<Record<SupportedLanguage, number>>>;
   readonly counts: Readonly<{
     documents: number;
@@ -94,6 +96,9 @@ export interface MultilingualProjectUnderstandingReport {
     characterKnowledgeEntries: number;
     characterMemoryEntries: number;
     dialogueDocuments: number;
+    dialogueExchangeLinks: number;
+    dialogueExchangeLinksAcrossDocuments: number;
+    dialogueExchangeProblems: number;
     dialogueUtterancesLocated: number;
     dialogueUtterancesAmbiguous: number;
     dialogueUtterancesUnmatched: number;
@@ -215,6 +220,9 @@ export function understandMultilingualProject(input: {
     events: workContext.events,
     ...(input.crossDocumentCausalLinks !== undefined ? { links: input.crossDocumentCausalLinks } : {})
   });
+  const dialogueExchangeAudit = input.dialogueEvents
+    ? auditNarrativeProjectDialogueExchanges({ projectId: input.projectId, snapshots: input.documents.map(item => item.snapshot), events: input.dialogueEvents })
+    : undefined;
   const eventDialogueBridge = input.dialogueEvents
     ? bridgeNarrativeEventsToDialogue({ work: workContext, snapshots: input.documents.map(item => item.snapshot), dialogueEvents: input.dialogueEvents })
     : undefined;
@@ -290,6 +298,7 @@ export function understandMultilingualProject(input: {
     ...(characterKnowledgeContext ? { characterKnowledgeContext } : {}),
     ...(dialogueContext ? { dialogueContext } : {}),
     ...(eventDialogueBridge ? { eventDialogueBridge } : {}),
+    ...(dialogueExchangeAudit ? { dialogueExchangeAudit } : {}),
     languageCounts: Object.freeze({ ...languageCounts }),
     counts: Object.freeze({
       documents: documents.length,
@@ -335,6 +344,9 @@ export function understandMultilingualProject(input: {
       characterKnowledgeEntries: characterKnowledgeContext?.counts.knowledgeEntries ?? 0,
       characterMemoryEntries: characterKnowledgeContext?.counts.memoryEntries ?? 0,
       dialogueDocuments: dialogueContext?.counts.documents ?? 0,
+      dialogueExchangeLinks: dialogueExchangeAudit?.counts.validLinks ?? 0,
+      dialogueExchangeLinksAcrossDocuments: dialogueExchangeAudit?.counts.linkedAcrossDocuments ?? 0,
+      dialogueExchangeProblems: dialogueExchangeAudit?.findings.filter(item => item.status !== "linked-question-valid").length ?? 0,
       dialogueUtterancesLocated: eventDialogueBridge?.counts.uniquelyLocated ?? 0,
       dialogueUtterancesAmbiguous: eventDialogueBridge?.counts.ambiguousLocations ?? 0,
       dialogueUtterancesUnmatched: eventDialogueBridge?.counts.unmatched ?? 0,
@@ -368,6 +380,7 @@ export function understandMultilingualProject(input: {
       ...(characterKnowledgeContext ? characterKnowledgeContext.limitations : []),
       ...(dialogueContext ? dialogueContext.limitations : []),
       ...(eventDialogueBridge ? eventDialogueBridge.limitations : []),
+      ...(dialogueExchangeAudit ? dialogueExchangeAudit.limitations : []),
       "La ejecución sobre 30 códigos y fixtures sintéticos no acredita precisión lingüística ni comprensión humana validada."
     ])
   });

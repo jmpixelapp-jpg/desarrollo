@@ -250,8 +250,16 @@
     {
       "baseLanguage": "fa",
       "languageTag": "fa",
-      "status": "pending-source-verification",
-      "reason": "An alternative Persian public-domain-marked scan was located: The Gulistan of Shaik Saday (Calcutta, 1861, Wellcome Collection), but it is a 592-page bilingual Persian/English scan and needs a separate PDF workflow, title-page/rights review for the English translation layer, Persian extraction validation and transcription/licence checks. Keep pending in the HTML importer."
+      "status": "candidate",
+      "sourceEdition": "fa",
+      "pageTitle": "منطق‌الطیر",
+      "title": "منطق‌الطیر — چاپ پاریس ۱۸۵۷",
+      "author": "Farid al-Din Attar",
+      "authorDeathYear": 1221,
+      "firstPublicationYear": 1857,
+      "sourceEditionYear": 1857,
+      "authorEvidenceUrl": "https://www.iranicaonline.org/articles/attar-farid-al-din-poet/",
+      "workEvidenceUrl": "https://fa.wikisource.org/wiki/منطق‌الطیر"
     },
     {
       "baseLanguage": "id",

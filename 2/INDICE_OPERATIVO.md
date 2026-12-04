@@ -328,3 +328,13 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Tomóchic: texto completo 387.660 puntos/unidades, 2 tramos, 1 frontera, 1 documento completo técnico, 0 parciales, 0 omisiones; 54 advertencias; languageFit=mixed.
 - Conteos de escritura: latino 305.652, árabe 7, hebreo 3, tailandés 1, comunes 81.997. Fuente OCR ruidosa, no gold ni revisión nativa.
 - Muestra base es; no acredita es-MX ni modifica G-DATA-30/G-EXTRACT-30; COMPRENSIÓN-30 sigue bloqueada. Staging temporal eliminado.
+
+
+## DATA-170 — cuatro adquisiciones privadas PD/CC0 ejecutadas
+- Workflow [47308674943](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47308674943) SUCCESS: pruebas, adquisiciones tamil/español/inglés/francés, auditoría y limpieza.
+- Tamil ta: 90.253 puntos, 1 completo, 33 advertencias, 0 omisiones; languageFit=mixed.
+- Español es: 387.660 puntos, 1 completo (2 tramos, 1 frontera), 54 advertencias, 0 omisiones; languageFit=mixed.
+- Inglés en: 169.137 puntos, 1 completo, 26 advertencias, 0 omisiones; languageFit=consistent.
+- Francés fr: 198.439 puntos, 1 completo, 27 advertencias, 0 omisiones; languageFit=consistent.
+- Derechos: revisión específica de obra, edición y transcripción CC0; idioma se contabiliza en los tags base ta/es/en/fr. es-MX, en-US y fr-FR no quedan acreditados como variantes del catálogo.
+- Cada obra tuvo su propio workspace efímero, borrado al final. No hay corpus combinado persistente; no cambia G-DATA-30=0/30, G-EXTRACT-30=0/30 ni el bloqueo de COMPRENSIÓN-30.

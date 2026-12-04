@@ -172,7 +172,7 @@ function summarizeObservation(snapshot, observation) {
     language: snapshot.language,
     sourceStatus: observation.status,
     processedCodePoints: observation.counts.codePoints,
-    graphemes: observation.graphemeSegmentation.graphemes.length,
+    graphemes: observation.graphemeSegmentation.graphemeCount,
     textUnitsStatus: observation.textUnits.status,
     textUnitCount: observation.textUnits.counts.units,
     unresolvedRunCount: observation.textUnits.counts.unresolvedRuns,

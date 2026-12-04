@@ -1981,3 +1981,6 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 ## Puerta operativa obligatoria antes de continuar ampliando Fase 3
 
 La prioridad maestra de 3/docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md establece que solo debe trabajarse en la primera fase incompleta. La inspección de 1/data/own-language-packs/README.md muestra 30 manifiestos, pero 0/30 paquetes READY_OFFLINE, 60/1.358 pares familia-variante declarados/íntegros, cero aprobados y recursos pendientes de revisión. La Fase 1 no está cerrada. Carpeta 2 registra 3.076 escritos originales del proyecto, pero son sintéticos asistidos por IA, no humanos ni gold; el inventario por sí solo no abre la Fase 3. Por tanto, este incremento queda validado como componente técnico aislado, pero no se debe ampliar la interpretación de corpus ni declarar COMPRENSIÓN-30 ejecutada sobre los datos de los 30 idiomas hasta que se cierre la puerta previa y la Fase 2 se valide según su criterio.
+
+
+- **CI de HEAD posterior:** workflow Área 3 #47448664442 SUCCESS sobre commit `5bb5b04b14df0e7ff57d95b488a7224d95aa4727`; type-check, build y suite completa **2.679/2.679 PASS**, 0 fallos. Se corrigió además un TS2322 en `multilingual-contextual-lexical-sense-analysis.ts` haciendo literal la tupla de dimensiones de revisión (`as const`). Esta corrección no altera la lógica de COMPRENSIÓN-30.

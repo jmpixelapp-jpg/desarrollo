@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { collectProjectTestFiles, RETIRED_EXTERNAL_CORPUS_TEST_FILES } from "../scripts/run-project-tests.mjs";
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoot = join(packageRoot, "src");
@@ -86,5 +87,16 @@ test("el código de producto no delega trabajo a procesos, ejecutables o red", a
     for (const [pattern, label] of forbidden) {
       assert.doesNotMatch(source, pattern, file + " contiene una operación externa: " + label);
     }
+  }
+});
+
+test("la suite global excluye de forma explícita las pruebas de pipelines externos retirados", async () => {
+  const manifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
+  assert.equal(manifest.scripts.test, "npm run build && node scripts/run-project-tests.mjs");
+  const files = await collectProjectTestFiles();
+  const names = new Set(files.map(file => file.split(/[\\\\/]/u).at(-1)));
+  assert.ok(names.has("own-development-policy.test.mjs"));
+  for (const retiredFile of RETIRED_EXTERNAL_CORPUS_TEST_FILES) {
+    assert.equal(names.has(retiredFile), false, retiredFile + " no debe ejecutarse en la suite global");
   }
 });

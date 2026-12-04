@@ -1846,3 +1846,15 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - **Ajustes de validación de la misma ronda:** CI detectó primero una incompatibilidad de `exactOptionalPropertyTypes` al pasar una propiedad opcional con valor `undefined`; se corrigió usando inclusión condicional de `links`. La siguiente suite ejecutó 2.619 pruebas y detectó una aserción antigua que esperaba literalmente la frase previa de limitaciones; se conservó la formulación de abstención compatible con el contrato y se añadió una aserción explícita de que no aparecen vínculos entre capítulos sin anotación. Nueva ejecución pendiente sobre el commit final.
 
 - **Validación final:** CI Área 3 #47301978876 SUCCESS; type-check, build y suite completa **2.619/2.619 pruebas aprobadas, 0 fallos**. Commit validado: `7d8f620a02aff6e96b2d09a14dbc0818f7db66cf`.
+
+
+## 2026-12-04 — composición de conocimiento, memoria y perspectiva de personajes a nivel de obra
+
+- **Brecha:** los módulos de evolución de conocimiento, transmisión, divergencia epistemológica y trayectorias existían como capacidades separadas; el orquestador de proyecto no ofrecía un punto único para ejecutarlos conjuntamente.
+- **Implementación:** nuevo `src/narrative-project-character-knowledge-context.ts`. Compone evolución de conocimiento/memoria, trayectorias epistemológicas, auditoría de transferencias y divergencias desde un contexto narrativo, continuidad de identidad revisada, snapshots, orden editorial explícito, bindings y anotaciones de conocimiento/memoria.
+- **Integración:** `understandMultilingualProject` acepta opcionalmente `characterKnowledgeContext`, devuelve el informe compuesto y expone contadores agregados. El módulo se exporta desde `src/index.ts`.
+- **Diálogo y fuentes:** las transferencias se auditan solo cuando hay anotación de evento y binding de fuente; la adquisición previa del emisor debe estar anotada. No se infiere que hablar equivale a saber, comprender o creer.
+- **Perspectiva:** las divergencias se presentan como señales para revisión, no como contradicciones factuales ni prueba de engaño. Memoria y conocimiento se mantienen como dimensiones separadas.
+- **Regresión:** nuevo `tests/narrative-project-character-knowledge-context.test.mjs` y ampliación de `tests/multilingual-project-understanding.test.mjs` para integración del orquestador. Casos de identidad incompatible, fuente no resuelta, ambigüedad y orden/revisión documental.
+- **Documentación:** ampliada `docs/USO_COMPRENSION_PROYECTO_COMPLETO.md`.
+- **CI:** pendiente para esta ronda.

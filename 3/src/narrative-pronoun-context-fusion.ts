@@ -7,14 +7,23 @@ export const NARRATIVE_PRONOUN_CONTEXT_FUSION_VERSION = "0.1.0" as const;
 
 export interface NarrativePronounFusedCandidate {
   readonly entityId: string;
+  readonly matchedForm: string;
+  readonly mentionEvidence: NarrativePronounReference["candidates"][number]["mentionEvidence"];
   readonly continuityRecurrence: boolean;
+  readonly continuityDocumentCount: number;
+  readonly continuityObservedForms: readonly string[];
   readonly eventCoLocation: boolean;
+  readonly eventIds: readonly string[];
   readonly dialogueParticipantMatch: boolean;
+  readonly dialogueUtteranceIds: readonly string[];
   readonly independentContextCount: number;
   readonly evidenceStrength: "multiple-context-signals" | "single-context-signal" | "no-context-signal";
 }
 export interface NarrativePronounFusedItem {
   readonly findingId: string;
+  readonly pronoun: string;
+  readonly role: NarrativePronounReference["role"];
+  readonly pronounEvidence: NarrativePronounReference["pronounEvidence"];
   readonly candidateEntityIds: readonly string[];
   readonly candidates: readonly NarrativePronounFusedCandidate[];
   readonly contextAgreement: "convergent" | "partial" | "no-agreement" | "ambiguous-source";
@@ -108,22 +117,34 @@ export function fuseNarrativePronounContexts(input: {
       throw new RangeError("La referencia contiene candidatos duplicados.");
     }
 
-    const continuityIds = new Set(continuity.candidates
-      .filter((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) => candidate.continuityOccurrenceVerified &&
-        candidate.identityStatus === "upstream-id-unverified")
-      .map((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) => candidate.entityId));
+    const continuityByEntity = new Map(continuity.candidates
+      .filter((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) =>
+        candidate.continuityOccurrenceVerified && candidate.identityStatus === "upstream-id-unverified")
+      .map((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) =>
+        [candidate.entityId, candidate] as const));
     const eventIds = new Set(event.coLocatedCandidateEntityIds);
     const dialogueIds = new Set(dialogue.participantCandidateMatch && dialogue.participantId
       ? [dialogue.participantId] : []);
     const ambiguous = event.status === "ambiguous" || dialogue.status === "ambiguous";
-    const candidates = candidateIds.map((entityId:string) => {
-      const continuityRecurrence = continuityIds.has(entityId);
+    const candidates = reference.candidates.map((sourceCandidate: NarrativePronounReference["candidates"][number]) => {
+      const entityId = sourceCandidate.entityId;
+      const continuity = continuityByEntity.get(entityId);
+      const continuityRecurrence = continuity !== undefined;
       const eventCoLocation = eventIds.has(entityId);
       const dialogueParticipantMatch = dialogueIds.has(entityId);
       const independentContextCount = Number(continuityRecurrence) +
         Number(eventCoLocation) + Number(dialogueParticipantMatch);
       return Object.freeze({
-        entityId, continuityRecurrence, eventCoLocation, dialogueParticipantMatch,
+        entityId,
+        matchedForm: sourceCandidate.matchedForm,
+        mentionEvidence: sourceCandidate.mentionEvidence,
+        continuityRecurrence,
+        continuityDocumentCount: continuity?.recurringDocumentCount ?? 0,
+        continuityObservedForms: Object.freeze([...(continuity?.observedForms ?? [])]),
+        eventCoLocation,
+        eventIds: Object.freeze(eventCoLocation ? [...event.eventIds] : []),
+        dialogueParticipantMatch,
+        dialogueUtteranceIds: Object.freeze(dialogueParticipantMatch ? [...dialogue.utteranceIds] : []),
         independentContextCount,
         evidenceStrength: independentContextCount >= 2 ? "multiple-context-signals" as const :
           independentContextCount === 1 ? "single-context-signal" as const : "no-context-signal" as const
@@ -140,6 +161,9 @@ export function fuseNarrativePronounContexts(input: {
     else noAgreementCount += 1;
     return Object.freeze({
       findingId: reference.findingId,
+      pronoun: reference.pronoun,
+      role: reference.role,
+      pronounEvidence: reference.pronounEvidence,
       candidateEntityIds: Object.freeze(candidateIds),
       candidates: Object.freeze(candidates),
       contextAgreement,

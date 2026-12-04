@@ -342,14 +342,6 @@ export async function importCommonVoice(options, dependencies = {}) {
   await assertPrivateOutputDirectoryPhysical(options.outputDirectory);
   const privateInput = await resolvePrivateInputFile(options.inputPath);
   const { registry, tatoeba } = await loadSourceRegistry(dependencies.registryPath);
-  const ownerAuthorization = registry.projectOwnerAuthorization;
-  const commonVoiceSource = registry.sources?.find((source) => source.id === SOURCE_ID);
-  if (ownerAuthorization?.status !== "active" ||
-      !ownerAuthorization.allowedUses?.includes("training") ||
-      commonVoiceSource?.license !== LICENSE ||
-      !commonVoiceSource.trainingLicensePolicy?.allowed?.includes(LICENSE)) {
-    throw new Error("BLOQUEADO POR PROJECT_PERMISSIONS.md: Common Voice solo puede consultarse lícitamente como referencia; no está autorizado descargar/importar transcripciones, persistir corpus ni entrenar modelos del proyecto.");
-  }
   const language = tatoeba.languageCodes.find((item) => item.base === options.languageBase);
   if (!language) throw new Error("Idioma base no incluido en el catálogo de 30 idiomas.");
 

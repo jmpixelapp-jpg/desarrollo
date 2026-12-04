@@ -18,6 +18,7 @@ import {
 import { buildNarrativeProjectDialogueContext, type NarrativeProjectDialogueDocumentInput, type NarrativeProjectDialogueContextReport } from "./narrative-project-dialogue-context.js";
 import { bridgeNarrativeEventsToDialogue, type NarrativeEventDialogueBridgeReport } from "./narrative-event-dialogue-bridge.js";
 import type { CharacterDialogueEventInput } from "./character-dialogue-audit.js";
+import { alignNarrativeDialogueWithKnowledge, type NarrativeDialogueKnowledgeAlignmentReport } from "./narrative-dialogue-knowledge-alignment.js";
 import { auditNarrativeProjectDialogueExchanges, type NarrativeProjectDialogueExchangeAuditReport } from "./narrative-project-dialogue-exchange-audit.js";
 
 export const MULTILINGUAL_PROJECT_UNDERSTANDING_VERSION = "0.1.0" as const;
@@ -51,6 +52,7 @@ export interface MultilingualProjectUnderstandingReport {
   readonly dialogueContext?: NarrativeProjectDialogueContextReport;
   readonly eventDialogueBridge?: NarrativeEventDialogueBridgeReport;
   readonly dialogueExchangeAudit?: NarrativeProjectDialogueExchangeAuditReport;
+  readonly dialogueKnowledgeAlignment?: NarrativeDialogueKnowledgeAlignmentReport;
   readonly languageCounts: Readonly<Partial<Record<SupportedLanguage, number>>>;
   readonly counts: Readonly<{
     documents: number;
@@ -96,6 +98,9 @@ export interface MultilingualProjectUnderstandingReport {
     characterKnowledgeEntries: number;
     characterMemoryEntries: number;
     dialogueDocuments: number;
+    dialogueKnowledgeAlignments: number;
+    dialogueKnowledgeCompatibleAcquisitions: number;
+    dialogueKnowledgeUnmatched: number;
     dialogueExchangeLinks: number;
     dialogueExchangeLinksAcrossDocuments: number;
     dialogueExchangeProblems: number;
@@ -220,6 +225,9 @@ export function understandMultilingualProject(input: {
     events: workContext.events,
     ...(input.crossDocumentCausalLinks !== undefined ? { links: input.crossDocumentCausalLinks } : {})
   });
+  const dialogueKnowledgeAlignment = input.dialogueEvents && input.characterKnowledgeContext
+    ? alignNarrativeDialogueWithKnowledge({ projectId: input.projectId, snapshots: input.documents.map(item => item.snapshot), dialogueEvents: input.dialogueEvents, knowledgeEvents: input.characterKnowledgeContext.knowledgeEvents })
+    : undefined;
   const dialogueExchangeAudit = input.dialogueEvents
     ? auditNarrativeProjectDialogueExchanges({ projectId: input.projectId, snapshots: input.documents.map(item => item.snapshot), events: input.dialogueEvents })
     : undefined;
@@ -299,6 +307,7 @@ export function understandMultilingualProject(input: {
     ...(dialogueContext ? { dialogueContext } : {}),
     ...(eventDialogueBridge ? { eventDialogueBridge } : {}),
     ...(dialogueExchangeAudit ? { dialogueExchangeAudit } : {}),
+    ...(dialogueKnowledgeAlignment ? { dialogueKnowledgeAlignment } : {}),
     languageCounts: Object.freeze({ ...languageCounts }),
     counts: Object.freeze({
       documents: documents.length,
@@ -344,6 +353,9 @@ export function understandMultilingualProject(input: {
       characterKnowledgeEntries: characterKnowledgeContext?.counts.knowledgeEntries ?? 0,
       characterMemoryEntries: characterKnowledgeContext?.counts.memoryEntries ?? 0,
       dialogueDocuments: dialogueContext?.counts.documents ?? 0,
+      dialogueKnowledgeAlignments: dialogueKnowledgeAlignment?.counts.candidateUtterances ?? 0,
+      dialogueKnowledgeCompatibleAcquisitions: dialogueKnowledgeAlignment?.counts.compatibleTemporalAlignments ?? 0,
+      dialogueKnowledgeUnmatched: dialogueKnowledgeAlignment?.counts.unmatched ?? 0,
       dialogueExchangeLinks: dialogueExchangeAudit?.counts.validLinks ?? 0,
       dialogueExchangeLinksAcrossDocuments: dialogueExchangeAudit?.counts.linkedAcrossDocuments ?? 0,
       dialogueExchangeProblems: dialogueExchangeAudit?.findings.filter(item => item.status !== "linked-question-valid").length ?? 0,
@@ -381,6 +393,7 @@ export function understandMultilingualProject(input: {
       ...(dialogueContext ? dialogueContext.limitations : []),
       ...(eventDialogueBridge ? eventDialogueBridge.limitations : []),
       ...(dialogueExchangeAudit ? dialogueExchangeAudit.limitations : []),
+      ...(dialogueKnowledgeAlignment ? dialogueKnowledgeAlignment.limitations : []),
       "La ejecución sobre 30 códigos y fixtures sintéticos no acredita precisión lingüística ni comprensión humana validada."
     ])
   });

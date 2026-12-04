@@ -1,0 +1,122 @@
+# DATA-163 — autorización limitada para corpus humano de prueba PD/CC0
+
+**Fecha:** 4 de diciembre de 2026  
+**Área:** 2 — adquisición y observación de texto  
+**Tipo:** autorización específica del propietario para pruebas privadas  
+**Alcance:** textos humanos originales en los 30 idiomas base y, solo cuando se acredite, sus tags regionales
+
+## 1. Autorización y límite
+
+El propietario ha indicado expresamente que se busquen textos humanos reales suficientes para probar el desarrollo práctico de DATA-30. Esta ficha documenta una excepción limitada a la regla general de consulta de referencias externas:
+
+- Se permite identificar, descargar, conservar localmente y procesar obras **de dominio público o CC0**, únicamente para pruebas técnicas privadas de adquisición, Unicode, escritura, estructura, puntuación, citas, unidades y extracción.
+- La autorización cubre solo obras cuya situación de derechos esté comprobada individualmente. La licencia del conjunto o de la web no sustituye la comprobación de la obra, edición, traducción y transcripción concretas.
+- Los archivos fuente solo se guardan en el directorio privado 2/.private-human-test-corpus/, ignorado por Git. No subir manuscritos, fragmentos, OCR, HTML ni JSONL de textos externos al repositorio.
+- No usar estos materiales para entrenamiento, ajuste, destilación, producto, runtime, publicación, redistribución, creación de corpus gold ni admisión en el intake author-owned.
+- No ejecutar ni desactivar los pipelines externos históricos bloqueados. El nuevo auditor audit:human-test-corpus es un recorrido aislado para pruebas de entrada; no es un bypass de Tatoeba, Common Voice, Wikisource ni de los hard-stops existentes.
+- No elevar DATA-30, G-DATA-30, G-EXTRACT-30 ni COMPRENSIÓN-30 por la mera presencia de obras públicas. El corpus de prueba externo no es corpus original propiedad del proyecto.
+
+Esta excepción modifica solo el límite interno de **prueba privada con PD/CC0**. No concede permisos sobre material protegido ni sustituye las leyes, licencias, condiciones de acceso o derechos de terceros.
+
+## 2. Revisión obligatoria por obra
+
+Cada documento necesita un manifiesto privado con:
+
+1. Título, autor humano, idioma original y URL exacta de la obra.
+2. Fuente, edición y fecha/publicación identificables.
+3. Base de derechos de la obra: public-domain o CC0-1.0.
+4. Base de derechos de la edición y de la transcripción/OCR, revisadas por separado; ambas deben ser public-domain o CC0-1.0.
+5. Evidencia HTTPS del estado de derechos y fundamento de la jurisdicción revisada.
+6. Referencia y fecha de revisión de derechos; esta atestación no se considera autenticada criptográficamente por el programa.
+7. Evidencia de autoría humana y confirmación de que el texto está en su idioma original, no es una traducción reutilizada.
+8. Para todo tag distinto del código base, evidencia y revisión específica de la variante. No asignar en-CA, es-MX, ar-EG u otros tags por inferencia geográfica o por la etiqueta general del repositorio.
+
+Se rechazan licencias ausentes, desconocidas, incompatibles o no verificables; páginas con solo acceso gratuito; traducciones con derechos separados sin comprobar; ediciones modernas con derechos propios; y contenido cuya consulta o descarga automatizada infrinja los términos del proveedor.
+
+## 3. Catálogo de fuentes localizadas
+
+El catálogo siguiente es una lista de **fuentes candidatas**, no una lista de obras aprobadas ni una declaración de cobertura adquirida. La aprobación se realiza por obra/edición/transcripción.
+
+| Idioma base | Fuente primaria candidata | Observación operativa |
+|---|---|---|
+| en | [English Wikisource](https://en.wikisource.org/) y [Project Gutenberg](https://www.gutenberg.org/ebooks/) | Gutenberg declara que la mayoría, no todos, sus libros son PD en EE. UU.; comprobar país de acceso y título individual. |
+| zh | [Chinese Wikisource](https://zh.wikisource.org/) | Separar Hans/Hant; cada obra debe indicar escritura y edición. |
+| es | [Spanish Wikisource](https://es.wikisource.org/) y [Biblioteca Nacional de España](https://www.bne.es/) | En España, la BNE explica la regla general de vida+70 y la regla transitoria de 80 años para determinados autores fallecidos antes del 7-12-1987. |
+| fr | [French Wikisource](https://fr.wikisource.org/) | Revisar individualmente originales, ediciones y posibles traducciones. |
+| de | [German Wikisource](https://de.wikisource.org/) y NBdigital | NBdigital declara CC0 para su conjunto de textos de dominio público. |
+| ru | [Russian Wikisource](https://ru.wikisource.org/) y NBdigital | Hay textos rusos identificados en el catálogo NBdigital; la cantidad es reducida frente al noruego. |
+| ja | [Japanese Wikisource](https://ja.wikisource.org/) y [Aozora Bunko](https://www.aozora.gr.jp/) | Aozora reúne obras con derechos vencidos o permiso expreso; revisar el registro de cada obra. |
+| pt | [Portuguese Wikisource](https://pt.wikisource.org/) y [BNDigital](https://bndigital.bn.gov.br/) | BNDigital permite reutilizar obras en dominio público con cita; algunas colecciones asociadas requieren permiso previo. |
+| it | [Italian Wikisource](https://it.wikisource.org/) y NBdigital | Comprobar derechos de la obra y de la edición exacta. |
+| ar | [Arabic Wikisource](https://ar.wikisource.org/) | Confirmar original árabe y derechos de edición/transcripción. |
+| ko | [Korean Wikisource](https://ko.wikisource.org/) | Revisión individual necesaria. |
+| nl | [Dutch Wikisource](https://nl.wikisource.org/) y NBdigital | NBdigital incluye un pequeño conjunto en neerlandés. |
+| hi | [Hindi Wikisource](https://hi.wikisource.org/) | Seleccionar solo obras con etiqueta PD/CC0 verificable. |
+| bn | [Bengali Wikisource](https://bn.wikisource.org/) | Seleccionar solo obras con etiqueta PD/CC0 verificable. |
+| ur | [Urdu Wikisource](https://ur.wikisource.org/) | El proyecto existe; debe revisarse el catálogo y cada etiqueta de derechos por separado. |
+| tr | [Turkish Wikisource](https://tr.wikisource.org/) | Revisión individual necesaria. |
+| pl | [Polish Wikisource](https://pl.wikisource.org/) y NBdigital | NBdigital registra pocos textos polacos; ampliar con títulos PD del proyecto lingüístico. |
+| sv | [Swedish Wikisource](https://sv.wikisource.org/) y NBdigital | NBdigital declara textos suecos CC0 dentro de su corpus. |
+| fa | [Persian Wikisource](https://fa.wikisource.org/) | No confundir registros de farsi, dari u otras lenguas; exigir idioma original explícito. |
+| id | [Indonesian Wikisource](https://id.wikisource.org/) | Revisar por separado los textos gubernamentales y las obras literarias. |
+| vi | [Vietnamese Wikisource](https://vi.wikisource.org/) | Sus fichas separan derechos de obra original y traducción; para este corpus se prefieren obras originales vietnamitas. |
+| el | [Greek Wikisource](https://el.wikisource.org/) y NBdigital | NBdigital contiene pocos textos griegos; verificar idioma y edición. |
+| he | [Hebrew Wikisource](https://he.wikisource.org/) | Revisión individual necesaria. |
+| uk | [Ukrainian Wikisource](https://uk.wikisource.org/) | No usar textos rusos como sustituto del idioma ucraniano, ni a la inversa. |
+| ro | [Romanian Wikisource](https://ro.wikisource.org/) y NBdigital | Revisión individual necesaria. |
+| cs | [Czech Wikisource](https://cs.wikisource.org/) y NBdigital | NBdigital registra textos checos, en número reducido. |
+| th | [Thai Wikisource](https://th.wikisource.org/) | Revisión individual necesaria. |
+| da | [Danish Wikisource](https://da.wikisource.org/) y NBdigital | NBdigital declara 2.112 textos daneses en su inventario. |
+| no | [NBdigital / Språkbanken](https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-34/) | CC0; contiene 26.344 documentos de 10.756 autores/productores, incluidos 13.708 nob y 977 nno. La calidad OCR varía. |
+| ta | [Tamil Wikisource](https://ta.wikisource.org/) y [CICT Classical Tamil Digital Library](https://library.cict.in/classical-texts) | Wikisource identifica obras nacionalizadas por Tamil Nadu con CC0. El catálogo CICT enumera 41 obras clásicas, pero no se presupone una licencia global para cada digitalización. |
+
+### Fuentes con condiciones especiales o descartadas para importación automática
+
+- **Project Gutenberg:** utilizar la página de cada ebook y el aviso de derechos interior. El proveedor advierte que sus determinaciones son para EE. UU. y que los usuarios fuera de EE. UU. deben comprobar su jurisdicción; además, sus condiciones describen el sitio principal como destinado a usuarios humanos. No hacer descargas masivas desde el sitio principal.
+- **NBdigital:** el catálogo declara CC0 y 26.344 textos; el README indica que las tablas de idioma se generan automáticamente y pueden contener errores. No inferir que todas las 30 lenguas o variantes están cubiertas por el conjunto.
+- **Tamil Wikisource:** algunas obras nacionalizadas por el Gobierno de Tamil Nadu tienen evidencia CC0 explícita. No extender esa licencia a todo el portal ni a toda obra tamil.
+- **Vietnamese Wikisource:** una obra traducida puede tener dos análisis de derechos distintos. Este pipeline exige la aprobación de ambos; no copiar una traducción por el mero hecho de que el original sea antiguo.
+- **Biblioteca Virtual Miguel de Cervantes:** sus condiciones permiten el uso personal y privado, y requieren autorización escrita para otros usos. Se excluye de este flujo de adquisición.
+- **ANNO / Biblioteca Nacional de Austria:** la biblioteca permite reutilización de contenido alojado por ella, pero declara que los derechos de terceros deben verificarse individualmente; no se trata como una licencia universal.
+- **FLORES+, Tatoeba y Common Voice:** no son sustitutos de obras narrativas largas y sus licencias/condiciones no equivalen a esta autorización PD/CC0. Permanecen fuera del corpus privado de esta ficha.
+
+## 4. Procedimiento práctico de adquisición y prueba
+
+1. Seleccionar una obra humana original desde una fuente candidata.
+2. Confirmar los derechos de obra, edición y transcripción/OCR en la jurisdicción aplicable.
+3. Descargar solo la obra aprobada, respetando términos de acceso, cuotas y reglas del proveedor.
+4. Guardar el texto UTF-8 y el manifiesto en 2/.private-human-test-corpus/; nunca en Git.
+5. Calcular SHA-256 y bytes sobre el archivo realmente recibido.
+6. Ejecutar:
+
+   npm --prefix 2 run audit:human-test-corpus -- --workspace 2/.private-human-test-corpus
+
+7. Revisar el informe agregado por idioma, tag, familia, integridad, extracción, escritura/dirección y advertencias. El informe no incluye texto, autor, URL, IDs privados ni hashes individuales.
+
+El auditor procesa los textos con el observador propio de Área 2. Comprueba integridad y estructura; no certifica la naturalidad de una variante, no autentica la identidad del autor/revisor y no emite una opinión jurídica.
+
+## 5. Relación con DATA-30 y las 97 variantes
+
+- Los textos PD/CC0 externos son **material humano real para pruebas**, no escritos originales propiedad del proyecto.
+- El auditor de esta ficha no llama a ingest:source-corpus-jsonl, no escribe en 2/.private-source-intake/ y no crea entradas author-owned.
+- Los 30 idiomas base pueden probarse con obras originales en su lengua. Los 97 tags requieren evidencia regional exacta; una obra en español general no se cuenta como es-MX, una obra en inglés general no se cuenta como en-AU, etc.
+- La puerta humana DATA-30 sigue necesitando originales admisibles en el intake, titulares/referencias reales, revisión independiente y firmas verificables. La prueba externa no satisface esos criterios.
+- G-DATA-30 y G-EXTRACT-30 no cambian; COMPRENSIÓN-30 permanece bloqueada hasta el cumplimiento de las puertas precedentes.
+
+## 6. Referencias legales y bibliográficas consultadas
+
+- [Wikisource — política de copyright](https://wikisource.org/wiki/Wikisource:Copyright_policy)
+- [Project Gutenberg — Permissions](https://www.gutenberg.org/policy/permission.html)
+- [Project Gutenberg — Terms of Use](https://www.gutenberg.org/policy/terms_of_use)
+- [Språkbanken — Public Domain Texts from NBdigital](https://www.nb.no/sprakbanken/ressurskatalog/en/oai-nb-no-sbr-34/)
+- [Språkbanken — README y metadatos de NBdigital](https://www.nb.no/sbfil/dok/20150526_nbdig_lesmeg.txt)
+- [Fundação Biblioteca Nacional — orientações de uso](https://bndigital.bn.gov.br/orientacoes-de-uso-de-arquivos-digitais/)
+- [BNDigital — perguntas e respostas](https://bndigital.bn.gov.br/perguntas-e-respostas/)
+- [BNE — FAQ sobre derechos y dominio público](https://www.bne.es/es/preguntas-frecuentes)
+- [Aozora Bunko](https://www.aozora.gr.jp/)
+- [Project Madurai — FAQ de copyright](https://www.projectmadurai.org/faq.html)
+- [Tamil Wikisource — obra con evidencia CC0](https://ta.wikisource.org/wiki/திருமுருகாற்றுப்படை-மூலமும்_உரையும்)
+- [Vietnamese Wikisource — ejemplo con derechos separados de original/traducción](https://vi.wikisource.org/wiki/Vũ_trung_tùy_bút)
+- [Urdu Wikisource — registro de edición](https://ur.wikisource.org/)
+
+**Corte de investigación:** 4 de diciembre de 2026. Los hallazgos son candidatos documentados; no se afirma que se hayan descargado textos ni que el corpus privado tenga ya documentos.

@@ -98,3 +98,19 @@ Desde la raíz del repositorio, en `1/`:
 - En GitHub Actions, usar el workflow `RUNTIME-30 — authorized external corpus linguistic training`; el marcador de push es `[live-authorized-linguistic-training-30]`.
 
 El pipeline Tatoeba usa CC0 1.0 y CC BY 2.0 FR con atribución, a menos que se seleccione `--cc0-only`. Common Voice Scripted Speech 27.0 puede importarse desde paquetes locales del catálogo oficial solo cuando su ficha exacta confirme CC0-1.0; actualmente el catálogo del proyecto verifica 27 locales. El importador conserva solo la partición train y descarta audio, IDs de hablante y metadatos demográficos. No se permite rehost/reshare de Common Voice. Los informes deben registrar el estado real por idioma. Un perfil estadístico n-grama no debe describirse como LLM, comprensión semántica ni prueba de dominio lingüístico completo.
+
+### Common Voice 27.0: complementar los diez idiomas con menos datos Tatoeba
+
+El catálogo de Área 1 contiene 27 paquetes Scripted Speech 27.0 con CC0-1.0 verificado, incluidos `ko, ur, tr, fa, id, vi, el, ro, th, ta`. El propietario autoriza su uso para entrenamiento bajo esas condiciones de licencia. La descarga de paquetes se realiza desde Mozilla Data Collective; hay que revisar la página del paquete concreto, porque una licencia genérica de Common Voice no sustituye la ficha individual.
+
+Para importar archivos descargados localmente:
+1. Descarga de Mozilla Data Collective los paquetes oficiales para los idiomas elegidos.
+2. Coloca los archivos en una carpeta privada fuera del repositorio con nombres `ko.tar.gz`, `ur.tar.gz`, etc. (también se acepta `.tgz`).
+3. Desde `1/`, ejecuta:
+   `node scripts/import-common-voice-archives.mjs --package-dir=RUTA_DESCARGAS --output-dir=RUTA_PRIVADA/common-voice --languages=ko,ur,tr,fa,id,vi,el,ro,th,ta --allow-partial --overwrite`
+4. A continuación ejecuta el entrenamiento unificado con el mismo `RUTA_PRIVADA` como `--output-root`. El preparador audita Tatoeba y Common Voice, construye un solo manifiesto y verifica el lector antes de entrenar:
+   `npm run prepare:and-train:external-profiles --prefix 1 -- --languages=all --max-per-language=1000 --page-size=500 --delay-ms=120 --output-root=RUTA_PRIVADA --overwrite`
+
+En Windows, define `MOTOR_LITERARIO_COMMON_VOICE_ARCHIVE_DIR` con la carpeta de descargas y opcionalmente `MOTOR_LITERARIO_COMMON_VOICE_LANGUAGES`; después ejecuta `1/ENTRENAR_30_IDIOMAS.bat`. El valor predeterminado de idiomas es la lista anterior. El lanzador utiliza `%USERPROFILE%\MotorLiterario-Corpus` como almacenamiento persistente privado fuera de Git; Tatoeba y Common Voice se quedan bajo ese mismo directorio para que el manifiesto los combine.
+
+El importador verifica los 27 IDs/locale/licencia contra el catálogo, acepta solo CC0-1.0 y extrae únicamente `train.tsv`. El informe enumera paquetes presentes, ausentes y fallidos. Un paquete ausente no se contabiliza como adquirido; el entrenamiento debe informar huecos y no inventar muestras.

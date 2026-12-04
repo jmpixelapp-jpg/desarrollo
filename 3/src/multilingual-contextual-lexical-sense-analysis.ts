@@ -229,11 +229,14 @@ function validateOriginalDraft(
 function textFeatures(value: string, language: Language): ReadonlySet<string> {
   const normalized = value.normalize("NFC").toLocaleLowerCase("und");
   if (UNSEGMENTED_LANGUAGES.has(language)) {
-    const chars = Array.from(normalized).filter(char => WORD_CHARACTER.test(char));
+    const runs = normalized.match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
     const features = new Set<string>();
-    for (const width of [2, 3]) {
-      for (let index = 0; index + width <= chars.length; index++) {
-        features.add(chars.slice(index, index + width).join(""));
+    for (const run of runs) {
+      const chars = Array.from(run);
+      for (const width of [2, 3]) {
+        for (let index = 0; index + width <= chars.length; index++) {
+          features.add(chars.slice(index, index + width).join(""));
+        }
       }
     }
     return features;
@@ -368,9 +371,10 @@ export function analyzeMultilingualContextualLexicalSenses(input: {
       throw new TypeError("Anotación de polisemia incompleta.");
     }
     const sourceText = draft.sentence;
-    if (draft.sentenceSpan.text !== sourceText ||
+    if (!isRecord(draft.sentenceSpan) ||
         draft.sentenceSpan.startUtf16 !== 0 ||
-        draft.sentenceSpan.endUtf16 !== sourceText.length) {
+        draft.sentenceSpan.endUtf16 !== sourceText.length ||
+        draft.sentenceSpan.text !== sourceText) {
       throw new RangeError("El span de oración de polisemia no coincide con el borrador.");
     }
     const sourceSurface = validateSourceSpan({
@@ -403,13 +407,9 @@ export function analyzeMultilingualContextualLexicalSenses(input: {
       return new Set([...set].filter(feature => !other.has(feature)));
     });
     const senseRows: PolysemySenseCandidate[] = [];
-    const seenOccurrences = new Set<string>();
     for (const row of rows) {
       const surfaceForm = row.surfaceForm as string;
       for (const match of findLiteralMatches(snapshot.text, surfaceForm, snapshot.language as Language)) {
-        const occurrenceKey = match.start + ":" + match.end;
-        if (seenOccurrences.has(occurrenceKey)) continue;
-        seenOccurrences.add(occurrenceKey);
         const evidence = makeEvidence(snapshot, match.start, match.end);
         const contextEvidence = contextUnit(units, match.start, match.end, evidence);
         const localContext = contextWithoutSpan(

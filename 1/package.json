@@ -177,7 +177,8 @@
     "import:common-voice-archives": "node scripts/external-corpus-policy-block.mjs --operation=import:common-voice-archives",
     "verify:common-voice-archive-batch": "node --test tests/common-voice-archive-batch-import.test.mjs",
     "download:import:common-voice": "node scripts/external-corpus-policy-block.mjs --operation=download:import:common-voice",
-    "verify:common-voice-mdc-download": "npm run build && node --test tests/download-and-import-common-voice.test.mjs"
+    "verify:common-voice-mdc-download": "npm run build && node --test tests/download-and-import-common-voice.test.mjs",
+    "verify:reference-only-policy": "npm run build && node --test tests/external-corpus-policy-hard-stop.test.mjs tests/project-external-corpus-authorization.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

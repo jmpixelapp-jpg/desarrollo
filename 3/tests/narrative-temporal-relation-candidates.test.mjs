@@ -787,3 +787,16 @@ test("classifies explicit before cues in event-bearing sentences across all 30 p
  }
 });
 
+
+ 
+test("handles very large sentence collections without argument-spread overflow",()=>{
+ const count=140_000;
+ const sentences=Array.from({length:count},(_,index)=>{
+  const start=index*2;
+  return {index,evidence:{projectId:"p",documentId:"large",revision:1,start,end:start+1,excerpt:"x"},signals:[]};
+ });
+ const report={language:"en",sentences,signals:[],eventCandidates:[]};
+ const result=identifyNarrativeTemporalRelationCandidates(report);
+ assert.equal(result.relations.length,0);
+ assert.equal(result.unresolvedCueCount,0);
+});

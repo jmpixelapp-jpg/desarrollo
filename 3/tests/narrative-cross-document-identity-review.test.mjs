@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auditNarrativeCrossDocumentIdentityReviews } from "../dist/index.js";
+import { auditNarrativeCrossDocumentIdentityReviews, auditNarrativeCrossDocumentIdentityReviewConsensus } from "../dist/index.js";
 const snap=(documentId,text,revision=1)=>({projectId:"p",documentId,revision,language:"es",text,sourceFormat:"txt"});
 const ev=(documentId,text,revision=1)=>({projectId:"p",documentId,revision,start:0,end:text.length,excerpt:text});
 const work={projectId:"p",characters:[
@@ -32,4 +32,98 @@ test("accepts identity evidence spanning a complete UTF-16 surrogate pair",()=>{
  const report=auditNarrativeCrossDocumentIdentityReviews({work,snapshots,decisions:[d]});
  assert.equal(report.counts.sameEntity,1);
  assert.equal(report.links[0].evidence[0].excerpt,"😀");
+});
+
+
+test("requires two independent reviewers before declaring cross-document identity consensus",()=>{
+ const second={...decision(),decisionId:"d2",reviewerId:"reviewer-2",reviewReference:"ticket-43"};
+ const report=auditNarrativeCrossDocumentIdentityReviewConsensus({
+  work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[decision(),second]
+ });
+ assert.equal(report.version,"0.1.0");
+ assert.equal(report.counts.pairCount,1);
+ assert.equal(report.counts.consensusSameEntity,1);
+ assert.equal(report.counts.pendingIndependentReview,0);
+ assert.equal(report.pairs[0].reviewerCount,2);
+ assert.equal(report.pairs[0].requiredReviewerCount,2);
+ assert.equal(report.pairs[0].status,"consensus-same-entity");
+ assert.equal(report.pairs[0].entityMergeAllowed,false);
+ assert.deepEqual(report.pairs[0].decisions.map(item=>item.reviewerId),["reviewer-1","reviewer-2"]);
+});
+
+test("keeps a single cross-document identity review pending a second independent reviewer",()=>{
+ const report=auditNarrativeCrossDocumentIdentityReviewConsensus({
+  work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[decision()]
+ });
+ assert.equal(report.pairs[0].status,"pending-independent-review");
+ assert.equal(report.pairs[0].reviewerCount,1);
+ assert.equal(report.counts.pendingIndependentReview,1);
+ assert.equal(report.counts.consensusSameEntity,0);
+ assert.equal(report.pairs[0].entityMergeAllowed,false);
+});
+
+test("does not resolve reviewer disagreement by majority vote",()=>{
+ const second={...decision("different-entities"),decisionId:"d2",reviewerId:"reviewer-2",reviewReference:"ticket-43"};
+ const third={...decision("same-entity"),decisionId:"d3",reviewerId:"reviewer-3",reviewReference:"ticket-44"};
+ const report=auditNarrativeCrossDocumentIdentityReviewConsensus({
+  work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],
+  decisions:[decision(),second,third]
+ });
+ assert.equal(report.pairs[0].reviewerCount,3);
+ assert.equal(report.pairs[0].status,"requires-adjudication");
+ assert.equal(report.counts.requiresAdjudication,1);
+ assert.equal(report.counts.consensusSameEntity,0);
+ assert.ok(report.limitations.some(item=>item.includes("no se resuelve por mayoría")));
+});
+
+test("normalizes reversed character-pair order while preserving evidence alignment",()=>{
+ const first=decision();
+ const reversed={
+  ...decision(),
+  decisionId:"d2",
+  reviewerId:"reviewer-2",
+  reviewReference:"ticket-43",
+  leftScopedCharacterId:first.rightScopedCharacterId,
+  rightScopedCharacterId:first.leftScopedCharacterId,
+  leftEvidence:first.rightEvidence,
+  rightEvidence:first.leftEvidence
+ };
+ const report=auditNarrativeCrossDocumentIdentityReviewConsensus({
+  work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[first,reversed]
+ });
+ const pair=report.pairs[0];
+ assert.equal(pair.leftScopedCharacterId,"c1@1::ana");
+ assert.equal(pair.rightScopedCharacterId,"c2@1::ana");
+ assert.equal(pair.decisions[1].evidence[0].documentId,"c1");
+ assert.equal(pair.decisions[1].evidence[0].excerpt,"Ana llega.");
+ assert.equal(pair.decisions[1].evidence[1].documentId,"c2");
+ assert.equal(pair.decisions[1].evidence[1].excerpt,"Ana regresa.");
+});
+
+test("requires distinct reviewer identifiers for the same unordered character pair",()=>{
+ const duplicateReviewer={...decision(),decisionId:"d2",reviewerId:"reviewer-1",reviewReference:"ticket-43"};
+ assert.throws(()=>auditNarrativeCrossDocumentIdentityReviewConsensus({
+  work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],
+  decisions:[decision(),duplicateReviewer]
+ }),/Un mismo revisor no puede emitir dos decisiones/u);
+});
+
+test("preserves an unanimous undetermined result without converting it to different entities",()=>{
+ const first=decision("undetermined");
+ const second={...decision("undetermined"),decisionId:"d2",reviewerId:"reviewer-2",reviewReference:"ticket-43"};
+ const report=auditNarrativeCrossDocumentIdentityReviewConsensus({
+  work,snapshots:[snap("c1","Ana llega."),snap("c2","Ana regresa.")],decisions:[first,second]
+ });
+ assert.equal(report.pairs[0].status,"consensus-undetermined");
+ assert.equal(report.counts.consensusUndetermined,1);
+ assert.equal(report.counts.consensusDifferentEntities,0);
+});
+
+test("consensus audit validates exact snapshot revisions and evidence offsets",()=>{
+ const first=decision();
+ const second={...decision(),decisionId:"d2",reviewerId:"reviewer-2",reviewReference:"ticket-43"};
+ const wrongRevision=snap("c2","Ana regresa.",2);
+ assert.throws(()=>auditNarrativeCrossDocumentIdentityReviewConsensus({
+  work,snapshots:[snap("c1","Ana llega."),wrongRevision],decisions:[first,second]
+ }),/Falta el snapshot exacto/u);
 });

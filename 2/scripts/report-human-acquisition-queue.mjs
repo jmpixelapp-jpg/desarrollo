@@ -15,11 +15,6 @@ const DEFAULT_WORKSPACE = resolve(HERE, "../.private-source-intake");
 const FAMILIES = Object.freeze(["literary-corpus", "dialogue-corpus"]);
 const PARTITIONS = Object.freeze(["development", "validation", "test"]);
 
-const STATUS_ORDER = Object.freeze(Object.keys(ACTIONS));
-const STATUS_PRIORITY = Object.freeze([
-  "blocked", "partial", "not-received", "pending-human-review", "pending-signature-verification"
-]);
-
 const ACTIONS = Object.freeze({
   "not-received": "receive-three-original-human-authored-documents",
   partial: "complete-document-source-and-structural-minimum",
@@ -27,6 +22,11 @@ const ACTIONS = Object.freeze({
   "pending-human-review": "complete-independent-human-language-rights-and-privacy-review",
   "pending-signature-verification": "verify-creator-and-reviewer-ed25519-signatures"
 });
+
+const STATUS_ORDER = Object.freeze(Object.keys(ACTIONS));
+const STATUS_PRIORITY = Object.freeze([
+  "blocked", "partial", "not-received", "pending-human-review", "pending-signature-verification"
+]);
 
 function fail(message) {
   throw new Error("DATA-149 cola de adquisición humana: " + message);

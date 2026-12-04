@@ -1,3 +1,11 @@
+## 2026-12-04 — COMPRENSIÓN-30: entidades coocurrentes en expedientes de acontecimiento
+
+- Se amplía `NarrativeEventInterpretationDossier` para exponer `cooccurringEntityIds` del acontecimiento, ordenados y congelados.
+- La información ya estaba validada y disponible en `workContext`; ahora llega al expediente interpretativo completo, en vez de perderse al sintetizar.
+- Se explicita que coocurrencia no asigna agente/paciente/hablante ni prueba identidad o estado mental.
+- Se añade prueba unitaria y prueba de integración del agregador de proyecto. Fixtures sintéticos propios; sin corpus externo ni dependencias nuevas.
+- CI de este cambio: pendiente.
+
 ## 2026-12-04 — corrección de fixtures de arcos de personaje
 
 - La primera CI tras endurecer `narrative-character-arc-synthesis` aprobó type-check pero falló 2 pruebas por fixtures que no incluían `cooccurringEntityIds` en sus eventos y por un offset de evidencia de 1 unidad.

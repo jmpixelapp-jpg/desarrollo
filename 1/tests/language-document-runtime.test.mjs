@@ -282,7 +282,7 @@ test("RUNTIME-30 public pipeline classifies signed native-script amounts end to 
   }
 });
 
-test("RUNTIME-30 variant tags report inherited base-only punctuation rules", () => {
+test("RUNTIME-30 variant tags report inherited or variant-specific candidate punctuation rules", () => {
   for (const sample of [
     { tag: "de-CH", base: "de", text: "Betrag 1.234,56." },
     { tag: "fr-CA", base: "fr", text: "Montant 1 234,56." },
@@ -297,8 +297,10 @@ test("RUNTIME-30 variant tags report inherited base-only punctuation rules", () 
     assert.equal(punctuation.language.requestedTag, sample.tag);
     assert.equal(punctuation.language.baseLanguage, sample.base);
     assert.equal(punctuation.language.isVariant, true);
-    assert.equal(punctuation.localePolicyScope, "base-language-inherited");
-    assert.equal(punctuation.regionalVariantRulesApplied, false);
+    const hasVariantCandidate = ["de-CH", "fr-CA"].includes(sample.tag);
+    assert.equal(punctuation.localePolicyScope,
+      hasVariantCandidate ? "variant-specific-candidate" : "base-language-inherited");
+    assert.equal(punctuation.regionalVariantRulesApplied, hasVariantCandidate);
     assert.equal(result.document.text, sample.text);
     assert.equal(result.source.reconstructionExact, true);
   }
@@ -490,12 +492,14 @@ test("RUNTIME-30 public document processor executes all 97 catalogued tags witho
       const punctuation = result.punctuationProfiles[0].analysis;
       assert.equal(punctuation.status, "complete", tag + ": punctuation");
       assert.equal(punctuation.language.requestedTag, tag);
+      const hasVariantCandidate = ["de-CH", "de-AT", "es-419", "fr-CA", "it-CH", "pt-PT"].includes(tag);
       assert.equal(
         punctuation.localePolicyScope,
-        isVariant ? "base-language-inherited" : "base-language-native",
+        hasVariantCandidate ? "variant-specific-candidate"
+          : isVariant ? "base-language-inherited" : "base-language-native",
         tag + ": declared policy scope"
       );
-      assert.equal(punctuation.regionalVariantRulesApplied, false);
+      assert.equal(punctuation.regionalVariantRulesApplied, hasVariantCandidate);
 
       assert.equal(result.segmentation.word.segmenter, "project-owned", tag + ": reviewed lexicon engine");
       assert.ok(

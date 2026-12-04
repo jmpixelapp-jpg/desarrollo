@@ -1,22 +1,5 @@
 # Área 2 — estado de adquisición y siguientes brechas (4 de diciembre de 2026)
 
-## DATA-162 — autorización y frente activo de adquisición para pruebas (4 de diciembre de 2026)
-
-- La autorización específica del propietario permite descargar y preparar textos de dominio público verificable o licencias compatibles solo para pruebas técnicas DATA-30 y posterior validación COMPRENSIÓN-30; no permite entrenamiento, perfiles derivados, producto, runtime, redistribución ni mezcla con el corpus propio.
-- Ficha de control: [DATA-162](docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md). Preservar autoría, obra/edición/transcripción, jurisdicción, licencia, atribución, URL/revisión, fecha, idioma/tag y SHA-256; mantener el texto solo en workspace temporal privado fuera de Git/artefactos públicos.
-- DATA-154 en PR #322 (aún no integrada al escribir esta nota) registró ejecución real: 19 documentos, 19/30 idiomas base; 17 completos y 2 parciales del observador; 11 idiomas sin adquisición; derechos de obra pendientes de certificación. No presentar este lote como DATA-30 propio ni como cobertura completa.
-- Próxima tarea: resolver uno por uno los 11 idiomas faltantes, confirmar la procedencia y los derechos de cada edición/transcripción, repetir observación y reportar resultados completos/parciales/rechazados por idioma sin inferir variantes.
-
----
-
-## DATA-163 — triage de los 11 idiomas ausentes en DATA-154
-
-- Se descargó y examinó el informe agregado real del run #47261903682: zh falló por texto extraído bajo el mínimo; nl/he/ta por timeout; ru/hi/ur/tr/fa/id/th siguen bloqueados por evidencia de fuente/derechos. Se conservan por separado causas técnicas y bloqueos de admisión.
-- Hallazgos de investigación: candidatos alternativos con texto fechado para zh (阿Q正传, 1921), ur (آب حیات, 1880/1888), th (compilación 1917), hi (obra Bharatendu), he (poema 1902) y ta (poesía Bharati en escaneo declarado PD). Ninguno se suma al conteo hasta verificar edición, licencia de transcripción y extracción. Se descartaron para uso inmediato ediciones rusas tardías, el Golestán persa 1937 con derechos reservados y el texto Malay/Jawi como sustituto automático de indonesio.
-- Ficha: [DATA-163 — triage de idiomas ausentes](docs/DATA_163_DATA154_MISSING_LANGUAGE_TRIAGE_2026-12-04.md).
-- Próximo trabajo: corregir título zh, reintentar timeouts con límites, evaluar ediciones concretas ur/th/hi/he/ta, y mantener bloqueados ru/fa/id/tr hasta resolver sus requisitos.
-
----
 ## DATA-153 — Tatoeba CC0 auxiliar, ejecución real
 
 - Workflow #47256618418 terminó `success`; descargó el export oficial CC0, admitió 86.952 documentos de 20/30 idiomas y rechazó 475.361 por idioma fuera del catálogo, posible correo/teléfono o texto demasiado corto.

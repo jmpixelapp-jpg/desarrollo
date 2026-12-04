@@ -1914,6 +1914,32 @@ test("RUNTIME-30 ejecuta los 30 idiomas base en un lote ordenado y expone cobert
   assert.equal(result.counts.partialDocuments, 4,
     "zh, ja, th and vi remain partial without approved locale lexicons");
 
+  assert.equal(result.lexicalCoverage.strategy, "mixed");
+  assert.equal(result.lexicalCoverage.status, "mixed");
+  assert.equal(result.lexicalCoverage.documentCount, 30);
+  assert.equal(result.lexicalCoverage.blockLocaleCount, 30);
+  assert.equal(result.lexicalCoverage.byBaseLanguage.length, 30);
+  assert.ok(result.lexicalCoverage.unclassifiedLexicalRunCount > 0);
+  assert.ok(result.lexicalCoverage.wordCandidateCount > 0);
+  assert.equal(result.lexicalCoverage.approvedLexiconEntryUses, 0);
+  for (const sample of samples) {
+    const lexical = result.lexicalCoverage.byBaseLanguage.find(item => item.baseLanguage === sample.tag);
+    assert.ok(lexical, sample.tag + ": batch lexical report includes this base language");
+    assert.equal(lexical.documentCount, 1, sample.tag);
+    assert.equal(lexical.blockLocaleCount, 1, sample.tag);
+    if (DICTIONARY_REQUIRED_WORD_BASES.has(sample.tag)) {
+      assert.equal(lexical.strategy, "no-approved-lexicon", sample.tag);
+      assert.equal(lexical.status, "unclassified", sample.tag);
+      assert.equal(lexical.wordCandidateCount, 0, sample.tag);
+      assert.ok(lexical.unclassifiedLexicalRunCount > 0, sample.tag);
+    } else {
+      assert.equal(lexical.strategy, "orthographic-candidate", sample.tag);
+      assert.equal(lexical.status, "candidate-only", sample.tag);
+      assert.ok(lexical.wordCandidateCount > 0, sample.tag);
+      assert.equal(lexical.unclassifiedLexicalRunCount, 0, sample.tag);
+    }
+  }
+
   for (let index = 0; index < documents.length; index++) {
     const item = result.results[index];
     assert.equal(item.index, index);
@@ -1969,12 +1995,19 @@ test("RUNTIME-30 un documento inválido no detiene los otros idiomas del lote", 
   assert.deepEqual(result.coverage.processedBaseLanguages, ["en", "es"]);
   assert.equal(result.coverage.processedBaseLanguageCount, 2);
   assert.equal(result.coverage.allBaseLanguagesRepresented, false);
+  assert.equal(result.lexicalCoverage.strategy, "orthographic-candidate");
+  assert.equal(result.lexicalCoverage.status, "candidate-only");
+  assert.equal(result.lexicalCoverage.documentCount, 2);
+  assert.equal(result.lexicalCoverage.blockLocaleCount, 2);
+  assert.deepEqual(result.lexicalCoverage.byBaseLanguage.map(item => item.baseLanguage), ["en", "es"]);
 });
 
 test("RUNTIME-30 limita el tamaño del lote y rechaza entradas vacías o no-listas", () => {
   const empty = processLanguageDocumentBatch([]);
   assert.equal(empty.status, "rejected");
   assert.equal(empty.error.code, "empty-batch");
+  assert.equal(empty.lexicalCoverage.status, "not-applicable");
+  assert.deepEqual(empty.lexicalCoverage.byBaseLanguage, []);
 
   const nonList = processLanguageDocumentBatch({ documents: [] });
   assert.equal(nonList.status, "rejected");

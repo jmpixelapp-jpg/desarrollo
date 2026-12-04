@@ -1783,3 +1783,9 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Se mantiene la distinción entre contexto y resolución: no confirma correferencia, identidad, hablante ni rol semántico; evidencia exacta y estado `not-confirmed` se conservan.
 - Diseño, complejidad y límites: `docs/INDICE_INTERVALOS_CONTEXTO_PRONOMINAL_EVENTOS.md`.
 - CI de esta revisión: pendiente de consulta; no declarar suite aprobada hasta verificar el workflow.
+
+
+### CI — contexto pronominal de acontecimientos
+
+- Área 3 [workflow #47297314102](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47297314102): **SUCCESS**; type-check y build aprobados; suite completa **2.607/2.607 pruebas**, 0 fallos. Incluye la regresión de 1.200 oraciones independientes.
+- Esta validación corresponde al commit de implementación y prueba `b0699eee`; las modificaciones documentales posteriores tienen su propia ejecución de CI pendiente.

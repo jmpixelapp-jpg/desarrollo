@@ -119,7 +119,7 @@ test("numeric punctuation keeps Unicode supplementary-plane digits intact in UTF
     endUtf16: signal.endUtf16
   })), [
     { text: ",", kind: "numeric-group-separator", startUtf16: 9, endUtf16: 10 },
-    { text: ".", kind: "decimal-separator", startUtf16: 11, endUtf16: 12 }
+    { text: ".", kind: "decimal-separator", startUtf16: 12, endUtf16: 13 }
   ]);
   for (const signal of result.signals) {
     assert.equal(signal.text, text.slice(signal.startUtf16 - 7, signal.endUtf16 - 7));

@@ -27,6 +27,10 @@ export interface LiteraryHandlerContext extends LiteraryOperationExecutionContex
   readonly narrative?: LiteraryNarrativeInput;
 }
 
+function isCanonicalId(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= 256 && value.trim() === value;
+}
+
 function assertDocumentSet(
   projectId: string,
   documents: readonly DocumentSnapshot[]

@@ -291,4 +291,4 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Sin recibo local, la fuente permanece en `awaiting-private-preparation-report`; no se contabiliza como importada.
 
 ## DATA-166 — adquisición privada y observabilidad de los 30 idiomas
-- [DATA-166](docs/DATA_166_PRIVATE_TEST_ACQUISITION_AND_RECOVERY.md): pipeline privado DATA-162, sincronización del limitador entre endpoints, reintentos de fallos transitorios, evidencia por idioma y límites de derechos.
+- [DATA-166](docs/DATA_166_PRIVATE_TEST_ACQUISITION_AND_RECOVERY.md): pipeline privado DATA-162, sincronización del limitador entre endpoints, reintentos y resultado CI real: 24/30 idiomas, 22 observaciones completas y 2 parciales; seis huecos siguen pendientes, sin certificación de derechos.

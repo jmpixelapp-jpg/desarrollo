@@ -59,3 +59,25 @@ test("keeps a pronoun outside the quoted utterance unmatched",()=>{
  assert.equal(result.matchedReferenceCount,0);
  assert.equal(result.unmatchedReferenceCount,1);
 });
+
+test("rejects duplicate or malformed speaker candidate IDs",()=>{
+ const s=snap("Ana dijo: “Yo volveré”.");
+ const report=speakerReport(s);
+ const duplicate={...report,candidates:[...report.candidates,{...report.candidates[0]}]};
+ assert.throws(()=>compareDialogueSpeakerWithPronounCandidates({snapshot:s,references:[],speakerReport:duplicate}),/Candidato de hablante inválido/u);
+ const missingEntity={...report,candidates:report.candidates.map(item=>({...item,speakerEntityId:""}))};
+ assert.throws(()=>compareDialogueSpeakerWithPronounCandidates({snapshot:s,references:[],speakerReport:missingEntity}),/Candidato de hablante inválido/u);
+});
+test("rejects candidate evidence outside the exact sentence and forged speaker counts",()=>{
+ const s=snap("Ana dijo: “Yo volveré”. Fin.");
+ const report=speakerReport(s);
+ const outside={...report,candidates:report.candidates.map(item=>({...item,reportingVerbEvidence:ev(s,s.text.lastIndexOf("Fin."),s.text.length)}))};
+ assert.throws(()=>compareDialogueSpeakerWithPronounCandidates({snapshot:s,references:[],speakerReport:outside}),/Candidato de hablante inválido/u);
+ const forged={...report,candidateCount:report.candidateCount+1};
+ assert.throws(()=>compareDialogueSpeakerWithPronounCandidates({snapshot:s,references:[],speakerReport:forged}),/contadores del informe/u);
+});
+test("rejects a speaker report with an incompatible version",()=>{
+ const s=snap("Ana dijo: “Yo volveré”.");
+ const report=speakerReport(s);
+ assert.throws(()=>compareDialogueSpeakerWithPronounCandidates({snapshot:s,references:[],speakerReport:{...report,version:"0.0.0"}}),/mismo snapshot/u);
+});

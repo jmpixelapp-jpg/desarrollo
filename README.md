@@ -1,25 +1,14 @@
-> **Current owner rule (2026-12-04):** third-party copyrighted/licensed materials may be consulted only where lawful as reference for independent original development. Do not copy, adapt, redistribute, incorporate them into the product/datasets, or train project models with them. CC0/public-domain materials also require specific documented approval before incorporation or training. See [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md), which prevails over historical notes.
-
-## CORRECCIÓN VIGENTE DEL PROPIETARIO — REFERENCIA Y DESARROLLO INDEPENDIENTE (2026-12-04)
-
-Esta instrucción **sustituye y revoca cualquier autorización anterior más amplia** que pudiera interpretarse como permiso para incorporar material de terceros al producto o entrenar modelos con él.
-
-El propietario permite consultar material de terceros, incluido material protegido por derechos de autor, **únicamente como referencia lícita para estudiar y desarrollar de manera independiente recursos y contenido originales del proyecto**. No se autoriza copiar, reproducir, traducir, adaptar, redistribuir, publicar ni incluir obras, corpus, diccionarios, traducciones, transcripciones, anotaciones, modelos/pesos o recursos derivados de terceros en el producto, sus paquetes o sus datasets. Tampoco se autoriza utilizarlos para entrenar o ajustar modelos del proyecto. Esta autorización no sustituye permisos de titulares ni excepciones legales aplicables.
-
-Se pueden estudiar características generales no protegibles (patrones lingüísticos, reglas, estructuras gramaticales, frecuencias agregadas y técnicas) e implementarlas con código propio y contenido redactado desde cero, sin reproducir expresión protegida ni conjuntos sustanciales de las fuentes. Una paráfrasis, traducción, embedding o transformación no elimina automáticamente derechos de autor. Mantener procedencia y notas de auditoría.
-
-**CC0 y dominio público verificado:** no quedan automáticamente autorizados para incorporación o entrenamiento; requieren aprobación específica documentada para el recurso y la operación concreta. Código, bibliotecas, runtimes y servicios de terceros conservan sus licencias propias. No volver a pedir autorización general para consulta lícita como referencia y desarrollo independiente; sí bloquear cualquier incorporación/entrenamiento que no tenga aprobación específica documentada.
-
----
-
 # Desarrollo — Motor Literario y creador de mundos
 
 **Entrega objetivo:** 3 de diciembre de 2026.
 
+## Permiso vigente para material externo
 
-## Permisos permanentes del proyecto
+El propietario autoriza al agente a consultar lícitamente material externo —incluidos textos, corpus, diccionarios, traducciones, transcripciones, anotaciones, modelos/pesos preentrenados, recursos derivados y perfiles lingüísticos— **solo como referencia para desarrollar nuestros propios componentes de manera independiente**.
 
-El propietario autorizó el uso de corpus y recursos lingüísticos externos reales —incluidos textos, diccionarios, traducciones, anotaciones, transcripciones y modelos/pesos— para adquisición, preparación, entrenamiento, evaluación e **incorporación al producto final**, siempre que la licencia exacta permita el uso y la modalidad de distribución previstos. No existe una prohibición general de incorporar recursos externos. El código fuente, bibliotecas, runtimes y servicios de terceros requieren licencias/permiso propios. Su fuente permanente es [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md); todo agente debe leer [AGENTS.md](AGENTS.md). No reinterpretar el permiso general como limitado a pruebas.
+No copiar, adaptar, traducir, entrenar/ajustar modelos con material externo, redistribuirlo ni incorporarlo al producto, paquetes o datasets. Desarrollar nuestro propio código, reglas, ejemplos, diccionarios, perfiles y modelos desde cero. Respetar derechos de autor, licencias, condiciones de acceso y privacidad. La consulta no concede permiso de descarga/copia ni sustituye una licencia.
+
+Documentación prevalente: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Instrucciones obligatorias: [AGENTS.md](AGENTS.md). Esta regla sustituye las autorizaciones antiguas de entrenamiento e incorporación de material externo.
 
 ## Prioridad de desarrollo obligatoria
 
@@ -52,7 +41,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 - No ampliar ni cambiar la lista oficial de 30 idiomas sin autorización.
 - No sumar un idioma por catálogo, perfil, fixture, muestra aislada o métrica superficial.
 - No presentar textos sintéticos de IA como escritos humanos o corpus empírico.
-- Se permite incorporar al producto textos, corpus, diccionarios, traducciones, anotaciones, transcripciones, modelos/pesos y recursos lingüísticos de terceros cuando la licencia exacta permita el uso, las modificaciones y la modalidad de distribución previstos. Mantener atribución, avisos, trazabilidad y separación de recursos externos. No incorporar recursos con licencias incompatibles o desconocidas. El código fuente, bibliotecas, runtimes y servicios de terceros requieren licencias/permiso propios ([permiso permanente](PROJECT_PERMISSIONS.md), [instrucciones de agentes](AGENTS.md)).
+- El producto debe utilizar recursos creados independientemente por el proyecto. Los materiales externos sirven únicamente de referencia lícita durante el desarrollo; no se copian, entrenan ni incorporan al producto. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
 - No alterar manuscritos ni canon automáticamente.
 - Cada avance se cierra con código/datos, pruebas, integración y evidencia.
 - Documentación acompaña el trabajo; no sustituye implementación.

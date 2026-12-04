@@ -104,6 +104,8 @@ Cuando se consulte una fuente para el desarrollo, conservar una ficha de referen
 
 ## 8. Estado de los antiguos pipelines de corpus
 
+**Excepción específica DATA-162 (posterior y limitada):** el propietario autorizó buscar, descargar, preparar y usar escritos externos de dominio público verificable o bajo licencias compatibles, únicamente para pruebas privadas DATA-30 y validación COMPRENSIÓN-30, sujeto a revisión individual de obra/edición/transcripción y trazabilidad. Esta excepción está documentada en [DATA-162](2/docs/DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md) y prevalece solo para las operaciones y materiales que cumplan sus requisitos. No permite entrenamiento, ajuste, perfiles, runtime/producto, distribución, corpus propio/humano ni material gold. Los datos permanecen fuera de Git y de artefactos públicos.
+
 Los siguientes pipelines se mantienen en el repositorio como código histórico o herramientas que requieren revisión, pero **no están autorizados para adquirir material de terceros para entrenamiento ni para producto bajo la regla vigente**:
 
 - Tatoeba: adquisición masiva, preparación de corpus privado y entrenamiento de perfiles externos.

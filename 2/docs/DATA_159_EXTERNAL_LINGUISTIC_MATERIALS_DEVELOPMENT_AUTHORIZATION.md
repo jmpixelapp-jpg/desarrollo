@@ -1,4 +1,7 @@
-# DATA-159 — autorización expresa para utilizar materiales lingüísticos externos en el desarrollo
+# DATA-159 — autorización histórica amplia (SUPLANTADA; NO EJECUTAR)
+
+> **HISTÓRICO / SUPLANTADO — NO EJECUTAR.** Este documento conserva el registro de una autorización amplia anterior. Fue revocada por la política reference-only posterior y no habilita adquisición, entrenamiento, transformación, perfiles, integración ni distribución. La única excepción posterior vigente es DATA-162, limitada a pruebas privadas DATA-30 y validación COMPRENSIÓN-30, según su propio documento y la política canónica. No usar este texto como permiso operativo.
+
 
 **Fecha de aclaración del propietario:** 4 de diciembre de 2026  
 **Área responsable:** Carpeta 2 — DATA-30 (aplicable también a los componentes lingüísticos del proyecto cuando corresponda).  

@@ -827,20 +827,20 @@ export interface LanguageDocumentRuntimeBatchLexicalCoverageByLanguage {
   readonly strategy: Exclude<LanguageDocumentRuntimeBatchLexicalStrategy, "not-applicable">;
   readonly status: Exclude<LanguageDocumentRuntimeBatchLexicalStatus, "not-applicable">;
   readonly documentCount: number;
-  readonly blockCount: number;
+  readonly blockLocaleCount: number;
   readonly wordCandidateCount: number;
   readonly unclassifiedLexicalRunCount: number;
-  readonly approvedLexiconEntryCount: number;
+  readonly approvedLexiconEntryUses: number;
 }
 
 export interface LanguageDocumentRuntimeBatchLexicalCoverage {
   readonly strategy: LanguageDocumentRuntimeBatchLexicalStrategy;
   readonly status: LanguageDocumentRuntimeBatchLexicalStatus;
   readonly documentCount: number;
-  readonly blockCount: number;
+  readonly blockLocaleCount: number;
   readonly wordCandidateCount: number;
   readonly unclassifiedLexicalRunCount: number;
-  readonly approvedLexiconEntryCount: number;
+  readonly approvedLexiconEntryUses: number;
   readonly byBaseLanguage: readonly LanguageDocumentRuntimeBatchLexicalCoverageByLanguage[];
 }
 
@@ -915,7 +915,7 @@ interface MutableBatchLexicalCoverage {
   readonly blocks: Set<string>;
   wordCandidateCount: number;
   unclassifiedLexicalRunCount: number;
-  approvedLexiconEntryCount: number;
+  approvedLexiconEntryUses: number;
 }
 
 function summarizeBatchLexicalStatus(statuses: ReadonlySet<string>): LanguageDocumentRuntimeBatchLexicalStatus {
@@ -944,7 +944,7 @@ function summarizeLanguageDocumentBatchLexicalCoverage(
             blocks: new Set<string>(),
             wordCandidateCount: 0,
             unclassifiedLexicalRunCount: 0,
-            approvedLexiconEntryCount: 0
+            approvedLexiconEntryUses: 0
           };
           byBase.set(resolution.baseLanguage, current);
         }
@@ -954,7 +954,7 @@ function summarizeLanguageDocumentBatchLexicalCoverage(
         current.blocks.add(item.index + ":" + block.nodeId);
         current.wordCandidateCount += locale.wordCandidateCount;
         current.unclassifiedLexicalRunCount += locale.unclassifiedLexicalRunCount;
-        current.approvedLexiconEntryCount += locale.approvedLexiconEntryCount;
+        current.approvedLexiconEntryUses += locale.approvedLexiconEntryUses;
       }
     }
   }
@@ -971,10 +971,10 @@ function summarizeLanguageDocumentBatchLexicalCoverage(
         strategy,
         status: summarizeBatchLexicalStatus(current.statuses) as Exclude<LanguageDocumentRuntimeBatchLexicalStatus, "not-applicable">,
         documentCount: current.documents.size,
-        blockCount: current.blocks.size,
+        blockLocaleCount: current.blocks.size,
         wordCandidateCount: current.wordCandidateCount,
         unclassifiedLexicalRunCount: current.unclassifiedLexicalRunCount,
-        approvedLexiconEntryCount: current.approvedLexiconEntryCount
+        approvedLexiconEntryUses: current.approvedLexiconEntryUses
       })];
     })
   );
@@ -988,10 +988,10 @@ function summarizeLanguageDocumentBatchLexicalCoverage(
       const current = byBase.get(item.baseLanguage);
       return current === undefined ? [] : [...current.documents];
     })).size,
-    blockCount: byBaseLanguage.reduce((total, item) => total + item.blockCount, 0),
+    blockLocaleCount: byBaseLanguage.reduce((total, item) => total + item.blockLocaleCount, 0),
     wordCandidateCount: byBaseLanguage.reduce((total, item) => total + item.wordCandidateCount, 0),
     unclassifiedLexicalRunCount: byBaseLanguage.reduce((total, item) => total + item.unclassifiedLexicalRunCount, 0),
-    approvedLexiconEntryCount: byBaseLanguage.reduce((total, item) => total + item.approvedLexiconEntryCount, 0),
+    approvedLexiconEntryUses: byBaseLanguage.reduce((total, item) => total + item.approvedLexiconEntryUses, 0),
     byBaseLanguage
   });
 }
@@ -1026,10 +1026,10 @@ function rejectedLanguageDocumentBatch(
       strategy: "not-applicable",
       status: "not-applicable",
       documentCount: 0,
-      blockCount: 0,
+      blockLocaleCount: 0,
       wordCandidateCount: 0,
       unclassifiedLexicalRunCount: 0,
-      approvedLexiconEntryCount: 0,
+      approvedLexiconEntryUses: 0,
       byBaseLanguage: Object.freeze([])
     }),
     results: Object.freeze([] as const),

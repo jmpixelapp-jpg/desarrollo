@@ -6,6 +6,43 @@
   "codeOwnership": "project-owned-importers-trainers-and-scoring",
   "sources": [
     {
+      "datasetId": "wikimedia-wikisource",
+      "datasetUrl": "https://wikisource.org/wiki/Main_Page",
+      "use": "auxiliary multilingual document training only; never DATA-30 owned corpus",
+      "status": "approved-with-per-work-license-review",
+      "defaultAllowedLicenses": [
+        "public-domain",
+        "cc0-1.0"
+      ],
+      "optionalAttributionLicenses": [
+        "cc-by-3.0",
+        "cc-by-4.0",
+        "cc-by-sa-3.0",
+        "cc-by-sa-4.0"
+      ],
+      "requires": [
+        "exact base-language edition",
+        "per-work license evidence URL",
+        "human rights review by jurisdiction",
+        "reviewer reference and review date",
+        "MediaWiki page ID and revision ID",
+        "source URL and SHA-256 of extracted text",
+        "transcription license reported by the MediaWiki page API"
+      ],
+      "restrictions": [
+        "no variant inference from a base-language edition",
+        "no work is admitted without per-work rights review",
+        "site-wide contribution terms do not substitute for underlying work rights",
+        "the importer preserves only local private training candidates",
+        "review attestations are operator-declared and are not independently authenticated",
+        "the license of the underlying work is recorded separately from the license of the Wikisource transcription"
+      ],
+      "rightsReviewPolicy": "per-work-and-jurisdiction-not-site-wide",
+      "privacyPolicy": "no speaker identities or demographic metadata are collected",
+      "data30InventoryEffect": "none",
+      "productRuntimeIntake": false
+    },
+    {
       "datasetId": "pleias-common-corpus",
       "datasetUrl": "https://huggingface.co/datasets/PleIAs/common_corpus",
       "use": "long-form model training only",

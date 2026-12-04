@@ -175,3 +175,8 @@ El clasificador de grafemas para el tokenizador ortográfico exige ahora que **t
 La regresión añadida en `tests/language-segmenter.test.mjs` comprueba simultáneamente que `❤️` permanece como `other`, que las palabras ordinarias siguen clasificándose y que una vocal descompuesta (`e + U+0301`) continúa siendo una unidad léxica. Todos los segmentos deben seguir siendo slices exactos con offsets UTF-16 de la fuente.
 
 **Estado de validación:** corrección y prueba incorporadas a `main`; comprobación local del predicado Unicode confirmada. La suite completa y CI de este nuevo commit todavía deben ejecutarse; no se atribuye aprobación de CI a este cambio.
+
+
+## RUNTIME-30 — preservación ortográfica de ZWNJ persa (2026-12-04)
+
+El tokenizador propio conserva el U+200C (ZERO WIDTH NON-JOINER) como conector ortográfico entre segmentos de letras. La regresión de `fa-IR` comprueba no solo que la reconstrucción del texto y los offsets sean exactos, sino que `می‌خوانم` se emita como una única unidad `word`. Esto acredita el comportamiento del tokenizador para ese caso de prueba; no certifica todas las reglas morfológicas del persa ni sustituye revisión nativa.

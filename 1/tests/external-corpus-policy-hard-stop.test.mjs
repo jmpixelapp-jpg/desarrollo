@@ -1,0 +1,51 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+
+test("external corpus operations are hard-gated in package scripts", async () => {
+  const area1 = JSON.parse(await read("../package.json"));
+  const area2 = JSON.parse(await read("../../2/package.json"));
+  const blocked1 = [
+    "acquire:cldr-reference", "acquire:tatoeba", "import:common-voice",
+    "prepare:external-training-manifest", "read:external-training-manifest",
+    "prepare:external-training-data", "train:character-ngram-profiles",
+    "prepare:and-train:external-profiles", "import:common-voice-batch",
+    "prepare:ud-word-segmentation-profiles", "import:common-voice-archive",
+    "acquire:test-corpus:cc0", "train:authorized-external-corpus",
+    "import:common-voice-archives", "download:import:common-voice"
+  ];
+  for (const name of blocked1) {
+    assert.match(area1.scripts[name], /external-corpus-policy-block\.mjs/u, name);
+  }
+  for (const name of [
+    "prepare:external-training-corpus", "train:external-language-profiles",
+    "download:tatoeba-cc0-training", "prepare:common-voice-30",
+    "prepare:wikisource-training-corpus"
+  ]) {
+    assert.match(area2.scripts[name], /external-corpus-policy-block\.mjs/u, name);
+  }
+});
+
+test("legacy acquisition and training workflows cannot run", async () => {
+  const training = await read("../../.github/workflows/area-1-authorized-corpus-training.yml");
+  const cc0 = await read("../../.github/workflows/area-1-cc0-test-corpus.yml");
+  assert.match(training, /train-linguistic-profiles:\s*\n\s+if: false/u);
+  assert.match(cc0, /if: false # External text acquisition is not authorized/u);
+  assert.match(cc0, /if: false # No external corpus report is produced/u);
+});
+
+test("legacy Windows launchers stop without invoking npm or node", async () => {
+  for (const path of ["../ENTRENAR_30_IDIOMAS.bat", "../ADQUIRIR_30_IDIOMAS.bat"]) {
+    const launcher = await read(path);
+    assert.match(launcher, /exit \/b 9/u);
+    assert.doesNotMatch(launcher, /npm |node /iu);
+  }
+});
+
+test("central hard stop clearly identifies the governing policy", async () => {
+  const guard = await read("../scripts/external-corpus-policy-block.mjs");
+  assert.match(guard, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-04/u);
+  assert.match(guard, /process\.exitCode = 9/u);
+});

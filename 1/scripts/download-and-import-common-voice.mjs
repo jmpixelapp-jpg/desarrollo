@@ -176,7 +176,12 @@ async function requestJson(fetchImpl, url, init, label) {
     if (status === 403) throw new Error(label + ": perfil, términos o aprobación de acceso pendientes en Mozilla Data Collective (HTTP 403).");
     if (status === 404) throw new Error(label + ": paquete no encontrado (HTTP 404).");
     if (status === 410) throw new Error(label + ": paquete retirado (HTTP 410).");
-    if (status === 429) throw new Error(label + ": límite de API/descarga alcanzado (HTTP 429).");
+    if (status === 429) {
+      const error = new Error(label + ": límite de API/descarga alcanzado (HTTP 429); se detendrán nuevas solicitudes. Retry-After: " + (response.headers?.get("Retry-After") ?? "no indicado") + ".");
+      error.code = "mdc-download-rate-limited";
+      error.retryAfter = response.headers?.get("Retry-After") ?? null;
+      throw error;
+    }
     throw new Error(label + ": respuesta HTTP " + status + ".");
   }
   try {
@@ -351,23 +356,18 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
   let totalRecords = 0;
   let importedCount = 0;
 
+  let rateLimitReached = false;
+  let rateLimitRetryAfter = null;
   for (const languageBase of selectedLanguages) {
     const pkg = packages.get(languageBase);
     const targetPath = path.join(packageDirectory, languageBase + ".tar.gz");
     let download = null;
     let sourceFileName = languageBase + ".tar.gz";
+    let imported = null;
     try {
-      validateDatasetDetails(
-        await requestJson(
-          fetchImpl,
-          API_BASE + "/datasets/" + encodeURIComponent(pkg.datasetId),
-          { method: "GET", headers: { Accept: "application/json" } },
-          "Consulta pública de " + languageBase
-        ),
-        pkg,
-        languageBase
-      );
-
+      // Reuse a previously downloaded local package without consuming another
+      // API request. Its exact dataset ID, size and SHA-256 must match the
+      // private receipt; otherwise it is not trusted or imported.
       if (options.reuseExisting) {
         const previousPackageReceipt = previousReport?.languages?.find((item) =>
           item.languageBase === languageBase && item.datasetId === pkg.datasetId
@@ -386,7 +386,31 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
         }
       }
 
+      // After a 429, keep processing receipt-verified archives above, but do
+      // not spend further API requests on missing packages in this run.
+      if (!download && rateLimitReached) {
+        results.push({
+          languageBase,
+          locale: pkg.locale,
+          datasetId: pkg.datasetId,
+          status: "deferred-rate-limit",
+          retryAfter: rateLimitRetryAfter
+        });
+        continue;
+      }
+
       if (!download) {
+        validateDatasetDetails(
+          await requestJson(
+            fetchImpl,
+            API_BASE + "/datasets/" + encodeURIComponent(pkg.datasetId),
+            { method: "GET", headers: { Accept: "application/json" } },
+            "Consulta pública de " + languageBase
+          ),
+          pkg,
+          languageBase
+        );
+
         if (!options.apiKey) {
           throw new Error("Falta MDC_API_KEY para descargar " + languageBase + "; defina una clave o importe un paquete local con recibo verificado.");
         }
@@ -428,7 +452,8 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
         download.sourceFileName = sourceFileName;
         totalBytes += download.bytes;
       }
-      const imported = await importArchive({
+
+      imported = await importArchive({
         archivePath: targetPath,
         languageBase,
         locale: pkg.locale,
@@ -475,6 +500,10 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
         } : {}),
         error: String(error?.message ?? "download-import-failed")
       });
+      if (error?.code === "mdc-download-rate-limited") {
+        rateLimitReached = true;
+        rateLimitRetryAfter = error.retryAfter ?? null;
+      }
     }
     if (options.delayMs > 0 && languageBase !== selectedLanguages.at(-1)) {
       await new Promise((resolve) => setTimeout(resolve, options.delayMs));
@@ -484,6 +513,17 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
   const status = importedCount === selectedLanguages.length
     ? "acquired"
     : importedCount > 0 ? "partial" : "blocked";
+  const mergedLanguages = new Map(
+    (previousReport?.languages ?? []).map((item) => [item.languageBase, item])
+  );
+  for (const item of results) mergedLanguages.set(item.languageBase, item);
+  const receiptLanguages = [...mergedLanguages.values()].sort((a, b) =>
+    a.languageBase.localeCompare(b.languageBase)
+  );
+  const receiptImportedCount = receiptLanguages.filter((item) => item.status === "acquired").length;
+  const receiptRecordCount = receiptLanguages.reduce((sum, item) =>
+    sum + (item.acceptedRecords ?? 0), 0
+  );
   const report = {
     schemaVersion: "common-voice-v27-authenticated-download-import/1.0.0",
     status,
@@ -491,12 +531,18 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
     release: RELEASE,
     license: LICENSE,
     ownerAuthorizationId: ownerAuthorization.decisionId,
-    targetPackages: selectedLanguages.length,
-    packagesImported: importedCount,
-    packagesFailed: results.filter((item) => item.status === "failed").map((item) => item.languageBase),
+    targetPackages: receiptLanguages.length,
+    requestedPackagesThisRun: selectedLanguages.length,
+    packagesImportedThisRun: importedCount,
+    packagesImportedTotal: receiptImportedCount,
+    packagesFailedThisRun: results.filter((item) => item.status === "failed").map((item) => item.languageBase),
+    packagesDeferredByRateLimit: results.filter((item) => item.status === "deferred-rate-limit").map((item) => item.languageBase),
+    rateLimitReached,
+    rateLimitRetryAfter,
     totalDownloadedBytes: totalBytes,
     totalArchiveBytesProcessed: results.reduce((sum, item) => sum + (item.archiveBytesProcessed ?? 0), 0),
-    totalRecords,
+    totalRecordsThisRun: totalRecords,
+    totalRecordsInVerifiedReceipt: receiptRecordCount,
     outputRoot,
     apiKeyPersisted: false,
     downloadUrlsPersisted: false,
@@ -507,7 +553,7 @@ export async function downloadAndImportCommonVoice(options, dependencies = {}) {
     clipPathsRetained: false,
     demographicsRetained: false,
     dataUploadedAsArtifact: false,
-    languages: results,
+    languages: receiptLanguages,
     capturedAt: new Date().toISOString()
   };
   const reportText = JSON.stringify(report, null, 2) + "\n";

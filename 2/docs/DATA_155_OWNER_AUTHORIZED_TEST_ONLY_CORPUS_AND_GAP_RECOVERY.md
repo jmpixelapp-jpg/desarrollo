@@ -1,3 +1,5 @@
+> **ACLARACIÓN DE PRECEDENCIA — 4 de diciembre de 2026.** Esta ficha conserva el historial de autorizaciones y de DATA-154, pero contiene versiones y correcciones sucesivas que no deben leerse aisladamente. Para la autorización limitada vigente de descarga y uso privado de escritos externos en pruebas técnicas DATA-30 y validación posterior COMPRENSIÓN-30, consultar [DATA-162](DATA_162_DATA30_COMPREHENSION_TEST_CORPUS_PERMISSION_AND_GUARDS.md), que documenta la aprobación específica posterior del propietario. Esa excepción limitada prevalece solo para las operaciones que enumera; entrenamiento, perfiles, producto, redistribución y otros usos externos continúan prohibidos salvo autorización específica independiente. La regla general de referencia-only permanece en `PROJECT_PERMISSIONS.md` y `AGENTS.md`.
+>
 ## CORRECCIÓN VIGENTE DEL PROPIETARIO — REFERENCIA Y DESARROLLO INDEPENDIENTE (2026-12-04)
 
 Esta instrucción **sustituye y revoca cualquier autorización anterior más amplia** que pudiera interpretarse como permiso para incorporar material de terceros al producto o entrenar modelos con él.

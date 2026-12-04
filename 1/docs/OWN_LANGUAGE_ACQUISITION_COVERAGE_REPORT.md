@@ -208,3 +208,12 @@ Se incorporó `punctuation-typography` como tercera familia declarada en el tag 
 | READY_OFFLINE | 0/30 |
 
 Los 90 pares declarados corresponden a tres familias base por idioma: `lexicon`, `orthography-unicode` y `punctuation-typography`. No se añade cobertura a ninguna variante regional. Los recursos tipográficos se conservan con `review=pending`, revisión nativa pendiente y confirmación de derechos pendiente. El runtime no los consume. Este staging mejora la custodia y la cobertura estructural declarada; no certifica comprensión, norma editorial ni aceptación lingüística.
+
+
+## DATA-30 — cobertura del manifiesto bajo fallos de integridad
+
+El auditor diferencia ahora la cobertura que declara un manifiesto válido de la integridad de los archivos que referencia. Si el manifiesto se valida pero un recurso falta, no puede leerse o escapa de la carpeta permitida, el paquete se informa como `BLOCKED`; aun así, el reporte conserva sus tags objetivo y sus pares familia × variante. Esos pares se contabilizan como no verificados, nunca como íntegros o aprobados.
+
+El reporte incluye `unscopedPackageCount` y `manifestCoverageScopeComplete` para que un manifiesto inválido o inaccesible no desaparezca silenciosamente del denominador. **Este último campo solo indica que se pudo obtener el alcance de los 30 manifiestos; no indica que los archivos estén íntegros ni que el paquete esté aprobado.**
+
+La regresión `tests/own-language-package-audit-fault-injection.test.mjs` copia los recursos a un directorio temporal, elimina un archivo de un paquete y ejecuta el auditor. Espera salida de fallo, estado `BLOCKED`, alcance completo 30/30 y 97 tags conservados. La prueba limpia la copia temporal y no modifica los recursos del repositorio.

@@ -45,7 +45,7 @@ test("DATA-162 is the only narrow exception referenced by the canonical owner po
   const permissions = await read("../PROJECT_PERMISSIONS.md");
   const agents = await read("../AGENTS.md");
   const legacyBroad = await read("docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md");
-  assert.match(permissions, /excepción específica DATA-162/u);
+  assert.match(permissions, /Excepción específica DATA-162/u);
   assert.match(permissions, /No se usa para entrenar o ajustar modelos/u);
   assert.match(agents, /DATA-162/u);
   assert.match(legacyBroad, /HISTÓRICO \/ SUPLANTADO — NO EJECUTAR/u);

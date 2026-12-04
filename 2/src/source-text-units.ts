@@ -45,7 +45,7 @@ export interface SourceTextUnitOptions {
 
 export interface SourceTextUnitResult {
   readonly extractor: "narrative-intelligence/source-text-units";
-  readonly version: "0.7.0";
+  readonly version: "0.8.0";
   readonly algorithm: "project-profile-directed-orthographic-eojeol-and-provisional-lexicon-plus-icu-advisory-2026-12";
   readonly algorithmCoverage:
     | "orthographic-boundaries-only"
@@ -98,7 +98,7 @@ const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
   "ro", "cs", "th", "da", "no", "ta"
 ]);
 
-export const SOURCE_TEXT_UNITS_VERSION = "0.7.0" as const;
+export const SOURCE_TEXT_UNITS_VERSION = "0.8.0" as const;
 export const DEFAULT_MAX_SOURCE_TEXT_UNITS = 100_000;
 export const MAX_SOURCE_TEXT_UNITS = 250_000;
 export const DEFAULT_MAX_SOURCE_TEXT_CODE_POINTS = 250_000;
@@ -230,10 +230,14 @@ function isWhitespaceCluster(cluster: NarrativeGrapheme): boolean {
   return true;
 }
 
-function isPunctuationCodePoint(codePoint: number): boolean {
+function isPunctuationCodePoint(codePoint: number, language: NarrativeLanguageCode): boolean {
   // General Punctuation includes both visible punctuation and invisible
   // format controls. Exclude the latter before applying the broad range.
   if (NON_PUNCTUATION_FORMAT_CONTROLS.has(codePoint)) return false;
+
+  // Language-specific punctuation omitted by the broad shared ranges.
+  if (language === "el" && codePoint === 0x0387) return true;
+  if (language === "he" && (codePoint === 0x05be || codePoint === 0x05c0 || codePoint === 0x05c3)) return true;
   return (codePoint >= 0x0021 && codePoint <= 0x002f) ||
     (codePoint >= 0x003a && codePoint <= 0x0040) ||
     (codePoint >= 0x005b && codePoint <= 0x0060) ||
@@ -254,8 +258,8 @@ function isPunctuationCodePoint(codePoint: number): boolean {
     codePoint === 0x0e4f || codePoint === 0x0e5a || codePoint === 0x0e5b;
 }
 
-function isPunctuationCluster(cluster: NarrativeGrapheme): boolean {
-  return isPunctuationCodePoint(firstCodePoint(cluster));
+function isPunctuationCluster(cluster: NarrativeGrapheme, language: NarrativeLanguageCode): boolean {
+  return isPunctuationCodePoint(firstCodePoint(cluster), language);
 }
 
 function isInternalConnector(
@@ -272,12 +276,14 @@ function isInternalConnector(
   // U+30FB se usa como separador de elementos en nombres japoneses; entre
   // elementos contiguos no debe destruir el span ortográfico.
   const japaneseNameConnector = language === "ja" && codePoint === 0x30fb;
-  if (!commonConnector && !japaneseNameConnector) return false;
+  // Hebrew maqaf (U+05BE) joins the two orthographic parts of a compound.
+  const hebrewMaqafConnector = language === "he" && codePoint === 0x05be;
+  if (!commonConnector && !japaneseNameConnector && !hebrewMaqafConnector) return false;
   const left = clusters[index - 1];
   const right = clusters[index + 1];
   return Boolean(left && right &&
-    !isWhitespaceCluster(left) && !isPunctuationCluster(left) &&
-    !isWhitespaceCluster(right) && !isPunctuationCluster(right));
+    !isWhitespaceCluster(left) && !isPunctuationCluster(left, language) &&
+    !isWhitespaceCluster(right) && !isPunctuationCluster(right, language));
 }
 
 function isLanguageSuffixMarker(
@@ -309,7 +315,7 @@ function isBoundaryPunctuation(
   index: number,
   language: NarrativeLanguageCode
 ): boolean {
-  return isPunctuationCluster(clusters[index]!) &&
+  return isPunctuationCluster(clusters[index]!, language) &&
     !isInternalConnector(clusters, index, language) &&
     !isLanguageSuffixMarker(clusters, index, language);
 }

@@ -1844,3 +1844,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 
 
 - **Ajustes de validación de la misma ronda:** CI detectó primero una incompatibilidad de `exactOptionalPropertyTypes` al pasar una propiedad opcional con valor `undefined`; se corrigió usando inclusión condicional de `links`. La siguiente suite ejecutó 2.619 pruebas y detectó una aserción antigua que esperaba literalmente la frase previa de limitaciones; se conservó la formulación de abstención compatible con el contrato y se añadió una aserción explícita de que no aparecen vínculos entre capítulos sin anotación. Nueva ejecución pendiente sobre el commit final.
+
+- **Validación final:** CI Área 3 #47301978876 SUCCESS; type-check, build y suite completa **2.619/2.619 pruebas aprobadas, 0 fallos**. Commit validado: `7d8f620a02aff6e96b2d09a14dbc0818f7db66cf`.

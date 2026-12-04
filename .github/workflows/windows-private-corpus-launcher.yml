@@ -25,6 +25,7 @@ permissions:
 jobs:
   launcher-dry-run:
     name: Windows PowerShell launcher dry-run
+    if: false # Disabled by the 2026-12-03 test-only external corpus authorization.
     runs-on: windows-latest
     timeout-minutes: 15
     steps:

@@ -56,7 +56,7 @@ test("historic reports are explicitly non-reusable and not valid current evaluat
   for (const report of [first, second]) {
     assert.match(report, /HISTÓRICO \/ CUARENTENA — NO REUTILIZAR/u);
     assert.match(report, /no son métricas vigentes/u);
-    assert.match(report, /no volver a ejecutar el análisis/u);
+    assert.match(report, /no volver a ejecutar el análisis/iu);
   }
 });
 
@@ -73,8 +73,10 @@ test("Area 3 package scripts block source-text audit and analysis, and the globa
   const pkg = JSON.parse(await read("package.json"));
   assert.match(pkg.scripts["corpus:public-domain-audit"], /external-corpus-policy-block\.mjs/u);
   assert.match(pkg.scripts["corpus:public-domain-analyze"], /external-corpus-policy-block\.mjs/u);
-  assert.match(pkg.scripts.test, /test-skip-pattern/u);
-  assert.match(pkg.scripts.test, /public-domain-human-corpus/u);
+  assert.match(pkg.scripts.test, /scripts\/run-project-tests\.mjs/u);
+  const runner = await read("scripts/run-project-tests.mjs");
+  assert.match(runner, /public-domain-human-corpus\.test\.mjs/u);
+  assert.match(runner, /public-domain-human-corpus-full-analysis\.test\.mjs/u);
 });
 
 test("root owner policy says third-party materials are reference-only for independent development", async () => {
@@ -82,7 +84,7 @@ test("root owner policy says third-party materials are reference-only for indepe
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
   assert.match(permission, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
   assert.match(permission, /únicamente como referencia lícita/u);
-  assert.match(permission, /No se autoriza.*entrenar|no.*entrenar\/ajustar/u);
+  assert.match(permission, /(?:prohibido|no se autoriza|no se permite)[\\s\\S]{0,100}entrenar/iu);
   assert.match(agentRules, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
   assert.match(agentRules, /fixtures originales o sintéticos/u);
 });

@@ -80,3 +80,17 @@ test("adjudicación positiva puede habilitar, sin admisión automática", () => 
   assert.equal(result.status, "eligible-for-admission");
   assert.equal(result.admittedToCorpus, false);
 });
+
+test("bloquea autorizaciones con fechas ISO imposibles",()=>{
+ for(const authorizedAt of ["2026-02-31T14:00:00Z","2026-04-31T14:00:00Z","2026-13-01T14:00:00Z"]) {
+  const result=assessMultilingualCorpusAdmission(evidence(),authorization({authorizedAt}));
+  assert.equal(result.status,"blocked");
+  assert.ok(result.reasons.includes("valid-authorization-timestamp-required"));
+ }
+});
+
+test("acepta fechas UTC válidas en día bisiesto",()=>{
+ const result=assessMultilingualCorpusAdmission(evidence(),authorization({authorizedAt:"2024-02-29T14:00:00Z"}));
+ assert.equal(result.status,"eligible-for-admission");
+ assert.equal(result.admittedToCorpus,false);
+});

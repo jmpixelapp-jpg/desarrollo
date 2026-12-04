@@ -237,6 +237,7 @@ test("rechaza fechas UTC imposibles que Date.parse normalizaría", () => {
   for (const reviewedAt of [
     "2026-02-31T12:00:00.000Z",
     "2025-02-29T12:00:00.000Z",
+    "1900-02-29T12:00:00.000Z",
     "2026-04-31T12:00:00Z",
     "2026-13-01T12:00:00.000Z"
   ]) {
@@ -250,6 +251,7 @@ test("rechaza fechas UTC imposibles que Date.parse normalizaría", () => {
 
 test("acepta precisión UTC ISO válida con y sin fracción de segundo", () => {
   for (const reviewedAt of [
+    "2000-02-29T23:59:59.999Z",
     "2024-02-29T23:59:59.999Z",
     "2026-12-01T12:00:00Z",
     "2026-12-01T12:00:00.1Z",

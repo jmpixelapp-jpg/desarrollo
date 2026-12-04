@@ -1592,3 +1592,5 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - Se añadió memoización por ID de entidad para reutilizar el contexto de eventos/impactos en comparaciones y ciclos del mismo informe.
 - Se agregó una prueba sintética de estrés con 9.000 eventos: 6.000 por extremo y 3.000 compartidos, verificando el conjunto y el orden exactos.
 - **Validación:** código y prueba publicados; typecheck/build/suite aún pendientes de CI. No se declara mejora validada ni comprensión humana.
+
+- Ajuste adicional: la evidencia de ciclos también usa pertenencia indexada; la prueba de estrés comprueba 9.000 evidencias sin pérdidas. CI pendiente.

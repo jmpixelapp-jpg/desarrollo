@@ -421,3 +421,27 @@ test("DATA-166 publishes only safe per-language outcomes and caps both HTTP endp
   assert.match(script, /JSON\.stringify\(outcomes\.at\(-1\)\)/u);
   assert.doesNotMatch(script, /console\.log\(.*\btext\b.*\)/u);
 });
+
+test("DATA-166 uses shorter documented replacements for the four timeout languages", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/external-training-sources/wikisource-test-candidates-30.json", import.meta.url), "utf8"));
+  const expected = {
+    ru: ["Воды глубокие (Пушкин)", 1930, 1930, "Александр Сергеевич Пушкин", 1837],
+    nl: ["De Génestet/Een liedje aan een jong student", 1877, 1877, "P.A. de Génestet", 1861],
+    fa: ["منطق‌الطیر/فی نعت سیدالمرسلین", 1857, 1857, "Farid al-Din Attar", 1221],
+    ro: ["Somnoroase păsărele...", 1883, 1884, "Mihai Eminescu", 1889]
+  };
+  for (const [language, [pageTitle, firstYear, editionYear, author, deathYear]] of Object.entries(expected)) {
+    const row = manifest.candidates.find(item => item.baseLanguage === language);
+    assert.ok(row, language + " base language row must exist");
+    assert.equal(row.status, "candidate");
+    assert.equal(row.sourceEdition, language);
+    assert.equal(row.languageTag, language);
+    assert.equal(row.pageTitle, pageTitle);
+    assert.equal(row.firstPublicationYear, firstYear);
+    assert.equal(row.sourceEditionYear, editionYear);
+    assert.equal(row.author, author);
+    assert.equal(row.authorDeathYear, deathYear);
+    assert.ok(row.workEvidenceUrl.startsWith("https://"));
+    assert.ok(row.authorEvidenceUrl.startsWith("https://"));
+  }
+});

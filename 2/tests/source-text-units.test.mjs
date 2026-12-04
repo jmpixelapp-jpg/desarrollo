@@ -746,6 +746,17 @@ test("DATA-140 segmenta la puntuación propia de griego y hebreo sin romper span
   );
   assert.equal(hebrewResult.units.map(unit => unit.surface).join(""), hebrew);
 
+  for (const [language, text, result] of [
+    ["el", greek, greekResult],
+    ["he", hebrew, hebrewResult]
+  ]) {
+    assert.equal(result.status, "complete", language);
+    assert.equal(result.processedTextUnits, text.length, language);
+    for (const unit of result.units) {
+      assert.equal(text.slice(unit.start, unit.end), unit.surface, language);
+    }
+  }
+
   for (const [language, text, punctuation] of [
     ["ar", "سَلَام، عَالَم؟", ["،", "؟"]],
     ["ur", "سلام، دنیا۔", ["،", "۔"]],

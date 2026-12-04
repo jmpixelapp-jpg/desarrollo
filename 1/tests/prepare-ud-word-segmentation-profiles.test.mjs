@@ -1,0 +1,173 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  prepareUdWordSegmentationProfiles
+} from "../scripts/prepare-ud-word-segmentation-profiles.mjs";
+
+const TEST_DIRECTORY = path.dirname(fileURLToPath(import.meta.url));
+const CATALOG_PATH = path.resolve(
+  TEST_DIRECTORY,
+  "../data/external-corpus/word-segmentation-candidates.json"
+);
+
+function token(id, form, misc = "_") {
+  return [String(id), form, "_", "NOUN", "_", "_", "0", "root", "_", misc].join("\t");
+}
+
+const fixtures = new Map([
+  ["zh_gsd-ud-train.conllu", [
+    "# sent_id = zh-1",
+    "# text = 我喜歡書。",
+    token(1, "我", "SpaceAfter=No"),
+    token(2, "喜歡", "SpaceAfter=No"),
+    token(3, "書", "SpaceAfter=No"),
+    token(4, "。"),
+    ""
+  ].join("\n")],
+  ["ja_gsd-ud-train.conllu", [
+    "# sent_id = ja-1",
+    "# text = 猫が窓辺にいる。",
+    token(1, "猫", "SpaceAfter=No"),
+    token(2, "が", "SpaceAfter=No"),
+    token(3, "窓辺", "SpaceAfter=No"),
+    token(4, "に", "SpaceAfter=No"),
+    token(5, "いる", "SpaceAfter=No"),
+    token(6, "。"),
+    ""
+  ].join("\n")],
+  ["vi_vtb-ud-train.conllu", [
+    "# sent_id = vi-1",
+    "# text = Tôi nhớ chủ tịch xã .",
+    token(1, "Tôi"),
+    token(2, "nhớ"),
+    token(3, "chủ tịch"),
+    token(4, "xã"),
+    token(5, "."),
+    ""
+  ].join("\n")],
+  ["th_tud-ud-train.conllu", [
+    "# sent_id = th-1",
+    "# text = ไทยไม่มีช่องว่าง",
+    token(1, "ไทย", "SpaceAfter=No"),
+    token(2, "ไม่มี", "SpaceAfter=No"),
+    token(3, "ช่องว่าง"),
+    ""
+  ].join("\n")]
+]);
+
+async function makeFixture() {
+  const root = await mkdtemp(path.join(os.tmpdir(), "ud-word-profile-"));
+  return {
+    root,
+    inputDirectory: path.join(root, "input"),
+    outputDirectory: path.join(root, "profiles")
+  };
+}
+
+function mockFetch(calls) {
+  return async url => {
+    calls.push(String(url));
+    const filename = new URL(url).pathname.split("/").at(-1);
+    const source = fixtures.get(filename);
+    if (source === undefined) return { status: 404, ok: false };
+    const bytes = new TextEncoder().encode(source);
+    const copy = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    return {
+      status: 200,
+      ok: true,
+      headers: { get: name => name.toLowerCase() === "content-length" ? String(bytes.byteLength) : null },
+      arrayBuffer: async () => copy
+    };
+  };
+}
+
+test("descarga solo train y prepara cuatro perfiles privados con hashes de tokens", async t => {
+  const fixture = await makeFixture();
+  t.after(() => rm(fixture.root, { recursive: true, force: true }));
+  const calls = [];
+  const result = await prepareUdWordSegmentationProfiles({
+    ...fixture,
+    catalogPath: CATALOG_PATH
+  }, {
+    fetchImpl: mockFetch(calls),
+    acquiredAt: "2026-12-04T00:00:00.000Z"
+  });
+
+  assert.equal(result.status, "prepared-and-trained");
+  assert.equal(result.acquisition.status, "acquired");
+  assert.equal(result.acquisition.sourceCount, 4);
+  assert.equal(result.training.status, "prepared-private-profiles");
+  assert.equal(result.training.languagesTrained, 4);
+  assert.equal(result.training.rawTokenFormsStored, false);
+  assert.equal(result.training.rawSentenceTextStored, false);
+  assert.equal(result.training.publicDistributionApproved, false);
+  assert.equal(result.training.runtimeIntegrationComplete, false);
+  assert.equal(calls.length, 4);
+  assert.ok(calls.every(url => /-train\.conllu$/u.test(url)));
+  assert.ok(calls.every(url => !/-dev\.conllu$|-test\.conllu$/u.test(url)));
+
+  for (const profile of result.training.profiles) {
+    assert.ok(profile.sentenceCount > 0);
+    assert.ok(profile.lexicalTokenCount > 0);
+    assert.ok(profile.uniqueTokenCount > 0);
+    assert.equal(profile.reconstructionMismatchCount, 0);
+    assert.match(profile.profileSha256, /^[a-f0-9]{64}$/u);
+  }
+
+  const profileFiles = await Promise.all(
+    result.training.profiles.map(profile =>
+      readFile(path.join(fixture.outputDirectory, profile.outputFile), "utf8")
+    )
+  );
+  for (const modelText of profileFiles) {
+    const model = JSON.parse(modelText);
+    assert.equal(model.privacy.literalTokenFormsStored, false);
+    assert.equal(model.privacy.rawSentenceTextStored, false);
+    assert.equal(model.distribution.publicDistributionApproved, false);
+    assert.ok(model.countsBySha256);
+    assert.ok(Object.keys(model.countsBySha256).every(hash => /^[a-f0-9]{64}$/u.test(hash)));
+    assert.ok(!modelText.includes("chủ tịch"));
+    assert.ok(!modelText.includes("喜歡"));
+  }
+
+  const lockText = await readFile(result.acquisition.lockPath, "utf8");
+  assert.ok(!lockText.includes("chủ tịch"));
+  assert.ok(!lockText.includes("ไทยไม่มี"));
+  assert.equal(JSON.parse(lockText).policy.devFilesDownloaded, false);
+  assert.equal(JSON.parse(lockText).policy.testFilesDownloaded, false);
+});
+
+test("rechaza respuestas ausentes sin crear un perfil parcial", async t => {
+  const fixture = await makeFixture();
+  t.after(() => rm(fixture.root, { recursive: true, force: true }));
+  await assert.rejects(
+    prepareUdWordSegmentationProfiles({
+      ...fixture,
+      catalogPath: CATALOG_PATH
+    }, {
+      fetchImpl: async () => ({ status: 503, ok: false })
+    }),
+    error => error.code === "ud-train-download-failed"
+  );
+});
+
+test("no descarga splits dev ni test aunque estén declarados en el catálogo", async t => {
+  const fixture = await makeFixture();
+  t.after(() => rm(fixture.root, { recursive: true, force: true }));
+  const calls = [];
+  await prepareUdWordSegmentationProfiles({
+    ...fixture,
+    catalogPath: CATALOG_PATH
+  }, {
+    fetchImpl: mockFetch(calls),
+    acquiredAt: "2026-12-04T00:00:00.000Z"
+  });
+  assert.deepEqual(
+    calls.map(url => new URL(url).pathname.split("/").at(-1)).sort(),
+    [...fixtures.keys()].sort()
+  );
+});

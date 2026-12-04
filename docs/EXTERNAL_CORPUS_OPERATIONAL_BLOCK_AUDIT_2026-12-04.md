@@ -11,7 +11,7 @@ Hallazgos críticos:
 - `.github/workflows/area-1-authorized-corpus-training.yml` contenía un job manual/push que adquiría Tatoeba y entrenaba perfiles externos.
 - `.github/workflows/area-1-cc0-test-corpus.yml` podía descargar texto CC0 al runner para pruebas.
 - `1/package.json` exponía comandos directos de adquisición, importación y entrenamiento.
-- `1/ENTRENAR_30_IDIOMAS.bat` y `1/ADQUIRIR_30_IDIOMAS.bat` permitían iniciar esas rutas.
+- `1/ENTRENAR_30_IDIOMAS.bat`, `1/ADQUIRIR_30_IDIOMAS.bat`, `1/VERIFICAR_TATOEBA_30.bat` y `1/scripts/prepare-private-training-data.ps1` eran lanzadores heredados de operaciones externas.
 - `2/package.json` exponía preparación, descarga e importación para entrenamiento externo.
 - Los workflows de recepción externa de Área 2 y el launcher Windows ya tenían gates históricos `if: false`; se mantienen así.
 - El workflow Common Voice de Área 1 ejecuta pruebas de importadores/ayuda, no descarga corpora en sus pasos actuales; se conserva como validación de código sin datos externos.
@@ -22,9 +22,9 @@ Hallazgos críticos:
 2. Deshabilitar los pasos de descarga de corpus CC0 en CI; conservar compilación y pruebas locales/sintéticas.
 3. Añadir un hard-stop común para los comandos npm que antes iniciaban adquisición/importación/preparación/entrenamiento externo.
 4. Añadir aserciones de política en los puntos de entrada CLI de Tatoeba, CC0, Common Voice, manifiestos/lectores de entrenamiento, UD y Wikisource; importar módulos para pruebas unitarias no ejecuta el bloqueo.
-5. Añadir pruebas de regresión que verifican los alias npm, los workflows, los lanzadores Windows y los puntos de entrada CLI.
+5. Añadir pruebas de regresión que verifican los alias npm, los workflows, los lanzadores BAT/PowerShell y los puntos de entrada CLI.
 6. Redirigir los alias peligrosos de los paquetes 1 y 2 al hard-stop.
-7. Convertir los dos lanzadores Windows de adquisición/entrenamiento en avisos bloqueados que terminan sin ejecutar comandos.
+7. Convertir los tres lanzadores BAT y el lanzador PowerShell heredados en avisos bloqueados que terminan sin ejecutar comandos.
 8. Mantener habilitadas auditorías, typecheck, build, pruebas sintéticas, normalización Unicode, runtime y generación de recursos originales propios.
 
 ## Restricciones
@@ -36,7 +36,7 @@ Hallazgos críticos:
 
 ## Corrección de validación
 
-La primera ejecución de Área 1 detectó que insertar imports antes del shebang `#!/usr/bin/env node` impedía importar varios CLI en las pruebas. Se corrigió el orden de las líneas en los puntos de entrada afectados. El error era sintáctico y no provenía de los analizadores lingüísticos. La reejecución de CI sobre el HEAD actualizado está pendiente; las ejecuciones intermedias fueron canceladas por nuevos commits concurrentes.
+La primera ejecución de Área 1 detectó que insertar imports antes del shebang `#!/usr/bin/env node` impedía importar varios CLI en las pruebas. Se corrigió el orden de las líneas en los puntos de entrada afectados. El error era sintáctico y no provenía de los analizadores lingüísticos. La reejecución de CI sobre el HEAD actualizado está pendiente; las ejecuciones intermedias fueron canceladas por nuevos commits concurrentes. También se encontró y bloqueó el antiguo lanzador PowerShell y el BAT de verificación de Tatoeba, que no estaban cubiertos por los primeros cambios.
 
 ## Pendiente de cierre
 

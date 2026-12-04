@@ -380,3 +380,18 @@ test("DATA-166 pins the Persian 1857 Paris edition of Mantiq al-Tayr", async () 
   assert.equal(row.authorDeathYear, 1221);
   assert.equal(row.workEvidenceUrl, "https://fa.wikisource.org/wiki/منطق‌الطیر");
 });
+
+test("DATA-166 pins the transcribed Turkish page to the exact 1897 Mai ve Siyah edition", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../data/external-training-sources/wikisource-test-candidates-30.json", import.meta.url), "utf8"));
+  const row = manifest.candidates.find(item => item.baseLanguage === "tr");
+  assert.ok(row, "Turkish base language row must exist");
+  assert.equal(row.status, "candidate");
+  assert.equal(row.sourceEdition, "tr");
+  assert.equal(row.languageTag, "tr");
+  assert.equal(row.pageTitle, "Sayfa:Mai ve Siyah (1897).pdf/7");
+  assert.equal(row.sourceEditionYear, 1897);
+  assert.equal(row.firstPublicationYear, 1897);
+  assert.equal(row.author, "Halit Ziya Uşaklıgil");
+  assert.equal(row.authorDeathYear, 1945);
+  assert.equal(row.workEvidenceUrl, "https://tr.wikisource.org/wiki/Dizin:Mai_ve_Siyah_(1897).pdf");
+});

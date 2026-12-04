@@ -1,18 +1,27 @@
-## DATA-178 / DATA-179 — procedimiento de seis pasos y declaración de autoría humana v2 (4 de diciembre de 2026)
+## DATA-178 / DATA-179 — adquisición y preparación en seis pasos; intake humano v2 validado por CI (4 de diciembre de 2026)
 
-Se documenta el procedimiento DATA-30 en seis pasos: (1) elegibilidad/origen; (2) declaración humana y derechos; (3) recepción por idioma/tag/familia; (4) preparación íntegra de bytes; (5) adquisición técnica y auditoría; (6) revisión independiente, firmas y puertas. Ficha operativa: [DATA-178](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md).
+Se publicó el procedimiento operativo de seis pasos en [DATA-178](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md): (1) elegibilidad/origen; (2) declaración de autoría y derechos; (3) recepción por idioma/tag/familia; (4) preparación íntegra; (5) auditoría de adquisición/calidad; (6) revisión independiente, firmas y puertas. El documento contiene las salidas esperadas y los comandos de operación, incluida la persistencia privada.
 
-**DATA-179 implementado en main:** el intake privado pasa a workspace 0.2.0 en `2/.private-source-intake-v2`, dejando intacta la carpeta v1. La plantilla incluye `authorshipDeclaration`; el auditor exige original humano, `humanAuthored=true`, `aiAssistance=none`, referencia interna del creador coincidente, referencia de declaración y fecha ISO-8601. Las declaraciones ausentes/inválidas y textos declarados como asistidos por IA bloquean el slot antes de ingerir documentos. La declaración válida se registra como `creator-declared-not-authenticated`; nunca se eleva `humanAuthorshipAuthenticated` ni `productIntakeEligible`. Informe de cambio: [DATA-179](docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md).
+**DATA-179 implementado y validado en Área 2.** El intake v2 usa `2/.private-source-intake-v2` (schema 0.2.0) y mantiene el workspace v1 sin migrarlo. La plantilla y el auditor exigen `authorshipDeclaration` con original humano, `humanAuthored=true`, `aiAssistance=none`, referencia interna del creador coincidente, referencia de declaración y timestamp ISO-8601. La declaración válida permanece `creator-declared-not-authenticated`; ausencia, datos inválidos o asistencia de IA bloquean antes de ingestión.
 
-**Commits de código:** `6eb6e53bca36cfbfeb51a51245fc058272569a90`, `6de2821815296505b3adf6c76697a705aecb04d1`, `e31b90dded77989bb13800db4b2e4a9dc590b99b`, `b738b7424b4851a88545c3cfed4f4dc1b605847a`, `a910c57b5e27ddccb9b4cca0da61649ec9a3d827`, `811e3ef74a8c74d391bad2405d1837ecaeaa3bc5`.
+Se corrigieron los puentes del flujo: `audit-original-source-intake.mjs`, `ingest-source-corpus-jsonl.mjs`, `report-human-acquisition-queue.mjs` y `.github/workflows/area-2-3-integration.yml` ahora usan el workspace/schema v2. La opción `--store-private-intake` exige la declaración en el manifiesto y la conserva en el archivo privado; el análisis sin persistencia sigue siendo independiente. El workspace está bajo `2/` y queda ignorado por Git. Detalle: [DATA-179](docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md).
 
-La prueba de integración final del último commit consolidado aún debe confirmarse; los runs previos se cancelaron o quedaron pendientes por commits consecutivos. **No se declara PASS todavía.** No se recibieron nuevos escritos humanos ni cambió la cobertura 30/97, DATA-30, G-DATA-30, G-EXTRACT-30 o COMPRENSIÓN-30.
+**Validación CI — workflow Área 2–3 [run 47448574069](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47448574069), commit probado `26174975427987cbafab680ae04f99708caebd73`:**
+- Build/typecheck de Área 2: **success**.
+- Preparación 30 idiomas /97 tags /194 slots: **success**.
+- Auditoría de disponibilidad/integridad del intake: **success**, estado `empty`.
+- Auditoría de calidad de escritos originales: **success**.
+- Suite completa Área 2: **1.239 passed / 0 failed**.
+- Auditoría corpus QA original asistido por IA 30/97: **success**.
+- El preflight informó `receivedSlotCount=0`, `notReceivedSlotCount=194`, `structurallyCompleteSlotCount=0` y `blockedSlotCount=0`: los 194 slots están preparados pero aún no se han recibido originales humanos.
 
-Próximos pasos: (1) validar en CI el commit consolidado y registrar conteos reales; (2) ejecutar el workspace v2 y recibir originales humanos internos por tag/familia; (3) resolver bloqueos de integridad/procedencia; (4) obtener dos revisiones independientes y firmas Ed25519; (5) mantener cerradas las puertas hasta demostrar cobertura completa y revisión pertinente.
+**Alcance del resultado:** el job total fue cancelado por la concurrencia de commits posteriores y el build de Área 3 falló en esa ejecución; los checks concretos de Área 2 arriba indicados aparecen completados como success. No se declara success del workflow interáreas entero. Este resultado tampoco convierte el inventario sintético/asistido por IA en corpus humano.
+
+**Cambios de código y pipeline:** `6eb6e53bca36` (plantilla v2), `6de282181529` (validación), `e31b90dded77` (tests), `b738b7424b48` (tests de schema), `a910c57b5e27` (ignore), `811e3ef74a8c` (estado de declaration), `e9e85f2b99fc` (auditor v2), `f10d247af2c6` (CLI de persistencia v2), `e189985475d2` (regresiones CLI), `4f8aac2de187` (cola v2), `80cc9af10a44` y `261749754279` (pipeline/ruta v2). Documentación: [DATA-178](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md) y [DATA-179](docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md).
+
+**Próximos pasos:** (1) recibir originales humanos internos, sin asistencia de IA, por tag y familia; (2) ejecutar el preflight por tanda y corregir procedencia, rights, privacidad, Unicode y duplicados; (3) completar mínimos documentales y particiones; (4) obtener dos revisiones independientes, adjudicación y firmas Ed25519; (5) demostrar cobertura real 30/97 antes de cambiar G-DATA-30 / G-EXTRACT-30; (6) mantener COMPRENSIÓN-30 bloqueado hasta superar esas puertas.
 
 ---
-
-
 
 ## DATA-176 / DATA-177 — adquisición privada sueca confirmada y cobertura humana de prueba (4 de diciembre de 2026)
 

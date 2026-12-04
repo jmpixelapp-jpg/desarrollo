@@ -28,9 +28,12 @@ La ejecución real más reciente de DATA-165 fue el workflow [#47281313962](http
 - `no`: `Et Dukkehjem`, Wikisource declara publicación en 1879 y atribuye el texto a Henrik Ibsen; la propia página advierte que requiere limpieza y que la versión electrónica procede de Projekt Runeberg. Solo cuenta si la licencia de transcripción pasa la allowlist y el observador completa.
 - `th`: `นิราศเมืองเพชร`, candidato vinculado a una compilación de 1923; la correspondencia de la transcripción con esa edición sigue en revisión.
 
+
+- `hi`: se incorpora `निर्मला/१`, primer capítulo de *Nirmala* de Premchand. El índice del ejemplar enlazado informa fecha de publicación de 1928, autor Premchand (1880–1936), obra en hindi y licencia Public Domain Mark para el escaneo; la página del capítulo contiene texto hindi real, referencia oldid `498488` y declara CC BY-SA para la transcripción. El candidato supera el filtro conservador 2026 (autor fallecido en 1936; publicación/edición 1928). Pendiente: que la API MediaWiki devuelva licencia exacta admitida y que el observador complete la extracción. Evidencia: [índice del ejemplar](https://hi.wikisource.org/wiki/चित्र:निर्मला.djvu), [capítulo HTML y revisión](https://hi.wikisource.org/wiki/निर्मला/१).
+
 ### Candidatos que se mantienen bloqueados
 
-- `hi`: la página `भारतेंदु-नाटकावली/६–भारत दुर्दशा` contiene texto y fecha interna Samvat 1937, pero el índice del volumen transcrito identifica la edición `भारतेंदु-नाटकावली.djvu` como 1935. La fecha interna no prueba que la edición digital sea anterior a 1931; por eso permanece pendiente.
+- La alternativa hindi anterior `भारतेंदु-नाटकावली/६–भारत दुर्दशा` permanece rechazada: la edición del escaneo es de 1935, aunque incluya una fecha interna anterior. Se reemplaza por el candidato verificable `निर्मला/१` de 1928.
 - `id`: Wikisumber muestra capítulos de `Azab dan Sengsara`; la bibliografía oficial identifica primera publicación en 1921 y al autor fallecido en 1940, pero todavía no se demostró que la transcripción concreta corresponda a esa edición.
 - `ur`, `tr` y `fa`: los candidatos actuales requieren un flujo PDF/manuscrito separado, comprobación del ejemplar y revisión de derechos; no se fuerzan en el importador HTML ni se ejecuta OCR indiscriminado.
 

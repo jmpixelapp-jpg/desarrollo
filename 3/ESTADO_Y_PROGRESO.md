@@ -1833,3 +1833,12 @@ No se cambia el estado de LANG-05 ni de ningún idioma a VALIDADO. La siguiente 
 - CI de esta ronda pendiente.
 
 - Validación completada para el código y la prueba de esta ronda (HEAD `0e267ab7335e0c8c90ba6a12dcaa31bbe9d5abc8`): Área 3 CI [#47299775570](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47299775570) SUCCESS, type-check/build y **2.612/2.612 pruebas**; integración Área 2–3 [#47299775569](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47299775569) SUCCESS, build independiente de Áreas 2 y 3, suites de ambas áreas y **16/16 pruebas de integración**. En ese run los pasos DATA-101/CJK, DATA-110, DATA-149 y auditoría de corpus externo constan como skipped.
+
+
+## 2026-12-04 — COMPRENSIÓN-30: trayectorias de personajes
+
+- **Disponible en código:** `src/narrative-character-arc-synthesis.ts`, integrado en `understandMultilingualProject` mediante `characterArcAnnotations` / `characterArcSynthesis`; exportación pública y pruebas sintéticas añadidas.
+- **Qué entrega:** expedientes por personaje con cambios de estado, decisiones, consecuencias, orden declarado y vínculos explícitos/ambiguos/sin resolver, todos con evidencia textual exacta.
+- **Validación:** primer type-check falló por un error de tipo al resolver personaje de una relación; corregido en `297ce9c8831517abd66281bd9601d9a89165f74f`. CI posterior aún pendiente de resultado. Consultar la ejecución vinculada al HEAD antes de marcar como aprobado.
+- **Próximos pasos:** (1) cerrar CI y suite completa; (2) conectar trayectorias con conocimiento/memoria; (3) enlazar consecuencias con causalidad interdocumental auditada; (4) mejorar continuidad referencial con candidatos no confirmados; (5) consolidar expedientes globales revisables por obra.
+- **Regla documental permanente:** cada avance debe quedar en bitácora, documentación funcional y este estado cuando corresponda; registrar commits, pruebas, CI exacto, limitaciones y siguientes pasos. Ver también la sección final de `INSTRUCCIONES_IA.md`.

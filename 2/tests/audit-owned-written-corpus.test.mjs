@@ -229,6 +229,9 @@ test("adquiere todos los escritos integrados y agrega las dos capas especializad
       assert.equal(Object.values(bucket[key].familyCounts).reduce((sum, value) => sum + value, 0), bucket[key].markCount);
     }
   }
+  assert.equal(report.acquisition.orthographicMarkCoverage.status, "complete");
+  assert.equal(report.acquisition.orthographicMarkCoverage.rtlUnavailableDocuments, 0);
+  assert.equal(report.acquisition.orthographicMarkCoverage.indicUnavailableDocuments, 0);
   assert.ok(report.acquisition.codePoints > 0);
   assert.ok(report.acquisition.graphemes > 0);
   assert.ok(report.acquisition.textUnits > 0);
@@ -284,12 +287,38 @@ test("ejecuta acquireSourceText en modo global y agrega métricas sin texto ni I
     assert.equal(report.acquisition.byTag[0].indicOrthographicMarks.byStatus.notApplicable, 2);
     assert.equal(report.acquisition.orthographicMarks.rtlOrthographicMarks.byStatus.notApplicable, 2);
     assert.equal(report.acquisition.orthographicMarks.indicOrthographicMarks.byStatus.notApplicable, 2);
+    assert.equal(report.acquisition.orthographicMarkCoverage.status, "complete");
     assert.equal(report.acquisition.codePoints,
       Array.from(first.text).length + Array.from(secondText).length);
     const serialized = JSON.stringify(report);
     assert.equal(serialized.includes("test-document-001"), false);
     assert.equal(serialized.includes("test-source-001"), false);
     assert.equal(serialized.includes("A small village archive"), false);
+  });
+});
+
+
+test("no aprueba la adquisición cuando faltan las dos capas de marcas especializadas", async () => {
+  await withWorkspace(async dataRoot => {
+    await writeJsonl(dataRoot, "original-written-alpha", "alpha.jsonl", [record()]);
+    const legacyAcquire = async args => {
+      const value = await fakeAcquire(args);
+      const { rtlOrthographicMarks, indicOrthographicMarks, ...signals } = value.signals;
+      return { ...value, signals };
+    };
+    const report = await auditOwnedWrittenCorpus({
+      dataRoot,
+      catalog: fixtureCatalog,
+      requireCompleteCatalog: false,
+      acquireDocuments: true,
+      acquire: legacyAcquire,
+      writeReport: false
+    });
+    assert.equal(report.acquisition.orthographicMarkCoverage.status, "incomplete");
+    assert.equal(report.acquisition.orthographicMarkCoverage.rtlUnavailableDocuments, 1);
+    assert.equal(report.acquisition.orthographicMarkCoverage.indicUnavailableDocuments, 1);
+    assert.equal(report.status, "needs-review");
+    assert.equal(report.acquisitionStatus, "needs-review");
   });
 });
 

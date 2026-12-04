@@ -449,9 +449,14 @@ export async function auditOwnedWrittenCorpus({
       "; tags faltantes=" + missingTags.join(","));
   }
 
+  const rtlMarkUnavailableDocuments = orthographicMarkTotals.rtlOrthographicMarks.byStatus.unavailable;
+  const indicMarkUnavailableDocuments = orthographicMarkTotals.indicOrthographicMarks.byStatus.unavailable;
+  const orthographicMarkCoverageStatus = !acquireDocuments ? "not-run" :
+    rtlMarkUnavailableDocuments === 0 && indicMarkUnavailableDocuments === 0 ? "complete" : "incomplete";
   const acquisitionStatus = !acquireDocuments ? "not-run" :
     (completeDocuments === totalDocuments && partialDocuments === 0 &&
-      scriptMismatches === 0 && directionMismatches === 0 ? "passed" : "needs-review");
+      scriptMismatches === 0 && directionMismatches === 0 &&
+      orthographicMarkCoverageStatus === "complete" ? "passed" : "needs-review");
   const report = {
     schemaVersion: "1.0.0",
     reportId: "AREA2-GLOBAL-OWNED-WRITTEN-CORPUS-AUDIT",
@@ -481,6 +486,11 @@ export async function auditOwnedWrittenCorpus({
       completeDocuments, partialDocuments, scriptMismatches, directionMismatches,
       codePoints, graphemes, textUnits, unresolvedGraphemes,
       orthographicMarks: orthographicMarkTotals,
+      orthographicMarkCoverage: {
+        status: orthographicMarkCoverageStatus,
+        rtlUnavailableDocuments: rtlMarkUnavailableDocuments,
+        indicUnavailableDocuments: indicMarkUnavailableDocuments
+      },
       languages: [...languageMetrics.values()].filter(item => item.documents > 0)
         .sort((a, b) => a.language.localeCompare(b.language)),
       byTag: [...tagMetrics.values()].sort((a, b) => a.tag.localeCompare(b.tag))

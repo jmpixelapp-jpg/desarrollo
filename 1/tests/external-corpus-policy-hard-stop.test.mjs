@@ -200,7 +200,8 @@ test("Area 1 index, directive and owner acquisition plan cannot reactivate super
   const index = await read("../INDICE_OPERATIVO.md");
   const directive = await read("../DIRECTIVA_TRABAJO_REAL_Y_CIERRE_2026-12-03.md");
   const acquisitionPlan = await read("../docs/PLAN_CAPTACION_ORIGINAL_30_IDIOMAS.md");
-  assert.match(index, /ÍNDICE VIGENTE — 2026-12-03/u);
+  assert.match(index, /ÍNDICE VIGENTE — 2026-12-04/u);
+  assert.doesNotMatch(index, /ÍNDICE VIGENTE — 2026-12-03/u);
   assert.match(index, /REGISTRO HISTÓRICO; NO EJECUTAR/u);
   assert.match(index, /REINTENTAR_UD_30_IDIOMAS\.bat` es un launcher bloqueado/u);
   assert.match(directive, /SUPERSEDIDA EL 2026-12-03 — NO EJECUTAR/u);

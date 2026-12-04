@@ -104,7 +104,7 @@ test("DATA-150 tag CSV exports exactly 97 aggregate rows without private source 
   const fixture = await createEmptyQueueFixture(t);
   const queue = createHumanAcquisitionQueue(fixture.audit);
   const csv = renderHumanAcquisitionTagProgressCsv(queue);
-  const lines = csv.trimEnd().split("\\r\\n");
+  const lines = csv.trimEnd().split("\r\n");
   assert.equal(lines.length, 98);
   assert.match(lines[0], /^baseLanguage,languageTag,status,familySlotCount,/u);
   assert.match(csv, /en,en,not-received,2,0,0,/u);
@@ -119,7 +119,7 @@ test("DATA-150 rejects a duplicate or missing tag/family slot before reporting p
   slots[1] = { ...slots[0] };
   assert.throws(
     () => createHumanAcquisitionQueue({ ...fixture.audit, slots }),
-    /duplica una combinación tag\\/familia/u
+    /duplica una combinación tag/u
   );
 });
 

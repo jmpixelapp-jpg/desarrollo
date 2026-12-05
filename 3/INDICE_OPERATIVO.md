@@ -351,3 +351,8 @@ La síntesis puede enlazar un turno con una adquisición posterior solo mediante
 - Esto permite que las etapas posteriores de interpretación distingan conocimiento transmitido, corroborado, contradicho o de origen desconocido, y que puedan rastrear la cadena declarada sin inferir que el personaje comprendió, aceptó o creyó el contenido.
 - Extendí la prueba sintética de contexto previo para comprobar que la procedencia llega intacta al dossier.
 - Commits: 596ac39 (proyección y tipos) y 66a2db1 (regresión de procedencia). Ejecución de pruebas, build y chequeo TypeScript siguen pendientes.
+
+
+## COMPRENSIÓN-30 — contradicción declarada y conocimiento anterior
+
+La síntesis de arcos de personaje expone `declaredContradictionStatus` para observaciones previas de decisiones. Solo marca `declared-against-prior-observation` cuando `sourceRelation` es `contradicted` y existe al menos una observación anterior del mismo `itemId`, personaje acotado, documento/revisión y timeline con estado `supported` y secuencia `ordered`. Los IDs anteriores se conservan en `relatedPriorEntryIds`. Sin base anterior fiable, la señal queda `review-required`. Esta relación no resuelve la verdad del contenido ni prueba creencias, comprensión, aceptación o cambio mental del personaje. Prueba añadida; validación CI pendiente.

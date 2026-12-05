@@ -1,40 +1,47 @@
-# Permiso del propietario — textos CC0/dominio público para pruebas RUNTIME-30
+# Permiso del propietario — entrenamiento lingüístico RUNTIME-30
 
-**Política vigente:** `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05`  
+**Política vigente:** `OWNER-CC0-PD-TRAINING-2026-12-05`  
 **Ámbito:** exclusivamente RUNTIME-30 (`1/`).
 
 ## Autorización expresa y lista cerrada
 
-El propietario autoriza adquirir temporalmente textos auténticos escritos por personas únicamente desde:
+El propietario autoriza utilizar textos auténticos para entrenar y mejorar componentes lingüísticos únicamente desde la lista cerrada:
 
 `1/data/external-corpus/authorized-literature-sources-v1.json`
 
-La versión registrada contiene exactamente 30 fuentes/idiomas: 27 obras del repositorio `tideswellgroup/multilingual-classics-markdown` fijado a un commit, con contenido CC0 1.0 y evidencia individual de dominio público; dos obras Project Gutenberg con declaración de dominio público en EE. UU.; y un escaneo original indonesio de 1918 con prueba de dominio público en Indonesia.
+La lista contiene exactamente 30 fuentes/idiomas: 27 obras del repositorio `tideswellgroup/multilingual-classics-markdown` fijado a un commit, con contenido CC0 1.0 y verificación individual de dominio público; dos obras de Project Gutenberg declaradas de dominio público en EE. UU.; y un escaneo indonesio de 1918 con evidencia de dominio público en Indonesia.
+
+Esta autorización sustituye la restricción anterior de uso exclusivo para pruebas. No amplía la lista de fuentes ni habilita adaptadores genéricos.
 
 ## Usos permitidos
 
-- Adquirir temporalmente las fuentes incluidas en esa allowlist para pruebas funcionales y validación del runtime.
-- Comprobar ingestión UTF-8/Unicode, segmentación, offsets, reconstrucción exacta, ejecución de las cinco capas y rendimiento técnico.
-- Registrar procedencia, derechos, SHA-256 y resultados técnicos sin almacenar frases ni extractos.
-- Usar el texto no anotado como entrada de runtime; no etiquetarlo automáticamente como gold ni como validación lingüística humana.
+- Adquirir los 30 textos exactos de la allowlist y utilizarlos para entrenamiento estadístico y extracción de señales lingüísticas de RUNTIME-30.
+- Crear perfiles privados derivados, incluyendo el perfil de frecuencias de n-gramas de caracteres Unicode que el runtime ya puede consumir como evidencia ortográfica.
+- Ejecutar pruebas del runtime con los textos auténticos y verificar la integración del perfil entrenado.
+- Conservar en la salida derivada metadatos de procedencia, licencias, jurisdicción, hashes SHA-256, contadores y métricas agregadas.
+- Usar el perfil como **evidencia candidata** del runtime; nunca convertir automáticamente sus puntuaciones en asignación de idioma o en validación lingüística.
 
-## Usos prohibidos
+## Límites obligatorios
 
-- No se permite entrenar, ajustar, evaluar o crear modelos, perfiles estadísticos, n-gramas o datasets derivados a partir de los textos autorizados.
-- No se permite incorporar textos, frases, extractos, OCR, anotaciones o perfiles derivados a la biblioteca o al producto.
-- Publicar, versionar, adjuntar a artefactos CI o conservar fuera del proceso temporal el contenido bruto.
-- Usar una fuente que no esté incluida exactamente en la allowlist o inferir que otra obra tiene los mismos derechos por pertenecer al mismo repositorio.
+- La autorización de entrenamiento no convierte estos libros en corpus anotado, gold ni validación humana.
+- El primer perfil es ortográfico/estadístico: no es un modelo neuronal ni aprende por sí solo morfología, sintaxis, semántica, traducción, pragmática o competencia cultural.
+- La muestra indonesia procede de OCR sin revisión independiente; debe quedar identificada como tal.
+- Un solo libro por idioma no proporciona diversidad suficiente de género, dialecto, época ni registro para declarar capacidad general.
+- No copiar código de terceros. Los modelos y scripts del proyecto deben ser implementaciones propias.
 
-Solo se admite CC0 1.0 o dominio público verificable por obra y jurisdicción. Se prohíbe CC BY, CC BY-SA, CC BY-NC, CC BY-ND, PROBLEM, unknown, unverified y cualquier licencia dudosa. Una nueva fuente requiere revisión de derechos y autorización específica antes de adquirirla. No copiar código de terceros.
+## Fuentes y usos que siguen bloqueados
 
-## Privacidad y eliminación
+Solo CC0 1.0 o dominio público verificable por obra y jurisdicción. Se excluyen CC BY, CC BY-SA, CC BY-NC, CC BY-ND, PROBLEM, unknown, unverified y cualquier derecho dudoso. No usar Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA ni fuentes no incluidas exactamente en la allowlist. Una fuente nueva requiere revisión y autorización específica.
 
-Texto bruto en memoria; PDF/imágenes OCR solo en temporales privados con permisos restrictivos y borrado al finalizar cada fuente. No incluir corpus bruto, frases, OCR o extractos en Git, logs ni artefactos CI. Los informes técnicos pueden conservar únicamente hashes SHA-256, metadatos de procedencia, contadores de entrada/salida, estado del runtime y métricas técnicas necesarias. No se generan perfiles ni modelos.
+## Privacidad, almacenamiento y artefactos
 
-## Fuentes bloqueadas
+- Texto bruto solo en memoria; PDF/imágenes OCR solo en temporales privados con permisos restrictivos.
+- Eliminar los textos temporales al completar la adquisición/entrenamiento.
+- No versionar, imprimir ni subir corpus bruto, frases, extractos, OCR o anotaciones derivadas.
+- Se permite conservar un perfil derivado que contenga únicamente hashes de n-gramas y frecuencias, junto con metadatos/licencias y métricas agregadas. Debe permanecer privado y separado de los textos fuente.
+- Los artefactos CI pueden contener el perfil derivado y el informe de procedencia, nunca los textos fuente. La retención debe ser limitada y documentada.
+- No incorporar automáticamente el perfil al producto empaquetado: primero validar el formato, la integridad y su comportamiento en el runtime.
 
-Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA y adaptadores históricos/genéricos permanecen bloqueados. La allowlist no habilita sus APIs, repositorios o colecciones.
+## Diferencia entre entrenamiento y aceptación
 
-## Diferencia entre prueba y aceptación
-
-La ejecución sobre literatura real prueba ingestión y comportamiento del runtime; no prueba por sí sola comprensión correcta, anotación lingüística gold, adecuación idiomática ni competencia de hablantes. La aceptación por idioma exige casos gold, dos hablantes competentes independientes, especialización de variante, adjudicación separada y autenticación externa de sus credenciales. No certificar hablantes mediante referencias autodeclaradas.
+El entrenamiento estadístico no demuestra comprensión lingüística completa. La aceptación por idioma/variante exige casos gold, dos hablantes competentes independientes, adjudicación separada y autenticación externa de sus credenciales. Mantener los contadores de entrenamiento, revisión humana, gold y aceptación separados.

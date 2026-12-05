@@ -487,3 +487,6 @@ Prueba sintética que antepone un emoji y verifica el desplazamiento exacto de o
 
 
 La regresión Unicode verifica `Mara` en `[3,7)` y `gate` en `[19,23)` tras anteponer `😀 ` (3 unidades UTF-16). Commit `da94ec4`; ejecución pendiente.
+
+
+RUNTIME-30 valida que cada token sintáctico tenga ID único, offsets UTF-16 seguros y span que coincida con el texto fuente de la oración. Un candidato con cualquier token desalineado se descarta íntegramente para no generar roles semánticos sobre evidencia incorrecta. Regresión sintética añadida; commits `849c6a2` y `88535e3`; CI pendiente.

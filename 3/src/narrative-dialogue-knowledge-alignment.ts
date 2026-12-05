@@ -104,6 +104,16 @@ export function alignNarrativeDialogueWithKnowledge(input: {
     const snapshot = snapshots.get(event.evidence.documentId);
     if (!snapshot || !validEvidence(event.evidence, snapshot)) throw new RangeError("Evidencia de conocimiento no coincidente con snapshot exacto.");
   }
+  // Index explicit acquisitions once; avoid rescanning the full knowledge log
+  // for every utterance (up to 10,000 × 10,000 candidate comparisons).
+  const acquisitionsByRecipientAndInformation = new Map<string, CharacterKnowledgeEventInput[]>();
+  for (const event of input.knowledgeEvents) {
+    if (event.eventKind !== "acquired") continue;
+    const key = JSON.stringify([event.characterId, event.knowledgeId]);
+    const bucket = acquisitionsByRecipientAndInformation.get(key);
+    if (bucket) bucket.push(event);
+    else acquisitionsByRecipientAndInformation.set(key, [event]);
+  }
   const findings: DialogueKnowledgeAlignmentFinding[] = [];
   let ambiguousEvidence = 0;
   let timelineMismatches = 0;
@@ -112,9 +122,9 @@ export function alignNarrativeDialogueWithKnowledge(input: {
   const unlinkedUtteranceIds = eligibleTurns.filter(turn => !turn.informationId).map(turn => turn.utteranceId).sort();
   for (const turn of input.dialogueEvents) {
     if (!turn.informationId || !["answer", "disclosure"].includes(turn.eventKind)) continue;
-    const candidates = input.knowledgeEvents.filter(event =>
-      event.knowledgeId === turn.informationId && event.characterId === turn.recipientId &&
-      event.eventKind === "acquired");
+    const candidates = acquisitionsByRecipientAndInformation.get(
+      JSON.stringify([turn.recipientId, turn.informationId])
+    ) ?? [];
     if (!candidates.length) {
       findings.push(Object.freeze({
         utteranceId: turn.utteranceId, characterId: turn.recipientId,

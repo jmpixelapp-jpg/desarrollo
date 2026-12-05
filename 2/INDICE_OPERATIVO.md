@@ -381,3 +381,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Adaptadores Tatoeba/Common Voice/Common Corpus/Wikisource legacy siguen bloqueados hasta revisión/migración específica. No se abrió ningún gate por este lote.
 - DATA-184 ya está integrado en main por PR #352; CI Área 2→3 #47472353314 y transversal #47472353403 SUCCESS.
 - Rama DATA-185: `data30/area2-data185-authorized-development-acquisition`; CI pendiente. Próximos pasos: validar adquisición real, revisar resultados lingüísticos y ampliar catálogo por idioma.
+
+## DATA-185 — primera adquisición real
+
+- La adquisición real [#47476795846](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476795846) terminó success: cinco documentos descargados y auditados desde el commit fijado, Área 2 completa, 1.266.629 code points, 186 warnings, 0 omissions, todos complete/SHA-256 verificados.
+- Ajuste del observador: en/fr/pt consistent; es/it mixed (revisión pendiente). El texto fuente se borró del runner; no quedó persistido ni versionado.
+- Cobertura real del lote de desarrollo: 5/30 idiomas base y 5/97 tags base; no se infieren variantes regionales ni se abren gates.
+- DATA-186 instrumenta el informe con componentes de escritura/dirección y firmas de escrituras mixtas, sin excerpts; siguiente paso: ejecutar el lote de nuevo y revisar mixed es/it.

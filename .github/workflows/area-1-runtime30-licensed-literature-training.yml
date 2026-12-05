@@ -20,7 +20,7 @@ permissions:
 
 concurrency:
   group: runtime30-approved-literature-validation-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   validate-real-text-runtime:
@@ -51,4 +51,4 @@ jobs:
           TEMP_VALIDATION_DIR="$(mktemp -d)"
           chmod 700 "$TEMP_VALIDATION_DIR"
           trap 'rm -rf "$TEMP_VALIDATION_DIR"' EXIT
-          TMPDIR="$TEMP_VALIDATION_DIR" npm run validate:approved-literature-runtime30 --prefix 1 -- --max-code-points=120000
+          TMPDIR="$TEMP_VALIDATION_DIR" npm run validate:approved-literature-runtime30 --prefix 1 -- --max-code-points=16000

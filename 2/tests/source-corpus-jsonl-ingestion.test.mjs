@@ -420,6 +420,16 @@ test("rechaza un presupuesto inválido de marcas en la ingesta JSONL",()=>{
   );
 });
 
+test("limita el anidamiento JSON para evitar agotamiento de pila durante la auditoría de claves",()=>{
+  const deepValue=Array.from({length:140},()=>"[") .join("")+"0"+Array.from({length:140},()=>"]").join("");
+  const rows=validRows();
+  const deepText=[JSON.stringify({...rows[0],nested:deepValue}),...rows.slice(1).map(item=>JSON.stringify(item))].join("\n");
+  assert.throws(
+    ()=>ingestSourceCorpusJsonlResource(makeResource(deepText)),
+    /Anidamiento JSON superior a 128 niveles en línea 1/u
+  );
+});
+
 test("rechaza claves JSON duplicadas incluso cuando JSON.parse conservaría silenciosamente la última",()=>{
   const text=jsonl(validRows());
   const ambiguous=text.replace('"documentId":"doc-1"','"documentId":"doc-1","\\u0064ocumentId":"shadow-doc"');

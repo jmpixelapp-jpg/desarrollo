@@ -3808,3 +3808,10 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - La integración Área 2→3 #47459014560 terminó SUCCESS. Incluyó build independiente de Área 2, suite completa de Área 2 y los controles de corpus permitidos.
 - La prueba de política corregida acepta hyparquet 1.34.1 únicamente como dependencia de desarrollo, mantiene vacíos dependencies/optionalDependencies/peerDependencies y no amplía imports de runtime.
 - Los pasos de adquisición DATA-101/DATA-110 y exportación DATA-149 permanecieron skipped por política; la auditoría externa también permaneció skipped. No se adquirió corpus externo.
+
+### 2026-12-05 — DATA-30: bloqueo de payloads simbólicos
+
+- Se añadió una regresión de seguridad para `documents.jsonl` enlazado simbólicamente a un archivo externo al workspace.
+- La auditoría debe bloquear el slot antes de leer el destino, emitir diagnóstico genérico `slot-validation-failed`, recomendar preservación/revisión manual y no exponer ni el marcador de contenido ni la ruta externa en el reporte.
+- El test usa un archivo sintético temporal, no un corpus ni material externo.
+- Commit: `58a62bf`. Suite pendiente de ejecución.

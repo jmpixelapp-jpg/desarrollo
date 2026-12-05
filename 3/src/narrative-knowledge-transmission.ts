@@ -34,7 +34,12 @@ export interface NarrativeKnowledgeTransmissionReport {
 function id(v:unknown,n:string):asserts v is string {if(typeof v!=="string"||!v.trim()||v!==v.trim()||v.length>256)throw new TypeError(n+" inválido.");}
 function cmp(a:{documentOrder:number;chronologyOrder?:number;event?:{chronologyOrder:number}},b:{documentOrder:number;chronologyOrder?:number;event?:{chronologyOrder:number}}):number{return a.documentOrder-b.documentOrder||(a.event?.chronologyOrder??a.chronologyOrder??0)-(b.event?.chronologyOrder??b.chronologyOrder??0);}
 function compareOrdinal(a:string,b:string):number{return a<b?-1:a>b?1:0;}
-function knowledgeIndexKey(groupId:string,knowledgeId:string,timelineId:string):string{return JSON.stringify([groupId,knowledgeId,timelineId]);}
+function knowledgeIndexKey(groupId:string,knowledgeId:string,timelineId:string,scopedCharacterId:string,groupStatus:"reviewed-continuity"|"identity-conflict"|"unlinked"):string {
+ // Only reviewed continuity permits knowledge acquired by one document-scoped
+ // incarnation to be attributed to another. Conflict/unlinked groups remain
+ // isolated by the exact scoped character ID.
+ return JSON.stringify([groupStatus==="reviewed-continuity"?groupId:scopedCharacterId,knowledgeId,timelineId]);
+}
 function evidenceOK(e:TextEvidence,s:DocumentSnapshot):boolean{return !!e&&e.projectId===s.projectId&&e.documentId===s.documentId&&e.revision===s.revision&&Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>=0&&e.end>e.start&&e.end<=s.text.length&&e.excerpt===s.text.slice(e.start,e.end);}
 
 /**
@@ -55,6 +60,7 @@ export function auditNarrativeKnowledgeTransmissions(input:{
  for(const o of input.documentOrders){id(o.documentId,"documentId");const s=snapshots.get(o.documentId);if(!s||s.revision!==o.revision||!Number.isSafeInteger(o.documentOrder)||o.documentOrder<0||orders.has(o.documentId))throw new RangeError("Orden documental inválido.");orders.set(o.documentId,o.documentOrder);}
  if(orders.size!==snapshots.size||new Set(orders.values()).size!==orders.size)throw new RangeError("Se requiere orden editorial único para cada snapshot.");
  const groups=new Map(input.continuity.groups.map(g=>[g.groupId,g]));
+ const groupStatus=new Map(input.continuity.groups.map(g=>[g.groupId,g.status]));
  const charGroup=new Map<string,string>();
  for(const b of input.characterBindings){id(b.scopedCharacterId,"scopedCharacterId");id(b.continuityGroupId,"continuityGroupId");const g=groups.get(b.continuityGroupId);if(!characters.has(b.scopedCharacterId)||!g||!g.memberScopedCharacterIds.includes(b.scopedCharacterId)||charGroup.has(b.scopedCharacterId))throw new RangeError("Binding de personaje inválido o duplicado.");charGroup.set(b.scopedCharacterId,b.continuityGroupId);}
  const sourceMap=new Map<string,string>();
@@ -66,7 +72,9 @@ export function auditNarrativeKnowledgeTransmissions(input:{
   if(item.event.eventKind!=="acquired")continue;
   const groupId=charGroup.get(item.scoped);
   if(groupId===undefined)continue;
-  const key=knowledgeIndexKey(groupId,item.event.knowledgeId,item.event.timelineId);
+  const status=groupStatus.get(groupId);
+  if(status===undefined)continue;
+  const key=knowledgeIndexKey(groupId,item.event.knowledgeId,item.event.timelineId,item.scoped,status);
   const bucket=acquisitionsByKnowledge.get(key);
   if(bucket)bucket.push(item);else acquisitionsByKnowledge.set(key,[item]);
  }
@@ -80,7 +88,9 @@ export function auditNarrativeKnowledgeTransmissions(input:{
   else if(!sourceScoped||!charGroup.has(sourceScoped))status="source-identity-unresolved";
   else {
    const sourceGroup=charGroup.get(sourceScoped);
-   const candidates=sourceGroup===undefined?undefined:acquisitionsByKnowledge.get(knowledgeIndexKey(sourceGroup,e.knowledgeId,e.timelineId));
+   const sourceStatus=sourceGroup===undefined?undefined:groupStatus.get(sourceGroup);
+   const candidates=sourceGroup===undefined||sourceStatus===undefined?undefined:
+    acquisitionsByKnowledge.get(knowledgeIndexKey(sourceGroup,e.knowledgeId,e.timelineId,sourceScoped,sourceStatus));
    // Binary lower-bound: candidates are already ordered by editorial document
    // order and chronology, so unrelated project events are never rescanned.
    let low=0,high=candidates?.length??0;

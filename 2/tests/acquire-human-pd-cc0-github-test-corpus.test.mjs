@@ -148,7 +148,7 @@ for (const sampleId of [
     assert.equal(result.report.completeDocumentCount, 1);
     assert.equal(result.report.partialDocumentCount, 0);
     assert.equal(result.report.usage.data30Admission, false);
-    assert.equal(result.report.usage.comprehension30, "BLOCKED");
+    assert.equal(result.report.usage.comprehension30, "VALIDATION_ONLY");
 
     const reportText = JSON.stringify(result.report);
     assert.equal(reportText.includes(SAMPLE_BODIES[sampleId]), false);

@@ -398,3 +398,5 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 ### DATA-30 — protección frente a payload simbólico
 
 La auditoría debe aceptar únicamente archivos regulares dentro del workspace. La prueba `bloquea un documents.jsonl simbólico sin leer ni exponer el archivo externo` protege la frontera: bloqueo, diagnóstico estable, preservación y no divulgación del contenido/ruta enlazados. Commit `58a62bf`; ejecución pendiente.
+
+- Fixture de symlink: payload externo sintético JSONL válido con terminador de línea real; commit `3e075f2`.

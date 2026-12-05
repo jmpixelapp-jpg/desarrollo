@@ -65,7 +65,7 @@ export const NARRATIVE_SIMULTANEOUS_MARKERS: Readonly<Record<Language, readonly 
 export const NARRATIVE_RELATION_TEMPORAL_MARKERS: Readonly<Record<Language, readonly string[]>> = Object.freeze({
   en: Object.freeze(["after","afterwards","afterward","later","before","earlier","previously","then","next","subsequently","flashback","in a flashback","years earlier","decades earlier"]),
   zh: Object.freeze(["以后","之后","之前","然后","随后"]),
-  es: Object.freeze(["después","luego de","más tarde","más adelante","antes","anteriormente","entonces","luego","años antes","años atrás","décadas antes","en un flashback","en retrospectiva"]),
+  es: Object.freeze(["después","luego de","más tarde","más adelante","antes","anteriormente","entonces","luego","años antes","años atrás","décadas antes","mucho antes","tiempo atrás","hace años","en un flashback","en retrospectiva"]),
   fr: Object.freeze(["après","plus tard","avant","auparavant","ensuite","puis"]),
   de: Object.freeze(["danach","später","vorher","zuvor","dann","anschließend"]),
   ru: Object.freeze(["после","позже","до","ранее","затем","потом"]),

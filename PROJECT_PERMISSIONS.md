@@ -116,3 +116,10 @@ El permiso general para uso lícito en entrenamiento y evaluación ya está otor
 - Usos: entrenamiento/evaluación permitidos para las anotaciones MIT y la obra subyacente en los territorios revisados. En esta etapa se usa como benchmark de evaluación; no se ha ejecutado entrenamiento ni se han evaluado predicciones del modelo.
 - El repositorio StorySparkQA declara 5.868 pares expertos y 278 cuentos derivados de FairytaleQA/Project Gutenberg; solo se incorporó este archivo de una obra. No importar el resto sin revisión por obra y edición.
 - Limitaciones: los mantenedores describen las QA como expert-authored, pero la adjudicación independiente del proyecto está pendiente. Un concepto aparece en forma canónica y no como superficie literal en una sección; el auditor conserva esa discrepancia en vez de rechazarla.
+
+ 
+## 8. Reafirmación de vigencia y resolución de conflicto (5 de diciembre de 2026)
+
+La decisión vigente sigue siendo `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`. Sustituye explícitamente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`; cualquier copia histórica, automatización o guard genérico que todavía cite la política anterior debe actualizarse o seguir bloqueando solo su propio entrypoint no revisado, sin convertirlo en una prohibición global del permiso del propietario.
+
+Esta reafirmación **no autoriza por sí sola una fuente ni un pipeline**. Cada operación concreta continúa requiriendo acceso lícito, licencia/dominio público/permiso suficiente, atribución, procedencia, privacidad, manifiesto, hashes, separación de splits y revisión por obra/edición/transcripción/anotación cuando aplique. Los entrypoints sin esos controles deben permanecer bloqueados hasta ser adaptados.

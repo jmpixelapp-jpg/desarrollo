@@ -2635,3 +2635,10 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - La síntesis valida ahora que ambos extremos de cada relación temporal y causal existan en el contexto de obra; también valida los `referenceEventCandidateIds` de las relaciones temporales y el evento de cada impacto de personaje.
 - Rechaza identificadores duplicados de relaciones temporales, vínculos causales e impactos, evitando que la síntesis emita trazabilidad ambigua o colisionada.
 - Pruebas sintéticas cubren extremos huérfanos, candidatos temporales ausentes y duplicados en las tres colecciones. Commits `1fa2ec1`, `524656f`; ejecución de suite pendiente.
+
+
+### COMPRENSIÓN-30 — correspondencia textual de evidencia narrativa
+
+- La síntesis ya no adjunta observaciones de conocimiento ni afirmaciones de cadenas referenciales solo porque coincidan documento, revisión y offsets. Ahora exige que el fragmento citado coincida exactamente con el fragmento del acontecimiento.
+- Se validan límites enteros, extensión no vacía y coincidencia literal del excerpt dentro de la evidencia del evento. Esto evita atribuciones falsas por offsets obsoletos o evidencia textual desfasada.
+- Añadida regresión sintética con offsets coincidentes pero texto distinto; ambos tipos de evidencia quedan excluidos. Commits `c2588bc`, `80dc232`; ejecución pendiente.

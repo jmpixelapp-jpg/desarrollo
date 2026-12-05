@@ -1,0 +1,103 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { evaluateMultilingualInterpretationByVariant } from "../dist/index.js";
+
+const hash = "a".repeat(64);
+const record = {
+  recordId: "record-en-us",
+  sourceDocumentId: "source-en-us",
+  language: "en",
+  variantTag: "en-US",
+  partition: "test",
+  textLengthUtf16: 3,
+  sourceSha256: hash,
+  canonicalTextSha256: hash,
+  sourceIntegrityVerified: true,
+  canonicalIntegrityVerified: true,
+  sourceOriginalLanguage: true,
+  rightsApproved: true,
+  privacyApproved: true
+};
+const reviewers = ["reviewer-a", "reviewer-b"];
+const unit = {
+  recordId: record.recordId,
+  language: "en",
+  phenomenon: "character-reference",
+  status: "analyzed",
+  goldReviewStatus: "adjudicated",
+  goldReviewerReferences: reviewers,
+  goldAdjudicated: true
+};
+const gold = {
+  annotationId: "gold-1",
+  recordId: record.recordId,
+  language: "en",
+  phenomenon: "character-reference",
+  label: "person",
+  start: 0,
+  end: 3,
+  reviewerReferences: reviewers,
+  adjudicated: true
+};
+const finding = {
+  findingId: "finding-1",
+  recordId: record.recordId,
+  language: "en",
+  phenomenon: "character-reference",
+  label: "person",
+  start: 0,
+  end: 3,
+  status: "supported"
+};
+
+test("always reports all 30 languages and 97 variants without inventing coverage", () => {
+  const report = evaluateMultilingualInterpretationByVariant({
+    records: [],
+    goldAnnotations: [],
+    systemFindings: [],
+    units: []
+  });
+  assert.equal(report.status, "not-evaluated");
+  assert.equal(report.languageCount, 30);
+  assert.equal(report.variantCount, 97);
+  assert.equal(report.variants.length, 97);
+  assert.equal(report.notEvaluatedVariantCount, 97);
+  assert.equal(report.languages.length, 30);
+});
+
+test("evaluates one exact variant without transferring its result to sibling variants", () => {
+  const report = evaluateMultilingualInterpretationByVariant({
+    records: [record],
+    goldAnnotations: [gold],
+    systemFindings: [finding],
+    units: [unit]
+  });
+  const enUs = report.variants.find(item => item.variantTag === "en-US");
+  const enGb = report.variants.find(item => item.variantTag === "en-GB");
+  assert.equal(enUs?.status, "measured");
+  assert.equal(enUs?.evaluation?.metrics[0]?.truePositiveCount, 1);
+  assert.equal(enGb?.status, "not-evaluated");
+  assert.equal(enGb?.evaluation, null);
+  assert.equal(report.status, "partial");
+  assert.equal(report.measuredVariantCount, 1);
+  assert.equal(report.notEvaluatedVariantCount, 96);
+  assert.equal(report.languages.find(item => item.language === "en")?.status, "partial");
+});
+
+test("rejects a variant tag not declared for the document language", () => {
+  assert.throws(() => evaluateMultilingualInterpretationByVariant({
+    records: [{ ...record, variantTag: "es-MX" }],
+    goldAnnotations: [],
+    systemFindings: [],
+    units: []
+  }), /variante exacta/u);
+});
+
+test("rejects duplicate source documents across variant scopes", () => {
+  assert.throws(() => evaluateMultilingualInterpretationByVariant({
+    records: [record, { ...record, recordId: "record-en", variantTag: "en-GB" }],
+    goldAnnotations: [],
+    systemFindings: [],
+    units: []
+  }), /más de una variante/u);
+});

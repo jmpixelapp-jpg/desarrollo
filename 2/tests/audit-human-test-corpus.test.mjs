@@ -359,7 +359,7 @@ test("DATA-163 audits original source artifacts separately from prepared text an
   const sourceBytes = Buffer.from('<?xml version="1.0"?><TEI><body><p>Original source.</p></body></TEI>',"utf8");
   await mkdir(join(workspace,"sources","en"),{recursive:true});
   await writeFile(join(workspace,sourceRelativePath),sourceBytes,{flag:"wx"});
-  const header = Buffer.from("blob "+String(sourceBytes.length)+"\\0","utf8");
+  const header = Buffer.from("blob "+String(sourceBytes.length)+"\0","utf8");
   const gitBlobSha1 = createHash("sha1").update(header).update(sourceBytes).digest("hex");
   item.acquisitionTrace = {
     sourceRelativePath,

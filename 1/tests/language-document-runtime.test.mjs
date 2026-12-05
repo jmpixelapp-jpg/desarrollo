@@ -193,7 +193,7 @@ for (const sample of samples) {
     assert.equal(result.capabilities.languageSpecificWordRules,"not-implemented");
     assert.equal(result.capabilities.automaticLanguageDetection,"not-implemented");
     assert.equal(result.capabilities.interpretationReconciliation,
-      "same-sentence-six-layer-evidence-ledger-with-exact-dependency-cross-checks-and-explicit-abstention");
+      "same-sentence-six-layer-evidence-ledger-with-exact-source-spans-and-recomputed-contextual-pragmatic-score-and-boundary-checks");
   });
 }
 

@@ -25,7 +25,7 @@ npm --prefix 2 run acquire:human-test-batch -- --sample all
 npm --prefix 2 run audit:human-test-corpus
 ```
 
-El comando de lote `acquire:human-test-batch` ejecuta las muestras allowlisted de los catálogos activos (actualmente seis: en, es, fr, it, pt y ta), crea un workspace distinto por obra, descarga/prepara cada recurso y genera un informe agregado. Se puede lanzar desde terminal o mediante el workflow_dispatch de DATA-163. Este lote no equivale todavía a cobertura de 30 idiomas ni de 97 tags.
+El comando de lote `acquire:human-test-batch` ejecuta las muestras allowlisted de los catálogos activos (actualmente siete: en, es, fr, it, pt, sv y ta), crea un workspace distinto por obra, descarga/prepara cada recurso y genera un informe agregado. Se puede lanzar desde terminal o mediante el workflow_dispatch de DATA-163. Este lote no equivale todavía a cobertura de 30 idiomas ni de 97 tags.
 
 El staging `2/.private-human-test-corpus/` está excluido de Git. Cada muestra debe tener una ficha de derechos verificada para obra, edición y transcripción/OCR, idioma original, tag asignado con evidencia, licencia, jurisdicción, atribución, fecha, tamaño y SHA-256. El importador rechaza manifiestos incompletos, licencias no cubiertas, duplicados, rutas inseguras y discrepancias de hash. Los informes de CI son agregados y no publican textos.
 

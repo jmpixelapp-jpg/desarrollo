@@ -8,15 +8,15 @@
 
 ## Objetivo y límites
 
-Este procedimiento define una ruta repetible para recibir, preparar, auditar y acreditar escritos originales. El corpus DATA-30 existente creado con asistencia de IA permanece clasificado como contenido original asistido por IA; no se puede contar como escritura humana. El nuevo intake humano es un circuito separado y privado.
+Este procedimiento define la ruta para recibir, preparar, auditar y acreditar **escritos humanos originales propios** en el inventario DATA-30. El corpus de textos originales asistidos por IA permanece etiquetado como tal y no se cuenta como autoría humana ni gold. El intake humano es privado y separado.
 
-La política vigente permite consultar material externo solo como referencia lícita para diseñar trabajo independiente. No permite descargar, copiar, importar ni usar escritos de terceros como fixtures, datos de prueba, entrenamiento, validación o contenido del producto. El circuito descrito aquí recibe originales creados por sus autores internos y con derechos y privacidad revisables. Dominio público o CC0 no cambia por sí solo esta regla interna.
+**Aclaración de alcance:** la política del propietario OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 también autoriza adquirir, almacenar y utilizar fuentes externas licenciadas en entrenamiento/evaluación cuando la licencia de cada obra, anotación, transcripción y archivo cubra la operación concreta. Esa vía auxiliar se tramita mediante su propio manifiesto, revisión por fuente y jurisdicción; **no** entra en el intake de originales humanos ni incrementa la cobertura de los 194 slots propios. Véase [DATA-159 — autorización para material externo licenciado](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
 
 ## Los seis pasos obligatorios
 
 ### Paso 1 — determinar elegibilidad, origen y alcance
 
-Antes de recibir un escrito, identificar su origen real y el permiso aplicable. Para este intake se admiten obras creadas originalmente por sus autores internos; no se admiten textos externos copiados, traducciones de obras ajenas ni paráfrasis sustitutivas. Las consultas externas, cuando sean lícitas, solo producen notas técnicas propias, nunca material de corpus.
+Antes de recibir un escrito, identificar su origen real y el permiso aplicable. Para este intake de autoría humana propia solo se admiten obras creadas originalmente por los autores internos; no se importan aquí textos externos, traducciones de obras ajenas ni paráfrasis sustitutivas. Una obra externa con licencia compatible puede adquirirse mediante el circuito auxiliar independiente DATA-159, sin declararla como escrita por el proyecto ni sumarla a los slots humanos DATA-30.
 
 **Evidencia mínima:** idioma base, tag exacto, familia (literaria o diálogo), creador de referencia interna, referencia de obra original, base de derechos, clasificación de datos y estado de privacidad.
 
@@ -105,7 +105,8 @@ Solo después de acreditar los requisitos de derechos, privacidad, revisión y f
 ## Referencias internas
 
 - [Política vigente de permisos](../../PROJECT_PERMISSIONS.md)
-- [DATA-159 — material externo solo como referencia](DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md)
+- [Matriz de fuentes externas y licencias](../data/external-training-sources/registry.json)
+- [DATA-159 — autorización y revisión por fuente de materiales externos licenciados](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md)
 - [Matriz de cobertura 30 idiomas / 97 tags](MATRIZ_COBERTURA_30_IDIOMAS.md)
 - [DATA-179 — declaración de autoría humana e intake v2](DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md)
 - [DATA-180 — firma de autoría Ed25519 y trust store](DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)

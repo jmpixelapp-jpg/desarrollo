@@ -1,3 +1,17 @@
+## 2026-12-05 — RUNTIME-30: tokenización morfológica verificada en 30 idiomas
+
+**Ampliación de la cobertura funcional:** la suite morfológica recorre ahora los 30 idiomas base sin spans de tokens suministrados. Verifica **26 rutas de tokenización automática** para idiomas con separación por espacios y **4 rutas de segmentación por diccionario** para zh/ja/th/vi. Cada ruta hace lookup únicamente de la forma aprobada, conserva texto y spans UTF-16 de origen y no inventa lemas ni rasgos. La prueba se llama `morphology token lookup covers all 30 base languages with automatic or dictionary segmentation`.
+
+**CI integral final del cambio:** [run 47498003227](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47498003227), workflow Área 1 `success`, commit probado `ad2c32f65885ada078756483771b0d1683984b06`: **2.264/2.264 pruebas aprobadas, 0 fallidas**; **9/9 controles suplementarios**; matriz Node.js 26 en **Windows, Ubuntu y macOS** aprobada. Build, auditoría de normalización Unicode, auditoría de 30 paquetes propios y verificación de muestras originales también terminaron correctamente.
+
+**Cobertura de paquetes observada en la auditoría del mismo run:** 30 paquetes base; 97 variantes objetivo; 14 familias requeridas por variante (1.358 pares requeridos); 90 pares declarados y verificados por integridad; **0 aprobados por revisión independiente**; 1.268 pares ausentes/no verificados; 1.358 sin aprobación. Esto permite afirmar cobertura de inventario e integridad parcial, no preparación lingüística productiva.
+
+Los pasos de consulta/adquisición externa, validación de textos de terceros y entrenamiento/perfiles quedaron `skipped`; no hubo adquisición ni entrenamiento en esta tanda.
+
+**Aceptación lingüística:** continúa en **0/30 idiomas base y 0/97 variantes**. Las nuevas regresiones son fixtures sintéticos; no equivalen a validación humana, gold ni evaluación de adecuación cultural. Los recursos siguen fuera de aceptación productiva hasta revisión competente por idioma/variante y derechos.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: mejoras simultáneas en morfología, sintaxis, contexto, roles y pragmática
 
 **Cambios funcionales en `main`:**

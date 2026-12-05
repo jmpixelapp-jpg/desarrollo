@@ -413,6 +413,8 @@ function innermostClauseMembership(
   let partialOverlap = false;
   for (let index = 0; index < clauses.length; index++) {
     const clause = clauses[index];
+    // Keep the indexed lookup safe with noUncheckedIndexedAccess enabled.
+    if (clause === undefined) continue;
     const overlaps = token.startUtf16 < clause.endUtf16 && token.endUtf16 > clause.startUtf16;
     const contains = token.startUtf16 >= clause.startUtf16 && token.endUtf16 <= clause.endUtf16;
     if (contains) containing.push({ index, width: clause.endUtf16 - clause.startUtf16 });

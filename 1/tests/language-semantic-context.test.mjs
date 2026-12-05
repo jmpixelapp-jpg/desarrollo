@@ -623,3 +623,50 @@ test("contextual sense resolves when its evidence lead clears the configured sco
   assert.equal(result.occurrences[0].decision, "resolved");
   assert.equal(result.occurrences[0].selectedSenseId, "financial-institution");
 });
+
+test("semantic sense may use cues in the same explicit block while keeping the target sentence span", async () => {
+  const { loaded } = await loadEnglishBankEntries();
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const contextText = "Earlier, Mara deposited cash before leaving. Mara returned to the bank.";
+  const contextStartUtf16 = 700;
+  const text = "Mara returned to the bank.";
+  const localTarget = contextText.lastIndexOf(text);
+  const startUtf16 = contextStartUtf16 + localTarget;
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en",
+    startUtf16,
+    text,
+    contextText,
+    contextStartUtf16,
+    entries: loaded.entries
+  });
+  assert.equal(result.status, "complete", JSON.stringify(result));
+  assert.equal(result.contextWindow.scope, "provided-context-window");
+  assert.equal(result.contextWindow.startUtf16, contextStartUtf16);
+  assert.equal(result.contextWindow.endUtf16, contextStartUtf16 + contextText.length);
+  assert.equal(result.source.startUtf16, startUtf16);
+  assert.equal(result.source.endUtf16, startUtf16 + text.length);
+  assert.equal(result.occurrences.length, 1);
+  const occurrence = result.occurrences[0];
+  assert.equal(occurrence.decision, "resolved");
+  assert.equal(occurrence.selectedSenseId, "financial-institution");
+  assert.equal(text.slice(occurrence.startUtf16 - startUtf16, occurrence.endUtf16 - startUtf16), "bank");
+  const cash = occurrence.candidates.find(candidate => candidate.senseId === "financial-institution")
+    .positiveEvidence.find(evidence => evidence.cue === "cash");
+  assert.ok(cash);
+  assert.equal(contextText.slice(cash.startUtf16 - contextStartUtf16, cash.endUtf16 - contextStartUtf16), "cash");
+});
+
+test("semantic context window must contain the exact target sentence at its declared offset", async () => {
+  const { loaded } = await loadEnglishBankEntries();
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en",
+    startUtf16: 10,
+    text: "Mara went to the bank.",
+    contextText: "This paragraph does not contain that sentence.",
+    contextStartUtf16: 0,
+    entries: loaded.entries
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "semantic-context-window-does-not-contain-target");
+});

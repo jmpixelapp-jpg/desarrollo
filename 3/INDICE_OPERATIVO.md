@@ -335,3 +335,11 @@ La síntesis puede enlazar un turno con una adquisición posterior solo mediante
 - Ajusté la síntesis para que `dialogueKnowledgeTransferContext` solo se calcule cuando la anotación de decisión tiene `status: supported`. Una decisión ambigua ya no recibe una etiqueta de transferencia explícita aunque el turno y la adquisición tengan procedencia válida.
 - Añadí una regresión sintética que reutiliza la secuencia entre acontecimientos y cambia únicamente el estado de la decisión a ambiguo; el resultado esperado es un contexto de transferencia vacío.
 - Commits: dc51d0b (guard de decisión respaldada) y ce6d7d4 (regresión negativa). La validación automatizada del HEAD continúa pendiente; no afirmar que la prueba pasó hasta ejecutar CI.
+
+
+## COMPRENSIÓN-30 — aislamiento por identidad acotada del personaje (2026-12-04)
+
+- Corregí los índices de conocimiento previo y transmisión: ahora se agrupan y consultan mediante `scopedCharacterId` (documento@revisión::personaje), no solo mediante `sourceCharacterId`.
+- La transferencia diálogo→conocimiento verifica que el destinatario coincida con la identidad acotada del documento/revisión de la evidencia. Esto evita mezclar registros del mismo identificador nominal cuando pertenecen a otra identidad acotada.
+- Actualicé los fixtures para incluir la identidad acotada y añadí un registro deliberadamente discordante (`chapter-1@1::ana-alias`) que no debe contaminar el contexto de Ana.
+- Commits: aa09536 (índices y filtros), b2088ef (fixtures) y 32f0c78 (regresión de identidad discordante). Build, tipos y pruebas siguen pendientes de ejecución automatizada.

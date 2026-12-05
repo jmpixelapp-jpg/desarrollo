@@ -433,7 +433,17 @@ export function buildMultilingualDocumentReadingContext(input: {
       .filter(item => overlaps(item.contextEvidence, event.evidence));
     const quoteItems = (quotesBySentence.get(event.sentenceIndex) ?? [])
       .filter(item => overlaps(item.quoteEvidence, event.evidence));
-    const speakerItems = speakersBySentence.get(event.sentenceIndex) ?? [];
+    const eventSpeechEvidence = event.predicateSignals
+      .filter(signal => signal.kind === "speech")
+      .map(signal => signal.evidence);
+    const eventDialogueEvidence = event.dialogueSignals.map(signal => signal.evidence);
+    // Do not copy every speaker hypothesis from the sentence into every event.
+    // A speaker candidate belongs to this event dossier only when both its
+    // reporting verb and quoted utterance are anchored by this event's signals.
+    const speakerItems = (speakersBySentence.get(event.sentenceIndex) ?? []).filter(candidate =>
+      eventSpeechEvidence.some(item => overlaps(item, candidate.reportingVerbEvidence)) &&
+      eventDialogueEvidence.some(item => overlaps(item, candidate.utteranceEvidence))
+    );
     const temporalItems = (temporalByEvent.get(event.id) ?? []).sort((a, b) =>
       a.cueEvidence.start - b.cueEvidence.start || a.relationId.localeCompare(b.relationId)
     );

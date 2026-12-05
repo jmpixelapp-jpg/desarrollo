@@ -4,6 +4,7 @@
 **Rama:** `main`  
 **Ámbito:** `1/` — RUNTIME-30  
 **Módulo central:** `src/language-interpretation-reconciliation.ts`  
+**Schema/motor vigentes:** 1.2.0 / 0.5.0  
 **Política de corpus:** no se usaron textos externos en este cambio.
 
 ## Objetivo
@@ -82,3 +83,11 @@ La suite completa Área 1 [47499544639](https://github.com/jmpixelapp-jpg/desarr
 3. Ampliar paradigmas morfológicos específicos por sistema lingüístico sin derivar reglas no revisadas.
 4. Aumentar evidencia contextual y pragmática por variante exacta, con umbrales y notas culturales revisadas.
 5. Ejecutar gold por variante con dos revisores competentes independientes, adjudicación y autenticación externa antes de cambiar la aceptación.
+
+## Actualización de contrato 1.2.0 / 0.5.0 — integridad morfológica de extremo a extremo
+
+- Cada extremo de una dependencia gramatical entrega `morphologyAnalyses`, con todos los candidatos UPOS y sus FEATS revisados sin seleccionar una lectura por orden.
+- El ledger compara las FEATS preservadas del dependiente y de la cabeza con el resultado morfológico original alineado por span UTF-16 y forma. Una diferencia, sustitución o ausencia del campo se refleja como `grammatical-morphology-evidence-mismatch` y convierte la relación en conflicto; la capa no sigue aceptando datos transformados como si fueran la evidencia fuente.
+- Se añadieron pruebas positivas de conservación y regresiones negativas para FEATS alteradas o eliminadas. Esta comprobación valida procedencia/coherencia entre salidas; no certifica que la anotación morfológica original sea lingüísticamente correcta.
+- El runtime documental publica la capacidad ampliada en schema 1.12.0 / engine 0.6.38. La CI que valida estos cambios está en ejecución al documentar esta actualización; se registrará el resultado terminal por separado.
+- No se usaron textos de corpus externos en este cambio de código; el workflow de entrenamiento autorizado continúa separado.

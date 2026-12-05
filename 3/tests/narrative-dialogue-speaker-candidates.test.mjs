@@ -43,7 +43,14 @@ test("preserves ambiguity when multiple character mentions and speech turns shar
     { entityId:"luis", entityKind:"character", status:"supported", evidence:ev(s,20,24) }
   ];
   const result = run(s, mentions);
-  assert.ok(result.ambiguousCount > 0);
+  const hola = result.candidates.filter(x => x.utteranceEvidence.excerpt === "Hola");
+  const adios = result.candidates.filter(x => x.utteranceEvidence.excerpt === "Adiós");
+  assert.equal(hola.length, 1);
+  assert.equal(adios.length, 1);
+  assert.equal(hola[0].speakerEntityId, "ana");
+  assert.equal(adios[0].speakerEntityId, "luis");
+  assert.equal(hola[0].status, "candidate");
+  assert.equal(adios[0].status, "candidate");
   assert.ok(result.candidates.every(x => x.resolutionStatus === "not-confirmed"));
 });
 

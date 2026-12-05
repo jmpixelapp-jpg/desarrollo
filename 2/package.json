@@ -65,7 +65,8 @@
     "audit:storysparkqa-sample": "node scripts/audit-storysparkqa-sample.mjs",
     "verify:storysparkqa-sample": "node --test tests/storysparkqa-sample-audit.test.mjs",
     "acquire:pleias-common-corpus": "node scripts/acquire-pleias-common-corpus.mjs",
-    "verify:pleias-common-corpus": "node --test tests/pleias-common-corpus.test.mjs"
+    "verify:pleias-common-corpus": "node --test tests/pleias-common-corpus.test.mjs tests/pleias-common-corpus-layout.test.mjs",
+    "inspect:pleias-layout": "node scripts/inspect-pleias-common-corpus-layout.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { understandMultilingualProject } from "../dist/multilingual-project-understanding.js";
 
 const snap=(documentId,text,language="es",revision=1)=>({
@@ -366,4 +369,22 @@ test("preserves partial producer status instead of treating omitted dialogue ass
  assert.equal(report.dialogueParticipantAssignments.status,"partial");
  assert.equal(report.dialogueParticipantAssignments.documents[0].status,"limit-reached");
  assert.equal(report.dialogueParticipantAssignments.documents[0].processedInterventions,0);
+});
+
+test("project orchestration runs candidate comprehension on the same document report and exposes review work",async()=>{
+ const file=resolve(dirname(fileURLToPath(import.meta.url)),"../../1/data/own-language-packs/drafts/own-original-morphology-syntax-120-v0.1.0.jsonl");
+ const rows=(await readFile(file,"utf8")).trim().split(/\\r?\\n/u).map(line=>JSON.parse(line));
+ const morph=rows.find(row=>row.entryId==="own-ms-en-001");
+ assert.ok(morph);
+ const s=snap("chapter-candidates","The books are on the table.","en",4);
+ const report=understandMultilingualProject({projectId:s.projectId,documents:[{snapshot:s,comprehensionDrafts:{morphosyntaxDrafts:[morph]}}]});
+ assert.equal(report.comprehensionCandidatePipelines.length,1);
+ assert.equal(report.comprehensionCandidatePipelines[0].documentId,s.documentId);
+ assert.equal(report.comprehensionCandidatePipelines[0].revision,s.revision);
+ assert.equal(report.comprehensionCandidatePipelines[0].report.baseUnderstanding,report.documents[0]);
+ assert.equal(report.comprehensionCandidatePipelines[0].report.moduleCoverage.executedModuleCount,1);
+ assert.equal(report.counts.comprehensionCandidateDocuments,1);
+ assert.equal(report.counts.comprehensionCandidateModulesExecuted,1);
+ assert.equal(report.counts.comprehensionHumanReviewTasks,report.comprehensionCandidatePipelines[0].report.humanReviewQueue.totalTaskCount);
+ assert.equal(report.comprehensionCandidatePipelines[0].report.productionEligible,false);
 });

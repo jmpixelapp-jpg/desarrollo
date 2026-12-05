@@ -417,7 +417,39 @@ test("approved prefix rules generate prefixed forms and preserve derivation prov
     entries: morphology.entries,
     paradigmRules: paradigms.rules
   });
-  assert.equal(direct.status, "complete");
+  assert.equal(paradigms.rules[0].upos, "ADJ");
+  assert.equal(paradigms.rules[0].sourceFeatureBundle, "Degree=Pos");
+  assert.equal(morphology.entries[0].upos, "ADJ");
+  assert.equal(morphology.entries[0].featureBundle, "Degree=Pos");
+  assert.equal(direct.status, "complete",
+    JSON.stringify({
+      status: direct.status,
+      coverage: direct.coverage,
+      warnings: direct.warnings,
+      rules: paradigms.rules.map(rule => ({
+        upos: rule.upos,
+        sourceFeatureBundle: rule.sourceFeatureBundle,
+        targetFeatureBundle: rule.targetFeatureBundle,
+        appendPrefix: rule.appendPrefix,
+        removePrefix: rule.removePrefix,
+        appendSuffix: rule.appendSuffix,
+        removeSuffix: rule.removeSuffix
+      })),
+      entries: morphology.entries.map(entry => ({
+        lemma: entry.lemma, upos: entry.upos, featureBundle: entry.featureBundle
+      })),
+      tokens: direct.tokens.map(token => ({
+        surfaceForm: token.surfaceForm,
+        status: token.status,
+        candidates: token.candidates.map(candidate => ({
+          lemma: candidate.lemma,
+          upos: candidate.upos,
+          features: candidate.features,
+          derivations: candidate.derivations
+        }))
+      }))
+    })
+  );
   assert.equal(direct.tokens[0].candidates[0].lemma, "happy");
   const result = runDocument("en", "unhappy", morphology.entries, paradigms.rules);
   assert.notEqual(result.status, "rejected", result.error?.message);

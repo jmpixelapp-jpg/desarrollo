@@ -446,7 +446,10 @@ test("recovers supported dialogue from an earlier event in the same document bef
    resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event","decision-event"],matchStatus:"ambiguous-containing-events"},
   {utteranceId:"unrelated-character-turn",utteranceEvidence:evidence("chapter-1","Luis habló con Marta.",22),
    speakerId:"luis",recipientId:"marta",timelineId:"main",eventKind:"statement",sourceStatus:"supported",
-   resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event"],matchStatus:"unique-containing-event"}
+   resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event"],matchStatus:"unique-containing-event"},
+  {utteranceId:"overlapping-decision-turn",utteranceEvidence:evidence("chapter-1","Ana seguía hablando.",38),
+   speakerId:"ana",recipientId:"guard",timelineId:"main",eventKind:"statement",sourceStatus:"supported",
+   resolutionStatus:"not-confirmed",eventCandidateIds:["decision-event"],matchStatus:"unique-containing-event"}
  ]};
  const report=synthesizeNarrativeEventInterpretation({work:sameDocumentWork,characterArcs,dialogueBridge});
  const decision=report.dossiers.find(x=>x.eventId==="decision-event").characterArcEntries[0];

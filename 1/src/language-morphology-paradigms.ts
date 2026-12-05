@@ -1,8 +1,9 @@
 /**
  * RUNTIME-30 productive morphology by explicitly reviewed, exact-variant paradigms.
  *
- * Rules are bounded suffix rewrites over approved lemma/UPOS/feature combinations.
- * They are never inferred from examples and never chained with other generated forms.
+ * Rules are bounded prefix/suffix rewrites over approved lemma/UPOS/feature combinations.
+ * Prefix, suffix and circumfix operations are explicit; rules are never inferred
+ * from examples and are never chained with other generated forms.
  */
 import {
   validateLanguageDataPackageManifest,
@@ -13,7 +14,7 @@ import { resolveLanguageTag } from "./language-catalog.js";
 import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
 
 export const LANGUAGE_MORPHOLOGY_PARADIGM_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_MORPHOLOGY_PARADIGM_ENGINE_VERSION = "0.1.0" as const;
+export const LANGUAGE_MORPHOLOGY_PARADIGM_ENGINE_VERSION = "0.2.0" as const;
 export const MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RULES = 100_000;
 export const MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RESOURCE_BYTES = 16 * 1024 * 1024;
 export const MAX_LANGUAGE_MORPHOLOGY_PARADIGM_PACKAGE_BYTES = 32 * 1024 * 1024;
@@ -35,6 +36,8 @@ export interface LanguageMorphologyParadigmRule {
   readonly upos: string;
   readonly sourceFeatureBundle: string;
   readonly targetFeatureBundle: string;
+  readonly removePrefix: string;
+  readonly appendPrefix: string;
   readonly removeSuffix: string;
   readonly appendSuffix: string;
   readonly resourceId: string;
@@ -143,6 +146,11 @@ function validSuffix(value: unknown): value is string {
     }
   }
   return true;
+}
+
+function optionalAffix(value: unknown): string | null {
+  if (value === undefined) return "";
+  return validSuffix(value) ? value : null;
 }
 
 function validTimestamp(value: unknown): value is string {
@@ -376,9 +384,11 @@ export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
           return blocked("rejected", locale.canonicalTag, "paradigm-jsonl-invalid",
             "Invalid JSON paradigm row.", manifest.packageId);
         }
+        const removePrefix = optionalAffix(isRecord(row) ? row.removePrefix : undefined);
+        const appendPrefix = optionalAffix(isRecord(row) ? row.appendPrefix : undefined);
         if (!isRecord(row) || !onlyKeys(row, [
           "schemaVersion", "ruleId", "variantTag", "upos", "sourceFeatureBundle",
-          "targetFeatureBundle", "removeSuffix", "appendSuffix"
+          "targetFeatureBundle", "removePrefix", "appendPrefix", "removeSuffix", "appendSuffix"
         ]) || row.schemaVersion !== LANGUAGE_MORPHOLOGY_PARADIGM_SCHEMA_VERSION ||
             !validLabel(row.ruleId, 128) || !IDENTIFIER.test(row.ruleId) ||
             !validLabel(row.variantTag, 128) || !resource.variantTags.includes(row.variantTag) ||
@@ -387,9 +397,12 @@ export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
             typeof row.targetFeatureBundle !== "string" ||
             !parseFeatureBundle(row.sourceFeatureBundle) || !parseFeatureBundle(row.targetFeatureBundle) ||
             row.sourceFeatureBundle === row.targetFeatureBundle ||
+            removePrefix === null || appendPrefix === null ||
             !validSuffix(row.removeSuffix) || !validSuffix(row.appendSuffix) ||
-            normalizeUnicodeCanonical(row.removeSuffix, "NFC") ===
-              normalizeUnicodeCanonical(row.appendSuffix, "NFC")) {
+            (normalizeUnicodeCanonical(removePrefix, "NFC") ===
+              normalizeUnicodeCanonical(appendPrefix, "NFC") &&
+              normalizeUnicodeCanonical(row.removeSuffix, "NFC") ===
+              normalizeUnicodeCanonical(row.appendSuffix, "NFC"))) {
           return blocked("rejected", locale.canonicalTag, "paradigm-row-invalid",
             "Invalid paradigm rule schema or transformation.", manifest.packageId);
         }
@@ -407,6 +420,8 @@ export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
           upos: row.upos,
           sourceFeatureBundle: row.sourceFeatureBundle,
           targetFeatureBundle: row.targetFeatureBundle,
+          removePrefix: normalizeUnicodeCanonical(removePrefix, "NFC"),
+          appendPrefix: normalizeUnicodeCanonical(appendPrefix, "NFC"),
           removeSuffix: normalizeUnicodeCanonical(row.removeSuffix, "NFC"),
           appendSuffix: normalizeUnicodeCanonical(row.appendSuffix, "NFC"),
           resourceId: resource.resourceId,

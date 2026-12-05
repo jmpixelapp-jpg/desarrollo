@@ -587,3 +587,17 @@ La clasificación de idioma de origen se limita a los tags base ta, es, en y fr.
 **Importante:** las cuatro obras se auditaron en cuatro workspaces privados independientes. El workflow demuestra cuatro recorridos exitosos de adquisición, no una integración persistente en un único corpus 4/30. Los contenidos fueron eliminados de los runners y no se incorporaron al repo, a DATA-30, entrenamiento, gold, runtime o producto.
 
 G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
+
+## DATA-184 — muestra checa privada preparada para CI (2026-12-05)
+
+Se incorporó en rama de trabajo la muestra `cs-babicka-1924-pd-cc0` para ejecutar el adaptador DATA-163 sobre un texto checo real en staging privado.
+
+- Obra: *Babička*, Božena Němcová (1820–1862); edición fuente identificada como 7.ª, Česká grafická unie, Praga, 1924.
+- Procedencia fijada: colección `tideswellgroup/multilingual-classics-markdown`, commit `9b46e42725b2a7409d057eed93498682a3801099`.
+- Derechos: revisión documental por separado de obra, edición y rendition CC0 del conjunto; jurisdicción de prueba BR, con regla de plazo registrada. No es dictamen jurídico.
+- Código preparado: entrada de allowlist, prueba de adquisición del adaptador y step condicional/limpieza de runner en workflow.
+- Estado real: **CI todavía no ejecutada** para esta nueva muestra; no se afirma aún adquisición aprobada. La prueba fixture no sustituye la descarga real.
+- Uso: privado/test-only; no entra al corpus author-owned, training, gold, runtime, producto ni redistribución.
+- Documento: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.
+
+Próximo paso: PR + CI; aceptar la muestra solo si descarga, manifiesto, licencia, frontmatter, extracción, SHA-256, auditoría y limpieza terminan correctamente.

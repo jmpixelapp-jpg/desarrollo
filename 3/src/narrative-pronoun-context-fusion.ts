@@ -45,6 +45,17 @@ function canonicalId(value: unknown, label: string): asserts value is string {
   }
 }
 
+function canonicalUniqueIds(value: unknown, label: string): string[] {
+  if (!Array.isArray(value)) throw new TypeError(label + " debe ser una lista de identificadores.");
+  const seen = new Set<string>();
+  for (const id of value) {
+    canonicalId(id, label + "[]");
+    if (seen.has(id)) throw new RangeError(label + " contiene identificadores duplicados.");
+    seen.add(id);
+  }
+  return value;
+}
+
 /**
  * Consolida señales ya calculadas por continuidad, co-localización de eventos y diálogo.
  * No vuelve a interpretar el texto, no crea candidatos y nunca resuelve correferencia.
@@ -117,6 +128,32 @@ export function fuseNarrativePronounContexts(input: {
       throw new RangeError("La referencia contiene candidatos duplicados.");
     }
 
+    if (!Array.isArray(continuity.candidates)) {
+      throw new TypeError("continuity.candidates debe ser una lista.");
+    }
+    if (!Array.isArray(event.eventIds) || !Array.isArray(event.candidateEntityIds) ||
+        !Array.isArray(event.coLocatedCandidateEntityIds)) {
+      throw new TypeError("events.items debe conservar listas explícitas de eventos y candidatos.");
+    }
+    const eventIdsValidated = canonicalUniqueIds(event.eventIds, "events.eventIds");
+    const eventCandidateIds = new Set(canonicalUniqueIds(event.candidateEntityIds, "events.candidateEntityIds"));
+    const eventCoLocatedIds = canonicalUniqueIds(event.coLocatedCandidateEntityIds, "events.coLocatedCandidateEntityIds");
+    for (const entityId of eventCoLocatedIds) {
+      if (!eventCandidateIds.has(entityId) || !candidateIds.includes(entityId)) {
+        throw new RangeError("events.coLocatedCandidateEntityIds debe ser subconjunto de los candidatos declarados.");
+      }
+    }
+    if (!Array.isArray(dialogue.utteranceIds) || !Array.isArray(dialogue.candidateEntityIds)) {
+      throw new TypeError("dialogue.matches debe conservar listas explícitas de intervenciones y candidatos.");
+    }
+    canonicalUniqueIds(dialogue.utteranceIds, "dialogue.utteranceIds");
+    const dialogueCandidateIds = new Set(canonicalUniqueIds(dialogue.candidateEntityIds, "dialogue.candidateEntityIds"));
+    if (dialogue.participantCandidateMatch) {
+      canonicalId(dialogue.participantId, "dialogue.participantId");
+      if (!dialogueCandidateIds.has(dialogue.participantId) || !candidateIds.includes(dialogue.participantId)) {
+        throw new RangeError("El participante de diálogo debe pertenecer a los candidatos de la referencia.");
+      }
+    }
     const continuityEntityIds = new Set<string>();
     for (const candidate of continuity.candidates) {
       if (!candidate || typeof candidate !== "object") {
@@ -135,7 +172,7 @@ export function fuseNarrativePronounContexts(input: {
         .map((candidate: NarrativePronounContinuityContextReport["contexts"][number]["candidates"][number]) =>
           [candidate.entityId, candidate])
     );
-    const eventIds = new Set(event.coLocatedCandidateEntityIds);
+    const eventIds = new Set(eventCoLocatedIds);
     const dialogueIds = new Set(dialogue.participantCandidateMatch && dialogue.participantId
       ? [dialogue.participantId] : []);
     const ambiguous = event.status === "ambiguous" || dialogue.status === "ambiguous";

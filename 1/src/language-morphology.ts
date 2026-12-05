@@ -1021,6 +1021,7 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
   }
 
   const dictionaryMode = DICTIONARY_SEGMENTATION_LANGUAGES.has(language.baseLanguage);
+  const automaticTokenization = !dictionaryMode && input.tokens === undefined;
   let output: readonly Omit<LanguageMorphologyTokenResult, "index">[];
   if (dictionaryMode) {
     const caseFoldMode: UnicodeCaseFoldMode = language.baseLanguage === "tr" ? "turkic" : "default";
@@ -1028,7 +1029,6 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
     if (scanned === null) return reject("morphology-grapheme-budget-exceeded", "El bloque excede el presupuesto de grafemas morfológicos.");
     output = scanned;
   } else {
-    const automaticTokenization = input.tokens === undefined;
     const automaticTokens = automaticTokenization ? tokenizeMorphologyText(text, startUtf16) : null;
     if (automaticTokenization && automaticTokens === null) {
       return reject("morphology-tokenization-budget-exceeded",

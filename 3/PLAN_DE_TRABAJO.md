@@ -3388,3 +3388,12 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Generar cola de revisión sin convertir alertas en hechos narrativos.
 - [ ] Ejecutar typecheck, build y suite completa; corregir fallos observados.
 - [ ] Integrar la síntesis con los informes globales de referencias y consecuencias causales.
+
+
+## 2026-12-05 — integración causal y cronológica
+
+- [x] Contrastar anotaciones causales interdocumentales con precedencias temporales directas.
+- [x] Distinguir compatibilidad, conflicto, orden no resuelto y correlación.
+- [x] Incorporar conflictos causales-temporales a la cola de revisión del agregador de proyecto.
+- [ ] Ejecutar typecheck, build y suite completa; corregir fallos observados.
+- [ ] Extender la síntesis integrada a referencias globales y consecuencias de personajes.

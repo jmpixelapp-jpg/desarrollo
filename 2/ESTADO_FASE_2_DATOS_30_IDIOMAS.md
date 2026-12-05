@@ -1,3 +1,15 @@
+## DATA-194 — integridad global de identidad documental y duplicados de texto (5 de diciembre de 2026)
+
+Se cerró un hueco del preflight: `documentId` ahora se compara globalmente entre los 194 slots y cualquier ID repetido entre variantes/familias bloquea todos los slots afectados. El escaneo registra esas identidades antes de que errores posteriores de hash o metadata detengan la auditoría, por lo que la detección no depende de que el primer payload sea válido.
+
+También se bloquea la reutilización del mismo texto entre literatura y diálogo de un mismo tag. El reporte de cobertura y el TSV muestran contadores por slot; los informes omiten IDs, texto literal y hashes individuales. El README de recepción generado indica la unicidad global de `documentId`.
+
+Pruebas nuevas: duplicación de tres IDs entre tags con textos/sourceId distintos; texto repetido entre familias del mismo tag; ausencia de fugas de texto/IDs en el informe; contadores JSON, Markdown y TSV. La validación CI de esta entrega está pendiente.
+
+**Límite:** no se han añadido textos humanos. El workspace sigue en 0/194 slots recibidos y los gates siguen cerrados. Detalle: [DATA-194](docs/DATA_194_GLOBAL_DOCUMENT_ID_AND_CROSS_FAMILY_DUPLICATE_CHECKS.md).
+
+---
+
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## DATA-180 — atestación Ed25519 ligada al escrito exacto (4 de diciembre de 2026)

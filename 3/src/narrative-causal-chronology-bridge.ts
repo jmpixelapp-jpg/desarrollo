@@ -2,6 +2,8 @@ import type { NarrativeWorkChronologySynthesisReport } from "./narrative-work-ch
 import type { NarrativeCrossDocumentCausalLinksReport } from "./narrative-cross-document-causal-links.js";
 
 export const NARRATIVE_CAUSAL_CHRONOLOGY_BRIDGE_VERSION="0.1.0" as const;
+
+function compareOrdinal(left:string,right:string):number{return left<right?-1:left>right?1:0;}
 export interface NarrativeCausalChronologyLink {
  readonly linkId:string;readonly causeEventId:string;readonly effectEventId:string;
  readonly causeDocumentId:string;readonly effectDocumentId:string;readonly causalRelation:string;
@@ -62,7 +64,7 @@ export function buildNarrativeCausalChronologyBridge(input:{
    return Object.freeze({linkId:link.linkId,causeEventId:link.causeEventId,effectEventId:link.effectEventId,causeDocumentId:causeDoc,effectDocumentId:effectDoc,
     causalRelation:link.relation,causalStatus:link.status,temporalRelationIds:Object.freeze(temporalRelationIds),temporalDirection,
     temporalStatuses:Object.freeze(temporalStatuses),assessment});
-  }).sort((a,b)=>a.linkId.localeCompare(b.linkId));
+  }).sort((a,b)=>compareOrdinal(a.linkId,b.linkId));
  }
  return Object.freeze({version:NARRATIVE_CAUSAL_CHRONOLOGY_BRIDGE_VERSION,projectId:chronology.projectId,links:Object.freeze(links),
   counts:Object.freeze({links:links.length,temporallyCompatible:links.filter(x=>x.assessment==="temporally-compatible-annotation").length,

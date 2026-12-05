@@ -1,6 +1,6 @@
 # Estado inicial verificable — fases 30 idiomas
 
-**Corte:** 1 de diciembre de 2026.  
+**Corte de aceptación histórico:** 1 de diciembre de 2026. **Regla operativa actualizada:** 4 de diciembre de 2026 — las tres áreas trabajan en paralelo; los contadores conservan el corte y no deben confundirse con un estado CI actual.  
 **Fuente de responsabilidades:** [arquitectura maestra](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 | Fase | Contador de aceptación | Estado | Evidencia existente que NO debe confundirse con aceptación |

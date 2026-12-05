@@ -3824,3 +3824,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadió una segunda regresión de seguridad para `resource.json` enlazado simbólicamente a un archivo externo al workspace, complementando la prueba de `documents.jsonl`.
 - La auditoría debe bloquear el slot, recomendar preservación/revisión manual y no exponer marcador ni ruta externa. El fixture es sintético y temporal.
 - Commit de prueba: `c9204d2`. Suite pendiente de ejecución.
+
+
+### 2026-12-05 — DATA-30: rechazo de directorios padre simbólicos
+
+- `readRegularFile` ahora inspecciona cada directorio padre de la ruta relativa y rechaza enlaces simbólicos aunque su destino permanezca dentro del workspace. Esto evita que una ruta de slot cambie silenciosamente de directorio mediante un alias simbólico interno.
+- Regresión sintética temporal: sustituye `targets/en/literary-corpus` por un enlace a otro directorio interno con payload señuelo; exige bloqueo, preservación, diagnóstico genérico y ausencia de filtración del contenido/ruta.
+- No se leen ni modifican corpus persistentes. Build y suite de DATA-30 pendientes sobre el nuevo HEAD.
+- Commits: `b5ecdce` (guard) y `558e2f7` (regresión).

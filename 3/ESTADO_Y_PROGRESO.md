@@ -219,3 +219,6 @@ test("isolates matching timeline acquisitions from same-information events in al
 - Conserva impactos y crea `character-consequence-review`; calcula eventos con impactos, impactos totales y ambiguos.
 - Pruebas añadidas para integración y rechazo de documento discordante. CI/build/typecheck aún no confirmados.
 - Commits: implementación `f5408cb9`, normalización `7e868393`, pruebas `1c284d64`.
+
+
+Ajuste posterior de validación: el agregador ahora comprueba estructura de eventos/impactos y estado `supported|ambiguous`, y añade efectivamente los IDs a `character-consequence-review`. Se agregó prueba de rechazo de `impactId` duplicado. Commits: `784f3c1ebe83abe33393f707f6f23a62f3e63cac` y `7f240e44de0722cc9ea3a947daf9d0ba50506375`. CI/build/typecheck continúan sin confirmación.

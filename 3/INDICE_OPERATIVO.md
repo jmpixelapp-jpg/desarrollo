@@ -371,3 +371,8 @@ Los antecedentes de una contradicción declarada se recuperan mediante índice c
 ### COMPRENSIÓN-30 — múltiples antecedentes y empates
 
 La regresión de contradicciones cubre varios antecedentes fiables del mismo `itemId` y excluye una observación con el mismo `chronologyOrder` que la contradicción. Así se preserva la precedencia estricta y se evita interpretar un empate como antecedente. Commit `78cbdb2`; validación automatizada pendiente.
+
+
+### COMPRENSIÓN-30 — contexto previo entre documentos
+
+La síntesis puede recuperar conocimiento de documentos editoriales anteriores mediante `continuityGroupId + timelineId`, únicamente cuando las entradas del personaje en el documento de la decisión declaran `continuityStatus: reviewed-continuity`. Se compara `documentOrder` entre documentos y `chronologyOrder` solo dentro del mismo documento/revisión. Las entradas sin estado de continuidad revisada o con conflicto permanecen locales. Regresión interdocumental incorporada; validación automatizada pendiente.

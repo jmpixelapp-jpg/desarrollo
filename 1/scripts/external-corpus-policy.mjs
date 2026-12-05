@@ -1,3 +1,7 @@
+// Política restablecida por OWNER-LICENSED-EXTERNAL-DATA-2026-12-04:
+ // solo entrypoints de fuente enumerados aquí pueden acceder a sus adaptadores
+ // verificados. Los demás entrypoints heredados permanecen cerrados por defecto.
+
 export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-LICENSED-EXTERNAL-DATA-2026-12-04";
 
 // These exact entry points are backed by Tatoeba's per-sentence CC0/CC BY

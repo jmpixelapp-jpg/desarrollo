@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {auditNarrativeEpistemicTrajectories} from "../dist/index.js";
 const entry=(id,g,doc,kind,epi="fact",status="supported",tie="ordered")=>({entryId:id,domain:"knowledge",continuityGroupId:g,sourceCharacterId:g,scopedCharacterId:doc+"@1::"+g,itemId:"secret",timelineId:"main",documentId:doc,revision:1,documentOrder:Number(doc.slice(1)),chronologyOrder:1,eventKind:kind,epistemicOrOriginKind:epi,evidence:{projectId:"p",documentId:doc,revision:1,start:0,end:1,excerpt:"x"},sourceStatus:status,sequenceStatus:tie});
-const continuity={version:"0.1.0",projectId:"p",groups:[{groupId:"ana",memberScopedCharacterIds:["d1@1::ana","d2@1::ana"],status:"unlinked"},{groupId:"luis",memberScopedCharacterIds:["d1@1::luis","d2@1::luis"],status:"unlinked"}]};
+const continuity={version:"0.1.0",projectId:"p",groups:[{groupId:"ana",memberScopedCharacterIds:["d1@1::ana","d2@1::ana","d3@1::ana"],status:"unlinked"},{groupId:"luis",memberScopedCharacterIds:["d1@1::luis","d2@1::luis","d3@1::luis"],status:"unlinked"}]};
 function run(entries,groups=continuity){return auditNarrativeEpistemicTrajectories({continuity:groups,evolution:{version:"0.1.0",projectId:"p",tracks:[{domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"ana",entries:entries.filter(e=>e.continuityGroupId==="ana")},{domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"luis",entries:entries.filter(e=>e.continuityGroupId==="luis")} ]}});}
 test("preserves within-document chronology for every comparison checkpoint",()=>{
  const r=run([

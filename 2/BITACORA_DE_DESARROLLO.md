@@ -1,3 +1,12 @@
+## 2026-12-05 — DATA-188: validación CI de diagnósticos de recuperación
+
+- Workflow Área 2→3 [#47469256614](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47469256614), HEAD `23b5783f09e96f1cb4e52a9f07e1791915a0ff20`: **SUCCESS**.
+- Build de Área 2/Área 3, preparación del intake 30/97/194, auditorías, suite Área 2 (1.297/1.297), suite Área 3 (2.718/2.718) e integración 2→3 (16/16): aprobados.
+- Los diagnósticos de metadatos corruptos y recepción incompleta pasaron en la suite; el test específico de JSON corrupto es el 744.
+- Workflow transversal [#47469256611](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47469256611): las compilaciones de Áreas 1/2/3 y las suites de Áreas 2/3 e integración pasaron, pero Área 1 registró 3 fallos en `1/tests/language-pragmatics.test.mjs` (tests 789–791). Los fallos: hallazgo de petición indirecta ausente y dos expectativas `partial` que recibieron `complete`. No se tocaron archivos de Área 1.
+- PR aislada #351: `https://github.com/jmpixelapp-jpg/desarrollo/pull/351`, exclusivamente 15 archivos de `2/`.
+- Ficha: `docs/DATA_188_INTAKE_RECOVERY_DIAGNOSTIC_CODES.md`.
+
 ## 2026-12-04 — DATA-188: diagnósticos estables de recuperación del intake
 
 - Se añadieron `diagnosticCode` y `recommendedAction` a cada slot del reporte de auditoría.

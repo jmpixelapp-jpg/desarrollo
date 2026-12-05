@@ -35,3 +35,10 @@ La fusión conserva el indicador booleano de co-localización por candidato, per
 La prueba de fusión comprueba que se conservan los spans exactos del pronombre y de la mención, dos documentos de recurrencia, el ID del evento y el ID de utterance para el candidato coincidente, y que los IDs no se copian a candidatos sin esa señal.
 
 Esta ampliación mejora auditabilidad y revisión humana del contexto; no demuestra precisión de correferencia en textos reales ni en los 30 idiomas.
+
+
+## Integridad de candidatos de continuidad — 4 de diciembre de 2026
+
+La fusión valida ahora los identificadores de cada candidato del informe de continuidad antes de construir el índice por entidad. Rechaza IDs no canónicos y duplicados dentro del mismo findingId. Antes, el constructor de `Map` podía sobrescribir silenciosamente una entrada repetida, haciendo que el resultado dependiera del último elemento y ocultando una inconsistencia upstream.
+
+Se añadieron regresiones para ambos casos. La validación no intenta reconciliar duplicados ni elegir cuál registro prevalece: falla de forma explícita para que el productor corrija la procedencia. No cambia la semántica de convergencia ni el estado `not-confirmed`.

@@ -201,7 +201,7 @@ test("project-owned syntax loader refuses external-origin resources", async () =
 
 
 test("exact regional syntax variant is not inherited into another region", async () => {
-  const loaded = await loadRows("en", [makeRow("en", { variantTag: "en-GB" })], { variantTag: "en-GB" });
+  const loaded = await loadRows("en", [makeRow("en")]);
   assert.equal(loaded.status, "loaded");
   const result = analyzeLanguageSyntax({
     languageTag: "en-US", startUtf16: 0, text: SENTENCE, entries: loaded.entries

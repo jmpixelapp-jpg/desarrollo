@@ -2611,3 +2611,13 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - No se ejecutaron pruebas locales en esta sesión. Typecheck, build y suite deben confirmarse en CI del nuevo HEAD.
 - Límites: solo corrige orden reproducible; no demuestra causalidad ni comprensión narrativa completa.
 - Próximos pasos: (1) verificar CI; (2) revisar límites de validación de referencias y orden temporal; (3) conectar el informe con el agregador global conservando estados ambiguos y evidencia.
+
+
+## 2026-12-05 — orden estable de señales globales
+
+- Brecha detectada: los integradores de coherencia epistemológica y referencial ordenaban señales con `localeCompare`, dependiente del locale del host.
+- Corrección: comparación ordinal UTF-16 explícita en `narrative-global-epistemic-coherence.ts` y `narrative-global-reference-coherence.ts`.
+- Pruebas nuevas con IDs Unicode `Z`, `a` y `ä`, verificando el mismo orden entre entornos.
+- No se usaron corpus externos ni se incorporaron datos de terceros; se usaron fixtures sintéticos originales.
+- CI del nuevo HEAD pendiente; no se declara PASS sin observarlo.
+- Alcance limitado a reproducibilidad de informes, no a comprensión narrativa completa.

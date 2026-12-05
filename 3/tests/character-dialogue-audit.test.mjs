@@ -251,3 +251,25 @@ test("rejects linked question IDs on non-answer utterances",()=>{
   eventKind:"reference",linkedQuestionId:"question"
  })]),/solo se admite en una respuesta/u);
 });
+
+test("keeps answers linked to ambiguous questions explicitly unresolved",()=>{
+ const result=audit([
+  event("uncertain-question","Ana pregunta a Luis.",{
+   eventKind:"question",status:"ambiguous",chronologyOrder:1
+  }),
+  event("answer","Luis responde a Ana.",{
+   eventKind:"answer",speakerId:"luis",recipientId:"ana",
+   linkedQuestionId:"uncertain-question",chronologyOrder:2
+  },67)
+ ]);
+ assert.equal(result.excludedAmbiguousUtterances,1);
+ assert.ok(result.reviewItems.some(item=>
+  item.reason==="answer-linked-question-ambiguous" &&
+  item.utteranceId==="answer" &&
+  item.relatedUtteranceId==="uncertain-question" &&
+  item.relatedEvidence.excerpt==="Ana pregunta a Luis."
+ ));
+ assert.ok(!result.reviewItems.some(item=>
+  item.reason==="answer-linked-question-not-in-input"
+ ));
+});

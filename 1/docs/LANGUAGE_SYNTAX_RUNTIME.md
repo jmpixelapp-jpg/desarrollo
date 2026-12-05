@@ -19,6 +19,14 @@ Las tres estructuras pueden combinarse en una anotación híbrida. Cada span se 
 
 Cuando una oración del documento coincide exactamente con una plantilla aprobada, el runtime devuelve los datos disponibles con spans absolutos. Las lecturas múltiples se conservan como ambiguas. Una oración sin plantilla se marca `unmatched`; no se inventa un árbol sintáctico.
 
+## Cruce con morfología: evidencia de relación gramatical
+
+Cuando el documento incluye paquetes aprobados de sintaxis y morfología para el mismo tag exacto, el runtime también genera `grammaticalRelationProfiles`. Cada token sintáctico se alinea con el morfológico por texto y offsets UTF-16 exactos, y se compara UPOS en el dependiente y su cabeza.
+
+Las relaciones quedan como `consistent`, `ambiguous`, `conflict` o `unverified`. El cruce no reescribe el árbol ni escoge una lectura homógrafa. Su resultado solo establece compatibilidad de UPOS entre dos anotaciones; no certifica el sentido de la relación sintáctica ni la comprensión semántica.
+
+Ver [LANGUAGE_MORPHOSYNTAX_RELATIONS.md](LANGUAGE_MORPHOSYNTAX_RELATIONS.md).
+
 ## Límites
 
 Es lookup de anotaciones por oración exacta. No analiza oraciones nuevas, no generaliza reglas, no ejecuta parsing probabilístico/neural, no interpreta roles semánticos y no resuelve ambigüedad por contexto. Las etiquetas del recurso son datos anotados, no prueba automática de corrección.

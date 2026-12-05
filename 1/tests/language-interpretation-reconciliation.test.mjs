@@ -376,3 +376,34 @@ test("missing evidence is reported as unavailable and cannot produce a complete 
   assert.equal(result.coverage.pragmatics.status, "unavailable");
   assert.ok(result.findings.some(item => item.code === "pragmatics-not-supplied"));
 });
+
+
+test("grammatical and semantic relations must match the exact syntax dependency arc", () => {
+  const fixture = buildCase("en");
+  fixture.grammaticalRelations.candidates[0].relations[0].dependency.relation = "obj";
+  fixture.semanticRoles.candidates[0].relations[0].dependencyRelation = "obj";
+
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "partial");
+  assert.ok(result.findings.some(item => item.code === "grammatical-syntax-annotation-mismatch"));
+  assert.ok(result.findings.some(item => item.code === "semantic-role-syntax-annotation-mismatch"));
+  assert.equal(result.coverage.grammaticalRelations.conflictCount, 1);
+  assert.equal(result.coverage.semanticRoles.conflictCount, 1);
+  assert.equal(result.semanticRoleDecisions[0].evidenceStatus, "syntax-conflict");
+  assert.equal(result.semanticRoleDecisions[0].supported, false);
+});
+
+test("grammatical and semantic profiles cannot point to a different syntax candidate", () => {
+  const fixture = buildCase("de");
+  fixture.grammaticalRelations.candidates[0].syntaxEntryId = "foreign-syntax-entry";
+  fixture.semanticRoles.candidates[0].syntaxEntryId = "foreign-syntax-entry";
+
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "partial");
+  assert.ok(result.findings.some(item => item.code === "grammatical-syntax-annotation-mismatch"));
+  assert.ok(result.findings.some(item => item.code === "semantic-role-syntax-annotation-mismatch"));
+  assert.equal(result.coverage.grammaticalRelations.conflictCount, 1);
+  assert.equal(result.coverage.semanticRoles.conflictCount, 1);
+  assert.equal(result.semanticRoleDecisions[0].evidenceStatus, "syntax-conflict");
+  assert.equal(result.semanticRoleDecisions[0].supported, false);
+});

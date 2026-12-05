@@ -1,3 +1,18 @@
+## 2026-12-05 — RUNTIME-30: reconciliación transversal y preservación de ambigüedad
+
+- Se corrigió `language-interpretation-reconciliation.ts`: los candidatos sintácticos con el mismo tramo pero lemas/UPOS distintos ya no se colapsan en la primera lectura. Se registra `ambiguousTokenAnalysisCount`, hallazgo por span y estado sintáctico parcial.
+- El reconciliador rechaza spans morfológicos duplicados, tokens malformados y selecciones contextuales/pragmáticas que no existan entre sus candidatos.
+- Se añadió una frontera segura: estructuras malformadas de morfología, sintaxis, relaciones, contexto, roles semánticos o pragmática se devuelven como `rejected` tipado, sin excepción no controlada.
+- Esquema del ledger: 1.1.0; motor: 0.3.0. La verificación dedicada incluye la prueba de reconciliación en `verify:runtime-30`.
+- CI dirigido #47499543420: **296/296 pruebas PASS, 0 fallidas; 9/9 controles PASS; type-check/build PASS**.
+- Commits funcionales y de pruebas: `60d8948`, `3db178f`, `a3ad45f`, `a04a1a0`, `1b9be38`, `e947a14`; pruebas/fixtures: `5c41917`, `5bf275b`, `3303434`, `acfdd8f`, `d02be73`, `b1635cc`. Reporte: [RUNTIME30_CROSS_LAYER_INTERPRETATION_2026-12-05.md](docs/RUNTIME30_CROSS_LAYER_INTERPRETATION_2026-12-05.md).
+- Suite integral Área 1 #47499544639 seguía en ejecución al corte. No se declara PASS hasta su cierre. La CI de literatura real sigue separada y tampoco equivale a gold lingüístico.
+- No se usaron ni descargaron textos externos; sin entrenamiento, perfiles, n-gramas ni datasets derivados. No se modificaron Carpetas 2/3.
+- Aceptación lingüística acreditada: **0/30 idiomas y 0/97 variantes**, sin cambio.
+- Siguiente: cerrar la suite integral, ampliar el parsing sintáctico composicional más allá de plantillas exactas y preparar recursos originales revisados por idioma/variante para que las cinco capas se ejecuten sobre texto real.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: observabilidad de las cinco capas sobre texto auténtico
 
 - El runner de literatura autorizada informa por fragmento y por idioma qué perfiles de morfología, sintaxis, significado contextual, relaciones, reconciliación y pragmática se ejecutaron.

@@ -70,7 +70,8 @@
     "inspect:pleias-shard-footer": "node scripts/inspect-pleias-pinned-parquet-shard.mjs",
     "inspect:pleias-shard-metadata": "node scripts/inspect-pleias-pinned-parquet-shard.mjs --all-metadata-rows",
     "acquire:authorized-development-corpus": "npm run build && node scripts/acquire-authorized-development-corpus.mjs",
-    "audit:authorized-development-corpus": "npm run build && node scripts/acquire-authorized-development-corpus.mjs --audit-only"
+    "audit:authorized-development-corpus": "npm run build && node scripts/acquire-authorized-development-corpus.mjs --audit-only",
+    "audit:authorized-development-corpus:review": "npm run build && node scripts/acquire-authorized-development-corpus.mjs --audit-only --export-review-queue"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

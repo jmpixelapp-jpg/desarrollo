@@ -431,6 +431,12 @@ async function auditOneDevelopmentWorkspace(workspace, record) {
   let processedTextUnits = 0;
   let observedCodePoints = 0;
   const languageFitStatuses = [];
+  const scriptFitStatuses = [];
+  const directionFitStatuses = [];
+  const unexpectedScriptChunkCounts = Object.create(null);
+  const observedDirectionChunkCounts = Object.create(null);
+  const mixedScriptPairUnitCounts = Object.create(null);
+  let mixedScriptUnitCount = 0;
   const scriptCounts = Object.create(null);
   const warningLayerCounts = Object.create(null);
   for (let index = 0; index < chunks.length; index += 1) {
@@ -444,6 +450,21 @@ async function auditOneDevelopmentWorkspace(workspace, record) {
     }, { maxCodePoints: MAX_OBSERVATION_CODE_POINTS });
     if (observation.status !== "complete") complete = false;
     languageFitStatuses.push(observation.languageFit.status);
+    scriptFitStatuses.push(observation.languageFit.scriptStatus);
+    directionFitStatuses.push(observation.languageFit.directionStatus);
+    for (const script of observation.languageFit.unexpectedScripts ?? []) {
+      unexpectedScriptChunkCounts[script] = (unexpectedScriptChunkCounts[script] ?? 0) + 1;
+    }
+    for (const direction of observation.languageFit.observedDirections ?? []) {
+      observedDirectionChunkCounts[direction] = (observedDirectionChunkCounts[direction] ?? 0) + 1;
+    }
+    for (const unit of observation.mixedScriptUnits ?? []) {
+      const signature = [...new Set(unit.scripts)].sort().join("+");
+      if (signature) {
+        mixedScriptPairUnitCounts[signature] = (mixedScriptPairUnitCounts[signature] ?? 0) + 1;
+        mixedScriptUnitCount += 1;
+      }
+    }
     totalWarnings += observation.warnings.length;
     totalOmissions += observation.omissions.length;
     processedTextUnits += observation.processedTextUnits;
@@ -470,6 +491,12 @@ async function auditOneDevelopmentWorkspace(workspace, record) {
     chunkCount: chunks.length,
     complete,
     languageFit: combineLanguageFit(languageFitStatuses),
+    scriptFit: combineLanguageFit(scriptFitStatuses),
+    directionFit: combineLanguageFit(directionFitStatuses),
+    unexpectedScriptChunkCounts: Object.freeze(unexpectedScriptChunkCounts),
+    observedDirectionChunkCounts: Object.freeze(observedDirectionChunkCounts),
+    mixedScriptUnitCount,
+    mixedScriptPairUnitCounts: Object.freeze(mixedScriptPairUnitCounts),
     expectedScriptMatchedCodePoints: scriptEvidence.matchedCodePoints,
     expectedScriptMinimumCodePoints: scriptEvidence.minimumExpectedCodePoints,
     warningCount: totalWarnings,

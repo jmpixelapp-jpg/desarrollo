@@ -1,3 +1,5 @@
+> **CORRECCIÓN VINCULANTE DE PERMISOS — 2026-12-05:** el propietario autorizó la búsqueda, adquisición, almacenamiento privado y procesamiento de textos humanos reales de dominio público/CC0 o con licencia compatible para el desarrollo y las pruebas/validaciones de DATA-30 y la validación posterior de COMPRENSIÓN-30 en 30 idiomas y 97 tags. La prohibición global `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` queda supersedida por [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). No volver a bloquear una fuente por ser externa: comprobar licencia, derechos por capa, jurisdicción, privacidad y términos de acceso. Mantener separados corpus externo, originales propios, textos asistidos por IA y fixtures sintéticos; una muestra externa no se convierte en original propio ni gold.
+
 > **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente. Esta área no espera el cierre de RUNTIME-30 para iniciar/continuar DATA-30, y el gate DATA-30 no puede ordenar a Área 3 que detenga su desarrollo independiente. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 rige integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan aceptación e integración que requiera esa entrada. Cualquier mandato histórico que diga “solo después de la puerta RUNTIME-30” o “primero DATA-30 y después comprensión” queda sustituido como regla de inicio. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 
 ---
@@ -6,7 +8,7 @@
 
 # DIRECTIVA OPERATIVA VIGENTE DATA-30 — originales propios y materiales externos licenciados
 
-**Política vigente desde el 4 de diciembre de 2026:** prevalecen `../PROJECT_PERMISSIONS.md`, `../AGENTS.md` y [DATA-159 — autorización de materiales lingüísticos externos licenciados](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md). Los bloques de política histórica que permanezcan en registros anteriores no restringen esta autorización vigente.
+**Política vigente desde el 4 de diciembre de 2026:** prevalecen `../PROJECT_PERMISSIONS.md`, `../AGENTS.md` y [DATA-159 — autorización de materiales lingüísticos externos licenciados](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md). Las órdenes históricas que prohíban adquisición externa de forma general quedan supersedidas. Los bloqueos técnicos pendientes solo pueden aplicarse a una fuente concreta mientras falten su revisión de derechos, licencia, términos o manifiesto.
 
 ## Vías de datos que deben mantenerse separadas
 

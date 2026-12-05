@@ -20,13 +20,13 @@ test("DATA-159 authorizes license-compatible external linguistic materials for r
   assert.match(permission, /por separado/u);
   assert.match(agent, /DATA-159/u);
   assert.match(agent, /DATA-185/u);
-  assert.match(agent, /workspaces privados/u);
+  assert.match(agent, /almacenar privados los corpus/u);
 });
 
 test("DATA-185 is a dedicated source-specific development path, not the DATA-163 test-only adapter", async () => {
-  const catalog = JSON.parse(await read("../data/development-corpus/verified-development-source-catalog.json"));
-  const packageJson = JSON.parse(await read("../package.json"));
-  const adapter = await read("../scripts/acquire-authorized-development-corpus.mjs");
+  const catalog = JSON.parse(await read("../../2/data/development-corpus/verified-development-source-catalog.json"));
+  const packageJson = JSON.parse(await read("../../2/package.json"));
+  const adapter = await read("../../2/scripts/acquire-authorized-development-corpus.mjs");
   assert.equal(catalog.catalogId, "AREA2-DATA185-OWNER-AUTHORIZED-LINGUISTIC-DEVELOPMENT-SOURCES");
   assert.equal(catalog.purpose, "internal-component-development");
   assert.equal(catalog.sources.length, 5);

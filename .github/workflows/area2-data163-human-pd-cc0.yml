@@ -1,4 +1,4 @@
-name: DATA-163 — private human PD/CC0 acquisition smoke test
+name: DATA-30 — practical human corpus acquisition and preparation
 
 on:
   workflow_dispatch:
@@ -21,6 +21,8 @@ on:
     branches:
       - main
     paths:
+      - "2/docs/DATA_185_PRACTICAL_DATA30_DELIVERY_MANDATE_2026-12-05.md"
+      - "2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md"
       - "2/tests/prepare-human-test-corpus-workspace.test.mjs"
       - "2/tests/own-development-policy.test.mjs"
       - "1/tests/external-corpus-policy-hard-stop.test.mjs"
@@ -38,6 +40,10 @@ on:
       - "2/tests/acquire-human-pd-cc0-test-corpus.test.mjs"
       - "2/tests/acquire-human-pd-cc0-github-test-corpus.test.mjs"
       - "2/tests/reference-only-package-entrypoints.test.mjs"
+      - "2/README.md"
+      - "2/INSTRUCCIONES_IA.md"
+      - "2/INDICE_OPERATIVO.md"
+      - "2/BITACORA_DE_DESARROLLO.md"
       - "2/package.json"
       - "2/scripts/acquire-human-pd-cc0-test-batch.mjs"
       - "2/scripts/acquire-litteraturbanken-jerusalem-i-private-corpus.mjs"
@@ -116,7 +122,7 @@ jobs:
 
   acquire-and-test:
     if: ${{ github.event_name != 'pull_request' }} # PRs run build/tests; reviewed acquisitions run on explicit dispatch or owner-reviewed main pushes.
-    name: Acquire one CC0 human work privately and test Area 2
+    name: Acquire and prepare approved human-source batch privately
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

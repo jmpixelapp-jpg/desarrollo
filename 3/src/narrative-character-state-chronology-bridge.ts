@@ -22,6 +22,7 @@ export interface NarrativeCharacterStateChronologyBridgeReport {
  readonly limitations:readonly string[];
 }
 const KINDS=["knowledge-observation","goal-decision-signal","action-review","character-impact"] as const;
+function canonicalId(value:unknown):value is string{return typeof value==="string"&&value.length>0&&value.trim()===value&&value.length<=256;}
 /** Adds temporal context to existing character-state facets through their explicit eventId. */
 export function buildNarrativeCharacterStateChronologyBridge(input:{
  readonly chronology:NarrativeWorkChronologySynthesisReport;
@@ -31,19 +32,53 @@ export function buildNarrativeCharacterStateChronologyBridge(input:{
  if(!chronology||chronology.version!=="0.1.0"||!Array.isArray(chronology.eventIndex)||!Array.isArray(chronology.edges)||!Array.isArray(chronology.precedenceCycles)||
  !characterStates||characterStates.version!=="0.1.0"||!Array.isArray(characterStates.tracks)) throw new TypeError("Compatible chronology and character-state reports are required.");
  if(chronology.projectId!==characterStates.projectId) throw new RangeError("Reports belong to different projects.");
- const events=new Map(chronology.eventIndex.map(e=>[e.eventId,e.documentId]));
- if(events.size!==chronology.eventIndex.length) throw new RangeError("Duplicate eventId in chronology index.");
+ const events=new Map<string,string>();
+ const indexedIncoming=new Map<string,readonly string[]>(),indexedOutgoing=new Map<string,readonly string[]>();
+ for(const event of chronology.eventIndex){
+  if(!event||!canonicalId(event.eventId)||!canonicalId(event.documentId)||
+    !Array.isArray(event.incomingRelationIds)||!Array.isArray(event.outgoingRelationIds)||
+    !event.incomingRelationIds.every(canonicalId)||!event.outgoingRelationIds.every(canonicalId)||
+    new Set(event.incomingRelationIds).size!==event.incomingRelationIds.length||
+    new Set(event.outgoingRelationIds).size!==event.outgoingRelationIds.length)
+   throw new TypeError("Invalid chronology event index entry.");
+  if(events.has(event.eventId)) throw new RangeError("Duplicate eventId in chronology index.");
+  events.set(event.eventId,event.documentId);
+  indexedIncoming.set(event.eventId,event.incomingRelationIds);
+  indexedOutgoing.set(event.eventId,event.outgoingRelationIds);
+ }
  const incoming=new Map<string,string[]>(),outgoing=new Map<string,string[]>();
- const relationIds=new Set<string>();
+ const relationIds=new Set<string>(),edgeByRelationId=new Map<string,(typeof chronology.edges)[number]>();
  for(const edge of chronology.edges){
-  if(!events.has(edge.fromEventId)||!events.has(edge.toEventId)) throw new RangeError("Temporal edge references a missing event.");
+  if(!edge||!canonicalId(edge.relationId)||!canonicalId(edge.fromEventId)||!canonicalId(edge.toEventId)||
+    !canonicalId(edge.fromDocumentId)||!canonicalId(edge.toDocumentId)||
+    !events.has(edge.fromEventId)||!events.has(edge.toEventId)) throw new RangeError("Temporal edge references a missing or invalid event.");
   if(events.get(edge.fromEventId)!==edge.fromDocumentId||events.get(edge.toEventId)!==edge.toDocumentId) throw new RangeError("Temporal edge document does not match event index.");
   if(relationIds.has(edge.relationId)) throw new RangeError("Duplicate temporal relationId.");
-  relationIds.add(edge.relationId);
+  relationIds.add(edge.relationId);edgeByRelationId.set(edge.relationId,edge);
   outgoing.set(edge.fromEventId,[...(outgoing.get(edge.fromEventId)??[]),edge.relationId]);
   incoming.set(edge.toEventId,[...(incoming.get(edge.toEventId)??[]),edge.relationId]);
  }
- const cycleRelations=new Set(chronology.precedenceCycles.flatMap(c=>c.relationIds));
+ for(const eventId of events.keys()){
+  const actualIn=[...(incoming.get(eventId)??[])].sort(),actualOut=[...(outgoing.get(eventId)??[])].sort();
+  if(JSON.stringify(actualIn)!==JSON.stringify([...indexedIncoming.get(eventId)!].sort())||
+     JSON.stringify(actualOut)!==JSON.stringify([...indexedOutgoing.get(eventId)!].sort()))
+   throw new RangeError("Chronology event index relation lists do not match the edge set.");
+ }
+ const cycleRelations=new Set<string>();
+ for(const cycle of chronology.precedenceCycles){
+  if(!cycle||!Array.isArray(cycle.eventIds)||!Array.isArray(cycle.relationIds)||
+    cycle.eventIds.length<2||cycle.relationIds.length!==cycle.eventIds.length-1||
+    cycle.eventIds[0]!==cycle.eventIds.at(-1)||
+    !cycle.eventIds.every(id=>canonicalId(id)&&events.has(id))||
+    !cycle.relationIds.every(canonicalId)||new Set(cycle.relationIds).size!==cycle.relationIds.length)
+   throw new RangeError("Invalid precedence cycle metadata.");
+  for(let i=0;i<cycle.relationIds.length;i++){
+   const edge=edgeByRelationId.get(cycle.relationIds[i]!);
+   if(!edge||edge.fromEventId!==cycle.eventIds[i]||edge.toEventId!==cycle.eventIds[i+1])
+    throw new RangeError("Precedence cycle relation does not match its event path.");
+   cycleRelations.add(edge.relationId);
+  }
+ }
  const tracks:CharacterStateChronologyTrackLink[]=[]; const unmatched=new Set<string>();
  const seenFacetIds=new Set<string>(); const usedRelations=new Set<string>();
  let facets=0,linkedFacets=0,facetsInCycles=0,crossKindEvidenceLinks=0;

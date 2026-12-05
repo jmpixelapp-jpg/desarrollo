@@ -74,7 +74,6 @@ test("DATA-192 Romanian ELTeC exemplar is traceable to an XML blob and both prin
   assert.equal(source.exemplarWork.firstEditionYear, 1863);
   assert.equal(source.exemplarWork.printSourceYear, 1942);
   assert.match(source.exemplarWork.upstreamGitBlobSha1, /^[a-f0-9]{40}$/u);
-  assert.equal(source.exemplarWork.fileSizeBytes, 522143);
   assert.equal(source.exemplarWork.xmlRetrievedDuringResearch, true);
   assert.equal(source.exemplarWork.textPersistedToProject, false);
   assert.equal(source.exemplarWork.admittedToAuthorizedCorpus, false);

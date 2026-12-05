@@ -39,6 +39,8 @@ test("inspecciona una clave pública Ed25519 y calcula huella SPKI estable", asy
     algorithm: "Ed25519",
     fingerprint: "SHA256:" + expectedDigest.toString("base64").replace(/=+$/u, ""),
     sha256Hex: expectedDigest.toString("hex"),
+    expectedFingerprint: null,
+    fingerprintMatches: null,
     trusted: false,
     identityVerified: false,
     trustStoreModified: false

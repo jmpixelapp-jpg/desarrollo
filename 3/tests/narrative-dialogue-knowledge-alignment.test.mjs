@@ -54,3 +54,16 @@ test("isolates matching timeline acquisitions from same-information events in al
  assert.equal(report.findings[0].status,"compatible-acquisition-after-utterance");
  assert.deepEqual(report.findings[0].acquisitionEventIds,["knowledge-1"]);
 });
+
+test("separates epistemic ambiguity from timeline and source conflicts in report counts",()=>{
+ const ambiguous=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[{...dialogue,status:"ambiguous"}],knowledgeEvents:[acquired]});
+ assert.equal(ambiguous.counts.ambiguousEvidence,1);
+ assert.equal(ambiguous.counts.timelineMismatches,0);
+ assert.equal(ambiguous.counts.sourceMismatches,0);
+ const timeline=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[{...acquired,timelineId:"alternate"}]});
+ assert.equal(timeline.counts.timelineMismatches,1);
+ assert.equal(timeline.counts.ambiguousEvidence,0);
+ const source=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[{...acquired,sourceId:"carla"}]});
+ assert.equal(source.counts.sourceMismatches,1);
+ assert.equal(source.counts.ambiguousEvidence,0);
+});

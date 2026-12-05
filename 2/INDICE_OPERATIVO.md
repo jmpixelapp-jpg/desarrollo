@@ -370,3 +370,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - El preflight requiere `max(100, 1 %)` de puntos de código de escritura esperada y solo aporta evidencia de escritura, no validación de idioma nativo o variante regional.
 - Pruebas sintéticas añadidas para los 30 idiomas y controles negativos. No se adquirieron textos nuevos ni cambian DATA-30/gates.
 - Rama: `data30/area2-multiscript-source-script-guard`; CI pendiente.
+
+## DATA-30 — hard-stop de entrypoints externos (2026-12-05)
+
+- Se alinearon 13 comandos de `2/package.json` con la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`: adquisición, inspección y auditoría de corpus externos ahora terminan en el guard compartido de Área 1, antes de invocar implementaciones heredadas.
+- Se añadió `tests/reference-only-package-entrypoints.test.mjs` para impedir regresiones en esos 13 comandos.
+- Commits: `fd9e295b1a6dad39dcb5db78eecf93daedb5f118` (guard de comandos), `591526b891e4c99ff61da8bc63b183ac4b9d50dd` (prueba).
+- **Validación pendiente:** la prueba se incorpora a la suite estándar de Área 2; no se declara PASS hasta que CI ejecute el HEAD que contiene ambos commits.
+- **Límite:** el hard-stop añadido cubre los entrypoints npm enumerados; la auditoría de invocación directa de scripts heredados sigue siendo una tarea separada. No se ejecutó adquisición ni se leyeron corpus externos.

@@ -165,9 +165,6 @@ function validateDraftSpan(
 }
 
 const UNSEGMENTED_LANGUAGES = new Set<Language>(["zh", "ja", "th"]);
-const ATTACHED_MORPHEME_LANGUAGES = new Set<Language>([
-  "ar", "bn", "fa", "hi", "id", "ko", "ta", "tr", "ur"
-]);
 const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
 
 function escapeRegExp(value: string): string {
@@ -186,9 +183,10 @@ function targetLiteralMatches(snapshot: DocumentSnapshot, form: string): readonl
     const before = start > 0 ? Array.from(snapshot.text.slice(0, start)).at(-1) : undefined;
     const after = end < snapshot.text.length ? Array.from(snapshot.text.slice(end))[0] : undefined;
     const wholeToken = !(before && WORD_CHARACTER.test(before)) && !(after && WORD_CHARACTER.test(after));
-    const attachedMorphemeBoundary = ATTACHED_MORPHEME_LANGUAGES.has(language) &&
-      (!(before && WORD_CHARACTER.test(before)) || !(after && WORD_CHARACTER.test(after)));
-    if (wholeToken || UNSEGMENTED_LANGUAGES.has(language) || attachedMorphemeBoundary) {
+    // Pragmatic/figurative cues are annotated as complete expressions. Without
+    // a language-specific morphological segmenter, never promote an affix-like
+    // substring in agglutinative/attached-morpheme languages to a speech act.
+    if (wholeToken || UNSEGMENTED_LANGUAGES.has(language)) {
       matches.push(Object.freeze({start,end}));
     }
     if (matches.length > 20_000) throw new RangeError("Demasiadas coincidencias de marcadores pragmáticos/figurativos.");

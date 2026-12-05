@@ -867,7 +867,7 @@ test("bloquea directorios padre simbólicos aunque resuelvan dentro del workspac
   const privateMarker="PRIVATE_INTERNAL_SYMLINK_PARENT_SENTINEL_91bd";
   await writeFile(join(alternateDirectory,"documents.jsonl"),JSON.stringify({
     sourceId:"internal-alternate-source",text:privateMarker
-  })+"\\n","utf8");
+  })+"\n","utf8");
   await writeFile(join(alternateDirectory,"resource.json"),JSON.stringify({resourceId:privateMarker}),"utf8");
   await rm(originalDirectory,{recursive:true,force:true});
   await symlink(alternateDirectory,originalDirectory,"dir");

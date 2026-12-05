@@ -838,6 +838,8 @@ export type {
   LanguageDocumentRuntimeBlockMorphologyProfile,
   LanguageDocumentRuntimeBlockSyntaxProfile,
   LanguageDocumentRuntimeBlockGrammaticalRelationProfile,
+  LanguageDocumentRuntimeBlockSemanticContextProfile,
+  LanguageDocumentRuntimeBlockSemanticRelationProfile,
   LanguageDocumentRuntimeBlockLanguageDeclaration,
   LanguageDocumentRuntimeCapabilities,
   LanguageDocumentRuntimeComplete,

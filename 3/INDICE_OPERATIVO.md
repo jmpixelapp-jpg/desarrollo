@@ -310,3 +310,8 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Código y prueba incorporados en esta tanda. Validación de build, TypeScript y suites pendiente de CI sobre el HEAD resultante.
 - Secuencia de commits de esta tanda: `4e91f0c` (índice), `99d3fe9` (regresión), `9a16d8c`/`d884eed` (documentación), `81f2227` (separador compuesto correcto) y `d981664` (turnos de diálogo con tipos válidos en la prueba).
 - Próximo paso: enlazar diálogo con adquisición explícita de conocimiento solo cuando exista evidencia de transmisión y recepción anotada; mantener separados el acto de comunicar, el conocimiento adquirido y la decisión posterior.
+
+
+## COMPRENSIÓN-30 — proyección de transmisión explícita
+
+La síntesis puede enlazar un turno con una adquisición posterior solo mediante procedencia declarada (`sourceEventId` + `sourceRelation: transmitted`), destinatario y ámbito documental/temporal coincidentes, y evidencia posterior al turno. El resultado no prueba comprensión ni causalidad. La regresión cubre origen discordante, ambigüedad y timeline distinto. CI pendiente.

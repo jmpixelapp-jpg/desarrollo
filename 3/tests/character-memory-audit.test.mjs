@@ -301,3 +301,11 @@ test("rejects oversized provenance chains before building memory history", () =>
     })
   ]), /máximo de 32 fuentes/u);
 });
+
+test("requires an explicit transmitted relation for memory source chains",()=>{
+ const base=event("bad-chain-relation","Lia corrige el recuerdo.",{
+  eventKind:"corrected",originKind:"told-by-other",sourceId:"speaker:bea",
+  sourceChain:["speaker:bea","document:letter"]
+ });
+ assert.throws(()=>audit([base]),/sourceRelation transmitted explícitos/u);
+});

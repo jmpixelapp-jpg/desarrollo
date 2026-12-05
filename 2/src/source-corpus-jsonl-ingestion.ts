@@ -181,6 +181,69 @@ function requiredHash(value: unknown, label: string): string {
   if (!/^[a-f0-9]{64}$/u.test(hash)) throw new TypeError(label + " debe ser SHA-256 hexadecimal.");
   return hash;
 }
+/**
+ * JSON.parse accepts duplicate object keys and silently keeps the last value.
+ * Reject them before schema validation so signatures, audits and ingestion cannot
+ * disagree about which metadata value a JSONL record actually declares.
+ */
+function assertNoDuplicateJsonKeys(line: string, lineNumber: number): void {
+  let offset = 0;
+  const whitespace = (): void => {
+    while (offset < line.length && /[\\t\\n\\r ]/u.test(line[offset]!)) offset++;
+  };
+  const stringToken = (): string => {
+    const start = offset++;
+    while (offset < line.length) {
+      const character = line[offset++]!;
+      if (character === "\\\\") {
+        offset++;
+      } else if (character === '"') {
+        return JSON.parse(line.slice(start, offset)) as string;
+      }
+    }
+    throw new Error("Cadena JSON incompleta en línea " + lineNumber + ".");
+  };
+  const value = (): void => {
+    whitespace();
+    const character = line[offset];
+    if (character === "{") {
+      offset++;
+      whitespace();
+      const keys = new Set<string>();
+      if (line[offset] === "}") { offset++; return; }
+      while (offset < line.length) {
+        whitespace();
+        if (line[offset] !== '"') throw new Error("Clave JSON inválida en línea " + lineNumber + ".");
+        const key = stringToken();
+        if (keys.has(key)) throw new Error("Clave JSON duplicada en línea " + lineNumber + ": " + key + ".");
+        keys.add(key);
+        whitespace();
+        offset++; // colon; JSON.parse already validated the token
+        value();
+        whitespace();
+        if (line[offset] === "}") { offset++; return; }
+        offset++; // comma
+      }
+      throw new Error("Objeto JSON incompleto en línea " + lineNumber + ".");
+    }
+    if (character === "[") {
+      offset++;
+      whitespace();
+      if (line[offset] === "]") { offset++; return; }
+      while (offset < line.length) {
+        value();
+        whitespace();
+        if (line[offset] === "]") { offset++; return; }
+        offset++; // comma
+      }
+      throw new Error("Lista JSON incompleta en línea " + lineNumber + ".");
+    }
+    if (character === '"') { stringToken(); return; }
+    while (offset < line.length && !/[\\s,\\]}]/u.test(line[offset]!)) offset++;
+  };
+  value();
+  whitespace();
+}
 function isWellFormedUnicode(value: string): boolean {
   for (let index = 0; index < value.length; index += 1) {
     const code = value.charCodeAt(index);
@@ -508,7 +571,11 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
       throw new RangeError("La línea JSONL " + (index+1) + " supera el límite por documento.");
     }
     let raw: unknown;
-    try { raw = JSON.parse(line) as unknown; }
+    try {
+      JSON.parse(line);
+      assertNoDuplicateJsonKeys(line,index+1);
+      raw = JSON.parse(line) as unknown;
+    }
     catch { throw new Error("JSON inválido en la línea " + (index+1) + "."); }
     const document = parseDocument(raw,index+1,baseLanguage,targetTags,resourceTags,
       new Set(resource.observedScripts),resource.family);

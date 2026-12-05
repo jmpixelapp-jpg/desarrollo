@@ -78,6 +78,11 @@ test("RUNTIME-30 feeds all 240 original speech-act, register and figurative draf
     assert.equal(report.language, row.languageCode, row.entryId);
     assert.equal(report.counts.suppliedDrafts, 1, row.entryId);
     assert.equal(report.humanReviewQueue.length, 1, row.entryId);
+    if (row.entryId === "own-20261202-pragmatics-acceptance-commitment-id-001") {
+      assert.equal(report.pragmaticCandidates.length, 1, "the standalone Indonesian cue must not match inside saya");
+      assert.equal(report.pragmaticCandidates[0].markedSpans.length, 1);
+      assert.equal(report.pragmaticCandidates[0].markedSpans[0].evidence.excerpt, "Ya");
+    }
     assert.equal(report.humanReviewQueue[0].goldStatus, "not-gold", row.entryId);
     assert.equal(report.humanReviewQueue[0].admittedToProduct, false, row.entryId);
     for (const item of [

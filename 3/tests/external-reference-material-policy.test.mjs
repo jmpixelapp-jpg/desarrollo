@@ -99,9 +99,9 @@ test("root owner policy is reference-only and blocks external corpus use", async
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
   for (const document of [permission, agentRules]) {
-    assert.match(document, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-    assert.match(document, /consulta.*referencia/iu);
-    assert.match(document, /No autoriza.*descargar.*importar.*copiar.*almacenar.*procesar/isu);
+    assert.match(document, /OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05/u);
+    assert.match(document, /RUNTIME-30/u);
   }
-  assert.match(permission, /NO autoriza.*evaluación.*entrenamiento/isu);
+  assert.match(permission, /Esta autorización no reabre.*LitBank.*StorySparkQA/isu);
+  assert.match(agentRules, /LitBank, StorySparkQA.*permanecen bloqueados/isu);
 });

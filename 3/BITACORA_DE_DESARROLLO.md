@@ -2421,3 +2421,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Se endureció además la regresión indonesia para comprobar el origen del candidato y el span UTF-16 exacto `[0,2)` con excerpt `Ya`; commit `d5146d7cc90e13a601b1cf41754b727820c18778`.
 - Resultado de la ejecución anterior #47463146746 (HEAD `7c11db7b4c20ef475c3e6014985c604aae1e9e15`): type-check/build de las tres áreas, borradores sintéticos de 30 idiomas y suites unitarias 1/2/3 aprobados; falló únicamente la integración real por el falso positivo `Ya`/ `saya`. La corrección posterior está en commits `8eade1284d80b1a8ad17378b95a02d51b1f2de18`, `47cec46ac6ba82106f65fc237b8ac1b40ac59dd3` y prueba `d5146d7cc90e13a601b1cf41754b727820c18778`.
 - Al registrar esta nota, el nuevo HEAD `d5146d7cc90e13a601b1cf41754b727820c18778` todavía no mostraba una nueva ejecución CI asociada. Por tanto, la corrección final no se considera validada. La PR #347 permanece abierta y sin fusionar.
+
+
+### 2026-12-05 — COMPRENSIÓN-30: indexar cadenas de referencia indirecta por documento/revisión
+
+- Detecté un recorrido todavía global: cada expediente narrativo volvía a recorrer todos los contextos de referencia y sus afirmaciones indirectas para localizar evidencia contenida en el acontecimiento.
+- Añadí un índice `Map<documentId+revision, claims>` construido una vez, usando el extremo realmente coincidente (`source` o `target`) como clave. La proyección por acontecimiento consulta solo las afirmaciones de su documento/revisión y mantiene la comprobación exacta de proyecto, documento, revisión y contención de span.
+- Se conservan los estados `not-confirmed`, ambigüedad y conflicto de identidad; el índice no resuelve correferencia ni transforma relaciones en hechos.
+- Añadí una prueba sintética de 300 acontecimientos y 300 afirmaciones indirectas, verificando que cada dossier recibe únicamente su evidencia local y mantiene estado no confirmado.
+- Commits: código `bdfd079310c89b3d4d81c975e95144abb38e19bd`; regresión `fe9c000f993eabb05e6a56a6d4796ad46202137b`. CI pendiente.
+- Próximo paso: ejecutar TypeScript/build/suite completa e integración transversal sobre el HEAD actualizado; si el job de integración sigue sin ejecutarse para los commits creados por API, documentar la limitación y no declarar validación.

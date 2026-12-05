@@ -154,6 +154,9 @@ export function auditCharacterMemoryContinuity(
     if (!EVENT_KINDS.includes(event.eventKind) || !ORIGIN_KINDS.includes(event.originKind)) {
       throw new TypeError("eventKind u originKind no admitido.");
     }
+    if (event.sourceChain !== undefined && event.eventKind !== "formed" && event.eventKind !== "corrected") {
+      throw new RangeError("sourceChain solo corresponde a la formación o corrección de un recuerdo.");
+    }
     if (event.useMode !== undefined && !USE_MODES.includes(event.useMode)) {
       throw new TypeError("useMode no admitido.");
     }

@@ -363,8 +363,8 @@ export function synthesizeNarrativeEventInterpretation(input: {
         chronologyOrder:entry.chronologyOrder,timelineId:entry.timelineId,status:entry.status,
         relationStatus:entry.relationStatus,relatedAnnotationIds:Object.freeze([...entry.relatedAnnotationIds]),
         ...(entry.description!==undefined?{description:entry.description}:{}),evidence:entry.evidence,
-        precedingDialogueContext:Object.freeze(entry.kind==="decision"?(dialogueByEventTimelineParticipant.get(
-          dialogueParticipantKey(event.eventId,entry.timelineId,characterId))??[])
+        precedingDialogueContext:Object.freeze(entry.kind==="decision"?(dialogueByDocumentTimelineParticipant.get(
+          dialogueDocumentParticipantKey(entry.evidence.documentId,entry.evidence.revision,entry.timelineId,characterId))??[])
           .filter(match=>match.utteranceEvidence.projectId===projectId&&
             match.utteranceEvidence.documentId===entry.evidence.documentId&&
             match.utteranceEvidence.revision===entry.evidence.revision&&

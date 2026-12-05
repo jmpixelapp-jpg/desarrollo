@@ -402,7 +402,8 @@ test("approved prefix rules generate prefixed forms and preserve derivation prov
       upos: "ADJ",
       sourceFeatureBundle: "Degree=Pos",
       targetFeatureBundle: "Degree=Pos|Polarity=Neg",
-      appendPrefix: "un"
+      appendPrefix: "un",
+      appendSuffix: ""
     })
   ]);
   assert.equal(morphology.status, "loaded");

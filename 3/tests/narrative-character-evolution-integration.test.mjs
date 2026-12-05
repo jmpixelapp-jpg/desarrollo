@@ -75,3 +75,19 @@ test("rejects incomplete document ordering instead of guessing chapter order", (
   input.documentOrders.pop();
   assert.throws(() => integrateNarrativeCharacterEvolution(input));
 });
+
+test("reports per-document coverage without promoting ambiguous or pending facets", () => {
+  const report = integrateNarrativeCharacterEvolution(fixture());
+  assert.deepEqual(report.documentCoverage.map(item => ({
+    documentId: item.documentId,
+    continuityGroups: item.continuityGroups,
+    facets: item.facets,
+    supportedFacets: item.supportedFacets,
+    ambiguousFacets: item.ambiguousFacets,
+    reviewRequiredFacets: item.reviewRequiredFacets,
+    facetsWithTimeline: item.facetsWithTimeline
+  })), [
+    { documentId: "d1", continuityGroups: 1, facets: 2, supportedFacets: 2, ambiguousFacets: 0, reviewRequiredFacets: 0, facetsWithTimeline: 2 },
+    { documentId: "d2", continuityGroups: 1, facets: 2, supportedFacets: 0, ambiguousFacets: 1, reviewRequiredFacets: 1, facetsWithTimeline: 2 }
+  ]);
+});

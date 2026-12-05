@@ -369,3 +369,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - La prueba `own-development-policy.test.mjs` verifica ahora que los entrypoints legacy fallan con `EXTERNAL_CORPUS_OPERATION_DISABLED`, la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` y una prohibición explícita de procesar corpus.
 - No se habilitó adquisición, importación, preparación, entrenamiento ni evaluación externa.
 - Commit: `353fdb963f449237f8d34173618fc78144f32ac1`. CI pendiente. Bitácora: `BITACORA_DE_DESARROLLO.md`.
+
+
+### DATA-30 — guardas de operaciones legacy y estado de validación
+
+- Las funciones de adquisición/importación/entrenamiento legacy se prueban como bloqueadas con el código `EXTERNAL_CORPUS_OPERATION_DISABLED`, el identificador `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` y el mensaje de prohibición de procesar corpus externos.
+- La suite Área 2 pasó en el HEAD anterior a los últimos cambios narrativos; la validación del commit actual queda pendiente. No se amplía el permiso de referencia técnica ni se habilita uso de corpus.

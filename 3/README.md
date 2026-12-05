@@ -55,3 +55,8 @@ Comprensión lingüística y literaria de los datos adquiridos. La extracción d
 El auditor global de coherencia detecta ahora componentes cíclicos en vínculos explícitos `depends-on` con estado `supported`. Emite un candidato `dependency-cycle` por componente fuertemente conexo, conserva los IDs y la evidencia literal de los vínculos, y excluye los enlaces ambiguos. El recorrido es iterativo y respeta los límites de observaciones y vínculos, incluso en grafos largos. El recorrido y la agrupación de aristas usan `O(V + E)`; la ordenación final de IDs/señales añade el coste de presentación estable.
 
 Un ciclo en las anotaciones requiere revisión editorial: no demuestra por sí solo que la historia sea incoherente ni que exista una relación causal. El auditor consolida relaciones explícitas; no infiere dependencias directamente del texto.
+
+
+## Datos de evaluación externa y desarrollo paralelo — 2026-12-05
+
+COMPRENSIÓN-30 consume la muestra LitBank CC BY 4.0 centralizada en `2/data/external-litbank/` mediante `scripts/evaluate-litbank-sample.mjs`. El baseline valida alineación de anotaciones de correferencia, entidades, eventos y atribución de diálogo; no mide aún precisión predictiva ni cobertura multilingüe. Los datos externos se usan solo en los alcances que autoriza su licencia. El desarrollo de áreas 1, 2 y 3 es simultáneo.

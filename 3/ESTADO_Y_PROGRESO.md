@@ -331,3 +331,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Documentación: `docs/AUDITORIA_CAUSALIDAD_NARRATIVA.md`.
 - Commits: implementación `8e2505ae`, limpieza `45257d25`, pruebas `398f0b97`, documentación `503bffd2`. Validación CI pendiente.
 - La causalidad sigue dependiendo de anotaciones explícitas y evidencia; correlación no se convierte en causa ni se infiere causalidad del texto automáticamente.
+
+
+## 2026-12-05 — integridad de trazas interdocumentales de acontecimientos
+
+- La integración de trazas ahora rechaza autorrelaciones temporales y causales y listas de entidades coocurrentes con IDs repetidos, evitando producir salidas estructuralmente inválidas o corregir silenciosamente la entrada.
+- Se añadieron tres regresiones sintéticas y se documentó el contrato en `docs/TRAZABILIDAD_REFERENCIAS_EN_EVENTOS_0.1.0_2026-12-02.md`.
+- Commits: implementación `1f04ce40`, pruebas `8257baff`, documentación registrada en este commit.
+- CI pendiente; la validación del commit de trabajo más reciente debe confirmar type-check, build y suite.

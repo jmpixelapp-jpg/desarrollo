@@ -12,3 +12,8 @@ El auditor de progresión de conocimiento acepta cadenas de fuentes declaradas c
 - No se leen ni procesan corpus externos.
 
 La CI del commit resultante debe confirmar type-check, build y suite antes de considerar validado el incremento.
+
+
+## Optimización del cotejo de cronología de fuentes
+
+El auditor prepara una sola vez el resumen de primera adquisición por grupo (personaje, elemento de conocimiento y línea temporal). El cotejo posterior de cada receptor consulta ese resumen en un mapa, evitando filtrar y recorrer repetidamente el historial del emisor. El recorrido de esta fase pasa de trabajo potencialmente cuadrático por grupo de fuente a trabajo lineal respecto de los eventos indexados, más las consultas de receptores. Se conserva el comportamiento: si el emisor tiene una adquisición anterior o empatada, no se marca; si su primera adquisición es posterior, se marca, incluso cuando hay varias adquisiciones empatadas en ese orden futuro. Una regresión específica protege este último caso.

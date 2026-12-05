@@ -27,6 +27,12 @@ import {
   type LanguageSemanticRelationsResult
 } from "./language-semantic-relations.js";
 import {
+  analyzeLanguagePragmatics,
+  MAX_LANGUAGE_PRAGMATICS_ENTRIES,
+  type LanguagePragmaticPatternEntry,
+  type LanguagePragmaticsResult
+} from "./language-pragmatics.js";
+import {
   createCharacterNgramProfileJsonScorer,
   type CharacterNgramProfileEvidenceOutcome,
   type CharacterNgramProfileScorerSession
@@ -130,7 +136,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-upos-and-selected-explicit-ud-feats-diagnostics";
   readonly contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention";
   readonly semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence";
-  readonly idiomaticAndPragmaticInterpretation: "not-implemented";
+  readonly idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-context-evidence-and-abstention";
   readonly transliteration: "not-implemented";
   readonly visualBidiReordering: "not-implemented";
   readonly languageSpecificWordRules: "not-implemented";
@@ -209,6 +215,15 @@ export interface LanguageDocumentRuntimeBlockSemanticRelationProfile {
   readonly analysis: LanguageSemanticRelationsResult;
 }
 
+export interface LanguageDocumentRuntimeBlockPragmaticsProfile {
+  readonly nodeId: string;
+  readonly kind: string;
+  readonly sentenceIndex: number;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly analysis: LanguagePragmaticsResult;
+}
+
 export interface LanguageDocumentRuntimeBlockLanguageDeclaration {
   readonly blockIndex: number;
   readonly nodeId: string;
@@ -262,6 +277,7 @@ export interface LanguageDocumentRuntimeComplete {
   readonly grammaticalRelationProfiles: readonly LanguageDocumentRuntimeBlockGrammaticalRelationProfile[];
   readonly semanticContextProfiles: readonly LanguageDocumentRuntimeBlockSemanticContextProfile[];
   readonly semanticRelationProfiles: readonly LanguageDocumentRuntimeBlockSemanticRelationProfile[];
+  readonly pragmaticsProfiles: readonly LanguageDocumentRuntimeBlockPragmaticsProfile[];
   readonly segmentation: {
     readonly grapheme: CanonicalDocumentLanguageSegmentationResult;
     readonly word: CanonicalDocumentLanguageSegmentationResult;
@@ -282,7 +298,7 @@ export interface LanguageDocumentRuntimeFailure {
   readonly error: {
     readonly code: string;
     readonly message: string;
-    readonly stage: "input" | "language" | "reader" | "structure" | "canonical-model" | "script-profile" | "segmentation" | "morphology" | "syntax" | "morphosyntax" | "semantic-context" | "semantic-relations" | "internal";
+    readonly stage: "input" | "language" | "reader" | "structure" | "canonical-model" | "script-profile" | "segmentation" | "morphology" | "syntax" | "morphosyntax" | "semantic-context" | "semantic-relations" | "pragmatics" | "internal";
     readonly granularity?: LanguageDocumentRuntimeGranularity;
   };
 }
@@ -302,6 +318,7 @@ interface ParsedRuntimeInput {
   readonly approvedSyntaxEntries?: readonly LanguageSyntaxEntry[];
   readonly approvedSemanticContextEntries?: readonly LanguageSemanticContextEntry[];
   readonly approvedSemanticRelationEntries?: readonly LanguageSemanticRelationEntry[];
+  readonly approvedPragmaticsEntries?: readonly LanguagePragmaticPatternEntry[];
   readonly characterNgramProfileScorer?: CharacterNgramProfileScorerSession;
   readonly limits: {
     readonly maxBytes: number;
@@ -391,7 +408,7 @@ function failure(
 
 function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntimeFailure {
   if (!isRecord(value) || !onlyKeys(value, [
-    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "blockLanguageOverrides", "limits", "approvedLexiconEntries", "approvedMorphologyEntries", "approvedSyntaxEntries", "approvedSemanticContextEntries", "approvedSemanticRelationEntries", "characterNgramProfileJson", "characterNgramProfileSha256"
+    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "blockLanguageOverrides", "limits", "approvedLexiconEntries", "approvedMorphologyEntries", "approvedSyntaxEntries", "approvedSemanticContextEntries", "approvedSemanticRelationEntries", "approvedPragmaticsEntries", "characterNgramProfileJson", "characterNgramProfileSha256"
   ])) {
     return failure("rejected", "invalid-input", "La solicitud contiene campos no admitidos o no es un objeto.", "input");
   }
@@ -451,6 +468,12 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
        value.approvedSemanticRelationEntries.length > MAX_LANGUAGE_SEMANTIC_RELATIONS_ENTRIES)) {
     return failure("rejected", "invalid-approved-semantic-relations",
       "El recurso de marcos semánticos debe ser una lista no vacía dentro del máximo de entradas.", "input", languageTag);
+  }
+  if (value.approvedPragmaticsEntries !== undefined &&
+      (!Array.isArray(value.approvedPragmaticsEntries) || value.approvedPragmaticsEntries.length === 0 ||
+       value.approvedPragmaticsEntries.length > MAX_LANGUAGE_PRAGMATICS_ENTRIES)) {
+    return failure("rejected", "invalid-approved-pragmatics",
+      "El recurso de idiomatismos y pragmática debe ser una lista no vacía dentro del máximo de entradas.", "input", languageTag);
   }
   const supportedEncodings = new Set(["utf-8", "utf-16le", "utf-16be", "utf-32le", "utf-32be", "windows-1252"]);
   if (value.encoding !== undefined && (typeof value.encoding !== "string" || !supportedEncodings.has(value.encoding))) {
@@ -523,6 +546,8 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
       { approvedSemanticContextEntries: value.approvedSemanticContextEntries as readonly LanguageSemanticContextEntry[] }),
     ...(value.approvedSemanticRelationEntries === undefined ? {} :
       { approvedSemanticRelationEntries: value.approvedSemanticRelationEntries as readonly LanguageSemanticRelationEntry[] }),
+    ...(value.approvedPragmaticsEntries === undefined ? {} :
+      { approvedPragmaticsEntries: value.approvedPragmaticsEntries as readonly LanguagePragmaticPatternEntry[] }),
     ...(characterNgramProfileScorer === undefined ? {} : { characterNgramProfileScorer }),
     limits: {
       maxBytes: maxBytes as number,
@@ -848,6 +873,20 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
           entryLocale.baseLanguage !== rawEntry.languageTag || !declaredBlockResolutions.has(entryLocale.canonicalTag)) {
         return failure("rejected", "approved-syntax-language-mismatch",
           "Cada entrada sintáctica debe corresponder a un tag exacto declarado en el documento.", "input", languageResolution.canonicalTag);
+      }
+    }
+  }
+  if (parsed.approvedPragmaticsEntries !== undefined) {
+    for (const rawEntry of parsed.approvedPragmaticsEntries as readonly unknown[]) {
+      if (!isRecord(rawEntry) || typeof rawEntry.variantTag !== "string" || typeof rawEntry.languageTag !== "string") {
+        return failure("rejected", "invalid-approved-pragmatics-entry",
+          "Cada patrón pragmático requiere idioma y variante explícitos.", "input", languageResolution.canonicalTag);
+      }
+      const entryLocale = resolveLanguageTag(rawEntry.variantTag);
+      if (entryLocale.status !== "catalogued" || entryLocale.canonicalTag !== rawEntry.variantTag ||
+          entryLocale.baseLanguage !== rawEntry.languageTag || !declaredBlockResolutions.has(entryLocale.canonicalTag)) {
+        return failure("rejected", "approved-pragmatics-language-mismatch",
+          "Cada patrón pragmático debe corresponder a un tag exacto declarado en el documento.", "input", languageResolution.canonicalTag);
       }
     }
   }
@@ -1179,6 +1218,34 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     }
   }
 
+  const pragmaticsProfiles: LanguageDocumentRuntimeBlockPragmaticsProfile[] = [];
+  if (parsed.approvedPragmaticsEntries !== undefined) {
+    for (const { node, resolution: blockLanguageResolution } of blockDeclarations) {
+      const sentenceBlock = sentence.blocks.find(block => block.nodeId === node.id);
+      const sentenceSegments = sentenceBlock === undefined ? [] : sentence.segments
+        .slice(sentenceBlock.segmentStartIndex, sentenceBlock.segmentStartIndex + sentenceBlock.segmentCount)
+        .filter(segment => segment.kind === "sentence");
+      for (const segment of sentenceSegments) {
+        const analysis = analyzeLanguagePragmatics({
+          languageTag: blockLanguageResolution.canonicalTag,
+          startUtf16: segment.startUtf16,
+          text: segment.text,
+          entries: parsed.approvedPragmaticsEntries
+        });
+        if (analysis.status === "rejected") {
+          return failure("rejected", "runtime-pragmatics-" + analysis.error.code,
+            analysis.error.message, "pragmatics", blockLanguageResolution.canonicalTag);
+        }
+        if (analysis.status === "unavailable") warnings.add("pragmatics-resource-unavailable:" + node.id);
+        else if (analysis.status === "partial") warnings.add("pragmatics-analysis-partial:" + node.id + ":" + segment.index);
+        pragmaticsProfiles.push(Object.freeze({
+          nodeId: node.id, kind: node.kind, sentenceIndex: segment.index,
+          startUtf16: segment.startUtf16, endUtf16: segment.endUtf16, analysis
+        }));
+      }
+    }
+  }
+
   const grammaticalRelationProfiles: LanguageDocumentRuntimeBlockGrammaticalRelationProfile[] = [];
   for (const syntaxProfile of syntaxProfiles) {
     if (syntaxProfile.analysis.status !== "complete" && syntaxProfile.analysis.status !== "partial") continue;
@@ -1221,7 +1288,8 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     syntaxProfiles.some(item => item.analysis.status !== "complete") ||
     grammaticalRelationProfiles.some(item => item.analysis.status !== "complete") ||
     semanticContextProfiles.some(item => item.analysis.status !== "complete") ||
-    semanticRelationProfiles.some(item => item.analysis.status !== "complete");
+    semanticRelationProfiles.some(item => item.analysis.status !== "complete") ||
+    pragmaticsProfiles.some(item => item.analysis.status !== "complete");
   return Object.freeze({
     schemaVersion: LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
     engineVersion: LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
@@ -1275,6 +1343,7 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     grammaticalRelationProfiles: Object.freeze(grammaticalRelationProfiles),
     semanticContextProfiles: Object.freeze(semanticContextProfiles),
     semanticRelationProfiles: Object.freeze(semanticRelationProfiles),
+    pragmaticsProfiles: Object.freeze(pragmaticsProfiles),
     segmentation: Object.freeze({
       grapheme: grapheme as CanonicalDocumentLanguageSegmentationResult,
       word: word as CanonicalDocumentLanguageSegmentationResult,

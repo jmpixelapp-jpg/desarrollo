@@ -2700,3 +2700,20 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - **Regresiones/política #47465467225:** 151/151 y 16/16 PASS. **Reference-only #47465467218:** suite 2.149/2.149 y política 16/16 PASS.
 - **Integración global #47465467257:** SUCCESS; Área 1 2.149/2.149, Área 2 1.292/1.292, Área 3 2.718/2.718 y pruebas cruzadas 31/31; cero fallos.
 - No se descargó, procesó ni entrenó corpus externo. La política reference-only permanece vigente. La aceptación lingüística independiente continúa pendiente: 0/30 bases y 0/97 variantes gold certificadas por hablantes competentes.
+
+
+### 2026-12-05 — RUNTIME-30: desbloqueo del contrato semántico transversal
+
+- Se alineó `ParsedRuntimeInput` con el campo público `approvedSemanticRelationEntries`, que ya era aceptado por el parser de entrada y consumido por la integración de relaciones semánticas.
+- La capacidad pública `semanticRelations` ahora declara el estado implementado real: mapeo opcional de marcos revisados a dependencias explícitas con evidencia conservadora; no se anuncia análisis semántico abierto.
+- Se corrigió una colisión de nombre local en el cruce morfología↔relaciones semánticas y se usa el estado de evidencia morfológica reconciliada en el argumento.
+- Se estrecharon los offsets de oración validados como enteros antes de restarlos, eliminando el error `unknown` sin relajar la validación de rangos.
+- Commits: `98a1dc1`, `1a2dfff`, `b032e1c` en la rama de integración DATA-30.
+- El type-check/build y la suite aún deben ejecutarse por CI sobre el nuevo HEAD; no se declara que estén aprobados.
+
+
+### RUNTIME-30 — checkpoint serializado demasiado próximo
+
+- El validador rechaza checkpoints intermedios con separación menor que `checkpointIntervalBytes`; el último checkpoint puede quedar más cerca del anterior cuando representa el final real de un documento corto.
+- Se añadió una regresión explícita para un checkpoint intermedio insertado a byte 100 dentro de un mapa cuyo intervalo es 256 bytes, además del caso previo de separación excesiva.
+- Commits: `a1335bd`/`425ac80` en la rama COMPRENSIÓN-30 y `d0ddc8f` en la rama de integración DATA-30 (la regla y la regresión quedan replicadas para validar juntas las áreas).

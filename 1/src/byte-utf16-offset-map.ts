@@ -122,6 +122,7 @@ function validMap(map:unknown,bytes:Uint8Array):map is ByteUtf16OffsetMap {
     if(!safe(p.byteOffset)||!safe(p.utf16Offset)||p.byteOffset<bom||p.byteOffset>bytes.length||
       p.utf16Offset<0||p.utf16Offset>m.textLengthUtf16)return false;
     if(prevByte>=0&&(p.byteOffset<=prevByte||p.utf16Offset<=prevUtf16||
+      (p.byteOffset!==bytes.length&&p.byteOffset-prevByte<m.checkpointIntervalBytes)||
       p.byteOffset-prevByte>m.checkpointIntervalBytes+4))return false;
     prevByte=p.byteOffset;prevUtf16=p.utf16Offset;
   }

@@ -1,3 +1,53 @@
+## 2026-12-04 — DATA-188: diagnósticos estables para recepción incompleta
+
+- Se añadieron los campos `diagnosticCode` y `recommendedAction` a cada slot del informe de auditoría.
+- Los códigos separan slot normal, recurso sin payload, declaración sin archivo JSONL, JSONL sin metadatos, metadatos corruptos y fallo general de validación.
+- Los casos bloqueados recomiendan preservar archivos y revisión manual; no hay acciones destructivas ni reparación automática.
+- Pruebas ampliadas en `tests/original-source-intake-workspace.test.mjs`, incluido un manifiesto JSON corrupto y payload vacío.
+- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_188_INTAKE_RECOVERY_DIAGNOSTIC_CODES.md`.
+
+## 2026-12-04 — DATA-187: evitar truncado de JSONL por recepciones concurrentes
+
+- Se detectó una carrera en `persistOriginalSourceCorpusToIntake`: procesos competidores abrían el mismo `documents.jsonl` vacío antes de reservar `resource.json`; el perdedor podía ejecutar `truncate(0)` sobre el archivo del ganador durante rollback.
+- La reserva exclusiva de `resource.json` ahora ocurre antes de abrir `documents.jsonl`. El proceso perdedor no adquiere un descriptor del documento.
+- El rollback solo trunca cuando `documentWriteStarted` confirma que el proceso propietario empezó su escritura.
+- Prueba añadida con 12 intentos concurrentes sobre un slot temporal: 1 éxito, 11 rechazos, JSONL intacto byte por byte, resourceId/SHA-256 correctos y auditoría coherente.
+- La prueba usa bytes y clave sintéticos de QA, no corpus humano real ni workspace persistente.
+- Área 2→3 [#47468297619](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47468297619), HEAD `e706a50c3764de942ef186da4046f1a4e416fae4`: **SUCCESS**. Build A2/A3 y auditorías success; suite A2 1.296/1.296 (test concurrente 556, success en 937,9 ms); suite A3 2.718/2.718; integración 2→3 16/16.
+- DATA-101/110, exportación de cola y corpus externo permanecieron skipped por la política vigente. El workflow transversal #47468297671 falló antes de A2 por errores TypeScript de Área 1 (document-runtime y semantic-relations), ajenos al cambio DATA-187.
+- Ficha: `docs/DATA_187_CONCURRENT_SOURCE_INTAKE_RESERVATION.md`.
+
+## 2026-12-04 — DATA-186: unificar el workspace predeterminado de todo el intake
+
+- La revisión posterior a DATA-185 detectó constantes duplicadas adicionales en el preparador y en el importador JSONL.
+- Nuevo módulo `scripts/source-intake-workspace-path.mjs` con la única constante `DEFAULT_SOURCE_INTAKE_WORKSPACE`.
+- Preparador, auditor, ingesta JSONL y cobertura conservan sus exports existentes, pero delegan al módulo común.
+- Nueva prueba automatizada para las cuatro rutas y la opción explícita `--workspace` de ingesta.
+- No cambia ningún archivo de corpus, workspace privado, firma, hash, estado de revisión, gate ni permiso externo.
+- CI [#47467894870](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47467894870) sobre el commit de código `b849340` terminó **SUCCESS**: build A2/A3, intake y auditorías success; suite A2 1.295/1.295; suite A3 2.718/2.718; integración A2→A3 16/16. Las dos regresiones DATA-186 (tests 1023–1024) pasaron. Solo adquisición externa/minería/export de cola quedó skipped por política vigente.
+- El workflow del HEAD documental más reciente continúa en curso; la integración transversal sigue bloqueada por errores TypeScript de Área 1 ajenos a DATA-30. Ficha: `docs/DATA_186_SHARED_SOURCE_INTAKE_WORKSPACE_PATH.md`.
+
+## 2026-12-04 — DATA-185: validación Área 2→3 aprobada
+
+- Workflow [#47467362562](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47467362562), HEAD `1e3ffb9ce71bb8630678debde59d3a08c91e4378`: **SUCCESS**.
+- Build de Área 2 y Área 3 aprobados; preparación del intake 30 idiomas/97 tags/194 slots y auditoría de integridad aprobadas.
+- Auditoría de calidad de escritos asistidos por IA aprobada.
+- Suite completa de Área 2 aprobada, incluida la nueva prueba DATA-185 que verifica que el reporte comparte exactamente el workspace v2 del auditor.
+- Suite completa de Área 3 e integración real 2→3 aprobadas.
+- Los pasos de adquisición externa y cola de exportación permanecieron skipped por política; no se adquirió material externo en este workflow.
+- Workflow transversal [#47467362564](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47467362564) falló antes de compilar Área 2 por errores TypeScript en `1/src/language-document-runtime.ts` y `1/src/language-semantic-relations.ts`; fallo ajeno a DATA-30.
+- PR #350 continúa abierta, sin fusionar y pendiente de los checks transversales. Ficha técnica: `docs/DATA_185_COVERAGE_REPORT_DEFAULT_WORKSPACE_V2.md`.
+
+## 2026-12-04 — DATA-185: corregir workspace predeterminado del informe de cobertura
+
+- Se detectó una deriva real entre `report-original-source-coverage.mjs` (workspace heredado v1) y el auditor/preparador/cola actuales (workspace v2).
+- El auditor exporta ahora la constante canónica; DATA-51 la importa en vez de mantener una segunda ruta. La ruta explícita `--workspace` continúa disponible.
+- Se añadió una prueba de regresión que compara los defaults del auditor y del informe, verifica el directorio v2 y comprueba el valor usado por los argumentos del CLI.
+- Cambios en `2/scripts/audit-original-source-intake.mjs`, `2/scripts/report-original-source-coverage.mjs` y `2/tests/report-original-source-coverage.test.mjs`.
+- PR #350: https://github.com/jmpixelapp-jpg/desarrollo/pull/350. CI todavía pendiente al registrar esta entrada; no se declara validación aprobada.
+- No se modificaron workspaces privados, corpus, manuscritos, hashes ni puertas DATA-30. Los workspaces v1 existentes se preservan.
+- Ficha: `2/docs/DATA_185_COVERAGE_REPORT_DEFAULT_WORKSPACE_V2.md`.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

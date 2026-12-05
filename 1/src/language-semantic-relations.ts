@@ -682,7 +682,7 @@ export function analyzeLanguageSemanticRelations(input: unknown): LanguageSemant
       !Number.isSafeInteger(input.sentence.endUtf16) ||
       (input.sentence.startUtf16 as number) < 0 ||
       (input.sentence.endUtf16 as number) < (input.sentence.startUtf16 as number) ||
-      input.sentence.endUtf16 - input.sentence.startUtf16 !== input.sentence.text.length ||
+      (input.sentence.endUtf16 as number) - (input.sentence.startUtf16 as number) !== input.sentence.text.length ||
       !Array.isArray(input.sentence.candidates) ||
       !Array.isArray(input.entries) || input.entries.length === 0 ||
       input.entries.length > MAX_LANGUAGE_SEMANTIC_RELATIONS_ENTRIES ||

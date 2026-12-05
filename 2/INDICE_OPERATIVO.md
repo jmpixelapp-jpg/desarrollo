@@ -1,3 +1,34 @@
+## DATA-188 — diagnósticos estables de recepciones incompletas (4 de diciembre de 2026)
+
+- El auditor añade `diagnosticCode` y `recommendedAction` por slot.
+- Distingue declaración sin payload, payload sin metadatos, JSON de recurso corrupto y fallos de validación generales.
+- Las recepciones bloqueadas recomiendan `manual-review-preserve-files`; no se borra ni repara nada automáticamente.
+- Pruebas ampliadas para payload vacío/ausente, metadatos corruptos, manifiesto ausente, slot vacío y hash incorrecto. CI del nuevo HEAD pendiente.
+- Ficha: [DATA-188](docs/DATA_188_INTAKE_RECOVERY_DIAGNOSTIC_CODES.md).
+
+## DATA-187 — proteger la recepción contra escrituras simultáneas (4 de diciembre de 2026)
+
+- El importador JSONL reserva `resource.json` con creación exclusiva antes de abrir `documents.jsonl`.
+- El rollback solo trunca si el proceso propietario inició su escritura; un competidor rechazado no puede truncar el archivo ganador.
+- Prueba con 12 intentos simultáneos: un ganador, 11 rechazos, bytes y SHA-256 íntegros y auditoría posterior consistente.
+- Los tests usan datos/clave sintéticos temporales. CI del nuevo HEAD pendiente.
+- Ficha: [DATA-187](docs/DATA_187_CONCURRENT_SOURCE_INTAKE_RESERVATION.md).
+
+## DATA-186 — fuente única de ruta del workspace de adquisición (4 de diciembre de 2026)
+
+- Centralizado `DEFAULT_SOURCE_INTAKE_WORKSPACE` en `scripts/source-intake-workspace-path.mjs`.
+- Preparador, auditor, importador JSONL y reporte de cobertura importan ahora la misma constante.
+- Regresión que cubre los cuatro defaults y el override explícito del importador. CI sobre el commit de código `b849340`: Área 2 1.295/1.295, Área 3 2.718/2.718 e integración 2→3 16/16, todas aprobadas.
+- Ficha: [DATA-186](docs/DATA_186_SHARED_SOURCE_INTAKE_WORKSPACE_PATH.md).
+
+## DATA-185 — alinear reporte de cobertura con intake privado v2 (4 de diciembre de 2026)
+
+- DATA-51 ahora comparte el `DEFAULT_WORKSPACE` exportado por el auditor de intake v2.
+- Se añadió regresión para impedir que el CLI use de nuevo `2/.private-source-intake` heredado.
+- Área 2→3 #47467362562 SUCCESS: build y suites completas de Áreas 2/3, intake y auditorías aprobadas en HEAD `1e3ffb9ce71bb8630678debde59d3a08c91e4378`.
+- Transversal #47467362564 falló antes de Área 2 por errores TypeScript de Área 1; adquisición externa permaneció skipped.
+- Ficha: [DATA-185](docs/DATA_185_COVERAGE_REPORT_DEFAULT_WORKSPACE_V2.md).
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

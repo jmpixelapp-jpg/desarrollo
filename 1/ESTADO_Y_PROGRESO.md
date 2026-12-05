@@ -1,3 +1,10 @@
+## 2026-12-05 — separación de entrenamiento y holdout por idioma
+
+- El pipeline usa el 75% inicial de cada muestra autorizada para entrenamiento y reserva el 25% final sin solapamiento.
+- Los holdouts se puntúan con los 30 perfiles después de entrenar y generan métricas top-1/top-3 por idioma, sin exponer texto fuente.
+- La evaluación se marca como interna a la misma obra, no gold, no independiente y sin valor de aceptación lingüística.
+- El perfil se valida dentro del runtime de los 30 tags. La ejecución real completa sigue pendiente de CI.
+
 ## 2026-12-05 — nuevo pipeline de entrenamiento estadístico con 30 fuentes autorizadas
 
 - Estado de código: **implementado en main; CI real pendiente**. El ejecutor scripts/train-approved-literature-runtime30.mjs consume únicamente las 30 fuentes registradas, fragmenta cada muestra de 4.000 puntos de código por idioma y acumula n-gramas Unicode 1–3 mediante hashes SHA-256.

@@ -1222,7 +1222,7 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
       const sentenceSegments = sentenceBlock === undefined ? [] : sentence.segments
         .slice(sentenceBlock.segmentStartIndex, sentenceBlock.segmentStartIndex + sentenceBlock.segmentCount)
         .filter(segment => segment.kind === "sentence");
-      const blockContextText = parsed.document.text.slice(sentenceBlock?.startUtf16 ?? 0, sentenceBlock?.endUtf16 ?? 0);
+      const blockContextText = document.text.slice(sentenceBlock?.startUtf16 ?? 0, sentenceBlock?.endUtf16 ?? 0);
       const blockContextIsBounded = sentenceBlock !== undefined &&
         blockContextText.length <= MAX_LANGUAGE_SEMANTIC_CONTEXT_WINDOW_UNITS;
       for (const segment of sentenceSegments) {
@@ -1284,7 +1284,7 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
       const sentenceSegments = sentenceBlock === undefined ? [] : sentence.segments
         .slice(sentenceBlock.segmentStartIndex, sentenceBlock.segmentStartIndex + sentenceBlock.segmentCount)
         .filter(segment => segment.kind === "sentence");
-      const blockContextText = parsed.document.text.slice(sentenceBlock?.startUtf16 ?? 0, sentenceBlock?.endUtf16 ?? 0);
+      const blockContextText = document.text.slice(sentenceBlock?.startUtf16 ?? 0, sentenceBlock?.endUtf16 ?? 0);
       const blockContextIsBounded = sentenceBlock !== undefined &&
         blockContextText.length <= MAX_LANGUAGE_PRAGMATICS_CONTEXT_WINDOW_UNITS;
       for (const segment of sentenceSegments) {

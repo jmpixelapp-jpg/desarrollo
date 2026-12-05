@@ -2403,3 +2403,9 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Se conserva la regla semántica: solo contiene si el acontecimiento cubre el span completo del turno en el mismo documento y revisión; coincidencias múltiples siguen ambiguas y no se infieren causalidad, comprensión del destinatario ni identidad del hablante.
 - Regresión sintética de 1.200 documentos/acontecimientos/turnos con coincidencia individual; no incorpora corpus externo.
 - Commits: implementación `b7aff87e`, prueba `75e097c4`. Validación CI del HEAD posterior pendiente; no declarar aprobado hasta completar los workflows.
+
+## COMPRENSIÓN-30 — normalización estricta de identidades conversacionales (2026-12-05)
+
+- `character-dialogue-audit.ts` ahora rechaza identificadores con espacios exteriores en utteranceId, speakerId, recipientId, timelineId, informationId y linkedQuestionId. Evita que referencias visualmente equivalentes se traten como IDs diferentes en los enlaces pregunta–respuesta y en el seguimiento de información.
+- Se añadió una regresión que cubre las seis clases de identificador. No se normalizan silenciosamente IDs ni se reescribe evidencia de origen.
+- Commits: `6aa570e9` (implementación), `7dbe6d6d` (regresión). CI del nuevo HEAD pendiente.

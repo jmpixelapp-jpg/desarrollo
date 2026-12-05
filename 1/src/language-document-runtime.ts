@@ -36,8 +36,8 @@ import {
   MAX_CANONICAL_APPROVED_LEXICON_ENTRIES
 } from "./canonical-document-language-segmentation.js";
 
-export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.6.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.24" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.7.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.25" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -111,7 +111,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly automaticLanguageDetection: "not-implemented";
   readonly morphology: "optional-reviewed-exact-inflected-form-lookup";
   readonly syntax: "optional-reviewed-exact-sentence-dependency-template-lookup";
-  readonly grammaticalRelations: "exact-reviewed-dependency-and-clause-evidence-with-upos-and-selected-explicit-ud-feats-diagnostics";
+  readonly grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-upos-and-selected-explicit-ud-feats-diagnostics";
   readonly transliteration: "not-implemented";
   readonly visualBidiReordering: "not-implemented";
   readonly languageSpecificWordRules: "not-implemented";
@@ -287,7 +287,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   automaticLanguageDetection: "not-implemented",
   morphology: "optional-reviewed-exact-inflected-form-lookup",
   syntax: "optional-reviewed-exact-sentence-dependency-template-lookup",
-  grammaticalRelations: "exact-reviewed-dependency-and-clause-evidence-with-upos-and-selected-explicit-ud-feats-diagnostics",
+  grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-upos-and-selected-explicit-ud-feats-diagnostics",
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",
   languageSpecificWordRules: "not-implemented",

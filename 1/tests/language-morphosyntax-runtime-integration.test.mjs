@@ -451,6 +451,8 @@ test("processLanguageDocument preserves reviewed clause relation and connector e
   assert.deepEqual(clauseEvidence.clauses.map(clause => clause.role), ["main", "subordinate"]);
   assert.equal(clauseEvidence.connector.text, "when");
   assert.equal(clauseEvidence.connector.startUtf16, 12);
+  assert.equal(clauseEvidence.connectorAlignmentStatus, "within-clause");
+  assert.deepEqual(clauseEvidence.connectorClauseIndexes, [1]);
   assert.equal(clauseEvidence.provenance.sourceReference, "project-authored-test:runtime-syntax-clause-en");
   assert.deepEqual(clauseEvidence.dependencyAlignment.map(item => item.status), [
     "within-same-clause", "root-attachment", "within-same-clause",

@@ -417,6 +417,8 @@ test("explicit clause relation, connector and source provenance survive morphosy
   assert.deepEqual(candidate.clauseEvidence.dependencyAlignment[4].dependentClauseIndexes, [1]);
   assert.deepEqual(candidate.clauseEvidence.dependencyAlignment[4].headClauseIndexes, [0]);
   assert.equal(candidate.clauseEvidence.dependencyAlignment[4].dependency.relation, "advcl");
+  assert.equal(candidate.clauseEvidence.connectorAlignmentStatus, "within-clause");
+  assert.deepEqual(candidate.clauseEvidence.connectorClauseIndexes, [1]);
 });
 
 test("clause relation spans that do not match exact source offsets are rejected", () => {
@@ -523,5 +525,100 @@ test("dependency arcs that only partially overlap an annotated clause are never 
   assert.deepEqual(profile.clauseEvidence.dependencyAlignment.map(item => item.status),
     ["partial-token-overlap", "partial-token-overlap"]);
   assert.ok(result.warnings.includes("some-dependency-tokens-partially-overlap-clause-boundaries"));
+});
+
+test("connector is assigned to its exact subordinate clause span", () => {
+  const text = "Mara leaves when tides fall";
+  const sentence = {
+    index: 0, startUtf16: 0, endUtf16: text.length, text, status: "analyzed",
+    candidates: [{
+      entryId: "syntax-connector-clause-location",
+      annotationKind: "hybrid",
+      tokens: [
+        { id: 1, startUtf16: 0, endUtf16: 4, text: "Mara", lemma: "Mara", upos: "PROPN" },
+        { id: 2, startUtf16: 5, endUtf16: 11, text: "leaves", lemma: "leave", upos: "VERB" },
+        { id: 3, startUtf16: 12, endUtf16: 16, text: "when", lemma: "when", upos: "SCONJ" },
+        { id: 4, startUtf16: 17, endUtf16: 22, text: "tides", lemma: "tide", upos: "NOUN" },
+        { id: 5, startUtf16: 23, endUtf16: 27, text: "fall", lemma: "fall", upos: "VERB" }
+      ],
+      dependencies: [
+        { dependentId: 1, headId: 2, relation: "nsubj" },
+        { dependentId: 2, headId: 0, relation: "root" },
+        { dependentId: 3, headId: 5, relation: "mark" },
+        { dependentId: 4, headId: 5, relation: "nsubj" },
+        { dependentId: 5, headId: 2, relation: "advcl" }
+      ],
+      clauses: [
+        { text: "Mara leaves", role: "main", startUtf16: 0, endUtf16: 11 },
+        { text: "when tides fall", role: "subordinate", startUtf16: 12, endUtf16: 27 }
+      ],
+      connector: { text: "when", role: "subordinating-conjunction", startUtf16: 12, endUtf16: 16 },
+      relation: "temporal",
+      provenance: {
+        sourceReference: "project-original:connector-clause-location",
+        reviewEvidenceReference: "review:connector-clause-location",
+        reviewerReferences: ["reviewer-a", "reviewer-b"],
+        reviewedAt: "2026-12-05T00:00:00.000Z",
+        resourceSha256: "f".repeat(64)
+      }
+    }]
+  };
+  const result = reconcileLanguageMorphosyntax({ languageTag: "en", sentence });
+  const evidence = result.candidates[0].clauseEvidence;
+  assert.equal(evidence.connectorAlignmentStatus, "within-clause");
+  assert.deepEqual(evidence.connectorClauseIndexes, [1]);
+});
+
+test("connector that partially overlaps a clause is reported and forces partial status", () => {
+  const text = "Mara leaves when tides fall";
+  const sentence = {
+    index: 0, startUtf16: 0, endUtf16: text.length, text, status: "analyzed",
+    candidates: [{
+      entryId: "syntax-partial-connector-span",
+      annotationKind: "hybrid",
+      tokens: [
+        { id: 1, startUtf16: 0, endUtf16: 4, text: "Mara", lemma: "Mara", upos: "PROPN" },
+        { id: 2, startUtf16: 5, endUtf16: 11, text: "leaves", lemma: "leave", upos: "VERB" },
+        { id: 3, startUtf16: 12, endUtf16: 16, text: "when", lemma: "when", upos: "SCONJ" },
+        { id: 4, startUtf16: 17, endUtf16: 22, text: "tides", lemma: "tide", upos: "NOUN" },
+        { id: 5, startUtf16: 23, endUtf16: 27, text: "fall", lemma: "fall", upos: "VERB" }
+      ],
+      dependencies: [
+        { dependentId: 1, headId: 2, relation: "nsubj" },
+        { dependentId: 2, headId: 0, relation: "root" },
+        { dependentId: 3, headId: 5, relation: "mark" },
+        { dependentId: 4, headId: 5, relation: "nsubj" },
+        { dependentId: 5, headId: 2, relation: "advcl" }
+      ],
+      clauses: [
+        { text: "Mara leaves", role: "main", startUtf16: 0, endUtf16: 11 },
+        { text: "hen tides fall", role: "subordinate", startUtf16: 13, endUtf16: 27 }
+      ],
+      connector: { text: "when", role: "subordinating-conjunction", startUtf16: 12, endUtf16: 16 },
+      relation: "temporal",
+      provenance: {
+        sourceReference: "project-original:partial-connector",
+        reviewEvidenceReference: "review:partial-connector",
+        reviewerReferences: ["reviewer-a", "reviewer-b"],
+        reviewedAt: "2026-12-05T00:00:00.000Z",
+        resourceSha256: "a".repeat(64)
+      }
+    }]
+  };
+  const morphology = morphologyResult({
+    tokens: [
+      { startUtf16: 0, endUtf16: 4, surfaceForm: "Mara", upos: ["PROPN"], features: {} },
+      { startUtf16: 5, endUtf16: 11, surfaceForm: "leaves", upos: ["VERB"], features: {} },
+      { startUtf16: 12, endUtf16: 16, surfaceForm: "when", upos: ["SCONJ"], features: {} },
+      { startUtf16: 17, endUtf16: 22, surfaceForm: "tides", upos: ["NOUN"], features: {} },
+      { startUtf16: 23, endUtf16: 27, surfaceForm: "fall", upos: ["VERB"], features: {} }
+    ]
+  });
+  const result = reconcileLanguageMorphosyntax({ languageTag: "en", sentence, morphology });
+  const evidence = result.candidates[0].clauseEvidence;
+  assert.equal(evidence.connectorAlignmentStatus, "partial-clause-overlap");
+  assert.deepEqual(evidence.connectorClauseIndexes, [1]);
+  assert.equal(result.candidates[0].status, "partial");
+  assert.ok(result.warnings.includes("some-clause-connectors-partially-overlap-clause-boundaries"));
 });
 

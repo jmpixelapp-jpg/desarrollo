@@ -1,3 +1,5 @@
+> **REGLA OPERATIVA TRANSVERSAL VIGENTE — 2026-12-04:** DATA-30 trabaja simultáneamente con RUNTIME-30 y COMPRENSIÓN-30. No esperar al cierre de Área 1 ni ordenar a Área 3 que espere al cierre de DATA-30. Los gates miden aceptación y evidencia, no autorizan el inicio de otras áreas. Las entradas upstream faltantes limitan solo integraciones concretas; continuar tareas independientes. Esta regla prevalece sobre cualquier mandato secuencial histórico que permanezca en esta bitácora.
+
 # DIRECTIVA OPERATIVA VIGENTE DATA-30 — originales propios y materiales externos licenciados
 
 **Política vigente desde el 4 de diciembre de 2026:** prevalecen `../PROJECT_PERMISSIONS.md`, `../AGENTS.md` y [DATA-159 — autorización de materiales lingüísticos externos licenciados](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md). Los bloques de política histórica que permanezcan en registros anteriores no restringen esta autorización vigente.
@@ -20,7 +22,7 @@ Solo los escritos realmente creados por autores del proyecto, con autoría, dere
 
 DATA-163 es una excepción separada y limitada a pruebas técnicas privadas de adquisición y observación. Sus textos se mantienen en `2/.private-human-test-corpus/`, ignorados por Git, y no se usan en entrenamiento, producto, runtime, gold, distribución ni intake propio. Sus resultados no aumentan la cobertura DATA-30. No ampliar esta excepción por analogía: cada finalidad externa adicional se rige por PROJECT_PERMISSIONS y DATA-159, con su propio manifiesto y controles.
 
-**Regla de prioridad:** adquirir y preparar datos reales lícitos en paralelo, sin mezclar corpus externos, originales asistidos por IA, originales humanos propios y anotaciones externas. No cerrar G-DATA-30/G-EXTRACT-30 ni desbloquear COMPRENSIÓN-30 sin la evidencia específica exigida por sus puertas.
+**Regla de prioridad:** adquirir y preparar datos reales lícitos en paralelo con el desarrollo de RUNTIME-30 y COMPRENSIÓN-30, sin mezclar corpus externos, originales asistidos por IA, originales humanos propios y anotaciones externas. G-DATA-30/G-EXTRACT-30 son criterios de aceptación de Área 2 y de disponibilidad de entradas reales; no bloquean el desarrollo de COMPRENSIÓN-30.
 
 ## DATA-182 — pin de revisión y licencia para Wikisource (4 de diciembre de 2026)
 
@@ -712,7 +714,7 @@ Estas reglas son obligatorias incluso si una solución parece más rápida modif
 
 ## Meta estratégica obligatoria: 30 idiomas
 
-La meta oficial comprende los 30 idiomas del catálogo de docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. El orden obligatorio es: (1) obtener señales reales del texto fuente en los 30 idiomas, conservando evidencia, variantes, recursos, procedencia y métricas; (2) solo después de superar G-DATA-30 (recursos de Área 1) y G-EXTRACT-30 (extracción de Área 2) interpretar correctamente esos datos en los 30 idiomas. No extrapoles gramática ni recursos entre idiomas. Mantén cada variante y límite explícito. Consulta siempre docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md y no priorices nuevas capacidades de interpretación mientras la puerta siga cerrada.
+La meta oficial comprende los 30 idiomas del catálogo de docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. El trabajo de adquisición y extracción de Área 2 avanza en paralelo con el runtime y la comprensión. Producir señales reales del texto fuente en los 30 idiomas, conservando evidencia, variantes, recursos, procedencia y métricas. No extrapolar gramática ni recursos entre idiomas. Mantener cada variante y límite explícito. Las entradas que dependan de G-DATA-30 o G-EXTRACT-30 se integran cuando estén disponibles; esto no impide desarrollar ni probar los componentes independientes de Área 3.
 
 ## 5. Documentación obligatoria de cada avance
 

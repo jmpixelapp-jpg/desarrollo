@@ -2632,3 +2632,5 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - La prueba comprueba explícitamente que los offsets antes/después de la marca combinante se mantienen exactos y que no se normaliza el texto fuente: byte 2 ↔ UTF-16 2 y byte 4 ↔ UTF-16 3.
 - Esto protege la base de evidencia que consumen las capas de interpretación: las posiciones deben referirse al texto original, no a una versión normalizada.
 - Commit: `094985d513c2ea54f4ae8ccbfaaedaf4cfda6f34`. CI pendiente.
+
+- Ajuste de literal en la prueba: el ejemplo se expresa ahora como secuencia Unicode escapada real `\\u0301` (no como seis caracteres impresos), commit `d9d096433359034eac3433e3adecfc632295e64a`. La validación CI sigue pendiente.

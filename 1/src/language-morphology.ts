@@ -17,7 +17,7 @@ import type { LanguageMorphologyParadigmRule } from "./language-morphology-parad
 import { isVerifiedLanguageMorphologyParadigmRuleCollection } from "./language-morphology-paradigms.js";
 
 export const LANGUAGE_MORPHOLOGY_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.5.0" as const;
+export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.6.0" as const;
 export const MAX_LANGUAGE_MORPHOLOGY_ENTRIES = 250_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TOKENS = 100_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS = 1_048_576;
@@ -219,6 +219,8 @@ interface PreparedEntry {
     readonly appendPrefix: string;
     readonly removeSuffix: string;
     readonly appendSuffix: string;
+    readonly sourceLemma?: string;
+    readonly replaceStem?: string;
   };
 }
 
@@ -235,7 +237,7 @@ interface RawToken {
 
 const LIMITATIONS = Object.freeze([
   "La capa solo analiza formas de superficie presentes en recursos aprobados para el tag BCP 47 exacto; las claves se comparan con Unicode Full Case Folding, sin sustituir el texto original.",
-  "Solo genera formas a partir de paradigmas explícitos, revisados y exactos para la variante; no deduce reglas nuevas ni encadena formas generadas.",
+  "Solo genera formas a partir de paradigmas explícitos, revisados y exactos para la variante; las sustituciones de raíz irregular requieren un lema fuente exacto y no se generalizan a otros lexemas. No deduce reglas nuevas ni encadena formas generadas.",
   "Las formas desconocidas permanecen sin analizar; las homografías conservan análisis alternativos y no se elige uno sin contexto/evidencia.",
   "La calidad depende de la cobertura, licencia, procedencia y doble revisión humana del recurso suministrado.",
   "Las relaciones sintácticas entre palabras, cláusulas y dependencias no se infieren en esta capa."
@@ -456,12 +458,15 @@ function generateReviewedParadigmEntries(
     for (const rule of matchingRules) {
       if (rule.variantTag !== baseEntry.variantTag) continue;
       const lemma = normalizeUnicodeCanonical(baseEntry.lemma, "NFC");
+      // Irregular stem replacement is lexeme-scoped. Never apply a replacement
+      // to another lemma merely because UPOS and source features happen to match.
+      if (rule.sourceLemma !== undefined && lemma !== rule.sourceLemma) continue;
       const removePrefix = rule.removePrefix;
       const appendPrefix = rule.appendPrefix;
       const removeSuffix = rule.removeSuffix;
       if (!lemma.startsWith(removePrefix) || !lemma.endsWith(removeSuffix) ||
           removePrefix.length + removeSuffix.length > lemma.length) continue;
-      const stem = lemma.slice(
+      const stem = rule.replaceStem ?? lemma.slice(
         removePrefix.length,
         lemma.length - removeSuffix.length
       );
@@ -505,7 +510,9 @@ function generateReviewedParadigmEntries(
           removePrefix: rule.removePrefix,
           appendPrefix: rule.appendPrefix,
           removeSuffix: rule.removeSuffix,
-          appendSuffix: rule.appendSuffix
+          appendSuffix: rule.appendSuffix,
+          ...(rule.sourceLemma === undefined ? {} : { sourceLemma: rule.sourceLemma }),
+          ...(rule.replaceStem === undefined ? {} : { replaceStem: rule.replaceStem })
         })
       }));
     }

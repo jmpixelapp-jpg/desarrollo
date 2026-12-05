@@ -336,7 +336,7 @@ test("preserves both omission causes when antecedent mentions and references hit
   assert.equal(result.findings.length, 1);
   assert.equal(result.warnings.length, 2);
   assert.ok(result.warnings.some(item => item.includes("maxAssessments")));
-  assert.ok(result.warnings.some(item => item.includes("maxMentions")));
+  assert.ok(result.warnings.some(item => item.includes("límite")));
   assert.equal(result.omissions.length, 2);
   assert.ok(result.omissions.some(item => item.includes("referencias pronominales")));
   assert.ok(result.omissions.some(item => item.includes("menciones nominales")));

@@ -16,6 +16,7 @@ on:
           - fr-candide-beuchot-1829-pd-cc0
           - pt-memorias-posthumas-1881-pd-cc0
           - it-i-canti-leopardi-1920-pd-cc0
+          - sv-jerusalem-i-lagerlof-1901-cc0
   pull_request:
     branches:
       - main
@@ -39,6 +40,8 @@ on:
       - "2/tests/reference-only-package-entrypoints.test.mjs"
       - "2/package.json"
       - "2/scripts/acquire-human-pd-cc0-test-batch.mjs"
+      - "2/scripts/acquire-litteraturbanken-jerusalem-i-private-corpus.mjs"
+      - "2/data/human-test-corpus/verified-external-source-catalog.json"
       - "2/tests/acquire-human-pd-cc0-test-batch.test.mjs"
       - ".github/workflows/area2-data163-human-pd-cc0.yml"
   push:
@@ -70,6 +73,8 @@ on:
       - "2/src/grapheme-segmentation.ts"
       - "2/package.json"
       - "2/scripts/acquire-human-pd-cc0-test-batch.mjs"
+      - "2/scripts/acquire-litteraturbanken-jerusalem-i-private-corpus.mjs"
+      - "2/data/human-test-corpus/verified-external-source-catalog.json"
       - "2/tests/acquire-human-pd-cc0-test-batch.test.mjs"
       - ".github/workflows/area2-data163-human-pd-cc0.yml"
 

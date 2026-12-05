@@ -90,3 +90,21 @@ test("reuses endpoint event indexes across repeated relation comparisons",()=>{
  assert.equal(report.relationTraces.length,100);
  for(const trace of report.relationTraces) assert.deepEqual(trace.sharedEventIds,["e3"]);
 });
+
+test("expone aristas temporales y causales con dirección y estado upstream",()=>{
+ const linked={...storyline,
+  temporalEdges:[{relationId:"t1",fromEventId:"e1",toEventId:"e3",relation:"before",status:"candidate",referenceEventCandidateIds:["e1"],evidence:{projectId:"p",documentId:"temporal-doc",revision:1,start:0,end:8,excerpt:"antes que"}}],
+  causalEdges:[{linkId:"c1",causeEventId:"e1",effectEventId:"e3",relation:"causes",status:"ambiguous",evidence:{projectId:"p",documentId:"causal-doc",revision:1,start:0,end:7,excerpt:"provocó"}}]
+ };
+ const report=run({storyline:linked});
+ assert.deepEqual(report.temporalTraces.map(x=>[x.fromEventId,x.toEventId,x.status]),[["e1","e3","candidate"]]);
+ assert.deepEqual(report.causalTraces.map(x=>[x.causeEventId,x.effectEventId,x.status]),[["e1","e3","ambiguous"]]);
+ assert.equal(report.counts.temporalTraces,1);
+ assert.equal(report.counts.causalTraces,1);
+});
+test("rechaza aristas temporales o causales con extremos ausentes",()=>{
+ const badTemporal={...storyline,temporalEdges:[{relationId:"t1",fromEventId:"missing",toEventId:"e3",relation:"before",status:"candidate",referenceEventCandidateIds:[],evidence:{projectId:"p",documentId:"d",revision:1,start:0,end:1,excerpt:"x"}}]};
+ assert.throws(()=>run({storyline:badTemporal}),/Relación temporal storyline inválida/u);
+ const badCausal={...storyline,causalEdges:[{linkId:"c1",causeEventId:"e1",effectEventId:"missing",relation:"causes",status:"supported",evidence:{projectId:"p",documentId:"d",revision:1,start:0,end:1,excerpt:"x"}}]};
+ assert.throws(()=>run({storyline:badCausal}),/Relación causal storyline inválida/u);
+});

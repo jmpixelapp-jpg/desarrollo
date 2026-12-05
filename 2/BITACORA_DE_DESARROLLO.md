@@ -3793,3 +3793,7 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Regresión sintética para 30 de febrero, mes 13, hora 24, minuto 60, segundo 60 y desplazamiento `+01:60`; se conserva una fecha bisiesta válida con zona horaria y milisegundos.
 - Commits: `76cbc34a` (implementación), `ecef9411` (pruebas).
 - CI de la nueva revisión pendiente; no se declara aprobada hasta completar build y suite de Área 2 e integración con Área 3.
+
+## DATA-30 — incremento de integridad y rendimiento (2026-12-05)
+
+- 2026-12-05 — El adaptador de asignaciones de participantes ahora rechaza cadenas con espacios exteriores mediante `requireString`; los IDs no canónicos ya no entran al envelope de producción. Se añadieron regresiones para `assignmentId` e `interventionCandidateId` con padding. Commits: `d449931a`, `8cdf7aff`. Validación CI del HEAD final pendiente.

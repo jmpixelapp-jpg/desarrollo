@@ -3744,3 +3744,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - La integración Área 2→3 #47459014560 terminó SUCCESS. Incluyó build independiente de Área 2, suite completa de Área 2 y los controles de corpus permitidos.
 - La prueba de política corregida acepta hyparquet 1.34.1 únicamente como dependencia de desarrollo, mantiene vacíos dependencies/optionalDependencies/peerDependencies y no amplía imports de runtime.
 - Los pasos de adquisición DATA-101/DATA-110 y exportación DATA-149 permanecieron skipped por política; la auditoría externa también permaneció skipped. No se adquirió corpus externo.
+
+### DATA-184 — adquisición privada checa *Babička* (4 de diciembre de 2026)
+
+- Rama de implementación: `data30/cs-private-human-acquisition-2026-12-04-v2`.
+- Catálogo: `cs-babicka-1924-pd-cc0`, tag base `cs`, obra de 1855, edición de 1924, autora Božena Němcová (1820–1862), revisión upstream fijada.
+- Código: allowlist DATA-163, fixture Unicode checo y paso de adquisición privada en integración 2→3, con limpieza incondicional del staging.
+- Derechos: revisión documental separada de obra, edición y rendition Markdown CC0; la atestación es de proyecto y no dictamen jurídico.
+- Estado: CI real pendiente; no sumar la muestra como adquirida hasta verificar descarga, licencia, SHA-256, extracción, auditoría y limpieza.
+- Uso: test-only privado; no author-owned, training, gold, runtime, producto ni redistribución.

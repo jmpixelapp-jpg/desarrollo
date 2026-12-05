@@ -7,6 +7,7 @@ export type CharacterDialogueEventKind =
   | "question" | "answer" | "disclosure" | "secret"
   | "denial" | "correction" | "reference" | "unknown";
 export type CharacterKnowledgeAtUtterance = "known" | "not-yet-known" | "unknown";
+export type CharacterDiscourseMode = "direct" | "indirect" | "free-indirect" | "reported" | "unclassified";
 
 export interface CharacterDialogueEventInput {
   readonly utteranceId: string;
@@ -16,6 +17,8 @@ export interface CharacterDialogueEventInput {
   readonly chronologyOrder: number;
   readonly status: "supported" | "ambiguous";
   readonly eventKind: CharacterDialogueEventKind;
+  /** Forma de representación del discurso declarada por la anotación; no se infiere del texto. */
+  readonly discourseMode?: CharacterDiscourseMode;
   /** Identidad de información estable aportada por la fuente, si corresponde. */
   readonly informationId?: string;
   /** Para respuestas: ID de la pregunta contestada, si la fuente la enlaza. */
@@ -52,6 +55,7 @@ export interface CharacterDialogueAuditReport {
   readonly indexedUtterances: number;
   readonly indexedCharacters: number;
   readonly excludedAmbiguousUtterances: number;
+  readonly discourseModeCounts: Readonly<Record<CharacterDiscourseMode, number>>;
   readonly reviewItems: readonly CharacterDialogueReviewItem[];
   readonly limitations: readonly string[];
 }
@@ -60,6 +64,7 @@ const EVENT_KINDS: readonly CharacterDialogueEventKind[] = [
   "question", "answer", "disclosure", "secret", "denial",
   "correction", "reference", "unknown"
 ];
+const DISCOURSE_MODES: readonly CharacterDiscourseMode[] = ["direct", "indirect", "free-indirect", "reported", "unclassified"];
 const KNOWLEDGE_STATES: readonly CharacterKnowledgeAtUtterance[] = [
   "known", "not-yet-known", "unknown"
 ];
@@ -115,6 +120,7 @@ export function auditCharacterDialogue(
       throw new TypeError("status no admitido.");
     }
     if (!EVENT_KINDS.includes(event.eventKind)) throw new TypeError("eventKind no admitido.");
+    if (event.discourseMode !== undefined && !DISCOURSE_MODES.includes(event.discourseMode)) throw new TypeError("discourseMode no admitido.");
     if (event.recipientKnowledgeBefore !== undefined &&
         !KNOWLEDGE_STATES.includes(event.recipientKnowledgeBefore)) {
       throw new TypeError("recipientKnowledgeBefore no admitido.");
@@ -229,14 +235,19 @@ export function auditCharacterDialogue(
   reviewItems.sort((a, b) => a.evidence.start - b.evidence.start ||
     a.utteranceId.localeCompare(b.utteranceId) || a.reason.localeCompare(b.reason));
 
+  const discourseModeCounts: Record<CharacterDiscourseMode, number> = {direct:0,indirect:0,"free-indirect":0,reported:0,unclassified:0};
+  for (const event of indexed.values()) discourseModeCounts[event.discourseMode ?? "unclassified"] += 1;
+
   return Object.freeze({
     indexedUtterances: indexed.size,
     indexedCharacters: characters.size,
     excludedAmbiguousUtterances,
+    discourseModeCounts: Object.freeze(discourseModeCounts),
     reviewItems: Object.freeze(reviewItems),
     limitations: Object.freeze([
       "La segmentación de intervenciones, hablante, destinatario, acto conversacional, IDs de información y cronología son aportados por la fuente.",
       "El motor solo marca desconocimiento cuando la fuente declara not-yet-known antes de la intervención; known y unknown no se reinterpretan.",
+      "La modalidad direct/indirect/free-indirect/reported se conserva solo cuando la fuente la anota; unclassified no se fuerza a discurso directo.",
       "Una respuesta enlazada a una pregunta solo se comprueba por orden y participantes; no se evalúa si responde semánticamente lo preguntado.",
       "Una pregunta o respuesta sin enlace explícito no se empareja por proximidad textual. Un enlace ausente en este lote puede estar en otro capítulo o documento.",
       "Mentiras, secretos, ironía, evasivas, malentendidos, narradores no fiables y conocimiento previo pueden ser deliberados. Las señales no son errores confirmados.",

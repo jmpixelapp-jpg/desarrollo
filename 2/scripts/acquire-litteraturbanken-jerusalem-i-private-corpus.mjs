@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * DATA-176 — Litteraturbanken CC0 EPUB acquisition to private test staging.
@@ -315,6 +316,7 @@ async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  assertExternalCorpusOperationDisabled("acquire-litteraturbanken-jerusalem-i-private-corpus.mjs");
   main().then(() => {}).catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "DATA-176 acquisition failed.") + "\n");
     process.exitCode = 1;

@@ -79,6 +79,17 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(report.withinWorkHoldoutEvaluation.recordsEvaluated,30);
  assert.equal(report.withinWorkHoldoutEvaluation.languagesEvaluated,30);
  assert.ok(report.withinWorkHoldoutEvaluation.perLanguage.every(item=>item.rankOfExpectedLanguage>=1&&item.rankOfExpectedLanguage<=30));
+ assert.equal(report.withinWorkHoldoutEvaluation.confusionPairs.reduce((sum,item)=>sum+item.count,0),30);
+ assert.equal(report.withinWorkHoldoutEvaluation.confusionPairs.length<=30,true);
+ assert.ok(Number.isFinite(report.withinWorkHoldoutEvaluation.meanTop1ScoreMargin));
+ assert.equal(report.withinWorkHoldoutEvaluation.scoreInterpretation,"unnormalized ranking diagnostics; score margins are not calibrated probabilities or confidence");
+ assert.ok(report.withinWorkHoldoutEvaluation.perLanguage.every(item=>
+  Number.isFinite(item.top1Score)&&Number.isFinite(item.runnerUpScore)&&
+  Number.isFinite(item.top1ScoreMargin)&&item.top1ScoreMargin>=0&&
+  Number.isFinite(item.expectedLanguageScore)&&Number.isFinite(item.expectedLanguageScoreGap)&&
+  item.expectedLanguageScoreGap>=0
+ ));
+
  assert.equal(report.withinWorkHoldoutEvaluation.independentGoldValidation,false);
  assert.equal(report.withinWorkHoldoutEvaluation.rawTextStored,false);
  assert.equal(report.sources.length,30);

@@ -137,11 +137,15 @@ export function buildNarrativeWorkContext(input: {
       if(!event||event.evidence.documentId!==documentId) throw new RangeError("Impacto fuera del documento auditado.");
       validateEvidence(impact.evidence,snapshot,"impact evidence"); impacts.push(impact);
     }
+    const reportCharacterIds=new Set<string>();
     for(const character of report.characters){
       validId(character.characterId,"characterId");
-      for(const id of character.cooccurringEventIds) if(!reportEventIds.has(id)) throw new RangeError("El índice de personaje referencia un evento ajeno al documento.");
-      for(const id of character.sourceImpactIds) if(!reportImpactIds.has(id)) throw new RangeError("El índice de personaje referencia un impacto fuente inexistente.");
-      for(const id of character.targetImpactIds) if(!reportImpactIds.has(id)) throw new RangeError("El índice de personaje referencia un impacto destino inexistente.");
+      if(reportCharacterIds.has(character.characterId)) throw new RangeError("characterId duplicado dentro del reporte documental.");
+      reportCharacterIds.add(character.characterId);
+      for(const [field,ids,allowed] of [["cooccurringEventIds",character.cooccurringEventIds,reportEventIds],["sourceImpactIds",character.sourceImpactIds,reportImpactIds],["targetImpactIds",character.targetImpactIds,reportImpactIds]] as const){
+        if(!Array.isArray(ids)||new Set(ids).size!==ids.length) throw new RangeError(field+" no puede contener referencias duplicadas.");
+        for(const id of ids) if(!allowed.has(id)) throw new RangeError("El índice de personaje contiene una referencia fuera de su reporte: "+field+".");
+      }
       const scopedCharacterId=documentId+"@"+snapshot.revision+"::"+character.characterId;
       characters.push(Object.freeze({scopedCharacterId,sourceCharacterId:character.characterId,documentId,revision:snapshot.revision,
         cooccurringEventIds:Object.freeze([...character.cooccurringEventIds]),sourceImpactIds:Object.freeze([...character.sourceImpactIds]),

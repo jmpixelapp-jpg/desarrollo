@@ -722,6 +722,7 @@ export {
 
 export {
   analyzeLanguageMorphology,
+  combineApprovedLanguageMorphologyEntryCollections,
   LANGUAGE_MORPHOLOGY_SCHEMA_VERSION,
   LANGUAGE_MORPHOLOGY_ENGINE_VERSION,
   MAX_LANGUAGE_MORPHOLOGY_ENTRIES,
@@ -733,6 +734,7 @@ export {
 export {
   loadApprovedLanguageMorphologyParadigmsFromPackage,
   isVerifiedLanguageMorphologyParadigmRuleCollection,
+  combineApprovedLanguageMorphologyParadigmRuleCollections,
   LANGUAGE_MORPHOLOGY_PARADIGM_SCHEMA_VERSION,
   LANGUAGE_MORPHOLOGY_PARADIGM_ENGINE_VERSION,
   MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RULES,
@@ -745,11 +747,17 @@ export type {
   LoadApprovedLanguageMorphologyParadigmsInput,
   LanguageMorphologyParadigmsLoadResult,
   LanguageMorphologyParadigmsLoaded,
-  LanguageMorphologyParadigmsBlocked
+  LanguageMorphologyParadigmsBlocked,
+  LanguageMorphologyParadigmRulesCombined,
+  LanguageMorphologyParadigmRulesCombineFailure,
+  LanguageMorphologyParadigmRulesCombineResult
 } from "./language-morphology-paradigms.js";
 
 export type {
   LanguageMorphologyEntry,
+  LanguageMorphologyEntriesCombined,
+  LanguageMorphologyEntriesCombineFailure,
+  LanguageMorphologyEntriesCombineResult,
   LanguageMorphologyTokenInput,
   LanguageMorphologyCandidate,
   LanguageMorphologyTokenResult,

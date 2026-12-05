@@ -1,4 +1,4 @@
-name: Area 1 — legacy Common Voice code and reference-only guard checks
+name: Area 1 — legacy Common Voice code and source-specific license guard checks
 
 on:
   push:
@@ -38,12 +38,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: common-voice-reference-policy-validation-${{ github.ref }}
+  group: common-voice-source-license-guard-validation-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   policy-tests:
-    name: Syntax and reference-only policy checks (synthetic fixtures only)
+    name: Syntax and source-specific license guard checks (synthetic fixtures only)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -77,6 +77,6 @@ jobs:
             node --check "$file"
           done
 
-      - name: Verify reference-only permission and hard stops
+      - name: Verify licensed-source authorization and legacy hard stops
         run: node --test 1/tests/external-corpus-policy-hard-stop.test.mjs 1/tests/project-external-corpus-authorization.test.mjs
 

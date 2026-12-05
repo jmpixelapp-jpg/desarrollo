@@ -363,3 +363,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Área 2→3 #47459014560: SUCCESS; build Área 2, suite completa Área 2 y controles permitidos aprobados.
 - La prueba de política permite hyparquet 1.34.1 solo en devDependencies y mantiene cero dependencias runtime/optional/peer. Adquisición/exportación de corpus permaneció skipped.
 - Detalle en BITACORA_DE_DESARROLLO.md.
+
+## DATA-184 — adquisición checa: resultado real y estado
+- Fuente: *Babička*, idioma base `cs`; tag `cs-CZ` no adquirido.
+- DATA-163 [#47460633519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47460633519): success; 477.114 bytes, 424.530 puntos/unidades, 1 documento completo, 0 parciales, 0 omisiones; 52 advertencias pendientes de triage.
+- Staging privado eliminado; no se incorpora a escritos propios, training, gold, runtime o producto.
+- Se reafirma el permiso licenciado vigente y se conservan guards por fuente; los pipelines genéricos no revisados siguen bloqueados.
+- Detalle: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.

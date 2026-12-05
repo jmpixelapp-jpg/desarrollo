@@ -30,7 +30,7 @@ test("el estado público separa cobertura técnica de aceptación lingüística"
   );
 });
 
-test("los documentos operativos reflejan la política reference-only y conservan bloqueos globales de corpus externo", async () => {
+test("los documentos operativos reflejan la política de datos externos licenciados y conservan hard-stops no adaptados", async () => {
   const [rootReadme, ownerInstructions, launcher, guard] = await Promise.all([
     read("../../README.md"),
     read("../../AGENTS.md"),
@@ -38,15 +38,15 @@ test("los documentos operativos reflejan la política reference-only y conservan
     read("../scripts/external-corpus-policy-block.mjs")
   ]);
 
-  assert.match(rootReadme, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(ownerInstructions, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(ownerInstructions, /No autoriza.*descargar, importar, copiar, almacenar, procesar/isu);
-  assert.match(ownerInstructions, /no adquirir ni procesar corpus externo/u);
+  assert.match(rootReadme, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
+  assert.match(ownerInstructions, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
+  assert.match(ownerInstructions, /autoriza buscar, adquirir, descargar, almacenar/u);
+  assert.match(ownerInstructions, /Verificar fuente, titular, versión, licencia/u);
 
   assert.match(launcher, /exit \/b 9/u);
   assert.doesNotMatch(launcher, /\b(?:npm|node)\s/iu);
-  assert.match(guard, /EXTERNAL CORPUS OPERATION BLOCKED/u);
-  assert.match(guard, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
+  assert.match(guard, /no license-aware source manifest was supplied/u);
+  assert.match(guard, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
   assert.match(guard, /process\.exitCode = 9/u);
 });
 

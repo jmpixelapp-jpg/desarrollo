@@ -21,7 +21,7 @@ export const MAX_RESPONSE_BYTES = 64 * 1024 * 1024;
 export const MAX_DOCUMENT_BYTES = 2 * 1024 * 1024;
 export const MIN_DOCUMENT_CODE_POINTS = 1000;
 const USER_AGENT = "MotorLiterario-DATA-183/0.1.1 (source-specific licensed corpus intake)";
-const TARGET_COLLECTION = "OpenCulture";
+const TARGET_OPEN_TYPE = "OpenCulture";
 
 function fail(message) {
   throw new Error("DATA-183 PleIAs Common Corpus: " + message);
@@ -192,9 +192,14 @@ export function preparePleiasRows(rows, {
       continue;
     }
 
+    const openType = typeof row["open type"] === "string" ? row["open type"].trim() : "";
+    if (openType !== TARGET_OPEN_TYPE) {
+      reject("outside-openculture-open-type");
+      continue;
+    }
     const collection = typeof row.collection === "string" ? row.collection.trim() : "";
-    if (collection !== TARGET_COLLECTION) {
-      reject("outside-openculture-collection");
+    if (!collection) {
+      reject("missing-subcollection-name");
       continue;
     }
 
@@ -284,7 +289,7 @@ export function preparePleiasRows(rows, {
       sourceUrl,
       datasetUrl: PLEIAS_DATASET_URL,
       collection,
-      openType: typeof row["open type"] === "string" ? row["open type"] : "",
+      openType,
       date: typeof row.date === "string" ? row.date : "",
       title,
       creator,
@@ -313,11 +318,13 @@ export function preparePleiasRows(rows, {
   const byLanguageTag = Object.create(null);
   const byLicense = Object.create(null);
   const byCollection = Object.create(null);
+  const byOpenType = Object.create(null);
   for (const record of accepted) {
     byBaseLanguage[record.baseLanguage] = (byBaseLanguage[record.baseLanguage] ?? 0) + 1;
     byLanguageTag[record.languageTag] = (byLanguageTag[record.languageTag] ?? 0) + 1;
     byLicense[record.license] = (byLicense[record.license] ?? 0) + 1;
     byCollection[record.collection] = (byCollection[record.collection] ?? 0) + 1;
+    byOpenType[record.openType] = (byOpenType[record.openType] ?? 0) + 1;
   }
 
   const expectedTags = catalog.targets.map(item => item.languageTag).sort();
@@ -333,7 +340,7 @@ export function preparePleiasRows(rows, {
       datasetUrl: PLEIAS_DATASET_URL,
       datasetRevision: PLEIAS_DATASET_REVISION,
       datasetVersion,
-      targetCollection: TARGET_COLLECTION,
+      targetOpenType: TARGET_OPEN_TYPE,
       acceptedDocuments: accepted.length,
       rejectedDocuments: Object.values(rejectedByReason).reduce((sum, count) => sum + count, 0),
       rejectedByReason,
@@ -346,6 +353,7 @@ export function preparePleiasRows(rows, {
       missingTargetLanguageTags: expectedTags.filter(tag => !foundSet.has(tag)),
       licenses: byLicense,
       attributionRequiredDocuments: accepted.filter(item => item.attributionRequired).length,
+      openTypes: byOpenType,
       collections: byCollection,
       inputRecordCount: rows.length,
       sourceTextIncludedInReport: false,

@@ -2624,3 +2624,11 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Se añadió una prueba end-to-end que carga dos paquetes sintéticos a través de los cargadores verificados y llama a \`processLanguageDocument\` con ambos recursos. La prueba y su inclusión en \`verify:runtime-30\` quedan sujetas a CI del commit posterior.
 - Después de validar ese recorrido, extender recursos revisados por idioma y variante, y avanzar a concordancia, relaciones entre cláusulas y desambiguación contextual sin elevar borradores pendientes a recursos aprobados.
 
+
+
+### 2026-12-05 — INGESTA-30: regresión de offsets UTF-8 con Unicode descompuesto
+
+- Se amplió la prueba de ida y vuelta del mapa bytes↔UTF-16 con `e\u0301` (letra + marca combinante), emoji suplementario y CJK en una misma cadena.
+- La prueba comprueba explícitamente que los offsets antes/después de la marca combinante se mantienen exactos y que no se normaliza el texto fuente: byte 2 ↔ UTF-16 2 y byte 4 ↔ UTF-16 3.
+- Esto protege la base de evidencia que consumen las capas de interpretación: las posiciones deben referirse al texto original, no a una versión normalizada.
+- Commit: `094985d513c2ea54f4ae8ccbfaaedaf4cfda6f34`. CI pendiente.

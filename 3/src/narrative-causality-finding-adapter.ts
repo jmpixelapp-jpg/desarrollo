@@ -43,6 +43,10 @@ const MAPPINGS: Readonly<Record<NarrativeCausalSignal["reason"], Mapping>> = {
     domain: "continuity", category: "temporal-continuity", severity: "major",
     explanation: "El vínculo causal anotado apunta desde un evento posterior hacia uno cronológicamente anterior."
   },
+  "causal-link-temporally-unresolved": {
+    domain: "continuity", category: "temporal-continuity", severity: "moderate",
+    explanation: "La relación causal está anotada, pero ambos eventos comparten el mismo orden temporal local y no puede establecerse su dirección."
+  },
   "causal-link-unverified-or-unknown": {
     domain: "plot", category: "causality", severity: "minor",
     explanation: "La relación causal está sin clasificar o un evento declara una causa identificada sin un vínculo causal verificable en este conjunto."

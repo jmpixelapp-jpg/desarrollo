@@ -13,9 +13,11 @@ import { resolveLanguageTag } from "./language-catalog.js";
 import { foldUnicodeCase } from "./unicode-case-fold.js";
 import type { UnicodeCaseFoldMode } from "./unicode-case-fold.js";
 import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
+import type { LanguageMorphologySuccess } from "./language-morphology.js";
 
-export const LANGUAGE_SYNTAX_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SYNTAX_ENGINE_VERSION = "0.3.0" as const;
+export const LANGUAGE_SYNTAX_SCHEMA_VERSION = "1.1.0" as const;
+export const LANGUAGE_SYNTAX_ENGINE_VERSION = "0.4.0" as const;
+const LEGACY_LANGUAGE_SYNTAX_SCHEMA_VERSION = "1.0.0" as const;
 export const MAX_LANGUAGE_SYNTAX_ENTRIES = 50_000;
 export const MAX_LANGUAGE_SYNTAX_TOKENS_PER_SENTENCE = 512;
 export const MAX_LANGUAGE_SYNTAX_SENTENCE_UNITS = 16_384;
@@ -120,7 +122,7 @@ export type LanguageSyntaxAnnotationKind =
   | "hybrid";
 
 export interface LanguageSyntaxEntry {
-  readonly schemaVersion: typeof LANGUAGE_SYNTAX_SCHEMA_VERSION;
+  readonly schemaVersion: typeof LANGUAGE_SYNTAX_SCHEMA_VERSION | typeof LEGACY_LANGUAGE_SYNTAX_SCHEMA_VERSION;
   readonly entryId: string;
   readonly languageTag: string;
   readonly variantTag: string;
@@ -133,6 +135,8 @@ export interface LanguageSyntaxEntry {
   readonly connector?: LanguageSyntaxSpan;
   readonly relation?: string;
   readonly construction?: string;
+  /** Opt-in approved pattern reuse; never inferred from an exact-only annotation. */
+  readonly generalizationMode?: "same-lemma-upos-sequence";
   readonly resourceId: string;
   readonly resourceSha256: string;
   readonly sourceReference: string;
@@ -141,13 +145,24 @@ export interface LanguageSyntaxEntry {
   readonly reviewedAt: string;
 }
 
+export interface LanguageSyntaxCandidateToken extends LanguageSyntaxToken {
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  /** Present only when an explicitly approved morphology-anchored pattern was used. */
+  readonly morphologyEvidence?: {
+    readonly entryIds: readonly string[];
+    readonly resourceIds: readonly string[];
+    readonly resourceSha256: readonly string[];
+    readonly featureBundle: string;
+    readonly features: Readonly<Record<string, readonly string[]>>;
+  };
+}
+
 export interface LanguageSyntaxCandidate {
   readonly entryId: string;
   readonly annotationKind: LanguageSyntaxAnnotationKind;
-  readonly tokens: readonly (LanguageSyntaxToken & {
-    readonly startUtf16: number;
-    readonly endUtf16: number;
-  })[];
+  readonly matchMode: "exact-sentence" | "morphology-lemma-upos-sequence";
+  readonly tokens: readonly LanguageSyntaxCandidateToken[];
   readonly dependencies: readonly LanguageSyntaxDependency[];
   readonly constituents: readonly (LanguageSyntaxSpan & { readonly startUtf16: number; readonly endUtf16: number })[];
   readonly clauses: readonly (LanguageSyntaxSpan & { readonly startUtf16: number; readonly endUtf16: number })[];
@@ -190,7 +205,8 @@ export interface LanguageSyntaxSuccess {
   };
   readonly method:
     | "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold-and-whitespace-normalization"
-    | "reviewed-exact-sentence-constituent-or-clause-template-with-unicode-full-case-fold-and-whitespace-normalization";
+    | "reviewed-exact-sentence-constituent-or-clause-template-with-unicode-full-case-fold-and-whitespace-normalization"
+    | "reviewed-morphology-anchored-same-lemma-upos-sequence";
   readonly coverage: {
     readonly sentenceCount: number;
     readonly analyzedSentenceCount: number;
@@ -276,8 +292,9 @@ export type LanguageSyntaxPackageLoadResult =
   | LanguageSyntaxPackageBlocked;
 
 const LIMITATIONS = Object.freeze([
-  "La sintaxis compara oraciones completas con case folding Unicode y normalización de separadores White_Space equivalentes sobre recursos propios verificados; no generaliza la estructura ni infiere dependencias nuevas.",
-  "No se generaliza la estructura a oraciones no presentes en el recurso, no se infieren dependencias nuevas ni se ejecuta un parser estadístico o neuronal.",
+  "La ruta primaria compara oraciones completas con case folding Unicode y normalización de separadores White_Space equivalentes sobre recursos propios verificados.",
+  "Solo las entradas que declaran explícitamente same-lemma-upos-sequence en un recurso revisado pueden reutilizar un árbol en otra flexión del mismo lema y la misma secuencia UPOS; requieren morfología única y alineada, al menos tres tokens léxicos y puntuación en las mismas fronteras.",
+  "La generalización morfológica no sustituye un parser productivo: no acepta lemas diferentes, reordenamiento, tokenización distinta ni lecturas morfológicas ambiguas; conserva alternativas y se abstiene cuando no puede alinear spans o dependencias.",
   "Las relaciones son las anotaciones explícitas del recurso; una forma ambigua conserva todos los análisis y no se decide por contexto no disponible.",
   "La revisión del manifiesto y sus dos referencias de revisores son requisitos de admisión del recurso, pero no sustituyen la adjudicación lingüística ni certifican que las anotaciones sean correctas.",
   "Los spans relativos del paquete se proyectan a offsets UTF-16 absolutos mediante límites de grafema; si una expansión Unicode no permite proyectar un límite exacto, la anotación no se aplica."
@@ -424,8 +441,12 @@ function validateSyntaxRow(
 ): LanguageSyntaxEntry | null {
   if (!isRecord(raw) || !onlyKeys(raw, [
     "schemaVersion", "entryId", "variantTag", "sentence", "tokens", "dependencies",
-    "constituents", "clauses", "connector", "relation", "construction"
-  ]) || raw.schemaVersion !== LANGUAGE_SYNTAX_SCHEMA_VERSION ||
+    "constituents", "clauses", "connector", "relation", "construction", "generalizationMode"
+  ]) || (raw.schemaVersion !== LANGUAGE_SYNTAX_SCHEMA_VERSION &&
+    raw.schemaVersion !== LEGACY_LANGUAGE_SYNTAX_SCHEMA_VERSION) ||
+      (raw.generalizationMode !== undefined &&
+        (raw.schemaVersion !== LANGUAGE_SYNTAX_SCHEMA_VERSION ||
+          raw.generalizationMode !== "same-lemma-upos-sequence")) ||
       !validLabel(raw.entryId, 128) || raw.variantTag !== variantTag ||
       !validLabel(raw.sentence, MAX_LANGUAGE_SYNTAX_SENTENCE_UNITS) ||
       (raw.tokens !== undefined && !Array.isArray(raw.tokens)) ||
@@ -500,6 +521,10 @@ function validateSyntaxRow(
   const hasClauseRelations = clauses.length > 0 && raw.relation !== undefined;
   if (!hasDependencyTree && !hasConstituents && !hasClauseRelations) return null;
   if (raw.connector !== undefined && !hasClauseRelations) return null;
+  if (raw.generalizationMode !== undefined &&
+      (!hasDependencyTree || tokens.filter(token => token.upos !== "PUNCT" && token.upos !== "SYM").length < 3)) {
+    return null;
+  }
 
   const annotationKind: LanguageSyntaxAnnotationKind =
     hasDependencyTree && (hasConstituents || hasClauseRelations) ? "hybrid" :
@@ -507,7 +532,7 @@ function validateSyntaxRow(
     hasConstituents ? "constituent-spans" : "clause-relations";
 
   return Object.freeze({
-    schemaVersion: LANGUAGE_SYNTAX_SCHEMA_VERSION,
+    schemaVersion: raw.schemaVersion as LanguageSyntaxEntry["schemaVersion"],
     entryId: raw.entryId,
     languageTag: resource.languageTag,
     variantTag,
@@ -520,6 +545,9 @@ function validateSyntaxRow(
     ...(connector === undefined ? {} : { connector }),
     ...(raw.relation === undefined ? {} : { relation: raw.relation }),
     ...(raw.construction === undefined ? {} : { construction: raw.construction }),
+    ...(raw.generalizationMode === undefined ? {} : {
+      generalizationMode: "same-lemma-upos-sequence" as const
+    }),
     resourceId: resource.resourceId,
     resourceSha256: resource.sha256,
     sourceReference: resource.sourceReference,
@@ -715,8 +743,278 @@ export async function loadApprovedLanguageSyntaxFromPackage(
   }
 }
 
+
+interface MorphologyAnchoredSyntaxToken {
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly text: string;
+  readonly lemma: string;
+  readonly upos: string;
+  readonly morphologyEvidence: LanguageSyntaxCandidateToken["morphologyEvidence"];
+}
+
+function hasLexicalCharacters(value: string): boolean {
+  return /[\p{Letter}\p{Mark}\p{Number}]/u.test(value);
+}
+
+function punctuationSignature(value: string): string {
+  return [...value.matchAll(/[\p{P}\p{S}]/gu)].map(match => match[0]).join("");
+}
+
+/**
+ * Accepts only a successful morphology result from the same exact locale and
+ * source window. Every lexical character in the sentence must be covered by
+ * one unique, non-overlapping morphological token.
+ */
+function getMorphologyAnchoredTokens(
+  value: unknown,
+  text: string,
+  startUtf16: number,
+  languageTag: string,
+  baseLanguage: string
+): readonly MorphologyAnchoredSyntaxToken[] | null {
+  if (!isRecord(value) ||
+      (value.status !== "complete" && value.status !== "partial") ||
+      !isRecord(value.language) || value.language.tag !== languageTag ||
+      value.language.baseLanguage !== baseLanguage ||
+      !isRecord(value.source) || !Array.isArray(value.tokens) ||
+      !Number.isSafeInteger(value.source.startUtf16) ||
+      !Number.isSafeInteger(value.source.endUtf16) ||
+      !Number.isSafeInteger(value.source.textLengthUtf16) ||
+      value.source.startUtf16 < 0 ||
+      value.source.endUtf16 !== value.source.startUtf16 + value.source.textLengthUtf16 ||
+      value.source.startUtf16 > startUtf16 ||
+      value.source.endUtf16 < startUtf16 + text.length) {
+    return null;
+  }
+
+  const morphology = value as unknown as LanguageMorphologySuccess;
+  const endUtf16 = startUtf16 + text.length;
+  const sourceTokens: Array<{
+    readonly startLocal: number;
+    readonly endLocal: number;
+    readonly lexical?: MorphologyAnchoredSyntaxToken;
+  }> = [];
+  let previousEnd = startUtf16;
+
+  for (const token of morphology.tokens) {
+    if (!Number.isSafeInteger(token.startUtf16) || !Number.isSafeInteger(token.endUtf16) ||
+        token.startUtf16 < morphology.source.startUtf16 ||
+        token.endUtf16 <= token.startUtf16 || token.endUtf16 > morphology.source.endUtf16 ||
+        typeof token.surfaceForm !== "string" ||
+        token.endUtf16 - token.startUtf16 !== token.surfaceForm.length) return null;
+
+    const intersectsSentence = token.startUtf16 < endUtf16 && token.endUtf16 > startUtf16;
+    if (!intersectsSentence) continue;
+    if (token.startUtf16 < startUtf16 || token.endUtf16 > endUtf16 ||
+        token.startUtf16 < previousEnd) return null;
+
+    const startLocal = token.startUtf16 - startUtf16;
+    const endLocal = token.endUtf16 - startUtf16;
+    if (text.slice(startLocal, endLocal) !== token.surfaceForm) return null;
+    previousEnd = token.endUtf16;
+
+    if (!hasLexicalCharacters(token.surfaceForm)) {
+      sourceTokens.push({ startLocal, endLocal });
+      continue;
+    }
+    if (token.status !== "analyzed" || token.candidates.length !== 1) return null;
+    const analysis = token.candidates[0]!;
+    if (!UPOS.has(analysis.upos) || analysis.upos === "PUNCT" || analysis.upos === "SYM" ||
+        typeof analysis.lemma !== "string" || analysis.lemma.length === 0 ||
+        !Array.isArray(analysis.entryIds) || !Array.isArray(analysis.resourceIds) ||
+        !Array.isArray(analysis.provenance) || typeof analysis.featureBundle !== "string" ||
+        !isRecord(analysis.features)) return null;
+
+    const morphologyEvidence = Object.freeze({
+      entryIds: Object.freeze([...analysis.entryIds]),
+      resourceIds: Object.freeze([...analysis.resourceIds]),
+      resourceSha256: Object.freeze([...new Set(analysis.provenance.map(item => item.resourceSha256))]),
+      featureBundle: analysis.featureBundle,
+      features: analysis.features
+    });
+    sourceTokens.push({
+      startLocal,
+      endLocal,
+      lexical: Object.freeze({
+        startUtf16: token.startUtf16,
+        endUtf16: token.endUtf16,
+        text: token.surfaceForm,
+        lemma: analysis.lemma,
+        upos: analysis.upos,
+        morphologyEvidence
+      })
+    });
+  }
+
+  // A missing or unknown word must not be silently skipped while reusing a tree.
+  let coveredEndLocal = 0;
+  for (const token of sourceTokens) {
+    if (hasLexicalCharacters(text.slice(coveredEndLocal, token.startLocal))) return null;
+    coveredEndLocal = token.endLocal;
+  }
+  if (hasLexicalCharacters(text.slice(coveredEndLocal))) return null;
+
+  const lexicalTokens = sourceTokens
+    .filter(token => token.lexical !== undefined)
+    .map(token => token.lexical!);
+  return lexicalTokens.length >= 3 ? Object.freeze(lexicalTokens) : null;
+}
+
+function projectPatternSpan(
+  span: LanguageSyntaxSpan,
+  templateTokens: readonly LanguageSyntaxToken[],
+  sourceTokens: readonly MorphologyAnchoredSyntaxToken[],
+  sourceText: string,
+  sourceStartUtf16: number
+): LanguageSyntaxCandidateToken extends never ? never :
+  (LanguageSyntaxSpan & { readonly startUtf16: number; readonly endUtf16: number }) | null {
+  const selected: number[] = [];
+  for (let index = 0; index < templateTokens.length; index++) {
+    const token = templateTokens[index]!;
+    const overlaps = token.startUtf16 < span.endUtf16 && token.endUtf16 > span.startUtf16;
+    if (!overlaps) continue;
+    if (token.startUtf16 < span.startUtf16 || token.endUtf16 > span.endUtf16) return null;
+    selected.push(index);
+  }
+  if (selected.length === 0) return null;
+  const first = selected[0]!;
+  const last = selected[selected.length - 1]!;
+  if (selected.length !== last - first + 1) return null;
+  const sourceStart = sourceTokens[first]!.startUtf16;
+  const sourceEnd = sourceTokens[last]!.endUtf16;
+  return Object.freeze({
+    ...span,
+    text: sourceText.slice(sourceStart - sourceStartUtf16, sourceEnd - sourceStartUtf16),
+    startUtf16: sourceStart,
+    endUtf16: sourceEnd
+  });
+}
+
+function morphologyAnchoredCandidate(
+  entry: LanguageSyntaxEntry,
+  text: string,
+  startUtf16: number,
+  sourceTokens: readonly MorphologyAnchoredSyntaxToken[]
+): LanguageSyntaxCandidate | null {
+  if (entry.generalizationMode !== "same-lemma-upos-sequence" ||
+      entry.dependencies.length === 0) return null;
+  const templateTokens = entry.tokens.filter(token =>
+    token.upos !== "PUNCT" && token.upos !== "SYM"
+  );
+  if (templateTokens.length < 3 || templateTokens.length !== sourceTokens.length) return null;
+
+  const caseFoldMode: UnicodeCaseFoldMode = entry.languageTag === "tr" ? "turkic" : "default";
+  for (let index = 0; index < templateTokens.length; index++) {
+    const template = templateTokens[index]!;
+    const source = sourceTokens[index]!;
+    if (template.upos !== source.upos ||
+        foldUnicodeCase(template.lemma, caseFoldMode) !== foldUnicodeCase(source.lemma, caseFoldMode)) {
+      return null;
+    }
+  }
+
+  // The punctuation sequence must remain attached to the same lexical boundaries.
+  const templatePunctuation = punctuationSignatureForTokens(entry.sentence, templateTokens);
+  const sourcePunctuation = punctuationSignatureForTokens(text, sourceTokens.map(token => ({
+    startUtf16: token.startUtf16 - startUtf16,
+    endUtf16: token.endUtf16 - startUtf16
+  })));
+  if (templatePunctuation !== sourcePunctuation) return null;
+
+  const candidateTokens: LanguageSyntaxCandidateToken[] = sourceTokens.map((token, index) =>
+    Object.freeze({
+      id: index + 1,
+      startUtf16: token.startUtf16,
+      endUtf16: token.endUtf16,
+      text: token.text,
+      lemma: token.lemma,
+      upos: token.upos,
+      ...(token.morphologyEvidence === undefined ? {} : {
+        morphologyEvidence: token.morphologyEvidence
+      })
+    })
+  );
+
+  const lexicalTokenIds = new Map<number, number>(
+    templateTokens.map((token, index) => [token.id, index + 1])
+  );
+  const dependencyByDependent = new Map<number, LanguageSyntaxDependency>(
+    entry.dependencies.map(arc => [arc.dependentId, arc])
+  );
+  const dependencies: LanguageSyntaxDependency[] = [];
+  for (const token of templateTokens) {
+    const original = dependencyByDependent.get(token.id);
+    if (original === undefined) return null;
+    let headId = original.headId;
+    let hops = 0;
+    while (headId !== 0 && !lexicalTokenIds.has(headId)) {
+      const parent = dependencyByDependent.get(headId);
+      if (parent === undefined || ++hops > entry.tokens.length) return null;
+      headId = parent.headId;
+    }
+    dependencies.push(Object.freeze({
+      dependentId: lexicalTokenIds.get(token.id)!,
+      headId: headId === 0 ? 0 : lexicalTokenIds.get(headId)!,
+      relation: original.relation
+    }));
+  }
+  if (!validateDependencyTree(candidateTokens, dependencies)) return null;
+
+  const mapSpan = (span: LanguageSyntaxSpan) =>
+    projectPatternSpan(span, templateTokens, sourceTokens, text, startUtf16);
+  const constituents = entry.constituents.map(mapSpan);
+  const clauses = entry.clauses.map(mapSpan);
+  const connector = entry.connector === undefined ? undefined : mapSpan(entry.connector);
+  if (constituents.some(item => item === null) || clauses.some(item => item === null) ||
+      (entry.connector !== undefined && connector === null)) return null;
+
+  return Object.freeze({
+    entryId: entry.entryId,
+    annotationKind: entry.annotationKind,
+    matchMode: "morphology-lemma-upos-sequence",
+    tokens: Object.freeze(candidateTokens),
+    dependencies: Object.freeze(dependencies),
+    constituents: Object.freeze(constituents as (LanguageSyntaxSpan & {
+      readonly startUtf16: number; readonly endUtf16: number
+    })[]),
+    clauses: Object.freeze(clauses as (LanguageSyntaxSpan & {
+      readonly startUtf16: number; readonly endUtf16: number
+    })[]),
+    ...(connector === undefined || connector === null ? {} : { connector }),
+    ...(entry.relation === undefined ? {} : { relation: entry.relation }),
+    ...(entry.construction === undefined ? {} : { construction: entry.construction }),
+    resourceId: entry.resourceId,
+    provenance: Object.freeze({
+      sourceReference: entry.sourceReference,
+      reviewEvidenceReference: entry.reviewEvidenceReference,
+      reviewerReferences: entry.reviewerReferences,
+      reviewedAt: entry.reviewedAt,
+      resourceSha256: entry.resourceSha256
+    })
+  });
+}
+
+function punctuationSignatureForTokens(
+  text: string,
+  tokens: readonly { readonly startUtf16: number; readonly endUtf16: number }[]
+): string {
+  const signatures: string[] = [];
+  let previousEnd = 0;
+  for (const token of tokens) {
+    if (token.startUtf16 < previousEnd || token.endUtf16 <= token.startUtf16 ||
+        token.endUtf16 > text.length) return "\u0000invalid";
+    signatures.push(punctuationSignature(text.slice(previousEnd, token.startUtf16)));
+    signatures.push(punctuationSignature(text.slice(token.startUtf16, token.endUtf16)));
+    previousEnd = token.endUtf16;
+  }
+  signatures.push(punctuationSignature(text.slice(previousEnd)));
+  return signatures.join("\u0000");
+}
+
 export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
-  if (!isRecord(input) || !onlyKeys(input, ["languageTag", "startUtf16", "text", "entries"]) ||
+  if (!isRecord(input) || !onlyKeys(input, ["languageTag", "startUtf16", "text", "entries", "morphology"]) ||
+      (input.morphology !== undefined && !isRecord(input.morphology)) ||
       typeof input.languageTag !== "string" || !Number.isSafeInteger(input.startUtf16) ||
       (input.startUtf16 as number) < 0 || typeof input.text !== "string" ||
       input.text.length > MAX_LANGUAGE_SYNTAX_SENTENCE_UNITS ||
@@ -808,6 +1106,7 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
       ...(entry.relation === undefined ? {} : { relation: entry.relation }),
       ...(entry.construction === undefined ? {} : { construction: entry.construction }),
       resourceId: entry.resourceId,
+      matchMode: "exact-sentence",
       provenance: Object.freeze({
         sourceReference: entry.sourceReference,
         reviewEvidenceReference: entry.reviewEvidenceReference,
@@ -817,6 +1116,20 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
       })
     }));
   }
+
+  if (candidates.length === 0 && input.morphology !== undefined &&
+      localeEntries.some(entry => entry.generalizationMode === "same-lemma-upos-sequence")) {
+    const morphologyTokens = getMorphologyAnchoredTokens(
+      input.morphology, text, startUtf16, locale.canonicalTag, locale.baseLanguage
+    );
+    if (morphologyTokens !== null) {
+      for (const entry of localeEntries) {
+        const candidate = morphologyAnchoredCandidate(entry, text, startUtf16, morphologyTokens);
+        if (candidate !== null) candidates.push(candidate);
+      }
+    }
+  }
+
   const status = candidates.length === 0 ? "unmatched" : candidates.length === 1 ? "analyzed" : "ambiguous";
   const sentence = Object.freeze({
     index: 0,
@@ -834,9 +1147,13 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
     status: complete ? "complete" : "partial",
     language: Object.freeze({ tag: locale.canonicalTag, baseLanguage: locale.baseLanguage, resolution: "exact-variant" }),
     source: Object.freeze({ startUtf16, endUtf16, textLengthUtf16: text.length }),
-    method: candidates.every(candidate => candidate.annotationKind === "dependency-tree")
-      ? "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold-and-whitespace-normalization"
-      : "reviewed-exact-sentence-constituent-or-clause-template-with-unicode-full-case-fold-and-whitespace-normalization",
+    method: candidates.length > 0 && candidates.every(candidate =>
+      candidate.matchMode === "morphology-lemma-upos-sequence"
+    )
+      ? "reviewed-morphology-anchored-same-lemma-upos-sequence"
+      : candidates.every(candidate => candidate.annotationKind === "dependency-tree")
+        ? "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold-and-whitespace-normalization"
+        : "reviewed-exact-sentence-constituent-or-clause-template-with-unicode-full-case-fold-and-whitespace-normalization",
     coverage: Object.freeze({
       sentenceCount: 1,
       analyzedSentenceCount: status === "analyzed" ? 1 : 0,
@@ -847,7 +1164,10 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
     sentences: Object.freeze([sentence]),
     warnings: Object.freeze([
       ...(status === "ambiguous" ? ["multiple-reviewed-syntax-annotations-match-the-same-sentence"] : []),
-      ...(status === "unmatched" ? ["sentence-not-covered-by-approved-syntax-template"] : [])
+      ...(status === "unmatched" ? ["sentence-not-covered-by-approved-syntax-template"] : []),
+      ...(status === "unmatched" && input.morphology !== undefined &&
+        localeEntries.some(entry => entry.generalizationMode === "same-lemma-upos-sequence")
+        ? ["morphology-evidence-insufficient-for-reviewed-syntax-generalization"] : [])
     ]),
     limitations: LIMITATIONS
   });

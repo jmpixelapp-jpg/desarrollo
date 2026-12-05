@@ -3341,3 +3341,14 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Añadir pruebas y documentación.
 - [ ] Ejecutar y verificar CI, typecheck, build y suite completa.
 - [ ] Integrar la auditoría en la síntesis global de acontecimientos con procedencia y revisión humana.
+
+
+## 2026-12-05 — síntesis cronológica global
+
+- [x] Consolidar enlaces temporales internos y entre documentos.
+- [x] Validar coherencia de proyecto, documentos, eventos y revisiones.
+- [x] Crear índice de relaciones entrantes/salientes por acontecimiento.
+- [x] Detectar ciclos de precedencia entre capítulos.
+- [x] Preservar incertidumbre y relaciones de intervalo.
+- [ ] Ejecutar CI, typecheck, build y suite completa; corregir fallos observados.
+- [ ] Conectar la síntesis con conocimiento de personajes, referencias y causalidad global.

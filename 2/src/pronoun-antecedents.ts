@@ -98,7 +98,7 @@ function supportedPronouns(snapshot: DocumentSnapshot): ReadonlySet<string> {
 
 function paragraphRanges(text: string): readonly ParagraphRange[] {
   const ranges: ParagraphRange[] = [];
-  const separator = /\r?\n[ \t]*\r?\n/gu;
+  const separator = /(?:\r\n|[\n\r\u2028\u2029])[ \t\u00a0]*(?:\r\n|[\n\r\u2028\u2029])/gu;
   let start = 0;
 
   for (const match of text.matchAll(separator)) {

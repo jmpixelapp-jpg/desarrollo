@@ -17,7 +17,7 @@ import {
   MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RULES,
   type LanguageMorphologyParadigmRule
 } from "./language-morphology-paradigms.js";
-import { analyzeLanguageSyntax, MAX_LANGUAGE_SYNTAX_ENTRIES, type LanguageSyntaxEntry, type LanguageSyntaxResult } from "./language-syntax.js";
+import { analyzeLanguageSyntax, MAX_LANGUAGE_SYNTAX_ENTRIES, type LanguageSyntaxEntry, type LanguageSyntaxResult, type LanguageSyntaxSentenceResult } from "./language-syntax.js";
 import { reconcileLanguageMorphosyntax, type LanguageMorphosyntaxRelationsResult } from "./language-morphosyntax-relations.js";
 import {
   reconcileLanguageInterpretationEvidence,

@@ -427,3 +427,6 @@ COMPRENSIÓN-30 verifica que referencias de acontecimientos en turnos de diálog
 
 
 La síntesis COMPRENSIÓN-30 valida la integridad referencial del grafo de acontecimientos: relaciones temporales, candidatos de referencia temporal, vínculos causales e impactos deben apuntar a eventos existentes. Los IDs de aristas e impactos deben ser únicos. Regresiones sintéticas añadidas; commits `1fa2ec1`, `524656f`; CI pendiente.
+
+
+La síntesis de COMPRENSIÓN-30 exige coincidencia literal del fragmento citado con el texto del acontecimiento antes de adjuntar observaciones de conocimiento o afirmaciones de cadenas referenciales. La coincidencia de offsets por sí sola no basta. Regresión sintética para texto desfasado añadida; commits `c2588bc`, `80dc232`; CI pendiente.

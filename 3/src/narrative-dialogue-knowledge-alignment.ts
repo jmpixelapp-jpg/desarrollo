@@ -19,6 +19,8 @@ export interface DialogueKnowledgeAlignmentFinding {
   readonly utteranceEvidence: TextEvidence;
   readonly acquisitionEventIds: readonly string[];
   readonly acquisitionEvidence: readonly TextEvidence[];
+  /** Fuentes explícitamente incompatibles, aunque otra dimensión determine el estado principal. */
+  readonly sourceMismatchEventIds: readonly string[];
   readonly explanation: string;
 }
 export interface NarrativeDialogueKnowledgeAlignmentReport {
@@ -118,6 +120,7 @@ export function alignNarrativeDialogueWithKnowledge(input: {
         informationId: turn.informationId, status: "no-matching-acquisition",
         utteranceEvidence: Object.freeze({ ...turn.evidence }),
         acquisitionEventIds: Object.freeze([]), acquisitionEvidence: Object.freeze([]),
+        sourceMismatchEventIds: Object.freeze([]),
         explanation: "No hay adquisición explícita anotada para el destinatario y el mismo ID de información; no se infiere que la intervención haya transferido conocimiento."
       }));
       continue;
@@ -131,6 +134,7 @@ export function alignNarrativeDialogueWithKnowledge(input: {
         utteranceEvidence: Object.freeze({ ...turn.evidence }),
         acquisitionEventIds: Object.freeze(candidates.map(event => event.eventId).sort()),
         acquisitionEvidence: Object.freeze(candidates.map(event => Object.freeze({ ...event.evidence }))),
+        sourceMismatchEventIds: Object.freeze(candidates.filter(event => event.sourceId !== undefined && event.sourceId !== turn.speakerId).map(event => event.eventId).sort()),
         explanation: "Las adquisiciones explícitas encontradas pertenecen a otras líneas temporales; no se trasladan entre cronologías."
       }));
       continue;
@@ -169,6 +173,7 @@ export function alignNarrativeDialogueWithKnowledge(input: {
       status,utteranceEvidence:Object.freeze({...turn.evidence}),
       acquisitionEventIds:Object.freeze(ordered.map(event=>event.eventId)),
       acquisitionEvidence:Object.freeze(ordered.map(event=>Object.freeze({...event.evidence}))),
+      sourceMismatchEventIds:Object.freeze(ordered.filter(event=>event.sourceId !== undefined && event.sourceId !== turn.speakerId).map(event=>event.eventId).sort()),
       explanation
     }));
   }

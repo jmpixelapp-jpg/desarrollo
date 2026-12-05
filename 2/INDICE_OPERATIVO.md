@@ -460,3 +460,5 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Todas siguen sin aprobación, sin entrada DATA-185 ni uso corpus/gold. Se recuperó un XML ROM045 para inspección de cabecera, pero no se guardó ni incorporó. Se intentó obtener el ZIP danés desde LOAR y falló sin recibir datos.
 - Estado de cobertura permanece 5/30 y 5/97. Ver [DATA-192](docs/DATA_192_UNCOVERED_LANGUAGE_SOURCE_EVIDENCE.md).
 
+- DATA-192 añade un candidato danés individual con facsímil de la edición original de 1886 (`Stille Eksistenser`), cuatro relatos y declaración PDM explícita de la Biblioteca Real. `Ved Vejen` se sitúa bibliográficamente en pp. 167–403. PDF no descargado; inspección visual aún pendiente por fallo del visor de capturas. No aprobado ni incorporado.
+

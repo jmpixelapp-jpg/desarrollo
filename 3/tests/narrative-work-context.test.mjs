@@ -176,3 +176,8 @@ test("orders temporal and causal work links by editorial event sequence",()=>{
  assert.deepEqual(result.temporalEdges.map(edge=>edge.relationId),["z-temporal","a-temporal"]);
  assert.deepEqual(result.causalEdges.map(edge=>edge.linkId),["z-causal","a-causal"]);
 });
+
+test("rejects an oversized chapter snapshot before consolidating work context",()=>{
+ const oversized=snap("large-chapter","x".repeat(2_000_001));
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[oversized],reports:[]}),/2.000.000 unidades UTF-16/u);
+});

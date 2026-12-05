@@ -21,7 +21,7 @@ const LANGS=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","b
 const HOSTS=new Set(["raw.githubusercontent.com","www.gutenberg.org","gutenberg.org","upload.wikimedia.org","commons.wikimedia.org","id.wikisource.org","www.wipo.int"]);
 function fail(message,code="LICENSED_LITERATURE_RUNTIME30_FAILED"){throw Object.assign(new Error(message),{code});}
 function hash(value){return createHash("sha256").update(value).digest("hex");}
-function nameTokens(value){return String(value).normalize("NFC").toLocaleLowerCase("und").match(/[\\p{L}\\p{M}\\p{N}]+/gu)??[];}
+function nameTokens(value){return String(value).normalize("NFC").toLocaleLowerCase("und").match(/[\p{L}\p{M}\p{N}]+/gu)??[];}
 export function authorIdentityMatches(pageText,expectedAuthor){
  const observed=new Set(nameTokens(pageText)),expected=nameTokens(expectedAuthor);
  if(expected.length===0)return false;

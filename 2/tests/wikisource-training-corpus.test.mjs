@@ -7,7 +7,8 @@ import {
   decodeHtmlEntities,
   extractWikisourceText,
   main,
-  prepareWikisourceTrainingCorpus
+  prepareWikisourceTrainingCorpus,
+  validateWikisourceSourceAuthorization
 } from "../scripts/prepare-wikisource-training-corpus.mjs";
 
 const catalog = Object.freeze({
@@ -66,6 +67,39 @@ async function manifestFile(root, pages) {
   await writeFile(path, JSON.stringify(manifest), "utf8");
   return path;
 }
+
+test("DATA-181 habilita solo Wikisource inscrito con revisión por obra y sin efecto en DATA-30", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const registryPath = new URL("../data/external-training-sources/registry.json", import.meta.url);
+  const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  const authorization = validateWikisourceSourceAuthorization(registry);
+  assert.equal(authorization.datasetId, "wikimedia-wikisource");
+  assert.equal(authorization.status, "approved-with-per-work-license-review");
+  assert.equal(authorization.rightsReviewPolicy, "per-work-and-jurisdiction-not-site-wide");
+  assert.deepEqual([...authorization.allowedWorkLicenses].sort(), ["cc0-1.0", "public-domain"]);
+  assert.equal(authorization.data30InventoryEffect, "none");
+  assert.equal(authorization.productRuntimeIntake, false);
+});
+
+test("DATA-181 bloquea Wikisource si el registro revoca la aprobación o permite impacto de inventario", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const registryPath = new URL("../data/external-training-sources/registry.json", import.meta.url);
+  const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  const source = registry.sources.find(item => item.datasetId === "wikimedia-wikisource");
+  const revoked = structuredClone(registry);
+  revoked.sources.find(item => item.datasetId === "wikimedia-wikisource").status = "quarantined";
+  assert.throws(
+    () => validateWikisourceSourceAuthorization(revoked),
+    /no valid source-specific license authorization/u
+  );
+  const promoted = structuredClone(registry);
+  promoted.sources.find(item => item.datasetId === "wikimedia-wikisource").data30InventoryEffect = "count-as-owned";
+  assert.throws(
+    () => validateWikisourceSourceAuthorization(promoted),
+    /no valid source-specific license authorization/u
+  );
+  assert.equal(source.data30InventoryEffect, "none");
+});
 
 function response(url, body, { status = 200, contentType = "application/json" } = {}) {
   return {

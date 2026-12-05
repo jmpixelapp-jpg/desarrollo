@@ -77,8 +77,14 @@ export function auditNarrativeProjectDialogueExchanges(input: {
     if (!snapshot || !validEvidence(turn.evidence, snapshot)) {
       throw new RangeError("La evidencia de la intervención no coincide con un snapshot exacto.");
     }
-    if (turn.eventKind === "answer" && !turn.linkedQuestionId) {
+    if (turn.linkedQuestionId !== undefined && !validId(turn.linkedQuestionId)) {
+      throw new TypeError("linkedQuestionId debe ser un identificador no vacío de hasta 256 caracteres, sin espacios externos.");
+    }
+    if (turn.eventKind === "answer" && turn.linkedQuestionId === undefined) {
       throw new TypeError("Una respuesta requiere linkedQuestionId explícito.");
+    }
+    if (turn.eventKind !== "answer" && turn.linkedQuestionId !== undefined) {
+      throw new TypeError("linkedQuestionId solo se admite en intervenciones anotadas como answer.");
     }
     events.set(turn.utteranceId, { turn, documentId: snapshot.documentId });
   }

@@ -24,6 +24,8 @@ La API pública `reconcileLanguageInterpretationEvidence` recibe un tag BCP 47 e
 
 Valida:
 - idioma y variante exactos;
+- ventana contextual opcional (texto original y offset UTF-16) que contenga exactamente la oración conciliada;
+- metadatos de ventana semántica/pragmática alineados con el bloque documental suministrado;
 - offsets UTF-16 y longitud del fragmento;
 - texto literal de cada token sintáctico, sentido, argumento y expresión pragmática;
 - que la morfología cubra la oración y alinee sus tokens sin aproximaciones;

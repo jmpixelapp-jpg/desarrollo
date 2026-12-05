@@ -698,9 +698,10 @@ function findOccurrences(
 }> {
   const grouped = new Map<string, LanguagePragmaticPatternEntry[]>();
   for (const entry of entries) {
-    const group = grouped.get(entry.expression) ?? [];
+    const key = foldUnicodeCase(entry.expression, folded.caseFoldMode);
+    const group = grouped.get(key) ?? [];
     group.push(entry);
-    grouped.set(entry.expression, group);
+    grouped.set(key, group);
   }
   const expressions = [...grouped.entries()].sort((left, right) => right[0].length - left[0].length);
   const found: Array<{
@@ -709,8 +710,8 @@ function findOccurrences(
     endUtf16: number;
     entries: readonly LanguagePragmaticPatternEntry[];
   }> = [];
-  for (const [expression, patternEntries] of expressions) {
-    const foldedExpression = foldUnicodeCase(expression, folded.caseFoldMode);
+  for (const [foldedExpression, patternEntries] of expressions) {
+    const expression = patternEntries[0]!.expression;
     let from = 0;
     while (from < folded.text.length) {
       const at = folded.text.indexOf(foldedExpression, from);

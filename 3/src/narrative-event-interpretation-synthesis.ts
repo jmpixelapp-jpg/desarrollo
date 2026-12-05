@@ -292,8 +292,19 @@ export function synthesizeNarrativeEventInterpretation(input: {
   const characterEntriesByEvent=new Map<string,{characterId:string;entry:NonNullable<typeof input.characterArcs>["dossiers"][number]["entries"][number]}[]>();
   const characterEntriesById=new Map<string,Map<string,NonNullable<typeof input.characterArcs>["dossiers"][number]["entries"][number]>>();
   for(const character of input.characterArcs?.dossiers??[]){
+    if(characterEntriesById.has(character.characterId)) {
+      throw new RangeError("La síntesis de arcos contiene dossiers duplicados para un personaje.");
+    }
     const byId=new Map<string,NonNullable<typeof input.characterArcs>["dossiers"][number]["entries"][number]>();
-    for(const entry of character.entries){byId.set(entry.annotationId,entry);const bucket=characterEntriesByEvent.get(entry.eventId);const value={characterId:character.characterId,entry};if(bucket)bucket.push(value);else characterEntriesByEvent.set(entry.eventId,[value]);}
+    for(const entry of character.entries){
+      if(byId.has(entry.annotationId)) {
+        throw new RangeError("La síntesis de arcos contiene annotationId duplicados para un personaje.");
+      }
+      byId.set(entry.annotationId,entry);
+      const bucket=characterEntriesByEvent.get(entry.eventId);
+      const value={characterId:character.characterId,entry};
+      if(bucket)bucket.push(value);else characterEntriesByEvent.set(entry.eventId,[value]);
+    }
     characterEntriesById.set(character.characterId,byId);
   }
   const eventsById=new Map(work.events.map(event=>[event.eventId,event]));

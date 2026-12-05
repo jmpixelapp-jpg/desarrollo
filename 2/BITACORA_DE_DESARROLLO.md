@@ -1,3 +1,11 @@
+## 2026-12-05 — DATA-190: propagar diagnósticos a la cola de adquisición humana
+
+- DATA-149 aún repetía el default del workspace y no exponía códigos de diagnóstico; clasificaba todo `blocked` con una acción genérica.
+- La cola ahora usa el módulo canónico, conserva `diagnosticCode`/`recommendedAction` en filas y familias, agrega códigos por tag y recomienda preservar archivos/revisión manual.
+- CSV detallado y CSV por tag incluyen las señales de diagnóstico. Nueva prueba verifica ruta compartida, propagación y no exposición de rutas/IDs/hashes.
+- La exportación de la cola sigue sin ejecutarse en CI por la política vigente; solo se probaron fixtures temporales.
+- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_190_HUMAN_QUEUE_DIAGNOSTICS.md`.
+
 ## 2026-12-05 — DATA-189: propagar diagnósticos al informe operativo
 
 - Se detectó que DATA-188 generaba `diagnosticCode` y `recommendedAction` en la auditoría, pero DATA-51 los perdía al reconstruir la proyección de cada slot.

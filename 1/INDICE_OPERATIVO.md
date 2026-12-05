@@ -1,3 +1,14 @@
+## Estado vigente — RUNTIME-30, 2026-12-05
+
+- Permiso actual: OWNER-CC0-PD-TRAINING-2026-12-05; entrenar estadísticamente solo con las 30 obras exactas de la allowlist CC0/dominio público. Política detallada: docs/EXTERNAL_CORPUS_TRAINING_POLICY.md.
+- Workflow privado añadido: https://github.com/jmpixelapp-jpg/desarrollo/blob/main/.github/workflows/runtime30-authorized-literature-training.yml; ejecución #47502984183. En la última comprobación, build y verificación de contratos/allowlist pasaron; adquisición/entrenamiento seguía en ejecución. No contabilizar el perfil hasta que termine el workflow y la limpieza.
+- Salida entrenable permitida: perfil ortográfico privado de n-gramas Unicode hasheados, órdenes 1–3. No equivale a modelo semántico ni parser lingüístico.
+- Cinco capas continúan activas en paralelo. El runtime profundo depende de paquetes exactos revisados; auditoría actual registrada: 90 pares con integridad de paquete, 0 aprobados por revisión independiente.
+- Aceptación gold: 0/30 idiomas y 0/97 variantes. No alterar esos contadores por CI, entrenamiento estadístico o datos sin anotación humana.
+- Corte completo y comandos: ESTADO_FASE_1_30_IDIOMAS.md.
+
+---
+
 ## RUNTIME-30 — entrenamiento estadístico autorizado con literatura real (2026-12-05)
 
 - Permiso del propietario actualizado a OWNER-CC0-PD-TRAINING-2026-12-05; allowlist cerrada de 30 fuentes (27 CC0 con derechos verificados, 2 Project Gutenberg PD-US y 1 obra PD-Indonesia).

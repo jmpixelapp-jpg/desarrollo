@@ -548,7 +548,7 @@ export function reconcileLanguageInterpretationEvidence(
           item.entryId === candidate.syntaxEntryId
         );
         if (syntaxCandidate === undefined) {
-          grammaticalConflictCount += Math.max(1, candidate.relations.length);
+          if (candidate.relations.length === 0) grammaticalConflictCount += 1;
           pushFinding(findings, "grammatical-syntax-annotation-mismatch",
             "grammatical-relations", "conflict");
         }
@@ -703,6 +703,7 @@ export function reconcileLanguageInterpretationEvidence(
           item.entryId === frame.syntaxEntryId
         );
         if (syntaxCandidate === undefined) {
+          if (frame.relations.length === 0) semanticRoleConflictCount += 1;
           pushFinding(findings, "semantic-role-syntax-annotation-mismatch",
             "semantic-roles", "conflict");
         }

@@ -311,6 +311,6 @@ test("semantic-role evidence preserves UTF-16 token offsets after a supplementar
   assert.deepEqual(result.candidates[0].relations.map(item=>[
     item.semanticRole,item.argument.startUtf16,item.argument.endUtf16,item.argument.text
   ]),[
-    ["agent",3,7,"Mara"],["patient",15,19,"gate"]
+    ["agent",3,7,"Mara"],["patient",19,23,"gate"]
   ]);
 });

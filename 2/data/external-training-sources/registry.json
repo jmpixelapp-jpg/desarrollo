@@ -67,8 +67,8 @@
         "source-record-id",
         "creator-and-title-when-attribution-applies",
         "exact dataset repository revision pinned to pinnedRevision",
-        "Hugging Face Hub repository SHA must match before and after row acquisition",
-        "dataset-viewer row endpoint does not expose a per-row revision; record this limitation and the before/after metadata fence",
+        "Hugging Face Hub repository SHA must match before and after metadata-only layout inspection",
+        "Dataset Viewer /rows row-group scan limit can block full-text access; never imply the Hub SHA fence attests each individual row",
         "OpenCulture collection only for long-form literary/cultural intake",
         "unique row identifier and HTTPS original-source URL for every accepted row",
         "source text within the 2 MiB per-document cap and at least 1000 Unicode code points",
@@ -81,7 +81,7 @@
       "pinnedRevision": "307910e4c5d040d6f318e6edf2a2b97849155771",
       "snapshotDate": "2026-05-06",
       "acquisitionAdapter": "scripts/inspect-pleias-common-corpus-layout.mjs",
-      "acquisitionMode": "pinned-snapshot-parquet-layout-inspection; Dataset Viewer rows blocked by 808MB row-group scan limit",
+      "acquisitionMode": "metadata-only pinned snapshot Parquet layout inspection; no shard/text download; Dataset Viewer /rows blocked by row-group scan limit",
       "allowedCollections": [
         "OpenCulture"
       ],
@@ -96,9 +96,10 @@
         "never count these records as original project writing, human authorship, gold or DATA-30 owned-corpus coverage"
       ],
       "blockers": [
-        "Dataset Viewer /rows returns HTTP 422 because a row-group scan of 808219040 bytes exceeds the 300000000-byte service limit",
-        "No source text or Parquet shard has been downloaded by this path",
-        "A future bounded reader must pin dataset revision, verify exact shard metadata/hash, restrict the OpenCulture collection, and preserve row-level rights/attribution"
+        "Dataset Viewer /rows returns HTTP 422 because one Parquet row-group scan requires 808219040 bytes against the 300000000-byte service limit",
+        "Full tree inventory pagination must complete before reporting total dataset size",
+        "No source text or Parquet shard has been downloaded by this route",
+        "Future bounded reader must pin and verify exact shard hashes, identify OpenCulture rows, retain per-row license/attribution, and constrain memory"
       ]
     },
     {

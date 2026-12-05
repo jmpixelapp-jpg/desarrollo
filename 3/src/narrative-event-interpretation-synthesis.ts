@@ -49,6 +49,21 @@ export interface NarrativeEventInterpretationDossier {
     relatedAnnotationIds: readonly string[];
     description?: string;
     evidence: NarrativeCharacterArcSynthesisReport["dossiers"][number]["entries"][number]["evidence"];
+    precedingKnowledgeContext: readonly Readonly<{
+      entryId: string;
+      domain: "knowledge" | "memory";
+      itemId: string;
+      eventKind: string;
+      epistemicOrOriginKind: string;
+      documentId: string;
+      revision: number;
+      documentOrder: number;
+      chronologyOrder: number;
+      sourceStatus: "supported" | "ambiguous";
+      sequenceStatus: "ordered" | "order-tie";
+      contextStatus: "earlier-ordered-observation" | "review-required";
+      evidence: NarrativeProjectCharacterKnowledgeContextReport["evolution"]["tracks"][number]["entries"][number]["evidence"];
+    }>[];
   }>[];
   readonly referenceChainFindings: readonly Readonly<{
     findingId: string;
@@ -111,6 +126,9 @@ export interface NarrativeEventInterpretationSynthesisReport {
     eventsWithCharacterDecisions: number;
     eventsWithCharacterConsequences: number;
     eventsWithAmbiguousCharacterArcEntries: number;
+    eventsWithPrecedingKnowledgeContext: number;
+    precedingKnowledgeContextEntries: number;
+    ambiguousPrecedingKnowledgeContextEntries: number;
     eventsWithKnowledgeObservations: number;
     eventsWithAmbiguousKnowledgeObservations: number;
     eventsWithTiedKnowledgeObservations: number;
@@ -168,6 +186,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       ];
     });
     const revisions=(input.retrospectiveReframing?.findings??[]).filter(finding=>finding.targetEventId===event.eventId);
+    const allKnowledgeEntries=input.characterKnowledgeContext?.evolution.tracks.flatMap(track=>track.entries)??[];
     const characterArcEntries=(input.characterArcs?.dossiers??[]).flatMap(character=>character.entries
       .filter(entry=>entry.eventId===event.eventId)
       .filter(entry=>{
@@ -182,7 +201,21 @@ export function synthesizeNarrativeEventInterpretation(input: {
         annotationId:entry.annotationId,characterId:character.characterId,kind:entry.kind,
         chronologyOrder:entry.chronologyOrder,timelineId:entry.timelineId,status:entry.status,
         relationStatus:entry.relationStatus,relatedAnnotationIds:Object.freeze([...entry.relatedAnnotationIds]),
-        ...(entry.description!==undefined?{description:entry.description}:{}),evidence:entry.evidence
+        ...(entry.description!==undefined?{description:entry.description}:{}),evidence:entry.evidence,
+        precedingKnowledgeContext:Object.freeze(entry.kind==="decision"?allKnowledgeEntries
+          .filter(observation=>observation.sourceCharacterId===character.characterId&&observation.timelineId===entry.timelineId&&
+            observation.documentId===entry.evidence.documentId&&observation.revision===entry.evidence.revision&&
+            observation.chronologyOrder<entry.chronologyOrder)
+          .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId))
+          .map(observation=>Object.freeze({
+            entryId:observation.entryId,domain:observation.domain,itemId:observation.itemId,
+            eventKind:observation.eventKind,epistemicOrOriginKind:observation.epistemicOrOriginKind,
+            documentId:observation.documentId,revision:observation.revision,documentOrder:observation.documentOrder,
+            chronologyOrder:observation.chronologyOrder,sourceStatus:observation.sourceStatus,
+            sequenceStatus:observation.sequenceStatus,
+            contextStatus:observation.sourceStatus==="supported"&&observation.sequenceStatus==="ordered"?
+              "earlier-ordered-observation" as const:"review-required" as const,evidence:observation.evidence
+          })):[])
       })))
       .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.characterId.localeCompare(b.characterId)||a.annotationId.localeCompare(b.annotationId));
     const referenceChainFindings=(input.referenceChainContext?.items??[]).flatMap(context=>context.linkedIndirectClaims.flatMap(claim=>{
@@ -216,6 +249,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
     if(referenceChainFindings.some(entry=>entry.chainContextStatus==="identity-conflict-context"||entry.matchedContinuityStatus==="identity-conflict"||entry.relatedEndpoint.continuityStatus==="identity-conflict")) signals.push("indirect-reference-identity-conflict");
     if(knowledgeObservations.some(entry=>entry.sourceStatus==="ambiguous")) signals.push("character-knowledge-observation-ambiguous");
     if(knowledgeObservations.some(entry=>entry.sequenceStatus==="order-tie")) signals.push("character-knowledge-observation-order-tie");
+    if(characterArcEntries.some(entry=>entry.precedingKnowledgeContext.some(observation=>observation.contextStatus==="review-required"))) signals.push("character-decision-prior-knowledge-review-required");
     if(dialogue.some(match=>match.matchStatus==="ambiguous-containing-events")) signals.push("dialogue-event-location-ambiguous");
     if(dialogue.some(match=>match.matchStatus==="unmatched")) signals.push("dialogue-event-location-unmatched");
     if(exchanges.some(exchange=>exchange.status!=="linked-question-valid")) signals.push("dialogue-exchange-review-required");
@@ -266,6 +300,9 @@ export function synthesizeNarrativeEventInterpretation(input: {
       eventsWithCharacterDecisions:count(d=>d.characterArcEntries.some(entry=>entry.kind==="decision")),
       eventsWithCharacterConsequences:count(d=>d.characterArcEntries.some(entry=>entry.kind==="consequence")),
       eventsWithAmbiguousCharacterArcEntries:count(d=>d.characterArcEntries.some(entry=>entry.status==="ambiguous"||entry.relationStatus==="ambiguous"||entry.relationStatus==="unlinked")),
+      eventsWithPrecedingKnowledgeContext:count(d=>d.characterArcEntries.some(entry=>entry.kind==="decision"&&entry.precedingKnowledgeContext.length>0)),
+      precedingKnowledgeContextEntries:dossiers.reduce((n,d)=>n+d.characterArcEntries.reduce((m,e)=>m+e.precedingKnowledgeContext.length,0),0),
+      ambiguousPrecedingKnowledgeContextEntries:dossiers.reduce((n,d)=>n+d.characterArcEntries.reduce((m,e)=>m+e.precedingKnowledgeContext.filter(x=>x.contextStatus==="review-required").length,0),0),
       eventsWithKnowledgeObservations:count(d=>d.knowledgeObservations.length>0),
       eventsWithAmbiguousKnowledgeObservations:count(d=>d.knowledgeObservations.some(entry=>entry.sourceStatus==="ambiguous")),
       eventsWithTiedKnowledgeObservations:count(d=>d.knowledgeObservations.some(entry=>entry.sequenceStatus==="order-tie")),
@@ -281,6 +318,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       "Las observaciones de conocimiento y memoria se proyectan solo cuando su evidencia queda contenida en el span del acontecimiento y coincide documento/revisión; el vínculo no implica causalidad ni atribuye por sí solo un estado mental.",
       "Las cadenas de referencia indirecta se proyectan solo si la evidencia del extremo coincidente queda contenida en el acontecimiento con proyecto, documento y revisión exactos; se conservan candidatos, estado ambiguo y conflictos de identidad sin resolver correferencia ni causalidad.",
       "Las decisiones, cambios de estado y consecuencias de arcos de personaje se proyectan solo con evento, personaje y evidencia ya anotados; no se infieren motivos, causalidad ni evolución psicológica a partir de la secuencia.",
+      "Las observaciones previas de conocimiento/memoria se adjuntan a decisiones solo si comparten personaje, timeline, documento y revisión y tienen orden cronológico anterior; son contexto candidato, no evidencia de motivo ni causa de la decisión.",
       "sourceEventId se conserva como procedencia declarada, no como vínculo causal; las observaciones ambiguas o con empate de orden activan revisión.",
       "Los conflictos de afirmaciones y las relecturas retrospectivas permanecen sujetos a revisión humana.",
       "La síntesis no decide verdad, intención, fiabilidad narrativa ni comprensión efectiva del lector o personaje."

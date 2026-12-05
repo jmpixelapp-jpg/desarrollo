@@ -103,6 +103,37 @@ test("projects only accepted human associations into a document-scoped graph", (
   assert.ok(graph.omissions.some(item => /1 relaciones rechazadas o pendientes/u.test(item)));
 });
 
+test("rejects impossible calendar dates and clock values in review timestamps", () => {
+  const discovery = discover();
+  const review = reviewNarrativeActionRelationCandidates({
+    snapshot: source,
+    discovery,
+    decisions: [{ candidateId: discovery.candidates[0].id, outcome: "accept" }]
+  });
+  for (const reviewedAt of [
+    "2026-02-30T12:00:00Z",
+    "2026-13-01T12:00:00Z",
+    "2026-12-01T24:00:00Z",
+    "2026-12-01T12:60:00Z",
+    "2026-12-01T12:00:60Z",
+    "2026-12-01T12:00:00+01:60"
+  ]) {
+    assert.throws(() => projectReviewedNarrativeActionRelationsToGraph({
+      snapshot: source,
+      ...reviewMetadata,
+      reviewedAt,
+      review
+    }), /fecha y hora ISO 8601 válida/u);
+  }
+  const validLeapDay = projectReviewedNarrativeActionRelationsToGraph({
+    snapshot: source,
+    ...reviewMetadata,
+    reviewedAt: "2024-02-29T23:59:59.123-03:00",
+    review
+  });
+  assert.equal(validLeapDay.reviewedAt, "2024-02-29T23:59:59.123-03:00");
+});
+
 test("excludes rejected and pending candidates without inventing nodes or edges", () => {
   const discovery = discover();
   const result = reviewNarrativeActionRelationCandidates({

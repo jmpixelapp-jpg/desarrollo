@@ -309,3 +309,11 @@ test("requires an explicit transmitted relation for memory source chains",()=>{
  });
  assert.throws(()=>audit([base]),/sourceRelation transmitted explícitos/u);
 });
+
+test("rejects source chains on memory-use events",()=>{
+ assert.throws(()=>audit([event("invalid-use-chain","Lia recuerda la tormenta.",{
+  eventKind:"used",useMode:"mentioned",originKind:"told-by-other",
+  sourceId:"speaker:bea",sourceRelation:"transmitted",
+  sourceChain:["speaker:bea","document:letter"]
+ })]),/formación o corrección/u);
+});

@@ -216,3 +216,11 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Los expedientes ahora filtran las citas de la oración usando las señales de diálogo específicas de cada acontecimiento, evitando fuga de turnos y alertas falsas de atribución.
 - Regresión de dos turnos: cada expediente conserva su cita correspondiente y no hereda la cita del otro turno. Código `93f60e197511e1bbc767dba52e33c1e2d349f652`; prueba `5846c89b5e9198e96a02c73087baab9efba25da2`.
 - CI pendiente; no declarar integración completa hasta validar el nuevo commit.
+
+## COMPRENSIÓN-30 — atribución heurística de hablantes por turno (2026-12-04)
+
+- narrative-dialogue-speaker-candidates.ts agrupa combinaciones por cita y prioriza la combinación compatible de menor distancia textual; empates de atribución permanecen ambiguos y ninguna atribución se confirma automáticamente.
+- Regresiones: dos turnos distintos en una oración (Ana/Hola, Luis/Adiós) y empate entre dos atribuciones para una misma cita.
+- Commits: e99c859e54b8d12eca451632c3ff522eb9612181, 5162362c1f34950ba4424f3ba0c712f8ca1ad2b0, bfbe0bdbf2c8a4ad1249ba8dfe7c57a84f13fbae. CI de este incremento pendiente.
+- Integración 2→3 #47457882853: build independiente 2/3, suite 3 e integración 2→3 aprobados; suite 2 falló y requiere diagnóstico. No se declara el workflow global verde.
+- Bitácora: BITACORA_DE_DESARROLLO.md.

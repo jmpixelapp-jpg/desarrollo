@@ -69,7 +69,7 @@
         "exact dataset repository revision pinned to pinnedRevision",
         "Hugging Face Hub repository SHA must match before and after metadata-only layout inspection",
         "Dataset Viewer /rows row-group scan limit can block full-text access; never imply the Hub SHA fence attests each individual row",
-        "row.open type must equal OpenCulture; preserve the concrete row.collection subcollection name",
+        "Parquet field row.open_type must equal OpenCulture (dataset-card label 'open type'); preserve concrete row.collection subcollection name",
         "unique row identifier and HTTPS original-source URL for every accepted row",
         "source text within the 2 MiB per-document cap and at least 1000 Unicode code points",
         "exact target base/tag mapping from the local 30-language/97-tag catalog; never infer regional variants",

@@ -10,7 +10,7 @@ on:
       - '2/package.json'
       - '2/data/external-training-sources/registry.json'
       - '2/docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md'
-      - '.github/workflows/area2-pleias-common-corpus-layout.yml'
+      - '.github/workflows/area2-pleias-common-corpus-intake.yml'
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  private-source-intake:
+  private-source-layout:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

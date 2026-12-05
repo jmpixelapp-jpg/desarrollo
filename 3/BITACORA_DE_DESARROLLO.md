@@ -1,3 +1,12 @@
+## 2026-12-05 — COMPRENSIÓN-30: recuperar diálogo previo entre acontecimientos
+
+- Corrección funcional en `src/narrative-event-interpretation-synthesis.ts`: el contexto de diálogo previo de una decisión consultaba únicamente turnos indexados en el mismo `eventId`, por lo que omitía advertencias, explicaciones o intercambios anotados en acontecimientos anteriores del mismo documento.
+- Ahora la recuperación se acota por documento, revisión, timeline y participante; conserva el filtro de precedencia por span y exige participante coincidente. No mezcla timelines ni documentos/revisiones.
+- Regresión sintética: un turno supported de un acontecimiento anterior debe llegar a la decisión posterior; un turno del timeline alternativo queda excluido.
+- Commits: implementación `9513e0f`; prueba `f4361fe`; corrección del fixture `7f8eb43`.
+- Validación CI del HEAD actualizado: pendiente. No se declara type-check, build ni suite aprobados hasta observar el workflow.
+- Próximo paso: ejecutar CI de Área 3 y las integraciones 2→3 y 1→2→3; corregir cualquier fallo sin relajar procedencia, cronología ni aislamiento de timeline.
+
 ## 2026-12-04 — COMPRENSIÓN-30: validar procedencia de eventos y diálogo antes de fusionar
 
 - `src/narrative-pronoun-context-fusion.ts` valida ahora las listas de IDs de eventos, candidatos co-localizados e intervenciones de diálogo: exige IDs canónicos y sin duplicados.

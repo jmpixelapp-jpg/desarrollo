@@ -2763,3 +2763,9 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Se rechazan dependencias con etiqueta vacía o compuesta solo por espacios y aristas duplicadas con la misma combinación cabeza/dependiente/relación.
 - Evita contar dos veces el mismo rol semántico a partir de una dependencia repetida en el análisis sintáctico.
 - Regresiones sintéticas cubren ambos casos. Commits `967bb16`, `e499402`, `81b042e`; build/suite pendientes.
+
+
+### RUNTIME-30 — colecciones sintácticas ausentes o malformadas
+
+- `analyzeFrameCandidate` devuelve candidato inválido si `tokens` o `dependencies` no son arrays, evitando excepciones al iterar colecciones externas nulas o malformadas.
+- La regresión sintética ahora cubre tokens/dependencias nulos individualmente y colecciones completas nulas. Commits `b7762e4`, `8ae365d`; build/suite pendientes.

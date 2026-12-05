@@ -376,7 +376,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention",
   semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence",
   idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-context-evidence-and-abstention",
-  interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-source-spans-and-recomputed-contextual-pragmatic-score-and-boundary-checks",
+  interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-source-spans-recomputed-contextual-pragmatic-decisions-and-semantic-role-morphology-provenance",
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",
   languageSpecificWordRules: "not-implemented",

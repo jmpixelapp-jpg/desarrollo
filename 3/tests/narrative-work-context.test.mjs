@@ -162,3 +162,17 @@ test("orders character impacts by editorial chapter and event position", () => {
  });
  assert.deepEqual(result.characterImpacts.map(item=>item.impactId),["z-impact","a-impact"]);
 });
+
+test("orders temporal and causal work links by editorial event sequence",()=>{
+ const first=snap("chapter-z","Ana decide partir.");
+ const second=snap("chapter-a","Ana recuerda el viaje.");
+ const firstReport=report("chapter-z",first.text,"event-first","ana");
+ const secondReport=report("chapter-a",second.text,"event-second","ana");
+ firstReport.temporalEdges=[{relationId:"z-temporal",fromEventId:"event-first",toEventId:"event-first",relation:"before",status:"candidate",referenceEventCandidateIds:[],evidence:evidence("chapter-z",first.text)}];
+ secondReport.temporalEdges=[{relationId:"a-temporal",fromEventId:"event-second",toEventId:"event-second",relation:"after",status:"candidate",referenceEventCandidateIds:[],evidence:evidence("chapter-a",second.text)}];
+ firstReport.causalEdges=[{linkId:"z-causal",causeEventId:"event-first",effectEventId:"event-first",relation:"causes",status:"supported",evidence:evidence("chapter-z",first.text)}];
+ secondReport.causalEdges=[{linkId:"a-causal",causeEventId:"event-second",effectEventId:"event-second",relation:"causes",status:"supported",evidence:evidence("chapter-a",second.text)}];
+ const result=buildNarrativeWorkContext({snapshots:[first,second],reports:[firstReport,secondReport],documentOrderByDocument:{"chapter-z":0,"chapter-a":1}});
+ assert.deepEqual(result.temporalEdges.map(edge=>edge.relationId),["z-temporal","a-temporal"]);
+ assert.deepEqual(result.causalEdges.map(edge=>edge.linkId),["z-causal","a-causal"]);
+});

@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { LANGUAGE_CATALOG, resolveLanguageTag } from "../dist/index.js";
 
-export const RUNTIME30_HUMAN_REVIEW_SCHEMA_VERSION="1.0.0";
+export const RUNTIME30_HUMAN_REVIEW_SCHEMA_VERSION="1.1.0";
 export const RUNTIME30_HUMAN_REVIEW_DIMENSIONS=Object.freeze(["morphology","syntax","contextual-sense","semantic-relations","pragmatics-cultural"]);
 export const RUNTIME30_HUMAN_REVIEW_LANGUAGES=Object.freeze(LANGUAGE_CATALOG.map(item=>item.tag));
 export const RUNTIME30_HUMAN_REVIEW_VARIANT_TAGS=Object.freeze(LANGUAGE_CATALOG.flatMap(item=>[item.tag,...item.variants]));
@@ -76,7 +76,7 @@ export function buildRuntime30HumanValidationKit(input){
  const reviewerTemplate=cases.flatMap(x=>[1,2].map(reviewerSlot=>({schemaVersion:"1.0.0",caseId:x.caseId,languageTag:x.languageTag,dimension:x.dimension,reviewerSlot,reviewerReference:"",competenceEvidenceReference:"",variantExpertiseEvidenceReference:"",reviewEvidenceReference:"",independenceDeclaration:false,decision:"",reviewedAt:""})));
  const adjudicationTemplate=cases.map(x=>({schemaVersion:"1.0.0",caseId:x.caseId,languageTag:x.languageTag,dimension:x.dimension,adjudicatorReference:"",competenceEvidenceReference:"",adjudicationEvidenceReference:"",decision:"",reviewedAt:""}));
  const coverageMatrix=buildCoverageMatrix(cases);
- return Object.freeze({schemaVersion:"1.1.0",languageCount:30,variantCount:97,dimensionCount:5,caseCount:cases.length,requiredIndependentReviews:cases.length*2,requiredAdjudications:cases.length,humanValidationStatus:"pending-external-review",reviewerTemplate:Object.freeze(reviewerTemplate),adjudicationTemplate:Object.freeze(adjudicationTemplate),coverageMatrix:Object.freeze(coverageMatrix)});
+ return Object.freeze({schemaVersion:RUNTIME30_HUMAN_REVIEW_SCHEMA_VERSION,languageCount:30,variantCount:97,dimensionCount:5,caseCount:cases.length,requiredIndependentReviews:cases.length*2,requiredAdjudications:cases.length,humanValidationStatus:"pending-external-review",reviewerTemplate:Object.freeze(reviewerTemplate),adjudicationTemplate:Object.freeze(adjudicationTemplate),coverageMatrix:Object.freeze(coverageMatrix)});
 }
 export function auditRuntime30HumanValidation(input){
  const cases=parse(input?.casesText,"cases").map(validCase),reviews=parse(input?.reviewsText??"","reviews").map(validReview),adjudications=parse(input?.adjudicationsText??"","adjudications").map(validAdjudication);
@@ -104,7 +104,7 @@ export function auditRuntime30HumanValidation(input){
   };
  });
  const consensus=rows.filter(x=>x.status==="review-consensus-awaiting-external-authentication").length,ready=coverageMatrix.filter(x=>x.caseCount>=50&&x.reviewConsensusCount>=50).length;
- return Object.freeze({schemaVersion:"1.1.0",status:"audited-process-evidence",languageCount:30,variantCount:97,dimensionCount:5,caseCount:rows.length,reviewRecords:reviews.length,adjudicationRecords:adjudications.length,reviewConsensusAwaitingExternalAuthentication:consensus,dimensionsMeetingMinimum50ReviewedCases:ready,variantDimensionsMeetingMinimum50ReviewedCases:ready,coverageMatrix:Object.freeze(coverageMatrix),cases:Object.freeze(rows),speakerValidation:Object.freeze({status:"not-certified",reason:"identity and competence evidence require independent external authentication",evidenceReferencesAudited:false,nativeSpeakerStatusAuthenticated:false,minimumCasesPerLanguageDimension:50,minimumCasesPerVariantDimension:50,languageDimensionsAtMinimum:ready,variantDimensionsAtMinimum:ready,totalLanguageDimensions:485}),acceptance:Object.freeze({accreditedLanguages:0,accreditedVariants:0,accreditedDimensions:0,accreditedVariantDimensions:0,goldPackagesReleased:0,reason:"the intake cannot authenticate identities, credentials or native-speaker competence"})});
+ return Object.freeze({schemaVersion:RUNTIME30_HUMAN_REVIEW_SCHEMA_VERSION,status:"audited-process-evidence",languageCount:30,variantCount:97,dimensionCount:5,caseCount:rows.length,reviewRecords:reviews.length,adjudicationRecords:adjudications.length,reviewConsensusAwaitingExternalAuthentication:consensus,dimensionsMeetingMinimum50ReviewedCases:ready,variantDimensionsMeetingMinimum50ReviewedCases:ready,coverageMatrix:Object.freeze(coverageMatrix),cases:Object.freeze(rows),speakerValidation:Object.freeze({status:"not-certified",reason:"identity and competence evidence require independent external authentication",evidenceReferencesAudited:false,nativeSpeakerStatusAuthenticated:false,minimumCasesPerLanguageDimension:50,minimumCasesPerVariantDimension:50,languageDimensionsAtMinimum:ready,variantDimensionsAtMinimum:ready,totalLanguageDimensions:485,totalVariantDimensions:485}),acceptance:Object.freeze({accreditedLanguages:0,accreditedVariants:0,accreditedDimensions:0,accreditedVariantDimensions:0,goldPackagesReleased:0,reason:"the intake cannot authenticate identities, credentials or native-speaker competence"})});
 }
 async function main(){
  const args=new Map();for(const a of process.argv.slice(2)){const m=/^--(cases|reviews|adjudications|output)=(.*)$/u.exec(a);if(!m||args.has(m[1]))throw Error("invalid arg "+a);args.set(m[1],m[2]);}

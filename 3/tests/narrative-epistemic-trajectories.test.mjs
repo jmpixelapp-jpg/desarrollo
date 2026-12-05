@@ -54,3 +54,18 @@ test("classifies a final divergence after earlier agreement as divergence",()=>{
  assert.equal(r.findings[0].checkpoints.at(-1).sameAnnotationState,false);
  assert.equal(r.findings[0].status,"annotation-states-diverge");
 });
+
+test("mantiene el último estado de cada personaje en historiales extensos ordenados",()=>{
+ const entries=[];
+ for(let i=1;i<=250;i++){
+  entries.push({...entry("ana-"+i,"ana","d1","state-"+i),chronologyOrder:i});
+  entries.push({...entry("luis-"+i,"luis","d1","state-"+i),chronologyOrder:i});
+ }
+ const result=run(entries);
+ const checkpoints=result.findings[0].checkpoints;
+ assert.equal(checkpoints.length,250);
+ assert.equal(checkpoints[0].leftEntryId,"ana-1");
+ assert.equal(checkpoints[124].leftEntryId,"ana-125");
+ assert.equal(checkpoints[249].leftEntryId,"ana-250");
+ assert.equal(checkpoints[249].rightEntryId,"luis-250");
+});

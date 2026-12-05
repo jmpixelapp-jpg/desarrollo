@@ -55,6 +55,7 @@ export interface NarrativeEventInterpretationDossier {
   readonly characterArcEntries: readonly Readonly<{
     annotationId: string;
     characterId: string;
+    eventId: string;
     kind: "state-change" | "decision" | "consequence";
     chronologyOrder: number;
     timelineId: string;
@@ -231,7 +232,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
           event.evidence.excerpt.slice(relativeStart,relativeEnd)===evidence.excerpt;
       })
       .map(entry=>Object.freeze({
-        annotationId:entry.annotationId,characterId:character.characterId,kind:entry.kind,
+        annotationId:entry.annotationId,characterId:character.characterId,eventId:entry.eventId,kind:entry.kind,
         chronologyOrder:entry.chronologyOrder,timelineId:entry.timelineId,status:entry.status,
         relationStatus:entry.relationStatus,relatedAnnotationIds:Object.freeze([...entry.relatedAnnotationIds]),
         ...(entry.description!==undefined?{description:entry.description}:{}),evidence:entry.evidence,

@@ -95,7 +95,7 @@ export function integrateNarrativeCharacterEvolution(
   }>();
   for (const group of evolution.groups) {
     for (const document of group.documents) {
-      const key = document.documentId + "\\u0000" + document.revision;
+      const key = document.documentId + "\u0000" + document.revision;
       const coverage = coverageByDocument.get(key) ?? {
         continuityGroupIds: new Set<string>(),
         facets: 0,
@@ -117,7 +117,7 @@ export function integrateNarrativeCharacterEvolution(
   }
   const documentCoverage = input.documentOrders
     .map(order => {
-      const coverage = coverageByDocument.get(order.documentId + "\\u0000" + order.revision);
+      const coverage = coverageByDocument.get(order.documentId + "\u0000" + order.revision);
       return Object.freeze({
         documentId: order.documentId,
         revision: order.revision,

@@ -781,6 +781,27 @@ test("rechaza un resourceId vacío antes de procesar el corpus",async t=>{
   assert.match(slot.error,/resourceId no vacío/u);
 });
 
+test("bloquea un documents.jsonl simbólico sin leer ni exponer el archivo externo",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const outside=join(f.root,"outside-documents.jsonl");
+  const privateMarker="PRIVATE_EXTERNAL_INTAKE_SENTINEL_7f3c";
+  await writeFile(outside,JSON.stringify({sourceId:"outside-source",text:privateMarker})+"\\n","utf8");
+  const target=join(f.workspace,"targets","en","literary-corpus","documents.jsonl");
+  await rm(target);
+  await symlink(outside,target,"file");
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"blocked");
+  assert.equal(slot.diagnosticCode,"slot-validation-failed");
+  assert.equal(slot.recommendedAction,"manual-review-preserve-files");
+  assert.equal(report.gateEffect,"none");
+  assert.equal(JSON.stringify(report).includes(privateMarker),false);
+  assert.equal(JSON.stringify(report).includes(outside),false);
+});
+
 test("rechaza una ruta de workspace que sea un enlace simbólico",async t=>{
   const f=await fixture(t);
   await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});

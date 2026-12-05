@@ -123,3 +123,43 @@ test("aggregates document coverage across multiple eligible continuity groups", 
     { documentId: "d2", continuityGroups: 1, facets: 2, supportedFacets: 0 }
   ]);
 });
+
+function knowledgeEvolutionFixture(projectId = "p") {
+  const makeEntry = (entryId, groupId, sourceCharacterId, documentId, scopedCharacterId) => ({
+    entryId, domain: "knowledge", continuityGroupId: groupId, sourceCharacterId, scopedCharacterId,
+    itemId: "shared-fact", timelineId: "main", documentId, revision: 1, documentOrder: 0,
+    chronologyOrder: 1, eventKind: "acquired", epistemicOrOriginKind: "fact",
+    evidence: { projectId, documentId, revision: 1, start: 0, end: 1, excerpt: "x" },
+    sourceStatus: "supported", sequenceStatus: "ordered"
+  });
+  return {
+    version: "0.1.0", projectId,
+    tracks: [
+      { trackId: "knowledge:g", continuityGroupId: "g", domain: "knowledge", itemId: "shared-fact", timelineId: "main",
+        entries: [makeEntry("entry-g", "g", "a", "d1", "d1@1::a")], status: "ordered-observations" },
+      { trackId: "knowledge:conflict", continuityGroupId: "conflict", domain: "knowledge", itemId: "shared-fact", timelineId: "main",
+        entries: [makeEntry("entry-conflict", "conflict", "b", "d1", "d1@1::b")], status: "ordered-observations" }
+    ],
+    counts: { tracks: 2, entries: 2, knowledgeEntries: 2, memoryEntries: 0, ambiguousEntries: 0, tiedEntries: 0, characters: 2 },
+    limitations: []
+  };
+}
+
+test("integra trayectorias epistémicas opcionales y conserva conflictos de identidad", () => {
+  const report = integrateNarrativeCharacterEvolution({ ...fixture(), knowledgeEvolution: knowledgeEvolutionFixture() });
+  assert.equal(report.counts.epistemicTrajectoryPairs, 1);
+  assert.equal(report.epistemicTrajectories.finding[0], undefined);
+  assert.equal(report.epistemicTrajectories.findings[0].status, "identity-conflict");
+});
+
+test("rechaza informes epistémicos pertenecientes a otro proyecto", () => {
+  assert.throws(() => integrateNarrativeCharacterEvolution({
+    ...fixture(), knowledgeEvolution: knowledgeEvolutionFixture("other-project")
+  }), /mismo proyecto/u);
+});
+
+test("mantiene compatible la integración cuando no se proporciona evolución epistémica", () => {
+  const report = integrateNarrativeCharacterEvolution(fixture());
+  assert.equal(report.epistemicTrajectories, undefined);
+  assert.equal(report.counts.epistemicTrajectoryPairs, 0);
+});

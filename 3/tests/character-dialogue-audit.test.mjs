@@ -216,3 +216,15 @@ test("rejects padded dialogue and participant identifiers instead of accepting a
     assert.throws(() => audit([item]), /identificador no vacío/u);
   }
 });
+
+test("preserves direct, indirect and free-indirect discourse annotations separately", () => {
+  const result = audit([
+    event("direct", "Ana pregunta a Luis.", { discourseMode: "direct" }),
+    event("indirect", "Luis revela el secreto.", { discourseMode: "indirect" }, 21),
+    event("free-indirect", "Ana menciona la clave.", { discourseMode: "free-indirect" }, 43),
+    event("reported", "Luis responde a Ana.", { discourseMode: "reported" }, 67)
+  ]);
+  assert.deepEqual(result.discourseModeCounts, {
+    direct: 1, indirect: 1, "free-indirect": 1, reported: 1, unclassified: 0
+  });
+});

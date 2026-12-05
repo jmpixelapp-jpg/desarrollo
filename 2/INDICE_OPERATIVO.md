@@ -399,3 +399,7 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Regresión sintética para 30 de febrero, mes 13, hora 24, minuto 60, segundo 60 y desplazamiento `+01:60`; se conserva una fecha bisiesta válida con zona horaria y milisegundos.
 - Commits: `76cbc34a` (implementación), `ecef9411` (pruebas).
 - CI de la nueva revisión pendiente; no se declara aprobada hasta completar build y suite de Área 2 e integración con Área 3.
+
+## DATA-30 — incremento de integridad y rendimiento (2026-12-05)
+
+- `dialogue-participant-assignments-adapter.ts` ahora exige que los identificadores y cadenas normalizadas no tengan espacios iniciales/finales. Evita aceptar IDs visualmente iguales pero distintos en comparaciones exactas. Regresión para IDs de asignación e intervención con padding. Commits: `d449931a`, `8cdf7aff`. CI del HEAD final pendiente.

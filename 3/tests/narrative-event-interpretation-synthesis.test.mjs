@@ -107,6 +107,19 @@ test("adds earlier same-document knowledge and memory as candidate context for c
  assert.ok(report.dossiers.find(x=>x.eventId==="e1").reviewSignals.includes("character-decision-prior-knowledge-review-required"));
  assert.ok(report.limitations.some(x=>x.includes("no evidencia de motivo ni causa")));
 });
+test("indexes preceding dialogue by event, timeline and participant without cross-context leakage",()=>{
+ const contextualWork={...work,events:[event("e1","chapter-1","Antes. Ana abrió la puerta.") ]};
+ const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"decision-indexed-dialogue",kind:"decision",eventId:"e1",chronologyOrder:10,timelineId:"main",status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-1","Ana abrió la puerta.",7)}
+ ]}]};
+ const matches=Array.from({length:1200},(_,i)=>({utteranceId:"noise-"+i,utteranceEvidence:evidence("chapter-1","Antes."),speakerId:"other-"+i,recipientId:"guard",timelineId:"main",eventKind:"statement",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e1"],matchStatus:"unique-containing-event"}));
+ matches.push({utteranceId:"relevant-prior",utteranceEvidence:evidence("chapter-1","Antes."),speakerId:"ana",recipientId:"guard",timelineId:"main",eventKind:"disclosure",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e1"],matchStatus:"unique-containing-event"});
+ matches.push({utteranceId:"other-timeline",utteranceEvidence:evidence("chapter-1","Antes."),speakerId:"ana",recipientId:"guard",timelineId:"alternate",eventKind:"statement",sourceStatus:"supported",resolutionStatus:"not-confirmed",eventCandidateIds:["e1"],matchStatus:"unique-containing-event"});
+ const report=synthesizeNarrativeEventInterpretation({work:contextualWork,characterArcs,dialogueBridge:{projectId:"synthesis-project",matches}});
+ const decision=report.dossiers[0].characterArcEntries[0];
+ assert.deepEqual(decision.precedingDialogueContext.map(turn=>turn.utteranceId),["relevant-prior"]);
+});
+
 test("attaches earlier same-character dialogue as decision context and preserves ambiguous turns",()=>{
  const contextualWork={...work,events:[event("e1","chapter-1","Antes. Ana abrió la puerta."),work.events[1]]};
  const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[

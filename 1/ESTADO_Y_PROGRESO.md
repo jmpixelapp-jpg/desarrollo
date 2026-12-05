@@ -24,7 +24,7 @@ Fuente detallada del corte: [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOM
 
 - Al inicio, los paquetes completos de datos reales acreditados eran 0/30. Ese valor describe el comienzo del proyecto y no debe reutilizarse como descripción de los recursos actualmente registrados.
 - Los tests de LNG-003D usaban fixtures sintéticos y validaban contratos/integridad, no calidad lingüística.
-- El motor de interpretación LNG-012 sigue bloqueado hasta completar los 30 paquetes. Esta restricción no impide crear datos de morfología/sintaxis ahora.
+- El desarrollo de interpretación LNG-012 corresponde a Carpeta 3 y continúa en paralelo. La disponibilidad de paquetes completos condiciona solo las integraciones y declaraciones de aceptación que requieran esos datos.
 - La instrucción operativa actual es `docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md`.
 
 ## Registro inicial — 2026-11-29

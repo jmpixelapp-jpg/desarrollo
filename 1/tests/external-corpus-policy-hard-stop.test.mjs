@@ -6,8 +6,8 @@ import { loadSourceRegistry } from "../scripts/acquire-tatoeba-corpus.mjs";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("narrow owner permission allows only the dedicated literature source list; generic adapters remain blocked", () => {
-  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-CC0-PD-TEST-VALIDATION-2026-12-05");
+test("owner permission enables the dedicated literature trainer while generic adapters remain blocked", () => {
+  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-CC0-PD-TRAINING-2026-12-05");
   assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
   for (const operation of [
     "acquire-tatoeba-corpus.mjs","audit-tatoeba-corpus.mjs",
@@ -33,12 +33,12 @@ test("the historical Tatoeba registry remains independently suspended", async ()
   assert.equal(tatoeba.languageCodes.length, 30);
 });
 
-test("the dedicated real-text workflow performs runtime tests only and creates no model/profile artifact", async () => {
+test("the dedicated real-text workflow trains a private profile and never uploads source texts", async () => {
   const workflow = await read("../../.github/workflows/area-1-runtime30-licensed-literature-training.yml");
-  assert.match(workflow, /runtime testing/u);
-  assert.match(workflow, /validate:approved-literature-runtime30/u);
-  assert.doesNotMatch(workflow, /train:approved-literature-runtime30|train private profile|upload-artifact|character-profile/u);
-  assert.match(workflow, /rm -rf "\$TEMP_VALIDATION_DIR"/u);
+  assert.match(workflow, /training with allowlisted CC0\/public-domain literature/u);
+  assert.match(workflow, /train:approved-literature-runtime30/u);
+  assert.doesNotMatch(workflow, /training performed.*false|no training|source text.*artifact/u);
+  assert.match(workflow, /rm -rf "\$TEMP_TRAINING_DIR"/u);
 });
 
 test("legacy Windows launchers stay stopped", async () => {

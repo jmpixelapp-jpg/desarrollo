@@ -1,9 +1,11 @@
 /**
- * RUNTIME-30 morphology layer: reviewed exact-form lookup.
+ * RUNTIME-30 morphology layer: reviewed exact-form lookup plus bounded,
+ * one-step productive derivation from exact-variant approved affix rules.
  *
- * This is a conservative finite lexicon lookup, not a productive morphological
- * generator or a statistical parser. Unknown forms remain unknown and homographs
- * retain every distinct approved analysis.
+ * Prefix, suffix and circumfix operations are executed only when declared by
+ * a verified project-owned package. Unknown forms remain unknown and
+ * homographs retain every distinct approved analysis; this is not a general
+ * statistical or non-concatenative morphological parser.
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 import { validateLanguageDataPackageManifest, verifyLanguageDataPackageAssets, MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES } from "./language-data-package.js";

@@ -262,8 +262,21 @@ El informe publica solo conteos y categorías estables; no incluye texto fuente,
 
 ## Cobertura actual de adquisición humana externa — 5 de diciembre de 2026
 
-El catálogo fijado de DATA-163 contiene **27 obras de 27 idiomas base**: `ar`, `bn`, `cs`, `de`, `el`, `en`, `es`, `fa`, `fr`, `he`, `hi`, `it`, `ja`, `ko`, `nl`, `no`, `pl`, `pt`, `ru`, `sv`, `ta`, `th`, `tr`, `uk`, `ur`, `vi`, `zh`. Los registros GitHub se fijan al commit `9b46e42725b2a7409d057eed93498682a3801099` de la colección `tideswellgroup/multilingual-classics-markdown`; el resto son una obra Tamil de Wikisource y una obra sueca de Litteraturbanken con revisión independiente.
+El catálogo operativo DATA-163 ya contiene **30 recursos allowlisted en los 30 idiomas base del proyecto**. Esta cifra representa registros de fuentes revisados y configurados, no descargas ya realizadas ni corpus original humano propio aceptado por DATA-30.
 
-Faltan fuentes aprobadas para `da`, `id` y `ro`. Además, el lote actual solo cuenta códigos base; una sourceLocale como `de-DE` o `zh-Hans` conserva la procedencia original, pero no acredita una variante regional del proyecto por sí sola. Las 67 variantes regionales requieren evidencia propia y no se infieren geográficamente.
+| Adaptador / origen | Recursos | Idiomas base | Derechos de la obra/edición y transcripción |
+|---|---:|---:|---|
+| GitHub, colección multilingüe fijada al commit `9b46e42725b2a7409d057eed93498682a3801099` | 25 | 25 | PD revisado por obra/edición + CC0 1.0 para la rendición Markdown |
+| Wikisource Tamil | 1 | 1 | PD/CC0 |
+| Wikisource danés e indonesio | 2 | 2 | Obra PD en Brasil + transcripción CC BY-SA 4.0; atribución obligatoria |
+| Litteraturbanken sueco | 1 | 1 | PD/CC0 revisado por obra, edición y transcripción |
+| Romanian DraCor TEI | 1 | 1 | Obra/edición PD + TEI CC0; XML de origen y extracción se conservan por separado |
+| **Total** | **30** | **30** | **28 transcripciones CC0 y 2 transcripciones CC BY-SA 4.0** |
 
-Los nuevos registros preservan el idioma original, autor, obra, edición, URL, commit/ruta fuente, fecha de revisión, fundamento PD en Brasil, evidencia CC0 de la transcripción y calidad/advertencias conocidas. El corpus de prueba es externo y privado; no se suma a los 1.940 textos asistidos por IA ni al inventario humano author-owned. La existencia del catálogo no significa que la descarga ya se ejecutó: la cobertura adquirida solo se contabiliza tras una ejecución real con hashes y auditoría.
+Idiomas base configurados: `ar`, `bn`, `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fr`, `he`, `hi`, `id`, `it`, `ja`, `ko`, `nl`, `no`, `pl`, `pt`, `ro`, `ru`, `sv`, `ta`, `th`, `tr`, `uk`, `ur`, `vi`, `zh`.
+
+**Calidad y límites de fuente:** `Student Hidjo` (indonesio) se incluye deliberadamente como transcripción conocida incompleta: la página actual solo expone cinco entradas de capítulo. Su manifiesto conserva esta condición y la etapa de preparación debe emitir `known-incomplete`/revisión recomendada; no se cuenta como obra completa. La muestra danesa preserva su licencia CC BY-SA 4.0 y atribución. La obra rumana `Iorgu de la Sadagura` se fija a commit y Git blob SHA-1; la adquisición conserva el TEI original y la extracción UTF-8 con hashes independientes, además de conservar hablantes, escenas, párrafos y acotaciones.
+
+**Límites de cobertura:** los 30 recursos se asignan solo a sus códigos base. Un locale de procedencia como `de-DE` o `zh-Hans` no acredita automáticamente la variante regional del catálogo. Las **67 variantes regionales** siguen requiriendo escritos y fuentes con evidencia propia. Tampoco se suman estos recursos externos al inventario de escritos originales humanos del proyecto: los 1.940 escritos existentes siguen declarados como asistidos por IA, no humanos/no gold.
+
+El comando de lote y sus pruebas ya están configurados para recorrer los 30 recursos. **Aún no se registra una ejecución de las 30 descargas ni una cobertura adquirida de 30/30 en esta sesión.** La cobertura se contabilizará únicamente después de una ejecución real que conserve los bytes, valide derechos, hashes y manifiestos, ejecute preparación y auditoría, y deje un informe de resultados.

@@ -259,3 +259,42 @@ test("indexes temporal and causal relationships across a large document without 
  assert.deepEqual(report.dossiers[size-1].incomingCausalLinks,[`scale-causal-${size-2}`]);
  assert.equal(report.counts.eventsWithCausalContext,size);
 });
+
+
+test("indexes indirect reference-chain claims by document revision across a large narrative",()=>{
+ const size=300;
+ const events=Array.from({length:size},(_,index)=>event(
+  `reference-scale-event-${index}`,"chapter-1",`Acontecimiento narrativo ${index}.`,index*32,
+  index>0?`reference-scale-event-${index-1}`:null,
+  index<size-1?`reference-scale-event-${index+1}`:null
+ ));
+ const related={projectId:"synthesis-project",documentId:"chapter-3",revision:1,start:0,end:4,excerpt:"Luis"};
+ const referenceChainContext={projectId:"synthesis-project",items:Array.from({length:size},(_,index)=>{
+  const matched=evidence("chapter-1",`Acontecimiento narrativo ${index}.`,index*32);
+  const endpoint={entityId:`entity-${index}`,scopedCharacterId:`character-${index}`,documentId:"chapter-3",revision:1,continuityGroupId:`continuity-${index}`,continuityStatus:"reviewed-continuity"};
+  return {
+   findingId:`reference-finding-${index}`,candidateEntityId:`entity-${index}`,
+   pronounDocumentId:"chapter-1",candidateContextDocuments:["chapter-1","chapter-3"],
+   relatedDocumentIds:["chapter-1","chapter-3"],chainContextStatus:"linked-indirect-claims",
+   resolutionStatus:"not-confirmed",
+   linkedIndirectClaims:[{
+    claimId:`reference-claim-${index}`,annotationId:`reference-annotation-${index}`,
+    relationKind:"role-association",annotationStatus:"supported",resolutionStatus:"not-confirmed",
+    matchedEndpoint:"source",matchedEntityId:`entity-${index}`,matchedDocumentId:"chapter-1",
+    matchedContinuityStatus:"reviewed-continuity",relatedEndpoint:endpoint,
+    sourceEvidence:matched,targetEvidence:related,evidencePairVerified:true,
+    evidenceDocumentRelation:"cross-document"
+   }]
+  };
+ })};
+ const largeWork={...work,events,temporalEdges:[],causalEdges:[],characterImpacts:[]};
+ const report=synthesizeNarrativeEventInterpretation({work:largeWork,referenceChainContext});
+ assert.equal(report.dossiers.length,size);
+ for(let index=0;index<size;index++){
+  const dossier=report.dossiers.find(item=>item.eventId===`reference-scale-event-${index}`);
+  assert.deepEqual(dossier.referenceChainFindings.map(item=>item.claimId),[`reference-claim-${index}`]);
+  assert.equal(dossier.referenceChainFindings[0].resolutionStatus,"not-confirmed");
+ }
+ assert.equal(report.counts.eventsWithReferenceChainContext,size);
+ assert.equal(report.counts.eventsWithIdentityConflictReferenceChains,0);
+});

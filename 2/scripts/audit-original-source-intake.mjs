@@ -10,11 +10,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { ingestSourceCorpusJsonlResource, sha256Bytes, sha256Utf8, utf8ByteLength } from "../dist/index.js";
 import { DEFAULT_SOURCE_CORPUS_TARGET_CATALOG, loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 import { loadCreatorTrustStore, verifyHumanAuthorshipDeclaration } from "./human-authorship-attestation.mjs";
+import { DEFAULT_SOURCE_INTAKE_WORKSPACE } from "./source-intake-workspace-path.mjs";
 
 const SCRIPT_DIRECTORY=dirname(fileURLToPath(import.meta.url));
 const DEFAULT_AREA1_ROOT=resolve(SCRIPT_DIRECTORY,"../../1");
 const DEFAULT_TARGET_CATALOG=DEFAULT_SOURCE_CORPUS_TARGET_CATALOG;
-const DEFAULT_WORKSPACE=resolve(SCRIPT_DIRECTORY,"../.private-source-intake-v2");
+export const DEFAULT_WORKSPACE=DEFAULT_SOURCE_INTAKE_WORKSPACE;
 const LANGUAGE_CODES=Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
   "tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"
@@ -173,6 +174,8 @@ function emptySlot(target,family){
     crossVariantDuplicateResourceCount:0,
     duplicateResourceIdCount:0,
     error:null,
+    diagnosticCode:"none",
+    recommendedAction:"none",
     documentsPath:"targets/"+target.languageTag+"/"+family+"/documents.jsonl",
     resourcePath:"targets/"+target.languageTag+"/"+family+"/resource.json"
   };
@@ -245,11 +248,15 @@ export async function auditOriginalSourceIntake({
           try{
             await readResourceDeclaration(target,family,result);
             result.status="blocked";
+            result.diagnosticCode="receipt-resource-with-empty-payload";
+            result.recommendedAction="manual-review-preserve-files";
             result.error="resource.json declara un recurso, pero documents.jsonl está vacío.";
             result.missingRequirements=[result.error];
           }catch(error){
             if(error?.code!=="ENOENT"){
               result.status="blocked";
+              result.diagnosticCode="receipt-resource-metadata-invalid";
+              result.recommendedAction="manual-review-preserve-files";
               result.error=safeError(error);
               result.missingRequirements=[result.error];
             }
@@ -346,6 +353,8 @@ export async function auditOriginalSourceIntake({
         if(error?.code==="ENOENT"){
           if(result.resourceByteLength>0){
             result.status="blocked";
+            result.diagnosticCode="receipt-payload-without-resource-metadata";
+            result.recommendedAction="manual-review-preserve-files";
             result.error="Falta resource.json para un JSONL recibido.";
             result.missingRequirements=[result.error];
           }else{
@@ -354,11 +363,15 @@ export async function auditOriginalSourceIntake({
             try{
               await readResourceDeclaration(target,family,result);
               result.status="blocked";
+              result.diagnosticCode="receipt-resource-without-payload";
+              result.recommendedAction="manual-review-preserve-files";
               result.error="resource.json declara un recurso, pero documents.jsonl está ausente.";
               result.missingRequirements=[result.error];
             }catch(metadataError){
               if(metadataError?.code!=="ENOENT"){
                 result.status="blocked";
+                result.diagnosticCode="receipt-resource-metadata-invalid";
+                result.recommendedAction="manual-review-preserve-files";
                 result.error=safeError(metadataError);
                 result.missingRequirements=[result.error];
               }
@@ -366,6 +379,11 @@ export async function auditOriginalSourceIntake({
           }
         }else{
           result.status="blocked";
+          result.diagnosticCode=error instanceof Error &&
+            /SHA-256 declarado no coincide con el archivo/u.test(error.message)
+            ?"resource-hash-mismatch"
+            :"slot-validation-failed";
+          result.recommendedAction="manual-review-preserve-files";
           result.error=safeError(error);
           result.missingRequirements=[result.error];
         }
@@ -405,6 +423,11 @@ export async function auditOriginalSourceIntake({
     return Object.freeze({
       ...item,
       status:"blocked",
+      diagnosticCode:(item.diagnosticCode==="none" ||
+        item.diagnosticCode==="slot-validation-failed")
+        ?"cross-variant-identity-conflict"
+        :item.diagnosticCode,
+      recommendedAction:"manual-review-preserve-files",
       meetsStructuralMinimum:false,
       crossVariantDuplicateSourceCount:conflict.sourceCount,
       crossVariantDuplicateTextCount:conflict.textCount,

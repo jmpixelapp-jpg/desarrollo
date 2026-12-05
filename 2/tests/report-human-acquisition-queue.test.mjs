@@ -3,10 +3,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
-import { auditOriginalSourceIntake } from "../scripts/audit-original-source-intake.mjs";
+import { auditOriginalSourceIntake, DEFAULT_WORKSPACE as AUDIT_DEFAULT_WORKSPACE } from "../scripts/audit-original-source-intake.mjs";
+import { DEFAULT_SOURCE_INTAKE_WORKSPACE } from "../scripts/source-intake-workspace-path.mjs";
 import { prepareOriginalSourceIntake } from "../scripts/prepare-original-source-intake.mjs";
 import {
   createHumanAcquisitionQueue,
+  DEFAULT_WORKSPACE,
   main,
   renderHumanAcquisitionQueueCsv,
   renderHumanAcquisitionTagProgressCsv
@@ -66,6 +68,58 @@ test("DATA-149 exports all 194 real intake slots without inventing authors or do
   assert.equal(/\\b[a-f0-9]{64}\\b/u.test(JSON.stringify(queue)), false);
 });
 
+test("DATA-149 shares the canonical intake workspace with the auditor and coverage flow", async () => {
+  assert.equal(DEFAULT_WORKSPACE, DEFAULT_SOURCE_INTAKE_WORKSPACE);
+  assert.equal(DEFAULT_WORKSPACE, AUDIT_DEFAULT_WORKSPACE);
+});
+
+test("DATA-188 diagnostic codes reach human acquisition queue rows and tag summaries", async t => {
+  const fixture = await createEmptyQueueFixture(t);
+  const slots = fixture.audit.slots.map(slot => ({ ...slot }));
+  const blocked = slots.find(slot =>
+    slot.languageTag === "es" && slot.family === "literary-corpus"
+  );
+  blocked.status = "blocked";
+  blocked.diagnosticCode = "receipt-resource-with-empty-payload";
+  blocked.recommendedAction = "manual-review-preserve-files";
+  blocked.documentCount = 0;
+  blocked.meetsStructuralMinimum = false;
+  const mixedAudit = {
+    ...fixture.audit,
+    slots,
+    notReceivedSlotCount: 193,
+    blockedSlotCount: 1
+  };
+  const queue = createHumanAcquisitionQueue(mixedAudit);
+  const row = queue.rows.find(item =>
+    item.languageTag === "es" && item.family === "literary-corpus"
+  );
+  const family = queue.tagProgress.find(item => item.languageTag === "es")
+    .families.find(item => item.family === "literary-corpus");
+  const tag = queue.tagProgress.find(item => item.languageTag === "es");
+
+  assert.equal(row.diagnosticCode, "receipt-resource-with-empty-payload");
+  assert.equal(row.recommendedAction, "manual-review-preserve-files");
+  assert.equal(row.nextAction, "preserve-intake-files-and-request-manual-recovery-review");
+  assert.equal(family.diagnosticCode, row.diagnosticCode);
+  assert.equal(family.recommendedAction, row.recommendedAction);
+  assert.equal(family.nextAction, row.nextAction);
+  assert.equal(tag.diagnosticCount, 1);
+  assert.deepEqual(tag.diagnosticCodes, ["receipt-resource-with-empty-payload"]);
+  assert.equal(tag.nextAction, row.nextAction);
+
+  const csv = renderHumanAcquisitionQueueCsv(queue);
+  const tagCsv = renderHumanAcquisitionTagProgressCsv(queue);
+  assert.match(csv, /receipt-resource-with-empty-payload,manual-review-preserve-files/u);
+  assert.match(tagCsv, /receipt-resource-with-empty-payload/u);
+  const serialized = JSON.stringify(queue);
+  assert.equal(serialized.includes("documentsPath"), false);
+  assert.equal(serialized.includes("resourceSha256"), false);
+  assert.equal(serialized.includes("private-source-intake"), false);
+  assert.equal(queue.rows.every(item => !Object.hasOwn(item, "documentId")), true);
+  assert.equal(queue.privacy.sourceTextIncluded, false);
+});
+
 test("DATA-149 CSV has one row per tag/family and remains machine-readable", async t => {
   const fixture = await createEmptyQueueFixture(t);
   const queue = createHumanAcquisitionQueue(fixture.audit);
@@ -73,8 +127,8 @@ test("DATA-149 CSV has one row per tag/family and remains machine-readable", asy
   const lines = csv.trimEnd().split("\r\n");
   assert.equal(lines.length, 195);
   assert.match(lines[0], /^baseLanguage,languageTag,family,status,/u);
-  assert.match(csv, /en,en,dialogue-corpus,not-received,0,3,3,2,2,/u);
-  assert.match(csv, /zh,zh,literary-corpus,not-received,0,3,3,2,2,/u);
+  assert.match(csv, /en,en,dialogue-corpus,not-received,none,none,0,3,3,2,2,/u);
+  assert.match(csv, /zh,zh,literary-corpus,not-received,none,none,0,3,3,2,2,/u);
   assert.equal(csv.includes("An original"), false);
   assert.equal(csv.includes("documentId"), false);
 });

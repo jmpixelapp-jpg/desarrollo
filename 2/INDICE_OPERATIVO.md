@@ -1,3 +1,70 @@
+## DATA-192 — solicitudes de alta de clave de creador Ed25519 (5 de diciembre de 2026)
+
+- Nuevo CLI para crear y verificar una solicitud local de alta de clave con challenge y firma de posesión Ed25519.
+- El request prueba control de la clave, pero queda `pending-owner-review`: no inscribe la clave, no autentica identidad y no habilita recepción.
+- La clave privada solo se lee localmente; el request guarda clave pública, huella, challenge y firma. Escritura exclusiva, sin sobrescritura.
+- Pruebas cubren par no coincidente, manipulación, expiración, clave RSA/privada en campo público, campos extra y privacidad.
+- CI del nuevo HEAD pendiente. Ficha: [DATA-192](docs/DATA_192_CREATOR_KEY_ENROLLMENT_REQUEST.md).
+
+## DATA-185 a DATA-191 — intake consistente, concurrencia y recuperación (validación completa 5 de diciembre de 2026)
+
+- Reporte, preparador, auditor, ingesta JSONL y cola humana comparten una única ruta canónica del workspace v2.
+- El importador reserva el slot de forma exclusiva antes de abrir el JSONL; la prueba de 12 entregas simultáneas pasó.
+- Auditoría y salidas JSON/Markdown/TSV/CSV conservan diagnósticos estables para recepción incompleta, hash incorrecto y conflictos entre variantes, con preservación y revisión manual.
+- PR aislada #351 (solo carpeta 2/): [fix DATA-30](https://github.com/jmpixelapp-jpg/desarrollo/pull/351).
+- CI Área 2→3 #47471330493: A2 1.300/1.300, A3 2.718/2.718, integración 16/16; transversal #47471330799: A1 2.196/2.196, A2 1.300/1.300, A3 2.718/2.718, integración 31/31. Todo SUCCESS.
+- Las etapas de adquisición externa y exportación de cola permanecieron skipped por política. 194 slots no equivalen a 194 textos humanos recibidos.
+
+## DATA-191 — diagnóstico estable de conflictos entre variantes (5 de diciembre de 2026)
+
+- Conflictos de `sourceId`, texto exacto o `resourceId` que bloquean slots sin diagnóstico previo reciben `cross-variant-identity-conflict`.
+- La acción pasa a `manual-review-preserve-files`; se preserva un diagnóstico específico anterior si ya existe.
+- Pruebas amplían los tres escenarios de duplicación entre tags. CI detectó y corrigió la precedencia del código genérico `slot-validation-failed`.
+- Un segundo caso combinado distingue el slot de hash inválido (`resource-hash-mismatch`) del otro slot implicado (`cross-variant-identity-conflict`).
+- Se corrigió una aserción de privacidad para inspeccionar campos reales de filas, no el nombre del flag `documentIdsIncluded`. Ficha: [DATA-191](docs/DATA_191_CROSS_VARIANT_CONFLICT_DIAGNOSTIC.md).
+
+## DATA-190 — diagnósticos de intake en la cola de recepción humana (5 de diciembre de 2026)
+
+- DATA-149 consume la ruta canónica del intake y deja de repetir su propia ruta v2.
+- Cada fila y familia conserva `diagnosticCode`/`recommendedAction`; resúmenes por tag agregan códigos únicos y conteo.
+- Para recepciones bloqueadas se indica preservar archivos y solicitar revisión manual. CSV detallado y por tag conservan diagnóstico.
+- Prueba verifica ruta compartida, propagación y privacidad. CI del nuevo HEAD pendiente.
+- Ficha: [DATA-190](docs/DATA_190_HUMAN_QUEUE_DIAGNOSTICS.md).
+
+## DATA-189 — diagnósticos de recuperación visibles en reportes (5 de diciembre de 2026)
+
+- DATA-51 conserva `diagnosticCode` y `recommendedAction` en la proyección de los 194 slots.
+- Markdown y TSV muestran ambas columnas; `nextAction` indica preservar, no reintentar, truncar ni sobrescribir cuando se requiere revisión manual.
+- Regresión verifica propagación, formatos y que no se expongan rutas privadas/IDs/hashes.
+- CI del nuevo HEAD pendiente. Ficha: [DATA-189](docs/DATA_189_REPORT_RECOVERY_DIAGNOSTICS.md).
+
+## DATA-188 — diagnósticos estables de recepciones incompletas (4 de diciembre de 2026)
+
+- El auditor añade `diagnosticCode` y `recommendedAction` por slot para distinguir payload ausente, manifiesto ausente, metadatos corruptos y fallos de validación.
+- Los casos bloqueados indican preservar archivos y revisión manual; no hay reparación ni borrado automático.
+- Pruebas cubren recepción vacía, payload ausente, JSON corrupto, metadatos ausentes, slot vacío y hash incorrecto.
+- Workflow Área 2→3 #47469256614 SUCCESS: Área 2 1.297/1.297; Área 3 2.718/2.718; integración 2→3 16/16. El transversal compiló las tres áreas pero falló en tres tests de `1/tests/language-pragmatics.test.mjs`, ajenos a DATA-30.
+- Ficha: [DATA-188](docs/DATA_188_INTAKE_RECOVERY_DIAGNOSTIC_CODES.md).
+
+## DATA-187 — protección contra recepciones simultáneas (4 de diciembre de 2026)
+
+- El importador reserva `resource.json` con creación exclusiva antes de abrir `documents.jsonl`; el rollback solo trunca si el proceso dueño empezó a escribir.
+- Prueba con 12 recepciones concurrentes: 1 gana, 11 se rechazan y los bytes del ganador permanecen íntegros.
+- CI Área 2→3 #47468297619: Área 2 1.296/1.296; Área 3 2.718/2.718; integración 16/16, todo aprobado.
+- Ficha: [DATA-187](docs/DATA_187_CONCURRENT_SOURCE_INTAKE_RESERVATION.md).
+
+## DATA-186 — fuente única de ruta del workspace privado (4 de diciembre de 2026)
+
+- Preparador, auditor, ingesta JSONL y reporte de cobertura importan `DEFAULT_SOURCE_INTAKE_WORKSPACE` desde un módulo común.
+- Pruebas verifican los cuatro defaults y el override explícito. CI Área 2→3 #47467894870 aprobada.
+- Ficha: [DATA-186](docs/DATA_186_SHARED_SOURCE_INTAKE_WORKSPACE_PATH.md).
+
+## DATA-185 — reporte de cobertura usa intake privado v2 (4 de diciembre de 2026)
+
+- Corregido el default heredado de DATA-51 que consultaba el workspace v1.
+- Regresión automatizada y CI Área 2→3 #47467362562 aprobada.
+- Ficha: [DATA-185](docs/DATA_185_COVERAGE_REPORT_DEFAULT_WORKSPACE_V2.md).
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

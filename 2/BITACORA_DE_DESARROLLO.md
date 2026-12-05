@@ -1,3 +1,97 @@
+## 2026-12-05 — DATA-192: preparar el alta segura de claves de creadores
+
+- Se detectó que el trust store empieza vacío y que el firmador de declaraciones exige una clave previamente confiada, sin un artefacto estándar de solicitud de alta.
+- Nuevo CLI `create-creator-key-enrollment-request.mjs`: valida par público/privado Ed25519, crea requestId/challenge aleatorios, firma payload canónico y verifica la firma localmente.
+- El JSON de solicitud usa creación exclusiva `wx` y modo `0600`; no persiste la clave privada ni su ruta.
+- CLI de verificación `--verify-request` y comandos npm para crear/verificar y ejecutar tests.
+- Estado reportado `proof-of-possession-verified-pending-owner-review`; no cambia trust store, no marca identidad humana verificada y no abre gates.
+- Tests cubren par incorrecto, manipulación, expiración, fingerprint, campos extra, clave RSA/privada, sobrescritura y parser CLI.
+- Todo el material de test usa claves efímeras y archivos temporales. No se ha inscrito una clave real ni se ha recibido texto humano.
+- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_192_CREATOR_KEY_ENROLLMENT_REQUEST.md`.
+
+## 2026-12-05 — DATA-185 a DATA-191: CI completa aprobada
+
+- El último commit de código de PR #351, `3ddf1b3878a7c2857b74716bb16ef156f3046480`, fue validado en dos workflows.
+- Área 2→3 [#47471330493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47471330493): builds A2/A3 aprobados; preparación y auditorías del intake 30/97/194 aprobadas; suite A2 **1.300/1.300**, suite A3 **2.718/2.718**, integración real 2→3 **16/16**, todo SUCCESS.
+- Transversal [#47471330799](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47471330799): build de Áreas 1/2/3; verificación de 30 paquetes, muestras originales locales e interpretación de borradores sintéticos; suites A1 **2.196/2.196**, A2 **1.300/1.300**, A3 **2.718/2.718**; integración inter-áreas **31/31**, todo SUCCESS.
+- Regresiones DATA-187/188/189/190/191 pasaron: reserva concurrente del slot (test 556), diagnóstico de cola humana (853), diagnóstico del reporte de cobertura (864), duplicate resourceId (739) y conflicto combinado hash/sourceId/texto (747).
+- Los pasos DATA-101/110, análisis/descarga de corpus externo y exportación/publicación de cola humana siguen skipped por la política owner reference-only. El workspace tiene 194 espacios, no 194 escritos humanos recibidos.
+- No se modificaron documentos humanos reales ni workspaces privados persistentes. PR #351 continúa abierta y aislada en 2/.
+
+## 2026-12-05 — refinar diagnóstico cuando coexisten hash inválido y duplicados
+
+- CI detectó que un slot con SHA-256 declarado incorrecto y, simultáneamente, `sourceId`/texto repetidos debía conservar su causa local específica, mientras el segundo slot debía identificarse como conflicto global.
+- El auditor ahora clasifica la discrepancia criptográfica como `resource-hash-mismatch`; el slot relacionado sin error específico recibe `cross-variant-identity-conflict`. Ambos requieren preservar archivos y revisión manual.
+- Regresión actualizada para comprobar ambos códigos diferenciados.
+- CI del nuevo HEAD pendiente.
+
+## 2026-12-05 — correcciones de CI para DATA-190/DATA-191
+
+- CI del HEAD anterior encontró dos fallos en Área 2: (1) la prueba de duplicación de `resourceId` mostraba que el diagnóstico genérico `slot-validation-failed` prevalecía; (2) la prueba de cola buscaba la subcadena `documentId` en todo JSON y colisionaba con el flag permitido `documentIdsIncluded`.
+- Se corrigió la precedencia: `cross-variant-identity-conflict` sustituye tanto `none` como el código genérico `slot-validation-failed`, pero conserva diagnósticos específicos (hash, metadata o firma).
+- Se corrigió la prueba de privacidad para comprobar que ninguna fila contiene la propiedad `documentId`, sin confundirla con el flag agregado de privacidad.
+- Nueva ejecución CI sobre el HEAD corregido pendiente.
+- No se modificaron archivos de Área 1, documentos humanos ni workspaces persistentes.
+
+## 2026-12-05 — DATA-191: diagnósticos para conflictos de identidad entre variantes
+
+- Se detectó que la auditoría global bloqueaba duplicados de `sourceId`, texto exacto y `resourceId` después de auditar cada slot, pero dejaba `diagnosticCode=none` y `recommendedAction=none`.
+- Los conflictos ahora reciben `cross-variant-identity-conflict` y `manual-review-preserve-files` cuando no existe un diagnóstico más específico. Los códigos originales de errores previos se conservan.
+- Se ampliaron pruebas de los tres tipos de duplicación y ambos slots implicados.
+- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_191_CROSS_VARIANT_CONFLICT_DIAGNOSTIC.md`.
+
+## 2026-12-05 — DATA-190: propagar diagnósticos a la cola de adquisición humana
+
+- DATA-149 aún repetía el default del workspace y no exponía códigos de diagnóstico; clasificaba todo `blocked` con una acción genérica.
+- La cola ahora usa el módulo canónico, conserva `diagnosticCode`/`recommendedAction` en filas y familias, agrega códigos por tag y recomienda preservar archivos/revisión manual.
+- CSV detallado y CSV por tag incluyen las señales de diagnóstico. Nueva prueba verifica ruta compartida, propagación y no exposición de rutas/IDs/hashes.
+- La exportación de la cola sigue sin ejecutarse en CI por la política vigente; solo se probaron fixtures temporales.
+- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_190_HUMAN_QUEUE_DIAGNOSTICS.md`.
+
+## 2026-12-05 — DATA-189: propagar diagnósticos al informe operativo
+
+- Se detectó que DATA-188 generaba `diagnosticCode` y `recommendedAction` en la auditoría, pero DATA-51 los perdía al reconstruir la proyección de cada slot.
+- La proyección ahora conserva ambos campos; Markdown y TSV presentan columnas explícitas. `nextAction` indica preservar los archivos y no reintentar/truncar/sobrescribir ante revisión manual.
+- Nuevo test comprueba propagación JSON, render Markdown/TSV y ausencia de rutas privadas, hashes y paths internos.
+- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_189_REPORT_RECOVERY_DIAGNOSTICS.md`.
+
+## 2026-12-05 — DATA-188: validación CI de diagnósticos de recuperación
+
+- Workflow Área 2→3 [#47469256614](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47469256614), HEAD `23b5783f09e96f1cb4e52a9f07e1791915a0ff20`: **SUCCESS**.
+- Build de Área 2/Área 3, preparación del intake 30/97/194, auditorías, suite Área 2 (1.297/1.297), suite Área 3 (2.718/2.718) e integración 2→3 (16/16): aprobados.
+- Los diagnósticos de metadatos corruptos y recepción incompleta pasaron en la suite; el test específico de JSON corrupto es el 744.
+- Workflow transversal [#47469256611](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47469256611): las compilaciones de Áreas 1/2/3 y las suites de Áreas 2/3 e integración pasaron, pero Área 1 registró 3 fallos en `1/tests/language-pragmatics.test.mjs` (tests 789–791). Los fallos: hallazgo de petición indirecta ausente y dos expectativas `partial` que recibieron `complete`. No se tocaron archivos de Área 1.
+- PR aislada #351: `https://github.com/jmpixelapp-jpg/desarrollo/pull/351`, exclusivamente 15 archivos de `2/`.
+- Ficha: `docs/DATA_188_INTAKE_RECOVERY_DIAGNOSTIC_CODES.md`.
+
+## 2026-12-04 — DATA-188: diagnósticos estables de recuperación del intake
+
+- Se añadieron `diagnosticCode` y `recommendedAction` a cada slot del reporte de auditoría.
+- Se distinguen los estados: recurso con payload vacío, recurso sin archivo JSONL, JSONL sin metadatos, metadatos corruptos y fallo general de validación.
+- Todos los diagnósticos bloqueados recomiendan preservar los archivos y revisar manualmente. El auditor no borra ni repara archivos.
+- Pruebas ampliadas para estados incompletos/corruptos y para preservar el estado vacío legítimo.
+- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_188_INTAKE_RECOVERY_DIAGNOSTIC_CODES.md`.
+
+## 2026-12-04 — DATA-187: corregir carrera entre recepciones simultáneas
+
+- El slot ahora reserva primero `resource.json` mediante `wx`, antes de abrir `documents.jsonl`.
+- El rollback solo puede truncar si el proceso dueño inició su propia escritura.
+- La prueba concurrente con 12 intentos pasó en CI como test 556. Área 2→3 #47468297619: A2 1.296/1.296, A3 2.718/2.718 e integración 16/16.
+- DATA-101/110 y adquisición externa permanecieron skipped por la política vigente; no se contabilizan como corpus adquirido.
+- Ficha: `docs/DATA_187_CONCURRENT_SOURCE_INTAKE_RESERVATION.md`.
+
+## 2026-12-04 — DATA-186: unificar ruta del workspace de adquisición
+
+- Nuevo módulo `scripts/source-intake-workspace-path.mjs`; preparación, auditoría, ingesta y cobertura mantienen exports compatibles y usan una única constante.
+- Pruebas de defaults comunes y override explícito aprobadas en Área 2→3 #47467894870.
+- Ficha: `docs/DATA_186_SHARED_SOURCE_INTAKE_WORKSPACE_PATH.md`.
+
+## 2026-12-04 — DATA-185: corregir workspace predeterminado del informe de cobertura
+
+- DATA-51 usaba el workspace v1 y podía ignorar las recepciones del intake v2. Se centralizó su default mediante el auditor.
+- Prueba de regresión y workflow Área 2→3 #47467362562 aprobados.
+- Ficha: `docs/DATA_185_COVERAGE_REPORT_DEFAULT_WORKSPACE_V2.md`.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

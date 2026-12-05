@@ -1,3 +1,15 @@
+## DATA-194 — identidad documental global y duplicados entre familias (5 de diciembre de 2026)
+
+- El preflight ahora exige `documentId` globalmente único entre los 194 slots (97 tags × 2 familias); los conflictos bloquean todos los slots afectados.
+- Detecta también un mismo texto reutilizado entre `literary-corpus` y `dialogue-corpus` del mismo tag, además de duplicados entre variantes.
+- Diagnóstico privado: contadores agregados JSON/CLI, Markdown y TSV; nunca expone IDs, texto fuente ni hashes individuales.
+- Se amplió el README generado del workspace para exigir documentId globalmente único.
+- Regresiones end-to-end: tres colisiones documentales entre variantes; texto repetido entre familias del mismo tag; privacidad de salida y proyección de cobertura.
+- Documento: [DATA-194](docs/DATA_194_GLOBAL_DOCUMENT_ID_AND_CROSS_FAMILY_DUPLICATE_CHECKS.md).
+- CI pendiente sobre la rama aislada `area2/data194-global-document-id-integrity-20261205`; no se cambia ningún gate y no se contabilizan fixtures como corpus humano.
+
+---
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

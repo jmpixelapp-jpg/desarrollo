@@ -61,20 +61,18 @@ async function readPolicyDocument(root, relativePath) {
 function includesRuntimeOnlyScope(text) {
   const value = text.toLocaleLowerCase("es");
   return (
-    /ámbito[^\\n]{0,160}exclusivamente[^\\n]{0,80}runtime-30/u.test(value) ||
+    /ámbito[^\n]{0,160}exclusivamente[^\n]{0,80}runtime-30/u.test(value) ||
     /runtime-30 solamente/u.test(value) ||
-    /política operativa central[^\\n]{0,120}runtime-30/u.test(value)
+    /política operativa central[^\n]{0,120}runtime-30/u.test(value)
   );
 }
 
 function declaresData30ExternalAcquisition(text) {
   const value = text.toLocaleLowerCase("es");
-  const explicitPermission =
-    /autorizad[oa][\\s\\S]{0,220}(?:buscar,\\s*adquirir,\\s*descargar|adquirir,\\s*descargar,\\s*almacenar)/u.test(value) ||
-    /pueden\\s+(?:buscar|consultar)[\\s\\S]{0,180}adquirir[\\s\\S]{0,100}descargar/u.test(value);
-  const scopeSignal = /data-30[\\s\\S]{0,240}(?:desarrollo|entrenamiento|adquisición)/u.test(value) ||
-    /carpeta 2[\\s\\S]{0,240}(?:desarrollo|entrenamiento|adquisición)/u.test(value);
-  return explicitPermission && scopeSignal;
+  return (
+    value.includes("material externo licenciado para el desarrollo real") &&
+    /buscar,\s*adquirir,\s*descargar/u.test(value)
+  );
 }
 
 function declaresReferenceOnly(text) {
@@ -82,15 +80,16 @@ function declaresReferenceOnly(text) {
   return (
     /solo como referencia técnica/u.test(value) ||
     /exclusivamente como referencias/u.test(value) ||
-    /consulta[^\\n]{0,100}no autoriza[^\\n]{0,100}(?:adquirir|descargar|entrenamiento)/u.test(value)
+    /consulta[^\n]{0,100}no autoriza[^\n]{0,100}(?:adquirir|descargar|entrenamiento)/u.test(value)
   );
 }
 
 function declaresOwnerData159(text) {
   const value = text.toLocaleLowerCase("es");
   return value.includes("data-159") &&
-    /autorizad[oa][\\s\\S]{0,260}(?:materiales lingüísticos externos|materiales externos|textos y corpus)/u.test(value) &&
-    /desarrollo[\\s\\S]{0,160}entrenamiento/u.test(value);
+    value.includes("autorizado") &&
+    value.includes("materiales lingüísticos externos") &&
+    value.includes("entrenamiento o ajuste");
 }
 
 function summarizeDocument(documents, path) {
@@ -229,7 +228,7 @@ export async function auditData30ExternalPolicyConsistency({
 
 export async function main() {
   const report = await auditData30ExternalPolicyConsistency();
-  process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   if (report.status === "conflict" || report.status === "unresolved") {
     process.exitCode = 2;
   }
@@ -237,7 +236,7 @@ export async function main() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch(error => {
-    process.stderr.write((error instanceof Error ? error.message : String(error)) + "\\n");
+    process.stderr.write((error instanceof Error ? error.message : String(error)) + "\n");
     process.exitCode = 1;
   });
 }

@@ -430,10 +430,12 @@ function makeTokenResult(
 function generateReviewedParadigmEntries(
   baseEntries: readonly PreparedEntry[],
   rules: readonly LanguageMorphologyParadigmRule[],
-  languageTag: string
+  languageTag: string,
+  variantTag: string
 ): { readonly entries: readonly PreparedEntry[]; readonly generatedCount: number } | null {
   const rulesBySource = new Map<string, LanguageMorphologyParadigmRule[]>();
   for (const rule of rules) {
+    if (rule.languageTag !== languageTag || rule.variantTag !== variantTag) continue;
     const key = rule.upos + "\u0000" + rule.sourceFeatureBundle;
     const group = rulesBySource.get(key);
     if (group === undefined) rulesBySource.set(key, [rule]);
@@ -446,7 +448,7 @@ function generateReviewedParadigmEntries(
     const matchingRules = rulesBySource.get(baseEntry.upos + "\u0000" + baseEntry.featureBundle) ?? [];
     if (matchingRules.length > MAX_LANGUAGE_MORPHOLOGY_RULES_PER_LEXEME) return null;
     for (const rule of matchingRules) {
-      if (rule.languageTag !== languageTag || rule.variantTag !== baseEntry.variantTag) continue;
+      if (rule.variantTag !== baseEntry.variantTag) continue;
       const lemma = normalizeUnicodeCanonical(baseEntry.lemma, "NFC");
       if (!lemma.endsWith(rule.removeSuffix)) continue;
       const stem = rule.removeSuffix.length === 0
@@ -898,7 +900,7 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
   let generatedCount = 0;
   let lookupEntries = entries;
   if (paradigmRules !== undefined) {
-    const generated = generateReviewedParadigmEntries(entries, paradigmRules, language.baseLanguage);
+    const generated = generateReviewedParadigmEntries(entries, paradigmRules, language.baseLanguage, language.canonicalTag);
     if (generated === null) {
       return reject("morphology-paradigm-generation-budget-exceeded",
         "Los paradigmas exceden el máximo de reglas por lexema o de formas generadas.");

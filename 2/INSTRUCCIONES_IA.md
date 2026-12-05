@@ -37,6 +37,17 @@ DATA-163 es una excepción separada y limitada a pruebas técnicas privadas de a
 
 ---
 
+## DATA-183 — PleIAs Common Corpus y lectura Parquet acotada (4-5 de diciembre de 2026)
+
+- El inventario del snapshot fijado se obtuvo siguiendo 201 páginas de árbol: 10.000 archivos Parquet, 4.489.486.652.558 bytes, 10 directorios de 1.000 archivos. No interpretar esos ficheros como documentos ni como cobertura lingüística.
+- El visor `/rows` se bloquea con HTTP 422 por escaneo de un row group de 808.219.040 bytes frente a un límite de 300.000.000; no reintentar ni contabilizar contenido desde esa vista.
+- El inspector `scripts/inspect-pleias-pinned-parquet-shard.mjs` comprueba el commit del Hub, tamaño y LFS OID de un shard y lee solo el pie Parquet con rangos HTTP 206. Presupuesto: 8 MiB por rango, 32 MiB total, 128 peticiones.
+- Esta etapa obtiene esquema/grupos de filas, no registros ni textos. El shard completo no se descarga y no se añade cobertura DATA-30. El lector de filas solo se desarrolla después de verificar integridad completa y límites de memoria.
+- Workflow: `Area 2 — PleIAs Common Corpus source layout inspection`; prueba/comando: `npm --prefix 2 run verify:pleias-common-corpus` y `npm --prefix 2 run inspect:pleias-shard-footer`.
+- Ficha: [DATA-183](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md).
+
+---
+
 ## DATA-163 — excepción limitada para pruebas humanas PD/CC0 (4 de diciembre de 2026)
 
 El propietario autorizó buscar, descargar y utilizar textos humanos reales de dominio público o CC0 **solo para pruebas técnicas privadas** de adquisición y observación en Área 2. Esta es una excepción limitada para obras cuya situación jurídica se verifique individualmente en la obra, edición y transcripción/OCR, además de la jurisdicción y los términos de acceso.

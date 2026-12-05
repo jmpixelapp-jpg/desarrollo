@@ -2732,3 +2732,7 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Se reemplazaron las pruebas de la autorización CC0 por pruebas que exigen bloqueo universal, incluidas fuentes etiquetadas CC0 y dominio público.
 - Commits: `0e2f068a`, `0a7c7973`, `17481256`, `695c4e65`, `a51e7844`, `fe51d79f`.
 - CI: verificación Common Voice/reference-only `47482619876` PASS; lanzadores Windows `47482619977` PASS. Verificaciones de regresión y política posteriores a `fe51d79f` en cola/ejecución al registrar esta entrada. No se adquirieron ni procesaron corpus externos.
+
+## RUNTIME-30 — incremento de integridad y rendimiento (2026-12-05)
+
+- 2026-12-05 — `findOccurrences` ahora registra unidades UTF-16 ya ocupadas con una máscara compacta para resolver solapamientos en lugar de ejecutar `found.some` sobre todos los resultados previos. Se mantiene el orden de prioridad por longitud de superficie y se añade una regresión de `bank account` frente a `bank`. Commits: `fd8fe4e7`, `4a26b274`. Validación CI del HEAD final pendiente.

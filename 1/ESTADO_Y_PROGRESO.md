@@ -17,10 +17,10 @@
 
 Registro acumulativo. No borrar entradas anteriores.
 
-## Estado operativo vigente — 2026-12-04
+## Estado operativo vigente — 2026-12-05
 
 - **Prioridad activa:** RUNTIME-30 propio, con foco en ejecución integrada, revisión de brechas por idioma/variante y validación sin promover datos sintéticos a producción.
-- **HEAD de main observado en el último corte de integración:** `8d478a3d15e000c7de30bb1d745ee43c25b4bba0`. Las actualizaciones de estado de este corte se publicaron después en `main`; comprobar siempre el HEAD antes de tocar código para evitar sobrescribir trabajo concurrente.
+- **HEAD de main del último desarrollo RUNTIME-30:** `41c38598dca4b389221a0077ef6a8085fc23d040` (plantillas de raíz explícitas por grafemas; morfología 0.7.0 / paradigmas 0.4.0). Revalidar el HEAD antes de cada escritura porque otras áreas trabajan en paralelo.
 - **CI Área 1:** [#47276435671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276435671), commit `e016656690`: build/typecheck, suite completa, benchmark, auditoría de paquetes originales y muestras originales en `success`. Matriz Node.js 26 Linux, Windows y macOS: `success`.
 - **Integración transversal en el HEAD observado:** [#47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [#47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451): `success`.
 - **Cobertura técnica:** casos de runtime para las 30 bases y 97 tags catalogados. No equivale a 30 idiomas aceptados ni a cobertura lingüística gold.
@@ -2767,3 +2767,13 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - Se corrigió un escape duplicado en el fixture antes de la validación final; el test debe validarse en el workflow completo de RUNTIME-30, no solo en la comprobación de política reference-only.
 - La suite previa de regresión/política y la verificación reference-only pasaron en [run 47478046972](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478046972) y [run 47478046999](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478046999); no incluyen el último fixture de cercas Unicode.
 - Validación completa del fixture corregido: suite Área 1 y benchmark `success`; matriz Node.js 26 Linux/macOS/Windows `3/3 success`; typecheck/build y auditorías Unicode `success`; auditoría de los 30 paquetes de idioma propios `success`: [run 47478381141](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478381141). Política reference-only y regresiones sintéticas: `success` [run 47478381149](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478381149). Mantener adquisición externa deshabilitada.
+
+
+## 2026-12-05 — plantillas de raíz explícitas para morfología no concatenativa
+
+- Se añadió `radicalTemplate` al contrato de paradigmas revisados. Los marcadores `{1}`…`{5}` sustituyen clusters de grafema Unicode del lema, con orden inicial obligatorio, repetición explícita permitida y raíz de tamaño exacto.
+- Pruebas sintéticas del árabe: raíz `كتب` → `كَتَبَ`; patrón con radical duplicado desde `درس` → `دَرَّسَ`. Una raíz cuadrilítera no recibe una regla trilítera; plantillas incompletas, desordenadas, identidad o mezcladas con sustitución irregular se rechazan.
+- Archivos: `src/language-morphology-paradigms.ts`, `src/language-morphology.ts`, `tests/language-morphology.test.mjs`, `docs/LANGUAGE_MORPHOLOGY_RUNTIME.md`. Commit: `41c38598dca4b389221a0077ef6a8085fc23d040`.
+- La prueba específica de RUNTIME-30 registró 151/151 regresiones sintéticas y 16/16 controles de política PASS; build de Área 1 y matriz Node.js 26 Ubuntu/Windows/macOS PASS. La suite completa detectó un único fallo documental: la aserción del índice exigía fechas/IDs antiguos. Resultado observado: 2.232/2.233; no declarar la suite completa aprobada hasta repetirla tras corregir el test.
+- Política de corpus: los pasos de adquisición/importación/entrenamiento siguieron deshabilitados y omitidos.
+- Esta capacidad es una herramienta explícita y acotada, no un extractor de raíces árabes ni un analizador semítico completo. Los ejemplos son sintéticos; aceptación humana sigue 0/30 idiomas y 0/97 variantes.

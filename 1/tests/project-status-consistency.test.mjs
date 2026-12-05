@@ -57,10 +57,11 @@ test("el índice y la bitácora señalan la fuente vigente del estado", async ()
     read("../ESTADO_FASE_1_30_IDIOMAS.md")
   ]);
 
-  assert.match(index, /ÍNDICE VIGENTE — 2026-12-04/u);
-  assert.match(progress, /Estado operativo vigente — 2026-12-04/u);
+  assert.match(index, /ÍNDICE VIGENTE — 2026-12-05/u);
+  assert.match(progress, /Estado operativo vigente — 2026-12-05/u);
   assert.match(progress, /ESTADO_FASE_1_30_IDIOMAS\.md/u);
-  assert.match(index, /Área 1 #47278461730/u);
-  assert.match(index, /Integración transversal #47278461668/u);
+  assert.match(index, /docs\/LANGUAGE_MORPHOLOGY_RUNTIME\.md/u);
+  assert.match(index, /ESTADO_FASE_1_30_IDIOMAS\.md/u);
+  assert.match(progress, /plantillas de raíz explícitas para morfología no concatenativa/u);
   assert.match(phaseStatus, /CI en main/u);
 });

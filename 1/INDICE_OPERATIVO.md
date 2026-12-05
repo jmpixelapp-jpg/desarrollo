@@ -1,3 +1,13 @@
+# ÍNDICE VIGENTE — 2026-12-05
+
+## Estado de desarrollo RUNTIME-30 — 2026-12-05
+
+- Rama `main`, commit `41c38598dca4b389221a0077ef6a8085fc23d040`: motores morfológicos `0.7.0` y paradigmas `0.4.0`; incorpora plantillas explícitas de raíz por grafemas (`radicalTemplate`) y pruebas sintéticas de patrones árabes trilíteros y de radical duplicado.
+- Especificación de capacidad y límites: [LANGUAGE_MORPHOLOGY_RUNTIME.md](docs/LANGUAGE_MORPHOLOGY_RUNTIME.md).
+- CI: compilación/build y 151 regresiones sintéticas más 16 controles de política pasaron en [run 47479278537](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47479278537). Matriz Node.js 26 (Ubuntu, Windows y macOS) también pasó en [run 47479278526](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47479278526). La suite completa de Área 1 llegó a 2.233 pruebas, con 2.232 aprobadas y un fallo exclusivamente en esta comprobación de índice/estado por fechas e IDs obsoletos; se está corrigiendo y debe volver a ejecutarse antes de declarar suite completa aprobada.
+- No se ejecutó adquisición, importación ni entrenamiento de corpus externo; los pasos de ese workflow quedaron `skipped`.
+- La aceptación lingüística independiente sigue en 0/30 idiomas y 0/97 variantes; las fixtures árabes son sintéticas y no equivalen a validación por hablantes competentes.
+
 ## Política externa RUNTIME-30 — consulta de referencia solamente (2026-12-04)
 
 - Política vigente: `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import test from "node:test";
 import {
   acquireHumanGithubPdCc0Sample,
+  assessExpectedSourceScript,
   parseSimpleBookFrontmatter,
   prepareMarkdownBody
 } from "../scripts/acquire-human-pd-cc0-github-test-corpus.mjs";
@@ -173,4 +174,57 @@ test("DATA-163 GitHub adapter rejects malformed frontmatter without treating the
     () => parseSimpleBookFrontmatter("---\ntitle: Missing closing separator\n# text"),
     /frontmatter completo/u
   );
+});
+
+
+const SCRIPT_FIXTURES = Object.freeze({
+  Latin: "The original text records people, places, work and memory. ",
+  Han: "漢字中文內容記錄村落人民的生活與歷史。",
+  Japanese: "日本語の文章には漢字かなカタカナが含まれています。",
+  Cyrillic: "Русский текст описывает людей, места, историю и повседневную жизнь. ",
+  Greek: "Το ελληνικό κείμενο περιγράφει ανθρώπους, τόπους και την καθημερινή ζωή. ",
+  Arabic: "هذا نص عربي يصف الناس والأماكن والحياة اليومية والتاريخ. ",
+  Hebrew: "זהו טקסט בעברית המתאר אנשים מקומות וחיי היום יום. ",
+  Devanagari: "यह हिंदी पाठ लोगों स्थानों और दैनिक जीवन का वर्णन करता है।",
+  Bengali: "এই বাংলা লেখা মানুষ স্থান এবং দৈনন্দিন জীবনের কথা বলে।",
+  Thai: "ข้อความภาษาไทยนี้บรรยายผู้คน สถานที่ และชีวิตประจำวัน",
+  Tamil: "இந்த தமிழ் உரை மக்கள் இடங்கள் மற்றும் அன்றாட வாழ்க்கையை விவரிக்கிறது."
+});
+
+const LANGUAGE_SCRIPT_FIXTURES = Object.freeze({
+  en: "Latin", zh: "Han", es: "Latin", fr: "Latin", de: "Latin",
+  ru: "Cyrillic", ja: "Japanese", pt: "Latin", it: "Latin", ar: "Arabic",
+  ko: "Japanese", nl: "Latin", hi: "Devanagari", bn: "Bengali",
+  ur: "Arabic", tr: "Latin", pl: "Latin", sv: "Latin", fa: "Arabic",
+  id: "Latin", vi: "Latin", el: "Greek", he: "Hebrew", uk: "Cyrillic",
+  ro: "Latin", cs: "Latin", th: "Thai", da: "Latin", no: "Latin", ta: "Tamil"
+});
+
+test("DATA-184 source-script preflight has an explicit profile for all 30 base languages", () => {
+  assert.equal(Object.keys(LANGUAGE_SCRIPT_FIXTURES).length, 30);
+  for (const [language, fixtureName] of Object.entries(LANGUAGE_SCRIPT_FIXTURES)) {
+    const text = SCRIPT_FIXTURES[fixtureName].repeat(40);
+    const evidence = assessExpectedSourceScript(text, language);
+    assert.equal(evidence.matched, true, language + " should accept its expected writing system");
+    assert.ok(evidence.matchedCodePoints >= evidence.minimumExpectedCodePoints, language);
+    assert.ok(evidence.expectedScripts.length > 0, language);
+  }
+});
+
+test("DATA-184 Japanese accepts Han and kana as a combined original writing system", () => {
+  const evidence = assessExpectedSourceScript(SCRIPT_FIXTURES.Japanese.repeat(40), "ja");
+  assert.deepEqual(evidence.expectedScripts, ["Han", "Hiragana", "Katakana"]);
+  assert.equal(evidence.matched, true);
+});
+
+test("DATA-184 rejects the wrong script and isolated incidental characters", () => {
+  const latinText = SCRIPT_FIXTURES.Latin.repeat(100);
+  assert.equal(assessExpectedSourceScript(latinText, "ru").matched, false);
+  assert.equal(assessExpectedSourceScript(latinText + "漢", "zh").matched, false);
+  assert.equal(assessExpectedSourceScript(SCRIPT_FIXTURES.Arabic.repeat(100), "fa").matched, true);
+});
+
+test("DATA-184 rejects empty text and language codes outside the 30-language catalog", () => {
+  assert.throws(() => assessExpectedSourceScript("", "en"), /no vacía/u);
+  assert.throws(() => assessExpectedSourceScript("text", "xx"), /30 idiomas/u);
 });

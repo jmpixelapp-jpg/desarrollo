@@ -86,6 +86,12 @@ export interface NarrativeEventInterpretationDossier {
       revision: number;
       documentOrder: number;
       chronologyOrder: number;
+      scopedCharacterId: string;
+      continuityGroupId: string;
+      sourceId?: string;
+      sourceRelation?: "transmitted" | "corroborated" | "contradicted" | "unknown";
+      sourceEventId?: string;
+      sourceChain?: readonly string[];
       sourceStatus: "supported" | "ambiguous";
       sequenceStatus: "ordered" | "order-tie";
       contextStatus: "earlier-ordered-observation" | "review-required";
@@ -368,8 +374,13 @@ export function synthesizeNarrativeEventInterpretation(input: {
             entryId:observation.entryId,domain:observation.domain,itemId:observation.itemId,
             eventKind:observation.eventKind,epistemicOrOriginKind:observation.epistemicOrOriginKind,
             documentId:observation.documentId,revision:observation.revision,documentOrder:observation.documentOrder,
-            chronologyOrder:observation.chronologyOrder,sourceStatus:observation.sourceStatus,
-            sequenceStatus:observation.sequenceStatus,
+            chronologyOrder:observation.chronologyOrder,scopedCharacterId:observation.scopedCharacterId,
+            continuityGroupId:observation.continuityGroupId,
+            ...(observation.sourceId!==undefined?{sourceId:observation.sourceId}:{}),
+            ...(observation.sourceRelation!==undefined?{sourceRelation:observation.sourceRelation}:{}),
+            ...(observation.sourceEventId!==undefined?{sourceEventId:observation.sourceEventId}:{}),
+            ...(observation.sourceChain!==undefined?{sourceChain:observation.sourceChain}:{}),
+            sourceStatus:observation.sourceStatus,sequenceStatus:observation.sequenceStatus,
             contextStatus:observation.sourceStatus==="supported"&&observation.sequenceStatus==="ordered"?
               "earlier-ordered-observation" as const:"review-required" as const,evidence:observation.evidence
           })):[])

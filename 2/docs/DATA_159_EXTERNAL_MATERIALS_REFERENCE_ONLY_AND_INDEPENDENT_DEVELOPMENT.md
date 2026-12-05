@@ -1,3 +1,9 @@
+> **DOCUMENTO HISTÓRICO — SUPERSEDIDO desde el 4 de diciembre de 2026.**
+>
+> Esta ficha refleja la política anterior de «solo referencia» y ya no es operativa. Ha sido sustituida por [DATA-159 — autorización expresa para utilizar materiales externos licenciados](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y por [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md), política OWNER-LICENSED-EXTERNAL-DATA-2026-12-04. No utilizar las prohibiciones de este documento como regla vigente. La adquisición real sigue condicionada a una verificación por fuente/obra/edición, licencia, jurisdicción, atribución y uso concreto.
+>
+> Se conserva este archivo únicamente para trazabilidad histórica de la decisión anterior.
+
 # DATA-159 — referencias lingüísticas externas y desarrollo independiente
 
 **Fecha:** 3 de diciembre de 2026  

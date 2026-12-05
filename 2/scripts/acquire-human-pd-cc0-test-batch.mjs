@@ -28,7 +28,6 @@ const ADAPTERS = Object.freeze({
   litteraturbanken: resolve(SCRIPT_DIR, "acquire-litteraturbanken-jerusalem-i-private-corpus.mjs")
 });
 const PREPARATION_SCRIPT = resolve(SCRIPT_DIR, "prepare-human-test-corpus.mjs");
-*/
 
 function fail(message) {
   throw new Error("DATA-30 adquisición práctica por lote: " + message);

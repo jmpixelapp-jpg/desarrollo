@@ -2353,3 +2353,5 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - En la última consulta, la integración global de las tres áreas #47464515387 seguía ejecutando las suites; los workflows nuevos disparados por el commit documental #84a08bd6 también estaban en curso. No declarar esos gates globales aprobados hasta verificar su conclusión.
 
 2026-12-05 — narrative-knowledge-transmission ahora aísla por scopedCharacterId adquisiciones de grupos identity-conflict/unlinked; solo reviewed-continuity comparte historial epistemológico entre documentos. Dos regresiones añadidas. Commits: 190d4ad, 5b876d2; índice 646bea5. Typecheck/build/CI pendientes.
+
+2026-12-05 — CI independiente de Área 3 #47479062799 en commit f7e785e: type-check, build y suite automática success. Incluye el fix de knowledge-transmission y las dos regresiones de identidad en conflicto. Integración transversal posterior pendiente.

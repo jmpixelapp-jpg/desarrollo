@@ -69,7 +69,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 Consulta la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) y el [sprint de entrega](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).
 
 
-**Política vigente:** `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05` autoriza únicamente las 30 fuentes de la allowlist de RUNTIME-30, y solo para pruebas funcionales/validación temporal del runtime. No autoriza entrenamiento, modelos/perfiles derivados ni incorporación de datos al producto. Tatoeba, Common Voice, Universal Dependencies, LitBank y StorySparkQA permanecen bloqueados. Las áreas 1, 2 y 3 avanzan en paralelo.
+**Política vigente:** `OWNER-CC0-PD-TRAINING-2026-12-05` permite entrenamiento estadístico privado solo con las 30 fuentes exactas de la allowlist RUNTIME-30. El workflow dedicado adquiere los textos en un runner temporal y entrena/verifica el perfil de n-gramas Unicode; no publica los textos ni el perfil y elimina la salida temporal. La autorización no habilita otras colecciones ni equivale a aceptación lingüística. La aceptación gold permanece separada.
 
 ## Validación RUNTIME-30 y áreas narrativas — 5 de diciembre de 2026
 

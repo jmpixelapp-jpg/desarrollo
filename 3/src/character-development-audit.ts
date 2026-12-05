@@ -71,6 +71,10 @@ const EVENT_KINDS: readonly CharacterDevelopmentEventKind[] = [
   "abandoned", "embraced", "resolved", "unknown"
 ];
 
+function compareOrdinal(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 function splitsSurrogatePair(text: string, offset: number): boolean {
   if (offset <= 0 || offset >= text.length) return false;
   const before = text.charCodeAt(offset - 1);
@@ -166,7 +170,7 @@ export function auditCharacterDevelopment(
   let excludedUnorderedEventPairs = 0;
   for (const events of groups.values()) {
     events.sort((a, b) => a.chronologyOrder - b.chronologyOrder ||
-      a.evidence.start - b.evidence.start || a.eventId.localeCompare(b.eventId));
+      a.evidence.start - b.evidence.start || compareOrdinal(a.eventId, b.eventId));
     const chronologyCounts = new Map<number, number>();
     for (const event of events) chronologyCounts.set(event.chronologyOrder,
       (chronologyCounts.get(event.chronologyOrder) ?? 0) + 1);
@@ -209,9 +213,9 @@ export function auditCharacterDevelopment(
 
   transitionsForReview.sort((a, b) =>
     a.currentEvidence.start - b.currentEvidence.start ||
-    a.characterId.localeCompare(b.characterId) ||
-    a.aspectId.localeCompare(b.aspectId) ||
-    a.currentEventId.localeCompare(b.currentEventId)
+    compareOrdinal(a.characterId, b.characterId) ||
+    compareOrdinal(a.aspectId, b.aspectId) ||
+    compareOrdinal(a.currentEventId, b.currentEventId)
   );
   return Object.freeze({
     indexedEvents,

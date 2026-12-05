@@ -1,3 +1,13 @@
+## 2026-12-04 — integridad de candidatos en la fusión de contexto pronominal
+
+- Se detectó que la construcción del mapa de continuidad podía sobrescribir silenciosamente candidatos repetidos con el mismo `entityId` dentro de un `findingId`.
+- `src/narrative-pronoun-context-fusion.ts` ahora valida cada identificador upstream con la regla canónica existente y rechaza duplicados antes de indexar.
+- `tests/narrative-pronoun-context-fusion.test.mjs` añade regresiones para IDs duplicados y mal formados.
+- La decisión es de integridad, no de resolución: no se escoge un duplicado, no se altera la convergencia contextual y todos los resultados siguen `not-confirmed`.
+- Commits de código/prueba: `3eff82b067c9533fa43767b8af5d51cf4f5a5269`, `a4ceb9cbea967388589eaba6e730a9fe858d3370`.
+- CI pendiente de ejecución/resultado.
+- Próximos pasos: ampliar la validación de cardinalidad y coherencia entre informes de continuidad, eventos y diálogo; después revisar los resultados de CI y continuar con vínculos de personajes entre escenas.
+  
 > **REGLA MAESTRA VIGENTE:** desarrollo simultáneo y continuo de RUNTIME-30, DATA-30 y COMPRENSIÓN-30. Ningún gate bloquea trabajo independiente de otra área. Política: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 
 ---

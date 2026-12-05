@@ -1,6 +1,6 @@
 # RUNTIME-30 — desarrollo práctico y aceptación lingüística
 
-**Fecha de actualización:** 2026-12-04 (America/Sao_Paulo)  
+**Fecha de actualización:** 2026-12-04 (America/Sao_Paulo) — verificación técnica CI cerrada  
 **Rama:** \`main\`  
 **Ámbito:** \`1/\` — runtime lingüístico TypeScript  
 **Política de datos vigente:** recursos funcionales propios; las fuentes externas solo pueden consultarse como referencia de derechos/procedencia y no se descargan, importan, guardan ni usan para entrenamiento o para integrar corpus en el producto.
@@ -139,14 +139,21 @@ Las pruebas de contrato por los 30 tags acreditan que el cargador y el runtime p
 
 ## Verificación de compilación y CI
 
-En el commit \`f677325216755feec1cef5106898cdf0bb11521e\`, el job \`Build, synthetic RUNTIME-30 regressions and license-aware policy guards\` llegó a:
-- instalación de dependencias: correcto;
-- typecheck y build TypeScript: correcto;
-- análisis sintáctico de CLI externas sin ejecutarlas: correcto;
-- guardas de política de fuentes/derechos: correcto;
-- suite de fixtures propios: en ejecución al redactar esta actualización.
+**Verificación cerrada sobre el commit \`da55ef6ced3cf0f06455a8355ce8ad3bbc1c4063\` en \`main\`.**
 
-La suite completa, el benchmark, la auditoría de paquetes de datos y las matrices Node 26 en Linux/macOS/Windows deben quedar en verde antes de cerrar la entrega. Una compilación correcta no reemplaza esos gates.
+- TypeScript typecheck y build: correcto.
+- Auditoría de normalización Unicode dependiente del host: correcta; no quedan llamadas prohibidas a APIs de normalización del host.
+- Verificación de tablas propias Unicode y full case folding: correcta.
+- Matriz Node.js 26 en Linux, macOS y Windows: los tres sistemas aprobaron typecheck/build, auditorías Unicode y pruebas multilingües.
+- Suite completa de Área 1: **2.188 pruebas aprobadas, 0 fallidas**.
+- Benchmark de flujo de documentos: aprobado; escenarios de 16 MiB y 64 MiB reconstruyeron todo el texto con offsets contiguos y máximo de un fragmento de entrada pendiente.
+- Auditoría de los 30 paquetes lingüísticos propios: correcta.
+- Verificación de las muestras originales de los 30 idiomas: correcta.
+- Verificaciones de política que inspeccionan los flujos externos sin ejecutar descargas ni entrenamiento: correctas.
+
+Los pasos de descarga, importación y entrenamiento sobre Tatoeba, Common Voice o UD quedaron omitidos. La política vigente permite consultar derechos/procedencia como referencia, pero no descargar, importar, guardar ni entrenar con esos corpus para este producto. No se alteró esa restricción.
+
+**Alcance de lo que demuestra CI:** los 2.188 tests prueban contratos, regresiones, muestras propias y rutas técnicas de ejecución. No demuestran precisión lingüística general, no son corpus empírico y no representan evaluación por hablantes competentes.
 
 ## Riesgos y decisiones de calidad
 

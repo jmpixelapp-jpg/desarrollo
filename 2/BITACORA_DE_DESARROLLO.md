@@ -3834,3 +3834,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Validación CI del nuevo commit pendiente. No se cambian DATA-30/G-DATA-30/G-EXTRACT-30 ni la política de fuentes.
 
 - DATA-188 (continuación) — la auditoría del intake privado 30/97/194 ahora usa la misma vista de identidad NFKC + saltos de línea canónicos + espacios colapsados al comparar textos entre tags. Una copia formateada de modo distinto bloquea ambos slots; el texto original no se publica ni se reescribe. Regresión añadida en `tests/original-source-intake-workspace.test.mjs`; CI pendiente.
+
+## DATA-30 — cobertura de segmentación ICU como diagnóstico auxiliar (2026-12-05)
+
+- `source-acquisition-batch.ts` pasa a versión 0.6.0. Los recibos por documento y la cobertura por tag exponen estado ICU, locale resuelto, cantidad de spans word-like y cantidad de spans dentro de tramos primarios no resueltos.
+- No se alteran `units`, `wordCandidates`, `unresolvedRuns`, offsets ni textos originales. Los candidatos ICU no son gold, no cambian `readyForGoldAnnotation` y no afectan los gates.
+- Regresión: documento zh con ICU disponible y es con ICU `not-applicable`; se verifica que las métricas permanecen separadas.
+- Contrato: [SOURCE_ACQUISITION_BATCH_0.6.0](docs/SOURCE_ACQUISITION_BATCH_0.6.0.md).
+- CI pendiente; no se declara aprobación hasta build y suite del área.

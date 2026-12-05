@@ -224,3 +224,8 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Commits: e99c859e54b8d12eca451632c3ff522eb9612181, 5162362c1f34950ba4424f3ba0c712f8ca1ad2b0, bfbe0bdbf2c8a4ad1249ba8dfe7c57a84f13fbae. CI de este incremento pendiente.
 - Integración 2→3 #47457882853: build independiente 2/3, suite 3 e integración 2→3 aprobados; suite 2 falló y requiere diagnóstico. No se declara el workflow global verde.
 - Bitácora: BITACORA_DE_DESARROLLO.md.
+### CI — atribución de hablantes por turno
+
+- Área 3 workflow #47458230075: SUCCESS; type-check/build aprobados; 2.711/2.711 tests PASS.
+- Valida la selección heurística por cita y la conservación de empates ambiguos. Atribuciones permanecen not-confirmed.
+- Bitácora: BITACORA_DE_DESARROLLO.md.

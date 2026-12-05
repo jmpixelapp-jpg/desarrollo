@@ -350,11 +350,15 @@
         "sourceTextRetrievedDuringResearch": false,
         "pageMetadataAndTextLayerInspectedInBrowser": true,
         "firstEditionScanIdentified": true,
-        "directDownloadAttempted": false,
+        "directDownloadAttempted": true,
         "sourceTextStored": false,
         "sourceIngested": false,
         "visualPageScreenshotReviewSucceeded": false,
-        "visualReviewBlocker": "The browser PDF screenshot endpoint returned an access error; the PDF was not downloaded. Visual page verification remains pending."
+        "visualReviewBlocker": "The browser PDF screenshot endpoint returned an access error; the PDF was not downloaded. Visual page verification remains pending.",
+        "directDownloadSucceeded": false,
+        "directDownloadBlocker": "The execution container could not resolve www.kb.dk (DNS resolution failure); no PDF bytes were received or stored.",
+        "sourcePdfDownloaded": false,
+        "sourceTextDownloaded": false
       },
       "reviewStatus": "strong-original-edition-public-domain-candidate-ready-for-controlled-acquisition-assessment",
       "developmentUseApproved": false,

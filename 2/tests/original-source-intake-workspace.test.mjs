@@ -346,7 +346,7 @@ test("bloquea un recurso sin declaración explícita de autoría humana",async t
   assert.equal(slot.status,"blocked");
   assert.equal(slot.authorshipDeclarationStatus,"invalid-or-missing");
   assert.equal(slot.documentCount,0);
-  assert.match(slot.error,/authorshipDeclaration válida/u);
+  assert.match(slot.error,/authorshipDeclaration debe ser un objeto JSON/u);
   assert.equal(report.humanAuthorshipDeclarationCount,0);
   assert.equal(report.humanAuthorshipAuthenticated,false);
   assert.equal(report.productIntakeEligible,false);

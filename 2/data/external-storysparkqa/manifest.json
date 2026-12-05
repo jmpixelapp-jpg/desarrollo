@@ -52,7 +52,9 @@
     "qaPairs": 19,
     "sections": 9,
     "uniqueConcepts": 19,
-    "relationTypes": 5
+    "relationTypes": 5,
+    "conceptSurfaceMatchCount": 18,
+    "conceptSurfaceMismatchCount": 1
   },
   "permittedUses": {
     "training": "permitted under MIT for StorySparkQA annotations and public-domain source work in reviewed territories",
@@ -71,6 +73,7 @@
       "gitBlobSha": "0266caad24f68936884553b9cc3e2acc7d185b5d"
     }
   ],
-  "independentAdjudication": "pending",
-  "evaluationStatus": "dataset-integrity-audit-pending"
+  "independentAdjudication": "pending-independent-review-of-19-expert-authored-QA-pairs",
+  "evaluationStatus": "contextual-QA-adapter-and-scorer-implemented; model-predictions-not-yet-evaluated",
+  "sourceTextVerification": "StorySparkQA README declares Project Gutenberg source; per-section exact comparison against Gutenberg transcription not independently completed."
 }

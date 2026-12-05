@@ -45,10 +45,7 @@
       "apiStability": "stable-v1",
       "acquisitionMode": "official-read-only-api",
       "purpose": "lawful reference consultation only; no download, import, persistence, corpus processing, evaluation, training, adaptation or product integration",
-      "licensesAllowed": [
-        "CC0 1.0",
-        "CC BY 2.0 FR"
-      ],
+      "licensesAllowed": [],
       "licensesExcluded": [
         "PROBLEM",
         "unknown",

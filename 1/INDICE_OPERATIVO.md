@@ -464,3 +464,8 @@ La evidencia de conector incluye IDs de tokens y estado de alineación exacta, m
 - Guardas sintéticas/política #47465467225: 151/151 + 16/16 PASS. Reference-only #47465467218: 2.149/2.149 + 16/16 PASS.
 - Integración global #47465467257: SUCCESS; suites 1/2/3 **2.149/2.149, 1.292/1.292 y 2.718/2.718**; integración cruzada **31/31**.
 - Ninguna adquisición o entrenamiento externo. Sin validación gold humana independiente todavía.
+
+
+### RUNTIME-30 — contrato de relaciones semánticas y tipado
+
+El runtime acepta y conserva `approvedSemanticRelationEntries` en su tipo interno, y su capacidad pública declara únicamente el mapeo opcional de marcos revisados sobre dependencias explícitas. El estado morfológico expuesto es el resultado reconciliado para cada argumento. Los offsets de oración se validan como enteros antes de comparar longitud. Commits `98a1dc1`, `1a2dfff`, `b032e1c` en la rama de integración DATA-30; CI pendiente sobre el HEAD actualizado.

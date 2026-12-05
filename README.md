@@ -12,9 +12,9 @@ Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGIS
 
 ## Alcance vigente del material externo
 
-La política vigente `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05` permite adquirir y procesar exclusivamente las 30 fuentes identificadas en `1/data/external-corpus/authorized-literature-sources-v1.json`: 27 archivos CC0 1.0 con verificación de dominio público por obra, dos obras Project Gutenberg declaradas de dominio público y un escaneo indonesio de 1918 con prueba territorial. No es una autorización general.
+La política vigente `OWNER-CC0-PD-TRAINING-2026-12-05` permite adquirir y usar para entrenamiento estadístico privado exclusivamente las 30 fuentes exactas de `1/data/external-corpus/authorized-literature-sources-v1.json`: 27 obras CC0 1.0 con dominio público verificado por obra, dos obras concretas Project Gutenberg y un escaneo indonesio de 1918 con evidencia territorial. No es una autorización general.
 
-Los materiales históricos de Tatoeba, Common Voice, Universal Dependencies, LitBank y StorySparkQA siguen bloqueados. Los 30 textos de la allowlist solo pueden usarse temporalmente en pruebas funcionales y validación del runtime. No se entrenan modelos/perfiles/n-gramas, no se generan datasets derivados ni se incorpora texto externo al producto o biblioteca. Los informes conservan solo hashes, metadatos de procedencia y métricas técnicas; nunca texto fuente.
+Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CC BY y toda fuente fuera de la allowlist siguen bloqueados. El entrenamiento autorizado produce únicamente un perfil privado de n-gramas Unicode hasheados, no un modelo neuronal ni comprensión morfosintáctica/semántica completa. El texto bruto, perfil y reporte detallado permanecen fuera de GitHub; los temporales se eliminan. No incorporar el perfil al producto o biblioteca automáticamente.
 
 Documentación prevalente: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Instrucciones obligatorias: [AGENTS.md](AGENTS.md).
 

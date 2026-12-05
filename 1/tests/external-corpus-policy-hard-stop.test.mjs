@@ -67,9 +67,8 @@ test("legacy Area 2 Tatoeba intake remains disabled pending its own adapter revi
   const area2 = await read("../../.github/workflows/area2-external-corpus-intake.yml");
   assert.match(area2, /acquire-tatoeba-cc0:\s*\n\s+name:[^\n]*\n\s+if: false/u);
   const guard = await read("../scripts/external-corpus-policy-block.mjs");
-  assert.match(guard, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(guard, /LEGACY ENTRYPOINT BLOCKED/u);
-  assert.match(guard, /DATA-185 is the current Folder 2 development adapter/u);
+  assert.match(guard, /LEGACY EXTERNAL CORPUS ENTRYPOINT BLOCKED/u);
+  assert.match(guard, /DATA-185 only authorizes its five reviewed PD\\/CC0 sources/u);
 });
 
 test("Windows legacy launchers stop until migrated to the license-aware workflow", async () => {

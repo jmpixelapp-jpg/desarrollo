@@ -8,13 +8,13 @@
 
 ## Continuidad del proyecto y evidencia humana
 
-Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). El material externo puede adquirirse y utilizarse cuando la licencia/derechos cubran la operación concreta y se mantenga trazabilidad.
+Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). La política vigente solo permite consultar lícitamente fuentes externas como referencia técnica; no permite adquirir, almacenar, procesar ni reutilizar corpus externos.
 
-## Permiso vigente para material externo
+## Alcance vigente del material externo
 
-El propietario autoriza buscar, adquirir, descargar, almacenar, procesar y utilizar material externo en entrenamiento y/o evaluación cuando el acceso sea lícito y la licencia, el dominio público o el permiso del titular cubra cada operación concreta. No limitar esta autorización a consulta de referencias ni volver a pedir permiso general.
+La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` autoriza consultar lícitamente recursos externos como referencia técnica para desarrollar componentes propios e independientes. No autoriza descargar, importar, copiar, almacenar, procesar, evaluar, entrenar, adaptar, publicar, redistribuir ni incorporar corpus o anotaciones externas.
 
-Verificar por fuente y por obra los derechos, la licencia, la jurisdicción y los permisos específicos para acceso, descarga, almacenamiento, transformación, entrenamiento, evaluación y redistribución. Mantener manifiestos, atribución, hashes, procedencia y cuarentena para operaciones no autorizadas. No copiar código, modelos, pesos o programas de terceros sin licencia/permiso compatible.
+Los archivos y datasets externos ya presentes permanecen en cuarentena y no pueden alimentar ejecución, evaluación ni pruebas. Los tests usan textos originales o sintéticos identificados. No copiar código, modelos, pesos o programas de terceros.
 
 Documentación prevalente: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Instrucciones obligatorias: [AGENTS.md](AGENTS.md).
 
@@ -22,7 +22,7 @@ Documentación prevalente: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Ins
 
 Política vinculante y procedimiento para resolver dependencias: [política vinculante de desarrollo paralelo](DESARROLLO_PARALELO_3_AREAS.md).
 
-Las carpetas **1 (RUNTIME-30), 2 (DATA-30) y 3 (COMPRENSIÓN-30) avanzan simultáneamente**. Ninguna debe esperar a que otra termine para desarrollar componentes, pruebas, documentación, adquisición lícita o evaluación independiente. Las prioridades RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordenan la integración y la aceptación final de dependencias, no el inicio del trabajo. Los gates se mantienen por área y solo condicionan las declaraciones de cobertura/aceptación correspondientes. La especificación vinculante está en [ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+Las carpetas **1 (RUNTIME-30), 2 (DATA-30) y 3 (COMPRENSIÓN-30) avanzan simultáneamente**. Ninguna debe esperar a que otra termine para desarrollar componentes, pruebas, documentación, trabajo con recursos propios o fixtures sintéticos. Las prioridades RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordenan la integración y la aceptación final de dependencias, no el inicio del trabajo. Los gates se mantienen por área y solo condicionan las declaraciones de cobertura/aceptación correspondientes. La especificación vinculante está en [ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 
 ## Validación de código e integración — 4 de diciembre de 2026
@@ -38,7 +38,7 @@ El contador **0/30** de RUNTIME-30 es la aceptación lingüística integral pend
 - **Runtime técnico:** rutas de prueba para las 30 bases y las 97 etiquetas de locale catalogadas; build y suite de Área 1 aprobados en [workflow #47276435671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276435671). Matriz Node.js 26 Linux/Windows/macOS: success. La validación no equivale a revisión lingüística gold.
 - **Integración:** los workflows [Cross-area #47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [Área 2-3 #47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451) pasaron en el HEAD observado `8d478a3d15e000c7de30bb1d745ee43c25b4bba0`.
 - **Aceptación lingüística integral:** RUNTIME-30 0/30 bases y 0/97 variantes; DATA-30 0/30; COMPRENSIÓN-30 0/30. No se promueve cobertura por catálogos, fixtures, borradores ni muestras sintéticas.
-- **Datos:** los recursos originales en borrador (incluidos los 90 ejemplos iniciales y el staging de puntuación) no son corpus humano ni gold y siguen pendientes de revisión. La política vigente permite adquirir, almacenar, procesar y usar material externo para entrenamiento y/o evaluación cuando la licencia o el dominio público cubran expresamente cada operación. Cada fuente requiere manifiesto, atribución, procedencia y revisión de los textos subyacentes. Los materiales sin permiso suficiente permanecen en cuarentena.
+- **Datos:** los recursos originales en borrador (incluidos los 90 ejemplos iniciales y el staging de puntuación) no son corpus humano ni gold y siguen pendientes de revisión. La política vigente no autoriza adquisición ni reutilización de corpus externos; los materiales históricos de terceros permanecen en cuarentena y no se usan en el runtime, las pruebas, evaluación o entrenamiento.
 - **Brechas técnicas conocidas:** léxicos propios aprobados para zh/ja/th/vi; revisión nativa/gold por idioma/variante; detección calibrada; morfología/sintaxis y diálogo profundos; validación bidi visual y paridad de hosts.
 
 El estado detallado, los criterios y los pendientes están en [1/ESTADO_FASE_1_30_IDIOMAS.md](1/ESTADO_FASE_1_30_IDIOMAS.md) y [ESTADO_INICIAL_FASES_30_IDIOMAS.md](ESTADO_INICIAL_FASES_30_IDIOMAS.md).
@@ -61,7 +61,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 - No ampliar ni cambiar la lista oficial de 30 idiomas sin autorización.
 - No sumar un idioma por catálogo, perfil, fixture, muestra aislada o métrica superficial.
 - No presentar textos sintéticos de IA como escritos humanos o corpus empírico.
-- El producto usa componentes propios; los materiales externos pueden usarse en entrenamiento/evaluación solo cuando su licencia lo permita. No incorporar ni redistribuir fuentes externas fuera de sus permisos. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
+- El producto usa componentes propios. Las fuentes externas pueden consultarse únicamente como referencia técnica; no se usan como corpus, fixtures, datos de evaluación ni entrenamiento bajo la política vigente. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
 - No alterar manuscritos ni canon automáticamente.
 - Cada avance se cierra con código/datos, pruebas, integración y evidencia.
 - Documentación acompaña el trabajo; no sustituye implementación.
@@ -69,4 +69,4 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 Consulta la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) y el [sprint de entrega](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).
 
 
-**Regla vigente (2026-12-04):** `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` autoriza el uso lícito de material externo en entrenamiento y evaluación cuando la licencia lo permita. LitBank CC BY 4.0 está incorporado como muestra inglesa de evaluación narrativa; Tatoeba CC0/CC BY 2.0 FR está habilitado para perfiles lingüísticos de RUNTIME-30. Cada fuente conserva sus propias restricciones. Las áreas 1, 2 y 3 avanzan en paralelo; las puertas regulan aceptación e integración, no el inicio del desarrollo.
+**Política vigente:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite solo consulta externa de referencia y desarrollo original independiente. LitBank, Tatoeba, Common Voice y otros recursos externos históricos permanecen en cuarentena; no se usan como corpus, evaluación, entrenamiento ni datos del producto. Las áreas 1, 2 y 3 avanzan en paralelo con recursos propios y fixtures sintéticos.

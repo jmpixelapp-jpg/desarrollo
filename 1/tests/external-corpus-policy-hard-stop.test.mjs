@@ -44,7 +44,7 @@ test("Tatoeba registry suspends all corpus use under the reference-only policy",
   assert.equal(tatoeba.languageCodes.length, 30);
 });
 
-test("package scripts expose the licensed Tatoeba pipeline and keep unrelated sources blocked", async () => {
+test("legacy external-data package scripts remain guarded and are not acquisition authorization", async () => {
   const area1 = JSON.parse(await read("../package.json"));
   assert.match(area1.scripts["acquire:tatoeba"], /acquire-tatoeba-corpus\.mjs/u);
   assert.match(area1.scripts["prepare:external-training-data"], /prepare-private-external-training-data\.mjs/u);

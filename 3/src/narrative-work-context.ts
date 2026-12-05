@@ -200,12 +200,18 @@ export function buildNarrativeWorkContext(input: {
   const documentOrderRank = new Map(documents.map((document, index) => [document.documentId, index]));
   events.sort((a,b)=>(documentOrderRank.get(a.evidence.documentId)!-documentOrderRank.get(b.evidence.documentId)!)||
     a.evidence.start-b.evidence.start||a.eventId.localeCompare(b.eventId));
-  temporalEdges.sort((a,b)=>a.relationId.localeCompare(b.relationId));
-  causalEdges.sort((a,b)=>a.linkId.localeCompare(b.linkId));
   const eventOrder = (eventId: string) => {
     const event = eventById.get(eventId)!;
     return [documentOrderRank.get(event.evidence.documentId)!, event.evidence.start] as const;
   };
+  const compareEventPair = (leftFrom: string, leftTo: string, rightFrom: string, rightTo: string) => {
+    const leftStart = eventOrder(leftFrom), rightStart = eventOrder(rightFrom);
+    const leftEnd = eventOrder(leftTo), rightEnd = eventOrder(rightTo);
+    return leftStart[0]-rightStart[0] || leftStart[1]-rightStart[1] ||
+      leftEnd[0]-rightEnd[0] || leftEnd[1]-rightEnd[1];
+  };
+  temporalEdges.sort((a,b)=>compareEventPair(a.fromEventId,a.toEventId,b.fromEventId,b.toEventId)||a.relationId.localeCompare(b.relationId));
+  causalEdges.sort((a,b)=>compareEventPair(a.causeEventId,a.effectEventId,b.causeEventId,b.effectEventId)||a.linkId.localeCompare(b.linkId));
   impacts.sort((a,b)=>{
     const left=eventOrder(a.eventId),right=eventOrder(b.eventId);
     return left[0]-right[0]||left[1]-right[1]||a.impactId.localeCompare(b.impactId);

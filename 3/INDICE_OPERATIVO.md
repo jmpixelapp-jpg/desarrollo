@@ -189,3 +189,12 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - CI Área 3 #47439817460: 2.661/2.661 PASS. Integración Área 2→3 #47439817511: 1.235/1.235 Área 2, 2.661/2.661 Área 3 y 16/16 E2E.
 - Transversal #47439817538 en ejecución al corte; no declarar completa. La aceptación lingüística sigue 0/30 y 0/97.
 - Especificación: [lectura contextual por acontecimiento](docs/LECTURA_CONTEXTUAL_POR_ACONTECIMIENTO_0.1.0.md).
+
+
+## COMPRENSIÓN-30 — aislamiento de turnos en lectura contextual (2026-12-04)
+
+- Corrección funcional en `src/multilingual-document-reading-context.ts`: los candidatos de hablante ahora deben coincidir simultáneamente con el verbo de habla y la cita anclados por el acontecimiento; se evita copiar a cada expediente todos los hablantes candidatos de la oración.
+- Regresión en `tests/multilingual-document-reading-context.test.mjs`: dos turnos de diálogo dentro de una misma oración, con expedientes separados y comprobación de anclaje doble.
+- Commits: `09e777c79945fd870a4cb93bf21f01ada26f3e4e` (código), `4aafe7f4cd69bcb001f7295822c99785671891d7` (prueba).
+- CI pendiente de consulta; esta mejora no cambia el estado de aceptación gold ni equivale a revisión humana.
+- Siguiente: validar CI, añadir casos de discurso indirecto/incisos/citas anidadas y verificar propagación a continuidad y arcos de personajes.

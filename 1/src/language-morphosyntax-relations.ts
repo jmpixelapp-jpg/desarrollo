@@ -388,9 +388,13 @@ function relationStatus(
 }
 
 function prepareClauseEvidence(
-  rawCandidate: Record<string, unknown>,
+  rawCandidate: unknown,
   sentence: LanguageSyntaxSentenceResult
 ): LanguageMorphosyntaxClauseEvidence | null | LanguageMorphosyntaxRelationsFailure {
+  if (!isRecord(rawCandidate)) {
+    return rejected("invalid-syntax-clause-candidate",
+      "El candidato de cláusula no es un objeto verificable.");
+  }
   const rawClauses = rawCandidate.clauses === undefined ? [] : rawCandidate.clauses;
   if (!Array.isArray(rawClauses) || rawClauses.length > 32) {
     return rejected("invalid-syntax-clause-spans",

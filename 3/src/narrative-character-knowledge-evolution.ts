@@ -154,7 +154,17 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
     if(sourceId!==undefined) requireId(sourceId,"sourceId");
     if(sourceRelation!==undefined&&!["transmitted","corroborated","contradicted","unknown"].includes(sourceRelation)) throw new TypeError("sourceRelation no admitida.");
     if(sourceRelation!==undefined&&sourceId===undefined) throw new TypeError("sourceId es obligatorio cuando se declara sourceRelation.");
-    if(sourceChain!==undefined&&sourceRelation!==undefined&&sourceRelation!=="transmitted") throw new RangeError("sourceChain solo puede acompañar a una relación transmitted.");
+    if(sourceChain!==undefined){
+      if(sourceRelation!==undefined&&sourceRelation!=="transmitted") throw new RangeError("sourceChain solo puede acompañar a una relación transmitted.");
+      if(!Array.isArray(sourceChain)||sourceChain.length===0||sourceChain.length>64) throw new RangeError("sourceChain debe ser una ruta no vacía de hasta 64 fuentes.");
+      const seenSources=new Set<string>();
+      for(const source of sourceChain){
+        requireId(source,"sourceChain.sourceId");
+        if(seenSources.has(source)) throw new RangeError("sourceChain no puede contener ciclos ni fuentes repetidas.");
+        seenSources.add(source);
+      }
+      if(sourceId===undefined||sourceChain[0]!==sourceId) throw new RangeError("sourceChain debe comenzar en la fuente inmediata declarada en sourceId.");
+    }
     if(sourceEventId!==undefined) requireId(sourceEventId,"sourceEventId");
     entries.push(Object.freeze({entryId:domain+":"+event.eventId,domain,continuityGroupId:groupId,sourceCharacterId:event.characterId,
       scopedCharacterId,itemId,timelineId:event.timelineId,documentId:s.documentId,revision:s.revision,

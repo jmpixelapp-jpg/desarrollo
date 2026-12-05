@@ -50,6 +50,8 @@ El resultado `complete` solo significa que las dimensiones suministradas para es
 
 El runtime público añade `interpretationProfiles`, agrupados por bloque y número de oración. Los perfiles se reúnen usando el mismo `nodeId` y el mismo `sentenceIndex`. Si existe un perfil de sintaxis pero no una anotación para la oración, se genera un registro `unmatched` que deja visible la carencia de evidencia; no se construye un árbol nuevo.
 
+La API declara la capacidad `interpretationReconciliation` como `same-sentence-six-layer-evidence-ledger-with-exact-dependency-cross-checks-and-explicit-abstention`. La limitación correspondiente aclara que no es un parser general ni validación humana gold.
+
 Las capas de una oración no se cruzan por proximidad, lema aproximado ni coincidencia parcial de texto. La salida conserva los perfiles originales de cada módulo además del informe consolidado.
 
 ## Integración en la API documental

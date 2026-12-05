@@ -316,7 +316,9 @@ async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  assertExternalCorpusOperationDisabled("acquire-litteraturbanken-jerusalem-i-private-corpus.mjs");
+  if (!process.argv.slice(2).some(argument => argument === "--help" || argument === "-h")) {
+    assertExternalCorpusOperationDisabled("acquire-litteraturbanken-jerusalem-i-private-corpus.mjs");
+  }
   main().then(() => {}).catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "DATA-176 acquisition failed.") + "\n");
     process.exitCode = 1;

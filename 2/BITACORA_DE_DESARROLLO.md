@@ -3859,3 +3859,20 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se amplió el agregado DATA-196 para incluir categorías de warnings, conteos de escrituras y escrituras inesperadas en la siguiente ejecución.
 
 **Próximo paso:** inspeccionar las capas de las 26 advertencias con la nueva ejecución y ampliar el catálogo a otras obras/fuentes revisadas para idiomas y variantes aún sin adquisición demostrada.
+
+
+## DATA-196 — detalle por capa de advertencia (run #47505343322)
+
+| Capa | Warnings |
+|---|---:|
+| Superficie de origen | 4 |
+| Segmentación de grafemas | 3 |
+| Estructura de origen | 4 |
+| Unidades de texto | 4 |
+| Límites de citas | 4 |
+| Secuencias numéricas | 4 |
+| Puntuación | 3 |
+| Marcas ortográficas RTL | 0 |
+| Marcas ortográficas índicas | 0 |
+
+Suma: 26. No se detectaron escrituras inesperadas. Conteos de escritura del observador: latino 172.551; común 57.069; griego, cirílico, han, hiragana, katakana, hangul, árabe, hebreo, devanagari, bengalí, tailandés, tamil, heredado y otros: 0. Los warnings son diagnósticos por capa, no 26 defectos confirmados; requiere inspección privada de la fuente si se necesita determinar causas específicas. No se publicaron fragmentos, offsets ni hashes del texto.

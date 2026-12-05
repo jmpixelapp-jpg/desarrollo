@@ -52,7 +52,7 @@ npm --prefix 2 run acquire:project-gutenberg-danish-development -- --workspace=/
 
 ## Resultado real del workflow (5 de diciembre de 2026)
 
-Run [#47505005758](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47505005758): `success`. Build, 4 pruebas específicas DATA-196, suite completa de Área 2 (1.311/1.311) y adquisición real desde el mirror oficial terminaron correctamente.
+Run [#47505005758](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47505005758) y diagnóstico ampliado [#47505343322](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47505343322): ambos `success`. Build, 4 pruebas específicas DATA-196, suite completa de Área 2 (1.311/1.311) y adquisición real desde el mirror oficial terminaron correctamente.
 
 | Métrica | Resultado |
 |---|---:|

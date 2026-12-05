@@ -1367,3 +1367,7 @@ No contar una obra base como variante regional; no confundir `complete` técnico
 ## DATA-186 — cómo revisar `mixed` sin alterar automáticamente la fuente
 
 DATA-186 incorpora métricas de escritura/dirección y conteos redacted para `mixed`. Antes de cambiar un carácter, comparar con la imagen de la edición y la capa editorial/transcripción: Tomóchic usa OCR de la quinta edición de 1911; I Canti usa la edición Hoepli de 1920. Las escrituras griegas en poesía pueden ser citas legítimas. El árabe/hebreo en un texto español y los dos caracteres cirílicos en italiano son candidatos de revisión, no errores demostrados. No eliminar ni normalizar por heurística. Documentar evidencia por decisión; conservar original, hash y diff en un workspace privado y separado. No mezclar correcciones con originales author-owned ni con DATA-163 test-only.
+
+## DATA-186 — cola de revisión y regla de no autocorrección
+
+La cola de revisión manual está en `data/development-corpus/source-fit-review-queue.json`. Procesar candidatos por fuente y comparar cada uno con la edición escaneada indicada. No eliminar glifos, transliterar ni modernizar en lote. Las líneas son coordenadas del Markdown upstream, no páginas del libro. Antes de corregir: comprobar la imagen de página, registrar evidencia, anotar decisión y generar diff/hash en workspace privado. Mantener originales sin modificar y no elevar aceptación ni gates por esta revisión.

@@ -1,0 +1,39 @@
+name: Area 2 — LitBank licensed source audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "2/data/external-litbank/**"
+      - "2/scripts/audit-litbank-source.mjs"
+      - "2/tests/litbank-source-audit.test.mjs"
+      - "2/package.json"
+      - ".github/workflows/area2-litbank-source-audit.yml"
+  pull_request:
+    paths:
+      - "2/data/external-litbank/**"
+      - "2/scripts/audit-litbank-source.mjs"
+      - "2/tests/litbank-source-audit.test.mjs"
+      - "2/package.json"
+      - ".github/workflows/area2-litbank-source-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit-litbank-source:
+    name: Verify CC BY 4.0 license metadata and exact source bytes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Audit licensed LitBank source
+        run: node 2/scripts/audit-litbank-source.mjs
+      - name: Run Area 2 LitBank source audit tests
+        run: node --test 2/tests/litbank-source-audit.test.mjs

@@ -1,3 +1,11 @@
+## 2026-12-05 — mandato funcional explícito COMPRENSIÓN-30 y alineación documental transversal
+
+- Se estableció como objetivo obligatorio que COMPRENSIÓN-30 interprete y razone sobre escritos completos y capítulos, no solo que ejecute detectores aislados o validadores.
+- Se creó `OBJETIVO_FUNCIONAL_COMPRENSION_30.md` como especificación central de las siete capacidades: evolución de personajes; conocimiento por personaje y momento de adquisición; referencias y diálogo directo/indirecto; acontecimientos y cronologías; causalidad/contradicciones/consecuencias; coherencia global entre capítulos; validación independiente por 30 idiomas y 97 variantes.
+- Se actualizaron las instrucciones, plan, estado y README de Área 3 para hacer el mandato visible y normativo. Se alinearon las instrucciones y README de Áreas 1 y 2 con sus aportes concretos al objetivo: estructura documental trazable y evidencia/grafo narrativo, respectivamente.
+- La especificación define descomposición funcional, comportamiento de razonamiento, colaboración simultánea, validación independiente y criterio de terminado. Los tests sintéticos siguen siendo regresiones técnicas, no corpus humano ni gold.
+- Esto es un cambio documental de alcance y criterios, no una afirmación de que las siete capacidades ya estén terminadas. El desarrollo funcional y su validación siguen pendientes y deben registrarse con código, pruebas y evidencia verificable.
+
 ## 2026-12-05 — COMPRENSIÓN-30: indexar evidencia de checkpoints epistemológicos
 
 - Se detectó un recorrido repetido en `narrative-event-epistemic-bridge.ts`: cuando falta un ID de entrada, el bridge buscaba la evidencia de cada extremo recorriendo todas las entradas. Con muchos checkpoints el fallback podía crecer como O(H × C).

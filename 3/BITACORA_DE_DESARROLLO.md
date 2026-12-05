@@ -2275,3 +2275,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Área 3 workflow #47457581676: **SUCCESS**; Type-check aprobado y paso combinado de build + pruebas automatizadas aprobado.
 - Validación correspondiente al commit de prueba `dbe5481b49d4bfa3fe97e9433956848f3dedc929`; la actualización documental posterior no altera el código validado.
 - Se confirma el incremento técnico de señalización de citas no atribuidas; no confirma la identidad del hablante ni aceptación humana/gold.
+
+## COMPRENSIÓN-30 — aislamiento de citas entre acontecimientos de una oración (2026-12-04)
+
+- Corrección funcional: `multilingual-document-reading-context.ts` ya no copia todas las citas indexadas por oración a cada expediente de acontecimiento. Cada expediente conserva solo citas que se solapan con sus propias señales de diálogo.
+- Riesgo corregido: en una oración con dos turnos, un expediente podía heredar la cita del otro y generar una falsa señal de hablante no atribuido.
+- Regresión ampliada en `tests/multilingual-document-reading-context.test.mjs`: cada uno de los dos expedientes debe contener exactamente su propia cita y no heredar la alerta del turno vecino.
+- Commits: código `93f60e197511e1bbc767dba52e33c1e2d349f652`; prueba `5846c89b5e9198e96a02c73087baab9efba25da2`. CI de este nuevo incremento pendiente.
+- La asociación depende de spans de señal existentes; no resuelve sintaxis, identidad ni atribución semántica completa.

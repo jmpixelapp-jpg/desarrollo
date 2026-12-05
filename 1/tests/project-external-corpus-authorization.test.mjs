@@ -59,10 +59,10 @@ test("el guard rechaza todos los entrypoints externos de adquisición y entrenam
 
 test("los scripts del paquete conservan entrypoints bloqueados para operaciones externas", async () => {
   const area1 = JSON.parse(await read("../package.json"));
-  assert.match(area1.scripts["acquire:tatoeba"], /acquire-tatoeba-corpus\\.mjs/u);
-  assert.match(area1.scripts["prepare:external-training-data"], /prepare-private-external-training-data\\.mjs/u);
-  assert.match(area1.scripts["train:authorized-external-corpus"], /prepare-and-train-external-corpus-profiles\\.mjs/u);
-  assert.match(area1.scripts["import:common-voice"], /external-corpus-policy-block\\.mjs/u);
+  assert.match(area1.scripts["acquire:tatoeba"], /acquire-tatoeba-corpus\.mjs/u);
+  assert.match(area1.scripts["prepare:external-training-data"], /prepare-private-external-training-data\.mjs/u);
+  assert.match(area1.scripts["train:authorized-external-corpus"], /prepare-and-train-external-corpus-profiles\.mjs/u);
+  assert.match(area1.scripts["import:common-voice"], /external-corpus-policy-block\.mjs/u);
 });
 
 test("el workflow de Area 1 ejecuta regresiones sin adquirir corpus externo", async () => {
@@ -71,7 +71,7 @@ test("el workflow de Area 1 ejecuta regresiones sin adquirir corpus externo", as
   assert.match(workflow, /Type-check, compile and run all Area 1 regressions/u);
   assert.match(workflow, /Verify no corpus acquisition is invoked by this workflow/u);
   assert.doesNotMatch(workflow, /workflow_dispatch:/u);
-  assert.doesNotMatch(workflow, /acquire-tatoeba-corpus\\.mjs|prepare-and-train-external-corpus-profiles\\.mjs/u);
+  assert.doesNotMatch(workflow, /acquire-tatoeba-corpus\.mjs|prepare-and-train-external-corpus-profiles\.mjs/u);
 });
 
 test("el CLI admite dry-run local sin adquirir texto externo", () => {

@@ -224,3 +224,22 @@ test("rejects duplicate event identifiers even when one event is ambiguous", () 
     }, 27)
   ]), /eventId duplicado/u);
 });
+
+
+test("uses locale-independent UTF-16 ordinal ordering for character IDs", () => {
+  const characters = ["ä", "a", "Z"];
+  const events = [];
+  for (const characterId of characters) {
+    events.push(
+      event(characterId + "-before", "Mara valora la honestidad.", {
+        characterId, chronologyOrder: 1
+      }),
+      event(characterId + "-after", "Mara abandona su principio.", {
+        characterId, chronologyOrder: 2, eventKind: "changed"
+      }, 0)
+    );
+  }
+  const result = audit(events);
+  assert.deepEqual(result.transitionsForReview.map(item => item.characterId),
+    ["Z", "a", "ä"]);
+});

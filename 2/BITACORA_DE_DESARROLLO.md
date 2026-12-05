@@ -3807,3 +3807,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Rutas: `scripts/audit-original-written-quality.mjs`, `tests/audit-original-written-quality.test.mjs`, `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
 - Commits de implementación/pruebas/documentación: `2c08231a`, `a5ab2a0d`, `0ee67c54` y commits de documentación posteriores. Build y suite de Área 2 pendientes de CI; no se declara PASS todavía.
 - Próximo paso: revisar la ejecución de CI; después ejecutar el auditor contra el inventario real y comparar los nuevos contadores con los informes anteriores sin cambiar DATA-30 ni sus gates.
+
+## DATA-30 — detección de coincidencias exactas entre idiomas base (2026-12-05)
+
+- Se amplió DATA-119 con una segunda señal de calidad: detecta el mismo texto normalizado entre distintos idiomas base, sin confundirlo con casi-duplicados Jaccard ni con la deduplicación intralengua.
+- Umbral interlingüístico predeterminado: 40 puntos de código; evita que interjecciones y fórmulas muy breves inflen la alerta. La señal sigue siendo un candidato de revisión, nunca un veredicto de copia, traducción o plagio.
+- La salida publica pares por combinación de idiomas base y contadores por tag implicado; no publica el texto ni la huella SHA-256.
+- Archivos: scripts/audit-original-written-quality.mjs, tests/audit-original-written-quality.test.mjs, docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md.
+- CI pendiente para esta rama. El cambio está aislado en data30/cross-language-exact-duplicate-audit; no modifica los gates de DATA-30.

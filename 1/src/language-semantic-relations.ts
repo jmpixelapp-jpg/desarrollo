@@ -623,8 +623,8 @@ function analyzeFrameCandidate(
       const mapping = entry.mappings.find(item => item.dependencyRelation === dependency.relation);
       if (mapping === undefined) continue;
       const syntaxCompatible = mapping.expectedArgumentUpos.includes(dependent.upos);
-      const morphology = morphologyStatus(morphology, dependent, mapping.expectedArgumentUpos);
-      const status = syntaxCompatible ? morphology.relationStatus : "syntax-conflict";
+      const morphologyEvidence = morphologyStatus(morphology, dependent, mapping.expectedArgumentUpos);
+      const status = syntaxCompatible ? morphologyEvidence.relationStatus : "syntax-conflict";
       relations.push(Object.freeze({
         dependencyRelation: dependency.relation,
         semanticRole: mapping.semanticRole,
@@ -680,7 +680,7 @@ export function analyzeLanguageSemanticRelations(input: unknown): LanguageSemant
       !Number.isSafeInteger(input.sentence.endUtf16) ||
       (input.sentence.startUtf16 as number) < 0 ||
       (input.sentence.endUtf16 as number) < (input.sentence.startUtf16 as number) ||
-      input.sentence.endUtf16 - input.sentence.startUtf16 !== input.sentence.text.length ||
+      (input.sentence.endUtf16 as number) - (input.sentence.startUtf16 as number) !== input.sentence.text.length ||
       !Array.isArray(input.sentence.candidates) ||
       !Array.isArray(input.entries) || input.entries.length === 0 ||
       input.entries.length > MAX_LANGUAGE_SEMANTIC_RELATIONS_ENTRIES ||

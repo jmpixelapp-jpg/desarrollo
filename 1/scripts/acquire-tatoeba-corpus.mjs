@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { assertExternalCorpusOperationDisabled } from "./external-corpus-policy.mjs";
+import { assertExternalCorpusOperationDisabled, EXTERNAL_CORPUS_POLICY_ID } from "./external-corpus-policy.mjs";
 /**
  * Owner-authorized, training-only Tatoeba intake.
  * Uses Node built-ins only. It does not run inside the product runtime.
@@ -33,7 +33,7 @@ export async function loadSourceRegistry(filePath = REGISTRY_PATH) {
     throw new Error("El registro de fuentes externas tiene una versión o ID no admitidos.");
   }
   const ownerAuthorization = registry?.authorization;
-  if (ownerAuthorization?.currentPolicyId !== "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03" ||
+  if (ownerAuthorization?.currentPolicyId !== EXTERNAL_CORPUS_POLICY_ID ||
       ownerAuthorization.referenceUseAllowed !== true ||
       ownerAuthorization.externalDownloadAllowed !== false ||
       ownerAuthorization.externalImportAllowed !== false ||
@@ -41,7 +41,7 @@ export async function loadSourceRegistry(filePath = REGISTRY_PATH) {
       ownerAuthorization.evaluationAllowed !== false ||
       ownerAuthorization.productIncorporationAuthorized !== false ||
       ownerAuthorization.redistributionAllowed !== false) {
-    throw new Error("El registro no refleja la política vigente de consulta externa de referencia solamente.");
+    throw new Error("El registro no refleja el permiso estrecho vigente: Tatoeba permanece bloqueado y solo la lista de literatura CC0/dominio público puede adquirirse.");
   }
   const tatoeba = registry.sources?.find((source) => source.id === "tatoeba");
   if (!tatoeba || !Array.isArray(tatoeba.languageCodes) || tatoeba.languageCodes.length !== 30) {
@@ -53,7 +53,7 @@ export async function loadSourceRegistry(filePath = REGISTRY_PATH) {
       tatoeba.projectOwnerTrainingAllowed !== false ||
       tatoeba.trainingLicensePolicy.projectOwnerTrainingAllowed !== false ||
       !/SUSPENDED/u.test(tatoeba.trainingLicensePolicy.adapterStatus ?? "")) {
-    throw new Error("El registro Tatoeba debe permanecer suspendido bajo la política reference-only.");
+    throw new Error("El registro Tatoeba debe permanecer suspendido fuera de la lista autorizada de literatura.");
   }
   const bases = new Set();
   const isoCodes = new Set();

@@ -126,7 +126,7 @@ export function compareDialogueSpeakerWithPronounCandidates(input: {
     if (candidate.status === "candidate") candidateCount += 1;
     else ambiguousCount += 1;
     for (const reference of references.values()) {
-      if (reference.role !== "speaker") continue;
+      if (reference.role !== "speaker" || reference.candidateStatus === "unresolved") continue;
       const pronoun = reference.pronounEvidence;
       if (pronoun.start < candidate.utteranceEvidence.start ||
           pronoun.end > candidate.utteranceEvidence.end) continue;

@@ -1,6 +1,8 @@
 import type { NarrativeWorkContextReport } from "./narrative-work-context.js";
 import type { CrossDocumentTemporalAuditReport } from "./narrative-cross-document-temporal-audit.js";
 
+function compareOrdinal(left: string, right: string): number { return left < right ? -1 : left > right ? 1 : 0; }
+
 export const NARRATIVE_WORK_CHRONOLOGY_SYNTHESIS_VERSION = "0.1.0" as const;
 export interface NarrativeWorkChronologyEdge {
   readonly relationId: string;
@@ -75,12 +77,12 @@ export function buildNarrativeWorkChronologySynthesis(input: {
     if (edge.fromDocumentId === edge.toDocumentId) throw new RangeError("La auditoría interdocumental contiene una relación del mismo documento.");
     add({ relationId: edge.relationId, fromEventId: edge.fromEventId, toEventId: edge.toEventId, fromDocumentId: edge.fromDocumentId, toDocumentId: edge.toDocumentId, relation: edge.relation, status: edge.status, scope: "cross-document", evidence: edge.evidence });
   }
-  edges.sort((a, b) => a.relationId.localeCompare(b.relationId));
+  edges.sort((a, b) => compareOrdinal(a.relationId, b.relationId));
   const precedence = edges.filter(edge => edge.relation === "before" || edge.relation === "after").map(edge => ({ from: edge.relation === "before" ? edge.fromEventId : edge.toEventId, to: edge.relation === "before" ? edge.toEventId : edge.fromEventId, id: edge.relationId }));
   const cycles = findCycles(precedence); const cycleEvents = new Set(cycles.flatMap(cycle => cycle.eventIds));
   const incoming = new Map<string, string[]>(), outgoing = new Map<string, string[]>();
   for (const edge of edges) { outgoing.set(edge.fromEventId, [...(outgoing.get(edge.fromEventId) ?? []), edge.relationId]); incoming.set(edge.toEventId, [...(incoming.get(edge.toEventId) ?? []), edge.relationId]); }
-  const eventIndex = [...events.values()].map(event => Object.freeze({ eventId: event.eventId, documentId: event.evidence.documentId, incomingRelationIds: Object.freeze([...(incoming.get(event.eventId) ?? [])].sort()), outgoingRelationIds: Object.freeze([...(outgoing.get(event.eventId) ?? [])].sort()) })).sort((a, b) => a.documentId.localeCompare(b.documentId) || a.eventId.localeCompare(b.eventId));
+  const eventIndex = [...events.values()].map(event => Object.freeze({ eventId: event.eventId, documentId: event.evidence.documentId, incomingRelationIds: Object.freeze([...(incoming.get(event.eventId) ?? [])].sort()), outgoingRelationIds: Object.freeze([...(outgoing.get(event.eventId) ?? [])].sort()) })).sort((a, b) => compareOrdinal(a.documentId, b.documentId) || compareOrdinal(a.eventId, b.eventId));
   return Object.freeze({ version: NARRATIVE_WORK_CHRONOLOGY_SYNTHESIS_VERSION, projectId: work.projectId, edges: Object.freeze(edges), precedenceCycles: Object.freeze(cycles), eventIndex: Object.freeze(eventIndex),
     counts: Object.freeze({ events: events.size, withinDocumentEdges: edges.filter(edge => edge.scope === "within-document").length, crossDocumentEdges: edges.filter(edge => edge.scope === "cross-document").length, ambiguousEdges: edges.filter(edge => edge.status === "ambiguous").length, precedenceCycles: cycles.length, eventsInCycles: cycleEvents.size }),
     limitations: Object.freeze(["La síntesis consolida relaciones previamente anotadas; no interpreta el texto ni genera nuevas relaciones.", "Las relaciones before/after siguen siendo candidate o ambiguous y no constituyen cronología confirmada.", "Los ciclos identifican incompatibilidades de precedencia; no seleccionan automáticamente qué anotación corregir.", "during, contains, overlaps, starts, finishes y equals no se convierten en precedencia estricta.", "El orden editorial de capítulos no se utiliza para ordenar acontecimientos.", "La evidencia conserva procedencia documental y revisión; la interpretación requiere revisión humana."]) });

@@ -55,6 +55,10 @@ const MAPPINGS: Readonly<Record<CharacterKnowledgeReviewItem["reason"], Mapping>
     domain: "continuity", category: "character-continuity", severity: "major",
     explanation: "El personaje se apoya en un conocimiento después de un olvido explícitamente anotado y sin una readquisición ordenada intermedia; puede faltar contexto o una fuente de recuperación."
   },
+  "relied-on-after-rejection": {
+    domain: "continuity", category: "character-continuity", severity: "moderate",
+    explanation: "El personaje vuelve a apoyarse en una información que había rechazado explícitamente, sin una readquisición o corrección posterior ordenada; puede reflejar un cambio deliberado o faltar contexto."
+  },
   "acquired-before-source-knew": {
     domain: "continuity", category: "temporal-continuity", severity: "major",
     explanation: "La adquisición del destinatario está ordenada antes de la primera adquisición registrada para la fuente que supuestamente comunicó el conocimiento; puede faltar contexto o estar incompleta la anotación de procedencia."
@@ -105,7 +109,7 @@ export function adaptCharacterKnowledgeReportToEditorialFindings(
     }
     if ((item.relatedEventId !== undefined && !validId(item.relatedEventId)) ||
         (item.sourceId !== undefined && !validId(item.sourceId)) ||
-        ((reason === "relied-on-after-forgetting" || reason === "acquired-before-source-knew") &&
+        ((reason === "relied-on-after-forgetting" || reason === "relied-on-after-rejection" || reason === "acquired-before-source-knew") &&
          (item.relatedEventId === undefined || item.relatedEvidence === undefined)) ||
         (reason === "acquired-before-source-knew" && item.sourceId === undefined)) {
       skippedReviewItemCount += 1;

@@ -156,3 +156,13 @@ test("keeps speaker hypotheses attached to the matching event signals inside a m
     }
   }
 });
+
+test("marks quoted dialogue for review when no speaker hypothesis is available", () => {
+  const text = '“No volveré”, dijo Ana.';
+  const report = understandMultilingualDocument(snapshot("es", text));
+  const dossier = report.readingContext.dossiers[0];
+  assert.ok(dossier.quotedDialogue.length > 0);
+  assert.equal(dossier.speakerCandidates.length, 0);
+  assert.ok(dossier.reviewSignals.includes("quoted-dialogue-speaker-unresolved"));
+  assert.equal(report.readingContext.counts.eventsWithUnattributedQuotedDialogue, 1);
+});

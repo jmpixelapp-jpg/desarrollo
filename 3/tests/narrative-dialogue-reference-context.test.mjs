@@ -60,6 +60,35 @@ test("keeps a pronoun outside the quoted utterance unmatched",()=>{
  assert.equal(result.unmatchedReferenceCount,1);
 });
 
+test("rejects pronoun candidate counts that contradict single, ambiguous or unresolved status",()=>{
+ const s=snap("Ana dijo: “Yo volveré”.");
+ const base=reference(s);
+ assert.throws(()=>compareDialogueSpeakerWithPronounCandidates({
+  snapshot:s,references:[{...base,candidateStatus:"ambiguous"}],speakerReport:speakerReport(s)
+ }),/cantidad de antecedentes/u);
+ assert.throws(()=>compareDialogueSpeakerWithPronounCandidates({
+  snapshot:s,references:[{...base,candidates:[],candidateStatus:"single-candidate"}],speakerReport:speakerReport(s)
+ }),/cantidad de antecedentes/u);
+ assert.throws(()=>compareDialogueSpeakerWithPronounCandidates({
+  snapshot:s,references:[{...base,candidates:[],candidateStatus:"unresolved"}],speakerReport:speakerReport(s)
+ }),/cantidad de antecedentes/u);
+});
+
+test("rejects antecedent evidence whose surface, distance or position does not match the pronoun snapshot",()=>{
+ const s=snap("Ana dijo: “Yo volveré”.");
+ const base=reference(s);
+ const malformed=[
+  {...base,candidates:[{...base.candidates[0],matchedForm:"Bea"}]},
+  {...base,candidates:[{...base.candidates[0],distanceInUtf16:7}]},
+  {...base,candidates:[{...base.candidates[0],mentionEvidence:ev(s,11,13)}]}
+ ];
+ for(const item of malformed){
+  assert.throws(()=>compareDialogueSpeakerWithPronounCandidates({
+   snapshot:s,references:[item],speakerReport:speakerReport(s)
+  }),/Candidato de antecedente inválido/u);
+ }
+});
+
 test("rejects duplicate or malformed speaker candidate IDs",()=>{
  const s=snap("Ana dijo: “Yo volveré”.");
  const report=speakerReport(s);

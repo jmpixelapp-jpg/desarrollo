@@ -142,3 +142,12 @@ test("reuses only a base understanding report bound to the exact snapshot",async
  const stale=understandMultilingualDocument({...s,revision:s.revision+1});
  assert.throws(()=>analyzeMultilingualComprehensionCandidates({snapshot:s,baseUnderstanding:stale,morphosyntaxDrafts:[morph]}),/no corresponde/u);
 });
+
+test("rejects reused base analysis when source format or UTF-16 text length differs",async()=>{
+ const rows=await load(SOURCES.morphosyntax);
+ const morph=rows.find(row=>row.entryId==="own-ms-en-001");
+ const s=snapshot("The books are on the table.","base-format");
+ const base=understandMultilingualDocument(s);
+ assert.throws(()=>analyzeMultilingualComprehensionCandidates({snapshot:{...s,sourceFormat:"md"},baseUnderstanding:base,morphosyntaxDrafts:[morph]}),/no corresponde/u);
+ assert.throws(()=>analyzeMultilingualComprehensionCandidates({snapshot:{...s,text:s.text+"!"},baseUnderstanding:base,morphosyntaxDrafts:[morph]}),/no corresponde/u);
+});

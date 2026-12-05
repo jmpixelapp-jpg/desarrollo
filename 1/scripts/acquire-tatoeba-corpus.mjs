@@ -33,12 +33,13 @@ export async function loadSourceRegistry(filePath = REGISTRY_PATH) {
     throw new Error("El registro de fuentes externas tiene una versión o ID no admitidos.");
   }
   const ownerAuthorization = registry?.projectOwnerAuthorization;
-  if (ownerAuthorization?.currentPolicyId !== "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03" ||
-      ownerAuthorization.internalReferenceAllowed !== true ||
-      ownerAuthorization.trainingAllowed !== false ||
-      ownerAuthorization.productIntegrationAllowed !== false ||
+  if (ownerAuthorization?.currentPolicyId !== "OWNER-LICENSED-EXTERNAL-DATA-2026-12-04" ||
+      ownerAuthorization.referenceUseAllowed !== true ||
+      ownerAuthorization.trainingAllowed !== true ||
+      ownerAuthorization.evaluationAllowed !== true ||
+      ownerAuthorization.productIncorporationAuthorized !== false ||
       ownerAuthorization.redistributionAllowed !== false) {
-    throw new Error("El registro no refleja la política vigente de referencia exclusiva y desarrollo independiente.");
+    throw new Error("El registro no refleja la autorización vigente de uso externo condicionado por licencia.");
   }
   const tatoeba = registry.sources?.find((source) => source.id === "tatoeba");
   if (!tatoeba || !Array.isArray(tatoeba.languageCodes) || tatoeba.languageCodes.length !== 30) {
@@ -47,9 +48,10 @@ export async function loadSourceRegistry(filePath = REGISTRY_PATH) {
   if (!Array.isArray(tatoeba.licensesAllowed) ||
       ALLOWED_LICENSES.some((license) => !tatoeba.licensesAllowed.includes(license)) ||
       !Array.isArray(tatoeba.trainingLicensePolicy?.allowed) ||
-      tatoeba.trainingLicensePolicy.allowed.length !== 0 ||
-      tatoeba.projectOwnerTrainingAllowed !== false) {
-    throw new Error("El registro de fuentes no refleja correctamente las licencias de referencia y la suspensión de entrenamiento.");
+      ALLOWED_LICENSES.some((license) => !tatoeba.trainingLicensePolicy.allowed.includes(license)) ||
+      tatoeba.projectOwnerTrainingAllowed !== true ||
+      tatoeba.trainingLicensePolicy.projectOwnerTrainingAllowed !== true) {
+    throw new Error("El registro de Tatoeba debe autorizar únicamente las licencias verificadas CC0 1.0 y CC BY 2.0 FR.");
   }
   if (!tatoeba.trainingLicensePolicy.requirements?.includes(
     "preserve contributor attribution for CC BY 2.0 FR"

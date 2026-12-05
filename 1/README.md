@@ -1,3 +1,14 @@
+## RUNTIME-30 — reconciliación ligada al bloque fuente (2026-12-05)
+
+- Runtime documental: 0.6.37. Reconciliación lingüística: 0.4.0.
+- El runtime suministra al reconciliador el bloque original y su offset UTF-16 cuando cabe en los límites de contexto.
+- La conciliación comprueba que cada evidencia positiva/contradictoria de significado contextual y pragmática corresponda al texto exacto citado tras Unicode Full Case Folding, y rechaza pistas adulteradas o ventanas desalineadas.
+- Regresiones focalizadas de Área 1: 307/307 PASS, 9/9 controles PASS; type-check/build y matriz Node.js 26 Windows/Ubuntu/macOS PASS en run 47503713213.
+- La suite extensa del Área 1 detectó un único test documental desactualizado (2289/2290); se restauró el encabezado operativo requerido en ESTADO_Y_PROGRESO.md. Nueva ejecución integral pendiente.
+- No aumenta aceptación gold: 0/30 idiomas y 0/97 variantes.
+
+---
+
 > **PAPEL EN COMPRENSIÓN-30:** esta área entrega texto y estructura fiables —documentos completos, capítulos, escenas, bloques, offsets y metadatos de idioma/variante— para que Área 3 pueda razonar sobre escritos completos. El objetivo funcional vinculante está en [3/OBJETIVO_FUNCIONAL_COMPRENSION_30.md](../3/OBJETIVO_FUNCIONAL_COMPRENSION_30.md). RUNTIME-30 desarrolla su parte simultáneamente; no debe confundirse el procesamiento estructural con comprensión narrativa.
 
 [política vinculante de desarrollo paralelo](../DESARROLLO_PARALELO_3_AREAS.md) · Las tres áreas trabajan simultáneamente; los gates no bloquean trabajo independiente.

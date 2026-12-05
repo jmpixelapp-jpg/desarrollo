@@ -363,15 +363,24 @@ function validateRow(
   if ((raw.patternType === "idiom" || raw.patternType === "figurative-expression") &&
       raw.literalInterpretation === undefined) return null;
 
+  const caseFoldMode = exactTag.startsWith("tr") ? "turkic" as const : "default" as const;
+  const foldedExpression = foldUnicodeCase(raw.expression, caseFoldMode);
   const contextCues: string[] = [];
   const counterCues: string[] = [];
+  const contextCueKeys = new Set<string>();
+  const counterCueKeys = new Set<string>();
   for (const cue of raw.contextCues) {
-    if (!validPhrase(cue) || cue === raw.expression || contextCues.includes(cue)) return null;
+    if (!validPhrase(cue)) return null;
+    const key = foldUnicodeCase(cue, caseFoldMode);
+    if (key === foldedExpression || contextCueKeys.has(key)) return null;
+    contextCueKeys.add(key);
     contextCues.push(cue);
   }
   for (const cue of raw.counterCues) {
-    if (!validPhrase(cue) || cue === raw.expression || counterCues.includes(cue) ||
-        contextCues.includes(cue)) return null;
+    if (!validPhrase(cue)) return null;
+    const key = foldUnicodeCase(cue, caseFoldMode);
+    if (key === foldedExpression || counterCueKeys.has(key) || contextCueKeys.has(key)) return null;
+    counterCueKeys.add(key);
     counterCues.push(cue);
   }
 

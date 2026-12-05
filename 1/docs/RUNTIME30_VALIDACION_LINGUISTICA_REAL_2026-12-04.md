@@ -40,6 +40,7 @@ Capacidades:
 - busca tanto las formas como las pistas contextuales sobre una proyección plegada por grafema y conserva un mapa a los offsets UTF-16 del original;
 - reconoce expansiones de plegado como `ß → ss` sin modificar el manuscrito ni los spans públicos;
 - exige límites de palabra para formas y pistas en idiomas segmentados por espacios, evitando falsos positivos dentro de palabras mayores.
+- aplica el plegado Turkic para las variantes turcas y conserva los offsets de las formas `I/İ/ı/i` en el texto original.
 - exige que cada coincidencia plegada empiece y termine en límites de grafema; prohíbe tomar solo una parte de una expansión como `ss` procedente de `ß`.
 
 **Corrección de ejecución:** el motor contextual se actualizó a la versión `0.2.0`. Antes de esta corrección, el validador aceptaba entradas con equivalencia de case folding, pero la búsqueda en texto seguía siendo literal y sensible a mayúsculas. Esa inconsistencia quedó corregida en el runtime.
@@ -126,6 +127,7 @@ Nuevo archivo \`tests/language-semantic-context.test.mjs\`:
 - coincidencia de superficies/pistas en mayúsculas conservando spans originales (`BANK/CASH`);
 - expansión Unicode `Straße → strasse` y pista `groß → GROSS` con offsets UTF-16 fieles al origen;
 - rechazo de coincidencias de superficie y pistas que cubran solo la mitad de `ß → ss` en las capas semántica y pragmática;
+- coincidencia turca `IŞIK/PARA` con plegado Turkic y offsets originales;
 - restricción de locale exacto;
 - rechazo de paquete pendiente y bytes alterados;
 - rechazo de entradas que no vengan de un paquete verificado;
@@ -140,6 +142,7 @@ Nuevo archivo \`tests/language-pragmatics.test.mjs\`:
 - contratos sintéticos de ejecución para los 30 tags base;
 - mapeo de offsets originales después de expansión Unicode de case folding.
 - rechazo de expresiones y pistas que coincidan solo con una parte de una expansión de grafema (`ß → ss`).
+- coincidencia turca `IŞIK/PARA` con plegado Turkic y offsets originales.
 
 Nuevo archivo \`tests/language-semantic-relations.test.mjs\`:
 - asignación de roles \`agent\` y \`patient\` solo desde dependencias explícitas;

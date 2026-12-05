@@ -1,49 +1,38 @@
-# Área 1 — política de material lingüístico externo como referencia
+# Área 1 — política vigente para material lingüístico externo licenciado
 
-<badge>Vigente: referencia y desarrollo independiente</badge>
+**Decisión vigente:** `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`  
+**Fuentes de verdad:** [`PROJECT_PERMISSIONS.md`](../../PROJECT_PERMISSIONS.md) y [`AGENTS.md`](../../AGENTS.md).  
+**Ámbito:** RUNTIME-30 / Área 1.  
+**Estado:** autorización del propietario vigente, condicionada a la legalidad y licencia de cada fuente y operación.
 
-Esta política sustituye las instrucciones anteriores que permitían adquirir corpus externos para entrenamiento. La fuente de verdad es [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md), junto con [AGENTS.md](../../AGENTS.md).
+## Uso permitido sujeto a licencia
 
-## Material que puede consultarse
+El propietario autoriza buscar, descargar, almacenar, procesar y utilizar recursos externos para desarrollo, entrenamiento y/o evaluación de RUNTIME-30 cuando el acceso sea lícito y la licencia, el dominio público verificado o el permiso del titular cubra cada acción concreta. La autorización interna no sustituye derechos de terceros.
 
-Textos, corpus, diccionarios, léxicos, glosarios, traducciones, corpus paralelos, transcripciones, anotaciones, documentación de modelos/pesos preentrenados y recursos/perfiles lingüísticos publicados por terceros. La consulta debe ser lícita y respetar derechos, licencias, condiciones de acceso y privacidad.
+Se pueden estudiar o adquirir, según la licencia: textos, corpus, diccionarios, léxicos, datos paralelos, transcripciones, anotaciones, documentación y recursos lingüísticos. Cada fuente tendrá una matriz separada de permisos para acceso, descarga, almacenamiento, transformación, entrenamiento, validación, evaluación, publicación y redistribución. No asumir que una licencia del dataset cubre automáticamente los textos u obras subyacentes.
 
-## Uso permitido
+## Auditoría obligatoria antes de incorporar
 
-- Estudiar reglas, fenómenos lingüísticos, gramática, morfología, sintaxis, ortografía y patrones generales.
-- Comparar descripciones y explicaciones para definir requisitos técnicos.
-- Registrar notas propias, referencias y conclusiones sin copiar pasajes protegidos.
-- Implementar desde cero nuestro runtime, segmentadores, reglas, diccionarios de trabajo, perfiles y pruebas con material original o sintético.
-- Consultar documentación y evaluar comportamiento observable de modelos externos solo cuando los términos permitan esa evaluación; no incorporar sus pesos ni depender de ellos en producción.
+Registrar proveedor/titular, título, URL oficial, versión/commit, fecha de consulta/adquisición, licencia exacta y versión legal, jurisdicción, atribución, archivos/IDs, idiomas/variantes, tareas permitidas, transformaciones, hashes y destino. Verificar derechos sobre el dataset, anotaciones y obras/textos individualmente cuando corresponda. Respetar privacidad, consentimiento, términos de acceso, cuotas y medidas técnicas.
 
-## No permitido bajo el permiso general vigente
+Si la licencia es ausente, ambigua, incompatible o no cubre una operación prevista, esa fuente u operación permanece en cuarentena; se continúa con una fuente válida. No eludir autenticación, paywalls, restricciones de API ni controles técnicos.
 
-- Descargar o persistir corpus, diccionarios o transcripciones protegidos para convertirlos en datasets del proyecto.
-- Importar Tatoeba/Common Voice/Universal Dependencies u otros corpus externos en pipelines de entrenamiento.
-- Entrenar o ajustar modelos, pesos, parámetros, perfiles estadísticos o embeddings del proyecto con material de terceros.
-- Copiar, traducir, adaptar o parafrasear contenido protegido para incorporarlo a nuestros diccionarios, pruebas, ejemplos, paquetes o producto.
-- Incorporar pesos, checkpoints, embeddings, índices o perfiles de terceros al runtime o a paquetes entregados a usuarios.
-- Publicar o redistribuir material consultado.
+## Separación de datos y splits
 
-Una paráfrasis, traducción, vectorización o transformación no elimina automáticamente derechos de autor. Los conocimientos generales y reglas no protegibles deben implementarse de manera independiente, sin reproducir la expresión o estructura sustancial de la fuente.
+Mantener separados y etiquetados los datos externos licenciados, datos originales sintéticos del proyecto, datos humanos recopilados por el proyecto con consentimiento, anotaciones humanas de terceros y conjuntos revisados/adjudicados/gold.
 
-## Derechos y fuentes
+Registrar hashes y procedencia por archivo o registro. Mantener splits de entrenamiento, validación y evaluación reproducibles y sin contaminación. No presentar un corpus externo como creado por el proyecto ni anotaciones de terceros como revisión humana propia. CC0, dominio público, CC BY, CC BY-SA, CC BY-NC y CC BY-ND tienen obligaciones distintas; confirmar por obra, operación y jurisdicción antes de utilizarlos.
 
-La autorización interna del propietario no sustituye la licencia del titular ni crea una excepción legal. Distinguir entre leer una página y tener derecho a descargarla, copiarla, transformarla, entrenar con ella o redistribuirla. No eludir paywalls, autenticación, límites de API o medidas técnicas. Cuando la licencia/condición sea desconocida o no permita la operación concreta, no adquirir ni procesar el recurso.
+## Implementación y pruebas del runtime
 
-CC0 y dominio público tampoco habilitan automáticamente entrenamiento o incorporación al producto: para esos usos se requiere aprobación específica y documentada del propietario, además de confirmar los derechos.
+El código de ejecución debe ser propio o contar con permiso/licencia compatible; esta autorización de datos no concede permiso general para copiar código, pesos o componentes de software de terceros. Los tests deben declarar si usan fixtures sintéticos propios o datos externos licenciados, con manifiestos y splits identificables. No contar volumen descargado, catálogo, perfil estadístico ni corpus adquirido como aceptación lingüística gold.
 
-## Estado de los ejecutores antiguos
+Los lotes sintéticos asistidos por IA siguen siendo candidatos y necesitan validación competente antes de servir como evidencia gold. La aceptación técnica y la aceptación lingüística son puertas distintas.
 
-Los importadores/entrenadores Tatoeba y Common Voice, el descargador Mozilla Data Collective y los workflows de adquisición/entrenamiento se consideran **históricos y bloqueados** bajo el permiso actual. No se deben ejecutar para pruebas en memoria ni para uso real. Solo pueden revisarse estáticamente como código histórico y documentación.
+## Pipelines heredados
 
-El antiguo adaptador CC0 de pruebas en memoria también está completamente bloqueado. No hay excepción para descargar o importar texto externo en tests. Toda prueba debe usar fixtures originales o sintéticos escritos por el proyecto, nunca texto, oraciones o transcripciones de terceros.
+Los importadores/entrenadores antiguos y launchers de Windows no se reactivan automáticamente por la nueva autorización. Pueden ejecutarse solo después de comprobar que validan manifiestos, licencias y derechos de textos subyacentes, privacidad, hashes, splits y operaciones permitidas. Si no garantizan esas condiciones, permanecen bloqueados. Su bloqueo técnico no revoca la autorización del propietario para otras fuentes lícitas.
 
-## Resultado que debe producir Área 1
+## Próximo control
 
-Código propio, reglas propias, ejemplos originales y perfiles/estructuras desarrollados independientemente. Los materiales externos solo informan el análisis; nunca se convierten directamente en corpus, diccionarios, pesos o recursos del producto.
-
-### Historial
-
-- Permisos previos de adquisición/entrenamiento externo: supersedidos.
-- Aclaración vigente del propietario: material externo solo como referencia lícita para desarrollo independiente.
+En cada tanda, registrar fuentes revisadas, decisiones, archivos/manifiestos incorporados, hashes, pruebas, CI, limitaciones y próximos pasos. Para dudas, prevalecen `AGENTS.md` y `PROJECT_PERMISSIONS.md`.

@@ -36,9 +36,9 @@ Si una métrica no fue medida, escribir `pendiente de medición`; no estimarla. 
 
 ## Política vigente de material externo
 
-Prevalecen [`PROJECT_PERMISSIONS.md`](../../PROJECT_PERMISSIONS.md), [`AGENTS.md`](../../AGENTS.md) y [`EXTERNAL_CORPUS_TRAINING_POLICY.md`](EXTERNAL_CORPUS_TRAINING_POLICY.md). Bajo la política actual, el material de terceros solo puede consultarse lícitamente como referencia para desarrollar de forma independiente.
+Prevalecen [`PROJECT_PERMISSIONS.md`](../../PROJECT_PERMISSIONS.md) y [`AGENTS.md`](../../AGENTS.md); el resumen operativo del Área 1 está en [`EXTERNAL_CORPUS_TRAINING_POLICY.md`](EXTERNAL_CORPUS_TRAINING_POLICY.md). La política vigente OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 permite adquirir, almacenar, procesar, entrenar y evaluar recursos externos cuando el acceso sea lícito y la licencia/derechos cubran cada operación concreta.
 
-No descargar ni persistir corpus; no usar texto externo como fixture, ni siquiera temporalmente/en memoria; no entrenar o ajustar con él; no copiar ni incorporar contenido, léxicos, perfiles, pesos o recursos derivados al producto. Los permisos anteriores más amplios están revocados/supersedidos. Las pruebas del proyecto deben usar contenido original o sintético. Registrar cada consulta de referencia cuando se realice, sin copiar la obra consultada.
+Antes de cualquier uso, comprobar titular, versión, licencia, jurisdicción, atribución, privacidad, derechos de textos subyacentes y usos permitidos por separado. Mantener manifiestos, hashes, procedencia y splits reproducibles; poner fuentes inciertas en cuarentena. Separar datos externos licenciados, sintéticos propios, datos humanos del proyecto y anotaciones externas. No presentar recursos externos como creados por el proyecto ni anotaciones de terceros como validación humana propia.
 
 ## Criterio de cierre de una tanda
 

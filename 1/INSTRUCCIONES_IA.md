@@ -9,16 +9,18 @@ Esta carpeta debe trabajarse mediante **cambios reales sobre el repositorio**, n
 - Consultar [la directiva de trabajo real y cierre](DIRECTIVA_TRABAJO_REAL_Y_CIERRE_2026-12-03.md) antes de retomar la ejecución.
 
 
-> **POLÍTICA VIGENTE — 2026-12-03 (PREVALECE SOBRE ESTE HISTORIAL):**
+> **POLÍTICA VIGENTE — 2026-12-04 (PREVALECE SOBRE ESTE HISTORIAL):**
 >
-> Leer primero /AGENTS.md. El permiso del 2026-12-02 para descargar, importar, usar, evaluar o entrenar con corpus externos quedó revocado. El material externo solo puede consultarse de forma lícita como referencia para desarrollar código y recursos originales independientes. No copiar ni reutilizar textos, corpus, diccionarios, traducciones, transcripciones, anotaciones, modelos, pesos ni derivados; no usarlos como fixtures, datos de prueba, validación, holdout, entrenamiento, producto o distribución. Las pruebas deben usar únicamente material original o sintético del proyecto. Una licencia CC0 o dominio público no constituye una excepción automática; cualquier excepción requiere aprobación específica documentada y verificación de derechos.
+> Leer primero /AGENTS.md y /PROJECT_PERMISSIONS.md. El propietario autoriza adquisición, almacenamiento, procesamiento, entrenamiento y evaluación de material externo para las áreas 1/2/3 solo si el acceso es lícito y la licencia, dominio público verificado o permiso del titular cubre cada operación concreta. Verificar titular, versión, licencia, jurisdicción, atribución, privacidad y derechos de los textos subyacentes; registrar manifiesto, hashes, usos permitidos, idioma/variante y splits separados. Fuentes o usos inciertos quedan en cuarentena. No eludir controles de acceso ni condiciones de servicio.
 >
-> No ejecutar pipelines, scripts, workflows, instrucciones DATA ni launchers históricos que descarguen, importen, procesen, entrenen o auditen corpus de terceros. Los resultados históricos no son permiso vigente ni evidencia de recursos aprobados. Ante una contradicción, /AGENTS.md prevalece.
----
+> Esta autorización de datos no concede permiso general para copiar código, pesos o software de terceros. Mantener separados datos externos licenciados, sintéticos propios, datos humanos propios y anotaciones externas. No presentar datasets de terceros como creados por el proyecto ni sus anotaciones como validación humana propia. Los fixtures y lotes sintéticos no son gold.
+>
+> Los launchers históricos no se reactivan automáticamente: solo pueden usarse después de adaptar y verificar los controles de licencia, procedencia, privacidad, hashes y splits. Ante contradicción, /AGENTS.md y /PROJECT_PERMISSIONS.md prevalecen.
+
 
 ## Política histórica revocada — autorización externa del 2026-12-02 (solo trazabilidad; no ejecutar)
 
-La autorización descrita en esta sección quedó **revocada el 3 de diciembre de 2026** por OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03, definido en /AGENTS.md. No ejecutar ni interpretar las reglas históricas siguientes como permiso vigente para descargar, importar, almacenar, preparar, evaluar, separar holdouts o entrenar con corpus externos. Se conservan únicamente para explicar decisiones antiguas. El permiso actual es consulta lícita como referencia de estudio para desarrollo independiente y original; no se copia ni reutiliza material consultado, tampoco en memoria, fixtures, pruebas, validación o producto. CC0 y dominio público tampoco habilitan automáticamente reutilización o entrenamiento.
+La autorización histórica descrita en esta sección fue modificada y posteriormente revocada/sustituida. No interpretar las reglas antiguas como política actual. Desde OWNER-LICENSED-EXTERNAL-DATA-2026-12-04, el permiso general actual es el descrito al inicio de este documento y en /PROJECT_PERMISSIONS.md: puede haber adquisición y uso de fuentes lícitas cuando la licencia cubra cada operación concreta, con auditoría y manifiesto obligatorios. Esta sección solo conserva la trazabilidad de decisiones anteriores; sus comandos no deben ejecutarse sin adaptar y verificar primero los controles vigentes.
 
 Reglas obligatorias:
 - Verificar fuente oficial, versión exacta, locale, licencia y condiciones de uso antes de cada adquisición.
@@ -30,7 +32,7 @@ Reglas obligatorias:
 - No mezclar corpus externo con textos sintéticos originales, muestras de QA, gold, datos de producto o manuscritos. No incrementar DATA-30/RUNTIME-30/COMPRENSIÓN-30 por catálogo, preparación o entrenamiento provisional.
 - Informar por separado: paquetes identificados, descargados, importados, registros aceptados, cobertura por idioma, calidad/privacidad pendiente y entrenamiento efectivamente ejecutado.
 
-Esta sección es un registro histórico de una autorización que ya no está vigente. Prevalece siempre /AGENTS.md y la política de referencia-only del 3 de diciembre de 2026. Si la referencia legal de una fuente no se puede confirmar, no debe consultarse bajo condiciones dudosas.
+Esta sección es un registro histórico de una autorización anterior. Prevalecen /AGENTS.md y /PROJECT_PERMISSIONS.md con la política OWNER-LICENSED-EXTERNAL-DATA-2026-12-04. Si los derechos/licencia de una fuente y operación no se pueden confirmar, no descargar ni procesar esa fuente; ponerla en cuarentena.
 
 ---
 

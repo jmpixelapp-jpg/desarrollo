@@ -10,7 +10,7 @@
 
 - **RUNTIME-30 — segmentación numérica regional:** `src/language-segmenter.ts` aplica primero el override numérico exacto del tag regional y hereda la política base solo cuando no hay override. Regresión integrada para los 67 tags: `tests/regional-punctuation-runtime-coverage.test.mjs`; detalle en `docs/LANGUAGE_SEGMENTER.md`.
 
-> **ÍNDICE VIGENTE — 2026-12-04:** prevalecen /AGENTS.md, PROJECT_PERMISSIONS.md y la prioridad RUNTIME-30. Este índice conserva entradas históricas de Tatoeba, Common Voice y UD redactadas bajo permisos anteriores. Esas entradas sirven solo como trazabilidad: no autorizan descargas, importación, persistencia, evaluación, holdouts ni entrenamiento. No ejecutar launchers, comandos ni workflows descritos en ellas. El material externo se consulta únicamente como referencia lícita para desarrollo independiente; pruebas y fixtures solo con material original o sintético del proyecto.
+> **ÍNDICE VIGENTE — 2026-12-04:** prevalecen `/AGENTS.md` y `PROJECT_PERMISSIONS.md`, incluida la autorización `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`. Las fuentes externas pueden adquirirse y utilizarse solo cuando el acceso sea lícito y la licencia/derechos cubran la operación concreta. Las entradas históricas Tatoeba/Common Voice/UD no demuestran que los datos estén adquiridos o persistidos ahora; verificar cada fuente y uso por separado. Los fixtures deben mantener procedencia y split explícitos y no confundirse con revisión humana o gold.
 
 > **Validación terminal en main — 2026-12-04:** [Área 1 #47278461730](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461730) `success`, 2.005/2.005; matriz Node.js 26 Linux/Windows/macOS `success`. [Integración transversal #47278461668](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461668) `success`: Área 1 2.005/2.005, Área 2 1.204/1.204, Área 3 2.583/2.583, integración real 23/23. Guards [#47278461805](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461805), [#47278461678](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461678) y [#47278461629](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461629) `success`; adquisición/entrenamiento externo [#47278461768](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461768) `skipped`. Aceptación gold: 0/30 y 0/97; ver [estado detallado](ESTADO_FASE_1_30_IDIOMAS.md).
 
@@ -22,14 +22,14 @@ La especificación [RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md](docs/RUNTIME30_CINCO_
 
 ## Permiso vigente para fuentes externas
 
-- [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md): material externo únicamente como referencia lícita para desarrollo independiente.
-- [AGENTS.md](../AGENTS.md): instrucciones obligatorias; no copiar, descargar/importar corpus protegido, entrenar modelos ni incorporar recursos de terceros.
-- [EXTERNAL_CORPUS_TRAINING_POLICY.md](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md): política de referencia-only y estado archivado de los pipelines externos.
-- [Informe de corpus externo](INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md): resultados Tatoeba/Common Voice anteriores, conservados como historial y no como autorización actual.
+- [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md): autorización del propietario para adquisición, almacenamiento, procesamiento, entrenamiento y evaluación solo cuando la licencia/derechos cubran cada operación concreta.
+- [AGENTS.md](../AGENTS.md): controles obligatorios por fuente: titular, versión, licencia, jurisdicción, atribución, privacidad, hashes, procedencia y usos permitidos.
+- [EXTERNAL_CORPUS_TRAINING_POLICY.md](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md): resumen operativo vigente para Área 1; prevalecen siempre AGENTS.md y PROJECT_PERMISSIONS.md.
+- [Informe de corpus externo](INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md): resultados históricos; no prueban adquisición o persistencia en el estado actual.
 
-## Herramientas externas históricas — no ejecutar para adquisición o entrenamiento
+## Herramientas externas históricas — sujetas a revisión de licencia y adaptación
 
-Los lanzadores `ENTRENAR_30_IDIOMAS.bat`, `ADQUIRIR_30_IDIOMAS.bat`, los importadores Tatoeba/Common Voice y el descargador Mozilla Data Collective se conservan únicamente como historial/código bloqueado por la política vigente. No ejecutar ni rehabilitar estos puntos de entrada; las pruebas usan fixtures originales/sintéticos.
+Los lanzadores `ENTRENAR_30_IDIOMAS.bat`, `ADQUIRIR_30_IDIOMAS.bat`, los importadores Tatoeba/Common Voice y el descargador Mozilla Data Collective no se deben ejecutar a ciegas. Antes de reactivarlos, comprobar si aceptan manifiestos de licencia, derechos de los textos subyacentes, privacidad, hashes y splits separados. Un pipeline que no garantice esos controles permanece bloqueado; este bloqueo técnico no revoca el permiso general para incorporar fuentes lícitas.
 
 
 **Prioridad operativa vigente: RUNTIME-30 (instrucción directa del propietario, 2026-12-04).** Trabajar en procesamiento funcional integrado de los 30 idiomas: entrada real TXT/Markdown, pipeline público, estructura canónica, escritura, segmentación, offsets, resultados y límites. No continuar lotes de contenido salvo que el propietario vuelva a cambiar explícitamente la prioridad. Los corpus externos/entrenamiento y CONTENIDO-30 no aumentan el contador RUNTIME-30.

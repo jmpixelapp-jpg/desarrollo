@@ -129,9 +129,13 @@ La aceptación gold es un contador separado. Una suite verde, 30/30 rutas técni
 
 ## Permisos, procedencia y datos
 
-Prevalecen `AGENTS.md`, `PROJECT_PERMISSIONS.md` y la política externa vigente: el material de terceros puede consultarse lícitamente solo como referencia para desarrollo independiente. No se debe descargar ni persistir corpus, copiar textos/diccionarios/traducciones, usar texto externo como fixture (ni temporalmente), entrenar/ajustar modelos con él o incorporar recursos de terceros al producto. Las pruebas deben usar ejemplos originales o sintéticos del proyecto. Registrar fuentes consultadas como referencias bibliográficas sin reproducir su contenido.
+**Permiso vigente:** `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`. Prevalecen [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md). El propietario autoriza adquisición, almacenamiento, procesamiento, entrenamiento y evaluación de material externo cuando el acceso sea lícito y la licencia, el dominio público verificado o el permiso del titular cubra cada operación concreta. La autorización interna no sustituye derechos de terceros.
 
-Los lotes originales ya existentes siguen siendo borradores asistidos por IA hasta completar revisión; no deben describirse como texto humano, corpus empírico, gold aprobado ni recursos integrados.
+Antes de cada fuente se deben verificar proveedor/titular, versión, licencia y versión legal, jurisdicción, atribución, privacidad y permisos separados para consulta, descarga, almacenamiento, transformación, entrenamiento, validación, evaluación y redistribución. Mantener manifiesto con archivos exactos, hashes, idiomas/variantes, tareas, transformaciones, splits y procedencia. Separar datos externos licenciados, muestras sintéticas propias, datos humanos propios y anotaciones humanas externas. Fuentes o usos inciertos permanecen en cuarentena; no eludir controles de acceso ni condiciones de servicio.
+
+Las pruebas deben distinguir datos sintéticos, corpus externos licenciados y evaluación humana. No presentar datos externos como creados por el proyecto ni anotaciones de terceros como validación humana propia. Mantener separadas las particiones de entrenamiento, validación y evaluación para evitar contaminación.
+
+Los lotes originales asistidos por IA siguen siendo borradores hasta su revisión; no describirlos como textos humanos, corpus empírico ni gold aprobado.
 
 ## Próximos pasos prioritarios
 

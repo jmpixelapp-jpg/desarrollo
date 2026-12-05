@@ -22,7 +22,7 @@ Después de superar RUNTIME-30, Área 2 adquiere, produce y prepara escritos en 
 - metadatos de idioma, variante/script, autoría, procedencia, permisos, privacidad, hash, versión, fecha, revisión y estado;
 - almacenamiento, integridad, deduplicación, trazabilidad, segmentación documental y exportación para Área 3.
 
-No copiar corpus, libros, artículos, diálogos ni datasets de terceros. No atribuir autoría humana a textos generados por IA. Los textos sintéticos propios son datos originales de QA/desarrollo, no corpus humano ni gold.
+Solo utilizar, copiar o procesar corpus, libros, artículos, diálogos y datasets externos cuando la licencia/derechos cubran la operación y se registre su procedencia conforme a `PROJECT_PERMISSIONS.md` y `AGENTS.md`. No atribuir autoría humana a textos generados por IA. Los textos sintéticos propios son datos originales de QA/desarrollo, no corpus humano ni gold.
 
 **Puerta de salida:** documentos de escritos almacenados e ingeridos en los 30 idiomas, con procedencia y clasificación honestas.
 
@@ -106,6 +106,8 @@ El producto también contempla crear idiomas ficticios, mundos, mapas, personaje
 
 Estas funciones forman parte del producto final y no se descartan. Se ejecutan sin romper el orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30.
 
+Permisos y uso de datos externos: se aplica `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` de `PROJECT_PERMISSIONS.md`; cada uso requiere licencia/derechos por operación, manifiesto y procedencia. Esta autorización de datos no concede permiso para copiar código o modelos de terceros.
+
 | Capacidad del producto | Carpeta responsable después de la prioridad lingüística | Alcance |
 |---|---|---|
 | Crear idiomas ficticios | 1/ | Constructor de fonología, escritura, gramática, morfología, sintaxis, vocabulario, pronunciación, dialectos y diccionarios propios. |
@@ -120,7 +122,7 @@ La generación de imágenes y mapas debe desarrollarse de forma propia conforme 
 ## 6. Reglas obligatorias
 
 - Lista fija de 30 idiomas; no añadir ni sustituir sin autorización.
-- Desarrollo original; no incorporar datos, código, modelos, recursos ni programas de terceros.
+- Desarrollo original. Incorporar datos externos solo cuando su licencia/derechos permitan el uso concreto y exista manifiesto trazable; no copiar código, modelos, pesos o programas de terceros sin licencia/permiso compatible.
 - Los textos sintéticos se etiquetan como sintéticos.
 - No presentar datos de IA como humanos, empíricos o gold.
 - No confundir adquisición con comprensión.

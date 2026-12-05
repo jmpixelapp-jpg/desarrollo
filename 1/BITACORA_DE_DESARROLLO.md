@@ -6,8 +6,10 @@
 - Se fijó el límite de integración: análisis lingüístico de lengua/contexto en RUNTIME-30; comprensión narrativa profunda permanece en COMPRENSIÓN-30.
 - **Trabajo de código en esta tanda:** no se modificaron módulos TypeScript ni pruebas de runtime; esta tanda consolida alcance, estado y aceptación documental. La implementación end-to-end de las cinco capas sigue pendiente de evidencia por API pública.
 - **Validación:** cambio documental; typecheck, build, tests y CI no ejecutados para este registro. No declarar PASS.
-- **Permisos:** no se descargó ni incorporó material externo. Se mantiene la política vigente reference-only y fixtures originales/sintéticas del proyecto.
+- **Permisos:** en esta tanda no se descargó ni incorporó material externo. La política vigente `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` permite usar fuentes externas solo cuando licencia/derechos cubran la operación concreta y se mantenga trazabilidad; se debe verificar por fuente. Las pruebas de esta tanda no incorporaron corpus.
 - **Próximos pasos:** definir contratos TypeScript versionados; implementar el primer recorrido integrado; añadir tests por idioma/variante y casos de abstención; recibir revisiones independientes y adjudicar discrepancias; actualizar el estado con CI real.
+
+## 2026-12-03 — LNG-004A 0.3.9: fallos del host ICU/CLDR acotados
 
 - Se encapsularon las consultas `Intl.Segmenter.supportedLocalesOf()` y `resolvedOptions()`: una excepción del runtime ahora produce `status: unavailable` y un código explícito, en lugar de escapar de la API.
 - Se rechazan respuestas inválidas del registro de locales y locales resueltos vacíos; se mantiene la distinción frente a `locale-not-supported-by-runtime`.
@@ -15,9 +17,6 @@
 - La iteración de segmentos ya tenía manejo de excepciones; este cambio completa la protección de las fases previas del fallback zh/ja/th.
 - Commit funcional: `8359e1fba0bc869f06046323455c63b6d47c8d09`. Versión del segmentador: **0.3.9**.
 - La dependencia ICU/CLDR para palabra zh/ja/th permanece; no se afirma sustitución léxica ni cierre de RUNTIME-30. CI terminal aprobada: Área 1 [#47175937314](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175937314), **2.047/2.047 PASS**; integración [#47175937443](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47175937443): Área 1 **2.047/2.047**, Área 2 **1.146/1.146**, Área 3 **2.303/2.303**, contratos reales **23/23**, todos success.
-
-## 2026-12-03 — LNG-004A 0.3.9: fallos del host ICU/CLDR acotados
-
 
 ## 2026-12-03 — LNG-004C 0.1.1: grafemas propios UAX #29 / Unicode 18.0.0
 

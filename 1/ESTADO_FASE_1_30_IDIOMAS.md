@@ -23,7 +23,8 @@ Referencias: [DATA-178](../2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.m
   - `d9e48cd855061366e144e46015a39abf17d491a8` — `1/RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md`
   - `9d3d8cf344a12155aae343ad316701a984817bb5` — `ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md`
   - `ca2d21cfc04af064ebf6aa1ab8c64322624c788d` — `1/INDICE_OPERATIVO.md`
-  - `b28b7a8af7115f28a85961af8906301cec18be28` — `1/BITACORA_DE_DESARROLLO.md`
+  - `4f7d07bac5ec227912cde27626e390f8a5c425ad` — `1/BITACORA_DE_DESARROLLO.md` (reordenación de la entrada al inicio)
+  - `b107dd33b4b2f6c43b0460f90b779fddfc4c6c05` — `1/ESTADO_FASE_1_30_IDIOMAS.md` (registro nuevo al inicio)
 
 ### Cinco frentes establecidos
 
@@ -43,7 +44,7 @@ Referencias: [DATA-178](../2/docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.m
 ### Límites, permisos y validación
 
 - RUNTIME-30 cubre el análisis lingüístico local y contextual; la comprensión narrativa profunda (personajes, eventos, causalidad, cronologías, tramas y continuidad) permanece en COMPRENSIÓN-30.
-- La política externa vigente es reference-only: no descargar ni persistir corpus, no usar textos externos como fixtures, no entrenar/ajustar con ellos y no incorporarlos. Las pruebas deben usar material original o sintético del proyecto.
+- La política externa vigente es `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`: se pueden adquirir y usar fuentes externas para entrenamiento/evaluación cuando el acceso sea lícito y la licencia/permisos cubran cada operación concreta. Verificar derechos del dataset y de los textos subyacentes, mantener manifiesto/hash/atribución y splits separados; poner en cuarentena lo incierto. Esta tanda no descargó material externo. Ver [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
 - Este cambio es documental. Typecheck/build/tests/CI quedan **no ejecutados** para esta tanda; no hay PASS nuevo que atribuir.
 
 ### Próximos pasos priorizados

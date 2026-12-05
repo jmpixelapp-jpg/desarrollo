@@ -36,7 +36,7 @@ Cada incremento debe entregar una mejora tangible en los componentes 1–5: un a
 
 - Existe intake propio JSONL mediante `ingest:source-corpus-jsonl`, con validación de manifiesto, UTF-8, bytes, SHA-256, procedencia, tag, particiones, estructura y observaciones del texto. La persistencia privada exige controles de autoría del intake.
 - Existen preparadores, observadores y auditores de corpus original. Su presencia no demuestra que se hayan recibido y revisado 30/30 idiomas o 97/97 variantes con escritos humanos propios.
-- DATA-163 contiene actualmente **seis** muestras externas PD/CC0 allowlisted: `en`, `es`, `fr`, `it`, `pt` y `ta`. Cubren tags base, no variantes regionales.
+- DATA-163 contiene actualmente **siete** muestras externas PD/CC0 allowlisted: `en`, `es`, `fr`, `it`, `pt`, `sv` y `ta`. Cubren tags base, no variantes regionales.
 - Se añadió `npm --prefix 2 run acquire:human-test-batch -- --sample all`. Este comando ejecuta los adaptadores reales de Wikisource y GitHub, separa el staging por obra y genera un informe agregado del lote. Admite también `--sample <sampleId>`.
 - **No se afirma que el comando se haya ejecutado ni que las seis obras ya hayan sido descargadas en esta tanda.** Tampoco se afirma cobertura 30/30 o 97/97. El primer paso práctico pendiente es ejecutar el lote y utilizar sus resultados reales para ampliar cobertura.
 
@@ -47,7 +47,7 @@ Cada incremento debe entregar una mejora tangible en los componentes 1–5: un a
 1. Ejecutar `npm --prefix 2 run acquire:human-test-batch -- --sample all`.
 2. Conservar las obras en `2/.private-human-test-corpus/` o en el directorio privado indicado; cada muestra tiene staging independiente.
 3. Corregir en los adaptadores cualquier fallo real de descarga, extracción o preparación.
-4. Ampliar el catálogo con obras aprobadas para los 24 idiomas base restantes y, después, con las 97 variantes exactas cuando exista evidencia lingüística/regional. No asignar tags por geografía ni por etiquetas ambiguas.
+4. Ampliar el catálogo con obras aprobadas para los 23 idiomas base restantes y, después, con las 97 variantes exactas cuando exista evidencia lingüística/regional. No asignar tags por geografía ni por etiquetas ambiguas.
 
 ### B. Documentos propios y procesamiento
 

@@ -330,7 +330,7 @@ function failure(
 
 function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntimeFailure {
   if (!isRecord(value) || !onlyKeys(value, [
-    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "blockLanguageOverrides", "limits", "approvedLexiconEntries", "approvedMorphologyEntries", "approvedSyntaxEntries", "characterNgramProfileJson", "characterNgramProfileSha256
+    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "blockLanguageOverrides", "limits", "approvedLexiconEntries", "approvedMorphologyEntries", "approvedSyntaxEntries", "characterNgramProfileJson", "characterNgramProfileSha256"
   ])) {
     return failure("rejected", "invalid-input", "La solicitud contiene campos no admitidos o no es un objeto.", "input");
   }

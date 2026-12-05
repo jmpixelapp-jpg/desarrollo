@@ -20,6 +20,8 @@ export interface NarrativeKnowledgeEvolutionEntry {
   readonly entryId: string;
   readonly domain: "knowledge" | "memory";
   readonly continuityGroupId: string;
+  /** Estado de la revisión de continuidad que respalda el binding; no equivale a identidad real verificada. */
+  readonly continuityStatus?: "reviewed-continuity" | "identity-conflict" | "unlinked";
   readonly sourceCharacterId: string;
   readonly scopedCharacterId: string;
   readonly itemId: string;
@@ -156,7 +158,7 @@ export function buildNarrativeCharacterKnowledgeEvolution(input:{
     if(sourceRelation!==undefined&&sourceId===undefined) throw new TypeError("sourceId es obligatorio cuando se declara sourceRelation.");
     if(sourceChain!==undefined&&sourceRelation!==undefined&&sourceRelation!=="transmitted") throw new RangeError("sourceChain solo puede acompañar a una relación transmitted.");
     if(sourceEventId!==undefined) requireId(sourceEventId,"sourceEventId");
-    entries.push(Object.freeze({entryId:domain+":"+event.eventId,domain,continuityGroupId:groupId,sourceCharacterId:event.characterId,
+    entries.push(Object.freeze({entryId:domain+":"+event.eventId,domain,continuityGroupId:groupId,continuityStatus:groupById.get(groupId)!.status,sourceCharacterId:event.characterId,
       scopedCharacterId,itemId,timelineId:event.timelineId,documentId:s.documentId,revision:s.revision,
       documentOrder:orderByDocument.get(s.documentId)!,chronologyOrder:event.chronologyOrder,eventKind:kind,
       epistemicOrOriginKind:epistemic,...(useMode!==undefined?{useMode}:{}),...(sourceId!==undefined?{sourceId}:{}),...(sourceRelation!==undefined?{sourceRelation}:{}),...(sourceChain?{sourceChain:Object.freeze([...sourceChain])}:{}),...(sourceEventId!==undefined?{sourceEventId}:{}),evidence:Object.freeze({...e}),sourceStatus:event.status,sequenceStatus:"ordered"}));

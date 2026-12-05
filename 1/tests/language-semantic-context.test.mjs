@@ -204,6 +204,57 @@ test("context cues do not match inside longer words", async () => {
   assert.equal(result.occurrences[0].candidates[0].positiveCueHits, 0);
 });
 
+test("case folding cannot match only part of an expanded source grapheme", async () => {
+  const partialSurfaceResource = makePackage("de", [{
+    schemaVersion: "1.0.0",
+    entryId: "de:s:surface",
+    variantTag: "de",
+    surfaceForm: "s",
+    senseId: "letter-s",
+    senseLabel: "letter s",
+    semanticDomain: "orthography",
+    contextCues: ["geld"],
+    counterCues: [],
+    minimumEvidenceHits: 1
+  }]);
+  const partialSurface = await loadApprovedLanguageSemanticContextFromPackage({
+    languageTag: "de",
+    manifest: partialSurfaceResource.manifest,
+    assets: [{ resourceId: partialSurfaceResource.resourceId, bytes: partialSurfaceResource.bytes }]
+  });
+  assert.equal(partialSurface.status, "loaded", partialSurface.error?.message);
+  const surfaceResult = analyzeLanguageSemanticContext({
+    languageTag: "de", startUtf16: 0, text: "ß und geld.", entries: partialSurface.entries
+  });
+  assert.equal(surfaceResult.status, "complete");
+  assert.equal(surfaceResult.coverage.occurrenceCount, 0);
+
+  const partialCueResource = makePackage("de", [{
+    schemaVersion: "1.0.0",
+    entryId: "de:bank:financial",
+    variantTag: "de",
+    surfaceForm: "Bank",
+    senseId: "financial-institution",
+    senseLabel: "financial institution",
+    semanticDomain: "finance",
+    contextCues: ["s"],
+    counterCues: [],
+    minimumEvidenceHits: 1
+  }]);
+  const partialCue = await loadApprovedLanguageSemanticContextFromPackage({
+    languageTag: "de",
+    manifest: partialCueResource.manifest,
+    assets: [{ resourceId: partialCueResource.resourceId, bytes: partialCueResource.bytes }]
+  });
+  assert.equal(partialCue.status, "loaded", partialCue.error?.message);
+  const cueResult = analyzeLanguageSemanticContext({
+    languageTag: "de", startUtf16: 0, text: "Die Bank liegt bei ß.", entries: partialCue.entries
+  });
+  assert.equal(cueResult.status, "partial");
+  assert.equal(cueResult.occurrences[0].decision, "abstained");
+  assert.equal(cueResult.occurrences[0].candidates[0].positiveCueHits, 0);
+});
+
 test("equal contextual evidence stays ambiguous instead of being guessed", async () => {
   const { loaded } = await loadEnglishBankEntries();
   const text = "Mara looked north at the bank.";

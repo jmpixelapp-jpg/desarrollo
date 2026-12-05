@@ -14,7 +14,7 @@ import type { LanguageSemanticRelationsResult } from "./language-semantic-relati
 import type { LanguagePragmaticsResult } from "./language-pragmatics.js";
 
 export const LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION = "0.2.0" as const;
+export const LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION = "0.3.0" as const;
 
 type DimensionStatus = "complete" | "partial" | "unavailable";
 type SourceRange = {
@@ -36,6 +36,7 @@ export interface LanguageInterpretationReconciliationInput {
 export type LanguageInterpretationFindingCode =
   | "syntax-template-unmatched"
   | "syntax-annotation-ambiguous"
+  | "syntax-token-analysis-ambiguous"
   | "morphology-result-not-supplied"
   | "morphology-resource-unavailable"
   | "morphology-syntax-token-gap"
@@ -158,6 +159,8 @@ export interface LanguageInterpretationReconciliationSuccess {
       readonly tokenCount: number;
       readonly dependencyCount: number;
       readonly clauseCount: number;
+      /** Token spans with multiple reviewed lemma/UPOS readings across syntax candidates. */
+      readonly ambiguousTokenAnalysisCount: number;
     };
     readonly grammaticalRelations: {
       readonly status: DimensionStatus;
@@ -275,26 +278,71 @@ function validateLayerMetadata(
   return null;
 }
 
+type ReconciledSyntaxToken = {
+  readonly id: number;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly text: string;
+  readonly upos: string;
+};
+
 function uniqueSyntaxTokens(sentence: LanguageSyntaxSentenceResult):
-  | { readonly tokens: readonly { readonly id: number; readonly startUtf16: number; readonly endUtf16: number; readonly text: string; readonly upos: string }[]; readonly error: null }
-  | { readonly tokens: readonly []; readonly error: string } {
-  const tokens = new Map<string, { id: number; startUtf16: number; endUtf16: number; text: string; upos: string }>();
-  for (const candidate of sentence.candidates) {
-    if (!Array.isArray(candidate.tokens) || !Array.isArray(candidate.dependencies)) {
-      return { tokens: Object.freeze([]), error: "syntax-candidate-structure-invalid" };
+  | {
+      readonly tokens: readonly ReconciledSyntaxToken[];
+      readonly ambiguousAnalysisSpans: readonly {
+        readonly startUtf16: number;
+        readonly endUtf16: number;
+      }[];
+      readonly error: null;
     }
+  | {
+      readonly tokens: readonly [];
+      readonly ambiguousAnalysisSpans: readonly [];
+      readonly error: string;
+    } {
+  const tokens = new Map<string, {
+    id: number;
+    startUtf16: number;
+    endUtf16: number;
+    text: string;
+    upos: string;
+    readings: Map<string, { readonly lemma: string; readonly upos: string }>;
+  }>();
+  const candidateEntryIds = new Set<string>();
+
+  for (const candidate of sentence.candidates) {
+    if (!isRecord(candidate) || typeof candidate.entryId !== "string" ||
+        candidate.entryId.length === 0 || candidateEntryIds.has(candidate.entryId) ||
+        !Array.isArray(candidate.tokens) || !Array.isArray(candidate.dependencies)) {
+      return {
+        tokens: Object.freeze([]),
+        ambiguousAnalysisSpans: Object.freeze([]),
+        error: "syntax-candidate-structure-invalid"
+      };
+    }
+    candidateEntryIds.add(candidate.entryId);
     const candidateIds = new Set<number>();
+
     for (const token of candidate.tokens) {
-      if (!safeInteger(token.id) || token.id < 1 || !safeInteger(token.startUtf16) ||
-          !safeInteger(token.endUtf16) || token.startUtf16 < sentence.startUtf16 ||
-          token.endUtf16 > sentence.endUtf16 || token.endUtf16 <= token.startUtf16 ||
-          token.endUtf16 - token.startUtf16 !== token.text.length ||
+      if (!isRecord(token) || !safeInteger(token.id) || token.id < 1 ||
+          !safeInteger(token.startUtf16) || !safeInteger(token.endUtf16) ||
+          token.startUtf16 < sentence.startUtf16 || token.endUtf16 > sentence.endUtf16 ||
+          token.endUtf16 <= token.startUtf16 || typeof token.text !== "string" ||
+          token.text.length === 0 || token.endUtf16 - token.startUtf16 !== token.text.length ||
           sentence.text.slice(token.startUtf16 - sentence.startUtf16,
-            token.endUtf16 - sentence.startUtf16) !== token.text || candidateIds.has(token.id)) {
-        return { tokens: Object.freeze([]), error: "syntax-token-source-span-invalid" };
+            token.endUtf16 - sentence.startUtf16) !== token.text ||
+          typeof token.lemma !== "string" || token.lemma.length === 0 || token.lemma.length > 512 ||
+          typeof token.upos !== "string" || token.upos.length === 0 || token.upos.length > 32 ||
+          candidateIds.has(token.id)) {
+        return {
+          tokens: Object.freeze([]),
+          ambiguousAnalysisSpans: Object.freeze([]),
+          error: "syntax-token-source-span-invalid"
+        };
       }
       candidateIds.add(token.id);
       const key = token.startUtf16 + ":" + token.endUtf16 + ":" + token.text;
+      const readingKey = token.lemma + "\u0000" + token.upos;
       const previous = tokens.get(key);
       if (previous === undefined) {
         tokens.set(key, {
@@ -302,21 +350,47 @@ function uniqueSyntaxTokens(sentence: LanguageSyntaxSentenceResult):
           startUtf16: token.startUtf16,
           endUtf16: token.endUtf16,
           text: token.text,
-          upos: token.upos
+          upos: token.upos,
+          readings: new Map([[readingKey, Object.freeze({ lemma: token.lemma, upos: token.upos })]])
         });
+      } else {
+        previous.readings.set(readingKey, Object.freeze({ lemma: token.lemma, upos: token.upos }));
       }
     }
+
     for (const dependency of candidate.dependencies) {
-      if (!candidateIds.has(dependency.dependentId) ||
+      if (!isRecord(dependency) || !safeInteger(dependency.dependentId) ||
+          !candidateIds.has(dependency.dependentId) || !safeInteger(dependency.headId) ||
+          dependency.headId < 0 ||
           (dependency.headId !== 0 && !candidateIds.has(dependency.headId)) ||
-          typeof dependency.relation !== "string" || dependency.relation.length === 0) {
-        return { tokens: Object.freeze([]), error: "syntax-dependency-reference-invalid" };
+          dependency.headId === dependency.dependentId ||
+          typeof dependency.relation !== "string" || dependency.relation.length === 0 ||
+          dependency.relation.length > 64) {
+        return {
+          tokens: Object.freeze([]),
+          ambiguousAnalysisSpans: Object.freeze([]),
+          error: "syntax-dependency-reference-invalid"
+        };
       }
     }
   }
-  return { tokens: Object.freeze([...tokens.values()].sort((a, b) =>
+
+  const ordered = [...tokens.values()].sort((a, b) =>
     a.startUtf16 - b.startUtf16 || a.endUtf16 - b.endUtf16
-  )), error: null };
+  );
+  const ambiguousAnalysisSpans = ordered
+    .filter(token => token.readings.size > 1)
+    .map(token => Object.freeze({
+      startUtf16: token.startUtf16,
+      endUtf16: token.endUtf16
+    }));
+  return {
+    tokens: Object.freeze(ordered.map(({ readings: _readings, ...token }) =>
+      Object.freeze(token)
+    )),
+    ambiguousAnalysisSpans: Object.freeze(ambiguousAnalysisSpans),
+    error: null
+  };
 }
 
 function pushFinding(
@@ -373,6 +447,7 @@ export function reconcileLanguageInterpretationEvidence(
     return rejected(syntaxTokenResult.error, "La anotación sintáctica contiene tokens o dependencias inválidos.");
   }
   const syntaxTokens = syntaxTokenResult.tokens;
+  const ambiguousSyntaxTokenSpans = syntaxTokenResult.ambiguousAnalysisSpans;
 
   const morphology = input.morphology as LanguageMorphologyResult | undefined;
   const grammaticalRelations = input.grammaticalRelations as LanguageMorphosyntaxRelationsResult | undefined;
@@ -492,13 +567,22 @@ export function reconcileLanguageInterpretationEvidence(
     }
   }
 
-  let syntaxStatus: DimensionStatus = sentence.status === "analyzed" ? "complete" : "partial";
+  const syntaxCandidateAmbiguity = sentence.status === "ambiguous" ||
+    sentence.candidates.length > 1;
+  let syntaxStatus: DimensionStatus =
+    sentence.status === "analyzed" && sentence.candidates.length === 1 &&
+      ambiguousSyntaxTokenSpans.length === 0
+      ? "complete"
+      : "partial";
   if (sentence.status === "unmatched") {
-    syntaxStatus = "partial";
     pushFinding(findings, "syntax-template-unmatched", "syntax", "warning");
-  } else if (sentence.status === "ambiguous") {
-    syntaxStatus = "partial";
+  } else if (syntaxCandidateAmbiguity) {
+    // Do not trust a caller-supplied "analyzed" status when multiple candidates are present.
     pushFinding(findings, "syntax-annotation-ambiguous", "syntax", "warning");
+  }
+  for (const span of ambiguousSyntaxTokenSpans) {
+    pushFinding(findings, "syntax-token-analysis-ambiguous", "syntax", "warning",
+      span.startUtf16, span.endUtf16);
   }
   for (const candidate of sentence.candidates) {
     addEvidence("syntax", {
@@ -851,7 +935,8 @@ export function reconcileLanguageInterpretationEvidence(
       candidateCount: sentence.candidates.length,
       tokenCount: syntaxTokens.length,
       dependencyCount: syntaxDependencyCount,
-      clauseCount: syntaxClauseCount
+      clauseCount: syntaxClauseCount,
+      ambiguousTokenAnalysisCount: ambiguousSyntaxTokenSpans.length
     }),
     grammaticalRelations: Object.freeze({
       status: grammaticalStatus,

@@ -54,7 +54,7 @@ function foldSentenceWithBoundaries(
     const sourceGrapheme = value.slice(originalStart, originalEnd);
     // Tabs, non-breaking spaces and line-break graphemes use the same
     // separator key as an ordinary space; the boundary maps retain source offsets.
-    const foldedGrapheme = /^\\p{White_Space}+$/u.test(sourceGrapheme)
+    const foldedGrapheme = /^\p{White_Space}+$/u.test(sourceGrapheme)
       ? " "
       : foldUnicodeCase(sourceGrapheme, mode) || sourceGrapheme;
     foldedText += foldedGrapheme;

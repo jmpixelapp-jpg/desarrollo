@@ -333,7 +333,7 @@ test("syntax loader preserves legitimate nested constituent spans", async () => 
     sentence,
     constituents: [
       { text: "old", role: "adjective-head", startUtf16: 9, endUtf16: 12 },
-      { text: "The very old house", role: "noun-phrase", startUtf16: 0, endUtf16: 19 },
+      { text: "The very old house", role: "noun-phrase", startUtf16: 0, endUtf16: 18 },
       { text: "very old", role: "adjective-phrase", startUtf16: 4, endUtf16: 12 }
     ]
   };

@@ -30,6 +30,7 @@ export function integrateNarrativeReferenceCoherenceGlobally(input:{
  readonly epistemicCoherence:NarrativeGlobalEpistemicCoherenceReport;
  readonly relationComparison:NarrativeReferenceRelationComparisonReport;
  readonly cycleAudit:NarrativeReferenceChainCycleAuditReport;
+ readonly chainContext?:NarrativeReferenceChainContextReport;
 }):NarrativeGlobalReferenceCoherenceReport {
  const base=input?.epistemicCoherence,relations=input?.relationComparison,cycles=input?.cycleAudit,chainContext=input?.chainContext;
  if(!base||!relations||!cycles||base.version!=="0.1.0"||relations.version!=="0.1.0"||cycles.version!=="0.1.0"||(chainContext&&(chainContext.version!=="0.1.0"||!Array.isArray(chainContext.items)))||!Array.isArray(relations.comparisons)||!Array.isArray(cycles.cycles)||!Array.isArray(cycles.reciprocalPatterns))throw new TypeError("Se requieren informes epistemológico, comparativo y de ciclos compatibles.");
@@ -43,7 +44,18 @@ export function integrateNarrativeReferenceCoherenceGlobally(input:{
   if(!item||item.cycleKind!=="directed-cycle"||item.reviewStatus!=="structural-cycle-not-semantic-contradiction")throw new TypeError("Ciclo estructural inválido.");
   signals.push(Object.freeze({signalId:"global-reference:cycle:"+index+":"+item.entityIds.join("::"),kind:"directed-reference-cycle",entityIds:Object.freeze([...item.entityIds]),claimIds:Object.freeze([...item.claimIds]),documentIds:Object.freeze([]),detail:Object.freeze(["structural-cycle"]),interpretation:"review-required-not-proven-contradiction"}));
  }
- if(chainContext){\n  const findingIds=new Set<string>();\n  for(const item of chainContext.items){\n   if(!item||typeof item.findingId!=="string"||!item.findingId.trim()||findingIds.has(item.findingId)||!Array.isArray(item.linkedIndirectClaims)||!Array.isArray(item.relatedDocumentIds))throw new TypeError("Contexto de cadena de referencia inválido o duplicado.");\n   findingIds.add(item.findingId);\n   if(item.chainContextStatus!=="no-linked-indirect-claims"){\n    const claims=item.linkedIndirectClaims.map(claim=>claim.claimId);\n    signals.push(Object.freeze({signalId:"global-reference:chain-context:"+item.findingId,kind:"reference-chain-context",entityIds:Object.freeze([item.candidateEntityId]),claimIds:Object.freeze([...new Set(claims)].sort()),documentIds:Object.freeze([...new Set(item.relatedDocumentIds)].sort()),detail:Object.freeze([item.chainContextStatus,"resolution-not-confirmed"]),interpretation:"review-required-not-proven-contradiction"}));\n   }\n  }\n }\n for(const [index,item] of cycles.reciprocalPatterns.entries()){
+ if(chainContext){
+  const findingIds=new Set<string>();
+  for(const item of chainContext.items){
+   if(!item||typeof item.findingId!=="string"||!item.findingId.trim()||findingIds.has(item.findingId)||!Array.isArray(item.linkedIndirectClaims)||!Array.isArray(item.relatedDocumentIds))throw new TypeError("Contexto de cadena de referencia inválido o duplicado.");
+   findingIds.add(item.findingId);
+   if(item.chainContextStatus!=="no-linked-indirect-claims"){
+    const claims=item.linkedIndirectClaims.map(claim=>claim.claimId);
+    signals.push(Object.freeze({signalId:"global-reference:chain-context:"+item.findingId,kind:"reference-chain-context",entityIds:Object.freeze([item.candidateEntityId]),claimIds:Object.freeze([...new Set(claims)].sort()),documentIds:Object.freeze([...new Set(item.relatedDocumentIds)].sort()),detail:Object.freeze([item.chainContextStatus,"resolution-not-confirmed"]),interpretation:"review-required-not-proven-contradiction"}));
+   }
+  }
+ }
+ for(const [index,item] of cycles.reciprocalPatterns.entries()){
   if(!item||!Array.isArray(item.entityPair)||!Array.isArray(item.forwardClaimIds)||!Array.isArray(item.reverseClaimIds)||item.reviewStatus!=="reciprocal-direction-review-not-proven-contradiction")throw new TypeError("Patrón recíproco inválido.");
   signals.push(Object.freeze({signalId:"global-reference:reciprocal:"+index+":"+item.entityPair.join("::"),kind:"reciprocal-reference-pattern",entityIds:Object.freeze([...item.entityPair]),claimIds:Object.freeze([...item.forwardClaimIds,...item.reverseClaimIds].sort()),documentIds:Object.freeze([]),detail:Object.freeze([...item.relationKinds]),interpretation:"review-required-not-proven-contradiction"}));
  }

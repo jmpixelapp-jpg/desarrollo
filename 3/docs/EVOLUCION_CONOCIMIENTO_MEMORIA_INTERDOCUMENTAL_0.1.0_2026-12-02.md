@@ -48,3 +48,8 @@ El archivo `3/tests/narrative-character-knowledge-evolution.test.mjs` usa única
 - Los eventos ambiguos se conservan como ambiguos.
 - La capa no demuestra comprensión humana validada en 30 idiomas.
 - Ejecución de pruebas, build y typecheck: pendientes de ejecutar en un entorno del repositorio.
+
+
+## Integridad de cadenas de procedencia — 2026-12-05
+
+Las rutas declaradas de transmisión se validan ahora como cadenas no vacías de hasta 64 fuentes, con IDs canónicos, sin fuentes repetidas ni ciclos y con coincidencia entre el primer eslabón y la fuente inmediata declarada en `sourceId`. La cadena solo se acepta para relaciones `transmitted`. Esto comprueba consistencia estructural de la procedencia declarada; no autentica fuentes ni demuestra que la información se haya transmitido realmente. Se añadieron regresiones para raíz discordante, ciclo, duplicado e ID malformado.

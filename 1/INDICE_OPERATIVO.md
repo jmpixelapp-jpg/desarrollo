@@ -417,3 +417,15 @@ Ficha técnica actualizada: docs/RUNTIME30_CROSS_LAYER_GRAMMATICAL_RELATIONS_202
 - Regresiones/política #47461955347: 151/151 + 16/16 PASS.
 - El guard CI reference-only se corrigió en 42928eef3a64eee2602ee541c4b16a6f1e7c96a7; CI #47462197063 estaba pendiente al actualizar esta ficha.
 
+## RUNTIME-30 — cláusulas, conectores y procedencia preservados (2026-12-05)
+
+La API processLanguageDocument expone ahora clauseEvidence en grammaticalRelationProfiles. Conserva relación/construcción anotadas, roles y spans UTF-16 de cláusula, conector y procedencia revisada; vuelve a verificar texto y offsets y rechaza spans cruzados o alterados.
+
+- Commits: e73ef4b58bd3d4609dff2055132a863e1e449f98 y fix 6331ccc7cbd627bd395b29f01b8ef6dc17326b28.
+- Runtime schema 1.5.0 / engine 0.6.23; perfil morfosintáctico schema 1.2.0 / engine 0.3.0.
+- Área 1 #47462867490: 2.145/2.145 PASS, 0 fallos; benchmark, auditoría 30 paquetes propios y verificación de muestras originales PASS.
+- Node.js 26 Ubuntu/macOS/Windows 3/3 SUCCESS.
+- Tests 760–761, 769–770 de cláusulas/conectores y E2E 30 idiomas: PASS.
+- Guard reference-only #47462867680: SUCCESS, adquisición externa no invocada.
+- Cross-area #47462867501: builds 1/2/3 y pasos de recursos/datos en 30 idiomas PASS; suites finales todavía en ejecución al actualizar este índice.
+

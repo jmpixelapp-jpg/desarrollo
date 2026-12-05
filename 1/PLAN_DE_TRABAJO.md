@@ -1841,3 +1841,17 @@ No se ejecutaron typecheck/build/CI: esta entrega añade datos y documentación,
 - [ ] Ampliar comprobaciones de concordancia por idioma/variante únicamente con recursos explícitos y revisados.
 - [ ] Obtener revisión lingüística independiente y gold para cada idioma/variante; mantener 0/30 y 0/97 hasta completar evidencia.
 
+
+
+## RUNTIME-30 — preservación estructural de cláusulas (2026-12-05)
+
+- [x] Preservar relation, construction, clause spans, roles y connector desde la anotación sintáctica verificada.
+- [x] Convertir spans a offsets absolutos y revalidarlos contra la oración fuente.
+- [x] Rechazar spans cruzados, textos alterados, conectores sin relación/cláusulas y procedencia malformada.
+- [x] Exponer clauseEvidence en grammaticalRelationProfiles y versionar runtime a 1.5.0 / 0.6.23.
+- [x] Pruebas directas 760–761 y E2E 770; integración 30 idiomas base test 769: PASS.
+- [x] Área 1 #47462867490: 2.145/2.145 PASS, benchmarks y auditorías PASS; matriz Node.js 26 3/3.
+- [x] Guard reference-only #47462867680: SUCCESS; no corpus externo adquirido.
+- [ ] Terminar suite de integración transversal #47462867501; los builds 1/2/3 y los pasos de datos 30 idiomas ya pasaron, la suite final sigue en ejecución.
+- [ ] Cruzar spans/cláusulas explícitas con los arcos de dependencia disponibles, sin fabricar enlaces no anotados.
+- [ ] Obtener validación lingüística humana independiente y gold por idioma/variante; mantener 0/30 y 0/97 hasta que exista evidencia.

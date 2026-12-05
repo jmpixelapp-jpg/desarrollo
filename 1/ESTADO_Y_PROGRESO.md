@@ -2700,3 +2700,16 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - Ampliar diagnósticos de concordancia solo cuando existan rasgos explícitos comparables; mantener not-applicable, unverified, ambiguous y conflict separados.
 - Avanzar interpretación contextual y pragmática como capas distintas; los tests sintéticos no se presentan como corpus humanos.
 
+## 2026-12-05 — RUNTIME-30: preservación de relaciones entre cláusulas y CI integral
+
+- **Entrega:** commits e73ef4b58bd3d4609dff2055132a863e1e449f98 y corrección de frontera 6331ccc7cbd627bd395b29f01b8ef6dc17326b28.
+- Se añadió clauseEvidence al perfil de cada candidato sintáctico combinado: relación, construcción, lista de cláusulas con roles y texto, conector, spans UTF-16 absolutos y procedencia (referencia, evidencia de revisión, dos revisores, fecha y SHA-256).
+- La validación re-comprueba cada span contra el texto original; admite spans anidados y rechaza spans cruzados, texto alterado, conectores incompletos y procedencia malformada. Las etiquetas temporales/causales se conservan como anotaciones del recurso; no se infiere causalidad.
+- Runtime actualizado a schema 1.5.0 / engine 0.6.23; perfil morfosintáctico a schema 1.2.0 / engine 0.3.0.
+- Área 1 #47462867490: **2.145/2.145 PASS**, 0 fallos; TypeScript/build, benchmarks, auditoría de paquetes propios y verificación de muestras originales PASS.
+- Tests observados en log: 760 (conserva relación temporal, conector y procedencia), 761 (rechaza spans de fuente incorrectos), 769 (integración morfosintáctica 30/30 base) y 770 (preserva cláusula/conector a través de processLanguageDocument): PASS.
+- Matriz Node.js 26: Ubuntu/macOS/Windows **3/3 SUCCESS**; Unicode, codificación y runtime multilingüe PASS.
+- Política reference-only #47462867680: SUCCESS; el workflow no invoca adquisición de corpus externo. Los pasos de adquisición/entrenamiento quedaron omitidos.
+- Cross-area #47462867501: builds independientes 1/2/3, auditoría paquetes propios 30/30, verificación muestras originales, ingesta local a Área 2 e interpretación de borradores sintéticos en 30 idiomas: PASS; la suite final de carpetas seguía en ejecución al actualizar esta entrada.
+- La aceptación lingüística gold sigue separada: 0/30 bases y 0/97 variantes con validación humana independiente registrada.
+

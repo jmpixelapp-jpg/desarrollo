@@ -3,8 +3,8 @@
 **Fecha de actualización:** 2026-12-05  
 **Código:** src/language-morphosyntax-relations.ts  
 **API integrada:** processLanguageDocument().grammaticalRelationProfiles  
-**Runtime:** schema 1.4.0, engine 0.6.22  
-**Perfil cruzado:** schema 1.1.0, engine 0.2.0
+**Runtime:** schema 1.5.0, engine 0.6.23  
+**Perfil cruzado:** schema 1.2.0, engine 0.3.0
 
 ## Funcionamiento implementado
 
@@ -43,11 +43,12 @@ La suite directa incluye 14 casos de reconciliación, entre ellos coincidencia y
 
 ## Validación CI observada
 
-- Commit funcional y de corrección: 6241c1c84690803a7eff88f0b0d6bc002c25bdf7.
-- Área 1 #47461955295: SUCCESS. Suite completa: 2.142/2.142 PASS, 0 fallos; build/typecheck, benchmark, auditoría de paquetes propios y verificación de muestras originales: PASS.
-- Matriz Node.js 26 dentro de #47461955295: Ubuntu, macOS y Windows 3/3 SUCCESS, incluyendo pruebas multilingües, codificación y Unicode.
-- Regresiones sintéticas y guardas de política #47461955347: SUCCESS; type-check/build, 151/151 regresiones RUNTIME-30 y 16/16 verificaciones de política.
-- El commit 42928eef3a64eee2602ee541c4b16a6f1e7c96a7 corrige el auto-chequeo YAML del workflow reference-only. CI del guard #47462197063: SUCCESS.
+- Commits de la capa morfosintáctica y sus cláusulas: 18745ea3b61febbf9785c15b5d8b4e540ad196bb, 6241c1c84690803a7eff88f0b0d6bc002c25bdf7, e73ef4b58bd3d4609dff2055132a863e1e449f98 y fix de validación 6331ccc7cbd627bd395b29f01b8ef6dc17326b28.
+- Área 1 #47462867490: SUCCESS. Suite completa: 2.145/2.145 PASS, 0 fallos; build/typecheck, benchmark, auditoría de paquetes propios y verificación de muestras originales: PASS.
+- Matriz Node.js 26 dentro de #47462867490: Ubuntu, macOS y Windows 3/3 SUCCESS, incluyendo pruebas multilingües, codificación y Unicode.
+- La suite confirma los tests 760–761 de relación entre cláusulas/conector y rechazo de spans incorrectos; tests 769–770 de integración E2E en 30 idiomas base y paso de cláusulas por processLanguageDocument: PASS.
+- Guardas de política #47462867680: SUCCESS; no se invoca adquisición externa. Los pasos de corpus, descarga, evaluación y entrenamiento se omitieron conforme a la política vigente.
+- La integración transversal #47462867501 seguía en ejecución: builds independientes de las áreas 1, 2 y 3, auditoría de recursos 30/30, verificación de muestras originales, ingesta local Área 2 e interpretación de borradores sintéticos en 30 idiomas: PASS; la suite final seguía en curso.
 - Los pasos de adquisición, descarga, evaluación y entrenamiento de corpus externos quedaron omitidos por la política vigente. No hubo adquisición ni entrenamiento en estos workflows.
 
 ## Límites pendientes
@@ -60,7 +61,7 @@ La suite directa incluye 14 casos de reconciliación, entre ellos coincidencia y
 
 ## Próximas tareas técnicas
 
-1. Preservar y exponer las relaciones explícitas entre cláusulas y conectores de los paquetes sintácticos.
+1. Conectar los spans de cláusula preservados con los nodos y arcos de dependencia cuando ambos estén anotados, verificando que no se infieran relaciones ausentes.
 2. Implementar diagnósticos de concordancia adicionales como capas separadas, con evidencia de rasgos por idioma y variante.
 3. Incorporar recursos lingüísticos originales revisados por hablantes competentes; no promocionar borradores a recursos aprobados.
 4. Desarrollar interpretación contextual, idiomatismos y pragmática con pruebas independientes y abstención calibrada.

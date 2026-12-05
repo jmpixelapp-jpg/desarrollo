@@ -344,3 +344,8 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Francés fr: 198.439 puntos, 1 completo, 27 advertencias, 0 omisiones; languageFit=consistent.
 - Derechos: revisión específica de obra, edición y transcripción CC0; idioma se contabiliza en los tags base ta/es/en/fr. es-MX, en-US y fr-FR no quedan acreditados como variantes del catálogo.
 - Cada obra tuvo su propio workspace efímero, borrado al final. No hay corpus combinado persistente; no cambia G-DATA-30=0/30, G-EXTRACT-30=0/30 ni el bloqueo de COMPRENSIÓN-30.
+
+## DATA-184 — adquisición privada checa
+- Ficha: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.
+- Fuente: *Babička*, idioma base `cs`; revisión fijada y derechos separados obra/edición/transcripción.
+- Implementación añadida a catálogo, pruebas y workflow DATA-163. Estado pendiente de CI; no sumar cobertura todavía.

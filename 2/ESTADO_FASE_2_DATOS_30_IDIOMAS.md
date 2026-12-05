@@ -1,3 +1,11 @@
+## DATA-189 — líneas candidatas recalculadas y revisión editorial pendiente (5 de diciembre de 2026)
+
+Se efectuó una lectura puntual de los cinco archivos Markdown del commit upstream fijado, aplicando el mismo criterio de escrituras Unicode de DATA-189 y conservando solo coordenadas/metadatos. Tomóchic: Arabic 7 puntos, 5 líneas; Hebrew 3 puntos, 2 líneas; Thai 1 punto, 1 línea. I Canti: Greek 71 puntos, 2 líneas; Cyrillic 2 puntos, 2 líneas. Los otros tres documentos no presentaron escrituras inesperadas dentro del conjunto de scripts conocido.
+
+Las líneas exactas y los Git blob SHA-1 constan en la cola DATA-186. Son posiciones en Markdown bruto, base 1, no páginas impresas. La adquisición íntegra de cinco fuentes ya había pasado anteriormente en DATA-185; esta comprobación es un escaneo de diagnóstico de los archivos fijados, no una nueva ejecución del workflow de adquisición.
+
+**Pendiente:** comparar los candidatos contra los facsímiles de la quinta edición de 1911 y la edición Hoepli de 1920; registrar página/folio y decisión editorial. El original permanece intacto y los gates no cambian.
+
 ## DATA-189 — localización de señales Unicode para revisión de fuentes (5 de diciembre de 2026)
 
 Se añadió localización privada de escrituras inesperadas a la adquisición DATA-185. El proceso inspecciona el Markdown upstream bruto y conserva en el manifiesto privado solo conteos y números de línea de base 1. No retiene las superficies Unicode, fragmentos, offsets ni texto. El máximo guardado es 256 líneas por escritura, con truncamiento explícito. El informe público DATA-187 continúa limitándose a campos agregados sin filas por fuente.

@@ -869,6 +869,7 @@ export type {
   LanguageDocumentRuntimeBlockSemanticContextProfile,
   LanguageDocumentRuntimeBlockSemanticRelationProfile,
   LanguageDocumentRuntimeBlockPragmaticsProfile,
+  LanguageDocumentRuntimeBlockInterpretationProfile,
   LanguageDocumentRuntimeBlockLanguageDeclaration,
   LanguageDocumentRuntimeCapabilities,
   LanguageDocumentRuntimeComplete,
@@ -1287,3 +1288,22 @@ export type {
   LanguageIndependentValidationFailure,
   LanguageIndependentValidationResult
 } from "./language-independent-validation.js";
+
+
+export {
+  reconcileLanguageInterpretationEvidence,
+  LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION,
+  LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION
+} from "./language-interpretation-reconciliation.js";
+export type {
+  LanguageInterpretationReconciliationInput,
+  LanguageInterpretationFindingCode,
+  LanguageInterpretationFinding,
+  LanguageInterpretationEvidenceReference,
+  LanguageInterpretationSenseDecision,
+  LanguageInterpretationSemanticRoleDecision,
+  LanguageInterpretationPragmaticDecision,
+  LanguageInterpretationReconciliationSuccess,
+  LanguageInterpretationReconciliationFailure,
+  LanguageInterpretationReconciliationResult
+} from "./language-interpretation-reconciliation.js";

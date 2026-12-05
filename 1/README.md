@@ -3,8 +3,8 @@
 - Runtime documental: 0.6.37. Reconciliación lingüística: 0.4.0.
 - El runtime suministra al reconciliador el bloque original y su offset UTF-16 cuando cabe en los límites de contexto.
 - La conciliación comprueba que cada evidencia positiva/contradictoria de significado contextual y pragmática corresponda al texto exacto citado tras Unicode Full Case Folding, y rechaza pistas adulteradas o ventanas desalineadas.
-- Regresiones focalizadas de Área 1: 307/307 PASS, 9/9 controles PASS; type-check/build y matriz Node.js 26 Windows/Ubuntu/macOS PASS en run 47503713213.
-- La suite extensa del Área 1 detectó un único test documental desactualizado (2289/2290); se restauró el encabezado operativo requerido en ESTADO_Y_PROGRESO.md. La regresión focalizada de RUNTIME-30 terminó SUCCESS (run 47503994009); la suite integral todavía debe confirmar la corrección documental.
+- Regresión focalizada RUNTIME-30 más consistencia documental: **310/310 PASS**, 0 fallos; controles de política **9/9 PASS**; build/type-check PASS en [run 47504128797](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504128797). Matriz Node.js 26 Windows/Ubuntu/macOS: **3/3 SUCCESS** en run 47503713196.
+- La suite extensa de Área 1 registró 2.289/2.290 en run 47503713196; el único fallo fue la expectativa del encabezado operativo de ESTADO_Y_PROGRESO.md. El encabezado se restauró y la prueba documental específica pasó en la ejecución focalizada 47504128797. No se atribuye un nuevo total a la suite extensa completa hasta repetirla.
 - No aumenta aceptación gold: 0/30 idiomas y 0/97 variantes.
 
 ---

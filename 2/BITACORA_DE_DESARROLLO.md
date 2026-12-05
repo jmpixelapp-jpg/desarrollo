@@ -3687,3 +3687,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - DATA-176 run #47452206383 success: edición sueca CC0 en staging privado con auditoría y limpieza.
 - La garantía de derechos de DATA-163 es declarativa por recurso, no autenticación criptográfica ni dictamen legal independiente; queda pendiente auditoría de las fuentes y sus ediciones. Ninguno de estos lotes se cuenta como gold de comprensión hasta mapear/validar anotaciones.
 - Integración con Área 3: el evaluador LitBank lee los archivos desde Área 2, evitando duplicación y haciendo explícita la propiedad de datos.
+
+
+### 2026-12-05 — importación de StorySparkQA para QA narrativa contextual
+
+- Se importó un archivo de StorySparkQA con 19 QA de *The Tale of Peter Rabbit*, 9 secciones y triples de conocimiento externo. Fuente fijada al commit `ad161e9cd2ecc1a926adc144ce39a5416996aea9`; licencia MIT, copyright 2024 Jiaju Chen.
+- La obra original de Beatrix Potter (1866–1943), publicada en 1902, se revisó para Brasil bajo art. 41 de Lei 9.610/1998: plazo terminado el 31-12-2013; dominio público desde 01-01-2014. Project Gutenberg #14304 la identifica como texto de Beatrix Potter y la marca PD en EE. UU.
+- El auditor #47454435655 success verificó el aviso MIT, los bytes/hashes y la estructura del CSV. 18 conceptos aparecen literalmente; uno usa forma canónica que no coincide literalmente, se conserva y se marca como límite de alineación.
+- Se añadió integración con Área 3 para cargar historia completa por concatenación de 9 secciones y 19 QA con conocimiento externo.
+- No se entrenó ni se evaluaron predicciones. La muestra es benchmark candidato, no gold interno adjudicado.

@@ -24,6 +24,7 @@ concurrency:
 
 jobs:
   pinned-parquet-footer:
+    if: false # OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03: no external corpus acquisition, storage, inspection, processing or evaluation.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

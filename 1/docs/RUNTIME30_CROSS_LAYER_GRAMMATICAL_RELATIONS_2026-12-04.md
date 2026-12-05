@@ -98,3 +98,7 @@ Cuando el span de un conector no pertenece a ningún span de cláusula y queda c
 - La nueva regresión `coordinating connector in the gap is aligned to both adjacent clause spans` pasó como test **764**.
 - No se adquirió ni entrenó con corpus externo; los pasos externos se mantuvieron omitidos por `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
 - **Límite:** los resultados son validación técnica automatizada con recursos propios/sintéticos; no son evaluación gold ni certificación por hablantes competentes para 30 idiomas/97 variantes.
+
+## Actualización 2026-12-05: FEATS íntegros en cada extremo
+
+El motor morfosintáctico 1.6.0 / 0.7.0 añade `morphologyAnalyses` al dependiente y a la cabeza. Conserva todas las lecturas UPOS y todos los rasgos FEATS del resultado morfológico revisado, incluidos rasgos nominales y verbales/específicos de la variante. No amplía las reglas de concordancia; los cruces siguen limitados a las comparaciones conservadoras documentadas. La reconciliación documental verifica que este mapa completo coincida con la salida morfológica fuente y marca la relación en conflicto ante cualquier pérdida o alteración.

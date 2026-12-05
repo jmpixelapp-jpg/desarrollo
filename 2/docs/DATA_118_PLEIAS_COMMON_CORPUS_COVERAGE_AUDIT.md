@@ -1,9 +1,9 @@
-# DATA-118 — auditoría de recibos privados de PleIAs Common Corpus
+# DATA-118 — auditoría de recibos privados de PleIAs Common Corpus (histórico del adaptador general)
 
-> **HISTÓRICO / SUPLANTADO — NO EJECUTAR:** esta ficha describe preparación, auditoría o evaluación de corpus externos bajo instrucciones anteriores. La política vigente permite solo consulta lícita como referencia para desarrollo independiente; no autoriza descargar, copiar, importar, auditar contenido, entrenar, redistribuir ni integrar material de terceros. No reutilizar datos o perfiles descritos aquí. Consultar [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md).
+> **HISTÓRICO PARCIAL / NO USAR EL CLI ANTIGUO:** los parsers y recibos descritos aquí pertenecen a una ruta general antigua que sigue bloqueada. La autorización vigente para materiales externos se rige por DATA-159. La adquisición real de PleIAs se realiza únicamente mediante el adaptador específico DATA-183; no ejecutar `prepare:external-training-corpus` ni reactivar los pipelines heredados. Consultar [DATA-183](DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md), [DATA-159](DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md) y [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
 
 **Área:** 2 — adquisición y preparación.  
-**Estado:** implementación y suites de CI aprobadas en PR #125; el recibo Common Corpus real sigue pendiente de adquisición local.  
+**Estado histórico:** el auditor de recibos fue probado con fixtures; su antiguo importador general está bloqueado. DATA-183 incorpora un adaptador de fuente específico y su propia ruta de adquisición/validación; los recibos antiguos no demuestran una descarga real.  
 **Uso:** exclusivamente entrenamiento auxiliar privado. No es DATA-30 ni entrada de producto.
 
 ## Problema

@@ -1,3 +1,7 @@
+> **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente y de forma continua. Ninguna espera el cierre o gate de otra para iniciar/continuar tareas independientes. RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena la integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan la aceptación de su propia área y la integración que realmente dependa de una entrada faltante. Las órdenes históricas de espera o bloqueo quedan sustituidas como instrucciones operativas. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md).
+
+---
+
 # Arquitectura operativa y reparto definitivo de las tres carpetas
 
 **Fecha:** 1 de diciembre de 2026  
@@ -185,13 +189,13 @@ La generación de imágenes y mapas debe desarrollarse de forma propia conforme 
 4. Implementar una unidad funcional, conectarla al pipeline y probarla.
 5. Actualizar el contador solo con evidencia.
 6. Registrar commit, pruebas, resultados, limitaciones y siguiente tarea.
-7. No pasar de fase si la puerta anterior sigue abierta, salvo preparación no distractora.
+7. No detener ni posponer el desarrollo independiente de ninguna carpeta por una puerta pendiente. Las puertas gobiernan exclusivamente aceptación y las integraciones que dependan de esa salida.
 
 
 ## 9. Ampliación de RUNTIME-30 — cinco frentes lingüísticos (directiva 2026-12-04)
 
 La prioridad RUNTIME-30 incluye ahora, de forma explícita, el desarrollo práctico de: comprensión morfológica y sintáctica completa; interpretación contextual de significados; relaciones gramaticales y semánticas; tratamiento de ambigüedad, expresiones idiomáticas, pragmática y matices culturales; y validación lingüística independiente por hablantes competentes.
 
-Esta ampliación se refiere a capacidades de análisis lingüístico que el runtime debe exponer con evidencia, incertidumbre, abstención y localizadores de texto. No cambia el orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ni mueve a Carpeta 1 la comprensión narrativa profunda de personajes, eventos, causalidad, perspectivas, cronologías, tramas o continuidad, que continúa asignada a Carpeta 3. El runtime entrega estructuras lingüísticas locales; no emite conclusiones narrativas ni reescribe manuscritos.
+Esta ampliación se refiere a capacidades de análisis lingüístico que el runtime debe exponer con evidencia, incertidumbre, abstención y localizadores de texto. No cambia la separación de responsabilidades. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 solo ordena la integración y aceptación dependiente, no el inicio del trabajo. Tampoco mueve a Carpeta 1 la comprensión narrativa profunda de personajes, eventos, causalidad, perspectivas, cronologías, tramas o continuidad, que continúa asignada a Carpeta 3. El runtime entrega estructuras lingüísticas locales; no emite conclusiones narrativas ni reescribe manuscritos.
 
 El estado, las brechas, el esquema de validación y los criterios de aceptación de cada frente quedan definidos en [RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md](1/docs/RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md). La ampliación no equivale a implementación completa: los borradores y kits existentes permanecen como candidatos, y la aceptación gold debe seguir registrándose separadamente por idioma y variante.

@@ -1,3 +1,9 @@
+## DATA-186 — señal tailandesa aislada añadida a revisión de escritura (5 de diciembre de 2026)
+
+La nueva repetición de DATA-185 #47477483147 encontró un punto de código tailandés en el recurso español Tomóchic. La observación agregada distingue árabe (7), hebreo (3) y tailandés (1) puntos de código; los chunks inesperados son árabe 2, hebreo 2 y tailandés 1. La cola privada/de desarrollo incorpora el hallazgo y mantiene revisión pendiente. No se elimina ni translitera el carácter, no se atribuye a OCR sin cotejo con el facsímil y no se cambia el texto original.
+
+Próximo paso: localizar la aparición del punto tailandés en el Markdown fijado y verificar el glifo en la edición impresa de 1911. Ficha: [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md).
+
 ## DATA-188 — robustez de transferencia HTTP para la adquisición licenciada (5 de diciembre de 2026)
 
 Se cambió el adaptador DATA-185 para no cargar una respuesta HTTP completa con `arrayBuffer()` antes de revisar el tamaño. La nueva lectura incremental valida el presupuesto declarado, cuenta los bytes reales recibidos y cancela el cuerpo cuando excede el límite. Se conservan los umbrales vigentes para manifiestos, licencias y transcripciones.

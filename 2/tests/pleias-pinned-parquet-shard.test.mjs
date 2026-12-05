@@ -1,0 +1,162 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  createRangeBackedAsyncBuffer,
+  inspectPinnedPleiasParquetShard,
+  PLEIAS_PINNED_SHARD
+} from "../scripts/inspect-pleias-pinned-parquet-shard.mjs";
+import { PLEIAS_DATASET_ID, PLEIAS_DATASET_REVISION } from "../scripts/acquire-pleias-common-corpus.mjs";
+
+function response(url, payload, status = 200, headers = {}) {
+  const body = payload instanceof Uint8Array ? payload : new TextEncoder().encode(
+    typeof payload === "string" ? payload : JSON.stringify(payload)
+  );
+  const result = new Response(body, { status, headers });
+  Object.defineProperty(result, "url", { value: url });
+  return result;
+}
+function fakeMetadata() {
+  return {
+    metadata: {
+      num_rows: 1200,
+      row_groups: [
+        { num_rows: 1200, total_byte_size: 500000000, columns: [
+          { meta_data: { path_in_schema: ["collection"], total_compressed_size: 1200, statistics: {} } },
+          { meta_data: { path_in_schema: ["license"], total_compressed_size: 900, statistics: {} } },
+          { meta_data: { path_in_schema: ["language"], total_compressed_size: 600, statistics: {} } },
+          { meta_data: { path_in_schema: ["text"], total_compressed_size: 490000000 } }
+        ] }
+      ]
+    },
+    schema: { children: [
+      ...["identifier", "collection", "open type", "license", "date", "title", "creator", "language", "word_count", "token_count", "text"]
+        .map(name => ({ element: { name } }))
+    ] }
+  };
+}
+
+test("DATA-183 reads exact HTTP byte ranges and enforces response integrity", async () => {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    return response(url, new Uint8Array([1,2,3,4]), 206, {
+      "content-range": "bytes 10-13/1000"
+    });
+  };
+  const file = createRangeBackedAsyncBuffer({
+    url: "https://huggingface.co/datasets/PleIAs/common_corpus/resolve/revision/path.parquet",
+    byteLength: 1000, fetchImpl
+  });
+  const data = new Uint8Array(await file.slice(10,14));
+  assert.deepEqual([...data], [1,2,3,4]);
+  assert.equal(file.requestCount, 1);
+  assert.equal(file.transferredBytes, 4);
+  assert.equal(calls[0].options.headers.range, "bytes=10-13");
+});
+
+test("DATA-183 rejects a server that ignores Range and attempts a full download", async () => {
+  const fetchImpl = async url => response(url, new Uint8Array(100), 200);
+  const file = createRangeBackedAsyncBuffer({
+    url: "https://huggingface.co/file.parquet", byteLength: 1000, fetchImpl
+  });
+  await assert.rejects(file.slice(0, 10), /no respetó Range/u);
+});
+
+test("DATA-183 rejects mismatched Content-Range, non-HTTPS redirect and excess budgets", async () => {
+  const wrongRange = createRangeBackedAsyncBuffer({
+    url: "https://huggingface.co/file.parquet", byteLength: 100,
+    fetchImpl: async url => response(url, new Uint8Array([1,2]), 206, {
+      "content-range": "bytes 1-2/100"
+    })
+  });
+  await assert.rejects(wrongRange.slice(0,2), /Content-Range no coincide/u);
+
+  const badHost = createRangeBackedAsyncBuffer({
+    url: "https://huggingface.co/file.parquet", byteLength: 100,
+    fetchImpl: async url => {
+      const result = response(url, new Uint8Array([1,2]), 206, { "content-range": "bytes 0-1/100" });
+      Object.defineProperty(result, "url", { value: "https://example.invalid/file.parquet" });
+      return result;
+    }
+  });
+  await assert.rejects(badHost.slice(0,2), /host no permitido/u);
+
+  const budget = createRangeBackedAsyncBuffer({
+    url: "https://huggingface.co/file.parquet", byteLength: 100,
+    maxTotalBytes: 2,
+    fetchImpl: async url => response(url, new Uint8Array([1,2]), 206, {
+      "content-range": "bytes 0-1/100"
+    })
+  });
+  await budget.slice(0,2);
+  await assert.rejects(budget.slice(2,4), /presupuesto total/u);
+});
+
+test("DATA-183 resolves the exact pinned shard and reports only schema/row-group metadata", async () => {
+  const calls = [];
+  const treeUrl = "https://huggingface.co/api/datasets/PleIAs/common_corpus/tree/" +
+    PLEIAS_DATASET_REVISION + "/common_corpus_8?recursive=false&expand=true";
+  const hubUrl = "https://huggingface.co/api/datasets/PleIAs/common_corpus";
+  const fetchImpl = async (input, options = {}) => {
+    const url = String(input); calls.push({ url, options });
+    if (url === hubUrl) {
+      return response(url, { id: PLEIAS_DATASET_ID, sha: PLEIAS_DATASET_REVISION });
+    }
+    if (url === treeUrl) {
+      return response(url, [{
+        type: "file",
+        path: PLEIAS_PINNED_SHARD.path,
+        size: PLEIAS_PINNED_SHARD.sizeBytes,
+        lfs: { oid: PLEIAS_PINNED_SHARD.lfsOid }
+      }]);
+    }
+    if (url === "https://huggingface.co/datasets/PleIAs/common_corpus/resolve/" +
+        PLEIAS_DATASET_REVISION + "/" + PLEIAS_PINNED_SHARD.path) {
+      const range = options.headers.range.match(/^bytes=(\d+)-(\d+)$/u);
+      const start = Number(range[1]), end = Number(range[2]);
+      const bytes = new Uint8Array(end - start + 1);
+      return response(url, bytes, 206, {
+        "content-range": "bytes " + start + "-" + end + "/" + PLEIAS_PINNED_SHARD.sizeBytes
+      });
+    }
+    return response(url, { error: "unexpected URL" }, 404);
+  };
+  const report = await inspectPinnedPleiasParquetShard({
+    fetchImpl, metadataReader: async file => {
+      await file.slice(100,120);
+      return fakeMetadata();
+    }
+  });
+  assert.equal(report.sourceFile.path, PLEIAS_PINNED_SHARD.path);
+  assert.equal(report.sourceFile.lfsOid, PLEIAS_PINNED_SHARD.lfsOid);
+  assert.equal(report.parquet.rowCount, 1200);
+  assert.equal(report.parquet.rowGroupCount, 1);
+  assert.equal(report.parquet.requiredColumnsPresent.collection, true);
+  assert.equal(report.parquet.requiredColumnsPresent.license, true);
+  assert.equal(report.rangeRead.bytesTransferred, 20);
+  assert.equal(report.fullShardDownloaded, false);
+  assert.equal(report.sourceDocumentsRead, false);
+  assert.equal(report.sourceTextIncluded, false);
+  assert.equal(JSON.stringify(report).includes("full text"), false);
+});
+
+test("DATA-183 refuses a stale LFS OID before any Parquet range is fetched", async () => {
+  const hubUrl = "https://huggingface.co/api/datasets/PleIAs/common_corpus";
+  const treeUrl = "https://huggingface.co/api/datasets/PleIAs/common_corpus/tree/" +
+    PLEIAS_DATASET_REVISION + "/common_corpus_8?recursive=false&expand=true";
+  let rangeCalls = 0;
+  const fetchImpl = async url => {
+    const target = String(url);
+    if (target === hubUrl) return response(target, { id: PLEIAS_DATASET_ID, sha: PLEIAS_DATASET_REVISION });
+    if (target === treeUrl) return response(target, [{
+      type: "file", path: PLEIAS_PINNED_SHARD.path, size: PLEIAS_PINNED_SHARD.sizeBytes,
+      lfs: { oid: "f".repeat(64) }
+    }]);
+    if (target.includes("/resolve/")) rangeCalls += 1;
+    return response(target, { error: "unexpected URL" }, 404);
+  };
+  await assert.rejects(inspectPinnedPleiasParquetShard({
+    fetchImpl, metadataReader: async () => fakeMetadata()
+  }), /tamaño o LFS OID.*no coincide/u);
+  assert.equal(rangeCalls, 0);
+});

@@ -26,7 +26,7 @@ permissions:
 
 concurrency:
   group: runtime30-approved-literature-training-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   train-real-text-runtime-30:

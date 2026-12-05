@@ -116,6 +116,7 @@ test("adds earlier same-document knowledge and memory as candidate context for c
  assert.equal(decision.precedingKnowledgeContext[5].contextStatus,"earlier-ordered-observation");
  assert.equal(decision.precedingKnowledgeContext[5].scopedCharacterId,"chapter-1@1::ana");
  assert.equal(decision.precedingKnowledgeContext[5].sourceRelation,"contradicted");
+ assert.equal(decision.precedingKnowledgeContext[5].itemStateAtDecision,"review-required");
  assert.equal(decision.precedingKnowledgeContext[5].sourceEventId,"e-disclosure");
  assert.deepEqual(decision.precedingKnowledgeContext[5].sourceChain,["source-luis","e-disclosure"]);
  assert.equal(decision.precedingKnowledgeContext[3].contextStatus,"review-required");

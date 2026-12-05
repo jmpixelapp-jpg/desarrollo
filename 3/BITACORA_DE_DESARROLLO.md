@@ -1,3 +1,13 @@
+## 2026-12-05 — COMPRENSIÓN-30: indexar evidencia de checkpoints epistemológicos
+
+- Se detectó un recorrido repetido en `narrative-event-epistemic-bridge.ts`: cuando falta un ID de entrada, el bridge buscaba la evidencia de cada extremo recorriendo todas las entradas. Con muchos checkpoints el fallback podía crecer como O(H × C).
+- Se incorporó `entryIdsByEvidence`, índice por clave exacta de evidencia que conserva conjuntos de IDs y permite consultar ambos extremos sin escanear el historial completo.
+- Se conserva la conducta semántica: evidencia encontrada con ID distinto sigue siendo error de procedencia; evidencia sin coincidencia no produce comparación ni se interpreta como ausencia de conocimiento.
+- Regresión sintética: 1.500 entradas y 1.500 checkpoints no enlazados. Verifica recuentos, abstención y entradas no emparejadas.
+- Documento: `docs/INDICE_EVIDENCIA_CHECKPOINTS_EPISTEMICOS.md`.
+- Commits: `a34b8956` implementación; `e6790d71` prueba; `1dee7b01` contrato; `b667fcb9` índice operativo.
+- CI pendiente. Los datos de la regresión son sintéticos, no gold ni validación humana.
+
 ## 2026-12-04 — COMPRENSIÓN-30: validar procedencia de eventos y diálogo antes de fusionar
 
 - `src/narrative-pronoun-context-fusion.ts` valida ahora las listas de IDs de eventos, candidatos co-localizados e intervenciones de diálogo: exige IDs canónicos y sin duplicados.

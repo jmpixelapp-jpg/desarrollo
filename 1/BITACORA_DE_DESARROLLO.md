@@ -2582,3 +2582,21 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Run #47452468650 descargó/auditó 29.574 registros de texto de Tatoeba para los 30 códigos de idioma solicitados, pero terminó `blocked-before-training`; el JSON de resultado indica `trainingExecuted=false`. El staging privado se eliminó.
 - Se identificó una inconsistencia de configuración: el generador del manifiesto auditaba Common Voice incluso cuando la fuente seguía deshabilitada. Se cambió para auditar/incluir Common Voice únicamente si su registro tiene permiso específico y lista de licencias permitidas; Tatoeba queda como fuente única del manifiesto.
 - Se añadieron pruebas para el manifiesto Tatoeba-only y campos agregados de diagnóstico seguro en el resumen del workflow. Confirmación de entrenamiento real pendiente del run #47453785928 y el siguiente run #47453913895.
+
+## 2026-12-05 — RUNTIME-30: reconciliación morfológica y relaciones gramaticales
+
+- **Commit implementado:** \`f2cdaf7ee1e5afbe2e72b51929f4550b900cc64a\` — \`feat(runtime-30): reconcile morphology with grammatical dependencies\`.
+- Se añadió \`src/language-morphosyntax-relations.ts\`, que compara las categorías UPOS de formas morfológicas aprobadas contra tokens y dependencias de una anotación sintáctica exacta, usando el mismo texto y offsets UTF-16 absolutos.
+- El resultado distingue \`consistent\`, \`ambiguous\`, \`conflict\` y \`unverified\`; conserva todas las lecturas homógrafas y todas las alternativas sintácticas. No corrige anotaciones ni inventa relaciones cuando falta morfología.
+- Integración en \`processLanguageDocument\` mediante \`grammaticalRelationProfiles\`; API pública actualizada. Schema del runtime: 1.3.0; engine: 0.6.21.
+- Siete pruebas nuevas de la reconciliación directa: **7/7 PASS** (suite completa, tests 748–754), cubriendo coincidencia UPOS, conflicto, ambigüedad morfológica, ausencia de recurso, ambigüedad sintáctica, oración sin anotación y rechazo de spans/dependencias inválidos.
+- [CI Área 1 #47458743871](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47458743871): **SUCCESS**. TypeScript/build y regresiones en Node.js 26 para Ubuntu, macOS y Windows: PASS; suite completa de Área 1: **2.129/2.129 PASS**, 0 fallos; benchmark, auditoría de paquetes de 30 idiomas y verificación de muestras originales: PASS.
+- [Regresiones sintéticas y guardas de licencia #47458743855](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47458743855): **SUCCESS**; comprobaciones de política y regresiones RUNTIME-30 aprobadas.
+- Los pasos de adquisición/entrenamiento externo de #47458743871 quedaron omitidos; esta entrega no cuenta como adquisición de corpus ni como perfiles entrenados.
+- La aceptación lingüística independiente sigue sin certificarse: las pruebas técnicas no sustituyen revisión por hablantes competentes ni gold por idioma/variante.
+
+### Siguiente verificación práctica
+
+- Se añadió una prueba end-to-end que carga dos paquetes sintéticos a través de los cargadores verificados y llama a \`processLanguageDocument\` con ambos recursos. La prueba y su inclusión en \`verify:runtime-30\` quedan sujetas a CI del commit posterior.
+- Después de validar ese recorrido, extender recursos revisados por idioma y variante, y avanzar a concordancia, relaciones entre cláusulas y desambiguación contextual sin elevar borradores pendientes a recursos aprobados.
+

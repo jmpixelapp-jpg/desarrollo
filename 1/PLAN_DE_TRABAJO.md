@@ -1812,3 +1812,17 @@ No se ejecutaron typecheck/build/CI: esta entrega añade datos y documentación,
 - [x] Añadir resumen seguro de diagnóstico del manifiesto/lector.
 - [ ] Validar con run #47453785928/#47453913895 que el manifiesto Tatoeba-only queda listo y el entrenamiento n-grama se ejecuta.
 - [ ] Auditar distribución, registros rechazados, licencias y perfiles agregados; no declarar entrenamiento 30/30 hasta confirmar los 30 perfiles.
+
+## RUNTIME-30 — entrega de relaciones gramaticales verificables (2026-12-05)
+
+- [x] Crear reconciliador de morfología y sintaxis con alineación por offsets UTF-16 absolutos.
+- [x] Conservar homografías y parses sintácticos alternativos sin elegirlos arbitrariamente.
+- [x] Exponer coincidencia, ambigüedad, conflicto y falta de evidencia en el resultado documental.
+- [x] Añadir siete pruebas específicas y obtener 7/7 PASS en la suite completa.
+- [x] Validar build/typecheck y suite completa Área 1: 2.129/2.129 PASS; matriz Node.js 26 Linux/Windows/macOS: success.
+- [x] Validar auditorías de paquetes propios y muestras originales 30 idiomas en el mismo workflow.
+- [ ] Confirmar CI del test end-to-end que carga conjuntamente paquetes morfológico y sintáctico verificados en \`processLanguageDocument\`.
+- [ ] Ampliar concordancia, casos/rasgos y relaciones entre cláusulas solo sobre paquetes con evidencia lingüística aprobada.
+- [ ] Desarrollar desambiguación semántica contextual, idiomatismos y pragmática como capas distintas; no derivarlas solo de UPOS/dependencias.
+- [ ] Cerrar validación independiente por hablantes competentes y gold para cada idioma/variante.
+

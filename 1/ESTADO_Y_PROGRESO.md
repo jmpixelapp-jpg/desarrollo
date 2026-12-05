@@ -2668,3 +2668,16 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - Se añadió diagnóstico agregado seguro al resumen del workflow para exponer estado de preparación, auditoría, manifiesto y lector sin imprimir sentencias.
 - Run #47453785928 está en fase de type-check/regresiones; el paso de adquisición/entrenamiento aún no ha comenzado. Run posterior #47453913895 quedó en cola tras la corrección de YAML del resumen.
 - No contar 29.574 registros como perfiles entrenados ni como comprensión semántica; confirmar el nuevo paso de entrenamiento antes de declarar éxito.
+
+## 2026-12-05 — avance comprobado de RUNTIME-30: cruce morfosintáctico
+
+**Implementación:** commit \`f2cdaf7ee1e5afbe2e72b51929f4550b900cc64a\`.
+
+- La API documental ahora puede exponer \`grammaticalRelationProfiles\`, enlazando evidencia morfológica y dependencias sintácticas por offsets UTF-16 exactos.
+- La reconciliación compara UPOS; conserva ambigüedades, señala conflictos y se abstiene cuando no existe evidencia aprobada. No equivale a análisis semántico ni a comprensión narrativa.
+- CI #47458743871: **success**; Node.js 26 en Linux/macOS/Windows, build/typecheck, suite completa **2.129/2.129**, benchmark, auditoría de paquetes propios y muestras originales.
+- CI #47458743855: **success**; regresiones sintéticas y guardas de política.
+- Las siete nuevas pruebas específicas pasaron dentro de la suite completa (tests 748–754).
+- **Límite vigente:** la aceptación lingüística humana independiente no queda certificada por estos resultados. La prueba end-to-end con dos paquetes verificados se ha añadido y espera validación CI del siguiente commit.
+- **Próximo trabajo:** ejecutar ese recorrido E2E, y después ampliar concordancia/cláusulas y desambiguación contextual con evidencia revisada por idioma y variante.
+

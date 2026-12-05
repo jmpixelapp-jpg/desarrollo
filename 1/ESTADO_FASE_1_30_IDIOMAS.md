@@ -1518,4 +1518,13 @@ Este corte separa la ejecución técnica del runtime de la aceptación lingüís
 
 **Interpretación:** la compilación, las suites técnicas y la integración entre áreas están verificadas. La aceptación lingüística gold sigue en **0/30 idiomas y 0/97 variantes**; estos PASS no equivalen a certificación de hablantes nativos, cobertura completa de variantes ni comprensión narrativa aprobada.
 
-NaN
+## Validación posterior — 2026-12-05: integración gramatical RUNTIME-30
+
+- Commit \`f2cdaf7ee1e5afbe2e72b51929f4550b900cc64a\` añade el cruce de UPOS morfológico con dependencias sintácticas exactas y la salida \`grammaticalRelationProfiles\`.
+- Resultado CI #47458743871: Node.js 26 en Ubuntu, Windows y macOS **3/3 success**; build/typecheck PASS; suite completa Área 1 **2.129/2.129 PASS**; benchmark, auditoría de paquetes de los 30 idiomas y verificación de muestras originales PASS.
+- Las siete regresiones nuevas de la capa morfosintáctica aparecen aprobadas en la suite (tests 748–754).
+- El resultado sigue limitado a anotaciones y recursos aprobados exactos. No es detección automática de idioma, parser general, validación gold humana ni aceptación 30/30.
+- El recorrido E2E con paquetes morfológico y sintáctico verificados fue añadido como prueba específica; su CI está pendiente de esta actualización.
+
+**Estado de aceptación lingüística:** no elevar de 0/30 bases y 0/97 variantes hasta tener revisión independiente y conjuntos gold aceptados. Los borradores originales y las pruebas sintéticas no sustituyen esa revisión.
+

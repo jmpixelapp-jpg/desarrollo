@@ -2606,3 +2606,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - La ruta `dialogueKnowledgeTransferContext` también utiliza ahora la clave compuesta que incluye proyecto; se corrigió una llamada residual con la firma antigua.
 - Se amplió la prueba de transferencia explícita con señuelos de otro proyecto y otra revisión, que no deben generar enlaces de conocimiento para la decisión del proyecto/revisión actual.
 - Commits: `babacce8` (corrección), `60f77f6` (regresión), `a9b3c8e` (registro previo). Suite/type-check pendientes.
+
+
+### COMPRENSIÓN-30 — preservación de anotaciones causales paralelas
+
+- La síntesis ya no reduce a una sola anotación cada par de acontecimientos causa/efecto. Conserva todos los `causalLinkIds` y sus evidencias en `causalEvidences`.
+- El estado agregado es conservador: solo es `annotated-supported` si todos los enlaces están respaldados; cualquier enlace ambiguo impide presentar el conjunto como causalidad respaldada.
+- Regresión sintética con dos enlaces para el mismo par (uno respaldado y otro ambiguo); exige conservar ambos y mantener `annotated-ambiguous`.
+- Commits: `7d4da5a` (índice múltiple), `f8a5d75` (delimitador compuesto) y `46647d0` (regresión). Build/type-check/suite pendientes; no se afirma que la prueba haya pasado.

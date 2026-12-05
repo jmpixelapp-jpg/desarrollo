@@ -645,3 +645,8 @@ DATA-186 separó en el informe DATA-185 la compatibilidad de escritura y la dire
 ## DATA-186 — cola manual y límites
 
 La cola `data/development-corpus/source-fit-review-queue.json` mantiene dos fuentes (`es`, `it`) pendientes de cotejo con su edición original. Es una cola de calidad, no una aprobación lingüística: no contiene texto ni excerpts, no modifica manuscritos y no abre gates. Las decisiones deben basarse en el scan/edición y conservar hash y diff privados.
+
+## DATA-190 — automatización de la cola de cotejo
+
+Se ha añadido una exportación local repetible de las candidaturas de escritura inesperada de DATA-185/189. El comando npm --prefix 2 run audit:authorized-development-corpus:review -- --workspace ./.private-development-corpus reaudita los textos ya adquiridos y crea .source-fit-review-queue.json dentro del workspace privado. El contenido es metadato de fuente/coordenadas, sin texto ni glifos; el archivo queda ignorado por Git, se escribe atómicamente y con permisos 0600. DATA-190 no resuelve las incidencias ni modifica los gates. La cobertura demostrada sigue en 5/30 idiomas base y 5/97 tags base; no se ha demostrado adquisición para los otros 25 idiomas ni las 92 variantes restantes. La validación CI de este cambio está pendiente. Ficha: [DATA-190](docs/DATA_190_PRIVATE_SOURCE_FIT_REVIEW_EXPORT.md).
+

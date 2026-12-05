@@ -15,6 +15,7 @@ import { foldUnicodeCase } from "./unicode-case-fold.js";
 import type { LanguageSyntaxSentenceResult, LanguageSyntaxCandidate } from "./language-syntax.js";
 import type { LanguageMorphologyResult } from "./language-morphology.js";
 
+export const LANGUAGE_SEMANTIC_RELATIONS_ENTRY_SCHEMA_VERSION = "1.0.0" as const;
 export const LANGUAGE_SEMANTIC_RELATIONS_SCHEMA_VERSION = "1.1.0" as const;
 export const LANGUAGE_SEMANTIC_RELATIONS_ENGINE_VERSION = "0.2.0" as const;
 export const MAX_LANGUAGE_SEMANTIC_RELATIONS_ENTRIES = 100_000;
@@ -348,7 +349,7 @@ function validateRow(
   if (!isRecord(raw) || !onlyKeys(raw, [
     "schemaVersion", "entryId", "variantTag", "predicateLemma",
     "frameId", "frameLabel", "mappings"
-  ]) || raw.schemaVersion !== LANGUAGE_SEMANTIC_RELATIONS_SCHEMA_VERSION ||
+  ]) || raw.schemaVersion !== LANGUAGE_SEMANTIC_RELATIONS_ENTRY_SCHEMA_VERSION ||
       !validLabel(raw.entryId, 256) || raw.variantTag !== exactTag ||
       !validLabel(raw.predicateLemma, 256) || !validLabel(raw.frameId, 128) ||
       !validLabel(raw.frameLabel, 256) || !Array.isArray(raw.mappings) ||

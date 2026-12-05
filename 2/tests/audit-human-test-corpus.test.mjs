@@ -164,7 +164,7 @@ test("DATA-163 processes private PD/CC0 test fixtures and emits aggregate signal
   assert.equal(report.privacy.authorNamesIncluded, false);
   assert.equal(report.usage.data30Admission, false);
   assert.equal(report.usage.gData30Effect, "none");
-  assert.equal(report.usage.comprehension30, "BLOCKED");
+  assert.equal(report.usage.comprehension30, "VALIDATION_ONLY");
   const serialized = JSON.stringify(report);
   assert.equal(serialized.includes(EN_TEXT), false);
   assert.equal(serialized.includes(EN_CA_TEXT), false);

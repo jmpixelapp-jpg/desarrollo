@@ -8,7 +8,7 @@
 
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Prioridad DATA-30:** crear y acreditar escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite consultar fuentes externas lícitamente solo como referencia técnica; no autoriza adquirir, descargar, copiar, importar, almacenar, procesar ni reutilizar corpus externos, tampoco para fixtures, evaluación o entrenamiento. Los materiales externos históricos permanecen en cuarentena y no cuentan como cobertura de los 194 slots propios. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md). La documentación DATA-159 se conserva como historial y no concede permisos vigentes.
+**Prioridad DATA-30:** crear y acreditar escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. En paralelo, se autoriza usar materiales externos licenciados para desarrollo y, cuando la fuente concreta lo permita, entrenamiento. DATA-185 adquiere cinco obras PD/PD/CC0 revisadas por capas; DATA-194 entrena con ellas un perfil estadístico privado de n-gramas Unicode hasheados. Estos materiales permanecen separados de los 194 slots propios, no acreditan autoría del proyecto ni variantes regionales y no habilitan runtime, producto, gold o redistribución. DATA-163 conserva su finalidad limitada test-only. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md).
 
 ## Punto de entrada
 
@@ -21,6 +21,9 @@
 - [DATA-180 — firma de autoría Ed25519 y registro de confianza](docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)
 - [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
+- [DATA-185 — adquisición externa autorizada para desarrollo](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md)
+- [DATA-194 — entrenamiento estadístico privado](docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md)
+- [DATA-195 — comparación diagnóstica de perfiles](docs/DATA_195_PRIVATE_PROFILE_COMPARISON_DIAGNOSTICS.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)
@@ -96,8 +99,8 @@ La prueba inicial #47051966096 terminó `failure` en la suite general de Área 2
 
 **Frentes que siguen abiertos:**
 - Minería CJK: CI confirmado sobre 415 documentos (zh 283, ja 66, th 66): 43 candidatos n-grama y 179 palabras completas ICU por canales separados, con holdout documental y sin inserción automática. Véase `reports/data109-cjk-whole-word-mining-ci.json`.
-- Common Voice v27: el catálogo de disponibilidad (27/30 idiomas base en la captura histórica) se conserva **solo como referencia de metadatos**. La política vigente no autoriza descargar paquetes, importar transcripciones, extraer audio ni procesar esos datos en pipelines. No ejecutar instrucciones de DATA-78/126/127. Para desarrollo, consultar las fichas como referencia lícita y crear ejemplos/datos propios desde cero.
-- Tatoeba CC0: 86.952 registros y cinco perfiles fueron cifras de una ejecución anterior. **Resultado histórico/no reutilizable:** no usar esos archivos, registros ni perfiles; no se consideran recursos propios, material de producto ni permiso para repetir descargas o entrenamiento.
+- Common Voice v27: el catálogo de disponibilidad (27/30 idiomas base en la captura histórica) se conserva como inventario de candidatos, no como permiso de uso. No ejecutar el importador heredado DATA-78/126/127: cada locale, paquete, transcripción, audio y uso exige revisión/licencia y adaptador específicos. La autorización DATA-185/DATA-194 cubre solo las cinco fuentes del allowlist actual; Common Voice no está en él.
+- Tatoeba CC0: 86.952 registros y cinco perfiles fueron cifras de una ejecución anterior. **Resultado histórico/no incorporado a DATA-185:** no reutilizar automáticamente esos archivos ni perfiles. Tatoeba no forma parte del allowlist DATA-185/DATA-194; cualquier reactivación requiere revisión actual de release, derechos, atribución, finalidad y migración de su adaptador heredado.
 - PR #97 (DATA-106) y PR #94 (intake externo) siguen siendo propuestas separadas; no contar sus datos como integrados en main hasta que se fusionen.
 
 ## DATA-106 — lote real en PR #97, todavía no integrado (3 de diciembre de 2026)
@@ -120,7 +123,7 @@ Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descri
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
-El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. Bajo la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`, los materiales externos solo se pueden consultar lícitamente como referencia técnica: no se pueden adquirir, incorporar, procesar, evaluar ni usar para entrenamiento. Los recursos externos históricos permanecen en cuarentena y separados del corpus original propio, del intake de autoría humana y de los conjuntos gold.
+El corpus DATA-30 incluye borradores originales asistidos por IA; no equivale a escritura humana certificada ni gold. Los materiales externos licenciados pueden utilizarse mediante las autorizaciones y allowlists vigentes, con procedencia y derechos por capa. DATA-185/DATA-194 habilitan cinco fuentes revisadas para desarrollo y entrenamiento estadístico privado; se mantienen separados del corpus original propio, del intake de autoría humana y de los conjuntos gold. Los recursos externos históricos no incluidos en el allowlist siguen en cuarentena.
 
 ## Historial de entregas y métricas anteriores
 
@@ -161,7 +164,7 @@ El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97
 
 ## Historial de pipelines externos — estado histórico y guardas actuales
 
-Los comandos DATA-78 y sus métricas se conservan únicamente como historial técnico. Su bloqueo refleja la política vinculante actual: no se autoriza adquirir, importar, copiar, almacenar, procesar, evaluar ni entrenar con corpus externos, independientemente de la licencia abierta declarada por un dataset. Las fuentes externas pueden consultarse lícitamente solo como referencia técnica; no reactivar scripts antiguos ni rutas de adquisición. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
+Los comandos DATA-78 y sus métricas se conservan únicamente como historial técnico. Sus entrypoints heredados siguen bloqueados hasta una migración fuente-específica con allowlist, manifiesto, derechos por capa y pruebas; ese hard-stop técnico no es una prohibición general de adquirir materiales externos. Para las fuentes actualmente autorizadas, seguir DATA-185/DATA-194. No reactivar scripts antiguos ni rutas genéricas sin revisión. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
 
 DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), SHA probado `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección, Área 2 1.037/1.037 pass e integración 2→3 16/16 pass.
 
@@ -262,11 +265,11 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`; aceptación humana/gold permanece en cero.
 - Los escritos asistidos por IA siguen clasificados como borradores originales, no como corpus humano certificado ni gold.
 - Los candidatos de segmentación CJK no se insertan automáticamente en producción; requieren revisión por variante y evidencia aprobada.
-- **Regla vigente (2026-12-05):** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`. La autorización de uso externo del 4 de diciembre quedó supersedida. No adquirir, importar, copiar, almacenar, procesar, evaluar ni entrenar con corpus externos. Mantener materiales de terceros en cuarentena y continuar con datos originales propios y fixtures sintéticos.
+- **Regla vigente (2026-12-05):** `OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04`, con la ampliación DATA-194 del 5 de diciembre. Las cinco fuentes PD/PD/CC0 del catálogo DATA-185 pueden usarse para desarrollo y entrenamiento estadístico privado bajo sus límites. Los importadores externos históricos permanecen bloqueados hasta su migración fuente-específica. Mantener separados los materiales externos, los originales propios, DATA-163 test-only y los fixtures sintéticos.
 
 **Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
 
 
 ## Datos externos licenciados y trabajo paralelo — 2026-12-05
 
-DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
+DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. Los corpus externos históricos que no estén en un allowlist vigente permanecen en cuarentena: LitBank, Tatoeba y Common Voice no se habilitan automáticamente para desarrollo/entrenamiento. DATA-185/DATA-194 autorizan por separado cinco fuentes PD/PD/CC0 revisadas para desarrollo y entrenamiento estadístico privado; no entran en el inventario propio, runtime, producto, gold ni redistribución. Las tres áreas avanzan en paralelo.

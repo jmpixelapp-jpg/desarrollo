@@ -3,6 +3,8 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
+import { scoreAuthorizedDevelopmentText } from "../scripts/score-authorized-development-profile.mjs";
+import { compareAuthorizedDevelopmentFile } from "../scripts/compare-authorized-development-text.mjs";
 import {
   acquireAuthorizedDevelopmentCorpus,
   auditAuthorizedDevelopmentCorpus,
@@ -165,6 +167,23 @@ test("DATA-185 acquires, privately stores and audits all five pinned sources", a
   assert.equal(profile.schemaVersion, "data30-authorized-character-ngram-profile/0.1.0");
   assert.equal(profile.training.trainedSourceCount, 5);
   assert.equal(profile.languageCount, 5);
+  const comparison = scoreAuthorizedDevelopmentText(profile, SAMPLE_BODIES["en-leaves-grass-1855-pd-cc0"]);
+  assert.equal(comparison.status, "reference-profile-comparison-only");
+  assert.equal(comparison.languageDetection, false);
+  assert.equal(comparison.languageAssignment, false);
+  assert.equal(comparison.regionalVariantInference, false);
+  assert.equal(comparison.calibratedProbability, false);
+  assert.equal(comparison.comparedLanguageCount, 5);
+  assert.ok(comparison.comparisons.every(item => Number.isFinite(item.score)));
+  assert.equal(JSON.stringify(comparison).includes(SAMPLE_BODIES["en-leaves-grass-1855-pd-cc0"].slice(0, 80)), false);
+  assert.throws(() => scoreAuthorizedDevelopmentText(profile, ""), /no vacía/u);
+  assert.throws(() => scoreAuthorizedDevelopmentText(profile, "x".repeat(250_001)), /máximo/u);
+  const incomingPath = join(workspace, "incoming-diagnostic.txt");
+  await writeFile(incomingPath, SAMPLE_BODIES["en-leaves-grass-1855-pd-cc0"], "utf8");
+  const cliResult = await compareAuthorizedDevelopmentFile({ workspace, textFile: incomingPath });
+  assert.equal(cliResult.auditStatus, "audit-passed");
+  assert.equal(cliResult.comparison.status, "reference-profile-comparison-only");
+  assert.equal(cliResult.trainedLanguageCount, 5);
   assert.equal(profile.privacy.rawTextStored, false);
   assert.equal(profile.privacy.literalNgramStringsStored, false);
   assert.deepEqual(profile.languages.map(item => item.languageBase), ["en", "es", "fr", "it", "pt"]);

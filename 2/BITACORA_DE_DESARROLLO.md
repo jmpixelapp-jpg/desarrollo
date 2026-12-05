@@ -1,3 +1,14 @@
+## 2026-12-05 — DATA-195: comparador privado de perfiles ortográficos
+
+- Se añadió `scripts/score-authorized-development-profile.mjs` para comparar un escrito UTF-8 contra los perfiles DATA-194 existentes mediante frecuencias suavizadas de n-gramas Unicode 1/2/3 y claves SHA-256.
+- Se añadió `scripts/compare-authorized-development-text.mjs` y el comando `compare:authorized-development-text`; antes de comparar vuelve a auditar fuentes, manifiestos y SHA-256 del perfil. El texto de entrada se lee en memoria, no se imprime, no se guarda ni se incorpora al corpus.
+- El contrato marca expresamente `languageDetection=false`, `languageAssignment=false`, `regionalVariantInference=false`, `dialectInference=false` y `calibratedProbability=false`. Las puntuaciones solo sirven como señal de diagnóstico; no cambian idioma declarado, tag ni decisiones de calidad.
+- Prueba integrada: puntajes finitos, no persistencia del texto, límites de tamaño/entrada vacía y auditoría previa; fixtures sintéticos, no validación humana.
+- Rama `data30/data195-profile-scoring-diagnostics-20261205`; CI pendiente.
+- Próximo paso: validar falsos positivos por dominio/época y escrituras mixtas, y ampliar las fuentes aprobadas para idiomas sin perfil.
+
+---
+
 ## 2026-12-05 — DATA-194: entrenamiento estadístico privado con corpus DATA-185
 
 - Se añadió `scripts/train-authorized-development-profile.mjs`: perfil ortográfico de frecuencias 1/2/3-gramas Unicode con claves SHA-256. El artefacto no incluye texto fuente, extractos ni n-gramas literales y queda dentro de `.private-development-corpus/`, excluido de Git.
@@ -5,8 +16,9 @@
 - El flujo DATA-185 ahora entrena automáticamente después de adquirir y auditar. Solo incluye fuentes con observación completa, cero omisiones y diagnósticos consistentes de idioma, escritura y dirección. Una fuente mixta puede seguir adquirida, pero se registra como excluida del perfil.
 - DATA-194 verifica integridad de bytes/SHA-256 antes de leer y vuelve a validar el hash del perfil y la procedencia de las fuentes al auditar. Se añadieron regresiones de privacidad, exclusión por calidad y detección de alteraciones.
 - Documentación: `docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md`; DATA-185 actualizado; política `PROJECT_PERMISSIONS.md` y `AGENTS.md` alineadas.
-- CI: pendiente en PR; no declarar PASS todavía. El entorno de ejecución no pudo resolver `github.com` por DNS, así que no se ejecutó una suite local. Las pruebas de PR usan fixtures sintéticos y no adquieren corpus externo real.
-- Próximo paso: completar CI, y después ejecutar el flujo privado real de las cinco fuentes. Medir cuántas superan calidad: no se asumirá que las cinco son elegibles; los hallazgos históricos mixed en español e italiano pueden excluirlas hasta resolver su diagnóstico.
+- CI específica DATA-185/DATA-194: workflow push #47501157455 **success**; workflow PR #47501182636 **success** en build, regresiones y suite completa Área 2. La ejecución push completó adquisición/auditoría/entrenamiento reales y limpieza del runner. El número exacto de fuentes entrenadas/excluidas no está expuesto en los datos consultados y queda pendiente registrar desde el resumen agregado.
+- El workflow de PR usa fixtures sintéticos y omite la adquisición real; no se confunde con la ejecución push.
+- Próximo paso: persistir una copia privada si se necesita continuidad local y recuperar las métricas agregadas. Los hallazgos históricos `mixed` en español e italiano pueden excluir esas fuentes del perfil hasta resolver sus diagnósticos.
 - Límites: cobertura máxima inicial 5/30 idiomas base y 5/97 tags base; sin inferencia regional, sin gold, sin validación nativa y sin cambio de gates DATA-30.
 
 ---

@@ -12,10 +12,13 @@ on:
       - "2/.gitignore"
       - "2/scripts/acquire-authorized-development-corpus.mjs"
       - "2/scripts/train-authorized-development-profile.mjs"
+      - "2/scripts/score-authorized-development-profile.mjs"
+      - "2/scripts/compare-authorized-development-text.mjs"
       - "2/data/development-corpus/verified-development-source-catalog.json"
       - "2/tests/authorized-development-corpus.test.mjs"
       - "2/docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md"
       - "2/docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md"
+      - "2/docs/DATA_195_PRIVATE_PROFILE_COMPARISON_DIAGNOSTICS.md"
       - ".github/workflows/area2-data185-authorized-development-corpus.yml"
   push:
     branches:
@@ -32,10 +35,13 @@ on:
       - "2/.gitignore"
       - "2/scripts/acquire-authorized-development-corpus.mjs"
       - "2/scripts/train-authorized-development-profile.mjs"
+      - "2/scripts/score-authorized-development-profile.mjs"
+      - "2/scripts/compare-authorized-development-text.mjs"
       - "2/data/development-corpus/verified-development-source-catalog.json"
       - "2/tests/authorized-development-corpus.test.mjs"
       - "2/docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md"
       - "2/docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md"
+      - "2/docs/DATA_195_PRIVATE_PROFILE_COMPARISON_DIAGNOSTICS.md"
       - ".github/workflows/area2-data185-authorized-development-corpus.yml"
   workflow_dispatch:
     inputs:

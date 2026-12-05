@@ -64,11 +64,14 @@ function validateSpan(sentence, span, label) {
 function validateSpanList(sentence, spans, label) {
   if (!Array.isArray(spans) || spans.length === 0) fail("Missing syntax spans: " + label);
   const checked = spans.map((span, index) => validateSpan(sentence, span, label + "/" + index))
-    .sort((left, right) => left.startUtf16 - right.startUtf16 || left.endUtf16 - right.endUtf16);
+    .sort((left, right) => left.startUtf16 - right.startUtf16 || right.endUtf16 - left.endUtf16);
   let previousEnd = -1;
   for (const span of checked) {
-    if (span.startUtf16 < previousEnd) fail("Actually overlapping spans: " + label);
-    previousEnd = span.endUtf16;
+    // Nested constituents/clauses are valid; only crossing intervals are rejected.
+    if (span.startUtf16 < previousEnd && span.endUtf16 > previousEnd) {
+      fail("Crossing (non-nested) syntax spans: " + label);
+    }
+    previousEnd = Math.max(previousEnd, span.endUtf16);
   }
   return Object.freeze(checked);
 }

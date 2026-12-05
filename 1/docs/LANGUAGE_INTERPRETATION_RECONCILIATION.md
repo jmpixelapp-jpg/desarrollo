@@ -74,7 +74,11 @@ Los registros usados por estas suites son **fixtures sintéticos propios**. Demu
 
 La autorización `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05` se limita a las 30 obras exactas de `data/external-corpus/authorized-literature-sources-v1.json`. Se permite adquirirlas temporalmente para pruebas funcionales/validación del runtime. No se usan para entrenar, generar anotaciones, perfiles ni datasets derivados; no se incorpora texto al producto o biblioteca. Los informes técnicos conservan hashes, procedencia y métricas sin texto fuente. Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CLDR y fuentes fuera de esa allowlist siguen bloqueados.
 
-La prueba sintética de esta entrega no afirma que haya adquirido o procesado las obras allowlisted. La validación con texto literario real debe ejecutarse mediante el workflow dedicado y mantener los temporales privados bajo la política.
+**Primera validación temporal completada:** el run `47494645020` (commit `ba161c6586b89e710a3973f53a6370a98e728497`) adquirió las 30 fuentes allowlisted y ejecutó una prueba de ingestión/reconstrucción del runtime documental. El informe final registró 30/30 idiomas con texto temporal, 479.970 puntos de código muestreados, 60 segmentos y reconstrucción exacta en los 30 idiomas. La fuente sumó 16.308.369 bytes: 27 obras CC0-1.0, 2 obras de dominio público en EE. UU. y 1 escaneo indonesio de dominio público.
+
+El runtime devolvió estado `complete` en 26 idiomas y `partial` en zh, ja, vi y th; esos cuatro parciales reflejan la cobertura léxica/segmentación limitada. Los parciales no son fallos de reconstrucción: los 30 conservaron `reconstructionExact=true`. Se reportó expresamente `trainingPerformed=false`, sin modelos, perfiles, datos derivados, persistencia, impresión, subida ni incorporación al producto. El OCR indonesio quedó declarado no revisado.
+
+**Límite crucial de la prueba:** el script invocó `processLanguageDocument` con texto y tag de idioma, sin paquetes gold de morfología, sintaxis, sentidos, marcos semánticos ni pragmática. Por tanto, acredita descarga temporal autorizada, lectura y reconstrucción exacta del texto real; **no acredita** análisis morfológico/sintáctico, interpretación contextual, relaciones semánticas, idiomatismos ni competencia cultural. Tampoco es evaluación gold ni revisión humana independiente. La ejecución posterior sobre el runtime más reciente (run `47495565675`) permanece separada y debe leerse cuando termine, sin atribuirle todavía un resultado.
 
 ## Pendientes reales
 

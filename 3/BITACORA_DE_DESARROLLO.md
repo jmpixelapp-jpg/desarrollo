@@ -2269,3 +2269,9 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Commits: `55a242548cd186094caf74ca59c9b1b36d062b61` (código), `dbe5481b49d4bfa3fe97e9433956848f3dedc929` (prueba).
 - La mejora no atribuye automáticamente el diálogo ni interpreta intención; expone una ausencia de evidencia para revisión humana. CI de este nuevo incremento pendiente.
 - Próximo: validar type-check/build/suite; ampliar regresiones para discurso indirecto, incisos y citas anidadas; medir falsos positivos/abstenciones por idioma.
+
+### CI — citas sin candidato de hablante (2026-12-04)
+
+- Área 3 workflow #47457581676: **SUCCESS**; Type-check aprobado y paso combinado de build + pruebas automatizadas aprobado.
+- Validación correspondiente al commit de prueba `dbe5481b49d4bfa3fe97e9433956848f3dedc929`; la actualización documental posterior no altera el código validado.
+- Se confirma el incremento técnico de señalización de citas no atribuidas; no confirma la identidad del hablante ni aceptación humana/gold.

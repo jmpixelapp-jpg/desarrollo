@@ -13,7 +13,7 @@ const EXPECTED_BASE_LANGUAGES = Object.freeze([
 test("DATA-30 batch plan includes 30 currently approved human-source samples across all 30 base languages", async () => {
   const plan = await loadApprovedBatchPlan();
   assert.equal(plan.length, 30);
-  assert.equal(new Set(plan.map(item => item.sampleId)).size, 27);
+  assert.equal(new Set(plan.map(item => item.sampleId)).size, 30);
   assert.deepEqual(
     [...new Set(plan.map(item => item.baseLanguage))].sort(),
     EXPECTED_BASE_LANGUAGES

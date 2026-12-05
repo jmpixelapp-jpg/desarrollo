@@ -404,6 +404,20 @@ export async function auditOriginalSourceIntake({
   }
   const crossVariantDuplicateSourceGroupCount=registerConflict(sourceOccurrences,"source");
   const crossVariantDuplicateTextGroupCount=registerConflict(textOccurrences,"text");
+  let sameTagCrossFamilyDuplicateTextGroupCount=0;
+  for(const occurrence of textOccurrences.values()){
+    if(occurrence.tags.size!==1||occurrence.slots.size<2)continue;
+    sameTagCrossFamilyDuplicateTextGroupCount+=1;
+    for(const key of occurrence.slots){
+      const conflict=conflictsBySlot.get(key)??{
+        sourceCount:0,textCount:0,resourceCount:0,documentIdCount:0
+      };
+      conflict.textCount+=1;
+      conflictsBySlot.set(key,conflict);
+    }
+  }
+  const crossSlotDuplicateTextGroupCount=
+    crossVariantDuplicateTextGroupCount+sameTagCrossFamilyDuplicateTextGroupCount;
   const crossVariantDuplicateResourceGroupCount=registerConflict(resourceOccurrences,"resource");
   const crossSlotDuplicateDocumentIdGroupCount=registerConflict(documentOccurrences,"documentId");
   const assessedSlots=slots.map(item=>{
@@ -411,7 +425,7 @@ export async function auditOriginalSourceIntake({
     if(!conflict)return item;
     const reasons=[];
     if(conflict.sourceCount>0)reasons.push("Un identificador de fuente se reutiliza entre tags BCP 47; cada variante requiere fuentes originales independientes.");
-    if(conflict.textCount>0)reasons.push("El mismo texto fuente aparece en más de un tag BCP 47 y no demuestra adquisición independiente.");
+    if(conflict.textCount>0)reasons.push("El mismo texto fuente se reutiliza entre slots de variante/familia y no demuestra adquisición independiente.");
     if(conflict.resourceCount>0)reasons.push("Un resourceId se reutiliza entre slots de ingesta (variantes o familias); cada slot requiere una identidad de recurso independiente.");
     if(conflict.documentIdCount>0)reasons.push("Un documentId se reutiliza entre slots (variantes o familias); cada documento requiere un identificador global único.");
     return Object.freeze({
@@ -458,6 +472,8 @@ export async function auditOriginalSourceIntake({
     blockedSlotCount:blocked,
     crossVariantDuplicateSourceGroupCount,
     crossVariantDuplicateTextGroupCount,
+    sameTagCrossFamilyDuplicateTextGroupCount,
+    crossSlotDuplicateTextGroupCount,
     crossVariantDuplicateResourceGroupCount,
     duplicateResourceIdGroupCount:crossVariantDuplicateResourceGroupCount,
     crossSlotDuplicateDocumentIdGroupCount,
@@ -492,6 +508,9 @@ export async function auditOriginalSourceIntake({
       ...(crossVariantDuplicateSourceGroupCount>0||crossVariantDuplicateTextGroupCount>0||crossVariantDuplicateResourceGroupCount>0
         ?["Se detectaron reutilizaciones de fuente/texto entre tags o de resourceId entre slots de ingesta (incluidas familias); los slots afectados se bloquean."]
         :[]),
+      ...(sameTagCrossFamilyDuplicateTextGroupCount>0
+        ?["Se detectó texto idéntico entre familias del mismo tag; los slots afectados se bloquean."]
+        :[]),
       ...(crossSlotDuplicateDocumentIdGroupCount>0
         ?["Se detectaron documentId repetidos entre slots de variantes/familias; los slots afectados se bloquean."]
         :[])
@@ -502,6 +521,7 @@ export async function auditOriginalSourceIntake({
       "Los recursos approved requieren firmas del creador y de todos los revisores en la ingesta Ed25519.",
       ...(crossVariantDuplicateSourceGroupCount>0?["Los identificadores de fuente repetidos entre tags requieren originales independientes."]:[]),
       ...(crossVariantDuplicateTextGroupCount>0?["Los textos repetidos entre tags requieren una fuente original distinta para cada variante."]:[]),
+      ...(sameTagCrossFamilyDuplicateTextGroupCount>0?["Un mismo texto no puede registrarse en ambas familias del mismo tag."]:[]),
       ...(crossVariantDuplicateResourceGroupCount>0?["Los resourceId repetidos entre tags requieren referencias de recurso independientes."]:[]),
       ...(crossSlotDuplicateDocumentIdGroupCount>0?["Los documentId repetidos entre slots deben recibir identificadores globales únicos."]:[])
     ])
@@ -534,7 +554,7 @@ function helpText(){
     "Usa por defecto el catálogo propio de Área 2 y lee 97 tags × 2 familias.",
     "No requiere Área 1. --area1-root se conserva como compatibilidad con workspaces anteriores.",
     "Verifica bytes/hash/JSONL y ejecuta el extractor propio.",
-    "Detecta documentId repetidos entre slots, además de resourceId/sourceId/textos reutilizados; bloquea todos los slots afectados.",
+    "Detecta documentId repetidos entre slots y texto reutilizado entre variantes/familias, además de resourceId/sourceId; bloquea todos los slots afectados.",
     "El informe no contiene texto; la revisión firmada se realiza después con ingest:own-data.",
     "Códigos: 0 preflight sin bloqueos de integridad, 2 bloqueado, 3 vacío, 4 parcial."
   ].join("\n");

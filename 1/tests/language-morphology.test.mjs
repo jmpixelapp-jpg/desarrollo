@@ -1063,3 +1063,63 @@ test("mixed-locale morphology combiners reject copied and duplicate collections"
   );
 });
 
+
+
+test("morphology automatically tokenizes Unicode words when callers omit token spans", async () => {
+  const loaded = await loadRows("en", [
+    makeRow("en", "Mara", {
+      entryId: "en-mara-propn", lemma: "Mara", upos: "PROPN", featureBundle: "_"
+    }),
+    makeRow("en", "can't", {
+      entryId: "en-cant-aux", lemma: "can", upos: "AUX", featureBundle: "VerbForm=Fin"
+    }),
+    makeRow("en", "gate", {
+      entryId: "en-gate-noun", lemma: "gate", upos: "NOUN", featureBundle: "Number=Sing"
+    })
+  ]);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "🌙 Mara can't gate!";
+  const result = analyzeLanguageMorphology({
+    languageTag: "en",
+    startUtf16: 80,
+    text,
+    entries: loaded.entries
+  });
+  assert.equal(result.status, "complete", JSON.stringify(result));
+  assert.equal(result.engineVersion, "0.8.0");
+  assert.equal(
+    result.method,
+    "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-automatic-tokenization"
+  );
+  assert.deepEqual(result.tokens.map(token => token.surfaceForm), ["Mara", "can't", "gate"]);
+  assert.deepEqual(result.tokens.map(token => token.status), ["analyzed", "analyzed", "analyzed"]);
+  assert.deepEqual(result.tokens.map(token => token.candidates[0].lemma), ["Mara", "can", "gate"]);
+  for (const token of result.tokens) {
+    assert.equal(
+      text.slice(token.startUtf16 - 80, token.endUtf16 - 80),
+      token.surfaceForm
+    );
+  }
+  assert.equal(result.tokens[0].startUtf16, 83);
+  assert.equal(result.tokens[1].startUtf16, 88);
+  assert.equal(result.tokens[2].startUtf16, 94);
+});
+
+test("morphology automatic tokenization retains decimal and alphanumeric lexical units", async () => {
+  const loaded = await loadRows("en", [
+    makeRow("en", "R2D2", {
+      entryId: "en-r2d2-propn", lemma: "R2D2", upos: "PROPN", featureBundle: "_"
+    }),
+    makeRow("en", "3.14", {
+      entryId: "en-3-14-num", lemma: "3.14", upos: "NUM", featureBundle: "NumType=Card"
+    })
+  ]);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "R2D2 3.14";
+  const result = analyzeLanguageMorphology({
+    languageTag: "en", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "complete", JSON.stringify(result));
+  assert.deepEqual(result.tokens.map(token => token.surfaceForm), ["R2D2", "3", "14"]);
+  assert.equal(result.tokens[0].status, "analyzed");
+});

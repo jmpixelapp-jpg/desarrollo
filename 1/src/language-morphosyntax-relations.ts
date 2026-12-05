@@ -12,8 +12,8 @@ import type {
   LanguageSyntaxSentenceResult
 } from "./language-syntax.js";
 
-export const LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION = "1.5.0" as const;
-export const LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION = "0.6.0" as const;
+export const LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION = "1.6.0" as const;
+export const LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION = "0.7.0" as const;
 
 export type LanguageMorphosyntaxEvidenceStatus =
   | "consistent"
@@ -40,6 +40,11 @@ export interface LanguageMorphosyntaxTokenEvidence {
   readonly syntaxUpos: string;
   readonly morphologyTokenStatus: "analyzed" | "ambiguous" | "unmatched" | "missing";
   readonly morphologyCandidateUpos: readonly string[];
+  /** Exact reviewed FEATS readings for every morphology candidate; no cross-token rule is inferred here. */
+  readonly morphologyAnalyses: readonly {
+    readonly upos: string;
+    readonly features: Readonly<Record<string, readonly string[]>>;
+  }[];
   readonly evidenceStatus: LanguageMorphosyntaxEvidenceStatus;
 }
 
@@ -212,6 +217,7 @@ export type LanguageMorphosyntaxRelationsResult =
 
 const LIMITATIONS = Object.freeze([
   "La reconciliación compara UPOS y, en relaciones seleccionadas, comprueba compatibilidad entre rasgos UD FEATS explícitos de las formas morfológicas y sus extremos sintácticos.",
+  "Cada extremo de dependencia conserva todas las lecturas morfológicas FEATS revisadas (incluidos Tense, Aspect, Mood, VerbForm, Voice y rasgos específicos); la conservación no convierte esos rasgos en reglas universales de concordancia.",
   "Las comprobaciones de número/persona en nsubj y de número/género/caso en amod o det son diagnósticos conservadores, no reglas universales ni pruebas de agramaticalidad; solo usan rasgos anotados a ambos lados.",
   "Las lecturas morfológicas y las anotaciones sintácticas ambiguas se conservan. Un desacuerdo se marca como ambiguo o conflictivo y nunca se resuelve por mayoría.",
   "Un rasgo no verificable indica ausencia de evidencia comparable; no equivale a una relación falsa ni a un error del texto.",
@@ -297,6 +303,19 @@ interface PreparedSyntaxToken {
   readonly upos: string;
 }
 
+function preserveMorphologyAnalyses(
+  morphology: PreparedMorphologyToken | undefined
+): LanguageMorphosyntaxTokenEvidence["morphologyAnalyses"] {
+  if (morphology === undefined) return Object.freeze([]);
+  return Object.freeze(morphology.analyses.map(analysis => {
+    const features: Record<string, readonly string[]> = {};
+    for (const [name, values] of Object.entries(analysis.features).sort(([a], [b]) => a.localeCompare(b))) {
+      features[name] = Object.freeze([...values]);
+    }
+    return Object.freeze({ upos: analysis.upos, features: Object.freeze(features) });
+  }));
+}
+
 function reconcileToken(
   token: PreparedSyntaxToken,
   morphologyBySpan: ReadonlyMap<string, PreparedMorphologyToken>
@@ -313,6 +332,7 @@ function reconcileToken(
       syntaxUpos: token.upos,
       morphologyTokenStatus: morphology?.status ?? "missing",
       morphologyCandidateUpos: Object.freeze([...(morphology?.candidateUpos ?? [])]),
+      morphologyAnalyses: preserveMorphologyAnalyses(morphology),
       evidenceStatus: "unverified"
     });
   }
@@ -333,6 +353,7 @@ function reconcileToken(
     syntaxUpos: token.upos,
     morphologyTokenStatus: morphology.status,
     morphologyCandidateUpos: Object.freeze([...morphology.candidateUpos]),
+    morphologyAnalyses: preserveMorphologyAnalyses(morphology),
     evidenceStatus
   });
 }
@@ -363,13 +384,7 @@ function predicateFeatureEvidenceForToken(
       status: "missing", morphologyCandidateUpos: Object.freeze([]), analyses: Object.freeze([])
     });
   }
-  const analyses = Object.freeze(morphology.analyses.map(analysis => {
-    const features: Record<string, readonly string[]> = {};
-    for (const [name, values] of Object.entries(analysis.features).sort(([a], [b]) => a.localeCompare(b))) {
-      features[name] = Object.freeze([...values]);
-    }
-    return Object.freeze({ upos: analysis.upos, features: Object.freeze(features) });
-  }));
+  const analyses = preserveMorphologyAnalyses(morphology);
   const compatible = morphology.analyses.filter(analysis => analysis.upos === token.upos);
   const status: LanguageMorphosyntaxPredicateFeatureEvidence["status"] =
     morphology.status === "unmatched" ? "unmatched" :

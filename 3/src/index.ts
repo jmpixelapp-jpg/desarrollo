@@ -277,3 +277,5 @@ export * from "./multilingual-pragmatic-figurative-candidate-analysis.js";
 export * from "./multilingual-contextual-lexical-sense-analysis.js";
 export * from "./multilingual-lexical-relation-candidate-analysis.js";
 export * from "./multilingual-comprehension-candidate-pipeline.js";
+
+export * from "./narrative-work-document-order.js";

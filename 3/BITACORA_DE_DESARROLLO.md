@@ -2621,3 +2621,10 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - La síntesis ahora rechaza dossiers duplicados para el mismo `characterId` y `annotationId` repetidos dentro del dossier, en lugar de sobrescribir silenciosamente la anotación anterior en el índice de enlaces decisión-consecuencia.
 - Dos regresiones sintéticas comprueban ambos conflictos y exigen un error explícito antes de construir una interpretación incompleta o equivocada.
 - Commits `08378d4` (validación) y `6128931` (pruebas). Ejecución de suite pendiente.
+
+
+### COMPRENSIÓN-30 — integridad de referencias entre informes narrativos
+
+- La síntesis valida que cada `eventCandidateId` de un turno de diálogo y cada `eventId` de un grupo de perspectiva exista en el contexto de obra recibido.
+- Rechaza `utteranceId` duplicados antes de indexar turnos, evitando fusionar silenciosamente dos intervenciones distintas en el mismo identificador.
+- Regresiones sintéticas para referencias huérfanas en diálogo/perspectiva y para identificadores de turno duplicados. Commits `00944fd` y `cda0262`; suite pendiente.

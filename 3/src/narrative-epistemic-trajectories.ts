@@ -41,7 +41,7 @@ export function auditNarrativeEpistemicTrajectories(input:{
   if(typeof group.groupId!=="string"||!group.groupId.trim()||group.groupId!==group.groupId.trim()||
    !["reviewed-continuity","identity-conflict","unlinked"].includes(group.status)||
    !Array.isArray(group.memberScopedCharacterIds)||group.memberScopedCharacterIds.length===0||
-   group.memberScopedCharacterIds.some(id=>typeof id!=="string"||!id.trim()||id!==id.trim())||
+   group.memberScopedCharacterIds.some((id: string)=>typeof id!=="string"||!id.trim()||id!==id.trim())||
    new Set(group.memberScopedCharacterIds).size!==group.memberScopedCharacterIds.length)
    throw new RangeError("Grupo de continuidad inválido o con miembros duplicados.");
  }

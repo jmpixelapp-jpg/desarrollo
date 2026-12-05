@@ -367,6 +367,8 @@ test("rejects malformed token and dependency records without throwing",async()=>
   const {loaded}=await loadFrames();
   assert.equal(loaded.status,"loaded");
   const malformedCandidates=[
+    null,
+    "not-a-syntax-candidate",
     {entryId:"synthetic-null-token",annotationKind:"dependency-tree",
       tokens:[...TOKENS,null],dependencies:DEPENDENCIES},
     {entryId:"synthetic-null-dependency",annotationKind:"dependency-tree",

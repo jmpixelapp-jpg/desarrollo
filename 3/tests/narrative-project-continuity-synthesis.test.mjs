@@ -56,3 +56,13 @@ test("rejects indirect reference claims whose endpoint documents do not match th
  const referenceChainContext={version:"0.1.0",projectId:"p",items:[{findingId:"f-evidence-mismatch",pronounDocumentId:"d1",candidateEntityId:"entity-1",candidateContextDocuments:["d1"],linkedIndirectClaims:[{claimId:"claim-evidence-mismatch",annotationId:"ann-1",relationKind:"part-whole",annotationStatus:"supported",resolutionStatus:"not-confirmed",matchedEndpoint:"source",matchedEntityId:"entity-1",matchedDocumentId:"d1",matchedContinuityStatus:"unlinked",relatedEndpoint:{entityId:"entity-2",scopedCharacterId:"d2@1::c2",documentId:"d2",revision:1,continuityGroupId:"g",continuityStatus:"unlinked"},sourceEvidence:evidence,targetEvidence:{...evidence,documentId:"d3"},evidencePairVerified:true,evidenceDocumentRelation:"cross-document"}],relatedDocumentIds:["d1","d2"],chainContextStatus:"linked-indirect-claims",resolutionStatus:"not-confirmed"}]};
  assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,referenceChainContext}),/procedencia o estado de resolución/u);
 });
+
+test("orders the complete project review queue by locale-independent ordinal order",()=>{
+ const causalChronology={version:"0.1.0",projectId:"p",links:[{linkId:"cause-1",causeEventId:"e1",effectEventId:"e2",causeDocumentId:"d1",effectDocumentId:"d2",temporalRelationIds:["r1"],assessment:"temporal-conflict-review"}],counts:{temporalConflicts:1,unresolvedTemporalOrder:0},limitations:[]};
+ const referenceCoherence={version:"0.1.0",projectId:"p",referenceSignals:[{signalId:"ref-1",interpretation:"review-required-not-proven-contradiction",claimIds:["c1"]}],counts:{uniqueClaims:1},limitations:[]};
+ const r=buildNarrativeProjectContinuitySynthesis({chronology:{...chronology,eventIndex:[...chronology.eventIndex,{eventId:"e2",documentId:"d2"}]},knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,causalChronology,referenceCoherence});
+ assert.deepEqual(r.reviewQueue.map(x=>x.kind),[
+  "causal-temporal-conflict","epistemic-not-comparable","epistemic-review",
+  "global-reference-review","precedence-cycle","unlinked-character-state-event","unlinked-knowledge-entry"
+ ]);
+});

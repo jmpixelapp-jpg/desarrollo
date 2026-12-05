@@ -58,6 +58,8 @@ openssl pkey -in creator-ed25519-private.pem -pubout -out creator-ed25519-public
 
 La clave privada se conserva bajo control exclusivo del autor y nunca se envía al proyecto. El autor comparte únicamente la clave pública. El responsable comprueba la asociación con el creador mediante un canal independiente y añade al arreglo `keys` una entrada con `keyId`, `role=creator`, `algorithm=Ed25519`, `creatorReference`, `status=active`, `validFrom`, `validUntil` y `publicKeyPem`. La clave debe estar vigente en la fecha declarada y en el momento de auditoría; los IDs deben ser únicos.
 
+- La comprobación operativa opcional `inspect:creator-public-key -- --public-key ... --expected-fingerprint ...` compara la huella SPKI con un valor recibido por un canal independiente; un mismatch devuelve código 2. Es solo comparación, no alta ni confianza automática.
+
 El trust store inicial vacío es deliberado: **hasta que el responsable inscriba una clave pública verificada, la recepción privada rechazará todas las declaraciones**, incluso si tienen una firma matemáticamente correcta. El alta no se hace automáticamente ni a partir de una clave enviada con el mismo manuscrito. El trust store debe tratarse como información de autoridad protegida localmente, con cambios limitados al responsable del proyecto.
 
 ## Firma local por el autor

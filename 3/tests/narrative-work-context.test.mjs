@@ -61,3 +61,40 @@ test("orders chapters only from explicit editorial documentOrder metadata", () =
  assert.deepEqual(result.documents.map(item=>item.documentId),["chapter-a","chapter-b"]);
  assert.deepEqual(result.documents.map(item=>item.documentOrder),[0,1]);
 });
+
+test("links character identities across chapters only with two exact explicit evidence spans",()=>{
+ const first=snap("c1","Ana volvió a la casa.");
+ const second=snap("c2","La viajera, Ana, reconoció el jardín.");
+ const result=buildNarrativeWorkContext({
+  snapshots:[first,second],
+  reports:[report("c1",first.text,"e1","ana"),report("c2",second.text,"e2","traveler")],
+  characterIdentityAssertions:[{
+   assertionId:"identity-ana-traveler",
+   sourceScopedCharacterId:"c1@1::ana",
+   targetScopedCharacterId:"c2@1::traveler",
+   status:"supported",
+   sourceEvidence:evidence("c1","Ana"),
+   targetEvidence:evidence("c2","Ana")
+  }]
+ });
+ assert.equal(result.characterIdentityLinks.length,1);
+ assert.equal(result.counts.characterIdentityLinks,1);
+ assert.equal(result.characters.find(x=>x.scopedCharacterId==="c1@1::ana").identityStatus,"supported-link");
+ assert.equal(result.characters.find(x=>x.scopedCharacterId==="c2@1::traveler").identityStatus,"supported-link");
+});
+test("rejects cross-chapter identity assertions without exact evidence on both sides",()=>{
+ const first=snap("c1","Ana volvió a la casa.");
+ const second=snap("c2","La viajera reconoció el jardín.");
+ assert.throws(()=>buildNarrativeWorkContext({
+  snapshots:[first,second],
+  reports:[report("c1",first.text,"e1","ana"),report("c2",second.text,"e2","traveler")],
+  characterIdentityAssertions:[{
+   assertionId:"bad-identity",
+   sourceScopedCharacterId:"c1@1::ana",
+   targetScopedCharacterId:"c2@1::traveler",
+   status:"supported",
+   sourceEvidence:evidence("c1","Ana"),
+   targetEvidence:evidence("c2","Ana")
+  }]
+ }),/sourceEvidence|targetEvidence/u);
+});

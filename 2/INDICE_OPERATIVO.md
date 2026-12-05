@@ -425,3 +425,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - ICU sigue siendo auxiliar: sus candidatos no se convierten en palabras aprobadas, no alteran `unresolvedRuns` y no abren gates.
 - Especificación: [SOURCE_ACQUISITION_BATCH_0.6.0](docs/SOURCE_ACQUISITION_BATCH_0.6.0.md).
 - Estado: implementación en rama de revisión; CI pendiente.
+
+## DATA-190 — preparación UTF-8/Unicode y preservación del original (2026-12-05)
+
+- El intake JSONL tiene regresiones explícitas para BOM, bytes UTF-8 inválidos y sustitutos Unicode aislados.
+- La decodificación debe reproducir los bytes exactos del manifiesto; no se utiliza U+FFFD como reparación silenciosa.
+- Especificación y pruebas: [SOURCE_CORPUS_JSONL_INGESTION_0.1.0](docs/SOURCE_CORPUS_JSONL_INGESTION_0.1.0.md), `tests/source-corpus-jsonl-ingestion.test.mjs`.
+- Estado: implementación documentada en rama de revisión; CI pendiente.

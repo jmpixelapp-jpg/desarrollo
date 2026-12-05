@@ -79,3 +79,16 @@ test("carries indirect source chains into narrative evolution without treating r
 
 
 test("carries source relation into narrative evolution without changing epistemic kind",()=>{const knowledgeEvents=[{eventId:"learn",characterId:"ana",knowledgeId:"key",timelineId:"main",chronologyOrder:1,status:"supported",eventKind:"acquired",epistemicKind:"rumor",sourceId:"speaker:bea",sourceRelation:"transmitted",evidence:ev(snapshot,"Ana descubre la clave.")},{eventId:"challenge",characterId:"ana",knowledgeId:"key",timelineId:"main",chronologyOrder:2,status:"supported",eventKind:"questioned",epistemicKind:"rumor",sourceId:"document:log",sourceRelation:"contradicted",evidence:ev(snapshot2,"Ana usa la clave.")}];const result=build({knowledgeEvents,memoryEvents:[]});const entries=result.tracks.find(t=>t.domain==="knowledge").entries;assert.deepEqual(entries.map(x=>x.sourceRelation),["transmitted","contradicted"]);assert.ok(entries.every(x=>x.epistemicOrOriginKind==="rumor"));});
+
+
+test("rejects a source chain that does not begin at its declared immediate source",()=>{
+ const memoryEvents=[{eventId:"bad-root",characterId:"ana",memoryId:"bad-root",timelineId:"main",chronologyOrder:2,status:"supported",eventKind:"formed",originKind:"told-by-other",sourceId:"character:bea",sourceRelation:"transmitted",sourceChain:["character:carlos","document:archive"],evidence:ev(snapshot,"Ana recuerda la señal.")}];
+ assert.throws(()=>build({memoryEvents}),/comenzar en la fuente inmediata/u);
+});
+
+test("rejects cycles, duplicate sources and malformed source-chain IDs",()=>{
+ const base={eventId:"bad-chain",characterId:"ana",memoryId:"bad-chain",timelineId:"main",chronologyOrder:2,status:"supported",eventKind:"formed",originKind:"told-by-other",sourceId:"character:bea",sourceRelation:"transmitted",evidence:ev(snapshot,"Ana recuerda la señal.")};
+ assert.throws(()=>build({memoryEvents:[{...base,sourceChain:["character:bea","character:carlos","character:bea"]}]}),/ciclos ni fuentes repetidas/u);
+ assert.throws(()=>build({memoryEvents:[{...base,sourceChain:["character:bea","character:bea"]}]}),/ciclos ni fuentes repetidas/u);
+ assert.throws(()=>build({memoryEvents:[{...base,sourceChain:["character:bea",""]}]}),/ID canónico/u);
+});

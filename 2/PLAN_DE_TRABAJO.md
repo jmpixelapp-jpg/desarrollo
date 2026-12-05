@@ -471,7 +471,7 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 6. [ ] Implementar corpus gold y fixtures por idioma/variante; medir cada familia de señales con métricas y umbrales acordados antes de la validación.
 7. [ ] Superar G-DATA-30 (paquetes de recursos del Área 1) y G-EXTRACT-30 (extracción real por Área 2) con evidencia 30/30.
 
-### Fase 2 — interpretación de los datos (BLOQUEADA hasta 30/30)
+### Registro histórico sustituido — interpretación no debe esperar a 30/30 (NO OPERATIVO)
 8. [ ] Solo tras abrir ambas puertas, resolver identidad/coreferencia, interpretación gramatical/sintáctica, hablantes/roles, acciones/eventos, relaciones, estados, tiempo, conocimiento, causalidad, contradicciones y grafo.
 9. [ ] Validar cada operación de interpretación separadamente en los 30 idiomas con corpus anotados y revisión competente; no transferir reglas entre idiomas.
 

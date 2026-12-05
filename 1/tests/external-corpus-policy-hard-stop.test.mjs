@@ -6,45 +6,40 @@ import { loadSourceRegistry } from "../scripts/acquire-tatoeba-corpus.mjs";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-const LICENSED_TATOEBA_OPERATIONS = [
-  "acquire-tatoeba-corpus.mjs",
-  "audit-tatoeba-corpus.mjs",
-  "prepare-private-external-training-data.mjs",
-  "audit-external-corpus-quality.mjs",
-  "prepare-external-training-manifest.mjs",
-  "read-external-training-manifest.mjs",
-  "train-character-ngram-profiles.mjs",
-  "prepare-and-train-external-corpus-profiles.mjs"
+const EXTERNAL_CORPUS_OPERATIONS = [
+  "acquire-tatoeba-corpus.mjs", "audit-tatoeba-corpus.mjs",
+  "prepare-private-external-training-data.mjs", "audit-external-corpus-quality.mjs",
+  "prepare-external-training-manifest.mjs", "read-external-training-manifest.mjs",
+  "train-character-ngram-profiles.mjs", "prepare-and-train-external-corpus-profiles.mjs",
+  "import-common-voice-transcripts.mjs", "acquire-cldr-reference-data.mjs"
 ];
 
-test("the owner policy allows only the Tatoeba pipeline with per-record CC0/CC BY checks", async () => {
-  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-LICENSED-EXTERNAL-DATA-2026-12-04");
-  for (const operation of LICENSED_TATOEBA_OPERATIONS) {
-    assert.doesNotThrow(() => assertExternalCorpusOperationDisabled(operation), operation);
-  }
-  for (const operation of [
-    "acquire-cldr-reference-data.mjs",
-    "import-common-voice-transcripts.mjs",
-    "import-common-voice-batch.mjs",
-    "download-and-import-common-voice.mjs",
-    "prepare-ud-word-segmentation-profiles.mjs",
-    "prepare-wikisource-training-corpus.mjs",
+test("the reference-only owner policy blocks every external corpus operation", async () => {
+  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
+  for (const operation of [...EXTERNAL_CORPUS_OPERATIONS,
+    "import-common-voice-batch.mjs", "download-and-import-common-voice.mjs",
+    "prepare-ud-word-segmentation-profiles.mjs", "prepare-wikisource-training-corpus.mjs",
     "unknown-third-party-ingestion.mjs"
   ]) {
-    assert.throws(() => assertExternalCorpusOperationDisabled(operation), { code: "EXTERNAL_CORPUS_OPERATION_DISABLED" });
+    assert.throws(() => assertExternalCorpusOperationDisabled(operation), {
+      code: "EXTERNAL_CORPUS_OPERATION_DISABLED"
+    });
   }
 });
 
-test("Tatoeba registry explicitly permits only CC0 1.0 and CC BY 2.0 FR for text", async () => {
+test("Tatoeba registry suspends all corpus use under the reference-only policy", async () => {
   const { registry, tatoeba } = await loadSourceRegistry();
-  assert.equal(registry.authorization.currentPolicyId, "OWNER-LICENSED-EXTERNAL-DATA-2026-12-04");
-  assert.equal(registry.authorization.trainingAllowed, true);
-  assert.equal(registry.authorization.evaluationAllowed, true);
+  assert.equal(registry.authorization.currentPolicyId, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
+  assert.equal(registry.authorization.externalDownloadAllowed, false);
+  assert.equal(registry.authorization.externalImportAllowed, false);
+  assert.equal(registry.authorization.trainingAllowed, false);
+  assert.equal(registry.authorization.evaluationAllowed, false);
   assert.equal(registry.authorization.productIncorporationAuthorized, false);
   assert.equal(registry.authorization.redistributionAllowed, false);
-  assert.deepEqual([...tatoeba.licensesAllowed].sort(), ["CC BY 2.0 FR", "CC0 1.0"]);
-  assert.deepEqual([...tatoeba.trainingLicensePolicy.allowed].sort(), ["CC BY 2.0 FR", "CC0 1.0"]);
-  assert.equal(tatoeba.projectOwnerTrainingAllowed, true);
+  assert.deepEqual(tatoeba.licensesAllowed, []);
+  assert.deepEqual(tatoeba.trainingLicensePolicy.allowed, []);
+  assert.equal(tatoeba.projectOwnerTrainingAllowed, false);
+  assert.match(tatoeba.trainingLicensePolicy.adapterStatus, /SUSPENDED/u);
   assert.equal(tatoeba.audioIncluded, false);
   assert.ok(tatoeba.trainingLicensePolicy.requirements.includes("preserve contributor attribution for CC BY 2.0 FR"));
   assert.equal(tatoeba.languageCodes.length, 30);
@@ -74,7 +69,7 @@ test("legacy Area 2 Tatoeba intake remains disabled pending its own adapter revi
   const area2 = await read("../../.github/workflows/area2-external-corpus-intake.yml");
   assert.match(area2, /acquire-tatoeba-cc0:\s*\n\s+name:[^\n]*\n\s+if: false/u);
   const guard = await read("../scripts/external-corpus-policy-block.mjs");
-  assert.match(guard, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
+  assert.match(guard, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
   assert.match(guard, /no license-aware source manifest was supplied/u);
 });
 

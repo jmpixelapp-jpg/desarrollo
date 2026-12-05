@@ -6,6 +6,8 @@
 **Rama:** `main`  
 **Estado:** registro persistente creado; no equivale a recepción ni validación de nuevas contribuciones.
 
+> **Regla operativa vigente:** desarrollo simultáneo de las tres áreas. RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan juntas; los gates son criterios de aceptación, no bloqueos de inicio. Política: [DESARROLLO_PARALELO_3_AREAS.md](../../DESARROLLO_PARALELO_3_AREAS.md).
+
 > **Instrucción para conversaciones y agentes:** recuperar este documento al continuar el trabajo. No volver a pedir autorización general para consultar referencias externas de forma lícita. Antes de toda tarea externa, leer también `/PROJECT_PERMISSIONS.md` y `/AGENTS.md`; esos archivos prevalecen sobre este registro y sobre cualquier conversación o autorización histórica contradictoria.
 
 ## 1. Autorización vigente: alcance exacto

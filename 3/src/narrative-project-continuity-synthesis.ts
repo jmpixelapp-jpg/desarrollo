@@ -57,9 +57,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  }
  for(const id of knowledgeChronology.unlinkedEntryIds){if(knowledgeEntryIds.has(id))throw new RangeError("Una entrada no puede estar vinculada y no vinculada.");knowledgeEntryIds.add(id);}
  const stateFacetIds=new Set<string>(),usedTemporalRelations=new Set<string>();
- let characterStateFacets=0,characterStateFacetsLinkedToEvents=0;
  for(const track of characterStateChronology.tracks)for(const link of track.links){
-  characterStateFacets++;characterStateFacetsLinkedToEvents++;
   const key=JSON.stringify([track.continuityGroupId,track.timelineId,link.eventId,link.facetKind,link.itemIds,link.evidenceDocumentId,link.evidenceRevision]);
   if(stateFacetIds.has(key))throw new RangeError("Faceta de estado duplicada en síntesis de continuidad.");
   stateFacetIds.add(key);

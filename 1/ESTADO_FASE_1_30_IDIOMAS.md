@@ -1,3 +1,36 @@
+## 2026-12-04 — RUNTIME-30: motor sintáctico y lote de candidatos trazables
+
+**Runtime público:** schema `1.2.0` · engine `0.6.20` · **morfología:** engine `0.1.0` · **sintaxis:** engine `0.1.0`.
+
+### Código integrado
+- `src/language-syntax.ts` está conectado a `processLanguageDocument(input)` mediante `approvedSyntaxEntries` y `syntaxProfiles`.
+- Soporta tres anotaciones explícitas: árboles de dependencias; spans de constituyentes con roles; relaciones entre cláusulas con conectores. Conserva ambigüedad, devuelve offsets UTF-16 absolutos y no inventa dependencias o tokens no anotados.
+- El loader exige paquete propio verificado: familia y formato correctos, BCP-47 exacto, revisión aprobada, longitud y SHA-256 de los bytes. Los spans se ordenan por posición; acepta contención jerárquica y rechaza cruces parciales.
+- La sintaxis es todavía **lookup exacto de oración**, no parser productivo general ni desambiguación contextual.
+
+### Preparación de datos sin promoción
+- Se añadió `scripts/prepare-runtime-syntax-candidates.mjs` para transformar las 60 anotaciones sintácticas base (2 por cada uno de los 30 idiomas) y 67 regionales (una por tag) a 127 candidatos con hash del archivo, hash de fila, número de línea, idioma, variante y datos de autoría/revisión.
+- Comando de generación: `npm run prepare:runtime-syntax-candidates --prefix 1`. El JSONL generado queda en `data/own-language-packs/drafts/`.
+- Las 127 anotaciones permanecen como candidatas: revisión de hablantes pendiente, revisión de derechos pendiente, gold 0, `packageIntegration: false` y `goldPromotion: false`. No se ha creado ni activado un paquete de sintaxis de producción.
+
+### CI y aceptación
+- Área 1 [workflow #47458358747](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47458358747), commit probado `6d68bb01698094f779a0e012603a944f72fe6a40): **success** para type-check/build, auditoría Unicode, tablas de normalización, suite completa de Área 1 y benchmark, auditoría de los 30 paquetes propios y verificación de muestras originales.
+- Matriz Node.js 26: Ubuntu, Windows y macOS: **success**.
+- Los pasos opcionales de descarga/adquisición de corpus externos quedaron omitidos en esta ejecución; no se cuentan como adquisición ni como validación lingüística.
+- El commit posterior de documentación de Área 2 no modificó estos archivos RUNTIME-30; verificación del contenido en el HEAD actual de `main`.
+- Estado lingüístico aceptado: continúa **0/30 idiomas y 0/97 variantes gold** en el último corte adjudicado. Los tests sintéticos miden integración y reglas estructurales, no corrección nativa.
+
+### Próximos pasos
+1. Generar el JSONL de candidatos y auditar su contenido y hashes.
+2. Abrir revisión independiente nativa/regional y de derechos para cada candidato; adjudicar conflictos antes de promover.
+3. Crear paquetes de sintaxis solo a partir de filas aceptadas, con manifest y SHA-256 verificados.
+4. Implementar parsing productivo que generalice a oraciones no vistas, relaciones de cláusulas y roles semánticos; medir precisión por idioma/variante en gold independiente.
+5. Desarrollar en paralelo adquisición semántica/contextual y pragmática para los 30 idiomas, sin tratar el lookup exacto como comprensión completa.
+
+Referencias: [runtime sintáctico](docs/LANGUAGE_SYNTAX_RUNTIME.md), [runtime público](docs/LANGUAGE_DOCUMENT_RUNTIME.md), [plan de cinco capas](docs/RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md), [importador de candidatos](scripts/prepare-runtime-syntax-candidates.mjs), [bitácora](BITACORA_DE_DESARROLLO.md).
+
+---
+
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## 2026-12-04 — RUNTIME-30: primer lookup morfológico integrado en la API pública

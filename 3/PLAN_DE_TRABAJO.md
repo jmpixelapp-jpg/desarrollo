@@ -3435,3 +3435,9 @@ Ajuste posterior de validación: el agregador ahora comprueba estructura de even
 - [x] Añadir métricas y pruebas para correspondencia válida y faceta discordante.
 - [ ] Ejecutar typecheck, build y suite completa; corregir errores observados.
 - [ ] Ampliar validación de procedencia de facetas en la frontera de ingestión.
+
+
+- [x] Corregir fixture de integración que omitía `documentId` en la entrada de conocimiento y provocaba fallos en pruebas del agregador.
+- [x] Reforzar procedencia de evolución de identidad: evidencia, revisión, unicidad documental, IDs y estados de faceta.
+- [x] Incorporar facetas ambiguas a la cola de revisión y probar rechazo de revisión documental obsoleta.
+- [ ] Confirmar el resultado de CI del commit `e3339f30` y corregir cualquier fallo restante.

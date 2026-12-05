@@ -307,14 +307,25 @@ export function summarizeRuntime30LayerEvidence(result) {
   });
 }
 
-function summarizeRuntimeLayerCoverage(runtimeRows) {
+const RUNTIME30_COMPONENT_PATHS = Object.freeze({
+  morphology: chunk => chunk.morphosyntax?.components?.morphology,
+  syntax: chunk => chunk.morphosyntax?.components?.syntax,
+  grammaticalRelations: chunk => chunk.grammaticalSemanticRelations?.components?.grammaticalRelations,
+  contextualMeaning: chunk => chunk.contextualMeaning?.status,
+  semanticRelations: chunk => chunk.grammaticalSemanticRelations?.components?.semanticRelations,
+  ambiguityReconciliation: chunk => chunk.ambiguityIdiomsPragmaticsCulturalNuance?.components?.ambiguityReconciliation,
+  idiomsAndPragmatics: chunk => chunk.ambiguityIdiomsPragmaticsCulturalNuance?.components?.idiomsAndPragmatics,
+  culturalNotes: chunk => chunk.ambiguityIdiomsPragmaticsCulturalNuance?.culturalNotes?.status
+});
+
+export function summarizeRuntimeLayerCoverage(runtimeRows) {
   const layers = [
     "morphosyntax",
     "contextualMeaning",
     "grammaticalSemanticRelations",
     "ambiguityIdiomsPragmaticsCulturalNuance"
   ];
-  return Object.freeze(Object.fromEntries(layers.map(layer => {
+  const aggregate = Object.fromEntries(layers.map(layer => {
     const observations = runtimeRows.flatMap(row =>
       (row.layersByChunk ?? []).map(chunk => chunk[layer]?.status ?? "missing-status")
     );
@@ -326,9 +337,36 @@ function summarizeRuntimeLayerCoverage(runtimeRows) {
     return [layer, Object.freeze({
       chunkObservations: observations.length,
       executedLanguages,
+      notExecutedLanguages: runtimeRows.length - executedLanguages,
       statusCounts: Object.freeze({ ...statusCounts })
     })];
-  })));
+  }));
+  const componentCoverage = Object.fromEntries(Object.entries(RUNTIME30_COMPONENT_PATHS).map(([name, readStatus]) => {
+    const statusForChunk = chunk => {
+      const value = readStatus(chunk ?? {});
+      return typeof value === "string" ? value : "missing-status";
+    };
+    const observations = runtimeRows.flatMap(row =>
+      (row.layersByChunk ?? []).map(chunk => statusForChunk(chunk))
+    );
+    const statusCounts = Object.create(null);
+    for (const status of observations) statusCounts[status] = (statusCounts[status] ?? 0) + 1;
+    const executedLanguages = runtimeRows.filter(row =>
+      (row.layersByChunk ?? []).some(chunk => statusForChunk(chunk) !== LAYER_NOT_EXECUTED)
+    ).length;
+    return [name, Object.freeze({
+      chunkObservations: observations.length,
+      executedChunkObservations: observations.filter(status => status !== LAYER_NOT_EXECUTED).length,
+      notExecutedChunkObservations: observations.filter(status => status === LAYER_NOT_EXECUTED).length,
+      executedLanguages,
+      notExecutedLanguages: runtimeRows.length - executedLanguages,
+      statusCounts: Object.freeze({ ...statusCounts })
+    })];
+  }));
+  return Object.freeze({
+    ...aggregate,
+    componentCoverage: Object.freeze(componentCoverage)
+  });
 }
 
 export function executeRuntimeOnRealText(languageBase,value,chunkIndex=0){

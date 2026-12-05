@@ -400,3 +400,8 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 La auditoría debe aceptar únicamente archivos regulares dentro del workspace. La prueba `bloquea un documents.jsonl simbólico sin leer ni exponer el archivo externo` protege la frontera: bloqueo, diagnóstico estable, preservación y no divulgación del contenido/ruta enlazados. Commit `58a62bf`; ejecución pendiente.
 
 - Fixture de symlink: payload externo sintético JSONL válido con terminador de línea real; commit `3e075f2`.
+
+
+### Bloqueo de archivos de recepción simbólicos
+
+La auditoría rechaza tanto `documents.jsonl` como `resource.json` cuando son enlaces simbólicos. Los tests sintéticos comprueban bloqueo, acción de revisión manual y ausencia de filtración de marcador/ruta externa. Ejecución CI pendiente.

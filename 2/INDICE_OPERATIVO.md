@@ -451,3 +451,5 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Comando reproducible: `npm --prefix 2 run discover:development-source-candidates`.
 - [Ficha DATA-191](docs/DATA_191_UPSTREAM_SOURCE_CANDIDATE_INVENTORY.md).
 
+- Verificación no destructiva del JSON comprometido contra el manifiesto upstream fijado: `npm --prefix 2 run verify:development-source-candidate-inventory`; integrada al workflow DATA-185.
+

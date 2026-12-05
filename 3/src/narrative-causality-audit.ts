@@ -164,7 +164,6 @@ export function auditNarrativeCausality(
     events.set(event.eventId, event);
   }
 
-  const linkIds = new Set<string>();
   const seenLinkIds = new Set<string>();
   const links: NarrativeCausalLinkInput[] = [];
   const signals: NarrativeCausalSignal[] = [];
@@ -191,7 +190,6 @@ export function auditNarrativeCausality(
       excludedAmbiguousLinks += 1;
       continue;
     }
-    linkIds.add(link.linkId);
     const cause = events.get(link.causeEventId);
     const effect = events.get(link.effectEventId);
     if (!cause || !effect) throw new RangeError("Los extremos del vínculo deben ser eventos supported de esta entrada.");

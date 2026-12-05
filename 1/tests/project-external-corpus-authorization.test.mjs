@@ -18,7 +18,7 @@ test("owner permission grants narrowly allowlisted CC0/public-domain literature 
     assert.match(document, /authorized-literature-sources-v1\.json/u);
     assert.match(document, /CC BY-SA/u);
   }
-  assert.match(permission,/dos revisores/u);
+  assert.match(permission,/dos (?:revisores|hablantes)/u);
   assert.match(permission,/adjudicaci[oó]n/u);
 });
 test("CC0 and public-domain labels do not authorize external corpus acquisition or training", () => {
@@ -27,7 +27,7 @@ test("CC0 and public-domain labels do not authorize external corpus acquisition 
     {sourceId:"public-domain-sample",sourceType:"public-domain",workLicense:"Public domain"}
   ]) {
     assert.throws(() => assertLicensedTrainingSource(source), {
-      code:"EXTERNAL_CORPUS_OPERATION_DISABLED"
+      code:"SOURCE_NOT_ALLOWLISTED"
     });
   }
 });

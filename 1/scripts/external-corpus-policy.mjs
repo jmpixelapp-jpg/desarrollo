@@ -89,7 +89,8 @@ export function assertLicensedTrainingSource(source) {
         source.pdfPageRange?.from !== 15 || source.pdfPageRange?.to !== 45 ||
         source.ocrLanguage !== "ind" ||
         source.rightsProofUrl !== "https://commons.wikimedia.org/wiki/File:Si_Djamin_dan_si_Djohan.pdf" ||
-        source.authorProofUrl !== "https://id.wikisource.org/wiki/Pengarang:Merari_Siregar") {
+        source.authorProofUrl !== "https://id.wikisource.org/wiki/Pengarang:Merari_Siregar" ||
+        source.lawProofUrl !== "https://www.wipo.int/wipolex/en/legislation/details/15600") {
       rejectSource(id,"SOURCE_NOT_ALLOWLISTED","Indonesian scan does not match the approved original scan and rights evidence.");
     }
     return true;

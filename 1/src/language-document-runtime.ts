@@ -65,8 +65,8 @@ import {
   MAX_CANONICAL_APPROVED_LEXICON_ENTRIES
 } from "./canonical-document-language-segmentation.js";
 
-export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.13.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.40" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.14.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.41" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -147,7 +147,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly characterNgramProfileEvidence: "optional-private-orthographic-log-likelihood-not-calibrated";
   readonly automaticLanguageDetection: "not-implemented";
   readonly morphology: "optional-reviewed-exact-form-lookup-with-unicode-case-fold-and-variant-scoped-prefix-suffix-and-circumfix-paradigm-generation";
-  readonly syntax: "optional-reviewed-exact-sentence-dependency-template-lookup";
+  readonly syntax: "optional-reviewed-exact-sentence-and-reviewed-morphology-anchored-lemma-upos-sequence";
   readonly grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-complete-explicit-ud-feats-preservation-and-selected-agreement-diagnostics";
   readonly contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention";
   readonly semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence";
@@ -371,7 +371,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   characterNgramProfileEvidence: "optional-private-orthographic-log-likelihood-not-calibrated",
   automaticLanguageDetection: "not-implemented",
   morphology: "optional-reviewed-exact-form-lookup-with-unicode-case-fold-and-variant-scoped-prefix-suffix-and-circumfix-paradigm-generation",
-  syntax: "optional-reviewed-exact-sentence-dependency-template-lookup",
+  syntax: "optional-reviewed-exact-sentence-and-reviewed-morphology-anchored-lemma-upos-sequence",
   grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-complete-explicit-ud-feats-preservation-and-selected-agreement-diagnostics",
   contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention",
   semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence",
@@ -394,7 +394,7 @@ const LIMITATIONS = Object.freeze([
   "La auditoría de pares de puntuación solo evalúa pares direccionales declarados por la política; no resuelve comillas simétricas ni sustituye UAX #9.",
   "La auditoría bidi es estructural y no implementa UAX #9 ni reordena visualmente el texto.",
   "El perfil opcional de n-gramas solo aporta log-verosimilitudes ortográficas privadas por bloque; exige JSON canónico y SHA-256 válidos, nunca asigna idioma ni reemplaza validación gold independiente.",
-  "La sintaxis opcional solo consulta plantillas exactas de oración con dependencias en paquetes propios verificados; no generaliza a oraciones nuevas ni sustituye un parser productivo. No se ejecutan análisis semántico, literario, traducción ni transliteración. La búsqueda morfológica sigue siendo exacta y limitada a recursos aprobados.",
+  "La sintaxis opcional usa plantillas exactas y, solo cuando un recurso revisado declara same-lemma-upos-sequence, puede reutilizar dependencias en otra flexión de la misma secuencia de lemas/UPOS con evidencia morfológica única y alineada. No acepta lemas nuevos, reordenamiento ni morfología ambigua; no sustituye un parser productivo. No se ejecutan análisis literario, traducción ni transliteración.",
   "La reconciliación morfosintáctica preserva también las relaciones entre cláusulas, conectores y spans absolutos explícitamente anotados en el paquete sintáctico verificado; no infiere causalidad ni relaciones ausentes del recurso.",
   "La comprobación de cláusulas y conectores conserva procedencia, referencias de revisión y hash del recurso. Los spans se vuelven a validar contra la oración fuente y no se transforman en hechos semánticos inferidos.",
   "La nueva reconciliación gramatical cruza únicamente los UPOS de las formas morfológicas aprobadas con los tokens y arcos de dependencias de la oración exacta; no infiere roles semánticos ni desambigua por contexto.",
@@ -1191,6 +1191,7 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
   if (parsed.approvedSyntaxEntries !== undefined) {
     for (const { node, resolution: blockLanguageResolution } of blockDeclarations) {
       const sentenceBlock = sentence.blocks.find(block => block.nodeId === node.id);
+      const morphologyProfile = morphologyProfiles.find(item => item.nodeId === node.id);
       const sentenceSegments = sentenceBlock === undefined ? [] : sentence.segments
         .slice(sentenceBlock.segmentStartIndex, sentenceBlock.segmentStartIndex + sentenceBlock.segmentCount)
         .filter(segment => segment.kind === "sentence");
@@ -1199,7 +1200,8 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
           languageTag: blockLanguageResolution.canonicalTag,
           startUtf16: segment.startUtf16,
           text: segment.text,
-          entries: parsed.approvedSyntaxEntries
+          entries: parsed.approvedSyntaxEntries,
+          ...(morphologyProfile === undefined ? {} : { morphology: morphologyProfile.analysis })
         });
         if (analysis.status === "rejected") {
           return failure("rejected", "runtime-syntax-" + analysis.error.code, analysis.error.message,

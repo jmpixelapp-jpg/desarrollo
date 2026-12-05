@@ -27,7 +27,6 @@ export interface NarrativeEventInterpretationDossier {
     entryId: string;
     domain: "knowledge" | "memory";
     continuityGroupId: string;
-    continuityGroupId: string;
     sourceCharacterId: string;
     itemId: string;
     timelineId: string;
@@ -81,6 +80,7 @@ export interface NarrativeEventInterpretationDossier {
     precedingKnowledgeContext: readonly Readonly<{
       entryId: string;
       domain: "knowledge" | "memory";
+      continuityGroupId: string;
       itemId: string;
       eventKind: string;
       epistemicOrOriginKind: string;

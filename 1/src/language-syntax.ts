@@ -127,7 +127,7 @@ export interface LanguageSyntaxSuccess {
     readonly endUtf16: number;
     readonly textLengthUtf16: number;
   };
-  readonly method: "reviewed-exact-sentence-dependency-template";
+  readonly method: "reviewed-exact-sentence-dependency-template" | "reviewed-exact-sentence-constituent-or-clause-template";
   readonly coverage: {
     readonly sentenceCount: number;
     readonly analyzedSentenceCount: number;
@@ -213,11 +213,11 @@ export type LanguageSyntaxPackageLoadResult =
   | LanguageSyntaxPackageBlocked;
 
 const LIMITATIONS = Object.freeze([
-  "La sintaxis se consulta por coincidencia exacta de oración completa en un recurso propio cargado desde manifiesto verificado.",
+  "La sintaxis se consulta por coincidencia exacta de oración completa en un recurso propio cargado desde manifiesto verificado; puede devolver árboles de dependencias, spans de constituyentes o relaciones entre cláusulas.",
   "No se generaliza la estructura a oraciones no presentes en el recurso, no se infieren dependencias nuevas ni se ejecuta un parser estadístico o neuronal.",
   "Las relaciones son las anotaciones explícitas del recurso; una forma ambigua conserva todos los análisis y no se decide por contexto no disponible.",
   "La revisión del manifiesto y sus dos referencias de revisores son requisitos de admisión del recurso, pero no sustituyen la adjudicación lingüística ni certifican que las anotaciones sean correctas.",
-  "Los spans de token son relativos a la oración en el paquete y se convierten a offsets UTF-16 absolutos al analizar el documento."
+  "Los spans de tokens, constituyentes, conectores y cláusulas son relativos a la oración en el paquete y se convierten a offsets UTF-16 absolutos al analizar el documento."
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -675,14 +675,25 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
     });
   }
   const matching = localeEntries.filter(entry => entry.sentence === text);
+  const addAbsoluteSpan = (span: LanguageSyntaxSpan) => Object.freeze({
+    ...span,
+    startUtf16: startUtf16 + span.startUtf16,
+    endUtf16: startUtf16 + span.endUtf16
+  });
   const candidates = matching.map(entry => Object.freeze({
     entryId: entry.entryId,
+    annotationKind: entry.annotationKind,
     tokens: Object.freeze(entry.tokens.map(token => Object.freeze({
       ...token,
       startUtf16: startUtf16 + token.startUtf16,
       endUtf16: startUtf16 + token.endUtf16
     }))),
     dependencies: entry.dependencies,
+    constituents: Object.freeze(entry.constituents.map(addAbsoluteSpan)),
+    clauses: Object.freeze(entry.clauses.map(addAbsoluteSpan)),
+    ...(entry.connector === undefined ? {} : { connector: addAbsoluteSpan(entry.connector) }),
+    ...(entry.relation === undefined ? {} : { relation: entry.relation }),
+    ...(entry.construction === undefined ? {} : { construction: entry.construction }),
     resourceId: entry.resourceId,
     provenance: Object.freeze({
       sourceReference: entry.sourceReference,
@@ -709,7 +720,9 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
     status: complete ? "complete" : "partial",
     language: Object.freeze({ tag: locale.canonicalTag, baseLanguage: locale.baseLanguage, resolution: "exact-variant" }),
     source: Object.freeze({ startUtf16, endUtf16, textLengthUtf16: text.length }),
-    method: "reviewed-exact-sentence-dependency-template",
+    method: candidates.every(candidate => candidate.annotationKind === "dependency-tree")
+      ? "reviewed-exact-sentence-dependency-template"
+      : "reviewed-exact-sentence-constituent-or-clause-template",
     coverage: Object.freeze({
       sentenceCount: 1,
       analyzedSentenceCount: status === "analyzed" ? 1 : 0,
@@ -719,7 +732,7 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
     }),
     sentences: Object.freeze([sentence]),
     warnings: Object.freeze([
-      ...(status === "ambiguous" ? ["multiple-reviewed-dependency-templates-match-the-same-sentence"] : []),
+      ...(status === "ambiguous" ? ["multiple-reviewed-syntax-annotations-match-the-same-sentence"] : []),
       ...(status === "unmatched" ? ["sentence-not-covered-by-approved-syntax-template"] : [])
     ]),
     limitations: LIMITATIONS

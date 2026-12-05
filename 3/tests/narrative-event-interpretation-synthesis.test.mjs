@@ -232,3 +232,35 @@ test("projects indirect reference-chain claims only when the matched endpoint ev
 test("rejects reference-chain context from another project",()=>{
  assert.throws(()=>synthesizeNarrativeEventInterpretation({work,referenceChainContext:{projectId:"other",items:[]}}),/mismo proyecto/u);
 });
+
+test("adds cross-document prior knowledge only with explicit editorial order and reviewed identity continuity",()=>{
+ const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"decision-in-chapter-2",kind:"decision",eventId:"e2",chronologyOrder:1,timelineId:"main",status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-2","La alarma sonó.")}
+ ]}]};
+ const characterKnowledgeContext={projectId:"synthesis-project",evolution:{tracks:[{entries:[
+  {entryId:"chapter-1-knowledge",domain:"knowledge",continuityGroupId:"continuity-ana",sourceCharacterId:"ana",itemId:"alarm-secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:9,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {entryId:"chapter-1-ambiguous-memory",domain:"memory",continuityGroupId:"continuity-ana",sourceCharacterId:"ana",itemId:"alarm-secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:10,eventKind:"recalled",epistemicOrOriginKind:"remembered",sourceStatus:"ambiguous",sequenceStatus:"order-tie",evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {entryId:"other-identity",domain:"knowledge",continuityGroupId:"continuity-luis",sourceCharacterId:"ana",itemId:"alarm-secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:8,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {entryId:"later-chapter",domain:"knowledge",continuityGroupId:"continuity-ana",sourceCharacterId:"ana",itemId:"alarm-secret",timelineId:"main",documentId:"chapter-2",revision:1,documentOrder:2,chronologyOrder:0,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-2","La alarma sonó.")}
+ ]}]}};
+ const documentOrders=[{documentId:"chapter-1",revision:1,documentOrder:1},{documentId:"chapter-2",revision:1,documentOrder:2}];
+ const characterContinuityBindings=[{characterId:"ana",continuityGroupId:"continuity-ana",status:"reviewed-continuity"}];
+ const withoutReview=synthesizeNarrativeEventInterpretation({work,characterArcs,characterKnowledgeContext,documentOrders});
+ assert.deepEqual(withoutReview.dossiers.find(x=>x.eventId==="e2").characterArcEntries[0].precedingKnowledgeContext,[]);
+ const report=synthesizeNarrativeEventInterpretation({work,characterArcs,characterKnowledgeContext,documentOrders,characterContinuityBindings});
+ const context=report.dossiers.find(x=>x.eventId==="e2").characterArcEntries[0].precedingKnowledgeContext;
+ assert.deepEqual(context.map(x=>x.entryId),["chapter-1-knowledge","chapter-1-ambiguous-memory"]);
+ assert.equal(context[0].contextStatus,"earlier-ordered-cross-document-observation");
+ assert.equal(context[1].contextStatus,"review-required");
+ assert.equal(report.counts.precedingKnowledgeContextEntries,2);
+ assert.equal(report.counts.ambiguousPrecedingKnowledgeContextEntries,1);
+ assert.ok(report.dossiers.find(x=>x.eventId==="e2").reviewSignals.includes("character-decision-prior-knowledge-review-required"));
+});
+test("rejects cross-document knowledge context bindings that are not reviewed or use duplicate editorial order",()=>{
+ assert.throws(()=>synthesizeNarrativeEventInterpretation({work,documentOrders:[
+  {documentId:"chapter-1",revision:1,documentOrder:1},{documentId:"chapter-2",revision:1,documentOrder:1}
+ ]}),/orden editorial/u);
+ assert.throws(()=>synthesizeNarrativeEventInterpretation({work,characterContinuityBindings:[
+  {characterId:"ana",continuityGroupId:"continuity-ana",status:"identity-conflict"}
+ ]}),/continuidad interdocumental/u);
+});

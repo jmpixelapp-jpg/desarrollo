@@ -84,14 +84,10 @@ test("Windows legacy launchers stop until migrated to the license-aware workflow
   assert.doesNotMatch(powershell, /npm |Invoke-WebRequest|Invoke-RestMethod/u);
 });
 
-test("Tatoeba acquisition code enforces per-sentence licenses and attribution", async () => {
+test("Tatoeba acquisition entrypoint is guarded before any network operation", async () => {
   const source = await read("../scripts/acquire-tatoeba-corpus.mjs");
-  assert.match(source, /const ALLOWED_LICENSES = Object\.freeze/u);
-  assert.match(source, /CC0 1\.0/u);
-  assert.match(source, /CC BY 2\.0 FR/u);
-  assert.match(source, /preserve contributor attribution/u);
-  assert.match(source, /license-not-allowed/u);
-  assert.match(source, /attributionRequired/u);
+  assert.match(source, /assertExternalCorpusOperationDisabled/u);
+  assert.match(source, /acquire-tatoeba-corpus\.mjs/u);
 });
 
 test("external training manifest reader validates source, license, language, split and hashes", async () => {

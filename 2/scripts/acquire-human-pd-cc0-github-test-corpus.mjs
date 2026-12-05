@@ -321,8 +321,11 @@ async function loadApprovedRecord(sampleId) {
   }
   if (!record.manifestBook || typeof record.manifestBook !== "object" ||
       !record.expectedFrontmatter || typeof record.expectedFrontmatter !== "object" ||
-      !Array.isArray(record.sourceNoteIncludes) || record.sourceNoteIncludes.length < 1) {
-    throw new Error("El registro requiere expectativas explícitas para manifiesto y frontmatter.");
+      !Array.isArray(record.sourceNoteIncludes) || record.sourceNoteIncludes.length > 8 ||
+      record.sourceNoteIncludes.some(item => typeof item !== "string" || item.trim() !== item ||
+        item.length < 1 || item.length > 8_000) ||
+      (typeof record.manifestBook.source_note === "string" && record.sourceNoteIncludes.length === 0)) {
+    throw new Error("El registro requiere metadatos de manifiesto válidos y notas editoriales revisadas cuando existan.");
   }
   return Object.freeze({
     ...record,
@@ -416,7 +419,11 @@ export async function acquireHumanGithubPdCc0Sample({
   }
   const text = prepareMarkdownBody(parsed.body);
   const codePoints = Array.from(text).length;
-  if (codePoints < MIN_TEXT_CODE_POINTS) fail("la extracción Markdown contiene menos texto útil que el mínimo.");
+  const minimumCodePoints = record.minimumCodePoints ?? MIN_TEXT_CODE_POINTS;
+  if (codePoints < minimumCodePoints) {
+    fail("la extracción Markdown contiene " + codePoints +
+      " puntos de código, menos que el mínimo revisado de " + minimumCodePoints + ".");
+  }
   const sourceScriptEvidence = assessExpectedSourceScript(text, record.baseLanguage);
   if (!sourceScriptEvidence.matched) {
     fail("el cuerpo no contiene evidencia suficiente de las escrituras esperadas para " +

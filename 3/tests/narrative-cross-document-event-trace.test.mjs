@@ -93,7 +93,7 @@ test("reuses endpoint event indexes across repeated relation comparisons",()=>{
 
 test("expone aristas temporales y causales con dirección y estado upstream",()=>{
  const linked={...storyline,
-  temporalEdges:[{relationId:"t1",fromEventId:"e1",toEventId:"e3",relation:"before",status:"candidate",referenceEventCandidateIds:["e1"],evidence:{projectId:"p",documentId:"temporal-doc",revision:1,start:0,end:8,excerpt:"antes que"}}],
+  temporalEdges:[{relationId:"t1",fromEventId:"e1",toEventId:"e3",relation:"before",status:"candidate",referenceEventCandidateIds:["e1"],evidence:{projectId:"p",documentId:"temporal-doc",revision:1,start:0,end:9,excerpt:"antes que"}}],
   causalEdges:[{linkId:"c1",causeEventId:"e1",effectEventId:"e3",relation:"causes",status:"ambiguous",evidence:{projectId:"p",documentId:"causal-doc",revision:1,start:0,end:7,excerpt:"provocó"}}]
  };
  const report=run({storyline:linked});

@@ -2577,3 +2577,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Commits: ee8227f (filtro), 6ed1914 y f5fc5db (regresión y ajuste de span).
 - No se ejecutaron pruebas, build ni TypeScript en este entorno. CI del HEAD actualizado debe confirmarse antes de declarar validación aprobada.
 - Próximo paso: revisar los límites temporales de las demás proyecciones narrativas para asegurar que ninguna use inicio de span como sustituto de precedencia completa.
+
+
+### 2026-12-05 — COMPRENSIÓN-30: aislamiento de diálogo por proyecto y revisión
+
+- Se amplió la regresión de `narrative-event-interpretation-synthesis` con dos turnos señuelo: mismo documento/personajes/timeline, pero revisión distinta; y mismo documento/revisión, pero proyecto distinto.
+- Ambos deben quedar fuera del contexto previo de una decisión. Esto comprueba que el índice por documento/revisión/timeline/participante no filtre solo por personaje y cronología, y que la síntesis conserve el aislamiento de proyecto.
+- El test existente mantiene también la exclusión del turno solapado con la decisión y la retención de turnos ambiguos para revisión.
+- Commit: `69e99b6`. Ejecución de tests/build pendiente; no se declara validación local ni CI aprobada.

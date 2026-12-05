@@ -407,6 +407,18 @@ test("approved prefix rules generate prefixed forms and preserve derivation prov
   ]);
   assert.equal(morphology.status, "loaded");
   assert.equal(paradigms.status, "loaded", paradigms.error?.message);
+  assert.equal(morphology.entries[0].lemma, "happy");
+  assert.equal(paradigms.rules[0].appendPrefix, "un");
+  const direct = analyzeLanguageMorphology({
+    languageTag: "en",
+    startUtf16: 0,
+    text: "unhappy",
+    tokens: [{ startUtf16: 0, endUtf16: 7, text: "unhappy" }],
+    entries: morphology.entries,
+    paradigmRules: paradigms.rules
+  });
+  assert.equal(direct.status, "complete");
+  assert.equal(direct.tokens[0].candidates[0].lemma, "happy");
   const result = runDocument("en", "unhappy", morphology.entries, paradigms.rules);
   assert.notEqual(result.status, "rejected", result.error?.message);
   const candidate = result.morphologyProfiles[0].analysis.tokens[0].candidates[0];

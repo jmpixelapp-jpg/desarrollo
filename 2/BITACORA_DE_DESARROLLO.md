@@ -3847,3 +3847,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadió `data/development-corpus/source-fit-review-queue.json` con expedientes pendientes para Tomóchic (es) e I Canti (it). Se guardan métricas, referencias y líneas del Markdown upstream; no texto ni excerpts.
 - Se incorporó una regresión de privacidad: la cola no puede incluir superficies ni excerpts, no permite borrar caracteres automáticamente y no abre gates.
 - Próximo trabajo práctico: cotejar candidatos con folios de 1911 y la edición Hoepli 1920, registrar decisión individual y mantener original/hash/diff en workspace privado.
+
+## DATA-190 — exportador ejecutable de cola privada
+
+- Se implementó buildPrivateSourceFitReviewQueue() y exportPrivateSourceFitReviewQueue() en scripts/acquire-authorized-development-corpus.mjs.
+- Añadida opción --export-review-queue y script npm audit:authorized-development-corpus:review. El proceso reaudita el workspace existente sin descargar de nuevo y exporta .source-fit-review-queue.json dentro del workspace privado ignorado por Git.
+- Seguridad: catálogo allowlist validado, coordenadas validadas, salida sin texto/glifos/excerpts, destino sin symlink, temporal más rename atómico, permisos 0600. No corrige manuscritos ni cambia estados/gates.
+- Se añadieron pruebas de exportación, privacidad, permisos, reemplazo repetido, rechazo de fuentes ajenas y parsing CLI. Documentación: [DATA-190](docs/DATA_190_PRIVATE_SOURCE_FIT_REVIEW_EXPORT.md).
+- Estado de validación: pendiente CI de este HEAD. La revisión de escaneos/facsímiles de Tomóchic e I Canti sigue siendo una tarea humana y no está resuelta.
+

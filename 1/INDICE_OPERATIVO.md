@@ -474,3 +474,8 @@ El runtime acepta y conserva `approvedSemanticRelationEntries` en su tipo intern
 ### RUNTIME-30 — validación de separación mínima de checkpoints
 
 Los checkpoints intermedios serializados deben respetar la distancia mínima configurada; el checkpoint final puede quedar por debajo del intervalo si coincide con el final del documento. Hay regresiones sintéticas tanto para un checkpoint intermedio demasiado próximo como para uno demasiado lejano. La suite y CI del HEAD integrado aún deben confirmar el cambio.
+
+
+### Contrato de relaciones semánticas del runtime
+
+La prueba de integración documental verifica que `capabilities.semanticRelations` declara solo el mapeo opcional de marcos revisados a dependencias explícitas con evidencia conservadora. No equivale a interpretación semántica abierta. Regresión añadida; CI pendiente.

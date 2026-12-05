@@ -37,8 +37,9 @@ Cada incremento debe entregar una mejora tangible en los componentes 1–5: un a
 - Existe intake propio JSONL mediante `ingest:source-corpus-jsonl`, con validación de manifiesto, UTF-8, bytes, SHA-256, procedencia, tag, particiones, estructura y observaciones del texto. La persistencia privada exige controles de autoría del intake.
 - Existen preparadores, observadores y auditores de corpus original. Su presencia no demuestra que se hayan recibido y revisado 30/30 idiomas o 97/97 variantes con escritos humanos propios.
 - DATA-163 contiene actualmente **siete** muestras externas PD/CC0 allowlisted: `en`, `es`, `fr`, `it`, `pt`, `sv` y `ta`. Cubren tags base, no variantes regionales.
-- Se añadió `npm --prefix 2 run acquire:human-test-batch -- --sample all`. Este comando ejecuta los adaptadores reales de Wikisource y GitHub, separa el staging por obra y genera un informe agregado del lote. Admite también `--sample <sampleId>`.
-- **No se afirma que el comando se haya ejecutado ni que las seis obras ya hayan sido descargadas en esta tanda.** Tampoco se afirma cobertura 30/30 o 97/97. El primer paso práctico pendiente es ejecutar el lote y utilizar sus resultados reales para ampliar cobertura.
+- Se añadió `npm --prefix 2 run acquire:human-test-batch -- --sample all`. Este comando ejecuta los adaptadores reales de Wikisource y GitHub, separa el staging por obra y genera un informe agregado del lote.
+- Se añadió `prepare:human-test-corpus`: produce un JSONL preparado, con transformación NFC/LF explícita, párrafos, candidatos de oración, spans citados, métricas de grafemas, unidades y puntuación, diagnóstico lingüístico y hashes SHA-256 de fuente/derivado. El original no se sobrescribe. Admite también `--sample <sampleId>`.
+- **No se afirma que el comando se haya ejecutado ni que las seis obras ya hayan sido descargadas en esta tanda.** Tampoco se afirma cobertura 30/30 o 97/97. El nuevo lote ahora descarga cada fuente y ejecuta la preparación derivada inmediatamente después. La primera ejecución de red del lote sigue pendiente; usar sus resultados reales para corregir adaptadores y ampliar cobertura.
 
 ## Entregas inmediatas
 

@@ -6,7 +6,7 @@
 **Autorización de desarrollo:** [DATA-159](2/docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md).  
 **Implementación inicial controlada:** [DATA-185](2/docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md).
 
-El propietario autoriza la adquisición y el uso real de materiales lingüísticos externos en DATA-30 y en los componentes lingüísticos relacionados, siempre que el uso propuesto esté permitido por la licencia y los derechos de cada capa. No limitar DATA-159 a pruebas técnicas: incluye desarrollo práctico, preparación, mejora de analizadores y evaluación de componentes; entrenamiento, runtime/producto y redistribución requieren comprobar su permiso concreto.
+El propietario autoriza la adquisición y el uso real de materiales lingüísticos externos en DATA-30 y en los componentes lingüísticos relacionados, siempre que el uso propuesto esté permitido por la licencia y los derechos de cada capa. No limitar DATA-159 a pruebas técnicas: incluye desarrollo práctico, preparación, mejora de analizadores y evaluación de componentes. El propietario amplió el 5 de diciembre de 2026 la finalidad de DATA-185 para permitir entrenamiento estadístico privado del perfil DATA-194 sobre sus cinco fuentes PD/PD/CC0 revisadas; no extiende esa autorización a fuentes nuevas, modelos neuronales, runtime/producto, gold ni redistribución.
 
 **Controles obligatorios:**
 - verificar por separado obra, autoría, edición, contribuciones, traducción/transcripción/OCR, compilación, anotaciones y licencia;
@@ -16,7 +16,7 @@ El propietario autoriza la adquisición y el uso real de materiales lingüístic
 - no presentar textos externos o sintéticos como gold, escritos propios o validación nativa;
 - no elevar gates de 30 idiomas/97 tags por la mera cantidad de documentos.
 
-Los adaptadores heredados de Tatoeba, Common Voice, Wikisource, Common Corpus y entrenamiento genérico siguen bloqueados por sus guardas específicas hasta que sean migrados y probados individualmente. **No** usar una autorización general para saltarse esas guardas. Para desarrollo externo, usar el nuevo allowlist y el flujo DATA-185, que solo admite recursos previamente revisados y fijados.
+Los adaptadores heredados de Tatoeba, Common Voice, Wikisource, Common Corpus y entrenamiento genérico siguen bloqueados por sus guardas específicas hasta que sean migrados y probados individualmente. **No** usar una autorización general para saltarse esas guardas. Para desarrollo y entrenamiento externo, usar el allowlist y el flujo DATA-185/DATA-194, que solo admiten recursos previamente revisados y fijados. DATA-194 guarda únicamente perfiles privados de frecuencias con n-gramas hasheados; excluye del entrenamiento fuentes incompletas, con omisiones o con ajuste inconsistente de idioma, escritura o dirección.
 
 No eludir autenticación, paywalls, cuotas, términos de servicio ni controles técnicos; no recolectar datos personales innecesarios. La licencia de una colección no sustituye los derechos de los textos subyacentes.
 

@@ -3824,3 +3824,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - La integración transversal mantiene un fallo ajeno a DATA-30: test RUNTIME-30 de evidencia de autoría Project Gutenberg. No modificar Área 1 desde este frente.
 - Los textos externos de Internet siguen sin descargarse ni procesarse por DATA-30: el root policy vigente limita esa excepción a RUNTIME-30. DATA-187 conserva solo el descubrimiento documental de fuentes candidatas.
 - Validación de referencia: PR #363, run Área 2-3 #47493765305; run transversal #47493765330 en curso al documentar.
+
+## DATA-30 — protección de duplicados normalizados en la ingesta JSONL (2026-12-05)
+
+- Se amplió `source-corpus-jsonl-ingestion.ts`: dentro de cada variante ahora compara una huella efímera sobre NFKC, saltos de línea canónicos y espacios colapsados; detecta duplicados aunque la composición Unicode o el formato de espacios/saltos difiera.
+- No convierte ni sobrescribe el manuscrito: el hash por documento y la firma del recurso permanecen vinculados al texto/bytes originales. Se mantienen diferencias de mayúsculas/minúsculas.
+- Se añadieron dos regresiones: equivalencia NFKC + combinación de marcas + whitespace; y no colisión por diferencias de capitalización.
+- Archivos: `src/source-corpus-jsonl-ingestion.ts`, `tests/source-corpus-jsonl-ingestion.test.mjs`, `docs/SOURCE_CORPUS_JSONL_INGESTION_0.1.0.md`.
+- Validación CI del nuevo commit pendiente. No se cambian DATA-30/G-DATA-30/G-EXTRACT-30 ni la política de fuentes.

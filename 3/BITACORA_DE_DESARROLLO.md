@@ -2443,3 +2443,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Próximo paso: validar build y suites; después extender la misma integración a conocimiento adquirido a través de diálogo y referencias entre documentos, sin romper los límites de cronología ni identidad.
 
 - Revisión posterior del cambio: corregí el separador compuesto del índice para reutilizar exactamente la misma clave documental que el índice previo ya existente; commit `d39d30cd39b3aecbcea48b2a4949149abe28bffc`. Se detectó por inspección estática; no se presenta como validación de ejecución. CI pendiente.
+
+
+## COMPRENSIÓN-30 — indexación de diálogo previo por participante (2026-12-04)
+
+- `narrative-event-interpretation-synthesis.ts` añade un índice compuesto por acontecimiento, timeline y participante para recuperar el diálogo anterior de una decisión sin recorrer todos los turnos candidatos del acontecimiento para cada personaje.
+- Se conserva la validación exacta de proyecto, documento, revisión, span anterior, timeline y participación como hablante o destinatario. Los turnos ambiguos siguen en `review-required`; no se infiere influencia causal ni comprensión.
+- Regresión sintética con 1.200 turnos irrelevantes, un turno pertinente y otro del timeline alternativo; el expediente debe conservar exclusivamente el turno pertinente.
+- Código y prueba incorporados en esta tanda. Validación de build, TypeScript y suites pendiente de CI sobre el HEAD resultante.
+- Próximo paso: enlazar diálogo con adquisición explícita de conocimiento solo cuando exista evidencia de transmisión y recepción anotada; mantener separados el acto de comunicar, el conocimiento adquirido y la decisión posterior.

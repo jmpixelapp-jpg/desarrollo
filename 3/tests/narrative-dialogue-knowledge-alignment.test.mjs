@@ -49,7 +49,7 @@ test("reports eligible answer/disclosure turns that lack an explicit information
 
 
 test("isolates matching timeline acquisitions from same-information events in alternate timelines",()=>{
- const alternate={...acquired,eventId:"knowledge-alternate",timelineId:"alternate",chronologyOrder:1};
+ const alternate={...acquired,eventId:"knowledge-alternate",timelineId:"alternate",chronologyOrder:1,status:"ambiguous"};
  const report=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[alternate,acquired]});
  assert.equal(report.findings[0].status,"compatible-acquisition-after-utterance");
  assert.deepEqual(report.findings[0].acquisitionEventIds,["knowledge-1"]);

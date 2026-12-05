@@ -3478,3 +3478,11 @@ Ajuste posterior de validación: el agregador ahora comprueba estructura de even
 
 - [x] Exponer en el informe del proyecto una cola unificada de revisión humana para los cuatro módulos candidatos, conservando documento, revisión y módulo de procedencia.
 - [ ] Confirmar type-check, build, suite de Área 3 e integración 2→3 de los últimos cambios.
+
+
+## 2026-12-05 — reproducibilidad de auditoría de evolución
+
+- [x] Eliminar dependencia del locale del host en el desempate de eventos y transiciones de personajes.
+- [x] Añadir regresión con IDs Unicode de orden ordinal conocido.
+- [x] Documentar el contrato de ordenación y sus límites.
+- [ ] Confirmar typecheck, build y suite completa en CI para el nuevo HEAD.

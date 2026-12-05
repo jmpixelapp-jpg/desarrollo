@@ -1,3 +1,5 @@
+> **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30 (Carpeta 1), DATA-30 (Carpeta 2) y COMPRENSIÓN-30 (Carpeta 3) se desarrollan simultáneamente. Ninguna área espera el cierre de otra para implementar, probar, documentar, preparar datos o evaluar tareas independientes. Los gates son criterios separados de aceptación, no fases de autorización. Las dependencias técnicas reales condicionan únicamente la integración que las necesita; mientras tanto se continúa el resto del trabajo. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
 # RUNTIME-30 0.6.18 — motor documental Unicode y estado multilingüe — 4 de diciembre de 2026
 
 > **Política vigente de material externo:** `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` autoriza adquisición, almacenamiento, procesamiento, entrenamiento y evaluación cuando la licencia de cada fuente lo permita. Tatoeba texto CC0 1.0 / CC BY 2.0 FR está habilitado con atribución por registro y staging privado. Ver [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).

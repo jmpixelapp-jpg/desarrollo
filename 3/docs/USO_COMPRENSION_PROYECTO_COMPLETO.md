@@ -181,3 +181,6 @@ Contadores: `characterArcDossiers`, `characterArcAnnotations`, `characterArcDeci
 ## Entrada de asignaciones de participantes de diálogo desde Área 2
 
 `understandMultilingualProject` acepta opcionalmente `dialogueParticipantAssignments`, el envelope serializado `narrative-dialogue-participant-resolution` del contrato `1.0.0`. El adaptador local `adaptNarrativeDialogueParticipantWire` verifica proyecto, documento, revisión, estado candidate, fuente narrator-reported, offsets UTF-16 y excerpt exacto contra cada snapshot. Las referencias pronominales sin resolver se convierten en `NarrativePronounReference` con lista de candidatos vacía, `candidateStatus: unresolved` y `resolutionStatus: not-confirmed`, y se incorporan al análisis documental correspondiente. No se vuelve a detectar pronombres ni se inventan antecedentes. Se rechazan spans duplicados y revisiones obsoletas. Los contadores `importedParticipantAssignments` e `importedUnresolvedPronounReferences` permiten auditar el material importado.
+
+
+El adaptador también conserva por documento `status` (`complete` o `limit-reached`) y `processedInterventions`. Si algún productor informa `limit-reached`, el informe agregado se marca `partial`; no se interpreta un resultado truncado como ausencia de asignaciones. Esta condición tiene una prueba de regresión propia.

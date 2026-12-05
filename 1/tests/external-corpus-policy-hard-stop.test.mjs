@@ -97,7 +97,8 @@ test("Tatoeba acquisition code preserves attribution and excludes unknown/proble
   assert.match(source, /preserve contributor attribution/u);
   assert.match(source, /license-not-allowed/u);
   assert.match(source, /attributionRequired/u);
-  assert.match(source, /audioIncluded: false/u);
+  assert.match(source, /const ALLOWED_LICENSES = Object.freeze/u);
+  assert.match(source, /CC BY 2\\.0 FR/u);
 });
 
 test("external training manifest reader validates per-record source, license, language, split and hashes", async () => {

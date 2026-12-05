@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   assertExplicitCc0Evidence,
+  assertExplicitLicenseEvidence,
   assertWikisourcePageUrlMatchesTitle,
   wikisourceHtmlToText
 } from "../scripts/acquire-human-pd-cc0-test-corpus.mjs";
@@ -113,4 +114,22 @@ test("DATA-164 rejects source URLs with unreviewed revision/query overrides", ()
     ),
     /sin parámetros/u
   );
+});
+
+test("DATA-163 verifies CC BY-SA attribution evidence without relabeling the transcription as CC0", () => {
+  const html = '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
+  assert.equal(assertExplicitLicenseEvidence(
+    "Student Hidjo. Lisensi Atribusi-BerbagiSerupa Creative Commons.",
+    ["Student Hidjo","Lisensi Atribusi-BerbagiSerupa Creative Commons"],
+    html,
+    ["creativecommons.org/licenses/by-sa/4.0/"],
+    "CC-BY-SA-4.0"
+  ),true);
+  assert.throws(() => assertExplicitLicenseEvidence(
+    "Student Hidjo. Lisensi Atribusi-BerbagiSerupa Creative Commons.",
+    ["Student Hidjo","Lisensi Atribusi-BerbagiSerupa Creative Commons"],
+    '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>',
+    ["creativecommons.org/licenses/by-sa/4.0/"],
+    "CC-BY-SA-4.0"
+  ),/evidencia de CC-BY-SA-4.0 está incompleta/u);
 });

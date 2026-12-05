@@ -105,3 +105,15 @@ test("orders temporal and causal links by source event order, not identifier",()
  assert.deepEqual(result.temporalEdges.map(edge=>edge.relationId),["tr1","a-tr"]);
  assert.deepEqual(result.causalEdges.map(edge=>edge.linkId),["c1","a-cause"]);
 });
+
+test("rejects oversized event inventories before building global indexes",()=>{
+ const x=fixture();
+ x.eventGraph.events=Array.from({length:20_001},(_,i)=>({eventId:"event-"+i}));
+ assert.throws(()=>buildNarrativeStorylineContext(x),/límite de 20.000 eventos/u);
+});
+test("rejects oversized relation inventories before building adjacency maps",()=>{
+ const x=fixture();
+ x.eventGraph.events[0].outgoingTemporalRelations=[];
+ x.consequences.events[0].causalEdgesAsCause=Array.from({length:50_001},(_,i)=>({linkId:"link-"+i}));
+ assert.throws(()=>buildNarrativeStorylineContext(x),/límite de 50.000 relaciones/u);
+});

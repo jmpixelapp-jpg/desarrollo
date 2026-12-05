@@ -234,3 +234,8 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - compareDialogueSpeakerWithPronounCandidates ahora comprueba cardinalidad/estado, IDs únicos, tipo character, forma literal, evidencia exacta, orden antecedente-pronombre y distancia UTF-16 antes del cruce con hablantes.
 - Regresiones para estados inconsistentes y evidencia manipulada. Commits cbad0357a25909261056c5bf14f056e26f9ca9dc y 064ae992a9f002b24d9ac098003a5421e0188ec2; CI pendiente.
 - Bitácora: BITACORA_DE_DESARROLLO.md.
+### Estado de validación — antecedentes pronominales
+
+- Primera ejecución: TypeScript PASS; 2.709/2.713 tests PASS; cuatro fallos fueron incompatibilidades de fixtures con la nueva validación (distancia UTF-16/span y unresolved válido), no errores del compilador.
+- Fixtures corregidos en b7ded365a1891d0c215d08cacca851f02bf7d3e3 y 986ce1fc98de221361dba8ea3e34dc1258717cf8.
+- CI nueva #47458839475, #47458845124 y #47458845101 pendiente. Bitácora: BITACORA_DE_DESARROLLO.md.

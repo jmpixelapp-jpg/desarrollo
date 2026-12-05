@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 /**
  * DATA-163 — obtains one pre-reviewed, explicit PD/CC0 Wikisource work for
  * private technical acquisition tests. It never updates DATA-30 or product data.

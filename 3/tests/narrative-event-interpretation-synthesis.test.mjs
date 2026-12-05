@@ -89,7 +89,7 @@ test("adds earlier same-document knowledge and memory as candidate context for c
   {annotationId:"decision-context",kind:"decision",eventId:"e1",chronologyOrder:5,timelineId:"main",status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-1","Ana abrió la puerta.")}
  ]}]};
  const characterKnowledgeContext={projectId:"synthesis-project",evolution:{tracks:[{entries:[
-  {entryId:"prior-knowledge",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",scopedCharacterId:"chapter-1@1::ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:2,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {entryId:"prior-knowledge",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",scopedCharacterId:"chapter-1@1::ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:2,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceId:"source-luis",sourceRelation:"transmitted",sourceEventId:"e-disclosure",sourceChain:["source-luis","e-disclosure"],sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
   {entryId:"ambiguous-memory",domain:"memory",continuityGroupId:"g-ana",sourceCharacterId:"ana",scopedCharacterId:"chapter-1@1::ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:3,eventKind:"recalled",epistemicOrOriginKind:"remembered",sourceStatus:"ambiguous",sequenceStatus:"order-tie",evidence:evidence("chapter-1","Ana abrió la puerta.")},
   {entryId:"later-knowledge",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",scopedCharacterId:"chapter-1@1::ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:6,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
   {entryId:"other-character",domain:"knowledge",continuityGroupId:"g-luis",sourceCharacterId:"luis",scopedCharacterId:"chapter-1@1::luis",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:1,eventKind:"acquired",epistemicOrOriginKind:"reported",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
@@ -101,6 +101,10 @@ test("adds earlier same-document knowledge and memory as candidate context for c
  const decision=report.dossiers.find(x=>x.eventId==="e1").characterArcEntries[0];
  assert.deepEqual(decision.precedingKnowledgeContext.map(x=>x.entryId),["prior-knowledge","ambiguous-memory"]);
  assert.equal(decision.precedingKnowledgeContext[0].contextStatus,"earlier-ordered-observation");
+ assert.equal(decision.precedingKnowledgeContext[0].scopedCharacterId,"chapter-1@1::ana");
+ assert.equal(decision.precedingKnowledgeContext[0].sourceRelation,"transmitted");
+ assert.equal(decision.precedingKnowledgeContext[0].sourceEventId,"e-disclosure");
+ assert.deepEqual(decision.precedingKnowledgeContext[0].sourceChain,["source-luis","e-disclosure"]);
  assert.equal(decision.precedingKnowledgeContext[1].contextStatus,"review-required");
  assert.equal(report.counts.eventsWithPrecedingKnowledgeContext,1);
  assert.equal(report.counts.precedingKnowledgeContextEntries,2);

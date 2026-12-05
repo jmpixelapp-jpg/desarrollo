@@ -12,7 +12,7 @@ La API acepta opcionalmente `approvedLexiconEntries` para cualquiera de los 30 i
 
 ## Capa sintáctica opcional — motor 0.1.0
 
-La API `processLanguageDocument(input)` puede ejecutar `approvedSyntaxEntries` procedentes de `loadApprovedLanguageSyntaxFromPackage`. El cargador verifica manifiesto propio, revisión independiente y bytes reales por longitud/SHA-256. El motor compara cada oración segmentada con plantillas exactas de tres tipos: árboles de dependencias (tokens, lema, UPOS y arcos), spans de constituyentes con roles gramaticales, y relaciones entre cláusulas con conectores. Los offsets relativos se convierten a UTF-16 absolutos. Los spans se normalizan por posición de fuente; los intervalos realmente solapados se rechazan en el contrato actual.
+La API `processLanguageDocument(input)` puede ejecutar `approvedSyntaxEntries` procedentes de `loadApprovedLanguageSyntaxFromPackage`. El cargador verifica manifiesto propio, revisión independiente y bytes reales por longitud/SHA-256. El motor compara cada oración segmentada con plantillas exactas de tres tipos: árboles de dependencias (tokens, lema, UPOS y arcos), spans de constituyentes con roles gramaticales, y relaciones entre cláusulas con conectores. Los offsets relativos se convierten a UTF-16 absolutos. Los spans se ordenan por posición de fuente, permiten jerarquías totalmente anidadas y rechazan cruces parciales no jerárquicos.
 
 Se conservan análisis alternativos como ambiguos y las oraciones no cubiertas quedan `unmatched`. Esta implementación es consulta exacta de plantillas, no parsing general: no infiere estructuras de oraciones nuevas ni determina roles semánticos por contexto.
 

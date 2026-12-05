@@ -43,6 +43,15 @@ function fakeMetadata() {
   };
 }
 
+test("DATA-183 refuses metadata scans beyond the pinned shard row count before network", async () => {
+  let requests = 0;
+  await assert.rejects(inspectPinnedPleiasParquetShard({
+    fetchImpl: async () => { requests += 1; throw new Error("unexpected network access"); },
+    sampleRowsLimit: 46375
+  }), /sampleRowsLimit/u);
+  assert.equal(requests, 0);
+});
+
 test("DATA-183 reads exact HTTP byte ranges and enforces response integrity", async () => {
   const calls = [];
   const fetchImpl = async (url, options) => {
@@ -159,7 +168,7 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
   assert.equal(report.metadataSample.sampleRowEndExclusive, 500);
   assert.equal(report.metadataSample.openCultureRows, 2);
   assert.equal(report.metadataSample.openCulturePublicDomainOrCc0Rows, 1);
-  assert.equal(report.metadataSample.requestedRowCount, 2);
+  assert.equal(report.metadataSample.requestedRowCount, 500);
   assert.equal(report.metadataSample.openCultureAttributionLicenseRows, 1);
   assert.deepEqual(report.metadataSample.languages, { en: 1, pt: 1, xx: 1 });
   assert.deepEqual(report.metadataSample.openCultureCollections, {
@@ -232,4 +241,5 @@ test("DATA-183 reuses the exact path, size and LFS OID from the complete pinned-
   assert.equal(requests[0].range, "bytes=8-15");
   assert.equal(requests[1].range, "bytes=18-25");
   assert.equal(report.metadataSample.openCulturePublicDomainOrCc0Rows, 1);
+  assert.equal(report.metadataSample.requestedRowCount, 2);
 });

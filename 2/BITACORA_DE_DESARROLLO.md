@@ -1,3 +1,15 @@
+## 2026-12-05 — DATA-30: lote multi-licencia 30/30 idiomas base y trazabilidad de fuente
+
+- El catálogo de Wikisource pasó de identificarse como PD/CC0 exclusivamente a `AREA2-DATA163-VERIFIED-HUMAN-LICENSED-TEST-SOURCES`: contiene Tamil CC0 y dos recursos con obra PD + transcripción CC BY-SA 4.0 (danés e indonesio). Los adaptadores preservan la licencia exacta y exigen atribución para CC BY-SA.
+- Se añadieron los recursos danés `Den lille Havfrue` (revisión Wikisource oldid 68236) e indonesio `Student Hidjo` (oldid 197237). El segundo está explícitamente clasificado como transcripción incompleta (cinco capítulos visibles), para probar alertas de incompletitud; no se cuenta como completo ni gold.
+- Se añadió Romanian DraCor `Iorgu de la Sadagura` como registro CC0 fijado al commit `ec0853024c90e51f0e2f7e0d56770e1440a4a2fc`, archivo TEI `tei/alecsandri-iorgu-de-la-sadagura.xml` y Git blob SHA-1 `aa77e56988dccd9076e98ddb6dbdd2e18f1c9479`. El adaptador verifica licencia y metadatos de la obra, convierte el body preservando headings, hablantes, acotaciones, párrafos y versos, y conserva el XML original más la extracción textual con SHA-256 separados.
+- El runner `acquire:human-test-batch` ahora carga cuatro catálogos/adaptadores y construye 30 recursos de 30 idiomas base: 25 GitHub + 3 Wikisource + 1 Litteraturbanken + 1 DraCor TEI. `runAdapter` gestiona las dos entradas workspace-only (Litteraturbanken y DraCor) sin enviar argumentos de sample que no admiten.
+- Se actualizó la prueba de plan para comprobar 30 IDs únicos, 30 idiomas base y el recuento por adaptador. Se agregó prueba del extractor TEI y la auditoría ahora valida artefactos originales adicionales por longitud, SHA-256 y Git blob SHA-1 cuando se declara.
+- Se añadieron comandos individuales para el adaptador rumano y acciones CI/PR que incluyen su catálogo, script y pruebas.
+- **Estado real:** los catálogos/adaptadores cubren los 30 idiomas base, pero no se ha ejecutado el lote de 30 descargas en esta sesión. El staging real, los hashes recuperados y el informe de adquisición se deben registrar después de ejecutar workflow_dispatch o el comando desde un entorno con red.
+- Las 67 variantes regionales siguen pendientes de fuente y documentos específicos con evidencia. Los 1.940 textos locales siguen siendo IA-asistidos/no humanos; el lote externo no los sustituye ni se suma al corpus propio.
+- Próximos pasos concurrentes: (a) ejecutar y corregir el lote de 30 fuentes; (b) recibir escritos propios firmados para las 97 variantes; (c) fortalecer diagnósticos de calidad y deduplicación cross-source; (d) validar con CI y auditoría de staging real.
+
 ## 2026-12-05 — DATA-30: ampliar adquisición humana externa a 27 idiomas base
 
 - Se amplió `verified-github-source-catalog.json` de 5 a 25 obras fijadas al commit `9b46e42725b2a7409d057eed93498682a3801099` de `tideswellgroup/multilingual-classics-markdown`. Se agregaron 20 obras de ar, bn, cs, de, el, fa, he, hi, ja, ko, nl, no, pl, ru, th, tr, uk, ur, vi y zh.

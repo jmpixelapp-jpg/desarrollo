@@ -669,13 +669,15 @@ test("connector that partially overlaps a clause is reported and forces partial 
 
 
 
-test("dependency edges preserve the explicit tense/aspect/mood features of a verb head", () => {
+test("dependency edges preserve every reviewed FEATS category on both endpoints", () => {
   const morphology = morphologyResult({
     tokens: [
-      { startUtf16: 0, endUtf16: 4, surfaceForm: "Mara", upos: ["PROPN"] },
+      { startUtf16: 0, endUtf16: 4, surfaceForm: "Mara", upos: ["PROPN"],
+        features: { Animacy: ["Anim"], Case: ["Nom"], Number: ["Sing"] } },
       { startUtf16: 5, endUtf16: 9, surfaceForm: "sees", upos: ["VERB"],
         features: { Tense: ["Pres"], Aspect: ["Prog"], Mood: ["Ind"], VerbForm: ["Fin"], Voice: ["Act"] } },
-      { startUtf16: 10, endUtf16: 14, surfaceForm: "moon", upos: ["NOUN"] }
+      { startUtf16: 10, endUtf16: 14, surfaceForm: "moon", upos: ["NOUN"],
+        features: { Case: ["Acc"], Number: ["Sing"], Definite: ["Ind"] } }
     ]
   });
   const result = reconcileLanguageMorphosyntax({ languageTag: "en", sentence: syntaxSentence(), morphology });
@@ -685,5 +687,15 @@ test("dependency edges preserve the explicit tense/aspect/mood features of a ver
   assert.equal(subject.headPredicateFeatures.status, "analyzed");
   assert.deepEqual(subject.headPredicateFeatures.analyses[0].features, {
     Aspect: ["Prog"], Mood: ["Ind"], Tense: ["Pres"], VerbForm: ["Fin"], Voice: ["Act"]
+  });
+  assert.deepEqual(subject.dependent.morphologyAnalyses[0].features, {
+    Animacy: ["Anim"], Case: ["Nom"], Number: ["Sing"]
+  });
+  assert.deepEqual(subject.head.morphologyAnalyses[0].features, {
+    Aspect: ["Prog"], Mood: ["Ind"], Tense: ["Pres"], VerbForm: ["Fin"], Voice: ["Act"]
+  });
+  const object = result.candidates[0].relations.find(item => item.dependency.relation === "obj");
+  assert.deepEqual(object.dependent.morphologyAnalyses[0].features, {
+    Case: ["Acc"], Definite: ["Ind"], Number: ["Sing"]
   });
 });

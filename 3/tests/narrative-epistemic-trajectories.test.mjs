@@ -35,3 +35,22 @@ test("no concluye una trayectoria persistente con un solo punto comparable",()=>
 test("rejects evolution entries that contradict their parent track",()=>{const entries=[entry("a1","ana","d1","acquired"),entry("l1","luis","d1","acquired")];const r={...continuity};const bad={version:"0.1.0",projectId:"p",tracks:[{domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"ana",entries:[{...entries[0],itemId:"different"}]},{domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"luis",entries:[entries[1]]}]};assert.throws(()=>auditNarrativeEpistemicTrajectories({continuity:r,evolution:bad}),/identidad de su pista/u);});
 test("rejects duplicate evolution entry IDs across tracks",()=>{const entries=[entry("same","ana","d1","acquired"),entry("same","luis","d1","acquired")];const evolution={version:"0.1.0",projectId:"p",tracks:[{domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"ana",entries:[entries[0]]},{domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"luis",entries:[entries[1]]}]};assert.throws(()=>auditNarrativeEpistemicTrajectories({continuity,evolution}),/entryId inválido o duplicado/u);});
 test("rejects unsupported evolution and continuity report versions",()=>{const evolution={version:"0.9.0",projectId:"p",tracks:[]};assert.throws(()=>auditNarrativeEpistemicTrajectories({continuity,evolution}),/informes compatibles/u);});
+
+
+test("classifies a return to agreement after an intermediate divergence as convergence",()=>{
+ const r=run([
+  entry("a1","ana","d1","acquired"),entry("a2","ana","d2","rejected"),entry("a3","ana","d3","acquired"),
+  entry("l1","luis","d1","acquired"),entry("l2","luis","d2","acquired"),entry("l3","luis","d3","acquired")
+ ]);
+ assert.equal(r.findings[0].checkpoints.at(-1).sameAnnotationState,true);
+ assert.equal(r.findings[0].status,"annotation-states-converge");
+});
+
+test("classifies a final divergence after earlier agreement as divergence",()=>{
+ const r=run([
+  entry("a1","ana","d1","acquired"),entry("a2","ana","d2","acquired"),entry("a3","ana","d3","rejected"),
+  entry("l1","luis","d1","acquired"),entry("l2","luis","d2","acquired"),entry("l3","luis","d3","acquired")
+ ]);
+ assert.equal(r.findings[0].checkpoints.at(-1).sameAnnotationState,false);
+ assert.equal(r.findings[0].status,"annotation-states-diverge");
+});

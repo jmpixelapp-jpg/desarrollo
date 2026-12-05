@@ -36,3 +36,8 @@ Se añadieron 8 grupos con fixtures sintéticos originales: enlace por ID exacto
 ## Distinción entre coocurrencia e impacto — 2026-12-05
 
 Los expedientes por entidad exponen ahora `cooccurringEventIds` (presencia directa en `cooccurringEntityIds` del nodo de acontecimiento) e `impactEventIds` (asociación derivada de ser extremo source/target de un impacto anotado). `eventIds` conserva la unión por compatibilidad. Cada comparación de relaciones añade `sharedCooccurrenceEventIds`, intersección estricta de coocurrencias directas; `sharedEventIds` mantiene la intersección histórica de asociaciones combinadas. La distinción evita describir como co-presencia textual lo que solo es una asociación de impacto. Ninguna de las dos señales demuestra causalidad o relación semántica.
+
+
+## Endurecimiento de integridad de aristas — 2026-12-05
+
+La traza interdocumental ahora rechaza relaciones temporales y causales cuyo origen y destino sean el mismo acontecimiento. También rechaza IDs de entidad duplicados en la lista de coaparición de un evento, en lugar de normalizarlos silenciosamente durante la indexación. Se añadieron tres regresiones sintéticas. Las relaciones conservan su semántica upstream; esta capa no deduce relaciones nuevas ni interpreta coaparición como causalidad.

@@ -340,6 +340,8 @@ test("ambiguity, abstention and cross-layer conflicts remain explicit instead of
     status: "unverified",
     featureCompatibilityChecks: [{ featureName: "Person", dependentValues: [], headValues: [], status: "unverified" }]
   });
+  fixture.semanticRoles.candidates[0].relations[0].expectedArgumentUpos = ["VERB"];
+  fixture.semanticRoles.candidates[0].relations[0].argument.morphologyStatus = "conflict";
   fixture.semanticRoles.candidates[0].relations[0].status = "syntax-conflict";
   fixture.semanticRoles.candidates[0].relations[0].supported = false;
   fixture.semanticRoles.status = "partial";

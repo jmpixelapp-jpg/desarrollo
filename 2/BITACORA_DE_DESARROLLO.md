@@ -3917,3 +3917,15 @@ Suma: 26. No se detectaron escrituras inesperadas. Conteos de escritura del obse
 - Estado al preparar: pendiente del workflow que valida el nuevo uso del perfil; no cuenta todavía como una evaluación lingüística independiente ni como validación gold.
 
 **Próximos pasos:** ejecutar la suite; probar localmente con textos de desarrollo separados del corpus de entrenamiento; usar las puntuaciones únicamente como señales de diagnóstico, no como etiqueta lingüística.
+
+
+## DATA-198 — comparador contra el perfil combinado validado (run #47506465378)
+
+- GitHub Actions push y check de PR [#47506468683](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47506468683): **success**.
+- Build correcto; pruebas DATA-197/198: **5/5 pass**, incluidas las dos nuevas regresiones de DATA-198; suite completa Área 2: **1.316 tests, 1.316 pass, 0 fail**.
+- Se verificó la comparación de un escrito entrante después de reauditar el workspace/perfil, sin revelar el texto en salida ni persistirlo. El resultado son puntuaciones ortográficas de referencia; no idioma asignado, ni variante, ni probabilidad.
+- Se comprobó el rechazo de un perfil combinado alterado por hash SHA-256 antes de puntuar.
+- En el mismo workflow se reacquirieron cinco recursos DATA-185 y uno DATA-196; el perfil combinado se reconstruyó y auditó: 6 candidatos, 4 fuentes/idiomas entrenados (`da`, `en`, `fr`, `pt`), 961.912 puntos, 2 excluidos por mezcla y SHA-256 `79825d3f96eeaad05471b96841d6088dbb359bf0da448336e1c351db88330f07`; `profile-audit-passed`.
+- Los workspaces privados DATA-185, DATA-196 y DATA-197 fueron eliminados del runner al finalizar. El texto de las fuentes no se subió a Git. El comparador está documentado en `docs/DATA_198_COMBINED_PROFILE_REFERENCE_COMPARISON.md`.
+
+**Próximos pasos:** evaluar con documentos externos de desarrollo que no hayan formado parte del entrenamiento; separar conjuntos de calibración/holdout; revisar puntuaciones atípicas; ampliar las fuentes autorizadas a idiomas no representados, una obra/edición/licencia a la vez. No usar las puntuaciones como comprensión semántica o prueba de variante regional.

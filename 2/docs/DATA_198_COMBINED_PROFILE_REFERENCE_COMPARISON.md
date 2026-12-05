@@ -1,7 +1,7 @@
 # DATA-198 — comparación de escritos entrantes con el perfil DATA-197
 
 **Fecha:** 5 de diciembre de 2026.  
-**Estado:** implementación y pruebas añadidas; validación CI pendiente.
+**Estado:** implementación, pruebas específicas y suite completa validadas en GitHub Actions el 5 de diciembre de 2026.
 
 ## Objetivo
 
@@ -36,8 +36,16 @@ El resultado contiene la auditoría del perfil, las cantidades de fuentes/idioma
 - El comparador no debe decidir la admisión al corpus ni corregir texto automáticamente.
 - El escrito entrante es transitorio; el perfil no cambia. Si la entrada es un texto original del proyecto, sus reglas de privacidad y procedencia siguen aplicando.
 
+## Resultado de validación real
+
+Run [#47506465378](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47506465378) y check de PR [#47506468683](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47506468683): ambos `success`. Build correcto; cinco pruebas DATA-197/198 (incluidas las dos regresiones nuevas DATA-198) pasaron; suite completa Área 2: **1.316/1.316 tests, 0 fallos**. El workflow reacquirió las cinco fuentes DATA-185 y la fuente DATA-196, reconstruyó el perfil combinado, verificó su hash y auditoría, publicó solo agregados y eliminó los workspaces temporales.
+
+El perfil combinado resultante se mantuvo con 6 fuentes candidatas, 4 fuentes entrenadas en `da`, `en`, `fr`, `pt`, 961.912 puntos de código, dos exclusiones trazadas y estado `profile-audit-passed`. SHA-256: `79825d3f96eeaad05471b96841d6088dbb359bf0da448336e1c351db88330f07`.
+
+Las dos pruebas DATA-198 confirmaron: (a) comparación de entrada después de reauditar el perfil, con salida solo de scores y metadatos; (b) rechazo de un perfil modificado antes de puntuar. No se guardó el texto entrante ni se alteró el modelo/perfil.
+
 ## Próximos pasos
 
-1. Pasar las regresiones y suite completa de Área 2.
-2. Probar el comparador con escritos de desarrollo independientes del material que entrenó el perfil.
-3. Revisar puntuaciones atípicas manualmente y nunca promoverlas a detección automática o cobertura regional.
+1. Probar el comparador con escritos de desarrollo independientes del material que entrenó el perfil, separando muestras de calibración y evaluación.
+2. Revisar puntuaciones atípicas manualmente y nunca promoverlas a detección automática o cobertura regional.
+3. Ampliar el corpus externo autorizado con nuevas obras individualmente revisadas para idiomas todavía no representados.

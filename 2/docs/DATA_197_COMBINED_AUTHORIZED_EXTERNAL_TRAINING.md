@@ -92,11 +92,11 @@ La integración queda demostrada solo cuando el workflow concluye correctamente;
 
 ## DATA-198 — comparación de referencia con nuevos escritos
 
-Se añadió un comando privado que reaudita el perfil combinado y compara un archivo entrante mediante las puntuaciones de referencia DATA-195. No asigna idioma/variante, no calcula probabilidad y no persiste el contenido. Véase [DATA-198](DATA_198_COMBINED_PROFILE_REFERENCE_COMPARISON.md).
+Se añadió un comando privado que reaudita el perfil combinado y compara un archivo entrante mediante las puntuaciones de referencia DATA-195. No asigna idioma/variante, no calcula probabilidad y no persiste el contenido. **Validado:** [run #47506465378](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47506465378) y check de PR [#47506468683](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47506468683) success; 5 pruebas de integración, 2 específicas DATA-198, y suite Área 2 1.316/1.316. El entrenamiento combinado también se reconstruyó y auditó correctamente. Véase [DATA-198](DATA_198_COMBINED_PROFILE_REFERENCE_COMPARISON.md).
 
 ## Próximos pasos
 
-1. **Completado:** pruebas DATA-197 (3/3) y suite Área 2 (1.314/1.314).
+1. **Completado:** pruebas DATA-197/198 (5/5) y suite Área 2 (1.316/1.316) en run #47506465378.
 2. **Completado:** cinco recursos DATA-185 y uno DATA-196 adquiridos y re-auditados en CI.
 3. **Completado:** perfil combinado auditado; workspaces efímeros eliminados.
 4. Revisar manualmente los diagnósticos de Tomóchic e I Canti antes de decidir cualquier corrección o readmisión.

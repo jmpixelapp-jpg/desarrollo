@@ -123,6 +123,11 @@ test("adds earlier same-document knowledge and memory as candidate context for c
  assert.equal(report.counts.ambiguousPrecedingKnowledgeContextEntries,2);
  assert.ok(report.dossiers.find(x=>x.eventId==="e1").reviewSignals.includes("character-decision-prior-knowledge-review-required"));
  assert.ok(report.limitations.some(x=>x.includes("no evidencia de motivo ni causa")));
+ const conflictedKnowledgeContext={...characterKnowledgeContext,evolution:{tracks:characterKnowledgeContext.evolution.tracks.map(track=>({entries:track.entries.map(item=>item.continuityGroupId==="g-ana"?{...item,continuityStatus:"identity-conflict"}:item)}))}};
+ const conflictedReport=synthesizeNarrativeEventInterpretation({work,characterArcs,characterKnowledgeContext:conflictedKnowledgeContext});
+ const conflictedDecision=conflictedReport.dossiers.find(x=>x.eventId==="e1").characterArcEntries[0];
+ assert.ok(!conflictedDecision.precedingKnowledgeContext.some(item=>item.entryId==="prior-chapter-knowledge"));
+ assert.ok(conflictedDecision.precedingKnowledgeContext.some(item=>item.entryId==="baseline-knowledge"));
 });
 test("indexes preceding dialogue by event, timeline and participant without cross-context leakage",()=>{
  const contextualWork={...work,events:[event("e1","chapter-1","Antes. Ana abrió la puerta.") ]};

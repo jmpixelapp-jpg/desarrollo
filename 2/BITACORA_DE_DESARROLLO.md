@@ -3871,3 +3871,10 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - `readRegularFile` se exporta desde el script de auditoría para probar directamente su contrato interno sin acceder a datos privados ni depender de carreras de filesystem.
 - Prueba nueva: rechaza límite cero, negativo, fraccionario, NaN, infinito y fuera del rango entero seguro antes de consultar la ruta.
 - Commits `a904d16` (export de helper) y `91cd61a` (regresión). CI pendiente.
+
+
+### DATA-30 — lectura acotada sin reserva del límite completo
+
+- `readRegularFile` dejó de reservar `maxBytes + 1` bytes de una sola vez. Lee en bloques de hasta 64 KiB y acumula solo el contenido realmente leído, conservando la comprobación del byte excedente y la verificación de identidad/tamaño/tiempos del descriptor antes y después.
+- Esto evita reservar 256 MiB para un archivo pequeño solo porque ese sea el límite de la categoría.
+- Regresión sintética: un archivo pequeño se lee correctamente con `Number.MAX_SAFE_INTEGER` como límite, sin asignar ese tamaño. Commits `706c5f8` (implementación), `2f831ab` (prueba). CI pendiente.

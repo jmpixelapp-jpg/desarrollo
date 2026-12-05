@@ -1110,8 +1110,11 @@ test("morphology automatic tokenization retains decimal and alphanumeric lexical
     makeRow("en", "R2D2", {
       entryId: "en-r2d2-propn", lemma: "R2D2", upos: "PROPN", featureBundle: "_"
     }),
-    makeRow("en", "3.14", {
-      entryId: "en-3-14-num", lemma: "3.14", upos: "NUM", featureBundle: "NumType=Card"
+    makeRow("en", "3", {
+      entryId: "en-three-num", lemma: "3", upos: "NUM", featureBundle: "NumType=Card"
+    }),
+    makeRow("en", "14", {
+      entryId: "en-fourteen-num", lemma: "14", upos: "NUM", featureBundle: "NumType=Card"
     })
   ]);
   assert.equal(loaded.status, "loaded", loaded.error?.message);

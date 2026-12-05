@@ -472,3 +472,42 @@ test("technical package/runtime path is callable for each of the 30 catalogued b
     assert.equal(result.occurrences[0].selectedSenseId, "sample-sense", language.tag + ": selected synthetic sense");
   }
 });
+
+test("longer semantic surface wins overlapping occurrences without duplicate spans", async () => {
+  const rows = [
+    {
+      schemaVersion: "1.0.0",
+      entryId: "en:bank:short",
+      variantTag: "en",
+      surfaceForm: "bank",
+      senseId: "short-bank",
+      senseLabel: "bank",
+      semanticDomain: "finance",
+      contextCues: ["cash"],
+      counterCues: [],
+      minimumEvidenceHits: 1
+    },
+    {
+      schemaVersion: "1.0.0",
+      entryId: "en:bank-account:long",
+      variantTag: "en",
+      surfaceForm: "bank account",
+      senseId: "bank-account",
+      senseLabel: "bank account",
+      semanticDomain: "finance",
+      contextCues: ["cash"],
+      counterCues: [],
+      minimumEvidenceHits: 1
+    }
+  ];
+  const { loaded } = await loadEnglishBankEntries(rows);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "Mara checked the bank account after depositing cash.";
+  const result = analyzeLanguageSemanticContext({
+    languageTag: "en", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.coverage.occurrenceCount, 1);
+  assert.equal(result.occurrences[0].surfaceForm, "bank account");
+  assert.equal(text.slice(result.occurrences[0].startUtf16, result.occurrences[0].endUtf16), "bank account");
+});

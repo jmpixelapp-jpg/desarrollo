@@ -1,3 +1,13 @@
+## DATA-195 — comparación diagnóstica contra perfiles externos autorizados (5 de diciembre de 2026)
+
+Se añade un comparador de escritos frente al perfil privado DATA-194. `scripts/score-authorized-development-profile.mjs` calcula puntuaciones relativas con n-gramas Unicode 1/2/3; `scripts/compare-authorized-development-text.mjs` proporciona CLI y exige auditar antes las fuentes y el modelo. No asigna idioma, variante ni dialecto; no emite probabilidades calibradas ni persiste el texto comparado. La salida solo proporciona puntuaciones técnicas para investigar adquisición y nunca corrige/descarta documentos automáticamente.
+
+**Comando:** `npm --prefix 2 run compare:authorized-development-text -- --text-file=RUTA/ESCRITO.txt`. Entrada UTF-8 de hasta 2 MiB, memoria transitoria, sin red ni persistencia del input. Pruebas específicas añadidas; CI pendiente para la rama DATA-195.
+
+**Próximos pasos:** validar falsos positivos con géneros, épocas y escrituras mixtas; ampliar perfiles para idiomas sin fuente aprobada; mantener revisión humana y variante regional fuera de la automatización.
+
+---
+
 ## DATA-194 — entrenamiento privado con corpus externo autorizado (5 de diciembre de 2026)
 
 Se amplió DATA-185, por autorización expresa del propietario, para entrenar un perfil estadístico privado sobre sus cinco fuentes PD/PD/CC0 revisadas individualmente. El nuevo módulo `scripts/train-authorized-development-profile.mjs` genera un perfil de frecuencias 1/2/3-gramas Unicode con claves SHA-256, sin almacenar texto ni n-gramas literales en el artefacto derivado. El entrenamiento solo admite fuentes con observación completa, cero omisiones y diagnósticos consistentes de idioma, escritura y dirección; las fuentes excluidas siguen siendo adquiridas y auditables, pero no se entrenan. Runtime, producto, gold y redistribución permanecen deshabilitados.

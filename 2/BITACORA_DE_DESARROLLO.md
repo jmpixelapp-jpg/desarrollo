@@ -1,3 +1,14 @@
+## 2026-12-05 — DATA-189: localizar escrituras inesperadas por línea sin exponer el texto
+
+- El adaptador DATA-185 ahora analiza el Markdown bruto fijado y registra escrituras Unicode inesperadas con número de línea (base 1), total de puntos de código y total de líneas afectadas.
+- Implementación: `findUnexpectedScriptLineCandidates()`; persiste únicamente en `resource.acquisitionTrace.sourceFitLineCandidates` del manifiesto e índice privados.
+- Nunca conserva caracteres detectados, excerpts, superficies, offsets ni contenido de línea. Limita las líneas almacenadas a 256 por escritura y marca la truncación.
+- El resumen DATA-187 usa campos agregados cerrados, por lo que no publica identificadores o números de línea. Las auditorías aceptan workspaces antiguos sin el nuevo campo.
+- Regresiones: cinco escrituras inesperadas en líneas conocidas, límite/truncamiento, conjunto japonés esperado Han/Hiragana/Katakana, persistencia privada y ausencia del campo en informes públicos.
+- Ficha técnica: [DATA-186 — diagnóstico de escritura](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md); adquisición: [DATA-185/189](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md).
+- Estado: código y documentación guardados en rama de seguimiento; CI pendiente. No se afirma todavía que las líneas reales de Tomóchic/I Canti hayan sido recalculadas.
+- Próximo paso: ejecutar adquisición privada con DATA-189 y comparar las líneas candidatas contra los facsímiles de 1911/1920; conservar intacta la transcripción hasta una decisión editorial sustentada.
+
 ## 2026-12-05 — DATA-186: nueva señal tailandesa en revisión de Tomóchic
 
 - La repetición real DATA-185 #47477483147 confirmó que el recurso español Tomóchic contiene una aparición tailandesa aislada, además de las señales árabe/hebreo. Métrica agregada del recurso: 2 chunks árabes, 2 hebreos, 1 tailandés; 7 puntos árabes, 3 hebreos y 1 tailandés.

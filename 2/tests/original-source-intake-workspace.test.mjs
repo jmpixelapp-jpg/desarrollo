@@ -892,3 +892,16 @@ test("readRegularFile rechaza límites de bytes no positivos o no enteros antes 
     );
   }
 });
+
+
+test("readRegularFile no reserva el máximo declarado cuando el archivo es pequeño",async()=>{
+  const root=await mkdtemp(join(tmpdir(),"data30-bounded-reader-"));
+  try{
+    await writeFile(join(root,"small.json"),"{\"ok\":true}","utf8");
+    const result=await readRegularFile(root,"small.json","small.json",Number.MAX_SAFE_INTEGER);
+    assert.equal(result.bytes.toString("utf8"),"{\"ok\":true}");
+    assert.equal(result.byteLength,11);
+  }finally{
+    await rm(root,{recursive:true,force:true});
+  }
+});

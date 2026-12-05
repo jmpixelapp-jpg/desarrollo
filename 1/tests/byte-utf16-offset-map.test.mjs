@@ -13,14 +13,18 @@ const utf32Bytes=(text,little=true)=>{
 };
 const offset=(r)=>{assert.equal(r.status,'complete',r.status==='rejected'?r.error.message:'');return r.offset;};
 
-test('UTF-8: round-trip de ASCII, acentos, CJK y emoji',()=>{
- const text='Aé😀水—fin',bytes=bytesOf(text),built=createByteUtf16OffsetMap({bytes,encoding:'utf-8',checkpointIntervalBytes:256});
+test('UTF-8: round-trip de ASCII, acentos descompuestos, CJK y emoji sin normalizar',()=>{
+ const text='Ae\\u0301😀水—fin',bytes=bytesOf(text),built=createByteUtf16OffsetMap({bytes,encoding:'utf-8',checkpointIntervalBytes:256});
  assert.equal(built.status,'complete');
  const map=built.map;
  for(let b=0;b<=bytes.length;b++){
   const first=mapByteOffsetToUtf16(bytes,map,b);
   if(first.status==='complete')assert.equal(offset(mapUtf16OffsetToByte(bytes,map,first.offset)),b);
  }
+ assert.equal(offset(mapByteOffsetToUtf16(bytes,map,2)),2);
+ assert.equal(offset(mapByteOffsetToUtf16(bytes,map,4)),3);
+ assert.equal(offset(mapUtf16OffsetToByte(bytes,map,2)),2);
+ assert.equal(offset(mapUtf16OffsetToByte(bytes,map,3)),4);
  assert.equal(map.textLengthUtf16,text.length);
 });
 test('UTF-8: rechaza byte offset dentro de secuencia multibyte',()=>{

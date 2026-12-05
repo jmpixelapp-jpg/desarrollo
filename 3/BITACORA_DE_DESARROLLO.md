@@ -2525,3 +2525,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - La regresión incluye una observación previa del dominio `memory` con el mismo `itemId`; se comprueba que no se mezcle con el antecedente del dominio `knowledge`. También conserva el caso ambiguo sin antecedente fiable.
 - Commits: `ae034f0` (índice), `25d13a2` (regresión). Validación de TypeScript, build y suite pendiente de CI.
 - Próximo paso: medir/validar con un fixture de escala de muchos items y contradicciones; después añadir casos de revisión/versionado y empates cronológicos.
+
+
+### COMPRENSIÓN-30 — contradicciones múltiples y límite cronológico estricto
+
+- Amplié la regresión para que una contradicción pueda enlazar más de una observación anterior fiable del mismo dominio, identidad, documento/revisión, timeline e `itemId`.
+- Añadí un antecedente en orden 1.5 y otro en orden 2, igual al orden de la observación contradictoria. Se espera enlazar los dos anteriores fiables (órdenes 1 y 1.5) y excluir el empate de orden 2: no se permite convertir simultaneidad en precedencia.
+- Commit de regresión: `78cbdb2`. No se ha ejecutado localmente; CI/build/TypeScript siguen pendientes.
+- Próximo paso: validar la suite y agregar prueba de escala para muchas contradicciones y particiones de `itemId`, además de cobertura de revisiones distintas.

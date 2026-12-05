@@ -1,3 +1,24 @@
+## 2026-12-05 — RUNTIME-30: reconciliación transversal de evidencia por oración
+
+**Entrega de ingeniería integrada en `main`:** `src/language-interpretation-reconciliation.ts` añade una API tipada que reúne las salidas de morfología, sintaxis, relaciones morfosintácticas, significado contextual, roles semánticos y pragmática. El runtime documental expone el resultado mediante `interpretationProfiles` (motor documental 0.6.33).
+
+**Comprobaciones implementadas:** variante exacta; offsets UTF-16; igualdad del texto fuente en tokens, sentidos, predicados, argumentos y expresiones; correspondencia de las capas con el mismo bloque/oración; cobertura por dimensión; procedencia/licencia/revisión cuando existe; estados separados para evidencia consistente, ambigua, no verificada y conflictiva; abstención cuando el contexto no basta. Los desacuerdos no se resuelven por mayoría ni se inventan hechos.
+
+**Pruebas añadidas/extendidas:**
+- `tests/language-interpretation-reconciliation.test.mjs`: las seis dimensiones para los 30 códigos base, conflictos/ambigüedad/abstención/no verificado, spans desplazados y capas ausentes.
+- `tests/language-document-multilayer-30-integration.test.mjs`: invoca la API pública `processLanguageDocument` para los 30 códigos base y comprueba el perfil unificado y su procedencia.
+- `tests/language-document-runtime.test.mjs`: expectativas de versión ajustadas a 0.6.33.
+
+**CI observado:** la compilación TypeScript y el workflow de regresiones sintéticas con guardas de licencia aprobaron en el commit `c7c369d595a08e6d389b40de27ec7d08de37e8dc` (y el workflow de guardas de política pasó en `14d4d0d73630a0ecda6964681b28c971dfd47510`). El pipeline completo, después de añadir la prueba pública de integración, aún requiere resultado final; no registrar como aprobado hasta que finalice. El workflow de validación de textos reales autorizados se mantiene en ejecución/pendiente y no se cuenta como completado sin un reporte final verificable.
+
+**Límite de aceptación:** esta integración y sus fixtures son pruebas sintéticas de software, no evaluación humana de idioma. La aceptación lingüística acreditada se mantiene en **0/30 idiomas base y 0/97 variantes**. No se incrementa por compilación, fixtures, ni por ejecutar textos externos no anotados como gold.
+
+**Política de textos:** se conserva la corrección vigente inmediatamente debajo: solo las 30 fuentes exactas de la allowlist pueden procesarse temporalmente para pruebas/validación, sin entrenamiento, perfiles, n-gramas, datasets derivados ni incorporación al producto/biblioteca. La autorización no se amplía en esta entrega.
+
+**Documentación técnica:** `docs/LANGUAGE_INTERPRETATION_RECONCILIATION.md`.
+
+---
+
 ## 2026-12-05 — corrección del alcance: textos externos solo para pruebas/validación
 
 **Corrección obligatoria del permiso:** el alcance autorizado por el propietario es únicamente usar las 30 fuentes CC0/dominio público de la allowlist, de forma temporal, para pruebas funcionales y validación del runtime. No se permite entrenamiento de modelos, perfiles estadísticos, n-gramas o datasets derivados, ni incorporación a la biblioteca/producto. Esta corrección sustituye cualquier entrada anterior de este documento que describa entrenamiento con esos textos.

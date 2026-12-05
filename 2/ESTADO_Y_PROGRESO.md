@@ -1,3 +1,9 @@
+## 2026-12-05 — espacios Unicode en límites de párrafo
+
+- Se amplió la expresión de separación de párrafos en antecedentes pronominales para aceptar espacios Unicode horizontales/intermedios, excluyendo explícitamente los propios separadores de línea.
+- Esto alinea la interpretación de párrafos con documentos que contienen espacios tipográficos Unicode en líneas vacías, sin permitir que el antecedente cruce a un párrafo anterior.
+- Se añadió una regresión sintética con U+2028 y espacio EM SPACE (U+2003). El personaje previo debe quedar fuera de los candidatos.
+
 ## 2026-12-05 — límites de párrafo Unicode en antecedentes pronominales
 
 - Se amplió la detección de límites de párrafo del extractor de antecedentes para reconocer pares de separadores LF, CR, CRLF, LINE SEPARATOR (U+2028) y PARAGRAPH SEPARATOR (U+2029), con espacios horizontales intermedios.

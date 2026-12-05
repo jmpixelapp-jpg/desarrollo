@@ -2,7 +2,7 @@
 
 **Fecha:** 4 de diciembre de 2026  
 **Área:** 2 — DATA-30 / DATA-163  
-**Runs:** DATA-163 [47444954850](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47444954850) y DATA-176 [47446580511](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47446580511)
+**Runs:** DATA-163 [47444954850](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47444954850) y revalidación DATA-163 [47454962711](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47454962711); DATA-176 [47446580511](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47446580511)
 
 ## Resumen
 
@@ -20,6 +20,22 @@ Se confirman siete rutas de adquisición y auditoría técnica en siete idiomas 
 | **Total de los siete recorridos** | **2.074.052** | **1.761.409** | **271** | **7** | **0** | **7/7** |
 
 Los tamaños de fuente de `sv` corresponden al archivo EPUB; los bytes preparados (428.103) se miden aparte y no se suman nuevamente a la columna de bytes de fuente. `sv` aporta 20 documentos XHTML del spine al preparar un solo documento de corpus de prueba.
+
+
+
+## Revalidación de reproducibilidad — DATA-163 [run 47454962711](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47454962711)
+
+**Resultado:** workflow `success` el 4 de diciembre de 2026; build de Área 2, pruebas específicas del auditor/guardas, seis adquisiciones individuales, resumen agregado y limpieza de los workspaces privados completados correctamente.
+
+El job repitió las seis fuentes de `ta`, `es`, `en`, `fr`, `pt` e `it`. Cada una volvió a producir un documento completo, cero parciales, SHA-256 verificado y auditoría `passed`. Las métricas de esta repetición coinciden con DATA-174:
+
+- 6 documentos completos en 6 idiomas base, sin duplicarlos como nuevas unidades de cobertura.
+- 1.356.882 puntos de código observados y 1.536.640 bytes de fuente.
+- 219 advertencias agregadas, conservadas para triage; no se eliminaron ni se reinterpretaron como errores o aprobaciones.
+- La cobertura individual siguió `incomplete`: 6/30 idiomas base y 6/97 tags en el recorrido de seis fuentes; ninguna variante regional se infirió.
+- Los textos estuvieron en staging privado efímero y se eliminaron al terminar el job. El resumen persistido no contiene pasajes ni hashes privados.
+
+Esta reejecución aporta evidencia de repetibilidad del recorrido técnico en el commit `e55185d3507cc61faaa632c6d251f7a21527b441`; **no** suma otras seis obras, no incorpora material al inventario DATA-30, no habilita entrenamiento y no cambia G-DATA-30/G-EXTRACT-30. El sueco `sv` de la tabla de siete idiomas procede de la ejecución separada DATA-176, no de este workflow DATA-163.
 
 ## Resultado DATA-176 específico del sueco
 

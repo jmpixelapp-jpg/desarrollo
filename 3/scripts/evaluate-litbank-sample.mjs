@@ -1,3 +1,5 @@
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
+
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -51,6 +53,7 @@ function parseQuotationAttributions(source) {
  * inventory. This checks annotation alignment, not COMPRENSIÓN-30 model accuracy.
  */
 export async function evaluateLitBankSample() {
+  assertExternalCorpusOperationDisabled("LitBank evaluation");
   const [text, corefRaw, entityRaw, eventRaw, quotationRaw] = await Promise.all([
     readUtf8("chapter-1.txt"), readUtf8("coreference.ann"), readUtf8("entities.ann"),
     readUtf8("events.ann"), readUtf8("quotations.ann")
@@ -83,12 +86,14 @@ export async function evaluateLitBankSample() {
   });
 }
 
+
+// Reference-only policy: this legacy script is retained for provenance/history,
+// but it must never read or evaluate external corpus material.
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file://").href) {
   try {
-    const report = await evaluateLitBankSample();
-    process.stdout.write(JSON.stringify(report, null, 2) + "\\n");
+    await evaluateLitBankSample();
   } catch (error) {
-    process.stderr.write(String(error?.message ?? error) + "\\n");
-    process.exitCode = 1;
+    process.stderr.write(String(error?.message ?? error) + "\n");
+    process.exitCode = 9;
   }
 }

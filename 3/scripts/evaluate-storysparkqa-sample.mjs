@@ -1,3 +1,5 @@
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
+
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,6 +8,7 @@ import { auditStorySparkQaSample, parseStorySparkQaCsv } from "../../2/scripts/a
 const DATA_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../2/data/external-storysparkqa");
 
 export async function loadStorySparkQaGoldCases() {
+  assertExternalCorpusOperationDisabled("StorySparkQA evaluation");
   const audit = await auditStorySparkQaSample();
   const csv = await readFile(path.join(DATA_ROOT, "peter-rabbit.csv"), "utf8");
   const rows = parseStorySparkQaCsv(csv);
@@ -45,6 +48,7 @@ export async function loadStorySparkQaGoldCases() {
 }
 
 export async function evaluateStorySparkQaSample() {
+  assertExternalCorpusOperationDisabled("StorySparkQA evaluation");
   const loaded = await loadStorySparkQaGoldCases();
   return Object.freeze({
     status: "storysparkqa-contextual-qa-benchmark-loaded",
@@ -64,11 +68,13 @@ export async function evaluateStorySparkQaSample() {
   });
 }
 
+
+// Reference-only policy: legacy external QA cases remain quarantined.
 if (process.argv[1] && import.meta.url === new URL(process.argv[1], "file://").href) {
   try {
-    process.stdout.write(JSON.stringify(await evaluateStorySparkQaSample(), null, 2) + "\n");
+    await evaluateStorySparkQaSample();
   } catch (error) {
     process.stderr.write(String(error?.message ?? error) + "\n");
-    process.exitCode = 1;
+    process.exitCode = 9;
   }
 }

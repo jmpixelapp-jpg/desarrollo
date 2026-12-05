@@ -5,6 +5,7 @@ import {
   LANGUAGE_CATALOG,
   analyzeLanguageSyntax,
   loadApprovedLanguageSyntaxFromPackage,
+  loadApprovedLanguageMorphologyFromPackage,
   processLanguageDocument
 } from "../dist/index.js";
 
@@ -29,7 +30,10 @@ function makeRow(tag, options = {}) {
     variantTag: tag,
     sentence: options.sentence ?? SENTENCE,
     tokens: options.tokens ?? TOKENS,
-    dependencies: options.dependencies ?? DEPENDENCIES
+    dependencies: options.dependencies ?? DEPENDENCIES,
+    ...(options.generalizationMode === undefined ? {} : {
+      generalizationMode: options.generalizationMode
+    })
   };
 }
 
@@ -91,7 +95,67 @@ async function loadRows(tag, rows, options = {}) {
   });
 }
 
-function runDocument(tag, text, entries) {
+function makeMorphologyRow(entryId, surfaceForm, lemma, upos, featureBundle = "_") {
+  return {
+    schemaVersion: "1.1.0",
+    entryId,
+    variantTag: "en",
+    surfaceForm,
+    lemma,
+    upos,
+    featureBundle
+  };
+}
+
+async function loadMorphologyRows(tag, rows) {
+  const resourceId = "morphology-" + tag + "-syntax-generalization";
+  const bytes = new TextEncoder().encode(rows.map(row => JSON.stringify(row)).join("\n") + "\n");
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const language = LANGUAGE_CATALOG.find(item => item.tag === tag);
+  assert.ok(language);
+  const manifest = {
+    schemaVersion: "1.0.0",
+    packageId: "morphology-syntax-generalization-" + tag,
+    packageVersion: "0.1.0",
+    baseLanguage: tag,
+    displayName: "Reviewed morphology for syntax generalization " + tag,
+    targetVariantTags: [tag],
+    createdAt: "2026-12-05T12:00:00.000Z",
+    ownerReference: "project",
+    resources: [{
+      resourceId,
+      family: "morphology",
+      relativePath: "morphology/" + tag + ".jsonl",
+      format: "jsonl",
+      byteLength: bytes.byteLength,
+      sha256,
+      languageTag: tag,
+      variantTags: [tag],
+      observedScripts: language.scripts,
+      direction: language.defaultDirection,
+      origin: "project-authored",
+      rightsHolderReference: "project",
+      rightsGrantReference: "grant:morphology:" + tag,
+      creatorReference: "project-morphology-author",
+      sourceReference: "project-authored-morphology:" + resourceId,
+      createdAt: "2026-12-05T12:00:00.000Z",
+      privacyStatus: "non-personal",
+      review: {
+        status: "approved",
+        reviewerReferences: ["reviewer-a", "reviewer-b"],
+        evidenceReference: "review:morphology:" + resourceId,
+        reviewedAt: "2026-12-05T12:00:00.000Z"
+      }
+    }]
+  };
+  return loadApprovedLanguageMorphologyFromPackage({
+    languageTag: tag,
+    manifest,
+    assets: [{ resourceId, bytes }]
+  });
+}
+
+function runDocument(tag, text, entries, morphologyEntries) {
   return processLanguageDocument({
     projectId: "runtime-syntax-tests",
     documentId: "syntax-" + tag,
@@ -99,7 +163,8 @@ function runDocument(tag, text, entries) {
     fileName: "sample.txt",
     bytes: new TextEncoder().encode(text),
     languageTag: tag,
-    approvedSyntaxEntries: entries
+    approvedSyntaxEntries: entries,
+    ...(morphologyEntries === undefined ? {} : { approvedMorphologyEntries: morphologyEntries })
   });
 }
 
@@ -476,4 +541,71 @@ test("syntax matches tab and non-breaking-space separators while remapping sourc
       assert.equal(text.slice(token.startUtf16, token.endUtf16), token.text);
     }
   }
+});
+
+test("reviewed syntax pattern reuses a verified lemma/UPOS sequence across inflection", async () => {
+  const syntaxPackage = await loadRows("en", [
+    makeRow("en", { generalizationMode: "same-lemma-upos-sequence" })
+  ]);
+  const morphologyPackage = await loadMorphologyRows("en", [
+    makeMorphologyRow("en:det:a", "A", "a", "DET", "Definite=Ind|PronType=Art"),
+    makeMorphologyRow("en:noun:lamp", "lamp", "lamp", "NOUN", "Number=Sing"),
+    makeMorphologyRow("en:verb:shone", "shone", "shine", "VERB", "Tense=Past|VerbForm=Fin")
+  ]);
+  assert.equal(syntaxPackage.status, "loaded");
+  assert.equal(morphologyPackage.status, "loaded");
+
+  const result = runDocument("en", "A lamp shone.", syntaxPackage.entries, morphologyPackage.entries);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const syntax = result.syntaxProfiles[0].analysis;
+  assert.equal(syntax.status, "complete");
+  assert.equal(syntax.method, "reviewed-morphology-anchored-same-lemma-upos-sequence");
+  const candidate = syntax.sentences[0].candidates[0];
+  assert.equal(candidate.matchMode, "morphology-lemma-upos-sequence");
+  assert.equal(candidate.tokens.length, 3);
+  assert.deepEqual(candidate.tokens.map(token => token.text), ["A", "lamp", "shone"]);
+  assert.equal(candidate.tokens[2].lemma, "shine");
+  assert.equal(candidate.tokens[2].startUtf16, 7);
+  assert.equal(candidate.tokens[2].endUtf16, 12);
+  assert.equal(candidate.tokens[2].morphologyEvidence.featureBundle, "Tense=Past|VerbForm=Fin");
+  assert.deepEqual(candidate.dependencies, [
+    { dependentId: 1, headId: 2, relation: "det" },
+    { dependentId: 2, headId: 3, relation: "nsubj" },
+    { dependentId: 3, headId: 0, relation: "root" }
+  ]);
+});
+
+test("morphology-anchored syntax abstains on ambiguous morphology and changed punctuation", async () => {
+  const syntaxPackage = await loadRows("en", [
+    makeRow("en", { generalizationMode: "same-lemma-upos-sequence" })
+  ]);
+  const ambiguousMorphology = await loadMorphologyRows("en", [
+    makeMorphologyRow("en:det:a", "A", "a", "DET"),
+    makeMorphologyRow("en:noun:lamp", "lamp", "lamp", "NOUN"),
+    makeMorphologyRow("en:verb:shone", "shone", "shine", "VERB"),
+    makeMorphologyRow("en:noun:shone", "shone", "shone", "NOUN")
+  ]);
+  assert.equal(ambiguousMorphology.status, "loaded");
+
+  const ambiguousResult = runDocument(
+    "en", "A lamp shone.", syntaxPackage.entries, ambiguousMorphology.entries
+  );
+  const ambiguousSyntax = ambiguousResult.syntaxProfiles[0].analysis;
+  assert.equal(ambiguousSyntax.status, "partial");
+  assert.equal(ambiguousSyntax.sentences[0].status, "unmatched");
+  assert.ok(ambiguousSyntax.warnings.includes(
+    "morphology-evidence-insufficient-for-reviewed-syntax-generalization"
+  ));
+
+  const clearMorphology = await loadMorphologyRows("en", [
+    makeMorphologyRow("en:det:a", "A", "a", "DET"),
+    makeMorphologyRow("en:noun:lamp", "lamp", "lamp", "NOUN"),
+    makeMorphologyRow("en:verb:shone", "shone", "shine", "VERB")
+  ]);
+  const punctuationResult = runDocument(
+    "en", "A lamp shone?", syntaxPackage.entries, clearMorphology.entries
+  );
+  const punctuationSyntax = punctuationResult.syntaxProfiles[0].analysis;
+  assert.equal(punctuationSyntax.status, "partial");
+  assert.equal(punctuationSyntax.sentences[0].status, "unmatched");
 });

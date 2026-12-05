@@ -158,7 +158,7 @@ function summarizeMetadata(metadata, schema) {
     ? schema.children.map(child => child?.element?.name ?? child?.name).filter(name => typeof name === "string")
     : [];
   const rowGroups = Array.isArray(metadata?.row_groups) ? metadata.row_groups : [];
-  const keyColumns = ["collection", "open_type", "license", "language", "text"];
+  const keyColumns = [...PLEIAS_METADATA_SAMPLE_COLUMNS, "text"];
   const columnStats = Object.create(null);
   for (const name of keyColumns) {
     let chunkCount = 0;
@@ -194,9 +194,9 @@ function summarizeMetadata(metadata, schema) {
         .map(name => [name, columns.includes(name)])
     ),
     selectedColumnMetadata: columnStats,
-    metadataColumnsCompressedBytes: ["collection", "open_type", "license", "language"]
+    metadataColumnsCompressedBytes: PLEIAS_METADATA_SAMPLE_COLUMNS
       .reduce((sum, name) => sum + (columnStats[name]?.compressedBytes ?? 0), 0),
-    metadataColumnsUncompressedBytes: ["collection", "open_type", "license", "language"]
+    metadataColumnsUncompressedBytes: PLEIAS_METADATA_SAMPLE_COLUMNS
       .reduce((sum, name) => sum + (columnStats[name]?.uncompressedBytes ?? 0), 0),
     rowGroups: rowGroups.map((group, index) => ({
       index,
@@ -292,9 +292,7 @@ export function summarizePleiasMetadataRows(rows) {
   return {
     sampleRowCount: rows.length,
     sampleRowStart: 0,
-    samplingStrategy: rows.length === 46374
-      ? "complete-pinned-shard-metadata-scan"
-      : "first-contiguous-rows-only; not statistically representative",
+    samplingStrategy: "first-contiguous-rows-only; not statistically representative",
     columnsRead: [...PLEIAS_METADATA_SAMPLE_COLUMNS],
     sourceIdentifierCount,
     identifierLooksLikeUrlCount,
@@ -397,6 +395,11 @@ export async function inspectPinnedPleiasParquetShard({
   const metadataSample = summarizePleiasMetadataRows(metadataRows);
   if (metadataSample.sampleRowCount > requestedRows) {
     fail("el lector devolvió más filas de las solicitadas.");
+  }
+  metadataSample.requestedRowCount = requestedRows;
+  metadataSample.sampleRowEndExclusive = requestedRows;
+  if (requestedRows === summary.rowCount && metadataSample.sampleRowCount === summary.rowCount) {
+    metadataSample.samplingStrategy = "complete-pinned-shard-metadata-scan";
   }
   const hubAfter = await getJson(fetchImpl, hubUrl, "huggingface.co", 2 * 1024 * 1024);
   if (hubAfter.parsed.id !== PLEIAS_DATASET_ID || hubAfter.parsed.sha !== PLEIAS_DATASET_REVISION) {

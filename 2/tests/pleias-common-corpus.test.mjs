@@ -173,7 +173,9 @@ test("DATA-183 verifies the dataset revision before and after row retrieval and 
   assert.equal(result.report.acceptedDocuments, 1);
   assert.equal(result.report.datasetViewer.revisionBinding.includes("does-not-expose"), true);
   const content = await readFile(result.preparedPath, "utf8");
-  assert.equal(content.includes(validText), true);
+  const preparedRecord = JSON.parse(content.trim());
+  assert.equal(preparedRecord.text, validText.trim());
+  assert.equal(preparedRecord.sourceUrl, "https://archive.example.org/item/001");
   const reportContent = await readFile(result.reportPath, "utf8");
   assert.equal(reportContent.includes(validText), false);
   assert.equal(reportContent.includes("archive.example.org"), false);

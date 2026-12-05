@@ -1,3 +1,31 @@
+## 2026-12-04 — DATA-188: diagnósticos estables de recuperación del intake
+
+- Se añadieron `diagnosticCode` y `recommendedAction` a cada slot del reporte de auditoría.
+- Se distinguen los estados: recurso con payload vacío, recurso sin archivo JSONL, JSONL sin metadatos, metadatos corruptos y fallo general de validación.
+- Todos los diagnósticos bloqueados recomiendan preservar los archivos y revisar manualmente. El auditor no borra ni repara archivos.
+- Pruebas ampliadas para estados incompletos/corruptos y para preservar el estado vacío legítimo.
+- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_188_INTAKE_RECOVERY_DIAGNOSTIC_CODES.md`.
+
+## 2026-12-04 — DATA-187: corregir carrera entre recepciones simultáneas
+
+- El slot ahora reserva primero `resource.json` mediante `wx`, antes de abrir `documents.jsonl`.
+- El rollback solo puede truncar si el proceso dueño inició su propia escritura.
+- La prueba concurrente con 12 intentos pasó en CI como test 556. Área 2→3 #47468297619: A2 1.296/1.296, A3 2.718/2.718 e integración 16/16.
+- DATA-101/110 y adquisición externa permanecieron skipped por la política vigente; no se contabilizan como corpus adquirido.
+- Ficha: `docs/DATA_187_CONCURRENT_SOURCE_INTAKE_RESERVATION.md`.
+
+## 2026-12-04 — DATA-186: unificar ruta del workspace de adquisición
+
+- Nuevo módulo `scripts/source-intake-workspace-path.mjs`; preparación, auditoría, ingesta y cobertura mantienen exports compatibles y usan una única constante.
+- Pruebas de defaults comunes y override explícito aprobadas en Área 2→3 #47467894870.
+- Ficha: `docs/DATA_186_SHARED_SOURCE_INTAKE_WORKSPACE_PATH.md`.
+
+## 2026-12-04 — DATA-185: corregir workspace predeterminado del informe de cobertura
+
+- DATA-51 usaba el workspace v1 y podía ignorar las recepciones del intake v2. Se centralizó su default mediante el auditor.
+- Prueba de regresión y workflow Área 2→3 #47467362562 aprobados.
+- Ficha: `docs/DATA_185_COVERAGE_REPORT_DEFAULT_WORKSPACE_V2.md`.
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

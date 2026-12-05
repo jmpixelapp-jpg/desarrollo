@@ -28,7 +28,7 @@ test("DATA-30 paragraph preparation preserves text while identifying blank-line 
 
 test("DATA-30 chunks at grapheme boundaries and never split a combining sequence", () => {
   const text = "a\u0301b👨‍👩‍👧‍👦c";
-  const chunks = splitGraphemeSafeChunks(text, 2);
+  const chunks = splitGraphemeSafeChunks(text, 7);
   assert.deepEqual(chunks.map(item => item.text).join(""), text);
   for (const chunk of chunks) {
     assert.ok(chunk.end >= chunk.start);

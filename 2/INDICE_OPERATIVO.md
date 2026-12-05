@@ -413,3 +413,6 @@ La auditoría rechaza tanto `documents.jsonl` como `resource.json` cuando son en
 
 
 La regresión de directorio padre simbólico usa ahora JSONL válido para asegurar que el bloqueo proviene de la detección del enlace, no de un error de parseo del fixture. Commit `39c9218`.
+
+
+DATA-30 lee ahora los archivos mediante un descriptor abierto con `O_NOFOLLOW` (cuando existe), valida el archivo real abierto, limita bytes y detecta cambios de metadatos durante la lectura. Reduce el riesgo de sustitución del archivo final; no elimina carreras sobre directorios padre y requiere workspace sin mutación concurrente. Commit `4b73f7c`; CI pendiente.

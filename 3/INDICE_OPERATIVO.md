@@ -49,6 +49,9 @@ Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../A
 - `src/multilingual-pragmatic-figurative-candidate-analysis.ts`: 240 borradores de actos de habla, registro y figuras; patrones trasladables a otros textos.
 - `src/multilingual-contextual-lexical-sense-analysis.ts`: 180 sentidos contextuales y 60 ejemplos polisémicos, con desambiguación candidata y abstención.
 - `src/multilingual-lexical-relation-candidate-analysis.ts`: 60 pares de sinonimia aproximada y 60 de antonimia/conversión; ambos miembros deben aparecer antes de emitir un candidato.
+- `src/multilingual-comprehension-candidate-pipeline.ts`: orquesta los cuatro analizadores sobre el mismo snapshot, informa módulos omitidos/ejecutados y combina tareas de revisión.
+- `tests/multilingual-comprehension-candidate-pipeline.test.mjs`: valida el análisis unificado y la cobertura parcial.
+- `tests/integration/runtime-30-unified-comprehension-candidate-pipeline.integration.test.mjs`: puente RUNTIME-30→orquestador; pendiente de integración transversal no cancelada.
 - `tests/integration/runtime-30-lexical-relations.integration.test.mjs`: 120 pares semánticos por RUNTIME-30.
 - `tests/integration/runtime-30-contextual-lexical-senses.integration.test.mjs`: 90 ejemplos léxicos/polisémicos más 120 pares semánticos en los tests de integración RUNTIME-30; los workflows más recientes se cancelaron por commits simultáneos y aún requieren un run completo.
 - CI Área 3 SHA `d83054e9`: **2.694/2.694 PASS** (type-check y build incluidos).

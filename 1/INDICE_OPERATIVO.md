@@ -469,3 +469,8 @@ La evidencia de conector incluye IDs de tokens y estado de alineación exacta, m
 ### RUNTIME-30 — contrato de relaciones semánticas y tipado
 
 El runtime acepta y conserva `approvedSemanticRelationEntries` en su tipo interno, y su capacidad pública declara únicamente el mapeo opcional de marcos revisados sobre dependencias explícitas. El estado morfológico expuesto es el resultado reconciliado para cada argumento. Los offsets de oración se validan como enteros antes de comparar longitud. Commits `98a1dc1`, `1a2dfff`, `b032e1c` en la rama de integración DATA-30; CI pendiente sobre el HEAD actualizado.
+
+
+### RUNTIME-30 — validación de separación mínima de checkpoints
+
+Los checkpoints intermedios serializados deben respetar la distancia mínima configurada; el checkpoint final puede quedar por debajo del intervalo si coincide con el final del documento. Hay regresiones sintéticas tanto para un checkpoint intermedio demasiado próximo como para uno demasiado lejano. La suite y CI del HEAD integrado aún deben confirmar el cambio.

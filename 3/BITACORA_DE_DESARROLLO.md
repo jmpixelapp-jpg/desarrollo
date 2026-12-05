@@ -2378,3 +2378,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Commits: `488b6506` (implementación), `6ee01035` (prueba), `b0f684a5` (documentación).
 - CI del nuevo HEAD pendiente de observación; no se declara validado hasta ver type-check, build y suite.
 - La cadena es procedencia declarada, no prueba de transmisión ni de verdad. Solo se usan datos sintéticos propios.
+
+
+## COMPRENSIÓN-30 — optimización de cronología de fuentes (2026-12-05)
+
+- Se precalcula una sola vez la primera adquisición por grupo de emisor/conocimiento/línea temporal; el cotejo de receptores consulta un mapa en vez de filtrar repetidamente todos los eventos de la fuente.
+- Se conserva la semántica anterior para empates: adquisición del emisor anterior o empatada no se marca; primera adquisición posterior sí se marca, incluso si varias adquisiciones futuras están empatadas.
+- Regresión añadida para empate futuro. Commits: `962ec3ec`, `36663119`, `9151f6c8`.
+- CI pendiente para el HEAD con la prueba nueva.

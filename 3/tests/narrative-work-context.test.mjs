@@ -74,7 +74,7 @@ test("links character identities across chapters only with two exact explicit ev
    targetScopedCharacterId:"c2@1::traveler",
    status:"supported",
    sourceEvidence:evidence("c1","Ana"),
-   targetEvidence:{...evidence("c2","La viajera, Ana, reconoció el jardín."),start:13,end:16,excerpt:"Ana"}
+   targetEvidence:{...evidence("c2","La viajera, Ana, reconoció el jardín."),start:12,end:15,excerpt:"Ana"}
   }]
  });
  assert.equal(result.characterIdentityLinks.length,1);

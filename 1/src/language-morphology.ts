@@ -11,9 +11,11 @@ import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js"
 import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
 import { foldUnicodeCase } from "./unicode-case-fold.js";
 import type { UnicodeCaseFoldMode } from "./unicode-case-fold.js";
+import type { LanguageMorphologyParadigmRule } from "./language-morphology-paradigms.js";
+import { isVerifiedLanguageMorphologyParadigmRuleCollection } from "./language-morphology-paradigms.js";
 
 export const LANGUAGE_MORPHOLOGY_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.2.0" as const;
+export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.3.0" as const;
 export const MAX_LANGUAGE_MORPHOLOGY_ENTRIES = 250_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TOKENS = 100_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS = 1_048_576;
@@ -81,6 +83,14 @@ export interface LanguageMorphologyCandidate {
     readonly underlyingTextRightsReference: string;
     readonly resourceSha256: string;
   }[];
+  readonly derivations?: readonly {
+    readonly ruleId: string;
+    readonly baseEntryId: string;
+    readonly ruleResourceId: string;
+    readonly ruleResourceSha256: string;
+    readonly sourceReference: string;
+    readonly reviewEvidenceReference: string;
+  }[];
 }
 
 export interface LanguageMorphologyTokenResult {
@@ -107,7 +117,7 @@ export interface LanguageMorphologySuccess {
     readonly endUtf16: number;
     readonly textLengthUtf16: number;
   };
-  readonly method: "reviewed-exact-form-lookup-with-unicode-full-case-fold";
+  readonly method: "reviewed-exact-form-lookup-with-unicode-full-case-fold" | "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-approved-paradigm-rules";
   readonly coverage: {
     readonly lexicalUnitCount: number;
     readonly analyzedTokenCount: number;
@@ -158,15 +168,23 @@ export type LanguageMorphologyResult =
 
 const VERIFIED_MORPHOLOGY_ENTRY_COLLECTIONS = new WeakSet<object>();
 
-interface TrieNode {
-  readonly children: Map<string, TrieNode>;
-  readonly entries: LanguageMorphologyEntry[];
-}
-
 interface PreparedEntry {
   readonly entry: LanguageMorphologyEntry;
   readonly normalizedSurface: string;
   readonly features: Readonly<Record<string, readonly string[]>>;
+  readonly derivation?: {
+    readonly ruleId: string;
+    readonly baseEntryId: string;
+    readonly ruleResourceId: string;
+    readonly ruleResourceSha256: string;
+    readonly sourceReference: string;
+    readonly reviewEvidenceReference: string;
+  };
+}
+
+interface TrieNode {
+  readonly children: Map<string, TrieNode>;
+  readonly entries: PreparedEntry[];
 }
 
 interface RawToken {
@@ -177,7 +195,7 @@ interface RawToken {
 
 const LIMITATIONS = Object.freeze([
   "La capa solo analiza formas de superficie presentes en recursos aprobados para el tag BCP 47 exacto; las claves se comparan con Unicode Full Case Folding, sin sustituir el texto original.",
-  "No genera formas flexionadas, no deduce paradigmas productivos y no sustituye un analizador morfológico neuronal o basado en reglas completas.",
+  "Solo genera formas a partir de paradigmas explícitos, revisados y exactos para la variante; no deduce reglas nuevas ni encadena formas generadas.",
   "Las formas desconocidas permanecen sin analizar; las homografías conservan análisis alternativos y no se elige uno sin contexto/evidencia.",
   "La calidad depende de la cobertura, licencia, procedencia y doble revisión humana del recurso suministrado.",
   "Las relaciones sintácticas entre palabras, cláusulas y dependencias no se infieren en esta capa."

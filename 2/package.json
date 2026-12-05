@@ -70,7 +70,8 @@
     "inspect:pleias-shard-footer": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-footer",
     "inspect:pleias-shard-metadata": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-metadata",
     "verify:authorized-corpus-policy": "npm --prefix ../1 run verify:authorized-corpus-policy",
-    "acquire:human-test-batch": "node scripts/acquire-human-pd-cc0-test-batch.mjs"
+    "acquire:human-test-batch": "node scripts/acquire-human-pd-cc0-test-batch.mjs",
+    "prepare:human-test-corpus": "node scripts/prepare-human-test-corpus.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

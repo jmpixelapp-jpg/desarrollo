@@ -5,7 +5,7 @@
  * work and operation is covered; this guard prevents bypassing that review.
  */
 const message = [
-  "EXTERNAL CORPUS OPERATION BLOCKED: this legacy entrypoint has no approved source-specific license-aware adapter.",
+  "EXTERNAL CORPUS OPERATION BLOCKED: no license-aware source manifest was supplied for this legacy entrypoint.",
   "The owner authorizes lawful acquisition, preparation, training and evaluation only where the exact source license permits the intended operation.",
   "Do not bypass the guard or infer permission from another provider. Use only a reviewed source-specific adapter and manifest.",
   "See PROJECT_PERMISSIONS.md (OWNER-LICENSED-EXTERNAL-DATA-2026-12-04)."

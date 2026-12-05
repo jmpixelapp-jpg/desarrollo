@@ -232,3 +232,30 @@ test("projects indirect reference-chain claims only when the matched endpoint ev
 test("rejects reference-chain context from another project",()=>{
  assert.throws(()=>synthesizeNarrativeEventInterpretation({work,referenceChainContext:{projectId:"other",items:[]}}),/mismo proyecto/u);
 });
+
+
+test("indexes temporal and causal relationships across a large document without losing event-local links",()=>{
+ const size=300;
+ const events=Array.from({length:size},(_,index)=>event(
+  `scale-event-${index}`,"chapter-1",`Evento narrativo ${index}.`,index*24,
+  index>0?`scale-event-${index-1}`:null,index<size-1?`scale-event-${index+1}`:null
+ ));
+ const temporalEdges=Array.from({length:size-1},(_,index)=>({
+  relationId:`scale-temporal-${index}`,fromEventId:`scale-event-${index}`,
+  toEventId:`scale-event-${index+1}`,relation:"before",status:"candidate",
+  referenceEventCandidateIds:[],evidence:evidence("chapter-1",`Evento narrativo ${index}.`,index*24)
+ }));
+ const causalEdges=Array.from({length:size-1},(_,index)=>({
+  linkId:`scale-causal-${index}`,causeEventId:`scale-event-${index}`,
+  effectEventId:`scale-event-${index+1}`,relation:"causes",status:"supported",
+  evidence:evidence("chapter-1",`Evento narrativo ${index}.`,index*24)
+ }));
+ const largeWork={...work,events,temporalEdges,causalEdges,characterImpacts:[]};
+ const report=synthesizeNarrativeEventInterpretation({work:largeWork});
+ assert.equal(report.dossiers.length,size);
+ assert.deepEqual(report.dossiers[0].outgoingTemporalRelations,["scale-temporal-0"]);
+ assert.deepEqual(report.dossiers[0].outgoingCausalLinks,["scale-causal-0"]);
+ assert.deepEqual(report.dossiers[size-1].incomingTemporalRelations,[`scale-temporal-${size-2}`]);
+ assert.deepEqual(report.dossiers[size-1].incomingCausalLinks,[`scale-causal-${size-2}`]);
+ assert.equal(report.counts.eventsWithCausalContext,size);
+});

@@ -363,3 +363,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Área 2→3 #47459014560: SUCCESS; build Área 2, suite completa Área 2 y controles permitidos aprobados.
 - La prueba de política permite hyparquet 1.34.1 solo en devDependencies y mantiene cero dependencias runtime/optional/peer. Adquisición/exportación de corpus permaneció skipped.
 - Detalle en BITACORA_DE_DESARROLLO.md.
+
+## DATA-30 — guards de corpus alineados con política reference-only (2026-12-05)
+
+- La prueba `own-development-policy.test.mjs` verifica ahora que los entrypoints legacy fallan con `EXTERNAL_CORPUS_OPERATION_DISABLED`, la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` y una prohibición explícita de procesar corpus.
+- No se habilitó adquisición, importación, preparación, entrenamiento ni evaluación externa.
+- Commit: `353fdb963f449237f8d34173618fc78144f32ac1`. CI pendiente. Bitácora: `BITACORA_DE_DESARROLLO.md`.

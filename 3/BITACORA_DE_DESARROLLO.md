@@ -2341,3 +2341,70 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Integración Área 2→3 workflow #47459014560: SUCCESS; builds independientes de Área 2 y Área 3, suite completa de Área 2, auditorías de intake/originales, suite completa de Área 3 e integración real 2→3 aprobadas.
 - Pasos de adquisición DATA-101/DATA-110, exportación DATA-149 y auditoría de corpus externo permanecieron skipped conforme a la política vigente; no se adquirió ni incorporó corpus externo.
 - La corrección DATA-30 de la aserción hyparquet quedó validada por la suite Área 2 en el workflow de integración. Los cambios de comprensión conservan el estado not-confirmed y no elevan candidatos a identidades confirmadas.
+
+## 2026-12-04 — COMPRENSIÓN-30: indexación de relaciones en expedientes narrativos
+
+- **Problema abordado:** `synthesizeNarrativeEventInterpretation` recorría repetidamente las listas completas de relaciones temporales, causales, impactos de personaje, candidatos de diálogo, grupos de perspectiva, revisiones retrospectivas y causalidad externa para cada acontecimiento.
+- **Implementación:** índices `Map<eventId, ...>` construidos una vez por llamada para esas colecciones; candidatos de diálogo y grupos de perspectiva se registran una vez por ID de acontecimiento, evitando duplicados de un mismo informe dentro del mismo expediente.
+- **Comportamiento preservado:** mismos identificadores, evidencia, estados de ambigüedad, orden final y límites de interpretación. No se promueven relaciones candidatas a hechos ni se infiere causalidad.
+- **Prueba:** se añadió una regresión sintética con 300 acontecimientos y 299 enlaces temporales + 299 enlaces causales, verificando relaciones entrantes/salientes en los extremos y el contador global.
+- **Commits:** implementación `55155c102d4435fac0ac212dbfb81ac4a6ae204b`; prueba `4781daaaa33bbd2277454260cc19f244d0949a5b`.
+- **Pull request:** [#347](https://github.com/jmpixelapp-jpg/desarrollo/pull/347), abierta contra `main`; no fusionada.
+- **CI:** aún no se observa ningún workflow asociado al HEAD de la PR; type-check, build y suite completa permanecen **pendientes**, no aprobados.
+- **Alcance y límites:** optimización de escalado del índice narrativo, no validación de comprensión humana ni aceptación lingüística. No se utilizaron corpus externos.
+- **Próximo paso:** confirmar ejecución completa de CI; corregir fallos sin debilitar contratos y volver a validar el HEAD final. Después medir el comportamiento con documentos más extensos y revisar los recorridos aún no indexados (contexto de conocimiento, cadenas de referencia y anotaciones de arcos).
+
+
+### Ampliación de indexación — conocimiento, arcos de personaje e intercambios (2026-12-04)
+
+- Se eliminó el aplanado repetido de todas las entradas de conocimiento/memoria dentro del bucle de acontecimientos; ahora se construye una vez y se consulta por documento y revisión.
+- Los arcos de personaje se indexan una vez por acontecimiento y por ID de anotación/personaje, reduciendo búsquedas repetidas al proyectar decisiones y consecuencias.
+- Los acontecimientos se consultan por ID y los enlaces causales por par causa/efecto, en vez de recorrer las listas completas para cada decisión.
+- Los intercambios de diálogo se indexan por documento/revisión antes de comprobar la contención exacta de evidencia.
+- Corrección inmediata tras revisar el diff: se ajustó el destructuring de las entradas indexadas para mantener el filtro de evidencia y la atribución de personaje. La CI se ejecuta sobre el HEAD correctivo.
+- Commit principal de esta ampliación: `c8c3b59032b8f996ffb2497758686a8a4522f64b`; corrección: `080316611c241e94c10d5a1b0cc3d60b8dd3967c`.
+- Validación observada al registrar: ejecución Área 3 #47462084929 en curso; integraciones #47462084940 y #47462084921 pendientes. No declarar éxito hasta su conclusión.
+
+
+### Corrección de sintaxis detectada por CI (2026-12-04)
+
+- La ejecución Área 3 #47462084929 detectó un error de sintaxis TypeScript en el cierre de la expresión que proyecta arcos de personaje después de cambiar la colección a entradas indexadas. Type-check falló y build/tests fueron omitidos.
+- Se corrigió el cierre de la expresión sin alterar el filtro de evidencia ni la lógica semántica.
+- Commit correctivo: `8fceb4124343400d61d3c74660b8156b62205cbb`.
+- La ejecución fallida queda registrada; la corrección no se considera validada hasta que una nueva CI complete type-check, build y suite.
+
+
+### Corrección de tipado del índice de intercambios — 2026-12-05
+
+- La CI #47462153633 detectó que el mapa de intercambios por documento/revisión heredaba el tipo `readonly` de la colección de origen, aunque sus buckets se construyen incrementalmente con `push`.
+- Corrección: el mapa declara explícitamente buckets mutables de elementos individuales del informe; la colección original y los resultados públicos siguen siendo de solo lectura.
+- Commit: `c9c6271ba8208c781988252c4f7fac746bb43426`.
+- La CI transversal #47462153401 fue cancelada durante la instalación y no ejecutó sus validaciones; la ejecución Área 2→3 #47462153421 no llegó a crear jobs.
+- Próximo paso obligatorio: ejecutar y revisar type-check, build, pruebas completas de Área 3 e integraciones 1/2/3 sobre el nuevo HEAD. Esta corrección todavía no está validada.
+
+
+### Regresión de política obsoleta detectada en la suite — 2026-12-05
+
+- Tras corregir el tipo del índice, CI #47462306912 aprobó TypeScript y build, pero la suite terminó con 2718/2719 pruebas aprobadas.
+- Único fallo: el test `root owner policy permits licensed external material for training and evaluation with source-specific controls` seguía exigiendo el identificador de una política histórica permisiva, incompatible con la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` y con `PROJECT_PERMISSIONS.md`/ `AGENTS.md`.
+- Corrección del test: ahora verifica el identificador vigente, el desarrollo simultáneo y la prohibición de reutilizar material externo en fixtures, evaluación, validación y entrenamiento. No se debilitó ni amplió la política del propietario.
+- Commit de la corrección del test: `b93cede038581b587ea576bce07ecfa1e4390b05`.
+- Próximo paso: CI completa sobre el nuevo HEAD; confirmar type-check, build y 2719+ pruebas, y comprobar por separado que los workflows de integración de áreas 1/2/3 corran cuando correspondan. No se declara aprobada la tanda todavía.
+
+- Segunda ejecución tras actualizar la regresión de política: CI Área 3 #47462480847 volvió a aprobar type-check y build, pero el test de política falló por una aserción demasiado literal (`desarrollo simultáneo`) frente al texto válido `se desarrollan simultáneamente`. La política no estaba mal; el test debía aceptar la formulación real.
+- Ajuste de la aserción sin cambiar la política: commit `b42fb860d9ab2d4f12cfcb208b42ac25c9493f4b`. Nueva CI pendiente.
+- Integración transversal #47462480863: builds de áreas 1 y 2, auditoría de los 30 paquetes de idioma, muestras originales base y build de Área 3 aprobados; interpretación de borradores sintéticos en 30 idiomas aprobada. Suites de áreas 1, 2 y 3 e integración real todavía en ejecución/pendientes al registrar.
+
+- Tercera revisión de la prueba de política: el texto raíz `AGENTS.md` dice que las áreas «trabajan simultáneamente», mientras `PROJECT_PERMISSIONS.md` dice que «se desarrollan simultáneamente». Se amplió la aserción para aceptar ambas formulaciones normativas, sin modificar los documentos de política. Commit `bfc54839e0616976c460bdd6475b1efb9d6cb81a`.
+- Diagnóstico de integración #47462480863 (ejecutado sobre un HEAD anterior a esta última corrección): builds 1/2/3 y verificación sintética de borradores en 30 idiomas aprobados; suite Área 1 aprobada. Suite Área 2 falló en un test de guards legacy (`normalizeCommonCorpusRows`); suite Área 3 falló por la misma aserción de política desactualizada; integración real registró además dos fallos independientes de RUNTIME-30 (límite de token contextual y conteo de aceptación de acto de habla). Estos fallos no se atribuyen a la indexación narrativa; quedan abiertos para triage por área.
+- La integración real #47462480863 aún estaba ejecutándose al registrar esta entrada. No se declara integración global aprobada. Próximo paso: validar el test corregido en CI Área 3 y abrir/continuar correcciones independientes para las regresiones de áreas 1 y 2, manteniendo desarrollo paralelo.
+
+
+### 2026-12-05 — COMPRENSIÓN-30: evitar falsos positivos por subcadenas internas
+
+- El test de integración reveló dos problemas reales en la búsqueda literal multilingüe: para idiomas con morfemas adjuntos, se aceptaba cualquier subcadena, incluso cuando la forma aparecía dentro de una palabra con caracteres alfabéticos a ambos lados. Ejemplo reproducible: el marcador indonesio `Ya` también coincidía dentro de `saya`.
+- Corregí el matcher léxico y el matcher pragmático/figurativo: para idiomas con morfología adjunta se acepta una coincidencia si tiene límite en al menos uno de los lados; se rechazan coincidencias completamente internas. Para idiomas no segmentados se mantiene el tratamiento de subcadenas, y las coincidencias de token completo conservan su estado explícito.
+- Commits de código: `3d7c8a53e809985c8ac64c049db375a86563a705` (léxico) y `1b8553279a82fe0b2d0062845c6ab85b0005197d` (pragmática/figurativa).
+- Ajusté la prueba de integración léxica para seleccionar ejemplos compatibles con los límites realmente admitidos y comprobar el estado a partir de los caracteres adyacentes a la evidencia, no de una clasificación demasiado amplia por idioma. Commit: `4d63fe1e573d37c64e726ed3307166d1f42d6b7d`.
+- La prueba de pragmática ya contiene un caso útil de regresión: la respuesta indonesia con `Ya` al inicio y `saya` en la misma oración debe producir una sola coincidencia, no dos.
+- Validación pendiente sobre el nuevo HEAD. No afirmar aún mejora general de comprensión ni cobertura nativa: esta corrección reduce falsos positivos de coincidencia superficial.

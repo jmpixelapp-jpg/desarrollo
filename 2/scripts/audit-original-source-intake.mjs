@@ -37,6 +37,9 @@ function safeRelative(value,label){
   return value;
 }
 async function readRegularFile(root,relativePath,label,maxBytes){
+  if(!Number.isSafeInteger(maxBytes)||maxBytes<=0){
+    throw new Error(label+" requiere un límite de bytes entero positivo y seguro.");
+  }
   safeRelative(relativePath,label);
   const rootReal=await realpath(root);
   const segments=relativePath.split("/");

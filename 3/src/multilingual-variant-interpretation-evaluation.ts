@@ -114,6 +114,35 @@ export function evaluateMultilingualInterpretationByVariant(
     recordsByVariant.set(key, group);
   }
 
+  const recordById = new Map(input.records.map(record => [record.recordId, record]));
+  const goldIds = new Set<string>();
+  for (const item of input.goldAnnotations) {
+    const record = item && typeof item === "object" ? recordById.get(item.recordId) : undefined;
+    if (!record || item.language !== record.language || !nonEmpty(item.annotationId) || goldIds.has(item.annotationId)) {
+      throw new TypeError("Cada anotación gold debe pertenecer a un registro declarado, conservar su idioma y tener un annotationId global único.");
+    }
+    goldIds.add(item.annotationId);
+  }
+  const findingIds = new Set<string>();
+  for (const item of input.systemFindings) {
+    const record = item && typeof item === "object" ? recordById.get(item.recordId) : undefined;
+    if (!record || item.language !== record.language || !nonEmpty(item.findingId) || findingIds.has(item.findingId)) {
+      throw new TypeError("Cada predicción debe pertenecer a un registro declarado, conservar su idioma y tener un findingId global único.");
+    }
+    findingIds.add(item.findingId);
+  }
+  const unitKeys = new Set<string>();
+  for (const item of input.units) {
+    const record = item && typeof item === "object" ? recordById.get(item.recordId) : undefined;
+    const key = record && nonEmpty(item.phenomenon)
+      ? [item.recordId, item.language, item.phenomenon].join("\\u0000")
+      : "";
+    if (!record || item.language !== record.language || !key || unitKeys.has(key)) {
+      throw new TypeError("Cada unidad debe pertenecer a un registro declarado, conservar su idioma y ser globalmente única.");
+    }
+    unitKeys.add(key);
+  }
+
   const variants: InterpretationVariantCoverage[] = [];
   for (const language of TARGET_CORPUS_LANGUAGES) {
     for (const variantTag of TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[language]) {

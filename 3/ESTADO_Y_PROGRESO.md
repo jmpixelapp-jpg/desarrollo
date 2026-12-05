@@ -313,3 +313,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Se añadieron regresiones sintéticas para anotaciones gold huérfanas, predicciones huérfanas, idioma de unidad discordante e ID gold duplicado entre variantes.
 - Se mantuvo el criterio: una variante sin gold humano adjudicado sigue sin poder declararse medida; fixtures sintéticos no son aceptación lingüística.
 - Commits de implementación/pruebas/documentación: c26e2acb, e9aff01d, 105c326c, ea4a6039. La validación CI de la serie sigue pendiente.
+
+
+## 2026-12-05 — corrección de convergencia/divergencia epistemológica longitudinal
+
+- La clasificación final de una pareja de trayectorias usa el último checkpoint comparable, no la posición relativa de la primera coincidencia y la primera diferencia.
+- Corrige falsos diagnósticos en historias no monotónicas: divergencia intermedia que vuelve a acuerdo, y acuerdo previo que termina en divergencia.
+- Se agregaron dos regresiones sintéticas de tres documentos y se documentó el criterio en `docs/TRAYECTORIAS_EPISTEMICAS_0.1.0_2026-12-02.md`.
+- Commits: implementación `f081f4a0`, pruebas `64d4d062`, documentación `5864bad2`. La validación CI de esta serie queda pendiente hasta completar la ejecución del commit actual.
+- La autorización externa vigente en `PROJECT_PERMISSIONS.md` y `AGENTS.md` está limitada explícitamente a RUNTIME-30 (`1/`); no autoriza entrenamiento con corpus externos dentro de COMPRENSIÓN-30 (`3/`). Esta área sigue desarrollándose con código original y pruebas sintéticas, sin reutilizar textos fuente externos como datos de entrenamiento o evaluación.

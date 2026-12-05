@@ -36,9 +36,9 @@ Si una métrica no fue medida, escribir `pendiente de medición`; no estimarla. 
 
 ## Política vigente de material externo
 
-Prevalecen [`PROJECT_PERMISSIONS.md`](../../PROJECT_PERMISSIONS.md) y [`AGENTS.md`](../../AGENTS.md); el resumen operativo del Área 1 está en [`EXTERNAL_CORPUS_TRAINING_POLICY.md`](EXTERNAL_CORPUS_TRAINING_POLICY.md). La política vigente OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 permite adquirir, almacenar, procesar, entrenar y evaluar recursos externos cuando el acceso sea lícito y la licencia/derechos cubran cada operación concreta.
+Prevalecen [`PROJECT_PERMISSIONS.md`](../../PROJECT_PERMISSIONS.md) y [`AGENTS.md`](../../AGENTS.md); el resumen operativo del Área 1 está en [`EXTERNAL_CORPUS_TRAINING_POLICY.md`](EXTERNAL_CORPUS_TRAINING_POLICY.md). La política vigente OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05 autoriza únicamente las 30 fuentes exactas de la allowlist de RUNTIME-30, con CC0 1.0 o dominio público verificado por obra y jurisdicción. El alcance permitido se limita a pruebas funcionales, evaluación estadística interna y perfiles privados propios de n-gramas hasheados.
 
-Antes de cualquier uso, comprobar titular, versión, licencia, jurisdicción, atribución, privacidad, derechos de textos subyacentes y usos permitidos por separado. Mantener manifiestos, hashes, procedencia y splits reproducibles; poner fuentes inciertas en cuarentena. Separar datos externos licenciados, sintéticos propios, datos humanos del proyecto y anotaciones externas. No presentar recursos externos como creados por el proyecto ni anotaciones de terceros como validación humana propia.
+Antes de cada adquisición, volver a comprobar identidad de fuente, versión, título/autor, licencia, jurisdicción, evidencia y hashes. El texto bruto y OCR no se versionan ni se publican en logs o artefactos CI. Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CLDR como corpus y cualquier fuente no listada siguen bloqueados. Separar recursos autorizados, fixtures sintéticos, borradores propios y evaluación humana. No presentar una descarga o perfil estadístico como validación lingüística; la aceptación gold requiere revisión humana independiente y adjudicación.
 
 ## Criterio de cierre de una tanda
 

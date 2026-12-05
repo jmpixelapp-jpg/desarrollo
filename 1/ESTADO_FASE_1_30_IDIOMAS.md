@@ -1,3 +1,44 @@
+## 2026-12-05 — RUNTIME-30: corrección de evidencia contextual, pragmática y validación del corte
+
+**Rama:** main · **HEAD documentado:** a334aac887f102f0e7753f2f29b719e54a8a971d · **runtime:** schema 1.2.0; sintaxis y morfología se mantienen conservadoras y basadas en recursos aprobados.
+
+### Cambios funcionales ejecutados en paralelo
+- **Morfología:** se mantuvieron lookup exacto, paradigmas y reglas explícitas de raíz; no se presentó como análisis morfológico general.
+- **Sintaxis:** se mantuvieron los análisis por dependencias, constituyentes y relaciones de cláusulas, con offsets comprobables y abstención en estructuras no reconocidas; sigue pendiente un parser que generalice a oraciones no vistas.
+- **Significado contextual:** se corrigió un fallo en cueEvidence. La búsqueda conservaba la primera coincidencia, pero devolvía null al no encontrar una segunda; ahora finaliza el recorrido con break y conserva la evidencia encontrada.
+- **Relaciones semánticas:** se mantienen los roles semánticos vinculados a dependencias sintácticas verificadas y a evidencias morfológicas; no se inventan argumentos ni causalidad.
+- **Ambigüedad/pragmática:** se aplicó la misma corrección de búsqueda de evidencia contextual; los casos ambiguos continúan sin decisión forzada y las expresiones/pragmática siguen limitadas a recursos revisados por locale.
+- **Validación independiente:** el evaluador exige referencias distintas de revisores, adjudicación y paquete íntegro, y devuelve humanValidation=not-certified. La competencia/identidad real del hablante requiere auditoría externa; no se autoacredita.
+
+### Adquisición y procedencia
+- Política actual: OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05; allowlist exacta de 30 fuentes (27 CC0 1.0 con comprobación de dominio público por obra, dos fichas Project Gutenberg con declaración PD en EE. UU. y un escaneo indonesio de 1918 con evidencia territorial).
+- Se corrigió el reconocimiento de nombres bibliográficos Project Gutenberg para aceptar orden apellido/nombre e iniciales, sin rebajar las comprobaciones de título, idioma y declaración PD.
+- El texto bruto continúa fuera de Git, logs y artefactos CI; las salidas persistentes autorizadas son perfiles privados de n-gramas hasheados, hashes, métricas y procedencia.
+- **No se declara adquisición terminada en este corte.** El workflow dedicado de adquisición aprobada no produjo aquí un resultado verificado; las antiguas etapas Tatoeba, UD y Common Voice figuran como skipped y no fueron ejecutadas.
+
+### Validación reproducible de CI
+- Área 1, workflow [#47492327125](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47492327125), commit a334aac887f102f0e7753f2f29b719e54a8a971d: type-check/build y suite completa **2.246/2.246 PASS**, benchmark y comprobación de no-adquisición: success.
+- Regresión sintética y política de fuentes, workflow [#47492327107](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47492327107): **151/151** pruebas sintéticas y **9/9** controles de licencia/procedencia: success.
+- Matriz/runtime QA, workflow [#47492327218](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47492327218): Ubuntu, Windows y macOS con Node.js 26: success; auditoría de los 30 paquetes propios y muestras originales: success; preflight y etapas de adquisición de corpus legacy: skipped.
+- Integración transversal [#47492327217](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47492327217): builds independientes de carpetas 1, 2 y 3, auditoría de 30 paquetes, verificación de muestras y ejecución de borradores sintéticos: success; las suites de carpetas 2 y 3 y la integración final estaban in_progress en el momento del registro. No atribuirles PASS hasta cerrar el workflow.
+
+### Límites que permanecen
+- **Aceptación lingüística gold:** 0/30 idiomas y 0/97 variantes; no hay revisión de hablantes competentes acreditada.
+- El holdout de texto dentro de una obra, el perfil de caracteres, los fixtures sintéticos y la reconstrucción exacta del documento no prueban comprensión lingüística.
+- Morfología y sintaxis aún dependen de entradas/reglas explícitas; zh/ja/th/vi requieren léxicos de segmentación aprobados por variante; significado, pragmática y relaciones dependen de recursos revisados exactos.
+- No convertir CI verde o 30 rutas técnicas en porcentaje de idioma aceptado.
+
+### Próximos pasos priorizados
+1. Cerrar el workflow transversal #47492327217 y corregir cualquier fallo real antes de ampliar funcionalidad.
+2. Ejecutar y auditar exclusivamente el workflow dedicado de literatura CC0/PD; confirmar 30/30 textos adquiridos, hashes, reconstrucción del runtime y perfiles privados, sin aceptar su holdout como gold.
+3. Preparar el paquete de revisión humana con guías y casos por fenómeno/variante; obtener dos revisiones competentes independientes y adjudicar desacuerdos.
+4. Aumentar generalización morfológica y sintáctica con reglas/gramáticas revisadas por locale y evaluar en conjuntos separados no usados para preparación.
+5. Ampliar pruebas contextuales, semánticas y pragmáticas con negativos, ambigüedad genuina, idiomatismos y métricas por idioma/variante.
+
+Archivos funcionales: src/language-semantic-context.ts, src/language-pragmatics.ts, scripts/acquire-train-approved-literature-runtime30.mjs y tests/acquire-train-approved-literature-runtime30.test.mjs. Documentación operativa: docs/RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md y docs/EXTERNAL_CORPUS_TRAINING_POLICY.md.
+
+---
+
 ## 2026-12-04 — RUNTIME-30: motor sintáctico y lote de candidatos trazables
 
 **Runtime público:** schema `1.2.0` · engine `0.6.20` · **morfología:** engine `0.1.0` · **sintaxis:** engine `0.1.0`.

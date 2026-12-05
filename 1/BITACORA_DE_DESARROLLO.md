@@ -1,3 +1,17 @@
+## 2026-12-05 — RUNTIME-30: corrección contextual y validación técnica del corte
+
+- Se corrigió cueEvidence en language-semantic-context.ts y language-pragmatics.ts: las búsquedas conservan una pista ya hallada al finalizar el recorrido, en vez de descartarla por ausencia de una segunda coincidencia.
+- Se corrigió authorIdentityMatches del intake Project Gutenberg para aceptar el orden bibliográfico apellido/nombre y nombres con iniciales, con pruebas de coincidencia, falsos positivos y campos vacíos. Se mantuvieron las comprobaciones de título, idioma, ficha de derechos y jurisdicción.
+- Se alinearon README, documentación de cinco capas, política de corpus, índice y pruebas de consistencia con OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05. Se mantuvo el hard-stop para fuentes y adaptadores no incluidos en la lista cerrada.
+- Commit funcional/documental: a334aac887f102f0e7753f2f29b719e54a8a971d.
+- CI Área 1 #47492327125: 2.246/2.246 PASS, type-check/build y benchmark success. Política/regresión sintética #47492327107: 151/151 y 9/9 PASS. QA multiplataforma #47492327218: Node 26 Ubuntu/Windows/macOS success.
+- Los pasos antiguos de adquisición Tatoeba, UD y Common Voice aparecen skipped. La adquisición autorizada de las 30 fuentes CC0/PD aún no tiene un resultado final verificado y no se marca como completada.
+- Integración transversal #47492327217: builds de áreas 1–3 y prevalidaciones success; suites de áreas 2/3 y la prueba final de integración seguían en progreso en el momento del registro.
+- Aceptación gold sin cambio: 0/30 idiomas y 0/97 variantes; todavía no hay revisión humana competente e independiente acreditada.
+- Siguiente: cerrar la integración transversal; ejecutar solo la ruta dedicada CC0/PD y verificar 30/30 adquisiciones/perfiles; preparar y obtener evaluación humana por fenómeno y variante; ampliar parsing generalizador por encima de plantillas exactas.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: validación de rangos con índice de líneas
 
 - `canonical-document-model.ts` calculaba la línea de cada extremo recorriendo desde el inicio del texto. En documentos con muchos bloques, separadores o ítems de lista, ese trabajo repetía los mismos prefijos y podía crecer como O(longitud del texto × cantidad de rangos).

@@ -65,9 +65,9 @@ export interface PronounAntecedentDiscoveryResult {
 }
 
 const PRONOUNS_BY_LANGUAGE: Readonly<Record<"es" | "pt" | "en", ReadonlySet<string>>> = {
-  es: new Set(["él", "ella", "ellos", "ellas", "le", "les", "lo", "la", "los", "las"]),
-  pt: new Set(["ele", "ela", "eles", "elas", "lhe", "lhes", "o", "a", "os", "as"]),
-  en: new Set(["he", "she", "they", "him", "her", "them", "it", "its"])
+  es: new Set(["él", "ella", "ellos", "ellas"]),
+  pt: new Set(["ele", "ela", "eles", "elas"]),
+  en: new Set(["he", "she", "they"])
 };
 
 const ALL_SUPPORTED_PRONOUNS = new Set(

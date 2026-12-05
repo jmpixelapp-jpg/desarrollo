@@ -2666,3 +2666,11 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Regresión sintética permuta eventos con identificadores Unicode y comprueba la estabilidad de la salida.
 - Se conservan los enlaces de continuidad explícitos; no se equiparan contenidos por similitud textual.
 - No se utilizaron corpus externos como datos de prueba o entrenamiento.
+
+
+## 2026-12-05 — integridad del puente conocimiento-cronología
+
+- Se reforzó la integridad referencial: cada relationId debe ser único y no vacío; los ciclos solo pueden mencionar relaciones presentes en el grafo.
+- Se estabilizó el orden de salida por IDs Unicode con comparación ordinal explícita.
+- Pruebas nuevas cubren relaciones duplicadas, ciclos colgantes y orden de entradas vinculadas/no vinculadas.
+- Los enlaces siguen siendo explícitos; el puente no infiere qué evento produjo el conocimiento.

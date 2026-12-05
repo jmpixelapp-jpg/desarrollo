@@ -73,3 +73,12 @@ test("UAX #29 procesa secuencias largas de indicadores regionales en tiempo line
       "cada pareja RI debe formar un único grafema de cuatro unidades UTF-16");
   }
 });
+
+test("rechaza UTF-16 malformado y presupuestos de grafemas inválidos",()=>{
+  assert.equal(segmentExtendedGraphemes("\\uD800",10),null,"surrogate alto aislado");
+  assert.equal(segmentExtendedGraphemes("\\uDC00",10),null,"surrogate bajo aislado");
+  assert.equal(segmentExtendedGraphemes("a\\uD800b",10),null,"surrogate alto sin pareja");
+  assert.equal(segmentExtendedGraphemes("😀", -1),null,"presupuesto negativo");
+  assert.equal(segmentExtendedGraphemes("😀", 1.5),null,"presupuesto fraccionario");
+  assert.equal(segmentExtendedGraphemes("", 0)?.graphemeCount,0,"texto vacío con presupuesto cero");
+});

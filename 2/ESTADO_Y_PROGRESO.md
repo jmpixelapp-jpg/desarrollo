@@ -2277,3 +2277,13 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - DATA-176 #47452206383 SUCCESS: adquisición privada y auditoría de una edición sueca CC0; staging efímero y sin publicar el texto.
 - Estos resultados añaden material de prueba en siete idiomas (seis en DATA-163 y sueco en DATA-176), no cobertura de 30 idiomas. El informe de derechos de DATA-163 indica `per-resource-review-declared-not-cryptographically-authenticated`; mantener esa limitación y no tratar el registro declarado como verificación jurídica independiente.
 - Próximo paso: usar los registros y manifiestos privados para ampliar evaluación narrativa por idioma solo cuando el formato/etiquetas estén adaptados; no convertir el simple número de idiomas con texto en comprensión validada.
+
+
+## 2026-12-05 — StorySparkQA: benchmark narrativo contextual incorporado
+
+- Se incorporó `2/data/external-storysparkqa/peter-rabbit.csv` con el aviso MIT original y manifiesto. Fuente fijada a `ad161e9cd2ecc1a926adc144ce39a5416996aea9`; licencia del dataset/anotaciones MIT, copyright 2024 Jiaju Chen.
+- Obra subyacente: *The Tale of Peter Rabbit*, Beatrix Potter (1866–1943), primera publicación 1902, Project Gutenberg #14304. Revisión de Brasil: art. 41 de Lei 9.610/1998; dominio público desde 2014-01-01 para la obra original en inglés. No cubre ilustraciones, traducciones ni otras ediciones.
+- La muestra contiene 19 pares QA en 9 secciones, 19 conceptos y 5 tipos de relación; conecta conceptos narrativos con triples de conocimiento cotidiano externo. 18 conceptos coinciden literalmente con la sección y uno está en forma canónica/lematizada; el auditor registra la discrepancia sin descartarla.
+- Auditor `2/scripts/audit-storysparkqa-sample.mjs` verifica licencia, aviso MIT, procedencia, revisión de derechos, CSV, conteos y Git blob SHA; workflow Área 2 #47454435655 SUCCESS.
+- Área 3 ya consume los 19 casos como contexto de historia completa y dispone de scorer EM/token-F1/evidencia/triple. No hay predicciones del motor todavía; no se declara precisión ni gold interno adjudicado.
+- El README del repositorio fuente declara 5.868 pares QA y 278 cuentos, pero solo se incorporó esta obra. No importar otros cuentos sin revisión de derechos por obra/edición y jurisdicción.

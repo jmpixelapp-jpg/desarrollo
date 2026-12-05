@@ -159,6 +159,7 @@ Nuevo archivo \`tests/language-semantic-relations.test.mjs\`:
 - aplicación condicionada por UPOS, rasgos de origen y variante exacta;
 - prohibición de encadenar formas generadas, rechazo de revisión pendiente, bytes alterados, origen externo y arrays copiados;
 - trazabilidad de la regla desde el paquete hasta el candidato generado;
+- generación mediante prefijo, sufijo y circunfijo en una derivación; compatibilidad de reglas suffix-only antiguas; rechazo de reglas sin operación.
 - combinación verificada de recursos inglés/español en un mismo documento, con generación aislada por bloque y rechazo de colecciones copiadas o duplicadas.
 
 Las pruebas de contrato por los 30 tags acreditan que el cargador y el runtime pueden ejecutarse para cada código base con fixtures sintéticos. **No acreditan que los patrones sean lingüísticamente correctos ni que los 30 idiomas estén aceptados.**
@@ -193,7 +194,7 @@ Los pasos de descarga, importación y entrenamiento sobre Tatoeba, Common Voice 
 
 1. Cerrar la suite de regresiones y las matrices de plataforma; corregir todo fallo introducido por esta entrega.
 2. Ampliar los recursos propios por idioma y variante para morfología, sentidos, marcos semánticos, modismos y actos pragmáticos, sin convertir borradores sintéticos en gold.
-3. Ampliar los paradigmas propios por variante y cubrir procesos morfológicos que no se expresan como reescritura de sufijo; ampliar a la vez la sintaxis revisada para estructuras no anotadas.
+3. Ampliar los paradigmas propios por variante para cubrir prefijos, sufijos y circunfijos con ejemplos lingüísticos revisados; investigar por separado infijos, reduplicación y morfología templática/no concatenativa. Ampliar a la vez la sintaxis revisada para estructuras no anotadas.
 4. Crear conjuntos gold lingüísticos independientes por variante y preparar el proceso de revisión/adjudicación externa.
 5. Solo entonces recalcular y publicar el contador de aceptación; la cifra permanece **0/30 y 0/97** hasta que exista evidencia humana real.
 

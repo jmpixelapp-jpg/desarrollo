@@ -145,16 +145,32 @@ export function getCc0EvidenceDiagnostics(evidenceText, requiredPhrases, evidenc
   });
 }
 
-export function assertExplicitCc0Evidence(evidenceText, requiredPhrases, evidenceHtml = "", requiredLinks = []) {
+export function assertExplicitLicenseEvidence(
+  evidenceText, requiredPhrases, evidenceHtml = "", requiredLinks = [], licenseLabel = "la licencia declarada"
+) {
+  if (typeof licenseLabel !== "string" || !licenseLabel.trim()) {
+    throw new TypeError("licenseLabel debe identificar la licencia revisada.");
+  }
   const diagnostics = getCc0EvidenceDiagnostics(evidenceText, requiredPhrases, evidenceHtml, requiredLinks);
   if (!diagnostics.allRequiredEvidencePresent) {
     const missingPhrases = diagnostics.phrasePresence.filter(item => !item.present).map(item => item.phrase);
     const missingLinks = diagnostics.linkPresence.filter(item => !item.present).map(item => item.url);
     const missing = [...missingPhrases, ...missingLinks];
-    throw new Error("La evidencia CC0 está incompleta; faltan: " + missing.join(" | ") +
+    throw new Error("La evidencia de " + licenseLabel + " está incompleta; faltan: " + missing.join(" | ") +
       "; caracteres de evidencia: " + diagnostics.evidenceTextCodePoints + ".");
   }
   return true;
+}
+
+export function assertExplicitCc0Evidence(evidenceText, requiredPhrases, evidenceHtml = "", requiredLinks = []) {
+  try {
+    return assertExplicitLicenseEvidence(evidenceText, requiredPhrases, evidenceHtml, requiredLinks, "CC0");
+  } catch (error) {
+    if (error instanceof Error) {
+      throw new Error(error.message.replace("evidencia de CC0", "evidencia CC0"));
+    }
+    throw error;
+  }
 }
 
 async function fetchRenderedSourcePage(sourceUrl, expectedDomain, expectedRevisionId) {
@@ -329,9 +345,15 @@ async function fetchParsedPage(pageTitle, domain, expectedRevisionId) {
 }
 
 function validateSourceRecord(record) {
+  const rightsBases = new Set(["CC0-1.0", "public-domain", "CC-BY-SA-4.0"]);
+  const validLicenses = new Set(["CC0-1.0", "CC-BY-SA-4.0"]);
   if (!record || typeof record !== "object" || Array.isArray(record) ||
       typeof record.sampleId !== "string" || !record.sampleId.trim() ||
-      record.license !== "CC0-1.0" ||
+      !validLicenses.has(record.license) ||
+      !rightsBases.has(record.workBasis ?? (record.license === "CC0-1.0" ? "CC0-1.0" : "public-domain")) ||
+      !rightsBases.has(record.editionBasis ?? (record.license === "CC0-1.0" ? "CC0-1.0" : "public-domain")) ||
+      !rightsBases.has(record.transcriptionBasis ?? record.license) ||
+      (record.transcriptionBasis ?? record.license) !== record.license ||
       !Array.isArray(record.evidence?.requiredPhrases) ||
       !Array.isArray(record.evidence?.requiredLinks) ||
       record.evidence.requiredPhrases.length + record.evidence.requiredLinks.length < 3 ||
@@ -341,7 +363,20 @@ function validateSourceRecord(record) {
       typeof record.languageTag !== "string" ||
       !Number.isSafeInteger(record.expectedParentRevisionId) || record.expectedParentRevisionId < 1 ||
       !Number.isSafeInteger(record.expectedContentRevisionId) || record.expectedContentRevisionId < 1) {
-    throw new TypeError("El registro de origen necesita metadatos CC0 y revisiones exactas previamente revisadas.");
+    throw new TypeError("El registro de origen necesita derechos y evidencia de licencia por recurso, además de revisiones exactas.");
+  }
+  const minimumCodePoints = record.minimumCodePoints ?? MIN_TEXT_CODE_POINTS;
+  if (!Number.isSafeInteger(minimumCodePoints) || minimumCodePoints < MIN_TEXT_CODE_POINTS ||
+      minimumCodePoints > 2_000_000) {
+    throw new RangeError("minimumCodePoints debe ser un presupuesto entero entre 1.000 y 2.000.000.");
+  }
+  if (!["complete", "known-incomplete-transcription"].includes(record.expectedCompleteness ?? "complete")) {
+    throw new TypeError("expectedCompleteness no es un estado admitido.");
+  }
+  for (const key of ["workBasis", "editionBasis", "transcriptionBasis"]) {
+    if (record[key] !== undefined && !rightsBases.has(record[key])) {
+      throw new TypeError(key + " no es una base de derechos admitida.");
+    }
   }
   const page = new URL(record.sourcePageUrl);
   const work = new URL(record.sourceWorkUrl);
@@ -405,11 +440,12 @@ export async function acquireHumanPdCc0TestSample({
   const renderedLicenseText = wikisourceHtmlToText(renderedParent.html);
   const parsedLicenseText = wikisourceHtmlToText(parent.html);
   const combinedLicenseEvidence = renderedLicenseText + "\n" + parsedLicenseText + "\n" + parent.wikitext;
-  assertExplicitCc0Evidence(
+  assertExplicitLicenseEvidence(
     combinedLicenseEvidence,
     record.evidence.requiredPhrases,
     renderedParent.html,
-    record.evidence.requiredLinks
+    record.evidence.requiredLinks,
+    record.license
   );
 
   const child = await fetchParsedPage(
@@ -418,8 +454,9 @@ export async function acquireHumanPdCc0TestSample({
   const text = wikisourceHtmlToText(child.html);
   const codePoints = Array.from(text).length;
   const languageScript = record.baseLanguage === "ta" ? /\p{Script=Tamil}/u : null;
-  if (codePoints < MIN_TEXT_CODE_POINTS) {
-    fail("la página contiene menos texto útil que el mínimo de prueba.");
+  const minimumCodePoints = record.minimumCodePoints ?? MIN_TEXT_CODE_POINTS;
+  if (codePoints < minimumCodePoints) {
+    fail("la página contiene " + codePoints + " puntos de código; mínimo revisado: " + minimumCodePoints + ".");
   }
   if (languageScript && !languageScript.test(text)) {
     fail("la página de contenido no contiene evidencia de escritura tamil.");
@@ -464,11 +501,18 @@ export async function acquireHumanPdCc0TestSample({
       sourcePageUrl: record.sourcePageUrl,
       sourceWorkUrl: record.sourceWorkUrl,
       authorshipEvidenceUrl: record.evidence.authorshipEvidenceUrl,
+      license: record.license,
+      attribution: record.attribution ?? null,
+      sourceQuality: record.sourceQuality ?? "source-specific-review-recorded",
+      sourceQualityNote: record.sourceQualityNote ?? null,
+      expectedCompleteness: record.expectedCompleteness ?? "complete",
       rights: {
         status: "approved",
-        workBasis: "CC0-1.0",
-        editionBasis: "CC0-1.0",
-        transcriptionBasis: "CC0-1.0",
+        workBasis: record.workBasis ?? (record.license === "CC0-1.0" ? "CC0-1.0" : "public-domain"),
+        editionBasis: record.editionBasis ?? (record.license === "CC0-1.0" ? "CC0-1.0" : "public-domain"),
+        transcriptionBasis: record.transcriptionBasis ?? record.license,
+        license: record.license,
+        attribution: record.attribution ?? null,
         workStatus: "approved",
         editionStatus: "approved",
         transcriptionStatus: "approved",
@@ -506,6 +550,9 @@ export async function acquireHumanPdCc0TestSample({
         contentRevisionTimestamp: child.revisionTimestamp,
         retrievedAt: child.retrievedAt,
         extraction: "MediaWiki-action-parse-html-to-UTF8-text-v1",
+        license: record.license,
+        attribution: record.attribution ?? null,
+        expectedCompleteness: record.expectedCompleteness ?? "complete",
         licenseEvidencePhrases: record.evidence.requiredPhrases,
         licenseEvidenceCapture: "rendered-source-page-html-plus-mediawiki-parse-wikitext",
         licenseEvidencePageBytes: renderedParent.byteLength,
@@ -531,9 +578,15 @@ export async function acquireHumanPdCc0TestSample({
     workspace: workspaceRoot,
     retrievedPageCount: 2,
     observedCodePoints: codePoints,
+    minimumCodePoints,
+    license: record.license,
+    expectedCompleteness: record.expectedCompleteness ?? "complete",
+    sourceQuality: record.sourceQuality ?? "source-specific-review-recorded",
     sourceBytes: textBytes.byteLength,
     sha256Verified: true,
     rightsEvidenceMatched: true,
+    licenseEvidenceMatched: true,
+    cc0EvidenceMatched: record.license === "CC0-1.0",
     report
   });
 }
@@ -560,7 +613,7 @@ export async function main(argv = process.argv.slice(2)) {
   const args = parseArguments(argv);
   if (args.help) {
     process.stdout.write(
-      "DATA-163 — adquiere una obra PD/CC0 previamente revisada para pruebas privadas.\\n" +
+      "DATA-163 — adquiere una obra humana con derechos y licencia revisados para pruebas privadas.\\n" +
       "npm --prefix 2 run acquire:human-test-sample -- --sample ta-arignan-cc0 [--workspace PATH]\\n" +
       "El texto se guarda solo en el workspace privado; stdout contiene métricas agregadas.\\n"
     );

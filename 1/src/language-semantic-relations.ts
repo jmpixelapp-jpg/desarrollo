@@ -615,17 +615,21 @@ function analyzeFrameCandidate(
 ): LanguageSemanticRelationFrameCandidate | null {
   const tokenIds = new Set<number>();
   for (const token of syntaxCandidate.tokens) {
+    if (!isRecord(token) || !Number.isSafeInteger(token.id) ||
+        typeof token.text !== "string" || typeof token.lemma !== "string" ||
+        typeof token.upos !== "string" || !Number.isSafeInteger(token.startUtf16) ||
+        !Number.isSafeInteger(token.endUtf16) || tokenIds.has(token.id)) return null;
     const localStart = token.startUtf16 - sentence.startUtf16;
     const localEnd = token.endUtf16 - sentence.startUtf16;
-    if (!Number.isSafeInteger(token.id) || tokenIds.has(token.id) ||
-        !Number.isSafeInteger(token.startUtf16) || !Number.isSafeInteger(token.endUtf16) ||
-        token.startUtf16 < sentence.startUtf16 || token.endUtf16 > sentence.endUtf16 ||
+    if (token.startUtf16 < sentence.startUtf16 || token.endUtf16 > sentence.endUtf16 ||
         token.endUtf16 <= token.startUtf16 ||
         sentence.text.slice(localStart, localEnd) !== token.text) return null;
     tokenIds.add(token.id);
   }
   for (const dependency of syntaxCandidate.dependencies) {
-    if (!tokenIds.has(dependency.headId) || !tokenIds.has(dependency.dependentId) ||
+    if (!isRecord(dependency) || !Number.isSafeInteger(dependency.headId) ||
+        !Number.isSafeInteger(dependency.dependentId) || typeof dependency.relation !== "string" ||
+        !tokenIds.has(dependency.headId) || !tokenIds.has(dependency.dependentId) ||
         dependency.headId === dependency.dependentId) return null;
   }
   const predicateTokens = syntaxCandidate.tokens.filter(token => token.lemma === entry.predicateLemma);

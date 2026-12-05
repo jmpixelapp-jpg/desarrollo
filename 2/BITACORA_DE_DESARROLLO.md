@@ -3832,3 +3832,6 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Regresión sintética temporal: sustituye `targets/en/literary-corpus` por un enlace a otro directorio interno con payload señuelo; exige bloqueo, preservación, diagnóstico genérico y ausencia de filtración del contenido/ruta.
 - No se leen ni modifican corpus persistentes. Build y suite de DATA-30 pendientes sobre el nuevo HEAD.
 - Commits: `b5ecdce` (guard) y `558e2f7` (regresión).
+
+
+- Corrección de fixture: el archivo documents.jsonl de la regresión escribe ahora un terminador de línea real (\\n en el código fuente), no los dos caracteres literales barra+n. Así, si la protección contra el directorio simbólico se retirara, el contenido seguiría siendo JSONL válido y la prueba no podría pasar por un error de parseo accidental. Commit 39c9218.

@@ -44,6 +44,9 @@ function pageSpec(overrides = {}) {
     creator: "Example Author",
     workLicense: "public-domain",
     workLicenseEvidenceUrl: "https://en.wikisource.org/wiki/A_sample_work",
+    expectedPageId: 73,
+    expectedRevisionId: 914,
+    expectedTranscriptionLicenseId: "cc-by-sa-4.0",
     rightsReview: {
       status: "approved",
       jurisdiction: "United States",
@@ -187,8 +190,14 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(record.languageTagWasExplicit, true);
   assert.equal(record.wikisource.pageId, 73);
   assert.equal(record.wikisource.revisionId, 914);
+  assert.deepEqual(record.wikisource.reviewedSourcePin, {
+    expectedPageId: 73,
+    expectedRevisionId: 914,
+    expectedTranscriptionLicenseId: "cc-by-sa-4.0",
+    status: "exact-match"
+  });
   assert.equal(record.wikisource.rightsReview.reviewerReference, "reviewer-001");
-  assert.equal(record.wikisource.extractorVersion, "0.2.0");
+  assert.equal(record.wikisource.extractorVersion, "0.3.0");
   assert.equal(record.wikisource.sourceEdition, "en");
   assert.equal(record.wikisource.variantReview, null);
   assert.equal(record.textSha256.length, 64);
@@ -200,6 +209,43 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   assert.equal(record.wikisource.workLicense, "public-domain");
   assert.equal(record.wikisource.transcriptionLicense, "cc-by-sa-4.0");
   assert.equal(report.privacy.sourceTextIncluded, false);
+});
+
+test("DATA-182 bloquea si el pageId o revisionId actuales difieren del expediente revisado", async t => {
+  for (const [override, expectedError] of [
+    [{ expectedPageId: 999 }, /pageId observado no coincide con expectedPageId/u],
+    [{ expectedRevisionId: 999 }, /revisionId observado no coincide con expectedRevisionId/u]
+  ]) {
+    const root = await mkdtemp(join(tmpdir(), "data182-revision-pin-"));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const manifestPath = await manifestFile(root, [pageSpec(override)]);
+    const { fetchImpl, calls } = createFetch();
+    await assert.rejects(
+      prepareWikisourceTrainingCorpus({
+        manifestPath, datasetVersion: "2026-12-04", outputRoot: join(root, "private"),
+        catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+      }),
+      expectedError
+    );
+    assert.equal(calls.length, 1, "debe bloquear antes de solicitar el HTML no aprobado");
+  }
+});
+
+test("DATA-182 bloquea si cambia la licencia de transcripción desde la revisión aprobada", async t => {
+  const root = await mkdtemp(join(tmpdir(), "data182-license-pin-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifestPath = await manifestFile(root, [pageSpec({
+    expectedTranscriptionLicenseId: "cc-by-4.0"
+  })]);
+  const { fetchImpl, calls } = createFetch();
+  await assert.rejects(
+    prepareWikisourceTrainingCorpus({
+      manifestPath, datasetVersion: "2026-12-04", outputRoot: join(root, "private"),
+      catalog, fetchImpl, minCodePoints: 20, delayMs: 0
+    }),
+    /licencia de transcripción observada no coincide/u
+  );
+  assert.equal(calls.length, 1, "no debe descargar HTML con una licencia distinta");
 });
 
 test("DATA-151 bloquea una variante regional sin revisión humana explícita del tag", async t => {
@@ -331,7 +377,7 @@ test("DATA-148 rechaza obras repetidas dentro del mismo idioma por hash de texto
   t.after(() => rm(root, { recursive: true, force: true }));
   const manifestPath = await manifestFile(root, [
     pageSpec({ pageTitle: "Work One", title: "Work One" }),
-    pageSpec({ pageTitle: "Work Two", title: "Work Two" })
+    pageSpec({ pageTitle: "Work Two", title: "Work Two", expectedPageId: 74, expectedRevisionId: 915 })
   ]);
   const { fetchImpl } = createFetch();
   await assert.rejects(
@@ -373,7 +419,8 @@ test("DATA-148 reconoce CC BY-SA 3.0 y normaliza la URL relativa devuelta por Me
   t.after(() => rm(root, { recursive: true, force: true }));
   const manifestPath = await manifestFile(root, [pageSpec({
     workLicense: "public-domain",
-    workLicenseEvidenceUrl: "https://en.wikisource.org/wiki/A_sample_work"
+    workLicenseEvidenceUrl: "https://en.wikisource.org/wiki/A_sample_work",
+    expectedTranscriptionLicenseId: "cc-by-sa-3.0"
   })]);
   const { fetchImpl } = createFetch({
     metadataLicense: {

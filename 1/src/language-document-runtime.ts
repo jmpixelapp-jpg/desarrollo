@@ -632,10 +632,13 @@ interface LanguageDocumentContextWindow {
   readonly endUtf16: number;
 }
 
+const CONTEXT_SENTENCE_RADIUS = 1;
+
 /**
- * Semantic and pragmatic cues are bounded to the target sentence and its
- * immediate neighbours in the same text block. This prevents an unrelated
- * distant sentence in a long paragraph from selecting a sense or speech act.
+ * Semantic and pragmatic cues are bounded to the target sentence and one
+ * immediate neighbour on each side in the same text block. This prevents an
+ * unrelated distant sentence from selecting a sense or speech act. The helper
+ * also rejects overlapping or malformed sentence spans before exposing context.
  */
 function sentenceContextWindow(
   sourceText: string,
@@ -644,12 +647,20 @@ function sentenceContextWindow(
 ): LanguageDocumentContextWindow | null {
   if (!Number.isSafeInteger(targetIndex) || targetIndex < 0 ||
       targetIndex >= sentenceSegments.length || sentenceSegments.length === 0) return null;
-  const first = sentenceSegments[Math.max(0, targetIndex - 1)];
-  const last = sentenceSegments[Math.min(sentenceSegments.length - 1, targetIndex + 1)];
-  if (first === undefined || last === undefined ||
-      !Number.isSafeInteger(first.startUtf16) || !Number.isSafeInteger(last.endUtf16) ||
-      first.startUtf16 < 0 || last.endUtf16 < first.startUtf16 ||
-      last.endUtf16 > sourceText.length) return null;
+  const firstIndex = Math.max(0, targetIndex - CONTEXT_SENTENCE_RADIUS);
+  const lastIndex = Math.min(sentenceSegments.length - 1, targetIndex + CONTEXT_SENTENCE_RADIUS);
+  const first = sentenceSegments[firstIndex];
+  const last = sentenceSegments[lastIndex];
+  if (first === undefined || last === undefined) return null;
+  let previousEnd = -1;
+  for (let index = firstIndex; index <= lastIndex; index++) {
+    const segment = sentenceSegments[index];
+    if (segment === undefined ||
+        !Number.isSafeInteger(segment.startUtf16) || !Number.isSafeInteger(segment.endUtf16) ||
+        segment.startUtf16 < 0 || segment.endUtf16 <= segment.startUtf16 ||
+        segment.endUtf16 > sourceText.length || segment.startUtf16 < previousEnd) return null;
+    previousEnd = segment.endUtf16;
+  }
   return Object.freeze({
     text: sourceText.slice(first.startUtf16, last.endUtf16),
     startUtf16: first.startUtf16,

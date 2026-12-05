@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-interpretation-reconciliation.ts`  
 **Integración pública:** `processLanguageDocument(input)` → `interpretationProfiles`  
-**Contrato:** 1.0.0 · **Motor:** 0.1.0  
+**Contrato:** 1.1.0 · **Motor:** 0.4.0  
 **Estado:** primera integración funcional de una lectura común; no equivale a comprensión lingüística completa ni a aceptación gold.
 
 ## Objetivo

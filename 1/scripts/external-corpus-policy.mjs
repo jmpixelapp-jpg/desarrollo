@@ -1,27 +1,98 @@
 /**
- * All external corpora remain prohibited under the owner reference-only policy.
- * Lawful reference consultation does not authorize acquisition or processing.
+ * Narrow owner authorization for RUNTIME-30 literature only.
+ * Generic and legacy corpus adapters remain blocked. The dedicated pipeline
+ * must validate every acquired source with assertLicensedTrainingSource().
  */
-export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03";
-export const LEGACY_REFERENCE_ONLY_POLICY_ID = EXTERNAL_CORPUS_POLICY_ID;
+export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05";
+export const LEGACY_REFERENCE_ONLY_POLICY_ID = "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03";
 
-export function assertExternalCorpusOperationDisabled(operation = "external corpus operation") {
+const DENIED_LICENSES = new Set([
+  "CC-BY-2.0","CC-BY-2.0-FR","CC-BY-3.0","CC-BY-4.0",
+  "CC-BY-SA","CC-BY-NC","CC-BY-ND","PROBLEM","unknown","unverified"
+]);
+const CC0_REPOSITORY = "tideswellgroup/multilingual-classics-markdown";
+const CC0_COMMIT = "9b46e42725b2a7409d057eed93498682a3801099";
+const GUTENBERG = new Map([
+  ["project-gutenberg-ro-nuvele-64597", {
+    ebookId:64597,title:"Nuvele",author:"Ion Luca Caragiale",
+    expectedLanguage:"Romanian",authorDeathYear:1912
+  }],
+  ["project-gutenberg-da-hans-raaskov-41956", {
+    ebookId:41956,title:"Hans Råskov",author:"Knud Hjortø",
+    expectedLanguage:"Danish",authorDeathYear:1931
+  }]
+]);
+const INDONESIAN_SOURCE_ID = "commons-id-si-djamin-dan-si-djohan-1918";
+const INDONESIAN_SOURCE_URL = "https://upload.wikimedia.org/wikipedia/commons/3/33/Si_Djamin_dan_si_Djohan.pdf";
+
+function rejectSource(sourceId, code, message) {
+  const error = new Error(message + " (source: " + sourceId + ")");
+  error.code = code;
+  throw error;
+}
+
+/** Block broad adapters; they are not covered by the narrow literature grant. */
+export function assertExternalCorpusOperationDisabled(operation = "legacy external corpus operation") {
   const error = new Error(
-    "BLOCKED: " + operation + " is disabled under the reference-only external-resource policy " + EXTERNAL_CORPUS_POLICY_ID +
-    ". External resources may be consulted lawfully as references only; do not download, import, copy, store, process, evaluate, train on, or derive artifacts from external corpora."
+    "BLOCKED: " + operation + " is outside the narrow RUNTIME-30 literature grant " +
+    EXTERNAL_CORPUS_POLICY_ID + ". Generic Tatoeba/Common Voice/UD and historical adapters remain disabled."
   );
   error.code = "EXTERNAL_CORPUS_OPERATION_DISABLED";
   throw error;
 }
 
-/** No external source can be authorized for acquisition, processing, testing, evaluation or training. */
+/** Verify exact identity, source family, licence and per-work provenance. */
 export function assertLicensedTrainingSource(source) {
-  const sourceId = source && typeof source === "object" && typeof source.sourceId === "string"
+  const id = source && typeof source === "object" && typeof source.sourceId === "string"
     ? source.sourceId : "unspecified";
-  const error = new Error(
-    "BLOCKED: external source " + sourceId + " is not eligible under the reference-only external-resource policy " + EXTERNAL_CORPUS_POLICY_ID +
-    ". CC0/public-domain status does not grant project permission to acquire or process external corpora."
-  );
-  error.code = "EXTERNAL_CORPUS_OPERATION_DISABLED";
-  throw error;
+  if (!source || typeof source !== "object" ||
+      typeof source.languageBase !== "string" || !/^[a-z]{2,3}$/u.test(source.languageBase)) {
+    rejectSource(id,"SOURCE_NOT_ALLOWLISTED","Invalid source identity or language.");
+  }
+  const license = String(source.collectionLicense ?? source.workLicense ?? "");
+  if (DENIED_LICENSES.has(license)) {
+    rejectSource(id,"SOURCE_LICENSE_DENIED","This licence is explicitly excluded.");
+  }
+  if (source.sourceType === "cc0-repository-file") {
+    if (source.collectionLicense !== "CC0-1.0" ||
+        source.workLicense !== "Public domain in the United States" ||
+        source.publicDomainVerified !== true ||
+        source.sourceRepo !== CC0_REPOSITORY ||
+        source.sourceCommit !== CC0_COMMIT ||
+        typeof source.path !== "string" || !source.path.startsWith("books/") ||
+        !source.licenseProofUrl?.includes("/" + CC0_COMMIT + "/LICENSE-CONTENT.md")) {
+      rejectSource(id,"SOURCE_NOT_ALLOWLISTED","CC0 source is not pinned or lacks per-work rights evidence.");
+    }
+    return true;
+  }
+  if (source.sourceType === "project-gutenberg") {
+    const approved = GUTENBERG.get(id);
+    if (!approved || source.ebookId !== approved.ebookId ||
+        source.title !== approved.title || source.author !== approved.author ||
+        source.expectedLanguage !== approved.expectedLanguage ||
+        source.authorDeathYear !== approved.authorDeathYear ||
+        source.workLicense !== "Public domain in the USA" ||
+        source.rightsJurisdiction !== "United States" ||
+        source.sourceUrl !== "https://www.gutenberg.org/cache/epub/" + approved.ebookId +
+          "/pg" + approved.ebookId + ".txt" ||
+        source.rightsProofUrl !== "https://www.gutenberg.org/ebooks/" + approved.ebookId) {
+      rejectSource(id,"SOURCE_NOT_ALLOWLISTED","Project Gutenberg source does not match one of the two approved books.");
+    }
+    return true;
+  }
+  if (source.sourceType === "commons-public-domain-scan") {
+    if (id !== INDONESIAN_SOURCE_ID ||
+        source.workLicense !== "Public domain in Indonesia" ||
+        source.rightsJurisdiction !== "Indonesia" ||
+        source.publicationYear !== 1918 || source.author !== "Merari Siregar" ||
+        source.authorDeathYear !== 1941 || source.sourceUrl !== INDONESIAN_SOURCE_URL ||
+        source.pdfPageRange?.from !== 15 || source.pdfPageRange?.to !== 45 ||
+        source.ocrLanguage !== "ind" ||
+        source.rightsProofUrl !== "https://commons.wikimedia.org/wiki/File:Si_Djamin_dan_si_Djohan.pdf" ||
+        source.authorProofUrl !== "https://id.wikisource.org/wiki/Pengarang:Merari_Siregar") {
+      rejectSource(id,"SOURCE_NOT_ALLOWLISTED","Indonesian scan does not match the approved original scan and rights evidence.");
+    }
+    return true;
+  }
+  rejectSource(id,"SOURCE_NOT_ALLOWLISTED","This source family is outside the RUNTIME-30 allowlist.");
 }

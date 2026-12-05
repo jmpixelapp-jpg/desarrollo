@@ -440,6 +440,10 @@ test("bloquea sourceId reutilizado entre tags y señala todos los slots implicad
   assert.equal(report.blockedSlotCount,2);
   assert.equal(base.status,"blocked");
   assert.equal(regional.status,"blocked");
+  assert.equal(base.diagnosticCode,"cross-variant-identity-conflict");
+  assert.equal(regional.diagnosticCode,"cross-variant-identity-conflict");
+  assert.equal(base.recommendedAction,"manual-review-preserve-files");
+  assert.equal(regional.recommendedAction,"manual-review-preserve-files");
   assert.equal(base.crossVariantDuplicateSourceCount,1);
   assert.equal(regional.crossVariantDuplicateSourceCount,1);
   assert.match(base.error,/identificador de fuente se reutiliza entre tags/u);
@@ -467,6 +471,10 @@ test("bloquea texto exacto duplicado entre tags aunque los sourceId sean distint
   assert.equal(regional.crossVariantDuplicateTextCount,1);
   assert.equal(base.status,"blocked");
   assert.equal(regional.status,"blocked");
+  assert.equal(base.diagnosticCode,"cross-variant-identity-conflict");
+  assert.equal(regional.diagnosticCode,"cross-variant-identity-conflict");
+  assert.equal(base.recommendedAction,"manual-review-preserve-files");
+  assert.equal(regional.recommendedAction,"manual-review-preserve-files");
   const serialized=JSON.stringify(report);
   assert.equal(serialized.includes(first.rows[0].text),false);
   assert.equal(serialized.includes(first.rows[0].sourceId),false);
@@ -496,6 +504,10 @@ test("bloquea resourceId reutilizado entre tags aunque sourceId y textos sean di
   assert.equal(report.blockedSlotCount,2);
   assert.equal(base.status,"blocked");
   assert.equal(regional.status,"blocked");
+  assert.equal(base.diagnosticCode,"cross-variant-identity-conflict");
+  assert.equal(regional.diagnosticCode,"cross-variant-identity-conflict");
+  assert.equal(base.recommendedAction,"manual-review-preserve-files");
+  assert.equal(regional.recommendedAction,"manual-review-preserve-files");
   assert.equal(base.crossVariantDuplicateResourceCount,1);
   assert.equal(regional.crossVariantDuplicateResourceCount,1);
   const englishSummary=report.languages.find(item=>item.language==="en");

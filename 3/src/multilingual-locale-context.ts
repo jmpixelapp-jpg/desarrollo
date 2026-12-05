@@ -114,7 +114,7 @@ export function resolveMultilingualLocaleContext(
     });
   }
 
-  if (input.localeTag === undefined || input.localeTag === "") {
+  if (input.localeTag === undefined) {
     return Object.freeze({
       declaredLanguage: input.language,
       status: "absent",

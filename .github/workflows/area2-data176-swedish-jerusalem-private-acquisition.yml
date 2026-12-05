@@ -21,6 +21,7 @@ concurrency:
 
 jobs:
   acquire-and-audit:
+    if: false # OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03: no external corpus acquisition, storage, inspection, processing or evaluation.
     name: Acquire Swedish CC0 EPUB into private staging and audit with DATA-163
     runs-on: ubuntu-latest
     timeout-minutes: 10

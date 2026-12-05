@@ -10,7 +10,7 @@
 
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Prioridad DATA-30:** crear y acreditar escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite consultar fuentes externas lícitamente solo como referencia técnica; no autoriza adquirir, descargar, copiar, importar, almacenar, procesar ni reutilizar corpus externos, tampoco para fixtures, evaluación o entrenamiento. Los materiales externos históricos permanecen en cuarentena y no cuentan como cobertura de los 194 slots propios. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md). La documentación DATA-159 se conserva como historial y no concede permisos vigentes.
+**Prioridad DATA-30:** crear y acreditar escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. Además, la extensión expresa DATA-185 autoriza usar únicamente las 30 obras de `1/data/external-corpus/authorized-literature-sources-v1.json` para desarrollo y entrenamiento estadístico auxiliar separado. Estas obras externas no son originales del proyecto, no entran en el intake propio ni incrementan cobertura de los 97 tags. Tatoeba, Common Voice, UD, LitBank, StorySparkQA, PleIAs, Wikisource y cualquier fuente fuera de esa lista siguen bloqueados para DATA-30. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [DATA-185](docs/DATA_185_APPROVED_LITERATURE_AUXILIARY_ACQUISITION_AND_TRAINING.md).
 
 ## Punto de entrada
 
@@ -23,6 +23,7 @@
 - [DATA-180 — firma de autoría Ed25519 y registro de confianza](docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)
 - [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
+- [DATA-185 — adquisición auxiliar y entrenamiento con las 30 obras aprobadas](docs/DATA_185_APPROVED_LITERATURE_AUXILIARY_ACQUISITION_AND_TRAINING.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)
@@ -163,7 +164,7 @@ El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97
 
 ## Historial de pipelines externos — estado histórico y guardas actuales
 
-Los comandos DATA-78 y sus métricas se conservan únicamente como historial técnico. Su bloqueo refleja la política vinculante actual: no se autoriza adquirir, importar, copiar, almacenar, procesar, evaluar ni entrenar con corpus externos, independientemente de la licencia abierta declarada por un dataset. Las fuentes externas pueden consultarse lícitamente solo como referencia técnica; no reactivar scripts antiguos ni rutas de adquisición. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
+Los comandos genéricos DATA-78 y sus métricas se conservan únicamente como historial técnico y permanecen bloqueados. No reactivar importadores heredados ni rutas genéricas. La excepción actual es solo el adaptador específico DATA-185 y solo para las 30 obras exactas de la allowlist; no habilita Tatoeba, Common Voice, UD, LitBank, StorySparkQA, PleIAs, Wikisource ni fuentes nuevas. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [DATA-185](docs/DATA_185_APPROVED_LITERATURE_AUXILIARY_ACQUISITION_AND_TRAINING.md).
 
 DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), SHA probado `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección, Área 2 1.037/1.037 pass e integración 2→3 16/16 pass.
 
@@ -209,9 +210,10 @@ Lote independiente de 30 documentos (uno por idioma base), tres párrafos por do
 - `npm --prefix 2 run audit:owned-written-corpus:acquire`: repite el inventario y ejecuta cada escrito por `acquireSourceText`, agregando métricas por idioma.
 - `npm --prefix 2 run mine:cjk-residual-candidates`: mantiene separados los n-gramas con límites exactos de origen y las palabras completas reconocidas por ICU; ambos canales requieren train y holdout por documento y no insertan vocabulario automáticamente.
 - `npm --prefix 2 run audit:cjk-residual-patterns`: mide residuos Unicode, marcas combinantes, NFC, spans y límites de palabra.
-- `npm --prefix 2 run audit:external-training-coverage`: verifica la cobertura externa sin marcar fuentes como importadas sin recibo.
+- `npm --prefix 2 run train:approved-literature-data30`: adquiere/prepara las 30 obras exactas aprobadas y entrena un perfil auxiliar privado de hashes n-grama; no incrementa corpus propio ni cobertura regional.
+- `npm --prefix 2 run audit:external-training-coverage`: permanece bloqueado con los adaptadores genéricos retirados; no usar para DATA-185.
 
-Documentación: [auditoría global](docs/AUDITOR_GLOBAL_CORPUS_ORIGINAL_30_97.md), [minería CJK v5](docs/CJK_RESIDUAL_WORD_BOUNDARY_FILTER_2026-12-03.md), [auditoría CJK](docs/AUDITOR_RESIDUOS_CJK_2026-12-03.md) y [cobertura de entrenamiento externo](docs/AUDITOR_COBERTURA_TRAINING_EXTERNO_2026-12-03.md).
+Documentación: [auditoría global](docs/AUDITOR_GLOBAL_CORPUS_ORIGINAL_30_97.md), [minería CJK v5](docs/CJK_RESIDUAL_WORD_BOUNDARY_FILTER_2026-12-03.md), [auditoría CJK](docs/AUDITOR_RESIDUOS_CJK_2026-12-03.md), [cobertura externa histórica](docs/AUDITOR_COBERTURA_TRAINING_EXTERNO_2026-12-03.md) y [DATA-185](docs/DATA_185_APPROVED_LITERATURE_AUXILIARY_ACQUISITION_AND_TRAINING.md).
 
 Cola de revisión CJK con superficies sugeridas y evidencias train/holdout (sin pasajes ni IDs): `reports/cjk-residual-candidate-review-queue-2026-12-03.json`. Revisión nativa pendiente; no insertar automáticamente.
 
@@ -264,11 +266,11 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`; aceptación humana/gold permanece en cero.
 - Los escritos asistidos por IA siguen clasificados como borradores originales, no como corpus humano certificado ni gold.
 - Los candidatos de segmentación CJK no se insertan automáticamente en producción; requieren revisión por variante y evidencia aprobada.
-- **Regla vigente (2026-12-05):** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`. La autorización de uso externo del 4 de diciembre quedó supersedida. No adquirir, importar, copiar, almacenar, procesar, evaluar ni entrenar con corpus externos. Mantener materiales de terceros en cuarentena y continuar con datos originales propios y fixtures sintéticos.
+- **Regla vigente DATA-30 (2026-12-05):** se mantiene bloqueado el uso de cualquier fuente externa fuera de la allowlist exacta de 30 obras. La extensión DATA-185 permite adquirir/procesar/entrenar únicamente con esa lista y solo en un perfil auxiliar privado. Las demás colecciones y adaptadores genéricos siguen bloqueados.
 
 **Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
 
 
 ## Datos externos licenciados y trabajo paralelo — 2026-12-05
 
-DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
+DATA-30 continúa con contenido original asistido por IA, claramente identificado y pendiente de revisión humana; no es escritura humana ni gold. En paralelo, DATA-185 usa solo las 30 obras CC0/dominio público de la allowlist cerrada para desarrollo y entrenamiento auxiliar, manteniéndolas fuera del corpus propio y del inventario de 97 tags. LitBank, Tatoeba, Common Voice, UD, PleIAs, Wikisource y cualquier fuente no incluida siguen bloqueados para esta finalidad.

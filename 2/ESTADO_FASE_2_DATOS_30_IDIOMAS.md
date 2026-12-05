@@ -501,7 +501,7 @@ El corpus alcanza 1.843 escritos: 570 base y 1.273 regionales, diecinueve por ta
 - `2/scripts/prepare-external-training-corpus.mjs` aplica `assertExternalCorpusOperationDisabled` antes de normalizar, parsear, validar, preparar, entrenar, puntuar o evaluar datos procedentes de Common Corpus, Common Voice o Tatoeba. La función exportada `main` también queda bloqueada aunque se invoque con `--help`.
 - `2/scripts/audit-common-voice-locale-intake.mjs` bloquea tanto `auditCommonVoiceLocaleIntake` como `runCommonVoiceLocaleIntakeCli` antes de leer archivos.
 - `2/tests/own-development-policy.test.mjs` invoca directamente los puntos de entrada síncronos y asíncronos y comprueba el código `EXTERNAL_CORPUS_OPERATION_DISABLED` y el identificador de la política vigente.
-- Los comandos de paquete y workflows históricos siguen bloqueados; la adquisición/importación/entrenamiento externo permanece `skipped`. No se habilitó ningún bypass.
+- Los comandos genéricos heredados de paquete/workflows para Tatoeba, Common Voice y otros corpus siguen bloqueados (`skipped`); DATA-185 es una vía separada, limitada a la allowlist exacta de 30 obras y con informe/perfil privado. No se habilita ningún adaptador genérico ni fuente nueva.
 
 ### Validación de la corrección
 

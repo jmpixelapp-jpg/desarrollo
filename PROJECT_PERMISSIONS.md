@@ -1,47 +1,57 @@
-# Permiso del propietario — entrenamiento lingüístico RUNTIME-30
+# Permiso del propietario — corpus lingüístico externo RUNTIME-30 y DATA-30
 
-**Política vigente:** `OWNER-CC0-PD-TRAINING-2026-12-05`  
-**Ámbito:** exclusivamente RUNTIME-30 (`1/`).
+**Política base RUNTIME-30:** OWNER-CC0-PD-TRAINING-2026-12-05  
+**Extensión expresa DATA-30:** OWNER-DATA30-CC0-PD-AUXILIARY-TRAINING-2026-12-05  
+**Fecha de la extensión:** 5 de diciembre de 2026.
 
-## Autorización expresa y lista cerrada
+**Ámbito de la política base:** exclusivamente RUNTIME-30 (`1/`). La extensión DATA-30 que sigue es una autorización independiente, limitada a las 30 fuentes exactas y solo para adquisición/preparación y entrenamiento auxiliar de DATA-30 (`2/`); no autoriza corpus externos para COMPRENSIÓN-30 (`3/`).
 
-El propietario autoriza utilizar textos auténticos para entrenar y mejorar componentes lingüísticos únicamente desde la lista cerrada:
+## 1. Lista cerrada de fuentes
 
-`1/data/external-corpus/authorized-literature-sources-v1.json`
+El propietario autoriza utilizar textos auténticos únicamente desde esta lista canónica:
 
-La lista contiene exactamente 30 fuentes/idiomas: 27 obras del repositorio `tideswellgroup/multilingual-classics-markdown` fijado a un commit, con contenido CC0 1.0 y verificación individual de dominio público; dos obras de Project Gutenberg declaradas de dominio público en EE. UU.; y un escaneo indonesio de 1918 con evidencia de dominio público en Indonesia.
+1/data/external-corpus/authorized-literature-sources-v1.json
 
-Esta autorización sustituye la restricción anterior de uso exclusivo para pruebas. No amplía la lista de fuentes ni habilita adaptadores genéricos.
+Contiene exactamente 30 fuentes/idiomas: 27 obras del repositorio tideswellgroup/multilingual-classics-markdown fijado a un commit, con contenido CC0 1.0 y verificación individual de dominio público; dos obras de Project Gutenberg declaradas de dominio público en EE. UU.; y un escaneo indonesio de 1918 con evidencia de dominio público en Indonesia.
 
-## Usos permitidos
+La extensión a DATA-30 concede uso de esas mismas 30 fuentes para desarrollo y entrenamiento auxiliar de adquisición, preparación Unicode, estructura de fuente y perfiles estadísticos de carácter. No añade fuentes ni amplía la lista. La autorización actual del propietario prevalece sobre la restricción histórica de referencia únicamente para este alcance exacto.
 
-- Adquirir los 30 textos exactos de la allowlist y utilizarlos para entrenamiento estadístico y extracción de señales lingüísticas de RUNTIME-30.
-- Crear perfiles privados derivados, incluyendo el perfil de frecuencias de n-gramas de caracteres Unicode que el runtime ya puede consumir como evidencia ortográfica.
-- Ejecutar pruebas del runtime con los textos auténticos y verificar la integración del perfil entrenado.
-- Conservar en la salida derivada metadatos de procedencia, licencias, jurisdicción, hashes SHA-256, contadores y métricas agregadas.
-- Usar el perfil como **evidencia candidata** del runtime; nunca convertir automáticamente sus puntuaciones en asignación de idioma o en validación lingüística.
+## 2. Ámbitos y usos permitidos
 
-## Límites obligatorios
+### RUNTIME-30 (1/)
 
-- La autorización de entrenamiento no convierte estos libros en corpus anotado, gold ni validación humana.
-- El primer perfil es ortográfico/estadístico: no es un modelo neuronal ni aprende por sí solo morfología, sintaxis, semántica, traducción, pragmática o competencia cultural.
-- La muestra indonesia procede de OCR sin revisión independiente; debe quedar identificada como tal.
-- Un solo libro por idioma no proporciona diversidad suficiente de género, dialecto, época ni registro para declarar capacidad general.
-- No copiar código de terceros. Los modelos y scripts del proyecto deben ser implementaciones propias.
+- Adquirir los 30 textos exactos y utilizarlos para extracción de señales lingüísticas y entrenamiento estadístico de RUNTIME-30.
+- Crear perfiles privados derivados de hashes/frecuencias de n-gramas Unicode y probarlos como evidencia candidata del runtime.
+- Ejecutar validación funcional del runtime con esas obras.
 
-## Fuentes y usos que siguen bloqueados
+### DATA-30 (2/)
 
-Solo CC0 1.0 o dominio público verificable por obra y jurisdicción. Se excluyen CC BY, CC BY-SA, CC BY-NC, CC BY-ND, PROBLEM, unknown, unverified y cualquier derecho dudoso. No usar Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA ni fuentes no incluidas exactamente en la allowlist. Una fuente nueva requiere revisión y autorización específica.
+- Adquirir y preparar los 30 textos exactos mediante el adaptador específico DATA-185.
+- Ejecutar sobre las muestras transitorias los observadores propios de superficie Unicode, escritura/dirección, grafemas, párrafos, segmentos candidatos, citas, números y puntuación.
+- Entrenar un perfil estadístico auxiliar de n-gramas Unicode por idioma base, usando particiones internas train/holdout de cada obra.
+- Producir informes privados de integridad, calidad mecánica, duplicados, hashes, licencia, procedencia, versión y métricas agregadas.
+- Mantener todos los resultados clasificados como material externo auxiliar: no se incorporan a original-written-*, al intake humano propio, a QA sintético, a gold ni a la cobertura de los 97 tags. El efecto sobre el inventario/gates DATA-30 propios es none.
 
-## Privacidad, almacenamiento y artefactos
+## 3. Condiciones de derechos y procedencia
 
-- Texto bruto solo en memoria; PDF/imágenes OCR solo en temporales privados con permisos restrictivos.
-- Eliminar los textos temporales al completar la adquisición/entrenamiento.
-- No versionar, imprimir ni subir corpus bruto, frases, extractos, OCR o anotaciones derivadas.
-- Se permite conservar un perfil derivado que contenga únicamente hashes de n-gramas y frecuencias, junto con metadatos/licencias y métricas agregadas. Debe permanecer privado y separado de los textos fuente.
-- Los artefactos CI pueden contener el perfil derivado y el informe de procedencia, nunca los textos fuente. La retención debe ser limitada y documentada.
-- No incorporar automáticamente el perfil al producto empaquetado: primero validar el formato, la integridad y su comportamiento en el runtime.
+Toda fuente vuelve a comprobar título, autor, idioma, locale declarado, edición, URL, licencia, jurisdicción, evidencia, SHA-256 y, cuando corresponda, calidad/OCR. Solo se admiten CC0 1.0 o dominio público verificable por obra y jurisdicción. No se admiten CC BY, CC BY-SA, CC BY-NC, CC BY-ND, PROBLEM, unknown, unverified ni derechos dudosos. No copiar código de terceros.
 
-## Diferencia entre entrenamiento y aceptación
+La etiqueta regional solo se registra cuando la fuente la declara explícitamente. Una obra etiquetada con el idioma base no demuestra cobertura de una variante regional. Las 30 obras no acreditan diversidad suficiente de género, dialecto, época o registro para declarar capacidad general.
 
-El entrenamiento estadístico no demuestra comprensión lingüística completa. La aceptación por idioma/variante exige casos gold, dos hablantes competentes independientes, adjudicación separada y autenticación externa de sus credenciales. Mantener los contadores de entrenamiento, revisión humana, gold y aceptación separados.
+## 4. Privacidad, almacenamiento y artefactos
+
+- Texto bruto solo en memoria. PDF/imágenes OCR solo en temporales privados con permisos restrictivos, eliminados al terminar.
+- No versionar, imprimir, subir ni publicar corpus bruto, frases, extractos, páginas OCR o anotaciones derivadas.
+- Los únicos derivados conservables son perfiles privados de n-gramas hasheados/frecuencias, hashes SHA-256, metadatos de procedencia/licencia y métricas agregadas; nunca contienen texto ni n-gramas literales.
+- Los outputs DATA-185 permanecen en 2/.private-training-corpus/data30-approved-literature/, ignorado por Git. Un artefacto CI, si se habilita, puede contener solo esos derivados y el informe de procedencia, con retención limitada.
+- No incorporar perfiles al producto ni tratarlos como modelo neuronal, semántico, gold o prueba de comprensión.
+
+## 5. Fuentes y usos que siguen bloqueados
+
+Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, Common Corpus/PleIAs, Wikisource y cualquier recurso no incluido exactamente en la lista cerrada permanecen bloqueados para adquisición/entrenamiento DATA-30 bajo esta extensión. Los registros o autorizaciones históricos de esos recursos no habilitan su uso actual. Una fuente nueva requiere revisión de derechos y autorización específica.
+
+Tampoco se permite activar adaptadores genéricos heredados, inferir permisos por similitud de licencia, eludir autenticación, cuotas, paywalls, límites API, condiciones del proveedor o medidas de privacidad.
+
+## 6. Diferencia entre entrenamiento y aceptación
+
+El perfil estadístico no es un modelo neuronal y no aprende por sí solo morfología, sintaxis, semántica, traducción, pragmática o competencia cultural. El holdout de una misma obra no constituye gold ni validación independiente. El entrenamiento no convierte estos textos en corpus anotado, escritos humanos propios ni validación humana. La aceptación por idioma/variante exige casos gold, dos revisores independientes competentes, adjudicación por una tercera persona y autenticación externa definida por los gates correspondientes.

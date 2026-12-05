@@ -20,6 +20,14 @@ on:
     branches:
       - main
     paths:
+      - "2/tests/prepare-human-test-corpus-workspace.test.mjs"
+      - "2/tests/own-development-policy.test.mjs"
+      - "1/tests/external-corpus-policy-hard-stop.test.mjs"
+      - "1/tests/project-external-corpus-authorization.test.mjs"
+      - "1/scripts/external-corpus-policy.mjs"
+      - "1/scripts/external-corpus-policy-block.mjs"
+      - "PROJECT_PERMISSIONS.md"
+      - "AGENTS.md"
       - "2/scripts/audit-human-test-corpus.mjs"
       - "2/scripts/acquire-human-pd-cc0-test-corpus.mjs"
       - "2/scripts/acquire-human-pd-cc0-github-test-corpus.mjs"
@@ -35,6 +43,14 @@ on:
     branches:
       - main
     paths:
+      - "2/tests/prepare-human-test-corpus-workspace.test.mjs"
+      - "2/tests/own-development-policy.test.mjs"
+      - "1/tests/external-corpus-policy-hard-stop.test.mjs"
+      - "1/tests/project-external-corpus-authorization.test.mjs"
+      - "1/scripts/external-corpus-policy.mjs"
+      - "1/scripts/external-corpus-policy-block.mjs"
+      - "PROJECT_PERMISSIONS.md"
+      - "AGENTS.md"
       - "2/scripts/audit-human-test-corpus.mjs"
       - "2/scripts/acquire-human-pd-cc0-test-corpus.mjs"
       - "2/scripts/acquire-human-pd-cc0-github-test-corpus.mjs"
@@ -80,9 +96,13 @@ jobs:
       - name: Test human corpus audit, acquisition and policy routing
         run: |
           node --test \
+            1/tests/external-corpus-policy-hard-stop.test.mjs \
+            1/tests/project-external-corpus-authorization.test.mjs \
             2/tests/audit-human-test-corpus.test.mjs \
             2/tests/acquire-human-pd-cc0-test-corpus.test.mjs \
             2/tests/acquire-human-pd-cc0-github-test-corpus.test.mjs \
+            2/tests/prepare-human-test-corpus-workspace.test.mjs \
+            2/tests/own-development-policy.test.mjs \
             2/tests/reference-only-package-entrypoints.test.mjs
 
   acquire-and-test:

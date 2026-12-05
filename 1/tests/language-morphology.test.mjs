@@ -470,3 +470,63 @@ test("copied paradigm arrays cannot bypass package verification", async () => {
   assert.match(result.error.code, /invalid-approved-morphology-paradigms/);
 });
 
+test("paradigm rules support reviewed suffix replacement rather than only appending", async () => {
+  const morphology = await loadRows("en", [
+    makeRow("en", "city", {
+      entryId: "en-city-singular",
+      lemma: "city",
+      featureBundle: "Number=Sing"
+    })
+  ]);
+  const paradigms = await loadParadigms("en", [
+    makeParadigmRule("en", {
+      ruleId: "city-to-cities",
+      removeSuffix: "y",
+      appendSuffix: "ies"
+    })
+  ]);
+  const result = runDocument("en", "cities", morphology.entries, paradigms.rules);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const token = result.morphologyProfiles[0].analysis.tokens[0];
+  assert.equal(token.status, "analyzed");
+  assert.equal(token.candidates[0].lemma, "city");
+  assert.deepEqual(token.candidates[0].features, { Number: ["Plur"] });
+  assert.equal(token.candidates[0].derivations[0].ruleId, "city-to-cities");
+});
+
+test("explicit full-lemma replacement can represent reviewed irregular forms", async () => {
+  const morphology = await loadRows("en", [
+    makeRow("en", "go", {
+      entryId: "en-go-infinitive",
+      lemma: "go",
+      upos: "VERB",
+      featureBundle: "VerbForm=Inf"
+    })
+  ]);
+  const paradigms = await loadParadigms("en", [
+    makeParadigmRule("en", {
+      ruleId: "go-to-went",
+      upos: "VERB",
+      sourceFeatureBundle: "VerbForm=Inf",
+      targetFeatureBundle: "Tense=Past|VerbForm=Fin",
+      removeSuffix: "go",
+      appendSuffix: "went"
+    })
+  ]);
+  const result = runDocument("en", "went", morphology.entries, paradigms.rules);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const candidate = result.morphologyProfiles[0].analysis.tokens[0].candidates[0];
+  assert.equal(candidate.lemma, "go");
+  assert.deepEqual(candidate.features, { Tense: ["Past"], VerbForm: ["Fin"] });
+  assert.equal(candidate.derivations[0].ruleId, "go-to-went");
+});
+
+test("paradigm loader preserves supplementary-plane Unicode suffixes", async () => {
+  const suffix = "𐐨";
+  const loaded = await loadParadigms("en", [
+    makeParadigmRule("en", { ruleId: "supplementary-suffix", appendSuffix: suffix })
+  ]);
+  assert.equal(loaded.status, "loaded");
+  assert.equal(loaded.rules[0].appendSuffix, suffix);
+});
+

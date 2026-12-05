@@ -236,6 +236,16 @@ export function synthesizeNarrativeEventInterpretation(input: {
       if(bucket)bucket.push(match);else dialogueByEventTimelineParticipant.set(key,[match]);
     }
   }
+  // Cross-event transfer lookup: a character may acquire information in one chapter
+  // and make a decision in a later event, within the same document revision.
+  const dialogueByDocumentTimelineParticipant=new Map<string,NonNullable<typeof input.dialogueBridge>["matches"][number][]>();
+  const dialogueDocumentParticipantKey=(documentId:string,revision:number,timelineId:string,characterId:string)=>
+    documentId+"\u0000"+revision+"\u0000"+timelineId+"\u0000"+characterId;
+  for(const match of input.dialogueBridge?.matches??[]) for(const characterId of new Set([match.speakerId,match.recipientId])){
+    const key=dialogueDocumentParticipantKey(match.utteranceEvidence.documentId,match.utteranceEvidence.revision,match.timelineId,characterId);
+    const bucket=dialogueByDocumentTimelineParticipant.get(key);
+    if(bucket)bucket.push(match);else dialogueByDocumentTimelineParticipant.set(key,[match]);
+  }
   const claimsByEvent=new Map<string,NonNullable<typeof input.perspectiveClaims>["groups"][number][]>();
   for(const group of input.perspectiveClaims?.groups??[]) for(const eventId of new Set(group.eventIds)){
     const bucket=claimsByEvent.get(eventId);if(bucket)bucket.push(group);else claimsByEvent.set(eventId,[group]);
@@ -364,18 +374,19 @@ export function synthesizeNarrativeEventInterpretation(input: {
               "earlier-ordered-observation" as const:"review-required" as const,evidence:observation.evidence
           })):[])
 ,
-        dialogueKnowledgeTransferContext:Object.freeze(entry.kind==="decision"?(dialogueByEventTimelineParticipant.get(
-          dialogueParticipantKey(event.eventId,entry.timelineId,characterId))??[])
+        dialogueKnowledgeTransferContext:Object.freeze(entry.kind==="decision"?(dialogueByDocumentTimelineParticipant.get(
+          dialogueDocumentParticipantKey(entry.evidence.documentId,entry.evidence.revision,entry.timelineId,characterId))??[])
           .filter(match=>match.recipientId===characterId&&match.matchStatus==="unique-containing-event"&&
             match.sourceStatus==="supported"&&match.utteranceEvidence.projectId===projectId&&
             match.utteranceEvidence.documentId===entry.evidence.documentId&&
             match.utteranceEvidence.revision===entry.evidence.revision&&match.utteranceEvidence.start<entry.evidence.start)
-          .flatMap(match=>(transmissionKnowledgeByEventTimelineRecipient.get(
-            transmissionKnowledgeKey(event.eventId,entry.timelineId,characterId))??[])
+          .flatMap(match=>match.eventCandidateIds.flatMap(sourceEventId=>(transmissionKnowledgeByEventTimelineRecipient.get(
+            transmissionKnowledgeKey(sourceEventId,entry.timelineId,characterId))??[])
             .filter(observation=>observation.documentId===entry.evidence.documentId&&
-              observation.revision===entry.evidence.revision&&observation.sourceEventId===event.eventId&&
+              observation.revision===entry.evidence.revision&&observation.sourceEventId===sourceEventId&&
               observation.sourceRelation==="transmitted"&&observation.sourceCharacterId===match.recipientId&&
-              observation.evidence.start>=match.utteranceEvidence.end)
+              observation.chronologyOrder<entry.chronologyOrder&&observation.evidence.start>=match.utteranceEvidence.end&&
+              observation.evidence.start<entry.evidence.start)
             .map(observation=>Object.freeze({
               utteranceId:match.utteranceId,knowledgeEntryId:observation.entryId,
               speakerId:match.speakerId,recipientId:match.recipientId,itemId:observation.itemId,
@@ -383,7 +394,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
               contextStatus:observation.sourceStatus==="supported"&&observation.sequenceStatus==="ordered"?
                 "explicit-supported-transfer" as const:"review-required" as const,
               dialogueEvidence:match.utteranceEvidence,knowledgeEvidence:observation.evidence
-            })))):[])
+            }))))):[])
       }))
       .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.characterId.localeCompare(b.characterId)||a.annotationId.localeCompare(b.annotationId));
     const characterDecisionConsequenceLinks=characterArcEntries

@@ -3464,3 +3464,9 @@ Ajuste posterior de validación: el agregador ahora comprueba estructura de even
 - [x] Verificar snapshot completo, conservar informes sin hallazgos y mantener la resolución no confirmada.
 - [x] Añadir prueba de integración que ejecuta el productor de Área 2 y consume su salida en Área 3.
 - [ ] Confirmar la nueva suite y la integración cruzada en CI.
+
+
+- [x] Integrar la tubería candidata de morfosintaxis, pragmática/figuración, sentidos léxicos y relaciones léxicas en la orquestación del proyecto por documento.
+- [x] Reutilizar el análisis base del snapshot exacto y rechazar reportes con proyecto/documento/revisión/idioma discordantes.
+- [x] Exponer informes por documento y contadores agregados de cobertura y revisión humana.
+- [ ] Confirmar CI de Área 3 y contratos cruzados después de la nueva orquestación.

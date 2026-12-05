@@ -149,3 +149,12 @@ test("isolates matching timeline acquisitions from same-information events in al
 - Mantiene estados candidate/ambiguous y separa relaciones de intervalo de precedencia; no usa orden editorial para inferir cronología.
 - Pruebas y documentación publicadas; CI/typecheck/build aún no confirmados.
 - Commits: código `0e1314711e77d88b828d7b83487cf6e76efc01d6`; pruebas `82169c72a03b802b9b52ce7a035d9451899c3a1e`; documentación `ad518df889f16649421072d6d5059b851b9f5e75`; exportación `5a1a32ae0e83c46d1322e4da58a4a0c060c76b15`.
+
+
+## 2026-12-05 — conexión de orden editorial con conocimiento de personajes
+
+- Nuevo `src/narrative-knowledge-editorial-order-adapter.ts`: adapta el informe editorial validado al contrato de orden que consume la evolución longitudinal de conocimiento y memoria.
+- Rechaza proyectos distintos, órdenes parciales, inventarios incompletos, IDs duplicados y revisiones obsoletas.
+- Evita que cronología de personajes y orden editorial se introduzcan manualmente con contratos potencialmente divergentes.
+- Pruebas y documentación publicadas; CI/typecheck/build pendientes de ejecución confirmada.
+- Commits: código `50f52e87d0a71b20855c1b9040b9b8cbfe88aa66`; pruebas `ac3ea00f250ea71847c022f9ea0ed93fb5ca863f`; documentación `1e201d65bd537a106011419485d7e76ce3d47cc7`; exportación `f5e11c342a79f65b16eaa3bb80fe61f2e2970941`.

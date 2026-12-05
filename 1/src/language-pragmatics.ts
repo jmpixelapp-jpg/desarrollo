@@ -595,6 +595,9 @@ interface FoldedSource {
 
 function foldSourceText(text: string, baseLanguage: string): FoldedSource | null {
   const caseFoldMode = baseLanguage === "tr" ? "turkic" as const : "default" as const;
+  if (text.length === 0) return Object.freeze({
+    text: "", sourceStarts: Object.freeze([]), sourceEnds: Object.freeze([]), caseFoldMode
+  });
   const segmentation = segmentExtendedGraphemes(text, text.length);
   if (segmentation === null) return null;
   let foldedText = "";
@@ -640,10 +643,27 @@ function isLetterMarkNumber(value: string): boolean {
   return true;
 }
 
+function previousScalar(text: string, offset: number): string {
+  if (offset <= 0) return "";
+  let start = offset - 1;
+  const last = text.charCodeAt(start);
+  if (last >= 0xdc00 && last <= 0xdfff && start > 0) {
+    const previous = text.charCodeAt(start - 1);
+    if (previous >= 0xd800 && previous <= 0xdbff) start--;
+  }
+  return text.slice(start, offset);
+}
+
+function nextScalar(text: string, offset: number): string {
+  if (offset >= text.length) return "";
+  const point = text.codePointAt(offset)!;
+  return text.slice(offset, offset + (point > 0xffff ? 2 : 1));
+}
+
 function hasBoundaries(text: string, start: number, end: number, baseLanguage: string): boolean {
   if (NO_SPACE_BOUNDARY_LANGUAGES.has(baseLanguage)) return true;
-  const before = [...text.slice(0, start)].slice(-1)[0] ?? "";
-  const after = [...text.slice(end)][0] ?? "";
+  const before = previousScalar(text, start);
+  const after = nextScalar(text, end);
   return !isLetterMarkNumber(before) && !isLetterMarkNumber(after);
 }
 

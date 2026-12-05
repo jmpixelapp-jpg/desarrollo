@@ -49,7 +49,7 @@ test("the shared hard stop executes for every quarantined package entrypoint wit
     assert.equal(result.error, undefined, name + " must execute the local guard");
     assert.equal(result.status, 9, name + " must terminate with the policy exit code");
     assert.match(result.stderr, /EXTERNAL CORPUS OPERATION BLOCKED/u, name + " must explain the policy stop");
-    assert.match(result.stderr, /reference consultation only/u, name + " must identify the current policy");
+    assert.match(result.stderr, /Only the exact 30-source CC0\/public-domain allowlist may be acquired temporarily for RUNTIME-30 functional tests and runtime validation/u, name + " must identify the current policy");
   }
 });
 
@@ -79,7 +79,7 @@ test("direct CLI entrypoints for quarantined external corpora stop before readin
     });
     assert.equal(result.error, undefined, script + " must execute the local policy guard");
     assert.notEqual(result.status, 0, script + " must refuse direct execution");
-    assert.match(result.stderr, /BLOCKED: .*reference-only external-resource policy/u, script + " must identify the owner policy");
+    assert.match(result.stderr, /BLOCKED: .*outside the narrow RUNTIME-30 test\/validation grant/u, script + " must identify the owner policy");
     assert.doesNotMatch(result.stdout, /downloaded|acquired|audit completed/iu, script + " must not report work");
   }
 });

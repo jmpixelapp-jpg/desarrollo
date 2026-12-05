@@ -2294,3 +2294,8 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Integración transversal previa 47457882853: type-check/build independientes de carpetas 2 y 3 aprobados; suite de carpeta 3 aprobada; integración real 2→3 aprobada. La suite de carpeta 2 falló. Los pasos de adquisición/exportación de corpus quedaron omitidos; la auditoría de corpus externo retirada por política también quedó omitida. El detalle del log del fallo no estuvo disponible en la consulta, por lo que la causa raíz sigue sin determinar.
 - CI de la corrección de lectura contextual 47457883023: SUCCESS, Type-check y build/pruebas de Área 3 aprobados.
 - Próximos pasos: (1) conseguir el log y aislar el fallo de la suite de Área 2 sin relajar controles; (2) validar esta nueva heurística de hablantes en CI; (3) probar incisos, citas anidadas, discurso indirecto y estructuras con verbo pospuesto; (4) evaluar falsos enlaces por idioma antes de ampliar el alcance.
+### Validación CI — atribución de hablantes por turno (2026-12-05)
+
+- Área 3 workflow #47458230075: SUCCESS. Type-check aprobado; compilación y suite completa aprobadas: 2.711/2.711 tests, 0 fallos.
+- La validación corresponde al código y pruebas funcionales introducidos en commits e99c859e54b8d12eca451632c3ff522eb9612181, 5162362c1f34950ba4424f3ba0c712f8ca1ad2b0 y bfbe0bdbf2c8a4ad1249ba8dfe7c57a84f13fbae. Una actualización posterior solo renombra el test para reflejar el comportamiento nuevo.
+- Se confirma la mejora heurística de separar candidatos por cita y conservar empates ambiguos. No confirma sintaxis, identidad ni atribución humana.

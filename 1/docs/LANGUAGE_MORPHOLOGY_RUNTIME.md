@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-morphology.ts` y `src/language-morphology-paradigms.ts`  
 **Integración:** `processLanguageDocument(input)`  
-**Contrato de datos:** `1.0.0` · **Motor de lookup:** `0.6.0` · **Motor de paradigmas:** `0.3.0`  
+**Contrato de datos:** `1.0.0` · **Motor de lookup:** `0.7.0` · **Motor de paradigmas:** `0.4.0`  
 **Estado:** lookup revisado y generación productiva acotada por reglas explícitas; no es todavía un analizador morfológico completo.
 
 ## Qué ejecuta
@@ -13,7 +13,7 @@ No elige arbitrariamente entre análisis homógrafos. Si una forma tiene lectura
 
 En zh/ja/th/vi el recurso exacto también puede aportar límites de palabras mediante coincidencia máxima de las formas aprobadas. Los fragmentos no cubiertos se conservan como desconocidos; esta ruta no declara una segmentación universal.
 
-## Reglas productivas de afijos revisadas
+## Reglas morfológicas revisadas: afijos y raíz-plantilla
 
 El paquete opcional `morphology-paradigms` se carga mediante `loadApprovedLanguageMorphologyParadigmsFromPackage` y se conecta con `approvedMorphologyParadigmRules`.
 
@@ -24,11 +24,15 @@ Cada regla declara idioma y variante exactos, UPOS, rasgos FEATS de origen/desti
 
 Las filas nuevas pueden declarar además el par opcional `sourceLemma` / `replaceStem` para una sustitución irregular de raíz limitada a un solo lexema. Ambos campos deben estar presentes, ser no vacíos y no contener espacios. Cuando se usa el par, `sourceLemma` debe coincidir exactamente —tras NFC— con el lema de la entrada base; `removePrefix` y `removeSuffix` deben estar vacíos. No se permite una sustitución de raíz sin lema fuente, porque generalizaría la forma irregular a otros verbos o nombres que compartan UPOS y rasgos.
 
+También pueden declarar `radicalTemplate`, una secuencia explícita que inserta radicales de la forma base mediante marcadores `{1}` a `{5}`. Los marcadores se sustituyen por clusters de grafema Unicode del lema, no por offsets de unidades UTF-16. La primera aparición de los marcadores debe seguir el orden contiguo `{1}`, `{2}`, etc.; se permiten repeticiones posteriores para patrones con radical duplicado. Cada plantilla requiere entre 2 y 5 radicales, no admite marcadores incompletos ni una identidad sin cambio. Por ejemplo, la raíz árabe `كتب` con `{1}َ{2}َ{3}َ` genera la forma vocalizada `كَتَبَ`; la plantilla `{1}َ{2}َّ{3}َ` representa el patrón de segunda forma `دَرَّسَ` desde `درس`.
+
+Una plantilla de raíz se aplica solo cuando el lema base tiene exactamente el número de clusters que declara. No puede combinarse con `sourceLemma`/`replaceStem` ni con eliminación de prefijos/sufijos; sí puede combinarse con prefijos o sufijos añadidos. El motor no extrae raíces de palabras flexionadas, no elige automáticamente un patrón, no infiere clases derivativas ni genera un paradigma completo a partir de una muestra.
+
 Las dos operaciones de prefijo siguen siendo opcionales en las filas antiguas y se interpretan como cadenas vacías para mantener compatibilidad con paquetes suffix-only. Una regla debe cambiar al menos un afijo o reemplazar explícitamente la raíz. El runtime puede ejecutar prefijación, sufijación o ambas operaciones en una derivación, por ejemplo `spielen → gespielt` mediante `ge-` + reemplazo de `-en` por `-t`. También puede ejecutar una sustitución irregular exacta como `go → went`, asociada únicamente a `sourceLemma: "go"` y a los rasgos de origen/destino declarados.
 
 Las reglas flexivas se aplican solo cuando coinciden UPOS, rasgos de origen, lema y variante exacta; la coincidencia de lema es obligatoria cuando existe `sourceLemma`. Se rechazan transformaciones inválidas, sin operación, con prefijos/sufijos solapados o con sustitución irregular incompleta. La salida conserva la forma original, el lema, los rasgos destino y la procedencia de la regla y del recurso, incluidos `sourceLemma` y `replaceStem` cuando corresponden. Las reglas no se encadenan sobre formas que el propio runtime acaba de generar.
 
-**Límites:** este mecanismo ejecuta únicamente reescrituras concatenativas declaradas y sustituciones de raíz aprobadas para lemas concretos. No deduce paradigmas, no genera formas para lemas sin regla y no cubre automáticamente infijos, reduplicación, alternancias internas, morfología templática/no concatenativa, clíticos o composición no declarados. Una regla cargada y ejecutada no certifica la corrección lingüística de su análisis; necesita revisión independiente por variante.
+**Límites:** este mecanismo ejecuta únicamente afijos declarados, sustituciones de raíz aprobadas para lemas concretos y plantillas de raíz explícitas de 2 a 5 grafemas. No extrae raíces de superficies, no selecciona patrones y no construye automáticamente paradigmas completos. Siguen fuera las reglas no declaradas, infijos, reduplicación, clíticos y composiciones no representadas. Una regla cargada y ejecutada no certifica la corrección lingüística de su análisis; necesita revisión independiente por variante.
 
 ## Contrato mínimo por entrada
 
@@ -57,6 +61,6 @@ La ausencia de recurso para `en-US`, por ejemplo, no se resuelve usando automát
 
 ## Pruebas y límites de aceptación
 
-La nueva suite `tests/language-morphology.test.mjs` comprueba el recorrido por la API pública para los 30 códigos base, la preservación de spans, rasgos, ambigüedad, formas desconocidas, doble revisión, derechos y variante exacta. Sus textos son fixtures sintéticos de contrato: demuestran la ruta de ejecución, **no** la corrección lingüística de las formas ni aprobación gold. También cubre generación con prefijo, circunfijo alemán, sustitución irregular limitada al lema exacto (`go → went`), alternancia de raíz con diéresis y sufijo (`Maus → Mäuse`), rechazo de `sourceLemma`/`replaceStem` ausentes o vacíos, compatibilidad de filas antiguas suffix-only y rechazo de reglas sin transformación.
+La nueva suite `tests/language-morphology.test.mjs` comprueba el recorrido por la API pública para los 30 códigos base, la preservación de spans, rasgos, ambigüedad, formas desconocidas, doble revisión, derechos y variante exacta. Sus textos son fixtures sintéticos de contrato: demuestran la ruta de ejecución, **no** la corrección lingüística de las formas ni aprobación gold. También cubre generación con prefijo, circunfijo alemán, sustitución irregular limitada al lema exacto (`go → went`), alternancia de raíz con diéresis y sufijo (`Maus → Mäuse`), plantillas árabes para raíces trilíteras (`كتب → كَتَبَ`) y patrones con radical marcado (`درس → دَرَّسَ`), rechazo de plantillas mal formadas y raíces de tamaño incompatible, rechazo de `sourceLemma`/`replaceStem` ausentes o vacíos, compatibilidad de filas antiguas suffix-only y rechazo de reglas sin transformación.
 
 El lookup y las reglas de afijos cubren solo los recursos y transformaciones revisados que estén presentes. No infieren paradigmas no declarados, no cubren infijos/reduplicación/morfología templática, clíticos ausentes en el recurso, no ejecutan análisis sintáctico de dependencias, no desambiguan por contexto y no sustituyen la validación independiente por hablantes competentes.

@@ -333,7 +333,8 @@ function makeParadigmRule(tag, overrides = {}) {
     removeSuffix: overrides.removeSuffix ?? "",
     appendSuffix: overrides.appendSuffix ?? "s",
     ...(overrides.sourceLemma === undefined ? {} : { sourceLemma: overrides.sourceLemma }),
-    ...(overrides.replaceStem === undefined ? {} : { replaceStem: overrides.replaceStem })
+    ...(overrides.replaceStem === undefined ? {} : { replaceStem: overrides.replaceStem }),
+    ...(overrides.radicalTemplate === undefined ? {} : { radicalTemplate: overrides.radicalTemplate })
   };
 }
 
@@ -637,6 +638,111 @@ test("German umlaut stem replacement composes with a suffix without leaking to a
   assert.equal(candidate.derivations[0].sourceLemma, "Maus");
   assert.equal(candidate.derivations[0].replaceStem, "Mäus");
   assert.equal(candidate.derivations[0].appendSuffix, "e");
+});
+
+test("Arabic root templates render vocalized forms by grapheme-indexed radicals and skip mismatched root sizes", async () => {
+  const morphology = await loadRows("ar", [
+    makeRow("ar", "كتب", {
+      entryId: "ar-k-t-b-root",
+      lemma: "كتب",
+      upos: "VERB",
+      featureBundle: "_"
+    }),
+    makeRow("ar", "درس", {
+      entryId: "ar-d-r-s-root",
+      lemma: "درس",
+      upos: "VERB",
+      featureBundle: "_"
+    }),
+    makeRow("ar", "دحرج", {
+      entryId: "ar-d-h-r-j-root",
+      lemma: "دحرج",
+      upos: "VERB",
+      featureBundle: "_"
+    })
+  ]);
+  const firstPattern = "{1}َ{2}َ{3}َ";
+  const doubledSecondRadicalPattern = "{1}َ{2}َّ{3}َ";
+  const targetFeatures = "Aspect=Perf|Mood=Ind|VerbForm=Fin|Voice=Act";
+  const paradigms = await loadParadigms("ar", [
+    makeParadigmRule("ar", {
+      ruleId: "ar-triliteral-perfective-pattern",
+      upos: "VERB",
+      sourceFeatureBundle: "_",
+      targetFeatureBundle: targetFeatures,
+      appendSuffix: "",
+      radicalTemplate: firstPattern
+    }),
+    makeParadigmRule("ar", {
+      ruleId: "ar-form-ii-perfective-pattern",
+      upos: "VERB",
+      sourceFeatureBundle: "_",
+      targetFeatureBundle: targetFeatures,
+      appendSuffix: "",
+      radicalTemplate: doubledSecondRadicalPattern
+    })
+  ]);
+  assert.equal(morphology.status, "loaded");
+  assert.equal(paradigms.status, "loaded", paradigms.error?.message);
+
+  const result = runDocument("ar", "كَتَبَ دَرَّسَ دَحْرَجَ", morphology.entries, paradigms.rules);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const analysis = result.morphologyProfiles[0].analysis;
+  assert.equal(analysis.status, "partial");
+  assert.equal(analysis.tokens.length, 3);
+
+  const kataba = analysis.tokens[0];
+  assert.equal(kataba.surfaceForm, "كَتَبَ");
+  assert.equal(kataba.status, "analyzed");
+  assert.equal(kataba.candidates[0].lemma, "كتب");
+  assert.equal(kataba.candidates[0].featureBundle, targetFeatures);
+  assert.equal(kataba.candidates[0].derivations[0].radicalTemplate, firstPattern);
+
+  const darrasa = analysis.tokens[1];
+  assert.equal(darrasa.surfaceForm, "دَرَّسَ");
+  assert.equal(darrasa.status, "analyzed");
+  assert.equal(darrasa.candidates[0].lemma, "درس");
+  assert.equal(darrasa.candidates[0].derivations[0].radicalTemplate, doubledSecondRadicalPattern);
+
+  // A triliteral template is not applied to the four-grapheme root دحرج.
+  assert.equal(analysis.tokens[2].surfaceForm, "دَحْرَجَ");
+  assert.equal(analysis.tokens[2].status, "unmatched");
+});
+
+test("Arabic root templates reject missing, out-of-order, identity and mixed stem operations", async () => {
+  for (const [index, radicalTemplate] of [
+    "{1}َ{3}َ",
+    "{1}{2}{3}",
+    "{1}َ{2}َ{6}َ"
+  ].entries()) {
+    const loaded = await loadParadigms("ar", [
+      makeParadigmRule("ar", {
+        ruleId: "invalid-root-template-" + index,
+        upos: "VERB",
+        sourceFeatureBundle: "_",
+        targetFeatureBundle: "Aspect=Perf|VerbForm=Fin",
+        appendSuffix: "",
+        radicalTemplate
+      })
+    ]);
+    assert.equal(loaded.status, "rejected", radicalTemplate);
+    assert.equal(loaded.error.code, "paradigm-row-invalid");
+  }
+
+  const mixedWithIrregularStem = await loadParadigms("ar", [
+    makeParadigmRule("ar", {
+      ruleId: "mixed-root-template-and-stem-override",
+      upos: "VERB",
+      sourceFeatureBundle: "_",
+      targetFeatureBundle: "Aspect=Perf|VerbForm=Fin",
+      appendSuffix: "",
+      sourceLemma: "كتب",
+      replaceStem: "كتب",
+      radicalTemplate: "{1}َ{2}َ{3}َ"
+    })
+  ]);
+  assert.equal(mixedWithIrregularStem.status, "rejected");
+  assert.equal(mixedWithIrregularStem.error.code, "paradigm-row-invalid");
 });
 
 test("legacy suffix-only paradigm rows load with empty prefix operations", async () => {

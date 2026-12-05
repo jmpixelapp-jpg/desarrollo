@@ -1,9 +1,9 @@
 /**
  * RUNTIME-30 productive morphology by explicitly reviewed, exact-variant paradigms.
  *
- * Rules are bounded prefix/suffix rewrites over approved lemma/UPOS/feature combinations.
- * Prefix, suffix and circumfix operations are explicit; rules are never inferred
- * from examples and are never chained with other generated forms.
+ * Rules are bounded affix rewrites or explicit grapheme-indexed root templates
+ * over approved lemma/UPOS/feature combinations. Rules are never inferred from
+ * examples and are never chained with other generated forms.
  */
 import {
   validateLanguageDataPackageManifest,
@@ -14,7 +14,7 @@ import { resolveLanguageTag } from "./language-catalog.js";
 import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
 
 export const LANGUAGE_MORPHOLOGY_PARADIGM_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_MORPHOLOGY_PARADIGM_ENGINE_VERSION = "0.3.0" as const;
+export const LANGUAGE_MORPHOLOGY_PARADIGM_ENGINE_VERSION = "0.4.0" as const;
 export const MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RULES = 100_000;
 export const MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RESOURCE_BYTES = 16 * 1024 * 1024;
 export const MAX_LANGUAGE_MORPHOLOGY_PARADIGM_PACKAGE_BYTES = 32 * 1024 * 1024;
@@ -44,6 +44,8 @@ export interface LanguageMorphologyParadigmRule {
   readonly sourceLemma?: string;
   /** Replacement stem used only with sourceLemma; never generalized to other lexemes. */
   readonly replaceStem?: string;
+  /** Explicit root-and-pattern template; {1}..{5} address source lemma grapheme clusters. */
+  readonly radicalTemplate?: string;
   readonly resourceId: string;
   readonly resourceSha256: string;
   readonly sourceReference: string;
@@ -155,6 +157,37 @@ function validSuffix(value: unknown): value is string {
 function optionalAffix(value: unknown): string | null {
   if (value === undefined) return "";
   return validSuffix(value) ? value : null;
+}
+
+/**
+ * Validates an explicit root template. First occurrences must reference radicals
+ * in order (1..N); later repetitions are allowed. At least two radicals are
+ * required, and an identity template with no literal/repeated material is a no-op.
+ */
+function getRadicalTemplateRootCount(value: unknown): number | null {
+  if (typeof value !== "string" || value.length === 0 || value.length > 512 || !validSuffix(value)) return null;
+  const matches = [...value.matchAll(/\{([1-5])\}/gu)];
+  if (matches.length < 2) return null;
+  const literalText = value.replace(/\{[1-5]\}/gu, "");
+  if (/[{}]/u.test(literalText)) return null;
+
+  const seen = new Set<number>();
+  const markerIndices: number[] = [];
+  let nextExpected = 1;
+  for (const match of matches) {
+    const index = Number(match[1]);
+    markerIndices.push(index);
+    if (!seen.has(index)) {
+      if (index !== nextExpected) return null;
+      seen.add(index);
+      nextExpected++;
+    }
+  }
+  const rootCount = nextExpected - 1;
+  if (rootCount < 2 || rootCount > 5) return null;
+  const identity = literalText.length === 0 && markerIndices.length === rootCount &&
+    markerIndices.every((index, position) => index === position + 1);
+  return identity ? null : rootCount;
 }
 
 function validTimestamp(value: unknown): value is string {
@@ -399,6 +432,15 @@ export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
             validSuffix(sourceLemma) && sourceLemma.length > 0 &&
             validSuffix(replaceStem) && replaceStem.length > 0 &&
             removePrefix === "" && rowRecord !== undefined && rowRecord.removeSuffix === "");
+        const radicalTemplate = rowRecord?.radicalTemplate;
+        const radicalTemplateRootCount = radicalTemplate === undefined
+          ? null
+          : getRadicalTemplateRootCount(radicalTemplate);
+        const hasRadicalTemplate = radicalTemplate !== undefined;
+        const radicalTemplateChangesForm = hasRadicalTemplate && radicalTemplateRootCount !== null;
+        const validRadicalTemplate = !hasRadicalTemplate ||
+          (radicalTemplateRootCount !== null && !hasStemOverride &&
+            removePrefix === "" && rowRecord?.removeSuffix === "");
         const affixesChangeForm = removePrefix !== null && appendPrefix !== null &&
           validSuffix(rowRecord?.removeSuffix) &&
           validSuffix(rowRecord?.appendSuffix) &&
@@ -413,7 +455,7 @@ export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
         if (!isRecord(row) || !onlyKeys(row, [
           "schemaVersion", "ruleId", "variantTag", "upos", "sourceFeatureBundle",
           "targetFeatureBundle", "removePrefix", "appendPrefix", "removeSuffix", "appendSuffix",
-          "sourceLemma", "replaceStem"
+          "sourceLemma", "replaceStem", "radicalTemplate"
         ]) || row.schemaVersion !== LANGUAGE_MORPHOLOGY_PARADIGM_SCHEMA_VERSION ||
             !validLabel(row.ruleId, 128) || !IDENTIFIER.test(row.ruleId) ||
             !validLabel(row.variantTag, 128) || !resource.variantTags.includes(row.variantTag) ||
@@ -424,7 +466,8 @@ export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
             row.sourceFeatureBundle === row.targetFeatureBundle ||
             removePrefix === null || appendPrefix === null ||
             !validSuffix(row.removeSuffix) || !validSuffix(row.appendSuffix) ||
-            !validStemOverride || (!affixesChangeForm && !stemReplacementChangesForm)) {
+            !validStemOverride || !validRadicalTemplate ||
+            (!affixesChangeForm && !stemReplacementChangesForm && !radicalTemplateChangesForm)) {
           return blocked("rejected", locale.canonicalTag, "paradigm-row-invalid",
             "Invalid paradigm rule schema or transformation.", manifest.packageId);
         }
@@ -448,6 +491,7 @@ export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
           appendSuffix: normalizeUnicodeCanonical(row.appendSuffix, "NFC"),
           ...(sourceLemma === undefined ? {} : { sourceLemma: normalizeUnicodeCanonical(sourceLemma as string, "NFC") }),
           ...(replaceStem === undefined ? {} : { replaceStem: normalizeUnicodeCanonical(replaceStem as string, "NFC") }),
+          ...(radicalTemplate === undefined ? {} : { radicalTemplate: normalizeUnicodeCanonical(radicalTemplate as string, "NFC") }),
           resourceId: resource.resourceId,
           resourceSha256: resource.sha256,
           sourceReference: resource.sourceReference,

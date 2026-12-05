@@ -1,11 +1,11 @@
 /**
  * RUNTIME-30 morphology layer: reviewed exact-form lookup plus bounded,
- * one-step productive derivation from exact-variant approved affix rules.
+ * one-step derivation from exact-variant approved affix or root-template rules.
  *
- * Prefix, suffix and circumfix operations are executed only when declared by
- * a verified project-owned package. Unknown forms remain unknown and
- * homographs retain every distinct approved analysis; this is not a general
- * statistical or non-concatenative morphological parser.
+ * Prefix, suffix, circumfix and explicit root-pattern operations are executed
+ * only when declared by a verified package. Unknown forms remain unknown and
+ * homographs retain every distinct approved analysis; roots and templates are
+ * never inferred from text.
  */
 import { resolveLanguageTag } from "./language-catalog.js";
 import { validateLanguageDataPackageManifest, verifyLanguageDataPackageAssets, MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES } from "./language-data-package.js";
@@ -17,7 +17,7 @@ import type { LanguageMorphologyParadigmRule } from "./language-morphology-parad
 import { isVerifiedLanguageMorphologyParadigmRuleCollection } from "./language-morphology-paradigms.js";
 
 export const LANGUAGE_MORPHOLOGY_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.6.0" as const;
+export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.7.0" as const;
 export const MAX_LANGUAGE_MORPHOLOGY_ENTRIES = 250_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TOKENS = 100_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS = 1_048_576;
@@ -105,6 +105,7 @@ export interface LanguageMorphologyCandidate {
     readonly appendSuffix: string;
     readonly sourceLemma?: string;
     readonly replaceStem?: string;
+    readonly radicalTemplate?: string;
   }[];
 }
 
@@ -223,6 +224,7 @@ interface PreparedEntry {
     readonly appendSuffix: string;
     readonly sourceLemma?: string;
     readonly replaceStem?: string;
+    readonly radicalTemplate?: string;
   };
 }
 
@@ -239,7 +241,7 @@ interface RawToken {
 
 const LIMITATIONS = Object.freeze([
   "La capa solo analiza formas de superficie presentes en recursos aprobados para el tag BCP 47 exacto; las claves se comparan con Unicode Full Case Folding, sin sustituir el texto original.",
-  "Solo genera formas a partir de paradigmas explícitos, revisados y exactos para la variante; las sustituciones de raíz irregular requieren un lema fuente exacto y no se generalizan a otros lexemas. No deduce reglas nuevas ni encadena formas generadas.",
+  "Solo genera formas a partir de paradigmas explícitos y revisados para la variante exacta: afijos declarados, sustituciones irregulares con lema exacto o plantillas de raíz de 2 a 5 grafemas. No extrae raíces ni infiere patrones, no deduce reglas nuevas ni encadena formas generadas.",
   "Las formas desconocidas permanecen sin analizar; las homografías conservan análisis alternativos y no se elige uno sin contexto/evidencia.",
   "La calidad depende de la cobertura, licencia, procedencia y doble revisión humana del recurso suministrado.",
   "Las relaciones sintácticas entre palabras, cláusulas y dependencias no se infieren en esta capa."
@@ -468,10 +470,40 @@ function generateReviewedParadigmEntries(
       const removeSuffix = rule.removeSuffix;
       if (!lemma.startsWith(removePrefix) || !lemma.endsWith(removeSuffix) ||
           removePrefix.length + removeSuffix.length > lemma.length) continue;
-      const stem = rule.replaceStem ?? lemma.slice(
+      const baseStem = rule.replaceStem ?? lemma.slice(
         removePrefix.length,
         lemma.length - removeSuffix.length
       );
+      let stem = baseStem;
+      if (rule.radicalTemplate !== undefined) {
+        const root = segmentExtendedGraphemes(
+          baseStem, MAX_LANGUAGE_MORPHOLOGY_SURFACE_GRAPHEMES
+        );
+        if (root === null) return null;
+        const markers = [...rule.radicalTemplate.matchAll(/\{([1-5])\}/gu)];
+        if (markers.length < 2) return null;
+        const radicalCount = markers.reduce(
+          (maximum, marker) => Math.max(maximum, Number(marker[1])), 0
+        );
+        // A template applies only to roots with exactly the declared number of
+        // grapheme clusters. It never slices a combining-mark sequence or
+        // silently drops extra radicals from a quadriliteral root.
+        if (root.graphemeCount !== radicalCount) continue;
+        let renderedStem = "";
+        let templateCursor = 0;
+        for (const marker of markers) {
+          const markerStart = marker.index;
+          const radicalIndex = Number(marker[1]) - 1;
+          const radicalStart = root.boundariesUtf16[radicalIndex];
+          const radicalEnd = root.boundariesUtf16[radicalIndex + 1];
+          if (markerStart === undefined || radicalStart === undefined || radicalEnd === undefined) return null;
+          renderedStem += rule.radicalTemplate.slice(templateCursor, markerStart) +
+            baseStem.slice(radicalStart, radicalEnd);
+          templateCursor = markerStart + marker[0].length;
+        }
+        renderedStem += rule.radicalTemplate.slice(templateCursor);
+        stem = renderedStem;
+      }
       const generatedSurface = normalizeUnicodeCanonical(
         appendPrefix + stem + rule.appendSuffix, "NFC"
       );
@@ -514,7 +546,8 @@ function generateReviewedParadigmEntries(
           removeSuffix: rule.removeSuffix,
           appendSuffix: rule.appendSuffix,
           ...(rule.sourceLemma === undefined ? {} : { sourceLemma: rule.sourceLemma }),
-          ...(rule.replaceStem === undefined ? {} : { replaceStem: rule.replaceStem })
+          ...(rule.replaceStem === undefined ? {} : { replaceStem: rule.replaceStem }),
+          ...(rule.radicalTemplate === undefined ? {} : { radicalTemplate: rule.radicalTemplate })
         })
       }));
     }

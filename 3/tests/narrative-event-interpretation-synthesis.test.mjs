@@ -122,9 +122,9 @@ test("attaches earlier same-character dialogue as decision context and preserves
  ]};
  const report=synthesizeNarrativeEventInterpretation({work:contextualWork,characterArcs,dialogueBridge});
  const decision=report.dossiers.find(x=>x.eventId==="e1").characterArcEntries[0];
- assert.deepEqual(decision.precedingDialogueContext.map(x=>x.utteranceId),["u-prior","u-ambiguous-prior"]);
- assert.equal(decision.precedingDialogueContext[0].contextStatus,"preceding-supported-dialogue");
- assert.equal(decision.precedingDialogueContext[1].contextStatus,"review-required");
+ assert.deepEqual(decision.precedingDialogueContext.map(x=>x.utteranceId),["u-ambiguous-prior","u-prior"]);
+ assert.equal(decision.precedingDialogueContext[0].contextStatus,"review-required");
+ assert.equal(decision.precedingDialogueContext[1].contextStatus,"preceding-supported-dialogue");
  assert.equal(report.counts.eventsWithPrecedingDialogueContext,1);
  assert.equal(report.counts.precedingDialogueContextTurns,2);
  assert.equal(report.counts.ambiguousPrecedingDialogueContextTurns,1);

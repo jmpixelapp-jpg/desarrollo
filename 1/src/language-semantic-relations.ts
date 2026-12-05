@@ -737,8 +737,10 @@ export function analyzeLanguageSemanticRelations(input: unknown): LanguageSemant
 
   const candidates: LanguageSemanticRelationFrameCandidate[] = [];
   for (const syntaxCandidate of sentence.candidates as readonly LanguageSyntaxCandidate[]) {
-    if (!isRecord(syntaxCandidate) || !Array.isArray(syntaxCandidate.tokens) ||
-        !Array.isArray(syntaxCandidate.dependencies)) continue;
+    if (!isRecord(syntaxCandidate) || typeof syntaxCandidate.entryId !== "string" ||
+        !syntaxCandidate.entryId.trim() ||
+        (syntaxCandidate.annotationKind !== "dependency-tree" && syntaxCandidate.annotationKind !== "hybrid") ||
+        !Array.isArray(syntaxCandidate.tokens) || !Array.isArray(syntaxCandidate.dependencies)) continue;
     for (const entry of localeEntries) {
       const matched = analyzeFrameCandidate(entry, syntaxCandidate, morphology, sentence);
       if (matched !== null) candidates.push(matched);

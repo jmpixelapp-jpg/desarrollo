@@ -753,12 +753,24 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
       pushFinding(findings, "contextual-meaning-unavailable", "contextual-meaning", "notice");
     } else {
       for (const occurrence of contextualMeaning.occurrences) {
-        if (occurrence.startUtf16 < sentence.startUtf16 || occurrence.endUtf16 > sentence.endUtf16 ||
+        if (!["resolved", "ambiguous", "abstained"].includes(occurrence.decision) ||
+            !Array.isArray(occurrence.candidates) ||
+            occurrence.startUtf16 < sentence.startUtf16 || occurrence.endUtf16 > sentence.endUtf16 ||
             occurrence.endUtf16 <= occurrence.startUtf16 ||
             sentence.text.slice(occurrence.startUtf16 - sentence.startUtf16,
               occurrence.endUtf16 - sentence.startUtf16) !== occurrence.surfaceForm) {
           return rejected("contextual-sense-source-span-invalid",
-            "Una decisión de sentido contextual no coincide con el fragmento fuente.");
+            "Una decisión de sentido contextual no coincide con el fragmento fuente o su estructura.");
+        }
+        const selectedSenseExists = occurrence.selectedSenseId !== null &&
+          occurrence.candidates.some(candidate => candidate.senseId === occurrence.selectedSenseId);
+        const decisionIsConsistent = occurrence.decision === "resolved"
+          ? selectedSenseExists
+          : occurrence.selectedSenseId === null &&
+            (occurrence.decision !== "ambiguous" || occurrence.candidates.length > 1);
+        if (!decisionIsConsistent) {
+          return rejected("contextual-sense-decision-inconsistent",
+            "La decisión de sentido no coincide con sus candidatos ni con el identificador seleccionado.");
         }
         senseDecisions.push(Object.freeze({
           surfaceForm: occurrence.surfaceForm,
@@ -906,16 +918,27 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
       pushFinding(findings, "pragmatics-resource-unavailable", "pragmatics", "notice");
     } else {
       for (const occurrence of pragmatics.occurrences) {
-        if (occurrence.startUtf16 < sentence.startUtf16 || occurrence.endUtf16 > sentence.endUtf16 ||
+        if (!["recognized", "ambiguous", "candidate"].includes(occurrence.decision) ||
+            !Array.isArray(occurrence.candidates) ||
+            occurrence.startUtf16 < sentence.startUtf16 || occurrence.endUtf16 > sentence.endUtf16 ||
             occurrence.endUtf16 <= occurrence.startUtf16 ||
             sentence.text.slice(occurrence.startUtf16 - sentence.startUtf16,
               occurrence.endUtf16 - sentence.startUtf16) !== occurrence.expression) {
           return rejected("pragmatic-expression-source-span-invalid",
-            "Una expresión pragmática no coincide con su span en el texto fuente.");
+            "Una expresión pragmática no coincide con su span o estructura en el texto fuente.");
         }
         const selected = occurrence.candidates.find(candidate =>
           candidate.entryId === occurrence.selectedEntryId
         );
+        const decisionIsConsistent = occurrence.decision === "recognized"
+          ? occurrence.selectedEntryId !== null && selected !== undefined &&
+            occurrence.interpretationStatus !== "undetermined"
+          : occurrence.selectedEntryId === null &&
+            occurrence.interpretationStatus === "undetermined";
+        if (!decisionIsConsistent) {
+          return rejected("pragmatic-decision-inconsistent",
+            "La decisión pragmática no coincide con sus candidatos ni con el identificador seleccionado.");
+        }
         pragmaticDecisions.push(Object.freeze({
           expression: occurrence.expression,
           startUtf16: occurrence.startUtf16,

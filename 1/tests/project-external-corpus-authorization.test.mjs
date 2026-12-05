@@ -9,17 +9,17 @@ import {
   LEGACY_REFERENCE_ONLY_POLICY_ID
 } from "../scripts/external-corpus-policy.mjs";
 
-test("owner permission limits the 30-source allowlist to transient functional tests/runtime validation", async () => {
+test("owner permission authorizes bounded statistical training only from the exact 30-source allowlist", async () => {
   const permission = await readFile(new URL("../../PROJECT_PERMISSIONS.md", import.meta.url), "utf8");
   const agent = await readFile(new URL("../../AGENTS.md", import.meta.url), "utf8");
-  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-CC0-PD-TEST-VALIDATION-2026-12-05");
+  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-CC0-PD-TRAINING-2026-12-05");
   assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
   for (const document of [permission, agent]) {
-    assert.match(document, /OWNER-CC0-PD-TEST-VALIDATION-2026-12-05/u);
+    assert.match(document, /OWNER-CC0-PD-TRAINING-2026-12-05/u);
     assert.match(document, /authorized-literature-sources-v1\.json/u);
-    assert.match(document, /pruebas funcionales y validación del runtime/u);
-    assert.match(document, /No se permite entrenar, ajustar, evaluar o crear modelos/u);
-    assert.match(document, /No se permite.*incorporar.*producto/isu);
+    assert.match(document, /entrenamiento estadístico/u);
+    assert.match(document, /perfiles privados derivados/u);
+    assert.match(document, /no versionar.*corpus bruto|No versionar.*corpus bruto/isu);
   }
   assert.match(permission, /dos (?:revisores|hablantes)/u);
   assert.match(permission, /adjudicación/u);
@@ -56,16 +56,19 @@ test("external model/profile training and generic corpus operations fail closed"
   }
 });
 
-test("the exact test-only registry covers all 30 languages and permitted source families", async () => {
+test("the exact training registry covers all 30 languages and permitted source families", async () => {
   const registry = JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json", import.meta.url), "utf8"));
   const expected = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
   assert.equal(registry.policyId, EXTERNAL_CORPUS_POLICY_ID);
   assert.equal(registry.requiredLanguageCount, 30);
-  assert.equal(registry.trainingAllowed, false);
-  assert.equal(registry.modelCreationAllowed, false);
-  assert.equal(registry.derivedProfileCreationAllowed, false);
+  assert.equal(registry.trainingAllowed, true);
+  assert.equal(registry.modelCreationAllowed, true);
+  assert.equal(registry.derivedProfileCreationAllowed, true);
   assert.equal(registry.productIncorporationAllowed, false);
-  assert.equal(registry.functionalTestingAllowed, true);
+  assert.equal(registry.derivedProfileUseInRuntimeAllowed, true);
+  assert.equal(registry.rawTextPersistenceAllowed, false);
+  assert.equal(registry.rawTextUploadedAllowed, false);
+  assert.equal(registry.rawTextCommittedAllowed, false);
   assert.equal(registry.runtimeValidationAllowed, true);
   assert.deepEqual(registry.sources.map(item => item.languageBase), expected);
   assert.equal(new Set(registry.sources.map(item => item.sourceId)).size, 30);

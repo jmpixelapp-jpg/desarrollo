@@ -35,7 +35,7 @@ No se debe deducir una licencia de la página general del proveedor cuando la ob
 
 Cuando el recurso y sus derechos lo permitan, el desarrollo autorizado puede incluir adquisición, limpieza, validación, normalización, deduplicación, segmentación, tokenización, alineación, construcción de perfiles lingüísticos, desarrollo de analizadores y evaluación de componentes.
 
-Entrenamiento, ajuste, incorporación a runtime/producto, publicación y redistribución requieren que la licencia y la ficha de uso cubran específicamente esa finalidad. DATA-185 comienza con el ámbito limitado `internal-component-development`: mejorar adquisición, extracción, Unicode, segmentación y diagnóstico. **No habilita por sí solo entrenamiento, gold, runtime, producto ni redistribución.**
+Entrenamiento, ajuste, incorporación a runtime/producto, publicación y redistribución requieren que la licencia y la ficha de uso cubran específicamente esa finalidad. **Ampliación expresa del propietario, 5 de diciembre de 2026:** el allowlist DATA-185 queda autorizado también para entrenamiento estadístico privado de un perfil ortográfico de n-gramas Unicode con claves SHA-256, mediante DATA-194. La ampliación se limita a las cinco fuentes PD/PD/CC0 del catálogo DATA-185, a fuentes que superen el filtro de calidad y al workspace privado. No habilita entrenamiento neuronal, gold, runtime, producto ni redistribución.
 
 Mantener cuatro clases separadas y explícitas:
 
@@ -56,7 +56,7 @@ Cada informe de auditoría debe omitir el texto fuente. Los documentos privados 
 
 La autorización DATA-159 no reactiva de forma indiscriminada los importadores históricos de Tatoeba, Common Voice, Wikisource, Common Corpus ni los pipelines de entrenamiento genérico. Esos entrypoints continúan bloqueados por sus guardas heredadas hasta que cada adaptador tenga revisión de fuente, licencia, idioma, privacidad, manifiesto, almacenamiento y pruebas propias.
 
-DATA-185 establece un recorrido nuevo, cerrado por catálogo, para las cinco obras PD/CC0 con revisión individual ya documentada en `verified-development-source-catalog.json`. No acepta URL, repositorio, commit, ruta o licencia arbitrarios desde la CLI. Los recursos adicionales requieren una ficha individual y pruebas antes de agregarse al allowlist.
+DATA-185 establece un recorrido nuevo, cerrado por catálogo, para las cinco obras PD/CC0 con revisión individual ya documentada en `verified-development-source-catalog.json`. DATA-194 añade entrenamiento interno acotado: perfil de frecuencias 1/2/3-gramas de caracteres Unicode, claves hasheadas, sin n-gramas literales ni texto fuente en el modelo. Solo se entrenan fuentes con observación completa, cero omisiones y ajuste consistente de idioma, escritura y dirección. No acepta URL, repositorio, commit, ruta o licencia arbitrarios desde la CLI. Los recursos adicionales requieren una ficha individual y pruebas antes de agregarse al allowlist.
 
 DATA-163 conserva intacta su finalidad **test-only**. Nunca se deben cambiar sus etiquetas o usar su workspace como sustituto del corpus de desarrollo DATA-185.
 

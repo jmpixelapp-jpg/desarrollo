@@ -20,6 +20,11 @@ import {
   prepareMarkdownBody
 } from "./acquire-human-pd-cc0-github-test-corpus.mjs";
 import { assertExplicitCc0Evidence } from "./acquire-human-pd-cc0-test-corpus.mjs";
+import {
+  trainAuthorizedDevelopmentProfile,
+  auditAuthorizedDevelopmentProfile,
+  DATA194_PROFILE_RELATIVE_PATH
+} from "./train-authorized-development-profile.mjs";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_DATA185_CATALOG = resolve(
@@ -230,17 +235,28 @@ async function loadDevelopmentCatalog(catalogPath = DEFAULT_DATA185_CATALOG) {
       catalog?.sourceRepository !== ALLOWED_REPOSITORY ||
       !/^[a-f0-9]{40}$/iu.test(String(catalog?.pinnedCommit ?? "")) ||
       !isRecord(catalog.usePolicy) ||
-      catalog.usePolicy.training !== false ||
+      catalog.usePolicy.training !== true ||
       catalog.usePolicy.runtime !== false ||
       catalog.usePolicy.product !== false ||
       catalog.usePolicy.gold !== false ||
       catalog.usePolicy.redistribution !== false ||
+      catalog.trainingProfile?.enabled !== true ||
+      catalog.trainingProfile?.modelType !== "hashed-unicode-character-ngram-frequency-profile" ||
+      catalog.trainingProfile?.runtime !== false ||
+      catalog.trainingProfile?.product !== false ||
+      catalog.trainingProfile?.gold !== false ||
+      catalog.trainingProfile?.redistribution !== false ||
+      catalog.trainingProfile?.rawTextInModel !== false ||
+      catalog.trainingProfile?.literalNgramStringsInModel !== false ||
+      catalog.trainingProfile?.independentHoldout !== false ||
+      catalog.trainingProfile?.nativeValidation !== false ||
       JSON.stringify(catalog.usePolicy.permitted) !== JSON.stringify([
         "source-acquisition",
         "extractor-development",
         "unicode-and-script-observation",
         "segmentation-development",
-        "component-quality-assessment"
+        "component-quality-assessment",
+        "statistical-profile-training"
       ]) ||
       !Array.isArray(catalog.sources) || catalog.sources.length === 0) {
     throw new Error("El catálogo no cumple el contrato de desarrollo autorizado DATA-185.");
@@ -390,7 +406,7 @@ async function auditOneDevelopmentWorkspace(workspace, record) {
       manifest?.sourceId !== record.sampleId ||
       !isRecord(manifest.usage) ||
       manifest.usage.development !== true ||
-      manifest.usage.training !== false ||
+      manifest.usage.training !== true ||
       manifest.usage.runtime !== false ||
       manifest.usage.product !== false ||
       manifest.usage.gold !== false ||
@@ -523,7 +539,7 @@ function buildPrivateManifest(record, fetched, relativeTextPath) {
       unicodeAndScriptObservation: true,
       segmentationDevelopment: true,
       componentQualityAssessment: true,
-      training: false,
+      training: true,
       runtime: false,
       product: false,
       gold: false,
@@ -636,8 +652,9 @@ export async function acquireAuthorizedDevelopmentCorpus({
       });
       summaries.push(await auditOneDevelopmentWorkspace(itemRoot, record));
     }
+    const training = await trainAuthorizedDevelopmentProfile({ workspace: root, summaries });
     const index = {
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.0.0", 
       corpusId: "AREA2-DATA185-LICENSED-DEVELOPMENT-CORPUS",
       purpose: "internal-component-development",
       policyId: DATA185_POLICY_ID,
@@ -645,6 +662,16 @@ export async function acquireAuthorizedDevelopmentCorpus({
       createdAt: new Date().toISOString(),
       sourceCount: summaries.length,
       sourceIds: summaries.map(item => item.sourceId),
+      training: {
+        status: training.status,
+        profileRelativePath: training.relativePath,
+        profileSha256: training.profileSha256,
+        trainedSourceCount: training.trainedSourceCount,
+        trainedLanguageCount: training.trainedLanguageCount,
+        excludedSourceCount: training.excludedSourceCount,
+        totalCodePoints: training.totalCodePoints,
+        ngramOrders: [...training.ngramOrders]
+      },
       coverage: {
         targetBaseLanguageCount: 30,
         representedBaseLanguageCount: new Set(summaries.map(item => item.baseLanguage)).size,
@@ -663,6 +690,7 @@ export async function acquireAuthorizedDevelopmentCorpus({
       sourceCount: summaries.length,
       representedBaseLanguageCount: index.coverage.representedBaseLanguageCount,
       representedTargetTagCount: index.coverage.representedTargetTagCount,
+      training,
       audit: Object.freeze(summaries)
     });
   } catch (error) {
@@ -712,11 +740,23 @@ export async function auditAuthorizedDevelopmentCorpus({
   for (const sourceId of index.sourceIds) {
     summaries.push(await auditOneDevelopmentWorkspace(resolve(rootReal, sourceId), byId.get(sourceId)));
   }
+  if (index.training?.status !== "trained-private-profile" ||
+      index.training?.profileRelativePath !== DATA194_PROFILE_RELATIVE_PATH ||
+      !/^[a-f0-9]{64}$/u.test(String(index.training?.profileSha256 ?? ""))) {
+    throw new Error("index.training no declara un perfil DATA-194 válido.");
+  }
+  const training = await auditAuthorizedDevelopmentProfile({
+    workspace: rootReal,
+    summaries,
+    expectedSha256: index.training.profileSha256,
+    profileRelativePath: index.training.profileRelativePath
+  });
   return Object.freeze({
-    status: "audit-passed",
+    status: "audit-passed", 
     sourceCount: summaries.length,
     representedBaseLanguageCount: new Set(summaries.map(item => item.baseLanguage)).size,
     representedTargetTagCount: new Set(summaries.map(item => item.languageTag)).size,
+    training,
     audit: Object.freeze(summaries)
   });
 }
@@ -761,7 +801,8 @@ export async function main(argv = process.argv.slice(2)) {
     sourceCount: result.sourceCount,
     representedBaseLanguageCount: result.representedBaseLanguageCount,
     representedTargetTagCount: result.representedTargetTagCount,
-    audit: result.audit
+    audit: result.audit,
+    training: result.training ?? null
   };
   process.stdout.write(JSON.stringify(publicSummary, null, 2) + "\n");
   return 0;

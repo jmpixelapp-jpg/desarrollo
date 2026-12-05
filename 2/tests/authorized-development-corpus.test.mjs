@@ -74,12 +74,16 @@ function mockResponse(url, body) {
   Object.defineProperty(response, "url", { value: url });
   return response;
 }
-function installFetchFixture(t, { license = CC0_LICENSE } = {}) {
+function installFetchFixture(t, { license = CC0_LICENSE, bodyOverrides = {} } = {}) {
   const originalFetch = globalThis.fetch;
   const requests = [];
-  const files = new Map([...SAMPLES.values()].map(({ record, markdown }) => [
-    record.sourcePath, markdown
-  ]));
+  const files = new Map([...SAMPLES.values()].map(({ record, markdown }) => {
+    const body = bodyOverrides[record.sampleId];
+    const prepared = typeof body === "string"
+      ? markdown.replace(SAMPLE_BODIES[record.sampleId], body)
+      : markdown;
+    return [record.sourcePath, prepared];
+  }));
   globalThis.fetch = async input => {
     const url = new URL(String(input));
     requests.push(url.href);
@@ -105,6 +109,11 @@ test("DATA-185 allowlist contains five individually reviewed base-language sourc
   assert.equal(CATALOG.catalogId, "AREA2-DATA185-OWNER-AUTHORIZED-LINGUISTIC-DEVELOPMENT-SOURCES");
   assert.equal(CATALOG.purpose, "internal-component-development");
   assert.equal(CATALOG.sources.length, 5);
+  assert.equal(CATALOG.usePolicy.training, true);
+  assert.ok(CATALOG.usePolicy.permitted.includes("statistical-profile-training"));
+  assert.equal(CATALOG.trainingProfile.enabled, true);
+  assert.equal(CATALOG.trainingProfile.runtime, false);
+  assert.equal(CATALOG.trainingProfile.product, false);
   assert.deepEqual(
     CATALOG.sources.map(record => record.baseLanguage).sort(),
     ["en", "es", "fr", "it", "pt"]
@@ -145,13 +154,39 @@ test("DATA-185 acquires, privately stores and audits all five pinned sources", a
   assert.equal(index.coverage.targetVariantCount, 97);
   assert.equal(index.coverage.representedBaseLanguageCount, 5);
   assert.equal(index.coverage.representedTargetTagCount, 5);
+  assert.equal(index.training.status, "trained-private-profile");
+  assert.equal(index.training.trainedSourceCount, 5);
+  assert.equal(index.training.trainedLanguageCount, 5);
+  assert.equal(index.training.excludedSourceCount, 0);
+  assert.match(index.training.profileSha256, /^[a-f0-9]{64}$/u);
+  const profilePath = join(workspace, index.training.profileRelativePath);
+  const profileText = await readFile(profilePath, "utf8");
+  const profile = JSON.parse(profileText);
+  assert.equal(profile.schemaVersion, "data30-authorized-character-ngram-profile/0.1.0");
+  assert.equal(profile.training.trainedSourceCount, 5);
+  assert.equal(profile.languageCount, 5);
+  assert.equal(profile.privacy.rawTextStored, false);
+  assert.equal(profile.privacy.literalNgramStringsStored, false);
+  assert.deepEqual(profile.languages.map(item => item.languageBase), ["en", "es", "fr", "it", "pt"]);
+  assert.equal(/"text"\s*:|"excerpt"\s*:|"sourceText"\s*:/u.test(profileText), false);
+  for (const language of profile.languages) {
+    for (const order of [1, 2, 3]) {
+      const bucket = language.orders[String(order)];
+      assert.ok(bucket.totalNgrams > 0);
+      assert.ok(bucket.vocabularySize > 0);
+      assert.ok(Object.keys(bucket.countsBySha256).every(key => /^[a-f0-9]{64}$/u.test(key)));
+    }
+  }
+  for (const body of Object.values(SAMPLE_BODIES)) {
+    assert.equal(profileText.includes(body.slice(0, 100)), false);
+  }
 
   for (const [sourceId, sample] of SAMPLES) {
     const resourceRoot = join(workspace, sourceId);
     const manifest = JSON.parse(await readFile(join(resourceRoot, "manifest.json"), "utf8"));
     assert.equal(manifest.purpose, "internal-component-development");
     assert.equal(manifest.usage.development, true);
-    assert.equal(manifest.usage.training, false);
+    assert.equal(manifest.usage.training, true);
     assert.equal(manifest.usage.product, false);
     assert.equal(manifest.usage.gold, false);
     assert.equal(manifest.resource.languageTag, sample.record.baseLanguage);
@@ -176,6 +211,8 @@ test("DATA-185 can re-audit an existing private development workspace without ne
   assert.equal(audit.sourceCount, 1);
   assert.equal(audit.representedBaseLanguageCount, 1);
   assert.equal(audit.audit[0].baseLanguage, "en");
+  assert.equal(audit.training.status, "profile-audit-passed");
+  assert.equal(audit.training.trainedLanguageCount, 1);
   assert.equal(requests.length, 0);
 });
 
@@ -251,4 +288,47 @@ test("DATA-186 records mixed-script source reviews without source text or excerp
   assert.equal(spanish.scanInspection.status, "not-yet-verified");
   const serialized = JSON.stringify(queue);
   assert.equal(/"excerpt"|"surface"|"sourceText"|"textBody"/u.test(serialized), false);
+});
+
+
+test("DATA-194 excludes mixed-script sources from training but retains their acquisition", async t => {
+  const mixedSpanish = SAMPLE_BODIES["es-tomochic-1911-pd-cc0"] + " العربية ";
+  installFetchFixture(t, {
+    bodyOverrides: { "es-tomochic-1911-pd-cc0": mixedSpanish }
+  });
+  const workspace = await mkdtemp(join(tmpdir(), "data194-quality-gate-"));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+
+  const result = await acquireAuthorizedDevelopmentCorpus({ workspace });
+  assert.equal(result.sourceCount, 5);
+  assert.equal(result.training.status, "trained-private-profile");
+  assert.equal(result.training.trainedSourceCount, 4);
+  assert.equal(result.training.trainedLanguageCount, 4);
+  assert.equal(result.training.excludedSourceCount, 1);
+
+  const profilePath = join(workspace, "derived", "character-ngram-profile.json");
+  const profileText = await readFile(profilePath, "utf8");
+  const profile = JSON.parse(profileText);
+  assert.equal(profile.trainingSources.some(item => item.languageBase === "es"), false);
+  const excluded = profile.excludedSources.find(item => item.sourceId === "es-tomochic-1911-pd-cc0");
+  assert.ok(excluded);
+  assert.ok(excluded.reasonCodes.includes("script-fit-not-consistent"));
+  assert.equal(profileText.includes("العربية"), false);
+  assert.equal(result.audit.find(item => item.baseLanguage === "es").complete, true);
+});
+
+test("DATA-194 detects a changed derived profile by SHA-256", async t => {
+  installFetchFixture(t);
+  const workspace = await mkdtemp(join(tmpdir(), "data194-profile-tamper-"));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  await acquireAuthorizedDevelopmentCorpus({
+    sourceIds: ["en-leaves-grass-1855-pd-cc0"],
+    workspace
+  });
+  const profilePath = join(workspace, "derived", "character-ngram-profile.json");
+  await writeFile(profilePath, "{\"tampered\":true}\n", "utf8");
+  await assert.rejects(
+    auditAuthorizedDevelopmentCorpus({ workspace }),
+    /SHA-256 del perfil DATA-194 no coincide/u
+  );
 });

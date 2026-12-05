@@ -1,3 +1,16 @@
+## 2026-12-05 — DATA-194: entrenamiento estadístico privado con corpus DATA-185
+
+- Se añadió `scripts/train-authorized-development-profile.mjs`: perfil ortográfico de frecuencias 1/2/3-gramas Unicode con claves SHA-256. El artefacto no incluye texto fuente, extractos ni n-gramas literales y queda dentro de `.private-development-corpus/`, excluido de Git.
+- Se amplió el catálogo DATA-185 para permitir expresamente `statistical-profile-training` en las cinco obras PD/PD/CC0 revisadas; el manifiesto de cada recurso declara `training=true`, manteniendo `runtime/product/gold/redistribution=false`.
+- El flujo DATA-185 ahora entrena automáticamente después de adquirir y auditar. Solo incluye fuentes con observación completa, cero omisiones y diagnósticos consistentes de idioma, escritura y dirección. Una fuente mixta puede seguir adquirida, pero se registra como excluida del perfil.
+- DATA-194 verifica integridad de bytes/SHA-256 antes de leer y vuelve a validar el hash del perfil y la procedencia de las fuentes al auditar. Se añadieron regresiones de privacidad, exclusión por calidad y detección de alteraciones.
+- Documentación: `docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md`; DATA-185 actualizado; política `PROJECT_PERMISSIONS.md` y `AGENTS.md` alineadas.
+- CI: pendiente en PR; no declarar PASS todavía. El entorno de ejecución no pudo resolver `github.com` por DNS, así que no se ejecutó una suite local. Las pruebas de PR usan fixtures sintéticos y no adquieren corpus externo real.
+- Próximo paso: completar CI, y después ejecutar el flujo privado real de las cinco fuentes. Medir cuántas superan calidad: no se asumirá que las cinco son elegibles; los hallazgos históricos mixed en español e italiano pueden excluirlas hasta resolver su diagnóstico.
+- Límites: cobertura máxima inicial 5/30 idiomas base y 5/97 tags base; sin inferencia regional, sin gold, sin validación nativa y sin cambio de gates DATA-30.
+
+---
+
 ## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
 
 - Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.

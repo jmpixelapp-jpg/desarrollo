@@ -17,6 +17,7 @@ import { DEFAULT_MAX_SOURCE_PUNCTUATION_MARKS, MAX_SOURCE_PUNCTUATION_MARKS }
 
 export type SourceCorpusFamily = "literary-corpus" | "dialogue-corpus" | "gold-evaluation";
 export type SourceCorpusReviewStatus = "pending" | "approved" | "rejected";
+export type SourceCorpusIcuStatus = "not-applicable" | "complete" | "partial" | "unavailable";
 
 export interface SourceCorpusResourceManifest {
   readonly resourceId: string;
@@ -73,6 +74,10 @@ export interface SourceCorpusDocumentReceipt {
   readonly textSha256: string;
   readonly textUtf8ByteLength: number;
   readonly textUtf16Length: number;
+  readonly icuWordSegmentationStatus: SourceCorpusIcuStatus;
+  readonly icuWordSegmenterLocale: string | null;
+  readonly icuWordSegmentCount: number;
+  readonly icuWordCandidateCount: number;
   readonly extractionStatus: "complete" | "partial";
   readonly processedTextUnits: number;
   readonly familyCounts: Readonly<Record<SourceAcquisitionFamily, number>>;
@@ -94,13 +99,16 @@ export interface SourceCorpusVariantResult {
   readonly meetsStructuralMinimum: boolean;
   readonly missingRequirements: readonly string[];
   readonly familyCounts: Readonly<Record<SourceAcquisitionFamily, number>>;
+  readonly icuWordSegmentationStatusCounts: Readonly<Record<SourceCorpusIcuStatus, number>>;
+  readonly icuWordSegmentCount: number;
+  readonly icuWordCandidateCount: number;
   readonly completeDocumentCount: number;
   readonly partialDocumentCount: number;
 }
 
 export interface SourceCorpusJsonlIngestionResult {
   readonly ingestion: "narrative-intelligence/source-corpus-jsonl";
-  readonly version: "0.3.0";
+  readonly version: "0.4.0";
   readonly projectId: string;
   readonly baseLanguage: NarrativeLanguageCode;
   readonly resourceId: string;
@@ -645,6 +653,10 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
       textSha256: sha256Utf8(document.text),
       textUtf8ByteLength: utf8ByteLength(document.text),
       textUtf16Length: document.text.length,
+      icuWordSegmentationStatus: extraction.textUnits.icuWordSegmentationStatus,
+      icuWordSegmenterLocale: extraction.textUnits.icuWordSegmenterLocale,
+      icuWordSegmentCount: extraction.textUnits.icuWordSegments.length,
+      icuWordCandidateCount: extraction.textUnits.icuWordCandidates.length,
       extractionStatus: extraction.status,
       processedTextUnits: extraction.processedTextUnits,
       familyCounts: Object.freeze(countFamilies(extraction)),
@@ -673,8 +685,18 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     const partial = documents.length - complete;
     if (partial > 0) missing.push("Hay documentos con extracción parcial.");
     const familyCounts = emptyFamilyCounts();
-    for (const doc of documents) for (const family of Object.keys(familyCounts) as SourceAcquisitionFamily[]) {
-      familyCounts[family] += doc.familyCounts[family];
+    const icuWordSegmentationStatusCounts: Record<SourceCorpusIcuStatus, number> = {
+      "not-applicable": 0, complete: 0, partial: 0, unavailable: 0
+    };
+    let icuWordSegmentCount = 0;
+    let icuWordCandidateCount = 0;
+    for (const doc of documents) {
+      for (const family of Object.keys(familyCounts) as SourceAcquisitionFamily[]) {
+        familyCounts[family] += doc.familyCounts[family];
+      }
+      icuWordSegmentationStatusCounts[doc.icuWordSegmentationStatus] += 1;
+      icuWordSegmentCount += doc.icuWordSegmentCount;
+      icuWordCandidateCount += doc.icuWordCandidateCount;
     }
     return Object.freeze({
       language: baseLanguage,
@@ -689,6 +711,9 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
       meetsStructuralMinimum: missing.length === 0,
       missingRequirements: Object.freeze(missing),
       familyCounts: Object.freeze(familyCounts),
+      icuWordSegmentationStatusCounts: Object.freeze({ ...icuWordSegmentationStatusCounts }),
+      icuWordSegmentCount,
+      icuWordCandidateCount,
       completeDocumentCount: complete,
       partialDocumentCount: partial
     });

@@ -1,3 +1,5 @@
+> **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
 ## DATA-180 — atestación Ed25519 ligada al escrito exacto (4 de diciembre de 2026)
 
 **Trabajo práctico en `main`:** se añadió `2/scripts/human-authorship-attestation.mjs`, que valida declaraciones humanas, carga el trust store público y verifica firmas Ed25519; `2/scripts/sign-human-authorship-declaration.mjs`, que firma localmente; y el comando `sign:original-intake-author`. La firma liga los campos de la declaración a `resourceId`, familia, `languageTag` y SHA-256 exacto de `documents.jsonl`. Un cambio posterior en el manuscrito invalida la firma.
@@ -37,7 +39,7 @@ Se corrigieron los puentes del flujo: `audit-original-source-intake.mjs`, `inges
 
 **Cambios de código y pipeline:** `6eb6e53bca36` (plantilla v2), `6de282181529` (validación), `e31b90dded77` (tests), `b738b7424b48` (tests de schema), `a910c57b5e27` (ignore), `811e3ef74a8c` (estado de declaration), `e9e85f2b99fc` (auditor v2), `f10d247af2c6` (CLI de persistencia v2), `e189985475d2` (regresiones CLI), `4f8aac2de187` (cola v2), `80cc9af10a44` y `261749754279` (pipeline/ruta v2). Documentación: [DATA-178](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md) y [DATA-179](docs/DATA_179_HUMAN_AUTHORSHIP_DECLARATION_INTAKE_V2.md).
 
-**Próximos pasos:** (1) recibir originales humanos internos, sin asistencia de IA, por tag y familia; (2) ejecutar el preflight por tanda y corregir procedencia, rights, privacidad, Unicode y duplicados; (3) completar mínimos documentales y particiones; (4) obtener dos revisiones independientes, adjudicación y firmas Ed25519; (5) demostrar cobertura real 30/97 antes de cambiar G-DATA-30 / G-EXTRACT-30; (6) mantener COMPRENSIÓN-30 bloqueado hasta superar esas puertas.
+**Próximos pasos:** (1) recibir originales humanos internos, sin asistencia de IA, por tag y familia; (2) ejecutar el preflight por tanda y corregir procedencia, rights, privacidad, Unicode y duplicados; (3) completar mínimos documentales y particiones; (4) obtener dos revisiones independientes, adjudicación y firmas Ed25519; (5) demostrar cobertura real 30/97 antes de cambiar G-DATA-30 / G-EXTRACT-30; (6) facilitar la integración progresiva de COMPRENSIÓN-30, cuyo desarrollo independiente continúa en paralelo.
 
 ---
 

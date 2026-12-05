@@ -1,5 +1,7 @@
 # Carpeta 3 — Desarrollo real de comprensión lingüística en los 30 idiomas
 
+> **MODO OBLIGATORIO: DESARROLLO SIMULTÁNEO.** COMPRENSIÓN-30 se implementa y prueba en paralelo con RUNTIME-30 y DATA-30. No espera a que esas áreas terminen. Usa contratos y textos propios/sintéticos claramente identificados para avanzar en módulos independientes; integra datos y snapshots reales progresivamente. Las puertas de las tres áreas regulan aceptación e integración dependiente, no el inicio del desarrollo.
+
 Esta carpeta desarrolla de forma práctica y verificable las cinco capacidades obligatorias:
 
 1. **Comprensión morfológica y sintáctica completa.**

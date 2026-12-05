@@ -276,7 +276,7 @@ export type LanguageSyntaxPackageLoadResult =
   | LanguageSyntaxPackageBlocked;
 
 const LIMITATIONS = Object.freeze([
-  "La sintaxis compara oraciones completas con case folding Unicode sobre recursos propios verificados; solo adapta capitalización, no generaliza la estructura ni infiere dependencias nuevas.",
+  "La sintaxis compara oraciones completas con case folding Unicode y normalización de separadores White_Space equivalentes sobre recursos propios verificados; no generaliza la estructura ni infiere dependencias nuevas.",
   "No se generaliza la estructura a oraciones no presentes en el recurso, no se infieren dependencias nuevas ni se ejecuta un parser estadístico o neuronal.",
   "Las relaciones son las anotaciones explícitas del recurso; una forma ambigua conserva todos los análisis y no se decide por contexto no disponible.",
   "La revisión del manifiesto y sus dos referencias de revisores son requisitos de admisión del recurso, pero no sustituyen la adjudicación lingüística ni certifican que las anotaciones sean correctas.",

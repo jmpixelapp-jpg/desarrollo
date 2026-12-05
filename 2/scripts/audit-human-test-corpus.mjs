@@ -23,7 +23,7 @@ const LANGUAGES = Object.freeze([
   "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
 ]);
 const FAMILIES = new Set(["literary-corpus", "dialogue-corpus"]);
-const RIGHTS_BASES = new Set(["public-domain", "CC0-1.0"]);
+const RIGHTS_BASES = new Set(["public-domain", "CC0-1.0", "CC-BY-SA-4.0"]);
 const USAGE_BOUNDARY = Object.freeze({
   testOnly: true, product: false, training: false, gold: false, redistribution: false
 });
@@ -145,6 +145,16 @@ function validateResource(value, index, targetCatalog, identities) {
     if (rights[field] !== "approved") throw new Error(label + ".rights." + field + " debe estar aprobado.");
   }
   validateReview(rights, label + ".rights");
+  if (rights.transcriptionBasis === "CC-BY-SA-4.0") {
+    if (rights.license !== "CC-BY-SA-4.0" ||
+        typeof rights.attribution !== "string" || !rights.attribution.trim() ||
+        typeof resource.attribution !== "string" || !resource.attribution.trim()) {
+      throw new Error(label + " requiere licencia y atribución explícitas para CC BY-SA 4.0.");
+    }
+  } else if (rights.license !== undefined && rights.license !== rights.transcriptionBasis) {
+    throw new Error(label + ".rights.license contradice transcriptionBasis.");
+  }
+
   const authorship = requireRecord(resource.authorship, label + ".authorship");
   if (authorship.status !== "human-authored") throw new Error(label + ".authorship debe acreditar autoría humana.");
   requireHttpsUrl(authorship.evidenceUrl, label + ".authorship.evidenceUrl");

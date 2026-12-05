@@ -410,3 +410,6 @@ La auditoría rechaza tanto `documents.jsonl` como `resource.json` cuando son en
 ### DATA-30 — aislamiento de rutas de recepción
 
 `readRegularFile` rechaza enlaces simbólicos tanto en el archivo final como en cada directorio padre del slot, incluso si el destino queda dentro del workspace. La regresión cubre alias de directorio interno, bloqueo y no divulgación de contenido/ruta. Commits `b5ecdce` y `558e2f7`. CI pendiente.
+
+
+La regresión de directorio padre simbólico usa ahora JSONL válido para asegurar que el bloqueo proviene de la detección del enlace, no de un error de parseo del fixture. Commit `39c9218`.

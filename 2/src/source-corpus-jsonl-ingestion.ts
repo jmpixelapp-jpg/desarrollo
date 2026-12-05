@@ -589,8 +589,8 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     // Huella de comparación temporal: NFKC + saltos de línea canónicos +
     // colapso de espacios. El texto original y su hash de recibo no se modifican.
     const duplicateComparisonText = document.text.normalize("NFKC")
-      .replace(/\\r\\n?/gu, "\\n")
-      .replace(/\\s+/gu, " ")
+      .replace(/\r\n?/gu, "\n")
+      .replace(/\s+/gu, " ")
       .trim();
     const textDigest = sha256Utf8(duplicateComparisonText);
     const variantDigest = document.variantTag + ":" + textDigest;

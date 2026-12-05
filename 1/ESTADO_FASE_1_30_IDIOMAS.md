@@ -1,3 +1,17 @@
+## 2026-12-05 — Segundo entrenamiento real autorizado y pruebas integradas completados
+
+- Workflow de corpus [#47513452761](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47513452761): **success**; adquisición, entrenamiento, prueba de consumo y limpieza final del runner terminaron correctamente.
+- Procesamiento real: **30/30 idiomas**, **150 registros**, **180.000 puntos de código muestreados** (máximo configurado de 6.000 por idioma), **30/30 perfiles consumidos/verificados** mediante `processLanguageDocument`.
+- Perfil derivado privado de n-gramas Unicode de caracteres 1–3: **6.898.255 bytes**; SHA-256 `ff5376301a0cfb1024ec106834b6d26a510579d2cfa62ee096b784fbf2eb5b42`. No es red neuronal, parser ni modelo semántico. El informe del job declara `rawTextPersisted=false`, `rawTextUploaded=false`, `neuralModelTrained=false`, `independentGoldValidation=false`; el directorio temporal se eliminó en la tarea final.
+- CI focal del contrato semántico/morfológico vigente [#47515875689](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47515875689): build/type-check PASS, **343/343 pruebas PASS**, **9/9 controles de autorización/licencia PASS**.
+- Suite completa de regresiones RUNTIME-30 [#47515713606](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47515713606): **2.313/2.313 pruebas PASS**, 0 fallos; **9/9 guardas PASS**, sin invocación de adquisición de corpus.
+- Matriz Node.js 26: Windows, Ubuntu y macOS, **3/3 jobs SUCCESS** en el run #47515713555. Ese workflow tuvo cancelación en una etapa separada de Área 1; no se presenta como success global.
+- Contratos vigentes: interpretación schema **1.3.0** / engine **0.7.0**; runtime documental schema **1.13.0** / engine **0.6.40**. Roles semánticos separan respaldo sintáctico y certeza morfológica; las FEATS se cotejan con el token fuente.
+- Una revalidación adicional de consumo del perfil sobre runtime 0.6.40 [#47515713529](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47515713529) continúa en cola; no se cuenta como otro entrenamiento hasta que termine.
+- Aceptación por gold/hablantes competentes continúa en **0/30 idiomas y 0/97 variantes**.
+
+---
+
 ## 2026-12-05 — Segundo entrenamiento real autorizado RUNTIME-30 completado
 
 - Workflow [#47513452761](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47513452761): **success**. La adquisición, el entrenamiento estadístico, las pruebas de consumo por runtime y la etapa final de limpieza del runner terminaron correctamente.

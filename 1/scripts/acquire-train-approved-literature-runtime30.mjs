@@ -81,9 +81,71 @@ export function sampleTextEvenly(value,max=DEFAULT_MAX){
  }
  return sample.join("\n");
 }
-function splitRuntimeChunks(value){
- const points=Array.from(value),chunks=[];
- for(let i=0;i<points.length;i+=RUNTIME_CHUNK)chunks.push(points.slice(i,i+RUNTIME_CHUNK).join(""));
+function codePointLength(value){
+ return Array.from(value).length;
+}
+
+/**
+ * Split transient corpus samples on locale-aware sentence boundaries first.
+ * Oversized sentences fall back to Unicode grapheme boundaries, with a final
+ * code-point-safe fallback only for a single pathological grapheme larger
+ * than the runtime chunk limit. The returned chunks always reconstruct input.
+ */
+export function splitRuntimeChunks(value,locale="und"){
+ const source=String(value);
+ if(source.length===0)return [];
+ const requestedLocale=typeof locale==="string"&&locale.length>0?locale:"und";
+ let sentenceSegmenter,graphemeSegmenter;
+ try{
+  sentenceSegmenter=new Intl.Segmenter(requestedLocale,{granularity:"sentence"});
+  graphemeSegmenter=new Intl.Segmenter(requestedLocale,{granularity:"grapheme"});
+ }catch{
+  sentenceSegmenter=new Intl.Segmenter("und",{granularity:"sentence"});
+  graphemeSegmenter=new Intl.Segmenter("und",{granularity:"grapheme"});
+ }
+ const chunks=[];
+ let current="",currentCodePoints=0;
+ const flush=()=>{
+  if(current.length===0)return;
+  chunks.push(current);
+  current="";
+  currentCodePoints=0;
+ };
+ const appendCodePoints=(text)=>{
+  for(const point of Array.from(text)){
+   if(currentCodePoints===RUNTIME_CHUNK)flush();
+   current+=point;
+   currentCodePoints++;
+  }
+ };
+ const appendOversizedSentence=(sentence)=>{
+  for(const item of graphemeSegmenter.segment(sentence)){
+   const grapheme=item.segment;
+   const graphemePoints=codePointLength(grapheme);
+   if(graphemePoints>RUNTIME_CHUNK){
+    appendCodePoints(grapheme);
+    continue;
+   }
+   if(currentCodePoints+graphemePoints>RUNTIME_CHUNK)flush();
+   current+=grapheme;
+   currentCodePoints+=graphemePoints;
+  }
+ };
+ for(const item of sentenceSegmenter.segment(source)){
+  const sentence=item.segment;
+  const sentencePoints=codePointLength(sentence);
+  if(sentencePoints>RUNTIME_CHUNK){
+   flush();
+   appendOversizedSentence(sentence);
+   continue;
+  }
+  if(currentCodePoints+sentencePoints>RUNTIME_CHUNK)flush();
+  current+=sentence;
+  currentCodePoints+=sentencePoints;
+ }
+ flush();
+ if(chunks.join("")!==source)fail("Sentence-aware runtime chunks do not reconstruct their source.","RUNTIME_CHUNK_RECONSTRUCTION_FAILED");
+ if(chunks.some(chunk=>codePointLength(chunk)>RUNTIME_CHUNK))fail("Sentence-aware runtime chunk exceeds its Unicode code-point limit.","RUNTIME_CHUNK_SIZE_INVALID");
  return chunks;
 }
 function fm(value){const match=/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u.exec(value);if(!match)fail("Missing work frontmatter.","SOURCE_METADATA_MISSING");return match[1];}
@@ -299,7 +361,7 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
    const samplePoints=Array.from(sample).length;
    if(samplePoints<MIN)fail("Source sample too short for "+source.languageBase,"SOURCE_TEXT_TOO_SHORT");
    if(typeof deps.onAcquiredSample==="function")await deps.onAcquiredSample(source,sample,{rawSha256:acquired.rawSha256,textSha256:acquired.textSha256,rawBytes:acquired.rawBytes,license:acquired.license,sourceUrl:acquired.sourceUrl,proofUrl:acquired.proofUrl,ocr:acquired.ocr??null,sampledCodePoints:samplePoints});
-   const chunks=splitRuntimeChunks(sample),checks=[];
+   const chunks=splitRuntimeChunks(sample,source.locale??source.expectedLanguage??source.languageBase),checks=[];
    for(let index=0;index<chunks.length;index++){
     const check=(deps.runtimeImpl??executeRuntimeOnRealText)(source.languageBase,chunks[index],index);
     if(check?.reconstructionExact!==true||!["complete","partial"].includes(check.status))fail("Runtime check did not preserve source text for "+source.languageBase,"RUNTIME_RECONSTRUCTION_FAILED");

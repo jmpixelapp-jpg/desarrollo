@@ -1,3 +1,15 @@
+## DATA-188 — robustez de transferencia HTTP para la adquisición licenciada (5 de diciembre de 2026)
+
+Se cambió el adaptador DATA-185 para no cargar una respuesta HTTP completa con `arrayBuffer()` antes de revisar el tamaño. La nueva lectura incremental valida el presupuesto declarado, cuenta los bytes reales recibidos y cancela el cuerpo cuando excede el límite. Se conservan los umbrales vigentes para manifiestos, licencias y transcripciones.
+
+**Archivos:** `scripts/acquire-authorized-development-corpus.mjs`, `tests/authorized-development-corpus.test.mjs`, `docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md`.
+
+**Validación:** workflow DATA-185 #47477989496 **success**, incluido build, pruebas específicas y suite completa de Área 2. La ejecución era de tipo pull_request, por lo que no volvió a descargar fuentes. La adquisición real de cinco fuentes PD/PD/CC0 del catálogo DATA-185 ya consta en #47477483147 **success**, con auditoría y limpieza del staging privado completadas. Integraciones #47477989452 (Área 2→3) y #47477989469 (transversal) seguían en curso al registrar este estado.
+
+**Límites:** cinco idiomas base y cinco tags base para el lote de desarrollo interno; ninguna variante regional inferida. No es corpus original author-owned, no es gold y no modifica G-DATA-30/G-EXTRACT-30 ni permisos de entrenamiento/runtime/producto. DATA-188 no añade nuevas fuentes.
+
+**Próximos pasos:** finalizar integración; aceptar solo con CI completa; luego ampliar el allowlist fuente por fuente, incluyendo edición, transcripción/licencia, jurisdicción, idioma original y calidad OCR.
+
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## DATA-180 — atestación Ed25519 ligada al escrito exacto (4 de diciembre de 2026)

@@ -248,3 +248,10 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Área 3 #47459014474: SUCCESS (type-check, build y suite completa).
 - Integración Área 2→3 #47459014560: SUCCESS (builds 2/3, suite Área 2, auditorías permitidas, suite Área 3 e integración real 2→3). DATA-101/DATA-110, DATA-149 y auditoría de corpus externo quedaron skipped por política.
 - Incluye la exclusión de referencias unresolved sin antecedentes en el cruce con hablantes y la corrección del control DATA-30 para hyparquet de desarrollo. Ver BITACORA_DE_DESARROLLO.md.
+
+## COMPRENSIÓN-30 — integridad de procedencia en fusión pronominal (2026-12-04)
+
+- `src/narrative-pronoun-context-fusion.ts` rechaza candidatos de continuidad con `entityId` duplicado o no canónico antes de indexarlos; evita que `Map` sobrescriba evidencia silenciosamente.
+- Regresiones en `tests/narrative-pronoun-context-fusion.test.mjs` para ambos casos.
+- Contrato y límites: `docs/PROCEDENCIA_FUSION_CONTEXTO_PRONOMINAL.md`.
+- Commits: `3eff82b067c9533fa43767b8af5d51cf4f5a5269`, `a4ceb9cbea967388589eaba6e730a9fe858d3370`. CI pendiente.

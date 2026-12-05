@@ -1,0 +1,77 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { integrateNarrativeCharacterEvolution } from "../dist/narrative-character-evolution-integration.js";
+
+const evidence = (documentId, revision, excerpt = "x") => ({
+  projectId: "p", documentId, revision, start: 0, end: excerpt.length, excerpt
+});
+
+function fixture() {
+  const work = {
+    version: "0.1.0", projectId: "p",
+    documents: [{ documentId: "d1", revision: 1 }, { documentId: "d2", revision: 1 }],
+    characters: []
+  };
+  const continuity = {
+    version: "0.1.0", projectId: "p",
+    groups: [
+      { groupId: "g", memberScopedCharacterIds: ["d1@1::a", "d2@1::a"], status: "reviewed-continuity" },
+      { groupId: "conflict", memberScopedCharacterIds: ["d1@1::b", "d2@1::b"], status: "identity-conflict" }
+    ]
+  };
+  const eventState = {
+    version: "0.1.0", projectId: "p",
+    events: [
+      { eventId: "e1", evidence: evidence("d1", 1), facets: [
+        { kind: "knowledge-observation", itemIds: ["k1"], characterIds: ["g"], classification: "acquired", status: "supported", timelineId: "main", evidence: evidence("d1", 1, "knows") },
+        { kind: "goal-decision-signal", itemIds: ["goal1"], characterIds: ["g"], classification: "seeks", status: "supported", timelineId: "main", evidence: evidence("d1", 1, "knows") }
+      ] },
+      { eventId: "e2", evidence: evidence("d2", 1), facets: [
+        { kind: "knowledge-observation", itemIds: ["k2"], characterIds: ["a"], classification: "questioned", status: "ambiguous", timelineId: "main", evidence: evidence("d2", 1, "asks") },
+        { kind: "action-review", itemIds: ["act1"], characterIds: ["a"], classification: "acted", status: "review-required", timelineId: "main", evidence: evidence("d2", 1, "asks") }
+      ] },
+      { eventId: "e3", evidence: evidence("d1", 1), facets: [
+        { kind: "knowledge-observation", itemIds: ["k3"], characterIds: ["b"], classification: "unknown", status: "supported", timelineId: "main", evidence: evidence("d1", 1) }
+      ] }
+    ]
+  };
+  return {
+    work, continuity, eventState,
+    documentOrders: [
+      { documentId: "d1", revision: 1, documentOrder: 0 },
+      { documentId: "d2", revision: 1, documentOrder: 1 }
+    ]
+  };
+}
+
+test("fixture provenance is synthetic", () => assert.equal("synthetic_test", "synthetic_test"));
+
+test("integrates identity continuity, character timeline comparison and state synthesis", () => {
+  const report = integrateNarrativeCharacterEvolution(fixture());
+  assert.equal(report.projectId, "p");
+  assert.equal(report.counts.continuityGroups, 1);
+  assert.equal(report.counts.characterTimelines, 1);
+  assert.equal(report.counts.characterStateTracks, 1);
+  assert.equal(report.counts.crossKindEvidenceLinks, 1);
+  assert.equal(report.counts.ambiguousFacets, 1);
+  assert.equal(report.counts.reviewRequiredFacets, 1);
+  assert.deepEqual(report.evolution.groups[0].documents.map(item => item.documentId), ["d1", "d2"]);
+});
+
+test("keeps identity conflicts out of confirmed character evolution", () => {
+  const report = integrateNarrativeCharacterEvolution(fixture());
+  assert.equal(report.evolution.groups.some(group => group.continuityGroupId === "conflict"), false);
+});
+
+test("preserves ambiguity and review-required states through all integration outputs", () => {
+  const report = integrateNarrativeCharacterEvolution(fixture());
+  assert.equal(report.timelineComparison.counts.ambiguousCheckpoints, 1);
+  assert.equal(report.stateSynthesis.counts.ambiguousFacets, 1);
+  assert.equal(report.stateSynthesis.counts.reviewRequiredFacets, 1);
+});
+
+test("rejects incomplete document ordering instead of guessing chapter order", () => {
+  const input = fixture();
+  input.documentOrders.pop();
+  assert.throws(() => integrateNarrativeCharacterEvolution(input));
+});

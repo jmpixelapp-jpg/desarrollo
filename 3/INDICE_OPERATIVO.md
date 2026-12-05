@@ -204,3 +204,9 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - La primera CI Área 3 #47456791109 detectó parámetros implícitos any en el nuevo filtro de anclaje; se corrigieron mediante tipos explícitos NarrativeSignal y TextEvidence (sin relajar TypeScript estricto).
 - Commit correctivo: cee2873ffddb52dea836e06c043249e877cec1ea. La CI de ese commit aún debe confirmarse; la ejecución anterior no llegó a build ni tests.
 - Próximo paso: validar completamente el commit correctivo y resolver cualquier fallo antes de considerar cerrado este incremento.
+
+### COMPRENSIÓN-30 — trazabilidad de citas sin hablante (2026-12-04)
+
+- Nuevo indicador `eventsWithUnattributedQuotedDialogue` y señal `quoted-dialogue-speaker-unresolved` en los expedientes cuando una cita no tiene candidato de hablante con evidencia coincidente.
+- Implementación: `55a242548cd186094caf74ca59c9b1b36d062b61`; regresión: `dbe5481b49d4bfa3fe97e9433956848f3dedc929`.
+- Estado: incremento implementado; validación CI pendiente. No equivale a atribución confirmada ni a aceptación lingüística.

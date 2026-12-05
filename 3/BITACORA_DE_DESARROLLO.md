@@ -2658,3 +2658,11 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Prueba sintética comprueba el orden de revisión con IDs Unicode.
 - Se conserva la semántica de eventos empatados, formación, olvido, corrección y disputa; no se resolvieron automáticamente los casos ambiguos.
 - No se usaron corpus externos como datos de entrenamiento o prueba.
+
+
+## 2026-12-05 — estabilidad de evolución epistémica entre documentos
+
+- Se eliminó la dependencia de locale al ordenar entradas por documento/ID y tracks de conocimiento/memoria.
+- Regresión sintética permuta eventos con identificadores Unicode y comprueba la estabilidad de la salida.
+- Se conservan los enlaces de continuidad explícitos; no se equiparan contenidos por similitud textual.
+- No se utilizaron corpus externos como datos de prueba o entrenamiento.

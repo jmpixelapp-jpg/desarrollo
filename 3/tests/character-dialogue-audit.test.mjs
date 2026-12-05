@@ -228,3 +228,7 @@ test("preserves direct, indirect and free-indirect discourse annotations separat
     direct: 1, indirect: 1, "free-indirect": 1, reported: 1, unclassified: 0
   });
 });
+
+test("rejects an answer linked to its own utterance ID",()=>{
+ assert.throws(()=>audit([event("self-answer","Luis responde a Ana.",{eventKind:"answer",speakerId:"luis",recipientId:"ana",linkedQuestionId:"self-answer"},67)]),/no puede enlazarse a sí misma/u);
+});

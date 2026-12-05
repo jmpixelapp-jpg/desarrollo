@@ -1,3 +1,17 @@
+## 2026-12-05 — RUNTIME-30: reporte por capa de la validación con literatura real
+
+- Se corrigió la observabilidad de la prueba temporal con las 30 fuentes autorizadas: cada fragmento informa los estados de morfología/sintaxis, contexto, relaciones gramaticales/semánticas, reconciliación de ambigüedad y pragmática.
+- Si no se suministra un paquete lingüístico revisado, la capa aparece como `not-executed-no-reviewed-resource`; ya no se confunde procesamiento de texto con análisis lingüístico.
+- El runner actual sigue verificando lectura UTF-8, locale, estructura/segmentación disponible y reconstrucción exacta. **No ejecuta análisis lingüístico profundo sobre esas obras**, porque no se pasan paquetes aprobados a `processLanguageDocument`.
+- Se añaden contadores de notas culturales sin guardar sus textos y estados explícitos para validación humana aún no realizada.
+- Commits de código/pruebas: `7bb07298683681742256fb82e77dc121f9a6b0bb` y `7b45ee339c56c7f67958acfa2f5a75796375dda1`; reporte: [RUNTIME30_REAL_TEXT_LAYER_COVERAGE_2026-12-05.md](docs/RUNTIME30_REAL_TEXT_LAYER_COVERAGE_2026-12-05.md).
+- CI al corte: literatura real #47498706263 pendiente; política/sintéticas #47498706279 en ejecución; suite Área 1 #47498706265 pendiente; integración #47498706320 en ejecución. No declarar PASS hasta cierre.
+- Permiso vigente: solo texto de la allowlist CC0/dominio público para pruebas funcionales temporales; sin entrenamiento, perfiles, n-gramas, datasets derivados ni incorporación al producto. No se modificaron carpetas 2/3.
+- Aceptación gold sigue en **0/30 idiomas y 0/97 variantes**.
+- Siguiente: cerrar CI, preparar recursos propios revisados por variante para que las capas sí se ejecuten sobre texto real y crear casos gold con doble revisión independiente y adjudicación.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: corrección bibliográfica y CI de validación temporal
 
 - Commit en `main`: `e68338ab33909334c1b3ec9fb64d292614930c06`.

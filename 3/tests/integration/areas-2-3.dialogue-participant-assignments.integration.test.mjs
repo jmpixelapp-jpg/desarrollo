@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { discoverPronounAntecedentCandidates } from "../../2/dist/index.js";
+import { discoverPronounAntecedentCandidates } from "../../../2/dist/index.js";
 import { understandMultilingualProject } from "../../dist/multilingual-project-understanding.js";
 
 test("passes Area 2 pronoun antecedent findings into Area 3 project understanding without confirming reference",()=>{

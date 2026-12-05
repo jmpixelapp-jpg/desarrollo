@@ -3,7 +3,11 @@
 **Fecha de actualización:** 2026-12-05 (America/Sao_Paulo) — verificación técnica CI cerrada  
 **Rama:** \`main\`  
 **Ámbito:** \`1/\` — runtime lingüístico TypeScript  
-**Política de datos vigente:** recursos funcionales propios; las fuentes externas solo pueden consultarse como referencia de derechos/procedencia y no se descargan, importan, guardan ni usan para entrenamiento o para integrar corpus en el producto.
+**Política de datos vigente:** `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05`; solo adquisición temporal de la allowlist cerrada CC0/dominio público para pruebas funcionales y validación técnica de RUNTIME-30. Sin entrenamiento, modelos/perfiles/n-gramas, datasets derivados ni incorporación al producto.
+
+## Actualización 2026-12-05 — reporte real de cobertura por capa
+
+El ensayo con literatura autorizada informa ahora qué capas se ejecutan realmente. La lectura y reconstrucción exacta no implican análisis morfológico, sintáctico, semántico o pragmático si no se suministran recursos lingüísticos revisados. Véase [reporte por capa](RUNTIME30_REAL_TEXT_LAYER_COVERAGE_2026-12-05.md). La aceptación independiente se mantiene en 0/30 idiomas y 0/97 variantes.
 
 ## Estado de aceptación — no confundir ejecución con comprensión validada
 

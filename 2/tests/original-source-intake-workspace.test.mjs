@@ -856,3 +856,29 @@ test("prepara y audita los 194 slots por defecto con el catálogo local de Área
   assert.equal(report.gateEffect,"none");
   assert.equal(report.interpretation,"BLOCKED");
 });
+
+
+test("bloquea directorios padre simbólicos aunque resuelvan dentro del workspace",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const originalDirectory=join(f.workspace,"targets","en","literary-corpus");
+  const alternateDirectory=join(f.workspace,"internal-alternate-target");
+  await mkdir(alternateDirectory,{recursive:true});
+  const privateMarker="PRIVATE_INTERNAL_SYMLINK_PARENT_SENTINEL_91bd";
+  await writeFile(join(alternateDirectory,"documents.jsonl"),JSON.stringify({
+    sourceId:"internal-alternate-source",text:privateMarker
+  })+"\\n","utf8");
+  await writeFile(join(alternateDirectory,"resource.json"),JSON.stringify({resourceId:privateMarker}),"utf8");
+  await rm(originalDirectory,{recursive:true,force:true});
+  await symlink(alternateDirectory,originalDirectory,"dir");
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"blocked");
+  assert.equal(slot.diagnosticCode,"slot-validation-failed");
+  assert.equal(slot.recommendedAction,"manual-review-preserve-files");
+  assert.equal(report.gateEffect,"none");
+  assert.equal(JSON.stringify(report).includes(privateMarker),false);
+  assert.equal(JSON.stringify(report).includes(alternateDirectory),false);
+});

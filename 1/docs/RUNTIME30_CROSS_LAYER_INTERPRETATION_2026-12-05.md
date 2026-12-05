@@ -115,3 +115,15 @@ La validación independiente por hablantes continúa en **0/30 idiomas y 0/97 va
 
 La ruta `loadApprovedLanguageMorphologyFromPackage` → `processLanguageDocument` → `grammaticalRelationProfiles` conserva FEATS nominales y verbales en sus extremos. La prueba de las 30 locales verifica que `Number` llega al resultado público; el caso inglés verifica además `Case`, `Gender`, `Animacy`, `Definite`, `Aspect`, `Mood`, `Person`, `Tense`, `VerbForm` y `Voice`. Los fixtures no son gold y no sustituyen revisión humana. La CI de referencia terminó con **2.309/2.309 regresiones y 9/9 guardas PASS**; el workflow Área 1 completo y la matriz Node 26 3/3 también terminaron en success.
 
+
+## Actualización 2026-12-05 — evidencia morfológica separada de soporte semántico
+
+- El contrato del ledger de interpretación pasa a schema **1.3.0**, motor **0.7.0**. El runtime documental pasa a schema **1.13.0**, motor **0.6.40**.
+- Cada decisión de rol semántico expone `morphologyStatus` por separado: `confirmed`, `ambiguous`, `conflict`, `unmatched` o `not-supplied`. Los contadores de cobertura registran los cinco estados sin confundirlos con `supportedRoleCount`.
+- `supported` indica que el mapeo de rol está respaldado por un marco revisado y una dependencia sintáctica compatible. No significa por sí solo que la morfología esté confirmada; un rol puede estar apoyado por la sintaxis cuando el token morfológico no se suministró o quedó sin analizar.
+- El ledger coteja las lecturas FEATS, lemas, UPOS, feature bundles, IDs y recursos del argumento semántico con el token morfológico original en el mismo span. También recalcula el estado del rol a partir de UPOS esperado, número de mapeos compatibles y estado morfológico, y comprueba la bandera `supported`. Si la evidencia cambió o el estado no concuerda, produce conflicto.
+- Findings nuevos: `semantic-role-morphology-evidence-mismatch` y `semantic-role-decision-inconsistent`.
+- CI focalizada previa al versionado final [#47515366290](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47515366290): **343/343 pruebas PASS**, 0 fallos, compilación/type-check PASS y **9/9 controles de autorización/licencia PASS**. La ejecución de validación del nuevo número de versión está pendiente.
+- Estos cambios de código y sus fixtures sintéticos no adquirieron ni entrenaron corpus. La política de adquisición sigue limitada a `OWNER-CC0-PD-TRAINING-2026-12-05`.
+- La aceptación independiente sigue en **0/30 idiomas y 0/97 variantes**.
+

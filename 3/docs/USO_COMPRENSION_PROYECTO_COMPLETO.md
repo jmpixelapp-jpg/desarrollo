@@ -184,3 +184,8 @@ Contadores: `characterArcDossiers`, `characterArcAnnotations`, `characterArcDeci
 
 
 El adaptador también conserva por documento `status` (`complete` o `limit-reached`) y `processedInterventions`. Si algún productor informa `limit-reached`, el informe agregado se marca `partial`; no se interpreta un resultado truncado como ausencia de asignaciones. Esta condición tiene una prueba de regresión propia.
+
+
+## Importación de candidatos pronominales producidos por Área 2
+
+Además del envelope previo de asignaciones sin resolver, `understandMultilingualProject` acepta `pronounAntecedentDiscoveries`: pares `{ snapshot, discovery }` que contienen el resultado real de `discoverPronounAntecedentCandidates` de Área 2. El adaptador existente `adaptNarrativePronounAntecedents` valida extractor, versión, IDs, estado, candidatos y evidencias contra el snapshot. El proyecto exige que el snapshot importado coincida íntegramente en proyecto, documento, revisión, idioma, formato y texto; solo entonces incorpora las referencias al análisis de diálogo. Los informes se conservan por documento, incluso cuando tienen cero hallazgos. No se infiere un referente por proximidad ni se confirma correferencia.

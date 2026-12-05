@@ -34,3 +34,30 @@ test("does not attach a turn to an event in another revision or document",()=>{
  const other={...turn,evidence:{...turnEvidence,documentId:"chapter-2"}};
  assert.throws(()=>bridgeNarrativeEventsToDialogue({work,snapshots:[snapshot],dialogueEvents:[other]}),/snapshot|exacto/u);
 });
+
+test("indexes event spans by document revision across large multi-document dialogue histories", () => {
+ const documentCount=1200;
+ const snapshots=[];
+ const events=[];
+ const dialogueEvents=[];
+ for(let index=0;index<documentCount;index++){
+  const documentId="chapter-"+index;
+  const text="Marta: ¿Volverás? "+index;
+  const snapshot={projectId:"dialogue-event-project",documentId,revision:1,language:"es",sourceFormat:"txt",text};
+  snapshots.push(snapshot);
+  const excerpt="Marta: ¿Volverás?";
+  const start=text.indexOf(excerpt);
+  const evidence={projectId:snapshot.projectId,documentId,revision:1,start,end:start+excerpt.length,excerpt};
+  events.push({eventId:"event-"+index,evidence});
+  const utteranceExcerpt="¿Volverás?";
+  const utteranceStart=text.indexOf(utteranceExcerpt);
+  dialogueEvents.push({utteranceId:"utterance-"+index,speakerId:"marta",recipientId:"lucia",timelineId:"main",status:"supported",eventKind:"question",evidence:{projectId:snapshot.projectId,documentId,revision:1,start:utteranceStart,end:utteranceStart+utteranceExcerpt.length,excerpt:utteranceExcerpt}});
+ }
+ const largeWork={...work,events};
+ const report=bridgeNarrativeEventsToDialogue({work:largeWork,snapshots,dialogueEvents});
+ assert.equal(report.counts.utterances,documentCount);
+ assert.equal(report.counts.uniquelyLocated,documentCount);
+ assert.equal(report.counts.unmatched,0);
+ assert.equal(report.matches[0].eventCandidateIds[0],"event-0");
+ assert.equal(report.matches.at(-1).eventCandidateIds[0],"event-1199");
+});

@@ -1,53 +1,30 @@
-name: RUNTIME-30 — license-verified Tatoeba linguistic profile training
+name: RUNTIME-30 — licensed-source policy and regression verification (no corpus acquisition)
 
 on:
-  workflow_dispatch:
-    inputs:
-      max_per_language:
-        description: "Máximo de registros Tatoeba por idioma"
-        required: true
-        type: choice
-        options:
-          - "250"
-          - "500"
-          - "1000"
-          - "2000"
-          - "4000"
-        default: "1000"
-      cc0_only:
-        description: "Restringir la adquisición a CC0 1.0 (de forma predeterminada también se permite CC BY con atribución)"
-        required: true
-        type: boolean
-        default: false
   push:
     branches: [main]
     paths:
       - ".github/workflows/area-1-authorized-corpus-training.yml"
-      - "1/ENTRENAR_30_IDIOMAS.bat"
-      - "PROJECT_PERMISSIONS.md"
-      - "AGENTS.md"
-      - "1/scripts/acquire-tatoeba-corpus.mjs"
-      - "1/scripts/prepare-private-external-training-data.mjs"
-      - "1/scripts/prepare-and-train-external-corpus-profiles.mjs"
+      - "1/src/**"
       - "1/tests/**"
       - "1/package.json"
-      - "1/docs/**"
-      - "1/README.md"
-      - "1/INDICE_OPERATIVO.md"
-      - "1/INFORME_ESTADO_CORPUS_EXTERNO_2026-12-03.md"
+      - "1/package-lock.json"
+      - "1/tsconfig.json"
+      - "PROJECT_PERMISSIONS.md"
+      - "AGENTS.md"
 
 permissions:
   contents: read
 
 concurrency:
-  group: authorized-corpus-training-${{ github.ref }}
-  cancel-in-progress: false
+  group: runtime30-policy-verification-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  train-linguistic-profiles:
-    name: Acquire, audit and train private profiles from per-sentence licensed Tatoeba data for 30 languages
+  verify-runtime:
+    name: TypeScript, runtime regressions and no-corpus-acquisition policy
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -61,89 +38,15 @@ jobs:
       - name: Install Area 1 dependencies
         run: npm install --prefix 1 --no-audit --no-fund
 
-      - name: Type-check, compile, run all regressions and benchmarks
+      - name: Type-check, compile and run all Area 1 regressions
         run: npm test --prefix 1
 
-      - name: Acquire licensed Tatoeba corpus, audit provenance and train character n-gram profiles
-        env:
-          MAX_PER_LANGUAGE: ${{ github.event.inputs.max_per_language || '1000' }}
-          CC0_ONLY: ${{ github.event.inputs.cc0_only || 'false' }}
-          TRAIN_OUTPUT: ${{ runner.temp }}/motor-literario-authorized-corpus-training
+      - name: Verify no corpus acquisition is invoked by this workflow
+        shell: bash
         run: |
           set -euo pipefail
-          args=(--languages=all --max-per-language="$MAX_PER_LANGUAGE" --page-size=500 --delay-ms=120 --output-root="$TRAIN_OUTPUT")
-          if [[ "$CC0_ONLY" == "true" ]]; then
-            args+=(--cc0-only)
+          if grep -Eq 'acquire-tatoeba-corpus|prepare-and-train-external-corpus-profiles|prepare-private-external-training-data' .github/workflows/area-1-authorized-corpus-training.yml; then
+            echo "This verification workflow must not acquire, process or train on external corpus data." >&2
+            exit 1
           fi
-          node 1/scripts/prepare-and-train-external-corpus-profiles.mjs "${args[@]}" > "$RUNNER_TEMP/authorized-training-result.json"
-
-      - name: Publish aggregate results only; do not upload corpora or model files
-        if: always()
-        env:
-          RESULT_FILE: ${{ runner.temp }}/authorized-training-result.json
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFile, appendFile } from "node:fs/promises";
-          const summary = process.env.GITHUB_STEP_SUMMARY;
-          try {
-            const r = JSON.parse(await readFile(process.env.RESULT_FILE, "utf8"));
-            const lines = [
-              "## Autorización de corpus externo — entrenamiento lingüístico RUNTIME-30",
-              "",
-              "- Estado del pipeline: **" + r.status + "**",
-              "- Entrenamiento ejecutado: " + r.trainingExecuted,
-              "- Tipo de recurso: " + (r.modelKind ?? "no generado"),
-              "- Cobertura: " + (r.coverage?.languagesTrained ?? 0) + "/" + (r.coverage?.targetLanguages ?? 30) + " idiomas",
-              "- Cobertura completa 30/30: " + (r.coverage?.full30LanguageCoverage ?? false),
-              "- Preparación del manifiesto: " + (r.preparation?.status ?? "no completada"),
-              "- Auditoría de origen: " + (r.preparation?.audit?.status ?? "no completada"),
-              "- Manifiesto: " + (r.preparation?.manifest?.status ?? "no generado"),
-              "- Registros del manifiesto: " + (r.preparation?.manifest?.totalRecords ?? 0),
-              "- Lector verificado: " + (r.preparation?.reader?.status ?? "no completado"),
-              "- Registros leídos: " + (r.preparation?.reader?.recordsRead ?? 0),
-              "- Auditoría de calidad: " + (r.quality?.status ?? "no completada"),
-              "- Registros evaluados: " + (r.quality?.recordsAnalyzed ?? 0),
-              "- Hash del modelo privado: " + (r.training?.modelSha256 ?? "no generado"),
-              "- Corpus/modelos subidos como artefactos: no",
-              "",
-              "Este resumen no contiene transcripciones ni atribuciones individuales. Los datos y perfiles permanecen en RUNNER_TEMP y se eliminan al terminar el job."
-            ];
-            await appendFile(summary, lines.join("\n") + "\n", "utf8");
-            const safeLog = {
-              event: "authorized-external-corpus-training-result",
-              status: r.status,
-              trainingExecuted: r.trainingExecuted,
-              modelKind: r.modelKind ?? null,
-              coverage: r.coverage ?? null,
-              training: {
-                languagesTrained: r.training?.languagesTrained ?? null,
-                recordsUsedForTraining: r.training?.recordsUsedForTraining ?? null,
-                recordsByLanguage: r.training?.recordsByLanguage ?? {},
-                recordsBySource: r.training?.recordsBySource ?? {},
-                modelSha256: r.training?.modelSha256 ?? null,
-                neuralModelTrained: r.training?.neuralModelTrained ?? false
-              },
-              preparation: {
-                status: r.preparation?.status ?? null,
-                auditStatus: r.preparation?.audit?.status ?? null,
-                auditIssueCount: r.preparation?.audit?.issueCount ?? null,
-                manifestStatus: r.preparation?.manifest?.status ?? null,
-                manifestTotalRecords: r.preparation?.manifest?.totalRecords ?? null,
-                readerStatus: r.preparation?.reader?.status ?? null,
-                readerRecords: r.preparation?.reader?.recordsRead ?? null,
-                readerShaMatches: r.preparation?.reader?.sha256 === r.preparation?.manifest?.sha256
-              },
-              quality: {
-                status: r.quality?.status ?? null,
-                recordsAnalyzed: r.quality?.recordsAnalyzed ?? 0,
-                issueCount: r.quality?.issueCount ?? 0
-              },
-              rawSentencesPrinted: false,
-              rawSentencesStored: false,
-              corpusUploadedAsArtifact: false
-            };
-            process.stdout.write(JSON.stringify(safeLog) + "\n");
-          } catch {
-            await appendFile(summary, "\nNo se generó un resultado de entrenamiento válido. Revisar el log del paso de adquisición/auditoría; no se publicaron datos de corpus.\n", "utf8");
-          }
-          NODE
+          echo "Policy verified: tests only; no external corpus acquisition, processing or training."

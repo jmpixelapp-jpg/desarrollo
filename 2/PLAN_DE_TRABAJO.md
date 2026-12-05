@@ -1919,3 +1919,14 @@ La suite ejecutada después de DATA-42 reportó dos fallos en pruebas que reutil
 ### DATA-118 — estado técnico confirmado (3 de diciembre de 2026)
 
 La auditoría de recibos privados está implementada y CI pasó: Área 2 1.149/1.149; integración 2→3 16/16; transversal 23/23. Se validan subtotal por idioma/tag/licencia, atribución CC-BY/ODC, paths dentro de .private-training-corpus y mapping del catálogo (nb/nn → no). **Pendiente distinto:** ejecutar una importación real de un subconjunto JSONL con licencias por documento y aportar su recibo privado. No se descargó ni importó Common Corpus en esta entrega. DATA-30/gates/interpretación no cambian.
+
+
+## Integración de fuentes externas licenciadas — 2026-12-05
+
+- [x] Centralizar LitBank CC BY 4.0 y fijar procedencia/atribución en manifiesto.
+- [x] Auditar tamaño UTF-8 y Git blob SHA de los cinco archivos; CI #47452257085 SUCCESS.
+- [x] Ejecutar DATA-163: obras PD/CC0 privadas para ta/es/en/fr/pt/it, con limpieza del runner.
+- [x] Ejecutar DATA-176: edición sueca CC0 privada, con auditoría.
+- [ ] Añadir etiquetas gold/formatos comparables para narrativas completas en los idiomas disponibles.
+- [ ] Revisar jurídicamente los estados de derechos declarados por recurso; no presentar metadatos declarados como certificación independiente.
+- [ ] Expandir fuentes a los idiomas restantes sin reutilizar material sin permiso explícito.

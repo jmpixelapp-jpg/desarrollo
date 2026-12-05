@@ -47,8 +47,7 @@ test("prepara un manifiesto privado solo con Tatoeba cuando Common Voice no estÃ
       tatoebaDirectory: dirs.tatoebaDirectory,
       commonVoiceDirectory: dirs.commonVoiceDirectory,
       outputDirectory: dirs.outputDirectory,
-      createdAt: capturedAt,
-      write: false
+      createdAt: capturedAt
     }, {
       auditTatoeba: async () => createTatoebaAudit(),
       auditCommonVoice: async () => { commonVoiceCalls++; throw new Error("Common Voice must remain disabled."); }
@@ -61,7 +60,8 @@ test("prepara un manifiesto privado solo con Tatoeba cuando Common Voice no estÃ
     assert.equal(result.languageCoveragePercent, 3.33);
     assert.deepEqual(result.recordsBySource, { tatoeba: 2 });
     assert.equal(result.audits.find(x => x.source === "mozilla-common-voice").status, "not-enabled");
-    const manifest = result.manifest;
+    const raw = await readFile(result.manifestPath, "utf8");
+    const manifest = JSON.parse(raw);
     assert.equal(manifest.split, "train-only");
     assert.equal(manifest.files.length, 1);
     assert.equal(manifest.files[0].source, "tatoeba");
@@ -70,7 +70,7 @@ test("prepara un manifiesto privado solo con Tatoeba cuando Common Voice no estÃ
     assert.equal(manifest.dataPolicy.externalDataMergedIntoOwnCorpus, false);
     assert.equal(manifest.dataPolicy.validationOrTestRowsIncluded, false);
     assert.equal(manifest.integrationBoundary.includes("does not train a model"), true);
-    assert.equal(JSON.stringify(manifest).includes("Hola, mundo."), false);
+    assert.equal(raw.includes("Hola, mundo."), false);
   } finally {
     await rm(dirs.root, { recursive: true, force: true });
   }
@@ -92,7 +92,8 @@ test("no ejecuta ni incluye Common Voice regional ni paquetes sin identidad mien
     });
     assert.equal(commonVoiceCalls, 0);
     assert.equal(result.status, "ready-with-coverage-gaps");
-    assert.ok(result.files.every(file => file.source === "tatoeba"));
+    assert.equal(result.fileCount, 1);
+    assert.deepEqual(result.recordsBySource, { tatoeba: 2 });
   } finally {
     await rm(dirs.root, { recursive: true, force: true });
   }

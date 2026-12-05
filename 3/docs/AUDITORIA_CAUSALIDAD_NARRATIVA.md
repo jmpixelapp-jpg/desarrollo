@@ -37,3 +37,8 @@ Máximo 10.000 eventos, 20.000 vínculos y 2.000.000 unidades UTF-16. Valida sna
 No se deduce causalidad de la proximidad textual, la secuencia temporal o la coaparición. Las relaciones deben venir anotadas desde la fuente narrativa. Un evento independiente no es un defecto; una correlación no demuestra causalidad; una señal es una solicitud de revisión, no un veredicto de incoherencia. Cobertura parcial impide concluir que no existe causa identificada. No se infieren motivos, plausibilidad física ni mérito literario. No modifica el manuscrito y solo debe ejecutarse tras petición explícita del usuario.
 
 Carpeta 2 debe aportar eventos, timelineId, orden temporal, vínculos y evidencia de cada relación.
+
+
+## Unicidad de identificadores antes del filtrado de ambigüedad — 2026-12-05
+
+Los identificadores de eventos y vínculos se validan ahora en el conjunto completo de entrada, antes de excluir elementos marcados como ambiguos. Un duplicado no puede quedar oculto porque una de sus apariciones se haya excluido del grafo causal. Se añadieron regresiones para ambos casos. La exclusión de elementos ambiguos y el grafo de causalidad supported conservan su comportamiento.

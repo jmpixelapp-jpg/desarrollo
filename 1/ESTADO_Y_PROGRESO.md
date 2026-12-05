@@ -15,6 +15,14 @@ El bloque histórico que sigue fue escrito bajo la restricción anterior de uso 
 - Las **28/28 pruebas** del pipeline de adquisición/entrenamiento pasaron. La etapa de limpieza eliminó el perfil privado y el reporte temporal del runner; no se subió ni versionó el perfil ni el texto fuente.
 - Esto acredita entrenamiento estadístico y consumo técnico por el runtime, no comprensión lingüística, modelo neuronal, gold independiente ni aceptación humana. La aceptación lingüística permanece en **0/30 bases y 0/97 variantes**.
 
+## 2026-12-05 — CI integral RUNTIME-30 tras corregir fixtures y permisos
+
+- [Área 1 runtime y corpus #47503971191](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47503971191), commit `82085042`: **2.290/2.290 pruebas PASS**, **9/9 controles PASS**, type-check/build y benchmarks correctos.
+- Matriz Node.js 26: **Ubuntu, macOS y Windows PASS**.
+- [Guardias de referencia y regresiones #47503971190](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47503971190): `success`; los adaptadores legacy no allowlisted siguen bloqueados.
+- [Regresiones sintéticas y política de licencias #47504060161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504060161): `success`.
+- Esta validación es del SHA `82085042`; cambios posteriores en `main` requieren su propia CI. No convierte las pruebas técnicas en aceptación lingüística.
+
 ## 2026-12-05 — separación de entrenamiento y holdout por idioma
 
 - El pipeline usa el 75% inicial de cada muestra autorizada para entrenamiento y reserva el 25% final sin solapamiento.

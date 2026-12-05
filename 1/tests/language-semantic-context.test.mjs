@@ -58,7 +58,7 @@ function makePackage(baseLanguage, rows, reviewStatus = "approved") {
 
 const BANK_ROWS = [
   {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "en:bank:financial",
     variantTag: "en",
     surfaceForm: "bank",
@@ -70,7 +70,7 @@ const BANK_ROWS = [
     minimumEvidenceHits: 1
   },
   {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "en:bank:river-edge",
     variantTag: "en",
     surfaceForm: "bank",
@@ -148,7 +148,7 @@ test("surface forms and context cues match case-insensitively while retaining or
 
 test("full Unicode case folding maps expansions back to original grapheme offsets", async () => {
   const rows = [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "de:strasse:road",
     variantTag: "de",
     surfaceForm: "strasse",
@@ -182,7 +182,7 @@ test("full Unicode case folding maps expansions back to original grapheme offset
 
 test("context cues do not match inside longer words", async () => {
   const rows = [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "en:bank:financial",
     variantTag: "en",
     surfaceForm: "bank",
@@ -206,7 +206,7 @@ test("context cues do not match inside longer words", async () => {
 
 test("case folding cannot match only part of an expanded source grapheme", async () => {
   const partialSurfaceResource = makePackage("de", [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "de:s:surface",
     variantTag: "de",
     surfaceForm: "s",
@@ -230,7 +230,7 @@ test("case folding cannot match only part of an expanded source grapheme", async
   assert.equal(surfaceResult.coverage.occurrenceCount, 0);
 
   const partialCueResource = makePackage("de", [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "de:bank:financial",
     variantTag: "de",
     surfaceForm: "Bank",
@@ -257,7 +257,7 @@ test("case folding cannot match only part of an expanded source grapheme", async
 
 test("Turkic case folding matches dotted/dotless I without changing source spans", async () => {
   const resource = makePackage("tr", [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "tr:isik:light",
     variantTag: "tr",
     surfaceForm: "ışık",
@@ -364,7 +364,7 @@ test("unverified arrays cannot enter the semantic-context analyzer", () => {
 test("combination accepts only collections returned by the package loader", async () => {
   const { loaded } = await loadEnglishBankEntries();
   const secondResource = makePackage("es", [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "es:banco:financial",
     variantTag: "es",
     surfaceForm: "banco",
@@ -410,7 +410,7 @@ test("public document pipeline exposes contextual profiles with absolute source 
 
 test("the runtime rejects semantic entries whose locale is not declared by the document", async () => {
   const spanishRows = [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "es:banco:financial",
     variantTag: "es",
     surfaceForm: "banco",
@@ -445,7 +445,7 @@ test("technical package/runtime path is callable for each of the 30 catalogued b
   assert.equal(LANGUAGE_CATALOG.length, 30);
   for (const language of LANGUAGE_CATALOG) {
     const rows = [{
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: language.tag + ":sample-sense",
       variantTag: language.tag,
       surfaceForm: "x",
@@ -478,7 +478,7 @@ test("technical package/runtime path is callable for each of the 30 catalogued b
 test("longer semantic surface wins overlapping occurrences without duplicate spans", async () => {
   const rows = [
     {
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: "en:bank:short",
       variantTag: "en",
       surfaceForm: "bank",
@@ -490,7 +490,7 @@ test("longer semantic surface wins overlapping occurrences without duplicate spa
       minimumEvidenceHits: 1
     },
     {
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: "en:bank-account:long",
       variantTag: "en",
       surfaceForm: "bank account",
@@ -541,7 +541,7 @@ test("context package rejects an invalid cue-distance window", async () => {
 test("contextual sense resolution abstains when the configured score margin is not met", async () => {
   const rows = [
     {
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: "en:bank:financial-margin",
       variantTag: "en",
       surfaceForm: "bank",
@@ -554,7 +554,7 @@ test("contextual sense resolution abstains when the configured score margin is n
       minimumScoreMargin: 3
     },
     {
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: "en:bank:river-margin",
       variantTag: "en",
       surfaceForm: "bank",
@@ -587,7 +587,7 @@ test("contextual sense resolution abstains when the configured score margin is n
 test("contextual sense resolves when its evidence lead clears the configured score margin", async () => {
   const rows = [
     {
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: "en:bank:financial-margin-clear",
       variantTag: "en",
       surfaceForm: "bank",
@@ -600,7 +600,7 @@ test("contextual sense resolves when its evidence lead clears the configured sco
       minimumScoreMargin: 3
     },
     {
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: "en:bank:river-margin-clear",
       variantTag: "en",
       surfaceForm: "bank",

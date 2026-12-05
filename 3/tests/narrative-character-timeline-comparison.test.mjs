@@ -16,3 +16,7 @@ test("5. no mezcla tipos de faceta",()=>{const x=input();x.evolution.groups[0].d
 test("6. no mezcla grupos de identidad",()=>{const x=input();x.evolution.groups.push({...x.evolution.groups[0],continuityGroupId:"other"});const r=compareNarrativeCharacterTimelineLabels(x);assert.equal(r.counts.tracks,2);});
 test("7. rechaza evidencia de otro documento",()=>{const x=input();x.evolution.groups[0].documents[1].facets[0].evidence=ev("d1",1);assert.throws(()=>compareNarrativeCharacterTimelineLabels(x));});
 test("8. detecta etiquetas sin cambio",()=>{const x=input();const f=x.evolution.groups[0].documents[1].facets[0];f.classification="known";f.status="supported";const r=compareNarrativeCharacterTimelineLabels(x);assert.equal(r.counts.differingTransitions,0);});
+
+test("9. rechaza evidencia de otro proyecto aunque el tramo coincida",()=>{const x=input();x.evolution.groups[0].documents[1].facets[0].evidence.projectId="other-project";assert.throws(()=>compareNarrativeCharacterTimelineLabels(x),/evidencia coherente/u);});
+test("10. rechaza offsets negativos o vacíos antes de comparar checkpoints",()=>{const x=input();x.evolution.groups[0].documents[1].facets[0].evidence.start=-1;assert.throws(()=>compareNarrativeCharacterTimelineLabels(x),/evidencia coherente/u);});
+test("11. valida también facetas sin timeline explícito",()=>{const x=input();const f=x.evolution.groups[0].documents[0].facets[0];delete f.timelineId;f.itemIds=[];assert.throws(()=>compareNarrativeCharacterTimelineLabels(x),/contrato de anotación/u);});

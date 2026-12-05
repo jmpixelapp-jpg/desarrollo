@@ -12,9 +12,11 @@ La API acepta opcionalmente `approvedLexiconEntries` para cualquiera de los 30 i
 
 ## Capa sintáctica opcional — motor 0.1.0
 
-La API `processLanguageDocument(input)` puede ejecutar `approvedSyntaxEntries` procedentes de `loadApprovedLanguageSyntaxFromPackage`. El cargador verifica manifiesto propio, revisión independiente y bytes reales por longitud/SHA-256. El motor compara cada oración segmentada con plantillas exactas y devuelve tokens, offsets absolutos, lema, UPOS y dependencias (head/dependent/relation). Árboles múltiples se conservan como ambiguos; oraciones no cubiertas quedan `unmatched`.
+La API `processLanguageDocument(input)` puede ejecutar `approvedSyntaxEntries` procedentes de `loadApprovedLanguageSyntaxFromPackage`. El cargador verifica manifiesto propio, revisión independiente y bytes reales por longitud/SHA-256. El motor compara cada oración segmentada con plantillas exactas de tres tipos: árboles de dependencias (tokens, lema, UPOS y arcos), spans de constituyentes con roles gramaticales, y relaciones entre cláusulas con conectores. Los offsets relativos se convierten a UTF-16 absolutos. Los spans se normalizan por posición de fuente; los intervalos realmente solapados se rechazan en el contrato actual.
 
-Esta implementación es una consulta exacta de plantillas y no un parser sintáctico general. No infiere árboles para oraciones nuevas ni determina roles semánticos. Las muestras sintéticas comprueban el contrato para los 30 tags base, no corrección gramatical ni aceptación gold. Ver [LANGUAGE_SYNTAX_RUNTIME.md](LANGUAGE_SYNTAX_RUNTIME.md).
+Se conservan análisis alternativos como ambiguos y las oraciones no cubiertas quedan `unmatched`. Esta implementación es consulta exacta de plantillas, no parsing general: no infiere estructuras de oraciones nuevas ni determina roles semánticos por contexto.
+
+Se añadió `scripts/prepare-runtime-syntax-candidates.mjs` para convertir las 60 muestras sintácticas base y 67 regionales a un JSONL de candidatos con hashes de fuente y de fila. El comando `npm run prepare:runtime-syntax-candidates --prefix 1` genera el archivo bajo `data/own-language-packs/drafts/`. Las entradas siguen pendientes de revisión nativa y de derechos; no crean ni activan un paquete. Las pruebas sintéticas verifican contratos y cobertura 30/30 + 67 variantes, no corrección gramatical ni aceptación gold. Ver [LANGUAGE_SYNTAX_RUNTIME.md](LANGUAGE_SYNTAX_RUNTIME.md).
 
 ## Capa morfológica opcional — motor 0.1.0
 

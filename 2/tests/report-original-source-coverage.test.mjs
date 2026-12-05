@@ -98,6 +98,52 @@ test("DATA-51 distingue recepción, revisión pendiente y espacios aún vacíos 
   assert.equal(englishBase.families[1].nextAction.includes("documentos originales"), true);
 });
 
+test("DATA-189 propaga diagnósticos estables a JSON, Markdown y TSV sin exponer contenido fuente", async t => {
+  const directory = await mkdtemp(join(tmpdir(), "area2-data189-diagnostics-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const workspace = join(directory, "private-intake");
+  await prepareOriginalSourceIntake({ workspace });
+  const audit = await auditOriginalSourceIntake({
+    projectId: "qa-data189-diagnostics",
+    workspace
+  });
+
+  const blockedMessage = "resource.json declara un recurso, pero documents.jsonl está vacío.";
+  const slots = audit.slots.map(slot => ({
+    ...slot,
+    missingRequirements: [...slot.missingRequirements]
+  }));
+  const blocked = slots.find(slot =>
+    slot.languageTag === "es" && slot.family === "literary-corpus"
+  );
+  blocked.status = "blocked";
+  blocked.diagnosticCode = "receipt-resource-with-empty-payload";
+  blocked.recommendedAction = "manual-review-preserve-files";
+  blocked.error = blockedMessage;
+  blocked.missingRequirements = [blockedMessage];
+
+  const report = buildOriginalSourceCoverageReport({ ...audit, slots });
+  const projected = report.slots.find(slot =>
+    slot.languageTag === "es" && slot.family === "literary-corpus"
+  );
+
+  assert.equal(projected.diagnosticCode, "receipt-resource-with-empty-payload");
+  assert.equal(projected.recommendedAction, "manual-review-preserve-files");
+  assert.match(projected.nextAction, /Preservar todos los archivos/u);
+  assert.match(projected.nextAction, /no reintentar, truncar ni sobrescribir/u);
+
+  const markdown = renderOriginalSourceCoverageMarkdown(report);
+  const tsv = renderOriginalSourceCoverageTsv(report);
+  assert.match(markdown, /Diagnóstico \| Acción recomendada/u);
+  assert.match(markdown, /receipt-resource-with-empty-payload \| manual-review-preserve-files/u);
+  assert.match(tsv, /^baseLanguage\tlanguageTag\tfamily\tstatus\tdiagnosticCode\trecommendedAction/m);
+  assert.match(tsv, /receipt-resource-with-empty-payload\tmanual-review-preserve-files/u);
+  assert.equal(JSON.stringify(report).includes(blockedMessage), true);
+  assert.equal(JSON.stringify(report).includes("private-intake"), false);
+  assert.equal(JSON.stringify(report).includes("documentsPath"), false);
+  assert.equal(JSON.stringify(report).includes("resourceSha256"), false);
+});
+
 test("el reporte rechaza cobertura incompleta y slots duplicados", async t => {
   const directory = await mkdtemp(join(tmpdir(), "area2-data51-invalid-"));
   t.after(() => rm(directory, { recursive: true, force: true }));

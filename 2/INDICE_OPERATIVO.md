@@ -2,7 +2,7 @@
 
 - Centralizado `DEFAULT_SOURCE_INTAKE_WORKSPACE` en `scripts/source-intake-workspace-path.mjs`.
 - Preparador, auditor, importador JSONL y reporte de cobertura importan ahora la misma constante.
-- Regresión que cubre los cuatro defaults y el override explícito del importador; suite de Área 2/CI pendiente para el HEAD nuevo.
+- Regresión que cubre los cuatro defaults y el override explícito del importador. CI sobre el commit de código `b849340`: Área 2 1.295/1.295, Área 3 2.718/2.718 e integración 2→3 16/16, todas aprobadas.
 - Ficha: [DATA-186](docs/DATA_186_SHARED_SOURCE_INTAKE_WORKSPACE_PATH.md).
 
 ## DATA-185 — alinear reporte de cobertura con intake privado v2 (4 de diciembre de 2026)

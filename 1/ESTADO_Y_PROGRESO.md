@@ -2871,3 +2871,10 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 
 - Revisión adicional del muestreo: además del ajuste de 3.999→4.000 puntos, se corrigió la distribución de huecos para que las ocho ventanas sean disjuntas y no dupliquen caracteres cuando la fuente supera por poco el presupuesto. Se añadió una prueba de unicidad de los 3.993 puntos de contenido y cobertura de los extremos del texto.
 - Commits adicionales: muestreo sin solapamiento `232ba14a`; regresión `cc647ac9`. Requiere nueva ejecución integral.
+
+
+## 2026-12-05 — revalidación del entrenamiento tras corrección de compilación
+
+- Las ejecuciones RUNTIME-30 de los commits anteriores `cef12ab8` fallaron antes de adquirir fuentes: el type-check de `language-document-runtime.ts` refería por error a `parsed.document.text`, propiedad inexistente en `ParsedRuntimeInput`.
+- La rama actual usa el documento canónico ya construido (`document.text`) en los dos análisis de contexto de bloque; se verificó en el archivo de `main`.
+- Se solicita una nueva ejecución de build, guardias de política y entrenamiento sobre la rama corregida. No se considera que las fuentes hayan sido adquiridas ni que el perfil haya sido creado hasta que el workflow termine con éxito.

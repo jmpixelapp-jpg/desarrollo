@@ -34,7 +34,7 @@ const CUES: Readonly<Record<NarrativeTemporalRelation, readonly string[]>> = Obj
     "after","afterwards","afterward","later","después","luego de","más tarde","más adelante",
     "après","plus tard","nach","danach","später","после","позже","後で","その後","以后","之后",
     "بعد","لاحقا","بعدا","بعد ذلك","بعداً","بعد ذلك",
-    "depois","più tardi","danach","daarna","позже","その後","그 후","बाद में","পরে","اس کے بعد",
+    "depois","muitos anos antes","muitos anos atrás","há muitos anos","há décadas","più tardi","danach","daarna","позже","その後","그 후","बाद में","পরে","اس کے بعد",
     "sonrasında","później","efteråt","پس از آن","setelah itu","sau đó","αργότερα","לאחר מכן",
     "після цього","după aceea","poté","หลังจากนั้น","bagefter","etterpå","அதன் பிறகு","dopo","후에","इसके बाद","এরপর","بعد میں","daha sonra","після цього","αργότερα","אחר כך","пізніше","mai târziu","později","senere","senare","μετά","mai târziu","mais tarde","más tarde","later","senere"
   ]),

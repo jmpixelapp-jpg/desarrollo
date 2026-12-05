@@ -1,3 +1,17 @@
+## DATA-193 — verificación de huella Ed25519 y comparación fuera de banda (5 de diciembre de 2026)
+
+Se incorporó una utilidad local para inspeccionar una clave pública Ed25519 y calcular SHA-256 sobre su DER/SPKI canónico. El comando admite `--expected-fingerprint` para comparar contra una huella que el responsable haya recibido por un canal independiente. Acepta Base64 SHA-256 canónico con prefijo `SHA256:` o hexadecimal minúsculo; termina con código 2 en caso de discrepancia y código 1 para formato inválido.
+
+El proceso es deliberadamente no privilegiado: no autentica al titular, no confía ni inscribe claves, no cambia `authority/creator-trust-store.json`, no realiza llamadas de red y no imprime PEM ni rutas. Además se endureció el validador del trust store para exigir un único PEM SPKI `PUBLIC KEY` y rechazar material privado PKCS#8.
+
+La suite dedicada contiene 11 pruebas; cubre cálculo y comparación Base64/hex, mismatch, formatos no canónicos, clave privada, RSA, enlaces simbólicos, tamaño, PEM múltiple y ayuda. La regresión del trust store cubre el intento de introducir una clave privada en `publicKeyPem`.
+
+**CI ya validada en el corte anterior:** Área 2 1.311/1.311, Área 3 2.734/2.734 e integración 2→3 16/16. La comparación fuera de banda y las pruebas añadidas después requieren su propia reejecución CI.
+
+**Límite de adquisición:** la utilidad no recibe escritos ni altera la cobertura; se mantiene la diferencia entre originales humanos, material sintético de pruebas y textos asistidos por IA. Ningún gate DATA-30 se modifica con esta herramienta.
+
+---
+
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## DATA-180 — atestación Ed25519 ligada al escrito exacto (4 de diciembre de 2026)

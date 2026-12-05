@@ -43,7 +43,7 @@ La plantilla comienza vacía:
 }
 ```
 
-El registro admite entradas de clave pública con `keyId`, `role=creator`, `algorithm=Ed25519`, `creatorReference`, `status=active`, `validFrom`, `validUntil` y `publicKeyPem`. Rechaza identificadores duplicados, claves no Ed25519, ventanas de vigencia incorrectas y rutas inseguras.
+El registro admite entradas de clave pública con `keyId`, `role=creator`, `algorithm=Ed25519`, `creatorReference`, `status=active`, `validFrom`, `validUntil` y `publicKeyPem`. Rechaza identificadores duplicados, claves no Ed25519, ventanas de vigencia incorrectas y rutas inseguras. El campo `publicKeyPem` exige un único bloque PEM `PUBLIC KEY` SPKI; rechaza claves privadas PKCS#8 incluso cuando Node podría derivar de ellas una clave pública.
 
 El registro no incluye claves privadas. El responsable del proyecto debe incorporar las claves públicas solo tras comprobar por un canal independiente que la clave corresponde al creador interno indicado. No se confía automáticamente en una clave presentada por el mismo recurso que se intenta admitir.
 
@@ -58,7 +58,7 @@ openssl pkey -in creator-ed25519-private.pem -pubout -out creator-ed25519-public
 
 La clave privada se conserva bajo control exclusivo del autor y nunca se envía al proyecto. El autor comparte únicamente la clave pública. El responsable comprueba la asociación con el creador mediante un canal independiente y añade al arreglo `keys` una entrada con `keyId`, `role=creator`, `algorithm=Ed25519`, `creatorReference`, `status=active`, `validFrom`, `validUntil` y `publicKeyPem`. La clave debe estar vigente en la fecha declarada y en el momento de auditoría; los IDs deben ser únicos.
 
-El trust store inicial vacío es deliberado: **hasta que el responsable inscriba una clave pública verificada, la recepción privada rechazará todas las declaraciones**, incluso si tienen una firma matemáticamente correcta. El alta no se hace automáticamente ni a partir de una clave enviada con el mismo manuscrito. El trust store debe tratarse como información de autoridad protegida localmente, con cambios limitados al responsable del proyecto.
+La comparación local opcional `npm --prefix 2 run inspect:creator-public-key -- --public-key ./creator-ed25519-public.pem --expected-fingerprint 'HUELLA_RECIBIDA_FUERA_DE_BANDA'` calcula la huella SPKI y la compara, sin inscribir ni confiar automáticamente la clave. Admite Base64 `SHA256:` canónico o hexadecimal minúsculo; una discrepancia devuelve código 2.\n\nEl trust store inicial vacío es deliberado: **hasta que el responsable inscriba una clave pública verificada, la recepción privada rechazará todas las declaraciones**, incluso si tienen una firma matemáticamente correcta. El alta no se hace automáticamente ni a partir de una clave enviada con el mismo manuscrito. El trust store debe tratarse como información de autoridad protegida localmente, con cambios limitados al responsable del proyecto.
 
 ## Firma local por el autor
 
@@ -90,7 +90,7 @@ El estado emitido por la utilidad es `signature-created-not-verified`: la verifi
 
 `2/tests/human-authorship-attestation.test.mjs` usa pares Ed25519 efímeros generados en memoria para probar firmas válidas, contenido alterado, clave no inscrita, creador distinto, claves expiradas, Base64 truncado, algoritmo incorrecto, duplicación de IDs y rechazo de claves RSA.
 
-También prueba la herramienta local de firma: la clave privada se usa solo localmente, la salida nueva verifica con la clave pública de prueba, no contiene el PEM privado y no sobrescribe un archivo existente.
+También prueba la herramienta local de firma y que `validateCreatorTrustStore` rechaza PEM privados en `publicKeyPem`.\n\nTambién prueba la herramienta local de firma: la clave privada se usa solo localmente, la salida nueva verifica con la clave pública de prueba, no contiene el PEM privado y no sobrescribe un archivo existente.
 
 `2/tests/original-source-intake-workspace.test.mjs` prueba la verificación dentro del auditor y los bloqueos de firma alterada/no confiada. Incluye una prueba end-to-end que modifica los bytes del JSONL después de firmar: la auditoría detecta el SHA-256 distinto y bloquea el slot.
 

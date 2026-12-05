@@ -144,6 +144,12 @@ test("rechaza un trust store con claves duplicadas o claves públicas que no son
     }),RESOURCE_BINDING),
     /solo acepta claves públicas Ed25519/u
   );
+  assert.throws(
+    ()=>verifyHumanAuthorshipDeclaration(signedDeclaration(),creatorReference,trustStore({
+      publicKeyPem:privateKeyPem
+    }),RESOURCE_BINDING),
+    /único bloque PEM PUBLIC KEY SPKI; no admite claves privadas/u
+  );
 });
 
 test("carga el trust store solo desde archivo privado regular del workspace",async t=>{

@@ -6,14 +6,14 @@
 
 - Dataset: https://huggingface.co/datasets/PleIAs/common_corpus
 - Revisión fijada: `307910e4c5d040d6f318e6edf2a2b97849155771`.
-- Dataset card: declara 2,27 billones de tokens en el dataset completo y 967.018.390.906 tokens para OpenCulture; identifica seis colecciones distintas. Solo OpenCulture interesa para la primera vía literaria/cultural. Esos datos descriptivos no reemplazan la revisión por documento.
+- Dataset card: declara 2,27 billones de tokens en el dataset completo y 967.018.390.906 tokens para OpenCulture; identifica seis colecciones distintas. Solo `Open Culture` interesa para la primera vía literaria/cultural. La muestra real confirma el valor exacto con espacio; `OpenCulture` sin espacio no es un alias aceptado. Esos datos descriptivos no reemplazan la revisión por documento.
 - La fuente declara campos de licencia, URL/identificador original, título, creador, idioma y texto por registro. Eso permite construir un filtro por fila, no aceptar automáticamente todo el dataset.
 
 ## 2. Ruta de filas del Dataset Viewer: bloqueada
 
 La primera prueba conectada de adquisición consultó la API oficial `/rows` y recibió HTTP 422: un row group exigía leer 808.219.040 bytes, por encima del límite de 300.000.000 bytes del servicio. Reducir el tamaño de página no evita que el visor tenga que escanear ese row group. Por seguridad, el workflow ya no intenta adquirir texto por `/rows`.
 
-El filtro local de filas permanece como código experimental y pruebas unitarias: open_type Open Culture y subcolección conservada; Public Domain/CC0 por defecto; CC-BY-4.0 y ODC-By-1.0 únicamente con permiso de atribución explícito; NC/ND/SA/no reconocidas excluidas; identificador único; URL HTTPS; idioma/tag del catálogo; tamaño limitado; descarte preliminar de posibles emails/teléfonos; atribución conservada cuando aplica. Las pruebas unitarias usan fixtures y **no** son prueba de adquisición.
+El filtro local de filas permanece como código experimental y pruebas unitarias: open_type=`Open Culture` (valor exacto con espacio) y subcolección conservada; Public Domain/CC0 por defecto; CC-BY-4.0 y ODC-By-1.0 únicamente con permiso de atribución explícito; NC/ND/SA/no reconocidas excluidas; identificador único; URL HTTPS; idioma/tag del catálogo; tamaño limitado; descarte preliminar de posibles emails/teléfonos; atribución conservada cuando aplica. Las pruebas unitarias usan fixtures y **no** son prueba de adquisición.
 
 ## 3. Inspección de layout Parquet
 
@@ -41,7 +41,15 @@ npm --prefix 2 run inspect:pleias-shard-footer
 
 La inspección del pie tampoco es adquisición de textos ni validación de derechos por documento. Para iniciar un lector de filas se deberá verificar el SHA-256 completo del shard descargado o de la representación de bytes usada, demostrar el uso de memoria acotado y filtrar cada registro por colección/licencia antes de persistirlo.
 
-## 4. Estado de adquisición y privacidad
+## 4. Muestra real de metadatos sin columna de texto
+
+La ejecución CI [47458650614](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47458650614) leyó 500 filas iniciales del shard mediante `hyparquet`, solicitando exclusivamente `collection`, `open_type`, `license` y `language`. No pidió la columna `text`. La lectura transfirió 1.199.678 bytes en cuatro solicitudes HTTP Range 206; no descargó el shard completo ni documentos.
+
+La muestra observada tenía seis valores de `open_type`: Open Culture 109, Open Government 92, Open Science 23, Open Source 133, Open Web 111 y Semantic data 32. Los 109 Open Culture pertenecían a subcolecciones distintas. Este resultado prueba que el muestreador lee columnas de clasificación reales; aún no demuestra que sus licencias concretas sean válidas para extracción, pues el siguiente filtro debe cruzar `open_type`, `license`, `collection`, `language` y atribución por la misma fila.
+
+El primer filtro usaba erróneamente `OpenCulture`; se corrigió a la grafía exacta observada `Open Culture`. El siguiente muestreo confirmatorio medirá licencias PD/CC0 dentro de Open Culture y descartará filas no válidas.
+
+## 5. Estado de adquisición y privacidad
 
 - No se ha descargado ningún shard Parquet ni documento PleIAs mediante esta ruta.
 - No existe todavía `prepared-training.jsonl` real para PleIAs.
@@ -49,7 +57,7 @@ La inspección del pie tampoco es adquisición de textos ni validación de derec
 - No cambia la cobertura DATA-30 propia, ni G-DATA-30/G-EXTRACT-30, ni COMPRENSIÓN-30.
 - Los materiales futuros seguirán fuera del inventario de escritos propios, del intake de originales humanos, de gold y del runtime del producto.
 
-## 5. Comandos
+## 6. Comandos
 
 ```bash
 npm --prefix 2 run verify:pleias-common-corpus
@@ -58,7 +66,7 @@ npm --prefix 2 run inspect:pleias-layout
 
 El comando `acquire:pleias-common-corpus` permanece experimental y no debe ejecutarse para este snapshot hasta resolver el bloqueo del visor y disponer de un lector de shards verificable.
 
-## 6. Criterios para el siguiente avance
+## 7. Criterios para el siguiente avance
 
 1. Obtener el inventario completo y verificado por paginación, con tamaños/ETags o LFS hashes y resumen por directorio.
 2. Comprobar si existen particiones de OpenCulture separables antes de descargar un shard mixto; un nombre `subset_*` por sí solo no prueba colección ni licencia.

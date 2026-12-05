@@ -175,6 +175,7 @@ export interface NarrativeEventInterpretationSynthesisReport {
     ambiguousPrecedingDialogueContextTurns: number;
     precedingKnowledgeContextEntries: number;
     ambiguousPrecedingKnowledgeContextEntries: number;
+    explicitDialogueKnowledgeTransferLinks: number;
     eventsWithKnowledgeObservations: number;
     eventsWithAmbiguousKnowledgeObservations: number;
     eventsWithTiedKnowledgeObservations: number;
@@ -445,6 +446,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
     if(knowledgeObservations.some(entry=>entry.sourceStatus==="ambiguous")) signals.push("character-knowledge-observation-ambiguous");
     if(knowledgeObservations.some(entry=>entry.sequenceStatus==="order-tie")) signals.push("character-knowledge-observation-order-tie");
     if(characterArcEntries.some(entry=>entry.precedingKnowledgeContext.some(observation=>observation.contextStatus==="review-required"))) signals.push("character-decision-prior-knowledge-review-required");
+    if(characterArcEntries.some(entry=>entry.dialogueKnowledgeTransferContext.some(link=>link.contextStatus==="review-required"))) signals.push("dialogue-knowledge-transfer-review-required");
     if(characterArcEntries.some(entry=>entry.precedingDialogueContext.some(turn=>turn.contextStatus==="review-required"))) signals.push("character-decision-prior-dialogue-review-required");
     if(characterDecisionConsequenceLinks.some(link=>link.causalStatus==="annotated-ambiguous"||link.causalStatus==="annotated-candidate")) signals.push("character-decision-consequence-causality-review-required");
     if(dialogue.some(match=>match.matchStatus==="ambiguous-containing-events")) signals.push("dialogue-event-location-ambiguous");

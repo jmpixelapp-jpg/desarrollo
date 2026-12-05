@@ -117,7 +117,7 @@ test("the public document runtime executes all five reviewed analysis layers for
       dependencies: DEPENDENCIES
     }];
     const semanticContextRows = [{
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: tag + ":x:contextual-sense",
       variantTag: tag,
       surfaceForm: "x",
@@ -142,7 +142,7 @@ test("the public document runtime executes all five reviewed analysis layers for
       }]
     }];
     const pragmaticsRows = [{
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: tag + ":x:synthetic-pragmatic-pattern",
       variantTag: tag,
       expression: "x",

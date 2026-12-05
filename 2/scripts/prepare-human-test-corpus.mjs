@@ -422,6 +422,21 @@ function validateResource(resource, index, targetCatalog) {
   if (!["complete", "known-incomplete-transcription"].includes(expectedCompleteness)) {
     fail(label + ".expectedCompleteness no es un estado conocido.");
   }
+  let variantReviewStatus = "not-applicable";
+  if (item.languageTag !== item.baseLanguage) {
+    const variantReview = requireRecord(item.variantReview, label + ".variantReview");
+    if (variantReview.status !== "pending" && variantReview.status !== "approved") {
+      fail(label + ".variantReview.status debe ser pending o approved.");
+    }
+    if (item.sourceLocale !== item.languageTag ||
+        typeof variantReview.reason !== "string" || !variantReview.reason.trim() ||
+        typeof variantReview.evidenceReference !== "string" || !variantReview.evidenceReference.startsWith("https://")) {
+      fail(label + " requiere locale fuente exacto y evidencia explícita de la revisión regional.");
+    }
+    variantReviewStatus = variantReview.status;
+  } else if (item.variantReview !== undefined && item.variantReview !== null) {
+    fail(label + " no puede declarar variantReview si el tag es el código base.");
+  }
   validateUsage(item.usage, label + ".usage");
   const retrieval = requireRecord(item.retrieval, label + ".retrieval");
   if (!Number.isSafeInteger(retrieval.byteLength) || retrieval.byteLength < 1 ||
@@ -544,6 +559,9 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_WORK
         language: resource.baseLanguage,
         languageTag: resource.languageTag,
         originalLanguageTag: resource.originalLanguageTag,
+        sourceLocale: resource.sourceLocale,
+        variantReviewStatus: resource.variantReviewStatus,
+        variantReviewEvidenceReference: resource.variantReviewEvidenceReference,
         family: resource.family,
         sourcePageUrl: resource.sourcePageUrl,
         sourceWorkUrl: resource.sourceWorkUrl,

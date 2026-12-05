@@ -3711,3 +3711,10 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El auditor #47454435655 success verificó el aviso MIT, los bytes/hashes y la estructura del CSV. 18 conceptos aparecen literalmente; uno usa forma canónica que no coincide literalmente, se conserva y se marca como límite de alineación.
 - Se añadió integración con Área 3 para cargar historia completa por concatenación de 9 secciones y 19 QA con conocimiento externo.
 - No se entrenó ni se evaluaron predicciones. La muestra es benchmark candidato, no gold interno adjudicado.
+
+### 2026-12-05 — DATA-30: corregir regresión de política de dependencias de desarrollo
+
+- Diagnóstico de CI #47457882853: la suite de Área 2 fallaba en tests/own-development-policy.test.mjs porque esperaba únicamente typescript en devDependencies, mientras package.json declara hyparquet 1.34.1 para la inspección acotada de metadatos Parquet (DATA-183).
+- No se añadió dependencia de runtime: dependencies, optionalDependencies y peerDependencies deben seguir vacías. Se ajustó la prueba para permitir únicamente hyparquet 1.34.1 y TypeScript como herramientas de desarrollo fijadas.
+- Cambio de prueba: commit bea5529662f323c21b10bacbed259d9e4e5ffe65. Validación CI posterior pendiente.
+- El fallo anterior no afectaba los builds independientes de Áreas 2/3; la suite Área 2 había fallado por esta aserción desactualizada. No se modificó ni relajó el control de imports externos del código de producto.

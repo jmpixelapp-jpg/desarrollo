@@ -2567,3 +2567,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Corrección de precedencia lógica en el filtro de antecedentes de contradicción: las condiciones de dominio, `itemId` e identidad se aplican tanto a la rama interdocumental como a la rama local. Commits: `b0b6589`, `5e2be5f` y `2eff00a`.
 
 - La proyección `precedingKnowledgeContext` conserva ahora también `continuityStatus`, para que el dossier permita auditar por qué un antecedente interdocumental fue admitido. La regresión comprueba el estado `reviewed-continuity`. Commits `2db5e73` (proyección) y `cd05e3f` (prueba).
+
+
+### 2026-12-05 — COMPRENSIÓN-30: precedencia real de turnos de diálogo
+
+- Corregí la recuperación de diálogo previo a una decisión: ya no basta con que el turno comience antes; su span completo debe terminar en o antes del inicio de la evidencia de la decisión (utteranceEvidence.end <= decision.evidence.start).
+- Esto evita presentar como antecedente un turno que sigue desarrollándose durante la decisión.
+- Regresión sintética ampliada con un turno ambiguo que sí termina antes (permanece review-required) y un turno que se solapa con la decisión (queda excluido del contexto previo). Se conservan las exclusiones por timeline y participante.
+- Commits: ee8227f (filtro), 6ed1914 y f5fc5db (regresión y ajuste de span).
+- No se ejecutaron pruebas, build ni TypeScript en este entorno. CI del HEAD actualizado debe confirmarse antes de declarar validación aprobada.
+- Próximo paso: revisar los límites temporales de las demás proyecciones narrativas para asegurar que ninguna use inicio de span como sustituto de precedencia completa.

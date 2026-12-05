@@ -288,3 +288,9 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - La regresión del marcador indonesio ahora verifica el ID de entrada y offsets UTF-16 exactos `[0,2)` para `Ya`, descartando la coincidencia interna de `saya`. Test: commit `d5146d7cc90e13a601b1cf41754b727820c18778`.
 - En la CI transversal anterior, las suites unitarias de las áreas 1/2/3 pasaron; la integración real falló por este caso. Los cambios correctivos posteriores aún esperan CI. Bitácora: `BITACORA_DE_DESARROLLO.md`.
+
+
+### COMPRENSIÓN-30 — indexación de afirmaciones indirectas de referencia
+
+- Los claims de cadenas de referencia se indexan una vez por documento/revisión a partir del extremo coincidente. Cada dossier evita recorrer claims de otros documentos y mantiene validación exacta de evidencia.
+- Regresión sintética: 300 acontecimientos/300 claims, una asignación local por dossier, sin promoción de `not-confirmed`. Commits `bdfd079310c89b3d4d81c975e95144abb38e19bd` y `fe9c000f993eabb05e6a56a6d4796ad46202137b`. CI pendiente.

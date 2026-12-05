@@ -571,3 +571,35 @@ test("pragmatics rejects context windows that do not contain the exact target se
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "pragmatics-context-window-does-not-contain-target");
 });
+
+test("document runtime uses cues from the same paragraph for sentence-level idiom recognition", async () => {
+  const { loaded } = await loadEntries();
+  const text = "The secret was difficult to keep. Mara finally decided to spill the beans.";
+  const result = processLanguageDocument({
+    projectId: "pragmatics-paragraph-context",
+    documentId: "english-idiom-paragraph",
+    revision: 1,
+    fileName: "chapter.txt",
+    bytes: new TextEncoder().encode(text),
+    languageTag: "en",
+    approvedPragmaticsEntries: loaded.entries
+  });
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  assert.equal(result.pragmaticsProfiles.length, 2);
+  const targetProfile = result.pragmaticsProfiles.find(item =>
+    item.analysis.occurrences.some(occurrence => occurrence.expression === "spill the beans")
+  );
+  assert.ok(targetProfile);
+  const analysis = targetProfile.analysis;
+  assert.equal(analysis.contextWindow.scope, "provided-context-window");
+  assert.equal(analysis.contextWindow.startUtf16, 0);
+  assert.equal(analysis.contextWindow.endUtf16, text.length);
+  assert.equal(analysis.status, "complete");
+  const idiom = analysis.occurrences.find(item => item.expression === "spill the beans");
+  assert.ok(idiom);
+  assert.equal(idiom.decision, "recognized");
+  assert.ok(idiom.candidates[0].positiveEvidence.some(item =>
+    item.cue === "secret" && item.startUtf16 < idiom.startUtf16
+  ));
+  assert.equal(text.slice(idiom.startUtf16, idiom.endUtf16), "spill the beans");
+});

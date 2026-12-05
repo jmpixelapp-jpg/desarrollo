@@ -56,7 +56,7 @@ test("DATA-30 preserves ambiguous dialogue turn markers without inventing speake
 });
 
 test("DATA-30 finds exact duplicate paragraphs and preserves their ordinals", () => {
-  const paragraphs = splitParagraphs("Repeated line.\\n\\nOther line.\\n\\nRepeated line.");
+  const paragraphs = splitParagraphs("Repeated line.\n\nOther line.\n\nRepeated line.");
   const groups = findDuplicateParagraphGroups(paragraphs);
   assert.equal(groups.length, 1);
   assert.deepEqual(groups[0].paragraphOrdinals, [0, 2]);

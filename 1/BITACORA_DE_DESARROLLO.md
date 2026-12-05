@@ -2736,3 +2736,24 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 ## RUNTIME-30 — incremento de integridad y rendimiento (2026-12-05)
 
 - 2026-12-05 — `findOccurrences` ahora registra unidades UTF-16 ya ocupadas con una máscara compacta para resolver solapamientos en lugar de ejecutar `found.some` sobre todos los resultados previos. Se mantiene el orden de prioridad por longitud de superficie y se añade una regresión de `bank account` frente a `bank`. Commits: `fd8fe4e7`, `4a26b274`. Validación CI del HEAD final pendiente.
+
+ 
+## 2026-12-05 — RUNTIME-30, cinco capas en desarrollo simultáneo
+
+**Ámbito de esta tanda:** exclusivamente `1/` RUNTIME-30. Las cinco áreas de desarrollo se trabajan en paralelo dentro del runtime.
+
+1. **Morfología y sintaxis.** `language-morphosyntax-relations.ts` preserva en cada arista de dependencia los análisis morfológicos explícitos del predicado VERB/AUX (UPOS y FEATS presentes: Tense, Aspect, Mood, VerbForm, Voice, etc.). Estados conflictivos/ambiguos/no disponibles se conservan; no se rellenan rasgos ausentes.
+2. **Significado contextual.** `language-semantic-context.ts` acepta `maxCueDistanceUtf16` opcional y validado (1–4096), busca la pista elegible más cercana y descarta contexto distante. La falta de evidencia mantiene abstención.
+3. **Relaciones gramaticales y semánticas.** `language-semantic-relations.ts` conserva todos los análisis morfológicos del argumento en cada rol semántico (lema, UPOS, FEATS, referencias de entrada/recurso), incluidos homógrafos, ambigüedad y conflicto.
+4. **Ambigüedad, idiomatismos, pragmática y matices culturales.** `language-pragmatics.ts` usa una ventana contextual opcional; conserva expresiones candidatas cuando falta evidencia, empates ambiguos, literal/figurado, registro y nota cultural ligada a la variante.
+5. **Validación independiente.** `scripts/runtime-30-human-validation-intake.mjs` y sus tests establecen el formato para 30 idiomas × 5 dimensiones, dos revisores independientes, evidencia de competencia/variante y adjudicador distinto. Estado deliberadamente no certificado hasta autenticar externamente identidades y credenciales. Aceptaciones gold acreditadas: 0/30.
+
+**Corpus real autorizado:** política `OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05`; lista cerrada en `data/external-corpus/authorized-literature-sources-v1.json` con 27 obras CC0 1.0 fijadas a commit, dos obras Project Gutenberg PD-US y un escaneo original indonesio PD de 1918. Tatoeba, Common Voice, UD y todas las fuentes genéricas no listadas siguen bloqueadas. OCR indonesio marcado como no revisado.
+
+**Adquisición/entrenamiento:** `scripts/acquire-train-approved-literature-runtime30.mjs` verifica la lista/licencias/procedencia, descarga en memoria, ejecuta RUNTIME-30 sobre texto real, conserva solo perfil estadístico de n-gramas hasheados y reporte con hashes/métricas; texto bruto no se guarda ni se sube. El workflow privado está en `.github/workflows/area-1-runtime30-licensed-literature-training.yml`.
+
+**Pruebas confirmadas en esta tanda:** TypeScript build y los guards/pruebas del permiso estrecho, extractores e intake humano pasaron en CI para la revisión más reciente. El workflow de adquisición real está en ejecución/reintentándose tras corregir errores de muestreo, ruta privada y validación de idioma; hasta su resultado final no se registra ningún idioma como adquirido/entrenado en 30/30. Los intentos anteriores fallidos se conservaron como fallos, no se presentaron como éxitos.
+
+**Límites:** los tests propios/sintéticos verifican contratos; los textos descargados verifican ingestión y reconstrucción, no verdad lingüística. El perfil de caracteres no es un LLM ni demuestra comprensión morfológica, sintáctica, semántica, pragmática o cultural. Los paquetes de datos propios listados en `own-language-packs/registry.json` siguen `tracking-only` y con revisión pendiente; no se cargan como recursos aprobados.
+
+**Próximos pasos paralelos:** terminar adquisición/entrenamiento real y revisar hashes/métricas; cruzar fragmentos reales con recursos aprobados cuando exista evidencia de revisión; ampliar pruebas de flexión, orden, argumentos, polisemia, modismos y pragmática por variante; generar casos Gold y obtener dos revisiones competentes y una adjudicación externa por idioma y dimensión.

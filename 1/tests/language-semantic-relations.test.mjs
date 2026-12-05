@@ -239,6 +239,8 @@ test("public document pipeline exposes semantic relation profiles", async () => 
     approvedSemanticRelationEntries: frames.entries
   });
   assert.notEqual(result.status, "rejected", result.error?.message);
+  assert.equal(result.capabilities.semanticRelations,
+    "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence");
   assert.equal(result.semanticRelationProfiles.length, 1);
   const analysis = result.semanticRelationProfiles[0].analysis;
   assert.equal(analysis.coverage.relationCount, 2);

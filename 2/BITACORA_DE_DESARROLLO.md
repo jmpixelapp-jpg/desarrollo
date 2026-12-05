@@ -5,7 +5,8 @@
 - Preparador, auditor, ingesta JSONL y cobertura conservan sus exports existentes, pero delegan al módulo común.
 - Nueva prueba automatizada para las cuatro rutas y la opción explícita `--workspace` de ingesta.
 - No cambia ningún archivo de corpus, workspace privado, firma, hash, estado de revisión, gate ni permiso externo.
-- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_186_SHARED_SOURCE_INTAKE_WORKSPACE_PATH.md`.
+- CI [#47467894870](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47467894870) sobre el commit de código `b849340` terminó **SUCCESS**: build A2/A3, intake y auditorías success; suite A2 1.295/1.295; suite A3 2.718/2.718; integración A2→A3 16/16. Las dos regresiones DATA-186 (tests 1023–1024) pasaron. Solo adquisición externa/minería/export de cola quedó skipped por política vigente.
+- El workflow del HEAD documental más reciente continúa en curso; la integración transversal sigue bloqueada por errores TypeScript de Área 1 ajenos a DATA-30. Ficha: `docs/DATA_186_SHARED_SOURCE_INTAKE_WORKSPACE_PATH.md`.
 
 ## 2026-12-04 — DATA-185: validación Área 2→3 aprobada
 

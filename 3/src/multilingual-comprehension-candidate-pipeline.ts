@@ -124,7 +124,8 @@ function validateInput(input: MultilingualComprehensionCandidatePipelineInput): 
     const base = input.baseUnderstanding;
     if (!base || base.version !== "0.1.0" || base.projectId !== snapshot.projectId ||
         base.documentId !== snapshot.documentId || base.revision !== snapshot.revision ||
-        base.language !== snapshot.language) {
+        base.language !== snapshot.language || base.sourceFormat !== snapshot.sourceFormat ||
+        base.integrity?.utf16Length !== snapshot.text.length) {
       throw new RangeError("baseUnderstanding no corresponde al proyecto, documento, revisión e idioma del snapshot.");
     }
   }

@@ -52,3 +52,31 @@ test("the shared hard stop executes for every quarantined package entrypoint wit
     assert.match(result.stderr, /reference consultation only/u, name + " must identify the current policy");
   }
 });
+
+const guardedDirectScripts = [
+  "audit-human-test-corpus.mjs",
+  "prepare-human-test-corpus-workspace.mjs",
+  "acquire-human-pd-cc0-test-corpus.mjs",
+  "acquire-human-pd-cc0-github-test-corpus.mjs",
+  "acquire-litteraturbanken-jerusalem-i-private-corpus.mjs",
+  "prepare-wikisource-training-corpus.mjs",
+  "audit-storysparkqa-sample.mjs",
+  "audit-litbank-source.mjs",
+  "acquire-pleias-common-corpus.mjs",
+  "inspect-pleias-common-corpus-layout.mjs",
+  "inspect-pleias-pinned-parquet-shard.mjs"
+];
+
+test("direct CLI entrypoints for quarantined external corpora stop before reading files or making network requests", () => {
+  for (const script of guardedDirectScripts) {
+    const result = spawnSync(process.execPath, [resolve(area2Root, "scripts", script), "--help"], {
+      cwd: area2Root,
+      encoding: "utf8",
+      timeout: 5_000
+    });
+    assert.equal(result.error, undefined, script + " must execute the local policy guard");
+    assert.notEqual(result.status, 0, script + " must refuse direct execution");
+    assert.match(result.stderr, /BLOCKED: .*reference-only external-resource policy/u, script + " must identify the owner policy");
+    assert.doesNotMatch(result.stdout, /downloaded|acquired|audit completed/iu, script + " must not report work");
+  }
+});

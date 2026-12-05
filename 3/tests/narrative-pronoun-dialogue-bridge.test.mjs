@@ -44,3 +44,10 @@ test("rejects dialogue evidence that splits a Unicode surrogate pair",()=>{
   dialogueEvents:[{utteranceId:"split-turn",speakerId:"ana",recipientId:"luis",status:"supported",evidence:invalidEvidence}]
  }),/snapshot/u);
 });
+
+test("rejects oversized snapshots before building the utterance interval index",()=>{
+ const oversized={...snapshot,text:"x".repeat(2_000_001)};
+ assert.throws(()=>bridgeNarrativePronounsToDialogue({
+  snapshot:oversized,references:[],dialogueEvents:[]
+ }),/límites/u);
+});

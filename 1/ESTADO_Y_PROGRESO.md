@@ -2752,3 +2752,10 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - RUNTIME-30 matriz Node.js 26: Linux, macOS y Windows en `success` (typecheck/build, auditorías Unicode y pruebas de runtime multilingüe): [run 47476781143](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781143). El workflow completo terminó en `success`: suite completa de Área 1, benchmark y auditoría de los 30 paquetes de idioma propios también aprobados.
 - Regresiones sintéticas y política de no adquisición: `success` [run 47476781080](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781080). Guardas de fuentes/licencias y fixtures propios: `success` [run 47476781059](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781059).
 - Próximos pasos: esperar el cierre del job completo de RUNTIME-30; comprobar el contrato transversal en [run 47476781145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781145); mantener adquisición/importación/entrenamiento de corpus externos deshabilitados.
+
+
+## 2026-12-05 — regresión Markdown con separadores Unicode
+
+- Se añadió una prueba de integración sintética que combina encabezado, lista y párrafo Markdown separados por U+2028/U+2029; verifica tipos de bloque, numeración de líneas y reconstrucción exacta del texto original.
+- La primera ejecución detectó un fixture con escape duplicado; se corrigió el literal y el workflow de regresión/política de fuentes terminó en `success`: [run 47477521194](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477521194). La verificación de política reference-only también terminó en `success`: [run 47477521184](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477521184).
+- La matriz completa de runtime y el contrato transversal seguían en ejecución al documentar este avance. Mantener la adquisición de corpus externo deshabilitada.

@@ -218,6 +218,18 @@ test("the public document runtime executes all five reviewed analysis layers for
       tag + ": explicit role mapping is preserved"
     );
 
+    assert.equal(result.interpretationProfiles.length, 1, tag + ": unified interpretation profile");
+    const interpretation = result.interpretationProfiles[0].analysis;
+    assert.notEqual(interpretation.status, "rejected", tag + ": interpretation reconciliation");
+    assert.equal(interpretation.language.tag, tag, tag + ": exact locale retained");
+    assert.equal(interpretation.sentence.text, TEXT, tag + ": source sentence retained");
+    assert.equal(interpretation.coverage.morphology.alignedTokenCount, 2, tag + ": morphology aligns to syntax tokens");
+    assert.equal(interpretation.coverage.syntax.tokenCount, 2, tag + ": syntax token coverage");
+    assert.equal(interpretation.coverage.contextualMeaning.resolvedCount, 1, tag + ": contextual sense flows into ledger");
+    assert.equal(interpretation.coverage.semanticRoles.supportedRoleCount, 1, tag + ": semantic role flows into ledger");
+    assert.equal(interpretation.coverage.pragmatics.recognizedCount, 1, tag + ": pragmatics flows into ledger");
+    assert.ok(interpretation.evidence.length >= 5, tag + ": cross-layer provenance retained");
+
     assert.equal(result.pragmaticsProfiles.length, 1, tag + ": pragmatics sentence profile");
     assert.equal(result.pragmaticsProfiles[0].analysis.status, "complete", tag + ": pragmatics executes");
     const pragmaticOccurrence = result.pragmaticsProfiles[0].analysis.occurrences[0];

@@ -485,6 +485,44 @@ function uniqueSyntaxTokens(sentence: LanguageSyntaxSentenceResult):
   };
 }
 
+function morphologyEndpointMatchesSource(
+  tokenEvidence: unknown,
+  morphologyBySpan: ReadonlyMap<string, {
+    status: "analyzed" | "ambiguous" | "unmatched";
+    candidateUpos: readonly string[];
+    analyses: readonly { upos: string; features: Readonly<Record<string, readonly string[]>> }[];
+  }>
+): boolean {
+  if (!isRecord(tokenEvidence) || !safeInteger(tokenEvidence.startUtf16) ||
+      !safeInteger(tokenEvidence.endUtf16) || typeof tokenEvidence.surfaceForm !== "string" ||
+      !Array.isArray(tokenEvidence.morphologyCandidateUpos) ||
+      !Array.isArray(tokenEvidence.morphologyAnalyses)) return false;
+  const key = tokenEvidence.startUtf16 + ":" + tokenEvidence.endUtf16 + ":" + tokenEvidence.surfaceForm;
+  const expected = morphologyBySpan.get(key);
+  const expectedStatus = expected?.status ?? "missing";
+  const expectedUpos = expected?.candidateUpos ?? [];
+  const expectedAnalyses = expected?.analyses ?? [];
+  if (tokenEvidence.morphologyTokenStatus !== expectedStatus ||
+      JSON.stringify(tokenEvidence.morphologyCandidateUpos) !== JSON.stringify(expectedUpos)) return false;
+  const actualAnalyses = tokenEvidence.morphologyAnalyses;
+  if (actualAnalyses.length !== expectedAnalyses.length) return false;
+  for (let index = 0; index < expectedAnalyses.length; index++) {
+    const actual = actualAnalyses[index];
+    const expectedAnalysis = expectedAnalyses[index];
+    if (!isRecord(actual) || actual.upos !== expectedAnalysis?.upos || !isRecord(actual.features)) return false;
+    const actualFeatures: Record<string, string[]> = {};
+    for (const [name, values] of Object.entries(actual.features).sort(([a], [b]) => a.localeCompare(b))) {
+      if (!Array.isArray(values) || !values.every(value => typeof value === "string")) return false;
+      actualFeatures[name] = [...values].sort();
+    }
+    const expectedFeatures = Object.fromEntries(
+      Object.entries(expectedAnalysis?.features ?? {}).map(([name, values]) => [name, [...values].sort()])
+    );
+    if (JSON.stringify(actualFeatures) !== JSON.stringify(expectedFeatures)) return false;
+  }
+  return true;
+}
+
 function pushFinding(
   findings: LanguageInterpretationFinding[],
   code: LanguageInterpretationFindingCode,
@@ -602,7 +640,11 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
   let missingSyntaxTokenCount = syntaxTokens.length;
   let ambiguousTokenCount = 0;
   let unmatchedTokenCount = 0;
-  const morphologyBySpan = new Map<string, { status: "analyzed" | "ambiguous" | "unmatched" }>();
+  const morphologyBySpan = new Map<string, {
+    status: "analyzed" | "ambiguous" | "unmatched";
+    candidateUpos: readonly string[];
+    analyses: readonly { upos: string; features: Readonly<Record<string, readonly string[]>> }[];
+  }>();
 
   if (morphology === undefined) {
     pushFinding(findings, "morphology-result-not-supplied", "morphology", "notice");
@@ -649,7 +691,31 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
           return rejected("duplicate-morphology-token-source-span",
             "La morfología repitió un tramo de token; las lecturas alternativas deben agruparse en un solo token.");
         }
-        morphologyBySpan.set(morphologySpanKey, { status: token.status });
+        if (token.candidates.some(candidate =>
+          !isRecord(candidate) || typeof candidate.upos !== "string" || candidate.upos.length === 0 ||
+          !isRecord(candidate.features) || Object.entries(candidate.features).some(([name, values]) =>
+            !/^[A-Z][A-Za-z0-9]*$/u.test(name) || !Array.isArray(values) ||
+            values.length === 0 || !values.every(value => typeof value === "string" && value.length > 0)
+          )
+        )) {
+          return rejected("morphology-candidate-features-invalid",
+            "Una lectura morfológica contiene UPOS o rasgos FEATS inválidos.");
+        }
+        const preparedAnalyses = Object.freeze(token.candidates.map(candidate => {
+          const features: Record<string, readonly string[]> = {};
+          for (const [name, values] of Object.entries(candidate.features).sort(([a], [b]) => a.localeCompare(b))) {
+            features[name] = Object.freeze([...new Set(values as string[])].sort());
+          }
+          return Object.freeze({
+            upos: candidate.upos as string,
+            features: Object.freeze(features)
+          });
+        }));
+        morphologyBySpan.set(morphologySpanKey, {
+          status: token.status,
+          candidateUpos: Object.freeze(preparedAnalyses.map(item => item.upos)),
+          analyses: preparedAnalyses
+        });
         for (const candidate of token.candidates) {
           for (const resourceId of candidate.resourceIds) {
             for (const provenance of candidate.provenance) {
@@ -794,9 +860,17 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
             relation.dependent.surfaceForm === dependentToken.text &&
             relation.dependent.syntaxUpos === dependentToken.upos &&
             headMatches;
+          const morphologyEvidenceMatches = dependencyMatches &&
+            morphologyEndpointMatchesSource(relation.dependent, morphologyBySpan) &&
+            ("kind" in relation.head || morphologyEndpointMatchesSource(relation.head, morphologyBySpan));
           if (!dependencyMatches) {
             grammaticalConflictCount += 1;
             pushFinding(findings, "grammatical-syntax-annotation-mismatch",
+              "grammatical-relations", "conflict",
+              relation.dependent.startUtf16, relation.dependent.endUtf16);
+          } else if (!morphologyEvidenceMatches) {
+            grammaticalConflictCount += 1;
+            pushFinding(findings, "grammatical-morphology-evidence-mismatch",
               "grammatical-relations", "conflict",
               relation.dependent.startUtf16, relation.dependent.endUtf16);
           } else if (relation.status === "consistent") grammaticalConsistentCount += 1;

@@ -75,3 +75,26 @@ El workflow de adquisición privada DATA-185 [#47477483147](https://github.com/j
 La cola data/development-corpus/source-fit-review-queue.json se actualizó con la observación del run más reciente. El candidato tailandés queda pendiente de localización y cotejo con la edición de 1911; no se atribuye automáticamente a OCR, texto citado o inserción editorial y no se cambia la transcripción.
 
 Como contexto agregado del mismo run: 186 advertencias en las cinco fuentes, distribuidas en superficie (32), estructura (28), unidades (28), citas (28), secuencias numéricas (28), segmentación de grafemas (21) y puntuación (21). Los conteos son señales de observación, no 186 defectos confirmados.
+
+
+## 9. DATA-189 — localización privada por línea de escritura inesperada (5 de diciembre de 2026)
+
+La cola inicial DATA-186 identifica scripts y conteos, pero las líneas candidatas de Tomóchic proceden de una revisión anterior. Para facilitar el cotejo con el facsímil sin revelar el texto, DATA-189 añade una localización reproducible directamente al recorrido DATA-185.
+
+**Comportamiento:**
+- `findUnexpectedScriptLineCandidates()` inspecciona el Markdown bruto fijado, incluyendo frontmatter, antes de la preparación del texto.
+- Compara letras Unicode con los scripts declarados para el idioma base; detecta escrituras conocidas fuera del perfil esperado.
+- Guarda solo nombre de escritura, total de puntos de código y números de línea de base 1. No guarda carácter, superficie, excerpt, offset ni contenido de línea.
+- Conserva hasta 256 líneas por script; cuando hay más, deja el total completo y marca explícitamente `lineNumbersTruncated=true`.
+- Los diagnósticos se conservan en `resource.acquisitionTrace.sourceFitLineCandidates` dentro del manifiesto privado y pasan al índice/auditoría privada.
+- El resumen público DATA-187 mantiene una lista cerrada de campos agregados y no incluye diagnósticos por línea o por fuente.
+
+**Compatibilidad:** workspaces anteriores sin `sourceFitLineCandidates` siguen siendo auditables; el diagnóstico nuevo se registra en las adquisiciones nuevas.
+
+**Regresiones añadidas:**
+1. Un fixture con árabe, hebreo, griego, tailandés y cirílico verifica líneas exactas sin retener los glifos.
+2. El límite de líneas prueba el conteo total y la marca de truncamiento.
+3. Japonés con Han/Hiragana/Katakana confirma que las escrituras declaradas como esperadas no se marcan como inesperadas.
+4. El recorrido DATA-185 verifica que el manifiesto privado incorpora el esquema y que la salida pública no incorpora líneas ni metadatos por fuente.
+
+**Próximo paso operativo:** ejecutar la siguiente adquisición privada DATA-185 con el adaptador DATA-189; revisar las líneas devueltas de Tomóchic e I Canti contra los facsímiles de sus ediciones fijadas. No corregir OCR hasta tener página/folio y una decisión editorial registrada.

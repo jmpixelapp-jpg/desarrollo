@@ -275,3 +275,25 @@ test("action relation graph validation has no runtime Unicode normalization call
   assert.equal(source.includes(".toLocaleLowerCase("), false);
   assert.ok(source.includes('from "./project-unicode-view.js"'));
 });
+
+
+test("rejects padded action identifiers before Unicode-equivalent comparison", () => {
+  const discovery = discover();
+  const paddedDiscovery = {
+    ...discovery,
+    candidates: discovery.candidates.map((item, index) => index === 0 ? ({
+      ...item,
+      value: { ...item.value, actionPhrase: " abrió " }
+    }) : item)
+  };
+  const review = reviewNarrativeActionRelationCandidates({
+    snapshot: source,
+    discovery: paddedDiscovery,
+    decisions: [{ candidateId: paddedDiscovery.candidates[0].id, outcome: "accept" }]
+  });
+  assert.throws(() => projectReviewedNarrativeActionRelationsToGraph({
+    snapshot: source,
+    ...reviewMetadata,
+    review
+  }), /cadena no vacía/u);
+});

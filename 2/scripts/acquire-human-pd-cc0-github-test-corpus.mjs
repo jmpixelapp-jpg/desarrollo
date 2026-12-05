@@ -56,7 +56,7 @@ export function assessExpectedSourceScript(text, baseLanguage) {
   const totalCodePoints = Array.from(text).length;
   let matchedCodePoints = 0;
   for (const script of expectedScripts) {
-    const matches = text.match(new RegExp("\\\\p{Script=" + script + "}", "gu"));
+    const matches = text.match(new RegExp("\\p{Script=" + script + "}", "gu"));
     matchedCodePoints += matches?.length ?? 0;
   }
   const minimumExpectedCodePoints = Math.max(100, Math.ceil(totalCodePoints * 0.01));

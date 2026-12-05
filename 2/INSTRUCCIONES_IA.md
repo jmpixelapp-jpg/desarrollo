@@ -1413,3 +1413,13 @@ Cuando exista un workspace local DATA-185 válido, usar npm --prefix 2 run audit
 
 La exportación es únicamente una herramienta de preparación: no convierte candidatos en errores confirmados, no modifica fuentes, no elimina glifos, no aprueba revisión humana y no promueve cobertura ni gates. Cotejar los números de línea del Markdown bruto con la imagen/facsímil de la edición exacta; registrar página/folio, evidencia y decisión individual por caso. Ver [DATA-190](docs/DATA_190_PRIVATE_SOURCE_FIT_REVIEW_EXPORT.md).
 
+## DATA-191 — uso del inventario de candidatos sin confundirlo con adquisición
+
+El inventario `data/development-corpus/upstream-source-candidate-inventory.json` contiene metadatos, no textos de obras ni fuentes aprobadas. Se regenera con `npm --prefix 2 run discover:development-source-candidates`. No se debe usar este inventario como allowlist DATA-185, ni descargar automáticamente todos los candidatos, ni contar locales como variantes regionales validadas.
+
+Cada fila conserva `developmentUseApproved=false` y `acquisitionAllowed=false`. La revisión es individual: autoría y coautores; derechos de obra; edición/impresión; editor/traductor; transcripción, OCR y aparato; licencia específica; jurisdicción y plazo; evidencia. La declaración upstream de PD en EE. UU. no resuelve los derechos en Brasil ni los de colaboradores posteriores. Solo tras una revisión completa se puede proponer una entrada individual al allowlist DATA-185 y ejecutar adquisición controlada.
+
+El inventario informa 27/30 bases con candidatos y ninguna entrada para `id`, `ro`, `da`; esto no modifica el estado real del corpus, que sigue 5/30 idiomas y 5/97 tags aprobados/adquiridos. Ver [DATA-191](docs/DATA_191_UPSTREAM_SOURCE_CANDIDATE_INVENTORY.md).
+
+Para validar que el inventario versionado coincide con el manifiesto upstream fijado sin modificarlo, ejecutar `npm --prefix 2 run verify:development-source-candidate-inventory`. El workflow DATA-185 realiza esta comprobación automáticamente después del build. El comando consulta exclusivamente el manifiesto; no descarga textos de las obras. Para regenerar después de una revisión explícita, usar `npm --prefix 2 run discover:development-source-candidates` y revisar el diff antes de incorporarlo.
+

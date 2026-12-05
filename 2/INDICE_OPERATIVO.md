@@ -443,3 +443,13 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - La cola contiene coordenadas y metadatos internos, nunca texto/glyphs/excerpts; escritura atómica y modo 0600. No aplica correcciones ni abre gates.
 - [Ficha DATA-190](docs/DATA_190_PRIVATE_SOURCE_FIT_REVIEW_EXPORT.md). CI de la revisión pendiente.
 
+## DATA-191 — inventario de candidatos para ampliar corpus
+
+- Manifiesto upstream fijado: 144 obras / 66 locales; 103 registros de metadatos en 27/30 idiomas base. Ausentes: `id`, `ro`, `da`.
+- Artefacto: `data/development-corpus/upstream-source-candidate-inventory.json`; generador: `scripts/discover-development-source-candidates.mjs`.
+- Todos los registros están pendientes de revisión individual; cero aprobaciones y cero adquisiciones. No se almacenaron textos de obras y no se amplía la cobertura real (sigue 5/30 bases y 5/97 tags aprobados).
+- Comando reproducible: `npm --prefix 2 run discover:development-source-candidates`.
+- [Ficha DATA-191](docs/DATA_191_UPSTREAM_SOURCE_CANDIDATE_INVENTORY.md).
+
+- Verificación no destructiva del JSON comprometido contra el manifiesto upstream fijado: `npm --prefix 2 run verify:development-source-candidate-inventory`; integrada al workflow DATA-185.
+

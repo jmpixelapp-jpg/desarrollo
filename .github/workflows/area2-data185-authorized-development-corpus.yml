@@ -11,6 +11,10 @@ on:
       - "2/package.json"
       - "2/.gitignore"
       - "2/scripts/acquire-authorized-development-corpus.mjs"
+      - "2/scripts/discover-development-source-candidates.mjs"
+      - "2/data/development-corpus/upstream-source-candidate-inventory.json"
+      - "2/tests/development-source-candidate-inventory.test.mjs"
+      - "2/docs/DATA_191_UPSTREAM_SOURCE_CANDIDATE_INVENTORY.md"
       - "2/data/development-corpus/verified-development-source-catalog.json"
       - "2/tests/authorized-development-corpus.test.mjs"
       - "2/docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md"
@@ -28,6 +32,10 @@ on:
       - "2/package.json"
       - "2/.gitignore"
       - "2/scripts/acquire-authorized-development-corpus.mjs"
+      - "2/scripts/discover-development-source-candidates.mjs"
+      - "2/data/development-corpus/upstream-source-candidate-inventory.json"
+      - "2/tests/development-source-candidate-inventory.test.mjs"
+      - "2/docs/DATA_191_UPSTREAM_SOURCE_CANDIDATE_INVENTORY.md"
       - "2/data/development-corpus/verified-development-source-catalog.json"
       - "2/tests/authorized-development-corpus.test.mjs"
       - "2/docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md"
@@ -69,6 +77,9 @@ jobs:
 
       - name: Build Area 2
         run: npm --prefix 2 run build
+ 
+      - name: Verify pinned DATA-191 candidate inventory against upstream metadata
+        run: npm --prefix 2 run verify:development-source-candidate-inventory
 
       - name: Run DATA-185 acquisition and integrity regressions
         run: node --test 2/tests/authorized-development-corpus.test.mjs

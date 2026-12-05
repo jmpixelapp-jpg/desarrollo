@@ -2,11 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { auditOriginalSourceIntake } from "../scripts/audit-original-source-intake.mjs";
+import { basename, join } from "node:path";
+import { auditOriginalSourceIntake, DEFAULT_WORKSPACE as DEFAULT_INTAKE_WORKSPACE } from "../scripts/audit-original-source-intake.mjs";
 import { prepareOriginalSourceIntake } from "../scripts/prepare-original-source-intake.mjs";
 import {
   buildOriginalSourceCoverageReport,
+  DEFAULT_WORKSPACE as DEFAULT_COVERAGE_WORKSPACE,
   main,
   parseCoverageReportArguments,
   renderOriginalSourceCoverageMarkdown,
@@ -152,4 +153,14 @@ test("el CLI valida formatos, crea el informe una sola vez y conserva privacidad
     "--format", "tsv",
     "--output", outputPath
   ], io), error => error?.code === "EEXIST");
+});
+
+
+test("DATA-185 comparte el workspace privado v2 del auditor y no vuelve al staging heredado", () => {
+  assert.equal(DEFAULT_COVERAGE_WORKSPACE, DEFAULT_INTAKE_WORKSPACE);
+  assert.equal(basename(DEFAULT_COVERAGE_WORKSPACE), ".private-source-intake-v2");
+  assert.equal(
+    parseCoverageReportArguments(["--project-id", "qa-data185-default"]).workspace,
+    DEFAULT_INTAKE_WORKSPACE
+  );
 });

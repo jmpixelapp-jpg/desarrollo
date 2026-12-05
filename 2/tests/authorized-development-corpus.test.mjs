@@ -244,6 +244,11 @@ test("DATA-186 records mixed-script source reviews without source text or excerp
   assert.equal(queue.entries.every(item => item.status.startsWith("pending-")), true);
   assert.equal(queue.entries.every(item => item.observed.mixedScriptUnitCount === 0), true);
   assert.equal(queue.entries.every(item => item.observed.complete && item.observed.sha256Verified), true);
+  const spanish = queue.entries.find(item => item.sourceId === "es-tomochic-1911-pd-cc0");
+  assert.equal(spanish.metadataDiscrepancies[0].value, "French");
+  assert.equal(spanish.metadataDiscrepancies[0].expectedSourceLocale, "es-MX");
+  assert.equal(spanish.metadataDiscrepancies[0].status, "unresolved-metadata-conflict");
+  assert.equal(spanish.scanInspection.status, "not-yet-verified");
   const serialized = JSON.stringify(queue);
   assert.equal(/"excerpt"|"surface"|"sourceText"|"textBody"/u.test(serialized), false);
 });

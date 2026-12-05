@@ -740,6 +740,25 @@ export type {
 } from "./language-morphology.js";
 
 export {
+  analyzeLanguageSyntax,
+  loadApprovedLanguageSyntaxFromPackage,
+  LANGUAGE_SYNTAX_SCHEMA_VERSION,
+  LANGUAGE_SYNTAX_ENGINE_VERSION,
+  MAX_LANGUAGE_SYNTAX_ENTRIES,
+  MAX_LANGUAGE_SYNTAX_TOKENS_PER_SENTENCE,
+  MAX_LANGUAGE_SYNTAX_SENTENCE_UNITS,
+  MAX_LANGUAGE_SYNTAX_RESOURCE_BYTES,
+  MAX_LANGUAGE_SYNTAX_PACKAGE_BYTES
+} from "./language-syntax.js";
+export type {
+  LanguageSyntaxToken, LanguageSyntaxDependency, LanguageSyntaxEntry,
+  LanguageSyntaxCandidate, LanguageSyntaxSentenceResult, LanguageSyntaxSuccess,
+  LanguageSyntaxUnavailable, LanguageSyntaxFailure, LanguageSyntaxResult,
+  LanguageSyntaxPackageAssetInput, LanguageSyntaxPackageLoaded,
+  LanguageSyntaxPackageBlocked, LanguageSyntaxPackageLoadResult
+} from "./language-syntax.js";
+
+export {
   processLanguageDocumentWithApprovedLexiconPackages,
   LANGUAGE_DOCUMENT_LEXICON_PACKAGE_RUNTIME_SCHEMA_VERSION,
   MAX_LANGUAGE_DOCUMENT_LEXICON_PACKAGE_VARIANTS,
@@ -793,6 +812,7 @@ export type {
   LanguageDocumentRuntimeBlockLanguageEvidence,
   LanguageDocumentRuntimeBlockPunctuationProfile,
   LanguageDocumentRuntimeBlockMorphologyProfile,
+  LanguageDocumentRuntimeBlockSyntaxProfile,
   LanguageDocumentRuntimeBlockLanguageDeclaration,
   LanguageDocumentRuntimeCapabilities,
   LanguageDocumentRuntimeComplete,

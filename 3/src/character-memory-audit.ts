@@ -137,7 +137,7 @@ export function auditCharacterMemoryContinuity(
     if (event.sourceId !== undefined) requireIdentifier(event.sourceId, "sourceId");
     if (event.sourceRelation !== undefined && !SOURCE_RELATIONS.includes(event.sourceRelation)) throw new TypeError("sourceRelation no admitida.");
     if (event.sourceRelation !== undefined && event.sourceId === undefined) throw new TypeError("sourceId es obligatorio cuando se declara sourceRelation.");
-    if (event.sourceChain !== undefined && event.sourceRelation !== undefined && event.sourceRelation !== "transmitted") throw new RangeError("sourceChain solo puede acompañar a una relación transmitted.");
+    if (event.sourceChain !== undefined && (event.sourceRelation !== "transmitted" || event.sourceId === undefined)) throw new RangeError("sourceChain requiere sourceId y sourceRelation transmitted explícitos.");
     if (event.sourceChain !== undefined) {
       if (!Array.isArray(event.sourceChain) || event.sourceChain.length < 2) throw new TypeError("sourceChain debe contener al menos dos fuentes para una transmisión indirecta.");
       if (event.sourceChain.length > MAX_CHARACTER_MEMORY_SOURCE_CHAIN_LENGTH) throw new RangeError("sourceChain supera el máximo de 32 fuentes.");

@@ -3,6 +3,7 @@ import type { NarrativeStorylineContextReport } from "./narrative-storyline-cont
 
 export const NARRATIVE_WORK_CONTEXT_VERSION = "0.1.0" as const;
 export const MAX_NARRATIVE_WORK_DOCUMENT_TEXT_UNITS = 2_000_000;
+export const MAX_NARRATIVE_WORK_TOTAL_TEXT_UNITS = 50_000_000;
 export interface NarrativeWorkDocumentRecord {
   readonly documentId: string;
   readonly revision: number;
@@ -76,11 +77,14 @@ export function buildNarrativeWorkContext(input: {
   if(input.reports.length>10000) throw new RangeError("reports supera 10.000 elementos.");
   const projectId=input.snapshots[0]!.projectId; validId(projectId,"projectId");
   const snapshots=new Map<string,DocumentSnapshot>();
+  let totalTextUnits = 0;
   for(const snapshot of input.snapshots){
     if(!snapshot||snapshot.projectId!==projectId) throw new RangeError("Todos los snapshots deben pertenecer al mismo proyecto.");
     validId(snapshot.documentId,"documentId");
     if(!Number.isSafeInteger(snapshot.revision)||snapshot.revision<0||typeof snapshot.text!=="string") throw new TypeError("Snapshot documental inválido.");
     if(snapshot.text.length>MAX_NARRATIVE_WORK_DOCUMENT_TEXT_UNITS) throw new RangeError("Un documento supera el límite de 2.000.000 unidades UTF-16.");
+    totalTextUnits += snapshot.text.length;
+    if(totalTextUnits > MAX_NARRATIVE_WORK_TOTAL_TEXT_UNITS) throw new RangeError("La obra supera el límite total de 50.000.000 unidades UTF-16.");
     if(snapshots.has(snapshot.documentId)) throw new RangeError("documentId duplicado: se requiere una sola revisión por documento en esta compilación.");
     snapshots.set(snapshot.documentId,snapshot);
   }

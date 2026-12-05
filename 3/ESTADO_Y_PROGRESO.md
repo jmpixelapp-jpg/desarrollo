@@ -415,3 +415,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Se conserva el filtro de adquisiciones explícitas, la separación de cronologías y todas las salvaguardas epistémicas.
 - Prueba sintética con 400 intervenciones y 400 adquisiciones independientes, verificando las 400 correspondencias.
 - No se incorporaron corpus externos; validación CI pendiente.
+
+
+## 2026-12-05 — orden determinista de auditoría de memoria
+
+- Se eliminaron los desempates dependientes de configuración regional al ordenar eventos de memoria y elementos de revisión.
+- La salida usa comparación ordinal UTF-16 para eventId, characterId, memoryId y reason.
+- Nueva regresión sintética con identificadores de personajes `Z`, `a` y `ä`.
+- No se incorporaron corpus externos; CI pendiente.

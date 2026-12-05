@@ -1,3 +1,5 @@
+> **REGLA OPERATIVA VIGENTE — 2026-12-04:** COMPRENSIÓN-30 se desarrolla continuamente y en paralelo con RUNTIME-30 y DATA-30. Este plan conserva registros históricos; las antiguas órdenes de esperar a puertas previas, no ampliar interpretación o mantener Fase B bloqueada están sustituidas. Las dependencias reales limitan solo la integración que las necesita. Usar contratos locales y pruebas originales mientras se publican DTOs/snapshots reales. No confundir desarrollo con aceptación ni datos sintéticos con evidencia humana/gold. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
 ## 2026-12-04 — precisión cronológica en trayectorias epistemológicas
 
 - Se detectó pérdida de precisión en los puntos de comparación: cada checkpoint conservaba el orden editorial del documento, pero omitía el orden cronológico dentro de ese documento.
@@ -157,18 +159,18 @@ La secuencia RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena la aceptación in
 - [ ] Conectar los DTO reales de Área 2 y capacidades de Área 1; validar por idioma cuando estén disponibles.
 - [x] Ejecutar typecheck/build/tests en CI: Area 3 SUCCESS, workflow 46778793681, commit `6f0a120547c6f356c53a235b26f99195cb1eb36d`.
 
-## REGISTRO HISTÓRICO — bloqueo de inicio sustituido por desarrollo paralelo
+## REGISTRO HISTÓRICO — bloqueo de inicio sustituido por desarrollo paralelo (NO OPERATIVO)
 
 - [x] Consultar arquitectura maestra y estados versionados de Áreas 1 y 2.
 - [x] Confirmar que Área 1 aún declara aceptación integral RUNTIME-30 pendiente.
 - [x] Confirmar que Área 2 declara G-EXTRACT-30 0/30 y la interpretación bloqueada.
 - [x] Documentar el bloqueo, las evidencias y los criterios de desbloqueo en `docs/BLOQUEO_COMPRENSION_30_PUERTAS_PREVIAS.md`.
-- [ ] Esperar evidencia de cierre RUNTIME-30 publicada por Área 1, desglosada por idioma.
-- [ ] Esperar evidencia de cierre DATA-30/G-EXTRACT-30 publicada por Área 2, desglosada por idioma/variante.
+- [x] (Histórico/sustituido) Esperar evidencia de cierre RUNTIME-30 antes de desarrollar Área 3.
+- [x] (Histórico/sustituido) Esperar evidencia de cierre DATA-30/G-EXTRACT-30 antes de desarrollar Área 3.
 - [ ] Recibir snapshots y DTOs narrativos versionados de productores reales.
 - [ ] Solo entonces ejecutar integración y evaluación de comprensión por idioma/fenómeno.
 
-No aumentar COMPRENSIÓN-30 por perfiles, catálogos, fixtures, métricas superficiales o demos sintéticas. No ampliar trabajo secundario mientras las puertas previas sigan bloqueadas.
+No aumentar COMPRENSIÓN-30 por perfiles, catálogos, fixtures, métricas superficiales o demos sintéticas. El desarrollo independiente de Área 3 continúa en paralelo; las puertas solo condicionan aceptación e integración dependiente.
 
 
 ## Demo — integrar hallazgos editoriales al auditor global
@@ -211,7 +213,7 @@ No aumentar COMPRENSIÓN-30 por perfiles, catálogos, fixtures, métricas superf
 
 # PRIORIDAD OPERATIVA — COMPRENSIÓN-30 (PREVALECE SOBRE EL HISTORIAL)
 
-La misión vigente de Carpeta 3 es Fase 3: comprender los escritos de los 30 idiomas después de RUNTIME-30 y DATA-30. No asumir adquisición de corpus como responsabilidad propia. La comprensión abarca análisis lingüístico, semántico y literario, personajes, diálogos, interacciones, tramas, subtramas, cronologías y continuidad. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+La misión vigente de Carpeta 3 es desarrollar COMPRENSIÓN-30 simultáneamente con RUNTIME-30 y DATA-30, e integrar progresivamente sus entradas. No asumir adquisición de corpus como responsabilidad propia. La comprensión abarca análisis lingüístico, semántico y literario, personajes, diálogos, interacciones, tramas, subtramas, cronologías y continuidad. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ---
 

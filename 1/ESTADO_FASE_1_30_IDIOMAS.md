@@ -1,3 +1,18 @@
+## 2026-12-05 — RUNTIME-30: deduplicación de pistas pragmáticas
+
+**Ajuste funcional adicional:** la carga de paquetes de pragmática ahora valida las pistas con el mismo plegado Unicode sensible al locale utilizado por la búsqueda. Rechaza pistas positivas/negativas equivalentes después del plegado, aunque difieran solo en mayúsculas/minúsculas; así evita que una misma evidencia se cuente dos veces para alcanzar `minimumEvidenceHits`. La capa semántica contextual ya aplicaba esta regla; ahora ambas capas mantienen el mismo criterio.
+
+- Código: `src/language-pragmatics.ts` (motor pragmático 0.3.0).
+- Prueba: `tests/language-pragmatics.test.mjs` — dos pistas `secret` / `SECRET` se rechazan como duplicadas.
+- Runtime documental: 0.6.35.
+- Documentación técnica actualizada en `docs/LANGUAGE_INTERPRETATION_RECONCILIATION.md`.
+
+**CI:** el último pipeline integral verde anterior a este ajuste fue el run `47496406218`, commit `129c600dda399e345f8229f0125650f04d874a9b`: 2.255/2.255 pruebas, 0 fallidas; 9/9 controles suplementarios; build Node.js 26 en Windows, macOS y Ubuntu. Las regresiones de agrupación de expresiones pragmáticas y roles semánticos competidores estaban incluidas y pasaron. El test nuevo de deduplicación de pistas y el bump de versiones posteriores están pendientes de confirmación en el run del commit actual; no atribuirles todavía PASS.
+
+**Límite de aceptación:** normalización, detección de ambigüedad, prevención del doble conteo y pruebas de contrato son avances de ingeniería. No certifican naturalidad pragmática, adecuación cultural, interpretación correcta de los 30 idiomas ni validación humana. La aceptación lingüística sigue en **0/30 idiomas base y 0/97 variantes**. Se mantiene sin cambios la política externa: textos autorizados solo para pruebas temporales, sin entrenamiento ni derivados.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: ambigüedad pragmática y roles semánticos competidores
 
 **Desarrollo funcional simultáneo de las capas:**

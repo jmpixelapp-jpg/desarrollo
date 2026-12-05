@@ -91,7 +91,14 @@ export interface LanguageMorphologyCandidate {
     readonly ruleResourceId: string;
     readonly ruleResourceSha256: string;
     readonly sourceReference: string;
+    readonly rightsGrantReference: string;
     readonly reviewEvidenceReference: string;
+    readonly reviewerReferences: readonly string[];
+    readonly reviewedAt: string;
+    readonly sourceFeatureBundle: string;
+    readonly targetFeatureBundle: string;
+    readonly removeSuffix: string;
+    readonly appendSuffix: string;
   }[];
 }
 
@@ -180,7 +187,14 @@ interface PreparedEntry {
     readonly ruleResourceId: string;
     readonly ruleResourceSha256: string;
     readonly sourceReference: string;
+    readonly rightsGrantReference: string;
     readonly reviewEvidenceReference: string;
+    readonly reviewerReferences: readonly string[];
+    readonly reviewedAt: string;
+    readonly sourceFeatureBundle: string;
+    readonly targetFeatureBundle: string;
+    readonly removeSuffix: string;
+    readonly appendSuffix: string;
   };
 }
 
@@ -449,7 +463,14 @@ function generateReviewedParadigmEntries(
           ruleResourceId: rule.resourceId,
           ruleResourceSha256: rule.resourceSha256,
           sourceReference: rule.sourceReference,
-          reviewEvidenceReference: rule.reviewEvidenceReference
+          rightsGrantReference: rule.rightsGrantReference,
+          reviewEvidenceReference: rule.reviewEvidenceReference,
+          reviewerReferences: rule.reviewerReferences,
+          reviewedAt: rule.reviewedAt,
+          sourceFeatureBundle: rule.sourceFeatureBundle,
+          targetFeatureBundle: rule.targetFeatureBundle,
+          removeSuffix: rule.removeSuffix,
+          appendSuffix: rule.appendSuffix
         })
       }));
     }

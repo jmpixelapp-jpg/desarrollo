@@ -1145,3 +1145,30 @@ export {
  isUnicodeWhiteSpaceSequence,isUnicodePunctuationSequence,isUnicodeSymbolSequence,
  isUnicodeCurrencySymbolSequence,containsUnicodeMark,stripUnicodeMarks
 } from "./unicode-text-properties.js";
+
+export {
+  analyzeLanguageSemanticContext,
+  loadApprovedLanguageSemanticContextFromPackage,
+  combineApprovedLanguageSemanticContextEntries,
+  LANGUAGE_SEMANTIC_CONTEXT_SCHEMA_VERSION,
+  LANGUAGE_SEMANTIC_CONTEXT_ENGINE_VERSION,
+  MAX_LANGUAGE_SEMANTIC_CONTEXT_ENTRIES,
+  MAX_LANGUAGE_SEMANTIC_CONTEXT_TEXT_UNITS,
+  MAX_LANGUAGE_SEMANTIC_CONTEXT_RESOURCE_BYTES,
+  MAX_LANGUAGE_SEMANTIC_CONTEXT_PACKAGE_BYTES,
+  MAX_LANGUAGE_SEMANTIC_CONTEXT_CUES_PER_ENTRY
+} from "./language-semantic-context.js";
+export type {
+  LanguageSemanticContextEntry,
+  LanguageSemanticContextCueEvidence,
+  LanguageSemanticContextCandidate,
+  LanguageSemanticContextOccurrence,
+  LanguageSemanticContextSuccess,
+  LanguageSemanticContextUnavailable,
+  LanguageSemanticContextFailure,
+  LanguageSemanticContextResult,
+  LanguageSemanticContextPackageAssetInput,
+  LanguageSemanticContextPackageLoaded,
+  LanguageSemanticContextPackageBlocked,
+  LanguageSemanticContextPackageLoadResult
+} from "./language-semantic-context.js";

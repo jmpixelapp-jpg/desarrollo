@@ -78,7 +78,7 @@ const PATTERNS = [
     expression: "could you",
     patternType: "speech-act",
     interpretation: "indirect request",
-    register: "polite",
+    register: "formal",
     contextCues: ["close", "please", "help"],
     counterCues: ["wonder"],
     minimumEvidenceHits: 1

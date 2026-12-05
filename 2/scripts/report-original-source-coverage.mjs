@@ -6,11 +6,10 @@
  */
 import { mkdir, open } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { auditOriginalSourceIntake, auditExitCode } from "./audit-original-source-intake.mjs";
+import { pathToFileURL } from "node:url";
+import { auditOriginalSourceIntake, auditExitCode, DEFAULT_WORKSPACE as DEFAULT_INTAKE_WORKSPACE } from "./audit-original-source-intake.mjs";
 
-const SCRIPT_DIRECTORY = dirname(fileURLToPath(import.meta.url));
-const DEFAULT_WORKSPACE = resolve(SCRIPT_DIRECTORY, "../.private-source-intake");
+export const DEFAULT_WORKSPACE = DEFAULT_INTAKE_WORKSPACE;
 const LANGUAGE_CODES = Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
   "tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"

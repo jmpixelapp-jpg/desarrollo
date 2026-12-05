@@ -786,7 +786,7 @@ test("bloquea un documents.jsonl simbólico sin leer ni exponer el archivo exter
   await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
   const outside=join(f.root,"outside-documents.jsonl");
   const privateMarker="PRIVATE_EXTERNAL_INTAKE_SENTINEL_7f3c";
-  await writeFile(outside,JSON.stringify({sourceId:"outside-source",text:privateMarker})+"\\n","utf8");
+  await writeFile(outside,JSON.stringify({sourceId:"outside-source",text:privateMarker})+"\n","utf8");
   const target=join(f.workspace,"targets","en","literary-corpus","documents.jsonl");
   await rm(target);
   await symlink(outside,target,"file");

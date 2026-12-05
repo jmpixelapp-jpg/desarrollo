@@ -369,3 +369,12 @@ test("reconoce espacios Unicode en líneas vacías entre párrafos",()=>{
  assert.equal(result.findings[0].value.candidateStatus,"unresolved");
  assert.deepEqual(result.findings[0].value.candidates,[]);
 });
+
+test("finds the closest antecedent in a high-density paragraph with a bounded lookback",()=>{
+  const source=snapshot("Ana. ".repeat(1500)+"Ella respondió.");
+  const result=run(source,[entity("ana","Ana")],[reference(source,"Ella")],{maxLookback:64});
+  const candidate=result.findings[0].value.candidates[0];
+  assert.equal(result.findings[0].value.candidateStatus,"single-candidate");
+  assert.equal(candidate.mentionEvidence.start,source.text.lastIndexOf("Ana"));
+  assert.equal(candidate.distanceInUtf16,source.text.indexOf("Ella")-source.text.lastIndexOf("Ana")-3);
+});

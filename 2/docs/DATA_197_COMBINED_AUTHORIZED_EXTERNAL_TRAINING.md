@@ -1,7 +1,7 @@
 # DATA-197 — entrenamiento privado combinado de corpus externos autorizados
 
 **Fecha:** 5 de diciembre de 2026.  
-**Estado:** implementación en validación automatizada; el entrenamiento combinado real queda pendiente del workflow DATA-197.
+**Estado:** entrenamiento combinado real completado y perfil privado auditado en el workflow DATA-197 del 5 de diciembre de 2026.
 
 ## Objetivo
 
@@ -63,6 +63,27 @@ npm --prefix 2 run audit:combined-authorized-development-profile -- \
 
 Los tres workspaces contienen textos externos y deben permanecer privados, fuera de Git y de carpetas públicas.
 
+## Resultado de la primera ejecución real (5 de diciembre de 2026)
+
+Run [#47505969692](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47505969692): `success`. Pasaron build, 3 pruebas DATA-197, la suite completa de Área 2 (**1.314/1.314; 0 fallos**), adquisición renovada de los cinco recursos DATA-185, adquisición de DATA-196, unión de workspaces, entrenamiento, auditoría del perfil y limpieza de los tres workspaces efímeros.
+
+| Métrica | Resultado |
+|---|---:|
+| Fuentes candidatas | 6 |
+| Idiomas base candidatos | 6 |
+| Fuentes entrenadas | 4 |
+| Idiomas entrenados | 4 |
+| Idiomas del perfil | da, en, fr, pt |
+| Puntos de código entrenados | 961.912 |
+| Fuentes excluidas | 2 |
+| Estado del perfil | `profile-audit-passed` |
+
+**Exclusiones conservadas:** `es-tomochic-1911-pd-cc0` fue excluida por `language-fit-not-consistent`, `script-fit-not-consistent` y `direction-fit-not-consistent`. `it-i-canti-leopardi-1920-pd-cc0` fue excluida por `language-fit-not-consistent` y `script-fit-not-consistent`. No se normalizaron ni corrigieron esos textos para forzarlos al perfil.
+
+SHA-256 del perfil combinado: `79825d3f96eeaad05471b96841d6088dbb359bf0da448336e1c351db88330f07`. El perfil contiene únicamente frecuencias de n-gramas Unicode de orden 1/2/3 con claves SHA-256. No contiene el texto literal. Los tres workspaces con textos externos y el perfil se eliminaron al completar el job; el archivo fuente no quedó persistido en Git.
+
+**Interpretación:** el entrenamiento conjunto está demostrado para cuatro fuentes elegibles en cuatro idiomas base. No representa los 30 idiomas ni las 97 variantes, no añade escritos originales propios y no actualiza pesos de un modelo neuronal. La exclusión de español e italiano preserva la separación entre texto recibido y texto apto para el perfil estadístico.
+
 ## Validación real
 
 El workflow DATA-197 vuelve a adquirir ambos conjuntos desde sus fuentes autorizadas, verifica las auditorías offline y produce un perfil combinado en staging efímero. El informe debe registrar número de fuentes candidatas, idiomas base, fuentes incluidas/excluidas, códigos de razón, fuentes/idiomas entrenados, puntos de código, hash del perfil y resultado de auditoría.
@@ -71,8 +92,9 @@ La integración queda demostrada solo cuando el workflow concluye correctamente;
 
 ## Próximos pasos
 
-1. Pasar las pruebas DATA-197 y la suite completa de Área 2.
-2. Ejecutar las seis adquisiciones reales dentro del workflow y revisar exclusiones/idiomas.
-3. Confirmar que el perfil combinado se audita y que se borran los workspaces efímeros.
-4. Ampliar el catálogo solo con recursos individualmente revisados, priorizando idiomas sin fuente de desarrollo aprobada.
-5. Mantener bloqueada la interpretación COMPRENSIÓN-30 hasta demostrar adquisición de escritos originales en los 30 idiomas y 97 variantes.
+1. **Completado:** pruebas DATA-197 (3/3) y suite Área 2 (1.314/1.314).
+2. **Completado:** cinco recursos DATA-185 y uno DATA-196 adquiridos y re-auditados en CI.
+3. **Completado:** perfil combinado auditado; workspaces efímeros eliminados.
+4. Revisar manualmente los diagnósticos de Tomóchic e I Canti antes de decidir cualquier corrección o readmisión.
+5. Ampliar el catálogo solo con recursos individualmente revisados, priorizando idiomas sin fuente de desarrollo aprobada.
+6. Mantener bloqueada la interpretación COMPRENSIÓN-30 hasta demostrar adquisición de escritos originales en los 30 idiomas y 97 variantes.

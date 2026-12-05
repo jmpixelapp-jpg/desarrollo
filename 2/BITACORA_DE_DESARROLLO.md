@@ -3889,3 +3889,19 @@ Suma: 26. No se detectaron escrituras inesperadas. Conteos de escritura del obse
 - Estado inicial: pendiente del workflow DATA-197. Aunque las adquisiciones individuales DATA-185/DATA-196 ya fueron demostradas, el perfil combinado no se cuenta como entrenado hasta que pase su propia ejecución real.
 
 **Próximos pasos:** ejecutar regresiones y suite completa; volver a adquirir las cinco fuentes DATA-185 y el eBook 13175 DATA-196 en workspaces privados efímeros; entrenar y auditar el perfil combinado; revisar fuentes incluidas/excluidas y limpiar los tres workspaces.
+
+
+## DATA-197 — primera unión y entrenamiento real de corpus externos (run #47505969692)
+
+- GitHub Actions **success**. Build, tres pruebas DATA-197, suite completa Área 2 (**1.314 tests, 1.314 pass, 0 fail**), adquisición renovada de DATA-185 (5 fuentes), adquisición renovada DATA-196 (1 fuente), auditorías, perfil combinado y limpieza de workspaces finalizaron correctamente.
+- La unión recibió 6 fuentes candidatas de 6 idiomas base: `da`, `en`, `es`, `fr`, `it`, `pt`.
+- Entrenamiento real: 4 fuentes / 4 idiomas (`da`, `en`, `fr`, `pt`), 961.912 puntos de código. Perfil `derived/combined-authorized-character-ngram-profile.json`; SHA-256 `79825d3f96eeaad05471b96841d6088dbb359bf0da448336e1c351db88330f07`; auditoría `profile-audit-passed`.
+- Excluidas por diagnóstico:
+  - `es-tomochic-1911-pd-cc0`: language-fit, script-fit y direction-fit no consistentes.
+  - `it-i-canti-leopardi-1920-pd-cc0`: language-fit y script-fit no consistentes.
+- Las dos fuentes se mantienen identificadas con sus códigos de razón; no se corrigieron para forzar la inclusión. La exclusión es un resultado de calidad, no una denegación de permisos.
+- El perfil guarda solo frecuencias de n-gramas Unicode de orden 1/2/3 con claves SHA-256; no guarda texto literal. No constituye modelo neuronal ni modifica pesos.
+- Los workspaces efímeros DATA-185, DATA-196 y combinado fueron eliminados por CI. No hay persistencia del texto externo en Git.
+- Cobertura demostrada de entrenamiento externo: cuatro idiomas base elegibles de seis candidatos. No acredita variantes regionales ni originales propios 30/97; COMPRENSIÓN-30 permanece bloqueada hasta que la adquisición de originales propios se demuestre en 30/97.
+
+**Próximo paso:** cotejar causas de mezcla de Tomóchic/I Canti con sus ediciones y fuentes OCR; ampliar el conjunto externo con obras individualmente revisadas para los demás idiomas que aún carecen de fuentes de desarrollo, manteniendo siempre el filtro de calidad y el conteo separado del corpus original.

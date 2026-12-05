@@ -139,7 +139,7 @@ test("links a dialogue turn to later character knowledge only with explicit tran
 });
 
 test("carries an explicitly transmitted fact from an earlier event into a later decision",()=>{
- const contextualWork={...work,documents:[{documentId:"chapter-1",revision:1,language:"es",eventIds:["e-disclosure","e-decision"]}],events:[event("e-disclosure","chapter-1","Luis avisó a Ana.",0),event("e-decision","chapter-1","Ana cerró la puerta.",50,"e-disclosure")]};
+ const contextualWork={...work,documents:[{documentId:"chapter-1",revision:1,language:"es",eventIds:["e-disclosure","e-decision"]}],events:[event("e-disclosure","chapter-1","Luis avisó a Ana.",0),event("e-decision","chapter-1","Ana cerró la puerta.",50,"e-disclosure")],temporalEdges:[],causalEdges:[],characterImpacts:[],counts:{documents:1,events:2,temporalEdges:0,causalEdges:0,correlationEdges:0,characterImpacts:0,characters:0}};
  const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
   {annotationId:"decision-later-event",kind:"decision",eventId:"e-decision",chronologyOrder:8,timelineId:"main",status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-1","Ana cerró la puerta.",50)}
  ]}]};

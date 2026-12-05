@@ -167,3 +167,12 @@ test("isolates matching timeline acquisitions from same-information events in al
 - Las entradas sin vínculo quedan enumeradas; no se infiere adquisición, comprensión o recuerdo por proximidad temporal. Memoria permanece separada de conocimiento.
 - Pruebas y documentación publicadas. CI/typecheck/build aún no confirmados.
 - Commits: código `c599eca6fe1ac8c3fc34cdbf09c62830c1c61b62`; pruebas `4ba4b23a6eb3611b22248498031acfd6c958039d`; documentación `f3d406bff26af1c293a8bea2921ee80d2bff5b05`; exportación `e8a8a5a294ba632008bc8ef197cdca675400b813`.
+
+
+## 2026-12-05 — puente estados de personajes/cronología
+
+- Nuevo `src/narrative-character-state-chronology-bridge.ts`: adjunta a facetas de evolución de personajes las relaciones temporales entrantes/salientes del `eventId` explícito.
+- Valida proyecto, documento, revisión, checkpoint, evidencia y unicidad de relaciones; informa eventos sin correspondencia y marca participación en ciclos de precedencia.
+- No infiere eventos por proximidad ni interpreta el tiempo como causa de cambio psicológico.
+- Pruebas y documentación publicadas; typecheck/build/CI aún sin confirmar.
+- Commits: código `cd2d9fa6` y limpieza `8fdb9c15`; pruebas `469bdb62` y corrección `9c717ea8`; documentación `d97145ea`; exportación `700cb378`.

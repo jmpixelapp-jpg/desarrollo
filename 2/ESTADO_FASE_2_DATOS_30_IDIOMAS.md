@@ -1,3 +1,11 @@
+## DATA-189 — localización de señales Unicode para revisión de fuentes (5 de diciembre de 2026)
+
+Se añadió localización privada de escrituras inesperadas a la adquisición DATA-185. El proceso inspecciona el Markdown upstream bruto y conserva en el manifiesto privado solo conteos y números de línea de base 1. No retiene las superficies Unicode, fragmentos, offsets ni texto. El máximo guardado es 256 líneas por escritura, con truncamiento explícito. El informe público DATA-187 continúa limitándose a campos agregados sin filas por fuente.
+
+Las pruebas cubren árabe, hebreo, griego, tailandés y cirílico en líneas controladas, truncamiento del listado y exclusión de escrituras válidas para japonés. También verifican el almacenamiento privado y que el resumen público no incluya líneas.
+
+**Pendiente:** CI de esta rama y próxima ejecución privada real para recalcular las líneas candidatas de Tomóchic e I Canti. No se cambia el texto fuente ni se eleva cobertura/gates.
+
 ## DATA-186 — señal tailandesa aislada añadida a revisión de escritura (5 de diciembre de 2026)
 
 La nueva repetición de DATA-185 #47477483147 encontró un punto de código tailandés en el recurso español Tomóchic. La observación agregada distingue árabe (7), hebreo (3) y tailandés (1) puntos de código; los chunks inesperados son árabe 2, hebreo 2 y tailandés 1. La cola privada/de desarrollo incorpora el hallazgo y mantiene revisión pendiente. No se elimina ni translitera el carácter, no se atribuye a OCR sin cotejo con el facsímil y no se cambia el texto original.

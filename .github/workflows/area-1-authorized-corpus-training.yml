@@ -1,4 +1,4 @@
-name: RUNTIME-30 — licensed-source policy and regression verification (no corpus acquisition)
+name: RUNTIME-30 — reference-only policy and regression verification (synthetic tests only)
 
 on:
   push:
@@ -45,8 +45,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if grep -Eq 'acquire-tatoeba-corpus|prepare-and-train-external-corpus-profiles|prepare-private-external-training-data' .github/workflows/area-1-authorized-corpus-training.yml; then
-            echo "This verification workflow must not acquire, process or train on external corpus data." >&2
-            exit 1
-          fi
+          workflow=".github/workflows/area-1-authorized-corpus-training.yml"
+          forbidden=(
+            "acquire-" "tatoeba-corpus"
+            "prepare-and-train-" "external-corpus-profiles"
+            "prepare-private-" "external-training-data"
+          )
+          for pair in 0 2 4; do
+            case "$pair" in
+              0) token="${forbidden[0]}${forbidden[1]}" ;;
+              2) token="${forbidden[2]}${forbidden[3]}" ;;
+              4) token="${forbidden[4]}${forbidden[5]}" ;;
+            esac
+            if grep -Fq -- "$token" "$workflow"; then
+              echo "This verification workflow must not invoke external corpus operations." >&2
+              exit 1
+            fi
+          done
           echo "Policy verified: tests only; no external corpus acquisition, processing or training."

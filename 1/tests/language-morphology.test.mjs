@@ -318,3 +318,155 @@ test("dictionary full case folding never accepts half of an expanded source grap
   assert.equal(analysis.tokens[0].status, "unmatched");
 });
 
+function makeParadigmRule(tag, overrides = {}) {
+  return {
+    schemaVersion: "1.0.0",
+    ruleId: overrides.ruleId ?? tag + ":noun-plural-s",
+    variantTag: overrides.variantTag ?? tag,
+    upos: overrides.upos ?? "NOUN",
+    sourceFeatureBundle: overrides.sourceFeatureBundle ?? "Number=Sing",
+    targetFeatureBundle: overrides.targetFeatureBundle ?? "Number=Plur",
+    removeSuffix: overrides.removeSuffix ?? "",
+    appendSuffix: overrides.appendSuffix ?? "s"
+  };
+}
+
+test("optional morphology-paradigms family loads without becoming a required package family", async () => {
+  const loaded = await loadParadigms("en", [
+    makeParadigmRule("en")
+  ]);
+  assert.equal(loaded.status, "loaded");
+  assert.equal(loaded.ruleCount, 1);
+  assert.equal(loaded.rules[0].variantTag, "en");
+  assert.equal(loaded.rules[0].resourceSha256.length, 64);
+});
+
+test("approved paradigm generates a plural form and preserves both base and rule provenance", async () => {
+  const morphology = await loadRows("en", [
+    makeRow("en", "cat", {
+      entryId: "en-cat-singular",
+      lemma: "cat",
+      upos: "NOUN",
+      featureBundle: "Number=Sing"
+    })
+  ]);
+  const paradigms = await loadParadigms("en", [makeParadigmRule("en")]);
+  assert.equal(morphology.status, "loaded");
+  assert.equal(paradigms.status, "loaded");
+
+  const text = "cats";
+  const result = runDocument("en", text, morphology.entries, paradigms.rules);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const analysis = result.morphologyProfiles[0].analysis;
+  assert.equal(analysis.status, "complete");
+  assert.equal(
+    analysis.method,
+    "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-approved-paradigm-rules"
+  );
+  const token = analysis.tokens[0];
+  assert.equal(token.surfaceForm, "cats");
+  assert.equal(token.status, "analyzed");
+  const candidate = token.candidates[0];
+  assert.equal(candidate.lemma, "cat");
+  assert.equal(candidate.upos, "NOUN");
+  assert.deepEqual(candidate.features, { Number: ["Plur"] });
+  assert.equal(candidate.derivations.length, 1);
+  assert.equal(candidate.derivations[0].ruleId, "en:noun-plural-s");
+  assert.equal(candidate.derivations[0].baseEntryId, "en-cat-singular");
+  assert.equal(candidate.derivations[0].ruleResourceSha256.length, 64);
+  assert.equal(candidate.provenance[0].sourceReference.includes("morphology:"), true);
+});
+
+test("paradigm rules only apply to their declared UPOS and source feature bundle", async () => {
+  const morphology = await loadRows("en", [
+    makeRow("en", "run", {
+      entryId: "en-run-verb",
+      lemma: "run",
+      upos: "VERB",
+      featureBundle: "VerbForm=Inf"
+    })
+  ]);
+  const paradigms = await loadParadigms("en", [makeParadigmRule("en")]);
+  const result = runDocument("en", "runs", morphology.entries, paradigms.rules);
+  assert.notEqual(result.status, "rejected");
+  const analysis = result.morphologyProfiles[0].analysis;
+  assert.equal(analysis.status, "partial");
+  assert.equal(analysis.tokens[0].status, "unmatched");
+  assert.equal(analysis.tokens[0].candidates.length, 0);
+});
+
+test("paradigm rules are applied once and never chained from generated forms", async () => {
+  const morphology = await loadRows("en", [
+    makeRow("en", "cat", { lemma: "cat", featureBundle: "Number=Sing" })
+  ]);
+  const paradigms = await loadParadigms("en", [
+    makeParadigmRule("en", { ruleId: "plural", appendSuffix: "s" }),
+    makeParadigmRule("en", {
+      ruleId: "plural-possessive",
+      sourceFeatureBundle: "Number=Plur",
+      targetFeatureBundle: "Number=Plur|Case=Gen",
+      removeSuffix: "s",
+      appendSuffix: "ses"
+    })
+  ]);
+  assert.equal(paradigms.status, "loaded");
+  const result = runDocument("en", "catses", morphology.entries, paradigms.rules);
+  assert.notEqual(result.status, "rejected");
+  assert.equal(result.morphologyProfiles[0].analysis.tokens[0].status, "unmatched");
+});
+
+test("paradigm loader rejects byte tampering and external-origin resources", async () => {
+  const tampered = await loadParadigms("en", [makeParadigmRule("en")], {
+    actualBytes: new TextEncoder().encode('{"tampered":true}\n')
+  });
+  assert.equal(tampered.status, "rejected");
+  assert.equal(tampered.error.code, "paradigm-resource-integrity-mismatch");
+
+  const external = await loadParadigms("en", [makeParadigmRule("en")], {
+    origin: "licensed-external"
+  });
+  assert.equal(external.status, "rejected");
+  assert.equal(external.error.code, "paradigm-package-family-or-origin-invalid");
+});
+
+test("pending paradigm review does not expose productive rules", async () => {
+  const loaded = await loadParadigms("en", [makeParadigmRule("en")], {
+    review: {
+      status: "pending",
+      reviewerReferences: ["reviewer-a"],
+      evidenceReference: "pending-paradigm-review"
+    }
+  });
+  assert.equal(loaded.status, "pending");
+  assert.equal(loaded.rules.length, 0);
+});
+
+test("paradigms from another exact regional variant cannot generate forms", async () => {
+  const morphology = await loadRows("en", [
+    makeRow("en", "cat", {
+      entryId: "en-us-cat",
+      lemma: "cat",
+      featureBundle: "Number=Sing",
+      variantTag: "en-US"
+    })
+  ], { variantTag: "en-US" });
+  const paradigms = await loadParadigms("en", [
+    makeParadigmRule("en", { variantTag: "en-GB" })
+  ], { variantTag: "en-GB" });
+  assert.equal(morphology.status, "loaded");
+  assert.equal(paradigms.status, "loaded");
+  const result = runDocument("en-US", "cats", morphology.entries, paradigms.rules);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "approved-morphology-paradigm-language-mismatch");
+});
+
+test("copied paradigm arrays cannot bypass package verification", async () => {
+  const morphology = await loadRows("en", [
+    makeRow("en", "cat", { lemma: "cat", featureBundle: "Number=Sing" })
+  ]);
+  const paradigms = await loadParadigms("en", [makeParadigmRule("en")]);
+  const result = runDocument("en", "cats", morphology.entries, [...paradigms.rules]);
+  assert.equal(result.status, "rejected");
+  assert.match(result.error.code, /invalid-approved-morphology-paradigms/);
+});
+

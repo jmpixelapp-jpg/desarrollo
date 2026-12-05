@@ -1,3 +1,12 @@
+## 2026-12-05 — DATA-185 a DATA-191: CI completa aprobada
+
+- El último commit de código de PR #351, `3ddf1b3878a7c2857b74716bb16ef156f3046480`, fue validado en dos workflows.
+- Área 2→3 [#47471330493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47471330493): builds A2/A3 aprobados; preparación y auditorías del intake 30/97/194 aprobadas; suite A2 **1.300/1.300**, suite A3 **2.718/2.718**, integración real 2→3 **16/16**, todo SUCCESS.
+- Transversal [#47471330799](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47471330799): build de Áreas 1/2/3; verificación de 30 paquetes, muestras originales locales e interpretación de borradores sintéticos; suites A1 **2.196/2.196**, A2 **1.300/1.300**, A3 **2.718/2.718**; integración inter-áreas **31/31**, todo SUCCESS.
+- Regresiones DATA-187/188/189/190/191 pasaron: reserva concurrente del slot (test 556), diagnóstico de cola humana (853), diagnóstico del reporte de cobertura (864), duplicate resourceId (739) y conflicto combinado hash/sourceId/texto (747).
+- Los pasos DATA-101/110, análisis/descarga de corpus externo y exportación/publicación de cola humana siguen skipped por la política owner reference-only. El workspace tiene 194 espacios, no 194 escritos humanos recibidos.
+- No se modificaron documentos humanos reales ni workspaces privados persistentes. PR #351 continúa abierta y aislada en 2/.
+
 ## 2026-12-05 — refinar diagnóstico cuando coexisten hash inválido y duplicados
 
 - CI detectó que un slot con SHA-256 declarado incorrecto y, simultáneamente, `sourceId`/texto repetidos debía conservar su causa local específica, mientras el segundo slot debía identificarse como conflicto global.

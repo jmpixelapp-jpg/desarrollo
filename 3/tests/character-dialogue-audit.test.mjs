@@ -232,3 +232,15 @@ test("preserves direct, indirect and free-indirect discourse annotations separat
 test("rejects an answer linked to its own utterance ID",()=>{
  assert.throws(()=>audit([event("self-answer","Luis responde a Ana.",{eventKind:"answer",speakerId:"luis",recipientId:"ana",linkedQuestionId:"self-answer"},67)]),/no puede enlazarse a sí misma/u);
 });
+
+test("rejects dialogue evidence that splits a Unicode surrogate pair",()=>{
+ const emojiText="😀Ana pregunta a Luis.";
+ const emojiSnapshot={...snapshot,text:emojiText};
+ const invalidEvent={...event("split","Ana pregunta a Luis.",{}),evidence:{
+  projectId:emojiSnapshot.projectId,documentId:emojiSnapshot.documentId,
+  revision:emojiSnapshot.revision,start:1,end:2,excerpt:emojiText.slice(1,2)
+ }};
+ assert.throws(()=>auditCharacterDialogue({
+  requestId:"unicode-boundary",snapshot:emojiSnapshot,events:[invalidEvent]
+ }),/snapshot exacto/u);
+});

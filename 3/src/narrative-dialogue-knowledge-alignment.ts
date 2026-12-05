@@ -116,18 +116,27 @@ export function alignNarrativeDialogueWithKnowledge(input: {
       }));
       continue;
     }
-    const ordered = [...candidates].sort((a,b)=>a.chronologyOrder-b.chronologyOrder || a.eventId.localeCompare(b.eventId));
+    const sameTimelineCandidates = candidates.filter(event => event.timelineId === turn.timelineId);
+    if (sameTimelineCandidates.length === 0) {
+      findings.push(Object.freeze({
+        utteranceId: turn.utteranceId, characterId: turn.recipientId,
+        informationId: turn.informationId, status: "timeline-mismatch",
+        utteranceEvidence: Object.freeze({ ...turn.evidence }),
+        acquisitionEventIds: Object.freeze(candidates.map(event => event.eventId).sort()),
+        acquisitionEvidence: Object.freeze(candidates.map(event => Object.freeze({ ...event.evidence }))),
+        explanation: "Las adquisiciones explícitas encontradas pertenecen a otras líneas temporales; no se trasladan entre cronologías."
+      }));
+      continue;
+    }
+    const ordered = [...sameTimelineCandidates].sort((a,b)=>a.chronologyOrder-b.chronologyOrder || a.eventId.localeCompare(b.eventId));
     let status: DialogueKnowledgeAlignmentStatus;
     let explanation: string;
     if (turn.status === "ambiguous" || candidates.some(event=>event.status==="ambiguous")) {
       status="ambiguous-evidence";
       explanation="La intervención o al menos una adquisición candidata es ambigua; la alineación queda sin confirmar.";
-    } else if (candidates.length > 1) {
+    } else if (sameTimelineCandidates.length > 1) {
       status="multiple-acquisition-candidates";
       explanation="Hay varias adquisiciones explícitas compatibles con el mismo ID; no se elige una automáticamente.";
-    } else if (candidates[0].timelineId !== turn.timelineId) {
-      status="timeline-mismatch";
-      explanation="La adquisición anotada pertenece a otra línea temporal.";
     } else if (candidates[0].chronologyOrder < turn.chronologyOrder) {
       status="acquisition-before-utterance";
       explanation="La adquisición figura antes de la intervención; esta no puede considerarse origen temporal de esa adquisición.";

@@ -198,7 +198,9 @@
     "verify:punctuation-variant-review-intake": "npm run build && node --test tests/punctuation-variant-review-intake.test.mjs",
     "verify:unicode-decimal-digit": "node scripts/generate-unicode-decimal-digit-data.mjs --check && npm run build && node --test tests/unicode-decimal-digit-data.test.mjs",
     "verify:unicode-script-profile-data": "node scripts/generate-unicode-script-profile-data.mjs --check && npm run build && node --test tests/unicode-script-profile-data.test.mjs",
-    "verify:unicode-text-property-data": "node scripts/generate-unicode-text-property-data.mjs --check && npm run build && node --test tests/unicode-text-property-data.test.mjs"
+    "verify:unicode-text-property-data": "node scripts/generate-unicode-text-property-data.mjs --check && npm run build && node --test tests/unicode-text-property-data.test.mjs",
+    "train:approved-literature-runtime30": "npm run build && node scripts/acquire-train-approved-literature-runtime30.mjs",
+    "verify:approved-literature-runtime30": "npm run build && node --test tests/acquire-train-approved-literature-runtime30.test.mjs tests/external-corpus-policy-hard-stop.test.mjs tests/project-external-corpus-authorization.test.mjs tests/runtime-30-human-validation-intake.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

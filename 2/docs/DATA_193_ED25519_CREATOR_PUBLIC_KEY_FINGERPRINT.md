@@ -14,13 +14,17 @@ Desde la raíz del repositorio:
 
 ```bash
 npm --prefix 2 run inspect:creator-public-key -- --public-key ./creator-ed25519-public.pem
+npm --prefix 2 run inspect:creator-public-key -- --public-key ./creator-ed25519-public.pem --expected-fingerprint 'SHA256:HUELLA_RECIBIDA_POR_CANAL_INDEPENDIENTE'
 ```
+
+La segunda variante compara la huella calculada con un valor recibido por un canal independiente. También se puede entregar el SHA-256 como 64 caracteres hexadecimales minúsculos. Si no coincide, el proceso termina con código 2; un formato inválido termina con código 1.
 
 La salida JSON contiene:
 
 - `status=public-key-inspected-not-trusted`.
 - Algoritmo Ed25519.
 - Huella `SHA256:` en Base64 sin padding y el digest hexadecimal completo.
+- `expectedFingerprint` y `fingerprintMatches` (`null` si no se pidió comparación).
 - `trusted=false`, `identityVerified=false` y `trustStoreModified=false`.
 
 La huella se calcula sobre `publicKey.export({ type: "spki", format: "der" })`, no sobre bytes PEM arbitrarios. La misma clave conserva la misma huella aunque cambien los saltos de línea del archivo.
@@ -35,7 +39,7 @@ La huella se calcula sobre `publicKey.export({ type: "spki", format: "der" })`, 
 
 ## Pruebas
 
-`tests/inspect-human-creator-public-key.test.mjs` cubre huella reproducible contra un digest calculado independientemente, privacidad de salida, rechazo de claves privadas y RSA, archivos vacíos/excesivos, enlaces simbólicos, PEM malformado o múltiple, argumentos inválidos y ayuda.
+`tests/inspect-human-creator-public-key.test.mjs` cubre comparación positiva/negativa de huella y validación de formato, además de huella reproducible contra un digest calculado independientemente, privacidad de salida, rechazo de claves privadas y RSA, archivos vacíos/excesivos, enlaces simbólicos, PEM malformado o múltiple, argumentos inválidos y ayuda.
 
 La prueba usa pares Ed25519 efímeros generados en memoria. No crea claves de autor reales ni las incorpora al trust store.
 

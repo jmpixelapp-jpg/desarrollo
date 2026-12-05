@@ -1,3 +1,9 @@
+## 2026-12-04 — DATA-30: precisión de regresión de presupuestos simultáneos
+
+- La primera ejecución detectó que el test buscaba el literal `maxMentions`, mientras que el mensaje público documentado comunica «alcanzó su límite». Se ajustó la aserción al contrato observable sin cambiar el comportamiento.
+- La implementación conserva ambas causas; la regresión ahora verifica la redacción real del aviso.
+- Commit de ajuste de test: `575f46eccbdd3783b96d77da3aecad7900abd26a`. CI pendiente de repetición.
+  
 ## 2026-12-04 — DATA-30: no ocultar causas simultáneas de truncamiento pronominal
 
 - `src/pronoun-antecedents.ts` conservaba el estado `partial` si el extractor de menciones nominales agotaba su presupuesto, pero cuando también se agotaba `maxAssessments` solo exponía una de las dos causas en `warnings` y `omissions`.

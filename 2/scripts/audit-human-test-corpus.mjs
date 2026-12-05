@@ -61,7 +61,7 @@ function requireUtcDate(value, label) {
   return text;
 }
 function requireRightsBasis(value, label) {
-  if (!RIGHTS_BASES.has(value)) throw new TypeError(label + " debe ser public-domain o CC0-1.0.");
+  if (!RIGHTS_BASES.has(value)) throw new TypeError(label + " debe ser public-domain, CC0-1.0 o CC-BY-SA-4.0.");
   return value;
 }
 function sha256(bytes) { return createHash("sha256").update(bytes).digest("hex"); }

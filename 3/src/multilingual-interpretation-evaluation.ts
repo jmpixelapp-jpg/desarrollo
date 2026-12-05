@@ -1,5 +1,6 @@
 import type { EngineLanguage } from "./contracts.js";
 import { TARGET_CORPUS_LANGUAGES } from "./multilingual-corpus-readiness.js";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
 export const MULTILINGUAL_INTERPRETATION_EVALUATION_VERSION = "0.3.0";
 export const MAX_MULTILINGUAL_EVALUATION_RECORDS = 5_000;
@@ -12,6 +13,8 @@ export interface InterpretationEvaluationRecord {
   readonly recordId: string;
   readonly sourceDocumentId: string;
   readonly language: Exclude<EngineLanguage, "und">;
+  /** Etiqueta regional/variante exacta; omisión significa el tag base del idioma. */
+  readonly variantTag?: string;
   readonly partition: "test";
   readonly textLengthUtf16: number;
   readonly sourceSha256: string;
@@ -27,6 +30,7 @@ export interface InterpretationGoldAnnotation {
   readonly annotationId: string;
   readonly recordId: string;
   readonly language: Exclude<EngineLanguage, "und">;
+  readonly variantTag?: string;
   readonly phenomenon: string;
   readonly label: string;
   readonly start: number;
@@ -39,6 +43,7 @@ export interface InterpretationSystemFinding {
   readonly findingId: string;
   readonly recordId: string;
   readonly language: Exclude<EngineLanguage, "und">;
+  readonly variantTag?: string;
   readonly phenomenon: string;
   readonly label: string;
   readonly start: number;
@@ -49,6 +54,7 @@ export interface InterpretationSystemFinding {
 export interface InterpretationEvaluationUnit {
   readonly recordId: string;
   readonly language: Exclude<EngineLanguage, "und">;
+  readonly variantTag?: string;
   readonly phenomenon: string;
   readonly status: InterpretationUnitStatus;
   readonly goldReviewStatus: "adjudicated" | "pending";
@@ -66,6 +72,7 @@ export interface MultilingualInterpretationEvaluationInput {
 
 export interface InterpretationPhenomenonMetrics {
   readonly language: Exclude<EngineLanguage, "und">;
+  readonly variantTag: string;
   readonly phenomenon: string;
   readonly testDocumentCount: number;
   readonly analyzedUnitCount: number;
@@ -164,6 +171,7 @@ export function evaluateMultilingualInterpretation(
   for (const record of records) {
     if (!record || typeof record !== "object" || !validText(record.recordId) ||
         !validText(record.sourceDocumentId) || !TARGET_CORPUS_LANGUAGES.includes(record.language) ||
+        (record.variantTag !== undefined && (!validText(record.variantTag) || !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language].includes(record.variantTag))) ||
         record.partition !== "test" || !Number.isSafeInteger(record.textLengthUtf16) ||
         record.textLengthUtf16 < 0 || !HASH_PATTERN.test(record.sourceSha256) ||
         !HASH_PATTERN.test(record.canonicalTextSha256) || record.sourceIntegrityVerified !== true ||
@@ -182,6 +190,7 @@ export function evaluateMultilingualInterpretation(
     if (!unit || typeof unit !== "object" || !validText(unit.phenomenon) ||
         !TARGET_CORPUS_LANGUAGES.includes(unit.language) ||
         !recordMap.has(unit.recordId) || recordMap.get(unit.recordId)!.language !== unit.language ||
+        (unit.variantTag ?? unit.language) !== (recordMap.get(unit.recordId)!.variantTag ?? unit.language) ||
         (unit.status !== "analyzed" && unit.status !== "abstained") ||
         (unit.goldReviewStatus !== "adjudicated" && unit.goldReviewStatus !== "pending") ||
         !Array.isArray(unit.goldReviewerReferences) ||
@@ -203,7 +212,7 @@ export function evaluateMultilingualInterpretation(
   for (const gold of goldAnnotations) {
     const record = recordMap.get(gold.recordId);
     if (!record || !validText(gold.annotationId) || goldIds.has(gold.annotationId) ||
-        record.language !== gold.language || !validText(gold.phenomenon) ||
+        record.language !== gold.language || (gold.variantTag ?? gold.language) !== (record.variantTag ?? record.language) || !validText(gold.phenomenon) ||
         !validText(gold.label) || !validOffset(gold.start, gold.end, record.textLengthUtf16) ||
         gold.adjudicated !== true || !Array.isArray(gold.reviewerReferences) ||
         gold.reviewerReferences.length < 2 ||
@@ -228,7 +237,7 @@ export function evaluateMultilingualInterpretation(
   const predictionCounts = new Map<string, { supported: number; candidate: number; ambiguous: number; insufficient: number; truePositive: number; falsePositive: number }>();
   for (const finding of systemFindings) {
     const record = recordMap.get(finding.recordId);
-    if (!record || record.language !== finding.language || !validText(finding.phenomenon) ||
+    if (!record || record.language !== finding.language || (finding.variantTag ?? finding.language) !== (record.variantTag ?? record.language) || !validText(finding.phenomenon) ||
         !validText(finding.label) || !validText(finding.findingId) ||
         !validOffset(finding.start, finding.end, record.textLengthUtf16) ||
         !unitMap.has(unitKey(finding.recordId, finding.language, finding.phenomenon))) {
@@ -263,12 +272,13 @@ export function evaluateMultilingualInterpretation(
     predictionCounts.set(group, counts);
   }
 
-  const groups = new Map<string, { language: InterpretationEvaluationUnit["language"]; phenomenon: string; units: InterpretationEvaluationUnit[] }>();
+  const groups = new Map<string, { language: InterpretationEvaluationUnit["language"]; variantTag: string; phenomenon: string; units: InterpretationEvaluationUnit[] }>();
   for (const unit of units) {
     const key = unitKey(unit.recordId, unit.language, unit.phenomenon);
-    const groupKey = unit.language + "\u0000" + unit.phenomenon;
-    const group: { language: InterpretationEvaluationUnit["language"]; phenomenon: string; units: InterpretationEvaluationUnit[] } =
-      groups.get(groupKey) ?? { language: unit.language, phenomenon: unit.phenomenon, units: [] };
+    const variantTag = unit.variantTag ?? unit.language;
+    const groupKey = unit.language + "\u0000" + variantTag + "\u0000" + unit.phenomenon;
+    const group: { language: InterpretationEvaluationUnit["language"]; variantTag: string; phenomenon: string; units: InterpretationEvaluationUnit[] } =
+      groups.get(groupKey) ?? { language: unit.language, variantTag, phenomenon: unit.phenomenon, units: [] };
     group.units.push(unit);
     groups.set(groupKey, group);
     if (unit.status === "abstained" && predictionCounts.has(key)) throw new TypeError("Una unidad abstendida contiene conteos de predicción.");
@@ -307,6 +317,7 @@ export function evaluateMultilingualInterpretation(
     const abstainedUnitCount = group.units.length - analyzedUnitCount;
     return Object.freeze({
       language: group.language,
+      variantTag: group.variantTag,
       phenomenon: group.phenomenon,
       testDocumentCount: new Set(group.units.map((unit) => unit.recordId)).size,
       analyzedUnitCount,
@@ -327,7 +338,7 @@ export function evaluateMultilingualInterpretation(
       recall,
       f1: f1(precision, recall)
     });
-  }).sort((left, right) => left.language.localeCompare(right.language) || left.phenomenon.localeCompare(right.phenomenon));
+  }).sort((left, right) => left.language.localeCompare(right.language) || left.variantTag.localeCompare(right.variantTag) || left.phenomenon.localeCompare(right.phenomenon));
 
   const languageCoverage: InterpretationLanguageCoverage[] = TARGET_CORPUS_LANGUAGES.map((language) => {
     const languageMetrics = metrics.filter((metric) => metric.language === language);
@@ -380,7 +391,7 @@ export function evaluateMultilingualInterpretation(
       "El emparejamiento exige fenómeno, etiqueta y offsets UTF-16 exactos; no se alinean spans aproximados.",
       "El alcance gold se declara por unidad con dos revisores distintos y adjudicación explícita; cero positivos puede ser un negativo exhaustivamente revisado y no ausencia de revisión.",
       "El resumen languageCoverage enumera siempre los 30 idiomas; measured solo cubre unidades/ fenómenos con alcance gold adjudicado, no la competencia global del idioma.",
-      "Las métricas solo son válidas para el idioma, fenómeno, corpus, variante y partición efectivamente incluidos; no se extrapolan a fenómenos ni variantes no evaluados.",
+      "Las métricas se separan por idioma, variantTag y fenómeno; la omisión de variantTag se interpreta únicamente como el tag base del idioma. No se extrapolan a variantes no evaluadas.",
       "candidate se cuenta como predicción positiva y se informa por separado de supported.",
       "ambiguous e insufficient-evidence se informan como salidas no positivas; la cobertura se mide con unidades analizadas/abstenidas.",
       "El evaluador no autentica hashes, licencias, privacidad, revisores ni procedencia; depende de la evidencia ya verificada por el productor y la revisión humana.",

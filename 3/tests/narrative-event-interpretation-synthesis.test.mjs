@@ -426,7 +426,7 @@ test("recovers supported dialogue from an earlier event in the same document bef
   documents:[{documentId:"chapter-1",revision:1,language:"es",eventIds:["earlier-event","decision-event"]}],
   events:[
    event("earlier-event","chapter-1","El guardia avisó a Ana.",0),
-   event("decision-event","chapter-1,"Ana decidió entrar.",40)
+   event("decision-event","chapter-1","Ana decidió entrar.",40)
   ],
   temporalEdges:[],causalEdges:[],characterImpacts:[]
  };

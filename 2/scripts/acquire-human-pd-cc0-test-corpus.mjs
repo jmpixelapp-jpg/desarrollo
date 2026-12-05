@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 /**
  * DATA-163 — obtains one pre-reviewed, explicit PD/CC0 Wikisource work for
  * private technical acquisition tests. It never updates DATA-30 or product data.
@@ -582,9 +581,6 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  if (!process.argv.slice(2).some(argument => argument === "--help" || argument === "-h")) {
-    assertExternalCorpusOperationDisabled("acquire-human-pd-cc0-test-corpus.mjs");
-  }
   main().then(code => { process.exitCode = code; }).catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "Error desconocido.") + "\\n");
     process.exitCode = 1;

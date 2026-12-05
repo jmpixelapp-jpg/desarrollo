@@ -3470,3 +3470,7 @@ Ajuste posterior de validación: el agregador ahora comprueba estructura de even
 - [x] Reutilizar el análisis base del snapshot exacto y rechazar reportes con proyecto/documento/revisión/idioma discordantes.
 - [x] Exponer informes por documento y contadores agregados de cobertura y revisión humana.
 - [ ] Confirmar CI de Área 3 y contratos cruzados después de la nueva orquestación.
+
+
+- [x] Rechazar reutilización de análisis base con formato de origen discordante o longitud UTF-16 distinta.
+- [ ] Verificar CI tras el endurecimiento del contrato de snapshot.

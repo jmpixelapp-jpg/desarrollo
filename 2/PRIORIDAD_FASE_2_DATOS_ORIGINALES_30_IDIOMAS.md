@@ -1,6 +1,6 @@
 # Carpeta 2 — Obtención y almacenamiento de datos originales en 30 idiomas
 
-Esta carpeta es responsable de la **Fase 2**. Comienza cuando la Carpeta 1 haya superado su puerta de salida 30/30.
+Esta carpeta es responsable de **DATA-30 (Área 2)** y trabaja en paralelo con RUNTIME-30 y COMPRENSIÓN-30 desde el inicio. No espera al cierre de la Carpeta 1. Si un proceso concreto necesita una capacidad runtime aún no disponible, se registra esa dependencia y se continúa con adquisición, creación, manifiestos, auditorías, almacenamiento, pruebas y tareas independientes.
 
 La lista oficial y las reglas completas están en [la prioridad maestra](../PRIORIDAD_MAESTRA_30_IDIOMAS.md).
 
@@ -16,4 +16,4 @@ La lista oficial y las reglas completas están en [la prioridad maestra](../PRIO
 Los textos que redacta el asistente son datos originales sintéticos de prueba. Son contenido real almacenado y sirven para desarrollar y probar el programa; no son respuestas humanas ni corpus humano auténtico. No atribuirlos a personas, no inventar consentimiento y no incorporar contenido de terceros.
 
 ## Criterio de cierre
-Los 30 idiomas tienen archivos con registros originales no vacíos, integridad verificada y cantidades visibles por idioma. Solo entonces la Carpeta 3 debe ejecutar la interpretación sobre estos datos almacenados.
+Los 30 idiomas tienen archivos con registros originales no vacíos, integridad verificada y cantidades visibles por idioma para declarar DATA-30 aceptado. Carpeta 3 desarrolla COMPRENSIÓN-30 en paralelo con contratos y datos disponibles; incorpora progresivamente estos escritos cuando estén listos. Este criterio no bloquea el inicio ni la continuidad de Área 3.

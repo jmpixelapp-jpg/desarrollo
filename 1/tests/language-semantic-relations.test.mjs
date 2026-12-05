@@ -287,3 +287,30 @@ test("semantic role package and mapping contracts run technically for all 30 bas
     assert.equal(result.coverage.supportedRelationCount, 1, language.tag);
   }
 });
+
+
+test("semantic-role evidence preserves UTF-16 token offsets after a supplementary Unicode prefix",async()=>{
+  const {analyzeLanguageSemanticRelations}=await import("../dist/index.js");
+  const {loaded}=await loadFrames();
+  assert.equal(loaded.status,"loaded");
+  const prefix="😀 ";
+  const shift=prefix.length;
+  const text=prefix+SENTENCE;
+  const sentence={
+    index:0,startUtf16:0,endUtf16:text.length,text,status:"analyzed",
+    candidates:[{
+      entryId:"synthetic-prefixed-syntax",annotationKind:"dependency-tree",
+      tokens:TOKENS.map(token=>({...token,startUtf16:token.startUtf16+shift,endUtf16:token.endUtf16+shift})),
+      dependencies:DEPENDENCIES
+    }]
+  };
+  const result=analyzeLanguageSemanticRelations({
+    languageTag:"en",sentence,entries:loaded.entries
+  });
+  assert.equal(result.status,"complete");
+  assert.deepEqual(result.candidates[0].relations.map(item=>[
+    item.semanticRole,item.argument.startUtf16,item.argument.endUtf16,item.argument.text
+  ]),[
+    ["agent",3,7,"Mara"],["patient",15,19,"gate"]
+  ]);
+});

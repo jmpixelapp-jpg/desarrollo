@@ -28,9 +28,16 @@ Se agregaron pruebas para asegurar que:
 2. un pageId distinto del revisado bloquea la adquisición;
 3. un revisionId distinto del revisado bloquea la adquisición;
 4. un cambio de licencia de transcripción bloquea la adquisición;
-5. las divergencias se detectan antes de pedir el HTML.
+5. la ausencia de cualquiera de los tres pins bloquea antes de cualquier petición de red;
+6. el identificador User-Agent enviado a metadatos y HTML coincide con el extractor `0.3.0`.
 
 Las pruebas usan respuestas controladas de API: validan la lógica de seguridad, no equivalen a una descarga Wikisource real ni a una revisión jurídica humana. DATA-182 reincorpora `wikisource-training-corpus.test.mjs` a la suite estándar de Área 2. El test del auditor genérico de solapamiento sigue retenido hasta que se migre su hard-stop compartido de Área 1.
+
+## Validación CI observada
+
+- Área 2→3, run [47454971947](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47454971947), commit `4b7efb771fe88e159cd2af4761e75f05f417b964`: **success**. La suite de Área 2 ejecutó 1.269 pruebas, 1.269 pass, 0 fail; el log incluye DATA-181, DATA-148 y los casos de deriva DATA-182. Área 3 terminó con 2.708/2.708 pruebas y la integración real 2→3 con 16/16.
+- Después se añadieron dos endurecimientos: User-Agent versionado en `bcb87246203712e2f7c1e6298006a1a24e498c3b` y prueba de rechazo de pins ausentes en `8fd054dbace6bbc2679301c397ca0cccb0d264c5`.
+- Los workflows activados para esos últimos commits fueron cancelados antes de completar la suite; no se consideran PASS ni fallo del código. La validación de CI de esos dos cambios queda pendiente de una ejecución no cancelada.
 
 ## Separación, privacidad y límites
 
@@ -42,7 +49,7 @@ Las pruebas usan respuestas controladas de API: validan la lógica de seguridad,
 
 ## Próximos pasos
 
-1. Ejecutar la suite de Área 2 en CI sobre el commit que incorpora DATA-182 y confirmar especialmente `tests/wikisource-training-corpus.test.mjs`.
+1. Obtener una ejecución CI no cancelada del estado actual y confirmar los nuevos casos de pins ausentes y el User-Agent `0.3.0`; el run 47454971947 valida el endurecimiento anterior, no esos dos cambios posteriores.
 2. Preparar un primer manifiesto Wikisource solo con una obra concreta, edición, jurisdicción, revisor y revisión efectivamente examinados, más el pin de metadatos; si cambia cualquier dato, volver a revisar.
 3. Extender cobertura de fuentes externas por idioma base con expedientes concretos; no asignar tags regionales sin revisión nativa humana.
 4. Continuar recibiendo originales humanos propios por DATA-178/179/180, sin convertir material externo o sintético en autoría propia.

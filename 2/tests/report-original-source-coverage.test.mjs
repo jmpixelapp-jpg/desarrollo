@@ -34,7 +34,9 @@ test("DATA-51 produce una cola verificable de 30 idiomas, 97 variantes y 194 fam
   assert.equal(report.receivedSlotCount, 0);
   assert.equal(report.notReceivedSlotCount, 194);
   assert.equal(report.documentCount, 0);
+  assert.equal(report.duplicateTextGroupCount, 0);
   assert.equal(report.duplicateDocumentIdGroupCount, 0);
+  assert.ok(report.slots.every(slot => slot.duplicateTextCount === 0));
   assert.ok(report.slots.every(slot => slot.duplicateDocumentIdCount === 0));
   assert.equal(report.variantsWithNoDocuments, 97);
   assert.equal(report.variantsWithAnyDocuments, 0);
@@ -65,7 +67,7 @@ test("DATA-51 produce una cola verificable de 30 idiomas, 97 variantes y 194 fam
   assert.match(markdown, /es \| es \| literary-corpus/);
   assert.equal(tsv.trimEnd().split("\n").length, 195);
   assert.match(tsv, /^baseLanguage\tlanguageTag\tfamily\tstatus/m);
-  assert.match(tsv, /duplicateDocumentIdCount/m);
+  assert.match(tsv, /duplicateTextCount.*duplicateDocumentIdCount/m);
 });
 
 test("DATA-51 distingue recepción, revisión pendiente y espacios aún vacíos por variante", async t => {

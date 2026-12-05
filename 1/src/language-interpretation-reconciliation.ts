@@ -411,7 +411,7 @@ function pushFinding(
   }));
 }
 
-export function reconcileLanguageInterpretationEvidence(
+function reconcileLanguageInterpretationEvidenceUnchecked(
   input: unknown
 ): LanguageInterpretationReconciliationResult {
   if (!isRecord(input) || !onlyKeys(input, [
@@ -1024,4 +1024,23 @@ export function reconcileLanguageInterpretationEvidence(
     warnings: Object.freeze(findings.map(item => item.code)),
     limitations: LIMITATIONS
   });
+}
+
+
+/**
+ * Public fault boundary for all six evidence layers.
+ * Malformed or incomplete nested layer output becomes a typed rejection;
+ * caller data must never leak an uncaught exception into the document runtime.
+ */
+export function reconcileLanguageInterpretationEvidence(
+  input: unknown
+): LanguageInterpretationReconciliationResult {
+  try {
+    return reconcileLanguageInterpretationEvidenceUnchecked(input);
+  } catch {
+    return rejected(
+      "invalid-layer-result-structure",
+      "Una de las salidas morfológica, sintáctica, gramatical, contextual, semántica o pragmática está incompleta o malformada."
+    );
+  }
 }

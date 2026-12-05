@@ -529,3 +529,45 @@ test("pragmatic recognition stays ambiguous when the configured evidence margin 
   );
   assert.equal(result.occurrences[0].candidates[0].minimumScoreMargin, 3);
 });
+
+test("pragmatic idiom may use a cue in an adjacent sentence of the supplied block", async () => {
+  const { loaded } = await loadEntries();
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const contextText = "The secret had troubled Mara all morning. Mara finally decided to spill the beans.";
+  const contextStartUtf16 = 250;
+  const text = "Mara finally decided to spill the beans.";
+  const localTarget = contextText.lastIndexOf(text);
+  const startUtf16 = contextStartUtf16 + localTarget;
+  const result = analyzeLanguagePragmatics({
+    languageTag: "en",
+    startUtf16,
+    text,
+    contextText,
+    contextStartUtf16,
+    entries: loaded.entries
+  });
+  assert.equal(result.status, "complete", JSON.stringify(result));
+  assert.equal(result.contextWindow.scope, "provided-context-window");
+  assert.equal(result.source.startUtf16, startUtf16);
+  assert.equal(result.source.endUtf16, startUtf16 + text.length);
+  const occurrence = result.occurrences.find(item => item.expression === "spill the beans");
+  assert.ok(occurrence);
+  assert.equal(occurrence.decision, "recognized");
+  const secret = occurrence.candidates[0].positiveEvidence.find(item => item.cue === "secret");
+  assert.ok(secret);
+  assert.equal(contextText.slice(secret.startUtf16 - contextStartUtf16, secret.endUtf16 - contextStartUtf16), "secret");
+});
+
+test("pragmatics rejects context windows that do not contain the exact target sentence", async () => {
+  const { loaded } = await loadEntries();
+  const result = analyzeLanguagePragmatics({
+    languageTag: "en",
+    startUtf16: 10,
+    text: "Mara spilled the beans.",
+    contextText: "A different paragraph without the target phrase.",
+    contextStartUtf16: 0,
+    entries: loaded.entries
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "pragmatics-context-window-does-not-contain-target");
+});

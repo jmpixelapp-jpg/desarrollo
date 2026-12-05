@@ -2575,3 +2575,8 @@ Se extendió `understandMultilingualProject` para recibir `pronounAntecedentDisc
 ## 2026-12-05 — conexión de la tubería candidata al orquestador de comprensión de proyecto
 
 Se conectó `analyzeMultilingualComprehensionCandidates` a `understandMultilingualProject` mediante `comprehensionDrafts` por documento. La tubería ahora acepta un `baseUnderstanding` previamente calculado y valida su identidad de proyecto, documento, revisión e idioma. Así el orquestador comparte el análisis base del mismo snapshot en vez de ejecutar dos veces la comprensión documental. Los resultados se exponen en `comprehensionCandidatePipelines` y se agregan documentos, módulos ejecutados y tareas de revisión humana. Se añadieron pruebas de orquestación y de rechazo de reporte base obsoleto. Commits `2d4fb88c0dceef7680ec93cc5af023a8f1277465`, `d68a447cf37a2ec27a7ecdb3c89dffde0e73f16b`, `348ef5038452eed604a05d8c62a8bda0366f9991`, `8482286219e749173d67cc3f84c9e448538a2a4f`.
+
+
+### Endurecimiento del contrato de reutilización del análisis base
+
+La tubería de comprensión candidata ahora verifica `sourceFormat` y `integrity.utf16Length` además de proyecto, documento, revisión e idioma antes de aceptar un informe base externo. Se agregó una prueba que rechaza tanto formato distinto como texto de longitud distinta. No se afirma identidad criptográfica del contenido; se valida el alcance declarado por el contrato actual. Commits `6435d022d6c267e117d642d4044388fb2f3e936e` y `b01bbd93a8560c9ab305ec8fd66020dfe2a2cd86`.

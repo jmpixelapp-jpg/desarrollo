@@ -395,18 +395,32 @@ test("verified morphology-syntax integration traverses all 30 base locales", asy
 });
 
 test("processLanguageDocument preserves reviewed clause relation and connector evidence", async () => {
-  const sentence = "When the tide receded, the children discovered a path between the rocks.";
+  const sentence = "Mara leaves when tides fall";
   const syntaxRows = [{
     schemaVersion: "1.0.0",
     entryId: "en:temporal-clause:reviewed",
     variantTag: "en",
     sentence,
+    tokens: [
+      { id: 1, startUtf16: 0, endUtf16: 4, text: "Mara", lemma: "Mara", upos: "PROPN" },
+      { id: 2, startUtf16: 5, endUtf16: 11, text: "leaves", lemma: "leave", upos: "VERB" },
+      { id: 3, startUtf16: 12, endUtf16: 16, text: "when", lemma: "when", upos: "SCONJ" },
+      { id: 4, startUtf16: 17, endUtf16: 22, text: "tides", lemma: "tide", upos: "NOUN" },
+      { id: 5, startUtf16: 23, endUtf16: 27, text: "fall", lemma: "fall", upos: "VERB" }
+    ],
+    dependencies: [
+      { dependentId: 1, headId: 2, relation: "nsubj" },
+      { dependentId: 2, headId: 0, relation: "root" },
+      { dependentId: 3, headId: 5, relation: "mark" },
+      { dependentId: 4, headId: 5, relation: "nsubj" },
+      { dependentId: 5, headId: 2, relation: "advcl" }
+    ],
     relation: "temporal",
     construction: "subordinate-temporal-clause",
-    connector: { text: "When", role: "subordinating-conjunction", startUtf16: 0, endUtf16: 4 },
+    connector: { text: "when", role: "subordinating-conjunction", startUtf16: 12, endUtf16: 16 },
     clauses: [
-      { text: "When the tide receded", role: "subordinate", startUtf16: 0, endUtf16: 21 },
-      { text: "the children discovered a path between the rocks", role: "main", startUtf16: 23, endUtf16: 71 }
+      { text: "Mara leaves", role: "main", startUtf16: 0, endUtf16: 11 },
+      { text: "when tides fall", role: "subordinate", startUtf16: 12, endUtf16: 27 }
     ]
   }];
   const resourceId = "runtime-syntax-clause-en";
@@ -434,9 +448,16 @@ test("processLanguageDocument preserves reviewed clause relation and connector e
   const clauseEvidence = result.grammaticalRelationProfiles[0].analysis.candidates[0].clauseEvidence;
   assert.equal(clauseEvidence.relation, "temporal");
   assert.equal(clauseEvidence.construction, "subordinate-temporal-clause");
-  assert.deepEqual(clauseEvidence.clauses.map(clause => clause.role), ["subordinate", "main"]);
-  assert.equal(clauseEvidence.connector.text, "When");
-  assert.equal(clauseEvidence.connector.startUtf16, 0);
+  assert.deepEqual(clauseEvidence.clauses.map(clause => clause.role), ["main", "subordinate"]);
+  assert.equal(clauseEvidence.connector.text, "when");
+  assert.equal(clauseEvidence.connector.startUtf16, 12);
   assert.equal(clauseEvidence.provenance.sourceReference, "project-authored-test:runtime-syntax-clause-en");
+  assert.deepEqual(clauseEvidence.dependencyAlignment.map(item => item.status), [
+    "within-same-clause", "root-attachment", "within-same-clause",
+    "within-same-clause", "crosses-clause-boundary"
+  ]);
+  assert.equal(clauseEvidence.dependencyAlignment[4].dependency.relation, "advcl");
+  assert.deepEqual(clauseEvidence.dependencyAlignment[4].dependentClauseIndexes, [1]);
+  assert.deepEqual(clauseEvidence.dependencyAlignment[4].headClauseIndexes, [0]);
 });
 

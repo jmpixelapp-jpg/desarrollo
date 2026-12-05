@@ -762,6 +762,8 @@ export type {
   LanguageMorphosyntaxFeatureStatus,
   LanguageMorphosyntaxFeatureCompatibility,
   LanguageMorphosyntaxClauseSpanEvidence,
+  LanguageMorphosyntaxClauseDependencyAlignmentStatus,
+  LanguageMorphosyntaxClauseDependencyAlignment,
   LanguageMorphosyntaxClauseEvidence,
   LanguageMorphosyntaxTokenEvidence,
   LanguageMorphosyntaxDependencyRelation,

@@ -12,8 +12,8 @@ import type {
   LanguageSyntaxSentenceResult
 } from "./language-syntax.js";
 
-export const LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION = "1.2.0" as const;
-export const LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION = "0.3.0" as const;
+export const LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION = "1.3.0" as const;
+export const LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION = "0.4.0" as const;
 
 export type LanguageMorphosyntaxEvidenceStatus =
   | "consistent"
@@ -60,11 +60,29 @@ export interface LanguageMorphosyntaxClauseSpanEvidence {
   readonly endUtf16: number;
 }
 
+export type LanguageMorphosyntaxClauseDependencyAlignmentStatus =
+  | "within-same-clause"
+  | "crosses-clause-boundary"
+  | "root-attachment"
+  | "partial-token-overlap"
+  | "outside-annotated-clauses";
+
+export interface LanguageMorphosyntaxClauseDependencyAlignment {
+  readonly dependency: LanguageSyntaxDependency;
+  /** Innermost clause spans containing the dependent token, zero-based in the source annotation. */
+  readonly dependentClauseIndexes: readonly number[];
+  /** Innermost clause spans containing the head token; empty for the artificial root. */
+  readonly headClauseIndexes: readonly number[];
+  readonly status: LanguageMorphosyntaxClauseDependencyAlignmentStatus;
+}
+
 export interface LanguageMorphosyntaxClauseEvidence {
   readonly relation?: string;
   readonly construction?: string;
   readonly clauses: readonly LanguageMorphosyntaxClauseSpanEvidence[];
   readonly connector?: LanguageMorphosyntaxClauseSpanEvidence;
+  /** Geometric alignment of original dependency arcs to clause spans; no edges are inferred. */
+  readonly dependencyAlignment: readonly LanguageMorphosyntaxClauseDependencyAlignment[];
   readonly provenance: {
     readonly sourceReference: string;
     readonly reviewEvidenceReference: string;
@@ -387,6 +405,63 @@ function relationStatus(
   return "consistent";
 }
 
+function innermostClauseMembership(
+  token: LanguageMorphosyntaxTokenEvidence,
+  clauses: readonly LanguageMorphosyntaxClauseSpanEvidence[]
+): { readonly clauseIndexes: readonly number[]; readonly partialOverlap: boolean } {
+  const containing: { readonly index: number; readonly width: number }[] = [];
+  let partialOverlap = false;
+  for (let index = 0; index < clauses.length; index++) {
+    const clause = clauses[index];
+    const overlaps = token.startUtf16 < clause.endUtf16 && token.endUtf16 > clause.startUtf16;
+    const contains = token.startUtf16 >= clause.startUtf16 && token.endUtf16 <= clause.endUtf16;
+    if (contains) containing.push({ index, width: clause.endUtf16 - clause.startUtf16 });
+    else if (overlaps) partialOverlap = true;
+  }
+  if (containing.length === 0) {
+    return { clauseIndexes: Object.freeze([]), partialOverlap };
+  }
+  const minimumWidth = Math.min(...containing.map(item => item.width));
+  return {
+    clauseIndexes: Object.freeze(containing
+      .filter(item => item.width === minimumWidth)
+      .map(item => item.index)),
+    partialOverlap
+  };
+}
+
+function alignDependenciesToClauses(
+  relations: readonly LanguageMorphosyntaxDependencyRelation[],
+  clauses: readonly LanguageMorphosyntaxClauseSpanEvidence[]
+): readonly LanguageMorphosyntaxClauseDependencyAlignment[] {
+  return Object.freeze(relations.map(relation => {
+    const dependent = innermostClauseMembership(relation.dependent, clauses);
+    const headIsRoot = "kind" in relation.head;
+    const head = headIsRoot
+      ? { clauseIndexes: Object.freeze([]) as readonly number[], partialOverlap: false }
+      : innermostClauseMembership(relation.head, clauses);
+    let status: LanguageMorphosyntaxClauseDependencyAlignmentStatus;
+    if (dependent.partialOverlap || head.partialOverlap) {
+      status = "partial-token-overlap";
+    } else if (headIsRoot) {
+      status = dependent.clauseIndexes.length > 0
+        ? "root-attachment"
+        : "outside-annotated-clauses";
+    } else if (dependent.clauseIndexes.length > 0 && head.clauseIndexes.length > 0) {
+      const common = dependent.clauseIndexes.some(index => head.clauseIndexes.includes(index));
+      status = common ? "within-same-clause" : "crosses-clause-boundary";
+    } else {
+      status = "outside-annotated-clauses";
+    }
+    return Object.freeze({
+      dependency: relation.dependency,
+      dependentClauseIndexes: dependent.clauseIndexes,
+      headClauseIndexes: head.clauseIndexes,
+      status
+    });
+  }));
+}
+
 function prepareClauseEvidence(
   rawCandidate: unknown,
   sentence: LanguageSyntaxSentenceResult
@@ -500,6 +575,7 @@ function prepareClauseEvidence(
     ...(construction === undefined ? {} : { construction }),
     clauses: Object.freeze(clauses),
     ...(connector === undefined ? {} : { connector }),
+    dependencyAlignment: Object.freeze([]),
     provenance: Object.freeze({
       sourceReference: provenance.sourceReference,
       reviewEvidenceReference: provenance.reviewEvidenceReference,
@@ -737,7 +813,17 @@ export function reconcileLanguageMorphosyntax(input: unknown): LanguageMorphosyn
         else unverifiedCount++;
       }
 
-      const candidateComplete = relations.length > 0 &&
+      const clauseEvidenceWithDependencies = clauseEvidence === null
+        ? null
+        : Object.freeze({
+            ...clauseEvidence,
+            dependencyAlignment: alignDependenciesToClauses(relations, clauseEvidence.clauses)
+          });
+      const hasPartialClauseAlignment =
+        clauseEvidenceWithDependencies?.dependencyAlignment.some(item =>
+          item.status === "partial-token-overlap"
+        ) ?? false;
+      const candidateComplete = !hasPartialClauseAlignment && relations.length > 0 &&
         relations.every(relation =>
           relation.status === "consistent" &&
           relation.featureCompatibilityChecks.every(check =>
@@ -748,7 +834,7 @@ export function reconcileLanguageMorphosyntax(input: unknown): LanguageMorphosyn
         syntaxEntryId: rawCandidate.entryId,
         annotationKind: rawCandidate.annotationKind,
         status: candidateComplete ? "complete" : "partial",
-        clauseEvidence: clauseEvidence as LanguageMorphosyntaxClauseEvidence | null,
+        clauseEvidence: clauseEvidenceWithDependencies,
         relations: Object.freeze(relations),
         coverage: Object.freeze({
           dependencyCount: relations.length,
@@ -771,6 +857,11 @@ export function reconcileLanguageMorphosyntax(input: unknown): LanguageMorphosyn
     }
     if (dependencyCount === 0) warnings.push("syntax-candidate-has-no-dependency-edges");
     if (unverifiedCount > 0) warnings.push("some-dependency-endpoints-lack-exact-morphology-evidence");
+    if (candidateProfiles.some(candidate =>
+      candidate.clauseEvidence?.dependencyAlignment.some(item =>
+        item.status === "partial-token-overlap"
+      )
+    )) warnings.push("some-dependency-tokens-partially-overlap-clause-boundaries");
     if (ambiguousCount > 0) warnings.push("morphology-or-syntax-evidence-remains-ambiguous");
     if (conflictCount > 0) warnings.push("syntax-and-morphology-upos-evidence-conflicts");
     const featureChecks = candidateProfiles.flatMap(candidate =>

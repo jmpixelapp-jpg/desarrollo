@@ -410,6 +410,13 @@ test("explicit clause relation, connector and source provenance survive morphosy
   assert.equal(candidate.clauseEvidence.provenance.sourceReference,
     "project-original:temporal-clause-test");
   assert.equal(candidate.clauseEvidence.provenance.resourceSha256, "c".repeat(64));
+  assert.deepEqual(
+    candidate.clauseEvidence.dependencyAlignment.map(item => item.status),
+    ["within-same-clause", "root-attachment", "within-same-clause", "within-same-clause", "crosses-clause-boundary"]
+  );
+  assert.deepEqual(candidate.clauseEvidence.dependencyAlignment[4].dependentClauseIndexes, [1]);
+  assert.deepEqual(candidate.clauseEvidence.dependencyAlignment[4].headClauseIndexes, [0]);
+  assert.equal(candidate.clauseEvidence.dependencyAlignment[4].dependency.relation, "advcl");
 });
 
 test("clause relation spans that do not match exact source offsets are rejected", () => {
@@ -440,5 +447,81 @@ test("clause relation spans that do not match exact source offsets are rejected"
   });
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "syntax-clause-source-span-mismatch");
+});
+
+test("dependency arcs that only partially overlap an annotated clause are never reported as aligned", () => {
+  const text = "Mara leaves";
+  const sentence = {
+    index: 0,
+    startUtf16: 0,
+    endUtf16: text.length,
+    text,
+    status: "analyzed",
+    candidates: [{
+      entryId: "syntax-partial-clause-boundary",
+      annotationKind: "dependency-tree",
+      tokens: [
+        { id: 1, startUtf16: 0, endUtf16: 4, text: "Mara", lemma: "Mara", upos: "PROPN" },
+        { id: 2, startUtf16: 5, endUtf16: 11, text: "leaves", lemma: "leave", upos: "VERB" }
+      ],
+      dependencies: [
+        { dependentId: 1, headId: 2, relation: "nsubj" },
+        { dependentId: 2, headId: 0, relation: "root" }
+      ],
+      clauses: [
+        { text: "Mara lea", role: "partial", startUtf16: 0, endUtf16: 8 }
+      ],
+      relation: "fragment",
+      provenance: {
+        sourceReference: "project-original:partial-clause-boundary",
+        reviewEvidenceReference: "review:partial-clause-boundary",
+        reviewerReferences: ["reviewer-a", "reviewer-b"],
+        reviewedAt: "2026-12-05T00:00:00.000Z",
+        resourceSha256: "e".repeat(64)
+      }
+    }]
+  };
+  const morphology = {
+    schemaVersion: "1.0.0",
+    engineVersion: "0.1.0",
+    operation: "analyze-language-morphology",
+    status: "complete",
+    language: { tag: "en", baseLanguage: "en", resolution: "exact-variant" },
+    source: { startUtf16: 0, endUtf16: text.length, textLengthUtf16: text.length },
+    method: "reviewed-exact-form-lookup",
+    coverage: {
+      lexicalUnitCount: 2, analyzedTokenCount: 2, ambiguousTokenCount: 0,
+      unmatchedTokenCount: 0, complete: true
+    },
+    tokens: [
+      {
+        index: 0, startUtf16: 0, endUtf16: 4, surfaceForm: "Mara", status: "analyzed",
+        candidates: [{
+          lemma: "Mara", upos: "PROPN", featureBundle: "_", features: {},
+          entryIds: ["mara"], resourceIds: ["morph-en"], provenance: []
+        }]
+      },
+      {
+        index: 1, startUtf16: 5, endUtf16: 11, surfaceForm: "leaves", status: "analyzed",
+        candidates: [{
+          lemma: "leave", upos: "VERB", featureBundle: "_", features: {},
+          entryIds: ["leaves"], resourceIds: ["morph-en"], provenance: []
+        }]
+      }
+    ],
+    warnings: [],
+    limitations: []
+  };
+  const result = reconcileLanguageMorphosyntax({
+    languageTag: "en",
+    sentence,
+    morphology
+  });
+  assert.equal(result.status, "partial");
+  const profile = result.candidates[0];
+  assert.equal(profile.status, "partial");
+  assert.deepEqual(profile.clauseEvidence.dependencyAlignment.map(item => item.status),
+    ["partial-token-overlap", "partial-token-overlap"]);
+  assert.ok(result.warnings.includes("some-dependency-tokens-partially-overlap-clause-boundaries"));
 });
 

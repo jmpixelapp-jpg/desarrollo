@@ -337,9 +337,10 @@ function validateSyntaxSpans(
       endUtf16: value.endUtf16 as number
     }));
   }
-  spans.sort((left, right) => left.startUtf16 - right.startUtf16 || left.endUtf16 - right.endUtf16);
+  spans.sort((left, right) => left.startUtf16 - right.startUtf16 || right.endUtf16 - left.endUtf16);
   for (const span of spans) {
-    if (!options.allowOverlap && span.startUtf16 < previousEnd) return null;
+    // Fully nested spans are valid constituent/clause structure; crossing spans are not.
+    if (!options.allowOverlap && span.startUtf16 < previousEnd && span.endUtf16 > previousEnd) return null;
     previousEnd = Math.max(previousEnd, span.endUtf16);
   }
   return Object.freeze(spans);

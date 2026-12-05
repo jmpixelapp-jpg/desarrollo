@@ -419,3 +419,9 @@ test("rechaza un presupuesto inválido de marcas en la ingesta JSONL",()=>{
     /maxPunctuationMarksPerDocument/
   );
 });
+
+test("rechaza claves JSON duplicadas incluso cuando JSON.parse conservaría silenciosamente la última",()=>{
+  const text=jsonl(validRows());
+  const ambiguous=text.replace('"documentId":"doc-1"','"documentId":"doc-1","\\u0064ocumentId":"shadow-doc"');
+  assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(ambiguous)),/Clave JSON duplicada en línea 1: documentId/u);
+});

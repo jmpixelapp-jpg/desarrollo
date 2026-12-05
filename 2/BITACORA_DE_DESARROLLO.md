@@ -3778,3 +3778,16 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 2026-12-05 — La primera ejecución de la nueva suite DATA-30 reveló tres expectativas heredadas incompatibles con reference-only: auditor humano CLI aún esperaba lectura de workspace; preparador esperaba crear workspace; la prueba nueva esperaba el texto estándar del guard para `prepare-external-training-corpus`. Se corrigió el guard estándar y se cambiaron las pruebas para aceptar `--help` seguro, pero exigir bloqueo para ejecución real; el README del workspace ahora prohíbe poblarlo y mantiene `resources: []`. Nueva CI del HEAD final pendiente.
 
 2026-12-05 — DATA-30: la ingesta JSONL ahora detecta claves de objeto duplicadas antes de aceptar el registro, incluidas claves equivalentes expresadas con escape Unicode (documentId / \u0064ocumentId). Se conserva el parseo único con JSON.parse y se añade una prueba de regresión que evita que parsers distintos interpreten metadatos diferentes. Type-check/build, suite de Área 2 y auditorías de corpus propio: SUCCESS. Integración Área 2→3 #47480803122 y transversal #47480803157: SUCCESS, incluidas las pruebas reales productor-consumidor. Sin lectura ni adquisición de corpus externo.
+
+
+## DATA-193 — huella de clave pública Ed25519 para alta manual segura (2026-12-05)
+
+- Añadidos `scripts/inspect-human-creator-public-key.mjs`, comando npm `inspect:creator-public-key`, y seis escenarios de prueba en `tests/inspect-human-creator-public-key.test.mjs`.
+- La huella SHA-256 se calcula sobre DER/SPKI; se ofrecen formatos Base64 `SHA256:` y hexadecimal.
+- Solo lectura: no imprime PEM ni ruta, no hace red, no inscribe ni confía claves y no modifica el trust store.
+- Rechaza claves privadas, claves no Ed25519, PEM malformado/múltiple, enlaces simbólicos, archivos no regulares/vacíos y archivos >16 KiB.
+- Ficha: `docs/DATA_193_ED25519_CREATOR_PUBLIC_KEY_FINGERPRINT.md`; índice y estado del Área 2 actualizados.
+- **Pruebas específicas:** 6/6 PASS local con Node 22. **CI inicial:** type-check/build Área 2 y 3 PASS; 16/16 integraciones 2→3 PASS; la suite completa mostró fallos de policy en 2/ y 3/ por el commit transitorio OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05 que contradijo los tests REFERENCE-ONLY. Después, main restauró OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03 con commits 0a7c7973, 17481256 y 695c4e65. No atribuir esos fallos al CLI: su suite específica pasó.
+- Esta tanda no descarga, ingiere ni crea escritos de autor; no cambia 0/194 ni los gates.
+- **Siguiente paso:** repetir build/tests e integración 2→3 sobre el merge ref actualizado; mantener la PR como borrador hasta contar con esos resultados.
+

@@ -1,3 +1,15 @@
+## DATA-193 — inspección de huella Ed25519 del creador (5 de diciembre de 2026)
+
+Se implementó `scripts/inspect-human-creator-public-key.mjs` y el comando `inspect:creator-public-key`. Calcula la huella SHA-256 de la clave pública en DER/SPKI para que el responsable pueda compararla por un canal independiente antes de un alta manual. Rechaza bloques privados, claves no Ed25519, PEM incorrecto/múltiple, enlaces simbólicos y archivos no regulares o mayores de 16 KiB.
+
+La herramienta es de solo lectura: `trusted=false`, `identityVerified=false`, `trustStoreModified=false`. No inscribe claves, no autentica identidad, no genera datos ni cambia la disponibilidad del intake. Se incorporó una suite de seis escenarios en `tests/inspect-human-creator-public-key.test.mjs` y la ficha `docs/DATA_193_ED25519_CREATOR_PUBLIC_KEY_FINGERPRINT.md`.
+
+**Validación específica:** 6/6 pruebas nuevas PASS en ejecución local Node 22; type-check y build del Área 2 PASS en CI. La primera suite interáreas quedó fallida por un estado transitorio de política en el commit base que no coincidía con los tests reference-only; el HEAD actual de main restauró OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03. La validación completa debe repetirse sobre el nuevo merge ref antes de declarar CI PASS.
+
+**Límite:** no se ha incorporado una clave real verificada al trust store ni se ha recibido un manuscrito humano nuevo. El inventario humano sigue en 0/194 slots conocidos. Este avance prepara el paso de comprobación de clave; no cambia cobertura, gates ni política de fuentes.
+
+---
+
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## DATA-180 — atestación Ed25519 ligada al escrito exacto (4 de diciembre de 2026)

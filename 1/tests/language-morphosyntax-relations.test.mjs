@@ -346,3 +346,99 @@ test("a feature unmarked on one existing morphology entry is not-applicable, not
   assert.equal(result.warnings.includes("some-dependency-feature-comparisons-lack-bilateral-annotations"), false);
 });
 
+test("explicit clause relation, connector and source provenance survive morphosyntax reconciliation", () => {
+  const text = "Mara leaves when tides fall";
+  const syntaxSentenceWithClauses = {
+    index: 0,
+    startUtf16: 0,
+    endUtf16: text.length,
+    text,
+    status: "analyzed",
+    candidates: [{
+      entryId: "syntax-temporal-clause",
+      annotationKind: "hybrid",
+      tokens: [
+        { id: 1, startUtf16: 0, endUtf16: 4, text: "Mara", lemma: "Mara", upos: "PROPN" },
+        { id: 2, startUtf16: 5, endUtf16: 11, text: "leaves", lemma: "leave", upos: "VERB" },
+        { id: 3, startUtf16: 12, endUtf16: 16, text: "when", lemma: "when", upos: "SCONJ" },
+        { id: 4, startUtf16: 17, endUtf16: 22, text: "tides", lemma: "tide", upos: "NOUN" },
+        { id: 5, startUtf16: 23, endUtf16: 27, text: "fall", lemma: "fall", upos: "VERB" }
+      ],
+      dependencies: [
+        { dependentId: 1, headId: 2, relation: "nsubj" },
+        { dependentId: 2, headId: 0, relation: "root" },
+        { dependentId: 3, headId: 5, relation: "mark" },
+        { dependentId: 4, headId: 5, relation: "nsubj" },
+        { dependentId: 5, headId: 2, relation: "advcl" }
+      ],
+      clauses: [
+        { text: "Mara leaves", role: "principal", startUtf16: 0, endUtf16: 11 },
+        { text: "when tides fall", role: "subordinada", startUtf16: 12, endUtf16: 27 }
+      ],
+      connector: { text: "when", role: "nexo", startUtf16: 12, endUtf16: 16 },
+      relation: "temporal",
+      construction: "subordinate-temporal",
+      provenance: {
+        sourceReference: "project-original:temporal-clause-test",
+        reviewEvidenceReference: "review:temporal-clause-test",
+        reviewerReferences: ["reviewer-a", "reviewer-b"],
+        reviewedAt: "2026-12-05T00:00:00.000Z",
+        resourceSha256: "c".repeat(64)
+      }
+    }]
+  };
+
+  const result = reconcileLanguageMorphosyntax({
+    languageTag: "en",
+    sentence: syntaxSentenceWithClauses
+  });
+  assert.equal(result.status, "partial",
+    "clause evidence is retained, but absent morphology still prevents dependency validation");
+  const candidate = result.candidates[0];
+  assert.equal(candidate.clauseEvidence.relation, "temporal");
+  assert.equal(candidate.clauseEvidence.construction, "subordinate-temporal");
+  assert.deepEqual(candidate.clauseEvidence.clauses.map(clause => clause.role),
+    ["principal", "subordinada"]);
+  assert.deepEqual(candidate.clauseEvidence.clauses.map(clause => clause.text),
+    ["Mara leaves", "when tides fall"]);
+  assert.deepEqual(candidate.clauseEvidence.connector, {
+    text: "when",
+    role: "nexo",
+    startUtf16: 12,
+    endUtf16: 16
+  });
+  assert.equal(candidate.clauseEvidence.provenance.sourceReference,
+    "project-original:temporal-clause-test");
+  assert.equal(candidate.clauseEvidence.provenance.resourceSha256, "c".repeat(64));
+});
+
+test("clause relation spans that do not match exact source offsets are rejected", () => {
+  const sentence = syntaxSentence({
+    text: "Mara leaves when tides fall",
+    candidates: [syntaxCandidate("invalid-clause", {
+      dependencies: [],
+      tokens: []
+    })]
+  });
+  const badCandidate = {
+    ...sentence.candidates[0],
+    clauses: [
+      { text: "altered clause", role: "subordinada", startUtf16: 0, endUtf16: 11 }
+    ],
+    relation: "temporal",
+    provenance: {
+      sourceReference: "project-original:bad-clause",
+      reviewEvidenceReference: "review:bad-clause",
+      reviewerReferences: ["reviewer-a", "reviewer-b"],
+      reviewedAt: "2026-12-05T00:00:00.000Z",
+      resourceSha256: "d".repeat(64)
+    }
+  };
+  const result = reconcileLanguageMorphosyntax({
+    languageTag: "en",
+    sentence: { ...sentence, candidates: [badCandidate] }
+  });
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "syntax-clause-source-span-mismatch");
+});
+

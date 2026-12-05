@@ -12,8 +12,8 @@ import type {
   LanguageSyntaxSentenceResult
 } from "./language-syntax.js";
 
-export const LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION = "1.1.0" as const;
-export const LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION = "0.2.0" as const;
+export const LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION = "1.2.0" as const;
+export const LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION = "0.3.0" as const;
 
 export type LanguageMorphosyntaxEvidenceStatus =
   | "consistent"
@@ -53,10 +53,33 @@ export interface LanguageMorphosyntaxDependencyRelation {
   readonly featureCompatibilityChecks: readonly LanguageMorphosyntaxFeatureCompatibility[];
 }
 
+export interface LanguageMorphosyntaxClauseSpanEvidence {
+  readonly text: string;
+  readonly role: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+}
+
+export interface LanguageMorphosyntaxClauseEvidence {
+  readonly relation?: string;
+  readonly construction?: string;
+  readonly clauses: readonly LanguageMorphosyntaxClauseSpanEvidence[];
+  readonly connector?: LanguageMorphosyntaxClauseSpanEvidence;
+  readonly provenance: {
+    readonly sourceReference: string;
+    readonly reviewEvidenceReference: string;
+    readonly reviewerReferences: readonly string[];
+    readonly reviewedAt: string;
+    readonly resourceSha256: string;
+  };
+}
+
 export interface LanguageMorphosyntaxCandidateProfile {
   readonly syntaxEntryId: string;
   readonly annotationKind: string;
   readonly status: "complete" | "partial";
+  /** Exact reviewed clause relation evidence; null when the syntax entry has none. */
+  readonly clauseEvidence: LanguageMorphosyntaxClauseEvidence | null;
   readonly relations: readonly LanguageMorphosyntaxDependencyRelation[];
   readonly coverage: {
     readonly dependencyCount: number;
@@ -150,7 +173,8 @@ const LIMITATIONS = Object.freeze([
   "Las comprobaciones de número/persona en nsubj y de número/género/caso en amod o det son diagnósticos conservadores, no reglas universales ni pruebas de agramaticalidad; solo usan rasgos anotados a ambos lados.",
   "Las lecturas morfológicas y las anotaciones sintácticas ambiguas se conservan. Un desacuerdo se marca como ambiguo o conflictivo y nunca se resuelve por mayoría.",
   "Un rasgo no verificable indica ausencia de evidencia comparable; no equivale a una relación falsa ni a un error del texto.",
-  "Esta capa no infiere roles semánticos, causalidad, significado contextual, idiomatismos, pragmática ni comprensión narrativa."
+  "Las relaciones de cláusula, conectores y spans se preservan solo cuando vienen explícitamente anotados y revisados en el recurso sintáctico exacto; no se infieren ni se reinterpretan.",
+  "Esta capa no infiere causalidad, roles semánticos, significado contextual, idiomatismos, pragmática ni comprensión narrativa."
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -363,6 +387,125 @@ function relationStatus(
   return "consistent";
 }
 
+function prepareClauseEvidence(
+  rawCandidate: Record<string, unknown>,
+  sentence: LanguageSyntaxSentenceResult
+): LanguageMorphosyntaxClauseEvidence | null | LanguageMorphosyntaxRelationsFailure {
+  const rawClauses = rawCandidate.clauses === undefined ? [] : rawCandidate.clauses;
+  if (!Array.isArray(rawClauses) || rawClauses.length > 32) {
+    return rejected("invalid-syntax-clause-spans",
+      "Las cláusulas deben ser un array acotado de spans explícitos.");
+  }
+
+  const prepareSpan = (raw: unknown): LanguageMorphosyntaxClauseSpanEvidence | null => {
+    if (!isRecord(raw) || typeof raw.text !== "string" || raw.text.length === 0 ||
+        raw.text.length > 4096 || typeof raw.role !== "string" || raw.role.length === 0 ||
+        raw.role.length > 128 || raw.role.trim() !== raw.role ||
+        !safeInteger(raw.startUtf16) || !safeInteger(raw.endUtf16) ||
+        raw.startUtf16 < sentence.startUtf16 || raw.endUtf16 > sentence.endUtf16 ||
+        raw.endUtf16 <= raw.startUtf16 ||
+        raw.endUtf16 - raw.startUtf16 !== raw.text.length) return null;
+    const localStart = raw.startUtf16 - sentence.startUtf16;
+    const localEnd = raw.endUtf16 - sentence.startUtf16;
+    if (sentence.text.slice(localStart, localEnd) !== raw.text) return null;
+    return Object.freeze({
+      text: raw.text,
+      role: raw.role,
+      startUtf16: raw.startUtf16,
+      endUtf16: raw.endUtf16
+    });
+  };
+
+  const clauses: LanguageMorphosyntaxClauseSpanEvidence[] = [];
+  for (const rawClause of rawClauses) {
+    const clause = prepareSpan(rawClause);
+    if (clause === null) {
+      return rejected("syntax-clause-source-span-mismatch",
+        "Un span de cláusula no coincide con el texto fuente y sus offsets UTF-16.");
+    }
+    clauses.push(clause);
+  }
+
+  // Clause spans may be nested, but must not cross one another.
+  const ordered = [...clauses].sort((left, right) =>
+    left.startUtf16 - right.startUtf16 || right.endUtf16 - left.endUtf16
+  );
+  let previousEnd = -1;
+  for (const clause of ordered) {
+    if (clause.startUtf16 < previousEnd && clause.endUtf16 > previousEnd) {
+      return rejected("crossing-syntax-clause-spans",
+        "Los spans de cláusula se cruzan sin anidarse.");
+    }
+    previousEnd = Math.max(previousEnd, clause.endUtf16);
+  }
+
+  let connector: LanguageMorphosyntaxClauseSpanEvidence | undefined;
+  if (rawCandidate.connector !== undefined) {
+    const prepared = prepareSpan(rawCandidate.connector);
+    if (prepared === null) {
+      return rejected("syntax-clause-connector-source-span-mismatch",
+        "El conector no coincide con el texto fuente y sus offsets UTF-16.");
+    }
+    connector = prepared;
+  }
+
+  const relation = rawCandidate.relation;
+  const construction = rawCandidate.construction;
+  if (relation !== undefined &&
+      (typeof relation !== "string" || !/^[a-z][a-z0-9:_-]{0,63}$/u.test(relation))) {
+    return rejected("invalid-syntax-clause-relation",
+      "La etiqueta de relación entre cláusulas no es válida.");
+  }
+  if (construction !== undefined &&
+      (typeof construction !== "string" || construction.length === 0 ||
+       construction.length > 128 || construction.trim() !== construction)) {
+    return rejected("invalid-syntax-clause-construction",
+      "La etiqueta de construcción sintáctica no es válida.");
+  }
+
+  const hasClauseEvidence = clauses.length > 0 || connector !== undefined;
+  if (!hasClauseEvidence) return null;
+  if (connector !== undefined && (relation === undefined || clauses.length === 0)) {
+    return rejected("incomplete-syntax-clause-evidence",
+      "Un conector explícito requiere una relación y spans de cláusula.");
+  }
+
+  const provenance = rawCandidate.provenance;
+  if (!isRecord(provenance) ||
+      typeof provenance.sourceReference !== "string" || provenance.sourceReference.length === 0 ||
+      provenance.sourceReference.length > 2048 || provenance.sourceReference.trim() !== provenance.sourceReference ||
+      typeof provenance.reviewEvidenceReference !== "string" || provenance.reviewEvidenceReference.length === 0 ||
+      provenance.reviewEvidenceReference.length > 2048 || provenance.reviewEvidenceReference.trim() !== provenance.reviewEvidenceReference ||
+      !Array.isArray(provenance.reviewerReferences) ||
+      provenance.reviewerReferences.length !== 2 ||
+      !provenance.reviewerReferences.every(item =>
+        typeof item === "string" && item.length > 0 && item.length <= 128 && item.trim() === item) ||
+      new Set(provenance.reviewerReferences).size !== 2 ||
+      typeof provenance.reviewedAt !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(provenance.reviewedAt) ||
+      !Number.isFinite(Date.parse(provenance.reviewedAt)) ||
+      new Date(Date.parse(provenance.reviewedAt)).toISOString() !== provenance.reviewedAt ||
+      typeof provenance.resourceSha256 !== "string" ||
+      !/^[a-f0-9]{64}$/u.test(provenance.resourceSha256)) {
+    return rejected("invalid-syntax-clause-provenance",
+      "La evidencia de cláusula requiere procedencia y referencias de revisión verificables.");
+  }
+
+  return Object.freeze({
+    ...(relation === undefined ? {} : { relation }),
+    ...(construction === undefined ? {} : { construction }),
+    clauses: Object.freeze(clauses),
+    ...(connector === undefined ? {} : { connector }),
+    provenance: Object.freeze({
+      sourceReference: provenance.sourceReference,
+      reviewEvidenceReference: provenance.reviewEvidenceReference,
+      reviewerReferences: Object.freeze([...provenance.reviewerReferences]),
+      reviewedAt: provenance.reviewedAt,
+      resourceSha256: provenance.resourceSha256
+    })
+  });
+}
+
 /**
  * Reconciles one exact syntax sentence with optional exact morphology output.
  * All inputs originate from the approved package loaders and analyzers; this
@@ -503,6 +646,8 @@ export function reconcileLanguageMorphosyntax(input: unknown): LanguageMorphosyn
         return rejected("invalid-syntax-candidate",
           "Un candidato sintáctico no cumple el contrato de tokens y dependencias.");
       }
+      const clauseEvidence = prepareClauseEvidence(rawCandidate, sentence);
+      if (clauseEvidence !== null && "status" in clauseEvidence) return clauseEvidence;
       const syntaxTokens = new Map<number, PreparedSyntaxToken>();
       for (const rawToken of rawCandidate.tokens) {
         if (!isRecord(rawToken) || !safeInteger(rawToken.id) || rawToken.id <= 0 ||
@@ -599,6 +744,7 @@ export function reconcileLanguageMorphosyntax(input: unknown): LanguageMorphosyn
         syntaxEntryId: rawCandidate.entryId,
         annotationKind: rawCandidate.annotationKind,
         status: candidateComplete ? "complete" : "partial",
+        clauseEvidence: clauseEvidence as LanguageMorphosyntaxClauseEvidence | null,
         relations: Object.freeze(relations),
         coverage: Object.freeze({
           dependencyCount: relations.length,

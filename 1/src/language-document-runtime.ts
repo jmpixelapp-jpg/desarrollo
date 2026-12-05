@@ -36,8 +36,8 @@ import {
   MAX_CANONICAL_APPROVED_LEXICON_ENTRIES
 } from "./canonical-document-language-segmentation.js";
 
-export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.4.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.22" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.5.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.23" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -111,7 +111,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly automaticLanguageDetection: "not-implemented";
   readonly morphology: "optional-reviewed-exact-inflected-form-lookup";
   readonly syntax: "optional-reviewed-exact-sentence-dependency-template-lookup";
-  readonly grammaticalRelations: "exact-reviewed-dependency-edges-with-upos-and-selected-explicit-ud-feats-diagnostics";
+  readonly grammaticalRelations: "exact-reviewed-dependency-and-clause-evidence-with-upos-and-selected-explicit-ud-feats-diagnostics";
   readonly transliteration: "not-implemented";
   readonly visualBidiReordering: "not-implemented";
   readonly languageSpecificWordRules: "not-implemented";
@@ -287,7 +287,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   automaticLanguageDetection: "not-implemented",
   morphology: "optional-reviewed-exact-inflected-form-lookup",
   syntax: "optional-reviewed-exact-sentence-dependency-template-lookup",
-  grammaticalRelations: "exact-reviewed-dependency-edges-with-upos-and-selected-explicit-ud-feats-diagnostics",
+  grammaticalRelations: "exact-reviewed-dependency-and-clause-evidence-with-upos-and-selected-explicit-ud-feats-diagnostics",
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",
   languageSpecificWordRules: "not-implemented",
@@ -306,6 +306,8 @@ const LIMITATIONS = Object.freeze([
   "La auditoría bidi es estructural y no implementa UAX #9 ni reordena visualmente el texto.",
   "El perfil opcional de n-gramas solo aporta log-verosimilitudes ortográficas privadas por bloque; exige JSON canónico y SHA-256 válidos, nunca asigna idioma ni reemplaza validación gold independiente.",
   "La sintaxis opcional solo consulta plantillas exactas de oración con dependencias en paquetes propios verificados; no generaliza a oraciones nuevas ni sustituye un parser productivo. No se ejecutan análisis semántico, literario, traducción ni transliteración. La búsqueda morfológica sigue siendo exacta y limitada a recursos aprobados.",
+  "La reconciliación morfosintáctica preserva también las relaciones entre cláusulas, conectores y spans absolutos explícitamente anotados en el paquete sintáctico verificado; no infiere causalidad ni relaciones ausentes del recurso.",
+  "La comprobación de cláusulas y conectores conserva procedencia, referencias de revisión y hash del recurso. Los spans se vuelven a validar contra la oración fuente y no se transforman en hechos semánticos inferidos.",
   "La nueva reconciliación gramatical cruza únicamente los UPOS de las formas morfológicas aprobadas con los tokens y arcos de dependencias de la oración exacta; no infiere roles semánticos ni desambigua por contexto."
 ]);
 

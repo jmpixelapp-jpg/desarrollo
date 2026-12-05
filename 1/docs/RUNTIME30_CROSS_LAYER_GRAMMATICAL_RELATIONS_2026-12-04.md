@@ -14,6 +14,8 @@ La capa reconcileLanguageMorphosyntax cruza evidencia de paquetes morfológicos 
 2. La morfología aporta forma superficial, lema, UPOS y rasgos FEATS de cada lectura aprobada.
 3. La alineación requiere igualdad de texto, locale exacto y spans UTF-16 absolutos coincidentes.
 4. El perfil documental publica las comprobaciones en grammaticalRelationProfiles; la etiqueta original de dependencia no se reescribe.
+5. Si la anotación sintáctica incluye relación entre cláusulas, spans de cláusula o conector, el perfil preserva relación, construcción, roles, texto, offsets UTF-16 absolutos y procedencia del recurso.
+6. Los spans se validan de nuevo contra la oración fuente. Se permiten spans anidados, pero se rechazan spans cruzados, conectores sin relación/cláusulas, y procedencia o hashes malformados.
 
 ## Comparaciones de rasgos que ya ejecuta
 
@@ -37,7 +39,7 @@ Un conflicto o una ambigüedad reduce el perfil a parcial. Una característica n
 
 La API está conectada de extremo a extremo. El test "verified morphology-syntax integration traverses all 30 base locales" crea paquetes sintéticos por cada idioma base, carga ambos recursos a través de sus validadores y procesa el documento con ambos recursos aprobados para la prueba. Comprueba hashes, locale exacto, offsets y salida de relaciones. Esto prueba la ruta técnica para 30 idiomas; **no** acredita corrección lingüística humana.
 
-La suite directa incluye 12 casos de reconciliación, entre ellos coincidencia y conflicto de UPOS, homografía, ambigüedad sintáctica, referencias inválidas, rasgos de número sujeto-verbo, rasgos de modificador-núcleo y abstención ante datos ausentes.
+La suite directa incluye 14 casos de reconciliación, entre ellos coincidencia y conflicto de UPOS, homografía, ambigüedad sintáctica, referencias inválidas, rasgos de número sujeto-verbo, rasgos de modificador-núcleo, abstención ante datos ausentes y spans de cláusula/conector exactos.
 
 ## Validación CI observada
 
@@ -45,7 +47,7 @@ La suite directa incluye 12 casos de reconciliación, entre ellos coincidencia y
 - Área 1 #47461955295: SUCCESS. Suite completa: 2.142/2.142 PASS, 0 fallos; build/typecheck, benchmark, auditoría de paquetes propios y verificación de muestras originales: PASS.
 - Matriz Node.js 26 dentro de #47461955295: Ubuntu, macOS y Windows 3/3 SUCCESS, incluyendo pruebas multilingües, codificación y Unicode.
 - Regresiones sintéticas y guardas de política #47461955347: SUCCESS; type-check/build, 151/151 regresiones RUNTIME-30 y 16/16 verificaciones de política.
-- El siguiente commit 42928eef3a64eee2602ee541c4b16a6f1e7c96a7 corrige el auto-chequeo YAML del workflow reference-only, que anteriormente se detectaba a sí mismo mediante grep. Nueva CI del guard #47462197063: en ejecución al redactar esta actualización; no se marca como aprobada aún.
+- El commit 42928eef3a64eee2602ee541c4b16a6f1e7c96a7 corrige el auto-chequeo YAML del workflow reference-only. CI del guard #47462197063: SUCCESS.
 - Los pasos de adquisición, descarga, evaluación y entrenamiento de corpus externos quedaron omitidos por la política vigente. No hubo adquisición ni entrenamiento en estos workflows.
 
 ## Límites pendientes
@@ -53,7 +55,7 @@ La suite directa incluye 12 casos de reconciliación, entre ellos coincidencia y
 - Los paquetes usados por tests son fixtures sintéticos propios y no corpus empírico ni gold.
 - No hay aceptación lingüística independiente certificada: se mantiene 0/30 idiomas y 0/97 variantes gold hasta completar revisión por hablantes competentes y conjuntos de evaluación adjudicados.
 - Esta capa no es un parser general; no generaliza a oraciones ausentes de los paquetes.
-- No resuelve por sí sola roles semánticos, causalidad, significado contextual, idiomatismos, pragmática, matices culturales ni comprensión narrativa profunda.
+- No deduce causalidad ni significado de una relación de cláusula: conserva la etiqueta explícita del anotador. No resuelve por sí sola roles semánticos, causalidad, significado contextual, idiomatismos, pragmática, matices culturales ni comprensión narrativa profunda.
 - Las reglas de rasgos son deliberadamente conservadoras: no presuponen que cada idioma marque número, género, caso o persona en las mismas formas.
 
 ## Próximas tareas técnicas

@@ -394,3 +394,49 @@ test("verified morphology-syntax integration traverses all 30 base locales", asy
   }
 });
 
+test("processLanguageDocument preserves reviewed clause relation and connector evidence", async () => {
+  const sentence = "When the tide receded, the children discovered a path between the rocks.";
+  const syntaxRows = [{
+    schemaVersion: "1.0.0",
+    entryId: "en:temporal-clause:reviewed",
+    variantTag: "en",
+    sentence,
+    relation: "temporal",
+    construction: "subordinate-temporal-clause",
+    connector: { text: "When", role: "subordinating-conjunction", startUtf16: 0, endUtf16: 4 },
+    clauses: [
+      { text: "When the tide receded", role: "subordinate", startUtf16: 0, endUtf16: 21 },
+      { text: "the children discovered a path between the rocks", role: "main", startUtf16: 23, endUtf16: 71 }
+    ]
+  }];
+  const resourceId = "runtime-syntax-clause-en";
+  const syntaxPackage = makeManifest("syntax", resourceId, syntaxRows);
+  const syntax = await loadApprovedLanguageSyntaxFromPackage({
+    languageTag: "en",
+    manifest: syntaxPackage.manifest,
+    assets: [{ resourceId, bytes: syntaxPackage.bytes }]
+  });
+  assert.equal(syntax.status, "loaded", syntax.error?.message);
+
+  const result = processLanguageDocument({
+    projectId: "runtime-morphosyntax-clause",
+    documentId: "en-temporal-clause",
+    revision: 1,
+    fileName: "chapter.txt",
+    bytes: new TextEncoder().encode(sentence),
+    languageTag: "en",
+    approvedSyntaxEntries: syntax.entries
+  });
+
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  assert.equal(result.syntaxProfiles.length, 1);
+  assert.equal(result.grammaticalRelationProfiles.length, 1);
+  const clauseEvidence = result.grammaticalRelationProfiles[0].analysis.candidates[0].clauseEvidence;
+  assert.equal(clauseEvidence.relation, "temporal");
+  assert.equal(clauseEvidence.construction, "subordinate-temporal-clause");
+  assert.deepEqual(clauseEvidence.clauses.map(clause => clause.role), ["subordinate", "main"]);
+  assert.equal(clauseEvidence.connector.text, "When");
+  assert.equal(clauseEvidence.connector.startUtf16, 0);
+  assert.equal(clauseEvidence.provenance.sourceReference, "project-authored-test:runtime-syntax-clause-en");
+});
+

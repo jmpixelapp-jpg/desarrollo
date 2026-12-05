@@ -2640,3 +2640,11 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - Workflow de entrenamiento run #47451774951: queued al documentar este estado; aún no se ha adquirido ni entrenado ningún registro. No declarar cobertura ni entrenamiento 30/30 hasta que finalice y se audite el resultado.
 - Fuente oficial: Tatoeba indica que el texto usa por defecto CC BY 2.0 FR y que existe un subconjunto CC0; cada registro debe conservar su licencia y atribución. No se incluyen archivos de audio. Referencias: https://en.wiki.tatoeba.org/articles/show/using-the-tatoeba-corpus y https://tatoeba.org/en/downloads.
 - Tatoeba es un recurso de oraciones, útil para perfiles ortográficos y señales lingüísticas de RUNTIME-30; no sustituye textos narrativos completos ni evaluación de comprensión profunda de COMPRENSIÓN-30.
+
+
+## 2026-12-05 — entrenamiento Tatoeba activo; CI de política aprobada
+
+- La suite específica de regresión/política RUNTIME-30 #47452468668 terminó SUCCESS: build/type-check, 16/16 verificaciones de política y 151/151 regresiones sintéticas, 0 fallos.
+- La ejecución completa de entrenamiento Tatoeba #47452468650 superó instalación, type-check, compilación, regresiones y benchmarks; está ejecutando adquisición/auditoría/entrenamiento privado. No hay resultado final todavía.
+- Un intento anterior #47451774951 falló antes de adquirir datos porque tres tests conservaban rutas/expectativas antiguas. Se corrigieron esas pruebas y el nuevo run avanzó hasta el paso de adquisición/entrenamiento.
+- No afirmar registros adquiridos, idiomas completados ni perfiles entrenados hasta recibir el resumen final del run #47452468650.

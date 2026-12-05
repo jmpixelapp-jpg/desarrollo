@@ -1,0 +1,218 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import test from "node:test";
+import {
+  acquireAuthorizedDevelopmentCorpus,
+  auditAuthorizedDevelopmentCorpus,
+  parseArguments
+} from "../scripts/acquire-authorized-development-corpus.mjs";
+
+const CATALOG_PATH = new URL("../data/development-corpus/verified-development-source-catalog.json", import.meta.url);
+const CATALOG = JSON.parse(await readFile(CATALOG_PATH, "utf8"));
+const CC0_LICENSE = [
+  "# Content license",
+  "CC0 1.0 Universal Public Domain Dedication",
+  "The dedication covers what this repository contributes: the curation, arrangement, frontmatter metadata, the markdown rendition of each text, and the accompanying notes.",
+  "The dedication cannot reach rights this repository does not hold, and does not claim to.",
+  "Full legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+].join("\n");
+
+const SAMPLE_BODIES = {
+  "es-tomochic-1911-pd-cc0": (
+    "La comunidad observó el movimiento del río y anotó los cambios del agua durante la mañana. " +
+    "Los vecinos conversaron sobre el camino, la lluvia y el trabajo de cada familia. "
+  ).repeat(190),
+  "en-leaves-grass-1855-pd-cc0": (
+    "The people gathered beneath the wide sky, and the quiet fields held the day's work and memory. " +
+    "Their words described the river, the town, the seasons and the shared responsibilities of life. "
+  ).repeat(190),
+  "fr-candide-beuchot-1829-pd-cc0": (
+    "Les habitants se réunirent près du jardin et parlèrent du travail, de la pluie et des saisons. " +
+    "Chacun décrivit les chemins, les maisons et les changements observés dans la communauté. "
+  ).repeat(190),
+  "pt-memorias-posthumas-1881-pd-cc0": (
+    "A comunidade reuniu os seus registos e descreveu com atenção as mudanças observadas ao longo do caminho. " +
+    "Cada pessoa apresentou os factos, distinguiu as dúvidas das certezas e propôs uma forma responsável de continuar o trabalho. "
+  ).repeat(190),
+  "it-i-canti-leopardi-1920-pd-cc0": (
+    "La memoria del viaggio rimase nei quaderni, dove ogni osservazione era registrata con precisione e cura. " +
+    "I compagni confrontarono le testimonianze, distinsero i fatti dalle ipotesi e conservarono le differenze tra le voci. "
+  ).repeat(190)
+};
+
+const SAMPLES = new Map(CATALOG.sources.map(record => {
+  const sourceNote = record.sourceNoteIncludes.join(" ");
+  const book = { ...record.manifestBook, source_note: sourceNote };
+  const markdown = [
+    "---",
+    ...Object.entries(record.expectedFrontmatter).map(([key, value]) =>
+      key + ": " + JSON.stringify(String(value))
+    ),
+    "---",
+    "",
+    "# " + record.title,
+    "",
+    SAMPLE_BODIES[record.sampleId]
+  ].join("\n");
+  return [record.sampleId, { record, book, markdown }];
+}));
+
+const UPSTREAM_MANIFEST = {
+  corpus: "multilingual-classics-markdown",
+  bookCount: 144,
+  localeCount: 66,
+  books: [...SAMPLES.values()].map(sample => sample.book)
+};
+
+function mockResponse(url, body) {
+  const response = new Response(body, {
+    status: 200,
+    headers: { "content-type": "text/plain; charset=utf-8" }
+  });
+  Object.defineProperty(response, "url", { value: url });
+  return response;
+}
+function installFetchFixture(t, { license = CC0_LICENSE } = {}) {
+  const originalFetch = globalThis.fetch;
+  const requests = [];
+  const files = new Map([...SAMPLES.values()].map(({ record, markdown }) => [
+    record.sourcePath, markdown
+  ]));
+  globalThis.fetch = async input => {
+    const url = new URL(String(input));
+    requests.push(url.href);
+    const commit = [...SAMPLES.values()][0].record.pinnedCommit;
+    const marker = "/" + commit + "/";
+    const position = url.pathname.indexOf(marker);
+    if (position < 0) return new Response("not found", { status: 404 });
+    const path = decodeURIComponent(url.pathname.slice(position + marker.length));
+    if (path === "manifest.json") {
+      return mockResponse(url.href, JSON.stringify(UPSTREAM_MANIFEST));
+    }
+    if (path === "LICENSE-CONTENT.md") {
+      return mockResponse(url.href, license);
+    }
+    if (files.has(path)) return mockResponse(url.href, files.get(path));
+    return new Response("not found", { status: 404 });
+  };
+  t.after(() => { globalThis.fetch = originalFetch; });
+  return requests;
+}
+
+test("DATA-185 allowlist contains five individually reviewed base-language sources", () => {
+  assert.equal(CATALOG.catalogId, "AREA2-DATA185-OWNER-AUTHORIZED-LINGUISTIC-DEVELOPMENT-SOURCES");
+  assert.equal(CATALOG.purpose, "internal-component-development");
+  assert.equal(CATALOG.sources.length, 5);
+  assert.deepEqual(
+    CATALOG.sources.map(record => record.baseLanguage).sort(),
+    ["en", "es", "fr", "it", "pt"]
+  );
+  for (const record of CATALOG.sources) {
+    assert.equal(record.rightsBases.work, "public-domain");
+    assert.equal(record.rightsBases.edition, "public-domain");
+    assert.equal(record.rightsBases.transcription, "CC0-1.0");
+    assert.equal(record.developmentUseApproved, true);
+  }
+});
+
+test("DATA-185 acquires, privately stores and audits all five pinned sources", async t => {
+  const requests = installFetchFixture(t);
+  const workspace = await mkdtemp(join(tmpdir(), "data185-dev-"));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+
+  const result = await acquireAuthorizedDevelopmentCorpus({ workspace });
+
+  assert.equal(requests.length, 15);
+  assert.equal(result.status, "acquired-and-audited");
+  assert.equal(result.sourceCount, 5);
+  assert.equal(result.representedBaseLanguageCount, 5);
+  assert.equal(result.representedTargetTagCount, 5);
+  assert.equal(result.audit.every(item => item.complete), true);
+  assert.equal(result.audit.every(item => item.sha256Verified), true);
+  assert.equal(result.audit.every(item => item.omissionCount === 0), true);
+  assert.equal(result.audit.every(item => item.languageTag === item.baseLanguage), true);
+
+  const index = JSON.parse(await readFile(join(workspace, "index.json"), "utf8"));
+  assert.equal(index.purpose, "internal-component-development");
+  assert.equal(index.coverage.targetBaseLanguageCount, 30);
+  assert.equal(index.coverage.targetVariantCount, 97);
+  assert.equal(index.coverage.representedBaseLanguageCount, 5);
+  assert.equal(index.coverage.representedTargetTagCount, 5);
+
+  for (const [sourceId, sample] of SAMPLES) {
+    const resourceRoot = join(workspace, sourceId);
+    const manifest = JSON.parse(await readFile(join(resourceRoot, "manifest.json"), "utf8"));
+    assert.equal(manifest.purpose, "internal-component-development");
+    assert.equal(manifest.usage.development, true);
+    assert.equal(manifest.usage.training, false);
+    assert.equal(manifest.usage.product, false);
+    assert.equal(manifest.usage.gold, false);
+    assert.equal(manifest.resource.languageTag, sample.record.baseLanguage);
+    const text = await readFile(join(resourceRoot, manifest.resource.retrieval.relativePath), "utf8");
+    assert.equal(text, SAMPLE_BODIES[sourceId].trim());
+    assert.equal(JSON.stringify(result).includes(SAMPLE_BODIES[sourceId]), false);
+  }
+  assert.equal((await readdir(workspace)).includes("index.json"), true);
+});
+
+test("DATA-185 can re-audit an existing private development workspace without network access", async t => {
+  const requests = installFetchFixture(t);
+  const workspace = await mkdtemp(join(tmpdir(), "data185-audit-"));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  await acquireAuthorizedDevelopmentCorpus({ sourceIds: ["en-leaves-grass-1855-pd-cc0"], workspace });
+  requests.length = 0;
+
+  const audit = await auditAuthorizedDevelopmentCorpus({ workspace });
+
+  assert.equal(audit.status, "audit-passed");
+  assert.equal(audit.sourceCount, 1);
+  assert.equal(audit.representedBaseLanguageCount, 1);
+  assert.equal(audit.audit[0].baseLanguage, "en");
+  assert.equal(requests.length, 0);
+});
+
+test("DATA-185 rejects incomplete CC0 evidence before writing a source document", async t => {
+  installFetchFixture(t, { license: "CC BY 4.0; no valid CC0 dedication." });
+  const workspace = await mkdtemp(join(tmpdir(), "data185-no-cc0-"));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  await assert.rejects(
+    acquireAuthorizedDevelopmentCorpus({
+      sourceIds: ["fr-candide-beuchot-1829-pd-cc0"],
+      workspace
+    }),
+    /evidencia CC0 está incompleta/u
+  );
+  assert.equal((await readdir(join(workspace, "fr-candide-beuchot-1829-pd-cc0"))).includes("manifest.json"), false);
+});
+
+test("DATA-185 audit detects a changed source byte after acquisition", async t => {
+  installFetchFixture(t);
+  const workspace = await mkdtemp(join(tmpdir(), "data185-tamper-"));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  await acquireAuthorizedDevelopmentCorpus({ sourceIds: ["en-leaves-grass-1855-pd-cc0"], workspace });
+  const manifest = JSON.parse(await readFile(
+    join(workspace, "en-leaves-grass-1855-pd-cc0", "manifest.json"), "utf8"
+  ));
+  const textPath = join(
+    workspace, "en-leaves-grass-1855-pd-cc0", manifest.resource.retrieval.relativePath
+  );
+  await writeFile(textPath, "altered source bytes", "utf8");
+  await assert.rejects(
+    auditAuthorizedDevelopmentCorpus({ workspace }),
+    /SHA-256 no coincide/u
+  );
+});
+
+test("DATA-185 source selection accepts only catalog IDs and no duplicate IDs", () => {
+  assert.throws(
+    () => parseArguments(["--sources", "en-leaves-grass-1855-pd-cc0,en-leaves-grass-1855-pd-cc0"]),
+    /duplicados/u
+  );
+  assert.equal(parseArguments(["--sources", "all"]).sourceIds, null);
+  assert.throws(
+    () => parseArguments(["--unexpected", "value"]),
+    /Opción no reconocida/u
+  );
+});

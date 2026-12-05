@@ -58,6 +58,9 @@ test("DATA-192 Danish ADL lead preserves institutional PD evidence and jurisdict
   assert.equal(source.asset.declaredAuthorCount, 78);
   assert.equal(source.asset.textProcessing, "OCR followed by semantic TEI P5 markup");
   assert.equal(source.rightsEvidence.repositoryRightsMetadata, "Public Domain Mark 1.0");
+  assert.equal(source.asset.downloadAttemptedDuringResearch, true);
+  assert.equal(source.asset.downloadSucceeded, false);
+  assert.equal(ledger.upstreamGap.danishAssetDownloaded, false);
   assert.match(source.rightsEvidence.caution, /jurisdiction/u);
   assert.equal(source.acquisitionAllowed, false);
 });

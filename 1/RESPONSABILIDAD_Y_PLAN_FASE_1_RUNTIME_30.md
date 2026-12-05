@@ -1,6 +1,6 @@
 # Carpeta 1 — Runtime funcional de los 30 idiomas
 
-**Fase 1 · Prioridad máxima.** La especificación vinculante está en [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+**RUNTIME-30 · Desarrollo simultáneo con DATA-30 y COMPRENSIÓN-30.** La especificación vinculante está en [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## Responsabilidad
 

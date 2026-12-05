@@ -1,3 +1,11 @@
+## 2026-12-04 — RUNTIME-30: separar clases de evidencia léxica y subcadena
+
+- `src/language-evidence-candidates.ts` registra por separado marcadores de token completo y marcadores internos por subcadena. La clasificación `evidenceKinds` consulta ahora el tipo de evidencia realmente observado, en vez de inferirlo comparando cardinalidades de conjuntos de marcadores.
+- Se conserva el comportamiento de abstención: el resultado sigue siendo `und/undetermined`; los marcadores no asignan idioma ni confianza.
+- Cambio funcional: commit `d353afc74a6da0937deec597e1bc707d4b753cb0`.
+- CI pendiente; no se declara validación hasta obtener ejecución confirmada.
+- Próximo paso: revisar las métricas y cobertura de evidencia por idioma y variantes sin convertir candidatos preliminares en detección calibrada.
+
 ## 2026-12-04 — RUNTIME-30: sintaxis por dependencias, constituyentes y cláusulas
 
 - Se amplió `src/language-syntax.ts` para aceptar tres tipos explícitos de anotación: árboles de dependencias; spans de constituyentes con roles; y relaciones entre cláusulas con conectores. La API pública `processLanguageDocument(input)` devuelve estos resultados por oración en `syntaxProfiles`.

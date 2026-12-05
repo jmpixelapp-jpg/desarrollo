@@ -33,6 +33,9 @@ export interface NarrativeDialogueKnowledgeAlignmentReport {
     compatibleTemporalAlignments: number;
     priorAcquisitions: number;
     ambiguous: number;
+    ambiguousEvidence: number;
+    timelineMismatches: number;
+    sourceMismatches: number;
     unmatched: number;
     multipleCandidates: number;
   }>;
@@ -171,6 +174,9 @@ export function alignNarrativeDialogueWithKnowledge(input: {
       compatibleTemporalAlignments:findings.filter(x=>x.status==="compatible-acquisition-after-utterance").length,
       priorAcquisitions:findings.filter(x=>x.status==="acquisition-before-utterance").length,
       ambiguous:findings.filter(x=>x.status==="ambiguous-evidence"||x.status==="multiple-acquisition-candidates"||x.status==="timeline-mismatch"||x.status==="source-mismatch").length,
+      ambiguousEvidence:findings.filter(x=>x.status==="ambiguous-evidence").length,
+      timelineMismatches:findings.filter(x=>x.status==="timeline-mismatch").length,
+      sourceMismatches:findings.filter(x=>x.status==="source-mismatch").length,
       unmatched:findings.filter(x=>x.status==="no-matching-acquisition").length,
       multipleCandidates:findings.filter(x=>x.status==="multiple-acquisition-candidates").length
     }),

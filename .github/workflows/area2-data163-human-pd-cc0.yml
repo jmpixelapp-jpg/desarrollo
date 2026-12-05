@@ -140,7 +140,7 @@ jobs:
             | tee "$RUNNER_TEMP/data163-italian-aggregate-report.json"
 
       - name: Acquire Czech PD/CC0 Babička 1924 edition into separate private staging
-        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'cs-babicka-1924-pd-cc0' }}
+        if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' || inputs.sample == 'all' || inputs.sample == 'cs-babicka-1924-pd-cc0' }}
         env:
           DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-cs
         run: |

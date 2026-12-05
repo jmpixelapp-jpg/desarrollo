@@ -364,6 +364,44 @@ test("ambiguity, abstention and cross-layer conflicts remain explicit instead of
   assert.equal(result.coverage.semanticRoles.unverifiedCount, 1);
 });
 
+
+test("syntax candidate lemma and UPOS alternatives are not collapsed by the interpretation ledger", () => {
+  const fixture = buildCase("en");
+  const original = fixture.sentence.candidates[0];
+  fixture.sentence.candidates.push({
+    ...original,
+    entryId: "en:syntax:alternative-reading",
+    tokens: original.tokens.map((token, index) => index === 0
+      ? { ...token, lemma: "proper-name-x", upos: "PROPN" }
+      : { ...token })
+  });
+  // A caller may provide a stale status; more than one candidate is still ambiguous evidence.
+  fixture.sentence.status = "analyzed";
+
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "partial");
+  assert.equal(result.coverage.syntax.status, "partial");
+  assert.equal(result.coverage.syntax.candidateCount, 2);
+  assert.equal(result.coverage.syntax.ambiguousTokenAnalysisCount, 1);
+  assert.ok(result.findings.some(item =>
+    item.code === "syntax-annotation-ambiguous" && item.layer === "syntax"
+  ));
+  assert.ok(result.findings.some(item =>
+    item.code === "syntax-token-analysis-ambiguous" &&
+    item.sourceSpan?.startUtf16 === START &&
+    item.sourceSpan?.endUtf16 === START + 1
+  ));
+  assert.equal(result.coverage.morphology.alignedTokenCount, 2);
+});
+
+test("malformed caller-supplied syntax token data is rejected instead of throwing", () => {
+  const fixture = buildCase("es");
+  fixture.sentence.candidates[0].tokens[0].text = null;
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "syntax-token-source-span-invalid");
+});
+
 test("an evidence layer with a shifted source span is rejected", () => {
   const fixture = buildCase("es");
   fixture.contextualMeaning.source.endUtf16 += 1;

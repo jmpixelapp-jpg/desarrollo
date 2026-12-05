@@ -1,3 +1,7 @@
+> **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente y de forma continua. Ninguna espera el cierre o gate de otra para iniciar/continuar tareas independientes. RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordena la integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan la aceptación de su propia área y la integración que realmente dependa de una entrada faltante. Las órdenes históricas de espera o bloqueo quedan sustituidas como instrucciones operativas. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md).
+
+---
+
 # MANDATO OPERATIVO VIGENTE — FASE 2 / DATA-30
 
 **Este bloque prevalece sobre cualquier instrucción histórica incompatible más abajo.** Carpeta 2 es responsable de adquirir, producir, preparar, almacenar y versionar datos de escritos en los 30 idiomas, solo después de la puerta RUNTIME-30 de Carpeta 1. Seguir [RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). No redefinir esta carpeta como constructor de mundos ni como responsable de comprensión narrativa. Los textos propios creados por IA son sintéticos y se etiquetan como tales; para corpus humano se exige texto humano y autorización. No copiar material de terceros ni inventar procedencia. La entrega a Carpeta 3 debe ser un dataset íntegro, versionado y trazable.

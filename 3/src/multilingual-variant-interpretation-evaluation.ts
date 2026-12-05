@@ -133,19 +133,17 @@ export function evaluateMultilingualInterpretationByVariant(
         systemFindings: input.systemFindings.filter(item => scopedIds.has(item.recordId)),
         units: input.units.filter(item => scopedIds.has(item.recordId))
       });
-      const goldReviewedUnitCount = evaluation.languageCoverage[0]?.goldReviewedUnitCount ?? 0;
-      const goldPendingUnitCount = evaluation.languageCoverage[0]?.goldPendingUnitCount ?? 0;
-      const status = evaluation.status === "complete"
-        ? "measured" as const
-        : evaluation.status === "partial"
-          ? "partial" as const
-          : "not-evaluated" as const;
+      const languageResult = evaluation.languageCoverage.find(item => item.language === language);
+      if (!languageResult) throw new Error("El evaluador base no devolvió el idioma de la variante.");
+      const goldReviewedUnitCount = languageResult.goldReviewedUnitCount;
+      const goldPendingUnitCount = languageResult.goldPendingUnitCount;
+      const status = languageResult.status;
       variants.push(Object.freeze({
         language,
         variantTag,
         status,
         testDocumentCount: scopedRecords.length,
-        evaluatedDocumentCount: evaluation.languageCoverage[0]?.evaluatedDocumentCount ?? 0,
+        evaluatedDocumentCount: languageResult.evaluatedDocumentCount,
         goldReviewedUnitCount,
         goldPendingUnitCount,
         evaluation

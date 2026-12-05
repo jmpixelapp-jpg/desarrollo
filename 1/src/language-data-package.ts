@@ -15,6 +15,13 @@ export const LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES = Object.freeze([
   "punctuation-typography", "names-transliteration", "regional-variation",
   "literary-corpus", "dialogue-corpus", "gold-evaluation", "ocr-reference"
 ] as const);
+export const LANGUAGE_DATA_PACKAGE_OPTIONAL_FAMILIES = Object.freeze([
+  "morphology-paradigms"
+] as const);
+export const LANGUAGE_DATA_PACKAGE_SUPPORTED_FAMILIES = Object.freeze([
+  ...LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES,
+  ...LANGUAGE_DATA_PACKAGE_OPTIONAL_FAMILIES
+] as const);
 export const MAX_LANGUAGE_DATA_PACKAGE_RESOURCES = 10_000;
 export const MAX_LANGUAGE_DATA_PACKAGE_VARIANTS = 64;
 export const MAX_LANGUAGE_DATA_PACKAGE_RESOURCE_BYTES = 512 * 1024 * 1024;
@@ -22,7 +29,7 @@ export const MAX_LANGUAGE_DATA_PACKAGE_TOTAL_BYTES = 4 * 1024 * 1024 * 1024;
 export const MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNKS = 65_536;
 export const MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES = 1024 * 1024;
 
-export type LanguageDataResourceFamily = typeof LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES[number];
+export type LanguageDataResourceFamily = typeof LANGUAGE_DATA_PACKAGE_SUPPORTED_FAMILIES[number];
 export type LanguageDataResourceFormat =
   | "txt" | "markdown" | "jsonl" | "csv" | "tsv" | "conllu" | "xml"
   | "yaml" | "pdf" | "epub" | "docx" | "image-set" | "other";
@@ -336,7 +343,7 @@ export function validateLanguageDataPackageManifest(input: unknown): LanguageDat
     ])) return reject("unexpected-resource-field", "El recurso contiene campos no admitidos.", id);
 
     if (typeof raw.family !== "string" ||
-        !(LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES as readonly string[]).includes(raw.family) ||
+        !(LANGUAGE_DATA_PACKAGE_SUPPORTED_FAMILIES as readonly string[]).includes(raw.family) ||
         !relativePath(raw.relativePath) ||
         typeof raw.format !== "string" || !FORMAT_CODES.has(raw.format) ||
         !Number.isSafeInteger(raw.byteLength) || (raw.byteLength as number) <= 0 ||

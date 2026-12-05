@@ -104,6 +104,7 @@ export function buildOriginalSourceCoverageReport(audit) {
           documentCount: slot.documentCount,
           meetsStructuralMinimum: slot.meetsStructuralMinimum === true,
           missingRequirements: Object.freeze([...slot.missingRequirements]),
+          duplicateDocumentIdCount: slot.duplicateDocumentIdCount ?? 0,
           nextAction: slotNextAction(slot)
         });
         allProjectedSlots.push(projected);
@@ -163,6 +164,7 @@ export function buildOriginalSourceCoverageReport(audit) {
     pendingSignatureSlotCount: statusCounts["pending-signature-verification"],
     structurallyCompleteSlotCount,
     documentCount,
+    duplicateDocumentIdGroupCount: audit.duplicateDocumentIdGroupCount ?? 0,
     variantsWithNoDocuments: languages.reduce((sum, item) => sum + item.variantsWithNoDocuments, 0),
     variantsWithAnyDocuments: languages.reduce((sum, item) => sum + item.variantsWithAnyDocuments, 0),
     variantsWithBothFamiliesStructurallyComplete: languages.reduce(
@@ -210,6 +212,7 @@ export function renderOriginalSourceCoverageMarkdown(report) {
     "| Pendientes de firma | " + report.pendingSignatureSlotCount + " |",
     "| Mínimo estructural alcanzado | " + report.structurallyCompleteSlotCount + " |",
     "| Documentos observados | " + report.documentCount + " |",
+    "| Grupos de documentId duplicados entre slots | " + report.duplicateDocumentIdGroupCount + " |",
     "| Variantes sin documentos | " + report.variantsWithNoDocuments + " |",
     "| Variantes con ambas familias estructuralmente completas | " + report.variantsWithBothFamiliesStructurallyComplete + " |",
     "",

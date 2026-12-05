@@ -294,3 +294,11 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Commits: `488b6506` (implementación), `6ee01035` (prueba), `b0f684a5` (documentación).
 - CI del nuevo HEAD pendiente de observación; no se declara validado hasta ver type-check, build y suite.
 - La cadena es procedencia declarada, no prueba de transmisión ni de verdad. Solo se usan datos sintéticos propios.
+
+
+### Optimización del cotejo de cronología de fuentes — 5 de diciembre de 2026
+
+- `character-knowledge-audit.ts` precalcula la primera adquisición por grupo de emisor/conocimiento/línea temporal y consulta un mapa durante el cotejo de receptores, eliminando filtros repetidos del historial.
+- Se añadió regresión para adquisiciones futuras empatadas del emisor; deben seguir generando el hallazgo cuando el receptor adquirió antes.
+- Commits: `962ec3ec` (optimización inicial), `36663119` (conservación exacta del comportamiento en empates futuros), `9151f6c8` (regresión).
+- Validación CI del HEAD `9151f6c8` pendiente; no se afirma PASS hasta completar los workflows.

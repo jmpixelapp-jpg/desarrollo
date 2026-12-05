@@ -513,7 +513,8 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
       for (const token of morphology.tokens) {
         if (!isRecord(token) || !safeInteger(token.startUtf16) || !safeInteger(token.endUtf16) ||
             typeof token.surfaceForm !== "string" || token.surfaceForm.length === 0 ||
-            !["analyzed", "ambiguous", "unmatched"].includes(String(token.status)) ||
+            (token.status !== "analyzed" && token.status !== "ambiguous" &&
+              token.status !== "unmatched") ||
             !Array.isArray(token.candidates) ||
             token.endUtf16 <= token.startUtf16 ||
             token.endUtf16 - token.startUtf16 !== token.surfaceForm.length ||

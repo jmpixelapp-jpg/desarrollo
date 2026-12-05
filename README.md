@@ -14,14 +14,9 @@ No copiar, adaptar, traducir, entrenar/ajustar modelos con material externo, red
 
 Documentación prevalente: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Instrucciones obligatorias: [AGENTS.md](AGENTS.md). Esta regla sustituye las autorizaciones antiguas de entrenamiento e incorporación de material externo.
 
-## Prioridad de desarrollo obligatoria
+## Modo de desarrollo obligatorio: paralelo
 
-El orden solicitado por el propietario es:
-1. **Carpeta 1:** conseguir que los 30 idiomas funcionen realmente en el runtime.
-2. **Carpeta 2:** crear y preparar recursos originales de escritos en esos 30 idiomas, con procedencia, revisión y trazabilidad verificables; cualquier consulta externa permanece fuera de los datasets del producto.
-3. **Carpeta 3:** comprender lingüística y narrativamente esos escritos en los 30 idiomas.
-
-La especificación vigente y la lista inmutable están en [ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+Las carpetas **1 (RUNTIME-30), 2 (DATA-30) y 3 (COMPRENSIÓN-30) avanzan simultáneamente**. Ninguna debe esperar a que otra termine para desarrollar componentes, pruebas, documentación, adquisición lícita o evaluación independiente. Las prioridades RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 ordenan la integración y la aceptación final de dependencias, no el inicio del trabajo. Los gates se mantienen por área y solo condicionan las declaraciones de cobertura/aceptación correspondientes. La especificación vinculante está en [ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 
 ## Validación de código e integración — 4 de diciembre de 2026
@@ -68,4 +63,4 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 Consulta la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) y el [sprint de entrega](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).
 
 
-**Regla vigente (2026-12-04):** `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` autoriza el uso lícito de material externo en entrenamiento y evaluación cuando la licencia lo permita. LitBank CC BY 4.0 está incorporado como muestra inglesa de evaluación narrativa; Tatoeba CC0/CC BY 2.0 FR está habilitado para perfiles lingüísticos de RUNTIME-30. Cada fuente conserva sus propias restricciones. Las tres áreas avanzan en paralelo.
+**Regla vigente (2026-12-04):** `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` autoriza el uso lícito de material externo en entrenamiento y evaluación cuando la licencia lo permita. LitBank CC BY 4.0 está incorporado como muestra inglesa de evaluación narrativa; Tatoeba CC0/CC BY 2.0 FR está habilitado para perfiles lingüísticos de RUNTIME-30. Cada fuente conserva sus propias restricciones. Las áreas 1, 2 y 3 avanzan en paralelo; las puertas regulan aceptación e integración, no el inicio del desarrollo.

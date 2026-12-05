@@ -25,7 +25,7 @@
         "per-work license evidence URL",
         "human rights review by jurisdiction",
         "reviewer reference and review date",
-        "MediaWiki page ID and revision ID",
+        "MediaWiki page ID, revision ID and transcription-license ID pinned in the reviewed manifest and matched against API metadata before HTML retrieval",
         "source URL and SHA-256 of extracted text",
         "transcription license reported by the MediaWiki page API",
         "one exact 30/97 target languageTag for every prepared page",

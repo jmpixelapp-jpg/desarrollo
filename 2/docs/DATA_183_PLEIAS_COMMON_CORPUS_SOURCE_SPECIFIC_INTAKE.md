@@ -37,6 +37,7 @@ Comandos adicionales:
 
 ```bash
 npm --prefix 2 run inspect:pleias-shard-footer
+npm --prefix 2 run inspect:pleias-shard-metadata
 ```
 
 La inspección del pie tampoco es adquisición de textos ni validación de derechos por documento. Para iniciar un lector de filas se deberá verificar el SHA-256 completo del shard descargado o de la representación de bytes usada, demostrar el uso de memoria acotado y filtrar cada registro por colección/licencia antes de persistirlo.
@@ -49,7 +50,13 @@ La muestra observada tenía seis valores de `open_type`: Open Culture 109, Open 
 
 El primer filtro usaba erróneamente `OpenCulture`; se corrigió a la grafía exacta observada `Open Culture`. El siguiente muestreo confirmatorio medirá licencias PD/CC0 dentro de Open Culture y descartará filas no válidas.
 
-## 5. Estado de adquisición y privacidad
+## 5. Escaneo completo de metadatos de un shard
+
+El inspector admite `--all-metadata-rows`, que solicita las 46.374 filas del shard fijado. La proyección contiene `identifier`, `collection`, `open_type`, `license`, `date`, `title`, `creator`, `language`, `language_type`, `word_count` y `token_count`; nunca incluye `text`. El presupuesto total del AsyncBuffer sigue limitado a 32 MiB transferidos y 8 MiB por rango. Si el recorrido no alcanza todas las filas o supera los límites, falla sin informar cobertura completa.
+
+Comando: `npm --prefix 2 run inspect:pleias-shard-metadata`. El informe distingue una muestra contigua de 500 filas de un escaneo completo de 46.374 filas, y produce distribución de Open Culture por subcolección/licencia/idioma, además de cobertura de identificadores, títulos y creadores. No revela identificadores individuales ni URLs en el informe.
+
+## 6. Estado de adquisición y privacidad
 
 - No se ha descargado ningún shard Parquet ni documento PleIAs mediante esta ruta.
 - No existe todavía `prepared-training.jsonl` real para PleIAs.
@@ -57,7 +64,7 @@ El primer filtro usaba erróneamente `OpenCulture`; se corrigió a la grafía ex
 - No cambia la cobertura DATA-30 propia, ni G-DATA-30/G-EXTRACT-30, ni COMPRENSIÓN-30.
 - Los materiales futuros seguirán fuera del inventario de escritos propios, del intake de originales humanos, de gold y del runtime del producto.
 
-## 6. Comandos
+## 7. Comandos
 
 ```bash
 npm --prefix 2 run verify:pleias-common-corpus
@@ -66,7 +73,7 @@ npm --prefix 2 run inspect:pleias-layout
 
 El comando `acquire:pleias-common-corpus` permanece experimental y no debe ejecutarse para este snapshot hasta resolver el bloqueo del visor y disponer de un lector de shards verificable.
 
-## 7. Criterios para el siguiente avance
+## 8. Criterios para el siguiente avance
 
 1. Obtener el inventario completo y verificado por paginación, con tamaños/ETags o LFS hashes y resumen por directorio.
 2. Comprobar si existen particiones de OpenCulture separables antes de descargar un shard mixto; un nombre `subset_*` por sí solo no prueba colección ni licencia.

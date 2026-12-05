@@ -726,12 +726,12 @@ function semanticArgumentMorphologyEvidenceMatchesSource(
         !Array.isArray(actual.resourceIds) ||
         !actual.entryIds.every(value => typeof value === "string") ||
         !actual.resourceIds.every(value => typeof value === "string")) {
-      return { matches: false, status: expectedStatus };
+      return { matches: false, status: expectedStatus, relationStatus: expectedRelationStatus };
     }
     const actualFeatures: Record<string, string[]> = {};
     for (const [name, values] of Object.entries(actual.features).sort(([a], [b]) => a.localeCompare(b))) {
       if (!Array.isArray(values) || !values.every(value => typeof value === "string")) {
-        return { matches: false, status: expectedStatus };
+        return { matches: false, status: expectedStatus, relationStatus: expectedRelationStatus };
       }
       actualFeatures[name] = [...values].sort();
     }
@@ -745,7 +745,7 @@ function semanticArgumentMorphologyEvidenceMatchesSource(
     if (JSON.stringify(actualFeatures) !== JSON.stringify(expectedFeatures) ||
         JSON.stringify(actualEntryIds) !== JSON.stringify(expectedEntryIds) ||
         JSON.stringify(actualResourceIds) !== JSON.stringify(expectedResourceIds)) {
-      return { matches: false, status: expectedStatus };
+      return { matches: false, status: expectedStatus, relationStatus: expectedRelationStatus };
     }
   }
   return { matches: true, status: expectedStatus, relationStatus: expectedRelationStatus };

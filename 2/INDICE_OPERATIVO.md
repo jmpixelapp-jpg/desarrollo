@@ -431,3 +431,5 @@ DATA-30 añade prueba directa de `readRegularFile`: límites no positivos, no en
 
 
 DATA-30: `readRegularFile` lee en bloques de hasta 64 KiB y no preasigna el límite total; mantiene la detección de exceso y la verificación de estabilidad del archivo. Regresión con archivo pequeño y límite máximo seguro. Commits `706c5f8`, `2f831ab`; CI pendiente.
+
+Ajuste de cierre: el buffer de salida se concatena desde los bloques leídos, con prueba de contenido/longitud; commit `ddf6bb7`.

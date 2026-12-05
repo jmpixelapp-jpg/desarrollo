@@ -81,7 +81,7 @@
       "pinnedRevision": "307910e4c5d040d6f318e6edf2a2b97849155771",
       "snapshotDate": "2026-05-06",
       "acquisitionAdapter": "scripts/inspect-pleias-common-corpus-layout.mjs",
-      "acquisitionMode": "metadata-only pinned snapshot Parquet layout inspection; no shard/text download; Dataset Viewer /rows blocked by row-group scan limit",
+      "acquisitionMode": "pinned immutable Parquet shard footer inspection via bounded HTTP ranges; no row/text acquisition",
       "allowedCollections": [
         "OpenCulture"
       ],
@@ -114,6 +114,16 @@
         "maxRequests": 128,
         "requiresStatus": 206,
         "requiresExactContentRange": true
+      },
+      "fullTreeInventoryEvidence": {
+        "workflowRunId": 47457211294,
+        "commit": "611b4f6784aef5b4f8b95c0efacc057f744cc843",
+        "treePaginationComplete": true,
+        "treePageCount": 201,
+        "treeEntryCount": 10031,
+        "parquetFileCount": 10000,
+        "totalParquetBytes": 4489486652558,
+        "status": "verified-metadata-only"
       }
     },
     {

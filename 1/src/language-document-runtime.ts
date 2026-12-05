@@ -36,8 +36,8 @@ import {
   MAX_CANONICAL_APPROVED_LEXICON_ENTRIES
 } from "./canonical-document-language-segmentation.js";
 
-export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.3.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.21" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.4.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.22" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -111,7 +111,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly automaticLanguageDetection: "not-implemented";
   readonly morphology: "optional-reviewed-exact-inflected-form-lookup";
   readonly syntax: "optional-reviewed-exact-sentence-dependency-template-lookup";
-  readonly grammaticalRelations: "optional-exact-dependency-edges-cross-checked-against-reviewed-morphology-upos";
+  readonly grammaticalRelations: "exact-reviewed-dependency-edges-with-upos-and-selected-explicit-ud-feats-diagnostics";
   readonly transliteration: "not-implemented";
   readonly visualBidiReordering: "not-implemented";
   readonly languageSpecificWordRules: "not-implemented";
@@ -287,7 +287,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   automaticLanguageDetection: "not-implemented",
   morphology: "optional-reviewed-exact-inflected-form-lookup",
   syntax: "optional-reviewed-exact-sentence-dependency-template-lookup",
-  grammaticalRelations: "optional-exact-dependency-edges-cross-checked-against-reviewed-morphology-upos",
+  grammaticalRelations: "exact-reviewed-dependency-edges-with-upos-and-selected-explicit-ud-feats-diagnostics",
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",
   languageSpecificWordRules: "not-implemented",

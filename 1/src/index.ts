@@ -758,6 +758,9 @@ export {
 } from "./language-morphosyntax-relations.js";
 export type {
   LanguageMorphosyntaxEvidenceStatus,
+  LanguageMorphosyntaxFeatureName,
+  LanguageMorphosyntaxFeatureStatus,
+  LanguageMorphosyntaxFeatureCompatibility,
   LanguageMorphosyntaxTokenEvidence,
   LanguageMorphosyntaxDependencyRelation,
   LanguageMorphosyntaxCandidateProfile,

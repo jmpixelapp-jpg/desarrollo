@@ -65,7 +65,7 @@ function morphologyResult(overrides = {}) {
       lemma: token.surfaceForm.toLowerCase(),
       upos,
       featureBundle: "_",
-      features: {},
+      features: token.featuresByCandidate?.[candidateIndex] ?? token.features ?? {},
       entryIds: ["entry-" + index + "-" + candidateIndex],
       resourceIds: ["morphology-resource-en"],
       provenance: []
@@ -110,6 +110,7 @@ test("cross-layer relation profile confirms exact UPOS agreement and preserves d
   assert.deepEqual(result.candidates[0].relations.map(item => item.dependency.relation),
     ["nsubj", "root", "obj"]);
   assert.equal(result.candidates[0].relations[1].head.kind, "root");
+  assert.equal(result.candidates[0].relations[0].featureCompatibilityChecks[0].status, "not-applicable");
 });
 
 test("UPOS disagreement is exposed as a conflict and never silently corrected", () => {
@@ -218,3 +219,129 @@ test("invalid dependency references and source offsets are rejected", () => {
   assert.equal(spanResult.status, "rejected");
   assert.equal(spanResult.error.code, "syntax-source-span-mismatch");
 });
+
+test("explicit subject-verb number features are compared when both endpoints annotate them", () => {
+  const morphology = morphologyResult({
+    tokens: [
+      { startUtf16: 0, endUtf16: 4, surfaceForm: "Mara", upos: ["PROPN"], features: { Number: ["Sing"] } },
+      { startUtf16: 5, endUtf16: 9, surfaceForm: "sees", upos: ["VERB"], features: { Number: ["Sing"], Person: ["3"] } },
+      { startUtf16: 10, endUtf16: 14, surfaceForm: "moon", upos: ["NOUN"], features: { Number: ["Sing"] } }
+    ]
+  });
+  const result = reconcileLanguageMorphosyntax({
+    languageTag: "en",
+    sentence: syntaxSentence(),
+    morphology
+  });
+  const subjectRelation = result.candidates[0].relations[0];
+  assert.equal(subjectRelation.status, "consistent");
+  assert.deepEqual(subjectRelation.featureCompatibilityChecks, [
+    { featureName: "Number", dependentValues: ["Sing"], headValues: ["Sing"], status: "consistent" }
+  ]);
+});
+
+test("explicit conflicting agreement values are exposed without rewriting the syntax edge", () => {
+  const morphology = morphologyResult({
+    tokens: [
+      { startUtf16: 0, endUtf16: 4, surfaceForm: "Mara", upos: ["PROPN"], features: { Number: ["Sing"] } },
+      { startUtf16: 5, endUtf16: 9, surfaceForm: "sees", upos: ["VERB"], features: { Number: ["Plur"] } },
+      { startUtf16: 10, endUtf16: 14, surfaceForm: "moon", upos: ["NOUN"], features: { Number: ["Sing"] } }
+    ]
+  });
+  const result = reconcileLanguageMorphosyntax({
+    languageTag: "en",
+    sentence: syntaxSentence(),
+    morphology
+  });
+  const subjectRelation = result.candidates[0].relations[0];
+  assert.equal(result.status, "partial");
+  assert.equal(subjectRelation.status, "consistent",
+    "the source dependency remains unchanged; feature compatibility is a separate diagnostic");
+  assert.equal(subjectRelation.dependency.relation, "nsubj");
+  assert.equal(subjectRelation.featureCompatibilityChecks[0].status, "conflict");
+  assert.ok(result.warnings.includes("explicit-morphology-feature-values-conflict-across-dependency-endpoints"));
+});
+
+test("alternative morphology feature readings remain ambiguous rather than majority-selected", () => {
+  const morphology = morphologyResult({
+    tokens: [
+      {
+        startUtf16: 0, endUtf16: 4, surfaceForm: "Mara", upos: ["PROPN", "PROPN"],
+        featuresByCandidate: [{ Number: ["Sing"] }, { Number: ["Plur"] }]
+      },
+      { startUtf16: 5, endUtf16: 9, surfaceForm: "sees", upos: ["VERB"], features: { Number: ["Sing"] } },
+      { startUtf16: 10, endUtf16: 14, surfaceForm: "moon", upos: ["NOUN"], features: { Number: ["Sing"] } }
+    ]
+  });
+  const result = reconcileLanguageMorphosyntax({
+    languageTag: "en",
+    sentence: syntaxSentence(),
+    morphology
+  });
+  const subjectCheck = result.candidates[0].relations[0].featureCompatibilityChecks[0];
+  assert.equal(result.status, "partial");
+  assert.equal(subjectCheck.status, "ambiguous");
+  assert.deepEqual(subjectCheck.dependentValues, ["Plur", "Sing"]);
+  assert.deepEqual(subjectCheck.headValues, ["Sing"]);
+});
+
+test("modifier-head comparison checks only explicitly annotated Number, Gender and Case", () => {
+  const text = "red lamp glows";
+  const sentence = syntaxSentence({
+    text,
+    candidates: [syntaxCandidate("modifier-head", {
+      tokens: [
+        { id: 1, startUtf16: 0, endUtf16: 3, text: "red", lemma: "red", upos: "ADJ" },
+        { id: 2, startUtf16: 4, endUtf16: 8, text: "lamp", lemma: "lamp", upos: "NOUN" },
+        { id: 3, startUtf16: 9, endUtf16: 14, text: "glows", lemma: "glow", upos: "VERB" }
+      ],
+      dependencies: [
+        { dependentId: 1, headId: 2, relation: "amod" },
+        { dependentId: 2, headId: 3, relation: "nsubj" },
+        { dependentId: 3, headId: 0, relation: "root" }
+      ]
+    })]
+  });
+  const baseMorphology = morphologyResult();
+  const morphology = {
+    ...baseMorphology,
+    source: { startUtf16: 0, endUtf16: text.length, textLengthUtf16: text.length },
+    tokens: [
+      {
+        startUtf16: 0, endUtf16: 3, surfaceForm: "red", status: "analyzed",
+        candidates: [{ upos: "ADJ", features: { Number: ["Sing"], Gender: ["Masc"], Case: ["Nom"] } }]
+      },
+      {
+        startUtf16: 4, endUtf16: 8, surfaceForm: "lamp", status: "analyzed",
+        candidates: [{ upos: "NOUN", features: { Number: ["Sing"], Gender: ["Masc"], Case: ["Nom"] } }]
+      },
+      {
+        startUtf16: 9, endUtf16: 14, surfaceForm: "glows", status: "analyzed",
+        candidates: [{ upos: "VERB", features: { Number: ["Sing"] } }]
+      }
+    ]
+  };
+  const result = reconcileLanguageMorphosyntax({ languageTag: "en", sentence, morphology });
+  const checks = result.candidates[0].relations[0].featureCompatibilityChecks;
+  assert.deepEqual(checks.map(check => check.featureName), ["Number", "Gender", "Case"]);
+  assert.ok(checks.every(check => check.status === "consistent"));
+});
+
+test("one-sided feature annotation is unverified rather than contradictory", () => {
+  const morphology = morphologyResult({
+    tokens: [
+      { startUtf16: 0, endUtf16: 4, surfaceForm: "Mara", upos: ["PROPN"], features: { Number: ["Sing"] } },
+      { startUtf16: 5, endUtf16: 9, surfaceForm: "sees", upos: ["VERB"], features: {} },
+      { startUtf16: 10, endUtf16: 14, surfaceForm: "moon", upos: ["NOUN"], features: {} }
+    ]
+  });
+  const result = reconcileLanguageMorphosyntax({
+    languageTag: "en",
+    sentence: syntaxSentence(),
+    morphology
+  });
+  assert.equal(result.status, "partial");
+  assert.equal(result.candidates[0].relations[0].featureCompatibilityChecks[0].status, "unverified");
+  assert.ok(result.warnings.includes("some-dependency-feature-comparisons-lack-bilateral-annotations"));
+});
+

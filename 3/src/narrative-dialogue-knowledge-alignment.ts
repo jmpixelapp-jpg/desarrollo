@@ -164,13 +164,13 @@ export function alignNarrativeDialogueWithKnowledge(input: {
     } else if (sameTimelineCandidates.length > 1) {
       status="multiple-acquisition-candidates";
       explanation="Hay varias adquisiciones explícitas compatibles con el mismo ID; no se elige una automáticamente.";
-    } else if (ordered[0].chronologyOrder < turn.chronologyOrder) {
+    } else if (ordered[0]!.chronologyOrder < turn.chronologyOrder) {
       status="acquisition-before-utterance";
       explanation="La adquisición figura antes de la intervención; esta no puede considerarse origen temporal de esa adquisición.";
-    } else if (ordered[0].chronologyOrder === turn.chronologyOrder) {
+    } else if (ordered[0]!.chronologyOrder === turn.chronologyOrder) {
       status="ambiguous-evidence";
       explanation="La cronología no permite establecer si la adquisición ocurrió después de la intervención.";
-    } else if (ordered[0].sourceId !== undefined && ordered[0].sourceId !== turn.speakerId) {
+    } else if (ordered[0]!.sourceId !== undefined && ordered[0]!.sourceId !== turn.speakerId) {
       status="source-mismatch";
       explanation="La fuente anotada para la adquisición no coincide con el hablante de la intervención.";
     } else {

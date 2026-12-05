@@ -482,3 +482,50 @@ test("package loader rejects duplicate contextual cues after locale-aware case f
   assert.equal(loaded.entries.length, 0);
   assert.equal(loaded.error.code, "pragmatics-entry-invalid");
 });
+
+
+test("pragmatic recognition stays ambiguous when the configured evidence margin is not met", async () => {
+  const rows = [
+    {
+      schemaVersion: "1.0.0",
+      entryId: "en:you-know:appeal-margin",
+      variantTag: "en",
+      expression: "you know",
+      patternType: "discourse-marker",
+      interpretation: "appeal to shared knowledge",
+      register: "informal",
+      contextCues: ["explain", "obvious"],
+      counterCues: [],
+      minimumEvidenceHits: 1,
+      minimumScoreMargin: 3
+    },
+    {
+      schemaVersion: "1.0.0",
+      entryId: "en:you-know:hedge-margin",
+      variantTag: "en",
+      expression: "YOU KNOW",
+      patternType: "politeness",
+      interpretation: "conversational hedge",
+      register: "informal",
+      contextCues: ["explain"],
+      counterCues: ["obvious"],
+      minimumEvidenceHits: 1,
+      minimumScoreMargin: 1
+    }
+  ];
+  const { loaded } = await loadEntries(rows);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "You know, I should explain the obvious.";
+  const result = analyzeLanguagePragmatics({
+    languageTag: "en", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "partial");
+  assert.equal(result.coverage.ambiguousCount, 1);
+  assert.equal(result.occurrences[0].decision, "ambiguous");
+  assert.equal(result.occurrences[0].selectedEntryId, null);
+  assert.equal(
+    result.occurrences[0].reason,
+    "competing-patterns-do-not-meet-required-score-margin"
+  );
+  assert.equal(result.occurrences[0].candidates[0].minimumScoreMargin, 3);
+});

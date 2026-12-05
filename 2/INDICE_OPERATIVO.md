@@ -405,3 +405,8 @@ La auditoría debe aceptar únicamente archivos regulares dentro del workspace. 
 ### Bloqueo de archivos de recepción simbólicos
 
 La auditoría rechaza tanto `documents.jsonl` como `resource.json` cuando son enlaces simbólicos. Los tests sintéticos comprueban bloqueo, acción de revisión manual y ausencia de filtración de marcador/ruta externa. Ejecución CI pendiente.
+
+
+### DATA-30 — aislamiento de rutas de recepción
+
+`readRegularFile` rechaza enlaces simbólicos tanto en el archivo final como en cada directorio padre del slot, incluso si el destino queda dentro del workspace. La regresión cubre alias de directorio interno, bloqueo y no divulgación de contenido/ruta. Commits `b5ecdce` y `558e2f7`. CI pendiente.

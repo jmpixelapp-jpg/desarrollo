@@ -1,0 +1,84 @@
+# RUNTIME-30 — reconciliación interlingüística y preservación de ambigüedad
+
+**Fecha:** 2026-12-05 (America/Sao_Paulo)  
+**Rama:** `main`  
+**Ámbito:** `1/` — RUNTIME-30  
+**Módulo central:** `src/language-interpretation-reconciliation.ts`  
+**Política de corpus:** no se usaron textos externos en este cambio.
+
+## Objetivo
+
+Mejorar el punto de integración de las cinco capas para que no descarte evidencia competidora ni acepte decisiones que contradigan los candidatos de origen. La reconciliación debe preservar estados ambiguos, conflictos y spans originales; nunca elegir una lectura por el orden de llegada.
+
+## Cambios funcionales
+
+### 1. Morfología y sintaxis: lecturas alternativas preservadas
+
+- Antes, al consolidar tokens sintácticos de varios candidatos, el ledger agrupaba los que tenían el mismo span y forma, pero conservaba únicamente el primer lema y UPOS.
+- Ahora agrupa las lecturas distintas por span y cuenta los tramos con más de una lectura revisada de lema/UPOS.
+- La nueva cobertura `syntax.ambiguousTokenAnalysisCount` registra esos tramos; el hallazgo `syntax-token-analysis-ambiguous` conserva su span UTF-16.
+- Si se presentan varios candidatos sintácticos, aunque el estado recibido diga `analyzed`, la reconciliación permanece parcial. Un estado del caller no puede ocultar candidatos competidores.
+- La reconciliación valida IDs únicos de candidato/token, referencias de dependencias, offsets, texto fuente, lemas y UPOS básicos antes de contar evidencia.
+
+### 2. Morfología: no se sobrescriben spans repetidos
+
+- Los tokens morfológicos deben declarar offsets válidos dentro del recurso, texto fuente coincidente, estado permitido y lista de candidatos coherente.
+- Dos filas morfológicas no pueden ocupar el mismo span/forma. El ledger devuelve `duplicate-morphology-token-source-span` en lugar de sobrescribir una lectura con otra.
+- Las lecturas homógrafas siguen representándose como varios candidatos dentro de un solo token, que es el contrato correcto.
+
+### 3. Significado contextual: selección comprobada
+
+- Un sentido solo se acepta como `resolved` cuando `selectedSenseId` existe entre los candidatos de esa ocurrencia.
+- Una salida `ambiguous` exige al menos dos candidatos y no puede señalar un sentido seleccionado.
+- `abstained` tampoco puede exponer una selección.
+- Las decisiones incoherentes se rechazan con `contextual-sense-decision-inconsistent`.
+
+### 4. Relaciones gramaticales y semánticas
+
+- La reconciliación mantiene la comprobación exacta de los arcos sintácticos, dependiente, cabeza y spans.
+- La ambigüedad sintáctica no desaparece porque un mapeo gramatical o un marco semántico haya llegado primero; el ledger conserva sus estados parciales y conflictos.
+- Las dependencias malformadas o que apuntan a tokens inexistentes se rechazan antes de emitir cobertura.
+
+### 5. Modismos, pragmática y matices culturales
+
+- Una expresión solo se acepta como `recognized` si `selectedEntryId` coincide con un patrón incluido en los candidatos.
+- Los estados `ambiguous` y `candidate` deben llevar selección nula e interpretación indeterminada.
+- Las notas culturales y los registros siguen siendo datos contextualizados del recurso revisado, no generalizaciones sobre una comunidad.
+- Una selección incoherente se rechaza con `pragmatic-decision-inconsistent`.
+
+### 6. Frontera segura de integración
+
+El export público `reconcileLanguageInterpretationEvidence` ahora envuelve la reconciliación interna. Las listas ausentes o estructuras anidadas malformadas de morfología, sintaxis, relaciones gramaticales, contexto, roles semánticos o pragmática se convierten en una respuesta tipada `rejected` (`invalid-layer-result-structure`), en lugar de propagar una excepción no controlada.
+
+## Contrato y pruebas
+
+- Esquema de salida: `LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION = 1.1.0`.
+- Motor: `LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION = 0.3.0`.
+- Se añadió `tests/language-interpretation-reconciliation.test.mjs` coverage para lecturas sintácticas alternativas, spans morfológicos duplicados, decisiones contextuales/pragmáticas incoherentes, y arrays malformados de las seis salidas de evidencia.
+- El comando dedicado `npm run verify:runtime-30` ahora incluye también `language-interpretation-reconciliation.test.mjs`.
+
+## Verificación CI
+
+Run [47499543420](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47499543420) terminó `success`:
+- TypeScript type-check y build: PASS.
+- Parseo de entrypoints legacy sin ejecutarlos: PASS.
+- Guardas de autorización/licencia y hard-stops: PASS.
+- Regresiones RUNTIME-30: **296/296 aprobadas, 0 fallidas**.
+- Controles de permiso/procedencia: **9/9 aprobados**.
+
+La suite completa Área 1 [47499544639](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47499544639) seguía en ejecución al crear este documento. No se presenta todavía como PASS. La adquisición temporal de literatura CC0/dominio público tiene un workflow separado; este cambio no descarga ni procesa texto externo.
+
+## Estado lingüístico y límites
+
+- Estas pruebas son fixtures de contrato del proyecto; no son corpus gold ni revisión por hablantes.
+- Se comprueba la coherencia de las capas suministradas para una oración, no comprensión lingüística abierta.
+- La aceptación acreditada sigue en **0/30 idiomas y 0/97 variantes**.
+- No se crea ni entrena ningún modelo, perfil estadístico, n-grama o dataset derivado. No se incorpora contenido externo al producto.
+
+## Siguientes desarrollos simultáneos
+
+1. Extender la auditoría del ledger para contrastar cobertura de spans y estados de todas las capas por oración/documento multilingüe.
+2. Ampliar parsing sintáctico composicional más allá de plantillas exactas, conservando abstención y alternativas.
+3. Ampliar paradigmas morfológicos específicos por sistema lingüístico sin derivar reglas no revisadas.
+4. Aumentar evidencia contextual y pragmática por variante exacta, con umbrales y notas culturales revisadas.
+5. Ejecutar gold por variante con dos revisores competentes independientes, adjudicación y autenticación externa antes de cambiar la aceptación.

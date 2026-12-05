@@ -125,6 +125,13 @@ function isValidClaimString(value,maxLength){
   return typeof value==="string"&&value.length>0&&value.length<=maxLength&&
     value.trim()===value&&!/[\u0000-\u001f\u007f]/u.test(value);
 }
+function normalizedTextIdentityDigest(text){
+  const comparisonText=text.normalize("NFKC")
+    .replace(/\\r\\n?/gu,"\\n")
+    .replace(/\\s+/gu," ")
+    .trim();
+  return sha256Utf8(comparisonText);
+}
 function addDocumentIdentityOccurrence(occurrenceMap,key,target,family){
   const occurrence=occurrenceMap.get(key)??{tags:new Set(),slots:new Set()};
   occurrence.tags.add(target.languageTag);
@@ -150,7 +157,7 @@ function recordDocumentIdentityClaims(jsonlText,target,family,sourceOccurrences,
         }
         if(typeof value.text==="string"&&value.text.trim().length>0&&
            value.text.length<=MAX_DOCUMENT_TEXT_UNITS&&isWellFormedUnicode(value.text)){
-          addDocumentIdentityOccurrence(textOccurrences,sha256Utf8(value.text),target,family);
+          addDocumentIdentityOccurrence(textOccurrences,normalizedTextIdentityDigest(value.text),target,family);
         }
       }
     }

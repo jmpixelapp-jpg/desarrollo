@@ -34,3 +34,13 @@ test("rejects dialogue turns that assign the same character as speaker and addre
   {utteranceId:"self-turn",speakerId:"ana",recipientId:"ana",status:"supported",evidence}
  ]}),/participantes inválidos/u);
 });
+
+test("rejects dialogue evidence that splits a Unicode surrogate pair",()=>{
+ const unicodeText="😀Ella habló.";
+ const unicodeSnapshot={...snapshot,text:unicodeText};
+ const invalidEvidence={...evidence,start:1,end:3,excerpt:unicodeText.slice(1,3)};
+ assert.throws(()=>bridgeNarrativePronounsToDialogue({
+  snapshot:unicodeSnapshot,references:[],
+  dialogueEvents:[{utteranceId:"split-turn",speakerId:"ana",recipientId:"luis",status:"supported",evidence:invalidEvidence}]
+ }),/snapshot/u);
+});

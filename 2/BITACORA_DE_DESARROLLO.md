@@ -1,3 +1,14 @@
+## 2026-12-05 — DATA-192: preparar el alta segura de claves de creadores
+
+- Se detectó que el trust store empieza vacío y que el firmador de declaraciones exige una clave previamente confiada, sin un artefacto estándar de solicitud de alta.
+- Nuevo CLI `create-creator-key-enrollment-request.mjs`: valida par público/privado Ed25519, crea requestId/challenge aleatorios, firma payload canónico y verifica la firma localmente.
+- El JSON de solicitud usa creación exclusiva `wx` y modo `0600`; no persiste la clave privada ni su ruta.
+- CLI de verificación `--verify-request` y comandos npm para crear/verificar y ejecutar tests.
+- Estado reportado `proof-of-possession-verified-pending-owner-review`; no cambia trust store, no marca identidad humana verificada y no abre gates.
+- Tests cubren par incorrecto, manipulación, expiración, fingerprint, campos extra, clave RSA/privada, sobrescritura y parser CLI.
+- Todo el material de test usa claves efímeras y archivos temporales. No se ha inscrito una clave real ni se ha recibido texto humano.
+- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_192_CREATOR_KEY_ENROLLMENT_REQUEST.md`.
+
 ## 2026-12-05 — DATA-185 a DATA-191: CI completa aprobada
 
 - El último commit de código de PR #351, `3ddf1b3878a7c2857b74716bb16ef156f3046480`, fue validado en dos workflows.

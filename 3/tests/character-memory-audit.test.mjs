@@ -292,3 +292,12 @@ test("validates and preserves an indirect source chain in memory review",()=>{co
 
 
 test("preserves corroborating and contradicting memory sources as distinct declared relations",()=>{const result=audit([event("base","Lia recuerda la tormenta.",{chronologyOrder:1}),event("corroboration","Lia olvida la tormenta.",{eventKind:"disputed",chronologyOrder:2,sourceId:"witness:bea",sourceRelation:"corroborated"},25),event("contradiction","Lia vuelve a recordar la tormenta.",{eventKind:"disputed",chronologyOrder:3,sourceId:"document:log",sourceRelation:"contradicted"},50)]);assert.equal(result.reviewItems.length,2);assert.deepEqual(result.reviewItems.map(x=>x.sourceRelation).sort(),["contradicted","corroborated"]);});
+
+test("rejects oversized provenance chains before building memory history", () => {
+  const sourceChain = Array.from({ length: 33 }, (_, index) => "source-" + index);
+  assert.throws(() => audit([
+    event("transmitted-memory", "Lia recuerda la tormenta.", {
+      sourceId: sourceChain[0], sourceRelation: "transmitted", sourceChain
+    })
+  ]), /máximo de 32 fuentes/u);
+});

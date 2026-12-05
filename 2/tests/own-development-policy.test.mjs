@@ -57,12 +57,13 @@ function getStaticImportSpecifiers(source) {
   return specifiers;
 }
 
-test("el paquete no declara dependencias funcionales de runtime ni nuevas herramientas", async () => {
+test("el paquete mantiene cero dependencias de runtime y fija solo herramientas de desarrollo aprobadas", async () => {
   const manifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
   assert.deepEqual(manifest.dependencies ?? {}, {});
   assert.deepEqual(manifest.optionalDependencies ?? {}, {});
   assert.deepEqual(manifest.peerDependencies ?? {}, {});
-  assert.deepEqual(Object.keys(manifest.devDependencies ?? {}).sort(), ["typescript"]);
+  assert.deepEqual(Object.keys(manifest.devDependencies ?? {}).sort(), ["hyparquet", "typescript"]);
+  assert.equal(manifest.devDependencies.hyparquet, "1.34.1");
   assert.equal(manifest.engines?.node, ">=22.13.0");
 });
 

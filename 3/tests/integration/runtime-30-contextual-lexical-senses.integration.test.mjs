@@ -14,7 +14,8 @@ const LANGUAGES = [
   "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id",
   "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
 ];
-const SUBSTRING_LANGUAGES = new Set(["ar", "bn", "fa", "hi", "id", "ja", "ko", "ta", "th", "tr", "ur", "zh"]);
+const UNSEGMENTED_LANGUAGES = new Set(["ja", "th", "zh"]);
+const ATTACHED_MORPHEME_LANGUAGES = new Set(["ar", "bn", "fa", "hi", "id", "ko", "ta", "tr", "ur"]);
 const WORD = /[\p{L}\p{M}\p{N}]/u;
 
 async function loadRows(path) {
@@ -25,15 +26,19 @@ async function loadRows(path) {
 function hasSurface(text, form, language) {
   const normalizedText = text.normalize("NFC").toLocaleLowerCase("und");
   const normalizedForm = form.normalize("NFC").toLocaleLowerCase("und");
-  if (SUBSTRING_LANGUAGES.has(language)) return normalizedText.includes(normalizedForm);
   let cursor = 0;
   while (cursor <= normalizedText.length - normalizedForm.length) {
     const at = normalizedText.indexOf(normalizedForm, cursor);
     if (at < 0) return false;
+    const end = at + normalizedForm.length;
     const before = Array.from(normalizedText.slice(0, at)).at(-1);
-    const after = Array.from(normalizedText.slice(at + normalizedForm.length))[0];
-    if (!(before && WORD.test(before)) && !(after && WORD.test(after))) return true;
-    cursor = at + normalizedForm.length;
+    const after = Array.from(normalizedText.slice(end))[0];
+    const leftBoundary = !(before && WORD.test(before));
+    const rightBoundary = !(after && WORD.test(after));
+    if ((leftBoundary && rightBoundary) ||
+        UNSEGMENTED_LANGUAGES.has(language) ||
+        (ATTACHED_MORPHEME_LANGUAGES.has(language) && (leftBoundary || rightBoundary))) return true;
+    cursor = end;
   }
   return false;
 }
@@ -86,10 +91,11 @@ test("RUNTIME-30 canonical text feeds contextual lexical sense analysis for all 
     assert.equal(candidate.sourceEntryId, row.entryId);
     assert.equal(candidate.lemma, row.lemma);
     assert.equal(handoff.snapshot.text.slice(candidate.evidence.start, candidate.evidence.end), candidate.evidence.excerpt);
+    const before = Array.from(handoff.snapshot.text.slice(0, candidate.evidence.start)).at(-1);
+    const after = Array.from(handoff.snapshot.text.slice(candidate.evidence.end))[0];
+    const wholeToken = !(before && WORD.test(before)) && !(after && WORD.test(after));
     assert.equal(candidate.boundaryStatus,
-      SUBSTRING_LANGUAGES.has(language)
-        ? "unsegmented-substring-context-required"
-        : "whole-token-boundary-observed",
+      wholeToken ? "whole-token-boundary-observed" : "unsegmented-substring-context-required",
       language);
     assert.equal(candidate.reviewStatus, "pending-independent-native-review");
     assert.ok(report.humanReviewQueue.length >= 1);

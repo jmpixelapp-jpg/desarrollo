@@ -3856,3 +3856,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadieron pruebas de exportación, privacidad, permisos, reemplazo repetido, rechazo de fuentes ajenas y parsing CLI. Documentación: [DATA-190](docs/DATA_190_PRIVATE_SOURCE_FIT_REVIEW_EXPORT.md).
 - Estado de validación: pendiente CI de este HEAD. La revisión de escaneos/facsímiles de Tomóchic e I Canti sigue siendo una tarea humana y no está resuelta.
 
+## DATA-191 — inventario multilingüe de candidatos upstream
+
+- Se creó `scripts/discover-development-source-candidates.mjs`: inspecciona el manifiesto JSON upstream fijado, descarga solo metadatos (límite 12 MiB), valida conteos, agrupa locales contra el registro oficial 30/97 y genera el inventario mediante escritura atómica.
+- Fuente revisada a nivel de manifiesto: `tideswellgroup/multilingual-classics-markdown`, commit `9b46e42725b2a7409d057eed93498682a3801099`, 144 obras, 66 locales; SHA-256 del manifiesto: `674239c8da6df51f7ecddfd9659979aa693f55a478f5120519864fac54f75865`.
+- Resultado de catálogo: 103 registros candidatos en 27/30 idiomas base. No hay registros para `id`, `ro`, `da`. Distribución completa en `data/development-corpus/upstream-source-candidate-inventory.json`.
+- Los 103 registros permanecen `metadata-only-not-rights-reviewed`: 0 aprobados, 0 adquiridos por DATA-191, 0 autorizados para training/runtime/product/gold. No se descargaron ni almacenaron cuerpos de obras. El rótulo PD de EE. UU. no sustituye la revisión legal por jurisdicción ni la revisión de edición/transcripción/contribuyentes.
+- Se añadieron tres pruebas de regresión para mapeo 30/97, estados no aprobados, ausencia de texto, rutas inseguras, URL no HTTPS, hash y conteos. Comando: `npm --prefix 2 run discover:development-source-candidates`.
+- Próximos pasos: revisar fuentes por obra/edición/transcripción; buscar fuentes alternativas para id/ro/da; no ampliar DATA-185 ni cobertura hasta completar derechos y pruebas de cada registro. Ficha: [DATA-191](docs/DATA_191_UPSTREAM_SOURCE_CANDIDATE_INVENTORY.md).
+

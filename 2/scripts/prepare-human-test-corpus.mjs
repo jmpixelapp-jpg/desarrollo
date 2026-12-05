@@ -12,7 +12,8 @@ import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
-  observeNarrativeSourceSurface
+  observeNarrativeSourceSurface,
+  sha256Utf8
 } from "../dist/index.js";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
@@ -170,6 +171,56 @@ export function splitGraphemeSafeChunks(text, maxCodePoints = MAX_OBSERVED_CODE_
   return Object.freeze(chunks);
 }
 
+export function findLineInitialDashCandidates(text, offset = 0) {
+  if (typeof text !== "string" || !Number.isSafeInteger(offset) || offset < 0) {
+    throw new TypeError("text y offset deben ser válidos.");
+  }
+  const candidates = [];
+  for (const match of text.matchAll(/^[ \\t]*(—|–)[ \\t]*(\\S[^\\n]*)/gmu)) {
+    const lineStart = match.index ?? 0;
+    const markerIndex = match[0].indexOf(match[1]);
+    const start = offset + lineStart + markerIndex;
+    const textStart = start + match[1].length;
+    const end = offset + lineStart + match[0].length;
+    candidates.push(Object.freeze({
+      ordinal: candidates.length,
+      kind: "line-initial-dash",
+      start,
+      end,
+      marker: match[1],
+      textStart,
+      text: text.slice(textStart - offset, end - offset),
+      classification: "possible-dialogue-or-list-marker"
+    }));
+  }
+  return Object.freeze(candidates);
+}
+
+export function findDuplicateParagraphGroups(paragraphs) {
+  if (!Array.isArray(paragraphs)) throw new TypeError("paragraphs debe ser una lista.");
+  const groups = new Map();
+  for (const paragraph of paragraphs) {
+    if (!paragraph || typeof paragraph.text !== "string" || !Number.isSafeInteger(paragraph.ordinal)) {
+      throw new TypeError("Cada párrafo debe tener texto y ordinal.");
+    }
+    const key = paragraph.text;
+    const list = groups.get(key) ?? [];
+    list.push(paragraph.ordinal);
+    groups.set(key, list);
+  }
+  const duplicates = [];
+  for (const [text, ordinals] of groups) {
+    if (ordinals.length > 1) {
+      duplicates.push(Object.freeze({
+        textSha256: sha256Utf8(text),
+        paragraphOrdinals: Object.freeze([...ordinals]),
+        duplicateOccurrenceCount: ordinals.length - 1
+      }));
+    }
+  }
+  return Object.freeze(duplicates);
+}
+
 function compactObservation(language, documentId, text, chunks) {
   const sentenceCandidates = [];
   const quoteCandidates = [];
@@ -177,6 +228,11 @@ function compactObservation(language, documentId, text, chunks) {
   const warningMessages = new Set();
   const languageFitStatuses = [];
   const dialogueCandidates = [];
+  const openQuoteCandidates = [];
+  const punctuationRoleCounts = Object.create(null);
+  const punctuationCodePointCounts = Object.create(null);
+  let unmatchedQuoteClosingCount = 0;
+  let unterminatedSentenceCandidateCount = 0;
   let codePointCount = 0;
   let graphemeCount = 0;
   let textUnitCount = 0;
@@ -208,6 +264,23 @@ function compactObservation(language, documentId, text, chunks) {
     textUnitCount += observation.textUnits.units.length;
     punctuationMarkCount += observation.punctuation.markCount;
     lineCount += observation.sourceStructure.lines.length;
+    unmatchedQuoteClosingCount += observation.quoteBoundaries.unmatchedClosingCount;
+    for (const [role, count] of Object.entries(observation.punctuation.countsByRole)) {
+      punctuationRoleCounts[role] = (punctuationRoleCounts[role] ?? 0) + count;
+    }
+    for (const [codePoint, count] of Object.entries(observation.punctuation.countsByCodePoint)) {
+      punctuationCodePointCounts[codePoint] = (punctuationCodePointCounts[codePoint] ?? 0) + count;
+    }
+    for (const candidate of observation.quoteBoundaries.openCandidates) {
+      openQuoteCandidates.push(Object.freeze({
+        ordinal: openQuoteCandidates.length,
+        style: candidate.style,
+        start: chunk.start + candidate.start,
+        end: chunk.start + candidate.observedEnd,
+        depth: candidate.depth,
+        status: candidate.status
+      }));
+    }
     malformedSurrogateCount += observation.counts.malformedSurrogates;
     languageFitStatuses.push(observation.languageFit.status);
 
@@ -228,6 +301,7 @@ function compactObservation(language, documentId, text, chunks) {
     for (const item of observation.sourceStructure.sentenceCandidates) {
       const start = chunk.start + item.start;
       const end = chunk.start + item.end;
+      if (item.boundaryKind === "unterminated-tail") unterminatedSentenceCandidateCount += 1;
       sentenceCandidates.push(Object.freeze({
         ordinal: sentenceCandidates.length,
         start,
@@ -237,25 +311,10 @@ function compactObservation(language, documentId, text, chunks) {
         text: text.slice(start, end)
       }));
     }
-    // Line-initial em/en dashes are retained only as possible dialogue-turn markers;
-    // bullet lists and other dash uses can look identical without contextual review.
-    for (const match of chunk.text.matchAll(/^[ \\t]*(—|–)[ \\t]*(\\S[^\\n]*)/gmu)) {
-      const lineStart = match.index ?? 0;
-      const markerIndex = match[0].indexOf(match[1]);
-      const start = chunk.start + lineStart + markerIndex;
-      const textStart = start + match[1].length;
-      const end = chunk.start + lineStart + match[0].length;
-      dialogueCandidates.push(Object.freeze({
-        ordinal: dialogueCandidates.length,
-        kind: "line-initial-dash",
-        start,
-        end,
-        marker: match[1],
-        textStart,
-        text: text.slice(textStart, end),
-        classification: "possible-dialogue-or-list-marker"
-      }));
-    }
+    // Dashes can also introduce list items; preserve these as ambiguous candidates only.
+    dialogueCandidates.push(...findLineInitialDashCandidates(chunk.text, chunk.start).map(item =>
+      Object.freeze({ ...item, ordinal: dialogueCandidates.length + item.ordinal })
+    ));
 
     for (const item of observation.quoteBoundaries.quotedSpans) {
       const start = chunk.start + item.start;
@@ -292,6 +351,12 @@ function compactObservation(language, documentId, text, chunks) {
     quotedSpanCount: quoteCandidates.length,
     dialogueCandidates: Object.freeze(dialogueCandidates),
     dialogueCandidateCount: dialogueCandidates.length,
+    openQuoteCandidates: Object.freeze(openQuoteCandidates),
+    openQuoteCandidateCount: openQuoteCandidates.length,
+    unmatchedQuoteClosingCount,
+    unterminatedSentenceCandidateCount,
+    punctuationRoleCounts: Object.freeze(Object.fromEntries(Object.entries(punctuationRoleCounts).sort(([a],[b])=>a.localeCompare(b)))),
+    punctuationCodePointCounts: Object.freeze(Object.fromEntries(Object.entries(punctuationCodePointCounts).sort(([a],[b])=>a.localeCompare(b)))),
     dialogueAttribution: "not-performed",
     languageFitStatus,
     layers: Object.freeze({
@@ -432,6 +497,14 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_WORK
     const chunks = splitGraphemeSafeChunks(preparedText);
     const observation = compactObservation(resource.baseLanguage, resource.documentId, preparedText, chunks);
     const paragraphs = splitParagraphs(preparedText);
+    const duplicateParagraphGroups = findDuplicateParagraphGroups(paragraphs);
+    const qualityWarnings = [];
+    if (duplicateParagraphGroups.length > 0) qualityWarnings.push("Se detectaron párrafos idénticos dentro del documento; revisar si son repeticiones deliberadas.");
+    if (observation.openQuoteCandidateCount > 0) qualityWarnings.push("Hay delimitadores de cita sin cierre observado.");
+    if (observation.unmatchedQuoteClosingCount > 0) qualityWarnings.push("Hay delimitadores de cierre sin apertura emparejada.");
+    if (observation.unterminatedSentenceCandidateCount > 0) qualityWarnings.push("Hay segmentos finales sin puntuación terminal detectada.");
+    if (observation.languageFitStatus === "mismatch") qualityWarnings.push("La escritura observada no coincide con el perfil del idioma declarado.");
+    const qualityStatus = qualityWarnings.length === 0 ? "no-observed-warning" : "review-recommended";
     const preparedBytes = Buffer.from(preparedText, "utf8");
     const preparedSha256 = sha256Bytes(preparedBytes);
     const record = Object.freeze({
@@ -465,14 +538,22 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_WORK
         text: preparedText,
         paragraphs,
         paragraphCount: paragraphs.length,
+        duplicateParagraphGroups,
+        duplicateParagraphCount: duplicateParagraphGroups.reduce((sum, group) => sum + group.duplicateOccurrenceCount, 0),
         sentenceCandidates: observation.sentenceCandidates,
         sentenceCandidateCount: observation.sentenceCandidates.length,
         quotedSpanCandidates: observation.quotedSpanCandidates,
+        openQuoteCandidates: observation.openQuoteCandidates,
+        dialogueCandidates: observation.dialogueCandidates,
         graphemeCount: observation.graphemeCount,
         textUnitCount: observation.textUnitCount,
-        punctuationMarkCount: observation.punctuationMarkCount
+        punctuationMarkCount: observation.punctuationMarkCount,
+        punctuationRoleCounts: observation.punctuationRoleCounts,
+        punctuationCodePointCounts: observation.punctuationCodePointCounts,
+        unterminatedSentenceCandidateCount: observation.unterminatedSentenceCandidateCount,
+        unmatchedQuoteClosingCount: observation.unmatchedQuoteClosingCount
       }),
-      diagnostics: observation
+      diagnostics: Object.freeze({ ...observation, qualityStatus, qualityWarnings: Object.freeze(qualityWarnings) })
     });
     preparedRecords.push(record);
   }
@@ -483,6 +564,25 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_WORK
   const jsonlBytes = Buffer.from(jsonl, "utf8");
   const outputPath = resolve(preparedDirectory, "data30-prepared-v1.jsonl");
   await writeFile(outputPath, jsonlBytes, { flag: "wx", mode: 0o600 });
+  const persistedBytes = await readFile(outputPath);
+  if (sha256Bytes(persistedBytes) !== sha256Bytes(jsonlBytes)) {
+    fail("el JSONL preparado no coincide con los bytes que se intentaron persistir.");
+  }
+  const persistedLines = persistedBytes.toString("utf8").trimEnd().split("\n");
+  if (persistedLines.length !== preparedRecords.length) {
+    fail("el número de documentos del JSONL preparado no coincide con el manifiesto.");
+  }
+  for (let index = 0; index < persistedLines.length; index += 1) {
+    let persistedRecord;
+    try { persistedRecord = JSON.parse(persistedLines[index]); }
+    catch { fail("una línea del JSONL preparado no es JSON válido."); }
+    const expected = preparedRecords[index];
+    if (persistedRecord.document.documentId !== expected.document.documentId ||
+        sha256Utf8(persistedRecord.prepared.text) !== expected.prepared.sha256 ||
+        persistedRecord.source.sha256 !== expected.source.sha256) {
+      fail("la trazabilidad de un documento derivado no coincide tras su escritura.");
+    }
+  }
   const preparationManifest = {
     schemaVersion: "1.0.0",
     preparationVersion: DATA30_PREPARATION_VERSION,
@@ -508,7 +608,11 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_WORK
       punctuationMarkCount: record.prepared.punctuationMarkCount,
       warningCount: record.diagnostics.warnings.length,
       omissionCount: record.diagnostics.omissions.length,
-      dialogueCandidateCount: record.diagnostics.dialogueCandidateCount
+      dialogueCandidateCount: record.diagnostics.dialogueCandidateCount,
+      openQuoteCandidateCount: record.diagnostics.openQuoteCandidateCount,
+      unmatchedQuoteClosingCount: record.diagnostics.unmatchedQuoteClosingCount,
+      duplicateParagraphCount: record.prepared.duplicateParagraphCount,
+      qualityStatus: record.diagnostics.qualityStatus
     }))
   };
   const manifestOutputBytes = Buffer.from(JSON.stringify(preparationManifest, null, 2) + "\n", "utf8");

@@ -2648,3 +2648,11 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - La ejecución completa de entrenamiento Tatoeba #47452468650 superó instalación, type-check, compilación, regresiones y benchmarks; está ejecutando adquisición/auditoría/entrenamiento privado. No hay resultado final todavía.
 - Un intento anterior #47451774951 falló antes de adquirir datos porque tres tests conservaban rutas/expectativas antiguas. Se corrigieron esas pruebas y el nuevo run avanzó hasta el paso de adquisición/entrenamiento.
 - No afirmar registros adquiridos, idiomas completados ni perfiles entrenados hasta recibir el resumen final del run #47452468650.
+
+
+## 2026-12-05 — entrenamiento Tatoeba activo; CI de política aprobada
+
+- La suite específica de regresión/política RUNTIME-30 #47452468668 terminó SUCCESS: build/type-check, 16/16 verificaciones de política y 151/151 regresiones sintéticas, 0 fallos.
+- La ejecución completa de entrenamiento Tatoeba #47452468650 superó instalación, type-check, compilación, regresiones y benchmarks; está ejecutando adquisición/auditoría/entrenamiento privado. No hay resultado final todavía.
+- Un intento anterior #47451774951 falló antes de adquirir datos porque tres tests conservaban rutas/expectativas antiguas. Se corrigieron esas pruebas y el nuevo run avanzó hasta el paso de adquisición/entrenamiento.
+- No afirmar registros adquiridos, idiomas completados ni perfiles entrenados hasta recibir el resumen final del run #47452468650.

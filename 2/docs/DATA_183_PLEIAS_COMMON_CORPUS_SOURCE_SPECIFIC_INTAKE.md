@@ -41,7 +41,7 @@ Para permitir las dos licencias con atribución: añadir --allow-attribution.
 
 ## Pruebas y límites
 
-El test usa respuestas controladas para revisar licencias, idiomas, PII básica, duplicados, revisión discordante, respuestas parciales y privacidad. Solo un workflow conectado exitoso con al menos un documento aceptado acredita adquisición real; la suite unitaria sola no lo hace.
+El test usa respuestas controladas para revisar licencias, idiomas, PII básica, duplicados, revisión discordante, respuestas parciales y privacidad. El workflow de inspección no acredita adquisición: solo informa layout. La suite unitaria valida el filtro local, no descarga real.
 
 Próximos pasos: (1) validar el workflow conectado y sus recuentos; (2) revisar calidad, bibliografía y derechos de las primeras filas; (3) ampliar offsets para medir cobertura real por idioma/tag; (4) continuar en paralelo con los originales humanos DATA-178/179/180.
 

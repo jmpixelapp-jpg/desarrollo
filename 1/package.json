@@ -169,7 +169,7 @@
     "import:common-voice-archive": "node scripts/external-corpus-policy-block.mjs --operation=import:common-voice-archive",
     "verify:common-voice-archive": "node scripts/external-corpus-policy-block.mjs --operation=verify:common-voice-archive",
     "verify:common-voice-archive-and-import": "node scripts/external-corpus-policy-block.mjs --operation=verify:common-voice-archive-and-import",
-    "verify:runtime-30": "npm run build && node --test tests/runtime-30-integration.test.mjs tests/runtime-30-punctuation-integration.test.mjs tests/language-document-runtime.test.mjs tests/language-morphosyntax-relations.test.mjs tests/language-morphosyntax-runtime-integration.test.mjs tests/language-interpretation-reconciliation.test.mjs tests/language-document-multilayer-30-integration.test.mjs",
+    "verify:runtime-30": "npm run build && node --test tests/runtime-30-integration.test.mjs tests/runtime-30-punctuation-integration.test.mjs tests/language-document-runtime.test.mjs tests/language-morphosyntax-relations.test.mjs tests/language-morphosyntax-runtime-integration.test.mjs tests/language-interpretation-reconciliation.test.mjs tests/language-document-multilayer-30-integration.test.mjs && node --test tests/language-semantic-context.test.mjs && node --test tests/language-semantic-relations.test.mjs && node --test tests/language-pragmatics.test.mjs",
     "acquire:test-corpus:cc0": "node scripts/external-corpus-policy-block.mjs --operation=acquire:test-corpus:cc0",
     "verify:cc0-test-corpus": "npm run build && node --test tests/cc0-test-corpus.test.mjs",
     "verify:external-corpus-authorization": "npm run build && node --test tests/project-external-corpus-authorization.test.mjs",

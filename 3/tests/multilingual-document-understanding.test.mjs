@@ -170,3 +170,15 @@ test("executes all five narrative signal families through the unified document e
     assert.equal(report.counts.narrativeSentences,report.narrativeSignals.sentenceCount);
   }
 });
+
+test("binds the source digest to exact Unicode code points without normalizing evidence", () => {
+  const composed = "Café.";
+  const decomposed = "Cafe\u0301.";
+  const composedReport = understandMultilingualDocument(snap("fr", composed));
+  const decomposedReport = understandMultilingualDocument(snap("fr", decomposed));
+  assert.notEqual(composedReport.sourceTextSha256, decomposedReport.sourceTextSha256);
+  assert.equal(composedReport.sourceTextSha256.length, 64);
+  assert.equal(decomposedReport.sourceTextSha256.length, 64);
+  assert.equal(composedReport.counts.utf16Units, composed.length);
+  assert.equal(decomposedReport.counts.utf16Units, decomposed.length);
+});

@@ -19,7 +19,7 @@ import { foldUnicodeCase } from "./unicode-case-fold.js";
 import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
 
 export const LANGUAGE_PRAGMATICS_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_PRAGMATICS_ENGINE_VERSION = "0.3.0" as const;
+export const LANGUAGE_PRAGMATICS_ENGINE_VERSION = "0.4.0" as const;
 export const MAX_LANGUAGE_PRAGMATICS_ENTRIES = 100_000;
 export const MAX_LANGUAGE_PRAGMATICS_TEXT_UNITS = 16_384;
 export const MAX_LANGUAGE_PRAGMATICS_RESOURCE_BYTES = 16 * 1024 * 1024;
@@ -52,6 +52,8 @@ export interface LanguagePragmaticPatternEntry {
   readonly contextCues: readonly string[];
   readonly counterCues: readonly string[];
   readonly minimumEvidenceHits: number;
+  /** Minimum lead over the next interpretation score required for recognition. Defaults to 1. */
+  readonly minimumScoreMargin?: number;
   /** Optional maximum gap between expression and contextual cue in source UTF-16 units. */
   readonly maxCueDistanceUtf16?: number;
   readonly resourceId: string;
@@ -82,6 +84,7 @@ export interface LanguagePragmaticsCandidate {
   readonly positiveEvidence: readonly LanguagePragmaticsCueEvidence[];
   readonly counterEvidence: readonly LanguagePragmaticsCueEvidence[];
   readonly minimumEvidenceHits: number;
+  readonly minimumScoreMargin: number;
   readonly maxCueDistanceUtf16?: number;
   readonly provenance: {
     readonly resourceId: string;
@@ -104,6 +107,7 @@ export interface LanguagePragmaticsOccurrence {
   readonly reason:
     | "context-evidence-supports-one-reviewed-pattern"
     | "multiple-patterns-have-equal-evidence"
+    | "competing-patterns-do-not-meet-required-score-margin"
     | "expression-found-but-context-is-insufficient";
 }
 
@@ -122,7 +126,7 @@ export interface LanguagePragmaticsSuccess {
     readonly endUtf16: number;
     readonly textLengthUtf16: number;
   };
-  readonly method: "reviewed-expression-match-with-context-evidence-and-abstention";
+  readonly method: "reviewed-expression-match-with-context-evidence-abstention-and-score-margin";
   readonly coverage: {
     readonly occurrenceCount: number;
     readonly recognizedCount: number;
@@ -341,7 +345,8 @@ function validateRow(
   if (!isRecord(raw) || !onlyKeys(raw, [
     "schemaVersion", "entryId", "variantTag", "expression", "patternType",
     "interpretation", "literalInterpretation", "culturalNote", "register",
-    "contextCues", "counterCues", "minimumEvidenceHits", "maxCueDistanceUtf16"
+    "contextCues", "counterCues", "minimumEvidenceHits",
+    "minimumScoreMargin", "maxCueDistanceUtf16"
   ]) || raw.schemaVersion !== LANGUAGE_PRAGMATICS_SCHEMA_VERSION ||
       !validLabel(raw.entryId, 256) || raw.variantTag !== exactTag ||
       !validPhrase(raw.expression) || typeof raw.patternType !== "string" ||
@@ -354,6 +359,9 @@ function validateRow(
       !Array.isArray(raw.contextCues) || !Array.isArray(raw.counterCues) ||
       !Number.isSafeInteger(raw.minimumEvidenceHits) ||
       (raw.minimumEvidenceHits as number) < 1 || (raw.minimumEvidenceHits as number) > 4 ||
+      (raw.minimumScoreMargin !== undefined &&
+        (!Number.isSafeInteger(raw.minimumScoreMargin) ||
+         (raw.minimumScoreMargin as number) < 1 || (raw.minimumScoreMargin as number) > 8)) ||
       (raw.maxCueDistanceUtf16 !== undefined &&
         (!Number.isSafeInteger(raw.maxCueDistanceUtf16) ||
          (raw.maxCueDistanceUtf16 as number) < 1 || (raw.maxCueDistanceUtf16 as number) > 4096))) return null;
@@ -398,6 +406,7 @@ function validateRow(
     contextCues: Object.freeze(contextCues),
     counterCues: Object.freeze(counterCues),
     minimumEvidenceHits: raw.minimumEvidenceHits as number,
+    minimumScoreMargin: (raw.minimumScoreMargin as number | undefined) ?? 1,
     ...(raw.maxCueDistanceUtf16 === undefined ? {} : {
       maxCueDistanceUtf16: raw.maxCueDistanceUtf16 as number
     }),
@@ -815,6 +824,7 @@ function scoreCandidate(
     positiveEvidence: Object.freeze(positiveEvidence),
     counterEvidence: Object.freeze(counterEvidence),
     minimumEvidenceHits: entry.minimumEvidenceHits,
+    minimumScoreMargin: entry.minimumScoreMargin ?? 1,
     ...(entry.maxCueDistanceUtf16 === undefined ? {} : {
       maxCueDistanceUtf16: entry.maxCueDistanceUtf16
     }),
@@ -866,7 +876,13 @@ function decideOccurrence(
   const tied = eligible.filter(candidate =>
     candidate.score === top.score && candidate.positiveCueHits === top.positiveCueHits
   );
-  if (tied.length > 1) {
+  const runnerUp = candidates.find(candidate => candidate.entryId !== top.entryId);
+  const requiredMargin = Math.max(
+    top.minimumScoreMargin,
+    runnerUp?.minimumScoreMargin ?? top.minimumScoreMargin
+  );
+  const scoreMargin = runnerUp === undefined ? Number.POSITIVE_INFINITY : top.score - runnerUp.score;
+  if (tied.length > 1 || scoreMargin < requiredMargin) {
     return Object.freeze({
       expression: occurrence.expression,
       startUtf16: occurrence.startUtf16,
@@ -875,7 +891,9 @@ function decideOccurrence(
       interpretationStatus: "undetermined",
       selectedEntryId: null,
       candidates: Object.freeze(candidates),
-      reason: "multiple-patterns-have-equal-evidence"
+      reason: tied.length > 1
+        ? "multiple-patterns-have-equal-evidence"
+        : "competing-patterns-do-not-meet-required-score-margin"
     });
   }
   const figurative = top.patternType === "idiom" || top.patternType === "figurative-expression";
@@ -937,7 +955,7 @@ export function analyzeLanguagePragmatics(input: unknown): LanguagePragmaticsRes
       endUtf16: startUtf16 + text.length,
       textLengthUtf16: text.length
     }),
-    method: "reviewed-expression-match-with-context-evidence-and-abstention",
+    method: "reviewed-expression-match-with-context-evidence-abstention-and-score-margin",
     coverage: Object.freeze({
       occurrenceCount: occurrences.length,
       recognizedCount,

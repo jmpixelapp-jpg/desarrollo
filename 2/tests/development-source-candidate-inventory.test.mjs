@@ -185,3 +185,24 @@ test("DATA-191 committed inventory reconciles the pinned manifest digest, all 30
   assert.equal(/"text"\s*:/u.test(serialized), false);
   assert.equal(/"body"\s*:/u.test(serialized), false);
 });
+
+
+test("DATA-191 preserves the declared source URL and uses deterministic locale/path ordering", () => {
+  const german = manifestFixture.books[0];
+  const inventory = buildDevelopmentSourceCandidateInventory({
+    corpus: "multilingual-classics-markdown",
+    bookCount: 2,
+    localeCount: 1,
+    locales: ["de-DE"],
+    books: [
+      { ...german, path: "books/de-DE/ä/Beispiel.md", source_url: "https://example.org/ä?q=Über" },
+      { ...german, path: "books/de-DE/z/Beispiel.md", source_url: "https://example.org/z" }
+    ]
+  }, targetCatalog, { manifestSha256 });
+
+  const candidates = inventory.languages.find(item => item.baseLanguage === "de").candidates;
+  assert.equal(candidates.length, 2);
+  assert.equal(candidates[0].sourcePath, "books/de-DE/z/Beispiel.md");
+  assert.equal(candidates[1].sourcePath, "books/de-DE/ä/Beispiel.md");
+  assert.equal(candidates[1].sourceUrl, "https://example.org/ä?q=Über");
+});

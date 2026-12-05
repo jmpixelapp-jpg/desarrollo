@@ -105,3 +105,16 @@ test("rejects duplicate or contradictory identity assertions for the same cross-
  const base={sourceScopedCharacterId:"c1@1::ana",targetScopedCharacterId:"c2@1::traveler",sourceEvidence:evidence("c1","Ana"),targetEvidence:{...evidence("c2","La viajera, Ana, reconoció el jardín."),start:12,end:15,excerpt:"Ana"}};
  assert.throws(()=>buildNarrativeWorkContext({snapshots:[first,second],reports:[report("c1",first.text,"e1","ana"),report("c2",second.text,"e2","traveler")],characterIdentityAssertions:[{...base,assertionId:"one",status:"supported"},{...base,assertionId:"two",status:"ambiguous"}]}),/duplicadas o contradictorias/u);
 });
+
+test("rejects duplicate character index records within a chapter",()=>{
+ const snapshot=snap("c1","Ana llega.");
+ const duplicated=report("c1",snapshot.text,"e1","ana");
+ duplicated.characters.push({...duplicated.characters[0]});
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snapshot],reports:[duplicated]}),/characterId duplicado/u);
+});
+test("rejects duplicate event or impact references in a character index",()=>{
+ const snapshot=snap("c1","Ana llega.");
+ const duplicated=report("c1",snapshot.text,"e1","ana");
+ duplicated.characters[0]={...duplicated.characters[0],cooccurringEventIds:["e1","e1"]};
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[snapshot],reports:[duplicated]}),/referencias duplicadas/u);
+});

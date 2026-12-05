@@ -2324,3 +2324,11 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - La suite DATA-30 terminó en `success`; también terminaron en `success` la suite COMPRENSIÓN-30 y la integración real Área 2 → Área 3: [run 47476702538](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476702538).
 - Build/typecheck independientes de carpetas 2 y 3, auditoría del QA original y revisión de corpus propio: `success`.
 - Próximos pasos: ampliar pruebas de espacios Unicode y de líneas alternativas; integrar los diagnósticos de alineación sin convertir discrepancias de fuente/cronología en ambigüedad semántica; comprobar el contrato transversal en [run 47476781145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781145).
+
+
+## 2026-12-05 — búsqueda acotada de antecedentes pronominales
+
+- `closestMentionsByEntity` ahora localiza por búsqueda binaria el primer span de mención dentro de la ventana `maxLookback`, y recorre solo las menciones hasta el pronombre. Antes recorría las menciones previas del documento para cada referencia.
+- Se conserva la selección de la mención más cercana por entidad, los límites de párrafo y la abstención: no se confirma correferencia ni compatibilidad gramatical.
+- Build/typecheck e integración Área 2 → Área 3 pasaron en [run 47477349863](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477349863), sobre la revisión anterior a los últimos cambios de Área 3.
+- Próximo paso: añadir una regresión de densidad alta para verificar estabilidad de offsets y resultados con muchos spans; medir rendimiento sin convertir el benchmark en criterio semántico.

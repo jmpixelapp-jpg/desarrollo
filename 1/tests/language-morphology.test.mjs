@@ -709,6 +709,46 @@ test("Arabic root templates render vocalized forms by grapheme-indexed radicals 
   assert.equal(analysis.tokens[2].status, "unmatched");
 });
 
+test("Arabic quadriliteral root templates render exactly four source graphemes and preserve UTF-16 spans", async () => {
+  const morphology = await loadRows("ar", [
+    makeRow("ar", "دحرج", {
+      entryId: "ar-d-h-r-j-quadriliteral-root",
+      lemma: "دحرج",
+      upos: "VERB",
+      featureBundle: "_"
+    })
+  ]);
+  const pattern = "{1}َ{2}ْ{3}َ{4}َ";
+  const targetFeatures = "Aspect=Perf|Mood=Ind|VerbForm=Fin|Voice=Act";
+  const paradigms = await loadParadigms("ar", [
+    makeParadigmRule("ar", {
+      ruleId: "ar-quadriliteral-perfective-pattern",
+      upos: "VERB",
+      sourceFeatureBundle: "_",
+      targetFeatureBundle: targetFeatures,
+      appendSuffix: "",
+      radicalTemplate: pattern
+    })
+  ]);
+  assert.equal(morphology.status, "loaded");
+  assert.equal(paradigms.status, "loaded", paradigms.error?.message);
+
+  const surface = "دَحْرَجَ";
+  const result = runDocument("ar", surface, morphology.entries, paradigms.rules);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const analysis = result.morphologyProfiles[0].analysis;
+  assert.equal(analysis.status, "complete");
+  assert.equal(analysis.tokens.length, 1);
+  assert.equal(analysis.tokens[0].startUtf16, 0);
+  assert.equal(analysis.tokens[0].endUtf16, surface.length);
+  assert.equal(analysis.tokens[0].surfaceForm, surface);
+  assert.equal(analysis.tokens[0].status, "analyzed");
+  const candidate = analysis.tokens[0].candidates[0];
+  assert.equal(candidate.lemma, "دحرج");
+  assert.equal(candidate.featureBundle, targetFeatures);
+  assert.equal(candidate.derivations[0].radicalTemplate, pattern);
+});
+
 test("Arabic root templates reject missing, out-of-order, identity and mixed stem operations", async () => {
   for (const [index, radicalTemplate] of [
     "{1}َ{3}َ",

@@ -57,7 +57,7 @@ Cuando `analyzeLanguageMorphology` recibe un bloque de texto sin el campo opcion
 
 Para zh/ja/th/vi se conserva la ruta de segmentación por diccionario y coincidencia máxima de entradas aprobadas; no se sustituye por segmentación ingenua basada en espacios. La tokenización automática no crea lemas, UPOS, rasgos, raíces ni formas flexionadas. Una palabra no cubierta sigue como `unmatched`; los números pueden separarse por puntuación (por ejemplo, la puntuación decimal no se interpreta como parte de una única forma).
 
-La regresión `morphology automatically tokenizes Unicode words when callers omit token spans` valida tokens con diacríticos/offsets, puntuación inicial, apóstrofos internos y offsets absolutos. Sigue siendo una mejora de segmentación previa al lookup, no un analizador morfológico abierto.
+La regresión `morphology automatically tokenizes Unicode words when callers omit token spans` valida tokens con diacríticos/offsets, puntuación inicial, apóstrofos internos y offsets absolutos. Otra regresión recorre los **30 idiomas base** y comprueba 26 rutas de tokenización automática y las cuatro rutas de segmentación por diccionario (zh/ja/th/vi), con offsets de fuente conservados. Sigue siendo una mejora de segmentación previa al lookup, no un analizador morfológico abierto.
 
 ## Estados
 

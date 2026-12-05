@@ -343,6 +343,149 @@ function validateManifestBook(book, record) {
     throw new Error("La clasificación de calidad upstream no coincide con la ficha revisada.");
   }
 }
+
+const SOURCE_SCRIPT_PATTERNS = Object.freeze({
+  Arabic: /^\p{Script=Arabic}$/u,
+  Bengali: /^\p{Script=Bengali}$/u,
+  Cyrillic: /^\p{Script=Cyrillic}$/u,
+  Devanagari: /^\p{Script=Devanagari}$/u,
+  Greek: /^\p{Script=Greek}$/u,
+  Han: /^\p{Script=Han}$/u,
+  Hangul: /^\p{Script=Hangul}$/u,
+  Hebrew: /^\p{Script=Hebrew}$/u,
+  Hiragana: /^\p{Script=Hiragana}$/u,
+  Katakana: /^\p{Script=Katakana}$/u,
+  Latin: /^\p{Script=Latin}$/u,
+  Tamil: /^\p{Script=Tamil}$/u,
+  Thai: /^\p{Script=Thai}$/u
+});
+const UNICODE_LETTER = /^\p{Letter}$/u;
+
+/**
+ * Locate unexpected-script letters in the raw upstream Markdown without
+ * retaining the glyphs, excerpts, offsets, or source lines themselves.
+ * Line numbers are one-based and include frontmatter.
+ */
+export function findUnexpectedScriptLineCandidates(
+  rawMarkdown,
+  expectedScripts,
+  maxLineNumbersPerScript = 256
+) {
+  if (typeof rawMarkdown !== "string" || rawMarkdown.length === 0 || rawMarkdown.startsWith("\uFEFF")) {
+    throw new TypeError("rawMarkdown debe ser Markdown UTF-8 no vacío y sin BOM.");
+  }
+  if (!Array.isArray(expectedScripts) || expectedScripts.length === 0 ||
+      !expectedScripts.every(script => typeof script === "string" && Object.hasOwn(SOURCE_SCRIPT_PATTERNS, script)) ||
+      new Set(expectedScripts).size !== expectedScripts.length) {
+    throw new TypeError("expectedScripts debe ser una lista única de escrituras Unicode conocidas.");
+  }
+  if (!Number.isSafeInteger(maxLineNumbersPerScript) ||
+      maxLineNumbersPerScript < 1 || maxLineNumbersPerScript > 4096) {
+    throw new RangeError("maxLineNumbersPerScript debe estar entre 1 y 4096.");
+  }
+
+  const expected = new Set(expectedScripts);
+  const unexpectedScripts = Object.keys(SOURCE_SCRIPT_PATTERNS)
+    .filter(script => !expected.has(script));
+  const counts = new Map(unexpectedScripts.map(script => [script, 0]));
+  const lineNumbers = new Map(unexpectedScripts.map(script => [script, []]));
+  const seenOnLine = new Set();
+
+  const lines = rawMarkdown.split(/\r\n|\n|\r/u);
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+    seenOnLine.clear();
+    for (const character of lines[lineIndex]) {
+      if (!UNICODE_LETTER.test(character)) continue;
+      for (const script of unexpectedScripts) {
+        if (!SOURCE_SCRIPT_PATTERNS[script].test(character)) continue;
+        counts.set(script, counts.get(script) + 1);
+        if (!seenOnLine.has(script)) {
+          seenOnLine.add(script);
+          const positions = lineNumbers.get(script);
+          if (positions.length < maxLineNumbersPerScript) positions.push(lineIndex + 1);
+        }
+        break;
+      }
+    }
+  }
+
+  const scripts = Object.create(null);
+  for (const script of unexpectedScripts) {
+    const codePointCount = counts.get(script);
+    if (codePointCount === 0) continue;
+    const positions = lineNumbers.get(script);
+    scripts[script] = Object.freeze({
+      codePointCount,
+      lineNumbers: Object.freeze(positions),
+      lineNumbersTruncated: codePointCount > positions.length
+        ? lines.reduce((total, line) => total + (SOURCE_SCRIPT_PATTERNS[script].test([...line].find(ch => UNICODE_LETTER.test(ch)) ?? "") ? 1 : 0), 0) > positions.length
+        : false
+    });
+  }
+
+  return Object.freeze({
+    schemaVersion: "1.0.0",
+    lineNumberBase: 1,
+    coordinateSpace: "raw-upstream-markdown-including-frontmatter",
+    expectedScripts: Object.freeze([...expectedScripts]),
+    maxLineNumbersPerScript,
+    scripts: Object.freeze(scripts)
+  });
+}
+
+function validatePrivateSourceFitLineCandidates(value, expectedScripts) {
+  if (!isRecord(value) ||
+      value.schemaVersion !== "1.0.0" ||
+      value.lineNumberBase !== 1 ||
+      value.coordinateSpace !== "raw-upstream-markdown-including-frontmatter" ||
+      !Array.isArray(value.expectedScripts) ||
+      JSON.stringify(value.expectedScripts) !== JSON.stringify(expectedScripts) ||
+      !Number.isSafeInteger(value.maxLineNumbersPerScript) ||
+      value.maxLineNumbersPerScript < 1 ||
+      value.maxLineNumbersPerScript > 4096 ||
+      !isRecord(value.scripts)) {
+    throw new Error("Los diagnósticos privados de línea/script no cumplen el esquema DATA-186.");
+  }
+
+  const expected = new Set(expectedScripts);
+  const validated = Object.create(null);
+  for (const [script, item] of Object.entries(value.scripts)) {
+    if (!Object.hasOwn(SOURCE_SCRIPT_PATTERNS, script) || expected.has(script) ||
+        !isRecord(item) ||
+        !Number.isSafeInteger(item.codePointCount) || item.codePointCount < 1 ||
+        !Array.isArray(item.lineNumbers) ||
+        item.lineNumbers.length > value.maxLineNumbersPerScript ||
+        typeof item.lineNumbersTruncated !== "boolean") {
+      throw new Error("Una candidatura privada de escritura/línea no es válida.");
+    }
+    let previous = 0;
+    for (const lineNumber of item.lineNumbers) {
+      if (!Number.isSafeInteger(lineNumber) || lineNumber <= previous) {
+        throw new Error("Las líneas candidatas deben ser enteros positivos, únicos y ascendentes.");
+      }
+      previous = lineNumber;
+    }
+    if (item.codePointCount < item.lineNumbers.length ||
+        (item.lineNumbersTruncated !== (item.codePointCount > item.lineNumbers.length) &&
+         item.codePointCount !== item.lineNumbers.length)) {
+      throw new Error("Los conteos de caracteres y líneas candidatas no son coherentes.");
+    }
+    validated[script] = Object.freeze({
+      codePointCount: item.codePointCount,
+      lineNumbers: Object.freeze([...item.lineNumbers]),
+      lineNumbersTruncated: item.lineNumbersTruncated
+    });
+  }
+  return Object.freeze({
+    schemaVersion: value.schemaVersion,
+    lineNumberBase: 1,
+    coordinateSpace: value.coordinateSpace,
+    expectedScripts: Object.freeze([...value.expectedScripts]),
+    maxLineNumbersPerScript: value.maxLineNumbersPerScript,
+    scripts: Object.freeze(validated)
+  });
+}
+
 async function fetchSourceForRecord(record) {
   const [manifestFile, licenseFile] = await Promise.all([
     fetchPinnedFile(record.pinnedCommit, record.manifestPath, MAX_MANIFEST_BYTES, "Manifiesto upstream"),
@@ -392,7 +535,11 @@ async function fetchSourceForRecord(record) {
     manifestRawUrl: manifestFile.url,
     licenseRawUrl: licenseFile.url,
     sourceBytes: Buffer.byteLength(text, "utf8"),
-    scriptEvidence
+    scriptEvidence,
+    sourceFitLineCandidates: findUnexpectedScriptLineCandidates(
+      sourceFile.text,
+      scriptEvidence.expectedScripts
+    )
   });
 }
 function splitAtGraphemeBoundaries(text, maximum = MAX_OBSERVATION_CODE_POINTS) {
@@ -454,6 +601,12 @@ async function auditOneDevelopmentWorkspace(workspace, record) {
       resource.rights?.reviewerReference !== record.rightsReviewReference) {
     throw new Error("La identidad o la revisión de derechos del manifiesto local no coincide con el catálogo.");
   }
+  const sourceFitLineCandidates = resource.acquisitionTrace?.sourceFitLineCandidates == null
+    ? null
+    : validatePrivateSourceFitLineCandidates(
+      resource.acquisitionTrace.sourceFitLineCandidates,
+      resource.acquisitionTrace.scriptPreflight?.expectedScripts
+    );
   const retrieval = resource.retrieval;
   if (!isRecord(retrieval) || !Number.isSafeInteger(retrieval.byteLength) ||
       !/^[a-f0-9]{64}$/iu.test(String(retrieval.sha256 ?? ""))) {
@@ -549,6 +702,7 @@ async function auditOneDevelopmentWorkspace(workspace, record) {
     omissionCount: totalOmissions,
     scriptCounts: Object.freeze(scriptCounts),
     warningLayerCounts: Object.freeze(warningLayerCounts),
+    sourceFitLineCandidates,
     sha256Verified: true,
     sourceQuality: record.sourceQuality
   });
@@ -645,6 +799,7 @@ function buildPrivateManifest(record, fetched, relativeTextPath) {
           totalCodePoints: fetched.scriptEvidence.totalCodePoints,
           minimumExpectedCodePoints: fetched.scriptEvidence.minimumExpectedCodePoints
         },
+        sourceFitLineCandidates: fetched.sourceFitLineCandidates,
         markdownPreparation: "frontmatter-removed-and-limited-markdown-markup-cleanup-v1"
       }
     }

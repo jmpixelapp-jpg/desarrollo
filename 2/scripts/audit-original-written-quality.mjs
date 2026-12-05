@@ -565,8 +565,8 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
       documentsWithoutTerminalPunctuation: overallBucket.documentsWithoutTerminalPunctuation
     },
     similarity: {
-      method: "NFKC+lowercase+collapsed-whitespace SHA-256 equality for all lengths; separate Intl.Segmenter word-like " + settings.shingleSize + "-token shingle Jaccard for longer texts",
-      scope: "documents are compared only within the same base language, including its regional tags",
+      method: "NFKC+lowercase+collapsed-whitespace SHA-256 equality within base languages for all lengths and across base languages above a code-point threshold; separate Intl.Segmenter word-like " + settings.shingleSize + "-token shingle Jaccard for longer texts",
+      scope: "exact normalized duplicates are checked within and across base languages; approximate Jaccard similarity remains within each base language and its regional tags",
       similarityThreshold: settings.similarityThreshold,
       strongSimilarityThreshold: settings.strongSimilarityThreshold,
       minimumWordLikeTokensPerDocument: settings.minimumTokensForSimilarity,

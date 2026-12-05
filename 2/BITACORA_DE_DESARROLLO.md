@@ -3835,3 +3835,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 
 
 - Corrección de fixture: el archivo documents.jsonl de la regresión escribe ahora un terminador de línea real (\\n en el código fuente), no los dos caracteres literales barra+n. Así, si la protección contra el directorio simbólico se retirara, el contenido seguiría siendo JSONL válido y la prueba no podría pasar por un error de parseo accidental. Commit 39c9218.
+
+
+### DATA-30 — lectura de archivos mediante descriptor no-follow
+
+- `readRegularFile` abre el componente final con `O_NOFOLLOW` cuando la plataforma lo ofrece y lee desde el descriptor abierto, no mediante una segunda resolución `readFile(path)`.
+- Se valida tipo regular y límite de bytes desde `fstat`, se limita la lectura a `maxBytes + 1` y se comparan dispositivo, inode, tamaño y tiempos de modificación antes/después para detectar cambios durante la lectura.
+- Esto reduce la ventana de sustitución del archivo final entre comprobación y lectura. **No elimina completamente TOCTOU en los directorios padre**, porque Node no expone aquí una cadena portable de `openat` relativa a descriptores; esa limitación permanece documentada y requiere workspace no modificable concurrentemente.
+- Commit `4b73f7c`. Pruebas de symlink existentes; suite pendiente.

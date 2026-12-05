@@ -20,6 +20,12 @@ on:
       - "1/tests/project-external-corpus-authorization.test.mjs"
       - "1/tests/language-document-runtime.test.mjs"
       - "1/tests/runtime-30-integration.test.mjs"
+      - "1/tests/language-morphology.test.mjs"
+      - "1/tests/language-syntax.test.mjs"
+      - "1/tests/language-morphosyntax-relations.test.mjs"
+      - "1/tests/language-semantic-context.test.mjs"
+      - "1/tests/language-semantic-relations.test.mjs"
+      - "1/tests/language-pragmatics.test.mjs"
       - "1/tests/language-interpretation-reconciliation.test.mjs"
       - "1/tests/language-document-multilayer-30-integration.test.mjs"
       - "1/docs/EXTERNAL_CORPUS_TRAINING_POLICY.md"
@@ -88,5 +94,11 @@ jobs:
           node --test \
             1/tests/language-document-runtime.test.mjs \
             1/tests/runtime-30-integration.test.mjs \
+            1/tests/language-morphology.test.mjs \
+            1/tests/language-syntax.test.mjs \
+            1/tests/language-morphosyntax-relations.test.mjs \
+            1/tests/language-semantic-context.test.mjs \
+            1/tests/language-semantic-relations.test.mjs \
+            1/tests/language-pragmatics.test.mjs \
             1/tests/language-interpretation-reconciliation.test.mjs \
             1/tests/language-document-multilayer-30-integration.test.mjs

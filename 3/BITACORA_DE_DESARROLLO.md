@@ -2431,3 +2431,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Añadí una prueba sintética de 300 acontecimientos y 300 afirmaciones indirectas, verificando que cada dossier recibe únicamente su evidencia local y mantiene estado no confirmado.
 - Commits: código `bdfd079310c89b3d4d81c975e95144abb38e19bd`; regresión `fe9c000f993eabb05e6a56a6d4796ad46202137b`. CI pendiente.
 - Próximo paso: ejecutar TypeScript/build/suite completa e integración transversal sobre el HEAD actualizado; si el job de integración sigue sin ejecutarse para los commits creados por API, documentar la limitación y no declarar validación.
+
+
+### 2026-12-05 — COMPRENSIÓN-30: contexto de conocimiento previo indexado por personaje y línea temporal
+
+- Detecté que, al construir el contexto previo de cada decisión de personaje, la síntesis filtraba todas las observaciones del documento/revisión para cada entrada de decisión.
+- Añadí un segundo índice compuesto por documento, revisión, personaje y línea temporal. La selección de conocimiento/memoria previo consulta directamente esa partición y mantiene el corte estricto `chronologyOrder < decision.chronologyOrder`.
+- Se conserva la clasificación de observaciones ambiguas o con empate de orden como `review-required`; no se convierten en conocimiento confirmado.
+- Prueba sintética de escala con 1.200 observaciones distribuidas entre personajes y líneas temporales: comprueba que la decisión solo recibe las 50 observaciones anteriores de Ana en la línea principal, excluyendo posteriores y ajenas.
+- Commits: código `4c6f44f92385e5b6f76fe1cbf6c847208ef270e0`; prueba `4a79cad5374894eb2301e1db3df678bd40e6c1ed`. Validación CI pendiente.
+- Próximo paso: validar build y suites; después extender la misma integración a conocimiento adquirido a través de diálogo y referencias entre documentos, sin romper los límites de cronología ni identidad.

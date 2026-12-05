@@ -2739,3 +2739,10 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - Runtime actualizado a schema 1.8.0 / engine 0.6.26; perfil de relaciones a schema 1.5.0 / engine 0.5.0.
 - Se añadieron pruebas para conector de un token, conector multi-token y span parcial dentro de una palabra, además de la comprobación E2E del conector temporal.
 - CI de esta actualización pendiente. No reutilizar el PASS previo de 2.146/2.146 como aceptación del cambio de alineación de tokens.
+
+
+## Validación posterior a los cambios Unicode — 2026-12-05
+
+- RUNTIME-30 matriz Node.js 26: Linux, macOS y Windows en `success` (typecheck/build, auditorías Unicode y pruebas de runtime multilingüe): [run 47476781143](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781143). La ejecución completa del workflow continúa en el job de QA/preflight.
+- Regresiones sintéticas y política de no adquisición: `success` [run 47476781080](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781080). Guardas de fuentes/licencias y fixtures propios: `success` [run 47476781059](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781059).
+- Próximos pasos: esperar el cierre del job completo de RUNTIME-30; comprobar el contrato transversal en [run 47476781145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781145); mantener adquisición/importación/entrenamiento de corpus externos deshabilitados.

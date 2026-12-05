@@ -1,3 +1,11 @@
+## DATA-192 — solicitudes de alta de clave de creador Ed25519 (5 de diciembre de 2026)
+
+- Nuevo CLI para crear y verificar una solicitud local de alta de clave con challenge y firma de posesión Ed25519.
+- El request prueba control de la clave, pero queda `pending-owner-review`: no inscribe la clave, no autentica identidad y no habilita recepción.
+- La clave privada solo se lee localmente; el request guarda clave pública, huella, challenge y firma. Escritura exclusiva, sin sobrescritura.
+- Pruebas cubren par no coincidente, manipulación, expiración, clave RSA/privada en campo público, campos extra y privacidad.
+- CI del nuevo HEAD pendiente. Ficha: [DATA-192](docs/DATA_192_CREATOR_KEY_ENROLLMENT_REQUEST.md).
+
 ## DATA-185 a DATA-191 — intake consistente, concurrencia y recuperación (validación completa 5 de diciembre de 2026)
 
 - Reporte, preparador, auditor, ingesta JSONL y cola humana comparten una única ruta canónica del workspace v2.

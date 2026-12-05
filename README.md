@@ -8,11 +8,11 @@ Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGIS
 
 ## Permiso vigente para material externo
 
-El propietario autoriza al agente a consultar lícitamente material externo —incluidos textos, corpus, diccionarios, traducciones, transcripciones, anotaciones, modelos/pesos preentrenados, recursos derivados y perfiles lingüísticos— **solo como referencia para desarrollar nuestros propios componentes de manera independiente**.
+El propietario autoriza buscar, adquirir, descargar, almacenar, procesar y utilizar material externo en entrenamiento y/o evaluación cuando el acceso sea lícito y la licencia, el dominio público o el permiso del titular cubra cada operación concreta. No limitar esta autorización a consulta de referencias ni volver a pedir permiso general.
 
-No copiar, adaptar, traducir, entrenar/ajustar modelos con material externo, redistribuirlo ni incorporarlo al producto, paquetes o datasets. Desarrollar nuestro propio código, reglas, ejemplos, diccionarios, perfiles y modelos desde cero. Respetar derechos de autor, licencias, condiciones de acceso y privacidad. La consulta no concede permiso de descarga/copia ni sustituye una licencia.
+Verificar por fuente y por obra los derechos, la licencia, la jurisdicción y los permisos específicos para acceso, descarga, almacenamiento, transformación, entrenamiento, evaluación y redistribución. Mantener manifiestos, atribución, hashes, procedencia y cuarentena para operaciones no autorizadas. No copiar código, modelos, pesos o programas de terceros sin licencia/permiso compatible.
 
-Documentación prevalente: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Instrucciones obligatorias: [AGENTS.md](AGENTS.md). Esta regla sustituye las autorizaciones antiguas de entrenamiento e incorporación de material externo.
+Documentación prevalente: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Instrucciones obligatorias: [AGENTS.md](AGENTS.md).
 
 ## Modo de desarrollo obligatorio: paralelo
 

@@ -72,6 +72,7 @@ test("30-source allowlisted training builds and verifies a private runtime-consu
  assert.equal(profile.privacy.rawSentencesStored,false);
  assert.equal(profile.privacy.ngramStringsStored,false);
  assert.equal(profile.privacy.outputMustRemainPrivate,true);
+ assert.equal(report.schemaVersion,"runtime30-authorized-literature-training-report/1.1.0");
  assert.equal(report.trainingExecuted,true);
  assert.equal(report.languagesTrained,30);
  assert.equal(report.runtimeProfileLanguagesVerified,30);

@@ -2283,3 +2283,14 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Regresión ampliada en `tests/multilingual-document-reading-context.test.mjs`: cada uno de los dos expedientes debe contener exactamente su propia cita y no heredar la alerta del turno vecino.
 - Commits: código `93f60e197511e1bbc767dba52e33c1e2d349f652`; prueba `5846c89b5e9198e96a02c73087baab9efba25da2`. CI de este nuevo incremento pendiente.
 - La asociación depende de spans de señal existentes; no resuelve sintaxis, identidad ni atribución semántica completa.
+
+## COMPRENSIÓN-30 — atribución de diálogo discriminada por turno (2026-12-04)
+
+- Hallazgo: narrative-dialogue-speaker-candidates.ts marcaba como ambiguos todos los candidatos de una oración con más de un verbo, cita o mención, aunque cada cita tuviera una combinación textual claramente más próxima.
+- Cambio funcional: se agrupan combinaciones compatibles por cita, se prioriza la combinación de menor distancia textual entre mención, verbo de habla y cita, y se conservan como ambiguos los empates entre atribuciones igualmente próximas. Toda salida sigue not-confirmed; la distancia es una heurística, no análisis sintáctico ni prueba de identidad.
+- Pruebas añadidas/ajustadas: dos turnos Ana/Luis en una misma oración deben quedar vinculados a sus respectivas citas; dos atribuciones con igual evidencia/distancia para una cita deben seguir ambiguas.
+- Commits: implementación e99c859e54b8d12eca451632c3ff522eb9612181; regresión principal 5162362c1f34950ba4424f3ba0c712f8ca1ad2b0; regresión de empate bfbe0bdbf2c8a4ad1249ba8dfe7c57a84f13fbae.
+- Validación pendiente: todavía no aparece workflow asociado al commit final; no declarar este incremento aprobado hasta ejecutar type-check/build/tests en CI.
+- Integración transversal previa 47457882853: type-check/build independientes de carpetas 2 y 3 aprobados; suite de carpeta 3 aprobada; integración real 2→3 aprobada. La suite de carpeta 2 falló. Los pasos de adquisición/exportación de corpus quedaron omitidos; la auditoría de corpus externo retirada por política también quedó omitida. El detalle del log del fallo no estuvo disponible en la consulta, por lo que la causa raíz sigue sin determinar.
+- CI de la corrección de lectura contextual 47457883023: SUCCESS, Type-check y build/pruebas de Área 3 aprobados.
+- Próximos pasos: (1) conseguir el log y aislar el fallo de la suite de Área 2 sin relajar controles; (2) validar esta nueva heurística de hablantes en CI; (3) probar incisos, citas anidadas, discurso indirecto y estructuras con verbo pospuesto; (4) evaluar falsos enlaces por idioma antes de ampliar el alcance.

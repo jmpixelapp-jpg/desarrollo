@@ -8,13 +8,13 @@
 
 ## Continuidad del proyecto y evidencia humana
 
-Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). La política vigente solo permite consultar lícitamente fuentes externas como referencia técnica; no permite adquirir, almacenar, procesar ni reutilizar corpus externos.
+Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). La política vigente OWNER-AUTHORIZED-HUMAN-CORPUS-DATA30-2026-12-05 autoriza buscar, adquirir en staging privado y procesar textos humanos reales PD/CC0 o con licencia compatible para el desarrollo y las pruebas/validaciones de DATA-30 y COMPRENSIÓN-30, con revisión de derechos por obra, edición y transcripción.
 
 ## Alcance vigente del material externo
 
-La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` autoriza consultar lícitamente recursos externos como referencia técnica para desarrollar componentes propios e independientes. No autoriza descargar, importar, copiar, almacenar, procesar, evaluar, entrenar, adaptar, publicar, redistribuir ni incorporar corpus o anotaciones externas.
+La política vigente `OWNER-AUTHORIZED-HUMAN-CORPUS-DATA30-2026-12-05` permite adquirir y procesar textos humanos reales con derechos compatibles para DATA-30 y las pruebas/validaciones posteriores de COMPRENSIÓN-30. Los datos externos se mantienen separados de los escritos propios y en staging privado.
 
-Los archivos y datasets externos ya presentes permanecen en cuarentena y no pueden alimentar ejecución, evaluación ni pruebas. Los tests usan textos originales o sintéticos identificados. No copiar código, modelos, pesos o programas de terceros.
+Los recursos externos no se incorporan automáticamente: cada fuente necesita verificación de licencia, jurisdicción, atribución, privacidad, versión y SHA-256. Los materiales ya adquiridos deben evaluarse bajo la ficha de su fuente; no se etiquetan como autoría propia ni gold. No copiar código, modelos, pesos o programas de terceros.
 
 Documentación prevalente: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Instrucciones obligatorias: [AGENTS.md](AGENTS.md).
 
@@ -38,7 +38,7 @@ El contador **0/30** de RUNTIME-30 es la aceptación lingüística integral pend
 - **Runtime técnico:** rutas de prueba para las 30 bases y las 97 etiquetas de locale catalogadas; build y suite de Área 1 aprobados en [workflow #47276435671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276435671). Matriz Node.js 26 Linux/Windows/macOS: success. La validación no equivale a revisión lingüística gold.
 - **Integración:** los workflows [Cross-area #47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [Área 2-3 #47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451) pasaron en el HEAD observado `8d478a3d15e000c7de30bb1d745ee43c25b4bba0`.
 - **Aceptación lingüística integral:** RUNTIME-30 0/30 bases y 0/97 variantes; DATA-30 0/30; COMPRENSIÓN-30 0/30. No se promueve cobertura por catálogos, fixtures, borradores ni muestras sintéticas.
-- **Datos:** los recursos originales en borrador (incluidos los 90 ejemplos iniciales y el staging de puntuación) no son corpus humano ni gold y siguen pendientes de revisión. La política vigente no autoriza adquisición ni reutilización de corpus externos; los materiales históricos de terceros permanecen en cuarentena y no se usan en el runtime, las pruebas, evaluación o entrenamiento.
+- **Datos:** los recursos originales en borrador (incluidos los 90 ejemplos iniciales y el staging de puntuación) no son corpus humano ni gold y siguen pendientes de revisión. La política vigente sí autoriza textos humanos externos con derechos compatibles para las pruebas/validaciones DATA-30 y COMPRENSIÓN-30; cada material se somete a revisión por obra y se conserva fuera de Git. El material histórico solo se usa tras verificar que su licencia y procedencia cubren la operación.
 - **Brechas técnicas conocidas:** léxicos propios aprobados para zh/ja/th/vi; revisión nativa/gold por idioma/variante; detección calibrada; morfología/sintaxis y diálogo profundos; validación bidi visual y paridad de hosts.
 
 El estado detallado, los criterios y los pendientes están en [1/ESTADO_FASE_1_30_IDIOMAS.md](1/ESTADO_FASE_1_30_IDIOMAS.md) y [ESTADO_INICIAL_FASES_30_IDIOMAS.md](ESTADO_INICIAL_FASES_30_IDIOMAS.md).
@@ -69,7 +69,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 Consulta la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) y el [sprint de entrega](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).
 
 
-**Política vigente:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite solo consulta externa de referencia y desarrollo original independiente. LitBank, Tatoeba, Common Voice y otros recursos externos históricos permanecen en cuarentena; no se usan como corpus, evaluación, entrenamiento ni datos del producto. Las áreas 1, 2 y 3 avanzan en paralelo con recursos propios y fixtures sintéticos.
+**Corrección de permisos — 5 de diciembre de 2026:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` queda supersedida. La política vigente autoriza adquirir y procesar textos humanos reales PD/CC0 o con licencia compatible para pruebas y validación de DATA-30/COMPRENSIÓN-30. Las fuentes históricas se revisan individualmente; los pipelines sin controles completos siguen deshabilitados por fuente, no por prohibición general.
 
 ## Validación RUNTIME-30 y áreas narrativas — 5 de diciembre de 2026
 
@@ -77,11 +77,11 @@ La integración gramatical de RUNTIME-30 ahora conserva relaciones entre cláusu
 
 En [Área 1 #47464052607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47464052607), la suite completa aprobó **2.146/2.146 pruebas**, cero fallos; benchmarks, type-check/build, auditorías de paquetes propios y muestras originales pasaron. Node.js 26 en Ubuntu, Windows y macOS pasó **3/3**. Las pruebas nuevas de alineación de cláusulas y dependencias aparecen en el log como PASS.
 
-En [Área 3 #47464355552](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47464355552), type-check, build y suite pasaron después de bloquear los entrypoints de evaluación LitBank y StorySparkQA. El manifiesto de los 29 textos externos históricos está en cuarentena bajo la política reference-only; las pruebas confirman que esos evaluadores terminan antes de leer los archivos.
+En [Área 3 #47464355552](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47464355552), type-check, build y suite pasaron después de bloquear los entrypoints de evaluación LitBank y StorySparkQA. El manifiesto de los 29 textos externos históricos requiere revisión por fuente y licencia bajo la política actual; esta ejecución histórica demuestra que los evaluadores fueron bloqueados en aquel momento, no que exista una prohibición general vigente.
 
 La [integración Área 2→3 #47464355519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47464355519) terminó SUCCESS: build, suite de Área 2, auditoría de originales y duplicados, suite de Área 3 e integración real entre productor y consumidor. La integración contractual global de las tres áreas #47464355540 seguía pendiente.
 
-No se adquirió, incorporó ni evaluó corpus externo; los pasos de adquisición/entrenamiento quedaron omitidos. La aceptación lingüística independiente continúa en **0/30 idiomas y 0/97 variantes gold**; la cobertura técnica de pruebas no sustituye revisión humana competente.
+En esa ejecución concreta no se adquirió, incorporó ni evaluó corpus externo; los pasos omitidos reflejan la configuración histórica del workflow, que ahora se está corrigiendo para los flujos DATA-163 revisados. La aceptación lingüística independiente continúa en **0/30 idiomas y 0/97 variantes gold**; la cobertura técnica de pruebas no sustituye revisión humana competente.
 
 La capa de conectores también valida su alineación con los tokens sintácticos: un conector puede cubrir exactamente un token o una secuencia de tokens completa; si corta una palabra, el análisis queda parcial. El cambio de runtime 1.8.0 / 0.6.26 tiene CI pendiente y no se cuenta como aprobado hasta que termine.
 

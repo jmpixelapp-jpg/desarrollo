@@ -53,9 +53,9 @@ Para el commit de pruebas `7b45ee339c56c7f67958acfa2f5a75796375dda1`, GitHub Act
 | Workflow | Run | Estado observado al redactar |
 |---|---:|---|
 | Literatura CC0/dominio público — runtime real | [47498706263](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47498706263) | pendiente |
-| Política y regresiones sintéticas | [47498706279](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47498706279) | en ejecución |
-| Runtime y corpus Área 1 | [47498706265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47498706265) | pendiente |
-| Integración de contratos entre áreas | [47498706320](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47498706320) | en ejecución |
+| Política y regresiones sintéticas | [47498706279](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47498706279) | `success`: 2.266/2.266 pruebas, 0 fallidas; 9/9 controles PASS |
+| Runtime y corpus Área 1 | [47498706265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47498706265) | cancelado tras pushes concurrentes posteriores |
+| Integración de contratos entre áreas | [47498706320](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47498706320) | cancelada tras pushes concurrentes posteriores |
 
 **No declarar PASS hasta consultar los resultados terminales.** No se ejecutó npm de forma local en esta sesión; la verificación ejecutable corresponde a esos workflows.
 

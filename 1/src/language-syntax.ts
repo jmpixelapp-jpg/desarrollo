@@ -777,16 +777,17 @@ function getMorphologyAnchoredTokens(
       (value.status !== "complete" && value.status !== "partial") ||
       !isRecord(value.language) || value.language.tag !== languageTag ||
       value.language.baseLanguage !== baseLanguage ||
-      !isRecord(value.source) || !Array.isArray(value.tokens) ||
-      !Number.isSafeInteger(value.source.startUtf16) ||
-      !Number.isSafeInteger(value.source.endUtf16) ||
-      !Number.isSafeInteger(value.source.textLengthUtf16) ||
-      value.source.startUtf16 < 0 ||
-      value.source.endUtf16 !== value.source.startUtf16 + value.source.textLengthUtf16 ||
-      value.source.startUtf16 > startUtf16 ||
-      value.source.endUtf16 < startUtf16 + text.length) {
+      !isRecord(value.source) || !Array.isArray(value.tokens)) {
     return null;
   }
+  const sourceStart = value.source.startUtf16;
+  const sourceEnd = value.source.endUtf16;
+  const sourceLength = value.source.textLengthUtf16;
+  if (typeof sourceStart !== "number" || !Number.isSafeInteger(sourceStart) ||
+      typeof sourceEnd !== "number" || !Number.isSafeInteger(sourceEnd) ||
+      typeof sourceLength !== "number" || !Number.isSafeInteger(sourceLength) ||
+      sourceStart < 0 || sourceEnd !== sourceStart + sourceLength ||
+      sourceStart > startUtf16 || sourceEnd < startUtf16 + text.length) return null;
 
   const morphology = value as unknown as LanguageMorphologySuccess;
   const endUtf16 = startUtf16 + text.length;
@@ -867,8 +868,7 @@ function projectPatternSpan(
   sourceTokens: readonly MorphologyAnchoredSyntaxToken[],
   sourceText: string,
   sourceStartUtf16: number
-): LanguageSyntaxCandidateToken extends never ? never :
-  (LanguageSyntaxSpan & { readonly startUtf16: number; readonly endUtf16: number }) | null {
+): (LanguageSyntaxSpan & { readonly startUtf16: number; readonly endUtf16: number }) | null {
   const selected: number[] = [];
   for (let index = 0; index < templateTokens.length; index++) {
     const token = templateTokens[index]!;

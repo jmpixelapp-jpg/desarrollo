@@ -152,7 +152,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention";
   readonly semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence";
   readonly idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-context-evidence-and-abstention";
-  readonly interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-dependency-cross-checks-and-explicit-abstention";
+  readonly interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-source-spans-and-recomputed-contextual-pragmatic-score-and-boundary-checks";
   readonly transliteration: "not-implemented";
   readonly visualBidiReordering: "not-implemented";
   readonly languageSpecificWordRules: "not-implemented";
@@ -376,7 +376,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention",
   semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence",
   idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-context-evidence-and-abstention",
-  interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-dependency-cross-checks-and-explicit-abstention",
+  interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-source-spans-and-recomputed-contextual-pragmatic-score-and-boundary-checks",
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",
   languageSpecificWordRules: "not-implemented",

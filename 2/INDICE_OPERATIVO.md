@@ -453,3 +453,14 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - Verificación no destructiva del JSON comprometido contra el manifiesto upstream fijado: `npm --prefix 2 run verify:development-source-candidate-inventory`; integrada al workflow DATA-185.
 
+## DATA-192 — evidencia de fuentes para id / ro / da
+
+- Ledger: `data/development-corpus/uncovered-language-source-evidence-ledger.json`.
+- Cuatro pistas: ADL danés (156 obras); ELTeC-rom rumano (95 novelas, ROM045 como candidato fuerte); dataset de metadatos indonesio (58 obras, no licencia general de textos completos); `Azab dan Sengsara` con fecha de edición/fallecimiento y origen de transcripción por resolver.
+- Todas siguen sin aprobación, sin entrada DATA-185 ni uso corpus/gold. Se recuperó un XML ROM045 para inspección de cabecera, pero no se guardó ni incorporó. Se intentó obtener el ZIP danés desde LOAR y falló sin recibir datos.
+- Estado de cobertura permanece 5/30 y 5/97. Ver [DATA-192](docs/DATA_192_UNCOVERED_LANGUAGE_SOURCE_EVIDENCE.md).
+
+- DATA-192 añade un candidato danés individual con facsímil de la edición original de 1886 (`Stille Eksistenser`), cuatro relatos y declaración PDM explícita de la Biblioteca Real. `Ved Vejen` se sitúa bibliográficamente en pp. 167–403. PDF no descargado; inspección visual aún pendiente por fallo del visor de capturas. No aprobado ni incorporado.
+
+- El intento de descarga del PDF de `Stille Eksistenser` falló por DNS del entorno (`www.kb.dk` no resolvió); cero bytes recibidos, cero texto descargado y cero ingreso al corpus.
+

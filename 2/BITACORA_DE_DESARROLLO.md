@@ -3871,3 +3871,23 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Nuevo comando: `npm --prefix 2 run verify:development-source-candidate-inventory`. El workflow `.github/workflows/area2-data185-authorized-development-corpus.yml` lo ejecuta después de Build Area 2 y se activará cuando cambien los artefactos DATA-191.
 - La verificación no reescribe el inventario y no descarga cuerpos de obras.
 
+## DATA-192 — fuentes investigadas para indonesio, rumano y danés
+
+- Creado `data/development-corpus/uncovered-language-source-evidence-ledger.json` y su ficha técnica `docs/DATA_192_UNCOVERED_LANGUAGE_SOURCE_EVIDENCE.md`.
+- Se identificaron cuatro pistas para tres idiomas sin registros en DATA-191: colección danesa ADL (156 obras / 78 autores), colección rumana ELTeC-rom (95 novelas) con un ejemplar bien descrito ROM045, conjunto bibliográfico indonesio (58 obras) y la obra `Azab dan Sengsara`.
+- ROM045: Nicolae Filimon (1819–1865), primera edición 1863, fuente impresa 1942 y enlace a facsímil Zenodo; el TEI declara CC BY 4.0 para el marcado. Se recuperó el XML completo una vez para verificar la cabecera TEI; no se guardó, no se versionó como corpus ni se incorporó al intake. El ledger conserva `sourceDocumentsRetrievedDuringResearch=1`, `ingestedTexts=0`.
+- ADL: Biblioteca Real danesa declara la colección libre de derechos y LOAR registra PDM 1.0; falta revisar cada obra, autor, edición y jurisdicción. PDM no se trata como autorización universal. Se intentó recuperar el ZIP de LOAR, pero el endpoint falló y no se recibió el archivo ni ningún texto; la incidencia se registró en DATA-192.
+- `Azab dan Sengsara`: el Ministerio y el catálogo HB Jassin indican primera publicación 1921; Wikisource registra primera edición 1920 y fallecimiento del autor 1941, mientras el catálogo del Ministerio da 1940. Su transcripción lleva CC BY-SA, pero no identifica claramente la edición; un PDF titulado 2011 aparece con fecha de fuente 1936. Candidato bloqueado hasta cotejo primario.
+- El dataset indonesio de 58 obras concede CC BY 4.0 a metadatos y reconoce que no todos los textos completos son distribuibles; no se usa como permiso general para adquirirlos.
+- Se añadieron pruebas estáticas del ledger para licencias/estado, conflictos, trazabilidad, ausencia de texto y no promoción de cobertura. Ninguna de las cuatro pistas está aprobada o adquirida.
+- Estado permanece 5/30 idiomas base, 5/97 tags. Próximos pasos individualizados en la ficha DATA-192.
+
+### DATA-192 — candidato danés individual mejorado
+
+- Se incorporó la pista de la edición original `Stille Eksistenser : fire Livsbilleder` (Kjøbenhavn, Andr. Schous Forlag, 1886), facsímil de la Biblioteca Real de Dinamarca: 403 páginas, cuatro relatos; incluye `Ved Vejen`. El registro institucional del propio PDF declara el material libre de derechos, incluso para uso comercial, con atribución. Herman Bang (1857–1912).
+- La ficha bibliográfica asigna `Ved Vejen` a las páginas [167]–403 en la edición de 1886. Se conserva como dato bibliográfico, no como verificación visual.
+- El PDF no fue descargado ni ingresado. El texto de metadatos/portada fue accesible en el navegador, pero las capturas de página devolvieron error; la inspección visual local sigue pendiente.
+- Se añadió un octavo test DATA-192 para verificar los cuatro relatos, derechos, página bibliográfica y no-admisión. Todos los candidatos permanecen no aprobados; cobertura sin cambios.
+
+- Descarga práctica de `Stille Eksistenser`: se intentó el PDF por el descargador y por HTTP desde el contenedor; ambos intentos fallaron porque el runner no pudo resolver `www.kb.dk` (DNS). No se recibió ningún byte ni se guardó un archivo. El ledger y las pruebas registran explícitamente el fallo; no se declara adquisición.
+

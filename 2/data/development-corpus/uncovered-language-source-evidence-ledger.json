@@ -1,0 +1,413 @@
+{
+  "schemaVersion": "1.0.0",
+  "ledgerId": "AREA2-DATA192-UNCOVERED-LANGUAGE-SOURCE-EVIDENCE",
+  "reviewedOn": "2026-12-05",
+  "purpose": "metadata-and-rights-evidence-review-for-three-base-languages-with-no-records-in-DATA191-pinned-manifest",
+  "upstreamGap": {
+    "sourceInventory": "2/data/development-corpus/upstream-source-candidate-inventory.json",
+    "sourceInventoryId": "AREA2-DATA191-UPSTREAM-SOURCE-CANDIDATES",
+    "missingBaseLanguages": [
+      "id",
+      "ro",
+      "da"
+    ],
+    "candidateSourcesFoundInThisLedger": 5,
+    "sourceTextDownloaded": true,
+    "sourceTextStored": false,
+    "sourceAcquisitionApproved": 0,
+    "sourceDocumentsRetrievedDuringResearch": 1,
+    "sourceBodyFetchRecords": [
+      "DATA192-RO-ELTEC-ROM-ROM045"
+    ],
+    "danishAssetDownloadAttempted": true,
+    "danishAssetDownloaded": false,
+    "danishAssetPersisted": false
+  },
+  "sources": [
+    {
+      "sourceId": "DATA192-DA-ADL-156",
+      "language": {
+        "baseLanguage": "da",
+        "sourceLocale": "da",
+        "regionalVariantAttested": false
+      },
+      "sourceKind": "institutional-corpus-dataset",
+      "provider": "Det Kgl. Bibliotek / Royal Danish Library and Det Danske Sprog- og Litteraturselskab",
+      "repository": "LOAR — Library Open Access Repository",
+      "recordUrl": "https://loar.kb.dk/items/4eccf49e-ba91-43f0-bb39-81f7b1069d1e",
+      "institutionDescriptionUrl": "https://www.kb.dk/en/services/cultural-heritage-research-and-study/cultural-heritage-data-and-datasets/archive-danish-literature",
+      "asset": {
+        "fileName": "public_domain_adl_dataset.zip",
+        "format": "ZIP",
+        "itemPublishedOn": "2025-12-10",
+        "declaredWorkCount": 156,
+        "declaredAuthorCount": 78,
+        "yearRange": {
+          "from": 1851,
+          "to": 1945
+        },
+        "textProcessing": "OCR followed by semantic TEI P5 markup",
+        "sourceEditions": "Texts reproduced from standard printed editions; facsimiles available for many items in the ADL portal",
+        "metadataLanguageCode": "dk",
+        "advertisedSize": "34.59 MB",
+        "downloadAttemptedDuringResearch": true,
+        "downloadSucceeded": false,
+        "downloadBlocker": "The LOAR bitstream download endpoint could not be retrieved by the current runner; no ZIP file or Danish work texts were received."
+      },
+      "rightsEvidence": {
+        "repositoryRightsMetadata": "Public Domain Mark 1.0",
+        "institutionStatement": "Royal Danish Library describes the dataset as free of copyright",
+        "pdmUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "caution": "PDM identifies a work as free of known copyright restrictions, but explicitly warns that this may differ by jurisdiction and does not resolve other rights or moral rights.",
+        "licenseFileObservation": "The LOAR record exposes a separate license.txt described as an item-specific submission license. The fetched text describes LOAR depositor obligations and rights-holder warranties; it is not treated here as an independent per-work rights clearance.",
+        "authorTermReview": "Pending per work and author, including co-authors and contributors",
+        "jurisdictionReview": "Pending; do not infer that the Danish repository statement alone clears every work in Brazil or all other jurisdictions",
+        "editionAndEditorialReview": "Pending per TEI record and underlying printed edition",
+        "attributionAndMoralRights": "Retain author, edition, source library, TEI and processing provenance"
+      },
+      "reviewStatus": "candidate-dataset-rights-and-per-work-review-required",
+      "developmentUseApproved": false,
+      "acquisitionAllowed": false,
+      "trainingAllowed": false,
+      "runtimeAllowed": false,
+      "productAllowed": false,
+      "goldAllowed": false,
+      "regionalVariantAttested": false,
+      "nextAction": "Inspect the dataset license bundle and manifest, list all 156 works, and review author/edition rights separately before acquiring any title."
+    },
+    {
+      "sourceId": "DATA192-RO-ELTEC-ROM-095",
+      "language": {
+        "baseLanguage": "ro",
+        "sourceLocale": "ro",
+        "regionalVariantAttested": false
+      },
+      "sourceKind": "tei-literary-corpus",
+      "provider": "COST Action Distant Reading for European Literary History / Alexandru Ioan Cuza University of Iași",
+      "repository": "COST-ELTeC/ELTeC-rom",
+      "repositoryUrl": "https://github.com/COST-ELTeC/ELTeC-rom",
+      "pinnedCommit": "418e9a9e92ade7656e191e71ccd99abf44e4763d",
+      "releaseUrl": "https://doi.org/10.5281/zenodo.4662599",
+      "releaseVersion": "0.9.0",
+      "releasePublishedOn": "2021-04-11",
+      "declaredWorkCount": 95,
+      "encodingLevel": "TEI level 1",
+      "rightsEvidence": {
+        "underlyingTexts": "Repository README declares all included texts to be in the public domain",
+        "textualMarkupLicense": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+        "markupLicenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "scanningOcrAndCleanup": "Repository identifies the Digital Humanities Laboratory (UAIC), Iași as having carried out scanning, OCR and manual cleanup across the collection",
+        "collectionEditor": "Roxana Patras",
+        "scanningOcrEncodingContributors": [
+          "Ioana Lionte",
+          "Lucretia Pascariu",
+          "Alexandra Olteanu"
+        ],
+        "manualCleanupContributors": [
+          "Alexandra Ruscanu",
+          "Laura Ciobanu",
+          "Lorena Vlad",
+          "Manuela Ursu",
+          "Raluca Miron",
+          "Emanuela Gutu",
+          "Georgiana Apreotesei",
+          "Smarandita Vasilachi"
+        ],
+        "sourceLibraries": [
+          "Biblioteca Metropolitana din Bucuresti",
+          "Biblioteca Universitara Mihai Eminescu din Iasi",
+          "Biblioteca Judeteana din Botosani"
+        ],
+        "sourceMicrocollections": [
+          "Hajduks Library",
+          "RomanianNovel Library",
+          "CityMysteries Library",
+          "BibliotecaDHL_Iasi"
+        ],
+        "perWorkRightsReview": "Still required; repository-wide PD statement does not replace verification of the author, edition and any added editorial material for each text"
+      },
+      "exemplarWork": {
+        "sourceId": "DATA192-RO-ELTEC-ROM-ROM045",
+        "xmlId": "ROM045",
+        "title": "Ciocoii vechi și noi sau „Ce naște din pisică șoareci mănâncă”!",
+        "author": "Nicolae Filimon",
+        "authorBirthYear": 1819,
+        "authorDeathYear": 1865,
+        "firstEditionYear": 1863,
+        "printSourceYear": 1942,
+        "printSourcePublisher": "Scrisul românesc",
+        "printSourcePlace": "Craiova",
+        "facsimileReference": "https://doi.org/10.5281/zenodo.3722824",
+        "filePath": "level1/ROM045.xml",
+        "upstreamGitBlobSha1": "5cabf135977b4d98583888efa08fbf0e668d18d7",
+        "declaredWordCount": 76340,
+        "languageTag": "ro",
+        "embeddedTeiLicense": "https://creativecommons.org/licenses/by/4.0/",
+        "reviewStatus": "strong-individual-candidate-facsimile-and-editorial-layer-review-pending",
+        "evidenceNote": "The TEI header explicitly distinguishes the 1863 first edition from a 1942 print source and links a Zenodo facsimile. The exact facsimile must still be inspected to confirm the print-source match and whether the edition contains later protected editorial matter.",
+        "xmlRetrievedDuringResearch": true,
+        "xmlRetrievedPurpose": "inspect TEI header sourceDesc and embedded CC BY 4.0 licence, not intake",
+        "textPersistedToProject": false,
+        "admittedToAuthorizedCorpus": false
+      },
+      "reviewStatus": "candidate-corpus-and-exemplar-found-per-work-evidence-review-required",
+      "developmentUseApproved": false,
+      "acquisitionAllowed": false,
+      "trainingAllowed": false,
+      "runtimeAllowed": false,
+      "productAllowed": false,
+      "goldAllowed": false,
+      "regionalVariantAttested": false,
+      "nextAction": "Inspect the ROM045 facsimile and TEI against each other; preserve CC BY 4.0 attribution for the markup; audit editorial additions and provenance before a separate DATA-185 allowlist proposal."
+    },
+    {
+      "sourceId": "DATA192-ID-MODERN-INDONESIAN-LITERATURE-58",
+      "language": {
+        "baseLanguage": "id",
+        "sourceLocale": "id",
+        "regionalVariantAttested": false
+      },
+      "sourceKind": "bibliographic-and-sample-discovery-dataset",
+      "provider": "Mohammad Rokib / Universitas Negeri Surabaya",
+      "repository": "Zenodo",
+      "recordUrl": "https://zenodo.org/records/19492566",
+      "doi": "10.5281/zenodo.19492566",
+      "publishedOn": "2026-04-10",
+      "declaredWorkCount": 58,
+      "declaredYearRange": {
+        "from": 1920,
+        "to": 2000
+      },
+      "declaredCorpusSize": "approximately 1.6–1.7 million tokens",
+      "rightsEvidence": {
+        "datasetLicense": "Creative Commons Attribution 4.0 International applies to the dataset metadata",
+        "datasetLicenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "fullTextDistribution": "The record explicitly states that full texts are not all openly distributable due to copyright constraints; access may be limited to metadata, processed excerpts or source references.",
+        "useInThisProject": "Metadata may be used as a discovery lead with CC BY 4.0 attribution; it is not a blanket license to acquire or use all 58 book texts.",
+        "copyrightStatusField": "Not accepted as authoritative without independent verification against each author's death date, edition, publisher, and source"
+      },
+      "reviewStatus": "metadata-discovery-only-no-blanket-text-permission",
+      "developmentUseApproved": false,
+      "acquisitionAllowed": false,
+      "trainingAllowed": false,
+      "runtimeAllowed": false,
+      "productAllowed": false,
+      "goldAllowed": false,
+      "regionalVariantAttested": false,
+      "nextAction": "Use the metadata only to nominate individual older works; verify authorship, exact edition and source rights independently before acquiring any full text."
+    },
+    {
+      "sourceId": "DATA192-ID-AZAB-DAN-SENGSARA",
+      "language": {
+        "baseLanguage": "id",
+        "sourceLocale": "id",
+        "regionalVariantAttested": false
+      },
+      "sourceKind": "individual-work-and-transcription-candidate",
+      "title": "Azab dan Sengsara",
+      "author": "Merari Siregar",
+      "authorDateEvidence": [
+        {
+          "source": "Indonesian Ministry of Education and Basic/Secondary Education — author category",
+          "url": "https://ensiklopedia.kemendikdasmen.go.id/sastra/kategori/Pengarang/14",
+          "birthYear": 1896,
+          "deathYear": 1940
+        },
+        {
+          "source": "Indonesian Wikisource author profile",
+          "url": "https://id.wikisource.org/wiki/Pengarang:Merari_Siregar",
+          "birthYear": 1896,
+          "deathYear": 1941
+        }
+      ],
+      "publicationYearEvidence": [
+        {
+          "source": "Indonesian Ministry literary encyclopedia",
+          "url": "https://ensiklopedia.kemendikdasmen.go.id/sastra/artikel/Azab_dan_Sengsara",
+          "firstPublicationYear": 1921
+        },
+        {
+          "source": "Perpustakaan Jakarta / PDS HB Jassin catalogue",
+          "url": "https://kios-perpustakaan.jakarta.go.id/catalogue/detail/336952",
+          "editionYear": 1921,
+          "publisher": "Balai Pustaka",
+          "physicalDescription": "125 pages"
+        },
+        {
+          "source": "Indonesian Wikisource author profile",
+          "url": "https://id.wikisource.org/wiki/Pengarang:Merari_Siregar",
+          "firstEditionYear": 1920
+        }
+      ],
+      "transcription": {
+        "pageUrl": "https://id.wikisource.org/wiki/Azab_dan_Sengsara",
+        "currentKnownRevision": "244209",
+        "lastObservedRevisionDate": "2025-02-11",
+        "displayedContentLicense": "CC BY-SA (Wikisource contributions)",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sourceEdition": "Not identified clearly on the work page",
+        "sourceScan": "No confirmed first-edition scan tied to this transcription at this review"
+      },
+      "alternativeDigitalCopy": {
+        "pageUrl": "https://id.wikisource.org/wiki/Berkas:Azab_dan_Sengsara_(2011).pdf",
+        "displayedFileName": "Azab dan Sengsara (2011).pdf",
+        "pageMetadataDate": "1936",
+        "pageCount": 203,
+        "rightsMark": "Public Domain Mark 1.0",
+        "metadataSource": "A third-party e-library URL",
+        "unresolvedIssues": [
+          "File title says 2011 while the description date says 1936",
+          "The file metadata does not establish that it is the 1921 first edition",
+          "Publisher/editor/layout/illustration elements and exact contents have not been reviewed"
+        ],
+        "advertisedSize": "29.83 MB"
+      },
+      "reviewBlockers": [
+        "Government and Wikisource author records disagree on the author's death year (1940 versus 1941).",
+        "Government and Wikisource bibliographic records disagree on first publication/edition year (1921 versus 1920).",
+        "The CC BY-SA transcription does not identify the exact source edition on its work page.",
+        "The available PDF metadata identifies a 1936 source despite a 2011 file title; scan and editorial layers have not been inspected.",
+        "PDM status on the PDF is not blanket clearance for Brazil or other jurisdictions and does not settle separate editorial/illustration rights."
+      ],
+      "reviewStatus": "candidate-blocked-until-edition-and-date-conflicts-resolved",
+      "developmentUseApproved": false,
+      "acquisitionAllowed": false,
+      "trainingAllowed": false,
+      "runtimeAllowed": false,
+      "productAllowed": false,
+      "goldAllowed": false,
+      "regionalVariantAttested": false,
+      "nextAction": "Locate and inspect the 1921 Balai Pustaka edition or a trustworthy facsimile; resolve author-date and first-edition conflicts against primary records; preserve CC BY-SA attribution and share-alike obligations only if that exact transcription is later selected."
+    },
+    {
+      "sourceId": "DATA192-DA-STILLE-EKSISTENSER-1886",
+      "language": {
+        "baseLanguage": "da",
+        "sourceLocale": "da",
+        "regionalVariantAttested": false
+      },
+      "sourceKind": "original-edition-institutional-facsimile",
+      "provider": "Det Kgl. Bibliotek / The Royal Danish Library",
+      "repository": "Digital Collections — scanned historical works",
+      "recordUrl": "https://www.kb.dk/e-mat/dod/130011110275-bw.pdf",
+      "sourceEdition": {
+        "title": "Stille Eksistenser : fire Livsbilleder",
+        "author": "Herman Bang",
+        "authorBirthYear": 1857,
+        "authorDeathYear": 1912,
+        "firstPublicationYear": 1886,
+        "publicationPlace": "Kjøbenhavn",
+        "publisher": "Andr. Schous Forlag",
+        "physicalExtentPages": 403,
+        "titlePageImageAndTextVerified": true,
+        "scanIsOfOriginalEdition": true
+      },
+      "containedWorks": [
+        {
+          "title": "Min gamle Kammerat",
+          "author": "Herman Bang",
+          "firstEditionYear": 1886,
+          "exactPageRangeVerified": false
+        },
+        {
+          "title": "Enkens Søn",
+          "author": "Herman Bang",
+          "firstEditionYear": 1886,
+          "exactPageRangeVerified": false
+        },
+        {
+          "title": "Hendes Højhed",
+          "author": "Herman Bang",
+          "firstEditionYear": 1886,
+          "exactPageRangeVerified": false
+        },
+        {
+          "title": "Ved Vejen",
+          "author": "Herman Bang",
+          "firstEditionYear": 1886,
+          "firstEditionPageRange": {
+            "from": 167,
+            "to": 403
+          },
+          "exactPageRangeVerified": false,
+          "pageRangeEvidenceUrl": "https://danskforfatterleksikon.dk/1850tit/0101/sknr101373.htm"
+        }
+      ],
+      "rightsEvidence": {
+        "institution": "Royal Danish Library",
+        "workRightsStatement": "The Royal Danish Library metadata explicitly states in Danish and English that this material is free of copyright and may be copied, changed, distributed and presented, including commercially, while crediting the author.",
+        "evidenceUrl": "https://www.kb.dk/e-mat/dod/130011110275-bw.pdf",
+        "evidenceObservedAt": "2026-12-05",
+        "sourceEditionRightsStatus": "institution-explicit-public-domain-statement-for-this-specific-digital-original-edition",
+        "authorTerm": "Author died 1912; bibliographic record identifies him as the author of the original 1886 edition.",
+        "additionalRightsObserved": "The title-page names only Andr. Schous Forlag as the historical publisher; no separate modern editorial preface or translator is identified in the displayed original-edition metadata.",
+        "jurisdictionNote": "Keep the exact institutional rights statement and author attribution with the acquired source; do not extend this finding to later re-editions or unrelated works.",
+        "sourceRightsScreenshotInspectionSucceeded": false,
+        "reviewBasis": "Machine-extracted PDF text-layer and first-page metadata were available; screenshot view unavailable. Confirm with a local rendering after authorised PDF retrieval before ingest."
+      },
+      "acquisitionEvidence": {
+        "sourcePdfRetrievedDuringResearch": false,
+        "sourceTextRetrievedDuringResearch": false,
+        "pageMetadataAndTextLayerInspectedInBrowser": true,
+        "firstEditionScanIdentified": true,
+        "directDownloadAttempted": true,
+        "sourceTextStored": false,
+        "sourceIngested": false,
+        "visualPageScreenshotReviewSucceeded": false,
+        "visualReviewBlocker": "The browser PDF screenshot endpoint returned an access error; the PDF was not downloaded. Visual page verification remains pending.",
+        "directDownloadSucceeded": false,
+        "directDownloadBlocker": "The execution container could not resolve www.kb.dk (DNS resolution failure); no PDF bytes were received or stored.",
+        "sourcePdfDownloaded": false,
+        "sourceTextDownloaded": false
+      },
+      "reviewStatus": "strong-original-edition-public-domain-candidate-ready-for-controlled-acquisition-assessment",
+      "developmentUseApproved": false,
+      "acquisitionAllowed": false,
+      "trainingAllowed": false,
+      "runtimeAllowed": false,
+      "productAllowed": false,
+      "goldAllowed": false,
+      "regionalVariantAttested": false,
+      "nextAction": "Add the exact 1886 Royal Danish Library PDF as a separate candidate to the PDF acquisition workflow; preserve the source rights statement, author attribution and byte hash, then validate OCR/TEI/text segmentation and compare the four constituent works with the scanned page images before DATA-185 intake."
+    }
+  ],
+  "ledgerSummary": {
+    "targetLanguagesReviewed": 3,
+    "datasetAndWorkRecords": 5,
+    "languagesWithCandidateLeads": 3,
+    "strongestCurrentLead": "da-original-1886-facsimile-and-ro-ELTeC",
+    "candidateRequiringPrimaryBibliographicReconciliation": "id",
+    "candidateWithInstitutionalPdmAndCollectionClaim": "da",
+    "approvedSources": 0,
+    "acquiredTexts": 0,
+    "coverageChange": {
+      "baseLanguages": 0,
+      "targetTags": 0
+    },
+    "currentApprovedCoverage": {
+      "baseLanguages": 5,
+      "targetBaseLanguages": 30,
+      "tags": 5,
+      "targetTags": 97
+    },
+    "sourceDocumentsRetrievedDuringResearch": 1,
+    "ingestedTexts": 0
+  },
+  "safety": {
+    "sourceTextIncluded": false,
+    "workBodyDownloaded": true,
+    "sourceTextStored": false,
+    "candidateRecordsAreApprovals": false,
+    "externalWorksMayEnterAuthorOwnedIntake": false,
+    "externalWorksMayBeMarkedGold": false,
+    "automaticRightsApproval": false,
+    "exactSourceEditionReviewRequired": true,
+    "rightsReviewRequiredPerWork": true,
+    "noCoveragePromotion": true,
+    "sourceTextPersistedToProject": false,
+    "retrievedSourceDocumentCount": 1,
+    "retrievedSourceDocumentIds": [
+      "DATA192-RO-ELTEC-ROM-ROM045"
+    ]
+  }
+}

@@ -2266,3 +2266,14 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - No se incorpora, descarga para reutilización, importa, prueba, evalúa ni entrena con material externo bajo la autorización general de referencia-only.
 
 **Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
+
+
+## 2026-12-05 — LitBank centralizado y nuevas ejecuciones privadas PD/CC0
+
+- Se centralizó en `2/data/external-litbank/` la muestra LitBank CC BY 4.0 que consume Área 3. El manifiesto fija revisión de origen, licencia, obra, jurisdicciones, archivos, tamaños UTF-8, Git blob SHA y conteos.
+- Se implementó `2/scripts/audit-litbank-source.mjs`, que verifica la licencia/procedencia, las cinco rutas permitidas, tamaño exacto y Git blob SHA de cada archivo, y genera SHA-256 agregados sin imprimir texto fuente. Test y workflow propios añadidos.
+- CI Área 2 LitBank source audit #47452257085 SUCCESS: auditoría de licencia y bytes y pruebas aprobadas.
+- DATA-163 #47452206297 SUCCESS: adquisición privada de una obra humana PD/CC0 para Tamil, español, inglés, francés, portugués e italiano; staging efímero, salida agregada y limpieza de textos del runner.
+- DATA-176 #47452206383 SUCCESS: adquisición privada y auditoría de una edición sueca CC0; staging efímero y sin publicar el texto.
+- Estos resultados añaden material de prueba en siete idiomas (seis en DATA-163 y sueco en DATA-176), no cobertura de 30 idiomas. El informe de derechos de DATA-163 indica `per-resource-review-declared-not-cryptographically-authenticated`; mantener esa limitación y no tratar el registro declarado como verificación jurídica independiente.
+- Próximo paso: usar los registros y manifiestos privados para ampliar evaluación narrativa por idioma solo cuando el formato/etiquetas estén adaptados; no convertir el simple número de idiomas con texto en comprensión validada.

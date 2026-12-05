@@ -2531,3 +2531,11 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Workflow activado: `RUNTIME-30 — license-verified Tatoeba linguistic profile training`, run #47451774951, queued al cierre de esta entrada. No se ha confirmado aún adquisición ni entrenamiento.
 - Fuentes de licencia: Tatoeba, “Using the Tatoeba Corpus for Your Own Projects” y “Download sentences”: CC BY 2.0 FR por defecto y subconjunto CC0; audio excluido por tener licencias separadas.
 - Alcance técnico: perfil estadístico Unicode character n-gram, no modelo neuronal ni motor de comprensión. El resultado apoya normalización/identificación ortográfica, no comprensión narrativa profunda.
+
+
+### 2026-12-05 — CI de RUNTIME-30 y ejecución Tatoeba
+
+- CI específica #47452468668 success: build/type-check, 16/16 verificaciones de política y 151/151 regresiones sintéticas, 0 fallos.
+- Workflow de entrenamiento #47452468650: type-check, compilación, regresiones y benchmarks success; paso de adquisición/auditoría/entrenamiento privado en progreso al registrar esta entrada.
+- Se documentó y corrigió el fallo anterior #47451774951, que se detuvo en la suite por tres expectativas obsoletas (rutas de pruebas y política histórica). El nuevo run ya supera esos controles.
+- Pendiente: confirmar resultado final del lote Tatoeba. No publicar corpus ni modelos; solo agregados de licencia/volumen/calidad.

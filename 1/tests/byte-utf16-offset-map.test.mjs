@@ -93,6 +93,9 @@ test('rechaza checkpoints manipulados después de serialización',()=>{
  const altered={...map,checkpoints:[map.checkpoints[0],{byteOffset:500,utf16Offset:2},map.checkpoints.at(-1)]};
  const r=mapByteOffsetToUtf16(bytes,altered,600);
  assert.equal(r.status,'rejected');assert.equal(r.error.code,'invalid-offset-map');
+ const underspaced={...map,checkpoints:[map.checkpoints[0],{byteOffset:100,utf16Offset:100},...map.checkpoints.slice(1)]};
+ const tooClose=mapByteOffsetToUtf16(bytes,underspaced,600);
+ assert.equal(tooClose.status,'rejected');assert.equal(tooClose.error.code,'invalid-offset-map');
 });
 
 

@@ -1930,3 +1930,14 @@ La auditoría de recibos privados está implementada y CI pasó: Área 2 1.149/1
 - [ ] Añadir etiquetas gold/formatos comparables para narrativas completas en los idiomas disponibles.
 - [ ] Revisar jurídicamente los estados de derechos declarados por recurso; no presentar metadatos declarados como certificación independiente.
 - [ ] Expandir fuentes a los idiomas restantes sin reutilizar material sin permiso explícito.
+
+
+## StorySparkQA — comprensión contextual y conocimiento externo
+
+- [x] Incorporar muestra MIT de *The Tale of Peter Rabbit* y conservar LICENSE/atribución.
+- [x] Revisar obra original en Brasil/EE. UU. por autor, fecha de publicación, vida del autor y art. 41 brasileño.
+- [x] Auditar 19 QA, 9 secciones, 19 conceptos, 5 relaciones y hashes; CI #47454435655 SUCCESS.
+- [x] Integrar el archivo de muestra con el adaptador/scorer de Área 3.
+- [ ] Revisar independientemente las 19 anotaciones antes de llamarlas gold interno.
+- [ ] Conectar predicciones reales de COMPRENSIÓN-30 y registrar EM, token-F1, evidencia de historia y coincidencia del triple de conocimiento.
+- [ ] Ampliar a más cuentos solo con revisión individual de derechos y procedencia.

@@ -110,3 +110,8 @@ El contrato 1.2.0 / 0.6.0 queda comprobado por build/type-check, **339/339 regre
 
 La validación independiente por hablantes continúa en **0/30 idiomas y 0/97 variantes**. El entrenamiento con fuentes externas está separado; esta CI no adquiere corpus.
 
+
+## Integración morfosintáctica pública — CI #47514456807 / Área 1 #47514456778
+
+La ruta `loadApprovedLanguageMorphologyFromPackage` → `processLanguageDocument` → `grammaticalRelationProfiles` conserva FEATS nominales y verbales en sus extremos. La prueba de las 30 locales verifica que `Number` llega al resultado público; el caso inglés verifica además `Case`, `Gender`, `Animacy`, `Definite`, `Aspect`, `Mood`, `Person`, `Tense`, `VerbForm` y `Voice`. Los fixtures no son gold y no sustituyen revisión humana. La CI de referencia terminó con **2.309/2.309 regresiones y 9/9 guardas PASS**; el workflow Área 1 completo y la matriz Node 26 3/3 también terminaron en success.
+

@@ -1,3 +1,14 @@
+## 2026-12-05 — RUNTIME-30: verificación ampliada y FEATS de extremo a extremo
+
+- CI de regresiones completas [#47514456807](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47514456807): build/type-check PASS, **2.309/2.309 pruebas PASS**, 0 fallos; **9/9 controles de autorización/licencia PASS**. El workflow confirma que no invocó adquisición de corpus.
+- Workflow Área 1 completo [#47514456778](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47514456778): build, suite completa + benchmark, auditoría de los **30 paquetes de idioma propios** y verificación de las muestras originales finalizaron en success. Node.js 26 pasó en **Ubuntu, macOS y Windows: 3/3**. Los pasos antiguos de Tatoeba, Common Voice y Universal Dependencies quedaron skipped; no descargaron ni entrenaron esas fuentes.
+- Integración morfosintáctica pública ampliada: los tests ejercitan el paso de FEATS completos desde paquete morfológico verificado a `processLanguageDocument` y `grammaticalRelationProfiles`; la matriz de 30 idiomas comprueba `Number`, y el caso inglés comprueba además `Case`, `Gender`, `Animacy`, `Definite`, `Aspect`, `Mood`, `Person`, `Tense`, `VerbForm` y `Voice`. Los fixtures son propios/sintéticos, no gold ni validación de hablantes.
+- Reconciliación y runtime siguen en schema/motor **1.2.0/0.6.0** y **1.12.0/0.6.39**. CI focal previa [#47514235720](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47514235720): **339/339** pruebas y **9/9** guardas PASS.
+- Entrenamiento autorizado: el único resultado completo confirmado continúa siendo [#47502984183](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47502984183) (30/30 idiomas, 90 registros, 120.000 puntos muestreados, 30/30 perfiles consumidos por el runtime). La repetición ampliada [#47513452761](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47513452761) permanece en adquisición/entrenamiento, sin ejecutar aún la limpieza final; otra ejecución [#47514109548](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47514109548) está en cola. No se atribuye todavía un segundo entrenamiento terminado.
+- Aceptación lingüística independiente: **0/30 idiomas y 0/97 variantes**.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: evidencia contextual, pragmática y morfosintáctica reforzada
 
 - Reconciliación: schema **1.2.0**, engine **0.6.0**; runtime documental: schema **1.12.0**, engine **0.6.39**.

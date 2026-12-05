@@ -63,3 +63,10 @@ Los fixtures usados en las pruebas son sintéticos. Prueban alineación exacta, 
 Los resultados por dependiente y cabeza ahora preservan todas las lecturas FEATS exactas mediante `morphologyAnalyses`, además de las comprobaciones conservadoras de compatibilidad ya existentes. Las pruebas incluyen rasgos nominales `Animacy`, `Case`, `Number`, `Definite` y rasgos verbales `Tense`, `Aspect`, `Mood`, `VerbForm`, `Voice`. Este incremento de cobertura de datos no amplía las reglas de concordancia ni cambia el estado de aceptación gold.
 
 **Contrato vigente (2026-12-05):** schema 1.6.0, motor 0.7.0. Los resultados por dependencia preservan todas las lecturas FEATS revisadas de ambos extremos en `morphologyAnalyses`; el ledger documental compara esos datos con la salida morfológica original y detecta campos cambiados o ausentes. La conservación de FEATS no implica reglas universales de concordancia.
+
+
+## Integración pública FEATS — verificada 2026-12-05
+
+La prueba de integración pública carga JSONL morfológico con rasgos nominales (`Animacy`, `Case`, `Definite`, `Gender`, `Number`) y verbales (`Aspect`, `Mood`, `Number`, `Person`, `Tense`, `VerbForm`, `Voice`), y verifica que llegan intactos a `grammaticalRelationProfiles` tras `processLanguageDocument`. La integración de las 30 locales comprueba además que al menos un mapa FEATS llega al resultado público en cada idioma base. Evidencia CI: run `47514456807` (**2.309/2.309**, 9/9 guardas) y run `47514456778` (Área 1 completa, paquetes propios y muestras originales aprobados; Node 26 3/3).
+
+Estos fixtures son sintéticos y de propiedad del proyecto: demuestran integridad del contrato y tránsito de datos, no que las anotaciones sean gold ni que los 30 idiomas estén validados por hablantes competentes.

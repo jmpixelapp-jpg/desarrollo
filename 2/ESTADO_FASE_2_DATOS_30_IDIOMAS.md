@@ -1,3 +1,15 @@
+## DATA-193 — inspección de huella Ed25519 del creador (5 de diciembre de 2026)
+
+Se incorporó `scripts/inspect-human-creator-public-key.mjs` y el comando `inspect:creator-public-key`. Calcula SHA-256 sobre la clave pública DER/SPKI para que el responsable pueda compararla por un canal independiente antes de un alta manual. Rechaza bloques privados, claves no Ed25519, PEM incorrecto/múltiple, enlaces simbólicos y archivos no regulares o mayores de 16 KiB.
+
+La herramienta es de solo lectura: `trusted=false`, `identityVerified=false`, `trustStoreModified=false`. No inscribe claves, no autentica identidad, no genera datos ni cambia la disponibilidad del intake. Se añadieron seis escenarios de pruebas en `tests/inspect-human-creator-public-key.test.mjs` y la ficha `docs/DATA_193_ED25519_CREATOR_PUBLIC_KEY_FINGERPRINT.md`.
+
+**Validación observada:** los seis tests DATA-193 pasaron dentro de la suite CI de Área 2; los type-check/build de Áreas 1, 2 y 3 pasaron; la suite de Área 3 terminó 2733/2733 y la integración 2→3 terminó 16/16. La suite de Área 2 terminó 1308/1311 por tres assertions preexistentes que comprobaban una frase anterior en lugar del ID actual OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03. Esta PR alinea las tres assertions con el ID vigente; la reejecución está pendiente. La integración transversal completa conserva un fallo documental independiente de coherencia en Área 1.
+
+**Límite:** no se ha incorporado una clave real verificada al trust store ni se ha recibido un manuscrito humano nuevo. El inventario humano sigue en 0/194 slots conocidos. Este avance prepara la comparación de claves; no cambia cobertura ni gates.
+
+---
+
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## DATA-180 — atestación Ed25519 ligada al escrito exacto (4 de diciembre de 2026)

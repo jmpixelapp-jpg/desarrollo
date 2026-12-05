@@ -3785,3 +3785,14 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - DATA-30 continúa trabajando únicamente con recursos originales del proyecto y fixtures sintéticos; no se inició adquisición ni procesamiento de fuentes externas.
 - Los workflows históricos de adquisición revisados contienen gates de bloqueo `if: false`; las verificaciones de referencia-only y de integración continúan en CI.
 - No se declara una nueva validación de DATA-30 en esta tanda: la actividad fue de protección de política compartida y se mantiene pendiente la ejecución de CI transversal más reciente.
+
+
+## DATA-193 — huella Ed25519 del creador y alineación de assertions de política (2026-12-05)
+
+- Añadidos `scripts/inspect-human-creator-public-key.mjs`, comando npm `inspect:creator-public-key` y seis pruebas en `tests/inspect-human-creator-public-key.test.mjs`.
+- Calcula SHA-256 de DER/SPKI y ofrece formatos Base64 `SHA256:` y hexadecimal. Solo lectura: no imprime PEM ni ruta, no hace red, no inscribe ni confía claves y no modifica el trust store.
+- Rechaza claves privadas, tipos distintos de Ed25519, PEM malformado/múltiple, enlaces simbólicos, archivos no regulares/vacíos y tamaño >16 KiB.
+- Corregidas tres assertions legacy de tests de cuarentena para exigir OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03 explícitamente; no cambia ninguna política operativa.
+- CI observado: los seis tests DATA-193 pasaron; type-check/build de áreas 1/2/3 PASS; suite Área 3 2733/2733; integración 2→3 16/16. Suite Área 2 1308/1311 por tres assertions legacy ya alineadas en esta rama; reejecución pendiente. La suite transversal tiene un fallo separado en coherencia documental de Área 1.
+- No se descargaron corpus externos ni se incorporaron escritos humanos; permanece 0/194 slots. No cambian los gates.
+- Próximo paso: repetir suites en el merge ref actualizado y mantener la PR en borrador hasta cerrar validación.

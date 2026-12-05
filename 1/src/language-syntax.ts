@@ -1,8 +1,8 @@
 /**
  * RUNTIME-30 syntax layer.
  *
- * Conservative exact-sentence dependency-template lookup. It exposes reviewed
- * project-owned parses without pretending to infer syntax for unseen sentences.
+ * Conservative reviewed-sentence dependency-template lookup with Unicode
+ * full case folding. Unseen structures remain unmatched; no dependencies are inferred.
  */
 import {
   validateLanguageDataPackageManifest,
@@ -10,9 +10,12 @@ import {
   MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES
 } from "./language-data-package.js";
 import { resolveLanguageTag } from "./language-catalog.js";
+import { foldUnicodeCase } from "./unicode-case-fold.js";
+import type { UnicodeCaseFoldMode } from "./unicode-case-fold.js";
+import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
 
 export const LANGUAGE_SYNTAX_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SYNTAX_ENGINE_VERSION = "0.1.0" as const;
+export const LANGUAGE_SYNTAX_ENGINE_VERSION = "0.2.0" as const;
 export const MAX_LANGUAGE_SYNTAX_ENTRIES = 50_000;
 export const MAX_LANGUAGE_SYNTAX_TOKENS_PER_SENTENCE = 512;
 export const MAX_LANGUAGE_SYNTAX_SENTENCE_UNITS = 16_384;
@@ -27,6 +30,60 @@ const RELATION = /^[a-z][a-z0-9:_-]{0,63}$/u;
 const SHA256 = /^[a-f0-9]{64}$/u;
 const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u;
 const VERIFIED_SYNTAX_ENTRY_COLLECTIONS = new WeakSet<object>();
+const VERIFIED_SYNTAX_FOLDED_INDEX = new WeakMap<object, ReadonlyMap<string, readonly LanguageSyntaxEntry[]>>();
+
+interface FoldedSentenceBoundaries {
+  readonly foldedText: string;
+  readonly originalToFoldedBoundary: ReadonlyMap<number, number>;
+  readonly foldedToOriginalBoundary: ReadonlyMap<number, number>;
+}
+
+function foldSentenceWithBoundaries(
+  value: string,
+  mode: UnicodeCaseFoldMode
+): FoldedSentenceBoundaries | null {
+  const segmented = segmentExtendedGraphemes(value, MAX_LANGUAGE_SYNTAX_SENTENCE_UNITS);
+  if (segmented === null) return null;
+  let foldedText = "";
+  const originalToFoldedBoundary = new Map<number, number>([[0, 0]]);
+  const foldedToOriginalBoundary = new Map<number, number>([[0, 0]]);
+  const boundaries = segmented.boundariesUtf16;
+  for (let index = 0; index + 1 < boundaries.length; index++) {
+    const originalStart = boundaries[index]!;
+    const originalEnd = boundaries[index + 1]!;
+    const sourceGrapheme = value.slice(originalStart, originalEnd);
+    const foldedGrapheme = foldUnicodeCase(sourceGrapheme, mode) || sourceGrapheme;
+    foldedText += foldedGrapheme;
+    originalToFoldedBoundary.set(originalEnd, foldedText.length);
+    foldedToOriginalBoundary.set(foldedText.length, originalEnd);
+  }
+  return Object.freeze({
+    foldedText,
+    originalToFoldedBoundary,
+    foldedToOriginalBoundary
+  });
+}
+
+function mapSyntaxSourceSpan(
+  span: { readonly startUtf16: number; readonly endUtf16: number },
+  entryBoundaries: ReadonlyMap<number, number>,
+  sourceBoundaries: ReadonlyMap<number, number>,
+  sourceText: string,
+  absoluteStart: number
+): { readonly startUtf16: number; readonly endUtf16: number; readonly localStart: number; readonly localEnd: number } | null {
+  const foldedStart = entryBoundaries.get(span.startUtf16);
+  const foldedEnd = entryBoundaries.get(span.endUtf16);
+  if (foldedStart === undefined || foldedEnd === undefined || foldedEnd <= foldedStart) return null;
+  const localStart = sourceBoundaries.get(foldedStart);
+  const localEnd = sourceBoundaries.get(foldedEnd);
+  if (localStart === undefined || localEnd === undefined || localEnd <= localStart) return null;
+  return Object.freeze({
+    startUtf16: absoluteStart + localStart,
+    endUtf16: absoluteStart + localEnd,
+    localStart,
+    localEnd
+  });
+}
 
 export interface LanguageSyntaxToken {
   readonly id: number;
@@ -127,7 +184,7 @@ export interface LanguageSyntaxSuccess {
     readonly endUtf16: number;
     readonly textLengthUtf16: number;
   };
-  readonly method: "reviewed-exact-sentence-dependency-template" | "reviewed-exact-sentence-constituent-or-clause-template";
+  readonly method: "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold" | "reviewed-exact-sentence-constituent-or-clause-template-with-unicode-full-case-fold";
   readonly coverage: {
     readonly sentenceCount: number;
     readonly analyzedSentenceCount: number;
@@ -213,11 +270,11 @@ export type LanguageSyntaxPackageLoadResult =
   | LanguageSyntaxPackageBlocked;
 
 const LIMITATIONS = Object.freeze([
-  "La sintaxis se consulta por coincidencia exacta de oración completa en un recurso propio cargado desde manifiesto verificado; puede devolver árboles de dependencias, spans de constituyentes o relaciones entre cláusulas.",
+  "La sintaxis compara oraciones completas con case folding Unicode sobre recursos propios verificados; solo adapta capitalización, no generaliza la estructura ni infiere dependencias nuevas.",
   "No se generaliza la estructura a oraciones no presentes en el recurso, no se infieren dependencias nuevas ni se ejecuta un parser estadístico o neuronal.",
   "Las relaciones son las anotaciones explícitas del recurso; una forma ambigua conserva todos los análisis y no se decide por contexto no disponible.",
   "La revisión del manifiesto y sus dos referencias de revisores son requisitos de admisión del recurso, pero no sustituyen la adjudicación lingüística ni certifican que las anotaciones sean correctas.",
-  "Los spans de tokens, constituyentes, conectores y cláusulas son relativos a la oración en el paquete y se convierten a offsets UTF-16 absolutos al analizar el documento."
+  "Los spans relativos del paquete se proyectan a offsets UTF-16 absolutos mediante límites de grafema; si una expansión Unicode no permite proyectar un límite exacto, la anotación no se aplica."
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -63,7 +63,7 @@ test("package scripts expose the licensed Tatoeba pipeline and keep unrelated so
 
 test("authorized Area 1 workflow can run and still publishes aggregate metadata only", async () => {
   const training = await read("../../.github/workflows/area-1-authorized-corpus-training.yml");
-  assert.match(training, /RUNTIME-30 — authorized external corpus linguistic training/u);
+  assert.match(training, /license-verified Tatoeba/u);
   assert.doesNotMatch(training, /train-linguistic-profiles:\s*\n\s+if: false/u);
   assert.match(training, /cc0_only/u);
   assert.match(training, /CC BY/u);
@@ -71,7 +71,7 @@ test("authorized Area 1 workflow can run and still publishes aggregate metadata 
   assert.match(training, /Corpus\/modelos subidos como artefactos: no/u);
 });
 
-test("historical Area 2 external corpora remain disabled until their own license-aware adapters are reviewed", async () => {
+test("legacy Area 2 Tatoeba intake remains disabled pending its own adapter review", async () => {
   const area2 = await read("../../.github/workflows/area2-external-corpus-intake.yml");
   assert.match(area2, /acquire-tatoeba-cc0:\s*\n\s+name:[^\n]*\n\s+if: false/u);
   const guard = await read("../scripts/external-corpus-policy-block.mjs");
@@ -79,7 +79,7 @@ test("historical Area 2 external corpora remain disabled until their own license
   assert.match(guard, /no license-aware source manifest was supplied/u);
 });
 
-test("Windows legacy launchers remain blocked until migrated to the licensed pipeline", async () => {
+test("Windows legacy launchers stop until migrated to the license-aware workflow", async () => {
   for (const path of ["../ENTRENAR_30_IDIOMAS.bat", "../ADQUIRIR_30_IDIOMAS.bat", "../REINTENTAR_UD_30_IDIOMAS.bat", "../VERIFICAR_TATOEBA_30.bat"]) {
     const launcher = await read(path);
     assert.match(launcher, /exit \/b 9/u);
@@ -90,18 +90,17 @@ test("Windows legacy launchers remain blocked until migrated to the licensed pip
   assert.doesNotMatch(powershell, /npm |Invoke-WebRequest|Invoke-RestMethod/u);
 });
 
-test("Tatoeba acquisition code preserves attribution and excludes unknown/problem licenses", async () => {
+test("Tatoeba acquisition code enforces per-sentence licenses and attribution", async () => {
   const source = await read("../scripts/acquire-tatoeba-corpus.mjs");
+  assert.match(source, /const ALLOWED_LICENSES = Object\.freeze/u);
   assert.match(source, /CC0 1\.0/u);
   assert.match(source, /CC BY 2\.0 FR/u);
   assert.match(source, /preserve contributor attribution/u);
   assert.match(source, /license-not-allowed/u);
   assert.match(source, /attributionRequired/u);
-  assert.match(source, /const ALLOWED_LICENSES = Object.freeze/u);
-  assert.match(source, /CC BY 2\\.0 FR/u);
 });
 
-test("external training manifest reader validates per-record source, license, language, split and hashes", async () => {
+test("external training manifest reader validates source, license, language, split and hashes", async () => {
   const reader = await read("../scripts/read-external-training-manifest.mjs");
   assert.match(reader, /TATOEBA_LICENSES/u);
   assert.match(reader, /fileSha256/u);

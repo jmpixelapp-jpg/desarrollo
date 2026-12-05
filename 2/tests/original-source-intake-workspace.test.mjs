@@ -86,6 +86,7 @@ async function createArea1Fixture(root) {
 function sourceRows({
   variantTag="en",
   prefix="original-en",
+  documentIdPrefix=prefix,
   sharedSourceId=null,
   sharedText=null,
   textMarker=""
@@ -96,7 +97,7 @@ function sourceRows({
     {partition:"test",genre:"narrative-prose",text:"The third original account records a different evening at the station."}
   ];
   return values.map((item,index)=>{
-    const documentId=prefix+"-doc-"+(index+1);
+    const documentId=documentIdPrefix+"-doc-"+(index+1);
     return {
       schemaVersion:"1.0.0",
       documentId,
@@ -149,11 +150,12 @@ async function stageLiterary(workspace,variantTag="en",{
   sharedSourceId=null,
   sharedText=null,
   sourcePrefix="original-"+variantTag,
+  documentIdPrefix=sourcePrefix,
   textMarker=""
 }={}){
   const directory=join(workspace,"targets",variantTag,family);
   await installCreatorTrustStore(workspace);
-  const rows=sourceRows({variantTag,prefix:sourcePrefix,sharedSourceId,sharedText,textMarker});
+  const rows=sourceRows({variantTag,prefix:sourcePrefix,documentIdPrefix,sharedSourceId,sharedText,textMarker});
   const text=jsonl(rows),bytes=Buffer.from(text,"utf8");
   await writeFile(join(directory,"documents.jsonl"),bytes);
   await writeFile(join(directory,"resource.json"),JSON.stringify(
@@ -739,6 +741,46 @@ test("registra sourceId y huella de texto antes de rechazar metadata ausente",as
   assert.equal(serialized.includes(sharedText),false);
   assert.equal(serialized.includes(first.rows[0].text),false);
   assert.equal(serialized.includes(second.rows[0].text),false);
+});
+
+test("bloquea documentId repetidos entre variantes y no expone los identificadores en el informe",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const base=await stageEnglishLiterary(f.workspace);
+  const regional=await stageLiterary(f.workspace,"en-x-1",{
+    sourcePrefix:"original-en-x-1",
+    documentIdPrefix:"original-en"
+  });
+  assert.equal(base.rows.length,3);
+  assert.equal(regional.rows.length,3);
+  assert.equal(base.rows[0].documentId,regional.rows[0].documentId);
+  assert.notEqual(base.rows[0].sourceId,regional.rows[0].sourceId);
+  assert.notEqual(base.rows[0].text,regional.rows[0].text);
+
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const baseSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  const regionalSlot=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
+  assert.equal(report.crossSlotDuplicateDocumentIdGroupCount,3);
+  assert.equal(report.duplicateDocumentIdGroupCount,3);
+  assert.equal(report.crossVariantConflictSlotCount,2);
+  assert.equal(report.blockedSlotCount,2);
+  assert.equal(baseSlot.status,"blocked");
+  assert.equal(regionalSlot.status,"blocked");
+  assert.equal(baseSlot.crossSlotDuplicateDocumentIdCount,3);
+  assert.equal(regionalSlot.crossSlotDuplicateDocumentIdCount,3);
+  assert.equal(baseSlot.duplicateDocumentIdCount,3);
+  assert.equal(regionalSlot.duplicateDocumentIdCount,3);
+  assert.match(baseSlot.error,/documentId se reutiliza entre slots/u);
+  assert.equal(report.productIntakeEligible,false);
+  assert.equal(report.gateEffect,"none");
+
+  const serialized=JSON.stringify(report);
+  for(const row of base.rows) assert.equal(serialized.includes(row.documentId),false);
+  for(const row of regional.rows) assert.equal(serialized.includes(row.documentId),false);
+  for(const row of base.rows) assert.equal(serialized.includes(row.text),false);
+  for(const row of regional.rows) assert.equal(serialized.includes(row.text),false);
 });
 
 test("rechaza un resourceId vacío antes de procesar el corpus",async t=>{

@@ -186,7 +186,7 @@ test("verified exact-sentence syntax template traverses runtime for all 30 base 
       dependentId: 3, headId: 0, relation: "root"
     });
     assert.equal(candidate.tokens[0].startUtf16, 0);
-    assert.equal(result.capabilities.syntax, "optional-reviewed-exact-sentence-dependency-template-lookup");
+    assert.equal(result.capabilities.syntax, "optional-reviewed-exact-sentence-and-reviewed-morphology-anchored-lemma-upos-sequence");
   }
 });
 

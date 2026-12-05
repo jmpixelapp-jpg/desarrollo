@@ -369,6 +369,8 @@ test("rejects malformed token and dependency records without throwing",async()=>
   const malformedCandidates=[
     null,
     "not-a-syntax-candidate",
+    {annotationKind:"dependency-tree",tokens:TOKENS,dependencies:DEPENDENCIES},
+    {entryId:"synthetic-constituent-only",annotationKind:"constituent-spans",tokens:TOKENS,dependencies:DEPENDENCIES},
     {entryId:"synthetic-null-token",annotationKind:"dependency-tree",
       tokens:[...TOKENS,null],dependencies:DEPENDENCIES},
     {entryId:"synthetic-null-dependency",annotationKind:"dependency-tree",

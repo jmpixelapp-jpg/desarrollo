@@ -13,6 +13,7 @@ import { prepareOriginalSourceIntake } from "../scripts/prepare-original-source-
 import { auditOriginalSourceIntake } from "../scripts/audit-original-source-intake.mjs";
 import {
   decodeStrictUtf8,
+  persistOriginalSourceCorpusToIntake,
   validateSourceCorpusJsonlManifest
 } from "../scripts/ingest-source-corpus-jsonl.mjs";
 import { buildHumanAuthorshipSigningPayload } from "../scripts/human-authorship-attestation.mjs";
@@ -461,6 +462,71 @@ test("el CLI recibe bytes originales en el workspace privado y ejecuta el prefli
       /El slot ya contiene datos/.test(error.stderr)
   );
   assert.deepEqual(await readFile(join(slotDirectory, "documents.jsonl")), Buffer.from(bytes));
+});
+
+test("las entregas concurrentes al mismo slot reservan una sola recepción y no truncan el JSONL ganador", async t => {
+  const directory = await mkdtemp(join(tmpdir(), "area2-private-intake-concurrent-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const workspace = join(directory, "private-intake");
+  await prepareOriginalSourceIntake({ workspace });
+
+  const catalog = await loadArea2SourceCorpusTargetCatalog();
+  const language = "es";
+  const variantTag = catalog.packages.get(language).targetVariantTags[0];
+  const creatorReference = "internal-creator:qa-es";
+  await installCliCreatorTrustStore(workspace, creatorReference);
+
+  const rows = createRows(language, variantTag, "Recepción original sometida a concurrencia controlada.");
+  const jsonlText = buildJsonl(rows);
+  const bytes = new TextEncoder().encode(jsonlText);
+  const manifest = buildManifest(
+    language, variantTag, bytes, catalog.packages.get(language).targetVariantTags
+  );
+  manifest.resource.relativePath = "corpora/" + variantTag + "/literary-corpus.jsonl";
+  const resourceBinding = {
+    resourceId: manifest.resource.resourceId,
+    family: manifest.resource.family,
+    languageTag: manifest.resource.languageTag,
+    sha256: createHash("sha256").update(bytes).digest("hex")
+  };
+  manifest.resource.authorshipDeclaration = cliAuthorshipDeclaration(
+    creatorReference,
+    resourceBinding
+  );
+  const validated = await validateSourceCorpusJsonlManifest(manifest, bytes, catalog);
+
+  const attempts = await Promise.allSettled(
+    Array.from({ length: 12 }, () => persistOriginalSourceCorpusToIntake(validated, workspace))
+  );
+  const succeeded = attempts.filter(result => result.status === "fulfilled");
+  const rejected = attempts.filter(result => result.status === "rejected");
+
+  assert.equal(succeeded.length, 1, "exactly one writer must own the slot");
+  assert.equal(rejected.length, 11, "all competing writers must be rejected");
+  assert.ok(rejected.every(result =>
+    result.reason?.code === "EEXIST" ||
+    /resource.json ya existe|El slot ya contiene datos/u.test(result.reason?.message ?? "")
+  ));
+
+  const slotDirectory = join(workspace, "targets", variantTag, "literary-corpus");
+  const storedBytes = await readFile(join(slotDirectory, "documents.jsonl"));
+  const storedResource = JSON.parse(await readFile(join(slotDirectory, "resource.json"), "utf8"));
+  assert.deepEqual(storedBytes, Buffer.from(bytes));
+  assert.equal(storedResource.resourceId, manifest.resource.resourceId);
+  assert.equal(storedResource.sha256, resourceBinding.sha256);
+
+  const audit = await auditOriginalSourceIntake({
+    projectId: manifest.projectId,
+    workspace
+  });
+  const slot = audit.slots.find(item =>
+    item.languageTag === variantTag && item.family === "literary-corpus"
+  );
+  assert.equal(audit.receivedSlotCount, 1);
+  assert.equal(audit.documentCount, 3);
+  assert.equal(audit.pendingHumanReviewSlotCount, 1);
+  assert.equal(slot.status, "pending-human-review");
+  assert.equal(slot.documentCount, 3);
 });
 
 test("el parser CLI rechaza argumentos duplicados y manifiestos fuera de ruta local", async () => {

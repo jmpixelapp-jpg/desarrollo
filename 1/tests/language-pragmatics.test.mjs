@@ -131,7 +131,7 @@ test("expression without supporting context remains a candidate", async () => {
   const { loaded } = await loadEntries();
   const result = analyzeLanguagePragmatics({
     languageTag: "en", startUtf16: 0,
-    text: "Mara spilled the beans in the kitchen.", entries: loaded.entries
+    text: "Mara spilled the beans after lunch.", entries: loaded.entries
   });
   assert.equal(result.status, "partial");
   assert.equal(result.coverage.candidateCount, 1);

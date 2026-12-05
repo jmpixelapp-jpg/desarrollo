@@ -35,9 +35,10 @@ Implementaciones candidatas en ejecución:
 - `src/multilingual-pragmatic-figurative-candidate-analysis.ts` (240 borradores y patrones aplicables a textos objetivo distintos).
 - `src/multilingual-contextual-lexical-sense-analysis.ts` (180 sentidos contextuales y 60 pares de polisemia).
 - `src/multilingual-lexical-relation-candidate-analysis.ts` (60 pares de sinonimia aproximada y 60 de antonimia/conversión).
-- `tests/integration/runtime-30-contextual-lexical-senses.integration.test.mjs` enlaza RUNTIME-30 y el análisis contextual; `tests/integration/runtime-30-lexical-relations.integration.test.mjs` conecta 120 pares semánticos con el runtime.
+- `src/multilingual-comprehension-candidate-pipeline.ts` unifica esos cuatro analizadores sobre el mismo documento y agrega sus colas de revisión.
+- `tests/integration/runtime-30-contextual-lexical-senses.integration.test.mjs` enlaza RUNTIME-30 y el análisis contextual; `tests/integration/runtime-30-lexical-relations.integration.test.mjs` conecta 120 pares semánticos con el runtime. `tests/integration/runtime-30-unified-comprehension-candidate-pipeline.integration.test.mjs` conecta RUNTIME-30 con los cuatro módulos en una sola llamada.
 
-CI Área 3: **2.694/2.694 PASS** en SHA `d83054e9` (type-check/build aprobados). Se añadieron pruebas RUNTIME-30→Área 3 para 90 ejemplos léxicos/polisémicos y 120 pares semánticos; sus workflows se cancelaron por commits simultáneos, por lo que falta un run de integración no cancelado. **No es comprensión completa:** modismos revisados y validación humana independiente siguen pendientes; aceptación 0/30 idiomas y 0/97 variantes.
+CI Área 3: **2.698/2.698 PASS** en SHA `78b28534` (type-check/build aprobados). El orquestador y su prueba sobre un documento están aprobados en la suite propia. La prueba de integración RUNTIME-30→orquestador está añadida, pero el workflow global se canceló y la integración Área2→Área3 sigue pendiente. **No es comprensión completa:** modismos revisados y validación humana independiente siguen pendientes; aceptación 0/30 idiomas y 0/97 variantes.
 
 Plan rector: [DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md](DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md).
 

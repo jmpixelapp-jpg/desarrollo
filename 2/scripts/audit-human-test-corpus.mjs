@@ -158,9 +158,25 @@ function validateResource(value, index, targetCatalog, identities) {
   const authorship = requireRecord(resource.authorship, label + ".authorship");
   if (authorship.status !== "human-authored") throw new Error(label + ".authorship debe acreditar autoría humana.");
   requireHttpsUrl(authorship.evidenceUrl, label + ".authorship.evidenceUrl");
+  let variantReviewStatus = "not-applicable";
   if (languageTag !== baseLanguage) {
     const variantReview = requireRecord(resource.variantReview, label + ".variantReview");
-    validateReview(variantReview, label + ".variantReview");
+    if (variantReview.status === "approved") {
+      validateReview(variantReview, label + ".variantReview");
+      variantReviewStatus = "approved";
+    } else if (variantReview.status === "pending") {
+      requireString(variantReview.reason, label + ".variantReview.reason", 2_000);
+      requireHttpsUrl(variantReview.evidenceReference, label + ".variantReview.evidenceReference");
+      requireUtcDate(variantReview.recordedAt, label + ".variantReview.recordedAt");
+      if (resource.sourceLocale !== languageTag) {
+        throw new Error(label + " no acredita correspondencia exacta entre sourceLocale y languageTag para revisión pendiente.");
+      }
+      variantReviewStatus = "pending";
+    } else {
+      throw new Error(label + ".variantReview.status debe ser pending o approved.");
+    }
+  } else if (resource.variantReview !== undefined && resource.variantReview !== null) {
+    throw new Error(label + " no puede declarar variantReview cuando el tag coincide con la base.");
   }
   validateUsageBoundary(resource.usage, label + ".usage");
   const retrieval = requireRecord(resource.retrieval, label + ".retrieval");
@@ -216,7 +232,9 @@ function validateResource(value, index, targetCatalog, identities) {
     documentId, sourceWorkId, baseLanguage, languageTag, family: resource.family,
     relativePath, expectedByteLength: retrieval.byteLength,
     expectedSha256: retrieval.sha256.toLowerCase(),
-    sourceArtifact
+    sourceArtifact,
+    variantReviewStatus,
+    sourceLocale: resource.sourceLocale ?? null
   });
 }
 const WARNING_CATEGORIES = Object.freeze([
@@ -473,6 +491,12 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
   const tagProgress = [...tags.values()];
   const representedLanguages = languageProgress.filter(item => item.documentCount > 0).length;
   const representedTags = tagProgress.filter(item => item.documentCount > 0).length;
+  const pendingRegionalVariantReviewDocumentCount = resources.filter(item =>
+    item.languageTag !== item.baseLanguage && item.variantReviewStatus === "pending").length;
+  const approvedRegionalVariantReviewDocumentCount = resources.filter(item =>
+    item.languageTag !== item.baseLanguage && item.variantReviewStatus === "approved").length;
+  const exactRegionalSourceLocaleMatchDocumentCount = resources.filter(item =>
+    item.languageTag !== item.baseLanguage && item.sourceLocale === item.languageTag).length;
   const byFamily = {
     "literary-corpus": resources.filter(item => item.family === "literary-corpus").length,
     "dialogue-corpus": resources.filter(item => item.family === "dialogue-corpus").length
@@ -490,6 +514,10 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
     representedTargetTagCount: representedTags,
     allBaseLanguagesRepresented: representedLanguages === 30,
     allTargetTagsRepresented: representedTags === 97,
+    exactRegionalSourceLocaleMatchDocumentCount,
+    pendingRegionalVariantReviewDocumentCount,
+    approvedRegionalVariantReviewDocumentCount,
+    regionalVariantReviewPolicy: "source-locale-match-is-not-human-dialect-approval",
     completeDocumentCount,
     partialDocumentCount,
     processedTextUnits: totalTextUnits,

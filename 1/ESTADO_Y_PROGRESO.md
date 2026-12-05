@@ -2867,3 +2867,7 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - Se añadió una regresión que verifica ambos límites exactos.
 - La ejecución anterior se cerró con fallo controlado y borrado exitoso de temporales; no se publicó perfil ni texto fuente.
 - Commits: corrección `c68ec67a`; prueba `8a1dca8b`. La nueva ejecución de entrenamiento debe confirmar el resultado integral antes de declarar el perfil creado.
+
+
+- Revisión adicional del muestreo: además del ajuste de 3.999→4.000 puntos, se corrigió la distribución de huecos para que las ocho ventanas sean disjuntas y no dupliquen caracteres cuando la fuente supera por poco el presupuesto. Se añadió una prueba de unicidad de los 3.993 puntos de contenido y cobertura de los extremos del texto.
+- Commits adicionales: muestreo sin solapamiento `232ba14a`; regresión `cc647ac9`. Requiere nueva ejecución integral.

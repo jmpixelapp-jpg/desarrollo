@@ -740,22 +740,17 @@ function cueEvidence(
   maxCueDistanceUtf16?: number
 ): LanguageSemanticContextCueEvidence | null {
   const foldedCue = foldUnicodeCase(cue, folded.caseFoldMode);
-  const diagnoseCue = ["cash", "river", "secret", "please", "para", "gross", "explain", "obvious", "close", "deposit"].includes(cue.toLowerCase());
-  if (diagnoseCue) console.error("[RUNTIME30_CUE_START]", JSON.stringify({ cue, foldedCue, foldedText: folded.text, targetStart, targetEnd, baseLanguage }));
   let from = 0;
   let best: { readonly startUtf16: number; readonly endUtf16: number; readonly distance: number } | null = null;
   while (from < folded.text.length) {
     const at = folded.text.indexOf(foldedCue, from);
-    if (at < 0) return null;
+    if (at < 0) break;
     const end = at + foldedCue.length;
     from = Math.max(end, at + 1);
     const sourceRange = foldedSourceRange(folded, at, end);
-    if (diagnoseCue) console.error("[RUNTIME30_CUE_MATCH]", JSON.stringify({ cue, at, end, sourceRange }));
     if (sourceRange === null) continue;
     if (sourceRange.endUtf16 <= targetStart || sourceRange.startUtf16 >= targetEnd) {
-      const wordBoundaries = hasWordBoundaries(text, sourceRange.startUtf16, sourceRange.endUtf16, baseLanguage);
-      if (diagnoseCue) console.error("[RUNTIME30_CUE_BOUNDARY]", JSON.stringify({ cue, sourceRange, wordBoundaries }));
-      if (!wordBoundaries) continue;
+      if (!hasWordBoundaries(text, sourceRange.startUtf16, sourceRange.endUtf16, baseLanguage)) continue;
       const distance = sourceRange.endUtf16 <= targetStart
         ? targetStart - sourceRange.endUtf16
         : sourceRange.startUtf16 - targetEnd;

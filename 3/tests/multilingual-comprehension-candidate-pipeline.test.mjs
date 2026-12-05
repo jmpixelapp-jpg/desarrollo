@@ -178,3 +178,18 @@ test("rejects malformed, unsupported and base-language-mismatched locale tags", 
     }), /localeTag/u);
   }
 });
+
+
+test("rejects reused base analysis when different text has the same UTF-16 length", async () => {
+  const rows = await load(SOURCES.morphosyntax);
+  const morph = rows.find(row => row.entryId === "own-ms-en-001");
+  const original = snapshot("The books are on the table.", "base-same-length");
+  const base = understandMultilingualDocument(original);
+  const altered = { ...original, text: "The books are in the table." };
+  assert.equal(altered.text.length, original.text.length);
+  assert.throws(() => analyzeMultilingualComprehensionCandidates({
+    snapshot: altered,
+    baseUnderstanding: base,
+    morphosyntaxDrafts: [morph]
+  }), /no corresponde/u);
+});

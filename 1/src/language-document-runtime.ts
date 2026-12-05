@@ -626,6 +626,37 @@ function terminalTextNodes(document: CanonicalTextDocumentModel) {
       node !== undefined && node.kind !== "document" && node.kind !== "separator" && node.kind !== "list");
 }
 
+interface LanguageDocumentContextWindow {
+  readonly text: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+}
+
+/**
+ * Semantic and pragmatic cues are bounded to the target sentence and its
+ * immediate neighbours in the same text block. This prevents an unrelated
+ * distant sentence in a long paragraph from selecting a sense or speech act.
+ */
+function sentenceContextWindow(
+  sourceText: string,
+  sentenceSegments: readonly { readonly startUtf16: number; readonly endUtf16: number }[],
+  targetIndex: number
+): LanguageDocumentContextWindow | null {
+  if (!Number.isSafeInteger(targetIndex) || targetIndex < 0 ||
+      targetIndex >= sentenceSegments.length || sentenceSegments.length === 0) return null;
+  const first = sentenceSegments[Math.max(0, targetIndex - 1)];
+  const last = sentenceSegments[Math.min(sentenceSegments.length - 1, targetIndex + 1)];
+  if (first === undefined || last === undefined ||
+      !Number.isSafeInteger(first.startUtf16) || !Number.isSafeInteger(last.endUtf16) ||
+      first.startUtf16 < 0 || last.endUtf16 < first.startUtf16 ||
+      last.endUtf16 > sourceText.length) return null;
+  return Object.freeze({
+    text: sourceText.slice(first.startUtf16, last.endUtf16),
+    startUtf16: first.startUtf16,
+    endUtf16: last.endUtf16
+  });
+}
+
 /**
  * Lightweight preflight used by the approved-lexicon adapter. It performs the
  * same input, decoding, structural, canonical-model and exact-locale checks as
@@ -1224,17 +1255,18 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
       const sentenceSegments = sentenceBlock === undefined ? [] : sentence.segments
         .slice(sentenceBlock.segmentStartIndex, sentenceBlock.segmentStartIndex + sentenceBlock.segmentCount)
         .filter(segment => segment.kind === "sentence");
-      const blockContextText = document.text.slice(sentenceBlock?.startUtf16 ?? 0, sentenceBlock?.endUtf16 ?? 0);
-      const blockContextIsBounded = sentenceBlock !== undefined &&
-        blockContextText.length <= MAX_LANGUAGE_SEMANTIC_CONTEXT_WINDOW_UNITS;
-      for (const segment of sentenceSegments) {
+      for (let segmentIndex = 0; segmentIndex < sentenceSegments.length; segmentIndex++) {
+        const segment = sentenceSegments[segmentIndex]!;
+        const contextWindow = sentenceContextWindow(document.text, sentenceSegments, segmentIndex);
+        const contextIsBounded = contextWindow !== null &&
+          contextWindow.text.length <= MAX_LANGUAGE_SEMANTIC_CONTEXT_WINDOW_UNITS;
         const analysis = analyzeLanguageSemanticContext({
           languageTag: blockLanguageResolution.canonicalTag,
           startUtf16: segment.startUtf16,
           text: segment.text,
-          ...(blockContextIsBounded && sentenceBlock !== undefined ? {
-            contextText: blockContextText,
-            contextStartUtf16: sentenceBlock.startUtf16
+          ...(contextIsBounded && contextWindow !== null ? {
+            contextText: contextWindow.text,
+            contextStartUtf16: contextWindow.startUtf16
           } : {}),
           entries: parsed.approvedSemanticContextEntries
         });
@@ -1286,17 +1318,18 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
       const sentenceSegments = sentenceBlock === undefined ? [] : sentence.segments
         .slice(sentenceBlock.segmentStartIndex, sentenceBlock.segmentStartIndex + sentenceBlock.segmentCount)
         .filter(segment => segment.kind === "sentence");
-      const blockContextText = document.text.slice(sentenceBlock?.startUtf16 ?? 0, sentenceBlock?.endUtf16 ?? 0);
-      const blockContextIsBounded = sentenceBlock !== undefined &&
-        blockContextText.length <= MAX_LANGUAGE_PRAGMATICS_CONTEXT_WINDOW_UNITS;
-      for (const segment of sentenceSegments) {
+      for (let segmentIndex = 0; segmentIndex < sentenceSegments.length; segmentIndex++) {
+        const segment = sentenceSegments[segmentIndex]!;
+        const contextWindow = sentenceContextWindow(document.text, sentenceSegments, segmentIndex);
+        const contextIsBounded = contextWindow !== null &&
+          contextWindow.text.length <= MAX_LANGUAGE_PRAGMATICS_CONTEXT_WINDOW_UNITS;
         const analysis = analyzeLanguagePragmatics({
           languageTag: blockLanguageResolution.canonicalTag,
           startUtf16: segment.startUtf16,
           text: segment.text,
-          ...(blockContextIsBounded && sentenceBlock !== undefined ? {
-            contextText: blockContextText,
-            contextStartUtf16: sentenceBlock.startUtf16
+          ...(contextIsBounded && contextWindow !== null ? {
+            contextText: contextWindow.text,
+            contextStartUtf16: contextWindow.startUtf16
           } : {}),
           entries: parsed.approvedPragmaticsEntries
         });

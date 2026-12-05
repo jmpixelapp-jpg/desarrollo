@@ -3,6 +3,7 @@
 - Conflictos de `sourceId`, texto exacto o `resourceId` que bloquean slots sin diagnóstico previo reciben `cross-variant-identity-conflict`.
 - La acción pasa a `manual-review-preserve-files`; se preserva un diagnóstico específico anterior si ya existe.
 - Pruebas amplían los tres escenarios de duplicación entre tags. CI detectó y corrigió la precedencia del código genérico `slot-validation-failed`.
+- Un segundo caso combinado distingue el slot de hash inválido (`resource-hash-mismatch`) del otro slot implicado (`cross-variant-identity-conflict`).
 - Se corrigió una aserción de privacidad para inspeccionar campos reales de filas, no el nombre del flag `documentIdsIncluded`. Ficha: [DATA-191](docs/DATA_191_CROSS_VARIANT_CONFLICT_DIAGNOSTIC.md).
 
 ## DATA-190 — diagnósticos de intake en la cola de recepción humana (5 de diciembre de 2026)

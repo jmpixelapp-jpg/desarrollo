@@ -1788,3 +1788,11 @@ No se ejecutaron typecheck/build/CI: esta entrega añade datos y documentación,
 - [ ] Adaptar por separado Common Voice, CLDR, UD y otros recursos solo después de auditar sus licencias/condiciones y añadir manifiestos específicos.
 
 **Límite de uso:** Tatoeba contiene oraciones y traducciones, no un corpus narrativo completo; no usar sus conteos como validación de personajes, acontecimientos, causalidad ni comprensión contextual.
+
+
+### Ejecución de entrenamiento Tatoeba — 2026-12-05
+
+- [x] Suite específica de política y regresión #47452468668: 16/16 verificaciones y 151/151 regresiones PASS.
+- [x] Type-check, build, suite completa y benchmarks de la ejecución de entrenamiento superados.
+- [ ] Esperar el resumen de adquisición/auditoría/entrenamiento del run #47452468650; no inferir cobertura por el estado `in_progress`.
+- [ ] Si la adquisición se completa, auditar licencias, errores, distribución por idioma, hashes y perfil entrenado; documentar métricas agregadas únicamente.

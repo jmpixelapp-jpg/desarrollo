@@ -312,19 +312,51 @@ test("ambiguity, abstention and cross-layer conflicts remain explicit instead of
   fixture.pragmatics.occurrences[0].interpretationStatus = "undetermined";
   fixture.pragmatics.occurrences[0].selectedEntryId = null;
   fixture.grammaticalRelations.candidates[0].relations[0].status = "conflict";
+  fixture.grammaticalRelations.candidates[0].relations.push({
+    ...fixture.grammaticalRelations.candidates[0].relations[0],
+    status: "ambiguous",
+    featureCompatibilityChecks: [{ featureName: "Number", dependentValues: ["Sing"], headValues: [], status: "ambiguous" }]
+  });
+  fixture.grammaticalRelations.candidates[0].relations.push({
+    ...fixture.grammaticalRelations.candidates[0].relations[0],
+    status: "unverified",
+    featureCompatibilityChecks: [{ featureName: "Person", dependentValues: [], headValues: [], status: "unverified" }]
+  });
   fixture.semanticRoles.candidates[0].relations[0].status = "syntax-conflict";
   fixture.semanticRoles.candidates[0].relations[0].supported = false;
+  fixture.semanticRoles.candidates[0].relations.push({
+    ...fixture.semanticRoles.candidates[0].relations[0],
+    status: "morphology-ambiguous",
+    supported: false
+  });
+  fixture.semanticRoles.candidates[0].relations.push({
+    ...fixture.semanticRoles.candidates[0].relations[0],
+    status: "morphology-unmatched",
+    supported: false
+  });
 
   const result = reconcileLanguageInterpretationEvidence(fixture.input);
   assert.equal(result.status, "partial");
   assert.ok(result.findings.some(item => item.code === "contextual-sense-ambiguous"));
   assert.ok(result.findings.some(item => item.code === "pragmatic-pattern-candidate-only"));
   assert.ok(result.findings.some(item => item.code === "grammatical-relations-conflict"));
+  assert.ok(result.findings.some(item => item.code === "grammatical-relations-ambiguous"));
+  assert.ok(result.findings.some(item => item.code === "grammatical-relations-unverified"));
+  assert.ok(result.findings.some(item => item.code === "grammatical-feature-ambiguous"));
+  assert.ok(result.findings.some(item => item.code === "grammatical-feature-unverified"));
   assert.ok(result.findings.some(item => item.code === "semantic-role-conflict"));
+  assert.ok(result.findings.some(item => item.code === "semantic-role-ambiguous"));
+  assert.ok(result.findings.some(item => item.code === "semantic-role-unverified"));
   assert.equal(result.coverage.contextualMeaning.ambiguousCount, 1);
   assert.equal(result.coverage.pragmatics.candidateOnlyCount, 1);
   assert.equal(result.coverage.grammaticalRelations.conflictCount, 1);
+  assert.equal(result.coverage.grammaticalRelations.ambiguousCount, 1);
+  assert.equal(result.coverage.grammaticalRelations.unverifiedCount, 1);
+  assert.equal(result.coverage.grammaticalRelations.featureAmbiguousCount, 1);
+  assert.equal(result.coverage.grammaticalRelations.featureUnverifiedCount, 1);
   assert.equal(result.coverage.semanticRoles.conflictCount, 1);
+  assert.equal(result.coverage.semanticRoles.ambiguousCount, 1);
+  assert.equal(result.coverage.semanticRoles.unverifiedCount, 1);
 });
 
 test("an evidence layer with a shifted source span is rejected", () => {

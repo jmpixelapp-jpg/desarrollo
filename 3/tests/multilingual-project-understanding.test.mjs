@@ -358,3 +358,12 @@ test("rejects Area 2 dialogue participant evidence from a stale revision",()=>{
  const payload={producer:"narrative-dialogue-participant-resolution",contractVersion:"1.0.0",documents:[{documentId:s.documentId,revision:s.revision,status:"complete",processedInterventions:1,assignments:[{id:"assignment-1",projectId:s.projectId,documentId:s.documentId,revision:s.revision,participantSource:"narrator-reported",reviewStatus:"candidate",unresolvedPronounReferences:[{role:"speaker",pronoun:"él",evidence:{documentId:s.documentId,revision:0,start,end,excerpt:s.text.slice(start,end)},resolutionStatus:"unresolved"}]}]}]};
  assert.throws(()=>understandMultilingualProject({projectId:"project-a",documents:[{snapshot:s}],dialogueParticipantAssignments:payload}),/revisión|snapshot/u);
 });
+
+test("preserves partial producer status instead of treating omitted dialogue assignments as absent",()=>{
+ const s=snap("chapter-limited","Ana habló.");
+ const payload={producer:"narrative-dialogue-participant-resolution",contractVersion:"1.0.0",documents:[{documentId:s.documentId,revision:s.revision,status:"limit-reached",processedInterventions:0,assignments:[]}]};
+ const report=understandMultilingualProject({projectId:"project-a",documents:[{snapshot:s}],dialogueParticipantAssignments:payload});
+ assert.equal(report.dialogueParticipantAssignments.status,"partial");
+ assert.equal(report.dialogueParticipantAssignments.documents[0].status,"limit-reached");
+ assert.equal(report.dialogueParticipantAssignments.documents[0].processedInterventions,0);
+});

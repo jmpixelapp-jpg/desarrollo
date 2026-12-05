@@ -2,7 +2,7 @@
 
 # Informe histórico — adquisiciones externas y perfiles temporales
 
-> **Aviso vigente del propietario:** este archivo contiene resultados de pruebas y campañas de adquisición/entrenamiento realizadas bajo instrucciones anteriores. Desde la aclaración actual, los materiales de terceros (textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos, recursos derivados y perfiles) solo pueden consultarse lícitamente como referencia para desarrollar nuestro propio trabajo independiente. No repetir adquisiciones, importaciones, entrenamiento/fine-tuning ni integración de materiales externos. Los resultados y hashes históricos no son autorización actual ni corpus disponible para el producto. Regla vigente: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md); instrucciones: [AGENTS.md](../AGENTS.md).
+> **Aviso histórico actualizado — 2026-12-05:** las campañas antiguas Tatoeba/CC BY y sus perfiles no quedan reactivadas. La autorización nueva `OWNER-CC0-PD-TRAINING-2026-12-05` permite entrenamiento estadístico privado únicamente con las 30 fuentes exactas CC0/dominio público de `authorized-literature-sources-v1.json`; está documentada en [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md). No usar corpus fuera de esa lista, no guardar texto fuente y no publicar perfiles. El registro de abajo conserva resultados históricos y no acredita el nuevo entrenamiento, que requiere su propio workflow y reporte.
 
 
 Este informe separa cuatro estados que no deben sumarse entre sí: disponibilidad temporal, adquisición auditada, entrenamiento estadístico temporal y recursos lingüísticos propios/persistentes.

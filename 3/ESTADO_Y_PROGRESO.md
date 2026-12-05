@@ -1,3 +1,10 @@
+## 2026-12-05 — cobertura explícita de turnos de diálogo sin ID de información
+
+- Se detectó que las intervenciones `answer` y `disclosure` sin `informationId` se omitían silenciosamente de la alineación diálogo-conocimiento.
+- El informe ahora cuenta `eligibleUtterances`, `unlinkedUtterances` y expone `unlinkedUtteranceIds`; los hallazgos comparables existentes no cambian.
+- Se añadió una regresión que mezcla un turno enlazado y otro sin ID y verifica que la cobertura no se confunde con una ausencia de adquisición.
+- Esto permite detectar lagunas de anotación sin inventar el contenido transmitido ni inferir comprensión. Validación CI pendiente.
+
 ## 2026-12-05 — separar coocurrencia textual de asociación por impacto
 
 - Se detectó una ambigüedad semántica en la traza interdocumental: `eventIds` reúne coocurrencias directas e IDs de eventos asociados por impactos, por lo que su intersección no prueba que ambos personajes aparezcan juntos en el acontecimiento.

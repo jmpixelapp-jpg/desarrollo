@@ -2368,3 +2368,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Commits: `93952611`, `50422f2a`, `2e79d8d8`, `f0caeed2`, `40c13f29`, `71938b91`.
 - CI de Área 3 y DATA-30→COMPRENSIÓN-30 para `71938b91`: en ejecución al registrar esta entrada; el type-check del cambio previo ya había pasado, pero no se atribuye todavía PASS a la nueva suite.
 - Límite: las señales siguen basadas en anotaciones explícitas y evidencia exacta; no se afirma que el motor infiera estados mentales directamente del texto ni que alcance comprensión humana completa.
+
+
+## COMPRENSIÓN-30 — límite de cadenas de transmisión de conocimiento (2026-12-05)
+
+- `src/character-knowledge-audit.ts` exporta `MAX_CHARACTER_KNOWLEDGE_SOURCE_CHAIN_LENGTH = 32` y rechaza cadenas declaradas mayores con `RangeError`; no las trunca.
+- Se mantiene la validación de mínimo de dos fuentes, fuente inmediata coincidente, IDs válidos y ausencia de ciclos.
+- Regresión añadida para una cadena de 33 fuentes; especificación: `docs/CHARACTER_KNOWLEDGE_SOURCE_CHAIN_LIMIT.md`.
+- Commits: `488b6506` (implementación), `6ee01035` (prueba), `b0f684a5` (documentación).
+- CI del nuevo HEAD pendiente de observación; no se declara validado hasta ver type-check, build y suite.
+- La cadena es procedencia declarada, no prueba de transmisión ni de verdad. Solo se usan datos sintéticos propios.

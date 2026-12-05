@@ -11,6 +11,7 @@ on:
       - "2/scripts/train-combined-authorized-development-profile.mjs"
       - "2/tests/combined-authorized-development-profile.test.mjs"
       - "2/docs/DATA_197_COMBINED_AUTHORIZED_EXTERNAL_TRAINING.md"
+      - "2/docs/DATA_198_COMBINED_PROFILE_REFERENCE_COMPARISON.md"
       - ".github/workflows/area2-data197-combined-authorized-training.yml"
   push:
     branches:
@@ -22,6 +23,7 @@ on:
       - "2/scripts/train-combined-authorized-development-profile.mjs"
       - "2/tests/combined-authorized-development-profile.test.mjs"
       - "2/docs/DATA_197_COMBINED_AUTHORIZED_EXTERNAL_TRAINING.md"
+      - "2/docs/DATA_198_COMBINED_PROFILE_REFERENCE_COMPARISON.md"
       - ".github/workflows/area2-data197-combined-authorized-training.yml"
   workflow_dispatch:
 

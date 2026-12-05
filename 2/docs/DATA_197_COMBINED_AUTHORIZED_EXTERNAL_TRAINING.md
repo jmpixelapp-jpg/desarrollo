@@ -90,6 +90,10 @@ El workflow DATA-197 vuelve a adquirir ambos conjuntos desde sus fuentes autoriz
 
 La integración queda demostrada solo cuando el workflow concluye correctamente; los tests sintéticos o el código incorporado no cuentan como entrenamiento real.
 
+## DATA-198 — comparación de referencia con nuevos escritos
+
+Se añadió un comando privado que reaudita el perfil combinado y compara un archivo entrante mediante las puntuaciones de referencia DATA-195. No asigna idioma/variante, no calcula probabilidad y no persiste el contenido. Véase [DATA-198](DATA_198_COMBINED_PROFILE_REFERENCE_COMPARISON.md).
+
 ## Próximos pasos
 
 1. **Completado:** pruebas DATA-197 (3/3) y suite Área 2 (1.314/1.314).

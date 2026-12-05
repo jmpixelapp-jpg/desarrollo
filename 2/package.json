@@ -75,7 +75,8 @@
     "acquire:project-gutenberg-danish-development": "npm run build && node scripts/acquire-project-gutenberg-danish-development.mjs",
     "audit:project-gutenberg-danish-development": "npm run build && node scripts/acquire-project-gutenberg-danish-development.mjs --audit-only",
     "train:combined-authorized-development-profile": "npm run build && node scripts/train-combined-authorized-development-profile.mjs",
-    "audit:combined-authorized-development-profile": "npm run build && node scripts/train-combined-authorized-development-profile.mjs --audit-only"
+    "audit:combined-authorized-development-profile": "npm run build && node scripts/train-combined-authorized-development-profile.mjs --audit-only",
+    "compare:combined-authorized-development-text": "npm run build && node scripts/compare-combined-authorized-development-text.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

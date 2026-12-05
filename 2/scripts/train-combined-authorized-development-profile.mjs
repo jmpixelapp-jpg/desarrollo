@@ -337,7 +337,7 @@ export async function combineAuthorizedDevelopmentProfiles({
   ];
   return trainCombinedFromAuditedInputs({ workspace, sourceInputs });
 }
-async function auditCombinedWorkspace({ workspace = DEFAULT_DATA197_WORKSPACE } = {}) {
+export async function auditCombinedAuthorizedDevelopmentProfile({ workspace = DEFAULT_DATA197_WORKSPACE } = {}) {
   const absolute = resolve(workspace);
   const info = await lstat(absolute, { bigint: true });
   if (info.isSymbolicLink() || !info.isDirectory()) {
@@ -477,7 +477,7 @@ function publicSummary(result) {
 export async function main(argv = process.argv.slice(2)) {
   const args = parseArgs(argv);
   const result = args.auditOnly
-    ? await auditCombinedWorkspace({ workspace: args.workspace })
+    ? await auditCombinedAuthorizedDevelopmentProfile({ workspace: args.workspace })
     : await combineAuthorizedDevelopmentProfiles(args);
   process.stdout.write(JSON.stringify(args.auditOnly ? result : publicSummary(result), null, 2) + "\n");
   return 0;

@@ -3905,3 +3905,15 @@ Suma: 26. No se detectaron escrituras inesperadas. Conteos de escritura del obse
 - Cobertura demostrada de entrenamiento externo: cuatro idiomas base elegibles de seis candidatos. No acredita variantes regionales ni originales propios 30/97; COMPRENSIÓN-30 permanece bloqueada hasta que la adquisición de originales propios se demuestre en 30/97.
 
 **Próximo paso:** cotejar causas de mezcla de Tomóchic/I Canti con sus ediciones y fuentes OCR; ampliar el conjunto externo con obras individualmente revisadas para los demás idiomas que aún carecen de fuentes de desarrollo, manteniendo siempre el filtro de calidad y el conteo separado del corpus original.
+
+
+## 2026-12-05 — DATA-198: comparar escritos entrantes con el perfil combinado
+
+- Se incorporó comparación estadística de un escrito entrante contra el perfil privado unido DATA-197.
+- Antes de puntuar, el comando vuelve a auditar el índice, hashes, manifiestos, fuentes originales del workspace privado y perfil combinado.
+- La entrada se lee de forma transitoria con UTF-8 estricto, límite 2 MiB y rechazo de archivos vacíos/simbólicos. No se imprime, persiste ni incorpora al perfil.
+- La salida muestra scores de referencia por idioma entrenado y declara explícitamente: sin detección/asignación automática de idioma, sin inferencia regional/dialectal, sin probabilidad calibrada y sin validación nativa.
+- Se añade comando npm y pruebas para comparar correctamente y rechazar un perfil manipulado antes del puntaje.
+- Estado al preparar: pendiente del workflow que valida el nuevo uso del perfil; no cuenta todavía como una evaluación lingüística independiente ni como validación gold.
+
+**Próximos pasos:** ejecutar la suite; probar localmente con textos de desarrollo separados del corpus de entrenamiento; usar las puntuaciones únicamente como señales de diagnóstico, no como etiqueta lingüística.

@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { compareCombinedAuthorizedDevelopmentFile } from "../scripts/compare-combined-authorized-development-text.mjs";
 import {
   combineAuthorizedDevelopmentProfiles,
   DATA197_CORPUS_ID,
@@ -228,4 +229,61 @@ test("DATA-197 rejects cross-corpus duplicate source IDs and cleans the partial 
     }),
     /sourceId duplicado/u
   );
+});
+
+
+test("DATA-198 compara un archivo entrante contra el perfil combinado después de reauditarlo", async t => {
+  const fixtures = await fixtureWorkspaces();
+  await cleanup(t, fixtures);
+  await combineAuthorizedDevelopmentProfiles({
+    data185Workspace: fixtures.data185,
+    data196Workspace: fixtures.data196,
+    workspace: fixtures.combined,
+    ...auditFns(fixtures)
+  });
+  const incomingText = ("The village kept a careful record of the river, the seasons and the work. ").repeat(50);
+  const inputPath = join(fixtures.combined, "incoming-private-diagnostic.txt");
+  await writeFile(inputPath, incomingText, "utf8");
+
+  const result = await compareCombinedAuthorizedDevelopmentFile({
+    workspace: fixtures.combined,
+    textFile: inputPath
+  });
+
+  assert.equal(result.status, "combined-reference-profile-comparison-only");
+  assert.equal(result.profileAuditStatus, "combined-profile-audit-passed");
+  assert.equal(result.candidateSourceCount, 2);
+  assert.equal(result.trainedSourceCount, 2);
+  assert.equal(result.trainedLanguageCount, 2);
+  assert.deepEqual(result.trainedLanguages, ["da", "en"]);
+  assert.equal(result.comparison.languageDetection, false);
+  assert.equal(result.comparison.languageAssignment, false);
+  assert.equal(result.comparison.regionalVariantInference, false);
+  assert.equal(result.comparison.calibratedProbability, false);
+  assert.equal(result.comparison.comparedLanguageCount, 2);
+  assert.ok(result.comparison.comparisons.every(item => Number.isFinite(item.score)));
+  assert.equal(JSON.stringify(result).includes(incomingText.slice(0, 80)), false);
+});
+
+test("DATA-198 rechaza un perfil combinado alterado antes de puntuar un documento", async t => {
+  const fixtures = await fixtureWorkspaces();
+  await cleanup(t, fixtures);
+  const trained = await combineAuthorizedDevelopmentProfiles({
+    data185Workspace: fixtures.data185,
+    data196Workspace: fixtures.data196,
+    workspace: fixtures.combined,
+    ...auditFns(fixtures)
+  });
+  const profilePath = join(fixtures.combined, DATA197_PROFILE_PATH);
+  await writeFile(profilePath, '{"changed":true}\n', "utf8");
+  const inputPath = join(fixtures.combined, "incoming-private-diagnostic.txt");
+  await writeFile(inputPath, "A small text for a comparison.", "utf8");
+  await assert.rejects(
+    compareCombinedAuthorizedDevelopmentFile({
+      workspace: fixtures.combined,
+      textFile: inputPath
+    }),
+    /SHA-256|hash|perfil/iu
+  );
+  assert.match(trained.profileSha256, /^[a-f0-9]{64}$/u);
 });

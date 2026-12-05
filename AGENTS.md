@@ -31,3 +31,8 @@ Los 29 registros de `3/corpus/human/` siguen en cuarentena hasta que se auditen 
 ## Fuente externa ya incorporada
 
 LitBank está fijado en `3/data/external-litbank/`, con licencia declarada CC BY 4.0, atribución y manifiesto. Su muestra Alice es inglesa y solo constituye un primer baseline de importación/evaluación; no es cobertura multilingüe. GLUCOSE CC BY-NC permanece pendiente de verificar compatibilidad no comercial.
+
+
+## Fuente externa narrativa adicional
+
+StorySparkQA está incorporado como muestra MIT en `2/data/external-storysparkqa/`: 19 QA de *The Tale of Peter Rabbit*, cuya obra original está revisada como dominio público en Brasil/EE. UU. La licencia MIT cubre el dataset; la obra subyacente tiene su propia revisión de derechos. Área 3 dispone de adaptador y scorer, pero no se han evaluado predicciones. No importar otras obras de StorySparkQA sin auditoría individual.

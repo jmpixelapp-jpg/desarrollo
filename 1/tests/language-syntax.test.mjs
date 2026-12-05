@@ -25,7 +25,7 @@ const DEPENDENCIES = [
 
 function makeRow(tag, options = {}) {
   return {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: options.entryId ?? "syntax:" + tag + ":basic-clause",
     variantTag: tag,
     sentence: options.sentence ?? SENTENCE,

@@ -1,24 +1,83 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {parseOptions,stripMarkdownFrontmatter,stripProjectGutenberg,sampleTextEvenly,splitTrainingHoldout,authorIdentityMatches} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
-import {assertLicensedTrainingSource,EXTERNAL_CORPUS_POLICY_ID} from "../scripts/external-corpus-policy.mjs";
-test("extractors strip only metadata and transport markers",()=>{assert.equal(stripMarkdownFrontmatter("---\ntitle: x\n---\n# Chapter\nText."),"Chapter\nText.");assert.equal(stripProjectGutenberg("*** START OF THE PROJECT GUTENBERG EBOOK X ***\nStory.\n*** END OF THE PROJECT GUTENBERG EBOOK X ***"),"Story.");assert.throws(()=>stripProjectGutenberg("no markers"),{code:"SOURCE_FORMAT_INVALID"});});
-test("sample and holdout are bounded by Unicode code points",()=>{const s=sampleTextEvenly("abcdefghij".repeat(4000),4000);assert.ok(Array.from(s).length<=4000);assert.equal(Array.from(s).length,3999);const x=splitTrainingHoldout(s);assert.equal(x.totalCodePoints,3999);assert.equal(x.trainingCodePoints,3199);assert.equal(x.holdoutCodePoints,800);});
-test("CLI requires private output and valid point count",()=>{assert.throws(()=>parseOptions([]),{code:"INVALID_ARGUMENT"});assert.equal(parseOptions(["--output-dir=/tmp/out","--max-code-points=4000"]).maxCodePoints,4000);assert.throws(()=>parseOptions(["--output-dir=/tmp/out","--max-code-points=2000"]),{code:"INVALID_ARGUMENT"});});
-test("registry has exactly the 30 required languages and allowed source families",async()=>{const r=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));const expected=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];assert.equal(EXTERNAL_CORPUS_POLICY_ID,"OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05");assert.equal(r.policyId,EXTERNAL_CORPUS_POLICY_ID);assert.deepEqual(r.sources.map(x=>x.languageBase),expected);assert.equal(new Set(r.sources.map(x=>x.sourceId)).size,30);const t=r.sources.reduce((m,x)=>(m[x.sourceType]=(m[x.sourceType]??0)+1,m),{});assert.deepEqual(t,{"cc0-repository-file":27,"project-gutenberg":2,"commons-public-domain-scan":1});for(const s of r.sources)assert.equal(assertLicensedTrainingSource(s),true,s.languageBase);});
-test("unlisted, CC-BY and unpinned sources are rejected",()=>{assert.throws(()=>assertLicensedTrainingSource({sourceId:"tatoeba",languageBase:"en",sourceType:"tatoeba"}),{code:"SOURCE_NOT_ALLOWLISTED"});const b={sourceId:"x",languageBase:"en",sourceType:"cc0-repository-file",collectionLicense:"CC0-1.0",workLicense:"Public domain in the United States",publicDomainVerified:true,sourceRepo:"tideswellgroup/multilingual-classics-markdown",sourceCommit:"9b46e42725b2a7409d057eed93498682a3801099",path:"books/en/x.md",licenseProofUrl:"https://example.invalid/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md"};assert.throws(()=>assertLicensedTrainingSource({...b,collectionLicense:"CC-BY-SA"}),{code:"SOURCE_LICENSE_DENIED"});assert.throws(()=>assertLicensedTrainingSource({...b,sourceCommit:"main"}),{code:"SOURCE_NOT_ALLOWLISTED"});});
+import {parseOptions,stripMarkdownFrontmatter,stripProjectGutenberg,sampleTextEvenly,authorIdentityMatches,validateApprovedLiteratureRuntime30} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
+import {assertApprovedTestValidationSource,assertExternalTrainingDisabled,EXTERNAL_CORPUS_POLICY_ID} from "../scripts/external-corpus-policy.mjs";
 
-test("Project Gutenberg author evidence accepts catalog name order and initials but rejects mismatches",()=>{
+test("extractors strip only metadata and transport markers",()=>{
+ assert.equal(stripMarkdownFrontmatter("---\ntitle: x\n---\n# Chapter\nText."),"Chapter\nText.");
+ assert.equal(stripProjectGutenberg("*** START OF THE PROJECT GUTENBERG EBOOK X ***\nStory.\n*** END OF THE PROJECT GUTENBERG EBOOK X ***"),"Story.");
+ assert.throws(()=>stripProjectGutenberg("no markers"),{code:"SOURCE_FORMAT_INVALID"});
+});
+test("sampling is bounded by Unicode code points and preserves real text only in memory",()=>{
+ const value="あ🙂".repeat(5000),sample=sampleTextEvenly(value,4000);
+ assert.ok(Array.from(sample).length<=4000);
+ assert.equal(sample.includes("あ"),true);
+ assert.equal(sample.includes("🙂"),true);
+});
+test("CLI accepts only a bounded sample size and refuses model/output paths",()=>{
+ assert.deepEqual(parseOptions([]),{maxCodePoints:120000});
+ assert.equal(parseOptions(["--max-code-points=4000"]).maxCodePoints,4000);
+ assert.throws(()=>parseOptions(["--output-dir=/tmp/out"]),{code:"INVALID_ARGUMENT"});
+ assert.throws(()=>parseOptions(["--max-code-points=2000"]),{code:"INVALID_ARGUMENT"});
+ assert.throws(()=>parseOptions(["--train=true"]),{code:"INVALID_ARGUMENT"});
+});
+test("registry has the exact 30 base languages and only allowlisted source families",async()=>{
+ const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
+ const expected=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
+ assert.equal(EXTERNAL_CORPUS_POLICY_ID,"OWNER-CC0-PD-TEST-VALIDATION-2026-12-05");
+ assert.equal(registry.registryId,"RUNTIME-30-LITERATURE-TEST-VALIDATION-2026-12-05");
+ assert.equal(registry.policyId,EXTERNAL_CORPUS_POLICY_ID);
+ assert.equal(registry.purpose,"transient functional testing and runtime validation only using allowlisted human-authored CC0/public-domain literature");
+ assert.match(registry.outputPolicy,/no model.*profile.*n-gram.*dataset/i);
+ assert.deepEqual(registry.sources.map(source=>source.languageBase),expected);
+ assert.equal(new Set(registry.sources.map(source=>source.sourceId)).size,30);
+ const types=registry.sources.reduce((counts,source)=>(counts[source.sourceType]=(counts[source.sourceType]??0)+1,counts),{});
+ assert.deepEqual(types,{"cc0-repository-file":27,"project-gutenberg":2,"commons-public-domain-scan":1});
+ for(const source of registry.sources)assert.equal(assertApprovedTestValidationSource(source),true,source.languageBase);
+});
+test("unlisted, CC-BY, unpinned and external-training operations are rejected",()=>{
+ assert.throws(()=>assertApprovedTestValidationSource({sourceId:"tatoeba",languageBase:"en",sourceType:"tatoeba"}),{code:"SOURCE_NOT_ALLOWLISTED"});
+ const base={sourceId:"x",languageBase:"en",sourceType:"cc0-repository-file",collectionLicense:"CC0-1.0",workLicense:"Public domain in the United States",publicDomainVerified:true,sourceRepo:"tideswellgroup/multilingual-classics-markdown",sourceCommit:"9b46e42725b2a7409d057eed93498682a3801099",path:"books/en/x.md",licenseProofUrl:"https://example.invalid/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md"};
+ assert.throws(()=>assertApprovedTestValidationSource({...base,collectionLicense:"CC-BY-SA"}),{code:"SOURCE_LICENSE_DENIED"});
+ assert.throws(()=>assertApprovedTestValidationSource({...base,sourceCommit:"main"}),{code:"SOURCE_NOT_ALLOWLISTED"});
+ assert.throws(()=>assertExternalTrainingDisabled("train character n-gram profiles"),{code:"EXTERNAL_TRAINING_DISABLED"});
+});
+test("Project Gutenberg author evidence accepts bibliography order but rejects false initial matches",()=>{
  assert.equal(authorIdentityMatches("Caragiale, I. L. (Ion Luca), 1852-1912","Ion Luca Caragiale"),true);
  assert.equal(authorIdentityMatches("Hjortø, Knud, 1869-1931","Knud Hjortø"),true);
  assert.equal(authorIdentityMatches("Montgomery, Lucy Maud, 1874-1942","L. M. Montgomery"),true);
  assert.equal(authorIdentityMatches("Knud Hansen, 1869-1931","Knud Hjortø"),false);
- assert.equal(authorIdentityMatches("Caragiale, I. L. (Ion Luca)","Ion Luca Caragiale"),true);
+ assert.equal(authorIdentityMatches("Adam","A. A."),false);
  assert.equal(authorIdentityMatches("","Ion Luca Caragiale"),false);
 });
-
-test("Project Gutenberg author initials must map to distinct observed name tokens",()=>{
- assert.equal(authorIdentityMatches("Adam","A. A."),false);
- assert.equal(authorIdentityMatches("Montgomery, Lucy Maud, 1874-1942","L. M. Montgomery"),true);
+test("real-text validation exercises every allowlisted language without training or persistence",async()=>{
+ const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
+ const sourceTextByLanguage=new Map();
+ const report=await validateApprovedLiteratureRuntime30({maxCodePoints:16000},{
+  registry,cc0Proof:{manifest:{books:[]}},
+  acquireImpl:async source=>{
+   const text=("Runtime check for "+source.languageBase+" — 真实文本🙂. ").repeat(1500);
+   sourceTextByLanguage.set(source.languageBase,text);
+   return {text,rawSha256:"a".repeat(64),textSha256:"b".repeat(64),rawBytes:1234,license:source.collectionLicense??source.workLicense,sourceUrl:"https://example.invalid/test",proofUrl:"https://example.invalid/rights",ocr:null};
+  },
+  runtimeImpl:(languageBase,chunk)=>({status:"partial",reconstructionExact:true,codePointsSubmitted:Array.from(chunk).length})
+ });
+ assert.equal(report.languagesWithTemporaryText,30);
+ assert.equal(report.languagesRuntimeValidated,30);
+ assert.equal(report.trainingPerformed,false);
+ assert.equal(report.externalModelCreated,false);
+ assert.equal(report.derivedProfileCreated,false);
+ assert.equal(report.productIncorporation,false);
+ assert.equal(report.independentGoldValidation,false);
+ assert.equal(report.independentHumanReview,false);
+ assert.equal(report.rawTextPersisted,false);
+ assert.equal(report.rawTextPrinted,false);
+ assert.equal(report.rawTextUploaded,false);
+ assert.equal(report.sources.length,30);
+ assert.equal(report.runtime.length,30);
+ assert.ok(report.totalRuntimeSegmentsTested>=30);
+ assert.equal(Object.hasOwn(report,"model"),false);
+ assert.equal(Object.hasOwn(report,"profile"),false);
+ assert.equal(JSON.stringify(report).includes("Runtime check for"),false);
 });

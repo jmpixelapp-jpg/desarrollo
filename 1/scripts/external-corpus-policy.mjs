@@ -1,9 +1,9 @@
 /**
- * Narrow owner authorization for RUNTIME-30 literature only.
- * Generic and legacy corpus adapters remain blocked. The dedicated pipeline
- * must validate every acquired source with assertLicensedTrainingSource().
+ * Narrow owner authorization for transient RUNTIME-30 functional tests only.
+ * No external-text model/profile training or product/library incorporation.
+ * Generic and legacy corpus adapters remain blocked.
  */
-export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05";
+export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-CC0-PD-TEST-VALIDATION-2026-12-05";
 export const LEGACY_REFERENCE_ONLY_POLICY_ID = "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03";
 
 const DENIED_LICENSES = new Set([
@@ -31,18 +31,27 @@ function rejectSource(sourceId, code, message) {
   throw error;
 }
 
-/** Block broad adapters; they are not covered by the narrow literature grant. */
+/** Reject any attempt to use external texts for model/profile training. */
+export function assertExternalTrainingDisabled(operation = "external text model training") {
+  const error = new Error(
+    "BLOCKED: " + operation + " is not permitted. The owner allows the closed CC0/public-domain list only for transient functional tests and runtime validation."
+  );
+  error.code = "EXTERNAL_TRAINING_DISABLED";
+  throw error;
+}
+
+/** Block broad adapters; they are not covered by the narrow testing grant. */
 export function assertExternalCorpusOperationDisabled(operation = "legacy external corpus operation") {
   const error = new Error(
-    "BLOCKED: " + operation + " is outside the narrow RUNTIME-30 literature grant " +
-    EXTERNAL_CORPUS_POLICY_ID + ". Generic Tatoeba/Common Voice/UD and historical adapters remain disabled."
+    "BLOCKED: " + operation + " is outside the narrow RUNTIME-30 test/validation grant " +
+    EXTERNAL_CORPUS_POLICY_ID + ". No external model/profile training is allowed; generic Tatoeba/Common Voice/UD and historical adapters remain disabled."
   );
   error.code = "EXTERNAL_CORPUS_OPERATION_DISABLED";
   throw error;
 }
 
 /** Verify exact identity, source family, licence and per-work provenance. */
-export function assertLicensedTrainingSource(source) {
+export function assertApprovedTestValidationSource(source) {
   const id = source && typeof source === "object" && typeof source.sourceId === "string"
     ? source.sourceId : "unspecified";
   if (!source || typeof source !== "object" ||

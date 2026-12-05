@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
-  "registryId": "RUNTIME-30-LICENSED-LITERATURE-2026-12-05",
-  "policyId": "OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05",
-  "purpose": "private statistical-profile training and runtime functional testing from allowlisted human-authored public-domain literature",
+  "registryId": "RUNTIME-30-LITERATURE-TEST-VALIDATION-2026-12-05",
+  "policyId": "OWNER-CC0-PD-TEST-VALIDATION-2026-12-05",
+  "purpose": "transient functional testing and runtime validation only using allowlisted human-authored CC0/public-domain literature",
   "requiredLanguageCount": 30,
   "deniedLicenses": [
     "CC-BY-2.0",
@@ -16,8 +16,8 @@
     "unknown",
     "unverified"
   ],
-  "rawTextPolicy": "in-memory only; Indonesian scan/OCR in private temporary storage deleted after processing",
-  "outputPolicy": "derived hashed character n-gram model, metrics, SHA-256 and source metadata only",
+  "rawTextPolicy": "in-memory only; Indonesian scan/PDF/OCR in private temporary storage deleted after each source test",
+  "outputPolicy": "no model, profile, n-gram, dataset or source text output; only hashes, source metadata and technical validation metrics",
   "sources": [
     {
       "languageBase": "en",

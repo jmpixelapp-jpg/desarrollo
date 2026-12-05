@@ -440,11 +440,14 @@ test("recovers supported dialogue from an earlier event in the same document bef
    resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event"],matchStatus:"unique-containing-event"},
   {utteranceId:"other-timeline-turn",utteranceEvidence:evidence("chapter-1","El guardia avisó a Ana.",0),
    speakerId:"guard",recipientId:"ana",timelineId:"alternate",eventKind:"warning",sourceStatus:"supported",
-   resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event"],matchStatus:"unique-containing-event"}
-,
+   resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event"],matchStatus:"unique-containing-event"},
   {utteranceId:"ambiguous-prior-turn",utteranceEvidence:evidence("chapter-1","El guardia quizá avisó a Ana.",12),
    speakerId:"guard",recipientId:"ana",timelineId:"main",eventKind:"warning",sourceStatus:"ambiguous",
    resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event","decision-event"],matchStatus:"ambiguous-containing-events"}
+,
+  {utteranceId:"unrelated-character-turn",utteranceEvidence:evidence("chapter-1","Luis habló con Marta.",22),
+   speakerId:"luis",recipientId:"marta",timelineId:"main",eventKind:"statement",sourceStatus:"supported",
+   resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event"],matchStatus:"unique-containing-event"}
  ]};
  const report=synthesizeNarrativeEventInterpretation({work:sameDocumentWork,characterArcs,dialogueBridge});
  const decision=report.dossiers.find(x=>x.eventId==="decision-event").characterArcEntries[0];

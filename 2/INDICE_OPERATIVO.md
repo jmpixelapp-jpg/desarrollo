@@ -418,3 +418,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - DATA-190: intake JSONL con pruebas explícitas para BOM, bytes inválidos y Unicode mal formado, preservando bytes y firmas originales.
 - Contratos: [DATA-119](docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md), [ingesta JSONL](docs/SOURCE_CORPUS_JSONL_INGESTION_0.1.0.md), [DATA-189 / batch 0.6.0](docs/SOURCE_ACQUISITION_BATCH_0.6.0.md), [runbook DATA-178](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md).
 - Implementación trasladada a `data30/parallel-intake-quality-icu-refresh` con base en main actualizado; CI del nuevo head pendiente.
+
+## DATA-191 — diagnóstico de cobertura CJK/Thai (2026-12-05)
+
+- CI ejecuta auditoría agregada sobre escritos originales del proyecto para localizar tramos zh/ja/th no cubiertos, medir su alineación con ICU y agrupar recurrencias por idioma/tag.
+- No lee textos externos, no altera el léxico primario ni añade candidatos automáticamente; salida sin texto ni IDs.
+- Ficha: [DATA-191](docs/DATA_191_CJK_RESIDUAL_COVERAGE_AUDIT_2026-12-05.md).

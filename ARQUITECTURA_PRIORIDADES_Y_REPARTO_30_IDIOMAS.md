@@ -34,6 +34,8 @@ Desarrolla desde ahora la comprensión lingüística y narrativa sobre contratos
 - Si una entrada o contrato aún no está disponible, se registra el bloqueo exacto, se usa un contrato/fixture claramente identificado para desarrollar el consumidor y se continúa con tareas independientes. No se simula evidencia real.
 
 
+#### Alcance de DATA-30
+
 - textos originales creados para el proyecto o textos aportados/autorizados por el propietario;
 - narración, diálogo, descripción, exposición, poesía, instrucciones y otros tipos;
 - metadatos de idioma, variante/script, autoría, procedencia, permisos, privacidad, hash, versión, fecha, revisión y estado;
@@ -41,22 +43,16 @@ Desarrolla desde ahora la comprensión lingüística y narrativa sobre contratos
 
 Solo utilizar, copiar o procesar corpus, libros, artículos, diálogos y datasets externos cuando la licencia/derechos cubran la operación y se registre su procedencia conforme a `PROJECT_PERMISSIONS.md` y `AGENTS.md`. No atribuir autoría humana a textos generados por IA. Los textos sintéticos propios son datos originales de QA/desarrollo, no corpus humano ni gold.
 
-**Puerta de salida:** documentos de escritos almacenados e ingeridos en los 30 idiomas, con procedencia y clasificación honestas.
+#### Alcance de COMPRENSIÓN-30
 
-### Fase 3 — COMPRENSIÓN-30: comprender los escritos
-
-Después de RUNTIME-30 y DATA-30, Área 3 comprende los datos:
 - léxico, morfología, sintaxis, semántica y pragmática según evidencia;
 - contexto, narración, descripción, exposición y diálogo;
-- personajes, animales, criaturas, objetos, lugares, culturas, acciones, eventos, estados y relaciones;
-- voces, perspectivas, conocimiento, secretos, mentiras, recuerdos y revelaciones;
-- tramas, subtramas, conflictos, causalidad, cronologías, líneas temporales y continuidad;
-- reglas del mundo, geografía, evolución y consecuencias;
+- interpretación de escritos completos, personajes, referentes, acontecimientos, causalidad, diálogos, relaciones y perspectivas;
+- voces, conocimiento, secretos, mentiras, recuerdos y revelaciones;
+- tramas, subtramas, conflictos, cronologías, líneas temporales, continuidad y consecuencias;
 - resultados explicables con evidencia, offsets UTF-16, confianza, incertidumbre, omisiones y abstenciones.
 
-Las métricas superficiales y los recuentos no equivalen a comprensión.
-
-**Puerta de salida:** comprensión integrada y evaluada por idioma y fenómeno para los 30 idiomas.
+Las métricas superficiales y los recuentos no equivalen a comprensión. Las puertas de salida de DATA-30 y COMPRENSIÓN-30 se mantienen como criterios de aceptación independientes; no son requisitos para iniciar ni continuar desarrollo en paralelo.
 
 ## 2. Reparto definitivo por carpeta
 

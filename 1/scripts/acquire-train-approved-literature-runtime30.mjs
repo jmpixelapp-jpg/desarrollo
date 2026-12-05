@@ -271,7 +271,7 @@ export function executeRuntimeOnRealText(languageBase,value,chunkIndex=0){
 }
 async function loadRegistry(deps){
  const registry=deps.registry??JSON.parse(await readFile(REGISTRY,"utf8"));
- if(registry?.schemaVersion!=="1.0.0"||registry.registryId!=="RUNTIME-30-LITERATURE-TEST-VALIDATION-2026-12-05"||registry.policyId!==EXTERNAL_CORPUS_POLICY_ID||registry.purpose!=="transient functional testing and runtime validation only using allowlisted human-authored CC0/public-domain literature"||registry.requiredLanguageCount!==30||registry.sources?.length!==30)fail("Owner test/validation source registry invalid.","SOURCE_REGISTRY_INVALID");
+ if(registry?.schemaVersion!=="1.0.0"||registry.registryId!=="RUNTIME-30-LITERATURE-TRAINING-2026-12-05"||registry.policyId!==EXTERNAL_CORPUS_POLICY_ID||registry.purpose!=="bounded statistical training of a private hashed Unicode character n-gram profile for RUNTIME-30 using only the exact 30 allowlisted CC0/public-domain literature sources"||registry.requiredLanguageCount!==30||registry.sources?.length!==30||registry.trainingAllowed!==true||registry.modelCreationAllowed!==true||registry.derivedProfileCreationAllowed!==true||registry.rawTextPersistenceAllowed!==false||registry.rawTextUploadedAllowed!==false||registry.rawTextCommittedAllowed!==false)fail("Owner training source registry invalid.","SOURCE_REGISTRY_INVALID");
  const languages=registry.sources.map(source=>source.languageBase);
  if(new Set(languages).size!==30||LANGS.some((language,index)=>languages[index]!==language))fail("Registry must contain the exact ordered 30 base languages.","SOURCE_LANGUAGE_COVERAGE_INVALID");
  const catalog=new Set(LANGUAGE_CATALOG.map(item=>item.tag));
@@ -290,6 +290,7 @@ export async function validateApprovedLiteratureRuntime30(options={},deps={}){
    sample=sampleTextEvenly(rawText,options.maxCodePoints??DEFAULT_MAX);
    const samplePoints=Array.from(sample).length;
    if(samplePoints<MIN)fail("Source sample too short for "+source.languageBase,"SOURCE_TEXT_TOO_SHORT");
+   if(typeof deps.onAcquiredSample==="function")await deps.onAcquiredSample(source,sample,{rawSha256:acquired.rawSha256,textSha256:acquired.textSha256,rawBytes:acquired.rawBytes,license:acquired.license,sourceUrl:acquired.sourceUrl,proofUrl:acquired.proofUrl,ocr:acquired.ocr??null,sampledCodePoints:samplePoints});
    const chunks=splitRuntimeChunks(sample),checks=[];
    for(let index=0;index<chunks.length;index++){
     const check=(deps.runtimeImpl??executeRuntimeOnRealText)(source.languageBase,chunks[index],index);

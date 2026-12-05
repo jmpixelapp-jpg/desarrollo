@@ -3427,3 +3427,11 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 
 
 Ajuste posterior de validación: el agregador ahora comprueba estructura de eventos/impactos y estado `supported|ambiguous`, y añade efectivamente los IDs a `character-consequence-review`. Se agregó prueba de rechazo de `impactId` duplicado. Commits: `784f3c1ebe83abe33393f707f6f23a62f3e63cac` y `7f240e44de0722cc9ea3a947daf9d0ba50506375`. CI/build/typecheck continúan sin confirmación.
+
+## 2026-12-05 — evolución de identidad y continuidad
+
+- [x] Conectar evolución interdocumental de identidad con continuidad global.
+- [x] Exigir correspondencia exacta de grupo/timeline/evento/faceta/IDs/documento/revisión.
+- [x] Añadir métricas y pruebas para correspondencia válida y faceta discordante.
+- [ ] Ejecutar typecheck, build y suite completa; corregir errores observados.
+- [ ] Ampliar validación de procedencia de facetas en la frontera de ingestión.

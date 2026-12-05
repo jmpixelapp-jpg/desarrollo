@@ -164,3 +164,23 @@ test("respeta el límite de bloques sin devolver resultado parcial silencioso", 
   assert.equal(r.status, "rejected");
   assert.ok(r.issues.some(x => x.code === "block-budget-exceeded"));
 });
+
+test("reconoce U+2028 y U+2029 como finales de línea y conserva los offsets", () => {
+  const text = "Primera línea\u2028segunda línea\u2029tercera línea";
+  const r = run(text, "txt");
+  assert.equal(r.status, "complete");
+  assert.equal(r.blocks.length, 1);
+  assert.equal(r.blocks[0].lineStart, 1);
+  assert.equal(r.blocks[0].lineEnd, 3);
+  assert.equal(r.blocks[0].excerpt, text);
+  assert.equal(reconstruct(r), text);
+});
+
+test("U+2028 repetido delimita párrafos sin perder separadores", () => {
+  const text = "Ana llegó.\u2028\u2028Ella se sentó.";
+  const r = run(text, "txt");
+  assert.equal(r.blocks.length, 2);
+  assert.equal(r.separators.length, 1);
+  assert.equal(r.separators[0].excerpt, "\u2028");
+  assert.equal(reconstruct(r), text);
+});

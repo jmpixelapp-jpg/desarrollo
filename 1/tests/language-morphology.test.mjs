@@ -5,6 +5,7 @@ import {
   LANGUAGE_CATALOG,
   analyzeLanguageMorphology,
   loadApprovedLanguageMorphologyFromPackage,
+  loadApprovedLanguageMorphologyParadigmsFromPackage,
   processLanguageDocument
 } from "../dist/index.js";
 
@@ -92,7 +93,66 @@ async function loadRows(tag, rows, options = {}) {
   });
 }
 
-function runDocument(tag, text, entries) {
+function makeParadigmPackage(tag, rows, options = {}) {
+  const variantTag = options.variantTag ?? tag;
+  const resourceId = options.resourceId ?? "paradigms-" + tag;
+  const jsonl = rows.map(row => JSON.stringify(row)).join("\n") + "\n";
+  const bytes = new TextEncoder().encode(jsonl);
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const language = LANGUAGE_CATALOG.find(item => item.tag === tag);
+  assert.ok(language);
+  const review = options.review ?? {
+    status: "approved",
+    reviewerReferences: ["reviewer-a", "reviewer-b"],
+    evidenceReference: "independent-paradigm-review:" + resourceId,
+    reviewedAt: "2026-12-04T12:00:00.000Z"
+  };
+  return {
+    resourceId,
+    bytes,
+    manifest: {
+      schemaVersion: "1.0.0",
+      packageId: "paradigm-package-" + tag + "-" + variantTag,
+      packageVersion: "0.1.0",
+      baseLanguage: tag,
+      displayName: "Project morphology paradigms " + tag,
+      targetVariantTags: [...new Set([tag, variantTag])],
+      createdAt: "2026-12-04T12:00:00.000Z",
+      ownerReference: "project",
+      resources: [{
+        resourceId,
+        family: "morphology-paradigms",
+        relativePath: "morphology-paradigms/" + variantTag + ".jsonl",
+        format: "jsonl",
+        byteLength: bytes.byteLength,
+        sha256,
+        languageTag: tag,
+        variantTags: [...new Set([tag, variantTag])],
+        observedScripts: language.scripts,
+        direction: language.defaultDirection,
+        origin: options.origin ?? "project-authored",
+        rightsHolderReference: "project",
+        rightsGrantReference: "project-paradigm-rights:" + resourceId,
+        creatorReference: "project-paradigm-author",
+        sourceReference: "project-authored-paradigm:" + resourceId,
+        createdAt: "2026-12-04T12:00:00.000Z",
+        privacyStatus: "non-personal",
+        review
+      }]
+    }
+  };
+}
+
+async function loadParadigms(tag, rows, options = {}) {
+  const pkg = makeParadigmPackage(tag, rows, options);
+  return loadApprovedLanguageMorphologyParadigmsFromPackage({
+    languageTag: options.variantTag ?? tag,
+    manifest: pkg.manifest,
+    assets: [{ resourceId: pkg.resourceId, bytes: options.actualBytes ?? pkg.bytes }]
+  });
+}
+
+function runDocument(tag, text, entries, paradigmRules) {
   return processLanguageDocument({
     projectId: "runtime-morphology-tests",
     documentId: "morphology-" + tag,
@@ -100,7 +160,8 @@ function runDocument(tag, text, entries) {
     fileName: "sample.txt",
     bytes: new TextEncoder().encode(text),
     languageTag: tag,
-    approvedMorphologyEntries: entries
+    approvedMorphologyEntries: entries,
+    ...(paradigmRules === undefined ? {} : { approvedMorphologyParadigmRules: paradigmRules })
   });
 }
 

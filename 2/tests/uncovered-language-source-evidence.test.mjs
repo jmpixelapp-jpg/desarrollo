@@ -11,7 +11,7 @@ test("DATA-192 records source leads for the three uncovered base languages witho
   assert.equal(ledger.ledgerId, "AREA2-DATA192-UNCOVERED-LANGUAGE-SOURCE-EVIDENCE");
   assert.deepEqual(ledger.upstreamGap.missingBaseLanguages, ["id", "ro", "da"]);
   assert.equal(ledger.ledgerSummary.targetLanguagesReviewed, 3);
-  assert.equal(ledger.ledgerSummary.datasetAndWorkRecords, 4);
+  assert.equal(ledger.ledgerSummary.datasetAndWorkRecords, 5);
   assert.equal(ledger.ledgerSummary.languagesWithCandidateLeads, 3);
   assert.equal(ledger.ledgerSummary.approvedSources, 0);
   assert.equal(ledger.ledgerSummary.acquiredTexts, 0);
@@ -35,7 +35,7 @@ test("DATA-192 records source leads for the three uncovered base languages witho
 });
 
 test("DATA-192 every source remains unapproved until per-work rights and edition review", () => {
-  assert.equal(ledger.sources.length, 4);
+  assert.equal(ledger.sources.length, 5);
   assert.deepEqual([...new Set(ledger.sources.map(source => source.language.baseLanguage))].sort(), ["da", "id", "ro"]);
   for (const source of ledger.sources) {
     assert.equal(source.developmentUseApproved, false, source.sourceId);
@@ -115,4 +115,31 @@ test("DATA-192 ledger contains evidence metadata only and no work bodies or text
   assert.equal(ledger.safety.automaticRightsApproval, false);
   assert.equal(ledger.safety.externalWorksMayEnterAuthorOwnedIntake, false);
   assert.equal(ledger.safety.externalWorksMayBeMarkedGold, false);
+});
+
+
+test("DATA-192 Danish 1886 first-edition facsimile has explicit institutional public-domain terms", () => {
+  const source = ledger.sources.find(item =>
+    item.sourceId === "DATA192-DA-STILLE-EKSISTENSER-1886"
+  );
+  assert.ok(source);
+  assert.equal(source.sourceEdition.title, "Stille Eksistenser : fire Livsbilleder");
+  assert.equal(source.sourceEdition.firstPublicationYear, 1886);
+  assert.equal(source.sourceEdition.publisher, "Andr. Schous Forlag");
+  assert.equal(source.sourceEdition.physicalExtentPages, 403);
+  assert.deepEqual(source.containedWorks.map(item => item.title), [
+    "Min gamle Kammerat", "Enkens Søn", "Hendes Højhed", "Ved Vejen"
+  ]);
+  assert.deepEqual(source.containedWorks[3].firstEditionPageRange, { from: 167, to: 403 });
+  assert.match(source.rightsEvidence.workRightsStatement, /free of copyright/u);
+  assert.equal(source.acquisitionEvidence.firstEditionScanIdentified, true);
+  assert.equal(source.acquisitionEvidence.sourcePdfRetrievedDuringResearch, false);
+  assert.equal(source.acquisitionEvidence.sourceTextStored, false);
+  assert.equal(source.acquisitionEvidence.sourceIngested, false);
+  assert.equal(source.developmentUseApproved, false);
+  assert.equal(source.acquisitionAllowed, false);
+  assert.equal(source.trainingAllowed, false);
+  assert.equal(source.runtimeAllowed, false);
+  assert.equal(source.productAllowed, false);
+  assert.equal(source.goldAllowed, false);
 });

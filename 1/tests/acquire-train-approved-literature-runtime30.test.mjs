@@ -169,7 +169,7 @@ test("cultural-note inspection is counted as executed even when no note is found
 test("unknown or malformed layer states never inflate executed coverage",()=>{
  const unknown=summarizeRuntimeLayerCoverage([
   {languageBase:"en",layersByChunk:[{
-   morphosyntax:{status:"partial",components:{morphology:"missing-status"}},
+   morphosyntax:{status:"partial",components:{morphology:"missing-status",syntax:"not-executed-no-reviewed-resource",grammaticalRelations:"not-executed-no-reviewed-resource"}},
    contextualMeaning:{status:"not-executed-no-reviewed-resource"},
    grammaticalSemanticRelations:{status:"not-executed-no-reviewed-resource"},
    ambiguityIdiomsPragmaticsCulturalNuance:{status:"not-executed-no-reviewed-resource",culturalNotes:{status:"not-executed-no-reviewed-resource"}}

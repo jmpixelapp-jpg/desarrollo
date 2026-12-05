@@ -2,7 +2,7 @@
 
 **Fecha:** 4 de diciembre de 2026  
 **Área:** 2 — DATA-30  
-**Estado:** implementación en rama; validación CI pendiente.
+**Estado:** validación de Área 2→3 aprobada en CI; integración transversal bloqueada por errores de compilación ajenos en Área 1.
 
 ## Defecto reproducido por inspección de código
 
@@ -32,12 +32,18 @@ Sin embargo, el informe DATA-51 `report-original-source-coverage.mjs` conservaba
 - `2/scripts/report-original-source-coverage.mjs`
 - `2/tests/report-original-source-coverage.test.mjs`
 
-## Validación pendiente
+## Validación CI observada
 
-Ejecutar la prueba focal `node --test 2/tests/report-original-source-coverage.test.mjs`, la suite completa de Área 2 y los workflows aplicables sobre este commit. No declarar el cambio validado hasta observar resultados CI del SHA exacto de esta rama.
+- Workflow Área 2→3 [#47467362562](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47467362562): **SUCCESS** sobre HEAD `1e3ffb9ce71bb8630678debde59d3a08c91e4378`.
+- Build de Área 2: success; build de Área 3: success.
+- Preparación del workspace privado 30/97/194: success; auditoría de disponibilidad/integridad: success; auditoría del corpus asistido por IA: success.
+- Suite completa de Área 2: success, incluida la nueva regresión DATA-185.
+- Suite completa de Área 3 e integración real Área 2→3: success.
+- Adquisición externa, minería DATA-101/110 y exportación de cola: skipped por política vigente; no equivalen a adquisición realizada.
+- Workflow transversal [#47467362564](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47467362564): failure antes de ejecutar Área 2, por errores TypeScript preexistentes en `1/src/language-document-runtime.ts` y `1/src/language-semantic-relations.ts`. Este fallo no corresponde a DATA-185.
 
 ## Próximos pasos
 
-1. Confirmar la prueba focal y la suite completa.
-2. Confirmar en CI que el informe DATA-51 predeterminado observa el mismo workspace que DATA-179/180.
-3. Integrar mediante PR sin tocar el contenido de otros workspaces ni las ramas de adquisición simultáneas.
+1. Resolver por separado los errores de Área 1 y repetir el workflow transversal.
+2. Revisar la PR #350 y completar los checks requeridos antes de integrar.
+3. Mantener sin cambios los workspaces privados v1/v2 y no alterar corpus ni gates.

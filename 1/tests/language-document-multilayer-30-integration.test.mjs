@@ -100,7 +100,7 @@ test("the public document runtime executes all five reviewed analysis layers for
     const tag = language.tag;
     const morphologyRows = [
       {
-        schemaVersion: "1.0.0", entryId: tag + ":x:noun", variantTag: tag,
+        schemaVersion: "1.1.0", entryId: tag + ":x:noun", variantTag: tag,
         surfaceForm: "x", lemma: "x", upos: "NOUN", featureBundle: "Number=Sing"
       },
       {

@@ -953,7 +953,7 @@ test("RUNTIME-30 preserva documentos zh/ja/th/vi como partial sin depender del I
     Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
     for (const sample of samplesWithoutWhitespace) {
       const result = run(sample);
-      assert.equal(result.engineVersion, "0.6.33", sample.tag + ": runtime engine version");
+      assert.equal(result.engineVersion, "0.6.34", sample.tag + ": runtime engine version");
       assert.ok(Array.isArray(result.grammaticalRelationProfiles), sample.tag + ": cross-layer grammar profile is part of the public result");
       assert.equal(result.status, "partial", sample.tag + ": explicit partial, not invented words");
       assert.equal(result.capabilities.wordSegmentation, "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi",
@@ -1050,7 +1050,7 @@ test("RUNTIME-30 no etiqueta sílabas vietnamitas como palabras sin léxico apro
     Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
     const result = run({ tag: "vi", text });
     assert.equal(result.status, "partial");
-    assert.equal(result.engineVersion, "0.6.33");
+    assert.equal(result.engineVersion, "0.6.34");
     assert.ok(Array.isArray(result.grammaticalRelationProfiles));
     assert.equal(result.segmentation.word.status, "partial");
     assert.equal(result.segmentation.word.segmenter, "project-owned");

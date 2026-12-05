@@ -2,7 +2,7 @@
 
 **Fecha:** 5 de diciembre de 2026  
 **Área:** 2 — DATA-30  
-**Estado:** implementado en PR #351; CI del nuevo HEAD pendiente.
+**Estado:** implementado en PR #351; validación completa aprobada en CI sobre HEAD `3ddf1b3878a7c2857b74716bb16ef156f3046480`.
 
 ## Discrepancia corregida
 
@@ -36,3 +36,16 @@ Nuevo test de reporte verifica:
 1. Validar build y suite de Área 2, más workflow Área 2→3, sobre el nuevo HEAD.
 2. Conectar los mismos códigos en la cola de revisión cuando el flujo de exportación vuelva a estar permitido.
 3. Mantener recuperación automática deshabilitada hasta implementar ownership/lease, verificación de estado obsoleto y pruebas de preservación.
+
+## Validación CI final del HEAD `3ddf1b3878a7c2857b74716bb16ef156f3046480`
+
+- Workflow Área 2→3 [#47471330493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47471330493): **SUCCESS**.
+- Build Área 2 y Área 3: success.
+- Preparación del intake de 30 idiomas/97 variantes/194 slots, auditoría de integridad y calidad del corpus: success.
+- Suite Área 2: **1.300/1.300 pruebas, 0 fallidas**.
+- Suite Área 3: **2.718/2.718 pruebas, 0 fallidas**.
+- Integración real DATA-30→COMPRENSIÓN-30: **16/16, 0 fallidas**.
+- Workflow transversal [#47471330799](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47471330799): **SUCCESS**. Build y suite Área 1 **2.196/2.196**, Área 2 **1.300/1.300**, Área 3 **2.718/2.718**; pruebas de integración entre áreas **31/31**.
+- Casos críticos confirmados: concurrencia del importador (prueba 556), duplicado resourceId (739), hash inválido junto a duplicados (747), cola humana con diagnósticos (853), reporte de cobertura (864), con todos los tests en estado `ok`.
+- Adquisición/minería externa y exportación/publicación de la cola permanecieron skipped por la política vigente. Los 194 slots se prepararon y auditaron, pero no equivalen a 194 documentos humanos recibidos.
+

@@ -45,14 +45,33 @@ export interface LanguageSyntaxDependency {
   readonly relation: string;
 }
 
+export interface LanguageSyntaxSpan {
+  readonly text: string;
+  readonly role: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+}
+
+export type LanguageSyntaxAnnotationKind =
+  | "dependency-tree"
+  | "constituent-spans"
+  | "clause-relations"
+  | "hybrid";
+
 export interface LanguageSyntaxEntry {
   readonly schemaVersion: typeof LANGUAGE_SYNTAX_SCHEMA_VERSION;
   readonly entryId: string;
   readonly languageTag: string;
   readonly variantTag: string;
   readonly sentence: string;
+  readonly annotationKind: LanguageSyntaxAnnotationKind;
   readonly tokens: readonly LanguageSyntaxToken[];
   readonly dependencies: readonly LanguageSyntaxDependency[];
+  readonly constituents: readonly LanguageSyntaxSpan[];
+  readonly clauses: readonly LanguageSyntaxSpan[];
+  readonly connector?: LanguageSyntaxSpan;
+  readonly relation?: string;
+  readonly construction?: string;
   readonly resourceId: string;
   readonly resourceSha256: string;
   readonly sourceReference: string;
@@ -63,11 +82,17 @@ export interface LanguageSyntaxEntry {
 
 export interface LanguageSyntaxCandidate {
   readonly entryId: string;
+  readonly annotationKind: LanguageSyntaxAnnotationKind;
   readonly tokens: readonly (LanguageSyntaxToken & {
     readonly startUtf16: number;
     readonly endUtf16: number;
   })[];
   readonly dependencies: readonly LanguageSyntaxDependency[];
+  readonly constituents: readonly (LanguageSyntaxSpan & { readonly startUtf16: number; readonly endUtf16: number })[];
+  readonly clauses: readonly (LanguageSyntaxSpan & { readonly startUtf16: number; readonly endUtf16: number })[];
+  readonly connector?: LanguageSyntaxSpan & { readonly startUtf16: number; readonly endUtf16: number };
+  readonly relation?: string;
+  readonly construction?: string;
   readonly resourceId: string;
   readonly provenance: {
     readonly sourceReference: string;
@@ -289,6 +314,37 @@ function validateDependencyTree(
   return true;
 }
 
+function validateSyntaxSpans(
+  raw: unknown,
+  sentence: string,
+  options: { readonly allowOverlap: boolean; readonly maximum: number }
+): readonly LanguageSyntaxSpan[] | null {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > options.maximum) return null;
+  const spans: LanguageSyntaxSpan[] = [];
+  let previousStart = -1;
+  let previousEnd = -1;
+  for (const value of raw) {
+    if (!isRecord(value) || !onlyKeys(value, ["text", "role", "startUtf16", "endUtf16"]) ||
+        !validLabel(value.text, 4_096) || !validLabel(value.role, 128) ||
+        !Number.isSafeInteger(value.startUtf16) || !Number.isSafeInteger(value.endUtf16) ||
+        (value.startUtf16 as number) < 0 ||
+        (value.endUtf16 as number) <= (value.startUtf16 as number) ||
+        (value.endUtf16 as number) > sentence.length ||
+        sentence.slice(value.startUtf16 as number, value.endUtf16 as number) !== value.text ||
+        (value.startUtf16 as number) < previousStart ||
+        (!options.allowOverlap && (value.startUtf16 as number) < previousEnd)) return null;
+    previousStart = value.startUtf16 as number;
+    previousEnd = Math.max(previousEnd, value.endUtf16 as number);
+    spans.push(Object.freeze({
+      text: value.text,
+      role: value.role,
+      startUtf16: value.startUtf16 as number,
+      endUtf16: value.endUtf16 as number
+    }));
+  }
+  return Object.freeze(spans);
+}
+
 function validateSyntaxRow(
   raw: unknown,
   resource: {
@@ -303,28 +359,35 @@ function validateSyntaxRow(
   variantTag: string
 ): LanguageSyntaxEntry | null {
   if (!isRecord(raw) || !onlyKeys(raw, [
-    "schemaVersion", "entryId", "variantTag", "sentence", "tokens", "dependencies"
+    "schemaVersion", "entryId", "variantTag", "sentence", "tokens", "dependencies",
+    "constituents", "clauses", "connector", "relation", "construction"
   ]) || raw.schemaVersion !== LANGUAGE_SYNTAX_SCHEMA_VERSION ||
       !validLabel(raw.entryId, 128) || raw.variantTag !== variantTag ||
       !validLabel(raw.sentence, MAX_LANGUAGE_SYNTAX_SENTENCE_UNITS) ||
-      !Array.isArray(raw.tokens) || raw.tokens.length === 0 ||
-      raw.tokens.length > MAX_LANGUAGE_SYNTAX_TOKENS_PER_SENTENCE ||
-      !Array.isArray(raw.dependencies)) return null;
+      (raw.tokens !== undefined && !Array.isArray(raw.tokens)) ||
+      (raw.dependencies !== undefined && !Array.isArray(raw.dependencies))) return null;
+
+  const sentence = raw.sentence;
+  const tokenRows = (raw.tokens ?? []) as unknown[];
+  const dependencyRows = (raw.dependencies ?? []) as unknown[];
+  if (tokenRows.length > MAX_LANGUAGE_SYNTAX_TOKENS_PER_SENTENCE ||
+      (tokenRows.length === 0 && dependencyRows.length > 0) ||
+      (tokenRows.length > 0 && dependencyRows.length === 0)) return null;
 
   const tokens: LanguageSyntaxToken[] = [];
   let previousEnd = 0;
-  for (let index = 0; index < raw.tokens.length; index++) {
-    const token = raw.tokens[index];
+  for (let index = 0; index < tokenRows.length; index++) {
+    const token = tokenRows[index];
     if (!isRecord(token) || !onlyKeys(token, [
       "id", "startUtf16", "endUtf16", "text", "lemma", "upos"
     ]) || token.id !== index + 1 ||
         !Number.isSafeInteger(token.startUtf16) || !Number.isSafeInteger(token.endUtf16) ||
         (token.startUtf16 as number) < previousEnd || (token.startUtf16 as number) < 0 ||
         (token.endUtf16 as number) <= (token.startUtf16 as number) ||
-        (token.endUtf16 as number) > raw.sentence.length ||
+        (token.endUtf16 as number) > sentence.length ||
         typeof token.text !== "string" ||
         (token.endUtf16 as number) - (token.startUtf16 as number) !== token.text.length ||
-        raw.sentence.slice(token.startUtf16 as number, token.endUtf16 as number) !== token.text ||
+        sentence.slice(token.startUtf16 as number, token.endUtf16 as number) !== token.text ||
         /\p{White_Space}/u.test(token.text) ||
         !validLabel(token.lemma, 512) ||
         typeof token.upos !== "string" || !UPOS.has(token.upos)) return null;
@@ -340,7 +403,7 @@ function validateSyntaxRow(
   }
 
   const dependencies: LanguageSyntaxDependency[] = [];
-  for (const arc of raw.dependencies) {
+  for (const arc of dependencyRows) {
     if (!isRecord(arc) || !onlyKeys(arc, ["dependentId", "headId", "relation"]) ||
         !Number.isSafeInteger(arc.dependentId) || !Number.isSafeInteger(arc.headId) ||
         typeof arc.relation !== "string") return null;
@@ -350,16 +413,49 @@ function validateSyntaxRow(
       relation: arc.relation
     }));
   }
-  if (!validateDependencyTree(tokens, dependencies)) return null;
+  if (tokens.length > 0 && !validateDependencyTree(tokens, dependencies)) return null;
+
+  const constituents = raw.constituents === undefined ? Object.freeze([]) :
+    validateSyntaxSpans(raw.constituents, sentence, { allowOverlap: false, maximum: 128 });
+  const clauses = raw.clauses === undefined ? Object.freeze([]) :
+    validateSyntaxSpans(raw.clauses, sentence, { allowOverlap: false, maximum: 32 });
+  if (constituents === null || clauses === null) return null;
+
+  let connector: LanguageSyntaxSpan | undefined;
+  if (raw.connector !== undefined) {
+    const checkedConnector = validateSyntaxSpans([raw.connector], sentence, { allowOverlap: true, maximum: 1 });
+    if (checkedConnector === null) return null;
+    connector = checkedConnector[0];
+  }
+  if (raw.relation !== undefined &&
+      (typeof raw.relation !== "string" || !RELATION.test(raw.relation))) return null;
+  if (raw.construction !== undefined && !validLabel(raw.construction, 128)) return null;
+
+  const hasDependencyTree = tokens.length > 0;
+  const hasConstituents = constituents.length > 0;
+  const hasClauseRelations = clauses.length > 0 && raw.relation !== undefined;
+  if (!hasDependencyTree && !hasConstituents && !hasClauseRelations) return null;
+  if (raw.connector !== undefined && !hasClauseRelations) return null;
+
+  const annotationKind: LanguageSyntaxAnnotationKind =
+    hasDependencyTree && (hasConstituents || hasClauseRelations) ? "hybrid" :
+    hasDependencyTree ? "dependency-tree" :
+    hasConstituents ? "constituent-spans" : "clause-relations";
 
   return Object.freeze({
     schemaVersion: LANGUAGE_SYNTAX_SCHEMA_VERSION,
     entryId: raw.entryId,
     languageTag: resource.languageTag,
     variantTag,
-    sentence: raw.sentence,
+    sentence,
+    annotationKind,
     tokens: Object.freeze(tokens),
     dependencies: Object.freeze(dependencies),
+    constituents,
+    clauses,
+    ...(connector === undefined ? {} : { connector }),
+    ...(raw.relation === undefined ? {} : { relation: raw.relation }),
+    ...(raw.construction === undefined ? {} : { construction: raw.construction }),
     resourceId: resource.resourceId,
     resourceSha256: resource.sha256,
     sourceReference: resource.sourceReference,

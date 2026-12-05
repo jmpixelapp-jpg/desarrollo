@@ -183,7 +183,7 @@ test("rejects an oversized chapter snapshot before consolidating work context",(
 });
 
 test("rejects a multi-chapter work whose combined text exceeds the aggregate limit",()=>{
- const first=snap("large-one","x".repeat(25_000_000));
- const second=snap("large-two","y".repeat(25_000_001));
- assert.throws(()=>buildNarrativeWorkContext({snapshots:[first,second],reports:[]}),/límite total de 50.000.000 unidades UTF-16/u);
+ const chapters=Array.from({length:25},(_,i)=>snap("large-"+i,"x".repeat(2_000_000)));
+ chapters.push(snap("large-final","y"));
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:chapters,reports:[]}),/límite total de 50.000.000 unidades UTF-16/u);
 });

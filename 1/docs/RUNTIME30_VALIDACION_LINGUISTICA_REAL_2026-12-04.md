@@ -36,7 +36,12 @@ Capacidades:
 - selecciona un sentido solo cuando supera el umbral configurado;
 - devuelve \`ambiguous\` o \`abstained\` cuando la evidencia no permite elegir;
 - carga recursos solo desde paquetes propios con manifiesto, revisión, procedencia y SHA-256 verificados;
-- usa normalización canónica y full case folding del proyecto, no las APIs de normalización del host.
+- usa normalización canónica y Unicode Full Case Folding del proyecto, no las APIs de normalización del host;
+- busca tanto las formas como las pistas contextuales sobre una proyección plegada por grafema y conserva un mapa a los offsets UTF-16 del original;
+- reconoce expansiones de plegado como `ß → ss` sin modificar el manuscrito ni los spans públicos;
+- exige límites de palabra para formas y pistas en idiomas segmentados por espacios, evitando falsos positivos dentro de palabras mayores.
+
+**Corrección de ejecución:** el motor contextual se actualizó a la versión `0.2.0`. Antes de esta corrección, el validador aceptaba entradas con equivalencia de case folding, pero la búsqueda en texto seguía siendo literal y sensible a mayúsculas. Esa inconsistencia quedó corregida en el runtime.
 
 Está conectado a \`processLanguageDocument\` mediante \`approvedSemanticContextEntries\` y \`semanticContextProfiles\`.
 
@@ -114,7 +119,9 @@ Nuevo archivo \`tests/language-semantic-context.test.mjs\`:
 - elección del sentido geográfico con pistas de río;
 - empate conservado como ambiguo;
 - abstención por falta de evidencia;
-- no coincidencia dentro de palabras más largas;
+- no coincidencia de superficies ni pistas dentro de palabras más largas;
+- coincidencia de superficies/pistas en mayúsculas conservando spans originales (`BANK/CASH`);
+- expansión Unicode `Straße → strasse` y pista `groß → GROSS` con offsets UTF-16 fieles al origen;
 - restricción de locale exacto;
 - rechazo de paquete pendiente y bytes alterados;
 - rechazo de entradas que no vengan de un paquete verificado;
@@ -184,4 +191,4 @@ Los pasos de descarga, importación y entrenamiento sobre Tatoeba, Common Voice 
 
 ## Declaración honesta de estado
 
-Esta entrega agrega reglas morfológicas productivas explícitas y combinadores de colecciones verificadas por variante, además de los módulos de sentido contextual, relaciones semánticas, pragmática/idiomas y evaluación gold ya implementados. El runtime procesa recursos separados de inglés y español en el mismo documento sin cruzar reglas entre bloques. No termina los cinco frentes solicitados: falta una cobertura morfológica general, sintaxis generalizadora, amplitud semántica/pragmática, datos regionales revisados y validación humana independiente. La aceptación acreditada permanece en 0/30 y 0/97.
+Esta entrega agrega reglas morfológicas productivas explícitas y combinadores de colecciones verificadas por variante, además de los módulos de sentido contextual, relaciones semánticas, pragmática/idiomas y evaluación gold ya implementados. También corrige el matching contextual Unicode para usar Full Case Folding con mapeo por grafema y agrega regresiones de mayúsculas, expansión `ß → ss` y límites de palabra. El runtime procesa recursos separados de inglés y español en el mismo documento sin cruzar reglas entre bloques. No termina los cinco frentes solicitados: falta una cobertura morfológica general, sintaxis generalizadora, amplitud semántica/pragmática, datos regionales revisados y validación humana independiente. La aceptación acreditada permanece en 0/30 y 0/97.

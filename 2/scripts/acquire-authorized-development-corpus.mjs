@@ -150,9 +150,13 @@ function validateBrazilRights(record) {
     if (!isRecord(item)) throw new TypeError("Contribución adicional " + index + " no es válida.");
     requiredString(item.author, "additionalHumanContributors.author", 512);
     requiredString(item.contribution, "additionalHumanContributors.contribution", 512);
+    const evidenceUrl = item.evidenceUrl ?? record.additionalContributorEvidenceUrl;
+    if (!evidenceUrl) throw new Error("La contribución editorial adicional carece de evidencia bibliográfica HTTPS.");
+    requireHttpsUrl(evidenceUrl, "additionalHumanContributors.evidenceUrl");
     return Object.freeze({
       author: item.author,
       contribution: item.contribution,
+      evidenceUrl,
       ...assertBrazilPublicDomainTerm(item.deathYear)
     });
   });
@@ -201,7 +205,9 @@ function validateDevelopmentRecord(record, targetCatalog) {
     throw new RangeError("Los años bibliográficos y de derechos deben estar explícitos.");
   }
   if (!Array.isArray(record.cc0EvidencePhrases) || record.cc0EvidencePhrases.length < 2 ||
-      !Array.isArray(record.cc0EvidenceLinks) || record.cc0EvidenceLinks.length < 1) {
+      !record.cc0EvidencePhrases.every(item => typeof item === "string" && item.trim()) ||
+      !Array.isArray(record.cc0EvidenceLinks) || record.cc0EvidenceLinks.length < 1 ||
+      !record.cc0EvidenceLinks.every(item => typeof item === "string" && item.trim())) {
     throw new Error("La fuente carece de evidencia CC0 concreta.");
   }
   if (!isRecord(record.manifestBook) || !isRecord(record.expectedFrontmatter) ||
@@ -221,6 +227,8 @@ async function loadDevelopmentCatalog(catalogPath = DEFAULT_DATA185_CATALOG) {
       catalog?.purpose !== "internal-component-development" ||
       catalog?.policyId !== DATA185_POLICY_ID ||
       catalog?.authorizationDocument !== "docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md" ||
+      catalog?.sourceRepository !== ALLOWED_REPOSITORY ||
+      !/^[a-f0-9]{40}$/iu.test(String(catalog?.pinnedCommit ?? "")) ||
       !isRecord(catalog.usePolicy) ||
       catalog.usePolicy.training !== false ||
       catalog.usePolicy.runtime !== false ||

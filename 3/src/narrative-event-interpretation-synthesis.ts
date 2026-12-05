@@ -383,9 +383,10 @@ export function synthesizeNarrativeEventInterpretation(input: {
           const localEntries=knowledgeByCharacterTimelineDocumentRevision.get(
             knowledgeContextKey(entry.evidence.documentId,entry.evidence.revision,scopedCharacterId,entry.timelineId))??[];
           const continuityIds=[...new Set(localEntries.map(item=>item.continuityGroupId))];
-          // Cross-document context is admitted only through an explicit continuity group
-          // already attached to this exact scoped character in the decision's revision.
-          const candidates=continuityIds.length===1?
+          const reviewedContinuity=localEntries.length>0&&localEntries.every(item=>item.continuityStatus==="reviewed-continuity");
+          // Cross-document context requires an explicitly reviewed continuity binding;
+          // identity-conflict or legacy entries without that status stay document-local.
+          const candidates=continuityIds.length===1&&reviewedContinuity?
             (knowledgeByContinuityTimeline.get(continuityIds[0]+"\u0000"+entry.timelineId)??[]).filter(observation=>
               observation.documentOrder<localEntries[0]!.documentOrder||
               (observation.documentId===entry.evidence.documentId&&observation.revision===entry.evidence.revision&&

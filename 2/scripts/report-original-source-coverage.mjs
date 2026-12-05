@@ -270,7 +270,7 @@ export function renderOriginalSourceCoverageMarkdown(report) {
 export function renderOriginalSourceCoverageTsv(report) {
   const escape = value => String(value ?? "").replaceAll("\\", "\\\\").replaceAll("\t", " ").replaceAll("\r", " ").replaceAll("\n", " ");
   const lines = [
-    ["baseLanguage","languageTag","family","status","documentCount","meetsStructuralMinimum","missingRequirements","nextAction"].join("\t")
+    ["baseLanguage","languageTag","family","status","documentCount","duplicateDocumentIdCount","meetsStructuralMinimum","missingRequirements","nextAction"].join("\t")
   ];
   for (const slot of report.slots) {
     lines.push([
@@ -279,6 +279,7 @@ export function renderOriginalSourceCoverageTsv(report) {
       slot.family,
       slot.status,
       slot.documentCount,
+      slot.duplicateDocumentIdCount ?? 0,
       slot.meetsStructuralMinimum,
       slot.missingRequirements.join("; "),
       slot.nextAction

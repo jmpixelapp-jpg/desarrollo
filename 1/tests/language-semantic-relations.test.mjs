@@ -370,7 +370,11 @@ test("rejects malformed token and dependency records without throwing",async()=>
     {entryId:"synthetic-null-token",annotationKind:"dependency-tree",
       tokens:[...TOKENS,null],dependencies:DEPENDENCIES},
     {entryId:"synthetic-null-dependency",annotationKind:"dependency-tree",
-      tokens:TOKENS,dependencies:[...DEPENDENCIES,null]}
+      tokens:TOKENS,dependencies:[...DEPENDENCIES,null]},
+    {entryId:"synthetic-null-token-collection",annotationKind:"dependency-tree",
+      tokens:null,dependencies:DEPENDENCIES},
+    {entryId:"synthetic-null-dependency-collection",annotationKind:"dependency-tree",
+      tokens:TOKENS,dependencies:null}
   ];
   for(const candidate of malformedCandidates){
     const sentence={

@@ -20,3 +20,10 @@ test("5. no combina timelines diferentes",()=>{const x=input();x.evolution.group
 test("6. omite y contabiliza timeline ausente",()=>{const x=input();delete x.evolution.groups[0].documents[0].facets[0].timelineId;const r=synthesizeNarrativeCharacterState(x);assert.equal(r.counts.facetsWithoutTimelineId,1);assert.equal(r.counts.facets,3);});
 test("7. rechaza evidencia de otro documento",()=>{const x=input();x.evolution.groups[0].documents[1].facets[0].evidence=ev("d1",1);assert.throws(()=>synthesizeNarrativeCharacterState(x));});
 test("8. la ausencia de una dimensión no crea una faceta",()=>{const x=input();x.evolution.groups[0].documents[1].facets[0].kind="action-review";const r=synthesizeNarrativeCharacterState(x);assert.equal(r.tracks[0].checkpoints[1].facetsByKind["knowledge-observation"].length,0);assert.equal(r.counts.facets,4);});
+
+test("9. rechaza projectId vacío",()=>{const x=input();x.evolution.projectId=" ";assert.throws(()=>synthesizeNarrativeCharacterState(x),/projectId válido/u);});
+test("10. rechaza revisión documental no positiva",()=>{const x=input();x.evolution.groups[0].documents[0].revision=0;assert.throws(()=>synthesizeNarrativeCharacterState(x),/checkpoint documental/u);});
+test("11. rechaza itemIds vacíos incluso si no hay timeline",()=>{const x=input();const f=x.evolution.groups[0].documents[0].facets[0];delete f.timelineId;f.itemIds=[];assert.throws(()=>synthesizeNarrativeCharacterState(x),/contrato de anotación/u);});
+test("12. rechaza sourceCharacterIds vacíos",()=>{const x=input();x.evolution.groups[0].documents[0].facets[0].sourceCharacterIds=[];assert.throws(()=>synthesizeNarrativeCharacterState(x),/contrato de anotación/u);});
+test("13. rechaza timelineId vacío explícito",()=>{const x=input();x.evolution.groups[0].documents[0].facets[0].timelineId=" ";assert.throws(()=>synthesizeNarrativeCharacterState(x),/contrato de anotación/u);});
+test("14. rechaza órdenes editoriales contradictorios",()=>{const x=input();x.evolution.groups[0].documents.push({...x.evolution.groups[0].documents[0],documentOrder:8});assert.throws(()=>synthesizeNarrativeCharacterState(x),/órdenes editoriales contradictorios/u);});

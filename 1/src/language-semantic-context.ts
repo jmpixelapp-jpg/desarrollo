@@ -803,7 +803,7 @@ function decideOccurrence(
   const candidates = occurrence.entries
     .map(entry => scoreCandidate(entry, sentence, folded, localStart, localEnd, sentenceStartUtf16, baseLanguage))
     .sort((left, right) => right.score - left.score ||
-      right.positiveCueHits - left.positiveCueHits || left.entryId.localeCompare(right.entryId));
+      right.positiveCueHits - left.positiveCueHits || (left.entryId < right.entryId ? -1 : left.entryId > right.entryId ? 1 : 0));
   const eligible = candidates.filter(candidate =>
     candidate.positiveCueHits >= candidate.minimumEvidenceHits && candidate.score > 0
   );

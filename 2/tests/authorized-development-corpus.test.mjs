@@ -7,6 +7,7 @@ import {
   acquireAuthorizedDevelopmentCorpus,
   auditAuthorizedDevelopmentCorpus,
   buildPrivacySafeAggregateSummary,
+  findUnexpectedScriptLineCandidates,
   readResponseBodyBounded,
   parseArguments
 } from "../scripts/acquire-authorized-development-corpus.mjs";
@@ -342,4 +343,65 @@ test("DATA-188 reads a response within the declared byte budget without changing
   const actual = await readResponseBodyBounded(response, expected.byteLength, "fixture UTF-8");
 
   assert.deepEqual(actual, expected);
+});
+
+
+test("DATA-189 localizes unexpected Unicode scripts by raw Markdown line without storing glyphs", () => {
+  const rawMarkdown = [
+    "---",
+    'title: "Line fixture"',
+    "---",
+    "Latin text belongs to the expected writing system.",
+    "Arabic: سلام",
+    "Hebrew: שלום and Greek Ω",
+    "Thai: ก and Cyrillic Ж"
+  ].join("\n");
+
+  const result = findUnexpectedScriptLineCandidates(rawMarkdown, ["Latin"]);
+  assert.equal(result.schemaVersion, "1.0.0");
+  assert.equal(result.lineNumberBase, 1);
+  assert.equal(result.coordinateSpace, "raw-upstream-markdown-including-frontmatter");
+  assert.deepEqual(result.expectedScripts, ["Latin"]);
+  assert.deepEqual(Object.keys(result.scripts).sort(), [
+    "Arabic", "Cyrillic", "Greek", "Hebrew", "Thai"
+  ]);
+  assert.deepEqual(result.scripts.Arabic, {
+    codePointCount: 4, lineCount: 1, lineNumbers: [5], lineNumbersTruncated: false
+  });
+  assert.deepEqual(result.scripts.Hebrew, {
+    codePointCount: 4, lineCount: 1, lineNumbers: [6], lineNumbersTruncated: false
+  });
+  assert.deepEqual(result.scripts.Greek, {
+    codePointCount: 1, lineCount: 1, lineNumbers: [6], lineNumbersTruncated: false
+  });
+  assert.deepEqual(result.scripts.Thai, {
+    codePointCount: 1, lineCount: 1, lineNumbers: [7], lineNumbersTruncated: false
+  });
+  assert.deepEqual(result.scripts.Cyrillic, {
+    codePointCount: 1, lineCount: 1, lineNumbers: [7], lineNumbersTruncated: false
+  });
+
+  const serialized = JSON.stringify(result);
+  for (const glyphSequence of ["سلام", "שלום", "Ω", "ก", "Ж"]) {
+    assert.equal(serialized.includes(glyphSequence), false);
+  }
+  assert.equal(/excerpt|surface|rawMarkdown|textBody/u.test(serialized), false);
+});
+
+test("DATA-189 caps retained line numbers while preserving total counts and truncation", () => {
+  const rawMarkdown = ["سلام", "Latin", "مرحبا", "Latin"].join("\n");
+  const result = findUnexpectedScriptLineCandidates(rawMarkdown, ["Latin"], 1);
+
+  assert.deepEqual(result.scripts.Arabic, {
+    codePointCount: 9, lineCount: 2, lineNumbers: [1], lineNumbersTruncated: true
+  });
+});
+
+test("DATA-189 treats every declared language script as expected", () => {
+  const rawMarkdown = "漢字かなカナ";
+  const result = findUnexpectedScriptLineCandidates(
+    rawMarkdown,
+    ["Han", "Hiragana", "Katakana"]
+  );
+  assert.deepEqual(result.scripts, {});
 });

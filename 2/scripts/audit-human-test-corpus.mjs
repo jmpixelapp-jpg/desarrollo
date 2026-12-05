@@ -174,6 +174,40 @@ function validateResource(value, index, targetCatalog, identities) {
   if (typeof retrieval.sha256 !== "string" || !/^[a-f0-9]{64}$/iu.test(retrieval.sha256)) {
     throw new TypeError(label + ".retrieval.sha256 debe ser SHA-256 hexadecimal.");
   }
+  let sourceArtifact = null;
+  if (resource.acquisitionTrace?.sourceRelativePath !== undefined) {
+    const trace = requireRecord(resource.acquisitionTrace, label + ".acquisitionTrace");
+    const sourceRelativePath = requireSafeRelativePath(
+      trace.sourceRelativePath, label + ".acquisitionTrace.sourceRelativePath"
+    );
+    if (sourceRelativePath === "manifest.json" || sourceRelativePath === relativePath) {
+      throw new Error(label + " no puede apuntar el original y el derivado al mismo archivo.");
+    }
+    if (!Number.isSafeInteger(trace.sourceByteLength) || trace.sourceByteLength < 1 ||
+        trace.sourceByteLength > MAX_HUMAN_TEST_DOCUMENT_BYTES) {
+      throw new RangeError(label + ".acquisitionTrace.sourceByteLength está fuera del límite.");
+    }
+    if (typeof trace.sourceRelativeSha256 !== "string" ||
+        !/^[a-f0-9]{64}$/iu.test(trace.sourceRelativeSha256)) {
+      throw new TypeError(label + ".acquisitionTrace.sourceRelativeSha256 debe ser SHA-256 hexadecimal.");
+    }
+    const sourceGitBlobSha1 = trace.sourceGitBlobSha1 ?? null;
+    const expectedGitBlobSha1 = trace.expectedGitBlobSha1 ?? null;
+    if ((sourceGitBlobSha1 === null) !== (expectedGitBlobSha1 === null) ||
+        (sourceGitBlobSha1 !== null &&
+          (!/^[a-f0-9]{40}$/iu.test(sourceGitBlobSha1) ||
+           !/^[a-f0-9]{40}$/iu.test(expectedGitBlobSha1) ||
+           sourceGitBlobSha1.toLowerCase() !== expectedGitBlobSha1.toLowerCase()))) {
+      throw new TypeError(label + ".acquisitionTrace Git blob SHA-1 debe estar completo y coincidir con el pin.");
+    }
+    sourceArtifact = Object.freeze({
+      relativePath: sourceRelativePath,
+      expectedByteLength: trace.sourceByteLength,
+      expectedSha256: trace.sourceRelativeSha256.toLowerCase(),
+      sourceGitBlobSha1: sourceGitBlobSha1?.toLowerCase() ?? null,
+      expectedGitBlobSha1: expectedGitBlobSha1?.toLowerCase() ?? null
+    });
+  }
   for (const [key, id] of [["documentId", documentId], ["sourceWorkId", sourceWorkId]]) {
     if (identities[key].has(id)) throw new Error("Identificador duplicado " + key + " en " + label + ".");
     identities[key].add(id);
@@ -181,7 +215,8 @@ function validateResource(value, index, targetCatalog, identities) {
   return Object.freeze({
     documentId, sourceWorkId, baseLanguage, languageTag, family: resource.family,
     relativePath, expectedByteLength: retrieval.byteLength,
-    expectedSha256: retrieval.sha256.toLowerCase()
+    expectedSha256: retrieval.sha256.toLowerCase(),
+    sourceArtifact
   });
 }
 const WARNING_CATEGORIES = Object.freeze([
@@ -315,6 +350,8 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
   let chunkedDocumentCount = 0;
   let observationChunkCount = 0;
   let chunkBoundaryCount = 0;
+  let sourceArtifactCount = 0;
+  let sourceArtifactBytes = 0;
 
   for (const resource of resources) {
     const file = await readRegularFile(workspaceReal, resource.relativePath, resource.documentId,
@@ -324,6 +361,31 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
     if (file.byteLength !== resource.expectedByteLength) throw new Error("byteLength no coincide para un documento.");
     const actualHash = sha256(file.bytes);
     if (actualHash !== resource.expectedSha256) throw new Error("SHA-256 no coincide para un documento.");
+    if (resource.sourceArtifact) {
+      const sourceFile = await readRegularFile(
+        workspaceReal, resource.sourceArtifact.relativePath,
+        resource.documentId + " (fuente original)", MAX_HUMAN_TEST_DOCUMENT_BYTES
+      );
+      totalBytes += sourceFile.byteLength;
+      if (totalBytes > MAX_HUMAN_TEST_TOTAL_BYTES) {
+        throw new RangeError("El corpus supera el límite agregado de 256 MiB.");
+      }
+      if (sourceFile.byteLength !== resource.sourceArtifact.expectedByteLength) {
+        throw new Error("byteLength no coincide para el artefacto original.");
+      }
+      if (sha256(sourceFile.bytes) !== resource.sourceArtifact.expectedSha256) {
+        throw new Error("SHA-256 no coincide para el artefacto original.");
+      }
+      if (resource.sourceArtifact.sourceGitBlobSha1 !== null) {
+        const header = Buffer.from("blob " + String(sourceFile.byteLength) + "\\0", "utf8");
+        const gitBlob = createHash("sha1").update(header).update(sourceFile.bytes).digest("hex");
+        if (gitBlob !== resource.sourceArtifact.expectedGitBlobSha1) {
+          throw new Error("Git blob SHA-1 no coincide con el pin del artefacto original.");
+        }
+      }
+      sourceArtifactCount += 1;
+      sourceArtifactBytes += sourceFile.byteLength;
+    }
     if (identities.sha256.has(actualHash)) throw new Error("El corpus repite contenido exacto con más de un registro.");
     identities.sha256.add(actualHash);
     let text;
@@ -446,6 +508,9 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
     chunkedDocumentCount,
     observationChunkCount,
     chunkBoundaryCount,
+    sourceArtifactCount,
+    sourceArtifactBytes,
+    sourceArtifactIntegrityPolicy: "original-artifacts-read-and-checked-by-byte-length-sha256-and-optional-git-blob-sha1",
     documentChunkingPolicy: "Intl.Segmenter-grapheme-boundaries; aggregate-observations-per-source-document",
     omissionCount: totalOmissions,
     totalPrivateBytes: totalBytes,

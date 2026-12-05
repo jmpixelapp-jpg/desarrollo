@@ -72,3 +72,10 @@ test("isolates matching timeline acquisitions from same-information events in al
  assert.equal(report.findings[0].status,"compatible-acquisition-after-utterance");
  assert.deepEqual(report.findings[0].acquisitionEventIds,["knowledge-1"]);
 });
+
+
+## Validación de diagnóstico diálogo-conocimiento — 2026-12-05
+
+- La suite independiente de calidad literaria pasó con los nuevos contadores desglosados: [run 47476702658](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476702658).
+- La integración Área 2 → Área 3 pasó con builds independientes, suites unitarias y pruebas reales de integración: [run 47476702538](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476702538).
+- Próximos pasos: propagar los contadores desglosados a informes narrativos agregados y verificar que los consumidores distingan ambigüedad epistemológica, conflicto de cronología y conflicto de fuente; revisar el contrato transversal en [run 47476781145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781145).

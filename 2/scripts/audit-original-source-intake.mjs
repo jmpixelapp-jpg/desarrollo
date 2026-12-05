@@ -420,6 +420,10 @@ export async function auditOriginalSourceIntake({
     return Object.freeze({
       ...item,
       status:"blocked",
+      diagnosticCode:item.diagnosticCode==="none"
+        ?"cross-variant-identity-conflict"
+        :item.diagnosticCode,
+      recommendedAction:"manual-review-preserve-files",
       meetsStructuralMinimum:false,
       crossVariantDuplicateSourceCount:conflict.sourceCount,
       crossVariantDuplicateTextCount:conflict.textCount,

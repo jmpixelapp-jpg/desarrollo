@@ -1,3 +1,10 @@
+## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
+
+- Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.
+- Regresión de ambos límites agotados en una misma ejecución.
+- Commits: `8de3769c12c6ef8b14a56c9694a51d5d93678bf3`, `f4d82013ece9fcebd07ac721f15b364e1127f772`.
+- CI pendiente. Véase [bitácora](BITACORA_DE_DESARROLLO.md).
+
 > **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente. Esta área no espera el cierre de RUNTIME-30 para iniciar/continuar DATA-30, y el gate DATA-30 no puede ordenar a Área 3 que detenga su desarrollo independiente. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 rige integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan aceptación e integración que requiera esa entrada. Cualquier mandato histórico que diga “solo después de la puerta RUNTIME-30” o “primero DATA-30 y después comprensión” queda sustituido como regla de inicio. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 
 ---
@@ -345,7 +352,20 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Derechos: revisión específica de obra, edición y transcripción CC0; idioma se contabiliza en los tags base ta/es/en/fr. es-MX, en-US y fr-FR no quedan acreditados como variantes del catálogo.
 - Cada obra tuvo su propio workspace efímero, borrado al final. No hay corpus combinado persistente; no cambia G-DATA-30=0/30, G-EXTRACT-30=0/30 ni el bloqueo de COMPRENSIÓN-30.
 
+## DATA-30 — corrección del control de dependencias de desarrollo
+
+- CI #47457882853 identificó una aserción desactualizada: package.json usa hyparquet 1.34.1 como herramienta de desarrollo para inspección Parquet acotada.
+- Se mantiene cero dependencias runtime/optional/peer; la prueba ahora permite solo hyparquet 1.34.1 y TypeScript en devDependencies.
+- Test corregido en commit bea5529662f323c21b10bacbed259d9e4e5ffe65; CI pendiente.
+- Bitácora: BITACORA_DE_DESARROLLO.md.
+### DATA-30 — CI de dependencias y suite aprobadas
+
+- Área 2→3 #47459014560: SUCCESS; build Área 2, suite completa Área 2 y controles permitidos aprobados.
+- La prueba de política permite hyparquet 1.34.1 solo en devDependencies y mantiene cero dependencias runtime/optional/peer. Adquisición/exportación de corpus permaneció skipped.
+- Detalle en BITACORA_DE_DESARROLLO.md.
+
 ## DATA-184 — adquisición privada checa
 - Ficha: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.
-- Fuente: *Babička*, idioma base `cs`; revisión fijada y derechos separados obra/edición/transcripción.
-- Implementación añadida a catálogo, pruebas y workflow DATA-163. Estado pendiente de CI; no sumar cobertura todavía.
+- Fuente: *Babička*, idioma base `cs`; edición de 1924, derechos revisados por capas y revisión upstream fijada.
+- Implementación: catálogo DATA-163, prueba del adaptador y ejecución privada en integración 2→3 con borrado incondicional del staging.
+- Estado: PR #344 abierto; CI real pendiente, por lo que no sumar todavía como adquisición aprobada.

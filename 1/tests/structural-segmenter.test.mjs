@@ -184,3 +184,15 @@ test("U+2028 repetido delimita párrafos sin perder separadores", () => {
   assert.equal(r.separators[0].excerpt, "\u2028");
   assert.equal(reconstruct(r), text);
 });
+
+
+test("interpreta separadores Unicode en la estructura Markdown sin normalizar el origen",()=>{
+ const text="# Capítulo\\u2028\\u2028- Primer punto\\u2028- Segundo punto\\u2029\\u2029Cierre";
+ const r=run(text,"md");
+ assert.equal(r.status,"complete");
+ assert.deepEqual(r.blocks.map(block=>block.kind),["heading","list","paragraph"]);
+ assert.equal(r.blocks[0].lineStart,1);
+ assert.equal(r.blocks[1].lineStart,3);
+ assert.equal(r.blocks[1].lineEnd,4);
+ assert.equal(reconstruct(r),text);
+});

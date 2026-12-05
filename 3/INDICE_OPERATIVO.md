@@ -376,3 +376,6 @@ La regresión de contradicciones cubre varios antecedentes fiables del mismo `it
 ### COMPRENSIÓN-30 — contexto previo entre documentos
 
 La síntesis puede recuperar conocimiento de documentos editoriales anteriores mediante `continuityGroupId + timelineId`, únicamente cuando las entradas del personaje en el documento de la decisión declaran `continuityStatus: reviewed-continuity`. Se compara `documentOrder` entre documentos y `chronologyOrder` solo dentro del mismo documento/revisión. Las entradas sin estado de continuidad revisada o con conflicto permanecen locales. Regresión interdocumental incorporada; validación automatizada pendiente.
+
+
+Guard adicional: para una contradicción, el filtro de antecedentes mantiene dominio e `itemId` en ambas ramas (mismo documento o documento anterior). La continuidad interdocumental debe estar revisada tanto en la observación como en el antecedente; hay regresión negativa para identidad conflictiva. Commits `b0b6589`, `5e2be5f`, `2eff00a`; validación automatizada pendiente.

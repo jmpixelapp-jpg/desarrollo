@@ -372,3 +372,12 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Evidencia: `3/tests/character-development-audit.test.mjs`; especificación: `3/docs/ORDEN_DETERMINISTA_EVOLUCION_PERSONAJES.md`.
 - Pendiente: typecheck, build y suite del nuevo HEAD en CI. No se declara PASS hasta observar el resultado.
 - No cambia la cobertura lingüística ni el estado de aceptación independiente 30/97.
+
+
+## 2026-12-05 — orden reproducible del puente causal-cronológico
+
+- Se sustituyó `localeCompare` en la ordenación de vínculos interdocumentales por comparación ordinal UTF-16 explícita.
+- La salida del puente causal-cronológico ya no depende de la configuración regional del host al ordenar `linkId`.
+- Regresión sintética añadida para `Z`, `a` y `ä`.
+- Validación CI del nuevo HEAD pendiente; no se declara PASS hasta consultar el workflow asociado.
+- Alcance: reproducibilidad del informe; no altera inferencias causales, temporales ni el estado de aceptación 30/97.

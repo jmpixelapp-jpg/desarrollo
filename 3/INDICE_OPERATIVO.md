@@ -361,3 +361,8 @@ La síntesis de arcos de personaje expone `declaredContradictionStatus` para obs
 ### COMPRENSIÓN-30 — regresión de contradicción ambigua
 
 La prueba del contexto previo cubre ahora tanto una contradicción declarada con antecedente fiable del mismo `itemId` como una contradicción ambigua sin antecedente fiable. En el segundo caso se exige `review-required` y una lista vacía de antecedentes relacionados. Commit `91a09a5`; validación automatizada pendiente.
+
+
+### COMPRENSIÓN-30 — índice de contradicciones por dominio e item
+
+Los antecedentes de una contradicción declarada se recuperan mediante índice compuesto por documento/revisión, identidad acotada, timeline, dominio e `itemId`. Esto evita recorrer todas las observaciones previas para cada entrada contradictoria y evita mezclar memoria con conocimiento solo porque comparten `itemId`. La regresión verifica el aislamiento entre dominios y el caso ambiguo sin antecedente fiable. Commits `ae034f0` y `25d13a2`; CI pendiente.

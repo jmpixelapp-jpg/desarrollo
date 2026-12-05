@@ -2444,3 +2444,14 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 **Verificación:** CI pendiente de observación; no se afirma que typecheck/build/tests hayan pasado. La integración con consumidores de conocimiento/síntesis sigue pendiente.
 
 **Alcance:** mejora la base verificable para personajes, conocimiento, cronología y coherencia entre capítulos; no interpreta por sí sola el contenido narrativo ni demuestra cobertura lingüística.
+
+
+## 2026-12-05 — auditoría temporal entre capítulos
+
+Se implementó una frontera explícita para enlazar eventos de documentos diferentes, conservando evidencia verificable y estado no confirmado. La auditoría detecta ciclos en las anotaciones before/after, pero no elige automáticamente qué anotación corregir. Las relaciones de intervalo permanecen independientes.
+
+Archivos: `src/narrative-cross-document-temporal-audit.ts`, `tests/narrative-cross-document-temporal-audit.test.mjs`, `docs/AUDITORIA_TEMPORAL_ENTRE_DOCUMENTOS.md`; exportación desde `src/index.ts`.
+
+Commits: `87ec51175ee951c243735dda247ae816e180e14d`, `7abb1827974830ff118e5d259e3bcb871d54ba77`, `02cd5eefcfe3965f207dbd47c546568bb48b1122`, `a12964ebee085b6731523644236d3f7a3925b457`.
+
+Verificación automática de CI pendiente; no se afirma aprobación de build o pruebas.

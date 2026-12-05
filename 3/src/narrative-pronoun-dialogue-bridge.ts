@@ -120,7 +120,7 @@ export function bridgeNarrativePronounsToDialogue(input: {
   readonly dialogueEvents: readonly CharacterDialogueEventInput[];
 }): NarrativePronounDialogueBridgeReport {
   if (!input || typeof input !== "object" || !input.snapshot ||
-      typeof input.snapshot.text !== "string" || snapshot.text.length > MAX_PRONOUN_BRIDGE_TEXT_UNITS || !Array.isArray(input.references) ||
+      typeof input.snapshot.text !== "string" || input.snapshot.text.length > MAX_PRONOUN_BRIDGE_TEXT_UNITS || !Array.isArray(input.references) ||
       input.references.length > 50_000 || !Array.isArray(input.dialogueEvents) ||
       input.dialogueEvents.length > 10_000) {
     throw new TypeError("Se requiere snapshot, referencias y turnos dentro de los límites.");

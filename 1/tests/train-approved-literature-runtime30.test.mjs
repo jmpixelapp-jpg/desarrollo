@@ -1,0 +1,112 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {mkdtemp,readFile,rm} from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import {trainApprovedLiteratureRuntime30,parseApprovedTrainingOptions} from "../scripts/train-approved-literature-runtime30.mjs";
+
+const hash=value=>createHash("sha256").update(value).digest("hex");
+const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
+const tempRoots=[];
+async function temporaryDirectory(){
+ const directory=await mkdtemp(path.join(os.tmpdir(),"runtime30-training-test-"));
+ tempRoots.push(directory);
+ return directory;
+}
+async function fakeValidation(_options,dependencies){
+ for(const source of registry.sources){
+  const sample=("Proyecto propio de prueba "+source.languageBase+" — परीक्षण 語言🙂. ").repeat(180);
+  await dependencies.onAcquiredSample(source,sample,{
+   rawSha256:hash("raw:"+source.sourceId),
+   textSha256:hash(sample),
+   rawBytes:sample.length*2,
+   license:source.collectionLicense??source.workLicense,
+   sourceUrl:"https://example.invalid/"+source.sourceId,
+   proofUrl:"https://example.invalid/rights/"+source.sourceId,
+   ocr:source.languageBase==="id"?{engine:"test-fixture",unreviewed:true}:null,
+   sampledCodePoints:Array.from(sample).length
+  });
+ }
+ return {
+  languagesRuntimeValidated:30,
+  languagesWithTemporaryText:30,
+  trainingPerformed:false,
+  layerCoverage:{morphosyntax:{executedLanguages:0}}
+ };
+}
+test("training options are bounded and require private output outside the repository",()=>{
+ const parsed=parseApprovedTrainingOptions(["--max-code-points=4000"]);
+ assert.equal(parsed.maxCodePoints,4000);
+ assert.equal(parsed.overwrite,false);
+ assert.throws(()=>parseApprovedTrainingOptions(["--max-code-points=3999"]),{code:"INVALID_ARGUMENT"});
+ assert.throws(()=>parseApprovedTrainingOptions(["--max-code-points=7000"]),{code:"INVALID_ARGUMENT"});
+ assert.throws(()=>parseApprovedTrainingOptions(["--output="+path.resolve("dist/profile.json")]),{code:"OUTPUT_PATH_INSIDE_REPOSITORY"});
+ assert.throws(()=>parseApprovedTrainingOptions(["--download=true"]),{code:"INVALID_ARGUMENT"});
+});
+test("30-source allowlisted training builds and verifies a private runtime-consumable orthographic profile",async()=>{
+ const root=await temporaryDirectory();
+ const outputPath=path.join(root,"runtime30-profile.json");
+ const reportPath=path.join(root,"runtime30-profile.report.json");
+ const result=await trainApprovedLiteratureRuntime30({
+  outputPath,reportPath,maxCodePoints:4000,overwrite:false
+ },{
+  validateImpl:fakeValidation
+ });
+ assert.equal(result.status,"trained-and-runtime-verified");
+ assert.equal(result.trainingKind,"statistical-character-ngram-profile");
+ assert.equal(result.languagesTrained,30);
+ assert.equal(result.runtimeProfileLanguagesVerified,30);
+ assert.ok(result.recordsUsedForTraining>=120);
+ assert.equal(result.rawTextPersisted,false);
+ assert.equal(result.rawTextUploaded,false);
+ assert.equal(result.neuralModelTrained,false);
+ const profile=JSON.parse(await readFile(outputPath,"utf8"));
+ const report=JSON.parse(await readFile(reportPath,"utf8"));
+ assert.equal(profile.languageCount,30);
+ assert.equal(profile.languages.length,30);
+ assert.ok(profile.languages.every(item=>item.recordCount>=4));
+ assert.equal(profile.privacy.rawSentencesStored,false);
+ assert.equal(profile.privacy.ngramStringsStored,false);
+ assert.equal(profile.privacy.outputMustRemainPrivate,true);
+ assert.equal(report.trainingExecuted,true);
+ assert.equal(report.languagesTrained,30);
+ assert.equal(report.runtimeProfileLanguagesVerified,30);
+ assert.equal(report.sources.length,30);
+ assert.equal(report.independentGoldValidation,false);
+ assert.equal(report.productIncorporation,false);
+ assert.equal(report.rawTextPersisted,false);
+ assert.equal(report.rawTextPrinted,false);
+ assert.equal(report.rawTextUploaded,false);
+ assert.equal(report.rawTextCommitted,false);
+ assert.equal(report.literalNgramStringsStored,false);
+ assert.ok(report.sources.every(row=>/^[a-f0-9]{64}$/u.test(row.sampleSha256)));
+ const serialized=JSON.stringify({profile,report});
+ assert.equal(serialized.includes("Proyecto propio de prueba"),false);
+ assert.equal(serialized.includes("語言"),false);
+ assert.equal(serialized.includes("ngram"),true);
+ assert.ok(result.profileBytes>0);
+});
+test("only exact owner-listed sources enter the trainer",async()=>{
+ const root=await temporaryDirectory();
+ await assert.rejects(()=>trainApprovedLiteratureRuntime30({
+  outputPath:path.join(root,"bad-profile.json"),
+  reportPath:path.join(root,"bad-profile.report.json"),
+  maxCodePoints:4000
+ },{
+  validateImpl:async(_options,dependencies)=>{
+   const sample="x".repeat(4000);
+   const outside={...registry.sources[0],sourceId:"not-authorized",languageBase:"en"};
+   await dependencies.onAcquiredSample(outside,sample,{
+    rawSha256:"a".repeat(64),textSha256:"b".repeat(64),rawBytes:4000,
+    license:"CC0-1.0",sourceUrl:"https://example.invalid/source",
+    proofUrl:"https://example.invalid/rights",sampledCodePoints:4000
+   });
+   return {languagesRuntimeValidated:30,languagesWithTemporaryText:30,trainingPerformed:false};
+  }
+ }),{code:"SOURCE_NOT_ALLOWLISTED"});
+});
+test("cleanup removes temporary files generated by this test suite",async()=>{
+ for(const directory of tempRoots)await rm(directory,{recursive:true,force:true});
+ assert.ok(true);
+});

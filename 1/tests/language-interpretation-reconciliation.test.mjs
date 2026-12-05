@@ -366,7 +366,7 @@ test("ambiguity, abstention and cross-layer conflicts remain explicit instead of
   assert.equal(result.coverage.semanticRoles.conflictCount, 1);
   assert.equal(result.coverage.semanticRoles.ambiguousCount, 0);
   assert.equal(result.coverage.semanticRoles.unverifiedCount, 0);
-  assert.equal(result.coverage.semanticRoles.morphologyConfirmedCount, 1);
+  assert.equal(result.coverage.semanticRoles.morphologyConflictCount, 1);
 });
 
 
@@ -544,6 +544,9 @@ test("interpretation ledger verifies preserved FEATS against original morphology
   fixture.grammaticalRelations.candidates[0].relations[0].dependent.morphologyAnalyses = [{
     upos: "NOUN", features: { Case: ["Nom"], Number: ["Sing"] }
   }];
+  fixture.semanticRoles.candidates[0].relations[0].argument.morphologyAnalyses[0].features = {
+    Case: ["Nom"], Number: ["Sing"]
+  };
   fixture.grammaticalRelations.candidates[0].relations[0].head.morphologyAnalyses = [{
     upos: "VERB", features: {}
   }];

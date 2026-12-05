@@ -15,8 +15,6 @@ test("the historic 29-document third-party corpus is quarantined and not current
   const manifest = JSON.parse(await read("corpus/human/manifest.json"));
   assert.equal(manifest.policy.currentPolicyId, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
   assert.equal(manifest.policy.currentStatus, "historical-records-quarantined-under-reference-only-policy");
-  assert.match(permission, /Ámbito.*exclusivamente RUNTIME-30/u);
-  assert.match(agentRules, /RUNTIME-30 solamente/u);
   assert.equal(manifest.policy.externalTextUseAllowed, false);
   assert.equal(manifest.policy.sourceSpecificAuthorization.authorized, false);
   assert.equal(manifest.policy.sourceSpecificAuthorization.status, "not-authorized-under-reference-only-policy");
@@ -101,6 +99,8 @@ test("the RUNTIME-30 owner grant is scoped to Area 1 and does not authorize Area
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agentRules = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
   const manifest = JSON.parse(await read("corpus/human/manifest.json"));
+  assert.match(permission, /Ámbito.*exclusivamente RUNTIME-30/u);
+  assert.match(agentRules, /RUNTIME-30 solamente/u);
   for (const document of [permission, agentRules]) {
     assert.match(document, /OWNER-CC0-PD-TRAINING-2026-12-05/u);
     

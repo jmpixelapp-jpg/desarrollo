@@ -129,3 +129,10 @@ Se volvieron a leer los cinco Markdown originales del commit upstream exacto `9b
 - La cola `data/development-corpus/source-fit-review-queue.json` ahora guarda los resultados estructurados en `sourceFitLineCandidates`, con conteos por escritura, líneas, truncamiento y coordenadas del Markdown bruto.
 
 **Importante:** las líneas no son números de página del libro. Cada una debe cotejarse con la edición escaneada y convertirse a página/folio con evidencia visual. No se decide que un glifo sea OCR solo por su escritura. Las citas griegas de I Canti pueden ser legítimas; los caracteres árabes/hebreos/tailandeses de Tomóchic también permanecen pendientes de clasificación. La transcripción original no se modificó.
+
+## DATA-190 — exportación local repetible de la cola
+
+DATA-190 incorpora exportPrivateSourceFitReviewQueue() y la opción CLI --export-review-queue. Partiendo de una auditoría DATA-185 validada, genera .source-fit-review-queue.json dentro del workspace privado ignorado por Git. No necesita volver a descargar ni preparar las obras: npm --prefix 2 run audit:authorized-development-corpus:review -- --workspace ./.private-development-corpus vuelve a leer el workspace, valida hashes/identidades y exporta la cola.
+
+La exportación conserva solo identificadores y metadatos internos, rutas upstream/commit fijado, métricas y coordenadas 1-based del Markdown bruto. No incluye glifos, texto, líneas, offsets ni excerpts. El destino rechaza enlaces simbólicos, se escribe temporalmente y se reemplaza atómicamente con permisos 0600. Una cola vacía también es válida y no equivale a aprobación lingüística. No realiza correcciones ni modifica gates. Ficha completa: [DATA-190](DATA_190_PRIVATE_SOURCE_FIT_REVIEW_EXPORT.md).
+

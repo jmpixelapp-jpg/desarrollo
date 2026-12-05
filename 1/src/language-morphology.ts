@@ -22,6 +22,8 @@ export const MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS = 1_048_576;
 export const MAX_LANGUAGE_MORPHOLOGY_SURFACE_GRAPHEMES = 2_048;
 export const MAX_LANGUAGE_MORPHOLOGY_PACKAGE_RESOURCE_BYTES = 16 * 1024 * 1024;
 export const MAX_LANGUAGE_MORPHOLOGY_PACKAGE_TOTAL_BYTES = 32 * 1024 * 1024;
+export const MAX_LANGUAGE_MORPHOLOGY_GENERATED_FORMS = 250_000;
+export const MAX_LANGUAGE_MORPHOLOGY_RULES_PER_LEXEME = 32;
 
 const UPOS = new Set([
   "ADJ", "ADP", "ADV", "AUX", "CCONJ", "DET", "INTJ", "NOUN", "NUM",
@@ -393,6 +395,71 @@ function makeTokenResult(
   });
 }
 
+function generateReviewedParadigmEntries(
+  baseEntries: readonly PreparedEntry[],
+  rules: readonly LanguageMorphologyParadigmRule[],
+  languageTag: string
+): { readonly entries: readonly PreparedEntry[]; readonly generatedCount: number } | null {
+  const rulesBySource = new Map<string, LanguageMorphologyParadigmRule[]>();
+  for (const rule of rules) {
+    const key = rule.upos + "\u0000" + rule.sourceFeatureBundle;
+    const group = rulesBySource.get(key);
+    if (group === undefined) rulesBySource.set(key, [rule]);
+    else group.push(rule);
+  }
+  const generated: PreparedEntry[] = [];
+  const seen = new Set<string>();
+  for (const base of baseEntries) {
+    const baseEntry = base.entry;
+    const matchingRules = rulesBySource.get(baseEntry.upos + "\u0000" + baseEntry.featureBundle) ?? [];
+    if (matchingRules.length > MAX_LANGUAGE_MORPHOLOGY_RULES_PER_LEXEME) return null;
+    for (const rule of matchingRules) {
+      if (rule.languageTag !== languageTag || rule.variantTag !== baseEntry.variantTag) continue;
+      const lemma = normalizeUnicodeCanonical(baseEntry.lemma, "NFC");
+      if (!lemma.endsWith(rule.removeSuffix)) continue;
+      const stem = rule.removeSuffix.length === 0
+        ? lemma
+        : lemma.slice(0, lemma.length - rule.removeSuffix.length);
+      const generatedSurface = normalizeUnicodeCanonical(stem + rule.appendSuffix, "NFC");
+      if (generatedSurface.length === 0 ||
+          generatedSurface.length > MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS ||
+          generatedSurface === base.normalizedSurface &&
+            rule.targetFeatureBundle === baseEntry.featureBundle) continue;
+      const graphemes = segmentExtendedGraphemes(
+        generatedSurface, MAX_LANGUAGE_MORPHOLOGY_SURFACE_GRAPHEMES
+      );
+      if (graphemes === null || graphemes.graphemeCount === 0) return null;
+      const identity = rule.resourceId + "\u0000" + rule.ruleId + "\u0000" +
+        baseEntry.entryId + "\u0000" + generatedSurface;
+      if (seen.has(identity)) continue;
+      seen.add(identity);
+      if (generated.length >= MAX_LANGUAGE_MORPHOLOGY_GENERATED_FORMS) return null;
+      const virtualEntry = Object.freeze({
+        ...baseEntry,
+        surfaceForm: generatedSurface,
+        featureBundle: rule.targetFeatureBundle
+      });
+      generated.push(Object.freeze({
+        entry: virtualEntry,
+        normalizedSurface: generatedSurface,
+        features: parseFeatureBundle(rule.targetFeatureBundle)!,
+        derivation: Object.freeze({
+          ruleId: rule.ruleId,
+          baseEntryId: baseEntry.entryId,
+          ruleResourceId: rule.resourceId,
+          ruleResourceSha256: rule.resourceSha256,
+          sourceReference: rule.sourceReference,
+          reviewEvidenceReference: rule.reviewEvidenceReference
+        })
+      }));
+    }
+  }
+  return Object.freeze({
+    entries: Object.freeze(generated),
+    generatedCount: generated.length
+  });
+}
+
 function isLetterOrMark(value: string): boolean {
   return /[\p{Letter}\p{Mark}]/u.test(value);
 }
@@ -642,14 +709,16 @@ export async function loadApprovedLanguageMorphologyFromPackage(input: unknown):
 
 export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyResult {
   if (!isRecord(input) || !onlyKeys(input, [
-    "languageTag", "startUtf16", "text", "tokens", "entries"
+    "languageTag", "startUtf16", "text", "tokens", "entries", "paradigmRules"
   ]) || typeof input.languageTag !== "string" || !Number.isSafeInteger(input.startUtf16) ||
       (input.startUtf16 as number) < 0 || typeof input.text !== "string" ||
       input.text.length > MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS ||
       !Array.isArray(input.entries) || input.entries.length === 0 ||
       input.entries.length > MAX_LANGUAGE_MORPHOLOGY_ENTRIES ||
       !VERIFIED_MORPHOLOGY_ENTRY_COLLECTIONS.has(input.entries as object) ||
-      (input.tokens !== undefined && !Array.isArray(input.tokens))) {
+      (input.tokens !== undefined && !Array.isArray(input.tokens)) ||
+      (input.paradigmRules !== undefined &&
+        !isVerifiedLanguageMorphologyParadigmRuleCollection(input.paradigmRules))) {
     return reject("invalid-morphology-input", "Se requieren locale, bloque, offsets y un array de entradas cargado desde un paquete verificado.");
   }
 
@@ -683,6 +752,22 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
     }
   }
 
+  const paradigmRules = input.paradigmRules as readonly LanguageMorphologyParadigmRule[] | undefined;
+  if (paradigmRules !== undefined) {
+    const ruleIds = new Set<string>();
+    for (const rule of paradigmRules) {
+      if (rule.languageTag !== language.baseLanguage) {
+        return reject("morphology-paradigm-language-mismatch",
+          "Un paradigma pertenece a otro idioma base.");
+      }
+      if (ruleIds.has(rule.ruleId)) {
+        return reject("duplicate-morphology-paradigm-rule",
+          "ruleId de paradigma duplicado.");
+      }
+      ruleIds.add(rule.ruleId);
+    }
+  }
+
   if (entries.length === 0) {
     return Object.freeze({
       schemaVersion: LANGUAGE_MORPHOLOGY_SCHEMA_VERSION,
@@ -701,11 +786,23 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
     });
   }
 
+  let generatedCount = 0;
+  let lookupEntries = entries;
+  if (paradigmRules !== undefined) {
+    const generated = generateReviewedParadigmEntries(entries, paradigmRules, language.baseLanguage);
+    if (generated === null) {
+      return reject("morphology-paradigm-generation-budget-exceeded",
+        "Los paradigmas exceden el máximo de reglas por lexema o de formas generadas.");
+    }
+    generatedCount = generated.generatedCount;
+    lookupEntries = [...entries, ...generated.entries];
+  }
+
   const dictionaryMode = DICTIONARY_SEGMENTATION_LANGUAGES.has(language.baseLanguage);
   let output: readonly Omit<LanguageMorphologyTokenResult, "index">[];
   if (dictionaryMode) {
     const caseFoldMode: UnicodeCaseFoldMode = language.baseLanguage === "tr" ? "turkic" : "default";
-    const scanned = dictionaryScan(text, startUtf16, entries, caseFoldMode);
+    const scanned = dictionaryScan(text, startUtf16, lookupEntries, caseFoldMode);
     if (scanned === null) return reject("morphology-grapheme-budget-exceeded", "El bloque excede el presupuesto de grafemas morfológicos.");
     output = scanned;
   } else {
@@ -717,7 +814,7 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
     let previousEnd = startUtf16;
     const caseFoldMode: UnicodeCaseFoldMode = language.baseLanguage === "tr" ? "turkic" : "default";
     const entriesBySurface = new Map<string, PreparedEntry[]>();
-    for (const prepared of entries) {
+    for (const prepared of lookupEntries) {
       const lookupKey = foldUnicodeCase(prepared.normalizedSurface, caseFoldMode);
       const group = entriesBySurface.get(lookupKey);
       if (group === undefined) entriesBySurface.set(lookupKey, [prepared]);
@@ -768,7 +865,9 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
       resolution: "exact-variant"
     }),
     source: Object.freeze({ startUtf16, endUtf16, textLengthUtf16: text.length }),
-    method: "reviewed-exact-form-lookup-with-unicode-full-case-fold",
+    method: paradigmRules === undefined
+      ? "reviewed-exact-form-lookup-with-unicode-full-case-fold"
+      : "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-approved-paradigm-rules",
     coverage: Object.freeze({
       lexicalUnitCount: tokens.length,
       analyzedTokenCount,
@@ -780,6 +879,7 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
     warnings: Object.freeze([
       ...(ambiguousTokenCount > 0 ? ["ambiguous-surface-forms-retain-all-approved-analyses"] : []),
       ...(unmatchedTokenCount > 0 ? ["unknown-surface-forms-left-unanalysed"] : []),
+      ...(generatedCount > 0 ? ["reviewed-paradigm-rules-generated-" + generatedCount + "-candidate-forms"] : []),
       ...(tokens.length === 0 && hasLetters ? ["no-lexical-units-could-be-segmented-from-approved-entries"] : [])
     ]),
     limitations: LIMITATIONS

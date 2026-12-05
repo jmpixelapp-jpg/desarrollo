@@ -1,3 +1,11 @@
+## 2026-12-04 — DATA-188: diagnósticos estables para recepción incompleta
+
+- Se añadieron los campos `diagnosticCode` y `recommendedAction` a cada slot del informe de auditoría.
+- Los códigos separan slot normal, recurso sin payload, declaración sin archivo JSONL, JSONL sin metadatos, metadatos corruptos y fallo general de validación.
+- Los casos bloqueados recomiendan preservar archivos y revisión manual; no hay acciones destructivas ni reparación automática.
+- Pruebas ampliadas en `tests/original-source-intake-workspace.test.mjs`, incluido un manifiesto JSON corrupto y payload vacío.
+- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_188_INTAKE_RECOVERY_DIAGNOSTIC_CODES.md`.
+
 ## 2026-12-04 — DATA-187: evitar truncado de JSONL por recepciones concurrentes
 
 - Se detectó una carrera en `persistOriginalSourceCorpusToIntake`: procesos competidores abrían el mismo `documents.jsonl` vacío antes de reservar `resource.json`; el perdedor podía ejecutar `truncate(0)` sobre el archivo del ganador durante rollback.

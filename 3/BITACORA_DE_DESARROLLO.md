@@ -2630,3 +2630,13 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Regresión nueva: consolida a la vez revisión causal-temporal, epistemológica, referencial, ciclos, conocimiento no enlazado y eventos de estado de personaje no enlazados; verifica el orden total estable.
 - Pruebas sintéticas originales; no se ingirieron corpus ni textos externos.
 - CI/typecheck/build pendientes de confirmación.
+
+
+## 2026-12-05 — diálogo y adquisición de conocimiento: orden estable
+
+- Brecha: el integrador diálogo-conocimiento utilizaba `localeCompare` en el desempate de adquisiciones y en el orden final de hallazgos.
+- Corrección: comparación ordinal UTF-16 explícita para IDs de evento, documento e intervención.
+- Prueba de regresión: permuta la entrada y comprueba el mismo orden de hallazgos y adquisiciones para IDs `Z`, `a` y `ä`.
+- Se mantienen las salvaguardas: una adquisición posterior compatible no demuestra causalidad ni comprensión; no se infiere transferencia desde el diálogo.
+- Pruebas con datos sintéticos originales; no se utilizaron corpus externos.
+- CI pendiente de resultado.

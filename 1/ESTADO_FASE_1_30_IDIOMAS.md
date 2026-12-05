@@ -1,3 +1,13 @@
+## 2026-12-05 — RUNTIME-30: CI focalizada actualizada y verificación documental
+
+- [Run #47504128797](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504128797): build/type-check PASS, guardas de política 9/9 PASS y suite RUNTIME-30 **310/310 PASS**, 0 fallos. La lista de pruebas incluye la comprobación de consistencia de estado y las regresiones de evidencia contextual.
+- La suite integral previa run #47503713196 reportó 2.289/2.290 por un único encabezado documental fuera de la expectativa. Se restauraron los rótulos histórico/vigente y la prueba de consistencia pasó en el run focalizado; no se atribuye un nuevo total a la suite integral completa porque no se repitió en ese mismo workflow.
+- Matriz Node.js 26 para Windows, Ubuntu y macOS: 3/3 SUCCESS en run #47503713196.
+- Entrenamiento privado de corpus real ya completado en run #47502984183; repetición sobre runtime 0.6.37/0.4.0 todavía en curso.
+- La aceptación lingüística continúa **0/30 idiomas y 0/97 variantes**; el perfil estadístico no es gold ni certificación de comprensión.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: primer entrenamiento estadístico real completado (30/30)
 
 **Ejecución:** [workflow de entrenamiento autorizado #47502984183](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47502984183), terminado `success`.

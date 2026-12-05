@@ -81,6 +81,7 @@ export interface MultilingualDocumentReadingContextReport {
     eventsWithPronouns: number;
     eventsWithDialogue: number;
     eventsWithSpeakerCandidates: number;
+    eventsWithUnattributedQuotedDialogue: number;
     eventsWithEntityCooccurrences: number;
     eventsWithTemporalLinks: number;
     eventsWithCausalCandidates: number;
@@ -461,6 +462,12 @@ export function buildMultilingualDocumentReadingContext(input: {
       reviewSignals.push("pronoun-word-internal-use-requires-review");
     }
     if (speakerItems.some(item => item.status === "ambiguous")) reviewSignals.push("dialogue-speaker-ambiguous");
+    // A quoted span without an overlapping speaker hypothesis must remain visible
+    // as an explicit review task; absence of a candidate is not evidence of silence.
+    if (quoteItems.some(quote => !speakerItems.some(candidate =>
+      overlaps(candidate.utteranceEvidence, quote.quoteEvidence)))) {
+      reviewSignals.push("quoted-dialogue-speaker-unresolved");
+    }
     if (temporalItems.some(item => item.status === "ambiguous" ||
         item.referenceSelectionStatus === "ambiguous" || item.relation === "unresolved")) {
       reviewSignals.push("temporal-reference-unresolved");
@@ -521,6 +528,8 @@ export function buildMultilingualDocumentReadingContext(input: {
       eventsWithPronouns: count(item => item.pronounReferences.length > 0),
       eventsWithDialogue: count(item => item.quotedDialogue.length > 0 || item.dialogueSignals.length > 0),
       eventsWithSpeakerCandidates: count(item => item.speakerCandidates.length > 0),
+      eventsWithUnattributedQuotedDialogue: count(item =>
+        item.reviewSignals.includes("quoted-dialogue-speaker-unresolved")),
       eventsWithEntityCooccurrences: count(item => item.entityCooccurrences.length > 0),
       eventsWithTemporalLinks: count(item => item.temporalLinks.length > 0),
       eventsWithCausalCandidates: count(item => item.causalFragmentCandidates.length > 0),

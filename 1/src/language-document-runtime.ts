@@ -66,7 +66,7 @@ import {
 } from "./canonical-document-language-segmentation.js";
 
 export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.11.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.36" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.37" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -1365,11 +1365,27 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
       const contextProfile = matches(semanticContextProfiles);
       const semanticProfile = matches(semanticRelationProfiles);
       const pragmaticsProfile = matches(pragmaticsProfiles);
+      const interpretationContextBlock = sentence.blocks.find(block =>
+        block.nodeId === syntaxProfile.nodeId
+      );
+      const interpretationContextText = interpretationContextBlock === undefined
+        ? "" : document.text.slice(
+          interpretationContextBlock.startUtf16, interpretationContextBlock.endUtf16
+        );
+      const interpretationContextIsBounded = interpretationContextBlock !== undefined &&
+        interpretationContextText.length <= Math.min(
+          MAX_LANGUAGE_SEMANTIC_CONTEXT_WINDOW_UNITS,
+          MAX_LANGUAGE_PRAGMATICS_CONTEXT_WINDOW_UNITS
+        );
       const analysis = reconcileLanguageInterpretationEvidence({
         languageTag: syntaxProfile.analysis.status === "unavailable"
           ? syntaxProfile.analysis.language.tag
           : syntaxProfile.analysis.language.tag,
         sentence: syntaxSentence,
+        ...(interpretationContextIsBounded && interpretationContextBlock !== undefined ? {
+          contextText: interpretationContextText,
+          contextStartUtf16: interpretationContextBlock.startUtf16
+        } : {}),
         ...(morphologyProfile === undefined ? {} : { morphology: morphologyProfile.analysis }),
         ...(grammaticalProfile === undefined ? {} : { grammaticalRelations: grammaticalProfile.analysis }),
         ...(contextProfile === undefined ? {} : { contextualMeaning: contextProfile.analysis }),

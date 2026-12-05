@@ -98,3 +98,14 @@ La cola inicial DATA-186 identifica scripts y conteos, pero las líneas candidat
 4. El recorrido DATA-185 verifica que el manifiesto privado incorpora el esquema y que la salida pública no incorpora líneas ni metadatos por fuente.
 
 **Próximo paso operativo:** ejecutar la siguiente adquisición privada DATA-185 con el adaptador DATA-189; revisar las líneas devueltas de Tomóchic e I Canti contra los facsímiles de sus ediciones fijadas. No corregir OCR hasta tener página/folio y una decisión editorial registrada.
+
+
+## 10. Validación CI DATA-189 (5 de diciembre de 2026)
+
+PR [#357](https://github.com/jmpixelapp-jpg/desarrollo/pull/357), commit `1e1df4e2e193f0acd19d3a154007dbcaad945448`:
+
+- DATA-185 [#47478866184](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478866184): **success**. Build de Área 2, regresiones DATA-185/DATA-189 y suite completa de Área 2 aprobados.
+- Área 2→3 [#47478866149](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478866149): **success**. Builds independientes, suites completas de Áreas 2/3 e integración real 2→3 aprobados.
+- Transversal [#47478866206](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478866206): **failure** por una prueba de Área 1: `approved prefix rules generate prefixed forms and preserve derivation provenance`, en `language-morphology.test.mjs:413`, con `lemma` indefinido. Los builds de Áreas 1/2/3 y las suites de Áreas 2/3 pasaron; la suite de Área 2 y la integración real cruzada también pasaron.
+- La adquisición de los cinco textos quedó skipped en CI porque el evento era `pull_request`; no se recalcularon todavía líneas reales con DATA-189.
+- Próximo paso: ejecutar la adquisición privada con DATA-189 y revisar las líneas nuevas contra los facsímiles. No elevar gates ni corregir OCR automáticamente.

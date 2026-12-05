@@ -566,7 +566,7 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
   if (lines.length > maxDocuments + 1) throw new RangeError("JSONL excede el máximo de documentos.");
   const parsed: ParsedCorpusDocument[] = [];
   const documentIds = new Set<string>();
-  const textDigests = new Set<string>();
+  const normalizedTextDigests = new Set<string>();
   const sourcePartitions = new Map<string,string>();
   const sourceOwners = new Map<string,string>();
   let totalTextUnits = 0;
@@ -586,10 +586,18 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
       new Set(resource.observedScripts),resource.family);
     if (documentIds.has(document.documentId)) throw new Error("documentId duplicado: " + document.documentId + ".");
     documentIds.add(document.documentId);
-    const textDigest = sha256Utf8(document.text);
+    // Huella de comparación temporal: NFKC + saltos de línea canónicos +
+    // colapso de espacios. El texto original y su hash de recibo no se modifican.
+    const duplicateComparisonText = document.text.normalize("NFKC")
+      .replace(/\r\n?/gu, "\n")
+      .replace(/\s+/gu, " ")
+      .trim();
+    const textDigest = sha256Utf8(duplicateComparisonText);
     const variantDigest = document.variantTag + ":" + textDigest;
-    if (textDigests.has(variantDigest)) throw new Error("Texto duplicado en variante " + document.variantTag + ".");
-    textDigests.add(variantDigest);
+    if (normalizedTextDigests.has(variantDigest)) {
+      throw new Error("Texto duplicado tras normalización Unicode/espacios en variante " + document.variantTag + ".");
+    }
+    normalizedTextDigests.add(variantDigest);
     const previousPartition = sourcePartitions.get(document.sourceId);
     if (previousPartition !== undefined && previousPartition !== document.partition) {
       throw new Error("Fuga de partición: sourceId " + document.sourceId + " aparece en varias particiones.");

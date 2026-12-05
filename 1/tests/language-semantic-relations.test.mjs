@@ -338,3 +338,25 @@ test("rejects syntax candidates whose token spans do not match the sentence sour
   assert.equal(result.coverage.relationCount,0);
   assert.deepEqual(result.candidates,[]);
 });
+
+
+test("rejects syntax candidates with dangling dependency endpoints",async()=>{
+  const {analyzeLanguageSemanticRelations}=await import("../dist/index.js");
+  const {loaded}=await loadFrames();
+  assert.equal(loaded.status,"loaded");
+  const sentence={
+    index:0,startUtf16:0,endUtf16:SENTENCE.length,text:SENTENCE,status:"analyzed",
+    candidates:[{
+      entryId:"synthetic-dangling-dependency",annotationKind:"dependency-tree",
+      tokens:TOKENS,
+      dependencies:[...DEPENDENCIES,{...DEPENDENCIES[0],dependentId:99999}]
+    }]
+  };
+  const result=analyzeLanguageSemanticRelations({
+    languageTag:"en",sentence,entries:loaded.entries
+  });
+  assert.equal(result.status,"partial");
+  assert.equal(result.coverage.matchedFrameCount,0);
+  assert.equal(result.coverage.relationCount,0);
+  assert.deepEqual(result.candidates,[]);
+});

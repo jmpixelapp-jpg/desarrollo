@@ -15,6 +15,8 @@ test("the historic 29-document third-party corpus is quarantined and not current
   const manifest = JSON.parse(await read("corpus/human/manifest.json"));
   assert.equal(manifest.policy.currentPolicyId, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
   assert.equal(manifest.policy.currentStatus, "historical-records-quarantined-under-reference-only-policy");
+  assert.match(permission, /Ámbito.*exclusivamente RUNTIME-30/u);
+  assert.match(agentRules, /RUNTIME-30 solamente/u);
   assert.equal(manifest.policy.externalTextUseAllowed, false);
   assert.equal(manifest.policy.sourceSpecificAuthorization.authorized, false);
   assert.equal(manifest.policy.sourceSpecificAuthorization.status, "not-authorized-under-reference-only-policy");

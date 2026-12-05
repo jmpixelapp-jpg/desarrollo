@@ -39,7 +39,7 @@ const CUES: Readonly<Record<NarrativeTemporalRelation, readonly string[]>> = Obj
     "після цього","după aceea","poté","หลังจากนั้น","bagefter","etterpå","அதன் பிறகு","dopo","후에","इसके बाद","এরপর","بعد میں","daha sonra","після цього","αργότερα","אחר כך","пізніше","mai târziu","později","senere","senare","μετά","mai târziu","mais tarde","más tarde","later","senere"
   ]),
   before: Object.freeze([
-    "before","earlier","previously","antes","anteriormente","avant","auparavant","vorher",
+    "before","earlier","previously","flashback","in a flashback","years earlier","decades earlier","antes","anteriormente","años antes","años atrás","décadas antes","en un flashback","en retrospectiva","avant","auparavant","vorher",
     "zuvor","до","ранее","前に","之前","قبل","پیش از","पहले","আগে","önce","przed",
     "före","innan","înainte","před","আগে","اس سے پہلے","öncesinde","wcześniej","tidigare","پیش از آن","sebelumnya","trước đó","νωρίτερα","לפני כן","до цього","înainte de","předtím","ก่อนหน้านั้น","før","før det","அதற்கு முன்",
     "prima di","vor","vooraf","раніше","その前に","그 전에","इससे पहले","তার আগে","اس سے پہلے",

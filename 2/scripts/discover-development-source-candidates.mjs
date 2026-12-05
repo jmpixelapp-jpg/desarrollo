@@ -348,7 +348,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const args = process.argv.slice(2);
   const checkOnly = args.length === 1 && args[0] === "--check";
   if (args.length > 0 && !checkOnly) {
-    process.stderr.write("Uso: node scripts/discover-development-source-candidates.mjs [--check]\\n");
+    process.stderr.write("Uso: node scripts/discover-development-source-candidates.mjs [--check]\n");
     process.exitCode = 2;
   } else main({ checkOnly }).catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "Error DATA-191 desconocido.") + "\n");

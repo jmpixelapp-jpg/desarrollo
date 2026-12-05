@@ -202,7 +202,14 @@ export function buildNarrativeWorkContext(input: {
     a.evidence.start-b.evidence.start||a.eventId.localeCompare(b.eventId));
   temporalEdges.sort((a,b)=>a.relationId.localeCompare(b.relationId));
   causalEdges.sort((a,b)=>a.linkId.localeCompare(b.linkId));
-  impacts.sort((a,b)=>a.impactId.localeCompare(b.impactId));
+  const eventOrder = (eventId: string) => {
+    const event = eventById.get(eventId)!;
+    return [documentOrderRank.get(event.evidence.documentId)!, event.evidence.start] as const;
+  };
+  impacts.sort((a,b)=>{
+    const left=eventOrder(a.eventId),right=eventOrder(b.eventId);
+    return left[0]-right[0]||left[1]-right[1]||a.impactId.localeCompare(b.impactId);
+  });
   characters.sort((a,b)=>a.scopedCharacterId.localeCompare(b.scopedCharacterId));
   return Object.freeze({version:NARRATIVE_WORK_CONTEXT_VERSION,projectId,documents:Object.freeze(documents),events:Object.freeze(events),
     temporalEdges:Object.freeze(temporalEdges),causalEdges:Object.freeze(causalEdges),characterImpacts:Object.freeze(impacts),

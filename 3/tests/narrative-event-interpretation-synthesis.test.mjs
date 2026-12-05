@@ -449,7 +449,13 @@ test("recovers supported dialogue from an earlier event in the same document bef
    resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event"],matchStatus:"unique-containing-event"},
   {utteranceId:"overlapping-decision-turn",utteranceEvidence:evidence("chapter-1","Ana seguía hablando.",38),
    speakerId:"ana",recipientId:"guard",timelineId:"main",eventKind:"statement",sourceStatus:"supported",
-   resolutionStatus:"not-confirmed",eventCandidateIds:["decision-event"],matchStatus:"unique-containing-event"}
+   resolutionStatus:"not-confirmed",eventCandidateIds:["decision-event"],matchStatus:"unique-containing-event"},
+  {utteranceId:"other-revision-turn",utteranceEvidence:{...evidence("chapter-1","El guardia avisó.",0),revision:2},
+   speakerId:"guard",recipientId:"ana",timelineId:"main",eventKind:"warning",sourceStatus:"supported",
+   resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event"],matchStatus:"unique-containing-event"},
+  {utteranceId:"other-project-turn",utteranceEvidence:{...evidence("chapter-1","El guardia avisó.",0),projectId:"other-project"},
+   speakerId:"guard",recipientId:"ana",timelineId:"main",eventKind:"warning",sourceStatus:"supported",
+   resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event"],matchStatus:"unique-containing-event"}
  ]};
  const report=synthesizeNarrativeEventInterpretation({work:sameDocumentWork,characterArcs,dialogueBridge});
  const decision=report.dossiers.find(x=>x.eventId==="decision-event").characterArcEntries[0];

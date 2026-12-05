@@ -433,3 +433,6 @@ La síntesis de COMPRENSIÓN-30 exige coincidencia literal del fragmento citado 
 
 
 COMPRENSIÓN-30: la recuperación de conocimiento histórico entre capítulos exige continuidad revisada e identidad `sourceCharacterId` estable. Reutilizar un `continuityGroupId` no permite transferir conocimientos entre personajes. La detección de contradicciones aplica el mismo aislamiento. Regresión sintética incorporada; commits `e4a135c`, `27c471d`; CI pendiente.
+
+
+COMPRENSIÓN-30 incorpora estado temporal del ítem al momento de una decisión. La síntesis identifica la última observación previa por personaje/dominio/ítem/timeline y registra si fue olvidado, rechazado, corregido, observado o requiere revisión. Empates y evidencia ambigua no se fuerzan a una conclusión. Cada estado apunta a `itemStateEvidenceEntryId`. Commits `8e7d47a`, `4add8b0`, `9154af3`, `9a5a6ab`; CI pendiente.

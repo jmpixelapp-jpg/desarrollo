@@ -10,62 +10,60 @@ const AREA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(AREA, "..");
 const read = (p) => readFile(path.join(AREA, p), "utf8");
 
-test("el permiso del propietario autoriza entrenamiento y evaluación condicionados por licencia", async () => {
+test("el permiso del propietario limita los recursos externos a consulta de referencia", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agent = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
-  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-LICENSED-EXTERNAL-DATA-2026-12-04");
-  assert.match(permission, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
-  assert.ok(permission.includes("entrenamiento y/o evaluación"));
-  assert.match(permission, /Revisión obligatoria por fuente/u);
-  assert.match(permission, /CC BY 4\.0/u);
-  assert.match(agent, /OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
-  assert.ok(agent.includes("entrenamiento y/o evaluación"));
+  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
+  assert.match(permission, /consulta externa de referencia/u);
+  assert.match(permission, /NO autoriza descargar, importar, copiar, almacenar, procesar ni reutilizar corpus/u);
+  assert.match(agent, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
+  assert.match(agent, /no corpus externo/u);
 });
 
-test("la política distingue permisos de descarga, entrenamiento, evaluación y redistribución", async () => {
+test("la política bloquea corpus externo en fixtures, datasets, evaluación y entrenamiento", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
-  assert.match(permission, /descargar, almacenar, procesar/u);
-  assert.match(permission, /CC BY-NC/u);
-  assert.match(permission, /CC BY-ND/u);
-  assert.match(permission, /No eludir/u);
+  assert.match(permission, /fixtures, datasets, evaluación, validación, entrenamiento/u);
+  assert.match(permission, /componentes originales e independientes/u);
 });
 
-test("el registro Tatoeba permite únicamente CC0 1.0 y CC BY 2.0 FR con atribución", async () => {
+test("el registro Tatoeba mantiene suspendidos descarga, importación, evaluación y entrenamiento", async () => {
   const { registry, tatoeba } = await loadSourceRegistry();
   assert.equal(registry.authorization.currentPolicyId, EXTERNAL_CORPUS_POLICY_ID);
-  assert.equal(registry.authorization.trainingAllowed, true);
-  assert.equal(registry.authorization.evaluationAllowed, true);
+  assert.equal(registry.authorization.externalDownloadAllowed, false);
+  assert.equal(registry.authorization.externalImportAllowed, false);
+  assert.equal(registry.authorization.trainingAllowed, false);
+  assert.equal(registry.authorization.evaluationAllowed, false);
   assert.equal(registry.authorization.productIncorporationAuthorized, false);
   assert.equal(registry.authorization.redistributionAllowed, false);
-  assert.deepEqual([...tatoeba.licensesAllowed].sort(), ["CC BY 2.0 FR", "CC0 1.0"]);
-  assert.deepEqual([...tatoeba.trainingLicensePolicy.allowed].sort(), ["CC BY 2.0 FR", "CC0 1.0"]);
-  assert.equal(tatoeba.projectOwnerTrainingAllowed, true);
+  assert.deepEqual(tatoeba.licensesAllowed, []);
+  assert.deepEqual(tatoeba.trainingLicensePolicy.allowed, []);
+  assert.equal(tatoeba.projectOwnerTrainingAllowed, false);
+  assert.match(tatoeba.trainingLicensePolicy.adapterStatus, /SUSPENDED/u);
   assert.equal(tatoeba.audioIncluded, false);
-  assert.ok(tatoeba.trainingLicensePolicy.requirements.includes("preserve contributor attribution for CC BY 2.0 FR"));
   assert.equal(tatoeba.languageCodes.length, 30);
 });
 
-test("el registro de Tatoeba conserva el alcance de texto, procedencia y 30 códigos", async () => {
-  const source = await read("data/external-corpus/sources.json");
-  const registry = JSON.parse(source);
-  const tatoeba = registry.sources.find(item => item.id === "tatoeba");
-  assert.equal(tatoeba.audioIncluded, false);
-  assert.equal(tatoeba.languageCodes.length, 30);
-  assert.equal(tatoeba.trainingLicensePolicy.allowed.length, 2);
-  assert.match(tatoeba.trainingLicensePolicy.adapterStatus, /ACTIVE/u);
-});
-
-test("solo los entrypoints Tatoeba con auditoría de licencia están permitidos", () => {
-  const allowed = [
-    "acquire-tatoeba-corpus.mjs","audit-tatoeba-corpus.mjs",
-    "prepare-private-external-training-data.mjs","audit-external-corpus-quality.mjs",
-    "prepare-external-training-manifest.mjs","read-external-training-manifest.mjs",
-    "train-character-ngram-profiles.mjs","prepare-and-train-external-corpus-profiles.mjs"
-  ];
-  for (const operation of allowed) assert.doesNotThrow(() => assertExternalCorpusOperationDisabled(operation));
-  for (const operation of ["import-common-voice-transcripts.mjs","acquire-cldr-reference-data.mjs","prepare-wikisource-training-corpus.mjs"]) {
-    assert.throws(() => assertExternalCorpusOperationDisabled(operation), { code: "EXTERNAL_CORPUS_OPERATION_DISABLED" });
+test("el guard rechaza todos los entrypoints externos de adquisición y entrenamiento", () => {
+  for (const operation of [
+    "acquire-tatoeba-corpus.mjs", "audit-tatoeba-corpus.mjs",
+    "prepare-private-external-training-data.mjs", "audit-external-corpus-quality.mjs",
+    "prepare-external-training-manifest.mjs", "read-external-training-manifest.mjs",
+    "train-character-ngram-profiles.mjs", "prepare-and-train-external-corpus-profiles.mjs",
+    "import-common-voice-transcripts.mjs", "prepare-ud-word-segmentation-profiles.mjs"
+  ]) {
+    assert.throws(() => assertExternalCorpusOperationDisabled(operation), {
+      code: "EXTERNAL_CORPUS_OPERATION_DISABLED"
+    });
   }
+});
+
+test("los scripts del paquete conservan entrypoints bloqueados para operaciones externas", async () => {
+  const area1 = JSON.parse(await read("../package.json"));
+  assert.match(area1.scripts["acquire:tatoeba"], /acquire-tatoeba-corpus\\.mjs/u);
+  assert.match(area1.scripts["prepare:external-training-data"], /prepare-private-external-training-data\\.mjs/u);
+  assert.match(area1.scripts["train:character-ngram-profiles"], /train-character-ngram-profiles\\.mjs/u);
+  assert.match(area1.scripts["acquire:cldr-reference"], /external-corpus-policy-block\\.mjs/u);
+  assert.match(area1.scripts["import:common-voice"], /external-corpus-policy-block\\.mjs/u);
 });
 
 test("el workflow de Area 1 ejecuta regresiones sin adquirir corpus externo", async () => {

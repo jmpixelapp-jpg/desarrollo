@@ -418,3 +418,6 @@ Los dos consumidores del índice dialogal (`precedingDialogueContext` y `dialogu
 ### COMPRENSIÓN-30 — anotaciones causales múltiples por par de eventos
 
 La síntesis conserva todas las anotaciones causales paralelas y sus evidencias. La agregación no oculta una relación ambigua detrás de otra respaldada: el par solo se informa como respaldado cuando todos sus enlaces lo están. Regresión sintética añadida; CI pendiente. Commits `7d4da5a`, `f8a5d75`, `46647d0`.
+
+
+COMPRENSIÓN-30 valida unicidad de `characterId` en dossiers y de `annotationId` dentro de cada personaje; evita que un índice Map oculte anotaciones duplicadas y distorsione los enlaces de decisiones/consecuencias. Regresiones sintéticas añadidas; commits `08378d4` y `6128931`; CI pendiente.

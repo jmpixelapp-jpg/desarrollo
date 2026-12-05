@@ -22,3 +22,8 @@ El segmentador estructural de TXT y Markdown reconoce U+2028 LINE SEPARATOR y U+
 1. Ejecutar la suite completa de RUNTIME-30 y la matriz de runtimes.
 2. Revisar consumidores de `StructuralLineEnding` para asegurar compatibilidad de tipos.
 3. Verificar la integración con DATA-30 y COMPRENSIÓN-30.
+
+
+## Límite de bloques cercados Markdown
+
+El `excerpt` y el span de un bloque de código cercado incluyen el terminador físico de la línea de cierre (LF, CRLF, CR, U+2028 o U+2029) cuando existe. El bloque siguiente comienza inmediatamente después de ese terminador. Así los fragmentos son slices contiguos de la fuente y `reconstruct` puede reconstruir el documento sin pérdida ni duplicación.

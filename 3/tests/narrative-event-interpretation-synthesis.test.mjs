@@ -89,6 +89,7 @@ test("adds earlier same-document knowledge and memory as candidate context for c
   {annotationId:"decision-context",kind:"decision",eventId:"e1",chronologyOrder:5,timelineId:"main",status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-1","Ana abrió la puerta.")}
  ]}]};
  const characterKnowledgeContext={projectId:"synthesis-project",evolution:{tracks:[{entries:[
+  {entryId:"prior-chapter-knowledge",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",scopedCharacterId:"chapter-0@1::ana",itemId:"secret",timelineId:"main",documentId:"chapter-0",revision:1,documentOrder:0,chronologyOrder:99,eventKind:"acquired",epistemicOrOriginKind:"observed",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-0","Ana conocía el secreto.")},
   {entryId:"memory-baseline",domain:"memory",continuityGroupId:"g-ana",sourceCharacterId:"ana",scopedCharacterId:"chapter-1@1::ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:0,eventKind:"recalled",epistemicOrOriginKind:"remembered",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
   {entryId:"baseline-knowledge",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",scopedCharacterId:"chapter-1@1::ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:1,eventKind:"acquired",epistemicOrOriginKind:"observed",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
   {entryId:"midpoint-knowledge",domain:"knowledge",continuityGroupId:"g-ana",sourceCharacterId:"ana",scopedCharacterId:"chapter-1@1::ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:1.5,eventKind:"corroborated",epistemicOrOriginKind:"observed",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
@@ -104,21 +105,21 @@ test("adds earlier same-document knowledge and memory as candidate context for c
  ]}]}};
  const report=synthesizeNarrativeEventInterpretation({work,characterArcs,characterKnowledgeContext});
  const decision=report.dossiers.find(x=>x.eventId==="e1").characterArcEntries[0];
- assert.deepEqual(decision.precedingKnowledgeContext.map(x=>x.entryId),["memory-baseline","baseline-knowledge","midpoint-knowledge","same-time-knowledge","prior-knowledge","ambiguous-memory","ambiguous-contradiction"]);
+ assert.deepEqual(decision.precedingKnowledgeContext.map(x=>x.entryId),["prior-chapter-knowledge","memory-baseline","baseline-knowledge","midpoint-knowledge","same-time-knowledge","prior-knowledge","ambiguous-memory","ambiguous-contradiction"]);
  assert.equal(decision.precedingKnowledgeContext[0].contextStatus,"earlier-ordered-observation");
  assert.equal(decision.precedingKnowledgeContext[0].declaredContradictionStatus,"no-declared-contradiction");
- assert.equal(decision.precedingKnowledgeContext[4].declaredContradictionStatus,"declared-against-prior-observation");
- assert.deepEqual(decision.precedingKnowledgeContext[4].relatedPriorEntryIds,["baseline-knowledge","midpoint-knowledge"]);
- assert.equal(decision.precedingKnowledgeContext[4].contextStatus,"earlier-ordered-observation");
- assert.equal(decision.precedingKnowledgeContext[4].scopedCharacterId,"chapter-1@1::ana");
- assert.equal(decision.precedingKnowledgeContext[4].sourceRelation,"contradicted");
- assert.equal(decision.precedingKnowledgeContext[4].sourceEventId,"e-disclosure");
- assert.deepEqual(decision.precedingKnowledgeContext[4].sourceChain,["source-luis","e-disclosure"]);
+ assert.equal(decision.precedingKnowledgeContext[5].declaredContradictionStatus,"declared-against-prior-observation");
+ assert.deepEqual(decision.precedingKnowledgeContext[5].relatedPriorEntryIds,["baseline-knowledge","midpoint-knowledge","prior-chapter-knowledge"]);
+ assert.equal(decision.precedingKnowledgeContext[5].contextStatus,"earlier-ordered-observation");
+ assert.equal(decision.precedingKnowledgeContext[5].scopedCharacterId,"chapter-1@1::ana");
+ assert.equal(decision.precedingKnowledgeContext[5].sourceRelation,"contradicted");
+ assert.equal(decision.precedingKnowledgeContext[5].sourceEventId,"e-disclosure");
+ assert.deepEqual(decision.precedingKnowledgeContext[5].sourceChain,["source-luis","e-disclosure"]);
  assert.equal(decision.precedingKnowledgeContext[3].contextStatus,"review-required");
  assert.equal(decision.precedingKnowledgeContext[4].declaredContradictionStatus,"review-required");
  assert.deepEqual(decision.precedingKnowledgeContext[4].relatedPriorEntryIds,[]);
  assert.equal(report.counts.eventsWithPrecedingKnowledgeContext,1);
- assert.equal(report.counts.precedingKnowledgeContextEntries,7);
+ assert.equal(report.counts.precedingKnowledgeContextEntries,8);
  assert.equal(report.counts.ambiguousPrecedingKnowledgeContextEntries,2);
  assert.ok(report.dossiers.find(x=>x.eventId==="e1").reviewSignals.includes("character-decision-prior-knowledge-review-required"));
  assert.ok(report.limitations.some(x=>x.includes("no evidencia de motivo ni causa")));

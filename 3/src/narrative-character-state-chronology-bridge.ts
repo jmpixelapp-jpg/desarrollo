@@ -69,7 +69,7 @@ export function buildNarrativeCharacterStateChronologyBridge(input:{
   if(!cycle||!Array.isArray(cycle.eventIds)||!Array.isArray(cycle.relationIds)||
     cycle.eventIds.length<2||cycle.relationIds.length!==cycle.eventIds.length-1||
     cycle.eventIds[0]!==cycle.eventIds.at(-1)||
-    !cycle.eventIds.every(id=>canonicalId(id)&&events.has(id))||
+    !cycle.eventIds.every((id:string)=>canonicalId(id)&&events.has(id))||
     !cycle.relationIds.every(canonicalId)||new Set(cycle.relationIds).size!==cycle.relationIds.length)
    throw new RangeError("Invalid precedence cycle metadata.");
   for(let i=0;i<cycle.relationIds.length;i++){

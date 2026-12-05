@@ -2,7 +2,8 @@
  * RUNTIME-30 idiom and pragmatics layer.
  *
  * Recognizes reviewed multi-word expressions and pragmatic patterns from
- * exact-locale first-party packages. Interpretations are evidence-backed:
+ * exact-locale first-party packages. Evidence may use an explicitly supplied
+ * context window around the target sentence. Interpretations are evidence-backed:
  * missing context remains a candidate, equal readings remain ambiguous, and
  * the module never assigns a speaker intention from the expression alone.
  */
@@ -18,10 +19,11 @@ import {
 import { foldUnicodeCase } from "./unicode-case-fold.js";
 import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
 
-export const LANGUAGE_PRAGMATICS_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_PRAGMATICS_ENGINE_VERSION = "0.4.0" as const;
+export const LANGUAGE_PRAGMATICS_SCHEMA_VERSION = "1.1.0" as const;
+export const LANGUAGE_PRAGMATICS_ENGINE_VERSION = "0.5.0" as const;
 export const MAX_LANGUAGE_PRAGMATICS_ENTRIES = 100_000;
 export const MAX_LANGUAGE_PRAGMATICS_TEXT_UNITS = 16_384;
+export const MAX_LANGUAGE_PRAGMATICS_CONTEXT_WINDOW_UNITS = 65_536;
 export const MAX_LANGUAGE_PRAGMATICS_RESOURCE_BYTES = 16 * 1024 * 1024;
 export const MAX_LANGUAGE_PRAGMATICS_PACKAGE_BYTES = 32 * 1024 * 1024;
 export const MAX_LANGUAGE_PRAGMATICS_CUES_PER_ENTRY = 24;
@@ -125,6 +127,12 @@ export interface LanguagePragmaticsSuccess {
     readonly startUtf16: number;
     readonly endUtf16: number;
     readonly textLengthUtf16: number;
+  };
+  readonly contextWindow: {
+    readonly startUtf16: number;
+    readonly endUtf16: number;
+    readonly textLengthUtf16: number;
+    readonly scope: "target-sentence" | "provided-context-window";
   };
   readonly method: "reviewed-expression-match-with-context-evidence-abstention-and-score-margin";
   readonly coverage: {
@@ -846,15 +854,16 @@ function decideOccurrence(
     readonly endUtf16: number;
     readonly entries: readonly LanguagePragmaticPatternEntry[];
   },
-  sentence: string,
-  folded: FoldedSource,
-  sentenceStartUtf16: number,
+  contextText: string,
+  contextFolded: FoldedSource,
+  targetStartInContextUtf16: number,
+  targetEndInContextUtf16: number,
+  contextStartUtf16: number,
   baseLanguage: string
 ): LanguagePragmaticsOccurrence {
-  const localStart = occurrence.startUtf16 - sentenceStartUtf16;
-  const localEnd = occurrence.endUtf16 - sentenceStartUtf16;
   const candidates = occurrence.entries
-    .map(entry => scoreCandidate(entry, sentence, folded, localStart, localEnd, sentenceStartUtf16, baseLanguage))
+    .map(entry => scoreCandidate(entry, contextText, contextFolded,
+      targetStartInContextUtf16, targetEndInContextUtf16, contextStartUtf16, baseLanguage))
     .sort((left, right) => right.score - left.score ||
       right.positiveCueHits - left.positiveCueHits || left.entryId.localeCompare(right.entryId));
   const eligible = candidates.filter(candidate =>
@@ -910,15 +919,21 @@ function decideOccurrence(
 }
 
 export function analyzeLanguagePragmatics(input: unknown): LanguagePragmaticsResult {
-  if (!isRecord(input) || !onlyKeys(input, ["languageTag", "startUtf16", "text", "entries"]) ||
+  if (!isRecord(input) ||
+      !onlyKeys(input, ["languageTag", "startUtf16", "text", "entries", "contextText", "contextStartUtf16"]) ||
       typeof input.languageTag !== "string" || typeof input.startUtf16 !== "number" ||
       !Number.isSafeInteger(input.startUtf16) || input.startUtf16 < 0 ||
       typeof input.text !== "string" || input.text.length > MAX_LANGUAGE_PRAGMATICS_TEXT_UNITS ||
       !Array.isArray(input.entries) || input.entries.length === 0 ||
       input.entries.length > MAX_LANGUAGE_PRAGMATICS_ENTRIES ||
-      !VERIFIED_COLLECTIONS.has(input.entries as object)) {
+      !VERIFIED_COLLECTIONS.has(input.entries as object) ||
+      ((input.contextText === undefined) !== (input.contextStartUtf16 === undefined)) ||
+      (input.contextText !== undefined && (typeof input.contextText !== "string" ||
+        input.contextText.length > MAX_LANGUAGE_PRAGMATICS_CONTEXT_WINDOW_UNITS)) ||
+      (input.contextStartUtf16 !== undefined && (!Number.isSafeInteger(input.contextStartUtf16) ||
+        (input.contextStartUtf16 as number) < 0))) {
     return failure("invalid-pragmatics-input",
-      "Pragmatics analysis requires an exact locale, sentence span and entries from a verified first-party package.");
+      "Pragmatics analysis requires an exact locale, sentence span, bounded optional context window and entries from a verified first-party package.");
   }
   const locale = resolveLanguageTag(input.languageTag);
   if (locale.status !== "catalogued") {
@@ -926,6 +941,18 @@ export function analyzeLanguagePragmatics(input: unknown): LanguagePragmaticsRes
   }
   const text = input.text;
   const startUtf16 = input.startUtf16;
+  const endUtf16 = startUtf16 + text.length;
+  const contextText = input.contextText === undefined ? text : input.contextText as string;
+  const contextStartUtf16 = input.contextStartUtf16 === undefined ? startUtf16 : input.contextStartUtf16 as number;
+  const contextEndUtf16 = contextStartUtf16 + contextText.length;
+  const localTargetStart = startUtf16 - contextStartUtf16;
+  const localTargetEnd = endUtf16 - contextStartUtf16;
+  if (!Number.isSafeInteger(contextEndUtf16) || contextStartUtf16 > startUtf16 ||
+      contextEndUtf16 < endUtf16 || localTargetStart < 0 || localTargetEnd > contextText.length ||
+      contextText.slice(localTargetStart, localTargetEnd) !== text) {
+    return failure("pragmatics-context-window-does-not-contain-target",
+      "The supplied context window must contain the exact target sentence at its declared UTF-16 offset.");
+  }
   const localeEntries = (input.entries as readonly LanguagePragmaticPatternEntry[]).filter(entry =>
     entry.languageTag === locale.baseLanguage && entry.variantTag === locale.canonicalTag
   );
@@ -933,9 +960,15 @@ export function analyzeLanguagePragmatics(input: unknown): LanguagePragmaticsRes
   const folded = foldSourceText(text, locale.baseLanguage);
   if (folded === null) return failure("pragmatics-grapheme-segmentation-unavailable",
     "The project-owned grapheme segmenter could not build a source-preserving case-fold map.");
+  const contextFolded = contextText === text && contextStartUtf16 === startUtf16
+    ? folded : foldSourceText(contextText, locale.baseLanguage);
+  if (contextFolded === null) return failure("pragmatics-context-window-segmentation-unavailable",
+    "The project-owned grapheme segmenter could not map the supplied context window safely.");
 
   const occurrences = findOccurrences(text, startUtf16, folded, localeEntries, locale.baseLanguage)
-    .map(item => decideOccurrence(item, text, folded, startUtf16, locale.baseLanguage));
+    .map(item => decideOccurrence(item, contextText, contextFolded,
+      item.startUtf16 - contextStartUtf16, item.endUtf16 - contextStartUtf16,
+      contextStartUtf16, locale.baseLanguage));
   const recognizedCount = occurrences.filter(item => item.decision === "recognized").length;
   const ambiguousCount = occurrences.filter(item => item.decision === "ambiguous").length;
   const candidateCount = occurrences.filter(item => item.decision === "candidate").length;
@@ -952,8 +985,15 @@ export function analyzeLanguagePragmatics(input: unknown): LanguagePragmaticsRes
     }),
     source: Object.freeze({
       startUtf16,
-      endUtf16: startUtf16 + text.length,
+      endUtf16,
       textLengthUtf16: text.length
+    }),
+    contextWindow: Object.freeze({
+      startUtf16: contextStartUtf16,
+      endUtf16: contextEndUtf16,
+      textLengthUtf16: contextText.length,
+      scope: contextText === text && contextStartUtf16 === startUtf16
+        ? "target-sentence" : "provided-context-window"
     }),
     method: "reviewed-expression-match-with-context-evidence-abstention-and-score-margin",
     coverage: Object.freeze({

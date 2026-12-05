@@ -54,7 +54,7 @@ Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../A
 - `tests/integration/runtime-30-unified-comprehension-candidate-pipeline.integration.test.mjs`: puente RUNTIME-30→orquestador; pendiente de integración transversal no cancelada.
 - `tests/integration/runtime-30-lexical-relations.integration.test.mjs`: 120 pares semánticos por RUNTIME-30.
 - `tests/integration/runtime-30-contextual-lexical-senses.integration.test.mjs`: 90 ejemplos léxicos/polisémicos más 120 pares semánticos en los tests de integración RUNTIME-30; los workflows más recientes se cancelaron por commits simultáneos y aún requieren un run completo.
-- CI Área 3 SHA `d83054e9`: **2.694/2.694 PASS** (type-check y build incluidos).
+- CI Área 3 SHA `78b28534`: **2.698/2.698 PASS** (type-check, build y orquestador unificado incluidos).
 - Aceptación 0/30 idiomas y 0/97 variantes; no hay inventario idiomático revisado ni validación humana completada.
 
 Documento rector: [DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md](DESARROLLO_REAL_COMPRENSION_LINGUISTICA_30_IDIOMAS.md).

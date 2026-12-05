@@ -391,3 +391,26 @@ test("full Unicode case folding maps expansions back to exact source grapheme of
   assert.equal(occurrence.endUtf16 - occurrence.startUtf16, "Straße".length);
 });
 
+
+
+test("distant pragmatic cues are ignored when a local evidence window is configured", async () => {
+  const rows = [{
+    schemaVersion: "1.0.0", entryId: "en:spill-beans-local-window", variantTag: "en",
+    expression: "spill the beans", patternType: "idiom",
+    interpretation: "reveal a secret", literalInterpretation: "drop beans from a container",
+    register: "informal", contextCues: ["secret"], counterCues: [],
+    minimumEvidenceHits: 1, maxCueDistanceUtf16: 8
+  }];
+  const resource = makePackage("en", rows);
+  const loaded = await loadApprovedLanguagePragmaticsFromPackage({
+    languageTag: "en", manifest: resource.manifest,
+    assets: [{ resourceId: resource.resourceId, bytes: resource.bytes }]
+  });
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "Mara decided to spill the beans. Across town, another person discussed a secret.";
+  const result = analyzeLanguagePragmatics({ languageTag: "en", startUtf16: 0, text, entries: loaded.entries });
+  assert.equal(result.status, "partial");
+  assert.equal(result.coverage.candidateCount, 1);
+  assert.equal(result.occurrences[0].decision, "candidate");
+  assert.equal(result.occurrences[0].candidates[0].positiveCueHits, 0);
+});

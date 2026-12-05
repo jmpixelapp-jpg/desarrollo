@@ -52,6 +52,8 @@ export interface LanguagePragmaticPatternEntry {
   readonly contextCues: readonly string[];
   readonly counterCues: readonly string[];
   readonly minimumEvidenceHits: number;
+  /** Optional maximum gap between expression and contextual cue in source UTF-16 units. */
+  readonly maxCueDistanceUtf16?: number;
   readonly resourceId: string;
   readonly resourceSha256: string;
   readonly sourceReference: string;
@@ -80,6 +82,7 @@ export interface LanguagePragmaticsCandidate {
   readonly positiveEvidence: readonly LanguagePragmaticsCueEvidence[];
   readonly counterEvidence: readonly LanguagePragmaticsCueEvidence[];
   readonly minimumEvidenceHits: number;
+  readonly maxCueDistanceUtf16?: number;
   readonly provenance: {
     readonly resourceId: string;
     readonly resourceSha256: string;
@@ -224,6 +227,7 @@ const LIMITATIONS = Object.freeze([
   "El significado figurado o pragmático solo se reconoce cuando hay pistas contextuales revisadas suficientes; la expresión aislada queda como candidata.",
   "La capa no infiere estados mentales privados, sarcasmo, ironía o intención de manera general; esos patrones requieren recursos y revisión específica.",
   "Una nota cultural es información del recurso con procedencia y variante, no una regla universal sobre hablantes o comunidades.",
+  "Las pistas contextuales pueden limitarse por distancia; una expresión o pista distante no determina por sí sola la intención de la persona.",
   "El reconocimiento sintético valida el contrato del runtime, no acredita exactitud lingüística ni aceptación por hablantes competentes."
 ]);
 
@@ -337,7 +341,7 @@ function validateRow(
   if (!isRecord(raw) || !onlyKeys(raw, [
     "schemaVersion", "entryId", "variantTag", "expression", "patternType",
     "interpretation", "literalInterpretation", "culturalNote", "register",
-    "contextCues", "counterCues", "minimumEvidenceHits"
+    "contextCues", "counterCues", "minimumEvidenceHits", "maxCueDistanceUtf16"
   ]) || raw.schemaVersion !== LANGUAGE_PRAGMATICS_SCHEMA_VERSION ||
       !validLabel(raw.entryId, 256) || raw.variantTag !== exactTag ||
       !validPhrase(raw.expression) || typeof raw.patternType !== "string" ||
@@ -349,7 +353,10 @@ function validateRow(
       !REGISTERS.has(raw.register as LanguagePragmaticPatternEntry["register"]) ||
       !Array.isArray(raw.contextCues) || !Array.isArray(raw.counterCues) ||
       !Number.isSafeInteger(raw.minimumEvidenceHits) ||
-      (raw.minimumEvidenceHits as number) < 1 || (raw.minimumEvidenceHits as number) > 4) return null;
+      (raw.minimumEvidenceHits as number) < 1 || (raw.minimumEvidenceHits as number) > 4 ||
+      (raw.maxCueDistanceUtf16 !== undefined &&
+        (!Number.isSafeInteger(raw.maxCueDistanceUtf16) ||
+         (raw.maxCueDistanceUtf16 as number) < 1 || (raw.maxCueDistanceUtf16 as number) > 4096))) return null;
 
   if (raw.contextCues.length === 0 || raw.contextCues.length > MAX_LANGUAGE_PRAGMATICS_CUES_PER_ENTRY ||
       raw.counterCues.length > MAX_LANGUAGE_PRAGMATICS_CUES_PER_ENTRY) return null;
@@ -382,6 +389,9 @@ function validateRow(
     contextCues: Object.freeze(contextCues),
     counterCues: Object.freeze(counterCues),
     minimumEvidenceHits: raw.minimumEvidenceHits as number,
+    ...(raw.maxCueDistanceUtf16 === undefined ? {} : {
+      maxCueDistanceUtf16: raw.maxCueDistanceUtf16 as number
+    }),
     resourceId: resource.resourceId,
     resourceSha256: resource.sha256,
     sourceReference: resource.sourceReference,
@@ -735,10 +745,12 @@ function cueEvidence(
   targetStart: number,
   targetEnd: number,
   baseOffset: number,
-  baseLanguage: string
+  baseLanguage: string,
+  maxCueDistanceUtf16?: number
 ): LanguagePragmaticsCueEvidence | null {
   const foldedCue = foldUnicodeCase(cue, folded.caseFoldMode);
   let from = 0;
+  let best: { readonly startUtf16: number; readonly endUtf16: number; readonly distance: number } | null = null;
   while (from < folded.text.length) {
     const at = folded.text.indexOf(foldedCue, from);
     if (at < 0) return null;
@@ -748,14 +760,18 @@ function cueEvidence(
     if (sourceRange === null) continue;
     if (sourceRange.endUtf16 <= targetStart || sourceRange.startUtf16 >= targetEnd) {
       if (!hasBoundaries(text, sourceRange.startUtf16, sourceRange.endUtf16, baseLanguage)) continue;
-      return Object.freeze({
-        cue,
-        startUtf16: baseOffset + sourceRange.startUtf16,
-        endUtf16: baseOffset + sourceRange.endUtf16
-      });
+      const distance = sourceRange.endUtf16 <= targetStart
+        ? targetStart - sourceRange.endUtf16
+        : sourceRange.startUtf16 - targetEnd;
+      if (maxCueDistanceUtf16 !== undefined && distance > maxCueDistanceUtf16) continue;
+      if (best === null || distance < best.distance) best = { ...sourceRange, distance };
     }
   }
-  return null;
+  return best === null ? null : Object.freeze({
+    cue,
+    startUtf16: baseOffset + best.startUtf16,
+    endUtf16: baseOffset + best.endUtf16
+  });
 }
 
 function scoreCandidate(
@@ -768,10 +784,12 @@ function scoreCandidate(
   baseLanguage: string
 ): LanguagePragmaticsCandidate {
   const positiveEvidence = entry.contextCues
-    .map(cue => cueEvidence(text, folded, cue, targetStart, targetEnd, baseOffset, baseLanguage))
+    .map(cue => cueEvidence(text, folded, cue, targetStart, targetEnd, baseOffset, baseLanguage,
+      entry.maxCueDistanceUtf16))
     .filter((item): item is LanguagePragmaticsCueEvidence => item !== null);
   const counterEvidence = entry.counterCues
-    .map(cue => cueEvidence(text, folded, cue, targetStart, targetEnd, baseOffset, baseLanguage))
+    .map(cue => cueEvidence(text, folded, cue, targetStart, targetEnd, baseOffset, baseLanguage,
+      entry.maxCueDistanceUtf16))
     .filter((item): item is LanguagePragmaticsCueEvidence => item !== null);
   return Object.freeze({
     entryId: entry.entryId,
@@ -787,6 +805,9 @@ function scoreCandidate(
     positiveEvidence: Object.freeze(positiveEvidence),
     counterEvidence: Object.freeze(counterEvidence),
     minimumEvidenceHits: entry.minimumEvidenceHits,
+    ...(entry.maxCueDistanceUtf16 === undefined ? {} : {
+      maxCueDistanceUtf16: entry.maxCueDistanceUtf16
+    }),
     provenance: Object.freeze({
       resourceId: entry.resourceId,
       resourceSha256: entry.resourceSha256,

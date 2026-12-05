@@ -79,10 +79,10 @@ jobs:
         run: npm --prefix 2 run build
       - name: Test human corpus audit, acquisition and policy routing
         run: |
-          node --test \\
-            2/tests/audit-human-test-corpus.test.mjs \\
-            2/tests/acquire-human-pd-cc0-test-corpus.test.mjs \\
-            2/tests/acquire-human-pd-cc0-github-test-corpus.test.mjs \\
+          node --test \
+            2/tests/audit-human-test-corpus.test.mjs \
+            2/tests/acquire-human-pd-cc0-test-corpus.test.mjs \
+            2/tests/acquire-human-pd-cc0-github-test-corpus.test.mjs \
             2/tests/reference-only-package-entrypoints.test.mjs
 
   acquire-and-test:

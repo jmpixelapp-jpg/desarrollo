@@ -45,6 +45,9 @@ on:
       - "2/data/human-test-corpus/verified-external-source-catalog.json"
       - "2/tests/acquire-human-pd-cc0-test-batch.test.mjs"
       - "2/tests/prepare-human-test-corpus.test.mjs"
+      - "2/data/human-test-corpus/verified-tei-source-catalog.json"
+      - "2/scripts/acquire-rodracor-tei-test-corpus.mjs"
+      - "2/tests/acquire-rodracor-tei-test-corpus.test.mjs"
       - ".github/workflows/area2-data163-human-pd-cc0.yml"
   push:
     branches:
@@ -80,6 +83,9 @@ on:
       - "2/scripts/acquire-litteraturbanken-jerusalem-i-private-corpus.mjs"
       - "2/data/human-test-corpus/verified-external-source-catalog.json"
       - "2/tests/acquire-human-pd-cc0-test-batch.test.mjs"
+      - "2/data/human-test-corpus/verified-tei-source-catalog.json"
+      - "2/scripts/acquire-rodracor-tei-test-corpus.mjs"
+      - "2/tests/acquire-rodracor-tei-test-corpus.test.mjs"
       - ".github/workflows/area2-data163-human-pd-cc0.yml"
 
 permissions:
@@ -118,6 +124,7 @@ jobs:
             2/tests/own-development-policy.test.mjs \
             2/tests/reference-only-package-entrypoints.test.mjs \
             2/tests/acquire-human-pd-cc0-test-batch.test.mjs \
+            2/tests/acquire-rodracor-tei-test-corpus.test.mjs \
             2/tests/prepare-human-test-corpus.test.mjs
 
   acquire-and-test:
@@ -147,6 +154,7 @@ jobs:
             2/tests/acquire-human-pd-cc0-test-corpus.test.mjs \
             2/tests/acquire-human-pd-cc0-github-test-corpus.test.mjs \
             2/tests/acquire-human-pd-cc0-test-batch.test.mjs \
+            2/tests/acquire-rodracor-tei-test-corpus.test.mjs \
             2/tests/prepare-human-test-corpus.test.mjs
 
       - name: Acquire and prepare the selected allowlisted human-source batch

@@ -164,7 +164,8 @@ function findLiteralMatches(text: string, form: string, language: Language): rea
     const end = start + match[0].length;
     const wholeToken = !wordCharacter(codePointBefore(text, start)) && !wordCharacter(codePointAt(text, end));
     const unsegmentedSubstring = UNSEGMENTED_LANGUAGES.has(language);
-    const attachedMorpheme = ATTACHED_MORPHEME_LANGUAGES.has(language);
+    const attachedMorpheme = ATTACHED_MORPHEME_LANGUAGES.has(language) &&
+      (!wordCharacter(codePointBefore(text, start)) || !wordCharacter(codePointAt(text, end)));
     if (wholeToken || unsegmentedSubstring || attachedMorpheme) {
       matches.push(Object.freeze({
         start,

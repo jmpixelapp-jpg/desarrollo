@@ -1,33 +1,60 @@
-# Política operativa de textos externos — RUNTIME-30
+# Política operativa de corpus externo — RUNTIME-30
 
-**Política vigente:** `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05`.
+**Política vigente:** `OWNER-CC0-PD-TRAINING-2026-12-05`  
+**Alcance:** únicamente RUNTIME-30 (`1/`).  
+**Registro canónico:** `1/data/external-corpus/authorized-literature-sources-v1.json`.
 
-La autoridad es [`PROJECT_PERMISSIONS.md`](../../PROJECT_PERMISSIONS.md) junto con [`AGENTS.md`](../../AGENTS.md). Este permiso es cerrado y específico para pruebas funcionales y validación del runtime; no es autorización general para utilizar datasets externos.
+## Autorización vigente
 
-## Allowlist
+Se autoriza adquirir y procesar para entrenamiento estadístico privado exactamente las 30 fuentes/idiomas del registro canónico:
 
-Solo pueden descargarse temporalmente las 30 fuentes exactas registradas en `data/external-corpus/authorized-literature-sources-v1.json`:
+- 27 obras del repositorio `tideswellgroup/multilingual-classics-markdown`, fijado al commit `9b46e42725b2a7409d057eed93498682a3801099`, con colección CC0 1.0 y verificación de dominio público de cada obra en EE. UU.
+- Dos obras concretas de Project Gutenberg, declaradas de dominio público en EE. UU. y verificadas por ficha/obra.
+- Un escaneo indonesio de 1918, con evidencia específica de dominio público en Indonesia; su OCR permanece señalado como no revisado.
 
-- 27 obras con contenido CC0 1.0 y evidencia de dominio público por obra.
-- Dos obras Project Gutenberg cuya ficha declara dominio público en EE. UU.
-- Un escaneo original indonesio de 1918 con prueba de dominio público en Indonesia.
+La lista es cerrada, ordenada y única por idioma base. Esta autorización sustituye el permiso anterior de solo pruebas, pero **no** habilita otras obras del mismo sitio, otros libros, colecciones completas ni adaptadores genéricos. La autorización del propietario no reemplaza la comprobación de derechos de cada fuente.
 
-No se amplía por analogía a otras obras del mismo sitio, colección o idioma. CC BY, CC BY-SA, CC BY-NC, CC BY-ND, licencias desconocidas y derechos no verificados se rechazan.
+## Qué entrenamiento se permite
 
-## Uso autorizado, y solo ese uso
+El pipeline dedicado puede tomar una muestra acotada por idioma (4.000 puntos de código Unicode por defecto) y entrenar un perfil privado de frecuencias de n-gramas de caracteres Unicode de órdenes 1–3. Las claves de n-gramas se guardan como SHA-256; no se almacenan cadenas literales. El perfil se prueba dentro de `processLanguageDocument` en los 30 idiomas.
 
-Adquirir temporalmente una fuente para ejecutar pruebas funcionales de RUNTIME-30: ingestión UTF-8/Unicode, normalización, segmentación, offsets, reconstrucción exacta, ejecución de las cinco capas y mediciones técnicas de rendimiento/estabilidad. Los textos no anotados sirven como entradas reales de runtime, no como ejemplos gold.
+Este resultado es **un perfil estadístico ortográfico**, no un modelo neuronal, LLM, traductor ni analizador morfosintáctico. No aprende por sí mismo lemas, flexión, árboles sintácticos, roles semánticos, sentidos, idiomatismos, pragmática o competencia cultural. El holdout del 25 % final de cada obra es una comprobación interna de una sola fuente por idioma, no gold independiente ni prueba de generalización entre géneros, épocas o regiones.
 
-**Prohibido:** entrenar o ajustar modelos, perfiles estadísticos o n-gramas; evaluar modelos con esos textos; crear datasets derivados; incorporar textos, frases, extractos, OCR, anotaciones o perfiles a la biblioteca o al producto.
+## Fuentes y operaciones bloqueadas
 
-El entrypoint de validación es `scripts/acquire-train-approved-literature-runtime30.mjs`. El nombre histórico se mantiene por compatibilidad; su implementación actual solo valida el runtime. Rechaza opciones de salida/modelo, procesa el texto en memoria y no crea perfiles ni modelos. Los PDF/imágenes OCR se mantienen en un temporal privado eliminado al terminar cada fuente.
+Solo se aceptan CC0 1.0 o dominio público verificado por obra y jurisdicción. Permanecen rechazados CC BY, CC BY-SA, CC BY-NC, CC BY-ND, PROBLEM, unknown, unverified y cualquier derecho dudoso.
 
-## Privacidad y reportes
+Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CLDR como corpus y cualquier fuente/adaptador fuera de la allowlist permanecen bloqueados. Una fuente nueva requiere revisión de licencia, identidad, jurisdicción y procedencia, incorporación explícita al registro y autorización específica antes de adquirirla. No copiar código de terceros.
 
-No versionar ni subir corpus, extractos, frases u OCR a Git, logs o artefactos CI. La salida del proceso puede conservar únicamente identificadores de fuente, título/autor/idioma, tipo/licencia/jurisdicción, URL de procedencia, SHA-256, número de bytes/codepoints, estado del runtime y métricas técnicas. Nunca imprime ni persiste contenido textual fuente. No crea artefactos derivados ni modelos.
+## Privacidad, persistencia y salidas
 
-Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, CLDR como corpus y cualquier adaptador/colección que no figure en la allowlist permanecen bloqueados. La autorización no se extiende a sus APIs ni a sus repositorios.
+- El texto bruto se mantiene solo transitoriamente en memoria. El PDF, las páginas renderizadas y el OCR indonesio usan un temporal privado con permisos restrictivos y se eliminan al terminar la fuente.
+- No versionar, registrar en logs, subir a artefactos CI ni publicar textos, frases, extractos, OCR, anotaciones o n-gramas literales.
+- El perfil derivado y el reporte detallado deben escribirse fuera del repositorio, en una ruta privada. No se suben como artefactos de un repositorio público.
+- La ejecución CI puede conservar únicamente su estado, hashes, contadores y métricas agregadas que no revelen texto. Al finalizar se borran el perfil y el reporte temporales.
+- El perfil no se incorpora automáticamente al producto ni a la biblioteca. Cualquier integración posterior requiere revisar su contrato, integridad, privacidad y comportamiento por separado.
 
-## Aceptación lingüística independiente
+## Ejecución controlada
 
-La prueba de textos reales comprueba el comportamiento técnico del runtime, no comprensión morfológica general, análisis sintáctico abierto, desambiguación correcta, pragmática o adecuación cultural. La aceptación gold permanece 0/30 idiomas y 0/97 variantes hasta contar con casos anotados de calidad, dos revisiones competentes independientes, variante exacta y adjudicación separada autenticadas externamente.
+Desde la raíz del repositorio, con Node.js compatible y, para la fuente indonesia, `poppler-utils`, `tesseract-ocr` y el modelo de idioma indonesio instalados:
+
+```bash
+npm install --prefix 1 --no-audit --no-fund
+npm run build --prefix 1
+npm run verify:approved-literature-runtime30 --prefix 1
+npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000 --output=/RUTA/PRIVADA/runtime30-profile.json
+```
+
+El entrenador genera también `runtime30-profile.report.json`. Ambos archivos deben permanecer privados y fuera de Git. El workflow dedicado ejecuta el entrenamiento en un runner efímero y elimina perfil/reporte; no publica artefactos.
+
+## Separación de evidencias y aceptación
+
+Mantener contadores independientes para:
+1. fuentes autorizadas adquiridas;
+2. idiomas con perfil estadístico entrenado;
+3. consumo/verificación del perfil en runtime;
+4. ejecución real de cada capa lingüística con recursos revisados;
+5. casos gold adjudicados;
+6. aceptación independiente por idioma base y variante.
+
+El éxito del entrenamiento no equivale a comprensión profunda. Una obra sin anotación lingüística no puede demostrar análisis correcto. La aceptación exige casos gold pertinentes, dos revisores competentes independientes por unidad (incluida la variante exacta cuando aplique), adjudicación de desacuerdos y autenticación externa de credenciales. Mantener **0/30 idiomas y 0/97 variantes** hasta que esas condiciones se cumplan.

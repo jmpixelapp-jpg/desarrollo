@@ -1,3 +1,11 @@
+## DATA-187 — proteger la recepción contra escrituras simultáneas (4 de diciembre de 2026)
+
+- El importador JSONL reserva `resource.json` con creación exclusiva antes de abrir `documents.jsonl`.
+- El rollback solo trunca si el proceso propietario inició su escritura; un competidor rechazado no puede truncar el archivo ganador.
+- Prueba con 12 intentos simultáneos: un ganador, 11 rechazos, bytes y SHA-256 íntegros y auditoría posterior consistente.
+- Los tests usan datos/clave sintéticos temporales. CI del nuevo HEAD pendiente.
+- Ficha: [DATA-187](docs/DATA_187_CONCURRENT_SOURCE_INTAKE_RESERVATION.md).
+
 ## DATA-186 — fuente única de ruta del workspace de adquisición (4 de diciembre de 2026)
 
 - Centralizado `DEFAULT_SOURCE_INTAKE_WORKSPACE` en `scripts/source-intake-workspace-path.mjs`.

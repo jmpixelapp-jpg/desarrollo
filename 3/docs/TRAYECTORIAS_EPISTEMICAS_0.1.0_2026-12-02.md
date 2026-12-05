@@ -18,3 +18,8 @@ Ocho casos sintéticos originales: convergencia, divergencia, diferencia persist
 
 ## Límites
 El orden procede de la evolución editorial. No se determina verdad ni fiabilidad y no se interpreta ausencia de anotación como ignorancia. Build, typecheck y ejecución de pruebas pendientes.
+
+
+## Precisión de la primera transición — 2026-12-04
+
+El resumen de cada trayectoria conserva tanto `documentOrder` como `chronologyOrder` para la primera diferencia comparable y la primera coincidencia comparable. Los campos `firstComparableDifferenceChronologyOrder` y `firstComparableAgreementChronologyOrder` evitan que dos transiciones ocurridas dentro del mismo documento queden reducidas a una única posición editorial. Los campos anteriores se mantienen por compatibilidad. La prueba de regresión verifica ambos niveles de orden con varios acontecimientos dentro del mismo documento.

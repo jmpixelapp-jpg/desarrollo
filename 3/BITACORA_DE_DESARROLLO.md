@@ -2585,3 +2585,8 @@ La tubería de comprensión candidata ahora verifica `sourceFormat` y `integrity
 ### Corrección de integración 2→3 detectada por CI — 2026-12-05
 
 La ejecución de `Area 2-3 narrative integration` completó las 2.795 pruebas unitarias de Área 3 (2.795 aprobadas, 0 fallos), pero falló al cargar `areas-2-3.dialogue-participant-assignments.integration.test.mjs`: el import de Área 2 resolvía erróneamente a `3/2/dist/index.js`. Se corrigió la ruta relativa para resolver `2/dist/index.js` desde la raíz del repositorio. Commit `13b38403f6834b7115d800f120a52f01b74c283f`. La nueva CI debe confirmar la corrección; no se considera aprobada todavía.
+
+
+### Cola unificada de revisión humana de comprensión por proyecto
+
+La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos candidatos en `comprehensionHumanReviewQueue`. Cada elemento preserva `documentId`, `revision`, discriminante del módulo y el objeto de tarea original tipado. Se agregó regresión para verificar que la cola conserve la procedencia y que su tamaño coincida con el contador del proyecto. La cola no aprueba ni promueve interpretaciones. Commits `00fc2e5f901ae9c5c611016e38405b15922a7dc8` y `6b4abcd8ab50bc45bbbe5f0a49a3265924035eaf`.

@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
 /**
  * DATA-163 — auditor de corpus humano PD/CC0 de uso exclusivamente privado.
@@ -484,6 +485,7 @@ export async function main(argv = process.argv.slice(2)) {
   return 0;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  assertExternalCorpusOperationDisabled("audit-human-test-corpus.mjs");
   main().then(code => { process.exitCode = code; }).catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "Error desconocido.") + "\\n");
     process.exitCode = 1;

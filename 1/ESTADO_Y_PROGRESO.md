@@ -1,3 +1,5 @@
+## Estado operativo vigente — 2026-12-05
+
 ## Aclaración de vigencia — permiso de entrenamiento RUNTIME-30
 
 El bloque histórico que sigue fue escrito bajo la restricción anterior de uso exclusivamente test-only. Quedó supersedido por la autorización expresa vigente en `PROJECT_PERMISSIONS.md` y `AGENTS.md`, política `OWNER-CC0-PD-TRAINING-2026-12-05`: entrenamiento estadístico privado permitido solo con las 30 fuentes exactas de la allowlist. El pipeline dedicado puede adquirirlas temporalmente, crear un perfil privado de n-gramas Unicode hasheados, probarlo en el runtime y eliminar los temporales. No autoriza corpus genéricos ni extiende el permiso a otras áreas. El entrenamiento no es gold ni aceptación lingüística.

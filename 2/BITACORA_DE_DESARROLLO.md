@@ -3815,3 +3815,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - La auditoría debe bloquear el slot antes de leer el destino, emitir diagnóstico genérico `slot-validation-failed`, recomendar preservación/revisión manual y no exponer ni el marcador de contenido ni la ruta externa en el reporte.
 - El test usa un archivo sintético temporal, no un corpus ni material externo.
 - Commit: `58a62bf`. Suite pendiente de ejecución.
+
+- Ajuste de fixture DATA-30: el archivo externo sintético termina con un salto de línea JSONL real; commit `3e075f2`.

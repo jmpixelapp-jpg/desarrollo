@@ -3,6 +3,7 @@ import type { CharacterDialogueEventInput } from "./character-dialogue-audit.js"
 import type { CharacterKnowledgeEventInput } from "./character-knowledge-audit.js";
 
 export const NARRATIVE_DIALOGUE_KNOWLEDGE_ALIGNMENT_VERSION = "0.1.0" as const;
+function compareOrdinal(left:string,right:string):number{return left<right?-1:left>right?1:0;}
 export type DialogueKnowledgeAlignmentStatus =
   | "compatible-acquisition-after-utterance"
   | "acquisition-before-utterance"
@@ -140,7 +141,7 @@ export function alignNarrativeDialogueWithKnowledge(input: {
       }));
       continue;
     }
-    const ordered = [...sameTimelineCandidates].sort((a,b)=>a.chronologyOrder-b.chronologyOrder || a.eventId.localeCompare(b.eventId));
+    const ordered = [...sameTimelineCandidates].sort((a,b)=>a.chronologyOrder-b.chronologyOrder || compareOrdinal(a.eventId,b.eventId));
     const tiedChronology = sameTimelineCandidates.length === 1 && ordered[0]!.chronologyOrder === turn.chronologyOrder;
     if (turn.status === "ambiguous" || sameTimelineCandidates.some(event=>event.status==="ambiguous") || tiedChronology) {
       ambiguousEvidence += 1;
@@ -175,8 +176,8 @@ export function alignNarrativeDialogueWithKnowledge(input: {
       explanation
     }));
   }
-  findings.sort((a,b)=>a.utteranceEvidence.documentId.localeCompare(b.utteranceEvidence.documentId) ||
-    a.utteranceEvidence.start-b.utteranceEvidence.start || a.utteranceId.localeCompare(b.utteranceId));
+  findings.sort((a,b)=>compareOrdinal(a.utteranceEvidence.documentId,b.utteranceEvidence.documentId) ||
+    a.utteranceEvidence.start-b.utteranceEvidence.start || compareOrdinal(a.utteranceId,b.utteranceId));
   return Object.freeze({
     version:NARRATIVE_DIALOGUE_KNOWLEDGE_ALIGNMENT_VERSION,projectId:input.projectId,
     findings:Object.freeze(findings),

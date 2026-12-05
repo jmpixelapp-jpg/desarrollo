@@ -2539,3 +2539,10 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Workflow de entrenamiento #47452468650: type-check, compilación, regresiones y benchmarks success; paso de adquisición/auditoría/entrenamiento privado en progreso al registrar esta entrada.
 - Se documentó y corrigió el fallo anterior #47451774951, que se detuvo en la suite por tres expectativas obsoletas (rutas de pruebas y política histórica). El nuevo run ya supera esos controles.
 - Pendiente: confirmar resultado final del lote Tatoeba. No publicar corpus ni modelos; solo agregados de licencia/volumen/calidad.
+
+
+### 2026-12-05 — adquisición Tatoeba y bloqueo antes del entrenamiento
+
+- Run #47452468650 descargó/auditó 29.574 registros de texto de Tatoeba para los 30 códigos de idioma solicitados, pero terminó `blocked-before-training`; el JSON de resultado indica `trainingExecuted=false`. El staging privado se eliminó.
+- Se identificó una inconsistencia de configuración: el generador del manifiesto auditaba Common Voice incluso cuando la fuente seguía deshabilitada. Se cambió para auditar/incluir Common Voice únicamente si su registro tiene permiso específico y lista de licencias permitidas; Tatoeba queda como fuente única del manifiesto.
+- Se añadieron pruebas para el manifiesto Tatoeba-only y campos agregados de diagnóstico seguro en el resumen del workflow. Confirmación de entrenamiento real pendiente del run #47453785928 y el siguiente run #47453913895.

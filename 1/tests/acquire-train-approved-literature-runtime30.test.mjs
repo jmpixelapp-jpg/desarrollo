@@ -149,6 +149,21 @@ test("component coverage separates all RUNTIME-30 linguistic fronts by status",(
  assert.equal(coverage.componentCoverage.ambiguityReconciliation.statusCounts.complete,1);
  assert.equal(coverage.componentCoverage.idiomsAndPragmatics.statusCounts.partial,1);
  assert.equal(coverage.componentCoverage.culturalNotes.statusCounts["no-note-in-observed-candidates"],1);
+ assert.equal(coverage.componentCoverage.culturalNotes.executedLanguages,1);
+});
+
+
+test("cultural-note inspection is counted as executed even when no note is found",()=>{
+ const coverage=summarizeRuntimeLayerCoverage([
+  {languageBase:"en",layersByChunk:[{
+   morphosyntax:{status:"not-executed-no-reviewed-resource",components:{morphology:"not-executed-no-reviewed-resource",syntax:"not-executed-no-reviewed-resource",grammaticalRelations:"not-executed-no-reviewed-resource"}},
+   contextualMeaning:{status:"not-executed-no-reviewed-resource"},
+   grammaticalSemanticRelations:{status:"not-executed-no-reviewed-resource",components:{grammaticalRelations:"not-executed-no-reviewed-resource",semanticRelations:"not-executed-no-reviewed-resource"}},
+   ambiguityIdiomsPragmaticsCulturalNuance:{status:"partial",components:{ambiguityReconciliation:"not-executed-no-reviewed-resource",idiomsAndPragmatics:"partial"},culturalNotes:{status:"cultural-note-present-in-reviewed-resource"}}
+  }]}
+ ]);
+ assert.equal(coverage.componentCoverage.culturalNotes.executedLanguages,1);
+ assert.equal(coverage.componentCoverage.culturalNotes.statusCounts["cultural-note-present-in-reviewed-resource"],1);
 });
 
 test("unknown or malformed layer states never inflate executed coverage",()=>{

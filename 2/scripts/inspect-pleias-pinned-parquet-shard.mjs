@@ -593,7 +593,9 @@ export async function main(argv = process.argv.slice(2)) {
   return 0;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  assertExternalCorpusOperationDisabled("inspect-pleias-pinned-parquet-shard.mjs");
+  if (!process.argv.slice(2).some(argument => argument === "--help" || argument === "-h")) {
+    assertExternalCorpusOperationDisabled("inspect-pleias-pinned-parquet-shard.mjs");
+  }
   try { process.exitCode = await main(); }
   catch (error) {
     process.stderr.write(String(error?.message ?? error) + "\n");

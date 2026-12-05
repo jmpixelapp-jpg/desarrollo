@@ -287,7 +287,7 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
     throw new Error("manifest.json no contiene JSON UTF-8 válido.");
   }
   if (!isRecord(manifest) || manifest.schemaVersion !== "1.0.0" ||
-      manifest.corpusId !== "AREA2-HUMAN-PD-CC0-TEST-CORPUS" ||
+      !["AREA2-HUMAN-PD-CC0-TEST-CORPUS", "AREA2-HUMAN-AUTHORIZED-TEST-CORPUS"].includes(manifest.corpusId) ||
       manifest.purpose !== "internal-tests-only" ||
       manifest.rightsScope !== "per-work-edition-transcription-and-jurisdiction" ||
       !Array.isArray(manifest.resources) || manifest.resources.length === 0 ||

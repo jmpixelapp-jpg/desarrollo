@@ -59,7 +59,7 @@ El flujo valida UTF-8 estricto, rechaza BOM, JSONL vacío/líneas vacías, rutas
 
 ### Paso 5 — ejecutar adquisición técnica y auditoría de calidad
 
-Ejecutar el preflight de Área 2. El importador propio analiza cada slot y comprueba estructura, idioma/tag declarado, escritura/dirección, particiones, fuentes, titulares, géneros y mínimos documentales. La auditoría detecta reutilización de `sourceId`, texto duplicado y `resourceId` repetido entre slots. El informe solo contiene estados y métricas agregadas, no textos ni identificadores internos.
+Ejecutar el preflight de Área 2. El importador propio analiza cada slot y comprueba estructura, idioma/tag declarado, escritura/dirección, particiones, fuentes, titulares, géneros y mínimos documentales. La auditoría detecta reutilización de `sourceId`, texto duplicado tras una vista temporal NFKC + saltos de línea canónicos + colapso de espacios, y `resourceId` repetido entre slots. La comparación se aplica también entre tags; el contenido original, sus bytes y su firma no se reescriben. El informe solo contiene estados y métricas agregadas, no textos ni identificadores internos.
 
 Comandos operativos:
 

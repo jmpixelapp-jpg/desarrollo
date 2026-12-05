@@ -17,6 +17,7 @@ export const DEFAULT_NEAR_DUPLICATE_THRESHOLD = 0.85;
 export const DEFAULT_STRONG_SIMILARITY_THRESHOLD = 0.95;
 export const DEFAULT_MINIMUM_TOKENS_FOR_SIMILARITY = 20;
 export const DEFAULT_SHINGLE_SIZE = 4;
+export const DEFAULT_CROSS_BASE_EXACT_DUPLICATE_MINIMUM_CODE_POINTS = 40;
 const MAX_JSONL_BYTES = 32 * 1024 * 1024;
 const MAX_DOCUMENTS = 20_000;
 const MAX_PAIR_COMPARISONS = 2_000_000;
@@ -253,6 +254,7 @@ function validateOptions(options) {
   const minimumTokensForSimilarity = options.minimumTokensForSimilarity ?? DEFAULT_MINIMUM_TOKENS_FOR_SIMILARITY;
   const minimumTokensForShortText = options.minimumTokensForShortText ?? 15;
   const shingleSize = options.shingleSize ?? DEFAULT_SHINGLE_SIZE;
+  const minimumCodePointsForCrossBaseExactDuplicate = options.minimumCodePointsForCrossBaseExactDuplicate ?? DEFAULT_CROSS_BASE_EXACT_DUPLICATE_MINIMUM_CODE_POINTS;
   const maxPairComparisons = options.maxPairComparisons ?? MAX_PAIR_COMPARISONS;
   if (!Number.isFinite(similarityThreshold) || similarityThreshold < 0.5 || similarityThreshold > 1 ||
       !Number.isFinite(strongSimilarityThreshold) || strongSimilarityThreshold < similarityThreshold ||
@@ -262,6 +264,7 @@ function validateOptions(options) {
       !Number.isSafeInteger(minimumTokensForShortText) || minimumTokensForShortText < 1 ||
       minimumTokensForShortText > 500 ||
       !Number.isSafeInteger(shingleSize) || shingleSize < 2 || shingleSize > 8 ||
+      !Number.isSafeInteger(minimumCodePointsForCrossBaseExactDuplicate) || minimumCodePointsForCrossBaseExactDuplicate < 1 || minimumCodePointsForCrossBaseExactDuplicate > 10000 ||
       !Number.isSafeInteger(maxPairComparisons) || maxPairComparisons < 1) {
     throw new RangeError("Los umbrales y límites de calidad/similitud están fuera de rango.");
   }
@@ -271,6 +274,7 @@ function validateOptions(options) {
     minimumTokensForSimilarity,
     minimumTokensForShortText,
     shingleSize,
+    minimumCodePointsForCrossBaseExactDuplicate,
     maxPairComparisons
   };
 }
@@ -324,6 +328,7 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
   const languageBuckets = new Map(expectedLanguages.map(language => [language, emptyBucket(language)]));
   const tagBuckets = new Map(expectedTags.map(tag => [tag, emptyBucket(tag)]));
   const normalizedExactDuplicatePairsByTag = new Map(expectedTags.map(tag => [tag, 0]));
+  const normalizedFingerprintGroups = new Map();
   const documentsByLanguage = new Map(expectedLanguages.map(language => [language, []]));
   const seenDocumentIds = new Set();
   const datasets = new Set();
@@ -358,13 +363,21 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
     };
     addToBucket(languageBuckets.get(record.baseLanguage), metrics, settings.minimumTokensForShortText);
     addToBucket(tagBuckets.get(record.variantTag), metrics, settings.minimumTokensForShortText);
+    const comparisonFingerprint = normalizedTextFingerprint(record.text);
     documentsByLanguage.get(record.baseLanguage).push({
       baseLanguage: record.baseLanguage,
       variantTag: record.variantTag,
       wordLikeTokenCount: tokens.length,
-      normalizedTextFingerprint: normalizedTextFingerprint(record.text),
+      normalizedTextFingerprint: comparisonFingerprint,
       shingles: buildTokenShingles(tokens, settings.shingleSize)
     });
+    const fingerprintGroup = normalizedFingerprintGroups.get(comparisonFingerprint) ?? [];
+    fingerprintGroup.push({
+      baseLanguage: record.baseLanguage,
+      variantTag: record.variantTag,
+      codePoints: metrics.codePoints
+    });
+    normalizedFingerprintGroups.set(comparisonFingerprint, fingerprintGroup);
   }
 
   let totalPairComparisons = 0;
@@ -436,6 +449,62 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
     });
   }
 
+  // Detecta coincidencias normalizadas entre idiomas base sin recorrer todos
+  // los pares del inventario. Se excluyen textos triviales por longitud mínima.
+  const crossBaseExactDuplicatePairsByTag = new Map(expectedTags.map(tag => [tag, 0]));
+  const crossBaseExactDuplicatePairsByLanguage = new Map();
+  let totalCrossBaseExactDuplicatePairs = 0;
+  let crossBaseExactDuplicateGroups = 0;
+  for (const group of normalizedFingerprintGroups.values()) {
+    const eligibleGroup = group.filter(item =>
+      item.codePoints >= settings.minimumCodePointsForCrossBaseExactDuplicate
+    );
+    const byLanguage = new Map();
+    for (const item of eligibleGroup) {
+      const byTag = byLanguage.get(item.baseLanguage) ?? new Map();
+      byTag.set(item.variantTag, (byTag.get(item.variantTag) ?? 0) + 1);
+      byLanguage.set(item.baseLanguage, byTag);
+    }
+    const baseLanguages = [...byLanguage.keys()].sort();
+    if (baseLanguages.length < 2) continue;
+    crossBaseExactDuplicateGroups += 1;
+    for (let leftIndex = 0; leftIndex < baseLanguages.length; leftIndex += 1) {
+      const leftLanguage = baseLanguages[leftIndex];
+      const leftTags = byLanguage.get(leftLanguage);
+      const leftCount = [...leftTags.values()].reduce((sum, count) => sum + count, 0);
+      for (let rightIndex = leftIndex + 1; rightIndex < baseLanguages.length; rightIndex += 1) {
+        const rightLanguage = baseLanguages[rightIndex];
+        const rightTags = byLanguage.get(rightLanguage);
+        const rightCount = [...rightTags.values()].reduce((sum, count) => sum + count, 0);
+        const pairCount = leftCount * rightCount;
+        totalCrossBaseExactDuplicatePairs += pairCount;
+        const languagePairKey = leftLanguage + "\u0000" + rightLanguage;
+        crossBaseExactDuplicatePairsByLanguage.set(
+          languagePairKey,
+          (crossBaseExactDuplicatePairsByLanguage.get(languagePairKey) ?? 0) + pairCount
+        );
+        for (const [tag, count] of leftTags) {
+          crossBaseExactDuplicatePairsByTag.set(
+            tag,
+            crossBaseExactDuplicatePairsByTag.get(tag) + count * rightCount
+          );
+        }
+        for (const [tag, count] of rightTags) {
+          crossBaseExactDuplicatePairsByTag.set(
+            tag,
+            crossBaseExactDuplicatePairsByTag.get(tag) + count * leftCount
+          );
+        }
+      }
+    }
+  }
+  const crossBaseLanguagePairSummary = [...crossBaseExactDuplicatePairsByLanguage.entries()]
+    .sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)
+    .map(([key, pairs]) => {
+      const [baseLanguageA, baseLanguageB] = key.split("\u0000");
+      return { baseLanguageA, baseLanguageB, pairs };
+    });
+
   const finalizedLanguages = expectedLanguages.map(language =>
     finalizeBucket(languageBuckets.get(language))
   );
@@ -467,7 +536,7 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
     reportId: "AREA2-DATA119-ORIGINAL-WRITTEN-CONTENT-QUALITY",
     generatedAt: new Date().toISOString(),
     status: "diagnostic-complete",
-    auditMode: "same-base-language-content-shape-normalized-exact-duplicate-and-near-duplicate-screen",
+    auditMode: "same-base-and-cross-base-language-content-shape-normalized-exact-duplicate-and-near-duplicate-screen",
     inventory: {
       documentCount: records.length,
       datasetCount: datasets.size,
@@ -496,8 +565,8 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
       documentsWithoutTerminalPunctuation: overallBucket.documentsWithoutTerminalPunctuation
     },
     similarity: {
-      method: "NFKC+lowercase+collapsed-whitespace SHA-256 equality for all lengths; separate Intl.Segmenter word-like " + settings.shingleSize + "-token shingle Jaccard for longer texts",
-      scope: "documents are compared only within the same base language, including its regional tags",
+      method: "NFKC+lowercase+collapsed-whitespace SHA-256 equality within base languages for all lengths and across base languages above a code-point threshold; separate Intl.Segmenter word-like " + settings.shingleSize + "-token shingle Jaccard for longer texts",
+      scope: "exact normalized duplicates are checked within and across base languages; approximate Jaccard similarity remains within each base language and its regional tags",
       similarityThreshold: settings.similarityThreshold,
       strongSimilarityThreshold: settings.strongSimilarityThreshold,
       minimumWordLikeTokensPerDocument: settings.minimumTokensForSimilarity,
@@ -508,6 +577,14 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
       normalizedExactDuplicatePairsByTag: expectedTags.map(languageTag => ({
         languageTag,
         pairsInvolvingTag: normalizedExactDuplicatePairsByTag.get(languageTag)
+      })),
+      crossBaseLanguageExactDuplicateGroups: crossBaseExactDuplicateGroups,
+      crossBaseLanguageExactDuplicatePairs: totalCrossBaseExactDuplicatePairs,
+      minimumCodePointsForCrossBaseExactDuplicate: settings.minimumCodePointsForCrossBaseExactDuplicate,
+      crossBaseLanguageExactDuplicatePairsByBaseLanguagePair: crossBaseLanguagePairSummary,
+      crossBaseLanguageExactDuplicatePairsByTag: expectedTags.map(languageTag => ({
+        languageTag,
+        pairsInvolvingTag: crossBaseExactDuplicatePairsByTag.get(languageTag)
       })),
       eligiblePairComparisons: totalEligiblePairComparisons,
       nearDuplicatePairs: totalNearDuplicatePairs,
@@ -536,7 +613,8 @@ export function analyzeOriginalWrittenCorpusQuality(records, options = {}) {
     productIntakeEligible: false,
     limitations: [
       "La segmentación ICU word-like es una unidad aproximada y no una anotación morfológica.",
-      "La igualdad normalizada detecta candidatos idénticos tras NFKC, minúsculas y colapso de espacios para cualquier longitud; no prueba autoría común ni plagio.",
+      "La igualdad normalizada intralengua detecta candidatos idénticos tras NFKC, minúsculas y colapso de espacios para cualquier longitud; no prueba autoría común ni plagio.",
+      "La comparación exacta entre idiomas base solo cuenta coincidencias con longitud mínima configurada; no detecta traducciones ni paráfrasis y requiere revisión.",
       "La similitud n-grama detecta reutilización superficial dentro del mismo idioma base; no detecta traducciones ni paráfrasis semánticas entre idiomas.",
       "Una similitud alta es una señal para revisar, no una prueba de plagio, copia ni mala calidad.",
       "Los marcadores de párrafo y puntuación son métricas estructurales, no una evaluación de gramática, naturalidad o coherencia narrativa.",

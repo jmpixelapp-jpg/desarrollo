@@ -515,6 +515,33 @@ test("incluye marcas de puntuación en el recibo del lote y propaga su presupues
   assert.equal(partialMetric.status, "partial");
 });
 
+test("publica métricas ICU auxiliares por documento y variante sin convertirlas en palabras aprobadas", () => {
+  const result = observeSourceAcquisitionBatch(batch([
+    makeDocument("zh", "zh", "doc-zh-icu-metrics", "😀圖書館", {
+      evidence: { scriptTag: "Hani", direction: "ltr" }
+    }),
+    makeDocument("es", "es-ES", "doc-es-icu-not-applicable", "Texto original.")
+  ]));
+  const chinese = result.documents.find(item => item.documentId === "doc-zh-icu-metrics");
+  const spanish = result.documents.find(item => item.documentId === "doc-es-icu-not-applicable");
+  const chineseCoverage = result.variantCoverage.find(item => item.languageTag === "zh");
+  const spanishCoverage = result.variantCoverage.find(item => item.languageTag === "es-ES");
+
+  assert.equal(chinese.icuWordSegmentationStatus, "complete");
+  assert.ok(chinese.icuWordSegmentCount > 0);
+  assert.ok(chinese.icuWordCandidateCount > 0);
+  assert.equal(chineseCoverage.icuWordSegmentationStatusCounts.complete, 1);
+  assert.equal(chineseCoverage.icuWordCandidateCount, chinese.icuWordCandidateCount);
+
+  assert.equal(spanish.icuWordSegmentationStatus, "not-applicable");
+  assert.equal(spanish.icuWordSegmentCount, 0);
+  assert.equal(spanish.icuWordCandidateCount, 0);
+  assert.equal(spanishCoverage.icuWordSegmentationStatusCounts["not-applicable"], 1);
+
+  assert.equal(Object.hasOwn(chinese, "wordCandidates"), false);
+  assert.equal(result.gateEffect, "none");
+});
+
 test("cuenta eojeol coreanos como familia de adquisición por documento y variante", () => {
   const text = "나는 학교에 간다.";
   const complete = observeSourceAcquisitionBatch(batch([

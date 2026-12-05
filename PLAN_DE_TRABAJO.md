@@ -1,6 +1,8 @@
+> **AVISO OPERATIVO VIGENTE — 2026-12-04:** este plan contiene instrucciones y cortes históricos de una secuencia anterior. La regla actual es desarrollo simultáneo de RUNTIME-30, DATA-30 y COMPRENSIÓN-30. Ninguna área espera al cierre de otra para avanzar en tareas independientes. Los gates miden aceptación, no autorizan el inicio de las áreas. Véase [arquitectura maestra](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
 # PRIORIDAD REASIGNADA — DATA-30 (PREVALECE SOBRE EL HISTORIAL)
 
-La misión vigente de Carpeta 2 es Fase 2: adquirir, preparar, almacenar y versionar escritos en los 30 idiomas, después de RUNTIME-30. La implementación del runtime general pertenece a Carpeta 1; la comprensión lingüística/literaria pertenece a Carpeta 3. Los apartados históricos de este plan que asignen RUNTIME-30 o comprensión narrativa a Carpeta 2 quedan como antecedentes y guía de módulos heredados pendientes de migración. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md), [matriz de reubicación](docs/REUBICACION_RESPONSABILIDADES.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+La misión vigente de Carpeta 2 es desarrollar DATA-30 simultáneamente con RUNTIME-30 y COMPRENSIÓN-30: adquirir, preparar, almacenar y versionar escritos en los 30 idiomas. La implementación del runtime general pertenece a Carpeta 1; la comprensión lingüística/literaria pertenece a Carpeta 3. Los apartados históricos de este plan que asignen RUNTIME-30 o comprensión narrativa a Carpeta 2 quedan como antecedentes y guía de módulos heredados pendientes de migración. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md), [matriz de reubicación](docs/REUBICACION_RESPONSABILIDADES.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ---
 

@@ -208,3 +208,90 @@ test("exact regional syntax variant is not inherited into another region", async
   });
   assert.equal(result.status, "unavailable");
 });
+
+
+test("project-authored constituent spans return grammatical roles without inventing token dependencies", async () => {
+  const sentence = "A lantern illuminated the narrow stone passage.";
+  const row = {
+    schemaVersion: "1.0.0",
+    entryId: "constituent-spans-en-001",
+    variantTag: "en",
+    sentence,
+    construction: "independent-declarative",
+    constituents: [
+      { text: "A lantern", role: "sujeto", startUtf16: 0, endUtf16: 9 },
+      { text: "illuminated", role: "núcleo verbal", startUtf16: 10, endUtf16: 21 },
+      { text: "the narrow stone passage", role: "objeto directo", startUtf16: 22, endUtf16: 46 }
+    ]
+  };
+  const loaded = await loadRows("en", [row]);
+  assert.equal(loaded.status, "loaded");
+  const syntax = runDocument("en", sentence, loaded.entries).syntaxProfiles[0].analysis;
+  assert.equal(syntax.status, "complete");
+  const candidate = syntax.sentences[0].candidates[0];
+  assert.equal(candidate.annotationKind, "constituent-spans");
+  assert.equal(candidate.tokens.length, 0);
+  assert.equal(candidate.dependencies.length, 0);
+  assert.deepEqual(candidate.constituents.map(x => x.role), ["sujeto", "núcleo verbal", "objeto directo"]);
+  assert.equal(candidate.constituents[2].text, "the narrow stone passage");
+  assert.equal(candidate.constituents[2].endUtf16, 46);
+  assert.equal(candidate.construction, "independent-declarative");
+});
+
+test("subordinate-clause relation and connector are returned as explicit spans", async () => {
+  const sentence = "When the tide receded, the children discovered a path between the rocks.";
+  const row = {
+    schemaVersion: "1.0.0",
+    entryId: "clause-relations-en-001",
+    variantTag: "en",
+    sentence,
+    relation: "temporal",
+    connector: { text: "When", role: "nexo", startUtf16: 0, endUtf16: 4 },
+    clauses: [
+      { text: "When the tide receded", role: "subordinada", startUtf16: 0, endUtf16: 21 },
+      { text: "the children discovered a path between the rocks", role: "principal", startUtf16: 23, endUtf16: 71 }
+    ]
+  };
+  const loaded = await loadRows("en", [row]);
+  assert.equal(loaded.status, "loaded");
+  const syntax = runDocument("en", sentence, loaded.entries).syntaxProfiles[0].analysis;
+  assert.equal(syntax.status, "complete");
+  const candidate = syntax.sentences[0].candidates[0];
+  assert.equal(candidate.annotationKind, "clause-relations");
+  assert.equal(candidate.relation, "temporal");
+  assert.equal(candidate.connector.text, "When");
+  assert.deepEqual(candidate.clauses.map(x => x.role), ["subordinada", "principal"]);
+  assert.equal(candidate.clauses[1].startUtf16, 23);
+  assert.equal(candidate.clauses[1].endUtf16, 71);
+});
+
+test("syntax loader rejects constituent or clause spans that do not match the source sentence", async () => {
+  const constituentSentence = "A lantern illuminated the narrow stone passage.";
+  const badConstituent = {
+    schemaVersion: "1.0.0",
+    entryId: "invalid-constituent-span",
+    variantTag: "en",
+    sentence: constituentSentence,
+    constituents: [
+      { text: "altered text", role: "sujeto", startUtf16: 0, endUtf16: 9 }
+    ]
+  };
+  const first = await loadRows("en", [badConstituent]);
+  assert.equal(first.status, "rejected");
+  assert.equal(first.error.code, "syntax-entry-invalid");
+
+  const clauseSentence = "When the tide receded, the children discovered a path between the rocks.";
+  const badClause = {
+    schemaVersion: "1.0.0",
+    entryId: "invalid-clause-span",
+    variantTag: "en",
+    sentence: clauseSentence,
+    relation: "temporal",
+    clauses: [
+      { text: "altered clause", role: "subordinada", startUtf16: 0, endUtf16: 21 }
+    ]
+  };
+  const second = await loadRows("en", [badClause]);
+  assert.equal(second.status, "rejected");
+  assert.equal(second.error.code, "syntax-entry-invalid");
+});

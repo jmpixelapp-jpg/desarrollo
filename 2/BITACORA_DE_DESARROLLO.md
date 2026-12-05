@@ -3864,3 +3864,10 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - `readRegularFile` ahora exige un límite de bytes entero, positivo y representable de forma segura antes de asignar el buffer o convertirlo a `BigInt`.
 - Evita límites negativos, fraccionarios, no finitos o fuera del rango seguro que podrían producir asignaciones inesperadas o excepciones poco claras.
 - Commit `eb2e3c6`; validación automatizada pendiente.
+
+
+### DATA-30 — pruebas deterministas del límite de lectura
+
+- `readRegularFile` se exporta desde el script de auditoría para probar directamente su contrato interno sin acceder a datos privados ni depender de carreras de filesystem.
+- Prueba nueva: rechaza límite cero, negativo, fraccionario, NaN, infinito y fuera del rango entero seguro antes de consultar la ruta.
+- Commits `a904d16` (export de helper) y `91cd61a` (regresión). CI pendiente.

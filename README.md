@@ -4,7 +4,7 @@
 
 ## Continuidad del proyecto y evidencia humana
 
-Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md); deja claro que la consulta externa está autorizada como referencia lícita, pero no la descarga/importación o incorporación de material de terceros bajo el permiso general vigente.
+Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). El material externo puede adquirirse y utilizarse cuando la licencia/derechos cubran la operación concreta y se mantenga trazabilidad.
 
 ## Permiso vigente para material externo
 

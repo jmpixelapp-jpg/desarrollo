@@ -587,3 +587,16 @@ La clasificación de idioma de origen se limita a los tags base ta, es, en y fr.
 **Importante:** las cuatro obras se auditaron en cuatro workspaces privados independientes. El workflow demuestra cuatro recorridos exitosos de adquisición, no una integración persistente en un único corpus 4/30. Los contenidos fueron eliminados de los runners y no se incorporaron al repo, a DATA-30, entrenamiento, gold, runtime o producto.
 
 G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
+
+
+## DATA-185 — desarrollo con corpus externo licenciado (4 de diciembre de 2026)
+
+DATA-159 autoriza materiales externos para desarrollo práctico, sujetos a derechos/licencias por recurso. La política raíz se ha alineado en la rama `data30/area2-data185-authorized-development-acquisition`; el hard-stop de consulta-only permanece como guarda heredada únicamente para los adaptadores genéricos no migrados.
+
+DATA-185 implementa un nuevo catálogo allowlist PD/CC0 de cinco registros con revisión por obra/edición/transcripción en Brasil y commit upstream fijado: español, inglés, francés, portugués e italiano. No cuenta todavía como 30/30 ni 97/97 y no acredita variantes regionales.
+
+El nuevo adaptador guarda textos y manifiestos en `2/.private-development-corpus/` y verifica bytes, SHA-256, escritura, segmentación grapheme-safe y observador de superficie de origen. El ámbito actual es desarrollo de componentes; training, runtime, producto, gold y redistribución están desactivados. DATA-163 permanece exclusivamente test-only. No se mezclan materiales externos con el intake author-owned ni con el corpus sintético asistido por IA.
+
+**Estado:** código, catálogo, pruebas y workflow añadidos a la rama; CI pendiente. El push a main activará un lote de adquisición real efímero; la ejecución local permitirá conservar los textos en el workspace privado. Las métricas de `languageFit`, advertencias y omisiones se revisarán por separado; una observación técnica completa no implica naturalidad nativa ni calidad gold.
+
+**Próximos pasos:** validar CI y lote real; revisar cinco fuentes por escritura/calidad; ampliar catálogo con expedientes legales y licencias individuales, priorizando id/ro/da; implementar adaptador separado para tamil y para licencias CC BY/CC BY-SA; mantener G-DATA-30/G-EXTRACT-30 y COMPRENSIÓN-30 sin cambios hasta satisfacer sus puertas propias.

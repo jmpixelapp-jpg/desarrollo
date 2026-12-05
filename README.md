@@ -8,11 +8,11 @@
 
 ## Continuidad del proyecto y evidencia humana
 
-Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). La política vigente solo permite consultar lícitamente fuentes externas como referencia técnica; no permite adquirir, almacenar, procesar ni reutilizar corpus externos.
+Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md](3/docs/REGISTRO_CONTINUIDAD_Y_REFERENCIAS_EXTERNAS.md). Este registro no sustituye la política prevalente de [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md) ni [AGENTS.md](AGENTS.md). DATA-159 autoriza el uso de materiales lingüísticos externos para desarrollo real, sujeto a derechos por recurso; DATA-185 implementa un allowlist separado de cinco fuentes PD/CC0 para desarrollo de componentes.
 
 ## Alcance vigente del material externo
 
-La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` autoriza consultar lícitamente recursos externos como referencia técnica para desarrollar componentes propios e independientes. No autoriza descargar, importar, copiar, almacenar, procesar, evaluar, entrenar, adaptar, publicar, redistribuir ni incorporar corpus o anotaciones externas.
+La política vigente de materiales lingüísticos es `OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04`, conforme a DATA-159: permite adquisición y uso real para desarrollo sujeto a revisión separada de obra, edición, contribuciones, transcripción/OCR, compilación y licencia. DATA-185 habilita cinco fuentes PD/CC0 para desarrollo interno de componentes; training, runtime, producto, gold y redistribución permanecen desactivados en ese adaptador. Los entrypoints genéricos antiguos de Tatoeba/Common Voice siguen bloqueados hasta una migración específica.
 
 Los archivos y datasets externos ya presentes permanecen en cuarentena y no pueden alimentar ejecución, evaluación ni pruebas. Los tests usan textos originales o sintéticos identificados. No copiar código, modelos, pesos o programas de terceros.
 
@@ -38,7 +38,7 @@ El contador **0/30** de RUNTIME-30 es la aceptación lingüística integral pend
 - **Runtime técnico:** rutas de prueba para las 30 bases y las 97 etiquetas de locale catalogadas; build y suite de Área 1 aprobados en [workflow #47276435671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276435671). Matriz Node.js 26 Linux/Windows/macOS: success. La validación no equivale a revisión lingüística gold.
 - **Integración:** los workflows [Cross-area #47276609396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609396) y [Área 2-3 #47276609451](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47276609451) pasaron en el HEAD observado `8d478a3d15e000c7de30bb1d745ee43c25b4bba0`.
 - **Aceptación lingüística integral:** RUNTIME-30 0/30 bases y 0/97 variantes; DATA-30 0/30; COMPRENSIÓN-30 0/30. No se promueve cobertura por catálogos, fixtures, borradores ni muestras sintéticas.
-- **Datos:** los recursos originales en borrador (incluidos los 90 ejemplos iniciales y el staging de puntuación) no son corpus humano ni gold y siguen pendientes de revisión. La política vigente no autoriza adquisición ni reutilización de corpus externos; los materiales históricos de terceros permanecen en cuarentena y no se usan en el runtime, las pruebas, evaluación o entrenamiento.
+- **Datos:** los recursos originales en borrador (incluidos los 90 ejemplos iniciales y el staging de puntuación) no son corpus humano ni gold y siguen pendientes de revisión. Los materiales externos históricos no quedan autorizados automáticamente: solo se usan mediante adaptadores fuente-específicos y catálogos revisados. DATA-185 está limitado a desarrollo de componentes y no acredita gold, entrenamiento, runtime ni aceptación lingüística.
 - **Brechas técnicas conocidas:** léxicos propios aprobados para zh/ja/th/vi; revisión nativa/gold por idioma/variante; detección calibrada; morfología/sintaxis y diálogo profundos; validación bidi visual y paridad de hosts.
 
 El estado detallado, los criterios y los pendientes están en [1/ESTADO_FASE_1_30_IDIOMAS.md](1/ESTADO_FASE_1_30_IDIOMAS.md) y [ESTADO_INICIAL_FASES_30_IDIOMAS.md](ESTADO_INICIAL_FASES_30_IDIOMAS.md).
@@ -69,7 +69,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 Consulta la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) y el [sprint de entrega](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).
 
 
-**Política vigente:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite solo consulta externa de referencia y desarrollo original independiente. LitBank, Tatoeba, Common Voice y otros recursos externos históricos permanecen en cuarentena; no se usan como corpus, evaluación, entrenamiento ni datos del producto. Las áreas 1, 2 y 3 avanzan en paralelo con recursos propios y fixtures sintéticos.
+**Política vigente:** `OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04` aplica DATA-159 a los materiales lingüísticos. DATA-185 habilita solo cinco fuentes revisadas para desarrollo interno; LitBank, StorySparkQA y cualquier otro recurso histórico requieren su propia ficha y finalidad aprobada. Tatoeba, Common Voice y los importadores genéricos permanecen bloqueados hasta migración fuente-específica. Las áreas 1, 2 y 3 avanzan en paralelo.
 
 ## Validación RUNTIME-30 y áreas narrativas — 5 de diciembre de 2026
 
@@ -81,7 +81,7 @@ En [Área 3 #47464355552](https://github.com/jmpixelapp-jpg/desarrollo/actions/r
 
 La [integración Área 2→3 #47464355519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47464355519) terminó SUCCESS: build, suite de Área 2, auditoría de originales y duplicados, suite de Área 3 e integración real entre productor y consumidor. La integración contractual global de las tres áreas #47464355540 seguía pendiente.
 
-No se adquirió, incorporó ni evaluó corpus externo; los pasos de adquisición/entrenamiento quedaron omitidos. La aceptación lingüística independiente continúa en **0/30 idiomas y 0/97 variantes gold**; la cobertura técnica de pruebas no sustituye revisión humana competente.
+Los lotes DATA-185 están implementados en una PR de desarrollo; aún no se contabilizan como corpus persistente del producto ni como escritos propios/gold. La aceptación lingüística independiente continúa en **0/30 idiomas y 0/97 variantes gold**; la cobertura técnica de pruebas y la adquisición externa para desarrollo no sustituyen revisión humana competente.
 
 La capa de conectores también valida su alineación con los tokens sintácticos: un conector puede cubrir exactamente un token o una secuencia de tokens completa; si corta una palabra, el análisis queda parcial. El cambio de runtime 1.8.0 / 0.6.26 tiene CI pendiente y no se cuenta como aprobado hasta que termine.
 

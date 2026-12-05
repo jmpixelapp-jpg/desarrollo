@@ -8,25 +8,42 @@ import { assertExternalCorpusOperationDisabled, EXTERNAL_CORPUS_POLICY_ID } from
 
 const AREA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(AREA, "..");
-const read = (p) => readFile(path.join(AREA, p), "utf8");
+const read = p => readFile(path.join(AREA, p), "utf8");
 
-test("el permiso del propietario limita los recursos externos a consulta de referencia", async () => {
+test("DATA-159 authorizes license-compatible external linguistic materials for real development", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
   const agent = await readFile(path.join(ROOT, "AGENTS.md"), "utf8");
-  assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
-  assert.match(permission, /consulta externa de referencia/u);
-  assert.match(permission, /NO autoriza descargar, importar, copiar, almacenar, procesar ni reutilizar corpus/u);
-  assert.match(agent, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(agent, /no adquirir ni procesar corpus externo/u);
+  assert.match(permission, /OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04/u);
+  assert.match(permission, /DATA-159/u);
+  assert.match(permission, /desarrollo práctico/u);
+  assert.match(permission, /CC BY-SA/u);
+  assert.match(permission, /por separado/u);
+  assert.match(agent, /DATA-159/u);
+  assert.match(agent, /DATA-185/u);
+  assert.match(agent, /almacenar privados los corpus/u);
 });
 
-test("la política bloquea corpus externo en fixtures, datasets, evaluación y entrenamiento", async () => {
-  const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
-  assert.match(permission, /fixtures, datasets, evaluación, validación, entrenamiento/u);
-  assert.match(permission, /componentes originales e independientes/u);
+test("DATA-185 is a dedicated source-specific development path, not the DATA-163 test-only adapter", async () => {
+  const catalog = JSON.parse(await read("../2/data/development-corpus/verified-development-source-catalog.json"));
+  const packageJson = JSON.parse(await read("../2/package.json"));
+  const adapter = await read("../2/scripts/acquire-authorized-development-corpus.mjs");
+  assert.equal(catalog.catalogId, "AREA2-DATA185-OWNER-AUTHORIZED-LINGUISTIC-DEVELOPMENT-SOURCES");
+  assert.equal(catalog.purpose, "internal-component-development");
+  assert.equal(catalog.sources.length, 5);
+  assert.equal(catalog.usePolicy.training, false);
+  assert.equal(catalog.usePolicy.product, false);
+  assert.equal(catalog.usePolicy.gold, false);
+  assert.equal(catalog.usePolicy.redistribution, false);
+  assert.match(packageJson.scripts["acquire:authorized-development-corpus"], /acquire-authorized-development-corpus\.mjs/u);
+  assert.match(packageJson.scripts["audit:authorized-development-corpus"], /--audit-only/u);
+  assert.match(adapter, /DATA-185/u);
+  assert.match(adapter, /pinnedCommit/u);
+  assert.match(adapter, /sha256/u);
+  assert.match(adapter, /assessExpectedSourceScript/u);
+  assert.match(adapter, /internal-component-development/u);
 });
 
-test("el registro Tatoeba mantiene suspendidos descarga, importación, evaluación y entrenamiento", async () => {
+test("legacy Tatoeba registry and generic external training adapters remain suspended pending individual migration", async () => {
   const { registry, tatoeba } = await loadSourceRegistry();
   assert.equal(registry.authorization.currentPolicyId, EXTERNAL_CORPUS_POLICY_ID);
   assert.equal(registry.authorization.externalDownloadAllowed, false);
@@ -43,7 +60,7 @@ test("el registro Tatoeba mantiene suspendidos descarga, importación, evaluaci�
   assert.equal(tatoeba.languageCodes.length, 30);
 });
 
-test("el guard rechaza todos los entrypoints externos de adquisición y entrenamiento", () => {
+test("unmigrated legacy entrypoints remain blocked while DATA-185 has its independent allowlist", () => {
   for (const operation of [
     "acquire-tatoeba-corpus.mjs", "audit-tatoeba-corpus.mjs",
     "prepare-private-external-training-data.mjs", "audit-external-corpus-quality.mjs",
@@ -57,15 +74,18 @@ test("el guard rechaza todos los entrypoints externos de adquisición y entrenam
   }
 });
 
-test("los scripts del paquete conservan entrypoints bloqueados para operaciones externas", async () => {
+test("legacy package scripts and Windows launchers stay guarded until their own migration", async () => {
   const area1 = JSON.parse(await read("package.json"));
   assert.match(area1.scripts["acquire:tatoeba"], /acquire-tatoeba-corpus\.mjs/u);
   assert.match(area1.scripts["prepare:external-training-data"], /prepare-private-external-training-data\.mjs/u);
   assert.match(area1.scripts["train:authorized-external-corpus"], /prepare-and-train-external-corpus-profiles\.mjs/u);
   assert.match(area1.scripts["import:common-voice"], /external-corpus-policy-block\.mjs/u);
+  const launcher = await read("ENTRENAR_30_IDIOMAS.bat");
+  assert.match(launcher, /exit \/b 9/u);
+  assert.doesNotMatch(launcher, /npm |node /iu);
 });
 
-test("el workflow de Area 1 ejecuta regresiones sin adquirir corpus externo", async () => {
+test("Area 1 CI does not acquire generic third-party corpora", async () => {
   const workflow = await readFile(path.join(ROOT, ".github/workflows/area-1-authorized-corpus-training.yml"), "utf8");
   assert.match(workflow, /no corpus acquisition/u);
   assert.match(workflow, /Type-check, compile and run all Area 1 regressions/u);
@@ -74,16 +94,9 @@ test("el workflow de Area 1 ejecuta regresiones sin adquirir corpus externo", as
   assert.doesNotMatch(workflow, /acquire-tatoeba-corpus\.mjs|prepare-and-train-external-corpus-profiles\.mjs/u);
 });
 
-test("el CLI admite dry-run local sin adquirir texto externo", () => {
+test("the legacy CLI can still produce a non-acquiring dry-run", () => {
   const options = parseOptions(["--languages=en", "--dry-run"]);
   assert.equal(options.dryRun, true);
   assert.equal(options.help, false);
-  assert.equal(options.languages.length, 1);
-  assert.equal(options.languages[0], "en");
-});
-
-test("los launchers Windows antiguos siguen bloqueados hasta migrar al flujo con manifiesto", async () => {
-  const launcher = await read("ENTRENAR_30_IDIOMAS.bat");
-  assert.match(launcher, /exit \/b 9/u);
-  assert.doesNotMatch(launcher, /npm |node /iu);
+  assert.deepEqual(options.languages, ["en"]);
 });

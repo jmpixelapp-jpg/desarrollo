@@ -121,8 +121,9 @@ test("la suite global excluye de forma explícita las pruebas de pipelines exter
 test("los módulos legacy de adquisición, importación y entrenamiento bloquean el acceso directo a nivel de función", async () => {
   const expectBlocked = error =>
     error?.code === "EXTERNAL_CORPUS_OPERATION_DISABLED" &&
-    /BLOCKED:/u.test(error.message) &&
-    /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u.test(error.message);
+    /LEGACY ENTRYPOINT BLOCKED:/u.test(error.message) &&
+    /DATA-159/u.test(error.message) &&
+    /does not authorize this legacy entrypoint/u.test(error.message);
 
   const synchronousOperations = [
     () => normalizeCommonCorpusRows([], "v1"),

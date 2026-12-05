@@ -43,6 +43,12 @@ function makeGoldPackage(baseLanguage, rows, reviewStatus = "approved") {
         sourceReference: "project-authored-test:" + resourceId,
         createdAt: "2026-12-04T12:00:00.000Z",
         privacyStatus: "non-personal",
+        corpusStats: {
+          documentCount: 3,
+          independentSourceCount: 2,
+          genreCount: 2,
+          testDocumentCount: 1
+        },
         review: {
           status: reviewStatus,
           reviewerReferences: ["reviewer-manifest-a", "reviewer-manifest-b"],

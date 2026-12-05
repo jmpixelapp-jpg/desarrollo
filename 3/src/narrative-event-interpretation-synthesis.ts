@@ -226,9 +226,9 @@ export function synthesizeNarrativeEventInterpretation(input: {
   const knowledgeByDocumentRevision=new Map<string,typeof allKnowledgeEntries>();
   const knowledgeByCharacterTimelineDocumentRevision=new Map<string,typeof allKnowledgeEntries>();
   const knowledgeContextKey=(documentId:string,revision:number,characterId:string,timelineId:string)=>
-    documentId+"\\u0000"+revision+"\\u0000"+characterId+"\\u0000"+timelineId;
+    documentId+"\u0000"+revision+"\u0000"+characterId+"\u0000"+timelineId;
   for(const entry of allKnowledgeEntries){
-    const documentKey=entry.documentId+"\\u0000"+entry.revision;
+    const documentKey=entry.documentId+"\u0000"+entry.revision;
     const documentBucket=knowledgeByDocumentRevision.get(documentKey);
     if(documentBucket)documentBucket.push(entry);else knowledgeByDocumentRevision.set(documentKey,[entry]);
     const contextKey=knowledgeContextKey(entry.documentId,entry.revision,entry.sourceCharacterId,entry.timelineId);

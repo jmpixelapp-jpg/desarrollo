@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * DATA-163 — prepara exclusivamente el workspace privado local para pruebas.
+ * DATA-163 — prepara el workspace privado para adquisición humana PD/CC0 autorizada.
  * No descarga ni copia textos; crea solo instrucciones y un manifiesto vacío de plantilla.
  */
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
@@ -116,7 +116,7 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_HUMA
     sourceTextDownloaded: false,
     networkRequests: 0,
     manifestReadyForAudit: false,
-    note: "Workspace legado inerte: mantener resources vacío; no añadir corpus ni textos de terceros bajo la política reference-only."
+    note: "Workspace privado listo para recibir recursos revisados PD/CC0; validar derechos y completar manifest.json antes de auditar."
   });
 }
 
@@ -130,7 +130,7 @@ export async function main(argv = process.argv.slice(2)) {
   const args = parseArguments(argv);
   if (args.help) {
     process.stdout.write(
-      "DATA-163 — prepara el workspace privado local sin descargar textos.\n" +
+      "DATA-163 — prepara el workspace privado autorizado para textos humanos PD/CC0.\n" +
       "npm --prefix 2 run prepare:human-test-workspace\n"
     );
     return 0;

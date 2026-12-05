@@ -7,7 +7,7 @@ import {tmpdir} from "node:os";
 import {promisify} from "node:util";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {LANGUAGE_CATALOG,processLanguageDocument} from "../dist/index.js";
-import {assertApprovedTestValidationSource,assertExternalTrainingDisabled,EXTERNAL_CORPUS_POLICY_ID} from "./external-corpus-policy.mjs";
+import {assertApprovedTestValidationSource,EXTERNAL_CORPUS_POLICY_ID} from "./external-corpus-policy.mjs";
 
 const execFile=promisify(execCb);
 const AREA=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");

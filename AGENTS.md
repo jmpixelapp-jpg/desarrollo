@@ -6,7 +6,7 @@
 
 El propietario autoriza usar textos auténticos escritos por personas únicamente desde la lista cerrada `1/data/external-corpus/authorized-literature-sources-v1.json`: 27 obras CC0 1.0 con derechos de la obra verificados, dos obras Project Gutenberg declaradas de dominio público en EE. UU. y un escaneo indonesio de 1918 con evidencia territorial.
 
-**Uso exclusivo:** pruebas funcionales y validación del runtime de los 30 idiomas. Se permite adquirirlos temporalmente para verificar lectura UTF-8, Unicode, segmentación, offsets, reconstrucción exacta, ejecución de las cinco capas y rendimiento. No se permite entrenar modelos, perfiles estadísticos o n-gramas con estos textos; tampoco generar datos derivados para el producto, alimentar la biblioteca de contenido o incorporar textos/anotaciones externas al producto.
+**Uso exclusivo:** pruebas funcionales y validación del runtime de los 30 idiomas. Se permite adquirirlos temporalmente para verificar lectura UTF-8, Unicode, segmentación, offsets, reconstrucción exacta, ejecución de las cinco capas y rendimiento. No se permite entrenar, ajustar, evaluar o crear modelos, perfiles estadísticos, n-gramas ni datasets derivados a partir de estos textos. No se permite generar datos derivados para el producto ni incorporar textos, extractos, OCR o anotaciones externas a la biblioteca o al producto.
 
 Toda fuente debe volver a comprobar título, autor, idioma/variante, edición, URL, licencia, jurisdicción, evidencia, SHA-256 y, cuando corresponda, calidad/OCR. Solo CC0 1.0 o dominio público verificable por obra y jurisdicción. No se admiten CC BY, CC BY-SA, CC BY-NC, CC BY-ND, licencias desconocidas ni derechos no comprobados. No copiar código de terceros.
 

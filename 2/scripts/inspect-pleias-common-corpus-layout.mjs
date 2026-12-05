@@ -83,6 +83,7 @@ export async function inspectPleiasCommonCorpusLayout({ fetchImpl = globalThis.f
   const visitedPages = new Set();
   let treeUrl = TREE_URL;
   let treePageCount = 0;
+  let pagesWithPaginationHeader = 0;
   while (treeUrl) {
     if (visitedPages.has(treeUrl)) fail('el cursor de paginación repitió una página.');
     visitedPages.add(treeUrl);
@@ -92,6 +93,10 @@ export async function inspectPleiasCommonCorpusLayout({ fetchImpl = globalThis.f
     }
     const page = await getJson(fetchImpl, treeUrl, 'huggingface.co');
     if (!Array.isArray(page.parsed)) fail('una página del índice del Hub no es una lista.');
+    if (page.paginationLinkHeaderPresent) pagesWithPaginationHeader += 1;
+    if (page.parsed.length >= 50 && !page.paginationLinkHeaderPresent) {
+      fail('una página contiene 50 entradas pero no expone encabezado Link; no se puede certificar que el árbol esté completo.');
+    }
     treeEntries.push(...page.parsed);
     if (treeEntries.length > MAX_TREE_ENTRIES) {
       fail('el inventario supera el límite seguro de ' + MAX_TREE_ENTRIES + ' entradas; no se contabiliza como completo.');
@@ -136,9 +141,11 @@ export async function inspectPleiasCommonCorpusLayout({ fetchImpl = globalThis.f
     datasetRevision: PLEIAS_DATASET_REVISION,
     hubRevisionFence: 'matched-before-and-after',
     treePaginationComplete: true,
+    treeCompletenessBasis: 'Link-next-chain-exhausted',
+    treePageSize: 50,
     treePageCount,
     treeEntryCount: treeEntries.length,
-    paginationLinkHeaderObserved: true,
+    pagesWithPaginationHeader,
     parquetFileCount: parquetFiles.length,
     knownSizeFileCount: knownSizes.length,
     totalParquetBytes: knownSizes.length === parquetFiles.length ? totalBytes : null,

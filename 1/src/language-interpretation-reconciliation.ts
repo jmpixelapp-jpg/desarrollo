@@ -13,7 +13,7 @@ import type { LanguageSemanticContextResult } from "./language-semantic-context.
 import type { LanguageSemanticRelationsResult } from "./language-semantic-relations.js";
 import type { LanguagePragmaticsResult } from "./language-pragmatics.js";
 
-export const LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION = "1.0.0" as const;
+export const LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION = "1.1.0" as const;
 export const LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION = "0.3.0" as const;
 
 type DimensionStatus = "complete" | "partial" | "unavailable";

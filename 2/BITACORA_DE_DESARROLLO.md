@@ -16,8 +16,9 @@
 - El flujo DATA-185 ahora entrena automáticamente después de adquirir y auditar. Solo incluye fuentes con observación completa, cero omisiones y diagnósticos consistentes de idioma, escritura y dirección. Una fuente mixta puede seguir adquirida, pero se registra como excluida del perfil.
 - DATA-194 verifica integridad de bytes/SHA-256 antes de leer y vuelve a validar el hash del perfil y la procedencia de las fuentes al auditar. Se añadieron regresiones de privacidad, exclusión por calidad y detección de alteraciones.
 - Documentación: `docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md`; DATA-185 actualizado; política `PROJECT_PERMISSIONS.md` y `AGENTS.md` alineadas.
-- CI: pendiente en PR; no declarar PASS todavía. El entorno de ejecución no pudo resolver `github.com` por DNS, así que no se ejecutó una suite local. Las pruebas de PR usan fixtures sintéticos y no adquieren corpus externo real.
-- Próximo paso: completar CI, y después ejecutar el flujo privado real de las cinco fuentes. Medir cuántas superan calidad: no se asumirá que las cinco son elegibles; los hallazgos históricos mixed en español e italiano pueden excluirlas hasta resolver su diagnóstico.
+- CI específica DATA-185/DATA-194: workflow push #47501157455 **success**; workflow PR #47501182636 **success** en build, regresiones y suite completa Área 2. La ejecución push completó adquisición/auditoría/entrenamiento reales y limpieza del runner. El número exacto de fuentes entrenadas/excluidas no está expuesto en los datos consultados y queda pendiente registrar desde el resumen agregado.
+- El workflow de PR usa fixtures sintéticos y omite la adquisición real; no se confunde con la ejecución push.
+- Próximo paso: persistir una copia privada si se necesita continuidad local y recuperar las métricas agregadas. Los hallazgos históricos `mixed` en español e italiano pueden excluir esas fuentes del perfil hasta resolver sus diagnósticos.
 - Límites: cobertura máxima inicial 5/30 idiomas base y 5/97 tags base; sin inferencia regional, sin gold, sin validación nativa y sin cambio de gates DATA-30.
 
 ---

@@ -69,7 +69,7 @@
         "exact dataset repository revision pinned to pinnedRevision",
         "Hugging Face Hub repository SHA must match before and after metadata-only layout inspection",
         "Dataset Viewer /rows row-group scan limit can block full-text access; never imply the Hub SHA fence attests each individual row",
-        "Parquet field row.open_type must equal OpenCulture (dataset-card label 'open type'); preserve concrete row.collection subcollection name",
+        "Parquet field row.open_type must equal Open Culture (exact casing and space); preserve concrete row.collection subcollection name",
         "unique row identifier and HTTPS original-source URL for every accepted row",
         "source text within the 2 MiB per-document cap and at least 1000 Unicode code points",
         "exact target base/tag mapping from the local 30-language/97-tag catalog; never infer regional variants",
@@ -84,7 +84,7 @@
       "acquisitionMode": "pinned immutable Parquet shard footer inspection via bounded HTTP ranges; no row/text acquisition",
       "privateOutput": ".private-training-corpus/pleias-common-corpus/",
       "restrictions": [
-        "never import rows whose open type is not exactly OpenCulture; never relabel the specific collection subcollection",
+        "never import rows whose open_type is not exactly Open Culture; never relabel the specific collection subcollection",
         "never accept NC, ND, SA, unknown or unrecognized document licenses",
         "never enable attribution licenses without the explicit --allow-attribution flag",
         "never infer regional language tags from a base-language label",
@@ -123,7 +123,7 @@
         "status": "verified-metadata-only"
       },
       "allowedOpenTypes": [
-        "OpenCulture"
+        "Open Culture"
       ]
     },
     {

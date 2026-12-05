@@ -350,7 +350,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-upos-and-selected-explicit-ud-feats-diagnostics",
   contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention",
   semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence",
-  idiomaticAndPragmaticInterpretation: "not-implemented",
+  idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-context-evidence-and-abstention",
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",
   languageSpecificWordRules: "not-implemented",

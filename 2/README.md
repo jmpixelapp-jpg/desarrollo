@@ -111,7 +111,7 @@ Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descri
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
-El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. La autorización externa vigente solo permite consulta lícita como referencia y desarrollo independiente; no autoriza importar corpus de terceros, entrenar con ellos ni integrarlos en DATA-30 o el producto.
+El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. La política OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 autoriza además adquirir y utilizar materiales externos en desarrollo, entrenamiento y evaluación cuando la licencia cubra cada operación concreta. Esos recursos conservan su procedencia y permanecen separados del corpus original propio, del intake de autoría humana y de los conjuntos gold. Los importadores genéricos sin manifiesto y guardas de licencia pueden seguir bloqueados; se deben usar solo las vías habilitadas y documentadas por fuente.
 
 ## Historial de entregas y métricas anteriores
 
@@ -157,7 +157,7 @@ Los comandos DATA-78 y sus métricas se conservan como historial técnico. Su bl
 DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), SHA probado `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección, Área 2 1.037/1.037 pass e integración 2→3 16/16 pass.
 
 
-**Registro histórico DATA-78:** la CI [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075) validó código antiguo de importador/entrenador. No habilita su ejecución hoy; el pipeline fue retirado por la política de referencia-only.
+**Registro histórico DATA-78:** la CI [46870929075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46870929075) validó código antiguo de importador/entrenador. No habilita su ejecución actual: el flujo heredado sigue suspendido porque sus guardas y manifiestos deben adaptarse al permiso y revisión por fuente vigentes, no porque exista una prohibición general de adquirir material externo.
 
 
 **Estado Tatoeba:** los informes previos describen una ejecución histórica y no son una autorización para reutilizar artefactos antiguos. El comando heredado `download:tatoeba-cc0-training` continúa bloqueado hasta migrar sus controles al permiso y manifiesto por fuente vigentes. La autorización general sí permite evaluar nuevas adquisiciones CC0 documentadas, sin asumir que el antiguo comando esté habilitado.
@@ -253,7 +253,7 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`; aceptación humana/gold permanece en cero.
 - Los escritos asistidos por IA siguen clasificados como borradores originales, no como corpus humano certificado ni gold.
 - Los candidatos de segmentación CJK no se insertan automáticamente en producción; requieren revisión por variante y evidencia aprobada.
-- No se incorpora, descarga para reutilización, importa, prueba, evalúa ni entrena con material externo bajo la autorización general de referencia-only.
+- **Regla histórica supersedida el 4 de diciembre de 2026:** la restricción anterior de no adquirir ni entrenar con material externo reflejaba OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03. La autorización vigente OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 permite el uso real cuando cada fuente/obra y operación lo permitan; continúan obligatorios los controles específicos de licencia, privacidad, atribución y procedencia.
 
 **Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
 

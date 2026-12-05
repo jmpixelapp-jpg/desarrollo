@@ -36,9 +36,10 @@ La salida contiene cobertura por dimensión, decisiones de sentido, papeles sem�
 
 - Varias lecturas de igual evidencia siguen marcadas como ambiguas.
 - La ausencia de señales suficientes se conserva como abstención.
-- Un desacuerdo morfológico-sintáctico o de rasgos se reporta como conflicto.
-- Un rol semántico en conflicto no se promueve a relación soportada.
+- Las relaciones gramaticales se separan en consistentes, ambiguas, no verificadas y conflictivas; los chequeos explícitos de rasgos llevan los mismos estados.
+- Los roles semánticos se separan en soportados, ambiguos, no verificados y conflictivos. Un rol no respaldado nunca se promueve a hecho.
 - Una expresión pragmática sin contexto suficiente permanece como candidata; no se le atribuye intención al hablante.
+- Si una relación o rasgo es ambiguo/no verificable, la dimensión se marca parcial aunque el módulo de origen haya completado su recorrido técnico.
 - Un span o locale desalineado rechaza la reconciliación en vez de unir fragmentos distintos.
 
 El resultado `complete` solo significa que las dimensiones suministradas para esa oración quedaron completas según sus contratos. Si falta una capa o hay hallazgos, el resultado queda `partial`. El estado no declara que el idioma esté aceptado.
@@ -49,15 +50,21 @@ El runtime público añade `interpretationProfiles`, agrupados por bloque y núm
 
 Las capas de una oración no se cruzan por proximidad, lema aproximado ni coincidencia parcial de texto. La salida conserva los perfiles originales de cada módulo además del informe consolidado.
 
+## Integración en la API documental
+
+`processLanguageDocument` entrega `interpretationProfiles` con un perfil por oración, reunido por `nodeId` y `sentenceIndex`. El perfil no sustituye a las salidas originales: consolida la cobertura, decisiones y referencias de evidencia. El motor documental subió a 0.6.33 para reflejar este contrato.
+
 ## Pruebas
 
 `tests/language-interpretation-reconciliation.test.mjs` cubre:
 - reconciliación de las seis dimensiones para los 30 códigos base;
-- preservación de ambigüedad, candidato pragmático y conflictos;
+- preservación de ambigüedad, abstención, candidato pragmático, y estados gramaticales/semánticos conflictivos, ambiguos o no verificables;
 - rechazo de una fuente desplazada;
 - informe explícito cuando no se suministra una capa.
 
-Los registros usados por esta suite son **fixtures sintéticos propios**. Demuestran el contrato, los spans y el transporte entre capas; no demuestran que las expresiones sean idiomáticas ni que los análisis sean correctos en cualquiera de los 30 idiomas.
+`tests/language-document-multilayer-30-integration.test.mjs` también pasa por la API pública del runtime para cada uno de los 30 códigos base y verifica el nuevo perfil unificado, alineación morfológica/sintáctica, flujo de significado contextual/roles/pragmática y conservación de procedencia.
+
+Los registros usados por estas suites son **fixtures sintéticos propios**. Demuestran el contrato, los spans y el transporte entre capas; no demuestran que las expresiones sean idiomáticas ni que los análisis sean correctos en cualquiera de los 30 idiomas.
 
 ## Textos externos autorizados
 

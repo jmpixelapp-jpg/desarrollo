@@ -65,13 +65,36 @@ export function compareDialogueSpeakerWithPronounCandidates(input: {
         references.has(reference.findingId) ||
         (reference.role !== "speaker" && reference.role !== "addressee") ||
         reference.resolutionStatus !== "not-confirmed" ||
-        !Array.isArray(reference.candidates) || !validEvidence(reference.pronounEvidence, s)) {
+        !["single-candidate", "ambiguous", "unresolved"].includes(reference.candidateStatus) ||
+        typeof reference.pronoun !== "string" || !reference.pronoun.trim() ||
+        !Array.isArray(reference.candidates) || reference.candidates.length > 5_000 ||
+        !validEvidence(reference.pronounEvidence, s) ||
+        reference.pronounEvidence.excerpt.normalize("NFC").toLowerCase() !==
+          reference.pronoun.normalize("NFC").toLowerCase()) {
       throw new RangeError("Referencia pronominal inválida o ajena al snapshot.");
     }
+    const antecedentIds = new Set<string>();
     for (const candidate of reference.candidates) {
-      if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim()) {
-        throw new TypeError("Candidato de antecedente inválido.");
+      if (!candidate || typeof candidate.entityId !== "string" || !candidate.entityId.trim() ||
+          candidate.entityKind !== "character" ||
+          (candidate.matchType !== "canonical-name" && candidate.matchType !== "alias") ||
+          candidate.matchTypeVerification !== "upstream-unverified" ||
+          candidate.grammaticalCompatibility !== "not-assessed" ||
+          typeof candidate.matchedForm !== "string" || !candidate.matchedForm.trim() ||
+          !Number.isSafeInteger(candidate.distanceInUtf16) || candidate.distanceInUtf16 < 0 ||
+          antecedentIds.has(candidate.entityId) || !validEvidence(candidate.mentionEvidence, s) ||
+          candidate.mentionEvidence.end > reference.pronounEvidence.start ||
+          candidate.distanceInUtf16 !== reference.pronounEvidence.start - candidate.mentionEvidence.end ||
+          candidate.mentionEvidence.excerpt.normalize("NFC").toLowerCase() !==
+            candidate.matchedForm.normalize("NFC").toLowerCase()) {
+        throw new TypeError("Candidato de antecedente inválido, duplicado o sin evidencia literal coherente.");
       }
+      antecedentIds.add(candidate.entityId);
+    }
+    if ((reference.candidateStatus === "single-candidate" && antecedentIds.size !== 1) ||
+        (reference.candidateStatus === "ambiguous" && antecedentIds.size < 2) ||
+        (reference.candidateStatus === "unresolved" && antecedentIds.size !== 0)) {
+      throw new RangeError("candidateStatus no coincide con la cantidad de antecedentes candidatos.");
     }
     references.set(reference.findingId, reference);
   }

@@ -32,7 +32,7 @@ export async function loadSourceRegistry(filePath = REGISTRY_PATH) {
   if (registry?.schemaVersion !== "1.0.0" || registry?.registryId !== "EXTERNAL-CORPUS-SOURCES-30") {
     throw new Error("El registro de fuentes externas tiene una versión o ID no admitidos.");
   }
-  const ownerAuthorization = registry?.projectOwnerAuthorization;
+  const ownerAuthorization = registry?.authorization;
   if (ownerAuthorization?.currentPolicyId !== "OWNER-LICENSED-EXTERNAL-DATA-2026-12-04" ||
       ownerAuthorization.referenceUseAllowed !== true ||
       ownerAuthorization.trainingAllowed !== true ||

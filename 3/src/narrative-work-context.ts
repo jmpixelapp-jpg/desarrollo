@@ -150,6 +150,7 @@ export function buildNarrativeWorkContext(input: {
   }
   const characterByScopedId = new Map(characters.map(character => [character.scopedCharacterId, character]));
   const assertionIds = new Set<string>();
+  const identityPairs = new Set<string>();
   const identityStatusByCharacter = new Map<string, "supported-link" | "ambiguous-link">();
   const characterIdentityLinks: NarrativeWorkCharacterIdentityLink[] = [];
   const assertions = input.characterIdentityAssertions ?? [];
@@ -161,6 +162,9 @@ export function buildNarrativeWorkContext(input: {
     validId(assertion.targetScopedCharacterId, "targetScopedCharacterId");
     if(assertionIds.has(assertion.assertionId)) throw new RangeError("assertionId de identidad duplicado.");
     assertionIds.add(assertion.assertionId);
+    const identityPair = [assertion.sourceScopedCharacterId, assertion.targetScopedCharacterId].sort().join("\\u0000");
+    if(identityPairs.has(identityPair)) throw new RangeError("No se permiten afirmaciones duplicadas o contradictorias para el mismo par de personajes documentales.");
+    identityPairs.add(identityPair);
     if(assertion.sourceScopedCharacterId === assertion.targetScopedCharacterId) throw new RangeError("Un vínculo de identidad requiere dos menciones documentales distintas.");
     if(assertion.status !== "supported" && assertion.status !== "ambiguous") throw new TypeError("Estado de identidad no admitido.");
     const source = characterByScopedId.get(assertion.sourceScopedCharacterId);

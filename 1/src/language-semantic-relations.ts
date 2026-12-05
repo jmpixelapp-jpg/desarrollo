@@ -624,6 +624,10 @@ function analyzeFrameCandidate(
         sentence.text.slice(localStart, localEnd) !== token.text) return null;
     tokenIds.add(token.id);
   }
+  for (const dependency of syntaxCandidate.dependencies) {
+    if (!tokenIds.has(dependency.headId) || !tokenIds.has(dependency.dependentId) ||
+        dependency.headId === dependency.dependentId) return null;
+  }
   const predicateTokens = syntaxCandidate.tokens.filter(token => token.lemma === entry.predicateLemma);
   if (predicateTokens.length === 0) return null;
   const relations: LanguageSemanticRelationEvidence[] = [];

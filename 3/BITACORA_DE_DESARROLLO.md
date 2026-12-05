@@ -2585,3 +2585,10 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Ambos deben quedar fuera del contexto previo de una decisión. Esto comprueba que el índice por documento/revisión/timeline/participante no filtre solo por personaje y cronología, y que la síntesis conserve el aislamiento de proyecto.
 - El test existente mantiene también la exclusión del turno solapado con la decisión y la retención de turnos ambiguos para revisión.
 - Commit: `69e99b6`. Ejecución de tests/build pendiente; no se declara validación local ni CI aprobada.
+
+
+### 2026-12-05 — COMPRENSIÓN-30: partición de índice dialogal por proyecto
+
+- La clave compuesta del índice de diálogo previo ahora incluye también `projectId`, además de documento, revisión, línea temporal y participante.
+- El filtro final ya comprobaba la pertenencia al proyecto; este cambio evita que entradas de proyectos ajenos compartan buckets y contaminen el trabajo de recuperación antes del filtro. La regresión existente mantiene el señuelo de otro proyecto y de otra revisión.
+- Commit de implementación: `a198f5a`. La suite, build y type-check sobre este HEAD siguen pendientes; no se declara validación aprobada.

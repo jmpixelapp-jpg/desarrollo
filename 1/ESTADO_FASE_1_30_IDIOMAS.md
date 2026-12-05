@@ -14,7 +14,7 @@
 - Las 127 anotaciones permanecen como candidatas: revisión de hablantes pendiente, revisión de derechos pendiente, gold 0, `packageIntegration: false` y `goldPromotion: false`. No se ha creado ni activado un paquete de sintaxis de producción.
 
 ### CI y aceptación
-- Área 1 [workflow #47458358747](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47458358747), commit probado `6d68bb01698094f779a0e012603a944f72fe6a40): **success** para type-check/build, auditoría Unicode, tablas de normalización, suite completa de Área 1 y benchmark, auditoría de los 30 paquetes propios y verificación de muestras originales.
+- Área 1 [workflow #47458358747](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47458358747), commit probado `6d68bb01698094f779a0e012603a944f72fe6a40`: **success** para type-check/build, auditoría Unicode, tablas de normalización, suite completa de Área 1 **2.122/2.122 PASS**, benchmark, auditoría de los 30 paquetes propios y verificación de muestras originales.
 - Matriz Node.js 26: Ubuntu, Windows y macOS: **success**.
 - Los pasos opcionales de descarga/adquisición de corpus externos quedaron omitidos en esta ejecución; no se cuentan como adquisición ni como validación lingüística.
 - El commit posterior de documentación de Área 2 no modificó estos archivos RUNTIME-30; verificación del contenido en el HEAD actual de `main`.

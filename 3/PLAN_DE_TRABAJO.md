@@ -3406,3 +3406,12 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Crear cola de revisión independiente para variaciones y ciclos de referencias.
 - [ ] Ejecutar typecheck, build y suite completa; corregir fallos observados.
 - [ ] Conectar cadenas de referencia y contexto de identidad con eventos y consecuencias usando evidencia explícita.
+
+
+## 2026-12-05 — contexto de referencia conectado a coherencia global
+
+- [x] Integrar cadenas indirectas y conflictos de identidad como señales de revisión en coherencia global de referencias.
+- [x] Mantener claim IDs y documentos de evidencia relacionados, sin resolver identidad automáticamente.
+- [x] Cubrir integración y discrepancia de proyecto con pruebas.
+- [ ] Ejecutar typecheck, build y suite completa; corregir cualquier error observado.
+- [ ] Completar la conexión entre impactos de personajes y continuidad interdocumental.

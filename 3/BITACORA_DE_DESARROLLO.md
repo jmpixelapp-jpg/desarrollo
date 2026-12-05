@@ -2515,3 +2515,12 @@ Se publicó `narrative-causal-chronology-bridge.ts`. El módulo valida los event
 Se integró opcionalmente en `narrative-project-continuity-synthesis.ts`; los conflictos se añaden a la cola de revisión y se exponen contadores conjuntos. Pruebas: `tests/narrative-causal-chronology-bridge.test.mjs` y ampliación de `tests/narrative-project-continuity-synthesis.test.mjs`. Documentación: `docs/PUENTE_CAUSALIDAD_CRONOLOGIA_INTERDOCUMENTAL.md`. Exportación añadida a `src/index.ts`.
 
 Commits: `155bd3e2`, `238dcdfd`, `eb1e349b`, `0a273f2a`, `4d5c2062`, `c4d86f58`, `1a11bf05`, `bd5ac151`. Typecheck/build/CI no confirmados.
+
+
+## 2026-12-05 — integración de coherencia global de referencias
+
+Se amplió `narrative-project-continuity-synthesis.ts` para incorporar opcionalmente `NarrativeGlobalReferenceCoherenceReport`. El agregador valida que el informe pertenezca al mismo proyecto, que las señales tengan IDs únicos y que mantengan la interpretación de revisión no concluyente. Añade contadores de señales/afirmaciones y una cola de revisión propia para referencias globales. No resuelve identidades ni convierte ciclos estructurales en contradicciones semánticas.
+
+Pruebas añadidas en `tests/narrative-project-continuity-synthesis.test.mjs` para señales integradas y discrepancias de proyecto. Typecheck/build/CI aún no confirmados.
+
+Commits: integración `969836edfdd00c50ecc4b6b7e55ac463ec734d54`; pruebas `cbb5ab37333d0742441b8762ac053000bed77b1e`.

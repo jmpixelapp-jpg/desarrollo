@@ -65,8 +65,8 @@ import {
   MAX_CANONICAL_APPROVED_LEXICON_ENTRIES
 } from "./canonical-document-language-segmentation.js";
 
-export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.11.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.37" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.12.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.38" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -148,7 +148,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly automaticLanguageDetection: "not-implemented";
   readonly morphology: "optional-reviewed-exact-form-lookup-with-unicode-case-fold-and-variant-scoped-prefix-suffix-and-circumfix-paradigm-generation";
   readonly syntax: "optional-reviewed-exact-sentence-dependency-template-lookup";
-  readonly grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-upos-and-selected-explicit-ud-feats-diagnostics";
+  readonly grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-complete-explicit-ud-feats-preservation-and-selected-agreement-diagnostics";
   readonly contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention";
   readonly semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence";
   readonly idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-context-evidence-and-abstention";
@@ -372,7 +372,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   automaticLanguageDetection: "not-implemented",
   morphology: "optional-reviewed-exact-form-lookup-with-unicode-case-fold-and-variant-scoped-prefix-suffix-and-circumfix-paradigm-generation",
   syntax: "optional-reviewed-exact-sentence-dependency-template-lookup",
-  grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-upos-and-selected-explicit-ud-feats-diagnostics",
+  grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-complete-explicit-ud-feats-preservation-and-selected-agreement-diagnostics",
   contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention",
   semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence",
   idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-context-evidence-and-abstention",

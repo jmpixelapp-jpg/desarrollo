@@ -157,6 +157,10 @@ test("DATA-148 prepara obra con metadatos de revisión, revisión MediaWiki y SH
   });
 
   assert.equal(report.status, "prepared-external-candidates-not-independent-rights-certification");
+  assert.equal(report.sourceAuthorization.status, "approved-with-per-work-license-review");
+  assert.equal(report.sourceAuthorization.rightsReviewPolicy, "per-work-and-jurisdiction-not-site-wide");
+  assert.equal(report.sourceAuthorization.data30InventoryEffect, "none");
+  assert.equal(report.sourceAuthorization.productRuntimeIntake, false);
   assert.equal(report.pagesPrepared, 1);
   assert.equal(report.languageCount, 1);
   assert.deepEqual(report.byLanguage, { en: 1, es: 0 });

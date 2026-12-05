@@ -5,6 +5,7 @@ export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-LICENSED-EXTERNAL-DATA-2026-12-0
 // Every other legacy third-party ingestion/training operation remains blocked.
 const LICENSE_AWARE_TATOEBA_OPERATIONS = new Set([
   "acquire-tatoeba-corpus.mjs",
+  "audit-tatoeba-corpus.mjs",
   "prepare-private-external-training-data.mjs",
   "audit-external-corpus-quality.mjs",
   "prepare-external-training-manifest.mjs",

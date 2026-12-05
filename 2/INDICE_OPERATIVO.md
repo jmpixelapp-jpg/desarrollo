@@ -419,3 +419,6 @@ DATA-30 lee ahora los archivos mediante un descriptor abierto con `O_NOFOLLOW` (
 
 
 DATA-30 compara la identidad `dev`/`ino` del descriptor abierto con la ruta canónica previamente resuelta, como segunda barrera cuando `O_NOFOLLOW` no está disponible. Rechaza sustituciones de destino detectadas y verifica estabilidad durante la lectura. No elimina carreras de directorios padre: el workspace no debe mutar concurrentemente. Commit `303dd32`; CI pendiente.
+
+
+DATA-30 vuelve a resolver la ruta después de abrir el descriptor, exige que siga dentro de la raíz y compara la identidad del archivo abierto con el destino canónico posterior a la apertura. Es una mitigación adicional, no una garantía contra todas las carreras de directorios padre. Commit `e35995d`; CI pendiente.

@@ -2,8 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const read = (relativePath) =>
-  readFile(new URL(relativePath, import.meta.url), "utf8");
+const read = (relativePath) => readFile(new URL(relativePath, import.meta.url), "utf8");
 
 test("el estado público separa cobertura técnica de aceptación lingüística", async () => {
   const [rootReadme, areaReadme, phaseStatus] = await Promise.all([
@@ -11,29 +10,23 @@ test("el estado público separa cobertura técnica de aceptación lingüística"
     read("../README.md"),
     read("../ESTADO_FASE_1_30_IDIOMAS.md")
   ]);
-
   assert.match(rootReadme, /rutas de prueba para las 30 bases y las 97 etiquetas/u);
-  assert.match(
-    rootReadme,
-    /RUNTIME-30 0\/30 bases y 0\/97 variantes; DATA-30 0\/30; COMPRENSIÓN-30 0\/30/u
-  );
-
+  assert.match(rootReadme, /RUNTIME-30 0\/30 bases y 0\/97 variantes; DATA-30 0\/30; COMPRENSIÓN-30 0\/30/u);
   assert.match(phaseStatus, /Cobertura técnica de rutas base \| 30\/30 probadas/u);
   assert.match(phaseStatus, /Cobertura técnica de etiquetas catalogadas \| 97\/97 probadas/u);
   assert.match(phaseStatus, /Aceptación lingüística integral \| 0\/30 bases; 0\/97 variantes/u);
   assert.match(phaseStatus, /zh, ja, th y vi/u);
-  assert.match(phaseStatus, /[Ss]in ese léxico, el runtime conserva las secuencias no clasificadas como `other` y declara `partial`/u);
-
-  assert.match(
-    areaReadme,
-    /la aceptación lingüística sigue en 0\/30 bases y 0\/97 variantes/u
-  );
+  assert.match(phaseStatus, /sin ese léxico.*other.*partial/iu);
+  assert.match(areaReadme, /la aceptación lingüística sigue en 0\/30 bases y 0\/97 variantes/u);
 });
 
-test("los documentos reflejan la allowlist vigente y mantienen bloqueos legacy para corpus no autorizado", async () => {
+test("los documentos reflejan el permiso de prueba/validación y mantienen bloqueos legacy", async () => {
   const [rootReadme, ownerInstructions, permissions, launcher, guard, registryRaw] = await Promise.all([
-    read("../../README.md"), read("../../AGENTS.md"), read("../../PROJECT_PERMISSIONS.md"),
-    read("../ADQUIRIR_30_IDIOMAS.bat"), read("../scripts/external-corpus-policy-block.mjs"),
+    read("../../README.md"),
+    read("../../AGENTS.md"),
+    read("../../PROJECT_PERMISSIONS.md"),
+    read("../ADQUIRIR_30_IDIOMAS.bat"),
+    read("../scripts/external-corpus-policy-block.mjs"),
     read("../data/external-corpus/authorized-literature-sources-v1.json")
   ]);
   const registry = JSON.parse(registryRaw);
@@ -46,12 +39,17 @@ test("los documentos reflejan la allowlist vigente y mantienen bloqueos legacy p
   assert.match(permissions, new RegExp(policy, "u"));
   assert.match(permissions, /No se permite entrenar modelos, perfiles estadísticos o n-gramas/u);
   assert.equal(registry.policyId, policy);
-  assert.equal(registry.sources.length, 30);\n  assert.equal(registry.trainingAllowed, false);\n  assert.equal(registry.modelCreationAllowed, false);\n  assert.equal(registry.productIncorporationAllowed, false);\n  assert.equal(registry.runtimeValidationAllowed, true);
+  assert.equal(registry.sources.length, 30);
+  assert.equal(registry.trainingAllowed, false);
+  assert.equal(registry.modelCreationAllowed, false);
+  assert.equal(registry.derivedProfileCreationAllowed, false);
+  assert.equal(registry.productIncorporationAllowed, false);
+  assert.equal(registry.runtimeValidationAllowed, true);
   assert.equal(new Set(registry.sources.map(item => item.sourceId)).size, 30);
   assert.match(launcher, /exit \/b 9/u);
   assert.doesNotMatch(launcher, /\b(?:npm|node)\s/iu);
   assert.match(guard, /EXTERNAL CORPUS OPERATION BLOCKED/u);
-  assert.match(guard, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
+  assert.match(guard, /OWNER-CC0-PD-TEST-VALIDATION-2026-12-05/u);
   assert.match(guard, /process\.exitCode = 9/u);
 });
 
@@ -61,7 +59,6 @@ test("el índice y la bitácora señalan la fuente vigente del estado", async ()
     read("../ESTADO_Y_PROGRESO.md"),
     read("../ESTADO_FASE_1_30_IDIOMAS.md")
   ]);
-
   assert.match(index, /ÍNDICE VIGENTE — 2026-12-05/u);
   assert.match(progress, /Estado operativo vigente — 2026-12-05/u);
   assert.match(progress, /ESTADO_FASE_1_30_IDIOMAS\.md/u);

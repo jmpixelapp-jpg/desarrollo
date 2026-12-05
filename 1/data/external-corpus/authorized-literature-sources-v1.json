@@ -17,7 +17,7 @@
     "unverified"
   ],
   "rawTextPolicy": "in-memory only; Indonesian scan/PDF/OCR in private temporary storage deleted after each source test",
-  "outputPolicy": "no model, profile, n-gram, dataset or source text output; only hashes, source metadata and technical validation metrics",
+  "outputPolicy": "no model, profile, n-gram, dataset, source text or derived content output; only SHA-256 hashes, source metadata and technical validation metrics",
   "sources": [
     {
       "languageBase": "en",
@@ -532,5 +532,11 @@
       "licenseProofUrl": "https://github.com/tideswellgroup/multilingual-classics-markdown/blob/9b46e42725b2a7409d057eed93498682a3801099/LICENSE-CONTENT.md",
       "publicDomainVerified": true
     }
-  ]
+  ],
+  "trainingAllowed": false,
+  "modelCreationAllowed": false,
+  "derivedProfileCreationAllowed": false,
+  "productIncorporationAllowed": false,
+  "functionalTestingAllowed": true,
+  "runtimeValidationAllowed": true
 }

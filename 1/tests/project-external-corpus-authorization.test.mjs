@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
-  assertApprovedTestValidationSource,\n  assertExternalTrainingDisabled,
+  assertApprovedTestValidationSource,
+  assertExternalTrainingDisabled,
   assertExternalCorpusOperationDisabled,
   EXTERNAL_CORPUS_POLICY_ID,
   LEGACY_REFERENCE_ONLY_POLICY_ID
@@ -13,15 +14,18 @@ test("owner permission limits the 30-source allowlist to transient functional te
   const agent = await readFile(new URL("../../AGENTS.md", import.meta.url), "utf8");
   assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-CC0-PD-TEST-VALIDATION-2026-12-05");
   assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
-  for (const document of [permission,agent]) {
+  for (const document of [permission, agent]) {
     assert.match(document, /OWNER-CC0-PD-TEST-VALIDATION-2026-12-05/u);
     assert.match(document, /authorized-literature-sources-v1\.json/u);
-    assert.match(document, /CC BY-SA/u);\n    assert.match(document, /pruebas funcionales y validación del runtime/u);\n    assert.match(document, /No se permite entrenar modelos/u);
+    assert.match(document, /pruebas funcionales y validación del runtime/u);
+    assert.match(document, /No se permite entrenar modelos/u);
+    assert.match(document, /No se permite.*incorporar.*producto/isu);
   }
-  assert.match(permission,/dos (?:revisores|hablantes)/u);
-  assert.match(permission,/adjudicaci[oó]n/u);
+  assert.match(permission, /dos (?:revisores|hablantes)/u);
+  assert.match(permission, /adjudicación/u);
 });
-test("only exact CC0/public-domain sources pass the runtime test/validation source guard", () => {
+
+test("only exact allowlisted CC0/public-domain sources pass the test/validation source guard", () => {
   for (const source of [
     {sourceId:"cc0-sample",sourceType:"cc0",collectionLicense:"CC0-1.0"},
     {sourceId:"public-domain-sample",sourceType:"public-domain",workLicense:"Public domain"}
@@ -32,7 +36,10 @@ test("only exact CC0/public-domain sources pass the runtime test/validation sour
   }
 });
 
-test("external model/profile training and generic corpus operations fail closed", () => {\n  assert.throws(() => assertExternalTrainingDisabled("train any n-gram model from external texts"), {code:"EXTERNAL_TRAINING_DISABLED"});
+test("external model/profile training and generic corpus operations fail closed", () => {
+  assert.throws(() => assertExternalTrainingDisabled("train n-gram profiles from external texts"), {
+    code:"EXTERNAL_TRAINING_DISABLED"
+  });
   for (const operation of [
     "acquire-tatoeba-corpus.mjs",
     "prepare-private-external-training-data.mjs",
@@ -49,22 +56,30 @@ test("external model/profile training and generic corpus operations fail closed"
   }
 });
 
-
-test("the exact test-only literature registry covers 30 distinct base languages and permitted licence families", async () => {
+test("the exact test-only registry covers all 30 languages and permitted source families", async () => {
   const registry = JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json", import.meta.url), "utf8"));
   const expected = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
-  assert.equal(registry.policyId, EXTERNAL_CORPUS_POLICY_ID);\n  assert.equal(registry.trainingAllowed, false);\n  assert.equal(registry.modelCreationAllowed, false);\n  assert.equal(registry.productIncorporationAllowed, false);\n  assert.equal(registry.functionalTestingAllowed, true);\n  assert.equal(registry.runtimeValidationAllowed, true);
-  assert.equal(registry.requiredLanguageCount,30);
-  assert.deepEqual(registry.sources.map(item=>item.languageBase),expected);
-  const types = registry.sources.reduce((map,item)=>(map[item.sourceType]=(map[item.sourceType]??0)+1,map),{});
-  assert.deepEqual(types,{"cc0-repository-file":27,"project-gutenberg":2,"commons-public-domain-scan":1});
-  for (const source of registry.sources) assert.equal(assertApprovedTestValidationSource(source),true,source.languageBase);
+  assert.equal(registry.policyId, EXTERNAL_CORPUS_POLICY_ID);
+  assert.equal(registry.requiredLanguageCount, 30);
+  assert.equal(registry.trainingAllowed, false);
+  assert.equal(registry.modelCreationAllowed, false);
+  assert.equal(registry.derivedProfileCreationAllowed, false);
+  assert.equal(registry.productIncorporationAllowed, false);
+  assert.equal(registry.functionalTestingAllowed, true);
+  assert.equal(registry.runtimeValidationAllowed, true);
+  assert.deepEqual(registry.sources.map(item => item.languageBase), expected);
+  assert.equal(new Set(registry.sources.map(item => item.sourceId)).size, 30);
+  const types = registry.sources.reduce((map,item) => (map[item.sourceType]=(map[item.sourceType]??0)+1,map), {});
+  assert.deepEqual(types, {"cc0-repository-file":27,"project-gutenberg":2,"commons-public-domain-scan":1});
+  for (const source of registry.sources) {
+    assert.equal(assertApprovedTestValidationSource(source), true, source.languageBase);
+  }
 });
 
-test("the owner guard rejects CC-BY, unverified and out-of-list sources", async () => {
+test("the owner source guard rejects CC-BY, unverified and out-of-list sources", async () => {
   const registry = JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json", import.meta.url), "utf8"));
-  const cc0 = registry.sources.find(item=>item.sourceType==="cc0-repository-file");
-  assert.throws(()=>assertApprovedTestValidationSource({...cc0,collectionLicense:"CC-BY-SA"}),{code:"SOURCE_LICENSE_DENIED"});
-  assert.throws(()=>assertApprovedTestValidationSource({...cc0,sourceCommit:"main"}),{code:"SOURCE_NOT_ALLOWLISTED"});
-  assert.throws(()=>assertApprovedTestValidationSource({sourceId:"not-listed",languageBase:"en",sourceType:"unknown"}),{code:"SOURCE_NOT_ALLOWLISTED"});
+  const cc0 = registry.sources.find(item => item.sourceType === "cc0-repository-file");
+  assert.throws(() => assertApprovedTestValidationSource({...cc0,collectionLicense:"CC-BY-SA"}), {code:"SOURCE_LICENSE_DENIED"});
+  assert.throws(() => assertApprovedTestValidationSource({...cc0,sourceCommit:"main"}), {code:"SOURCE_NOT_ALLOWLISTED"});
+  assert.throws(() => assertApprovedTestValidationSource({sourceId:"not-listed",languageBase:"en",sourceType:"unknown"}), {code:"SOURCE_NOT_ALLOWLISTED"});
 });

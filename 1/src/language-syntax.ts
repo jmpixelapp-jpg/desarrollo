@@ -675,7 +675,19 @@ export async function loadApprovedLanguageSyntaxFromPackage(
         "No sentence templates exist for the exact locale.", manifest.packageId);
     }
     const frozen = Object.freeze(entries);
+    const caseFoldMode: UnicodeCaseFoldMode = locale.baseLanguage === "tr" ? "turkic" : "default";
+    const foldedIndexMutable = new Map<string, LanguageSyntaxEntry[]>();
+    for (const entry of frozen) {
+      const key = entry.variantTag + "\u0000" + foldUnicodeCase(entry.sentence, caseFoldMode);
+      const group = foldedIndexMutable.get(key);
+      if (group === undefined) foldedIndexMutable.set(key, [entry]);
+      else group.push(entry);
+    }
+    const foldedIndex = new Map<string, readonly LanguageSyntaxEntry[]>(
+      [...foldedIndexMutable].map(([key, group]) => [key, Object.freeze([...group])])
+    );
     VERIFIED_SYNTAX_ENTRY_COLLECTIONS.add(frozen);
+    VERIFIED_SYNTAX_FOLDED_INDEX.set(frozen, foldedIndex);
     return Object.freeze({
       status: "loaded",
       packageId: manifest.packageId,
@@ -732,36 +744,74 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
       limitations: LIMITATIONS
     });
   }
-  const matching = localeEntries.filter(entry => entry.sentence === text);
-  const addAbsoluteSpan = (span: LanguageSyntaxSpan) => Object.freeze({
-    ...span,
-    startUtf16: startUtf16 + span.startUtf16,
-    endUtf16: startUtf16 + span.endUtf16
-  });
-  const candidates = matching.map(entry => Object.freeze({
-    entryId: entry.entryId,
-    annotationKind: entry.annotationKind,
-    tokens: Object.freeze(entry.tokens.map(token => Object.freeze({
-      ...token,
-      startUtf16: startUtf16 + token.startUtf16,
-      endUtf16: startUtf16 + token.endUtf16
-    }))),
-    dependencies: entry.dependencies,
-    constituents: Object.freeze(entry.constituents.map(addAbsoluteSpan)),
-    clauses: Object.freeze(entry.clauses.map(addAbsoluteSpan)),
-    ...(entry.connector === undefined ? {} : { connector: addAbsoluteSpan(entry.connector) }),
-    ...(entry.relation === undefined ? {} : { relation: entry.relation }),
-    ...(entry.construction === undefined ? {} : { construction: entry.construction }),
-    resourceId: entry.resourceId,
-    provenance: Object.freeze({
-      sourceReference: entry.sourceReference,
-      reviewEvidenceReference: entry.reviewEvidenceReference,
-      reviewerReferences: entry.reviewerReferences,
-      reviewedAt: entry.reviewedAt,
-      resourceSha256: entry.resourceSha256
-    })
-  }));
-  const status = matching.length === 0 ? "unmatched" : candidates.length === 1 ? "analyzed" : "ambiguous";
+  const caseFoldMode: UnicodeCaseFoldMode = locale.baseLanguage === "tr" ? "turkic" : "default";
+  const sourceFolded = foldSentenceWithBoundaries(text, caseFoldMode);
+  if (sourceFolded === null) {
+    return syntaxFailure("syntax-grapheme-boundary-map-unavailable",
+      "The source sentence could not be segmented into safe grapheme boundaries.");
+  }
+  const foldedIndex = VERIFIED_SYNTAX_FOLDED_INDEX.get(input.entries as object);
+  if (foldedIndex === undefined) {
+    return syntaxFailure("syntax-folded-index-unavailable",
+      "The verified syntax package is missing its Unicode lookup index.");
+  }
+  const matching = foldedIndex.get(locale.canonicalTag + "\u0000" + sourceFolded.foldedText) ?? [];
+  const candidates: LanguageSyntaxCandidate[] = [];
+  for (const entry of matching) {
+    const entryFolded = foldSentenceWithBoundaries(entry.sentence, caseFoldMode);
+    if (entryFolded === null || entryFolded.foldedText !== sourceFolded.foldedText) continue;
+    const mapSpan = (span: LanguageSyntaxSpan) => {
+      const mapped = mapSyntaxSourceSpan(
+        span, entryFolded.originalToFoldedBoundary, sourceFolded.foldedToOriginalBoundary, text, startUtf16
+      );
+      if (mapped === null) return null;
+      return Object.freeze({
+        ...span,
+        text: text.slice(mapped.localStart, mapped.localEnd),
+        startUtf16: mapped.startUtf16,
+        endUtf16: mapped.endUtf16
+      });
+    };
+    const mappedTokens = entry.tokens.map(token => {
+      const mapped = mapSyntaxSourceSpan(
+        token, entryFolded.originalToFoldedBoundary, sourceFolded.foldedToOriginalBoundary, text, startUtf16
+      );
+      if (mapped === null) return null;
+      return Object.freeze({
+        ...token,
+        text: text.slice(mapped.localStart, mapped.localEnd),
+        startUtf16: mapped.startUtf16,
+        endUtf16: mapped.endUtf16
+      });
+    });
+    const mappedConstituents = entry.constituents.map(mapSpan);
+    const mappedClauses = entry.clauses.map(mapSpan);
+    const mappedConnector = entry.connector === undefined ? undefined : mapSpan(entry.connector);
+    if (mappedTokens.some(item => item === null) ||
+        mappedConstituents.some(item => item === null) ||
+        mappedClauses.some(item => item === null) ||
+        (entry.connector !== undefined && mappedConnector === null)) continue;
+    candidates.push(Object.freeze({
+      entryId: entry.entryId,
+      annotationKind: entry.annotationKind,
+      tokens: Object.freeze(mappedTokens as NonNullable<(typeof mappedTokens)[number]>[]),
+      dependencies: entry.dependencies,
+      constituents: Object.freeze(mappedConstituents as NonNullable<(typeof mappedConstituents)[number]>[]),
+      clauses: Object.freeze(mappedClauses as NonNullable<(typeof mappedClauses)[number]>[]),
+      ...(mappedConnector === undefined ? {} : { connector: mappedConnector }),
+      ...(entry.relation === undefined ? {} : { relation: entry.relation }),
+      ...(entry.construction === undefined ? {} : { construction: entry.construction }),
+      resourceId: entry.resourceId,
+      provenance: Object.freeze({
+        sourceReference: entry.sourceReference,
+        reviewEvidenceReference: entry.reviewEvidenceReference,
+        reviewerReferences: entry.reviewerReferences,
+        reviewedAt: entry.reviewedAt,
+        resourceSha256: entry.resourceSha256
+      })
+    }));
+  }
+  const status = candidates.length === 0 ? "unmatched" : candidates.length === 1 ? "analyzed" : "ambiguous";
   const sentence = Object.freeze({
     index: 0,
     startUtf16,
@@ -779,8 +829,8 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
     language: Object.freeze({ tag: locale.canonicalTag, baseLanguage: locale.baseLanguage, resolution: "exact-variant" }),
     source: Object.freeze({ startUtf16, endUtf16, textLengthUtf16: text.length }),
     method: candidates.every(candidate => candidate.annotationKind === "dependency-tree")
-      ? "reviewed-exact-sentence-dependency-template"
-      : "reviewed-exact-sentence-constituent-or-clause-template",
+      ? "reviewed-exact-sentence-dependency-template-with-unicode-full-case-fold"
+      : "reviewed-exact-sentence-constituent-or-clause-template-with-unicode-full-case-fold",
     coverage: Object.freeze({
       sentenceCount: 1,
       analyzedSentenceCount: status === "analyzed" ? 1 : 0,

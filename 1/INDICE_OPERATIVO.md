@@ -496,3 +496,6 @@ RUNTIME-30 también rechaza candidatos con dependencias sintácticas cuyos extre
 
 
 RUNTIME-30 descarta candidatos que contengan tokens o dependencias malformados, además de spans incorrectos y extremos colgantes. Los datos sintácticos externos se validan como registros antes de acceder a sus campos; se evita una excepción inesperada y la producción de roles semánticos inválidos. Regresión sintética añadida; commits `a7c7bd3` y `71d53c3`; CI pendiente.
+
+
+RUNTIME-30 también rechaza aristas de dependencia duplicadas y relaciones vacías antes de extraer roles semánticos. Esta validación impide duplicar evidencia de un mismo vínculo sintáctico. Pruebas sintéticas añadidas; commits `967bb16`, `e499402`, `81b042e`; CI pendiente.

@@ -99,6 +99,8 @@ export interface NarrativeEventInterpretationDossier {
       sequenceStatus: "ordered" | "order-tie";
       contextStatus: "earlier-ordered-observation" | "review-required";
       declaredContradictionStatus: "declared-against-prior-observation" | "no-declared-contradiction" | "review-required";
+      itemStateAtDecision: "observed-before-decision" | "forgotten-before-decision" | "rejected-before-decision" | "corrected-before-decision" | "review-required";
+      itemStateEvidenceEntryId?: string;
       relatedPriorEntryIds: readonly string[];
       evidence: NarrativeProjectCharacterKnowledgeContextReport["evolution"]["tracks"][number]["entries"][number]["evidence"];
     }>[];
@@ -453,6 +455,16 @@ export function synthesizeNarrativeEventInterpretation(input: {
           return candidates
           .sort((a,b)=>a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId))
           .map(observation=>{
+            const latestItemObservation=candidates
+              .filter(candidate=>candidate.domain===observation.domain&&candidate.itemId===observation.itemId)
+              .sort((a,b)=>a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId))
+              .at(-1);
+            const itemStateAtDecision: "observed-before-decision" | "forgotten-before-decision" | "rejected-before-decision" | "corrected-before-decision" | "review-required" =
+              !latestItemObservation||latestItemObservation.sourceStatus!=="supported"||latestItemObservation.sequenceStatus!=="ordered"||
+              latestItemObservation.eventKind==="unknown" ? "review-required" :
+              latestItemObservation.eventKind==="forgotten" ? "forgotten-before-decision" :
+              latestItemObservation.eventKind==="rejected" ? "rejected-before-decision" :
+              latestItemObservation.eventKind==="corrected" ? "corrected-before-decision" : "observed-before-decision";
             const priorSameItem=observation.sourceRelation==="contradicted"?
               (knowledgeByContinuityTimeline.get(observation.continuityGroupId+"\u0000"+entry.timelineId)??[])
                 .filter(prior=>prior.entryId!==observation.entryId&&prior.sourceCharacterId===observation.sourceCharacterId&&
@@ -480,7 +492,9 @@ export function synthesizeNarrativeEventInterpretation(input: {
             sourceStatus:observation.sourceStatus,sequenceStatus:observation.sequenceStatus,
             contextStatus:observation.sourceStatus==="supported"&&observation.sequenceStatus==="ordered"?
               "earlier-ordered-observation" as const:"review-required" as const,
-            declaredContradictionStatus,relatedPriorEntryIds,evidence:observation.evidence
+            declaredContradictionStatus,itemStateAtDecision,
+            ...(latestItemObservation?{itemStateEvidenceEntryId:latestItemObservation.entryId}:{}),
+            relatedPriorEntryIds,evidence:observation.evidence
           });})():[])
 ,
         dialogueKnowledgeTransferContext:Object.freeze(entry.kind==="decision"?(dialogueByDocumentTimelineParticipant.get(

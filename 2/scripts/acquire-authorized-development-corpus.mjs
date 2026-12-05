@@ -1062,7 +1062,7 @@ export async function exportPrivateSourceFitReviewQueue(result, {
 
   const temporary = resolve(root, ".source-fit-review-queue." + randomUUID() + ".tmp");
   try {
-    await writeFile(temporary, JSON.stringify(queue, null, 2) + "\\n", {
+    await writeFile(temporary, JSON.stringify(queue, null, 2) + "\n", {
       flag: "wx",
       mode: 0o600
     });

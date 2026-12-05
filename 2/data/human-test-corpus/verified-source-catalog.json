@@ -37,6 +37,92 @@
       "notes": "The title page identifies the author, first publication date, CC0 1.0 dedication and Tamil Virtual Academy collaboration. The content subpage is linked as a component of the same title page. This entry is limited to private technical testing and does not admit the work to DATA-30.",
       "expectedParentRevisionId": 1960136,
       "expectedContentRevisionId": 1960143
+    },
+    {
+      "sampleId": "da-den-lille-havfrue-1837-by-sa-4-0",
+      "provider": "Danish Wikisource",
+      "baseLanguage": "da",
+      "languageTag": "da",
+      "originalLanguageTag": "da",
+      "family": "literary-corpus",
+      "title": "Den lille Havfrue",
+      "author": "Hans Christian Andersen",
+      "publicationYear": 1837,
+      "authorDeathYear": 1875,
+      "parentPageTitle": "Den lille Havfrue",
+      "contentPageTitle": "Den lille Havfrue",
+      "sourcePageUrl": "https://da.wikisource.org/wiki/Den_lille_Havfrue",
+      "sourceWorkUrl": "https://da.wikisource.org/wiki/Den_lille_Havfrue",
+      "license": "CC-BY-SA-4.0",
+      "workBasis": "public-domain",
+      "editionBasis": "public-domain",
+      "transcriptionBasis": "CC-BY-SA-4.0",
+      "minimumCodePoints": 10000,
+      "expectedCompleteness": "complete",
+      "expectedParentRevisionId": 68236,
+      "expectedContentRevisionId": 68236,
+      "sourceQuality": "Wikisource historical text transcription; complete story, transcription licensed CC BY-SA 4.0",
+      "sourceQualityNote": "The page includes the complete text through the ending, identifies the original work as published in 1837, declares the underlying work public domain and displays the CC BY-SA 4.0 transcription license. This project has not independently collated the text against a first-edition scan.",
+      "targetCoverageNote": "Counts as base tag da only. No regional Danish variant is accredited.",
+      "attribution": "Hans Christian Andersen, “Den lille Havfrue” (1837), Danish Wikisource transcription, revision 68236, CC BY-SA 4.0. Internal DATA-30 test copy: HTML markup removed and text encoded as UTF-8; source and attribution retained in the private manifest.",
+      "evidence": {
+        "requiredPhrases": [
+          "Public domain",
+          "Creative Commons Kreditering-Del på samme vilkår"
+        ],
+        "evidenceUrl": "https://da.wikisource.org/wiki/Den_lille_Havfrue",
+        "authorshipEvidenceUrl": "https://www.kb.dk/en/inspiration/hans-christian-andersens-manuscripts-and-letters/life-hans-christian-andersen",
+        "reviewReference": "DATA163-DA-ANDERSEN-DEN-LILLE-HAVFRUE-BR-PD-CC-BY-SA-2026-12-05",
+        "reviewDate": "2026-12-05T00:00:00Z",
+        "jurisdiction": "BR-PD-WORK-CC-BY-SA-TRANSCRIPTION",
+        "requiredLinks": [
+          "creativecommons.org/licenses/by-sa/4.0/"
+        ]
+      },
+      "notes": "Underlying work published in 1837 by Hans Christian Andersen, who died in 1875. The Brazilian 70-year post-mortem term ended on 31 December 1945, so the work entered the public domain on 1 January 1946 (screening under Lei 9.610/1998 art. 41). The specific Wikisource transcription is separately licensed CC BY-SA 4.0; this resource is limited to private technical tests, and its attribution is retained. The exact source revision is 68236. The transcription is not independently collated against the first edition by this project; not gold."
+    },
+    {
+      "sampleId": "id-student-hidjo-1919-by-sa-4-0",
+      "provider": "Indonesian Wikisource",
+      "baseLanguage": "id",
+      "languageTag": "id",
+      "originalLanguageTag": "id",
+      "family": "literary-corpus",
+      "title": "Student Hidjo",
+      "author": "Marco Kartodikromo (Mas Marco)",
+      "publicationYear": 1919,
+      "authorDeathYear": 1932,
+      "parentPageTitle": "Student Hidjo",
+      "contentPageTitle": "Student Hidjo",
+      "sourcePageUrl": "https://id.wikisource.org/wiki/Student_Hidjo",
+      "sourceWorkUrl": "https://id.wikisource.org/wiki/Student_Hidjo",
+      "license": "CC-BY-SA-4.0",
+      "workBasis": "public-domain",
+      "editionBasis": "public-domain",
+      "transcriptionBasis": "CC-BY-SA-4.0",
+      "minimumCodePoints": 10000,
+      "expectedCompleteness": "known-incomplete-transcription",
+      "expectedParentRevisionId": 197237,
+      "expectedContentRevisionId": 197237,
+      "sourceQuality": "Known-incomplete Wikisource transcription; only five chapter entries visible in the current index, CC BY-SA 4.0",
+      "sourceQualityNote": "The current Wikisource page table of contents exposes chapters I–V only and links a chapter V subpage; it is not a complete 132-page 1919 book. Keep the retrieved transcription for incomplete-document and quality-diagnostic testing only; do not classify it as a complete work.",
+      "targetCoverageNote": "Counts as base tag id only. No regional Indonesian variant is accredited.",
+      "attribution": "Marco Kartodikromo (Mas Marco), “Student Hidjo” (1919), Indonesian Wikisource transcription, revision 197237, CC BY-SA 4.0. Internal DATA-30 test copy: HTML markup removed and text encoded as UTF-8; incomplete page scope retained in the private manifest.",
+      "evidence": {
+        "requiredPhrases": [
+          "Student Hidjo",
+          "Lisensi Atribusi-BerbagiSerupa Creative Commons"
+        ],
+        "evidenceUrl": "https://id.wikisource.org/wiki/Student_Hidjo",
+        "authorshipEvidenceUrl": "https://ensiklopedia.kemendikdasmen.go.id/sastra/artikel/Mas_Marco_Kartodikromo",
+        "reviewReference": "DATA163-ID-MARCO-KARTODIKROMO-STUDENT-HIDJO-BR-PD-CC-BY-SA-2026-12-05",
+        "reviewDate": "2026-12-05T00:00:00Z",
+        "jurisdiction": "BR-PD-WORK-CC-BY-SA-TRANSCRIPTION",
+        "requiredLinks": [
+          "creativecommons.org/licenses/by-sa/4.0/"
+        ]
+      },
+      "notes": "The underlying work was published in 1919; the Indonesian Ministry of Education literature encyclopedia records Marco Kartodikromo's death on 18 March 1932. The Brazilian 70-year post-mortem term ended 31 December 2002, so the underlying work entered the public domain on 1 January 2003 (screening under Lei 9.610/1998 art. 41). The specific Wikisource transcription is separately licensed CC BY-SA 4.0; attribution is retained. The current page revision is 197237 and is known to contain only five chapter entries, so it is explicitly incomplete and is included to exercise partial-source diagnostics, not to claim complete corpus coverage or gold status."
     }
   ]
 }

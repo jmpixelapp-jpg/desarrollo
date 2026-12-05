@@ -8,6 +8,7 @@ import type { NarrativeReferenceRelationComparisonReport } from "./narrative-ref
 import type { NarrativeReferenceChainCycleAuditReport } from "./narrative-reference-chain-cycle-audit.js";
 import type { NarrativeStorylineContextReport } from "./narrative-storyline-context.js";
 import type { NarrativePronounReference } from "./narrative-pronoun-antecedent-adapter.js";
+import { adaptNarrativeDialogueParticipantWire, type NarrativeDialogueParticipantWireAdapterReport } from "./narrative-dialogue-participant-wire-adapter.js";
 import type { MultilingualAnnotationChannel } from "./multilingual-document-interpretation-ledger.js";
 import { buildNarrativeCrossDocumentCausalLinks, type NarrativeCrossDocumentCausalLinkInput, type NarrativeCrossDocumentCausalLinksReport } from "./narrative-cross-document-causal-links.js";
 import {
@@ -54,6 +55,7 @@ export interface MultilingualProjectUnderstandingReport {
   readonly crossDocumentCausalLinks: NarrativeCrossDocumentCausalLinksReport;
   readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeContextReport;
   readonly dialogueContext?: NarrativeProjectDialogueContextReport;
+  readonly dialogueParticipantAssignments?: NarrativeDialogueParticipantWireAdapterReport;
   readonly eventDialogueBridge?: NarrativeEventDialogueBridgeReport;
   readonly dialogueExchangeAudit?: NarrativeProjectDialogueExchangeAuditReport;
   readonly dialogueKnowledgeAlignment?: NarrativeDialogueKnowledgeAlignmentReport;
@@ -136,6 +138,8 @@ export interface MultilingualProjectUnderstandingReport {
     dialogueSpeakerCandidates: number;
     dialoguePronounMatches: number;
     dialogueAmbiguousMatches: number;
+    importedParticipantAssignments: number;
+    importedUnresolvedPronounReferences: number;
     knowledgeTransfers: number;
     knowledgeTransfersWithPriorSource: number;
     unresolvedKnowledgeTransferSources: number;
@@ -168,6 +172,7 @@ export function understandMultilingualProject(input: {
   readonly crossDocumentCausalLinks?: readonly NarrativeCrossDocumentCausalLinkInput[];
   readonly characterKnowledgeContext?: NarrativeProjectCharacterKnowledgeOptions;
   readonly dialogueContext?: readonly NarrativeProjectDialogueDocumentInput[];
+  readonly dialogueParticipantAssignments?: unknown;
   readonly dialogueEvents?: readonly CharacterDialogueEventInput[];
   readonly interpretationRevisions?: readonly NarrativeInterpretationRevisionInput[];
   readonly perspectiveClaims?: readonly NarrativeClaimPerspectiveInput[];
@@ -190,6 +195,8 @@ export function understandMultilingualProject(input: {
   let mentionCount = 0;
   const languageCounts: Partial<Record<SupportedLanguage, number>> = {};
   const documents: MultilingualDocumentUnderstandingReport[] = [];
+  const dialogueParticipantAssignments = input.dialogueParticipantAssignments === undefined ? undefined : adaptNarrativeDialogueParticipantWire({ projectId: input.projectId, snapshots: input.documents.map(item => item.snapshot), payload: input.dialogueParticipantAssignments });
+  const importedReferencesByDocument = new Map((dialogueParticipantAssignments?.documents ?? []).map(item => [item.documentId, item.references]));
   const continuityInputs: Array<{
     snapshot: DocumentSnapshot;
     entityMentions: Array<{entityId:string;entityKind:string;status:"supported"|"ambiguous";evidence:TextEvidence}>;
@@ -220,9 +227,17 @@ export function understandMultilingualProject(input: {
         throw new TypeError("Mención de entidad de proyecto inválida.");
       }
     }
+    const importedReferences = importedReferencesByDocument.get(snapshot.documentId) ?? [];
+    const explicitReferences = [...(item.pronounAntecedents ?? []), ...importedReferences];
+    const pronounSpans = new Set<string>();
+    for (const reference of explicitReferences) {
+      const key = JSON.stringify([reference.pronounEvidence.documentId, reference.pronounEvidence.revision, reference.pronounEvidence.start, reference.pronounEvidence.end]);
+      if (pronounSpans.has(key)) throw new RangeError("Una referencia pronominal aparece tanto en la entrada directa como en el envelope de Área 2.");
+      pronounSpans.add(key);
+    }
     const report = understandMultilingualDocument(snapshot, {
       entityMentions: mentions,
-      pronounAntecedents: item.pronounAntecedents,
+      pronounAntecedents: explicitReferences,
       semanticAnnotations: item.semanticAnnotations
     });
     documents.push(report);
@@ -344,6 +359,7 @@ export function understandMultilingualProject(input: {
     crossDocumentCausalLinks,
     ...(characterKnowledgeContext ? { characterKnowledgeContext } : {}),
     ...(dialogueContext ? { dialogueContext } : {}),
+    ...(dialogueParticipantAssignments ? { dialogueParticipantAssignments } : {}),
     ...(eventDialogueBridge ? { eventDialogueBridge } : {}),
     ...(dialogueExchangeAudit ? { dialogueExchangeAudit } : {}),
     ...(dialogueKnowledgeAlignment ? { dialogueKnowledgeAlignment } : {}),
@@ -426,6 +442,8 @@ export function understandMultilingualProject(input: {
       dialogueSpeakerCandidates: dialogueContext?.counts.speakerCandidates ?? 0,
       dialoguePronounMatches: dialogueContext?.counts.matchedPronounReferences ?? 0,
       dialogueAmbiguousMatches: dialogueContext?.counts.ambiguousContextMatches ?? 0,
+      importedParticipantAssignments: dialogueParticipantAssignments?.counts.assignments ?? 0,
+      importedUnresolvedPronounReferences: dialogueParticipantAssignments?.counts.unresolvedPronounReferences ?? 0,
       knowledgeTransfers: characterKnowledgeContext?.counts.transmissions ?? 0,
       knowledgeTransfersWithPriorSource: characterKnowledgeContext?.counts.priorSourceAcquisitions ?? 0,
       unresolvedKnowledgeTransferSources: characterKnowledgeContext?.counts.unresolvedTransmissionSources ?? 0,

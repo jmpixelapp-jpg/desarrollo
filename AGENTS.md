@@ -42,3 +42,8 @@ LitBank está fijado en `3/data/external-litbank/`, con licencia declarada CC BY
 ## Fuente externa narrativa adicional
 
 StorySparkQA está incorporado como muestra MIT en `2/data/external-storysparkqa/`: 19 QA de *The Tale of Peter Rabbit*, cuya obra original está revisada como dominio público en Brasil/EE. UU. La licencia MIT cubre el dataset; la obra subyacente tiene su propia revisión de derechos. Área 3 dispone de adaptador y scorer, pero no se han evaluado predicciones. No importar otras obras de StorySparkQA sin auditoría individual.
+
+ 
+## Reafirmación de política externa — 5 de diciembre de 2026
+
+La política transversal vigente continúa siendo `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`, que sustituye a la política histórica `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`. Los guards y tests que aún lleven el ID anterior deben actualizarse para reflejar la autorización vigente, sin relajar las guardas específicas de licencia. Mantener bloqueados los pipelines genéricos no revisados; continuar con adaptadores por fuente que verifiquen licencia, derechos subyacentes, atribución, procedencia, privacidad y uso concreto.

@@ -2396,3 +2396,10 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Se conserva la semántica anterior para empates: adquisición del emisor anterior o empatada no se marca; primera adquisición posterior sí se marca, incluso si varias adquisiciones futuras están empatadas.
 - Regresión añadida para empate futuro. Commits: `962ec3ec`, `36663119`, `9151f6c8`.
 - CI pendiente para el HEAD con la prueba nueva.
+
+## COMPRENSIÓN-30 — índice de contención diálogo–acontecimiento (2026-12-05)
+
+- `narrative-event-dialogue-bridge.ts` deja de recorrer todos los acontecimientos por cada turno. Agrupa spans por documento/revisión, ordena por inicio y precalcula máximos de fin; cada turno usa búsqueda binaria y poda de spans que no pueden contenerlo.
+- Se conserva la regla semántica: solo contiene si el acontecimiento cubre el span completo del turno en el mismo documento y revisión; coincidencias múltiples siguen ambiguas y no se infieren causalidad, comprensión del destinatario ni identidad del hablante.
+- Regresión sintética de 1.200 documentos/acontecimientos/turnos con coincidencia individual; no incorpora corpus externo.
+- Commits: implementación `b7aff87e`, prueba `75e097c4`. Validación CI del HEAD posterior pendiente; no declarar aprobado hasta completar los workflows.

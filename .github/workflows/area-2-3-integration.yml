@@ -17,10 +17,11 @@ on:
 permissions:
   contents: read
 
-# Coalesce stale integration runs on the same ref; preserve parallel work across branches.
+# Preserve an active validation run; let the newest queued main run execute next.
+# This avoids discarding long-running integrity and unit checks during parallel commits.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   integration:

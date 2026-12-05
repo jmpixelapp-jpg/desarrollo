@@ -14,7 +14,7 @@
 - Salida: `.private-development-corpus/derived/character-ngram-profile.json`; solo hashes SHA-256 de n-gramas Unicode 1/2/3 y frecuencias. Nunca se guardan frases, extractos ni n-gramas literales en el modelo.
 - Filtro: observación completa, cero omisiones y `languageFit/scriptFit/directionFit=consistent`; los recursos excluidos permanecen auditados, no entrenados.
 - Fuentes: catálogo DATA-185 cerrado, cinco PD/PD/CC0 revisadas. Máximo 5/30 idiomas base y 5/97 tags; no se infiere regionalidad ni se cambia el inventario propio.
-- Estado: rama `data30/data194-authorized-corpus-training-20261205`; CI pendiente y adquisición real de esta versión pendiente. Véase [DATA-194](docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md) y [bitácora](BITACORA_DE_DESARROLLO.md).
+- Estado: workflow push #47501157455 y workflow PR #47501182636 aprobaron build, regresiones DATA-185/DATA-194 y suite completa Área 2; el push además completó adquisición/auditoría/entrenamiento reales y limpieza del runner. El número exacto de fuentes entrenadas/excluidas debe registrarse desde el resumen agregado. El workspace fue efímero, sin persistencia en Git. Véase [DATA-194](docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md) y [bitácora](BITACORA_DE_DESARROLLO.md).
 
 ---
 

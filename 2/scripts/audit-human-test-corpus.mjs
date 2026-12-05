@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 /**
  * DATA-163 — auditor de corpus humano PD/CC0 de uso exclusivamente privado.
  * No ingresa material al corpus DATA-30 ni al runtime.

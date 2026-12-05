@@ -19,13 +19,15 @@ const DEFAULT_PRIVATE_ROOT = resolve(AREA2_DIR, ".private-human-test-corpus");
 const WIKISOURCE_CATALOG = resolve(AREA2_DIR, "data/human-test-corpus/verified-source-catalog.json");
 const GITHUB_CATALOG = resolve(AREA2_DIR, "data/human-test-corpus/verified-github-source-catalog.json");
 const EXTERNAL_CATALOG = resolve(AREA2_DIR, "data/human-test-corpus/verified-external-source-catalog.json");
+const TEI_CATALOG = resolve(AREA2_DIR, "data/human-test-corpus/verified-tei-source-catalog.json");
 const MAX_CHILD_OUTPUT_BYTES = 8 * 1024 * 1024;
 const CHILD_TIMEOUT_MS = 180_000;
 
 const ADAPTERS = Object.freeze({
   wikisource: resolve(SCRIPT_DIR, "acquire-human-pd-cc0-test-corpus.mjs"),
   github: resolve(SCRIPT_DIR, "acquire-human-pd-cc0-github-test-corpus.mjs"),
-  litteraturbanken: resolve(SCRIPT_DIR, "acquire-litteraturbanken-jerusalem-i-private-corpus.mjs")
+  litteraturbanken: resolve(SCRIPT_DIR, "acquire-litteraturbanken-jerusalem-i-private-corpus.mjs"),
+  rodracor: resolve(SCRIPT_DIR, "acquire-rodracor-tei-test-corpus.mjs")
 });
 const PREPARATION_SCRIPT = resolve(SCRIPT_DIR, "prepare-human-test-corpus.mjs");
 
@@ -54,18 +56,21 @@ function requireCatalog(value, expectedId, label) {
 }
 
 export async function loadApprovedBatchPlan() {
-  const [wikiBytes, githubBytes, externalBytes] = await Promise.all([
+  const [wikiBytes, githubBytes, externalBytes, teiBytes] = await Promise.all([
     readFile(WIKISOURCE_CATALOG),
     readFile(GITHUB_CATALOG),
-    readFile(EXTERNAL_CATALOG)
+    readFile(EXTERNAL_CATALOG),
+    readFile(TEI_CATALOG)
   ]);
   let wikiCatalog;
   let githubCatalog;
   let externalCatalog;
+  let teiCatalog;
   try {
     wikiCatalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(wikiBytes));
     githubCatalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(githubBytes));
     externalCatalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(externalBytes));
+    teiCatalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(teiBytes));
   } catch {
     fail("un catálogo no contiene JSON UTF-8 válido.");
   }
@@ -79,6 +84,25 @@ export async function loadApprovedBatchPlan() {
   const externalSources = requireCatalog(
     externalCatalog, "AREA2-DATA163-VERIFIED-EXTERNAL-PD-CC0-TEST-SOURCES", "External PD/CC0"
   );
+  const teiSources = requireCatalog(
+    teiCatalog, "AREA2-DATA163-VERIFIED-TEI-CC0-TEST-SOURCES", "Romanian TEI CC0"
+  );
+  if (teiSources.length !== 1 ||
+      teiSources[0].sampleId !== "ro-iorgu-de-la-sadagura-1844-cc0" ||
+      teiSources[0].baseLanguage !== "ro" ||
+      teiSources[0].languageTag !== "ro" ||
+      teiSources[0].repository !== "dracor-org/rodracor" ||
+      teiSources[0].pinnedCommit !== "ec0853024c90e51f0e2f7e0d56770e1440a4a2fc" ||
+      teiSources[0].rightsBases?.work !== "public-domain" ||
+      teiSources[0].rightsBases?.edition !== "public-domain" ||
+      teiSources[0].rightsBases?.transcription !== "CC0-1.0" ||
+      teiSources[0].usage?.testOnly !== true ||
+      teiSources[0].usage?.product !== false ||
+      teiSources[0].usage?.training !== false ||
+      teiSources[0].usage?.gold !== false ||
+      teiSources[0].usage?.redistribution !== false) {
+    fail("la obra rumana TEI no tiene el pin, derechos y uso privado revisados.");
+  }
   const litteraturbankenSources = externalSources.filter(record =>
     record.sampleId === "sv-jerusalem-i-lagerlof-1901-cc0"
   );
@@ -101,7 +125,8 @@ export async function loadApprovedBatchPlan() {
   const plan = [
     ...wikiSources.map(record => ({ ...record, adapter: "wikisource" })),
     ...githubSources.map(record => ({ ...record, adapter: "github" })),
-    ...litteraturbankenSources.map(record => ({ ...record, adapter: "litteraturbanken" }))
+    ...litteraturbankenSources.map(record => ({ ...record, adapter: "litteraturbanken" })),
+    ...teiSources.map(record => ({ ...record, adapter: "rodracor" }))
   ];
   for (const item of plan) {
     if (ids.has(item.sampleId)) fail("sampleId repetido entre catálogos: " + item.sampleId);
@@ -208,7 +233,7 @@ function summarizeAcquisition(item, payload, preparation) {
     observedCodePoints: Number.isSafeInteger(payload?.observedCodePoints) ? payload.observedCodePoints : null,
     sha256Verified: payload?.sha256Verified === true,
     rightsEvidenceMatched: payload?.rightsEvidenceMatched === true || payload?.cc0EvidenceMatched === true ||
-      item.adapter === "litteraturbanken",
+      item.adapter === "litteraturbanken" || item.adapter === "rodracor" || payload?.licenseEvidenceMatched === true,
     auditStatus: typeof report.auditStatus === "string" ? report.auditStatus : "completed-by-adapter",
     preparationStatus: typeof preparation?.status === "string" ? preparation.status : "not-prepared",
     preparedDocumentCount: Number.isSafeInteger(preparation?.preparedDocumentCount) ? preparation.preparedDocumentCount : 0,
@@ -230,7 +255,7 @@ function summarizeAcquisition(item, payload, preparation) {
 function runAdapter(item, workspace) {
   const entrypoint = ADAPTERS[item.adapter];
   if (!entrypoint) throw new Error("No existe adaptador autorizado para " + item.sampleId + ".");
-  const adapterArgs = item.adapter === "litteraturbanken"
+  const adapterArgs = item.adapter === "litteraturbanken" || item.adapter === "rodracor"
     ? [entrypoint, "--workspace", workspace]
     : [entrypoint, "--sample", item.sampleId, "--workspace", workspace];
   const result = spawnSync(process.execPath, adapterArgs, {
@@ -318,7 +343,7 @@ export async function main(argv = process.argv.slice(2)) {
       "npm --prefix 2 run acquire:human-test-batch -- --sample ta-arignan-cc0",
       "npm --prefix 2 run acquire:human-test-batch -- --workspace <directorio-privado>",
       "",
-      "El catálogo actual contiene siete muestras de siete idiomas base; no cubre aún 30/97."
+      "El catálogo actual contiene treinta muestras para treinta idiomas base; las 67 variantes regionales siguen pendientes de evidencia independiente."
     ].join("\n") + "\n");
     return 0;
   }

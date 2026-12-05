@@ -1,3 +1,9 @@
+## DATA-186 — candidato de escritura tailandesa en fuente española (5 de diciembre de 2026)
+
+- Repetición real #47477483147: Tomóchic `es` presenta árabe 2 chunks / 7 puntos de código, hebreo 2 / 3 y tailandés 1 / 1.
+- La cola de revisión se actualizó sin insertar texto fuente ni excerpts y conserva `pending-original-scan-review`; no se corrige automáticamente.
+- Evidencia y procedimiento: [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md) y [cola](data/development-corpus/source-fit-review-queue.json).
+
 ## DATA-188 — lectura de respuestas HTTP con presupuesto de bytes (5 de diciembre de 2026)
 
 - Código: `scripts/acquire-authorized-development-corpus.mjs`, función `readResponseBodyBounded()`.

@@ -134,23 +134,39 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
   assert.equal(JSON.stringify(report).includes("full text"), false);
 });
 
-test("DATA-183 refuses a stale LFS OID before any Parquet range is fetched", async () => {
+test("DATA-183 reuses the exact path, size and LFS OID from the complete pinned-tree inventory", async () => {
   const hubUrl = "https://huggingface.co/api/datasets/PleIAs/common_corpus";
-  const treeUrl = "https://huggingface.co/api/datasets/PleIAs/common_corpus/tree/" +
-    PLEIAS_DATASET_REVISION + "/common_corpus_8?recursive=false&expand=true";
-  let rangeCalls = 0;
-  const fetchImpl = async url => {
-    const target = String(url);
-    if (target === hubUrl) return response(target, { id: PLEIAS_DATASET_ID, sha: PLEIAS_DATASET_REVISION });
-    if (target === treeUrl) return response(target, [{
-      type: "file", path: PLEIAS_PINNED_SHARD.path, size: PLEIAS_PINNED_SHARD.sizeBytes,
-      lfs: { oid: "f".repeat(64) }
-    }]);
-    if (target.includes("/resolve/")) rangeCalls += 1;
-    return response(target, { error: "unexpected URL" }, 404);
+  const resolveUrl = "https://huggingface.co/datasets/PleIAs/common_corpus/resolve/" +
+    PLEIAS_DATASET_REVISION + "/" + PLEIAS_PINNED_SHARD.path;
+  const requests = [];
+  const fetchImpl = async (input, options = {}) => {
+    const url = String(input);
+    if (url === hubUrl) {
+      return response(url, { id: PLEIAS_DATASET_ID, sha: PLEIAS_DATASET_REVISION });
+    }
+    if (url === resolveUrl) {
+      const match = options.headers.range.match(/^bytes=(\d+)-(\d+)$/u);
+      const start = Number(match[1]), end = Number(match[2]);
+      requests.push({ url, range: options.headers.range });
+      return response(url, new Uint8Array(end - start + 1), 206, {
+        "content-range": "bytes " + start + "-" + end + "/" + PLEIAS_PINNED_SHARD.sizeBytes
+      });
+    }
+    throw new Error("unexpected URL " + url);
   };
-  await assert.rejects(inspectPinnedPleiasParquetShard({
-    fetchImpl, metadataReader: async () => fakeMetadata()
-  }), /tamaño o LFS OID.*no coincide/u);
-  assert.equal(rangeCalls, 0);
+  const report = await inspectPinnedPleiasParquetShard({
+    fetchImpl,
+    metadataReader: async file => {
+      await file.slice(8, 16);
+      return fakeMetadata();
+    }
+  });
+  assert.equal(report.sourceFile.path, PLEIAS_PINNED_SHARD.path);
+  assert.equal(report.sourceFile.sizeBytes, PLEIAS_PINNED_SHARD.sizeBytes);
+  assert.equal(report.sourceFile.lfsOid, PLEIAS_PINNED_SHARD.lfsOid);
+  assert.equal(report.sourceFile.treeSnapshotEvidence.workflowRunId, 47457211294);
+  assert.equal(report.sourceFile.treeSnapshotEvidence.treePaginationComplete, true);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].url, resolveUrl);
+  assert.equal(requests[0].range, "bytes=8-15");
 });

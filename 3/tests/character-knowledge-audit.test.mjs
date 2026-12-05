@@ -368,12 +368,12 @@ test("flags a recipient who acquires before a source with tied later acquisition
     event("recipient-before", "Mara oye un rumor.", {
       eventKind: "acquired", sourceId: "luis", chronologyOrder: 2
     }),
-    event("source-later-a", "Luis descubre el secreto.", {
+    event("source-later-a", "Mara descubre la verdad.", {
       characterId: "luis", eventKind: "acquired", chronologyOrder: 5
-    }, 19),
-    event("source-later-b", "Luis recuerda el secreto.", {
+    }, 40),
+    event("source-later-b", "Mara corrige el dato.", {
       characterId: "luis", eventKind: "acquired", chronologyOrder: 5
-    }, 40)
+    }, 63)
   ]);
   assert.ok(result.reviewItems.some(entry =>
     entry.reason === "acquired-before-source-knew" &&

@@ -106,6 +106,8 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    if(!EXPECTED_LANGUAGES.includes(source.languageBase)||!source.iso6393)fail("Source language or ISO 639-3 code missing.","SOURCE_LANGUAGE_INVALID");
    const license=source.collectionLicense??source.workLicense;
    if(!license)fail("Source license missing.","SOURCE_LICENSE_MISSING");
+   const sampleCodePoints=Array.from(sample).length;
+   if(sampleCodePoints<MIN_CODE_POINTS||sampleCodePoints>maxCodePoints||acquired.sampledCodePoints!==sampleCodePoints)fail("Sample length or provenance count mismatch for "+source.languageBase,"SOURCE_SAMPLE_SIZE_INVALID");
    const sampleHash=sha256(new TextEncoder().encode(sample));
    sourceRows.push(sourceMetadata(source,{...acquired,sampleSha256:sampleHash}));
    const codePoints=Array.from(sample);

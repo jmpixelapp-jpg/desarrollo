@@ -479,3 +479,8 @@ Los checkpoints intermedios serializados deben respetar la distancia mínima con
 ### Contrato de relaciones semánticas del runtime
 
 La prueba de integración documental verifica que `capabilities.semanticRelations` declara solo el mapeo opcional de marcos revisados a dependencias explícitas con evidencia conservadora. No equivale a interpretación semántica abierta. Regresión añadida; CI pendiente.
+
+
+### RUNTIME-30 — offsets de roles semánticos con Unicode suplementario
+
+Prueba sintética que antepone un emoji y verifica el desplazamiento exacto de offsets UTF-16 en los argumentos semánticos; detecta confusiones entre puntos de código y unidades UTF-16. Commit `c857f8a`; CI pendiente.

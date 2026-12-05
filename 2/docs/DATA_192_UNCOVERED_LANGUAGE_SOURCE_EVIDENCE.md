@@ -74,3 +74,14 @@ DATA-192 no añade fuentes aprobadas, textos adquiridos, validaciones de variant
 3. **id:** conseguir un facsímil del ejemplar Balai Pustaka de 1921; resolver las discrepancias de fechas; comprobar si la transcripción CC BY-SA reproduce ese ejemplar. No usar el PDF moderno de forma automática.
 4. Para cualquier fuente aprobada, generar el manifiesto de procedencia/hash, preparar UTF-8/Unicode y ejecutar todos los controles DATA-185.
 5. Mantener 30/97 sin cambios hasta que la adquisición real y las pruebas por idioma/tag estén demostradas.
+
+## Candidato danés individual de edición original de 1886
+
+Se encontró una fuente más sólida que el paquete ADL general: el facsímil digital de la Biblioteca Real de Dinamarca para `Stille Eksistenser : fire Livsbilleder`, publicado en Kjøbenhavn por Andr. Schous Forlag en 1886, con 403 páginas. El propio registro institucional del PDF declara en danés e inglés que este material está libre de derechos de autor y que puede copiarse, modificarse, distribuirse y presentarse, incluso comercialmente, con atribución al autor. El propio título enumera cuatro obras: `Min gamle Kammerat`, `Enkens Søn`, `Hendes Højhed` y `Ved Vejen`.
+
+La ficha bibliográfica de `Ved Vejen` confirma su primera edición de 1886 dentro de `Stille Eksistenser` y asigna las páginas [167]–403. El registro de la Biblioteca Real identifica a Herman Bang (1857–1912). Este es un candidato mucho más preciso para danés que tratar el ZIP de 156 obras como una fuente única; no se ha demostrado que el volumen forme parte de ese ZIP.
+
+**Estado visual y de adquisición:** no se descargó el PDF ni su cuerpo textual. El texto extraído por el navegador permitió leer los metadatos, la portada y el índice, pero el endpoint de capturas de página devolvió error de acceso. Por ello, el rango de páginas de `Ved Vejen` procede de la ficha bibliográfica y aún no está verificado visualmente contra el facsímil. Antes de adquirirlo, recuperar el PDF a un workspace privado, renderizar páginas de portada/índice/inicio de cada obra, comparar la segmentación y generar SHA-256 de los bytes originales. Excluir cualquier introducción o aparato que no pertenezca a la edición original.
+
+Este registro sigue con todos los permisos de adquisición, entrenamiento, ejecución, producto y gold en `false`: la evidencia de la Biblioteca Real es positiva para esta edición concreta, pero falta inspección visual local, comprobación de integridad y preparación del texto. No extrapolar el estado de derechos a reimpresiones, ediciones posteriores ni al conjunto ADL completo.
+

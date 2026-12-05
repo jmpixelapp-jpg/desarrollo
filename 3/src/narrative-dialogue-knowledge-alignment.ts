@@ -102,6 +102,9 @@ export function alignNarrativeDialogueWithKnowledge(input: {
     if (!snapshot || !validEvidence(event.evidence, snapshot)) throw new RangeError("Evidencia de conocimiento no coincidente con snapshot exacto.");
   }
   const findings: DialogueKnowledgeAlignmentFinding[] = [];
+  let ambiguousEvidence = 0;
+  let timelineMismatches = 0;
+  let sourceMismatches = 0;
   const eligibleTurns = input.dialogueEvents.filter(turn => ["answer", "disclosure"].includes(turn.eventKind));
   const unlinkedUtteranceIds = eligibleTurns.filter(turn => !turn.informationId).map(turn => turn.utteranceId).sort();
   for (const turn of input.dialogueEvents) {
@@ -121,6 +124,7 @@ export function alignNarrativeDialogueWithKnowledge(input: {
     }
     const sameTimelineCandidates = candidates.filter(event => event.timelineId === turn.timelineId);
     if (sameTimelineCandidates.length === 0) {
+      timelineMismatches += 1;
       findings.push(Object.freeze({
         utteranceId: turn.utteranceId, characterId: turn.recipientId,
         informationId: turn.informationId, status: "timeline-mismatch",
@@ -132,6 +136,13 @@ export function alignNarrativeDialogueWithKnowledge(input: {
       continue;
     }
     const ordered = [...sameTimelineCandidates].sort((a,b)=>a.chronologyOrder-b.chronologyOrder || a.eventId.localeCompare(b.eventId));
+    const tiedChronology = sameTimelineCandidates.length === 1 && ordered[0]!.chronologyOrder === turn.chronologyOrder;
+    if (turn.status === "ambiguous" || sameTimelineCandidates.some(event=>event.status==="ambiguous") || tiedChronology) {
+      ambiguousEvidence += 1;
+    }
+    if (sameTimelineCandidates.some(event=>event.sourceId !== undefined && event.sourceId !== turn.speakerId)) {
+      sourceMismatches += 1;
+    }
     let status: DialogueKnowledgeAlignmentStatus;
     let explanation: string;
     if (turn.status === "ambiguous" || sameTimelineCandidates.some(event=>event.status==="ambiguous")) {
@@ -174,9 +185,9 @@ export function alignNarrativeDialogueWithKnowledge(input: {
       compatibleTemporalAlignments:findings.filter(x=>x.status==="compatible-acquisition-after-utterance").length,
       priorAcquisitions:findings.filter(x=>x.status==="acquisition-before-utterance").length,
       ambiguous:findings.filter(x=>x.status==="ambiguous-evidence"||x.status==="multiple-acquisition-candidates"||x.status==="timeline-mismatch"||x.status==="source-mismatch").length,
-      ambiguousEvidence:findings.filter(x=>x.status==="ambiguous-evidence").length,
-      timelineMismatches:findings.filter(x=>x.status==="timeline-mismatch").length,
-      sourceMismatches:findings.filter(x=>x.status==="source-mismatch").length,
+      ambiguousEvidence,
+      timelineMismatches,
+      sourceMismatches,
       unmatched:findings.filter(x=>x.status==="no-matching-acquisition").length,
       multipleCandidates:findings.filter(x=>x.status==="multiple-acquisition-candidates").length
     }),

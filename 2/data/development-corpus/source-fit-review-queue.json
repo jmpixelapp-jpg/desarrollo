@@ -12,6 +12,20 @@
       "workflowRunId": 47477483147,
       "workflowRunUrl": "https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477483147",
       "sourceTextEmbedded": false
+    },
+    "latestLineLocalization": {
+      "date": "2026-12-05",
+      "method": "DATA-189 Unicode Script/Letter scan over exact pinned raw Markdown files",
+      "upstreamRepository": "tideswellgroup/multilingual-classics-markdown",
+      "upstreamCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "rawMarkdownDownloadedForScan": true,
+      "sourceTextEmbedded": false,
+      "excerptsEmbedded": false,
+      "sourceCount": 5,
+      "sourcesWithUnexpectedScripts": 2,
+      "sourcesWithoutUnexpectedScripts": 3,
+      "coordinateSpace": "raw-upstream-markdown-including-frontmatter",
+      "lineNumberBase": 1
     }
   },
   "safety": {
@@ -20,7 +34,10 @@
     "correctionsApplied": false,
     "automaticCharacterRemovalAllowed": false,
     "gatePromotionAllowed": false,
-    "lineNumbersReferTo": "raw upstream Markdown file; not scan-page numbers"
+    "lineNumbersReferTo": "raw upstream Markdown file; not scan-page numbers",
+    "lineCoordinatesAreSourceMetadata": true,
+    "noSourceCharactersStored": true,
+    "noLineTextStored": true
   },
   "entries": [
     {
@@ -65,16 +82,58 @@
         1251,
         1777,
         2071,
-        2605
+        2605,
+        3081
       ],
-      "interpretation": "Los caracteres árabes/hebreos son señales de escritura inesperada; podrían ser residuos OCR u otra capa editorial. La clasificación no determina la causa. La repetición posterior #47477483147 detectó además un punto de código tailandés aislado; la causa sigue sin determinar.",
+      "interpretation": "El escaneo puntual del Markdown bruto fijado localizó letras árabes en cinco líneas, hebreas en dos y una tailandesa en una línea. Estas coordenadas no determinan si son OCR, cita o aparato editorial; requieren cotejo con el facsímil.",
       "requiredReview": [
-        "Localizar cada aparición en la quinta edición de 1911 y comparar visualmente el glifo impreso.",
+        "Comparar las líneas candidatas con la quinta edición de 1911, registrando página/folio para cada glifo.",
         "Distinguir error OCR, marca editorial, texto citado u otro caso antes de proponer una corrección.",
-        "Registrar la evidencia de página/folio y la decisión individual sin sustituir el original silenciosamente.",
-        "Localizar la aparición tailandesa añadida en la transcripción fijada y cotejarla con la imagen de la edición de 1911; no asignar una línea ni corregirla sin localizar la evidencia."
+        "Conservar evidencia de página/folio y la decisión individual sin sustituir el original silenciosamente."
       ],
-      "nextAction": "Compare Arabic, Hebrew and the newly observed isolated Thai character against the 1911 scan; keep the source unchanged until every glyph has a recorded decision."
+      "nextAction": "Compare the exact Arabic, Hebrew and Thai candidate lines against the 1911 scan; keep the source unchanged until every glyph has a recorded decision.",
+      "rawMarkdownLineCount": 3308,
+      "upstreamGitBlobSha1": "062f848938d9872d0e398fd7a157bcb1990e290b",
+      "sourceFitLineCandidates": {
+        "schemaVersion": "1.0.0",
+        "lineNumberBase": 1,
+        "coordinateSpace": "raw-upstream-markdown-including-frontmatter",
+        "expectedScripts": [
+          "Latin"
+        ],
+        "maxLineNumbersPerScript": 256,
+        "scripts": {
+          "Arabic": {
+            "codePointCount": 7,
+            "lineCount": 5,
+            "lineNumbers": [
+              763,
+              957,
+              1251,
+              1777,
+              2605
+            ],
+            "lineNumbersTruncated": false
+          },
+          "Hebrew": {
+            "codePointCount": 3,
+            "lineCount": 2,
+            "lineNumbers": [
+              695,
+              2071
+            ],
+            "lineNumbersTruncated": false
+          },
+          "Thai": {
+            "codePointCount": 1,
+            "lineCount": 1,
+            "lineNumbers": [
+              3081
+            ],
+            "lineNumbersTruncated": false
+          }
+        }
+      }
     },
     {
       "reviewId": "DATA186-IT-ICANTI-SCRIPT-FIT",
@@ -105,7 +164,8 @@
         "warningCount": 27,
         "omissionCount": 0,
         "complete": true,
-        "sha256Verified": true
+        "sha256Verified": true,
+        "latestObservationRunId": 47477483147
       },
       "rawMarkdownLineNumberCandidates": [
         3022,
@@ -113,13 +173,44 @@
         4568,
         4576
       ],
-      "interpretation": "Las secuencias griegas podrían ser citas clásicas legítimas; los caracteres cirílicos son inesperados para la etiqueta italiana. Ninguna de las dos señales prueba un error.",
+      "interpretation": "El escaneo puntual del Markdown bruto fijado localizó letras griegas en dos líneas y dos caracteres cirílicos en dos líneas. Las citas griegas pueden ser legítimas; ambos grupos requieren cotejo con la edición Hoepli de 1920.",
       "requiredReview": [
-        "Comparar las dos secuencias griegas con las citas y el aparato de la edición Hoepli de 1920.",
-        "Comparar cada carácter cirílico con la imagen tipográfica original y revisar el OCR.",
-        "Conservar cualquier cita griega auténtica; corregir un carácter solo con evidencia directa de la edición."
+        "Comparar las secuencias griegas de las líneas candidatas con la edición Hoepli de 1920 y conservar citas auténticas.",
+        "Comparar ambos caracteres cirílicos con la imagen tipográfica original y revisar el OCR.",
+        "Registrar evidencia de página/folio y cualquier corrección editorial en una capa trazable."
       ],
-      "nextAction": "Check the Greek passages against the 1920 edition and resolve the two Cyrillic candidates against the scan."
+      "nextAction": "Check the Greek passages and the two Cyrillic candidates at the exact raw Markdown lines against the 1920 edition; do not alter source text without evidence.",
+      "rawMarkdownLineCount": 4609,
+      "upstreamGitBlobSha1": "913ad01cf418325f69162be6969b4799f006db77",
+      "sourceFitLineCandidates": {
+        "schemaVersion": "1.0.0",
+        "lineNumberBase": 1,
+        "coordinateSpace": "raw-upstream-markdown-including-frontmatter",
+        "expectedScripts": [
+          "Latin"
+        ],
+        "maxLineNumbersPerScript": 256,
+        "scripts": {
+          "Greek": {
+            "codePointCount": 71,
+            "lineCount": 2,
+            "lineNumbers": [
+              3022,
+              3853
+            ],
+            "lineNumbersTruncated": false
+          },
+          "Cyrillic": {
+            "codePointCount": 2,
+            "lineCount": 2,
+            "lineNumbers": [
+              4568,
+              4576
+            ],
+            "lineNumbersTruncated": false
+          }
+        }
+      }
     }
   ]
 }

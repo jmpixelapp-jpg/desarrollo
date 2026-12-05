@@ -1,3 +1,22 @@
+## DATA-189 — procedimiento de cotejo de líneas con facsímiles
+
+- Las coordenadas actuales de la cola están verificadas contra los archivos Markdown exactos fijados en el commit upstream `9b46e42725b2a7409d057eed93498682a3801099`; cada archivo queda vinculado por Git blob SHA-1.
+- Tomóchic: árabe 763, 957, 1251, 1777, 2605; hebreo 695, 2071; tailandés 3081.
+- I Canti: griego 3022, 3853; cirílico 4568, 4576.
+- Estas posiciones son líneas de archivo, no páginas de libro. No inferir página/folio mediante estimación: buscar el pasaje en el facsímil, documentar evidencia y revisar cada glifo de forma individual.
+- Mantener el Markdown original inalterado hasta aprobar una decisión editorial; cualquier corrección debe ser una transformación trazable con before/after y hash nuevo.
+- No publicar ni conservar fragmentos de texto en la cola. Solo líneas, recuentos, script y hash de blob.
+
+## DATA-189 — requisito de revisión por línea de escritura inesperada (5 de diciembre de 2026)
+
+- Para fuentes nuevas, calcular candidatos de línea desde el Markdown bruto fijado antes de la preparación/limpieza. Las líneas son base 1 e incluyen frontmatter.
+- Registrar solo nombre de escritura, puntos de código, líneas distintas y estado de truncamiento (máximo 256 líneas por escritura). No persistir glifos, superficies, excerpts, offsets ni contenido de línea.
+- Guardar estos datos únicamente en el manifiesto/índice privado DATA-185. No añadirlos a stdout, GitHub Step Summary, artefactos públicos ni informes por fuente.
+- Mantener compatibilidad con workspaces antiguos sin `sourceFitLineCandidates`.
+- Las advertencias de escritura requieren cotejo con facsímil/página/folio; no eliminar ni transliterar automáticamente caracteres.
+- Ficha: [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md); implementación en `findUnexpectedScriptLineCandidates()`.
+- CI DATA-189: DATA-185 #47478866184 y Área 2→3 #47478866149 terminaron success; la transversal #47478866206 falló solo en una prueba independiente de Área 1 (`language-morphology.test.mjs:413`, `lemma` indefinido). Builds de las tres áreas y suites de Áreas 2/3 pasaron. La adquisición real se omitió en evento PR; ejecutar en un entorno privado antes de usar nuevas líneas para revisión facsimilar.
+
 ## DATA-186 — tratamiento de escrituras inesperadas en fuentes (5 de diciembre de 2026)
 
 - Toda nueva escritura inesperada detectada por DATA-185 debe añadirse a la cola de revisión con run de origen, escritura y conteo; nunca ocultarla ni convertirla en una corrección automática.
@@ -1387,3 +1406,10 @@ DATA-186 incorpora métricas de escritura/dirección y conteos redacted para `mi
 ## DATA-186 — cola de revisión y regla de no autocorrección
 
 La cola de revisión manual está en `data/development-corpus/source-fit-review-queue.json`. Procesar candidatos por fuente y comparar cada uno con la edición escaneada indicada. No eliminar glifos, transliterar ni modernizar en lote. Las líneas son coordenadas del Markdown upstream, no páginas del libro. Antes de corregir: comprobar la imagen de página, registrar evidencia, anotar decisión y generar diff/hash en workspace privado. Mantener originales sin modificar y no elevar aceptación ni gates por esta revisión.
+
+## DATA-190 — regenerar la cola sin redescargar fuentes
+
+Cuando exista un workspace local DATA-185 válido, usar npm --prefix 2 run audit:authorized-development-corpus:review -- --workspace ./.private-development-corpus. El comando reaudita el índice, manifiestos, documentos UTF-8 y SHA-256; después exporta la cola privada de cotejo a .source-fit-review-queue.json. No versionar ni copiar esta salida fuera del workspace privado. No volver a descargar si la auditoría local basta.
+
+La exportación es únicamente una herramienta de preparación: no convierte candidatos en errores confirmados, no modifica fuentes, no elimina glifos, no aprueba revisión humana y no promueve cobertura ni gates. Cotejar los números de línea del Markdown bruto con la imagen/facsímil de la edición exacta; registrar página/folio, evidencia y decisión individual por caso. Ver [DATA-190](docs/DATA_190_PRIVATE_SOURCE_FIT_REVIEW_EXPORT.md).
+

@@ -180,3 +180,29 @@ La adquisición completa ejecutada en un runner efímero terminó **success**. E
 El workflow eliminó el workspace privado al finalizar. Las 186 advertencias requieren revisión; no se convierten en errores ni se eliminan para mejorar indicadores. Esta ejecución antecede a DATA-187, por lo que su salida por fuente no se debe repetir en nuevos resúmenes públicos; DATA-187 añade redacción agregada y pruebas de privacidad.
 
 La cobertura continúa limitada a cinco fuentes de desarrollo interno, no a los 30 idiomas/97 tags completos. Ninguna de estas obras externas se clasifica como escrito propio DATA-30, corpus gold, validación nativa o entrada de producción.
+
+
+## 12. DATA-189 — localización privada de escritura por línea
+
+La adquisición nueva registra `resource.acquisitionTrace.sourceFitLineCandidates`: escritura Unicode inesperada, número total de puntos de código y líneas candidatas de base 1 en el Markdown bruto fijado, frontmatter incluido. Nunca conserva glifos, excerpts ni contenido de línea. El máximo es 256 líneas por escritura y la truncación queda explícita.
+
+Este campo vive en manifiestos e índices privados. `buildPrivacySafeAggregateSummary()` no lo incluye en stdout ni en el resumen de Actions. Las auditorías de workspaces DATA-185 anteriores, creados antes de DATA-189, continúan siendo válidas aunque no tengan el campo.
+
+La siguiente adquisición debe ejecutar el adaptador actualizado y usar las líneas obtenidas para cotejar Tomóchic e I Canti con sus facsímiles, sin corregir el origen hasta documentar evidencia editorial.
+
+
+## 13. Validación DATA-189 — PR #357
+
+El commit DATA-189 `1e1df4e2e193f0acd19d3a154007dbcaad945448` pasó el build y la suite completa de Área 2 en [#47478866184](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478866184). El workflow Área 2→3 [#47478866149](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478866149) también terminó success, incluyendo suites completas de Áreas 2/3 y pruebas reales de integración. La transversal [#47478866206](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478866206) falló exclusivamente en un test independiente de Área 1, con un `lemma` indefinido; los builds de las tres áreas y las suites de 2/3 pasaron. La adquisición real quedó skipped por el evento pull_request. Por tanto, el nuevo código de localización por línea está probado con fixtures y CI; sus líneas para los cinco textos todavía requieren una nueva ejecución privada.
+
+
+## 14. DATA-189 — coordenadas reales de escritura inesperada
+
+El escaneo puntual del 5 de diciembre volvió a leer los cinco archivos Markdown fijados en el commit upstream `9b46e42725b2a7409d057eed93498682a3801099`, sin conservar cuerpos ni excerpts. Tomóchic presenta candidatos árabes (7 puntos / 5 líneas), hebreos (3 / 2 líneas) y tailandés (1 / 1 línea); I Canti presenta griego (71 / 2 líneas) y cirílico (2 / 2 líneas). Los otros tres archivos no mostraron escrituras inesperadas dentro del catálogo de scripts conocido.
+
+Las líneas exactas y el Git blob SHA-1 están en [DATA-186](DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md) y en `data/development-corpus/source-fit-review-queue.json`. Son coordenadas del Markdown bruto, base 1, con frontmatter incluido; no son números de página/folio. El siguiente trabajo editorial es cotejar cada línea con el facsímil de 1911 o la edición Hoepli de 1920 y registrar una decisión por glifo antes de modificar cualquier transcripción.
+
+## DATA-190 — reanudación de revisión sin nueva descarga
+
+La auditoría local puede generar la cola de revisión derivada de sus diagnósticos privados: npm --prefix 2 run audit:authorized-development-corpus:review -- --workspace ./.private-development-corpus. La salida .source-fit-review-queue.json permanece dentro del workspace local ignorado por Git, con permisos 0600 y reemplazo atómico. La exportación no imprime metadatos de fuente en stdout, no copia texto, glifos ni excerpts y no corrige caracteres. Requiere que el workspace y sus documentos originales sigan disponibles y pasen la reauditoría SHA-256. Ver [DATA-190](DATA_190_PRIVATE_SOURCE_FIT_REVIEW_EXPORT.md).
+

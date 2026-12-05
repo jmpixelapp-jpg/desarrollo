@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
@@ -7,6 +7,9 @@ import {
   acquireAuthorizedDevelopmentCorpus,
   auditAuthorizedDevelopmentCorpus,
   buildPrivacySafeAggregateSummary,
+  findUnexpectedScriptLineCandidates,
+  exportPrivateSourceFitReviewQueue,
+  PRIVATE_DATA189_REVIEW_QUEUE_FILENAME,
   readResponseBodyBounded,
   parseArguments
 } from "../scripts/acquire-authorized-development-corpus.mjs";
@@ -157,6 +160,11 @@ test("DATA-185 acquires, privately stores and audits all five pinned sources", a
     assert.equal(manifest.usage.product, false);
     assert.equal(manifest.usage.gold, false);
     assert.equal(manifest.resource.languageTag, sample.record.baseLanguage);
+    assert.equal(manifest.resource.acquisitionTrace.sourceFitLineCandidates.schemaVersion, "1.0.0");
+    assert.equal(
+      manifest.resource.acquisitionTrace.sourceFitLineCandidates.coordinateSpace,
+      "raw-upstream-markdown-including-frontmatter"
+    );
     const text = await readFile(join(resourceRoot, manifest.resource.retrieval.relativePath), "utf8");
     assert.ok(text.includes(SAMPLE_BODIES[sourceId].slice(0, 120)), sourceId);
     assert.ok(Array.from(text).length >= 10_000);
@@ -220,6 +228,7 @@ test("DATA-185 source selection accepts only catalog IDs and no duplicate IDs", 
     /duplicados/u
   );
   assert.equal(parseArguments(["--sources", "all"]).sourceIds, null);
+  assert.equal(parseArguments(["--audit-only", "--export-review-queue"]).exportReviewQueue, true);
   assert.throws(
     () => parseArguments(["--unexpected", "value"]),
     /Opción no reconocida/u
@@ -279,7 +288,7 @@ test("DATA-187 exposes aggregate-only metrics and redacts per-source metadata", 
     assert.equal(serialized.includes(sample.record.pinnedCommit), false, "no debe publicar el commit de origen");
   }
   assert.equal(
-    /"sourceId"|"sourceLocale"|"documentId"|"sourceRawUrl"|"manifestRawUrl"|"licenseRawUrl"|"sha256"|"title"|"author"|"sourcePath"|"excerpt"|"surface"|"text"/u.test(serialized),
+    /"sourceId"|"sourceLocale"|"documentId"|"sourceRawUrl"|"manifestRawUrl"|"licenseRawUrl"|"sha256"|"title"|"author"|"sourcePath"|"sourceFitLineCandidates"|"lineNumbers"|"lineNumberBase"|"excerpt"|"surface"|"text"/u.test(serialized),
     false
   );
   assert.equal(Object.hasOwn(publicReport, "audit"), false);
@@ -342,4 +351,149 @@ test("DATA-188 reads a response within the declared byte budget without changing
   const actual = await readResponseBodyBounded(response, expected.byteLength, "fixture UTF-8");
 
   assert.deepEqual(actual, expected);
+});
+
+
+test("DATA-189 localizes unexpected Unicode scripts by raw Markdown line without storing glyphs", () => {
+  const rawMarkdown = [
+    "---",
+    'title: "Line fixture"',
+    "---",
+    "Latin text belongs to the expected writing system.",
+    "Arabic: سلام",
+    "Hebrew: שלום and Greek Ω",
+    "Thai: ก and Cyrillic Ж"
+  ].join("\n");
+
+  const result = findUnexpectedScriptLineCandidates(rawMarkdown, ["Latin"]);
+  assert.equal(result.schemaVersion, "1.0.0");
+  assert.equal(result.lineNumberBase, 1);
+  assert.equal(result.coordinateSpace, "raw-upstream-markdown-including-frontmatter");
+  assert.deepEqual(result.expectedScripts, ["Latin"]);
+  assert.deepEqual(Object.keys(result.scripts).sort(), [
+    "Arabic", "Cyrillic", "Greek", "Hebrew", "Thai"
+  ]);
+  assert.deepEqual(result.scripts.Arabic, {
+    codePointCount: 4, lineCount: 1, lineNumbers: [5], lineNumbersTruncated: false
+  });
+  assert.deepEqual(result.scripts.Hebrew, {
+    codePointCount: 4, lineCount: 1, lineNumbers: [6], lineNumbersTruncated: false
+  });
+  assert.deepEqual(result.scripts.Greek, {
+    codePointCount: 1, lineCount: 1, lineNumbers: [6], lineNumbersTruncated: false
+  });
+  assert.deepEqual(result.scripts.Thai, {
+    codePointCount: 1, lineCount: 1, lineNumbers: [7], lineNumbersTruncated: false
+  });
+  assert.deepEqual(result.scripts.Cyrillic, {
+    codePointCount: 1, lineCount: 1, lineNumbers: [7], lineNumbersTruncated: false
+  });
+
+  const serialized = JSON.stringify(result);
+  for (const glyphSequence of ["سلام", "שלום", "Ω", "ก", "Ж"]) {
+    assert.equal(serialized.includes(glyphSequence), false);
+  }
+  assert.equal(/excerpt|surface|rawMarkdown|textBody/u.test(serialized), false);
+});
+
+test("DATA-189 caps retained line numbers while preserving total counts and truncation", () => {
+  const rawMarkdown = ["سلام", "Latin", "مرحبا", "Latin"].join("\n");
+  const result = findUnexpectedScriptLineCandidates(rawMarkdown, ["Latin"], 1);
+
+  assert.deepEqual(result.scripts.Arabic, {
+    codePointCount: 9, lineCount: 2, lineNumbers: [1], lineNumbersTruncated: true
+  });
+});
+
+test("DATA-189 treats every declared language script as expected", () => {
+  const rawMarkdown = "漢字かなカナ";
+  const result = findUnexpectedScriptLineCandidates(
+    rawMarkdown,
+    ["Han", "Hiragana", "Katakana"]
+  );
+  assert.deepEqual(Object.keys(result.scripts), []);
+});
+
+
+test("DATA-190 exports a private, reproducible source-fit queue from an existing audit without text", async t => {
+  installFetchFixture(t);
+  const workspace = await mkdtemp(join(tmpdir(), "data190-private-queue-"));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+
+  const acquired = await acquireAuthorizedDevelopmentCorpus({
+    sourceIds: ["en-leaves-grass-1855-pd-cc0"],
+    workspace
+  });
+  const sourceAudit = acquired.audit[0];
+  const auditWithCandidate = {
+    ...acquired,
+    audit: [{
+      ...sourceAudit,
+      scriptFit: "mixed",
+      languageFit: "mixed",
+      sourceFitLineCandidates: {
+        ...sourceAudit.sourceFitLineCandidates,
+        scripts: {
+          Arabic: {
+            codePointCount: 2,
+            lineCount: 1,
+            lineNumbers: [27],
+            lineNumbersTruncated: false
+          }
+        }
+      }
+    }]
+  };
+
+  const exported = await exportPrivateSourceFitReviewQueue(auditWithCandidate, { workspace });
+  const queuePath = join(workspace, PRIVATE_DATA189_REVIEW_QUEUE_FILENAME);
+  const queue = JSON.parse(await readFile(queuePath, "utf8"));
+  const fileInfo = await stat(queuePath);
+  const serialized = JSON.stringify(queue);
+
+  assert.equal(exported.fileName, PRIVATE_DATA189_REVIEW_QUEUE_FILENAME);
+  assert.equal(exported.pendingReviewCount, 1);
+  assert.equal(queue.queueId, "AREA2-DATA189-PRIVATE-SOURCE-FIT-REVIEW");
+  assert.equal(queue.sourceCount, 1);
+  assert.equal(queue.pendingReviewCount, 1);
+  assert.equal(queue.entries[0].sourceId, "en-leaves-grass-1855-pd-cc0");
+  assert.equal(queue.entries[0].sourcePath, SAMPLES.get("en-leaves-grass-1855-pd-cc0").record.sourcePath);
+  assert.deepEqual(queue.entries[0].sourceFitLineCandidates.scripts.Arabic.lineNumbers, [27]);
+  assert.equal(queue.safety.sourceTextEmbedded, false);
+  assert.equal(queue.safety.excerptsEmbedded, false);
+  assert.equal(queue.safety.glyphsEmbedded, false);
+  assert.equal(queue.safety.lineTextEmbedded, false);
+  assert.equal(queue.safety.automaticCharacterRemovalAllowed, false);
+  assert.equal(queue.safety.gatePromotionAllowed, false);
+  assert.equal((fileInfo.mode & 0o777), 0o600);
+  assert.equal(/سلام/u.test(serialized), false);
+  assert.equal(serialized.includes(SAMPLE_BODIES["en-leaves-grass-1855-pd-cc0"]), false);
+
+  // Re-exporting replaces the private file atomically and remains parseable.
+  const second = await exportPrivateSourceFitReviewQueue(auditWithCandidate, { workspace });
+  assert.equal(second.pendingReviewCount, 1);
+  assert.equal(JSON.parse(await readFile(queuePath, "utf8")).pendingReviewCount, 1);
+});
+
+test("DATA-190 refuses review-queue candidates outside the audited catalog contract", async t => {
+  installFetchFixture(t);
+  const workspace = await mkdtemp(join(tmpdir(), "data190-invalid-queue-"));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  const acquired = await acquireAuthorizedDevelopmentCorpus({
+    sourceIds: ["en-leaves-grass-1855-pd-cc0"],
+    workspace
+  });
+  const invalid = {
+    ...acquired,
+    audit: [{
+      ...acquired.audit[0],
+      sourceId: "not-in-approved-catalog"
+    }]
+  };
+
+  await assert.rejects(
+    exportPrivateSourceFitReviewQueue(invalid, { workspace }),
+    /fuera del catálogo allowlist/u
+  );
+  assert.equal((await readdir(workspace)).includes(PRIVATE_DATA189_REVIEW_QUEUE_FILENAME), false);
 });

@@ -1,3 +1,19 @@
+## DATA-189 — líneas candidatas recalculadas y revisión editorial pendiente (5 de diciembre de 2026)
+
+Se efectuó una lectura puntual de los cinco archivos Markdown del commit upstream fijado, aplicando el mismo criterio de escrituras Unicode de DATA-189 y conservando solo coordenadas/metadatos. Tomóchic: Arabic 7 puntos, 5 líneas; Hebrew 3 puntos, 2 líneas; Thai 1 punto, 1 línea. I Canti: Greek 71 puntos, 2 líneas; Cyrillic 2 puntos, 2 líneas. Los otros tres documentos no presentaron escrituras inesperadas dentro del conjunto de scripts conocido.
+
+Las líneas exactas y los Git blob SHA-1 constan en la cola DATA-186. Son posiciones en Markdown bruto, base 1, no páginas impresas. La adquisición íntegra de cinco fuentes ya había pasado anteriormente en DATA-185; esta comprobación es un escaneo de diagnóstico de los archivos fijados, no una nueva ejecución del workflow de adquisición.
+
+**Pendiente:** comparar los candidatos contra los facsímiles de la quinta edición de 1911 y la edición Hoepli de 1920; registrar página/folio y decisión editorial. El original permanece intacto y los gates no cambian.
+
+## DATA-189 — localización de señales Unicode para revisión de fuentes (5 de diciembre de 2026)
+
+Se añadió localización privada de escrituras inesperadas a la adquisición DATA-185. El proceso inspecciona el Markdown upstream bruto y conserva en el manifiesto privado solo conteos y números de línea de base 1. No retiene las superficies Unicode, fragmentos, offsets ni texto. El máximo guardado es 256 líneas por escritura, con truncamiento explícito. El informe público DATA-187 continúa limitándose a campos agregados sin filas por fuente.
+
+Las pruebas cubren árabe, hebreo, griego, tailandés y cirílico en líneas controladas, truncamiento del listado y exclusión de escrituras válidas para japonés. También verifican el almacenamiento privado y que el resumen público no incluya líneas.
+
+**Validación CI:** DATA-185 #47478866184 **success** (build, regresiones DATA-185 y suite completa de Área 2); Área 2→3 #47478866149 **success** (build y suites completas de Áreas 2/3 e integración real). La transversal #47478866206 falló solo en una prueba de Área 1 (`language-morphology.test.mjs:413`, `lemma` indefinido); los builds de las tres áreas y suites de 2/3 pasaron. La adquisición real se omitió por evento pull_request. **Pendiente:** ejecución privada real de DATA-189 para recalcular las líneas candidatas de Tomóchic e I Canti. No se cambia el texto fuente ni se elevan cobertura/gates.
+
 ## DATA-186 — señal tailandesa aislada añadida a revisión de escritura (5 de diciembre de 2026)
 
 La nueva repetición de DATA-185 #47477483147 encontró un punto de código tailandés en el recurso español Tomóchic. La observación agregada distingue árabe (7), hebreo (3) y tailandés (1) puntos de código; los chunks inesperados son árabe 2, hebreo 2 y tailandés 1. La cola privada/de desarrollo incorpora el hallazgo y mantiene revisión pendiente. No se elimina ni translitera el carácter, no se atribuye a OCR sin cotejo con el facsímil y no se cambia el texto original.
@@ -629,3 +645,8 @@ DATA-186 separó en el informe DATA-185 la compatibilidad de escritura y la dire
 ## DATA-186 — cola manual y límites
 
 La cola `data/development-corpus/source-fit-review-queue.json` mantiene dos fuentes (`es`, `it`) pendientes de cotejo con su edición original. Es una cola de calidad, no una aprobación lingüística: no contiene texto ni excerpts, no modifica manuscritos y no abre gates. Las decisiones deben basarse en el scan/edición y conservar hash y diff privados.
+
+## DATA-190 — automatización de la cola de cotejo
+
+Se ha añadido una exportación local repetible de las candidaturas de escritura inesperada de DATA-185/189. El comando npm --prefix 2 run audit:authorized-development-corpus:review -- --workspace ./.private-development-corpus reaudita los textos ya adquiridos y crea .source-fit-review-queue.json dentro del workspace privado. El contenido es metadato de fuente/coordenadas, sin texto ni glifos; el archivo queda ignorado por Git, se escribe atómicamente y con permisos 0600. DATA-190 no resuelve las incidencias ni modifica los gates. La cobertura demostrada sigue en 5/30 idiomas base y 5/97 tags base; no se ha demostrado adquisición para los otros 25 idiomas ni las 92 variantes restantes. La validación CI de este cambio está pendiente. Ficha: [DATA-190](docs/DATA_190_PRIVATE_SOURCE_FIT_REVIEW_EXPORT.md).
+

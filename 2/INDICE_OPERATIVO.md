@@ -1,3 +1,22 @@
+## DATA-189 — coordenadas reales para revisión del facsímil
+
+- Escaneo de los cinco archivos del commit pinned upstream #9b46e42725b2a7409d057eed93498682a3801099.
+- Tomóchic: Arabic 763/957/1251/1777/2605; Hebrew 695/2071; Thai 3081. Git blob SHA-1: `062f848938d9872d0e398fd7a157bcb1990e290b`.
+- I Canti: Greek 3022/3853; Cyrillic 4568/4576. Git blob SHA-1: `913ad01cf418325f69162be6969b4799f006db77`.
+- Los otros tres recursos del lote no presentaron escrituras inesperadas en el conjunto de scripts conocido.
+- Los resultados están en la [cola de revisión](data/development-corpus/source-fit-review-queue.json) y en la [ficha DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md). Las líneas corresponden al Markdown bruto, no al facsímil.
+- Pendiente: adjudicar cada línea contra la imagen de edición y registrar página/folio; no corregir OCR automáticamente.
+
+## DATA-189 — localización privada por línea de escrituras inesperadas (5 de diciembre de 2026)
+
+- El intake DATA-185 ahora produce números de línea base 1 para cada escritura inesperada detectada en el Markdown fijado, incluyendo frontmatter.
+- Se guardan nombre de escritura, puntos de código, líneas distintas y marca de truncamiento; máximo 256 líneas por escritura.
+- Ningún carácter, excerpt, superficie, offset ni contenido de línea se conserva en este diagnóstico.
+- Se persiste en manifiesto e índice privados; los informes públicos DATA-187 no lo exponen.
+- Auditorías de workspaces anteriores continúan compatibles.
+- Pruebas nuevas: líneas exactas para árabe/hebreo/griego/tailandés/cirílico, truncamiento y escrituras esperadas para japonés.
+- PR #357 apilada sobre DATA-188. CI #47478866184 (DATA-185) y #47478866149 (Área 2→3): **success**; build y suites de Áreas 2/3, incluida integración real, aprobados. CI transversal #47478866206: **failure** únicamente en Área 1 (`language-morphology.test.mjs:413`, `lemma` indefinido). La adquisición real se omitió por evento PR. Ficha: [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md).
+
 ## DATA-186 — candidato de escritura tailandesa en fuente española (5 de diciembre de 2026)
 
 - Repetición real #47477483147: Tomóchic `es` presenta árabe 2 chunks / 7 puntos de código, hebreo 2 / 3 y tailandés 1 / 1.
@@ -416,3 +435,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - Cola estructurada: `data/development-corpus/source-fit-review-queue.json` (Tomóchic e I Canti). Incluye líneas upstream y conteos, sin texto/excerpts; cambios automáticos y promoción de gates deshabilitados.
 - Próximo: verificar glifos árabe/hebreo de Tomóchic contra escaneo de 1911 y griego/cirílico de I Canti contra edición 1920.
+
+## DATA-190 — exportación privada reproducible
+
+- Ejecutable: npm --prefix 2 run audit:authorized-development-corpus:review -- --workspace ./.private-development-corpus.
+- Genera .source-fit-review-queue.json local, ignorado por Git, a partir de una reauditoría offline del workspace existente; no exige redescarga.
+- La cola contiene coordenadas y metadatos internos, nunca texto/glyphs/excerpts; escritura atómica y modo 0600. No aplica correcciones ni abre gates.
+- [Ficha DATA-190](docs/DATA_190_PRIVATE_SOURCE_FIT_REVIEW_EXPORT.md). CI de la revisión pendiente.
+

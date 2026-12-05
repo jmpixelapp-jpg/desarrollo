@@ -1,3 +1,24 @@
+## 2026-12-05 — DATA-189: coordenadas de escritura inesperada recalculadas sobre fuentes fijadas
+
+- Se releen los cinco archivos Markdown del commit upstream exacto `9b46e42725b2a7409d057eed93498682a3801099`; no se conserva el texto descargado.
+- Tomóchic (es): árabe 7 puntos en líneas 763, 957, 1251, 1777 y 2605; hebreo 3 puntos en 695 y 2071; tailandés 1 punto en 3081. Archivo bruto: 3.308 líneas; Git blob SHA-1 `062f848938d9872d0e398fd7a157bcb1990e290b`.
+- I Canti (it): griego 71 puntos en líneas 3022 y 3853; cirílico 2 puntos en 4568 y 4576. Archivo bruto: 4.609 líneas; Git blob SHA-1 `913ad01cf418325f69162be6969b4799f006db77`.
+- Leaves of Grass (en), Candide (fr) y Memorias Posthumas (pt): sin escrituras inesperadas entre las 13 escrituras conocidas del escáner.
+- La cola `data/development-corpus/source-fit-review-queue.json` ahora conserva solo coordenadas, conteos, scripts y el SHA-1 Git del blob, sin caracteres ni excerpts.
+- Las líneas son de Markdown bruto (base 1, frontmatter incluido), no números de página. Próximo paso editorial: cotejar cada línea con los facsímiles de 1911/1920 y registrar página/folio antes de decidir si es OCR, cita o aparato.
+- Ficha: [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md); adquisición: [DATA-185/189](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md).
+
+## 2026-12-05 — DATA-189: localizar escrituras inesperadas por línea sin exponer el texto
+
+- El adaptador DATA-185 ahora analiza el Markdown bruto fijado y registra escrituras Unicode inesperadas con número de línea (base 1), total de puntos de código y total de líneas afectadas.
+- Implementación: `findUnexpectedScriptLineCandidates()`; persiste únicamente en `resource.acquisitionTrace.sourceFitLineCandidates` del manifiesto e índice privados.
+- Nunca conserva caracteres detectados, excerpts, superficies, offsets ni contenido de línea. Limita las líneas almacenadas a 256 por escritura y marca la truncación.
+- El resumen DATA-187 usa campos agregados cerrados, por lo que no publica identificadores o números de línea. Las auditorías aceptan workspaces antiguos sin el nuevo campo.
+- Regresiones: cinco escrituras inesperadas en líneas conocidas, límite/truncamiento, conjunto japonés esperado Han/Hiragana/Katakana, persistencia privada y ausencia del campo en informes públicos.
+- Ficha técnica: [DATA-186 — diagnóstico de escritura](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md); adquisición: [DATA-185/189](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md).
+- CI del último commit #1e1df4e2: DATA-185 #47478866184 **success** (build, pruebas DATA-185 y suite completa de Área 2); Área 2→3 #47478866149 **success** (builds, suites completas de Áreas 2/3 e integración real); transversal #47478866206 **failure** solo en Área 1, test `approved prefix rules generate prefixed forms and preserve derivation provenance` (`language-morphology.test.mjs:413`, `lemma` indefinido). Los builds de las tres áreas y las suites de 2/3 pasaron. La adquisición de fuentes reales quedó skipped por ser pull_request.
+- Próximo paso: ejecutar adquisición privada con DATA-189 y comparar las líneas candidatas contra los facsímiles de 1911/1920; conservar intacta la transcripción hasta una decisión editorial sustentada.
+
 ## 2026-12-05 — DATA-186: nueva señal tailandesa en revisión de Tomóchic
 
 - La repetición real DATA-185 #47477483147 confirmó que el recurso español Tomóchic contiene una aparición tailandesa aislada, además de las señales árabe/hebreo. Métrica agregada del recurso: 2 chunks árabes, 2 hebreos, 1 tailandés; 7 puntos árabes, 3 hebreos y 1 tailandés.
@@ -3826,3 +3847,12 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadió `data/development-corpus/source-fit-review-queue.json` con expedientes pendientes para Tomóchic (es) e I Canti (it). Se guardan métricas, referencias y líneas del Markdown upstream; no texto ni excerpts.
 - Se incorporó una regresión de privacidad: la cola no puede incluir superficies ni excerpts, no permite borrar caracteres automáticamente y no abre gates.
 - Próximo trabajo práctico: cotejar candidatos con folios de 1911 y la edición Hoepli 1920, registrar decisión individual y mantener original/hash/diff en workspace privado.
+
+## DATA-190 — exportador ejecutable de cola privada
+
+- Se implementó buildPrivateSourceFitReviewQueue() y exportPrivateSourceFitReviewQueue() en scripts/acquire-authorized-development-corpus.mjs.
+- Añadida opción --export-review-queue y script npm audit:authorized-development-corpus:review. El proceso reaudita el workspace existente sin descargar de nuevo y exporta .source-fit-review-queue.json dentro del workspace privado ignorado por Git.
+- Seguridad: catálogo allowlist validado, coordenadas validadas, salida sin texto/glifos/excerpts, destino sin symlink, temporal más rename atómico, permisos 0600. No corrige manuscritos ni cambia estados/gates.
+- Se añadieron pruebas de exportación, privacidad, permisos, reemplazo repetido, rechazo de fuentes ajenas y parsing CLI. Documentación: [DATA-190](docs/DATA_190_PRIVATE_SOURCE_FIT_REVIEW_EXPORT.md).
+- Estado de validación: pendiente CI de este HEAD. La revisión de escaneos/facsímiles de Tomóchic e I Canti sigue siendo una tarea humana y no está resuelta.
+

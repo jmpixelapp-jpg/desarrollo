@@ -328,3 +328,10 @@ La síntesis puede enlazar un turno con una adquisición posterior solo mediante
 - Commits de esta tanda: c547124 (índice entre eventos), 7c3310f (regresión), 90797ea (precedencia estricta) y 0e1752d (ajuste de evidencia de prueba). CI aún no ejecutado sobre el HEAD actualizado.
 
 - Ajustes finales de la regresión: el inventario del documento ahora declara ambos eventos de la secuencia y el fixture aísla el grafo temporal/causal; commits 3e21d1a y 4a15055. Sin ejecución local ni CI, permanece pendiente la validación de tipos y suites.
+
+
+## COMPRENSIÓN-30 — decisión ambigua y transferencia de conocimiento (2026-12-04)
+
+- Ajusté la síntesis para que `dialogueKnowledgeTransferContext` solo se calcule cuando la anotación de decisión tiene `status: supported`. Una decisión ambigua ya no recibe una etiqueta de transferencia explícita aunque el turno y la adquisición tengan procedencia válida.
+- Añadí una regresión sintética que reutiliza la secuencia entre acontecimientos y cambia únicamente el estado de la decisión a ambiguo; el resultado esperado es un contexto de transferencia vacío.
+- Commits: dc51d0b (guard de decisión respaldada) y ce6d7d4 (regresión negativa). La validación automatizada del HEAD continúa pendiente; no afirmar que la prueba pasó hasta ejecutar CI.

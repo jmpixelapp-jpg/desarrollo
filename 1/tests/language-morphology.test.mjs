@@ -426,7 +426,7 @@ test("paradigm loader rejects byte tampering and external-origin resources", asy
     origin: "licensed-external"
   });
   assert.equal(external.status, "rejected");
-  assert.equal(external.error.code, "paradigm-package-family-or-origin-invalid");
+  assert.equal(external.error.code, "invalid-language-data-package-resource-rights-or-privacy-incomplete");
 });
 
 test("pending paradigm review does not expose productive rules", async () => {

@@ -219,3 +219,18 @@ test("keeps a variant partial when review exists but gold adjudication is pendin
   assert.equal(enUs?.status, "partial");
   assert.equal(report.notEvaluatedVariantCount, 96);
 });
+
+
+test("enforces global evaluation limits before splitting records into variant scopes", () => {
+  const records = Array.from({ length: 5001 }, (_, index) => ({
+    ...record,
+    recordId: "record-limit-" + index,
+    sourceDocumentId: "source-limit-" + index
+  }));
+  assert.throws(() => evaluateMultilingualInterpretationByVariant({
+    records,
+    goldAnnotations: [],
+    systemFindings: [],
+    units: []
+  }), /límite de documentos de test/u);
+});

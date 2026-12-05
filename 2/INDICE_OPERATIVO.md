@@ -363,3 +363,20 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Área 2→3 #47459014560: SUCCESS; build Área 2, suite completa Área 2 y controles permitidos aprobados.
 - La prueba de política permite hyparquet 1.34.1 solo en devDependencies y mantiene cero dependencias runtime/optional/peer. Adquisición/exportación de corpus permaneció skipped.
 - Detalle en BITACORA_DE_DESARROLLO.md.
+
+## DATA-184 — adquisición checa: resultado real y estado
+- Fuente: *Babička*, idioma base `cs`; tag `cs-CZ` no adquirido.
+- DATA-163 [#47460633519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47460633519): success; 477.114 bytes, 424.530 puntos/unidades, 1 documento completo, 0 parciales, 0 omisiones; 52 advertencias pendientes de triage.
+- Staging privado eliminado; no se incorpora a escritos propios, training, gold, runtime o producto.
+- Se reafirma el permiso licenciado vigente y se conservan guards por fuente; los pipelines genéricos no revisados siguen bloqueados.
+- Detalle: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.
+
+
+## DATA-184 — traslado a rama v6 basada en main (5 de diciembre de 2026)
+
+- Rama final de implementación: `data30/czech-acquisition-and-licensed-policy-v6`, creada desde la punta actual de `main` para conservar los commits recientes de RUNTIME-30.
+- La adquisición previa DATA-163 #47463435512 terminó success para la obra checa: 477.114 bytes preparados, 424.530 puntos/unidades, 1 documento completo, 0 parciales/omisiones, 52 advertencias conservadas, SHA-256 y evidencia CC0 coincidentes; cleanup success.
+- **Límite de evidencia:** #47463435512 pertenece a la rama v5. Debe repetirse DATA-163 y Área 2→3 sobre el SHA final v6; no declarar v6 validada hasta entonces.
+- Solo se acredita `cs`, no `cs-CZ`. Muestra privada test-only, fuera del corpus author-owned, training, gold, runtime, producto y redistribución.
+- La política licenciada vigente permite solo adaptadores source-specific; Common Voice, Wikisource, CLDR, UD y otros entrypoints sin manifiesto/licencia revisados continúan bloqueados.
+- No cambia G-DATA-30/G-EXTRACT-30 ni se habilita COMPRENSIÓN-30.

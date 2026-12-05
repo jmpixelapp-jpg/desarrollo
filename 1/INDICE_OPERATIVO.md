@@ -1,10 +1,12 @@
-## Política externa RUNTIME-30 — consulta de referencia solamente (2026-12-04)
+## Política externa RUNTIME-30 — fuentes licenciadas y guards por proveedor (5 de diciembre de 2026)
 
-- Política vigente: `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
-- Descarga, importación, almacenamiento, procesamiento como corpus, fixtures/datasets externos, evaluación y entrenamiento quedan bloqueados.
-- Workflows automáticos de RUNTIME-30 ejecutan solo compilación, regresiones originales/sintéticas y auditoría de política.
-- Archivos rectores: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md), [registro de fuentes](data/external-corpus/sources.json), [guard](scripts/external-corpus-policy.mjs).
-- Incidente de ejecución antigua y próximos pasos: [bitácora](BITACORA_DE_DESARROLLO.md).
+- Política vigente: `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`.
+- Tatoeba dispone de un adaptador específico de frases y permite únicamente licencias por registro `CC0 1.0` y `CC BY 2.0 FR`, con procedencia y atribución verificables.
+- Common Voice, CLDR, UD, Wikisource y otros proveedores siguen bloqueados mientras no exista su propio adaptador, manifiesto y revisión de permisos exactos.
+- La autorización general no aprueba automáticamente todos los usos: producto, publicación y redistribución siguen sujetos a los derechos de cada fuente y a revisión específica.
+- Los workflows de regresión de RUNTIME-30 no adquieren datos automáticamente; la adquisición Tatoeba se ejecuta por su ruta source-specific separada.
+- Archivos rectores: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md), [registro de fuentes](data/external-corpus/sources.json), [política de material externo](docs/EXTERNAL_CORPUS_TRAINING_POLICY.md), [guard de fuentes específicas](scripts/external-corpus-policy.mjs) y [hard stop de proveedores no revisados](scripts/external-corpus-policy-block.mjs).
+- La bitácora conserva los incidentes históricos de la política reemplazada y las siguientes comprobaciones: [bitácora](BITACORA_DE_DESARROLLO.md).
 
 ## Incremento RUNTIME-30 — evidencia de candidatos lingüísticos (2026-12-04)
 

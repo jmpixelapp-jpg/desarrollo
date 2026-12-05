@@ -3758,3 +3758,24 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - La integración Área 2→3 #47459014560 terminó SUCCESS. Incluyó build independiente de Área 2, suite completa de Área 2 y los controles de corpus permitidos.
 - La prueba de política corregida acepta hyparquet 1.34.1 únicamente como dependencia de desarrollo, mantiene vacíos dependencies/optionalDependencies/peerDependencies y no amplía imports de runtime.
 - Los pasos de adquisición DATA-101/DATA-110 y exportación DATA-149 permanecieron skipped por política; la auditoría externa también permaneció skipped. No se adquirió corpus externo.
+
+### DATA-184 — adquisición privada checa: resultado CI y reconciliación de política (4 de diciembre de 2026)
+
+- DATA-163 [#47460633519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47460633519): **SUCCESS**; build de Área 2, pruebas de guardas, adquisición, resumen y cleanup correctos.
+- *Babička* (`cs`): 477.114 bytes preparados; 424.530 puntos de código/unidades; 1 completo, 0 parciales, 0 omisiones; SHA-256 verificado; evidencia CC0 coincidente; auditoría `passed`.
+- Observación: 2 fragmentos, 1 frontera y 52 advertencias preservadas. No son errores automáticamente ni una aprobación nativa; requieren triage.
+- El workflow 2→3 asociado a este PR también ejecutó el step DATA-184 con success en el commit anterior de la rama; su suite global continuó con fallos en tests de política compartida y otras suites, no en la descarga.
+- Se detectó que `main` había restaurado el ID histórico `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`, en contradicción con la autorización explícita vigente y las instrucciones de DATA-30. La rama v6 restablece `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` en `PROJECT_PERMISSIONS.md`, `AGENTS.md` y el guard transversal, pero mantiene bloqueados los entrypoints genéricos sin adaptador de licencia.
+- Este ajuste transversal no altera el alcance test-only de DATA-163 ni autoriza por analogía ningún corpus; cada fuente necesita su propia revisión/manifiesto.
+- No se cuentan documentos checos como corpus original propio ni se cambian G-DATA-30/G-EXTRACT-30 o COMPRENSIÓN-30.
+- Ficha completa: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.
+
+
+## DATA-184 — traslado a rama v6 basada en main (5 de diciembre de 2026)
+
+- Rama final de implementación: `data30/czech-acquisition-and-licensed-policy-v6`, creada desde la punta actual de `main` para conservar los commits recientes de RUNTIME-30.
+- La adquisición previa DATA-163 #47463435512 terminó success para la obra checa: 477.114 bytes preparados, 424.530 puntos/unidades, 1 documento completo, 0 parciales/omisiones, 52 advertencias conservadas, SHA-256 y evidencia CC0 coincidentes; cleanup success.
+- **Límite de evidencia:** #47463435512 pertenece a la rama v5. Debe repetirse DATA-163 y Área 2→3 sobre el SHA final v6; no declarar v6 validada hasta entonces.
+- Solo se acredita `cs`, no `cs-CZ`. Muestra privada test-only, fuera del corpus author-owned, training, gold, runtime, producto y redistribución.
+- La política licenciada vigente permite solo adaptadores source-specific; Common Voice, Wikisource, CLDR, UD y otros entrypoints sin manifiesto/licencia revisados continúan bloqueados.
+- No cambia G-DATA-30/G-EXTRACT-30 ni se habilita COMPRENSIÓN-30.

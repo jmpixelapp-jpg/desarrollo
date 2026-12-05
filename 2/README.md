@@ -270,3 +270,8 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 ## Datos externos licenciados y trabajo paralelo — 2026-12-05
 
 DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.
+
+
+## DATA-184 — smoke test checo privado, rama v6
+
+La adquisición inicial de *Babička* en checo base `cs` pasó DATA-163 (#47463435512) en la rama v5: 477.114 bytes preparados, 424.530 puntos/unidades, 1 documento completo, 0 parciales/omisiones y 52 advertencias conservadas. La rama v6 se basa en el `main` actual y requiere repetir DATA-163 y la integración 2→3 sobre su SHA final antes de considerar validada esta transferencia.

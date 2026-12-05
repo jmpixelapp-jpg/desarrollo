@@ -2289,3 +2289,22 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Auditor `2/scripts/audit-storysparkqa-sample.mjs` verifica licencia, aviso MIT, procedencia, revisión de derechos, CSV, conteos y Git blob SHA; workflow Área 2 #47454435655 SUCCESS.
 - Área 3 ya consume los 19 casos como contexto de historia completa y dispone de scorer EM/token-F1/evidencia/triple. No hay predicciones del motor todavía; no se declara precisión ni gold interno adjudicado.
 - El README del repositorio fuente declara 5.868 pares QA y 278 cuentos, pero solo se incorporó esta obra. No importar otros cuentos sin revisión de derechos por obra/edición y jurisdicción.
+
+## DATA-184 — adquisición real checa confirmada en CI (4 de diciembre de 2026)
+
+- [DATA-163 run #47460633519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47460633519): **success**, descarga real de `cs-babicka-1924-pd-cc0`, build, guardas, resumen y borrado del workspace privado.
+- Métricas: 477.114 bytes preparados; 424.530 puntos/unidades observadas; 1 documento completo, 0 parciales, 0 omisiones; 2 fragmentos y 1 frontera; SHA-256 y evidencia CC0 coincidentes.
+- Se conservaron 52 advertencias para triage; el PASS técnico no equivale a revisión nativa, gold ni calidad semántica.
+- Se acredita solo `cs`, no `cs-CZ`. La muestra es test-only privada, fuera del intake author-owned y de entrenamiento/runtime/producto/gold.
+- G-DATA-30/G-EXTRACT-30 no cambian; COMPRENSIÓN-30 sigue bloqueada.
+- Ficha: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.
+
+
+## DATA-184 — traslado a rama v6 basada en main (5 de diciembre de 2026)
+
+- Rama final de implementación: `data30/czech-acquisition-and-licensed-policy-v6`, creada desde la punta actual de `main` para conservar los commits recientes de RUNTIME-30.
+- La adquisición previa DATA-163 #47463435512 terminó success para la obra checa: 477.114 bytes preparados, 424.530 puntos/unidades, 1 documento completo, 0 parciales/omisiones, 52 advertencias conservadas, SHA-256 y evidencia CC0 coincidentes; cleanup success.
+- **Límite de evidencia:** #47463435512 pertenece a la rama v5. Debe repetirse DATA-163 y Área 2→3 sobre el SHA final v6; no declarar v6 validada hasta entonces.
+- Solo se acredita `cs`, no `cs-CZ`. Muestra privada test-only, fuera del corpus author-owned, training, gold, runtime, producto y redistribución.
+- La política licenciada vigente permite solo adaptadores source-specific; Common Voice, Wikisource, CLDR, UD y otros entrypoints sin manifiesto/licencia revisados continúan bloqueados.
+- No cambia G-DATA-30/G-EXTRACT-30 ni se habilita COMPRENSIÓN-30.

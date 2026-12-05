@@ -1,3 +1,10 @@
+## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
+
+- Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.
+- Regresión de ambos límites agotados en una misma ejecución.
+- Commits: `8de3769c12c6ef8b14a56c9694a51d5d93678bf3`, `f4d82013ece9fcebd07ac721f15b364e1127f772`.
+- CI pendiente. Véase [bitácora](BITACORA_DE_DESARROLLO.md).
+
 > **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente. Esta área no espera el cierre de RUNTIME-30 para iniciar/continuar DATA-30, y el gate DATA-30 no puede ordenar a Área 3 que detenga su desarrollo independiente. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 rige integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan aceptación e integración que requiera esa entrada. Cualquier mandato histórico que diga “solo después de la puerta RUNTIME-30” o “primero DATA-30 y después comprensión” queda sustituido como regla de inicio. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 
 ---

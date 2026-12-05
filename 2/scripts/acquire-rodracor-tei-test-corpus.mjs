@@ -8,7 +8,7 @@
  * then writes original bytes and extracted UTF-8 text only to private staging.
  */
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, realpath, readdir, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { auditHumanTestCorpus } from "./audit-human-test-corpus.mjs";
@@ -75,7 +75,7 @@ export function teiXmlToText(xml) {
   if(!bodyMatch) throw new Error("El TEI no contiene un body narrativo completo.");
   let text=bodyMatch[1]
     .replace(/<!--[\\s\\S]*?-->/gu," ")
-    .replace(/<speaker\\b[^>]*>/gu,"\\n\\n")
+    .replace(/<speaker\b[^>]*>/gu,"\n\nSPEAKER: ")
     .replace(/<\\/speaker>/gu,"\\n")
     .replace(/<stage\\b[^>]*>/gu,"\\n[")
     .replace(/<\\/stage>/gu,"]\\n")
@@ -153,7 +153,7 @@ async function createPrivateWorkspace(path) {
   const info=await lstat(absolute,{bigint:true});
   if(info.isSymbolicLink() || !info.isDirectory()) fail("el workspace debe ser un directorio privado real.");
   const root=await realpath(absolute);
-  if((await import("node:fs/promises")).readdir && (await (await import("node:fs/promises")).readdir(root)).length>0) {
+  if((await readdir(root)).length>0) {
     fail("el workspace ya contiene archivos; no se sobrescribió nada.");
   }
   return root;
@@ -175,8 +175,9 @@ export async function acquireRomanianTeiSample({workspace=DEFAULT_WORKSPACE,cata
     fetchPinnedRawFile(record.pinnedCommit,record.sourcePath,MAX_SOURCE_BYTES,"TEI de la obra")
   ]);
   if(teiFile.gitBlobSha1!==record.expectedGitBlobSha1) fail("el Git blob SHA-1 no coincide con el TEI fijado.");
-  if(!/CC0 1\\.0|CC0 Universal/iu.test(licenseFile.text) ||
-     !/creativecommons\\.org\\/publicdomain\\/zero\\/1\\.0\\//iu.test(licenseFile.text)) {
+  if(!/Creative Commons Legal Code/iu.test(licenseFile.text) ||
+     !/CC0 1\.0 Universal/iu.test(licenseFile.text) ||
+     !/Statement of Purpose/iu.test(licenseFile.text) || !/2\. Waiver/iu.test(licenseFile.text)) {
     fail("LICENSE no declara CC0 1.0.");
   }
   if(!/Romanian Drama Corpus/u.test(manifestFile.text) ||
@@ -186,17 +187,18 @@ export async function acquireRomanianTeiSample({workspace=DEFAULT_WORKSPACE,cata
   const xml=teiFile.text;
   const title=extractTagText(xml,"title");
   const author=extractTagText(xml,"author");
+  const minimumCodePoints=record.minimumCodePoints??MIN_TEXT_CODE_POINTS;
   if(!/<TEI\\b[^>]*xml:lang=["']ro["']/u.test(xml) ||
      !/xml:id=["']ro000031["']/u.test(xml) ||
      title!==record.title || !author.includes(record.author) ||
      !/<event\\b[^>]*type=["']print["'][^>]*when=["']1844["']/u.test(xml) ||
-     !/<bibl\\b[^>]*type=["']originalSource["'][^>]*>[\\s\\S]*?public domain[\\s\\S]*?<\\/bibl>/u.test(xml) ||
+     !/<bibl\b[^>]*type=["']originalSource["'][^>]*>[\s\S]*?public domain[\s\S]*?<\/bibl>/iu.test(xml) ||
      !/creativecommons\\.org\\/publicdomain\\/zero\\/1\\.0\\//iu.test(xml)) {
     fail("Los metadatos TEI no coinciden con autor, lengua, impresión 1844 y declaración PD/CC0.");
   }
   const text=teiXmlToText(xml);
   const codePoints=Array.from(text).length;
-  if(codePoints<(record.minimumCodePoints??MIN_TEXT_CODE_POINTS)) {
+  if(codePoints<minimumCodePoints) {
     fail("el TEI contiene menos puntos de código útiles que el mínimo revisado.");
   }
   const speakerCount=(xml.match(/<speaker\\b/gu)||[]).length;
@@ -281,6 +283,10 @@ export async function acquireRomanianTeiSample({workspace=DEFAULT_WORKSPACE,cata
         targetCoverageLevel:"base-language-only",
         sourceEditionYear:1844,
         extraction:"TEI-body-preserving-head-speaker-stage-p-p-l-v1",
+        attribution:record.attribution??null,
+        authorshipEvidenceUrl:record.authorshipEvidenceUrl,
+        rightsReviewReference:record.rightsReviewReference,
+        rightsLegalBasis:record.rightsLegalBasis,
         counts:{speakerCount,stageCount,paragraphCount},
         sourceByteLength:teiFile.bytes.byteLength,
         sourceQuality:record.sourceQuality
@@ -294,9 +300,11 @@ export async function acquireRomanianTeiSample({workspace=DEFAULT_WORKSPACE,cata
     baseLanguage:"ro",
     sourceLocale:"ro",
     targetLanguageTag:"ro",
-    sourceBytes:textBytes.byteLength,
+    sourceBytes:teiFile.bytes.byteLength,
+    preparedBytes:textBytes.byteLength,
+    sourceArtifactBytes:teiFile.bytes.byteLength,
     observedCodePoints:codePoints,
-    minimumCodePoints:record.minimumCodePoints??MIN_TEXT_CODE_POINTS,
+    minimumCodePoints,
     speakerCount,stageCount,paragraphCount,
     sha256Verified:true,
     rightsEvidenceMatched:true,

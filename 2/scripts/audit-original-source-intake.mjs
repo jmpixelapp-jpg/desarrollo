@@ -131,7 +131,7 @@ function addDocumentIdentityOccurrence(occurrenceMap,key,target,family){
   occurrence.slots.add(slotIdentity(target.languageTag,family));
   occurrenceMap.set(key,occurrence);
 }
-function recordDocumentIdentityClaims(jsonlText,target,family,sourceOccurrences,textOccurrences){
+function recordDocumentIdentityClaims(jsonlText,target,family,sourceOccurrences,textOccurrences,documentOccurrences){
   let cursor=0;
   let lineNumber=0;
   while(cursor<=jsonlText.length&&lineNumber<MAX_JSONL_DOCUMENTS+1){
@@ -145,6 +145,9 @@ function recordDocumentIdentityClaims(jsonlText,target,family,sourceOccurrences,
       let value;
       try{value=JSON.parse(line);}catch{value=null;}
       if(value!==null&&typeof value==="object"&&!Array.isArray(value)){
+        if(isValidClaimString(value.documentId,128)){
+          addDocumentIdentityOccurrence(documentOccurrences,value.documentId,target,family);
+        }
         if(isValidClaimString(value.sourceId,128)){
           addDocumentIdentityOccurrence(sourceOccurrences,value.sourceId,target,family);
         }
@@ -172,6 +175,8 @@ function emptySlot(target,family){
     crossVariantDuplicateTextCount:0,
     crossVariantDuplicateResourceCount:0,
     duplicateResourceIdCount:0,
+    crossSlotDuplicateDocumentIdCount:0,
+    duplicateDocumentIdCount:0,
     error:null,
     documentsPath:"targets/"+target.languageTag+"/"+family+"/documents.jsonl",
     resourcePath:"targets/"+target.languageTag+"/"+family+"/resource.json"
@@ -215,6 +220,7 @@ export async function auditOriginalSourceIntake({
   // Identificadores internos y hashes solo viven en memoria; el informe nunca los expone.
   const sourceOccurrences=new Map();
   const textOccurrences=new Map();
+  const documentOccurrences=new Map();
   const resourceOccurrences=new Map();
   function recordResourceOccurrence(resourceId,target,family){
     const occurrence=resourceOccurrences.get(resourceId)??{tags:new Set(),slots:new Set()};
@@ -269,7 +275,7 @@ export async function auditOriginalSourceIntake({
         catch(error){resourceError=error;}
         if(decoded!==undefined){
           const claimText=decoded.startsWith("\uFEFF")?decoded.slice(1):decoded;
-          recordDocumentIdentityClaims(claimText,target,family,sourceOccurrences,textOccurrences);
+          recordDocumentIdentityClaims(claimText,target,family,sourceOccurrences,textOccurrences,documentOccurrences);
           if(decoded.startsWith("\uFEFF"))decodingError=new Error("documents.jsonl no admite BOM UTF-8.");
           else if(utf8ByteLength(decoded)!==raw.byteLength)decodingError=new Error("La representación UTF-8 no coincide con los bytes recibidos.");
         }
@@ -379,13 +385,17 @@ export async function auditOriginalSourceIntake({
     for(const occurrence of occurrenceMap.values()){
       // Las identidades resourceId son globales al workspace y no pueden repetirse
       // entre familias aunque los slots pertenezcan al mismo tag BCP 47.
-      const distinctClaims=kind==="resource"?occurrence.slots.size:occurrence.tags.size;
+      const distinctClaims=kind==="resource"||kind==="documentId"
+        ?occurrence.slots.size:occurrence.tags.size;
       if(distinctClaims<2)continue;
       groupCount+=1;
       for(const key of occurrence.slots){
-        const conflict=conflictsBySlot.get(key)??{sourceCount:0,textCount:0,resourceCount:0};
+        const conflict=conflictsBySlot.get(key)??{
+          sourceCount:0,textCount:0,resourceCount:0,documentIdCount:0
+        };
         if(kind==="source")conflict.sourceCount+=1;
         else if(kind==="text")conflict.textCount+=1;
+        else if(kind==="documentId")conflict.documentIdCount+=1;
         else conflict.resourceCount+=1;
         conflictsBySlot.set(key,conflict);
       }
@@ -395,6 +405,7 @@ export async function auditOriginalSourceIntake({
   const crossVariantDuplicateSourceGroupCount=registerConflict(sourceOccurrences,"source");
   const crossVariantDuplicateTextGroupCount=registerConflict(textOccurrences,"text");
   const crossVariantDuplicateResourceGroupCount=registerConflict(resourceOccurrences,"resource");
+  const crossSlotDuplicateDocumentIdGroupCount=registerConflict(documentOccurrences,"documentId");
   const assessedSlots=slots.map(item=>{
     const conflict=conflictsBySlot.get(slotIdentity(item.languageTag,item.family));
     if(!conflict)return item;
@@ -402,6 +413,7 @@ export async function auditOriginalSourceIntake({
     if(conflict.sourceCount>0)reasons.push("Un identificador de fuente se reutiliza entre tags BCP 47; cada variante requiere fuentes originales independientes.");
     if(conflict.textCount>0)reasons.push("El mismo texto fuente aparece en más de un tag BCP 47 y no demuestra adquisición independiente.");
     if(conflict.resourceCount>0)reasons.push("Un resourceId se reutiliza entre slots de ingesta (variantes o familias); cada slot requiere una identidad de recurso independiente.");
+    if(conflict.documentIdCount>0)reasons.push("Un documentId se reutiliza entre slots (variantes o familias); cada documento requiere un identificador global único.");
     return Object.freeze({
       ...item,
       status:"blocked",
@@ -410,6 +422,8 @@ export async function auditOriginalSourceIntake({
       crossVariantDuplicateTextCount:conflict.textCount,
       crossVariantDuplicateResourceCount:conflict.resourceCount,
       duplicateResourceIdCount:conflict.resourceCount,
+      crossSlotDuplicateDocumentIdCount:conflict.documentIdCount,
+      duplicateDocumentIdCount:conflict.documentIdCount,
       missingRequirements:[...item.missingRequirements,...reasons],
       error:[item.error,...reasons].filter(Boolean).join(" ")
     });
@@ -446,6 +460,8 @@ export async function auditOriginalSourceIntake({
     crossVariantDuplicateTextGroupCount,
     crossVariantDuplicateResourceGroupCount,
     duplicateResourceIdGroupCount:crossVariantDuplicateResourceGroupCount,
+    crossSlotDuplicateDocumentIdGroupCount,
+    duplicateDocumentIdGroupCount:crossSlotDuplicateDocumentIdGroupCount,
     crossVariantConflictSlotCount,
     pendingHumanReviewSlotCount:pendingReview,
     pendingSignatureSlotCount:pendingSignature,
@@ -475,6 +491,9 @@ export async function auditOriginalSourceIntake({
       "La integración en Área 1 y la ingesta firmada existente son pasos separados.",
       ...(crossVariantDuplicateSourceGroupCount>0||crossVariantDuplicateTextGroupCount>0||crossVariantDuplicateResourceGroupCount>0
         ?["Se detectaron reutilizaciones de fuente/texto entre tags o de resourceId entre slots de ingesta (incluidas familias); los slots afectados se bloquean."]
+        :[]),
+      ...(crossSlotDuplicateDocumentIdGroupCount>0
+        ?["Se detectaron documentId repetidos entre slots de variantes/familias; los slots afectados se bloquean."]
         :[])
     ]),
     omissions:Object.freeze([
@@ -483,7 +502,8 @@ export async function auditOriginalSourceIntake({
       "Los recursos approved requieren firmas del creador y de todos los revisores en la ingesta Ed25519.",
       ...(crossVariantDuplicateSourceGroupCount>0?["Los identificadores de fuente repetidos entre tags requieren originales independientes."]:[]),
       ...(crossVariantDuplicateTextGroupCount>0?["Los textos repetidos entre tags requieren una fuente original distinta para cada variante."]:[]),
-      ...(crossVariantDuplicateResourceGroupCount>0?["Los resourceId repetidos entre tags requieren referencias de recurso independientes."]:[])
+      ...(crossVariantDuplicateResourceGroupCount>0?["Los resourceId repetidos entre tags requieren referencias de recurso independientes."]:[]),
+      ...(crossSlotDuplicateDocumentIdGroupCount>0?["Los documentId repetidos entre slots deben recibir identificadores globales únicos."]:[])
     ])
   });
   return report;
@@ -514,7 +534,7 @@ function helpText(){
     "Usa por defecto el catálogo propio de Área 2 y lee 97 tags × 2 familias.",
     "No requiere Área 1. --area1-root se conserva como compatibilidad con workspaces anteriores.",
     "Verifica bytes/hash/JSONL y ejecuta el extractor propio.",
-    "Detecta resourceId, sourceId y textos reutilizados entre variantes; bloquea todos los slots afectados.",
+    "Detecta documentId repetidos entre slots, además de resourceId/sourceId/textos reutilizados; bloquea todos los slots afectados.",
     "El informe no contiene texto; la revisión firmada se realiza después con ingest:own-data.",
     "Códigos: 0 preflight sin bloqueos de integridad, 2 bloqueado, 3 vacío, 4 parcial."
   ].join("\n");
@@ -543,6 +563,8 @@ export async function main(argv=process.argv.slice(2)){
       crossVariantDuplicateTextGroupCount:report.crossVariantDuplicateTextGroupCount,
       crossVariantDuplicateResourceGroupCount:report.crossVariantDuplicateResourceGroupCount,
       duplicateResourceIdGroupCount:report.duplicateResourceIdGroupCount,
+      crossSlotDuplicateDocumentIdGroupCount:report.crossSlotDuplicateDocumentIdGroupCount,
+      duplicateDocumentIdGroupCount:report.duplicateDocumentIdGroupCount,
       crossVariantConflictSlotCount:report.crossVariantConflictSlotCount,
       pendingHumanReviewSlotCount:report.pendingHumanReviewSlotCount,
       pendingSignatureSlotCount:report.pendingSignatureSlotCount,documentCount:report.documentCount,

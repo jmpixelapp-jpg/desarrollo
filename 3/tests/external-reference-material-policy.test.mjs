@@ -104,7 +104,7 @@ test("the RUNTIME-30 owner grant is scoped to Area 1 and does not authorize Area
   for (const document of [permission, agentRules]) {
     assert.match(document, /OWNER-CC0-PD-TRAINING-2026-12-05/u);
     
-    assert.match(document, /authorized-literature-sources-v1\\.json/u);
+    assert.ok(document.includes("authorized-literature-sources-v1.json"));
     assert.match(document, /Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA/u);
   }
   assert.equal(manifest.policy.externalTextUseAllowed, false);

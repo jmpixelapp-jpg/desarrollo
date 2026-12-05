@@ -414,3 +414,50 @@ test("distant pragmatic cues are ignored when a local evidence window is configu
   assert.equal(result.occurrences[0].decision, "candidate");
   assert.equal(result.occurrences[0].candidates[0].positiveCueHits, 0);
 });
+
+
+test("case-fold-equivalent expressions remain grouped so competing readings stay ambiguous", async () => {
+  const rows = [
+    {
+      schemaVersion: "1.0.0",
+      entryId: "en:open-door:literal-command",
+      variantTag: "en",
+      expression: "Open the door",
+      patternType: "speech-act",
+      interpretation: "direct instruction to open a physical door",
+      register: "neutral",
+      contextCues: ["please", "now"],
+      counterCues: [],
+      minimumEvidenceHits: 1
+    },
+    {
+      schemaVersion: "1.0.0",
+      entryId: "en:open-door:figurative-opportunity",
+      variantTag: "en",
+      expression: "open the door",
+      patternType: "figurative-expression",
+      interpretation: "create an opportunity",
+      literalInterpretation: "cause a physical door to become open",
+      register: "neutral",
+      contextCues: ["please", "now"],
+      counterCues: [],
+      minimumEvidenceHits: 1
+    }
+  ];
+  const { loaded } = await loadEntries(rows);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "Please OPEN THE DOOR now.";
+  const result = analyzeLanguagePragmatics({
+    languageTag: "en", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "partial");
+  assert.equal(result.coverage.occurrenceCount, 1);
+  assert.equal(result.coverage.ambiguousCount, 1);
+  assert.equal(result.occurrences[0].decision, "ambiguous");
+  assert.equal(result.occurrences[0].selectedEntryId, null);
+  assert.deepEqual(
+    result.occurrences[0].candidates.map(candidate => candidate.entryId).sort(),
+    ["en:open-door:figurative-opportunity", "en:open-door:literal-command"]
+  );
+  assert.equal(text.slice(result.occurrences[0].startUtf16, result.occurrences[0].endUtf16), "OPEN THE DOOR");
+});

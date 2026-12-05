@@ -266,8 +266,11 @@ export function synthesizeNarrativeEventInterpretation(input: {
   const allKnowledgeEntries=(input.characterKnowledgeContext?.evolution.tracks??[]).flatMap(track=>track.entries);
   const knowledgeByDocumentRevision=new Map<string,typeof allKnowledgeEntries>();
   const knowledgeByCharacterTimelineDocumentRevision=new Map<string,typeof allKnowledgeEntries>();
+  const knowledgeByCharacterTimelineDocumentRevisionItem=new Map<string,typeof allKnowledgeEntries>();
   const knowledgeContextKey=(documentId:string,revision:number,characterId:string,timelineId:string)=>
     documentId+"\u0000"+revision+"\u0000"+characterId+"\u0000"+timelineId;
+  const knowledgeItemContextKey=(documentId:string,revision:number,characterId:string,timelineId:string,domain:string,itemId:string)=>
+    knowledgeContextKey(documentId,revision,characterId,timelineId)+"\u0000"+domain+"\u0000"+itemId;
   for(const entry of allKnowledgeEntries){
     const documentKey=entry.documentId+"\u0000"+entry.revision;
     const documentBucket=knowledgeByDocumentRevision.get(documentKey);
@@ -275,6 +278,9 @@ export function synthesizeNarrativeEventInterpretation(input: {
     const contextKey=knowledgeContextKey(entry.documentId,entry.revision,entry.scopedCharacterId,entry.timelineId);
     const contextBucket=knowledgeByCharacterTimelineDocumentRevision.get(contextKey);
     if(contextBucket)contextBucket.push(entry);else knowledgeByCharacterTimelineDocumentRevision.set(contextKey,[entry]);
+    const itemKey=knowledgeItemContextKey(entry.documentId,entry.revision,entry.scopedCharacterId,entry.timelineId,entry.domain,entry.itemId);
+    const itemBucket=knowledgeByCharacterTimelineDocumentRevisionItem.get(itemKey);
+    if(itemBucket)itemBucket.push(entry);else knowledgeByCharacterTimelineDocumentRevisionItem.set(itemKey,[entry]);
   }
   // Explicit transmission provenance index: event + timeline + receiving character.
   const transmissionKnowledgeByEventTimelineRecipient=new Map<string,typeof allKnowledgeEntries>();
@@ -373,10 +379,12 @@ export function synthesizeNarrativeEventInterpretation(input: {
           .filter(observation=>observation.chronologyOrder<entry.chronologyOrder)
           .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId))
           .map(observation=>{
-            const priorSameItem=(knowledgeByCharacterTimelineDocumentRevision.get(
-              knowledgeContextKey(entry.evidence.documentId,entry.evidence.revision,entry.evidence.documentId+"@"+entry.evidence.revision+"::"+characterId,entry.timelineId))??[])
-              .filter(prior=>prior.itemId===observation.itemId&&prior.entryId!==observation.entryId&&
-                prior.chronologyOrder<observation.chronologyOrder&&prior.chronologyOrder<entry.chronologyOrder);
+            const priorSameItem=observation.sourceRelation==="contradicted"?
+              (knowledgeByCharacterTimelineDocumentRevisionItem.get(knowledgeItemContextKey(
+                entry.evidence.documentId,entry.evidence.revision,observation.scopedCharacterId,
+                entry.timelineId,observation.domain,observation.itemId))??[])
+                .filter(prior=>prior.entryId!==observation.entryId&&
+                  prior.chronologyOrder<observation.chronologyOrder&&prior.chronologyOrder<entry.chronologyOrder):[];
             const orderedPrior=priorSameItem.filter(prior=>prior.sourceStatus==="supported"&&prior.sequenceStatus==="ordered");
             const relatedPriorEntryIds=Object.freeze(orderedPrior.map(prior=>prior.entryId).sort());
             const declaredContradictionStatus=observation.sourceRelation==="contradicted"?

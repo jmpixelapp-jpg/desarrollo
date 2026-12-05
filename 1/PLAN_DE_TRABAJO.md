@@ -1774,3 +1774,17 @@ No se ejecutaron typecheck/build/CI: esta entrega añade datos y documentación,
 - **Pruebas:** validación estructural de datos, cobertura, unicidad, offsets, procedencia y SHA-256 ejecutada sobre el archivo publicado. No se ejecutaron typecheck/build/CI porque no se modificó código de runtime.
 
 **Continuidad prioritaria:** producir el siguiente lote de 60 registros: aspecto verbal y referencia temporal, con un ejemplo de cada clase por idioma base.
+
+
+## Datos externos licenciados — ejecución paralela (2026-12-05)
+
+- [x] Actualizar autorización del propietario a uso externo lícito para entrenamiento y evaluación condicionados por licencia.
+- [x] Activar Tatoeba solo para texto CC0 1.0 y CC BY 2.0 FR con validación por sentencia, atribución y trazabilidad.
+- [x] Mantener audio excluido y staging privado; publicar solo resultados agregados.
+- [x] Exponer comandos de adquisición, auditoría, preparación y entrenamiento n-grama con guardia por allowlist.
+- [x] Activar workflow de entrenamiento RUNTIME-30, limitado a 1.000 registros por idioma por defecto.
+- [ ] Verificar CI de Área 1 y ejecución del workflow; corregir cualquier bloqueo antes de declarar entrenamiento completado.
+- [ ] Medir cobertura y calidad real por idioma; separar perfiles estadísticos de comprensión semántica/narrativa.
+- [ ] Adaptar por separado Common Voice, CLDR, UD y otros recursos solo después de auditar sus licencias/condiciones y añadir manifiestos específicos.
+
+**Límite de uso:** Tatoeba contiene oraciones y traducciones, no un corpus narrativo completo; no usar sus conteos como validación de personajes, acontecimientos, causalidad ni comprensión contextual.

@@ -3889,3 +3889,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - El PDF no fue descargado ni ingresado. El texto de metadatos/portada fue accesible en el navegador, pero las capturas de página devolvieron error; la inspección visual local sigue pendiente.
 - Se añadió un octavo test DATA-192 para verificar los cuatro relatos, derechos, página bibliográfica y no-admisión. Todos los candidatos permanecen no aprobados; cobertura sin cambios.
 
+- Descarga práctica de `Stille Eksistenser`: se intentó el PDF por el descargador y por HTTP desde el contenedor; ambos intentos fallaron porque el runner no pudo resolver `www.kb.dk` (DNS). No se recibió ningún byte ni se guardó un archivo. El ledger y las pruebas registran explícitamente el fallo; no se declara adquisición.
+

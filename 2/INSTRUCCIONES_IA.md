@@ -6,7 +6,7 @@
 - Mantener compatibilidad con workspaces antiguos sin `sourceFitLineCandidates`.
 - Las advertencias de escritura requieren cotejo con facsímil/página/folio; no eliminar ni transliterar automáticamente caracteres.
 - Ficha: [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md); implementación en `findUnexpectedScriptLineCandidates()`.
-- CI DATA-189 está pendiente; no declarar el diagnóstico en producción antes de su aprobación.
+- CI DATA-189: DATA-185 #47478866184 y Área 2→3 #47478866149 terminaron success; la transversal #47478866206 falló solo en una prueba independiente de Área 1 (`language-morphology.test.mjs:413`, `lemma` indefinido). Builds de las tres áreas y suites de Áreas 2/3 pasaron. La adquisición real se omitió en evento PR; ejecutar en un entorno privado antes de usar nuevas líneas para revisión facsimilar.
 
 ## DATA-186 — tratamiento de escrituras inesperadas en fuentes (5 de diciembre de 2026)
 

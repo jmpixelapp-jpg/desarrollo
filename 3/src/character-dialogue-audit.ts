@@ -135,6 +135,9 @@ export function auditCharacterDialogue(
     }
     if (event.informationId !== undefined) requireIdentifier(event.informationId, "informationId");
     if (event.linkedQuestionId !== undefined) requireIdentifier(event.linkedQuestionId, "linkedQuestionId");
+    if (event.linkedQuestionId !== undefined && event.eventKind !== "answer") {
+      throw new TypeError("linkedQuestionId solo se admite en una respuesta.");
+    }
     if (event.eventKind === "answer" && !event.linkedQuestionId) {
       throw new TypeError("Una respuesta requiere linkedQuestionId explícito.");
     }

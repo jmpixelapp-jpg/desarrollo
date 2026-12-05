@@ -294,3 +294,10 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 
 - Los claims de cadenas de referencia se indexan una vez por documento/revisión a partir del extremo coincidente. Cada dossier evita recorrer claims de otros documentos y mantiene validación exacta de evidencia.
 - Regresión sintética: 300 acontecimientos/300 claims, una asignación local por dossier, sin promoción de `not-confirmed`. Commits `bdfd079310c89b3d4d81c975e95144abb38e19bd` y `fe9c000f993eabb05e6a56a6d4796ad46202137b`. CI pendiente.
+
+
+### COMPRENSIÓN-30 — indexación de conocimiento previo por personaje/línea temporal
+
+- Nuevo índice compuesto documento+revisión+personaje+línea temporal para recuperar conocimiento/memoria anterior a decisiones sin filtrar todas las observaciones del documento.
+- El límite temporal estricto se mantiene y los estados ambiguos/empates siguen marcados para revisión.
+- Regresión sintética: 1.200 observaciones; una decisión recibe solo sus 50 observaciones anteriores correspondientes. Commits `4c6f44f92385e5b6f76fe1cbf6c847208ef270e0` y `4a79cad5374894eb2301e1db3df678bd40e6c1ed`. CI pendiente.

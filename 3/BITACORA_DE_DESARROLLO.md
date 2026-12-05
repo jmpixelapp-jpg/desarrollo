@@ -1,3 +1,10 @@
+## 2026-12-05 — COMPRENSIÓN-30: conservar ambigüedad y aislar participante en diálogo previo
+
+- Ampliación de la regresión de diálogo entre acontecimientos: verifica turno previo apoyado, turno previo ambiguo (permanece `review-required` y se contabiliza aparte), exclusión de otro timeline y exclusión de participantes ajenos.
+- Se mantiene el límite conservador: el diálogo solo se recupera dentro del mismo documento y revisión; no se convierte una coincidencia ambigua en hecho ni se infiere identidad entre documentos.
+- Commit de regresión ampliada: `c98105e` y `590385f`.
+- Validación CI aún pendiente; no se afirma ejecución local ni aprobación de workflow.
+
 ## 2026-12-05 — COMPRENSIÓN-30: recuperar diálogo previo entre acontecimientos
 
 - Corrección funcional en `src/narrative-event-interpretation-synthesis.ts`: el contexto de diálogo previo de una decisión consultaba únicamente turnos indexados en el mismo `eventId`, por lo que omitía advertencias, explicaciones o intercambios anotados en acontecimientos anteriores del mismo documento.

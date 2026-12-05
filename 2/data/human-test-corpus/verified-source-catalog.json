@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "catalogId": "AREA2-DATA163-VERIFIED-PD-CC0-HUMAN-TEST-SOURCES",
+  "catalogId": "AREA2-DATA163-VERIFIED-HUMAN-LICENSED-TEST-SOURCES",
   "purpose": "private-technical-tests-only",
   "authorizationDocument": "docs/DATA_163_OWNER_AUTHORIZED_PD_CC0_HUMAN_TEST_CORPUS.md",
   "sources": [

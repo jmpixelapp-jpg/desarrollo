@@ -17,7 +17,7 @@ import type { LanguageMorphologyParadigmRule } from "./language-morphology-parad
 import { isVerifiedLanguageMorphologyParadigmRuleCollection } from "./language-morphology-paradigms.js";
 
 export const LANGUAGE_MORPHOLOGY_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.7.0" as const;
+export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.8.0" as const;
 export const MAX_LANGUAGE_MORPHOLOGY_ENTRIES = 250_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TOKENS = 100_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS = 1_048_576;
@@ -133,7 +133,11 @@ export interface LanguageMorphologySuccess {
     readonly endUtf16: number;
     readonly textLengthUtf16: number;
   };
-  readonly method: "reviewed-exact-form-lookup-with-unicode-full-case-fold" | "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-approved-paradigm-rules";
+  readonly method:
+    | "reviewed-exact-form-lookup-with-unicode-full-case-fold"
+    | "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-approved-paradigm-rules"
+    | "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-automatic-tokenization"
+    | "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-approved-paradigm-rules-and-automatic-tokenization";
   readonly coverage: {
     readonly lexicalUnitCount: number;
     readonly analyzedTokenCount: number;
@@ -562,6 +566,56 @@ function isLetterOrMark(value: string): boolean {
   return /[\p{Letter}\p{Mark}]/u.test(value);
 }
 
+function isMorphologyWordCluster(value: string): boolean {
+  return /[\p{Letter}\p{Mark}\p{Number}]/u.test(value);
+}
+
+const MORPHOLOGY_INTERNAL_JOINERS = new Set(["'", "’", "ʼ", "-", "‐", "‑"]);
+
+function tokenizeMorphologyText(
+  text: string,
+  blockStartUtf16: number
+): readonly RawToken[] | null {
+  const segmented = segmentExtendedGraphemes(text, MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS);
+  if (segmented === null) return null;
+  const boundaries = segmented.boundariesUtf16;
+  const clusters = boundaries.slice(0, -1).map((start, index) =>
+    text.slice(start, boundaries[index + 1]!)
+  );
+  const tokens: RawToken[] = [];
+  let cursor = 0;
+  while (cursor < clusters.length) {
+    if (!isMorphologyWordCluster(clusters[cursor]!)) {
+      cursor++;
+      continue;
+    }
+    const tokenStart = cursor;
+    cursor++;
+    while (cursor < clusters.length) {
+      if (isMorphologyWordCluster(clusters[cursor]!)) {
+        cursor++;
+        continue;
+      }
+      const next = clusters[cursor + 1];
+      if (MORPHOLOGY_INTERNAL_JOINERS.has(clusters[cursor]!) &&
+          next !== undefined && isMorphologyWordCluster(next)) {
+        cursor += 2;
+        continue;
+      }
+      break;
+    }
+    const localStart = boundaries[tokenStart]!;
+    const localEnd = boundaries[cursor]!;
+    tokens.push(Object.freeze({
+      startUtf16: blockStartUtf16 + localStart,
+      endUtf16: blockStartUtf16 + localEnd,
+      text: text.slice(localStart, localEnd)
+    }));
+    if (tokens.length > MAX_LANGUAGE_MORPHOLOGY_TOKENS) return null;
+  }
+  return Object.freeze(tokens);
+}
+
 function isSeparator(value: string): boolean {
   return /^[\p{White_Space}\p{Punctuation}\p{Symbol}]+$/u.test(value);
 }
@@ -974,7 +1028,13 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
     if (scanned === null) return reject("morphology-grapheme-budget-exceeded", "El bloque excede el presupuesto de grafemas morfológicos.");
     output = scanned;
   } else {
-    const rawTokens = (input.tokens ?? []) as unknown[];
+    const automaticTokenization = input.tokens === undefined;
+    const automaticTokens = automaticTokenization ? tokenizeMorphologyText(text, startUtf16) : null;
+    if (automaticTokenization && automaticTokens === null) {
+      return reject("morphology-tokenization-budget-exceeded",
+        "El bloque excede el presupuesto de segmentación morfológica automática.");
+    }
+    const rawTokens = (input.tokens ?? automaticTokens ?? []) as unknown[];
     if (rawTokens.length > MAX_LANGUAGE_MORPHOLOGY_TOKENS) {
       return reject("morphology-token-budget-exceeded", "El bloque supera el máximo de tokens morfológicos.");
     }
@@ -1033,9 +1093,13 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
       resolution: "exact-variant"
     }),
     source: Object.freeze({ startUtf16, endUtf16, textLengthUtf16: text.length }),
-    method: paradigmRules === undefined
-      ? "reviewed-exact-form-lookup-with-unicode-full-case-fold"
-      : "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-approved-paradigm-rules",
+    method: automaticTokenization
+      ? paradigmRules === undefined
+        ? "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-automatic-tokenization"
+        : "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-approved-paradigm-rules-and-automatic-tokenization"
+      : paradigmRules === undefined
+        ? "reviewed-exact-form-lookup-with-unicode-full-case-fold"
+        : "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-approved-paradigm-rules",
     coverage: Object.freeze({
       lexicalUnitCount: tokens.length,
       analyzedTokenCount,

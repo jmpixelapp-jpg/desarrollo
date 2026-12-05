@@ -197,17 +197,42 @@ export function synthesizeNarrativeEventInterpretation(input: {
   if(eventIds.size!==work.events.length) throw new RangeError("El contexto de obra contiene eventId duplicados.");
   const externalCausal=input.crossDocumentCausalLinks?.links??[];
   for(const link of externalCausal) if(!eventIds.has(link.causeEventId)||!eventIds.has(link.effectEventId)) throw new RangeError("Un vínculo causal externo apunta a un acontecimiento ausente.");
+  const indexBy=<T,>(items:readonly T[],keyOf:(item:T)=>string):Map<string,T[]>=>{
+    const index=new Map<string,T[]>();
+    for(const item of items){const key=keyOf(item);const bucket=index.get(key);if(bucket)bucket.push(item);else index.set(key,[item]);}
+    return index;
+  };
+  const temporalIncoming=indexBy(work.temporalEdges,edge=>edge.toEventId);
+  const temporalOutgoing=indexBy(work.temporalEdges,edge=>edge.fromEventId);
+  const causalIncoming=indexBy(work.causalEdges,edge=>edge.effectEventId);
+  const causalOutgoing=indexBy(work.causalEdges,edge=>edge.causeEventId);
+  const externalIncoming=indexBy(externalCausal,edge=>edge.effectEventId);
+  const externalOutgoing=indexBy(externalCausal,edge=>edge.causeEventId);
+  const impactsByEvent=indexBy(work.characterImpacts,impact=>impact.eventId);
+  const dialogueByEvent=new Map<string,NonNullable<typeof input.dialogueBridge>["matches"][number][]>();
+  for(const match of input.dialogueBridge?.matches??[]) for(const eventId of new Set(match.eventCandidateIds)){
+    const bucket=dialogueByEvent.get(eventId);if(bucket)bucket.push(match);else dialogueByEvent.set(eventId,[match]);
+  }
+  const claimsByEvent=new Map<string,NonNullable<typeof input.perspectiveClaims>["groups"][number][]>();
+  for(const group of input.perspectiveClaims?.groups??[]) for(const eventId of new Set(group.eventIds)){
+    const bucket=claimsByEvent.get(eventId);if(bucket)bucket.push(group);else claimsByEvent.set(eventId,[group]);
+  }
+  const revisionsByEvent=indexBy(input.retrospectiveReframing?.findings??[],finding=>finding.targetEventId);
+  const externalCausalByEvent=new Map<string,typeof externalCausal[number][]>();
+  for(const edge of externalCausal) for(const eventId of new Set([edge.causeEventId,edge.effectEventId])){
+    const bucket=externalCausalByEvent.get(eventId);if(bucket)bucket.push(edge);else externalCausalByEvent.set(eventId,[edge]);
+  }
   const dossiers: NarrativeEventInterpretationDossier[] = [];
   for(const event of work.events) {
-    const incomingTemporal=work.temporalEdges.filter(edge=>edge.toEventId===event.eventId).map(edge=>edge.relationId);
-    const outgoingTemporal=work.temporalEdges.filter(edge=>edge.fromEventId===event.eventId).map(edge=>edge.relationId);
-    const incomingCausal=[...work.causalEdges.filter(edge=>edge.effectEventId===event.eventId).map(edge=>edge.linkId),
-      ...externalCausal.filter(edge=>edge.effectEventId===event.eventId).map(edge=>edge.linkId)];
-    const outgoingCausal=[...work.causalEdges.filter(edge=>edge.causeEventId===event.eventId).map(edge=>edge.linkId),
-      ...externalCausal.filter(edge=>edge.causeEventId===event.eventId).map(edge=>edge.linkId)];
-    const impacts=work.characterImpacts.filter(impact=>impact.eventId===event.eventId).map(impact=>impact.impactId);
-    const dialogue=(input.dialogueBridge?.matches??[]).filter(match=>match.eventCandidateIds.includes(event.eventId));
-    const claims=(input.perspectiveClaims?.groups??[]).filter(group=>group.eventIds.includes(event.eventId));
+    const incomingTemporal=(temporalIncoming.get(event.eventId)??[]).map(edge=>edge.relationId);
+    const outgoingTemporal=(temporalOutgoing.get(event.eventId)??[]).map(edge=>edge.relationId);
+    const incomingCausal=[...(causalIncoming.get(event.eventId)??[]).map(edge=>edge.linkId),
+      ...(externalIncoming.get(event.eventId)??[]).map(edge=>edge.linkId)];
+    const outgoingCausal=[...(causalOutgoing.get(event.eventId)??[]).map(edge=>edge.linkId),
+      ...(externalOutgoing.get(event.eventId)??[]).map(edge=>edge.linkId)];
+    const impacts=(impactsByEvent.get(event.eventId)??[]).map(impact=>impact.impactId);
+    const dialogue=dialogueByEvent.get(event.eventId)??[];
+    const claims=claimsByEvent.get(event.eventId)??[];
     const exchanges=(input.dialogueExchanges?.findings??[]).flatMap(finding=>{
       const contains=(evidence:{documentId:string;revision:number;start:number;end:number})=>
         evidence.documentId===event.evidence.documentId&&evidence.revision===event.evidence.revision&&
@@ -219,7 +244,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
         ...(matchesQuestion?[{answerUtteranceId:finding.answerUtteranceId,questionUtteranceId:finding.questionUtteranceId,status:finding.status,roleInExchange:"question" as const,relatedDocumentId:finding.answerDocumentId,explanation:finding.explanation}]:[])
       ];
     });
-    const revisions=(input.retrospectiveReframing?.findings??[]).filter(finding=>finding.targetEventId===event.eventId);
+    const revisions=revisionsByEvent.get(event.eventId)??[];
     const allKnowledgeEntries=input.characterKnowledgeContext?.evolution.tracks.flatMap(track=>track.entries)??[];
     const characterArcEntries=(input.characterArcs?.dossiers??[]).flatMap(character=>character.entries
       .filter(entry=>entry.eventId===event.eventId)
@@ -336,7 +361,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
     if(claims.some(group=>["ambiguous-claims","insufficient-context","event-binding-mismatch"].includes(group.status))) signals.push("claim-context-unresolved");
     if(revisions.some(finding=>finding.status!=="linked-revision"&&finding.status!=="contradiction-requires-review")) signals.push("retrospective-revision-unresolved");
     if(revisions.some(finding=>finding.status==="contradiction-requires-review")) signals.push("retrospective-contradiction-review");
-    if(externalCausal.some(edge=>(edge.causeEventId===event.eventId||edge.effectEventId===event.eventId)&&edge.status==="ambiguous")) signals.push("cross-document-causality-ambiguous");
+    if((externalCausalByEvent.get(event.eventId)??[]).some(edge=>edge.status==="ambiguous")) signals.push("cross-document-causality-ambiguous");
     dossiers.push(Object.freeze({
       eventId:event.eventId,documentId:event.evidence.documentId,revision:event.evidence.revision,evidence:event.evidence,
       cooccurringEntityIds:Object.freeze([...event.cooccurringEntityIds].sort()),

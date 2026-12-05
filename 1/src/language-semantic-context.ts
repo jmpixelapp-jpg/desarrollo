@@ -12,6 +12,8 @@ import {
   MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES
 } from "./language-data-package.js";
 import { resolveLanguageTag } from "./language-catalog.js";
+import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
+import { foldUnicodeCase } from "./unicode-case-fold.js";
 
 export const LANGUAGE_SEMANTIC_CONTEXT_SCHEMA_VERSION = "1.0.0" as const;
 export const LANGUAGE_SEMANTIC_CONTEXT_ENGINE_VERSION = "0.1.0" as const;
@@ -231,7 +233,7 @@ function validTimestamp(value: unknown): value is string {
 }
 
 function validPhrase(value: unknown, maximum = 256): value is string {
-  return validLabel(value, maximum) && value.normalize("NFC") === value &&
+  return validLabel(value, maximum) && normalizeUnicodeCanonical(value, "NFC") === value &&
     /[\p{Letter}\p{Number}]/u.test(value);
 }
 
@@ -327,14 +329,17 @@ function validateRow(
 
   const contextCues: string[] = [];
   const counterCues: string[] = [];
+  const caseFoldMode = exactTag.startsWith("tr") ? "turkic" as const : "default" as const;
+  const normalizedSurfaceKey = foldUnicodeCase(raw.surfaceForm, caseFoldMode);
   for (const cue of raw.contextCues) {
-    if (!validPhrase(cue) || cue.toLocaleLowerCase() === raw.surfaceForm.toLocaleLowerCase() ||
-        contextCues.includes(cue)) return null;
+    if (!validPhrase(cue) || foldUnicodeCase(cue, caseFoldMode) === normalizedSurfaceKey ||
+        contextCues.some(existing => foldUnicodeCase(existing, caseFoldMode) === foldUnicodeCase(cue, caseFoldMode))) return null;
     contextCues.push(cue);
   }
   for (const cue of raw.counterCues) {
-    if (!validPhrase(cue) || cue.toLocaleLowerCase() === raw.surfaceForm.toLocaleLowerCase() ||
-        counterCues.includes(cue) || contextCues.includes(cue)) return null;
+    if (!validPhrase(cue) || foldUnicodeCase(cue, caseFoldMode) === normalizedSurfaceKey ||
+        counterCues.some(existing => foldUnicodeCase(existing, caseFoldMode) === foldUnicodeCase(cue, caseFoldMode)) ||
+        contextCues.some(existing => foldUnicodeCase(existing, caseFoldMode) === foldUnicodeCase(cue, caseFoldMode))) return null;
     counterCues.push(cue);
   }
 

@@ -1,4 +1,5 @@
 import type { DocumentSnapshot, EngineLanguage } from "./contracts.js";
+import { resolveMultilingualLocaleContext, type MultilingualLocaleContext } from "./multilingual-locale-context.js";
 import {
   understandMultilingualDocument,
   type MultilingualDocumentUnderstandingReport
@@ -32,6 +33,7 @@ export type CandidatePipelineModuleStatus = "executed" | "skipped-no-source-draf
 
 export interface MultilingualComprehensionCandidatePipelineInput {
   readonly snapshot: DocumentSnapshot;
+  readonly localeTag?: string;
   readonly baseUnderstanding?: MultilingualDocumentUnderstandingReport;
   readonly morphosyntaxDrafts?: readonly unknown[];
   readonly pragmaticFigurativeDrafts?: readonly unknown[];
@@ -47,6 +49,8 @@ export interface MultilingualComprehensionCandidatePipelineReport {
   readonly revision: number;
   readonly language: Language;
   readonly variantTag: string;
+  readonly localeContext: MultilingualLocaleContext;
+  readonly variantSpecificRulesApplied: false;
   readonly productionEligible: false;
   readonly pipelineStatus: "all-candidate-modules-executed" | "partial-candidate-modules-executed";
   readonly semanticResolutionStatus: "candidate-evidence-only-not-confirmed";
@@ -106,6 +110,13 @@ function validateInput(input: MultilingualComprehensionCandidatePipelineInput): 
         "vi","el","he","uk","ro","cs","th","da","no","ta"].includes(snapshot.language)) {
     throw new TypeError("La tubería requiere un snapshot íntegro de uno de los 30 idiomas.");
   }
+  const localeContext = resolveMultilingualLocaleContext({
+    language: snapshot.language,
+    ...(input.localeTag !== undefined ? { localeTag: input.localeTag } : {})
+  });
+  if (input.localeTag !== undefined && localeContext.status !== "valid") {
+    throw new RangeError("localeTag no pertenece al alcance regional auditado para el idioma base.");
+  }
   if (snapshot.text.length > 2_000_000) {
     throw new RangeError("El documento supera el límite de 2.000.000 unidades UTF-16.");
   }
@@ -161,6 +172,10 @@ export function analyzeMultilingualComprehensionCandidates(
   const lexicalRelationDrafts = input.lexicalRelationDrafts ?? [];
 
   const baseUnderstanding = input.baseUnderstanding ?? understandMultilingualDocument(snapshot);
+  const localeContext = resolveMultilingualLocaleContext({
+    language: snapshot.language,
+    ...(input.localeTag !== undefined ? { localeTag: input.localeTag } : {})
+  });
 
   const morphosyntax = morphosyntaxDrafts.length > 0
     ? analyzeMultilingualMorphosyntaxCandidates({ snapshot, drafts: morphosyntaxDrafts })
@@ -208,7 +223,9 @@ export function analyzeMultilingualComprehensionCandidates(
     documentId: snapshot.documentId,
     revision: snapshot.revision,
     language: snapshot.language as Language,
-    variantTag: snapshot.language,
+    variantTag: localeContext.locale?.canonicalTag ?? snapshot.language,
+    localeContext,
+    variantSpecificRulesApplied: false,
     productionEligible: false,
     pipelineStatus: executed === 4
       ? "all-candidate-modules-executed"

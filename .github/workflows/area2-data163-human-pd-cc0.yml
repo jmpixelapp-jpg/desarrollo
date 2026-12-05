@@ -47,6 +47,7 @@ concurrency:
 
 jobs:
   acquire-and-test:
+    if: false # OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03: no external corpus acquisition, storage, inspection, processing or evaluation.
     name: Acquire one CC0 human work privately and test Area 2
     runs-on: ubuntu-latest
     timeout-minutes: 20

@@ -189,13 +189,13 @@ function requiredHash(value: unknown, label: string): string {
 function assertNoDuplicateJsonKeys(line: string, lineNumber: number): void {
   let offset = 0;
   const whitespace = (): void => {
-    while (offset < line.length && /[\\t\\n\\r ]/u.test(line[offset]!)) offset++;
+    while (offset < line.length && /[\t\n\r ]/u.test(line[offset]!)) offset++;
   };
   const stringToken = (): string => {
     const start = offset++;
     while (offset < line.length) {
       const character = line[offset++]!;
-      if (character === "\\\\") {
+      if (character === "\\") {
         offset++;
       } else if (character === '"') {
         return JSON.parse(line.slice(start, offset)) as string;
@@ -241,7 +241,7 @@ function assertNoDuplicateJsonKeys(line: string, lineNumber: number): void {
     if (character === '"') { stringToken(); return; }
     while (offset < line.length) {
       const next = line[offset]!;
-      if (/\\s/u.test(next) || next === "," || next === "]" || next === "}") break;
+      if (/\s/u.test(next) || next === "," || next === "]" || next === "}") break;
       offset++;
     }
   };

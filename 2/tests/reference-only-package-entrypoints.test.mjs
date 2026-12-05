@@ -69,7 +69,7 @@ const guardedDirectScripts = [
 
 test("direct CLI entrypoints for quarantined external corpora stop before reading files or making network requests", () => {
   for (const script of guardedDirectScripts) {
-    const result = spawnSync(process.execPath, [resolve(area2Root, "scripts", script), "--help"], {
+    const result = spawnSync(process.execPath, [resolve(area2Root, "scripts", script)], {
       cwd: area2Root,
       encoding: "utf8",
       timeout: 5_000

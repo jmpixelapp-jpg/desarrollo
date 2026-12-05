@@ -317,3 +317,10 @@ test("rejects source chains on memory-use events",()=>{
   sourceChain:["speaker:bea","document:letter"]
  })]),/formación o corrección/u);
 });
+
+test("rejects snapshots beyond the text processing safety limit",()=>{
+ const oversized={...snapshot,text:"x".repeat(2_000_001)};
+ assert.throws(()=>auditCharacterMemoryContinuity({
+  requestId:"text-limit",snapshot:oversized,events:[]
+ }),/límite de 2.000.000 unidades UTF-16/u);
+});

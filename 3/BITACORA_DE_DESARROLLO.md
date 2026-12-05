@@ -2311,3 +2311,8 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Causa: dos fixtures legacy no respetaban la distancia UTF-16 real (uno declaraba distancia 0 entre «Marta» y «Yo»); el caso «pronombre fuera de la cita» usaba un span superpuesto con el antecedente; y el test trataba incorrectamente unresolved + cero candidatos como entrada inválida.
 - Correcciones de fixtures: `b7ded365a1891d0c215d08cacca851f02bf7d3e3` y `986ce1fc98de221361dba8ea3e34dc1258717cf8`. Ahora el caso externo al diálogo usa una aparición posterior del pronombre con distancia exacta; unresolved sin candidatos se conserva como válido y no atribuido; fixture de proyecto calcula distancia real.
 - Nueva CI Área 3 #47458839475 y Área 2→3 #47458845124 / transversal #47458845101: pendientes al registrar esta entrada. No declarar aprobado hasta ver resultados.
+### Hallazgo adicional — referencias pronominales unresolved no deben cruzarse (2026-12-05)
+
+- En la segunda CI se detectó un comportamiento funcional adicional: el comparador generaba una coincidencia con el hablante aunque la referencia estuviera marcada unresolved y no tuviera ningún antecedente candidato. Eso podía convertir la mera presencia de una cita en una falsa concordancia de antecedente.
+- Corrección: las referencias con candidateStatus unresolved ya no participan en el cruce con hablantes; permanecen unmatched y sin atribución. Se corrigió además el fixture del pronombre fuera de cita para que el span incluya exactamente el token, sin puntuación.
+- Commits: código 4504c6af2790ff76bac784e063106a366e4eac00; prueba 03b43ea8cf74bb4aeb3c8640970db96b80e0597c. CI #47458977496 pendiente.

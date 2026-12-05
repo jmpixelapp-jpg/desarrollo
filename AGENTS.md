@@ -1,3 +1,7 @@
+> Política operativa central: [DESARROLLO_PARALELO_3_AREAS.md](DESARROLLO_PARALELO_3_AREAS.md). Las áreas 1, 2 y 3 trabajan simultáneamente; los gates ordenan aceptación e integración, nunca el inicio del desarrollo independiente.
+
+---
+
 # Instrucción obligatoria del propietario — datos externos licenciados y desarrollo paralelo
 
 **Política vigente:** `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`  

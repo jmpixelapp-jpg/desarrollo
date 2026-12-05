@@ -88,7 +88,7 @@ function findContainingUtterances(
   return out;
 }
 
-function splitsSurrogatePair(text: string, offset: number): boolean {\n  if (offset <= 0 || offset >= text.length) return false;\n  const before = text.charCodeAt(offset - 1);\n  const after = text.charCodeAt(offset);\n  return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff;\n}\n\nfunction validEvidence(e: unknown, snapshot: DocumentSnapshot): e is {
+function validEvidence(e: unknown, snapshot: DocumentSnapshot): e is {
   projectId: string; documentId: string; revision: number; start: number; end: number; excerpt: string
 } {
   if (!e || typeof e !== "object") return false;
@@ -98,7 +98,7 @@ function splitsSurrogatePair(text: string, offset: number): boolean {\n  if (off
       value.revision !== snapshot.revision ||
       !Number.isSafeInteger(value.start) || !Number.isSafeInteger(value.end) ||
       (value.start as number) < 0 || (value.end as number) <= (value.start as number) ||
-      (value.end as number) > snapshot.text.length ||\n      splitsSurrogatePair(snapshot.text, value.start as number) ||\n      splitsSurrogatePair(snapshot.text, value.end as number) || typeof value.excerpt !== "string") return false;
+      (value.end as number) > snapshot.text.length || typeof value.excerpt !== "string") return false;
   const start = value.start as number, end = value.end as number;
   const splitsPair = (offset: number) => offset > 0 && offset < snapshot.text.length &&
     snapshot.text.charCodeAt(offset - 1) >= 0xd800 &&

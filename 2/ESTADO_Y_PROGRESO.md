@@ -2310,3 +2310,10 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Auditor `2/scripts/audit-storysparkqa-sample.mjs` verifica licencia, aviso MIT, procedencia, revisión de derechos, CSV, conteos y Git blob SHA; workflow Área 2 #47454435655 SUCCESS.
 - Área 3 ya consume los 19 casos como contexto de historia completa y dispone de scorer EM/token-F1/evidencia/triple. No hay predicciones del motor todavía; no se declara precisión ni gold interno adjudicado.
 - El README del repositorio fuente declara 5.868 pares QA y 278 cuentos, pero solo se incorporó esta obra. No importar otros cuentos sin revisión de derechos por obra/edición y jurisdicción.
+
+
+## Validación posterior a límites Unicode y diagnósticos narrativos — 2026-12-05
+
+- La suite DATA-30 terminó en `success`; también terminaron en `success` la suite COMPRENSIÓN-30 y la integración real Área 2 → Área 3: [run 47476702538](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476702538).
+- Build/typecheck independientes de carpetas 2 y 3, auditoría del QA original y revisión de corpus propio: `success`.
+- Próximos pasos: ampliar pruebas de espacios Unicode y de líneas alternativas; integrar los diagnósticos de alineación sin convertir discrepancias de fuente/cronología en ambigüedad semántica; comprobar el contrato transversal en [run 47476781145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47476781145).

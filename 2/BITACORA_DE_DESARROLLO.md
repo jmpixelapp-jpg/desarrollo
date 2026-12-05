@@ -18,17 +18,6 @@
 - Workflow transversal [#47467362564](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47467362564) falló antes de compilar Área 2 por errores TypeScript en `1/src/language-document-runtime.ts` y `1/src/language-semantic-relations.ts`; fallo ajeno a DATA-30.
 - PR #350 continúa abierta, sin fusionar y pendiente de los checks transversales. Ficha técnica: `docs/DATA_185_COVERAGE_REPORT_DEFAULT_WORKSPACE_V2.md`.
 
-## 2026-12-04 — DATA-185: validación Área 2→3 aprobada
-
-- Workflow [#47467362562](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47467362562), HEAD `1e3ffb9ce71bb8630678debde59d3a08c91e4378`: **SUCCESS**.
-- Build de Área 2 y Área 3 aprobados; preparación del intake 30 idiomas/97 tags/194 slots y auditoría de integridad aprobadas.
-- Auditoría de calidad de escritos asistidos por IA aprobada.
-- Suite completa de Área 2 aprobada, incluida la nueva prueba DATA-185 que verifica que el reporte comparte exactamente el workspace v2 del auditor.
-- Suite completa de Área 3 e integración real 2→3 aprobadas.
-- Los pasos de adquisición externa y cola de exportación permanecieron skipped por política; no se adquirió material externo en este workflow.
-- Workflow transversal [#47467362564](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47467362564) falló antes de compilar Área 2 por errores TypeScript en `1/src/language-document-runtime.ts` y `1/src/language-semantic-relations.ts`; fallo ajeno a DATA-30.
-- PR #350 continúa abierta, sin fusionar y pendiente de los checks transversales. Ficha técnica: `docs/DATA_185_COVERAGE_REPORT_DEFAULT_WORKSPACE_V2.md`.
-
 ## 2026-12-04 — DATA-185: corregir workspace predeterminado del informe de cobertura
 
 - Se detectó una deriva real entre `report-original-source-coverage.mjs` (workspace heredado v1) y el auditor/preparador/cola actuales (workspace v2).

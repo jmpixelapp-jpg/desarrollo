@@ -66,3 +66,11 @@ Todo texto anterior que ordene esperar a que otra fase termine, prohíba iniciar
 El trabajo paralelo no modifica ni relaja `PROJECT_PERMISSIONS.md`, `AGENTS.md`, licencias, privacidad, procedencia, atribución, cuarentena, protección del manuscrito ni revisión humana. La autorización para trabajar en paralelo no habilita fuentes no autorizadas ni convierte datos sintéticos en corpus humano.
 
 **Regla final:** las tres carpetas avanzan juntas. Se coordinan para integrarse, no se turnan para tener permiso de trabajar.
+
+
+## 5. Objetivo funcional compartido: COMPRENSIÓN-30
+
+El resultado de producto que coordina las tres áreas está definido en [3/OBJETIVO_FUNCIONAL_COMPRENSION_30.md](3/OBJETIVO_FUNCIONAL_COMPRENSION_30.md). Área 3 debe desarrollar y demostrar: (1) evolución de personajes; (2) quién conoce cada información, cuándo y por qué vía; (3) referencias y diálogos directos e indirectos; (4) acontecimientos y cronologías; (5) causalidad, contradicciones y consecuencias; (6) interpretación coherente de obras completas y capítulos; (7) validación independiente por los 30 idiomas y 97 variantes objetivo.
+
+La distribución de responsabilidad es obligatoria: Área 1 preserva texto, estructura, capítulos, escenas, offsets y metadatos; Área 2 produce evidencia/candidatos narrativos trazables (identidades, participantes, acciones, eventos, relaciones y tiempo); Área 3 integra y razona longitudinalmente sobre esa evidencia. Las tres desarrollan en paralelo. Ningún área puede declarar que la comprensión integral está conseguida por el mero hecho de que su propia capa compile o pase tests.
+

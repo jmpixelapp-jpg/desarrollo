@@ -3286,3 +3286,13 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [ ] Mapear anotaciones LitBank a contratos internos y medir precision/recall/F1 por tarea; separar gold externo de datos sintéticos y humanos propios.
 - [ ] Ampliar evaluación a otros idiomas con fuentes que permitan expresamente almacenamiento y entrenamiento/evaluación.
 - [ ] Ejecutar y registrar el comando `npm run eval:litbank` en CI del HEAD final después de completar los cambios de política.
+
+
+## Interpretación de decisiones con contexto epistemológico — 2026-12-05
+
+- [x] Añadir observaciones previas de conocimiento/memoria a decisiones cuando coinciden personaje, timeline, documento y revisión y son cronológicamente anteriores.
+- [x] Preservar estados ambiguos y empates con señal de revisión, sin inferir causalidad o motivación.
+- [x] Añadir métricas y pruebas positivas/negativas; CI #47452298438, 2.699/2.699 PASS.
+- [ ] Definir un orden global de documentos/capítulos explícito antes de proyectar contexto entre capítulos.
+- [ ] Mapear etiquetas LitBank a contratos internos y medir precisión/recobrado/F1 en entidades, eventos, correferencia y atribución de diálogo.
+- [ ] Ampliar muestras narrativas anotadas a otros idiomas usando datos externos licenciados o anotaciones humanas consentidas.

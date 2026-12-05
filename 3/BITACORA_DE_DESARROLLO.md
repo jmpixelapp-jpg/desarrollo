@@ -2649,3 +2649,12 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Se añadió regresión con 400 pares independientes para verificar que no se mezclen destinatarios ni identificadores de información.
 - Complejidad esperada del recorrido de indexación y consulta: O(K + D + coincidencias), en lugar de O(K × D), donde K son eventos de conocimiento y D intervenciones elegibles.
 - Pruebas originales sintéticas; CI pendiente.
+
+
+## 2026-12-05 — determinismo de memoria narrativa
+
+- El módulo de auditoría de memoria aún usaba `localeCompare` en el orden de secuencias y la cola de revisión.
+- Se reemplazó por comparación ordinal explícita, evitando resultados distintos por locale/entorno.
+- Prueba sintética comprueba el orden de revisión con IDs Unicode.
+- Se conserva la semántica de eventos empatados, formación, olvido, corrección y disputa; no se resolvieron automáticamente los casos ambiguos.
+- No se usaron corpus externos como datos de entrenamiento o prueba.

@@ -3882,3 +3882,10 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadieron pruebas estáticas del ledger para licencias/estado, conflictos, trazabilidad, ausencia de texto y no promoción de cobertura. Ninguna de las cuatro pistas está aprobada o adquirida.
 - Estado permanece 5/30 idiomas base, 5/97 tags. Próximos pasos individualizados en la ficha DATA-192.
 
+### DATA-192 — candidato danés individual mejorado
+
+- Se incorporó la pista de la edición original `Stille Eksistenser : fire Livsbilleder` (Kjøbenhavn, Andr. Schous Forlag, 1886), facsímil de la Biblioteca Real de Dinamarca: 403 páginas, cuatro relatos; incluye `Ved Vejen`. El registro institucional del propio PDF declara el material libre de derechos, incluso para uso comercial, con atribución. Herman Bang (1857–1912).
+- La ficha bibliográfica asigna `Ved Vejen` a las páginas [167]–403 en la edición de 1886. Se conserva como dato bibliográfico, no como verificación visual.
+- El PDF no fue descargado ni ingresado. El texto de metadatos/portada fue accesible en el navegador, pero las capturas de página devolvieron error; la inspección visual local sigue pendiente.
+- Se añadió un octavo test DATA-192 para verificar los cuatro relatos, derechos, página bibliográfica y no-admisión. Todos los candidatos permanecen no aprobados; cobertura sin cambios.
+

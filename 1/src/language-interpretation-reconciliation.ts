@@ -14,7 +14,7 @@ import type { LanguageSemanticRelationsResult } from "./language-semantic-relati
 import type { LanguagePragmaticsResult } from "./language-pragmatics.js";
 
 export const LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION = "0.1.0" as const;
+export const LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION = "0.2.0" as const;
 
 type DimensionStatus = "complete" | "partial" | "unavailable";
 type SourceRange = {
@@ -766,7 +766,8 @@ export function reconcileLanguageInterpretationEvidence(
             semanticRoleConflictCount += 1;
             pushFinding(findings, "semantic-role-conflict", "semantic-roles", "conflict",
               relation.argument.startUtf16, relation.argument.endUtf16);
-          } else if (effectiveStatus === "morphology-ambiguous") {
+          } else if (effectiveStatus === "morphology-ambiguous" ||
+                     effectiveStatus === "mapping-ambiguous") {
             semanticRoleAmbiguousCount += 1;
             pushFinding(findings, "semantic-role-ambiguous", "semantic-roles", "warning",
               relation.argument.startUtf16, relation.argument.endUtf16);

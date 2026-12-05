@@ -755,7 +755,7 @@ function dictionaryScan(
     }
     const end = nextBoundary[cursor]!;
     const matchedEntries = selectedEntries[cursor];
-    if (matchedEntries !== null) {
+    if (matchedEntries !== null && matchedEntries !== undefined) {
       const startUtf16 = boundaries[cursor]!;
       const endUtf16 = boundaries[end]!;
       output.push(makeTokenResult(
@@ -772,7 +772,7 @@ function dictionaryScan(
     const unmatchedStart = cursor;
     cursor = end;
     while (cursor < clusterCount && isLetterOrMark(sourceClusters[cursor]!) &&
-        selectedEntries[cursor] === null) {
+        selectedEntries[cursor] == null) {
       cursor = nextBoundary[cursor]!;
     }
     const startUtf16 = boundaries[unmatchedStart]!;

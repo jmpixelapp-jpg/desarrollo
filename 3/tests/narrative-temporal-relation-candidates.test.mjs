@@ -800,3 +800,17 @@ test("handles very large sentence collections without argument-spread overflow",
  assert.equal(result.relations.length,0);
  assert.equal(result.unresolvedCueCount,0);
 });
+
+test("recognizes explicit flashback and retrospective cues without treating them as causal links", () => {
+ const cases=[
+  ["Mara opened the door. In a flashback, she left years earlier.","en"],
+  ["Mara abrió la puerta. En un flashback, ella se había marchado años antes.","es"]
+ ];
+ for(const [text,language] of cases){
+  const result=identifyNarrativeTemporalRelationCandidates(analyze(text,language));
+  assert.equal(result.relations.length,1,language);
+  assert.equal(result.relations[0].relation,"before",language);
+  assert.equal(result.relations[0].status,"candidate",language);
+  assert.equal("causalRelation" in result.relations[0],false);
+ }
+});

@@ -71,12 +71,12 @@ function makeManifest(family, resourceId, rows, baseLanguage = "en") {
 
 test("processLanguageDocument joins verified morphology and syntax into grammatical relations", async () => {
   const morphologyRows = [
-    { schemaVersion: "1.0.0", entryId: "en:a:det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
-    { schemaVersion: "1.0.0", entryId: "en:lamp:noun", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "NOUN", featureBundle: "Number=Sing" },
-    { schemaVersion: "1.0.0", entryId: "en:shines:verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin" }
+    { schemaVersion: "1.1.0", entryId: "en:a:det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
+    { schemaVersion: "1.1.0", entryId: "en:lamp:noun", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "NOUN", featureBundle: "Number=Sing" },
+    { schemaVersion: "1.1.0", entryId: "en:shines:verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin" }
   ];
   const syntaxRows = [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "en:basic-clause:a-lamp-shines",
     variantTag: "en",
     sentence: SENTENCE,
@@ -132,7 +132,7 @@ test("processLanguageDocument joins verified morphology and syntax into grammati
 
 async function loadRuntimeEntries(morphologyRows) {
   const syntaxRows = [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "en:basic-clause:a-lamp-shines",
     variantTag: "en",
     sentence: SENTENCE,
@@ -173,9 +173,9 @@ function runWithEntries(entries) {
 
 test("public runtime reports an UPOS mismatch as a conflict without rewriting syntax", async () => {
   const entries = await loadRuntimeEntries([
-    { schemaVersion: "1.0.0", entryId: "a-det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
-    { schemaVersion: "1.0.0", entryId: "lamp-verb", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "VERB", featureBundle: "Number=Sing" },
-    { schemaVersion: "1.0.0", entryId: "shines-verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin" }
+    { schemaVersion: "1.1.0", entryId: "a-det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
+    { schemaVersion: "1.1.0", entryId: "lamp-verb", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "VERB", featureBundle: "Number=Sing" },
+    { schemaVersion: "1.1.0", entryId: "shines-verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin" }
   ]);
   const result = runWithEntries(entries);
   assert.notEqual(result.status, "rejected", result.error?.message);
@@ -190,10 +190,10 @@ test("public runtime reports an UPOS mismatch as a conflict without rewriting sy
 
 test("public runtime preserves UPOS homography as ambiguous evidence", async () => {
   const entries = await loadRuntimeEntries([
-    { schemaVersion: "1.0.0", entryId: "a-det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
-    { schemaVersion: "1.0.0", entryId: "lamp-noun", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "NOUN", featureBundle: "Number=Sing" },
-    { schemaVersion: "1.0.0", entryId: "lamp-verb", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "VERB", featureBundle: "VerbForm=Fin" },
-    { schemaVersion: "1.0.0", entryId: "shines-verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin" }
+    { schemaVersion: "1.1.0", entryId: "a-det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
+    { schemaVersion: "1.1.0", entryId: "lamp-noun", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "NOUN", featureBundle: "Number=Sing" },
+    { schemaVersion: "1.1.0", entryId: "lamp-verb", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "VERB", featureBundle: "VerbForm=Fin" },
+    { schemaVersion: "1.1.0", entryId: "shines-verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin" }
   ]);
   const result = runWithEntries(entries);
   assert.notEqual(result.status, "rejected", result.error?.message);
@@ -207,8 +207,8 @@ test("public runtime preserves UPOS homography as ambiguous evidence", async () 
 
 test("public runtime reports unverified edges when exact morphology evidence is missing", async () => {
   const entries = await loadRuntimeEntries([
-    { schemaVersion: "1.0.0", entryId: "a-det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
-    { schemaVersion: "1.0.0", entryId: "shines-verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin" }
+    { schemaVersion: "1.1.0", entryId: "a-det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
+    { schemaVersion: "1.1.0", entryId: "shines-verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin" }
   ]);
   const result = runWithEntries(entries);
   assert.notEqual(result.status, "rejected", result.error?.message);
@@ -224,7 +224,7 @@ test("public runtime reports unverified edges when exact morphology evidence is 
 async function runWithMorphologyRows(rows) {
   const morphologyPackage = makeManifest("morphology", "runtime-morphology-en", rows);
   const syntaxPackage = makeManifest("syntax", "runtime-syntax-en", [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "en:basic-clause:a-lamp-shines",
     variantTag: "en",
     sentence: SENTENCE,
@@ -258,9 +258,9 @@ async function runWithMorphologyRows(rows) {
 }
 
 const baseMorphologyRows = [
-  { schemaVersion: "1.0.0", entryId: "en:a:det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
-  { schemaVersion: "1.0.0", entryId: "en:lamp:noun", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "NOUN", featureBundle: "Number=Sing" },
-  { schemaVersion: "1.0.0", entryId: "en:shines:verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin" }
+  { schemaVersion: "1.1.0", entryId: "en:a:det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
+  { schemaVersion: "1.1.0", entryId: "en:lamp:noun", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "NOUN", featureBundle: "Number=Sing" },
+  { schemaVersion: "1.1.0", entryId: "en:shines:verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin" }
 ];
 
 test("public runtime exposes a cross-layer UPOS conflict and preserves the original dependency", async () => {
@@ -280,8 +280,8 @@ test("public runtime exposes a cross-layer UPOS conflict and preserves the origi
 test("public runtime preserves homograph UPOS ambiguity across syntax and morphology", async () => {
   const rows = [
     ...baseMorphologyRows.filter(row => row.surfaceForm !== "lamp"),
-    { schemaVersion: "1.0.0", entryId: "en:lamp:noun", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "NOUN", featureBundle: "Number=Sing" },
-    { schemaVersion: "1.0.0", entryId: "en:lamp:verb", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "VERB", featureBundle: "VerbForm=Fin" }
+    { schemaVersion: "1.1.0", entryId: "en:lamp:noun", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "NOUN", featureBundle: "Number=Sing" },
+    { schemaVersion: "1.1.0", entryId: "en:lamp:verb", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "VERB", featureBundle: "VerbForm=Fin" }
   ];
   const result = await runWithMorphologyRows(rows);
   assert.notEqual(result.status, "rejected", result.error?.message);
@@ -320,7 +320,7 @@ test("verified morphology-syntax integration traverses all 30 base locales", asy
 
   for (const [tag, surface] of samples) {
     const morphologyRows = [{
-      schemaVersion: "1.0.0",
+      schemaVersion: "1.1.0",
       entryId: tag + ":cross-layer:noun",
       variantTag: tag,
       surfaceForm: surface,
@@ -397,7 +397,7 @@ test("verified morphology-syntax integration traverses all 30 base locales", asy
 test("processLanguageDocument preserves reviewed clause relation and connector evidence", async () => {
   const sentence = "Mara leaves when tides fall";
   const syntaxRows = [{
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: "en:temporal-clause:reviewed",
     variantTag: "en",
     sentence,

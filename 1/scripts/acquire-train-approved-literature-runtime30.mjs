@@ -318,6 +318,36 @@ const RUNTIME30_COMPONENT_PATHS = Object.freeze({
   culturalNotes: chunk => chunk.ambiguityIdiomsPragmaticsCulturalNuance?.culturalNotes?.status
 });
 
+const EXECUTED_RUNTIME_LAYER_STATUSES = new Set(["complete", "partial", "unavailable", "rejected"]);
+
+function summarizeLayerStatuses(rows, statusForChunk) {
+  const observations = rows.flatMap(row => {
+    const chunks = Array.isArray(row.layersByChunk) ? row.layersByChunk : [];
+    return chunks.length > 0 ? chunks.map(statusForChunk) : ["missing-status"];
+  });
+  const statusCounts = Object.create(null);
+  for (const status of observations) statusCounts[status] = (statusCounts[status] ?? 0) + 1;
+  const perLanguage = rows.map(row => {
+    const chunks = Array.isArray(row.layersByChunk) ? row.layersByChunk : [];
+    const statuses = chunks.length > 0 ? chunks.map(statusForChunk) : ["missing-status"];
+    const executed = statuses.some(status => EXECUTED_RUNTIME_LAYER_STATUSES.has(status));
+    const unknown = !executed && statuses.some(status => status !== LAYER_NOT_EXECUTED);
+    return { executed, unknown, notExecuted: !executed && !unknown };
+  });
+  return Object.freeze({
+    chunkObservations: observations.length,
+    executedChunkObservations: observations.filter(status => EXECUTED_RUNTIME_LAYER_STATUSES.has(status)).length,
+    notExecutedChunkObservations: observations.filter(status => status === LAYER_NOT_EXECUTED).length,
+    unknownChunkObservations: observations.filter(status =>
+      !EXECUTED_RUNTIME_LAYER_STATUSES.has(status) && status !== LAYER_NOT_EXECUTED
+    ).length,
+    executedLanguages: perLanguage.filter(item => item.executed).length,
+    notExecutedLanguages: perLanguage.filter(item => item.notExecuted).length,
+    unknownLanguages: perLanguage.filter(item => item.unknown).length,
+    statusCounts: Object.freeze({ ...statusCounts })
+  });
+}
+
 export function summarizeRuntimeLayerCoverage(runtimeRows) {
   const layers = [
     "morphosyntax",
@@ -325,50 +355,25 @@ export function summarizeRuntimeLayerCoverage(runtimeRows) {
     "grammaticalSemanticRelations",
     "ambiguityIdiomsPragmaticsCulturalNuance"
   ];
-  const aggregate = Object.fromEntries(layers.map(layer => {
-    const observations = runtimeRows.flatMap(row =>
-      (row.layersByChunk ?? []).map(chunk => chunk[layer]?.status ?? "missing-status")
-    );
-    const statusCounts = Object.create(null);
-    for (const status of observations) statusCounts[status] = (statusCounts[status] ?? 0) + 1;
-    const executedLanguages = runtimeRows.filter(row =>
-      (row.layersByChunk ?? []).some(chunk => chunk[layer]?.status !== LAYER_NOT_EXECUTED)
-    ).length;
-    return [layer, Object.freeze({
-      chunkObservations: observations.length,
-      executedLanguages,
-      notExecutedLanguages: runtimeRows.length - executedLanguages,
-      statusCounts: Object.freeze({ ...statusCounts })
-    })];
-  }));
-  const componentCoverage = Object.fromEntries(Object.entries(RUNTIME30_COMPONENT_PATHS).map(([name, readStatus]) => {
-    const statusForChunk = chunk => {
-      const value = readStatus(chunk ?? {});
-      return typeof value === "string" ? value : "missing-status";
-    };
-    const observations = runtimeRows.flatMap(row =>
-      (row.layersByChunk ?? []).map(chunk => statusForChunk(chunk))
-    );
-    const statusCounts = Object.create(null);
-    for (const status of observations) statusCounts[status] = (statusCounts[status] ?? 0) + 1;
-    const executedLanguages = runtimeRows.filter(row =>
-      (row.layersByChunk ?? []).some(chunk => statusForChunk(chunk) !== LAYER_NOT_EXECUTED)
-    ).length;
-    return [name, Object.freeze({
-      chunkObservations: observations.length,
-      executedChunkObservations: observations.filter(status => status !== LAYER_NOT_EXECUTED).length,
-      notExecutedChunkObservations: observations.filter(status => status === LAYER_NOT_EXECUTED).length,
-      executedLanguages,
-      notExecutedLanguages: runtimeRows.length - executedLanguages,
-      statusCounts: Object.freeze({ ...statusCounts })
-    })];
-  }));
+  const aggregate = Object.fromEntries(layers.map(layer => [
+    layer,
+    summarizeLayerStatuses(runtimeRows, chunk => {
+      const status = chunk?.[layer]?.status;
+      return typeof status === "string" ? status : "missing-status";
+    })
+  ]));
+  const componentCoverage = Object.fromEntries(Object.entries(RUNTIME30_COMPONENT_PATHS).map(([name, readStatus]) => [
+    name,
+    summarizeLayerStatuses(runtimeRows, chunk => {
+      const status = readStatus(chunk ?? {});
+      return typeof status === "string" ? status : "missing-status";
+    })
+  ]));
   return Object.freeze({
     ...aggregate,
     componentCoverage: Object.freeze(componentCoverage)
   });
 }
-
 export function executeRuntimeOnRealText(languageBase,value,chunkIndex=0){
  const points=Array.from(String(value));
  if(points.length===0||points.length>RUNTIME_CHUNK)fail("Runtime test chunk is outside the permitted size.","RUNTIME_CHUNK_SIZE_INVALID");

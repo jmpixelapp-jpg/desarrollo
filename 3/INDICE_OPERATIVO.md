@@ -424,3 +424,6 @@ COMPRENSIÓN-30 valida unicidad de `characterId` en dossiers y de `annotationId`
 
 
 COMPRENSIÓN-30 verifica que referencias de acontecimientos en turnos de diálogo y grupos de perspectiva pertenezcan al contexto de obra, y rechaza `utteranceId` duplicados antes de construir el índice. Así evita perder contexto o asociar evidencia a eventos inexistentes. Regresiones sintéticas añadidas; commits `00944fd` y `cda0262`; CI pendiente.
+
+
+La síntesis COMPRENSIÓN-30 valida la integridad referencial del grafo de acontecimientos: relaciones temporales, candidatos de referencia temporal, vínculos causales e impactos deben apuntar a eventos existentes. Los IDs de aristas e impactos deben ser únicos. Regresiones sintéticas añadidas; commits `1fa2ec1`, `524656f`; CI pendiente.

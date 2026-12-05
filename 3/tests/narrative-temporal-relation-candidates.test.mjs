@@ -814,3 +814,18 @@ test("recognizes explicit flashback and retrospective cues without treating them
   assert.equal("causalRelation" in result.relations[0],false);
  }
 });
+
+test("recognizes Portuguese retrospective and flashback markers without inferring causality",()=>{
+ const cases=[
+  ["Mara abriu a porta. Em flashback, ela partiu.","before"],
+  ["Mara abriu a porta. Anos antes, ela partiu.","before"],
+  ["Mara abriu a porta. Em retrospecto, ela partiu.","before"]
+ ];
+ for(const [source,expected] of cases){
+  const result=identifyNarrativeTemporalRelationCandidates(analyze(source,"pt"));
+  assert.equal(result.relations.length,1,source);
+  assert.equal(result.relations[0].relation,expected,source);
+  assert.equal(result.relations[0].status,"candidate",source);
+  assert.equal("causalRelation" in result.relations[0],false);
+ }
+});

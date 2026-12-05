@@ -192,6 +192,39 @@ test("case folding cannot match only part of an expanded source grapheme", async
   assert.equal(cueResult.occurrences[0].candidates[0].positiveCueHits, 0);
 });
 
+test("Turkic case folding matches dotted/dotless I and keeps original offsets", async () => {
+  const resource = makePackage("tr", [{
+    schemaVersion: "1.0.0",
+    entryId: "tr:isik:idiom",
+    variantTag: "tr",
+    expression: "ışık",
+    patternType: "figurative-expression",
+    interpretation: "figurative light",
+    literalInterpretation: "light",
+    register: "neutral",
+    contextCues: ["para"],
+    counterCues: [],
+    minimumEvidenceHits: 1
+  }]);
+  const loaded = await loadApprovedLanguagePragmaticsFromPackage({
+    languageTag: "tr",
+    manifest: resource.manifest,
+    assets: [{ resourceId: resource.resourceId, bytes: resource.bytes }]
+  });
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const text = "IŞIK PARA.";
+  const result = analyzeLanguagePragmatics({
+    languageTag: "tr", startUtf16: 0, text, entries: loaded.entries
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.occurrences[0].decision, "recognized");
+  assert.equal(text.slice(result.occurrences[0].startUtf16, result.occurrences[0].endUtf16), "IŞIK");
+  assert.equal(text.slice(
+    result.occurrences[0].candidates[0].positiveEvidence[0].startUtf16,
+    result.occurrences[0].candidates[0].positiveEvidence[0].endUtf16
+  ), "PARA");
+});
+
 test("same expression with equal evidence remains ambiguous", async () => {
   const rows = [
     {

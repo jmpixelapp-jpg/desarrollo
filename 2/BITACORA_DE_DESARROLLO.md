@@ -1,3 +1,12 @@
+## 2026-12-04 — DATA-30: no ocultar causas simultáneas de truncamiento pronominal
+
+- `src/pronoun-antecedents.ts` conservaba el estado `partial` si el extractor de menciones nominales agotaba su presupuesto, pero cuando también se agotaba `maxAssessments` solo exponía una de las dos causas en `warnings` y `omissions`.
+- Ahora agrega ambas causas y sus omisiones; el consumidor puede distinguir referencias pronominales no evaluadas de menciones nominales potencialmente omitidas.
+- Regresión con 10.001 menciones nominales y dos referencias pronominales, con ambos presupuestos agotados en la misma ejecución.
+- Commits: código `8de3769c12c6ef8b14a56c9694a51d5d93678bf3`; prueba `f4d82013ece9fcebd07ac721f15b364e1127f772`.
+- CI pendiente.
+- Próximo paso: propagar la procedencia y el alcance de los resultados parciales en adaptadores consumidores; no tratar resultados incompletos como ausencia de antecedente.
+
 > **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente. Esta área no espera el cierre de RUNTIME-30 para iniciar/continuar DATA-30, y el gate DATA-30 no puede ordenar a Área 3 que detenga su desarrollo independiente. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 rige integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan aceptación e integración que requiera esa entrada. Cualquier mandato histórico que diga “solo después de la puerta RUNTIME-30” o “primero DATA-30 y después comprensión” queda sustituido como regla de inicio. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 
 ---

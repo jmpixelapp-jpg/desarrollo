@@ -2724,3 +2724,10 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - La regresión de integración documental ahora verifica que el runtime declare exactamente el alcance implementado: mapeo opcional de marcos semánticos revisados a dependencias explícitas con evidencia conservadora.
 - Evita que una futura modificación anuncie análisis semántico abierto o altere silenciosamente el contrato público al corregir tipos internos.
 - Commit de prueba: `01135eb`. Suite, build y type-check sobre el HEAD actualizado pendientes.
+
+
+### 2026-12-05 — RUNTIME-30: offsets semánticos tras prefijo suplementario
+
+- Nueva regresión sintética para `analyzeLanguageSemanticRelations`: anteponer `😀 ` (tres unidades UTF-16) a la oración debe desplazar exactamente los spans de agente y paciente, sin confundir puntos de código con unidades UTF-16.
+- Se comprueban los offsets proyectados de `Mara` (`[3,7)`) y `gate` (`[15,19)`). La prueba usa anotaciones y recursos sintéticos propios.
+- Commit de prueba: `c857f8a`. No se ha ejecutado la suite/build en esta tanda; validación pendiente.

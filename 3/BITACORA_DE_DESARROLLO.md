@@ -1,3 +1,12 @@
+## 2026-12-04 — COMPRENSIÓN-30: validar procedencia de eventos y diálogo antes de fusionar
+
+- `src/narrative-pronoun-context-fusion.ts` valida ahora las listas de IDs de eventos, candidatos co-localizados e intervenciones de diálogo: exige IDs canónicos y sin duplicados.
+- La co-localización debe pertenecer tanto a los candidatos declarados por el informe de eventos como a los candidatos de la referencia pronominal. Una coincidencia de participante de diálogo solo se acepta si su ID está en ambos conjuntos declarados; antes, un participante inconsistente podía convertirse silenciosamente en ausencia de señal.
+- Se añadieron regresiones para IDs de evento fuera de candidatos, participante de diálogo ajeno y duplicados de procedencia.
+- Commits: implementación `33a2dd9b784d9008af2a0f5cc37623c614d65564`; pruebas `cee31d54b6ef7c9648434f64b5216baf3d9dfc50`.
+- CI pendiente. La fusión sigue sin resolver identidad ni confirmar correferencia.
+- Próximo paso: verificar cardinalidad/consistencia de los tres informes upstream y avanzar vínculos narrativos entre escenas conservando ambigüedad y evidencia.
+
 ## 2026-12-04 — integridad de candidatos en la fusión de contexto pronominal
 
 - Se detectó que la construcción del mapa de continuidad podía sobrescribir silenciosamente candidatos repetidos con el mismo `entityId` dentro de un `findingId`.

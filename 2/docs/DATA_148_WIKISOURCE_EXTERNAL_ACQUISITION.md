@@ -56,6 +56,9 @@ Archivo local fuera del repositorio, por ejemplo \`wikisource-reviewed-pages.jso
       "creator": "Author name",
       "workLicense": "public-domain",
       "workLicenseEvidenceUrl": "https://en.wikisource.org/wiki/Example_work",
+      "expectedPageId": 12345,
+      "expectedRevisionId": 67890,
+      "expectedTranscriptionLicenseId": "cc-by-sa-4.0",
       "rightsReview": {
         "status": "approved",
         "jurisdiction": "United States",
@@ -69,7 +72,7 @@ Archivo local fuera del repositorio, por ejemplo \`wikisource-reviewed-pages.jso
 }
 \`\`\`
 
-Los identificadores de revisor y evidencia deben referirse a expedientes reales conservados por el proyecto. No se deben inventar para satisfacer el esquema.
+Los identificadores de revisor y evidencia deben referirse a expedientes reales conservados por el proyecto. No se deben inventar para satisfacer el esquema. El manifiesto también fija el `expectedPageId`, `expectedRevisionId` y `expectedTranscriptionLicenseId` comprobados durante esa revisión. El extractor compara los tres valores con los metadatos actuales de la API y se detiene antes de descargar HTML si alguno cambió. Para usar otra revisión o licencia, hay que actualizar el expediente y volver a revisar la fuente; no se adopta automáticamente la revisión más reciente.
 
 ## Ejecución
 
@@ -99,7 +102,8 @@ El resultado queda en \`2/.private-training-corpus/wikimedia-wikisource/{dataset
 - PR #308 integrada en `main` mediante commit `1e3bfa3faef39fb6851ae06e2444781292142479`.
 - Área 2→3: [workflow 47250769443](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47250769443) — `success`.
 - Integración transversal: [workflow 47250769454](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47250769454) — `success`.
-- `tests/wikisource-training-corpus.test.mjs` cubre extracción HTML, entidades Unicode, revisión obligatoria, tags regionales, redirecciones, deduplicación, revisión, licencia de transcripción y hash.
+- Extractor 0.3.0 (DATA-182): exige pin exacto de `pageId`, `revisionId` y licencia de transcripción; no descarga HTML si los metadatos observados difieren del expediente aprobado.
+- `tests/wikisource-training-corpus.test.mjs` cubre extracción HTML, entidades Unicode, revisión obligatoria, tags regionales, redirecciones, deduplicación, revisión, licencia de transcripción, pin de revisión y hash.
 - `tests/audit-wikisource-records.test.mjs` verifica admisión al comparador y rechazo de derechos no revisados.
 
 **Límite operativo al 5 de diciembre de 2026:** el adaptador y sus pruebas ya pueden ejecutar el flujo con un manifiesto; en este corte todavía no se ha descargado ninguna obra Wikisource real. El registro de fuente solo habilita el tipo de pipeline. Para preparar una página real hacen falta un manifiesto con edición/título exactos y revisiones de derechos reales por obra/jurisdicción; los tags regionales exigen además revisión lingüística humana específica. No se inventarán revisores ni atestaciones para superar el esquema.

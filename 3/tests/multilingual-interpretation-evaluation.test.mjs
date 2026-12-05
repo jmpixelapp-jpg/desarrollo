@@ -297,10 +297,13 @@ test("reports complete only when every target language has adjudicated review co
   const report = evaluateMultilingualInterpretation({
     records, goldAnnotations: [], systemFindings: [], units
   });
-  assert.equal(report.status, "complete");
+  assert.equal(report.status, "partial");
   assert.equal(report.languagesWithGoldCount, 30);
   assert.equal(report.languagesNotEvaluatedCount, 0);
+  assert.equal(report.variantCount, 97);
   assert.ok(report.languageCoverage.every(item => item.status === "measured"));
+  assert.ok(report.variantsNotEvaluatedCount > 0);
+  assert.ok(report.variantCoverage.some(item => item.status === "not-evaluated"));
 });
 
 

@@ -65,11 +65,16 @@ function installFetchFixture(t, {
     if (url.href === "https://huggingface.co/api/datasets/PleIAs/common_corpus") {
       return response(url.href, { id: PLEIAS_DATASET_ID, sha: revision });
     }
+    if (url.origin === "https://datasets-server.huggingface.co" && url.pathname === "/splits") {
+      return response(url.href, {
+        splits: [{ dataset: PLEIAS_DATASET_ID, config: "default", split: "train" }]
+      });
+    }
     if (url.origin === "https://datasets-server.huggingface.co" && url.pathname === "/rows") {
       return response(url.href, {
         dataset: PLEIAS_DATASET_ID,
-        config: "default",
-        split: "train",
+        config: url.searchParams.get("config"),
+        split: url.searchParams.get("split"),
         features: [],
         rows,
         num_rows_total: 1000,
@@ -167,8 +172,10 @@ test("DATA-183 verifies the dataset revision before and after row retrieval and 
     pageSize: 5,
     minAcceptedDocuments: 1
   });
-  assert.equal(calls.length, 3, "Hub revision fence before and after one rows request");
-  assert.equal(new URL(calls[1].url).searchParams.get("length"), "5");
+  assert.equal(calls.length, 4, "Hub revision fence and split discovery around one rows request");
+  assert.equal(new URL(calls[2].url).searchParams.get("length"), "5");
+  assert.equal(result.report.datasetViewer.config, "default");
+  assert.equal(result.report.datasetViewer.split, "train");
   assert.equal(result.report.sourceRevisionCheck.status, "hub-metadata-matched-before-and-after");
   assert.equal(result.report.acceptedDocuments, 1);
   assert.equal(result.report.datasetViewer.revisionBinding.includes("does-not-expose"), true);
@@ -220,6 +227,24 @@ test("DATA-183 requires at least one approved document and never writes an empty
     minAcceptedDocuments: 1
   }), /mínimo exigido/u);
   await assert.rejects(readdir(join(workspace, "pleias-common-corpus")));
+});
+
+test("DATA-183 reports the HTTP status and provider detail without accepting an error payload", async () => {
+  const workspace = await mkdtemp(join(tmpdir(), "data183-http-error-"));
+  try {
+    const fetchImpl = async input => {
+      const url = String(input);
+      if (url === "https://huggingface.co/api/datasets/PleIAs/common_corpus") {
+        return response(url, { id: PLEIAS_DATASET_ID, sha: PLEIAS_DATASET_REVISION });
+      }
+      return response(url, { error: "dataset viewer unavailable" }, 503);
+    };
+    await assert.rejects(acquirePleiasCommonCorpus({
+      datasetVersion: "2026-05-06", catalog, fetchImpl, outputRoot: workspace
+    }), /HTTP 503.*dataset viewer unavailable/u);
+  } finally {
+    await rm(workspace, { recursive: true, force: true });
+  }
 });
 
 test("DATA-183 rejects unbounded pagination and oversized page requests", async () => {

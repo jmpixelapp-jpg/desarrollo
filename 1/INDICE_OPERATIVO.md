@@ -12,7 +12,7 @@
 
 - **RUNTIME-30 — aplicación automática de paquetes léxicos, schema 1.0.0 — VALIDADO:** `processLanguageDocumentWithApprovedLexiconPackages` carga solo paquetes aprobados de variantes declaradas y mantiene `partial` cuando falta cobertura. Área 1: **2.096/2.096**; Node.js 26 Linux/Windows/macOS: **316/316** cada uno. Integración: Áreas 1/2/3 **2.096/1.235/2.661 PASS** y contratos reales **23/23 PASS** en los pasos sustantivos; el workflow global se canceló por cambios concurrentes después de ejecutarlos. Evidencia y límites: [estado maestro](ESTADO_FASE_1_30_IDIOMAS.md), [especificación](docs/APPROVED_LEXICON_PACKAGE_RUNTIME.md), [pruebas](tests/language-document-lexicon-package-runtime.test.mjs).
 
-- **RUNTIME-30 0.6.18 — puerta estricta de cobertura 30/30:** `processLanguageDocumentBatch(documents, { coveragePolicy: "all-30-base-languages-exactly-once" })` exige exactamente un documento procesado por idioma base, informa duplicados y faltantes y mantiene la separación entre cobertura de ejecución y calidad gold. Versión: motor `0.6.18`, schema de lote `1.2.0`. Especificación: [LANGUAGE_DOCUMENT_RUNTIME.md](docs/LANGUAGE_DOCUMENT_RUNTIME.md); estado y evidencia CI: [ESTADO_FASE_1_30_IDIOMAS.md](ESTADO_FASE_1_30_IDIOMAS.md). Validación en commit `c671f6a`: suite Área 1 `2.088/2.088`, regresiones `151/151`, integración transversal `23/23`; Node.js 26 Ubuntu/Windows `316/316`; macOS `queued`.
+- **RUNTIME-30 0.6.20 / schema 1.2.0 — pipeline lingüístico ampliado:** mantiene la puerta estricta 30/30 de `processLanguageDocumentBatch` y agrega perfiles morfológicos (`morphologyProfiles`) y sintácticos (`syntaxProfiles`). Sintaxis por plantilla exacta: árbol de dependencias, constituyentes y relaciones entre cláusulas. El loader exige manifiesto propio, variante exacta, revisión y SHA-256 real. Los borradores de 60 muestras base y 67 regionales se transforman en candidatos trazables, no en paquetes activos. CI Área 1 [#47458358747](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47458358747): success; suite completa, benchmark, auditorías de paquetes y muestras PASS; Node.js 26 Ubuntu/Windows/macOS success. Aceptación gold: 0/30 y 0/97; CI técnica no sustituye revisión humana. Especificaciones: [runtime](docs/LANGUAGE_DOCUMENT_RUNTIME.md), [morfología](docs/LANGUAGE_MORPHOLOGY_RUNTIME.md), [sintaxis](docs/LANGUAGE_SYNTAX_RUNTIME.md), [estado](ESTADO_FASE_1_30_IDIOMAS.md).
 
 - **RUNTIME-30 — segmentación numérica regional:** `src/language-segmenter.ts` aplica primero el override numérico exacto del tag regional y hereda la política base solo cuando no hay override. Regresión integrada para los 67 tags: `tests/regional-punctuation-runtime-coverage.test.mjs`; detalle en `docs/LANGUAGE_SEGMENTER.md`.
 
@@ -25,6 +25,12 @@
 ## RUNTIME-30 — cinco frentes lingüísticos (directiva 2026-12-04)
 
 La especificación [RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md](docs/RUNTIME30_CINCO_CAPAS_LINGUISTICAS.md) fija el trabajo activo en: morfología/sintaxis; significado contextual; relaciones gramaticales/semánticas; ambigüedad, idioms, pragmática y matices culturales; validación independiente por hablantes competentes. Distingue código integrado de borradores candidatos y revisión gold. Estado de aceptación del último corte: 0/30 idiomas y 0/97 variantes. No marcar el frente como completo por CI técnica.
+
+## RUNTIME-30 — sintaxis por dependencias, constituyentes y cláusulas (2026-12-04)
+
+`processLanguageDocument(input)` puede comparar oraciones con anotaciones sintácticas exactas aprobadas. Devuelve árbol de dependencias, spans jerárquicos de constituyentes y relaciones entre cláusulas con conectores; conserva ambigüedad y no generaliza a frases no vistas. Los spans se normalizan por UTF-16, permiten contención jerárquica y rechazan cruces parciales.
+
+Importador de candidatos: `npm run prepare:runtime-syntax-candidates --prefix 1` genera 127 filas (60 base + 67 regionales) con hash y procedencia. Siguen pendientes de revisión de hablantes/derechos, `goldCount=0`, sin integración a paquetes. Detalle: [LANGUAGE_SYNTAX_RUNTIME.md](docs/LANGUAGE_SYNTAX_RUNTIME.md), [importador](scripts/prepare-runtime-syntax-candidates.mjs).
 
 ## RUNTIME-30 — lookup morfológico por la API pública (2026-12-04)
 

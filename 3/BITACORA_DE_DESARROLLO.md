@@ -2498,3 +2498,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Esto permite que las etapas posteriores de interpretación distingan conocimiento transmitido, corroborado, contradicho o de origen desconocido, y que puedan rastrear la cadena declarada sin inferir que el personaje comprendió, aceptó o creyó el contenido.
 - Extendí la prueba sintética de contexto previo para comprobar que la procedencia llega intacta al dossier.
 - Commits: 596ac39 (proyección y tipos) y 66a2db1 (regresión de procedencia). Ejecución de pruebas, build y chequeo TypeScript siguen pendientes.
+
+
+## COMPRENSIÓN-30 — contradicción declarada frente a observaciones previas (2026-12-04)
+
+- La síntesis de decisiones ahora distingue una anotación `sourceRelation: contradicted` de una mera observación previa: busca entradas del mismo personaje acotado, documento/revisión, línea temporal e `itemId`, con orden cronológico estrictamente anterior.
+- Si existe al menos una observación anterior `supported` y `ordered`, el dossier expone `declaredContradictionStatus: declared-against-prior-observation` y sus `relatedPriorEntryIds`. Si no existe base anterior fiable, queda `review-required`; no se fabrica un conflicto.
+- La etiqueta describe únicamente una contradicción declarada por la anotación respecto del mismo `itemId`; no decide cuál versión es verdadera, no infiere creencias del personaje ni demuestra que haya revisado o aceptado la información.
+- Regresión sintética: conocimiento base → anotación posterior de contradicción → decisión; comprueba enlace exacto al antecedente. CI, build, TypeScript y suite siguen pendientes de ejecución sobre el HEAD actualizado.
+- Commits: `a74f246` (proyección), `6f01419` (regresión).
+- Próximo paso: ampliar casos negativos para empates, observaciones ambiguas, timelines/documentos distintos y contradicciones múltiples; después validar CI.

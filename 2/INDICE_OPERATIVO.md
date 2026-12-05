@@ -1,3 +1,13 @@
+## DATA-188 — lectura de respuestas HTTP con presupuesto de bytes (5 de diciembre de 2026)
+
+- Código: `scripts/acquire-authorized-development-corpus.mjs`, función `readResponseBodyBounded()`.
+- La respuesta HTTP se consume por bloques; valida `Content-Length` cuando está disponible y cancela al superar el límite, antes de acumular un cuerpo excesivo en memoria.
+- Pruebas: encabezado sobredimensionado, cuerpo chunked sobredimensionado y preservación UTF-8 dentro del presupuesto.
+- CI específica DATA-185 #47477989496: build, regresiones y suite completa de Área 2 en **success**; adquisición real omitida en evento PR.
+- Adquisición real previa de DATA-185: #47477483147 **success**, cinco recursos auditados y workspace privado eliminado.
+- PR: [#356 — DATA-188](https://github.com/jmpixelapp-jpg/desarrollo/pull/356). Véase [bitácora](BITACORA_DE_DESARROLLO.md) y [ficha DATA-185/188](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md).
+- Pendiente: integración Área 2→3 #47477989452 y transversal #47477989469; ninguna se declara aprobada hasta que finalice.
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

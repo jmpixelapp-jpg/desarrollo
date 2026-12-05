@@ -682,6 +682,9 @@ function findOccurrences(
     endUtf16: number;
     entries: readonly LanguageSemanticContextEntry[];
   }> = [];
+  // Accepted matches are non-overlapping. A source-unit bitmap avoids
+  // rescanning every previously accepted occurrence for each new candidate.
+  const occupiedSourceUnits = new Uint8Array(text.length);
   for (const [foldedSurface, surfaceEntries] of surfaces) {
     let from = 0;
     while (from < folded.text.length) {
@@ -694,9 +697,15 @@ function findOccurrences(
       const localStart = sourceRange.startUtf16;
       const localEnd = sourceRange.endUtf16;
       if (!hasWordBoundaries(text, localStart, localEnd, baseLanguage)) continue;
-      if (found.some(item =>
-        localStart < item.endUtf16 - startUtf16 && localEnd > item.startUtf16 - startUtf16
-      )) continue;
+      let overlapsAcceptedOccurrence = false;
+      for (let sourceUnit = localStart; sourceUnit < localEnd; sourceUnit += 1) {
+        if (occupiedSourceUnits[sourceUnit] !== 0) {
+          overlapsAcceptedOccurrence = true;
+          break;
+        }
+      }
+      if (overlapsAcceptedOccurrence) continue;
+      occupiedSourceUnits.fill(1, localStart, localEnd);
       found.push({
         surfaceForm: surfaceEntries[0]!.surfaceForm,
         startUtf16: startUtf16 + localStart,

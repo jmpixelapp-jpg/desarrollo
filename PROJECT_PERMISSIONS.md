@@ -1,41 +1,73 @@
-# Permiso del propietario — consulta externa de referencia y desarrollo original
+# Permiso del propietario — materiales lingüísticos externos para desarrollo
 
-**Política vigente:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`
-**Ámbito:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30.
+**Política vigente:** `OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04`  
+**Norma de autorización:** [DATA-159 — autorización expresa de uso de materiales lingüísticos externos](2/docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md)  
+**Ámbito:** DATA-30 y componentes lingüísticos relacionados de RUNTIME-30 / COMPRENSIÓN-30.
 
-## 1. Alcance autorizado
+## 1. Autorización del propietario
 
-El propietario autoriza de forma permanente consultar lícitamente recursos externos como referencia para investigar formatos, estándares, interfaces, algoritmos, documentación y enfoques técnicos, y desarrollar componentes originales e independientes.
+El propietario autoriza buscar, consultar, descargar, adquirir, almacenar de forma privada, preparar y utilizar materiales lingüísticos reales externos para el **desarrollo práctico** del Motor Literario en los 30 idiomas y 97 tags, sin limitar el uso a pruebas. La autorización comprende textos, corpus, diccionarios, léxicos, gramáticas, traducciones y recursos lingüísticos descritos en DATA-159.
 
-Esta autorización no requiere volver a pedir permiso general para consultas de referencia lícitas. Deben respetarse las condiciones de acceso, atribución y uso de cada fuente.
+Cada recurso solo puede utilizarse dentro de los derechos y condiciones que realmente le correspondan. La autorización del propietario del proyecto no sustituye los derechos de terceros ni acredita automáticamente una fuente, obra, edición, transcripción, compilación o anotación.
 
-## 2. Operaciones no autorizadas
+## 2. Derechos y permisos por recurso
 
-La consulta de referencia NO autoriza descargar, importar, copiar, almacenar, procesar ni reutilizar corpus, conjuntos de datos, colecciones de escritos o anotaciones externas. Tampoco autoriza usar material externo en fixtures, datasets, evaluación, validación, entrenamiento, ajuste, calibración, adaptación, publicación, redistribución o incorporación al producto.
+Antes de incorporar un recurso a cualquier workspace de desarrollo, registrar y comprobar por separado:
 
-No se debe convertir una referencia consultada en un corpus de trabajo. No se deben retener fragmentos protegidos como muestras de prueba. Las pruebas deben usar textos originales redactados para el proyecto, sintéticos, claramente etiquetados y sin presentarlos como datos humanos o gold.
+- la obra original y su autoría;
+- la edición, adaptación, prólogo, notas y demás contribuciones;
+- la transcripción digital, OCR, corrección editorial o traducción;
+- la compilación, base de datos, anotaciones y paquete descargado;
+- la licencia, sus condiciones, la URL exacta y la modalidad prevista de uso.
 
-Los recursos externos ya presentes en el repositorio quedan fuera de uso funcional hasta que exista una política nueva, explícita y documentada que autorice su uso concreto. No se deben leer, transformar, evaluar ni adaptar como corpus bajo esta política.
+Reglas de admisión:
 
-## 3. Controles técnicos obligatorios
+- **Dominio público / CC0:** admitir solo las capas cuya situación se haya revisado en la jurisdicción y alcance declarados.
+- **CC BY:** conservar atribución, avisos y licencia; registrar las modificaciones.
+- **CC BY-SA:** documentar la obligación ShareAlike y comprobar que la modalidad de distribución prevista sea compatible.
+- **NC:** bloquear usos comerciales o incompatibles; no presumir que el proyecto es no comercial.
+- **ND:** no transformar ni adaptar cuando la licencia lo prohíba; determinar si la actividad propuesta es admisible antes de procesar.
+- **Licencia, titularidad o alcance desconocidos/contradictorios:** no adquirir para uso funcional hasta resolverlos. Registrar la brecha y buscar una alternativa.
 
-- Los entrypoints de adquisición, importación, preparación de corpus, entrenamiento y evaluación externa deben permanecer bloqueados.
-- Los workflows automáticos no deben iniciar adquisiciones ni procesamiento de corpus.
-- Los workflows de CI pueden ejecutar compilación, pruebas sintéticas propias, auditorías de integridad del código y verificaciones de política.
-- Los datos de prueba deben ser originales/sintéticos y llevar identificación clara de su naturaleza.
-- No eludir paywalls, autenticación, límites de API ni controles técnicos.
-- Registrar URL, nombre de fuente y fecha solo cuando sea necesario para citar una referencia técnica; no almacenar contenido externo reutilizable.
+No se debe deducir una licencia de la página general del proveedor cuando la obra, la edición, la transcripción o la base de datos tienen condiciones propias. Una etiqueta «free», «open» o «public domain» sin evidencia verificable no es aprobación.
 
-## 4. Desarrollo simultáneo de las tres áreas
+## 3. Usos y separación de datos
 
-RUNTIME-30 (`1/`), DATA-30 (`2/`) y COMPRENSIÓN-30 (`3/`) se desarrollan simultáneamente. Ninguna carpeta espera el cierre de otra para ejecutar tareas independientes. Las dependencias se resuelven mediante contratos versionados y fixtures originales/sintéticos; los gates solo limitan aceptación e integración dependiente.
+Cuando el recurso y sus derechos lo permitan, el desarrollo autorizado puede incluir adquisición, limpieza, validación, normalización, deduplicación, segmentación, tokenización, alineación, construcción de perfiles lingüísticos, desarrollo de analizadores y evaluación de componentes.
 
-## 5. Estado y aceptación
+Entrenamiento, ajuste, incorporación a runtime/producto, publicación y redistribución requieren que la licencia y la ficha de uso cubran específicamente esa finalidad. DATA-185 comienza con el ámbito limitado `internal-component-development`: mejorar adquisición, extracción, Unicode, segmentación y diagnóstico. **No habilita por sí solo entrenamiento, gold, runtime, producto ni redistribución.**
 
-Las pruebas automatizadas demuestran propiedades técnicas de los componentes y contratos probados. No demuestran comprensión humana, precisión lingüística ni cobertura real de los 30 idiomas. Esa aceptación requiere evidencia original y validación independiente autorizada.
+Mantener cuatro clases separadas y explícitas:
 
-Toda tanda debe registrar código, pruebas, CI, límites, decisiones y próximos pasos en la bitácora e índice del área afectada.
+1. originales humanos escritos/cedidos al proyecto;
+2. materiales externos licenciados, con su titular y licencia originales;
+3. materiales PD/CC0 usados exclusivamente como pruebas técnicas DATA-163;
+4. fixtures sintéticos u originales asistidos por IA.
 
-## 6. Cambio de política
+Los textos externos no se presentan como obras propias, como escritos aportados por el propietario, como gold ni como validación humana/nativa. No se mezclan con el intake author-owned. Los corpus completos se almacenan en workspaces privados ignorados por Git, salvo permiso expreso para otra modalidad.
 
-Cualquier ampliación que permita adquisición o reutilización de corpus requiere una modificación explícita de este archivo y de `AGENTS.md`, el registro de fuentes, los guards de ejecución, los workflows y sus pruebas. Una autorización conversacional general no sustituye esos cambios.
+## 4. Trazabilidad obligatoria
+
+Cada recurso debe conservar como mínimo proveedor, recurso/release, commit o revisión fijada cuando esté disponible, URL exacta, fecha de adquisición, autor/compilador, idioma original, tag exacto, jurisdicción, derechos de cada capa, licencia y URL de licencia, atribución, finalidad autorizada, transformaciones, bytes UTF-8 y SHA-256, calidad conocida, estado de revisión y responsable/referencia de la revisión.
+
+Cada informe de auditoría debe omitir el texto fuente. Los documentos privados pueden contener la información de procedencia y hashes individuales; los resúmenes públicos de CI solo deben publicar agregados que no expongan el contenido ni rutas privadas.
+
+## 5. Guardas heredadas y alcance de DATA-185
+
+La autorización DATA-159 no reactiva de forma indiscriminada los importadores históricos de Tatoeba, Common Voice, Wikisource, Common Corpus ni los pipelines de entrenamiento genérico. Esos entrypoints continúan bloqueados por sus guardas heredadas hasta que cada adaptador tenga revisión de fuente, licencia, idioma, privacidad, manifiesto, almacenamiento y pruebas propias.
+
+DATA-185 establece un recorrido nuevo, cerrado por catálogo, para las cinco obras PD/CC0 con revisión individual ya documentada en `verified-development-source-catalog.json`. No acepta URL, repositorio, commit, ruta o licencia arbitrarios desde la CLI. Los recursos adicionales requieren una ficha individual y pruebas antes de agregarse al allowlist.
+
+DATA-163 conserva intacta su finalidad **test-only**. Nunca se deben cambiar sus etiquetas o usar su workspace como sustituto del corpus de desarrollo DATA-185.
+
+## 6. Límites y aceptación de DATA-30
+
+La adquisición de material externo autorizado permite desarrollar y probar componentes, pero no satisface por sí sola la autoría original del proyecto ni la revisión humana/nativa de una variante. Una muestra en el idioma base no se cuenta automáticamente como variante regional.
+
+Las pruebas sintéticas verifican propiedades técnicas, no comprensión humana, naturalidad, precisión semántica ni cobertura real. No elevar G-DATA-30, G-EXTRACT-30 ni desbloquear COMPRENSIÓN-30 únicamente por el número de documentos externos adquiridos.
+
+Toda tanda debe actualizar código, pruebas, CI, catálogo de fuentes, bitácora, índice, límites y próximos pasos. No eludir paywalls, autenticación, cuotas, términos de servicio o controles técnicos; minimizar datos personales y excluir material que no sea necesario.
+
+## 7. Precedencia
+
+Esta política actualiza la restricción interna de consulta-only de 3 de diciembre de 2026 únicamente en el ámbito de materiales lingüísticos y de acuerdo con DATA-159. No altera las restricciones de software/código de terceros ni concede derechos sobre software, bibliotecas, servicios o interfaces. Para cada recurso prevalecen las condiciones legales aplicables y su ficha de derechos específica.

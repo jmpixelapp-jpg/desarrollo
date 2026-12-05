@@ -213,6 +213,16 @@ export function synthesizeNarrativeEventInterpretation(input: {
   for(const match of input.dialogueBridge?.matches??[]) for(const eventId of new Set(match.eventCandidateIds)){
     const bucket=dialogueByEvent.get(eventId);if(bucket)bucket.push(match);else dialogueByEvent.set(eventId,[match]);
   }
+  // Narrow decision-context lookups by event, timeline and participant before checking evidence spans.
+  const dialogueByEventTimelineParticipant=new Map<string,NonNullable<typeof input.dialogueBridge>["matches"][number][]>();
+  const dialogueParticipantKey=(eventId:string,timelineId:string,characterId:string)=>eventId+"\\u0000"+timelineId+"\\u0000"+characterId;
+  for(const match of input.dialogueBridge?.matches??[]) for(const eventId of new Set(match.eventCandidateIds)){
+    for(const characterId of new Set([match.speakerId,match.recipientId])){
+      const key=dialogueParticipantKey(eventId,match.timelineId,characterId);
+      const bucket=dialogueByEventTimelineParticipant.get(key);
+      if(bucket)bucket.push(match);else dialogueByEventTimelineParticipant.set(key,[match]);
+    }
+  }
   const claimsByEvent=new Map<string,NonNullable<typeof input.perspectiveClaims>["groups"][number][]>();
   for(const group of input.perspectiveClaims?.groups??[]) for(const eventId of new Set(group.eventIds)){
     const bucket=claimsByEvent.get(eventId);if(bucket)bucket.push(group);else claimsByEvent.set(eventId,[group]);
@@ -301,8 +311,9 @@ export function synthesizeNarrativeEventInterpretation(input: {
         chronologyOrder:entry.chronologyOrder,timelineId:entry.timelineId,status:entry.status,
         relationStatus:entry.relationStatus,relatedAnnotationIds:Object.freeze([...entry.relatedAnnotationIds]),
         ...(entry.description!==undefined?{description:entry.description}:{}),evidence:entry.evidence,
-        precedingDialogueContext:Object.freeze(entry.kind==="decision"?(dialogue
-          .filter(match=>match.timelineId===entry.timelineId&&match.utteranceEvidence.projectId===projectId&&
+        precedingDialogueContext:Object.freeze(entry.kind==="decision"?(dialogueByEventTimelineParticipant.get(
+          dialogueParticipantKey(event.eventId,entry.timelineId,characterId))??[])
+          .filter(match=>match.utteranceEvidence.projectId===projectId&&
             match.utteranceEvidence.documentId===entry.evidence.documentId&&
             match.utteranceEvidence.revision===entry.evidence.revision&&
             match.utteranceEvidence.start<entry.evidence.start&&

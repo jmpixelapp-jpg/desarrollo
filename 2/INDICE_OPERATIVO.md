@@ -1,3 +1,15 @@
+## DATA-193 — verificación local y comparación de huella Ed25519 (5 de diciembre de 2026)
+
+- Utilidad: `scripts/inspect-human-creator-public-key.mjs`; comando `npm --prefix 2 run inspect:creator-public-key -- --public-key ./creator-ed25519-public.pem`.
+- Opción `--expected-fingerprint`: compara con una huella recibida por canal independiente. Admite `SHA256:` Base64 canónico sin padding o SHA-256 hexadecimal minúsculo; coincidencia devuelve 0, discrepancia 2, formato inválido 1.
+- No verifica identidad, no confía la clave y no modifica el trust store. Rechaza claves privadas, formatos PEM no SPKI, claves no Ed25519 y archivos/rutas no seguros.
+- Suite propia: 11 casos; incluye comparación Base64/hex, discrepancia, Base64 no canónico, claves privadas y archivos inválidos.
+- También se endurece `validateCreatorTrustStore`: solo acepta un único bloque PEM `PUBLIC KEY` SPKI, no un bloque `PRIVATE KEY` del que Node pudiera derivar una pública.
+- Validación CI anterior del corte 06c9aa9: Área 2 1.311/1.311, Área 3 2.734/2.734 e integración real 2→3 16/16. La opción de comparación y sus 5 pruebas añadidas después están pendientes de CI sobre la nueva cabeza.
+- No introduce corpus externo ni cambia los gates. El intake privado conserva 194 slots previstos; las muestras sintéticas no cuentan como escritos humanos.
+
+---
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.

@@ -3793,3 +3793,17 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Regresión sintética para 30 de febrero, mes 13, hora 24, minuto 60, segundo 60 y desplazamiento `+01:60`; se conserva una fecha bisiesta válida con zona horaria y milisegundos.
 - Commits: `76cbc34a` (implementación), `ecef9411` (pruebas).
 - CI de la nueva revisión pendiente; no se declara aprobada hasta completar build y suite de Área 2 e integración con Área 3.
+
+
+## DATA-193 — comprobación Ed25519 y comparación de huella independiente (2026-12-05)
+
+- CLI local para inspeccionar PEM Ed25519 y calcular huella SHA-256 desde DER/SPKI.
+- `--expected-fingerprint` compara contra una huella recibida fuera de banda: acepta Base64 canónico `SHA256:` o hexadecimal minúsculo; resultado 0 si coincide, 2 si no coincide, 1 si el formato es inválido.
+- No realiza red, no imprime clave/ruta, no escribe el trust store ni verifica identidad civil o autoría.
+- Rechaza PEM privado/no SPKI, claves no Ed25519, archivos no regulares, enlaces simbólicos, vacíos y mayores de 16 KiB.
+- Endurecido el trust store: valida solo un bloque `PUBLIC KEY` SPKI y rechaza expresamente clave privada PKCS#8 en `publicKeyPem`.
+- Suite dedicada de 11 pruebas para cálculo, comparación Base64/hex, discordancia, Base64 no canónico, privacidad y entradas inválidas.
+- Última CI completamente verde antes de la comparación fuera de banda: Área 2 1.311/1.311, Área 3 2.734/2.734, integración 2→3 16/16. El código añadido después debe volver a pasar CI.
+- No se han adquirido corpus externos ni marcado fixtures como originales humanos. No se cambia cobertura ni gates.
+- Próximo paso: CI de la cabeza rebasada; después, responsable verifica identidad del primer autor por canal independiente, compara huella y realiza el alta manual de su clave pública. Solo entonces se puede probar la recepción de una obra original firmada.
+

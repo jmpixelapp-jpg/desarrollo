@@ -3793,3 +3793,19 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Regresión sintética para 30 de febrero, mes 13, hora 24, minuto 60, segundo 60 y desplazamiento `+01:60`; se conserva una fecha bisiesta válida con zona horaria y milisegundos.
 - Commits: `76cbc34a` (implementación), `ecef9411` (pruebas).
 - CI de la nueva revisión pendiente; no se declara aprobada hasta completar build y suite de Área 2 e integración con Área 3.
+
+
+## DATA-194 — unicidad global de documentId y deduplicación entre familias (2026-12-05)
+
+**Implementación en rama:** `area2/data194-global-document-id-integrity-20261205`.
+
+- `audit-original-source-intake.mjs` escanea `documentId` de cada JSONL antes de las validaciones que pueden bloquear un slot; mantiene el índice global por los 194 slots y bloquea todas las colisiones.
+- Se añade comprobación cruzada de texto entre las dos familias del mismo tag; conserva el contador legacy de duplicados entre variantes y añade el de mismo tag/familias.
+- Se exponen `crossSlotDuplicateDocumentIdGroupCount`, `duplicateDocumentIdGroupCount`, `duplicateDocumentIdCount` por slot y métricas de duplicación de texto entre slots.
+- El reporte de cobertura JSON/Markdown/TSV incluye métricas agregadas y por slot. El README generado del intake exige IDs globales únicos.
+- Tests end-to-end: IDs repetidos entre variantes; mismo texto entre literatura/diálogo del mismo tag; privacidad del informe; proyección JSON/Markdown/TSV.
+- Documento: `docs/DATA_194_GLOBAL_DOCUMENT_ID_AND_CROSS_FAMILY_DUPLICATE_CHECKS.md`.
+- **Validación:** pendiente de CI de la rama. No declarar PASS antes del build, suite Área 2 e integración 2→3.
+- **Cobertura:** no se ingieren originales ni fixtures como corpus. Estado real conocido: 0/194 slots humanos; no cambian G-DATA-30/G-EXTRACT-30 ni la puerta de interpretación.
+- **Próximo paso:** pasar CI; después recibir un original humano real y demostrar recepción, trazabilidad, preflight y diagnósticos en un tag/familia sin promoción automática.
+

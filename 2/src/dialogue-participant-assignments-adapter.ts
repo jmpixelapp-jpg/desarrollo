@@ -98,7 +98,7 @@ function assertKeys(
 }
 
 function requireString(value: unknown, label: string, maximum = 256): string {
-  if (typeof value !== "string" || value.trim().length === 0 || value.length > maximum) {
+  if (typeof value !== "string" || value.trim().length === 0 || value !== value.trim() || value.length > maximum) {
     throw new TypeError(label + " debe ser una cadena no vacía dentro del límite.");
   }
   return value;

@@ -32,21 +32,47 @@ function evidenceKey(e:CrossDocumentCharacterFacet["evidence"]):string{return JS
  */
 export function synthesizeNarrativeCharacterState(input:{readonly evolution:NarrativeCrossDocumentCharacterEvolutionReport}):NarrativeCharacterStateSynthesisReport{
  const evolution=input?.evolution;
- if(!evolution||evolution.version!=="0.1.0"||!Array.isArray(evolution.groups))throw new TypeError("Se requiere un informe de evolución interdocumental compatible.");
+ if(!evolution||evolution.version!=="0.1.0"||typeof evolution.projectId!=="string"||
+  evolution.projectId.length===0||evolution.projectId.trim()!==evolution.projectId||!Array.isArray(evolution.groups))
+  throw new TypeError("Se requiere un informe de evolución interdocumental compatible y con projectId válido.");
  const buckets=new Map<string,{groupId:string;timelineId:string;facets:CrossDocumentCharacterFacet[]}>();
  let facetsWithoutTimelineId=0;
- for(const group of evolution.groups)for(const doc of group.documents)for(const facet of doc.facets){
-  if(facet.documentId!==doc.documentId||facet.revision!==doc.revision||facet.documentOrder!==doc.documentOrder)
-   throw new RangeError("La faceta no coincide con los metadatos de su documento.");
-  const e=facet.evidence;
+ for(const group of evolution.groups){
+  if(!group||typeof group.continuityGroupId!=="string"||group.continuityGroupId.length===0||
+    group.continuityGroupId.trim()!==group.continuityGroupId||!Array.isArray(group.documents))
+   throw new RangeError("El grupo de continuidad no tiene identidad documental válida.");
+  const documentOrders=new Map<string,number>();
+  for(const doc of group.documents){
+   if(!doc||typeof doc.documentId!=="string"||doc.documentId.length===0||doc.documentId.trim()!==doc.documentId||
+    !Number.isSafeInteger(doc.revision)||doc.revision<1||!Number.isSafeInteger(doc.documentOrder)||doc.documentOrder<0||
+    !Array.isArray(doc.facets))
+    throw new RangeError("El checkpoint documental tiene identidad, revisión u orden inválido.");
+   const documentKey=doc.documentId+"@"+doc.revision;
+   const priorOrder=documentOrders.get(documentKey);
+   if(priorOrder!==undefined&&priorOrder!==doc.documentOrder)
+    throw new RangeError("Un mismo documento y revisión no puede tener órdenes editoriales contradictorios.");
+   documentOrders.set(documentKey,doc.documentOrder);
+   for(const facet of doc.facets){
+    if(!facet||facet.documentId!==doc.documentId||facet.revision!==doc.revision||facet.documentOrder!==doc.documentOrder||
+     !Array.isArray(facet.itemIds)||facet.itemIds.length===0||
+     !facet.itemIds.every((id: string)=>typeof id==="string"&&id.length>0&&id.trim()===id)||
+     !Array.isArray(facet.sourceCharacterIds)||facet.sourceCharacterIds.length===0||
+     !facet.sourceCharacterIds.every((id: string)=>typeof id==="string"&&id.length>0&&id.trim()===id)||
+     typeof facet.classification!=="string"||facet.classification.length===0||facet.classification.trim()!==facet.classification||
+     !KINDS.includes(facet.kind)||!["supported","ambiguous","review-required"].includes(facet.status)||
+     (facet.timelineId!==undefined&&(typeof facet.timelineId!=="string"||facet.timelineId.length===0||facet.timelineId.trim()!==facet.timelineId)))
+     throw new RangeError("La faceta no coincide con los metadatos ni con el contrato de anotación de su checkpoint.");
+    const e=facet.evidence;
   if(!e||e.projectId!==evolution.projectId||e.documentId!==doc.documentId||e.revision!==doc.revision||
     !Number.isSafeInteger(e.start)||!Number.isSafeInteger(e.end)||e.start<0||e.end<=e.start||
     typeof e.excerpt!=="string"||e.excerpt.length!==e.end-e.start)
    throw new RangeError("Evidencia inválida o fuera del documento.");
   if(!facet.timelineId){facetsWithoutTimelineId++;continue;}
-  const key=JSON.stringify([group.continuityGroupId,facet.timelineId]);
-  const bucket=buckets.get(key)??{groupId:group.continuityGroupId,timelineId:facet.timelineId,facets:[] as CrossDocumentCharacterFacet[]};
-  bucket.facets.push(facet);buckets.set(key,bucket);
+    const key=JSON.stringify([group.continuityGroupId,facet.timelineId]);
+    const bucket=buckets.get(key)??{groupId:group.continuityGroupId,timelineId:facet.timelineId,facets:[] as CrossDocumentCharacterFacet[]};
+    bucket.facets.push(facet);buckets.set(key,bucket);
+   }
+  }
  }
  const tracks:CharacterStateSynthesisTrack[]=[];
  for(const bucket of buckets.values()){

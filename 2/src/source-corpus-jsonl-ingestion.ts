@@ -187,6 +187,7 @@ function requiredHash(value: unknown, label: string): string {
  * disagree about which metadata value a JSONL record actually declares.
  */
 function assertNoDuplicateJsonKeys(line: string, lineNumber: number): void {
+  const MAX_JSON_NESTING_DEPTH = 128;
   let offset = 0;
   const whitespace = (): void => {
     while (offset < line.length && /[\t\n\r ]/u.test(line[offset]!)) offset++;
@@ -203,7 +204,10 @@ function assertNoDuplicateJsonKeys(line: string, lineNumber: number): void {
     }
     throw new Error("Cadena JSON incompleta en línea " + lineNumber + ".");
   };
-  const value = (): void => {
+  const value = (depth = 0): void => {
+    if (depth > MAX_JSON_NESTING_DEPTH) {
+      throw new RangeError("Anidamiento JSON superior a " + MAX_JSON_NESTING_DEPTH + " niveles en línea " + lineNumber + ".");
+    }
     whitespace();
     const character = line[offset];
     if (character === "{") {
@@ -219,7 +223,7 @@ function assertNoDuplicateJsonKeys(line: string, lineNumber: number): void {
         keys.add(key);
         whitespace();
         offset++; // colon; JSON.parse already validated the token
-        value();
+        value(depth + 1);
         whitespace();
         if (line[offset] === "}") { offset++; return; }
         offset++; // comma
@@ -231,7 +235,7 @@ function assertNoDuplicateJsonKeys(line: string, lineNumber: number): void {
       whitespace();
       if (line[offset] === "]") { offset++; return; }
       while (offset < line.length) {
-        value();
+        value(depth + 1);
         whitespace();
         if (line[offset] === "]") { offset++; return; }
         offset++; // comma

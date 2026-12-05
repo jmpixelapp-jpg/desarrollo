@@ -180,3 +180,12 @@ La adquisición completa ejecutada en un runner efímero terminó **success**. E
 El workflow eliminó el workspace privado al finalizar. Las 186 advertencias requieren revisión; no se convierten en errores ni se eliminan para mejorar indicadores. Esta ejecución antecede a DATA-187, por lo que su salida por fuente no se debe repetir en nuevos resúmenes públicos; DATA-187 añade redacción agregada y pruebas de privacidad.
 
 La cobertura continúa limitada a cinco fuentes de desarrollo interno, no a los 30 idiomas/97 tags completos. Ninguna de estas obras externas se clasifica como escrito propio DATA-30, corpus gold, validación nativa o entrada de producción.
+
+
+## 12. DATA-189 — localización privada de escritura por línea
+
+La adquisición nueva registra `resource.acquisitionTrace.sourceFitLineCandidates`: escritura Unicode inesperada, número total de puntos de código y líneas candidatas de base 1 en el Markdown bruto fijado, frontmatter incluido. Nunca conserva glifos, excerpts ni contenido de línea. El máximo es 256 líneas por escritura y la truncación queda explícita.
+
+Este campo vive en manifiestos e índices privados. `buildPrivacySafeAggregateSummary()` no lo incluye en stdout ni en el resumen de Actions. Las auditorías de workspaces DATA-185 anteriores, creados antes de DATA-189, continúan siendo válidas aunque no tengan el campo.
+
+La siguiente adquisición debe ejecutar el adaptador actualizado y usar las líneas obtenidas para cotejar Tomóchic e I Canti con sus facsímiles, sin corregir el origen hasta documentar evidencia editorial.

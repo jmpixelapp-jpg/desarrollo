@@ -1,5 +1,5 @@
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 import {
   PLEIAS_DATASET_API_URL, PLEIAS_DATASET_ID, PLEIAS_DATASET_REVISION,
   classifyPleiasLicense, mapPleiasLanguage

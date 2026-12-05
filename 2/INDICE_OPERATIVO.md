@@ -425,3 +425,6 @@ DATA-30 vuelve a resolver la ruta después de abrir el descriptor, exige que sig
 
 
 DATA-30 valida que el límite de lectura sea un entero positivo seguro antes de reservar memoria. La validación complementa el máximo de bytes leído y el control posterior del descriptor. Commit `eb2e3c6`; CI pendiente.
+
+
+DATA-30 añade prueba directa de `readRegularFile`: límites no positivos, no enteros, no finitos y no seguros se rechazan antes de tocar el filesystem. Helper exportado desde el script de auditoría para permitir regresión determinista; commits `a904d16`, `91cd61a`; CI pendiente.

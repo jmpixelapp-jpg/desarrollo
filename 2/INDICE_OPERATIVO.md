@@ -363,3 +363,9 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Área 2→3 #47459014560: SUCCESS; build Área 2, suite completa Área 2 y controles permitidos aprobados.
 - La prueba de política permite hyparquet 1.34.1 solo en devDependencies y mantiene cero dependencias runtime/optional/peer. Adquisición/exportación de corpus permaneció skipped.
 - Detalle en BITACORA_DE_DESARROLLO.md.
+
+## DATA-184 — adquisición privada checa
+- Ficha: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.
+- Fuente: *Babička*, idioma base `cs`, edición de 1924 y revisión de procedencia fijada.
+- Implementación: catálogo DATA-163, test del adaptador y ejecución privada en integración 2→3 con borrado del staging.
+- Estado: CI real pendiente; no sumar como adquisición aprobada.

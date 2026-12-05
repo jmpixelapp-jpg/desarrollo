@@ -266,3 +266,17 @@ test("detects a deep causal cycle without recursive stack growth",()=>{
  assert.ok(cycle);
  assert.equal(cycle.eventIds.length,count);
 });
+
+
+test("rejects duplicate event IDs even when an earlier occurrence is ambiguous and excluded",()=>{
+ const ambiguous=event("same","La tormenta destruyó el puente.",1,"unknown",{status:"ambiguous"});
+ const supported=event("same","El pueblo quedó aislado.",2);
+ assert.throws(()=>audit([ambiguous,supported]),/eventId duplicado/u);
+});
+
+test("rejects duplicate link IDs even when an earlier occurrence is ambiguous and excluded",()=>{
+ const events=[event("a","La tormenta destruyó el puente.",1),event("b","El pueblo quedó aislado.",2)];
+ const ambiguous=link("same","a","b","causes",{status:"ambiguous"});
+ const supported=link("same","a","b","causes");
+ assert.throws(()=>audit(events,[ambiguous,supported]),/linkId duplicado/u);
+});

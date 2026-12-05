@@ -3807,3 +3807,14 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Rutas: `scripts/audit-original-written-quality.mjs`, `tests/audit-original-written-quality.test.mjs`, `docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md`.
 - Commits de implementación/pruebas/documentación: `2c08231a`, `a5ab2a0d`, `0ee67c54` y commits de documentación posteriores. Build y suite de Área 2 pendientes de CI; no se declara PASS todavía.
 - Próximo paso: revisar la ejecución de CI; después ejecutar el auditor contra el inventario real y comparar los nuevos contadores con los informes anteriores sin cambiar DATA-30 ni sus gates.
+
+## DATA-30 — consolidación paralela de calidad, ingesta y trazabilidad (2026-12-05)
+
+- **Calidad DATA-119:** comparación exacta normalizada intralengua para cualquier longitud; coincidencias exactas entre idiomas base con mínimo de 40 puntos de código; Jaccard aproximado permanece intralengua. Se emiten contadores agregados, sin textos, IDs ni huellas individuales.
+- **Recepción JSONL:** deduplicación temporal por variante con NFKC, saltos de línea canónicos y espacios colapsados; preserva mayúsculas/minúsculas, bytes originales, hash de texto fuente y firma. La auditoría privada aplica la misma identidad entre los 194 slots y bloquea ambos slots afectados.
+- **Preparación estricta:** regresiones para BOM UTF-8, bytes UTF-8 inválidos aunque el hash bruto coincida, sustitutos Unicode aislados y texto duplicado con composición Unicode/espaciado distinto.
+- **Segmentación auxiliar CJK/Thai:** contrato 0.6.0 expone por documento/tag estado ICU, locale, spans y candidatos dentro de tramos no resueltos. Nunca altera unidades primarias, unresolvedRuns, texto, elegibilidad gold ni gates.
+- **Evidencia CI observada en la rama de origen anterior:** build de Áreas 2 y 3 PASS; suite Área 2 1.317/1.317 PASS; auditoría de escritos originales 3.076 documentos / 30 idiomas / 97 tags PASS; auditoría QA 30/97 PASS; intake 30/97/194 PASS; integración real Área 2→3 PASS.
+- **Diagnósticos no atribuibles a DATA-30:** Área 3 tuvo 2 fallos de suite en `narrative-project-continuity-synthesis.test.mjs` (2773/2775); el workflow transversal falló antes de Área 2 por errores de tipo implícito en `1/src/language-interpretation-reconciliation.ts`. No se modificó Área 3 ni Área 1 desde esta entrega.
+- **Traslado seguro:** se creó `data30/parallel-intake-quality-icu-refresh` desde `main` commit `106dc21fc98837de90b7d75f9a52322471b753de` y se trasladaron los cambios de Área 2 sobre archivos cuyo contenido en `main` coincidía con el ancestro común. Esto evita forzar o sobrescribir commits concurrentes.
+- **Estado:** CI del nuevo head pendiente. No se declara integración ni aprobación de gates.

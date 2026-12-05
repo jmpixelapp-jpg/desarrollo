@@ -2769,3 +2769,10 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 
 - `analyzeFrameCandidate` devuelve candidato inválido si `tokens` o `dependencies` no son arrays, evitando excepciones al iterar colecciones externas nulas o malformadas.
 - La regresión sintética ahora cubre tokens/dependencias nulos individualmente y colecciones completas nulas. Commits `b7762e4`, `8ae365d`; build/suite pendientes.
+
+
+### RUNTIME-30 — candidatos sintácticos no objeto
+
+- Se amplió la regresión de `analyzeLanguageSemanticRelations` para incluir candidatos `null` y valores primitivos dentro de `sentence.candidates`.
+- El analizador los omite de forma segura, sin intentar leer propiedades ni generar excepciones; los candidatos inválidos no aportan cobertura ni relaciones semánticas.
+- Commit de prueba `6fa1ef6`; CI pendiente.

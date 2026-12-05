@@ -378,3 +378,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Commits: `fd9e295b1a6dad39dcb5db78eecf93daedb5f118` (guard de comandos), `591526b891e4c99ff61da8bc63b183ac4b9d50dd` (prueba).
 - **Validación pendiente:** la prueba se incorpora a la suite estándar de Área 2; no se declara PASS hasta que CI ejecute el HEAD que contiene ambos commits.
 - **Límite:** el hard-stop añadido cubre los entrypoints npm enumerados; la auditoría de invocación directa de scripts heredados sigue siendo una tarea separada. No se ejecutó adquisición ni se leyeron corpus externos.
+
+## DATA-30 — prueba ejecutable de los hard-stops (2026-12-05)
+
+- `tests/reference-only-package-entrypoints.test.mjs` ahora combina inspección estática de los 13 entrypoints npm con ejecución local del guard compartido para cada operación.
+- Verifica código de salida 9, diagnóstico de bloqueo y referencia a la política vigente; la prueba no abre red ni adquiere/lee corpus.
+- Commit: `2e581a861743f9c84fdaf19ac69935220f5e8f13`.
+- CI pendiente: no declarar PASS hasta que se ejecute el HEAD actual.

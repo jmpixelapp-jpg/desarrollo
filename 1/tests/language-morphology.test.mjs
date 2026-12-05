@@ -374,6 +374,12 @@ test("approved paradigm generates a plural form and preserves both base and rule
   assert.equal(candidate.derivations[0].ruleId, "en:noun-plural-s");
   assert.equal(candidate.derivations[0].baseEntryId, "en-cat-singular");
   assert.equal(candidate.derivations[0].ruleResourceSha256.length, 64);
+  assert.equal(candidate.derivations[0].reviewerReferences.length, 2);
+  assert.equal(candidate.derivations[0].reviewedAt, "2026-12-04T12:00:00.000Z");
+  assert.equal(candidate.derivations[0].sourceFeatureBundle, "Number=Sing");
+  assert.equal(candidate.derivations[0].targetFeatureBundle, "Number=Plur");
+  assert.equal(candidate.derivations[0].removeSuffix, "");
+  assert.equal(candidate.derivations[0].appendSuffix, "s");
   assert.equal(candidate.provenance[0].sourceReference.includes("morphology:"), true);
 });
 

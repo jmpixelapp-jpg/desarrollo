@@ -95,9 +95,13 @@ async function readReviewedSource(workspaceRoot, summary) {
   } catch {
     throw new Error("El manifiesto DATA-185 no contiene JSON UTF-8 válido.");
   }
+  const data185Source = manifest?.corpusId === "AREA2-DATA185-LICENSED-DEVELOPMENT-CORPUS" &&
+    manifest?.policyId === DATA194_TRAINING_POLICY;
+  const data196ProjectGutenbergSource =
+    manifest?.corpusId === "AREA2-DATA196-PG-DANISH-DEVELOPMENT-CORPUS" &&
+    manifest?.policyId === "OWNER-AUTHORIZED-PG-13175-DATA30-2026-12-05";
   if (manifest?.schemaVersion !== "1.0.0" ||
-      manifest?.corpusId !== "AREA2-DATA185-LICENSED-DEVELOPMENT-CORPUS" ||
-      manifest?.policyId !== DATA194_TRAINING_POLICY ||
+      (!data185Source && !data196ProjectGutenbergSource) ||
       manifest?.purpose !== "internal-component-development" ||
       manifest?.sourceId !== summary.sourceId ||
       manifest?.usage?.development !== true ||
@@ -106,19 +110,41 @@ async function readReviewedSource(workspaceRoot, summary) {
       manifest?.usage?.product !== false ||
       manifest?.usage?.gold !== false ||
       manifest?.usage?.redistribution !== false) {
-    throw new Error("La fuente no tiene autorización de entrenamiento DATA-185 específica y vigente.");
+    throw new Error("La fuente no tiene autorización de entrenamiento externa específica y vigente.");
   }
   const resource = manifest.resource;
   const rights = resource?.rights;
-  if (resource?.baseLanguage !== summary.baseLanguage ||
-      resource?.languageTag !== summary.languageTag ||
-      rights?.status !== "reviewed-for-development-scope" ||
-      rights?.workBasis !== "public-domain" ||
-      rights?.editionBasis !== "public-domain" ||
-      rights?.transcriptionBasis !== "CC0-1.0" ||
-      resource?.license?.datasetRendition !== "CC0-1.0" ||
-      resource?.license?.attributionRetainedInMetadata !== true) {
-    throw new Error("La revisión PD/PD/CC0 de la obra, edición y transcripción no habilita este uso.");
+  const commonResourceValid = resource?.baseLanguage === summary.baseLanguage &&
+    resource?.languageTag === summary.languageTag &&
+    rights?.status === "reviewed-for-development-scope" &&
+    resource?.license?.attributionRetainedInMetadata === true;
+  const data185RightsValid = data185Source &&
+    rights?.workBasis === "public-domain" &&
+    rights?.editionBasis === "public-domain" &&
+    rights?.transcriptionBasis === "CC0-1.0" &&
+    resource?.license?.datasetRendition === "CC0-1.0";
+  const data196RightsValid = data196ProjectGutenbergSource &&
+    summary.sourceId === "DATA196-DA-VED-VEJEN-13175" &&
+    resource?.documentId === "DATA196-DA-VED-VEJEN-13175" &&
+    resource?.sourceWorkId === "HERMAN-BANG-VED-VEJEN-1886" &&
+    resource?.sourceProvider === "Project Gutenberg" &&
+    resource?.baseLanguage === "da" &&
+    resource?.languageTag === "da" &&
+    resource?.originalLanguageTag === "da" &&
+    rights?.jurisdictionCode === "BR" &&
+    rights?.reviewerReference === "DATA196-PG13175-BR-LIFETIME-70-2026-12-05" &&
+    rights?.workBasis === "public-domain-brazil-author-term" &&
+    rights?.editionBasis === "public-domain-underlying-work-not-exact-print-edition" &&
+    rights?.transcriptionBasis === "PROJECT-GUTENBERG-LICENSE-EBOOK-13175" &&
+    typeof rights?.legalBasis === "string" &&
+    rights.legalBasis.includes("Lei 9.610/1998 art. 41") &&
+    rights.legalBasis.includes("31 December 1982") &&
+    resource?.license?.datasetRendition === "PROJECT-GUTENBERG-EBOOK-13175" &&
+    resource?.license?.ebookId === 13175 &&
+    resource?.license?.licenseUrl === "https://www.gutenberg.org/policy/license" &&
+    resource?.license?.landingPage === "https://www.gutenberg.org/ebooks/13175";
+  if (!commonResourceValid || (!data185RightsValid && !data196RightsValid)) {
+    throw new Error("La revisión de derechos de la fuente no coincide con una autorización DATA-185 o DATA-196 cerrada.");
   }
   const retrieval = resource.retrieval;
   if (!retrieval || !Number.isSafeInteger(retrieval.byteLength) ||
@@ -232,6 +258,9 @@ export async function trainAuthorizedDevelopmentProfile({
       workLicense: source.manifest.resource.rights.workBasis,
       editionLicense: source.manifest.resource.rights.editionBasis,
       transcriptionLicense: source.manifest.resource.rights.transcriptionBasis,
+      sourceCorpusId: source.manifest.corpusId,
+      sourcePolicyId: source.manifest.policyId,
+      licenseRendition: source.manifest.resource.license.datasetRendition,
       jurisdictionCode: source.manifest.resource.rights.jurisdictionCode,
       rightsReviewReference: source.manifest.resource.rights.reviewerReference
     });

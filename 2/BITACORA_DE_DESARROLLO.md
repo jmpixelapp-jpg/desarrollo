@@ -3831,3 +3831,48 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadió `data/development-corpus/source-fit-review-queue.json` con expedientes pendientes para Tomóchic (es) e I Canti (it). Se guardan métricas, referencias y líneas del Markdown upstream; no texto ni excerpts.
 - Se incorporó una regresión de privacidad: la cola no puede incluir superficies ni excerpts, no permite borrar caracteres automáticamente y no abre gates.
 - Próximo trabajo práctico: cotejar candidatos con folios de 1911 y la edición Hoepli 1920, registrar decisión individual y mantener original/hash/diff en workspace privado.
+
+
+## 2026-12-05 — DATA-196: fuente externa danesa Project Gutenberg
+
+- Se implementa un adaptador específico para el eBook Project Gutenberg 13175 (*Ved Vejen*, Herman Bang), con revisión de plazo patrimonial de la obra original en Brasil y conservación de la licencia/atribución.
+- El adaptador descarga desde el mirror oficial fijado, valida identidad y límites, mantiene el original byte por byte y crea un texto de trabajo UTF-8/NFC con hashes.
+- La auditoría observa idioma, escritura, dirección, warnings, omisiones, estructura, párrafos, puntuación y segmentación; solo entrena cuando todos los diagnósticos exigidos son consistentes.
+- Se añade una excepción cerrada en DATA-194 para este eBook y su licencia Project Gutenberg, sin marcarlo CC0 ni extender permisos a otros eBooks.
+- Se añaden pruebas sintéticas, comandos npm, workflow con adquisición de red en push y documentación de derechos, alcance, límites y próximos pasos.
+- Cobertura acreditable: tag base `da` solamente; no `da-DK`, corpus original propio, gold ni producto.
+
+**Resultado real actualizado:** la ejecución de push #47505005758 completó adquisición desde el mirror oficial, auditoría del bruto y preparado, entrenamiento de perfil privado y limpieza del runner. Los hashes exactos se preservan en manifiesto e índice privados; no se imprimen en el informe público.
+
+**Próximos pasos:** revisar categorías de warnings con el agregado ampliado; conservar localmente el workspace privado si se necesita persistencia; continuar adquisición de fuentes revisadas para idiomas y variantes sin cobertura.
+
+
+## DATA-196 — resultado de adquisición real (run #47505005758)
+
+- GitHub Actions: `success`; build correcto; 4 pruebas DATA-196 pasaron; suite Área 2: **1.311 tests, 1.311 pass, 0 fail**.
+- eBook #13175 (*Ved Vejen*, Herman Bang) descargado desde mirror oficial en workspace privado. El original se conservó byte por byte y se creó texto de trabajo UTF-8/NFC a partir de los marcadores exactos.
+- Texto preparado: 233.050 bytes, 229.620 puntos de código/unidades, 1 chunk, 2.851 párrafos, 7.549 líneas, 1.303 líneas con apariencia de diálogo, 13.106 marcas de puntuación, 39.897 segmentos de palabra y 8.933 segmentos de oración.
+- Calidad: `complete=true`; idioma/escritura/dirección `consistent`; 26 warnings; 0 omisiones. Hashes SHA-256 del bruto y preparado verificados contra manifiesto/índice privados.
+- Perfil estadístico privado n-grama 1/2/3: 1 fuente, 1 idioma, 229.620 puntos; SHA-256 `ca05f6281e22a2b963ad292c01d0dc6e29276db7eed6c68405338eaf3048fc73`; auditoría `profile-audit-passed`.
+- El runner eliminó texto y perfil tras publicar agregados. No hay persistencia en GitHub; utilizar el comando local y el workspace privado ignorado para conservar una copia. Esta fuente externa solo acredita el tag base `da`, no `da-DK`, ni originales propios, gold o producto. No modificó pesos de ningún modelo neuronal.
+- La métrica de 1.303 cuenta líneas con apariencia de diálogo por patrón de formato, no intervenciones dialogales semánticamente validadas.
+- Se amplió el agregado DATA-196 para incluir categorías de warnings, conteos de escrituras y escrituras inesperadas en la siguiente ejecución.
+
+**Próximo paso:** inspeccionar las capas de las 26 advertencias con la nueva ejecución y ampliar el catálogo a otras obras/fuentes revisadas para idiomas y variantes aún sin adquisición demostrada.
+
+
+## DATA-196 — detalle por capa de advertencia (run #47505343322)
+
+| Capa | Warnings |
+|---|---:|
+| Superficie de origen | 4 |
+| Segmentación de grafemas | 3 |
+| Estructura de origen | 4 |
+| Unidades de texto | 4 |
+| Límites de citas | 4 |
+| Secuencias numéricas | 4 |
+| Puntuación | 3 |
+| Marcas ortográficas RTL | 0 |
+| Marcas ortográficas índicas | 0 |
+
+Suma: 26. No se detectaron escrituras inesperadas. Conteos de escritura del observador: latino 172.551; común 57.069; griego, cirílico, han, hiragana, katakana, hangul, árabe, hebreo, devanagari, bengalí, tailandés, tamil, heredado y otros: 0. Los warnings son diagnósticos por capa, no 26 defectos confirmados; requiere inspección privada de la fuente si se necesita determinar causas específicas. No se publicaron fragmentos, offsets ni hashes del texto.

@@ -151,3 +151,30 @@ test("rejects reused base analysis when source format or UTF-16 text length diff
  assert.throws(()=>analyzeMultilingualComprehensionCandidates({snapshot:{...s,sourceFormat:"md"},baseUnderstanding:base,morphosyntaxDrafts:[morph]}),/no corresponde/u);
  assert.throws(()=>analyzeMultilingualComprehensionCandidates({snapshot:{...s,text:s.text+"!"},baseUnderstanding:base,morphosyntaxDrafts:[morph]}),/no corresponde/u);
 });
+
+test("preserves a validated regional locale without claiming variant-specific linguistic rules", async () => {
+  const morphRows = await load(SOURCES.morphosyntax);
+  const morph = morphRows.find(row => row.entryId === "own-ms-en-001");
+  const report = analyzeMultilingualComprehensionCandidates({
+    snapshot: snapshot("The books are on the table.", "regional-locale"),
+    localeTag: "en-GB",
+    morphosyntaxDrafts: [morph]
+  });
+  assert.equal(report.variantTag, "en-GB");
+  assert.equal(report.localeContext.status, "valid");
+  assert.equal(report.localeContext.locale.canonicalTag, "en-GB");
+  assert.equal(report.variantSpecificRulesApplied, false);
+  assert.equal(report.productionEligible, false);
+});
+
+test("rejects malformed, unsupported and base-language-mismatched locale tags", async () => {
+  const morphRows = await load(SOURCES.morphosyntax);
+  const morph = morphRows.find(row => row.entryId === "own-ms-en-001");
+  for (const localeTag of ["en-XX", "fr-CA", "en-u-ca-gregory", "en-"]) {
+    assert.throws(() => analyzeMultilingualComprehensionCandidates({
+      snapshot: snapshot("The books are on the table.", "invalid-locale-" + localeTag),
+      localeTag,
+      morphosyntaxDrafts: [morph]
+    }), /localeTag/u);
+  }
+});

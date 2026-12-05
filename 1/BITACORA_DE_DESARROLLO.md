@@ -1,3 +1,11 @@
+## 2026-12-05 — RUNTIME-30: validación de rangos con índice de líneas
+
+- `canonical-document-model.ts` calculaba la línea de cada extremo recorriendo desde el inicio del texto. En documentos con muchos bloques, separadores o ítems de lista, ese trabajo repetía los mismos prefijos y podía crecer como O(longitud del texto × cantidad de rangos).
+- Se sustituyó por una pasada O(n) que crea offsets de inicio de línea y búsquedas binarias O(log líneas) por extremo. Se conserva la semántica de CRLF como una sola frontera, además de CR y LF individuales.
+- Se agregó una regresión sintética con texto mixto `CRLF / CR / LF`, comprobando un rango multilínea válido y el rechazo de un `lineEnd` incorrecto.
+- Commits: `448504f` (índice), `9f4f91d` (aplicación también a separadores), `e703a6a` (regresión).
+- Validación local no ejecutada desde esta integración; GitHub Actions inició los workflows para el commit `e703a6a`. No declarar PASS hasta que concluyan.
+
 ## 2026-12-04 — RUNTIME-30: cierre de ejecución automática de corpus y restablecimiento de política reference-only
 
 - Se detectó que `.github/workflows/area-1-authorized-corpus-training.yml` se disparaba en cada cambio de pruebas y ejecutaba adquisición/entrenamiento externo. Se sustituyó por CI de regresiones y verificación explícita de que el workflow no contenga pasos de adquisición.

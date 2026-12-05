@@ -470,3 +470,8 @@ La evidencia de conector incluye IDs de tokens y estado de alineación exacta, m
 - Se corrigieron `1/README.md` y este índice para retirar la referencia supersedida `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04` y alinear la documentación operativa con `PROJECT_PERMISSIONS.md` / `AGENTS.md`: consulta externa solo como referencia técnica; adquisición, procesamiento de corpus, fixtures externos, evaluación y entrenamiento bloqueados.
 - Commits: `7d2035e1854e5840122f53db15437a0b921800a8` (README), `25b689a4a738a8a68ac7d998c74dca64a417ac8e` (índice).
 - No se adquirieron ni procesaron datos externos. La corrección es documental; CI pendiente.
+
+## RUNTIME-30 — CI posterior a la reconciliación de permisos (2026-12-05)
+
+- Workflow [#47479035717](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47479035717), commit `a5badbe340e6c8417e25d554c00e2da6d7c28e70`: type-check/build, pruebas sintéticas propias, parseo de entrypoints heredados y verificación de hard-stops completados con `success`.
+- No ejecutó adquisición, procesamiento ni entrenamiento de corpus externo. Este resultado valida la suite de RUNTIME-30 para ese HEAD; no constituye aceptación gold.

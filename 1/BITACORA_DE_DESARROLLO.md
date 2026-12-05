@@ -5,7 +5,7 @@
 - El runner actual sigue verificando lectura UTF-8, locale, estructura/segmentación disponible y reconstrucción exacta. **No ejecuta análisis lingüístico profundo sobre esas obras**, porque no se pasan paquetes aprobados a `processLanguageDocument`.
 - Se añaden contadores de notas culturales sin guardar sus textos y estados explícitos para validación humana aún no realizada.
 - Commits de código/pruebas: `7bb07298683681742256fb82e77dc121f9a6b0bb` y `7b45ee339c56c7f67958acfa2f5a75796375dda1`; reporte: [RUNTIME30_REAL_TEXT_LAYER_COVERAGE_2026-12-05.md](docs/RUNTIME30_REAL_TEXT_LAYER_COVERAGE_2026-12-05.md).
-- CI al corte: literatura real #47498706263 pendiente; política/sintéticas #47498706279 en ejecución; suite Área 1 #47498706265 pendiente; integración #47498706320 en ejecución. No declarar PASS hasta cierre.
+- CI confirmado: #47498706279 terminó `success` con **2.266/2.266 pruebas, 0 fallidas y 9/9 controles de política PASS**; incluye las dos regresiones nuevas de cobertura por capa. Literatura real #47498706263 sigue pendiente y todavía no tiene jobs; por eso no hay resultado de adquisición/ejecución sobre las obras. Área 1 #47498706265 e integración #47498706320 quedaron canceladas tras pushes concurrentes posteriores; no se interpretan como fallos.
 - Permiso vigente: solo texto de la allowlist CC0/dominio público para pruebas funcionales temporales; sin entrenamiento, perfiles, n-gramas, datasets derivados ni incorporación al producto. No se modificaron carpetas 2/3.
 - Aceptación gold sigue en **0/30 idiomas y 0/97 variantes**.
 - Siguiente: cerrar CI, preparar recursos propios revisados por variante para que las capas sí se ejecuten sobre texto real y crear casos gold con doble revisión independiente y adjudicación.

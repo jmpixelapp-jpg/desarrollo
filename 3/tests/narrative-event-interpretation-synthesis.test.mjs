@@ -112,6 +112,7 @@ test("adds earlier same-document knowledge and memory as candidate context for c
  assert.equal(decision.precedingKnowledgeContext[0].declaredContradictionStatus,"no-declared-contradiction");
  assert.equal(decision.precedingKnowledgeContext[5].declaredContradictionStatus,"declared-against-prior-observation");
  assert.deepEqual(decision.precedingKnowledgeContext[5].relatedPriorEntryIds,["baseline-knowledge","midpoint-knowledge","prior-chapter-knowledge"]);
+ assert.ok(!decision.precedingKnowledgeContext[5].relatedPriorEntryIds.includes("foreign-character-reused-group"));
  assert.equal(decision.precedingKnowledgeContext[5].contextStatus,"earlier-ordered-observation");
  assert.equal(decision.precedingKnowledgeContext[5].scopedCharacterId,"chapter-1@1::ana");
  assert.equal(decision.precedingKnowledgeContext[5].sourceRelation,"contradicted");

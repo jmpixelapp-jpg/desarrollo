@@ -149,9 +149,9 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly morphology: "optional-reviewed-exact-form-lookup-with-unicode-case-fold-and-variant-scoped-prefix-suffix-and-circumfix-paradigm-generation";
   readonly syntax: "optional-reviewed-exact-sentence-and-reviewed-morphology-anchored-lemma-upos-sequence";
   readonly grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-complete-explicit-ud-feats-preservation-and-selected-agreement-diagnostics";
-  readonly contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention";
+  readonly contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-adjacent-sentence-window-and-explicit-abstention";
   readonly semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence";
-  readonly idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-context-evidence-and-abstention";
+  readonly idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-adjacent-sentence-context-and-abstention";
   readonly interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-source-spans-recomputed-contextual-pragmatic-decisions-and-semantic-role-morphology-provenance";
   readonly transliteration: "not-implemented";
   readonly visualBidiReordering: "not-implemented";
@@ -373,9 +373,9 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   morphology: "optional-reviewed-exact-form-lookup-with-unicode-case-fold-and-variant-scoped-prefix-suffix-and-circumfix-paradigm-generation",
   syntax: "optional-reviewed-exact-sentence-and-reviewed-morphology-anchored-lemma-upos-sequence",
   grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-complete-explicit-ud-feats-preservation-and-selected-agreement-diagnostics",
-  contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention",
+  contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-adjacent-sentence-window-and-explicit-abstention",
   semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence",
-  idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-context-evidence-and-abstention",
+  idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-adjacent-sentence-context-and-abstention",
   interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-source-spans-recomputed-contextual-pragmatic-decisions-and-semantic-role-morphology-provenance",
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",

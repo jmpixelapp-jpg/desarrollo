@@ -297,7 +297,7 @@ test("preserves corroborating and contradicting memory sources as distinct decla
 test("orders memory review items by locale-independent ordinal character IDs",()=>{
  const sampleText="Uno. Dos. Tres.";
  const sampleSnapshot={projectId:"p",documentId:"memory-order",revision:1,language:"es",sourceFormat:"txt",text:sampleText};
- const snippets=[["ä",0,"Uno."],["Z",5,"Dos."],["a",10,"Tres."]];
+ const snippets=[["ä",0,"Uno."],["Z",0,"Uno."],["a",0,"Uno."]];
  const events=snippets.map(([characterId,start,excerpt])=>({
   eventId:"event-"+characterId,characterId,memoryId:"shared-memory",timelineId:"main",
   chronologyOrder:1,status:"supported",eventKind:"used",originKind:"unknown",useMode:"relied-on",

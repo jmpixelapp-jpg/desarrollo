@@ -28,12 +28,15 @@ Se trabaja de forma explícita en las cinco prioridades obligatorias: **comprens
 - `src/multilingual-pragmatic-figurative-candidate-analysis.ts`: actos de habla, registro, cortesía y figuras candidatas; 240 borradores en 30 idiomas. El texto objetivo puede ser distinto del ejemplo de referencia.
 - `src/multilingual-contextual-lexical-sense-analysis.ts`: 180 sentidos contextuales y 60 anotaciones polisémicas. Compara características normalizadas de contexto; mantiene sentidos competidores y se abstiene si no hay evidencia suficiente o si hay empate.
 - `src/multilingual-lexical-relation-candidate-analysis.ts`: 60 pares de sinonimia aproximada y 60 pares de antonimia/conversión. Solo genera candidatos si ambos miembros aparecen en el documento y mantiene sus spans/contextos separados.
+- `src/multilingual-comprehension-candidate-pipeline.ts`: orquestador que ejecuta los cuatro analizadores sobre un mismo snapshot, informa cobertura parcial/completa de módulos candidatos, reúne reportes y colas de revisión sin declarar comprensión confirmada.
+- `tests/multilingual-comprehension-candidate-pipeline.test.mjs`: prueba los cuatro módulos juntos y la omisión explícita cuando faltan borradores.
+- `tests/integration/runtime-30-unified-comprehension-candidate-pipeline.integration.test.mjs`: conecta un documento canónico de RUNTIME-30 con la tubería unificada; pendiente de un run transversal no cancelado.
 - `tests/integration/runtime-30-contextual-lexical-senses.integration.test.mjs`: conecta 30 ejemplos léxicos y 60 polisémicos con RUNTIME-30 y Área 3.
 - `tests/integration/runtime-30-lexical-relations.integration.test.mjs`: conecta 60 pares sinonímicos y 60 pares antonímicos/conversos con RUNTIME-30 y Área 3.
 
 ### Validación
 
-Área 3 [CI #47450491461](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47450491461), SHA `d83054e9`: **2.694/2.694 PASS**, type-check y build exitosos. Incluye las pruebas candidatas de sentidos polisémicos, empate/ambigüedad y relaciones léxicas. Los workflows de integración RUNTIME-30→Área 3 añadidos están presentes, pero sus ejecuciones fueron canceladas por commits simultáneos; todavía no declarar integración end-to-end aprobada.
+Área 3 [CI #47451460645](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47451460645), SHA `78b28534`: **2.698/2.698 PASS**, type-check y build exitosos. Incluye el orquestador y su prueba de los cuatro módulos sobre el mismo snapshot. La integración RUNTIME-30→tubería está añadida, pero el workflow global 1→2→3 se canceló; Área 2→3 continúa en ejecución. No declarar la integración transversal aprobada.
 
 Los 120/240/180/60 registros fuente continúan pendientes de revisión y no-gold. Ningún módulo los incorpora al producto. La aceptación sigue **0/30 idiomas y 0/97 variantes**. Modismos revisados: aún no hay inventario; la pragmática/cultura se mantiene como candidata y requiere revisión nativa regional.
 

@@ -25,6 +25,7 @@ on:
       - main
       - data30/data185-authorized-development-mainline-v2
       - data30/data194-authorized-corpus-training-20261205
+      - data30/data195-profile-scoring-diagnostics-20261205
     paths:
       - "PROJECT_PERMISSIONS.md"
       - "AGENTS.md"

@@ -301,3 +301,11 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Nuevo índice compuesto documento+revisión+personaje+línea temporal para recuperar conocimiento/memoria anterior a decisiones sin filtrar todas las observaciones del documento.
 - El límite temporal estricto se mantiene y los estados ambiguos/empates siguen marcados para revisión.
 - Regresión sintética: 1.200 observaciones; una decisión recibe solo sus 50 observaciones anteriores correspondientes. Commits `4c6f44f92385e5b6f76fe1cbf6c847208ef270e0` y `4a79cad5374894eb2301e1db3df678bd40e6c1ed`. CI pendiente.
+
+## COMPRENSIÓN-30 — indexación de diálogo previo por participante (2026-12-04)
+
+- `narrative-event-interpretation-synthesis.ts` añade un índice compuesto por acontecimiento, timeline y participante para recuperar el diálogo anterior de una decisión sin recorrer todos los turnos candidatos del acontecimiento para cada personaje.
+- Se conserva la validación exacta de proyecto, documento, revisión, span anterior, timeline y participación como hablante o destinatario. Los turnos ambiguos siguen en `review-required`; no se infiere influencia causal ni comprensión.
+- Regresión sintética con 1.200 turnos irrelevantes, un turno pertinente y otro del timeline alternativo; el expediente debe conservar exclusivamente el turno pertinente.
+- Código y prueba incorporados en esta tanda. Validación de build, TypeScript y suites pendiente de CI sobre el HEAD resultante.
+- Próximo paso: enlazar diálogo con adquisición explícita de conocimiento solo cuando exista evidencia de transmisión y recepción anotada; mantener separados el acto de comunicar, el conocimiento adquirido y la decisión posterior.

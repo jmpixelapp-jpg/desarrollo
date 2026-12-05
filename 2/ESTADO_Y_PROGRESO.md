@@ -1,3 +1,11 @@
+## 2026-12-05 — precisión de pronombres de participantes
+
+- Se corrigió la lista de pronombres admitidos por `pronoun-antecedents`: antes mezclaba pronombres personales de sujeto con clíticos y formas de objeto (`lo`, `le`, `him`, `her`, etc.).
+- El módulo modela referencias de participantes de diálogo (`speaker` / `addressee`), por lo que esas formas de objeto podían producir candidatos de participante incorrectos.
+- Ahora la validación acepta únicamente formas personales de sujeto incluidas explícitamente en el inventario por idioma (`es`, `pt`, `en`). La detección de clíticos/objetos queda fuera de este módulo y requiere un analizador de función sintáctica independiente.
+- Se añadió una regresión para español, portugués e inglés. No se confirma correferencia ni se modifica el estado de los gates de comprensión.
+- Validación CI pendiente.
+
 > **REGLA TRANSVERSAL VIGENTE — 2026-12-04:** las carpetas 1 (RUNTIME-30), 2 (DATA-30) y 3 (COMPRENSIÓN-30) trabajan simultáneamente. Ninguna espera el cierre de otra para desarrollar componentes, pruebas, datos, análisis o documentación independientes. Los gates son criterios separados de aceptación; las dependencias técnicas solo condicionan la integración que realmente las necesita. Los registros históricos de este documento no reactivan reglas secuenciales. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 

@@ -219,3 +219,88 @@ test("public runtime reports unverified edges when exact morphology evidence is 
   assert.equal(subject.dependent.evidenceStatus, "unverified");
   assert.equal(subject.dependent.morphologyTokenStatus, "unmatched");
 });
+
+
+async function runWithMorphologyRows(rows) {
+  const morphologyPackage = makeManifest("morphology", "runtime-morphology-en", rows);
+  const syntaxPackage = makeManifest("syntax", "runtime-syntax-en", [{
+    schemaVersion: "1.0.0",
+    entryId: "en:basic-clause:a-lamp-shines",
+    variantTag: "en",
+    sentence: SENTENCE,
+    tokens: TOKENS,
+    dependencies: DEPENDENCIES
+  }]);
+  const [morphology, syntax] = await Promise.all([
+    loadApprovedLanguageMorphologyFromPackage({
+      languageTag: "en",
+      manifest: morphologyPackage.manifest,
+      assets: [{ resourceId: "runtime-morphology-en", bytes: morphologyPackage.bytes }]
+    }),
+    loadApprovedLanguageSyntaxFromPackage({
+      languageTag: "en",
+      manifest: syntaxPackage.manifest,
+      assets: [{ resourceId: "runtime-syntax-en", bytes: syntaxPackage.bytes }]
+    })
+  ]);
+  assert.equal(morphology.status, "loaded", morphology.error?.message);
+  assert.equal(syntax.status, "loaded", syntax.error?.message);
+  return processLanguageDocument({
+    projectId: "runtime-morphosyntax-integration",
+    documentId: "en-a-lamp-shines",
+    revision: 1,
+    fileName: "sample.txt",
+    bytes: new TextEncoder().encode(SENTENCE),
+    languageTag: "en",
+    approvedMorphologyEntries: morphology.entries,
+    approvedSyntaxEntries: syntax.entries
+  });
+}
+
+const baseMorphologyRows = [
+  { schemaVersion: "1.0.0", entryId: "en:a:det", variantTag: "en", surfaceForm: "A", lemma: "a", upos: "DET", featureBundle: "_" },
+  { schemaVersion: "1.0.0", entryId: "en:lamp:noun", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "NOUN", featureBundle: "Number=Sing" },
+  { schemaVersion: "1.0.0", entryId: "en:shines:verb", variantTag: "en", surfaceForm: "shines", lemma: "shine", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin" }
+];
+
+test("public runtime exposes a cross-layer UPOS conflict and preserves the original dependency", async () => {
+  const rows = baseMorphologyRows.map(row => row.surfaceForm === "lamp" ? { ...row, upos: "VERB" } : row);
+  const result = await runWithMorphologyRows(rows);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const profile = result.grammaticalRelationProfiles[0].analysis;
+  assert.equal(profile.status, "partial");
+  assert.ok(profile.coverage.conflictCount > 0);
+  const subject = profile.candidates[0].relations.find(relation => relation.dependency.relation === "nsubj");
+  assert.equal(subject.dependency.headId, 3);
+  assert.equal(subject.dependent.syntaxUpos, "NOUN");
+  assert.deepEqual(subject.dependent.morphologyCandidateUpos, ["VERB"]);
+  assert.equal(subject.status, "conflict");
+});
+
+test("public runtime preserves homograph UPOS ambiguity across syntax and morphology", async () => {
+  const rows = [
+    ...baseMorphologyRows.filter(row => row.surfaceForm !== "lamp"),
+    { schemaVersion: "1.0.0", entryId: "en:lamp:noun", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "NOUN", featureBundle: "Number=Sing" },
+    { schemaVersion: "1.0.0", entryId: "en:lamp:verb", variantTag: "en", surfaceForm: "lamp", lemma: "lamp", upos: "VERB", featureBundle: "VerbForm=Fin" }
+  ];
+  const result = await runWithMorphologyRows(rows);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const profile = result.grammaticalRelationProfiles[0].analysis;
+  assert.equal(profile.status, "partial");
+  assert.ok(profile.coverage.ambiguousCount > 0);
+  const subject = profile.candidates[0].relations.find(relation => relation.dependency.relation === "nsubj");
+  assert.equal(subject.dependent.evidenceStatus, "ambiguous");
+  assert.deepEqual(subject.dependent.morphologyCandidateUpos, ["NOUN", "VERB"]);
+});
+
+test("public runtime marks syntax relations unverified when morphology has no exact form", async () => {
+  const rows = baseMorphologyRows.filter(row => row.surfaceForm !== "lamp");
+  const result = await runWithMorphologyRows(rows);
+  assert.notEqual(result.status, "rejected", result.error?.message);
+  const profile = result.grammaticalRelationProfiles[0].analysis;
+  assert.equal(profile.status, "partial");
+  assert.ok(profile.coverage.unverifiedCount > 0);
+  const subject = profile.candidates[0].relations.find(relation => relation.dependency.relation === "nsubj");
+  assert.equal(subject.dependent.evidenceStatus, "unverified");
+  assert.equal(subject.dependent.morphologyTokenStatus, "unmatched");
+});

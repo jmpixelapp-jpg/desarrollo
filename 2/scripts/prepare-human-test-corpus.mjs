@@ -12,8 +12,7 @@ import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
-  observeNarrativeSourceSurface,
-  sha256Utf8
+  observeNarrativeSourceSurface
 } from "../dist/index.js";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
@@ -177,6 +176,7 @@ function compactObservation(language, documentId, text, chunks) {
   const warningCounts = Object.create(null);
   const warningMessages = new Set();
   const languageFitStatuses = [];
+  const dialogueCandidates = [];
   let codePointCount = 0;
   let graphemeCount = 0;
   let textUnitCount = 0;
@@ -187,6 +187,9 @@ function compactObservation(language, documentId, text, chunks) {
   let quoteStatus = "complete";
   let punctuationStatus = "complete";
   let orthographicStatus = "complete";
+  let textUnitsStatus = "complete";
+  let numericSequenceStatus = "complete";
+  let sourceSurfaceStatus = "complete";
   let malformedSurrogateCount = 0;
 
   for (let index = 0; index < chunks.length; index += 1) {
@@ -213,6 +216,9 @@ function compactObservation(language, documentId, text, chunks) {
     if (observation.quoteBoundaries.status !== "complete") quoteStatus = "partial";
     if (observation.punctuation.status !== "complete") punctuationStatus = "partial";
     if (observation.orthographicEvidence.processingStatus !== "complete") orthographicStatus = "partial";
+    if (observation.textUnits.status !== "complete") textUnitsStatus = "partial";
+    if (observation.numericSequences.status !== "complete") numericSequenceStatus = "partial";
+    if (observation.status !== "complete") sourceSurfaceStatus = "partial";
 
     for (const [layer, count] of Object.entries(observation.warningLayerCounts)) {
       warningCounts[layer] = (warningCounts[layer] ?? 0) + count;
@@ -231,6 +237,26 @@ function compactObservation(language, documentId, text, chunks) {
         text: text.slice(start, end)
       }));
     }
+    // Line-initial em/en dashes are retained only as possible dialogue-turn markers;
+    // bullet lists and other dash uses can look identical without contextual review.
+    for (const match of chunk.text.matchAll(/^[ \\t]*(—|–)[ \\t]*(\\S[^\\n]*)/gmu)) {
+      const lineStart = match.index ?? 0;
+      const markerIndex = match[0].indexOf(match[1]);
+      const start = chunk.start + lineStart + markerIndex;
+      const textStart = start + match[1].length;
+      const end = chunk.start + lineStart + match[0].length;
+      dialogueCandidates.push(Object.freeze({
+        ordinal: dialogueCandidates.length,
+        kind: "line-initial-dash",
+        start,
+        end,
+        marker: match[1],
+        textStart,
+        text: text.slice(textStart, end),
+        classification: "possible-dialogue-or-list-marker"
+      }));
+    }
+
     for (const item of observation.quoteBoundaries.quotedSpans) {
       const start = chunk.start + item.start;
       const end = chunk.start + item.end;
@@ -252,8 +278,8 @@ function compactObservation(language, documentId, text, chunks) {
     languageFitStatuses.includes("mixed") ? "mixed" :
     languageFitStatuses.includes("partial") ? "partial" :
     languageFitStatuses.includes("unverifiable") ? "unverifiable" : "consistent";
-  const complete = [structureStatus, graphemeStatus, quoteStatus, punctuationStatus, orthographicStatus]
-    .every(status => status === "complete");
+  const complete = [structureStatus, graphemeStatus, quoteStatus, punctuationStatus, orthographicStatus,
+    textUnitsStatus, numericSequenceStatus, sourceSurfaceStatus].every(status => status === "complete");
 
   return Object.freeze({
     status: complete ? "complete" : "partial",
@@ -264,6 +290,8 @@ function compactObservation(language, documentId, text, chunks) {
     sentenceCandidates: Object.freeze(sentenceCandidates),
     quotedSpanCandidates: Object.freeze(quoteCandidates),
     quotedSpanCount: quoteCandidates.length,
+    dialogueCandidates: Object.freeze(dialogueCandidates),
+    dialogueCandidateCount: dialogueCandidates.length,
     dialogueAttribution: "not-performed",
     languageFitStatus,
     layers: Object.freeze({
@@ -271,7 +299,10 @@ function compactObservation(language, documentId, text, chunks) {
       graphemeSegmentation: graphemeStatus,
       quoteBoundaries: quoteStatus,
       punctuation: punctuationStatus,
-      orthographicEvidence: orthographicStatus
+      orthographicEvidence: orthographicStatus,
+      textUnits: textUnitsStatus,
+      numericSequences: numericSequenceStatus,
+      sourceSurface: sourceSurfaceStatus
     }),
     punctuationMarkCount,
     malformedSurrogateCount,
@@ -476,7 +507,8 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_WORK
       graphemeCount: record.prepared.graphemeCount,
       punctuationMarkCount: record.prepared.punctuationMarkCount,
       warningCount: record.diagnostics.warnings.length,
-      omissionCount: record.diagnostics.omissions.length
+      omissionCount: record.diagnostics.omissions.length,
+      dialogueCandidateCount: record.diagnostics.dialogueCandidateCount
     }))
   };
   const manifestOutputBytes = Buffer.from(JSON.stringify(preparationManifest, null, 2) + "\n", "utf8");

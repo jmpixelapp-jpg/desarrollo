@@ -2408,3 +2408,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Ajusté la prueba de integración léxica para seleccionar ejemplos compatibles con los límites realmente admitidos y comprobar el estado a partir de los caracteres adyacentes a la evidencia, no de una clasificación demasiado amplia por idioma. Commit: `4d63fe1e573d37c64e726ed3307166d1f42d6b7d`.
 - La prueba de pragmática ya contiene un caso útil de regresión: la respuesta indonesia con `Ya` al inicio y `saya` en la misma oración debe producir una sola coincidencia, no dos.
 - Validación pendiente sobre el nuevo HEAD. No afirmar aún mejora general de comprensión ni cobertura nativa: esta corrección reduce falsos positivos de coincidencia superficial.
+
+
+### 2026-12-05 — endurecer el criterio morfológico tras una regresión de integración
+
+- La primera corrección de coincidencias con morfemas adjuntos no fue suficiente: CI reprodujo que `Ya` seguía coincidiendo al final de `saya`, porque el heurístico de un límite lateral también aceptaba ese sufijo accidental.
+- Ajuste definitivo de esta tanda: en análisis pragmático/figurativo, los marcadores se consideran expresiones completas; para idiomas con morfemas adjuntos se exige límite de token completo hasta que exista segmentación morfológica específica. En análisis léxico, el heurístico de un límite lateral solo se permite para formas de al menos tres puntos de código; las formas más cortas requieren token completo. Los idiomas no segmentados conservan su vía separada.
+- Commits: `8eade1284d80b1a8ad17378b95a02d51b1f2de18` (pragmática), `47cec46ac6ba82106f65fc237b8ac1b40ac59dd3` (léxico), `e988bf990a25e67223ac59f400137f0ba285489b` (helper de integración), `e23af85ee29fdf50d43a24c0b59d6aa39971758d` (regresión explícita: «Ya» independiente y no dentro de «saya»).
+- La ejecución transversal anterior aprobó builds y suites unitarias de las tres áreas, pero falló en la integración real por este falso positivo. La nueva validación está pendiente; no declarar la integración aprobada hasta que el caso pase.

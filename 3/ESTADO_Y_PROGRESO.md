@@ -423,3 +423,10 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La salida usa comparación ordinal UTF-16 para eventId, characterId, memoryId y reason.
 - Nueva regresión sintética con identificadores de personajes `Z`, `a` y `ä`.
 - No se incorporaron corpus externos; CI pendiente.
+
+
+## 2026-12-05 — determinismo de evolución de conocimiento y memoria
+
+- La consolidación entre documentos desempata entradas y tracks con comparación ordinal UTF-16, independiente del locale.
+- Se añadió prueba de permutación de eventos con IDs Unicode; compara la secuencia de tracks y entradas.
+- No se incorporaron corpus externos; validación CI pendiente.

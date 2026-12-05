@@ -413,3 +413,8 @@ El índice de contexto previo usa la clave compuesta `projectId + documentId + r
 ### Clave de aislamiento para contexto dialogal y transferencia de conocimiento
 
 Los dos consumidores del índice dialogal (`precedingDialogueContext` y `dialogueKnowledgeTransferContext`) deben consultar con la misma clave: proyecto, documento, revisión, timeline y personaje. Las regresiones cubren turnos ajenos de otro proyecto y otra revisión; se mantienen además las condiciones de precedencia, transmisión explícita y evidencia compatible. Validación automatizada pendiente.
+
+
+### COMPRENSIÓN-30 — anotaciones causales múltiples por par de eventos
+
+La síntesis conserva todas las anotaciones causales paralelas y sus evidencias. La agregación no oculta una relación ambigua detrás de otra respaldada: el par solo se informa como respaldado cuando todos sus enlaces lo están. Regresión sintética añadida; CI pendiente. Commits `7d4da5a`, `f8a5d75`, `46647d0`.

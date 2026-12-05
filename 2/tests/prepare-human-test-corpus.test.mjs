@@ -4,7 +4,9 @@ import {
   DATA30_PREPARATION_VERSION,
   derivePreparedText,
   splitGraphemeSafeChunks,
-  splitParagraphs
+  splitParagraphs,
+  findLineInitialDashCandidates,
+  findDuplicateParagraphGroups
 } from "../scripts/prepare-human-test-corpus.mjs";
 
 test("DATA-30 creates a derived NFC/LF text without changing its source string", () => {
@@ -41,4 +43,23 @@ test("DATA-30 chunks at grapheme boundaries and never split a combining sequence
 test("DATA-30 rejects NUL and invalid limits before preparing text", () => {
   assert.throws(() => derivePreparedText("a\u0000b"), /NUL/u);
   assert.throws(() => splitGraphemeSafeChunks("text", 0), /no son válidos/u);
+});
+
+test("DATA-30 preserves ambiguous dialogue turn markers without inventing speakers", () => {
+  const text = "—¿Vienes mañana?\n–Sí, después del trabajo.\n- This is a list item.";
+  const candidates = findLineInitialDashCandidates(text);
+  assert.equal(candidates.length, 2);
+  assert.equal(candidates[0].classification, "possible-dialogue-or-list-marker");
+  assert.equal(candidates[0].text, "¿Vienes mañana?");
+  assert.equal(candidates[1].text, "Sí, después del trabajo.");
+  assert.equal(Object.hasOwn(candidates[0], "speaker"), false);
+});
+
+test("DATA-30 finds exact duplicate paragraphs and preserves their ordinals", () => {
+  const paragraphs = splitParagraphs("Repeated line.\\n\\nOther line.\\n\\nRepeated line.");
+  const groups = findDuplicateParagraphGroups(paragraphs);
+  assert.equal(groups.length, 1);
+  assert.deepEqual(groups[0].paragraphOrdinals, [0, 2]);
+  assert.equal(groups[0].duplicateOccurrenceCount, 1);
+  assert.match(groups[0].textSha256, /^[a-f0-9]{64}$/u);
 });

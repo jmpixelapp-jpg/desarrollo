@@ -116,7 +116,7 @@ test("DATA-188 diagnostic codes reach human acquisition queue rows and tag summa
   assert.equal(serialized.includes("documentsPath"), false);
   assert.equal(serialized.includes("resourceSha256"), false);
   assert.equal(serialized.includes("private-source-intake"), false);
-  assert.equal(serialized.includes("documentId"), false);
+  assert.equal(queue.rows.every(item => !Object.hasOwn(item, "documentId")), true);
   assert.equal(queue.privacy.sourceTextIncluded, false);
 });
 

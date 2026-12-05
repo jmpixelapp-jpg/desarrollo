@@ -3458,3 +3458,9 @@ Ajuste posterior de validación: el agregador ahora comprueba estructura de even
 - [x] Preservar `limit-reached` y `processedInterventions` del productor de Área 2; propagar estado agregado `partial` sin ocultar omisiones.
 - [x] Añadir regresión para el envelope parcial.
 - [ ] Confirmar suite completa de Área 2, Área 3 y la prueba real Área 2→3 del workflow `47497151862`.
+
+
+- [x] Conectar los resultados reales de `discoverPronounAntecedentCandidates` de Área 2 al análisis de proyecto de Área 3 usando el adaptador de pronombres existente.
+- [x] Verificar snapshot completo, conservar informes sin hallazgos y mantener la resolución no confirmada.
+- [x] Añadir prueba de integración que ejecuta el productor de Área 2 y consume su salida en Área 3.
+- [ ] Confirmar la nueva suite y la integración cruzada en CI.

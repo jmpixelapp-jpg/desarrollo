@@ -16,6 +16,7 @@ on:
           - fr-candide-beuchot-1829-pd-cc0
           - pt-memorias-posthumas-1881-pd-cc0
           - it-i-canti-leopardi-1920-pd-cc0
+          - cs-babicka-1924-pd-cc0
   push:
     branches:
       - main
@@ -138,6 +139,17 @@ jobs:
             --workspace "$DATA163_PRIVATE_WORKSPACE" \
             | tee "$RUNNER_TEMP/data163-italian-aggregate-report.json"
 
+      - name: Acquire Czech PD/CC0 Babička 1924 edition into separate private staging
+        if: ${{ github.event_name == 'push' || inputs.sample == 'all' || inputs.sample == 'cs-babicka-1924-pd-cc0' }}
+        env:
+          DATA163_PRIVATE_WORKSPACE: ${{ runner.temp }}/data163-human-test-corpus-cs
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:human-test-github-sample -- \
+            --sample cs-babicka-1924-pd-cc0 \
+            --workspace "$DATA163_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data163-czech-aggregate-report.json"
+
       - name: Publish privacy-safe aggregate results to job summary
         if: always()
         run: |
@@ -148,7 +160,8 @@ jobs:
             "$RUNNER_TEMP/data163-english-aggregate-report.json" \
             "$RUNNER_TEMP/data163-french-aggregate-report.json" \
             "$RUNNER_TEMP/data163-portuguese-aggregate-report.json" \
-            "$RUNNER_TEMP/data163-italian-aggregate-report.json"; do
+            "$RUNNER_TEMP/data163-italian-aggregate-report.json" \\
+            "$RUNNER_TEMP/data163-czech-aggregate-report.json"; do
             if [ -f "$report" ]; then
               echo "" >> "$GITHUB_STEP_SUMMARY"
               echo "### $(basename "$report")" >> "$GITHUB_STEP_SUMMARY"
@@ -165,7 +178,9 @@ jobs:
           DATA163_PRIVATE_WORKSPACE_FR: ${{ runner.temp }}/data163-human-test-corpus-fr
           DATA163_PRIVATE_WORKSPACE_PT: ${{ github.workspace }}/2/.private-human-test-corpus/github-pt
           DATA163_PRIVATE_WORKSPACE_IT: ${{ runner.temp }}/data163-human-test-corpus-it
+          DATA163_PRIVATE_WORKSPACE_CS: ${{ runner.temp }}/data163-human-test-corpus-cs
         run: |
           rm -rf -- "$DATA163_PRIVATE_WORKSPACE_TA" "$DATA163_PRIVATE_WORKSPACE_ES" \
             "$DATA163_PRIVATE_WORKSPACE_EN" "$DATA163_PRIVATE_WORKSPACE_FR" \
-            "$DATA163_PRIVATE_WORKSPACE_PT" "$DATA163_PRIVATE_WORKSPACE_IT"
+            "$DATA163_PRIVATE_WORKSPACE_PT" "$DATA163_PRIVATE_WORKSPACE_IT" \\
+            "$DATA163_PRIVATE_WORKSPACE_CS"

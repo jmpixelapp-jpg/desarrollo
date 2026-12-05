@@ -3842,3 +3842,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Regresión: documento zh con ICU disponible y es con ICU `not-applicable`; se verifica que las métricas permanecen separadas.
 - Contrato: [SOURCE_ACQUISITION_BATCH_0.6.0](docs/SOURCE_ACQUISITION_BATCH_0.6.0.md).
 - CI pendiente; no se declara aprobación hasta build y suite del área.
+
+## DATA-30 — preparación UTF-8/Unicode estricta (2026-12-05)
+
+- Se añadieron regresiones al intake JSONL para BOM UTF-8, bytes inválidos (aunque su hash bruto figure en el manifiesto) y sustitutos Unicode aislados en el texto de un documento.
+- Se confirma que la representación decodificada debe corresponder exactamente a los bytes originales; no se acepta reemplazar bytes inválidos por U+FFFD.
+- Se mantiene la preservación de texto, bytes, hash y firma originales. La vista normalizada para deduplicación sigue siendo efímera y no reescribe el recurso.
+- Archivos: `tests/source-corpus-jsonl-ingestion.test.mjs`, especificación [SOURCE_CORPUS_JSONL_INGESTION_0.1.0](docs/SOURCE_CORPUS_JSONL_INGESTION_0.1.0.md).
+- CI pendiente para el conjunto de cambios de esta rama.

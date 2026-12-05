@@ -2508,3 +2508,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Regresión sintética: conocimiento base → anotación posterior de contradicción → decisión; comprueba enlace exacto al antecedente. CI, build, TypeScript y suite siguen pendientes de ejecución sobre el HEAD actualizado.
 - Commits: `a74f246` (proyección), `6f01419` (regresión).
 - Próximo paso: ampliar casos negativos para empates, observaciones ambiguas, timelines/documentos distintos y contradicciones múltiples; después validar CI.
+
+
+### 2026-12-05 — COMPRENSIÓN-30: endurecer la regresión de contradicciones
+
+- Amplié la regresión de contexto previo para separar dos escenarios: una contradicción declarada con antecedente fiable del mismo `itemId`, y una contradicción declarada ambigua sin antecedente fiable.
+- La prueba verifica que la primera conserva el vínculo exacto al antecedente; la segunda permanece `review-required` y no inventa `relatedPriorEntryIds`. También corrige las aserciones de posición tras introducir el conocimiento base, comprobando que la procedencia `contradicted` pertenece a la entrada correcta.
+- Commit de prueba: `91a09a5`. No se ejecutaron localmente pruebas ni TypeScript; CI del nuevo HEAD debe confirmar el comportamiento.
+- Próximo paso: validar la regresión y extenderla a contradicciones múltiples, revisiones distintas y cronología empatada.

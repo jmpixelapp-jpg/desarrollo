@@ -18,12 +18,14 @@ const AREA2_DIR = resolve(SCRIPT_DIR, "..");
 const DEFAULT_PRIVATE_ROOT = resolve(AREA2_DIR, ".private-human-test-corpus");
 const WIKISOURCE_CATALOG = resolve(AREA2_DIR, "data/human-test-corpus/verified-source-catalog.json");
 const GITHUB_CATALOG = resolve(AREA2_DIR, "data/human-test-corpus/verified-github-source-catalog.json");
+const EXTERNAL_CATALOG = resolve(AREA2_DIR, "data/human-test-corpus/verified-external-source-catalog.json");
 const MAX_CHILD_OUTPUT_BYTES = 8 * 1024 * 1024;
 const CHILD_TIMEOUT_MS = 180_000;
 
 const ADAPTERS = Object.freeze({
   wikisource: resolve(SCRIPT_DIR, "acquire-human-pd-cc0-test-corpus.mjs"),
-  github: resolve(SCRIPT_DIR, "acquire-human-pd-cc0-github-test-corpus.mjs")
+  github: resolve(SCRIPT_DIR, "acquire-human-pd-cc0-github-test-corpus.mjs"),
+  litteraturbanken: resolve(SCRIPT_DIR, "acquire-litteraturbanken-jerusalem-i-private-corpus.mjs")
 });
 
 function fail(message) {
@@ -51,15 +53,18 @@ function requireCatalog(value, expectedId, label) {
 }
 
 export async function loadApprovedBatchPlan() {
-  const [wikiBytes, githubBytes] = await Promise.all([
+  const [wikiBytes, githubBytes, externalBytes] = await Promise.all([
     readFile(WIKISOURCE_CATALOG),
-    readFile(GITHUB_CATALOG)
+    readFile(GITHUB_CATALOG),
+    readFile(EXTERNAL_CATALOG)
   ]);
   let wikiCatalog;
   let githubCatalog;
+  let externalCatalog;
   try {
     wikiCatalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(wikiBytes));
     githubCatalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(githubBytes));
+    externalCatalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(externalBytes));
   } catch {
     fail("un catálogo no contiene JSON UTF-8 válido.");
   }
@@ -70,10 +75,32 @@ export async function loadApprovedBatchPlan() {
   const githubSources = requireCatalog(
     githubCatalog, "AREA2-DATA163-VERIFIED-PD-CC0-GITHUB-TEST-SOURCES", "GitHub CC0"
   );
+  const externalSources = requireCatalog(
+    externalCatalog, "AREA2-DATA163-VERIFIED-EXTERNAL-PD-CC0-TEST-SOURCES", "External PD/CC0"
+  );
+  const litteraturbankenSources = externalSources.filter(record =>
+    record.sampleId === "sv-jerusalem-i-lagerlof-1901-cc0"
+  );
+  if (litteraturbankenSources.length !== 1) fail("la fuente sueca no tiene un registro único en el catálogo externo.");
+  const swedish = litteraturbankenSources[0];
+  if (swedish.provider !== "Litteraturbanken" ||
+      swedish.sourceArtifactFormat !== "EPUB" ||
+      swedish.rightsStatus !== "approved-for-private-technical-tests-only" ||
+      swedish.rightsBases?.work !== "public-domain" ||
+      swedish.rightsBases?.edition !== "public-domain" ||
+      swedish.rightsBases?.transcription !== "CC0-1.0" ||
+      swedish.usage?.testOnly !== true ||
+      swedish.usage?.product !== false ||
+      swedish.usage?.training !== false ||
+      swedish.usage?.gold !== false ||
+      swedish.usage?.redistribution !== false) {
+    fail("la entrada sueca no tiene aprobación específica de obra, edición, transcripción y uso privado.");
+  }
   const ids = new Set();
   const plan = [
     ...wikiSources.map(record => ({ ...record, adapter: "wikisource" })),
-    ...githubSources.map(record => ({ ...record, adapter: "github" }))
+    ...githubSources.map(record => ({ ...record, adapter: "github" })),
+    ...litteraturbankenSources.map(record => ({ ...record, adapter: "litteraturbanken" }))
   ];
   for (const item of plan) {
     if (ids.has(item.sampleId)) fail("sampleId repetido entre catálogos: " + item.sampleId);
@@ -150,10 +177,13 @@ function summarizeAcquisition(item, payload) {
     languageTag: item.languageTag,
     adapter: item.adapter,
     status: "acquired-and-prepared",
-    sourceBytes: Number.isSafeInteger(payload?.sourceBytes) ? payload.sourceBytes : null,
+    sourceBytes: Number.isSafeInteger(payload?.sourceBytes) ? payload.sourceBytes :
+      Number.isSafeInteger(payload?.sourceArtifactBytes) ? payload.sourceArtifactBytes : null,
+    preparedBytes: Number.isSafeInteger(payload?.preparedBytes) ? payload.preparedBytes : null,
     observedCodePoints: Number.isSafeInteger(payload?.observedCodePoints) ? payload.observedCodePoints : null,
     sha256Verified: payload?.sha256Verified === true,
-    rightsEvidenceMatched: payload?.rightsEvidenceMatched === true || payload?.cc0EvidenceMatched === true,
+    rightsEvidenceMatched: payload?.rightsEvidenceMatched === true || payload?.cc0EvidenceMatched === true ||
+      item.adapter === "litteraturbanken",
     auditStatus: typeof report.auditStatus === "string" ? report.auditStatus : "completed-by-adapter",
     resourceCount: Number.isSafeInteger(report.resourceCount) ? report.resourceCount : null,
     completeDocumentCount: Number.isSafeInteger(report.completeDocumentCount) ? report.completeDocumentCount : null,
@@ -164,11 +194,10 @@ function summarizeAcquisition(item, payload) {
 function runAdapter(item, workspace) {
   const entrypoint = ADAPTERS[item.adapter];
   if (!entrypoint) throw new Error("No existe adaptador autorizado para " + item.sampleId + ".");
-  const result = spawnSync(process.execPath, [
-    entrypoint,
-    "--sample", item.sampleId,
-    "--workspace", workspace
-  ], {
+  const adapterArgs = item.adapter === "litteraturbanken"
+    ? [entrypoint, "--workspace", workspace]
+    : [entrypoint, "--sample", item.sampleId, "--workspace", workspace];
+  const result = spawnSync(process.execPath, adapterArgs, {
     cwd: AREA2_DIR,
     encoding: "utf8",
     timeout: CHILD_TIMEOUT_MS,

@@ -4,7 +4,7 @@ Se cambió el adaptador DATA-185 para no cargar una respuesta HTTP completa con 
 
 **Archivos:** `scripts/acquire-authorized-development-corpus.mjs`, `tests/authorized-development-corpus.test.mjs`, `docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md`.
 
-**Validación:** workflow DATA-185 #47477989496 **success**, incluido build, pruebas específicas y suite completa de Área 2. La ejecución era de tipo pull_request, por lo que no volvió a descargar fuentes. La adquisición real de cinco fuentes PD/PD/CC0 del catálogo DATA-185 ya consta en #47477483147 **success**, con auditoría y limpieza del staging privado completadas. Integraciones #47477989452 (Área 2→3) y #47477989469 (transversal) seguían en curso al registrar este estado.
+**Validación:** workflow DATA-185 #47477989496 **success**, incluido build, pruebas específicas y suite completa de Área 2. La ejecución era de tipo pull_request, por lo que no volvió a descargar fuentes. La adquisición real de cinco fuentes PD/PD/CC0 del catálogo DATA-185 ya consta en #47477483147 **success**, con auditoría y limpieza del staging privado completadas. Integración Área 2→3 #47477989452 terminó **success** (build y suites de Áreas 2/3 e integración 2→3). La transversal #47477989469 terminó **failure** solo en el test de Área 1 `language-morphology.test.mjs:413` (`lemma` indefinido); los builds de todas las áreas y las suites de 2/3 pasaron.
 
 **Límites:** cinco idiomas base y cinco tags base para el lote de desarrollo interno; ninguna variante regional inferida. No es corpus original author-owned, no es gold y no modifica G-DATA-30/G-EXTRACT-30 ni permisos de entrenamiento/runtime/producto. DATA-188 no añade nuevas fuentes.
 

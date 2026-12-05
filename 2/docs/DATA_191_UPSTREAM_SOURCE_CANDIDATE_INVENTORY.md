@@ -84,3 +84,12 @@ Esta herramienta es un inventario de búsqueda, no una descarga ni una auditorí
 3. Para cada candidato aprobado, revisar obra/edición/transcripción, añadir una entrada individual al catálogo DATA-185 y adquirir por separado.
 4. Ejecutar preparación UTF-8/Unicode, completitud, segmentación, observación lingüística y trazabilidad por cada fuente adquirida.
 5. Solo cuando existan pruebas independientes de adquisición y calidad se actualizarán los contadores 30/97; DATA-191 no abre ningún gate.
+
+## Verificación del artefacto versionado
+
+Además del comando de regeneración, existe una comprobación no destructiva:
+
+    npm --prefix 2 run verify:development-source-candidate-inventory
+
+El modo `--check` descarga solo el manifiesto fijado, calcula su SHA-256, vuelve a construir el inventario en memoria usando el mismo `generatedAt` del archivo versionado y compara todo el contenido canónico. No escribe ni modifica el JSON. El workflow DATA-185 lo ejecuta después del build, y se activa también cuando cambian el script, el inventario, las pruebas o esta ficha DATA-191. De este modo CI detecta cambios upstream, diferencias de metadatos o un artefacto comprometido que no corresponda al manifiesto fijado.
+

@@ -418,3 +418,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - El preflight de los 194 slots aplica la misma huella temporal al detectar reutilización de textos entre tags; ambos slots afectados se bloquean incluso cuando cambia el formato Unicode/espaciado.
 - Pruebas y contrato: [SOURCE_CORPUS_JSONL_INGESTION_0.1.0](docs/SOURCE_CORPUS_JSONL_INGESTION_0.1.0.md), `tests/source-corpus-jsonl-ingestion.test.mjs`.
 - Estado: implementación incorporada a rama de revisión; CI pendiente.
+
+## DATA-189 — medición auxiliar de segmentación CJK/Thai (2026-12-05)
+
+- Los recibos de adquisición 0.6.0 miden spans word-like de ICU por documento y tag para zh/ja/th, separándolos de la tokenización primaria y de los tramos sin lexicón.
+- ICU sigue siendo auxiliar: sus candidatos no se convierten en palabras aprobadas, no alteran `unresolvedRuns` y no abren gates.
+- Especificación: [SOURCE_ACQUISITION_BATCH_0.6.0](docs/SOURCE_ACQUISITION_BATCH_0.6.0.md).
+- Estado: implementación en rama de revisión; CI pendiente.

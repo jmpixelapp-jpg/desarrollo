@@ -104,7 +104,7 @@ test("the public document runtime executes all five reviewed analysis layers for
         surfaceForm: "x", lemma: "x", upos: "NOUN", featureBundle: "Number=Sing"
       },
       {
-        schemaVersion: "1.0.0", entryId: tag + ":y:verb", variantTag: tag,
+        schemaVersion: "1.1.0", entryId: tag + ":y:verb", variantTag: tag,
         surfaceForm: "y", lemma: "y", upos: "VERB", featureBundle: "Tense=Pres|VerbForm=Fin"
       }
     ];

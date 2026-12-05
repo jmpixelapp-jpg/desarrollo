@@ -102,14 +102,6 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
     if (url === hubUrl) {
       return response(url, { id: PLEIAS_DATASET_ID, sha: PLEIAS_DATASET_REVISION });
     }
-    if (url === treeUrl) {
-      return response(url, [{
-        type: "file",
-        path: PLEIAS_PINNED_SHARD.path,
-        size: PLEIAS_PINNED_SHARD.sizeBytes,
-        lfs: { oid: PLEIAS_PINNED_SHARD.lfsOid }
-      }]);
-    }
     if (url === "https://huggingface.co/datasets/PleIAs/common_corpus/resolve/" +
         PLEIAS_DATASET_REVISION + "/" + PLEIAS_PINNED_SHARD.path) {
       const range = options.headers.range.match(/^bytes=(\d+)-(\d+)$/u);
@@ -129,6 +121,8 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
   });
   assert.equal(report.sourceFile.path, PLEIAS_PINNED_SHARD.path);
   assert.equal(report.sourceFile.lfsOid, PLEIAS_PINNED_SHARD.lfsOid);
+  assert.equal(report.sourceFile.treeSnapshotEvidence.treePaginationComplete, true);
+  assert.equal(calls.filter(call => call.url.includes('/tree/')).length, 0);
   assert.equal(report.parquet.rowCount, 1200);
   assert.equal(report.parquet.rowGroupCount, 1);
   assert.equal(report.parquet.requiredColumnsPresent.collection, true);

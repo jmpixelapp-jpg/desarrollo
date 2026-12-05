@@ -379,3 +379,5 @@ La síntesis puede recuperar conocimiento de documentos editoriales anteriores m
 
 
 Guard adicional: para una contradicción, el filtro de antecedentes mantiene dominio e `itemId` en ambas ramas (mismo documento o documento anterior). La continuidad interdocumental debe estar revisada tanto en la observación como en el antecedente; hay regresión negativa para identidad conflictiva. Commits `b0b6589`, `5e2be5f`, `2eff00a`; validación automatizada pendiente.
+
+La proyección del contexto previo conserva `continuityStatus` para trazabilidad del vínculo interdocumental; regresión añadida. Commits `2db5e73` y `cd05e3f`.

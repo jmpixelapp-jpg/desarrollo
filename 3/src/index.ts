@@ -285,3 +285,5 @@ export * from "./narrative-cross-document-temporal-audit.js";
 export * from "./narrative-work-chronology-synthesis.js";
 
 export * from "./narrative-knowledge-editorial-order-adapter.js";
+
+export * from "./narrative-knowledge-chronology-bridge.js";

@@ -100,11 +100,11 @@ function parseCreatorPublicKeyPem(value) {
     throw new Error("El registro local requiere una clave pública PEM SPKI; no admite claves privadas.");
   }
   const normalized = value.trim();
-  const match = /^-----BEGIN PUBLIC KEY-----\\r?\\n([A-Za-z0-9+/=\\r\\n]+)-----END PUBLIC KEY-----$/u.exec(normalized);
+  const match = /^-----BEGIN PUBLIC KEY-----\r?\n([A-Za-z0-9+/=\r\n]+)-----END PUBLIC KEY-----$/u.exec(normalized);
   if (!match) {
     throw new Error("El registro local requiere un único bloque PEM PUBLIC KEY SPKI; no admite claves privadas.");
   }
-  const base64 = match[1].replace(/[\\r\\n]/gu, "");
+  const base64 = match[1].replace(/[\r\n]/gu, "");
   const der = Buffer.from(base64, "base64");
   if (!base64 || der.byteLength === 0 || der.toString("base64") !== base64) {
     throw new Error("La clave pública del registro local tiene una codificación Base64 inválida.");
@@ -136,7 +136,10 @@ export function validateCreatorTrustStore(trustStore) {
     let publicKey;
     try {
       publicKey = parseCreatorPublicKeyPem(entry.publicKeyPem);
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("El registro local requiere")) {
+        throw error;
+      }
       throw new Error("El registro local contiene una clave pública Ed25519 ilegible.");
     }
     if (publicKey.type !== "public" || publicKey.asymmetricKeyType !== "ed25519") {

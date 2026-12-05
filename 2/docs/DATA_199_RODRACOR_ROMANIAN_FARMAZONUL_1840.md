@@ -50,11 +50,11 @@ Solo puede acreditar el tag base `ro` si la adquisición se completa y el docume
 
 ## Validación y próximos pasos
 
-1. Ejecutar parser y pruebas sintéticas; rechazar cualquier cambio en la ficha de derechos.
-2. Ejecutar adquisición real desde el commit fijado y auditar SHA-256/byteLength bruto y preparado.
-3. Revisar languageFit/scriptFit/directionFit y warnings. No forzar entrenamiento si el resultado es mixed o incompleto.
-4. Ejecutar DATA-197 con DATA-199 añadido; el perfil solo incluirá la obra rumana si supera el mismo filtro de calidad.
-5. Investigar recursos de indonesio y otros idiomas sin cobertura, obra por obra y jurisdicción por jurisdicción.
+1. **Completado:** parser y pruebas sintéticas de identidad, edición, fuente digital y licencias; el TEI debe coincidir con el pin exacto.
+2. **Completado:** adquisición real desde el commit fijado, SHA-256/byteLength del TEI y preparado verificados.
+3. **Completado:** languageFit/scriptFit/directionFit consistentes, 26 warnings y 0 omisiones; la obra superó el filtro de entrenamiento.
+4. **Completado:** DATA-197 incorporó `ro` al perfil auditado de cinco idiomas.
+5. Investigar fuentes de indonesio y otros idiomas sin cobertura, obra por obra y jurisdicción por jurisdicción.
 
 
 ## Resultado real de adquisición DATA-199 (5 de diciembre de 2026)

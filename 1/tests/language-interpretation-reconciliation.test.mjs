@@ -321,6 +321,7 @@ test("ambiguity, abstention and cross-layer conflicts remain explicit instead of
   fixture.pragmatics.occurrences[0].decision = "candidate";
   fixture.pragmatics.occurrences[0].interpretationStatus = "undetermined";
   fixture.pragmatics.occurrences[0].selectedEntryId = null;
+  fixture.pragmatics.occurrences[0].candidates[0].minimumEvidenceHits = 2;
   fixture.grammaticalRelations.candidates[0].relations[0].status = "conflict";
   fixture.grammaticalRelations.candidates[0].relations.push({
     ...fixture.grammaticalRelations.candidates[0].relations[0],
@@ -497,6 +498,9 @@ test("pragmatic cue evidence must obey Unicode word boundaries in the exact sour
   const fixture = buildCase("de");
   fixture.input.contextText = "z x yy";
   fixture.input.contextStartUtf16 = START - 2;
+  fixture.contextualMeaning.occurrences[0].candidates[0].positiveEvidence = [{
+    cue: "z", startUtf16: START - 2, endUtf16: START - 1
+  }];
   const result = reconcileLanguageInterpretationEvidence(fixture.input);
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "pragmatic-cue-evidence-invalid");

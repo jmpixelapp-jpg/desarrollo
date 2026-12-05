@@ -65,7 +65,7 @@ test("el índice y la bitácora señalan la fuente vigente del estado", async ()
     read("../ESTADO_FASE_1_30_IDIOMAS.md")
   ]);
   assert.match(index, /ÍNDICE VIGENTE — 2026-12-05/u);
-  assert.match(progress, /Estado operativo vigente — 2026-12-05/u);
+  assert.match(progress, /Estado operativo anterior — 2026-12-05 \(supersedido por el permiso de entrenamiento\)/u);
   assert.match(progress, /ESTADO_FASE_1_30_IDIOMAS\.md/u);
   assert.match(index, /docs\/LANGUAGE_MORPHOLOGY_RUNTIME\.md/u);
   assert.match(index, /ESTADO_FASE_1_30_IDIOMAS\.md/u);

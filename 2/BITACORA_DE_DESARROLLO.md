@@ -2,6 +2,17 @@
 
 ---
 
+## 2026-12-04 — armonización documental: desarrollo simultáneo de las tres áreas
+
+- Decisión operativa: RUNTIME-30, DATA-30 y COMPRENSIÓN-30 se desarrollan simultáneamente. Los gates separados miden aceptación y disponibilidad de entradas; no bloquean el inicio ni la continuidad del trabajo independiente de otra carpeta.
+- Se retiraron o marcaron como históricos los mandatos secuenciales que exigían cerrar RUNTIME-30 antes de DATA-30 o cerrar RUNTIME-30/DATA-30 antes de comenzar COMPRENSIÓN-30.
+- Se alinearon arquitectura maestra, README raíz, AGENTS, prioridades de las tres carpetas, instrucciones IA, planes, estados, índices y documentos históricos de bloqueo.
+- Política vinculante: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md). Arquitectura: [ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+- Dependencias: identificar contrato/DTO/snapshot concreto que falte, documentar su efecto acotado, desarrollar con contratos/fixtures propios claramente etiquetados, probar errores/límites y conectar cuando llegue la entrada real.
+- No se rebajaron criterios de aceptación ni se convirtió fixture sintético en corpus humano/gold. La integración y aceptación con entradas reales siguen dependiendo de sus evidencias respectivas.
+- Próximos pasos: (1) continuar implementación/pruebas en las tres carpetas en el mismo ciclo; (2) registrar dependencias exactas y responsables; (3) integrar progresivamente productores y consumidores; (4) auditar nuevos documentos operativos antes de añadir reglas que puedan contradecir la política transversal.
+
+
 
 ## 2026-12-03 — DATA-107, OBS-MIX-01 y DATA-109 (integración y CI final)
 

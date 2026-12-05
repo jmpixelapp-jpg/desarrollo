@@ -22,6 +22,7 @@ permissions:
 
 jobs:
   audit-litbank-source:
+    if: false # OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03: no external corpus acquisition, storage, inspection, processing or evaluation.
     name: Verify CC BY 4.0 license metadata and exact source bytes
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -33,7 +33,7 @@ function validRow(overrides = {}) {
     identifier: "https://archive.example.org/item/001",
     source_url: "https://archive.example.org/item/001",
     collection: "LiterarySourceA",
-    open_type: "OpenCulture",
+    open_type: "Open Culture",
     license: "Public Domain",
     date: "1890",
     title: "A historical record",
@@ -118,7 +118,7 @@ test("DATA-183 defaults to PD/CC0 and requires explicit attribution approval", (
 test("DATA-183 filters by OpenCulture open type, document rights, source URL and exact language", () => {
   const result = preparePleiasRows([
     { row_idx: 0, row: validRow() },
-    { row_idx: 1, row: validRow({ open_type: "OpenWeb" }) },
+    { row_idx: 1, row: validRow({ open_type: "Open Web" }) },
     { row_idx: 2, row: validRow({ license: "CC BY-NC 4.0" }) },
     { row_idx: 3, row: validRow({ language: "pt-PT" }) },
     { row_idx: 4, row: validRow({ source_url: "not-a-url", identifier: "record-5" }) },
@@ -128,7 +128,7 @@ test("DATA-183 filters by OpenCulture open type, document rights, source URL and
   assert.equal(result.accepted[0].collection, "LiterarySourceA");
   assert.equal(result.accepted[0].openType, "OpenCulture");
   assert.equal(result.report.targetOpenType, "OpenCulture");
-  assert.equal(result.report.openTypes.OpenCulture, 1);
+  assert.equal(result.report.openTypes["Open Culture"], 1);
   assert.equal(result.report.collections.LiterarySourceA, 1);
   assert.equal(result.accepted[0].license, "public-domain");
   assert.equal(result.report.rejectedDocuments, 5);

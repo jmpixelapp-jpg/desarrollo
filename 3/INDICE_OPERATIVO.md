@@ -430,3 +430,6 @@ La síntesis COMPRENSIÓN-30 valida la integridad referencial del grafo de acont
 
 
 La síntesis de COMPRENSIÓN-30 exige coincidencia literal del fragmento citado con el texto del acontecimiento antes de adjuntar observaciones de conocimiento o afirmaciones de cadenas referenciales. La coincidencia de offsets por sí sola no basta. Regresión sintética para texto desfasado añadida; commits `c2588bc`, `80dc232`; CI pendiente.
+
+
+COMPRENSIÓN-30: la recuperación de conocimiento histórico entre capítulos exige continuidad revisada e identidad `sourceCharacterId` estable. Reutilizar un `continuityGroupId` no permite transferir conocimientos entre personajes. La detección de contradicciones aplica el mismo aislamiento. Regresión sintética incorporada; commits `e4a135c`, `27c471d`; CI pendiente.

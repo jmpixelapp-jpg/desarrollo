@@ -125,6 +125,7 @@ export function alignNarrativeDialogueWithKnowledge(input: {
       }));
       continue;
     }
+    sourceMismatches += candidates.filter(event => event.sourceId !== undefined && event.sourceId !== turn.speakerId).length;
     const sameTimelineCandidates = candidates.filter(event => event.timelineId === turn.timelineId);
     if (sameTimelineCandidates.length === 0) {
       timelineMismatches += 1;
@@ -143,9 +144,6 @@ export function alignNarrativeDialogueWithKnowledge(input: {
     const tiedChronology = sameTimelineCandidates.length === 1 && ordered[0]!.chronologyOrder === turn.chronologyOrder;
     if (turn.status === "ambiguous" || sameTimelineCandidates.some(event=>event.status==="ambiguous") || tiedChronology) {
       ambiguousEvidence += 1;
-    }
-    if (sameTimelineCandidates.some(event=>event.sourceId !== undefined && event.sourceId !== turn.speakerId)) {
-      sourceMismatches += 1;
     }
     let status: DialogueKnowledgeAlignmentStatus;
     let explanation: string;

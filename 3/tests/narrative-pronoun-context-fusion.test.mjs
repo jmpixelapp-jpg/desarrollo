@@ -130,3 +130,35 @@ test("rejects missing or extraneous context finding IDs", () => {
     }, events, dialogue
   }), /sin referencia/u);
 });
+
+test("rejects duplicate continuity entity IDs instead of silently overwriting provenance", () => {
+  const duplicatedContinuity = {
+    ...continuity,
+    contexts: [{
+      ...continuity.contexts[0],
+      candidates: [
+        ...continuity.contexts[0].candidates,
+        { ...continuity.contexts[0].candidates[0], observedForms: ["Ana", "ANA"] }
+      ]
+    }]
+  };
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity: duplicatedContinuity, events, dialogue
+  }), /entityId duplicado/u);
+});
+
+test("rejects malformed continuity candidate identifiers", () => {
+  const malformedContinuity = {
+    ...continuity,
+    contexts: [{
+      ...continuity.contexts[0],
+      candidates: [
+        { ...continuity.contexts[0].candidates[0], entityId: " ana " },
+        continuity.contexts[0].candidates[1]
+      ]
+    }]
+  };
+  assert.throws(() => fuseNarrativePronounContexts({
+    references: [reference], continuity: malformedContinuity, events, dialogue
+  }), /identificador canónico/u);
+});

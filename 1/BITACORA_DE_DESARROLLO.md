@@ -2734,3 +2734,11 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 
 
 - Corrección de expectativa: el token `gate` parte de `[16,20)` y el prefijo `😀 ` ocupa 3 unidades UTF-16, por lo que el span correcto es `[19,23)`. Se corrigió la aserción que tenía un desplazamiento aritméticamente incorrecto. Commit `da94ec4`.
+
+
+### RUNTIME-30 — validación de spans léxicos contra el texto fuente
+
+- El análisis de roles semánticos ahora descarta un candidato sintáctico completo si algún token tiene ID duplicado, offsets no enteros/seguros, span vacío/fuera de la oración o texto que no coincide exactamente con el segmento UTF-16 declarado.
+- Esto evita atribuir roles a fragmentos que no corresponden al texto original, incluso si la dependencia sintáctica y la etiqueta UPOS parecen compatibles.
+- Regresión sintética con `Mara` desplazado un carácter: exige cero candidatos y cero relaciones, sin promover evidencia inválida.
+- Commits `849c6a2` (validación) y `88535e3` (prueba). Build y suite pendientes.

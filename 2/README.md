@@ -8,7 +8,7 @@
 
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Prioridad DATA-30:** crear y acreditar escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite consultar fuentes externas lícitamente solo como referencia técnica; no autoriza adquirir, descargar, copiar, importar, almacenar, procesar ni reutilizar corpus externos, tampoco para fixtures, evaluación o entrenamiento. Los materiales externos históricos permanecen en cuarentena y no cuentan como cobertura de los 194 slots propios. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md). La documentación DATA-159 se conserva como historial y no concede permisos vigentes.
+**Prioridad DATA-30:** crear y acreditar escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. En paralelo, se autoriza usar materiales externos licenciados para desarrollo y, cuando la fuente concreta lo permita, entrenamiento. DATA-185 adquiere cinco obras PD/PD/CC0 revisadas por capas; DATA-194 entrena con ellas un perfil estadístico privado de n-gramas Unicode hasheados. Estos materiales permanecen separados de los 194 slots propios, no acreditan autoría del proyecto ni variantes regionales y no habilitan runtime, producto, gold o redistribución. DATA-163 conserva su finalidad limitada test-only. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md).
 
 ## Punto de entrada
 
@@ -21,6 +21,9 @@
 - [DATA-180 — firma de autoría Ed25519 y registro de confianza](docs/DATA_180_ED25519_CREATOR_ATTESTATION_AND_TRUST_STORE.md)
 - [DATA-182 — pin de revisión y licencia en adquisición Wikisource](docs/DATA_182_WIKISOURCE_REVIEWED_REVISION_PINNING.md)
 - [DATA-183 — inspección Parquet y adquisición por rangos acotados de PleIAs](docs/DATA_183_PLEIAS_COMMON_CORPUS_SOURCE_SPECIFIC_INTAKE.md)
+- [DATA-185 — adquisición externa autorizada para desarrollo](docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md)
+- [DATA-194 — entrenamiento estadístico privado](docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md)
+- [DATA-195 — comparación diagnóstica de perfiles](docs/DATA_195_PRIVATE_PROFILE_COMPARISON_DIAGNOSTICS.md)
 - [DATA-57: cinco géneros base y cuatro regionales](docs/DATA_57_FOUR_GENRES_ALL_97_TAGS.md)
 - [DATA-58: narración extendida en 30 idiomas](docs/DATA_58_LONG_FORM_WRITINGS_30_LANGUAGES.md)
 - [DATA-59: narración extendida en los 97 tags](docs/DATA_59_LONG_FORM_WRITINGS_ALL_97_TAGS.md)

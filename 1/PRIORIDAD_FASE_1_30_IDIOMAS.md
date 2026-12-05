@@ -2,7 +2,7 @@
 
 # Carpeta 1 — Inclusión efectiva de los 30 idiomas
 
-Esta carpeta es responsable de la **Fase 1** del proyecto. Su único objetivo prioritario es que los 30 idiomas oficiales estén configurados, soportados técnicamente y cubiertos por pruebas ejecutables.
+Esta carpeta es responsable de **RUNTIME-30 (Área 1)**. Desarrolla en paralelo con DATA-30 (Área 2) y COMPRENSIÓN-30 (Área 3). Su objetivo es que los 30 idiomas oficiales estén configurados, soportados técnicamente y cubiertos por pruebas ejecutables. Ningún gate de esta carpeta autoriza ni condiciona el inicio del trabajo independiente de las otras dos.
 
 La lista canónica, el orden de trabajo, las puertas de salida y las métricas están en [la prioridad maestra](../PRIORIDAD_MAESTRA_30_IDIOMAS.md).
 
@@ -14,6 +14,6 @@ La lista canónica, el orden de trabajo, las puertas de salida y las métricas e
 5. Informe de pruebas observado, sin declarar cobertura por mera presencia en el catálogo.
 
 ## Criterio de cierre
-30/30 idiomas configurados y probados. Hasta entonces, no se adelanta la adquisición de la Fase 2 ni la interpretación de la Fase 3.
+30/30 idiomas configurados y probados para declarar RUNTIME-30 aceptado. Mientras se trabaja para alcanzar ese criterio, las áreas 2 y 3 continúan desarrollándose en paralelo; solo las integraciones que necesiten una capacidad runtime aún ausente esperan a esa capacidad concreta.
 
 No ampliar el alcance a variantes regionales antes de completar los 30 idiomas base.

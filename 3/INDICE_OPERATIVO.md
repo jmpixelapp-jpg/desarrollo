@@ -408,3 +408,8 @@ La prueba de síntesis narrativa incluye turnos señuelo de otra revisión y de 
 ### Aislamiento del índice dialogal por proyecto
 
 El índice de contexto previo usa la clave compuesta `projectId + documentId + revision + timelineId + participantId`. El filtro de salida conserva además las comprobaciones de proyecto, documento, revisión, participante y precedencia completa del span. La regresión cubre proyectos y revisiones ajenos; validación automatizada del HEAD pendiente.
+
+
+### Clave de aislamiento para contexto dialogal y transferencia de conocimiento
+
+Los dos consumidores del índice dialogal (`precedingDialogueContext` y `dialogueKnowledgeTransferContext`) deben consultar con la misma clave: proyecto, documento, revisión, timeline y personaje. Las regresiones cubren turnos ajenos de otro proyecto y otra revisión; se mantienen además las condiciones de precedencia, transmisión explícita y evidencia compatible. Validación automatizada pendiente.

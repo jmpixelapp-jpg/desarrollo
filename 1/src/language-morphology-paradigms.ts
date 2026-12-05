@@ -1,0 +1,359 @@
+/**
+ * RUNTIME-30 productive morphology by explicitly reviewed, exact-variant paradigms.
+ *
+ * Rules are bounded suffix rewrites over approved lemma/UPOS/feature combinations.
+ * They are never inferred from examples and never chained with other generated forms.
+ */
+import {
+  validateLanguageDataPackageManifest,
+  verifyLanguageDataPackageAssets,
+  MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES
+} from "./language-data-package.js";
+import { resolveLanguageTag } from "./language-catalog.js";
+import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
+
+export const LANGUAGE_MORPHOLOGY_PARADIGM_SCHEMA_VERSION = "1.0.0" as const;
+export const LANGUAGE_MORPHOLOGY_PARADIGM_ENGINE_VERSION = "0.1.0" as const;
+export const MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RULES = 100_000;
+export const MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RESOURCE_BYTES = 16 * 1024 * 1024;
+export const MAX_LANGUAGE_MORPHOLOGY_PARADIGM_PACKAGE_BYTES = 32 * 1024 * 1024;
+
+const UPOS = new Set([
+  "ADJ", "ADP", "ADV", "AUX", "CCONJ", "DET", "INTJ", "NOUN", "NUM",
+  "PART", "PRON", "PROPN", "PUNCT", "SCONJ", "SYM", "VERB", "X"
+]);
+const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
+const FEATURE_NAME = /^[A-Z][A-Za-z0-9]*$/u;
+const FEATURE_VALUE = /^[A-Za-z0-9][A-Za-z0-9,_-]*$/u;
+const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u;
+
+export interface LanguageMorphologyParadigmRule {
+  readonly schemaVersion: typeof LANGUAGE_MORPHOLOGY_PARADIGM_SCHEMA_VERSION;
+  readonly ruleId: string;
+  readonly languageTag: string;
+  readonly variantTag: string;
+  readonly upos: string;
+  readonly sourceFeatureBundle: string;
+  readonly targetFeatureBundle: string;
+  readonly removeSuffix: string;
+  readonly appendSuffix: string;
+  readonly resourceId: string;
+  readonly resourceSha256: string;
+  readonly sourceReference: string;
+  readonly rightsGrantReference: string;
+  readonly reviewEvidenceReference: string;
+  readonly reviewerReferences: readonly string[];
+  readonly reviewedAt: string;
+}
+
+export interface LanguageMorphologyParadigmAssetInput {
+  readonly resourceId: string;
+  readonly bytes: Uint8Array;
+}
+
+export interface LoadApprovedLanguageMorphologyParadigmsInput {
+  readonly languageTag: string;
+  readonly manifest: unknown;
+  readonly assets: readonly LanguageMorphologyParadigmAssetInput[];
+}
+
+export interface LanguageMorphologyParadigmsLoaded {
+  readonly status: "loaded";
+  readonly packageId: string;
+  readonly languageTag: string;
+  readonly ruleCount: number;
+  readonly resourceIntegrity: readonly {
+    readonly resourceId: string;
+    readonly sha256: string;
+    readonly byteLength: number;
+  }[];
+  readonly rules: readonly LanguageMorphologyParadigmRule[];
+}
+
+export interface LanguageMorphologyParadigmsBlocked {
+  readonly status: "pending" | "unavailable" | "rejected";
+  readonly packageId?: string;
+  readonly languageTag: string;
+  readonly rules: readonly [];
+  readonly error: { readonly code: string; readonly message: string };
+}
+
+export type LanguageMorphologyParadigmsLoadResult =
+  | LanguageMorphologyParadigmsLoaded
+  | LanguageMorphologyParadigmsBlocked;
+
+const VERIFIED_PARADIGM_RULE_COLLECTIONS = new WeakSet<object>();
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function onlyKeys(value: Record<string, unknown>, allowed: readonly string[]): boolean {
+  return Object.keys(value).every(key => allowed.includes(key));
+}
+
+function validLabel(value: unknown, maximum = 512): value is string {
+  if (typeof value !== "string" || value.length === 0 || value.length > maximum ||
+      value.trim() !== value) return false;
+  for (let index = 0; index < value.length; index++) {
+    const unit = value.charCodeAt(index);
+    if (unit < 0x20 || unit === 0x7f) return false;
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+      index++;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) return false;
+  }
+  return true;
+}
+
+function validSuffix(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > 128) return false;
+  for (let index = 0; index < value.length; index++) {
+    const unit = value.charCodeAt(index);
+    if (unit < 0x20 || unit === 0x7f || /\p{White_Space}/u.test(value[index]!)) return false;
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+      index++;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) return false;
+  }
+  return true;
+}
+
+function validTimestamp(value: unknown): value is string {
+  if (typeof value !== "string" || !UTC.test(value)) return false;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) && new Date(parsed).toISOString() === value;
+}
+
+function parseFeatureBundle(value: unknown): boolean {
+  if (value === "_") return true;
+  if (!validLabel(value, 2_048)) return false;
+  const seen = new Set<string>();
+  for (const part of value.split("|")) {
+    const equals = part.indexOf("=");
+    if (equals <= 0 || equals === part.length - 1) return false;
+    const name = part.slice(0, equals);
+    const raw = part.slice(equals + 1);
+    if (!FEATURE_NAME.test(name) || !FEATURE_VALUE.test(raw) || seen.has(name)) return false;
+    const values = raw.split(",");
+    if (new Set(values).size !== values.length) return false;
+    seen.add(name);
+  }
+  return true;
+}
+
+function blocked(
+  status: LanguageMorphologyParadigmsBlocked["status"],
+  languageTag: string,
+  code: string,
+  message: string,
+  packageId?: string
+): LanguageMorphologyParadigmsBlocked {
+  return Object.freeze({
+    status,
+    languageTag,
+    rules: Object.freeze([]) as readonly [],
+    ...(packageId === undefined ? {} : { packageId }),
+    error: Object.freeze({ code, message })
+  });
+}
+
+async function* byteChunks(bytes: Uint8Array): AsyncIterable<Uint8Array> {
+  for (let offset = 0; offset < bytes.length; offset += MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES) {
+    yield bytes.slice(offset, offset + MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES);
+  }
+}
+
+export function isVerifiedLanguageMorphologyParadigmRuleCollection(
+  value: unknown
+): value is readonly LanguageMorphologyParadigmRule[] {
+  return Array.isArray(value) && VERIFIED_PARADIGM_RULE_COLLECTIONS.has(value);
+}
+
+/** Load reviewed project-authored paradigm JSONL after manifest, rights, review and SHA-256 checks. */
+export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
+  input: unknown
+): Promise<LanguageMorphologyParadigmsLoadResult> {
+  try {
+    if (!isRecord(input) || !onlyKeys(input, ["languageTag", "manifest", "assets"]) ||
+        !validLabel(input.languageTag, 128) || !Array.isArray(input.assets)) {
+      return blocked("rejected", "und", "invalid-paradigm-package-input", "Invalid morphology paradigm package input.");
+    }
+    const locale = resolveLanguageTag(input.languageTag);
+    if (locale.status !== "catalogued") {
+      return blocked("rejected", input.languageTag, "unsupported-paradigm-locale", "Unsupported exact locale.");
+    }
+    const checked = validateLanguageDataPackageManifest(input.manifest);
+    if (checked.status !== "valid") {
+      return blocked("rejected", locale.canonicalTag,
+        "invalid-language-data-package-" + checked.error.code, checked.error.message);
+    }
+    const manifest = checked.manifest;
+    if (manifest.baseLanguage !== locale.baseLanguage ||
+        !manifest.targetVariantTags.includes(locale.canonicalTag)) {
+      return blocked("rejected", locale.canonicalTag, "paradigm-package-locale-mismatch",
+        "Package does not declare the requested exact locale.", manifest.packageId);
+    }
+    if (manifest.resources.length === 0 || manifest.resources.some(resource =>
+      resource.family !== "morphology-paradigms" || resource.format !== "jsonl" ||
+      resource.origin !== "project-authored")) {
+      return blocked("rejected", locale.canonicalTag, "paradigm-package-family-or-origin-invalid",
+        "Only project-authored morphology-paradigms JSONL resources are accepted.", manifest.packageId);
+    }
+    const resources = manifest.resources.filter(resource => resource.variantTags.includes(locale.canonicalTag));
+    if (resources.length === 0) {
+      return blocked("unavailable", locale.canonicalTag, "paradigm-resource-not-declared-for-variant",
+        "No paradigm resource is declared for the exact locale.", manifest.packageId);
+    }
+    if (resources.some(resource => resource.review.status === "rejected")) {
+      return blocked("rejected", locale.canonicalTag, "paradigm-review-rejected",
+        "A paradigm resource review was rejected.", manifest.packageId);
+    }
+    if (resources.some(resource => resource.review.status !== "approved")) {
+      return blocked("pending", locale.canonicalTag, "paradigm-review-pending",
+        "Paradigm resources still await independent review.", manifest.packageId);
+    }
+
+    const bytesById = new Map<string, Uint8Array>();
+    let totalBytes = 0;
+    for (const raw of input.assets as unknown[]) {
+      if (!isRecord(raw) || !onlyKeys(raw, ["resourceId", "bytes"]) ||
+          !validLabel(raw.resourceId, 128) || !(raw.bytes instanceof Uint8Array) ||
+          bytesById.has(raw.resourceId)) {
+        return blocked("rejected", locale.canonicalTag, "paradigm-asset-invalid",
+          "Assets require unique resource IDs and Uint8Array bytes.", manifest.packageId);
+      }
+      const bytes = new Uint8Array(raw.bytes);
+      if (bytes.byteLength === 0 || bytes.byteLength > MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RESOURCE_BYTES) {
+        return blocked("rejected", locale.canonicalTag, "paradigm-resource-byte-budget-exceeded",
+          "A paradigm resource is empty or exceeds the byte budget.", manifest.packageId);
+      }
+      totalBytes += bytes.byteLength;
+      if (totalBytes > MAX_LANGUAGE_MORPHOLOGY_PARADIGM_PACKAGE_BYTES) {
+        return blocked("rejected", locale.canonicalTag, "paradigm-package-byte-budget-exceeded",
+          "The paradigm package exceeds the total byte budget.", manifest.packageId);
+      }
+      bytesById.set(raw.resourceId, bytes);
+    }
+
+    const integrity = await verifyLanguageDataPackageAssets({
+      manifest,
+      assets: Object.freeze([...bytesById].map(([resourceId, bytes]) =>
+        Object.freeze({ resourceId, chunks: byteChunks(bytes) }))),
+      limits: {
+        maxResourceBytes: MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RESOURCE_BYTES,
+        maxTotalBytes: MAX_LANGUAGE_MORPHOLOGY_PARADIGM_PACKAGE_BYTES,
+        maxChunks: Math.ceil(MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RESOURCE_BYTES /
+          MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES),
+        maxChunkBytes: MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES
+      }
+    });
+    if (integrity.status !== "verified") {
+      return blocked(integrity.status === "unavailable" ? "unavailable" : "rejected",
+        locale.canonicalTag,
+        integrity.status === "mismatch" ? "paradigm-resource-integrity-mismatch" : integrity.error.code,
+        integrity.status === "mismatch" ? "Actual paradigm bytes do not match manifest size/SHA-256." : integrity.error.message,
+        manifest.packageId);
+    }
+
+    const rules: LanguageMorphologyParadigmRule[] = [];
+    const ids = new Set<string>();
+    for (const resource of resources) {
+      const bytes = bytesById.get(resource.resourceId);
+      if (bytes === undefined) {
+        return blocked("unavailable", locale.canonicalTag, "paradigm-resource-asset-missing",
+          "A declared paradigm resource has no verified bytes.", manifest.packageId);
+      }
+      let jsonl: string;
+      try { jsonl = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes); }
+      catch {
+        return blocked("rejected", locale.canonicalTag, "paradigm-resource-invalid-utf8",
+          "Paradigm JSONL is not valid UTF-8.", manifest.packageId);
+      }
+      if (jsonl.startsWith("\uFEFF") || !jsonl.endsWith("\n")) {
+        return blocked("rejected", locale.canonicalTag, "paradigm-jsonl-encoding-invalid",
+          "Paradigm JSONL must not have a BOM and must end in LF.", manifest.packageId);
+      }
+      const lines = jsonl.slice(0, -1).split("\n");
+      if (lines.length > MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RULES) {
+        return blocked("rejected", locale.canonicalTag, "paradigm-rule-limit-exceeded",
+          "Paradigm JSONL has too many rules.", manifest.packageId);
+      }
+      for (const line of lines) {
+        if (!line) return blocked("rejected", locale.canonicalTag, "paradigm-jsonl-blank",
+          "Blank paradigm row.", manifest.packageId);
+        let row: unknown;
+        try { row = JSON.parse(line) as unknown; }
+        catch {
+          return blocked("rejected", locale.canonicalTag, "paradigm-jsonl-invalid",
+            "Invalid JSON paradigm row.", manifest.packageId);
+        }
+        if (!isRecord(row) || !onlyKeys(row, [
+          "schemaVersion", "ruleId", "variantTag", "upos", "sourceFeatureBundle",
+          "targetFeatureBundle", "removeSuffix", "appendSuffix"
+        ]) || row.schemaVersion !== LANGUAGE_MORPHOLOGY_PARADIGM_SCHEMA_VERSION ||
+            !validLabel(row.ruleId, 128) || !IDENTIFIER.test(row.ruleId) ||
+            !validLabel(row.variantTag, 128) || !resource.variantTags.includes(row.variantTag) ||
+            typeof row.upos !== "string" || !UPOS.has(row.upos) ||
+            !parseFeatureBundle(row.sourceFeatureBundle) || !parseFeatureBundle(row.targetFeatureBundle) ||
+            row.sourceFeatureBundle === row.targetFeatureBundle ||
+            !validSuffix(row.removeSuffix) || !validSuffix(row.appendSuffix) ||
+            normalizeUnicodeCanonical(row.removeSuffix, "NFC") ===
+              normalizeUnicodeCanonical(row.appendSuffix, "NFC")) {
+          return blocked("rejected", locale.canonicalTag, "paradigm-row-invalid",
+            "Invalid paradigm rule schema or transformation.", manifest.packageId);
+        }
+        if (row.variantTag !== locale.canonicalTag) continue;
+        if (ids.has(row.ruleId)) {
+          return blocked("rejected", locale.canonicalTag, "paradigm-rule-id-duplicate",
+            "Duplicate paradigm rule ID.", manifest.packageId);
+        }
+        ids.add(row.ruleId);
+        rules.push(Object.freeze({
+          schemaVersion: LANGUAGE_MORPHOLOGY_PARADIGM_SCHEMA_VERSION,
+          ruleId: row.ruleId,
+          languageTag: manifest.baseLanguage,
+          variantTag: row.variantTag,
+          upos: row.upos,
+          sourceFeatureBundle: row.sourceFeatureBundle,
+          targetFeatureBundle: row.targetFeatureBundle,
+          removeSuffix: normalizeUnicodeCanonical(row.removeSuffix, "NFC"),
+          appendSuffix: normalizeUnicodeCanonical(row.appendSuffix, "NFC"),
+          resourceId: resource.resourceId,
+          resourceSha256: resource.sha256,
+          sourceReference: resource.sourceReference,
+          rightsGrantReference: resource.rightsGrantReference,
+          reviewEvidenceReference: resource.review.evidenceReference,
+          reviewerReferences: Object.freeze([...resource.review.reviewerReferences]),
+          reviewedAt: resource.review.reviewedAt!
+        }));
+      }
+    }
+    if (rules.length === 0) {
+      return blocked("unavailable", locale.canonicalTag, "paradigm-variant-has-no-rules",
+        "No paradigm rules exist for the exact locale.", manifest.packageId);
+    }
+    const frozen = Object.freeze(rules);
+    VERIFIED_PARADIGM_RULE_COLLECTIONS.add(frozen);
+    return Object.freeze({
+      status: "loaded",
+      packageId: manifest.packageId,
+      languageTag: locale.canonicalTag,
+      ruleCount: frozen.length,
+      resourceIntegrity: Object.freeze(integrity.resources.filter(item =>
+        resources.some(resource => resource.resourceId === item.resourceId)
+      ).map(item => Object.freeze({
+        resourceId: item.resourceId,
+        sha256: item.actualSha256,
+        byteLength: item.actualByteLength
+      }))),
+      rules: frozen
+    });
+  } catch {
+    const tag = isRecord(input) && typeof input.languageTag === "string" ? input.languageTag : "und";
+    return blocked("rejected", tag, "paradigm-package-processing-failed",
+      "The paradigm package could not be validated safely.");
+  }
+}

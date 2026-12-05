@@ -127,3 +127,13 @@ test("real-text validation exercises every allowlisted language without training
  assert.equal(Object.hasOwn(report,"profile"),false);
  assert.equal(JSON.stringify(report).includes("Runtime check for"),false);
 });
+
+test("evenly distributed sampling never duplicates overlapping source windows",()=>{
+ const value=Array.from({length:5000},(_,index)=>String.fromCodePoint(0x1000+index)).join("");
+ const sample=sampleTextEvenly(value,4000);
+ const selected=sample.replace(/\n/gu,"");
+ assert.equal(Array.from(selected).length,3993);
+ assert.equal(new Set(Array.from(selected)).size,3993);
+ assert.equal(selected.startsWith(value.slice(0,500)),true);
+ assert.equal(selected.endsWith(value.slice(-499)),true);
+});

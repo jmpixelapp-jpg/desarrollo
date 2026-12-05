@@ -2731,3 +2731,6 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Nueva regresión sintética para `analyzeLanguageSemanticRelations`: anteponer `😀 ` (tres unidades UTF-16) a la oración debe desplazar exactamente los spans de agente y paciente, sin confundir puntos de código con unidades UTF-16.
 - Se comprueban los offsets proyectados de `Mara` (`[3,7)`) y `gate` (`[15,19)`). La prueba usa anotaciones y recursos sintéticos propios.
 - Commit de prueba: `c857f8a`. No se ha ejecutado la suite/build en esta tanda; validación pendiente.
+
+
+- Corrección de expectativa: el token `gate` parte de `[16,20)` y el prefijo `😀 ` ocupa 3 unidades UTF-16, por lo que el span correcto es `[19,23)`. Se corrigió la aserción que tenía un desplazamiento aritméticamente incorrecto. Commit `da94ec4`.

@@ -170,7 +170,7 @@ Ficha de propuesta: `docs/PROPUESTA_CONTRATO_ENTRADA_30_IDIOMAS.md`. Este bloque
 6. [ ] Implementar corpus gold y fixtures por idioma/variante; medir cada familia de señales con métricas y umbrales acordados antes de la validación.
 7. [ ] Superar G-DATA-30 (paquetes de recursos del Área 1) y G-EXTRACT-30 (extracción real por Área 2) con evidencia 30/30.
 
-### Fase 2 — interpretación de los datos (BLOQUEADA hasta 30/30)
+### Registro histórico sustituido — interpretación no debe esperar a 30/30 (NO OPERATIVO)
 8. [ ] Solo tras abrir ambas puertas, resolver identidad/coreferencia, interpretación gramatical/sintáctica, hablantes/roles, acciones/eventos, relaciones, estados, tiempo, conocimiento, causalidad, contradicciones y grafo.
 9. [ ] Validar cada operación de interpretación separadamente en los 30 idiomas con corpus anotados y revisión competente; no transferir reglas entre idiomas.
 
@@ -241,7 +241,7 @@ Documento rector obligatorio: [`docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](do
 
 **Estado de partida documentado:** G-EXTRACT-30 = 0/30 idiomas con adquisición integral validada. Inglés, español y portugués tienen prototipos/patrones parciales, pero siguen sin validación integral; no cuentan como idiomas aprobados.
 
-### Fase 2 — interpretación correcta (BLOQUEADA)
+### Registro histórico sustituido — interpretación correcta (NO OPERATIVO)
 
 Solo después de G-DATA-30 = 30/30 **y** G-EXTRACT-30 = 30/30 se retomarán las tareas de resolución de entidades e identidades, correferencia, hablantes y roles, interpretación sintáctica/semántica, eventos y relaciones, estados, conocimiento, tiempo, causalidad explícita, contradicciones y grafo narrativo. Cada capacidad se valida por idioma y variante; no se extrapolan resultados.
 

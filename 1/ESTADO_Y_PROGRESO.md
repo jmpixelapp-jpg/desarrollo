@@ -2656,3 +2656,13 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - La ejecución completa de entrenamiento Tatoeba #47452468650 superó instalación, type-check, compilación, regresiones y benchmarks; está ejecutando adquisición/auditoría/entrenamiento privado. No hay resultado final todavía.
 - Un intento anterior #47451774951 falló antes de adquirir datos porque tres tests conservaban rutas/expectativas antiguas. Se corrigieron esas pruebas y el nuevo run avanzó hasta el paso de adquisición/entrenamiento.
 - No afirmar registros adquiridos, idiomas completados ni perfiles entrenados hasta recibir el resumen final del run #47452468650.
+
+
+## 2026-12-05 — adquisición Tatoeba realizada; bloqueo preentrenamiento diagnosticado
+
+- El run #47452468650 adquirió y auditó en staging privado 29.574 registros de texto repartidos en los 30 códigos de idioma solicitados. El resultado final fue `blocked-before-training`; `trainingExecuted=false`. Los datos temporales se limpiaron y no se generaron perfiles.
+- Diagnóstico técnico: el generador de manifiestos aún ejecutaba la auditoría de Common Voice aunque esa fuente no está autorizada/activada. Se modificó `prepare-external-training-manifest.mjs` para incluir Common Voice solo si su fuente tiene permiso específico y licencias de entrenamiento habilitadas; el manifiesto Tatoeba-only registra Common Voice como `not-enabled`.
+- Se actualizó la prueba de manifiesto para comprobar que Common Voice no se llama ni se incorpora mientras no tenga autorización propia.
+- Se añadió diagnóstico agregado seguro al resumen del workflow para exponer estado de preparación, auditoría, manifiesto y lector sin imprimir sentencias.
+- Run #47453785928 está en fase de type-check/regresiones; el paso de adquisición/entrenamiento aún no ha comenzado. Run posterior #47453913895 quedó en cola tras la corrección de YAML del resumen.
+- No contar 29.574 registros como perfiles entrenados ni como comprensión semántica; confirmar el nuevo paso de entrenamiento antes de declarar éxito.

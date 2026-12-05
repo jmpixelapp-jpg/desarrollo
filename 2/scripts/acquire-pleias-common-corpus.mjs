@@ -21,7 +21,7 @@ export const MAX_RESPONSE_BYTES = 64 * 1024 * 1024;
 export const MAX_DOCUMENT_BYTES = 2 * 1024 * 1024;
 export const MIN_DOCUMENT_CODE_POINTS = 1000;
 const USER_AGENT = "MotorLiterario-DATA-183/0.1.1 (source-specific licensed corpus intake)";
-const TARGET_OPEN_TYPE = "OpenCulture";
+const TARGET_OPEN_TYPE = "Open Culture";
 
 function fail(message) {
   throw new Error("DATA-183 PleIAs Common Corpus: " + message);

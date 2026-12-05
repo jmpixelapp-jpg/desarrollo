@@ -5,7 +5,7 @@
  * El informe solo contiene métricas y estados; nunca IDs internos, hashes de texto ni contenido fuente.
  */
 import { constants as fsConstants } from "node:fs";
-import { lstat, mkdir, open, readFile, realpath, writeFile } from "node:fs/promises";
+import { lstat, mkdir, open, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { ingestSourceCorpusJsonlResource, sha256Bytes, sha256Utf8, utf8ByteLength } from "../dist/index.js";
@@ -58,6 +58,10 @@ async function readRegularFile(root,relativePath,label,maxBytes){
   const handle=await open(path,fsConstants.O_RDONLY|noFollow);
   try{
     const before=await handle.stat({bigint:true});
+    const canonicalInfo=await stat(real,{bigint:true});
+    if(before.dev!==canonicalInfo.dev||before.ino!==canonicalInfo.ino){
+      throw new Error(label+" cambió de destino durante la apertura y requiere una nueva auditoría.");
+    }
     if(!before.isFile()||before.size>BigInt(maxBytes))throw new Error(label+" debe ser archivo regular dentro del límite.");
     const buffer=Buffer.alloc(maxBytes+1);
     let bytesRead=0;

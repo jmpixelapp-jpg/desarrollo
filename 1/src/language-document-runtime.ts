@@ -13,6 +13,7 @@ import {
   type LanguageMorphologyResult
 } from "./language-morphology.js";
 import { analyzeLanguageSyntax, MAX_LANGUAGE_SYNTAX_ENTRIES, type LanguageSyntaxEntry, type LanguageSyntaxResult } from "./language-syntax.js";
+import { reconcileLanguageMorphosyntax, type LanguageMorphosyntaxRelationsResult } from "./language-morphosyntax-relations.js";
 import {
   createCharacterNgramProfileJsonScorer,
   type CharacterNgramProfileEvidenceOutcome,
@@ -35,8 +36,8 @@ import {
   MAX_CANONICAL_APPROVED_LEXICON_ENTRIES
 } from "./canonical-document-language-segmentation.js";
 
-export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.2.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.20" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.3.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.21" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -110,6 +111,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly automaticLanguageDetection: "not-implemented";
   readonly morphology: "optional-reviewed-exact-inflected-form-lookup";
   readonly syntax: "optional-reviewed-exact-sentence-dependency-template-lookup";
+  readonly grammaticalRelations: "optional-exact-dependency-edges-cross-checked-against-reviewed-morphology-upos";
   readonly transliteration: "not-implemented";
   readonly visualBidiReordering: "not-implemented";
   readonly languageSpecificWordRules: "not-implemented";
@@ -159,6 +161,15 @@ export interface LanguageDocumentRuntimeBlockSyntaxProfile {
   readonly startUtf16: number;
   readonly endUtf16: number;
   readonly analysis: LanguageSyntaxResult;
+}
+
+export interface LanguageDocumentRuntimeBlockGrammaticalRelationProfile {
+  readonly nodeId: string;
+  readonly kind: string;
+  readonly sentenceIndex: number;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly analysis: LanguageMorphosyntaxRelationsResult;
 }
 
 export interface LanguageDocumentRuntimeBlockLanguageDeclaration {
@@ -211,6 +222,7 @@ export interface LanguageDocumentRuntimeComplete {
   readonly characterNgramEvidenceProfiles: readonly LanguageDocumentRuntimeBlockCharacterNgramEvidence[];
   readonly morphologyProfiles: readonly LanguageDocumentRuntimeBlockMorphologyProfile[];
   readonly syntaxProfiles: readonly LanguageDocumentRuntimeBlockSyntaxProfile[];
+  readonly grammaticalRelationProfiles: readonly LanguageDocumentRuntimeBlockGrammaticalRelationProfile[];
   readonly segmentation: {
     readonly grapheme: CanonicalDocumentLanguageSegmentationResult;
     readonly word: CanonicalDocumentLanguageSegmentationResult;
@@ -231,7 +243,7 @@ export interface LanguageDocumentRuntimeFailure {
   readonly error: {
     readonly code: string;
     readonly message: string;
-    readonly stage: "input" | "language" | "reader" | "structure" | "canonical-model" | "script-profile" | "segmentation" | "morphology" | "syntax" | "internal";
+    readonly stage: "input" | "language" | "reader" | "structure" | "canonical-model" | "script-profile" | "segmentation" | "morphology" | "syntax" | "morphosyntax" | "internal";
     readonly granularity?: LanguageDocumentRuntimeGranularity;
   };
 }
@@ -275,6 +287,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   automaticLanguageDetection: "not-implemented",
   morphology: "optional-reviewed-exact-inflected-form-lookup",
   syntax: "optional-reviewed-exact-sentence-dependency-template-lookup",
+  grammaticalRelations: "optional-exact-dependency-edges-cross-checked-against-reviewed-morphology-upos",
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",
   languageSpecificWordRules: "not-implemented",
@@ -292,7 +305,8 @@ const LIMITATIONS = Object.freeze([
   "La auditoría de pares de puntuación solo evalúa pares direccionales declarados por la política; no resuelve comillas simétricas ni sustituye UAX #9.",
   "La auditoría bidi es estructural y no implementa UAX #9 ni reordena visualmente el texto.",
   "El perfil opcional de n-gramas solo aporta log-verosimilitudes ortográficas privadas por bloque; exige JSON canónico y SHA-256 válidos, nunca asigna idioma ni reemplaza validación gold independiente.",
-  "La sintaxis opcional solo consulta plantillas exactas de oración con dependencias en paquetes propios verificados; no generaliza a oraciones nuevas ni sustituye un parser productivo. No se ejecutan análisis semántico, literario, traducción ni transliteración. La búsqueda morfológica sigue siendo exacta y limitada a recursos aprobados."
+  "La sintaxis opcional solo consulta plantillas exactas de oración con dependencias en paquetes propios verificados; no generaliza a oraciones nuevas ni sustituye un parser productivo. No se ejecutan análisis semántico, literario, traducción ni transliteración. La búsqueda morfológica sigue siendo exacta y limitada a recursos aprobados.",
+  "La nueva reconciliación gramatical cruza únicamente los UPOS de las formas morfológicas aprobadas con los tokens y arcos de dependencias de la oración exacta; no infiere roles semánticos ni desambigua por contexto."
 ]);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -1019,6 +1033,34 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     }
   }
 
+  const grammaticalRelationProfiles: LanguageDocumentRuntimeBlockGrammaticalRelationProfile[] = [];
+  for (const syntaxProfile of syntaxProfiles) {
+    if (syntaxProfile.analysis.status !== "complete" && syntaxProfile.analysis.status !== "partial") continue;
+    for (const syntaxSentence of syntaxProfile.analysis.sentences) {
+      const morphologyProfile = morphologyProfiles.find(item => item.nodeId === syntaxProfile.nodeId);
+      const analysis = reconcileLanguageMorphosyntax({
+        languageTag: syntaxProfile.analysis.language.tag,
+        sentence: syntaxSentence,
+        ...(morphologyProfile === undefined ? {} : { morphology: morphologyProfile.analysis })
+      });
+      if (analysis.status === "rejected") {
+        return failure("rejected", "runtime-morphosyntax-" + analysis.error.code,
+          analysis.error.message, "morphosyntax", syntaxProfile.analysis.language.tag);
+      }
+      if (analysis.status !== "complete") {
+        warnings.add("grammatical-relations-partial:" + syntaxProfile.nodeId + ":" + syntaxSentence.index);
+      }
+      grammaticalRelationProfiles.push(Object.freeze({
+        nodeId: syntaxProfile.nodeId,
+        kind: syntaxProfile.kind,
+        sentenceIndex: syntaxSentence.index,
+        startUtf16: analysis.source.startUtf16,
+        endUtf16: analysis.source.endUtf16,
+        analysis
+      }));
+    }
+  }
+
   const results = [grapheme, word, sentence] as const;
   const partial = built.status === "partial" || structural.status === "partial" ||
     !document.integrity.reconstructionExact || results.some((result) => result.status === "partial") ||
@@ -1030,7 +1072,8 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     characterNgramOmittedBlocks > 0 ||
     characterNgramEvidenceProfiles.some((item) => item.evidence.status !== "complete") ||
     morphologyProfiles.some(item => item.analysis.status !== "complete") ||
-    syntaxProfiles.some(item => item.analysis.status !== "complete");
+    syntaxProfiles.some(item => item.analysis.status !== "complete") ||
+    grammaticalRelationProfiles.some(item => item.analysis.status !== "complete");
   return Object.freeze({
     schemaVersion: LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
     engineVersion: LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
@@ -1081,6 +1124,7 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     characterNgramEvidenceProfiles: Object.freeze(characterNgramEvidenceProfiles),
     morphologyProfiles: Object.freeze(morphologyProfiles),
     syntaxProfiles: Object.freeze(syntaxProfiles),
+    grammaticalRelationProfiles: Object.freeze(grammaticalRelationProfiles),
     segmentation: Object.freeze({
       grapheme: grapheme as CanonicalDocumentLanguageSegmentationResult,
       word: word as CanonicalDocumentLanguageSegmentationResult,

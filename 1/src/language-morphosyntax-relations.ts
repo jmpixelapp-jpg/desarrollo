@@ -1,0 +1,527 @@
+/**
+ * RUNTIME-30 cross-layer grammatical evidence.
+ *
+ * Reconciles reviewed dependency annotations with reviewed morphology at the
+ * exact source spans. It never creates dependencies, chooses a homograph, or
+ * promotes an unverified token to a grammatical fact.
+ */
+import { resolveLanguageTag } from "./language-catalog.js";
+import type { LanguageMorphologyResult } from "./language-morphology.js";
+import type {
+  LanguageSyntaxDependency,
+  LanguageSyntaxSentenceResult
+} from "./language-syntax.js";
+
+export const LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION = "1.0.0" as const;
+export const LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION = "0.1.0" as const;
+
+export type LanguageMorphosyntaxEvidenceStatus =
+  | "consistent"
+  | "ambiguous"
+  | "conflict"
+  | "unverified";
+
+export interface LanguageMorphosyntaxTokenEvidence {
+  readonly tokenId: number;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly surfaceForm: string;
+  readonly syntaxUpos: string;
+  readonly morphologyTokenStatus: "analyzed" | "ambiguous" | "unmatched" | "missing";
+  readonly morphologyCandidateUpos: readonly string[];
+  readonly evidenceStatus: LanguageMorphosyntaxEvidenceStatus;
+}
+
+export interface LanguageMorphosyntaxDependencyRelation {
+  /** The original reviewed dependency annotation is preserved verbatim. */
+  readonly dependency: LanguageSyntaxDependency;
+  readonly dependent: LanguageMorphosyntaxTokenEvidence;
+  readonly head: LanguageMorphosyntaxTokenEvidence | { readonly kind: "root" };
+  readonly status: LanguageMorphosyntaxEvidenceStatus;
+}
+
+export interface LanguageMorphosyntaxCandidateProfile {
+  readonly syntaxEntryId: string;
+  readonly annotationKind: string;
+  readonly status: "complete" | "partial";
+  readonly relations: readonly LanguageMorphosyntaxDependencyRelation[];
+  readonly coverage: {
+    readonly dependencyCount: number;
+    readonly consistentCount: number;
+    readonly ambiguousCount: number;
+    readonly conflictCount: number;
+    readonly unverifiedCount: number;
+    readonly complete: boolean;
+  };
+}
+
+export interface LanguageMorphosyntaxRelationsSuccess {
+  readonly schemaVersion: typeof LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION;
+  readonly engineVersion: typeof LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION;
+  readonly operation: "reconcile-language-morphosyntax";
+  readonly status: "complete" | "partial";
+  readonly language: {
+    readonly tag: string;
+    readonly baseLanguage: string;
+    readonly resolution: "exact-variant";
+  };
+  readonly source: {
+    readonly startUtf16: number;
+    readonly endUtf16: number;
+    readonly textLengthUtf16: number;
+  };
+  readonly candidates: readonly LanguageMorphosyntaxCandidateProfile[];
+  readonly coverage: {
+    readonly syntaxCandidateCount: number;
+    readonly dependencyCount: number;
+    readonly consistentCount: number;
+    readonly ambiguousCount: number;
+    readonly conflictCount: number;
+    readonly unverifiedCount: number;
+    readonly complete: boolean;
+  };
+  readonly warnings: readonly string[];
+  readonly limitations: readonly string[];
+}
+
+export interface LanguageMorphosyntaxRelationsUnavailable {
+  readonly schemaVersion: typeof LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION;
+  readonly engineVersion: typeof LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION;
+  readonly operation: "reconcile-language-morphosyntax";
+  readonly status: "unavailable";
+  readonly language: {
+    readonly tag: string;
+    readonly baseLanguage: string;
+    readonly resolution: "exact-variant";
+  };
+  readonly source: {
+    readonly startUtf16: number;
+    readonly endUtf16: number;
+    readonly textLengthUtf16: number;
+  };
+  readonly candidates: readonly [];
+  readonly coverage: {
+    readonly syntaxCandidateCount: 0;
+    readonly dependencyCount: 0;
+    readonly consistentCount: 0;
+    readonly ambiguousCount: 0;
+    readonly conflictCount: 0;
+    readonly unverifiedCount: 0;
+    readonly complete: false;
+  };
+  readonly warning: "no-matching-reviewed-syntax-annotation";
+  readonly limitations: readonly string[];
+}
+
+export interface LanguageMorphosyntaxRelationsFailure {
+  readonly schemaVersion: typeof LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION;
+  readonly engineVersion: typeof LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION;
+  readonly operation: "reconcile-language-morphosyntax";
+  readonly status: "rejected";
+  readonly language: null;
+  readonly source: null;
+  readonly candidates: readonly [];
+  readonly error: {
+    readonly code: string;
+    readonly message: string;
+  };
+}
+
+export type LanguageMorphosyntaxRelationsResult =
+  | LanguageMorphosyntaxRelationsSuccess
+  | LanguageMorphosyntaxRelationsUnavailable
+  | LanguageMorphosyntaxRelationsFailure;
+
+const LIMITATIONS = Object.freeze([
+  "La reconciliación solo compara UPOS de análisis morfológicos aprobados con tokens y dependencias de una anotación sintáctica exacta; no crea ni corrige relaciones.",
+  "Las lecturas morfológicas y las anotaciones sintácticas ambiguas se conservan. Un desacuerdo se marca como ambiguo o conflictivo y nunca se resuelve por mayoría.",
+  "Una relación no verificada indica que falta una forma morfológica aprobada o una alineación exacta de spans; no equivale a una relación falsa.",
+  "Esta capa no infiere roles semánticos, concordancia, causalidad, significado contextual, pragmática ni comprensión narrativa."
+]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function safeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value);
+}
+
+function rejected(code: string, message: string): LanguageMorphosyntaxRelationsFailure {
+  return Object.freeze({
+    schemaVersion: LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION,
+    engineVersion: LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION,
+    operation: "reconcile-language-morphosyntax",
+    status: "rejected",
+    language: null,
+    source: null,
+    candidates: Object.freeze([]) as readonly [],
+    error: Object.freeze({ code, message })
+  });
+}
+
+function syntaxUnavailable(
+  locale: { readonly canonicalTag: string; readonly baseLanguage: string },
+  startUtf16: number,
+  text: string
+): LanguageMorphosyntaxRelationsUnavailable {
+  return Object.freeze({
+    schemaVersion: LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION,
+    engineVersion: LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION,
+    operation: "reconcile-language-morphosyntax",
+    status: "unavailable",
+    language: Object.freeze({
+      tag: locale.canonicalTag,
+      baseLanguage: locale.baseLanguage,
+      resolution: "exact-variant"
+    }),
+    source: Object.freeze({
+      startUtf16,
+      endUtf16: startUtf16 + text.length,
+      textLengthUtf16: text.length
+    }),
+    candidates: Object.freeze([]) as readonly [],
+    coverage: Object.freeze({
+      syntaxCandidateCount: 0,
+      dependencyCount: 0,
+      consistentCount: 0,
+      ambiguousCount: 0,
+      conflictCount: 0,
+      unverifiedCount: 0,
+      complete: false
+    }),
+    warning: "no-matching-reviewed-syntax-annotation",
+    limitations: LIMITATIONS
+  });
+}
+
+interface PreparedMorphologyToken {
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly surfaceForm: string;
+  readonly status: "analyzed" | "ambiguous" | "unmatched";
+  readonly candidateUpos: readonly string[];
+}
+
+interface PreparedSyntaxToken {
+  readonly id: number;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly text: string;
+  readonly upos: string;
+}
+
+function reconcileToken(
+  token: PreparedSyntaxToken,
+  morphologyBySpan: ReadonlyMap<string, PreparedMorphologyToken>
+): LanguageMorphosyntaxTokenEvidence {
+  const key = token.startUtf16 + ":" + token.endUtf16 + ":" + token.text;
+  const morphology = morphologyBySpan.get(key);
+  if (morphology === undefined || morphology.status === "unmatched" ||
+      morphology.candidateUpos.length === 0) {
+    return Object.freeze({
+      tokenId: token.id,
+      startUtf16: token.startUtf16,
+      endUtf16: token.endUtf16,
+      surfaceForm: token.text,
+      syntaxUpos: token.upos,
+      morphologyTokenStatus: morphology?.status ?? "missing",
+      morphologyCandidateUpos: Object.freeze([...(morphology?.candidateUpos ?? [])]),
+      evidenceStatus: "unverified"
+    });
+  }
+
+  const matches = morphology.candidateUpos.filter(upos => upos === token.upos).length;
+  const evidenceStatus: LanguageMorphosyntaxEvidenceStatus =
+    matches === morphology.candidateUpos.length
+      ? "consistent"
+      : matches > 0
+        ? "ambiguous"
+        : "conflict";
+
+  return Object.freeze({
+    tokenId: token.id,
+    startUtf16: token.startUtf16,
+    endUtf16: token.endUtf16,
+    surfaceForm: token.text,
+    syntaxUpos: token.upos,
+    morphologyTokenStatus: morphology.status,
+    morphologyCandidateUpos: Object.freeze([...morphology.candidateUpos]),
+    evidenceStatus
+  });
+}
+
+function relationStatus(
+  dependent: LanguageMorphosyntaxTokenEvidence,
+  head: LanguageMorphosyntaxTokenEvidence | { readonly kind: "root" }
+): LanguageMorphosyntaxEvidenceStatus {
+  const statuses = [dependent.evidenceStatus];
+  if (!("kind" in head)) statuses.push(head.evidenceStatus);
+  if (statuses.includes("conflict")) return "conflict";
+  if (statuses.includes("ambiguous")) return "ambiguous";
+  if (statuses.includes("unverified")) return "unverified";
+  return "consistent";
+}
+
+/**
+ * Reconciles one exact syntax sentence with optional exact morphology output.
+ * All inputs originate from the approved package loaders and analyzers; this
+ * boundary nevertheless validates spans and references before joining them.
+ */
+export function reconcileLanguageMorphosyntax(input: unknown): LanguageMorphosyntaxRelationsResult {
+  try {
+    if (!isRecord(input) ||
+        Object.keys(input).some(key => !["languageTag", "sentence", "morphology"].includes(key)) ||
+        typeof input.languageTag !== "string" ||
+        !isRecord(input.sentence)) {
+      return rejected("invalid-morphosyntax-input",
+        "Se requieren un tag exacto, una oración sintáctica y, opcionalmente, un resultado morfológico.");
+    }
+
+    const locale = resolveLanguageTag(input.languageTag);
+    if (locale.status !== "catalogued") {
+      return rejected("unsupported-morphosyntax-locale",
+        "El tag lingüístico no está catalogado en RUNTIME-30.");
+    }
+
+    const sentence = input.sentence as unknown as LanguageSyntaxSentenceResult;
+    if (!safeInteger(sentence.index) || !safeInteger(sentence.startUtf16) ||
+        !safeInteger(sentence.endUtf16) || sentence.startUtf16 < 0 ||
+        sentence.endUtf16 < sentence.startUtf16 || typeof sentence.text !== "string" ||
+        sentence.endUtf16 - sentence.startUtf16 !== sentence.text.length ||
+        !["analyzed", "ambiguous", "unmatched"].includes(sentence.status) ||
+        !Array.isArray(sentence.candidates)) {
+      return rejected("invalid-syntax-sentence",
+        "La oración sintáctica tiene offsets, estado o candidatos inválidos.");
+    }
+
+    if (sentence.status === "unmatched") {
+      if (sentence.candidates.length !== 0) {
+        return rejected("syntax-status-candidate-mismatch",
+          "Una oración marcada unmatched no puede contener candidatos sintácticos.");
+      }
+      return syntaxUnavailable(locale, sentence.startUtf16, sentence.text);
+    }
+    if (sentence.candidates.length === 0) {
+      return rejected("missing-syntax-candidates",
+        "Una oración analizada o ambigua debe conservar al menos un candidato.");
+    }
+
+    const morphologyBySpan = new Map<string, PreparedMorphologyToken>();
+    let morphologyAvailable = false;
+    if (input.morphology !== undefined) {
+      if (!isRecord(input.morphology) ||
+          !["complete", "partial", "unavailable", "rejected"].includes(String(input.morphology.status))) {
+        return rejected("invalid-morphology-result", "El resultado morfológico no tiene un estado válido.");
+      }
+      if (input.morphology.status === "rejected") {
+        return rejected("morphology-analysis-rejected",
+          "No se puede reconciliar una entrada rechazada por el analizador morfológico.");
+      }
+      if (input.morphology.status === "complete" || input.morphology.status === "partial") {
+        const language = input.morphology.language;
+        if (!isRecord(language) || language.tag !== locale.canonicalTag ||
+            !Array.isArray(input.morphology.tokens)) {
+          return rejected("morphology-locale-or-token-mismatch",
+            "La morfología debe pertenecer al mismo tag exacto y contener tokens.");
+        }
+        morphologyAvailable = true;
+        for (const rawToken of input.morphology.tokens) {
+          if (!isRecord(rawToken) ||
+              !safeInteger(rawToken.startUtf16) || !safeInteger(rawToken.endUtf16) ||
+              rawToken.startUtf16 < sentence.startUtf16 ||
+              rawToken.endUtf16 > sentence.endUtf16 ||
+              rawToken.endUtf16 <= rawToken.startUtf16 ||
+              typeof rawToken.surfaceForm !== "string" ||
+              rawToken.surfaceForm.length !== rawToken.endUtf16 - rawToken.startUtf16 ||
+              !["analyzed", "ambiguous", "unmatched"].includes(String(rawToken.status)) ||
+              !Array.isArray(rawToken.candidates)) {
+            return rejected("invalid-morphology-token",
+              "Un token morfológico tiene estado, texto o span inválido.");
+          }
+          const localStart = rawToken.startUtf16 - sentence.startUtf16;
+          const localEnd = rawToken.endUtf16 - sentence.startUtf16;
+          if (sentence.text.slice(localStart, localEnd) !== rawToken.surfaceForm) {
+            return rejected("morphology-source-span-mismatch",
+              "El span morfológico no coincide exactamente con el texto de la oración.");
+          }
+          const candidateUpos: string[] = [];
+          for (const candidate of rawToken.candidates) {
+            if (!isRecord(candidate) || typeof candidate.upos !== "string" ||
+                candidate.upos.length === 0) {
+              return rejected("invalid-morphology-candidate",
+                "Una lectura morfológica no contiene una categoría UPOS válida.");
+            }
+            candidateUpos.push(candidate.upos);
+          }
+          if (rawToken.status === "analyzed" && candidateUpos.length === 0) {
+            return rejected("missing-morphology-analysis",
+              "Un token morfológico analyzed debe conservar al menos una lectura.");
+          }
+          const key = rawToken.startUtf16 + ":" + rawToken.endUtf16 + ":" + rawToken.surfaceForm;
+          if (morphologyBySpan.has(key)) {
+            return rejected("duplicate-morphology-span",
+              "Hay más de un resultado morfológico para el mismo span de token.");
+          }
+          morphologyBySpan.set(key, Object.freeze({
+            startUtf16: rawToken.startUtf16,
+            endUtf16: rawToken.endUtf16,
+            surfaceForm: rawToken.surfaceForm,
+            status: rawToken.status as PreparedMorphologyToken["status"],
+            candidateUpos: Object.freeze([...new Set(candidateUpos)].sort())
+          }));
+        }
+      }
+    }
+
+    const candidateProfiles: LanguageMorphosyntaxCandidateProfile[] = [];
+    let dependencyCount = 0;
+    let consistentCount = 0;
+    let ambiguousCount = 0;
+    let conflictCount = 0;
+    let unverifiedCount = 0;
+
+    for (const rawCandidate of sentence.candidates) {
+      if (!isRecord(rawCandidate) || typeof rawCandidate.entryId !== "string" ||
+          rawCandidate.entryId.length === 0 || typeof rawCandidate.annotationKind !== "string" ||
+          !Array.isArray(rawCandidate.tokens) || !Array.isArray(rawCandidate.dependencies)) {
+        return rejected("invalid-syntax-candidate",
+          "Un candidato sintáctico no cumple el contrato de tokens y dependencias.");
+      }
+      const syntaxTokens = new Map<number, PreparedSyntaxToken>();
+      for (const rawToken of rawCandidate.tokens) {
+        if (!isRecord(rawToken) || !safeInteger(rawToken.id) || rawToken.id <= 0 ||
+            !safeInteger(rawToken.startUtf16) || !safeInteger(rawToken.endUtf16) ||
+            rawToken.startUtf16 < sentence.startUtf16 ||
+            rawToken.endUtf16 > sentence.endUtf16 ||
+            rawToken.endUtf16 <= rawToken.startUtf16 ||
+            typeof rawToken.text !== "string" ||
+            rawToken.text.length !== rawToken.endUtf16 - rawToken.startUtf16 ||
+            typeof rawToken.upos !== "string" || rawToken.upos.length === 0 ||
+            syntaxTokens.has(rawToken.id)) {
+          return rejected("invalid-syntax-token",
+            "Un token sintáctico tiene ID, categoría o span inválido.");
+        }
+        const localStart = rawToken.startUtf16 - sentence.startUtf16;
+        const localEnd = rawToken.endUtf16 - sentence.startUtf16;
+        if (sentence.text.slice(localStart, localEnd) !== rawToken.text) {
+          return rejected("syntax-source-span-mismatch",
+            "El span sintáctico no coincide exactamente con el texto de la oración.");
+        }
+        syntaxTokens.set(rawToken.id, {
+          id: rawToken.id,
+          startUtf16: rawToken.startUtf16,
+          endUtf16: rawToken.endUtf16,
+          text: rawToken.text,
+          upos: rawToken.upos
+        });
+      }
+
+      const relations: LanguageMorphosyntaxDependencyRelation[] = [];
+      const seenDependencies = new Set<string>();
+      for (const rawDependency of rawCandidate.dependencies) {
+        if (!isRecord(rawDependency) || !safeInteger(rawDependency.dependentId) ||
+            !safeInteger(rawDependency.headId) || rawDependency.dependentId <= 0 ||
+            rawDependency.headId < 0 || rawDependency.headId === rawDependency.dependentId ||
+            typeof rawDependency.relation !== "string" ||
+            rawDependency.relation.length === 0 ||
+            !syntaxTokens.has(rawDependency.dependentId) ||
+            (rawDependency.headId !== 0 && !syntaxTokens.has(rawDependency.headId))) {
+          return rejected("invalid-syntax-dependency",
+            "Una dependencia referencia tokens inexistentes o contiene IDs/relación inválidos.");
+        }
+        const dependencyKey = rawDependency.dependentId + ":" +
+          rawDependency.headId + ":" + rawDependency.relation;
+        if (seenDependencies.has(dependencyKey)) {
+          return rejected("duplicate-syntax-dependency",
+            "El candidato repite una misma dependencia.");
+        }
+        seenDependencies.add(dependencyKey);
+        const dependent = reconcileToken(
+          syntaxTokens.get(rawDependency.dependentId) as PreparedSyntaxToken,
+          morphologyBySpan
+        );
+        const head = rawDependency.headId === 0
+          ? Object.freeze({ kind: "root" as const })
+          : reconcileToken(
+              syntaxTokens.get(rawDependency.headId) as PreparedSyntaxToken,
+              morphologyBySpan
+            );
+        const status = relationStatus(dependent, head);
+        const dependency = Object.freeze({
+          dependentId: rawDependency.dependentId,
+          headId: rawDependency.headId,
+          relation: rawDependency.relation
+        });
+        relations.push(Object.freeze({ dependency, dependent, head, status }));
+        dependencyCount++;
+        if (status === "consistent") consistentCount++;
+        else if (status === "ambiguous") ambiguousCount++;
+        else if (status === "conflict") conflictCount++;
+        else unverifiedCount++;
+      }
+
+      const candidateComplete = relations.length > 0 &&
+        relations.every(relation => relation.status === "consistent");
+      candidateProfiles.push(Object.freeze({
+        syntaxEntryId: rawCandidate.entryId,
+        annotationKind: rawCandidate.annotationKind,
+        status: candidateComplete ? "complete" : "partial",
+        relations: Object.freeze(relations),
+        coverage: Object.freeze({
+          dependencyCount: relations.length,
+          consistentCount: relations.filter(item => item.status === "consistent").length,
+          ambiguousCount: relations.filter(item => item.status === "ambiguous").length,
+          conflictCount: relations.filter(item => item.status === "conflict").length,
+          unverifiedCount: relations.filter(item => item.status === "unverified").length,
+          complete: candidateComplete
+        })
+      }));
+    }
+
+    const complete = sentence.status === "analyzed" &&
+      candidateProfiles.length === 1 &&
+      candidateProfiles.every(candidate => candidate.coverage.complete);
+    const warnings: string[] = [];
+    if (!morphologyAvailable) warnings.push("morphology-resource-not-available-for-cross-check");
+    if (sentence.status === "ambiguous" || candidateProfiles.length > 1) {
+      warnings.push("multiple-reviewed-syntax-analyses-preserved");
+    }
+    if (dependencyCount === 0) warnings.push("syntax-candidate-has-no-dependency-edges");
+    if (unverifiedCount > 0) warnings.push("some-dependency-endpoints-lack-exact-morphology-evidence");
+    if (ambiguousCount > 0) warnings.push("morphology-or-syntax-evidence-remains-ambiguous");
+    if (conflictCount > 0) warnings.push("syntax-and-morphology-upos-evidence-conflicts");
+
+    return Object.freeze({
+      schemaVersion: LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION,
+      engineVersion: LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION,
+      operation: "reconcile-language-morphosyntax",
+      status: complete ? "complete" : "partial",
+      language: Object.freeze({
+        tag: locale.canonicalTag,
+        baseLanguage: locale.baseLanguage,
+        resolution: "exact-variant"
+      }),
+      source: Object.freeze({
+        startUtf16: sentence.startUtf16,
+        endUtf16: sentence.endUtf16,
+        textLengthUtf16: sentence.text.length
+      }),
+      candidates: Object.freeze(candidateProfiles),
+      coverage: Object.freeze({
+        syntaxCandidateCount: candidateProfiles.length,
+        dependencyCount,
+        consistentCount,
+        ambiguousCount,
+        conflictCount,
+        unverifiedCount,
+        complete
+      }),
+      warnings: Object.freeze(warnings),
+      limitations: LIMITATIONS
+    });
+  } catch {
+    return rejected("morphosyntax-processing-failed",
+      "No se pudo reconciliar de forma segura la evidencia morfológica y sintáctica.");
+  }
+}

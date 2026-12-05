@@ -750,6 +750,22 @@ export {
   MAX_LANGUAGE_SYNTAX_RESOURCE_BYTES,
   MAX_LANGUAGE_SYNTAX_PACKAGE_BYTES
 } from "./language-syntax.js";
+
+export {
+  reconcileLanguageMorphosyntax,
+  LANGUAGE_MORPHOSYNTAX_RELATIONS_SCHEMA_VERSION,
+  LANGUAGE_MORPHOSYNTAX_RELATIONS_ENGINE_VERSION
+} from "./language-morphosyntax-relations.js";
+export type {
+  LanguageMorphosyntaxEvidenceStatus,
+  LanguageMorphosyntaxTokenEvidence,
+  LanguageMorphosyntaxDependencyRelation,
+  LanguageMorphosyntaxCandidateProfile,
+  LanguageMorphosyntaxRelationsSuccess,
+  LanguageMorphosyntaxRelationsUnavailable,
+  LanguageMorphosyntaxRelationsFailure,
+  LanguageMorphosyntaxRelationsResult
+} from "./language-morphosyntax-relations.js";
 export type {
   LanguageSyntaxToken, LanguageSyntaxDependency, LanguageSyntaxSpan, LanguageSyntaxAnnotationKind, LanguageSyntaxEntry,
   LanguageSyntaxCandidate, LanguageSyntaxSentenceResult, LanguageSyntaxSuccess,
@@ -813,6 +829,7 @@ export type {
   LanguageDocumentRuntimeBlockPunctuationProfile,
   LanguageDocumentRuntimeBlockMorphologyProfile,
   LanguageDocumentRuntimeBlockSyntaxProfile,
+  LanguageDocumentRuntimeBlockGrammaticalRelationProfile,
   LanguageDocumentRuntimeBlockLanguageDeclaration,
   LanguageDocumentRuntimeCapabilities,
   LanguageDocumentRuntimeComplete,

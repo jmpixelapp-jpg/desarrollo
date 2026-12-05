@@ -146,6 +146,11 @@ export function createRangeBackedAsyncBuffer({
   };
 }
 
+function safeMetadataByteCount(value) {
+  const number = typeof value === "bigint" ? Number(value) : value;
+  return Number.isSafeInteger(number) && number >= 0 ? number : null;
+}
+
 function summarizeMetadata(metadata, schema) {
   const columns = Array.isArray(schema?.children)
     ? schema.children.map(child => child?.element?.name ?? child?.name).filter(name => typeof name === "string")
@@ -165,12 +170,10 @@ function summarizeMetadata(metadata, schema) {
         if (path[0] !== name) continue;
         chunkCount += 1;
         if (meta.statistics || meta.statistics?.min_value || meta.statistics?.min) statsCount += 1;
-        if (Number.isSafeInteger(meta.total_compressed_size) && meta.total_compressed_size >= 0) {
-          compressedBytes += meta.total_compressed_size;
-        }
-        if (Number.isSafeInteger(meta.total_uncompressed_size) && meta.total_uncompressed_size >= 0) {
-          uncompressedBytes += meta.total_uncompressed_size;
-        }
+        const compressedSize = safeMetadataByteCount(meta.total_compressed_size);
+        const uncompressedSize = safeMetadataByteCount(meta.total_uncompressed_size);
+        if (compressedSize !== null) compressedBytes += compressedSize;
+        if (uncompressedSize !== null) uncompressedBytes += uncompressedSize;
       }
     }
     columnStats[name] = {
@@ -189,10 +192,14 @@ function summarizeMetadata(metadata, schema) {
         .map(name => [name, columns.includes(name)])
     ),
     selectedColumnMetadata: columnStats,
+    metadataColumnsCompressedBytes: ["collection", "open_type", "license", "language"]
+      .reduce((sum, name) => sum + (columnStats[name]?.compressedBytes ?? 0), 0),
+    metadataColumnsUncompressedBytes: ["collection", "open_type", "license", "language"]
+      .reduce((sum, name) => sum + (columnStats[name]?.uncompressedBytes ?? 0), 0),
     rowGroups: rowGroups.map((group, index) => ({
       index,
       rowCount: toSafeNumber(group.num_rows, "row group num_rows"),
-      uncompressedBytes: Number.isSafeInteger(group.total_byte_size) ? group.total_byte_size : null,
+      uncompressedBytes: safeMetadataByteCount(group.total_byte_size),
       columnChunkCount: Array.isArray(group.columns) ? group.columns.length : 0
     }))
   };

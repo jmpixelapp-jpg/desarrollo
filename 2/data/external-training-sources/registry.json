@@ -97,10 +97,24 @@
       ],
       "blockers": [
         "Dataset Viewer /rows returns HTTP 422 because one Parquet row-group scan requires 808219040 bytes against the 300000000-byte service limit",
-        "Full tree inventory pagination must complete before reporting total dataset size",
-        "No source text or Parquet shard has been downloaded by this route",
-        "Future bounded reader must pin and verify exact shard hashes, identify OpenCulture rows, retain per-row license/attribution, and constrain memory"
-      ]
+        "Selected Parquet shards are each hundreds of MB; no full shard has been downloaded",
+        "Footer-only range inspection does not yet reveal or acquire individual source documents",
+        "Future bounded row reader must verify the complete shard SHA-256 before trusting extracted documents and preserve per-row license/attribution"
+      ],
+      "metadataProbeScript": "scripts/inspect-pleias-pinned-parquet-shard.mjs",
+      "pinnedProbeShard": {
+        "path": "common_corpus_8/subset_72_10.parquet",
+        "sizeBytes": 388062153,
+        "lfsOid": "ca6e32a445a4004f246ce03a8d2cc4a64573ed4fb1da7512af822ee92b620055"
+      },
+      "parquetProbe": {
+        "method": "HTTP Range footer-only via hyparquet",
+        "maxSingleRangeBytes": 8388608,
+        "maxTotalBytes": 33554432,
+        "maxRequests": 128,
+        "requiresStatus": 206,
+        "requiresExactContentRange": true
+      }
     },
     {
       "datasetId": "mozilla-common-voice",

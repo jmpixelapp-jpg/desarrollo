@@ -10,3 +10,8 @@ No crea relaciones nuevas ni interpreta una relación temporal como causalidad. 
 ## Integración de consecuencias de personajes
 
 La síntesis acepta opcionalmente `NarrativeEventConsequenceBridgeReport`. Comprueba que cada evento del puente exista en el índice cronológico y conserve el mismo documento; rechaza eventos duplicados e identificadores de impacto ausentes o repetidos. Los impactos se conservan en el informe y sus IDs alimentan `character-consequence-review`. Se calculan eventos con impactos, impactos totales y anotaciones ambiguas. Esta integración no interpreta una consecuencia como causalidad probada ni como atribución semántica confirmada.
+
+
+## Integración de evolución de identidad entre documentos
+
+La síntesis acepta opcionalmente `NarrativeCrossDocumentCharacterEvolutionReport`. Para cada faceta con `timelineId`, exige correspondencia exacta en el puente cronológico de estados mediante `continuityGroupId`, `timelineId`, `eventId`, tipo, `itemIds`, documento y revisión. Comprueba además que cada evento y documento existan en la cronología global. Cuenta grupos, facetas, correspondencias y facetas ambiguas o pendientes de revisión. No resuelve identidades ni crea correspondencias por nombre o proximidad.

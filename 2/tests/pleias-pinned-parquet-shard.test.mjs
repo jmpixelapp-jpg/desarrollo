@@ -160,12 +160,15 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
   assert.equal(report.parquet.selectedColumnMetadata.open_type.compressedBytes, 400);
   assert.equal(report.parquet.selectedColumnMetadata.open_type.uncompressedBytes, 700);
   assert.equal(report.parquet.metadataColumnsCompressedBytes, 5300);
-  assert.deepEqual(sampledOptions.columns, ["identifier", "collection", "open_type", "license", "date", "title", "creator", "language", "language_type", "word_count", "token_count"]);
+  assert.deepEqual(sampledOptions.columns, ["identifier", "collection", "open_type", "license", "date", "title", "creator", "language", "language_type", "word_count", "token_count", "__index_level_0__"]);
   assert.equal(sampledOptions.rowStart, 0);
   assert.equal(sampledOptions.rowEnd, 500);
   assert.equal(report.metadataSample.sampleRowCount, 3);
   assert.equal(report.metadataSample.requestedRowCount, 500);
   assert.equal(report.metadataSample.sampleRowEndExclusive, 500);
+  assert.equal(report.metadataSample.physicalRowIndex.count, 3);
+  assert.equal(report.metadataSample.physicalRowIndex.uniqueCount, 3);
+  assert.equal(report.metadataSample.physicalRowIndex.contiguousZeroBased, false);
   assert.equal(report.metadataSample.openCultureRows, 2);
   assert.equal(report.metadataSample.openCulturePublicDomainOrCc0Rows, 1);
   assert.equal(report.metadataSample.requestedRowCount, 500);
@@ -221,7 +224,7 @@ test("DATA-183 reuses the exact path, size and LFS OID from the complete pinned-
       return fakeMetadata();
     },
     rowReader: async (file, options) => {
-      assert.deepEqual(options.columns, ["identifier", "collection", "open_type", "license", "date", "title", "creator", "language", "language_type", "word_count", "token_count"]);
+      assert.deepEqual(options.columns, ["identifier", "collection", "open_type", "license", "date", "title", "creator", "language", "language_type", "word_count", "token_count", "__index_level_0__"]);
       assert.equal(options.rowEnd, 2);
       await file.slice(18, 26);
       return [{

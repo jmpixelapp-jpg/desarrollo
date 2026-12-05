@@ -936,6 +936,7 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.stderr.write("DISABLED: the current owner permission allows lawful reference consultation for independent development only; external corpus acquisition, copying, training/fine-tuning and product integration are not authorized.\n");
-  process.exitCode = 2;
+  if (!process.argv.slice(2).some(argument => argument === "--help" || argument === "-h")) {
+    assertExternalCorpusOperationDisabled("prepare-external-training-corpus.mjs");
+  }
 }

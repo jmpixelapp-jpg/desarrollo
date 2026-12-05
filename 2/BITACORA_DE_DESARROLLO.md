@@ -3818,3 +3818,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - **Diagnósticos no atribuibles a DATA-30:** Área 3 tuvo 2 fallos de suite en `narrative-project-continuity-synthesis.test.mjs` (2773/2775); el workflow transversal falló antes de Área 2 por errores de tipo implícito en `1/src/language-interpretation-reconciliation.ts`. No se modificó Área 3 ni Área 1 desde esta entrega.
 - **Traslado seguro:** se creó `data30/parallel-intake-quality-icu-refresh` desde `main` commit `106dc21fc98837de90b7d75f9a52322471b753de` y se trasladaron los cambios de Área 2 sobre archivos cuyo contenido en `main` coincidía con el ancestro común. Esto evita forzar o sobrescribir commits concurrentes.
 - **Estado:** CI del nuevo head pendiente. No se declara integración ni aprobación de gates.
+
+## DATA-30 — auditoría agregada de residuos CJK/Thai (2026-12-05)
+
+- Se añadió un paso a la integración Área 2–3 que ejecuta `audit:cjk-residual-patterns` sobre los JSONL `original-written-*` propios; no lee corpus externos ni activa mineros/descargas bloqueados.
+- La salida temporal de CI informa por idioma/tag recurrencia de tramos no resueltos, alineación con límites ICU, cobertura total/parcial/sin cobertura y discrepancias de offsets. No publica texto, IDs ni huellas.
+- Un código de salida diagnóstico 2 (documentos parciales o discrepancias) se presenta como hallazgo revisable, no como gate; los errores de ejecución reales siguen fallando el job.
+- Contrato: [DATA-191](docs/DATA_191_CJK_RESIDUAL_COVERAGE_AUDIT_2026-12-05.md).
+- Estado de esta ampliación: CI pendiente en la nueva revisión.

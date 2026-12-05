@@ -507,6 +507,38 @@ test("pragmatic cue evidence must obey Unicode word boundaries in the exact sour
   assert.equal(result.error.code, "pragmatic-cue-evidence-invalid");
 });
 
+test("contextual score must be recomputable from its positive and counter evidence", () => {
+  const fixture = buildCase("it");
+  fixture.contextualMeaning.occurrences[0].candidates[0].score += 1;
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "contextual-cue-evidence-invalid");
+});
+
+test("contextual distance threshold must be a valid bounded source-unit value", () => {
+  const fixture = buildCase("pt");
+  fixture.contextualMeaning.occurrences[0].candidates[0].maxCueDistanceUtf16 = 0;
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "contextual-cue-evidence-invalid");
+});
+
+test("a resolved contextual sense is rejected when its published minimum evidence exceeds its hits", () => {
+  const fixture = buildCase("nl");
+  fixture.contextualMeaning.occurrences[0].candidates[0].minimumEvidenceHits = 2;
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "contextual-sense-decision-inconsistent");
+});
+
+test("a recognized pragmatic pattern is rejected when its published minimum evidence exceeds its hits", () => {
+  const fixture = buildCase("sv");
+  fixture.pragmatics.occurrences[0].candidates[0].minimumEvidenceHits = 2;
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "pragmatic-decision-inconsistent");
+});
+
 test("contextual meaning cannot report a resolved sense missing from its candidates", () => {
   const fixture = buildCase("fr");
   fixture.contextualMeaning.occurrences[0].selectedSenseId = "unlisted-sense";

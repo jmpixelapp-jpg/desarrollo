@@ -148,3 +148,17 @@ test("orders consolidated events by explicit editorial chapter order", () => {
  assert.deepEqual(result.documents.map(item=>item.documentId),["chapter-z","chapter-a"]);
  assert.deepEqual(result.events.map(item=>item.eventId),["event-first","event-second"]);
 });
+
+test("orders character impacts by editorial chapter and event position", () => {
+ const first=snap("chapter-z","Ana decide partir.");
+ const second=snap("chapter-a","Ana recuerda el viaje.");
+ const firstReport=report("chapter-z",first.text,"event-first","ana");
+ const secondReport=report("chapter-a",second.text,"event-second","ana");
+ firstReport.characterImpacts=[{impactId:"z-impact",eventId:"event-first",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"harms",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("chapter-z",first.text)}];
+ secondReport.characterImpacts=[{impactId:"a-impact",eventId:"event-second",sourceCharacterId:"ana",targetCharacterId:"bob",impactKind:"helps",relation:"direct",parentImpactIds:[],status:"supported",evidence:evidence("chapter-a",second.text)}];
+ const result=buildNarrativeWorkContext({
+  snapshots:[first,second],reports:[firstReport,secondReport],
+  documentOrderByDocument:{"chapter-z":0,"chapter-a":1}
+ });
+ assert.deepEqual(result.characterImpacts.map(item=>item.impactId),["z-impact","a-impact"]);
+});

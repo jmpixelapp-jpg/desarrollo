@@ -104,6 +104,7 @@ export function buildOriginalSourceCoverageReport(audit) {
           documentCount: slot.documentCount,
           meetsStructuralMinimum: slot.meetsStructuralMinimum === true,
           missingRequirements: Object.freeze([...slot.missingRequirements]),
+          duplicateTextCount: slot.duplicateTextCount ?? 0,
           duplicateDocumentIdCount: slot.duplicateDocumentIdCount ?? 0,
           nextAction: slotNextAction(slot)
         });
@@ -164,6 +165,7 @@ export function buildOriginalSourceCoverageReport(audit) {
     pendingSignatureSlotCount: statusCounts["pending-signature-verification"],
     structurallyCompleteSlotCount,
     documentCount,
+    duplicateTextGroupCount: audit.crossSlotDuplicateTextGroupCount ?? audit.crossVariantDuplicateTextGroupCount ?? 0,
     duplicateDocumentIdGroupCount: audit.duplicateDocumentIdGroupCount ?? 0,
     variantsWithNoDocuments: languages.reduce((sum, item) => sum + item.variantsWithNoDocuments, 0),
     variantsWithAnyDocuments: languages.reduce((sum, item) => sum + item.variantsWithAnyDocuments, 0),
@@ -212,6 +214,7 @@ export function renderOriginalSourceCoverageMarkdown(report) {
     "| Pendientes de firma | " + report.pendingSignatureSlotCount + " |",
     "| Mínimo estructural alcanzado | " + report.structurallyCompleteSlotCount + " |",
     "| Documentos observados | " + report.documentCount + " |",
+    "| Grupos de textos duplicados entre slots de variante/familia | " + report.duplicateTextGroupCount + " |",
     "| Grupos de documentId duplicados entre slots | " + report.duplicateDocumentIdGroupCount + " |",
     "| Variantes sin documentos | " + report.variantsWithNoDocuments + " |",
     "| Variantes con ambas familias estructuralmente completas | " + report.variantsWithBothFamiliesStructurallyComplete + " |",
@@ -270,7 +273,7 @@ export function renderOriginalSourceCoverageMarkdown(report) {
 export function renderOriginalSourceCoverageTsv(report) {
   const escape = value => String(value ?? "").replaceAll("\\", "\\\\").replaceAll("\t", " ").replaceAll("\r", " ").replaceAll("\n", " ");
   const lines = [
-    ["baseLanguage","languageTag","family","status","documentCount","duplicateDocumentIdCount","meetsStructuralMinimum","missingRequirements","nextAction"].join("\t")
+    ["baseLanguage","languageTag","family","status","documentCount","duplicateTextCount","duplicateDocumentIdCount","meetsStructuralMinimum","missingRequirements","nextAction"].join("\t")
   ];
   for (const slot of report.slots) {
     lines.push([
@@ -279,6 +282,7 @@ export function renderOriginalSourceCoverageTsv(report) {
       slot.family,
       slot.status,
       slot.documentCount,
+      slot.duplicateTextCount ?? 0,
       slot.duplicateDocumentIdCount ?? 0,
       slot.meetsStructuralMinimum,
       slot.missingRequirements.join("; "),

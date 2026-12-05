@@ -14,7 +14,7 @@ import { resolveLanguageTag } from "./language-catalog.js";
 import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
 
 export const LANGUAGE_MORPHOLOGY_PARADIGM_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_MORPHOLOGY_PARADIGM_ENGINE_VERSION = "0.2.0" as const;
+export const LANGUAGE_MORPHOLOGY_PARADIGM_ENGINE_VERSION = "0.3.0" as const;
 export const MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RULES = 100_000;
 export const MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RESOURCE_BYTES = 16 * 1024 * 1024;
 export const MAX_LANGUAGE_MORPHOLOGY_PARADIGM_PACKAGE_BYTES = 32 * 1024 * 1024;
@@ -40,6 +40,10 @@ export interface LanguageMorphologyParadigmRule {
   readonly appendPrefix: string;
   readonly removeSuffix: string;
   readonly appendSuffix: string;
+  /** Optional exact lemma scope for irregular stem replacement. */
+  readonly sourceLemma?: string;
+  /** Replacement stem used only with sourceLemma; never generalized to other lexemes. */
+  readonly replaceStem?: string;
   readonly resourceId: string;
   readonly resourceSha256: string;
   readonly sourceReference: string;
@@ -386,9 +390,28 @@ export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
         }
         const removePrefix = optionalAffix(isRecord(row) ? row.removePrefix : undefined);
         const appendPrefix = optionalAffix(isRecord(row) ? row.appendPrefix : undefined);
+        const sourceLemma = isRecord(row) && row.sourceLemma !== undefined ? row.sourceLemma : undefined;
+        const replaceStem = isRecord(row) && row.replaceStem !== undefined ? row.replaceStem : undefined;
+        const hasStemOverride = sourceLemma !== undefined || replaceStem !== undefined;
+        const validStemOverride = !hasStemOverride ||
+          (sourceLemma !== undefined && replaceStem !== undefined &&
+            validSuffix(sourceLemma) && validSuffix(replaceStem) &&
+            removePrefix === "" && isRecord(row) && row.removeSuffix === "");
+        const affixesChangeForm = removePrefix !== null && appendPrefix !== null &&
+          validSuffix(isRecord(row) ? row.removeSuffix : undefined) &&
+          validSuffix(isRecord(row) ? row.appendSuffix : undefined) &&
+          (normalizeUnicodeCanonical(removePrefix, "NFC") !==
+            normalizeUnicodeCanonical(appendPrefix, "NFC") ||
+           normalizeUnicodeCanonical(row.removeSuffix as string, "NFC") !==
+            normalizeUnicodeCanonical(row.appendSuffix as string, "NFC"));
+        const stemReplacementChangesForm = hasStemOverride &&
+          typeof sourceLemma === "string" && typeof replaceStem === "string" &&
+          normalizeUnicodeCanonical(sourceLemma, "NFC") !==
+            normalizeUnicodeCanonical(replaceStem, "NFC");
         if (!isRecord(row) || !onlyKeys(row, [
           "schemaVersion", "ruleId", "variantTag", "upos", "sourceFeatureBundle",
-          "targetFeatureBundle", "removePrefix", "appendPrefix", "removeSuffix", "appendSuffix"
+          "targetFeatureBundle", "removePrefix", "appendPrefix", "removeSuffix", "appendSuffix",
+          "sourceLemma", "replaceStem"
         ]) || row.schemaVersion !== LANGUAGE_MORPHOLOGY_PARADIGM_SCHEMA_VERSION ||
             !validLabel(row.ruleId, 128) || !IDENTIFIER.test(row.ruleId) ||
             !validLabel(row.variantTag, 128) || !resource.variantTags.includes(row.variantTag) ||
@@ -399,10 +422,7 @@ export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
             row.sourceFeatureBundle === row.targetFeatureBundle ||
             removePrefix === null || appendPrefix === null ||
             !validSuffix(row.removeSuffix) || !validSuffix(row.appendSuffix) ||
-            (normalizeUnicodeCanonical(removePrefix, "NFC") ===
-              normalizeUnicodeCanonical(appendPrefix, "NFC") &&
-              normalizeUnicodeCanonical(row.removeSuffix, "NFC") ===
-              normalizeUnicodeCanonical(row.appendSuffix, "NFC"))) {
+            !validStemOverride || (!affixesChangeForm && !stemReplacementChangesForm)) {
           return blocked("rejected", locale.canonicalTag, "paradigm-row-invalid",
             "Invalid paradigm rule schema or transformation.", manifest.packageId);
         }
@@ -424,6 +444,8 @@ export async function loadApprovedLanguageMorphologyParadigmsFromPackage(
           appendPrefix: normalizeUnicodeCanonical(appendPrefix, "NFC"),
           removeSuffix: normalizeUnicodeCanonical(row.removeSuffix, "NFC"),
           appendSuffix: normalizeUnicodeCanonical(row.appendSuffix, "NFC"),
+          ...(sourceLemma === undefined ? {} : { sourceLemma: normalizeUnicodeCanonical(sourceLemma as string, "NFC") }),
+          ...(replaceStem === undefined ? {} : { replaceStem: normalizeUnicodeCanonical(replaceStem as string, "NFC") }),
           resourceId: resource.resourceId,
           resourceSha256: resource.sha256,
           sourceReference: resource.sourceReference,

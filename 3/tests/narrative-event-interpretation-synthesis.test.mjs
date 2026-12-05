@@ -600,3 +600,37 @@ test("rejects duplicate identifiers in temporal, causal and character-impact edg
   /impactos de personajes contiene identificadores duplicados/
  );
 });
+
+
+test("does not attach stale-offset knowledge or reference claims whose quoted text differs from the event",()=>{
+ const staleExcerpt="Mara cerró la ventana.";
+ const staleEvidence={...evidence("chapter-1",staleExcerpt),start:0,end:staleExcerpt.length};
+ const characterKnowledgeContext={projectId:"synthesis-project",evolution:{tracks:[{entries:[{
+  entryId:"stale-knowledge",domain:"knowledge",continuityGroupId:"g-ana",
+  sourceCharacterId:"ana",scopedCharacterId:"chapter-1@1::ana",itemId:"secret",
+  timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,
+  chronologyOrder:1,eventKind:"acquired",epistemicOrOriginKind:"observed",
+  sourceStatus:"supported",sequenceStatus:"ordered",evidence:staleEvidence
+ }]}]}};
+ const related=evidence("chapter-3","Luis");
+ const referenceChainContext={projectId:"synthesis-project",items:[{
+  findingId:"stale-reference",candidateEntityId:"ana",pronounDocumentId:"chapter-1",
+  candidateContextDocuments:["chapter-1","chapter-3"],relatedDocumentIds:["chapter-1","chapter-3"],
+  chainContextStatus:"ambiguous-indirect-claims",resolutionStatus:"not-confirmed",
+  linkedIndirectClaims:[{
+   claimId:"stale-claim",annotationId:"stale-annotation",relationKind:"role-association",
+   annotationStatus:"ambiguous",resolutionStatus:"not-confirmed",matchedEndpoint:"source",
+   matchedEntityId:"ana",matchedDocumentId:"chapter-1",matchedContinuityStatus:"reviewed-continuity",
+   relatedEndpoint:{entityId:"luis",scopedCharacterId:"luis@1",documentId:"chapter-3",revision:1,
+    continuityGroupId:"g-luis",continuityStatus:"reviewed-continuity"},
+   sourceEvidence:staleEvidence,targetEvidence:related,evidencePairVerified:true,
+   evidenceDocumentRelation:"cross-document"
+  }]
+ }]};
+ const report=synthesizeNarrativeEventInterpretation({work,characterKnowledgeContext,referenceChainContext});
+ const first=report.dossiers.find(x=>x.eventId==="e1");
+ assert.deepEqual(first.knowledgeObservations,[]);
+ assert.deepEqual(first.referenceChainFindings,[]);
+ assert.equal(report.counts.eventsWithKnowledgeObservations,0);
+ assert.equal(report.counts.eventsWithReferenceChainContext,0);
+});

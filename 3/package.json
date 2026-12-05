@@ -16,7 +16,8 @@
     "document:understand": "npm run build && node scripts/analyze-document-understanding.mjs",
     "corpus:public-domain-audit": "node ../1/scripts/external-corpus-policy-block.mjs --operation=corpus:public-domain-audit",
     "corpus:public-domain-analyze": "node ../1/scripts/external-corpus-policy-block.mjs --operation=corpus:public-domain-analyze",
-    "eval:litbank": "node scripts/evaluate-litbank-sample.mjs"
+    "eval:litbank": "node scripts/evaluate-litbank-sample.mjs",
+    "eval:storysparkqa": "node scripts/evaluate-storysparkqa-sample.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

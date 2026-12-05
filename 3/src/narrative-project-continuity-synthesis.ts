@@ -102,7 +102,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
     documentIds.add(document.documentId);
     for(const facet of document.facets){
      identityEvolutionFacets++;
-     if(!facet||facet.documentId!==document.documentId||facet.revision!==document.revision||!eventIds.has(facet.eventId)||eventDocuments.get(facet.eventId)!==document.documentId||!facet.evidence||facet.evidence.documentId!==document.documentId||facet.evidence.revision!==document.revision||!Array.isArray(facet.itemIds)||facet.itemIds.length===0||facet.itemIds.some(id=>typeof id!=="string"||!id.trim())||!["supported","ambiguous","review-required"].includes(facet.status))throw new RangeError("La faceta de evolución de identidad no coincide con el evento, documento, revisión o estado de la cronología.");
+     if(!facet||facet.documentId!==document.documentId||facet.revision!==document.revision||!eventIds.has(facet.eventId)||eventDocuments.get(facet.eventId)!==document.documentId||!facet.evidence||facet.evidence.documentId!==document.documentId||facet.evidence.revision!==document.revision||!Array.isArray(facet.itemIds)||facet.itemIds.length===0||facet.itemIds.some((id:string)=>typeof id!=="string"||!id.trim())||!["supported","ambiguous","review-required"].includes(facet.status))throw new RangeError("La faceta de evolución de identidad no coincide con el evento, documento, revisión o estado de la cronología.");
      if(facet.status==="ambiguous"){ambiguousIdentityEvolutionFacets++;identityEvolutionReviewIds.push(...facet.itemIds);}
      if(facet.status==="review-required"){reviewRequiredIdentityEvolutionFacets++;identityEvolutionReviewIds.push(...facet.itemIds);}
      if(facet.timelineId){

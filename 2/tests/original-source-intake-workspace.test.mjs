@@ -770,6 +770,8 @@ test("bloquea texto idéntico reutilizado entre literatura y diálogo del mismo 
   assert.equal(dialogueSlot.status,"blocked");
   assert.equal(literarySlot.crossVariantDuplicateTextCount,1);
   assert.equal(dialogueSlot.crossVariantDuplicateTextCount,1);
+  assert.equal(literarySlot.duplicateTextCount,1);
+  assert.equal(dialogueSlot.duplicateTextCount,1);
   assert.match(literarySlot.error,/reutiliza entre slots de variante\/familia/u);
   const serialized=JSON.stringify(report);
   assert.equal(serialized.includes(literary.rows[0].text),false);

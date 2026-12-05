@@ -227,6 +227,13 @@ async function loadDevelopmentCatalog(catalogPath = DEFAULT_DATA185_CATALOG) {
       catalog.usePolicy.product !== false ||
       catalog.usePolicy.gold !== false ||
       catalog.usePolicy.redistribution !== false ||
+      JSON.stringify(catalog.usePolicy.permitted) !== JSON.stringify([
+        "source-acquisition",
+        "extractor-development",
+        "unicode-and-script-observation",
+        "segmentation-development",
+        "component-quality-assessment"
+      ]) ||
       !Array.isArray(catalog.sources) || catalog.sources.length === 0) {
     throw new Error("El catálogo no cumple el contrato de desarrollo autorizado DATA-185.");
   }
@@ -462,8 +469,7 @@ async function auditOneDevelopmentWorkspace(workspace, record) {
     scriptCounts: Object.freeze(scriptCounts),
     warningLayerCounts: Object.freeze(warningLayerCounts),
     sha256Verified: true,
-    sourceQuality: record.sourceQuality,
-    sourceQualityNote: record.sourceQualityNote
+    sourceQuality: record.sourceQuality
   });
 }
 function buildPrivateManifest(record, fetched, relativeTextPath) {

@@ -451,7 +451,7 @@ function dictionaryScan(
 
   const output: Omit<LanguageMorphologyTokenResult, "index">[] = [];
   let cursor = 0;
-  while (cursor < clusters.length) {
+  while (cursor < sourceClusters.length) {
     if (!isLetterOrMark(sourceClusters[cursor]!)) {
       cursor++;
       continue;

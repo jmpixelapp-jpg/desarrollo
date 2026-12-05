@@ -2590,3 +2590,13 @@ La ejecución de `Area 2-3 narrative integration` completó las 2.795 pruebas un
 ### Cola unificada de revisión humana de comprensión por proyecto
 
 La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos candidatos en `comprehensionHumanReviewQueue`. Cada elemento preserva `documentId`, `revision`, discriminante del módulo y el objeto de tarea original tipado. Se agregó regresión para verificar que la cola conserve la procedencia y que su tamaño coincida con el contador del proyecto. La cola no aprueba ni promueve interpretaciones. Commits `00fc2e5f901ae9c5c611016e38405b15922a7dc8` y `6b4abcd8ab50bc45bbbe5f0a49a3265924035eaf`.
+
+
+## 2026-12-05 — orden reproducible en evolución de personajes
+
+- Se sustituyeron los desempates basados en `localeCompare` por comparación ordinal UTF-16 en la auditoría de desarrollo de personajes.
+- La ordenación de eventos y transiciones deja de depender del locale del host, manteniendo la salida estable entre entornos.
+- Se añadió una regresión con IDs `Z`, `a` y `ä`; verifica el orden ordinal y no modifica la evidencia textual.
+- Documentación: `docs/ORDEN_DETERMINISTA_EVOLUCION_PERSONAJES.md`.
+- No se ejecutaron pruebas locales en esta sesión; typecheck, build y suite quedan pendientes de CI del nuevo commit.
+- Alcance: corrección de determinismo de presentación; no extrae rasgos ni demuestra por sí sola evolución psicológica.

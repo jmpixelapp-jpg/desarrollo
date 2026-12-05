@@ -21,7 +21,7 @@
       "sourceId": "DATA192-DA-ADL-156",
       "language": {
         "baseLanguage": "da",
-        "sourceLocale": "dk",
+        "sourceLocale": "da",
         "regionalVariantAttested": false
       },
       "sourceKind": "institutional-corpus-dataset",
@@ -31,7 +31,6 @@
       "institutionDescriptionUrl": "https://www.kb.dk/en/services/cultural-heritage-research-and-study/cultural-heritage-data-and-datasets/archive-danish-literature",
       "asset": {
         "fileName": "public_domain_adl_dataset.zip",
-        "advertisedSizeBytes": 36270284,
         "format": "ZIP",
         "itemPublishedOn": "2025-12-10",
         "declaredWorkCount": 156,
@@ -41,7 +40,9 @@
           "to": 1945
         },
         "textProcessing": "OCR followed by semantic TEI P5 markup",
-        "sourceEditions": "Texts reproduced from standard printed editions; facsimiles available for many items in the ADL portal"
+        "sourceEditions": "Texts reproduced from standard printed editions; facsimiles available for many items in the ADL portal",
+        "metadataLanguageCode": "dk",
+        "advertisedSize": "34.59 MB"
       },
       "rightsEvidence": {
         "repositoryRightsMetadata": "Public Domain Mark 1.0",
@@ -238,7 +239,6 @@
         "pageUrl": "https://id.wikisource.org/wiki/Berkas:Azab_dan_Sengsara_(2011).pdf",
         "displayedFileName": "Azab dan Sengsara (2011).pdf",
         "pageMetadataDate": "1936",
-        "fileSizeBytes": 29830000,
         "pageCount": 203,
         "rightsMark": "Public Domain Mark 1.0",
         "metadataSource": "A third-party e-library URL",
@@ -246,7 +246,8 @@
           "File title says 2011 while the description date says 1936",
           "The file metadata does not establish that it is the 1921 first edition",
           "Publisher/editor/layout/illustration elements and exact contents have not been reviewed"
-        ]
+        ],
+        "advertisedSize": "29.83 MB"
       },
       "reviewBlockers": [
         "Government and Wikisource author records disagree on the author's death year (1940 versus 1941).",

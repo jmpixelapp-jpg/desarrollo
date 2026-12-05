@@ -251,8 +251,10 @@ test("adds cross-document prior knowledge only with explicit editorial order and
  const context=report.dossiers.find(x=>x.eventId==="e2").characterArcEntries[0].precedingKnowledgeContext;
  assert.deepEqual(context.map(x=>x.entryId),["chapter-1-knowledge","chapter-1-ambiguous-memory"]);
  assert.equal(context[0].contextStatus,"earlier-ordered-cross-document-observation");
+ assert.equal(context[0].continuityGroupId,"continuity-ana");
  assert.equal(context[1].contextStatus,"review-required");
  assert.equal(report.counts.precedingKnowledgeContextEntries,2);
+ assert.equal(report.counts.crossDocumentPrecedingKnowledgeContextEntries,1);
  assert.equal(report.counts.ambiguousPrecedingKnowledgeContextEntries,1);
  assert.ok(report.dossiers.find(x=>x.eventId==="e2").reviewSignals.includes("character-decision-prior-knowledge-review-required"));
 });

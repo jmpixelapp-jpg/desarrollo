@@ -22,6 +22,7 @@ permissions:
 
 jobs:
   audit-storysparkqa-sample:
+    if: false # OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03: no external corpus acquisition, storage, inspection, processing or evaluation.
     name: Verify MIT QA annotations and public-domain story provenance
     runs-on: ubuntu-latest
     timeout-minutes: 10

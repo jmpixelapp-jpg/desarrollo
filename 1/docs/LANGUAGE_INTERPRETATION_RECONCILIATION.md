@@ -70,7 +70,7 @@ Las capas de una oración no se cruzan por proximidad, lema aproximado ni coinci
 
 `tests/language-document-multilayer-30-integration.test.mjs` también pasa por la API pública del runtime para cada uno de los 30 códigos base y verifica el nuevo perfil unificado, alineación morfológica/sintáctica, flujo de significado contextual/roles/pragmática y conservación de procedencia.
 
-Las regresiones de `language-pragmatics.test.mjs` cubren expresiones con diferencia solo de mayúsculas/minúsculas que deben agruparse como una misma búsqueda plegada y el rechazo de pistas positivas duplicadas tras el plegado. Las de `language-semantic-relations.test.mjs` cubren más de un rol compatible para un mismo arco y exigen estado parcial/ambiguo, y las de reconciliación exigen que ese estado llegue hasta `interpretationProfiles`. El contrato de resultados semánticos es 1.1.0 (entradas JSONL siguen en 1.0.0), motor 0.2.0; el runtime documental es 0.6.34.
+Las regresiones de `language-pragmatics.test.mjs` cubren expresiones con diferencia solo de mayúsculas/minúsculas que deben agruparse como una misma búsqueda plegada y el rechazo de pistas positivas duplicadas tras el plegado. Las de `language-semantic-relations.test.mjs` cubren más de un rol compatible para un mismo arco y exigen estado parcial/ambiguo, y las de reconciliación exigen que ese estado llegue hasta `interpretationProfiles`. El contrato de resultados semánticos es 1.1.0 (entradas JSONL siguen en 1.0.0), motor 0.2.0; el runtime documental es 0.6.35.
 
 Los registros usados por estas suites son **fixtures sintéticos propios**. Demuestran el contrato, los spans y el transporte entre capas; no demuestran que las expresiones sean idiomáticas ni que los análisis sean correctos en cualquiera de los 30 idiomas.
 

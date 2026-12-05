@@ -339,3 +339,22 @@ test("rejects predictions on units whose human gold review is pending", () => {
     }]
   }), /gold sigue pendiente de adjudicación/u);
 });
+
+test("keeps locale variants separate instead of pooling their scores by language", () => {
+ const records=[
+  record("en-us","en",{variantTag:"en-US"}),
+  record("en-gb","en",{variantTag:"en-GB"})
+ ];
+ const units=[
+  {recordId:"en-us",language:"en",variantTag:"en-US",phenomenon:"pronoun-reference",status:"analyzed",goldReviewerReferences:["gold-reviewer-a","gold-reviewer-b"],goldReviewStatus:"adjudicated",goldAdjudicated:true},
+  {recordId:"en-gb",language:"en",variantTag:"en-GB",phenomenon:"pronoun-reference",status:"analyzed",goldReviewerReferences:["gold-reviewer-a","gold-reviewer-b"],goldReviewStatus:"adjudicated",goldAdjudicated:true}
+ ];
+ const goldAnnotations=[
+  gold("gold-en-us","en-us",{language:"en",variantTag:"en-US"}),
+  gold("gold-en-gb","en-gb",{language:"en",variantTag:"en-GB"})
+ ];
+ const report=evaluateMultilingualInterpretation({records,goldAnnotations,systemFindings:[],units});
+ assert.equal(report.metrics.length,2);
+ assert.deepEqual(report.metrics.map(metric=>metric.variantTag),["en-GB","en-US"]);
+ assert.deepEqual(report.metrics.map(metric=>metric.testDocumentCount),[1,1]);
+});

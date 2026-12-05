@@ -263,11 +263,26 @@ async function loadApprovedRecord(sampleId) {
     throw new Error("El registro no apunta al repositorio y commit explícitamente permitidos.");
   }
   if (!SUPPORTED_BASE_LANGUAGES.has(record.baseLanguage) ||
-      record.languageTag !== record.baseLanguage ||
-      record.originalLanguageTag !== record.baseLanguage ||
+      typeof record.languageTag !== "string" ||
+      typeof record.originalLanguageTag !== "string" ||
       typeof record.sourceLocale !== "string" ||
-      record.sourceLocale.split("-")[0] !== record.baseLanguage) {
-    throw new Error("El registro debe declarar el idioma original y la cobertura base exacta, sin inferir una variante regional.");
+      record.sourceLocale.split("-")[0] !== record.baseLanguage ||
+      record.originalLanguageTag !== record.languageTag) {
+    throw new Error("El registro debe declarar el idioma base y el locale original exacto de la obra.");
+  }
+  const isRegionalTarget = record.languageTag !== record.baseLanguage;
+  if (!isRegionalTarget && record.originalLanguageTag !== record.baseLanguage) {
+    throw new Error("Una muestra base debe declarar el código base como idioma original del registro.");
+  }
+  if (isRegionalTarget) {
+    const review = record.variantReview;
+    if (record.sourceLocale !== record.languageTag || !review || review.status !== "pending" ||
+        typeof review.reason !== "string" || !review.reason.trim() ||
+        typeof review.evidenceReference !== "string" || !review.evidenceReference.startsWith("https://")) {
+      throw new Error("Una muestra regional debe coincidir exactamente con el locale fuente y conservar su revisión nativa pendiente.");
+    }
+  } else if (record.variantReview !== undefined) {
+    throw new Error("Una muestra base no debe declarar revisión regional.");
   }
   if (record.family !== "literary-corpus" && record.family !== "dialogue-corpus") {
     throw new Error("La familia de datos no está permitida para esta prueba.");
@@ -462,7 +477,9 @@ export async function acquireHumanGithubPdCc0Sample({
       baseLanguage: record.baseLanguage,
       languageTag: record.languageTag,
       originalLanguageTag: record.originalLanguageTag,
+      sourceLocale: record.sourceLocale,
       family: record.family,
+      variantReview: record.variantReview ?? null,
       publicationYear: record.publicationYear,
       authorDeathYear: record.authorDeathYear,
       sourcePageUrl,
@@ -518,7 +535,11 @@ export async function acquireHumanGithubPdCc0Sample({
         sourceRawUrl: contentFile.url,
         sourceFileSha256: contentFile.sha256,
         sourceLocale: record.sourceLocale,
-        targetCoverageLevel: "base-language-only",
+        targetCoverageLevel: record.languageTag === record.baseLanguage
+          ? "base-language-only" : "regional-source-locale-match-pending-human-review",
+        variantReviewStatus: record.variantReview?.status ?? "not-applicable",
+        variantReviewReason: record.variantReview?.reason ?? null,
+        variantReviewEvidenceReference: record.variantReview?.evidenceReference ?? null,
         sourceEditionYear: record.sourceEditionYear,
         sourceQuality: record.sourceQuality,
         sourceQualityNote: record.sourceQualityNote,
@@ -541,6 +562,7 @@ export async function acquireHumanGithubPdCc0Sample({
     baseLanguage: record.baseLanguage,
     sourceLocale: record.sourceLocale,
     targetLanguageTag: record.languageTag,
+    variantReviewStatus: record.variantReview?.status ?? "not-applicable",
     sourceEditionYear: record.sourceEditionYear,
     sourceQuality: record.sourceQuality,
     sourceBytes: textBytes.byteLength,
@@ -569,6 +591,7 @@ export async function main(argv = process.argv.slice(2)) {
     baseLanguage: result.baseLanguage,
     sourceLocale: result.sourceLocale,
     targetLanguageTag: result.targetLanguageTag,
+    variantReviewStatus: result.variantReviewStatus,
     sourceEditionYear: result.sourceEditionYear,
     sourceQuality: result.sourceQuality,
     sourceBytes: result.sourceBytes,

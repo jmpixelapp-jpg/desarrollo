@@ -2628,3 +2628,15 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 
 **Interpretación:** la compilación, las suites técnicas y la integración entre áreas están verificadas. La aceptación lingüística gold sigue en **0/30 idiomas y 0/97 variantes**; estos PASS no equivalen a certificación de hablantes nativos, cobertura completa de variantes ni comprensión narrativa aprobada.
 
+
+
+## 2026-12-05 — reactivación controlada del entrenamiento lingüístico con Tatoeba
+
+- Se sustituyó la política de referencia-only por `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`: se autoriza entrenamiento/evaluación externos cuando el permiso de cada fuente cubre el uso.
+- El registro `1/data/external-corpus/sources.json` ahora habilita exclusivamente texto Tatoeba con licencia por registro `CC0 1.0` o `CC BY 2.0 FR`; no audio. Se exige conservar atribución del colaborador, URL de sentencia y URL de licencia para CC BY, excluir licencias desconocidas/problemáticas y mantener staging privado.
+- `1/scripts/external-corpus-policy.mjs` permite solo el pipeline Tatoeba con validación de manifiesto/licencia; CLDR, Common Voice, UD y otros importadores siguen bloqueados hasta tener adaptadores con auditoría equivalente.
+- `1/scripts/acquire-tatoeba-corpus.mjs` valida la nueva autorización del propietario y el registro de fuentes. Se habilitaron comandos de adquisición, auditoría, preparación, lectura verificada y entrenamiento de perfiles n-grama.
+- Workflow `.github/workflows/area-1-authorized-corpus-training.yml` activado para hasta 1.000 registros por idioma (30 idiomas solicitados), con salida agregada únicamente y sin subir corpus ni modelos.
+- Workflow de entrenamiento run #47451774951: queued al documentar este estado; aún no se ha adquirido ni entrenado ningún registro. No declarar cobertura ni entrenamiento 30/30 hasta que finalice y se audite el resultado.
+- Fuente oficial: Tatoeba indica que el texto usa por defecto CC BY 2.0 FR y que existe un subconjunto CC0; cada registro debe conservar su licencia y atribución. No se incluyen archivos de audio. Referencias: https://en.wiki.tatoeba.org/articles/show/using-the-tatoeba-corpus y https://tatoeba.org/en/downloads.
+- Tatoeba es un recurso de oraciones, útil para perfiles ortográficos y señales lingüísticas de RUNTIME-30; no sustituye textos narrativos completos ni evaluación de comprensión profunda de COMPRENSIÓN-30.

@@ -25,24 +25,23 @@ const MANIFEST_TEMPLATE = Object.freeze({
   resources: []
 });
 const WORKSPACE_README = [
-  "# DATA-163 — workspace privado de pruebas humanas",
+  "# DATA-163 — workspace legado inerte",
   "",
-  "Este directorio está excluido de Git. Contiene únicamente material de dominio público o CC0 aprobado por obra, edición y transcripción, para pruebas técnicas privadas.",
+  "Este directorio se conserva vacío y excluido de Git. La política vigente OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03 no autoriza añadir, copiar, descargar, almacenar ni procesar textos o corpus de terceros, aunque se declaren PD o CC0.",
   "",
-  "## Preparación",
+  "## Estado",
   "",
-  "- Copiar manifest.template.json como manifest.json después de completar un registro por documento.",
-  "- Guardar cada texto UTF-8 bajo texts/<idioma>/ con una ruta relativa segura.",
-  "- Completar todos los metadatos de derechos, autoría humana, jurisdicción, variante, byteLength y SHA-256.",
-  "- Aprobar por separado obra, edición y transcripción/OCR. Las variantes regionales requieren revisión propia.",
-  "- Ejecutar npm --prefix 2 run audit:human-test-corpus.",
+  "- manifest.template.json debe permanecer con resources: [].",
+  "- No copiar textos, transcripciones, traducciones, metadatos de corpus ni archivos de terceros.",
+  "- Los entrypoints de adquisición, preparación y auditoría están bloqueados.",
+  "- Las pruebas automatizadas deben utilizar exclusivamente fixtures sintéticos originales del proyecto.",
   "",
   "## Límites",
   "",
-  "No incluir traducciones, CC BY, CC BY-SA, derechos desconocidos o material sin revisión por obra. No usar para entrenamiento, gold, producto, runtime, publicación ni redistribución.",
-  "Este corpus no se incorpora a DATA-30 ni cambia G-DATA-30, G-EXTRACT-30 o COMPRENSIÓN-30.",
+  "No usar este workspace para entrenamiento, evaluación, validación, fixtures externos, gold, producto, runtime, publicación ni redistribución.",
+  "No incorpora corpus a DATA-30 ni cambia G-DATA-30, G-EXTRACT-30 o COMPRENSIÓN-30.",
   "",
-  "El preparador solo crea esta plantilla y estas instrucciones. No descarga ni adquiere textos."
+  "El preparador histórico solo crea una plantilla vacía para pruebas de filesystem; no habilita la recepción de fuentes."
 ].join("\n") + "\n";
 
 function assertDirectory(path, label) {
@@ -119,7 +118,7 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_HUMA
     sourceTextDownloaded: false,
     networkRequests: 0,
     manifestReadyForAudit: false,
-    note: "Plantilla vacía: añadir solo documentos humanos PD/CC0 cuya obra, edición y transcripción estén aprobadas individualmente."
+    note: "Workspace legado inerte: mantener resources vacío; no añadir corpus ni textos de terceros bajo la política reference-only."
   });
 }
 

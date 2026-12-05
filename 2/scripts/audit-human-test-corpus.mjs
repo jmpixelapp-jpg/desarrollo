@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 /**
  * DATA-163 — auditor de corpus humano PD/CC0 de uso exclusivamente privado.
  * No ingresa material al corpus DATA-30 ni al runtime.
@@ -453,7 +452,7 @@ export async function auditHumanTestCorpus({ workspace = DEFAULT_HUMAN_TEST_WORK
       purpose: "internal-tests-only", productUse: false, trainingUse: false,
       goldUse: false, redistribution: false, data30Admission: false,
       data30GateEffect: "none", gData30Effect: "none", gExtract30Effect: "none",
-      comprehension30: "BLOCKED"
+      comprehension30: "VALIDATION_ONLY"
     }
   });
 }
@@ -474,9 +473,9 @@ export async function main(argv = process.argv.slice(2)) {
   const args = parseArguments(argv);
   if (args.help) {
     process.stdout.write(
-      "DATA-163 — auditor de corpus humano retirado por la política reference-only.\\n" +
-      "npm --prefix 2 run audit:human-test-corpus (bloqueado)\\n" +
-      "No se admiten textos de terceros, ni siquiera PD/CC0; usar fixtures sintéticos propios.\\n"
+      "DATA-163 — auditor de corpus humano PD/CC0 autorizado para pruebas y validación.\\n" +
+      "npm --prefix 2 run audit:human-test-corpus\\n" +
+      "Se admiten solo recursos con manifiesto y derechos revisados por obra, edición, transcripción y jurisdicción.\\n"
     );
     return 0;
   }
@@ -485,9 +484,6 @@ export async function main(argv = process.argv.slice(2)) {
   return 0;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  if (!process.argv.slice(2).some(argument => argument === "--help" || argument === "-h")) {
-    assertExternalCorpusOperationDisabled("audit-human-test-corpus.mjs");
-  }
   main().then(code => { process.exitCode = code; }).catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "Error desconocido.") + "\\n");
     process.exitCode = 1;

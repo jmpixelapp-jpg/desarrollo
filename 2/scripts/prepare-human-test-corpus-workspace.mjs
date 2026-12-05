@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 /**
- * DATA-163 — prepara exclusivamente el workspace privado local para pruebas.
+ * DATA-163 — prepara el workspace privado para adquisición humana PD/CC0 autorizada.
  * No descarga ni copia textos; crea solo instrucciones y un manifiesto vacío de plantilla.
  */
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
@@ -25,23 +24,22 @@ const MANIFEST_TEMPLATE = Object.freeze({
   resources: []
 });
 const WORKSPACE_README = [
-  "# DATA-163 — workspace legado inerte",
+  "# DATA-163 — workspace privado autorizado para corpus humano PD/CC0",
   "",
-  "Este directorio se conserva vacío y excluido de Git. La política vigente OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03 no autoriza añadir, copiar, descargar, almacenar ni procesar textos o corpus de terceros, aunque se declaren PD o CC0.",
+  "Este directorio es privado y está excluido de Git. El propietario autoriza adquirir y procesar textos humanos reales de dominio público o CC0 para pruebas técnicas de DATA-30 y validación de COMPRENSIÓN-30, con revisión individual de derechos y condiciones de acceso.",
   "",
   "## Estado",
   "",
-  "- manifest.template.json debe permanecer con resources: [].",
-  "- No copiar textos, transcripciones, traducciones, metadatos de corpus ni archivos de terceros.",
-  "- Los entrypoints de adquisición, preparación y auditoría están bloqueados.",
-  "- Las pruebas automatizadas deben utilizar exclusivamente fixtures sintéticos originales del proyecto.",
+  "- manifest.template.json comienza con resources: []; añadir recursos solo después de verificar obra, edición, transcripción/OCR y jurisdicción.",
+  "- Guardar textos recibidos solo en este workspace privado, excluido de Git; no subir manuscritos ni transcripciones al repositorio.",
+  "- Usar los entrypoints DATA-163 reactivados para preparar, adquirir y auditar muestras revisadas.",
+  "- Mantener separadas las muestras humanas externas, los escritos propios asistidos por IA y los originales humanos del proyecto.",
   "",
   "## Límites",
   "",
-  "No usar este workspace para entrenamiento, evaluación, validación, fixtures externos, gold, producto, runtime, publicación ni redistribución.",
-  "No incorpora corpus a DATA-30 ni cambia G-DATA-30, G-EXTRACT-30 o COMPRENSIÓN-30.",
-  "",
-  "El preparador histórico solo crea una plantilla vacía para pruebas de filesystem; no habilita la recepción de fuentes."
+  "El permiso cubre pruebas y validación técnica/lingüística del desarrollo DATA-30 y la validación posterior de COMPRENSIÓN-30. No convierte estas obras en corpus original propio ni en gold, y no autoriza por sí solo entrenamiento de modelos, integración en producto o redistribución.",
+  "El uso de cada obra queda limitado por sus derechos, términos de acceso, privacidad y atribución. No eludir autenticación, cuotas, DRM o restricciones del proveedor.",
+  "Las muestras externas no incrementan los contadores de corpus original humano propio ni sustituyen la revisión de autores/revisores internos."
 ].join("\n") + "\n";
 
 function assertDirectory(path, label) {
@@ -118,7 +116,7 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_HUMA
     sourceTextDownloaded: false,
     networkRequests: 0,
     manifestReadyForAudit: false,
-    note: "Workspace legado inerte: mantener resources vacío; no añadir corpus ni textos de terceros bajo la política reference-only."
+    note: "Workspace privado listo para recibir recursos revisados PD/CC0; validar derechos y completar manifest.json antes de auditar."
   });
 }
 
@@ -132,7 +130,7 @@ export async function main(argv = process.argv.slice(2)) {
   const args = parseArguments(argv);
   if (args.help) {
     process.stdout.write(
-      "DATA-163 — prepara el workspace privado local sin descargar textos.\n" +
+      "DATA-163 — prepara el workspace privado autorizado para textos humanos PD/CC0.\n" +
       "npm --prefix 2 run prepare:human-test-workspace\n"
     );
     return 0;
@@ -151,9 +149,6 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  if (!process.argv.slice(2).some(argument => argument === "--help" || argument === "-h")) {
-    assertExternalCorpusOperationDisabled("prepare-human-test-corpus-workspace.mjs");
-  }
   main().then(code => { process.exitCode = code; }).catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "Error desconocido.") + "\n");
     process.exitCode = 1;

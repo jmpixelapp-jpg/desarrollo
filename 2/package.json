@@ -54,11 +54,11 @@
     "prepare:original-community-service-stories-30": "npm run build && node scripts/prepare-original-community-service-stories-30.mjs",
     "prepare:wikisource-training-corpus": "node ../1/scripts/external-corpus-policy-block.mjs --operation=prepare:wikisource-training-corpus",
     "report:human-acquisition-queue": "npm run build && node scripts/report-human-acquisition-queue.mjs",
-    "verify:reference-only-policy": "npm --prefix ../1 run verify:reference-only-policy",
-    "audit:human-test-corpus": "node ../1/scripts/external-corpus-policy-block.mjs --operation=audit:human-test-corpus",
-    "prepare:human-test-workspace": "node ../1/scripts/external-corpus-policy-block.mjs --operation=prepare:human-test-workspace",
-    "acquire:human-test-sample": "node ../1/scripts/external-corpus-policy-block.mjs --operation=acquire:human-test-sample",
-    "acquire:human-test-github-sample": "node ../1/scripts/external-corpus-policy-block.mjs --operation=acquire:human-test-github-sample",
+    "verify:reference-only-policy": "npm --prefix ../1 run verify:authorized-corpus-policy",
+    "audit:human-test-corpus": "npm run build && node scripts/audit-human-test-corpus.mjs",
+    "prepare:human-test-workspace": "node scripts/prepare-human-test-corpus-workspace.mjs",
+    "acquire:human-test-sample": "node scripts/acquire-human-pd-cc0-test-corpus.mjs",
+    "acquire:human-test-github-sample": "node scripts/acquire-human-pd-cc0-github-test-corpus.mjs",
     "sign:original-intake-author": "node scripts/sign-human-authorship-declaration.mjs",
     "audit:litbank-source": "node ../1/scripts/external-corpus-policy-block.mjs --operation=audit:litbank-source",
     "verify:litbank-source": "node ../1/scripts/external-corpus-policy-block.mjs --operation=verify:litbank-source",
@@ -68,7 +68,8 @@
     "verify:pleias-common-corpus": "node ../1/scripts/external-corpus-policy-block.mjs --operation=verify:pleias-common-corpus",
     "inspect:pleias-layout": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-layout",
     "inspect:pleias-shard-footer": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-footer",
-    "inspect:pleias-shard-metadata": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-metadata"
+    "inspect:pleias-shard-metadata": "node ../1/scripts/external-corpus-policy-block.mjs --operation=inspect:pleias-shard-metadata",
+    "verify:authorized-corpus-policy": "npm --prefix ../1 run verify:authorized-corpus-policy"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

@@ -1,22 +1,24 @@
-# DATA-163 — autorización limitada para corpus humano de prueba PD/CC0
+# DATA-163 — autorización y adquisición de corpus humano PD/CC0 para pruebas y validación
 
 **Fecha:** 4 de diciembre de 2026  
 **Área:** 2 — adquisición y observación de texto  
 **Tipo:** autorización específica del propietario para pruebas privadas  
 **Alcance:** textos humanos originales en los 30 idiomas base y, solo cuando se acredite, sus tags regionales
 
+> **ACTUALIZACIÓN VIGENTE — 5 de diciembre de 2026:** esta autorización permanece activa y los comandos de adquisición/auditoría DATA-163 han sido reactivados. Las referencias a una política `REFERENCE-ONLY`, a hard-stops generales o a la imposibilidad de ejecutar estos flujos son históricas y quedan supersedidas. Véase [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md).
+
 ## 1. Autorización y límite
 
-El propietario ha indicado expresamente que se busquen textos humanos reales suficientes para probar el desarrollo práctico de DATA-30. Esta ficha documenta una excepción limitada a la regla general de consulta de referencias externas:
+El propietario ha indicado expresamente que se busquen textos humanos reales suficientes para probar el desarrollo práctico de DATA-30. Esta ficha documenta el circuito operativo autorizado de corpus humanos externos de prueba/validación:
 
 - Se permite identificar, descargar, conservar localmente y procesar obras **de dominio público o CC0**, únicamente para pruebas técnicas privadas de adquisición, Unicode, escritura, estructura, puntuación, citas, unidades y extracción.
 - La autorización cubre solo obras cuya situación de derechos esté comprobada individualmente. La licencia del conjunto o de la web no sustituye la comprobación de la obra, edición, traducción y transcripción concretas.
 - Los archivos fuente solo se guardan en el directorio privado 2/.private-human-test-corpus/, ignorado por Git. No subir manuscritos, fragmentos, OCR, HTML ni JSONL de textos externos al repositorio.
 - No usar estos materiales para entrenamiento, ajuste, destilación, producto, runtime, publicación, redistribución, creación de corpus gold ni admisión en el intake author-owned.
-- No ejecutar ni desactivar los pipelines externos históricos bloqueados. El nuevo auditor audit:human-test-corpus es un recorrido aislado para pruebas de entrada; no es un bypass de Tatoeba, Common Voice, Wikisource ni de los hard-stops existentes.
+- Ejecutar los comandos DATA-163 activos. Otros adaptadores (Tatoeba, Common Voice, Wikisource, PleIAs, etc.) se habilitan por separado cuando su release, licencia, términos, privacidad y manifiesto estén revisados; no están sujetos a una prohibición global.
 - No elevar DATA-30, G-DATA-30, G-EXTRACT-30 ni COMPRENSIÓN-30 por la mera presencia de obras públicas. El corpus de prueba externo no es corpus original propiedad del proyecto.
 
-Esta excepción modifica solo el límite interno de **prueba privada con PD/CC0**. No concede permisos sobre material protegido ni sustituye las leyes, licencias, condiciones de acceso o derechos de terceros.
+Esta autorización permite pruebas y validaciones reales en el desarrollo DATA-30/COMPRENSIÓN-30 con textos humanos externos PD/CC0 o cubiertos por licencias compatibles. No sustituye las leyes, licencias, condiciones de acceso ni derechos de terceros, que se verifican por recurso.
 
 ## 2. Revisión obligatoria por obra
 
@@ -94,7 +96,7 @@ El catálogo siguiente es una lista de **fuentes candidatas**, no una lista de o
 
 7. Revisar el informe agregado por idioma, tag, familia, integridad, extracción, escritura/dirección y advertencias. El informe no incluye texto, autor, URL, IDs privados ni hashes individuales.
 
-El auditor procesa los textos con el observador propio de Área 2. Comprueba integridad y estructura; no certifica la naturalidad de una variante, no autentica la identidad del autor/revisor y no emite una opinión jurídica.
+El auditor procesa los textos con el observador propio de Área 2. Comprueba integridad, estructura y señales lingüísticas; no certifica por sí solo naturalidad de una variante, identidad del autor/revisor ni emite una opinión jurídica.
 
 ## 5. Relación con DATA-30 y las 97 variantes
 
@@ -102,7 +104,7 @@ El auditor procesa los textos con el observador propio de Área 2. Comprueba int
 - El auditor de esta ficha no llama a ingest:source-corpus-jsonl, no escribe en 2/.private-source-intake/ y no crea entradas author-owned.
 - Los 30 idiomas base pueden probarse con obras originales en su lengua. Los 97 tags requieren evidencia regional exacta; una obra en español general no se cuenta como es-MX, una obra en inglés general no se cuenta como en-AU, etc.
 - La puerta humana DATA-30 sigue necesitando originales admisibles en el intake, titulares/referencias reales, revisión independiente y firmas verificables. La prueba externa no satisface esos criterios.
-- G-DATA-30 y G-EXTRACT-30 no cambian; COMPRENSIÓN-30 permanece bloqueada hasta el cumplimiento de las puertas precedentes.
+- G-DATA-30/G-EXTRACT-30 no cambian por la mera presencia de una muestra. El material sí puede utilizarse para validar técnicamente la adquisición, preparación y los componentes de COMPRENSIÓN-30; esa validación no equivale a una anotación correcta, revisión nativa, gold ni aceptación de producto.
 
 ## 6. Referencias legales y bibliográficas consultadas
 
@@ -255,4 +257,4 @@ El informe publica solo conteos y categorías estables; no incluye texto fuente,
 
 **Límites de calidad:** complete significa que el observador recorrió todo el texto según sus presupuestos y reglas técnicas. No significa revisión humana, naturalidad, fidelidad de transcripción, comprensión narrativa ni validación dialectal. Tomóchic sigue marcado como OCR ruidoso con divergencias conocidas; Leaves of Grass y Candide siguen siendo transcripciones de ediciones históricas sin revisión nativa independiente realizada por esta ejecución. No se designa ninguna muestra como gold.
 
-**Límites de DATA-30:** estas cuatro obras son muestras externas para pruebas privadas. No son corpus original propiedad del proyecto, no se incorporan al intake author-owned, no se entrenan, no se distribuyen y no afectan G-DATA-30, G-EXTRACT-30 ni COMPRENSIÓN-30.
+**Límites de DATA-30:** estas obras son muestras humanas externas para pruebas/validación. No son corpus original propiedad del proyecto, no se incorporan al intake author-owned ni se cuentan como gold. Su procesamiento técnico puede respaldar la validación de adquisición y calidad, pero no eleva por sí solo G-DATA-30/G-EXTRACT-30. No se redistribuyen fuera del alcance de su licencia.

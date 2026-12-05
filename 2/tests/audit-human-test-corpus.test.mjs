@@ -164,7 +164,7 @@ test("DATA-163 processes private PD/CC0 test fixtures and emits aggregate signal
   assert.equal(report.privacy.authorNamesIncluded, false);
   assert.equal(report.usage.data30Admission, false);
   assert.equal(report.usage.gData30Effect, "none");
-  assert.equal(report.usage.comprehension30, "BLOCKED");
+  assert.equal(report.usage.comprehension30, "VALIDATION_ONLY");
   const serialized = JSON.stringify(report);
   assert.equal(serialized.includes(EN_TEXT), false);
   assert.equal(serialized.includes(EN_CA_TEXT), false);
@@ -278,7 +278,7 @@ test("DATA-163 production CLI is pinned to the ignored private workspace", async
   });
   assert.equal(override.error, undefined, override.error?.message);
   assert.equal(override.status, 1);
-  assert.match(override.stderr, /BLOCKED: .*reference-only external-resource policy/u);
+  assert.match(override.stderr, /Opción no reconocida: --workspace/u);
 
   const ignore = await readFile(new URL("../.gitignore", import.meta.url), "utf8");
   assert.match(ignore, /^\.private-human-test-corpus\/$/mu);

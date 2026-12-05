@@ -1,3 +1,5 @@
+> **POLÍTICA VIGENTE — 2026-12-05:** `OWNER-AUTHORIZED-HUMAN-CORPUS-DATA30-2026-12-05`. El propietario autoriza buscar, adquirir y procesar textos humanos reales PD/CC0 o con licencia compatible para el desarrollo, pruebas y validación de DATA-30 y COMPRENSIÓN-30, mediante revisión de derechos por recurso y staging privado. La antigua `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` está supersedida. DATA-163 está reactivado; los adaptadores históricos restantes se habilitan por fuente al completar manifiestos y controles. Referencias: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md), [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md), [DATA-163](docs/DATA_163_OWNER_AUTHORIZED_PD_CC0_HUMAN_TEST_CORPUS.md), [DATA-178](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md) · [DATA-184](docs/DATA_184_OWNER_AUTHORIZED_HUMAN_CORPUS_POLICY_ALIGNMENT_2026-12-05.md).
+
 ## Incremento DATA-30 — resultados parciales de antecedentes pronominales (2026-12-04)
 
 - Los resultados agregan causas simultáneas de truncamiento en referencias y menciones nominales: `src/pronoun-antecedents.ts`.
@@ -13,13 +15,13 @@
 
 - **DATA-30 — calendario gregoriano:** las pruebas de `source-acquisition-batch` rechazan fechas normalizables imposibles e incluyen los límites seculares: 1900 no es bisiesto y 2000 sí. La validación no autentica revisores ni declaraciones.
 
-> **Corte vigente — 2026-12-04:** los módulos heredados de importación/entrenamiento externo en Área 2 están bloqueados también a nivel de función. Integración transversal [#47280335187](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335187) y Área 1 [#47280335034](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335034): success. Cola de revisión humana publicada sin textos fuente; 194 slots no equivalen a revisiones/aprobaciones. Gates G-DATA-30/G-EXTRACT-30: 0/30. Detalle: [ESTADO_FASE_2_DATOS_30_IDIOMAS.md](ESTADO_FASE_2_DATOS_30_IDIOMAS.md).
+> **Corte histórico — 2026-12-04 (supersedido en permisos el 2026-12-05):** los módulos heredados de importación/entrenamiento externo en Área 2 estaban bloqueados también a nivel de función. Integración transversal [#47280335187](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335187) y Área 1 [#47280335034](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335034): success. Cola de revisión humana publicada sin textos fuente; 194 slots no equivalen a revisiones/aprobaciones. Gates G-DATA-30/G-EXTRACT-30: 0/30. Detalle: [ESTADO_FASE_2_DATOS_30_IDIOMAS.md](ESTADO_FASE_2_DATOS_30_IDIOMAS.md).
 
 - **DATA-30 — fechas de revisión:** `src/source-acquisition-batch.ts` exige una fecha UTC real cuya forma canónica coincide con año/mes/día/hora declarados; admite precisión fraccionaria de 0–3 dígitos y rechaza días/meses imposibles que `Date.parse` normalizaría. Regresiones en `tests/source-acquisition-batch.test.mjs`. Es validación estructural, no autenticación de revisores. Especificación: [SOURCE_ACQUISITION_BATCH_0.5.0](docs/SOURCE_ACQUISITION_BATCH_0.5.0.md).
 
-## Permiso vigente para material externo
+## Política histórica de solo referencia — supersedida el 2026-12-05
 
-Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo se consultan lícitamente como referencia para desarrollo independiente. No se descargan/importan a DATA-30, no se entrenan modelos con ellos y no se incorporan al producto. Los apartados DATA-78 y los comandos de entrenamiento externos son históricos y quedan suspendidos.
+El documento [DATA-159 — referencias externas y desarrollo independiente](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md) conserva la política histórica de solo referencia. No utilizar sus prohibiciones como regla vigente. La política actual es [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md): autoriza adquisición y procesamiento de textos humanos reales para DATA-30 y validación de COMPRENSIÓN-30, siempre que el uso concreto esté cubierto por derechos/licencia, jurisdicción, atribución, privacidad y términos de acceso. Los flujos que aún no tengan estos controles completos permanecen en espera por fuente, no por prohibición global.
 
 La guía operativa completa es [DATA-159 — referencias externas y desarrollo independiente](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
 
@@ -373,20 +375,20 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 ## DATA-30 — hard-stop de entrypoints externos (2026-12-05)
 
-- Se alinearon 13 comandos de `2/package.json` con la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`: adquisición, inspección y auditoría de corpus externos ahora terminan en el guard compartido de Área 1, antes de invocar implementaciones heredadas.
-- Se añadió `tests/reference-only-package-entrypoints.test.mjs` para impedir regresiones en esos 13 comandos.
+- **Registro histórico, supersedido el 2026-12-05:** se alinearon 13 comandos de `2/package.json` con `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`; esa política ya no es vigente.
+- La prueba `tests/reference-only-package-entrypoints.test.mjs` se conserva, pero ahora distingue adaptadores con revisión pendiente de las rutas DATA-163 que deben permanecer activas.
 - Commits: `fd9e295b1a6dad39dcb5db78eecf93daedb5f118` (guard de comandos), `591526b891e4c99ff61da8bc63b183ac4b9d50dd` (prueba).
 - **Validación pendiente:** la prueba se incorpora a la suite estándar de Área 2; no se declara PASS hasta que CI ejecute el HEAD que contiene ambos commits.
 - **Límite:** el hard-stop añadido cubre los entrypoints npm enumerados; la auditoría de invocación directa de scripts heredados sigue siendo una tarea separada. No se ejecutó adquisición ni se leyeron corpus externos.
 
 ## DATA-30 — prueba ejecutable de los hard-stops (2026-12-05)
 
-- `tests/reference-only-package-entrypoints.test.mjs` ahora combina inspección estática de los 13 entrypoints npm con ejecución local del guard compartido para cada operación.
+- El test de guardas ahora verifica bloqueos por fuente solo en adaptadores aún no revisados y comprueba que los cuatro entrypoints DATA-163 apunten a implementaciones activas.
 - Verifica código de salida 9, diagnóstico de bloqueo y referencia a la política vigente; la prueba no abre red ni adquiere/lee corpus.
 - Commit: `2e581a861743f9c84fdaf19ac69935220f5e8f13`.
 - CI pendiente: no declarar PASS hasta que se ejecute el HEAD actual.
 
-2026-12-05 — Auditoría de comandos detectó dos entrypoints aún activos para corpus humano PD/CC0 en workspace privado, incompatibles con la política reference-only. Se bloquearon `audit:human-test-corpus` y `prepare:human-test-workspace`; la regresión dinámica ahora verifica 15 operaciones en total. Commits: 352ab04 (package), 178fe78 (test). CI pendiente.
+2026-12-05 — **Corrección de política:** el bloqueo añadido a `audit:human-test-corpus` y `prepare:human-test-workspace` por la regla reference-only quedó supersedido. Se reactivaron los entrypoints de preparación, adquisición y auditoría DATA-163, y se retiraron los hard-stops globales de sus CLIs. La nueva política permite pruebas/validación con textos humanos reales PD/CC0 o con licencia compatible, con controles por recurso. Workflows y CI actualizados; validación de esta rama pendiente.
 
 2026-12-05 — Auditoría ampliada: se bloquearon también los 11 entrypoints CLI directos de corpus externo (auditoría humana PD/CC0, adquisiciones Wikisource/Litteraturbanken/PleIAs, inspección Parquet, LitBank y StorySparkQA). Cada script invoca el guard central antes de entrar a main; la regresión ejecuta los 11 con `--help` y comprueba rechazo previo a red/lectura. Se deshabilitaron a nivel de job cinco workflows que ejecutaban esas operaciones; GitHub confirmó `skipped` para DATA-176, DATA-163, StorySparkQA, LitBank y PleIAs en los nuevos commits. Commits de guardas directas: 77a337e, eb5d41d, 6f73a07, 506b420, 42d672f, b84bc24, 390dbc8, 3dda2e0, 4bf25ea, a6dae66, d23b7aa; prueba: e76f650. Workflows: 4827cf0, 9334d90, f81d597, 98c9ccb, 66b64f9. La CI de la nueva prueba sigue pendiente.
 

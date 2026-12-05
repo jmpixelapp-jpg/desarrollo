@@ -7,7 +7,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "tsc -p tsconfig.json",
-    "test": "npm run typecheck && npm run build && node scripts/run-project-owned-tests.mjs && npm run verify:reference-only-policy && npm run bench",
+    "test": "npm run typecheck && npm run build && node scripts/run-project-owned-tests.mjs && npm run verify:authorized-corpus-policy && npm run bench",
     "bench": "node bench/stream-reader-benchmark.mjs && node bench/character-ngram-aggregation-benchmark.mjs && node bench/language-document-lexicon-package-runtime-benchmark.mjs",
     "audit:iana": "npm run build && node scripts/audit-iana-language-subtag-registry.mjs",
     "acquire:cldr-reference": "node scripts/external-corpus-policy-block.mjs --operation=acquire:cldr-reference",
@@ -178,7 +178,7 @@
     "verify:common-voice-archive-batch": "node scripts/external-corpus-policy-block.mjs --operation=verify:common-voice-archive-batch",
     "download:import:common-voice": "node scripts/external-corpus-policy-block.mjs --operation=download:import:common-voice",
     "verify:common-voice-mdc-download": "node scripts/external-corpus-policy-block.mjs --operation=verify:common-voice-mdc-download",
-    "verify:reference-only-policy": "npm run build && node --test tests/external-corpus-policy-hard-stop.test.mjs tests/project-external-corpus-authorization.test.mjs",
+    "verify:reference-only-policy": "npm run verify:authorized-corpus-policy",
     "create:lexicon-review-kit": "npm run build && node scripts/lexicon-review-intake.mjs --create-template",
     "audit:lexicon-reviews": "npm run build && node scripts/lexicon-review-intake.mjs --audit",
     "verify:lexicon-review-intake": "npm run build && node --test tests/lexicon-review-intake.test.mjs",
@@ -198,7 +198,8 @@
     "verify:punctuation-variant-review-intake": "npm run build && node --test tests/punctuation-variant-review-intake.test.mjs",
     "verify:unicode-decimal-digit": "node scripts/generate-unicode-decimal-digit-data.mjs --check && npm run build && node --test tests/unicode-decimal-digit-data.test.mjs",
     "verify:unicode-script-profile-data": "node scripts/generate-unicode-script-profile-data.mjs --check && npm run build && node --test tests/unicode-script-profile-data.test.mjs",
-    "verify:unicode-text-property-data": "node scripts/generate-unicode-text-property-data.mjs --check && npm run build && node --test tests/unicode-text-property-data.test.mjs"
+    "verify:unicode-text-property-data": "node scripts/generate-unicode-text-property-data.mjs --check && npm run build && node --test tests/unicode-text-property-data.test.mjs",
+    "verify:authorized-corpus-policy": "npm run build && node --test tests/external-corpus-policy-hard-stop.test.mjs tests/project-external-corpus-authorization.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

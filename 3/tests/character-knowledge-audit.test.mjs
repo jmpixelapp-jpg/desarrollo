@@ -215,6 +215,68 @@ test("flags reliance on knowledge after forgetting when no reacquisition interve
   assert.equal(item.relatedEvidence.excerpt, "Mara usa el secreto.");
 });
 
+test("flags reliance after explicit rejection until a later reacquisition or correction", () => {
+  const rejected = audit([
+    event("reject", "Mara oye un rumor.", {
+      eventKind: "rejected", chronologyOrder: 1
+    }),
+    event("use", "Mara usa el secreto.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 2
+    }, 19)
+  ]);
+  const item = rejected.reviewItems.find(entry =>
+    entry.reason === "relied-on-after-rejection");
+  assert.equal(item.relatedEventId, "reject");
+  assert.equal(item.relatedEvidence.excerpt, "Mara oye un rumor.");
+
+  const reacquired = audit([
+    event("reject", "Mara oye un rumor.", {
+      eventKind: "rejected", chronologyOrder: 1
+    }),
+    event("reacquire", "Mara descubre la verdad.", {
+      eventKind: "acquired", chronologyOrder: 2
+    }, 40),
+    event("use", "Mara usa el secreto.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 3
+    }, 19)
+  ]);
+  assert.ok(!reacquired.reviewItems.some(entry =>
+    entry.reason === "relied-on-after-rejection"));
+
+  const corrected = audit([
+    event("reject", "Mara oye un rumor.", {
+      eventKind: "rejected", chronologyOrder: 1
+    }),
+    event("correct", "Mara corrige el dato.", {
+      eventKind: "corrected", chronologyOrder: 2
+    }, 65),
+    event("use", "Mara usa el secreto.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 3
+    }, 19)
+  ]);
+  assert.ok(!corrected.reviewItems.some(entry =>
+    entry.reason === "relied-on-after-rejection"));
+});
+
+test("does not infer post-rejection reliance across an unordered intervening event", () => {
+  const result = audit([
+    event("reject", "Mara oye un rumor.", {
+      eventKind: "rejected", chronologyOrder: 1
+    }),
+    event("tied-reacquire", "Mara usa el secreto.", {
+      eventKind: "acquired", chronologyOrder: 2
+    }, 19),
+    event("tied-other", "Mara descubre la verdad.", {
+      eventKind: "questioned", chronologyOrder: 2
+    }, 40),
+    event("use", "Mara corrige el dato.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 3
+    }, 65)
+  ]);
+  assert.ok(!result.reviewItems.some(entry =>
+    entry.reason === "relied-on-after-rejection"));
+});
+
 test("does not flag reliance after explicit reacquisition", () => {
   const result = audit([
     event("forget", "Mara oye un rumor.", {

@@ -2634,3 +2634,12 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Commit: `094985d513c2ea54f4ae8ccbfaaedaf4cfda6f34`. CI pendiente.
 
 - Ajuste de literal en la prueba: el ejemplo se expresa ahora como secuencia Unicode escapada real `\\u0301` (no como seis caracteres impresos), commit `d9d096433359034eac3433e3adecfc632295e64a`. La validación CI sigue pendiente.
+
+
+### 2026-12-05 — RUNTIME-30: validación de separación de checkpoints
+
+- El validador de mapas serializados ahora rechaza checkpoints intermedios separados por menos que checkpointIntervalBytes; el generador solo crea checkpoints al cruzar ese umbral (con un margen máximo de cuatro bytes por el ancho del punto de código).
+- Se conserva la excepción necesaria para el checkpoint final: puede quedar a menos de un intervalo cuando el documento termina antes del siguiente umbral. Esta condición evita rechazar mapas legítimos de documentos cortos.
+- La regresión existente de checkpoints manipulados (checkpoint intermedio a byte 500 con intervalo predeterminado de 4096) cubre el hueco detectado; las pruebas de documentos cortos existentes protegen el checkpoint final.
+- Commits: a1335bd (regla inicial), 425ac80 (excepción correcta para el checkpoint final).
+- No se ejecutaron tests/build/type-check en este entorno. CI sobre el HEAD nuevo pendiente.

@@ -8,7 +8,7 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
 test("legacy source adapters require their own rights and manifest review", () => {
   assert.equal(EXTERNAL_CORPUS_POLICY_ID, "OWNER-AUTHORIZED-HUMAN-CORPUS-DATA30-2026-12-05");
-  assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, EXTERNAL_CORPUS_POLICY_ID);
+  assert.equal(LEGACY_REFERENCE_ONLY_POLICY_ID, "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03");
   for (const operation of [
     "acquire-tatoeba-corpus.mjs","audit-tatoeba-corpus.mjs",
     "prepare-private-external-training-data.mjs","train-character-ngram-profiles.mjs",

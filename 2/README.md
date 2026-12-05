@@ -255,3 +255,8 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - No se incorpora, descarga para reutilización, importa, prueba, evalúa ni entrena con material externo bajo la autorización general de referencia-only.
 
 **Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
+
+
+## Datos externos licenciados y trabajo paralelo — 2026-12-05
+
+DATA-30 puede incorporar material externo para entrenamiento/evaluación cuando los derechos y licencias lo permitan, separado de los escritos originales del proyecto y de los datos humanos recopilados por el proyecto. LitBank CC BY 4.0 está centralizado en `2/data/external-litbank/`, con atribución, revisión de obra fuente, manifiesto y auditoría de bytes. Área 3 consume esa muestra para evaluación narrativa. Los recursos históricos no revisados permanecen en cuarentena. Las tres áreas avanzan en paralelo.

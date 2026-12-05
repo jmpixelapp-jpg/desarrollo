@@ -3,6 +3,9 @@ import type { NarrativeEventConsequenceBridgeReport } from "./narrative-event-co
 import type { TextEvidence } from "./contracts.js";
 
 export const NARRATIVE_STORYLINE_CONTEXT_VERSION = "0.1.0" as const;
+export const MAX_STORYLINE_EVENTS = 20_000;
+export const MAX_STORYLINE_RELATIONS = 50_000;
+export const MAX_STORYLINE_IMPACTS = 50_000;
 export interface StorylineTemporalEdge { readonly relationId: string; readonly fromEventId: string; readonly toEventId: string; readonly relation: string; readonly status: "candidate" | "ambiguous"; readonly referenceEventCandidateIds: readonly string[]; readonly evidence: TextEvidence; }
 export interface StorylineCausalEdge { readonly linkId: string; readonly causeEventId: string; readonly effectEventId: string; readonly relation: string; readonly status: "supported" | "ambiguous"; readonly evidence: TextEvidence; }
 export interface StorylineCharacterImpact { readonly impactId: string; readonly eventId: string; readonly sourceCharacterId: string; readonly targetCharacterId: string; readonly impactKind: string; readonly relation: string; readonly parentImpactIds: readonly string[]; readonly status: "supported" | "ambiguous"; readonly evidence: TextEvidence; }
@@ -15,6 +18,20 @@ function requireId(value: unknown,label:string): asserts value is string { if(ty
 /** Construye un índice global sin deducir causalidad, identidad ni semántica desde la coaparición o el tiempo. */
 export function buildNarrativeStorylineContext(input: { readonly eventGraph:NarrativeEventContextGraphReport; readonly consequences:NarrativeEventConsequenceBridgeReport }): NarrativeStorylineContextReport {
  if(!input?.eventGraph||!input?.consequences||!Array.isArray(input.eventGraph.events)||!Array.isArray(input.consequences.events)) throw new TypeError("Se requieren el grafo de eventos y el puente de consecuencias.");
+ if(input.eventGraph.events.length>MAX_STORYLINE_EVENTS||input.consequences.events.length>MAX_STORYLINE_EVENTS) throw new RangeError("La compilación de obra supera el límite de 20.000 eventos.");
+ let relationCount=0,impactCount=0;
+ for(const event of input.eventGraph.events){
+  if(!Array.isArray(event.outgoingTemporalRelations)) throw new TypeError("Las relaciones temporales deben ser listas.");
+  relationCount+=event.outgoingTemporalRelations.length;
+  if(relationCount>MAX_STORYLINE_RELATIONS) throw new RangeError("La compilación supera el límite de 50.000 relaciones.");
+ }
+ for(const event of input.consequences.events){
+  if(!Array.isArray(event.causalEdgesAsCause)||!Array.isArray(event.characterImpacts)) throw new TypeError("Las relaciones causales y los impactos deben ser listas.");
+  relationCount+=event.causalEdgesAsCause.length;
+  impactCount+=event.characterImpacts.length;
+  if(relationCount>MAX_STORYLINE_RELATIONS) throw new RangeError("La compilación supera el límite de 50.000 relaciones.");
+  if(impactCount>MAX_STORYLINE_IMPACTS) throw new RangeError("La compilación supera el límite de 50.000 impactos.");
+ }
  const graph=input.eventGraph, bridge=input.consequences; const projectId=graph.projectId;
  if(!projectId||bridge.projectId!==projectId) throw new RangeError("Los informes deben pertenecer al mismo proyecto.");
  const graphEvents=new Map(graph.events.map(e=>[e.eventId,e])); if(graphEvents.size!==graph.events.length) throw new RangeError("El grafo repite eventId.");

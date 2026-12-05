@@ -306,7 +306,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
             const crossDocument=observation.documentId!==entry.evidence.documentId||
               observation.revision!==entry.evidence.revision;
             return Object.freeze({
-              entryId:observation.entryId,domain:observation.domain,itemId:observation.itemId,
+              entryId:observation.entryId,domain:observation.domain,continuityGroupId:observation.continuityGroupId,itemId:observation.itemId,
               eventKind:observation.eventKind,epistemicOrOriginKind:observation.epistemicOrOriginKind,
               documentId:observation.documentId,revision:observation.revision,documentOrder:observation.documentOrder,
               chronologyOrder:observation.chronologyOrder,sourceStatus:observation.sourceStatus,

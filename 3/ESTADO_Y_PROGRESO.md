@@ -222,3 +222,11 @@ test("isolates matching timeline acquisitions from same-information events in al
 
 
 Ajuste posterior de validación: el agregador ahora comprueba estructura de eventos/impactos y estado `supported|ambiguous`, y añade efectivamente los IDs a `character-consequence-review`. Se agregó prueba de rechazo de `impactId` duplicado. Commits: `784f3c1ebe83abe33393f707f6f23a62f3e63cac` y `7f240e44de0722cc9ea3a947daf9d0ba50506375`. CI/build/typecheck continúan sin confirmación.
+
+## 2026-12-05 — evolución de identidad integrada en continuidad global
+
+- La síntesis acepta opcionalmente `NarrativeCrossDocumentCharacterEvolutionReport`.
+- Contrasta facetas con el puente de estados mediante grupo, timeline, evento, tipo, IDs, documento y revisión exactos.
+- Rechaza eventos/documentos ausentes y facetas con timeline sin correspondencia exacta.
+- Expone contadores de grupos, facetas, correspondencias y estados ambiguos/pendientes. Añade pruebas positivas y de rechazo.
+- Commits: `7ef625eb`, `80c8ffe1`, `9f96679d`. CI/build/typecheck no confirmados.

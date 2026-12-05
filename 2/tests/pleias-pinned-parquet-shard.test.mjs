@@ -29,7 +29,7 @@ function fakeMetadata() {
       ]
     },
     schema: { children: [
-      ...["identifier", "collection", "open type", "license", "date", "title", "creator", "language", "word_count", "token_count", "text"]
+      ...["identifier", "collection", "open_type", "license", "date", "title", "creator", "language", "word_count", "token_count", "text"]
         .map(name => ({ element: { name } }))
     ] }
   };
@@ -113,10 +113,22 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
     }
     return response(url, { error: "unexpected URL" }, 404);
   };
+  let sampledOptions;
+  const metadataRows = [
+    { collection: "LiterarySourceA", open_type: "OpenCulture", license: "Public Domain", language: "en" },
+    { collection: "LiterarySourceB", open_type: "OpenCulture", license: "CC BY 4.0", language: "pt" },
+    { collection: "WebSource", open_type: "OpenWeb", license: "CC BY-NC 4.0", language: "xx" }
+  ];
   const report = await inspectPinnedPleiasParquetShard({
-    fetchImpl, metadataReader: async file => {
+    fetchImpl,
+    metadataReader: async file => {
       await file.slice(100,120);
       return fakeMetadata();
+    },
+    rowReader: async (file, options) => {
+      sampledOptions = options;
+      await file.slice(200,230);
+      return metadataRows;
     }
   });
   assert.equal(report.sourceFile.path, PLEIAS_PINNED_SHARD.path);
@@ -127,7 +139,18 @@ test("DATA-183 resolves the exact pinned shard and reports only schema/row-group
   assert.equal(report.parquet.rowGroupCount, 1);
   assert.equal(report.parquet.requiredColumnsPresent.collection, true);
   assert.equal(report.parquet.requiredColumnsPresent.license, true);
-  assert.equal(report.rangeRead.bytesTransferred, 20);
+  assert.equal(report.parquet.requiredColumnsPresent.open_type, true);
+  assert.deepEqual(sampledOptions.columns, ["collection", "open_type", "license", "language"]);
+  assert.equal(sampledOptions.rowStart, 0);
+  assert.equal(sampledOptions.rowEnd, 500);
+  assert.equal(report.metadataSample.sampleRowCount, 3);
+  assert.equal(report.metadataSample.openCultureRows, 2);
+  assert.equal(report.metadataSample.openCulturePublicDomainOrCc0Rows, 1);
+  assert.equal(report.metadataSample.openCultureAttributionLicenseRows, 1);
+  assert.deepEqual(report.metadataSample.languages, { en: 1, pt: 1, xx: 1 });
+  assert.equal(report.metadataSample.sourceTextColumnRead, false);
+  assert.equal(report.sourceTextColumnRequested, false);
+  assert.equal(report.rangeRead.bytesTransferred, 50);
   assert.equal(report.fullShardDownloaded, false);
   assert.equal(report.sourceDocumentsRead, false);
   assert.equal(report.sourceTextIncluded, false);
@@ -159,14 +182,26 @@ test("DATA-183 reuses the exact path, size and LFS OID from the complete pinned-
     metadataReader: async file => {
       await file.slice(8, 16);
       return fakeMetadata();
-    }
+    },
+    rowReader: async (file, options) => {
+      assert.deepEqual(options.columns, ["collection", "open_type", "license", "language"]);
+      assert.equal(options.rowEnd, 2);
+      await file.slice(18, 26);
+      return [{
+        collection: "ArchiveA", open_type: "OpenCulture",
+        license: "CC0-1.0", language: "ta"
+      }];
+    },
+    sampleRowsLimit: 2
   });
   assert.equal(report.sourceFile.path, PLEIAS_PINNED_SHARD.path);
   assert.equal(report.sourceFile.sizeBytes, PLEIAS_PINNED_SHARD.sizeBytes);
   assert.equal(report.sourceFile.lfsOid, PLEIAS_PINNED_SHARD.lfsOid);
   assert.equal(report.sourceFile.treeSnapshotEvidence.workflowRunId, 47457211294);
   assert.equal(report.sourceFile.treeSnapshotEvidence.treePaginationComplete, true);
-  assert.equal(requests.length, 1);
+  assert.equal(requests.length, 2);
   assert.equal(requests[0].url, resolveUrl);
   assert.equal(requests[0].range, "bytes=8-15");
+  assert.equal(requests[1].range, "bytes=18-25");
+  assert.equal(report.metadataSample.openCulturePublicDomainOrCc0Rows, 1);
 });

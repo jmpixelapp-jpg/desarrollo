@@ -180,6 +180,7 @@ export function buildNarrativeWorkContext(input: {
   }
   const charactersWithIdentity = characters.map(character => Object.freeze({...character,
     identityStatus: identityStatusByCharacter.get(character.scopedCharacterId) ?? "not-cross-document-verified" as const}));
+  charactersWithIdentity.sort((a,b)=>a.scopedCharacterId.localeCompare(b.scopedCharacterId));
   for(const id of reportDocuments) if(!snapshots.has(id)) throw new RangeError("Documento de reporte no inventariado.");
   const documents=[...snapshots.values()].map(snapshot=>Object.freeze({documentId:snapshot.documentId,revision:snapshot.revision,
     ...(editorialOrders.has(snapshot.documentId)?{documentOrder:editorialOrders.get(snapshot.documentId)!}:{}),language:snapshot.language,...(snapshot.title!==undefined?{title:snapshot.title}:{}),eventIds:Object.freeze([...(documentEventIds.get(snapshot.documentId)??[])])}))

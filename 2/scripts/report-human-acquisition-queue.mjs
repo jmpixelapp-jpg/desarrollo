@@ -9,9 +9,9 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { auditOriginalSourceIntake } from "./audit-original-source-intake.mjs";
+import { DEFAULT_SOURCE_INTAKE_WORKSPACE } from "./source-intake-workspace-path.mjs";
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const DEFAULT_WORKSPACE = resolve(HERE, "../.private-source-intake-v2");
+export const DEFAULT_WORKSPACE = DEFAULT_SOURCE_INTAKE_WORKSPACE;
 const FAMILIES = Object.freeze(["literary-corpus", "dialogue-corpus"]);
 const PARTITIONS = Object.freeze(["development", "validation", "test"]);
 
@@ -67,13 +67,18 @@ export function createHumanAcquisitionQueue(auditReport) {
       languageTag: slot.languageTag,
       family: slot.family,
       status: slot.status,
+      diagnosticCode: slot.diagnosticCode ?? "none",
+      recommendedAction: slot.recommendedAction ?? "none",
       documentsReceived: slot.documentCount,
       minimumOriginalDocuments: 3,
       minimumDistinctSources: 3,
       minimumDistinctSourceOwners: 2,
       minimumGenres: 2,
       requiredPartitions: Object.freeze([...PARTITIONS]),
-      nextAction: ACTIONS[slot.status],
+      nextAction: slot.status === "blocked" &&
+        slot.recommendedAction === "manual-review-preserve-files"
+        ? "preserve-intake-files-and-request-manual-recovery-review"
+        : ACTIONS[slot.status],
       meetsStructuralMinimum: slot.meetsStructuralMinimum
     });
   }).sort((a, b) =>
@@ -147,6 +152,8 @@ export function createHumanAcquisitionQueue(auditReport) {
       return Object.freeze({
         family,
         status: row.status,
+        diagnosticCode: row.diagnosticCode,
+        recommendedAction: row.recommendedAction,
         documentsReceived: row.documentsReceived,
         meetsStructuralMinimum: row.meetsStructuralMinimum,
         nextAction: row.nextAction
@@ -169,7 +176,14 @@ export function createHumanAcquisitionQueue(auditReport) {
       humanReviewPendingPercent: percent(statusCounts["pending-human-review"], familyRows.length),
       signaturePendingPercent: percent(statusCounts["pending-signature-verification"], familyRows.length),
       status: tagStatus,
-      nextAction: ACTIONS[nextActionStatus],
+      diagnosticCount: familyRows.filter(row => row.diagnosticCode !== "none").length,
+      diagnosticCodes: Object.freeze([...new Set(familyRows
+        .map(row => row.diagnosticCode)
+        .filter(code => code !== "none"))].sort(compareCanonicalText)),
+      nextAction: familyRows.find(row =>
+        row.status === "blocked" &&
+        row.recommendedAction === "manual-review-preserve-files"
+      )?.nextAction ?? ACTIONS[nextActionStatus],
       byStatus: Object.freeze(statusCounts),
       families: Object.freeze(families),
     });
@@ -274,14 +288,16 @@ export function createHumanAcquisitionQueue(auditReport) {
 
 export function renderHumanAcquisitionQueueCsv(queue) {
   const header = [
-    "baseLanguage", "languageTag", "family", "status", "documentsReceived",
-    "minimumOriginalDocuments", "minimumDistinctSources", "minimumDistinctSourceOwners",
-    "minimumGenres", "requiredPartitions", "nextAction", "meetsStructuralMinimum"
+    "baseLanguage", "languageTag", "family", "status", "diagnosticCode",
+    "recommendedAction", "documentsReceived", "minimumOriginalDocuments",
+    "minimumDistinctSources", "minimumDistinctSourceOwners", "minimumGenres",
+    "requiredPartitions", "nextAction", "meetsStructuralMinimum"
   ];
   const rows = queue.rows.map(row => [
-    row.baseLanguage, row.languageTag, row.family, row.status, row.documentsReceived,
-    row.minimumOriginalDocuments, row.minimumDistinctSources, row.minimumDistinctSourceOwners,
-    row.minimumGenres, row.requiredPartitions.join("|"), row.nextAction, row.meetsStructuralMinimum
+    row.baseLanguage, row.languageTag, row.family, row.status, row.diagnosticCode,
+    row.recommendedAction, row.documentsReceived, row.minimumOriginalDocuments,
+    row.minimumDistinctSources, row.minimumDistinctSourceOwners, row.minimumGenres,
+    row.requiredPartitions.join("|"), row.nextAction, row.meetsStructuralMinimum
   ]);
   return [header, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
@@ -292,7 +308,8 @@ export function renderHumanAcquisitionTagProgressCsv(queue) {
     "documentsReceived", "structurallyCompleteFamilyCount", "slotReceiptPercent",
     "structuralCompletionPercent", "humanReviewPendingPercent", "signaturePendingPercent",
     "notReceivedFamilyCount", "partialFamilyCount", "blockedFamilyCount",
-    "pendingHumanReviewFamilyCount", "pendingSignatureFamilyCount", "nextAction"
+    "pendingHumanReviewFamilyCount", "pendingSignatureFamilyCount", "diagnosticCount",
+    "diagnosticCodes", "nextAction"
   ];
   const rows = queue.tagProgress.map(item => [
     item.baseLanguage, item.languageTag, item.status, item.familySlotCount,
@@ -300,7 +317,8 @@ export function renderHumanAcquisitionTagProgressCsv(queue) {
     item.slotReceiptPercent, item.structuralCompletionPercent, item.humanReviewPendingPercent,
     item.signaturePendingPercent, item.notReceivedFamilyCount, item.partialFamilyCount,
     item.blockedFamilyCount, item.pendingHumanReviewFamilyCount,
-    item.pendingSignatureFamilyCount, item.nextAction
+    item.pendingSignatureFamilyCount, item.diagnosticCount,
+    item.diagnosticCodes.join("|"), item.nextAction
   ]);
   return [header, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }

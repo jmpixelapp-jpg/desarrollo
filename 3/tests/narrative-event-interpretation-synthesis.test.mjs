@@ -494,3 +494,24 @@ test("preserves parallel causal annotations and does not hide an ambiguous compe
  assert.equal(link.causalEvidences.length,2);
  assert.equal(link.causalLinkId,"causal-supported");
 });
+
+
+test("rejects duplicate character and annotation identifiers instead of silently overwriting arc context",()=>{
+ const duplicateAnnotationArcs={projectId:"synthesis-project",dossiers:[{
+  characterId:"ana",entries:[
+   {annotationId:"same-annotation",eventId:"e1"},
+   {annotationId:"same-annotation",eventId:"e2"}
+  ]
+ }]};
+ assert.throws(
+  ()=>synthesizeNarrativeEventInterpretation({work,characterArcs:duplicateAnnotationArcs}),
+  /annotationId duplicados/
+ );
+ const duplicateCharacterArcs={projectId:"synthesis-project",dossiers:[
+  {characterId:"ana",entries:[]},{characterId:"ana",entries:[]}
+ ]};
+ assert.throws(
+  ()=>synthesizeNarrativeEventInterpretation({work,characterArcs:duplicateCharacterArcs}),
+  /dossiers duplicados/
+ );
+});

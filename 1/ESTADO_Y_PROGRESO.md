@@ -1,3 +1,16 @@
+## 2026-12-05 — RUNTIME-30: evidencia contextual, pragmática y morfosintáctica reforzada
+
+- Reconciliación: schema **1.2.0**, engine **0.6.0**; runtime documental: schema **1.12.0**, engine **0.6.39**.
+- Cada extremo de una dependencia preserva todas las lecturas morfológicas FEATS revisadas y el ledger comprueba que coincidan con la salida morfológica original. Una lectura, un rasgo o un span modificado/ausente no se acepta como evidencia íntegra.
+- El ledger vuelve a calcular las decisiones de sentido y pragmáticas desde los spans citados, el score, el mínimo de pistas y el margen configurado. Comprueba límites de palabra Unicode y distancia máxima respecto de la expresión. Las puntuaciones no son probabilidades ni confianza calibrada.
+- CI focalizada [#47514235720](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47514235720): build/type-check PASS, **339/339 pruebas PASS**, 0 fallos; controles de autorización/licencia **9/9 PASS**.
+- Se añadieron pruebas de score alterado, distancia, pistas mínimas, empates y márgenes. Estas son regresiones del proyecto, no revisión humana ni gold.
+- Entrenamiento autorizado: el resultado completo confirmado sigue siendo [#47502984183](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47502984183) (30/30 idiomas, 90 registros, 120.000 puntos de código y 30/30 perfiles consumidos por el runtime). La repetición ampliada [#47513452761](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47513452761) continúa en adquisición/entrenamiento y la limpieza del runner todavía no está completada; la siguiente ejecución [#47514109548](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47514109548) está en cola. No se contabiliza un segundo entrenamiento hasta que entrenamiento y limpieza acaben en success.
+- Se mantiene exclusivamente la allowlist `OWNER-CC0-PD-TRAINING-2026-12-05`; los flujos históricos de Tatoeba, Common Voice y Universal Dependencies siguen bloqueados para adquisición/entrenamiento RUNTIME-30.
+- Aceptación lingüística independiente: **0/30 idiomas y 0/97 variantes**. La CI y el perfil n-grama no incrementan ese contador.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: conservación integral de FEATS y diagnóstico de confusión del entrenamiento
 
 - Relaciones morfosintácticas: schema **1.6.0**, motor **0.7.0**. Cada extremo de dependencia conserva todas las lecturas morfológicas FEATS revisadas en `morphologyAnalyses`, incluidos rasgos de verbos (Tense, Aspect, Mood, VerbForm, Voice) y rasgos nominales/específicos. La capa no interpreta esos rasgos como reglas universales: los cruces de compatibilidad se mantienen limitados a reglas conservadoras ya declaradas.

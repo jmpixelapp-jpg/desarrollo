@@ -102,3 +102,11 @@ La suite completa Área 1 [47499544639](https://github.com/jmpixelapp-jpg/desarr
 - CI focalizada en la versión previa a las cuatro últimas regresiones: [#47514109574](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47514109574), build/type-check y políticas PASS, **335/335 pruebas PASS** y **9/9 controles PASS**. Las cuatro regresiones posteriores para distancia y margen están en el nuevo run #47514235720, pendiente al registrar esta actualización.
 - No se descargaron ni utilizaron textos externos en este cambio del ledger. La adquisición y entrenamiento con las 30 fuentes autorizadas sigue separado.
 - Aceptación lingüística gold/independiente: **0/30 idiomas, 0/97 variantes**.
+
+
+## Verificación posterior — CI #47514235720
+
+El contrato 1.2.0 / 0.6.0 queda comprobado por build/type-check, **339/339 regresiones aprobadas**, 0 fallos y **9/9 guardas de autorización/licencia aprobadas**. La batería incluye cambios/ausencia de FEATS, score incoherente, spans contextuales, límites Unicode, distancias máximas, mínimo de evidencia, empates y márgenes de selección. La salida semántica/pragmática solo se acepta cuando la decisión puede reconstruirse desde la evidencia original.
+
+La validación independiente por hablantes continúa en **0/30 idiomas y 0/97 variantes**. El entrenamiento con fuentes externas está separado; esta CI no adquiere corpus.
+

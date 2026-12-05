@@ -14,9 +14,11 @@ import {
 import { resolveLanguageTag } from "./language-catalog.js";
 import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
 import { foldUnicodeCase } from "./unicode-case-fold.js";
+import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
+import { isUnicodeLetterMarkNumberCodePoint } from "./unicode-text-properties.js";
 
 export const LANGUAGE_SEMANTIC_CONTEXT_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEMANTIC_CONTEXT_ENGINE_VERSION = "0.1.0" as const;
+export const LANGUAGE_SEMANTIC_CONTEXT_ENGINE_VERSION = "0.2.0" as const;
 export const MAX_LANGUAGE_SEMANTIC_CONTEXT_ENTRIES = 100_000;
 export const MAX_LANGUAGE_SEMANTIC_CONTEXT_TEXT_UNITS = 16_384;
 export const MAX_LANGUAGE_SEMANTIC_CONTEXT_RESOURCE_BYTES = 16 * 1024 * 1024;
@@ -198,7 +200,7 @@ export type LanguageSemanticContextPackageLoadResult =
 const LIMITATIONS = Object.freeze([
   "El motor solo compara sentidos incluidos en un paquete propio, aprobado y verificado para el tag BCP-47 exacto.",
   "La evidencia se limita a pistas positivas y contradictorias declaradas para cada sentido dentro de la misma oración; no es comprensión semántica abierta ni un modelo neuronal.",
-  "Las coincidencias son literales y conservan offsets UTF-16. No se aplica stemming, traducción, lematización ni normalización con pérdida de offsets.",
+  "Las formas y pistas se comparan con NFC y Unicode Full Case Folding, conservando offsets UTF-16 del original. No se aplica stemming, traducción ni lematización.",
   "Un empate, falta de evidencia o contexto insuficiente produce abstención; el motor no fuerza una interpretación.",
   "La calidad depende de la cobertura y corrección del recurso. La admisión técnica del paquete no sustituye revisión lingüística independiente ni aceptación gold."
 ]);
@@ -562,56 +564,109 @@ export function combineApprovedLanguageSemanticContextEntries(
   return frozen;
 }
 
-function isLetterOrNumber(value: string): boolean {
-  return value.length > 0 && /[\p{Letter}\p{Mark}\p{Number}]/u.test(value);
+interface FoldedSource {
+  readonly text: string;
+  readonly sourceStarts: readonly number[];
+  readonly sourceEnds: readonly number[];
+  readonly caseFoldMode: "default" | "turkic";
 }
 
-function hasWordBoundaries(text: string, start: number, end: number): boolean {
-  const before = text.slice(0, start).match(/.$/us)?.[0] ?? "";
-  const after = text.slice(end).match(/^./us)?.[0] ?? "";
-  return !isLetterOrNumber(before) && !isLetterOrNumber(after);
-}
-
-function escapeRegex(value: string): string {
-  const special = new Set([".", "*", "+", "?", "^", "$", "{", "}", "(", ")", "|", "[", "]", "\\"]);
-  return [...value].map(character => special.has(character) ? "\\" + character : character).join("");
-}
-
-function cueEvidence(
-  text: string,
-  cue: string,
-  targetStart: number,
-  targetEnd: number,
-  baseOffset: number
-): LanguageSemanticContextCueEvidence | null {
-  const expression = new RegExp(escapeRegex(cue), "giu");
-  let match: RegExpExecArray | null;
-  while ((match = expression.exec(text)) !== null) {
-    const start = match.index;
-    const end = start + match[0].length;
-    if (end <= targetStart || start >= targetEnd) {
-      return Object.freeze({
-        cue,
-        startUtf16: baseOffset + start,
-        endUtf16: baseOffset + end
-      });
+/**
+ * Builds a full-case-folded matching view while mapping every folded UTF-16
+ * unit back to the complete source grapheme that produced it. The source text
+ * is never mutated and all public spans remain offsets into the original.
+ */
+function foldSourceText(text: string, baseLanguage: string): FoldedSource | null {
+  const caseFoldMode = baseLanguage === "tr" ? "turkic" as const : "default" as const;
+  if (text.length === 0) return Object.freeze({
+    text: "", sourceStarts: Object.freeze([]), sourceEnds: Object.freeze([]), caseFoldMode
+  });
+  const segmentation = segmentExtendedGraphemes(text, text.length);
+  if (segmentation === null) return null;
+  let foldedText = "";
+  const sourceStarts: number[] = [];
+  const sourceEnds: number[] = [];
+  for (let index = 0; index < segmentation.boundariesUtf16.length - 1; index++) {
+    const start = segmentation.boundariesUtf16[index]!;
+    const end = segmentation.boundariesUtf16[index + 1]!;
+    const folded = foldUnicodeCase(text.slice(start, end), caseFoldMode);
+    foldedText += folded;
+    for (let unit = 0; unit < folded.length; unit++) {
+      sourceStarts.push(start);
+      sourceEnds.push(end);
     }
-    if (match[0].length === 0) expression.lastIndex++;
   }
-  return null;
+  return Object.freeze({
+    text: foldedText,
+    sourceStarts: Object.freeze(sourceStarts),
+    sourceEnds: Object.freeze(sourceEnds),
+    caseFoldMode
+  });
+}
+
+function foldedSourceRange(
+  folded: FoldedSource,
+  start: number,
+  end: number
+): { readonly startUtf16: number; readonly endUtf16: number } | null {
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+      start < 0 || end <= start || end > folded.sourceStarts.length) return null;
+  return Object.freeze({
+    startUtf16: folded.sourceStarts[start]!,
+    endUtf16: folded.sourceEnds[end - 1]!
+  });
+}
+
+function isLetterMarkNumber(value: string): boolean {
+  if (value.length === 0) return false;
+  for (const scalar of value) {
+    const point = scalar.codePointAt(0);
+    if (point === undefined || !isUnicodeLetterMarkNumberCodePoint(point)) return false;
+  }
+  return true;
+}
+
+function previousScalar(text: string, offset: number): string {
+  if (offset <= 0) return "";
+  let start = offset - 1;
+  const last = text.charCodeAt(start);
+  if (last >= 0xdc00 && last <= 0xdfff && start > 0) {
+    const previous = text.charCodeAt(start - 1);
+    if (previous >= 0xd800 && previous <= 0xdbff) start--;
+  }
+  return text.slice(start, offset);
+}
+
+function nextScalar(text: string, offset: number): string {
+  if (offset >= text.length) return "";
+  const point = text.codePointAt(offset)!;
+  return text.slice(offset, offset + (point > 0xffff ? 2 : 1));
+}
+
+function hasWordBoundaries(text: string, start: number, end: number, baseLanguage: string): boolean {
+  if (NO_SPACE_BOUNDARY_LANGUAGES.has(baseLanguage)) return true;
+  return !isLetterMarkNumber(previousScalar(text, start)) &&
+    !isLetterMarkNumber(nextScalar(text, end));
 }
 
 function findOccurrences(
   text: string,
   startUtf16: number,
+  folded: FoldedSource,
   entries: readonly LanguageSemanticContextEntry[],
   baseLanguage: string
-): Array<{ surfaceForm: string; startUtf16: number; endUtf16: number; entries: readonly LanguageSemanticContextEntry[] }> {
+): Array<{
+  surfaceForm: string;
+  startUtf16: number;
+  endUtf16: number;
+  entries: readonly LanguageSemanticContextEntry[];
+}> {
   const grouped = new Map<string, LanguageSemanticContextEntry[]>();
   for (const entry of entries) {
-    const group = grouped.get(entry.surfaceForm) ?? [];
+    const key = foldUnicodeCase(entry.surfaceForm, folded.caseFoldMode);
+    const group = grouped.get(key) ?? [];
     group.push(entry);
-    grouped.set(entry.surfaceForm, group);
+    grouped.set(key, group);
   }
   const surfaces = [...grouped.entries()].sort((left, right) => right[0].length - left[0].length);
   const found: Array<{
@@ -620,38 +675,78 @@ function findOccurrences(
     endUtf16: number;
     entries: readonly LanguageSemanticContextEntry[];
   }> = [];
-  for (const [surfaceForm, surfaceEntries] of surfaces) {
+  for (const [foldedSurface, surfaceEntries] of surfaces) {
     let from = 0;
-    while (from < text.length) {
-      const at = text.indexOf(surfaceForm, from);
+    while (from < folded.text.length) {
+      const at = folded.text.indexOf(foldedSurface, from);
       if (at < 0) break;
-      const end = at + surfaceForm.length;
+      const end = at + foldedSurface.length;
       from = Math.max(end, at + 1);
-      if (!NO_SPACE_BOUNDARY_LANGUAGES.has(baseLanguage) && !hasWordBoundaries(text, at, end)) continue;
-      if (found.some(item => at < item.endUtf16 - startUtf16 && end > item.startUtf16 - startUtf16)) continue;
+      const sourceRange = foldedSourceRange(folded, at, end);
+      if (sourceRange === null) continue;
+      const localStart = sourceRange.startUtf16;
+      const localEnd = sourceRange.endUtf16;
+      if (!hasWordBoundaries(text, localStart, localEnd, baseLanguage)) continue;
+      if (found.some(item =>
+        localStart < item.endUtf16 - startUtf16 && localEnd > item.startUtf16 - startUtf16
+      )) continue;
       found.push({
-        surfaceForm,
-        startUtf16: startUtf16 + at,
-        endUtf16: startUtf16 + end,
+        surfaceForm: surfaceEntries[0]!.surfaceForm,
+        startUtf16: startUtf16 + localStart,
+        endUtf16: startUtf16 + localEnd,
         entries: Object.freeze([...surfaceEntries])
       });
     }
   }
-  return found.sort((left, right) => left.startUtf16 - right.startUtf16 || right.endUtf16 - left.endUtf16);
+  return found.sort((left, right) =>
+    left.startUtf16 - right.startUtf16 || right.endUtf16 - left.endUtf16
+  );
+}
+
+function cueEvidence(
+  text: string,
+  folded: FoldedSource,
+  cue: string,
+  targetStart: number,
+  targetEnd: number,
+  baseOffset: number,
+  baseLanguage: string
+): LanguageSemanticContextCueEvidence | null {
+  const foldedCue = foldUnicodeCase(cue, folded.caseFoldMode);
+  let from = 0;
+  while (from < folded.text.length) {
+    const at = folded.text.indexOf(foldedCue, from);
+    if (at < 0) return null;
+    const end = at + foldedCue.length;
+    from = Math.max(end, at + 1);
+    const sourceRange = foldedSourceRange(folded, at, end);
+    if (sourceRange === null) continue;
+    if (sourceRange.endUtf16 <= targetStart || sourceRange.startUtf16 >= targetEnd) {
+      if (!hasWordBoundaries(text, sourceRange.startUtf16, sourceRange.endUtf16, baseLanguage)) continue;
+      return Object.freeze({
+        cue,
+        startUtf16: baseOffset + sourceRange.startUtf16,
+        endUtf16: baseOffset + sourceRange.endUtf16
+      });
+    }
+  }
+  return null;
 }
 
 function scoreCandidate(
   entry: LanguageSemanticContextEntry,
   text: string,
+  folded: FoldedSource,
   targetStart: number,
   targetEnd: number,
-  baseOffset: number
+  baseOffset: number,
+  baseLanguage: string
 ): LanguageSemanticContextCandidate {
   const positiveEvidence = entry.contextCues
-    .map(cue => cueEvidence(text, cue, targetStart, targetEnd, baseOffset))
+    .map(cue => cueEvidence(text, folded, cue, targetStart, targetEnd, baseOffset, baseLanguage))
     .filter((item): item is LanguageSemanticContextCueEvidence => item !== null);
   const counterEvidence = entry.counterCues
-    .map(cue => cueEvidence(text, cue, targetStart, targetEnd, baseOffset))
+    .map(cue => cueEvidence(text, folded, cue, targetStart, targetEnd, baseOffset, baseLanguage))
     .filter((item): item is LanguageSemanticContextCueEvidence => item !== null);
   return Object.freeze({
     entryId: entry.entryId,
@@ -683,12 +778,14 @@ function decideOccurrence(
     readonly entries: readonly LanguageSemanticContextEntry[];
   },
   sentence: string,
-  sentenceStartUtf16: number
+  folded: FoldedSource,
+  sentenceStartUtf16: number,
+  baseLanguage: string
 ): LanguageSemanticContextOccurrence {
   const localStart = occurrence.startUtf16 - sentenceStartUtf16;
   const localEnd = occurrence.endUtf16 - sentenceStartUtf16;
   const candidates = occurrence.entries
-    .map(entry => scoreCandidate(entry, sentence, localStart, localEnd, sentenceStartUtf16))
+    .map(entry => scoreCandidate(entry, sentence, folded, localStart, localEnd, sentenceStartUtf16, baseLanguage))
     .sort((left, right) => right.score - left.score ||
       right.positiveCueHits - left.positiveCueHits || left.entryId.localeCompare(right.entryId));
   const eligible = candidates.filter(candidate =>
@@ -754,8 +851,12 @@ export function analyzeLanguageSemanticContext(input: unknown): LanguageSemantic
   );
   if (localeEntries.length === 0) return unavailable(locale, startUtf16, text);
 
-  const occurrences = findOccurrences(text, startUtf16, localeEntries, locale.baseLanguage)
-    .map(item => decideOccurrence(item, text, startUtf16));
+  const folded = foldSourceText(text, locale.baseLanguage);
+  if (folded === null) return failure("semantic-context-grapheme-segmentation-unavailable",
+    "The project-owned grapheme segmenter could not build a source-preserving case-fold map.");
+
+  const occurrences = findOccurrences(text, startUtf16, folded, localeEntries, locale.baseLanguage)
+    .map(item => decideOccurrence(item, text, folded, startUtf16, locale.baseLanguage));
   const resolvedCount = occurrences.filter(item => item.decision === "resolved").length;
   const ambiguousCount = occurrences.filter(item => item.decision === "ambiguous").length;
   const abstainedCount = occurrences.filter(item => item.decision === "abstained").length;

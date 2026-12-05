@@ -569,7 +569,7 @@ test("contextual sense resolution abstains when the configured score margin is n
   ];
   const { loaded } = await loadEnglishBankEntries(rows);
   assert.equal(loaded.status, "loaded", loaded.error?.message);
-  const text = "Mara deposited cash at the river bank.";
+  const text = "Mara made a deposit of cash beside the river bank.";
   const result = analyzeLanguageSemanticContext({
     languageTag: "en", startUtf16: 0, text, entries: loaded.entries
   });

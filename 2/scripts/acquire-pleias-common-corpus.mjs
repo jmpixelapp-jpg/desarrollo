@@ -192,7 +192,8 @@ export function preparePleiasRows(rows, {
       continue;
     }
 
-    const openType = typeof row["open type"] === "string" ? row["open type"].trim() : "";
+    const rawOpenType = row.open_type ?? row["open type"];
+    const openType = typeof rawOpenType === "string" ? rawOpenType.trim() : "";
     if (openType !== TARGET_OPEN_TYPE) {
       reject("outside-openculture-open-type");
       continue;

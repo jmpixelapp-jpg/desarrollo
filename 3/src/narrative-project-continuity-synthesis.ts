@@ -24,7 +24,8 @@ export interface NarrativeProjectContinuitySynthesisReport {
   epistemicSignals:number;epistemicSignalsRequiringReview:number;epistemicSignalsNotComparable:number;
   temporalRelationsTouchingKnowledgeOrState:number;
   crossDocumentCausalLinks:number;causalTemporalConflicts:number;causalTemporalOrdersUnresolved:number;
-  globalReferenceSignals:number;globalReferenceClaims:number;\n  eventsWithConsequenceContext:number;characterImpacts:number;ambiguousCharacterImpacts:number;
+  globalReferenceSignals:number;globalReferenceClaims:number;
+  eventsWithConsequenceContext:number;characterImpacts:number;ambiguousCharacterImpacts:number;
  }>;
  readonly reviewQueue:readonly Readonly<{kind:"precedence-cycle"|"unlinked-knowledge-entry"|"unlinked-character-state-event"|"epistemic-review"|"epistemic-not-comparable"|"causal-temporal-conflict"|"global-reference-review"|"character-consequence-review";referenceIds:readonly string[]}>[];
  readonly limitations:readonly string[];
@@ -48,7 +49,8 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  const projectId=chronology.projectId;
  if(!projectId||knowledgeChronology.projectId!==projectId||characterStateChronology.projectId!==projectId||epistemicCoherence.projectId!==projectId||
   (causalChronology&&(causalChronology.version!=="0.1.0"||causalChronology.projectId!==projectId||!Array.isArray(causalChronology.links)))||
-  (referenceCoherence&&(referenceCoherence.version!=="0.1.0"||referenceCoherence.projectId!==projectId||!Array.isArray(referenceCoherence.referenceSignals)))||\n  (eventConsequences&&(eventConsequences.version!=="0.2.0"||eventConsequences.projectId!==projectId||!Array.isArray(eventConsequences.events))))
+  (referenceCoherence&&(referenceCoherence.version!=="0.1.0"||referenceCoherence.projectId!==projectId||!Array.isArray(referenceCoherence.referenceSignals)))||
+  (eventConsequences&&(eventConsequences.version!=="0.2.0"||eventConsequences.projectId!==projectId||!Array.isArray(eventConsequences.events))))
   throw new RangeError("Los informes no pertenecen al mismo proyecto o el puente causal no es compatible.");
  const eventDocuments=new Map(chronology.eventIndex.map(e=>[e.eventId,e.documentId]));
  const eventIds=new Set(eventDocuments.keys());
@@ -78,7 +80,21 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  }
  const knowledgeRelations=new Set(knowledgeChronology.links.flatMap(x=>x.relationIds));
  for(const id of knowledgeRelations)usedTemporalRelations.add(id);
- const consequenceImpactIds=new Set<string>();\n const consequenceReviewIds:string[]=[];\n if(eventConsequences){\n  const consequenceEventIds=new Set<string>();\n  for(const event of eventConsequences.events){\n   if(!eventIds.has(event.eventId)||eventDocuments.get(event.eventId)!==event.evidence.documentId)throw new RangeError("El contexto de consecuencias apunta a un evento o documento ausente en la cronología.");\n   if(consequenceEventIds.has(event.eventId))throw new RangeError("El puente de consecuencias repite eventId.");\n   consequenceEventIds.add(event.eventId);\n   for(const impact of event.characterImpacts){\n    if(!impact.impactId||consequenceImpactIds.has(impact.impactId))throw new RangeError("El puente de consecuencias contiene impactId ausente o duplicado.");\n    consequenceImpactIds.add(impact.impactId);consequenceReviewIds.push(impact.impactId);\n   }\n  }\n }\n const reviewQueue:NarrativeProjectContinuitySynthesisReport["reviewQueue"][number][]=[];
+ const consequenceImpactIds=new Set<string>();
+ const consequenceReviewIds:string[]=[];
+ if(eventConsequences){
+  const consequenceEventIds=new Set<string>();
+  for(const event of eventConsequences.events){
+   if(!eventIds.has(event.eventId)||eventDocuments.get(event.eventId)!==event.evidence.documentId)throw new RangeError("El contexto de consecuencias apunta a un evento o documento ausente en la cronología.");
+   if(consequenceEventIds.has(event.eventId))throw new RangeError("El puente de consecuencias repite eventId.");
+   consequenceEventIds.add(event.eventId);
+   for(const impact of event.characterImpacts){
+    if(!impact.impactId||consequenceImpactIds.has(impact.impactId))throw new RangeError("El puente de consecuencias contiene impactId ausente o duplicado.");
+    consequenceImpactIds.add(impact.impactId);consequenceReviewIds.push(impact.impactId);
+   }
+  }
+ }
+ const reviewQueue:NarrativeProjectContinuitySynthesisReport["reviewQueue"][number][]=[];
  if(referenceCoherence){
   const signalIds=new Set<string>();
   for(const signal of referenceCoherence.referenceSignals){
@@ -118,7 +134,10 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   causalTemporalConflicts:causalChronology?.counts.temporalConflicts??0,
   causalTemporalOrdersUnresolved:causalChronology?.counts.unresolvedTemporalOrder??0,
   globalReferenceSignals:referenceCoherence?.referenceSignals.length??0,
-  globalReferenceClaims:referenceCoherence?.counts.uniqueClaims??0,\n  eventsWithConsequenceContext:eventConsequences?.events.filter(x=>x.characterImpacts.length>0).length??0,\n  characterImpacts:consequenceImpactIds.size,\n  ambiguousCharacterImpacts:eventConsequences?.events.reduce((n,x)=>n+x.characterImpacts.filter(i=>i.status==="ambiguous").length,0)??0
+  globalReferenceClaims:referenceCoherence?.counts.uniqueClaims??0,
+  eventsWithConsequenceContext:eventConsequences?.events.filter(x=>x.characterImpacts.length>0).length??0,
+  characterImpacts:consequenceImpactIds.size,
+  ambiguousCharacterImpacts:eventConsequences?.events.reduce((n,x)=>n+x.characterImpacts.filter(i=>i.status==="ambiguous").length,0)??0
  });
  return Object.freeze({version:NARRATIVE_PROJECT_CONTINUITY_SYNTHESIS_VERSION,projectId,chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,...(causalChronology?{causalChronology}:{}),...(referenceCoherence?{referenceCoherence}:{}),...(eventConsequences?{eventConsequences}:{}),counts,reviewQueue:Object.freeze(reviewQueue),
  limitations:Object.freeze(["Este informe reúne auditorías existentes; no ejecuta una nueva interpretación del manuscrito.","Las referencias entre dominios deben existir previamente y conservar sus IDs; el agregador no deduce vínculos por proximidad, nombres o cronología editorial.","Los ciclos, entradas sin evento y señales epistemológicas se presentan como cola de revisión, no como errores narrativos confirmados.","Una relación temporal no demuestra causalidad ni explica un cambio de personaje.","Las señales epistemológicas describen estados de anotación comparados, no comprensión semántica ni estados mentales demostrados.","La ausencia de una faceta o evento en un informe no prueba su ausencia en la historia.","Los impactos de personajes se conservan como anotaciones auditadas pendientes de revisión; su integración no demuestra por sí sola atribución semántica ni causalidad."])});

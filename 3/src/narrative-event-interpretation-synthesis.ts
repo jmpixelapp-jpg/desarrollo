@@ -267,7 +267,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
     const eventCharacterEntries=characterEntriesByEvent.get(event.eventId)??[];
     const characterArcEntries=eventCharacterEntries
       .filter(({entry})=>entry.eventId===event.eventId)
-      .filter(entry=>{
+      .filter(({entry})=>{
         const evidence=entry.evidence;
         const relativeStart=evidence.start-event.evidence.start;
         const relativeEnd=evidence.end-event.evidence.start;
@@ -285,7 +285,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
             match.utteranceEvidence.documentId===entry.evidence.documentId&&
             match.utteranceEvidence.revision===entry.evidence.revision&&
             match.utteranceEvidence.start<entry.evidence.start&&
-            (match.speakerId===character.characterId||match.recipientId===character.characterId))
+            (match.speakerId===characterId||match.recipientId===characterId))
           .sort((a,b)=>a.utteranceEvidence.start-b.utteranceEvidence.start||a.utteranceId.localeCompare(b.utteranceId))
           .map(match=>Object.freeze({
             utteranceId:match.utteranceId,speakerId:match.speakerId,recipientId:match.recipientId,

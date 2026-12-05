@@ -3850,3 +3850,10 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Tras abrir el descriptor, se compara `dev`/`ino` de `fstat` con el archivo resuelto previamente por `realpath`/`stat`. Esto aporta una segunda barrera cuando el sistema no ofrece `O_NOFOLLOW`: si la ruta final fue sustituida por un enlace hacia otro archivo entre resolución y apertura, se rechaza.
 - Se mantiene la verificación de estabilidad de tamaño, inode y marcas temporales durante la lectura. La protección de directorios padre sigue dependiendo de que el workspace no sea modificado concurrentemente.
 - Commit `303dd32`. Pruebas de symlink existentes; suite pendiente.
+
+
+### DATA-30 — comprobación de ruta canónica posterior a apertura
+
+- Después de abrir el descriptor, se vuelve a resolver la ruta y se verifica que permanezca dentro de la raíz permitida; la identidad `dev`/`ino` del descriptor se compara con el destino resuelto tras la apertura.
+- Esta comprobación adicional puede detectar sustituciones de directorios padre que hayan ocurrido antes de la segunda resolución, pero no elimina todas las carreras concurrentes entre operaciones del filesystem. Se mantiene expresamente esa limitación.
+- Commit `e35995d`; pruebas automatizadas y suite pendientes.

@@ -1,3 +1,10 @@
+## 2026-12-05 — DATA-189: propagar diagnósticos al informe operativo
+
+- Se detectó que DATA-188 generaba `diagnosticCode` y `recommendedAction` en la auditoría, pero DATA-51 los perdía al reconstruir la proyección de cada slot.
+- La proyección ahora conserva ambos campos; Markdown y TSV presentan columnas explícitas. `nextAction` indica preservar los archivos y no reintentar/truncar/sobrescribir ante revisión manual.
+- Nuevo test comprueba propagación JSON, render Markdown/TSV y ausencia de rutas privadas, hashes y paths internos.
+- CI del nuevo HEAD pendiente. Ficha: `docs/DATA_189_REPORT_RECOVERY_DIAGNOSTICS.md`.
+
 ## 2026-12-05 — DATA-188: validación CI de diagnósticos de recuperación
 
 - Workflow Área 2→3 [#47469256614](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47469256614), HEAD `23b5783f09e96f1cb4e52a9f07e1791915a0ff20`: **SUCCESS**.

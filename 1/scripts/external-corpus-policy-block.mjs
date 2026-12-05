@@ -1,15 +1,13 @@
 /**
- * Legacy generic corpus commands remain blocked because they do not validate
- * per-dataset licenses, source-work rights, allowed operations or provenance.
- * This is not a project-wide ban: use a license-aware importer/evaluator whose
- * manifest explicitly authorizes the intended operation.
+ * Generic third-party corpus entrypoints are blocked under the reference-only
+ * external-resource policy. Reference consultation does not authorize corpus
+ * acquisition, persistence, processing, evaluation or training.
  */
 const message = [
-  "LEGACY PIPELINE BLOCKED: no license-aware source manifest was supplied.",
-  "The owner authorizes lawful external datasets for training and evaluation when the source license/public-domain status permits the exact operation.",
-  "Do not bypass this guard. Use a dataset-specific importer with attribution, per-file provenance, hashes, language/task scope and separate training/evaluation permissions.",
-  "Current validated evaluation entry point: npm run eval:litbank (Area 3).",
-  "See PROJECT_PERMISSIONS.md (OWNER-LICENSED-EXTERNAL-DATA-2026-12-04)."
+  "EXTERNAL CORPUS OPERATION BLOCKED: the current policy permits lawful reference consultation only.",
+  "Do not download, import, copy, store or process external corpora; do not use external content in fixtures, datasets, evaluation, validation, training, adaptation or product integration.",
+  "Use project-authored original/synthetic test material and independently developed components.",
+  "See PROJECT_PERMISSIONS.md (OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03)."
 ].join("\n");
 process.stderr.write(message + "\n");
 process.exitCode = 9;

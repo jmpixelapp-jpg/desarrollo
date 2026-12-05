@@ -29,8 +29,8 @@ export function buildNarrativeCausalChronologyBridge(input:{
  const eventDocs=new Map(chronology.eventIndex.map(e=>[e.eventId,e.documentId]));
  if(eventDocs.size!==chronology.eventIndex.length)throw new RangeError("eventId duplicado en cronología.");
  const temporalIds=new Set<string>();
- const beforeCauseToEffect:string[]=[],beforeEffectToCause:string[]=[],statusesByPair=new Map<string,("candidate"|"ambiguous")[]>();
  const direct=new Map<string,string[]>();
+ const temporalById=new Map(chronology.edges.map(edge=>[edge.relationId,edge]));
  for(const edge of chronology.edges){
   if(temporalIds.has(edge.relationId))throw new RangeError("relationId temporal duplicado.");
   temporalIds.add(edge.relationId);
@@ -41,7 +41,6 @@ export function buildNarrativeCausalChronologyBridge(input:{
   const to=edge.relation==="before"?edge.toEventId:edge.fromEventId;
   const key=from+"\u0000"+to;
   direct.set(key,[...(direct.get(key)??[]),edge.relationId]);
-  statusesByPair.set(key,[...(statusesByPair.get(key)??[]),edge.status]);
  }
  const seen=new Set<string>();
  const links=NarrativeLinks();
@@ -55,9 +54,7 @@ export function buildNarrativeCausalChronologyBridge(input:{
    const forwardKey=link.causeEventId+"\u0000"+link.effectEventId,reverseKey=link.effectEventId+"\u0000"+link.causeEventId;
    const forward=direct.get(forwardKey)??[],reverse=direct.get(reverseKey)??[];
    const temporalRelationIds=[...new Set([...forward,...reverse])].sort();
-   const temporalStatuses=temporalRelationIds.flatMap(id=>{
-    const edge=chronology.edges.find(x=>x.relationId===id);return edge?[edge.status]:[];
-   });
+   const temporalStatuses=temporalRelationIds.map(id=>temporalById.get(id)!.status);
    const temporalDirection=forward.length&&reverse.length?"both-directions" as const:forward.length?"cause-before-effect" as const:reverse.length?"effect-before-cause" as const:"no-direct-order" as const;
    const assessment=link.relation==="correlates-with"?"correlation-not-causation" as const:
     temporalDirection==="effect-before-cause"||temporalDirection==="both-directions"?"temporal-conflict-review" as const:

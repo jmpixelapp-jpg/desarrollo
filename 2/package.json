@@ -61,7 +61,9 @@
     "acquire:human-test-github-sample": "npm run build && node scripts/acquire-human-pd-cc0-github-test-corpus.mjs",
     "sign:original-intake-author": "node scripts/sign-human-authorship-declaration.mjs",
     "audit:litbank-source": "node scripts/audit-litbank-source.mjs",
-    "verify:litbank-source": "node --test tests/litbank-source-audit.test.mjs"
+    "verify:litbank-source": "node --test tests/litbank-source-audit.test.mjs",
+    "audit:storysparkqa-sample": "node scripts/audit-storysparkqa-sample.mjs",
+    "verify:storysparkqa-sample": "node --test tests/storysparkqa-sample-audit.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -43,6 +43,19 @@ export interface LanguageMorphosyntaxTokenEvidence {
   readonly evidenceStatus: LanguageMorphosyntaxEvidenceStatus;
 }
 
+export interface LanguageMorphosyntaxPredicateFeatureEvidence {
+  readonly tokenId: number;
+  readonly surfaceForm: string;
+  readonly syntaxUpos: "VERB" | "AUX";
+  readonly status: "analyzed" | "ambiguous" | "conflict" | "unmatched" | "missing";
+  readonly morphologyCandidateUpos: readonly string[];
+  /** Exact FEATS readings, including Tense/Aspect/Mood/VerbForm/Voice when annotated. */
+  readonly analyses: readonly {
+    readonly upos: string;
+    readonly features: Readonly<Record<string, readonly string[]>>;
+  }[];
+}
+
 export interface LanguageMorphosyntaxDependencyRelation {
   /** The original reviewed dependency annotation is preserved verbatim. */
   readonly dependency: LanguageSyntaxDependency;
@@ -51,6 +64,8 @@ export interface LanguageMorphosyntaxDependencyRelation {
   readonly status: LanguageMorphosyntaxEvidenceStatus;
   /** Advisory comparison of explicit UD FEATS values for selected dependency types. */
   readonly featureCompatibilityChecks: readonly LanguageMorphosyntaxFeatureCompatibility[];
+  /** Verb/AUX head readings survive dependency reconciliation; absent features stay absent. */
+  readonly headPredicateFeatures: LanguageMorphosyntaxPredicateFeatureEvidence | null;
 }
 
 export interface LanguageMorphosyntaxClauseSpanEvidence {
@@ -333,6 +348,38 @@ function featureValuesForToken(
   return Object.freeze(morphology.analyses
     .filter(analysis => analysis.upos === token.upos)
     .map(analysis => analysis.features[featureName] ?? Object.freeze([])));
+}
+
+function predicateFeatureEvidenceForToken(
+  token: PreparedSyntaxToken,
+  morphologyBySpan: ReadonlyMap<string, PreparedMorphologyToken>
+): LanguageMorphosyntaxPredicateFeatureEvidence | null {
+  if (token.upos !== "VERB" && token.upos !== "AUX") return null;
+  const key = token.startUtf16 + ":" + token.endUtf16 + ":" + token.text;
+  const morphology = morphologyBySpan.get(key);
+  if (morphology === undefined) {
+    return Object.freeze({
+      tokenId: token.id, surfaceForm: token.text, syntaxUpos: token.upos,
+      status: "missing", morphologyCandidateUpos: Object.freeze([]), analyses: Object.freeze([])
+    });
+  }
+  const analyses = Object.freeze(morphology.analyses.map(analysis => {
+    const features: Record<string, readonly string[]> = {};
+    for (const [name, values] of Object.entries(analysis.features).sort(([a], [b]) => a.localeCompare(b))) {
+      features[name] = Object.freeze([...values]);
+    }
+    return Object.freeze({ upos: analysis.upos, features: Object.freeze(features) });
+  }));
+  const compatible = morphology.analyses.filter(analysis => analysis.upos === token.upos);
+  const status: LanguageMorphosyntaxPredicateFeatureEvidence["status"] =
+    morphology.status === "unmatched" ? "unmatched" :
+    compatible.length === 0 ? "conflict" :
+    morphology.status === "ambiguous" || compatible.length !== morphology.analyses.length ? "ambiguous" :
+    "analyzed";
+  return Object.freeze({
+    tokenId: token.id, surfaceForm: token.text, syntaxUpos: token.upos, status,
+    morphologyCandidateUpos: Object.freeze([...morphology.candidateUpos]), analyses
+  });
 }
 
 function aggregateFeatureStatus(statuses: readonly LanguageMorphosyntaxFeatureStatus[]): LanguageMorphosyntaxFeatureStatus {
@@ -887,13 +934,16 @@ export function reconcileLanguageMorphosyntax(input: unknown): LanguageMorphosyn
           headSyntax,
           morphologyBySpan
         );
+        const headPredicateFeatures = headSyntax === null
+          ? null
+          : predicateFeatureEvidenceForToken(headSyntax, morphologyBySpan);
         const dependency = Object.freeze({
           dependentId: rawDependency.dependentId,
           headId: rawDependency.headId,
           relation: rawDependency.relation
         });
         relations.push(Object.freeze({
-          dependency, dependent, head, status, featureCompatibilityChecks
+          dependency, dependent, head, status, featureCompatibilityChecks, headPredicateFeatures
         }));
         dependencyCount++;
         if (status === "consistent") consistentCount++;

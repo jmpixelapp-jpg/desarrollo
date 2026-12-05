@@ -667,3 +667,23 @@ test("connector that partially overlaps a clause is reported and forces partial 
   assert.ok(result.warnings.includes("some-clause-connectors-partially-overlap-clause-boundaries"));
 });
 
+
+
+test("dependency edges preserve the explicit tense/aspect/mood features of a verb head", () => {
+  const morphology = morphologyResult({
+    tokens: [
+      { startUtf16: 0, endUtf16: 4, surfaceForm: "Mara", upos: ["PROPN"] },
+      { startUtf16: 5, endUtf16: 9, surfaceForm: "sees", upos: ["VERB"],
+        features: { Tense: ["Pres"], Aspect: ["Prog"], Mood: ["Ind"], VerbForm: ["Fin"], Voice: ["Act"] } },
+      { startUtf16: 10, endUtf16: 14, surfaceForm: "moon", upos: ["NOUN"] }
+    ]
+  });
+  const result = reconcileLanguageMorphosyntax({ languageTag: "en", sentence: syntaxSentence(), morphology });
+  assert.equal(result.status, "complete");
+  const subject = result.candidates[0].relations.find(item => item.dependency.relation === "nsubj");
+  assert.ok(subject?.headPredicateFeatures);
+  assert.equal(subject.headPredicateFeatures.status, "analyzed");
+  assert.deepEqual(subject.headPredicateFeatures.analyses[0].features, {
+    Aspect: ["Prog"], Mood: ["Ind"], Tense: ["Pres"], VerbForm: ["Fin"], Voice: ["Act"]
+  });
+});

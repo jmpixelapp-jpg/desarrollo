@@ -100,6 +100,7 @@ export interface NarrativeEventInterpretationDossier {
       contextStatus: "earlier-ordered-observation" | "review-required";
       declaredContradictionStatus: "declared-against-prior-observation" | "no-declared-contradiction" | "review-required";
       itemStateAtDecision: "observed-before-decision" | "forgotten-before-decision" | "rejected-before-decision" | "corrected-before-decision" | "review-required";
+      itemEpistemicStateAtDecision: "fact" | "rumor" | "suspicion" | "deception" | "unknown" | "review-required";
       itemStateEvidenceEntryId?: string;
       relatedPriorEntryIds: readonly string[];
       evidence: NarrativeProjectCharacterKnowledgeContextReport["evolution"]["tracks"][number]["entries"][number]["evidence"];
@@ -464,10 +465,15 @@ export function synthesizeNarrativeEventInterpretation(input: {
                 candidate.chronologyOrder===latestItemObservation.chronologyOrder).length>1);
             const itemStateAtDecision: "observed-before-decision" | "forgotten-before-decision" | "rejected-before-decision" | "corrected-before-decision" | "review-required" =
               !latestItemObservation||latestOrderTied||latestItemObservation.sourceStatus!=="supported"||
-              latestItemObservation.eventKind==="unknown" ? "review-required" :
+              !["acquired","used","forgotten","rejected","corrected"].includes(latestItemObservation.eventKind) ? "review-required" :
               latestItemObservation.eventKind==="forgotten" ? "forgotten-before-decision" :
               latestItemObservation.eventKind==="rejected" ? "rejected-before-decision" :
               latestItemObservation.eventKind==="corrected" ? "corrected-before-decision" : "observed-before-decision";
+            const epistemicKinds=["fact","rumor","suspicion","deception","unknown"];
+            const itemEpistemicStateAtDecision: "fact" | "rumor" | "suspicion" | "deception" | "unknown" | "review-required" =
+              !latestItemObservation||latestOrderTied||latestItemObservation.sourceStatus!=="supported"||
+              !epistemicKinds.includes(latestItemObservation.epistemicOrOriginKind) ? "review-required" :
+              latestItemObservation.epistemicOrOriginKind as "fact" | "rumor" | "suspicion" | "deception" | "unknown";
             const priorSameItem=observation.sourceRelation==="contradicted"?
               (knowledgeByContinuityTimeline.get(observation.continuityGroupId+"\u0000"+entry.timelineId)??[])
                 .filter(prior=>prior.entryId!==observation.entryId&&prior.sourceCharacterId===observation.sourceCharacterId&&
@@ -495,7 +501,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
             sourceStatus:observation.sourceStatus,sequenceStatus:observation.sequenceStatus,
             contextStatus:observation.sourceStatus==="supported"&&observation.sequenceStatus==="ordered"?
               "earlier-ordered-observation" as const:"review-required" as const,
-            declaredContradictionStatus,itemStateAtDecision,
+            declaredContradictionStatus,itemStateAtDecision,itemEpistemicStateAtDecision,
             ...(latestItemObservation?{itemStateEvidenceEntryId:latestItemObservation.entryId}:{}),
             relatedPriorEntryIds,evidence:observation.evidence
           });})():[])

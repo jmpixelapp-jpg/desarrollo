@@ -3770,3 +3770,5 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Estado: implementación en rama `data30/area2-multiscript-source-script-guard`; CI pendiente. Próximo paso: validar CI, ejecutar únicamente registros ya revisados y ampliar fuentes solo tras verificación individual de derechos y tag.
 
 2026-12-05 — Se amplió reference-only-package-entrypoints.test.mjs para ejecutar localmente el hard-stop de las 13 operaciones bloqueadas y verificar exit 9/diagnóstico sin red. Commit: 2e581a8; índice actualizado en 837e9a6. CI pendiente.
+
+2026-12-05 — Hallazgo adicional de política: `audit:human-test-corpus` leía textos desde `.private-human-test-corpus` y `prepare:human-test-workspace` instruía incorporar escritos PD/CC0, incompatibles con OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03. Ambos comandos npm quedaron bloqueados; la prueba de entrypoints ahora cubre 15 operaciones y ejecuta el hard-stop localmente. Commits: 352ab04, 178fe78; CI pendiente.

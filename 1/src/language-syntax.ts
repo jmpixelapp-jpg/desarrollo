@@ -148,7 +148,7 @@ export interface LanguageSyntaxEntry {
 export interface LanguageSyntaxCandidateToken extends LanguageSyntaxToken {
   readonly startUtf16: number;
   readonly endUtf16: number;
-  /** Present only when an explicitly approved morphology-anchored pattern was used. */
+  /** Single compatible analysis; omitted when several morphology readings fit the syntax pattern. */
   readonly morphologyEvidence?: {
     readonly entryIds: readonly string[];
     readonly resourceIds: readonly string[];
@@ -156,6 +156,17 @@ export interface LanguageSyntaxCandidateToken extends LanguageSyntaxToken {
     readonly featureBundle: string;
     readonly features: Readonly<Record<string, readonly string[]>>;
   };
+  /** All morphology readings remain visible, including those incompatible with this syntax pattern. */
+  readonly morphologyAlternatives?: readonly {
+    readonly lemma: string;
+    readonly upos: string;
+    readonly featureBundle: string;
+    readonly features: Readonly<Record<string, readonly string[]>>;
+    readonly syntaxCompatibility: "compatible" | "incompatible";
+    readonly entryIds: readonly string[];
+    readonly resourceIds: readonly string[];
+    readonly resourceSha256: readonly string[];
+  }[];
 }
 
 export interface LanguageSyntaxCandidate {
@@ -744,13 +755,17 @@ export async function loadApprovedLanguageSyntaxFromPackage(
 }
 
 
+interface MorphologyAnchoredSyntaxAnalysis {
+  readonly lemma: string;
+  readonly upos: string;
+  readonly morphologyEvidence: NonNullable<LanguageSyntaxCandidateToken["morphologyEvidence"]>;
+}
+
 interface MorphologyAnchoredSyntaxToken {
   readonly startUtf16: number;
   readonly endUtf16: number;
   readonly text: string;
-  readonly lemma: string;
-  readonly upos: string;
-  readonly morphologyEvidence: LanguageSyntaxCandidateToken["morphologyEvidence"];
+  readonly analyses: readonly MorphologyAnchoredSyntaxAnalysis[];
 }
 
 function hasLexicalCharacters(value: string): boolean {
@@ -819,21 +834,27 @@ function getMorphologyAnchoredTokens(
       sourceTokens.push({ startLocal, endLocal });
       continue;
     }
-    if (token.status !== "analyzed" || token.candidates.length !== 1) return null;
-    const analysis = token.candidates[0]!;
-    if (!UPOS.has(analysis.upos) || analysis.upos === "PUNCT" || analysis.upos === "SYM" ||
-        typeof analysis.lemma !== "string" || analysis.lemma.length === 0 ||
-        !Array.isArray(analysis.entryIds) || !Array.isArray(analysis.resourceIds) ||
-        !Array.isArray(analysis.provenance) || typeof analysis.featureBundle !== "string" ||
-        !isRecord(analysis.features)) return null;
-
-    const morphologyEvidence = Object.freeze({
-      entryIds: Object.freeze([...analysis.entryIds]),
-      resourceIds: Object.freeze([...analysis.resourceIds]),
-      resourceSha256: Object.freeze([...new Set(analysis.provenance.map(item => item.resourceSha256))]),
-      featureBundle: analysis.featureBundle,
-      features: analysis.features
-    });
+    if ((token.status !== "analyzed" && token.status !== "ambiguous") ||
+        token.candidates.length === 0) return null;
+    const analyses: MorphologyAnchoredSyntaxAnalysis[] = [];
+    for (const analysis of token.candidates) {
+      if (!UPOS.has(analysis.upos) || analysis.upos === "PUNCT" || analysis.upos === "SYM" ||
+          typeof analysis.lemma !== "string" || analysis.lemma.length === 0 ||
+          !Array.isArray(analysis.entryIds) || !Array.isArray(analysis.resourceIds) ||
+          !Array.isArray(analysis.provenance) || typeof analysis.featureBundle !== "string" ||
+          !isRecord(analysis.features)) return null;
+      analyses.push(Object.freeze({
+        lemma: analysis.lemma,
+        upos: analysis.upos,
+        morphologyEvidence: Object.freeze({
+          entryIds: Object.freeze([...analysis.entryIds]),
+          resourceIds: Object.freeze([...analysis.resourceIds]),
+          resourceSha256: Object.freeze([...new Set(analysis.provenance.map(item => item.resourceSha256))]),
+          featureBundle: analysis.featureBundle,
+          features: analysis.features
+        })
+      }));
+    }
     sourceTokens.push({
       startLocal,
       endLocal,
@@ -841,9 +862,7 @@ function getMorphologyAnchoredTokens(
         startUtf16: token.startUtf16,
         endUtf16: token.endUtf16,
         text: token.surfaceForm,
-        lemma: analysis.lemma,
-        upos: analysis.upos,
-        morphologyEvidence
+        analyses: Object.freeze(analyses)
       })
     });
   }
@@ -905,14 +924,14 @@ function morphologyAnchoredCandidate(
   if (templateTokens.length < 3 || templateTokens.length !== sourceTokens.length) return null;
 
   const caseFoldMode: UnicodeCaseFoldMode = entry.languageTag === "tr" ? "turkic" : "default";
-  for (let index = 0; index < templateTokens.length; index++) {
-    const template = templateTokens[index]!;
+  const compatibleAnalyses: readonly MorphologyAnchoredSyntaxAnalysis[][] = templateTokens.map((template, index) => {
     const source = sourceTokens[index]!;
-    if (template.upos !== source.upos ||
-        foldUnicodeCase(template.lemma, caseFoldMode) !== foldUnicodeCase(source.lemma, caseFoldMode)) {
-      return null;
-    }
-  }
+    return source.analyses.filter(analysis =>
+      template.upos === analysis.upos &&
+      foldUnicodeCase(template.lemma, caseFoldMode) === foldUnicodeCase(analysis.lemma, caseFoldMode)
+    );
+  });
+  if (compatibleAnalyses.some(analyses => analyses.length === 0)) return null;
 
   // The punctuation sequence must remain attached to the same lexical boundaries.
   const templatePunctuation = punctuationSignatureForTokens(entry.sentence, templateTokens);
@@ -922,19 +941,30 @@ function morphologyAnchoredCandidate(
   })));
   if (templatePunctuation !== sourcePunctuation) return null;
 
-  const candidateTokens: LanguageSyntaxCandidateToken[] = sourceTokens.map((token, index) =>
-    Object.freeze({
+  const candidateTokens: LanguageSyntaxCandidateToken[] = sourceTokens.map((token, index) => {
+    const template = templateTokens[index]!;
+    const compatible = compatibleAnalyses[index]!;
+    const evidenceAlternatives = token.analyses.map(analysis => Object.freeze({
+      lemma: analysis.lemma,
+      upos: analysis.upos,
+      ...analysis.morphologyEvidence,
+      syntaxCompatibility: compatible.includes(analysis) ? "compatible" as const : "incompatible" as const
+    }));
+    return Object.freeze({
       id: index + 1,
       startUtf16: token.startUtf16,
       endUtf16: token.endUtf16,
       text: token.text,
-      lemma: token.lemma,
-      upos: token.upos,
-      ...(token.morphologyEvidence === undefined ? {} : {
-        morphologyEvidence: token.morphologyEvidence
-      })
-    })
-  );
+      lemma: template.lemma,
+      upos: template.upos,
+      ...(compatible.length === 1 ? {
+        morphologyEvidence: compatible[0]!.morphologyEvidence
+      } : {}),
+      ...(evidenceAlternatives.length > 1 ? {
+        morphologyAlternatives: Object.freeze(evidenceAlternatives)
+      } : {})
+    });
+  });
 
   const lexicalTokenIds = new Map<number, number>(
     templateTokens.map((token, index) => [token.id, index + 1])
@@ -1130,7 +1160,11 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
     }
   }
 
-  const status = candidates.length === 0 ? "unmatched" : candidates.length === 1 ? "analyzed" : "ambiguous";
+  const morphologyAmbiguous = candidates.some(candidate =>
+    candidate.tokens.some(token => (token.morphologyAlternatives?.length ?? 0) > 1)
+  );
+  const status = candidates.length === 0 ? "unmatched" :
+    candidates.length === 1 && !morphologyAmbiguous ? "analyzed" : "ambiguous";
   const sentence = Object.freeze({
     index: 0,
     startUtf16,
@@ -1163,7 +1197,8 @@ export function analyzeLanguageSyntax(input: unknown): LanguageSyntaxResult {
     }),
     sentences: Object.freeze([sentence]),
     warnings: Object.freeze([
-      ...(status === "ambiguous" ? ["multiple-reviewed-syntax-annotations-match-the-same-sentence"] : []),
+      ...(candidates.length > 1 ? ["multiple-reviewed-syntax-annotations-match-the-same-sentence"] : []),
+      ...(morphologyAmbiguous ? ["syntax-preserves-multiple-morphology-readings"] : []),
       ...(status === "unmatched" ? ["sentence-not-covered-by-approved-syntax-template"] : []),
       ...(status === "unmatched" && input.morphology !== undefined &&
         localeEntries.some(entry => entry.generalizationMode === "same-lemma-upos-sequence")

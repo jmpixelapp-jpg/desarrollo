@@ -43,8 +43,8 @@ export function assertExternalTrainingDisabled(operation = "external text model 
 /** Block broad adapters; they are not covered by the narrow testing grant. */
 export function assertExternalCorpusOperationDisabled(operation = "legacy external corpus operation") {
   const error = new Error(
-    "BLOCKED: " + operation + " is outside the narrow RUNTIME-30 test/validation grant " +
-    EXTERNAL_CORPUS_POLICY_ID + ". No external model/profile training is allowed; generic Tatoeba/Common Voice/UD and historical adapters remain disabled."
+    "BLOCKED: " + operation + " is outside the reference-only external-resource policy for non-allowlisted sources and outside the narrow RUNTIME-30 test/validation grant " +
+    EXTERNAL_CORPUS_POLICY_ID + ". Only the exact 30-source CC0/public-domain allowlist may be used temporarily for RUNTIME-30 functional tests/runtime validation. No external model/profile training is allowed; generic Tatoeba/Common Voice/UD and historical adapters remain disabled."
   );
   error.code = "EXTERNAL_CORPUS_OPERATION_DISABLED";
   throw error;

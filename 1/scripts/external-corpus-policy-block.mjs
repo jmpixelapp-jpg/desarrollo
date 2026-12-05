@@ -7,6 +7,7 @@
  */
 const message = [
   "EXTERNAL CORPUS OPERATION BLOCKED: generic and legacy corpus operations are not authorized.",
+  "Reference consultation only applies to all non-allowlisted external resources.",
   "Only the exact 30-source CC0/public-domain allowlist may be acquired temporarily for RUNTIME-30 functional tests and runtime validation.",
   "Do not train models/profiles, create derived datasets, store source text, or incorporate external content into the product/library.",
   "Tatoeba, Common Voice, Universal Dependencies, LitBank and StorySparkQA adapters remain disabled.",

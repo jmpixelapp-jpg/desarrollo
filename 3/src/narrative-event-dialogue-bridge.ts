@@ -71,12 +71,15 @@ export function bridgeNarrativeEventsToDialogue(input: {
       let high = bucket.entries.length;
       while (low < high) {
         const middle = low + Math.floor((high - low) / 2);
-        if (bucket.entries[middle].start <= turn.evidence.start) low = middle + 1;
+        const entry = bucket.entries[middle];
+        if (entry && entry.start <= turn.evidence.start) low = middle + 1;
         else high = middle;
       }
-      for (let candidateIndex = low - 1; candidateIndex >= 0 && bucket.prefixMaxEnd[candidateIndex] >= turn.evidence.end; candidateIndex--) {
+      for (let candidateIndex = low - 1; candidateIndex >= 0; candidateIndex--) {
+        const prefixMaximum = bucket.prefixMaxEnd[candidateIndex];
+        if (prefixMaximum === undefined || prefixMaximum < turn.evidence.end) break;
         const candidate = bucket.entries[candidateIndex];
-        if (candidate.end >= turn.evidence.end) candidates.push(candidate.eventId);
+        if (candidate && candidate.end >= turn.evidence.end) candidates.push(candidate.eventId);
       }
       candidates.sort();
     }

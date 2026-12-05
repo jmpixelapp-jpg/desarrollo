@@ -47,7 +47,9 @@ export interface NarrativeEventInterpretationDossier {
     consequenceEventId: string;
     causalStatus: "annotated-supported" | "annotated-ambiguous" | "annotated-candidate" | "no-explicit-causal-edge";
     causalLinkId?: string;
+    causalLinkIds?: readonly string[];
     causalRelation?: string;
+    causalEvidences?: readonly NarrativeWorkContextReport["causalEdges"][number]["evidence"][];
     decisionEvidence: NarrativeCharacterArcSynthesisReport["dossiers"][number]["entries"][number]["evidence"];
     consequenceEvidence: NarrativeCharacterArcSynthesisReport["dossiers"][number]["entries"][number]["evidence"];
     causalEvidence?: NarrativeWorkContextReport["causalEdges"][number]["evidence"];
@@ -295,8 +297,12 @@ export function synthesizeNarrativeEventInterpretation(input: {
     characterEntriesById.set(character.characterId,byId);
   }
   const eventsById=new Map(work.events.map(event=>[event.eventId,event]));
-  const causalByEventPair=new Map<string,typeof work.causalEdges[number]>();
-  for(const edge of work.causalEdges)causalByEventPair.set(edge.causeEventId+"\u0000"+edge.effectEventId,edge);
+  const causalByEventPair=new Map<string,typeof work.causalEdges[number][]>();
+  for(const edge of work.causalEdges){
+    const key=edge.causeEventId+"\\u0000"+edge.effectEventId;
+    const bucket=causalByEventPair.get(key);
+    if(bucket)bucket.push(edge);else causalByEventPair.set(key,[edge]);
+  }
   const exchangesByDocumentRevision=new Map<string,Array<NonNullable<typeof input.dialogueExchanges>["findings"][number]>>();
   for(const finding of input.dialogueExchanges?.findings??[]){
     const keys=new Set([finding.answerEvidence.documentId+"\u0000"+finding.answerEvidence.revision,...(finding.questionEvidence?[finding.questionEvidence.documentId+"\u0000"+finding.questionEvidence.revision]:[])]);
@@ -453,16 +459,23 @@ export function synthesizeNarrativeEventInterpretation(input: {
           consequenceEvidence.revision!==consequenceEvent.evidence.revision||relativeStart<0||
           relativeEnd>consequenceEvent.evidence.excerpt.length||
           consequenceEvent.evidence.excerpt.slice(relativeStart,relativeEnd)!==consequenceEvidence.excerpt) return [];
-        const causalEdge=causalByEventPair.get(decision.eventId+"\u0000"+consequence.eventId);
-        const causalStatus=causalEdge?.status==="supported"?"annotated-supported" as const:
-          causalEdge?.status==="ambiguous"?"annotated-ambiguous" as const:
-          causalEdge?"annotated-candidate" as const:"no-explicit-causal-edge" as const;
+        const causalEdges=causalByEventPair.get(decision.eventId+"\\u0000"+consequence.eventId)??[];
+        const causalStatus=causalEdges.length===0?"no-explicit-causal-edge" as const:
+          causalEdges.every(edge=>edge.status==="supported")?"annotated-supported" as const:
+          causalEdges.some(edge=>edge.status==="ambiguous")?"annotated-ambiguous" as const:
+          "annotated-candidate" as const;
         return [Object.freeze({
           decisionAnnotationId:decision.annotationId,consequenceAnnotationId:consequence.annotationId,
           characterId:decision.characterId,timelineId:decision.timelineId,
           decisionEventId:decision.eventId,consequenceEventId:consequence.eventId,causalStatus,
-          ...(causalEdge?{causalLinkId:causalEdge.linkId,causalRelation:causalEdge.relation,causalEvidence:causalEdge.evidence}:{}),
-          decisionEvidence:decision.evidence,consequenceEvidence:consequence.evidence
+          ...(causalEdges.length?{
+            causalLinkId:causalEdges[0].linkId,
+            causalLinkIds:Object.freeze(causalEdges.map(edge=>edge.linkId)),
+            causalRelation:causalEdges[0].relation,
+            causalEvidence:causalEdges[0].evidence,
+            causalEvidences:Object.freeze(causalEdges.map(edge=>edge.evidence))
+          }:{}),
+          decisionEvidence:decision.evidence,consequenceEvidence:consequenceEvidence
         })];
       }))
       .sort((a,b)=>a.decisionAnnotationId.localeCompare(b.decisionAnnotationId)||a.consequenceAnnotationId.localeCompare(b.consequenceAnnotationId));

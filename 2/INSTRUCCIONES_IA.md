@@ -1,3 +1,12 @@
+## DATA-189 — procedimiento de cotejo de líneas con facsímiles
+
+- Las coordenadas actuales de la cola están verificadas contra los archivos Markdown exactos fijados en el commit upstream `9b46e42725b2a7409d057eed93498682a3801099`; cada archivo queda vinculado por Git blob SHA-1.
+- Tomóchic: árabe 763, 957, 1251, 1777, 2605; hebreo 695, 2071; tailandés 3081.
+- I Canti: griego 3022, 3853; cirílico 4568, 4576.
+- Estas posiciones son líneas de archivo, no páginas de libro. No inferir página/folio mediante estimación: buscar el pasaje en el facsímil, documentar evidencia y revisar cada glifo de forma individual.
+- Mantener el Markdown original inalterado hasta aprobar una decisión editorial; cualquier corrección debe ser una transformación trazable con before/after y hash nuevo.
+- No publicar ni conservar fragmentos de texto en la cola. Solo líneas, recuentos, script y hash de blob.
+
 ## DATA-189 — requisito de revisión por línea de escritura inesperada (5 de diciembre de 2026)
 
 - Para fuentes nuevas, calcular candidatos de línea desde el Markdown bruto fijado antes de la preparación/limpieza. Las líneas son base 1 e incluyen frontmatter.

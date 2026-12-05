@@ -146,9 +146,9 @@ function countRepeatedParagraphs(paragraphs) {
  */
 function normalizedTextFingerprint(text) {
   const comparisonText = text.normalize("NFKC")
-    .replace(/\\r\\n?/gu, "\\n")
+    .replace(/\r\n?/gu, "\n")
     .toLowerCase()
-    .replace(/\\s+/gu, " ")
+    .replace(/\s+/gu, " ")
     .trim();
   return createHash("sha256").update(comparisonText, "utf8").digest("hex");
 }

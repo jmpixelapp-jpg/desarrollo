@@ -25,7 +25,10 @@ export interface NarrativeDialogueKnowledgeAlignmentReport {
   readonly version: typeof NARRATIVE_DIALOGUE_KNOWLEDGE_ALIGNMENT_VERSION;
   readonly projectId: string;
   readonly findings: readonly DialogueKnowledgeAlignmentFinding[];
+  readonly unlinkedUtteranceIds: readonly string[];
   readonly counts: Readonly<{
+    eligibleUtterances: number;
+    unlinkedUtterances: number;
     candidateUtterances: number;
     compatibleTemporalAlignments: number;
     priorAcquisitions: number;
@@ -96,6 +99,8 @@ export function alignNarrativeDialogueWithKnowledge(input: {
     if (!snapshot || !validEvidence(event.evidence, snapshot)) throw new RangeError("Evidencia de conocimiento no coincidente con snapshot exacto.");
   }
   const findings: DialogueKnowledgeAlignmentFinding[] = [];
+  const eligibleTurns = input.dialogueEvents.filter(turn => ["answer", "disclosure"].includes(turn.eventKind));
+  const unlinkedUtteranceIds = eligibleTurns.filter(turn => !turn.informationId).map(turn => turn.utteranceId).sort();
   for (const turn of input.dialogueEvents) {
     if (!turn.informationId || !["answer", "disclosure"].includes(turn.eventKind)) continue;
     const candidates = input.knowledgeEvents.filter(event =>
@@ -149,7 +154,10 @@ export function alignNarrativeDialogueWithKnowledge(input: {
   return Object.freeze({
     version:NARRATIVE_DIALOGUE_KNOWLEDGE_ALIGNMENT_VERSION,projectId:input.projectId,
     findings:Object.freeze(findings),
+    unlinkedUtteranceIds:Object.freeze(unlinkedUtteranceIds),
     counts:Object.freeze({
+      eligibleUtterances:eligibleTurns.length,
+      unlinkedUtterances:unlinkedUtteranceIds.length,
       candidateUtterances:findings.length,
       compatibleTemporalAlignments:findings.filter(x=>x.status==="compatible-acquisition-after-utterance").length,
       priorAcquisitions:findings.filter(x=>x.status==="acquisition-before-utterance").length,

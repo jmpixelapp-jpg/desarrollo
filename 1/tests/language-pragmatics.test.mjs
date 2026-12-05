@@ -139,6 +139,59 @@ test("expression without supporting context remains a candidate", async () => {
   assert.equal(result.occurrences[0].interpretationStatus, "undetermined");
 });
 
+test("case folding cannot match only part of an expanded source grapheme", async () => {
+  const partialExpressionResource = makePackage("de", [{
+    schemaVersion: "1.0.0",
+    entryId: "de:s:idiom",
+    variantTag: "de",
+    expression: "s",
+    patternType: "idiom",
+    interpretation: "synthetic meaning",
+    literalInterpretation: "letter s",
+    register: "unknown",
+    contextCues: ["geld"],
+    counterCues: [],
+    minimumEvidenceHits: 1
+  }]);
+  const partialExpression = await loadApprovedLanguagePragmaticsFromPackage({
+    languageTag: "de",
+    manifest: partialExpressionResource.manifest,
+    assets: [{ resourceId: partialExpressionResource.resourceId, bytes: partialExpressionResource.bytes }]
+  });
+  assert.equal(partialExpression.status, "loaded", partialExpression.error?.message);
+  const expressionResult = analyzeLanguagePragmatics({
+    languageTag: "de", startUtf16: 0, text: "ß und geld.", entries: partialExpression.entries
+  });
+  assert.equal(expressionResult.status, "complete");
+  assert.equal(expressionResult.coverage.occurrenceCount, 0);
+
+  const partialCueResource = makePackage("de", [{
+    schemaVersion: "1.0.0",
+    entryId: "de:bank:idiom",
+    variantTag: "de",
+    expression: "Bank",
+    patternType: "idiom",
+    interpretation: "synthetic meaning",
+    literalInterpretation: "financial institution",
+    register: "unknown",
+    contextCues: ["s"],
+    counterCues: [],
+    minimumEvidenceHits: 1
+  }]);
+  const partialCue = await loadApprovedLanguagePragmaticsFromPackage({
+    languageTag: "de",
+    manifest: partialCueResource.manifest,
+    assets: [{ resourceId: partialCueResource.resourceId, bytes: partialCueResource.bytes }]
+  });
+  assert.equal(partialCue.status, "loaded", partialCue.error?.message);
+  const cueResult = analyzeLanguagePragmatics({
+    languageTag: "de", startUtf16: 0, text: "Die Bank liegt bei ß.", entries: partialCue.entries
+  });
+  assert.equal(cueResult.status, "partial");
+  assert.equal(cueResult.occurrences[0].decision, "candidate");
+  assert.equal(cueResult.occurrences[0].candidates[0].positiveCueHits, 0);
+});
+
 test("same expression with equal evidence remains ambiguous", async () => {
   const rows = [
     {

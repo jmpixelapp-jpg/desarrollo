@@ -2390,3 +2390,7 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Corrección del test: ahora verifica el identificador vigente, el desarrollo simultáneo y la prohibición de reutilizar material externo en fixtures, evaluación, validación y entrenamiento. No se debilitó ni amplió la política del propietario.
 - Commit de la corrección del test: `b93cede038581b587ea576bce07ecfa1e4390b05`.
 - Próximo paso: CI completa sobre el nuevo HEAD; confirmar type-check, build y 2719+ pruebas, y comprobar por separado que los workflows de integración de áreas 1/2/3 corran cuando correspondan. No se declara aprobada la tanda todavía.
+
+- Segunda ejecución tras actualizar la regresión de política: CI Área 3 #47462480847 volvió a aprobar type-check y build, pero el test de política falló por una aserción demasiado literal (`desarrollo simultáneo`) frente al texto válido `se desarrollan simultáneamente`. La política no estaba mal; el test debía aceptar la formulación real.
+- Ajuste de la aserción sin cambiar la política: commit `b42fb860d9ab2d4f12cfcb208b42ac25c9493f4b`. Nueva CI pendiente.
+- Integración transversal #47462480863: builds de áreas 1 y 2, auditoría de los 30 paquetes de idioma, muestras originales base y build de Área 3 aprobados; interpretación de borradores sintéticos en 30 idiomas aprobada. Suites de áreas 1, 2 y 3 e integración real todavía en ejecución/pendientes al registrar.

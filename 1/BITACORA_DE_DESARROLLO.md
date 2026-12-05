@@ -2749,3 +2749,10 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Además de validar IDs únicos y spans UTF-16 contra el texto fuente, el candidato ahora se descarta si una dependencia apunta a un token inexistente o se conecta consigo misma.
 - Esto evita convertir una estructura sintáctica rota en una interpretación parcial que omite silenciosamente aristas inválidas.
 - Regresión sintética con endpoint inexistente; commits `a518f01` y `dcceefc`. Suite/build pendientes.
+
+
+### RUNTIME-30 — rechazo de registros sintácticos malformados
+
+- La validación de candidatos ahora comprueba que cada token sea un registro con ID entero seguro, texto/lemma/UPOS textuales y span UTF-16 válido; también comprueba que cada dependencia sea un registro con extremos enteros y relación textual.
+- Tokens nulos, dependencias nulas, extremos inexistentes o auto-dependencias invalidan el candidato completo sin lanzar excepciones por acceso a propiedades.
+- Regresión sintética cubre token y dependencia nulos. Commits `a7c7bd3` y `71d53c3`; build/suite pendientes.

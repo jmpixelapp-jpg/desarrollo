@@ -363,6 +363,23 @@ test("does not flag transfer when the source's acquisition is earlier or tied", 
     entry.reason === "acquired-before-source-knew"));
 });
 
+test("flags a recipient who acquires before a source with tied later acquisitions", () => {
+  const result = audit([
+    event("recipient-before", "Mara oye un rumor.", {
+      eventKind: "acquired", sourceId: "luis", chronologyOrder: 2
+    }),
+    event("source-later-a", "Luis descubre el secreto.", {
+      characterId: "luis", eventKind: "acquired", chronologyOrder: 5
+    }, 19),
+    event("source-later-b", "Luis recuerda el secreto.", {
+      characterId: "luis", eventKind: "acquired", chronologyOrder: 5
+    }, 40)
+  ]);
+  assert.ok(result.reviewItems.some(entry =>
+    entry.reason === "acquired-before-source-knew" &&
+    entry.eventId === "recipient-before"));
+});
+
 test("does not cross knowledge identities or timelines when checking a source", () => {
   const result = audit([
     event("recipient", "Mara oye un rumor.", {

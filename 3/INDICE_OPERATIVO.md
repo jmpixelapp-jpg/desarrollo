@@ -366,3 +366,8 @@ La prueba del contexto previo cubre ahora tanto una contradicción declarada con
 ### COMPRENSIÓN-30 — índice de contradicciones por dominio e item
 
 Los antecedentes de una contradicción declarada se recuperan mediante índice compuesto por documento/revisión, identidad acotada, timeline, dominio e `itemId`. Esto evita recorrer todas las observaciones previas para cada entrada contradictoria y evita mezclar memoria con conocimiento solo porque comparten `itemId`. La regresión verifica el aislamiento entre dominios y el caso ambiguo sin antecedente fiable. Commits `ae034f0` y `25d13a2`; CI pendiente.
+
+
+### COMPRENSIÓN-30 — múltiples antecedentes y empates
+
+La regresión de contradicciones cubre varios antecedentes fiables del mismo `itemId` y excluye una observación con el mismo `chronologyOrder` que la contradicción. Así se preserva la precedencia estricta y se evita interpretar un empate como antecedente. Commit `78cbdb2`; validación automatizada pendiente.

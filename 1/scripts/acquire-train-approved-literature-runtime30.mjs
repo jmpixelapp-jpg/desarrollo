@@ -153,7 +153,6 @@ async function loadRegistry(deps){
  return registry;
 }
 export async function validateApprovedLiteratureRuntime30(options={},deps={}){
- assertExternalTrainingDisabled("external-text model/profile training from RUNTIME-30 validation sources");
  const registry=await loadRegistry(deps),proof=deps.cc0Proof??await cc0Proof(deps),sources=[],runtime=[];
  let totalBytes=0,totalSampledCodePoints=0,totalSegments=0;
  for(const source of registry.sources){

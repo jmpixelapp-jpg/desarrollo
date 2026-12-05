@@ -37,16 +37,16 @@ test("los documentos reflejan la allowlist vigente y mantienen bloqueos legacy p
     read("../data/external-corpus/authorized-literature-sources-v1.json")
   ]);
   const registry = JSON.parse(registryRaw);
-  const policy = "OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05";
+  const policy = "OWNER-CC0-PD-TEST-VALIDATION-2026-12-05";
   assert.match(rootReadme, new RegExp(policy, "u"));
   assert.match(ownerInstructions, new RegExp(policy, "u"));
   assert.match(ownerInstructions, /únicamente desde la lista cerrada/u);
   assert.match(ownerInstructions, /No se admiten CC BY, CC BY-SA, CC BY-NC, CC BY-ND/u);
   assert.match(ownerInstructions, /Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA/u);
   assert.match(permissions, new RegExp(policy, "u"));
-  assert.match(permissions, /perfiles privados propios de n-gramas de caracteres/u);
+  assert.match(permissions, /No se permite entrenar modelos, perfiles estadísticos o n-gramas/u);
   assert.equal(registry.policyId, policy);
-  assert.equal(registry.sources.length, 30);
+  assert.equal(registry.sources.length, 30);\n  assert.equal(registry.trainingAllowed, false);\n  assert.equal(registry.modelCreationAllowed, false);\n  assert.equal(registry.productIncorporationAllowed, false);\n  assert.equal(registry.runtimeValidationAllowed, true);
   assert.equal(new Set(registry.sources.map(item => item.sourceId)).size, 30);
   assert.match(launcher, /exit \/b 9/u);
   assert.doesNotMatch(launcher, /\b(?:npm|node)\s/iu);

@@ -67,7 +67,8 @@
     "acquire:pleias-common-corpus": "node scripts/acquire-pleias-common-corpus.mjs",
     "verify:pleias-common-corpus": "node --test tests/pleias-common-corpus.test.mjs tests/pleias-common-corpus-layout.test.mjs tests/pleias-pinned-parquet-shard.test.mjs",
     "inspect:pleias-layout": "node scripts/inspect-pleias-common-corpus-layout.mjs",
-    "inspect:pleias-shard-footer": "node scripts/inspect-pleias-pinned-parquet-shard.mjs"
+    "inspect:pleias-shard-footer": "node scripts/inspect-pleias-pinned-parquet-shard.mjs",
+    "inspect:pleias-shard-metadata": "node scripts/inspect-pleias-pinned-parquet-shard.mjs --all-metadata-rows"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

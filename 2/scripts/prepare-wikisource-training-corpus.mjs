@@ -18,13 +18,16 @@ const EXTERNAL_SOURCE_REGISTRY_PATH = resolve(HERE, "../data/external-training-s
 export const DEFAULT_PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");
 export const WIKISOURCE_DATASET_ID = "wikimedia-wikisource";
 export const WIKISOURCE_DATASET_URL = "https://wikisource.org/wiki/Main_Page";
-export const WIKISOURCE_EXTRACTOR_VERSION = "0.2.0";
+export const WIKISOURCE_EXTRACTOR_VERSION = "0.3.0";
 const MAX_MANIFEST_BYTES = 4 * 1024 * 1024;
 const MAX_METADATA_BYTES = 1024 * 1024;
 const MAX_HTML_BYTES = 32 * 1024 * 1024;
 const MAX_PAGES = 2_000;
 const MAX_TEXT_CODE_POINTS = 2_000_000;
 const ALLOWED_WORK_LICENSES = new Set(["public-domain", "cc0-1.0"]);
+const ALLOWED_TRANSCRIPTION_LICENSES = new Set([
+  "cc0-1.0", "cc-by-3.0", "cc-by-4.0", "cc-by-sa-3.0", "cc-by-sa-4.0"
+]);
 const NAMED_ENTITIES = Object.freeze({
   amp: "&", apos: "'", gt: ">", lt: "<", quot: '"', nbsp: " ",
   ndash: "–", mdash: "—", hellip: "…", lsquo: "‘", rsquo: "’",
@@ -45,7 +48,7 @@ export function validateWikisourceSourceAuthorization(registry) {
     "per-work license evidence URL",
     "human rights review by jurisdiction",
     "reviewer reference and review date",
-    "MediaWiki page ID and revision ID",
+    "MediaWiki page ID, revision ID and transcription-license ID pinned in the reviewed manifest and matched against API metadata before HTML retrieval",
     "source URL and SHA-256 of extracted text",
     "transcription license reported by the MediaWiki page API",
     "one exact 30/97 target languageTag for every prepared page",
@@ -162,7 +165,8 @@ function validateVariantReview(review, languageTag, index) {
 function validatePageSpec(page, index, catalog) {
   if (!isPlainRecord(page)) fail("la entrada " + index + " no es un objeto plano.");
   const { baseLanguage, languageTag, pageTitle, title, creator, workLicense,
-    workLicenseEvidenceUrl, rightsReview } = page;
+    workLicenseEvidenceUrl, rightsReview, expectedPageId, expectedRevisionId,
+    expectedTranscriptionLicenseId } = page;
   if (typeof baseLanguage !== "string" || !catalog.packages.has(baseLanguage) ||
       typeof languageTag !== "string" ||
       !catalog.packages.get(baseLanguage).targetVariantTags.includes(languageTag)) {
@@ -196,9 +200,19 @@ function validatePageSpec(page, index, catalog) {
     fail("la entrada " + index + " debe declarar una licencia admitida y evidencia HTTPS específica de la obra.");
   }
   validateRightsReview(rightsReview, index);
+  if (!Number.isSafeInteger(expectedPageId) || expectedPageId < 1) {
+    fail("la entrada " + index + " debe fijar el expectedPageId exacto revisado.");
+  }
+  if (!Number.isSafeInteger(expectedRevisionId) || expectedRevisionId < 1) {
+    fail("la entrada " + index + " debe fijar el expectedRevisionId exacto revisado.");
+  }
+  if (!ALLOWED_TRANSCRIPTION_LICENSES.has(expectedTranscriptionLicenseId)) {
+    fail("la entrada " + index + " debe fijar una expectedTranscriptionLicenseId compatible y revisada.");
+  }
   return {
     baseLanguage, languageTag, sourceEdition, variantReview, pageTitle,
     title: title.trim(), creator: creator.trim(), workLicense, workLicenseEvidenceUrl,
+    expectedPageId, expectedRevisionId, expectedTranscriptionLicenseId,
     rightsReview: {
       status: "approved",
       jurisdiction: rightsReview.jurisdiction.trim(),
@@ -372,6 +386,15 @@ export async function prepareWikisourceTrainingCorpus({
     let metadata;
     try { metadata = JSON.parse(metadataText); } catch { fail("la API devolvió metadatos JSON inválidos."); }
     const pageMeta = validatePageMetadata(metadata, spec, index + 1);
+    if (pageMeta.pageId !== spec.expectedPageId) {
+      fail("el pageId observado no coincide con expectedPageId de la revisión de derechos aprobada en la entrada " + (index + 1) + ".");
+    }
+    if (pageMeta.revisionId !== spec.expectedRevisionId) {
+      fail("el revisionId observado no coincide con expectedRevisionId de la revisión de derechos aprobada en la entrada " + (index + 1) + ".");
+    }
+    if (pageMeta.platformLicenseId !== spec.expectedTranscriptionLicenseId) {
+      fail("la licencia de transcripción observada no coincide con expectedTranscriptionLicenseId revisada en la entrada " + (index + 1) + ".");
+    }
     const pageRevisionKey = spec.sourceEdition + ":" + pageMeta.pageId + ":" + pageMeta.revisionId;
     if (pageRevisionKeys.has(pageRevisionKey)) fail("la misma página/revisión aparece más de una vez en el manifiesto.");
     pageRevisionKeys.add(pageRevisionKey);
@@ -440,6 +463,12 @@ export async function prepareWikisourceTrainingCorpus({
         transcriptionLicense,
         transcriptionLicenseEvidence: "mediawiki-rest-page-license-metadata",
         rightsReview: spec.rightsReview,
+        reviewedSourcePin: {
+          expectedPageId: spec.expectedPageId,
+          expectedRevisionId: spec.expectedRevisionId,
+          expectedTranscriptionLicenseId: spec.expectedTranscriptionLicenseId,
+          status: "exact-match"
+        },
         sourceEdition: spec.sourceEdition,
         variantReview: spec.variantReview,
         variantReviewAssurance: spec.variantReview ? "operator-attested-not-authenticated" : "not-applicable-base-tag",
@@ -552,7 +581,7 @@ export async function main(argv = process.argv.slice(2)) {
     process.stdout.write(
       "DATA-148 Wikisource — solo entrenamiento externo auxiliar\n" +
       "--manifest ./wikisource-reviewed-pages.json --dataset-version SNAPSHOT [--min-code-points 120] [--delay-ms 1000]\n" +
-      "Cada obra exige licencia, evidencia HTTPS y revisión humana por jurisdicción. No modifica DATA-30.\n"
+      "Cada obra exige licencia, revisión humana y pin exacto de pageId, revisionId y licencia de transcripción. No modifica DATA-30.\n"
     );
     return null;
   }

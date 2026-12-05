@@ -1126,3 +1126,52 @@ test("morphology automatic tokenization retains decimal and alphanumeric lexical
   assert.deepEqual(result.tokens.map(token => token.surfaceForm), ["R2D2", "3", "14"]);
   assert.equal(result.tokens[0].status, "analyzed");
 });
+
+
+test("morphology token lookup covers all 30 base languages with automatic or dictionary segmentation", async () => {
+  assert.equal(samples.length, 30);
+  const dictionaryLanguages = new Set(["zh", "ja", "th", "vi"]);
+  let automaticCount = 0;
+  let dictionaryCount = 0;
+  for (const [tag, surface, lemma] of samples) {
+    const loaded = await loadRows(tag, [
+      makeRow(tag, surface, {
+        entryId: tag + "-automatic-tokenization-contract",
+        lemma,
+        upos: "NOUN",
+        featureBundle: "Number=Sing"
+      })
+    ]);
+    assert.equal(loaded.status, "loaded", tag + ": " + loaded.error?.message);
+    const text = "🌙 " + surface + "!";
+    const result = analyzeLanguageMorphology({
+      languageTag: tag,
+      startUtf16: 0,
+      text,
+      entries: loaded.entries
+    });
+    assert.equal(result.status, "complete", tag + ": " + JSON.stringify(result));
+    assert.equal(result.language.tag, tag);
+    assert.equal(result.tokens.length, 1, tag);
+    assert.equal(result.tokens[0].surfaceForm, surface, tag);
+    assert.equal(result.tokens[0].status, "analyzed", tag);
+    assert.equal(result.tokens[0].candidates[0].lemma, lemma, tag);
+    assert.equal(text.slice(
+      result.tokens[0].startUtf16,
+      result.tokens[0].endUtf16
+    ), surface, tag);
+    if (dictionaryLanguages.has(tag)) {
+      dictionaryCount++;
+      assert.equal(result.method, "reviewed-exact-form-lookup-with-unicode-full-case-fold", tag);
+    } else {
+      automaticCount++;
+      assert.equal(
+        result.method,
+        "reviewed-exact-form-lookup-with-unicode-full-case-fold-and-automatic-tokenization",
+        tag
+      );
+    }
+  }
+  assert.equal(automaticCount, 26);
+  assert.equal(dictionaryCount, 4);
+});

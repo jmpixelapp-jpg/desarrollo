@@ -194,3 +194,11 @@ test("isolates matching timeline acquisitions from same-information events in al
 - Integrado opcionalmente en `narrative-project-continuity-synthesis.ts`; sus conflictos pasan a la cola de revisión del proyecto.
 - Pruebas y documentación añadidas; typecheck/build/CI aún no confirmados.
 - Commits: puente `155bd3e2`, optimización `238dcdfd`, pruebas `eb1e349b`, documentación `0a273f2a`, exportación `4d5c2062`, integración `c4d86f58`, limpieza `1a11bf05`, prueba de integración `bd5ac151`.
+
+
+## 2026-12-05 — integración de coherencia global de referencias
+
+- Se amplió `src/narrative-project-continuity-synthesis.ts` para aceptar opcionalmente `NarrativeGlobalReferenceCoherenceReport`.
+- La síntesis valida versión/proyecto, unicidad de señales y su clasificación de revisión; agrega contadores de señales y afirmaciones y genera una cola `global-reference-review` sin presentar variaciones o ciclos como contradicciones demostradas.
+- Pruebas añadidas para integración y discrepancia de proyecto. Typecheck/build/CI aún no confirmados.
+- Commits: integración `969836ed`; pruebas `cbb5ab37`.

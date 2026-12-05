@@ -46,6 +46,8 @@ on:
       - "2/BITACORA_DE_DESARROLLO.md"
       - "2/package.json"
       - "2/scripts/acquire-human-pd-cc0-test-batch.mjs"
+      - "2/scripts/prepare-human-test-corpus.mjs"
+      - "2/tests/prepare-human-test-corpus.test.mjs"
       - "2/scripts/acquire-litteraturbanken-jerusalem-i-private-corpus.mjs"
       - "2/data/human-test-corpus/verified-external-source-catalog.json"
       - "2/tests/acquire-human-pd-cc0-test-batch.test.mjs"
@@ -118,7 +120,9 @@ jobs:
             2/tests/acquire-human-pd-cc0-github-test-corpus.test.mjs \
             2/tests/prepare-human-test-corpus-workspace.test.mjs \
             2/tests/own-development-policy.test.mjs \
-            2/tests/reference-only-package-entrypoints.test.mjs
+            2/tests/reference-only-package-entrypoints.test.mjs \
+            2/tests/acquire-human-pd-cc0-test-batch.test.mjs \
+            2/tests/prepare-human-test-corpus.test.mjs
 
   acquire-and-test:
     if: ${{ github.event_name != 'pull_request' }} # PRs run build/tests; reviewed acquisitions run on explicit dispatch or owner-reviewed main pushes.
@@ -140,15 +144,14 @@ jobs:
       - name: Build Area 2
         run: npm --prefix 2 run build
 
-      - name: Test the private-corpus auditor and acquisition guards
+      - name: Test the private-corpus auditor and preparation pipeline
         run: |
           node --test \
             2/tests/audit-human-test-corpus.test.mjs \
             2/tests/acquire-human-pd-cc0-test-corpus.test.mjs \
-            2/tests/acquire-human-pd-cc0-github-test-corpus.test.mjs \\
-            2/tests/acquire-human-pd-cc0-test-batch.test.mjs \\
+            2/tests/acquire-human-pd-cc0-github-test-corpus.test.mjs \
+            2/tests/acquire-human-pd-cc0-test-batch.test.mjs \
             2/tests/prepare-human-test-corpus.test.mjs
-            2/tests/acquire-human-pd-cc0-test-batch.test.mjs
 
       - name: Acquire and prepare the selected allowlisted human-source batch
         env:

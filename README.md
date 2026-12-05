@@ -61,7 +61,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 - No ampliar ni cambiar la lista oficial de 30 idiomas sin autorización.
 - No sumar un idioma por catálogo, perfil, fixture, muestra aislada o métrica superficial.
 - No presentar textos sintéticos de IA como escritos humanos o corpus empírico.
-- El producto usa componentes propios. Las únicas fuentes externas permitidas son las 30 obras CC0/dominio público de la allowlist, adquiridas temporalmente para pruebas funcionales y validación del runtime. Se prohíben entrenamiento, perfiles derivados e incorporación de texto/anotaciones externas al producto o biblioteca. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
+- El producto usa componentes propios. Para RUNTIME-30, el propietario autoriza entrenamiento estadístico privado solo con las 30 obras CC0/dominio público exactas de la allowlist. El texto fuente y los perfiles/reportes detallados permanecen fuera de GitHub y se eliminan del runner; no se incorpora automáticamente el perfil al producto o biblioteca. Fuentes no allowlisted y código de terceros siguen excluidos. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
 - No alterar manuscritos ni canon automáticamente.
 - Cada avance se cierra con código/datos, pruebas, integración y evidencia.
 - Documentación acompaña el trabajo; no sustituye implementación.

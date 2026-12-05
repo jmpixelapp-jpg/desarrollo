@@ -1,3 +1,13 @@
+## 2026-12-04 — RUNTIME-30: cierre de ejecución automática de corpus y restablecimiento de política reference-only
+
+- Se detectó que `.github/workflows/area-1-authorized-corpus-training.yml` se disparaba en cada cambio de pruebas y ejecutaba adquisición/entrenamiento externo. Se sustituyó por CI de regresiones y verificación explícita de que el workflow no contenga pasos de adquisición.
+- Se alinearon `PROJECT_PERMISSIONS.md`, `AGENTS.md`, `1/data/external-corpus/sources.json` y `1/scripts/external-corpus-policy.mjs` con la política reference-only: consulta técnica lícita para desarrollo original, sin descarga, importación, persistencia, procesamiento como corpus, fixtures externos, evaluación ni entrenamiento.
+- El guard ahora rechaza también las rutas Tatoeba antes permitidas; las colecciones externas existentes quedan en cuarentena.
+- Se actualizaron las regresiones de política para exigir bloqueo de corpus y workflow sin adquisición.
+- Commits: workflow `01b6813aaea3b50a356625068ba5a6e421386135`; permisos `b2d3997cdbdd296cb5d83bffe202c1e6952a0d55`; AGENTS `5dbc759019bb03f8e76e3c31c8ed60f08363f2e1`; registro `184095d963f26c02115cf7c9d32122830ecb2448`; guard `b001cb0986ad825317f8b582762309340160b2a9`; pruebas `9d5dc539b99071631b18fc9d6d19a83d286f5f7d`, `6735f33cdb4afa75ca3db85926df1858420f0b05`.
+- **Incidente de CI en curso:** una ejecución iniciada antes del cambio (`47460119701`) ya había pasado a su paso de adquisición Tatoeba. La integración disponible no expone una acción de cancelación; no se afirma que haya sido detenida. Los siguientes pushes ya usan el workflow sin adquisición.
+- Próximos pasos: verificar las nuevas suites de política, confirmar CI del runtime y mantener las rutas de corpus bloqueadas.
+
 ## 2026-12-04 — RUNTIME-30: reparación de fixture de integración morfosintáctica
 
 - La CI detectó tres fallos en pruebas públicas de integración: el helper entregaba al runtime los objetos de resultado del cargador en vez de sus arrays `entries`. El runtime rechazaba correctamente el tipo incorrecto; el defecto estaba en el fixture de prueba.

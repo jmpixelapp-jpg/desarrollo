@@ -233,7 +233,7 @@ export function summarizePleiasMetadataRows(rows) {
     if (!collection) rowsMissingCollection += 1;
     if (!licenseText) rowsMissingLicense += 1;
     if (!language) rowsMissingLanguage += 1;
-    if (openType === "OpenCulture") {
+    if (openType === "Open Culture") {
       openCultureRows += 1;
       if (classifyPleiasLicense(licenseText).accepted) {
         openCulturePublicDomainOrCc0Rows += 1;

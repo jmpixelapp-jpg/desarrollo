@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -172,6 +173,7 @@ export async function main() {
   return 0;
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  assertExternalCorpusOperationDisabled("inspect-pleias-common-corpus-layout.mjs");
   try { process.exitCode = await main(); }
   catch (error) { process.stderr.write(String(error.message ?? error) + '\n'); process.exitCode = 1; }
 }

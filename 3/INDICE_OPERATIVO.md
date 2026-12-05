@@ -279,3 +279,8 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Commits: `190d4ad8819bdbabb5247eb674ef8c89b46e12cd` (implementación), `5b876d243f847ea8db3867eb1871147bae466953` (pruebas).
 - **Validación pendiente:** no se declara typecheck, build ni CI aprobados hasta que GitHub Actions ejecute el HEAD con ambos commits.
 - Alcance: corrige una falsa transferencia de conocimiento por identidad no adjudicada; no interpreta por sí solo el diálogo ni demuestra comprensión humana o cobertura lingüística gold.
+
+### Verificación de COMPRENSIÓN-30 — 5 de diciembre de 2026
+
+- El cambio de aislamiento de transferencias epistemológicas por identidad en conflicto pasó el workflow independiente de Área 3: [CI #47479062799](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47479062799), commit probado `f7e785e78e55ac6978dbd009e754d6ed3947b71a`: type-check, build y suite automática `success`.
+- Esta validación cubre el código de COMPRENSIÓN-30 de ese HEAD; la integración transversal de cambios posteriores sigue ejecutándose y no se declara aprobada todavía.

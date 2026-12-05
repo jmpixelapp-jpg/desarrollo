@@ -72,3 +72,15 @@ Para el commit de pruebas `7b45ee339c56c7f67958acfa2f5a75796375dda1`, GitHub Act
 - `1/data/external-corpus/authorized-literature-sources-v1.json`: allowlist cerrada.
 - `1/src/language-document-runtime.ts`: contrato público de ejecución por capas.
 - `1/src/language-independent-validation.ts`: contrato de evaluación técnica gold.
+
+
+---
+
+## Adenda de política y entrenamiento — 2026-12-05
+
+Este informe conserva el resultado histórico de la validación funcional que describió al redactarse. Su texto sobre la prohibición de entrenamiento queda **supersedido** por el permiso posterior y prevalente `OWNER-CC0-PD-TRAINING-2026-12-05`, registrado en `PROJECT_PERMISSIONS.md` y `AGENTS.md`.
+
+Desde esta adenda, RUNTIME-30 puede entrenar un perfil estadístico privado de n-gramas Unicode con las **30 fuentes exactas** de `data/external-corpus/authorized-literature-sources-v1.json`. No se habilitan Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA ni otras fuentes fuera de esa lista. El perfil no es un modelo neuronal ni demuestra comprensión lingüística profunda. Texto fuente, perfil y reporte detallado permanecen fuera de GitHub y se eliminan del runner al finalizar.
+
+El comando autorizado es `npm run train:approved-literature-runtime30 --prefix 1 -- --max-code-points=4000 --output=RUTA_PRIVADA/runtime30-profile.json`. La ejecución solo se considera realizada cuando exista un run verificable con los 30 idiomas entrenados y los 30 perfiles consumidos por runtime. Hasta entonces no se afirma adquisición ni entrenamiento completado. La aceptación humana permanece en 0/30 idiomas y 0/97 variantes.
+

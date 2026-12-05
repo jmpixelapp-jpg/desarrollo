@@ -315,3 +315,5 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 ## COMPRENSIÓN-30 — proyección de transmisión explícita
 
 La síntesis puede enlazar un turno con una adquisición posterior solo mediante procedencia declarada (`sourceEventId` + `sourceRelation: transmitted`), destinatario y ámbito documental/temporal coincidentes, y evidencia posterior al turno. El resultado no prueba comprensión ni causalidad. La regresión cubre origen discordante, ambigüedad y timeline distinto. CI pendiente.
+
+- Ajuste final: el contador agregado `explicitDialogueKnowledgeTransferLinks` quedó declarado en el tipo público y las transferencias ambiguas generan `dialogue-knowledge-transfer-review-required`; commit `eba7470`.

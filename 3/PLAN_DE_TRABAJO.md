@@ -3441,3 +3441,9 @@ Ajuste posterior de validación: el agregador ahora comprueba estructura de even
 - [x] Reforzar procedencia de evolución de identidad: evidencia, revisión, unicidad documental, IDs y estados de faceta.
 - [x] Incorporar facetas ambiguas a la cola de revisión y probar rechazo de revisión documental obsoleta.
 - [ ] Confirmar el resultado de CI del commit `e3339f30` y corregir cualquier fallo restante.
+
+
+- [x] Contrastar referencias indirectas con grupos revisados de identidad mediante `scopedCharacterId` exacto, sin confundirlo con `entityId` ni confirmar correferencia.
+- [x] Preservar evidencia emparejada y estado `not-confirmed`; contabilizar claims con identidad coincidente, conflicto o sin grupo.
+- [x] Añadir cola de revisión y pruebas positivas, de conflicto/no coincidencia y de rechazo de resolución confirmada.
+- [ ] Confirmar suite de área 3 e integración real áreas 2–3 en GitHub Actions.

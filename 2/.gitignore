@@ -13,3 +13,6 @@
 
 # DATA-196 Project Gutenberg private source, prepared text and derived profile.
 .private-pg-danish-corpus/
+
+# DATA-197 combined authorized-source training workspace; private text staging only.
+.private-combined-development-corpus/

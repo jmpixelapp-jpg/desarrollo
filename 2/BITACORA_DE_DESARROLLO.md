@@ -3876,3 +3876,16 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 | Marcas ortográficas índicas | 0 |
 
 Suma: 26. No se detectaron escrituras inesperadas. Conteos de escritura del observador: latino 172.551; común 57.069; griego, cirílico, han, hiragana, katakana, hangul, árabe, hebreo, devanagari, bengalí, tailandés, tamil, heredado y otros: 0. Los warnings son diagnósticos por capa, no 26 defectos confirmados; requiere inspección privada de la fuente si se necesita determinar causas específicas. No se publicaron fragmentos, offsets ni hashes del texto.
+
+
+## 2026-12-05 — DATA-197: entrenamiento privado combinado DATA-185 + DATA-196
+
+- Se añadió un orquestador que audita por separado DATA-185 y DATA-196 antes de unir sus fuentes en un único perfil estadístico privado.
+- El combinado copia únicamente carpetas fuente auditadas; rechaza enlaces simbólicos y tipos especiales, limita archivos/tamaño y exige IDs únicos.
+- Se reutiliza DATA-194 con permiso por manifiesto: DATA-185 PD/PD/CC0 y la excepción cerrada para Project Gutenberg eBook 13175. No se amplían derechos a otras obras.
+- Solo se entrenan fuentes completas, sin omisiones y con ajuste consistente de idioma/escritura/dirección. Las mixtas o incompletas quedan excluidas con motivos explícitos.
+- El perfil conserva frecuencias de n-gramas Unicode 1/2/3 y hashes, sin texto literal, fragmentos ni datos de originales propios. Runtime/product/gold/redistribución y actualización de pesos neuronales permanecen desactivados.
+- Se añaden CLI de entrenamiento/auditoría, pruebas sintéticas, workflow, documentación y workspace combinado ignorado por Git.
+- Estado inicial: pendiente del workflow DATA-197. Aunque las adquisiciones individuales DATA-185/DATA-196 ya fueron demostradas, el perfil combinado no se cuenta como entrenado hasta que pase su propia ejecución real.
+
+**Próximos pasos:** ejecutar regresiones y suite completa; volver a adquirir las cinco fuentes DATA-185 y el eBook 13175 DATA-196 en workspaces privados efímeros; entrenar y auditar el perfil combinado; revisar fuentes incluidas/excluidas y limpiar los tres workspaces.

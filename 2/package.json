@@ -73,7 +73,9 @@
     "audit:authorized-development-corpus": "npm run build && node scripts/acquire-authorized-development-corpus.mjs --audit-only",
     "compare:authorized-development-text": "npm run build && node scripts/compare-authorized-development-text.mjs",
     "acquire:project-gutenberg-danish-development": "npm run build && node scripts/acquire-project-gutenberg-danish-development.mjs",
-    "audit:project-gutenberg-danish-development": "npm run build && node scripts/acquire-project-gutenberg-danish-development.mjs --audit-only"
+    "audit:project-gutenberg-danish-development": "npm run build && node scripts/acquire-project-gutenberg-danish-development.mjs --audit-only",
+    "train:combined-authorized-development-profile": "npm run build && node scripts/train-combined-authorized-development-profile.mjs",
+    "audit:combined-authorized-development-profile": "npm run build && node scripts/train-combined-authorized-development-profile.mjs --audit-only"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

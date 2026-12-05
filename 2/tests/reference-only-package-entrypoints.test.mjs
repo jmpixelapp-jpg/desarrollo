@@ -14,6 +14,8 @@ const guardedOperations = [
   "prepare:wikisource-training-corpus",
   "acquire:human-test-sample",
   "acquire:human-test-github-sample",
+  "audit:human-test-corpus",
+  "prepare:human-test-workspace",
   "acquire:pleias-common-corpus",
   "audit:litbank-source",
   "verify:litbank-source",

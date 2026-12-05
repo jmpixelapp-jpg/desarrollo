@@ -54,3 +54,11 @@ Las pruebas de adquisición sintética comprueban que todas las cinco muestras f
 2. Revisar I Canti contra la edición de 1920 y separar citas griegas genuinas de cualquier carácter cirílico anómalo.
 3. Si hay correcciones, mantener una tabla privada de decisiones con la evidencia bibliográfica/imagen, antes/después y hash del archivo resultante.
 4. Ampliar el mismo informe a fuentes nuevas, sin elevar gates DATA-30 ni inferir tags regionales.
+
+## 7. Cola estructurada de revisión
+
+Se añadió `data/development-corpus/source-fit-review-queue.json` con dos entradas pendientes: Tomóchic (es) e I Canti (it). Incluye run/commit upstream, estados de escritura/dirección, conteos y líneas del Markdown bruto para localizar candidatos.
+
+La cola no contiene texto, excerpts, superficies ni cambios. Declara explícitamente que no se permite borrar caracteres automáticamente ni promover gates. Las pruebas verifican esos límites.
+
+Para Tomóchic se cotejarán los glifos árabes/hebreos contra la quinta edición de 1911. Para I Canti se verifican las citas griegas y los dos caracteres cirílicos contra la edición Hoepli de 1920. Una cita auténtica se conserva; un OCR erróneo solo se corrige con evidencia directa y un diff trazable.

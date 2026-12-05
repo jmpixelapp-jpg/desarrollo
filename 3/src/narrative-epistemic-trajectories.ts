@@ -16,7 +16,7 @@ export interface EpistemicTrajectoryFinding {
  readonly findingId:string;readonly knowledgeId:string;readonly timelineId:string;
  readonly leftContinuityGroupId:string;readonly rightContinuityGroupId:string;
  readonly status:EpistemicTrajectoryStatus;readonly checkpoints:readonly EpistemicTrajectoryCheckpoint[];
- readonly firstComparableDifference?:number;readonly firstComparableAgreement?:number;
+ readonly firstComparableDifference?:number;readonly firstComparableDifferenceChronologyOrder?:number;readonly firstComparableAgreement?:number;readonly firstComparableAgreementChronologyOrder?:number;
 }
 export interface NarrativeEpistemicTrajectoryReport {
  readonly version:typeof NARRATIVE_EPISTEMIC_TRAJECTORY_VERSION;readonly projectId:string;
@@ -79,8 +79,8 @@ export function auditNarrativeEpistemicTrajectories(input:{
     valid.indexOf(firstAgreement)>valid.indexOf(firstDifference)?"annotation-states-converge":"annotation-states-diverge";
    findings.push(Object.freeze({findingId:"epistemic-trajectory:"+key+":"+leftId+":"+rightId,
     knowledgeId:left[0]!.itemId,timelineId:left[0]!.timelineId,leftContinuityGroupId:leftId,rightContinuityGroupId:rightId,status,
-    checkpoints:Object.freeze(checkpoints),...(firstDifference?{firstComparableDifference:firstDifference.documentOrder}:{}),
-    ...(firstAgreement?{firstComparableAgreement:firstAgreement.documentOrder}:{})}));
+    checkpoints:Object.freeze(checkpoints),...(firstDifference?{firstComparableDifference:firstDifference.documentOrder,firstComparableDifferenceChronologyOrder:firstDifference.chronologyOrder}:{}),
+    ...(firstAgreement?{firstComparableAgreement:firstAgreement.documentOrder,firstComparableAgreementChronologyOrder:firstAgreement.chronologyOrder}:{})}));
   }
  }
  findings.sort((a,b)=>a.findingId.localeCompare(b.findingId));

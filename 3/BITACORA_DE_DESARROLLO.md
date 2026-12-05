@@ -2453,3 +2453,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Código y prueba incorporados en esta tanda. Validación de build, TypeScript y suites pendiente de CI sobre el HEAD resultante.
 - Secuencia de commits de esta tanda: `4e91f0c` (índice), `99d3fe9` (regresión), `9a16d8c`/`d884eed` (documentación), `81f2227` (separador compuesto correcto) y `d981664` (turnos de diálogo con tipos válidos en la prueba).
 - Próximo paso: enlazar diálogo con adquisición explícita de conocimiento solo cuando exista evidencia de transmisión y recepción anotada; mantener separados el acto de comunicar, el conocimiento adquirido y la decisión posterior.
+
+
+## COMPRENSIÓN-30 — enlace explícito diálogo→adquisición de conocimiento (2026-12-04)
+
+- La síntesis ahora proyecta una relación entre un turno previo y una adquisición de conocimiento posterior únicamente si la anotación declara `sourceRelation: transmitted` y `sourceEventId` exacto, y coinciden destinatario/personaje, timeline, documento y revisión.
+- La evidencia del turno debe preceder a la evidencia de adquisición. Las adquisiciones ambiguas o con empate de secuencia quedan `review-required`; no se equipara comunicar con comprender, aceptar o usar la información.
+- Añadida prueba sintética con transmisión válida, origen discordante, estado ambiguo y timeline ajeno.
+- Validación de ejecución/build/TypeScript pendiente; el cambio no se considera aprobado hasta CI.
+- Próximo paso: propagar estas relaciones a la reconstrucción de decisiones y consecuencias, conservando las mismas condiciones de procedencia y cronología.

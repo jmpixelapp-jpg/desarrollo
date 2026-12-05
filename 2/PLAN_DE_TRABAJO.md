@@ -1,3 +1,5 @@
+> **NOTA OPERATIVA VIGENTE — 2026-12-04:** este plan contiene registros históricos de estados y prioridades anteriores. Ninguna frase histórica que diga “no iniciar interpretación”, “COMPRENSIÓN-30 bloqueada” o “primero DATA-30 y después comprensión” es una instrucción vigente. Área 2 desarrolla DATA-30 simultáneamente con Áreas 1 y 3; los gates son criterios independientes de aceptación. Véase [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
 # Área 2 — estado de adquisición y siguientes brechas (4 de diciembre de 2026)
 
 ## DATA-153 — Tatoeba CC0 auxiliar, ejecución real
@@ -231,7 +233,7 @@ La tarea principal de esta carpeta es el desarrollo real de DATA-30: obtener, cr
 4. Corregir fallos en código, contenido, escritura, dirección, segmentación y preparación. Añadir pruebas de regresión específicas.
 5. Mantener separados DATA-30, suplementos asistidos por IA, fuentes externas de entrenamiento y cualquier corpus gold/revisado. Nunca declarar contenido asistido por IA como humano certificado.
 6. Actualizar esta instrucción, el plan y la bitácora cada vez que haya un cambio significativo, con rutas, comandos, resultados y commit/CI comprobables.
-7. Evitar ampliar interpretación narrativa o áreas ajenas mientras DATA-30 no haya superado sus criterios de adquisición y preparación en los 30 idiomas.
+7. Mantener el reparto de responsabilidades: Área 2 avanza en adquisición/preparación; Área 3 desarrolla interpretación en paralelo. Coordinar contratos y entradas sin bloquear tareas independientes ni duplicar responsabilidades.
 
 ## Condición de cierre de hoy
 
@@ -361,7 +363,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 
 ## Prioridad rectora — 2-MULTI-30-DATA-FIRST-01
 
-**P0 actual:** terminar la obtención de datos en los 30 idiomas antes de pasar a interpretar esos datos. La próxima sesión debe leer docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. Los recursos lingüísticos de Área 1 (G-DATA-30) y la extracción real de señales por Área 2 (G-EXTRACT-30) son puertas distintas y ambas deben superarse.
+**Trabajo actual en paralelo:** continuar la obtención y preparación de datos en los 30 idiomas mientras Área 1 desarrolla RUNTIME-30 y Área 3 desarrolla COMPRENSIÓN-30. G-DATA-30 y G-EXTRACT-30 son puertas distintas de aceptación y de disponibilidad de entradas; no son condiciones para iniciar interpretación ni otros trabajos independientes.
 
 ## Regla transversal del propietario — desarrollo propio
 

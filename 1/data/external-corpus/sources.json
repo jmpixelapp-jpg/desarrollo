@@ -1,19 +1,22 @@
 {
   "schemaVersion": "1.0.0",
   "registryId": "EXTERNAL-CORPUS-SOURCES-30",
-  "purpose": "lawful-reference-only-and-independent-original-development",
+  "purpose": "licensed-external-training-and-evaluation-with-source-specific-provenance",
   "authorization": {
-    "authorizedAt": "2026-12-03",
-    "reaffirmedAt": "2026-12-03",
+    "authorizedAt": "2026-12-04",
+    "reaffirmedAt": "2026-12-04",
     "authorizedBy": "project-owner",
-    "scope": "lawful reference consultation of texts, corpora, dictionaries, lexicons, translations, transcriptions, annotations, pretrained models/weights and third-party derived resources/profiles for independent original development only",
+    "scope": "lawful acquisition, storage, processing, training and evaluation of external datasets only where source licenses permit the exact operations",
     "referenceUseAllowed": true,
+    "externalDownloadAllowed": true,
+    "externalImportAllowed": true,
+    "copyingAllowed": true,
+    "reproductionAllowed": true,
+    "adaptationAllowed": true,
+    "trainingAllowed": true,
+    "fineTuningAllowed": true,
+    "evaluationAllowed": true,
     "productIncorporationAuthorized": false,
-    "copyingAllowed": false,
-    "reproductionAllowed": false,
-    "adaptationAllowed": false,
-    "trainingAllowed": false,
-    "fineTuningAllowed": false,
     "redistributionAllowed": false,
     "publicationAllowed": false,
     "sourceCodeAndSoftwareAllowed": false,
@@ -22,19 +25,17 @@
     "thirdPartyDerivedResourcesReferenceOnly": true,
     "independentOriginalDevelopmentAllowed": true,
     "noRepeatOwnerApprovalForReferenceConsultation": true,
+    "currentPolicyId": "OWNER-LICENSED-EXTERNAL-DATA-2026-12-04",
     "conditions": [
-      "consult only sources that are lawfully accessible and under terms that permit the consultation",
-      "do not circumvent paywalls, authentication, APIs, technical protections or provider terms",
-      "do not copy, reproduce, translate, adapt, or retain protected content except where a specific legal basis or separate documented permission permits that exact act",
-      "do not use third-party material to train or fine-tune project models or create project training datasets",
-      "do not incorporate third-party source content, dictionaries, translations, transcripts, weights, embeddings, indices or derived resources into the product",
-      "develop code, rules, examples, dictionaries, profiles and models independently from scratch",
-      "study only general linguistic facts, methods and patterns without reproducing protected expression or substantial database contents",
-      "preserve source citation, license/terms evidence and internal reference notes without copying the source material",
-      "a broader use requires separate documented approval from the owner and verification of third-party rights"
-    ],
-    "codeAndServicesExcludedFromGeneralPermission": "Third-party source code, scripts, libraries, runtimes, software and hosted services require separate compatible licensing and permission.",
-    "currentPolicyId": "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03"
+      "verify the exact per-record license before acquisition and again before training or evaluation",
+      "use only CC0 1.0 or CC BY 2.0 FR text records for the Tatoeba pipeline",
+      "preserve contributor attribution, sentence URL and license URL for CC BY 2.0 FR",
+      "exclude unknown, problem, unapproved, orphaned and unlicensed records",
+      "store acquired data only in private gitignored staging or an explicitly private external directory",
+      "do not include source text in public manifests, CI logs, model outputs or artifacts",
+      "do not include audio, speaker identifiers or personal data",
+      "do not redistribute acquired corpora or model files"
+    ]
   },
   "sources": [
     {
@@ -45,7 +46,7 @@
       "apiEndpoint": "https://api.tatoeba.org/v1/sentences",
       "apiStability": "stable-v1",
       "acquisitionMode": "official-read-only-api",
-      "purpose": "lawful reference consultation only for independent original development; no persistence of external corpus, model training or product integration",
+      "purpose": "license-verified multilingual character-ngram training and evaluation; text only; no audio",
       "licensesAllowed": [
         "CC0 1.0",
         "CC BY 2.0 FR"
@@ -253,21 +254,24 @@
         "independent-original-development"
       ],
       "trainingLicensePolicy": {
-        "allowed": [],
+        "allowed": [
+          "CC0 1.0",
+          "CC BY 2.0 FR"
+        ],
         "requirements": [
           "verify exact per-sentence license",
           "preserve contributor attribution for CC BY 2.0 FR",
           "preserve source sentence URL and license URL",
           "exclude unknown/problem licenses"
         ],
-        "adapterStatus": "SUSPENDED: no download, import, in-memory external-text tests, corpus persistence, training, adaptation, publication, redistribution or product integration. Tests must use project-owned synthetic fixtures.",
-        "projectOwnerTrainingAllowed": false
+        "adapterStatus": "ACTIVE: per-record license validation, attribution preservation, private staging and verified streaming reader required",
+        "projectOwnerTrainingAllowed": true
       },
       "productIncorporationAuthorized": false,
       "trainingAuthorized": false,
       "redistributionAuthorized": false,
       "status": "reference-catalog-only; no external text acquisition/import, including in-memory test use; no training, adaptation or product integration",
-      "projectOwnerTrainingAllowed": false
+      "projectOwnerTrainingAllowed": true
     },
     {
       "id": "mozilla-common-voice",

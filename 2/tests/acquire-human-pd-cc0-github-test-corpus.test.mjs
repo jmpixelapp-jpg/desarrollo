@@ -14,6 +14,31 @@ const CATALOG = JSON.parse(await readFile(
   new URL("../data/human-test-corpus/verified-github-source-catalog.json", import.meta.url),
   "utf8"
 ));
+const SCRIPT_FIXTURES = Object.freeze({
+  Latin: "The original text records people, places, work and memory. ",
+  Han: "漢字中文內容記錄村落人民的生活與歷史。",
+  Japanese: "日本語の文章には漢字かなカタカナが含まれています。",
+  Hangul: "한국어 문장은 사람과 장소와 일상의 이야기를 기록합니다. ",
+  Cyrillic: "Русский текст описывает людей, места, историю и повседневную жизнь. ",
+  Greek: "Το ελληνικό κείμενο περιγράφει ανθρώπους, τόπους και την καθημερινή ζωή. ",
+  Arabic: "هذا نص عربي يصف الناس والأماكن والحياة اليومية والتاريخ. ",
+  Hebrew: "זהו טקסט בעברית המתאר אנשים מקומות וחיי היום יום. ",
+  Devanagari: "यह हिंदी पाठ लोगों स्थानों और दैनिक जीवन का वर्णन करता है।",
+  Bengali: "এই বাংলা লেখা মানুষ স্থান এবং দৈনন্দিন জীবনের কথা বলে।",
+  Thai: "ข้อความภาษาไทยนี้บรรยายผู้คน สถานที่ และชีวิตประจำวัน",
+  Tamil: "இந்த தமிழ் உரை மக்கள் இடங்கள் மற்றும் அன்றாட வாழ்க்கையை விவரிக்கிறது."
+});
+
+const LANGUAGE_SCRIPT_FIXTURES = Object.freeze({
+  en: "Latin", zh: "Han", es: "Latin", fr: "Latin", de: "Latin",
+  ru: "Cyrillic", ja: "Japanese", pt: "Latin", it: "Latin", ar: "Arabic",
+  ko: "Hangul", nl: "Latin", hi: "Devanagari", bn: "Bengali",
+  ur: "Arabic", tr: "Latin", pl: "Latin", sv: "Latin", fa: "Arabic",
+  id: "Latin", vi: "Latin", el: "Greek", he: "Hebrew", uk: "Cyrillic",
+  ro: "Latin", cs: "Latin", th: "Thai", da: "Latin", no: "Latin", ta: "Tamil"
+});
+
+
 const CC0_LICENSE = [
   "# Content license",
   "CC0 1.0 Universal Public Domain Dedication",
@@ -22,7 +47,7 @@ const CC0_LICENSE = [
   "Full legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode"
 ].join("\n");
 
-const SAMPLE_BODIES = {
+const ORIGINAL_SAMPLE_BODIES = {
   "es-tomochic-1911-pd-cc0": (
     "La comunidad observó el movimiento del río y anotó los cambios del agua durante la mañana. " +
     "Los vecinos conversaron sobre el camino, la lluvia y el trabajo de cada familia. "
@@ -45,12 +70,26 @@ const SAMPLE_BODIES = {
   ).repeat(180),
 };
 
+function sampleBodyForRecord(record) {
+  const supplied = ORIGINAL_SAMPLE_BODIES[record.sampleId];
+  if (supplied) return supplied;
+  const scriptName = LANGUAGE_SCRIPT_FIXTURES[record.baseLanguage];
+  const fixture = SCRIPT_FIXTURES[scriptName];
+  if (!fixture) throw new Error("No existe fixture de escritura para " + record.baseLanguage);
+  const minimum = record.minimumCodePoints ?? 10_000;
+  const fixtureLength = Array.from(fixture).length;
+  return fixture.repeat(Math.ceil((minimum + 500) / fixtureLength));
+}
+const SAMPLE_BODIES = Object.fromEntries(CATALOG.sources.map(record =>
+  [record.sampleId, sampleBodyForRecord(record)]
+));
 const SAMPLES = new Map(CATALOG.sources.map(record => {
   const sourceNote = record.sourceNoteIncludes.join(" ");
-  const book = { ...record.manifestBook, source_note: sourceNote };
+  const book = { ...record.manifestBook };
+  if (sourceNote && !book.source_note) book.source_note = sourceNote;
   const markdown = [
     "---",
-    ...Object.entries(record.expectedFrontmatter).map(([key, value]) => key + ": " + JSON.stringify(String(value))),
+    ...Object.entries(record.expectedFrontmatter).map(([key,value]) => key + ": " + JSON.stringify(String(value))),
     "---",
     "",
     "# " + record.title,
@@ -116,13 +155,7 @@ test("DATA-163 GitHub adapter parses only frontmatter and preserves original-lan
   }
 });
 
-for (const sampleId of [
-  "es-tomochic-1911-pd-cc0",
-  "en-leaves-grass-1855-pd-cc0",
-  "fr-candide-beuchot-1829-pd-cc0",
-  "pt-memorias-posthumas-1881-pd-cc0",
-  "it-i-canti-leopardi-1920-pd-cc0"
-]) {
+for (const sampleId of CATALOG.sources.map(record => record.sampleId)) {
   test("DATA-163 acquires pinned " + sampleId + " into private staging and emits aggregates only", async t => {
     const requests = installFetchFixture(t);
     const workspace = await mkdtemp(join(tmpdir(), "data163-github-" + sampleId + "-"));
@@ -141,6 +174,7 @@ for (const sampleId of [
     assert.equal(result.cc0EvidenceMatched, true);
     assert.equal(result.sourceScriptEvidence.matched, true);
     assert.ok(result.sourceScriptEvidence.matchedCodePoints >= result.sourceScriptEvidence.minimumExpectedCodePoints);
+    assert.ok(result.observedCodePoints >= (record.minimumCodePoints ?? 10_000));
     assert.equal(result.report.auditStatus, "passed");
     assert.equal(result.report.resourceCount, 1);
     assert.equal(result.report.representedBaseLanguageCount, 1);
@@ -178,30 +212,6 @@ test("DATA-163 GitHub adapter rejects malformed frontmatter without treating the
   );
 });
 
-
-const SCRIPT_FIXTURES = Object.freeze({
-  Latin: "The original text records people, places, work and memory. ",
-  Han: "漢字中文內容記錄村落人民的生活與歷史。",
-  Japanese: "日本語の文章には漢字かなカタカナが含まれています。",
-  Hangul: "한국어 문장은 사람과 장소와 일상의 이야기를 기록합니다. ",
-  Cyrillic: "Русский текст описывает людей, места, историю и повседневную жизнь. ",
-  Greek: "Το ελληνικό κείμενο περιγράφει ανθρώπους, τόπους και την καθημερινή ζωή. ",
-  Arabic: "هذا نص عربي يصف الناس والأماكن والحياة اليومية والتاريخ. ",
-  Hebrew: "זהו טקסט בעברית המתאר אנשים מקומות וחיי היום יום. ",
-  Devanagari: "यह हिंदी पाठ लोगों स्थानों और दैनिक जीवन का वर्णन करता है।",
-  Bengali: "এই বাংলা লেখা মানুষ স্থান এবং দৈনন্দিন জীবনের কথা বলে।",
-  Thai: "ข้อความภาษาไทยนี้บรรยายผู้คน สถานที่ และชีวิตประจำวัน",
-  Tamil: "இந்த தமிழ் உரை மக்கள் இடங்கள் மற்றும் அன்றாட வாழ்க்கையை விவரிக்கிறது."
-});
-
-const LANGUAGE_SCRIPT_FIXTURES = Object.freeze({
-  en: "Latin", zh: "Han", es: "Latin", fr: "Latin", de: "Latin",
-  ru: "Cyrillic", ja: "Japanese", pt: "Latin", it: "Latin", ar: "Arabic",
-  ko: "Hangul", nl: "Latin", hi: "Devanagari", bn: "Bengali",
-  ur: "Arabic", tr: "Latin", pl: "Latin", sv: "Latin", fa: "Arabic",
-  id: "Latin", vi: "Latin", el: "Greek", he: "Hebrew", uk: "Cyrillic",
-  ro: "Latin", cs: "Latin", th: "Thai", da: "Latin", no: "Latin", ta: "Tamil"
-});
 
 test("DATA-184 source-script preflight has an explicit profile for all 30 base languages", () => {
   assert.equal(Object.keys(LANGUAGE_SCRIPT_FIXTURES).length, 30);

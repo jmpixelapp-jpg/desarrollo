@@ -410,3 +410,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+
+## DATA-188 — ingesta JSONL y duplicados normalizados (2026-12-05)
+
+- El intake propio detecta duplicados por tag tras NFKC y normalización temporal de saltos de línea/espacios; el contenido y los bytes originales firmados no se modifican.
+- La comparación conserva diferencias de mayúsculas. Hashes y recibos siguen referidos al original.
+- Pruebas y contrato: [SOURCE_CORPUS_JSONL_INGESTION_0.1.0](docs/SOURCE_CORPUS_JSONL_INGESTION_0.1.0.md), `tests/source-corpus-jsonl-ingestion.test.mjs`.
+- Estado: implementación incorporada a rama de revisión; CI pendiente.

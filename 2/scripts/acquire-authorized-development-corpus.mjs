@@ -240,6 +240,16 @@ async function loadDevelopmentCatalog(catalogPath = DEFAULT_DATA185_CATALOG) {
       catalog.usePolicy.product !== false ||
       catalog.usePolicy.gold !== false ||
       catalog.usePolicy.redistribution !== false ||
+      catalog.trainingProfile?.enabled !== true ||
+      catalog.trainingProfile?.modelType !== "hashed-unicode-character-ngram-frequency-profile" ||
+      catalog.trainingProfile?.runtime !== false ||
+      catalog.trainingProfile?.product !== false ||
+      catalog.trainingProfile?.gold !== false ||
+      catalog.trainingProfile?.redistribution !== false ||
+      catalog.trainingProfile?.rawTextInModel !== false ||
+      catalog.trainingProfile?.literalNgramStringsInModel !== false ||
+      catalog.trainingProfile?.independentHoldout !== false ||
+      catalog.trainingProfile?.nativeValidation !== false ||
       JSON.stringify(catalog.usePolicy.permitted) !== JSON.stringify([
         "source-acquisition",
         "extractor-development",

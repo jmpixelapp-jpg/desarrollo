@@ -2455,3 +2455,14 @@ Archivos: `src/narrative-cross-document-temporal-audit.ts`, `tests/narrative-cro
 Commits: `87ec51175ee951c243735dda247ae816e180e14d`, `7abb1827974830ff118e5d259e3bcb871d54ba77`, `02cd5eefcfe3965f207dbd47c546568bb48b1122`, `a12964ebee085b6731523644236d3f7a3925b457`.
 
 Verificación automática de CI pendiente; no se afirma aprobación de build o pruebas.
+
+
+## 2026-12-05 — integración de cronología entre capítulos
+
+Se añadió una síntesis que recibe el contexto de obra y la auditoría temporal interdocumental, valida sus extremos y revisiones, y construye un índice global de acontecimientos y relaciones. Detecta ciclos before/after que atraviesan capítulos sin resolverlos automáticamente. Las relaciones de intervalo no se convierten en precedencia.
+
+Archivos: `src/narrative-work-chronology-synthesis.ts`, `tests/narrative-work-chronology-synthesis.test.mjs`, `docs/SINTESIS_CRONOLOGICA_GLOBAL_OBRA.md`, exportación en `src/index.ts`.
+
+Commits: `0e1314711e77d88b828d7b83487cf6e76efc01d6`, `82169c72a03b802b9b52ce7a035d9451899c3a1e`, `ad518df889f16649421072d6d5059b851b9f5e75`, `5a1a32ae0e83c46d1322e4da58a4a0c060c76b15`.
+
+CI/typecheck/build no confirmados.

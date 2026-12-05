@@ -53,7 +53,10 @@ function httpsUrl(value, label) {
   let url;
   try { url = new URL(text); } catch { throw new TypeError(label + " no es URL válida."); }
   if (url.protocol !== "https:" || !url.hostname) throw new TypeError(label + " debe usar HTTPS.");
-  return url.href;
+  return text;
+}
+function compareText(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
 }
 function baseLanguage(locale) {
   return locale.split("-")[0].toLowerCase();
@@ -168,9 +171,8 @@ export function buildDevelopmentSourceCandidateInventory(manifest, targetCatalog
 
   const languages = TARGET_LANGUAGE_CODES.map(code => {
     const candidates = grouped.get(code).sort((left, right) =>
-      left.sourceLocale.localeCompare(right.sourceLocale) ||
-      left.title.localeCompare(right.title) ||
-      left.sourcePath.localeCompare(right.sourcePath)
+      compareText(left.sourceLocale, right.sourceLocale) ||
+      compareText(left.sourcePath, right.sourcePath)
     );
     const target = targetCatalog.packages.get(code);
     return Object.freeze({

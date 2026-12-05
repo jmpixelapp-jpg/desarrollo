@@ -3724,3 +3724,8 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - No se añadió dependencia de runtime: dependencies, optionalDependencies y peerDependencies deben seguir vacías. Se ajustó la prueba para permitir únicamente hyparquet 1.34.1 y TypeScript como herramientas de desarrollo fijadas.
 - Cambio de prueba: commit bea5529662f323c21b10bacbed259d9e4e5ffe65. Validación CI posterior pendiente.
 - El fallo anterior no afectaba los builds independientes de Áreas 2/3; la suite Área 2 había fallado por esta aserción desactualizada. No se modificó ni relajó el control de imports externos del código de producto.
+### Validación CI — política de dependencias de desarrollo DATA-30 (2026-12-05)
+
+- La integración Área 2→3 #47459014560 terminó SUCCESS. Incluyó build independiente de Área 2, suite completa de Área 2 y los controles de corpus permitidos.
+- La prueba de política corregida acepta hyparquet 1.34.1 únicamente como dependencia de desarrollo, mantiene vacíos dependencies/optionalDependencies/peerDependencies y no amplía imports de runtime.
+- Los pasos de adquisición DATA-101/DATA-110 y exportación DATA-149 permanecieron skipped por política; la auditoría externa también permaneció skipped. No se adquirió corpus externo.

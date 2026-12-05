@@ -109,3 +109,15 @@ Agregado: **5 documentos**, **1.266.629 puntos de código**, **1.294.491 bytes**
 La adquisición fue real, pero temporal: los cinco textos se descargaron, procesaron y auditaron en el runner efímero y se borraron al acabar. No existe todavía una copia persistente de desarrollo en una máquina del propietario y no se subió texto fuente al repositorio. La copia local puede generarse en un workspace privado nuevo con el comando de la sección 4.
 
 **Próxima revisión:** el informe de ejecución no separaba `scriptFit` de `directionFit` ni contaba las unidades con letras de varias escrituras. DATA-186 agrega esos conteos agregados (solo escrituras/direcciones/unidades, nunca superficies ni excerpts) para diagnosticar `mixed` en la siguiente adquisición.
+
+## 9. DATA-186 — diagnóstico de `mixed`
+
+La segunda adquisición real [#47477182958](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477182958) volvió a pasar todas las pruebas de Área 2, descargó y auditó las cinco fuentes fijadas y limpió el workspace efímero. El informe ahora diferencia escrituras y dirección:
+
+- Tomóchic (es): `scriptFit=mixed`, `directionFit=mixed`; se observaron árabe (2 chunks) y hebreo (2 chunks), además de LTR (2) y RTL (2). Siete puntos árabes y tres hebreos en el escaneo agregado; cero unidades ortográficas con más de una escritura.
+- I Canti (it): `scriptFit=mixed`, `directionFit=consistent`; griego y cirílico aparecieron cada uno en un chunk, con dirección LTR; 71 puntos griegos y dos cirílicos; cero unidades mixtas.
+- En, fr y pt: ambos perfiles consistent; ninguna escritura inesperada ni unidad mixta.
+
+La señal de español es compatible con OCR residual, pero no basta para corregirla automáticamente. Las secuencias griegas de I Canti podrían ser citas clásicas legítimas; los dos caracteres cirílicos deben cotejarse con la edición. El sistema no elimina, translitera ni sustituye caracteres para cambiar el estado de calidad.
+
+Ficha técnica: [DATA-186 — diagnóstico de escritura y dirección sin revelar texto fuente](DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md). Los nuevos campos agregan solo nombres de escrituras/direcciones y conteos, nunca excerpts ni superficies.

@@ -19,7 +19,7 @@ Genera \`1/data/own-language-packs/reviews/morphology-syntax-review-kit-v0.1.0/r
 
 ## Revisar y auditar
 
-Los revisores nativos entregan \`native-reviews.jsonl\` (accept/revise/reject). Para los 134 elementos regionales se reciben además dos revisiones por variante exacta en \`regional-reviews.jsonl\`, con evidencia de especialización regional. La pista \`rights-reviews.jsonl\` confirma o rechaza procedencia/derechos por separado.
+Los revisores nativos entregan \`native-reviews.jsonl\` (accept/revise/reject). Para los 134 elementos regionales se reciben además dos revisiones por variante exacta en \`regional-reviews.jsonl\`, con evidencia de especialización regional. La pista \`rights-reviews.jsonl\` confirma o rechaza procedencia/derechos por separado. Para cada muestra, un mismo `reviewerReference` no puede ocupar dos carriles distintos (lingüístico, regional o derechos); el mismo panel sí puede revisar varias muestras dentro de su carril. Esta regla evita que una sola identidad declarada cuente dos veces para una misma entrada.
 
 \`\`\`bash
 npm run audit:morphology-syntax-reviews --prefix 1 -- --native-reviews data/own-language-packs/reviews/morphology-syntax-review-kit-v0.1.0/native-reviews.jsonl --regional-reviews data/own-language-packs/reviews/morphology-syntax-review-kit-v0.1.0/regional-reviews.jsonl --rights-reviews data/own-language-packs/reviews/morphology-syntax-review-kit-v0.1.0/rights-reviews.jsonl

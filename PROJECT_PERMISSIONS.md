@@ -20,8 +20,8 @@ La versión registrada contiene exactamente 30 fuentes/idiomas: 27 obras del rep
 
 ## Usos prohibidos
 
-- Entrenar, ajustar, evaluar o crear modelos, perfiles estadísticos, n-gramas o datasets derivados a partir de los textos autorizados.
-- Incorporar textos, frases, extractos, OCR, anotaciones o perfiles derivados a la biblioteca o al producto.
+- No se permite entrenar, ajustar, evaluar o crear modelos, perfiles estadísticos, n-gramas o datasets derivados a partir de los textos autorizados.
+- No se permite incorporar textos, frases, extractos, OCR, anotaciones o perfiles derivados a la biblioteca o al producto.
 - Publicar, versionar, adjuntar a artefactos CI o conservar fuera del proceso temporal el contenido bruto.
 - Usar una fuente que no esté incluida exactamente en la allowlist o inferir que otra obra tiene los mismos derechos por pertenecer al mismo repositorio.
 

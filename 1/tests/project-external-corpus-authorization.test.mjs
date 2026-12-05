@@ -18,7 +18,7 @@ test("owner permission limits the 30-source allowlist to transient functional te
     assert.match(document, /OWNER-CC0-PD-TEST-VALIDATION-2026-12-05/u);
     assert.match(document, /authorized-literature-sources-v1\.json/u);
     assert.match(document, /pruebas funcionales y validación del runtime/u);
-    assert.match(document, /No se permite entrenar modelos/u);
+    assert.match(document, /No se permite entrenar, ajustar, evaluar o crear modelos/u);
     assert.match(document, /No se permite.*incorporar.*producto/isu);
   }
   assert.match(permission, /dos (?:revisores|hablantes)/u);

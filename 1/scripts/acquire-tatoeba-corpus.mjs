@@ -41,7 +41,7 @@ export async function loadSourceRegistry(filePath = REGISTRY_PATH) {
       ownerAuthorization.evaluationAllowed !== false ||
       ownerAuthorization.productIncorporationAuthorized !== false ||
       ownerAuthorization.redistributionAllowed !== false) {
-    throw new Error("El registro no refleja el permiso estrecho vigente: Tatoeba permanece bloqueado y solo la lista de literatura CC0/dominio público puede adquirirse.");
+    throw new Error("El registro no refleja el permiso vigente: Tatoeba permanece bloqueado; solo la allowlist RUNTIME-30 separada permite pruebas temporales de runtime, nunca adquisición Tatoeba.");
   }
   const tatoeba = registry.sources?.find((source) => source.id === "tatoeba");
   if (!tatoeba || !Array.isArray(tatoeba.languageCodes) || tatoeba.languageCodes.length !== 30) {

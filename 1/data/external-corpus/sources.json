@@ -6,7 +6,7 @@
     "authorizedAt": "2026-12-04",
     "reaffirmedAt": "2026-12-04",
     "authorizedBy": "project-owner",
-    "scope": "This Tatoeba registry remains reference-only and suspended. Separate RUNTIME-30 allowlist grants acquisition only to 30 explicitly registered CC0/public-domain literature sources.",
+    "scope": "Tatoeba remains reference-only and suspended. The separate RUNTIME-30 CC0/public-domain allowlist permits only temporary functional tests and runtime validation; it does not authorize Tatoeba downloads, training or product incorporation.",
     "referenceUseAllowed": true,
     "externalDownloadAllowed": false,
     "externalImportAllowed": false,
@@ -25,15 +25,25 @@
     "thirdPartyDerivedResourcesReferenceOnly": true,
     "independentOriginalDevelopmentAllowed": true,
     "noRepeatOwnerApprovalForReferenceConsultation": true,
-    "currentPolicyId": "OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05",
+    "currentPolicyId": "OWNER-CC0-PD-TEST-VALIDATION-2026-12-05",
     "conditions": [
-      "Tatoeba remains blocked for downloading, import, processing, evaluation, training and product incorporation",
-      "only authorized-literature-sources-v1.json grants the narrow CC0/public-domain literature scope",
+      "Tatoeba remains blocked for downloading, importing, processing, evaluation, training and product incorporation",
+      "only authorized-literature-sources-v1.json grants temporary acquisition for RUNTIME-30 functional testing and runtime validation",
       "the allowlist permits only CC0-1.0 or individually verified public-domain works with source provenance",
       "CC BY, CC BY-SA, CC BY-NC, CC BY-ND and unknown/unverified licences are excluded",
       "generic adapters, Common Voice, UD, LitBank and StorySparkQA remain blocked",
-      "raw text is ephemeral and must never be committed or uploaded"
-    ]
+      "raw text is ephemeral and must never be committed or uploaded",
+      "external-text model/profile/n-gram training is prohibited"
+    ],
+    "notes": [
+      "Tatoeba remains excluded from the RUNTIME-30 allowlist; the separate 30-source literature permit is only for temporary runtime tests and validation, never training."
+    ],
+    "testOnlyNotes": [
+      "Tatoeba itself is not authorized for runtime test acquisition.",
+      "Only the separate exact 30-source CC0/public-domain literature allowlist may be used temporarily for functional tests/runtime validation.",
+      "No external model/profile training or product incorporation is permitted."
+    ],
+    "status": "Tatoeba reference-only and suspended; no Tatoeba text acquisition/import, including in-memory tests; RUNTIME-30 literature tests use a separate exact allowlist only"
   },
   "sources": [
     {

@@ -66,3 +66,8 @@ test("orders the complete project review queue by locale-independent ordinal ord
   "global-reference-review","precedence-cycle","unlinked-character-state-event","unlinked-knowledge-entry"
  ]);
 });
+
+test("rejects empty or repeated unlinked knowledge entry identifiers",()=>{
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:{...knowledge,unlinkedEntryIds:["orphan","orphan"]},characterStateChronology:states,epistemicCoherence:epistemic}),/duplicada/u);
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:{...knowledge,unlinkedEntryIds:[""]},characterStateChronology:states,epistemicCoherence:epistemic}),/ID no vacío/u);
+});

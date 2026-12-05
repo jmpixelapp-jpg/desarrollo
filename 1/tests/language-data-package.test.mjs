@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import {
   LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES,
+  LANGUAGE_DATA_PACKAGE_OPTIONAL_FAMILIES,
   LANGUAGE_DATA_PACKAGE_SCHEMA_VERSION,
   validateLanguageDataPackageManifest,
   verifyLanguageDataPackageAssets
@@ -90,6 +91,20 @@ test("un recurso auténtico propio aporta solo su familia y mantiene el resto de
   assert.equal(result.completeness.status, "partial");
   assert.equal(result.completeness.resourceCount, 1);
   assert.ok(result.completeness.missingFamilies.includes("syntax"));
+  assert.equal(result.completeness.structurallyComplete, false);
+});
+
+test("morphology paradigm resources are optional and do not create false package completeness", () => {
+  assert.deepEqual(LANGUAGE_DATA_PACKAGE_OPTIONAL_FAMILIES, ["morphology-paradigms"]);
+  const result = validateLanguageDataPackageManifest(manifest([
+    resource("morphology-paradigms")
+  ]));
+  assert.equal(result.status, "valid");
+  assert.equal(result.completeness.status, "partial");
+  assert.equal(result.completeness.resourceCount, 1);
+  assert.equal(result.completeness.requiredFamilyCount, LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES.length);
+  assert.equal(result.completeness.missingFamilyVariantPairs.length,
+    LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES.length);
   assert.equal(result.completeness.structurallyComplete, false);
 });
 

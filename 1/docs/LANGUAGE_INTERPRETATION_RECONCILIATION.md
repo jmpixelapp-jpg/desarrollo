@@ -36,6 +36,12 @@ Valida:
 
 La salida contiene cobertura por dimensión, decisiones de sentido, papeles semánticos, interpretación literal/no literal, nota cultural y registro cuando vienen respaldados por una entrada aprobada, una lista de hallazgos y un inventario único de evidencia.
 
+## Verificación de evidencia contextual — motor 0.4.0
+
+La API de reconciliación acepta opcionalmente `contextText` y `contextStartUtf16`, extraídos del bloque original por el runtime. Cuando las capas de significado contextual o pragmática declaran una ventana ampliada, el reconciliador exige que sus límites coincidan con esa ventana. Cada pista positiva/contradictoria debe señalar un span válido dentro del texto original, fuera del span del término/expresión, y su contenido debe coincidir con la pista tras Unicode Full Case Folding sensible a turco. También se comprueba que los conteos y la puntuación correspondan a las evidencias suministradas. Los spans desplazados, las pistas que no aparecen en la fuente y las ventanas que no contienen la oración se rechazan; no se reparan ni se reinterpretan automáticamente.
+
+Esta verificación no prueba que una pista sea lingüísticamente correcta ni que un sentido sea verdadero; prueba que la evidencia citada realmente existe en la ventana fuente y que los resultados de las capas se refieren al mismo texto. La revisión lingüística independiente sigue siendo obligatoria.
+
 ## Cómo trata incertidumbre y conflictos
 
 - Varias lecturas de igual evidencia siguen marcadas como ambiguas.

@@ -3329,3 +3329,15 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Documentar e incluir exportación pública.
 - [ ] Verificar typecheck, build y suite completa en CI sobre el HEAD final.
 - [ ] Conectar la salida validada con los consumidores de conocimiento y síntesis de acontecimientos mediante adaptación explícita; no asumir integración automática hasta probarla.
+
+
+## 2026-12-05 — relaciones temporales interdocumentales
+
+- [x] Definir un contrato explícito de relaciones temporales entre documentos.
+- [x] Validar los extremos de eventos y evidencia exacta de snapshot/revisión.
+- [x] Mantener los enlaces como candidate/ambiguous.
+- [x] Detectar ciclos de precedencia estricta before/after sin inferir su resolución.
+- [x] Mantener relaciones de intervalo separadas de precedencia estricta.
+- [x] Añadir pruebas y documentación.
+- [ ] Ejecutar y verificar CI, typecheck, build y suite completa.
+- [ ] Integrar la auditoría en la síntesis global de acontecimientos con procedencia y revisión humana.

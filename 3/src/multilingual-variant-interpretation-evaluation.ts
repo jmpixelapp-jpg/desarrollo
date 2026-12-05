@@ -135,7 +135,7 @@ export function evaluateMultilingualInterpretationByVariant(
   for (const item of input.units) {
     const record = item && typeof item === "object" ? recordById.get(item.recordId) : undefined;
     const key = record && nonEmpty(item.phenomenon)
-      ? [item.recordId, item.language, item.phenomenon].join("\\u0000")
+      ? [item.recordId, item.language, item.phenomenon].join("\u0000")
       : "";
     if (!record || item.language !== record.language || !key || unitKeys.has(key)) {
       throw new TypeError("Cada unidad debe pertenecer a un registro declarado, conservar su idioma y ser globalmente única.");

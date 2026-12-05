@@ -148,7 +148,7 @@ export function buildNarrativeWorkContext(input: {
       reportCharacterIds.add(character.characterId);
       for(const [field,ids,allowed] of [["cooccurringEventIds",character.cooccurringEventIds,reportEventIds],["sourceImpactIds",character.sourceImpactIds,reportImpactIds],["targetImpactIds",character.targetImpactIds,reportImpactIds]] as const){
         if(!Array.isArray(ids)||new Set(ids).size!==ids.length) throw new RangeError(field+" no puede contener referencias duplicadas.");
-        for(const id of ids) if(!allowed.has(id)) throw new RangeError((field === "sourceImpactIds" ? "Impacto fuente inexistente o fuera del reporte: " : field === "targetImpactIds" ? "Impacto destino inexistente o fuera del reporte: " : "Evento de coocurrencia inexistente o fuera del reporte: ")+id+".");
+        for(const id of ids) if(!allowed.has(id)) throw new RangeError((field === "sourceImpactIds" ? "impacto fuente inexistente o fuera del reporte: " : field === "targetImpactIds" ? "impacto destino inexistente o fuera del reporte: " : "evento de coocurrencia inexistente o fuera del reporte: ")+id+".");
       }
       const scopedCharacterId=documentId+"@"+snapshot.revision+"::"+character.characterId;
       characters.push(Object.freeze({scopedCharacterId,sourceCharacterId:character.characterId,documentId,revision:snapshot.revision,

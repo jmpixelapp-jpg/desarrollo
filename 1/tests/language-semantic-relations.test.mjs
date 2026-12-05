@@ -386,3 +386,30 @@ test("rejects malformed token and dependency records without throwing",async()=>
     assert.deepEqual(result.candidates,[]);
   }
 });
+
+
+test("rejects duplicate and empty dependency arcs before semantic-role extraction",async()=>{
+  const {analyzeLanguageSemanticRelations}=await import("../dist/index.js");
+  const {loaded}=await loadFrames();
+  assert.equal(loaded.status,"loaded");
+  const malformed=[
+    [...DEPENDENCIES,DEPENDENCIES[0]],
+    [{...DEPENDENCIES[0],relation:"   "}]
+  ];
+  for(const dependencies of malformed){
+    const sentence={
+      index:0,startUtf16:0,endUtf16:SENTENCE.length,text:SENTENCE,status:"analyzed",
+      candidates:[{
+        entryId:"synthetic-invalid-dependency-arc",annotationKind:"dependency-tree",
+        tokens:TOKENS,dependencies
+      }]
+    };
+    const result=analyzeLanguageSemanticRelations({
+      languageTag:"en",sentence,entries:loaded.entries
+    });
+    assert.equal(result.status,"partial");
+    assert.equal(result.coverage.matchedFrameCount,0);
+    assert.equal(result.coverage.relationCount,0);
+    assert.deepEqual(result.candidates,[]);
+  }
+});

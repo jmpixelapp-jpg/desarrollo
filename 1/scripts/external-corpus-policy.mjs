@@ -1,9 +1,9 @@
 /**
- * Narrow owner authorization for transient RUNTIME-30 functional tests only.
- * No external-text model/profile training or product/library incorporation.
+ * Owner authorization for bounded RUNTIME-30 statistical training from the exact CC0/public-domain literature allowlist.
+ * Raw source text remains transient; generic and legacy corpus adapters remain blocked.
  * Generic and legacy corpus adapters remain blocked.
  */
-export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-CC0-PD-TEST-VALIDATION-2026-12-05";
+export const EXTERNAL_CORPUS_POLICY_ID = "OWNER-CC0-PD-TRAINING-2026-12-05";
 export const LEGACY_REFERENCE_ONLY_POLICY_ID = "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03";
 
 const DENIED_LICENSES = new Set([
@@ -31,10 +31,10 @@ function rejectSource(sourceId, code, message) {
   throw error;
 }
 
-/** Reject any attempt to use external texts for model/profile training. */
-export function assertExternalTrainingDisabled(operation = "external text model training") {
+/** Reject broad legacy training routes; the dedicated allowlisted trainer is separate. */
+export function assertExternalTrainingDisabled(operation = "generic external text model training") {
   const error = new Error(
-    "BLOCKED: " + operation + " is not permitted. The owner allows the closed CC0/public-domain list only for transient functional tests and runtime validation."
+    "BLOCKED: " + operation + " is not permitted through generic adapters. Use only the dedicated RUNTIME-30 trainer and the exact 30-source CC0/public-domain allowlist."
   );
   error.code = "EXTERNAL_TRAINING_DISABLED";
   throw error;
@@ -43,8 +43,8 @@ export function assertExternalTrainingDisabled(operation = "external text model 
 /** Block broad adapters; they are not covered by the narrow testing grant. */
 export function assertExternalCorpusOperationDisabled(operation = "legacy external corpus operation") {
   const error = new Error(
-    "BLOCKED: " + operation + " is outside the reference-only external-resource policy for non-allowlisted sources and outside the narrow RUNTIME-30 test/validation grant " +
-    EXTERNAL_CORPUS_POLICY_ID + ". Only the exact 30-source CC0/public-domain allowlist may be used temporarily for RUNTIME-30 functional tests/runtime validation. No external model/profile training is allowed; generic Tatoeba/Common Voice/UD and historical adapters remain disabled."
+    "BLOCKED: " + operation + " is outside the reference-only external-resource policy for non-allowlisted sources and outside the RUNTIME-30 owner grant " +
+    EXTERNAL_CORPUS_POLICY_ID + ". Only the exact 30-source CC0/public-domain allowlist may enter the dedicated statistical-profile training path. Generic Tatoeba/Common Voice/UD and historical adapters remain disabled; raw source text must never be persisted, printed, uploaded or committed."
   );
   error.code = "EXTERNAL_CORPUS_OPERATION_DISABLED";
   throw error;
@@ -106,3 +106,6 @@ export function assertApprovedTestValidationSource(source) {
   }
   rejectSource(id,"SOURCE_NOT_ALLOWLISTED","This source family is outside the RUNTIME-30 allowlist.");
 }
+
+/** Explicit alias used by the dedicated allowlisted training pipeline. */
+export const assertApprovedTrainingSource = assertApprovedTestValidationSource;

@@ -7,7 +7,7 @@
 - La allowlist mantiene las mismas 30 fuentes, pero ahora declara `trainingAllowed=false`, `modelCreationAllowed=false`, `derivedProfileCreationAllowed=false`, `productIncorporationAllowed=false`, `functionalTestingAllowed=true` y `runtimeValidationAllowed=true`.
 - La prueba automatizada distingue ingestión/reconstrucción técnica de gold lingüístico. La aceptación humana sigue 0/30 idiomas y 0/97 variantes.
 - Las ejecuciones del antiguo workflow de entrenamiento que permanezcan queued/pending deben cancelarse manualmente desde GitHub Actions; no se reportarán como ejecutadas. El nuevo workflow reemplaza el contenido de esa ruta y no entrena ni publica artefactos.
-- CI de esta corrección: pendiente de resultados completos. No extrapolar las cifras de una ejecución anterior a la nueva versión test-only.
+- CI de esta corrección, commit e68338a: 2.247/2.247 pruebas RUNTIME-30 y 9/9 controles de permiso/procedencia success (#47493850517); matriz Node 26/Unicode success en Ubuntu, macOS y Windows (#47493850537). QA de paquetes propios e integración transversal (#47493850509) aún in_progress al corte. Workflow de textos reales (#47493850519) compiló y superó guardas, pero seguía ejecutando descarga temporal/validación; no afirmar 30/30 hasta su reporte. No extrapolar cifras de una versión anterior a la nueva política.
 
 Archivos clave: `AGENTS.md`, `PROJECT_PERMISSIONS.md`, allowlist JSON, `external-corpus-policy.mjs`, script temporal de pruebas, sus tests y workflow RUNTIME-30.
 

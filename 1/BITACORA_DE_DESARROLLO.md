@@ -1,3 +1,19 @@
+## 2026-12-05 — RUNTIME-30: corrección bibliográfica y CI de validación temporal
+
+- Commit en `main`: `e68338ab33909334c1b3ec9fb64d292614930c06`.
+- `authorIdentityMatches` coteja primero tokens de nombre/apellido completos y luego iniciales, sin reutilizar la misma palabra observada; evita falsos rechazos de nombres en orden bibliográfico y el falso positivo de una palabra que satisface dos iniciales.
+- Se corrigió la prueba de consistencia del permiso para exigir la prohibición de entrenar, ajustar, evaluar o crear modelos/perfiles/n-gramas con los textos externos.
+- CI [#47493850517](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47493850517): 2.247/2.247 tests de RUNTIME-30 y 9/9 verificaciones de permiso/procedencia PASS.
+- CI [#47493850537](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47493850537): matriz Node.js 26 y pruebas Unicode/multilingües PASS en Ubuntu, macOS y Windows; QA de paquetes propios seguía en curso al corte.
+- CI [#47493850509](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47493850509): integración transversal 1–3 en curso al corte.
+- CI [#47493850519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47493850519): compilación y guardas test-only PASS; descarga temporal/ejecución real sobre 30 idiomas aún in_progress. Sin reporte final, no se declara adquisición ni validación 30/30.
+- Se verificó que los pasos antiguos Tatoeba/UD/Common Voice/entrenamiento del workflow general tienen `if: false`; no se ejecutaron.
+- Alcance vigente: solo pruebas funcionales y validación de runtime con las 30 fuentes CC0/dominio público allowlisted. Sin entrenamiento, modelos, perfiles estadísticos/n-gramas, datasets derivados, integración al producto ni persistencia de texto/OCR.
+- Aceptación lingüística gold continúa 0/30 idiomas y 0/97 variantes; esta CI comprueba software/ingestión/reconstrucción, no calidad lingüística humana.
+- Próximo: cerrar reporte de validación real, finalizar QA e integración; después usar métricas por fenómeno/idioma para corregir morfología, sintaxis, contexto, relaciones y pragmática sin inflar aceptación.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: corrección contextual y validación técnica del corte
 
 - Se corrigió cueEvidence en language-semantic-context.ts y language-pragmatics.ts: las búsquedas conservan una pista ya hallada al finalizar el recorrido, en vez de descartarla por ausencia de una segunda coincidencia.

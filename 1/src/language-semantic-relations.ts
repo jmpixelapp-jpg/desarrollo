@@ -633,7 +633,7 @@ function analyzeFrameCandidate(
         dependency.relation.trim().length === 0 ||
         !tokenIds.has(dependency.headId) || !tokenIds.has(dependency.dependentId) ||
         dependency.headId === dependency.dependentId) return null;
-    const key = dependency.headId + "\\u0000" + dependency.dependentId + "\\u0000" + dependency.relation;
+    const key = dependency.headId + "\u0000" + dependency.dependentId + "\u0000" + dependency.relation;
     if (dependencyKeys.has(key)) return null;
     dependencyKeys.add(key);
   }

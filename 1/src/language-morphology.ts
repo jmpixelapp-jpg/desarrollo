@@ -6,6 +6,7 @@
  * retain every distinct approved analysis.
  */
 import { resolveLanguageTag } from "./language-catalog.js";
+import { validateLanguageDataPackageManifest, verifyLanguageDataPackageAssets, MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES } from "./language-data-package.js";
 import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
 import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
 
@@ -15,6 +16,8 @@ export const MAX_LANGUAGE_MORPHOLOGY_ENTRIES = 250_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TOKENS = 100_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS = 1_048_576;
 export const MAX_LANGUAGE_MORPHOLOGY_SURFACE_GRAPHEMES = 2_048;
+export const MAX_LANGUAGE_MORPHOLOGY_PACKAGE_RESOURCE_BYTES = 16 * 1024 * 1024;
+export const MAX_LANGUAGE_MORPHOLOGY_PACKAGE_TOTAL_BYTES = 32 * 1024 * 1024;
 
 const UPOS = new Set([
   "ADJ", "ADP", "ADV", "AUX", "CCONJ", "DET", "INTJ", "NOUN", "NUM",
@@ -150,6 +153,8 @@ export type LanguageMorphologyResult =
   | LanguageMorphologySuccess
   | LanguageMorphologyUnavailable
   | LanguageMorphologyFailure;
+
+const VERIFIED_MORPHOLOGY_ENTRY_COLLECTIONS = new WeakSet<object>();
 
 interface TrieNode {
   readonly children: Map<string, TrieNode>;
@@ -460,6 +465,138 @@ function dictionaryScan(
   return Object.freeze(output);
 }
 
+
+export async function loadApprovedLanguageMorphologyFromPackage(input: unknown): Promise<{
+  readonly status: "loaded" | "pending" | "unavailable" | "rejected";
+  readonly entries: readonly LanguageMorphologyEntry[];
+  readonly packageId?: string;
+  readonly languageTag: string;
+  readonly resourceIntegrity?: readonly { readonly resourceId: string; readonly sha256: string; readonly byteLength: number }[];
+  readonly error?: { readonly code: string; readonly message: string };
+}> {
+  const blocked = (status: "pending" | "unavailable" | "rejected", languageTag: string, code: string, message: string, packageId?: string) =>
+    Object.freeze({ status, entries: Object.freeze([]) as readonly LanguageMorphologyEntry[], languageTag,
+      ...(packageId === undefined ? {} : { packageId }), error: Object.freeze({ code, message }) });
+  try {
+    if (!isRecord(input) || !onlyKeys(input, ["languageTag", "manifest", "assets"]) ||
+        !validLabel(input.languageTag, 128) || !Array.isArray(input.assets)) {
+      return blocked("rejected", "und", "invalid-morphology-package-input", "Invalid morphology package input.");
+    }
+    const locale = resolveLanguageTag(input.languageTag);
+    if (locale.status !== "catalogued") return blocked("rejected", input.languageTag, "unsupported-morphology-locale", "Unsupported locale.");
+    const checked = validateLanguageDataPackageManifest(input.manifest);
+    if (checked.status !== "valid") return blocked("rejected", locale.canonicalTag,
+      "invalid-package-" + checked.error.code, checked.error.message);
+    const manifest = checked.manifest;
+    if (manifest.baseLanguage !== locale.baseLanguage || !manifest.targetVariantTags.includes(locale.canonicalTag))
+      return blocked("rejected", locale.canonicalTag, "morphology-package-locale-mismatch", "Package locale mismatch.", manifest.packageId);
+    if (manifest.resources.length === 0 || manifest.resources.some(r =>
+      r.family !== "morphology" || r.format !== "jsonl" || r.origin !== "project-authored"))
+      return blocked("rejected", locale.canonicalTag, "morphology-package-resource-type-invalid", "Only project-authored morphology JSONL is supported.", manifest.packageId);
+    const resources = manifest.resources.filter(r => r.variantTags.includes(locale.canonicalTag));
+    if (resources.length === 0) return blocked("unavailable", locale.canonicalTag, "morphology-resource-missing", "No resource for exact locale.", manifest.packageId);
+    if (resources.some(r => r.review.status === "rejected")) return blocked("rejected", locale.canonicalTag, "morphology-review-rejected", "A resource review was rejected.", manifest.packageId);
+    if (resources.some(r => r.review.status !== "approved")) return blocked("pending", locale.canonicalTag, "morphology-review-pending", "Resource review is pending.", manifest.packageId);
+
+    const bytesById = new Map<string, Uint8Array>();
+    let totalBytes = 0;
+    for (const raw of input.assets as unknown[]) {
+      if (!isRecord(raw) || !onlyKeys(raw, ["resourceId", "bytes"]) ||
+          !validLabel(raw.resourceId, 128) || !(raw.bytes instanceof Uint8Array) || bytesById.has(raw.resourceId))
+        return blocked("rejected", locale.canonicalTag, "morphology-asset-invalid", "Invalid or duplicate resource asset.", manifest.packageId);
+      const bytes = new Uint8Array(raw.bytes);
+      if (!bytes.length || bytes.length > MAX_LANGUAGE_MORPHOLOGY_PACKAGE_RESOURCE_BYTES)
+        return blocked("rejected", locale.canonicalTag, "morphology-resource-too-large", "Resource byte limit exceeded.", manifest.packageId);
+      totalBytes += bytes.length;
+      if (totalBytes > MAX_LANGUAGE_MORPHOLOGY_PACKAGE_TOTAL_BYTES)
+        return blocked("rejected", locale.canonicalTag, "morphology-package-too-large", "Package byte limit exceeded.", manifest.packageId);
+      bytesById.set(raw.resourceId, bytes);
+    }
+    const streams = [...bytesById].map(([resourceId, bytes]) => ({
+      resourceId,
+      chunks: (async function* () {
+        for (let offset=0; offset<bytes.length; offset+=MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES)
+          yield bytes.slice(offset, offset+MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES);
+      })()
+    }));
+    const integrity = await verifyLanguageDataPackageAssets({
+      manifest, assets: streams,
+      limits: {
+        maxResourceBytes: MAX_LANGUAGE_MORPHOLOGY_PACKAGE_RESOURCE_BYTES,
+        maxTotalBytes: MAX_LANGUAGE_MORPHOLOGY_PACKAGE_TOTAL_BYTES,
+        maxChunks: Math.ceil(MAX_LANGUAGE_MORPHOLOGY_PACKAGE_RESOURCE_BYTES/MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES),
+        maxChunkBytes: MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES
+      }
+    });
+    if (integrity.status !== "verified") return blocked(
+      integrity.status === "unavailable" ? "unavailable" : "rejected",
+      locale.canonicalTag,
+      integrity.status === "mismatch" ? "morphology-resource-integrity-mismatch" : integrity.error.code,
+      integrity.status === "mismatch" ? "Actual bytes do not match manifest length/SHA-256." : integrity.error.message,
+      manifest.packageId
+    );
+
+    const entries: LanguageMorphologyEntry[] = [];
+    const ids = new Set<string>();
+    for (const resource of resources) {
+      const bytes = bytesById.get(resource.resourceId);
+      if (!bytes) return blocked("unavailable", locale.canonicalTag, "morphology-asset-missing", "Missing asset bytes.", manifest.packageId);
+      let jsonl: string;
+      try { jsonl = new TextDecoder("utf-8", { fatal:true, ignoreBOM:true }).decode(bytes); }
+      catch { return blocked("rejected", locale.canonicalTag, "morphology-invalid-utf8", "Resource is not valid UTF-8.", manifest.packageId); }
+      if (jsonl.startsWith("\uFEFF") || !jsonl.endsWith("\n"))
+        return blocked("rejected", locale.canonicalTag, "morphology-jsonl-encoding", "JSONL needs no BOM and final LF.", manifest.packageId);
+      const rows = jsonl.slice(0,-1).split("\n");
+      if (rows.length > MAX_LANGUAGE_MORPHOLOGY_ENTRIES)
+        return blocked("rejected", locale.canonicalTag, "morphology-entry-limit", "Too many morphology rows.", manifest.packageId);
+      for (const line of rows) {
+        if (!line) return blocked("rejected", locale.canonicalTag, "morphology-jsonl-blank", "Blank row.", manifest.packageId);
+        let row: unknown;
+        try { row=JSON.parse(line) as unknown; }
+        catch { return blocked("rejected", locale.canonicalTag, "morphology-jsonl-invalid", "Invalid JSON row.", manifest.packageId); }
+        if (!isRecord(row) || !onlyKeys(row, ["schemaVersion","entryId","variantTag","surfaceForm","lemma","upos","featureBundle"]) ||
+            row.schemaVersion !== LANGUAGE_MORPHOLOGY_SCHEMA_VERSION || !validLabel(row.entryId,128) ||
+            !validLabel(row.variantTag,128) || !resource.variantTags.includes(row.variantTag) ||
+            !validLabel(row.surfaceForm,512) || !validLabel(row.lemma,512) ||
+            typeof row.upos !== "string" || !UPOS.has(row.upos) || typeof row.featureBundle !== "string")
+          return blocked("rejected", locale.canonicalTag, "morphology-row-invalid", "Invalid row schema or variant.", manifest.packageId);
+        if (row.variantTag !== locale.canonicalTag) continue;
+        if (ids.has(row.entryId)) return blocked("rejected", locale.canonicalTag, "morphology-entry-duplicate", "Duplicate entry ID.", manifest.packageId);
+        ids.add(row.entryId);
+        const candidate: LanguageMorphologyEntry = Object.freeze({
+          schemaVersion: LANGUAGE_MORPHOLOGY_SCHEMA_VERSION, entryId: row.entryId,
+          languageTag: manifest.baseLanguage, variantTag: row.variantTag,
+          surfaceForm: row.surfaceForm, lemma: row.lemma, upos: row.upos, featureBundle: row.featureBundle,
+          resourceId: resource.resourceId, resourceSha256: resource.sha256,
+          sourceType: "project-original", sourceReference: resource.sourceReference,
+          license: "project-owned", licenseUrl: "urn:motor-literario:project-owned",
+          allowedOperations: Object.freeze(["runtime-analysis"]),
+          rightsStatus: "approved", rightsEvidenceReference: resource.rightsGrantReference,
+          underlyingTextRightsStatus: "approved", underlyingTextRightsReference: resource.rightsGrantReference,
+          reviewStatus: "approved", reviewerReferences: Object.freeze([...resource.review.reviewerReferences].slice(0,2)),
+          reviewEvidenceReference: resource.review.evidenceReference, reviewedAt: resource.review.reviewedAt!
+        });
+        const valid = validateEntry(candidate);
+        if ("status" in valid) return blocked("rejected", locale.canonicalTag, valid.error.code, valid.error.message, manifest.packageId);
+        entries.push(valid.entry);
+      }
+    }
+    if (!entries.length) return blocked("unavailable", locale.canonicalTag, "morphology-no-variant-rows", "No rows for exact variant.", manifest.packageId);
+    const frozen = Object.freeze(entries);
+    VERIFIED_MORPHOLOGY_ENTRY_COLLECTIONS.add(frozen);
+    return Object.freeze({
+      status: "loaded", packageId: manifest.packageId, languageTag: locale.canonicalTag,
+      entryCount: frozen.length,
+      resourceIntegrity: Object.freeze(integrity.resources.filter(item => resources.some(r=>r.resourceId===item.resourceId))
+        .map(item=>Object.freeze({resourceId:item.resourceId,sha256:item.actualSha256,byteLength:item.actualByteLength}))),
+      entries: frozen
+    });
+  } catch {
+    const tag=isRecord(input)&&typeof input.languageTag==="string"?input.languageTag:"und";
+    return blocked("rejected",tag,"morphology-package-error","Could not validate morphology package safely.");
+  }
+}
+
 export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyResult {
   if (!isRecord(input) || !onlyKeys(input, [
     "languageTag", "startUtf16", "text", "tokens", "entries"
@@ -468,8 +605,9 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
       input.text.length > MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS ||
       !Array.isArray(input.entries) || input.entries.length === 0 ||
       input.entries.length > MAX_LANGUAGE_MORPHOLOGY_ENTRIES ||
+      !VERIFIED_MORPHOLOGY_ENTRY_COLLECTIONS.has(input.entries as object) ||
       (input.tokens !== undefined && !Array.isArray(input.tokens))) {
-    return reject("invalid-morphology-input", "Se requieren locale, bloque, offsets, entradas aprobadas y tokens opcionales dentro de los límites.");
+    return reject("invalid-morphology-input", "Se requieren locale, bloque, offsets y un array de entradas cargado desde un paquete verificado.");
   }
 
   const language = resolveLanguageTag(input.languageTag);

@@ -2742,3 +2742,10 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Esto evita atribuir roles a fragmentos que no corresponden al texto original, incluso si la dependencia sintáctica y la etiqueta UPOS parecen compatibles.
 - Regresión sintética con `Mara` desplazado un carácter: exige cero candidatos y cero relaciones, sin promover evidencia inválida.
 - Commits `849c6a2` (validación) y `88535e3` (prueba). Build y suite pendientes.
+
+
+### RUNTIME-30 — integridad de dependencias sintácticas
+
+- Además de validar IDs únicos y spans UTF-16 contra el texto fuente, el candidato ahora se descarta si una dependencia apunta a un token inexistente o se conecta consigo misma.
+- Esto evita convertir una estructura sintáctica rota en una interpretación parcial que omite silenciosamente aristas inválidas.
+- Regresión sintética con endpoint inexistente; commits `a518f01` y `dcceefc`. Suite/build pendientes.

@@ -819,7 +819,7 @@ test("recognizes Portuguese retrospective and flashback markers without inferrin
  const cases=[
   ["Mara abriu a porta. Em flashback, ela partiu.","before"],
   ["Mara abriu a porta. Anos antes, ela partiu.","before"],
-  ["Mara abriu a porta. Em retrospecto, ela partiu.","before"]
+  ["Mara abriu a porta. Em retrospectiva, ela partiu.","before"]
  ];
  for(const [source,expected] of cases){
   const result=identifyNarrativeTemporalRelationCandidates(analyze(source,"pt"));

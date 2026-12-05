@@ -12,6 +12,11 @@ import {
   type LanguageMorphologyEntry,
   type LanguageMorphologyResult
 } from "./language-morphology.js";
+import {
+  isVerifiedLanguageMorphologyParadigmRuleCollection,
+  MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RULES,
+  type LanguageMorphologyParadigmRule
+} from "./language-morphology-paradigms.js";
 import { analyzeLanguageSyntax, MAX_LANGUAGE_SYNTAX_ENTRIES, type LanguageSyntaxEntry, type LanguageSyntaxResult } from "./language-syntax.js";
 import { reconcileLanguageMorphosyntax, type LanguageMorphosyntaxRelationsResult } from "./language-morphosyntax-relations.js";
 import {
@@ -88,6 +93,8 @@ export interface LanguageDocumentRuntimeInput {
   readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
   /** Optional double-reviewed inflected-form analyses for exact BCP 47 variants. */
   readonly approvedMorphologyEntries?: readonly LanguageMorphologyEntry[];
+  /** Optional project-owned, double-reviewed suffix paradigms for exact BCP 47 variants. */
+  readonly approvedMorphologyParadigmRules?: readonly LanguageMorphologyParadigmRule[];
   /** Optional dependency templates loaded from a verified syntax package. */
   readonly approvedSyntaxEntries?: readonly LanguageSyntaxEntry[];
   /** Optional entries from one or more verified project-owned semantic-context packages. */
@@ -133,7 +140,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly languageCandidateEvidence: "implemented-per-block-evidence-and-provisional-selection-not-calibrated";
   readonly characterNgramProfileEvidence: "optional-private-orthographic-log-likelihood-not-calibrated";
   readonly automaticLanguageDetection: "not-implemented";
-  readonly morphology: "optional-reviewed-exact-inflected-form-lookup";
+  readonly morphology: "optional-reviewed-exact-form-lookup-with-unicode-case-fold-and-variant-scoped-paradigm-generation";
   readonly syntax: "optional-reviewed-exact-sentence-dependency-template-lookup";
   readonly grammaticalRelations: "exact-reviewed-dependencies-and-connectors-aligned-to-clause-spans-with-upos-and-selected-explicit-ud-feats-diagnostics";
   readonly contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention";
@@ -317,6 +324,7 @@ interface ParsedRuntimeInput {
   readonly blockLanguageOverrides?: readonly LanguageDocumentRuntimeBlockLanguageOverride[];
   readonly approvedLexiconEntries?: readonly LanguageLexiconJsonlEntry[];
   readonly approvedMorphologyEntries?: readonly LanguageMorphologyEntry[];
+  readonly approvedMorphologyParadigmRules?: readonly LanguageMorphologyParadigmRule[];
   readonly approvedSyntaxEntries?: readonly LanguageSyntaxEntry[];
   readonly approvedSemanticContextEntries?: readonly LanguageSemanticContextEntry[];
   readonly approvedSemanticRelationEntries?: readonly LanguageSemanticRelationEntry[];
@@ -410,7 +418,7 @@ function failure(
 
 function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntimeFailure {
   if (!isRecord(value) || !onlyKeys(value, [
-    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "blockLanguageOverrides", "limits", "approvedLexiconEntries", "approvedMorphologyEntries", "approvedSyntaxEntries", "approvedSemanticContextEntries", "approvedSemanticRelationEntries", "approvedPragmaticsEntries", "characterNgramProfileJson", "characterNgramProfileSha256"
+    "projectId", "documentId", "revision", "fileName", "bytes", "encoding", "languageTag", "blockLanguageOverrides", "limits", "approvedLexiconEntries", "approvedMorphologyEntries", "approvedMorphologyParadigmRules", "approvedSyntaxEntries", "approvedSemanticContextEntries", "approvedSemanticRelationEntries", "approvedPragmaticsEntries", "characterNgramProfileJson", "characterNgramProfileSha256"
   ])) {
     return failure("rejected", "invalid-input", "La solicitud contiene campos no admitidos o no es un objeto.", "input");
   }
@@ -452,6 +460,14 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
        value.approvedMorphologyEntries.length > MAX_LANGUAGE_MORPHOLOGY_ENTRIES)) {
     return failure("rejected", "invalid-approved-morphology",
       "El recurso morfológico debe ser una lista no vacía dentro del máximo de entradas.", "input", languageTag);
+  }
+  if (value.approvedMorphologyParadigmRules !== undefined &&
+      (!Array.isArray(value.approvedMorphologyParadigmRules) ||
+       value.approvedMorphologyParadigmRules.length === 0 ||
+       value.approvedMorphologyParadigmRules.length > MAX_LANGUAGE_MORPHOLOGY_PARADIGM_RULES ||
+       !isVerifiedLanguageMorphologyParadigmRuleCollection(value.approvedMorphologyParadigmRules))) {
+    return failure("rejected", "invalid-approved-morphology-paradigms",
+      "Los paradigmas deben proceder de un paquete verificado y estar dentro del máximo de reglas.", "input", languageTag);
   }
   if (value.approvedSyntaxEntries !== undefined &&
       (!Array.isArray(value.approvedSyntaxEntries) || value.approvedSyntaxEntries.length === 0 ||
@@ -542,6 +558,8 @@ function parseInput(value: unknown): ParsedRuntimeInput | LanguageDocumentRuntim
       { approvedLexiconEntries: value.approvedLexiconEntries as readonly LanguageLexiconJsonlEntry[] }),
     ...(value.approvedMorphologyEntries === undefined ? {} :
       { approvedMorphologyEntries: value.approvedMorphologyEntries as readonly LanguageMorphologyEntry[] }),
+    ...(value.approvedMorphologyParadigmRules === undefined ? {} :
+      { approvedMorphologyParadigmRules: value.approvedMorphologyParadigmRules as readonly LanguageMorphologyParadigmRule[] }),
     ...(value.approvedSyntaxEntries === undefined ? {} :
       { approvedSyntaxEntries: value.approvedSyntaxEntries as readonly LanguageSyntaxEntry[] }),
     ...(value.approvedSemanticContextEntries === undefined ? {} :
@@ -864,6 +882,17 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
       }
     }
   }
+  if (parsed.approvedMorphologyParadigmRules !== undefined) {
+    for (const rule of parsed.approvedMorphologyParadigmRules) {
+      const ruleLocale = resolveLanguageTag(rule.variantTag);
+      if (ruleLocale.status !== "catalogued" || ruleLocale.canonicalTag !== rule.variantTag ||
+          ruleLocale.baseLanguage !== rule.languageTag ||
+          !declaredBlockResolutions.has(ruleLocale.canonicalTag)) {
+        return failure("rejected", "approved-morphology-paradigm-language-mismatch",
+          "Cada regla productiva debe corresponder a un tag exacto declarado en algún bloque.", "input", languageResolution.canonicalTag);
+      }
+    }
+  }
   if (parsed.approvedSyntaxEntries !== undefined) {
     for (const rawEntry of parsed.approvedSyntaxEntries as readonly unknown[]) {
       if (!isRecord(rawEntry) || typeof rawEntry.variantTag !== "string" || typeof rawEntry.languageTag !== "string") {
@@ -1116,7 +1145,9 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
         startUtf16: node.sourceRange.startUtf16,
         text: document.text.slice(node.sourceRange.startUtf16, node.sourceRange.endUtf16),
         tokens: wordSegments,
-        entries: parsed.approvedMorphologyEntries
+        entries: parsed.approvedMorphologyEntries,
+        ...(parsed.approvedMorphologyParadigmRules === undefined ? {} :
+          { paradigmRules: parsed.approvedMorphologyParadigmRules })
       });
       if (analysis.status === "rejected") {
         return failure("rejected", "runtime-morphology-" + analysis.error.code,

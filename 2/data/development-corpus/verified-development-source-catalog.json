@@ -1,0 +1,455 @@
+{
+  "schemaVersion": "1.0.0",
+  "catalogId": "AREA2-DATA185-OWNER-AUTHORIZED-LINGUISTIC-DEVELOPMENT-SOURCES",
+  "title": "Fuentes PD/CC0 verificadas para desarrollo lingüístico interno de DATA-30",
+  "purpose": "internal-component-development",
+  "authorizationDocument": "docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md",
+  "policyId": "OWNER-LINGUISTIC-MATERIALS-DEVELOPMENT-2026-12-04",
+  "sourceRepository": "tideswellgroup/multilingual-classics-markdown",
+  "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+  "licenseScope": "upstream-CC0-rendition-plus-separately-reviewed-public-domain-work-and-edition",
+  "usePolicy": {
+    "permitted": [
+      "source-acquisition",
+      "extractor-development",
+      "unicode-and-script-observation",
+      "segmentation-development",
+      "component-quality-assessment"
+    ],
+    "training": false,
+    "runtime": false,
+    "product": false,
+    "gold": false,
+    "redistribution": false
+  },
+  "languageCoverageLevel": "base-language-only-no-regional-variant-inference",
+  "rightsReviewRequiredPerResource": true,
+  "sources": [
+    {
+      "sampleId": "es-tomochic-1911-pd-cc0",
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "sourcePath": "books/es-MX/Heriberto Frías/Tomóchic.md",
+      "baseLanguage": "es",
+      "languageTag": "es",
+      "originalLanguageTag": "es",
+      "sourceLocale": "es-MX",
+      "family": "literary-corpus",
+      "title": "Tomóchic: Novela histórica mexicana",
+      "author": "Heriberto Frías",
+      "publicationYear": 1893,
+      "sourceEditionYear": 1911,
+      "authorDeathYear": 1925,
+      "additionalHumanContributors": [
+        {
+          "author": "José Ferrel y Félix",
+          "contribution": "prologue",
+          "deathYear": 1954
+        }
+      ],
+      "sourceProvider": "Internet Archive / University of Michigan scan, converted independently in the CC0 collection",
+      "sourceWorkUrl": "https://archive.org/details/agn0784.0001.001.umich.edu",
+      "sourceEditionEvidenceUrl": "https://commons.wikimedia.org/wiki/File:Tomochic;_novela_hist%C3%B3rica_mexicana_(IA_agn0784.0001.001.umich.edu).pdf",
+      "bibliographicEvidenceUrl": "https://publicaciones.iib.unam.mx/index.php/boletin/article/download/221/212#page=5",
+      "authorshipEvidenceUrl": "https://www.elem.mx/autor/datos/377",
+      "additionalContributorEvidenceUrl": "https://www.elem.mx/autor/datos/3005",
+      "workEvidenceUrl": "https://www.elem.mx/obra/datos/2491",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsReviewReference": "DATA163-ES-TOMOCHIC-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Brazil Lei 9.610/1998 art. 41: 70 years counted from 1 January after death. Heriberto Frías died 12 November 1925, so his term ended 31 December 1995; José Ferrel y Félix died 28 May 1954, so his prologue term ended 31 December 2024. The 1911 fifth edition predates the review by more than a century. The repository's content license dedicates its own Markdown rendition to CC0 1.0; the underlying work and preface are treated separately as public domain under the Brazilian term described above.",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "sourceQuality": "machine-ocr-with-known-line-disagreements-and-manual-scan-corrections",
+      "sourceQualityNote": "The pinned manifest labels the text noisy and reports 97% agreement across 8,339 primary-language body lines, with 244 divergent lines. Use only as an extraction/noise stress test; it is not a proofread gold text or native-reviewed evaluation sample.",
+      "targetCoverageNote": "Count only as the base Spanish tag es. The source collection labels the book es-MX, but no project es-MX native-variant attestation is claimed.",
+      "documentId": "DATA163-ES-TOMOCHIC-1893-1911",
+      "sourceWorkId": "HERIBERTO-FRIAS-TOMOCHIC-1893",
+      "manifestBook": {
+        "path": "books/es-MX/Heriberto Frías/Tomóchic.md",
+        "locale": "es-MX",
+        "title": "Tomóchic: Novela histórica mexicana",
+        "author": "Heriberto Frías",
+        "year": "1893",
+        "language": "es-MX",
+        "source": "Internet Archive",
+        "source_url": "https://archive.org/details/agn0784.0001.001.umich.edu",
+        "license": "Public domain in the United States",
+        "text_quality": "noisy"
+      },
+      "sourceNoteIncludes": [
+        "Machine OCR"
+      ],
+      "expectedFrontmatter": {
+        "title": "Tomóchic: Novela histórica mexicana",
+        "author": "Heriberto Frías",
+        "language": "es-MX",
+        "year": "1893",
+        "source": "Internet Archive",
+        "source_url": "https://archive.org/details/agn0784.0001.001.umich.edu",
+        "license": "Public domain in the United States"
+      },
+      "developmentUseScope": [
+        "extractor-development",
+        "unicode-and-script-observation",
+        "segmentation-development",
+        "component-quality-assessment"
+      ],
+      "developmentUseApproved": true,
+      "developmentUseReference": "DATA-159 + individual DATA-163/171/173 rights review"
+    },
+    {
+      "sampleId": "en-leaves-grass-1855-pd-cc0",
+      "documentId": "DATA163-EN-LEAVES-GRASS-1855",
+      "sourceWorkId": "WALT-WHITMAN-LEAVES-GRASS-1855",
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "sourcePath": "books/en-US/Walt Whitman/Leaves of Grass (1855).md",
+      "baseLanguage": "en",
+      "languageTag": "en",
+      "originalLanguageTag": "en",
+      "sourceLocale": "en-US",
+      "family": "literary-corpus",
+      "title": "Leaves of Grass",
+      "author": "Walt Whitman",
+      "publicationYear": 1855,
+      "sourceEditionYear": 1855,
+      "authorDeathYear": 1892,
+      "additionalHumanContributors": [],
+      "manifestBook": {
+        "path": "books/en-US/Walt Whitman/Leaves of Grass (1855).md",
+        "locale": "en-US",
+        "title": "Leaves of Grass",
+        "author": "Walt Whitman",
+        "year": "1855",
+        "language": "en-US",
+        "source": "Wikisource (en)",
+        "source_url": "https://en.wikisource.org/wiki/Leaves_of_Grass_%281855%29",
+        "license": "Public domain in the United States"
+      },
+      "sourceNoteIncludes": [
+        "Verbatim 1855 text as transcribed on English Wikisource from the first-edition page scans."
+      ],
+      "expectedFrontmatter": {
+        "title": "Leaves of Grass",
+        "author": "Walt Whitman",
+        "language": "en-US",
+        "year": "1855",
+        "source": "Wikisource (en)",
+        "source_url": "https://en.wikisource.org/wiki/Leaves_of_Grass_%281855%29",
+        "license": "Public domain in the United States"
+      },
+      "sourceWorkUrl": "https://en.wikisource.org/wiki/Leaves_of_Grass_%281855%29",
+      "sourceEditionEvidenceUrl": "https://en.wikisource.org/wiki/File:Leaves_of_Grass_%281855%29.djvu",
+      "bibliographicEvidenceUrl": "https://www.loc.gov/exhibits/whitman/leavesofgrass.html",
+      "authorshipEvidenceUrl": "https://home.nps.gov/people/walt-whitman.htm",
+      "workEvidenceUrl": "https://www.loc.gov/exhibits/whitman/leavesofgrass.html",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsReviewReference": "DATA163-EN-WHITMAN-1855-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Brazil Lei 9.610/1998 art. 41: 70 years counted from 1 January after death. Walt Whitman died on 26 March 1892, so the Brazilian patrimonial term ended on 31 December 1962. The 1855 Brooklyn first edition is the source edition. The repository's CC0 1.0 dedication covers its own Markdown rendition; the underlying work and edition are separately treated as public domain under the Brazilian term.",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "sourceQuality": "scan-backed-transcription-of-1855-first-edition",
+      "sourceQualityNote": "The upstream source note states that the text follows the 1855 first edition from page scans and preserves original wording, capitalization and typography. This private test does not establish independent proofreading or native linguistic review.",
+      "targetCoverageNote": "Count only as English base tag en. The source locale en-US does not confer review or coverage of the project-specific en-US regional tag.",
+      "developmentUseScope": [
+        "extractor-development",
+        "unicode-and-script-observation",
+        "segmentation-development",
+        "component-quality-assessment"
+      ],
+      "developmentUseApproved": true,
+      "developmentUseReference": "DATA-159 + individual DATA-163/171/173 rights review"
+    },
+    {
+      "sampleId": "fr-candide-beuchot-1829-pd-cc0",
+      "documentId": "DATA163-FR-CANDIDE-BEUCHOT-1829",
+      "sourceWorkId": "VOLTAIRE-CANDIDE-1759",
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "sourcePath": "books/fr-FR/Voltaire/Candide.md",
+      "baseLanguage": "fr",
+      "languageTag": "fr",
+      "originalLanguageTag": "fr",
+      "sourceLocale": "fr-FR",
+      "family": "literary-corpus",
+      "title": "Candide, ou l'optimisme",
+      "author": "Voltaire",
+      "publicationYear": 1759,
+      "sourceEditionYear": 1829,
+      "authorDeathYear": 1778,
+      "additionalHumanContributors": [
+        {
+          "author": "Adrien-Jean-Quentin Beuchot",
+          "contribution": "editorial-preface-and-notes",
+          "deathYear": 1851,
+          "evidenceUrl": "https://catalogue.bnf.fr/ark:/12148/cb133220856"
+        }
+      ],
+      "manifestBook": {
+        "path": "books/fr-FR/Voltaire/Candide.md",
+        "locale": "fr-FR",
+        "title": "Candide, ou l'optimisme",
+        "author": "Voltaire",
+        "year": "1759",
+        "language": "fr-FR",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/4650/pg4650.txt",
+        "license": "Public domain in the United States"
+      },
+      "sourceNoteIncludes": [
+        "Text of the Beuchot edition of the Oeuvres de Voltaire, tome XXXIII (Lefevre, Paris, 1829), including Beuchot's editorial preface and notes."
+      ],
+      "expectedFrontmatter": {
+        "title": "Candide, ou l'optimisme",
+        "author": "Voltaire",
+        "language": "fr-FR",
+        "year": "1759",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/4650/pg4650.txt",
+        "license": "Public domain in the United States"
+      },
+      "sourceWorkUrl": "https://www.gutenberg.org/cache/epub/4650/pg4650.txt",
+      "sourceEditionEvidenceUrl": "https://fr.wikisource.org/wiki/Candide,_ou_l’Optimisme/Beuchot_1829",
+      "bibliographicEvidenceUrl": "https://fr.wikisource.org/wiki/Candide,_ou_l’Optimisme/Beuchot_1829",
+      "authorshipEvidenceUrl": "https://catalogue.bnf.fr/ark:/12148/cb11928669t.public",
+      "additionalContributorEvidenceUrl": "https://catalogue.bnf.fr/ark:/12148/cb133220856",
+      "workEvidenceUrl": "https://catalogue.bnf.fr/ark:/12148/cb11928669t.public",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsReviewReference": "DATA163-FR-VOLTAIRE-BEUCHOT-1829-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T00:00:00Z",
+      "rightsLegalBasis": "Brazil Lei 9.610/1998 art. 41: 70 years counted from 1 January after death. Voltaire died on 30 May 1778 (term ended 31 December 1848); the 1829 edition's editor Adrien-Jean-Quentin Beuchot died on 8 April 1851 (his separately contributed editorial preface and notes expired on 31 December 1921). The exact Beuchot edition is identified as Oeuvres de Voltaire, tome XXXIII, Chez Lefèbvre, 1829. The repository's CC0 1.0 dedication covers its own Markdown rendition; the underlying work, 1829 edition and Beuchot's editorial layer are separately treated as public domain under the Brazilian term.",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "sourceQuality": "historical-edition-transcription-with-editorial-preface-and-notes",
+      "sourceQualityNote": "The upstream source note explicitly identifies the 1829 Beuchot edition and its editorial preface/notes. The work and the editor's contribution are rights-reviewed separately. This private test does not establish independent proofreading or native linguistic review.",
+      "targetCoverageNote": "Count only as French base tag fr. The source locale fr-FR does not confer review or coverage of the project-specific fr-FR regional tag.",
+      "developmentUseScope": [
+        "extractor-development",
+        "unicode-and-script-observation",
+        "segmentation-development",
+        "component-quality-assessment"
+      ],
+      "developmentUseApproved": true,
+      "developmentUseReference": "DATA-159 + individual DATA-163/171/173 rights review"
+    },
+    {
+      "sampleId": "pt-memorias-posthumas-1881-pd-cc0",
+      "documentId": "DATA163-PT-MACHADO-MEMORIAS-1881",
+      "sourceWorkId": "MACHADO-ASSIS-MEMORIAS-POSTHUMAS-1881",
+      "provider": "tideswellgroup/multilingual-classics-markdown (pinned commit)",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "sourcePath": "books/pt-BR/Machado de Assis/Memorias Posthumas de Braz Cubas.md",
+      "baseLanguage": "pt",
+      "languageTag": "pt",
+      "originalLanguageTag": "pt",
+      "sourceLocale": "pt-BR",
+      "family": "literary-corpus",
+      "title": "Memorias Posthumas de Braz Cubas",
+      "author": "Machado de Assis",
+      "publicationYear": 1881,
+      "sourceEditionYear": 1881,
+      "authorDeathYear": 1908,
+      "additionalHumanContributors": [],
+      "manifestBook": {
+        "path": "books/pt-BR/Machado de Assis/Memorias Posthumas de Braz Cubas.md",
+        "locale": "pt-BR",
+        "title": "Memorias Posthumas de Braz Cubas",
+        "author": "Machado de Assis",
+        "language": "pt-BR",
+        "year": "1881",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/54829/pg54829.txt",
+        "source_note": "Correction 2026-07-25: the 158 chapter lines (CAPITULO I through CLX as printed), left as plain text at conversion, promoted to headings, and two stray page-number lines after the chapter markers LXXXIII and CX removed; text otherwise unchanged."
+      },
+      "sourceNoteIncludes": [
+        "Correction 2026-07-25: the 158 chapter lines (CAPITULO I through CLX as printed), left as plain text at conversion, promoted to headings, and two stray page-number lines after the chapter markers LXXXIII and CX removed; text otherwise unchanged."
+      ],
+      "expectedFrontmatter": {
+        "title": "Memorias Posthumas de Braz Cubas",
+        "author": "Machado de Assis",
+        "language": "pt-BR",
+        "year": "1881",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/54829/pg54829.txt",
+        "license": "Public domain in the United States"
+      },
+      "sourceWorkUrl": "https://www.gutenberg.org/ebooks/54829",
+      "sourceEditionEvidenceUrl": "https://digital.bbm.usp.br/handle/bbm/4826",
+      "bibliographicEvidenceUrl": "https://digital.bbm.usp.br/handle/bbm/4826",
+      "authorshipEvidenceUrl": "https://www.academia.org.br/academicos/machado-de-assis/biografia",
+      "workEvidenceUrl": "https://digital.bbm.usp.br/handle/bbm/4826",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsReviewReference": "DATA171-PT-MACHADO-ASSIS-1881-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T23:00:11.638Z",
+      "rightsLegalBasis": "Brazil Lei 9.610/1998 art. 41: 70 years counted from 1 January after the author's death. The Academia Brasileira de Letras records Machado de Assis as having died on 29 September 1908; the patrimonial term therefore ended on 31 December 1978 and the work entered the public domain on 1 January 1979 in Brazil. Biblioteca Brasiliana USP catalogues the 1881 Rio de Janeiro Typographia Nacional edition in Portuguese as public domain. The upstream repository's CC0 1.0 dedication covers its own Markdown rendition and contribution, not rights it does not hold. This is a documented project screening for private testing, not a legal opinion.",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "sourceQuality": "historical-edition-transcription-with-structural-heading-corrections",
+      "sourceQualityNote": "The upstream source note reports chapter heading promotion and removal of two stray page-number lines during Markdown conversion, while stating that the text was otherwise unchanged. Treat the sample as a historical-text acquisition and structural-processing test, not a proofread gold text or native-reviewed evaluation sample.",
+      "targetCoverageNote": "Count only as Portuguese base tag pt. The source locale pt-BR does not confer independent review, dialectal validation or coverage of the project's separate pt-BR regional tag.",
+      "developmentUseScope": [
+        "extractor-development",
+        "unicode-and-script-observation",
+        "segmentation-development",
+        "component-quality-assessment"
+      ],
+      "developmentUseApproved": true,
+      "developmentUseReference": "DATA-159 + individual DATA-163/171/173 rights review"
+    },
+    {
+      "sampleId": "it-i-canti-leopardi-1920-pd-cc0",
+      "documentId": "DATA163-IT-LEOPARDI-I-CANTI-HOEPLI-1920",
+      "sourceWorkId": "GIACOMO-LEOPARDI-I-CANTI-1835",
+      "provider": "tideswellgroup/multilingual-classics-markdown (pinned commit)",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "sourcePath": "books/it/Giacomo Leopardi/I Canti.md",
+      "baseLanguage": "it",
+      "languageTag": "it",
+      "originalLanguageTag": "it",
+      "sourceLocale": "it",
+      "family": "literary-corpus",
+      "title": "I Canti",
+      "author": "Giacomo Leopardi",
+      "publicationYear": 1835,
+      "sourceEditionYear": 1920,
+      "authorDeathYear": 1837,
+      "additionalHumanContributors": [
+        {
+          "author": "Michele Scherillo",
+          "contribution": "editorial edition and biographical introduction to the 1920 Hoepli edition",
+          "deathYear": 1930,
+          "evidenceUrl": "https://www.treccani.it/enciclopedia/michele-scherillo_%28Enciclopedia-Dantesca%29/"
+        }
+      ],
+      "additionalContributorEvidenceUrl": "https://www.treccani.it/enciclopedia/michele-scherillo_%28Enciclopedia-Dantesca%29/",
+      "manifestBook": {
+        "path": "books/it/Giacomo Leopardi/I Canti.md",
+        "locale": "it",
+        "title": "I Canti",
+        "author": "Giacomo Leopardi",
+        "language": "it",
+        "year": "1835",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/55236/pg55236.txt",
+        "source_note": "Text of the fourth Hoepli edition (Milan, 1920), edited by Michele Scherillo. Correction 2026-07-25: in Il tramonto della luna the OCR misreading 'Taltre' restored to the printed \\\"l'altre\\\" (ed alla notte / che l'altre etadi oscura). Correction 2026-07-26: front-matter contents list removed as navigation duplication."
+      },
+      "sourceNoteIncludes": [
+        "Text of the fourth Hoepli edition (Milan, 1920), edited by Michele Scherillo. Correction 2026-07-25: in Il tramonto della luna the OCR misreading 'Taltre' restored to the printed \\\"l'altre\\\" (ed alla notte / che l'altre etadi oscura). Correction 2026-07-26: front-matter contents list removed as navigation duplication."
+      ],
+      "expectedFrontmatter": {
+        "title": "I Canti",
+        "author": "Giacomo Leopardi",
+        "language": "it",
+        "year": "1835",
+        "source": "Project Gutenberg",
+        "source_url": "https://www.gutenberg.org/cache/epub/55236/pg55236.txt",
+        "license": "Public domain in the United States",
+        "source_note": "Text of the fourth Hoepli edition (Milan, 1920), edited by Michele Scherillo. Correction 2026-07-25: in Il tramonto della luna the OCR misreading 'Taltre' restored to the printed \"l'altre\" (ed alla notte / che l'altre etadi oscura). Correction 2026-07-26: front-matter contents list removed as navigation duplication."
+      },
+      "sourceWorkUrl": "https://www.gutenberg.org/ebooks/55236",
+      "sourceEditionEvidenceUrl": "https://www.gadda.ed.ac.uk/Pages/journal/monographs/cecche/Ceccherleop3.php",
+      "bibliographicEvidenceUrl": "https://www.unisob.na.it/universita/biblioteca/materiali/2022_3_bollettino.pdf",
+      "authorshipEvidenceUrl": "https://www.treccani.it/enciclopedia/giacomo-leopardi/",
+      "workEvidenceUrl": "https://www.treccani.it/enciclopedia/giacomo-leopardi/",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsReviewReference": "DATA173-IT-LEOPARDI-SCHERILLO-1920-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-04T23:12:06.073Z",
+      "rightsLegalBasis": "Brazil Lei 9.610/1998 art. 41: the 70-year patrimonial term runs from 1 January after each author's death. Giacomo Leopardi died in 1837 (term ended 1907); the 1920 Hoepli edition and its biographical introduction are attributed to Michele Scherillo, who died in 1930 (term ended 2000). Both life-plus-70 terms are expired in Brazil. The 1920 fourth-edition bibliographic identity is cross-checked against the Edinburgh Journal of Gadda Studies and the University of Suor Orsola Benincasa library accession bulletin. The upstream collection dedicates only its own Markdown curation/rendition under CC0 1.0 and explicitly disclaims rights it does not own. This is a documented screening for private technical tests, not legal advice.",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "sourceQuality": "historical-edition-OCR-transcription-with-known-correction-and-contents-cleanup",
+      "sourceQualityNote": "The upstream note identifies the fourth Hoepli edition (Milan, 1920), edited by Michele Scherillo. It records one OCR misreading corrected to the printed reading and removal of a front-matter contents list as navigation duplication. The OCR correction is documented, but the whole transcription has not been independently proofread against scans or reviewed by a native specialist; do not treat it as gold.",
+      "targetCoverageNote": "Count only as Italian base tag it. This record does not attest any independent regional variant or dialect tag.",
+      "developmentUseScope": [
+        "extractor-development",
+        "unicode-and-script-observation",
+        "segmentation-development",
+        "component-quality-assessment"
+      ],
+      "developmentUseApproved": true,
+      "developmentUseReference": "DATA-159 + individual DATA-163/171/173 rights review"
+    }
+  ]
+}

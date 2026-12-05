@@ -166,8 +166,8 @@ function runWithEntries(entries) {
     fileName: "sample.txt",
     bytes: new TextEncoder().encode(SENTENCE),
     languageTag: "en",
-    approvedMorphologyEntries: entries.morphology,
-    approvedSyntaxEntries: entries.syntax
+    approvedMorphologyEntries: entries.morphology.entries,
+    approvedSyntaxEntries: entries.syntax.entries
   });
 }
 

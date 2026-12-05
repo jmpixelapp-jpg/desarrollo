@@ -285,3 +285,55 @@ test("semantic role package and mapping contracts run technically for all 30 bas
     assert.equal(result.coverage.supportedRelationCount, 1, language.tag);
   }
 });
+
+
+test("semantic-role arguments retain all morphological readings and exact FEATS evidence", async () => {
+  const { loaded } = await loadFrames();
+  const syntaxSentence = {
+    index: 0, startUtf16: 0, endUtf16: SENTENCE.length, text: SENTENCE,
+    status: "analyzed", candidates: [{
+      entryId: "en:mara-opened-gate", annotationKind: "dependency-tree",
+      tokens: TOKENS, dependencies: DEPENDENCIES, constituents: [], clauses: [],
+      resourceId: "syntax-resource",
+      provenance: {
+        sourceReference: "test-syntax", reviewEvidenceReference: "test-review",
+        reviewerReferences: ["reviewer-a", "reviewer-b"],
+        reviewedAt: "2026-12-04T12:00:00.000Z", resourceSha256: "a".repeat(64)
+      }
+    }]
+  };
+  const morphology = {
+    status: "complete",
+    language: { tag: "en", baseLanguage: "en", resolution: "exact-variant" },
+    source: { startUtf16: 0, endUtf16: SENTENCE.length, textLengthUtf16: SENTENCE.length },
+    tokens: [
+      { startUtf16: 0, endUtf16: 4, surfaceForm: "Mara", status: "analyzed", candidates: [
+        { lemma: "Mara", upos: "PROPN", featureBundle: "Number=Sing", features: { Number: ["Sing"] },
+          entryIds: ["mara-1"], resourceIds: ["morph-en"] }
+      ] },
+      { startUtf16: 5, endUtf16: 11, surfaceForm: "opened", status: "analyzed", candidates: [
+        { lemma: "open", upos: "VERB", featureBundle: "Tense=Past|VerbForm=Fin|Voice=Act",
+          features: { Tense: ["Past"], VerbForm: ["Fin"], Voice: ["Act"] },
+          entryIds: ["open-past"], resourceIds: ["morph-en"] }
+      ] },
+      { startUtf16: 12, endUtf16: 15, surfaceForm: "the", status: "analyzed", candidates: [
+        { lemma: "the", upos: "DET", featureBundle: "_", features: {},
+          entryIds: ["the-det"], resourceIds: ["morph-en"] }
+      ] },
+      { startUtf16: 16, endUtf16: 20, surfaceForm: "gate", status: "analyzed", candidates: [
+        { lemma: "gate", upos: "NOUN", featureBundle: "Number=Sing", features: { Number: ["Sing"] },
+          entryIds: ["gate-n"], resourceIds: ["morph-en"] }
+      ] }
+    ]
+  };
+  const { analyzeLanguageSemanticRelations } = await import("../dist/index.js");
+  const result = analyzeLanguageSemanticRelations({
+    languageTag: "en", sentence: syntaxSentence, entries: loaded.entries, morphology
+  });
+  assert.equal(result.status, "complete");
+  const agent = result.candidates[0].relations.find(item => item.semanticRole === "agent");
+  const patient = result.candidates[0].relations.find(item => item.semanticRole === "patient");
+  assert.equal(agent.argument.morphologyStatus, "confirmed");
+  assert.deepEqual(agent.argument.morphologyAnalyses[0].features, { Number: ["Sing"] });
+  assert.deepEqual(patient.argument.morphologyAnalyses[0].features, { Number: ["Sing"] });
+});

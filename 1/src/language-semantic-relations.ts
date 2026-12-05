@@ -92,6 +92,15 @@ export type LanguageSemanticRelationEvidenceStatus =
   | "morphology-unmatched"
   | "syntax-conflict";
 
+export interface LanguageSemanticRelationMorphologyAnalysis {
+  readonly lemma: string;
+  readonly upos: string;
+  readonly featureBundle: string;
+  readonly features: Readonly<Record<string, readonly string[]>>;
+  readonly entryIds: readonly string[];
+  readonly resourceIds: readonly string[];
+}
+
 export interface LanguageSemanticRelationArgumentEvidence {
   readonly tokenId: number;
   readonly text: string;
@@ -100,6 +109,8 @@ export interface LanguageSemanticRelationArgumentEvidence {
   readonly startUtf16: number;
   readonly endUtf16: number;
   readonly morphologyStatus: "confirmed" | "ambiguous" | "conflict" | "unmatched" | "not-supplied";
+  /** Preserve all readings, including homographs and conflicting candidates. */
+  readonly morphologyAnalyses: readonly LanguageSemanticRelationMorphologyAnalysis[];
 }
 
 export interface LanguageSemanticRelationEvidence {
@@ -583,28 +594,47 @@ function morphologyStatus(
   morphology: LanguageMorphologyResult | undefined,
   token: LanguageSyntaxCandidate["tokens"][number],
   expectedUpos: readonly string[]
-): { readonly status: LanguageSemanticRelationArgumentEvidence["morphologyStatus"]; readonly relationStatus: LanguageSemanticRelationEvidenceStatus } {
+): {
+  readonly status: LanguageSemanticRelationArgumentEvidence["morphologyStatus"];
+  readonly relationStatus: LanguageSemanticRelationEvidenceStatus;
+  readonly analyses: readonly LanguageSemanticRelationMorphologyAnalysis[];
+} {
   if (morphology === undefined || (morphology.status !== "complete" && morphology.status !== "partial")) {
-    return { status: "not-supplied", relationStatus: "syntax-supported" };
+    return { status: "not-supplied", relationStatus: "syntax-supported", analyses: Object.freeze([]) };
   }
   const match = morphology.tokens.find(item =>
     item.startUtf16 === token.startUtf16 && item.endUtf16 === token.endUtf16 &&
     item.surfaceForm === token.text
   );
   if (match === undefined || match.status === "unmatched") {
-    return { status: "unmatched", relationStatus: "morphology-unmatched" };
+    return { status: "unmatched", relationStatus: "morphology-unmatched", analyses: Object.freeze([]) };
   }
   const candidates = match.candidates;
+  const analyses = Object.freeze(candidates.map(candidate => {
+    const features: Record<string, readonly string[]> = {};
+    for (const [name, values] of Object.entries(candidate.features).sort(([a], [b]) => a.localeCompare(b))) {
+      features[name] = Object.freeze([...values]);
+    }
+    return Object.freeze({
+      lemma: candidate.lemma,
+      upos: candidate.upos,
+      featureBundle: candidate.featureBundle,
+      features: Object.freeze(features),
+      entryIds: Object.freeze([...candidate.entryIds]),
+      resourceIds: Object.freeze([...candidate.resourceIds])
+    });
+  }));
   const compatible = candidates.filter(candidate =>
     candidate.upos === token.upos && expectedUpos.includes(candidate.upos)
   );
   if (compatible.length === 0) {
-    return { status: match.status === "ambiguous" ? "ambiguous" : "conflict", relationStatus: "morphology-conflict" };
+    return { status: match.status === "ambiguous" ? "ambiguous" : "conflict",
+      relationStatus: "morphology-conflict", analyses };
   }
   if (match.status === "ambiguous" || compatible.length < candidates.length) {
-    return { status: "ambiguous", relationStatus: "morphology-ambiguous" };
+    return { status: "ambiguous", relationStatus: "morphology-ambiguous", analyses };
   }
-  return { status: "confirmed", relationStatus: "morphology-confirmed" };
+  return { status: "confirmed", relationStatus: "morphology-confirmed", analyses };
 }
 
 function analyzeFrameCandidate(
@@ -643,7 +673,8 @@ function analyzeFrameCandidate(
           upos: dependent.upos,
           startUtf16: dependent.startUtf16,
           endUtf16: dependent.endUtf16,
-          morphologyStatus: morphologyEvidence.status
+          morphologyStatus: morphologyEvidence.status,
+          morphologyAnalyses: morphologyEvidence.analyses
         }),
         expectedArgumentUpos: mapping.expectedArgumentUpos,
         status,

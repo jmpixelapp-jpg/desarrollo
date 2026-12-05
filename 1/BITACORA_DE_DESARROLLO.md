@@ -2520,3 +2520,14 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Auditoría de paquetes lingüísticos, validación de muestras base 30/30, ingesta local y auditoría QA 30/97: **PASS**.
 - Workflow global: **FAILURE** por errores TypeScript del build independiente de Carpeta 3 y los tres tests DATA-70 de Carpeta 2. La interpretación de borradores, suite F3 e integración cruzada quedaron omitidas.
 - Corrección aplicada en DATA-78: cinco tests negativos de span esperaban el mensaje de subcadena, pero la validación detecta antes la longitud UTF-16 incorrecta. Se corrigieron las expectativas; el JSONL y sus 60 oraciones permanecen sin cambios.
+
+
+### 2026-12-05 — autorización y pipeline de entrenamiento externo Tatoeba
+
+- Cambios: `1/scripts/external-corpus-policy.mjs`, `1/scripts/acquire-tatoeba-corpus.mjs`, `1/data/external-corpus/sources.json`, `1/package.json`, `.github/workflows/area-1-authorized-corpus-training.yml` y pruebas de política/autoridad.
+- La allowlist habilita solo ocho operaciones del flujo Tatoeba; no habilita genéricamente Common Voice, CLDR, UD ni importación de otros corpus.
+- Tatoeba: solo registros de texto cuyo campo de licencia sea CC0 1.0 o CC BY 2.0 FR. Se conserva atribución por colaborador y URL de sentencia/licencia; se excluyen registros problemáticos/no aprobados/sin licencia y audio.
+- Se corrigió el lector del registro para consultar `registry.authorization` y validar `OWNER-LICENSED-EXTERNAL-DATA-2026-12-04`, `trainingAllowed`, `evaluationAllowed`, y restricciones de no redistribución/no integración del producto.
+- Workflow activado: `RUNTIME-30 — license-verified Tatoeba linguistic profile training`, run #47451774951, queued al cierre de esta entrada. No se ha confirmado aún adquisición ni entrenamiento.
+- Fuentes de licencia: Tatoeba, “Using the Tatoeba Corpus for Your Own Projects” y “Download sentences”: CC BY 2.0 FR por defecto y subconjunto CC0; audio excluido por tener licencias separadas.
+- Alcance técnico: perfil estadístico Unicode character n-gram, no modelo neuronal ni motor de comprensión. El resultado apoya normalización/identificación ortográfica, no comprensión narrativa profunda.

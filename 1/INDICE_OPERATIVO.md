@@ -499,3 +499,6 @@ RUNTIME-30 descarta candidatos que contengan tokens o dependencias malformados, 
 
 
 RUNTIME-30 también rechaza aristas de dependencia duplicadas y relaciones vacías antes de extraer roles semánticos. Esta validación impide duplicar evidencia de un mismo vínculo sintáctico. Pruebas sintéticas añadidas; commits `967bb16`, `e499402`, `81b042e`; CI pendiente.
+
+
+RUNTIME-30 comprueba que las colecciones `tokens` y `dependencies` sean arrays antes de iterarlas. Colecciones nulas invalidan el candidato sin excepción. Regresión sintética añadida; commits `b7762e4`, `8ae365d`; CI pendiente.

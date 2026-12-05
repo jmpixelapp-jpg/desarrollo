@@ -1,3 +1,11 @@
+## 2026-12-04 — CI aprobada: DATA-30 → COMPRENSIÓN-30 y correcciones de límites
+
+- Workflow Área 2→3 #47460481106 terminó success. Build independiente de carpetas 2 y 3, suite completa de Área 2, suite completa de Área 3 e integración real 2→3 aprobadas.
+- La suite de Área 2 incluye la regresión de presupuestos simultáneos en antecedentes pronominales y el contrato actualizado `sourceDataFrameIndex` del informe Parquet simulado.
+- Los pasos de adquisición externa permanecieron skipped; el test Parquet usó lectores/fetch simulados y metadatos, no descargó el shard ni leyó texto de obras.
+- La ejecución transversal #47460481019 seguía en curso al registrar esta entrada; no se contabiliza como aprobada.
+- Próximo paso: propagar el estado parcial completo a los consumidores editoriales y continuar pruebas de continuidad narrativa en Área 3.
+
 ## 2026-12-04 — DATA-30: reparar aserción del informe de metadatos Parquet
 
 - La integración detectó una aserción que seguía leyendo `metadataSample.physicalRowIndex`, aunque el informe vigente expone `metadataSample.sourceDataFrameIndex`.

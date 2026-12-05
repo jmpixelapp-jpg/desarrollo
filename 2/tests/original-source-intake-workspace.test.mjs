@@ -314,7 +314,7 @@ test("bloquea un original si cambian sus bytes después de firmarlo",async t=>{
   assert.equal(slot.status,"blocked");
   assert.equal(slot.creatorSignatureStatus,"invalid-or-untrusted");
   assert.equal(slot.documentCount,0);
-  assert.match(slot.error,/firma Ed25519.*no es válida/u);
+  assert.match(slot.error,/byteLength declarado no coincide con el archivo/u);
   assert.equal(report.humanAuthorshipAuthenticated,false);
   assert.equal(report.productIntakeEligible,false);
 });

@@ -1423,3 +1423,9 @@ El inventario informa 27/30 bases con candidatos y ninguna entrada para `id`, `r
 
 Para validar que el inventario versionado coincide con el manifiesto upstream fijado sin modificarlo, ejecutar `npm --prefix 2 run verify:development-source-candidate-inventory`. El workflow DATA-185 realiza esta comprobación automáticamente después del build. El comando consulta exclusivamente el manifiesto; no descarga textos de las obras. Para regenerar después de una revisión explícita, usar `npm --prefix 2 run discover:development-source-candidates` y revisar el diff antes de incorporarlo.
 
+## DATA-192 — fuentes candidatas de id / ro / da
+
+Usar `data/development-corpus/uncovered-language-source-evidence-ledger.json` como evidencia de descubrimiento, nunca como catálogo de fuentes autorizadas. Ninguna de sus cuatro pistas está aprobada. Para ro, comparar ROM045 con el facsímil Zenodo enlazado; preservar atribución CC BY 4.0 y revisar la edición impresa de 1942 frente a la primera edición de 1863. Para da, obtener el inventario ADL y revisar los derechos por título, autor, edición y jurisdicción; no convertir PDM en permiso universal. Para id, no tratar la licencia CC BY 4.0 del dataset de metadatos como licencia de sus textos completos. Resolver antes las diferencias 1920/1921 y 1940/1941 de `Azab dan Sengsara`, y cotejar la edición concreta antes de seleccionar la transcripción CC BY-SA.
+
+El ledger indica que el XML ROM045 se recuperó una vez para inspección de procedencia, pero no se guardó ni se añadió al corpus; no borrar esta trazabilidad. Mantener todos los campos de aprobación en false. No insertar estos datos externos en author-owned intake ni marcarlos gold. No incrementar cobertura. Ver [DATA-192](docs/DATA_192_UNCOVERED_LANGUAGE_SOURCE_EVIDENCE.md).
+

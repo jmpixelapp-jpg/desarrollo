@@ -266,3 +266,12 @@ test("detects a deep causal cycle without recursive stack growth",()=>{
  assert.ok(cycle);
  assert.equal(cycle.eventIds.length,count);
 });
+
+test("flags equal event order as temporally unresolved instead of validating causal direction", () => {
+  const result = audit([
+    event("cause", "La tormenta destruyó el puente.", 4),
+    event("effect", "El pueblo quedó aislado.", 4)
+  ], [link("same-order", "cause", "effect")]);
+  assert.ok(result.signals.some(item => item.reason === "causal-link-temporally-unresolved"));
+  assert.equal(result.causalLinkCount, 1);
+});

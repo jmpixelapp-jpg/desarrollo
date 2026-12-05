@@ -26,7 +26,7 @@ const samples = [
 
 function makeRow(tag, surfaceForm, overrides = {}) {
   return {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     entryId: overrides.entryId ?? tag + ":" + surfaceForm + ":entry",
     variantTag: overrides.variantTag ?? tag,
     surfaceForm,

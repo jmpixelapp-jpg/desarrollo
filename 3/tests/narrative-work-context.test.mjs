@@ -98,3 +98,10 @@ test("rejects cross-chapter identity assertions without exact evidence on both s
   }]
  }),/sourceEvidence|targetEvidence/u);
 });
+
+test("rejects duplicate or contradictory identity assertions for the same cross-document pair",()=>{
+ const first=snap("c1","Ana volvió a la casa.");
+ const second=snap("c2","La viajera, Ana, reconoció el jardín.");
+ const base={sourceScopedCharacterId:"c1@1::ana",targetScopedCharacterId:"c2@1::traveler",sourceEvidence:evidence("c1","Ana"),targetEvidence:{...evidence("c2","La viajera, Ana, reconoció el jardín."),start:12,end:15,excerpt:"Ana"}};
+ assert.throws(()=>buildNarrativeWorkContext({snapshots:[first,second],reports:[report("c1",first.text,"e1","ana"),report("c2",second.text,"e2","traveler")],characterIdentityAssertions:[{...base,assertionId:"one",status:"supported"},{...base,assertionId:"two",status:"ambiguous"}]}),/duplicadas o contradictorias/u);
+});

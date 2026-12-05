@@ -1,3 +1,11 @@
+## Política externa RUNTIME-30 — consulta de referencia solamente (2026-12-04)
+
+- Política vigente: `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
+- Descarga, importación, almacenamiento, procesamiento como corpus, fixtures/datasets externos, evaluación y entrenamiento quedan bloqueados.
+- Workflows automáticos de RUNTIME-30 ejecutan solo compilación, regresiones originales/sintéticas y auditoría de política.
+- Archivos rectores: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md), [registro de fuentes](data/external-corpus/sources.json), [guard](scripts/external-corpus-policy.mjs).
+- Incidente de ejecución antigua y próximos pasos: [bitácora](BITACORA_DE_DESARROLLO.md).
+
 ## Incremento RUNTIME-30 — evidencia de candidatos lingüísticos (2026-12-04)
 
 - Separación explícita entre evidencia de token completo y evidencia por subcadena: `src/language-evidence-candidates.ts`.

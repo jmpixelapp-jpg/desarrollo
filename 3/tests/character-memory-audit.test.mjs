@@ -292,3 +292,17 @@ test("validates and preserves an indirect source chain in memory review",()=>{co
 
 
 test("preserves corroborating and contradicting memory sources as distinct declared relations",()=>{const result=audit([event("base","Lia recuerda la tormenta.",{chronologyOrder:1}),event("corroboration","Lia olvida la tormenta.",{eventKind:"disputed",chronologyOrder:2,sourceId:"witness:bea",sourceRelation:"corroborated"},25),event("contradiction","Lia vuelve a recordar la tormenta.",{eventKind:"disputed",chronologyOrder:3,sourceId:"document:log",sourceRelation:"contradicted"},50)]);assert.equal(result.reviewItems.length,2);assert.deepEqual(result.reviewItems.map(x=>x.sourceRelation).sort(),["contradicted","corroborated"]);});
+
+
+test("orders memory review items by locale-independent ordinal character IDs",()=>{
+ const sampleText="Uno. Dos. Tres.";
+ const sampleSnapshot={projectId:"p",documentId:"memory-order",revision:1,language:"es",sourceFormat:"txt",text:sampleText};
+ const snippets=[["ä",0,"Uno."],["Z",5,"Dos."],["a",10,"Tres."]];
+ const events=snippets.map(([characterId,start,excerpt])=>({
+  eventId:"event-"+characterId,characterId,memoryId:"shared-memory",timelineId:"main",
+  chronologyOrder:1,status:"supported",eventKind:"used",originKind:"unknown",useMode:"relied-on",
+  evidence:{projectId:"p",documentId:"memory-order",revision:1,start,end:start+excerpt.length,excerpt}
+ }));
+ const result=auditCharacterMemoryContinuity({requestId:"ordinal-memory-order",snapshot:sampleSnapshot,events});
+ assert.deepEqual(result.reviewItems.map(item=>item.characterId),["Z","a","ä"]);
+});

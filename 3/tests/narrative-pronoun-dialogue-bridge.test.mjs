@@ -28,3 +28,9 @@ test("keeps a pronoun ambiguous when multiple utterances contain its span",()=>{
  assert.equal(result.matches[0].participantId,undefined);
  assert.equal(result.ambiguousUtteranceReferenceCount,1);
 });
+
+test("rejects dialogue turns that assign the same character as speaker and addressee",()=>{
+ assert.throws(()=>bridgeNarrativePronounsToDialogue({snapshot,references:[reference],dialogueEvents:[
+  {utteranceId:"self-turn",speakerId:"ana",recipientId:"ana",status:"supported",evidence}
+ ]}),/participantes inválidos/u);
+});

@@ -46,7 +46,7 @@ test("el registro Tatoeba permite únicamente CC0 1.0 y CC BY 2.0 FR con atribuc
 });
 
 test("el registro de Tatoeba conserva el alcance de texto, procedencia y 30 códigos", async () => {
-  const source = await read("../data/external-corpus/sources.json");
+  const source = await read("data/external-corpus/sources.json");
   const registry = JSON.parse(source);
   const tatoeba = registry.sources.find(item => item.id === "tatoeba");
   assert.equal(tatoeba.audioIncluded, false);
@@ -87,7 +87,7 @@ test("el CLI admite dry-run local sin adquirir texto externo", () => {
 });
 
 test("los launchers Windows antiguos siguen bloqueados hasta migrar al flujo con manifiesto", async () => {
-  const launcher = await read("../ENTRENAR_30_IDIOMAS.bat");
+  const launcher = await read("ENTRENAR_30_IDIOMAS.bat");
   assert.match(launcher, /exit \/b 9/u);
   assert.doesNotMatch(launcher, /npm |node /iu);
 });

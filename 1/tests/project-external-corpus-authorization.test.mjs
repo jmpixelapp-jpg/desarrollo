@@ -30,7 +30,8 @@ test("la autorización vigente permite material externo solo cuando cada operaci
   assert.match(permission, /la licencia.*cubra cada operación concreta/u);
   assert.match(permission, /revisión de procedencia y licencia es obligatoria por fuente/u);
   assert.match(agent, /Política vigente.*OWNER-LICENSED-EXTERNAL-DATA-2026-12-04/u);
-  assert.match(agent, /adaptadores.*manifiesto|manifiesto.*adaptadores/u);
+  assert.match(agent, /Mantener manifiesto con rutas, hashes, licencia/u);
+  assert.match(agent, /pipelines genéricos sin manifiesto de licencia pueden seguir bloqueados/u);
   assert.match(agent, /pipelines genéricos.*bloqueados/u);
 });
 

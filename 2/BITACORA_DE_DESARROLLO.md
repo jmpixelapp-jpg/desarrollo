@@ -3785,3 +3785,11 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - DATA-30 continúa trabajando únicamente con recursos originales del proyecto y fixtures sintéticos; no se inició adquisición ni procesamiento de fuentes externas.
 - Los workflows históricos de adquisición revisados contienen gates de bloqueo `if: false`; las verificaciones de referencia-only y de integración continúan en CI.
 - No se declara una nueva validación de DATA-30 en esta tanda: la actividad fue de protección de política compartida y se mantiene pendiente la ejecución de CI transversal más reciente.
+
+
+## DATA-30 — validación estricta de marcas temporales de revisión (2026-12-05)
+
+- `narrative-action-relation-graph.ts` ya no depende únicamente de `Date.parse`, que puede normalizar fechas de calendario imposibles. Ahora valida mes, días según año bisiesto, hora, minuto, segundo y componentes del desplazamiento horario antes de aceptar `reviewedAt`.
+- Regresión sintética para 30 de febrero, mes 13, hora 24, minuto 60, segundo 60 y desplazamiento `+01:60`; se conserva una fecha bisiesta válida con zona horaria y milisegundos.
+- Commits: `76cbc34a` (implementación), `ecef9411` (pruebas).
+- CI de la nueva revisión pendiente; no se declara aprobada hasta completar build y suite de Área 2 e integración con Área 3.

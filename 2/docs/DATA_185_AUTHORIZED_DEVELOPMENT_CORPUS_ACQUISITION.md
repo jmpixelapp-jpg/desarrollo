@@ -201,3 +201,8 @@ El commit DATA-189 `1e1df4e2e193f0acd19d3a154007dbcaad945448` pasó el build y l
 El escaneo puntual del 5 de diciembre volvió a leer los cinco archivos Markdown fijados en el commit upstream `9b46e42725b2a7409d057eed93498682a3801099`, sin conservar cuerpos ni excerpts. Tomóchic presenta candidatos árabes (7 puntos / 5 líneas), hebreos (3 / 2 líneas) y tailandés (1 / 1 línea); I Canti presenta griego (71 / 2 líneas) y cirílico (2 / 2 líneas). Los otros tres archivos no mostraron escrituras inesperadas dentro del catálogo de scripts conocido.
 
 Las líneas exactas y el Git blob SHA-1 están en [DATA-186](DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md) y en `data/development-corpus/source-fit-review-queue.json`. Son coordenadas del Markdown bruto, base 1, con frontmatter incluido; no son números de página/folio. El siguiente trabajo editorial es cotejar cada línea con el facsímil de 1911 o la edición Hoepli de 1920 y registrar una decisión por glifo antes de modificar cualquier transcripción.
+
+## DATA-190 — reanudación de revisión sin nueva descarga
+
+La auditoría local puede generar la cola de revisión derivada de sus diagnósticos privados: npm --prefix 2 run audit:authorized-development-corpus:review -- --workspace ./.private-development-corpus. La salida .source-fit-review-queue.json permanece dentro del workspace local ignorado por Git, con permisos 0600 y reemplazo atómico. La exportación no imprime metadatos de fuente en stdout, no copia texto, glifos ni excerpts y no corrige caracteres. Requiere que el workspace y sus documentos originales sigan disponibles y pasen la reauditoría SHA-256. Ver [DATA-190](DATA_190_PRIVATE_SOURCE_FIT_REVIEW_EXPORT.md).
+

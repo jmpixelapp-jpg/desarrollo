@@ -291,3 +291,5 @@ export * from "./narrative-knowledge-chronology-bridge.js";
 export * from "./narrative-character-state-chronology-bridge.js";
 
 export * from "./narrative-project-continuity-synthesis.js";
+
+export * from "./narrative-causal-chronology-bridge.js";

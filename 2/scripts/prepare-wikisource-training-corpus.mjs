@@ -319,7 +319,7 @@ export async function prepareWikisourceTrainingCorpus({
   delayMs = 1_000,
   maxPages = MAX_PAGES
 } = {}) {
-  await loadWikisourceSourceAuthorization();
+  const sourceAuthorization = await loadWikisourceSourceAuthorization();
   if (!catalog || !Array.isArray(catalog.targets) || !(catalog.packages instanceof Map)) {
     throw new TypeError("Se requiere el catálogo vigente 30/97.");
   }
@@ -498,6 +498,7 @@ export async function prepareWikisourceTrainingCorpus({
     status: "prepared-external-candidates-not-independent-rights-certification",
     datasetId: WIKISOURCE_DATASET_ID,
     datasetVersion,
+    sourceAuthorization,
     pagesPrepared: accepted.length,
     languageCount: representedLanguages.size,
     targetBaseLanguageCount: catalog.packages.size,
@@ -555,7 +556,6 @@ export async function main(argv = process.argv.slice(2)) {
     );
     return null;
   }
-  await loadWikisourceSourceAuthorization();
   const catalog = await loadArea2SourceCorpusTargetCatalog();
   const result = await prepareWikisourceTrainingCorpus({ ...args, catalog });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");

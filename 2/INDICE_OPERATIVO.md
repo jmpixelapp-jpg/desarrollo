@@ -1,3 +1,13 @@
+## DATA-195 — comparación privada de escritos contra perfiles externos autorizados (2026-12-05)
+
+- Módulos: `scripts/score-authorized-development-profile.mjs` y `scripts/compare-authorized-development-text.mjs`.
+- Comando: `npm --prefix 2 run compare:authorized-development-text -- --text-file=RUTA/ESCRITO.txt`.
+- Exige auditoría DATA-185/DATA-194 antes de comparar; no guarda el input; solo produce puntuaciones relativas de perfil ortográfico, sin asignación de idioma/variante ni probabilidad calibrada.
+- Tests integrados en `tests/authorized-development-corpus.test.mjs`; fixtures sintéticos; CI pendiente.
+- Rama `data30/data195-profile-scoring-diagnostics-20261205`. Véase [DATA-195](docs/DATA_195_PRIVATE_PROFILE_COMPARISON_DIAGNOSTICS.md).
+
+---
+
 ## DATA-194 — entrenamiento estadístico privado con corpus externo autorizado (2026-12-05)
 
 - Entrenador: `scripts/train-authorized-development-profile.mjs`; ejecutado automáticamente por `scripts/acquire-authorized-development-corpus.mjs` después de la auditoría DATA-185.

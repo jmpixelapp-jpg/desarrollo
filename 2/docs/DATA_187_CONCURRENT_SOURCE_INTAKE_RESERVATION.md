@@ -2,7 +2,7 @@
 
 **Fecha:** 4 de diciembre de 2026  
 **Área:** 2 — DATA-30  
-**Estado:** implementación en PR #350; CI del nuevo HEAD pendiente.
+**Estado:** CI Área 2→3 aprobada sobre el commit `e706a50c3764de942ef186da4046f1a4e416fae4`.
 
 ## Riesgo concreto encontrado
 
@@ -38,12 +38,19 @@ Los bytes y las claves usados por esta prueba son fixtures sintéticos de test. 
 - No se cambia la política de fuentes externas ni las puertas G-DATA-30/G-EXTRACT-30.
 - No se han modificado manuscritos ni datos reales del usuario.
 
-## Validación pendiente
+## Validación CI observada
 
-Ejecutar build y suite de Área 2, además del workflow Área 2→3, sobre el HEAD que incluye DATA-187. El resultado anterior de DATA-186 no se extrapola a esta nueva corrección.
+- Workflow Área 2→3 [#47468297619](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47468297619), HEAD `e706a50c3764de942ef186da4046f1a4e416fae4`: **SUCCESS**.
+- Build de Área 2 y Área 3: success.
+- Preparación del workspace 30 idiomas/97 tags/194 slots, auditoría del intake y auditoría de calidad del corpus original asistido por IA: success.
+- Suite de Área 2: **1.296/1.296 pruebas aprobadas, 0 fallidas**. La nueva prueba de concurrencia es la prueba 556 y pasó en 937,9 ms.
+- Suite de Área 3: **2.718/2.718 aprobadas, 0 fallidas**.
+- Integración real Área 2→3: **16/16 aprobadas, 0 fallidas**.
+- Adquisición externa, minería y exportación de cola permanecieron skipped conforme a la política vigente; no se adquirió material externo.
+- Workflow transversal [#47468297671](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47468297671) falló antes de ejecutar Área 2 por errores TypeScript en `1/src/language-document-runtime.ts` y `1/src/language-semantic-relations.ts`, ajenos a DATA-30.
 
 ## Próximos pasos
 
-1. Confirmar que la prueba concurrente pasa repetidamente en CI.
-2. Revisar que el workflow completo Área 2→3 sigue verde.
-3. Mantener PR #350 abierta hasta terminar los checks transversales obligatorios.
+1. Resolver por separado los errores de Área 1 que bloquean el workflow transversal.
+2. Conservar la PR #350 abierta hasta completar los checks requeridos de integración general.
+3. No declarar datos humanos recibidos por el hecho de preparar los 194 espacios de intake.

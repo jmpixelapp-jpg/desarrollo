@@ -68,7 +68,7 @@ test("legacy Area 2 Tatoeba intake remains disabled pending its own adapter revi
   assert.match(area2, /acquire-tatoeba-cc0:\s*\n\s+name:[^\n]*\n\s+if: false/u);
   const guard = await read("../scripts/external-corpus-policy-block.mjs");
   assert.match(guard, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(guard, /reference-only/u);
+  assert.ok(guard.includes("DATA-185 only authorizes its five individually reviewed PD/CC0 sources"));
 });
 
 test("Windows legacy launchers stop until migrated to the license-aware workflow", async () => {

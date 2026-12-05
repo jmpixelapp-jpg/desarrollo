@@ -53,6 +53,7 @@ function makeGoldPackage(baseLanguage, rows, reviewStatus = "approved") {
           status: reviewStatus,
           reviewerReferences: ["reviewer-manifest-a", "reviewer-manifest-b"],
           evidenceReference: "manifest-review-evidence:" + resourceId,
+          adjudicationReference: "manifest-adjudication:" + resourceId,
           reviewedAt: "2026-12-04T12:00:00.000Z"
         }
       }]

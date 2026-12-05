@@ -380,7 +380,7 @@ export function buildCanonicalTextDocumentModel(input: unknown): CanonicalDocume
     topLevel.push({ type: "block", value: raw as unknown as StructuralBlock });
   }
   for (const raw of segmentation.separators as unknown[]) {
-    if (!isRecord(raw) || !validateRange(text, raw, source.lineCount) ||
+    if (!isRecord(raw) || !validateRange(text, lineStarts, raw, source.lineCount) ||
         typeof raw.id !== "string" || !raw.id || raw.id.length > 200) {
       return reject("invalid-structural-separator", "Un separador tiene campos, rango u offsets inválidos.");
     }

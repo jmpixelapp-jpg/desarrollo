@@ -432,13 +432,17 @@ export function buildMultilingualDocumentReadingContext(input: {
     const nextSentence = sentencePosition + 1 < sentences.length ? sentences[sentencePosition + 1] : undefined;
     const pronounItems = (pronounsBySentence.get(event.sentenceIndex) ?? [])
       .filter(item => overlaps(item.contextEvidence, event.evidence));
-    const quoteItems = (quotesBySentence.get(event.sentenceIndex) ?? [])
-      .filter(item => overlaps(item.quoteEvidence, event.evidence));
     const eventSpeechEvidence: TextEvidence[] = event.predicateSignals
       .filter((signal: NarrativeSignal) => signal.kind === "speech")
       .map((signal: NarrativeSignal) => signal.evidence);
     const eventDialogueEvidence: TextEvidence[] = event.dialogueSignals
       .map((signal: NarrativeSignal) => signal.evidence);
+    // Quote candidates are indexed by sentence for efficient lookup, but a dossier
+    // must retain only the quote spans explicitly associated with this event's signals.
+    // Otherwise two events in one sentence inherit each other's dialogue and false review flags.
+    const quoteItems = (quotesBySentence.get(event.sentenceIndex) ?? [])
+      .filter(item => eventDialogueEvidence.some(signal =>
+        overlaps(signal, item.quoteEvidence) || overlaps(signal, item.contentEvidence)));
     // Do not copy every speaker hypothesis from the sentence into every event.
     // A speaker candidate belongs to this event dossier only when both its
     // reporting verb and quoted utterance are anchored by this event's signals.

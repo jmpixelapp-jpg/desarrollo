@@ -16,6 +16,11 @@ import {
 import type { NarrativeEventCharacterStateBridgeReport } from "./narrative-event-character-state-bridge.js";
 import type { NarrativeIdentityContinuityReport } from "./narrative-identity-continuity.js";
 import type { NarrativeWorkContextReport } from "./narrative-work-context.js";
+import type { NarrativeCharacterKnowledgeEvolutionReport } from "./narrative-character-knowledge-evolution.js";
+import {
+  auditNarrativeEpistemicTrajectories,
+  type NarrativeEpistemicTrajectoryReport
+} from "./narrative-epistemic-trajectories.js";
 
 export const NARRATIVE_CHARACTER_EVOLUTION_INTEGRATION_VERSION = "0.1.0" as const;
 
@@ -24,6 +29,8 @@ export interface NarrativeCharacterEvolutionIntegrationInput {
   readonly continuity: NarrativeIdentityContinuityReport;
   readonly eventState: NarrativeEventCharacterStateBridgeReport;
   readonly documentOrders: readonly CharacterEvolutionDocumentOrder[];
+  /** Informe opcional de conocimiento/memoria ya consolidado. */
+  readonly knowledgeEvolution?: NarrativeCharacterKnowledgeEvolutionReport;
 }
 
 export interface NarrativeCharacterEvolutionDocumentCoverage {
@@ -44,6 +51,7 @@ export interface NarrativeCharacterEvolutionIntegrationReport {
   readonly evolution: NarrativeCrossDocumentCharacterEvolutionReport;
   readonly timelineComparison: NarrativeCharacterTimelineComparisonReport;
   readonly stateSynthesis: NarrativeCharacterStateSynthesisReport;
+  readonly epistemicTrajectories?: NarrativeEpistemicTrajectoryReport;
   readonly documentCoverage: readonly NarrativeCharacterEvolutionDocumentCoverage[];
   readonly counts: Readonly<{
     continuityGroups: number;
@@ -79,9 +87,13 @@ export function integrateNarrativeCharacterEvolution(
   });
   const timelineComparison = compareNarrativeCharacterTimelineLabels({ evolution });
   const stateSynthesis = synthesizeNarrativeCharacterState({ evolution });
+  const epistemicTrajectories = input.knowledgeEvolution
+    ? auditNarrativeEpistemicTrajectories({ evolution: input.knowledgeEvolution, continuity: input.continuity })
+    : undefined;
 
   if (evolution.projectId !== timelineComparison.projectId ||
-      evolution.projectId !== stateSynthesis.projectId) {
+      evolution.projectId !== stateSynthesis.projectId ||
+      (epistemicTrajectories !== undefined && evolution.projectId !== epistemicTrajectories.projectId)) {
     throw new Error("Los informes integrados deben pertenecer al mismo proyecto.");
   }
 
@@ -138,11 +150,13 @@ export function integrateNarrativeCharacterEvolution(
     evolution,
     timelineComparison,
     stateSynthesis,
+    ...(epistemicTrajectories ? { epistemicTrajectories } : {}),
     documentCoverage: Object.freeze(documentCoverage),
     counts: Object.freeze({
       continuityGroups: evolution.groups.length,
       characterTimelines: timelineComparison.counts.tracks,
       characterStateTracks: stateSynthesis.counts.tracks,
+      epistemicTrajectoryPairs: epistemicTrajectories?.counts.pairs ?? 0,
       crossKindEvidenceLinks: stateSynthesis.counts.crossKindEvidenceLinks,
       ambiguousFacets: evolution.counts.ambiguousFacets,
       reviewRequiredFacets: evolution.counts.reviewRequiredFacets
@@ -154,7 +168,8 @@ export function integrateNarrativeCharacterEvolution(
       "Los enlaces entre dimensiones exigen evidencia exactamente coincidente; compartir un fragmento no demuestra causalidad.",
       "El orden entre capítulos es editorial y explícito; no reemplaza la cronología interna de los acontecimientos.",
       "Los resultados ambiguos y pendientes se conservan y no se elevan a hechos.",
-      "La integración no constituye validación lingüística de los 30 idiomas ni de las 97 variantes."
+      "La integración no constituye validación lingüística de los 30 idiomas ni de las 97 variantes.",
+      "Las trayectorias epistémicas solo se calculan cuando se aporta un informe independiente de conocimiento/memoria; comparan etiquetas anotadas, no comprensión semántica ni estados mentales."
     ])
   });
 }

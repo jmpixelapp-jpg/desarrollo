@@ -356,3 +356,8 @@ La síntesis puede enlazar un turno con una adquisición posterior solo mediante
 ## COMPRENSIÓN-30 — contradicción declarada y conocimiento anterior
 
 La síntesis de arcos de personaje expone `declaredContradictionStatus` para observaciones previas de decisiones. Solo marca `declared-against-prior-observation` cuando `sourceRelation` es `contradicted` y existe al menos una observación anterior del mismo `itemId`, personaje acotado, documento/revisión y timeline con estado `supported` y secuencia `ordered`. Los IDs anteriores se conservan en `relatedPriorEntryIds`. Sin base anterior fiable, la señal queda `review-required`. Esta relación no resuelve la verdad del contenido ni prueba creencias, comprensión, aceptación o cambio mental del personaje. Prueba añadida; validación CI pendiente.
+
+
+### COMPRENSIÓN-30 — regresión de contradicción ambigua
+
+La prueba del contexto previo cubre ahora tanto una contradicción declarada con antecedente fiable del mismo `itemId` como una contradicción ambigua sin antecedente fiable. En el segundo caso se exige `review-required` y una lista vacía de antecedentes relacionados. Commit `91a09a5`; validación automatizada pendiente.

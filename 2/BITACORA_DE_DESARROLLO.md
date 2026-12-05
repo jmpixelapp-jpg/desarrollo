@@ -3790,3 +3790,13 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Cobertura adquirida por este lote: 5/30 bases y 5/97 tags base. Locales upstream es-MX/en-US/fr-FR/pt-BR no son prueba de tags regionales del proyecto. DATA-163 sigue test-only.
 - El contenido fue eliminado del runner después de publicar métricas agregadas; ningún texto o hash individual se incorporó a Git. La adquisición real no deja copia persistente del propietario.
 - DATA-186 amplía el informe de auditoría con scriptFit/directionFit, escrituras inesperadas y pares de escrituras en unidades mixtas, siempre sin fragmentos de origen. Próximo paso: repetir adquisición y revisar los diagnósticos es/it; después seleccionar obras adicionales para id/ro/da y otros tags exactos.
+
+## DATA-186 — diagnóstico de escrituras inesperadas en la primera tanda
+
+- Se añadió observabilidad redacted al informe DATA-185: `scriptFit`, `directionFit`, `unexpectedScriptChunkCounts`, `observedDirectionChunkCounts`, `mixedScriptUnitCount` y `mixedScriptPairUnitCounts`. No se registran superficies, excerpts, offsets ni líneas fuente.
+- Segunda adquisición real [#47477182958](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477182958): **success**. Build, seis pruebas DATA-185, suite completa Área 2, adquisición/auditoría de cinco obras y limpieza efímera pasaron.
+- Tomóchic (es): `scriptFit=mixed`, `directionFit=mixed`; árabe y hebreo observados en dos chunks cada uno; LTR/RTL en dos chunks cada uno; 0 unidades con letras de varias escrituras. Contadores de puntos de código: 7 árabes, 3 hebreos.
+- I Canti (it): `scriptFit=mixed`, `directionFit=consistent`; griego y cirílico observados en un chunk cada uno; LTR en un chunk; 0 unidades mixtas. Contadores de puntos de código: 71 griegos, 2 cirílicos.
+- Interpretación pendiente: probable OCR residual en los glifos árabes/hebreos de Tomóchic (cotejar edición 1911); citas griegas potencialmente legítimas en I Canti y dos caracteres cirílicos que requieren cotejo con edición Hoepli 1920. No borrar, transliterar ni corregir automáticamente.
+- En/fr/pt mantienen `scriptFit=consistent` y `directionFit=consistent`. Ninguna fuente presentó omisiones; los cinco archivos se procesaron completos y con SHA-256 verificado.
+- Ficha: [DATA-186](docs/DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md). Próximos pasos: cotejar ambas fuentes contra sus ediciones escaneadas, conservar evidencia y registrar una decisión por corrección; después ampliar fuentes exactas para otros idiomas.

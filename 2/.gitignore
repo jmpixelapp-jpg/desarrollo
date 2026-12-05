@@ -10,3 +10,6 @@
 
 # Licensed third-party linguistic development corpus; private local workspace only.
 .private-development-corpus/
+
+# DATA-196 Project Gutenberg private source, prepared text and derived profile.
+.private-pg-danish-corpus/

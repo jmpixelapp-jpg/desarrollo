@@ -3831,3 +3831,17 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadió `data/development-corpus/source-fit-review-queue.json` con expedientes pendientes para Tomóchic (es) e I Canti (it). Se guardan métricas, referencias y líneas del Markdown upstream; no texto ni excerpts.
 - Se incorporó una regresión de privacidad: la cola no puede incluir superficies ni excerpts, no permite borrar caracteres automáticamente y no abre gates.
 - Próximo trabajo práctico: cotejar candidatos con folios de 1911 y la edición Hoepli 1920, registrar decisión individual y mantener original/hash/diff en workspace privado.
+
+
+## 2026-12-05 — DATA-196: fuente externa danesa Project Gutenberg
+
+- Se implementa un adaptador específico para el eBook Project Gutenberg 13175 (*Ved Vejen*, Herman Bang), con revisión de plazo patrimonial de la obra original en Brasil y conservación de la licencia/atribución.
+- El adaptador descarga desde el mirror oficial fijado, valida identidad y límites, mantiene el original byte por byte y crea un texto de trabajo UTF-8/NFC con hashes.
+- La auditoría observa idioma, escritura, dirección, warnings, omisiones, estructura, párrafos, puntuación y segmentación; solo entrena cuando todos los diagnósticos exigidos son consistentes.
+- Se añade una excepción cerrada en DATA-194 para este eBook y su licencia Project Gutenberg, sin marcarlo CC0 ni extender permisos a otros eBooks.
+- Se añaden pruebas sintéticas, comandos npm, workflow con adquisición de red en push y documentación de derechos, alcance, límites y próximos pasos.
+- Cobertura acreditable: tag base `da` solamente; no `da-DK`, corpus original propio, gold ni producto.
+
+**Estado real al preparar el commit:** la descarga desde el entorno de investigación no pudo completarse; la adquisición real queda pendiente del workflow. Ni la prueba sintética ni la incorporación del código se contabilizan como texto adquirido o entrenado.
+
+**Próximos pasos:** revisar el resultado del workflow; confirmar doble hash, adquisición y diagnósticos; guardar una copia privada fuera de Git si se requiere persistencia; buscar nuevas fuentes individualizadas para los demás idiomas y variantes sin cobertura.

@@ -1,0 +1,79 @@
+name: DATA-196 — Project Gutenberg Danish private development source
+
+on:
+  pull_request:
+    branches:
+      - data30/data195-profile-scoring-diagnostics-20261205
+    paths:
+      - "2/.gitignore"
+      - "2/package.json"
+      - "2/scripts/acquire-project-gutenberg-danish-development.mjs"
+      - "2/scripts/train-authorized-development-profile.mjs"
+      - "2/tests/project-gutenberg-danish-development.test.mjs"
+      - "2/docs/DATA_196_PROJECT_GUTENBERG_DANISH_13175.md"
+      - ".github/workflows/area2-data196-project-gutenberg-danish.yml"
+  push:
+    branches:
+      - data30/data196-project-gutenberg-danish-13175
+    paths:
+      - "2/.gitignore"
+      - "2/package.json"
+      - "2/scripts/acquire-project-gutenberg-danish-development.mjs"
+      - "2/scripts/train-authorized-development-profile.mjs"
+      - "2/tests/project-gutenberg-danish-development.test.mjs"
+      - "2/docs/DATA_196_PROJECT_GUTENBERG_DANISH_13175.md"
+      - ".github/workflows/area2-data196-project-gutenberg-danish.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data196-project-gutenberg-danish
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+      - name: Install Area 2 dependencies
+        run: npm install --prefix 2 --ignore-scripts
+      - name: Build Area 2
+        run: npm --prefix 2 run build
+      - name: Run DATA-196 synthetic source and trainer regressions
+        run: node --test 2/tests/project-gutenberg-danish-development.test.mjs
+      - name: Run complete Area 2 suite
+        run: npm --prefix 2 test
+      - name: Acquire, audit and privately train on the single reviewed source
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          DATA196_PRIVATE_WORKSPACE: ${{ runner.temp }}/data196-private-pg-danish
+        run: |
+          set -o pipefail
+          npm --prefix 2 run acquire:project-gutenberg-danish-development -- \
+            --workspace="$DATA196_PRIVATE_WORKSPACE" \
+            | tee "$RUNNER_TEMP/data196-aggregate-report.json"
+      - name: Publish aggregate-only report
+        if: always()
+        run: |
+          echo "## DATA-196 — Danish private development source" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$RUNNER_TEMP/data196-aggregate-report.json" ]; then
+            cat "$RUNNER_TEMP/data196-aggregate-report.json" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No external text was downloaded during pull-request validation; synthetic tests only." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Remove private eBook and derived profile from runner
+        if: always()
+        env:
+          DATA196_PRIVATE_WORKSPACE: ${{ runner.temp }}/data196-private-pg-danish
+        run: |
+          if [ -n "$DATA196_PRIVATE_WORKSPACE" ] && [ "$DATA196_PRIVATE_WORKSPACE" != "/" ]; then
+            rm -rf -- "$DATA196_PRIVATE_WORKSPACE"
+          fi

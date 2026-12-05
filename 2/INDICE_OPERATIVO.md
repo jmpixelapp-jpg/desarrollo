@@ -385,3 +385,5 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Verifica código de salida 9, diagnóstico de bloqueo y referencia a la política vigente; la prueba no abre red ni adquiere/lee corpus.
 - Commit: `2e581a861743f9c84fdaf19ac69935220f5e8f13`.
 - CI pendiente: no declarar PASS hasta que se ejecute el HEAD actual.
+
+2026-12-05 — Auditoría de comandos detectó dos entrypoints aún activos para corpus humano PD/CC0 en workspace privado, incompatibles con la política reference-only. Se bloquearon `audit:human-test-corpus` y `prepare:human-test-workspace`; la regresión dinámica ahora verifica 15 operaciones en total. Commits: 352ab04 (package), 178fe78 (test). CI pendiente.

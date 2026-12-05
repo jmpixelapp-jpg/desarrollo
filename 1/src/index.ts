@@ -1172,3 +1172,31 @@ export type {
   LanguageSemanticContextPackageBlocked,
   LanguageSemanticContextPackageLoadResult
 } from "./language-semantic-context.js";
+
+export {
+  analyzeLanguageSemanticRelations,
+  loadApprovedLanguageSemanticRelationsFromPackage,
+  combineApprovedLanguageSemanticRelationEntries,
+  LANGUAGE_SEMANTIC_RELATIONS_SCHEMA_VERSION,
+  LANGUAGE_SEMANTIC_RELATIONS_ENGINE_VERSION,
+  MAX_LANGUAGE_SEMANTIC_RELATIONS_ENTRIES,
+  MAX_LANGUAGE_SEMANTIC_RELATIONS_RESOURCE_BYTES,
+  MAX_LANGUAGE_SEMANTIC_RELATIONS_PACKAGE_BYTES,
+  MAX_LANGUAGE_SEMANTIC_RELATIONS_ARGUMENT_MAPPINGS
+} from "./language-semantic-relations.js";
+export type {
+  LanguageSemanticRoleMapping,
+  LanguageSemanticRelationEntry,
+  LanguageSemanticRelationPackageAssetInput,
+  LanguageSemanticRelationPackageLoaded,
+  LanguageSemanticRelationPackageBlocked,
+  LanguageSemanticRelationPackageLoadResult,
+  LanguageSemanticRelationEvidenceStatus,
+  LanguageSemanticRelationArgumentEvidence,
+  LanguageSemanticRelationEvidence,
+  LanguageSemanticRelationFrameCandidate,
+  LanguageSemanticRelationsSuccess,
+  LanguageSemanticRelationsUnavailable,
+  LanguageSemanticRelationsFailure,
+  LanguageSemanticRelationsResult
+} from "./language-semantic-relations.js";

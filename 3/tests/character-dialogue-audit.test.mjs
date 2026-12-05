@@ -273,3 +273,8 @@ test("keeps answers linked to ambiguous questions explicitly unresolved",()=>{
   item.reason==="answer-linked-question-not-in-input"
  ));
 });
+
+test("rejects dialogue snapshots beyond the text processing safety limit",()=>{
+ const oversized={...snapshot,text:"x".repeat(2_000_001)};
+ assert.throws(()=>auditCharacterDialogue({requestId:"dialogue-text-limit",snapshot:oversized,events:[]}),/2.000.000 unidades UTF-16/u);
+});

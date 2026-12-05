@@ -131,6 +131,9 @@ test("DATA-192 Danish 1886 first-edition facsimile has explicit institutional pu
     "Min gamle Kammerat", "Enkens Søn", "Hendes Højhed", "Ved Vejen"
   ]);
   assert.deepEqual(source.containedWorks[3].firstEditionPageRange, { from: 167, to: 403 });
+  assert.equal(source.containedWorks[3].exactPageRangeVerified, false);
+  assert.equal(source.acquisitionEvidence.visualPageScreenshotReviewSucceeded, false);
+  assert.match(source.acquisitionEvidence.visualReviewBlocker, /screenshot endpoint/u);
   assert.match(source.rightsEvidence.workRightsStatement, /free of copyright/u);
   assert.equal(source.acquisitionEvidence.firstEditionScanIdentified, true);
   assert.equal(source.acquisitionEvidence.sourcePdfRetrievedDuringResearch, false);

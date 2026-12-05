@@ -506,20 +506,39 @@ export function reconcileLanguageInterpretationEvidence(
     if (morphology.status === "unavailable") {
       pushFinding(findings, "morphology-resource-unavailable", "morphology", "notice");
     } else {
+      if (!Array.isArray(morphology.tokens)) {
+        return rejected("morphology-token-list-invalid",
+          "La morfología debe proporcionar una lista explícita de tokens.");
+      }
       for (const token of morphology.tokens) {
+        if (!isRecord(token) || !safeInteger(token.startUtf16) || !safeInteger(token.endUtf16) ||
+            typeof token.surfaceForm !== "string" || token.surfaceForm.length === 0 ||
+            !["analyzed", "ambiguous", "unmatched"].includes(String(token.status)) ||
+            !Array.isArray(token.candidates) ||
+            token.endUtf16 <= token.startUtf16 ||
+            token.endUtf16 - token.startUtf16 !== token.surfaceForm.length ||
+            token.startUtf16 < morphology.source.startUtf16 ||
+            token.endUtf16 > morphology.source.endUtf16 ||
+            (token.status === "unmatched" && token.candidates.length !== 0) ||
+            (token.status !== "unmatched" && token.candidates.length === 0)) {
+          return rejected("morphology-token-source-span-invalid",
+            "Un token morfológico tiene estado, candidatos u offsets inválidos.");
+        }
         const overlaps = token.startUtf16 < sentence.endUtf16 && token.endUtf16 > sentence.startUtf16;
         if (!overlaps) continue;
         if (token.startUtf16 < sentence.startUtf16 || token.endUtf16 > sentence.endUtf16 ||
-            token.endUtf16 - token.startUtf16 !== token.surfaceForm.length ||
             sentence.text.slice(token.startUtf16 - sentence.startUtf16,
               token.endUtf16 - sentence.startUtf16) !== token.surfaceForm) {
           return rejected("morphology-token-source-span-invalid",
             "Un token morfológico cruza el límite de oración o no coincide con el texto fuente.");
         }
-        morphologyBySpan.set(
-          token.startUtf16 + ":" + token.endUtf16 + ":" + token.surfaceForm,
-          { status: token.status }
-        );
+        const morphologySpanKey =
+          token.startUtf16 + ":" + token.endUtf16 + ":" + token.surfaceForm;
+        if (morphologyBySpan.has(morphologySpanKey)) {
+          return rejected("duplicate-morphology-token-source-span",
+            "La morfología repitió un tramo de token; las lecturas alternativas deben agruparse en un solo token.");
+        }
+        morphologyBySpan.set(morphologySpanKey, { status: token.status });
         for (const candidate of token.candidates) {
           for (const resourceId of candidate.resourceIds) {
             for (const provenance of candidate.provenance) {

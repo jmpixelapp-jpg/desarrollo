@@ -100,6 +100,13 @@ function declaresCurrentData30OwnerPolicy(text) {
     /autoriza[^\n]{0,300}(?:buscar|adquirir|adquisición)/u.test(value);
 }
 
+function declaresAgentData30Acquisition(text) {
+  const value = text.toLocaleLowerCase("es");
+  return value.includes("data-30") &&
+    /autoriza la búsqueda,\s*adquisición privada y procesamiento/u.test(value) &&
+    /pruebas\/validaciones de data-30/u.test(value);
+}
+
 function declaresModelTrainingRightsCondition(text) {
   const value = text.toLocaleLowerCase("es");
   const rightsCondition =
@@ -161,9 +168,8 @@ export async function auditData30ExternalPolicyConsistency({
   const rootData30AcquisitionAuthorized =
     projectPermissions?.status === "read" &&
     declaresCurrentData30OwnerPolicy(projectPermissions.content);
-  const agentsData30AcquisitionAuthorized =
-    agents?.status === "read" &&
-    declaresCurrentData30OwnerPolicy(agents.content);
+  const agentsData30AcquisitionAuthorized = agents?.status === "read" &&
+    declaresAgentData30Acquisition(agents.content);
   const rootTrainingRightsConditional =
     projectPermissions?.status === "read" &&
     declaresModelTrainingRightsCondition(projectPermissions.content);

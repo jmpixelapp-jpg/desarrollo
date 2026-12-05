@@ -9,9 +9,11 @@ import { resolveLanguageTag } from "./language-catalog.js";
 import { validateLanguageDataPackageManifest, verifyLanguageDataPackageAssets, MAX_LANGUAGE_DATA_PACKAGE_DIGEST_CHUNK_BYTES } from "./language-data-package.js";
 import { normalizeUnicodeCanonical } from "./unicode-canonical-normalization.js";
 import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
+import { foldUnicodeCase } from "./unicode-case-fold.js";
+import type { UnicodeCaseFoldMode } from "./unicode-case-fold.js";
 
 export const LANGUAGE_MORPHOLOGY_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.1.0" as const;
+export const LANGUAGE_MORPHOLOGY_ENGINE_VERSION = "0.2.0" as const;
 export const MAX_LANGUAGE_MORPHOLOGY_ENTRIES = 250_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TOKENS = 100_000;
 export const MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS = 1_048_576;
@@ -105,7 +107,7 @@ export interface LanguageMorphologySuccess {
     readonly endUtf16: number;
     readonly textLengthUtf16: number;
   };
-  readonly method: "reviewed-exact-form-lookup";
+  readonly method: "reviewed-exact-form-lookup-with-unicode-full-case-fold";
   readonly coverage: {
     readonly lexicalUnitCount: number;
     readonly analyzedTokenCount: number;
@@ -174,7 +176,7 @@ interface RawToken {
 }
 
 const LIMITATIONS = Object.freeze([
-  "La capa solo analiza formas de superficie exactas presentes en recursos aprobados para el tag BCP 47 exacto.",
+  "La capa solo analiza formas de superficie presentes en recursos aprobados para el tag BCP 47 exacto; las claves se comparan con Unicode Full Case Folding, sin sustituir el texto original.",
   "No genera formas flexionadas, no deduce paradigmas productivos y no sustituye un analizador morfológico neuronal o basado en reglas completas.",
   "Las formas desconocidas permanecen sin analizar; las homografías conservan análisis alternativos y no se elige uno sin contexto/evidencia.",
   "La calidad depende de la cobertura, licencia, procedencia y doble revisión humana del recurso suministrado.",
@@ -378,24 +380,43 @@ function isSeparator(value: string): boolean {
 function dictionaryScan(
   text: string,
   blockStartUtf16: number,
-  entries: readonly PreparedEntry[]
+  entries: readonly PreparedEntry[],
+  caseFoldMode: UnicodeCaseFoldMode
 ): readonly Omit<LanguageMorphologyTokenResult, "index">[] | null {
   const segmented = segmentExtendedGraphemes(text, MAX_LANGUAGE_MORPHOLOGY_TEXT_UNITS);
   if (segmented === null) return null;
   const boundaries = segmented.boundariesUtf16;
-  const clusters: string[] = [];
+  const sourceClusters: string[] = [];
+  const foldedClusters: string[] = [];
+  const sourceFoldedBoundaries: number[] = [0];
   for (let index = 0; index + 1 < boundaries.length; index++) {
-    clusters.push(normalizeUnicodeCanonical(text.slice(boundaries[index]!, boundaries[index + 1]!), "NFC"));
+    const sourceCluster = normalizeUnicodeCanonical(text.slice(boundaries[index]!, boundaries[index + 1]!), "NFC");
+    sourceClusters.push(sourceCluster);
+    const folded = foldUnicodeCase(sourceCluster, caseFoldMode) || sourceCluster;
+    const foldedSegmentation = segmentExtendedGraphemes(folded, MAX_LANGUAGE_MORPHOLOGY_SURFACE_GRAPHEMES);
+    if (foldedSegmentation === null || foldedSegmentation.graphemeCount === 0) return null;
+    for (let foldedIndex = 0; foldedIndex + 1 < foldedSegmentation.boundariesUtf16.length; foldedIndex++) {
+      foldedClusters.push(folded.slice(
+        foldedSegmentation.boundariesUtf16[foldedIndex]!,
+        foldedSegmentation.boundariesUtf16[foldedIndex + 1]!
+      ));
+    }
+    sourceFoldedBoundaries.push(foldedClusters.length);
+  }
+  const sourceBoundaryByFoldedIndex = new Map<number, number>();
+  for (let sourceBoundary = 0; sourceBoundary < sourceFoldedBoundaries.length; sourceBoundary++) {
+    sourceBoundaryByFoldedIndex.set(sourceFoldedBoundaries[sourceBoundary]!, sourceBoundary);
   }
 
   const root: TrieNode = { children: new Map(), entries: [] };
   for (const prepared of entries) {
-    const surface = segmentExtendedGraphemes(prepared.normalizedSurface, MAX_LANGUAGE_MORPHOLOGY_SURFACE_GRAPHEMES);
+    const foldedSurface = foldUnicodeCase(prepared.normalizedSurface, caseFoldMode);
+    const surface = segmentExtendedGraphemes(foldedSurface, MAX_LANGUAGE_MORPHOLOGY_SURFACE_GRAPHEMES);
     if (surface === null || surface.graphemeCount === 0) continue;
     let node = root;
     const surfaceClusters: string[] = [];
     for (let index = 0; index + 1 < surface.boundariesUtf16.length; index++) {
-      surfaceClusters.push(prepared.normalizedSurface.slice(
+      surfaceClusters.push(foldedSurface.slice(
         surface.boundariesUtf16[index]!, surface.boundariesUtf16[index + 1]!
       ));
     }
@@ -412,14 +433,16 @@ function dictionaryScan(
 
   const findLongest = (start: number): { readonly end: number; readonly entries: readonly LanguageMorphologyEntry[] } | null => {
     let node = root;
+    let foldedCursor = sourceFoldedBoundaries[start]!;
     let bestEnd = -1;
     let bestEntries: readonly LanguageMorphologyEntry[] = [];
-    for (let cursor = start; cursor < clusters.length; cursor++) {
-      const next = node.children.get(clusters[cursor]!);
+    for (; foldedCursor < foldedClusters.length; foldedCursor++) {
+      const next = node.children.get(foldedClusters[foldedCursor]!);
       if (next === undefined) break;
       node = next;
-      if (node.entries.length > 0) {
-        bestEnd = cursor + 1;
+      const sourceEnd = sourceBoundaryByFoldedIndex.get(foldedCursor + 1);
+      if (node.entries.length > 0 && sourceEnd !== undefined && sourceEnd > start) {
+        bestEnd = sourceEnd;
         bestEntries = node.entries;
       }
     }
@@ -429,7 +452,7 @@ function dictionaryScan(
   const output: Omit<LanguageMorphologyTokenResult, "index">[] = [];
   let cursor = 0;
   while (cursor < clusters.length) {
-    if (!isLetterOrMark(clusters[cursor]!)) {
+    if (!isLetterOrMark(sourceClusters[cursor]!)) {
       cursor++;
       continue;
     }
@@ -452,7 +475,7 @@ function dictionaryScan(
 
     const unmatchedStart = cursor;
     cursor++;
-    while (cursor < clusters.length && isLetterOrMark(clusters[cursor]!) && findLongest(cursor) === null) {
+    while (cursor < sourceClusters.length && isLetterOrMark(sourceClusters[cursor]!) && findLongest(cursor) === null) {
       cursor++;
     }
     const start = boundaries[unmatchedStart]!;
@@ -661,7 +684,8 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
   const dictionaryMode = DICTIONARY_SEGMENTATION_LANGUAGES.has(language.baseLanguage);
   let output: readonly Omit<LanguageMorphologyTokenResult, "index">[];
   if (dictionaryMode) {
-    const scanned = dictionaryScan(text, startUtf16, entries);
+    const caseFoldMode: UnicodeCaseFoldMode = language.baseLanguage === "tr" ? "turkic" : "default";
+    const scanned = dictionaryScan(text, startUtf16, entries, caseFoldMode);
     if (scanned === null) return reject("morphology-grapheme-budget-exceeded", "El bloque excede el presupuesto de grafemas morfológicos.");
     output = scanned;
   } else {
@@ -671,10 +695,12 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
     }
     const tokenResults: Omit<LanguageMorphologyTokenResult, "index">[] = [];
     let previousEnd = startUtf16;
+    const caseFoldMode: UnicodeCaseFoldMode = language.baseLanguage === "tr" ? "turkic" : "default";
     const entriesBySurface = new Map<string, PreparedEntry[]>();
     for (const prepared of entries) {
-      const group = entriesBySurface.get(prepared.normalizedSurface);
-      if (group === undefined) entriesBySurface.set(prepared.normalizedSurface, [prepared]);
+      const lookupKey = foldUnicodeCase(prepared.normalizedSurface, caseFoldMode);
+      const group = entriesBySurface.get(lookupKey);
+      if (group === undefined) entriesBySurface.set(lookupKey, [prepared]);
       else group.push(prepared);
     }
     for (let index = 0; index < rawTokens.length; index++) {
@@ -695,7 +721,7 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
       }
       previousEnd = token.endUtf16 as number;
       const surface = normalizeUnicodeCanonical(token.text, "NFC");
-      const matched = entriesBySurface.get(surface) ?? [];
+      const matched = entriesBySurface.get(foldUnicodeCase(surface, caseFoldMode)) ?? [];
       tokenResults.push(makeTokenResult(
         index, token.startUtf16 as number, token.endUtf16 as number, token.text, matched
       ));
@@ -722,7 +748,7 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
       resolution: "exact-variant"
     }),
     source: Object.freeze({ startUtf16, endUtf16, textLengthUtf16: text.length }),
-    method: "reviewed-exact-form-lookup",
+    method: "reviewed-exact-form-lookup-with-unicode-full-case-fold",
     coverage: Object.freeze({
       lexicalUnitCount: tokens.length,
       analyzedTokenCount,

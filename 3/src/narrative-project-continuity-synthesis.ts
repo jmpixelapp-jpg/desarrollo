@@ -96,12 +96,14 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   for(const group of characterEvolution.groups){
    if(!group||typeof group.continuityGroupId!=="string"||!group.continuityGroupId.trim()||groupIds.has(group.continuityGroupId)||!Array.isArray(group.documents))throw new RangeError("Grupo de evolución de identidad ausente o duplicado.");
    groupIds.add(group.continuityGroupId);
+   const documentIds=new Set<string>();
    for(const document of group.documents){
-    if(!document||!Array.isArray(document.facets))throw new TypeError("Documento de evolución de identidad inválido.");
+    if(!document||typeof document.documentId!=="string"||!document.documentId.trim()||documentIds.has(document.documentId)||!Number.isInteger(document.revision)||document.revision<1||!Array.isArray(document.facets))throw new TypeError("Documento de evolución de identidad inválido o duplicado.");
+    documentIds.add(document.documentId);
     for(const facet of document.facets){
      identityEvolutionFacets++;
-     if(!facet||facet.documentId!==document.documentId||facet.revision!==document.revision||!eventIds.has(facet.eventId)||eventDocuments.get(facet.eventId)!==document.documentId)throw new RangeError("La faceta de evolución de identidad no coincide con el evento/documento de la cronología.");
-     if(facet.status==="ambiguous")ambiguousIdentityEvolutionFacets++;
+     if(!facet||facet.documentId!==document.documentId||facet.revision!==document.revision||!eventIds.has(facet.eventId)||eventDocuments.get(facet.eventId)!==document.documentId||!facet.evidence||facet.evidence.documentId!==document.documentId||facet.evidence.revision!==document.revision||!Array.isArray(facet.itemIds)||facet.itemIds.length===0||facet.itemIds.some(id=>typeof id!=="string"||!id.trim())||!["supported","ambiguous","review-required"].includes(facet.status))throw new RangeError("La faceta de evolución de identidad no coincide con el evento, documento, revisión o estado de la cronología.");
+     if(facet.status==="ambiguous"){ambiguousIdentityEvolutionFacets++;identityEvolutionReviewIds.push(...facet.itemIds);}
      if(facet.status==="review-required"){reviewRequiredIdentityEvolutionFacets++;identityEvolutionReviewIds.push(...facet.itemIds);}
      if(facet.timelineId){
       const key=JSON.stringify([group.continuityGroupId,facet.timelineId,facet.eventId,facet.kind,[...facet.itemIds].sort(),facet.documentId,facet.revision]);

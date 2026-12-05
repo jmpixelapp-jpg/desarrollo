@@ -418,3 +418,15 @@ test("rejects padded knowledge, character, timeline and source identifiers", () 
     ]), /identificador no vacío/u);
   }
 });
+
+test("rejects knowledge evidence that splits a Unicode surrogate pair",()=>{
+  const emojiText="😀Mara adquiere el dato.";
+  const emojiSnapshot={...snapshot,text:emojiText};
+  const invalidEvent={...event("split","Mara oye un rumor."),evidence:{
+   projectId:emojiSnapshot.projectId,documentId:emojiSnapshot.documentId,
+   revision:emojiSnapshot.revision,start:1,end:2,excerpt:emojiText.slice(1,2)
+  }};
+  assert.throws(()=>auditCharacterKnowledgeProgression({
+   requestId:"unicode-boundary",snapshot:emojiSnapshot,events:[invalidEvent]
+  }),/snapshot exacto/u);
+});

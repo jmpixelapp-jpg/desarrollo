@@ -829,3 +829,16 @@ test("recognizes Portuguese retrospective and flashback markers without inferrin
   assert.equal("causalRelation" in result.relations[0],false);
  }
 });
+
+test("recognizes additional Spanish retrospective cues conservatively",()=>{
+ for(const source of [
+  "Mara abrió la puerta. Mucho antes, ella salió.",
+  "Mara abrió la puerta. Tiempo atrás, ella salió.",
+  "Mara abrió la puerta. Hace años, ella salió."
+ ]){
+  const result=identifyNarrativeTemporalRelationCandidates(analyze(source,"es"));
+  assert.equal(result.relations.length,1,source);
+  assert.equal(result.relations[0].relation,"before",source);
+  assert.equal(result.relations[0].status,"candidate",source);
+ }
+});

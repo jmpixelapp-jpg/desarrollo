@@ -1,0 +1,208 @@
+import {
+  TARGET_CORPUS_LANGUAGES,
+  type CorpusLanguage
+} from "./multilingual-corpus-readiness.js";
+import {
+  TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE,
+  TARGET_CORPUS_VARIANT_TAG_COUNT
+} from "./multilingual-corpus-target-variants.js";
+import {
+  evaluateMultilingualInterpretation,
+  type InterpretationEvaluationRecord,
+  type InterpretationGoldAnnotation,
+  type InterpretationSystemFinding,
+  type InterpretationEvaluationUnit,
+  type MultilingualInterpretationEvaluationReport
+} from "./multilingual-interpretation-evaluation.js";
+
+export const MULTILINGUAL_VARIANT_INTERPRETATION_EVALUATION_VERSION = "1.0.0" as const;
+
+export interface VariantInterpretationEvaluationRecord extends InterpretationEvaluationRecord {
+  readonly variantTag: string;
+}
+
+export interface MultilingualVariantInterpretationEvaluationInput {
+  readonly records: readonly VariantInterpretationEvaluationRecord[];
+  readonly goldAnnotations: readonly InterpretationGoldAnnotation[];
+  readonly systemFindings: readonly InterpretationSystemFinding[];
+  readonly units: readonly InterpretationEvaluationUnit[];
+}
+
+export interface InterpretationVariantCoverage {
+  readonly language: CorpusLanguage;
+  readonly variantTag: string;
+  readonly status: "not-evaluated" | "partial" | "measured";
+  readonly testDocumentCount: number;
+  readonly evaluatedDocumentCount: number;
+  readonly goldReviewedUnitCount: number;
+  readonly goldPendingUnitCount: number;
+  readonly evaluation: MultilingualInterpretationEvaluationReport | null;
+}
+
+export interface InterpretationLanguageVariantCoverage {
+  readonly language: CorpusLanguage;
+  readonly status: "not-evaluated" | "partial" | "measured";
+  readonly targetVariantCount: number;
+  readonly measuredVariantCount: number;
+  readonly partialVariantCount: number;
+  readonly notEvaluatedVariantCount: number;
+}
+
+export interface MultilingualVariantInterpretationEvaluationReport {
+  readonly version: typeof MULTILINGUAL_VARIANT_INTERPRETATION_EVALUATION_VERSION;
+  readonly status: "complete" | "partial" | "not-evaluated";
+  readonly languageCount: 30;
+  readonly variantCount: 97;
+  readonly measuredVariantCount: number;
+  readonly partialVariantCount: number;
+  readonly notEvaluatedVariantCount: number;
+  readonly languages: readonly InterpretationLanguageVariantCoverage[];
+  readonly variants: readonly InterpretationVariantCoverage[];
+  readonly limitations: readonly string[];
+}
+
+function nonEmpty(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value.trim() === value;
+}
+
+function variantKey(language: string, tag: string): string {
+  return language + "\u0000" + tag;
+}
+
+/**
+ * Runs the existing adjudicated-gold evaluator independently for each exact
+ * target language/variant pair. Records are never pooled across variant tags.
+ * Missing variants remain visible as not-evaluated; synthetic fixtures do not
+ * become human gold and this report does not authenticate reviewer identities.
+ */
+export function evaluateMultilingualInterpretationByVariant(
+  input: MultilingualVariantInterpretationEvaluationInput
+): MultilingualVariantInterpretationEvaluationReport {
+  if (!input || typeof input !== "object" ||
+      !Array.isArray(input.records) ||
+      !Array.isArray(input.goldAnnotations) ||
+      !Array.isArray(input.systemFindings) ||
+      !Array.isArray(input.units)) {
+    throw new TypeError("La evaluación por variante requiere cuatro listas explícitas.");
+  }
+
+  const recordIds = new Set<string>();
+  const sourceDocumentIds = new Set<string>();
+  const recordsByVariant = new Map<string, VariantInterpretationEvaluationRecord[]>();
+
+  for (const record of input.records) {
+    if (!record || typeof record !== "object" || !nonEmpty(record.variantTag) ||
+        !TARGET_CORPUS_LANGUAGES.includes(record.language) ||
+        !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language].includes(record.variantTag)) {
+      throw new TypeError("Cada documento debe declarar una variante exacta del catálogo objetivo para su idioma.");
+    }
+    if (recordIds.has(record.recordId)) throw new TypeError("recordId duplicado entre variantes.");
+    if (sourceDocumentIds.has(record.sourceDocumentId)) {
+      throw new TypeError("Un documento fuente no puede contabilizarse en más de una variante.");
+    }
+    recordIds.add(record.recordId);
+    sourceDocumentIds.add(record.sourceDocumentId);
+    const key = variantKey(record.language, record.variantTag);
+    const group = recordsByVariant.get(key) ?? [];
+    group.push(record);
+    recordsByVariant.set(key, group);
+  }
+
+  const variants: InterpretationVariantCoverage[] = [];
+  for (const language of TARGET_CORPUS_LANGUAGES) {
+    for (const variantTag of TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[language]) {
+      const scopedRecords = recordsByVariant.get(variantKey(language, variantTag)) ?? [];
+      if (scopedRecords.length === 0) {
+        variants.push(Object.freeze({
+          language,
+          variantTag,
+          status: "not-evaluated",
+          testDocumentCount: 0,
+          evaluatedDocumentCount: 0,
+          goldReviewedUnitCount: 0,
+          goldPendingUnitCount: 0,
+          evaluation: null
+        }));
+        continue;
+      }
+
+      const scopedIds = new Set(scopedRecords.map(record => record.recordId));
+      const evaluation = evaluateMultilingualInterpretation({
+        records: scopedRecords.map(({ variantTag: _variantTag, ...record }) => record),
+        goldAnnotations: input.goldAnnotations.filter(item => scopedIds.has(item.recordId)),
+        systemFindings: input.systemFindings.filter(item => scopedIds.has(item.recordId)),
+        units: input.units.filter(item => scopedIds.has(item.recordId))
+      });
+      const goldReviewedUnitCount = evaluation.languageCoverage[0]?.goldReviewedUnitCount ?? 0;
+      const goldPendingUnitCount = evaluation.languageCoverage[0]?.goldPendingUnitCount ?? 0;
+      const status = evaluation.status === "complete"
+        ? "measured" as const
+        : evaluation.status === "partial"
+          ? "partial" as const
+          : "not-evaluated" as const;
+      variants.push(Object.freeze({
+        language,
+        variantTag,
+        status,
+        testDocumentCount: scopedRecords.length,
+        evaluatedDocumentCount: evaluation.languageCoverage[0]?.evaluatedDocumentCount ?? 0,
+        goldReviewedUnitCount,
+        goldPendingUnitCount,
+        evaluation
+      }));
+    }
+  }
+
+  if (variants.length !== TARGET_CORPUS_VARIANT_TAG_COUNT || variants.length !== 97) {
+    throw new Error("El catálogo de variantes objetivo debe contener exactamente 97 etiquetas.");
+  }
+
+  const languages: InterpretationLanguageVariantCoverage[] = TARGET_CORPUS_LANGUAGES.map(language => {
+    const scoped = variants.filter(variant => variant.language === language);
+    const measuredVariantCount = scoped.filter(variant => variant.status === "measured").length;
+    const partialVariantCount = scoped.filter(variant => variant.status === "partial").length;
+    const notEvaluatedVariantCount = scoped.filter(variant => variant.status === "not-evaluated").length;
+    return Object.freeze({
+      language,
+      status: measuredVariantCount === 0 && partialVariantCount === 0
+        ? "not-evaluated" as const
+        : measuredVariantCount === scoped.length
+          ? "measured" as const
+          : "partial" as const,
+      targetVariantCount: scoped.length,
+      measuredVariantCount,
+      partialVariantCount,
+      notEvaluatedVariantCount
+    });
+  });
+
+  const measuredVariantCount = variants.filter(variant => variant.status === "measured").length;
+  const partialVariantCount = variants.filter(variant => variant.status === "partial").length;
+  const notEvaluatedVariantCount = variants.filter(variant => variant.status === "not-evaluated").length;
+  const status = measuredVariantCount === 0 && partialVariantCount === 0
+    ? "not-evaluated" as const
+    : measuredVariantCount === 97
+      ? "complete" as const
+      : "partial" as const;
+
+  return Object.freeze({
+    version: MULTILINGUAL_VARIANT_INTERPRETATION_EVALUATION_VERSION,
+    status,
+    languageCount: 30 as const,
+    variantCount: 97 as const,
+    measuredVariantCount,
+    partialVariantCount,
+    notEvaluatedVariantCount,
+    languages: Object.freeze(languages),
+    variants: Object.freeze(variants),
+    limitations: Object.freeze([
+      "Cada variante se evalúa por separado; nunca se agregan documentos de etiquetas regionales o de escritura distintas.",
+      "Las etiquetas objetivo proceden del snapshot versionado de 97 targetVariantTags y deben reconciliarse con el catálogo productor vigente.",
+      "Una variante sin documentos o sin unidades gold adjudicadas permanece not-evaluated; no hereda resultados del idioma base ni de otra variante.",
+      "La evaluación base exige partición test, integridad, originalidad, derechos, privacidad, doble revisión y adjudicación explícitas.",
+      "El evaluador no autentica hashes, licencias, privacidad, identidades ni credenciales de revisores.",
+      "Las pruebas sintéticas verifican contratos y comportamiento del evaluador; no constituyen gold humano ni aceptación lingüística.",
+      "complete significa que las 97 variantes tienen cobertura gold adjudicada en las unidades incluidas, no que todos los fenómenos narrativos estén validados."
+    ])
+  });
+}

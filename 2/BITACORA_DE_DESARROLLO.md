@@ -1,3 +1,18 @@
+## 2026-12-04 — DATA-30: precisión de regresión de presupuestos simultáneos
+
+- La primera ejecución detectó que el test buscaba el literal `maxMentions`, mientras que el mensaje público documentado comunica «alcanzó su límite». Se ajustó la aserción al contrato observable sin cambiar el comportamiento.
+- La implementación conserva ambas causas; la regresión ahora verifica la redacción real del aviso.
+- Commit de ajuste de test: `575f46eccbdd3783b96d77da3aecad7900abd26a`. CI pendiente de repetición.
+  
+## 2026-12-04 — DATA-30: no ocultar causas simultáneas de truncamiento pronominal
+
+- `src/pronoun-antecedents.ts` conservaba el estado `partial` si el extractor de menciones nominales agotaba su presupuesto, pero cuando también se agotaba `maxAssessments` solo exponía una de las dos causas en `warnings` y `omissions`.
+- Ahora agrega ambas causas y sus omisiones; el consumidor puede distinguir referencias pronominales no evaluadas de menciones nominales potencialmente omitidas.
+- Regresión con 10.001 menciones nominales y dos referencias pronominales, con ambos presupuestos agotados en la misma ejecución.
+- Commits: código `8de3769c12c6ef8b14a56c9694a51d5d93678bf3`; prueba `f4d82013ece9fcebd07ac721f15b364e1127f772`.
+- CI pendiente.
+- Próximo paso: propagar la procedencia y el alcance de los resultados parciales en adaptadores consumidores; no tratar resultados incompletos como ausencia de antecedente.
+
 > **REGLA MAESTRA VIGENTE — 2026-12-04:** las carpetas 1/ (RUNTIME-30), 2/ (DATA-30) y 3/ (COMPRENSIÓN-30) se desarrollan simultáneamente. Esta área no espera el cierre de RUNTIME-30 para iniciar/continuar DATA-30, y el gate DATA-30 no puede ordenar a Área 3 que detenga su desarrollo independiente. El orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30 rige integración y aceptación dependiente, no el inicio del trabajo. Los gates solo limitan aceptación e integración que requiera esa entrada. Cualquier mandato histórico que diga “solo después de la puerta RUNTIME-30” o “primero DATA-30 y después comprensión” queda sustituido como regla de inicio. Política completa: [DESARROLLO_PARALELO_3_AREAS.md](../DESARROLLO_PARALELO_3_AREAS.md).
 
 ---
@@ -3712,12 +3727,29 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Se añadió integración con Área 3 para cargar historia completa por concatenación de 9 secciones y 19 QA con conocimiento externo.
 - No se entrenó ni se evaluaron predicciones. La muestra es benchmark candidato, no gold interno adjudicado.
 
-### DATA-184 — preparar adquisición privada checa de *Babička* (2026-12-05)
+### 2026-12-05 — DATA-30: corregir regresión de política de dependencias de desarrollo
 
-- Rama de implementación: `data30/cs-private-human-acquisition-2026-12-04`.
-- Catálogo: se añadió el registro exacto `cs-babicka-1924-pd-cc0` (cs base, obra 1855, edición 1924, autora fallecida 1862, fuente upstream fijada).
-- Pruebas: se añadió fixture checo a `acquire-human-pd-cc0-github-test-corpus.test.mjs`; conserva el patrón de seis adquisiciones de GitHub y salida agregada sin texto.
-- Workflow: step checo separado, informe agregado propio y limpieza de su workspace en el bloque `if: always()`.
-- Evidencia: la ficha de Wikisource identifica 7.ª edición de 1924; el registro de autoridad del PNP registra a la autora 1820–1862; el Ministerio de Cultura checo y la ley brasileña proporcionan el marco de plazo revisado.
-- Límite: el cambio no se cuenta como adquisición confirmada hasta CI real; la prueba de fixture no acredita red ni contenido recibido.
-- Siguiente: crear PR, observar CI, registrar bytes/puntos/adverten cias/estado SHA y limpieza; corregir regresiones sin relajar licencias ni garantías de privacidad.
+- Diagnóstico de CI #47457882853: la suite de Área 2 fallaba en tests/own-development-policy.test.mjs porque esperaba únicamente typescript en devDependencies, mientras package.json declara hyparquet 1.34.1 para la inspección acotada de metadatos Parquet (DATA-183).
+- No se añadió dependencia de runtime: dependencies, optionalDependencies y peerDependencies deben seguir vacías. Se ajustó la prueba para permitir únicamente hyparquet 1.34.1 y TypeScript como herramientas de desarrollo fijadas.
+- Cambio de prueba: commit bea5529662f323c21b10bacbed259d9e4e5ffe65. Validación CI posterior pendiente.
+- El fallo anterior no afectaba los builds independientes de Áreas 2/3; la suite Área 2 había fallado por esta aserción desactualizada. No se modificó ni relajó el control de imports externos del código de producto.
+### 2026-12-05 — DATA-30: corregir regresión de política de dependencias de desarrollo
+
+- Diagnóstico de CI #47457882853: la suite de Área 2 fallaba en tests/own-development-policy.test.mjs porque esperaba únicamente typescript en devDependencies, mientras package.json declara hyparquet 1.34.1 para la inspección acotada de metadatos Parquet (DATA-183).
+- No se añadió dependencia de runtime: dependencies, optionalDependencies y peerDependencies deben seguir vacías. Se ajustó la prueba para permitir únicamente hyparquet 1.34.1 y TypeScript como herramientas de desarrollo fijadas.
+- Cambio de prueba: commit bea5529662f323c21b10bacbed259d9e4e5ffe65. Validación CI posterior pendiente.
+- El fallo anterior no afectaba los builds independientes de Áreas 2/3; la suite Área 2 había fallado por esta aserción desactualizada. No se modificó ni relajó el control de imports externos del código de producto.
+### Validación CI — política de dependencias de desarrollo DATA-30 (2026-12-05)
+
+- La integración Área 2→3 #47459014560 terminó SUCCESS. Incluyó build independiente de Área 2, suite completa de Área 2 y los controles de corpus permitidos.
+- La prueba de política corregida acepta hyparquet 1.34.1 únicamente como dependencia de desarrollo, mantiene vacíos dependencies/optionalDependencies/peerDependencies y no amplía imports de runtime.
+- Los pasos de adquisición DATA-101/DATA-110 y exportación DATA-149 permanecieron skipped por política; la auditoría externa también permaneció skipped. No se adquirió corpus externo.
+
+### DATA-184 — adquisición privada checa *Babička* (4 de diciembre de 2026)
+
+- Rama/PR: `data30/cs-private-human-acquisition-2026-12-04`, PR #344.
+- Catálogo: `cs-babicka-1924-pd-cc0`, tag base `cs`, obra de 1855, edición documentada de 1924, autora Božena Němcová (1820–1862), revisión de repositorio fuente fijada al commit `9b46e42725b2a7409d057eed93498682a3801099`.
+- Código: allowlist DATA-163, fixture Unicode checo, step privado de adquisición dentro del workflow de integración 2→3 y limpieza incondicional del workspace.
+- Derechos: revisión documental separada de obra, edición y rendition Markdown CC0, con jurisdicción BR registrada; no es dictamen jurídico.
+- Estado: PR abierto y listo para revisión; no hay ejecución CI confirmada para este PR. No contar la muestra como adquirida hasta que se observe descarga real, verificación CC0, SHA-256, extracción, auditoría y limpieza.
+- Uso: test-only privado; no author-owned, training, gold, runtime, producto ni redistribución.

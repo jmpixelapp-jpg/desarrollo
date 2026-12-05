@@ -1,3 +1,10 @@
+## 2026-12-05 — búsqueda acotada de antecedentes pronominales
+
+- Se optimizó `closestMentionsByEntity` para localizar mediante búsqueda binaria el primer span dentro de la ventana del pronombre y detener el recorrido al superar su offset.
+- Se aprovecha el orden determinista por offsets que entrega `discoverEntityMentions`; el resultado y las reglas conservadoras de candidato/no confirmado no cambian.
+- Esto reduce el trabajo repetido en documentos extensos: evita recorrer menciones anteriores a `maxLookback` para cada referencia.
+- Próximo paso: ejecutar pruebas de regresión y medir el comportamiento con fixtures sintéticos de alta densidad de menciones.
+
 ## 2026-12-05 — espacios Unicode en límites de párrafo
 
 - Se amplió la expresión de separación de párrafos en antecedentes pronominales para aceptar espacios Unicode horizontales/intermedios, excluyendo explícitamente los propios separadores de línea.

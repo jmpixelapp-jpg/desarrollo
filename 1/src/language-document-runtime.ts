@@ -26,6 +26,7 @@ import {
 import {
   analyzeLanguageSemanticContext,
   MAX_LANGUAGE_SEMANTIC_CONTEXT_ENTRIES,
+  MAX_LANGUAGE_SEMANTIC_CONTEXT_WINDOW_UNITS,
   type LanguageSemanticContextEntry,
   type LanguageSemanticContextResult
 } from "./language-semantic-context.js";
@@ -38,6 +39,7 @@ import {
 import {
   analyzeLanguagePragmatics,
   MAX_LANGUAGE_PRAGMATICS_ENTRIES,
+  MAX_LANGUAGE_PRAGMATICS_CONTEXT_WINDOW_UNITS,
   type LanguagePragmaticPatternEntry,
   type LanguagePragmaticsResult
 } from "./language-pragmatics.js";
@@ -1220,11 +1222,18 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
       const sentenceSegments = sentenceBlock === undefined ? [] : sentence.segments
         .slice(sentenceBlock.segmentStartIndex, sentenceBlock.segmentStartIndex + sentenceBlock.segmentCount)
         .filter(segment => segment.kind === "sentence");
+      const blockContextText = parsed.document.text.slice(sentenceBlock?.startUtf16 ?? 0, sentenceBlock?.endUtf16 ?? 0);
+      const blockContextIsBounded = sentenceBlock !== undefined &&
+        blockContextText.length <= MAX_LANGUAGE_SEMANTIC_CONTEXT_WINDOW_UNITS;
       for (const segment of sentenceSegments) {
         const analysis = analyzeLanguageSemanticContext({
           languageTag: blockLanguageResolution.canonicalTag,
           startUtf16: segment.startUtf16,
           text: segment.text,
+          ...(blockContextIsBounded && sentenceBlock !== undefined ? {
+            contextText: blockContextText,
+            contextStartUtf16: sentenceBlock.startUtf16
+          } : {}),
           entries: parsed.approvedSemanticContextEntries
         });
         if (analysis.status === "rejected") {
@@ -1275,11 +1284,18 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
       const sentenceSegments = sentenceBlock === undefined ? [] : sentence.segments
         .slice(sentenceBlock.segmentStartIndex, sentenceBlock.segmentStartIndex + sentenceBlock.segmentCount)
         .filter(segment => segment.kind === "sentence");
+      const blockContextText = parsed.document.text.slice(sentenceBlock?.startUtf16 ?? 0, sentenceBlock?.endUtf16 ?? 0);
+      const blockContextIsBounded = sentenceBlock !== undefined &&
+        blockContextText.length <= MAX_LANGUAGE_PRAGMATICS_CONTEXT_WINDOW_UNITS;
       for (const segment of sentenceSegments) {
         const analysis = analyzeLanguagePragmatics({
           languageTag: blockLanguageResolution.canonicalTag,
           startUtf16: segment.startUtf16,
           text: segment.text,
+          ...(blockContextIsBounded && sentenceBlock !== undefined ? {
+            contextText: blockContextText,
+            contextStartUtf16: sentenceBlock.startUtf16
+          } : {}),
           entries: parsed.approvedPragmaticsEntries
         });
         if (analysis.status === "rejected") {

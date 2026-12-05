@@ -10,10 +10,6 @@ function compareOrdinal(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
-function compareOrdinal(left: string, right: string): number {
-  return left < right ? -1 : left > right ? 1 : 0;
-}
-
 export interface NarrativeKnowledgeEvolutionBinding {
   readonly scopedCharacterId: string;
   readonly continuityGroupId: string;

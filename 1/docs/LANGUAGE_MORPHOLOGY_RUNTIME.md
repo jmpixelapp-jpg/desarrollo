@@ -27,7 +27,7 @@ Cada fila de `LanguageMorphologyEntry` debe incluir:
 
 Las entradas de terceros solo se admiten cuando los derechos del dataset, las anotaciones y los textos subyacentes están verificados para uso en runtime. La autorización del propietario no reemplaza licencias ni derechos de terceros. Las entradas propias usan el identificador interno de licencia del proyecto.
 
-El runtime valida los metadatos declarados; la verificación criptográfica de los bytes del recurso debe efectuarse en la capa de carga/manifiesto antes de suministrarlos a la API. No considerar un SHA declarado por sí solo como verificación de contenido.
+Las filas no se pasan manualmente: deben cargarse con `loadApprovedLanguageMorphologyFromPackage`, que valida el manifiesto, el origen propio, la revisión independiente y los bytes reales contra longitud y SHA-256. El motor rechaza arrays construidos a mano o copiados. Los recursos externos necesitan un loader y una autorización separados.
 
 ## Estados
 

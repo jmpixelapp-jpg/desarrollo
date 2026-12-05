@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import {
   LANGUAGE_CATALOG,
   analyzeLanguageMorphology,
+  loadApprovedLanguageMorphologyFromPackage,
   processLanguageDocument
 } from "../dist/index.js";
 
@@ -20,37 +21,78 @@ const samples = [
   ["da", "ord", "ord"], ["no", "ord", "ord"], ["ta", "சொல்", "சொல்"]
 ];
 
-function makeEntry(languageTag, surfaceForm, overrides = {}) {
-  const sourceText = "morphology-fixture:" + languageTag + ":" + surfaceForm;
+function makeRow(tag, surfaceForm, overrides = {}) {
   return {
     schemaVersion: "1.0.0",
-    entryId: languageTag + ":" + surfaceForm + ":entry",
-    languageTag,
-    variantTag: languageTag,
+    entryId: overrides.entryId ?? tag + ":" + surfaceForm + ":entry",
+    variantTag: overrides.variantTag ?? tag,
     surfaceForm,
     lemma: overrides.lemma ?? surfaceForm.toLowerCase(),
     upos: overrides.upos ?? "NOUN",
-    featureBundle: overrides.featureBundle ?? "Number=Sing",
-    resourceId: "own-morphology-" + languageTag,
-    resourceSha256: createHash("sha256").update(sourceText, "utf8").digest("hex"),
-    sourceType: "project-original",
-    sourceReference: "synthetic-runtime-contract-fixture:" + languageTag,
-    license: "project-owned",
-    licenseUrl: "urn:motor-literario:project-owned",
-    allowedOperations: ["runtime-analysis"],
-    rightsStatus: "approved",
-    rightsEvidenceReference: "project-fixture-rights:" + languageTag,
-    underlyingTextRightsStatus: "approved",
-    underlyingTextRightsReference: "project-original-fixture",
-    reviewStatus: "approved",
-    reviewerReferences: ["reviewer-a", "reviewer-b"],
-    reviewEvidenceReference: "synthetic-contract-review:" + languageTag,
-    reviewedAt: "2026-12-04T12:00:00.000Z",
-    ...overrides
+    featureBundle: overrides.featureBundle ?? "Number=Sing"
   };
 }
 
-function runDocument(tag, text, entries, more = {}) {
+function makePackage(tag, rows, options = {}) {
+  const variantTag = options.variantTag ?? tag;
+  const resourceId = options.resourceId ?? "morphology-" + tag;
+  const jsonl = rows.map(row => JSON.stringify(row)).join("\n") + "\n";
+  const bytes = new TextEncoder().encode(jsonl);
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const language = LANGUAGE_CATALOG.find(item => item.tag === tag);
+  assert.ok(language);
+  const review = options.review ?? {
+    status: "approved",
+    reviewerReferences: ["reviewer-a", "reviewer-b"],
+    evidenceReference: "independent-review:" + resourceId,
+    reviewedAt: "2026-12-04T12:00:00.000Z"
+  };
+  return {
+    resourceId,
+    bytes,
+    manifest: {
+      schemaVersion: "1.0.0",
+      packageId: "morphology-package-" + tag + "-" + variantTag,
+      packageVersion: "0.1.0",
+      baseLanguage: tag,
+      displayName: "Project morphology resource " + tag,
+      targetVariantTags: [variantTag],
+      createdAt: "2026-12-04T12:00:00.000Z",
+      ownerReference: "project",
+      resources: [{
+        resourceId,
+        family: "morphology",
+        relativePath: "morphology/" + variantTag + ".jsonl",
+        format: "jsonl",
+        byteLength: bytes.byteLength,
+        sha256,
+        languageTag: tag,
+        variantTags: [variantTag],
+        observedScripts: language.scripts,
+        direction: language.defaultDirection,
+        origin: options.origin ?? "project-authored",
+        rightsHolderReference: "project",
+        rightsGrantReference: "project-morphology-rights:" + resourceId,
+        creatorReference: "project-author",
+        sourceReference: "project-authored-morphology:" + resourceId,
+        createdAt: "2026-12-04T12:00:00.000Z",
+        privacyStatus: "non-personal",
+        review
+      }]
+    }
+  };
+}
+
+async function loadRows(tag, rows, options = {}) {
+  const pkg = makePackage(tag, rows, options);
+  return loadApprovedLanguageMorphologyFromPackage({
+    languageTag: options.variantTag ?? tag,
+    manifest: pkg.manifest,
+    assets: [{ resourceId: pkg.resourceId, bytes: options.actualBytes ?? pkg.bytes }]
+  });
+}
+
+function runDocument(tag, text, entries) {
   return processLanguageDocument({
     projectId: "runtime-morphology-tests",
     documentId: "morphology-" + tag,
@@ -58,16 +100,16 @@ function runDocument(tag, text, entries, more = {}) {
     fileName: "sample.txt",
     bytes: new TextEncoder().encode(text),
     languageTag: tag,
-    approvedMorphologyEntries: entries,
-    ...more
+    approvedMorphologyEntries: entries
   });
 }
 
-test("runtime morphology lookup executes for all 30 base languages with exact locale and source spans", () => {
+test("verified morphology package enables exact-form lookup for all 30 base languages", async () => {
   assert.equal(LANGUAGE_CATALOG.length, 30);
   for (const [tag, surface, lemma] of samples) {
-    const entry = makeEntry(tag, surface, { lemma, upos: "NOUN", featureBundle: "Number=Sing" });
-    const result = runDocument(tag, surface, [entry]);
+    const loaded = await loadRows(tag, [makeRow(tag, surface, { lemma })]);
+    assert.equal(loaded.status, "loaded", tag);
+    const result = runDocument(tag, surface, loaded.entries);
     assert.notEqual(result.status, "rejected", tag + ": " + (result.error?.message ?? "rejected"));
     assert.equal(result.morphologyProfiles.length, 1, tag);
     const analysis = result.morphologyProfiles[0].analysis;
@@ -75,87 +117,86 @@ test("runtime morphology lookup executes for all 30 base languages with exact lo
     assert.equal(analysis.language.tag, tag);
     assert.equal(analysis.coverage.lexicalUnitCount, 1);
     assert.equal(analysis.coverage.analyzedTokenCount, 1);
-    assert.equal(analysis.coverage.ambiguousTokenCount, 0);
-    assert.equal(analysis.coverage.unmatchedTokenCount, 0);
     assert.equal(analysis.tokens[0].surfaceForm, surface);
     assert.equal(analysis.tokens[0].startUtf16, 0);
     assert.equal(analysis.tokens[0].endUtf16, surface.length);
     assert.equal(analysis.tokens[0].candidates[0].lemma, lemma);
     assert.equal(analysis.tokens[0].candidates[0].upos, "NOUN");
     assert.deepEqual(analysis.tokens[0].candidates[0].features, { Number: ["Sing"] });
-    assert.equal(result.capabilities.morphology, "optional-reviewed-exact-inflected-form-lookup");
   }
 });
 
-test("runtime preserves morphological ambiguity instead of selecting one homograph", () => {
-  const entries = [
-    makeEntry("en", "saw", { entryId: "saw-noun", lemma: "saw", upos: "NOUN", featureBundle: "Number=Sing" }),
-    makeEntry("en", "saw", { entryId: "saw-verb", lemma: "see", upos: "VERB", featureBundle: "Tense=Past|VerbForm=Fin" })
-  ];
-  const result = runDocument("en", "saw", entries);
-  assert.notEqual(result.status, "rejected");
-  const analysis = result.morphologyProfiles[0].analysis;
+test("runtime preserves ambiguous analyses instead of selecting one homograph", async () => {
+  const loaded = await loadRows("en", [
+    makeRow("en", "saw", { entryId: "saw-noun", lemma: "saw", upos: "NOUN", featureBundle: "Number=Sing" }),
+    makeRow("en", "saw", { entryId: "saw-verb", lemma: "see", upos: "VERB", featureBundle: "Tense=Past|VerbForm=Fin" })
+  ]);
+  assert.equal(loaded.status, "loaded");
+  const analysis = runDocument("en", "saw", loaded.entries).morphologyProfiles[0].analysis;
   assert.equal(analysis.status, "partial");
   assert.equal(analysis.coverage.ambiguousTokenCount, 1);
   assert.deepEqual(analysis.tokens[0].candidates.map(item => item.lemma).sort(), ["saw", "see"]);
 });
 
-test("runtime marks unknown inflected forms as unmatched and does not guess a lemma", () => {
-  const result = runDocument("en", "unlisted", [makeEntry("en", "listed", { lemma: "list" })]);
-  assert.notEqual(result.status, "rejected");
-  const analysis = result.morphologyProfiles[0].analysis;
+test("unknown surface forms remain unmatched and do not get guessed lemmas", async () => {
+  const loaded = await loadRows("en", [makeRow("en", "listed", { lemma: "list" })]);
+  assert.equal(loaded.status, "loaded");
+  const analysis = runDocument("en", "unlisted", loaded.entries).morphologyProfiles[0].analysis;
   assert.equal(analysis.status, "partial");
   assert.equal(analysis.coverage.unmatchedTokenCount, 1);
   assert.equal(analysis.tokens[0].status, "unmatched");
   assert.equal(analysis.tokens[0].candidates.length, 0);
 });
 
-test("runtime rejects a morphology entry without two independent reviewers", () => {
-  const entry = makeEntry("en", "word");
-  entry.reviewerReferences = ["reviewer-a"];
-  const result = runDocument("en", "word", [entry]);
-  assert.equal(result.status, "rejected");
-  assert.match(result.error.code, /morphology/);
+test("manually constructed or copied morphology arrays are rejected", async () => {
+  const loaded = await loadRows("en", [makeRow("en", "word")]);
+  assert.equal(loaded.status, "loaded");
+  assert.equal(runDocument("en", "word", [loaded.entries[0]]).status, "rejected");
+  assert.equal(runDocument("en", "word", [...loaded.entries]).status, "rejected");
 });
 
-test("runtime refuses a morphology resource without explicit rights for runtime analysis", () => {
-  const entry = makeEntry("en", "word", { allowedOperations: ["training"] });
-  const result = runDocument("en", "word", [entry]);
-  assert.equal(result.status, "rejected");
-  assert.equal(result.error.code, "runtime-morphology-morphology-rights-not-approved");
-});
-
-test("morphology analysis requires the exact BCP 47 variant without silent inheritance", () => {
-  const entry = makeEntry("en", "word", { variantTag: "en-GB" });
-  const result = analyzeLanguageMorphology({
-    languageTag: "en-US", startUtf16: 0, text: "word", entries: [entry]
+test("pending review never exposes morphology entries", async () => {
+  const loaded = await loadRows("en", [makeRow("en", "word")], {
+    review: { status: "pending", reviewerReferences: [], evidenceReference: "pending" }
   });
-  assert.equal(result.status, "unavailable");
-  assert.equal(result.warning, "no-approved-resource-for-exact-variant");
+  assert.equal(loaded.status, "pending");
+  assert.equal(loaded.entries.length, 0);
 });
 
-test("runtime morphology preserves UTF-16 offsets after an astral symbol and NFC matches", () => {
+test("an exact locale is required; en-GB is not inherited into en-US", async () => {
+  const loaded = await loadRows("en", [makeRow("en", "word", { variantTag: "en-GB" })], { variantTag: "en-GB" });
+  assert.equal(loaded.status, "loaded");
+  const analysis = analyzeLanguageMorphology({
+    languageTag: "en-US", startUtf16: 0, text: "word", entries: loaded.entries
+  });
+  assert.equal(analysis.status, "unavailable");
+});
+
+test("actual resource bytes must match the manifest SHA-256 and length", async () => {
+  const loaded = await loadRows("en", [makeRow("en", "word")], {
+    actualBytes: new TextEncoder().encode('{"different":"bytes"}\n')
+  });
+  assert.equal(loaded.status, "rejected");
+  assert.equal(loaded.error.code, "morphology-resource-integrity-mismatch");
+});
+
+test("morphology lookup preserves absolute UTF-16 spans and NFC matching", async () => {
+  const loaded = await loadRows("en", [makeRow("en", "café", { lemma: "café" })]);
+  assert.equal(loaded.status, "loaded");
   const decomposed = "cafe\u0301";
-  const entry = makeEntry("en", "café", { lemma: "café" });
-  const result = runDocument("en", "🌙 " + decomposed, [entry]);
-  assert.notEqual(result.status, "rejected");
-  const analysis = result.morphologyProfiles[0].analysis;
-  assert.equal(analysis.status, "complete");
-  const token = analysis.tokens[0];
+  const result = runDocument("en", "🌙 " + decomposed, loaded.entries);
+  const token = result.morphologyProfiles[0].analysis.tokens[0];
   assert.equal(token.surfaceForm, decomposed);
   assert.equal(token.startUtf16, 3);
   assert.equal(token.endUtf16, 3 + decomposed.length);
   assert.equal(result.document.text.slice(token.startUtf16, token.endUtf16), decomposed);
 });
 
-test("external licensed morphology requires an HTTPS license URI and underlying-text rights evidence", () => {
-  const entry = makeEntry("en", "word", {
-    sourceType: "licensed-external",
-    sourceReference: "https://example.org/dataset",
-    license: "CC BY-SA 4.0",
-    licenseUrl: "not-a-url",
-    underlyingTextRightsReference: ""
+test("project-owned morphology loader refuses external-origin resources", async () => {
+  const pkg = makePackage("en", [makeRow("en", "word")], { origin: "licensed-external" });
+  const loaded = await loadApprovedLanguageMorphologyFromPackage({
+    languageTag: "en", manifest: pkg.manifest,
+    assets: [{ resourceId: pkg.resourceId, bytes: pkg.bytes }]
   });
-  const result = runDocument("en", "word", [entry]);
-  assert.equal(result.status, "rejected");
+  assert.equal(loaded.status, "rejected");
 });

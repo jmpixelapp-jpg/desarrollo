@@ -715,6 +715,12 @@ export type {
 } from "./character-ngram-profile-evidence.js";
 
 export {
+  loadApprovedLanguageMorphologyFromPackage,
+  MAX_LANGUAGE_MORPHOLOGY_PACKAGE_RESOURCE_BYTES,
+  MAX_LANGUAGE_MORPHOLOGY_PACKAGE_TOTAL_BYTES
+} from "./language-morphology.js";
+
+export {
   analyzeLanguageMorphology,
   LANGUAGE_MORPHOLOGY_SCHEMA_VERSION,
   LANGUAGE_MORPHOLOGY_ENGINE_VERSION,

@@ -311,3 +311,33 @@ test("pronoun matching does not call runtime normalization or case conversion", 
   assert.equal(executableSource.includes(".toLocaleLowerCase("), false);
   assert.ok(executableSource.includes('from "./project-unicode-view.js"'));
 });
+
+
+test("preserves both omission causes when antecedent mentions and references hit separate budgets", () => {
+  const text = "Ana ".repeat(10_001) + "Él respondió. Él volvió.";
+  const source = snapshot(text);
+  const firstStart = text.indexOf("Él");
+  const secondStart = text.lastIndexOf("Él");
+  const refs = [firstStart, secondStart].map(start => ({
+    role: "speaker",
+    pronoun: "Él",
+    resolutionStatus: "unresolved",
+    evidence: {
+      documentId: source.documentId,
+      revision: source.revision,
+      start,
+      end: start + 2,
+      excerpt: "Él"
+    }
+  }));
+  const result = run(source, [entity("ana", "Ana")], refs, { maxAssessments: 1 });
+
+  assert.equal(result.status, "partial");
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.warnings.length, 2);
+  assert.ok(result.warnings.some(item => item.includes("maxAssessments")));
+  assert.ok(result.warnings.some(item => item.includes("maxMentions")));
+  assert.equal(result.omissions.length, 2);
+  assert.ok(result.omissions.some(item => item.includes("referencias pronominales")));
+  assert.ok(result.omissions.some(item => item.includes("menciones nominales")));
+});

@@ -37,12 +37,23 @@ export function compareNarrativeCharacterTimelineLabels(input:{readonly evolutio
  for(const group of input.evolution.groups){
   for(const doc of group.documents){
    for(const facet of doc.facets){
+    if(!facet||facet.documentId!==doc.documentId||facet.revision!==doc.revision||
+      facet.documentOrder!==doc.documentOrder||!Number.isSafeInteger(facet.documentOrder)||facet.documentOrder<0||
+      !Array.isArray(facet.itemIds)||facet.itemIds.length===0||
+      !facet.itemIds.every(id=>typeof id==="string"&&id.length>0&&id.trim()===id)||
+      typeof facet.classification!=="string"||facet.classification.length===0||facet.classification.trim()!==facet.classification||
+      !["knowledge-observation","goal-decision-signal","action-review","character-impact"].includes(facet.kind)||
+      !["supported","ambiguous","review-required"].includes(facet.status)||
+      (facet.timelineId!==undefined&&(typeof facet.timelineId!=="string"||facet.timelineId.length===0||facet.timelineId.trim()!==facet.timelineId)))
+      throw new RangeError("La faceta no coincide con los metadatos ni con el contrato de anotación de su checkpoint.");
+    if(!facet.evidence||facet.evidence.projectId!==input.evolution.projectId||
+      facet.evidence.documentId!==doc.documentId||facet.evidence.revision!==doc.revision||
+      !Number.isSafeInteger(facet.evidence.start)||!Number.isSafeInteger(facet.evidence.end)||
+      facet.evidence.start<0||facet.evidence.end<=facet.evidence.start||
+      typeof facet.evidence.excerpt!=="string"||
+      facet.evidence.end-facet.evidence.start!==facet.evidence.excerpt.length)
+      throw new RangeError("La faceta no conserva evidencia coherente y acotada al checkpoint.");
     if(!facet.timelineId){facetsWithoutTimelineId++;continue;}
-    if(facet.documentId!==doc.documentId||facet.revision!==doc.revision||facet.documentOrder!==doc.documentOrder||
-      !Array.isArray(facet.itemIds)) throw new RangeError("La faceta no coincide con los metadatos de su checkpoint.");
-    if(!facet.evidence||facet.evidence.documentId!==doc.documentId||facet.evidence.revision!==doc.revision||
-      typeof facet.evidence.excerpt!=="string"||facet.evidence.end-facet.evidence.start!==facet.evidence.excerpt.length)
-      throw new RangeError("La faceta no conserva evidencia coherente con su checkpoint.");
     const key=JSON.stringify([group.continuityGroupId,facet.timelineId,facet.kind]);
     const bucket=buckets.get(key)??{groupId:group.continuityGroupId,timelineId:facet.timelineId,kind:facet.kind,facets:[] as CrossDocumentCharacterFacet[]};
     bucket.facets.push(facet);buckets.set(key,bucket);

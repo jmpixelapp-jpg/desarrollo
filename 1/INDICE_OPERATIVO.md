@@ -17,7 +17,7 @@
 
 ## Política externa RUNTIME-30 — consulta de referencia solamente (2026-12-04)
 
-- Política vigente: `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
+- Política vigente: `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05`.
 - Descarga, importación, almacenamiento, procesamiento como corpus, fixtures/datasets externos, evaluación y entrenamiento quedan bloqueados.
 - Workflows automáticos de RUNTIME-30 ejecutan solo compilación, regresiones originales/sintéticas y auditoría de política.
 - Archivos rectores: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md), [registro de fuentes](data/external-corpus/sources.json), [guard](scripts/external-corpus-policy.mjs).
@@ -48,7 +48,7 @@
 
 - **RUNTIME-30 — segmentación numérica regional:** `src/language-segmenter.ts` aplica primero el override numérico exacto del tag regional y hereda la política base solo cuando no hay override. Regresión integrada para los 67 tags: `tests/regional-punctuation-runtime-coverage.test.mjs`; detalle en `docs/LANGUAGE_SEGMENTER.md`.
 
-> **POLÍTICA VIGENTE — 2026-12-05:** prevalecen `/AGENTS.md` y `PROJECT_PERMISSIONS.md`: `OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05`. Solo se autorizan las 30 fuentes exactas de `data/external-corpus/authorized-literature-sources-v1.json`, CC0 1.0 o dominio público verificado por obra y jurisdicción. `acquire-train-approved-literature-runtime30.mjs` conserva la procedencia y solo genera perfiles privados de n-gramas hasheados, hashes y métricas; no se sube texto bruto. Tatoeba, Common Voice, UD, LitBank, StorySparkQA y los adaptadores genéricos/legacy siguen bloqueados.
+> **POLÍTICA VIGENTE — 2026-12-05:** prevalecen `/AGENTS.md` y `PROJECT_PERMISSIONS.md`: `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05`. Solo se autorizan las 30 fuentes exactas de `data/external-corpus/authorized-literature-sources-v1.json` para pruebas funcionales y validación temporal del runtime. No se permite entrenamiento, modelos/perfiles/n-gramas, datasets derivados ni incorporación al producto/biblioteca. `acquire-train-approved-literature-runtime30.mjs` se conserva con su nombre histórico pero ahora solo valida; no persiste texto. Tatoeba, Common Voice, UD, LitBank, StorySparkQA y los adaptadores genéricos/legacy siguen bloqueados.
 
 > **Validación terminal en main — 2026-12-04:** [Área 1 #47278461730](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461730) `success`, 2.005/2.005; matriz Node.js 26 Linux/Windows/macOS `success`. [Integración transversal #47278461668](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461668) `success`: Área 1 2.005/2.005, Área 2 1.204/1.204, Área 3 2.583/2.583, integración real 23/23. Guards [#47278461805](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461805), [#47278461678](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461678) y [#47278461629](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461629) `success`; adquisición/entrenamiento externo [#47278461768](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47278461768) `skipped`. Aceptación gold: 0/30 y 0/97; ver [estado detallado](ESTADO_FASE_1_30_IDIOMAS.md).
 
@@ -97,6 +97,8 @@ El procedimiento anterior para reutilizar Tatoeba y reintentar UD quedó revocad
 4. [Matriz de cobertura de idiomas](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
 5. [Prueba integrada de 30 idiomas, muestras y límites](docs/RUNTIME30_INTEGRATION_TESTS.md)
 6. [Estado actual por idioma y resultados CI](ESTADO_FASE_1_30_IDIOMAS.md)
+**Aviso de supersesión:** las fichas históricas de entrenamiento de perfiles/corpus y los comandos descritos en este índice no autorizan entrenamiento con textos externos en la política actual. Prevalece `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05`: solo prueba funcional/validación temporal de las 30 fuentes allowlisted. No ejecutar ni rehabilitar pipelines antiguos de entrenamiento externo.
+
 7. [Nuevo punto de entrada RUNTIME-30](docs/LANGUAGE_DOCUMENT_RUNTIME.md), [política candidata de puntuación](src/language-punctuation-policy.ts), [perfiles y segmentación](docs/LANGUAGE_RUNTIME_PROFILE.md), [segmentador](docs/LANGUAGE_SEGMENTER.md), [integridad Unicode](docs/UNICODE_GRAPHEME_AUDIT.md), [offsets UTF-16](docs/BYTE_UTF16_OFFSET_MAP.md)
 8. [Puente de evidencia hacia Área 3](docs/AREA1_AREA3_JSONL_EVIDENCE_BRIDGE.md)
 9. Revisar tests y exports de src/ antes de modificar.

@@ -12,9 +12,9 @@ Registro persistente para retomar el trabajo entre conversaciones: [3/docs/REGIS
 
 ## Alcance vigente del material externo
 
-La política vigente `OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05` permite adquirir y procesar exclusivamente las 30 fuentes identificadas en `1/data/external-corpus/authorized-literature-sources-v1.json`: 27 archivos CC0 1.0 con verificación de dominio público por obra, dos obras Project Gutenberg declaradas de dominio público y un escaneo indonesio de 1918 con prueba territorial. No es una autorización general.
+La política vigente `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05` permite adquirir y procesar exclusivamente las 30 fuentes identificadas en `1/data/external-corpus/authorized-literature-sources-v1.json`: 27 archivos CC0 1.0 con verificación de dominio público por obra, dos obras Project Gutenberg declaradas de dominio público y un escaneo indonesio de 1918 con prueba territorial. No es una autorización general.
 
-Los materiales históricos de Tatoeba, Common Voice, Universal Dependencies, LitBank y StorySparkQA siguen en cuarentena. El texto bruto no se versiona ni se publica en artefactos CI; solo se permiten perfiles privados de n-gramas hasheados, hashes, métricas y procedencia. No copiar código, modelos, pesos o programas de terceros.
+Los materiales históricos de Tatoeba, Common Voice, Universal Dependencies, LitBank y StorySparkQA siguen bloqueados. Los 30 textos de la allowlist solo pueden usarse temporalmente en pruebas funcionales y validación del runtime. No se entrenan modelos/perfiles/n-gramas, no se generan datasets derivados ni se incorpora texto externo al producto o biblioteca. Los informes conservan solo hashes, metadatos de procedencia y métricas técnicas; nunca texto fuente.
 
 Documentación prevalente: [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md). Instrucciones obligatorias: [AGENTS.md](AGENTS.md).
 
@@ -61,7 +61,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 - No ampliar ni cambiar la lista oficial de 30 idiomas sin autorización.
 - No sumar un idioma por catálogo, perfil, fixture, muestra aislada o métrica superficial.
 - No presentar textos sintéticos de IA como escritos humanos o corpus empírico.
-- El producto usa componentes propios. Las fuentes externas solo pueden procesarse dentro de la allowlist CC0 o dominio público de RUNTIME-30 para pruebas, evaluación estadística interna y perfiles privados; no se incorporan textos brutos ni anotaciones externas al producto. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
+- El producto usa componentes propios. Las únicas fuentes externas permitidas son las 30 obras CC0/dominio público de la allowlist, adquiridas temporalmente para pruebas funcionales y validación del runtime. Se prohíben entrenamiento, perfiles derivados e incorporación de texto/anotaciones externas al producto o biblioteca. Véase [PROJECT_PERMISSIONS.md](PROJECT_PERMISSIONS.md).
 - No alterar manuscritos ni canon automáticamente.
 - Cada avance se cierra con código/datos, pruebas, integración y evidencia.
 - Documentación acompaña el trabajo; no sustituye implementación.
@@ -69,7 +69,7 @@ El programa también contempla crear idiomas ficticios, mundos, mapas, personaje
 Consulta la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) y el [sprint de entrega](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).
 
 
-**Política vigente:** `OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05` autoriza únicamente las 30 fuentes de la allowlist de RUNTIME-30 con derechos verificados por obra y jurisdicción. No autoriza corpus nuevos por analogía. Tatoeba, Common Voice, Universal Dependencies, LitBank y StorySparkQA permanecen bloqueados. Las áreas 1, 2 y 3 avanzan en paralelo y distinguen código propio, textos sintéticos y datos externos licenciados.
+**Política vigente:** `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05` autoriza únicamente las 30 fuentes de la allowlist de RUNTIME-30, y solo para pruebas funcionales/validación temporal del runtime. No autoriza entrenamiento, modelos/perfiles derivados ni incorporación de datos al producto. Tatoeba, Common Voice, Universal Dependencies, LitBank y StorySparkQA permanecen bloqueados. Las áreas 1, 2 y 3 avanzan en paralelo.
 
 ## Validación RUNTIME-30 y áreas narrativas — 5 de diciembre de 2026
 

@@ -1,3 +1,18 @@
+## 2026-12-05 — corrección del alcance: textos externos solo para pruebas/validación
+
+**Corrección obligatoria del permiso:** el alcance autorizado por el propietario es únicamente usar las 30 fuentes CC0/dominio público de la allowlist, de forma temporal, para pruebas funcionales y validación del runtime. No se permite entrenamiento de modelos, perfiles estadísticos, n-gramas o datasets derivados, ni incorporación a la biblioteca/producto. Esta corrección sustituye cualquier entrada anterior de este documento que describa entrenamiento con esos textos.
+
+- Se modificó el pipeline histórico `acquire-train-approved-literature-runtime30.mjs`: ahora solo adquiere cada fuente temporalmente, ejecuta el runtime en segmentos limitados, mide reconstrucción exacta y registra hashes/metadatos/métricas. No crea perfiles ni modelos ni persiste frases, OCR o texto.
+- El PDF/imagenes del escaneo indonesio se procesan en directorio temporal privado y se eliminan al terminar la fuente. El resto de texto se mantiene en memoria y se descarta al finalizar la prueba.
+- La allowlist mantiene las mismas 30 fuentes, pero ahora declara `trainingAllowed=false`, `modelCreationAllowed=false`, `derivedProfileCreationAllowed=false`, `productIncorporationAllowed=false`, `functionalTestingAllowed=true` y `runtimeValidationAllowed=true`.
+- La prueba automatizada distingue ingestión/reconstrucción técnica de gold lingüístico. La aceptación humana sigue 0/30 idiomas y 0/97 variantes.
+- Las ejecuciones del antiguo workflow de entrenamiento que permanezcan queued/pending deben cancelarse manualmente desde GitHub Actions; no se reportarán como ejecutadas. El nuevo workflow reemplaza el contenido de esa ruta y no entrena ni publica artefactos.
+- CI de esta corrección: pendiente de resultados completos. No extrapolar las cifras de una ejecución anterior a la nueva versión test-only.
+
+Archivos clave: `AGENTS.md`, `PROJECT_PERMISSIONS.md`, allowlist JSON, `external-corpus-policy.mjs`, script temporal de pruebas, sus tests y workflow RUNTIME-30.
+
+---
+
 ## 2026-12-05 — RUNTIME-30: corrección de evidencia contextual, pragmática y validación del corte
 
 **Rama:** main · **HEAD documentado:** a334aac887f102f0e7753f2f29b719e54a8a971d · **runtime:** schema 1.2.0; sintaxis y morfología se mantienen conservadoras y basadas en recursos aprobados.
@@ -11,9 +26,9 @@
 - **Validación independiente:** el evaluador exige referencias distintas de revisores, adjudicación y paquete íntegro, y devuelve humanValidation=not-certified. La competencia/identidad real del hablante requiere auditoría externa; no se autoacredita.
 
 ### Adquisición y procedencia
-- Política actual: OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05; allowlist exacta de 30 fuentes (27 CC0 1.0 con comprobación de dominio público por obra, dos fichas Project Gutenberg con declaración PD en EE. UU. y un escaneo indonesio de 1918 con evidencia territorial).
+- Política actual: OWNER-CC0-PD-TEST-VALIDATION-2026-12-05; las mismas 30 fuentes se permiten exclusivamente para pruebas funcionales/validación temporal. Entrenamiento/modelos/perfiles/datasets derivados e incorporación al producto quedan prohibidos.
 - Se corrigió el reconocimiento de nombres bibliográficos Project Gutenberg para aceptar orden apellido/nombre e iniciales, sin rebajar las comprobaciones de título, idioma y declaración PD.
-- El texto bruto continúa fuera de Git, logs y artefactos CI; las salidas persistentes autorizadas son perfiles privados de n-gramas hasheados, hashes, métricas y procedencia.
+- El texto bruto/OCR no se sube a Git, logs ni artefactos CI. No se producen modelos, perfiles ni datos derivados; solo se conserva un reporte técnico con hashes, metadatos y métricas.
 - **No se declara adquisición terminada en este corte.** El workflow dedicado de adquisición aprobada no produjo aquí un resultado verificado; las antiguas etapas Tatoeba, UD y Common Voice figuran como skipped y no fueron ejecutadas.
 
 ### Validación reproducible de CI
@@ -30,7 +45,7 @@
 
 ### Próximos pasos priorizados
 1. Cerrar el workflow transversal #47492327217 y corregir cualquier fallo real antes de ampliar funcionalidad.
-2. Ejecutar y auditar exclusivamente el workflow dedicado de literatura CC0/PD; confirmar 30/30 textos adquiridos, hashes, reconstrucción del runtime y perfiles privados, sin aceptar su holdout como gold.
+2. Ejecutar y auditar exclusivamente el workflow dedicado de pruebas de literatura CC0/PD; confirmar 30/30 pruebas de runtime, hashes y reconstrucción exacta. No entrenar ni crear perfiles/modelos. No contar el texto sin anotación como gold.
 3. Preparar el paquete de revisión humana con guías y casos por fenómeno/variante; obtener dos revisiones competentes independientes y adjudicar desacuerdos.
 4. Aumentar generalización morfológica y sintáctica con reglas/gramáticas revisadas por locale y evaluar en conjuntos separados no usados para preparación.
 5. Ampliar pruebas contextuales, semánticas y pragmáticas con negativos, ambigüedad genuina, idiomatismos y métricas por idioma/variante.

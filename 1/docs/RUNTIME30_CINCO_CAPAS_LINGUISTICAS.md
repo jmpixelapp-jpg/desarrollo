@@ -1,6 +1,6 @@
 # RUNTIME-30 — cinco frentes de desarrollo lingüístico
 
-**Fecha de alcance:** 2026-12-04  
+**Fecha de alcance:** 2026-12-05  
 **Repositorio:** `jmpixelapp-jpg/desarrollo`  
 **Rama:** `main`  
 **Estado global:** trabajo activo definido; implementación integrada y aceptación lingüística todavía pendientes.  
@@ -132,11 +132,11 @@ La aceptación gold es un contador separado. Una suite verde, 30/30 rutas técni
 
 ## Permisos, procedencia y datos
 
-**Permiso vigente:** `OWNER-CC0-PD-VERIFIED-TRAINING-2026-12-05`. Prevalecen [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md). Solo se autoriza la allowlist de 30 fuentes en `../data/external-corpus/authorized-literature-sources-v1.json`: 27 archivos CC0 1.0 con dominio público verificado por obra, dos obras Project Gutenberg declaradas de dominio público en EE. UU. y un escaneo indonesio de 1918 con prueba territorial. Esta autorización no se extiende a otro corpus por analogía.
+**Permiso vigente:** `OWNER-CC0-PD-TEST-VALIDATION-2026-12-05`. Prevalecen [PROJECT_PERMISSIONS.md](../../PROJECT_PERMISSIONS.md) y [AGENTS.md](../../AGENTS.md). Solo se autoriza la allowlist cerrada de 30 fuentes en `../data/external-corpus/authorized-literature-sources-v1.json`: 27 obras CC0 1.0, dos obras Project Gutenberg declaradas de dominio público en EE. UU. y un escaneo indonesio de 1918 con evidencia territorial. La autorización permite únicamente pruebas funcionales y validación temporal del runtime.
 
-Antes de cada descarga, el script específico verifica proveedor, versión, idioma, título y autor, licencia, jurisdicción, evidencia y SHA-256. Texto bruto solo en memoria y temporales privados eliminados al terminar; no versionar ni subir frases u OCR. Solo se permiten perfiles privados propios de n-gramas hasheados, hashes, métricas y procedencia. CC BY/SA/NC/ND, licencias desconocidas, derechos dudosos y fuentes fuera de la allowlist siguen rechazados. No copiar código, modelos ni pesos de terceros.
+Antes de adquirir cada fuente se verifican proveedor, versión, idioma, título/autor, licencia, jurisdicción, evidencia y SHA-256. Texto bruto solo en memoria; PDF e imágenes OCR solo en temporales privados que se eliminan al finalizar cada fuente. No versionar ni subir frases/OCR a logs o artefactos CI. No se permite entrenar modelos/perfiles/n-gramas, generar datasets derivados ni incorporar textos/anotaciones al producto o biblioteca. Los informes pueden conservar hashes, procedencia y métricas técnicas sin muestras textuales. CC BY/SA/NC/ND, licencias desconocidas, derechos dudosos y fuentes fuera de la allowlist siguen rechazados. No copiar código de terceros.
 
-Los datos externos autorizados para entrenamiento estadístico privado se distinguen de fixtures sintéticos, contenido original asistido y anotaciones humanas. Los perfiles de caracteres no son un LLM ni prueban comprensión lingüística. La validación gold requiere revisores competentes, independencia, variante exacta y adjudicación; descargar o entrenar no eleva ese contador.
+La validación del runtime sobre textos no anotados comprueba ingestión y reconstrucción, no corrección lingüística, cobertura idiomática, adecuación cultural ni aceptación gold. La validación humana requiere revisores competentes, independencia, variante exacta y adjudicación; descargar texto o ejecutar CI no eleva ese contador.
 
 Los lotes originales asistidos por IA siguen siendo borradores hasta su revisión; no describirlos como textos humanos, corpus empírico ni gold aprobado.
 

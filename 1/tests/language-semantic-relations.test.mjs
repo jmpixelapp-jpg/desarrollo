@@ -314,3 +314,27 @@ test("semantic-role evidence preserves UTF-16 token offsets after a supplementar
     ["agent",3,7,"Mara"],["patient",19,23,"gate"]
   ]);
 });
+
+
+test("rejects syntax candidates whose token spans do not match the sentence source",async()=>{
+  const {analyzeLanguageSemanticRelations}=await import("../dist/index.js");
+  const {loaded}=await loadFrames();
+  assert.equal(loaded.status,"loaded");
+  const sentence={
+    index:0,startUtf16:0,endUtf16:SENTENCE.length,text:SENTENCE,status:"analyzed",
+    candidates:[{
+      entryId:"synthetic-misaligned-token-span",annotationKind:"dependency-tree",
+      tokens:TOKENS.map(token=>token.id===1
+        ?{...token,startUtf16:token.startUtf16+1,endUtf16:token.endUtf16+1}
+        :{...token}),
+      dependencies:DEPENDENCIES
+    }]
+  };
+  const result=analyzeLanguageSemanticRelations({
+    languageTag:"en",sentence,entries:loaded.entries
+  });
+  assert.equal(result.status,"partial");
+  assert.equal(result.coverage.matchedFrameCount,0);
+  assert.equal(result.coverage.relationCount,0);
+  assert.deepEqual(result.candidates,[]);
+});

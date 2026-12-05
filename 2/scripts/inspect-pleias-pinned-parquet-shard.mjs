@@ -22,7 +22,8 @@ export const MAX_METADATA_SCAN_ROWS = 46374;
 export const DEFAULT_METADATA_SAMPLE_ROWS = 500;
 export const PLEIAS_METADATA_SAMPLE_COLUMNS = Object.freeze([
   "identifier", "collection", "open_type", "license", "date",
-  "title", "creator", "language", "language_type", "word_count", "token_count"
+  "title", "creator", "language", "language_type", "word_count", "token_count",
+  "__index_level_0__"
 ]);
 const USER_AGENT = "MotorLiterario-DATA-183-ParquetRangeProbe/0.1.0";
 const ALLOWED_HOST = host =>
@@ -230,6 +231,19 @@ export function summarizePleiasMetadataRows(rows, catalog = null) {
   let identifierMissingCount = 0;
   let titleMissingCount = 0;
   let creatorMissingCount = 0;
+  let openCultureUrlIdentifierCount = 0;
+  let openCultureNonUrlIdentifierCount = 0;
+  let openCultureMissingIdentifierCount = 0;
+  let openCultureMissingTitleCount = 0;
+  let openCultureMissingCreatorCount = 0;
+  let rowIndexCount = 0;
+  let rowIndexMissingCount = 0;
+  let rowIndexInvalidCount = 0;
+  let previousRowIndex = null;
+  let rowIndexesMonotonic = true;
+  let rowIndexMin = null;
+  let rowIndexMax = null;
+  const rowIndexSet = new Set();
   let openCulturePublicDomainOrCc0Rows = 0;
   let openCultureAttributionLicenseRows = 0;
   let openCultureRejectedLicenseRows = 0;
@@ -255,6 +269,23 @@ export function summarizePleiasMetadataRows(rows, catalog = null) {
     const identifier = typeof row.identifier === "string" ? row.identifier.trim() : "";
     const title = typeof row.title === "string" ? row.title.trim() : "";
     const creator = typeof row.creator === "string" ? row.creator.trim() : "";
+    const physicalRowIndexValue = row.__index_level_0__;
+    const physicalRowIndex = typeof physicalRowIndexValue === "bigint"
+      ? Number(physicalRowIndexValue) : physicalRowIndexValue;
+    if (physicalRowIndexValue === undefined || physicalRowIndexValue === null) {
+      rowIndexMissingCount += 1;
+    } else if (!Number.isSafeInteger(physicalRowIndex) || physicalRowIndex < 0) {
+      rowIndexInvalidCount += 1;
+    } else {
+      rowIndexCount += 1;
+      rowIndexSet.add(physicalRowIndex);
+      rowIndexMin = rowIndexMin === null ? physicalRowIndex : Math.min(rowIndexMin, physicalRowIndex);
+      rowIndexMax = rowIndexMax === null ? physicalRowIndex : Math.max(rowIndexMax, physicalRowIndex);
+      if (previousRowIndex !== null && physicalRowIndex <= previousRowIndex) {
+        rowIndexesMonotonic = false;
+      }
+      previousRowIndex = physicalRowIndex;
+    }
     if (identifier) {
       sourceIdentifierCount += 1;
       if (/^https:\/\//iu.test(identifier)) identifierLooksLikeUrlCount += 1;
@@ -279,6 +310,22 @@ export function summarizePleiasMetadataRows(rows, catalog = null) {
       const pair = collection + " | " + (licenseText || "(missing)");
       openCultureSubcollectionLicensePairs[pair] =
         (openCultureSubcollectionLicensePairs[pair] ?? 0) + 1;
+      if (identifier) {
+        let identifierUrl = false;
+        try {
+          const parsedIdentifier = new URL(identifier);
+          identifierUrl = parsedIdentifier.protocol === "https:" &&
+            Boolean(parsedIdentifier.hostname) && !parsedIdentifier.username && !parsedIdentifier.password;
+        } catch {
+          identifierUrl = false;
+        }
+        if (identifierUrl) openCultureUrlIdentifierCount += 1;
+        else openCultureNonUrlIdentifierCount += 1;
+      } else {
+        openCultureMissingIdentifierCount += 1;
+      }
+      if (!title) openCultureMissingTitleCount += 1;
+      if (!creator) openCultureMissingCreatorCount += 1;
       if (catalog && language) {
         const mapped = mapPleiasLanguage(language, catalog);
         if (mapped) {
@@ -322,6 +369,22 @@ export function summarizePleiasMetadataRows(rows, catalog = null) {
     identifierMissingCount,
     titleMissingCount,
     creatorMissingCount,
+    openCultureUrlIdentifierCount,
+    openCultureNonUrlIdentifierCount,
+    openCultureMissingIdentifierCount,
+    openCultureMissingTitleCount,
+    openCultureMissingCreatorCount,
+    physicalRowIndex: {
+      count: rowIndexCount,
+      missingCount: rowIndexMissingCount,
+      invalidCount: rowIndexInvalidCount,
+      uniqueCount: rowIndexSet.size,
+      min: rowIndexMin,
+      max: rowIndexMax,
+      monotonic: rowIndexesMonotonic,
+      contiguousZeroBased: rowIndexSet.size === rows.length &&
+        rowIndexMin === 0 && rowIndexMax === rows.length - 1
+    },
     sourceTextColumnRead: false,
     openCultureRows,
     openCulturePublicDomainOrCc0Rows,

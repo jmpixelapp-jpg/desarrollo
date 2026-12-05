@@ -222,6 +222,11 @@ export function summarizePleiasMetadataRows(rows, catalog = null) {
   const openCultureBaseLanguages = Object.create(null);
   const openCultureUnmappedLanguages = Object.create(null);
   const openCultureExactTags = Object.create(null);
+  const openCulturePdByBaseLanguage = Object.create(null);
+  const openCulturePdHttpsByBaseLanguage = Object.create(null);
+  const openCulturePdOpaqueIdByBaseLanguage = Object.create(null);
+  const openCulturePdBySubcollection = Object.create(null);
+  const openCultureIdentifierKinds = Object.create(null);
   let openCultureExactTagRows = 0;
   let openCultureBaseFallbackRows = 0;
   let openCultureRows = 0;
@@ -236,14 +241,14 @@ export function summarizePleiasMetadataRows(rows, catalog = null) {
   let openCultureMissingIdentifierCount = 0;
   let openCultureMissingTitleCount = 0;
   let openCultureMissingCreatorCount = 0;
-  let rowIndexCount = 0;
-  let rowIndexMissingCount = 0;
-  let rowIndexInvalidCount = 0;
-  let previousRowIndex = null;
-  let rowIndexesMonotonic = true;
-  let rowIndexMin = null;
-  let rowIndexMax = null;
-  const rowIndexSet = new Set();
+  let sourceDataFrameIndexCount = 0;
+  let sourceDataFrameIndexMissingCount = 0;
+  let sourceDataFrameIndexInvalidCount = 0;
+  let previousSourceDataFrameIndex = null;
+  let sourceDataFrameIndexMonotonic = true;
+  let sourceDataFrameIndexMin = null;
+  let sourceDataFrameIndexMax = null;
+  const sourceDataFrameIndexSet = new Set();
   let openCulturePublicDomainOrCc0Rows = 0;
   let openCultureAttributionLicenseRows = 0;
   let openCultureRejectedLicenseRows = 0;
@@ -269,22 +274,22 @@ export function summarizePleiasMetadataRows(rows, catalog = null) {
     const identifier = typeof row.identifier === "string" ? row.identifier.trim() : "";
     const title = typeof row.title === "string" ? row.title.trim() : "";
     const creator = typeof row.creator === "string" ? row.creator.trim() : "";
-    const physicalRowIndexValue = row.__index_level_0__;
-    const physicalRowIndex = typeof physicalRowIndexValue === "bigint"
-      ? Number(physicalRowIndexValue) : physicalRowIndexValue;
-    if (physicalRowIndexValue === undefined || physicalRowIndexValue === null) {
-      rowIndexMissingCount += 1;
-    } else if (!Number.isSafeInteger(physicalRowIndex) || physicalRowIndex < 0) {
-      rowIndexInvalidCount += 1;
+    const sourceIndexValue = row.__index_level_0__;
+    const sourceIndex = typeof sourceIndexValue === "bigint"
+      ? Number(sourceIndexValue) : sourceIndexValue;
+    if (sourceIndexValue === undefined || sourceIndexValue === null) {
+      sourceDataFrameIndexMissingCount += 1;
+    } else if (!Number.isSafeInteger(sourceIndex) || sourceIndex < 0) {
+      sourceDataFrameIndexInvalidCount += 1;
     } else {
-      rowIndexCount += 1;
-      rowIndexSet.add(physicalRowIndex);
-      rowIndexMin = rowIndexMin === null ? physicalRowIndex : Math.min(rowIndexMin, physicalRowIndex);
-      rowIndexMax = rowIndexMax === null ? physicalRowIndex : Math.max(rowIndexMax, physicalRowIndex);
-      if (previousRowIndex !== null && physicalRowIndex <= previousRowIndex) {
-        rowIndexesMonotonic = false;
+      sourceDataFrameIndexCount += 1;
+      sourceDataFrameIndexSet.add(sourceIndex);
+      sourceDataFrameIndexMin = sourceDataFrameIndexMin === null ? sourceIndex : Math.min(sourceDataFrameIndexMin, sourceIndex);
+      sourceDataFrameIndexMax = sourceDataFrameIndexMax === null ? sourceIndex : Math.max(sourceDataFrameIndexMax, sourceIndex);
+      if (previousSourceDataFrameIndex !== null && sourceIndex <= previousSourceDataFrameIndex) {
+        sourceDataFrameIndexMonotonic = false;
       }
-      previousRowIndex = physicalRowIndex;
+      previousSourceDataFrameIndex = sourceIndex;
     }
     if (identifier) {
       sourceIdentifierCount += 1;
@@ -326,9 +331,11 @@ export function summarizePleiasMetadataRows(rows, catalog = null) {
       }
       if (!title) openCultureMissingTitleCount += 1;
       if (!creator) openCultureMissingCreatorCount += 1;
+      let mappedBaseLanguage = null;
       if (catalog && language) {
         const mapped = mapPleiasLanguage(language, catalog);
         if (mapped) {
+          mappedBaseLanguage = mapped.baseLanguage;
           openCultureBaseLanguages[mapped.baseLanguage] =
             (openCultureBaseLanguages[mapped.baseLanguage] ?? 0) + 1;
           if (mapped.languageTagWasExact) {
@@ -342,8 +349,36 @@ export function summarizePleiasMetadataRows(rows, catalog = null) {
           count(openCultureUnmappedLanguages, language);
         }
       }
-      if (classifyPleiasLicense(licenseText).accepted) {
+      const acceptedPdLicense = classifyPleiasLicense(licenseText);
+      if (acceptedPdLicense.accepted) {
         openCulturePublicDomainOrCc0Rows += 1;
+        count(openCulturePdBySubcollection, collection);
+        if (mappedBaseLanguage) {
+          count(openCulturePdByBaseLanguage, mappedBaseLanguage);
+        }
+        let identifierKind = "opaque";
+        if (identifier) {
+          try {
+            const parsed = new URL(identifier);
+            if (parsed.protocol === "https:" && parsed.hostname &&
+                !parsed.username && !parsed.password) {
+              identifierKind = "https-url";
+            } else if (/^urn:/iu.test(identifier)) {
+              identifierKind = "urn";
+            }
+          } catch {
+            if (/^urn:/iu.test(identifier)) identifierKind = "urn";
+            else if (/^10\.\d{4,9}\//u.test(identifier)) identifierKind = "doi";
+            else if (/^(?:97[89])?\d{9}[\dXx]$/u.test(identifier.replace(/[-\s]/gu, ""))) identifierKind = "isbn";
+            else if (/^[0-9a-f]{8}-[0-9a-f-]{27,}$/iu.test(identifier)) identifierKind = "uuid";
+          }
+        } else {
+          identifierKind = "missing";
+        }
+        count(openCultureIdentifierKinds, identifierKind);
+        if (mappedBaseLanguage) {
+          count(identifierKind === "https-url" ? openCulturePdHttpsByBaseLanguage : openCulturePdOpaqueIdByBaseLanguage, mappedBaseLanguage);
+        }
       } else {
         const withAttribution = classifyPleiasLicense(licenseText, { allowAttribution: true });
         if (withAttribution.accepted && withAttribution.attributionRequired) {
@@ -374,16 +409,21 @@ export function summarizePleiasMetadataRows(rows, catalog = null) {
     openCultureMissingIdentifierCount,
     openCultureMissingTitleCount,
     openCultureMissingCreatorCount,
-    physicalRowIndex: {
-      count: rowIndexCount,
-      missingCount: rowIndexMissingCount,
-      invalidCount: rowIndexInvalidCount,
-      uniqueCount: rowIndexSet.size,
-      min: rowIndexMin,
-      max: rowIndexMax,
-      monotonic: rowIndexesMonotonic,
-      contiguousZeroBased: rowIndexSet.size === rows.length &&
-        rowIndexMin === 0 && rowIndexMax === rows.length - 1
+    sourceDataFrameIndex: {
+      count: sourceDataFrameIndexCount,
+      missingCount: sourceDataFrameIndexMissingCount,
+      invalidCount: sourceDataFrameIndexInvalidCount,
+      uniqueCount: sourceDataFrameIndexSet.size,
+      min: sourceDataFrameIndexMin,
+      max: sourceDataFrameIndexMax,
+      monotonic: sourceDataFrameIndexMonotonic,
+      contiguousZeroBased: sourceDataFrameIndexSet.size === rows.length &&
+        sourceDataFrameIndexMin === 0 && sourceDataFrameIndexMax === rows.length - 1
+    },
+    parquetFileRowPositions: {
+      start: 0,
+      endExclusive: rows.length,
+      completeForPinnedShard: rows.length === 46374
     },
     sourceTextColumnRead: false,
     openCultureRows,
@@ -394,6 +434,11 @@ export function summarizePleiasMetadataRows(rows, catalog = null) {
     openCultureLicenses: sortCounts(openCultureLicenses),
     openCultureLanguages: sortCounts(openCultureLanguages),
     openCultureSubcollectionLicensePairs: sortCounts(openCultureSubcollectionLicensePairs),
+    openCulturePdByBaseLanguage: sortCounts(openCulturePdByBaseLanguage),
+    openCulturePdHttpsByBaseLanguage: sortCounts(openCulturePdHttpsByBaseLanguage),
+    openCulturePdOpaqueIdByBaseLanguage: sortCounts(openCulturePdOpaqueIdByBaseLanguage),
+    openCulturePdBySubcollection: sortCounts(openCulturePdBySubcollection),
+    openCultureIdentifierKinds: sortCounts(openCultureIdentifierKinds),
     targetLanguageCatalog: catalog ? {
       baseLanguageCount: catalog.baseLanguageCount,
       targetVariantCount: catalog.targetVariantCount,

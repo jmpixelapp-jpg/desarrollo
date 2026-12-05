@@ -1,3 +1,4 @@
+import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 #!/usr/bin/env node
 /** Source-specific, row-license-filtered PleIAs Common Corpus acquisition. */
 import { createHash } from "node:crypto";
@@ -652,6 +653,7 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  assertExternalCorpusOperationDisabled("acquire-pleias-common-corpus.mjs");
   try {
     process.exitCode = await main();
   } catch (error) {

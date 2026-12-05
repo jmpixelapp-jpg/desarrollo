@@ -1,4 +1,4 @@
-name: Area 2 — PleIAs Common Corpus source layout inspection
+name: Area 2 — PleIAs pinned Parquet footer probe
 
 on:
   push:
@@ -19,11 +19,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: area2-pleias-common-corpus-layout
+  group: area2-pleias-pinned-parquet-footer
   cancel-in-progress: false
 
 jobs:
-  private-source-layout:
+  pinned-parquet-footer:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -39,8 +39,6 @@ jobs:
         run: npm --prefix 2 run verify:pleias-common-corpus
       - name: Build Area 2
         run: npm --prefix 2 run build
-      - name: Inspect exact pinned snapshot Parquet layout (metadata only)
-        run: npm --prefix 2 run inspect:pleias-layout
       - name: Inspect pinned Parquet footer using bounded HTTP byte ranges
         run: npm --prefix 2 run inspect:pleias-shard-footer
       - name: Record non-acquisition status
@@ -49,8 +47,8 @@ jobs:
           {
             echo "## DATA-183 PleIAs snapshot layout"
             echo ""
-            echo "- This workflow inspects metadata only."
-            echo "- It reads only the pinned shard footer via bounded HTTP Range requests (maximum 32 MiB)."\n            echo "- It does not download a full Parquet shard or source documents."
+            echo "- This workflow verifies the previously audited immutable dataset/shard pin and reads only the Parquet footer."
+            echo "- It uses bounded HTTP Range requests (maximum 32 MiB)."\n            echo "- It does not download a full Parquet shard, rows or source documents."
             echo "- It does not create a training corpus or change DATA-30 coverage."
-            echo "- Source intake remains blocked until a bounded, verifiable shard reader is implemented and tested."
+            echo "- Row-level acquisition remains blocked until the full shard hash and bounded row reader are verified."
           } >> "$GITHUB_STEP_SUMMARY"

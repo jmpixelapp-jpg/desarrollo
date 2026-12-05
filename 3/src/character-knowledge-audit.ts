@@ -43,6 +43,7 @@ export interface CharacterKnowledgeReviewItem {
     | "relied-on-deception"
     | "epistemic-status-unclassified"
     | "relied-on-after-forgetting"
+    | "relied-on-after-rejection"
     | "acquired-before-source-knew"
     | "knowledge-correction";
   readonly eventId: string;
@@ -220,13 +221,20 @@ export function auditCharacterKnowledgeProgression(
       }
     }
     let forgottenAt: CharacterKnowledgeEventInput | undefined;
+    let rejectedAt: CharacterKnowledgeEventInput | undefined;
     for (let index = 0; index < orderedEvents.length; index += 1) {
       const event = orderedEvents[index];
       if (!event) continue;
       if (event.eventKind === "acquired") {
         forgottenAt = undefined;
+        rejectedAt = undefined;
       } else if (event.eventKind === "forgotten") {
         forgottenAt = event;
+      }
+      if (event.eventKind === "rejected") {
+        rejectedAt = event;
+      } else if (event.eventKind === "corrected") {
+        rejectedAt = undefined;
       }
       if (event.eventKind === "used" && event.useMode === "relied-on") {
         if (forgottenAt &&
@@ -246,6 +254,25 @@ export function auditCharacterKnowledgeProgression(
             epistemicKind: event.epistemicKind,
             evidence: Object.freeze({ ...event.evidence }),
             relatedEvidence: Object.freeze({ ...forgottenAt.evidence })
+          }));
+        }
+        if (rejectedAt &&
+            event.chronologyOrder > rejectedAt.chronologyOrder &&
+            !unorderedOrders.some(order =>
+              order > rejectedAt!.chronologyOrder && order <= event.chronologyOrder
+            )) {
+          reviewItems.push(Object.freeze({
+            characterId: event.characterId,
+            knowledgeId: event.knowledgeId,
+            timelineId: event.timelineId,
+            reason: "relied-on-after-rejection",
+            eventId: event.eventId,
+            ...(event.sourceRelation ? { sourceRelation: event.sourceRelation } : {}),
+            relatedEventId: rejectedAt.eventId,
+            eventKind: event.eventKind,
+            epistemicKind: event.epistemicKind,
+            evidence: Object.freeze({ ...event.evidence }),
+            relatedEvidence: Object.freeze({ ...rejectedAt.evidence })
           }));
         }
         const reason = event.epistemicKind === "rumor" ? "relied-on-rumor"

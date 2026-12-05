@@ -240,6 +240,7 @@ function summarizeAcquisition(item, payload, preparation) {
     preparedCompleteDocumentCount: Number.isSafeInteger(preparation?.completeDocumentCount) ? preparation.completeDocumentCount : 0,
     preparedPartialDocumentCount: Number.isSafeInteger(preparation?.partialDocumentCount) ? preparation.partialDocumentCount : 0,
     qualityWarningDocumentCount: Number.isSafeInteger(preparation?.qualityWarningDocumentCount) ? preparation.qualityWarningDocumentCount : 0,
+    variantReviewStatus: typeof payload?.variantReviewStatus === "string" ? payload.variantReviewStatus : "not-reported",
     duplicateParagraphGroupCount: Number.isSafeInteger(preparation?.duplicateParagraphGroupCount) ? preparation.duplicateParagraphGroupCount : 0,
     openQuoteCandidateCount: Number.isSafeInteger(preparation?.openQuoteCandidateCount) ? preparation.openQuoteCandidateCount : 0,
     unmatchedQuoteClosingCount: Number.isSafeInteger(preparation?.unmatchedQuoteClosingCount) ? preparation.unmatchedQuoteClosingCount : 0,

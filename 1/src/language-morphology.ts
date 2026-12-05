@@ -175,6 +175,24 @@ export type LanguageMorphologyResult =
   | LanguageMorphologyUnavailable
   | LanguageMorphologyFailure;
 
+export interface LanguageMorphologyEntriesCombined {
+  readonly status: "combined";
+  readonly localeCount: number;
+  readonly entryCount: number;
+  readonly entries: readonly LanguageMorphologyEntry[];
+}
+
+export interface LanguageMorphologyEntriesCombineFailure {
+  readonly status: "rejected";
+  readonly entries: readonly [];
+  readonly error: { readonly code: string; readonly message: string };
+}
+
+export type LanguageMorphologyEntriesCombineResult =
+  | LanguageMorphologyEntriesCombined
+  | LanguageMorphologyEntriesCombineFailure;
+
+
 const VERIFIED_MORPHOLOGY_ENTRY_COLLECTIONS = new WeakSet<object>();
 
 interface PreparedEntry {
@@ -728,6 +746,68 @@ export async function loadApprovedLanguageMorphologyFromPackage(input: unknown):
   }
 }
 
+/** Combines separately verified exact-variant lexicons for mixed-language documents. */
+export function combineApprovedLanguageMorphologyEntryCollections(
+  input: unknown
+): LanguageMorphologyEntriesCombineResult {
+  const rejected = (code: string, message: string): LanguageMorphologyEntriesCombineFailure =>
+    Object.freeze({
+      status: "rejected",
+      entries: Object.freeze([]) as readonly [],
+      error: Object.freeze({ code, message })
+    });
+  if (!Array.isArray(input) || input.length === 0 || input.length > 128 ||
+      !input.every(item => Array.isArray(item) && VERIFIED_MORPHOLOGY_ENTRY_COLLECTIONS.has(item))) {
+    return rejected("morphology-collections-not-verified",
+      "Se requieren colecciones no vacías procedentes de cargadores morfológicos verificados.");
+  }
+  const combined: LanguageMorphologyEntry[] = [];
+  const identities = new Set<string>();
+  const resourceHashes = new Map<string, string>();
+  const variants = new Set<string>();
+  for (const collection of input as readonly (readonly LanguageMorphologyEntry[])[]) {
+    for (const entry of collection) {
+      if (combined.length >= MAX_LANGUAGE_MORPHOLOGY_ENTRIES) {
+        return rejected("morphology-combined-entry-limit",
+          "La combinación supera el máximo global de entradas morfológicas.");
+      }
+      const locale = resolveLanguageTag(entry.variantTag);
+      if (locale.status !== "catalogued" || locale.canonicalTag !== entry.variantTag ||
+          locale.baseLanguage !== entry.languageTag) {
+        return rejected("morphology-combined-locale-mismatch",
+          "Una entrada combinada no corresponde a su variante BCP 47 exacta.");
+      }
+      const identity = entry.variantTag + "\u0000" + entry.entryId;
+      if (identities.has(identity)) {
+        return rejected("morphology-combined-entry-duplicate",
+          "La combinación contiene entryId duplicado dentro de una variante exacta.");
+      }
+      identities.add(identity);
+      const resourceKey = entry.variantTag + "\u0000" + entry.resourceId;
+      const priorHash = resourceHashes.get(resourceKey);
+      if (priorHash !== undefined && priorHash !== entry.resourceSha256) {
+        return rejected("morphology-combined-resource-hash-conflict",
+          "Un resourceId combinado declara varias huellas SHA-256 para la misma variante.");
+      }
+      resourceHashes.set(resourceKey, entry.resourceSha256);
+      variants.add(entry.variantTag);
+      combined.push(entry);
+    }
+  }
+  if (combined.length === 0) {
+    return rejected("morphology-combined-empty",
+      "La combinación no contiene entradas morfológicas.");
+  }
+  const frozen = Object.freeze(combined);
+  VERIFIED_MORPHOLOGY_ENTRY_COLLECTIONS.add(frozen);
+  return Object.freeze({
+    status: "combined",
+    localeCount: variants.size,
+    entryCount: frozen.length,
+    entries: frozen
+  });
+}
+
 export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyResult {
   if (!isRecord(input) || !onlyKeys(input, [
     "languageTag", "startUtf16", "text", "tokens", "entries", "paradigmRules"
@@ -758,34 +838,42 @@ export function analyzeLanguageMorphology(input: unknown): LanguageMorphologyRes
     const prepared = validateEntry(input.entries[index]);
     if ("status" in prepared) return reject(prepared.error.code, prepared.error.message);
     const entry = prepared.entry;
-    if (entryIds.has(entry.entryId)) return reject("duplicate-morphology-entry-id", "entryId morfológico duplicado.");
-    entryIds.add(entry.entryId);
-    const priorHash = resourceHashes.get(entry.resourceId);
+    const entryLocale = resolveLanguageTag(entry.variantTag);
+    if (entryLocale.status !== "catalogued" || entryLocale.canonicalTag !== entry.variantTag ||
+        entryLocale.baseLanguage !== entry.languageTag) {
+      return reject("morphology-entry-language-mismatch",
+        "La entrada no corresponde a su idioma y variante BCP 47 exactos.");
+    }
+    const entryIdentity = entry.variantTag + "\u0000" + entry.entryId;
+    if (entryIds.has(entryIdentity)) {
+      return reject("duplicate-morphology-entry-id", "entryId morfológico duplicado dentro de una variante.");
+    }
+    entryIds.add(entryIdentity);
+    const resourceKey = entry.variantTag + "\u0000" + entry.resourceId;
+    const priorHash = resourceHashes.get(resourceKey);
     if (priorHash !== undefined && priorHash !== entry.resourceSha256) {
-      return reject("morphology-resource-hash-conflict", "Un resourceId declara varias huellas SHA-256.");
+      return reject("morphology-resource-hash-conflict", "Un resourceId declara varias huellas SHA-256 para su variante.");
     }
-    resourceHashes.set(entry.resourceId, entry.resourceSha256);
-    if (entry.variantTag === language.canonicalTag) {
-      if (entry.languageTag !== language.baseLanguage) {
-        return reject("morphology-entry-language-mismatch", "La entrada no pertenece al idioma base del bloque.");
-      }
-      entries.push(prepared);
-    }
+    resourceHashes.set(resourceKey, entry.resourceSha256);
+    if (entry.variantTag === language.canonicalTag) entries.push(prepared);
   }
 
   const paradigmRules = input.paradigmRules as readonly LanguageMorphologyParadigmRule[] | undefined;
   if (paradigmRules !== undefined) {
     const ruleIds = new Set<string>();
     for (const rule of paradigmRules) {
-      if (rule.languageTag !== language.baseLanguage) {
+      const ruleLocale = resolveLanguageTag(rule.variantTag);
+      if (ruleLocale.status !== "catalogued" || ruleLocale.canonicalTag !== rule.variantTag ||
+          ruleLocale.baseLanguage !== rule.languageTag) {
         return reject("morphology-paradigm-language-mismatch",
-          "Un paradigma pertenece a otro idioma base.");
+          "Una regla de paradigma no corresponde a su idioma y variante exactos.");
       }
-      if (ruleIds.has(rule.ruleId)) {
+      const ruleIdentity = rule.variantTag + "\u0000" + rule.ruleId;
+      if (ruleIds.has(ruleIdentity)) {
         return reject("duplicate-morphology-paradigm-rule",
-          "ruleId de paradigma duplicado.");
+          "ruleId de paradigma duplicado dentro de una variante.");
       }
-      ruleIds.add(rule.ruleId);
+      ruleIds.add(ruleIdentity);
     }
   }
 

@@ -1,5 +1,14 @@
 # ÍNDICE VIGENTE — 2026-12-05
 
+## RUNTIME-30 — reconciliación transversal y ambigüedad (2026-12-05)
+
+- Ledger de interpretación actualizado a esquema 1.1.0 / motor 0.3.0: preserva lecturas sintácticas alternativas por lema/UPOS, informa spans ambiguos y no confía en el estado `analyzed` cuando hay varios candidatos.
+- Rechaza spans morfológicos duplicados, selecciones contextuales/pragmáticas sin candidato correspondiente y estructuras malformadas de las seis capas.
+- CI dirigida #47499543420: 296/296 pruebas, 0 fallos; 9/9 controles; type-check/build PASS. Suite integral Área 1 #47499544639 en ejecución al corte.
+- [Reporte técnico](docs/RUNTIME30_CROSS_LAYER_INTERPRETATION_2026-12-05.md); commits funcionales `60d8948`, `3db178f`, `a3ad45f`, `e947a14`; pruebas `5c41917`, `5bf275b`, `3303434`, `d02be73`, `b1635cc`.
+- Aceptación gold continúa en 0/30 idiomas y 0/97 variantes. Sin uso de corpus externo ni entrenamiento.
+
+
 ## RUNTIME-30 — reporte por capa sobre literatura real (2026-12-05)
 
 - El runner de literatura autorizado ahora registra estados por fragmento e idioma para morfología/sintaxis, significado contextual, relaciones gramaticales/semánticas y ambigüedad/pragmática.

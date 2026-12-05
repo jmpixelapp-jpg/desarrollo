@@ -2759,3 +2759,11 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - Se añadió una prueba de integración sintética que combina encabezado, lista y párrafo Markdown separados por U+2028/U+2029; verifica tipos de bloque, numeración de líneas y reconstrucción exacta del texto original.
 - La primera ejecución detectó un fixture con escape duplicado; se corrigió el literal y el workflow de regresión/política de fuentes terminó en `success`: [run 47477521194](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477521194). La verificación de política reference-only también terminó en `success`: [run 47477521184](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477521184).
 - La matriz completa de runtime y el contrato transversal seguían en ejecución al documentar este avance. Mantener la adquisición de corpus externo deshabilitada.
+
+
+## 2026-12-05 — regresión de cercas Markdown con separadores Unicode
+
+- Se amplió la cobertura sintética para comprobar que U+2028 dentro de una cerca de código y U+2029 como cierre de línea conservan el bloque de código, permiten reconocer el encabezado siguiente y reconstruyen exactamente el texto original.
+- Se corrigió un escape duplicado en el fixture antes de la validación final; el test debe validarse en el workflow completo de RUNTIME-30, no solo en la comprobación de política reference-only.
+- La suite previa de regresión/política y la verificación reference-only pasaron en [run 47478046972](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478046972) y [run 47478046999](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47478046999); no incluyen el último fixture de cercas Unicode.
+- Próximo paso: completar matriz Node.js 26 en Linux, macOS y Windows con el fixture corregido. Mantener adquisición externa deshabilitada.

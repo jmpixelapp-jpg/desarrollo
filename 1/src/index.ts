@@ -751,7 +751,7 @@ export {
   MAX_LANGUAGE_SYNTAX_PACKAGE_BYTES
 } from "./language-syntax.js";
 export type {
-  LanguageSyntaxToken, LanguageSyntaxDependency, LanguageSyntaxEntry,
+  LanguageSyntaxToken, LanguageSyntaxDependency, LanguageSyntaxSpan, LanguageSyntaxAnnotationKind, LanguageSyntaxEntry,
   LanguageSyntaxCandidate, LanguageSyntaxSentenceResult, LanguageSyntaxSuccess,
   LanguageSyntaxUnavailable, LanguageSyntaxFailure, LanguageSyntaxResult,
   LanguageSyntaxPackageAssetInput, LanguageSyntaxPackageLoaded,

@@ -2417,3 +2417,30 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - `character-dialogue-audit.ts` ahora rechaza identificadores con espacios exteriores en utteranceId, speakerId, recipientId, timelineId, informationId y linkedQuestionId. Evita que referencias visualmente equivalentes se traten como IDs diferentes en los enlaces pregunta–respuesta y en el seguimiento de información.
 - Se añadió una regresión que cubre las seis clases de identificador. No se normalizan silenciosamente IDs ni se reescribe evidencia de origen.
 - Commits: `6aa570e9` (implementación), `7dbe6d6d` (regresión). CI del nuevo HEAD pendiente.
+
+
+## 2026-12-05 — constructor de orden editorial global de documentos
+
+**Objetivo:** habilitar la comparación longitudinal entre capítulos con un orden editorial explícito y auditable, sin confundirlo con la cronología interna de la historia.
+
+**Implementación**
+- Nuevo `src/narrative-work-document-order.ts`: valida inventario, revisiones, IDs, orden editorial único y cobertura completa/parcial.
+- Nueva prueba `tests/narrative-work-document-order.test.mjs`: siete grupos de escenarios positivos/negativos y límites.
+- Nueva documentación `docs/ORDEN_EDITORIAL_GLOBAL_DOCUMENTOS.md`.
+- Exportación pública añadida a `src/index.ts`.
+
+**Decisiones**
+- No inferir orden desde títulos, IDs, nombres de archivo, fechas ni orden de entrada.
+- No asignar automáticamente posición a documentos ausentes.
+- Mantener separadas la secuencia editorial y las líneas temporales/cronologías diegéticas.
+- No añadir dependencias ni datos externos.
+
+**Commits**
+- Código: `6f55fd7b31d229255134a0b99cfd18f8b643a895`.
+- Pruebas: `ba1cc88452a38346a36dd214ef4bec5fd3d39c1d`.
+- Documentación: `8f53596cc2006e272518ab27d95c91470446e3f6`.
+- Exportación: `a772b626ec33220d0778e2f5d7a83d9dc6b6fc06`.
+
+**Verificación:** CI pendiente de observación; no se afirma que typecheck/build/tests hayan pasado. La integración con consumidores de conocimiento/síntesis sigue pendiente.
+
+**Alcance:** mejora la base verificable para personajes, conocimiento, cronología y coherencia entre capítulos; no interpreta por sí sola el contenido narrativo ni demuestra cobertura lingüística.

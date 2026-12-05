@@ -337,3 +337,54 @@ test("semantic-role arguments retain all morphological readings and exact FEATS 
   assert.deepEqual(agent.argument.morphologyAnalyses[0].features, { Number: ["Sing"] });
   assert.deepEqual(patient.argument.morphologyAnalyses[0].features, { Number: ["Sing"] });
 });
+
+
+test("competing semantic roles for one dependency are preserved as ambiguous", async () => {
+  const rows = [{
+    ...FRAME_ROWS[0],
+    mappings: [
+      { dependencyRelation: "nsubj", semanticRole: "agent", expectedArgumentUpos: ["PROPN", "NOUN"] },
+      { dependencyRelation: "nsubj", semanticRole: "experiencer", expectedArgumentUpos: ["PROPN", "NOUN"] },
+      { dependencyRelation: "obj", semanticRole: "patient", expectedArgumentUpos: ["NOUN", "PROPN"] }
+    ]
+  }];
+  const syntax = await loadSyntax();
+  const { loaded } = await loadFrames(rows);
+  assert.equal(loaded.status, "loaded", loaded.error?.message);
+  const syntaxSentence = {
+    index: 0, startUtf16: 0, endUtf16: SENTENCE.length, text: SENTENCE,
+    status: "analyzed", candidates: [{
+      entryId: "en:mara-opened-gate", annotationKind: "dependency-tree",
+      tokens: TOKENS, dependencies: DEPENDENCIES, constituents: [], clauses: [],
+      resourceId: syntax.entries[0].resourceId,
+      provenance: {
+        sourceReference: "test-syntax",
+        reviewEvidenceReference: "test-review",
+        reviewerReferences: ["reviewer-a", "reviewer-b"],
+        reviewedAt: "2026-12-04T12:00:00.000Z",
+        resourceSha256: "a".repeat(64)
+      }
+    }]
+  };
+  const { analyzeLanguageSemanticRelations } = await import("../dist/index.js");
+  const result = analyzeLanguageSemanticRelations({
+    languageTag: "en", sentence: syntaxSentence, entries: loaded.entries
+  });
+  assert.equal(result.status, "partial");
+  assert.equal(result.coverage.relationCount, 3);
+  assert.equal(result.coverage.supportedRelationCount, 1);
+  assert.equal(result.coverage.ambiguousRelationCount, 2);
+  assert.equal(result.coverage.conflictCount, 0);
+  assert.deepEqual(
+    result.candidates[0].relations.map(item => item.semanticRole),
+    ["agent", "experiencer", "patient"]
+  );
+  assert.deepEqual(
+    result.candidates[0].relations.map(item => item.status),
+    ["mapping-ambiguous", "mapping-ambiguous", "syntax-supported"]
+  );
+  assert.deepEqual(
+    result.candidates[0].relations.map(item => item.supported),
+    [false, false, true]
+  );
+});

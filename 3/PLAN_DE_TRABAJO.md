@@ -3379,3 +3379,12 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [x] Cubrir enlaces, eventos no vinculados, ciclos y datos incompatibles con pruebas.
 - [ ] Ejecutar typecheck, build y suite completa; corregir fallos observados.
 - [ ] Unificar esta salida con el contexto de personajes y la auditoría global de coherencia.
+
+
+## 2026-12-05 — integración de continuidad narrativa del proyecto
+
+- [x] Consolidar en un informe las salidas de cronología, conocimiento, estados de personajes y coherencia epistemológica.
+- [x] Validar que todos los informes pertenezcan al mismo proyecto y que las referencias a eventos/relaciones/documentos existan.
+- [x] Generar cola de revisión sin convertir alertas en hechos narrativos.
+- [ ] Ejecutar typecheck, build y suite completa; corregir fallos observados.
+- [ ] Integrar la síntesis con los informes globales de referencias y consecuencias causales.

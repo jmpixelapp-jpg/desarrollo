@@ -191,6 +191,8 @@
     "create:morphology-syntax-review-kit": "npm run build && node scripts/morphology-syntax-review-intake.mjs --create-template",
     "audit:morphology-syntax-reviews": "npm run build && node scripts/morphology-syntax-review-intake.mjs --audit",
     "verify:morphology-syntax-review-intake": "npm run build && node --test tests/morphology-syntax-review-intake.test.mjs",
+    "prepare:runtime-syntax-candidates": "node scripts/prepare-runtime-syntax-candidates.mjs --write",
+    "verify:runtime-syntax": "npm run build && node --test tests/language-syntax.test.mjs tests/runtime-syntax-candidate-import.test.mjs",
     "create:punctuation-variant-review-kit": "npm run build && node scripts/punctuation-variant-review-intake.mjs --create-template",
     "audit:punctuation-variant-reviews": "npm run build && node scripts/punctuation-variant-review-intake.mjs --audit",
     "verify:punctuation-variant-review-intake": "npm run build && node --test tests/punctuation-variant-review-intake.test.mjs",

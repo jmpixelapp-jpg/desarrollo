@@ -36,18 +36,24 @@ export function synthesizeNarrativeCharacterState(input:{readonly evolution:Narr
   evolution.projectId.length===0||evolution.projectId.trim()!==evolution.projectId||!Array.isArray(evolution.groups))
   throw new TypeError("Se requiere un informe de evolución interdocumental compatible y con projectId válido.");
  const buckets=new Map<string,{groupId:string;timelineId:string;facets:CrossDocumentCharacterFacet[]}>();
+ const seenGroupIds=new Set<string>();
  let facetsWithoutTimelineId=0;
  for(const group of evolution.groups){
   if(!group||typeof group.continuityGroupId!=="string"||group.continuityGroupId.length===0||
     group.continuityGroupId.trim()!==group.continuityGroupId||!Array.isArray(group.documents))
    throw new RangeError("El grupo de continuidad no tiene identidad documental válida.");
+  if(seenGroupIds.has(group.continuityGroupId))throw new RangeError("continuityGroupId duplicado en el informe.");
+  seenGroupIds.add(group.continuityGroupId);
   const documentOrders=new Map<string,number>();
+  const seenDocumentRevisions=new Set<string>();
   for(const doc of group.documents){
    if(!doc||typeof doc.documentId!=="string"||doc.documentId.length===0||doc.documentId.trim()!==doc.documentId||
     !Number.isSafeInteger(doc.revision)||doc.revision<1||!Number.isSafeInteger(doc.documentOrder)||doc.documentOrder<0||
     !Array.isArray(doc.facets))
     throw new RangeError("El checkpoint documental tiene identidad, revisión u orden inválido.");
    const documentKey=doc.documentId+"@"+doc.revision;
+   if(seenDocumentRevisions.has(documentKey))throw new RangeError("Checkpoint documental duplicado para el mismo documento y revisión.");
+   seenDocumentRevisions.add(documentKey);
    const priorOrder=documentOrders.get(documentKey);
    if(priorOrder!==undefined&&priorOrder!==doc.documentOrder)
     throw new RangeError("Un mismo documento y revisión no puede tener órdenes editoriales contradictorios.");
@@ -55,9 +61,9 @@ export function synthesizeNarrativeCharacterState(input:{readonly evolution:Narr
    for(const facet of doc.facets){
     if(!facet||facet.documentId!==doc.documentId||facet.revision!==doc.revision||facet.documentOrder!==doc.documentOrder||
      !Array.isArray(facet.itemIds)||facet.itemIds.length===0||
-     !facet.itemIds.every((id: string)=>typeof id==="string"&&id.length>0&&id.trim()===id)||
+     !facet.itemIds.every((id: string)=>typeof id==="string"&&id.length>0&&id.trim()===id)||new Set(facet.itemIds).size!==facet.itemIds.length||
      !Array.isArray(facet.sourceCharacterIds)||facet.sourceCharacterIds.length===0||
-     !facet.sourceCharacterIds.every((id: string)=>typeof id==="string"&&id.length>0&&id.trim()===id)||
+     !facet.sourceCharacterIds.every((id: string)=>typeof id==="string"&&id.length>0&&id.trim()===id)||new Set(facet.sourceCharacterIds).size!==facet.sourceCharacterIds.length||
      typeof facet.classification!=="string"||facet.classification.length===0||facet.classification.trim()!==facet.classification||
      !KINDS.includes(facet.kind)||!["supported","ambiguous","review-required"].includes(facet.status)||
      (facet.timelineId!==undefined&&(typeof facet.timelineId!=="string"||facet.timelineId.length===0||facet.timelineId.trim()!==facet.timelineId)))

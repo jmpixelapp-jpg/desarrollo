@@ -441,10 +441,19 @@ test("recovers supported dialogue from an earlier event in the same document bef
   {utteranceId:"other-timeline-turn",utteranceEvidence:evidence("chapter-1","El guardia avisó a Ana.",0),
    speakerId:"guard",recipientId:"ana",timelineId:"alternate",eventKind:"warning",sourceStatus:"supported",
    resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event"],matchStatus:"unique-containing-event"}
+,
+  {utteranceId:"ambiguous-prior-turn",utteranceEvidence:evidence("chapter-1","El guardia quizá avisó a Ana.",12),
+   speakerId:"guard",recipientId:"ana",timelineId:"main",eventKind:"warning",sourceStatus:"ambiguous",
+   resolutionStatus:"not-confirmed",eventCandidateIds:["earlier-event","decision-event"],matchStatus:"ambiguous-containing-events"}
  ]};
  const report=synthesizeNarrativeEventInterpretation({work:sameDocumentWork,characterArcs,dialogueBridge});
  const decision=report.dossiers.find(x=>x.eventId==="decision-event").characterArcEntries[0];
- assert.deepEqual(decision.precedingDialogueContext.map(turn=>turn.utteranceId),["earlier-supported-turn"]);
+ assert.deepEqual(decision.precedingDialogueContext.map(turn=>turn.utteranceId),[
+  "earlier-supported-turn","ambiguous-prior-turn"
+ ]);
  assert.equal(decision.precedingDialogueContext[0].contextStatus,"preceding-supported-dialogue");
+ assert.equal(decision.precedingDialogueContext[1].contextStatus,"review-required");
+ assert.equal(decision.precedingDialogueContext[1].sourceStatus,"ambiguous");
  assert.equal(report.counts.precedingDialogueContextTurns,1);
+ assert.equal(report.counts.ambiguousPrecedingDialogueContextTurns,1);
 });

@@ -96,9 +96,10 @@ export function evaluateMultilingualInterpretationByVariant(
   const recordsByVariant = new Map<string, VariantInterpretationEvaluationRecord[]>();
 
   for (const record of input.records) {
+    const recordLanguage: unknown = record && typeof record === "object" ? record.language : undefined;
     if (!record || typeof record !== "object" || !nonEmpty(record.variantTag) ||
-        !isCorpusLanguage(record.language) ||
-        !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[record.language].includes(record.variantTag)) {
+        !isCorpusLanguage(recordLanguage) ||
+        !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[recordLanguage].includes(record.variantTag)) {
       throw new TypeError("Cada documento debe declarar una variante exacta del catálogo objetivo para su idioma.");
     }
     if (recordIds.has(record.recordId)) throw new TypeError("recordId duplicado entre variantes.");

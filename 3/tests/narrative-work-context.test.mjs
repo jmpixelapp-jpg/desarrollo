@@ -118,3 +118,21 @@ test("rejects duplicate event or impact references in a character index",()=>{
  duplicated.characters[0]={...duplicated.characters[0],cooccurringEventIds:["e1","e1"]};
  assert.throws(()=>buildNarrativeWorkContext({snapshots:[snapshot],reports:[duplicated]}),/referencias duplicadas/u);
 });
+
+test("rejects character identity evidence that splits a Unicode surrogate pair",()=>{
+ const first=snap("c1","😀Ana llega.");
+ const second=snap("c2","Ana vuelve.");
+ const resultInput={
+  snapshots:[first,second],
+  reports:[report("c1",first.text,"e1","ana"),report("c2",second.text,"e2","ana")],
+  characterIdentityAssertions:[{
+   assertionId:"split-surrogate",
+   sourceScopedCharacterId:"c1@1::ana",
+   targetScopedCharacterId:"c2@1::ana",
+   status:"supported",
+   sourceEvidence:{...evidence("c1",first.text),start:1,end:2,excerpt:"\ud83d"},
+   targetEvidence:evidence("c2","Ana")
+  }]
+ };
+ assert.throws(()=>buildNarrativeWorkContext(resultInput),/divide un par sustituto Unicode/u);
+});

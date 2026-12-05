@@ -106,13 +106,6 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
    if(!EXPECTED_LANGUAGES.includes(source.languageBase)||!source.iso6393)fail("Source language or ISO 639-3 code missing.","SOURCE_LANGUAGE_INVALID");
    const license=source.collectionLicense??source.workLicense;
    if(!license)fail("Source license missing.","SOURCE_LICENSE_MISSING");
-   addCharacterNgramRecord(accumulator,{
-    languageBase:source.languageBase,
-    sourceLanguageCode:source.iso6393,
-    text:sample,
-    source:source.sourceId,
-    license
-   });
    const sampleHash=sha256(new TextEncoder().encode(sample));
    sourceRows.push(sourceMetadata(source,{...acquired,sampleSha256:sampleHash}));
    const codePoints=Array.from(sample);

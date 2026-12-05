@@ -38,7 +38,7 @@ La Biblioteca Real de Dinamarca describe el conjunto ADL como libre de derechos;
 
 PDM 1.0 identifica ausencia de restricciones de copyright conocidas, pero Creative Commons advierte que esa situación puede variar por jurisdicción y que pueden persistir derechos morales u otros derechos. El archivo separado `license.txt` fue consultado: el contenido recuperado describe principalmente las obligaciones y garantías del depositante de LOAR, no una licencia individual de cada obra. Por ello no se toma la etiqueta del dataset como autorización global para todos los títulos en Brasil.
 
-Próxima revisión: obtener el inventario de los 156 títulos, seleccionar obras con datos de autor verificables, cotejar edición/facsímil y conservar el estado PDM y la evidencia individual.
+Próxima revisión: obtener el inventario de los 156 títulos, seleccionar obras con datos de autor verificables, cotejar edición/facsímil y conservar el estado PDM y la evidencia individual. Se intentó descargar el ZIP de 34,59 MB desde el bitstream LOAR; el endpoint no pudo recuperarse en el entorno de ejecución y no se recibió ningún archivo. El ledger lo registra como intento fallido, no como adquisición.
 
 ## Candidato indonesio y discrepancias detectadas
 

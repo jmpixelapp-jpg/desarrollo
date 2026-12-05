@@ -56,9 +56,45 @@ La nota del manifiesto upstream describe una transcripción corregida/proofread 
 
 ## 6. Validación pendiente y siguientes pasos
 
-- [ ] Abrir PR y ejecutar CI DATA-163 para la nueva muestra checa.
-- [ ] Confirmar HTTP, revisión fijada, manifiesto, licencia CC0, extracción, SHA-256, auditoría y limpieza del staging.
-- [ ] Registrar métricas reales y todas las advertencias del observador sin reinterpretarlas como aprobación nativa.
-- [ ] Inspeccionar las advertencias de ajuste de idioma, dirección, segmentación y escritura del checo.
+- [x] Abrir PR #345 y ejecutar CI DATA-163 para la nueva muestra checa.
+- [x] Confirmar descarga HTTP, revisión fijada, manifiesto, licencia CC0, extracción, SHA-256, auditoría y limpieza del staging.
+- [x] Registrar métricas reales y advertencias agregadas del observador, sin reinterpretarlas como aprobación nativa.
+- [ ] Triage humano nativo de las 52 advertencias, priorizando perfil, dirección, grafemas, superficie y estructura.
 - [ ] Continuar con otras fuentes de los idiomas base que siguen sin muestras técnicas aprobadas.
 - [ ] Mantener separados los smoke tests privados de cualquier gate de originales humanos DATA-30: no hay admisión ni cobertura gold por el hecho de ejecutar estas pruebas.
+
+
+## 7. Resultado real de DATA-163 — workflow #47460633519 (4 de diciembre de 2026, hora de Brasil)
+
+**Resultado del workflow: SUCCESS.** Ejecución asociada al commit `ab84280a8a8197702e7145e791afbbc76162aeb2`.
+
+| Control | Resultado |
+|---|---:|
+| Descarga desde commit/fuente fijada | correcta |
+| Coincidencia de manifiesto y frontmatter | correcta |
+| Evidencia CC0 declarada por la colección fijada | coincidente |
+| SHA-256 de fuente/preparado | verificado |
+| Auditoría DATA-163 | `passed` |
+| Bytes del texto UTF-8 preparado | 477.114 |
+| Puntos de código observados | 424.530 |
+| Unidades de texto procesadas | 424.530 |
+| Documentos completos | 1 |
+| Documentos parciales | 0 |
+| Omisiones | 0 |
+| Fragmentos de observación | 2 |
+| Fronteras entre fragmentos | 1 |
+| Advertencias | 52 |
+| Limpieza del staging privado | SUCCESS |
+
+**Advertencias conservadas:** 2 límites heurísticos de dirección; 2 límites de perfil lingüístico; 2 límites de punto/unidad frente a palabra; 2 límites de observación de escritura; 44 advertencias de otras capas. Por capa: grafemas 6, secuencias numéricas 8, puntuación 6, límites de cita 8, estructura 8, superficie 8 y unidades de texto 8; marcas ortográficas índicas y RTL, 0.
+
+### Interpretación restringida
+
+- Esta ejecución representa **un documento y un tag base checo `cs`**. El tag regional `cs-CZ` quedó en cero; no se infirió.
+- `coverageStatus=incomplete`; en esta ejecución se representó 1/30 idiomas base y 1/97 tags del catálogo.
+- La auditoría técnica no es revisión de especialista nativo, cotejo integral con facsímil, gold ni evaluación semántica.
+- La garantía de derechos queda como revisión documental por recurso, declarada y no autenticada criptográficamente; no es dictamen jurídico.
+- El reporte CI no contiene el texto, título, autor, URLs de fuente, IDs, hashes ni rutas privadas.
+- Los textos quedaron en staging efímero y se eliminaron: no se incorporan al corpus author-owned, entrenamiento, gold, runtime, producto o redistribución. DATA-30/G-DATA-30/G-EXTRACT-30 no cambian; COMPRENSIÓN-30 sigue bloqueada.
+
+**Evidencia:** [workflow DATA-163 #47460633519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47460633519).

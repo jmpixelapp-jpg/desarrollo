@@ -24,3 +24,9 @@ Los claims siguen en `not-confirmed`. Esta validación comprueba consistencia en
 ## Pruebas
 
 Se añaden regresiones sintéticas para discrepancia de grupo, declaración `unlinked` incompatible y duplicación de identificadores scoped dentro de un mismo grupo. Son pruebas de contrato, no gold humano ni validación de comprensión lingüística.
+
+## Integridad del par de evidencia indirecta
+
+La síntesis también comprueba que el extremo declarado como coincidente corresponda al documento de la evidencia del mismo extremo, que el extremo relacionado corresponda a la otra evidencia, que la revisión del extremo relacionado coincida con su evidencia y que `evidenceDocumentRelation` refleje si ambos documentos son iguales o distintos. Se rechazan endpoints incompletos o inconsistentes. Estas comprobaciones verifican procedencia estructural; no resuelven la relación ni confirman identidad.
+
+Se añadió una regresión sintética que altera el documento de una de las evidencias sin modificar el endpoint declarado.

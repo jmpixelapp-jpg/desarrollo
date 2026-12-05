@@ -388,7 +388,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
           // identity-conflict or legacy entries without that status stay document-local.
           const candidates=continuityIds.length===1&&reviewedContinuity?
             (knowledgeByContinuityTimeline.get(continuityIds[0]+"\u0000"+entry.timelineId)??[]).filter(observation=>
-              observation.documentOrder<localEntries[0]!.documentOrder||
+              (observation.documentOrder<localEntries[0]!.documentOrder&&observation.continuityStatus==="reviewed-continuity")||
               (observation.documentId===entry.evidence.documentId&&observation.revision===entry.evidence.revision&&
                 observation.chronologyOrder<entry.chronologyOrder)):
             localEntries.filter(observation=>observation.chronologyOrder<entry.chronologyOrder);
@@ -398,7 +398,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
             const priorSameItem=observation.sourceRelation==="contradicted"?
               (knowledgeByContinuityTimeline.get(observation.continuityGroupId+"\u0000"+entry.timelineId)??[])
                 .filter(prior=>prior.entryId!==observation.entryId&&prior.domain===observation.domain&&prior.itemId===observation.itemId&&
-                  (prior.documentOrder<observation.documentOrder||
+                  (prior.documentOrder<observation.documentOrder&&prior.continuityStatus==="reviewed-continuity"&&observation.continuityStatus==="reviewed-continuity")||
                     (prior.documentId===observation.documentId&&prior.revision===observation.revision&&
                       prior.chronologyOrder<observation.chronologyOrder))):[];
             const orderedPrior=priorSameItem.filter(prior=>prior.sourceStatus==="supported"&&prior.sequenceStatus==="ordered");

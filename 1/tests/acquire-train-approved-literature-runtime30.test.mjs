@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {parseOptions,stripMarkdownFrontmatter,stripProjectGutenberg,sampleTextEvenly,splitRuntimeChunks,authorIdentityMatches,validateApprovedLiteratureRuntime30,summarizeRuntime30LayerEvidence} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
+import {parseOptions,stripMarkdownFrontmatter,stripProjectGutenberg,sampleTextEvenly,splitRuntimeChunks,authorIdentityMatches,validateApprovedLiteratureRuntime30,summarizeRuntime30LayerEvidence,summarizeRuntimeLayerCoverage} from "../scripts/acquire-train-approved-literature-runtime30.mjs";
 import {assertApprovedTestValidationSource,assertExternalTrainingDisabled,EXTERNAL_CORPUS_POLICY_ID} from "../scripts/external-corpus-policy.mjs";
 
 test("extractors strip only metadata and transport markers",()=>{
@@ -124,6 +124,33 @@ test("layer report preserves partial states and counts cultural notes without ex
  assert.equal(JSON.stringify(evidence).includes("Regional note."),false);
 });
 
+test("component coverage separates all RUNTIME-30 linguistic fronts by status",()=>{
+ const notExecuted="not-executed-no-reviewed-resource";
+ const coverage=summarizeRuntimeLayerCoverage([
+  {languageBase:"en",layersByChunk:[{
+   morphosyntax:{status:"partial",components:{morphology:"complete",syntax:"partial",grammaticalRelations:"complete"}},
+   contextualMeaning:{status:"complete"},
+   grammaticalSemanticRelations:{status:"partial",components:{grammaticalRelations:"complete",semanticRelations:"partial"}},
+   ambiguityIdiomsPragmaticsCulturalNuance:{status:"partial",components:{ambiguityReconciliation:"complete",idiomsAndPragmatics:"partial"},culturalNotes:{status:"no-note-in-observed-candidates"}}
+  }]},
+  {languageBase:"es",layersByChunk:[{
+   morphosyntax:{status:notExecuted,components:{morphology:notExecuted,syntax:notExecuted,grammaticalRelations:notExecuted}},
+   contextualMeaning:{status:notExecuted},
+   grammaticalSemanticRelations:{status:notExecuted,components:{grammaticalRelations:notExecuted,semanticRelations:notExecuted}},
+   ambiguityIdiomsPragmaticsCulturalNuance:{status:notExecuted,components:{ambiguityReconciliation:notExecuted,idiomsAndPragmatics:notExecuted},culturalNotes:{status:notExecuted}}
+  }]}
+ ]);
+ assert.equal(coverage.componentCoverage.morphology.executedLanguages,1);
+ assert.equal(coverage.componentCoverage.morphology.notExecutedLanguages,1);
+ assert.deepEqual(coverage.componentCoverage.morphology.statusCounts,{complete:1,[notExecuted]:1});
+ assert.equal(coverage.componentCoverage.syntax.statusCounts.partial,1);
+ assert.equal(coverage.componentCoverage.contextualMeaning.statusCounts.complete,1);
+ assert.equal(coverage.componentCoverage.semanticRelations.statusCounts.partial,1);
+ assert.equal(coverage.componentCoverage.ambiguityReconciliation.statusCounts.complete,1);
+ assert.equal(coverage.componentCoverage.idiomsAndPragmatics.statusCounts.partial,1);
+ assert.equal(coverage.componentCoverage.culturalNotes.statusCounts["no-note-in-observed-candidates"],1);
+});
+
 test("real-text validation exercises every allowlisted language without training or persistence",async()=>{
  const registry=JSON.parse(await readFile(new URL("../data/external-corpus/authorized-literature-sources-v1.json",import.meta.url),"utf8"));
  const sourceTextByLanguage=new Map();
@@ -156,6 +183,10 @@ test("real-text validation exercises every allowlisted language without training
  assert.equal(report.layerCoverage.contextualMeaning.executedLanguages,0);
  assert.equal(report.layerCoverage.grammaticalSemanticRelations.executedLanguages,0);
  assert.equal(report.layerCoverage.ambiguityIdiomsPragmaticsCulturalNuance.executedLanguages,0);
+ for(const component of ["morphology","syntax","grammaticalRelations","contextualMeaning","semanticRelations","ambiguityReconciliation","idiomsAndPragmatics","culturalNotes"]){
+  assert.equal(report.layerCoverage.componentCoverage[component].executedLanguages,0,component);
+  assert.equal(report.layerCoverage.componentCoverage[component].notExecutedLanguages,30,component);
+ }
  assert.equal(Object.hasOwn(report,"model"),false);
  assert.equal(Object.hasOwn(report,"profile"),false);
  assert.equal(JSON.stringify(report).includes("Runtime check for"),false);

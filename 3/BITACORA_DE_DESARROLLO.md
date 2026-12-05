@@ -2253,3 +2253,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Estado de validación al registrar: CI del cambio aún no confirmada. No declarar pruebas aprobadas hasta consultar el workflow del commit de prueba.
 - Alcance: mejora la separación de turnos y la atribución contextual candidata; no demuestra comprensión semántica, sintaxis completa ni validación humana.
 - Próximos pasos: (1) ejecutar y corregir type-check/build/suite; (2) ampliar pruebas con discurso indirecto, incisos y citas anidadas; (3) comprobar integración del expediente por acontecimiento con arcos de personaje y continuidad interdocumental; (4) medir ambigüedad y abstención sin convertir coocurrencia en identidad.
+
+## 2026-12-04 — corrección de tipado tras CI de lectura contextual
+
+- La primera ejecución de Área 3 sobre la prueba de aislamiento de turnos (#47456791109, commit 4aafe7f4) falló en TypeScript: los callbacks de filtrado/mapa heredaron parámetros implícitos any desde la forma de los candidatos.
+- Se corrigió sin debilitar el modo estricto: importación explícita de NarrativeSignal y anotaciones de TextEvidence[] en las anclas de verbo de habla/cita.
+- Commit correctivo: cee2873ffddb52dea836e06c043249e877cec1ea.
+- En esa ejecución, build y suite no llegaron a ejecutarse porque el type-check falló. El nuevo commit correctivo aún requiere CI completa; no se cuenta como aprobado.
+- Próximo paso inmediato: obtener type-check/build/suite verde; si aparece un fallo de fixture o de comportamiento, corregirlo y volver a ejecutar. Después ampliar casos de discurso indirecto, incisos y citas anidadas.

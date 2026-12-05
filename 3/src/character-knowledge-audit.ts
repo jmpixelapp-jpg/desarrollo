@@ -2,6 +2,7 @@ import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
 export const CHARACTER_KNOWLEDGE_AUDIT_VERSION = "0.3.0" as const;
 export const MAX_CHARACTER_KNOWLEDGE_EVENTS = 10_000;
+export const MAX_CHARACTER_KNOWLEDGE_SOURCE_CHAIN_LENGTH = 32;
 
 export type SourceRelation = "transmitted" | "corroborated" | "contradicted" | "unknown";
 export type KnowledgeEpistemicKind =
@@ -144,6 +145,7 @@ export function auditCharacterKnowledgeProgression(
     if (event.sourceChain !== undefined && event.sourceRelation !== undefined && event.sourceRelation !== "transmitted") throw new RangeError("sourceChain solo puede acompañar a una relación transmitted.");
     if (event.sourceChain !== undefined) {
       if (!Array.isArray(event.sourceChain) || event.sourceChain.length < 2) throw new TypeError("sourceChain debe contener al menos dos fuentes para una transmisión indirecta.");
+      if (event.sourceChain.length > MAX_CHARACTER_KNOWLEDGE_SOURCE_CHAIN_LENGTH) throw new RangeError("sourceChain supera el máximo de 32 fuentes.");
       const chainIds = new Set<string>();
       for (const source of event.sourceChain) { requireIdentifier(source, "sourceChain[]"); if (chainIds.has(source)) throw new RangeError("sourceChain no puede contener ciclos ni fuentes duplicadas."); chainIds.add(source); }
       if (event.sourceId !== event.sourceChain[0]) throw new RangeError("sourceId debe coincidir con la primera fuente de sourceChain.");

@@ -636,3 +636,21 @@ test("does not attach stale-offset knowledge or reference claims whose quoted te
  assert.equal(report.counts.eventsWithKnowledgeObservations,0);
  assert.equal(report.counts.eventsWithReferenceChainContext,0);
 });
+
+
+test("marks prior knowledge as forgotten when a supported forgetting event precedes the decision",()=>{
+ const characterArcs={projectId:"synthesis-project",dossiers:[{characterId:"ana",entries:[
+  {annotationId:"decision-after-forgetting",kind:"decision",eventId:"e1",chronologyOrder:5,timelineId:"main",status:"supported",relationStatus:"unlinked",relatedAnnotationIds:[],evidence:evidence("chapter-1","Ana abrió la puerta.")}
+ ]}]};
+ const characterKnowledgeContext={projectId:"synthesis-project",evolution:{tracks:[{entries:[
+  {entryId:"secret-acquired",domain:"knowledge",continuityGroupId:"g-ana",continuityStatus:"reviewed-continuity",sourceCharacterId:"ana",scopedCharacterId:"chapter-1@1::ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:1,eventKind:"acquired",epistemicOrOriginKind:"observed",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")},
+  {entryId:"secret-forgotten",domain:"knowledge",continuityGroupId:"g-ana",continuityStatus:"reviewed-continuity",sourceCharacterId:"ana",scopedCharacterId:"chapter-1@1::ana",itemId:"secret",timelineId:"main",documentId:"chapter-1",revision:1,documentOrder:1,chronologyOrder:4,eventKind:"forgotten",epistemicOrOriginKind:"remembered",sourceStatus:"supported",sequenceStatus:"ordered",evidence:evidence("chapter-1","Ana abrió la puerta.")}
+ ]}]}};
+ const report=synthesizeNarrativeEventInterpretation({work,characterArcs,characterKnowledgeContext});
+ const decision=report.dossiers.find(x=>x.eventId==="e1").characterArcEntries[0];
+ const acquired=decision.precedingKnowledgeContext.find(x=>x.entryId==="secret-acquired");
+ const forgotten=decision.precedingKnowledgeContext.find(x=>x.entryId==="secret-forgotten");
+ assert.equal(acquired.itemStateAtDecision,"forgotten-before-decision");
+ assert.equal(acquired.itemStateEvidenceEntryId,"secret-forgotten");
+ assert.equal(forgotten.itemStateAtDecision,"forgotten-before-decision");
+});

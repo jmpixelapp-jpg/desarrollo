@@ -446,3 +446,10 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - Se corrigió el fixture de memoria para mantener constante la posición de evidencia al probar desempates por ID.
 - Se corrigió el fixture de diálogo para que la evidencia corresponda a cada snapshot y se ajustó la expectativa al orden ordinal de IDs (`knowledge-10` precede a `knowledge-2`).
 - Las correcciones están publicadas; el CI del nuevo HEAD queda pendiente de ejecución.
+
+
+## 2026-12-05 — validación de IDs de conocimiento no vinculados
+
+- La síntesis global de continuidad ahora rechaza IDs de entradas de conocimiento no vinculadas vacíos o repetidos, además de impedir que una misma entrada figure simultáneamente vinculada y no vinculada.
+- Se añadieron pruebas de regresión para ambos casos.
+- La validación CI de estos cambios está pendiente; no se declara aceptación lingüística 30/97.

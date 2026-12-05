@@ -8,7 +8,7 @@
 
 # Carpeta 2 — Adquisición y preparación de escritos en 30 idiomas
 
-**Prioridad DATA-30:** crear y acreditar escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. En paralelo, el permiso del propietario permite adquirir y usar materiales externos en entrenamiento/evaluación cuando el acceso sea lícito y la licencia cubra exactamente cada operación. Cada obra/archivo necesita procedencia, versión, licencia, jurisdicción, atribución, hashes y revisión por separado. Los corpus externos licenciados permanecen separados del inventario de escritos propios, de las declaraciones de autoría humana y del corpus gold; no se contabilizan como cobertura de los 194 slots propios. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md). Procedimiento: [DATA-159 — autorización y controles de materiales externos licenciados](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md).
+**Prioridad DATA-30:** crear y acreditar escritos originales directamente en los 30 idiomas y 97 tags, prepararlos y ejecutar sobre ellos el observador del programa. La política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite consultar fuentes externas lícitamente solo como referencia técnica; no autoriza adquirir, descargar, copiar, importar, almacenar, procesar ni reutilizar corpus externos, tampoco para fixtures, evaluación o entrenamiento. Los materiales externos históricos permanecen en cuarentena y no cuentan como cobertura de los 194 slots propios. Regla vinculante: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) e [instrucciones para agentes](../AGENTS.md). La documentación DATA-159 se conserva como historial y no concede permisos vigentes.
 
 ## Punto de entrada
 
@@ -120,7 +120,7 @@ Cada tag tiene catorce escritos literarios (tres narraciones cortas, tres descri
 
 Comando: `npm --prefix 2 run prepare:written-corpus-30`.
 
-El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. La política OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 autoriza además adquirir y utilizar materiales externos en desarrollo, entrenamiento y evaluación cuando la licencia cubra cada operación concreta. Esos recursos conservan su procedencia y permanecen separados del corpus original propio, del intake de autoría humana y de los conjuntos gold. Los importadores genéricos sin manifiesto y guardas de licencia pueden seguir bloqueados; se deben usar solo las vías habilitadas y documentadas por fuente.
+El corpus DATA-30 es contenido original del proyecto creado con asistencia de IA; no es escritura humana ni gold. Bajo la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`, los materiales externos solo se pueden consultar lícitamente como referencia técnica: no se pueden adquirir, incorporar, procesar, evaluar ni usar para entrenamiento. Los recursos externos históricos permanecen en cuarentena y separados del corpus original propio, del intake de autoría humana y de los conjuntos gold.
 
 ## Historial de entregas y métricas anteriores
 
@@ -161,7 +161,7 @@ El preflight de DATA-73 confirmó 97/97 tags, 30 idiomas base + 67 variantes, 97
 
 ## Historial de pipelines externos — estado histórico y guardas actuales
 
-Los comandos DATA-78 y sus métricas se conservan como historial técnico. Su bloqueo refleja que esos importadores genéricos aún no se han adaptado a los controles actuales por fuente y documento; no refleja una prohibición general del propietario. La autorización vigente permite material externo en desarrollo, entrenamiento y evaluación cuando los derechos/licencias cubren cada operación. Para nuevas adquisiciones, usar una vía habilitada con manifiesto, procedencia, derechos, privacidad y guardas específicas (por ejemplo, DATA-148 para Wikisource); no reactivar scripts antiguos por analogía. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md).
+Los comandos DATA-78 y sus métricas se conservan únicamente como historial técnico. Su bloqueo refleja la política vinculante actual: no se autoriza adquirir, importar, copiar, almacenar, procesar, evaluar ni entrenar con corpus externos, independientemente de la licencia abierta declarada por un dataset. Las fuentes externas pueden consultarse lícitamente solo como referencia técnica; no reactivar scripts antiguos ni rutas de adquisición. Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md).
 
 DATA-77 sí fue validado: run Área 2→3 [46868229873](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46868229873), SHA probado `910b5587a16bbc6b34433057efee6b2396d6601b`: 1.940/1.940 completos, 0 parciales, 539.444 unidades procesadas, 0 discrepancias de escritura/dirección, Área 2 1.037/1.037 pass e integración 2→3 16/16 pass.
 
@@ -262,11 +262,11 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - `G-DATA-30 = 0/30` y `G-EXTRACT-30 = 0/30`; aceptación humana/gold permanece en cero.
 - Los escritos asistidos por IA siguen clasificados como borradores originales, no como corpus humano certificado ni gold.
 - Los candidatos de segmentación CJK no se insertan automáticamente en producción; requieren revisión por variante y evidencia aprobada.
-- **Regla histórica supersedida el 4 de diciembre de 2026:** la restricción anterior de no adquirir ni entrenar con material externo reflejaba OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03. La autorización vigente OWNER-LICENSED-EXTERNAL-DATA-2026-12-04 permite el uso real cuando cada fuente/obra y operación lo permitan; continúan obligatorios los controles específicos de licencia, privacidad, atribución y procedencia.
+- **Regla vigente (2026-12-05):** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`. La autorización de uso externo del 4 de diciembre quedó supersedida. No adquirir, importar, copiar, almacenar, procesar, evaluar ni entrenar con corpus externos. Mantener materiales de terceros en cuarentena y continuar con datos originales propios y fixtures sintéticos.
 
 **Conclusión:** los bypass de función heredados están bloqueados y las regresiones directas pasan. Esto mejora seguridad y validación de Área 2; no cierra DATA-30, G-EXTRACT-30 ni la aceptación lingüística humana.
 
 
 ## Datos externos licenciados y trabajo paralelo — 2026-12-05
 
-DATA-30 puede incorporar material externo para entrenamiento/evaluación cuando los derechos y licencias lo permitan, separado de los escritos originales del proyecto y de los datos humanos recopilados por el proyecto. LitBank CC BY 4.0 está centralizado en `2/data/external-litbank/`, con atribución, revisión de obra fuente, manifiesto y auditoría de bytes. Área 3 consume esa muestra para evaluación narrativa. Los recursos históricos no revisados permanecen en cuarentena. Las tres áreas avanzan en paralelo.
+DATA-30 continúa con contenido original asistido por IA, claramente identificado como tal y pendiente de revisión humana; no es escritura humana ni gold. LitBank, Tatoeba, Common Voice y cualquier otro corpus externo histórico permanecen en cuarentena: no se usan en evaluación, entrenamiento ni en el producto bajo la política vigente. Las tres áreas avanzan en paralelo con recursos propios y pruebas sintéticas.

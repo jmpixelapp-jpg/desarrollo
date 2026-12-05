@@ -31,3 +31,8 @@ La coincidencia exacta de IDs no valida identidad real. La coaparición no deter
 
 ## Pruebas
 Se añadieron 8 grupos con fixtures sintéticos originales: enlace por ID exacto, evento compartido, direcciones source/target, evidencia de ciclos, ausencia de contexto, discrepancia de proyecto, impacto hacia evento inexistente e inmutabilidad. No se han ejecutado.
+
+
+## Distinción entre coocurrencia e impacto — 2026-12-05
+
+Los expedientes por entidad exponen ahora `cooccurringEventIds` (presencia directa en `cooccurringEntityIds` del nodo de acontecimiento) e `impactEventIds` (asociación derivada de ser extremo source/target de un impacto anotado). `eventIds` conserva la unión por compatibilidad. Cada comparación de relaciones añade `sharedCooccurrenceEventIds`, intersección estricta de coocurrencias directas; `sharedEventIds` mantiene la intersección histórica de asociaciones combinadas. La distinción evita describir como co-presencia textual lo que solo es una asociación de impacto. Ninguna de las dos señales demuestra causalidad o relación semántica.

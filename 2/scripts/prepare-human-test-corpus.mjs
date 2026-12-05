@@ -402,10 +402,25 @@ function validateResource(resource, index, targetCatalog) {
   for (const key of ["status", "workStatus", "editionStatus", "transcriptionStatus"]) {
     if (rights[key] !== "approved") fail(label + ".rights." + key + " no está aprobado.");
   }
+  const allowedRightsBases = ["public-domain", "CC0-1.0", "CC-BY-SA-4.0"];
   for (const key of ["workBasis", "editionBasis", "transcriptionBasis"]) {
-    if (!["public-domain", "CC0-1.0"].includes(rights[key])) {
-      fail(label + ".rights." + key + " no es una base PD/CC0 revisada.");
+    if (!allowedRightsBases.includes(rights[key])) {
+      fail(label + ".rights." + key + " no es una base de derechos revisada y admitida.");
     }
+  }
+  const license = item.license ?? rights.license ?? rights.transcriptionBasis;
+  if (!["public-domain", "CC0-1.0", "CC-BY-SA-4.0"].includes(license) ||
+      license !== rights.transcriptionBasis) {
+    fail(label + " tiene una licencia declarada incompatible con su base de transcripción.");
+  }
+  const attribution = item.attribution ?? rights.attribution ?? null;
+  if (license === "CC-BY-SA-4.0" &&
+      (rights.license !== "CC-BY-SA-4.0" || typeof attribution !== "string" || !attribution.trim())) {
+    fail(label + " requiere la licencia CC BY-SA 4.0 y su atribución explícita.");
+  }
+  const expectedCompleteness = item.expectedCompleteness ?? "complete";
+  if (!["complete", "known-incomplete-transcription"].includes(expectedCompleteness)) {
+    fail(label + ".expectedCompleteness no es un estado conocido.");
   }
   validateUsage(item.usage, label + ".usage");
   const retrieval = requireRecord(item.retrieval, label + ".retrieval");
@@ -428,6 +443,11 @@ function validateResource(resource, index, targetCatalog) {
     family: item.family,
     sourcePageUrl: item.sourcePageUrl ?? null,
     sourceWorkUrl: item.sourceWorkUrl ?? null,
+    license,
+    attribution,
+    sourceQuality: item.sourceQuality ?? "source-specific-review-recorded",
+    sourceQualityNote: item.sourceQualityNote ?? null,
+    expectedCompleteness,
     rightsReviewReference: rights.reviewerReference ?? null,
     relativePath: requireSafeRelativePath(retrieval.relativePath, label + ".retrieval.relativePath"),
     expectedByteLength: retrieval.byteLength,
@@ -499,12 +519,17 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_WORK
     const paragraphs = splitParagraphs(preparedText);
     const duplicateParagraphGroups = findDuplicateParagraphGroups(paragraphs);
     const qualityWarnings = [];
+    if (resource.expectedCompleteness === "known-incomplete-transcription") {
+      qualityWarnings.push("La fuente está catalogada como transcripción incompleta; no se acepta como obra completa.");
+    }
     if (duplicateParagraphGroups.length > 0) qualityWarnings.push("Se detectaron párrafos idénticos dentro del documento; revisar si son repeticiones deliberadas.");
     if (observation.openQuoteCandidateCount > 0) qualityWarnings.push("Hay delimitadores de cita sin cierre observado.");
     if (observation.unmatchedQuoteClosingCount > 0) qualityWarnings.push("Hay delimitadores de cierre sin apertura emparejada.");
     if (observation.unterminatedSentenceCandidateCount > 0) qualityWarnings.push("Hay segmentos finales sin puntuación terminal detectada.");
     if (observation.languageFitStatus === "mismatch") qualityWarnings.push("La escritura observada no coincide con el perfil del idioma declarado.");
     const qualityStatus = qualityWarnings.length === 0 ? "no-observed-warning" : "review-recommended";
+    const sourceCompletenessStatus = resource.expectedCompleteness === "known-incomplete-transcription"
+      ? "known-incomplete" : "not-flagged-incomplete";
     const preparedBytes = Buffer.from(preparedText, "utf8");
     const preparedSha256 = sha256Bytes(preparedBytes);
     const record = Object.freeze({
@@ -522,6 +547,11 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_WORK
         family: resource.family,
         sourcePageUrl: resource.sourcePageUrl,
         sourceWorkUrl: resource.sourceWorkUrl,
+        license: resource.license,
+        attribution: resource.attribution,
+        sourceQuality: resource.sourceQuality,
+        sourceQualityNote: resource.sourceQualityNote,
+        expectedCompleteness: resource.expectedCompleteness,
         rightsReviewReference: resource.rightsReviewReference
       }),
       source: Object.freeze({
@@ -553,7 +583,7 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_WORK
         unterminatedSentenceCandidateCount: observation.unterminatedSentenceCandidateCount,
         unmatchedQuoteClosingCount: observation.unmatchedQuoteClosingCount
       }),
-      diagnostics: Object.freeze({ ...observation, qualityStatus, qualityWarnings: Object.freeze(qualityWarnings) })
+      diagnostics: Object.freeze({ ...observation, qualityStatus, sourceCompletenessStatus, qualityWarnings: Object.freeze(qualityWarnings) })
     });
     preparedRecords.push(record);
   }
@@ -612,7 +642,8 @@ export async function prepareHumanTestCorpusWorkspace({ workspace = DEFAULT_WORK
       openQuoteCandidateCount: record.diagnostics.openQuoteCandidateCount,
       unmatchedQuoteClosingCount: record.diagnostics.unmatchedQuoteClosingCount,
       duplicateParagraphCount: record.prepared.duplicateParagraphCount,
-      qualityStatus: record.diagnostics.qualityStatus
+      qualityStatus: record.diagnostics.qualityStatus,
+      sourceCompletenessStatus: record.diagnostics.sourceCompletenessStatus
     }))
   };
   const manifestOutputBytes = Buffer.from(JSON.stringify(preparationManifest, null, 2) + "\n", "utf8");

@@ -18,7 +18,7 @@ import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
 import { isUnicodeLetterMarkNumberCodePoint } from "./unicode-text-properties.js";
 
 export const LANGUAGE_SEMANTIC_CONTEXT_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEMANTIC_CONTEXT_ENGINE_VERSION = "0.2.1" as const;
+export const LANGUAGE_SEMANTIC_CONTEXT_ENGINE_VERSION = "0.3.0" as const;
 export const MAX_LANGUAGE_SEMANTIC_CONTEXT_ENTRIES = 100_000;
 export const MAX_LANGUAGE_SEMANTIC_CONTEXT_TEXT_UNITS = 16_384;
 export const MAX_LANGUAGE_SEMANTIC_CONTEXT_RESOURCE_BYTES = 16 * 1024 * 1024;
@@ -41,6 +41,8 @@ export interface LanguageSemanticContextEntry {
   readonly contextCues: readonly string[];
   readonly counterCues: readonly string[];
   readonly minimumEvidenceHits: number;
+  /** Minimum lead over the next candidate score required for a resolved sense. Defaults to 1. */
+  readonly minimumScoreMargin?: number;
   /** Optional maximum gap from the target occurrence to a cue, in source UTF-16 units. */
   readonly maxCueDistanceUtf16?: number;
   readonly resourceId: string;
@@ -68,6 +70,7 @@ export interface LanguageSemanticContextCandidate {
   readonly positiveEvidence: readonly LanguageSemanticContextCueEvidence[];
   readonly counterEvidence: readonly LanguageSemanticContextCueEvidence[];
   readonly minimumEvidenceHits: number;
+  readonly minimumScoreMargin: number;
   readonly maxCueDistanceUtf16?: number;
   readonly provenance: {
     readonly resourceId: string;
@@ -89,6 +92,7 @@ export interface LanguageSemanticContextOccurrence {
   readonly reason:
     | "context-evidence-selects-one-sense"
     | "competing-senses-have-equal-evidence"
+    | "competing-senses-do-not-meet-required-score-margin"
     | "insufficient-context-evidence";
 }
 
@@ -107,7 +111,7 @@ export interface LanguageSemanticContextSuccess {
     readonly endUtf16: number;
     readonly textLengthUtf16: number;
   };
-  readonly method: "reviewed-context-cue-score-with-explicit-abstention";
+  readonly method: "reviewed-context-cue-score-with-explicit-abstention-and-score-margin";
   readonly coverage: {
     readonly occurrenceCount: number;
     readonly resolvedCount: number;
@@ -205,6 +209,7 @@ const LIMITATIONS = Object.freeze([
   "La evidencia se limita a pistas positivas y contradictorias declaradas para cada sentido dentro de la misma oración; las entradas pueden limitar la distancia máxima de cada pista al término objetivo.",
   "No se deducen relaciones entre oraciones si el recurso no las representa explícitamente; no es comprensión semántica abierta ni un modelo neuronal.",
   "Las formas y pistas se comparan con NFC y Unicode Full Case Folding, conservando offsets UTF-16 del original. No se aplica stemming, traducción ni lematización.",
+  "Una diferencia de puntuación insuficiente entre el primer y el segundo sentido no se resuelve automáticamente: cada entrada puede exigir un margen mínimo de evidencia.",
   "Un empate, falta de evidencia o contexto insuficiente produce abstención; el motor no fuerza una interpretación.",
   "La calidad depende de la cobertura y corrección del recurso. La admisión técnica del paquete no sustituye revisión lingüística independiente ni aceptación gold."
 ]);
@@ -319,7 +324,8 @@ function validateRow(
 ): LanguageSemanticContextEntry | null {
   if (!isRecord(raw) || !onlyKeys(raw, [
     "schemaVersion", "entryId", "variantTag", "surfaceForm", "senseId", "senseLabel",
-    "semanticDomain", "contextCues", "counterCues", "minimumEvidenceHits", "maxCueDistanceUtf16"
+    "semanticDomain", "contextCues", "counterCues", "minimumEvidenceHits",
+    "minimumScoreMargin", "maxCueDistanceUtf16"
   ]) || raw.schemaVersion !== LANGUAGE_SEMANTIC_CONTEXT_SCHEMA_VERSION ||
       !validLabel(raw.entryId, 256) || raw.variantTag !== exactTag ||
       !validPhrase(raw.surfaceForm) || !validLabel(raw.senseId, 128) ||
@@ -327,6 +333,9 @@ function validateRow(
       !Array.isArray(raw.contextCues) || !Array.isArray(raw.counterCues) ||
       !Number.isSafeInteger(raw.minimumEvidenceHits) ||
       (raw.minimumEvidenceHits as number) < 1 || (raw.minimumEvidenceHits as number) > 4 ||
+      (raw.minimumScoreMargin !== undefined &&
+        (!Number.isSafeInteger(raw.minimumScoreMargin) ||
+         (raw.minimumScoreMargin as number) < 1 || (raw.minimumScoreMargin as number) > 8)) ||
       (raw.maxCueDistanceUtf16 !== undefined &&
         (!Number.isSafeInteger(raw.maxCueDistanceUtf16) ||
          (raw.maxCueDistanceUtf16 as number) < 1 || (raw.maxCueDistanceUtf16 as number) > 4096))) {
@@ -364,6 +373,7 @@ function validateRow(
     contextCues: Object.freeze(contextCues),
     counterCues: Object.freeze(counterCues),
     minimumEvidenceHits: raw.minimumEvidenceHits as number,
+    minimumScoreMargin: (raw.minimumScoreMargin as number | undefined) ?? 1,
     ...(raw.maxCueDistanceUtf16 === undefined ? {} : {
       maxCueDistanceUtf16: raw.maxCueDistanceUtf16 as number
     }),
@@ -793,6 +803,7 @@ function scoreCandidate(
     positiveEvidence: Object.freeze(positiveEvidence),
     counterEvidence: Object.freeze(counterEvidence),
     minimumEvidenceHits: entry.minimumEvidenceHits,
+    minimumScoreMargin: entry.minimumScoreMargin ?? 1,
     ...(entry.maxCueDistanceUtf16 === undefined ? {} : {
       maxCueDistanceUtf16: entry.maxCueDistanceUtf16
     }),
@@ -843,7 +854,13 @@ function decideOccurrence(
   const tied = eligible.filter(candidate =>
     candidate.score === top.score && candidate.positiveCueHits === top.positiveCueHits
   );
-  if (tied.length > 1) {
+  const runnerUp = candidates.find(candidate => candidate.entryId !== top.entryId);
+  const requiredMargin = Math.max(
+    top.minimumScoreMargin,
+    runnerUp?.minimumScoreMargin ?? top.minimumScoreMargin
+  );
+  const scoreMargin = runnerUp === undefined ? Number.POSITIVE_INFINITY : top.score - runnerUp.score;
+  if (tied.length > 1 || scoreMargin < requiredMargin) {
     return Object.freeze({
       surfaceForm: occurrence.surfaceForm,
       startUtf16: occurrence.startUtf16,
@@ -851,7 +868,9 @@ function decideOccurrence(
       decision: "ambiguous",
       selectedSenseId: null,
       candidates: Object.freeze(candidates),
-      reason: "competing-senses-have-equal-evidence"
+      reason: tied.length > 1
+        ? "competing-senses-have-equal-evidence"
+        : "competing-senses-do-not-meet-required-score-margin"
     });
   }
   return Object.freeze({
@@ -909,7 +928,7 @@ export function analyzeLanguageSemanticContext(input: unknown): LanguageSemantic
       resolution: "exact-variant"
     }),
     source: Object.freeze({ startUtf16, endUtf16, textLengthUtf16: text.length }),
-    method: "reviewed-context-cue-score-with-explicit-abstention",
+    method: "reviewed-context-cue-score-with-explicit-abstention-and-score-margin",
     coverage: Object.freeze({
       occurrenceCount: occurrences.length,
       resolvedCount,

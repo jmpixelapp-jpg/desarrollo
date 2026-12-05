@@ -17,7 +17,7 @@ import type { LanguageMorphologyResult } from "./language-morphology.js";
 
 export const LANGUAGE_SEMANTIC_RELATIONS_ENTRY_SCHEMA_VERSION = "1.0.0" as const;
 export const LANGUAGE_SEMANTIC_RELATIONS_SCHEMA_VERSION = "1.1.0" as const;
-export const LANGUAGE_SEMANTIC_RELATIONS_ENGINE_VERSION = "0.2.0" as const;
+export const LANGUAGE_SEMANTIC_RELATIONS_ENGINE_VERSION = "0.3.0" as const;
 export const MAX_LANGUAGE_SEMANTIC_RELATIONS_ENTRIES = 100_000;
 export const MAX_LANGUAGE_SEMANTIC_RELATIONS_RESOURCE_BYTES = 16 * 1024 * 1024;
 export const MAX_LANGUAGE_SEMANTIC_RELATIONS_PACKAGE_BYTES = 32 * 1024 * 1024;
@@ -645,9 +645,14 @@ function morphologyStatus(
 function analyzeFrameCandidate(
   entry: LanguageSemanticRelationEntry,
   syntaxCandidate: LanguageSyntaxCandidate,
-  morphology: LanguageMorphologyResult | undefined
+  morphology: LanguageMorphologyResult | undefined,
+  baseLanguage: string
 ): LanguageSemanticRelationFrameCandidate | null {
-  const predicateTokens = syntaxCandidate.tokens.filter(token => token.lemma === entry.predicateLemma);
+  const caseFoldMode = baseLanguage === "tr" ? "turkic" as const : "default" as const;
+  const predicateLemmaKey = foldUnicodeCase(entry.predicateLemma, caseFoldMode);
+  const predicateTokens = syntaxCandidate.tokens.filter(token =>
+    foldUnicodeCase(token.lemma, caseFoldMode) === predicateLemmaKey
+  );
   if (predicateTokens.length === 0) return null;
   const relations: LanguageSemanticRelationEvidence[] = [];
   for (const predicate of predicateTokens) {
@@ -767,7 +772,7 @@ export function analyzeLanguageSemanticRelations(input: unknown): LanguageSemant
     if (!isRecord(syntaxCandidate) || !Array.isArray(syntaxCandidate.tokens) ||
         !Array.isArray(syntaxCandidate.dependencies)) continue;
     for (const entry of localeEntries) {
-      const matched = analyzeFrameCandidate(entry, syntaxCandidate, morphology);
+      const matched = analyzeFrameCandidate(entry, syntaxCandidate, morphology, locale.baseLanguage);
       if (matched !== null) candidates.push(matched);
     }
   }

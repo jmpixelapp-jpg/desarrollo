@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { loadArea2SourceCorpusTargetCatalog } from "./source-corpus-target-catalog.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const EXTERNAL_SOURCE_REGISTRY_PATH = resolve(HERE, "../data/external-training-sources/registry.json");
 export const DEFAULT_PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus");
 export const WIKISOURCE_DATASET_ID = "wikimedia-wikisource";
 export const WIKISOURCE_DATASET_URL = "https://wikisource.org/wiki/Main_Page";
@@ -78,7 +79,7 @@ export function validateWikisourceSourceAuthorization(registry) {
 }
 
 async function loadWikisourceSourceAuthorization() {
-  const registryPath=path.join(DATA_ROOT,"..","external-training-sources","registry.json");
+  const registryPath=EXTERNAL_SOURCE_REGISTRY_PATH;
   const info=await lstat(registryPath);
   if(info.isSymbolicLink()||!info.isFile()||info.size<=0||info.size>MAX_MANIFEST_BYTES) {
     throw new Error("DATA-148 Wikisource: el registro externo debe ser un archivo regular de hasta 4 MiB.");

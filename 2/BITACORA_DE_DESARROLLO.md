@@ -3817,3 +3817,10 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 - Commit: `58a62bf`. Suite pendiente de ejecución.
 
 - Ajuste de fixture DATA-30: el archivo externo sintético termina con un salto de línea JSONL real; commit `3e075f2`.
+
+
+### 2026-12-05 — DATA-30: protección de metadata de recepción simbólica
+
+- Se añadió una segunda regresión de seguridad para `resource.json` enlazado simbólicamente a un archivo externo al workspace, complementando la prueba de `documents.jsonl`.
+- La auditoría debe bloquear el slot, recomendar preservación/revisión manual y no exponer marcador ni ruta externa. El fixture es sintético y temporal.
+- Commit de prueba: `c9204d2`. Suite pendiente de ejecución.

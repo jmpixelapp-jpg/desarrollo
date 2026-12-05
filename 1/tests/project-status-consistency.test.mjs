@@ -30,7 +30,7 @@ test("los documentos reflejan el permiso de prueba/validación y mantienen bloqu
     read("../data/external-corpus/authorized-literature-sources-v1.json")
   ]);
   const registry = JSON.parse(registryRaw);
-  const policy = "OWNER-CC0-PD-TEST-VALIDATION-2026-12-05";
+  const policy = "OWNER-CC0-PD-TRAINING-2026-12-05";
   assert.match(rootReadme, new RegExp(policy, "u"));
   assert.match(ownerInstructions, new RegExp(policy, "u"));
   assert.match(ownerInstructions, /únicamente desde la lista cerrada/u);
@@ -49,7 +49,7 @@ test("los documentos reflejan el permiso de prueba/validación y mantienen bloqu
   assert.match(launcher, /exit \/b 9/u);
   assert.doesNotMatch(launcher, /\b(?:npm|node)\s/iu);
   assert.match(guard, /EXTERNAL CORPUS OPERATION BLOCKED/u);
-  assert.match(guard, /OWNER-CC0-PD-TEST-VALIDATION-2026-12-05/u);
+  assert.match(guard, /OWNER-CC0-PD-TRAINING-2026-12-05/u);
   assert.match(guard, /process\.exitCode = 9/u);
 });
 

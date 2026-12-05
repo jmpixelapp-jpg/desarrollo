@@ -622,12 +622,31 @@ test("una declaración resourceId sin payload impide clasificar el lote como vac
   assert.equal(report.version,"1.0.0");
   assert.equal(report.status,"blocked");
   assert.equal(slot.status,"blocked");
+  assert.equal(slot.diagnosticCode,"receipt-resource-with-empty-payload");
+  assert.equal(slot.recommendedAction,"manual-review-preserve-files");
   assert.equal(report.blockedSlotCount,1);
   assert.equal(report.notReceivedSlotCount,193);
   assert.equal(auditExitCode(report),2);
   assert.equal(report.productIntakeEligible,false);
   assert.equal(report.gateEffect,"none");
   assert.equal(JSON.stringify(report).includes("declared-resource-without-payload"),false);
+});
+
+test("clasifica metadatos de recepción corruptos con payload vacío para revisión manual",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const resourcePath=join(f.workspace,"targets","en","literary-corpus","resource.json");
+  await writeFile(resourcePath,"{\"resourceId\":","utf8");
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(slot.status,"blocked");
+  assert.equal(slot.diagnosticCode,"receipt-resource-metadata-invalid");
+  assert.equal(slot.recommendedAction,"manual-review-preserve-files");
+  assert.match(slot.error,/JSON válido/u);
+  assert.equal(report.blockedSlotCount,1);
+  assert.equal(report.gateEffect,"none");
 });
 
 test("un resourceId declarado con documents.jsonl ausente también bloquea su reutilización",async t=>{
@@ -651,6 +670,8 @@ test("un resourceId declarado con documents.jsonl ausente también bloquea su re
   assert.equal(report.version,"1.0.0");
   assert.equal(missingSlot.status,"blocked");
   assert.match(missingSlot.error,/documents.jsonl está ausente/u);
+  assert.equal(missingSlot.diagnosticCode,"receipt-resource-without-payload");
+  assert.equal(missingSlot.recommendedAction,"manual-review-preserve-files");
   assert.equal(regionalSlot.status,"blocked");
   assert.equal(report.duplicateResourceIdGroupCount,1);
   assert.equal(report.crossVariantDuplicateResourceGroupCount,1);
@@ -671,6 +692,8 @@ test("documents.jsonl ausente sin resource.json sigue siendo not-received",async
   });
   const missingSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   assert.equal(missingSlot.status,"not-received");
+  assert.equal(missingSlot.diagnosticCode,"none");
+  assert.equal(missingSlot.recommendedAction,"none");
   assert.equal(report.status,"empty");
   assert.equal(report.notReceivedSlotCount,194);
   assert.equal(report.blockedSlotCount,0);
@@ -696,6 +719,8 @@ test("bloquea sourceId y texto repetidos aunque el primer payload falle por hash
   const secondSlot=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
   assert.equal(firstSlot.status,"blocked");
   assert.match(firstSlot.error,/SHA-256 declarado no coincide/u);
+  assert.equal(firstSlot.diagnosticCode,"slot-validation-failed");
+  assert.equal(firstSlot.recommendedAction,"manual-review-preserve-files");
   assert.equal(secondSlot.status,"blocked");
   assert.equal(report.crossVariantDuplicateSourceGroupCount,1);
   assert.equal(report.crossVariantDuplicateTextGroupCount,1);
@@ -729,6 +754,8 @@ test("registra sourceId y huella de texto antes de rechazar metadata ausente",as
   const secondSlot=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
   assert.equal(firstSlot.status,"blocked");
   assert.match(firstSlot.error,/Falta resource.json/u);
+  assert.equal(firstSlot.diagnosticCode,"receipt-payload-without-resource-metadata");
+  assert.equal(firstSlot.recommendedAction,"manual-review-preserve-files");
   assert.equal(secondSlot.status,"blocked");
   assert.equal(report.crossVariantDuplicateSourceGroupCount,1);
   assert.equal(report.crossVariantDuplicateTextGroupCount,1);

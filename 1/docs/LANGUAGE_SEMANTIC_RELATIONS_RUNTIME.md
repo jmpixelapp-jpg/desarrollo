@@ -31,3 +31,19 @@ La cobertura de marcos depende de recursos aprobados por variante y de sus anota
 ## Pruebas
 
 `tests/language-semantic-relations.test.mjs` comprueba dependencias explícitas, no invención de argumentos, conflictos y mapeos múltiples compatibles. Una nueva regresión usa `predicateLemma: "OPEN"` frente al lema sintáctico `open` y verifica que la coincidencia sensible al locale encuentre el marco sin alterar el texto fuente. Los tests son sintéticos, no gold.
+
+
+## Distinción entre apoyo sintáctico y certeza morfológica — ledger 1.3.0 / 0.7.0
+
+El ledger que integra las relaciones semánticas no interpreta `supported` como certeza morfológica. La bandera expresa que el rol del marco revisado tiene una dependencia sintáctica compatible; la evidencia morfológica del argumento se conserva en un campo independiente `morphologyStatus` y se resume en cinco contadores:
+
+- `morphologyConfirmedCount`
+- `morphologyAmbiguousCount`
+- `morphologyConflictCount`
+- `morphologyUnmatchedCount`
+- `morphologyNotSuppliedCount`
+
+El reconciliador comprueba que el análisis morfológico del argumento semántico (lemma, UPOS, FEATS, bundle, entry IDs y resource IDs) coincide con el token morfológico de origen por span exacto. Recalcula además el estado de relación a partir de `expectedArgumentUpos`, las asignaciones semánticas competidoras para el mismo arco y la evidencia morfológica. No acepta una etiqueta de relación ni una bandera `supported` que contradiga esos datos.
+
+La consecuencia es intencional: un rol puede seguir respaldado por la sintaxis cuando la morfología no se suministró o no pudo analizarse, pero esa limitación queda explícita en cada decisión y en los contadores separados. En cambio, un conflicto morfológico o varios mapeos compatibles conservan su estado ambiguo/conflictivo y no se presentan como rol confirmado.
+

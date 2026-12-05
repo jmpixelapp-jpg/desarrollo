@@ -398,3 +398,28 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La cola unificada de revisión se ordena ahora mediante comparación ordinal UTF-16, igual que los demás informes globales.
 - Se añadió una regresión que reúne señales causales, epistemológicas, referenciales, temporales, de conocimiento y de estados de personaje en una sola cola.
 - CI del nuevo HEAD pendiente; este cambio no eleva la aceptación lingüística 30/97.
+
+
+## 2026-12-05 — alineación diálogo-conocimiento determinista
+
+- Se sustituyeron los tres desempates dependientes de locale en la alineación de intervenciones y adquisiciones por comparación ordinal UTF-16.
+- La salida conserva el orden estable cuando documentos, utterances o eventos tienen IDs Unicode y órdenes cronológicos empatados.
+- Regresión sintética nueva con IDs `Z`, `a` y `ä`; no se ingirieron corpus externos.
+- Validación CI del nuevo HEAD pendiente.
+
+
+## 2026-12-05 — indexación de adquisiciones para alineación de diálogo
+
+- La alineación diálogo-conocimiento construía candidatos recorriendo todos los eventos de conocimiento por cada intervención: hasta 100 millones de comparaciones en los límites admitidos.
+- Se añadió un índice por pareja exacta `recipientId + informationId`, construido una sola vez y consultado por intervención.
+- Se conserva el filtro de adquisiciones explícitas, la separación de cronologías y todas las salvaguardas epistémicas.
+- Prueba sintética con 400 intervenciones y 400 adquisiciones independientes, verificando las 400 correspondencias.
+- No se incorporaron corpus externos; validación CI pendiente.
+
+
+## 2026-12-05 — orden determinista de auditoría de memoria
+
+- Se eliminaron los desempates dependientes de configuración regional al ordenar eventos de memoria y elementos de revisión.
+- La salida usa comparación ordinal UTF-16 para eventId, characterId, memoryId y reason.
+- Nueva regresión sintética con identificadores de personajes `Z`, `a` y `ä`.
+- No se incorporaron corpus externos; CI pendiente.

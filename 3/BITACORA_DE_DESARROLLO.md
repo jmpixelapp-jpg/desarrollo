@@ -2630,3 +2630,31 @@ La orquestación de Área 3 ahora consolida las tareas de los cuatro módulos ca
 - Regresión nueva: consolida a la vez revisión causal-temporal, epistemológica, referencial, ciclos, conocimiento no enlazado y eventos de estado de personaje no enlazados; verifica el orden total estable.
 - Pruebas sintéticas originales; no se ingirieron corpus ni textos externos.
 - CI/typecheck/build pendientes de confirmación.
+
+
+## 2026-12-05 — diálogo y adquisición de conocimiento: orden estable
+
+- Brecha: el integrador diálogo-conocimiento utilizaba `localeCompare` en el desempate de adquisiciones y en el orden final de hallazgos.
+- Corrección: comparación ordinal UTF-16 explícita para IDs de evento, documento e intervención.
+- Prueba de regresión: permuta la entrada y comprueba el mismo orden de hallazgos y adquisiciones para IDs `Z`, `a` y `ä`.
+- Se mantienen las salvaguardas: una adquisición posterior compatible no demuestra causalidad ni comprensión; no se infiere transferencia desde el diálogo.
+- Pruebas con datos sintéticos originales; no se utilizaron corpus externos.
+- CI pendiente de resultado.
+
+
+## 2026-12-05 — escalabilidad de alineación diálogo-conocimiento
+
+- Se eliminó el barrido completo de eventos de conocimiento para cada intervención.
+- El módulo ahora indexa adquisiciones por destinatario e ID de información y consulta únicamente el conjunto pertinente.
+- Se añadió regresión con 400 pares independientes para verificar que no se mezclen destinatarios ni identificadores de información.
+- Complejidad esperada del recorrido de indexación y consulta: O(K + D + coincidencias), en lugar de O(K × D), donde K son eventos de conocimiento y D intervenciones elegibles.
+- Pruebas originales sintéticas; CI pendiente.
+
+
+## 2026-12-05 — determinismo de memoria narrativa
+
+- El módulo de auditoría de memoria aún usaba `localeCompare` en el orden de secuencias y la cola de revisión.
+- Se reemplazó por comparación ordinal explícita, evitando resultados distintos por locale/entorno.
+- Prueba sintética comprueba el orden de revisión con IDs Unicode.
+- Se conserva la semántica de eventos empatados, formación, olvido, corrección y disputa; no se resolvieron automáticamente los casos ambiguos.
+- No se usaron corpus externos como datos de entrenamiento o prueba.

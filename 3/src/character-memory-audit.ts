@@ -4,6 +4,10 @@ import type { SourceRelation } from "./character-knowledge-audit.js";
 export const CHARACTER_MEMORY_AUDIT_VERSION = "0.3.0" as const;
 export const MAX_CHARACTER_MEMORY_EVENTS = 10_000;
 
+function compareOrdinal(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 export type CharacterMemoryEventKind =
   | "formed" | "recalled" | "used" | "forgotten"
   | "corrected" | "disputed" | "unknown";
@@ -194,7 +198,7 @@ export function auditCharacterMemoryContinuity(
   let excludedUnorderedEvents = 0;
   for (const events of groups.values()) {
     events.sort((a, b) => a.chronologyOrder - b.chronologyOrder ||
-      a.evidence.start - b.evidence.start || a.eventId.localeCompare(b.eventId));
+      a.evidence.start - b.evidence.start || compareOrdinal(a.eventId, b.eventId));
     const orderCounts = new Map<number, number>();
     for (const event of events) orderCounts.set(event.chronologyOrder,
       (orderCounts.get(event.chronologyOrder) ?? 0) + 1);
@@ -265,9 +269,9 @@ export function auditCharacterMemoryContinuity(
 
   reviewItems.sort((a, b) =>
     a.evidence.start - b.evidence.start ||
-    a.characterId.localeCompare(b.characterId) ||
-    a.memoryId.localeCompare(b.memoryId) ||
-    a.reason.localeCompare(b.reason)
+    compareOrdinal(a.characterId, b.characterId) ||
+    compareOrdinal(a.memoryId, b.memoryId) ||
+    compareOrdinal(a.reason, b.reason)
   );
   return Object.freeze({
     indexedEvents,

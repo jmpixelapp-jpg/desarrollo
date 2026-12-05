@@ -98,3 +98,28 @@ test("separates epistemic ambiguity from timeline and source conflicts in report
  assert.equal(source.counts.ambiguousEvidence,0);
  assert.equal(source.counts.ambiguous,1,"legacy aggregate includes source conflicts");
 });
+
+test("orders dialogue findings and same-position acquisition candidates ordinally",()=>{
+ const snapshots=["ä","a","Z"].map(documentId=>({...snapshot,documentId}));
+ const dialogueEvents=snapshots.map((s,index)=>({...dialogue,utteranceId:"utterance-"+s.documentId,evidence:{...evidence("La intervención revela la clave."),documentId:s.documentId}})).reverse();
+ const acquisitions=["ä","a","Z"].map(eventId=>({...acquired,eventId,chronologyOrder:20}));
+ const report=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots,dialogueEvents,knowledgeEvents:acquisitions});
+ assert.deepEqual(report.findings.map(x=>x.utteranceEvidence.documentId),["Z","a","ä"]);
+ assert.deepEqual(report.findings[0].acquisitionEventIds,["Z","a","ä"]);
+});
+
+test("indexes acquisitions by recipient and information across many independent turns",()=>{
+ const snapshots=[snapshot];
+ const dialogueEvents=Array.from({length:400},(_,index)=>({
+  ...dialogue,utteranceId:"utterance-"+index,informationId:"info-"+index,
+  chronologyOrder:index*2,evidence:evidence("Ana reveló la clave.")
+ }));
+ const knowledgeEvents=Array.from({length:400},(_,index)=>({
+  ...acquired,eventId:"knowledge-"+index,knowledgeId:"info-"+index,
+  chronologyOrder:index*2+1
+ }));
+ const report=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots,dialogueEvents,knowledgeEvents});
+ assert.equal(report.findings.length,400);
+ assert.equal(report.counts.compatibleTemporalAlignments,400);
+ assert.deepEqual(report.findings.slice(0,3).map(x=>x.acquisitionEventIds[0]),["knowledge-0","knowledge-1","knowledge-2"]);
+});

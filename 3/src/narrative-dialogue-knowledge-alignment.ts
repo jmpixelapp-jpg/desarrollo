@@ -3,6 +3,7 @@ import type { CharacterDialogueEventInput } from "./character-dialogue-audit.js"
 import type { CharacterKnowledgeEventInput } from "./character-knowledge-audit.js";
 
 export const NARRATIVE_DIALOGUE_KNOWLEDGE_ALIGNMENT_VERSION = "0.1.0" as const;
+function compareOrdinal(left:string,right:string):number{return left<right?-1:left>right?1:0;}
 export type DialogueKnowledgeAlignmentStatus =
   | "compatible-acquisition-after-utterance"
   | "acquisition-before-utterance"
@@ -103,6 +104,16 @@ export function alignNarrativeDialogueWithKnowledge(input: {
     const snapshot = snapshots.get(event.evidence.documentId);
     if (!snapshot || !validEvidence(event.evidence, snapshot)) throw new RangeError("Evidencia de conocimiento no coincidente con snapshot exacto.");
   }
+  // Index explicit acquisitions once; avoid rescanning the full knowledge log
+  // for every utterance (up to 10,000 × 10,000 candidate comparisons).
+  const acquisitionsByRecipientAndInformation = new Map<string, CharacterKnowledgeEventInput[]>();
+  for (const event of input.knowledgeEvents) {
+    if (event.eventKind !== "acquired") continue;
+    const key = JSON.stringify([event.characterId, event.knowledgeId]);
+    const bucket = acquisitionsByRecipientAndInformation.get(key);
+    if (bucket) bucket.push(event);
+    else acquisitionsByRecipientAndInformation.set(key, [event]);
+  }
   const findings: DialogueKnowledgeAlignmentFinding[] = [];
   let ambiguousEvidence = 0;
   let timelineMismatches = 0;
@@ -111,9 +122,9 @@ export function alignNarrativeDialogueWithKnowledge(input: {
   const unlinkedUtteranceIds = eligibleTurns.filter(turn => !turn.informationId).map(turn => turn.utteranceId).sort();
   for (const turn of input.dialogueEvents) {
     if (!turn.informationId || !["answer", "disclosure"].includes(turn.eventKind)) continue;
-    const candidates = input.knowledgeEvents.filter(event =>
-      event.knowledgeId === turn.informationId && event.characterId === turn.recipientId &&
-      event.eventKind === "acquired");
+    const candidates = acquisitionsByRecipientAndInformation.get(
+      JSON.stringify([turn.recipientId, turn.informationId])
+    ) ?? [];
     if (!candidates.length) {
       findings.push(Object.freeze({
         utteranceId: turn.utteranceId, characterId: turn.recipientId,
@@ -140,7 +151,7 @@ export function alignNarrativeDialogueWithKnowledge(input: {
       }));
       continue;
     }
-    const ordered = [...sameTimelineCandidates].sort((a,b)=>a.chronologyOrder-b.chronologyOrder || a.eventId.localeCompare(b.eventId));
+    const ordered = [...sameTimelineCandidates].sort((a,b)=>a.chronologyOrder-b.chronologyOrder || compareOrdinal(a.eventId,b.eventId));
     const tiedChronology = sameTimelineCandidates.length === 1 && ordered[0]!.chronologyOrder === turn.chronologyOrder;
     if (turn.status === "ambiguous" || sameTimelineCandidates.some(event=>event.status==="ambiguous") || tiedChronology) {
       ambiguousEvidence += 1;
@@ -175,8 +186,8 @@ export function alignNarrativeDialogueWithKnowledge(input: {
       explanation
     }));
   }
-  findings.sort((a,b)=>a.utteranceEvidence.documentId.localeCompare(b.utteranceEvidence.documentId) ||
-    a.utteranceEvidence.start-b.utteranceEvidence.start || a.utteranceId.localeCompare(b.utteranceId));
+  findings.sort((a,b)=>compareOrdinal(a.utteranceEvidence.documentId,b.utteranceEvidence.documentId) ||
+    a.utteranceEvidence.start-b.utteranceEvidence.start || compareOrdinal(a.utteranceId,b.utteranceId));
   return Object.freeze({
     version:NARRATIVE_DIALOGUE_KNOWLEDGE_ALIGNMENT_VERSION,projectId:input.projectId,
     findings:Object.freeze(findings),

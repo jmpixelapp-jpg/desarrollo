@@ -65,8 +65,8 @@ import {
   MAX_CANONICAL_APPROVED_LEXICON_ENTRIES
 } from "./canonical-document-language-segmentation.js";
 
-export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.12.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.39" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.13.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.40" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -152,7 +152,7 @@ export interface LanguageDocumentRuntimeCapabilities {
   readonly contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention";
   readonly semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence";
   readonly idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-context-evidence-and-abstention";
-  readonly interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-source-spans-and-recomputed-contextual-pragmatic-score-and-boundary-checks";
+  readonly interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-source-spans-recomputed-contextual-pragmatic-decisions-and-semantic-role-morphology-provenance";
   readonly transliteration: "not-implemented";
   readonly visualBidiReordering: "not-implemented";
   readonly languageSpecificWordRules: "not-implemented";
@@ -376,7 +376,7 @@ const CAPABILITIES: LanguageDocumentRuntimeCapabilities = Object.freeze({
   contextualMeaning: "optional-reviewed-context-cue-sense-scoring-with-explicit-abstention",
   semanticRelations: "optional-reviewed-semantic-frame-mapping-to-explicit-dependencies-with-conservative-evidence",
   idiomaticAndPragmaticInterpretation: "optional-reviewed-expression-match-with-context-evidence-and-abstention",
-  interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-source-spans-and-recomputed-contextual-pragmatic-score-and-boundary-checks",
+  interpretationReconciliation: "same-sentence-six-layer-evidence-ledger-with-exact-source-spans-recomputed-contextual-pragmatic-decisions-and-semantic-role-morphology-provenance",
   transliteration: "not-implemented",
   visualBidiReordering: "not-implemented",
   languageSpecificWordRules: "not-implemented",

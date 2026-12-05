@@ -193,7 +193,7 @@ for (const sample of samples) {
     assert.equal(result.capabilities.languageSpecificWordRules,"not-implemented");
     assert.equal(result.capabilities.automaticLanguageDetection,"not-implemented");
     assert.equal(result.capabilities.interpretationReconciliation,
-      "same-sentence-six-layer-evidence-ledger-with-exact-source-spans-and-recomputed-contextual-pragmatic-score-and-boundary-checks");
+      "same-sentence-six-layer-evidence-ledger-with-exact-source-spans-recomputed-contextual-pragmatic-decisions-and-semantic-role-morphology-provenance");
   });
 }
 
@@ -953,7 +953,7 @@ test("RUNTIME-30 preserva documentos zh/ja/th/vi como partial sin depender del I
     Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
     for (const sample of samplesWithoutWhitespace) {
       const result = run(sample);
-      assert.equal(result.engineVersion, "0.6.39", sample.tag + ": runtime engine version");
+      assert.equal(result.engineVersion, "0.6.40", sample.tag + ": runtime engine version");
       assert.ok(Array.isArray(result.grammaticalRelationProfiles), sample.tag + ": cross-layer grammar profile is part of the public result");
       assert.equal(result.status, "partial", sample.tag + ": explicit partial, not invented words");
       assert.equal(result.capabilities.wordSegmentation, "project-owned-whitespace-or-reviewed-lexicon-with-explicit-partial-for-zh-ja-th-vi",
@@ -1050,7 +1050,7 @@ test("RUNTIME-30 no etiqueta sílabas vietnamitas como palabras sin léxico apro
     Object.defineProperty(Intl, "Segmenter", { ...descriptor, value: undefined });
     const result = run({ tag: "vi", text });
     assert.equal(result.status, "partial");
-    assert.equal(result.engineVersion, "0.6.39");
+    assert.equal(result.engineVersion, "0.6.40");
     assert.ok(Array.isArray(result.grammaticalRelationProfiles));
     assert.equal(result.segmentation.word.status, "partial");
     assert.equal(result.segmentation.word.segmenter, "project-owned");

@@ -2490,3 +2490,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - La transferencia diálogo→conocimiento verifica que el destinatario coincida con la identidad acotada del documento/revisión de la evidencia. Esto evita mezclar registros del mismo identificador nominal cuando pertenecen a otra identidad acotada.
 - Actualicé los fixtures para incluir la identidad acotada y añadí un registro deliberadamente discordante (`chapter-1@1::ana-alias`) que no debe contaminar el contexto de Ana.
 - Commits: aa09536 (índices y filtros), b2088ef (fixtures) y 32f0c78 (regresión de identidad discordante). Build, tipos y pruebas siguen pendientes de ejecución automatizada.
+
+
+## COMPRENSIÓN-30 — trazabilidad de procedencia del conocimiento previo (2026-12-04)
+
+- La proyección `precedingKnowledgeContext` ahora conserva la identidad acotada (`scopedCharacterId`), el grupo de continuidad y los metadatos de procedencia disponibles (`sourceId`, `sourceRelation`, `sourceEventId`, `sourceChain`). Antes se descartaban al construir el dossier del acontecimiento.
+- Esto permite que las etapas posteriores de interpretación distingan conocimiento transmitido, corroborado, contradicho o de origen desconocido, y que puedan rastrear la cadena declarada sin inferir que el personaje comprendió, aceptó o creyó el contenido.
+- Extendí la prueba sintética de contexto previo para comprobar que la procedencia llega intacta al dossier.
+- Commits: 596ac39 (proyección y tipos) y 66a2db1 (regresión de procedencia). Ejecución de pruebas, build y chequeo TypeScript siguen pendientes.

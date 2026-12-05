@@ -539,6 +539,70 @@ test("a recognized pragmatic pattern is rejected when its published minimum evid
   assert.equal(result.error.code, "pragmatic-decision-inconsistent");
 });
 
+test("contextual cue distance is measured from the target occurrence to the exact source span", () => {
+  const fixture = buildCase("fr");
+  fixture.input.contextText = "x y z";
+  fixture.input.contextStartUtf16 = START;
+  fixture.contextualMeaning.occurrences[0].candidates[0].maxCueDistanceUtf16 = 1;
+  fixture.contextualMeaning.occurrences[0].candidates[0].positiveEvidence = [{
+    cue: "z", startUtf16: START + 4, endUtf16: START + 5
+  }];
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "contextual-cue-evidence-invalid");
+});
+
+test("pragmatic cue distance is measured from the expression to the exact source span", () => {
+  const fixture = buildCase("it");
+  fixture.input.contextText = "x y z";
+  fixture.input.contextStartUtf16 = START;
+  fixture.pragmatics.occurrences[0].candidates[0].maxCueDistanceUtf16 = 1;
+  fixture.pragmatics.occurrences[0].candidates[0].positiveEvidence = [{
+    cue: "z", startUtf16: START + 4, endUtf16: START + 5
+  }];
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "pragmatic-cue-evidence-invalid");
+});
+
+test("contextual selection respects a larger configured score margin over a weaker candidate", () => {
+  const fixture = buildCase("de");
+  fixture.contextualMeaning.occurrences[0].candidates[0].minimumScoreMargin = 2;
+  fixture.contextualMeaning.occurrences[0].candidates.push({
+    ...fixture.contextualMeaning.occurrences[0].candidates[0],
+    entryId: "weaker-contextual-candidate",
+    senseId: "weaker-sense",
+    score: 0,
+    positiveCueHits: 0,
+    counterCueHits: 0,
+    positiveEvidence: [],
+    counterEvidence: [],
+    minimumEvidenceHits: 1
+  });
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "contextual-sense-decision-inconsistent");
+});
+
+test("pragmatic recognition respects a larger configured score margin over a weaker pattern", () => {
+  const fixture = buildCase("pt");
+  fixture.pragmatics.occurrences[0].candidates[0].minimumScoreMargin = 2;
+  fixture.pragmatics.occurrences[0].candidates.push({
+    ...fixture.pragmatics.occurrences[0].candidates[0],
+    entryId: "weaker-pragmatic-candidate",
+    interpretation: "synthetic weaker reading",
+    score: 0,
+    positiveCueHits: 0,
+    counterCueHits: 0,
+    positiveEvidence: [],
+    counterEvidence: [],
+    minimumEvidenceHits: 1
+  });
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "pragmatic-decision-inconsistent");
+});
+
 test("contextual meaning cannot report a resolved sense missing from its candidates", () => {
   const fixture = buildCase("fr");
   fixture.contextualMeaning.occurrences[0].selectedSenseId = "unlisted-sense";

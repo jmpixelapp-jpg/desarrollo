@@ -95,6 +95,23 @@ export function validateHumanAuthorshipDeclaration(declaration, creatorReference
   });
 }
 
+function parseCreatorPublicKeyPem(value) {
+  if (typeof value !== "string") {
+    throw new Error("El registro local requiere una clave pública PEM SPKI; no admite claves privadas.");
+  }
+  const normalized = value.trim();
+  const match = /^-----BEGIN PUBLIC KEY-----\\r?\\n([A-Za-z0-9+/=\\r\\n]+)-----END PUBLIC KEY-----$/u.exec(normalized);
+  if (!match) {
+    throw new Error("El registro local requiere un único bloque PEM PUBLIC KEY SPKI; no admite claves privadas.");
+  }
+  const base64 = match[1].replace(/[\\r\\n]/gu, "");
+  const der = Buffer.from(base64, "base64");
+  if (!base64 || der.byteLength === 0 || der.toString("base64") !== base64) {
+    throw new Error("La clave pública del registro local tiene una codificación Base64 inválida.");
+  }
+  return createPublicKey({ key: der, format: "der", type: "spki" });
+}
+
 export function validateCreatorTrustStore(trustStore) {
   requirePlainObject(trustStore, "creator trust store");
   if (trustStore.schemaVersion !== CREATOR_TRUST_STORE_SCHEMA_VERSION ||
@@ -118,7 +135,7 @@ export function validateCreatorTrustStore(trustStore) {
     seen.add(entry.keyId);
     let publicKey;
     try {
-      publicKey = createPublicKey(entry.publicKeyPem);
+      publicKey = parseCreatorPublicKeyPem(entry.publicKeyPem);
     } catch {
       throw new Error("El registro local contiene una clave pública Ed25519 ilegible.");
     }

@@ -31,14 +31,16 @@ on:
       - "2/package.json"
       - "2/.gitignore"
       - "2/scripts/acquire-authorized-development-corpus.mjs"
+      - "2/scripts/train-authorized-development-profile.mjs"
       - "2/data/development-corpus/verified-development-source-catalog.json"
       - "2/tests/authorized-development-corpus.test.mjs"
       - "2/docs/DATA_185_AUTHORIZED_DEVELOPMENT_CORPUS_ACQUISITION.md"
+      - "2/docs/DATA_194_AUTHORIZED_PRIVATE_EXTERNAL_CORPUS_TRAINING.md"
       - ".github/workflows/area2-data185-authorized-development-corpus.yml"
   workflow_dispatch:
     inputs:
       acquire:
-        description: Download and audit the five pinned development sources in an ephemeral private runner workspace
+        description: Acquire, audit and train on the five pinned sources in an ephemeral private runner workspace
         required: true
         default: "no"
         type: choice
@@ -73,13 +75,13 @@ jobs:
       - name: Build Area 2
         run: npm --prefix 2 run build
 
-      - name: Run DATA-185 acquisition and integrity regressions
+      - name: Run DATA-185/DATA-194 acquisition, training and integrity regressions
         run: node --test 2/tests/authorized-development-corpus.test.mjs
 
       - name: Run complete Area 2 suite
         run: npm --prefix 2 test
 
-      - name: Acquire and audit the five authorized development sources
+      - name: Acquire, audit and privately train from the authorized development sources
         if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.acquire == 'yes') }}
         env:
           DATA185_PRIVATE_WORKSPACE: ${{ runner.temp }}/data185-private-development-corpus

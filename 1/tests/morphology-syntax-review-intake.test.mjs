@@ -62,6 +62,23 @@ test("derechos y revisión nativa son independientes",async()=>{
  assert.equal(report.native.acceptedConsensus,1);assert.equal(report.rights.acceptedConsensus,1);
  assert.equal(report.projectAcceptedEntryCount,0);assert.equal(report.projectRightsConfirmedEntryCount,0);
 });
+test("un mismo identificador no puede cubrir revisión lingüística y derechos para la misma muestra",async()=>{
+ const input=await sources(),item=buildMorphologySyntaxReviewKit(input).templates[0];
+ const shared="reviewer:shared-identity";
+ const nativeRows=[native(item,shared),native(item,"native:second")];
+ const rightsRows=[rights(item,shared),rights(item,"rights:second")];
+ assert.throws(()=>auditMorphologySyntaxReviews({
+  ...input,nativeReviewsText:jsonl(nativeRows),rightsReviewsText:jsonl(rightsRows)
+ }),/no puede cubrir dos carriles/u);
+});
+test("los mismos revisores pueden revisar varias muestras dentro de su propio carril",async()=>{
+ const input=await sources(),items=buildMorphologySyntaxReviewKit(input).templates.filter(x=>x.sourceFileId==="base").slice(0,2);
+ const rows=items.flatMap(item=>[native(item,"native:panel-one"),native(item,"native:panel-two")]);
+ const report=auditMorphologySyntaxReviews({...input,nativeReviewsText:jsonl(rows)});
+ assert.equal(report.native.slotsFilled,4);
+ assert.equal(report.native.acceptedConsensus,2);
+ assert.equal(report.projectAcceptedEntryCount,0);
+});
 test("rechaza duplicados, hashes obsoletos, datos personales y fechas inválidas",async()=>{
  const input=await sources(),item=buildMorphologySyntaxReviewKit(input).templates[0],duplicate=native(item,"native:same");
  assert.throws(()=>auditMorphologySyntaxReviews({...input,nativeReviewsText:jsonl([duplicate,duplicate])}),/duplicado/u);

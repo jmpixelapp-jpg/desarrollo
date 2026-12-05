@@ -2261,3 +2261,11 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Commit correctivo: cee2873ffddb52dea836e06c043249e877cec1ea.
 - En esa ejecución, build y suite no llegaron a ejecutarse porque el type-check falló. El nuevo commit correctivo aún requiere CI completa; no se cuenta como aprobado.
 - Próximo paso inmediato: obtener type-check/build/suite verde; si aparece un fallo de fixture o de comportamiento, corregirlo y volver a ejecutar. Después ampliar casos de discurso indirecto, incisos y citas anidadas.
+
+## COMPRENSIÓN-30 — citas sin atribución visible para revisión (2026-12-04)
+
+- `src/multilingual-document-reading-context.ts`: el expediente ahora emite `quoted-dialogue-speaker-unresolved` cuando una cita no tiene ningún candidato de hablante con evidencia superpuesta; el conteo `eventsWithUnattributedQuotedDialogue` hace visible el volumen de expedientes que requieren revisión.
+- Regresión sintética original en `tests/multilingual-document-reading-context.test.mjs`: cita presente, cero candidatos de hablante y señal explícita de revisión.
+- Commits: `55a242548cd186094caf74ca59c9b1b36d062b61` (código), `dbe5481b49d4bfa3fe97e9433956848f3dedc929` (prueba).
+- La mejora no atribuye automáticamente el diálogo ni interpreta intención; expone una ausencia de evidencia para revisión humana. CI de este nuevo incremento pendiente.
+- Próximo: validar type-check/build/suite; ampliar regresiones para discurso indirecto, incisos y citas anidadas; medir falsos positivos/abstenciones por idioma.

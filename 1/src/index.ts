@@ -1231,3 +1231,29 @@ export type {
   LanguagePragmaticsPackageBlocked,
   LanguagePragmaticsPackageLoadResult
 } from "./language-pragmatics.js";
+
+export {
+  loadApprovedLanguageGoldEvaluationPackage,
+  evaluateLanguageGoldCases,
+  LANGUAGE_INDEPENDENT_VALIDATION_SCHEMA_VERSION,
+  LANGUAGE_INDEPENDENT_VALIDATION_ENGINE_VERSION,
+  MAX_LANGUAGE_GOLD_CASES,
+  MAX_LANGUAGE_GOLD_CASE_TEXT_UNITS,
+  MAX_LANGUAGE_GOLD_RESOURCE_BYTES,
+  MAX_LANGUAGE_GOLD_PACKAGE_BYTES,
+  DEFAULT_MINIMUM_GOLD_CASES_PER_DIMENSION,
+  DEFAULT_MINIMUM_GOLD_ACCURACY
+} from "./language-independent-validation.js";
+export type {
+  LanguageGoldDimension,
+  LanguageGoldJsonValue,
+  LanguageGoldCase,
+  LanguageGoldPackageAssetInput,
+  LanguageGoldPackageLoaded,
+  LanguageGoldPackageBlocked,
+  LanguageGoldPackageLoadResult,
+  LanguageGoldObservation,
+  LanguageIndependentValidationSuccess,
+  LanguageIndependentValidationFailure,
+  LanguageIndependentValidationResult
+} from "./language-independent-validation.js";

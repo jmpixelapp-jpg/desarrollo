@@ -4,9 +4,34 @@
 
 > **NOTA OPERATIVA VIGENTE — 2026-12-04:** este plan contiene registros históricos de estados y prioridades anteriores. Ninguna frase histórica que diga “no iniciar interpretación”, “COMPRENSIÓN-30 bloqueada” o “primero DATA-30 y después comprensión” es una instrucción vigente. Área 2 desarrolla DATA-30 simultáneamente con Áreas 1 y 3; los gates son criterios independientes de aceptación. Véase [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
-# Área 2 — estado de adquisición y siguientes brechas (4 de diciembre de 2026)
+# DATA-185 — actualización vigente del plan (5 de diciembre de 2026)
 
-## DATA-153 — Tatoeba CC0 auxiliar, ejecución real
+## Entrega en desarrollo
+
+- El propietario amplió a DATA-30 el uso de las 30 obras exactas de la allowlist cerrada CC0/dominio público, para adquisición y entrenamiento auxiliar separado.
+- Adaptador ejecutable: `scripts/train-approved-literature-data30.mjs`; comando `npm --prefix 2 run train:approved-literature-data30`.
+- Workflow: `.github/workflows/area2-data185-approved-literature-training.yml` (build, suite Área 2, adquisición real, observación, perfil estadístico y artefactos privados sin texto bruto).
+- Cobertura prevista: 30 idiomas base; solo se cuentan locales explícitos de cada fuente. No cubre los 97 tags regionales ni sustituye escritos originales del proyecto.
+- Estado: implementación y documentación en rama/PR; adquisición real y CI pendientes de confirmación.
+
+## Próximas prioridades ejecutables
+
+1. Ejecutar el workflow DATA-185 y confirmar 30/30 fuentes exactas, hashes, derechos y estado OCR indonesio.
+2. Revisar el perfil estadístico y métricas por idioma; etiquetar el holdout como diagnóstico de la misma obra, nunca gold.
+3. Continuar la adquisición/preparación del corpus original del proyecto en 30 idiomas y 97 tags, sin mezclar materiales externos.
+4. Operativizar los 194 slots de literatura/diálogo humanos propios con autoría, derechos, privacidad, firmas y revisión independiente.
+5. Obtener textos regionales explícitos solo mediante permisos/revisión por obra; nunca inferir variante por el idioma base.
+6. Mejorar integridad UTF-8/Unicode, presupuestos, deduplicación, estructura, citas, números, puntuación y trazabilidad de los observadores.
+
+## Fuentes que siguen bloqueadas
+
+Tatoeba, Common Voice, Universal Dependencies, LitBank, StorySparkQA, PleIAs/Common Corpus, Wikisource y cualquier fuente no incluida exactamente en la allowlist de 30 obras. Los pipelines genéricos históricos no se reactivan.
+
+---
+
+# Área 2 — estado de adquisición y siguientes brechas (5 de diciembre de 2026)
+
+## DATA-153 — registro histórico de Tatoeba CC0 (no reutilizable bajo la política vigente)
 
 - Workflow #47256618418 terminó `success`; descargó el export oficial CC0, admitió 86.952 documentos de 20/30 idiomas y rechazó 475.361 por idioma fuera del catálogo, posible correo/teléfono o texto demasiado corto.
 - Solo cinco idiomas alcanzaron perfil entrenable (`bn`, `en`, `fr`, `ru`, `uk`). Quince quedaron por debajo de volumen y diez no tuvieron documentos.
@@ -29,13 +54,9 @@
 - No se han recibido obras Wikisource con manifiesto de derechos y revisión regional válidos; la cobertura real de esa fuente permanece en 0. No se cuenta un test de fixtures como adquisición.
 - Ficha: [DATA-151/152](docs/DATA_151_152_WIKISOURCE_EXACT_TAG_COVERAGE.md).
 
-## Próximas prioridades ejecutables
+## Prioridades ejecutables históricas
 
-1. Aumentar volumen en los 15 idiomas de Tatoeba CC0 insuficientes y encontrar fuentes compatibles para los diez idiomas sin documentos; mantener licencias y atribución por fuente.
-2. Obtener datos regionales explícitos y recibos auditables para no inferir cobertura de variantes desde el idioma base.
-3. Operativizar la recepción de literatura y diálogo humanos en los 194 slots; mantener revisiones, firmas y mínimos por familia.
-4. Ejecutar evaluación independiente por idioma/variante y revisión nativa; no promover perfiles provisionales a runtime aprobado.
-5. No abrir G-DATA-30, G-EXTRACT-30 o COMPRENSIÓN-30 a partir de corpus auxiliar, fixtures sintéticas o contadores de catálogo.
+Las acciones de adquisición Tatoeba descritas en DATA-153 no están vigentes: el dataset permanece bloqueado por la política actual. Las prioridades operativas actuales están recogidas en DATA-185, al inicio de este plan.
 
 ---
 ---

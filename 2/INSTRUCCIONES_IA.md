@@ -6,6 +6,8 @@
 
 > **REGLA OPERATIVA TRANSVERSAL VIGENTE — 2026-12-04:** DATA-30 trabaja simultáneamente con RUNTIME-30 y COMPRENSIÓN-30. No esperar al cierre de Área 1 ni ordenar a Área 3 que espere al cierre de DATA-30. Los gates miden aceptación y evidencia, no autorizan el inicio de otras áreas. Las entradas upstream faltantes limitan solo integraciones concretas; continuar tareas independientes. Esta regla prevalece sobre cualquier mandato secuencial histórico que permanezca en esta bitácora.
 
+> **EXTENSIÓN EXPRESA DE AUTORIZACIÓN DATA-185 — 2026-12-05:** para el desarrollo y entrenamiento auxiliar de DATA-30 se permite adquirir y procesar exclusivamente las 30 obras de `1/data/external-corpus/authorized-literature-sources-v1.json`, usando el adaptador específico `scripts/train-approved-literature-data30.mjs`. El texto fuente solo puede ser transitorio; los derivados privados conservan hashes de n-gramas, procedencia, licencias y métricas agregadas. No se mezclan con el corpus original, intake humano, QA sintético, gold ni cobertura 97-tag. Tatoeba, Common Voice, UD, LitBank, StorySparkQA, PleIAs, Wikisource y fuentes fuera de la allowlist siguen bloqueados. Autoridad: [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md), [AGENTS.md](../AGENTS.md) y [DATA-185](docs/DATA_185_APPROVED_LITERATURE_AUXILIARY_ACQUISITION_AND_TRAINING.md).
+
 # DIRECTIVA OPERATIVA VIGENTE DATA-30 — originales propios y materiales externos licenciados
 
 **Política vigente desde el 4 de diciembre de 2026:** prevalecen `../PROJECT_PERMISSIONS.md`, `../AGENTS.md` y [DATA-159 — autorización de materiales lingüísticos externos licenciados](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md). Los bloques de política histórica que permanezcan en registros anteriores no restringen esta autorización vigente.
@@ -14,7 +16,7 @@
 
 ### A. Material externo licenciado para el desarrollo real
 
-El propietario autorizó buscar, adquirir, descargar, almacenar, preparar y utilizar materiales lingüísticos externos en desarrollo, entrenamiento y evaluación, y en el producto cuando corresponda, siempre que la licencia, el dominio público o el permiso del titular cubra cada operación concreta. Revisar por fuente y, cuando proceda, por obra, edición, traducción, transcripción/OCR, anotación y compilación; comprobar jurisdicción, atribución, términos de acceso y privacidad. Si una condición no está clara, poner ese recurso en espera y continuar con otra fuente válida.
+Para el uso externo vigente de DATA-30, la autorización está limitada a las 30 obras de la allowlist cerrada y al flujo específico DATA-185. La autorización general histórica de DATA-159 no amplía esta lista ni reactiva fuentes o adaptadores que la política central mantiene bloqueados. Cada obra requiere verificar por separado título, autor, edición, licencia, jurisdicción, URL, evidencia, SHA-256 y, si corresponde, la capa de transcripción/OCR. Si una comprobación falla, excluir esa obra y documentar el bloqueo; no sustituirla por otra fuente no autorizada.
 
 Los datos externos se conservan con sus propias licencias, procedencia, versiones, hashes, transformaciones, finalidades y particiones. Nunca se etiquetan como escritos originales del proyecto, autoría humana propia ni gold. Cada importador necesita controles técnicos y un manifiesto adaptado a la fuente; la autorización general no permite omitir esas comprobaciones ni eludir restricciones del proveedor.
 

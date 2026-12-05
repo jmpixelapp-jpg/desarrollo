@@ -1,3 +1,20 @@
+## 2026-12-05 — DATA-185 — corpus externo autorizado para desarrollo y entrenamiento auxiliar
+
+- El propietario extendió el uso de las 30 obras exactas de la allowlist RUNTIME-30 a desarrollo/entrenamiento auxiliar DATA-30. La política está en `PROJECT_PERMISSIONS.md`, `AGENTS.md` y la ficha DATA-185; no habilita otras fuentes.
+- Añadido `scripts/train-approved-literature-data30.mjs`: reutiliza el adquisidor específico con verificaciones de derechos, procesa las muestras transitorias mediante los observadores de superficie/estructura/citas/números/puntuación y entrena un perfil propio de n-gramas hasheados.
+- Añadidas regresiones en `tests/approved-literature-data30-training.test.mjs`: cobertura simulada 30/30, rechazo de cobertura incompleta, duplicados, allowlist alterada y rutas fuera del workspace privado.
+- Añadido workflow `.github/workflows/area2-data185-approved-literature-training.yml`: construye Áreas 1/2, ejecuta suite de Área 2, adquiere las fuentes reales y publica solo perfil privado hasheado + reporte de procedencia con retención de siete días.
+- Separación obligatoria: materiales externos no entran en original-written-*, no suman cobertura de 97 tags y no son humanos propios, QA sintético, gold ni validación independiente.
+- Estado real al registrar esta entrada: **adquisición externa real aún no ejecutada en CI**; no afirmar 30/30 hasta obtener el reporte del workflow.
+- Próximos pasos: ejecutar y revisar CI de DATA-185; conciliar hashes/licencias/OCR de las 30 fuentes; revisar métricas de observadores sin publicar texto bruto; ampliar solo tras autorización específica de cualquier fuente nueva.
+
+## 2026-12-05 — DATA-184 — límites atómicos del presupuesto UTF-16
+
+- `source-structure-observations.ts` sube a 0.2.3 y no consume CRLF o pares sustitutos si cruzan `maxTextUnits`.
+- Se conservan líneas completas previas y la cola incompleta empieza en el inicio de la línea que no puede finalizarse.
+- Regresiones añadidas para CRLF en límite, línea previa completa y par sustituto Unicode. Ficha: [DATA-184](docs/DATA_184_SOURCE_STRUCTURE_UTF16_BUDGET_ATOMICITY.md).
+- PR #371 abierta; CI de la corrección sigue pendiente/no confirmado. No darla por integrada.
+
 ## 2026-12-05 — búsqueda acotada de antecedentes pronominales
 
 - Se optimizó `closestMentionsByEntity` para localizar mediante búsqueda binaria el primer span dentro de la ventana del pronombre y detener el recorrido al superar su offset.

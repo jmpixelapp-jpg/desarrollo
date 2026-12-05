@@ -1,0 +1,105 @@
+name: DATA-185 approved literature auxiliary training
+
+on:
+  pull_request:
+    paths:
+      - "2/**"
+      - "1/data/external-corpus/authorized-literature-sources-v1.json"
+      - "1/scripts/acquire-train-approved-literature-runtime30.mjs"
+      - "1/scripts/external-corpus-policy.mjs"
+      - ".github/workflows/area2-data185-approved-literature-training.yml"
+      - "PROJECT_PERMISSIONS.md"
+      - "AGENTS.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data185-approved-literature-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  acquire-prepare-train:
+    name: Acquire and prepare exact 30-work allowlist
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install OCR and PDF tools for the Indonesian public-domain scan
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ind
+
+      - name: Install project dependencies
+        run: |
+          npm install --prefix 1 --no-audit --no-fund
+          npm install --prefix 2 --no-audit --no-fund
+
+      - name: Build RUNTIME-30 acquisition and rights verifier
+        run: npm run build --prefix 1
+
+      - name: Type-check and build DATA-30 observers
+        run: |
+          npm run typecheck --prefix 2
+          npm run build --prefix 2
+
+      - name: Run DATA-30 unit suite, including DATA-185 regressions
+        run: npm test --prefix 2
+
+      - name: Acquire, prepare, and train auxiliary profile from the exact 30 sources
+        run: npm run train:approved-literature-data30 --prefix 2 -- --max-code-points=12000
+
+      - name: Verify private report has exact source coverage and no raw text
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const root = "2/.private-training-corpus/data30-approved-literature/";
+          const report = JSON.parse(await readFile(root + "training-report.json", "utf8"));
+          const profile = JSON.parse(await readFile(root + "hashed-character-ngram-profile.json", "utf8"));
+          if (report.sourceCount !== 30 || report.baseLanguageCount !== 30 ||
+              report.trainingRecordCount !== 30 || report.holdoutEvaluation.recordsEvaluated !== 30) {
+            throw new Error("DATA-185 did not reconcile exact 30/30 language coverage.");
+          }
+          if (profile.languageCount !== 30 || profile.languages.length !== 30 ||
+              report.classification.data30OwnedCorpusEffect !== "none" ||
+              report.provenance.rawSourceTextPersisted !== false ||
+              report.provenance.rawSourceTextPrinted !== false ||
+              report.provenance.rawSourceTextUploaded !== false ||
+              report.provenance.rawSourceTextCommitted !== false) {
+            throw new Error("DATA-185 privacy, separation, or profile coverage check failed.");
+          }
+          console.log(JSON.stringify({
+            status: report.status,
+            sourceCount: report.sourceCount,
+            baseLanguageCount: report.baseLanguageCount,
+            exactSourceLocaleCount: report.exactSourceLocaleCount,
+            sampledCodePoints: report.sampledCodePoints,
+            trainingCodePoints: report.trainingCodePoints,
+            holdoutRecords: report.holdoutEvaluation.recordsEvaluated,
+            holdoutTop1Accuracy: report.holdoutEvaluation.top1Accuracy,
+            duplicateSampleGroupCount: report.duplicateSampleGroups.length,
+            profileSha256: report.profileSha256,
+            profileLanguageCount: profile.languageCount,
+            rawSourceTextPersisted: false,
+            data30OwnedCorpusEffect: "none"
+          }, null, 2));
+          NODE
+
+      - name: Publish only private hashed profile and provenance report
+        uses: actions/upload-artifact@v4
+        with:
+          name: data185-private-hashed-profile-and-report
+          path: |
+            2/.private-training-corpus/data30-approved-literature/hashed-character-ngram-profile.json
+            2/.private-training-corpus/data30-approved-literature/training-report.json
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6

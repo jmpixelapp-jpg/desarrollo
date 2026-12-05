@@ -11,6 +11,14 @@
 
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30 (Carpeta 1), DATA-30 (Carpeta 2) y COMPRENSIÓN-30 (Carpeta 3) se desarrollan simultáneamente. Ninguna área espera el cierre de otra para implementar, probar, documentar, preparar datos o evaluar tareas independientes. Los gates son criterios separados de aceptación, no fases de autorización. Las dependencias técnicas reales condicionan únicamente la integración que las necesita; mientras tanto se continúa el resto del trabajo. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
+## DATA-185 — adquisición y entrenamiento auxiliar de 30 obras aprobadas (2026-12-05)
+
+- Adaptador específico: `scripts/train-approved-literature-data30.mjs`; comando `npm --prefix 2 run train:approved-literature-data30`.
+- Solo la allowlist cerrada de 30 obras CC0/dominio público; 30 idiomas base y hasta 27 locales declarados. No se infieren variantes.
+- Observadores DATA-30 ejecutados sobre texto transitorio; perfil privado de n-gramas hasheados y reporte de procedencia.
+- No se mezclan con el corpus original, no incrementan los 97 tags y no son gold ni validación humana.
+- Pruebas sintéticas añadidas; adquisición real y CI siguen pendientes. Ficha: [DATA-185](docs/DATA_185_APPROVED_LITERATURE_AUXILIARY_ACQUISITION_AND_TRAINING.md).
+
 - **DATA-30 — calendario gregoriano:** las pruebas de `source-acquisition-batch` rechazan fechas normalizables imposibles e incluyen los límites seculares: 1900 no es bisiesto y 2000 sí. La validación no autentica revisores ni declaraciones.
 
 > **Corte vigente — 2026-12-04:** los módulos heredados de importación/entrenamiento externo en Área 2 están bloqueados también a nivel de función. Integración transversal [#47280335187](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335187) y Área 1 [#47280335034](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47280335034): success. Cola de revisión humana publicada sin textos fuente; 194 slots no equivalen a revisiones/aprobaciones. Gates G-DATA-30/G-EXTRACT-30: 0/30. Detalle: [ESTADO_FASE_2_DATOS_30_IDIOMAS.md](ESTADO_FASE_2_DATOS_30_IDIOMAS.md).
@@ -19,9 +27,9 @@
 
 ## Permiso vigente para material externo
 
-Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): textos, corpus, diccionarios, traducciones, transcripciones, modelos/pesos y perfiles de terceros solo se consultan lícitamente como referencia para desarrollo independiente. No se descargan/importan a DATA-30, no se entrenan modelos con ellos y no se incorporan al producto. Los apartados DATA-78 y los comandos de entrenamiento externos son históricos y quedan suspendidos.
+Consultar [PROJECT_PERMISSIONS.md](../PROJECT_PERMISSIONS.md) y [AGENTS.md](../AGENTS.md): DATA-30 puede utilizar exclusivamente las 30 obras de la allowlist cerrada para desarrollo y entrenamiento estadístico auxiliar mediante DATA-185. Los perfiles y reportes permanecen privados y contienen hashes de n-gramas, procedencia, licencias y métricas agregadas, nunca texto fuente. No incrementan el corpus propio ni la cobertura de 97 tags. Tatoeba, Common Voice, UD, LitBank, StorySparkQA, PleIAs, Wikisource y toda fuente externa fuera de la allowlist siguen bloqueados; los importadores genéricos históricos no se reactivan.
 
-La guía operativa completa es [DATA-159 — referencias externas y desarrollo independiente](docs/DATA_159_EXTERNAL_MATERIALS_REFERENCE_ONLY_AND_INDEPENDENT_DEVELOPMENT.md).
+Guía vigente: [DATA-185 — adquisición y entrenamiento con las 30 obras aprobadas](docs/DATA_185_APPROVED_LITERATURE_AUXILIARY_ACQUISITION_AND_TRAINING.md). Antecedente de autorización general: [DATA-159](docs/DATA_159_EXTERNAL_LINGUISTIC_MATERIALS_DEVELOPMENT_AUTHORIZATION.md).
 
 La priorización de candidatos CJK está documentada en [DATA-160 — cola de revisión por evidencia](docs/DATA_160_CJK_REVIEW_QUEUE_EVIDENCE_PRIORITY.md).
 

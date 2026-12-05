@@ -438,3 +438,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La ordenación de entradas vinculadas y no vinculadas usa comparación ordinal UTF-16, sin dependencia de locale.
 - Se añadieron regresiones sintéticas para IDs duplicados, ciclos colgantes y orden Unicode.
 - Validación CI del HEAD pendiente; no equivale a aceptación lingüística 30/97.
+
+
+## 2026-12-05 — correcciones de regresiones del Área 3
+
+- El CI del commit anterior ejecutó 2.870 pruebas: 2.867 pasaron y detectó 3 fallos en fixtures/expectativas preexistentes de ordenación y evidencia.
+- Se corrigió el fixture de memoria para mantener constante la posición de evidencia al probar desempates por ID.
+- Se corrigió el fixture de diálogo para que la evidencia corresponda a cada snapshot y se ajustó la expectativa al orden ordinal de IDs (`knowledge-10` precede a `knowledge-2`).
+- Las correcciones están publicadas; el CI del nuevo HEAD queda pendiente de ejecución.

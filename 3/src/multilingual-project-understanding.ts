@@ -200,19 +200,17 @@ export function understandMultilingualProject(input: {
   const documents: MultilingualDocumentUnderstandingReport[] = [];
   const dialogueParticipantAssignments = input.dialogueParticipantAssignments === undefined ? undefined : adaptNarrativeDialogueParticipantWire({ projectId: input.projectId, snapshots: input.documents.map(item => item.snapshot), payload: input.dialogueParticipantAssignments });
   const importedReferencesByDocument = new Map((dialogueParticipantAssignments?.documents ?? []).map(item => [item.documentId, item.references]));
-  const pronounAntecedentImports = input.pronounAntecedentDiscoveries?.map((entry,index)=>{
+  if(input.pronounAntecedentDiscoveries!==undefined&&!Array.isArray(input.pronounAntecedentDiscoveries))throw new TypeError("pronounAntecedentDiscoveries debe ser una lista.");
+  const pronounAntecedentImports:NarrativePronounAntecedentAdapterResult[]=[];
+  const importedCandidateReferencesByDocument=new Map<string,NarrativePronounReference[]>();
+  for(const [index,entry] of (input.pronounAntecedentDiscoveries??[]).entries()){
     if(!entry||!entry.snapshot)throw new TypeError("pronounAntecedentDiscoveries["+index+"] debe incluir snapshot.");
     const source=entry.snapshot,expected=input.documents.find(item=>item.snapshot.documentId===source.documentId)?.snapshot;
     if(!expected||source.projectId!==input.projectId||source.revision!==expected.revision||source.language!==expected.language||source.sourceFormat!==expected.sourceFormat||source.text!==expected.text)throw new RangeError("El descubrimiento pronominal no corresponde al snapshot exacto del proyecto.");
-    return adaptNarrativePronounAntecedents({snapshot:expected,discovery:entry.discovery});
-  });
-  const importedCandidateReferencesByDocument=new Map<string,NarrativePronounReference[]>();
-  for(const report of pronounAntecedentImports??[]){
-    const snapshot=input.documents.find(item=>item.snapshot.documentId===report.references[0]?.pronounEvidence.documentId)?.snapshot;
-    const documentId=snapshot?.documentId;
-    if(!documentId)throw new RangeError("El informe pronominal importado no conserva documento identificable.");
-    if(importedCandidateReferencesByDocument.has(documentId))throw new RangeError("Hay más de un informe pronominal importado para el mismo documento.");
-    importedCandidateReferencesByDocument.set(documentId,[...report.references]);
+    if(importedCandidateReferencesByDocument.has(source.documentId))throw new RangeError("Hay más de un informe pronominal importado para el mismo documento.");
+    const report=adaptNarrativePronounAntecedents({snapshot:expected,discovery:entry.discovery});
+    pronounAntecedentImports.push(report);
+    importedCandidateReferencesByDocument.set(source.documentId,[...report.references]);
   }
   const continuityInputs: Array<{
     snapshot: DocumentSnapshot;

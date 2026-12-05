@@ -21,6 +21,25 @@ export const MAX_LANGUAGE_INTERPRETATION_CONTEXT_UNITS = 65_536;
 
 type DimensionStatus = "complete" | "partial" | "unavailable";
 
+type PreparedMorphologyAnalysis = {
+  readonly lemma: string;
+  readonly upos: string;
+  readonly featureBundle: string;
+  readonly features: Readonly<Record<string, readonly string[]>>;
+  readonly entryIds: readonly string[];
+  readonly resourceIds: readonly string[];
+};
+
+type PreparedMorphologySourceToken = {
+  readonly status: "analyzed" | "ambiguous" | "unmatched";
+  readonly candidateUpos: readonly string[];
+  readonly analyses: readonly PreparedMorphologyAnalysis[];
+};
+
+type PreparedMorphologySourceMap = ReadonlyMap<string, PreparedMorphologySourceToken>;
+type SemanticArgumentMorphologyStatus =
+  | "confirmed" | "ambiguous" | "conflict" | "unmatched" | "not-supplied";
+
 const NO_SPACE_BOUNDARY_LANGUAGES = new Set(["zh", "ja", "th"]);
 
 function sourcePreviousScalar(text: string, offset: number): string {
@@ -154,6 +173,8 @@ export type LanguageInterpretationFindingCode =
   | "semantic-role-ambiguous"
   | "semantic-role-unverified"
   | "semantic-role-syntax-annotation-mismatch"
+  | "semantic-role-morphology-evidence-mismatch"
+  | "semantic-role-decision-inconsistent"
   | "contextual-meaning-not-supplied"
   | "contextual-meaning-unavailable"
   | "contextual-sense-ambiguous"
@@ -211,6 +232,8 @@ export interface LanguageInterpretationSemanticRoleDecision {
   readonly predicateSpan: { readonly startUtf16: number; readonly endUtf16: number };
   readonly argumentSpan: { readonly startUtf16: number; readonly endUtf16: number };
   readonly argumentText: string;
+  /** Morphology certainty is independent from syntax-supported semantic-role mapping. */
+  readonly morphologyStatus: SemanticArgumentMorphologyStatus;
   readonly evidenceStatus: string;
   readonly supported: boolean;
 }
@@ -286,10 +309,16 @@ export interface LanguageInterpretationReconciliationSuccess {
       readonly status: DimensionStatus;
       readonly frameCount: number;
       readonly roleCount: number;
+      /** A role mapping may be syntax-supported while morphology has a different evidence state. */
       readonly supportedRoleCount: number;
       readonly ambiguousCount: number;
       readonly unverifiedCount: number;
       readonly conflictCount: number;
+      readonly morphologyConfirmedCount: number;
+      readonly morphologyAmbiguousCount: number;
+      readonly morphologyConflictCount: number;
+      readonly morphologyUnmatchedCount: number;
+      readonly morphologyNotSuppliedCount: number;
     };
     readonly pragmatics: {
       readonly status: DimensionStatus;
@@ -602,11 +631,7 @@ function uniqueSyntaxTokens(sentence: LanguageSyntaxSentenceResult):
 
 function morphologyEndpointMatchesSource(
   tokenEvidence: unknown,
-  morphologyBySpan: ReadonlyMap<string, {
-    status: "analyzed" | "ambiguous" | "unmatched";
-    candidateUpos: readonly string[];
-    analyses: readonly { upos: string; features: Readonly<Record<string, readonly string[]>> }[];
-  }>
+  morphologyBySpan: PreparedMorphologySourceMap
 ): boolean {
   if (!isRecord(tokenEvidence) || !safeInteger(tokenEvidence.startUtf16) ||
       !safeInteger(tokenEvidence.endUtf16) || typeof tokenEvidence.surfaceForm !== "string" ||
@@ -636,6 +661,116 @@ function morphologyEndpointMatchesSource(
     if (JSON.stringify(actualFeatures) !== JSON.stringify(expectedFeatures)) return false;
   }
   return true;
+}
+
+function semanticArgumentMorphologyEvidenceMatchesSource(
+  argument: unknown,
+  expectedArgumentUpos: unknown,
+  morphologyAvailable: boolean,
+  morphologyBySpan: PreparedMorphologySourceMap
+): { readonly matches: boolean; readonly status: SemanticArgumentMorphologyStatus } {
+  if (!isRecord(argument) || !safeInteger(argument.startUtf16) ||
+      !safeInteger(argument.endUtf16) || argument.endUtf16 <= argument.startUtf16 ||
+      typeof argument.text !== "string" || typeof argument.upos !== "string" ||
+      !Array.isArray(expectedArgumentUpos) ||
+      !expectedArgumentUpos.every(value => typeof value === "string" && value.length > 0) ||
+      !Array.isArray(argument.morphologyAnalyses)) {
+    return { matches: false, status: "not-supplied" };
+  }
+
+  const key = argument.startUtf16 + ":" + argument.endUtf16 + ":" + argument.text;
+  const source = morphologyBySpan.get(key);
+  const expectedAnalyses = source?.analyses ?? [];
+  let expectedStatus: SemanticArgumentMorphologyStatus;
+  if (!morphologyAvailable) {
+    expectedStatus = "not-supplied";
+  } else if (source === undefined || source.status === "unmatched") {
+    expectedStatus = "unmatched";
+  } else {
+    const compatible = expectedAnalyses.filter(item =>
+      item.upos === argument.upos && expectedArgumentUpos.includes(item.upos)
+    );
+    if (compatible.length === 0) {
+      expectedStatus = source.status === "ambiguous" ? "ambiguous" : "conflict";
+    } else if (source.status === "ambiguous" || compatible.length < expectedAnalyses.length) {
+      expectedStatus = "ambiguous";
+    } else {
+      expectedStatus = "confirmed";
+    }
+  }
+
+  if (argument.morphologyStatus !== expectedStatus ||
+      argument.morphologyAnalyses.length !== expectedAnalyses.length) {
+    return { matches: false, status: expectedStatus };
+  }
+
+  for (let index = 0; index < expectedAnalyses.length; index++) {
+    const actual = argument.morphologyAnalyses[index];
+    const expected = expectedAnalyses[index];
+    if (!isRecord(actual) || actual.lemma !== expected?.lemma ||
+        actual.upos !== expected?.upos || actual.featureBundle !== expected?.featureBundle ||
+        !isRecord(actual.features) || !Array.isArray(actual.entryIds) ||
+        !Array.isArray(actual.resourceIds) ||
+        !actual.entryIds.every(value => typeof value === "string") ||
+        !actual.resourceIds.every(value => typeof value === "string")) {
+      return { matches: false, status: expectedStatus };
+    }
+    const actualFeatures: Record<string, string[]> = {};
+    for (const [name, values] of Object.entries(actual.features).sort(([a], [b]) => a.localeCompare(b))) {
+      if (!Array.isArray(values) || !values.every(value => typeof value === "string")) {
+        return { matches: false, status: expectedStatus };
+      }
+      actualFeatures[name] = [...values].sort();
+    }
+    const expectedFeatures = Object.fromEntries(
+      Object.entries(expected?.features ?? {}).map(([name, values]) => [name, [...values].sort()])
+    );
+    const actualEntryIds = [...actual.entryIds].sort();
+    const expectedEntryIds = [...(expected?.entryIds ?? [])].sort();
+    const actualResourceIds = [...actual.resourceIds].sort();
+    const expectedResourceIds = [...(expected?.resourceIds ?? [])].sort();
+    if (JSON.stringify(actualFeatures) !== JSON.stringify(expectedFeatures) ||
+        JSON.stringify(actualEntryIds) !== JSON.stringify(expectedEntryIds) ||
+        JSON.stringify(actualResourceIds) !== JSON.stringify(expectedResourceIds)) {
+      return { matches: false, status: expectedStatus };
+    }
+  }
+  return { matches: true, status: expectedStatus };
+}
+
+function expectedSemanticRelationDecision(
+  relation: {
+    readonly dependencyRelation: string;
+    readonly predicate: { readonly tokenId: number };
+    readonly argument: { readonly tokenId: number; readonly upos: string };
+    readonly expectedArgumentUpos: readonly string[];
+  },
+  frameRelations: readonly {
+    readonly dependencyRelation: string;
+    readonly predicate: { readonly tokenId: number };
+    readonly argument: { readonly tokenId: number };
+  }[],
+  morphologyStatus: SemanticArgumentMorphologyStatus
+): { readonly status: string; readonly supported: boolean } {
+  const sameDependencyMappings = frameRelations.filter(item =>
+    item.dependencyRelation === relation.dependencyRelation &&
+    item.predicate.tokenId === relation.predicate.tokenId &&
+    item.argument.tokenId === relation.argument.tokenId
+  );
+  const mappingAmbiguous = sameDependencyMappings.length > 1;
+  const syntaxCompatible = relation.expectedArgumentUpos.includes(relation.argument.upos);
+  const status = mappingAmbiguous ? "mapping-ambiguous" :
+    !syntaxCompatible ? "syntax-conflict" :
+    morphologyStatus === "not-supplied" ? "syntax-supported" :
+    morphologyStatus === "unmatched" ? "morphology-unmatched" :
+    morphologyStatus === "confirmed" ? "morphology-confirmed" :
+    morphologyStatus === "ambiguous" ? "morphology-ambiguous" : "morphology-conflict";
+  return Object.freeze({
+    status,
+    supported: !mappingAmbiguous && [
+      "syntax-supported", "morphology-confirmed", "morphology-ambiguous", "morphology-unmatched"
+    ].includes(status)
+  });
 }
 
 function pushFinding(
@@ -755,11 +890,9 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
   let missingSyntaxTokenCount = syntaxTokens.length;
   let ambiguousTokenCount = 0;
   let unmatchedTokenCount = 0;
-  const morphologyBySpan = new Map<string, {
-    status: "analyzed" | "ambiguous" | "unmatched";
-    candidateUpos: readonly string[];
-    analyses: readonly { upos: string; features: Readonly<Record<string, readonly string[]>> }[];
-  }>();
+  const morphologyBySpan = new Map<string, PreparedMorphologySourceToken>();
+  const morphologyAvailableForSemanticRoles =
+    morphology !== undefined && (morphology.status === "complete" || morphology.status === "partial");
 
   if (morphology === undefined) {
     pushFinding(findings, "morphology-result-not-supplied", "morphology", "notice");
@@ -822,8 +955,12 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
             features[name] = Object.freeze([...new Set(values as string[])].sort());
           }
           return Object.freeze({
+            lemma: candidate.lemma,
             upos: candidate.upos as string,
-            features: Object.freeze(features)
+            featureBundle: candidate.featureBundle,
+            features: Object.freeze(features),
+            entryIds: Object.freeze([...candidate.entryIds]),
+            resourceIds: Object.freeze([...candidate.resourceIds])
           });
         }));
         morphologyBySpan.set(morphologySpanKey, {
@@ -1113,6 +1250,11 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
   let semanticRoleConflictCount = 0;
   let semanticRoleAmbiguousCount = 0;
   let semanticRoleUnverifiedCount = 0;
+  let semanticRoleMorphologyConfirmedCount = 0;
+  let semanticRoleMorphologyAmbiguousCount = 0;
+  let semanticRoleMorphologyConflictCount = 0;
+  let semanticRoleMorphologyUnmatchedCount = 0;
+  let semanticRoleMorphologyNotSuppliedCount = 0;
   if (semanticRoles === undefined) {
     pushFinding(findings, "semantic-roles-not-supplied", "semantic-roles", "notice");
   } else if (semanticRoles.status === "rejected") {
@@ -1167,13 +1309,40 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
               dependency.dependentId === relation.argument.tokenId &&
               dependency.relation === relation.dependencyRelation
             );
-          const effectiveStatus = dependencyMatches ? relation.status : "syntax-conflict";
-          const supported = dependencyMatches && relation.supported;
+          const morphologyEvidence = semanticArgumentMorphologyEvidenceMatchesSource(
+            relation.argument, relation.expectedArgumentUpos,
+            morphologyAvailableForSemanticRoles, morphologyBySpan
+          );
+          const expectedDecision = expectedSemanticRelationDecision(
+            relation, frame.relations, morphologyEvidence.status
+          );
+          const morphologyEvidenceMatches = morphologyEvidence.matches;
+          const semanticDecisionMatches = relation.status === expectedDecision.status &&
+            relation.supported === expectedDecision.supported;
+          const effectiveStatus = !dependencyMatches ? "syntax-conflict" :
+            !morphologyEvidenceMatches ? "morphology-conflict" :
+              !semanticDecisionMatches ? "decision-conflict" : expectedDecision.status;
+          const supported = dependencyMatches && morphologyEvidenceMatches &&
+            semanticDecisionMatches && expectedDecision.supported;
           if (!dependencyMatches) {
             pushFinding(findings, "semantic-role-syntax-annotation-mismatch",
               "semantic-roles", "conflict",
               relation.argument.startUtf16, relation.argument.endUtf16);
           }
+          if (!morphologyEvidenceMatches) {
+            pushFinding(findings, "semantic-role-morphology-evidence-mismatch",
+              "semantic-roles", "conflict",
+              relation.argument.startUtf16, relation.argument.endUtf16);
+          } else if (!semanticDecisionMatches) {
+            pushFinding(findings, "semantic-role-decision-inconsistent",
+              "semantic-roles", "conflict",
+              relation.argument.startUtf16, relation.argument.endUtf16);
+          }
+          if (morphologyEvidence.status === "confirmed") semanticRoleMorphologyConfirmedCount += 1;
+          else if (morphologyEvidence.status === "ambiguous") semanticRoleMorphologyAmbiguousCount += 1;
+          else if (morphologyEvidence.status === "conflict") semanticRoleMorphologyConflictCount += 1;
+          else if (morphologyEvidence.status === "unmatched") semanticRoleMorphologyUnmatchedCount += 1;
+          else semanticRoleMorphologyNotSuppliedCount += 1;
           semanticRoleDecisions.push(Object.freeze({
             frameId: frame.frameId,
             frameLabel: frame.frameLabel,
@@ -1187,11 +1356,13 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
               startUtf16: relation.argument.startUtf16, endUtf16: relation.argument.endUtf16
             }),
             argumentText: relation.argument.text,
+            morphologyStatus: morphologyEvidence.status,
             evidenceStatus: effectiveStatus,
             supported
           }));
           if (supported) semanticRoleSupportedCount += 1;
-          if (effectiveStatus === "syntax-conflict" || effectiveStatus === "morphology-conflict") {
+          if (effectiveStatus === "syntax-conflict" || effectiveStatus === "morphology-conflict" ||
+              effectiveStatus === "decision-conflict") {
             semanticRoleConflictCount += 1;
             pushFinding(findings, "semantic-role-conflict", "semantic-roles", "conflict",
               relation.argument.startUtf16, relation.argument.endUtf16);
@@ -1349,7 +1520,12 @@ function reconcileLanguageInterpretationEvidenceUnchecked(
       supportedRoleCount: semanticRoleSupportedCount,
       ambiguousCount: semanticRoleAmbiguousCount,
       unverifiedCount: semanticRoleUnverifiedCount,
-      conflictCount: semanticRoleConflictCount
+      conflictCount: semanticRoleConflictCount,
+      morphologyConfirmedCount: semanticRoleMorphologyConfirmedCount,
+      morphologyAmbiguousCount: semanticRoleMorphologyAmbiguousCount,
+      morphologyConflictCount: semanticRoleMorphologyConflictCount,
+      morphologyUnmatchedCount: semanticRoleMorphologyUnmatchedCount,
+      morphologyNotSuppliedCount: semanticRoleMorphologyNotSuppliedCount
     }),
     pragmatics: Object.freeze({
       status: pragmaticsStatus,

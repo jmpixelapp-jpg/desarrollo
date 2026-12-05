@@ -115,24 +115,25 @@ test("DATA-183 defaults to PD/CC0 and requires explicit attribution approval", (
   assert.equal(classifyPleiasLicense("All rights reserved", { allowAttribution: true }).accepted, false);
 });
 
-test("DATA-183 filters by OpenCulture open type, document rights, source URL and exact language", () => {
+test("DATA-183 filters by exact Open Culture open_type, document rights, source URL and language", () => {
   const result = preparePleiasRows([
     { row_idx: 0, row: validRow() },
     { row_idx: 1, row: validRow({ open_type: "Open Web" }) },
     { row_idx: 2, row: validRow({ license: "CC BY-NC 4.0" }) },
     { row_idx: 3, row: validRow({ language: "pt-PT" }) },
     { row_idx: 4, row: validRow({ source_url: "not-a-url", identifier: "record-5" }) },
-    { row_idx: 5, row: validRow({ collection: "" }) }
+    { row_idx: 5, row: validRow({ open_type: "OpenCulture" }) },
+    { row_idx: 6, row: validRow({ collection: "" }) }
   ], { catalog, datasetVersion: "2026-05-06" });
   assert.equal(result.accepted.length, 1);
   assert.equal(result.accepted[0].collection, "LiterarySourceA");
-  assert.equal(result.accepted[0].openType, "OpenCulture");
-  assert.equal(result.report.targetOpenType, "OpenCulture");
+  assert.equal(result.accepted[0].openType, "Open Culture");
+  assert.equal(result.report.targetOpenType, "Open Culture");
   assert.equal(result.report.openTypes["Open Culture"], 1);
   assert.equal(result.report.collections.LiterarySourceA, 1);
   assert.equal(result.accepted[0].license, "public-domain");
-  assert.equal(result.report.rejectedDocuments, 5);
-  assert.equal(result.report.rejectedByReason["outside-openculture-open-type"], 1);
+  assert.equal(result.report.rejectedDocuments, 6);
+  assert.equal(result.report.rejectedByReason["outside-openculture-open-type"], 2);
   assert.equal(result.report.rejectedByReason["missing-subcollection-name"], 1);
   assert.equal(result.report.languages.en, 1);
   assert.equal(result.report.languageTags.en, 1);
@@ -147,10 +148,10 @@ test("DATA-183 filters by OpenCulture open type, document rights, source URL and
 test("DATA-183 accepts the descriptive open type alias only as a compatibility fallback", () => {
   const result = preparePleiasRows([{
     row_idx: 9,
-    row: validRow({ open_type: undefined, "open type": "OpenCulture" })
+    row: validRow({ open_type: undefined, "open type": "Open Culture" })
   }], { catalog, datasetVersion: "2026-05-06" });
   assert.equal(result.accepted.length, 1);
-  assert.equal(result.accepted[0].openType, "OpenCulture");
+  assert.equal(result.accepted[0].openType, "Open Culture");
 });
 
 test("DATA-183 keeps attribution for CC-BY only when explicitly enabled", () => {

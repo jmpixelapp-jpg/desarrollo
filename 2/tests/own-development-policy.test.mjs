@@ -122,7 +122,7 @@ test("los módulos legacy de adquisición, importación y entrenamiento bloquean
   const expectBlocked = error =>
     error?.code === "EXTERNAL_CORPUS_OPERATION_DISABLED" &&
     /BLOCKED:/u.test(error.message) &&
-    /OWNER-CC0-PD-TEST-VALIDATION-2026-12-05/u.test(error.message);
+    /OWNER-CC0-PD-TRAINING-2026-12-05/u.test(error.message);
 
   const synchronousOperations = [
     () => normalizeCommonCorpusRows([], "v1"),

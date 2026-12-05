@@ -1,0 +1,138 @@
+# RUNTIME-30 — desarrollo práctico y aceptación lingüística
+
+**Fecha de actualización:** 2026-12-04 (America/Sao_Paulo)  
+**Rama:** \`main\`  
+**Ámbito:** \`1/\` — runtime lingüístico TypeScript  
+**Política de datos vigente:** recursos funcionales propios; las fuentes externas solo pueden consultarse como referencia de derechos/procedencia y no se descargan, importan, guardan ni usan para entrenamiento o para integrar corpus en el producto.
+
+## Estado de aceptación — no confundir ejecución con comprensión validada
+
+La aceptación lingüística acreditada sigue en **0/30 idiomas** y **0/97 variantes regionales**. Este número no cambia por compilar, ejecutar fixtures sintéticos, cargar recursos marcados como aprobados en pruebas ni por la existencia de interfaces de paquete. Para cambiarlo se necesitan casos gold por idioma y variante, revisión independiente por hablantes competentes, adjudicación de desacuerdos, métricas y evidencia verificable.
+
+Las pruebas nuevas de esta entrega verifican contratos de ejecución con material sintético. No son muestras de corpus real, no prueban comprensión general y no cuentan como validación nativa.
+
+## Trabajo implementado en esta entrega
+
+### 1. Comprensión morfológica y sintáctica
+
+Se conserva y conecta el trabajo preexistente:
+- \`language-morphology.ts\`: búsqueda de formas exactas en recursos morfológicos revisados; conserva homografías y formas no encontradas.
+- \`language-syntax.ts\`: análisis de oraciones que coinciden con anotaciones sintácticas exactas de un paquete propio verificado.
+- \`language-morphosyntax-relations.ts\`: cruza la evidencia morfológica y sintáctica disponible sin inventar etiquetas.
+
+**Límite vigente:** todavía no hay generación morfológica productiva ni parser generalizador para oraciones no anotadas. Por eso no se declara comprensión morfosintáctica completa en ninguno de los 30 idiomas.
+
+### 2. Interpretación contextual real
+
+Nuevo módulo: \`language-semantic-context.ts\`.
+
+Capacidades:
+- recibe sentidos alternativos explícitos para una forma;
+- contrasta pistas positivas y contradictorias presentes en la misma oración;
+- conserva la evidencia y sus offsets UTF-16 contra el texto original;
+- selecciona un sentido solo cuando supera el umbral configurado;
+- devuelve \`ambiguous\` o \`abstained\` cuando la evidencia no permite elegir;
+- carga recursos solo desde paquetes propios con manifiesto, revisión, procedencia y SHA-256 verificados;
+- usa normalización canónica y full case folding del proyecto, no las APIs de normalización del host.
+
+Está conectado a \`processLanguageDocument\` mediante \`approvedSemanticContextEntries\` y \`semanticContextProfiles\`.
+
+**Límite vigente:** es una capa conservadora basada en pistas declaradas. No equivale a comprensión semántica abierta, razonamiento sobre discurso, ironía o implicaturas generales. Su cobertura de datos por idioma sigue pendiente.
+
+### 3. Relaciones semánticas completas
+
+Nuevo módulo: \`language-semantic-relations.ts\`.
+
+Capacidades:
+- carga marcos semánticos propios, revisados y con integridad verificada;
+- localiza el predicado por lema en una anotación sintáctica;
+- transforma únicamente dependencias explícitas (por ejemplo, \`nsubj\` y \`obj\`) en roles declarados por el marco;
+- registra UPOS esperados para los argumentos;
+- cruza, cuando se suministra, morfología para distinguir confirmación, ambigüedad, ausencia y conflicto;
+- conserva procedencia, hash, revisores y spans absolutos;
+- no inventa participantes, causalidad ni dependencias que no estén en el análisis sintáctico.
+
+Está conectado al procesador público mediante \`approvedSemanticRelationEntries\` y \`semanticRelationProfiles\`.
+
+**Límite vigente:** esta implementación es una reconciliación marco-dependencia conservadora, no una extracción semántica completa. Requiere cobertura de marcos por lema, construcciones y variante regional; los conflictos y estructuras no cubiertas quedan pendientes.
+
+### 4. Expresiones idiomáticas, pragmática y matices culturales
+
+**Pendiente de implementación funcional general.** La nueva capa contextual no debe confundirse con detección de idiomatismos o pragmática.
+
+Próximo desarrollo:
+- reconocimiento de expresiones multi-palabra con límites específicos de escritura y variante;
+- distinción entre lectura literal y figurada, con evidencia contextual y abstención;
+- actos de habla (petición, ofrecimiento, rechazo, ironía, cortesía, atenuación) solo cuando haya señales declaradas y revisadas;
+- marcadores discursivos, presuposición, implicatura y registro;
+- restricciones culturales y regionales versionadas; no generalizar una etiqueta de idioma a todas sus variantes;
+- pruebas contrastivas para negación, sarcasmo, ambigüedad y cambios de contexto.
+
+### 5. Validación independiente por hablantes competentes
+
+**Pendiente; no hay acreditación nativa contabilizable en esta entrega.**
+
+Para cada variante que solicite aceptación:
+- conjunto de casos gold separado de los recursos funcionales;
+- mínimo dos revisores competentes identificados por referencia no pública;
+- revisión ciega, registro de desacuerdos y adjudicación;
+- métricas separadas para morfología, sintaxis, sentido contextual, relaciones semánticas, idiomatismos y pragmática;
+- errores por género textual, registro, región y sistema de escritura;
+- resultado versionado con muestras, hashes, cobertura y límites de confianza;
+- prohibido convertir una prueba sintética o una traducción automática en evidencia de hablante nativo.
+
+## Pruebas incorporadas en esta entrega
+
+Nuevo archivo \`tests/language-semantic-context.test.mjs\`:
+- elección del sentido financiero de *bank* frente al sentido geográfico;
+- elección del sentido geográfico con pistas de río;
+- empate conservado como ambiguo;
+- abstención por falta de evidencia;
+- no coincidencia dentro de palabras más largas;
+- restricción de locale exacto;
+- rechazo de paquete pendiente y bytes alterados;
+- rechazo de entradas que no vengan de un paquete verificado;
+- integración con \`processLanguageDocument\`;
+- contratos sintéticos de carga y ejecución para los 30 tags base.
+
+Nuevo archivo \`tests/language-semantic-relations.test.mjs\`:
+- asignación de roles \`agent\` y \`patient\` solo desde dependencias explícitas;
+- rechazo de herencia a otro idioma;
+- bloqueo de paquetes pendientes y bytes alterados;
+- rechazo de combinaciones de colecciones no verificadas;
+- no inventar argumentos ausentes;
+- integración con el procesador público;
+- contrato sintético de paquetes y mapeos para los 30 tags base.
+
+Las pruebas de contrato por los 30 tags acreditan que el cargador y el runtime pueden ejecutarse para cada código base con fixtures sintéticos. **No acreditan que los patrones sean lingüísticamente correctos ni que los 30 idiomas estén aceptados.**
+
+## Verificación de compilación y CI
+
+En el commit \`f677325216755feec1cef5106898cdf0bb11521e\`, el job \`Build, synthetic RUNTIME-30 regressions and license-aware policy guards\` llegó a:
+- instalación de dependencias: correcto;
+- typecheck y build TypeScript: correcto;
+- análisis sintáctico de CLI externas sin ejecutarlas: correcto;
+- guardas de política de fuentes/derechos: correcto;
+- suite de fixtures propios: en ejecución al redactar esta actualización.
+
+La suite completa, el benchmark, la auditoría de paquetes de datos y las matrices Node 26 en Linux/macOS/Windows deben quedar en verde antes de cerrar la entrega. Una compilación correcta no reemplaza esos gates.
+
+## Riesgos y decisiones de calidad
+
+1. Un recurso con estado de revisión \`approved\` en un manifiesto de prueba demuestra admisión del contrato técnico; no constituye por sí solo una certificación real de calidad ni una prueba de que existan revisores humanos.
+2. Los recursos funcionales de producción deben guardar referencias a evidencia y revisores verificables. Nunca inventar identidad, competencia ni adjudicación.
+3. Los offsets son UTF-16 absolutos y deben seguir apuntando al fragmento exacto del manuscrito.
+4. En casos de empate, ausencia de patrón o conflicto morfológico/sintáctico, el resultado debe seguir siendo parcial, ambiguo o abstenerse.
+5. La herencia del idioma base a variantes no debe considerarse aceptación regional; los paquetes productivos deben cubrir el tag exacto.
+
+## Próximos pasos, en orden de ejecución
+
+1. Cerrar la suite de regresiones y las matrices de plataforma; corregir todo fallo introducido por esta entrega.
+2. Implementar detección de modismos y pragmática con el mismo cargador verificado, evidencia de texto, variante exacta y abstención.
+3. Ampliar la evaluación morfológica/sintáctica desde búsquedas exactas hacia cobertura productiva sin depender del ICU del host.
+4. Crear conjuntos gold lingüísticos independientes por variante y preparar el proceso de revisión/adjudicación externa.
+5. Solo entonces recalcular y publicar el contador de aceptación; la cifra permanece **0/30 y 0/97** hasta que exista evidencia humana real.
+
+## Declaración honesta de estado
+
+Esta entrega agrega dos módulos funcionales nuevos, integra ambos en el runtime público, agrega pruebas sintéticas por los 30 idiomas y conserva sin inflar el estado de aceptación. No termina todavía los cinco frentes pedidos. La comprensión morfosintáctica general, la semántica completa, la interpretación idiomática/pragmática y la validación independiente continúan pendientes de recursos y evidencia que todavía no existen.

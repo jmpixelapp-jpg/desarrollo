@@ -19,6 +19,7 @@ export const DEFAULT_PRIVATE_ROOT = resolve(HERE, "../.private-training-corpus")
 export const WIKISOURCE_DATASET_ID = "wikimedia-wikisource";
 export const WIKISOURCE_DATASET_URL = "https://wikisource.org/wiki/Main_Page";
 export const WIKISOURCE_EXTRACTOR_VERSION = "0.3.0";
+const WIKISOURCE_USER_AGENT = "MotorLiterario-DATA-148/0.3.0 (Wikisource source acquisition)";
 const MAX_MANIFEST_BYTES = 4 * 1024 * 1024;
 const MAX_METADATA_BYTES = 1024 * 1024;
 const MAX_HTML_BYTES = 32 * 1024 * 1024;
@@ -377,7 +378,7 @@ export async function prepareWikisourceTrainingCorpus({
     const origin = "https://" + spec.sourceEdition + ".wikisource.org";
     const metadataResponse = await fetchImpl(apiUrl(spec.sourceEdition, spec.pageTitle, "bare"), {
       method: "GET",
-      headers: { accept: "application/json", "user-agent": "MotorLiterario-DATA-148/0.1 (Wikisource source acquisition)" },
+      headers: { accept: "application/json", "user-agent": WIKISOURCE_USER_AGENT },
       redirect: "error",
       signal: AbortSignal.timeout(30_000)
     });
@@ -401,7 +402,7 @@ export async function prepareWikisourceTrainingCorpus({
 
     const htmlResponse = await fetchImpl(revisionHtmlUrl(spec.sourceEdition, pageMeta.revisionId), {
       method: "GET",
-      headers: { accept: "text/html", "user-agent": "MotorLiterario-DATA-148/0.1 (Wikisource source acquisition)" },
+      headers: { accept: "text/html", "user-agent": WIKISOURCE_USER_AGENT },
       redirect: "error",
       signal: AbortSignal.timeout(30_000)
     });

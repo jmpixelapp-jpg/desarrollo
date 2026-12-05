@@ -714,7 +714,14 @@ export async function main(argv = process.argv.slice(2)) {
   const result = args.auditOnly
     ? await auditAuthorizedDevelopmentCorpus({ workspace: args.workspace })
     : await acquireAuthorizedDevelopmentCorpus({ sourceIds: args.sourceIds, workspace: args.workspace });
-  process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+  const publicSummary = {
+    status: result.status,
+    sourceCount: result.sourceCount,
+    representedBaseLanguageCount: result.representedBaseLanguageCount,
+    representedTargetTagCount: result.representedTargetTagCount,
+    audit: result.audit
+  };
+  process.stdout.write(JSON.stringify(publicSummary, null, 2) + "\n");
   return 0;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

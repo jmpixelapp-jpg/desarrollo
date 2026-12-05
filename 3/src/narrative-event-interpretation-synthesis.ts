@@ -358,7 +358,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
           .filter(match=>match.utteranceEvidence.projectId===projectId&&
             match.utteranceEvidence.documentId===entry.evidence.documentId&&
             match.utteranceEvidence.revision===entry.evidence.revision&&
-            match.utteranceEvidence.start<entry.evidence.start&&
+            match.utteranceEvidence.end<=entry.evidence.start&&
             (match.speakerId===characterId||match.recipientId===characterId))
           .sort((a,b)=>a.utteranceEvidence.start-b.utteranceEvidence.start||a.utteranceId.localeCompare(b.utteranceId))
           .map(match=>Object.freeze({

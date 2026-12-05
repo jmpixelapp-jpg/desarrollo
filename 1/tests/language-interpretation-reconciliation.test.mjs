@@ -421,6 +421,23 @@ test("morphology tokens with missing candidate lists are rejected safely", () =>
 });
 
 
+
+test("contextual meaning cannot report a resolved sense missing from its candidates", () => {
+  const fixture = buildCase("fr");
+  fixture.contextualMeaning.occurrences[0].selectedSenseId = "unlisted-sense";
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "contextual-sense-decision-inconsistent");
+});
+
+test("pragmatics cannot report recognition without a matching selected pattern", () => {
+  const fixture = buildCase("de");
+  fixture.pragmatics.occurrences[0].selectedEntryId = "unlisted-pattern";
+  const result = reconcileLanguageInterpretationEvidence(fixture.input);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.error.code, "pragmatic-decision-inconsistent");
+});
+
 test("malformed result arrays from each evidence layer are rejected without leaking exceptions", () => {
   const mutations = [
     fixture => { delete fixture.input.grammaticalRelations.candidates[0].relations; },

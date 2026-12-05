@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-import { assertExternalCorpusOperationDisabled } from "../../1/scripts/external-corpus-policy.mjs";
 /**
  * DATA-176 — Litteraturbanken CC0 EPUB acquisition to private test staging.
  * Source data are never written to DATA-30 or printed to logs.
  */
 import { createHash } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { auditHumanTestCorpus } from "./audit-human-test-corpus.mjs";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_WORKSPACE = resolve(SCRIPT_DIR, "../.private-human-test-corpus/litteraturbanken-jerusalem-i");
+const REVIEWED_CATALOG = resolve(SCRIPT_DIR, "../data/human-test-corpus/verified-external-source-catalog.json");
 const EPUB_URL = "https://litteraturbanken.se/txt/epub/Lagerl%C3%B6fS_JerusalemI.epub";
 const SOURCE_PAGE = "https://litteraturbanken.se/f%C3%B6rfattare/Lagerl%C3%B6fS/titlar/JerusalemI/";
 const SOURCE_URN = "https://urn.kb.se/resolve?urn=urn:nbn:se:lb-lb53884-etext";
@@ -24,6 +24,43 @@ const SAMPLE_ID = "sv-jerusalem-i-lagerlof-1901-cc0";
 const DOCUMENT_ID = "DATA176-SV-LAGERLOF-JERUSALEM-I-1901";
 const SOURCE_WORK_ID = "LAGERLOF-JERUSALEM-I-DALARNE-1901";
 const USAGE = Object.freeze({ testOnly: true, product: false, training: false, gold: false, redistribution: false });
+
+
+async function loadReviewedSourceRecord() {
+  let catalog;
+  try {
+    catalog = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await readFile(REVIEWED_CATALOG)));
+  } catch {
+    throw new Error("DATA-176: reviewed source catalog is missing or is not valid UTF-8 JSON.");
+  }
+  if (catalog?.schemaVersion !== "1.0.0" ||
+      catalog?.catalogId !== "AREA2-DATA163-VERIFIED-EXTERNAL-PD-CC0-TEST-SOURCES" ||
+      catalog?.purpose !== "private-technical-tests-only" || !Array.isArray(catalog.sources)) {
+    throw new Error("DATA-176: source catalog does not carry the reviewed private-test contract.");
+  }
+  const matches = catalog.sources.filter(item => item.sampleId === SAMPLE_ID);
+  if (matches.length !== 1) throw new Error("DATA-176: the Swedish sample has no unique reviewed catalog record.");
+  const source = matches[0];
+  const usage = source.usage;
+  if (source.provider !== "Litteraturbanken" ||
+      source.sourceArtifactUrl !== EPUB_URL ||
+      source.sourcePageUrl !== SOURCE_PAGE ||
+      source.sourceWorkUrl !== SOURCE_URN ||
+      source.baseLanguage !== "sv" || source.languageTag !== "sv" ||
+      source.originalLanguageTag !== "sv" ||
+      source.rightsStatus !== "approved-for-private-technical-tests-only" ||
+      source.rightsBases?.work !== "public-domain" ||
+      source.rightsBases?.edition !== "public-domain" ||
+      source.rightsBases?.transcription !== "CC0-1.0" ||
+      source.jurisdictionCode !== "BR" ||
+      typeof source.rightsReviewReference !== "string" || !source.rightsReviewReference ||
+      !usage || usage.testOnly !== true || usage.product !== false ||
+      usage.training !== false || usage.gold !== false || usage.redistribution !== false ||
+      usage.data30Admission !== false) {
+    throw new Error("DATA-176: the Swedish source no longer matches its source-specific rights, language or usage review.");
+  }
+  return source;
+}
 
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
@@ -200,6 +237,7 @@ async function parseArguments(argv) {
 }
 
 export async function acquireLitteraturbankenJerusalemI({ workspace = DEFAULT_WORKSPACE } = {}) {
+  await loadReviewedSourceRecord();
   const workspaceRoot = resolve(workspace);
   await mkdir(workspaceRoot, { recursive: true, mode: 0o700 });
   const response = await fetch(EPUB_URL, {
@@ -316,9 +354,6 @@ async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  if (!process.argv.slice(2).some(argument => argument === "--help" || argument === "-h")) {
-    assertExternalCorpusOperationDisabled("acquire-litteraturbanken-jerusalem-i-private-corpus.mjs");
-  }
   main().then(() => {}).catch(error => {
     process.stderr.write((error instanceof Error ? error.message : "DATA-176 acquisition failed.") + "\n");
     process.exitCode = 1;

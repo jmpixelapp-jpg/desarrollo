@@ -103,7 +103,7 @@ test("context scoring selects the financial sense and retains source evidence", 
     text,
     entries: loaded.entries
   });
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify(result));
   assert.equal(result.coverage.occurrenceCount, 1);
   assert.equal(result.coverage.resolvedCount, 1);
   const occurrence = result.occurrences[0];
@@ -123,7 +123,7 @@ test("context scoring selects the river sense rather than the financial sense", 
   const result = analyzeLanguageSemanticContext({
     languageTag: "en", startUtf16: 0, text, entries: loaded.entries
   });
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify(result));
   assert.equal(result.occurrences[0].decision, "resolved");
   assert.equal(result.occurrences[0].selectedSenseId, "river-edge");
 });
@@ -135,7 +135,7 @@ test("surface forms and context cues match case-insensitively while retaining or
   const result = analyzeLanguageSemanticContext({
     languageTag: "en", startUtf16: 0, text, entries: loaded.entries
   });
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify(result));
   const occurrence = result.occurrences[0];
   assert.equal(occurrence.decision, "resolved");
   assert.equal(occurrence.selectedSenseId, "financial-institution");
@@ -170,7 +170,7 @@ test("full Unicode case folding maps expansions back to original grapheme offset
   const result = analyzeLanguageSemanticContext({
     languageTag: "de", startUtf16: 400, text, entries: loaded.entries
   });
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify(result));
   const occurrence = result.occurrences[0];
   assert.equal(occurrence.decision, "resolved");
   assert.equal(occurrence.selectedSenseId, "roadway");
@@ -278,7 +278,7 @@ test("Turkic case folding matches dotted/dotless I without changing source spans
   const result = analyzeLanguageSemanticContext({
     languageTag: "tr", startUtf16: 0, text, entries: loaded.entries
   });
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify(result));
   assert.equal(result.occurrences[0].selectedSenseId, "light");
   assert.equal(text.slice(result.occurrences[0].startUtf16, result.occurrences[0].endUtf16), "IŞIK");
   assert.equal(text.slice(
@@ -294,8 +294,8 @@ test("equal contextual evidence stays ambiguous instead of being guessed", async
     languageTag: "en", startUtf16: 0, text, entries: loaded.entries
   });
   assert.equal(result.status, "partial");
-  assert.equal(result.coverage.ambiguousCount, 1);
-  assert.equal(result.occurrences[0].decision, "ambiguous");
+  assert.equal(result.coverage.ambiguousCount, 1, JSON.stringify(result));
+  assert.equal(result.occurrences[0].decision, "ambiguous", JSON.stringify(result));
   assert.equal(result.occurrences[0].selectedSenseId, null);
   const candidateIds = result.occurrences[0].candidates.map(candidate => candidate.entryId);
   assert.deepEqual(candidateIds, [...candidateIds].sort());
@@ -318,7 +318,7 @@ test("surface matching does not match a lexical substring inside a longer word",
   const result = analyzeLanguageSemanticContext({
     languageTag: "en", startUtf16: 0, text: "Mara is a banker.", entries: loaded.entries
   });
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify(result));
   assert.equal(result.coverage.occurrenceCount, 0);
 });
 
@@ -508,7 +508,7 @@ test("longer semantic surface wins overlapping occurrences without duplicate spa
   const result = analyzeLanguageSemanticContext({
     languageTag: "en", startUtf16: 0, text, entries: loaded.entries
   });
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify(result));
   assert.equal(result.coverage.occurrenceCount, 1);
   assert.equal(result.occurrences[0].surfaceForm, "bank account");
   assert.equal(text.slice(result.occurrences[0].startUtf16, result.occurrences[0].endUtf16), "bank account");

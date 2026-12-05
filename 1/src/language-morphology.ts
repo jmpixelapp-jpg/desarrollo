@@ -103,6 +103,8 @@ export interface LanguageMorphologyCandidate {
     readonly appendPrefix: string;
     readonly removeSuffix: string;
     readonly appendSuffix: string;
+    readonly sourceLemma?: string;
+    readonly replaceStem?: string;
   }[];
 }
 

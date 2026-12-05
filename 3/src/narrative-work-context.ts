@@ -19,7 +19,7 @@ export interface NarrativeWorkCharacterRecord {
   readonly cooccurringEventIds: readonly string[];
   readonly sourceImpactIds: readonly string[];
   readonly targetImpactIds: readonly string[];
-  readonly identityStatus: "not-cross-document-verified";
+  readonly identityStatus: "not-cross-document-verified" | "supported-link" | "ambiguous-link";
 }
 export interface NarrativeWorkCharacterIdentityAssertion {
   readonly assertionId: string;
@@ -55,8 +55,8 @@ function validateEvidence(e: TextEvidence, snapshot: DocumentSnapshot, field: st
 }
 /**
  * Integra informes por documento dentro de una obra. No ordena capítulos ni
- * fusiona identidades entre documentos: esas relaciones requieren evidencia y
- * una anotación explícita que este contrato todavía no recibe.
+ * fusiona identidades entre documentos por coincidencia de IDs. Los vínculos
+ * explícitos requieren dos evidencias exactas, una por documento.
  */
 export function buildNarrativeWorkContext(input: {
   readonly snapshots: readonly DocumentSnapshot[];
@@ -171,8 +171,11 @@ export function buildNarrativeWorkContext(input: {
     const targetSnapshot = snapshots.get(target.documentId)!;
     validateEvidence(assertion.sourceEvidence, sourceSnapshot, "sourceEvidence");
     validateEvidence(assertion.targetEvidence, targetSnapshot, "targetEvidence");
-    identityStatusByCharacter.set(source.scopedCharacterId, assertion.status === "supported" ? "supported-link" : "ambiguous-link");
-    identityStatusByCharacter.set(target.scopedCharacterId, assertion.status === "supported" ? "supported-link" : "ambiguous-link");
+    const identityStatus = assertion.status === "supported" ? "supported-link" : "ambiguous-link";
+    for(const scopedId of [source.scopedCharacterId, target.scopedCharacterId]) {
+      const previous = identityStatusByCharacter.get(scopedId);
+      identityStatusByCharacter.set(scopedId, previous === "ambiguous-link" || identityStatus === "ambiguous-link" ? "ambiguous-link" : identityStatus);
+    }
     characterIdentityLinks.push(Object.freeze({...assertion}));
   }
   const charactersWithIdentity = characters.map(character => Object.freeze({...character,

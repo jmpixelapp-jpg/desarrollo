@@ -127,6 +127,14 @@ test("processLanguageDocument joins verified morphology and syntax into grammati
   assert.equal(profile.candidates[0].relations[1].dependent.surfaceForm, "lamp");
   assert.equal(profile.candidates[0].relations[1].dependent.syntaxUpos, "NOUN");
   assert.equal(profile.candidates[0].relations[1].head.surfaceForm, "shines");
+  const subject = profile.candidates[0].relations.find(item => item.dependency.relation === "nsubj");
+  assert.deepEqual(subject.dependent.morphologyAnalyses[0].features, { Number: ["Sing"] });
+  assert.deepEqual(subject.head.morphologyAnalyses[0].features, {
+    Mood: ["Ind"], Number: ["Sing"], Person: ["3"], Tense: ["Pres"], VerbForm: ["Fin"]
+  });
+  const determiner = profile.candidates[0].relations.find(item => item.dependency.relation === "det");
+  assert.deepEqual(determiner.dependent.morphologyAnalyses[0].features, {});
+  assert.deepEqual(determiner.head.morphologyAnalyses[0].features, { Number: ["Sing"] });
 });
 
 
@@ -391,6 +399,11 @@ test("verified morphology-syntax integration traverses all 30 base locales", asy
     assert.equal(profile.coverage.conflictCount, 0, tag + ": no conflict");
     assert.equal(profile.coverage.unverifiedCount, 0, tag + ": no missing evidence");
     assert.equal(profile.candidates[0].relations[0].dependent.surfaceForm, surface);
+    assert.deepEqual(
+      profile.candidates[0].relations[0].dependent.morphologyAnalyses[0].features,
+      { Number: ["Sing"] },
+      tag + ": all FEATS reach the public runtime relation profile"
+    );
   }
 });
 

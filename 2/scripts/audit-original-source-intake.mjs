@@ -87,7 +87,7 @@ export async function readRegularFile(root,relativePath,label,maxBytes){
        before.mtimeNs!==after.mtimeNs||before.ctimeNs!==after.ctimeNs){
       throw new Error(label+" cambió durante la lectura y requiere una nueva auditoría.");
     }
-    return {path,bytes:buffer.subarray(0,bytesRead),byteLength:bytesRead};
+    return {path,bytes:Buffer.concat(chunks,bytesRead),byteLength:bytesRead};
   }finally{
     await handle.close();
   }

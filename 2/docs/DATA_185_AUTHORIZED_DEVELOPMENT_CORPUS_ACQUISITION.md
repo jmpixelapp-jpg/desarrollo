@@ -121,3 +121,21 @@ La segunda adquisición real [#47477182958](https://github.com/jmpixelapp-jpg/de
 La señal de español es compatible con OCR residual, pero no basta para corregirla automáticamente. Las secuencias griegas de I Canti podrían ser citas clásicas legítimas; los dos caracteres cirílicos deben cotejarse con la edición. El sistema no elimina, translitera ni sustituye caracteres para cambiar el estado de calidad.
 
 Ficha técnica: [DATA-186 — diagnóstico de escritura y dirección sin revelar texto fuente](DATA_186_PRIVACY_SAFE_SOURCE_FIT_DIAGNOSTICS.md). Los nuevos campos agregan solo nombres de escrituras/direcciones y conteos, nunca excerpts ni superficies.
+
+
+## 10. DATA-187 — redacción del informe público (5 de diciembre de 2026)
+
+La revisión del CLI detectó que main() imprimía el array de auditoría completo. Aunque no contenía el cuerpo de las obras, sí incluía filas por fuente con sourceId, sourceLocale y otras métricas identificables. Esto contradecía el comentario del adaptador y la promesa del workflow de publicar exclusivamente agregados.
+
+**Corrección implementada en la rama de seguimiento:**
+- buildPrivacySafeAggregateSummary() transforma las auditorías detalladas en un único resumen agregado.
+- La salida pública ya no contiene filas, IDs de fuente, títulos, autores, rutas, URL, hashes ni locales individuales.
+- Conserva conteos totales de documentos, bytes, puntos de código, unidades, chunks, advertencias, omisiones, fuentes completas y verificaciones SHA-256.
+- Conserva conteos agregados de estados de ajuste lingüístico, escritura, dirección y métricas por escritura/capa, sin asociarlos a una fuente concreta.
+- El manifiesto y los resultados por fuente permanecen en el workspace privado para auditoría local.
+
+**Regresión añadida:** authorized-development-corpus.test.mjs crea un workspace con fixtures sintéticos y prueba que el informe público reconcilia métricas agregadas y no contiene IDs, título, autor, ruta ni commit de cada fuente. No descarga ni introduce nuevo material externo.
+
+**Estado de validación:** el commit anterior de DATA-185 completó el build y las pruebas específicas; la suite completa de Área 2 fue cancelada por concurrencia y la adquisición real se omitió en el evento pull_request. Este cambio requiere CI nueva sobre la rama de seguimiento. No eleva cobertura DATA-30 ni gates.
+
+**Siguiente paso:** completar CI de la rama de seguimiento y, después de integrar DATA-185, ejecutar la adquisición privada autorizada en el entorno previsto y revisar las advertencias de escritura/dirección antes de ampliar las fuentes.

@@ -804,7 +804,7 @@ test("handles very large sentence collections without argument-spread overflow",
 test("recognizes explicit flashback and retrospective cues without treating them as causal links", () => {
  const cases=[
   ["Mara opened the door. In a flashback, she left.","en"],
-  ["Mara abrió la puerta. En un flashback, ella se marchó.","es"]
+  ["Mara abrió la puerta. Años antes, ella se marchó.","es"]
  ];
  for(const [text,language] of cases){
   const result=identifyNarrativeTemporalRelationCandidates(analyze(text,language));

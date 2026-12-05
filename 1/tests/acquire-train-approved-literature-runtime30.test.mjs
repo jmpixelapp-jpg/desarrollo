@@ -11,7 +11,8 @@ test("extractors strip only metadata and transport markers",()=>{
 });
 test("sampling is bounded by Unicode code points and preserves real text only in memory",()=>{
  const value="あ🙂".repeat(5000),sample=sampleTextEvenly(value,4000);
- assert.ok(Array.from(sample).length<=4000);
+ assert.equal(Array.from(sample).length,4000);
+ assert.equal(Array.from(sampleTextEvenly(value,6000)).length,6000);
  assert.equal(sample.includes("あ"),true);
  assert.equal(sample.includes("🙂"),true);
 });

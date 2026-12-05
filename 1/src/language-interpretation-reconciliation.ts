@@ -1,0 +1,763 @@
+/**
+ * Cross-layer interpretation ledger for RUNTIME-30.
+ *
+ * This module does not infer language facts. It reconciles the exact-span
+ * outputs of the morphology, syntax, morphosyntax, contextual-meaning,
+ * semantic-role and pragmatics engines, preserving ambiguity and conflict.
+ */
+import { resolveLanguageTag } from "./language-catalog.js";
+import type { LanguageMorphologyResult } from "./language-morphology.js";
+import type { LanguageSyntaxSentenceResult } from "./language-syntax.js";
+import type { LanguageMorphosyntaxRelationsResult } from "./language-morphosyntax-relations.js";
+import type { LanguageSemanticContextResult } from "./language-semantic-context.js";
+import type { LanguageSemanticRelationsResult } from "./language-semantic-relations.js";
+import type { LanguagePragmaticsResult } from "./language-pragmatics.js";
+
+export const LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION = "1.0.0" as const;
+export const LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION = "0.1.0" as const;
+
+type DimensionStatus = "complete" | "partial" | "unavailable";
+type SourceRange = {
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly textLengthUtf16: number;
+};
+
+export interface LanguageInterpretationReconciliationInput {
+  readonly languageTag: string;
+  readonly sentence: LanguageSyntaxSentenceResult;
+  readonly morphology?: LanguageMorphologyResult;
+  readonly grammaticalRelations?: LanguageMorphosyntaxRelationsResult;
+  readonly contextualMeaning?: LanguageSemanticContextResult;
+  readonly semanticRoles?: LanguageSemanticRelationsResult;
+  readonly pragmatics?: LanguagePragmaticsResult;
+}
+
+export type LanguageInterpretationFindingCode =
+  | "syntax-template-unmatched"
+  | "syntax-annotation-ambiguous"
+  | "morphology-result-not-supplied"
+  | "morphology-resource-unavailable"
+  | "morphology-syntax-token-gap"
+  | "grammatical-relations-not-supplied"
+  | "grammatical-relations-unavailable"
+  | "grammatical-relations-conflict"
+  | "grammatical-feature-conflict"
+  | "contextual-meaning-not-supplied"
+  | "contextual-meaning-unavailable"
+  | "contextual-sense-ambiguous"
+  | "contextual-sense-abstained"
+  | "semantic-roles-not-supplied"
+  | "semantic-frames-unavailable"
+  | "semantic-role-conflict"
+  | "pragmatics-not-supplied"
+  | "pragmatics-resource-unavailable"
+  | "pragmatic-pattern-ambiguous"
+  | "pragmatic-pattern-candidate-only";
+
+export interface LanguageInterpretationFinding {
+  readonly code: LanguageInterpretationFindingCode;
+  readonly layer: "syntax" | "morphology" | "grammatical-relations" |
+    "contextual-meaning" | "semantic-roles" | "pragmatics";
+  readonly severity: "notice" | "warning" | "conflict";
+  readonly sourceSpan?: {
+    readonly startUtf16: number;
+    readonly endUtf16: number;
+  };
+}
+
+export interface LanguageInterpretationEvidenceReference {
+  readonly layer: "morphology" | "syntax" | "contextual-meaning" |
+    "semantic-roles" | "pragmatics";
+  readonly resourceId: string;
+  readonly resourceSha256: string;
+  readonly sourceReference: string;
+  readonly reviewEvidenceReference: string;
+  readonly reviewerReferences: readonly string[];
+  readonly reviewedAt: string;
+}
+
+export interface LanguageInterpretationSenseDecision {
+  readonly surfaceForm: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly decision: "resolved" | "ambiguous" | "abstained";
+  readonly selectedSenseId: string | null;
+  readonly candidateSenseIds: readonly string[];
+  readonly candidateLabels: readonly string[];
+}
+
+export interface LanguageInterpretationSemanticRoleDecision {
+  readonly frameId: string;
+  readonly frameLabel: string;
+  readonly predicateLemma: string;
+  readonly dependencyRelation: string;
+  readonly semanticRole: string;
+  readonly predicateSpan: { readonly startUtf16: number; readonly endUtf16: number };
+  readonly argumentSpan: { readonly startUtf16: number; readonly endUtf16: number };
+  readonly argumentText: string;
+  readonly evidenceStatus: string;
+  readonly supported: boolean;
+}
+
+export interface LanguageInterpretationPragmaticDecision {
+  readonly expression: string;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly decision: "recognized" | "ambiguous" | "candidate";
+  readonly interpretationStatus: "figurative" | "pragmatic" | "undetermined";
+  readonly selectedEntryId: string | null;
+  readonly interpretation: string | null;
+  readonly literalInterpretation: string | null;
+  readonly culturalNote: string | null;
+  readonly register: string | null;
+  readonly candidateEntryIds: readonly string[];
+}
+
+export interface LanguageInterpretationReconciliationSuccess {
+  readonly schemaVersion: typeof LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION;
+  readonly engineVersion: typeof LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION;
+  readonly operation: "reconcile-language-interpretation-evidence";
+  readonly status: "complete" | "partial";
+  readonly language: {
+    readonly tag: string;
+    readonly baseLanguage: string;
+    readonly resolution: "exact-variant";
+  };
+  readonly sentence: {
+    readonly index: number;
+    readonly startUtf16: number;
+    readonly endUtf16: number;
+    readonly text: string;
+    readonly syntaxStatus: "analyzed" | "ambiguous" | "unmatched";
+  };
+  readonly coverage: {
+    readonly morphology: {
+      readonly status: DimensionStatus;
+      readonly syntaxTokenCount: number;
+      readonly alignedTokenCount: number;
+      readonly missingSyntaxTokenCount: number;
+      readonly ambiguousTokenCount: number;
+      readonly unmatchedTokenCount: number;
+    };
+    readonly syntax: {
+      readonly status: DimensionStatus;
+      readonly candidateCount: number;
+      readonly tokenCount: number;
+      readonly dependencyCount: number;
+      readonly clauseCount: number;
+    };
+    readonly grammaticalRelations: {
+      readonly status: DimensionStatus;
+      readonly dependencyCount: number;
+      readonly consistentCount: number;
+      readonly ambiguousCount: number;
+      readonly conflictCount: number;
+      readonly unverifiedCount: number;
+      readonly featureConflictCount: number;
+    };
+    readonly contextualMeaning: {
+      readonly status: DimensionStatus;
+      readonly occurrenceCount: number;
+      readonly resolvedCount: number;
+      readonly ambiguousCount: number;
+      readonly abstainedCount: number;
+    };
+    readonly semanticRoles: {
+      readonly status: DimensionStatus;
+      readonly frameCount: number;
+      readonly roleCount: number;
+      readonly supportedRoleCount: number;
+      readonly conflictCount: number;
+    };
+    readonly pragmatics: {
+      readonly status: DimensionStatus;
+      readonly occurrenceCount: number;
+      readonly recognizedCount: number;
+      readonly ambiguousCount: number;
+      readonly candidateOnlyCount: number;
+    };
+    readonly allDimensionsComplete: boolean;
+  };
+  readonly senseDecisions: readonly LanguageInterpretationSenseDecision[];
+  readonly semanticRoleDecisions: readonly LanguageInterpretationSemanticRoleDecision[];
+  readonly pragmaticDecisions: readonly LanguageInterpretationPragmaticDecision[];
+  readonly findings: readonly LanguageInterpretationFinding[];
+  readonly evidence: readonly LanguageInterpretationEvidenceReference[];
+  readonly warnings: readonly string[];
+  readonly limitations: readonly string[];
+}
+
+export interface LanguageInterpretationReconciliationFailure {
+  readonly schemaVersion: typeof LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION;
+  readonly engineVersion: typeof LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION;
+  readonly operation: "reconcile-language-interpretation-evidence";
+  readonly status: "rejected";
+  readonly language: null;
+  readonly sentence: null;
+  readonly error: { readonly code: string; readonly message: string };
+}
+
+export type LanguageInterpretationReconciliationResult =
+  | LanguageInterpretationReconciliationSuccess
+  | LanguageInterpretationReconciliationFailure;
+
+const LIMITATIONS = Object.freeze([
+  "Este informe reconcilia evidencia de motores separados; no es un parser abierto ni un modelo semántico general.",
+  "Una salida complete describe la cobertura de las capas suministradas para esta oración, no la aceptación lingüística del idioma ni la comprensión completa del documento.",
+  "Las decisiones dependen de paquetes propios revisados y de sus anotaciones; no se inventan sentidos, dependencias, roles, intenciones ni equivalencias culturales.",
+  "Los textos literarios externos autorizados pueden servir como entradas técnicas no anotadas, pero no se convierten en gold ni en datos derivados.",
+  "La aceptación lingüística requiere revisión humana independiente por idioma y variante, adjudicación y evidencia de competencia autenticada."
+]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function onlyKeys(value: Record<string, unknown>, allowed: readonly string[]): boolean {
+  return Object.keys(value).every(key => allowed.includes(key));
+}
+
+function safeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value);
+}
+
+function rejected(code: string, message: string): LanguageInterpretationReconciliationFailure {
+  return Object.freeze({
+    schemaVersion: LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION,
+    engineVersion: LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION,
+    operation: "reconcile-language-interpretation-evidence",
+    status: "rejected",
+    language: null,
+    sentence: null,
+    error: Object.freeze({ code, message })
+  });
+}
+
+function validateLayerMetadata(
+  layer: unknown,
+  languageTag: string,
+  sentence: LanguageSyntaxSentenceResult,
+  spanMode: "exact" | "covers"
+): string | null {
+  if (!isRecord(layer) || !isRecord(layer.language) || layer.language.tag !== languageTag ||
+      !isRecord(layer.source)) return "layer-locale-or-source-mismatch";
+  const source = layer.source;
+  if (!safeInteger(source.startUtf16) || !safeInteger(source.endUtf16) ||
+      !safeInteger(source.textLengthUtf16) || source.startUtf16 < 0 ||
+      source.endUtf16 < source.startUtf16 ||
+      source.endUtf16 - source.startUtf16 !== source.textLengthUtf16) {
+    return "layer-source-range-invalid";
+  }
+  if (spanMode === "exact" &&
+      (source.startUtf16 !== sentence.startUtf16 || source.endUtf16 !== sentence.endUtf16 ||
+       source.textLengthUtf16 !== sentence.text.length)) return "layer-sentence-span-mismatch";
+  if (spanMode === "covers" &&
+      (source.startUtf16 > sentence.startUtf16 || source.endUtf16 < sentence.endUtf16)) {
+    return "layer-does-not-cover-sentence";
+  }
+  return null;
+}
+
+function uniqueSyntaxTokens(sentence: LanguageSyntaxSentenceResult):
+  | { readonly tokens: readonly { readonly id: number; readonly startUtf16: number; readonly endUtf16: number; readonly text: string; readonly upos: string }[]; readonly error: null }
+  | { readonly tokens: readonly []; readonly error: string } {
+  const tokens = new Map<string, { id: number; startUtf16: number; endUtf16: number; text: string; upos: string }>();
+  for (const candidate of sentence.candidates) {
+    if (!Array.isArray(candidate.tokens) || !Array.isArray(candidate.dependencies)) {
+      return { tokens: Object.freeze([]), error: "syntax-candidate-structure-invalid" };
+    }
+    const candidateIds = new Set<number>();
+    for (const token of candidate.tokens) {
+      if (!safeInteger(token.id) || token.id < 1 || !safeInteger(token.startUtf16) ||
+          !safeInteger(token.endUtf16) || token.startUtf16 < sentence.startUtf16 ||
+          token.endUtf16 > sentence.endUtf16 || token.endUtf16 <= token.startUtf16 ||
+          token.endUtf16 - token.startUtf16 !== token.text.length ||
+          sentence.text.slice(token.startUtf16 - sentence.startUtf16,
+            token.endUtf16 - sentence.startUtf16) !== token.text || candidateIds.has(token.id)) {
+        return { tokens: Object.freeze([]), error: "syntax-token-source-span-invalid" };
+      }
+      candidateIds.add(token.id);
+      const key = token.startUtf16 + ":" + token.endUtf16 + ":" + token.text;
+      const previous = tokens.get(key);
+      if (previous === undefined) {
+        tokens.set(key, {
+          id: token.id,
+          startUtf16: token.startUtf16,
+          endUtf16: token.endUtf16,
+          text: token.text,
+          upos: token.upos
+        });
+      }
+    }
+    for (const dependency of candidate.dependencies) {
+      if (!candidateIds.has(dependency.dependentId) ||
+          (dependency.headId !== 0 && !candidateIds.has(dependency.headId)) ||
+          typeof dependency.relation !== "string" || dependency.relation.length === 0) {
+        return { tokens: Object.freeze([]), error: "syntax-dependency-reference-invalid" };
+      }
+    }
+  }
+  return { tokens: Object.freeze([...tokens.values()].sort((a, b) =>
+    a.startUtf16 - b.startUtf16 || a.endUtf16 - b.endUtf16
+  )), error: null };
+}
+
+function pushFinding(
+  findings: LanguageInterpretationFinding[],
+  code: LanguageInterpretationFindingCode,
+  layer: LanguageInterpretationFinding["layer"],
+  severity: LanguageInterpretationFinding["severity"],
+  startUtf16?: number,
+  endUtf16?: number
+): void {
+  findings.push(Object.freeze({
+    code,
+    layer,
+    severity,
+    ...(startUtf16 === undefined || endUtf16 === undefined ? {} : {
+      sourceSpan: Object.freeze({ startUtf16, endUtf16 })
+    })
+  }));
+}
+
+export function reconcileLanguageInterpretationEvidence(
+  input: unknown
+): LanguageInterpretationReconciliationResult {
+  if (!isRecord(input) || !onlyKeys(input, [
+    "languageTag", "sentence", "morphology", "grammaticalRelations",
+    "contextualMeaning", "semanticRoles", "pragmatics"
+  ]) || typeof input.languageTag !== "string" || !isRecord(input.sentence)) {
+    return rejected("invalid-interpretation-input",
+      "Se requiere un tag exacto, una oración sintáctica y resultados tipados de las capas disponibles.");
+  }
+
+  const locale = resolveLanguageTag(input.languageTag);
+  if (locale.status !== "catalogued") {
+    return rejected("unsupported-interpretation-locale", "El idioma o variante no está catalogado.");
+  }
+
+  const sentence = input.sentence as unknown as LanguageSyntaxSentenceResult;
+  if (!safeInteger(sentence.index) || !safeInteger(sentence.startUtf16) ||
+      !safeInteger(sentence.endUtf16) || sentence.startUtf16 < 0 ||
+      sentence.endUtf16 < sentence.startUtf16 || typeof sentence.text !== "string" ||
+      sentence.endUtf16 - sentence.startUtf16 !== sentence.text.length ||
+      !["analyzed", "ambiguous", "unmatched"].includes(sentence.status) ||
+      !Array.isArray(sentence.candidates)) {
+    return rejected("invalid-syntax-sentence", "Los offsets o el estado de la oración sintáctica son inválidos.");
+  }
+  if ((sentence.status === "unmatched" && sentence.candidates.length !== 0) ||
+      (sentence.status !== "unmatched" && sentence.candidates.length === 0)) {
+    return rejected("syntax-status-candidate-mismatch",
+      "El estado unmatched exige cero candidatos y los demás estados exigen al menos uno.");
+  }
+
+  const syntaxTokenResult = uniqueSyntaxTokens(sentence);
+  if (syntaxTokenResult.error !== null) {
+    return rejected(syntaxTokenResult.error, "La anotación sintáctica contiene tokens o dependencias inválidos.");
+  }
+  const syntaxTokens = syntaxTokenResult.tokens;
+
+  const morphology = input.morphology as LanguageMorphologyResult | undefined;
+  const grammaticalRelations = input.grammaticalRelations as LanguageMorphosyntaxRelationsResult | undefined;
+  const contextualMeaning = input.contextualMeaning as LanguageSemanticContextResult | undefined;
+  const semanticRoles = input.semanticRoles as LanguageSemanticRelationsResult | undefined;
+  const pragmatics = input.pragmatics as LanguagePragmaticsResult | undefined;
+
+  const findings: LanguageInterpretationFinding[] = [];
+  const evidence: LanguageInterpretationEvidenceReference[] = [];
+  const evidenceKeys = new Set<string>();
+  const addEvidence = (layer: LanguageInterpretationEvidenceReference["layer"], raw: unknown): void => {
+    if (!isRecord(raw) || typeof raw.resourceId !== "string" ||
+        typeof raw.resourceSha256 !== "string" || typeof raw.sourceReference !== "string" ||
+        typeof raw.reviewEvidenceReference !== "string" || !Array.isArray(raw.reviewerReferences) ||
+        !raw.reviewerReferences.every(item => typeof item === "string") ||
+        typeof raw.reviewedAt !== "string") return;
+    const key = [layer, raw.resourceId, raw.resourceSha256].join(":");
+    if (evidenceKeys.has(key)) return;
+    evidenceKeys.add(key);
+    evidence.push(Object.freeze({
+      layer,
+      resourceId: raw.resourceId,
+      resourceSha256: raw.resourceSha256,
+      sourceReference: raw.sourceReference,
+      reviewEvidenceReference: raw.reviewEvidenceReference,
+      reviewerReferences: Object.freeze([...raw.reviewerReferences] as string[]),
+      reviewedAt: raw.reviewedAt
+    }));
+  };
+
+  let morphologyStatus: DimensionStatus = "unavailable";
+  let alignedTokenCount = 0;
+  let missingSyntaxTokenCount = syntaxTokens.length;
+  let ambiguousTokenCount = 0;
+  let unmatchedTokenCount = 0;
+  const morphologyBySpan = new Map<string, { status: "analyzed" | "ambiguous" | "unmatched" }>();
+
+  if (morphology === undefined) {
+    pushFinding(findings, "morphology-result-not-supplied", "morphology", "notice");
+  } else if (morphology.status === "rejected") {
+    return rejected("morphology-result-rejected", "La capa morfológica rechazó la oración.");
+  } else {
+    const metadataError = validateLayerMetadata(morphology, locale.canonicalTag, sentence, "covers");
+    if (metadataError !== null) return rejected("morphology-" + metadataError,
+      "La morfología no pertenece al mismo idioma o no cubre exactamente el fragmento.");
+    morphologyStatus = morphology.status === "unavailable" ? "unavailable" : morphology.status;
+    if (morphology.status === "unavailable") {
+      pushFinding(findings, "morphology-resource-unavailable", "morphology", "notice");
+    } else {
+      for (const token of morphology.tokens) {
+        const overlaps = token.startUtf16 < sentence.endUtf16 && token.endUtf16 > sentence.startUtf16;
+        if (!overlaps) continue;
+        if (token.startUtf16 < sentence.startUtf16 || token.endUtf16 > sentence.endUtf16 ||
+            token.endUtf16 - token.startUtf16 !== token.surfaceForm.length ||
+            sentence.text.slice(token.startUtf16 - sentence.startUtf16,
+              token.endUtf16 - sentence.startUtf16) !== token.surfaceForm) {
+          return rejected("morphology-token-source-span-invalid",
+            "Un token morfológico cruza el límite de oración o no coincide con el texto fuente.");
+        }
+        morphologyBySpan.set(
+          token.startUtf16 + ":" + token.endUtf16 + ":" + token.surfaceForm,
+          { status: token.status }
+        );
+        for (const candidate of token.candidates) {
+          for (const provenance of candidate.provenance) addEvidence("morphology", provenance);
+        }
+      }
+      for (const token of syntaxTokens) {
+        const match = morphologyBySpan.get(token.startUtf16 + ":" + token.endUtf16 + ":" + token.text);
+        if (match === undefined) {
+          missingSyntaxTokenCount += 0;
+          continue;
+        }
+        alignedTokenCount += 1;
+        if (match.status === "ambiguous") ambiguousTokenCount += 1;
+        if (match.status === "unmatched") unmatchedTokenCount += 1;
+      }
+      missingSyntaxTokenCount = Math.max(0, syntaxTokens.length - alignedTokenCount);
+      if (missingSyntaxTokenCount > 0) {
+        pushFinding(findings, "morphology-syntax-token-gap", "morphology", "warning");
+      }
+      morphologyStatus = morphology.status === "complete" &&
+        missingSyntaxTokenCount === 0 && ambiguousTokenCount === 0 && unmatchedTokenCount === 0
+        ? "complete"
+        : "partial";
+    }
+  }
+
+  let syntaxStatus: DimensionStatus = sentence.status === "analyzed" ? "complete" : "partial";
+  if (sentence.status === "unmatched") {
+    syntaxStatus = "partial";
+    pushFinding(findings, "syntax-template-unmatched", "syntax", "warning");
+  } else if (sentence.status === "ambiguous") {
+    syntaxStatus = "partial";
+    pushFinding(findings, "syntax-annotation-ambiguous", "syntax", "warning");
+  }
+  for (const candidate of sentence.candidates) {
+    addEvidence("syntax", {
+      resourceId: candidate.resourceId,
+      resourceSha256: candidate.provenance.resourceSha256,
+      sourceReference: candidate.provenance.sourceReference,
+      reviewEvidenceReference: candidate.provenance.reviewEvidenceReference,
+      reviewerReferences: candidate.provenance.reviewerReferences,
+      reviewedAt: candidate.provenance.reviewedAt
+    });
+  }
+  const syntaxDependencyCount = sentence.candidates.reduce(
+    (total, candidate) => total + candidate.dependencies.length, 0
+  );
+  const syntaxClauseCount = sentence.candidates.reduce(
+    (total, candidate) => total + candidate.clauses.length, 0
+  );
+
+  let grammaticalStatus: DimensionStatus = "unavailable";
+  let grammaticalDependencyCount = 0;
+  let grammaticalConsistentCount = 0;
+  let grammaticalAmbiguousCount = 0;
+  let grammaticalConflictCount = 0;
+  let grammaticalUnverifiedCount = 0;
+  let featureConflictCount = 0;
+
+  if (grammaticalRelations === undefined) {
+    pushFinding(findings, "grammatical-relations-not-supplied", "grammatical-relations", "notice");
+  } else if (grammaticalRelations.status === "rejected") {
+    return rejected("grammatical-relations-result-rejected", "La reconciliación gramatical rechazó la oración.");
+  } else {
+    const metadataError = validateLayerMetadata(
+      grammaticalRelations, locale.canonicalTag, sentence, "exact"
+    );
+    if (metadataError !== null) return rejected("grammatical-relations-" + metadataError,
+      "Las relaciones gramaticales no pertenecen al mismo idioma y fragmento exacto.");
+    grammaticalStatus = grammaticalRelations.status === "unavailable"
+      ? "unavailable" : grammaticalRelations.status;
+    if (grammaticalRelations.status === "unavailable") {
+      pushFinding(findings, "grammatical-relations-unavailable", "grammatical-relations", "notice");
+    } else {
+      for (const candidate of grammaticalRelations.candidates) {
+        grammaticalDependencyCount += candidate.relations.length;
+        for (const relation of candidate.relations) {
+          if (relation.status === "consistent") grammaticalConsistentCount += 1;
+          else if (relation.status === "ambiguous") grammaticalAmbiguousCount += 1;
+          else if (relation.status === "conflict") grammaticalConflictCount += 1;
+          else grammaticalUnverifiedCount += 1;
+          featureConflictCount += relation.featureCompatibilityChecks
+            .filter(check => check.status === "conflict").length;
+        }
+        if (candidate.clauseEvidence !== null) {
+          addEvidence("syntax", {
+            resourceId: candidate.clauseEvidence.provenance.sourceReference,
+            resourceSha256: candidate.clauseEvidence.provenance.resourceSha256,
+            sourceReference: candidate.clauseEvidence.provenance.sourceReference,
+            reviewEvidenceReference: candidate.clauseEvidence.provenance.reviewEvidenceReference,
+            reviewerReferences: candidate.clauseEvidence.provenance.reviewerReferences,
+            reviewedAt: candidate.clauseEvidence.provenance.reviewedAt
+          });
+        }
+      }
+      if (grammaticalConflictCount > 0) {
+        pushFinding(findings, "grammatical-relations-conflict", "grammatical-relations", "conflict");
+      }
+      if (featureConflictCount > 0) {
+        pushFinding(findings, "grammatical-feature-conflict", "grammatical-relations", "conflict");
+      }
+    }
+  }
+
+  let contextualStatus: DimensionStatus = "unavailable";
+  const senseDecisions: LanguageInterpretationSenseDecision[] = [];
+  if (contextualMeaning === undefined) {
+    pushFinding(findings, "contextual-meaning-not-supplied", "contextual-meaning", "notice");
+  } else if (contextualMeaning.status === "rejected") {
+    return rejected("contextual-meaning-result-rejected", "La capa de significado contextual rechazó la oración.");
+  } else {
+    const metadataError = validateLayerMetadata(contextualMeaning, locale.canonicalTag, sentence, "exact");
+    if (metadataError !== null) return rejected("contextual-meaning-" + metadataError,
+      "El significado contextual no pertenece al mismo idioma y fragmento exacto.");
+    contextualStatus = contextualMeaning.status === "unavailable"
+      ? "unavailable" : contextualMeaning.status;
+    if (contextualMeaning.status === "unavailable") {
+      pushFinding(findings, "contextual-meaning-unavailable", "contextual-meaning", "notice");
+    } else {
+      for (const occurrence of contextualMeaning.occurrences) {
+        if (occurrence.startUtf16 < sentence.startUtf16 || occurrence.endUtf16 > sentence.endUtf16 ||
+            occurrence.endUtf16 <= occurrence.startUtf16 ||
+            sentence.text.slice(occurrence.startUtf16 - sentence.startUtf16,
+              occurrence.endUtf16 - sentence.startUtf16) !== occurrence.surfaceForm) {
+          return rejected("contextual-sense-source-span-invalid",
+            "Una decisión de sentido contextual no coincide con el fragmento fuente.");
+        }
+        senseDecisions.push(Object.freeze({
+          surfaceForm: occurrence.surfaceForm,
+          startUtf16: occurrence.startUtf16,
+          endUtf16: occurrence.endUtf16,
+          decision: occurrence.decision,
+          selectedSenseId: occurrence.selectedSenseId,
+          candidateSenseIds: Object.freeze(occurrence.candidates.map(candidate => candidate.senseId)),
+          candidateLabels: Object.freeze(occurrence.candidates.map(candidate => candidate.senseLabel))
+        }));
+        for (const candidate of occurrence.candidates) addEvidence("contextual-meaning", candidate.provenance);
+        if (occurrence.decision === "ambiguous") {
+          pushFinding(findings, "contextual-sense-ambiguous", "contextual-meaning", "warning",
+            occurrence.startUtf16, occurrence.endUtf16);
+        } else if (occurrence.decision === "abstained") {
+          pushFinding(findings, "contextual-sense-abstained", "contextual-meaning", "notice",
+            occurrence.startUtf16, occurrence.endUtf16);
+        }
+      }
+    }
+  }
+
+  let semanticRolesStatus: DimensionStatus = "unavailable";
+  const semanticRoleDecisions: LanguageInterpretationSemanticRoleDecision[] = [];
+  let semanticRoleFrameCount = 0;
+  let semanticRoleSupportedCount = 0;
+  let semanticRoleConflictCount = 0;
+  if (semanticRoles === undefined) {
+    pushFinding(findings, "semantic-roles-not-supplied", "semantic-roles", "notice");
+  } else if (semanticRoles.status === "rejected") {
+    return rejected("semantic-role-result-rejected", "La capa de roles semánticos rechazó la oración.");
+  } else {
+    const metadataError = validateLayerMetadata(semanticRoles, locale.canonicalTag, sentence, "exact");
+    if (metadataError !== null) return rejected("semantic-roles-" + metadataError,
+      "Los roles semánticos no pertenecen al mismo idioma y fragmento exacto.");
+    semanticRolesStatus = semanticRoles.status === "unavailable" ? "unavailable" : semanticRoles.status;
+    if (semanticRoles.status === "unavailable") {
+      pushFinding(findings, "semantic-frames-unavailable", "semantic-roles", "notice");
+    } else {
+      semanticRoleFrameCount = semanticRoles.candidates.length;
+      for (const frame of semanticRoles.candidates) {
+        addEvidence("semantic-roles", frame.provenance);
+        for (const relation of frame.relations) {
+          if (relation.predicate.startUtf16 < sentence.startUtf16 ||
+              relation.predicate.endUtf16 > sentence.endUtf16 ||
+              relation.argument.startUtf16 < sentence.startUtf16 ||
+              relation.argument.endUtf16 > sentence.endUtf16 ||
+              sentence.text.slice(relation.predicate.startUtf16 - sentence.startUtf16,
+                relation.predicate.endUtf16 - sentence.startUtf16) !== relation.predicate.text ||
+              sentence.text.slice(relation.argument.startUtf16 - sentence.startUtf16,
+                relation.argument.endUtf16 - sentence.startUtf16) !== relation.argument.text) {
+            return rejected("semantic-role-source-span-invalid",
+              "Un rol semántico contiene un predicado o argumento desalineado con el texto fuente.");
+          }
+          semanticRoleDecisions.push(Object.freeze({
+            frameId: frame.frameId,
+            frameLabel: frame.frameLabel,
+            predicateLemma: frame.predicateLemma,
+            dependencyRelation: relation.dependencyRelation,
+            semanticRole: relation.semanticRole,
+            predicateSpan: Object.freeze({
+              startUtf16: relation.predicate.startUtf16, endUtf16: relation.predicate.endUtf16
+            }),
+            argumentSpan: Object.freeze({
+              startUtf16: relation.argument.startUtf16, endUtf16: relation.argument.endUtf16
+            }),
+            argumentText: relation.argument.text,
+            evidenceStatus: relation.status,
+            supported: relation.supported
+          }));
+          if (relation.supported) semanticRoleSupportedCount += 1;
+          if (relation.status === "syntax-conflict" || relation.status === "morphology-conflict") {
+            semanticRoleConflictCount += 1;
+            pushFinding(findings, "semantic-role-conflict", "semantic-roles", "conflict",
+              relation.argument.startUtf16, relation.argument.endUtf16);
+          }
+        }
+      }
+      if (semanticRoles.status === "complete" && semanticRoleConflictCount === 0) {
+        semanticRolesStatus = "complete";
+      } else {
+        semanticRolesStatus = "partial";
+      }
+    }
+  }
+
+  let pragmaticsStatus: DimensionStatus = "unavailable";
+  const pragmaticDecisions: LanguageInterpretationPragmaticDecision[] = [];
+  if (pragmatics === undefined) {
+    pushFinding(findings, "pragmatics-not-supplied", "pragmatics", "notice");
+  } else if (pragmatics.status === "rejected") {
+    return rejected("pragmatics-result-rejected", "La capa pragmática rechazó la oración.");
+  } else {
+    const metadataError = validateLayerMetadata(pragmatics, locale.canonicalTag, sentence, "exact");
+    if (metadataError !== null) return rejected("pragmatics-" + metadataError,
+      "La pragmática no pertenece al mismo idioma y fragmento exacto.");
+    pragmaticsStatus = pragmatics.status === "unavailable" ? "unavailable" : pragmatics.status;
+    if (pragmatics.status === "unavailable") {
+      pushFinding(findings, "pragmatics-resource-unavailable", "pragmatics", "notice");
+    } else {
+      for (const occurrence of pragmatics.occurrences) {
+        if (occurrence.startUtf16 < sentence.startUtf16 || occurrence.endUtf16 > sentence.endUtf16 ||
+            occurrence.endUtf16 <= occurrence.startUtf16 ||
+            sentence.text.slice(occurrence.startUtf16 - sentence.startUtf16,
+              occurrence.endUtf16 - sentence.startUtf16) !== occurrence.expression) {
+          return rejected("pragmatic-expression-source-span-invalid",
+            "Una expresión pragmática no coincide con su span en el texto fuente.");
+        }
+        const selected = occurrence.candidates.find(candidate =>
+          candidate.entryId === occurrence.selectedEntryId
+        );
+        pragmaticDecisions.push(Object.freeze({
+          expression: occurrence.expression,
+          startUtf16: occurrence.startUtf16,
+          endUtf16: occurrence.endUtf16,
+          decision: occurrence.decision,
+          interpretationStatus: occurrence.interpretationStatus,
+          selectedEntryId: occurrence.selectedEntryId,
+          interpretation: selected?.interpretation ?? null,
+          literalInterpretation: selected?.literalInterpretation ?? null,
+          culturalNote: selected?.culturalNote ?? null,
+          register: selected?.register ?? null,
+          candidateEntryIds: Object.freeze(occurrence.candidates.map(candidate => candidate.entryId))
+        }));
+        for (const candidate of occurrence.candidates) addEvidence("pragmatics", candidate.provenance);
+        if (occurrence.decision === "ambiguous") {
+          pushFinding(findings, "pragmatic-pattern-ambiguous", "pragmatics", "warning",
+            occurrence.startUtf16, occurrence.endUtf16);
+        } else if (occurrence.decision === "candidate") {
+          pushFinding(findings, "pragmatic-pattern-candidate-only", "pragmatics", "notice",
+            occurrence.startUtf16, occurrence.endUtf16);
+        }
+      }
+    }
+  }
+
+  const coverage = Object.freeze({
+    morphology: Object.freeze({
+      status: morphologyStatus,
+      syntaxTokenCount: syntaxTokens.length,
+      alignedTokenCount,
+      missingSyntaxTokenCount,
+      ambiguousTokenCount,
+      unmatchedTokenCount
+    }),
+    syntax: Object.freeze({
+      status: syntaxStatus,
+      candidateCount: sentence.candidates.length,
+      tokenCount: syntaxTokens.length,
+      dependencyCount: syntaxDependencyCount,
+      clauseCount: syntaxClauseCount
+    }),
+    grammaticalRelations: Object.freeze({
+      status: grammaticalStatus,
+      dependencyCount: grammaticalDependencyCount,
+      consistentCount: grammaticalConsistentCount,
+      ambiguousCount: grammaticalAmbiguousCount,
+      conflictCount: grammaticalConflictCount,
+      unverifiedCount: grammaticalUnverifiedCount,
+      featureConflictCount
+    }),
+    contextualMeaning: Object.freeze({
+      status: contextualStatus,
+      occurrenceCount: senseDecisions.length,
+      resolvedCount: senseDecisions.filter(item => item.decision === "resolved").length,
+      ambiguousCount: senseDecisions.filter(item => item.decision === "ambiguous").length,
+      abstainedCount: senseDecisions.filter(item => item.decision === "abstained").length
+    }),
+    semanticRoles: Object.freeze({
+      status: semanticRolesStatus,
+      frameCount: semanticRoleFrameCount,
+      roleCount: semanticRoleDecisions.length,
+      supportedRoleCount: semanticRoleSupportedCount,
+      conflictCount: semanticRoleConflictCount
+    }),
+    pragmatics: Object.freeze({
+      status: pragmaticsStatus,
+      occurrenceCount: pragmaticDecisions.length,
+      recognizedCount: pragmaticDecisions.filter(item => item.decision === "recognized").length,
+      ambiguousCount: pragmaticDecisions.filter(item => item.decision === "ambiguous").length,
+      candidateOnlyCount: pragmaticDecisions.filter(item => item.decision === "candidate").length
+    }),
+    allDimensionsComplete: [
+      morphologyStatus, syntaxStatus, grammaticalStatus, contextualStatus,
+      semanticRolesStatus, pragmaticsStatus
+    ].every(status => status === "complete")
+  });
+
+  const status = coverage.allDimensionsComplete && findings.length === 0 ? "complete" : "partial";
+  return Object.freeze({
+    schemaVersion: LANGUAGE_INTERPRETATION_RECONCILIATION_SCHEMA_VERSION,
+    engineVersion: LANGUAGE_INTERPRETATION_RECONCILIATION_ENGINE_VERSION,
+    operation: "reconcile-language-interpretation-evidence",
+    status,
+    language: Object.freeze({
+      tag: locale.canonicalTag,
+      baseLanguage: locale.baseLanguage,
+      resolution: "exact-variant"
+    }),
+    sentence: Object.freeze({
+      index: sentence.index,
+      startUtf16: sentence.startUtf16,
+      endUtf16: sentence.endUtf16,
+      text: sentence.text,
+      syntaxStatus: sentence.status
+    }),
+    coverage,
+    senseDecisions: Object.freeze(senseDecisions),
+    semanticRoleDecisions: Object.freeze(semanticRoleDecisions),
+    pragmaticDecisions: Object.freeze(pragmaticDecisions),
+    findings: Object.freeze(findings),
+    evidence: Object.freeze(evidence),
+    warnings: Object.freeze(findings.map(item => item.code)),
+    limitations: LIMITATIONS
+  });
+}

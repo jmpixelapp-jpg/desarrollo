@@ -1,3 +1,5 @@
+> **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
 # Guía maestra de documentación y continuidad — Carpeta 1
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo`  
@@ -56,7 +58,7 @@ La lista oficial y su orden se mantienen en `docs/PRIORIDAD_MAESTRA_DATOS_30_IDI
 | Recursos con derechos definitivos aprobados para este proyecto | **0 acreditados** | La disponibilidad pública o gratuita no prueba permiso de uso/redistribución. |
 | Corpus reales con gold revisado e incorporados | **0 acreditados** | Los fixtures sintéticos actuales solo prueban contratos e integridad técnica. |
 | Gate G-DATA-30 | **BLOQUEADO** | No se puede promover la fase de interpretación. |
-| LNG-012 — interpretación multilingüe | **BLOQUEADA por prioridad** | No iniciar como objetivo de producto hasta completar G-DATA-30. |
+| LNG-012 — interpretación multilingüe | **Desarrollo paralelo; aceptación pendiente** | Desarrollar en Carpeta 3 con contratos disponibles; integrar progresivamente cuando existan entradas reales. |
 
 Este conteo es deliberadamente conservador. No contar como adquisición los códigos BCP 47, perfiles `metadata-only`, etiquetas de escritura, `Intl.Segmenter`, listas pequeñas de palabras, reglas manuales, fixtures sintéticos ni manifiestos que describen datasets todavía ausentes.
 
@@ -68,7 +70,7 @@ Este conteo es deliberadamente conservador. No contar como adquisición los cód
 | LNG-011B | Adquisición local y empaquetado | **No iniciada como adquisición aprobada** | Solo incorporar componentes cuyo uso, almacenamiento y distribución estén autorizados; conservar original, manifestar transformaciones y calcular SHA-256. |
 | LNG-011C | Corpus reales, gold y evaluación | **No acreditada** | Datos representativos por idioma/variante, anotación revisada, derechos confirmados y particiones sin fuga. |
 | LNG-011D | Auditoría total y cierre G-DATA-30 | **Bloqueada** | Evidencia reproducible de que cada una de las 30 fichas cumple todos los criterios. |
-| LNG-012 | Interpretación lingüística correcta | **Bloqueada** | Inicio posterior al cierre formal de G-DATA-30. |
+| LNG-012 | Interpretación lingüística correcta | **Desarrollo en paralelo** | Aceptación integrada según evidencia por idioma y fenómeno; no esperar para desarrollar. |
 
 **Siguiente tarea concreta:** producción de contenido nuevo para los idiomas según AUT-DATA-30: cuatro textos nuevos por cada uno de los 30 idiomas base (120 filas), luego ampliación específica para las 67 variantes y recursos de morfología/sintaxis. LNG-011A.2 queda como antecedente del inventario externo, no como tarea a repetir al recibir «continúa».
 
@@ -204,7 +206,7 @@ No subir contenido cuyo permiso no permita su distribución en el repositorio. E
 7. Añadir pruebas/verificadores solo si hacen falta para ese lote; no crear otro kit vacío como entregable principal.
 8. Actualizar el inventario de contenido creado, el estado, el plan y la bitácora.
 
-La revisión humana, los derechos y la privacidad siguen siendo requisitos para aprobar/integrar, pero no detienen la creación de contenido original. La interpretación LNG-012 de producto continúa bloqueada hasta G-DATA-30.
+La revisión humana, los derechos y la privacidad siguen siendo requisitos para aprobar/integrar, pero no detienen la creación de contenido original. La integración/aceptación de LNG-012 depende de entradas reales y sus propios criterios; su desarrollo independiente continúa en paralelo.
 
 ## 12. Historial de esta guía
 

@@ -2592,3 +2592,10 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - La clave compuesta del índice de diálogo previo ahora incluye también `projectId`, además de documento, revisión, línea temporal y participante.
 - El filtro final ya comprobaba la pertenencia al proyecto; este cambio evita que entradas de proyectos ajenos compartan buckets y contaminen el trabajo de recuperación antes del filtro. La regresión existente mantiene el señuelo de otro proyecto y de otra revisión.
 - Commit de implementación: `a198f5a`. La suite, build y type-check sobre este HEAD siguen pendientes; no se declara validación aprobada.
+
+
+### 2026-12-05 — Corrección de clave en transferencia dialogal
+
+- Al extender la clave del índice de diálogo para incluir `projectId`, la ruta de `precedingDialogueContext` ya lo pasaba, pero la ruta paralela `dialogueKnowledgeTransferContext` conservaba la llamada antigua de cuatro argumentos.
+- Se corrigió el lookup para usar la misma clave compuesta de proyecto, documento, revisión, timeline y personaje. Esto mantiene aislados ambos consumidores del índice y evita una llamada incompatible con la nueva firma.
+- Commit de corrección: `babacce8`. Type-check y suite aún pendientes de ejecución.

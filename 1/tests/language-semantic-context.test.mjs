@@ -297,6 +297,8 @@ test("equal contextual evidence stays ambiguous instead of being guessed", async
   assert.equal(result.coverage.ambiguousCount, 1);
   assert.equal(result.occurrences[0].decision, "ambiguous");
   assert.equal(result.occurrences[0].selectedSenseId, null);
+  const candidateIds = result.occurrences[0].candidates.map(candidate => candidate.entryId);
+  assert.deepEqual(candidateIds, [...candidateIds].sort());
 });
 
 test("insufficient context produces an explicit abstention", async () => {

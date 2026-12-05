@@ -34,12 +34,12 @@ const CUES: Readonly<Record<NarrativeTemporalRelation, readonly string[]>> = Obj
     "after","afterwards","afterward","later","después","luego de","más tarde","más adelante",
     "après","plus tard","nach","danach","später","после","позже","後で","その後","以后","之后",
     "بعد","لاحقا","بعدا","بعد ذلك","بعداً","بعد ذلك",
-    "depois","muitos anos antes","muitos anos atrás","há muitos anos","há décadas","più tardi","danach","daarna","позже","その後","그 후","बाद में","পরে","اس کے بعد",
+    "depois","più tardi","danach","daarna","позже","その後","그 후","बाद में","পরে","اس کے بعد",
     "sonrasında","później","efteråt","پس از آن","setelah itu","sau đó","αργότερα","לאחר מכן",
     "після цього","după aceea","poté","หลังจากนั้น","bagefter","etterpå","அதன் பிறகு","dopo","후에","इसके बाद","এরপর","بعد میں","daha sonra","після цього","αργότερα","אחר כך","пізніше","mai târziu","později","senere","senare","μετά","mai târziu","mais tarde","más tarde","later","senere"
   ]),
   before: Object.freeze([
-    "before","earlier","previously","flashback","in a flashback","years earlier","decades earlier","em flashback","em retrospectiva","anos antes","décadas antes","anos atrás","décadas atrás","antes","anteriormente","años antes","años atrás","décadas antes","mucho antes","tiempo atrás","hace años","en un flashback","en retrospectiva","avant","auparavant","vorher",
+    "before","earlier","previously","flashback","in a flashback","years earlier","decades earlier","em flashback","em retrospectiva","anos antes","décadas antes","anos atrás","décadas atrás","muitos anos antes","muitos anos atrás","há muitos anos","há décadas","antes","anteriormente","años antes","años atrás","décadas antes","mucho antes","tiempo atrás","hace años","en un flashback","en retrospectiva","avant","auparavant","vorher",
     "zuvor","до","ранее","前に","之前","قبل","پیش از","पहले","আগে","önce","przed",
     "före","innan","înainte","před","আগে","اس سے پہلے","öncesinde","wcześniej","tidigare","پیش از آن","sebelumnya","trước đó","νωρίτερα","לפני כן","до цього","înainte de","předtím","ก่อนหน้านั้น","før","før det","அதற்கு முன்",
     "prima di","vor","vooraf","раніше","その前に","그 전에","इससे पहले","তার আগে","اس سے پہلے",

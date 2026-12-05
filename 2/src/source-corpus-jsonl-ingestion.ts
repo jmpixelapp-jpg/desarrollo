@@ -239,7 +239,11 @@ function assertNoDuplicateJsonKeys(line: string, lineNumber: number): void {
       throw new Error("Lista JSON incompleta en línea " + lineNumber + ".");
     }
     if (character === '"') { stringToken(); return; }
-    while (offset < line.length && !/[\\s,\\]}]/u.test(line[offset]!)) offset++;
+    while (offset < line.length) {
+      const next = line[offset]!;
+      if (/\\s/u.test(next) || next === "," || next === "]" || next === "}") break;
+      offset++;
+    }
   };
   value();
   whitespace();

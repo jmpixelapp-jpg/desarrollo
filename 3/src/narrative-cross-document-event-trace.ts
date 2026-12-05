@@ -7,6 +7,8 @@ export const NARRATIVE_CROSS_DOCUMENT_EVENT_TRACE_VERSION = "0.1.0" as const;
 export interface NarrativeCrossDocumentEntityEventContext {
  readonly entityId:string;
  readonly eventIds:readonly string[];
+ readonly cooccurringEventIds:readonly string[];
+ readonly impactEventIds:readonly string[];
  readonly eventEvidence:readonly TextEvidence[];
  readonly impactIds:readonly string[];
  readonly impactEvidence:readonly TextEvidence[];
@@ -22,6 +24,7 @@ export interface NarrativeCrossDocumentRelationEventTrace {
  readonly leftContext:NarrativeCrossDocumentEntityEventContext;
  readonly rightContext:NarrativeCrossDocumentEntityEventContext;
  readonly sharedEventIds:readonly string[];
+ readonly sharedCooccurrenceEventIds:readonly string[];
  readonly interpretation:"cross-document-context-linked-review-required"|"no-event-context-found";
 }
 export interface NarrativeCrossDocumentCycleEventTrace {
@@ -49,6 +52,8 @@ function contextFor(entityId:string,eventIndex:ReadonlyMap<string,readonly Story
  const matchingEvents=eventIndex.get(entityId)??[];
  const matchingImpacts=impactIndex.get(entityId)??[];
  return Object.freeze({entityId,eventIds:Object.freeze([...new Set([...matchingEvents.map(e=>e.eventId),...matchingImpacts.map(i=>i.eventId)])].sort()),
+  cooccurringEventIds:Object.freeze([...new Set(matchingEvents.map(e=>e.eventId))].sort()),
+  impactEventIds:Object.freeze([...new Set(matchingImpacts.map(i=>i.eventId))].sort()),
   eventEvidence:Object.freeze(matchingEvents.map(e=>Object.freeze({...e.evidence}))),
   impactIds:Object.freeze(matchingImpacts.map(i=>i.impactId).sort()),
   impactEvidence:Object.freeze(matchingImpacts.map(i=>Object.freeze({...i.evidence}))),
@@ -106,8 +111,10 @@ export function traceNarrativeReferenceRelationsAcrossEvents(input:{
   const leftContext=getContext(item.entityPair[0]),rightContext=getContext(item.entityPair[1]);
   const rightEventIds=getEventIdSet(item.entityPair[1]);
   const sharedEventIds=leftContext.eventIds.filter(id=>rightEventIds.has(id));
+  const rightCooccurrenceIds=new Set(rightContext.cooccurringEventIds);
+  const sharedCooccurrenceEventIds=leftContext.cooccurringEventIds.filter(id=>rightCooccurrenceIds.has(id));
   const hasContext=leftContext.eventIds.length+rightContext.eventIds.length>0;
-  return Object.freeze({traceId:"cross-event:relation:"+index+":"+item.entityPair.join("::"),entityPair:Object.freeze([...item.entityPair]) as readonly [string,string],claimIds:Object.freeze([...item.claimIds]),sourceDocumentIds:Object.freeze([...item.documentIds]),signals:Object.freeze([...item.signals]),leftContext,rightContext,sharedEventIds:Object.freeze(sharedEventIds),interpretation:hasContext?"cross-document-context-linked-review-required" as const:"no-event-context-found" as const});
+  return Object.freeze({traceId:"cross-event:relation:"+index+":"+item.entityPair.join("::"),entityPair:Object.freeze([...item.entityPair]) as readonly [string,string],claimIds:Object.freeze([...item.claimIds]),sourceDocumentIds:Object.freeze([...item.documentIds]),signals:Object.freeze([...item.signals]),leftContext,rightContext,sharedEventIds:Object.freeze(sharedEventIds),sharedCooccurrenceEventIds:Object.freeze(sharedCooccurrenceEventIds),interpretation:hasContext?"cross-document-context-linked-review-required" as const:"no-event-context-found" as const});
  });
  const cycleTraces:NarrativeCrossDocumentCycleEventTrace[]=cycles.cycles.map((cycle:NarrativeReferenceChainCycleAuditReport["cycles"][number],index:number)=>{
   if(!cycle||!canonicalList(cycle.entityIds)||!canonicalList(cycle.claimIds))throw new TypeError("Ciclo de referencias mal formado.");

@@ -185,7 +185,7 @@ test("DATA-185 rejects incomplete CC0 evidence before writing a source document"
     }),
     /evidencia CC0 está incompleta/u
   );
-  assert.equal((await readdir(join(workspace, "fr-candide-beuchot-1829-pd-cc0"))).includes("manifest.json"), false);
+  assert.deepEqual(await readdir(workspace), []);
 });
 
 test("DATA-185 audit detects a changed source byte after acquisition", async t => {

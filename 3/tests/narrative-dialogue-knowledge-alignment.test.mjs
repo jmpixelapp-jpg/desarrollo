@@ -60,10 +60,14 @@ test("separates epistemic ambiguity from timeline and source conflicts in report
  assert.equal(ambiguous.counts.ambiguousEvidence,1);
  assert.equal(ambiguous.counts.timelineMismatches,0);
  assert.equal(ambiguous.counts.sourceMismatches,0);
+ assert.equal(ambiguous.counts.ambiguousEvidence,1);
+ assert.equal(ambiguous.counts.ambiguous,1);
  const timeline=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[{...acquired,timelineId:"alternate"}]});
  assert.equal(timeline.counts.timelineMismatches,1);
  assert.equal(timeline.counts.ambiguousEvidence,0);
+ assert.equal(timeline.counts.ambiguous,1,"legacy aggregate includes timeline conflicts");
  const source=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[{...acquired,sourceId:"carla"}]});
  assert.equal(source.counts.sourceMismatches,1);
  assert.equal(source.counts.ambiguousEvidence,0);
+ assert.equal(source.counts.ambiguous,1,"legacy aggregate includes source conflicts");
 });

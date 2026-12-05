@@ -318,7 +318,7 @@ const RUNTIME30_COMPONENT_PATHS = Object.freeze({
   culturalNotes: chunk => chunk.ambiguityIdiomsPragmaticsCulturalNuance?.culturalNotes?.status
 });
 
-const EXECUTED_RUNTIME_LAYER_STATUSES = new Set(["complete", "partial", "unavailable", "rejected"]);
+const EXECUTED_RUNTIME_LAYER_STATUSES = new Set(["complete", "partial", "unavailable", "rejected", "cultural-note-present-in-reviewed-resource", "no-note-in-observed-candidates"]);
 
 function summarizeLayerStatuses(rows, statusForChunk) {
   const observations = rows.flatMap(row => {

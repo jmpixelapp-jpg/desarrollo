@@ -1,3 +1,15 @@
+## 2026-12-05 — RUNTIME-30: CI actualizada y entrenamiento ampliado sin cancelación por push
+
+- [CI focalizada #47505525988](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47505525988): build/type-check PASS, controles de política/licencia **9/9 PASS**, regresiones RUNTIME-30 y arnés de corpus real **325/325 PASS**, 0 fallos.
+- El diagnóstico del corpus separa ocho componentes lingüísticos y clasifica estados completos/parciales/no disponibles/rechazados, ausencia explícita de recurso y estados desconocidos. Los estados ausentes/malformados no inflan la cobertura ejecutada; la revisión de notas culturales se cuenta cuando realmente se ejecutó, incluso sin hallar nota.
+- El entrenamiento automático ahora usa un máximo de **6.000 puntos de código por idioma** (hasta 180.000 en total, con separación 75% entrenamiento / 25% holdout interno por obra). El perfil permitido sigue siendo estadístico Unicode n-grama 1–3, privado y temporal; no es un modelo semántico ni un parser.
+- Se consolidó un solo workflow automático de adquisición/entrenamiento; el workflow redundante quedó como ejecución manual. La concurrencia del workflow automático usa cola sin cancelar la ejecución activa al llegar otro commit.
+- Nueva ejecución ampliada: [#47505584940](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47505584940), en cola al registrar esta entrada. Los reintentos previos #47504934508 y #47505468264 se cancelaron antes de completar adquisición; en ambos, la limpieza del runner terminó correctamente. No atribuirles un segundo entrenamiento completado.
+- El primer entrenamiento real sigue confirmado en [#47502984183](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47502984183): 30/30 idiomas, 90 registros, 120.000 puntos de código y 30/30 perfiles consumidos por el runtime.
+- Aceptación lingüística gold/independiente permanece **0/30 idiomas y 0/97 variantes**.
+
+---
+
 ## Actualización de ejecución — 2026-12-05, última observación
 
 - Entrenamiento repetido autorizado [#47504934508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504934508): instalación de herramientas y dependencias, compilación/type-check y validación de la allowlist terminaron correctamente. El job avanzó a **adquisición de las 30 fuentes, entrenamiento y pruebas de integración del perfil**. Limpieza de OCR/perfil/reporte aún pendiente; no contar como completado hasta que el job y la limpieza terminen en success.

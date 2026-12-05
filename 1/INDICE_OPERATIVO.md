@@ -1,3 +1,13 @@
+## Estado RUNTIME-30 — actualización 2026-12-05
+
+- [CI focalizada #47505525988](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47505525988): 325/325 pruebas PASS, 9/9 guardas y build/type-check PASS.
+- El validador de corpus usa cortes por oración/grafema y verificación de reconstrucción exacta; el reporte separa ocho componentes lingüísticos y mantiene desconocidos separados de ejecutados/no ejecutados.
+- El workflow automático usa hasta 6.000 puntos de código por idioma (hasta 180.000/30; 75/25 train/holdout interno), cleanup privado y concurrencia sin cancelación por nuevos pushes. El flujo redundante quedó manual.
+- Ejecución ampliada #47505584940 en cola; entrenamiento real previo #47502984183 confirmado 30/30. Intentos #47504934508 y #47505468264 cancelados antes de adquisición completa, limpieza correcta.
+- Aceptación lingüística independiente: **0/30 y 0/97**.
+
+---
+
 ## Estado de entrenamiento — actualización 2026-12-05
 
 - Repetición del entrenamiento privado en [#47504934508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504934508): preparación y allowlist PASS; adquisición, entrenamiento y prueba del perfil en runtime en curso; limpieza de temporales pendiente. Todavía no se cuenta como ejecución completa.

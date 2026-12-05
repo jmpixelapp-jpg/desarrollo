@@ -1,3 +1,13 @@
+## RUNTIME-30 — cobertura transparente de corpus y entrenamiento ampliado (2026-12-05)
+
+- CI focalizada más reciente: [#47505525988](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47505525988), **325/325 pruebas PASS**, 9/9 guardas de licencia/política PASS, build/type-check PASS.
+- El arnés de literatura autorizada separa por locale las oraciones, protege los límites de grafema Unicode y comprueba reconstrucción exacta. Su reporte separa morfología, sintaxis, relaciones gramaticales, significado contextual, relaciones semánticas, reconciliación de ambigüedad, modismos/pragmática y notas culturales; las salidas ausentes/malformadas se contabilizan como desconocidas, nunca como ejecución.
+- La ejecución automática de entrenamiento aumenta la muestra máxima a 6.000 puntos de código por idioma (hasta 180.000 en total, 75% entrenamiento y 25% holdout interno). Continúa limitado a perfil privado estadístico Unicode n-grama 1–3. Un único workflow adquiere automáticamente; el flujo duplicado es manual y la ejecución activa ya no se cancela al recibir nuevos commits.
+- Ejecución ampliada [#47505584940](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47505584940) en cola. El primer entrenamiento autorizado [#47502984183](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47502984183) sigue confirmado: 30/30 idiomas.
+- Aceptación gold: **0/30 idiomas y 0/97 variantes**.
+
+---
+
 ## Actualización de ejecución de corpus — 2026-12-05
 
 - El segundo entrenamiento autorizado [#47504934508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504934508) pasó los pasos previos (herramientas, dependencias, build/type-check y allowlist) y llegó a la adquisición/entrenamiento/verificación del perfil en runtime. La limpieza privada seguía pendiente al último control; no se registra como segundo entrenamiento completado.

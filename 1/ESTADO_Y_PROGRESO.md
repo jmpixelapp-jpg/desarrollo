@@ -1,3 +1,13 @@
+## Actualización RUNTIME-30 — 2026-12-05
+
+- CI focalizada [#47505525988](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47505525988): **325/325 PASS**, guardas de política/licencia 9/9 PASS, build/type-check PASS.
+- El runner de corpus real divide texto por oraciones del locale y, para oraciones extensas, por grafemas Unicode; reconstruye exactamente cada muestra y respeta el máximo por fragmento. El diagnóstico informa ocho componentes por separado y mantiene estados desconocidos fuera del recuento de ejecución.
+- La adquisición/entrenamiento automático amplía la muestra máxima a 6.000 puntos de código por idioma (hasta 180.000 para 30 idiomas; 75/25 train/holdout interno). El workflow ahora espera en cola y no cancela por commits nuevos; solo un flujo automático realiza la adquisición.
+- La nueva ejecución #47505584940 estaba en cola. Los intentos intermedios #47504934508 y #47505468264 se cancelaron antes de terminar adquisición y limpiaron los temporales; no cuentan como entrenamiento nuevo.
+- Primer entrenamiento real confirmado #47502984183 permanece como resultado válido (30/30, 90 registros, 120.000 puntos de código); aceptación independiente continúa **0/30 y 0/97**.
+
+---
+
 ## Actualización de ejecución de corpus — 2026-12-05
 
 - [Entrenamiento repetido #47504934508](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47504934508) superó instalación, compilación/type-check y validación de la allowlist de 30 fuentes. Último estado observado: ejecución de adquisición, entrenamiento y verificación de runtime en curso; limpieza final de los temporales pendiente. No contabilizar todavía como una segunda ejecución terminada.

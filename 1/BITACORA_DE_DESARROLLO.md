@@ -2700,3 +2700,5 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - **Regresiones/política #47465467225:** 151/151 y 16/16 PASS. **Reference-only #47465467218:** suite 2.149/2.149 y política 16/16 PASS.
 - **Integración global #47465467257:** SUCCESS; Área 1 2.149/2.149, Área 2 1.292/1.292, Área 3 2.718/2.718 y pruebas cruzadas 31/31; cero fallos.
 - No se descargó, procesó ni entrenó corpus externo. La política reference-only permanece vigente. La aceptación lingüística independiente continúa pendiente: 0/30 bases y 0/97 variantes gold certificadas por hablantes competentes.
+
+2026-12-05 — Se reconciliaron README e índice RUNTIME-30 con OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03; se retiraron afirmaciones de adquisición Tatoeba activa y autorización licenciada supersedida. Commits: 7d2035e, 25b689a, a5badbe. Solo documentación; CI pendiente.

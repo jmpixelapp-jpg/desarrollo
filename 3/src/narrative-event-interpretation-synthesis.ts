@@ -91,6 +91,18 @@ export interface NarrativeEventInterpretationDossier {
       contextStatus: "earlier-ordered-observation" | "review-required";
       evidence: NarrativeProjectCharacterKnowledgeContextReport["evolution"]["tracks"][number]["entries"][number]["evidence"];
     }>[];
+    dialogueKnowledgeTransferContext: readonly Readonly<{
+      utteranceId: string;
+      knowledgeEntryId: string;
+      speakerId: string;
+      recipientId: string;
+      itemId: string;
+      sourceEventId: string;
+      sourceRelation: "transmitted";
+      contextStatus: "explicit-supported-transfer" | "review-required";
+      dialogueEvidence: NarrativeEventDialogueBridgeReport["matches"][number]["utteranceEvidence"];
+      knowledgeEvidence: NarrativeProjectCharacterKnowledgeContextReport["evolution"]["tracks"][number]["entries"][number]["evidence"];
+    }>[];
   }>[];
   readonly referenceChainFindings: readonly Readonly<{
     findingId: string;
@@ -245,6 +257,16 @@ export function synthesizeNarrativeEventInterpretation(input: {
     const contextBucket=knowledgeByCharacterTimelineDocumentRevision.get(contextKey);
     if(contextBucket)contextBucket.push(entry);else knowledgeByCharacterTimelineDocumentRevision.set(contextKey,[entry]);
   }
+  // Explicit transmission provenance index: event + timeline + receiving character.
+  const transmissionKnowledgeByEventTimelineRecipient=new Map<string,typeof allKnowledgeEntries>();
+  const transmissionKnowledgeKey=(eventId:string,timelineId:string,recipientId:string)=>
+    eventId+"\u0000"+timelineId+"\u0000"+recipientId;
+  for(const entry of allKnowledgeEntries){
+    if(entry.domain!=="knowledge"||entry.sourceRelation!=="transmitted"||!entry.sourceEventId) continue;
+    const key=transmissionKnowledgeKey(entry.sourceEventId,entry.timelineId,entry.sourceCharacterId);
+    const bucket=transmissionKnowledgeByEventTimelineRecipient.get(key);
+    if(bucket)bucket.push(entry);else transmissionKnowledgeByEventTimelineRecipient.set(key,[entry]);
+  }
   const characterEntriesByEvent=new Map<string,{characterId:string;entry:NonNullable<typeof input.characterArcs>["dossiers"][number]["entries"][number]}[]>();
   const characterEntriesById=new Map<string,Map<string,NonNullable<typeof input.characterArcs>["dossiers"][number]["entries"][number]>>();
   for(const character of input.characterArcs?.dossiers??[]){
@@ -340,6 +362,27 @@ export function synthesizeNarrativeEventInterpretation(input: {
             contextStatus:observation.sourceStatus==="supported"&&observation.sequenceStatus==="ordered"?
               "earlier-ordered-observation" as const:"review-required" as const,evidence:observation.evidence
           })):[])
+,
+        dialogueKnowledgeTransferContext:Object.freeze(entry.kind==="decision"?(dialogueByEventTimelineParticipant.get(
+          dialogueParticipantKey(event.eventId,entry.timelineId,characterId))??[])
+          .filter(match=>match.recipientId===characterId&&match.matchStatus==="unique-containing-event"&&
+            match.sourceStatus==="supported"&&match.utteranceEvidence.projectId===projectId&&
+            match.utteranceEvidence.documentId===entry.evidence.documentId&&
+            match.utteranceEvidence.revision===entry.evidence.revision&&match.utteranceEvidence.start<entry.evidence.start)
+          .flatMap(match=>(transmissionKnowledgeByEventTimelineRecipient.get(
+            transmissionKnowledgeKey(event.eventId,entry.timelineId,characterId))??[])
+            .filter(observation=>observation.documentId===entry.evidence.documentId&&
+              observation.revision===entry.evidence.revision&&observation.sourceEventId===event.eventId&&
+              observation.sourceRelation==="transmitted"&&observation.sourceCharacterId===match.recipientId&&
+              observation.evidence.start>=match.utteranceEvidence.end)
+            .map(observation=>Object.freeze({
+              utteranceId:match.utteranceId,knowledgeEntryId:observation.entryId,
+              speakerId:match.speakerId,recipientId:match.recipientId,itemId:observation.itemId,
+              sourceEventId:observation.sourceEventId!,sourceRelation:"transmitted" as const,
+              contextStatus:observation.sourceStatus==="supported"&&observation.sequenceStatus==="ordered"?
+                "explicit-supported-transfer" as const:"review-required" as const,
+              dialogueEvidence:match.utteranceEvidence,knowledgeEvidence:observation.evidence
+            })))):[])
       }))
       .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.characterId.localeCompare(b.characterId)||a.annotationId.localeCompare(b.annotationId));
     const characterDecisionConsequenceLinks=characterArcEntries
@@ -464,6 +507,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       precedingDialogueContextTurns:dossiers.reduce((n,d)=>n+d.characterArcEntries.reduce((m,e)=>m+e.precedingDialogueContext.length,0),0),
       ambiguousPrecedingDialogueContextTurns:dossiers.reduce((n,d)=>n+d.characterArcEntries.reduce((m,e)=>m+e.precedingDialogueContext.filter(x=>x.contextStatus==="review-required").length,0),0),
       precedingKnowledgeContextEntries:dossiers.reduce((n,d)=>n+d.characterArcEntries.reduce((m,e)=>m+e.precedingKnowledgeContext.length,0),0),
+      explicitDialogueKnowledgeTransferLinks:dossiers.reduce((n,d)=>n+d.characterArcEntries.reduce((m,e)=>m+e.dialogueKnowledgeTransferContext.length,0),0),
       ambiguousPrecedingKnowledgeContextEntries:dossiers.reduce((n,d)=>n+d.characterArcEntries.reduce((m,e)=>m+e.precedingKnowledgeContext.filter(x=>x.contextStatus==="review-required").length,0),0),
       eventsWithKnowledgeObservations:count(d=>d.knowledgeObservations.length>0),
       eventsWithAmbiguousKnowledgeObservations:count(d=>d.knowledgeObservations.some(entry=>entry.sourceStatus==="ambiguous")),
@@ -482,6 +526,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
       "Las decisiones, cambios de estado y consecuencias de arcos de personaje se proyectan solo con evento, personaje y evidencia ya anotados; no se infieren motivos, causalidad ni evolución psicológica a partir de la secuencia.",
       "Una relación entre anotaciones de decisión y consecuencia solo se considera causal si existe además una arista explícita causa→efecto entre sus acontecimientos; sin esa arista se registra como relación no causal, nunca se infiere causa por cronología.",
       "Las observaciones previas de conocimiento/memoria se adjuntan a decisiones solo si comparten personaje, timeline, documento y revisión y tienen orden cronológico anterior; son contexto candidato, no evidencia de motivo ni causa de la decisión.",
+      "Un diálogo solo se enlaza con adquisición de conocimiento cuando existe una anotación supported de transmisión que declara sourceEventId, destinatario/personaje, timeline, documento y revisión compatibles, y la evidencia de adquisición sigue al turno; el enlace no demuestra comprensión, aceptación ni uso de la información.",
       "Los turnos de diálogo anteriores a una decisión se adjuntan solo si comparten personaje participante, timeline, documento y revisión; los turnos ambiguos permanecen marcados para revisión y la precedencia no demuestra influencia sobre la decisión.",
       "sourceEventId se conserva como procedencia declarada, no como vínculo causal; las observaciones ambiguas o con empate de orden activan revisión.",
       "Los conflictos de afirmaciones y las relecturas retrospectivas permanecen sujetos a revisión humana.",

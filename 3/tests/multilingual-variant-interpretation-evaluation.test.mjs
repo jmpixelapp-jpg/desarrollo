@@ -179,3 +179,43 @@ test("enforces globally unique gold annotation IDs across variant partitions", (
     units: []
   }), /annotationId global único/u);
 });
+
+test("does not mark a variant measured when a test document has no evaluation unit", () => {
+  const secondRecord = {
+    ...record,
+    recordId: "record-en-us-uncovered",
+    sourceDocumentId: "source-en-us-uncovered"
+  };
+  const report = evaluateMultilingualInterpretationByVariant({
+    records: [record, secondRecord],
+    goldAnnotations: [gold],
+    systemFindings: [finding],
+    units: [unit]
+  });
+  const enUs = report.variants.find(item => item.variantTag === "en-US");
+  assert.equal(enUs?.testDocumentCount, 2);
+  assert.equal(enUs?.evaluatedDocumentCount, 1);
+  assert.equal(enUs?.status, "partial");
+  assert.equal(report.status, "partial");
+});
+
+test("keeps a variant partial when review exists but gold adjudication is pending", () => {
+  const pendingUnit = {
+    ...unit,
+    status: "abstained",
+    goldReviewStatus: "pending",
+    goldAdjudicated: false,
+    abstentionReason: "Awaiting independent review"
+  };
+  const report = evaluateMultilingualInterpretationByVariant({
+    records: [record],
+    goldAnnotations: [],
+    systemFindings: [],
+    units: [pendingUnit]
+  });
+  const enUs = report.variants.find(item => item.variantTag === "en-US");
+  assert.equal(enUs?.goldReviewedUnitCount, 0);
+  assert.equal(enUs?.goldPendingUnitCount, 1);
+  assert.equal(enUs?.status, "partial");
+  assert.equal(report.notEvaluatedVariantCount, 96);
+});

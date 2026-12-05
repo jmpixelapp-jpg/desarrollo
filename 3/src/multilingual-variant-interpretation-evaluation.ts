@@ -124,6 +124,9 @@ export function evaluateMultilingualInterpretationByVariant(
   }
 
   const recordById = new Map(input.records.map(record => [record.recordId, record]));
+  const goldByVariant = new Map<string, InterpretationGoldAnnotation[]>();
+  const findingsByVariant = new Map<string, InterpretationSystemFinding[]>();
+  const unitsByVariant = new Map<string, InterpretationEvaluationUnit[]>();
   const goldIds = new Set<string>();
   for (const item of input.goldAnnotations) {
     const record = item && typeof item === "object" ? recordById.get(item.recordId) : undefined;
@@ -131,6 +134,10 @@ export function evaluateMultilingualInterpretationByVariant(
       throw new TypeError("Cada anotación gold debe pertenecer a un registro declarado, conservar su idioma y tener un annotationId global único.");
     }
     goldIds.add(item.annotationId);
+    const key = variantKey(record.language, record.variantTag);
+    const group = goldByVariant.get(key) ?? [];
+    group.push(item);
+    goldByVariant.set(key, group);
   }
   const findingIds = new Set<string>();
   for (const item of input.systemFindings) {
@@ -139,6 +146,10 @@ export function evaluateMultilingualInterpretationByVariant(
       throw new TypeError("Cada predicción debe pertenecer a un registro declarado, conservar su idioma y tener un findingId global único.");
     }
     findingIds.add(item.findingId);
+    const key = variantKey(record.language, record.variantTag);
+    const group = findingsByVariant.get(key) ?? [];
+    group.push(item);
+    findingsByVariant.set(key, group);
   }
   const unitKeys = new Set<string>();
   for (const item of input.units) {
@@ -150,6 +161,10 @@ export function evaluateMultilingualInterpretationByVariant(
       throw new TypeError("Cada unidad debe pertenecer a un registro declarado, conservar su idioma y ser globalmente única.");
     }
     unitKeys.add(key);
+    const scopedKey = variantKey(record.language, record.variantTag);
+    const group = unitsByVariant.get(scopedKey) ?? [];
+    group.push(item);
+    unitsByVariant.set(scopedKey, group);
   }
 
   const variants: InterpretationVariantCoverage[] = [];
@@ -170,12 +185,12 @@ export function evaluateMultilingualInterpretationByVariant(
         continue;
       }
 
-      const scopedIds = new Set(scopedRecords.map(record => record.recordId));
+      const key = variantKey(language, variantTag);
       const evaluation = evaluateMultilingualInterpretation({
         records: scopedRecords.map(({ variantTag: _variantTag, ...record }) => record),
-        goldAnnotations: input.goldAnnotations.filter(item => scopedIds.has(item.recordId)),
-        systemFindings: input.systemFindings.filter(item => scopedIds.has(item.recordId)),
-        units: input.units.filter(item => scopedIds.has(item.recordId))
+        goldAnnotations: goldByVariant.get(key) ?? [],
+        systemFindings: findingsByVariant.get(key) ?? [],
+        units: unitsByVariant.get(key) ?? []
       });
       const languageResult = evaluation.languageCoverage.find(item => item.language === language);
       if (!languageResult) throw new Error("El evaluador base no devolvió el idioma de la variante.");

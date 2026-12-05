@@ -43,3 +43,9 @@ test("rejects indirect references marked unlinked when their scoped character is
  const referenceChainContext={version:"0.1.0",projectId:"p",items:[{findingId:"f-unlinked-mismatch",pronounDocumentId:"d1",candidateEntityId:"entity-1",candidateContextDocuments:["d1"],linkedIndirectClaims:[{claimId:"claim-unlinked-mismatch",annotationId:"ann-2",relationKind:"part-whole",annotationStatus:"supported",resolutionStatus:"not-confirmed",evidencePairVerified:true,matchedContinuityStatus:"unlinked",relatedEndpoint:{entityId:"entity-2",scopedCharacterId:"d2@1::c2",documentId:"d2",revision:1,continuityGroupId:"g",continuityStatus:"unlinked"},sourceEvidence:evidence,targetEvidence:{...evidence,documentId:"d2"}}],relatedDocumentIds:["d1","d2"],chainContextStatus:"linked-indirect-claims",resolutionStatus:"not-confirmed"}]};
  assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,characterEvolution,referenceChainContext}),/ya pertenece a un grupo de identidad indexado/u);
 });
+
+
+test("rejects a scoped character identifier duplicated inside one evolution group",()=>{
+ const characterEvolution={version:"0.1.0",projectId:"p",groups:[{continuityGroupId:"g",memberScopedCharacterIds:["d2@1::c2","d2@1::c2"],documents:[]}]};
+ assert.throws(()=>buildNarrativeProjectContinuitySynthesis({chronology,knowledgeChronology:knowledge,characterStateChronology:states,epistemicCoherence:epistemic,characterEvolution}),/scopedCharacterId aparece duplicado/u);
+});

@@ -23,11 +23,15 @@ function fail(message,code="LICENSED_LITERATURE_RUNTIME30_FAILED"){throw Object.
 function hash(value){return createHash("sha256").update(value).digest("hex");}
 function nameTokens(value){return String(value).normalize("NFC").toLocaleLowerCase("und").match(/[\p{L}\p{M}\p{N}]+/gu)??[];}
 export function authorIdentityMatches(pageText,expectedAuthor){
- const observed=new Set(nameTokens(pageText)),expected=nameTokens(expectedAuthor);
+ const observed=nameTokens(pageText),expected=nameTokens(expectedAuthor),used=new Set();
  if(expected.length===0)return false;
- return expected.every(token=>token.length===1
-  ? [...observed].some(candidate=>candidate.startsWith(token))
-  : observed.has(token));
+ for(const token of expected){
+  const match=observed.findIndex((candidate,index)=>!used.has(index)&&
+   (token.length===1?candidate.startsWith(token):candidate===token));
+  if(match<0)return false;
+  used.add(match);
+ }
+ return true;
 }
 function within(parent,candidate){const r=path.relative(path.resolve(parent),path.resolve(candidate));return r===""||(r!==".."&&!r.startsWith(".."+path.sep)&&!path.isAbsolute(r));}
 export function parseOptions(args){

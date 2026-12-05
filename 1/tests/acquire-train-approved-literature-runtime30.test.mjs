@@ -17,3 +17,8 @@ test("Project Gutenberg author evidence accepts catalog name order and initials 
  assert.equal(authorIdentityMatches("Caragiale, I. L. (Ion Luca)","Ion Luca Caragiale"),true);
  assert.equal(authorIdentityMatches("","Ion Luca Caragiale"),false);
 });
+
+test("Project Gutenberg author initials must map to distinct observed name tokens",()=>{
+ assert.equal(authorIdentityMatches("Adam","A. A."),false);
+ assert.equal(authorIdentityMatches("Montgomery, Lucy Maud, 1874-1942","L. M. Montgomery"),true);
+});

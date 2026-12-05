@@ -1,3 +1,15 @@
+## 2026-12-05 — RUNTIME-30: observabilidad de las cinco capas sobre texto auténtico
+
+- El runner de literatura autorizada informa por fragmento y por idioma qué perfiles de morfología, sintaxis, significado contextual, relaciones, reconciliación y pragmática se ejecutaron.
+- Si faltan paquetes exactos revisados, el estado queda `not-executed-no-reviewed-resource`, no se infiere comprensión desde la lectura del texto.
+- Prueba real actual: ingestión UTF-8, locale/estructura, segmentación disponible y reconstrucción exacta; todavía no ejecuta análisis profundo de las capas por no recibir recursos lingüísticos aprobados.
+- Implementación/pruebas: `7bb07298683681742256fb82e77dc121f9a6b0bb`, `7b45ee339c56c7f67958acfa2f5a75796375dda1`; documento: [cobertura por capa](docs/RUNTIME30_REAL_TEXT_LAYER_COVERAGE_2026-12-05.md).
+- CI: #47498706279 política/sintéticas PASS; #47498706263 literatura real pendiente; #47498706320 integración transversal en ejecución. Área 1 #47498706265 fue cancelado tras pushes posteriores.
+- Aceptación acreditada permanece en **0/30 idiomas y 0/97 variantes**. Validación humana no realizada.
+- Próximo: revisar CI terminal, preparar recursos propios revisados por locale, ejecutar cinco capas sobre texto auténtico sin derivar corpus externo y montar evaluación gold con doble revisión/adjudicación.
+
+---
+
 ## 2026-12-05 — regresión de estructura Markdown con separadores Unicode
 
 - Se añadió una prueba sintética que combina encabezado, lista y párrafo separados por U+2028/U+2029.

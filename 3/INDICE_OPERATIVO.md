@@ -262,3 +262,12 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Regresiones en `tests/narrative-pronoun-context-fusion.test.mjs` para ambos casos.
 - Contrato y límites: `docs/PROCEDENCIA_FUSION_CONTEXTO_PRONOMINAL.md`.
 - Commits: `3eff82b067c9533fa43767b8af5d51cf4f5a5269`, `a4ceb9cbea967388589eaba6e730a9fe858d3370`. CI pendiente.
+
+## COMPRENSIÓN-30 — coincidencias pragmáticas por oración y evidencia contextual
+
+- Commit `1101bda609d5508087dc54f6b334ec34ec1a5643`: prioriza marcadores con límites de token observados dentro de la misma oración y evita falsos positivos de subcadena (ejemplo indonesio `Ya` dentro de `saya`).
+- Prueba contextual: el límite de token se calcula desde el span realmente hallado; para hindi, una frase completa puede tener límites observables aunque se permita búsqueda flexible.
+- Área 3 #47464515305: **2.718/2.718 PASS**; repetición en HEAD documental #47464659145: **2.718/2.718 PASS**.
+- Área 2→3 #47464515329: SUCCESS; suites y pruebas reales productor-consumidor aprobadas.
+- LitBank/StorySparkQA permanecen en cuarentena y bloqueados antes de leer datos; no se usa corpus externo.
+- La validación por hablantes/gold de 30 bases y 97 variantes continúa pendiente; los borradores no son recursos aprobados de producto.

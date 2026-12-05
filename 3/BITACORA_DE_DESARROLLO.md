@@ -2341,3 +2341,13 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Integración Área 2→3 workflow #47459014560: SUCCESS; builds independientes de Área 2 y Área 3, suite completa de Área 2, auditorías de intake/originales, suite completa de Área 3 e integración real 2→3 aprobadas.
 - Pasos de adquisición DATA-101/DATA-110, exportación DATA-149 y auditoría de corpus externo permanecieron skipped conforme a la política vigente; no se adquirió ni incorporó corpus externo.
 - La corrección DATA-30 de la aserción hyparquet quedó validada por la suite Área 2 en el workflow de integración. Los cambios de comprensión conservan el estado not-confirmed y no elevan candidatos a identidades confirmadas.
+## 2026-12-05 — COMPRENSIÓN-30: precisión de spans contextuales y cierre de regresiones RUNTIME-30
+
+- **Commit de implementación:** `1101bda609d5508087dc54f6b334ec34ec1a5643` — `fix(area-3): prefer exact pragmatic markers within sentence`.
+- El localizador de marcadores pragmáticos ahora prioriza una coincidencia con límites de token observados dentro de la misma oración frente a coincidencias por subcadena en esa oración. Corrige el caso indonesio en el que el marcador independiente `Ya` también coincidía dentro de `saya`; conserva la búsqueda por subcadena cuando no existe una coincidencia completa en esa oración.
+- La prueba contextual de hindi ahora deriva el estado de límite de la evidencia realmente localizada (caracteres anteriores/posteriores al span), en vez de asumir que todo idioma habilitado para búsqueda flexible produjo necesariamente una subcadena.
+- **Área 3 #47464515305:** SUCCESS; type-check y suite completa **2.718/2.718 PASS**, cero fallos. La repetición sobre HEAD documental posterior #47464659145 también terminó SUCCESS con **2.718/2.718 PASS**.
+- **Área 2→3 #47464515329:** SUCCESS; builds de las áreas 2/3, suites, auditorías de intake/originales y pruebas reales de integración productor-consumidor PASS.
+- La corrección concurrente de cuarentena de evaluadores externos (commits `3a0b671e0b454fd712909f616df5b8d3acbdf69b` y `fc10a9dc2d219345b3af46bb4e523fbdd75d9f81`) mantiene LitBank/StorySparkQA bloqueados antes de leer los datos históricos.
+- No se elevan borradores a gold, no se marca ningún idioma como validado por hablantes y no se introduce material de terceros. Los evaluadores y corpus externos permanecen bloqueados/cuarentenados conforme a `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
+- En la última consulta, la integración global de las tres áreas #47464515387 seguía ejecutando las suites; los workflows nuevos disparados por el commit documental #84a08bd6 también estaban en curso. No declarar esos gates globales aprobados hasta verificar su conclusión.

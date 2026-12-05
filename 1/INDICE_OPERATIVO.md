@@ -440,3 +440,10 @@ La API processLanguageDocument expone dependencyAlignment dentro de clauseEviden
 - Área 2→3 #47464355519 SUCCESS con suites e integración productor-consumidor.
 - Cross-area global #47464355540 pendiente.
 
+
+## RUNTIME-30 — guard de índices para alineación de cláusulas
+
+- Commit `b7653fedfd697568c39111c495a83bd1312fcc09`: protege el acceso indexado a los spans de cláusula cuando `noUncheckedIndexedAccess` está activo.
+- Área 1 #47464052607: build y suite **2.146/2.146 PASS**; Node.js 26 Ubuntu/macOS/Windows **3/3 SUCCESS**.
+- Regresión sintética #47464052567: **151/151 PASS**; política reference-only #47464052526: **16/16 PASS** y suite Área 1 **2.146/2.146**.
+- Ninguna adquisición ni entrenamiento externo. Aceptación humana de los 30 idiomas sigue pendiente.

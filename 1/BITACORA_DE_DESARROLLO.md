@@ -2667,3 +2667,13 @@ La primera ejecución [#46843481382](https://github.com/jmpixelapp-jpg/desarroll
 - Área 2→3 #47464355519: SUCCESS; builds, suites, auditoría de escritos originales/duplicados e integración de consumidor aprobadas.
 - No se adquirió ni procesó corpus externo. Cross-area contractual global #47464355540 seguía pendiente.
 
+
+## 2026-12-05 — corrección del guard de índices en RUNTIME-30
+
+- **Commit:** `b7653fedfd697568c39111c495a83bd1312fcc09` — `fix(runtime-30): guard indexed clause lookup`.
+- Se corrigió el recorrido de spans de cláusula en `src/language-morphosyntax-relations.ts`: con `noUncheckedIndexedAccess`, el elemento leído por índice podía ser `undefined`; ahora se comprueba antes de consultar sus offsets. No cambia las etiquetas sintácticas ni genera evidencia nueva.
+- **CI Área 1 #47464052607:** SUCCESS; TypeScript/build, benchmark, auditoría de los paquetes propios y muestras originales PASS; suite **2.146/2.146**, cero fallos.
+- **Matriz Node.js 26:** Ubuntu, macOS y Windows **3/3 SUCCESS**, incluidos los controles Unicode y runtime multilingüe.
+- **Regresión/política #47464052567:** **151/151** pruebas sintéticas PASS; guards de licencia/política PASS. **Reference-only #47464052526:** **16/16** verificaciones de política PASS y suite Área 1 **2.146/2.146**.
+- No se invocaron adquisiciones, importación, evaluación ni entrenamiento de corpus externo; los pasos relacionados quedaron omitidos por la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03`.
+- **Límite:** estas pruebas confirman compilación y comportamiento automatizado, no comprensión humana ni aceptación gold de los 30 idiomas. Se mantiene pendiente validación independiente por hablantes competentes.

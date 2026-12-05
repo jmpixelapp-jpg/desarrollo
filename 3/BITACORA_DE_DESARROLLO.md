@@ -2538,3 +2538,6 @@ Se añadieron pruebas de integración y de rechazo de informes de otro proyecto.
 Se integró `NarrativeEventConsequenceBridgeReport` de forma opcional en `narrative-project-continuity-synthesis.ts`. La síntesis valida que cada evento y documento coincida con el índice cronológico, rechaza eventos duplicados e IDs de impacto ausentes o repetidos, preserva el informe fuente y añade una cola `character-consequence-review`. También expone contadores de eventos con impactos, impactos totales e impactos ambiguos. La integración no declara causalidad ni atribución semántica demostrada.
 
 Se añadieron pruebas para la cola de revisión y el rechazo de un documento que no coincide con la cronología. Commits: `f5408cb942a1460fda88105dff23dfe941b04460`, `7e86839365da52327741689599c65706b545c1b0`, `1c284d642358e16c56986745713b6b3b90b7cf94`. CI/build/typecheck aún no confirmados.
+
+
+Ajuste posterior de validación: el agregador ahora comprueba estructura de eventos/impactos y estado `supported|ambiguous`, y añade efectivamente los IDs a `character-consequence-review`. Se agregó prueba de rechazo de `impactId` duplicado. Commits: `784f3c1ebe83abe33393f707f6f23a62f3e63cac` y `7f240e44de0722cc9ea3a947daf9d0ba50506375`. CI/build/typecheck continúan sin confirmación.

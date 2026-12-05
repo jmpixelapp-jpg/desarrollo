@@ -660,3 +660,5 @@ Para `da`, `ro` e `id` se localizaron cuatro pistas de fuente. ADL de la Bibliot
 
 La investigación danesa avanzó hasta una edición original concreta: `Stille Eksistenser` (1886), 403 páginas, con cuatro relatos de Herman Bang y declaración de derechos libres del propio registro de la Biblioteca Real; incluye `Ved Vejen`, cuyas páginas 167–403 constan en una ficha bibliográfica. No se descargó ni se incorporó ese PDF; falta inspección visual de páginas, hash de bytes y preparación del texto. Por tanto, sigue siendo candidato no aprobado y la cobertura permanece 5/30 y 5/97.
 
+La recuperación del facsímil de 1886 se intentó desde el entorno de ejecución, pero falló porque el DNS del contenedor no pudo resolver `www.kb.dk`; no se recibieron bytes ni se generó archivo. El dato queda documentado como bloqueo técnico, no como adquisición. El contador de corpus aprobado no cambia.
+

@@ -265,3 +265,8 @@ Endurecimiento adicional del wire de participantes: el adaptador conserva `statu
 - El informe conserva asociación documento/revisión, estado no productivo y cola de revisión humana; agrega contadores de documentos, módulos ejecutados y tareas.
 - Pruebas nuevas cubren la orquestación de proyecto y el rechazo de un informe base de revisión discordante.
 - Commits: `2d4fb88c` (reutilización base), `d68a447c` (orquestación), `348ef503` y `84822862` (pruebas). CI de Área 3 y flujos cruzados pendientes de resultado final.
+
+
+### Reutilización segura del análisis base — 2026-12-05
+
+Se reforzó la validación de `baseUnderstanding` en la tubería candidata: además de proyecto/documento/revisión/idioma, exige `sourceFormat` y longitud UTF-16 exacta del snapshot. Se añadió una regresión para formato discordante y longitud de texto distinta. Commits `6435d022` y `b01bbd93`. CI posterior a este cambio pendiente.

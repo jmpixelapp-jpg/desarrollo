@@ -419,6 +419,23 @@ test("morphology tokens with missing candidate lists are rejected safely", () =>
   assert.equal(result.error.code, "morphology-token-source-span-invalid");
 });
 
+
+test("malformed result arrays from each evidence layer are rejected without leaking exceptions", () => {
+  const mutations = [
+    fixture => { delete fixture.input.grammaticalRelations.candidates[0].relations; },
+    fixture => { delete fixture.contextualMeaning.occurrences; },
+    fixture => { delete fixture.semanticRoles.candidates; },
+    fixture => { delete fixture.pragmatics.occurrences; }
+  ];
+  for (const [index, mutate] of mutations.entries()) {
+    const fixture = buildCase("en");
+    mutate(fixture);
+    const result = reconcileLanguageInterpretationEvidence(fixture.input);
+    assert.equal(result.status, "rejected", "malformed layer " + index);
+    assert.equal(result.error.code, "invalid-layer-result-structure", "malformed layer " + index);
+  }
+});
+
 test("an evidence layer with a shifted source span is rejected", () => {
   const fixture = buildCase("es");
   fixture.contextualMeaning.source.endUtf16 += 1;

@@ -58,7 +58,11 @@ async function readRegularFile(root,relativePath,label,maxBytes){
   const handle=await open(path,fsConstants.O_RDONLY|noFollow);
   try{
     const before=await handle.stat({bigint:true});
-    const canonicalInfo=await stat(real,{bigint:true});
+    const openedReal=await realpath(path);
+    if(!within(rootReal,openedReal)){
+      throw new Error(label+" resolvió fuera de la raíz permitida durante la apertura.");
+    }
+    const canonicalInfo=await stat(openedReal,{bigint:true});
     if(before.dev!==canonicalInfo.dev||before.ino!==canonicalInfo.ino){
       throw new Error(label+" cambió de destino durante la apertura y requiere una nueva auditoría.");
     }

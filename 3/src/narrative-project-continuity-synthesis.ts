@@ -14,6 +14,7 @@ export interface NarrativeProjectContinuitySynthesisReport {
  readonly characterStateChronology:NarrativeCharacterStateChronologyBridgeReport;
  readonly epistemicCoherence:NarrativeGlobalEpistemicCoherenceReport;
  readonly causalChronology?:NarrativeCausalChronologyBridgeReport;
+ readonly referenceCoherence?:NarrativeGlobalReferenceCoherenceReport;
  readonly counts:Readonly<{
   events:number;temporalRelations:number;precedenceCycles:number;
   knowledgeEntries:number;knowledgeEntriesLinkedToEvents:number;knowledgeEntriesWithoutEvent:number;
@@ -33,6 +34,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
  readonly characterStateChronology:NarrativeCharacterStateChronologyBridgeReport;
  readonly epistemicCoherence:NarrativeGlobalEpistemicCoherenceReport;
  readonly causalChronology?:NarrativeCausalChronologyBridgeReport;
+ readonly referenceCoherence?:NarrativeGlobalReferenceCoherenceReport;
 }):NarrativeProjectContinuitySynthesisReport {
  const {chronology,knowledgeChronology,characterStateChronology,epistemicCoherence,causalChronology,referenceCoherence}=input??{};
  if(!chronology||chronology.version!=="0.1.0"||!Array.isArray(chronology.eventIndex)||!Array.isArray(chronology.edges)||!Array.isArray(chronology.precedenceCycles)||

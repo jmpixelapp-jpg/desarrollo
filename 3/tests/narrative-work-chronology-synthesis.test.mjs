@@ -29,3 +29,11 @@ test("returns immutable deterministic indexes and preserves ambiguity", () => {
  const report=buildNarrativeWorkChronologySynthesis({work,crossDocument:cross([{...edge("amb","e2","e3"),status:"ambiguous"}])});
  assert.equal(report.counts.ambiguousEdges,1); assert.ok(Object.isFrozen(report)); assert.ok(Object.isFrozen(report.edges)); assert.ok(Object.isFrozen(report.eventIndex));
 });
+test("orders chronology relations and event indexes by Unicode ordinal IDs",()=>{
+ const docs=["ä","a","Z"].map(documentId=>({documentId,revision:1}));
+ const events=docs.flatMap(d=>[ev(d.documentId,"event-"+d.documentId)]);
+ const temporalEdges=docs.map(d=>({relationId:d.documentId,fromEventId:"event-"+d.documentId,toEventId:"event-"+d.documentId,relation:"contains",status:"candidate",evidence:{projectId:"p",documentId:d.documentId,revision:1,start:0,end:1,excerpt:"x"}}));
+ const report=buildNarrativeWorkChronologySynthesis({work:{version:"0.1.0",projectId:"p",documents:docs,events,temporalEdges},crossDocument:cross([])});
+ assert.deepEqual(report.edges.map(x=>x.relationId),["Z","a","ä"]);
+ assert.deepEqual(report.eventIndex.map(x=>x.documentId),["Z","a","ä"]);
+});

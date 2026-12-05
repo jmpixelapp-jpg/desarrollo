@@ -274,7 +274,7 @@ El ingreso de `literary-corpus`, `dialogue-corpus` y `gold-evaluation` ya no adm
 
 La versión del catálogo de etiquetas pasa a 1.2.0 para registrar Bokmål `nb`/`nb-NO` y Nynorsk `nn`/`nn-NO` como coberturas separadas del grupo noruego `no`. No eliminar esa distinción. No confundir los idiomas `ar`, `ur` y `fa`, aunque su escritura sea Arab.
 
-Hito histórico de LNG-011B.3: incorporar corpus humanos/encargados, revisar derechos y gold y auditar paquetes. Para una nueva sesión prevalece AUT-DATA-30: crear contenido nuevo en los idiomas y sus variantes, sin esperar los aportes humanos ni sustituir la producción por `audit:own-data`. La interpretación LNG-012 como producto sigue bloqueada hasta G-DATA-30.
+Hito histórico de LNG-011B.3: incorporar corpus humanos/encargados, revisar derechos y gold y auditar paquetes. Para una nueva sesión prevalece AUT-DATA-30: crear contenido nuevo en los idiomas y sus variantes, sin esperar los aportes humanos ni sustituir la producción por `audit:own-data`. El desarrollo de LNG-012 en Carpeta 3 continúa en paralelo; G-DATA-30 condiciona únicamente las integraciones que requieran sus entradas y la aceptación correspondiente.
 
 
 ## Reconciliación inter-áreas completada — catálogo de variantes 97

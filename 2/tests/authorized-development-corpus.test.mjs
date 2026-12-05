@@ -158,6 +158,11 @@ test("DATA-185 acquires, privately stores and audits all five pinned sources", a
     assert.equal(manifest.usage.product, false);
     assert.equal(manifest.usage.gold, false);
     assert.equal(manifest.resource.languageTag, sample.record.baseLanguage);
+    assert.equal(manifest.resource.acquisitionTrace.sourceFitLineCandidates.schemaVersion, "1.0.0");
+    assert.equal(
+      manifest.resource.acquisitionTrace.sourceFitLineCandidates.coordinateSpace,
+      "raw-upstream-markdown-including-frontmatter"
+    );
     const text = await readFile(join(resourceRoot, manifest.resource.retrieval.relativePath), "utf8");
     assert.ok(text.includes(SAMPLE_BODIES[sourceId].slice(0, 120)), sourceId);
     assert.ok(Array.from(text).length >= 10_000);
@@ -280,7 +285,7 @@ test("DATA-187 exposes aggregate-only metrics and redacts per-source metadata", 
     assert.equal(serialized.includes(sample.record.pinnedCommit), false, "no debe publicar el commit de origen");
   }
   assert.equal(
-    /"sourceId"|"sourceLocale"|"documentId"|"sourceRawUrl"|"manifestRawUrl"|"licenseRawUrl"|"sha256"|"title"|"author"|"sourcePath"|"excerpt"|"surface"|"text"/u.test(serialized),
+    /"sourceId"|"sourceLocale"|"documentId"|"sourceRawUrl"|"manifestRawUrl"|"licenseRawUrl"|"sha256"|"title"|"author"|"sourcePath"|"sourceFitLineCandidates"|"lineNumbers"|"lineNumberBase"|"excerpt"|"surface"|"text"/u.test(serialized),
     false
   );
   assert.equal(Object.hasOwn(publicReport, "audit"), false);

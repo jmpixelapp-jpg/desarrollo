@@ -9,6 +9,17 @@ const cycles={version:"0.1.0",projectId:"p",cycles:[{entityIds:["a","b"],claimId
 const run=(overrides={})=>traceNarrativeReferenceRelationsAcrossEvents({storyline,relationComparison:relations,cycleAudit:cycles,...overrides});
 test("links relation endpoints to exact-ID event contexts",()=>{const r=run();assert.deepEqual(r.relationTraces[0].leftContext.eventIds,["e1","e3"]);assert.deepEqual(r.relationTraces[0].rightContext.eventIds,["e2","e3"]);});
 test("reports shared event IDs without inferring a relationship",()=>{const r=run();assert.deepEqual(r.relationTraces[0].sharedEventIds,["e3"]);assert.equal(r.relationTraces[0].interpretation,"cross-document-context-linked-review-required");});
+test("distinguishes shared co-occurrence from an event linked only by an impact",()=>{
+ const indirect={...storyline,events:[ev("e1",["a"],"d1"),ev("e2",["b"],"d2")],characterImpacts:[impact("i1","e1","a","b")]};
+ const report=run({storyline:indirect});
+ const trace=report.relationTraces[0];
+ assert.deepEqual(trace.leftContext.cooccurringEventIds,["e1"]);
+ assert.deepEqual(trace.rightContext.cooccurringEventIds,["e2"]);
+ assert.deepEqual(trace.rightContext.impactEventIds,["e1"]);
+ assert.deepEqual(trace.sharedEventIds,["e1"]);
+ assert.deepEqual(trace.sharedCooccurrenceEventIds,[]);
+});
+
 test("retains source and target impact directions",()=>{const r=run();assert.deepEqual(r.relationTraces[0].leftContext.sourceImpactIds,["i1"]);assert.deepEqual(r.relationTraces[0].rightContext.targetImpactIds,["i2"]);});
 test("traces structural cycles to event evidence",()=>{const r=run();assert.deepEqual(r.cycleTraces[0].eventIds,["e1","e2","e3"]);assert.equal(r.counts.cyclesWithEventContext,1);});
 test("keeps missing event context explicit",()=>{const empty={...storyline,events:[],characterImpacts:[]};const r=run({storyline:empty});assert.equal(r.relationTraces[0].interpretation,"no-event-context-found");assert.equal(r.cycleTraces[0].interpretation,"structural-cycle-without-event-context");});

@@ -267,6 +267,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
   const knowledgeByDocumentRevision=new Map<string,typeof allKnowledgeEntries>();
   const knowledgeByCharacterTimelineDocumentRevision=new Map<string,typeof allKnowledgeEntries>();
   const knowledgeByCharacterTimelineDocumentRevisionItem=new Map<string,typeof allKnowledgeEntries>();
+  const knowledgeByContinuityTimeline=new Map<string,typeof allKnowledgeEntries>();
   const knowledgeContextKey=(documentId:string,revision:number,characterId:string,timelineId:string)=>
     documentId+"\u0000"+revision+"\u0000"+characterId+"\u0000"+timelineId;
   const knowledgeItemContextKey=(documentId:string,revision:number,characterId:string,timelineId:string,domain:string,itemId:string)=>
@@ -281,6 +282,9 @@ export function synthesizeNarrativeEventInterpretation(input: {
     const itemKey=knowledgeItemContextKey(entry.documentId,entry.revision,entry.scopedCharacterId,entry.timelineId,entry.domain,entry.itemId);
     const itemBucket=knowledgeByCharacterTimelineDocumentRevisionItem.get(itemKey);
     if(itemBucket)itemBucket.push(entry);else knowledgeByCharacterTimelineDocumentRevisionItem.set(itemKey,[entry]);
+    const continuityKey=entry.continuityGroupId+"\u0000"+entry.timelineId;
+    const continuityBucket=knowledgeByContinuityTimeline.get(continuityKey);
+    if(continuityBucket)continuityBucket.push(entry);else knowledgeByContinuityTimeline.set(continuityKey,[entry]);
   }
   // Explicit transmission provenance index: event + timeline + receiving character.
   const transmissionKnowledgeByEventTimelineRecipient=new Map<string,typeof allKnowledgeEntries>();
@@ -374,17 +378,28 @@ export function synthesizeNarrativeEventInterpretation(input: {
               "preceding-supported-dialogue" as const:"review-required" as const,
             evidence:match.utteranceEvidence
           }))):[]),
-        precedingKnowledgeContext:Object.freeze(entry.kind==="decision"?(knowledgeByCharacterTimelineDocumentRevision.get(
-          knowledgeContextKey(entry.evidence.documentId,entry.evidence.revision,entry.evidence.documentId+"@"+entry.evidence.revision+"::"+characterId,entry.timelineId))??[])
-          .filter(observation=>observation.chronologyOrder<entry.chronologyOrder)
-          .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId))
+        precedingKnowledgeContext:Object.freeze(entry.kind==="decision"?(()=>{
+          const scopedCharacterId=entry.evidence.documentId+"@"+entry.evidence.revision+"::"+characterId;
+          const localEntries=knowledgeByCharacterTimelineDocumentRevision.get(
+            knowledgeContextKey(entry.evidence.documentId,entry.evidence.revision,scopedCharacterId,entry.timelineId))??[];
+          const continuityIds=[...new Set(localEntries.map(item=>item.continuityGroupId))];
+          // Cross-document context is admitted only through an explicit continuity group
+          // already attached to this exact scoped character in the decision's revision.
+          const candidates=continuityIds.length===1?
+            (knowledgeByContinuityTimeline.get(continuityIds[0]+"\u0000"+entry.timelineId)??[]).filter(observation=>
+              observation.documentOrder<localEntries[0]!.documentOrder||
+              (observation.documentId===entry.evidence.documentId&&observation.revision===entry.evidence.revision&&
+                observation.chronologyOrder<entry.chronologyOrder)):
+            localEntries.filter(observation=>observation.chronologyOrder<entry.chronologyOrder);
+          return candidates
+          .sort((a,b)=>a.documentOrder-b.documentOrder||a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId))
           .map(observation=>{
             const priorSameItem=observation.sourceRelation==="contradicted"?
-              (knowledgeByCharacterTimelineDocumentRevisionItem.get(knowledgeItemContextKey(
-                entry.evidence.documentId,entry.evidence.revision,observation.scopedCharacterId,
-                entry.timelineId,observation.domain,observation.itemId))??[])
-                .filter(prior=>prior.entryId!==observation.entryId&&
-                  prior.chronologyOrder<observation.chronologyOrder&&prior.chronologyOrder<entry.chronologyOrder):[];
+              (knowledgeByContinuityTimeline.get(observation.continuityGroupId+"\u0000"+entry.timelineId)??[])
+                .filter(prior=>prior.entryId!==observation.entryId&&prior.domain===observation.domain&&prior.itemId===observation.itemId&&
+                  (prior.documentOrder<observation.documentOrder||
+                    (prior.documentId===observation.documentId&&prior.revision===observation.revision&&
+                      prior.chronologyOrder<observation.chronologyOrder))):[];
             const orderedPrior=priorSameItem.filter(prior=>prior.sourceStatus==="supported"&&prior.sequenceStatus==="ordered");
             const relatedPriorEntryIds=Object.freeze(orderedPrior.map(prior=>prior.entryId).sort());
             const declaredContradictionStatus=observation.sourceRelation==="contradicted"?
@@ -405,7 +420,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
             contextStatus:observation.sourceStatus==="supported"&&observation.sequenceStatus==="ordered"?
               "earlier-ordered-observation" as const:"review-required" as const,
             declaredContradictionStatus,relatedPriorEntryIds,evidence:observation.evidence
-          });})):[])
+          });})():[])
 ,
         dialogueKnowledgeTransferContext:Object.freeze(entry.kind==="decision"?(dialogueByDocumentTimelineParticipant.get(
           dialogueDocumentParticipantKey(entry.evidence.documentId,entry.evidence.revision,entry.timelineId,characterId))??[])

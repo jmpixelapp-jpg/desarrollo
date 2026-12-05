@@ -299,7 +299,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
   const eventsById=new Map(work.events.map(event=>[event.eventId,event]));
   const causalByEventPair=new Map<string,typeof work.causalEdges[number][]>();
   for(const edge of work.causalEdges){
-    const key=edge.causeEventId+"\\u0000"+edge.effectEventId;
+    const key=edge.causeEventId+"\u0000"+edge.effectEventId;
     const bucket=causalByEventPair.get(key);
     if(bucket)bucket.push(edge);else causalByEventPair.set(key,[edge]);
   }
@@ -459,7 +459,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
           consequenceEvidence.revision!==consequenceEvent.evidence.revision||relativeStart<0||
           relativeEnd>consequenceEvent.evidence.excerpt.length||
           consequenceEvent.evidence.excerpt.slice(relativeStart,relativeEnd)!==consequenceEvidence.excerpt) return [];
-        const causalEdges=causalByEventPair.get(decision.eventId+"\\u0000"+consequence.eventId)??[];
+        const causalEdges=causalByEventPair.get(decision.eventId+"\u0000"+consequence.eventId)??[];
         const causalStatus=causalEdges.length===0?"no-explicit-causal-edge" as const:
           causalEdges.every(edge=>edge.status==="supported")?"annotated-supported" as const:
           causalEdges.some(edge=>edge.status==="ambiguous")?"annotated-ambiguous" as const:

@@ -2381,3 +2381,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - Commit: `c9c6271ba8208c781988252c4f7fac746bb43426`.
 - La CI transversal #47462153401 fue cancelada durante la instalación y no ejecutó sus validaciones; la ejecución Área 2→3 #47462153421 no llegó a crear jobs.
 - Próximo paso obligatorio: ejecutar y revisar type-check, build, pruebas completas de Área 3 e integraciones 1/2/3 sobre el nuevo HEAD. Esta corrección todavía no está validada.
+
+
+### Regresión de política obsoleta detectada en la suite — 2026-12-05
+
+- Tras corregir el tipo del índice, CI #47462306912 aprobó TypeScript y build, pero la suite terminó con 2718/2719 pruebas aprobadas.
+- Único fallo: el test `root owner policy permits licensed external material for training and evaluation with source-specific controls` seguía exigiendo el identificador de una política histórica permisiva, incompatible con la política vigente `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` y con `PROJECT_PERMISSIONS.md`/ `AGENTS.md`.
+- Corrección del test: ahora verifica el identificador vigente, el desarrollo simultáneo y la prohibición de reutilizar material externo en fixtures, evaluación, validación y entrenamiento. No se debilitó ni amplió la política del propietario.
+- Commit de la corrección del test: `b93cede038581b587ea576bce07ecfa1e4390b05`.
+- Próximo paso: CI completa sobre el nuevo HEAD; confirmar type-check, build y 2719+ pruebas, y comprobar por separado que los workflows de integración de áreas 1/2/3 corran cuando correspondan. No se declara aprobada la tanda todavía.

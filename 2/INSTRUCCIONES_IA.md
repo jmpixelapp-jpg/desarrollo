@@ -80,7 +80,7 @@ Esta ficha solo autoriza el recorrido privado y test-only de DATA-163. Las adqui
 
 ## DATA-151/152 — Wikisource exacto por tag y matriz externa 30/97 (4 de diciembre de 2026)
 
-- Importador: `scripts/prepare-wikisource-training-corpus.mjs` (extractor 0.2.0). Admite los 97 tags del catálogo, con `sourceEdition` explícita.
+- Importador actual: `scripts/prepare-wikisource-training-corpus.mjs` (extractor 0.3.0, DATA-182). Admite los 97 tags del catálogo, fija pageId/revisionId/licencia de transcripción y exige `sourceEdition` explícita.
 - Cualquier tag regional requiere `variantReview` por obra con tag coincidente, método `human-native-language-review`, revisor, fecha y evidencia HTTPS. El sistema conserva la atestación, pero no autentica al revisor ni su competencia.
 - La revisión de derechos por obra/jurisdicción y las licencias separadas de obra/transcripción de DATA-148 siguen siendo obligatorias.
 - El auditor `scripts/audit-external-training-coverage.mjs` consume solo JSONL privado de Wikisource y valida SHA-256 real, fuente/edición, pageId/revisionId, derechos/licencias, tags exactos y atestación regional; añade métricas por idioma y por tag en la matriz 30/97.

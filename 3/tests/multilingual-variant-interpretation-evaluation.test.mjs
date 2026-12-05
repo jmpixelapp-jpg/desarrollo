@@ -138,3 +138,44 @@ test("evaluates a non-first target language in its own variant scope", () => {
   assert.equal(esMx?.evaluation?.languageCoverage.find(item => item.language === "es")?.goldReviewedUnitCount, 1);
   assert.equal(report.languages.find(item => item.language === "es")?.status, "partial");
 });
+
+
+test("rejects gold annotations that would otherwise be silently dropped outside all variant scopes", () => {
+  assert.throws(() => evaluateMultilingualInterpretationByVariant({
+    records: [],
+    goldAnnotations: [{ annotationId: "orphan-gold", recordId: "missing-record", language: "en" }],
+    systemFindings: [],
+    units: []
+  }), /registro declarado/u);
+});
+
+test("rejects predictions that would otherwise be silently dropped outside all variant scopes", () => {
+  assert.throws(() => evaluateMultilingualInterpretationByVariant({
+    records: [],
+    goldAnnotations: [],
+    systemFindings: [{ findingId: "orphan-finding", recordId: "missing-record", language: "en" }],
+    units: []
+  }), /registro declarado/u);
+});
+
+test("rejects evaluation units whose language disagrees with their source record", () => {
+  assert.throws(() => evaluateMultilingualInterpretationByVariant({
+    records: [record],
+    goldAnnotations: [],
+    systemFindings: [],
+    units: [{ ...unit, language: "es" }]
+  }), /conservar su idioma/u);
+});
+
+test("enforces globally unique gold annotation IDs across variant partitions", () => {
+  const secondRecord = { ...record, recordId: "record-en-gb", sourceDocumentId: "source-en-gb", variantTag: "en-GB" };
+  assert.throws(() => evaluateMultilingualInterpretationByVariant({
+    records: [record, secondRecord],
+    goldAnnotations: [
+      gold,
+      { ...gold, recordId: secondRecord.recordId, annotationId: gold.annotationId }
+    ],
+    systemFindings: [],
+    units: []
+  }), /annotationId global único/u);
+});

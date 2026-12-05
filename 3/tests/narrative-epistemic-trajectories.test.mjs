@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {auditNarrativeEpistemicTrajectories} from "../dist/index.js";
 const entry=(id,g,doc,kind,epi="fact",status="supported",tie="ordered")=>({entryId:id,domain:"knowledge",continuityGroupId:g,sourceCharacterId:g,scopedCharacterId:doc+"@1::"+g,itemId:"secret",timelineId:"main",documentId:doc,revision:1,documentOrder:Number(doc.slice(1)),chronologyOrder:1,eventKind:kind,epistemicOrOriginKind:epi,evidence:{projectId:"p",documentId:doc,revision:1,start:0,end:1,excerpt:"x"},sourceStatus:status,sequenceStatus:tie});
 const continuity={version:"0.1.0",projectId:"p",groups:[{groupId:"ana",memberScopedCharacterIds:["d1@1::ana","d2@1::ana","d3@1::ana"],status:"unlinked"},{groupId:"luis",memberScopedCharacterIds:["d1@1::luis","d2@1::luis","d3@1::luis"],status:"unlinked"}]};
-function run(entries,groups=continuity){return auditNarrativeEpistemicTrajectories({continuity:groups,evolution:{version:"0.1.0",projectId:"p",tracks:[{domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"ana",entries:entries.filter(e=>e.continuityGroupId==="ana")},{domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"luis",entries:entries.filter(e=>e.continuityGroupId==="luis")} ]}});}
+function run(entries,groups=continuity){return auditNarrativeEpistemicTrajectories({continuity:groups,evolution:{version:"0.1.0",projectId:"p",tracks:[{trackId:"track-ana",domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"ana",entries:entries.filter(e=>e.continuityGroupId==="ana")},{trackId:"track-luis",domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"luis",entries:entries.filter(e=>e.continuityGroupId==="luis")} ]}});}
 test("preserves within-document chronology for every comparison checkpoint",()=>{
  const r=run([
   entry("a1","ana","d1","acquired","fact"),
@@ -32,8 +32,8 @@ test("no crea pares cuando solo un personaje tiene la anotación",()=>{const r=r
 test("marca empates de orden como historial ambiguo",()=>{const r=run([entry("a1","ana","d1","acquired","fact","supported","order-tie"),entry("l1","luis","d1","used")]);assert.equal(r.findings[0].status,"ambiguous-or-tied-history");});
 test("no concluye una trayectoria persistente con un solo punto comparable",()=>{const r=run([entry("a1","ana","d1","acquired"),entry("l1","luis","d1","used")]);assert.equal(r.findings[0].status,"insufficient-comparable-history");});
 
-test("rejects evolution entries that contradict their parent track",()=>{const entries=[entry("a1","ana","d1","acquired"),entry("l1","luis","d1","acquired")];const r={...continuity};const bad={version:"0.1.0",projectId:"p",tracks:[{domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"ana",entries:[{...entries[0],itemId:"different"}]},{domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"luis",entries:[entries[1]]}]};assert.throws(()=>auditNarrativeEpistemicTrajectories({continuity:r,evolution:bad}),/identidad de su pista/u);});
-test("rejects duplicate evolution entry IDs across tracks",()=>{const entries=[entry("same","ana","d1","acquired"),entry("same","luis","d1","acquired")];const evolution={version:"0.1.0",projectId:"p",tracks:[{domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"ana",entries:[entries[0]]},{domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"luis",entries:[entries[1]]}]};assert.throws(()=>auditNarrativeEpistemicTrajectories({continuity,evolution}),/entryId inválido o duplicado/u);});
+test("rejects evolution entries that contradict their parent track",()=>{const entries=[entry("a1","ana","d1","acquired"),entry("l1","luis","d1","acquired")];const r={...continuity};const bad={version:"0.1.0",projectId:"p",tracks:[{trackId:"track-ana",domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"ana",entries:[{...entries[0],itemId:"different"}]},{trackId:"track-luis",domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"luis",entries:[entries[1]]}]};assert.throws(()=>auditNarrativeEpistemicTrajectories({continuity:r,evolution:bad}),/identidad de su pista/u);});
+test("rejects duplicate evolution entry IDs across tracks",()=>{const entries=[entry("same","ana","d1","acquired"),entry("same","luis","d1","acquired")];const evolution={version:"0.1.0",projectId:"p",tracks:[{trackId:"track-ana",domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"ana",entries:[entries[0]]},{trackId:"track-luis",domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"luis",entries:[entries[1]]}]};assert.throws(()=>auditNarrativeEpistemicTrajectories({continuity,evolution}),/entryId inválido o duplicado/u);});
 test("rejects unsupported evolution and continuity report versions",()=>{const evolution={version:"0.9.0",projectId:"p",tracks:[]};assert.throws(()=>auditNarrativeEpistemicTrajectories({continuity,evolution}),/informes compatibles/u);});
 
 
@@ -68,4 +68,25 @@ test("mantiene el último estado de cada personaje en historiales extensos orden
  assert.equal(checkpoints[124].leftEntryId,"ana-125");
  assert.equal(checkpoints[249].leftEntryId,"ana-250");
  assert.equal(checkpoints[249].rightEntryId,"luis-250");
+});
+
+test("rechaza trackIds duplicados",()=>{
+ const entries=[entry("a1","ana","d1","acquired"),entry("l1","luis","d1","acquired")];
+ const evolution={version:"0.1.0",projectId:"p",tracks:[
+  {trackId:"same",domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"ana",entries:[entries[0]]},
+  {trackId:"same",domain:"knowledge",itemId:"secret",timelineId:"main",continuityGroupId:"luis",entries:[entries[1]]}
+ ]};
+ assert.throws(()=>auditNarrativeEpistemicTrajectories({continuity,evolution}),/trackId inválido o duplicado/u);
+});
+test("rechaza miembros duplicados en un grupo de continuidad",()=>{
+ const bad={...continuity,groups:[{...continuity.groups[0],memberScopedCharacterIds:["d1@1::ana","d1@1::ana"]},continuity.groups[1]]};
+ assert.throws(()=>run([entry("a1","ana","d1","acquired"),entry("l1","luis","d1","acquired")],bad),/Grupo de continuidad inválido/u);
+});
+test("rechaza revisión negativa en entradas de evolución",()=>{
+ const a={...entry("a1","ana","d1","acquired"),revision:-1};
+ assert.throws(()=>run([a,entry("l1","luis","d1","acquired")]),/personaje acotado/u);
+});
+test("rechaza estados de anotación no admitidos",()=>{
+ const a={...entry("a1","ana","d1","acquired"),sourceStatus:"verified"};
+ assert.throws(()=>run([a,entry("l1","luis","d1","acquired")]),/evidencia o el orden/u);
 });

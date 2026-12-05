@@ -33,27 +33,31 @@ export async function loadSourceRegistry(filePath = REGISTRY_PATH) {
     throw new Error("El registro de fuentes externas tiene una versión o ID no admitidos.");
   }
   const ownerAuthorization = registry?.authorization;
-  if (ownerAuthorization?.currentPolicyId !== "OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03" ||
+  const currentPolicy = "OWNER-LICENSED-EXTERNAL-DATA-2026-12-04";
+  if (ownerAuthorization?.currentPolicyId !== currentPolicy ||
       ownerAuthorization.referenceUseAllowed !== true ||
-      ownerAuthorization.externalDownloadAllowed !== false ||
-      ownerAuthorization.externalImportAllowed !== false ||
-      ownerAuthorization.trainingAllowed !== false ||
-      ownerAuthorization.evaluationAllowed !== false ||
+      ownerAuthorization.externalDownloadAllowed !== true ||
+      ownerAuthorization.externalImportAllowed !== true ||
+      ownerAuthorization.trainingAllowed !== true ||
+      ownerAuthorization.evaluationAllowed !== true ||
       ownerAuthorization.productIncorporationAuthorized !== false ||
       ownerAuthorization.redistributionAllowed !== false) {
-    throw new Error("El registro no refleja la política vigente de consulta externa de referencia solamente.");
+    throw new Error("El registro no refleja la política de datos externos licenciados vigente.");
   }
   const tatoeba = registry.sources?.find((source) => source.id === "tatoeba");
   if (!tatoeba || !Array.isArray(tatoeba.languageCodes) || tatoeba.languageCodes.length !== 30) {
     throw new Error("El registro Tatoeba debe contener exactamente los 30 idiomas del proyecto.");
   }
-  if (!Array.isArray(tatoeba.licensesAllowed) || tatoeba.licensesAllowed.length !== 0 ||
-      !Array.isArray(tatoeba.trainingLicensePolicy?.allowed) ||
-      tatoeba.trainingLicensePolicy.allowed.length !== 0 ||
-      tatoeba.projectOwnerTrainingAllowed !== false ||
-      tatoeba.trainingLicensePolicy.projectOwnerTrainingAllowed !== false ||
-      !/SUSPENDED/u.test(tatoeba.trainingLicensePolicy.adapterStatus ?? "")) {
-    throw new Error("El registro Tatoeba debe permanecer suspendido bajo la política reference-only.");
+  const requiredLicenses = ["CC0 1.0", "CC BY 2.0 FR"];
+  if (JSON.stringify(tatoeba.licensesAllowed) !== JSON.stringify(requiredLicenses) ||
+      JSON.stringify(tatoeba.trainingLicensePolicy?.allowed) !== JSON.stringify(requiredLicenses) ||
+      tatoeba.projectOwnerTrainingAllowed !== true ||
+      tatoeba.trainingLicensePolicy.projectOwnerTrainingAllowed !== true ||
+      !/ACTIVE/u.test(tatoeba.trainingLicensePolicy.adapterStatus ?? "") ||
+      tatoeba.productIncorporationAuthorized !== false ||
+      tatoeba.redistributionAuthorized !== false ||
+      tatoeba.audioIncluded !== false) {
+    throw new Error("El registro Tatoeba no coincide con el allowlist de licencias y límites del adaptador.");
   }
   const bases = new Set();
   const isoCodes = new Set();
@@ -153,7 +157,7 @@ export function normalizeTatoebaSentence(raw, language, capturedAt, queryUrl) {
       : raw.owner + ", Tatoeba sentence " + raw.id + ", " + sentenceUrl + " (CC0 1.0)",
     capturedAt,
     textSha256: createHash("sha256").update(raw.text, "utf8").digest("hex"),
-    usagePurpose: "reference-only; record generation disabled by owner policy",
+    usagePurpose: "source-specific licensed training/evaluation; exact per-sentence license and attribution verified",
     split: "train",
     reviewStatus: "external-source-not-human-adjudicated",
     privacyScreen: "contact-pattern-filter-passed; full privacy review pending"
@@ -917,7 +921,7 @@ export async function runAcquisition(options, dependencies = {}) {
     sourceApi: tatoeba.apiEndpoint,
     sourceApiStability: tatoeba.apiStability,
     sourceRegistry: registry.registryId,
-    purpose: "reference-only; external acquisition/training disabled by owner policy",
+    purpose: "source-specific licensed private acquisition, training and evaluation; per-sentence CC0/CC BY license, provenance and attribution enforced",
     split: "train-only",
     acquiredAt: capturedAt,
     licensesRequested: options.licenses,

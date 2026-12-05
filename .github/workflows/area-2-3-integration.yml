@@ -49,6 +49,17 @@ jobs:
           npm run typecheck --prefix 2
           npm run build --prefix 2
 
+      - name: DATA-184 acquire Czech human PD/CC0 test sample privately
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'data30/cs-private-human-acquisition-2026-12-04-v3' && steps.build_area2.outcome == 'success' }}
+        env:
+          DATA184_PRIVATE_WORKSPACE: ${{ runner.temp }}/data184-human-test-corpus-cs
+        run: |
+          set -o pipefail
+          npm run acquire:human-test-github-sample --prefix 2 -- \
+            --sample cs-babicka-1924-pd-cc0 \
+            --workspace "$DATA184_PRIVATE_WORKSPACE"
+
+
       - name: Type-check and build Folder 3 independently
         id: build_area3
         run: |
@@ -144,3 +155,9 @@ jobs:
       - name: Run real Folder 2 to Folder 3 integration tests
         if: ${{ always() && steps.build_area2.outcome == 'success' && steps.build_area3.outcome == 'success' }}
         run: node --test 3/tests/integration/areas-2-3.*.integration.test.mjs
+
+      - name: Remove private DATA-184 Czech source staging
+        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'data30/cs-private-human-acquisition-2026-12-04-v3' }}
+        env:
+          DATA184_PRIVATE_WORKSPACE: ${{ runner.temp }}/data184-human-test-corpus-cs
+        run: rm -rf -- "$DATA184_PRIVATE_WORKSPACE"

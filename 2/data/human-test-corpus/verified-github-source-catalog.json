@@ -389,6 +389,79 @@
       "sourceQuality": "historical-edition-OCR-transcription-with-known-correction-and-contents-cleanup",
       "sourceQualityNote": "The upstream note identifies the fourth Hoepli edition (Milan, 1920), edited by Michele Scherillo. It records one OCR misreading corrected to the printed reading and removal of a front-matter contents list as navigation duplication. The OCR correction is documented, but the whole transcription has not been independently proofread against scans or reviewed by a native specialist; do not treat it as gold.",
       "targetCoverageNote": "Count only as Italian base tag it. This record does not attest any independent regional variant or dialect tag."
+    },
+    {
+      "sampleId": "cs-babicka-1924-pd-cc0",
+      "provider": "tideswellgroup/multilingual-classics-markdown",
+      "repository": "tideswellgroup/multilingual-classics-markdown",
+      "pinnedCommit": "9b46e42725b2a7409d057eed93498682a3801099",
+      "manifestPath": "manifest.json",
+      "licensePath": "LICENSE-CONTENT.md",
+      "sourcePath": "books/cs/Božena Němcová/Babička.md",
+      "baseLanguage": "cs",
+      "languageTag": "cs",
+      "originalLanguageTag": "cs",
+      "sourceLocale": "cs",
+      "family": "literary-corpus",
+      "title": "Babička",
+      "author": "Božena Němcová",
+      "publicationYear": 1855,
+      "sourceEditionYear": 1924,
+      "authorDeathYear": 1862,
+      "additionalHumanContributors": [],
+      "sourceProvider": "Czech Wikisource; seventh edition, Česká grafická unie, Prague, 1924",
+      "sourceWorkUrl": "https://cs.wikisource.org/wiki/Babi%C4%8Dka",
+      "sourceEditionEvidenceUrl": "https://cs.wikisource.org/wiki/Babi%C4%8Dka",
+      "bibliographicEvidenceUrl": "https://cs.wikisource.org/wiki/Babi%C4%8Dka",
+      "authorshipEvidenceUrl": "https://arl.pamatniknarodnihopisemnictvi.cz/arl-pnp/en/detail-pnp_us_auth-0000416-Nemcova-Bozena-18201862/?iset=4&qt=mg",
+      "additionalContributorEvidenceUrl": null,
+      "workEvidenceUrl": "https://www.cnb.cz/cs/bankovky-a-mince/bankovky/bozena-nemcova/",
+      "jurisdictionCode": "BR",
+      "legalEvidenceUrl": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm",
+      "rightsReviewReference": "DATA163-CS-BABICKA-BR-LIFETIME-70-2026-12-04",
+      "rightsReviewedAt": "2026-12-05T01:12:58.423Z",
+      "rightsLegalBasis": "Brasil: Lei 9.610/1998, art. 41, prazo patrimonial de vida do autor mais 70 anos contados de 1 de janeiro do ano seguinte à morte. Božena Němcová morreu em 21 de janeiro de 1862; o prazo terminou em 31 de dezembro de 1932 e a obra ingressou em domínio público em 1 de janeiro de 1933. República Tcheca: Act No. 121/2000 Coll., section 27, regra geral de vida mais 70 anos. A página-fonte identifica a 7.ª edição, Praga, Česká grafická unie, 1924. A dedicatória CC0 do conjunto cobre a rendition Markdown e os metadados que o conjunto contribui; obra e edição foram avaliadas separadamente. Revisão documental interna, não parecer jurídico.",
+      "rightsBases": {
+        "work": "public-domain",
+        "edition": "public-domain",
+        "transcription": "CC0-1.0"
+      },
+      "cc0EvidencePhrases": [
+        "CC0 1.0 Universal Public Domain Dedication",
+        "The dedication covers what this repository contributes",
+        "the markdown rendition of each text",
+        "The dedication cannot reach rights this repository does not hold"
+      ],
+      "cc0EvidenceLinks": [
+        "creativecommons.org/publicdomain/zero/1.0/legalcode"
+      ],
+      "sourceQuality": "proofread-wikisource-transcription-of-documented-1924-edition",
+      "sourceQualityNote": "The pinned manifest identifies a proofread Wikisource transcription of the 1924 seventh edition of Babička. The source metadata does not provide a per-line accuracy score, and this project has not yet performed a full scan-to-transcription collation or native-specialist review. Use as a private acquisition/extraction smoke test only; not gold or a semantic benchmark.",
+      "targetCoverageNote": "Count only as Czech base tag cs. This does not attest a regional Czech tag, native review, gold quality or 30-language coverage.",
+      "documentId": "DATA163-CS-BABICKA-1855-1924",
+      "sourceWorkId": "BOZENA-NEMCOVA-BABICKA-1855",
+      "manifestBook": {
+        "path": "books/cs/Božena Němcová/Babička.md",
+        "locale": "cs",
+        "title": "Babička",
+        "author": "Božena Němcová",
+        "year": "1855",
+        "language": "cs",
+        "source": "Wikisource (cs)",
+        "source_url": "https://cs.wikisource.org/wiki/Babi%C4%8Dka",
+        "license": "Public domain in the United States"
+      },
+      "sourceNoteIncludes": [
+        "cs.wikisource proofread transcription of the 1924 Ceska graficka unie edition (7th printing)"
+      ],
+      "expectedFrontmatter": {
+        "title": "Babička",
+        "author": "Božena Němcová",
+        "language": "cs",
+        "year": "1855",
+        "source_url": "https://cs.wikisource.org/wiki/Babi%C4%8Dka",
+        "license": "Public domain in the United States"
+      }
     }
   ]
 }

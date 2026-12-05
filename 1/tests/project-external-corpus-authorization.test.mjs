@@ -68,14 +68,13 @@ test("solo los entrypoints Tatoeba con auditoría de licencia están permitidos"
   }
 });
 
-test("el workflow de entrenamiento está activo y publica solo resultados agregados", async () => {
+test("el workflow de Area 1 ejecuta regresiones sin adquirir corpus externo", async () => {
   const workflow = await readFile(path.join(ROOT, ".github/workflows/area-1-authorized-corpus-training.yml"), "utf8");
-  assert.match(workflow, /license-verified Tatoeba/u);
-  assert.doesNotMatch(workflow, /train-linguistic-profiles:\s*\n\s+if: false/u);
-  assert.match(workflow, /cc0_only/u);
-  assert.match(workflow, /CC BY/u);
-  assert.match(workflow, /Publish aggregate results only; do not upload corpora or model files/u);
-  assert.match(workflow, /Corpus\/modelos subidos como artefactos: no/u);
+  assert.match(workflow, /no corpus acquisition/u);
+  assert.match(workflow, /Type-check, compile and run all Area 1 regressions/u);
+  assert.match(workflow, /Verify no corpus acquisition is invoked by this workflow/u);
+  assert.doesNotMatch(workflow, /workflow_dispatch:/u);
+  assert.doesNotMatch(workflow, /acquire-tatoeba-corpus\\.mjs|prepare-and-train-external-corpus-profiles\\.mjs/u);
 });
 
 test("el CLI admite dry-run local sin adquirir texto externo", () => {

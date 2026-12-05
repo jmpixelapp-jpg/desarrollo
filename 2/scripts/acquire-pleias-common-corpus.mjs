@@ -653,7 +653,9 @@ export async function main(argv = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  assertExternalCorpusOperationDisabled("acquire-pleias-common-corpus.mjs");
+  if (!process.argv.slice(2).some(argument => argument === "--help" || argument === "-h")) {
+    assertExternalCorpusOperationDisabled("acquire-pleias-common-corpus.mjs");
+  }
   try {
     process.exitCode = await main();
   } catch (error) {

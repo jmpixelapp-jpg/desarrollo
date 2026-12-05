@@ -410,3 +410,11 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 - Se documentó una investigación de fuentes oficiales: NBdigital, Aozora Bunko, Wikisource, PleIAs Common Corpus y Project Gutenberg.
 - La ficha distingue catálogo/metadata de adquisición efectiva, fija las verificaciones por obra y anota el conflicto entre permisos históricos DATA-159/163 y la política raíz vigente.
 - No se descargó ni procesó material externo; los adaptadores bloqueados no se eludieron. Ficha: [DATA-187](docs/DATA_187_INTERNET_SOURCE_DISCOVERY_AND_LICENSE_BOUNDARIES_2026-12-05.md).
+
+## DATA-188/189/190 — calidad, segmentación auxiliar y preparación UTF-8 (2026-12-05)
+
+- DATA-188: deduplicación exacta normalizada intra/inter idioma y entre tags de intake, sin exponer hashes/textos.
+- DATA-189: recibos de adquisición registran ICU como canal auxiliar de segmentación para zh/ja/th; sus candidatos no pasan a palabras aprobadas ni abren gates.
+- DATA-190: intake JSONL con pruebas explícitas para BOM, bytes inválidos y Unicode mal formado, preservando bytes y firmas originales.
+- Contratos: [DATA-119](docs/DATA_119_ORIGINAL_WRITTEN_CONTENT_QUALITY_AUDIT.md), [ingesta JSONL](docs/SOURCE_CORPUS_JSONL_INGESTION_0.1.0.md), [DATA-189 / batch 0.6.0](docs/SOURCE_ACQUISITION_BATCH_0.6.0.md), [runbook DATA-178](docs/DATA_178_DATA30_SIX_STEP_ACQUISITION_RUNBOOK.md).
+- Implementación trasladada a `data30/parallel-intake-quality-icu-refresh` con base en main actualizado; CI del nuevo head pendiente.

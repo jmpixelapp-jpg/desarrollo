@@ -447,3 +447,15 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 ### DATA-200 — resultado real
 - Run #47509345265 success; 1.320/1.320 suite; holdout 80/20 same-work 5/5 top-1, 201.936 puntos, 0 exclusiones. No es generalización independiente.
+
+
+### DATA-203 — Pandji Poestaka (Indonesian) — BLOQUEADO
+- Número 25-04-1942, escaneo Leiden/Commons 43 páginas; Commons declara PD corporativo en Indonesia.
+- Página Wikisource 36 acredita traducción de Conan Doyle por N. St. Iskandar (1893–1975). Derechos individuales de la traducción no resueltos; no se ingiere ni entrena el número completo.
+- Ficha: `docs/DATA_203_PANDJI_POESTAKA_TRANSLATION_RIGHTS_REVIEW.md`.
+
+
+### DATA-203 — corrección de plazo para traducciones
+- Ley indonesia 28/2014 Art. 59(1)(g): traducciones/transformaciones, 50 años desde primera publicación; Art. 58(3): obras en titularidad/tenencia de entidad jurídica, 50 años; Art. 61(2): cada volumen periódico puede ser obra separada.
+- N. St. Iskandar (1893–1975) tradujo una obra de Conan Doyle en el número del 25-04-1942; la fecha de fallecimiento no basta para aplicar vida+70 a la traducción.
+- Convenio de Berna Art. 7(8) y Brasil Lei 9.610/1998 Art. 2 requieren confirmar la comparación de plazos. El número completo permanece fuera del corpus hasta revisión de la primera publicación, titularidad y contribuciones individuales.

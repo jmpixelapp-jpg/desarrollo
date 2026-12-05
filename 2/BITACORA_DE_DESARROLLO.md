@@ -3974,3 +3974,22 @@ Suma: 26. No se detectaron escrituras inesperadas. Conteos de escritura del obse
 - DATA-201 Azab dan Sengsara también sigue bloqueado: la edición de 2011 conserva una reserva editorial de derechos; el original 1920/1921 aún no está disponible en una digitalización reutilizable verificada.
 
 **Próximos pasos:** conseguir un conjunto de evaluación realmente independiente (otra obra/autor por idioma); auditar facsímil y contenido de Kan Po con derechos claros; localizar Indonesian original 1920/1921 o alternativa CC0; mantener ambos candidatos fuera de entrenamiento hasta la revisión completa.
+
+
+## 2026-12-05 — DATA-203: revisión de derechos por contribución de Pandji Poestaka
+
+- Se identificó *Pandji Poestaka* de 25-04-1942, revista de Balai Pustaka, escaneo de 43 páginas/215,85 MB desde Leiden University Libraries (handle `1887.1/item:3235922`), descrita como Indonesian. Commons la marca PD Indonesia por Art. 58(3) para obras de entidad legal.
+- Se comprobó la página 36 en Wikisource: el feuilleton `Anak Perawan diDjalan Soenji` acredita A. Conan Doyle y a N. St. Iskandar como traductor/adaptador.
+- La Enciclopedia de Literatura Indonesia identifica a Nur Sutan Iskandar (1893–1975), fallecido el 28-11-1975, y confirma traducciones de obras extranjeras, incluido Conan Doyle. **Corrección jurídica:** la Ley indonesia 28/2014 Art. 59(1)(g) prevé 50 años desde primera publicación para traducciones; si esta entrega se publicó en 1942, el plazo interno ordinario podría haber vencido en 1992. Art. 58(3) y 61(2), y la comparación de plazos del Convenio de Berna Art. 7(8) al reclamar protección en Brasil, exigen resolver primera publicación, titularidad y unidad periódica exacta. No se usa el cálculo de vida+70 como categoría exclusiva.
+- Decisión: NO descargar el número completo ni usar esa traducción. El rótulo PD global de Commons no se extrapola a todos los contenidos y contribuciones. El material no cuenta como Indonesian adquirido/entrenado.
+- Se crea ficha `DATA_203_PANDJI_POESTAKA_TRANSLATION_RIGHTS_REVIEW.md` y se enlaza desde DATA-201/202.
+
+**Próximos pasos:** obtener metadata/colofón de Leiden; confirmar si los derechos de la traducción concreta pertenecían a Balai Pustaka o si tiene un término propio; inspeccionar por separado las demás contribuciones antes de admitir páginas individuales; buscar una fuente Indonesian libre de traducciones protegidas.
+
+
+## 2026-12-05 — DATA-203: corrección del cribado de plazo para traducciones
+
+- Se consultó el texto completo de la Ley indonesia 28/2014: Art. 58(1) vida+70 para obras listadas, Art. 58(3) 50 años para obras de titularidad/tenencia de una entidad jurídica, Art. 59(1)(g) 50 años desde la primera publicación para traducciones y transformaciones, y Art. 61(2) trata cada volumen de publicaciones periódicas como obra separada cuando la publicación se hace en fechas distintas.
+- La página de *Pandji Poestaka* 25-04-1942/1943 acredita una traducción de A. Conan Doyle por N. St. Iskandar. Aunque la enciclopedia oficial registra al traductor fallecido en 1975, eso NO permite afirmar automáticamente que la traducción continúe protegida hasta 2046; el Art. 59 puede ser la categoría pertinente con plazo más corto.
+- Brasil: Lei 9.610/1998 Art. 2 remite a tratados; Convenio de Berna Art. 7(8) recoge comparison of terms salvo que la legislación del país reclamante disponga otra cosa. El tratamiento aplicado a esta traducción de origen indonesio requiere revisión específica; no se afirma un resultado jurídico definitivo.
+- Decisión de proyecto permanece conservadora: no se incorpora el número entero ni el texto traducido a DATA-197. Se requiere confirmar fecha de primera publicación de la entrega, unidad periódica, titularidad corporativa y demás contribuciones antes de aceptar páginas individuales.

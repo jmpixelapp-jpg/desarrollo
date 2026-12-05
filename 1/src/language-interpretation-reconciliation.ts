@@ -72,9 +72,13 @@ export interface LanguageInterpretationEvidenceReference {
   readonly resourceId: string;
   readonly resourceSha256: string;
   readonly sourceReference: string;
-  readonly reviewEvidenceReference: string;
-  readonly reviewerReferences: readonly string[];
-  readonly reviewedAt: string;
+  readonly reviewEvidenceReference?: string;
+  readonly reviewerReferences?: readonly string[];
+  readonly reviewedAt?: string;
+  readonly sourceType?: "project-original" | "licensed-external";
+  readonly license?: string;
+  readonly licenseUrl?: string;
+  readonly rightsEvidenceReference?: string;
 }
 
 export interface LanguageInterpretationSenseDecision {
@@ -369,21 +373,30 @@ export function reconcileLanguageInterpretationEvidence(
   const evidenceKeys = new Set<string>();
   const addEvidence = (layer: LanguageInterpretationEvidenceReference["layer"], raw: unknown): void => {
     if (!isRecord(raw) || typeof raw.resourceId !== "string" ||
-        typeof raw.resourceSha256 !== "string" || typeof raw.sourceReference !== "string" ||
-        typeof raw.reviewEvidenceReference !== "string" || !Array.isArray(raw.reviewerReferences) ||
-        !raw.reviewerReferences.every(item => typeof item === "string") ||
-        typeof raw.reviewedAt !== "string") return;
+        typeof raw.resourceSha256 !== "string" || typeof raw.sourceReference !== "string") return;
     const key = [layer, raw.resourceId, raw.resourceSha256].join(":");
     if (evidenceKeys.has(key)) return;
     evidenceKeys.add(key);
+    const reviewerReferences = Array.isArray(raw.reviewerReferences)
+      ? raw.reviewerReferences.filter((item): item is string => typeof item === "string")
+      : [];
     evidence.push(Object.freeze({
       layer,
       resourceId: raw.resourceId,
       resourceSha256: raw.resourceSha256,
       sourceReference: raw.sourceReference,
-      reviewEvidenceReference: raw.reviewEvidenceReference,
-      reviewerReferences: Object.freeze([...raw.reviewerReferences] as string[]),
-      reviewedAt: raw.reviewedAt
+      ...(typeof raw.reviewEvidenceReference === "string"
+        ? { reviewEvidenceReference: raw.reviewEvidenceReference } : {}),
+      ...(reviewerReferences.length > 0 ? {
+        reviewerReferences: Object.freeze(reviewerReferences)
+      } : {}),
+      ...(typeof raw.reviewedAt === "string" ? { reviewedAt: raw.reviewedAt } : {}),
+      ...(raw.sourceType === "project-original" || raw.sourceType === "licensed-external"
+        ? { sourceType: raw.sourceType } : {}),
+      ...(typeof raw.license === "string" ? { license: raw.license } : {}),
+      ...(typeof raw.licenseUrl === "string" ? { licenseUrl: raw.licenseUrl } : {}),
+      ...(typeof raw.rightsEvidenceReference === "string"
+        ? { rightsEvidenceReference: raw.rightsEvidenceReference } : {})
     }));
   };
 
@@ -421,7 +434,29 @@ export function reconcileLanguageInterpretationEvidence(
           { status: token.status }
         );
         for (const candidate of token.candidates) {
-          for (const provenance of candidate.provenance) addEvidence("morphology", provenance);
+          for (const resourceId of candidate.resourceIds) {
+            for (const provenance of candidate.provenance) {
+              addEvidence("morphology", {
+                resourceId,
+                resourceSha256: provenance.resourceSha256,
+                sourceReference: provenance.sourceReference,
+                sourceType: provenance.sourceType,
+                license: provenance.license,
+                licenseUrl: provenance.licenseUrl,
+                rightsEvidenceReference: provenance.rightsEvidenceReference
+              });
+            }
+          }
+          for (const derivation of candidate.derivations ?? []) {
+            addEvidence("morphology", {
+              resourceId: derivation.ruleResourceId,
+              resourceSha256: derivation.ruleResourceSha256,
+              sourceReference: derivation.sourceReference,
+              reviewEvidenceReference: derivation.reviewEvidenceReference,
+              reviewerReferences: derivation.reviewerReferences,
+              reviewedAt: derivation.reviewedAt
+            });
+          }
         }
       }
       for (const token of syntaxTokens) {

@@ -1,3 +1,5 @@
+> **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30 (Carpeta 1), DATA-30 (Carpeta 2) y COMPRENSIÓN-30 (Carpeta 3) se desarrollan simultáneamente. Ninguna área espera el cierre de otra para implementar, probar, documentar, preparar datos o evaluar tareas independientes. Los gates son criterios separados de aceptación, no fases de autorización. Las dependencias técnicas reales condicionan únicamente la integración que las necesita; mientras tanto se continúa el resto del trabajo. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
 # Índice operativo — Carpeta 1
 
 - **Benchmark del adaptador léxico RUNTIME-30:** tres tamaños / siete iteraciones, medido en CI Node.js 22.23.5; sobrecoste observado 1,985×–2,244× frente a la pasada directa. Fixture alemana sintética, sin corpus externo. Próximo trabajo: preflight ligero y una sola pasada lingüística completa. Detalle y cifras: [estado maestro](ESTADO_FASE_1_30_IDIOMAS.md) y [spec del adaptador](docs/APPROVED_LEXICON_PACKAGE_RUNTIME.md).

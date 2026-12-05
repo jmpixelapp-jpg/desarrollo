@@ -17,7 +17,7 @@ test("el permiso del propietario limita los recursos externos a consulta de refe
   assert.match(permission, /consulta externa de referencia/u);
   assert.match(permission, /NO autoriza descargar, importar, copiar, almacenar, procesar ni reutilizar corpus/u);
   assert.match(agent, /OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03/u);
-  assert.match(agent, /no corpus externo/u);
+  assert.match(agent, /no adquirir ni procesar corpus externo/u);
 });
 
 test("la política bloquea corpus externo en fixtures, datasets, evaluación y entrenamiento", async () => {

@@ -415,5 +415,6 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - El intake propio detecta duplicados por tag tras NFKC y normalización temporal de saltos de línea/espacios; el contenido y los bytes originales firmados no se modifican.
 - La comparación conserva diferencias de mayúsculas. Hashes y recibos siguen referidos al original.
+- El preflight de los 194 slots aplica la misma huella temporal al detectar reutilización de textos entre tags; ambos slots afectados se bloquean incluso cuando cambia el formato Unicode/espaciado.
 - Pruebas y contrato: [SOURCE_CORPUS_JSONL_INGESTION_0.1.0](docs/SOURCE_CORPUS_JSONL_INGESTION_0.1.0.md), `tests/source-corpus-jsonl-ingestion.test.mjs`.
 - Estado: implementación incorporada a rama de revisión; CI pendiente.

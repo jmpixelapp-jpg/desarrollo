@@ -127,8 +127,8 @@ function isValidClaimString(value,maxLength){
 }
 function normalizedTextIdentityDigest(text){
   const comparisonText=text.normalize("NFKC")
-    .replace(/\\r\\n?/gu,"\\n")
-    .replace(/\\s+/gu," ")
+    .replace(/\r\n?/gu,"\n")
+    .replace(/\s+/gu," ")
     .trim();
   return sha256Utf8(comparisonText);
 }

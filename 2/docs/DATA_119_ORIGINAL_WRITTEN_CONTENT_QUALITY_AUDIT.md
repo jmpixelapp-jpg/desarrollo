@@ -15,7 +15,7 @@
 - duplicados normalizados entre documentos del mismo idioma base, incluidos sus tags regionales, sin excluir los textos breves;
 - candidatos a casi-duplicado entre documentos largos del mismo idioma base.
 
-La auditoría primero calcula una huella SHA-256 temporal de una vista NFKC + minúsculas + espacios colapsados. Detecta coincidencias normalizadas para cualquier longitud, incluidos textos de pocas palabras, y cuenta los pares por idioma base y los tags implicados. Solo conserva contadores: no escribe ni publica huellas individuales. Esta igualdad es una señal de revisión, no prueba de copia ni de autoría común.
+La auditoría primero calcula una huella SHA-256 temporal de una vista NFKC + minúsculas + espacios colapsados. Detecta coincidencias normalizadas para cualquier longitud dentro de la misma lengua base, incluidos textos de pocas palabras, y cuenta los pares por idioma y los tags implicados. En una segunda comprobación, detecta coincidencias exactas normalizadas entre idiomas base distintos solo cuando cada documento tiene al menos 40 puntos de código; el umbral excluye fórmulas breves comunes. Solo conserva contadores: no escribe ni publica huellas individuales. Esta igualdad es una señal de revisión, no prueba de copia, traducción ni de autoría común.
 
 La segunda capa compara shingles de cuatro tokens mediante Jaccard. No normaliza ni reescribe los escritos originales. Los pares con Jaccard ≥ 0,85 se reportan como candidatos; ≥ 0,95 se separan como similitud alta. Se excluyen del cotejo aproximado los documentos con menos de 20 unidades word-like, pero ya pasan por la detección de igualdad normalizada.
 

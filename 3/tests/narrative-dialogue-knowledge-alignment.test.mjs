@@ -62,6 +62,10 @@ test("separates epistemic ambiguity from timeline and source conflicts in report
  assert.equal(ambiguous.counts.sourceMismatches,0);
  assert.equal(ambiguous.counts.ambiguousEvidence,1);
  assert.equal(ambiguous.counts.ambiguous,1);
+ const mixed=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[{...dialogue,status:"ambiguous"}],knowledgeEvents:[{...acquired,sourceId:"carla"}]});
+ assert.equal(mixed.findings[0].status,"ambiguous-evidence");
+ assert.equal(mixed.counts.ambiguousEvidence,1);
+ assert.equal(mixed.counts.sourceMismatches,1,"source conflict remains visible even when evidence is ambiguous");
  const timeline=alignNarrativeDialogueWithKnowledge({projectId:snapshot.projectId,snapshots:[snapshot],dialogueEvents:[dialogue],knowledgeEvents:[{...acquired,timelineId:"alternate"}]});
  assert.equal(timeline.counts.timelineMismatches,1);
  assert.equal(timeline.counts.ambiguousEvidence,0);

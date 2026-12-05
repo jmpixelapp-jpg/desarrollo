@@ -1,5 +1,5 @@
 import type { NarrativeWorkChronologySynthesisReport } from "./narrative-work-chronology-synthesis.js";
-import type { NarrativeCharacterStateSynthesisReport, CharacterStateSynthesisTrack } from "./narrative-character-state-synthesis.js";
+import type { NarrativeCharacterStateSynthesisReport } from "./narrative-character-state-synthesis.js";
 
 export const NARRATIVE_CHARACTER_STATE_CHRONOLOGY_BRIDGE_VERSION="0.1.0" as const;
 export interface CharacterStateChronologyFacetLink {

@@ -76,7 +76,7 @@ export function buildNarrativeProjectContinuitySynthesis(input:{
   if(eventDocuments.get(link.sourceEventId)!==link.documentId)throw new RangeError("El documento del vínculo de conocimiento no coincide con el evento.");
   for(const id of link.relationIds)if(!relationIds.has(id))throw new RangeError("Una entrada de conocimiento apunta a una relación temporal ausente.");
  }
- for(const id of knowledgeChronology.unlinkedEntryIds){if(knowledgeEntryIds.has(id))throw new RangeError("Una entrada no puede estar vinculada y no vinculada.");knowledgeEntryIds.add(id);}
+ for(const id of knowledgeChronology.unlinkedEntryIds){if(typeof id!=="string"||id.length===0)throw new RangeError("Una entrada no vinculada requiere un ID no vacío.");if(knowledgeEntryIds.has(id))throw new RangeError("Una entrada no puede estar duplicada ni vinculada y no vinculada.");knowledgeEntryIds.add(id);}
  const stateFacetIds=new Set<string>(),usedTemporalRelations=new Set<string>();
  for(const track of characterStateChronology.tracks)for(const link of track.links){
   const key=JSON.stringify([track.continuityGroupId,track.timelineId,link.eventId,link.facetKind,link.itemIds,link.evidenceDocumentId,link.evidenceRevision]);

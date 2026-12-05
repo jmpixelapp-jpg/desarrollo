@@ -18,7 +18,10 @@
     "sourceDocumentsRetrievedDuringResearch": 1,
     "sourceBodyFetchRecords": [
       "DATA192-RO-ELTEC-ROM-ROM045"
-    ]
+    ],
+    "danishAssetDownloadAttempted": true,
+    "danishAssetDownloaded": false,
+    "danishAssetPersisted": false
   },
   "sources": [
     {
@@ -46,7 +49,10 @@
         "textProcessing": "OCR followed by semantic TEI P5 markup",
         "sourceEditions": "Texts reproduced from standard printed editions; facsimiles available for many items in the ADL portal",
         "metadataLanguageCode": "dk",
-        "advertisedSize": "34.59 MB"
+        "advertisedSize": "34.59 MB",
+        "downloadAttemptedDuringResearch": true,
+        "downloadSucceeded": false,
+        "downloadBlocker": "The LOAR bitstream download endpoint could not be retrieved by the current runner; no ZIP file or Danish work texts were received."
       },
       "rightsEvidence": {
         "repositoryRightsMetadata": "Public Domain Mark 1.0",

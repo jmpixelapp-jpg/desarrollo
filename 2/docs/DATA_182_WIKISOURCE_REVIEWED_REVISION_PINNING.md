@@ -30,7 +30,7 @@ Se agregaron pruebas para asegurar que:
 4. un cambio de licencia de transcripción bloquea la adquisición;
 5. las divergencias se detectan antes de pedir el HTML.
 
-Las pruebas usan respuestas controladas de API: validan la lógica de seguridad, no equivalen a una descarga Wikisource real ni a una revisión jurídica humana.
+Las pruebas usan respuestas controladas de API: validan la lógica de seguridad, no equivalen a una descarga Wikisource real ni a una revisión jurídica humana. DATA-182 reincorpora `wikisource-training-corpus.test.mjs` a la suite estándar de Área 2. El test del auditor genérico de solapamiento sigue retenido hasta que se migre su hard-stop compartido de Área 1.
 
 ## Separación, privacidad y límites
 

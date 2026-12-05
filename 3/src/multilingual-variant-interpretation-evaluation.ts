@@ -172,7 +172,13 @@ export function evaluateMultilingualInterpretationByVariant(
       if (!languageResult) throw new Error("El evaluador base no devolvió el idioma de la variante.");
       const goldReviewedUnitCount = languageResult.goldReviewedUnitCount;
       const goldPendingUnitCount = languageResult.goldPendingUnitCount;
-      const status = languageResult.status;
+      const status = goldReviewedUnitCount === 0 && goldPendingUnitCount === 0
+        ? "not-evaluated" as const
+        : goldPendingUnitCount > 0 ||
+            languageResult.evaluatedDocumentCount < scopedRecords.length ||
+            languageResult.status !== "measured"
+          ? "partial" as const
+          : "measured" as const;
       variants.push(Object.freeze({
         language,
         variantTag,

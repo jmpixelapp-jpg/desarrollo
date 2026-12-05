@@ -278,7 +278,7 @@ test("DATA-163 production CLI is pinned to the ignored private workspace", async
   });
   assert.equal(override.error, undefined, override.error?.message);
   assert.equal(override.status, 1);
-  assert.match(override.stderr, /solo puede leer 2\/\.private-human-test-corpus/u);
+  assert.match(override.stderr, /BLOCKED: .*reference-only external-resource policy/u);
 
   const ignore = await readFile(new URL("../.gitignore", import.meta.url), "utf8");
   assert.match(ignore, /^\.private-human-test-corpus\/$/mu);

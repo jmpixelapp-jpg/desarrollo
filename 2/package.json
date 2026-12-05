@@ -72,7 +72,8 @@
     "acquire:authorized-development-corpus": "npm run build && node scripts/acquire-authorized-development-corpus.mjs",
     "audit:authorized-development-corpus": "npm run build && node scripts/acquire-authorized-development-corpus.mjs --audit-only",
     "audit:authorized-development-corpus:review": "npm run build && node scripts/acquire-authorized-development-corpus.mjs --audit-only --export-review-queue",
-    "discover:development-source-candidates": "npm run build && node scripts/discover-development-source-candidates.mjs"
+    "discover:development-source-candidates": "npm run build && node scripts/discover-development-source-candidates.mjs",
+    "verify:development-source-candidate-inventory": "npm run build && node scripts/discover-development-source-candidates.mjs --check"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

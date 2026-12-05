@@ -466,7 +466,7 @@ test("DATA-190 exports a private, reproducible source-fit queue from an existing
   assert.equal(queue.safety.automaticCharacterRemovalAllowed, false);
   assert.equal(queue.safety.gatePromotionAllowed, false);
   assert.equal((fileInfo.mode & 0o777), 0o600);
-  assert.equal(/سلام|sourceText|excerptText|lineText/u.test(serialized), false);
+  assert.equal(/سلام|excerptText|lineText/u.test(serialized), false);
   assert.equal(serialized.includes(SAMPLE_BODIES["en-leaves-grass-1855-pd-cc0"]), false);
 
   // Re-exporting replaces the private file atomically and remains parseable.

@@ -3778,3 +3778,20 @@ HEAD de código y pruebas `17588a3058dc9587169d36e504a4680d0370d963`: Área 2→
 2026-12-05 — La primera ejecución de la nueva suite DATA-30 reveló tres expectativas heredadas incompatibles con reference-only: auditor humano CLI aún esperaba lectura de workspace; preparador esperaba crear workspace; la prueba nueva esperaba el texto estándar del guard para `prepare-external-training-corpus`. Se corrigió el guard estándar y se cambiaron las pruebas para aceptar `--help` seguro, pero exigir bloqueo para ejecución real; el README del workspace ahora prohíbe poblarlo y mantiene `resources: []`. Nueva CI del HEAD final pendiente.
 
 2026-12-05 — DATA-30: la ingesta JSONL ahora detecta claves de objeto duplicadas antes de aceptar el registro, incluidas claves equivalentes expresadas con escape Unicode (documentId / \u0064ocumentId). Se conserva el parseo único con JSON.parse y se añade una prueba de regresión que evita que parsers distintos interpreten metadatos diferentes. Type-check/build, suite de Área 2 y auditorías de corpus propio: SUCCESS. Integración Área 2→3 #47480803122 y transversal #47480803157: SUCCESS, incluidas las pruebas reales productor-consumidor. Sin lectura ni adquisición de corpus externo.
+
+
+## DATA-193 — huella de clave pública Ed25519 para alta manual segura (2026-12-05)
+
+**Implementación en rama aislada:** `area2/data193-ed25519-public-key-fingerprint-20261205`.
+
+- Añadido `scripts/inspect-human-creator-public-key.mjs` y comando npm `inspect:creator-public-key`.
+- Calcula SHA-256 en DER/SPKI; devuelve huella Base64 estilo `SHA256:` y digest hexadecimal.
+- Solo lectura: no imprime PEM ni ruta; no genera claves, no escribe trust store, no confía claves y no verifica identidad.
+- Rechaza claves privadas, tipos distintos de Ed25519, PEM múltiple/malformado, enlaces simbólicos, archivos no regulares/vacíos y archivos >16 KiB.
+- Añadida suite de seis pruebas en `tests/inspect-human-creator-public-key.test.mjs`.
+- Ficha: `docs/DATA_193_ED25519_CREATOR_PUBLIC_KEY_FINGERPRINT.md`; índice y estado actualizados.
+- **Validación:** CI todavía pendiente; no declarar PASS hasta revisar los workflows completos.
+- **Cobertura/gates:** no cambia 0/194 slots humanos conocidos ni G-DATA-30/G-EXTRACT-30. No se ingirieron ni generaron originales humanos y no se alteró la política de materiales externos.
+
+**Siguiente paso:** confirmar CI en esta rama; después, el responsable del proyecto deberá comparar la huella del primer creador por un canal independiente antes de inscribir manualmente su clave pública. Solo entonces se podrá probar la firma y recepción de un original humano real.
+

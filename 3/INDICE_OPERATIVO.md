@@ -398,3 +398,8 @@ La proyección del contexto previo conserva `continuityStatus` para trazabilidad
 ### COMPRENSIÓN-30 — precedencia completa del diálogo respecto de decisiones
 
 El contexto de diálogo previo exige que el span de la intervención termine en o antes del inicio de la evidencia de la decisión (utteranceEvidence.end <= decision.evidence.start). Un turno que comienza antes pero se solapa con la decisión no se proyecta como antecedente. Los turnos ambiguos que sí son temporalmente anteriores se conservan como review-required; no se promueven a evidencia respaldada. Regresión sintética añadida; pruebas/build/type-check y CI sobre el HEAD actualizado siguen pendientes.
+
+
+### COMPRENSIÓN-30 — aislamiento del contexto dialogal
+
+La prueba de síntesis narrativa incluye turnos señuelo de otra revisión y de otro proyecto, aunque compartan documento lógico, timeline y participante. No deben incorporarse al contexto dialogal de una decisión. Se mantiene la comprobación de diálogo ambiguo y solapamiento temporal. Commit `69e99b6`; suite pendiente de ejecución.

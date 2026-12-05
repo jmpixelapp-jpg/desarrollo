@@ -3317,3 +3317,15 @@ Consultar obligatoriamente `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.m
 - [ ] Evaluar preguntas/respuestas de narrativas completas con un dataset gold que tenga licencia clara para texto y anotaciones.
 - [ ] Auditar por obra las licencias de StorySparkQA/FairytaleQA y otros recursos candidatos antes de importarlos.
 - [ ] Añadir orden global de capítulos para razonamiento entre documentos sin inferir causalidad por secuencia.
+
+
+## 2026-12-05 — orden editorial global explícito
+
+- [x] Implementar un constructor tipado del orden editorial de todos los documentos de una obra.
+- [x] Validar revisión exacta, documentos inventariados, IDs canónicos y unicidad de posiciones.
+- [x] Devolver cobertura completa/parcial y enumerar documentos sin orden, sin inferencias automáticas.
+- [x] Separar formalmente orden editorial de cronología narrativa.
+- [x] Añadir pruebas positivas, negativas, parciales y de inmutabilidad.
+- [x] Documentar e incluir exportación pública.
+- [ ] Verificar typecheck, build y suite completa en CI sobre el HEAD final.
+- [ ] Conectar la salida validada con los consumidores de conocimiento y síntesis de acontecimientos mediante adaptación explícita; no asumir integración automática hasta probarla.

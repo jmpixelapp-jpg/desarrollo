@@ -27,6 +27,8 @@ const ADAPTERS = Object.freeze({
   github: resolve(SCRIPT_DIR, "acquire-human-pd-cc0-github-test-corpus.mjs"),
   litteraturbanken: resolve(SCRIPT_DIR, "acquire-litteraturbanken-jerusalem-i-private-corpus.mjs")
 });
+const PREPARATION_SCRIPT = resolve(SCRIPT_DIR, "prepare-human-test-corpus.mjs");
+*/
 
 function fail(message) {
   throw new Error("DATA-30 adquisición práctica por lote: " + message);
@@ -169,7 +171,31 @@ function isWithin(root, candidate) {
   return path === "" || (path !== ".." && !path.startsWith(".." + sep) && !isAbsolute(path));
 }
 
-function summarizeAcquisition(item, payload) {
+
+function runPreparationStage(workspace) {
+  const result = spawnSync(process.execPath, [
+    PREPARATION_SCRIPT,
+    "--workspace", workspace
+  ], {
+    cwd: AREA2_DIR,
+    encoding: "utf8",
+    timeout: CHILD_TIMEOUT_MS,
+    maxBuffer: MAX_CHILD_OUTPUT_BYTES,
+    windowsHide: true
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    const detail = typeof result.stderr === "string" ? result.stderr.trim().slice(0, 1_000) : "";
+    throw new Error(detail || ("la preparación terminó con código " + String(result.status)));
+  }
+  try {
+    return JSON.parse(result.stdout);
+  } catch {
+    throw new Error("la preparación no devolvió un informe JSON válido.");
+  }
+}
+
+function summarizeAcquisition(item, payload, preparation) {
   const report = payload?.report && typeof payload.report === "object" ? payload.report : {};
   return Object.freeze({
     sampleId: item.sampleId,
@@ -185,6 +211,11 @@ function summarizeAcquisition(item, payload) {
     rightsEvidenceMatched: payload?.rightsEvidenceMatched === true || payload?.cc0EvidenceMatched === true ||
       item.adapter === "litteraturbanken",
     auditStatus: typeof report.auditStatus === "string" ? report.auditStatus : "completed-by-adapter",
+    preparationStatus: typeof preparation?.status === "string" ? preparation.status : "not-prepared",
+    preparedDocumentCount: Number.isSafeInteger(preparation?.preparedDocumentCount) ? preparation.preparedDocumentCount : 0,
+    preparedCompleteDocumentCount: Number.isSafeInteger(preparation?.completeDocumentCount) ? preparation.completeDocumentCount : 0,
+    preparedPartialDocumentCount: Number.isSafeInteger(preparation?.partialDocumentCount) ? preparation.partialDocumentCount : 0,
+    preparedOutputSha256: typeof preparation?.outputSha256 === "string" ? preparation.outputSha256 : null,
     resourceCount: Number.isSafeInteger(report.resourceCount) ? report.resourceCount : null,
     completeDocumentCount: Number.isSafeInteger(report.completeDocumentCount) ? report.completeDocumentCount : null,
     partialDocumentCount: Number.isSafeInteger(report.partialDocumentCount) ? report.partialDocumentCount : null
@@ -229,7 +260,9 @@ export async function acquireApprovedHumanCorpusBatch({
     const sampleWorkspace = resolve(runDirectory, item.sampleId);
     try {
       const payload = runAdapter(item, sampleWorkspace);
-      acquired.push(summarizeAcquisition(item, payload));
+      const preparation = runPreparationStage(sampleWorkspace);
+      if (preparation.status !== "prepared") throw new Error("El documento se adquirió, pero la preparación quedó parcial.");
+      acquired.push(summarizeAcquisition(item, payload, preparation));
     } catch (error) {
       failures.push(Object.freeze({
         sampleId: item.sampleId,
@@ -255,7 +288,7 @@ export async function acquireApprovedHumanCorpusBatch({
     acquiredBaseLanguageCount: successfulLanguages.length,
     acquiredBaseLanguages: Object.freeze(successfulLanguages),
     coverageClaim: "Only acquired allowlisted samples; this batch does not claim 30-language or 97-variant coverage.",
-    privateWorkspace: runDirectory,
+    privateStagingRetained: true,
     acquired: Object.freeze(acquired),
     failures: Object.freeze(failures)
   });
@@ -280,7 +313,7 @@ export async function main(argv = process.argv.slice(2)) {
       "npm --prefix 2 run acquire:human-test-batch -- --sample ta-arignan-cc0",
       "npm --prefix 2 run acquire:human-test-batch -- --workspace <directorio-privado>",
       "",
-      "El catálogo actual contiene seis muestras de seis idiomas base; no cubre aún 30/97."
+      "El catálogo actual contiene siete muestras de siete idiomas base; no cubre aún 30/97."
     ].join("\n") + "\n");
     return 0;
   }

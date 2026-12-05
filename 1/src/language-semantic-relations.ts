@@ -623,8 +623,8 @@ function analyzeFrameCandidate(
       const mapping = entry.mappings.find(item => item.dependencyRelation === dependency.relation);
       if (mapping === undefined) continue;
       const syntaxCompatible = mapping.expectedArgumentUpos.includes(dependent.upos);
-      const morphology = morphologyStatus(morphology, dependent, mapping.expectedArgumentUpos);
-      const status = syntaxCompatible ? morphology.relationStatus : "syntax-conflict";
+      const morphologyEvidence = morphologyStatus(morphology, dependent, mapping.expectedArgumentUpos);
+      const status = syntaxCompatible ? morphologyEvidence.relationStatus : "syntax-conflict";
       relations.push(Object.freeze({
         dependencyRelation: dependency.relation,
         semanticRole: mapping.semanticRole,
@@ -643,7 +643,7 @@ function analyzeFrameCandidate(
           upos: dependent.upos,
           startUtf16: dependent.startUtf16,
           endUtf16: dependent.endUtf16,
-          morphologyStatus: morphology.status
+          morphologyStatus: morphologyEvidence.status
         }),
         expectedArgumentUpos: mapping.expectedArgumentUpos,
         status,
@@ -676,6 +676,8 @@ export function analyzeLanguageSemanticRelations(input: unknown): LanguageSemant
   if (!isRecord(input) || !onlyKeys(input, ["languageTag", "sentence", "entries", "morphology"]) ||
       typeof input.languageTag !== "string" || !isRecord(input.sentence) ||
       typeof input.sentence.text !== "string" ||
+      typeof input.sentence.startUtf16 !== "number" ||
+      typeof input.sentence.endUtf16 !== "number" ||
       !Number.isSafeInteger(input.sentence.startUtf16) ||
       !Number.isSafeInteger(input.sentence.endUtf16) ||
       (input.sentence.startUtf16 as number) < 0 ||

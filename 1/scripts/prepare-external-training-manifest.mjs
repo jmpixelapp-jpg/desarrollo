@@ -153,10 +153,17 @@ export async function prepareExternalTrainingManifest(options = {}, dependencies
 
   const auditTatoeba = dependencies.auditTatoeba ?? auditTatoebaCorpus;
   const auditCommonVoice = dependencies.auditCommonVoice ?? auditCommonVoiceCorpus;
-  const [tatoebaAudit, commonVoiceAudit, { tatoeba }] = await Promise.all([
+  const { registry, tatoeba } = await loadSourceRegistry(dependencies.registryPath);
+  const commonVoiceSource = registry.sources.find((source) => source.id === "mozilla-common-voice");
+  const commonVoiceTrainingEnabled = registry.authorization?.trainingAllowed === true &&
+    commonVoiceSource?.projectOwnerTrainingAllowed === true &&
+    Array.isArray(commonVoiceSource.trainingLicensePolicy?.allowed) &&
+    commonVoiceSource.trainingLicensePolicy.allowed.length > 0;
+  const [tatoebaAudit, commonVoiceAudit] = await Promise.all([
     auditTatoeba({ inputDirectory: tatoebaDirectory }),
-    auditCommonVoice({ inputDirectory: commonVoiceDirectory }),
-    loadSourceRegistry(dependencies.registryPath)
+    commonVoiceTrainingEnabled
+      ? auditCommonVoice({ inputDirectory: commonVoiceDirectory })
+      : Promise.resolve({ status: "not-enabled", totalRecords: 0, issueCount: 0, files: [] })
   ]);
 
   const audits = [
@@ -164,7 +171,7 @@ export async function prepareExternalTrainingManifest(options = {}, dependencies
     { source: "mozilla-common-voice", status: commonVoiceAudit.status, totalRecords: commonVoiceAudit.totalRecords ?? 0, issueCount: commonVoiceAudit.issueCount ?? commonVoiceAudit.issues?.length ?? 0 }
   ];
   const blockedSources = audits.filter((item) =>
-    item.status !== "no-corpus-found" && !ACCEPTED_AUDIT_STATUSES.has(item.status)
+    item.status !== "no-corpus-found" && item.status !== "not-enabled" && !ACCEPTED_AUDIT_STATUSES.has(item.status)
   );
   if (blockedSources.length > 0) {
     return {
@@ -183,7 +190,7 @@ export async function prepareExternalTrainingManifest(options = {}, dependencies
   if (ACCEPTED_AUDIT_STATUSES.has(tatoebaAudit.status)) {
     files.push(...normalizeTatoebaFiles(tatoebaAudit, outputDirectory, tatoebaDirectory));
   }
-  if (ACCEPTED_AUDIT_STATUSES.has(commonVoiceAudit.status)) {
+  if (commonVoiceTrainingEnabled && ACCEPTED_AUDIT_STATUSES.has(commonVoiceAudit.status)) {
     files.push(...normalizeCommonVoiceFiles(commonVoiceAudit, outputDirectory, commonVoiceDirectory));
   }
 

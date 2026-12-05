@@ -607,3 +607,7 @@ La ejecución real [#47476795846](https://github.com/jmpixelapp-jpg/desarrollo/a
 ## DATA-186 — resultado de la revisión de mezcla de escrituras
 
 DATA-186 separó en el informe DATA-185 la compatibilidad de escritura y la dirección. La segunda adquisición real [#47477182958](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47477182958) confirmó que Tomóchic (es) contiene siete puntos árabes y tres hebreos distribuidos en dos chunks por escritura, y presenta LTR/RTL; no hay unidades de letras mixtas. I Canti (it) contiene 71 puntos griegos y dos cirílicos, con dirección LTR y sin unidades mixtas. En ambos se mantiene `scriptFit=mixed`; en Tomóchic también `directionFit=mixed`. En/fr/pt siguen consistent. Los resultados no demuestran error: el griego puede ser cita legítima y los caracteres aislados pueden ser OCR; se requiere cotejo con los escaneos de las ediciones exactas antes de corregir. El texto no fue persistido por el runner y no se abren gates.
+
+## DATA-186 — cola manual y límites
+
+La cola `data/development-corpus/source-fit-review-queue.json` mantiene dos fuentes (`es`, `it`) pendientes de cotejo con su edición original. Es una cola de calidad, no una aprobación lingüística: no contiene texto ni excerpts, no modifica manuscritos y no abre gates. Las decisiones deben basarse en el scan/edición y conservar hash y diff privados.

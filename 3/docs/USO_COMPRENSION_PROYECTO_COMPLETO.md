@@ -199,3 +199,8 @@ Cada elemento de `documents` puede incluir `comprehensionDrafts` con borradores 
 ### Validación reforzada al reutilizar el análisis base
 
 Cuando se suministra `baseUnderstanding`, la tubería candidata exige coincidencia de proyecto, documento, revisión, idioma y formato de origen, además de que `integrity.utf16Length` coincida con la longitud UTF-16 del texto del snapshot. Esto evita reutilizar accidentalmente el análisis de otro formato o de un texto de longitud distinta. Esta comprobación no sustituye un hash del contenido: la identidad primaria sigue dependiendo del contrato de snapshot y sus metadatos.
+
+
+### Cola de revisión humana a nivel de proyecto
+
+El informe de `understandMultilingualProject` expone `comprehensionHumanReviewQueue`, una cola unificada que conserva por tarea el documento, revisión, módulo de origen y objeto de tarea tipado. Agrupa morfosintaxis, pragmática/figuración, sentidos léxicos contextuales y relaciones léxicas sin convertir candidatos en resultados confirmados. Su longitud coincide con `counts.comprehensionHumanReviewTasks`.

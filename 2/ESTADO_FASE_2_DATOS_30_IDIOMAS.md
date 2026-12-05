@@ -587,3 +587,32 @@ La clasificación de idioma de origen se limita a los tags base ta, es, en y fr.
 **Importante:** las cuatro obras se auditaron en cuatro workspaces privados independientes. El workflow demuestra cuatro recorridos exitosos de adquisición, no una integración persistente en un único corpus 4/30. Los contenidos fueron eliminados de los runners y no se incorporaron al repo, a DATA-30, entrenamiento, gold, runtime o producto.
 
 G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; COMPRENSIÓN-30 continúa bloqueada.
+
+## DATA-184 — muestra checa privada preparada para CI (2026-12-05)
+
+Se incorporó en rama de trabajo la muestra `cs-babicka-1924-pd-cc0` para ejecutar el adaptador DATA-163 sobre un texto checo real en staging privado.
+
+- Obra: *Babička*, Božena Němcová (1820–1862); edición fuente identificada como 7.ª, Česká grafická unie, Praga, 1924.
+- Procedencia fijada: colección `tideswellgroup/multilingual-classics-markdown`, commit `9b46e42725b2a7409d057eed93498682a3801099`.
+- Derechos: revisión documental por separado de obra, edición y rendition CC0 del conjunto; jurisdicción de prueba BR, con regla de plazo registrada. No es dictamen jurídico.
+- Código preparado: entrada de allowlist, prueba de adquisición del adaptador y step condicional/limpieza de runner en workflow.
+- Estado real: **CI todavía no ejecutada** para esta nueva muestra; no se afirma aún adquisición aprobada. La prueba fixture no sustituye la descarga real.
+- Uso: privado/test-only; no entra al corpus author-owned, training, gold, runtime, producto ni redistribución.
+- Documento: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.
+
+Próximo paso: PR + CI; aceptar la muestra solo si descarga, manifiesto, licencia, frontmatter, extracción, SHA-256, auditoría y limpieza terminan correctamente.
+
+## DATA-184 — resultado real de adquisición privada checa (4 de diciembre de 2026)
+
+El workflow DATA-163 [#47460633519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47460633519) terminó **SUCCESS** para la muestra `cs-babicka-1924-pd-cc0`.
+
+- Obra: *Babička*, Božena Němcová; transcripción CC0 de la colección fijada, edición fuente de 1924.
+- Idioma y cobertura exacta: checo base `cs`; no se acredita `cs-CZ`.
+- Texto preparado: **477.114 bytes**, **424.530 puntos de código/unidades procesadas**.
+- Auditoría: `passed`; SHA-256 verificado; evidencia CC0 coincidente; **1 documento completo, 0 parciales, 0 omisiones**.
+- Observación: 2 fragmentos, 1 frontera de grafema; **52 advertencias** preservadas, sin convertirlas en aprobación.
+- CI: build de Área 2, guardas DATA-163, descarga, auditoría, resumen agregado y limpieza de staging: success.
+- Uso y contabilización: solo test privado DATA-163; no se incorpora a escritos author-owned, training, gold, runtime, producto ni redistribución. Cobertura individual `incomplete`; la ejecución representa 1/30 idiomas y 1/97 tags únicamente dentro de esta muestra.
+- Límites: revisión nativa y cotejo integral de la edición pendientes; garantía de derechos es revisión documental por recurso, no autenticación criptográfica ni dictamen jurídico. No cambia G-DATA-30/G-EXTRACT-30; COMPRENSIÓN-30 permanece bloqueada.
+
+Detalle técnico y triage pendiente: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.

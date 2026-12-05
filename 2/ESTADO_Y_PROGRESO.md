@@ -2289,3 +2289,20 @@ El workflow [Área 2→3 #47279963026](https://github.com/jmpixelapp-jpg/desarro
 - Auditor `2/scripts/audit-storysparkqa-sample.mjs` verifica licencia, aviso MIT, procedencia, revisión de derechos, CSV, conteos y Git blob SHA; workflow Área 2 #47454435655 SUCCESS.
 - Área 3 ya consume los 19 casos como contexto de historia completa y dispone de scorer EM/token-F1/evidencia/triple. No hay predicciones del motor todavía; no se declara precisión ni gold interno adjudicado.
 - El README del repositorio fuente declara 5.868 pares QA y 278 cuentos, pero solo se incorporó esta obra. No importar otros cuentos sin revisión de derechos por obra/edición y jurisdicción.
+
+## DATA-184 — checo preparado para adquisición privada verificable (2026-12-05)
+
+- Se añadió *Babička* (Božena Němcová, 1820–1862), primera publicación declarada 1855 y edición 1924 identificada por la ficha fuente.
+- Se fijó la revisión del repositorio y la ruta exacta; se registraron derechos separados de obra/edición/transcripción y la evidencia de autoridad/autora.
+- Se amplió el allowlist DATA-163, la prueba del adaptador y el workflow con staging temporal y eliminación en `if: always()`.
+- **Sin CI aún:** no registrar como adquirida ni sumar como muestra aprobada hasta que el workflow real devuelva success y su salida agregada confirme un documento completo sin omisiones.
+- No cambia la cobertura de escritos humanos propios: G-DATA-30 y G-EXTRACT-30 permanecen en sus estados previos; COMPRENSIÓN-30 no se habilita.
+
+## DATA-184 — adquisición real checa confirmada en CI (4 de diciembre de 2026)
+
+- [DATA-163 run #47460633519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47460633519): **success**, descarga real de `cs-babicka-1924-pd-cc0`, build/guardas, resumen y borrado del workspace privado.
+- Métricas: 477.114 bytes preparados; 424.530 puntos de código/unidades observadas; 1 documento completo, 0 parciales, 0 omisiones; 2 chunks y 1 frontera; SHA-256 y evidencia CC0 coincidentes.
+- 52 advertencias siguen abiertas para triage; la auditoría técnica no equivale a revisión nativa, gold o calidad semántica.
+- Se contabiliza solo el tag base `cs`; `cs-CZ` no fue adquirido. Muestra test-only aislada, no forma parte del corpus author-owned ni de training/producto/gold/runtime.
+- G-DATA-30/G-EXTRACT-30 no cambian y COMPRENSIÓN-30 sigue bloqueada.
+- Ficha: `docs/DATA_184_CZECH_BABICKA_PRIVATE_ACQUISITION.md`.

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import test from "node:test";
@@ -8,6 +8,8 @@ import {
   auditAuthorizedDevelopmentCorpus,
   buildPrivacySafeAggregateSummary,
   findUnexpectedScriptLineCandidates,
+  exportPrivateSourceFitReviewQueue,
+  PRIVATE_DATA189_REVIEW_QUEUE_FILENAME,
   readResponseBodyBounded,
   parseArguments
 } from "../scripts/acquire-authorized-development-corpus.mjs";
@@ -226,6 +228,7 @@ test("DATA-185 source selection accepts only catalog IDs and no duplicate IDs", 
     /duplicados/u
   );
   assert.equal(parseArguments(["--sources", "all"]).sourceIds, null);
+  assert.equal(parseArguments(["--audit-only", "--export-review-queue"]).exportReviewQueue, true);
   assert.throws(
     () => parseArguments(["--unexpected", "value"]),
     /Opción no reconocida/u
@@ -409,4 +412,88 @@ test("DATA-189 treats every declared language script as expected", () => {
     ["Han", "Hiragana", "Katakana"]
   );
   assert.deepEqual(Object.keys(result.scripts), []);
+});
+
+
+test("DATA-190 exports a private, reproducible source-fit queue from an existing audit without text", async t => {
+  installFetchFixture(t);
+  const workspace = await mkdtemp(join(tmpdir(), "data190-private-queue-"));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+
+  const acquired = await acquireAuthorizedDevelopmentCorpus({
+    sourceIds: ["en-leaves-grass-1855-pd-cc0"],
+    workspace
+  });
+  const sourceAudit = acquired.audit[0];
+  const auditWithCandidate = {
+    ...acquired,
+    audit: [{
+      ...sourceAudit,
+      scriptFit: "mixed",
+      languageFit: "mixed",
+      sourceFitLineCandidates: {
+        ...sourceAudit.sourceFitLineCandidates,
+        scripts: {
+          Arabic: {
+            codePointCount: 2,
+            lineCount: 1,
+            lineNumbers: [27],
+            lineNumbersTruncated: false
+          }
+        }
+      }
+    }]
+  };
+
+  const exported = await exportPrivateSourceFitReviewQueue(auditWithCandidate, { workspace });
+  const queuePath = join(workspace, PRIVATE_DATA189_REVIEW_QUEUE_FILENAME);
+  const queue = JSON.parse(await readFile(queuePath, "utf8"));
+  const fileInfo = await stat(queuePath);
+  const serialized = JSON.stringify(queue);
+
+  assert.equal(exported.fileName, PRIVATE_DATA189_REVIEW_QUEUE_FILENAME);
+  assert.equal(exported.pendingReviewCount, 1);
+  assert.equal(queue.queueId, "AREA2-DATA189-PRIVATE-SOURCE-FIT-REVIEW");
+  assert.equal(queue.sourceCount, 1);
+  assert.equal(queue.pendingReviewCount, 1);
+  assert.equal(queue.entries[0].sourceId, "en-leaves-grass-1855-pd-cc0");
+  assert.equal(queue.entries[0].sourcePath, SAMPLES.get("en-leaves-grass-1855-pd-cc0").record.sourcePath);
+  assert.deepEqual(queue.entries[0].sourceFitLineCandidates.scripts.Arabic.lineNumbers, [27]);
+  assert.equal(queue.safety.sourceTextEmbedded, false);
+  assert.equal(queue.safety.excerptsEmbedded, false);
+  assert.equal(queue.safety.glyphsEmbedded, false);
+  assert.equal(queue.safety.lineTextEmbedded, false);
+  assert.equal(queue.safety.automaticCharacterRemovalAllowed, false);
+  assert.equal(queue.safety.gatePromotionAllowed, false);
+  assert.equal((fileInfo.mode & 0o777), 0o600);
+  assert.equal(/سلام|sourceText|excerptText|lineText/u.test(serialized), false);
+  assert.equal(serialized.includes(SAMPLE_BODIES["en-leaves-grass-1855-pd-cc0"]), false);
+
+  // Re-exporting replaces the private file atomically and remains parseable.
+  const second = await exportPrivateSourceFitReviewQueue(auditWithCandidate, { workspace });
+  assert.equal(second.pendingReviewCount, 1);
+  assert.equal(JSON.parse(await readFile(queuePath, "utf8")).pendingReviewCount, 1);
+});
+
+test("DATA-190 refuses review-queue candidates outside the audited catalog contract", async t => {
+  installFetchFixture(t);
+  const workspace = await mkdtemp(join(tmpdir(), "data190-invalid-queue-"));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  const acquired = await acquireAuthorizedDevelopmentCorpus({
+    sourceIds: ["en-leaves-grass-1855-pd-cc0"],
+    workspace
+  });
+  const invalid = {
+    ...acquired,
+    audit: [{
+      ...acquired.audit[0],
+      sourceId: "not-in-approved-catalog"
+    }]
+  };
+
+  await assert.rejects(
+    exportPrivateSourceFitReviewQueue(invalid, { workspace }),
+    /fuera del catálogo allowlist/u
+  );
+  assert.equal((await readdir(workspace)).includes(PRIVATE_DATA189_REVIEW_QUEUE_FILENAME), false);
 });

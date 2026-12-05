@@ -222,6 +222,24 @@ export function synthesizeNarrativeEventInterpretation(input: {
   for(const edge of externalCausal) for(const eventId of new Set([edge.causeEventId,edge.effectEventId])){
     const bucket=externalCausalByEvent.get(eventId);if(bucket)bucket.push(edge);else externalCausalByEvent.set(eventId,[edge]);
   }
+  const allKnowledgeEntries=(input.characterKnowledgeContext?.evolution.tracks??[]).flatMap(track=>track.entries);
+  const knowledgeByDocumentRevision=new Map<string,typeof allKnowledgeEntries>();
+  for(const entry of allKnowledgeEntries){const key=entry.documentId+"\u0000"+entry.revision;const bucket=knowledgeByDocumentRevision.get(key);if(bucket)bucket.push(entry);else knowledgeByDocumentRevision.set(key,[entry]);}
+  const characterEntriesByEvent=new Map<string,{characterId:string;entry:NonNullable<typeof input.characterArcs>["dossiers"][number]["entries"][number]}[]>();
+  const characterEntriesById=new Map<string,Map<string,NonNullable<typeof input.characterArcs>["dossiers"][number]["entries"][number]>>();
+  for(const character of input.characterArcs?.dossiers??[]){
+    const byId=new Map<string,NonNullable<typeof input.characterArcs>["dossiers"][number]["entries"][number]>();
+    for(const entry of character.entries){byId.set(entry.annotationId,entry);const bucket=characterEntriesByEvent.get(entry.eventId);const value={characterId:character.characterId,entry};if(bucket)bucket.push(value);else characterEntriesByEvent.set(entry.eventId,[value]);}
+    characterEntriesById.set(character.characterId,byId);
+  }
+  const eventsById=new Map(work.events.map(event=>[event.eventId,event]));
+  const causalByEventPair=new Map<string,typeof work.causalEdges[number]>();
+  for(const edge of work.causalEdges)causalByEventPair.set(edge.causeEventId+"\u0000"+edge.effectEventId,edge);
+  const exchangesByDocumentRevision=new Map<string,NonNullable<typeof input.dialogueExchanges>["findings"]>();
+  for(const finding of input.dialogueExchanges?.findings??[]){
+    const keys=new Set([finding.answerEvidence.documentId+"\u0000"+finding.answerEvidence.revision,...(finding.questionEvidence?[finding.questionEvidence.documentId+"\u0000"+finding.questionEvidence.revision]:[])]);
+    for(const key of keys){const bucket=exchangesByDocumentRevision.get(key);if(bucket){if(!bucket.includes(finding))bucket.push(finding);}else exchangesByDocumentRevision.set(key,[finding]);}
+  }
   const dossiers: NarrativeEventInterpretationDossier[] = [];
   for(const event of work.events) {
     const incomingTemporal=(temporalIncoming.get(event.eventId)??[]).map(edge=>edge.relationId);
@@ -233,7 +251,8 @@ export function synthesizeNarrativeEventInterpretation(input: {
     const impacts=(impactsByEvent.get(event.eventId)??[]).map(impact=>impact.impactId);
     const dialogue=dialogueByEvent.get(event.eventId)??[];
     const claims=claimsByEvent.get(event.eventId)??[];
-    const exchanges=(input.dialogueExchanges?.findings??[]).flatMap(finding=>{
+    const exchangeCandidates=exchangesByDocumentRevision.get(event.evidence.documentId+"\u0000"+event.evidence.revision)??[];
+    const exchanges=exchangeCandidates.flatMap(finding=>{
       const contains=(evidence:{documentId:string;revision:number;start:number;end:number})=>
         evidence.documentId===event.evidence.documentId&&evidence.revision===event.evidence.revision&&
         event.evidence.start<=evidence.start&&event.evidence.end>=evidence.end;
@@ -245,9 +264,9 @@ export function synthesizeNarrativeEventInterpretation(input: {
       ];
     });
     const revisions=revisionsByEvent.get(event.eventId)??[];
-    const allKnowledgeEntries=input.characterKnowledgeContext?.evolution.tracks.flatMap(track=>track.entries)??[];
-    const characterArcEntries=(input.characterArcs?.dossiers??[]).flatMap(character=>character.entries
-      .filter(entry=>entry.eventId===event.eventId)
+    const eventCharacterEntries=characterEntriesByEvent.get(event.eventId)??[];
+    const characterArcEntries=eventCharacterEntries
+      .filter(({entry})=>entry.eventId===event.eventId)
       .filter(entry=>{
         const evidence=entry.evidence;
         const relativeStart=evidence.start-event.evidence.start;
@@ -256,8 +275,8 @@ export function synthesizeNarrativeEventInterpretation(input: {
           evidence.revision===event.evidence.revision&&relativeStart>=0&&relativeEnd<=event.evidence.excerpt.length&&
           event.evidence.excerpt.slice(relativeStart,relativeEnd)===evidence.excerpt;
       })
-      .map(entry=>Object.freeze({
-        annotationId:entry.annotationId,characterId:character.characterId,eventId:entry.eventId,kind:entry.kind,
+      .map(({entry,characterId})=>Object.freeze({
+        annotationId:entry.annotationId,characterId,eventId:entry.eventId,kind:entry.kind,
         chronologyOrder:entry.chronologyOrder,timelineId:entry.timelineId,status:entry.status,
         relationStatus:entry.relationStatus,relatedAnnotationIds:Object.freeze([...entry.relatedAnnotationIds]),
         ...(entry.description!==undefined?{description:entry.description}:{}),evidence:entry.evidence,
@@ -276,8 +295,8 @@ export function synthesizeNarrativeEventInterpretation(input: {
               "preceding-supported-dialogue" as const:"review-required" as const,
             evidence:match.utteranceEvidence
           }))):[]),
-        precedingKnowledgeContext:Object.freeze(entry.kind==="decision"?allKnowledgeEntries
-          .filter(observation=>observation.sourceCharacterId===character.characterId&&observation.timelineId===entry.timelineId&&
+        precedingKnowledgeContext:Object.freeze(entry.kind==="decision"?(knowledgeByDocumentRevision.get(entry.evidence.documentId+"\u0000"+entry.evidence.revision)??[])
+          .filter(observation=>observation.sourceCharacterId===characterId&&observation.timelineId===entry.timelineId&&
             observation.documentId===entry.evidence.documentId&&observation.revision===entry.evidence.revision&&
             observation.chronologyOrder<entry.chronologyOrder)
           .sort((a,b)=>a.chronologyOrder-b.chronologyOrder||a.entryId.localeCompare(b.entryId))
@@ -295,10 +314,10 @@ export function synthesizeNarrativeEventInterpretation(input: {
     const characterDecisionConsequenceLinks=characterArcEntries
       .filter(decision=>decision.kind==="decision")
       .flatMap(decision=>decision.relatedAnnotationIds.flatMap(annotationId=>{
-        const character=input.characterArcs?.dossiers.find(dossier=>dossier.characterId===decision.characterId);
-        const consequence=character?.entries.find(entry=>entry.annotationId===annotationId&&entry.kind==="consequence");
+        const consequence=characterEntriesById.get(decision.characterId)?.get(annotationId);
+        if(consequence?.kind!=="consequence") return [];
         if(!consequence||consequence.timelineId!==decision.timelineId) return [];
-        const consequenceEvent=work.events.find(candidate=>candidate.eventId===consequence.eventId);
+        const consequenceEvent=eventsById.get(consequence.eventId);
         if(!consequenceEvent) return [];
         const consequenceEvidence=consequence.evidence;
         const relativeStart=consequenceEvidence.start-consequenceEvent.evidence.start;
@@ -307,7 +326,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
           consequenceEvidence.revision!==consequenceEvent.evidence.revision||relativeStart<0||
           relativeEnd>consequenceEvent.evidence.excerpt.length||
           consequenceEvent.evidence.excerpt.slice(relativeStart,relativeEnd)!==consequenceEvidence.excerpt) return [];
-        const causalEdge=work.causalEdges.find(edge=>edge.causeEventId===decision.eventId&&edge.effectEventId===consequence.eventId);
+        const causalEdge=causalByEventPair.get(decision.eventId+"\u0000"+consequence.eventId);
         const causalStatus=causalEdge?.status==="supported"?"annotated-supported" as const:
           causalEdge?.status==="ambiguous"?"annotated-ambiguous" as const:
           causalEdge?"annotated-candidate" as const:"no-explicit-causal-edge" as const;
@@ -335,7 +354,7 @@ export function synthesizeNarrativeEventInterpretation(input: {
         sourceEvidence:claim.sourceEvidence,targetEvidence:claim.targetEvidence,
         evidenceDocumentRelation:claim.evidenceDocumentRelation})];
     })).sort((a,b)=>a.findingId.localeCompare(b.findingId)||a.claimId.localeCompare(b.claimId));
-    const knowledgeObservations=(input.characterKnowledgeContext?.evolution.tracks??[]).flatMap(track=>track.entries)
+    const knowledgeObservations=(knowledgeByDocumentRevision.get(event.evidence.documentId+"\u0000"+event.evidence.revision)??[])
       .filter(entry=>entry.evidence.documentId===event.evidence.documentId&&entry.evidence.revision===event.evidence.revision&&
         event.evidence.start<=entry.evidence.start&&event.evidence.end>=entry.evidence.end)
       .map(entry=>Object.freeze({entryId:entry.entryId,domain:entry.domain,continuityGroupId:entry.continuityGroupId,

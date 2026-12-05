@@ -1,4 +1,4 @@
-name: RUNTIME-30 — synthetic regression and reference-policy verification
+name: RUNTIME-30 — synthetic regression and licensed-source policy verification
 
 on:
   workflow_dispatch:
@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
   synthetic-and-policy-checks:
-    name: Build, synthetic RUNTIME-30 regressions and reference-only policy guards
+    name: Build, synthetic RUNTIME-30 regressions and license-aware policy guards
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -78,7 +78,7 @@ jobs:
             node --check "$file"
           done
 
-      - name: Verify external reference-only authorization and hard stops
+      - name: Verify licensed external-data authorization and source-specific hard stops
         run: node --test 1/tests/external-corpus-policy-hard-stop.test.mjs 1/tests/project-external-corpus-authorization.test.mjs
 
       - name: Verify project-owned RUNTIME-30 synthetic fixtures

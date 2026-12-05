@@ -1,3 +1,13 @@
+## DATA-193 — inspección de huella Ed25519 del creador (5 de diciembre de 2026)
+
+Se implementó `scripts/inspect-human-creator-public-key.mjs` y el comando `inspect:creator-public-key`. Calcula la huella SHA-256 de la clave pública en DER/SPKI para que el responsable pueda compararla por un canal independiente antes de un alta manual. Rechaza bloques privados, claves no Ed25519, PEM incorrectos/múltiples, enlaces simbólicos y archivos no regulares o mayores de 16 KiB.
+
+La utilidad es deliberadamente de solo lectura: `trusted=false`, `identityVerified=false`, `trustStoreModified=false`. No inscribe claves, no autentica identidad y no cambia la disponibilidad del intake. Se incorporó una suite de seis escenarios en `tests/inspect-human-creator-public-key.test.mjs` y la ficha `docs/DATA_193_ED25519_CREATOR_PUBLIC_KEY_FINGERPRINT.md`. CI pendiente de confirmación.
+
+**Límite:** sigue sin existir una clave real verificada en el trust store y no hay recepción humana declarada en los 194 slots. Este avance habilita el procedimiento de comprobación; no aporta textos, no cambia cobertura ni gates.
+
+---
+
 > **REGLA OPERATIVA VIGENTE — 2026-12-04:** RUNTIME-30, DATA-30 y COMPRENSIÓN-30 avanzan simultáneamente. Ningún gate de una carpeta impide iniciar o continuar el desarrollo independiente de otra. Los gates condicionan únicamente la aceptación de cada área y las integraciones que necesiten entradas concretas. Las instrucciones históricas secuenciales de este documento quedan sustituidas. Autoridad: [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
 
 ## DATA-180 — atestación Ed25519 ligada al escrito exacto (4 de diciembre de 2026)

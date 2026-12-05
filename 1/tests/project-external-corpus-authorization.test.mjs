@@ -45,10 +45,13 @@ test("DATA-185 is a source-specific development allowlist, not DATA-163 test-onl
   assert.match(adapter, /internal-component-development/u);
 });
 
-test("la política bloquea corpus externo en fixtures, datasets, evaluación y entrenamiento", async () => {
+test("DATA-185 limita el uso externo a desarrollo de componentes y mantiene cerrados training/producto/gold", async () => {
   const permission = await readFile(path.join(ROOT, "PROJECT_PERMISSIONS.md"), "utf8");
-  assert.match(permission, /fixtures, datasets, evaluación, validación, entrenamiento/u);
-  assert.match(permission, /componentes originales e independientes/u);
+  assert.match(permission, /desarrollo autorizado puede incluir adquisición, limpieza, validación/u);
+  assert.match(permission, /Entrenamiento, ajuste, incorporación a runtime\/producto, publicación y redistribución requieren/u);
+  assert.match(permission, /No habilita por sí solo entrenamiento, gold, runtime, producto ni redistribución/u);
+  assert.match(permission, /Los textos externos no se presentan como obras propias/u);
+  assert.match(permission, /No elevar G-DATA-30, G-EXTRACT-30 ni desbloquear COMPRENSIÓN-30/u);
 });
 
 test("el registro Tatoeba mantiene suspendidos descarga, importación, evaluación y entrenamiento", async () => {

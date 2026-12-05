@@ -71,10 +71,15 @@ Consulta la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_202
 
 **Política vigente:** `OWNER-COPYRIGHT-REFERENCE-ONLY-2026-12-03` permite solo consulta externa de referencia y desarrollo original independiente. LitBank, Tatoeba, Common Voice y otros recursos externos históricos permanecen en cuarentena; no se usan como corpus, evaluación, entrenamiento ni datos del producto. Las áreas 1, 2 y 3 avanzan en paralelo con recursos propios y fixtures sintéticos.
 
-## Validación RUNTIME-30 más reciente — 5 de diciembre de 2026
+## Validación RUNTIME-30 y áreas narrativas — 5 de diciembre de 2026
 
-La implementación de relaciones gramaticales compara UPOS y rasgos UD FEATS explícitos entre dependencias revisadas, conserva alternativas y valida también relaciones de cláusula, conectores, spans UTF-16 y procedencia. En Área 1 #47462867490, la suite completa aprobó **2.145/2.145 pruebas**, sin fallos; build/typecheck, benchmarks, auditoría de paquetes propios y verificación de muestras originales también pasaron. La matriz Node.js 26 de Ubuntu, Windows y macOS aprobó **3/3**. La suite incluye pruebas E2E de integración morfosintáctica en los 30 idiomas base y de preservación de cláusulas/conectores a través de processLanguageDocument.
+La integración gramatical de RUNTIME-30 ahora conserva relaciones entre cláusulas, conectores y procedencia, y clasifica cada arco de dependencia geométricamente respecto de los spans anotados: misma cláusula, cruce de límite, raíz, solapamiento parcial o fuera de cláusulas anotadas. No crea dependencias ni deduce causalidad.
 
-La regresión/política #47462867680 terminó SUCCESS y verificó que el workflow no invoca adquisición de corpus externo. La integración transversal #47462867501 seguía ejecutándose al actualizar este estado: ya pasó builds independientes de las áreas 1, 2 y 3, auditoría de paquetes 30/30, verificación de muestras originales, ingesta local en Área 2 e interpretación de borradores sintéticos en 30 idiomas; su suite final estaba en curso.
+En [Área 1 #47464052607](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47464052607), la suite completa aprobó **2.146/2.146 pruebas**, cero fallos; benchmarks, type-check/build, auditorías de paquetes propios y muestras originales pasaron. Node.js 26 en Ubuntu, Windows y macOS pasó **3/3**. Las pruebas nuevas de alineación de cláusulas y dependencias aparecen en el log como PASS.
 
-Los pasos de adquisición y entrenamiento externo permanecieron omitidos. La aceptación lingüística independiente sigue en **0/30 idiomas y 0/97 variantes gold**; los resultados técnicos no sustituyen revisión de hablantes competentes.
+En [Área 3 #47464355552](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47464355552), type-check, build y suite pasaron después de bloquear los entrypoints de evaluación LitBank y StorySparkQA. El manifiesto de los 29 textos externos históricos está en cuarentena bajo la política reference-only; las pruebas confirman que esos evaluadores terminan antes de leer los archivos.
+
+La [integración Área 2→3 #47464355519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47464355519) terminó SUCCESS: build, suite de Área 2, auditoría de originales y duplicados, suite de Área 3 e integración real entre productor y consumidor. La integración contractual global de las tres áreas #47464355540 seguía pendiente.
+
+No se adquirió, incorporó ni evaluó corpus externo; los pasos de adquisición/entrenamiento quedaron omitidos. La aceptación lingüística independiente continúa en **0/30 idiomas y 0/97 variantes gold**; la cobertura técnica de pruebas no sustituye revisión humana competente.
+

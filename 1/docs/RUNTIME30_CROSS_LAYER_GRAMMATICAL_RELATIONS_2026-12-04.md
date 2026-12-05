@@ -39,14 +39,14 @@ Un conflicto o una ambigüedad reduce el perfil a parcial. Una característica n
 
 La API está conectada de extremo a extremo. El test "verified morphology-syntax integration traverses all 30 base locales" crea paquetes sintéticos por cada idioma base, carga ambos recursos a través de sus validadores y procesa el documento con ambos recursos aprobados para la prueba. Comprueba hashes, locale exacto, offsets y salida de relaciones. Esto prueba la ruta técnica para 30 idiomas; **no** acredita corrección lingüística humana.
 
-La suite directa incluye 14 casos de reconciliación, entre ellos coincidencia y conflicto de UPOS, homografía, ambigüedad sintáctica, referencias inválidas, rasgos de número sujeto-verbo, rasgos de modificador-núcleo, abstención ante datos ausentes y spans de cláusula/conector exactos.
+La suite directa cubre 15 casos de reconciliación, entre ellos coincidencia y conflicto de UPOS, homografía, ambigüedad sintáctica, referencias inválidas, rasgos de número sujeto-verbo, rasgos de modificador-núcleo, abstención ante datos ausentes, spans de cláusula/conector exactos y solapamiento parcial de tokens con límites de cláusula. La prueba E2E de runtime también comprueba el cruce de una dependencia advcl desde cláusula subordinada a principal.
 
 ## Validación CI observada
 
-- Commits de la capa morfosintáctica y sus cláusulas: 18745ea3b61febbf9785c15b5d8b4e540ad196bb, 6241c1c84690803a7eff88f0b0d6bc002c25bdf7, e73ef4b58bd3d4609dff2055132a863e1e449f98 y fix de validación 6331ccc7cbd627bd395b29f01b8ef6dc17326b28.
-- Área 1 #47462867490: SUCCESS. Suite completa: 2.145/2.145 PASS, 0 fallos; build/typecheck, benchmark, auditoría de paquetes propios y verificación de muestras originales: PASS.
-- Matriz Node.js 26 dentro de #47462867490: Ubuntu, macOS y Windows 3/3 SUCCESS, incluyendo pruebas multilingües, codificación y Unicode.
-- La suite confirma los tests 760–761 de relación entre cláusulas/conector y rechazo de spans incorrectos; tests 769–770 de integración E2E en 30 idiomas base y paso de cláusulas por processLanguageDocument: PASS.
+- Commits de la capa morfosintáctica y su alineación cláusula-dependencia: 18745ea3b61febbf9785c15b5d8b4e540ad196bb, 6241c1c84690803a7eff88f0b0d6bc002c25bdf7, e73ef4b58bd3d4609dff2055132a863e1e449f98, faa1e7f75f5d965d08f73519be48241b85bc8af8 y 6331ccc7cbd627bd395b29f01b8ef6dc17326b28.
+- Área 1 #47464052607: SUCCESS. Suite completa: 2.146/2.146 PASS, 0 fallos; build/typecheck, benchmark, auditoría de paquetes propios y verificación de muestras originales: PASS.
+- Matriz Node.js 26 dentro de #47464052607: Ubuntu, macOS y Windows 3/3 SUCCESS, incluyendo pruebas multilingües, codificación y Unicode.
+- La suite confirma tests 760–762 de relación entre cláusulas, rechazo de spans incorrectos y arcos parcialmente solapados; tests 769–771 de integración morfosintáctica en 30 idiomas base y preservación/alineación de cláusulas a través de processLanguageDocument: PASS.
 - Guardas de política #47462867680: SUCCESS; no se invoca adquisición externa. Los pasos de corpus, descarga, evaluación y entrenamiento se omitieron conforme a la política vigente.
 - La integración transversal #47462867501 seguía en ejecución: builds independientes de las áreas 1, 2 y 3, auditoría de recursos 30/30, verificación de muestras originales, ingesta local Área 2 e interpretación de borradores sintéticos en 30 idiomas: PASS; la suite final seguía en curso.
 - Los pasos de adquisición, descarga, evaluación y entrenamiento de corpus externos quedaron omitidos por la política vigente. No hubo adquisición ni entrenamiento en estos workflows.
@@ -61,7 +61,7 @@ La suite directa incluye 14 casos de reconciliación, entre ellos coincidencia y
 
 ## Próximas tareas técnicas
 
-1. Conectar los spans de cláusula preservados con los nodos y arcos de dependencia cuando ambos estén anotados, verificando que no se infieran relaciones ausentes.
+1. Ampliar alineación de cláusulas con relaciones entre múltiples cláusulas, subordinación anidada y fragmentos discontinuos, manteniendo spans UTF-16 y abstención ante solapamientos ambiguos.
 2. Implementar diagnósticos de concordancia adicionales como capas separadas, con evidencia de rasgos por idioma y variante.
 3. Incorporar recursos lingüísticos originales revisados por hablantes competentes; no promocionar borradores a recursos aprobados.
 4. Desarrollar interpretación contextual, idiomatismos y pragmática con pruebas independientes y abstención calibrada.

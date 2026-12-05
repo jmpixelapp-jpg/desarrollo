@@ -429,3 +429,14 @@ La API processLanguageDocument expone ahora clauseEvidence en grammaticalRelatio
 - Guard reference-only #47462867680: SUCCESS, adquisición externa no invocada.
 - Cross-area #47462867501: builds 1/2/3 y pasos de recursos/datos en 30 idiomas PASS; suites finales todavía en ejecución al actualizar este índice.
 
+## RUNTIME-30 — arcos de dependencia alineados a cláusulas (2026-12-05)
+
+La API processLanguageDocument expone dependencyAlignment dentro de clauseEvidence. Los arcos se clasifican geométricamente como misma cláusula, cruce de límite, raíz, solapamiento parcial o fuera de cláusulas anotadas. Los arcos/etiquetas no se generan ni reescriben; un token que invade parcialmente un límite fuerza perfil parcial.
+
+- Runtime schema 1.6.0 / engine 0.6.24; perfil morfosintáctico schema 1.3.0 / engine 0.4.0.
+- Área 1 #47464052607: 2.146/2.146 PASS; Ubuntu/macOS/Windows 3/3 SUCCESS; benchmarks/auditorías PASS.
+- Pruebas 760–762 y 769–771 PASS; prueba E2E conserva el arco advcl que cruza cláusula subordinada/principal.
+- Área 3 #47464355552 SUCCESS con evaluadores LitBank/StorySparkQA bloqueados y registros históricos en cuarentena.
+- Área 2→3 #47464355519 SUCCESS con suites e integración productor-consumidor.
+- Cross-area global #47464355540 pendiente.
+

@@ -1853,5 +1853,17 @@ No se ejecutaron typecheck/build/CI: esta entrega añade datos y documentación,
 - [x] Área 1 #47462867490: 2.145/2.145 PASS, benchmarks y auditorías PASS; matriz Node.js 26 3/3.
 - [x] Guard reference-only #47462867680: SUCCESS; no corpus externo adquirido.
 - [ ] Terminar suite de integración transversal #47462867501; los builds 1/2/3 y los pasos de datos 30 idiomas ya pasaron, la suite final sigue en ejecución.
-- [ ] Cruzar spans/cláusulas explícitas con los arcos de dependencia disponibles, sin fabricar enlaces no anotados.
+- [x] Alinear geométricamente los arcos de dependencia con spans de cláusula: misma cláusula, cruce de límite, raíz, solapamiento parcial o fuera de cláusulas anotadas.
 - [ ] Obtener validación lingüística humana independiente y gold por idioma/variante; mantener 0/30 y 0/97 hasta que exista evidencia.
+
+
+## Integración y cierre de cláusulas/dependencias (2026-12-05)
+
+- [x] RUNTIME-30 alineación geométrica entre arcos de dependencia y spans de cláusula.
+- [x] Clasificar within-same-clause / crosses-clause-boundary / root-attachment / partial-token-overlap / outside-annotated-clauses.
+- [x] El solapamiento parcial emite warning y fuerza estado parcial; arcos y etiquetas originales no se reescriben.
+- [x] Área 1 #47464052607: 2.146/2.146 PASS, 0 fallos; matriz Node.js 26 3/3; benchmarks y auditorías PASS.
+- [x] Área 3 #47464355552: typecheck/build/suite PASS con LitBank y StorySparkQA bloqueados antes de leer los 29 registros históricos en cuarentena.
+- [x] Área 2→3 #47464355519: builds/suites/auditoría e integración productor-consumidor PASS.
+- [ ] Integración contractual global de las tres áreas #47464355540, pendiente de ejecución.
+- [ ] Ampliar subordinación anidada/discontinua y validación lingüística independiente por idioma/variante.

@@ -66,3 +66,10 @@ Un ciclo en las anotaciones requiere revisión editorial: no demuestra por sí s
 ## Datos de evaluación externa y desarrollo paralelo — 2026-12-04
 
 COMPRENSIÓN-30 consume la muestra LitBank CC BY 4.0 centralizada en `2/data/external-litbank/` mediante `scripts/evaluate-litbank-sample.mjs`. El baseline valida alineación de anotaciones de correferencia, entidades, eventos y atribución de diálogo; no mide aún precisión predictiva ni cobertura multilingüe. Los datos externos se usan solo en los alcances que autoriza su licencia. El desarrollo de áreas 1, 2 y 3 es simultáneo.
+
+## Validación de política externa — 5 de diciembre de 2026
+
+En [Área 3 #47464355552](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47464355552), type-check, build y suite completa pasaron con los entrypoints LitBank y StorySparkQA bloqueados antes de leer los archivos. Las pruebas de ambos evaluadores ahora verifican el error de política reference-only; no evalúan sus datos. Los 29 registros históricos permanecen en cuarentena y el manifiesto los marca con 0 actualmente utilizables. La integración [Área 2→3 #47464355519](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47464355519) también terminó SUCCESS, incluyendo las suites e integración real entre productor y consumidor.
+
+No se descargó ni utilizó corpus externo; las rutas de adquisición/overlap están omitidas.
+

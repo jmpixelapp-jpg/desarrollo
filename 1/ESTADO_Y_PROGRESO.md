@@ -2713,3 +2713,14 @@ Se armonizó este registro con la CI más reciente que se inspeccionó en `main`
 - Cross-area #47462867501: builds independientes 1/2/3, auditoría paquetes propios 30/30, verificación muestras originales, ingesta local a Área 2 e interpretación de borradores sintéticos en 30 idiomas: PASS; la suite final de carpetas seguía en ejecución al actualizar esta entrada.
 - La aceptación lingüística gold sigue separada: 0/30 bases y 0/97 variantes con validación humana independiente registrada.
 
+## 2026-12-05 — alineación geométrica de cláusulas y dependencias; política externa en Área 3
+
+- RUNTIME-30 amplió clauseEvidence con dependencyAlignment. Cada arco sintáctico se clasifica como within-same-clause, crosses-clause-boundary, root-attachment, partial-token-overlap u outside-annotated-clauses. Solo usa spans y arcos originales; no inventa dependencias ni significado causal.
+- Si un token corta el límite de un span, se informa partial-token-overlap, se emite warning y el perfil del candidato queda parcial.
+- Runtime schema 1.6.0 / engine 0.6.24; perfil cruzado schema 1.3.0 / engine 0.4.0.
+- Área 1 #47464052607: **2.146/2.146 PASS**, 0 fallos; matrix Node.js 26 Ubuntu/macOS/Windows 3/3 SUCCESS; benchmark, auditoría de paquetes propios 30 idiomas y verificación de muestras originales PASS.
+- Tests directos 760–762 y E2E 769–771 PASS; incluyen arco advcl que cruza de subordinada a principal y solapamiento parcial de tokens con span.
+- Área 3 #47464355552: SUCCESS; los evaluadores externos LitBank/StorySparkQA quedan bloqueados antes de leer datos y los 29 registros históricos siguen en cuarentena.
+- Área 2→3 #47464355519: SUCCESS; builds, suites, auditoría de escritos originales/duplicados e integración de consumidor aprobadas.
+- No se adquirió ni procesó corpus externo. Cross-area contractual global #47464355540 seguía pendiente.
+

@@ -18,7 +18,7 @@ import { segmentExtendedGraphemes } from "./unicode-grapheme-segmentation.js";
 import { isUnicodeLetterMarkNumberCodePoint } from "./unicode-text-properties.js";
 
 export const LANGUAGE_SEMANTIC_CONTEXT_SCHEMA_VERSION = "1.0.0" as const;
-export const LANGUAGE_SEMANTIC_CONTEXT_ENGINE_VERSION = "0.2.0" as const;
+export const LANGUAGE_SEMANTIC_CONTEXT_ENGINE_VERSION = "0.2.1" as const;
 export const MAX_LANGUAGE_SEMANTIC_CONTEXT_ENTRIES = 100_000;
 export const MAX_LANGUAGE_SEMANTIC_CONTEXT_TEXT_UNITS = 16_384;
 export const MAX_LANGUAGE_SEMANTIC_CONTEXT_RESOURCE_BYTES = 16 * 1024 * 1024;
@@ -611,6 +611,13 @@ function foldedSourceRange(
 ): { readonly startUtf16: number; readonly endUtf16: number } | null {
   if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
       start < 0 || end <= start || end > folded.sourceStarts.length) return null;
+
+  // A match must cover whole source graphemes. Unicode full case folding can
+  // expand one grapheme (for example ß) to multiple UTF-16 units (ss); a
+  // substring that starts or ends inside that expansion is not a valid match.
+  if (start > 0 && folded.sourceStarts[start] === folded.sourceStarts[start - 1]) return null;
+  if (end < folded.sourceEnds.length && folded.sourceEnds[end - 1] === folded.sourceEnds[end]) return null;
+
   return Object.freeze({
     startUtf16: folded.sourceStarts[start]!,
     endUtf16: folded.sourceEnds[end - 1]!

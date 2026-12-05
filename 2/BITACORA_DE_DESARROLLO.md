@@ -5,7 +5,9 @@
 - El rollback solo trunca cuando `documentWriteStarted` confirma que el proceso propietario empezó su escritura.
 - Prueba añadida con 12 intentos concurrentes sobre un slot temporal: 1 éxito, 11 rechazos, JSONL intacto byte por byte, resourceId/SHA-256 correctos y auditoría coherente.
 - La prueba usa bytes y clave sintéticos de QA, no corpus humano real ni workspace persistente.
-- Build/suite CI del nuevo HEAD pendientes. Ficha: `docs/DATA_187_CONCURRENT_SOURCE_INTAKE_RESERVATION.md`.
+- Área 2→3 [#47468297619](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47468297619), HEAD `e706a50c3764de942ef186da4046f1a4e416fae4`: **SUCCESS**. Build A2/A3 y auditorías success; suite A2 1.296/1.296 (test concurrente 556, success en 937,9 ms); suite A3 2.718/2.718; integración 2→3 16/16.
+- DATA-101/110, exportación de cola y corpus externo permanecieron skipped por la política vigente. El workflow transversal #47468297671 falló antes de A2 por errores TypeScript de Área 1 (document-runtime y semantic-relations), ajenos al cambio DATA-187.
+- Ficha: `docs/DATA_187_CONCURRENT_SOURCE_INTAKE_RESERVATION.md`.
 
 ## 2026-12-04 — DATA-186: unificar el workspace predeterminado de todo el intake
 

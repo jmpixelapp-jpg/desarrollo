@@ -3942,3 +3942,15 @@ Suma: 26. No se detectaron escrituras inesperadas. Conteos de escritura del obse
 - Estado al commit: código y pruebas sintéticas preparados; adquisición real y fit lingüístico pendientes del workflow. No se cuenta todavía como fuente adquirida o entrenada.
 
 **Próximos pasos:** ejecutar suite y adquisición real; revisar languageFit/scriptFit/directionFit/warnings/omissions; combinar DATA-199 solo si supera el filtro; seguir investigando indonesio y otros idiomas sin fuente revisada.
+
+
+## DATA-199 — adquisición rumana y perfil combinado de cinco idiomas (run #47507857600)
+
+- GitHub Actions **success**: build, 7 regresiones DATA-197/199, suite Área 2 **1.318 tests, 1.318 pass, 0 fail**, adquisición renovada DATA-185 (5 fuentes), DATA-196 (1 fuente), DATA-199 (1 fuente), entrenamiento y auditoría combinados, reporte agregado y limpieza de workspaces.
+- Fuente DATA-199: RoDraCor TEI `ro000021`, *Farmazonul din Hârlău*, Vasile Alecsandri, edición original declarada en Iași en 1840. Permisos en capas: obra/edición PD en Brasil (vida+70, plazo finalizado 31-12-1960); digitalización de Biblioteca Metropolitană Bucureşti CC-BY-3.0; codificación TEI RoDraCor CC0 1.0. Atribución retenida.
+- Descarga/observación: 53.331 bytes; 49.693 puntos/unidades; 1 chunk; 1.304 párrafos; 2.608 líneas; 526 etiquetas de personaje; 4.974 signos de puntuación; 8.669 segmentos de palabra; 2.911 segmentos de oración; 26 warnings; 0 omisiones; idioma/escritura/dirección consistent; hashes bruto/preparado verificados.
+- Resultado combinado: 7 candidatas de 7 idiomas (`da,en,es,fr,it,pt,ro`); 5 fuentes/5 idiomas entrenados (`da,en,fr,pt,ro`), 1.011.605 puntos; 2 exclusiones (Tomóchic y I Canti). Perfil SHA-256 `7058e87b25ca6ffea01a8568cc5af1f9add961676116555f6199038e2e7f8dcd`; `profile-audit-passed`.
+- El texto de origen permaneció en workspaces privados durante la ejecución; CI eliminó los workspaces DATA-185, DATA-196, DATA-199 y combinado. Ningún texto fuente se agregó a Git.
+- DATA-199 acredita únicamente el tag base `ro`; no acredita variantes regionales ni escritos originales propios, gold, producto o runtime. COMPRENSIÓN-30 permanece bloqueada hasta demostrar adquisición propia 30/97.
+
+**Próximos pasos:** buscar fuentes con derechos verificables para indonesio y otros idiomas no representados; continuar revisión de Tomóchic/I Canti sin correcciones automáticas; mantener el holdout separado del material de entrenamiento y evaluar el comparador DATA-198 con documentos independientes.

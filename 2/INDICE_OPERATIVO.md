@@ -421,3 +421,10 @@ DATA-30 exige escritos almacenados e ingeridos en los 30 idiomas con procedencia
 
 - Cola estructurada: `data/development-corpus/source-fit-review-queue.json` (Tomóchic e I Canti). Incluye líneas upstream y conteos, sin texto/excerpts; cambios automáticos y promoción de gates deshabilitados.
 - Próximo: verificar glifos árabe/hebreo de Tomóchic contra escaneo de 1911 y griego/cirílico de I Canti contra edición 1920.
+
+
+### DATA-199 — fuente rumana RoDraCor
+- Ficha: `docs/DATA_199_RODRACOR_ROMANIAN_FARMAZONUL_1840.md`.
+- Run #47507857600: adquisición real exitosa y entrada en el perfil combinado tras ajuste consistente en `ro`.
+- Permisos separados: original/edición PD en Brasil; fuente digital CC-BY-3.0 con atribución; markup TEI RoDraCor CC0. Tag base `ro` solamente.
+- Perfil combinado actualizado: cinco idiomas base elegibles (da/en/fr/pt/ro), dos fuentes mixtas excluidas; SHA-256 `7058e87b25ca6ffea01a8568cc5af1f9add961676116555f6199038e2e7f8dcd`.

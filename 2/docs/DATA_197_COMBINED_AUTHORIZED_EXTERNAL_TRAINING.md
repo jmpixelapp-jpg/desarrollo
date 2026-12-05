@@ -109,3 +109,27 @@ Se añadió un comando privado que reaudita el perfil combinado y compara un arc
 ## DATA-199 — nueva fuente rumana de una sola obra
 
 Se incorpora un adaptador y un permiso de entrenamiento estrictamente limitado a la obra *Farmazonul din Hârlău* (1840), TEI `ro000021`, RoDraCor. La fuente digital de la Biblioteca Metropolitana de Bucarest se atribuye bajo CC-BY-3.0; el markup TEI RoDraCor se identifica por separado como CC0; la obra/edición original 1840 se revisa como dominio público en Brasil. Véase [DATA-199](DATA_199_RODRACOR_ROMANIAN_FARMAZONUL_1840.md). La adquisición y aptitud para el perfil permanecen pendientes del workflow nuevo, sin atribuir todavía cobertura rumana entrenada.
+
+
+## DATA-199 — nueva adquisición rumana validada (5 de diciembre de 2026)
+
+Run [#47507857600](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47507857600): **success**. Se añadió a la entrada DATA-197 una obra única de RoDraCor: *Farmazonul din Hârlău* (1840), TEI `ro000021`, Vasile Alecsandri. La revisión mantiene por separado: obra/edición original PD en Brasil, fuente digital de Biblioteca Metropolitană Bucureşti CC-BY-3.0 y markup TEI RoDraCor CC0 1.0, conservando atribución.
+
+La adquisición rumana registró 53.331 bytes, 49.693 puntos de código/unidades, 1 chunk, 1.304 párrafos, 2.608 líneas, 526 líneas con etiquetas de personaje, 4.974 signos de puntuación, 8.669 segmentos de palabra, 2.911 segmentos de oración, 26 warnings, 0 omisiones y ajuste idioma/escritura/dirección `consistent`. Ambos hashes bruto/preparado se verificaron en workspace privado.
+
+### Perfil combinado actualizado
+
+| Indicador | Resultado |
+|---|---:|
+| Fuentes candidatas | 7 |
+| Idiomas base candidatos | 7 |
+| Fuentes entrenadas | 5 |
+| Idiomas base entrenados | 5 |
+| Idiomas | da, en, fr, pt, ro |
+| Puntos de código entrenados | 1.011.605 |
+| Fuentes excluidas | 2 |
+| Perfil | `profile-audit-passed` |
+
+SHA-256 del perfil: `7058e87b25ca6ffea01a8568cc5af1f9add961676116555f6199038e2e7f8dcd`. Se mantuvieron las exclusiones de Tomóchic (language/script/direction no consistentes) e I Canti (language/script no consistentes). No se cambió el texto para forzar su entrada.
+
+La ejecución pasó **1.318/1.318** pruebas de la suite Área 2 y siete regresiones DATA-197/199, re-adquirió siete fuentes, entrenó/auditó el perfil y borró los cuatro workspaces privados. Cobertura externa elegible de desarrollo: cinco idiomas base entrenados; DATA-30 original propio sigue sin recibir crédito de estas fuentes. El nuevo tag acreditable por DATA-199 es solo `ro`, no `ro-RO` ni `ro-MD`.

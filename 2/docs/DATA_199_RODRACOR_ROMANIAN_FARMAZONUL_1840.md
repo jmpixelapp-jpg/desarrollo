@@ -1,7 +1,7 @@
 # DATA-199 — adquisición privada de una obra rumana RoDraCor
 
 **Fecha de revisión:** 5 de diciembre de 2026.  
-**Estado inicial:** fuente individual documentada; adquisición real y aptitud de entrenamiento pendientes del workflow DATA-199.
+**Estado:** adquisición real, auditoría lingüística y entrada en el perfil privado combinado confirmadas en el workflow DATA-199 del 5 de diciembre de 2026.
 
 ## Obra única autorizada para evaluación
 
@@ -55,3 +55,36 @@ Solo puede acreditar el tag base `ro` si la adquisición se completa y el docume
 3. Revisar languageFit/scriptFit/directionFit y warnings. No forzar entrenamiento si el resultado es mixed o incompleto.
 4. Ejecutar DATA-197 con DATA-199 añadido; el perfil solo incluirá la obra rumana si supera el mismo filtro de calidad.
 5. Investigar recursos de indonesio y otros idiomas sin cobertura, obra por obra y jurisdicción por jurisdicción.
+
+
+## Resultado real de adquisición DATA-199 (5 de diciembre de 2026)
+
+Run [#47507857600](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/47507857600): `success`. La obra se descargó desde el commit fijado, el TEI y las evidencias de licencia se guardaron temporalmente en workspace privado, y el texto preparado reprodujo el cuerpo del TEI al volver a verificar los hashes.
+
+| Métrica | Resultado |
+|---|---:|
+| Idioma/tag | `ro` |
+| Bytes preparados | 53.331 |
+| Puntos de código | 49.693 |
+| Unidades observadas | 49.693 |
+| Chunks | 1 |
+| Párrafos | 1.304 |
+| Líneas | 2.608 |
+| Líneas con etiqueta de personaje | 526 |
+| Marcas de puntuación | 4.974 |
+| Segmentos de palabra | 8.669 |
+| Segmentos de oración | 2.911 |
+| Warnings | 26 |
+| Omisiones | 0 |
+| Ajuste idioma/escritura/dirección | `consistent / consistent / consistent` |
+| SHA-256 bruto/preparado | ambos verificados |
+
+La observación fue completa y sin escrituras inesperadas. La obra rumana resultó elegible para el filtro DATA-194 y entró en el perfil conjunto. `speakerLabelLineCount` cuenta líneas que coinciden con el patrón estructural de etiquetas; no constituye revisión semántica de turnos dialogales.
+
+## Resultado dentro del entrenamiento combinado
+
+El mismo run combinó siete fuentes candidatas en siete idiomas base: `da`, `en`, `es`, `fr`, `it`, `pt`, `ro`. Entrenó cinco fuentes de cinco idiomas (`da`, `en`, `fr`, `pt`, `ro`) con 1.011.605 puntos de código. El perfil quedó en `profile-audit-passed`; su SHA-256 combinado es `7058e87b25ca6ffea01a8568cc5af1f9add961676116555f6199038e2e7f8dcd`.
+
+Las fuentes españolas Tomóchic e italiana I Canti se conservaron excluidas por diagnósticos mixtos, no se corrigieron automáticamente ni se forzaron al perfil. La ejecución pasó build, siete regresiones DATA-197/199, suite completa Área 2 (**1.318/1.318**), adquisiciones y auditoría, y eliminó los workspaces privados DATA-185, DATA-196, DATA-199 y combinado.
+
+**Alcance efectivo:** solo el tag base `ro`. No se infiere `ro-RO` ni `ro-MD`; la obra externa no se cuenta como escrito original del proyecto, gold o dato de producto. El texto fuente no se guardó en Git ni quedó persistido en el runner.

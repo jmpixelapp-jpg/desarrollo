@@ -317,3 +317,12 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 La síntesis puede enlazar un turno con una adquisición posterior solo mediante procedencia declarada (`sourceEventId` + `sourceRelation: transmitted`), destinatario y ámbito documental/temporal coincidentes, y evidencia posterior al turno. El resultado no prueba comprensión ni causalidad. La regresión cubre origen discordante, ambigüedad y timeline distinto. CI pendiente.
 
 - Ajuste final: el contador agregado `explicitDialogueKnowledgeTransferLinks` quedó declarado en el tipo público y las transferencias ambiguas generan `dialogue-knowledge-transfer-review-required`; commit `eba7470`.
+
+
+## COMPRENSIÓN-30 — transferencia entre acontecimientos y precedencia estricta (2026-12-04)
+
+- La búsqueda de diálogos transmisores ya no exige que el turno y la decisión compartan el mismo eventId: indexa por documento/revisión, timeline y participante, y exige que el sourceEventId de la adquisición esté entre los candidatos del turno.
+- La adquisición debe quedar estrictamente entre el diálogo y la decisión: el span de adquisición termina antes o al inicio del span de decisión (evidence.end <= decision.evidence.start) y su chronologyOrder es menor que el de la decisión.
+- Nueva regresión: e-disclosure y e-decision son acontecimientos distintos; una adquisición posterior a la decisión queda excluida.
+- El alcance continúa limitado al mismo documento/revisión. El contrato de obra no declara orden editorial entre documentos, por lo que no se inventa una secuencia entre capítulos/documentos.
+- Commits de esta tanda: c547124 (índice entre eventos), 7c3310f (regresión), 90797ea (precedencia estricta) y 0e1752d (ajuste de evidencia de prueba). CI aún no ejecutado sobre el HEAD actualizado.

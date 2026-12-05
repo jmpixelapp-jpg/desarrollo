@@ -210,3 +210,9 @@ No confundir style-metrics, conteos, fixtures o una auditoría aislada con compr
 - Nuevo indicador `eventsWithUnattributedQuotedDialogue` y señal `quoted-dialogue-speaker-unresolved` en los expedientes cuando una cita no tiene candidato de hablante con evidencia coincidente.
 - Implementación: `55a242548cd186094caf74ca59c9b1b36d062b61`; regresión: `dbe5481b49d4bfa3fe97e9433956848f3dedc929`.
 - Estado: incremento implementado; validación CI pendiente. No equivale a atribución confirmada ni a aceptación lingüística.
+
+### COMPRENSIÓN-30 — aislamiento de citas por acontecimiento
+
+- Los expedientes ahora filtran las citas de la oración usando las señales de diálogo específicas de cada acontecimiento, evitando fuga de turnos y alertas falsas de atribución.
+- Regresión de dos turnos: cada expediente conserva su cita correspondiente y no hereda la cita del otro turno. Código `93f60e197511e1bbc767dba52e33c1e2d349f652`; prueba `5846c89b5e9198e96a02c73087baab9efba25da2`.
+- CI pendiente; no declarar integración completa hasta validar el nuevo commit.

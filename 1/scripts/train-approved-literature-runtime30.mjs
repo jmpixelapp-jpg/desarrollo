@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {createHash} from "node:crypto";
-import {access,mkdir,rename,rm,writeFile} from "node:fs/promises";
+import {access,mkdir,readFile,rename,rm,writeFile} from "node:fs/promises";
 import path from "node:path";
 import {tmpdir} from "node:os";
 import {fileURLToPath,pathToFileURL} from "node:url";
@@ -20,6 +20,7 @@ import {
 
 const AREA=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const REPOSITORY_ROOT=path.resolve(AREA,"..");
+const OWNER_ALLOWLIST=path.join(AREA,"data","external-corpus","authorized-literature-sources-v1.json");
 const DEFAULT_OUTPUT=path.join(process.env.RUNNER_TEMP??tmpdir(),"runtime30-approved-training","runtime30-character-ngram-profile.json");
 const EXPECTED_LANGUAGES=["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
 const DEFAULT_MAX_CODE_POINTS=4000;
@@ -94,6 +95,11 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const overwrite=options.overwrite??parsed.overwrite??false;
  if(isWithin(REPOSITORY_ROOT,outputPath)||isWithin(REPOSITORY_ROOT,reportPath))fail("Profile and report must remain outside the repository.","OUTPUT_PATH_INSIDE_REPOSITORY");
  if(outputPath===reportPath)fail("Profile and provenance report must be separate files.","OUTPUT_PATH_COLLISION");
+ const ownerRegistry=JSON.parse(await readFile(OWNER_ALLOWLIST,"utf8"));
+ if(ownerRegistry?.policyId!==EXTERNAL_CORPUS_POLICY_ID||ownerRegistry.registryId!=="RUNTIME-30-LITERATURE-TRAINING-2026-12-05"||ownerRegistry.trainingAllowed!==true||ownerRegistry.rawTextPersistenceAllowed!==false||ownerRegistry.rawTextUploadedAllowed!==false||ownerRegistry.rawTextCommittedAllowed!==false||ownerRegistry.requiredLanguageCount!==30||ownerRegistry.sources?.length!==30)fail("Canonical owner training allowlist is invalid.","SOURCE_REGISTRY_INVALID");
+ if(EXPECTED_LANGUAGES.some((language,index)=>ownerRegistry.sources[index]?.languageBase!==language))fail("Canonical owner training allowlist language sequence is invalid.","SOURCE_LANGUAGE_COVERAGE_INVALID");
+ const allowedSources=new Map(ownerRegistry.sources.map(source=>[source.sourceId,source]));
+ if(allowedSources.size!==30)fail("Canonical owner training allowlist contains duplicate or missing source IDs.","SOURCE_REGISTRY_INVALID");
  const accumulator=createCharacterNgramAccumulator();
  const sourceRows=[];
  const probeSamples=new Map();
@@ -102,7 +108,9 @@ export async function trainApprovedLiteratureRuntime30(options={},dependencies={
  const runtimeOptions={
   maxCodePoints,
   onAcquiredSample:async(source,sample,acquired)=>{
-   if(!assertApprovedTrainingSource(source))fail("Source is outside the owner allowlist.","SOURCE_NOT_ALLOWLISTED");
+   const canonicalSource=allowedSources.get(source?.sourceId);
+   if(!canonicalSource||JSON.stringify(canonicalSource)!==JSON.stringify(source))fail("Source is not an exact entry of the owner allowlist.","SOURCE_NOT_ALLOWLISTED");
+   if(!assertApprovedTrainingSource(source))fail("Source rights/provenance validation failed.","SOURCE_NOT_ALLOWLISTED");
    if(languageSeen.has(source.languageBase))fail("Duplicate source language: "+source.languageBase,"DUPLICATE_SOURCE_LANGUAGE");
    if(!EXPECTED_LANGUAGES.includes(source.languageBase)||!source.iso6393)fail("Source language or ISO 639-3 code missing.","SOURCE_LANGUAGE_INVALID");
    const license=source.collectionLicense??source.workLicense;

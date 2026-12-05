@@ -421,7 +421,8 @@ test("rechaza un presupuesto inválido de marcas en la ingesta JSONL",()=>{
 });
 
 test("limita el anidamiento JSON para evitar agotamiento de pila durante la auditoría de claves",()=>{
-  const deepValue=Array.from({length:140},()=>"[") .join("")+"0"+Array.from({length:140},()=>"]").join("");
+  let deepValue=0;
+  for(let depth=0;depth<140;depth+=1) deepValue=[deepValue];
   const rows=validRows();
   const deepText=[JSON.stringify({...rows[0],nested:deepValue}),...rows.slice(1).map(item=>JSON.stringify(item))].join("\n");
   assert.throws(

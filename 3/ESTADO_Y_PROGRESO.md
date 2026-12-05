@@ -430,3 +430,11 @@ Se añadió `comprehensionHumanReviewQueue` al informe del proyecto. Cada tarea 
 - La consolidación entre documentos desempata entradas y tracks con comparación ordinal UTF-16, independiente del locale.
 - Se añadió prueba de permutación de eventos con IDs Unicode; compara la secuencia de tracks y entradas.
 - No se incorporaron corpus externos; validación CI pendiente.
+
+
+## 2026-12-05 — integridad de relaciones en puente conocimiento-cronología
+
+- El puente ahora rechaza IDs de relación temporal vacíos o duplicados y ciclos que referencian relaciones inexistentes.
+- La ordenación de entradas vinculadas y no vinculadas usa comparación ordinal UTF-16, sin dependencia de locale.
+- Se añadieron regresiones sintéticas para IDs duplicados, ciclos colgantes y orden Unicode.
+- Validación CI del HEAD pendiente; no equivale a aceptación lingüística 30/97.

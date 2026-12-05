@@ -2516,3 +2516,12 @@ La CI encontró que el lexema francés `n’` era detectado pero recibía `word-
 - La prueba verifica que la primera conserva el vínculo exacto al antecedente; la segunda permanece `review-required` y no inventa `relatedPriorEntryIds`. También corrige las aserciones de posición tras introducir el conocimiento base, comprobando que la procedencia `contradicted` pertenece a la entrada correcta.
 - Commit de prueba: `91a09a5`. No se ejecutaron localmente pruebas ni TypeScript; CI del nuevo HEAD debe confirmar el comportamiento.
 - Próximo paso: validar la regresión y extenderla a contradicciones múltiples, revisiones distintas y cronología empatada.
+
+
+### COMPRENSIÓN-30 — índice específico para antecedentes de contradicción
+
+- Eliminé el filtrado repetido de todas las observaciones previas para cada entrada contradictoria: ahora se construye un índice compuesto por documento/revisión, identidad acotada, timeline, dominio e `itemId`.
+- La búsqueda de antecedentes solo se ejecuta para entradas con `sourceRelation: contradicted`; conserva el corte temporal estricto y exige antecedentes `supported` y `ordered` para declarar el vínculo.
+- La regresión incluye una observación previa del dominio `memory` con el mismo `itemId`; se comprueba que no se mezcle con el antecedente del dominio `knowledge`. También conserva el caso ambiguo sin antecedente fiable.
+- Commits: `ae034f0` (índice), `25d13a2` (regresión). Validación de TypeScript, build y suite pendiente de CI.
+- Próximo paso: medir/validar con un fixture de escala de muchos items y contradicciones; después añadir casos de revisión/versionado y empates cronológicos.

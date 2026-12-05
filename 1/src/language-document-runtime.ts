@@ -20,6 +20,10 @@ import {
 import { analyzeLanguageSyntax, MAX_LANGUAGE_SYNTAX_ENTRIES, type LanguageSyntaxEntry, type LanguageSyntaxResult } from "./language-syntax.js";
 import { reconcileLanguageMorphosyntax, type LanguageMorphosyntaxRelationsResult } from "./language-morphosyntax-relations.js";
 import {
+  reconcileLanguageInterpretationEvidence,
+  type LanguageInterpretationReconciliationResult
+} from "./language-interpretation-reconciliation.js";
+import {
   analyzeLanguageSemanticContext,
   MAX_LANGUAGE_SEMANTIC_CONTEXT_ENTRIES,
   type LanguageSemanticContextEntry,
@@ -59,8 +63,8 @@ import {
   MAX_CANONICAL_APPROVED_LEXICON_ENTRIES
 } from "./canonical-document-language-segmentation.js";
 
-export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.10.0" as const;
-export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.32" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION = "1.11.0" as const;
+export const LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION = "0.6.33" as const;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 8 * 1024 * 1024;
 export const MAX_LANGUAGE_DOCUMENT_RUNTIME_TEXT_UNITS = 16 * 1024 * 1024;
 export const DEFAULT_LANGUAGE_DOCUMENT_RUNTIME_SEGMENTS = 100_000;
@@ -233,6 +237,15 @@ export interface LanguageDocumentRuntimeBlockPragmaticsProfile {
   readonly analysis: LanguagePragmaticsResult;
 }
 
+export interface LanguageDocumentRuntimeBlockInterpretationProfile {
+  readonly nodeId: string;
+  readonly kind: string;
+  readonly sentenceIndex: number;
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly analysis: LanguageInterpretationReconciliationResult;
+}
+
 export interface LanguageDocumentRuntimeBlockLanguageDeclaration {
   readonly blockIndex: number;
   readonly nodeId: string;
@@ -287,6 +300,7 @@ export interface LanguageDocumentRuntimeComplete {
   readonly semanticContextProfiles: readonly LanguageDocumentRuntimeBlockSemanticContextProfile[];
   readonly semanticRelationProfiles: readonly LanguageDocumentRuntimeBlockSemanticRelationProfile[];
   readonly pragmaticsProfiles: readonly LanguageDocumentRuntimeBlockPragmaticsProfile[];
+  readonly interpretationProfiles: readonly LanguageDocumentRuntimeBlockInterpretationProfile[];
   readonly segmentation: {
     readonly grapheme: CanonicalDocumentLanguageSegmentationResult;
     readonly word: CanonicalDocumentLanguageSegmentationResult;
@@ -307,7 +321,7 @@ export interface LanguageDocumentRuntimeFailure {
   readonly error: {
     readonly code: string;
     readonly message: string;
-    readonly stage: "input" | "language" | "reader" | "structure" | "canonical-model" | "script-profile" | "segmentation" | "morphology" | "syntax" | "morphosyntax" | "semantic-context" | "semantic-relations" | "pragmatics" | "internal";
+    readonly stage: "input" | "language" | "reader" | "structure" | "canonical-model" | "script-profile" | "segmentation" | "morphology" | "syntax" | "morphosyntax" | "semantic-context" | "semantic-relations" | "pragmatics" | "interpretation" | "internal";
     readonly granularity?: LanguageDocumentRuntimeGranularity;
   };
 }
@@ -1307,6 +1321,59 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     }
   }
 
+  const interpretationProfiles: LanguageDocumentRuntimeBlockInterpretationProfile[] = [];
+  for (const syntaxProfile of syntaxProfiles) {
+    const syntaxSentences: LanguageSyntaxSentenceResult[] =
+      syntaxProfile.analysis.status === "complete" || syntaxProfile.analysis.status === "partial"
+        ? [...syntaxProfile.analysis.sentences]
+        : [{
+            index: syntaxProfile.sentenceIndex,
+            startUtf16: syntaxProfile.startUtf16,
+            endUtf16: syntaxProfile.endUtf16,
+            text: document.text.slice(syntaxProfile.startUtf16, syntaxProfile.endUtf16),
+            status: "unmatched",
+            candidates: []
+          }];
+    for (const syntaxSentence of syntaxSentences) {
+      const matches = <T extends { readonly nodeId: string; readonly sentenceIndex: number }>(
+        profiles: readonly T[]
+      ): T | undefined => profiles.find(item =>
+        item.nodeId === syntaxProfile.nodeId && item.sentenceIndex === syntaxSentence.index
+      );
+      const morphologyProfile = morphologyProfiles.find(item => item.nodeId === syntaxProfile.nodeId);
+      const grammaticalProfile = matches(grammaticalRelationProfiles);
+      const contextProfile = matches(semanticContextProfiles);
+      const semanticProfile = matches(semanticRelationProfiles);
+      const pragmaticsProfile = matches(pragmaticsProfiles);
+      const analysis = reconcileLanguageInterpretationEvidence({
+        languageTag: syntaxProfile.analysis.status === "unavailable"
+          ? syntaxProfile.analysis.language.tag
+          : syntaxProfile.analysis.language.tag,
+        sentence: syntaxSentence,
+        ...(morphologyProfile === undefined ? {} : { morphology: morphologyProfile.analysis }),
+        ...(grammaticalProfile === undefined ? {} : { grammaticalRelations: grammaticalProfile.analysis }),
+        ...(contextProfile === undefined ? {} : { contextualMeaning: contextProfile.analysis }),
+        ...(semanticProfile === undefined ? {} : { semanticRoles: semanticProfile.analysis }),
+        ...(pragmaticsProfile === undefined ? {} : { pragmatics: pragmaticsProfile.analysis })
+      });
+      if (analysis.status === "rejected") {
+        return failure("rejected", "runtime-interpretation-" + analysis.error.code,
+          analysis.error.message, "interpretation", syntaxProfile.analysis.language.tag);
+      }
+      if (analysis.status !== "complete") {
+        warnings.add("interpretation-evidence-partial:" + syntaxProfile.nodeId + ":" + syntaxSentence.index);
+      }
+      interpretationProfiles.push(Object.freeze({
+        nodeId: syntaxProfile.nodeId,
+        kind: syntaxProfile.kind,
+        sentenceIndex: syntaxSentence.index,
+        startUtf16: syntaxSentence.startUtf16,
+        endUtf16: syntaxSentence.endUtf16,
+        analysis
+      }));
+    }
+  }
+
   const results = [grapheme, word, sentence] as const;
   const partial = built.status === "partial" || structural.status === "partial" ||
     !document.integrity.reconstructionExact || results.some((result) => result.status === "partial") ||
@@ -1322,7 +1389,8 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     grammaticalRelationProfiles.some(item => item.analysis.status !== "complete") ||
     semanticContextProfiles.some(item => item.analysis.status !== "complete") ||
     semanticRelationProfiles.some(item => item.analysis.status !== "complete") ||
-    pragmaticsProfiles.some(item => item.analysis.status !== "complete");
+    pragmaticsProfiles.some(item => item.analysis.status !== "complete") ||
+    interpretationProfiles.some(item => item.analysis.status !== "complete");
   return Object.freeze({
     schemaVersion: LANGUAGE_DOCUMENT_RUNTIME_SCHEMA_VERSION,
     engineVersion: LANGUAGE_DOCUMENT_RUNTIME_ENGINE_VERSION,
@@ -1377,6 +1445,7 @@ function processLanguageDocumentUnchecked(input: unknown): LanguageDocumentRunti
     semanticContextProfiles: Object.freeze(semanticContextProfiles),
     semanticRelationProfiles: Object.freeze(semanticRelationProfiles),
     pragmaticsProfiles: Object.freeze(pragmaticsProfiles),
+    interpretationProfiles: Object.freeze(interpretationProfiles),
     segmentation: Object.freeze({
       grapheme: grapheme as CanonicalDocumentLanguageSegmentationResult,
       word: word as CanonicalDocumentLanguageSegmentationResult,

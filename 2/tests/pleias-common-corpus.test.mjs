@@ -121,17 +121,19 @@ test("DATA-183 filters by OpenCulture open type, document rights, source URL and
     { row_idx: 1, row: validRow({ "open type": "OpenWeb" }) },
     { row_idx: 2, row: validRow({ license: "CC BY-NC 4.0" }) },
     { row_idx: 3, row: validRow({ language: "pt-PT" }) },
-    { row_idx: 4, row: validRow({ source_url: "not-a-url", identifier: "record-5" }) }
+    { row_idx: 4, row: validRow({ source_url: "not-a-url", identifier: "record-5" }) },
+    { row_idx: 5, row: validRow({ collection: "" }) }
   ], { catalog, datasetVersion: "2026-05-06" });
   assert.equal(result.accepted.length, 1);
   assert.equal(result.accepted[0].collection, "LiterarySourceA");
   assert.equal(result.accepted[0].openType, "OpenCulture");
-  assert.equal(result.report.targetOpenType, undefined);
+  assert.equal(result.report.targetOpenType, "OpenCulture");
   assert.equal(result.report.openTypes.OpenCulture, 1);
   assert.equal(result.report.collections.LiterarySourceA, 1);
   assert.equal(result.accepted[0].license, "public-domain");
-  assert.equal(result.report.rejectedDocuments, 4);
+  assert.equal(result.report.rejectedDocuments, 5);
   assert.equal(result.report.rejectedByReason["outside-openculture-open-type"], 1);
+  assert.equal(result.report.rejectedByReason["missing-subcollection-name"], 1);
   assert.equal(result.report.languages.en, 1);
   assert.equal(result.report.languageTags.en, 1);
   assert.equal(result.report.missingTargetLanguageTags.includes("en-US"), true);

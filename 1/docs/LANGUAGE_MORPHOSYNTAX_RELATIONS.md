@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-morphosyntax-relations.ts`  
 **Integración:** `processLanguageDocument(input)` → `grammaticalRelationProfiles`  
-**Schema:** `1.0.0` · **Motor:** `0.1.0`  
+**Schema:** `1.6.0` · **Motor:** `0.7.0`  
 **Runtime público:** schema `1.3.0` · engine `0.6.21`
 
 ## Propósito
@@ -26,13 +26,25 @@ Para cada dependencia se comparan tanto el UPOS del dependiente como el del núc
 
 El perfil global es `complete` solo cuando todos los extremos de todas las dependencias están sustentados como consistentes. Cualquier ambigüedad, conflicto o falta de evidencia deja el perfil `partial`.
 
+## Conservación de todos los rasgos FEATS
+
+Cada extremo de dependencia incluye `morphologyAnalyses`: todas las lecturas morfológicas exactas alineadas con el span, cada una con su UPOS y el mapa completo de rasgos FEATS revisados. Se conservan tanto rasgos frecuentes como `Tense`, `Aspect`, `Mood`, `VerbForm` y `Voice`, como rasgos nominales o específicos de idioma/variante. Las lecturas alternativas no se colapsan ni se escoge una por orden.
+
+Para verbos y auxiliares se mantiene además `headPredicateFeatures`, que expone las lecturas del núcleo predicativo. La información completa también permanece visible en `morphologyAnalyses` del token correspondiente.
+
+La conservación de un rasgo no supone una regla de concordancia. Las comprobaciones comparativas continúan deliberadamente limitadas a:
+- `nsubj`: número; número y persona cuando el dependiente es pronombre;
+- `amod` y `det`: número, género y caso, solo cuando ambos extremos los anotan.
+
+El resto de los rasgos se entrega intacto a las capas posteriores, sin afirmar compatibilidad o conflicto universal.
+
 ## Qué no hace
 
 Esta capa no crea, corrige ni reordena dependencias; no elige una lectura homógrafa; no resuelve conflictos por mayoría; no convierte una anotación no verificada en un hecho.
 
-Tampoco valida concordancia de género/número/persona, selección semántica de argumentos, causalidad, temporalidad real, significado contextual, pragmática, matices culturales ni continuidad narrativa. Las etiquetas `nsubj`, `obj`, `root` u otras siguen siendo afirmaciones de la anotación sintáctica original: aquí solo se comprueba su compatibilidad local con UPOS.
+No inventa reglas de concordancia para `Tense`, `Aspect`, `Mood`, `VerbForm`, `Voice` ni para rasgos particulares de una lengua. Tampoco infiere selección semántica de argumentos, causalidad, temporalidad real, significado contextual, pragmática, matices culturales ni continuidad narrativa. Las etiquetas `nsubj`, `obj`, `root` u otras siguen siendo afirmaciones de la anotación sintáctica original.
 
-Una relación `consistent` significa **compatibilidad entre dos fuentes de anotación**, no comprensión lingüística certificada ni gold.
+Una relación `consistent` significa **compatibilidad entre fuentes de anotación revisadas**, no comprensión lingüística certificada ni gold.
 
 ## Recursos y revisión
 
@@ -46,3 +58,6 @@ Los fixtures usados en las pruebas son sintéticos. Prueban alineación exacta, 
 2. Aplicar los cruces a paquetes reales aprobados por idioma y variante.
 3. Ampliar la evidencia desde UPOS a rasgos de flexión y restricciones de concordancia, sin inferir reglas universales.
 4. Medir precisión/recall por idioma en un conjunto gold independiente antes de usar estas relaciones como conocimiento narrativo.
+## Evolución del contrato 1.6.0 / motor 0.7.0
+
+Los resultados por dependiente y cabeza ahora preservan todas las lecturas FEATS exactas mediante `morphologyAnalyses`, además de las comprobaciones conservadoras de compatibilidad ya existentes. Las pruebas incluyen rasgos nominales `Animacy`, `Case`, `Number`, `Definite` y rasgos verbales `Tense`, `Aspect`, `Mood`, `VerbForm`, `Voice`. Este incremento de cobertura de datos no amplía las reglas de concordancia ni cambia el estado de aceptación gold.

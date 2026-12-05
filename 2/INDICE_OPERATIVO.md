@@ -1,3 +1,11 @@
+## DATA-190 — diagnósticos de intake en la cola de recepción humana (5 de diciembre de 2026)
+
+- DATA-149 consume la ruta canónica del intake y deja de repetir su propia ruta v2.
+- Cada fila y familia conserva `diagnosticCode`/`recommendedAction`; resúmenes por tag agregan códigos únicos y conteo.
+- Para recepciones bloqueadas se indica preservar archivos y solicitar revisión manual. CSV detallado y por tag conservan diagnóstico.
+- Prueba verifica ruta compartida, propagación y privacidad. CI del nuevo HEAD pendiente.
+- Ficha: [DATA-190](docs/DATA_190_HUMAN_QUEUE_DIAGNOSTICS.md).
+
 ## DATA-189 — diagnósticos de recuperación visibles en reportes (5 de diciembre de 2026)
 
 - DATA-51 conserva `diagnosticCode` y `recommendedAction` en la proyección de los 194 slots.
